@@ -136,12 +136,16 @@ Caruspex erkennt selbst, was angesteckt ist und was das Auto spricht.
 | STN-Chips | OBDLink SX, EX, MX+, CX | wie ELM327, mit schnellerer Taktung |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, VAS 5054A im J2534-Modus | 64-Bit-Treiber des Herstellers, CAN mit ISO-TP in Caruspex |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | serieller Anschluss, die automatische Suche findet sie |
+| candleLight (Windows, macOS) | CANable, CANtact | direkt über USB, ohne Treiber |
+| GVRET | Macchina M2 und A0, ESP32RET | serieller Anschluss oder WLAN, letzteres auch am Handy |
 | SocketCAN (Linux) | PEAK PCAN-USB, Kvaser, CANable mit candleLight, CAN-Aufsätze für den Raspberry Pi | can0 und Co. |
 | KKL-Kabel (VAG 409.1) | Kabel mit FTDI oder CP2102 | K-Line, KWP1281 und KWP2000 |
 | ENET-Kabel | BMW und Mini ab F-Baureihe | HSFZ über Ethernet |
 | DoIP-Kabel | viele Autos ab etwa 2016 | ISO 13400 über Ethernet |
 
 Über alle laufen dieselben Funktionen: OBD-II und OBD über UDS, alle Steuergeräte über UDS, BMW-Adressierung, Mithören von Rundfunkwerten (Tesla), Aufzeichnen und Abspielen.
+
+candleLight, GVRET und CAN über WLAN liefen bisher nur gegen simulierte Geräte, nicht mit echten.
 
 ![Verbinden](docs/de/screenshot-connect.png)
 

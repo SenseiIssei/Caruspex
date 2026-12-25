@@ -34,9 +34,15 @@ Up to Android 11 the system lets an app find Bluetooth LE adapters only with the
 
 ## Problem reports only on request
 
-If something does not work or Caruspex crashes, **Report a problem** makes a report on your computer: version, system, language, the open page, the error, the kind of adapter, the protocol, make, model and year of the car, and the last requests to the car with their answers. Cut out are the last six digits of the VIN, serial numbers, the immobiliser number, addresses, the name of the adapter, your garage notes and your home folder. **What is sent?** shows the exact text. You can copy it, save it or report it on GitHub, where it is public. On Android, the iPhone and the Mac it also says whether Caruspex may use Bluetooth. You can send it by mail as well; the project then sees your mail address.
+If something does not work or Caruspex crashes, **Report a problem** makes a report on your computer: version, system, language, the open page, the error, the kind of adapter and whether it is connected, how many control units and codes were found, the protocol, make, model and year of the car, and the last requests to the car with their answers. Cut out are the last six digits of the VIN, serial numbers, the immobiliser number, addresses, the name of the adapter, your garage notes and your home folder. **What is sent?** shows the exact text. You can copy it, save it or report it on GitHub, where it is public. On Android, the iPhone and the Mac it also says whether Caruspex may use Bluetooth. You can send it by mail as well; the project then sees your mail address.
 
 Caruspex cannot send reports itself yet, because there is no server for them. Once there is one, the window also shows **Send anonymously**. Before that, this page will name who runs the server, where it stands and how long reports are kept.
+
+## AI programs (MCP server)
+
+From version 0.33 on, the command-line tool `caruspex_cli` can serve AI programs such as Claude Desktop as an MCP server. It runs only when you enter it there yourself. Caruspex still sends nothing to the internet for this, but it hands its answers to the AI program, and most of these pass them on to the maker of the AI.
+
+These answers contain fault codes, live values, make, model and year of the car, part numbers and a shortened VIN. The full VIN and serial numbers are only in them if you start the server with `--full-ids`. The garage is never read. What the maker of the AI does with the answers is in its own privacy policy.
 
 ## Sharing recordings without personal data
 

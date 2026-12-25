@@ -11,6 +11,14 @@ export const canFdPossible = (spec: string) => /^(socketcan|j2534|gsusb):/.test(
 // The entry for a CAN interface on the Wi-Fi; its address comes from the
 // field below the list.
 export const CAN_WIFI = "net:";
+// Asked on a bus where nothing can be heard: nearly all cars run at it.
+export const SILENT_BUS_RATE = 500000;
+
+// The entry of the CAN list for a stick the search found, and the address if
+// it is on the Wi-Fi, which is one entry for all.
+export function silentStickChoice(stick: string): { spec: string; address: string } {
+  return stick.startsWith(CAN_WIFI) ? { spec: CAN_WIFI, address: stick.slice(CAN_WIFI.length) } : { spec: stick, address: "" };
+}
 // The address an ESP32 gives itself, and the port of GVRET.
 export const CAN_WIFI_ADDRESS = "192.168.4.1:23";
 
@@ -184,6 +192,7 @@ export interface ConnectOverride {
   port?: string;
   bleId?: string;
   canSpec?: string;
+  canRate?: number;
 }
 
 // startConnect of the page: connects with the current choice, or with

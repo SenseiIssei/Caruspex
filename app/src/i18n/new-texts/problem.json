@@ -941,5 +941,51 @@
    "hi": "पूरी रिपोर्ट कॉपी हो गई है। कृपया इसे ईमेल में चिपकाएँ।",
    "id": "Seluruh laporan sudah disalin. Tempelkan ke dalam email."
   }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Was ist passiert?",
+  "en": "What happened?",
+  "tr": {
+   "es": "¿Qué ha pasado?",
+   "fr": "Que s'est-il passé ?",
+   "pt": "O que aconteceu?",
+   "it": "Che cosa è successo?",
+   "nl": "Wat is er gebeurd?",
+   "pl": "Co się stało?",
+   "cs": "Co se stalo?",
+   "ru": "Что случилось?",
+   "uk": "Що сталося?",
+   "tr": "Ne oldu?",
+   "ar": "ماذا حدث؟",
+   "zh": "发生了什么？",
+   "ja": "何が起きましたか？",
+   "ko": "무슨 일이 있었나요?",
+   "hi": "क्या हुआ?",
+   "id": "Apa yang terjadi?"
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Im Bericht steht noch nichts über den Fehler. Bitte schreib kurz, was passiert ist.",
+  "en": "The report says nothing about the problem yet. Please write briefly what happened.",
+  "tr": {
+   "es": "El informe todavía no dice nada sobre el fallo. Escribe brevemente qué ha pasado.",
+   "fr": "Le rapport ne dit encore rien sur le problème. Veuillez écrire en quelques mots ce qui s'est passé.",
+   "pt": "O relatório ainda não diz nada sobre o problema. Escreva em poucas palavras o que aconteceu.",
+   "it": "Il rapporto non dice ancora nulla sul problema. Scrivi in breve che cosa è successo.",
+   "nl": "In het rapport staat nog niets over de fout. Schrijf kort wat er is gebeurd.",
+   "pl": "W raporcie nie ma jeszcze nic o błędzie. Napisz krótko, co się stało.",
+   "cs": "Ve zprávě zatím není nic o chybě. Napište prosím krátce, co se stalo.",
+   "ru": "В отчёте пока ничего не сказано об ошибке. Напишите, пожалуйста, коротко, что случилось.",
+   "uk": "У звіті поки нічого не сказано про помилку. Напишіть, будь ласка, коротко, що сталося.",
+   "tr": "Raporda henüz hata hakkında bir şey yok. Lütfen ne olduğunu kısaca yaz.",
+   "ar": "لا يذكر التقرير شيئًا عن المشكلة بعد. يُرجى كتابة ما حدث باختصار.",
+   "zh": "报告里还没有任何关于问题的内容。请简单写一下发生了什么。",
+   "ja": "レポートにはまだ問題について何も書かれていません。何が起きたかを短く書いてください。",
+   "ko": "보고서에 아직 문제에 대한 내용이 없습니다. 무슨 일이 있었는지 짧게 적어 주세요.",
+   "hi": "रिपोर्ट में अभी समस्या के बारे में कुछ नहीं है। कृपया संक्षेप में लिखें कि क्या हुआ।",
+   "id": "Laporan belum berisi apa pun tentang masalahnya. Tulis secara singkat apa yang terjadi."
+  }
  }
 ]

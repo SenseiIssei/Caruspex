@@ -176,6 +176,19 @@ mod tests {
     }
 
     #[test]
+    fn one_damaged_time_does_not_silence_the_rest() {
+        // The coolant is read once, and its line is the damaged one.
+        let text = "Sekunde;PID;Messwert;Wert;Einheit\n\
+            0.10;0X0C;Drehzahl;800.000;1/min\n\
+            99999999.12;0X05;Kühlmittel;90.000;°C\n\
+            0.50;0X0C;Drehzahl;900.000;1/min\n\
+            0.90;0X0C;Drehzahl;950.000;1/min\n";
+        let got = frames(text).unwrap();
+        let times: Vec<f64> = got.iter().map(|f| f.t).collect();
+        assert_eq!(times, [0.1, 0.5, 0.9]);
+    }
+
+    #[test]
     fn the_csv_of_the_command_line_makes_a_frame_per_line() {
         let text = "time_s,utc,Engine speed (1/min),\"Un, known\",Coolant temperature (°C)\r\n\
             0.000,2026-12-23T10:00:00.000Z,800,\"a, \"\"b\"\"\",90\r\n\

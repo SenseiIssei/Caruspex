@@ -153,6 +153,8 @@
 | شرائح STN | OBDLink SX وEX وMX+ وCX | مثل ELM327، بتوقيت أسرع |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0، Mongoose، VCX Nano، Scanmatik، Godiag، VAS 5054A بوضع J2534 | برنامج تشغيل 64 بت من الشركة المصنّعة، وCAN مع ISO-TP يتولاهما Caruspex |
 | SLCAN / Lawicel | CANable، USBtin، CANUSB | منفذ تسلسلي، يُعثر عليه بالبحث التلقائي عن المنافذ |
+| candleLight (Windows، macOS) | CANable، CANtact | مباشرةً عبر USB، من دون برنامج تشغيل |
+| GVRET | Macchina M2 وA0، ESP32RET | منفذ تسلسلي أو واي فاي، والأخير على الهاتف أيضًا |
 | SocketCAN (Linux) | PEAK PCAN-USB، Kvaser، CANable مع candleLight، لوحات CAN لـ Raspberry Pi | can0 وأخواتها |
 | كابل KKL (VAG 409.1) | كابلات FTDI أو CP2102 | K-Line وKWP1281 وKWP2000 |
 | كابل ENET | BMW وMini من السلسلة F فصاعداً | HSFZ عبر Ethernet |
@@ -160,6 +162,8 @@
 
 وتعمل على كل واحدة منها الوظائف نفسها: OBD-II وOBD فوق UDS، وكل وحدات التحكم عبر UDS، وعنونة BMW،
 والاستماع إلى القيم المبثوثة (Tesla)، والتسجيل والإعادة.
+
+لم يُجرَّب candleLight وGVRET وCAN عبر واي فاي حتى الآن إلا مع أجهزة محاكاة، لا مع أجهزة حقيقية.
 
 ![الاتصال](docs/screenshot-connect.png)
 

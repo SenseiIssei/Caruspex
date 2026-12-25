@@ -87,5 +87,9 @@
  "c-advice-86": "Zonder stuurprogramma toont de computer geen poort. Meestal ontbreekt het stuurprogramma voor de chip in de kabel (CH340, FTDI of CP210x), of de USB-kabel is alleen een oplaadkabel.",
  "c-advice-87": "Zonder contact antwoordt geen enkele regeleenheid. Zet het contact aan, de motor mag uit blijven.",
  "c-advice-88": "Je kunt doorrijden, maar laat de punten hieronder de komende weken nakijken.",
- "c-advice-89": "Beginner- of expertmodus voor deze start"
+ "c-advice-89": "Beginner- of expertmodus voor deze start",
+ "c-advice-90": "Rijd voorzichtig en laat het snel nakijken.",
+ "c-advice-91": "Trekt de auto naar één kant, voelt het rempedaal zacht of stuurt de auto zwaar, rijd dan niet verder.",
+ "c-advice-92": "De auto rijdt, maar een airbag of gordelspanner werkt bij een ongeval misschien niet. Laat het snel nakijken.",
+ "c-advice-93": "Dit kan wachten zolang de remmen en de besturing normaal aanvoelen."
 }

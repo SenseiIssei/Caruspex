@@ -34,9 +34,15 @@ Android 11'e kadar sistem, bir uygulamanın Bluetooth LE adaptörlerini yalnızc
 
 ## Sorun raporları yalnızca istek üzerine
 
-Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınızda bir rapor hazırlar: sürüm, sistem, dil, açık sayfa, hata, adaptörün türü, protokol, aracın markası, modeli ve yılı ile araca gönderilen son istekler ve yanıtları. VIN'in son altı hanesi, seri numaraları, immobilizer numarası, adresler, adaptörün adı, garaj notlarınız ve ana klasörünüz çıkarılır. **Ne gönderiliyor?** tam olarak bu metni gösterir. Metni kopyalayabilir, kaydedebilir veya herkese açık olan GitHub'da bildirebilirsiniz. Android, iPhone ve Mac'te Caruspex'in Bluetooth kullanma izninin olup olmadığı da yazar. Raporu e-postayla da gönderebilirsiniz; o zaman proje e-posta adresinizi görür.
+Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınızda bir rapor hazırlar: sürüm, sistem, dil, açık sayfa, hata, adaptörün türü ve bağlı olup olmadığı, kaç kontrol ünitesi ve kod bulunduğu, protokol, aracın markası, modeli ve yılı ile araca gönderilen son istekler ve yanıtları. VIN'in son altı hanesi, seri numaraları, immobilizer numarası, adresler, adaptörün adı, garaj notlarınız ve ana klasörünüz çıkarılır. **Ne gönderiliyor?** tam olarak bu metni gösterir. Metni kopyalayabilir, kaydedebilir veya herkese açık olan GitHub'da bildirebilirsiniz. Android, iPhone ve Mac'te Caruspex'in Bluetooth kullanma izninin olup olmadığı da yazar. Raporu e-postayla da gönderebilirsiniz; o zaman proje e-posta adresinizi görür.
 
 Caruspex raporları henüz kendisi gönderemez, çünkü bunun için henüz bir sunucu yok. Sunucu olduğunda pencerede **Anonim gönder** de görünür. Bundan önce bu sayfa sunucuyu kimin işlettiğini, nerede olduğunu ve raporların ne kadar saklandığını belirtir.
+
+## Yapay zekâ programları (MCP sunucusu)
+
+0.33 sürümünden itibaren komut satırı aracı `caruspex_cli`, Claude Desktop gibi yapay zekâ programları için MCP sunucusu olarak çalışabilir. Yalnızca onu oraya kendiniz eklerseniz çalışır. Caruspex bu sırada da internete hiçbir şey göndermez, ancak yanıtlarını yapay zekâ programına verir ve bu programların çoğu yanıtları yapay zekânın sağlayıcısına iletir.
+
+Bu yanıtlarda arıza kodları, canlı değerler, aracın markası, modeli ve yılı, parça numaraları ve kısaltılmış VIN bulunur. Tam VIN ve seri numaraları yalnızca sunucuyu `--full-ids` ile başlatırsanız yer alır. Garaj hiçbir zaman okunmaz. Yapay zekâ sağlayıcısının yanıtlarla ne yaptığı kendi gizlilik politikasında yazar.
 
 ## Kayıtları kişisel veri olmadan paylaşma
 

@@ -7,7 +7,7 @@ use caruspex_analysis::common::{FuelType, Level};
 use caruspex_analysis::drive_cycle_guide::drive_cycle_guide;
 use caruspex_analysis::health_check::{self, HealthInput};
 use caruspex_analysis::inputs as ai;
-use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::dtc::{lookup_dtc, safety_advice};
 use caruspex_data::severity::Severity;
 use caruspex_link::timing::{now_ms, pace, sleep_ms};
 use caruspex_protocols::{Fault, VehicleStatus};
@@ -52,12 +52,23 @@ pub(super) fn analysis_status(st: &VehicleStatus) -> ai::VehicleStatus {
 /// "what to do". Permanent codes count as confirmed. The family is that of
 /// the car's brand, empty when it is not known.
 pub(super) fn dtc_level(code: &str, family: &str, kind: &str) -> Level {
-    let confirmed = is_stored_kind(kind) || is_permanent_kind(kind);
     match lookup_dtc(code, family).severity {
         Severity::Critical => Level::Critical,
-        s if s.look_soon(confirmed) => Level::Warning,
+        s if s.look_soon(is_confirmed_kind(kind)) => Level::Warning,
         _ => Level::Info,
     }
+}
+
+fn is_confirmed_kind(kind: &str) -> bool {
+    is_stored_kind(kind) || is_permanent_kind(kind)
+}
+
+/// The sentence about driving with a fault of the brakes, the steering or an
+/// airbag, the same as in "what to do"; `None` for the other parts.
+pub(super) fn dtc_safety(code: &str, family: &str, kind: &str) -> Option<String> {
+    let info = lookup_dtc(code, family);
+    let soon = info.severity.look_soon(is_confirmed_kind(kind));
+    safety_advice(info.system, info.severity, soon)
 }
 
 /// Target values for the health check from the engine codes of the car's
@@ -172,8 +183,12 @@ impl Worker {
             self.report_new_faults(&new);
         }
         let family = self.code_family().to_string();
+        let of_advice = family.clone();
         input.fault_level = Some(Arc::new(move |f: &ai::Fault| {
             dtc_level(&f.code, &family, &f.kind)
+        }));
+        input.fault_advice = Some(Arc::new(move |f: &ai::Fault| {
+            dtc_safety(&f.code, &of_advice, &f.kind)
         }));
 
         progress(

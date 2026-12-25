@@ -3,6 +3,7 @@
 // the glossary page under Wissen. German is the source, like every
 // interface text; the translations live in i18n/new-texts/usability2.json.
 import { translator } from "../i18n";
+import { cableNote } from "../state/kLine";
 
 const tg = translator("caruspex::Glossary");
 
@@ -197,7 +198,7 @@ export const GLOSSARY: readonly GlossaryEntry[] = [
     long: () =>
       tg(
         "Ein KKL-Kabel spricht direkt mit den Steuergeräten älterer Autos, vor allem bei VW, Audi, Seat und Skoda. Am besten eines mit FTDI-Chip; mit dem ELM327 geht das nur eingeschränkt.",
-      ),
+      ) + cableNote(),
   },
 ];
 

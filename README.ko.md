@@ -151,6 +151,8 @@ Caruspex는 무엇이 꽂혀 있고 차가 어떤 프로토콜로 말하는지 �
 | STN 칩 | OBDLink SX, EX, MX+, CX | ELM327과 같고 더 빠른 타이밍 |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, J2534 모드의 VAS 5054A | 제조사의 64비트 드라이버, ISO-TP를 쓰는 CAN은 Caruspex가 처리 |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | 시리얼 포트, 자동 포트 검색으로 찾음 |
+| candleLight(Windows, macOS) | CANable, CANtact | USB로 직접, 드라이버 설치 불필요 |
+| GVRET | Macchina M2와 A0, ESP32RET | 시리얼 포트 또는 Wi-Fi, Wi-Fi는 휴대폰에서도 |
 | SocketCAN(Linux) | PEAK PCAN-USB, Kvaser, candleLight를 쓴 CANable, Raspberry Pi CAN HAT | can0 등 |
 | KKL 케이블(VAG 409.1) | FTDI 또는 CP2102 케이블 | K-Line, KWP1281과 KWP2000 |
 | ENET 케이블 | F 시리즈 이후의 BMW와 Mini | 이더넷 위의 HSFZ |
@@ -158,6 +160,8 @@ Caruspex는 무엇이 꽂혀 있고 차가 어떤 프로토콜로 말하는지 �
 
 어느 인터페이스에서든 같은 기능이 동작합니다. OBD-II와 UDS 기반 OBD, UDS로 모든 제어 장치,
 BMW 주소 지정, 브로드캐스트 값 수신(테슬라), 녹화와 재생입니다.
+
+candleLight, GVRET, Wi-Fi를 통한 CAN은 지금까지 모의 장치로만 시험했고 실제 장치로는 시험하지 않았습니다.
 
 ![연결](docs/screenshot-connect.png)
 

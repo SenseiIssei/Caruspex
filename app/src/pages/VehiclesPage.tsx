@@ -13,11 +13,12 @@ import { Button, Card, NumberInput, Page, PageHeader, Pill, Select, TextInput, c
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { t, translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
-import { isIos } from "../lib/platform";
+import { noKLineCable } from "../lib/platform";
 import { emitApp } from "../lib/store";
 import { bodyStyleFor, identifyGeneration, vinHits } from "../lib/vehicleIdentity";
 import { navigate } from "../shell/nav";
 import { startYear } from "./connect/shared";
+import { cableNote } from "../state/kLine";
 import { setProMode, useSession } from "../state/session";
 import "./VehiclesPage.css";
 
@@ -459,7 +460,10 @@ export default function VehiclesPage() {
               <NumberInput className="vehicles-year" label={tr("Baujahr")} value={year} min={firstYear} max={lastYear} onChange={changeYear} />
               <Pill tone={tone}>{detail.diagnosis.supportName}</Pill>
             </div>
-            <p className="vehicles-diagnosis">{detail.diagnosis.diagnosisText}</p>
+            <p className="vehicles-diagnosis">
+              {detail.diagnosis.diagnosisText}
+              {detail.diagnosis.bmwKlinePossible || detail.diagnosis.kklPossible || support === 2 ? cableNote() : null}
+            </p>
             <p className="subtle vehicles-line">{tr("Stecker: %1", detail.diagnosis.connectorName)}</p>
             <p className="subtle vehicles-line">{tr("Wo er sitzt: %1", detail.diagnosis.locationText)}</p>
             {detail.diagnosis.engineCodes ? (
@@ -488,7 +492,7 @@ export default function VehiclesPage() {
               >
                 {tr("Mit diesem Auto verbinden")}
               </Button>
-              {detail.diagnosis.bmwKlinePossible && !isIos ? (
+              {detail.diagnosis.bmwKlinePossible && !noKLineCable ? (
                 <Button
                   icon="cable"
                   className="vehicles-bmw"

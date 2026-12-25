@@ -151,6 +151,8 @@ O Caruspex descobre sozinho o que está conectado e o que o carro fala.
 | Chips STN | OBDLink SX, EX, MX+, CX | como ELM327, com temporização mais rápida |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik, Godiag, VAS 5054A em modo J2534 | o driver de 64 bits do fabricante, CAN com ISO-TP feito pelo Caruspex |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | porta serial, encontrada pela busca automática de portas |
+| candleLight (Windows, macOS) | CANable, CANtact | diretamente por USB, sem instalar driver |
+| GVRET | Macchina M2 e A0, ESP32RET | porta serial ou Wi-Fi, este também no telefone |
 | SocketCAN (Linux) | PEAK PCAN-USB, Kvaser, CANable com candleLight, placas CAN para Raspberry Pi | can0 e similares |
 | Cabo KKL (VAG 409.1) | cabos FTDI ou CP2102 | K-Line, KWP1281 e KWP2000 |
 | Cabo ENET | BMW e Mini a partir da série F | HSFZ sobre Ethernet |
@@ -158,6 +160,8 @@ O Caruspex descobre sozinho o que está conectado e o que o carro fala.
 
 Em todas elas funcionam as mesmas funções: OBD-II e OBD sobre UDS, todas as centrais sobre UDS, endereçamento
 BMW, escuta de valores de broadcast (Tesla), gravação e reprodução.
+
+candleLight, GVRET e CAN por Wi-Fi só foram testados até agora com dispositivos simulados, não com dispositivos reais.
 
 ![Conectar](docs/screenshot-connect.png)
 

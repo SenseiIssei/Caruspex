@@ -34,9 +34,15 @@ Bis Android 11 lässt das System eine App Bluetooth-LE-Adapter nur mit der Stand
 
 ## Problemberichte nur auf Wunsch
 
-Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Bericht auf dem eigenen Rechner: Version, System, Sprache, die offene Seite, der Fehler, die Art des Adapters, das Protokoll, Marke, Modell und Baujahr des Autos und die letzten Anfragen ans Auto mit den Antworten. Herausgenommen werden die letzten sechs Stellen der VIN, Seriennummern, die Wegfahrsperrennummer, Adressen, der Name des Adapters, die Notizen aus der Garage und der Heimordner. **Was wird gesendet?** zeigt genau diesen Text. Man kann ihn kopieren, speichern oder auf GitHub melden, dort ist er öffentlich. Auf Android, dem iPhone und dem Mac steht auch darin, ob Caruspex Bluetooth nutzen darf. Per E-Mail kann man ihn ebenfalls schicken, dann sieht das Projekt die eigene Mailadresse.
+Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Bericht auf dem eigenen Rechner: Version, System, Sprache, die offene Seite, der Fehler, die Art des Adapters und ob er verbunden ist, wie viele Steuergeräte und Codes gefunden wurden, das Protokoll, Marke, Modell und Baujahr des Autos und die letzten Anfragen ans Auto mit den Antworten. Herausgenommen werden die letzten sechs Stellen der VIN, Seriennummern, die Wegfahrsperrennummer, Adressen, der Name des Adapters, die Notizen aus der Garage und der Heimordner. **Was wird gesendet?** zeigt genau diesen Text. Man kann ihn kopieren, speichern oder auf GitHub melden, dort ist er öffentlich. Auf Android, dem iPhone und dem Mac steht auch darin, ob Caruspex Bluetooth nutzen darf. Per E-Mail kann man ihn ebenfalls schicken, dann sieht das Projekt die eigene Mailadresse.
 
 Selbst senden kann Caruspex Berichte noch nicht, denn es gibt noch keinen Server dafür. Sobald es einen gibt, steht im Fenster auch **Anonym senden**. Vorher nennt diese Seite, wer den Server betreibt, wo er steht und wie lange Berichte aufbewahrt werden.
+
+## KI-Programme (MCP-Server)
+
+Ab Version 0.33 kann das Kommandozeilenprogramm `caruspex_cli` als MCP-Server für KI-Programme wie Claude Desktop arbeiten. Er läuft nur, wenn man ihn dort selbst einträgt. Caruspex sendet auch dabei nichts ins Internet, gibt seine Antworten aber an das KI-Programm, und die meisten dieser Programme reichen sie an den Anbieter der KI weiter.
+
+In den Antworten stehen Fehlercodes, Messwerte, Marke, Modell und Baujahr des Autos, Teilenummern und eine gekürzte VIN. Die vollständige VIN und Seriennummern stehen nur darin, wenn man den Server mit `--full-ids` startet. Die Garage wird nie gelesen. Was der Anbieter der KI mit den Antworten macht, steht in seiner eigenen Datenschutzerklärung.
 
 ## Mitschnitte ohne persönliche Daten teilen
 

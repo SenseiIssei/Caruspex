@@ -341,21 +341,21 @@ impl Worker {
             Ok(probe) => probe,
             Err(error) => {
                 self.kkl_on_can = false;
-                self.kkl_message(error, true);
+                self.kkl_message(error.clone(), true);
                 self.emit(
                     "scan_finished",
-                    json!({ "present": 0, "withFaults": 0, "cancelled": false }),
+                    json!({ "present": 0, "withFaults": 0, "cancelled": false, "error": error }),
                 );
                 return;
             }
         };
-        let (present, with_faults) = self.scan_vag_units(probe.as_mut(), clear_attempts);
+        let (present, with_faults, silence) = self.scan_vag_units(probe.as_mut(), clear_attempts);
         drop(probe);
         self.kkl_on_can = false;
         self.busy(false);
         self.emit(
             "scan_finished",
-            json!({ "present": present, "withFaults": with_faults, "cancelled": self.cancelled() }),
+            json!({ "present": present, "withFaults": with_faults, "cancelled": self.cancelled(), "error": silence }),
         );
     }
 
@@ -363,7 +363,8 @@ impl Worker {
     /// every known unit, then a second round for an engine, ABS or air
     /// conditioning that stayed silent (issues 133 and 69), on the K-line
     /// only and only when some unit answered at all. Returns how many units
-    /// answered and how many of them keep entries in their memory.
+    /// answered, how many of them keep entries in their memory, and what the
+    /// first one asked failed with when none answered.
     ///
     /// The second round makes the scan longer: `scan_progress` then counts
     /// on past the first total, with `again` set, and the unit's row comes
@@ -372,7 +373,7 @@ impl Worker {
         &mut self,
         probe: &mut dyn VagDiagnosis,
         clear_attempts: i32,
-    ) -> (i32, i32) {
+    ) -> (i32, i32, String) {
         let list = known_ecus();
         let total = list.len();
         self.emit("scan_started", json!({ "total": total }));
@@ -380,6 +381,7 @@ impl Worker {
 
         let mut present = 0i32;
         let mut with_faults = 0i32;
+        let mut silence = String::new();
         // At most the three units with a second round.
         let mut silent: Vec<(Ecu, u32)> = Vec::new();
         for (i, &ecu) in list.iter().enumerate() {
@@ -387,18 +389,26 @@ impl Worker {
                 break;
             }
             match self.scan_vag_unit(probe, ecu, (i + 1, total), false, clear_attempts) {
-                Some(faulty) => {
+                Ok(faulty) => {
                     present += 1;
                     with_faults += i32::from(faulty);
                 }
-                None => silent.extend(second_round_baud(ecu).map(|baud| (ecu, baud))),
+                Err(error) => {
+                    if silence.is_empty() {
+                        silence = error;
+                    }
+                    silent.extend(second_round_baud(ecu).map(|baud| (ecu, baud)));
+                }
             }
         }
         // With the ignition off or a wrong cable a second round would only
         // cost time. By now the unit has rested while the others were asked.
         // Over TP 2.0 there is no baud rate to change, so no second round.
         if present == 0 || self.cancelled() {
-            return (present, with_faults);
+            if present > 0 {
+                silence.clear();
+            }
+            return (present, with_faults, silence);
         }
         silent.retain(|&(ecu, baud)| probe.try_first_at(ecu, baud));
         let longer = total + silent.len();
@@ -406,19 +416,19 @@ impl Worker {
             if self.cancelled() {
                 break;
             }
-            if let Some(faulty) =
+            if let Ok(faulty) =
                 self.scan_vag_unit(probe, ecu, (total + i + 1, longer), true, clear_attempts)
             {
                 present += 1;
                 with_faults += i32::from(faulty);
             }
         }
-        (present, with_faults)
+        (present, with_faults, String::new())
     }
 
     /// Wakes one unit of the search, reads it, clears it if asked and
-    /// reports its row. None if it did not answer, otherwise whether it
-    /// still keeps entries.
+    /// reports its row. The error if it did not answer, otherwise whether
+    /// it still keeps entries.
     fn scan_vag_unit(
         &mut self,
         probe: &mut dyn VagDiagnosis,
@@ -426,7 +436,7 @@ impl Worker {
         (index, total): (usize, usize),
         again: bool,
         clear_attempts: i32,
-    ) -> Option<bool> {
+    ) -> Result<bool, String> {
         let mut row = EcuScanRow {
             address: i32::from(ecu.address()),
             name: ecu_name(ecu).to_string(),
@@ -443,14 +453,14 @@ impl Worker {
             }),
         );
 
-        if probe.connect(ecu).is_err() {
+        if let Err(error) = probe.connect(ecu) {
             row.present = false;
             row.note = w(
                 "meldet sich nicht, vermutlich nicht verbaut",
                 "does not respond, probably not fitted",
             );
             self.emit("scan_ecu_result", json!({ "row": row }));
-            return None;
+            return Err(error);
         }
 
         row.present = true;
@@ -541,7 +551,7 @@ impl Worker {
         probe.disconnect();
         let faulty = !row.faults.is_empty();
         self.emit("scan_ecu_result", json!({ "row": row }));
-        Some(faulty)
+        Ok(faulty)
     }
 
     pub(super) fn read_adaptation_channel(&mut self, channel: i32) {

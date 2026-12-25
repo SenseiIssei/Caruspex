@@ -175,11 +175,11 @@ async function connectDemo(): Promise<void> {
 
 // A failed attempt, with the checklist of the connection assistant built
 // from what the attempt would have found out in a browser.
-async function noHardware(error: string, facts?: ConnectFacts): Promise<void> {
+async function noHardware(error: string, facts?: ConnectFacts, silentStick?: string): Promise<void> {
   const attempt = ++link.attempt;
   await busy(() => wait(900));
   if (attempt !== link.attempt) return;
-  emit("failed", facts ? { error, help: connectHelp(facts) } : { error });
+  emit("failed", facts ? { error, help: connectHelp(facts) } : { error, silentStick });
 }
 
 export function stopLiveLoop(silent = false, tell = true): void {
@@ -334,6 +334,18 @@ export const sessionHandlers: PartialHandlers = {
     void connectDemo();
   },
   open_serial: ({ device }) => {
+    // ?silent-stick: a CAN stick on a bus where nothing can be heard.
+    if (device === "" && new URLSearchParams(location.search).has("silent-stick")) {
+      void noHardware(
+        L(
+          "CAN-Stick gefunden, aber auf dem Bus ist nichts zu hören. Ohne bekannte Bitrate sendet Caruspex nichts.",
+          "Found a CAN stick, but nothing can be heard on the bus. Caruspex sends nothing without a known bit rate.",
+        ),
+        undefined,
+        "stick:COM5",
+      );
+      return;
+    }
     void noHardware(
       device === ""
         ? t(W, "Kein Anschluss gefunden. Ist der Adapter eingesteckt, und ist ein Bluetooth-Adapter gekoppelt?")

@@ -1,4 +1,4 @@
-// Two saved drives next to each other, lined up by engine speed, road speed
+// One saved drive over time, or two next to each other, lined up by engine speed, road speed
 // or load: before and after a repair, or a car that drives differently than
 // it used to. The backend reads both files line by line and hands over a few
 // means per value, so the page stays small however long the drives were.
@@ -8,6 +8,7 @@ import type { DriveAxis, DriveComparison, DriveFile, DriveValue } from "../api";
 import { Button, Card, EmptyState, Note, Page, PageHeader, Pill, Segmented, Spinner } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { shownUnit, toShown, useUnits } from "../lib/units";
+import { DriveOverTime } from "./compare/DriveOverTime";
 import { qtFilters } from "./measure";
 import "./ComparePage.css";
 
@@ -138,6 +139,15 @@ export default function ComparePage() {
     setPaths(files);
     void compare(files, axis);
   };
+  // With a single file left the page shows that drive again.
+  const drop = (side: Side) => {
+    newest.current++;
+    setPaths({ ...paths, [side]: null });
+    setResult(null);
+    setError("");
+    setBusy(false);
+  };
+  const single = paths.a && paths.b ? null : (paths.a ?? paths.b);
 
   const units: Record<DriveAxis, string> = { rpm: tr("1/min"), speed: shownUnit("km/h") === "km/h" ? tr("km/h") : shownUnit("km/h"), load: tr("% Last") };
   const about = (file: DriveFile | undefined) =>
@@ -161,6 +171,11 @@ export default function ComparePage() {
           {about(result?.[side])}
         </span>
       ) : null}
+      {paths[side] ? (
+        <Button small icon="x" onClick={() => drop(side)}>
+          {tr("Entfernen")}
+        </Button>
+      ) : null}
     </div>
   );
 
@@ -169,30 +184,32 @@ export default function ComparePage() {
       <PageHeader
         eyebrow={tr("MESSEN")}
         title={tr("Fahrten vergleichen")}
-        subtitle={tr(
+        subtitle={`${tr("Wähle eine gespeicherte Fahrt zum Ansehen oder zwei zum Vergleichen.")} ${tr(
           "Zwei gespeicherte Fahrten desselben Autos übereinander, zum Beispiel vor und nach einer Reparatur. Caruspex vergleicht jeden Wert dort, wo beide Fahrten gleich schnell drehten, gleich schnell fuhren oder gleich viel Last hatten.",
-        )}
+        )}`}
       />
       <Card>
         <div className="compare-files">
           {file("a", tr("Erste Fahrt"))}
           {file("b", tr("Zweite Fahrt"))}
         </div>
-        <div className="row">
-          <Segmented
-            value={axis}
-            onChange={(by) => {
-              setAxis(by);
-              void compare(paths, by);
-            }}
-            options={[
-              { value: "rpm", label: tr("Nach Drehzahl") },
-              { value: "speed", label: tr("Nach Tempo") },
-              { value: "load", label: tr("Nach Last") },
-            ]}
-          />
-          {busy ? <Spinner /> : null}
-        </div>
+        {single ? null : (
+          <div className="row">
+            <Segmented
+              value={axis}
+              onChange={(by) => {
+                setAxis(by);
+                void compare(paths, by);
+              }}
+              options={[
+                { value: "rpm", label: tr("Nach Drehzahl") },
+                { value: "speed", label: tr("Nach Tempo") },
+                { value: "load", label: tr("Nach Last") },
+              ]}
+            />
+            {busy ? <Spinner /> : null}
+          </div>
+        )}
       </Card>
 
       {error ? (
@@ -201,10 +218,12 @@ export default function ComparePage() {
         </Note>
       ) : null}
 
-      {!result && !error ? (
+      {single ? <DriveOverTime key={single} file={single} /> : null}
+
+      {!result && !error && !single && !busy ? (
         <EmptyState
           icon="route"
-          title={tr("Noch nichts zu vergleichen")}
+          title={tr("Noch keine Fahrt gewählt")}
           text={tr("Es gehen Mitschnitte der Verbindung, die CSV der Live-Werte und die CSV von caruspex_cli log. Am meisten sagen zwei Fahrten auf derselben Strecke mit warmem Motor.")}
         />
       ) : null}
