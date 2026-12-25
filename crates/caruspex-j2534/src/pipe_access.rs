@@ -6,6 +6,7 @@
 
 use std::ffi::c_void;
 use std::io;
+use std::os::windows::io::{AsRawHandle, BorrowedHandle};
 
 const TOKEN_QUERY: u32 = 0x8;
 /// `TokenUser` of TOKEN_INFORMATION_CLASS.
@@ -104,7 +105,7 @@ fn description(sid: &str) -> String {
 }
 
 /// The security identifier of the user this program runs as (S-1-5-21-...).
-fn user_sid() -> io::Result<String> {
+pub fn user_sid() -> io::Result<String> {
     let mut token = std::ptr::null_mut();
     // SAFETY: the pseudo handle of this process and a place for the token.
     if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) } == 0 {
@@ -150,90 +151,89 @@ fn take_text(text: *mut u16) -> String {
     }
 }
 
-#[cfg(test)]
-pub(crate) mod tests {
-    use super::*;
-    use std::os::windows::io::{AsRawHandle, BorrowedHandle};
+/// SE_KERNEL_OBJECT of SE_OBJECT_TYPE.
+const KERNEL_OBJECT: i32 = 6;
+/// Owner, access list and integrity label.
+const PARTS: u32 = 0x1 | 0x4 | 0x10;
 
-    /// SE_KERNEL_OBJECT of SE_OBJECT_TYPE.
-    const KERNEL_OBJECT: i32 = 6;
-    /// Owner, access list and integrity label.
-    const PARTS: u32 = 0x1 | 0x4 | 0x10;
+#[link(name = "advapi32")]
+unsafe extern "system" {
+    fn GetSecurityInfo(
+        handle: *mut c_void,
+        kind: i32,
+        parts: u32,
+        owner: *mut *mut c_void,
+        group: *mut *mut c_void,
+        list: *mut *mut c_void,
+        audit: *mut *mut c_void,
+        descriptor: *mut *mut c_void,
+    ) -> u32;
+    fn ConvertSecurityDescriptorToStringSecurityDescriptorW(
+        descriptor: *mut c_void,
+        revision: u32,
+        parts: u32,
+        text: *mut *mut u16,
+        length: *mut u32,
+    ) -> i32;
+}
 
-    #[link(name = "advapi32")]
-    unsafe extern "system" {
-        fn GetSecurityInfo(
-            handle: *mut c_void,
-            kind: i32,
-            parts: u32,
-            owner: *mut *mut c_void,
-            group: *mut *mut c_void,
-            list: *mut *mut c_void,
-            audit: *mut *mut c_void,
-            descriptor: *mut *mut c_void,
-        ) -> u32;
-        fn ConvertSecurityDescriptorToStringSecurityDescriptorW(
-            descriptor: *mut c_void,
-            revision: u32,
-            parts: u32,
-            text: *mut *mut u16,
-            length: *mut u32,
-        ) -> i32;
-    }
-
-    fn text_of(descriptor: *mut c_void) -> String {
-        let mut text = std::ptr::null_mut();
-        // SAFETY: a valid descriptor and a place for the text.
-        let ok = unsafe {
-            ConvertSecurityDescriptorToStringSecurityDescriptorW(
-                descriptor,
-                SDDL_REVISION_1,
-                PARTS,
-                &mut text,
-                std::ptr::null_mut(),
-            )
-        };
-        assert_ne!(ok, 0, "{}", io::Error::last_os_error());
-        // "AI" only says how the label was read, not what it is.
-        take_text(text).replace("S:AI(", "S:(")
-    }
-
-    /// Who may open what is behind `handle`, as Windows has it.
-    pub(crate) fn access_of(handle: BorrowedHandle) -> String {
-        let none = std::ptr::null_mut;
-        let mut descriptor: *mut c_void = std::ptr::null_mut();
-        // SAFETY: a valid handle; only the descriptor is asked for.
-        let error = unsafe {
-            GetSecurityInfo(
-                handle.as_raw_handle(),
-                KERNEL_OBJECT,
-                PARTS,
-                none(),
-                none(),
-                none(),
-                none(),
-                &mut descriptor,
-            )
-        };
-        assert_eq!(error, 0);
-        let text = text_of(descriptor);
-        // SAFETY: allocated by GetSecurityInfo, freed once.
-        unsafe { LocalFree(descriptor) };
-        text
-    }
-
-    /// What `access_of` says of a pipe that is only for this user. Written
-    /// by Windows too, which has short names for some accounts. On a file or
-    /// a pipe "everything" (GA) reads as FA.
-    pub(crate) fn only_this_user() -> String {
-        let text = description(&user_sid().unwrap()).replace(";GA;", ";FA;");
-        text_of(
-            OnlyThisUser::from_text(&text)
-                .unwrap()
-                .attributes
-                .descriptor,
+fn text_of(descriptor: *mut c_void) -> io::Result<String> {
+    let mut text = std::ptr::null_mut();
+    // SAFETY: a valid descriptor and a place for the text.
+    let ok = unsafe {
+        ConvertSecurityDescriptorToStringSecurityDescriptorW(
+            descriptor,
+            SDDL_REVISION_1,
+            PARTS,
+            &mut text,
+            std::ptr::null_mut(),
         )
+    };
+    if ok == 0 {
+        return Err(io::Error::last_os_error());
     }
+    // "AI" only says how the label was read, not what it is.
+    Ok(take_text(text).replace("S:AI(", "S:("))
+}
+
+/// Who may open what is behind `handle`, as Windows has it.
+pub fn access_of(handle: BorrowedHandle) -> io::Result<String> {
+    let none = std::ptr::null_mut;
+    let mut descriptor: *mut c_void = std::ptr::null_mut();
+    // SAFETY: a valid handle; only the descriptor is asked for.
+    let error = unsafe {
+        GetSecurityInfo(
+            handle.as_raw_handle(),
+            KERNEL_OBJECT,
+            PARTS,
+            none(),
+            none(),
+            none(),
+            none(),
+            &mut descriptor,
+        )
+    };
+    if error != 0 {
+        return Err(io::Error::from_raw_os_error(error as i32));
+    }
+    let text = text_of(descriptor);
+    // SAFETY: allocated by GetSecurityInfo, freed once.
+    unsafe { LocalFree(descriptor) };
+    text
+}
+
+/// What `access_of` says of a pipe that is only for this user. Written
+/// by Windows too, which has short names for some accounts. On a file or
+/// a pipe "everything" (GA) reads as FA.
+pub fn only_this_user() -> io::Result<String> {
+    let text = description(&user_sid()?).replace(";GA;", ";FA;");
+    let wanted = OnlyThisUser::from_text(&text)?;
+    text_of(wanted.attributes.descriptor)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
 
     #[test]
     fn the_user_is_a_real_account() {

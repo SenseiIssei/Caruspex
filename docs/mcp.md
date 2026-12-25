@@ -18,7 +18,8 @@ car.** Reports are welcome.
 - **Only with the car parked**, never while driving.
 - **An AI can be wrong.** Caruspex marks what was measured; what the AI concludes from it is its own. A fault code
   names a circuit, not the part to buy.
-- An adapter serves one program at a time. Disconnect the Caruspex app first.
+- An adapter serves one program at a time. Either disconnect the Caruspex app first, or let the AI read over the
+  connection of the app, see [below](#reading-along-with-the-app).
 
 ## Setting it up
 
@@ -118,17 +119,43 @@ What `connect` takes:
 
 | Id | Way |
 |---|---|
+| `app` | the connection of the running Caruspex app, while it is switched on there |
 | `demo` | the built-in demo car |
 | `serial:COM5` | USB adapter, or a Bluetooth adapter that is paired in the system and has a serial port. On macOS a port named after the serial number of the adapter is listed as `serial:cu.usbserial#1` |
 | `wifi:192.168.0.10:35000` | Wi-Fi adapter at its usual address. Another address has to be released with `--wifi`; unlike the app, the server never tries other addresses by itself |
 | `network` | network cable: BMW ENET or DoIP |
-| `j2534:...`, `can:...` | CAN interfaces from the list, `slcan:COM5` for an SLCAN stick. Sticks with GVRET and CAN devices over Wi-Fi are not offered here |
+| `j2534:...`, `can:...` | CAN interfaces from the list |
+| `stick:COM5` | CAN stick with a serial port, GVRET or SLCAN; `slcan:COM5` skips the question which of the two |
+| `net:192.168.4.1:23` | CAN device on the network (GVRET or SLCAN), only at an address released with `--wifi-can` |
 | `recording:...` | a recording from a released folder |
 
-Bluetooth LE adapters do not work here, only in the Caruspex app.
+Bluetooth LE adapters do not work here directly, only over the Caruspex app.
 
 **Toyota 4Runner, model years 2003 and 2004:** add `--no-can` to the arguments. Even an attempt over CAN can upset the
 stability control of these cars.
+
+## Reading along with the app
+
+With the Caruspex app open and connected, the AI can use the connection of the app. That also works with adapters the
+server cannot open itself, such as Bluetooth LE.
+
+Switch it on in the app: Settings, **AI reads along**. It is off by default, is not saved and ends when you close
+Caruspex. The entry in the AI program stays the same; the AI finds `app` in the list of adapters.
+
+- **Only reading.** Clearing does not exist on this way, whatever arguments the server was started with. The VIN is
+  shortened by the app itself, `--full-ids` has no effect here.
+- **You come first.** When you click something that needs the adapter, the reading of the AI stops after the request in
+  flight. While the app measures or records, the AI only gets the values the app reads anyway.
+- **You see it.** The title bar shows that it is on and what is being read. A click there shows the last 20 requests and
+  switches it off.
+- Connecting is up to you. The AI cannot connect or disconnect the app, and it does not get at the garage. What it reads
+  does not appear on the pages of the app and is not saved in the garage.
+- Trucks, and cars the app talks to over the K-line or TP 2.0, are not possible this way.
+
+App and server talk over a named pipe on Windows and a socket file on macOS and Linux that only your own user account
+can open, not over the network. Other programs that run under your account could use it, too, while it is on.
+
+Tested with the demo car only.
 
 ## What it cannot do
 
@@ -145,6 +172,7 @@ What the server may do is decided by the arguments you start it with. The AI can
 | `--allow-recordings FOLDER` | Recordings (`.jsonl`) in this folder may be opened. Can be repeated |
 | `--allow-clear FOLDER` | Adds the tool for clearing fault codes; the codes are saved in this folder first |
 | `--wifi ADDRESS:PORT` | The Wi-Fi adapter the AI may open, instead of the usual `192.168.0.10:35000`. Only on the own network. Can be repeated |
+| `--wifi-can ADDRESS:PORT` | A CAN device on the network (GVRET or SLCAN) the AI may open. Without it, none. Can be repeated |
 | `--full-ids` | VIN and serial numbers in full. They then go to the AI |
 | `--no-can` | Never try CAN |
 
@@ -171,7 +199,8 @@ its speed could not be checked. Clearing repairs nothing, and it resets the read
 
 - **The program does not show Caruspex:** run `caruspex_cli mcp` in a terminal. It must start and wait without a word
   (Ctrl+C ends it). If not, the path or an argument is wrong; the message says which.
-- **"The adapter ... in use":** another program holds the port, usually the Caruspex app or a second AI program.
+- **"The adapter ... in use":** another program holds the port, usually the Caruspex app or a second AI program. With the
+  app, [let the AI read along](#reading-along-with-the-app).
 - **No fault codes for ABS or airbag:** these are in `scan_control_units`, not in `read_fault_codes`.
 - **A call ends after a minute:** some programs give a tool only 60 seconds. A scan of an old car can take longer; raise
   the limit in the program (in Claude Code with `"timeout"` in the entry of the server).

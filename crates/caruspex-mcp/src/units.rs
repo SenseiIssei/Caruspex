@@ -1,19 +1,19 @@
 //! Every control unit of the car over UDS, and the last scan kept for the
 //! questions after it.
 
-use std::sync::atomic::Ordering;
 use std::time::Instant;
 
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names, is_partial_list,
+    EcuDefinition, ecu_definitions, ecu_from_ids, ecu_names, is_partial_list,
     leave_out_alarm_units, mark_saab_fault_lists,
 };
 use caruspex_protocols::{UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
 use serde_json::{Value, json};
 
 use crate::clean::from_car;
-use crate::session::{AlarmQuestion, CODES, Call, Car, Outcome, Session, random_id};
+use crate::read::{CODES, Car, Reading, alarm_question};
+use crate::session::{AlarmQuestion, Call, Outcome, Session, random_id};
 
 /// Units per answer, and the codes shown with each; the rest of the codes
 /// comes with `get_control_unit`.
@@ -179,7 +179,7 @@ impl Session {
     pub fn scan(&mut self, call: &mut Call) -> Outcome {
         let done = match self.alarm_question(call) {
             Ok(Some(question)) => return question,
-            Ok(None) => self.scan_now(call),
+            Ok(None) => self.read("scan_control_units", call),
             Err(why) => Err(why),
         };
         match done {
@@ -194,12 +194,19 @@ impl Session {
     fn alarm_question(&mut self, call: &Call) -> Result<Option<Outcome>, String> {
         let rest = self.rest(self.refused_scan);
         let answer_limit = self.config.answer_limit;
-        let link = self.link(call)?;
+        let (connection, notice) = match &self.app {
+            Some(app) if self.over_app(call) => (app.id.clone(), app.alarm.clone()),
+            _ => {
+                let link = self.link(call)?;
+                let notice = alarm_question(link.real, &link.elm, &link.car);
+                (link.id.clone(), notice)
+            }
+        };
         // The rest of an old scan asks nothing of the car.
-        if !link.real || !link.elm.is_can() || call.number("offset").is_some_and(|o| o > 0) {
+        if call.number("offset").is_some_and(|o| o > 0) {
             return Ok(None);
         }
-        let Some(notice) = alarm_notice(&link.car.badge()) else {
+        let Some(notice) = notice else {
             return Ok(None);
         };
         if !call.can_ask {
@@ -211,7 +218,6 @@ impl Session {
                 ))
             };
         }
-        let connection = link.id.clone();
         let Some(reply) = call.reply else {
             if let Some(why) = rest {
                 return Err(why);
@@ -255,75 +261,76 @@ impl Session {
         }
         Ok(None)
     }
+}
 
-    fn scan_now(&mut self, call: &mut Call) -> Result<Value, String> {
-        let full_ids = self.config.full_ids;
-        let interrupt = self.interrupt();
-        let link = self.link(call)?;
-        if let Some(offset) = call.number("offset").filter(|&o| o > 0) {
-            let scan = link
-                .scan
-                .as_ref()
-                .ok_or("Nothing was scanned yet. Call it without offset.")?;
-            return Ok(scan.page(offset));
-        }
-        if !link.elm.is_can() {
-            return Err(format!(
-                "This scan needs CAN, and this car speaks {}. read_fault_codes works.",
-                link.elm.protocol_text()
-            ));
-        }
-        let mut plan = plan(&link.car);
-        // Over the network cable of a BMW all units that are there answer
-        // one question; those the list does not have are asked too.
-        let mut surveyed = Vec::new();
-        if plan.family == "BMW" && link.elm.network_car() {
-            surveyed = bmw_survey(&mut link.elm);
-            let names = ecu_names("BMW");
-            for &address in &surveyed {
-                let here = |d: &EcuDefinition| d.extended_address == i32::from(address);
-                if plan.list.iter().any(here) || plan.left_out.iter().any(here) {
-                    continue;
-                }
-                plan.list
-                    .push(names.iter().find(|d| here(d)).cloned().unwrap_or_else(|| {
-                        let name = format!("BMW unit {address:02X}, name unknown");
-                        ecu_from_ids(0x6F1, 0x600 + u32::from(address), false, &name)
-                    }));
-            }
-        }
-        let progress = &mut call.progress;
-        let mut step = |index: usize, total: usize, name: &str| progress(index, total, name);
-        let cancelled = || interrupt.load(Ordering::Relaxed);
-        let mut units = scan_ecus_after_survey(
-            &mut link.elm,
-            &plan.list,
-            &surveyed,
-            Some(&mut step),
-            Some(&cancelled),
-        );
-        units.retain(|e| e.present);
-        // The scan names codes by their general meaning; the maker's own
-        // codes get the one of the brand. The six digit numbers of BMW
-        // already have theirs.
-        if !plan.family.is_empty() {
-            for d in units.iter_mut().flat_map(|e| e.dtcs.iter_mut()) {
-                if d.code.len() == 5 {
-                    d.text = lookup_dtc(&d.code, &plan.family).text;
-                }
-            }
-        }
-        let scan = Scan {
-            units,
-            asked: plan.list.len(),
-            not_asked: plan.left_out.iter().map(|d| d.name.clone()).collect(),
-            vin: link.car.vin.clone(),
-            full_ids,
-        };
-        let page = scan.page(0);
-        link.scan = Some(scan);
-        Ok(page)
+/// Reads every unit. Whoever calls it has asked about the alarm.
+pub fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
+    if let Some(offset) = call.number("offset").filter(|&o| o > 0) {
+        let scan = on
+            .scan
+            .as_ref()
+            .ok_or("Nothing was scanned yet. Call it without offset.")?;
+        return Ok(scan.page(offset));
     }
+    if !on.elm.is_can() {
+        return Err(format!(
+            "This scan needs CAN, and this car speaks {}. read_fault_codes works.",
+            on.elm.protocol_text()
+        ));
+    }
+    let mut plan = plan(on.car);
+    // Over the network cable of a BMW all units that are there answer
+    // one question; those the list does not have are asked too.
+    let mut surveyed = Vec::new();
+    if plan.family == "BMW" && on.elm.network_car() {
+        surveyed = bmw_survey(on.elm);
+        let names = ecu_names("BMW");
+        for &address in &surveyed {
+            let here = |d: &EcuDefinition| d.extended_address == i32::from(address);
+            if plan.list.iter().any(here) || plan.left_out.iter().any(here) {
+                continue;
+            }
+            plan.list
+                .push(names.iter().find(|d| here(d)).cloned().unwrap_or_else(|| {
+                    let name = format!("BMW unit {address:02X}, name unknown");
+                    ecu_from_ids(0x6F1, 0x600 + u32::from(address), false, &name)
+                }));
+        }
+    }
+    let progress = &mut call.progress;
+    let mut step = |index: usize, total: usize, name: &str| progress(index, total, name);
+    let mut units = scan_ecus_after_survey(
+        on.elm,
+        &plan.list,
+        &surveyed,
+        Some(&mut step),
+        Some(on.stopped),
+    );
+    if (on.stopped)() {
+        // The scan before is still a whole one.
+        return Err("Stopped.".into());
+    }
+    units.retain(|e| e.present);
+    // The scan names codes by their general meaning; the maker's own
+    // codes get the one of the brand. The six digit numbers of BMW
+    // already have theirs.
+    if !plan.family.is_empty() {
+        for d in units.iter_mut().flat_map(|e| e.dtcs.iter_mut()) {
+            if d.code.len() == 5 {
+                d.text = lookup_dtc(&d.code, &plan.family).text;
+            }
+        }
+    }
+    let scan = Scan {
+        units,
+        asked: plan.list.len(),
+        not_asked: plan.left_out.iter().map(|d| d.name.clone()).collect(),
+        vin: on.car.vin.clone(),
+        full_ids: on.full_ids,
+    };
+    let page = scan.page(0);
+    *on.scan = Some(scan);
+    Ok(page)
 }
 
 #[cfg(test)]

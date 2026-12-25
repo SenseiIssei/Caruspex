@@ -58,6 +58,9 @@ base64 = "0.23.1"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-single-instance = "2"
+# An AI reads along over the connection of the app (share.rs), on the desktop
+# only.
+caruspex-mcp.workspace = true
 
 # The updater and the problem report talk to the internet. iOS has no updater
 # (update.rs) and sends with URLSession of the system (problem/url_session.rs),

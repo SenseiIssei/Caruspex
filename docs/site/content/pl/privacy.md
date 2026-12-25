@@ -45,6 +45,8 @@ Od wersji 0.33 narzędzie wiersza poleceń `caruspex_cli` może działać jako s
 
 Te odpowiedzi zawierają kody usterek, wartości bieżące, markę, model i rocznik auta, numery części oraz skrócony VIN. Pełny VIN i numery seryjne są w nich tylko wtedy, gdy uruchomisz serwer z `--full-ids`. Garaż nigdy nie jest odczytywany. Co dostawca AI robi z odpowiedziami, opisuje jego własna polityka prywatności.
 
+Aplikacja może użyczyć temu serwerowi swojego połączenia, ale tylko wtedy, gdy włączysz w ustawieniach **AI czyta**, i tylko do zamknięcia Caruspex. Te same odpowiedzi trafiają wtedy do AI, zawsze ze skróconym numerem VIN, także z `--full-ids`. Znak na pasku tytułu pokazuje, że to jest włączone i co jest właśnie odczytywane. Ostatnie 20 zapytań jest tylko w pamięci operacyjnej.
+
 ## Udostępnianie nagrań bez danych osobowych
 
 Nagrania z prawdziwych aut pomagają ulepszać Caruspex dla większej liczby aut. **Udostępnij nagranie** przygotowuje kopię i dokładnie pokazuje, co zostaje, a co znika:

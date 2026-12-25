@@ -14,6 +14,7 @@ import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isIos, isMobileApp, noKLineCable } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { CURRENCIES, setUnits } from "../lib/units";
+import { aiStore, showAiCalls, switchAi } from "../state/aiAlong";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/ProblemDialog";
@@ -29,7 +30,11 @@ const tr = translator("caruspex::SettingsPage");
 const tu = translator("caruspex::Usability");
 const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
+const ta = translator("caruspex::AiAlong");
 const tn = translator("caruspex::Units");
+
+// "So richtest du es ein": what to enter in the AI program.
+const AI_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/docs/mcp.md";
 
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
@@ -137,6 +142,46 @@ function LicencesDialog({ onClose }: { onClose: () => void }) {
         {text ?? "..."}
       </pre>
     </Modal>
+  );
+}
+
+// Not one of the settings: it is over when the program closes.
+function AiAlongGroup() {
+  const { known, on } = useStore(aiStore, (s) => ({ known: s.known, on: s.on }));
+  const [busy, setBusy] = useState(false);
+  if (!known) return null;
+  const change = (to: boolean) => {
+    setBusy(true);
+    void switchAi(to).finally(() => setBusy(false));
+  };
+  return (
+    <Group title={ta("KI liest mit")}>
+      <Full>
+        <Check checked={on} disabled={busy} onChange={change}>
+          {ta("Eine KI darf mitlesen, bis ich Caruspex schließe")}
+        </Check>
+      </Full>
+      <Hint>
+        {ta(
+          "Programme wie Claude Desktop können dann über Caruspex Fehlercodes, Messwerte und Steuergeräte deines Autos lesen. Ändern und löschen können sie nichts. Was du selbst anklickst, geht immer vor.",
+        )}
+      </Hint>
+      <Hint>
+        {ta(
+          "Alles, was gelesen wird, geht an die KI, die du dort gewählt hast. Die Fahrgestellnummer ist gekürzt. Eine KI kann sich irren. Benutze sie nicht während der Fahrt.",
+        )}
+      </Hint>
+      <Full>
+        <div className="row wrap-row">
+          <Button icon="book" onClick={() => void call("open_url", { url: AI_URL })}>
+            {ta("So richtest du es ein")}
+          </Button>
+          <Button icon="list" onClick={() => showAiCalls(true)}>
+            {ta("Was die KI gelesen hat")}
+          </Button>
+        </div>
+      </Full>
+    </Group>
   );
 }
 
@@ -380,6 +425,8 @@ export default function SettingsPage() {
           </Check>
         </Full>
       </Group>
+
+      <AiAlongGroup />
 
       <Group title={tr("Messwerte")}>
         <Row label={tr("Abstand zwischen zwei Abfragen")}>

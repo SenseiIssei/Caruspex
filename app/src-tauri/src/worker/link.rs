@@ -219,6 +219,11 @@ impl Worker {
         self.forget_can_link();
         self.elm.disconnect();
         self.obd_ready = false;
+        #[cfg(desktop)]
+        {
+            self.loan = None;
+            self.measured = Vec::new();
+        }
         #[cfg(target_os = "android")]
         crate::android::bind_wifi(false);
     }

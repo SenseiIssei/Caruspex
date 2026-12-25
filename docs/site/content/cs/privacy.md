@@ -45,6 +45,8 @@ Od verze 0.33 může nástroj příkazového řádku `caruspex_cli` sloužit jak
 
 Odpovědi obsahují chybové kódy, aktuální hodnoty, značku, model a rok auta, čísla dílů a zkrácený VIN. Celý VIN a sériová čísla v nich jsou jen tehdy, když server spustíte s `--full-ids`. Garáž se nikdy nečte. Co poskytovatel umělé inteligence s odpověďmi dělá, uvádí jeho vlastní zásady ochrany osobních údajů.
 
+Aplikace může tomuto serveru půjčit své připojení, ale jen když v nastavení zapnete **AI čte**, a jen dokud Caruspex nezavřete. Stejné odpovědi pak jdou k umělé inteligenci, vždy se zkráceným VIN, i s `--full-ids`. Značka v titulkovém pruhu ukazuje, že je to zapnuté a co se právě čte. Posledních 20 dotazů je jen v operační paměti.
+
 ## Sdílení záznamů bez osobních údajů
 
 Záznamy ze skutečných aut pomáhají Caruspex vylepšit pro víc aut. **Sdílet záznam** připraví kopii a přesně ukáže, co zůstane a co zmizí:

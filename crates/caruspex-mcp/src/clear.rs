@@ -67,6 +67,9 @@ fn stands(link: &mut Link) -> Result<bool, String> {
 
 impl Session {
     pub fn clear(&mut self, call: &mut Call) -> Outcome {
+        if self.over_app(call) {
+            return Outcome::Failed("Over the app nothing can be cleared, so nothing was. The person can clear the codes in the app, on its page with the fault codes.".into());
+        }
         let done = match call.reply {
             None => self.ask_to_clear(call),
             Some(reply) => self.clear_now(call, reply).map(Outcome::Done),

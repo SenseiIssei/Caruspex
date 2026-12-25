@@ -45,6 +45,8 @@ Vanaf versie 0.33 kan het opdrachtregelprogramma `caruspex_cli` als MCP-server d
 
 In die antwoorden staan foutcodes, live waarden, merk, model en bouwjaar van de auto, onderdeelnummers en een ingekort VIN. Het volledige VIN en serienummers staan er alleen in als je de server met `--full-ids` start. De garage wordt nooit gelezen. Wat de aanbieder van de AI met de antwoorden doet, staat in zijn eigen privacyverklaring.
 
+De app kan haar verbinding aan deze server uitlenen, maar alleen als je in de instellingen **AI leest mee** inschakelt, en alleen tot je Caruspex sluit. Dezelfde antwoorden gaan dan naar de AI, altijd met een ingekort VIN, ook met `--full-ids`. Een teken in de titelbalk laat zien dat het aan staat en wat er wordt gelezen. De laatste 20 opvragingen staan alleen in het werkgeheugen.
+
 ## Opnames delen zonder persoonlijke gegevens
 
 Opnames van echte auto's helpen om Caruspex beter te maken voor meer auto's. **Opname delen** maakt een kopie en laat je precies zien wat blijft en wat verdwijnt:

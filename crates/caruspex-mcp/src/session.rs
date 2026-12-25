@@ -5,26 +5,20 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use caruspex_data::dtc::{brand_family, brand_for_codes};
-use caruspex_data::pids::{default_live_pids, find_pid};
 use caruspex_link::Elm327;
-use caruspex_protocols::obd2::DEFAULT_FREEZE_FRAMES;
-use caruspex_protocols::{Fault, LiveValue, Obd2};
-use caruspex_vehicles::catalog::{self, CatalogMatch};
-use caruspex_vehicles::vin::{VinInfo, decode_vin};
+use caruspex_protocols::Obd2;
+use caruspex_vehicles::catalog;
 use serde_json::{Map, Value, json};
 
 use crate::Config;
+use crate::app::{APP, Borrowed, borrow, there};
 use crate::clean::{Private, file_name, from_car};
 use crate::clear::{Pending, uncertain};
-use crate::lookup::{self, code_row};
+use crate::read::{Car, DEMO_SOURCE, Reading, connected, needs_obd, read};
 use crate::sources::{
     DEMO, Hardware, RECORDING, RECORDINGS_SHOWN, open_demo, open_recording, recordings,
 };
 use crate::units::Scan;
-
-/// Fault codes per answer.
-pub const CODES: usize = 25;
 
 /// How a tool ended.
 #[derive(Debug)]
@@ -78,60 +72,6 @@ impl Call<'_> {
     }
 }
 
-/// The car at the other end, as far as its VIN tells.
-#[derive(Default)]
-pub struct Car {
-    pub vin: String,
-    pub info: VinInfo,
-    pub matched: CatalogMatch,
-    pub brand: String,
-    /// The brand to look codes up with: another one, or none, for a car that
-    /// another maker builds.
-    pub code_brand: String,
-}
-
-impl Car {
-    pub fn from_vin(vin: String) -> Self {
-        if vin.is_empty() {
-            return Self::default();
-        }
-        let info = decode_vin(&vin, 0);
-        let matched = catalog::match_vin(&info);
-        let brand = if matched.brand.is_empty() {
-            info.brand.clone()
-        } else {
-            matched.brand.clone()
-        };
-        let code_brand = match matched.generation {
-            Some(g) => catalog::code_brand(g),
-            None => brand_for_codes(&brand, &info.brand_candidates),
-        }
-        .to_string();
-        Self {
-            vin,
-            info,
-            matched,
-            brand,
-            code_brand,
-        }
-    }
-
-    /// "Audi A2 (1999 to 2005)", the brand alone, or nothing.
-    pub fn name(&self) -> String {
-        self.matched
-            .generation
-            .map_or_else(|| self.brand.clone(), catalog::display_name)
-    }
-
-    /// The family of the badge, which decides what can set off the alarm.
-    pub fn badge(&self) -> String {
-        brand_family(brand_for_codes(
-            &self.info.brand,
-            &self.info.brand_candidates,
-        ))
-    }
-}
-
 /// An open connection.
 pub struct Link {
     pub id: String,
@@ -149,6 +89,10 @@ pub struct Session {
     /// Ends a running command of the driver.
     interrupt: Arc<AtomicBool>,
     pub link: Option<Link>,
+    /// The connection of the running app; never together with `link`.
+    pub app: Option<Borrowed>,
+    /// The name the AI program gave itself, for the person at the app.
+    pub program: String,
     pub pending: Option<Pending>,
     /// The open question about the alarm.
     pub alarm: Option<AlarmQuestion>,
@@ -182,6 +126,8 @@ impl Session {
             hardware,
             interrupt,
             link: None,
+            app: None,
+            program: String::new(),
             pending: None,
             alarm: None,
             refused_clearing: None,
@@ -209,6 +155,7 @@ impl Session {
                 self.interrupt.store(true, Ordering::Relaxed);
             }
         }
+        self.app = None;
         self.pending = None;
         self.alarm = None;
         self.private = Private::new(self.config.full_ids);
@@ -219,21 +166,9 @@ impl Session {
             "list_adapters" => Ok(self.list_adapters()),
             "connect" => self.connect(call),
             "disconnect" => self.disconnect(call),
-            "identify_car" => self.link(call).map(identify),
-            "read_fault_codes" => self.obd(call).and_then(|link| read_faults(link, call)),
-            "read_live_values" => self.obd(call).and_then(|link| read_live(link, call)),
-            "check_readiness" => self.obd(call).and_then(readiness),
             "scan_control_units" => return self.scan(call),
-            "get_control_unit" => self.link(call).and_then(|link| {
-                let scan = link
-                    .scan
-                    .as_ref()
-                    .ok_or("Nothing was scanned yet. Call scan_control_units first.")?;
-                scan.unit(call.text("unit"), call.number("offset").unwrap_or(0))
-            }),
-            "check_health" => self.health(call),
             "clear_fault_codes" => return self.clear(call),
-            _ => Err("There is no such tool.".into()),
+            _ => self.read(tool, call),
         };
         match done {
             Ok(value) => Outcome::Done(value),
@@ -290,7 +225,18 @@ impl Session {
             ));
         }
         let mut note = String::new();
-        if !found {
+        let app = match &self.config.app {
+            Some(place) => there(place, &self.program),
+            None => Ok(false),
+        };
+        let lent = matches!(app, Ok(true));
+        if lent {
+            let name = "The running Caruspex app, which lends its connection for reading";
+            list.insert(0, row(APP, name, true));
+        } else if let Err(why) = &app {
+            note.push_str(&format!("The Caruspex app is running, but: {why} "));
+        }
+        if !found && !lent {
             note.push_str("No adapter was recognised. A Bluetooth adapter must be paired in the system first and then appears as a serial port; Bluetooth LE adapters only work in the Caruspex app. A Wi-Fi adapter is not searched, only listed with its address.");
         }
         if hidden > 0 {
@@ -298,7 +244,7 @@ impl Session {
         }
         json!({
             "adapters": list,
-            "connected": self.link.is_some(),
+            "connected": self.link.is_some() || self.app.is_some(),
             "note": note.trim(),
         })
     }
@@ -307,6 +253,9 @@ impl Session {
         let adapter = call.text("adapter").to_string();
         let no_can = self.config.no_can || call.yes("without_can");
         self.close();
+        if adapter == APP {
+            return self.connect_app(call);
+        }
         (call.progress)(0, 3, "Opening the adapter");
         let opened = if adapter == DEMO {
             open_demo()
@@ -357,36 +306,110 @@ impl Session {
             recording,
             scan: None,
         };
-        let note = if link.elm.without_obd() {
-            "No unit answers OBD on this connection. scan_control_units still reaches the units."
-        } else if link.elm.listen_only() {
-            "The car does not answer OBD, only its broadcasts are heard. Most tools will find nothing."
+        let source = if link.real {
+            "car"
+        } else if recording {
+            "recording"
         } else {
-            ""
+            DEMO_SOURCE
         };
+        let answer = connected(&link.id, source, &link.elm, &link.car);
+        self.link = Some(link);
+        Ok(self.with_uncertain(answer))
+    }
+
+    /// The connection the app has already. `without_can` has no say here:
+    /// the app is connected, and what it must not do it does not.
+    fn connect_app(&mut self, call: &mut Call) -> Result<Value, String> {
+        let arguments = json!({"adapter": APP});
+        let mut answer = self.ask_app(
+            "connect",
+            arguments.as_object().unwrap_or(&Map::new()),
+            call,
+        )?;
+        let alarm = answer["alarm"].take();
+        self.app = Some(Borrowed {
+            id: answer["connection"].as_str().unwrap_or_default().into(),
+            alarm: alarm.as_str().map(Into::into),
+        });
+        Ok(self.with_uncertain(answer))
+    }
+
+    fn ask_app(
+        &mut self,
+        tool: &str,
+        arguments: &Map<String, Value>,
+        call: &mut Call,
+    ) -> Result<Value, String> {
+        let place = self
+            .config
+            .app
+            .as_ref()
+            .ok_or("There is no adapter app. Call list_adapters.")?;
+        let interrupt = self.interrupt.clone();
+        borrow(
+            place,
+            &self.program,
+            tool,
+            arguments,
+            &|| interrupt.load(Ordering::Relaxed),
+            call.progress,
+        )
+    }
+
+    /// Whether the call is about the connection of the app.
+    pub fn over_app(&self, call: &Call) -> bool {
+        self.app
+            .as_ref()
+            .is_some_and(|app| app.id == call.text("connection"))
+    }
+
+    fn with_uncertain(&mut self, mut answer: Value) -> Value {
         // A call that was cut off gets no answer, so this is the first chance
         // to say it.
         self.settled = self.uncertain.is_some();
-        let note = match &self.uncertain {
-            Some(file) => format!("{} {note}", uncertain(file)),
-            None => note.to_string(),
-        };
-        let answer = json!({
-            "connection": link.id,
-            "source": if link.real { "car" } else if recording { "recording" } else { "demo car, not a real one" },
-            "car": link.car.name(),
-            "adapter": from_car(link.elm.version()),
-            "protocol": from_car(link.elm.protocol_text()),
-            "note": note.trim(),
-        });
-        self.link = Some(link);
-        Ok(answer)
+        if let Some(file) = &self.uncertain {
+            let note = answer["note"].as_str().unwrap_or_default();
+            answer["note"] = format!("{} {note}", uncertain(file)).trim().into();
+        }
+        answer
     }
 
     fn disconnect(&mut self, call: &Call) -> Result<Value, String> {
+        if self.over_app(call) {
+            self.close();
+            return Ok(json!({
+                "disconnected": true,
+                "note": "The app keeps its connection to the car.",
+            }));
+        }
         self.link(call)?;
         self.close();
         Ok(json!({"disconnected": true}))
+    }
+
+    /// A tool that only reads, over the open connection.
+    pub fn read(&mut self, tool: &str, call: &mut Call) -> Result<Value, String> {
+        if self.over_app(call) {
+            let mut arguments = call.arguments.clone();
+            if tool == "scan_control_units" {
+                // Session::scan has asked the person, or taken the word of
+                // the AI for it.
+                arguments.insert("alarm_confirmed".into(), true.into());
+            }
+            return self.ask_app(tool, &arguments, call);
+        }
+        let interrupt = self.interrupt();
+        let full_ids = self.config.full_ids;
+        let link = self.link(call)?;
+        let mut on = Reading {
+            elm: &mut link.elm,
+            car: &link.car,
+            scan: &mut link.scan,
+            full_ids,
+            stopped: &|| interrupt.load(Ordering::Relaxed),
+        };
+        read(tool, &mut on, call)
     }
 
     /// The open connection, when the call names it.
@@ -403,9 +426,7 @@ impl Session {
     /// The same for a tool that needs OBD.
     pub fn obd(&mut self, call: &Call) -> Result<&mut Link, String> {
         let link = self.link(call)?;
-        if link.elm.without_obd() {
-            return Err("This car does not answer OBD over this connection. Use scan_control_units for the fault codes of every unit.".into());
-        }
+        needs_obd(&link.elm)?;
         Ok(link)
     }
 }
@@ -416,186 +437,4 @@ pub fn random_id() -> String {
     use std::hash::{BuildHasher, Hasher, RandomState};
     let half = || RandomState::new().build_hasher().finish();
     format!("{:016x}{:016x}", half(), half())
-}
-
-fn identify(link: &mut Link) -> Value {
-    let car = &link.car;
-    if car.vin.is_empty() {
-        return json!({
-            "known": false,
-            "note": "The car does not report a VIN. Ask the person for brand, model and year, and use find_vehicle.",
-        });
-    }
-    let (info, matched) = (&car.info, &car.matched);
-    let year = if matched.year > 0 {
-        matched.year
-    } else {
-        info.model_year
-    };
-    let mut answer = json!({
-        "known": true,
-        // Shortened with every other text on the way out (`clean`).
-        "vin": car.vin,
-        "vin_valid": info.valid,
-        "brand": car.brand,
-        "maker": info.manufacturer,
-        "built_in": info.country,
-        "year": (year > 0).then_some(year),
-        "year_certain": info.model_year_certain,
-        "confidence_percent": matched.confidence,
-        "reason": matched.reason,
-        "also_possible": matched.alternatives.iter().take(5).map(|g| catalog::display_name(g)).collect::<Vec<_>>(),
-        "problems": info.problems,
-        "notes": info.notes,
-    });
-    if let Some(g) = matched.generation {
-        answer["catalog"] = lookup::car_row(g, matched.year);
-    }
-    answer
-}
-
-fn fault_row(fault: &Fault, brand: &str) -> Value {
-    let mut row = code_row(&fault.code, brand);
-    row["state"] = fault.kind.clone().into();
-    row["unit"] = fault.ecu.clone().into();
-    row
-}
-
-fn read_faults(link: &mut Link, call: &mut Call) -> Result<Value, String> {
-    let brand = link.car.code_brand.clone();
-    let mut obd = Obd2::new(&mut link.elm);
-    let status = obd.read_status();
-    let faults = obd.read_faults().map_err(|error| {
-        format!(
-            "The fault memory could not be read, which does not mean there are no faults. {error}"
-        )
-    })?;
-    let offset = call.number("offset").unwrap_or(0);
-    let mut frames = Vec::new();
-    let mut frames_note = String::new();
-    if call.yes("freeze_frames") {
-        match obd.read_freeze_frames(DEFAULT_FREEZE_FRAMES) {
-            Ok(list) => {
-                frames = list
-                    .iter()
-                    .map(|f| json!({"code": f.dtc, "unit": f.ecu, "values": f.values.iter().map(value_row).collect::<Vec<_>>()}))
-                    .collect();
-            }
-            Err(error) => frames_note = format!("The freeze frames could not be read. {error}"),
-        }
-    }
-    let shown: Vec<Value> = faults
-        .iter()
-        .skip(offset)
-        .take(CODES)
-        .map(|f| fault_row(f, &brand))
-        .collect();
-    Ok(json!({
-        "warning_lamp_on": status.valid.then_some(status.mil_on),
-        "count": faults.len(),
-        "codes": shown,
-        "next_offset": (offset + CODES < faults.len()).then_some(offset + CODES),
-        "freeze_frames": call.yes("freeze_frames").then_some(frames),
-        "freeze_frames_note": frames_note,
-    }))
-}
-
-fn value_row(v: &LiveValue) -> Value {
-    let mut row = json!({"pid": format!("{:02X}", v.pid), "name": v.name});
-    if v.text.is_empty() {
-        row["value"] = json!((v.value * 100.0).round() / 100.0);
-        row["unit"] = v.unit.clone().into();
-    } else {
-        row["value"] = from_car(&v.text).into();
-    }
-    if !v.ecu.is_empty() {
-        row["from"] = v.ecu.clone().into();
-    }
-    row
-}
-
-fn read_live(link: &mut Link, call: &mut Call) -> Result<Value, String> {
-    let mut obd = Obd2::new(&mut link.elm);
-    if call.yes("list_available") {
-        let list: Vec<Value> = obd
-            .supported_pids()
-            .iter()
-            .filter_map(|&pid| find_pid(pid))
-            .map(|spec| json!({"pid": format!("{:02X}", spec.pid), "name": spec.title}))
-            .collect();
-        return Ok(json!({"available": list}));
-    }
-    let mut pids = Vec::new();
-    for item in call
-        .arguments
-        .get("pids")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-    {
-        let text = item.as_str().unwrap_or_default().trim();
-        let pid = i32::from_str_radix(text, 16)
-            .ok()
-            .filter(|&pid| pid > 0 && find_pid(pid).is_some())
-            .ok_or("Unknown value. pids are two hex digits of mode 01, for example 0C; list_available shows what the car offers.")?;
-        pids.push(pid);
-    }
-    let supported = obd.supported_pids();
-    let asked: Vec<i32> = if pids.is_empty() {
-        default_live_pids().to_vec()
-    } else {
-        pids
-    };
-    let (offered, missing): (Vec<i32>, Vec<i32>) = asked
-        .into_iter()
-        .partition(|pid| supported.is_empty() || supported.contains(pid));
-    let values = obd.read_live_batch(&offered, false);
-    if values.is_empty() {
-        return Err("The car sent no values. Is the ignition on?".into());
-    }
-    Ok(json!({
-        "values": values.iter().map(value_row).collect::<Vec<_>>(),
-        "not_offered_by_the_car": missing.iter().filter_map(|&pid| find_pid(pid)).map(|s| s.title).collect::<Vec<_>>(),
-    }))
-}
-
-fn readiness(link: &mut Link) -> Result<Value, String> {
-    let mut obd = Obd2::new(&mut link.elm);
-    let status = obd.read_status();
-    if !status.valid {
-        return Err("The car did not report its readiness. Is the ignition on?".into());
-    }
-    // An unsupported value costs a timeout, so only when the car has it.
-    let cycle = if obd.supported_pids().contains(&0x41) {
-        obd.read_readiness_this_cycle(&status)
-    } else {
-        Vec::new()
-    };
-    let tests: Vec<Value> = status
-        .readiness
-        .iter()
-        .map(|r| {
-            let drive = cycle.iter().find(|m| m.name == r.name).map(|m| {
-                if !m.enabled {
-                    "switched off"
-                } else if m.complete {
-                    "complete"
-                } else {
-                    "running"
-                }
-            });
-            json!({"test": r.name, "complete": r.ready, "this_drive": drive})
-        })
-        .collect();
-    let open = status.readiness.iter().filter(|r| !r.ready).count();
-    Ok(json!({
-        "warning_lamp_on": status.mil_on,
-        "fault_count": status.fault_count,
-        "diesel": status.compression_ignition,
-        "tests": tests,
-        "incomplete": open,
-        "note": if open == 0 { "" } else {
-            "Incomplete tests are no defect. The car finishes them while driving; after clearing codes or a flat battery they start again."
-        },
-    }))
 }

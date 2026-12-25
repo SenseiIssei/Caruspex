@@ -53,6 +53,7 @@ import type {
   SerialPortInfo,
   ProblemInput,
   ProblemReports,
+  AiState,
   SharedRecording,
   StatusRow,
   UdsEcuRow,
@@ -113,6 +114,11 @@ export interface Commands {
   problem_reports: Cmd<None, ProblemReports>;
   // One waiting report, or with an empty id the list of sent ones.
   problem_forget: Cmd<{ id: string }, void>;
+
+  // An AI may read along over the connection of this window, until the
+  // program closes. null on a phone. Rejects with the reason it stays off.
+  ai_state: Cmd<None, AiState | null>;
+  ai_switch: Cmd<{ on: boolean }, AiState | null>;
 
   // --- Settings (Settings.h) -------------------------------------------------
   load_settings: Cmd<None, AppSettings>;
@@ -497,6 +503,8 @@ export interface Events {
   // settled, and --report asking the interface for the document.
   cli_page: { page: string };
   cli_report: { path: string };
+  // Switched on or off, or a call of the AI began or ended.
+  ai_along: AiState;
   // A panic in the backend while the window is still there (the worker
   // thread); the report is already on the computer, nothing was sent.
   crash_report: CrashReport;

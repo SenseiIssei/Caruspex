@@ -45,6 +45,8 @@ Ab Version 0.33 kann das Kommandozeilenprogramm `caruspex_cli` als MCP-Server f�
 
 In den Antworten stehen Fehlercodes, Messwerte, Marke, Modell und Baujahr des Autos, Teilenummern und eine gekürzte VIN. Die vollständige VIN und Seriennummern stehen nur darin, wenn man den Server mit `--full-ids` startet. Die Garage wird nie gelesen. Was der Anbieter der KI mit den Antworten macht, steht in seiner eigenen Datenschutzerklärung.
 
+Die App kann diesem Server ihre Verbindung leihen, aber nur, wenn man in den Einstellungen **KI liest mit** einschaltet, und nur, bis man Caruspex schließt. Dann gehen dieselben Antworten an die KI, die VIN ist dabei immer gekürzt, auch mit `--full-ids`. Ein Zeichen in der Titelleiste zeigt, dass es an ist und was gerade gelesen wird. Die letzten 20 Abfragen stehen nur im Arbeitsspeicher.
+
 ## Mitschnitte ohne persönliche Daten teilen
 
 Mitschnitte echter Autos helfen, Caruspex für mehr Autos besser zu machen. **Mitschnitt teilen** bereitet eine Kopie vor und zeigt genau, was bleibt und was rausgeht:

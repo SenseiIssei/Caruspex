@@ -1440,6 +1440,22 @@ export interface ProblemReports {
   sent: { number: string; when: number; title: string }[];
 }
 
+// "An AI may read along" (share.rs).
+export interface AiCall {
+  // Milliseconds since 1970.
+  time: number;
+  // The name the program gives itself, may be empty.
+  program: string;
+  tool: string;
+  state: "running" | "answered" | "failed" | "stopped";
+}
+
+export interface AiState {
+  on: boolean;
+  // The newest first, 20 at most.
+  calls: AiCall[];
+}
+
 export interface SharePreview {
   durationSeconds: number;
   exchanges: number;

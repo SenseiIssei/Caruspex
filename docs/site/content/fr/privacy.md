@@ -45,6 +45,8 @@ Caruspex ne peut pas encore envoyer de rapports lui-même, car il n'y a pas enco
 
 Ces réponses contiennent les codes défaut, les valeurs en direct, la marque, le modèle et l'année de la voiture, des numéros de pièce et un VIN raccourci. Le VIN complet et les numéros de série n'y figurent que si vous lancez le serveur avec `--full-ids`. Le garage n'est jamais lu. Ce que le fournisseur de l'IA fait des réponses est indiqué dans sa propre politique de confidentialité.
 
+L'application peut prêter sa connexion à ce serveur, mais seulement si vous activez **L'IA lit en parallèle** dans les réglages, et seulement jusqu'à ce que vous fermiez Caruspex. Les mêmes réponses vont alors à l'IA, toujours avec un VIN raccourci, même avec `--full-ids`. Un signe dans la barre de titre montre que c'est activé et ce qui est en train d'être lu. Les 20 dernières requêtes ne sont gardées qu'en mémoire vive.
+
 ## Partager des enregistrements sans données personnelles
 
 Les enregistrements de vraies voitures aident à améliorer Caruspex pour plus de voitures. **Partager l'enregistrement** prépare une copie et vous montre exactement ce qui reste et ce qui part :

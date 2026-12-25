@@ -820,6 +820,36 @@ pub fn settings_damaged_seen(state: State<'_, AppState>) -> Result<()> {
     garage::damaged_seen(&crate::settings::settings_path(&state.config_dir))
 }
 
+/// Whether an AI may read along (share.rs), and its last calls. `null` on a
+/// phone, where no AI program could ask.
+#[tauri::command]
+pub fn ai_state(state: State<'_, AppState>) -> Value {
+    #[cfg(desktop)]
+    return json!(state.share.state());
+    #[cfg(mobile)]
+    {
+        let _ = state;
+        Value::Null
+    }
+}
+
+/// Never blocks for long, but the door is a file or a pipe: off the window's
+/// own thread.
+#[tauri::command(async)]
+pub fn ai_switch(state: State<'_, AppState>, on: bool) -> Result<Value> {
+    #[cfg(desktop)]
+    if on {
+        state
+            .share
+            .switch_on(caruspex_mcp::local::Place::standard())?;
+    } else {
+        state.share.switch_off();
+    }
+    #[cfg(mobile)]
+    let _ = on;
+    Ok(ai_state(state))
+}
+
 /// Deletes everything Caruspex keeps on this device and returns the files
 /// that would not go. The interface has closed the connection, stops saving
 /// before it asks, and loads itself anew afterwards.
@@ -829,6 +859,10 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
     let cache = app.path().app_cache_dir().ok().map(|dir| dir.join("files"));
     #[cfg(not(target_os = "android"))]
     let cache: Option<PathBuf> = None;
+    #[cfg(desktop)]
+    state.share.forget();
+    #[cfg(desktop)]
+    let ai = caruspex_mcp::local::Place::standard();
     let writes = crate::worker::writes::folder(&state.garage_path);
     let places = crate::wipe::Places {
         config_dir: &state.config_dir,
@@ -837,6 +871,10 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
         problem_reports: state.problems.dir(),
         writes: &writes,
         cache: cache.as_deref(),
+        #[cfg(desktop)]
+        ai: ai.as_ref().and_then(|place| place.folder()),
+        #[cfg(mobile)]
+        ai: None,
     };
     let left = state.problems.wipe(|| crate::wipe::delete_all(&places));
     let mut left: Vec<String> = left.iter().map(|p| p.display().to_string()).collect();

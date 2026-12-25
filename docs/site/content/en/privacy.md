@@ -45,6 +45,8 @@ From version 0.33 on, the command-line tool `caruspex_cli` can serve AI programs
 
 These answers contain fault codes, live values, make, model and year of the car, part numbers and a shortened VIN. The full VIN and serial numbers are only in them if you start the server with `--full-ids`. The garage is never read. What the maker of the AI does with the answers is in its own privacy policy.
 
+The app can lend its connection to this server, but only if you switch on **AI reads along** in the settings, and only until you close Caruspex. The same answers then go to the AI, always with a shortened VIN, even with `--full-ids`. A sign in the title bar shows that it is on and what is being read. The last 20 requests are kept in memory only.
+
 ## Sharing recordings without personal data
 
 Recordings of real cars help to make Caruspex better for more cars. **Share recording** prepares a copy and shows you exactly what stays and what goes:

@@ -921,6 +921,8 @@ pub struct Elm327 {
     /// Raised by another thread to end the exchange in flight
     /// ([`Elm327::set_interrupt`]).
     interrupt: Option<Arc<AtomicBool>>,
+    /// While it is up the car is asked nothing more ([`Elm327::set_hold`]).
+    hold: Option<Arc<AtomicBool>>,
     /// The last command got nothing back at all, not even a prompt.
     silent: bool,
     /// The transport said that the way to the adapter is gone
@@ -945,6 +947,12 @@ fn wait_for_prompt(t: &mut dyn Transport, ms: u64, interrupt: Option<&AtomicBool
 /// Whether the interrupt flag of [`Elm327::set_interrupt`] is up.
 pub(crate) fn raised(interrupt: Option<&AtomicBool>) -> bool {
     interrupt.is_some_and(|flag| flag.load(Ordering::SeqCst))
+}
+
+/// A request to the car, as opposed to a setting of the adapter.
+fn asks_the_car(command: &str) -> bool {
+    let command = compact_upper(command);
+    command.starts_with("STPX") || !(command.starts_with("AT") || command.starts_with("ST"))
 }
 
 /// How many answer lines a request got last time.
@@ -1016,6 +1024,7 @@ impl Elm327 {
             count_hint_misses: 0,
             answer_counts: Vec::new(),
             interrupt: None,
+            hold: None,
             silent: false,
             lost: false,
         }
@@ -1030,6 +1039,14 @@ impl Elm327 {
     /// timeout.
     pub fn set_interrupt(&mut self, flag: Arc<AtomicBool>) {
         self.interrupt = Some(flag);
+    }
+
+    /// A flag another thread may raise to end some work and keep the
+    /// connection: the request in flight still gets its whole answer, after
+    /// it the car is asked nothing more. Commands to the adapter itself go
+    /// through, so whatever was set up for the work is put back as usual.
+    pub fn set_hold(&mut self, flag: Option<Arc<AtomicBool>>) {
+        self.hold = flag;
     }
 
     /// Whether the flag of [`Elm327::set_interrupt`] is up.
@@ -1210,6 +1227,9 @@ impl Elm327 {
     }
 
     fn iso_tp_batch(&mut self) -> Option<&mut dyn IsoTpBatch> {
+        if raised(self.hold.as_deref()) {
+            return None;
+        }
         if !self.connected {
             return None;
         }
@@ -1416,7 +1436,7 @@ impl Elm327 {
             result.message = l("Kein Adapter verbunden.", "No adapter connected.").to_string();
             return result;
         };
-        if raised(interrupt) {
+        if raised(interrupt) || (raised(self.hold.as_deref()) && asks_the_car(command)) {
             return Self::interrupted_result();
         }
         if self.lost {

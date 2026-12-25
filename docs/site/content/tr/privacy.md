@@ -45,6 +45,8 @@ Caruspex raporları henüz kendisi gönderemez, çünkü bunun için henüz bir 
 
 Bu yanıtlarda arıza kodları, canlı değerler, aracın markası, modeli ve yılı, parça numaraları ve kısaltılmış VIN bulunur. Tam VIN ve seri numaraları yalnızca sunucuyu `--full-ids` ile başlatırsanız yer alır. Garaj hiçbir zaman okunmaz. Yapay zekâ sağlayıcısının yanıtlarla ne yaptığı kendi gizlilik politikasında yazar.
 
+Uygulama bağlantısını bu sunucuya ödünç verebilir, ancak yalnızca ayarlarda **Yapay zekâ okuyor** seçeneğini açarsanız ve yalnızca Caruspex'i kapatana kadar. O zaman aynı yanıtlar, `--full-ids` ile bile her zaman kısaltılmış VIN ile yapay zekâya gider. Başlık çubuğundaki bir işaret bunun açık olduğunu ve o anda neyin okunduğunu gösterir. Son 20 sorgu yalnızca bellekte tutulur.
+
 ## Kayıtları kişisel veri olmadan paylaşma
 
 Gerçek araçlardan alınan kayıtlar Caruspex'i daha fazla araç için daha iyi yapmaya yardımcı olur. **Kaydı paylaş** bir kopya hazırlar ve neyin kalıp neyin gittiğini size tam olarak gösterir:

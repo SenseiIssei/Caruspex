@@ -1,0 +1,15 @@
+[package]
+name = "caruspex-local"
+description = "A way between two programs of the same user on this computer: a named pipe or a Unix socket"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+caruspex-j2534.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.191"
