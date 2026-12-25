@@ -1,8 +1,8 @@
 // Small pieces of the connection page: the permission note, a numbered
 // step, the checklist of the connection assistant, the mode chips and the
 // refresh button.
-import { useEffect, useRef, type CSSProperties } from "react";
-import type { ConnectHelp } from "../../api";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { call, type ConnectHelp } from "../../api";
 import { Icon, type IconName } from "../../components/Icon";
 import { Button, Chip, Note } from "../../components/ui";
 import { translator } from "../../i18n";
@@ -81,11 +81,36 @@ export function BluetoothPermission({
   );
 }
 
+// iPhone and iPad: whether this build may use the OBDLink MX+, null until the
+// app has answered.
+export function useAccessories(): boolean | null {
+  const [allowed, setAllowed] = useState<boolean | null>(null);
+  useEffect(() => {
+    let gone = false;
+    void call("app_info").then(
+      (info) => gone || setAllowed(info.accessories),
+      () => gone || setAllowed(false),
+    );
+    return () => {
+      gone = true;
+    };
+  }, []);
+  return allowed;
+}
+
 // iPhone and iPad: said before anybody plugs one in and looks for it. An app
 // may only use classic Bluetooth when the maker of the adapter has Apple
 // allow that app.
-export function NoObdlinkMx() {
-  return (
+export function ObdlinkMxNote() {
+  const allowed = useAccessories();
+  if (allowed === null) return null;
+  return allowed ? (
+    <Note icon="info" title={ti("OBDLink MX+ zum Ausprobieren")}>
+      {ti(
+        "Den MX+ erst in den Einstellungen unter Bluetooth koppeln, dann hier suchen. Noch nicht mit einem echten MX+ getestet. Der OBDLink LX geht auf iPhone und iPad nicht.",
+      )}
+    </Note>
+  ) : (
     <Note icon="info" tone="var(--warn)" title={ti("OBDLink MX+ und LX gehen hier noch nicht")}>
       {ti(
         "Beide nutzen klassisches Bluetooth. Das lässt Apple nur zu, wenn der Hersteller des Adapters die App dafür anmeldet. Auf iPhone und iPad einen Adapter mit Bluetooth LE oder WLAN nehmen.",

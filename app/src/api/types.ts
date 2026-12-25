@@ -1295,6 +1295,8 @@ export interface AppInfo {
   version: string;
   // True when the BLE support is compiled in.
   hasBle: boolean;
+  // iPhone and iPad: this build may use the OBDLink MX+.
+  accessories: boolean;
   platform: "windows" | "macos" | "linux" | "android" | "ios" | "browser";
   documentsDir: string;
 }

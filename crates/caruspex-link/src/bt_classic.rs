@@ -13,11 +13,13 @@
 //!   every ELM327 clone uses.
 //! - macOS: a paired adapter is a serial port under /dev/cu.*; the list
 //!   shows those ports, and connecting opens one ([`mac_ports`]).
+//! - iPhone and iPad: only the adapters Apple calls accessories, and only in
+//!   a build that may use them (`accessory.rs`).
 //! - Elsewhere: not supported, with a text saying so.
 //!
 //! The adapter has to be paired once in the system settings (PIN usually
-//! 1234 or 0000). This is the only module of the crate with `unsafe`, all of
-//! it in the platform parts below.
+//! 1234 or 0000). The `unsafe` of this module is all in the platform parts
+//! below.
 #![allow(unsafe_code)]
 
 use std::io;
@@ -106,14 +108,19 @@ impl RfcommTransport<SystemSocket> {
         }
         #[cfg(target_os = "macos")]
         return open_port_with(device, os::connect);
-        #[cfg(not(target_os = "macos"))]
+        #[cfg(target_os = "ios")]
+        return match device.id.strip_prefix(crate::accessory::ID) {
+            Some(name) => connected(device, crate::accessory::connect(name)),
+            None => Err(not_supported()),
+        };
+        #[cfg(not(any(target_os = "macos", target_os = "ios")))]
         open_with(device, os::connect)
     }
 }
 
 /// [`RfcommTransport::open`] with the connection made by `connect`, which
 /// gets the address and returns the socket or the system's error text.
-#[cfg_attr(target_os = "macos", allow(dead_code))]
+#[cfg_attr(any(target_os = "macos", target_os = "ios"), allow(dead_code))]
 pub(crate) fn open_with<S: RfcommSocket>(
     device: &BleDevice,
     connect: impl FnOnce(u64) -> Result<S, String>,
@@ -1080,9 +1087,29 @@ mod os {
     }
 }
 
+// --- Accessories of an iPhone or iPad -------------------------------------------
+
+#[cfg(target_os = "ios")]
+mod os {
+    use super::{BleDevice, not_supported};
+    use crate::accessory;
+
+    pub(crate) const SUPPORTED: bool = true;
+
+    pub use accessory::Socket;
+
+    pub(crate) fn classic_devices(milliseconds: u64) -> Result<Vec<BleDevice>, String> {
+        if accessory::allowed() {
+            Ok(accessory::devices(milliseconds))
+        } else {
+            Err(not_supported())
+        }
+    }
+}
+
 // --- Everything else ------------------------------------------------------------
 
-#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos", target_os = "ios")))]
 mod os {
     use std::io;
 

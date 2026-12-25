@@ -95,6 +95,8 @@ targets:
       # A static library cannot tell Xcode what it needs. For btleplug:
       - sdk: CoreBluetooth.framework
       - sdk: CoreGraphics.framework
+      # For adapters like the OBDLink MX+:
+      - sdk: ExternalAccessory.framework
       - sdk: Metal.framework
       - sdk: MetalKit.framework
       - sdk: QuartzCore.framework

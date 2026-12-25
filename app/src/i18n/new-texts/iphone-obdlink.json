@@ -44,5 +44,74 @@
    "hi": "दोनों क्लासिक ब्लूटूथ का उपयोग करते हैं। Apple इसकी अनुमति तभी देता है जब अडैप्टर का निर्माता इसके लिए ऐप को पंजीकृत करे। iPhone और iPad पर Bluetooth LE या Wi-Fi वाला अडैप्टर लें।",
    "id": "Keduanya memakai Bluetooth klasik. Apple hanya mengizinkannya jika pembuat adaptor mendaftarkan aplikasi untuk itu. Di iPhone dan iPad, gunakan adaptor dengan Bluetooth LE atau Wi-Fi."
   }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "OBDLink MX+ zum Ausprobieren",
+  "en": "OBDLink MX+ to try out",
+  "tr": {
+   "es": "OBDLink MX+ en pruebas",
+   "fr": "OBDLink MX+ à l'essai",
+   "pt": "OBDLink MX+ para experimentar",
+   "it": "OBDLink MX+ da provare",
+   "nl": "OBDLink MX+ om uit te proberen",
+   "pl": "OBDLink MX+ do wypróbowania",
+   "cs": "OBDLink MX+ na vyzkoušení",
+   "ru": "OBDLink MX+ для пробы",
+   "uk": "OBDLink MX+ для спроби",
+   "tr": "OBDLink MX+ deneme aşamasında",
+   "ar": "OBDLink MX+‎ للتجربة",
+   "zh": "OBDLink MX+ 试用",
+   "ja": "OBDLink MX+ はお試し段階です",
+   "ko": "OBDLink MX+ 시험 사용",
+   "hi": "OBDLink MX+ आज़माने के लिए",
+   "id": "OBDLink MX+ untuk dicoba"
+  }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "Den MX+ erst in den Einstellungen unter Bluetooth koppeln, dann hier suchen. Noch nicht mit einem echten MX+ getestet. Der OBDLink LX geht auf iPhone und iPad nicht.",
+  "en": "Pair the MX+ in the settings under Bluetooth first, then search here. Not yet tested with a real MX+. The OBDLink LX does not work on iPhone and iPad.",
+  "tr": {
+   "es": "Primero empareja el MX+ en Ajustes, en Bluetooth, y después búscalo aquí. Aún no se ha probado con un MX+ real. El OBDLink LX no funciona en iPhone ni iPad.",
+   "fr": "Jumelez d'abord le MX+ dans les réglages, sous Bluetooth, puis cherchez-le ici. Pas encore testé avec un vrai MX+. L'OBDLink LX ne fonctionne pas sur iPhone et iPad.",
+   "pt": "Emparelhe primeiro o MX+ nas definições, em Bluetooth, e depois procure aqui. Ainda não foi testado com um MX+ real. O OBDLink LX não funciona no iPhone nem no iPad.",
+   "it": "Abbina prima l'MX+ nelle impostazioni, sotto Bluetooth, poi cercalo qui. Non ancora provato con un vero MX+. L'OBDLink LX non funziona su iPhone e iPad.",
+   "nl": "Koppel de MX+ eerst in de instellingen onder Bluetooth en zoek dan hier. Nog niet getest met een echte MX+. De OBDLink LX werkt niet op iPhone en iPad.",
+   "pl": "Najpierw sparuj MX+ w ustawieniach Bluetooth, a potem wyszukaj go tutaj. Jeszcze nie sprawdzono z prawdziwym MX+. OBDLink LX nie działa na iPhonie i iPadzie.",
+   "cs": "MX+ nejdřív spárujte v nastavení pod Bluetooth, pak ho hledejte tady. Se skutečným MX+ to zatím nebylo vyzkoušeno. OBDLink LX na iPhonu a iPadu nefunguje.",
+   "ru": "Сначала выполните сопряжение MX+ в настройках Bluetooth, затем ищите его здесь. С настоящим MX+ это ещё не проверено. OBDLink LX на iPhone и iPad не работает.",
+   "uk": "Спочатку створіть пару з MX+ у налаштуваннях Bluetooth, потім шукайте його тут. Зі справжнім MX+ це ще не перевірено. OBDLink LX на iPhone та iPad не працює.",
+   "tr": "MX+'ı önce ayarlarda Bluetooth altında eşleştir, sonra burada ara. Henüz gerçek bir MX+ ile denenmedi. OBDLink LX, iPhone ve iPad'de çalışmaz.",
+   "ar": "اقرن MX+‎ أولًا من الإعدادات ضمن البلوتوث، ثم ابحث عنه هنا. لم يُختبر بعد مع جهاز MX+‎ حقيقي. لا يعمل OBDLink LX على iPhone وiPad.",
+   "zh": "请先在系统设置的蓝牙中配对 MX+，然后在这里搜索。尚未用真实的 MX+ 测试过。OBDLink LX 在 iPhone 和 iPad 上不能用。",
+   "ja": "先に設定の Bluetooth で MX+ をペアリングしてから、ここで検索してください。実物の MX+ ではまだ試していません。OBDLink LX は iPhone と iPad では使えません。",
+   "ko": "먼저 설정의 Bluetooth에서 MX+를 페어링한 다음 여기서 검색하세요. 실제 MX+로는 아직 시험하지 않았습니다. OBDLink LX는 iPhone과 iPad에서 작동하지 않습니다.",
+   "hi": "पहले सेटिंग्स में ब्लूटूथ के अंतर्गत MX+ को पेयर करें, फिर यहाँ खोजें। असली MX+ के साथ अभी जाँचा नहीं गया है। OBDLink LX iPhone और iPad पर काम नहीं करता।",
+   "id": "Pasangkan MX+ dulu di pengaturan Bluetooth, lalu cari di sini. Belum diuji dengan MX+ sungguhan. OBDLink LX tidak berfungsi di iPhone dan iPad."
+  }
+ },
+ {
+  "context": "caruspex::Iphone",
+  "de": "iPhone und iPad lassen Apps nur mit Bluetooth-LE- und WLAN-Adaptern sprechen, dazu mit dem OBDLink MX+.",
+  "en": "iPhone and iPad only let apps talk to Bluetooth LE and Wi-Fi adapters, and to the OBDLink MX+.",
+  "tr": {
+   "es": "El iPhone y el iPad solo permiten a las aplicaciones hablar con adaptadores Bluetooth LE y wifi, y con el OBDLink MX+.",
+   "fr": "L'iPhone et l'iPad ne laissent les applications parler qu'aux adaptateurs Bluetooth LE et Wi-Fi, ainsi qu'à l'OBDLink MX+.",
+   "pt": "O iPhone e o iPad só deixam as aplicações falar com adaptadores Bluetooth LE e Wi-Fi, e com o OBDLink MX+.",
+   "it": "iPhone e iPad permettono alle app di parlare solo con adattatori Bluetooth LE e Wi-Fi, e con l'OBDLink MX+.",
+   "nl": "iPhone en iPad laten apps alleen praten met adapters met Bluetooth LE en wifi, en met de OBDLink MX+.",
+   "pl": "iPhone i iPad pozwalają aplikacjom łączyć się tylko z adapterami Bluetooth LE i Wi-Fi oraz z OBDLink MX+.",
+   "cs": "iPhone a iPad dovolují aplikacím mluvit jen s adaptéry Bluetooth LE a Wi-Fi a s OBDLink MX+.",
+   "ru": "iPhone и iPad разрешают приложениям работать только с адаптерами Bluetooth LE и Wi-Fi, а также с OBDLink MX+.",
+   "uk": "iPhone та iPad дозволяють застосункам працювати лише з адаптерами Bluetooth LE і Wi-Fi, а також з OBDLink MX+.",
+   "tr": "iPhone ve iPad, uygulamaların yalnızca Bluetooth LE ve Wi-Fi adaptörleriyle ve OBDLink MX+ ile konuşmasına izin verir.",
+   "ar": "لا يسمح iPhone وiPad للتطبيقات بالتواصل إلا مع محوّلات Bluetooth LE وWi-Fi، ومع OBDLink MX+‎.",
+   "zh": "iPhone 和 iPad 只允许应用与低功耗蓝牙（Bluetooth LE）和 Wi-Fi 适配器通信，此外还有 OBDLink MX+。",
+   "ja": "iPhone と iPad でアプリが通信できるのは、Bluetooth LE と Wi-Fi のアダプター、それに OBDLink MX+ だけです。",
+   "ko": "iPhone과 iPad에서는 앱이 Bluetooth LE와 Wi-Fi 어댑터, 그리고 OBDLink MX+와만 통신할 수 있습니다.",
+   "hi": "iPhone और iPad ऐप्स को केवल Bluetooth LE और Wi-Fi अडैप्टर से, और OBDLink MX+ से बात करने देते हैं।",
+   "id": "iPhone dan iPad hanya mengizinkan aplikasi berkomunikasi dengan adaptor Bluetooth LE dan Wi-Fi, serta dengan OBDLink MX+."
+  }
  }
 ]

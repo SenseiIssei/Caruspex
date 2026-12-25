@@ -91,7 +91,7 @@ function printHtml(html: string): void {
 const sentReports: ProblemReports["sent"] = [];
 
 export const appHandlers: PartialHandlers = {
-  app_info: () => ({ version: "0.9.0", hasBle: true, platform: "browser", documentsDir: "~/Dokumente" }),
+  app_info: () => ({ version: "0.9.0", hasBle: true, accessories: false, platform: "browser", documentsDir: "~/Dokumente" }),
   set_language: async ({ code }) => {
     await setCoreLanguage(code);
   },

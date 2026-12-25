@@ -22,6 +22,7 @@
 		E0E6F07B587680BA36E56EFC /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 00A43730444AD86BCF00DD61 /* PrivacyInfo.xcprivacy */; };
 		ECB616398C3D7E781DA77543 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 378259254597C3A54D82DF2F /* LaunchScreen.storyboard */; };
 		FED3A76D14357E969C19B7A6 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 15C2845CFF602B35B8215328 /* WebKit.framework */; };
+		EA0B7D15C2F64E3390D1A6F1 /* ExternalAccessory.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EA0B7D15C2F64E3390D1A6F2 /* ExternalAccessory.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -100,6 +101,7 @@
 		F6B63E3C47B606DC6074B5EA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		F87AD0728990FCEE578D7583 /* tests.rs */ = {isa = PBXFileReference; path = tests.rs; sourceTree = "<group>"; };
 		FF27CA27334F9048AC31A930 /* truck.rs */ = {isa = PBXFileReference; path = truck.rs; sourceTree = "<group>"; };
+		EA0B7D15C2F64E3390D1A6F2 /* ExternalAccessory.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ExternalAccessory.framework; path = System/Library/Frameworks/ExternalAccessory.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -110,6 +112,7 @@
 				11ACAEE2E68C2D49C22F97BE /* libapp.a in Frameworks */,
 				C843F3E2E573464B1AF50B0D /* CoreBluetooth.framework in Frameworks */,
 				441F9171C9F9FCBE53DDF7BE /* CoreGraphics.framework in Frameworks */,
+				EA0B7D15C2F64E3390D1A6F1 /* ExternalAccessory.framework in Frameworks */,
 				A54126C773E26C0E53692A85 /* Metal.framework in Frameworks */,
 				56106BEAFAC41C217ED61D15 /* MetalKit.framework in Frameworks */,
 				20F6474948C7B63D3D9274A1 /* QuartzCore.framework in Frameworks */,
@@ -233,6 +236,7 @@
 			children = (
 				A87017F874975AA588CFBAEA /* CoreBluetooth.framework */,
 				344372584DF302D56A11D97B /* CoreGraphics.framework */,
+				EA0B7D15C2F64E3390D1A6F2 /* ExternalAccessory.framework */,
 				0EFF2083BCDEF84E940B07BA /* libapp.a */,
 				161D869B64A1223A7AB2E368 /* Metal.framework */,
 				D786C2630DDF976FA0FD3B61 /* MetalKit.framework */,
