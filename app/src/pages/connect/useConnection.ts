@@ -29,6 +29,8 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
   const [error, setError] = useState<string | null>(null);
   // The checklist of the connection assistant for the last failed attempt.
   const [help, setHelp] = useState<ConnectHelp | null>(null);
+  // The CAN stick that was found on a silent bus.
+  const [silentStick, setSilentStick] = useState("");
 
   // --- Connecting ----------------------------------------------------------------------------
 
@@ -36,6 +38,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
     setLost(false);
     setError(text);
     setHelp(checklist && checklist.items.length > 0 ? checklist : null);
+    setSilentStick("");
   };
 
   const onConnecting = () => {
@@ -116,7 +119,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         const fd = s.canFd && canFdPossible(device) && !s.truck ? "+fd" : "";
         // A truck: the bit rate of the J1939 choice (the backend tries both
         // with automatic).
-        const rate = s.truck ? (s.truckRate || 250) * 1000 : s.canRate;
+        const rate = s.truck ? (s.truckRate || 250) * 1000 : (override?.canRate ?? s.canRate);
         const spec = `${device}${fd}@${rate}`;
         markConnecting(t(MW, "Verbinde über das CAN-Interface %1 ...", spec));
         const route = remembered("can", (r) => r.device.split("@")[0] === device);
@@ -176,11 +179,12 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
     setError(null);
   });
 
-  useBackendEvent("failed", ({ error: text, help: checklist }) => {
+  useBackendEvent("failed", ({ error: text, help: checklist, silentStick: stick }) => {
     setConnecting(false);
     setCancelling(false);
     if (!latest.current.connected) setStateTone("bad");
     showError(text, checklist ?? null);
+    setSilentStick(stick ?? "");
   });
 
   useBackendEvent("closed", ({ lost: reason }) => {
@@ -195,5 +199,5 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
     }
   });
 
-  return { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect };
+  return { connected, connecting, cancelling, lost, stateTone, details, error, help, silentStick, startConnect, cancelConnect };
 }

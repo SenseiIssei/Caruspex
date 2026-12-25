@@ -381,7 +381,9 @@ export interface Events {
   // help: the checklist of the connection assistant when connecting
   // failed (absent for other failures and for recordings).
   // link: how the adapter was to be reached ("serial", "tcp" ...), then too.
-  failed: { error: string; help?: ConnectHelp; link?: string };
+  // silentStick: a CAN stick was found, but the bus is silent. The spec for
+  // open_can without the bit rate.
+  failed: { error: string; help?: ConnectHelp; link?: string; silentStick?: string };
   // The automatic search found the adapter on this port.
   adapter_found: { device: string };
   ble_adapter_found: { id: string; name: string; kinds: number };

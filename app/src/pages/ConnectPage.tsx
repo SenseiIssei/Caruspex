@@ -16,7 +16,7 @@ import { AdapterOptions } from "./connect/AdapterOptions";
 import { FindAdapters } from "./connect/FindAdapters";
 import { NoSocketNote } from "./connect/NoSocketNote";
 import { ConnectChecklist, adapterAnswered } from "./connect/parts";
-import type { ConnectLatest } from "./connect/shared";
+import { SILENT_BUS_RATE, silentStickChoice, type ConnectLatest } from "./connect/shared";
 import { StepsCard } from "./connect/StepsCard";
 import { useAdapterChoice } from "./connect/useAdapterChoice";
 import { useBluetooth } from "./connect/useBluetooth";
@@ -42,7 +42,10 @@ export default function ConnectPage() {
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
   const { generation, year, noSocket } = vehicle;
-  const { connected, connecting, cancelling, lost, stateTone, details, error, help, startConnect, cancelConnect } = useConnection(latest, bt.withBluetooth);
+  const { connected, connecting, cancelling, lost, stateTone, details, error, help, silentStick: foundStick, startConnect, cancelConnect } = useConnection(latest, bt.withBluetooth);
+  // Not for a truck: there the stick only listens for J1939, at the bit rates
+  // of the truck option, and asks nothing. That way stays in the options.
+  const silentStick = truck ? "" : foundStick;
   latest.current = { mode, port, address, replayPath, replayRealTime, ble, enetHost, canDevices, canIndex, canAddress, canRate, canFd, truck, truckRate, generation, year, connected, connecting };
 
   // The hand-overs from other pages and the command line (connect:demo of
@@ -57,6 +60,18 @@ export default function ConnectPage() {
     setGeneration: vehicle.setGeneration,
     startConnect,
   });
+
+  // The stick of the search on a silent bus: from now on it is the chosen
+  // adapter, so the next time leads there at once.
+  const askSilentBus = () => {
+    const { spec, address: canPlace } = silentStickChoice(silentStick);
+    if (canPlace) adapter.setCanAddress(canPlace);
+    const index = canDevices.findIndex((c) => c.spec === spec);
+    if (index >= 0) adapter.setCanIndex(index);
+    adapter.setCanRate(SILENT_BUS_RATE);
+    setMode("can");
+    startConnect({ mode: "can", canSpec: silentStick, canRate: SILENT_BUS_RATE });
+  };
 
   const stateText = cancelling ? tr("Wird abgebrochen ...") : connecting ? tr("Verbinde ...") : tr("Verbunden");
 
@@ -139,7 +154,7 @@ export default function ConnectPage() {
             <div className="connect-error fade-in" role="alert" ref={errorBox}>
               <div className="connect-error-head">{lost ? tr("Die Verbindung ist abgerissen") : tr("Das hat nicht geklappt")}</div>
               <div className="wrap selectable">{error}</div>
-              {help || lost ? null : (
+              {help || lost || silentStick ? null : (
                 <div className="subtle">
                   {tr(
                     "Häufige Gründe: Zündung aus, Adapter nicht ganz eingesteckt, falscher " +
@@ -150,14 +165,26 @@ export default function ConnectPage() {
               )}
             </div>
           ) : null}
+          {error !== null && silentStick && !connecting ? (
+            <div className="connect-silent">
+              <div className="subtle">
+                {tr(
+                  "Viele neuere Autos sind an der Buchse still, bis man sie fragt. Bei eingeschalteter Zündung hört Caruspex noch einmal zu und fragt dann mit 500 kbit/s, der Bitrate fast aller Autos.",
+                )}
+              </div>
+              <Button variant="primary" onClick={askSilentBus}>
+                {tr("Mit 500 kbit/s verbinden")}
+              </Button>
+            </div>
+          ) : null}
           {/* The adapter itself did not answer: the way on is to look for all
               of them, not to press the same button again. */}
-          {error !== null && !lost && !connecting && !phone && mode !== "replay" && !adapterAnswered(help) ? (
+          {error !== null && !lost && !connecting && !phone && mode !== "replay" && !silentStick && !adapterAnswered(help) ? (
             <Button icon="search" className="connect-all" onClick={() => emitApp("connect:search")}>
               {tf("Alle Adapter suchen")}
             </Button>
           ) : null}
-          {error !== null && help ? <ConnectChecklist help={help} /> : null}
+          {error !== null && help && !silentStick ? <ConnectChecklist help={help} /> : null}
           {error !== null ? <ReportButton kind={lost ? "lost" : "connect"} error={error} failed /> : null}
           {phone && anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
         </Card>
