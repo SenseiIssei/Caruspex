@@ -19,6 +19,7 @@
 use caruspex_data::vag_faults::describe_vag_fault;
 use caruspex_i18n::l;
 use caruspex_link::ByteStream;
+use caruspex_link::guard::{may_reach_a_car, service_refused};
 use caruspex_link::timing::sleep_ms;
 
 use crate::kwp1281::{
@@ -57,13 +58,21 @@ pub mod session {
 }
 
 /// Lets a request to a VAG unit over KWP2000 pass, on the K-line and on
-/// TP 2.0, unless it opens another session than [`session::DIAGNOSTICS`].
-pub(crate) fn check_session(payload: &[u8]) -> Result<(), String> {
+/// TP 2.0: what only reads, clearing the fault memory, the start and end of
+/// the connection (81 to 83), and no other session than
+/// [`session::DIAGNOSTICS`].
+pub(crate) fn check_request(payload: &[u8]) -> Result<(), String> {
     match payload {
-        [service::START_DIAGNOSTIC_SESSION, rest @ ..] if *rest != [session::DIAGNOSTICS] => {
-            Err(session_not_opened())
+        [service::START_DIAGNOSTIC_SESSION, rest @ ..] => {
+            if *rest == [session::DIAGNOSTICS] {
+                Ok(())
+            } else {
+                Err(session_not_opened())
+            }
         }
-        _ => Ok(()),
+        [] | [0x81..=0x83, ..] => Ok(()),
+        _ if may_reach_a_car(payload) => Ok(()),
+        [service, ..] => Err(service_refused(*service)),
     }
 }
 
@@ -644,7 +653,7 @@ impl<S: ByteStream> Kwp2000<S> {
     }
 
     fn send_message(&mut self, payload: &[u8]) -> Result<(), String> {
-        check_session(payload)?;
+        check_request(payload)?;
         if payload.is_empty() || payload.len() > 63 {
             return Err(l(
                 "Nachricht hat eine unmögliche Länge",

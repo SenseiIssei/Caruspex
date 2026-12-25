@@ -18,6 +18,7 @@ import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/ProblemDialog";
 import { proHintOnPhone, useKLinePages } from "../state/kLine";
+import { tickLogFile, writesLogFile } from "../state/logFile";
 import { problemStore, reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
@@ -198,15 +199,21 @@ export default function SettingsPage() {
 
   const fontOptions = FONT_SCALES.map((p) => ({ value: p, label: p === 100 ? tu("Normal (100 %)") : `${p} %` }));
 
-  const chooseLogPath = async () => {
-    const path = await call("pick_save_path", {
+  const pickLogPath = () =>
+    call("pick_save_path", {
       title: tr("Protokolldatei wählen"),
       suggestedName: values.logPath || "caruspex.log",
       filters: [{ name: tr("Protokolldatei (*.log *.txt)"), extensions: ["log", "txt"] }],
     });
-    if (!path) return;
-    setLogPath(path);
-    change({ logPath: path });
+  // Whoever picks a file wants it written.
+  const chooseLogPath = async () => {
+    const path = await pickLogPath();
+    if (path) change({ logPath: path, logToFile: true });
+  };
+  const logsToFile = writesLogFile(values);
+  const toggleLogFile = async (on: boolean) => {
+    const patch = await tickLogFile(on, values, pickLogPath);
+    if (patch) change(patch);
   };
 
   const interval = values.pollIntervalMs;
@@ -417,7 +424,7 @@ export default function SettingsPage() {
           </Full>
           <Hint>
             {tr(
-              "Manche Werte gibt das Motorsteuergerät nur in der erweiterten Diagnosesitzung heraus, etwa die gemessene Rußmasse und die Strecke seit der letzten Regeneration bei Dieseln aus dem VW-Konzern. Ist das an, schaltet Caruspex das Steuergerät dafür in diese Sitzung, solange solche Werte abgefragt werden, und danach zurück. Dabei wird nur gelesen, nie etwas geändert. Lehnt das Steuergerät ab, etwa während der Fahrt, steht der Grund am Wert.",
+              "Manche Werte gibt ein Steuergerät nur in der erweiterten Diagnosesitzung heraus, etwa die gemessene Rußmasse und die Strecke seit der letzten Regeneration bei Dieseln aus dem VW-Konzern. Ist das an, schaltet Caruspex das Steuergerät dafür in diese Sitzung, solange solche Werte abgefragt werden, und danach zurück. Dabei wird nur gelesen, nie etwas geändert. Lehnt das Steuergerät ab, etwa während der Fahrt, steht der Grund am Wert.",
             )}
           </Hint>
         </Group>
@@ -474,7 +481,7 @@ export default function SettingsPage() {
           </Check>
         </Full>
         <Full>
-          <Check checked={values.logToFile} onChange={(v) => change({ logToFile: v })}>
+          <Check checked={logsToFile} onChange={(v) => void toggleLogFile(v)}>
             {tr("Zusätzlich in eine Datei schreiben")}
           </Check>
         </Full>
@@ -487,10 +494,10 @@ export default function SettingsPage() {
               onBlur={() => logPath.trim() !== values.logPath && change({ logPath: logPath.trim() })}
               onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
               placeholder={tr("noch keine Datei gewählt")}
-              disabled={!values.logToFile}
+              disabled={!logsToFile}
               spellCheck={false}
             />
-            <Button onClick={() => void chooseLogPath()} disabled={!values.logToFile}>
+            <Button onClick={() => void chooseLogPath()}>
               {tr("Wählen ...")}
             </Button>
           </div>

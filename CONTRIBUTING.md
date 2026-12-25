@@ -328,8 +328,17 @@ A diagnostics program can do damage. These rules are not up for discussion in a 
 - **Anything that makes the car do something only behind a confirmation.** Clearing fault codes, starting an
   output test or a basic setting is started by the user, never by itself, and a new action of that kind asks
   first in plain words what will happen.
-- **Never coding, writing adaptation values, flashing or memory writes**, and never anything about the
-  immobiliser, keys or the mileage. Pull requests that add them are closed.
+- **Writing a value only through the fixed list in the driver** (`crates/caruspex-link/src/writes.rs`), today only to
+  the demo car. The driver refuses every other request that is not known to read or to clear the fault memory; the
+  output test and the basic setting over KWP1281 have lists of their own. Each write
+  needs a car and a control unit that are recognised for certain, the checks before it, a backup of the old value, a
+  confirmation of its own and reading back what the unit holds; without a backup nothing is sent. Until it was
+  confirmed on a real car it stays in Profi mode and says so. Please open an issue before you propose an entry: it
+  needs a free source, a range for the value and a way back.
+- **Never flashing or maps, the immobiliser, keys, the mileage, airbag and crash data, brakes or steering**, never
+  getting around SFD, a gateway or a security access, and no collecting or guessing of access codes. No free writing
+  of an address and a value either, so no general coding, adaptation or memory writes. Pull requests that add them
+  are closed.
 - **Nothing that helps to break the law.** No odometer changes, no switching off or bypassing emissions
   control (EGR, particulate filter, AdBlue/SCR, lambda or catalyst monitoring), no immobiliser or key bypass,
   no tachograph manipulation, also not "for testing" or behind a hidden switch. Such changes are illegal in
@@ -476,7 +485,8 @@ die Prüfungen aus [What a pull request must pass](#what-a-pull-request-must-pas
 
 Die Regeln in Kürze: Texte auf Deutsch und Englisch im Code, die anderen 16 Sprachen in JSON
 (`tools/i18n_rust.py --write --area NAME`); keine langen Gedankenstriche; Kommentare erklären das Warum; kleine
-Pull Requests; kein Code aus GPL-Projekten; nur frei lizenzierte Daten mit Quelle; nur lesen, alles, was das
-Auto etwas tun lässt, nur nach Rückfrage, und nie Codierung, Anpassung, Flashen, Wegfahrsperre oder
-Kilometerstand. Nichts, was beim Gesetzesbruch hilft: kein Verstellen des Kilometerstands, kein Abschalten
+Pull Requests; kein Code aus GPL-Projekten; nur frei lizenzierte Daten mit Quelle; nur lesen; alles, was das
+Auto etwas tun lässt, nur nach Rückfrage; Werte schreiben nur über die feste Liste im Treiber, mit Sicherung,
+Zurücklesen und eigener Bestätigung, bisher nur am Demo-Auto; nie Flashen, Wegfahrsperre, Schlüssel, Kilometerstand,
+Airbag, Bremsen oder Lenkung. Nichts, was beim Gesetzesbruch hilft: kein Verstellen des Kilometerstands, kein Abschalten
 der Abgasreinigung, kein Umgehen der Wegfahrsperre, keine Eingriffe in den Tachographen.

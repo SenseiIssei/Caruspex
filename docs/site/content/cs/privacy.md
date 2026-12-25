@@ -10,6 +10,7 @@ Všechno zůstává ve vašem počítači:
 |---|---|---|
 | Nastavení | vždy | složka nastavení vašeho systému (ukáže ji tlačítko **Otevřít umístění úložiště** v nastavení) |
 | Garáž: VIN, auto, kontroly, stavy tachometru, posledních deset skenů všech řídicích jednotek (čísla dílů, verze softwaru, chybové kódy), posledních dvacet výsledků testů součástí (režim 06), poslední fungující připojení | po připojení auta | vedle nastavení, ve složce dat Caruspexu |
+| Co Caruspex zapsal do auta (zatím jen demo auto): čas, VIN, číslo dílu řídicí jednotky, stará a nová hodnota, chybové kódy předtím a potom | jen když necháte něco zapsat | složka `writes` vedle garáže |
 | Záznamy a soubory CSV | jen když je spustíte | tam, kam je uložíte |
 | Poslední minuty živých hodnot, nejvýše deset | při měření živých hodnot | jen v paměti, do připojení dalšího auta nebo zavření Caruspexu |
 | Soubor kalendáře s termíny servisu: název auta, servisní úkony s poznámkami, bez VIN | jen když ho uložíte | tam, kam ho uložíte |

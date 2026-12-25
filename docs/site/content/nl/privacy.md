@@ -10,6 +10,7 @@ Alles blijft op je computer:
 |---|---|---|
 | Instellingen | altijd | de instellingenmap van je systeem (de knop **Opslaglocatie openen** in de instellingen laat die zien) |
 | Garage: VIN, auto, controles, kilometerstanden, de laatste tien scans van alle regelapparaten (onderdeelnummers, softwareversies, foutcodes), de laatste twintig resultaten van de componenttests (modus 06), de laatste werkende verbinding | na het verbinden van een auto | naast de instellingen, in de gegevensmap van Caruspex |
+| Wat Caruspex in een auto heeft geschreven (voorlopig alleen de demo-auto): tijd, VIN, onderdeelnummer van de regeleenheid, oude en nieuwe waarde, foutcodes ervoor en erna | alleen als je iets laat schrijven | de map `writes` naast de garage |
 | Opnames en CSV-bestanden | alleen als je ze start | waar je ze opslaat |
 | De laatste minuten van de live-waarden, hooguit tien | terwijl je live-waarden meet | alleen in het geheugen, tot de volgende auto verbonden is of Caruspex wordt gesloten |
 | Agendabestand met de onderhoudsdata: naam van de auto, onderhoud met de notities, zonder VIN | alleen als je het opslaat | waar je het opslaat |

@@ -1,0 +1,152 @@
+[
+ {
+  "id": "c-defects-1",
+  "de": "Rost und Schäden an tragenden Teilen",
+  "en": "Corrosion and damage to load-bearing parts"
+ },
+ {
+  "id": "c-defects-2",
+  "de": "Bremsbeläge",
+  "en": "Brake pads"
+ },
+ {
+  "id": "c-defects-3",
+  "de": "Bremsscheiben und Trommeln",
+  "en": "Brake discs and drums"
+ },
+ {
+  "id": "c-defects-4",
+  "de": "Bremsleitungen und Bremsschläuche",
+  "en": "Brake pipes and hoses"
+ },
+ {
+  "id": "c-defects-5",
+  "de": "Bremswirkung",
+  "en": "Braking performance"
+ },
+ {
+  "id": "c-defects-6",
+  "de": "ABS und ESP",
+  "en": "ABS and ESC"
+ },
+ {
+  "id": "c-defects-7",
+  "de": "Übrige Bremsteile",
+  "en": "Other brake parts"
+ },
+ {
+  "id": "c-defects-8",
+  "de": "Spurstangenköpfe",
+  "en": "Track rod ends"
+ },
+ {
+  "id": "c-defects-9",
+  "de": "Federn",
+  "en": "Springs"
+ },
+ {
+  "id": "c-defects-10",
+  "de": "Stoßdämpfer",
+  "en": "Shock absorbers"
+ },
+ {
+  "id": "c-defects-11",
+  "de": "Stabilisator",
+  "en": "Anti-roll bar"
+ },
+ {
+  "id": "c-defects-12",
+  "de": "Radlager",
+  "en": "Wheel bearings"
+ },
+ {
+  "id": "c-defects-13",
+  "de": "Querlenker, Gelenke und Buchsen",
+  "en": "Suspension arms, joints and bushes"
+ },
+ {
+  "id": "c-defects-14",
+  "de": "Reifen",
+  "en": "Tyres"
+ },
+ {
+  "id": "c-defects-15",
+  "de": "Räder und Radmuttern",
+  "en": "Wheels and wheel nuts"
+ },
+ {
+  "id": "c-defects-16",
+  "de": "Einstellung der Scheinwerfer",
+  "en": "Headlamp aim"
+ },
+ {
+  "id": "c-defects-17",
+  "de": "Kennzeichenbeleuchtung",
+  "en": "Number plate lamp"
+ },
+ {
+  "id": "c-defects-18",
+  "de": "Bremslicht",
+  "en": "Brake lights"
+ },
+ {
+  "id": "c-defects-19",
+  "de": "Blinker",
+  "en": "Indicators"
+ },
+ {
+  "id": "c-defects-20",
+  "de": "Übrige Beleuchtung und Elektrik",
+  "en": "Other lights and electrics"
+ },
+ {
+  "id": "c-defects-21",
+  "de": "Wischer und Scheibenwaschanlage",
+  "en": "Wipers and washers"
+ },
+ {
+  "id": "c-defects-22",
+  "de": "Scheiben und Spiegel",
+  "en": "Windows and mirrors"
+ },
+ {
+  "id": "c-defects-23",
+  "de": "Motorkontrollleuchte",
+  "en": "Engine warning lamp"
+ },
+ {
+  "id": "c-defects-24",
+  "de": "Abgas",
+  "en": "Exhaust emissions"
+ },
+ {
+  "id": "c-defects-25",
+  "de": "Austritt von Öl oder anderen Flüssigkeiten",
+  "en": "Leaks of oil or other fluids"
+ },
+ {
+  "id": "c-defects-26",
+  "de": "Auspuff und Geräusch",
+  "en": "Exhaust system and noise"
+ },
+ {
+  "id": "c-defects-27",
+  "de": "Tank und Kraftstoffleitungen",
+  "en": "Fuel tank and lines"
+ },
+ {
+  "id": "c-defects-28",
+  "de": "Sicherheitsgurte",
+  "en": "Seat belts"
+ },
+ {
+  "id": "c-defects-29",
+  "de": "Airbags",
+  "en": "Airbags"
+ },
+ {
+  "id": "c-defects-30",
+  "de": "Türen, Sitze und übrige Karosserie",
+  "en": "Doors, seats and other body parts"
+ }
+]

@@ -10,6 +10,7 @@ Todo se queda en tu ordenador:
 |---|---|---|
 | Ajustes | siempre | la carpeta de ajustes de tu sistema (el botón **Abrir la ubicación de almacenamiento** de los ajustes la muestra) |
 | Garaje: VIN, coche, revisiones, lecturas del cuentakilómetros, las diez últimas búsquedas de todas las centralitas (números de pieza, versiones de software, códigos de avería), los últimos veinte resultados de las pruebas de componentes (modo 06), la última conexión que funcionó | tras conectar un coche | junto a los ajustes, en la carpeta de datos de Caruspex |
+| Lo que Caruspex ha escrito en un coche (por ahora solo en el de demostración): hora, VIN, número de pieza de la unidad de control, valor antiguo y nuevo, códigos de avería antes y después | solo cuando haces escribir algo | la carpeta `writes` junto al garaje |
 | Grabaciones y archivos CSV | solo cuando tú las inicias | donde las guardes |
 | Los últimos minutos de los valores en vivo, diez como máximo | mientras mides valores en vivo | solo en la memoria, hasta conectar el siguiente coche o cerrar Caruspex |
 | Archivo de calendario con las fechas de mantenimiento: nombre del coche, servicios con sus notas, sin el VIN | solo cuando lo guardas | donde lo guardes |

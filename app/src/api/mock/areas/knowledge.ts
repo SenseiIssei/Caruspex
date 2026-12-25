@@ -998,6 +998,9 @@ export const knowledgeHandlers: PartialHandlers = {
   vehicle_recalls: async () => {
     throw new Error("no recalls in the demo");
   },
+  vehicle_defects: async () => {
+    throw new Error("no defects in the demo");
+  },
   decode_vin: async ({ vin }) => {
     const info = decodeVin(await loadCatalog(), vin);
     // brand_for_codes in crates/caruspex-data/src/dtc/mod.rs.

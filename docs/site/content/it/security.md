@@ -35,6 +35,7 @@ succede dopo. Le vulnerabilità corrette vengono pubblicate come
   codice, ma un file rovinato può rallentare o chiudere Caruspex.
 - Cancellate i codici guasto, avviate i test degli attuatori e le impostazioni di base solo ad auto ferma e in un
   luogo sicuro.
+- Scrivere un valore in una centralina per ora funziona solo sull'auto demo integrata. Su un'auto vera Caruspex rifiuta.
 - Molti adattatori Bluetooth e Wi-Fi non hanno PIN o hanno una rete aperta: chiunque nelle vicinanze può collegarsi.
   Scollegate l'adattatore quando avete finito.
 - Cavi ENET, DoIP e adattatori Wi-Fi non cifrano nulla: usateli direttamente o solo nella vostra rete.

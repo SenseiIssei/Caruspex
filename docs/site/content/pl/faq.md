@@ -22,7 +22,9 @@ Caruspex głównie odczytuje. Zapisuje tylko po zapytaniu cię o zgodę: kasowan
 
 ## Czy może zmienić przebieg, immobilizer albo dokodować funkcje?
 
-Nie i nie będzie tego robić. To sprawa prawnie drażliwa i nie do tego służy to narzędzie.
+Nie i nie będzie tego robić. To samo dotyczy kluczy, danych poduszek powietrznych i zderzeń, hamulców, układu kierowniczego, oczyszczania spalin i flashowania. To sprawa prawnie drażliwa albo niebezpieczna i nie do tego służy to narzędzie. Funkcji też nie koduje.
+
+Co jest na razie: Caruspex potrafi skasować przypomnienie o przeglądzie we wbudowanym samochodzie demo. Najpierw pyta, zapisuje starą wartość, odczytuje to, co zapisał, i potrafi cofnąć zmianę. W prawdziwym samochodzie odmawia. Nigdy nie wypróbowano tego na prawdziwym samochodzie.
 
 ## Dlaczego adapter podaje wersję 2.1, a niektóre rzeczy nie działają?
 

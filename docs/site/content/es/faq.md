@@ -22,7 +22,9 @@ Caruspex casi siempre solo lee. Solo escribe después de preguntarte: el borrado
 
 ## ¿Puede cambiar el kilometraje, el inmovilizador o codificar funciones?
 
-No, y no lo hará. Es algo delicado legalmente y no es el propósito de esta herramienta.
+No, y no lo hará. Lo mismo vale para las llaves, los datos de airbag y de accidentes, los frenos, la dirección, el control de emisiones y la reprogramación. Es algo delicado legalmente o peligroso, y no es el propósito de esta herramienta. Tampoco codifica funciones.
+
+Lo que hay por ahora: Caruspex puede restablecer el aviso de mantenimiento del coche de demostración incluido. Pregunta antes, guarda el valor antiguo, vuelve a leer lo escrito y puede deshacer el cambio. En un coche real lo rechaza. Nunca se ha probado en un coche real.
 
 ## ¿Por qué el adaptador dice versión 2.1 pero algunas cosas fallan?
 

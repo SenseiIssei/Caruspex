@@ -165,7 +165,7 @@ struct Directory {
     body: &'static [u8],
 }
 
-fn unpack(bytes: &[u8]) -> Option<String> {
+pub(crate) fn unpack(bytes: &[u8]) -> Option<String> {
     let bytes = miniz_oxide::inflate::decompress_to_vec_zlib(bytes).ok()?;
     String::from_utf8(bytes).ok()
 }

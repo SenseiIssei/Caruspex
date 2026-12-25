@@ -98,6 +98,10 @@ pub struct AppSettings {
     /// connected once, so a missing value means done.
     #[serde(default = "setup_done_for_older_files")]
     pub setup_done: bool,
+    /// What may be written to a car, unlocked one by one (the keys of
+    /// caruspex_link::writes). Empty in a new installation and after a reset
+    /// of the settings.
+    pub unlocked_writes: Vec<String>,
 
     // --- Accessibility ---------------------------------------------------------
     /// Stronger colours and borders, for weak eyes and bright sunlight.
@@ -147,6 +151,7 @@ impl Default for AppSettings {
             appearance: "auto".into(),
             pro_mode: false,
             setup_done: false,
+            unlocked_writes: Vec::new(),
             high_contrast: false,
             font_scale: 100,
         }
@@ -158,6 +163,9 @@ impl AppSettings {
     /// clamp them than to divide by zero later.
     pub fn sanitized(mut self) -> Self {
         self.adaptive_timing = self.adaptive_timing.clamp(0, 2);
+        self.unlocked_writes
+            .retain(|key| caruspex_link::writes::WriteId::from_key(key).is_some());
+        self.unlocked_writes.dedup();
         if self.appearance != "dark" && self.appearance != "light" {
             self.appearance = "auto".into();
         }

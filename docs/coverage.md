@@ -10,7 +10,7 @@ Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand änd
 | Baureihen, die 2024 oder später gebaut werden | 2.069 |
 | Modelljahre (Baureihe mal Baujahr, bis 2027) | 64.149 |
 | OBDb: Autos mit Werten | 643 |
-| OBDb: Werte | 185.652 |
+| OBDb: Werte | 185.812 |
 
 ## Übersicht
 

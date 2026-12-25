@@ -5,6 +5,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use crate::codec::*;
+use crate::service;
 use crate::sim::*;
 use crate::truck::TruckSim;
 use crate::{Chunk, DemoAdapter, DemoOptions, DemoVehicle, Output};
@@ -298,6 +299,17 @@ impl Impl {
         }
     }
 
+    pub fn cable_off(&self) -> bool {
+        self.options.service.cable_off()
+    }
+
+    /// The car at the time `t`.
+    fn sample(&self, t: f64) -> Sample {
+        self.options
+            .service
+            .sample(t, self.options.engine_start_seconds)
+    }
+
     pub fn line_end(&self) -> &'static str {
         if self.linefeeds { "\r\n" } else { "\r" }
     }
@@ -495,6 +507,15 @@ impl Impl {
         } else {
             self.uds_unit(self.header)
         };
+        if self.bus == Bus::High
+            && self.header == service::REQUEST as i32
+            && let Some(payload) = self.options.service.answer(&data)
+        {
+            replies.push(Reply {
+                id: self.header + 8,
+                payload,
+            });
+        }
         let uds_target =
             unit.filter(|&index| is_uds_service(data[0] as i32) || !self.uds_units[index].obd);
         if let Some(index) = uds_target {

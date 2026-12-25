@@ -22,7 +22,9 @@ Caruspex per lo più legge. Scrive solo dopo averti chiesto conferma: la cancell
 
 ## Può modificare i chilometri, l'immobilizer o codificare funzioni?
 
-No, e non lo farà. È una questione delicata dal punto di vista legale e non è lo scopo di questo strumento.
+No, e non lo farà. Lo stesso vale per chiavi, dati di airbag e incidenti, freni, sterzo, controllo delle emissioni e flash. È delicato dal punto di vista legale o pericoloso, e non è lo scopo di questo strumento. Non codifica nemmeno funzioni.
+
+Cosa c'è finora: Caruspex può azzerare il promemoria del tagliando dell'auto demo integrata. Prima chiede, salva il vecchio valore, rilegge ciò che ha scritto e può annullare la modifica. Su un'auto vera rifiuta. Non è mai stato provato su un'auto vera.
 
 ## Perché l'adattatore dice versione 2.1 ma alcune cose non vanno?
 

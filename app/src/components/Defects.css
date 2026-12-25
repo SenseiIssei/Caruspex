@@ -1,0 +1,16 @@
+/* Defects of a generation: name and share, below a thin bar with a mark where
+   all cars are. */
+
+.defects { gap: 10px; }
+.defects-line { margin: 0; }
+.defects-choice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.defects-head { margin: 4px 0 0; font-size: var(--text-note); color: var(--text-muted); font-weight: 600; }
+.defects-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.defects-list:empty { display: none; }
+.defects-list li { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; row-gap: 3px; }
+.defects-name { min-width: 0; overflow-wrap: anywhere; }
+.defects-share { font-weight: 600; text-align: end; }
+.defects-average { white-space: nowrap; text-align: end; }
+.defects-bar { position: relative; height: 6px; border-radius: 3px; background: var(--track); }
+.defects-bar span { display: block; height: 100%; border-radius: 3px; background: var(--accent); }
+.defects-bar i { position: absolute; top: -3px; width: 2px; height: 12px; margin-inline-start: -1px; background: var(--text); }

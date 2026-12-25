@@ -1,16 +1,20 @@
 // Resetting the service reminder with the car's own buttons, step by step.
-// This page sends nothing to the car. The instructions with their sources are
-// loaded when somebody opens the page, they are not part of the start.
+// The instructions send nothing to the car; the card for writing shows in
+// Profi mode with the demo car only. Both are loaded when somebody opens the
+// page, they are not part of the start.
 import { Suspense, lazy } from "react";
 import { Card, Note, Page, PageHeader, Spinner } from "../components/ui";
 import { t, translator } from "../i18n";
+import { useProMode } from "../state/session";
 import "./ServicePage.css";
 
 const Guides = lazy(() => import("./service/GuideList"));
+const CarWritesCard = lazy(() => import("./service/CarWritesCard"));
 
 const tr = translator("caruspex::ServicePage");
 
 export default function ServicePage() {
+  const pro = useProMode();
   return (
     <Page className="service-page">
       <PageHeader
@@ -34,6 +38,11 @@ export default function ServicePage() {
       >
         <Guides />
       </Suspense>
+      {pro ? (
+        <Suspense fallback={null}>
+          <CarWritesCard />
+        </Suspense>
+      ) : null}
     </Page>
   );
 }

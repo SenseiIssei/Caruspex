@@ -333,6 +333,11 @@ macOS, Android). This is a technical review against the licence texts and source
       setting on (default), the live view switches only the engine into that session while such a value is
       polled and leaves it with 10 01; on that path `session_request_allowed` in `caruspex-protocols` lets only
       10 01, 10 03, 3E and 22 through. Not tested on a real car.
+      **Owner's decision (2026-12-23): the same for the Porsche Taycan** at its battery management (7E5), charger
+      (744) and rear axle lock (71E), again read only: 167 values. The one such value of its climate control (746)
+      and five values of the charger whose recorded answers cannot be stay out. The values are OBDb's (CC BY-SA
+      4.0); the scaling of the battery current (22 1802) is from Rosenberger and others (CC BY 4.0, see point 17),
+      named in `data/obdb/ATTRIBUTION.md`. Not tested on a real car.
     - The make fallback for the 16 other OBDb models with empty sets and recorded answers (among them Skoda
       Octavia and Enyaq, Mitsubishi Lancer, Mazda CX-7, Volvo V70) stays off until each is checked by hand.
 12. **Counts of how common a car is (2026-12-10).** `data/popularity.csv` (written by `tools/coverage.py`, only used to
@@ -414,3 +419,12 @@ macOS, Android). This is a technical review against the licence texts and source
     protocols of candleLight and GVRET were read in firmware under the MIT licence, the listen-only command of SLCAN
     in the maker's public manual; no code was copied and nothing of a maker is shipped. Sources and what was left
     alone (GPL, LGPL and unclear licences): [code-sources.md](code-sources.md#protocols-of-can-sticks).
+21. **Defects per model generation at the British test (2026-12-24).** `data/defects` rests on "Anonymised MOT tests
+    and results" of the DVSA, tests of 2024. data.gov.uk names the UK Open Government Licence v3.0 for it. The data
+    set and its user guide ask for no wording of their own, so the sentence of the licence is used word for word,
+    with a link to the licence: in the card of the app, in the PDF, in `data/defects/README.md` and in the notices.
+    The files hold no plate, no VIN and no owner; the repository holds only sums over at least 500 tests. The app
+    says that these are statistics of one country about other cars, compares only with all cars of the same age or
+    mileage, and neither names nor suggests an approval by the DVSA. Lights, suspension and brakes appear as
+    statistics, without any advice on adjusting them. Not used: the Dutch defects (RDW, CC0), because shares would
+    need the number plates of millions of cars.

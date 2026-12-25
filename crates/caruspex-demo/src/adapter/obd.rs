@@ -124,7 +124,7 @@ impl Impl {
 
     fn engine_pid(&self, pid: i32, t: f64) -> Option<Bytes> {
         let start = self.options.engine_start_seconds;
-        let s = simulate(t, start);
+        let s = self.sample(t);
         let run = s.run_time;
         let r = self.run_since_clear(t);
         let mut d: Bytes = Vec::new();
@@ -289,7 +289,7 @@ impl Impl {
             put16(out, low as f64);
             put16(out, high as f64);
         };
-        let s = simulate(t, self.options.engine_start_seconds);
+        let s = self.sample(t);
         let r = self.run_since_clear(t);
         // Misfire counters: cylinder 3 misfires now and then (P0300).
         let cycle_run = s.run_time.min(r);
@@ -538,7 +538,7 @@ impl Impl {
                         // and lifetime (0.01 l). Clearing starts the recent
                         // part again, the lifetime part never. The odometer
                         // was at 6 km when the counter started.
-                        let s = simulate(t, self.options.engine_start_seconds);
+                        let s = self.sample(t);
                         let litres = s.litres_used();
                         let (recent_km, recent_litres) = if self.cleared {
                             (s.distance_km - self.clear_km, litres - self.clear_litres)
@@ -573,7 +573,7 @@ impl Impl {
                 if request.len() < 2 {
                     return None;
                 }
-                let s = simulate(t, self.options.engine_start_seconds);
+                let s = self.sample(t);
                 Self::range_or_pids(request, GEARBOX_PIDS, &|pid| {
                     if pid == 0x01 {
                         return Some(vec![0x00, 0x04, 0x00, 0x00]);

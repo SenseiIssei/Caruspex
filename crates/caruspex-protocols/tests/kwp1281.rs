@@ -145,22 +145,29 @@ fn basic_settings_only_adapt_the_throttle_body_of_the_engine() {
 #[test]
 fn the_output_test_only_runs_at_the_listed_units() {
     let _lang = german();
-    for address in 0..=0xFF {
-        let mut line = VagKLine::new(FakeEcu::default(), None);
-        line.connect(Ecu::from_address(address)).expect("connects");
-        assert_eq!(line.protocol(), KLineProtocol::Kwp1281);
-        let allowed = [0x01, 0x08, 0x09].contains(&address);
-        assert_eq!(output_test_allowed(Ecu::from_address(address)), allowed);
-        let result = line.actuator_test();
-        assert_eq!(result.is_ok(), allowed, "{address:02X}: {result:?}");
-        assert_eq!(
-            line.stream().actuator_test_count,
-            i32::from(allowed),
-            "{address:02X}"
-        );
-        if let Err(error) = result {
-            assert!(error.contains("nur beim Motor (01)"), "{error}");
+    // Waking a unit takes the pauses real ones need, so many at a time.
+    std::thread::scope(|threads| {
+        for first in (0..=0xF8u8).step_by(8) {
+            threads.spawn(move || (first..=first + 7).for_each(output_test_at));
         }
+    });
+}
+
+fn output_test_at(address: u8) {
+    let mut line = VagKLine::new(FakeEcu::default(), None);
+    line.connect(Ecu::from_address(address)).expect("connects");
+    assert_eq!(line.protocol(), KLineProtocol::Kwp1281);
+    let allowed = [0x01, 0x08, 0x09].contains(&address);
+    assert_eq!(output_test_allowed(Ecu::from_address(address)), allowed);
+    let result = line.actuator_test();
+    assert_eq!(result.is_ok(), allowed, "{address:02X}: {result:?}");
+    assert_eq!(
+        line.stream().actuator_test_count,
+        i32::from(allowed),
+        "{address:02X}"
+    );
+    if let Err(error) = result {
+        assert!(error.contains("nur beim Motor (01)"), "{error}");
     }
 }
 
