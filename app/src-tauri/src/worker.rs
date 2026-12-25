@@ -35,6 +35,7 @@ mod connect;
 mod convert;
 mod faults;
 mod health;
+mod identify;
 mod kkl;
 pub(crate) mod kkl_test;
 mod link;
