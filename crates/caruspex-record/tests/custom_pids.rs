@@ -415,8 +415,9 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
     assert_eq!(pids[0].name, "Good");
     assert_eq!(pids[1].name, "Good too");
     assert_eq!(pids[1].key, USER_KEY_BASE + 1); // keys stay dense
-    assert_eq!(errors.len(), 12);
-    for line in 3..=14 {
+    // Line 9 ("~Modifications by someone") is a Torque comment, not an error.
+    assert_eq!(errors.len(), 11);
+    for line in (3..=8).chain(10..=14) {
         let prefix = format!("Line {line}: ");
         assert!(
             errors.iter().any(|e| e.starts_with(&prefix)),
@@ -433,6 +434,56 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
     let (pids, errors) = parse_torque_csv("", USER_KEY_BASE);
     assert!(pids.is_empty() && errors.is_empty());
     let (pids, errors) = parse_torque_csv("# only a comment\n\n", USER_KEY_BASE);
+    assert!(pids.is_empty() && errors.is_empty());
+}
+
+#[test]
+fn torque_csv_obd_header_column_alias() {
+    let _lang = language(Language::English);
+    // Some Torque lists (GM Volt/Ampera, Hyundai/Kia) title the header
+    // column "OBD Header".
+    for title in ["OBD Header", "obd header", "OBD_Header", "\"OBD Header\""] {
+        let text = format!(
+            "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,{title}\n\
+             SOC,SOC,2102,A,0,100,%,7E4\n\
+             [FORD]Fuel Level,Fuel,2216C1,((A*256)+B)*(1/328),0,100,%,C410F1\n\
+             Trans temp,TFT,2211BD,A,0,150,C,TCM\n"
+        );
+        let (pids, errors) = parse_torque_csv(&text, USER_KEY_BASE);
+        assert!(errors.is_empty(), "{title}: {errors:?}");
+        let headers: Vec<&str> = pids.iter().map(|p| p.header.as_str()).collect();
+        assert_eq!(headers, vec!["7E4", "C410F1", "TCM"], "{title}");
+    }
+}
+
+#[test]
+fn torque_csv_tilde_lines_are_comments() {
+    let _lang = language(Language::English);
+    let text = "~Battery section\n\
+        Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,OBD Header\n\
+        SOC,SOC,2102,A,0,100,%,7E4\n\
+        ~Removed SOC,SOC,2102,A,0,100,%,7E4\n\
+        \t~ an indented comment\n\
+        ~Modifications by someone,List Credit,,,,,,\n\
+        \"~quoted name\",Q,2101,A,0,1,,7E4\n\
+        Fuel,Fuel,2216C1,A,0,100,%,C410F1\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    let names: Vec<&str> = pids.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, vec!["SOC", "~quoted name", "Fuel"]);
+    assert_eq!(pids[0].header, "7E4");
+    assert_eq!(pids[2].header, "C410F1");
+
+    // A name starting with '~' is written quoted, so it survives a round trip.
+    let written = write_torque_csv(&pids);
+    assert!(written.contains("\"~quoted name\""), "{written}");
+    let (back, back_errors) = parse_torque_csv(&written, USER_KEY_BASE);
+    assert!(back_errors.is_empty(), "{back_errors:?}");
+    assert_eq!(back.len(), 3);
+    assert_eq!(back[1].name, "~quoted name");
+
+    // Only comments.
+    let (pids, errors) = parse_torque_csv("~ only a comment\n\n", USER_KEY_BASE);
     assert!(pids.is_empty() && errors.is_empty());
 }
 
