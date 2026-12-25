@@ -8,7 +8,7 @@ import { toast } from "../../components/Toast";
 import { Button } from "../../components/ui";
 import { localeNumber, translator } from "../../i18n";
 import { serviceCalendar } from "../../lib/calendar";
-import { isoDate, removeService, serviceStatus } from "../../state/garage";
+import { carKey, isoDate, removeService, serviceStatus } from "../../state/garage";
 import { DoneDialog, ServiceDialog } from "./dialogs";
 import { shortDate } from "./shared";
 
@@ -88,7 +88,7 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
               <Button variant="ghost" small icon="check" onClick={() => setDialog({ kind: "done", service: s })}>
                 {tr("Erledigt")}
               </Button>
-              <Button variant="ghost" small icon="trash" title={tr("Entfernen")} onClick={() => removeService(car.vin, s.id)} />
+              <Button variant="ghost" small icon="trash" title={tr("Entfernen")} onClick={() => removeService(carKey(car), s.id)} />
             </div>
           );
         })}
@@ -101,9 +101,9 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
           />
         ) : null}
       </div>
-      {dialog?.kind === "add" ? <ServiceDialog vin={car.vin} odometer={odometer} edit={null} onClose={() => setDialog(null)} /> : null}
-      {dialog?.kind === "edit" ? <ServiceDialog vin={car.vin} odometer={odometer} edit={dialog.service} onClose={() => setDialog(null)} /> : null}
-      {dialog?.kind === "done" ? <DoneDialog vin={car.vin} service={dialog.service} odometer={odometer} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "add" ? <ServiceDialog vin={carKey(car)} odometer={odometer} edit={null} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "edit" ? <ServiceDialog vin={carKey(car)} odometer={odometer} edit={dialog.service} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "done" ? <DoneDialog vin={carKey(car)} service={dialog.service} odometer={odometer} onClose={() => setDialog(null)} /> : null}
     </div>
   );
 }

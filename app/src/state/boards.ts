@@ -3,7 +3,7 @@
 // without a VIN has one set for this device.
 import { useMemo } from "react";
 import type { CustomRow, GarageBoard, GarageBoardTile } from "../api";
-import { setBoards, useGarage } from "./garage";
+import { carKey, setBoards, useGarage } from "./garage";
 import { createStore, useStore } from "../lib/store";
 
 export const FORMS = ["number", "round", "bar", "history"] as const;
@@ -89,11 +89,11 @@ function load(): Board[] {
 const loose = createStore<{ boards: Board[] }>({ boards: load() });
 
 // The boards of this car and how to change them. None were made: empty.
-export function useBoards(vin: string): [Board[], (boards: Board[]) => void] {
-  const stored = useGarage((s) => (vin ? s.cars.find((c) => c.vin === vin) : undefined));
+export function useBoards(carId: string): [Board[], (boards: Board[]) => void] {
+  const stored = useGarage((s) => (carId ? s.cars.find((c) => carKey(c) === carId) : undefined));
   const here = useStore(loose, (s) => s.boards);
   const kept = useMemo(() => cleanBoards(stored?.boards), [stored?.boards]);
-  if (stored) return [kept, (boards) => setBoards(vin, boards)];
+  if (stored) return [kept, (boards) => setBoards(carId, boards)];
   return [
     here,
     (boards) => {

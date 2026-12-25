@@ -69,7 +69,7 @@ type StartLabel = "start" | "pause" | "continue";
 
 export default function TripPage() {
   const connected = useSession((s) => s.connected);
-  const vin = useSession((s) => s.vin);
+  const carId = useSession((s) => s.carId || s.vin);
   const [setup, setSetup] = useState<Setup>(loadSetup);
   const [label, setLabel] = useState<StartLabel>("start");
   const [locked, setLocked] = useState(false);
@@ -90,7 +90,7 @@ export default function TripPage() {
     store: addTrip,
   }));
   // The car the trip belongs to; kept over the disconnect that ends it.
-  if (vin) log.vin = vin;
+  if (carId) log.vin = carId;
 
   useBackendEvent("connected", ({ again }) => {
     log.vin = "";
@@ -151,14 +151,14 @@ export default function TripPage() {
   // The VIN after a break: the same car drives on, without a hand on the
   // screen.
   useEffect(() => {
-    if (!vin) return;
-    void log.takeUp(vin).then(async (before) => {
+    if (!carId) return;
+    void log.takeUp(carId).then(async (before) => {
       if (!before) return;
       setLocked(true);
       if (before === "running") await run();
       else setLabel("continue");
     });
-  }, [vin]);
+  }, [carId]);
 
   useInterval(() => void refresh(), running ? 500 : null);
 

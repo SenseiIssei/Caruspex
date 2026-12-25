@@ -10,7 +10,7 @@ import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
-import { importGarage, isoDate, latestOdometer, removeCar, serialiseGarage, useGarage } from "../state/garage";
+import { carKey, importGarage, isoDate, latestOdometer, removeCar, serialiseGarage, useGarage } from "../state/garage";
 import { useLiveValues } from "../state/liveView";
 import { useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
@@ -33,7 +33,7 @@ const ODOMETER = [0xa6];
 export default function GaragePage() {
   const cars = useGarage((s) => s.cars);
   const locked = useGarage((s) => s.locked);
-  const sessionVin = useSession((s) => s.vin);
+  const sessionCarId = useSession((s) => s.carId || s.vin);
   const identity = useSession((s) => s.identity);
   const [selected, setSelected] = useState("");
   const [current, setCurrent] = useState("");
@@ -42,14 +42,13 @@ export default function GaragePage() {
   // The connected car is marked and picked once it is recognised and in the
   // garage (MainWindow called setCurrentVin right after Garage::touch).
   useEffect(() => {
-    if (!sessionVin) {
+    if (!sessionCarId) {
       setCurrent("");
       return;
     }
-    if (!identity) return;
-    setCurrent(sessionVin);
-    setSelected(sessionVin);
-  }, [sessionVin, identity]);
+    setCurrent(sessionCarId);
+    setSelected(sessionCarId);
+  }, [sessionCarId, identity]);
 
   // The copy of a damaged garage file, until the notice is read.
   const [damaged, setDamaged] = useState<string | null>(null);
@@ -73,8 +72,9 @@ export default function GaragePage() {
 
   // Most recently seen first.
   const sorted = useMemo(() => [...cars].sort((a, b) => (a.lastSeen > b.lastSeen ? -1 : a.lastSeen < b.lastSeen ? 1 : 0)), [cars]);
-  const car = cars.find((c) => c.vin === selected) ?? cars[cars.length - 1];
-  const odometer = car ? (car.vin === current && currentKm >= 0 ? currentKm : latestOdometer(car.vin)) : -1;
+  const car = cars.find((c) => carKey(c) === selected) ?? cars[cars.length - 1];
+  const selectedKey = car ? carKey(car) : "";
+  const odometer = car ? (selectedKey === current && currentKm >= 0 ? currentKm : latestOdometer(selectedKey)) : -1;
 
   const exportGarage = async () => {
     try {
@@ -117,18 +117,18 @@ export default function GaragePage() {
       danger: true,
     });
     if (!ok) return;
-    const vin = car.vin;
+    const id = carKey(car);
     setSelected("");
-    removeCar(vin);
+    removeCar(id);
   };
 
   const meta: string[] = [];
   if (car) {
     if (car.description) meta.push(car.description);
-    meta.push(tr("VIN %1", car.vin));
+    if (car.vin) meta.push(tr("VIN %1", car.vin));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
   }
-  const isCurrent = !!car && car.vin === current;
+  const isCurrent = !!car && selectedKey === current;
 
   return (
     <Page>
@@ -172,9 +172,10 @@ export default function GaragePage() {
       {car ? (
         <div className="garage-columns">
           <div className="garage-list">
-            {sorted.map((c) => (
-              <CarCard key={c.vin} car={c} selected={c.vin === car.vin} current={c.vin === current} onClick={() => setSelected(c.vin)} />
-            ))}
+            {sorted.map((c) => {
+              const k = carKey(c);
+              return <CarCard key={k} car={c} selected={k === selectedKey} current={k === current} onClick={() => setSelected(k)} />;
+            })}
           </div>
 
           <Card className="garage-detail">
@@ -190,7 +191,7 @@ export default function GaragePage() {
                   <Button
                     icon="printer"
                     title={tr("Prüfungen, Wartung, Fahrten und Tankbuch, auch ohne verbundenes Auto")}
-                    onClick={() => openGarageReport(car.vin)}
+                    onClick={() => openGarageReport(selectedKey)}
                   >
                     {tr("Akte als PDF")}
                   </Button>
@@ -219,7 +220,7 @@ export default function GaragePage() {
             {tab === 2 ? <TripsTab car={car} /> : null}
             {tab === 3 ? <FuelTab car={car} odometer={odometer} /> : null}
             {tab === 4 ? <NoteTab car={car} /> : null}
-            {tab === 5 ? <ScansTab key={car.vin} car={car} /> : null}
+            {tab === 5 ? <ScansTab key={selectedKey} car={car} /> : null}
             {tab === 6 ? <LimitsTab car={car} /> : null}
           </Card>
         </div>

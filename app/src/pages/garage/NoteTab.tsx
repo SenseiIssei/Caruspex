@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GarageCar } from "../../api";
 import { translator } from "../../i18n";
-import { setNote } from "../../state/garage";
+import { carKey, setNote } from "../../state/garage";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -25,7 +25,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
     flush();
     setText(car.note);
     // Only a change of car resets the field; the note itself follows below.
-  }, [car.vin]);
+  }, [carKey(car)]);
 
   useEffect(() => {
     // A change from elsewhere (an import) shows, unless something is being typed.
@@ -43,7 +43,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
         placeholder={tr("z.B. Zahnriemen bei 180 000 km gewechselt")}
         onChange={(e) => {
           setText(e.target.value);
-          pending.current = { vin: car.vin, text: e.target.value };
+          pending.current = { vin: carKey(car), text: e.target.value };
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(flush, 700);
         }}
