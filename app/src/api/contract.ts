@@ -425,7 +425,8 @@ export interface Events {
   // index and total then count on past the list.
   scan_progress: { ecuName: string; index: number; total: number; address: number; again: boolean };
   scan_ecu_result: { row: EcuScanRow };
-  scan_finished: { present: number; withFaults: number; cancelled: boolean };
+  // error: why no unit answered; empty when one did.
+  scan_finished: { present: number; withFaults: number; cancelled: boolean; error?: string };
   clear_progress: { line: string };
   clear_finished: { everythingGone: boolean; remaining: number };
   kkl_test_step: { step: KklTestStep };
