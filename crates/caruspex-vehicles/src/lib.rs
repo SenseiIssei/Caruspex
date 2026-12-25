@@ -4,6 +4,7 @@
 
 pub mod anatomy;
 pub mod catalog;
+pub mod defects;
 pub mod engines;
 mod frames;
 pub mod moto;

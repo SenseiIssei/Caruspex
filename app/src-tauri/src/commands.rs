@@ -1672,6 +1672,11 @@ pub fn vehicle_recalls(generation_id: usize, year: i32) -> Result<Value> {
 }
 
 #[tauri::command]
+pub fn vehicle_defects(generation_id: usize) -> Result<Value> {
+    knowledge::vehicle_defects(generation_id)
+}
+
+#[tauri::command]
 pub fn vehicle_anatomy(
     generation_id: i64,
     year: i32,

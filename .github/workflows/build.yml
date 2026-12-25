@@ -113,6 +113,8 @@ jobs:
           python tools/coverage.py --selftest
           # How recalls are read, shortened and matched to the catalog (offline).
           python tools/gen_recalls.py --selftest
+          # How defects are grouped, matched to the catalog and packed (offline).
+          python tools/gen_defects.py --selftest
           # The copy of the catalog for the browser preview and the X-ray
           # tests: it fell behind once when the trucks came (ids shifted).
           python app/scripts/extract-catalog.py
