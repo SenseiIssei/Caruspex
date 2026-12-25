@@ -1,0 +1,4 @@
+{
+ "c-j1850-legacy-read-1": "Un'intestazione legacy di 3 byte (6 cifre esadecimali) funziona solo su J1850 o K-line, non su CAN.",
+ "c-j1850-legacy-read-2": "L'adattatore non accetta l'indirizzo (ATSH)."
+}

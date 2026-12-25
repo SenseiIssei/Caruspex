@@ -137,56 +137,84 @@ fn column_for(title: &str) -> Option<usize> {
     }
 }
 
-/// "7E4" -> "7E4", "0x7e4" -> "7E4", "DA44F1" -> "18DA44F1". `None` if it is no
-/// CAN id; the flag tells whether it is a 29-bit id.
-fn normalize_id(text: &str) -> Option<(String, bool)> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HeaderKind {
+    Can11,
+    Can29,
+    Legacy,
+}
+
+/// Whether a 6-digit header is a 3-byte legacy diagnostic header for J1850
+/// or K-line (ISO 9141-2 / KWP2000): first byte >= 0x40 (so KWP2000 never
+/// reads the following bytes as a service, matching `guard::is_can_header`),
+/// and standard scan-tool source address F1.
+pub(super) fn is_legacy_header(header: &str) -> bool {
+    header.len() == 6
+        && is_hex_text(header)
+        && u8::from_str_radix(&header[..2], 16).is_ok_and(|b| b >= 0x40)
+        && header[4..6].eq_ignore_ascii_case("F1")
+}
+
+/// "7E4" -> ("7E4", Can11), "0x7e4" -> ("7E4", Can11),
+/// "DA44F1" -> ("18DA44F1", Can29), "C410F1" -> ("C410F1", Legacy).
+/// `None` if it is no valid 11-bit CAN, 29-bit CAN or 3-byte legacy header.
+fn normalize_id(text: &str) -> Option<(String, HeaderKind)> {
     let mut s = strip_hex_prefix(trim(text)).to_ascii_uppercase();
     if !is_hex_text(&s) {
         return None;
     }
-    let bits29 = if s.len() <= 3 {
+    let kind = if s.len() <= 3 {
         if u64::from_str_radix(&s, 16).ok()? > 0x7FF {
             return None;
         }
         while s.len() < 3 {
             s.insert(0, '0');
         }
-        false
-    } else if s.len() == 6 || s.len() == 8 {
-        if s.len() == 6 {
-            s = format!("18{s}"); // the usual priority byte
+        HeaderKind::Can11
+    } else if s.len() == 6 {
+        if matches!(&s[..2], "DA" | "DB" | "FC") {
+            s = format!("18{s}"); // the usual 29-bit CAN priority byte
+            HeaderKind::Can29
+        } else {
+            HeaderKind::Legacy
         }
+    } else if s.len() == 8 {
         if u64::from_str_radix(&s, 16).ok()? > 0x1FFF_FFFF {
             return None;
         }
-        true
+        HeaderKind::Can29
     } else {
         return None;
     };
-    Some((s, bits29))
+    Some((s, kind))
 }
 
 /// Whether a request id lies where cars keep their diagnosis. A list can come
 /// from anybody, and on any other id the bytes would reach a unit as a message
-/// of the running car. The ranges are those of the built-in lists and OBDb.
-fn is_diagnostic_id(id: &str, bits29: bool) -> bool {
-    let Ok(id) = u32::from_str_radix(id, 16) else {
+/// of the running car. The ranges are those of the built-in lists, OBDb and
+/// 3-byte legacy headers (J1850 / K-line).
+fn is_diagnostic_id(id: &str, kind: HeaderKind) -> bool {
+    let Ok(num) = u32::from_str_radix(id, 16) else {
         return false;
     };
-    if bits29 {
-        matches!(
-            id >> 16,
+    match kind {
+        HeaderKind::Can29 => matches!(
+            num >> 16,
             0x14DA | 0x17FC | 0x18DA | 0x18DB | 0x18FC | 0x1DD0
-        )
-    } else {
-        matches!(id, 0x241..=0x258 | 0x590 | 0x600..=0x7E7)
+        ),
+        HeaderKind::Can11 => matches!(num, 0x241..=0x258 | 0x590 | 0x600..=0x7E7),
+        HeaderKind::Legacy => is_legacy_header(id),
     }
 }
 
 /// The id a control unit answers on when nothing else is said.
 pub(super) fn default_response(header: &str) -> String {
     let id = u64::from_str_radix(header, 16).unwrap_or(0);
-    if header.len() > 3 {
+    if header.len() == 6 {
+        // Legacy 3-byte header (<priority><target><source>): swap target and source.
+        let r = (id & 0x00FF_0000) | ((id & 0xFF) << 8) | ((id >> 8) & 0xFF);
+        format!("{r:06X}")
+    } else if header.len() > 3 {
         // 18DA<target><source>: the answer swaps target and source.
         let r = (id & 0xFFFF_0000) | ((id & 0xFF) << 8) | ((id >> 8) & 0xFF);
         format!("{r:08X}")
@@ -366,10 +394,10 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             }
             header.truncate(split);
         }
-        let mut header_wide = false;
+        let mut header_kind = HeaderKind::Can11;
         if !trim(&header).is_empty() {
             match normalize_id(&header) {
-                Some((id, wide)) if !is_diagnostic_id(&id, wide) => {
+                Some((id, kind)) if !is_diagnostic_id(&id, kind) => {
                     reject(format!(
                         "{}{id}",
                         l(
@@ -379,9 +407,9 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
                     ));
                     continue;
                 }
-                Some((id, wide)) => {
+                Some((id, kind)) => {
                     pid.header = id;
-                    header_wide = wide;
+                    header_kind = kind;
                 }
                 None => {
                     reject(format!(
@@ -398,7 +426,7 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
                 continue;
             }
             match normalize_id(&response) {
-                Some((id, wide)) if wide == header_wide => pid.response = id,
+                Some((id, kind)) if kind == header_kind => pid.response = id,
                 _ => {
                     reject(format!(
                         "{}{response}",

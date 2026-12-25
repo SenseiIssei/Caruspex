@@ -13,6 +13,7 @@ mod cli;
 mod commands;
 mod compare;
 mod crash;
+mod custom_pids;
 mod garage;
 #[cfg(not(target_os = "ios"))]
 mod https;
@@ -69,6 +70,7 @@ pub struct AppState {
     pub worker: WorkerHandle,
     pub config_dir: PathBuf,
     pub garage_path: PathBuf,
+    pub user_pids: Arc<Mutex<Vec<caruspex_record::CustomPid>>>,
     pub settings: Mutex<AppSettings>,
     pub trip: Arc<TripState>,
     pub log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
@@ -349,11 +351,19 @@ pub fn run() {
                 problems: problems.clone(),
                 lines: line_hold::LineHold::default(),
             });
-            let worker = worker::spawn(sink, values.clone());
+            let user_pids_path = custom_pids::path(&config_dir);
+            let user_pids = Arc::new(Mutex::new(custom_pids::load(&user_pids_path)));
+            let worker = worker::spawn_with_user_pids(
+                sink,
+                values.clone(),
+                user_pids.clone(),
+                Some(user_pids_path),
+            );
             app.manage(AppState {
                 worker,
                 config_dir: config_dir.clone(),
                 garage_path: garage::garage_path(&data_dir),
+                user_pids,
                 settings: Mutex::new(values.clone()),
                 trip,
                 log_file,
@@ -500,6 +510,9 @@ pub fn run() {
             commands::read_car_values,
             commands::start_custom_poll,
             commands::import_custom_csv,
+            commands::user_custom_pids,
+            commands::remove_custom_pid,
+            commands::clear_custom_pids,
             commands::trip_reset,
             commands::trip_start,
             commands::trip_stop,

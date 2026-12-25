@@ -1,0 +1,4 @@
+{
+ "c-j1850-legacy-read-1": "Um cabeçalho legado de 3 bytes (6 dígitos hexadecimais) só funciona em J1850 ou K-line, não em CAN.",
+ "c-j1850-legacy-read-2": "O adaptador não aceita o endereço (ATSH)."
+}

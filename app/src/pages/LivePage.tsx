@@ -295,10 +295,16 @@ function CarLivePage() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [pids, defaults, packList] = await Promise.all([call("pid_table"), call("default_live_pids"), call("pid_packs")]);
+      const [pids, defaults, packList, savedCustom] = await Promise.all([
+        call("pid_table"),
+        call("default_live_pids"),
+        call("pid_packs"),
+        call("user_custom_pids"),
+      ]);
       if (cancelled) return;
       setTable(pids);
       setPacks(packList);
+      if (savedCustom.length > 0) setImports([savedCustom]);
       setChecked(new Set(defaults));
     })();
     return () => {

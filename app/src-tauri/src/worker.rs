@@ -6,6 +6,7 @@
 // basic settings, voltage) are deadlines checked between two jobs, so a stop
 // request always gets through before the next tick.
 use std::collections::BTreeSet;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex, OnceLock};
@@ -265,9 +266,24 @@ impl WorkerHandle {
     }
 }
 
-/// Starts the worker thread.
+/// Starts the worker thread (used by worker unit tests).
+#[cfg(test)]
 pub fn spawn(sink: Arc<dyn Sink>, settings: AppSettings) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(settings);
+    start(worker)
+}
+
+/// Starts the worker thread with shared, persisted user custom PIDs.
+pub fn spawn_with_user_pids(
+    sink: Arc<dyn Sink>,
+    settings: AppSettings,
+    user_pids: Arc<Mutex<Vec<CustomPid>>>,
+    user_pids_path: Option<PathBuf>,
+) -> WorkerHandle {
+    let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    worker.user_pids = user_pids;
+    worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     start(worker)
 }
@@ -384,7 +400,8 @@ pub struct Worker {
     bmw_found: (String, Vec<(BmwProtocol, u8)>),
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
-    user_pids: Vec<CustomPid>,
+    user_pids: Arc<Mutex<Vec<CustomPid>>>,
+    user_pids_path: Option<PathBuf>,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -494,7 +511,8 @@ impl Worker {
             bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
-            user_pids: Vec::new(),
+            user_pids: Arc::new(Mutex::new(Vec::new())),
+            user_pids_path: None,
             sessions: ExtendedSessions::new(),
             kwp: None,
             kkl_on_can: false,

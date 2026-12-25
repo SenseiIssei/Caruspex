@@ -1,0 +1,4 @@
+{
+ "c-j1850-legacy-read-1": "Tříbajtová starší hlavička (6 hexadecimálních znaků) funguje jen na J1850 nebo K-line, ne na CAN.",
+ "c-j1850-legacy-read-2": "Adaptér tuto adresu nepřijímá (ATSH)."
+}

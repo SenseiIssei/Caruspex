@@ -1,0 +1,4 @@
+{
+ "c-j1850-legacy-read-1": "3 baytlık eski başlık (6 onaltılık basamak) yalnızca J1850 veya K-line üzerinde çalışır, CAN üzerinde çalışmaz.",
+ "c-j1850-legacy-read-2": "Adaptör bu adresi kabul etmiyor (ATSH)."
+}

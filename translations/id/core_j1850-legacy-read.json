@@ -1,0 +1,4 @@
+{
+ "c-j1850-legacy-read-1": "Header lawas 3 byte (6 digit heksa) hanya berfungsi di J1850 atau K-line, bukan di CAN.",
+ "c-j1850-legacy-read-2": "Adaptor tidak menerima alamat tersebut (ATSH)."
+}

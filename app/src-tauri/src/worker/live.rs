@@ -1,6 +1,5 @@
 // Live values: the measurement loop, one slice per tick, and the
 // manufacturer and user values (CustomPids) that share its ticks.
-use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_i18n::l;
 use caruspex_record::{
     CustomPid, CustomPidReader, CustomReading, USER_KEY_BASE, built_in_pid, obdb_pid,
@@ -144,7 +143,12 @@ impl Worker {
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
         built_in_pid(key)
-            .or_else(|| self.user_pids.iter().find(|p| p.key == key).cloned())
+            .or_else(|| {
+                self.user_pids
+                    .lock()
+                    .ok()
+                    .and_then(|list| list.iter().find(|p| p.key == key).cloned())
+            })
             .or_else(|| obdb_pid(key))
     }
 
@@ -301,27 +305,27 @@ impl Worker {
             }
         };
         // New imports get keys after the ones already loaded.
-        let base = USER_KEY_BASE + self.user_pids.len() as i32;
-        let (parsed, problems) = parse_torque_csv(&String::from_utf8_lossy(&data), base);
+        let base = self
+            .user_pids
+            .lock()
+            .map(|list| crate::custom_pids::next_key(&list))
+            .unwrap_or(USER_KEY_BASE);
+        let (mut parsed, mut problems) = parse_torque_csv(&String::from_utf8_lossy(&data), base);
+        for p in &mut parsed {
+            p.pack.clear();
+        }
         // Values of a unit that can set off this car's alarm are marked, the
         // page does not tick them by itself.
-        let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
-        let mut rows = Vec::new();
-        for mut p in parsed {
-            p.pack.clear();
-            rows.push(CustomRow {
-                key: p.key,
-                name: p.name.clone(),
-                short_name: p.short_name.clone(),
-                unit: p.unit.clone(),
-                pack: String::new(),
-                source: p.source.clone(),
-                request: p.request.clone(),
-                header: p.header.clone(),
-                short_name_en: String::new(),
-                alarm: p.asks_one_of(&alarm),
-            });
-            self.user_pids.push(p);
+        let rows = crate::custom_pids::to_rows(&parsed, self.car_family.as_deref());
+        if !parsed.is_empty()
+            && let Ok(mut list) = self.user_pids.lock()
+        {
+            list.extend(parsed);
+            if let Some(save_path) = &self.user_pids_path
+                && let Err(e) = crate::custom_pids::save(save_path, &list)
+            {
+                problems.push(e);
+            }
         }
         self.emit(
             "custom_imported",

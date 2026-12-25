@@ -1,0 +1,4 @@
+{
+ "c-j1850-legacy-read-1": "Un en-tête hérité de 3 octets (6 chiffres hexadécimaux) ne fonctionne que sur J1850 ou K-line, pas sur CAN.",
+ "c-j1850-legacy-read-2": "L'adaptateur n'accepte pas l'adresse (ATSH)."
+}
