@@ -11,6 +11,8 @@ Tudo fica no seu computador:
 | Configurações | sempre | a pasta de configurações do seu sistema (o botão **Abrir local de armazenamento** nas configurações mostra qual é) |
 | Garagem: VIN, carro, verificações, leituras do hodômetro, as dez últimas buscas de todas as centralinas (números de peça, versões de software, códigos de falha), os vinte últimos resultados dos testes de componentes (modo 06), a última conexão que funcionou | depois de conectar um carro | ao lado das configurações, na pasta de dados do Caruspex |
 | Gravações e arquivos CSV | só quando você inicia | onde você salvar |
+| Os últimos minutos dos valores ao vivo, no máximo dez | enquanto você mede valores ao vivo | só na memória, até conectar o próximo carro ou fechar o Caruspex |
+| Arquivo de calendário com as datas de manutenção: nome do carro, serviços com suas notas, sem o VIN | só quando você o salva | onde você salvar |
 | Arquivo de log | só se você ativar nas configurações | o caminho que você escolher |
 | Relatórios de travamento | só se o Caruspex travar | a pasta `crash-reports` ao lado da garagem |
 | Relatórios de problemas | só se um relatório tiver de esperar pela internet, e os números dos relatórios enviados | a pasta `problem-reports` ao lado da garagem |

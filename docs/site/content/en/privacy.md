@@ -11,6 +11,8 @@ Everything stays on your computer:
 | Settings | always | the settings folder of your system (the button **Open storage location** in the settings shows it) |
 | Garage: VIN, car, checks, odometer readings, the last ten scans of all control units (part numbers, software versions, fault codes), the last twenty results of the component tests (mode 06), the last working connection | after connecting a car | next to the settings, in the Caruspex data folder |
 | Recordings and CSV files | only when you start them | where you save them |
+| The last minutes of live values, at most ten | while you measure live values | only in memory, until the next car is connected or Caruspex is closed |
+| Calendar file with the service dates: name of the car, services with their notes, without the VIN | only when you save it | where you save it |
 | Log file | only if you switch it on in the settings | the path you choose |
 | Crash reports | only if Caruspex crashes | the `crash-reports` folder next to the garage |
 | Problem reports | only when you report one that has to wait for the internet, and the numbers of the reports you sent | the `problem-reports` folder next to the garage |

@@ -11,6 +11,8 @@ Semuanya tetap di komputermu:
 | Pengaturan | selalu | folder pengaturan sistemmu (tombol **Buka lokasi penyimpanan** di pengaturan menunjukkannya) |
 | Garasi: VIN, mobil, pemeriksaan, catatan odometer, sepuluh pemindaian terakhir semua unit kontrol (nomor suku cadang, versi perangkat lunak, kode kerusakan), dua puluh hasil terakhir uji komponen (mode 06), koneksi terakhir yang berhasil | setelah menyambungkan mobil | di sebelah pengaturan, di folder data Caruspex |
 | Rekaman dan file CSV | hanya kalau kamu memulainya | tempat kamu menyimpannya |
+| Menit-menit terakhir nilai langsung, paling banyak sepuluh | selama kamu mengukur nilai langsung | hanya di memori, sampai mobil berikutnya tersambung atau Caruspex ditutup |
+| File kalender dengan tanggal servis: nama mobil, servis beserta catatannya, tanpa VIN | hanya kalau kamu menyimpannya | tempat kamu menyimpannya |
 | File log | hanya kalau kamu menyalakannya di pengaturan | jalur yang kamu pilih |
 | Laporan crash | hanya kalau Caruspex crash | folder `crash-reports` di sebelah garasi |
 | Laporan masalah | hanya kalau laporan harus menunggu internet, dan nomor laporan yang sudah dikirim | folder `problem-reports` di sebelah garasi |
