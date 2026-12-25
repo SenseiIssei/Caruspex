@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "Não se ouve nada no barramento J1939. O Caruspex só escutou e não enviou nada: enquanto a velocidade não for conhecida, o adaptador CAN poderia perturbar o barramento.\n  - Ignição ligada? As unidades de controlo do camião ficam em silêncio com a ignição desligada.\n  - O adaptador está na tomada de diagnóstico de 9 pinos através do cabo adaptador?",
+ "c-truck-listen-2": "Este adaptador CAN não consegue só escutar. Sem uma velocidade conhecida, o Caruspex não envia nada. Escolha a velocidade do camião: tomada preta (tipo 1) 250 kbit/s, tomada verde (tipo 2) 500 kbit/s.",
+ "c-truck-listen-3": "Há tráfego no barramento, mas não é legível a 250 nem a 500 kbit/s. O Caruspex só escutou e por isso não envia nada. O CAN-H e o CAN-L estão bem ligados? Se houver só uma unidade de controlo no barramento, um adaptador CAN à escuta não entende nada, porque ninguém confirma as mensagens.",
+ "c-truck-listen-4": "O barramento do camião funciona a %1 kbit/s, mas estão escolhidos %2 kbit/s. O Caruspex só escutou e não enviou nada. Escolha %1 kbit/s ou Automático."
+}

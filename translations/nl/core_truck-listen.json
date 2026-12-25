@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "Op de J1939-bus is niets te horen. Caruspex heeft alleen geluisterd en niets verzonden: zolang de bitsnelheid niet bekend is, kan de CAN-stick de bus storen.\n  - Contact aan? Regeleenheden van een vrachtwagen zwijgen met het contact uit.\n  - Zit de adapter via de adapterkabel in de 9-polige diagnosestekker?",
+ "c-truck-listen-2": "Deze CAN-stick kan niet alleen luisteren. Zonder bekende bitsnelheid verzendt Caruspex niets. Kies de bitsnelheid van de vrachtwagen zelf: zwarte aansluiting (type 1) 250 kbit/s, groene aansluiting (type 2) 500 kbit/s.",
+ "c-truck-listen-3": "Er is verkeer op de bus, maar het is niet leesbaar met 250 of 500 kbit/s. Caruspex heeft alleen geluisterd en verzendt daarom niets. Zijn CAN-H en CAN-L goed aangesloten? Zit er maar één regeleenheid op de bus, dan begrijpt een luisterende CAN-stick niets, omdat niemand de berichten bevestigt.",
+ "c-truck-listen-4": "De bus van de vrachtwagen loopt op %1 kbit/s, maar %2 kbit/s is gekozen. Caruspex heeft alleen geluisterd en niets verzonden. Kies %1 kbit/s of Automatisch."
+}

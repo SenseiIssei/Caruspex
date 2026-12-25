@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "Na magistrali J1939 nic nie słychać. Caruspex tylko słuchał i niczego nie wysłał: dopóki prędkość nie jest znana, adapter CAN mógłby zakłócić magistralę.\n  - Zapłon włączony? Sterowniki ciężarówki milczą przy wyłączonym zapłonie.\n  - Czy adapter jest podłączony kablem przejściowym do 9-pinowego gniazda diagnostycznego?",
+ "c-truck-listen-2": "Ten adapter CAN nie potrafi tylko słuchać. Bez znanej prędkości Caruspex niczego nie wysyła. Wybierz prędkość ciężarówki samodzielnie: czarne gniazdo (typ 1) 250 kbit/s, zielone gniazdo (typ 2) 500 kbit/s.",
+ "c-truck-listen-3": "Na magistrali jest ruch, ale nie da się go odczytać ani przy 250, ani przy 500 kbit/s. Caruspex tylko słuchał i dlatego niczego nie wysyła. Czy CAN-H i CAN-L są dobrze podłączone? Jeśli na magistrali jest tylko jeden sterownik, nasłuchujący adapter CAN nic nie rozumie, bo nikt nie potwierdza wiadomości.",
+ "c-truck-listen-4": "Magistrala ciężarówki działa z prędkością %1 kbit/s, a wybrano %2 kbit/s. Caruspex tylko słuchał i niczego nie wysłał. Wybierz %1 kbit/s lub Automatycznie."
+}

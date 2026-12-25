@@ -1,0 +1,6 @@
+{
+ "c-truck-listen-1": "Rien ne s'entend sur le bus J1939. Caruspex a seulement écouté et n'a rien envoyé : tant que le débit n'est pas connu, l'adaptateur CAN pourrait perturber le bus.\n  - Contact mis ? Les calculateurs du camion se taisent contact coupé.\n  - L'adaptateur est-il dans la prise de diagnostic à 9 broches avec le câble adaptateur ?",
+ "c-truck-listen-2": "Cet adaptateur CAN ne sait pas seulement écouter. Sans débit connu, Caruspex n'envoie rien. Choisissez vous-même le débit du camion : prise noire (type 1) 250 kbit/s, prise verte (type 2) 500 kbit/s.",
+ "c-truck-listen-3": "Il y a du trafic sur le bus, mais il n'est lisible ni à 250 ni à 500 kbit/s. Caruspex a seulement écouté et n'envoie donc rien. CAN-H et CAN-L sont-ils bien branchés ? S'il n'y a qu'un seul calculateur sur le bus, un adaptateur CAN en écoute ne comprend rien, car personne n'acquitte les messages.",
+ "c-truck-listen-4": "Le bus du camion fonctionne à %1 kbit/s, mais %2 kbit/s est choisi. Caruspex a seulement écouté et n'a rien envoyé. Choisissez %1 kbit/s ou Automatique."
+}

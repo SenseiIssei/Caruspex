@@ -3038,3 +3038,149 @@ fn the_look_for_new_codes_comes_every_30_seconds_and_only_when_wanted() {
     worker.handle(Job::StopLive);
     assert!(!worker.poll_timer.active);
 }
+
+/// The bit rates a board was opened at, with whether it only listened.
+type OpenedAt = Vec<(u32, bool)>;
+
+/// A GVRET board on the Wi-Fi, on the bus of a truck that runs at `bus`
+/// kbit/s or is silent (0). Returns the interface for `Job::OpenCan` and
+/// every bit rate the board was opened at, with whether it only listened.
+fn board_on_a_truck(bus: u32) -> (String, Arc<Mutex<OpenedAt>>) {
+    use std::io::{Read, Write};
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+    let spec = format!("net:{}", listener.local_addr().unwrap());
+    let opened = Arc::new(Mutex::new(Vec::new()));
+    let log = opened.clone();
+    std::thread::spawn(move || {
+        // Both buses off, until somebody sets them up.
+        let mut set = [0x8000_0000u32 | 250_000, 0x8000_0000 | 250_000];
+        while let Ok((mut socket, _)) = listener.accept() {
+            let wait = std::time::Duration::from_millis(10);
+            socket.set_read_timeout(Some(wait)).unwrap();
+            let mut input = Vec::new();
+            let mut chunk = [0u8; 256];
+            loop {
+                match socket.read(&mut chunk) {
+                    Ok(0) => break,
+                    Ok(n) => input.extend_from_slice(&chunk[..n]),
+                    Err(e) if e.kind() == std::io::ErrorKind::ConnectionReset => break,
+                    Err(_) => {}
+                }
+                let mut out = Vec::new();
+                while let Some(at) = input.iter().position(|&b| b == 0xF1) {
+                    let b = input.split_off(at);
+                    let used = match b.get(1) {
+                        Some(9) => {
+                            out.extend([0xF1, 9, 0xDE, 0xAD]);
+                            2
+                        }
+                        Some(6) => {
+                            out.extend([0xF1, 6]);
+                            for s in set {
+                                out.push((s >> 30 & 1) as u8 | ((s >> 29 & 1) << 4) as u8);
+                                out.extend((s & 0xF_FFFF).to_le_bytes());
+                            }
+                            2
+                        }
+                        Some(5) if b.len() >= 11 => {
+                            for (n, s) in set.iter_mut().enumerate() {
+                                *s =
+                                    u32::from_le_bytes(b[2 + 4 * n..6 + 4 * n].try_into().unwrap());
+                            }
+                            if set[0] & 0x4000_0000 != 0 {
+                                let listens = set[0] & 0x2000_0000 != 0;
+                                log.lock().unwrap().push((set[0] & 0xF_FFFF, listens));
+                            }
+                            11
+                        }
+                        Some(0) if b.len() >= 8 && b.len() >= 9 + usize::from(b[7]) => {
+                            9 + usize::from(b[7])
+                        }
+                        _ => {
+                            input = b;
+                            break;
+                        }
+                    };
+                    input = b[used..].to_vec();
+                }
+                // The engine unit sends its speed all the time (EEC1).
+                if bus != 0 && set[0] & 0x4000_0000 != 0 && set[0] & 0xF_FFFF == bus * 1000 {
+                    out.extend([0xF1, 0, 1, 2, 3, 4]);
+                    out.extend((0x8000_0000u32 | 0x0CF0_0400).to_le_bytes());
+                    out.push(8);
+                    out.extend([0xFF, 0x7D, 0x7D, 0x00, 0x19, 0xFF, 0xFF, 0xFF, 0]);
+                }
+                if !out.is_empty() && socket.write_all(&out).is_err() {
+                    break;
+                }
+            }
+        }
+    });
+    (spec, opened)
+}
+
+/// Connects to that truck with the bit rate of the option, 0 for automatic.
+fn connect_truck_stick(kbit: u32, bus: u32) -> (Worker, Vec<(String, Value)>, OpenedAt) {
+    let (spec, opened) = board_on_a_truck(bus);
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::SetTruck(Some(kbit)));
+    worker.handle(Job::OpenCan {
+        spec: format!("{spec}@{}", if kbit == 0 { 250 } else { kbit } * 1000),
+    });
+    let opened = opened.lock().unwrap().clone();
+    (worker, sink.take(), opened)
+}
+
+fn took_part(opened: &[(u32, bool)]) -> Vec<u32> {
+    let part = opened.iter().filter(|(_, listens)| !listens);
+    part.map(|(rate, _)| *rate).collect()
+}
+
+/// A stick that takes part in a bus at the wrong bit rate destroys the
+/// frames of everybody else.
+#[test]
+fn a_can_stick_on_a_truck_automatic_and_silent_only_listens() {
+    let (_worker, events, opened) = connect_truck_stick(0, 0);
+    for rate in [250_000, 500_000] {
+        assert!(opened.contains(&(rate, true)), "{opened:?}");
+    }
+    assert!(took_part(&opened).is_empty(), "{opened:?}");
+    let failed = Collect::named(&events, "failed");
+    let error = failed[0]["error"].as_str().unwrap();
+    assert!(error.contains("nur zugehört"), "{error}");
+    // The button for a silent bus of a car has no place here.
+    assert!(failed[0]["silentStick"].is_null());
+}
+
+#[test]
+fn a_can_stick_on_a_truck_chosen_and_silent_listens_before_it_takes_part() {
+    let (worker, events, opened) = connect_truck_stick(500, 0);
+    assert!(!worker.truck_connected());
+    assert_eq!(took_part(&opened), [500_000], "{opened:?}");
+    let first = opened.iter().position(|(_, listens)| !listens).unwrap();
+    for rate in [250_000, 500_000] {
+        assert!(opened[..first].contains(&(rate, true)), "{opened:?}");
+    }
+    assert_eq!(Collect::named(&events, "failed").len(), 1);
+}
+
+#[test]
+fn a_can_stick_on_a_truck_chosen_wrong_stays_off_the_bus() {
+    let (worker, events, opened) = connect_truck_stick(250, 500);
+    assert!(!worker.truck_connected());
+    assert!(took_part(&opened).is_empty(), "{opened:?}");
+    let failed = Collect::named(&events, "failed");
+    let error = failed[0]["error"].as_str().unwrap();
+    assert!(error.contains("läuft mit 500 kbit/s"), "{error}");
+}
+
+#[test]
+fn a_can_stick_on_a_truck_takes_part_at_the_rate_it_heard() {
+    for (kbit, bus) in [(0, 500), (0, 250), (500, 500)] {
+        let (worker, events, opened) = connect_truck_stick(kbit, bus);
+        assert!(worker.truck_connected(), "{events:?}");
+        assert_eq!(took_part(&opened), [bus * 1000], "{opened:?}");
+    }
+}

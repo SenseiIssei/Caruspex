@@ -39,10 +39,22 @@ impl StartError {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NoRate {
     pub text: String,
-    /// It listened, nothing at all was on the bus, and nobody had chosen a
-    /// bit rate. Asking again with [`RateWish::Chosen`] is worth a try: many
-    /// cars are silent at the socket until they are asked.
+    /// It listened, nothing at all was on the bus, and that is not enough
+    /// for the [`RateWish`]. After [`RateWish::Heard`] asking again with
+    /// [`RateWish::Chosen`] is worth a try: many cars are silent at the
+    /// socket until they are asked.
     pub silent: bool,
+    /// It got as far as listening: the interface works, the bus is the reason.
+    pub listened: bool,
+}
+
+/// It listened, and what was (not) on the bus is the reason.
+fn after_listening(text: String, silent: bool) -> NoRate {
+    NoRate {
+        text,
+        silent,
+        listened: true,
+    }
 }
 
 impl From<String> for NoRate {
@@ -50,6 +62,7 @@ impl From<String> for NoRate {
         NoRate {
             text,
             silent: false,
+            listened: false,
         }
     }
 }
@@ -90,6 +103,11 @@ pub enum RateWish {
     /// Nobody chose one (the search for an adapter): nothing is sent unless
     /// the bus was understood.
     Heard,
+    /// A truck (SAE J1939), with the bit rate the user chose. Without one
+    /// the interface takes part only in a bus it understood. With one also in
+    /// a silent bus, but not when the bus runs at another rate or when what
+    /// is on it cannot be read.
+    Truck(Option<u32>),
 }
 
 /// The bit rates of cars, trucks and motorcycles, the most common first.
@@ -99,17 +117,25 @@ const RATES: [u32; 6] = [500_000, 250_000, 125_000, 1_000_000, 100_000, 83_333];
 const FIRST_LISTEN_MS: u64 = 250;
 /// Each further one.
 const NEXT_LISTEN_MS: u64 = 130;
+/// The bit rates of J1939: the black socket (type 1) and the green (type 2).
+const TRUCK_RATES: [u32; 2] = [250_000, 500_000];
+/// How often [`FIRST_LISTEN_MS`] a truck is listened to at each of them.
+/// Three seconds: some units send only every one or two, and with the ignition
+/// just on they still start. Damaged frames or a good one end it early.
+const TRUCK_LISTENS: u32 = 12;
 
 /// Listens for the bit rate of the bus and opens the interface for sending.
 /// Returns the bit rate, or the reason why nothing may be sent.
 pub fn settle(link: &mut dyn RateLink, wish: RateWish) -> Result<u32, NoRate> {
-    let first = match wish {
-        RateWish::Chosen(rate) => rate,
-        RateWish::Heard => RATES[0],
+    let (first, known): (u32, &[u32]) = match wish {
+        RateWish::Chosen(rate) => (rate, &RATES),
+        RateWish::Heard => (RATES[0], &RATES),
+        RateWish::Truck(rate) => (rate.unwrap_or(TRUCK_RATES[0]), &TRUCK_RATES),
     };
+    let truck = matches!(wish, RateWish::Truck(_));
     let mut damaged = false;
     let mut listened = false;
-    let rates = std::iter::once(first).chain(RATES.into_iter().filter(|r| *r != first));
+    let rates = std::iter::once(first).chain(known.iter().copied().filter(|r| *r != first));
     for (n, rate) in rates.enumerate() {
         match link.start(rate, true) {
             Ok(()) => {}
@@ -120,43 +146,79 @@ pub fn settle(link: &mut dyn RateLink, wish: RateWish) -> Result<u32, NoRate> {
         }
         listened = true;
         link.bus_errors(); // of the rate before
-        let wait = if n == 0 {
-            FIRST_LISTEN_MS
-        } else {
-            NEXT_LISTEN_MS
+        let (wait, times) = match n {
+            _ if truck => (FIRST_LISTEN_MS, TRUCK_LISTENS),
+            0 => (FIRST_LISTEN_MS, 1),
+            _ => (NEXT_LISTEN_MS, 1),
         };
-        if link.receive(wait).is_some() {
-            link.start(rate, false).map_err(StartError::text)?;
-            return Ok(rate);
+        let mut errors = None;
+        for _ in 0..times {
+            if link.receive(wait).is_some() {
+                if truck && wish != RateWish::Truck(None) && rate != first {
+                    let text = l(
+                        "Der Bus des Lkw läuft mit %1 kbit/s, gewählt sind %2 kbit/s. Caruspex hat nur zugehört und nichts gesendet. Bitte %1 kbit/s oder Automatisch wählen.",
+                        "The bus of the truck runs at %1 kbit/s, but %2 kbit/s is chosen. Caruspex only listened and sent nothing. Please choose %1 kbit/s or Automatic.",
+                    );
+                    let text = text.replace("%1", &(rate / 1000).to_string());
+                    let text = text.replace("%2", &(first / 1000).to_string());
+                    return Err(after_listening(text, false));
+                }
+                link.start(rate, false).map_err(StartError::text)?;
+                return Ok(rate);
+            }
+            errors = link.bus_errors();
+            if errors == Some(true) {
+                damaged = true;
+                break;
+            }
         }
-        match link.bus_errors() {
-            Some(true) => damaged = true,
-            // Neither frames nor errors: the bus sleeps, and it sleeps at
-            // every other bit rate as well.
-            Some(false) if n == 0 => break,
-            _ => {}
+        // Neither frames nor errors: the bus sleeps, and it sleeps at every
+        // other bit rate as well. A truck gets the time of both rates, its
+        // units may still be waking up.
+        if errors == Some(false) && n == 0 && !truck {
+            break;
         }
     }
+    if damaged && truck {
+        return Err(after_listening(l(
+            "Auf dem Bus ist Verkehr, aber er ist weder mit 250 noch mit 500 kbit/s lesbar. Caruspex hat nur zugehört und sendet deshalb nichts. Sind CAN-H und CAN-L richtig angeschlossen? Hängt nur ein einziges Steuergerät am Bus, versteht ein zuhörender CAN-Stick nichts, weil niemand die Nachrichten bestätigt.",
+            "There is traffic on the bus, but it cannot be read at 250 or 500 kbit/s. Caruspex only listened, so it sends nothing. Are CAN-H and CAN-L connected the right way round? If only a single control unit is on the bus, a listening CAN stick understands nothing, because nobody acknowledges the messages.",
+        )
+        .into(), false));
+    }
     if damaged {
-        return Err(l(
+        return Err(after_listening(l(
             "Auf dem CAN-Bus ist Verkehr, aber mit keiner bekannten Bitrate lesbar. Caruspex sendet deshalb nichts. Sind CAN-H und CAN-L richtig angeschlossen, und steckt kein zweites Gerät am Bus?",
             "There is traffic on the CAN bus, but it cannot be read at any known bit rate. So Caruspex sends nothing. Are CAN-H and CAN-L connected the right way round, and is no second device on the bus?",
         )
-        .into());
+        .into(), false));
     }
     match wish {
-        RateWish::Chosen(rate) => {
+        RateWish::Truck(None) if listened => Err(after_listening(
+            l(
+                "Auf dem J1939-Bus ist nichts zu hören. Caruspex hat nur zugehört und nichts gesendet: Solange die Bitrate nicht feststeht, könnte der CAN-Stick den Bus stören.\n  - Zündung an? Lkw-Steuergeräte schweigen bei Zündung aus.\n  - Steckt der Adapter über das Adapterkabel in der 9-poligen Diagnosebuchse?",
+                "Nothing can be heard on the J1939 bus. Caruspex only listened and sent nothing: as long as the bit rate is not known, the CAN stick could disturb the bus.\n  - Ignition on? Truck control units stay silent with the ignition off.\n  - Is the adapter in the 9-pin diagnostic socket through the adapter cable?",
+            )
+            .into(),
+            true,
+        )),
+        RateWish::Truck(None) => Err(l(
+            "Dieser CAN-Stick kann nicht nur zuhören. Ohne bekannte Bitrate sendet Caruspex nichts. Bitte die Bitrate des Lkw selbst wählen: schwarze Buchse (Typ 1) 250 kbit/s, grüne Buchse (Typ 2) 500 kbit/s.",
+            "This CAN stick cannot just listen. Caruspex sends nothing without a known bit rate. Please choose the bit rate of the truck yourself: black socket (type 1) 250 kbit/s, green socket (type 2) 500 kbit/s.",
+        )
+        .into()),
+        RateWish::Chosen(rate) | RateWish::Truck(Some(rate)) => {
             link.start(rate, false).map_err(StartError::text)?;
             Ok(rate)
         }
-        RateWish::Heard if listened => Err(NoRate {
-            text: l(
+        RateWish::Heard if listened => Err(after_listening(
+            l(
                 "CAN-Stick gefunden, aber auf dem Bus ist nichts zu hören. Ohne bekannte Bitrate sendet Caruspex nichts. Zündung einschalten, oder unter \"CAN-Interface\" den Stick und die Bitrate selbst wählen (fast alle Autos: 500 kbit/s).",
                 "Found a CAN stick, but nothing can be heard on the bus. Caruspex sends nothing without a known bit rate. Switch the ignition on, or choose the stick and the bit rate yourself under \"CAN interface\" (nearly all cars: 500 kbit/s).",
             )
             .into(),
-            silent: true,
-        }),
+            true,
+        )),
         RateWish::Heard => Err(l(
             "CAN-Stick gefunden, aber er kann nicht nur zuhören. Ohne bekannte Bitrate sendet Caruspex nichts. Bitte unter \"CAN-Interface\" den Stick und die Bitrate selbst wählen (fast alle Autos: 500 kbit/s).",
             "Found a CAN stick, but it cannot just listen. Caruspex sends nothing without a known bit rate. Please choose the stick and the bit rate yourself under \"CAN interface\" (nearly all cars: 500 kbit/s).",
@@ -266,6 +328,63 @@ mod tests {
             assert!(!settle(&mut stick, wish).unwrap_err().silent);
         }
         assert!(stick.sent_at().is_empty());
+    }
+
+    #[test]
+    fn on_a_truck_nothing_is_sent_before_the_bus_was_heard() {
+        for tells_errors in [true, false] {
+            for bus in [250_000, 500_000] {
+                for chosen in [None, Some(bus)] {
+                    let mut stick = Stick::new(Some(bus));
+                    stick.tells_errors = tells_errors;
+                    assert_eq!(settle(&mut stick, RateWish::Truck(chosen)), Ok(bus));
+                    assert_eq!(stick.sent_at(), [bus]);
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_truck_that_is_silent_or_runs_at_another_rate() {
+        for tells_errors in [true, false] {
+            let truck = |bus: Option<u32>, chosen: Option<u32>| {
+                let mut stick = Stick::new(bus);
+                stick.tells_errors = tells_errors;
+                (settle(&mut stick, RateWish::Truck(chosen)), stick)
+            };
+            // Automatic and silent.
+            let (result, stick) = truck(None, None);
+            assert!(result.unwrap_err().silent);
+            assert_eq!(stick.starts, [(250_000, true), (500_000, true)]);
+            // Chosen and silent: it listens at both, then takes part.
+            let (result, stick) = truck(None, Some(500_000));
+            assert_eq!(result, Ok(500_000));
+            let listened = [(500_000, true), (250_000, true)];
+            assert_eq!(stick.starts[..2], listened);
+            assert_eq!(stick.starts[2..], [(500_000, false)]);
+            // Chosen, and the bus runs at the other one.
+            let (result, stick) = truck(Some(500_000), Some(250_000));
+            let no = result.unwrap_err();
+            assert!(no.listened && !no.silent && no.text.contains("500 kbit/s"));
+            assert!(stick.sent_at().is_empty());
+        }
+        // Chosen, and what is on the bus cannot be read.
+        let mut stick = Stick::new(Some(125_000));
+        let no = settle(&mut stick, RateWish::Truck(Some(250_000))).unwrap_err();
+        assert!(no.listened && !no.silent);
+        assert!(stick.sent_at().is_empty());
+        // Traffic at a rate no truck has.
+        let mut stick = Stick::new(Some(125_000));
+        let no = settle(&mut stick, RateWish::Truck(None)).unwrap_err();
+        assert!(!no.silent);
+        assert!(stick.sent_at().is_empty());
+        // One that cannot listen needs a choice.
+        let mut stick = Stick::new(Some(250_000));
+        stick.listens = false;
+        assert!(settle(&mut stick, RateWish::Truck(None)).is_err());
+        assert!(stick.starts.is_empty());
+        let chosen = RateWish::Truck(Some(250_000));
+        assert_eq!(settle(&mut stick, chosen), Ok(250_000));
     }
 
     #[test]

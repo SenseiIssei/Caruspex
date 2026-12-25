@@ -1,0 +1,25 @@
+[
+ {
+  "context": "caruspex::Truck",
+  "de": "Mit selbst gewählter Bitrate nimmt ein CAN-Stick auch an einem stillen Bus teil. Ist sie falsch und wacht der Bus gerade auf, kann er ihn stören. Mit Automatisch hört er dort nur zu.",
+  "en": "With a bit rate of your own choice a CAN stick also takes part in a silent bus. If it is wrong and the bus wakes up at that moment, the stick can disturb it. With Automatic it only listens there.",
+  "tr": {
+   "es": "Con una velocidad elegida por ti, un adaptador CAN participa también en un bus en silencio. Si es incorrecta y el bus despierta en ese momento, puede perturbarlo. Con Automático solo escucha.",
+   "fr": "Avec un débit choisi par vous, un adaptateur CAN participe aussi à un bus silencieux. S'il est faux et que le bus se réveille à ce moment, il peut le perturber. Avec Automatique, il ne fait qu'écouter.",
+   "pt": "Com uma velocidade escolhida por si, um adaptador CAN participa também num barramento em silêncio. Se estiver errada e o barramento acordar nesse momento, pode perturbá-lo. Com Automático, só escuta.",
+   "it": "Con una velocità scelta da te, un adattatore CAN partecipa anche a un bus silenzioso. Se è sbagliata e il bus si sveglia in quel momento, può disturbarlo. Con Automatico ascolta soltanto.",
+   "nl": "Met een zelf gekozen bitsnelheid doet een CAN-stick ook mee op een stille bus. Klopt die niet en wordt de bus net wakker, dan kan hij de bus storen. Met Automatisch luistert hij daar alleen.",
+   "pl": "Przy samodzielnie wybranej prędkości adapter CAN bierze udział także w cichej magistrali. Jeśli jest błędna, a magistrala właśnie się budzi, może ją zakłócić. W trybie Automatycznie tylko tam słucha.",
+   "cs": "Při ručně zvolené rychlosti se CAN adaptér účastní i tiché sběrnice. Je-li špatná a sběrnice se právě probouzí, může ji rušit. Při volbě Automaticky tam jen poslouchá.",
+   "ru": "При выбранной вручную скорости CAN-адаптер участвует и в молчащей шине. Если она неверна и шина в этот момент просыпается, он может ей помешать. В автоматическом режиме он там только слушает.",
+   "uk": "Якщо швидкість вибрано вручну, CAN-адаптер бере участь і в мовчазній шині. Якщо вона хибна і шина саме прокидається, він може їй завадити. В автоматичному режимі він там лише слухає.",
+   "tr": "Kendi seçtiğiniz hızda CAN adaptörü sessiz bir veri yoluna da katılır. Hız yanlışsa ve veri yolu o anda uyanırsa onu bozabilir. Otomatik seçiliyken orada yalnızca dinler.",
+   "ar": "عند اختيار السرعة بنفسك يشارك محوّل CAN في الناقل الصامت أيضًا. إذا كانت خاطئة واستيقظ الناقل في تلك اللحظة فقد يشوّش عليه. في الوضع التلقائي يستمع هناك فقط.",
+   "zh": "自行选择比特率时，CAN 适配器也会参与静默的总线。如果选错且总线恰好被唤醒，可能会造成干扰。选择自动时，它在那里只监听。",
+   "ja": "ビットレートを自分で選ぶと、CAN アダプターは静かなバスにも参加します。値が間違っていて、そのときバスが起動すると、バスを妨害することがあります。自動では、そこでは聞くだけです。",
+   "ko": "비트레이트를 직접 선택하면 CAN 어댑터는 조용한 버스에도 참여합니다. 값이 틀리고 그 순간 버스가 깨어나면 버스를 방해할 수 있습니다. 자동에서는 듣기만 합니다.",
+   "hi": "खुद चुने बिटरेट पर CAN अडैप्टर शांत बस में भी हिस्सा लेता है। वह गलत हो और बस तभी जागे, तो बाधा पड़ सकती है। स्वचालित में केवल सुनता है।",
+   "id": "Dengan bitrate pilihan sendiri, adaptor CAN juga ikut serta di bus yang diam. Jika salah dan bus saat itu bangun, adaptor dapat mengganggunya. Dengan Otomatis, adaptor hanya mendengarkan di sana."
+  }
+ }
+]

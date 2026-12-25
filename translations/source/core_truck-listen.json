@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-truck-listen-1",
+  "de": "Auf dem J1939-Bus ist nichts zu hören. Caruspex hat nur zugehört und nichts gesendet: Solange die Bitrate nicht feststeht, könnte der CAN-Stick den Bus stören.\n  - Zündung an? Lkw-Steuergeräte schweigen bei Zündung aus.\n  - Steckt der Adapter über das Adapterkabel in der 9-poligen Diagnosebuchse?",
+  "en": "Nothing can be heard on the J1939 bus. Caruspex only listened and sent nothing: as long as the bit rate is not known, the CAN stick could disturb the bus.\n  - Ignition on? Truck control units stay silent with the ignition off.\n  - Is the adapter in the 9-pin diagnostic socket through the adapter cable?"
+ },
+ {
+  "id": "c-truck-listen-2",
+  "de": "Dieser CAN-Stick kann nicht nur zuhören. Ohne bekannte Bitrate sendet Caruspex nichts. Bitte die Bitrate des Lkw selbst wählen: schwarze Buchse (Typ 1) 250 kbit/s, grüne Buchse (Typ 2) 500 kbit/s.",
+  "en": "This CAN stick cannot just listen. Caruspex sends nothing without a known bit rate. Please choose the bit rate of the truck yourself: black socket (type 1) 250 kbit/s, green socket (type 2) 500 kbit/s."
+ },
+ {
+  "id": "c-truck-listen-3",
+  "de": "Auf dem Bus ist Verkehr, aber er ist weder mit 250 noch mit 500 kbit/s lesbar. Caruspex hat nur zugehört und sendet deshalb nichts. Sind CAN-H und CAN-L richtig angeschlossen? Hängt nur ein einziges Steuergerät am Bus, versteht ein zuhörender CAN-Stick nichts, weil niemand die Nachrichten bestätigt.",
+  "en": "There is traffic on the bus, but it cannot be read at 250 or 500 kbit/s. Caruspex only listened, so it sends nothing. Are CAN-H and CAN-L connected the right way round? If only a single control unit is on the bus, a listening CAN stick understands nothing, because nobody acknowledges the messages."
+ },
+ {
+  "id": "c-truck-listen-4",
+  "de": "Der Bus des Lkw läuft mit %1 kbit/s, gewählt sind %2 kbit/s. Caruspex hat nur zugehört und nichts gesendet. Bitte %1 kbit/s oder Automatisch wählen.",
+  "en": "The bus of the truck runs at %1 kbit/s, but %2 kbit/s is chosen. Caruspex only listened and sent nothing. Please choose %1 kbit/s or Automatic."
+ }
+]
