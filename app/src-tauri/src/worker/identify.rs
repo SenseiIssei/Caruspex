@@ -846,6 +846,606 @@ pub fn render_dot(flow: &Flow) -> String {
     out
 }
 
+use std::collections::BTreeSet;
+
+use serde::{Deserialize, Serialize};
+
+use crate::garage::{AdapterKey, CarFingerprint};
+
+/// Minimal snapshot of a saved Garage car passed from the UI to the backend
+/// so `run_identification_flow()` can walk the entire `FLOW` end-to-end.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct GarageSnapshotCar {
+    pub id: String,
+    pub vin: String,
+    /// "manual" when the owner typed the VIN. Such a VIN is not a match key.
+    pub vin_source: String,
+    pub name: String,
+    pub fingerprint: Option<CarFingerprint>,
+    pub dedicated_adapters: Vec<AdapterKey>,
+}
+
+/// Result of running `FLOW` end-to-end.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct IdentificationResult {
+    /// "selected" | "chooseNewOrLink" | "chooseAmong" | "confirmMovedAdapter"
+    pub outcome: String,
+    /// Selected car id (when outcome == "selected"), or matched car id for confirmMovedAdapter.
+    pub car_id: String,
+    pub vin: String,
+    pub fingerprint: CarFingerprint,
+    pub candidates: Vec<String>,
+    pub adapter_mismatch: bool,
+    pub adapter: Option<AdapterKey>,
+    #[serde(skip)]
+    pub terminal: Option<IdStep>,
+}
+
+/// Hardware / protocol probe interface used by `IdentifyRunner`.
+/// Implemented for live `Obd2`/`Elm327` connections and for scripted unit tests.
+pub trait IdProbe {
+    fn is_can(&self) -> bool;
+    fn protocol_id(&self) -> String;
+    fn supported_pids(&mut self) -> BTreeSet<i32>;
+    fn pid_bitmaps(&mut self) -> Vec<String>;
+    fn ecu_addresses(&self) -> Vec<String>;
+    /// Returns `(vin, vin_source)`. Empty vin means not answered.
+    fn read_standard_vin(&mut self) -> (String, String);
+    fn read_uds_vin(&mut self) -> String;
+    fn read_ecu_serial(&mut self) -> String;
+    /// Queries 0900 once and returns the supported Mode 09 InfoType ids.
+    fn read_mode09_supported(&mut self) -> BTreeSet<u8>;
+    fn read_calid(&mut self) -> String;
+    fn read_cvn(&mut self) -> String;
+    fn read_ecu_name(&mut self) -> String;
+    fn has_oem_build_id_source(&self) -> bool;
+    /// Returns `(part_number, software_version, hardware_version)`.
+    fn read_oem_build_ids(&mut self) -> (String, String, String);
+    /// Mode 01 PID 01 static supported-monitor names (sorted) + compression_ignition flag.
+    /// Live readiness completion bits are intentionally excluded.
+    fn read_status_static(&mut self) -> Option<(Vec<String>, bool)>;
+    /// Reads a single raw byte from a Mode 01 PID (0x13, 0x1D, 0x1C, 0x51).
+    fn read_raw_pid_byte(&mut self, pid: u8) -> Option<u8>;
+}
+
+/// Compares two fingerprints using only fields both sides have.
+/// Strength of a fingerprint comparison between a saved car and the current read.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FingerprintMatch {
+    /// At least one shared field differed, or zero fields were shared.
+    NoMatch,
+    /// Shared fields agree, but only on weak fields while at least one side has
+    /// stronger tier fields (serial, CALID/CVN, build ID, or extended composite)
+    /// that were not shared. Must prompt for confirmation instead of auto-selecting.
+    WeakCandidate,
+    /// Shared fields agree at the strongest tier available.
+    Strong,
+}
+
+fn has_strong_fields(fp: &CarFingerprint) -> bool {
+    !fp.ecu_serial.is_empty()
+        || !fp.calid.is_empty()
+        || !fp.cvn.is_empty()
+        || !fp.part_number.is_empty()
+        || !fp.software_version.is_empty()
+        || !fp.hardware_version.is_empty()
+}
+
+fn has_extended_composite(fp: &CarFingerprint) -> bool {
+    !fp.supported_monitors.is_empty()
+        || fp.compression_ignition.is_some()
+        || !fp.o2_layout.is_empty()
+        || fp.obd_standard.is_some()
+        || fp.fuel_type.is_some()
+        || !fp.ecu_name.is_empty()
+}
+
+/// Compares two fingerprints, distinguishing strong matches from weak-only candidates.
+pub fn fingerprint_match(saved: &CarFingerprint, seen: &CarFingerprint) -> FingerprintMatch {
+    let mut compared = 0usize;
+    let mut strong_compared = 0usize;
+    let mut extended_compared = 0usize;
+
+    macro_rules! cmp_str {
+        ($field:ident, $tier:expr) => {
+            if !saved.$field.is_empty() && !seen.$field.is_empty() {
+                compared += 1;
+                if saved.$field != seen.$field {
+                    return FingerprintMatch::NoMatch;
+                }
+                if $tier == 2 {
+                    strong_compared += 1;
+                } else if $tier == 1 {
+                    extended_compared += 1;
+                }
+            }
+        };
+    }
+    macro_rules! cmp_vec {
+        ($field:ident, $tier:expr) => {
+            if !saved.$field.is_empty() && !seen.$field.is_empty() {
+                compared += 1;
+                if saved.$field != seen.$field {
+                    return FingerprintMatch::NoMatch;
+                }
+                if $tier == 1 {
+                    extended_compared += 1;
+                }
+            }
+        };
+    }
+    macro_rules! cmp_opt {
+        ($field:ident, $tier:expr) => {
+            if let (Some(a), Some(b)) = (saved.$field, seen.$field) {
+                compared += 1;
+                if a != b {
+                    return FingerprintMatch::NoMatch;
+                }
+                if $tier == 1 {
+                    extended_compared += 1;
+                }
+            }
+        };
+    }
+
+    cmp_str!(ecu_serial, 2);
+    cmp_str!(calid, 2);
+    cmp_str!(cvn, 2);
+    cmp_str!(part_number, 2);
+    cmp_str!(software_version, 2);
+    cmp_str!(hardware_version, 2);
+    cmp_vec!(pid_bitmaps, 0);
+    cmp_vec!(ecu_addresses, 0);
+    cmp_vec!(supported_monitors, 1);
+    cmp_opt!(compression_ignition, 1);
+    cmp_str!(o2_layout, 1);
+    cmp_str!(protocol, 0);
+    cmp_opt!(obd_standard, 1);
+    cmp_opt!(fuel_type, 1);
+    cmp_str!(ecu_name, 1);
+
+    if compared == 0 {
+        return FingerprintMatch::NoMatch;
+    }
+    if has_strong_fields(saved) || has_strong_fields(seen) {
+        return if strong_compared > 0 {
+            FingerprintMatch::Strong
+        } else {
+            FingerprintMatch::WeakCandidate
+        };
+    }
+    if (has_extended_composite(saved) || has_extended_composite(seen)) && extended_compared == 0 {
+        return FingerprintMatch::WeakCandidate;
+    }
+    FingerprintMatch::Strong
+}
+
+/// Returns true only for a strong fingerprint match eligible for automatic selection.
+#[cfg(test)]
+pub fn fingerprint_matches(saved: &CarFingerprint, seen: &CarFingerprint) -> bool {
+    fingerprint_match(saved, seen) == FingerprintMatch::Strong
+}
+
+/// Cheap sanity check for a Dedicated adapter: only fields stored for the
+/// pinned car are compared, and any contradiction rejects the dedicated match
+/// so the adapter never overrides the vehicle's own signals.
+pub fn cheap_checks_agree(
+    pinned: &GarageSnapshotCar,
+    vin_if_any: &str,
+    protocol: &str,
+    pid_bitmaps: &[String],
+) -> bool {
+    if !vin_if_any.is_empty() {
+        // A car that reports a VIN disagrees with a VIN-less pinned car or a different VIN.
+        // A VIN the owner typed is compared like any stored VIN: it is not a match key,
+        // but a different reported VIN still shows that the adapter moved to another car.
+        if pinned.vin.is_empty() || !pinned.vin.eq_ignore_ascii_case(vin_if_any) {
+            return false;
+        }
+    }
+    if let Some(fp) = &pinned.fingerprint {
+        if !fp.protocol.is_empty() && !protocol.is_empty() && fp.protocol != protocol {
+            return false;
+        }
+        // Compare every bitmap slot both sides answered; an empty slot is not an answer.
+        if fp
+            .pid_bitmaps
+            .iter()
+            .zip(pid_bitmaps)
+            .any(|(saved, seen)| !saved.is_empty() && !seen.is_empty() && saved != seen)
+        {
+            return false;
+        }
+    }
+    true
+}
+
+/// Walks `FLOW` using an `IdProbe` and the saved Garage snapshot.
+pub struct IdentifyRunner<'a, P: IdProbe> {
+    probe: &'a mut P,
+    garage: &'a [GarageSnapshotCar],
+    adapter: Option<AdapterKey>,
+    dedicated_car_id: Option<String>,
+    adapter_mismatch: bool,
+    standard_vin_read: bool,
+    uds_vin_read: bool,
+    vin: String,
+    fingerprint: CarFingerprint,
+    mode09_types: BTreeSet<u8>,
+    candidates: Vec<String>,
+    result: IdentificationResult,
+}
+
+impl<'a, P: IdProbe> IdentifyRunner<'a, P> {
+    pub fn new(
+        probe: &'a mut P,
+        garage: &'a [GarageSnapshotCar],
+        adapter: Option<AdapterKey>,
+    ) -> Self {
+        Self {
+            probe,
+            garage,
+            adapter,
+            dedicated_car_id: None,
+            adapter_mismatch: false,
+            standard_vin_read: false,
+            uds_vin_read: false,
+            vin: String::new(),
+            fingerprint: CarFingerprint::default(),
+            mode09_types: BTreeSet::new(),
+            candidates: Vec::new(),
+            result: IdentificationResult::default(),
+        }
+    }
+
+    pub fn run(mut self) -> IdentificationResult {
+        run_identification_flow(&FLOW, &mut self);
+        self.result
+    }
+
+    fn ensure_standard_vin(&mut self) {
+        if !self.standard_vin_read {
+            self.standard_vin_read = true;
+            let (vin, source) = self.probe.read_standard_vin();
+            let clean = vin.trim().to_ascii_uppercase();
+            if !clean.is_empty() {
+                self.vin = clean;
+                self.fingerprint.vin_source = source;
+            }
+        }
+    }
+
+    fn ensure_uds_vin(&mut self) {
+        if !self.uds_vin_read {
+            self.uds_vin_read = true;
+            let vin = self.probe.read_uds_vin().trim().to_ascii_uppercase();
+            if !vin.is_empty() {
+                self.vin = vin;
+                self.fingerprint.vin_source = "22F190".into();
+            }
+        }
+    }
+
+    fn find_car(&self, id: &str) -> Option<&GarageSnapshotCar> {
+        self.garage
+            .iter()
+            .find(|c| c.id == id || (!c.vin.is_empty() && c.vin_source != "manual" && c.vin == id))
+    }
+
+    fn find_by_vin(&self, vin: &str) -> Option<&GarageSnapshotCar> {
+        self.garage.iter().find(|c| {
+            !c.vin.is_empty() && c.vin_source != "manual" && c.vin.eq_ignore_ascii_case(vin)
+        })
+    }
+}
+
+impl<P: IdProbe> FlowHandler for IdentifyRunner<'_, P> {
+    fn run_step(&mut self, step: IdStep) -> IdOutcome {
+        match step {
+            IdStep::Start => {
+                self.fingerprint.protocol = self.probe.protocol_id();
+                self.fingerprint.pid_bitmaps = self.probe.pid_bitmaps();
+                self.fingerprint.ecu_addresses = self.probe.ecu_addresses();
+                IdOutcome::Next
+            }
+            IdStep::CheckDedicatedAdapter => {
+                if let Some(ref key) = self.adapter
+                    && key.is_valid()
+                    && let Some(car) = self
+                        .garage
+                        .iter()
+                        .find(|c| c.dedicated_adapters.iter().any(|a| a == key))
+                {
+                    let id = if car.id.is_empty() {
+                        car.vin.clone()
+                    } else {
+                        car.id.clone()
+                    };
+                    self.dedicated_car_id = Some(id);
+                    return IdOutcome::Yes;
+                }
+                IdOutcome::No
+            }
+            IdStep::CheckDedicatedAgreement => {
+                self.ensure_standard_vin();
+                if self.vin.is_empty() && self.probe.is_can() {
+                    self.ensure_uds_vin();
+                }
+                let pinned = self
+                    .dedicated_car_id
+                    .as_deref()
+                    .and_then(|id| self.find_car(id));
+                match pinned {
+                    Some(car)
+                        if cheap_checks_agree(
+                            car,
+                            &self.vin,
+                            &self.fingerprint.protocol,
+                            &self.fingerprint.pid_bitmaps,
+                        ) =>
+                    {
+                        IdOutcome::Agrees
+                    }
+                    _ => IdOutcome::Contradicts,
+                }
+            }
+            IdStep::FlagAdapterMismatch => {
+                self.adapter_mismatch = true;
+                IdOutcome::Next
+            }
+            IdStep::ProbeObdVin => {
+                self.ensure_standard_vin();
+                IdOutcome::Next
+            }
+            IdStep::CheckObdVin => {
+                if self.vin.is_empty() {
+                    IdOutcome::Empty
+                } else {
+                    IdOutcome::Answered
+                }
+            }
+            IdStep::CheckUdsBus => {
+                if self.probe.is_can() {
+                    IdOutcome::Yes
+                } else {
+                    IdOutcome::No
+                }
+            }
+            IdStep::ProbeUdsVin => {
+                self.ensure_uds_vin();
+                IdOutcome::Next
+            }
+            IdStep::CheckUdsVin => {
+                if self.vin.is_empty() {
+                    IdOutcome::Empty
+                } else {
+                    IdOutcome::Answered
+                }
+            }
+            IdStep::ProbeEcuSerial => {
+                let serial = self.probe.read_ecu_serial().trim().to_string();
+                if !serial.is_empty() {
+                    self.fingerprint.ecu_serial = serial;
+                }
+                IdOutcome::Next
+            }
+            IdStep::CheckEcuSerial => {
+                if self.fingerprint.ecu_serial.is_empty() {
+                    IdOutcome::Empty
+                } else {
+                    IdOutcome::Answered
+                }
+            }
+            IdStep::ProbeMode09Support => {
+                self.mode09_types = self.probe.read_mode09_supported();
+                if self.mode09_types.contains(&0x04) || self.mode09_types.contains(&0x06) {
+                    IdOutcome::Yes
+                } else {
+                    IdOutcome::No
+                }
+            }
+            IdStep::ProbeCalidCvn => {
+                if self.mode09_types.contains(&0x04) {
+                    self.fingerprint.calid = self.probe.read_calid().trim().to_string();
+                }
+                if self.mode09_types.contains(&0x06) {
+                    self.fingerprint.cvn = self.probe.read_cvn().trim().to_string();
+                }
+                IdOutcome::Next
+            }
+            IdStep::CheckCalidCvn => {
+                if self.fingerprint.calid.is_empty() && self.fingerprint.cvn.is_empty() {
+                    IdOutcome::Empty
+                } else {
+                    IdOutcome::Answered
+                }
+            }
+            IdStep::CheckOemEcuIdSource => {
+                if self.probe.has_oem_build_id_source() {
+                    IdOutcome::Yes
+                } else {
+                    IdOutcome::No
+                }
+            }
+            IdStep::ProbeOemEcuIds => {
+                let (part, sw, hw) = self.probe.read_oem_build_ids();
+                self.fingerprint.part_number = part.trim().to_string();
+                self.fingerprint.software_version = sw.trim().to_string();
+                self.fingerprint.hardware_version = hw.trim().to_string();
+                IdOutcome::Next
+            }
+            IdStep::CheckOemEcuIds => {
+                if self.fingerprint.part_number.is_empty()
+                    && self.fingerprint.software_version.is_empty()
+                    && self.fingerprint.hardware_version.is_empty()
+                {
+                    IdOutcome::Empty
+                } else {
+                    IdOutcome::Answered
+                }
+            }
+            IdStep::ProbeCompositeFingerprint => {
+                let pids = self.probe.supported_pids();
+                if pids.contains(&0x01)
+                    && let Some((mut monitors, ci)) = self.probe.read_status_static()
+                {
+                    monitors.sort();
+                    monitors.dedup();
+                    self.fingerprint.supported_monitors = monitors;
+                    self.fingerprint.compression_ignition = Some(ci);
+                }
+                if pids.contains(&0x13) {
+                    if let Some(byte) = self.probe.read_raw_pid_byte(0x13) {
+                        self.fingerprint.o2_layout = format!("13:{byte:02X}");
+                    }
+                } else if pids.contains(&0x1D)
+                    && let Some(byte) = self.probe.read_raw_pid_byte(0x1D)
+                {
+                    self.fingerprint.o2_layout = format!("1D:{byte:02X}");
+                }
+                if pids.contains(&0x1C) {
+                    self.fingerprint.obd_standard = self.probe.read_raw_pid_byte(0x1C);
+                }
+                if pids.contains(&0x51) {
+                    self.fingerprint.fuel_type = self.probe.read_raw_pid_byte(0x51);
+                }
+                if self.mode09_types.contains(&0x0A) {
+                    self.fingerprint.ecu_name = self.probe.read_ecu_name().trim().to_string();
+                }
+                IdOutcome::Next
+            }
+            IdStep::MatchGarage => {
+                let mut strong = Vec::new();
+                let mut weak = Vec::new();
+                for c in self.garage {
+                    let Some(fp) = c.fingerprint.as_ref() else {
+                        continue;
+                    };
+                    let id = if c.id.is_empty() {
+                        c.vin.clone()
+                    } else {
+                        c.id.clone()
+                    };
+                    match fingerprint_match(fp, &self.fingerprint) {
+                        FingerprintMatch::Strong => strong.push(id),
+                        FingerprintMatch::WeakCandidate => weak.push(id),
+                        FingerprintMatch::NoMatch => {}
+                    }
+                }
+                if !strong.is_empty() {
+                    self.candidates = strong;
+                    if self.candidates.len() == 1 {
+                        IdOutcome::OneMatch
+                    } else {
+                        IdOutcome::Tie
+                    }
+                } else if !weak.is_empty() {
+                    // Weak-only matches require confirmation rather than automatic selection.
+                    self.candidates = weak;
+                    IdOutcome::Tie
+                } else {
+                    self.candidates.clear();
+                    IdOutcome::NoMatch
+                }
+            }
+            IdStep::CheckSingleMatchAdapter => {
+                let matched = self.candidates.first().map(String::as_str).unwrap_or("");
+                if let Some(ref pinned) = self.dedicated_car_id
+                    && pinned != matched
+                {
+                    IdOutcome::Yes
+                } else {
+                    IdOutcome::No
+                }
+            }
+            IdStep::CheckTieAdapter => {
+                if !self.adapter_mismatch
+                    && let Some(ref pinned) = self.dedicated_car_id
+                    && self.candidates.iter().any(|c| c == pinned)
+                {
+                    IdOutcome::Yes
+                } else {
+                    IdOutcome::No
+                }
+            }
+            terminal => {
+                eprintln!("identify: run_step called on terminal step {:?}", terminal);
+                IdOutcome::Next
+            }
+        }
+    }
+
+    fn finish(&mut self, terminal: IdStep) {
+        let (outcome, car_id) = match terminal {
+            IdStep::SelectDedicated => (
+                "selected".to_string(),
+                self.dedicated_car_id.clone().unwrap_or_default(),
+            ),
+            IdStep::SelectObdVin | IdStep::SelectUdsVin => {
+                let id = self
+                    .find_by_vin(&self.vin)
+                    .map(|c| {
+                        if c.id.is_empty() {
+                            c.vin.clone()
+                        } else {
+                            c.id.clone()
+                        }
+                    })
+                    .unwrap_or_else(|| self.vin.clone());
+                ("selected".to_string(), id)
+            }
+            IdStep::SelectEcuSerial => {
+                let matched = self.garage.iter().find(|c| {
+                    c.fingerprint.as_ref().is_some_and(|fp| {
+                        !fp.ecu_serial.is_empty() && fp.ecu_serial == self.fingerprint.ecu_serial
+                    })
+                });
+                match matched {
+                    Some(car) => {
+                        let id = if car.id.is_empty() {
+                            car.vin.clone()
+                        } else {
+                            car.id.clone()
+                        };
+                        ("selected".to_string(), id)
+                    }
+                    None => ("chooseNewOrLink".to_string(), String::new()),
+                }
+            }
+            IdStep::SelectMatch => (
+                "selected".to_string(),
+                self.candidates.first().cloned().unwrap_or_default(),
+            ),
+            IdStep::SelectTieDedicated => (
+                "selected".to_string(),
+                self.dedicated_car_id.clone().unwrap_or_default(),
+            ),
+            IdStep::ConfirmAdapterMoved => (
+                "confirmMovedAdapter".to_string(),
+                self.candidates.first().cloned().unwrap_or_default(),
+            ),
+            IdStep::PromptNewOrLink => ("chooseNewOrLink".to_string(), String::new()),
+            IdStep::PromptPick => ("chooseAmong".to_string(), String::new()),
+            other => {
+                eprintln!("identify: finish called on non-terminal step {:?}", other);
+                ("chooseNewOrLink".to_string(), String::new())
+            }
+        };
+        self.result = IdentificationResult {
+            outcome,
+            car_id,
+            vin: self.vin.clone(),
+            fingerprint: self.fingerprint.clone(),
+            candidates: self.candidates.clone(),
+            adapter_mismatch: self.adapter_mismatch,
+            adapter: self.adapter.clone(),
+            terminal: Some(terminal),
+        };
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1091,5 +1691,555 @@ mod tests {
         let alt_dot = render_dot(&alt);
         assert!(alt_dot.contains("start -> probe_ecu_serial"));
         assert!(alt_dot.contains("probe_ecu_serial -> probe_obd_vin"));
+    }
+
+    #[derive(Default)]
+    struct MockProbe {
+        can: bool,
+        protocol: String,
+        pids: BTreeSet<i32>,
+        bitmaps: Vec<String>,
+        addrs: Vec<String>,
+        std_vin: (String, String),
+        uds_vin: String,
+        ecu_serial: String,
+        mode09: BTreeSet<u8>,
+        calid: String,
+        cvn: String,
+        ecu_name: String,
+        oem_source: bool,
+        oem_ids: (String, String, String),
+        status_static: Option<(Vec<String>, bool)>,
+        raw_pids: HashMap<u8, u8>,
+        log: Vec<String>,
+    }
+
+    impl IdProbe for MockProbe {
+        fn is_can(&self) -> bool {
+            self.can
+        }
+        fn protocol_id(&self) -> String {
+            self.protocol.clone()
+        }
+        fn supported_pids(&mut self) -> BTreeSet<i32> {
+            self.pids.clone()
+        }
+        fn pid_bitmaps(&mut self) -> Vec<String> {
+            self.bitmaps.clone()
+        }
+        fn ecu_addresses(&self) -> Vec<String> {
+            self.addrs.clone()
+        }
+        fn read_standard_vin(&mut self) -> (String, String) {
+            self.log.push("0902".into());
+            self.std_vin.clone()
+        }
+        fn read_uds_vin(&mut self) -> String {
+            self.log.push("22F190".into());
+            self.uds_vin.clone()
+        }
+        fn read_ecu_serial(&mut self) -> String {
+            self.log.push("22F18C".into());
+            self.ecu_serial.clone()
+        }
+        fn read_mode09_supported(&mut self) -> BTreeSet<u8> {
+            self.log.push("0900".into());
+            self.mode09.clone()
+        }
+        fn read_calid(&mut self) -> String {
+            self.log.push("0904".into());
+            self.calid.clone()
+        }
+        fn read_cvn(&mut self) -> String {
+            self.log.push("0906".into());
+            self.cvn.clone()
+        }
+        fn read_ecu_name(&mut self) -> String {
+            self.log.push("090A".into());
+            self.ecu_name.clone()
+        }
+        fn has_oem_build_id_source(&self) -> bool {
+            self.oem_source
+        }
+        fn read_oem_build_ids(&mut self) -> (String, String, String) {
+            self.log.push("OEM_BUILD_ID".into());
+            self.oem_ids.clone()
+        }
+        fn read_status_static(&mut self) -> Option<(Vec<String>, bool)> {
+            self.log.push("0101".into());
+            self.status_static.clone()
+        }
+        fn read_raw_pid_byte(&mut self, pid: u8) -> Option<u8> {
+            self.log.push(format!("01{pid:02X}"));
+            self.raw_pids.get(&pid).copied()
+        }
+    }
+
+    fn e350_probe() -> MockProbe {
+        // 1999 Ford E-350 V10 (SAE J1850 PWM): 0100 = BF9FB910
+        // Supported PIDs: 01, 03..09, 0C..11, 13..15, 18, 1C (no 0120+, no 011D, no 0151)
+        let pids = [
+            0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11,
+            0x13, 0x14, 0x15, 0x18, 0x1C,
+        ]
+        .into_iter()
+        .collect();
+        MockProbe {
+            can: false,
+            protocol: "1".into(),
+            pids,
+            bitmaps: vec!["BF9FB910".into()],
+            addrs: vec![],
+            status_static: Some((vec!["Misfire".into(), "Fuel System".into()], false)),
+            raw_pids: HashMap::from([(0x13, 0x33), (0x1C, 0x01)]),
+            ..Default::default()
+        }
+    }
+
+    #[test]
+    fn sparse_j1850_e350_sends_only_gated_queries_and_matches_on_reconnect() {
+        // First connect (empty garage, roaming):
+        let mut probe = e350_probe();
+        let res = IdentifyRunner::new(&mut probe, &[], None).run();
+        assert_eq!(res.terminal, Some(IdStep::PromptNewOrLink));
+        assert_eq!(res.outcome, "chooseNewOrLink");
+        // Exact wire log: zero UDS 22F1xx, zero 0904/0906/090A, zero 011D, zero 0151.
+        assert_eq!(probe.log, vec!["0902", "0900", "0101", "0113", "011C"]);
+        assert_eq!(res.fingerprint.protocol, "1");
+        assert_eq!(res.fingerprint.pid_bitmaps, vec!["BF9FB910"]);
+        assert_eq!(res.fingerprint.o2_layout, "13:33");
+        assert_eq!(res.fingerprint.obd_standard, Some(1));
+        assert_eq!(res.fingerprint.fuel_type, None);
+
+        // Save the car, reconnect with Roaming adapter -> exact 1 match:
+        let saved = GarageSnapshotCar {
+            id: "e350-uuid".into(),
+            vin_source: String::new(),
+            vin: String::new(),
+            name: "1999 E-350".into(),
+            fingerprint: Some(res.fingerprint.clone()),
+            dedicated_adapters: vec![],
+        };
+        let mut probe2 = e350_probe();
+        let res2 = IdentifyRunner::new(&mut probe2, &[saved], None).run();
+        assert_eq!(res2.terminal, Some(IdStep::SelectMatch));
+        assert_eq!(res2.outcome, "selected");
+        assert_eq!(res2.car_id, "e350-uuid");
+    }
+
+    #[test]
+    fn vin_car_stops_immediately_with_zero_extra_probes() {
+        let mut probe = MockProbe {
+            can: true,
+            protocol: "6".into(),
+            std_vin: ("WVWZZZ1JZ3W000001".into(), "0902".into()),
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &[], None).run();
+        assert_eq!(res.terminal, Some(IdStep::SelectObdVin));
+        assert_eq!(res.car_id, "WVWZZZ1JZ3W000001");
+        assert_eq!(probe.log, vec!["0902"]);
+    }
+
+    #[test]
+    fn can_uds_vin_skips_serial_mode09_and_composite() {
+        let mut probe = MockProbe {
+            can: true,
+            protocol: "6".into(),
+            uds_vin: "1FDXE40S0XHB12345".into(),
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &[], None).run();
+        assert_eq!(res.terminal, Some(IdStep::SelectUdsVin));
+        assert_eq!(res.vin, "1FDXE40S0XHB12345");
+        assert_eq!(probe.log, vec!["0902", "22F190"]);
+    }
+
+    #[test]
+    fn can_ecu_serial_matches_saved_car_and_skips_mode09() {
+        let saved = GarageSnapshotCar {
+            id: "car-ser".into(),
+            vin_source: String::new(),
+            vin: String::new(),
+            name: "Track Car".into(),
+            fingerprint: Some(CarFingerprint {
+                ecu_serial: "SN-998877".into(),
+                ..Default::default()
+            }),
+            dedicated_adapters: vec![],
+        };
+        let mut probe = MockProbe {
+            can: true,
+            protocol: "6".into(),
+            ecu_serial: "SN-998877".into(),
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &[saved], None).run();
+        assert_eq!(res.terminal, Some(IdStep::SelectEcuSerial));
+        assert_eq!(res.outcome, "selected");
+        assert_eq!(res.car_id, "car-ser");
+        assert_eq!(probe.log, vec!["0902", "22F190", "22F18C"]);
+    }
+
+    #[test]
+    fn mode09_calid_only_skips_cvn_oem_and_composite() {
+        let mut probe = MockProbe {
+            can: false,
+            protocol: "3".into(),
+            mode09: [0x04].into_iter().collect(),
+            calid: "CAL12345".into(),
+            oem_source: true,
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &[], None).run();
+        assert_eq!(res.terminal, Some(IdStep::PromptNewOrLink));
+        assert_eq!(probe.log, vec!["0902", "0900", "0904"]);
+        assert_eq!(res.fingerprint.calid, "CAL12345");
+    }
+
+    #[test]
+    fn dedicated_adapter_fast_matches_when_cheap_checks_agree() {
+        let key = AdapterKey {
+            kind: "ble".into(),
+            device: "66:1E:11:F3:40:B6".into(),
+        };
+        let saved = GarageSnapshotCar {
+            id: "e350-uuid".into(),
+            vin_source: String::new(),
+            vin: String::new(),
+            name: "1999 E-350".into(),
+            fingerprint: Some(CarFingerprint {
+                protocol: "1".into(),
+                pid_bitmaps: vec!["BF9FB910".into()],
+                ..Default::default()
+            }),
+            dedicated_adapters: vec![key.clone()],
+        };
+        let mut probe = e350_probe();
+        let res = IdentifyRunner::new(&mut probe, &[saved], Some(key)).run();
+        assert_eq!(res.terminal, Some(IdStep::SelectDedicated));
+        assert_eq!(res.outcome, "selected");
+        assert_eq!(res.car_id, "e350-uuid");
+        assert!(!res.adapter_mismatch);
+        // Skipped 0900, 0101, 0113, 011C!
+        assert_eq!(probe.log, vec!["0902"]);
+    }
+
+    #[test]
+    fn dedicated_adapter_never_overrides_contradicting_vehicle_checks() {
+        let key = AdapterKey {
+            kind: "ble".into(),
+            device: "66:1E:11:F3:40:B6".into(),
+        };
+        let van = GarageSnapshotCar {
+            id: "e350-uuid".into(),
+            vin_source: String::new(),
+            vin: String::new(),
+            name: "1999 E-350".into(),
+            fingerprint: Some(CarFingerprint {
+                protocol: "1".into(),
+                pid_bitmaps: vec!["BF9FB910".into()],
+                ..Default::default()
+            }),
+            dedicated_adapters: vec![key.clone()],
+        };
+        // Plugged the van's dedicated adapter into a CAN car with a VIN:
+        let mut probe = MockProbe {
+            can: true,
+            protocol: "6".into(),
+            bitmaps: vec!["BE3FA813".into()],
+            std_vin: ("1HGCM56896A000001".into(), "0902".into()),
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &[van], Some(key)).run();
+        assert!(res.adapter_mismatch);
+        assert_eq!(res.terminal, Some(IdStep::SelectObdVin));
+        assert_eq!(res.car_id, "1HGCM56896A000001");
+        // 0902 was cached, not sent twice.
+        assert_eq!(probe.log, vec!["0902"]);
+    }
+
+    #[test]
+    fn tie_breaks_with_dedicated_adapter_and_prompts_when_roaming() {
+        let fp = CarFingerprint {
+            protocol: "1".into(),
+            pid_bitmaps: vec!["BF9FB910".into()],
+            o2_layout: "13:33".into(),
+            obd_standard: Some(1),
+            ..Default::default()
+        };
+        let key = AdapterKey {
+            kind: "ble".into(),
+            device: "66:1E:11:F3:40:B6".into(),
+        };
+        let van_a = GarageSnapshotCar {
+            id: "van-a".into(),
+            vin_source: String::new(),
+            vin: String::new(),
+            name: "Van A".into(),
+            fingerprint: Some(fp.clone()),
+            dedicated_adapters: vec![key.clone()],
+        };
+        let van_b = GarageSnapshotCar {
+            id: "van-b".into(),
+            vin_source: String::new(),
+            vin: String::new(),
+            name: "Van B".into(),
+            fingerprint: Some(fp),
+            dedicated_adapters: vec![],
+        };
+        // Roaming adapter -> prompts among both candidates:
+        let mut p1 = e350_probe();
+        let r1 = IdentifyRunner::new(&mut p1, &[van_a.clone(), van_b.clone()], None).run();
+        assert_eq!(r1.terminal, Some(IdStep::PromptPick));
+        assert_eq!(r1.outcome, "chooseAmong");
+        assert_eq!(r1.candidates, vec!["van-a", "van-b"]);
+
+        // Dedicated adapter bound to van-a -> selects van-a:
+        let mut p2 = e350_probe();
+        let r2 = IdentifyRunner::new(&mut p2, &[van_a, van_b], Some(key)).run();
+        assert_eq!(r2.terminal, Some(IdStep::SelectDedicated));
+        assert_eq!(r2.car_id, "van-a");
+    }
+
+    #[test]
+    fn single_fingerprint_match_with_adapter_dedicated_to_other_car_asks_confirmation() {
+        let key = AdapterKey {
+            kind: "ble".into(),
+            device: "66:1E:11:F3:40:B6".into(),
+        };
+        let honda = GarageSnapshotCar {
+            id: "honda-id".into(),
+            vin_source: String::new(),
+            vin: "1HGCM56896A000001".into(),
+            name: "Honda".into(),
+            fingerprint: Some(CarFingerprint {
+                protocol: "6".into(),
+                pid_bitmaps: vec!["BE3FA813".into()],
+                ..Default::default()
+            }),
+            dedicated_adapters: vec![key.clone()],
+        };
+        let van = GarageSnapshotCar {
+            id: "e350-uuid".into(),
+            vin_source: String::new(),
+            vin: String::new(),
+            name: "1999 E-350".into(),
+            fingerprint: Some(CarFingerprint {
+                protocol: "1".into(),
+                pid_bitmaps: vec!["BF9FB910".into()],
+                o2_layout: "13:33".into(),
+                obd_standard: Some(1),
+                ..Default::default()
+            }),
+            dedicated_adapters: vec![],
+        };
+        let mut probe = e350_probe();
+        let res = IdentifyRunner::new(&mut probe, &[honda, van], Some(key)).run();
+        assert!(res.adapter_mismatch);
+        assert_eq!(res.terminal, Some(IdStep::ConfirmAdapterMoved));
+        assert_eq!(res.outcome, "confirmMovedAdapter");
+        assert_eq!(res.car_id, "e350-uuid");
+    }
+
+    fn pinned_car(
+        vin: &str,
+        vin_source: &str,
+        fingerprint: Option<CarFingerprint>,
+    ) -> GarageSnapshotCar {
+        GarageSnapshotCar {
+            id: "car-000000000001".into(),
+            vin: vin.into(),
+            vin_source: vin_source.into(),
+            name: "Pinned".into(),
+            fingerprint,
+            dedicated_adapters: vec![],
+        }
+    }
+
+    #[test]
+    fn cheap_checks_compare_manual_vin_with_reported_vin() {
+        let pinned = pinned_car("1FTNE24W0XHA00001", "manual", None);
+        // The connected car reports a different VIN: the adapter moved.
+        assert!(!cheap_checks_agree(
+            &pinned,
+            "1HGCM56896A000001",
+            "6",
+            &["BE3FA813".into()]
+        ));
+        // The connected car reports the VIN the owner typed: agreement is fine.
+        assert!(cheap_checks_agree(
+            &pinned,
+            "1ftne24w0xha00001",
+            "6",
+            &["BE3FA813".into()]
+        ));
+        // No reported VIN: the manual VIN cannot contradict anything.
+        assert!(cheap_checks_agree(&pinned, "", "6", &["BE3FA813".into()]));
+    }
+
+    #[test]
+    fn cheap_checks_reject_reported_vin_for_pinned_car_without_vin() {
+        let pinned = pinned_car(
+            "",
+            "",
+            Some(CarFingerprint {
+                protocol: "6".into(),
+                pid_bitmaps: vec!["BE3FA813".into()],
+                ..Default::default()
+            }),
+        );
+        assert!(!cheap_checks_agree(
+            &pinned,
+            "1HGCM56896A000001",
+            "6",
+            &["BE3FA813".into()]
+        ));
+        assert!(cheap_checks_agree(&pinned, "", "6", &["BE3FA813".into()]));
+    }
+
+    #[test]
+    fn cheap_checks_compare_every_shared_pid_bitmap() {
+        let pinned = pinned_car(
+            "",
+            "",
+            Some(CarFingerprint {
+                protocol: "6".into(),
+                pid_bitmaps: vec!["BE3FA813".into(), "80000001".into()],
+                ..Default::default()
+            }),
+        );
+        assert!(!cheap_checks_agree(
+            &pinned,
+            "",
+            "6",
+            &["BE3FA813".into(), "80000000".into()]
+        ));
+        assert!(cheap_checks_agree(
+            &pinned,
+            "",
+            "6",
+            &["BE3FA813".into(), "80000001".into()]
+        ));
+        // An empty slot on either side is not compared.
+        assert!(cheap_checks_agree(
+            &pinned,
+            "",
+            "6",
+            &["BE3FA813".into(), String::new()]
+        ));
+    }
+
+    #[test]
+    fn dedicated_adapter_of_manual_vin_car_does_not_select_car_reporting_other_vin() {
+        let key = AdapterKey {
+            kind: "ble".into(),
+            device: "66:1E:11:F3:40:B6".into(),
+        };
+        let mut van = pinned_car("1FTNE24W0XHA00001", "manual", None);
+        van.dedicated_adapters = vec![key.clone()];
+        let mut probe = MockProbe {
+            can: true,
+            protocol: "6".into(),
+            bitmaps: vec!["BE3FA813".into()],
+            std_vin: ("1HGCM56896A000001".into(), "0902".into()),
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &[van], Some(key)).run();
+        assert_ne!(res.terminal, Some(IdStep::SelectDedicated));
+        assert!(res.adapter_mismatch);
+    }
+
+    #[test]
+    fn dedicated_adapter_on_can_checks_uds_vin_when_0902_is_empty() {
+        let adapter = AdapterKey {
+            kind: "ble".into(),
+            device: "AA:BB:CC:DD:EE:01".into(),
+        };
+        let garage = vec![GarageSnapshotCar {
+            id: "car-111111111111".into(),
+            name: "Pinned".into(),
+            vin: String::new(),
+            vin_source: String::new(),
+            fingerprint: Some(CarFingerprint {
+                protocol: "6".into(),
+                pid_bitmaps: vec!["BE3FB813".into()],
+                ..Default::default()
+            }),
+            dedicated_adapters: vec![adapter.clone()],
+        }];
+        let mut probe = MockProbe {
+            protocol: "6".into(),
+            bitmaps: vec!["BE3FB813".into()],
+            can: true,
+            uds_vin: "WBA12345678901234".into(),
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &garage, Some(adapter)).run();
+        assert!(res.adapter_mismatch, "moved adapter on CAN must flag mismatch via 22 F190");
+        assert_eq!(res.vin, "WBA12345678901234");
+        assert_ne!(res.car_id, "car-111111111111");
+        assert_eq!(
+            probe.log.iter().filter(|c| c.as_str() == "22F190").count(),
+            1,
+            "22 F190 should be probed once and cached across the fallback path"
+        );
+    }
+
+    #[test]
+    fn weak_only_fingerprint_match_prompts_for_confirmation_when_stronger_fields_exist() {
+        let saved_weak = CarFingerprint {
+            protocol: "6".into(),
+            pid_bitmaps: vec!["BE3FB813".into()],
+            ..Default::default()
+        };
+        let seen_strong = CarFingerprint {
+            protocol: "6".into(),
+            pid_bitmaps: vec!["BE3FB813".into()],
+            calid: "CAL-NEW-1".into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            fingerprint_match(&saved_weak, &seen_strong),
+            FingerprintMatch::WeakCandidate
+        );
+        assert_eq!(
+            fingerprint_match(&seen_strong, &saved_weak),
+            FingerprintMatch::WeakCandidate
+        );
+        assert!(!fingerprint_matches(&saved_weak, &seen_strong));
+
+        let seen_composite = CarFingerprint {
+            protocol: "6".into(),
+            pid_bitmaps: vec!["BE3FB813".into()],
+            supported_monitors: vec!["Misfire".into()],
+            o2_layout: "13:03".into(),
+            ..Default::default()
+        };
+        assert_eq!(
+            fingerprint_match(&saved_weak, &seen_composite),
+            FingerprintMatch::WeakCandidate
+        );
+
+        let garage = vec![GarageSnapshotCar {
+            id: "car-222222222222".into(),
+            name: "Weak".into(),
+            vin: String::new(),
+            vin_source: String::new(),
+            fingerprint: Some(saved_weak),
+            dedicated_adapters: Vec::new(),
+        }];
+        let mut probe = MockProbe {
+            protocol: "6".into(),
+            bitmaps: vec!["BE3FB813".into()],
+            can: false,
+            mode09: [0x04u8].into_iter().collect(),
+            calid: "CAL-NEW-1".into(),
+            ..Default::default()
+        };
+        let res = IdentifyRunner::new(&mut probe, &garage, None).run();
+        assert_eq!(res.terminal, Some(IdStep::PromptPick));
+        assert_eq!(res.outcome, "chooseAmong");
+        assert_eq!(res.candidates, vec!["car-222222222222"]);
     }
 }
