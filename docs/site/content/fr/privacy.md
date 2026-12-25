@@ -12,6 +12,8 @@ Tout reste sur votre ordinateur :
 | Garage : VIN, voiture, contrôles, relevés de kilométrage, les dix dernières recherches de tous les calculateurs (numéros de pièce, versions de logiciel, codes défaut), les vingt derniers résultats des tests de composants (mode 06), la dernière connexion qui a fonctionné | après la connexion d'une voiture | à côté des réglages, dans le dossier de données de Caruspex |
 | Ce que Caruspex a écrit dans une voiture (pour l'instant seulement celle de démonstration) : heure, VIN, numéro de pièce du calculateur, ancienne et nouvelle valeur, codes défaut avant et après | seulement quand vous faites écrire quelque chose | le dossier `writes` à côté du garage |
 | Enregistrements et fichiers CSV | seulement quand vous les lancez | là où vous les enregistrez |
+| Les dernières minutes des valeurs en direct, dix au plus | pendant que vous mesurez des valeurs en direct | seulement en mémoire, jusqu'à la connexion de la voiture suivante ou la fermeture de Caruspex |
+| Fichier calendrier avec les dates d'entretien : nom de la voiture, entretiens avec leurs notes, sans le VIN | seulement quand vous l'enregistrez | là où vous l'enregistrez |
 | Fichier journal | seulement si vous l'activez dans les réglages | le chemin que vous choisissez |
 | Rapports de plantage | seulement si Caruspex plante | le dossier `crash-reports` à côté du garage |
 | Rapports de problème | seulement si un rapport doit attendre internet, ainsi que les numéros des rapports envoyés | le dossier `problem-reports` à côté du garage |

@@ -12,6 +12,8 @@ Alles bleibt auf dem eigenen Rechner:
 | Garage: VIN, Auto, Prüfungen, Kilometerstände, die letzten zehn Suchläufe aller Steuergeräte (Teilenummern, Software-Stände, Fehlercodes), die letzten zwanzig Ergebnisse der Bauteilprüfungen (Modus 06), der letzte funktionierende Weg zum Auto | nach dem Verbinden mit einem Auto | neben den Einstellungen im Datenordner von Caruspex |
 | Was Caruspex ins Auto geschrieben hat (bisher nur beim Demo-Auto): Zeit, VIN, Teilenummer des Steuergeräts, alter und neuer Wert, Fehlercodes davor und danach | nur wenn du etwas schreiben lässt | im Ordner `writes` neben der Garage |
 | Aufnahmen und CSV-Dateien | nur, wenn man sie startet | wo man sie speichert |
+| Die letzten Minuten der Live-Werte, höchstens zehn | während man Live-Werte misst | nur im Arbeitsspeicher, bis zum nächsten Auto oder bis Caruspex geschlossen wird |
+| Kalenderdatei mit den Serviceterminen: Name des Autos, Services mit ihren Notizen, ohne VIN | nur, wenn man sie speichert | wo man sie speichert |
 | Protokolldatei | nur, wenn man sie in den Einstellungen einschaltet | am gewählten Pfad |
 | Absturzberichte | nur, wenn Caruspex abstürzt | im Ordner `crash-reports` neben der Garage |
 | Problemberichte | nur, wenn eine Meldung auf Internet warten muss, dazu die Nummern der gesendeten Meldungen | im Ordner `problem-reports` neben der Garage |

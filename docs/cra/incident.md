@@ -1,6 +1,6 @@
 # When something goes wrong
 
-Status: 23 December 2026, Caruspex 0.32. Steps for the maintainer. Caruspex has no reporting duty today
+Status: 25 December 2026, Caruspex 0.33. Steps for the maintainer. Caruspex has no reporting duty today
 ([scope.md](scope.md)); reporting is voluntary, informing the users is not a question of duty.
 
 ## First, always
