@@ -2,6 +2,8 @@
 #![cfg(any(windows, unix))]
 
 use std::path::PathBuf;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::{Duration, Instant};
 
@@ -200,4 +202,49 @@ mod rights {
         let place = Place::of_profile(&profile.0.join("x".repeat(120)));
         assert!(matches!(Door::open(&place), Err(Closed::PathTooLong(_))));
     }
+}
+
+/// A late word wakes the door while the next visitor is just coming in: the
+/// visitor stays. The door used to hang up on whoever came in between.
+#[test]
+fn a_call_does_not_send_away_who_is_just_coming_in() {
+    let profile = Profile::new("knock");
+    let place = profile.place();
+    let mut door = Door::open(&place).unwrap();
+    let waker = door.waker();
+    let over = Arc::new(AtomicBool::new(false));
+    let serving = thread::spawn(move || {
+        while !door.waker().stopped() {
+            let Some(visitor) = door.wait() else { continue };
+            loop {
+                match visitor.read_line(100, Some(SOON)) {
+                    Heard::Line(line) => assert!(visitor.send(&line, SOON)),
+                    Heard::Woken if !visitor.stopped() => {}
+                    _ => break,
+                }
+            }
+        }
+    });
+    let calling = {
+        let (waker, over) = (waker.clone(), over.clone());
+        thread::spawn(move || {
+            while !over.load(Ordering::Relaxed) {
+                waker.wake();
+                thread::yield_now();
+            }
+        })
+    };
+    let mut sent_away = 0;
+    for _ in 0..300 {
+        let answered = visit(&place).is_ok_and(|mut channel| {
+            channel.send(b"hello", SOON)
+                && channel.read_line(100, Some(SOON)) == Heard::Line(b"hello".to_vec())
+        });
+        sent_away += usize::from(!answered);
+    }
+    over.store(true, Ordering::Relaxed);
+    calling.join().unwrap();
+    waker.stop();
+    serving.join().unwrap();
+    assert_eq!(sent_away, 0, "of 300 visitors");
 }
