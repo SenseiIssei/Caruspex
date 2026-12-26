@@ -84,12 +84,19 @@ impl App {
     }
 
     /// A program that says hello and then `question`.
+    ///
+    /// The app hangs up when no question comes for three seconds. A busy
+    /// computer may hold the test up for longer than that, so it calls again.
     fn ask(&self, question: &str) -> Channel {
-        let mut channel = self.visit();
-        assert!(channel.send(br#"{"caruspex":1,"program":"Test"}"#, SOON));
-        assert_eq!(line(&mut channel).unwrap()["app"], "9.9.9");
-        assert!(channel.send(question.as_bytes(), SOON));
-        channel
+        for _ in 0..3 {
+            let mut channel = self.visit();
+            assert!(channel.send(br#"{"caruspex":1,"program":"Test"}"#, SOON));
+            assert_eq!(line(&mut channel).unwrap()["app"], "9.9.9");
+            if channel.send(question.as_bytes(), SOON) {
+                return channel;
+            }
+        }
+        panic!("the app hung up three times");
     }
 }
 
