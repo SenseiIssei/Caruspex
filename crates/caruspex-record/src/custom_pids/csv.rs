@@ -36,7 +36,8 @@ fn cell_text(bytes: Vec<u8>) -> String {
 
 /// Splits the text into records. Quoted fields may hold commas, doubled
 /// quotes and line breaks. A line whose first non-blank character is '#'
-/// outside a quoted field is a comment.
+/// or '~' (Torque marks comments and removed rows with '~') outside a
+/// quoted field is a comment.
 fn split_csv(text: &str) -> Vec<Record> {
     let t = text.as_bytes();
     let mut out = Vec::new();
@@ -52,7 +53,7 @@ fn split_csv(text: &str) -> Vec<Record> {
         while j < t.len() && (t[j] == b' ' || t[j] == b'\t') {
             j += 1;
         }
-        if j < t.len() && t[j] == b'#' {
+        if j < t.len() && (t[j] == b'#' || t[j] == b'~') {
             while j < t.len() && t[j] != b'\n' {
                 j += 1;
             }
@@ -131,7 +132,7 @@ fn column_for(title: &str) -> Option<usize> {
         "minvalue" | "min" => Some(COL_MIN),
         "maxvalue" | "max" => Some(COL_MAX),
         "units" | "unit" => Some(COL_UNIT),
-        "header" => Some(COL_HEADER),
+        "header" | "obdheader" => Some(COL_HEADER),
         "response" => Some(COL_RESPONSE),
         _ => None,
     }
@@ -276,7 +277,8 @@ pub(super) fn default_response(header: &str) -> String {
 }
 
 fn csv_field(s: &str) -> String {
-    let needs_quotes = s.contains([',', '"', '\r', '\n']) || s.starts_with('#');
+    let needs_quotes =
+        s.contains([',', '"', '\r', '\n']) || s.starts_with('#') || s.starts_with('~');
     if !needs_quotes {
         return s.to_string();
     }
@@ -293,8 +295,9 @@ fn csv_field(s: &str) -> String {
 
 /// Reads a Torque CSV. A header line is optional; if present, the columns are
 /// found by name (Name, ShortName, ModeAndPID, Equation, Min Value, Max Value,
-/// Units, Header, Response; anything else is ignored), otherwise they are
-/// taken in that order. Lines starting with '#' are comments. Fields may be
+/// Units, Header (also "OBD Header"), Response; anything else is ignored),
+/// otherwise they are taken in that order. Lines starting with '#' or '~'
+/// are comments. Fields may be
 /// quoted ("a, b" and "say ""hi"""). A line that does not make a valid value
 /// is skipped and described in the returned errors ("Zeile 7: ..."), the rest
 /// is still read. Keys are `key_base` + index of the value in the result
