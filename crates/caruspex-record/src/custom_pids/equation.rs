@@ -165,6 +165,10 @@ const MAX_WINDOW_SAMPLES: usize = 1024;
 /// between zero and non-zero more often than this inside the window; then the
 /// oldest intervals are joined into coarser ones (see `TotSegment`).
 const MAX_TIME_QUEUE: usize = 1024;
+/// Upper bound on the timed samples of `TDLY`, `RMIN` and `RMAX`. At ten
+/// readings a second it holds almost two hours in one megabyte; a longer
+/// window than that loses its oldest samples instead of growing without end.
+const MAX_TIMED_SAMPLES: usize = 65_536;
 /// One interval in which the value of `TOT` was not zero, from `start` to
 /// `end`. `on` is the part of it that counts; it equals `end - start` unless
 /// the interval limit joined several intervals, in which case the gaps
@@ -206,6 +210,15 @@ fn drop_expired(samples: &mut VecDeque<(f64, f64)>, cutoff: f64) {
         samples.pop_front();
     }
 }
+
+/// Adds a timed sample and drops the oldest one beyond [`MAX_TIMED_SAMPLES`].
+fn push_sample(samples: &mut VecDeque<(f64, f64)>, now: f64, value: f64) {
+    if samples.len() >= MAX_TIMED_SAMPLES {
+        samples.pop_front();
+    }
+    samples.push_back((now, value));
+}
+
 #[derive(Clone, Debug)]
 enum SlotState {
     Avg(VecDeque<f64>),
@@ -1215,7 +1228,7 @@ impl Evaluator<'_> {
                 else {
                     unreachable!()
                 };
-                samples.push_back((now, val));
+                push_sample(samples, now, val);
                 let cutoff = now - delay;
                 // Keep the newest sample at or before the cutoff, and drop
                 // everything older than it.
@@ -1366,7 +1379,7 @@ impl Evaluator<'_> {
                     while samples.back().is_some_and(|&(_, v)| v >= val) {
                         samples.pop_back();
                     }
-                    samples.push_back((now, val));
+                    push_sample(samples, now, val);
                     drop_expired(samples, cutoff);
                     Ok(samples.front().map_or(val, |&(_, v)| v))
                 }
@@ -1400,7 +1413,7 @@ impl Evaluator<'_> {
                     while samples.back().is_some_and(|&(_, v)| v <= val) {
                         samples.pop_back();
                     }
-                    samples.push_back((now, val));
+                    push_sample(samples, now, val);
                     drop_expired(samples, cutoff);
                     Ok(samples.front().map_or(val, |&(_, v)| v))
                 }

@@ -210,6 +210,7 @@ impl Worker {
             let sessions = &mut self.sessions;
             let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
+            reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.read_all_with_state(&list, Some(sessions), Some(equation_state))
         };
         (list, readings)

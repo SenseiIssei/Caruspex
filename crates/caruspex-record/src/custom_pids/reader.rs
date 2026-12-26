@@ -216,6 +216,9 @@ pub struct CustomPidReader<'a> {
     /// A 3-byte legacy header (ATSH on protocols 1 to 5) is active and must
     /// be restored to the protocol's default OBD-II header.
     legacy_addressed: bool,
+    /// The car is known not to be a Ford: "ABS" of a Torque list has no
+    /// address on 11-bit CAN then, because 760 is Ford's.
+    not_ford: bool,
     /// Address key the adapter points at.
     current: String,
     equations: HashMap<String, TorqueEquation>,
@@ -269,6 +272,7 @@ impl<'a> CustomPidReader<'a> {
             uds: Uds::with_both_widths(elm),
             addressed: false,
             legacy_addressed: false,
+            not_ford: false,
             current: String::new(),
             equations: HashMap::new(),
             signals: HashMap::new(),
@@ -276,6 +280,13 @@ impl<'a> CustomPidReader<'a> {
             baro_asked: false,
             unit: None,
         }
+    }
+
+    /// Tells the reader the brand family of the car, empty when it is not
+    /// known. The unit name "ABS" of a Torque list means 760 on 11-bit CAN,
+    /// which is the brake unit of a Ford and another unit elsewhere.
+    pub fn set_brand_family(&mut self, family: &str) {
+        self.not_ford = !family.is_empty() && !family.eq_ignore_ascii_case("ford");
     }
 
     /// Back to the default OBD addressing now (also done when dropped).
@@ -368,6 +379,9 @@ impl<'a> CustomPidReader<'a> {
             _ => return pid.clone(),
         };
         let mut out = pid.clone();
+        if unit == "ABS" && self.not_ford && elm.is_can() && !elm.can_29bit() {
+            return out;
+        }
         if let Some(header) = named_unit_header(unit, protocol, elm.can_29bit()) {
             // The default header of the protocol needs no switch.
             if legacy_default_header(protocol) == Some(header.as_str()) {
@@ -400,6 +414,13 @@ impl<'a> CustomPidReader<'a> {
             return Err(l(
                 "Eine 3-Byte-Adresse (6 Hex-Zeichen) funktioniert nur auf J1850 oder K-Line, nicht auf CAN.",
                 "A 3-byte legacy header (6 hex digits) only works on J1850 or K-line, not on CAN.",
+            )
+            .to_string());
+        }
+        if symbolic_header(&pid.header) == Some("ABS") {
+            return Err(l(
+                "ABS steht in Torque-Listen für die Adresse 760, und die gilt nur bei Ford. Bitte in der Liste die Adresse dieses Autos eintragen.",
+                "ABS in Torque lists means address 760, which is only right for Ford. Please put the address of this car into the list.",
             )
             .to_string());
         }

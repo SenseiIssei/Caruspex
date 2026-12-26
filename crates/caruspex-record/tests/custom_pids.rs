@@ -2358,6 +2358,32 @@ fn can_resolves_named_units_and_leaves_auto_alone() {
 }
 
 #[test]
+fn abs_of_a_torque_list_is_only_asked_at_760_on_a_ford() {
+    let _lang = language(Language::English);
+    let mut rig = DemoRig::new(600.0);
+    let pid = symbolic_pid("Wheel", "223987", "ABS");
+    for (family, asked) in [("FORD", true), ("", true), ("VAG", false)] {
+        rig.clear_sent();
+        let mut reader = CustomPidReader::new(&mut rig.elm);
+        reader.set_brand_family(family);
+        let readings = reader.read_all(std::slice::from_ref(&pid));
+        drop(reader);
+        let cmds = sent_commands(&rig.sent());
+        assert_eq!(
+            cmds.iter().any(|c| c == "ATSH760"),
+            asked,
+            "{family}: {cmds:?}"
+        );
+        assert_eq!(
+            readings[0].error.contains("only right for Ford"),
+            !asked,
+            "{family}: {}",
+            readings[0].error
+        );
+    }
+}
+
+#[test]
 fn baro_and_references_to_other_values_are_computed_after_the_round() {
     let _lang = language(Language::English);
     let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
