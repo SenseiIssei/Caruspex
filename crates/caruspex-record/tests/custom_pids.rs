@@ -2133,3 +2133,69 @@ fn lookup_dynamic_bounds_accept_stateful_functions() {
     state.reset_pid(42);
     assert_eq!(eval_at(&mut state, 12, 3.0), 1.0); // reset: avg=12, 12 in 12..=255
 }
+
+#[test]
+fn time_windows_keep_every_sample_past_1024_samples() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+    let n: u32 = 3000;
+    let bytes = |v: u32| [(v >> 8) as u8, (v & 0xFF) as u8];
+
+    // RMIN/RMAX over a window that holds all samples. The extreme is the
+    // oldest sample, which a fixed queue of 1024 entries would have dropped.
+    let rmin = TorqueEquation::new("RMIN(100000:A*256+B)");
+    let rmax = TorqueEquation::new("RMAX(100000:A*256+B)");
+    // Rising values: every sample stays a candidate for the minimum.
+    for i in 0..n {
+        let t = f64::from(i) * 0.1;
+        let got = rmin
+            .evaluate_at(&bytes(10 + i), &mut state, 300, t)
+            .unwrap();
+        assert_eq!(got, 10.0, "sample {i}");
+    }
+    // Falling values: every sample stays a candidate for the maximum.
+    for i in 0..n {
+        let t = f64::from(i) * 0.1;
+        let got = rmax
+            .evaluate_at(&bytes(5000 - i), &mut state, 301, t)
+            .unwrap();
+        assert_eq!(got, 5000.0, "sample {i}");
+    }
+    // The oldest sample leaves the window: the next one becomes the extreme.
+    let after = 100000.0 + 0.05; // cutoff 0.05: only the sample at t=0 left the window
+    assert_eq!(
+        rmin.evaluate_at(&bytes(9000), &mut state, 300, after)
+            .unwrap(),
+        11.0
+    );
+    assert_eq!(
+        rmax.evaluate_at(&bytes(0), &mut state, 301, after).unwrap(),
+        4999.0
+    );
+
+    // TOT over a window that holds all samples, always on: every interval
+    // counts, also past 1024 samples.
+    let tot = TorqueEquation::new("TOT(100000:A)");
+    for i in 0..=n {
+        let t = f64::from(i) * 0.1;
+        let got = tot.evaluate_at(&[1], &mut state, 302, t).unwrap();
+        assert!(approx(got, t), "sample {i}: {got} != {t}");
+    }
+
+    // TOT that switches on and off every sample, more than 1024 on-intervals
+    // inside the window: the total stays close to the exact on-time.
+    let mut exact = 0.0;
+    let mut last = 0.0;
+    for i in 0..=n {
+        let t = f64::from(i) * 0.1;
+        let on = i % 2 == 0;
+        if i > 0 && on {
+            exact += t - last;
+        }
+        last = t;
+        let got = tot
+            .evaluate_at(&[u8::from(on)], &mut state, 303, t)
+            .unwrap();
+        assert!((got - exact).abs() <= 0.2, "sample {i}: {got} != {exact}");
+    }
+}

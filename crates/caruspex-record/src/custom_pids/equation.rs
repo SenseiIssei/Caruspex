@@ -160,9 +160,52 @@ const FUNCTIONS: &[FunctionSpec] = &[
 /// Upper bound on sample-count ring buffers (`AVG`, `RDLY`) so a bad CSV
 /// cannot allocate unbounded memory.
 const MAX_WINDOW_SAMPLES: usize = 1024;
-/// Upper bound on timestamped sliding-window queues (`TOT`, `RMIN`, `RMAX`).
+/// Upper bound on the stored on-intervals of a windowed `TOT`. Intervals that
+/// touch are joined, so the bound is only reached when the value switches
+/// between zero and non-zero more often than this inside the window; then the
+/// oldest intervals are joined into coarser ones (see `TotSegment`).
 const MAX_TIME_QUEUE: usize = 1024;
+/// One interval in which the value of `TOT` was not zero, from `start` to
+/// `end`. `on` is the part of it that counts; it equals `end - start` unless
+/// the interval limit joined several intervals, in which case the gaps
+/// between them are not counted.
+#[derive(Clone, Copy, Debug)]
+struct TotSegment {
+    start: f64,
+    end: f64,
+    on: f64,
+}
 
+impl TotSegment {
+    /// Seconds of this interval inside the window that starts at `cutoff`.
+    fn inside(&self, cutoff: f64) -> f64 {
+        if self.end <= cutoff {
+            return 0.0;
+        }
+        if self.start >= cutoff {
+            return self.on;
+        }
+        let span = self.end - self.start;
+        if span <= 0.0 {
+            return 0.0;
+        }
+        if self.on >= span {
+            // On for the whole interval: the part after the cutoff is exact.
+            return self.end - cutoff;
+        }
+        // Joined intervals: assume the on-time is spread evenly.
+        self.on * (self.end - cutoff) / span
+    }
+}
+
+/// Drops the samples that left the window (before `cutoff`) from a
+/// monotonic deque of `RMIN`/`RMAX` candidates, oldest first. The newest
+/// sample stays even when the window is shorter than the time since it.
+fn drop_expired(samples: &mut VecDeque<(f64, f64)>, cutoff: f64) {
+    while samples.len() > 1 && samples.front().is_some_and(|&(t, _)| t < cutoff) {
+        samples.pop_front();
+    }
+}
 #[derive(Clone, Debug)]
 enum SlotState {
     Avg(VecDeque<f64>),
@@ -185,7 +228,7 @@ enum SlotState {
     Tot {
         total: f64,
         last_time: f64,
-        segments: VecDeque<(f64, f64)>,
+        segments: VecDeque<TotSegment>,
     },
     Integral {
         acc: f64,
@@ -1183,9 +1226,27 @@ impl Evaluator<'_> {
                         let dt = (now - *last_time).max(0.0);
                         if val != 0.0 && dt > 0.0 {
                             *total += dt;
-                            segments.push_back((*last_time, now));
+                            match segments.back_mut() {
+                                // Still on since the last interval ended:
+                                // lengthen it instead of storing another one.
+                                Some(last) if last.end >= *last_time => {
+                                    last.end = now;
+                                    last.on += dt;
+                                }
+                                _ => segments.push_back(TotSegment {
+                                    start: *last_time,
+                                    end: now,
+                                    on: dt,
+                                }),
+                            }
                             while segments.len() > MAX_TIME_QUEUE {
-                                segments.pop_front();
+                                let Some(oldest) = segments.pop_front() else {
+                                    break;
+                                };
+                                if let Some(next) = segments.front_mut() {
+                                    next.start = oldest.start;
+                                    next.on += oldest.on;
+                                }
                             }
                         }
                         *last_time = now;
@@ -1193,14 +1254,10 @@ impl Evaluator<'_> {
                             Ok(*total)
                         } else {
                             let cutoff = now - window;
-                            while segments.front().is_some_and(|&(_, end)| end <= cutoff) {
+                            while segments.front().is_some_and(|s| s.end <= cutoff) {
                                 segments.pop_front();
                             }
-                            let sum: f64 = segments
-                                .iter()
-                                .map(|&(start, end)| (end - start.max(cutoff)).max(0.0))
-                                .sum();
-                            Ok(sum)
+                            Ok(segments.iter().map(|s| s.inside(cutoff)).sum())
                         }
                     }
                     _ => {
@@ -1282,18 +1339,17 @@ impl Evaluator<'_> {
                     }
                     Ok(*best)
                 } else {
-                    samples.push_back((now, val));
                     let cutoff = now - window;
-                    while samples.len() > 1 && samples.front().is_some_and(|&(t, _)| t < cutoff) {
-                        samples.pop_front();
+                    drop_expired(samples, cutoff);
+                    // Monotonic deque: an older sample that is not smaller
+                    // than this one can never be the minimum again while
+                    // this newer one is in the window.
+                    while samples.back().is_some_and(|&(_, v)| v >= val) {
+                        samples.pop_back();
                     }
-                    while samples.len() > MAX_TIME_QUEUE {
-                        samples.pop_front();
-                    }
-                    Ok(samples
-                        .iter()
-                        .map(|&(_, v)| v)
-                        .fold(f64::INFINITY, f64::min))
+                    samples.push_back((now, val));
+                    drop_expired(samples, cutoff);
+                    Ok(samples.front().map_or(val, |&(_, v)| v))
                 }
             }
             Op::Rmax => {
@@ -1317,18 +1373,17 @@ impl Evaluator<'_> {
                     }
                     Ok(*best)
                 } else {
-                    samples.push_back((now, val));
                     let cutoff = now - window;
-                    while samples.len() > 1 && samples.front().is_some_and(|&(t, _)| t < cutoff) {
-                        samples.pop_front();
+                    drop_expired(samples, cutoff);
+                    // Monotonic deque: an older sample that is not larger
+                    // than this one can never be the maximum again while
+                    // this newer one is in the window.
+                    while samples.back().is_some_and(|&(_, v)| v <= val) {
+                        samples.pop_back();
                     }
-                    while samples.len() > MAX_TIME_QUEUE {
-                        samples.pop_front();
-                    }
-                    Ok(samples
-                        .iter()
-                        .map(|&(_, v)| v)
-                        .fold(f64::NEG_INFINITY, f64::max))
+                    samples.push_back((now, val));
+                    drop_expired(samples, cutoff);
+                    Ok(samples.front().map_or(val, |&(_, v)| v))
                 }
             }
             Op::Slew => {
