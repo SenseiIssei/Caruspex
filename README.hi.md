@@ -562,6 +562,21 @@ OBD मोड 04 फ़ॉल्ट मेमोरी, फ़्रीज़ �
 गाड़ी उत्सर्जन जाँच में तब तक फ़ेल होगी जब तक वह कई पूरे ड्राइव साइकिल पूरे न कर ले, और जिस कोड की वजह
 अब भी मौजूद है वह थोड़ी देर चलाने के बाद लौट आएगा। मिटाना मरम्मत नहीं है।
 
+<!-- people -->
+## योगदानकर्ता
+
+कोड, डेटा और अनुवाद:
+
+<a href="https://github.com/SenseiIssei"><img src="https://github.com/SenseiIssei.png?size=96" width="48" height="48" alt="SenseiIssei" title="SenseiIssei"></a>
+<a href="https://github.com/lkusinski"><img src="https://github.com/lkusinski.png?size=96" width="48" height="48" alt="lkusinski" title="lkusinski"></a>
+<a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
+<a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
+
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477)
+
+असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+<!-- /people -->
+
 <!-- legal -->
 ## सुरक्षा और दायित्व
 

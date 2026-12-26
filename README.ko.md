@@ -562,6 +562,21 @@ OBD 모드 04는 고장 메모리, 프리즈 프레임, 준비 상태 모니터�
 차가 완전한 주행 사이클을 여러 번 마칠 때까지 배출가스 검사에 통과하지 못하며, 원인이 아직
 남아 있는 코드는 잠깐 달리면 다시 나타납니다. 지우는 것은 수리가 아닙니다.
 
+<!-- people -->
+## 기여자
+
+코드, 데이터, 번역:
+
+<a href="https://github.com/SenseiIssei"><img src="https://github.com/SenseiIssei.png?size=96" width="48" height="48" alt="SenseiIssei" title="SenseiIssei"></a>
+<a href="https://github.com/lkusinski"><img src="https://github.com/lkusinski.png?size=96" width="48" height="48" alt="lkusinski" title="lkusinski"></a>
+<a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
+<a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
+
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477)
+
+실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+<!-- /people -->
+
 <!-- legal -->
 ## 안전과 책임
 
