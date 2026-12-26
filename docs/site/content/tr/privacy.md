@@ -9,7 +9,7 @@ Her şey bilgisayarınızda kalır:
 | Ne | Ne zaman | Nerede |
 |---|---|---|
 | Ayarlar | her zaman | sisteminizin ayarlar klasörü (ayarlardaki **Depolama konumunu aç** düğmesi bunu gösterir) |
-| Garaj: VIN, araç, kontroller, kilometre okumaları, tüm kontrol ünitelerinin son on taraması (parça numaraları, yazılım sürümleri, arıza kodları), parça testlerinin son yirmi sonucu (mod 06), son çalışan bağlantı | bir araç bağlandıktan sonra | ayarların yanında, Caruspex veri klasöründe |
+| Garaj: VIN, araç, kontroller, kilometre okumaları, tüm kontrol ünitelerinin son on taraması (parça numaraları, yazılım sürümleri, arıza kodları), parça testlerinin son yirmi sonucu (mod 06), son çalışan bağlantı, VIN'i olmayan araçları ayırt eden bilgiler (kontrol ünitelerinin seri numarası ve yazılımı), bir araca atanan adaptörler | bir araç bağlandıktan sonra | ayarların yanında, Caruspex veri klasöründe |
 | Caruspex'in bir araca yazdıkları (şimdilik yalnızca demo araç): saat, VIN, kontrol ünitesinin parça numarası, eski ve yeni değer, öncesindeki ve sonrasındaki arıza kodları | yalnızca bir şey yazdırdığınızda | garajın yanındaki `writes` klasörü |
 | Kayıtlar ve CSV dosyaları | yalnızca siz başlattığınızda | onları kaydettiğiniz yerde |
 | Canlı değerlerin son dakikaları, en fazla on | canlı değerleri ölçerken | yalnızca bellekte, sonraki araç bağlanana ya da Caruspex kapatılana kadar |
@@ -17,6 +17,7 @@ Her şey bilgisayarınızda kalır:
 | Günlük dosyası | yalnızca ayarlarda açarsanız | seçtiğiniz yol |
 | Çökme raporları | yalnızca Caruspex çökerse | garajın yanındaki `crash-reports` klasörü |
 | Sorun raporları | yalnızca bir bildirim interneti beklemek zorundaysa, ayrıca gönderilen bildirimlerin numaraları | garajın yanındaki `problem-reports` klasörü |
+| Kendi canlı değerlerin | yalnızca bir liste içe aktarırsan | `custom_pids.csv`, ayarların yanında |
 | İlk KKL testinin raporları | yalnızca bir rapor kaydettiğinizde | ayarlar klasöründeki `test-reports` klasörü; kutuyu işaretlemezseniz VIN ve immobilizer numarası kısaltılır |
 
 Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz.

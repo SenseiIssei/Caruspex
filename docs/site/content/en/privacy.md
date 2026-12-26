@@ -9,7 +9,7 @@ Everything stays on your computer:
 | What | When | Where |
 |---|---|---|
 | Settings | always | the settings folder of your system (the button **Open storage location** in the settings shows it) |
-| Garage: VIN, car, checks, odometer readings, the last ten scans of all control units (part numbers, software versions, fault codes), the last twenty results of the component tests (mode 06), the last working connection | after connecting a car | next to the settings, in the Caruspex data folder |
+| Garage: VIN, car, checks, odometer readings, the last ten scans of all control units (part numbers, software versions, fault codes), the last twenty results of the component tests (mode 06), the last working connection, what tells cars without a VIN apart (serial number and software of the control units), adapters you tied to a car | after connecting a car | next to the settings, in the Caruspex data folder |
 | What Caruspex has written to a car (so far only the demo car): time, VIN, part number of the control unit, old and new value, fault codes before and after | only when you have something written | the `writes` folder next to the garage |
 | Recordings and CSV files | only when you start them | where you save them |
 | The last minutes of live values, at most ten | while you measure live values | only in memory, until the next car is connected or Caruspex is closed |
@@ -17,6 +17,7 @@ Everything stays on your computer:
 | Log file | only if you switch it on in the settings | the path you choose |
 | Crash reports | only if Caruspex crashes | the `crash-reports` folder next to the garage |
 | Problem reports | only when you report one that has to wait for the internet, and the numbers of the reports you sent | the `problem-reports` folder next to the garage |
+| Your own live values | only when you import a list | `custom_pids.csv`, next to the settings |
 | Test reports of the KKL first test | only when you save one | the `test-reports` folder in the settings folder; the VIN and the immobiliser number are shortened unless you tick the box |
 
 You can delete any of these files at any time.

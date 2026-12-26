@@ -17,6 +17,18 @@ use crate::{BUSY_WAIT, Closed, Heard, Lines, NoVisit, Place};
 /// bytes more.
 const PATH_BYTES: usize = 104;
 
+/// The pause before the next try when the system is out of buffers.
+const SHORT_OF_MEMORY: Duration = Duration::from_millis(5);
+
+/// A busy system without room for the moment (macOS says so for `poll` and
+/// for writing to a socket): nobody hung up, and the next try may work.
+fn for_now(error: &io::Error) -> bool {
+    matches!(
+        error.raw_os_error(),
+        Some(libc::ENOBUFS | libc::ENOMEM | libc::EAGAIN)
+    )
+}
+
 struct Alarm {
     bell: UnixStream,
     stopped: AtomicBool,
@@ -94,8 +106,12 @@ impl Waiting {
             ];
             // SAFETY: two entries, valid for the length of the call.
             let count = unsafe { libc::poll(list.as_mut_ptr(), 2, left) };
-            if count < 0 && io::Error::last_os_error().kind() != ErrorKind::Interrupted {
-                break Ended::Late;
+            if count < 0 {
+                match io::Error::last_os_error() {
+                    e if e.kind() == ErrorKind::Interrupted => {}
+                    e if for_now(&e) => std::thread::sleep(SHORT_OF_MEMORY),
+                    _ => break Ended::Late,
+                }
             }
             if count > 0 && list[0].revents != 0 {
                 break Ended::Ready;
@@ -185,6 +201,9 @@ impl Channel {
             match self.stream.write(rest) {
                 Ok(n) if n > 0 => rest = &rest[n..],
                 Err(e) if matches!(e.kind(), ErrorKind::WouldBlock | ErrorKind::Interrupted) => {}
+                Err(e) if for_now(&e) && until > Some(Instant::now()) => {
+                    std::thread::sleep(SHORT_OF_MEMORY);
+                }
                 _ => return false,
             }
         }

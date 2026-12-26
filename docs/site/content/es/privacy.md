@@ -9,7 +9,7 @@ Todo se queda en tu ordenador:
 | Qué | Cuándo | Dónde |
 |---|---|---|
 | Ajustes | siempre | la carpeta de ajustes de tu sistema (el botón **Abrir la ubicación de almacenamiento** de los ajustes la muestra) |
-| Garaje: VIN, coche, revisiones, lecturas del cuentakilómetros, las diez últimas búsquedas de todas las centralitas (números de pieza, versiones de software, códigos de avería), los últimos veinte resultados de las pruebas de componentes (modo 06), la última conexión que funcionó | tras conectar un coche | junto a los ajustes, en la carpeta de datos de Caruspex |
+| Garaje: VIN, coche, revisiones, lecturas del cuentakilómetros, las diez últimas búsquedas de todas las centralitas (números de pieza, versiones de software, códigos de avería), los últimos veinte resultados de las pruebas de componentes (modo 06), la última conexión que funcionó, lo que distingue a los coches sin VIN (número de serie y software de las centralitas), los adaptadores asignados a un coche | tras conectar un coche | junto a los ajustes, en la carpeta de datos de Caruspex |
 | Lo que Caruspex ha escrito en un coche (por ahora solo en el de demostración): hora, VIN, número de pieza de la unidad de control, valor antiguo y nuevo, códigos de avería antes y después | solo cuando haces escribir algo | la carpeta `writes` junto al garaje |
 | Grabaciones y archivos CSV | solo cuando tú las inicias | donde las guardes |
 | Los últimos minutos de los valores en vivo, diez como máximo | mientras mides valores en vivo | solo en la memoria, hasta conectar el siguiente coche o cerrar Caruspex |
@@ -17,6 +17,7 @@ Todo se queda en tu ordenador:
 | Archivo de registro | solo si lo activas en los ajustes | la ruta que elijas |
 | Informes de fallos | solo si Caruspex se cuelga | la carpeta `crash-reports` junto al garaje |
 | Informes de problemas | solo si un informe tiene que esperar a tener internet, y los números de los informes enviados | la carpeta `problem-reports` junto al garaje |
+| Valores en vivo propios | solo si importas una lista | `custom_pids.csv`, junto a los ajustes |
 | Informes de prueba de la primera prueba KKL | solo cuando guardas uno | la carpeta `test-reports` dentro de la carpeta de ajustes; el VIN y el número del inmovilizador se acortan salvo que marques la casilla |
 
 Puedes borrar cualquiera de estos archivos cuando quieras.

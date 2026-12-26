@@ -363,7 +363,12 @@ impl Door {
                 Ended::Done(_) => return Some(&mut self.channel),
                 // Came and went before we looked.
                 Ended::Gone | Ended::Late => {}
-                Ended::Woken => return None,
+                Ended::Woken => {
+                    // The pipe still listens. Somebody may come in before
+                    // the next wait, which finds them; do not hang up on them.
+                    self.waited = false;
+                    return None;
+                }
             }
         }
     }

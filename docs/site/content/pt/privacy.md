@@ -9,7 +9,7 @@ Tudo fica no seu computador:
 | O quê | Quando | Onde |
 |---|---|---|
 | Configurações | sempre | a pasta de configurações do seu sistema (o botão **Abrir local de armazenamento** nas configurações mostra qual é) |
-| Garagem: VIN, carro, verificações, leituras do hodômetro, as dez últimas buscas de todas as centralinas (números de peça, versões de software, códigos de falha), os vinte últimos resultados dos testes de componentes (modo 06), a última conexão que funcionou | depois de conectar um carro | ao lado das configurações, na pasta de dados do Caruspex |
+| Garagem: VIN, carro, verificações, leituras do hodômetro, as dez últimas buscas de todas as centralinas (números de peça, versões de software, códigos de falha), os vinte últimos resultados dos testes de componentes (modo 06), a última conexão que funcionou, o que distingue carros sem VIN (número de série e software das centralinas), os adaptadores atribuídos a um carro | depois de conectar um carro | ao lado das configurações, na pasta de dados do Caruspex |
 | O que o Caruspex escreveu num carro (por enquanto só no de demonstração): hora, VIN, número de peça da central, valor antigo e novo, códigos de avaria antes e depois | só quando manda escrever algo | a pasta `writes` ao lado da garagem |
 | Gravações e arquivos CSV | só quando você inicia | onde você salvar |
 | Os últimos minutos dos valores ao vivo, no máximo dez | enquanto você mede valores ao vivo | só na memória, até conectar o próximo carro ou fechar o Caruspex |
@@ -17,6 +17,7 @@ Tudo fica no seu computador:
 | Arquivo de log | só se você ativar nas configurações | o caminho que você escolher |
 | Relatórios de travamento | só se o Caruspex travar | a pasta `crash-reports` ao lado da garagem |
 | Relatórios de problemas | só se um relatório tiver de esperar pela internet, e os números dos relatórios enviados | a pasta `problem-reports` ao lado da garagem |
+| Valores ao vivo próprios | só se você importar uma lista | `custom_pids.csv`, ao lado das configurações |
 | Relatórios do primeiro teste KKL | só quando guarda um | a pasta `test-reports` dentro da pasta das definições; o VIN e o número do imobilizador são encurtados, a menos que marque a caixa |
 
 Você pode apagar qualquer um desses arquivos a qualquer momento.
