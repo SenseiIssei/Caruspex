@@ -58,8 +58,8 @@ Caruspex 会列出找到的设备，点一下即可连接。它只读取；清�
 
 名字来自 *haruspex*，即古罗马通过动物内脏解读预兆的占卜师。Caruspex 读的是汽车的内脏。
 
-应用支持 18 种语言，界面和每一条故障码文本都是如此：英语、德语、西班牙语、
-法语、葡萄牙语、意大利语、荷兰语、波兰语、捷克语、俄语、乌克兰语、土耳其语、阿拉伯语（从右到左）、中文、
+应用支持 19 种语言，界面和每一条故障码文本都是如此：英语、德语、西班牙语、
+法语、葡萄牙语、意大利语、荷兰语、波兰语、捷克语、俄语、乌克兰语、土耳其语、阿拉伯语（从右到左）、希伯来语、中文、
 日语、韩语、印地语和印度尼西亚语。应用会跟随系统语言，也可以在设置中切换，
 或者用 `--language fr` 之类的参数在单次运行时指定。翻译如何制作和检查，请看
 [translations/TRANSLATING.md](translations/TRANSLATING.md)。
@@ -197,7 +197,7 @@ candleLight、GVRET 和通过 WLAN 的 CAN 目前只用模拟设备试过，还�
 - 采用 Odysync 风格的全新界面：平静、深色、过渡流畅。
 - 分步连接，并自动搜索所有端口；失败时会给出针对该连接类型的简短清单（驱动、配对、点火、比特率、仿制适配器），并附上 Caruspex 已查明的情况。
 - 新手模式和专业模式：新手只看到日常页面，维修厂工具（KKL、匹配、原始命令、地址）在专业模式中出现。
-- 18 种语言；设置立即生效。
+- 19 种语言；设置立即生效。
 - 有新版本时会提醒你：启动时向 GitHub 询问最新发布版本，仅此而已（不发送任何关于你
   或车辆的数据）；可以在设置中关闭。
 
@@ -273,7 +273,7 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己说这个协议�
   逐字节握手，假网关替代 ENET 和 DoIP，假的 J2534 驱动覆盖 PassThru 路径，
   还有一个 Python 的 ELM327 模拟器，可以对应用做端到端运行。
 - **一套翻译**：核心和界面共用 `translations/<code>/` 中的同一批翻译文件，
-  共 18 种语言。核心按英文文本查找文本，界面
+  共 19 种语言。核心按英文文本查找文本，界面
   用同样的文件生成自己的词库。
 - **认得每一辆车**：包含 1,280 个厂家代码的 VIN 解码器，以及 1980 年以来
   超过 8,700 个车型世代的目录，能告诉你连接的是哪辆车、哪些功能可用。
@@ -289,7 +289,7 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己说这个协议�
 | 语言 | Rust（edition 2024） |
 | 界面 | Tauri 2，搭配 React 19 和 TypeScript，用 Vite 构建 |
 | 库 | `serialport`（串口）、`btleplug`（蓝牙 LE）、`libloading`（J2534 驱动） |
-| 本地化 | `translations/` 中一套 JSON 文件，核心和界面共用，18 种语言 |
+| 本地化 | `translations/` 中一套 JSON 文件，核心和界面共用，19 种语言 |
 | 构建 | Cargo 工作区，界面用 npm |
 | 测试 | 针对模拟 ECU、假网关和假 J2534 驱动的 `cargo test` |
 | 工具 | Python 3（代码和表格生成器、翻译检查、ELM327 模拟器） |
@@ -324,7 +324,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
   - 电动车，尤其是 Tesla Model S 和 X、BYD、Xpeng 和 NIO。
 - **分享一份记录。** 在应用中记录一次会话，然后使用**分享记录**：它会删除个人数据，并在任何内容离开你的电脑之前向你展示会保留哪些内容。记录能准确显示一辆车如何应答，让我无需车在身边也能支持它。
 - **告诉我开放的资料来源。** 厂家专用故障码（例如 BMW、Opel、Renault、PSA 和 Volvo）、OBD 接口的确切位置以及更多车型的信号，只会从可以自由使用的来源（CC0、CC BY、CC BY-SA、MIT 或公有领域）收录。如果你知道这样的来源，请开一个附带链接的 issue。告诉我你自己车上的接口在哪里也很有帮助。
-- **改进翻译。** Caruspex 支持 18 种语言，其中大多数还没有母语者检查过。如果你的语言里有读起来别扭的地方，[translations/TRANSLATING.md](translations/TRANSLATING.md) 说明了如何修正。
+- **改进翻译。** Caruspex 支持 19 种语言，其中大多数还没有母语者检查过。如果你的语言里有读起来别扭的地方，[translations/TRANSLATING.md](translations/TRANSLATING.md) 说明了如何修正。
 - **代码。** 欢迎提交 pull request，见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 - **请我喝杯咖啡。** Caruspex 免费，并将一直免费。如果它帮你省了一趟修理厂，可以在 [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) 或 [Ko-fi](https://ko-fi.com/senseiissei) 上支持它。
 
@@ -451,7 +451,7 @@ python tools/i18n_rust.py --strict
 npm --prefix app run build
 ```
 
-前两个是格式和 lint。当核心里的某个文本在翻译文件中缺失，或者 18 种语言中某一种缺少翻译时，
+前两个是格式和 lint。当核心里的某个文本在翻译文件中缺失，或者 19 种语言中某一种缺少翻译时，
 `tools/i18n_rust.py --strict` 会失败；设置 `I18N_STRICT=1` 时，界面构建会以同样的方式检查它自己的
 文本。运行 `python tools/gen_dtc.py`、`gen_vehicles.py`、`gen_ecus.py` 和
 `gen_pids.py` 来刷新生成的表；如果它们与已提交的内容不同，CI 会失败。
@@ -531,7 +531,7 @@ crates/caruspex-demo/       内置演示车辆：带模拟控制单元的 ELM327
 crates/caruspex-cli/        命令行工具及其黄金文件测试
 app/src/                    界面：React 19 和 TypeScript（页面、外壳、状态、报告、i18n）
 app/src-tauri/              Tauri 应用：窗口、命令、更新检查、命令行选项
-translations/               核心和界面共用的翻译文件，18 种语言
+translations/               核心和界面共用的翻译文件，19 种语言
 data/                       手工维护的 CSV 车辆目录、控制单元和 PID 数据源
 tools/                      生成器、翻译检查、打包、发布和截图脚本、ELM327 模拟器
 docs/                       README 的截图

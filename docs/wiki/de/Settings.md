@@ -1,4 +1,4 @@
-<!-- en: e437e0ce -->
+<!-- en: f2209241 -->
 # Einstellungen
 
 Alles gilt sofort, außer Sprache und Erscheinungsbild, die sich beim nächsten Start ändern.
@@ -31,7 +31,7 @@ Das ist für schwierige Adapter. Die Voreinstellungen passen fast allen.
 
 ## Fenster und Sprache
 
-- **Sprache**: 18 Sprachen oder die deines Systems. **Erscheinungsbild**: dunkel, hell oder wie das System.
+- **Sprache**: 19 Sprachen oder die deines Systems. **Erscheinungsbild**: dunkel, hell oder wie das System.
 - Nach einer neuen Version suchen und **Updates automatisch installieren**, siehe
   [Updates und Downloads prüfen](Updates-and-verifying-downloads.md).
 

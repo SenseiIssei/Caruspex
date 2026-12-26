@@ -2,7 +2,7 @@
 
 **Caruspex reads what your car has stored and explains it in plain words.** It is a free diagnostics program for cars,
 motorcycles and trucks: plug an adapter into the diagnostic socket, connect, and see the faults, what they mean, how
-urgent they are and what to do next. It runs on Windows, Linux, macOS and Android, speaks 18 languages and works
+urgent they are and what to do next. It runs on Windows, Linux, macOS and Android, speaks 19 languages and works
 without an account, without adverts and without the internet. An iPhone app is in test.
 
 This wiki describes version **{{version}}**.

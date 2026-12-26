@@ -1,4 +1,4 @@
-<!-- en: e437e0ce -->
+<!-- en: f2209241 -->
 # Instellingen
 
 Alles werkt meteen, behalve taal en uiterlijk, die veranderen bij de volgende start.
@@ -31,7 +31,7 @@ Deze zijn voor lastige adapters. De standaardwaarden passen bij bijna iedereen.
 
 ## Venster en taal
 
-- **Taal**: 18 talen, of die van je systeem. **Uiterlijk**: donker, licht of zoals het systeem.
+- **Taal**: 19 talen, of die van je systeem. **Uiterlijk**: donker, licht of zoals het systeem.
 - Naar een nieuwe versie zoeken en **Updates automatisch installeren**, zie
   [Updates en downloads controleren](Updates-and-verifying-downloads.md).
 

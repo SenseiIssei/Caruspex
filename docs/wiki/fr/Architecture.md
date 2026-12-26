@@ -1,4 +1,4 @@
-<!-- en: 7aa09267 -->
+<!-- en: 07b6c315 -->
 # Architecture
 
 Caruspex est un seul espace de travail Cargo en Rust, avec une application Tauri par-dessus. L'interface est en React et TypeScript, dans la vue web du système. La carte complète est [docs/ARCHITECTURE.md](../ARCHITECTURE.md), voici la vue d'ensemble.
@@ -35,7 +35,7 @@ flowchart LR
 | `caruspex-demo` | la voiture et le camion de démo |
 | `caruspex-tune` | le simulateur de tuning, sans aucun accès à une voiture |
 | `caruspex-pdf` | un petit générateur de PDF |
-| `caruspex-i18n` | les 18 langues |
+| `caruspex-i18n` | les 19 langues |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | outil en ligne de commande, recherche de codes, version navigateur |
 | `app/src-tauri` | l'application : fenêtre, worker, réglages, garage, mise à jour |
 

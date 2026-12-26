@@ -1,7 +1,7 @@
-<!-- en: 3d0a8491 -->
+<!-- en: 86041b7b -->
 # Tłumaczenia
 
-Caruspex mówi w 18 językach: arabskim, chińskim, czeskim, niderlandzkim, angielskim, francuskim, niemieckim, hindi, indonezyjskim, włoskim, japońskim,
+Caruspex mówi w 19 językach: arabskim, hebrajskim, chińskim, czeskim, niderlandzkim, angielskim, francuskim, niemieckim, hindi, indonezyjskim, włoskim, japońskim,
 koreańskim, polskim, portugalskim, rosyjskim, hiszpańskim, tureckim i ukraińskim. Jeśli jakiś tekst w twoim brzmi źle, daj mi znać. Nie
 musisz być programistą.
 

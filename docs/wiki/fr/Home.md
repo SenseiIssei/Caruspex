@@ -1,7 +1,7 @@
-<!-- en: 842b7778 -->
+<!-- en: b14d2a6e -->
 # Caruspex
 
-**Caruspex lit ce que votre voiture a mémorisé et vous l'explique avec des mots simples.** C'est un logiciel de diagnostic gratuit pour les voitures, les motos et les camions : branchez un adaptateur sur la prise de diagnostic, connectez-vous et vous voyez les défauts, ce qu'ils signifient, à quel point c'est urgent et quoi faire ensuite. Il fonctionne sous Windows, Linux, macOS et Android, parle 18 langues et marche sans compte, sans publicité et sans internet. Une application iPhone est en cours de test.
+**Caruspex lit ce que votre voiture a mémorisé et vous l'explique avec des mots simples.** C'est un logiciel de diagnostic gratuit pour les voitures, les motos et les camions : branchez un adaptateur sur la prise de diagnostic, connectez-vous et vous voyez les défauts, ce qu'ils signifient, à quel point c'est urgent et quoi faire ensuite. Il fonctionne sous Windows, Linux, macOS et Android, parle 19 langues et marche sans compte, sans publicité et sans internet. Une application iPhone est en cours de test.
 
 Ce wiki décrit la version **{{version}}**.
 

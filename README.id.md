@@ -58,8 +58,8 @@ Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini memba
 
 Namanya berasal dari *haruspex*, peramal Romawi yang membaca pertanda dari isi perut hewan. Caruspex membaca isi perut mobil.
 
-Aplikasi ini berbicara dalam 18 bahasa, baik antarmuka maupun setiap teks kode kesalahan: Inggris, Jerman, Spanyol,
-Prancis, Portugis, Italia, Belanda, Polandia, Ceko, Rusia, Ukraina, Turki, Arab (kanan ke kiri), Tionghoa,
+Aplikasi ini berbicara dalam 19 bahasa, baik antarmuka maupun setiap teks kode kesalahan: Inggris, Jerman, Spanyol,
+Prancis, Portugis, Italia, Belanda, Polandia, Ceko, Rusia, Ukraina, Turki, Arab (kanan ke kiri), Ibrani, Tionghoa,
 Jepang, Korea, Hindi, dan Indonesia. Aplikasi mengikuti bahasa sistem, bisa diganti di pengaturan, atau
 dipaksa untuk satu kali jalan dengan `--language fr` dan seterusnya. Cara terjemahan dibuat dan diperiksa ada di
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -197,7 +197,7 @@ candleLight, GVRET, dan CAN lewat Wi-Fi sejauh ini baru dicoba dengan perangkat 
 - Antarmuka baru bergaya Odysync: tenang, gelap, dengan transisi yang halus.
 - Penyambungan langkah demi langkah dengan pencarian otomatis di semua port, dan bila gagal ada daftar periksa singkat untuk jenis sambungan itu (driver, pemasangan, kunci kontak, bit rate, adaptor tiruan) beserta yang sudah diketahui Caruspex.
 - Mode Pemula dan Profesional: pemula melihat halaman sehari-hari, alat bengkel (KKL, adaptasi, perintah mentah, alamat) muncul di mode Profesional.
-- 18 bahasa; pengaturan langsung berlaku.
+- 19 bahasa; pengaturan langsung berlaku.
 - Memberi tahu Anda saat ada versi baru: saat dimulai ia menanyakan rilis terbaru ke GitHub dan tidak ada yang lain (tidak ada data
   tentang Anda atau mobil); bisa dimatikan di pengaturan.
 
@@ -273,7 +273,7 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
   jabat tangan byte demi byte, gateway palsu menggantikan ENET dan DoIP, driver J2534 palsu mencakup jalur PassThru,
   dan simulator ELM327 berbasis Python memungkinkan aplikasi dijalankan dari ujung ke ujung.
 - **Satu set terjemahan**: inti dan antarmuka memakai berkas terjemahan yang sama di
-  `translations/<code>/`, dalam 18 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
+  `translations/<code>/`, dalam 19 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
   katalognya dari berkas yang sama.
 - **Mengenali setiap mobil**: pengurai VIN dengan 1.280 kode pabrikan dan katalog lebih dari 8.700
   generasi model sejak 1980 memberi tahu mobil mana yang terhubung dan apa saja yang bisa dilakukan dengannya.
@@ -289,7 +289,7 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
 | Bahasa | Rust (edisi 2024) |
 | Antarmuka | Tauri 2 dengan React 19 dan TypeScript, dibangun dengan Vite |
 | Pustaka | `serialport` (port serial), `btleplug` (Bluetooth LE), `libloading` (driver J2534) |
-| Lokalisasi | Satu set berkas JSON di `translations/` untuk inti dan antarmuka, 18 bahasa |
+| Lokalisasi | Satu set berkas JSON di `translations/` untuk inti dan antarmuka, 19 bahasa |
 | Build | Workspace Cargo, npm untuk antarmuka |
 | Tes | `cargo test` terhadap ECU simulasi, gateway palsu, dan driver J2534 palsu |
 | Perkakas | Python 3 (generator kode dan tabel, pemeriksaan terjemahan, simulator ELM327) |
@@ -324,7 +324,7 @@ Caruspex adalah proyek hobi yang saya kerjakan di waktu luang. Ada hal-hal yang 
   - mobil listrik, terutama Tesla Model S dan X, BYD, Xpeng, dan NIO.
 - **Bagikan rekaman.** Rekam satu sesi di aplikasi lalu gunakan **Bagikan rekaman**: fitur ini menghapus data pribadi dan menunjukkan apa yang tersisa sebelum apa pun keluar dari komputer Anda. Rekaman menunjukkan dengan tepat bagaimana sebuah mobil menjawab dan memungkinkan saya mendukungnya tanpa mobil itu ada di sini.
 - **Tunjukkan sumber bebas kepada saya.** Kode kesalahan pabrikan (misalnya BMW, Opel, Renault, PSA, dan Volvo), letak persis soket OBD, dan sinyal untuk lebih banyak mobil hanya dimasukkan dari sumber yang boleh dipakai secara bebas (CC0, CC BY, CC BY-SA, MIT, atau domain publik). Jika Anda tahu salah satunya, buka issue dengan tautannya. Memberi tahu saya letak soket di mobil Anda sendiri juga membantu.
-- **Perbaiki terjemahan.** Caruspex berbicara dalam 18 bahasa, dan sebagian besar belum pernah diperiksa oleh penutur asli. Jika ada yang terasa janggal dalam bahasa Anda, [translations/TRANSLATING.md](translations/TRANSLATING.md) menjelaskan cara memperbaikinya.
+- **Perbaiki terjemahan.** Caruspex berbicara dalam 19 bahasa, dan sebagian besar belum pernah diperiksa oleh penutur asli. Jika ada yang terasa janggal dalam bahasa Anda, [translations/TRANSLATING.md](translations/TRANSLATING.md) menjelaskan cara memperbaikinya.
 - **Kode.** Pull request sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Traktir saya kopi.** Caruspex gratis dan akan tetap gratis. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukungnya di [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) atau [Ko-fi](https://ko-fi.com/senseiissei).
 
@@ -452,7 +452,7 @@ npm --prefix app run build
 ```
 
 Dua yang pertama adalah pemformatan dan lint. `tools/i18n_rust.py --strict` gagal bila ada teks di inti yang tidak ada di
-berkas terjemahan atau ada terjemahan yang hilang di salah satu dari 18 bahasa; build antarmuka memeriksa teksnya
+berkas terjemahan atau ada terjemahan yang hilang di salah satu dari 19 bahasa; build antarmuka memeriksa teksnya
 sendiri dengan cara yang sama bila `I18N_STRICT=1` diatur. Jalankan `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py`, dan
 `gen_pids.py` untuk menyegarkan tabel yang dihasilkan; CI gagal bila hasilnya berbeda dari yang sudah di-commit.
 
@@ -531,7 +531,7 @@ crates/caruspex-demo/       Mobil demo bawaan: ELM327 dengan unit kontrol simula
 crates/caruspex-cli/        Alat baris perintah, dengan tes berkas golden-nya
 app/src/                    Antarmuka: React 19 dan TypeScript (halaman, shell, state, laporan, i18n)
 app/src-tauri/              Aplikasi Tauri: jendela, perintah, pemeriksaan pembaruan, opsi baris perintah
-translations/               Berkas terjemahan bersama untuk inti dan antarmuka, 18 bahasa
+translations/               Berkas terjemahan bersama untuk inti dan antarmuka, 19 bahasa
 data/                       Katalog kendaraan sebagai CSV yang dirawat tangan, sumber unit kontrol dan PID
 tools/                      Generator, pemeriksaan terjemahan, pengemasan, skrip rilis dan tangkapan layar, simulator ELM327
 docs/                       Tangkapan layar untuk README

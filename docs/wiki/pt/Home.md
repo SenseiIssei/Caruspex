@@ -1,9 +1,9 @@
-<!-- en: 842b7778 -->
+<!-- en: b14d2a6e -->
 # Caruspex
 
 **O Caruspex lê o que o seu carro guardou e explica em palavras simples.** É um programa de diagnóstico gratuito para carros,
 motos e caminhões: conecte um adaptador na tomada de diagnóstico, estabeleça a conexão e veja as falhas, o que elas
-significam, quão urgentes são e o que fazer em seguida. Ele roda no Windows, Linux, macOS e Android, fala 18 idiomas e
+significam, quão urgentes são e o que fazer em seguida. Ele roda no Windows, Linux, macOS e Android, fala 19 idiomas e
 funciona sem conta, sem anúncios e sem internet. Um app para iPhone está em teste.
 
 Esta wiki descreve a versão **{{version}}**.

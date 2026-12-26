@@ -1,9 +1,9 @@
-<!-- en: 842b7778 -->
+<!-- en: b14d2a6e -->
 # Caruspex
 
 **Caruspex odczytuje to, co twoje auto ma zapisane, i tłumaczy to prostymi słowami.** To darmowy program diagnostyczny do samochodów,
 motocykli i ciężarówek: włóż adapter do gniazda diagnostycznego, połącz się i zobacz usterki, co oznaczają, jak
-są pilne i co robić dalej. Działa na Windows, Linux, macOS i Androidzie, mówi w 18 językach i działa
+są pilne i co robić dalej. Działa na Windows, Linux, macOS i Androidzie, mówi w 19 językach i działa
 bez konta, bez reklam i bez internetu. Aplikacja na iPhone'a jest w testach.
 
 To wiki opisuje wersję **{{version}}**.

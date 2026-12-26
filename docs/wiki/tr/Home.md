@@ -1,9 +1,9 @@
-<!-- en: 842b7778 -->
+<!-- en: b14d2a6e -->
 # Caruspex
 
 **Caruspex, aracınızın kaydettiklerini okur ve sade bir dille açıklar.** Otomobil, motosiklet ve kamyonlar için ücretsiz bir
 teşhis programıdır: adaptörü teşhis soketine takın, bağlanın; arızaları, ne anlama geldiklerini, ne kadar acil olduklarını
-ve sırada ne yapmanız gerektiğini görün. Windows, Linux, macOS ve Android'de çalışır, 18 dil konuşur; hesap, reklam ve
+ve sırada ne yapmanız gerektiğini görün. Windows, Linux, macOS ve Android'de çalışır, 19 dil konuşur; hesap, reklam ve
 internet gerektirmez. iPhone uygulaması test aşamasındadır.
 
 Bu wiki **{{version}}** sürümünü anlatır.

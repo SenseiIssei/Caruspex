@@ -1,7 +1,7 @@
-<!-- en: 3d0a8491 -->
+<!-- en: 86041b7b -->
 # Terjemahan
 
-Caruspex tersedia dalam 18 bahasa: Arab, Mandarin, Ceko, Belanda, Inggris, Prancis, Jerman, Hindi, Indonesia, Italia, Jepang,
+Caruspex tersedia dalam 19 bahasa: Arab, Ibrani, Mandarin, Ceko, Belanda, Inggris, Prancis, Jerman, Hindi, Indonesia, Italia, Jepang,
 Korea, Polandia, Portugis, Rusia, Spanyol, Turki, dan Ukraina. Kalau ada teks yang terdengar aneh dalam bahasamu, tolong beri tahu saya. Kamu tidak
 harus jadi pengembang.
 

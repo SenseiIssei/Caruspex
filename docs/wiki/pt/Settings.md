@@ -1,4 +1,4 @@
-<!-- en: e437e0ce -->
+<!-- en: f2209241 -->
 # Configurações
 
 Tudo vale na hora, menos o idioma e a aparência, que mudam na próxima vez que o programa iniciar.
@@ -31,7 +31,7 @@ Estas são para adaptadores complicados. Os padrões servem para quase todo mund
 
 ## Janela e idioma
 
-- **Idioma**: 18 idiomas, ou o do seu sistema. **Aparência**: escura, clara ou igual à do sistema.
+- **Idioma**: 19 idiomas, ou o do seu sistema. **Aparência**: escura, clara ou igual à do sistema.
 - Procurar nova versão e **Instalar atualizações automaticamente**, veja
   [Atualizações e verificação de downloads](Updates-and-verifying-downloads.md).
 

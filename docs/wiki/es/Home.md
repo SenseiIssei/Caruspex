@@ -1,9 +1,9 @@
-<!-- en: 842b7778 -->
+<!-- en: b14d2a6e -->
 # Caruspex
 
 **Caruspex lee lo que tu coche tiene almacenado y lo explica con palabras sencillas.** Es un programa de diagnosis gratuito para coches,
 motos y camiones: enchufa un adaptador a la toma de diagnosis, conecta y verás las averías, qué significan, lo
-urgentes que son y qué hacer a continuación. Funciona en Windows, Linux, macOS y Android, habla 18 idiomas y no necesita
+urgentes que son y qué hacer a continuación. Funciona en Windows, Linux, macOS y Android, habla 19 idiomas y no necesita
 cuenta, ni muestra anuncios, ni requiere internet. Hay una app para iPhone en pruebas.
 
 Esta wiki describe la versión **{{version}}**.

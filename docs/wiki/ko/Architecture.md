@@ -1,4 +1,4 @@
-<!-- en: 7aa09267 -->
+<!-- en: 07b6c315 -->
 # 구조
 
 Caruspex는 Rust로 된 하나의 Cargo 작업 공간 위에 Tauri 앱을 올린 구조예요. 화면은 시스템의 웹 뷰에서 도는 React와 TypeScript예요. 전체 지도는 [docs/ARCHITECTURE.md](../ARCHITECTURE.md)에 있고, 여기는 개요예요.
@@ -35,7 +35,7 @@ flowchart LR
 | `caruspex-demo` | 데모 승용차와 트럭 |
 | `caruspex-tune` | 차로 가는 길이 전혀 없는 튜닝 시뮬레이터 |
 | `caruspex-pdf` | 작은 PDF 생성기 |
-| `caruspex-i18n` | 18개 언어 |
+| `caruspex-i18n` | 19개 언어 |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | 명령줄 도구, 코드 조회, 브라우저 버전 |
 | `app/src-tauri` | 앱: 창, 워커, 설정, 차고, 업데이트 |
 

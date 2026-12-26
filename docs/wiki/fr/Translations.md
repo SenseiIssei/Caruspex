@@ -1,7 +1,7 @@
-<!-- en: 3d0a8491 -->
+<!-- en: 86041b7b -->
 # Traductions
 
-Caruspex parle 18 langues : arabe, chinois, tchèque, néerlandais, anglais, français, allemand, hindi, indonésien, italien, japonais, coréen, polonais, portugais, russe, espagnol, turc et ukrainien. Si un texte sonne faux dans la vôtre, dites-le-moi. Pas besoin d'être développeur.
+Caruspex parle 19 langues : arabe, hébreu, chinois, tchèque, néerlandais, anglais, français, allemand, hindi, indonésien, italien, japonais, coréen, polonais, portugais, russe, espagnol, turc et ukrainien. Si un texte sonne faux dans la vôtre, dites-le-moi. Pas besoin d'être développeur.
 
 ## Corriger un texte
 

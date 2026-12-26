@@ -1,4 +1,4 @@
-<!-- en: 7aa09267 -->
+<!-- en: 07b6c315 -->
 # Arsitektur
 
 Caruspex adalah satu workspace Cargo dalam Rust dengan aplikasi Tauri di atasnya. Antarmukanya memakai React dan TypeScript di web view milik
@@ -37,7 +37,7 @@ flowchart LR
 | `caruspex-demo` | mobil dan truk demo |
 | `caruspex-tune` | simulator tuning, tanpa jalan apa pun ke mobil |
 | `caruspex-pdf` | penulis PDF kecil |
-| `caruspex-i18n` | 18 bahasa |
+| `caruspex-i18n` | 19 bahasa |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | alat baris perintah, pencarian kode, versi peramban |
 | `app/src-tauri` | aplikasinya: jendela, worker, pengaturan, garasi, pembaru |
 
