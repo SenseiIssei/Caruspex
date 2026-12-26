@@ -38,6 +38,13 @@ pub struct CanCondition {
 
 impl CanCondition {
     fn holds(&self, frame: &[u8]) -> bool {
+        if !(0..512).contains(&self.start)
+            || !(1..=64).contains(&self.length)
+            || self.first < 0
+            || self.last < self.first
+        {
+            return false;
+        }
         if last_byte(self.start, self.length, self.intel) as usize >= frame.len() {
             return false;
         }
@@ -285,7 +292,9 @@ fn last_byte(start: i32, length: i32, intel: bool) -> i32 {
 /// The value of a signal in one frame. `None` if the frame is too short or a
 /// multiplexed signal is not in this frame.
 pub fn decode_can_signal(signal: &CanSignal, frame: &[u8]) -> Option<f64> {
-    if signal.length <= 0 {
+    // The parser accepts a start below 512 only; a signal built by hand
+    // with a larger start would overflow the bit position arithmetic.
+    if !(0..512).contains(&signal.start) || !(1..=64).contains(&signal.length) {
         return None;
     }
     let size = frame.len() as i64;
@@ -296,10 +305,90 @@ pub fn decode_can_signal(signal: &CanSignal, frame: &[u8]) -> Option<f64> {
         return None;
     }
     let raw = can_bits(frame, signal.start, signal.length, signal.intel);
-    let mut number = raw as f64;
-    if signal.is_signed && signal.length < 64 && (raw >> (signal.length - 1)) & 1 != 0 {
-        number = (raw as i64 - (1i64 << signal.length)) as f64;
-    }
+    let number = if signal.is_signed {
+        let shift = 64 - signal.length as u32;
+        ((raw << shift) as i64 >> shift) as f64
+    } else {
+        raw as f64
+    };
     let value = number * signal.factor + signal.offset;
     value.is_finite().then_some(value)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn signal(start: i32, length: i32, intel: bool, is_signed: bool) -> CanSignal {
+        CanSignal {
+            start,
+            length,
+            intel,
+            is_signed,
+            factor: 1.0,
+            offset: 0.0,
+            conditions: [None, None],
+        }
+    }
+
+    #[test]
+    fn decode_signed_63_and_64_bit_signals_without_overflow() {
+        // Signed 63-bit negative value (-1 in two's complement: 63 one-bits).
+        let frame63 = [0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F];
+        assert_eq!(
+            decode_can_signal(&signal(0, 63, true, true), &frame63),
+            Some(-1.0)
+        );
+
+        // Signed 63-bit minimum value (-2^62).
+        let frame63_min = [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x40];
+        assert_eq!(
+            decode_can_signal(&signal(0, 63, true, true), &frame63_min),
+            Some(-((1i64 << 62) as f64))
+        );
+
+        // Signed 64-bit negative value (-1 = 0xFFFF_FFFF_FFFF_FFFF).
+        let frame64 = [0xFF; 8];
+        assert_eq!(
+            decode_can_signal(&signal(0, 64, true, true), &frame64),
+            Some(-1.0)
+        );
+
+        // Signed 64-bit negative value (-42).
+        let frame64_neg = (-42i64).to_le_bytes();
+        assert_eq!(
+            decode_can_signal(&signal(0, 64, true, true), &frame64_neg),
+            Some(-42.0)
+        );
+    }
+
+    #[test]
+    fn decode_rejects_out_of_range_start_and_length() {
+        let frame = [0u8; 8];
+        assert_eq!(decode_can_signal(&signal(-1, 8, true, false), &frame), None);
+        assert_eq!(decode_can_signal(&signal(0, 0, true, false), &frame), None);
+        assert_eq!(decode_can_signal(&signal(0, 65, true, true), &frame), None);
+        // A start the parser would refuse must not overflow either.
+        assert_eq!(
+            decode_can_signal(&signal(512, 8, true, false), &frame),
+            None
+        );
+        assert_eq!(
+            decode_can_signal(&signal(i32::MAX, 8, true, true), &frame),
+            None
+        );
+        assert_eq!(
+            decode_can_signal(&signal(i32::MAX, 8, false, true), &frame),
+            None
+        );
+        let mut multiplexed = signal(0, 8, true, false);
+        multiplexed.conditions[0] = Some(CanCondition {
+            start: i32::MAX,
+            length: 8,
+            intel: true,
+            first: 0,
+            last: 5,
+        });
+        assert_eq!(decode_can_signal(&multiplexed, &frame), None);
+    }
 }
