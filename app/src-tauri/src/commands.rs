@@ -501,20 +501,32 @@ fn new_file_in(dir: &Path, suggested: &str) -> PathBuf {
     }
 }
 
-/// `suggested` in `dir`, or with " 2", " 3" and so on before the extension
-/// when there is such a file already.
+/// A suggested name as one file name: path separators, ':' and control
+/// characters become '_', and an empty name, "." or ".." becomes "file".
 #[cfg(any(mobile, test))]
-fn free_name(dir: &Path, suggested: &str) -> PathBuf {
+fn sanitize_file_name(suggested: &str) -> String {
     let name: String = suggested
         .chars()
         .map(|c| {
-            if matches!(c, '/' | '\\' | ':') {
+            if matches!(c, '/' | '\\' | ':') || c.is_control() {
                 '_'
             } else {
                 c
             }
         })
         .collect();
+    if name.is_empty() || name == "." || name == ".." {
+        "file".to_string()
+    } else {
+        name
+    }
+}
+
+/// `suggested` in `dir`, or with " 2", " 3" and so on before the extension
+/// when there is such a file already.
+#[cfg(any(mobile, test))]
+fn free_name(dir: &Path, suggested: &str) -> PathBuf {
+    let name = sanitize_file_name(suggested);
     let first = dir.join(&name);
     let stem = first.file_stem().unwrap_or_default().to_string_lossy();
     let extension = first.extension().map(|e| e.to_string_lossy());
@@ -556,11 +568,7 @@ static PENDING_SAVES: std::sync::Mutex<Vec<(PathBuf, String)>> = std::sync::Mute
 fn android_cache(app: &AppHandle, name: &str) -> Option<PathBuf> {
     let dir = app.path().app_cache_dir().ok()?.join("files");
     std::fs::create_dir_all(&dir).ok()?;
-    let name: String = name
-        .chars()
-        .map(|c| if c == '/' || c == '\\' { '_' } else { c })
-        .collect();
-    Some(dir.join(if name.is_empty() { "file".into() } else { name }))
+    Some(dir.join(sanitize_file_name(name)))
 }
 
 #[cfg(target_os = "android")]
@@ -2196,6 +2204,61 @@ mod free_name_tests {
         assert_eq!(
             new_file_in(&dir, "caruspex.log"),
             dir.join("caruspex 2.log")
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod file_name_tests {
+    use super::{free_name, sanitize_file_name};
+    use std::path::{Component, Path, PathBuf};
+
+    /// The path is `dir` plus exactly one normal component.
+    fn is_one_name_in(dir: &Path, path: &Path) -> bool {
+        let Ok(rest) = path.strip_prefix(dir) else {
+            return false;
+        };
+        let mut parts = rest.components();
+        matches!(parts.next(), Some(Component::Normal(_))) && parts.next().is_none()
+    }
+
+    #[test]
+    fn sanitize_file_name_makes_one_plain_name() {
+        assert_eq!(sanitize_file_name(""), "file");
+        assert_eq!(sanitize_file_name("."), "file");
+        assert_eq!(sanitize_file_name(".."), "file");
+        assert_eq!(sanitize_file_name("../secret.txt"), ".._secret.txt");
+        assert_eq!(sanitize_file_name("a/b\\c:d\0e"), "a_b_c_d_e");
+        assert_eq!(sanitize_file_name("report.pdf"), "report.pdf");
+        assert_eq!(sanitize_file_name(".hidden"), ".hidden");
+        assert_eq!(sanitize_file_name("..."), "...");
+    }
+
+    #[test]
+    fn free_name_stays_one_file_in_an_existing_directory() {
+        // The directory exists, as it does when files are saved, so its
+        // parent ".." exists too.
+        // Not the system temp folder: the build folder of this crate.
+        let dir: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(format!("caruspex-file-name-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for bad in ["", ".", "..", "../escape.html", "sub/file.html", "..\\x"] {
+            let path = free_name(&dir, bad);
+            assert!(is_one_name_in(&dir, &path), "{bad:?} gave {path:?}");
+            assert_eq!(
+                path.parent().unwrap().canonicalize().unwrap(),
+                dir.canonicalize().unwrap(),
+                "{bad:?} gave {path:?}"
+            );
+        }
+        assert_eq!(free_name(&dir, ".."), dir.join("file"));
+        assert_eq!(free_name(&dir, "."), dir.join("file"));
+        assert_eq!(free_name(&dir, ""), dir.join("file"));
+        assert_eq!(
+            free_name(&dir, "../escape.html"),
+            dir.join(".._escape.html")
         );
         std::fs::remove_dir_all(&dir).unwrap();
     }
