@@ -3184,3 +3184,27 @@ fn a_can_stick_on_a_truck_takes_part_at_the_rate_it_heard() {
         assert_eq!(took_part(&opened), [bus * 1000], "{opened:?}");
     }
 }
+
+#[test]
+fn clearing_custom_only_poll_stops_the_timer_and_reports_stopped() {
+    let (mut worker, sink) = demo_worker();
+    let _ = sink.take();
+    worker.handle(Job::StartLive(Vec::new()));
+    worker.handle(Job::StartCustomPoll(vec![1000]));
+    assert!(
+        worker.measuring(),
+        "custom-only polling should start the timer"
+    );
+
+    let _ = sink.take();
+    worker.handle(Job::StartCustomPoll(Vec::new()));
+    assert!(
+        !worker.measuring(),
+        "clearing custom keys with no standard PIDs must stop the timer"
+    );
+    let states = Collect::named(&sink.take(), "live_state");
+    assert!(
+        states.iter().any(|s| s["running"] == false),
+        "expected live_state running=false, got {states:?}"
+    );
+}

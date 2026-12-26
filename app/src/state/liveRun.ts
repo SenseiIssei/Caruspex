@@ -75,10 +75,11 @@ async function apply(): Promise<void> {
   const custom = [...new Set(read.flatMap((w) => w.custom))];
   const pids = [...new Set(read.flatMap((w) => w.pids))];
   // Beside a timed run the backend does not look for new fault codes either.
-  const start = call("start_live", { pids, timing: alone.length > 0, run });
+  // start_live clears custom_poll_keys on the worker, so it must finish before
+  // start_custom_poll installs the new custom keys.
+  await call("start_live", { pids, timing: alone.length > 0, run });
   // Always sent: an empty list ends the values of a page that stopped.
-  const more = call("start_custom_poll", { keys: custom });
-  await Promise.all([start, more]);
+  await call("start_custom_poll", { keys: custom });
 }
 
 export function startLive(user: LiveUser, pids: readonly number[], more: { custom?: readonly number[]; alone?: boolean } = {}): Promise<void> {
@@ -88,8 +89,12 @@ export function startLive(user: LiveUser, pids: readonly number[], more: { custo
 
 // Other values for a page whose measurement runs or waits for the link.
 export async function changeLive(user: LiveUser, pids: readonly number[]): Promise<void> {
-  if (waiting[user]) waiting[user] = { ...waiting[user], pids };
-  else if (wants.get()[user]) await startLive(user, pids);
+  if (waiting[user]) {
+    waiting[user] = { ...waiting[user], pids };
+  } else {
+    const current = wants.get()[user];
+    if (current) await startLive(user, pids, { custom: current.custom, alone: current.alone });
+  }
 }
 
 export async function stopLive(user: LiveUser): Promise<void> {
