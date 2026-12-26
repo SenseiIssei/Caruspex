@@ -429,10 +429,8 @@ pub struct Worker {
     /// The app is on the screen (worker/reconnect.rs). True until the
     /// interface says otherwise.
     foreground: bool,
-    /// The background times of a quiet car (shorter in tests).
-    background_quiet: reconnect::BackgroundTimes,
-    /// Since when the car is quiet while the app is in the background.
-    background_quiet_since: Option<Instant>,
+    /// How fast a quiet car slows down and when it is left alone (shorter in tests).
+    quiet_times: reconnect::QuietTimes,
     /// Such a try is running; see `WorkerHandle::send`.
     trying: Arc<Mutex<bool>>,
     coming_back: bool,
@@ -534,8 +532,7 @@ impl Worker {
             car_quiet_after: reconnect::CAR_QUIET_AFTER,
             quiet_probe_ms: reconnect::QUIET_PROBE_MS,
             foreground: true,
-            background_quiet: reconnect::BackgroundTimes::default(),
-            background_quiet_since: None,
+            quiet_times: reconnect::QuietTimes::default(),
             trying: Arc::new(Mutex::new(false)),
             coming_back: false,
             protocol_order: String::new(),
@@ -751,7 +748,7 @@ impl Worker {
     /// values, basic settings.
     #[cfg(any(mobile, test))]
     fn measuring(&self) -> bool {
-        self.poll_timer.active || self.basic_setting_timer.active
+        (self.poll_timer.active && !self.car_is_quiet()) || self.basic_setting_timer.active
     }
 
     /// The phone's screen stays on while something is measured. Only a

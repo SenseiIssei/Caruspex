@@ -106,7 +106,7 @@ impl Worker {
     }
 
     fn read_tick(&mut self) {
-        if self.stop_quiet_in_background() {
+        if self.stop_quiet_car() {
             return;
         }
         // Quiet: one probe, and no look for new fault codes beside it.

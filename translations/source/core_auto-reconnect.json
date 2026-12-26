@@ -16,8 +16,8 @@
  },
  {
   "id": "c-auto-reconnect-4",
-  "de": "Das Auto antwortet seit %1 Minuten nicht, und Caruspex ist im Hintergrund. Die Verbindung wird geschlossen, damit Adapter und Telefon schlafen können. Zum Weiterlesen von Hand verbinden.",
-  "en": "The car has not answered for %1 minutes, and Caruspex is in the background. The connection is closed so that the adapter and the phone can sleep. Connect by hand to go on."
+  "de": "Das Auto antwortet seit %1 Minuten nicht. Die Verbindung wird geschlossen, damit Adapter und Telefon schlafen können. Zum Weiterlesen von Hand verbinden.",
+  "en": "The car has not answered for %1 minutes. The connection is closed so that the adapter and the phone can sleep. Connect by hand to go on."
  },
  {
   "id": "c-auto-reconnect-5",
@@ -38,5 +38,10 @@
   "id": "c-auto-reconnect-8",
   "de": "Torque ist auf diesem Telefon installiert und hat den Adapter vielleicht noch offen. Ein klassischer Bluetooth-Adapter spricht nur mit einer App oder einem Gerät gleichzeitig. Torque trennen oder ganz schließen und dann noch einmal verbinden.",
   "en": "Torque is installed on this phone and may still have the adapter open. A classic Bluetooth adapter talks to one app or device at a time. Disconnect or fully close Torque, then connect again."
+ },
+ {
+  "id": "c-auto-reconnect-9",
+  "de": "Das Auto antwortet seit %1 Minuten nicht. Caruspex hört auf, weiter zu versuchen, damit Adapter und Telefon schlafen können. Zum Weiterlesen von Hand verbinden.",
+  "en": "The car has not answered for %1 minutes. Caruspex stops trying so that the adapter and the phone can sleep. Connect by hand to go on."
  }
 ]

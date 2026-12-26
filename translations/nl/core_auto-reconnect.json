@@ -2,9 +2,10 @@
  "c-auto-reconnect-1": "De adapter is nog niet terug. Caruspex blijft het proberen, elke %1 seconden, tot hij terug is of iemand met de hand verbinding maakt.",
  "c-auto-reconnect-2": "De adapter is er, maar de auto antwoordt niet. Staat het contact uit? Caruspex blijft het proberen tot de auto weer antwoordt.",
  "c-auto-reconnect-3": "De auto antwoordt weer.",
- "c-auto-reconnect-4": "De auto antwoordt al %1 minuten niet en Caruspex draait op de achtergrond. De verbinding wordt gesloten, zodat de adapter en de telefoon kunnen slapen. Maak met de hand verbinding om verder te gaan.",
+ "c-auto-reconnect-4": "De auto antwoordt al %1 minuten niet. De verbinding wordt gesloten zodat de adapter en de telefoon kunnen slapen. Maak handmatig verbinding om door te gaan.",
  "c-auto-reconnect-5": "De auto antwoordt niet meer. Staat het contact uit? Caruspex vraagt alleen nog af en toe, tot de auto weer antwoordt.",
  "c-auto-reconnect-6": "Andere OBD-app",
  "c-auto-reconnect-7": "Een andere OBD-app op deze telefoon, zoals Torque, heeft de adapter misschien nog open. Een klassieke Bluetooth-adapter praat maar met één app of één apparaat tegelijk. Verbreek de verbinding van de andere app of sluit hem helemaal af en maak dan opnieuw verbinding.",
- "c-auto-reconnect-8": "Torque is op deze telefoon geïnstalleerd en heeft de adapter misschien nog open. Een klassieke Bluetooth-adapter praat maar met één app of één apparaat tegelijk. Verbreek de verbinding van Torque of sluit het helemaal af en maak dan opnieuw verbinding."
+ "c-auto-reconnect-8": "Torque is op deze telefoon geïnstalleerd en heeft de adapter misschien nog open. Een klassieke Bluetooth-adapter praat maar met één app of één apparaat tegelijk. Verbreek de verbinding van Torque of sluit het helemaal af en maak dan opnieuw verbinding.",
+ "c-auto-reconnect-9": "De auto antwoordt al %1 minuten niet. Caruspex stopt met proberen zodat de adapter en de telefoon kunnen slapen. Maak handmatig verbinding om door te gaan."
 }

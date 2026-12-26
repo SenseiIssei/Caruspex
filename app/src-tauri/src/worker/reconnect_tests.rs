@@ -544,6 +544,7 @@ fn live_from_switched_car(
     let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
     worker.car_quiet_after = Duration::from_millis(700);
     worker.quiet_probe_ms = PROBE_PAUSE.as_millis() as u64;
+    worker.quiet_times.longest_ms = worker.quiet_probe_ms;
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(everything_read(&sink));
@@ -672,18 +673,20 @@ fn in_the_background_no_new_connection_is_looked_for_until_the_screen_is_back() 
     drop(adapter);
 }
 
-/// Shortened background times of the tests.
-fn short_background(worker: &mut Worker) {
+/// Shortened quiet-car times of the tests.
+fn short_quiet(worker: &mut Worker) {
     worker.car_quiet_after = Duration::from_millis(500);
     worker.quiet_probe_ms = 200;
-    worker.background_quiet = reconnect::BackgroundTimes {
+    worker.quiet_times = reconnect::QuietTimes {
         ramp: Duration::from_millis(2000),
         longest_ms: 1000,
         stop_after: Duration::from_millis(4000),
     };
 }
 
-const STOPPED_IN_BACKGROUND: &str = "Caruspex ist im Hintergrund";
+const STOPPED_QUIET: &str =
+    "Die Verbindung wird geschlossen, damit Adapter und Telefon schlafen können";
+const STOPPED_WAITING_FOR_CAR: &str = "Caruspex hört auf, weiter zu versuchen";
 
 #[test]
 fn a_quiet_car_in_the_background_is_asked_less_and_less_and_then_left_alone() {
@@ -693,7 +696,7 @@ fn a_quiet_car_in_the_background_is_asked_less_and_less_and_then_left_alone() {
         Box::new(SwitchedCar::new(&switch, false)) as Box<dyn Transport>
     });
     let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
-    short_background(&mut worker);
+    short_quiet(&mut worker);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(everything_read(&sink));
@@ -717,7 +720,7 @@ fn a_quiet_car_in_the_background_is_asked_less_and_less_and_then_left_alone() {
 
     // After the cutoff the connection is closed, and nothing tries again.
     // The log line comes before "closed", which may already be among them.
-    let mut seen = wait_for_log(&sink, STOPPED_IN_BACKGROUND);
+    let mut seen = wait_for_log(&sink, STOPPED_QUIET);
     if Collect::named(&seen, "closed").is_empty() {
         assert!(wait_for(&sink, "closed", 1, PATIENCE));
     }
@@ -738,37 +741,115 @@ fn a_quiet_car_in_the_background_is_asked_less_and_less_and_then_left_alone() {
     drop(adapter);
 }
 
+/// A quiet car on screen also slows down, lets the screen turn off, and
+/// closes the connection after the cutoff.
 #[test]
-fn back_on_the_screen_before_the_cutoff_a_quiet_car_is_probed_as_in_the_foreground() {
+fn a_quiet_car_in_the_foreground_slows_down_and_stops() {
     let ignition_off = Arc::new(AtomicBool::new(false));
     let switch = ignition_off.clone();
     let adapter = Adapter::in_front_of(0, move || {
         Box::new(SwitchedCar::new(&switch, false)) as Box<dyn Transport>
     });
     let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
-    short_background(&mut worker);
+    short_quiet(&mut worker);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(everything_read(&sink));
     handle.send(Job::StartLive(vec![0x0C, 0x0D, 0x05]));
     assert!(wait_for(&sink, "live_values", 3, PATIENCE));
-    handle.send(Job::SetForeground(false));
     ignition_off.store(true, Ordering::SeqCst);
     wait_for_log(&sink, CAR_QUIET);
-    std::thread::sleep(Duration::from_millis(2200));
-    handle.send(Job::SetForeground(true));
+
+    // Early: probes near the short pause; later: fewer probes.
+    sink.take();
+    std::thread::sleep(Duration::from_millis(1000));
+    let early = requests(&sink.take()).len();
+    std::thread::sleep(Duration::from_millis(1200));
+    sink.take();
+    std::thread::sleep(Duration::from_millis(1000));
+    let later = requests(&sink.take()).len();
+    assert!(early >= 2, "{early} probes early");
+    assert!(later < early, "{later} probes later, {early} early");
+
+    // After the cutoff the connection is closed, without reconnect tries.
+    let mut seen = wait_for_log(&sink, STOPPED_QUIET);
+    if Collect::named(&seen, "closed").is_empty() {
+        assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    }
+    std::thread::sleep(Duration::from_millis(500));
+    seen.extend(sink.take());
+    let closed = Collect::named(&seen, "closed");
+    assert_eq!(closed.len(), 1, "{seen:?}");
+    assert!(closed[0]["lost"].is_null(), "{closed:?}");
+    assert_eq!(logged(&seen, "Verbindungsversuch"), 0);
+    assert!(handle.shutdown(Duration::from_secs(5)));
+    drop(adapter);
+}
+
+/// While the car is quiet the screen is allowed to turn off; when the car
+/// answers again it counts as measuring again.
+#[test]
+fn measuring_stops_while_the_car_is_quiet_so_the_screen_can_sleep() {
+    let (mut worker, _sink) = worker_with_pauses(&ENOUGH_TRIES);
+    worker.handle(Job::OpenDemo);
+    worker.car_quiet_after = Duration::ZERO;
+    worker.handle(Job::StartLive(vec![0x0C]));
+    assert!(worker.measuring());
+    worker.note_car_answers(1, true);
+    assert!(worker.measuring());
+    worker.note_car_answers(0, true);
+    assert!(worker.car_is_quiet());
+    assert!(!worker.measuring(), "quiet car must let the screen sleep");
+    worker.note_car_answers(1, true);
+    assert!(!worker.car_is_quiet());
+    assert!(
+        worker.measuring(),
+        "answering again resumes keeping screen on"
+    );
+}
+
+/// While reconnecting to an adapter whose car does not answer, the pause
+/// grows and the tries stop after the cutoff.
+#[test]
+fn waiting_for_a_quiet_car_during_reconnect_slows_down_and_stops() {
+    let ignition_off = Arc::new(AtomicBool::new(false));
+    let switch = ignition_off.clone();
+    let adapter = Adapter::in_front_of(0, move || {
+        Box::new(SwitchedCar::new(&switch, false)) as Box<dyn Transport>
+    });
+    let (mut worker, sink) = worker_with_pauses(&[40, 40, 40]);
+    worker.ecu_wait_ms = 120;
+    worker.quiet_times = reconnect::QuietTimes {
+        ramp: Duration::from_millis(800),
+        longest_ms: 600,
+        stop_after: Duration::from_millis(1800),
+    };
+    let handle = start(worker);
+    handle.send(over_wifi(adapter.port));
+    assert!(everything_read(&sink));
     sink.take();
 
-    // Longer than the cutoff, still connected and probed at the short pause.
-    std::thread::sleep(Duration::from_millis(4500));
-    let seen = sink.take();
-    assert!(Collect::named(&seen, "closed").is_empty(), "{seen:?}");
-    assert_eq!(logged(&seen, STOPPED_IN_BACKGROUND), 0);
-    let probes = requests(&seen).len();
-    assert!(probes >= 12, "{probes} probes in 4.5 s at 200 ms");
+    // Adapter drops and comes back with the ignition off.
+    let port = adapter.leaves();
+    assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    ignition_off.store(true, Ordering::SeqCst);
+    let switch = ignition_off.clone();
+    let adapter = Adapter::in_front_of(port, move || {
+        Box::new(SwitchedCar::new(&switch, false)) as Box<dyn Transport>
+    });
+    wait_for_log(&sink, "Der Adapter ist da, aber das Auto antwortet nicht");
 
+    let mut seen = Vec::new();
+    assert!(
+        wait_for_log_quietly(&sink, STOPPED_WAITING_FOR_CAR, &mut seen),
+        "reconnect did not stop waiting for quiet car:\n{}",
+        log_texts(&seen).join("\n")
+    );
+    // After stopping, turning the ignition on does not reconnect by itself.
+    sink.take();
     ignition_off.store(false, Ordering::SeqCst);
-    wait_for_log(&sink, CAR_ANSWERS);
+    std::thread::sleep(Duration::from_millis(500));
+    assert!(Collect::named(&sink.take(), "connected").is_empty());
     assert!(handle.shutdown(Duration::from_secs(5)));
     drop(adapter);
 }
@@ -805,7 +886,7 @@ fn a_failed_extended_session_value_does_not_keep_the_car_awake() {
         Box::new(SwitchedCar::new(&switch, false)) as Box<dyn Transport>
     });
     let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
-    short_background(&mut worker);
+    short_quiet(&mut worker);
     worker.apply_settings(AppSettings {
         pro_mode: true,
         ..AppSettings::default()
@@ -831,7 +912,7 @@ fn a_failed_extended_session_value_does_not_keep_the_car_awake() {
         "{rows:?}"
     );
 
-    if !wait_for_log_quietly(&sink, STOPPED_IN_BACKGROUND, &mut seen) {
+    if !wait_for_log_quietly(&sink, STOPPED_QUIET, &mut seen) {
         panic!(
             "the quiet car in the background was not left alone:\n{}",
             log_texts(&seen).join("\n")
@@ -870,7 +951,7 @@ fn a_quiet_car_in_the_background_is_left_alone_also_without_the_measurement() {
         Box::new(SwitchedCar::new(&switch, false)) as Box<dyn Transport>
     });
     let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
-    short_background(&mut worker);
+    short_quiet(&mut worker);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(everything_read(&sink));
@@ -884,7 +965,7 @@ fn a_quiet_car_in_the_background_is_left_alone_also_without_the_measurement() {
 
     let mut seen = Vec::new();
     assert!(
-        wait_for_log_quietly(&sink, STOPPED_IN_BACKGROUND, &mut seen),
+        wait_for_log_quietly(&sink, STOPPED_QUIET, &mut seen),
         "not closed after the cutoff:\n{}",
         log_texts(&seen).join("\n")
     );

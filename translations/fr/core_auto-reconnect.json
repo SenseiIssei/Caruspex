@@ -2,9 +2,10 @@
  "c-auto-reconnect-1": "L'adaptateur n'est pas encore revenu. Caruspex continue d'essayer, toutes les %1 secondes, jusqu'à ce qu'il revienne ou que quelqu'un se connecte à la main.",
  "c-auto-reconnect-2": "L'adaptateur est là, mais la voiture ne répond pas. Le contact est-il coupé ? Caruspex continue d'essayer jusqu'à ce que la voiture réponde de nouveau.",
  "c-auto-reconnect-3": "La voiture répond de nouveau.",
- "c-auto-reconnect-4": "La voiture ne répond pas depuis %1 minutes et Caruspex est en arrière-plan. La connexion est fermée pour que l'adaptateur et le téléphone puissent dormir. Reconnecte-toi à la main pour continuer.",
+ "c-auto-reconnect-4": "La voiture ne répond plus depuis %1 minutes. La connexion est fermée pour que l'adaptateur et le téléphone puissent se mettre en veille. Connectez-vous manuellement pour continuer.",
  "c-auto-reconnect-5": "La voiture ne répond plus. Le contact est-il coupé ? Caruspex ne demande plus que de temps en temps, jusqu'à ce que la voiture réponde de nouveau.",
  "c-auto-reconnect-6": "Autre application OBD",
  "c-auto-reconnect-7": "Une autre application OBD sur ce téléphone, comme Torque, a peut-être encore l'adaptateur ouvert. Un adaptateur Bluetooth classique ne communique qu'avec une seule application ou un seul appareil à la fois. Déconnecte ou ferme complètement l'autre application, puis reconnecte-toi.",
- "c-auto-reconnect-8": "Torque est installé sur ce téléphone et a peut-être encore l'adaptateur ouvert. Un adaptateur Bluetooth classique ne communique qu'avec une seule application ou un seul appareil à la fois. Déconnecte ou ferme complètement Torque, puis reconnecte-toi."
+ "c-auto-reconnect-8": "Torque est installé sur ce téléphone et a peut-être encore l'adaptateur ouvert. Un adaptateur Bluetooth classique ne communique qu'avec une seule application ou un seul appareil à la fois. Déconnecte ou ferme complètement Torque, puis reconnecte-toi.",
+ "c-auto-reconnect-9": "La voiture ne répond plus depuis %1 minutes. Caruspex arrête d'essayer pour que l'adaptateur et le téléphone puissent se mettre en veille. Connectez-vous manuellement pour continuer."
 }

@@ -168,9 +168,9 @@ impl Worker {
 
     /// The look at an idle connection.
     pub(super) fn link_tick(&mut self) {
-        // Also while no measurement runs: a car that stayed quiet in the
-        // background long enough is left alone.
-        if self.stop_quiet_in_background() {
+        // Also while no measurement runs: a car that stayed quiet long
+        // enough is left alone.
+        if self.stop_quiet_car() {
             return;
         }
         if self.link_gone() {
