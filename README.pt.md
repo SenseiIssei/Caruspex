@@ -562,6 +562,21 @@ O modo 04 do OBD apaga a memória de falhas, o quadro congelado e os monitores d
 carro será reprovado em um teste de emissões até concluir vários ciclos de condução completos, e um código cuja causa
 ainda existe voltará depois de um trajeto curto. Apagar não é consertar.
 
+<!-- people -->
+## Colaboradores
+
+Código, dados e traduções de:
+
+<a href="https://github.com/SenseiIssei"><img src="https://github.com/SenseiIssei.png?size=96" width="48" height="48" alt="SenseiIssei" title="SenseiIssei"></a>
+<a href="https://github.com/lkusinski"><img src="https://github.com/lkusinski.png?size=96" width="48" height="48" alt="lkusinski" title="lkusinski"></a>
+<a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
+<a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
+
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477)
+
+Relatos de carros e computadores reais que levaram a uma correção: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+<!-- /people -->
+
 <!-- legal -->
 ## Segurança e responsabilidade
 

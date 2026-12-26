@@ -1104,47 +1104,31 @@ fn a_quiet_car_in_the_background_is_left_alone_also_without_the_measurement() {
 }
 
 /// A loose plug that connects and drops again within 60 seconds keeps its
-/// try count so the pauses grow instead of cycling every 2 seconds.
+/// try count so the pauses grow instead of cycling every 2 seconds. The log
+/// names the pause in full seconds; a clock here would also measure how
+/// busy the computer is.
 #[test]
 fn a_loose_plug_keeps_its_try_count_within_a_minute() {
-    let adapter = Adapter::in_range(0);
-    let (worker, sink) = worker_with_pauses(&[40, 200, 400]);
+    let mut adapter = Adapter::in_range(0);
+    let (worker, sink) = worker_with_pauses(&[900, 1900, 2900]);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(everything_read(&sink));
     sink.take();
 
-    // First drop: waits the first pause (40 ms).
-    let port = adapter.leaves();
-    assert!(wait_for(&sink, "closed", 1, PATIENCE));
-    let adapter = Adapter::in_range(port);
-    comes(&sink, "connected");
-    sink.take();
-
-    // Drops again within 60 s: carries try count 1 (200 ms pause).
-    let port = adapter.leaves();
-    assert!(wait_for(&sink, "closed", 1, PATIENCE));
-    let dropped = Instant::now();
-    let adapter = Adapter::in_range(port);
-    comes(&sink, "connected");
-    assert!(
-        dropped.elapsed() >= Duration::from_millis(160),
-        "second drop should wait the second pause, took {:?}",
-        dropped.elapsed()
-    );
-    sink.take();
-
-    // Drops again within 60 s: carries try count 2 (400 ms pause).
-    let port = adapter.leaves();
-    assert!(wait_for(&sink, "closed", 1, PATIENCE));
-    let dropped = Instant::now();
-    let adapter = Adapter::in_range(port);
-    comes(&sink, "connected");
-    assert!(
-        dropped.elapsed() >= Duration::from_millis(340),
-        "third drop should wait the third pause, took {:?}",
-        dropped.elapsed()
-    );
+    for seconds in 1..=3 {
+        let port = adapter.leaves();
+        let mut seen = Vec::new();
+        let planned = format!("Neuer Verbindungsversuch in {seconds} Sekunden.");
+        assert!(
+            wait_for_log_quietly(&sink, &planned, &mut seen),
+            "drop {seconds}: {:?}",
+            log_texts(&seen)
+        );
+        adapter = Adapter::in_range(port);
+        comes(&sink, "connected");
+        sink.take();
+    }
     assert!(handle.shutdown(Duration::from_secs(5)));
     drop(adapter);
 }

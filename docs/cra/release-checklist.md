@@ -25,6 +25,7 @@ stay true. The CI does most of it; this list is what remains for a person.
 8. **Security fix in it?** The advisory is ready, the change list names it, and the advisory goes public together
    with the release.
 9. **The status lines** in this folder name a recent version, after reading the documents again.
+10. **Somebody new took part?** Add the name to `CONTRIBUTORS` or `REPORTERS` in `tools/readme_languages.py` and run it.
 
 ## After the tag
 

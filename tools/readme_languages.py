@@ -29,7 +29,12 @@
 8. Where to write with a question or a problem, between <!-- ask --> and
    <!-- /ask --> below the pointer to CONTRIBUTING.md.
 
-The texts of 2 to 8 are in tools/readme_blocks.json, one entry per language.
+9. Everybody who took part, between <!-- people --> and <!-- /people -->
+   above the legal part. The names are here (CONTRIBUTORS, REPORTERS) and not
+   taken from GitHub: it counts a commit for the account that owns the mail
+   address in it, which is not always the person who did the work.
+
+The texts of 2 to 9 are in tools/readme_blocks.json, one entry per language.
 The English README.md is the reference, the other files are translations of it.
 """
 
@@ -72,6 +77,10 @@ DOCS_URL = SITE_URL + "/index.html"
 FORM_URL = "https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml"
 # Empty as long as nobody sponsors.
 SPONSORS = "[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)"
+# GitHub names in the order of their first commit.
+CONTRIBUTORS = ["SenseiIssei", "lkusinski", "davidelang", "a0548499477"]
+# Whose report led to a fix, in the order of the issues.
+REPORTERS = ["harrifi", "FranzBranntvino", "rb9b45n62s-spec", "San0M", "tolgakurtuluss", "matt2005"]
 # Caruspex Web and the fault code database (docs/site/dtc_build.py), in the reader's language.
 WEB_URL = "https://senseiissei.github.io/Caruspex/web/index.html?lang={code}"
 DTC_URL = "https://senseiissei.github.io/Caruspex/{code}/dtc/index.html"
@@ -124,6 +133,16 @@ def tested_text(texts: dict) -> str:
     return texts["tested"].replace("{table}", tested.table(texts["tested_words"])).replace("{form}", FORM_URL)
 
 
+def people_text(text: str) -> str:
+    faces = "\n".join(
+        f'<a href="https://github.com/{n}"><img src="https://github.com/{n}.png?size=96" width="48" height="48" alt="{n}" title="{n}"></a>'
+        for n in CONTRIBUTORS
+    )
+    names = " · ".join(f"[{n}](https://github.com/{n})" for n in CONTRIBUTORS)
+    reports = ", ".join(f"[{n}](https://github.com/{n})" for n in REPORTERS)
+    return text.replace("{code}", faces + "\n\n" + names).replace("{reports}", reports)
+
+
 def main() -> int:
     check = "--check" in sys.argv
     blocks = json.load(open(os.path.join(ROOT, "tools", "readme_blocks.json"), encoding="utf-8"))
@@ -159,6 +178,7 @@ def main() -> int:
         new = set_block(new, "help", help_text, before=texts["before"])
         # Where to write with a question, near the top.
         new = set_block(new, "ask", texts["ask"], after="<!-- /contrib -->")
+        new = set_block(new, "people", people_text(texts["people"]), before="<!-- legal -->")
         new = set_tail(new, "legal", texts["legal"], texts["legal_from"])
         if new != text:
             stale.append(file_of(code))

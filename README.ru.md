@@ -562,6 +562,21 @@ python tools/gen_vehicles.py
 автомобиль не пройдёт проверку выбросов, пока не выполнит несколько полных циклов движения, а код, причина которого
 всё ещё есть, вернётся после короткой поездки. Стирание не является ремонтом.
 
+<!-- people -->
+## Участники
+
+Код, данные и переводы:
+
+<a href="https://github.com/SenseiIssei"><img src="https://github.com/SenseiIssei.png?size=96" width="48" height="48" alt="SenseiIssei" title="SenseiIssei"></a>
+<a href="https://github.com/lkusinski"><img src="https://github.com/lkusinski.png?size=96" width="48" height="48" alt="lkusinski" title="lkusinski"></a>
+<a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
+<a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
+
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477)
+
+Сообщения с реальных автомобилей и компьютеров, которые привели к исправлению: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+<!-- /people -->
+
 <!-- legal -->
 ## Безопасность и ответственность
 

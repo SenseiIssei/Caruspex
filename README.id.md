@@ -562,6 +562,21 @@ OBD mode 04 menghapus memori kesalahan, freeze frame, dan monitor kesiapan. Tepa
 mobil akan gagal uji emisi sampai menyelesaikan beberapa siklus berkendara penuh, dan kode yang penyebabnya
 masih ada akan muncul lagi setelah berkendara sebentar. Menghapus bukan memperbaiki.
 
+<!-- people -->
+## Kontributor
+
+Kode, data, dan terjemahan oleh:
+
+<a href="https://github.com/SenseiIssei"><img src="https://github.com/SenseiIssei.png?size=96" width="48" height="48" alt="SenseiIssei" title="SenseiIssei"></a>
+<a href="https://github.com/lkusinski"><img src="https://github.com/lkusinski.png?size=96" width="48" height="48" alt="lkusinski" title="lkusinski"></a>
+<a href="https://github.com/davidelang"><img src="https://github.com/davidelang.png?size=96" width="48" height="48" alt="davidelang" title="davidelang"></a>
+<a href="https://github.com/a0548499477"><img src="https://github.com/a0548499477.png?size=96" width="48" height="48" alt="a0548499477" title="a0548499477"></a>
+
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477)
+
+Laporan dari mobil dan komputer nyata yang menghasilkan perbaikan: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [matt2005](https://github.com/matt2005)
+<!-- /people -->
+
 <!-- legal -->
 ## Keselamatan dan tanggung jawab
 
