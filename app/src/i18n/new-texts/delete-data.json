@@ -19,7 +19,8 @@
    "zh": "删除所有数据",
    "ja": "すべてのデータを削除",
    "ko": "모든 데이터 삭제",
-   "id": "Hapus semua data"
+   "id": "Hapus semua data",
+   "he": "מחק את כל הנתונים"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "这会从此设备上删除车库（包括所有车辆及其历史）、设置以及问题报告、崩溃报告和测试报告。此操作无法撤销。",
    "ja": "この端末から、すべての車とその履歴を含むガレージ、設定、問題の報告、クラッシュレポート、テストレポートを削除します。元に戻すことはできません。",
    "ko": "이 기기에서 모든 차량과 기록이 담긴 차고, 설정, 문제 보고서, 충돌 보고서, 테스트 보고서를 삭제합니다. 되돌릴 수 없습니다.",
-   "id": "Ini menghapus dari perangkat ini garasi dengan semua mobil dan riwayatnya, pengaturan, serta laporan masalah, crash, dan pengujian. Tindakan ini tidak dapat dibatalkan."
+   "id": "Ini menghapus dari perangkat ini garasi dengan semua mobil dan riwayatnya, pengaturan, serta laporan masalah, crash, dan pengujian. Tindakan ini tidak dapat dibatalkan.",
+   "he": "פעולה זו מוחקת את המוסך עם כל המכוניות וההיסטוריה שלהן, ההגדרות ודוחות הבעיה, ההתרסקות והבדיקה במכשיר זה. אי אפשר לבטל את זה."
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "车辆本身不会有任何改变。",
    "ja": "車には何も変更を加えません。",
    "ko": "차량에는 아무 변화가 없습니다.",
-   "id": "Tidak ada yang berubah pada mobil."
+   "id": "Tidak ada yang berubah pada mobil.",
+   "he": "שום דבר לא משתנה ברכב."
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "如果想保留车库，请先在“车库”页面备份。你自己保存的文件会保留：报告、记录、日志和备份。",
    "ja": "ガレージを残したい場合は、先にガレージのページでバックアップしてください。自分で保存したファイル（レポート、記録、ログ、バックアップ）は残ります。",
    "ko": "차고를 보관하려면 먼저 차고 페이지에서 백업하세요. 직접 저장한 파일은 남습니다: 보고서, 기록, 로그, 백업.",
-   "id": "Jika ingin menyimpan garasi, cadangkan dulu di halaman Garasi. File yang Anda simpan sendiri tetap ada: laporan, rekaman, log, dan cadangan."
+   "id": "Jika ingin menyimpan garasi, cadangkan dulu di halaman Garasi. File yang Anda simpan sendiri tetap ada: laporan, rekaman, log, dan cadangan.",
+   "he": "כדי לשמור על המוסך, גבה אותו תחילה בדף המוסך. קבצים ששמרת בעצמך נשארים: דוחות, הקלטות, יומנים וגיבויים."
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "永久删除",
    "ja": "完全に削除",
    "ko": "영구 삭제",
-   "id": "Hapus permanen"
+   "id": "Hapus permanen",
+   "he": "מחק לצמיתות"
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "未能删除全部内容",
    "ja": "一部を削除できませんでした",
    "ko": "일부를 삭제하지 못했습니다",
-   "id": "Tidak semuanya dapat dihapus"
+   "id": "Tidak semuanya dapat dihapus",
+   "he": "לא הכל אפשר היה למחוק"
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "知道了",
    "ja": "わかりました",
    "ko": "확인",
-   "id": "Mengerti"
+   "id": "Mengerti",
+   "he": "הבנתי"
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "已保存的车库已损坏",
    "ja": "保存されていたガレージが破損していました",
    "ko": "저장된 차고가 손상되었습니다",
-   "id": "Garasi yang tersimpan rusak"
+   "id": "Garasi yang tersimpan rusak",
+   "he": "המוסך השמור ניזוק"
   }
  },
  {
@@ -203,7 +211,8 @@
    "zh": "Caruspex 无法完整读取，因此可能缺少一些车辆。如果有备份，请在本页顶部加载，车辆就会恢复。",
    "ja": "Caruspex はすべてを読み取れなかったため、車が欠けている可能性があります。バックアップがあれば、このページの上部から読み込むと車が元に戻ります。",
    "ko": "Caruspex가 전부 읽지 못해 일부 차량이 빠졌을 수 있습니다. 백업이 있으면 이 페이지 위쪽에서 불러오세요. 차량이 다시 나타납니다.",
-   "id": "Caruspex tidak dapat membaca semuanya, jadi mungkin ada mobil yang hilang. Jika punya cadangan, muat di bagian atas halaman ini dan mobil akan kembali."
+   "id": "Caruspex tidak dapat membaca semuanya, jadi mungkin ada mobil yang hilang. Jika punya cadangan, muat di bagian atas halaman ini dan mobil akan kembali.",
+   "he": "Caruspex לא הצליח לקרוא את כולו, אז ייתכן שחסרות מכוניות. אם יש לך גיבוי, טען אותו בחלק העליון של הדף הזה והמכוניות חזרו."
   }
  },
  {
@@ -226,7 +235,8 @@
    "zh": "旧文件仍在：",
    "ja": "元のファイルは残っています:",
    "ko": "이전 파일은 그대로 있습니다:",
-   "id": "File lama masih ada:"
+   "id": "File lama masih ada:",
+   "he": "הקובץ הישן עדיין שם:"
   }
  },
  {
@@ -249,7 +259,8 @@
    "zh": "已保存的设置已损坏",
    "ja": "保存されていた設定が破損していました",
    "ko": "저장된 설정이 손상되었습니다",
-   "id": "Pengaturan yang tersimpan rusak"
+   "id": "Pengaturan yang tersimpan rusak",
+   "he": "ההגדרות השמורות נפגעו"
   }
  },
  {
@@ -272,7 +283,8 @@
    "zh": "Caruspex 无法读取这些设置，现在使用默认值。请检查一遍设置，例如语言和外观。",
    "ja": "Caruspex は設定を読み取れなかったため、現在は初期設定を使っています。言語や外観など、設定を一度確認してください。",
    "ko": "Caruspex가 설정을 읽지 못해 지금은 기본값을 사용합니다. 언어와 모양 등 설정을 한 번 확인해 주세요.",
-   "id": "Caruspex tidak dapat membacanya dan sekarang memakai nilai bawaan. Periksa pengaturan sekali, misalnya bahasa dan tampilan."
+   "id": "Caruspex tidak dapat membacanya dan sekarang memakai nilai bawaan. Periksa pengaturan sekali, misalnya bahasa dan tampilan.",
+   "he": "Caruspex לא הצליח לקרוא אותם ועכשיו משתמש בברירות המחדל. אנא עיין בהגדרות פעם אחת, למשל שפה ומראה."
   }
  }
 ]

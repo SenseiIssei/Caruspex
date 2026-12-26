@@ -19,7 +19,8 @@
    "ja": "寸法はメーカー発表値、形状は車に似せたもの",
    "ko": "치수는 제조사 자료, 형태는 차량을 본뜸",
    "hi": "माप निर्माता से, आकार कार जैसा बनाया गया",
-   "id": "Ukuran dari pabrikan, bentuk meniru mobilnya"
+   "id": "Ukuran dari pabrikan, bentuk meniru mobilnya",
+   "he": "מידות מהיצרן, צורה בדגם של המכונית"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "出典：%1",
    "ko": "출처: %1",
    "hi": "स्रोत: %1",
-   "id": "Sumber: %1"
+   "id": "Sumber: %1",
+   "he": "מקור: %1"
   }
  }
 ]

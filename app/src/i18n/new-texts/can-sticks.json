@@ -19,7 +19,8 @@
    "ja": "CAN インターフェース",
    "ko": "CAN 인터페이스",
    "hi": "CAN इंटरफ़ेस",
-   "id": "Antarmuka CAN"
+   "id": "Antarmuka CAN",
+   "he": "ממשק CAN"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "Wi-Fi 経由の CAN インターフェース",
    "ko": "Wi-Fi CAN 인터페이스",
    "hi": "वाई-फ़ाई से CAN इंटरफ़ेस",
-   "id": "Antarmuka CAN lewat Wi-Fi"
+   "id": "Antarmuka CAN lewat Wi-Fi",
+   "he": "ממשק CAN דרך Wi-Fi"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "%1 の CAN アダプター",
    "ko": "%1의 CAN 어댑터",
    "hi": "%1 पर CAN अडैप्टर",
-   "id": "Stik CAN di %1"
+   "id": "Stik CAN di %1",
+   "he": "מתאם CAN ב-%1"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "Wi-Fi 経由の GVRET または SLCAN 対応ボード用(Macchina A0、ESP32RET)。先にボードの Wi-Fi に接続してください。多くは 192.168.4.1、ポート 23 です。",
    "ko": "Wi-Fi로 GVRET 또는 SLCAN을 쓰는 보드용(Macchina A0, ESP32RET). 먼저 보드의 Wi-Fi에 연결하세요. 대부분 192.168.4.1, 포트 23을 사용합니다.",
    "hi": "वाई-फ़ाई पर GVRET या SLCAN वाले बोर्ड के लिए (Macchina A0, ESP32RET)। पहले उनके वाई-फ़ाई से जुड़ें; ज़्यादातर 192.168.4.1, पोर्ट 23 इस्तेमाल करते हैं।",
-   "id": "Untuk papan dengan GVRET atau SLCAN lewat Wi-Fi (Macchina A0, ESP32RET). Sambungkan dulu ke Wi-Fi papan itu; kebanyakan memakai 192.168.4.1, port 23."
+   "id": "Untuk papan dengan GVRET atau SLCAN lewat Wi-Fi (Macchina A0, ESP32RET). Sambungkan dulu ke Wi-Fi papan itu; kebanyakan memakai 192.168.4.1, port 23.",
+   "he": "ללוחות עם GVRET או SLCAN דרך Wi-Fi‏ (Macchina A0, ESP32RET). התחברו קודם ל-Wi-Fi שלהם; רובם משתמשים ב-192.168.4.1, יציאה 23."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "CAN FD(最新の車。対応する SocketCAN、J2534 デバイス、candleLight アダプターのみ)",
    "ko": "CAN FD (최신 차량, 이를 지원하는 SocketCAN, J2534 장치, candleLight 어댑터만)",
    "hi": "CAN FD (सबसे नई कारें; सिर्फ़ SocketCAN, और वे J2534 डिवाइस व candleLight अडैप्टर जो इसे सपोर्ट करते हैं)",
-   "id": "CAN FD (mobil terbaru; hanya SocketCAN, perangkat J2534, dan stik candleLight yang mendukungnya)"
+   "id": "CAN FD (mobil terbaru; hanya SocketCAN, perangkat J2534, dan stik candleLight yang mendukungnya)",
+   "he": "CAN FD (הרכבים החדשים ביותר; רק SocketCAN, התקני J2534 ומתאמי candleLight שתומכים בו)"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "生の CAN メッセージを渡すデバイス用: 専用ドライバー不要の CAN アダプター(CANable、CANtact、USBtin、CANUSB)と Macchina ボード、J2534 PassThru(Tactrix OpenPort、Mongoose、VCX Nano、Scanmatik など多数、古い 32 ビットドライバーも可)、メーカーのドライバーを使う PEAK PCAN と Kvaser、Linux では SocketCAN。",
    "ko": "원시 CAN 메시지를 전달하는 장치용: 별도 드라이버가 필요 없는 CAN 어댑터(CANable, CANtact, USBtin, CANUSB)와 Macchina 보드, J2534 PassThru(Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik 등 다수, 오래된 32비트 드라이버도 가능), 제조사 드라이버를 쓰는 PEAK PCAN과 Kvaser, Linux에서는 SocketCAN.",
    "hi": "उन डिवाइस के लिए जो कच्चे CAN संदेश देते हैं: बिना अलग ड्राइवर वाले CAN अडैप्टर (CANable, CANtact, USBtin, CANUSB) और Macchina बोर्ड, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik और कई अन्य, पुराने 32-बिट ड्राइवर के साथ भी), निर्माता के ड्राइवर के साथ PEAK PCAN और Kvaser, और Linux पर SocketCAN।",
-   "id": "Untuk perangkat yang memberikan pesan CAN mentah: stik CAN (CANable, CANtact, USBtin, CANUSB) dan papan Macchina tanpa driver sendiri, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik, dan banyak lagi, juga dengan driver 32-bit lama), PEAK PCAN dan Kvaser dengan driver pembuatnya, serta SocketCAN di Linux."
+   "id": "Untuk perangkat yang memberikan pesan CAN mentah: stik CAN (CANable, CANtact, USBtin, CANUSB) dan papan Macchina tanpa driver sendiri, J2534 PassThru (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik, dan banyak lagi, juga dengan driver 32-bit lama), PEAK PCAN dan Kvaser dengan driver pembuatnya, serta SocketCAN di Linux.",
+   "he": "להתקנים שמוסרים הודעות CAN גולמיות: מתאמי CAN‏ (CANable, CANtact, USBtin, CANUSB) ולוחות Macchina ללא מנהל התקן משלהם, J2534 PassThru‏ (Tactrix OpenPort, Mongoose, VCX Nano, Scanmatik ועוד רבים, גם עם מנהלי התקן ישנים של 32 סיביות), PEAK PCAN ו-Kvaser עם מנהל ההתקן של היצרן, ו-SocketCAN ב-Linux."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "ほぼすべての車: 500 kbit/s。CAN アダプターはまず聞き、バスで聞こえたビットレートを使います。",
    "ko": "거의 모든 차량: 500 kbit/s. CAN 어댑터는 먼저 듣고 버스에서 들은 비트레이트를 사용합니다.",
    "hi": "लगभग सभी कारें: 500 kbit/s। CAN अडैप्टर पहले सुनते हैं और बस पर सुनाई देने वाली स्पीड लेते हैं।",
-   "id": "Hampir semua mobil: 500 kbit/s. Stik CAN mendengarkan dulu dan memakai laju bit yang terdengar di bus."
+   "id": "Hampir semua mobil: 500 kbit/s. Stik CAN mendengarkan dulu dan memakai laju bit yang terdengar di bus.",
+   "he": "כמעט כל הרכבים: 500 kbit/s. מתאמי CAN מאזינים קודם ולוקחים את קצב הסיביות שהם שומעים באפיק."
   }
  }
 ]

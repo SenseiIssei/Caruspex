@@ -19,7 +19,8 @@
    "zh": "保存最近几分钟",
    "ja": "直前の数分を保存",
    "ko": "최근 몇 분 저장",
-   "id": "Simpan menit-menit terakhir"
+   "id": "Simpan menit-menit terakhir",
+   "he": "שמירת הדקות האחרונות"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "每次测量时,Caruspex 都会记住最近几分钟,最多十分钟。",
    "ja": "測定中、Caruspex は直前の数分を記憶します(最大10分)。",
    "ko": "측정할 때마다 Caruspex는 최근 몇 분을 기억합니다. 최대 10분입니다.",
-   "id": "Pada setiap pengukuran Caruspex mengingat menit-menit terakhir, paling lama sepuluh menit."
+   "id": "Pada setiap pengukuran Caruspex mengingat menit-menit terakhir, paling lama sepuluh menit.",
+   "he": "בכל מדידה Caruspex זוכר את הדקות האחרונות, עשר לכל היותר."
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "车子刚才抖动了吗?每次测量时,Caruspex 都会记住最近几分钟,最多十分钟。请停车并在重新连接之前保存。",
    "ja": "今、車がガクッとしましたか?測定中、Caruspex は直前の数分を記憶します(最大10分)。停車して、再接続する前に保存してください。",
    "ko": "방금 차가 덜컥거렸나요? 측정할 때마다 Caruspex는 최근 몇 분을 기억합니다. 최대 10분입니다. 차를 세우고 다시 연결하기 전에 저장하세요.",
-   "id": "Mobil baru saja tersentak? Pada setiap pengukuran Caruspex mengingat menit-menit terakhir, paling lama sepuluh menit. Berhentilah dan simpan sebelum menghubungkan lagi."
+   "id": "Mobil baru saja tersentak? Pada setiap pengukuran Caruspex mengingat menit-menit terakhir, paling lama sepuluh menit. Berhentilah dan simpan sebelum menghubungkan lagi.",
+   "he": "הרכב בדיוק קפץ או רעד? בכל מדידה Caruspex זוכר את הדקות האחרונות, עשר לכל היותר. עצור ושמור אותן לפני שאתה מתחבר מחדש."
   }
  }
 ]

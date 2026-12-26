@@ -19,7 +19,8 @@
    "ja": "ビットレートを自分で選ぶと、CAN アダプターは静かなバスにも参加します。値が間違っていて、そのときバスが起動すると、バスを妨害することがあります。自動では、そこでは聞くだけです。",
    "ko": "비트레이트를 직접 선택하면 CAN 어댑터는 조용한 버스에도 참여합니다. 값이 틀리고 그 순간 버스가 깨어나면 버스를 방해할 수 있습니다. 자동에서는 듣기만 합니다.",
    "hi": "खुद चुने बिटरेट पर CAN अडैप्टर शांत बस में भी हिस्सा लेता है। वह गलत हो और बस तभी जागे, तो बाधा पड़ सकती है। स्वचालित में केवल सुनता है।",
-   "id": "Dengan bitrate pilihan sendiri, adaptor CAN juga ikut serta di bus yang diam. Jika salah dan bus saat itu bangun, adaptor dapat mengganggunya. Dengan Otomatis, adaptor hanya mendengarkan di sana."
+   "id": "Dengan bitrate pilihan sendiri, adaptor CAN juga ikut serta di bus yang diam. Jika salah dan bus saat itu bangun, adaptor dapat mengganggunya. Dengan Otomatis, adaptor hanya mendengarkan di sana.",
+   "he": "עם קצב סיביות שבחרתם בעצמכם, מתאם CAN משתתף גם באפיק שותק. אם הוא שגוי והאפיק מתעורר באותו רגע, המתאם עלול להפריע לו. במצב אוטומטי הוא רק מאזין שם."
   }
  }
 ]

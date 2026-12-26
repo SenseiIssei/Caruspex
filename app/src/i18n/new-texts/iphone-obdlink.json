@@ -19,7 +19,8 @@
    "ja": "OBDLink MX+ と LX はここではまだ使えません",
    "ko": "OBDLink MX+와 LX는 여기서 아직 작동하지 않습니다",
    "hi": "OBDLink MX+ और LX यहाँ अभी काम नहीं करते",
-   "id": "OBDLink MX+ dan LX belum berfungsi di sini"
+   "id": "OBDLink MX+ dan LX belum berfungsi di sini",
+   "he": "OBDLink MX+ ו-LX עדיין לא פועלים כאן"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "どちらもクラシック Bluetooth を使います。Apple は、アダプターのメーカーがアプリを登録した場合にだけこれを許可します。iPhone と iPad では Bluetooth LE か Wi-Fi のアダプターを使ってください。",
    "ko": "둘 다 클래식 블루투스를 사용합니다. Apple은 어댑터 제조사가 이 앱을 등록한 경우에만 이를 허용합니다. iPhone과 iPad에서는 Bluetooth LE 또는 Wi-Fi 어댑터를 사용하세요.",
    "hi": "दोनों क्लासिक ब्लूटूथ का उपयोग करते हैं। Apple इसकी अनुमति तभी देता है जब अडैप्टर का निर्माता इसके लिए ऐप को पंजीकृत करे। iPhone और iPad पर Bluetooth LE या Wi-Fi वाला अडैप्टर लें।",
-   "id": "Keduanya memakai Bluetooth klasik. Apple hanya mengizinkannya jika pembuat adaptor mendaftarkan aplikasi untuk itu. Di iPhone dan iPad, gunakan adaptor dengan Bluetooth LE atau Wi-Fi."
+   "id": "Keduanya memakai Bluetooth klasik. Apple hanya mengizinkannya jika pembuat adaptor mendaftarkan aplikasi untuk itu. Di iPhone dan iPad, gunakan adaptor dengan Bluetooth LE atau Wi-Fi.",
+   "he": "שניהם משתמשים ב-Bluetooth קלאסי. אפל מאפשרת זאת רק כאשר יצרן המתאם רושם עבורו את האפליקציה. באייפון ובאייפד, השתמש במתאם עם Bluetooth LE או Wi-Fi."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "OBDLink MX+ はお試し段階です",
    "ko": "OBDLink MX+ 시험 사용",
    "hi": "OBDLink MX+ आज़माने के लिए",
-   "id": "OBDLink MX+ untuk dicoba"
+   "id": "OBDLink MX+ untuk dicoba",
+   "he": "OBDLink MX+ לניסיון"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "先に設定の Bluetooth で MX+ をペアリングしてから、ここで検索してください。実物の MX+ ではまだ試していません。OBDLink LX は iPhone と iPad では使えません。",
    "ko": "먼저 설정의 Bluetooth에서 MX+를 페어링한 다음 여기서 검색하세요. 실제 MX+로는 아직 시험하지 않았습니다. OBDLink LX는 iPhone과 iPad에서 작동하지 않습니다.",
    "hi": "पहले सेटिंग्स में ब्लूटूथ के अंतर्गत MX+ को पेयर करें, फिर यहाँ खोजें। असली MX+ के साथ अभी जाँचा नहीं गया है। OBDLink LX iPhone और iPad पर काम नहीं करता।",
-   "id": "Pasangkan MX+ dulu di pengaturan Bluetooth, lalu cari di sini. Belum diuji dengan MX+ sungguhan. OBDLink LX tidak berfungsi di iPhone dan iPad."
+   "id": "Pasangkan MX+ dulu di pengaturan Bluetooth, lalu cari di sini. Belum diuji dengan MX+ sungguhan. OBDLink LX tidak berfungsi di iPhone dan iPad.",
+   "he": "צמדו קודם את ה-MX+ בהגדרות תחת Bluetooth, ואז חפשו כאן. עדיין לא נבדק עם MX+ אמיתי. ה-OBDLink LX לא פועל ב-iPhone וב-iPad."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "iPhone と iPad でアプリが通信できるのは、Bluetooth LE と Wi-Fi のアダプター、それに OBDLink MX+ だけです。",
    "ko": "iPhone과 iPad에서는 앱이 Bluetooth LE와 Wi-Fi 어댑터, 그리고 OBDLink MX+와만 통신할 수 있습니다.",
    "hi": "iPhone और iPad ऐप्स को केवल Bluetooth LE और Wi-Fi अडैप्टर से, और OBDLink MX+ से बात करने देते हैं।",
-   "id": "iPhone dan iPad hanya mengizinkan aplikasi berkomunikasi dengan adaptor Bluetooth LE dan Wi-Fi, serta dengan OBDLink MX+."
+   "id": "iPhone dan iPad hanya mengizinkan aplikasi berkomunikasi dengan adaptor Bluetooth LE dan Wi-Fi, serta dengan OBDLink MX+.",
+   "he": "iPhone ו-iPad מאפשרים לאפליקציות לדבר רק עם מתאמי Bluetooth LE ו-Wi-Fi, ועם ה-OBDLink MX+."
   }
  }
 ]

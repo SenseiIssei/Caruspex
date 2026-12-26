@@ -19,7 +19,8 @@
    "ja": "リストを消去",
    "ko": "목록 비우기",
    "hi": "सूची साफ़ करें",
-   "id": "Kosongkan daftar"
+   "id": "Kosongkan daftar",
+   "he": "ניקוי הרשימה"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "保存済みのカスタム値をすべて削除",
    "ko": "저장된 사용자 지정 값 모두 제거",
    "hi": "सहेजे गए सभी कस्टम मान हटाएँ",
-   "id": "Hapus semua nilai kustom yang tersimpan"
+   "id": "Hapus semua nilai kustom yang tersimpan",
+   "he": "הסרת כל הערכים המותאמים השמורים"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "カスタム値を削除",
    "ko": "사용자 지정 값 제거",
    "hi": "कस्टम मान हटाएँ",
-   "id": "Hapus nilai kustom"
+   "id": "Hapus nilai kustom",
+   "he": "הסרת ערך מותאם אישית"
   }
  }
 ]

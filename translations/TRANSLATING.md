@@ -73,7 +73,7 @@ ambiguous.
 - No long dashes (the characters U+2014 and U+2013); use a comma, a colon or a
   plain hyphen instead.
 - Plural forms per language: 1 for zh, ja, ko, id; 2 for es, fr, pt, it, nl, tr,
-  hi; 3 for pl, cs, ru, uk (one, few, many); 6 for ar (zero, one, two, few,
+  hi, he; 3 for pl, cs, ru, uk (one, few, many); 6 for ar (zero, one, two, few,
   many, other).
 
 Before you hand in a language, run `py -I tools/i18n_rust.py --strict` for the

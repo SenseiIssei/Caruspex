@@ -15,8 +15,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const CODES: [&str; 16] = [
+const CODES: [&str; 17] = [
     "es", "fr", "pt", "it", "nl", "pl", "cs", "ru", "uk", "tr", "ar", "zh", "ja", "ko", "hi", "id",
+    "he",
 ];
 
 fn json_files(dir: &Path, prefix: &str) -> Vec<PathBuf> {

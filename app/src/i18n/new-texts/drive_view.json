@@ -19,7 +19,8 @@
    "zh": "选择一段已保存的行程查看,或选择两段进行对比。",
    "ja": "保存した走行を1つ選ぶと表示、2つ選ぶと比較します。",
    "ko": "저장된 주행을 하나 고르면 볼 수 있고, 둘을 고르면 비교합니다.",
-   "id": "Pilih satu perjalanan tersimpan untuk dilihat, atau dua untuk dibandingkan."
+   "id": "Pilih satu perjalanan tersimpan untuk dilihat, atau dua untuk dibandingkan.",
+   "he": "בחרו נסיעה שמורה אחת לצפייה, או שתיים להשוואה."
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "尚未选择行程",
    "ja": "走行がまだ選ばれていません",
    "ko": "아직 선택한 주행이 없습니다",
-   "id": "Belum ada perjalanan yang dipilih"
+   "id": "Belum ada perjalanan yang dipilih",
+   "he": "עדיין לא נבחרה נסיעה"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "移除",
    "ja": "外す",
    "ko": "제거",
-   "id": "Hapus"
+   "id": "Hapus",
+   "he": "הסרה"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "此文件中没有 Caruspex 能绘制的数值。",
    "ja": "このファイルには Caruspex が描ける値がありません。",
    "ko": "이 파일에는 Caruspex가 그릴 수 있는 값이 없습니다.",
-   "id": "Berkas ini tidak berisi nilai yang dapat digambar Caruspex."
+   "id": "Berkas ini tidak berisi nilai yang dapat digambar Caruspex.",
+   "he": "אין בקובץ הזה ערכים ש-Caruspex יכול לשרטט."
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "显示这一时刻",
    "ja": "この時点を表示",
    "ko": "이 순간 보기",
-   "id": "Tampilkan saat ini"
+   "id": "Tampilkan saat ini",
+   "he": "הצגת הרגע הזה"
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "%1 至 %2,共 %3",
    "ja": "%1 から %2(全体 %3)",
    "ko": "%1~%2 (전체 %3)",
-   "id": "%1 sampai %2 dari %3"
+   "id": "%1 sampai %2 dari %3",
+   "he": "%1 עד %2 מתוך %3"
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "往前",
    "ja": "前へ",
    "ko": "이전",
-   "id": "Lebih awal"
+   "id": "Lebih awal",
+   "he": "מוקדם יותר"
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "往后",
    "ja": "後へ",
    "ko": "이후",
-   "id": "Lebih akhir"
+   "id": "Lebih akhir",
+   "he": "מאוחר יותר"
   }
  },
  {
@@ -203,7 +211,8 @@
    "zh": "放大",
    "ja": "拡大",
    "ko": "확대",
-   "id": "Perbesar"
+   "id": "Perbesar",
+   "he": "הגדלה"
   }
  },
  {
@@ -226,7 +235,8 @@
    "zh": "整段行程",
    "ja": "走行全体",
    "ko": "전체 주행",
-   "id": "Seluruh perjalanan"
+   "id": "Seluruh perjalanan",
+   "he": "כל הנסיעה"
   }
  },
  {
@@ -249,7 +259,8 @@
    "zh": "自开始以来的时间",
    "ja": "開始からの時間",
    "ko": "시작 후 시간",
-   "id": "Waktu sejak awal"
+   "id": "Waktu sejak awal",
+   "he": "זמן מההתחלה"
   }
  },
  {
@@ -272,7 +283,8 @@
    "zh": "点击名称可显示或隐藏曲线。点击表格中的数值可查看其测量时刻。",
    "ja": "名前をクリックすると線の表示を切り替えます。表の値をクリックすると、測定された時点を表示します。",
    "ko": "이름을 누르면 선을 보이거나 숨깁니다. 표의 값을 누르면 측정된 순간을 보여 줍니다.",
-   "id": "Klik nama untuk menampilkan atau menyembunyikan garisnya. Klik nilai di tabel untuk melihat saat nilai itu diukur."
+   "id": "Klik nama untuk menampilkan atau menyembunyikan garisnya. Klik nilai di tabel untuk melihat saat nilai itu diukur.",
+   "he": "לחצו על שם כדי להציג או להסתיר את הקו שלו. לחצו על ערך בטבלה כדי לראות את הרגע שבו נמדד."
   }
  },
  {
@@ -295,7 +307,8 @@
    "zh": "数值",
    "ja": "測定値",
    "ko": "측정값",
-   "id": "Nilai"
+   "id": "Nilai",
+   "he": "ערך"
   }
  },
  {
@@ -318,7 +331,8 @@
    "zh": "最小",
    "ja": "最小",
    "ko": "최소",
-   "id": "Terendah"
+   "id": "Terendah",
+   "he": "הנמוך ביותר"
   }
  },
  {
@@ -341,7 +355,8 @@
    "zh": "平均",
    "ja": "平均",
    "ko": "평균",
-   "id": "Rata-rata"
+   "id": "Rata-rata",
+   "he": "ממוצע"
   }
  },
  {
@@ -364,7 +379,8 @@
    "zh": "最大",
    "ja": "最大",
    "ko": "최대",
-   "id": "Tertinggi"
+   "id": "Tertinggi",
+   "he": "הגבוה ביותר"
   }
  },
  {
@@ -387,7 +403,8 @@
    "zh": "文件中还包含自定义或厂商数值:%1。此视图暂不显示它们。",
    "ja": "ファイルには独自の値やメーカー固有の値もあります: %1。この画面ではまだ表示されません。",
    "ko": "파일에는 사용자 지정 값이나 제조사 값도 있습니다: %1. 이 화면에서는 아직 표시하지 않습니다.",
-   "id": "Berkas juga berisi nilai khusus atau nilai pabrikan: %1. Tampilan ini belum menampilkannya."
+   "id": "Berkas juga berisi nilai khusus atau nilai pabrikan: %1. Tampilan ini belum menampilkannya.",
+   "he": "הקובץ מכיל גם ערכים מותאמים אישית או ערכי יצרן: %1. התצוגה הזו עדיין לא מציגה אותם."
   }
  },
  {
@@ -410,7 +427,8 @@
    "zh": "量程 %",
    "ja": "範囲の %",
    "ko": "범위의 %",
-   "id": "% dari rentang"
+   "id": "% dari rentang",
+   "he": "% מהטווח"
   }
  }
 ]

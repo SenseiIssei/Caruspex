@@ -19,7 +19,8 @@
    "ja": "トラクターヘッド",
    "ko": "트랙터 헤드",
    "hi": "ट्रैक्टर यूनिट",
-   "id": "Truk traktor"
+   "id": "Truk traktor",
+   "he": "גורר"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "箱型荷台のトラック",
    "ko": "박스형 화물 트럭",
    "hi": "बंद बॉडी वाला ट्रक",
-   "id": "Truk boks"
+   "id": "Truk boks",
+   "he": "משאית קשיחה עם ארגז"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "路線バス",
    "ko": "시내버스",
    "hi": "सिटी बस",
-   "id": "Bus kota"
+   "id": "Bus kota",
+   "he": "אוטובוס עירוני"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "観光バス",
    "ko": "관광버스",
    "hi": "कोच बस",
-   "id": "Bus pariwisata"
+   "id": "Bus pariwisata",
+   "he": "אוטובוס תיור"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "カプラー",
    "ko": "커플러",
    "hi": "फिफ्थ व्हील",
-   "id": "Fifth wheel"
+   "id": "Fifth wheel",
+   "he": "צלחת גרירה"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "AdBlue タンク",
    "ko": "AdBlue 탱크",
    "hi": "AdBlue टैंक",
-   "id": "Tangki AdBlue"
+   "id": "Tangki AdBlue",
+   "he": "מיכל AdBlue"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "スペアタイヤ",
    "ko": "스페어 타이어",
    "hi": "स्टेपनी",
-   "id": "Ban serep"
+   "id": "Ban serep",
+   "he": "גלגל רזרבי"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "アクスル",
    "ko": "차축",
    "hi": "एक्सल",
-   "id": "Gandar"
+   "id": "Gandar",
+   "he": "סרן"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "この種類のトラックやバスを一般的な寸法で描いています。正確なモデルではありません。",
    "ko": "이 종류의 트럭이나 버스를 일반적인 비율로 그린 것이며 정확한 모델은 아닙니다.",
    "hi": "इस प्रकार का ट्रक या बस सामान्य अनुपात में दिखाया गया है, सटीक मॉडल नहीं।",
-   "id": "Yang digambar adalah truk atau bus jenis ini dalam proporsi umum, bukan model persisnya."
+   "id": "Yang digambar adalah truk atau bus jenis ini dalam proporsi umum, bukan model persisnya.",
+   "he": "זה מצייר משאית או אוטובוס מהסוג הזה בפרופורציות אופייניות, לא בדגם המדויק."
   }
  }
 ]

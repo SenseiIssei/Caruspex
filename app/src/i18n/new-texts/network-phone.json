@@ -19,7 +19,8 @@
    "ja": "Wi-Fi 経由の ENET",
    "ko": "Wi-Fi ENET",
    "hi": "वाई-फ़ाई से ENET",
-   "id": "ENET lewat Wi-Fi"
+   "id": "ENET lewat Wi-Fi",
+   "he": "ENET דרך Wi-Fi"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "先にアダプターの Wi-Fi に接続してください。多くは 192.168.0.10、ポート 35000 です。そのままにすると、Caruspex はほかの既知のアドレスも試します。",
    "ko": "먼저 어댑터의 Wi-Fi에 연결하세요. 대부분 192.168.0.10, 포트 35000을 사용합니다. 그대로 두면 Caruspex가 알려진 다른 주소도 시도합니다.",
    "hi": "पहले अडैप्टर के वाई-फ़ाई से जुड़ें। ज़्यादातर 192.168.0.10, पोर्ट 35000 इस्तेमाल करते हैं। इसे ऐसे ही छोड़ें तो Caruspex दूसरे जाने-पहचाने पते भी आज़माता है।",
-   "id": "Sambungkan dulu ke Wi-Fi adaptor. Kebanyakan memakai 192.168.0.10, port 35000. Jika dibiarkan, Caruspex juga mencoba alamat lain yang dikenal."
+   "id": "Sambungkan dulu ke Wi-Fi adaptor. Kebanyakan memakai 192.168.0.10, port 35000. Jika dibiarkan, Caruspex juga mencoba alamat lain yang dikenal.",
+   "he": "התחברו קודם ל-Wi-Fi של המתאם. רובם משתמשים ב-192.168.0.10, יציאה 35000. אם תשאירו זאת כך, Caruspex ינסה גם כתובות מוכרות אחרות."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "車のアドレス(例: 169.254.1.1)",
    "ko": "차량 주소(예: 169.254.1.1)",
    "hi": "कार का पता, जैसे 169.254.1.1",
-   "id": "Alamat mobil, misalnya 169.254.1.1"
+   "id": "Alamat mobil, misalnya 169.254.1.1",
+   "he": "כתובת הרכב, למשל 169.254.1.1"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "独自の Wi-Fi を持つ ENET アダプター用(F シリーズ以降の BMW と Mini)。先にその Wi-Fi に接続し、イグニッションをオンにしてください。Caruspex は読み取るだけです。コーディングと書き込みは整備工場のソフトの役目です。",
    "ko": "자체 Wi-Fi가 있는 ENET 어댑터용(F 시리즈 이후의 BMW와 Mini). 먼저 그 Wi-Fi에 연결하고 시동 스위치를 켜세요. Caruspex는 읽기만 합니다. 코딩과 플래싱은 정비소 소프트웨어의 몫입니다.",
    "hi": "अपने वाई-फ़ाई वाले ENET अडैप्टर के लिए (F सीरीज़ से BMW और Mini)। पहले उसके वाई-फ़ाई से जुड़ें, इग्निशन चालू रखें। Caruspex सिर्फ़ पढ़ता है; कोडिंग और फ़्लैशिंग वर्कशॉप सॉफ़्टवेयर का काम है।",
-   "id": "Untuk adaptor ENET dengan Wi-Fi sendiri (BMW dan Mini mulai seri F). Sambungkan dulu ke Wi-Fi adaptor itu, kontak menyala. Caruspex hanya membaca; coding dan flashing adalah tugas perangkat lunak bengkel."
+   "id": "Untuk adaptor ENET dengan Wi-Fi sendiri (BMW dan Mini mulai seri F). Sambungkan dulu ke Wi-Fi adaptor itu, kontak menyala. Caruspex hanya membaca; coding dan flashing adalah tugas perangkat lunak bengkel.",
+   "he": "למתאם ENET עם Wi-Fi משלו (BMW ו-Mini החל מסדרת F). התחברו קודם ל-Wi-Fi שלו, ההצתה פועלת. Caruspex רק קורא; קידוד וצריבה שייכים לתוכנת מוסך."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "iPhone では Caruspex が自分で車を探せません。車のアドレスを入力してください。",
    "ko": "iPhone에서는 Caruspex가 차량을 스스로 찾을 수 없습니다. 차량 주소를 입력하세요.",
    "hi": "iPhone पर Caruspex खुद कार नहीं खोज सकता। कार का पता डालें।",
-   "id": "Di iPhone, Caruspex tidak bisa mencari mobil sendiri. Masukkan alamat mobil."
+   "id": "Di iPhone, Caruspex tidak bisa mencari mobil sendiri. Masukkan alamat mobil.",
+   "he": "ב-iPhone‏ Caruspex לא יכול לחפש את הרכב בעצמו. הזינו את כתובת הרכב."
   }
  }
 ]

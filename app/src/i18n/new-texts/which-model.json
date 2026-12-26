@@ -19,7 +19,8 @@
    "zh": "请选择",
    "ja": "選択してください",
    "ko": "선택하세요",
-   "id": "Silakan pilih"
+   "id": "Silakan pilih",
+   "he": "נא לבחור"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "你的车型",
    "ja": "あなたのモデル",
    "ko": "내 모델",
-   "id": "Model Anda"
+   "id": "Model Anda",
+   "he": "הדגם שלך"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "车架号符合 %1 个车型。是哪一个？",
    "ja": "車台番号は %1 個のモデルに該当します。どれですか？",
    "ko": "차대번호가 %1개 모델과 일치합니다. 어느 것인가요?",
-   "id": "Nomor rangka cocok dengan %1 model. Yang mana?"
+   "id": "Nomor rangka cocok dengan %1 model. Yang mana?",
+   "he": "ה-VIN מתאים לדגמי %1. איזה מהם זה?"
   }
  }
 ]

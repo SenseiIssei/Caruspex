@@ -19,7 +19,8 @@
    "ja": "K-Line で BMW",
    "ko": "K-Line로 BMW",
    "hi": "K-Line से BMW",
-   "id": "BMW lewat K-Line"
+   "id": "BMW lewat K-Line",
+   "he": "BMW דרך K-Line"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "K-Line で BMW E シリーズ",
    "ko": "K-Line로 BMW E 시리즈",
    "hi": "K-Line से BMW E सीरीज़",
-   "id": "BMW seri E lewat K-Line"
+   "id": "BMW seri E lewat K-Line",
+   "he": "BMW סדרה E דרך K-Line"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "1995 年ごろから 2007 年ごろまでの BMW の制御ユニットを K-Line ですべて読み取ります。古いモデルは DS2、E60 世代は KWP2000 を話します。K-Line モードの K+DCAN ケーブルか KKL ケーブルが必要で、ELM327 ではこれらの制御ユニットに届きません。",
    "ko": "약 1995년부터 2007년까지의 BMW 제어 장치를 K-Line으로 모두 읽습니다. 오래된 모델은 DS2, E60 세대는 KWP2000을 씁니다. K-Line 모드의 K+DCAN 케이블이나 KKL 케이블이 필요하며, ELM327로는 이 제어 장치에 닿지 않습니다.",
    "hi": "लगभग 1995 से 2007 तक की BMW की हर कंट्रोल यूनिट K-Line से पढ़ता है: पुराने मॉडल DS2 बोलते हैं, E60 पीढ़ी KWP2000। इसके लिए K-Line मोड वाली K+DCAN केबल या KKL केबल चाहिए; ELM327 इन यूनिटों तक नहीं पहुँचता।",
-   "id": "Membaca setiap unit kontrol BMW dari sekitar 1995 hingga 2007 lewat K-Line: model lama memakai DS2, generasi E60 memakai KWP2000. Perlu kabel K+DCAN dalam mode K-Line atau kabel KKL; ELM327 tidak bisa menjangkau unit kontrol ini."
+   "id": "Membaca setiap unit kontrol BMW dari sekitar 1995 hingga 2007 lewat K-Line: model lama memakai DS2, generasi E60 memakai KWP2000. Perlu kabel K+DCAN dalam mode K-Line atau kabel KKL; ELM327 tidak bisa menjangkau unit kontrol ini.",
+   "he": "קורא כל יחידת בקרה של ב.מ.וו משנת 1995 עד 2007 בערך על קו ה-K: הדגמים הישנים מדברים DS2, דור E60 KWP2000. זה לוקח כבל K+DCAN במצב K-line או כבל KKL; ELM327 לא יכול להגיע ליחידת הבקרה אלה."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "ケーブルを K-Line にするには",
    "ko": "케이블을 K-Line으로 쓰는 법",
    "hi": "केबल को K-Line पर कैसे लाएँ",
-   "id": "Cara memindahkan kabel ke K-Line"
+   "id": "Cara memindahkan kabel ke K-Line",
+   "he": "העברת הכבל ל-K-line"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "スイッチ付きの K+DCAN ケーブル: 差し込む前に K-Line にします。多くのケーブルでは左側の位置です。ソケットの 7 番と 8 番ピンをつなぐので、古いモデルの 8 番ピンにある制御ユニットも応答します。",
    "ko": "스위치가 있는 K+DCAN 케이블: 꽂기 전에 K-Line으로 둡니다. 대부분의 케이블에서 왼쪽 위치입니다. 소켓의 7번과 8번 핀을 이어 주어 오래된 모델의 8번 핀에 있는 제어 장치도 응답합니다.",
    "hi": "स्विच वाली K+DCAN केबल: लगाने से पहले K-Line पर रखें, ज़्यादातर केबलों में यह बाईं स्थिति है। यह सॉकेट के पिन 7 और 8 को जोड़ती है, ताकि पुराने मॉडलों में पिन 8 वाली कंट्रोल यूनिट भी जवाब दें।",
-   "id": "Kabel K+DCAN dengan sakelar: setel ke K-Line sebelum dicolokkan, pada kebanyakan kabel posisi kiri. Posisi ini menyambungkan pin 7 dan 8 soket, sehingga unit kontrol di pin 8 pada model lama juga menjawab."
+   "id": "Kabel K+DCAN dengan sakelar: setel ke K-Line sebelum dicolokkan, pada kebanyakan kabel posisi kiri. Posisi ini menyambungkan pin 7 dan 8 soket, sehingga unit kontrol di pin 8 pada model lama juga menjawab.",
+   "he": "כבל K+DCAN עם מתג: הגדר אותו ל-K-line לפני החיבור לחשמל, ברוב הכבלים המיקום השמאלי. הוא מצטרף לפינים 7 ו-8 של השקע, כך שיחידת הבקרה בפין 8 של הדגמים הישנים עונה גם כן."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "スイッチのないケーブルや KKL ケーブル: 7 番ピンの制御ユニット（たいていエンジン、トランスミッション、ABS）には確実に届きます。古いモデルのエアバッグ、メーター、ボディには 7 番と 8 番ピンがつながっている必要があり、ケーブルの説明に書かれています。",
    "ko": "스위치 없는 케이블이나 KKL 케이블: 7번 핀의 제어 장치(보통 엔진, 변속기, ABS)에는 확실히 닿습니다. 오래된 모델의 에어백, 계기판, 차체에는 7번과 8번 핀이 이어져 있어야 하며, 케이블 설명에 나와 있습니다.",
    "hi": "बिना स्विच वाली केबल या KKL केबल: ये पिन 7 वाली कंट्रोल यूनिट (आमतौर पर इंजन, गियरबॉक्स और ABS) तक पक्का पहुँचती हैं। पुराने मॉडलों में एयरबैग, इंस्ट्रूमेंट क्लस्टर और बॉडी के लिए पिन 7 और 8 जुड़े होने चाहिए; यह केबल के विवरण में लिखा होता है।",
-   "id": "Kabel tanpa sakelar atau kabel KKL: pasti menjangkau unit kontrol di pin 7 (biasanya mesin, transmisi, dan ABS). Untuk airbag, panel instrumen, dan bodi model lama, pin 7 dan 8 harus tersambung; deskripsi kabel menyebutkannya."
+   "id": "Kabel tanpa sakelar atau kabel KKL: pasti menjangkau unit kontrol di pin 7 (biasanya mesin, transmisi, dan ABS). Untuk airbag, panel instrumen, dan bodi model lama, pin 7 dan 8 harus tersambung; deskripsi kabel menyebutkannya.",
+   "he": "כבלים ללא מתג או כבלי KKL: הם בוודאי מגיעים ליחידת הבקרה בפין 7 (בדרך כלל מנוע, תיבת הילוכים ו-ABS). עבור כרית אוויר, מקבץ וגוף של הדגמים הישנים יש לחבר סיכות 7 ו-8; התיאור של הכבל אומר אם כן."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "イグニッションをオン、エンジンは停止。スキャンは既知のアドレスすべてに DS2、KWP2000、BMW-FAST で問い合わせ、30 秒ほどかかります。Caruspex は読み取りと、確認したうえでの故障消去だけを行います。コーディングや適合は整備用ソフトの仕事です。",
    "ko": "시동 스위치 켜고 엔진은 끈 상태. 검색은 알려진 모든 주소를 DS2, KWP2000, BMW-FAST로 묻고 30초 정도 걸립니다. Caruspex는 읽기와 요청 시 고장 삭제만 합니다. 코딩과 적응은 정비 소프트웨어의 몫입니다.",
    "hi": "इग्निशन चालू, इंजन बंद। स्कैन हर ज्ञात पते से DS2, KWP2000 और BMW-FAST पर पूछता है और लगभग आधा मिनट लेता है। Caruspex केवल पढ़ता है और पूछने पर फ़ॉल्ट मिटाता है; कोडिंग और अनुकूलन वर्कशॉप सॉफ़्टवेयर का काम है।",
-   "id": "Kunci kontak menyala, mesin mati. Pemindaian menanyai setiap alamat yang dikenal lewat DS2, KWP2000, dan BMW-FAST dan memakan sekitar setengah menit. Caruspex hanya membaca dan menghapus kerusakan bila diminta; pengodean dan adaptasi adalah tugas perangkat lunak bengkel."
+   "id": "Kunci kontak menyala, mesin mati. Pemindaian menanyai setiap alamat yang dikenal lewat DS2, KWP2000, dan BMW-FAST dan memakan sekitar setengah menit. Caruspex hanya membaca dan menghapus kerusakan bila diminta; pengodean dan adaptasi adalah tugas perangkat lunak bengkel.",
+   "he": "הצתה פועלת, המנוע כבוי. הסריקה שואלת כל כתובת מוכרת מעל DS2, KWP2000 ו-BMW-FAST ונמשכת כחצי דקה. Caruspex קורא וממחק תקלות רק כששואלים אותם; קידוד והתאמה שייכים לתוכנת המוסך."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "2007 年 3 月以降の BMW と F・G シリーズは D-CAN かイーサネットを使います。接続ページで ELM327 かネットワークケーブルを使ってください。",
    "ko": "2007년 3월 이후의 BMW와 F, G 시리즈는 D-CAN이나 이더넷을 씁니다. 연결 페이지에서 ELM327이나 네트워크 케이블을 사용하세요.",
    "hi": "03/2007 से आगे की BMW और F व G सीरीज़ D-CAN या ईथरनेट बोलती हैं: उनके लिए कनेक्शन पेज पर ELM327 या नेटवर्क केबल लें।",
-   "id": "BMW sejak 03/2007 serta seri F dan G memakai D-CAN atau Ethernet: untuk itu gunakan ELM327 atau kabel jaringan di halaman koneksi."
+   "id": "BMW sejak 03/2007 serta seri F dan G memakai D-CAN atau Ethernet: untuk itu gunakan ELM327 atau kabel jaringan di halaman koneksi.",
+   "he": "BMW מ-03/2007 וסדרות F ו-G מדברות ב-D-CAN או Ethernet: השתמשו ב-ELM327 או בכבל הרשת בדף החיבור עבורם."
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "デモ: DS2 の BMW E46（シミュレーション）",
    "ko": "데모: DS2의 BMW E46(시뮬레이션)",
    "hi": "डेमो: DS2 वाली BMW E46 (सिम्युलेटेड)",
-   "id": "Demo: BMW E46 dengan DS2 (simulasi)"
+   "id": "Demo: BMW E46 dengan DS2 (simulasi)",
+   "he": "הדגמה: BMW E46 עם DS2 (סימולציה)"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "デモ: KWP2000 の BMW E60（シミュレーション）",
    "ko": "데모: KWP2000의 BMW E60(시뮬레이션)",
    "hi": "डेमो: KWP2000 वाली BMW E60 (सिम्युलेटेड)",
-   "id": "Demo: BMW E60 dengan KWP2000 (simulasi)"
+   "id": "Demo: BMW E60 dengan KWP2000 (simulasi)",
+   "he": "הדגמה: BMW E60 עם KWP2000 (סימולציה)"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "K-Line を開いています ...",
    "ko": "K-Line을 여는 중 ...",
    "hi": "K-Line खोली जा रही है ...",
-   "id": "Membuka K-Line ..."
+   "id": "Membuka K-Line ...",
+   "he": "פותח את K-Line ..."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "%2 で %1 に問い合わせ中（%3 / %4）...",
    "ko": "%2로 %1에 묻는 중(%3 / %4) ...",
    "hi": "%2 से %1 से पूछा जा रहा है (%4 में से %3) ...",
-   "id": "Menanyai %1 lewat %2 (%3 dari %4) ..."
+   "id": "Menanyai %1 lewat %2 (%3 dari %4) ...",
+   "he": "שואל את %1 דרך %2 (%3 מתוך %4 ) ..."
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "どの制御ユニットも応答しませんでした。イグニッションはオンですか？ ケーブルは K-Line になっていますか？ 2007 年 3 月以降の BMW は K-Line ではなく D-CAN で診断します。",
    "ko": "응답한 제어 장치가 없습니다. 시동 스위치를 켰나요? 케이블이 K-Line에 있나요? 2007년 3월 이후의 BMW는 K-Line이 아니라 D-CAN으로 진단합니다.",
    "hi": "किसी कंट्रोल यूनिट ने जवाब नहीं दिया। इग्निशन चालू है? केबल K-Line पर है? 03/2007 से आगे की BMW में जाँच K-Line से नहीं, D-CAN से होती है।",
-   "id": "Tidak ada unit kontrol yang menjawab. Kunci kontak menyala? Apakah kabel di posisi K-Line? Pada BMW sejak 03/2007 diagnosis lewat D-CAN, bukan K-Line."
+   "id": "Tidak ada unit kontrol yang menjawab. Kunci kontak menyala? Apakah kabel di posisi K-Line? Pada BMW sejak 03/2007 diagnosis lewat D-CAN, bukan K-Line.",
+   "he": "לא יחידת בקרה ענה. הצתה פועלת? האם הכבל מועבר ל-K-line? מכוניות BMW מ-03/2007 מאובחנים ב-D-CAN, לא ב-K-line."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "%1: 消去しましたが、%2 件がすぐに戻りました。原因がまだ残っています。",
    "ko": "%1: 삭제했지만 %2개 항목이 바로 다시 생겼습니다. 원인이 아직 남아 있습니다.",
    "hi": "%1: मिटाया गया, पर %2 प्रविष्टियाँ तुरंत लौट आईं। कारण अभी भी मौजूद है।",
-   "id": "%1: sudah dihapus, tetapi %2 entri langsung muncul lagi. Penyebabnya masih ada."
+   "id": "%1: sudah dihapus, tetapi %2 entri langsung muncul lagi. Penyebabnya masih ada.",
+   "he": "%1 : נמחק, אבל ערכים %2 חוזרים מיד. הסיבה עדיין קיימת."
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "まず K+DCAN か KKL ケーブルを差し込み、検索を押してください。",
    "ko": "먼저 K+DCAN 또는 KKL 케이블을 꽂고 검색을 누르세요.",
    "hi": "पहले K+DCAN या KKL केबल लगाएँ और खोजें दबाएँ।",
-   "id": "Colokkan dulu kabel K+DCAN atau KKL lalu tekan Cari."
+   "id": "Colokkan dulu kabel K+DCAN atau KKL lalu tekan Cari.",
+   "he": "חבר תחילה כבל K+DCAN או KKL ולחץ על חיפוש."
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "Caruspex はすべての制御ユニットを探し、記録のあるユニットごとに一度消去してから読み直します。原因が残っている故障はすぐに戻ります。消去は修理の代わりにはなりません。\n\nイグニッションをオン、エンジンは停止。",
    "ko": "Caruspex는 모든 제어 장치를 찾아 항목이 있는 장치마다 한 번씩 삭제하고 다시 읽습니다. 원인이 남아 있는 고장은 바로 다시 생깁니다. 삭제는 수리를 대신하지 않습니다.\n\n시동 스위치 켜고 엔진은 끈 상태.",
    "hi": "Caruspex सभी कंट्रोल यूनिट खोजता है, प्रविष्टियों वाली हर यूनिट को एक बार मिटाता है और फिर दोबारा पढ़ता है। जिस फ़ॉल्ट का कारण अभी मौजूद है, वह तुरंत लौट आता है। मिटाना मरम्मत की जगह नहीं लेता।\n\nइग्निशन चालू, इंजन बंद।",
-   "id": "Caruspex mencari semua unit kontrol, menghapus sekali setiap unit yang punya entri, lalu membacanya lagi. Kerusakan yang penyebabnya masih ada langsung muncul lagi. Menghapus tidak menggantikan perbaikan.\n\nKunci kontak menyala, mesin mati."
+   "id": "Caruspex mencari semua unit kontrol, menghapus sekali setiap unit yang punya entri, lalu membacanya lagi. Kerusakan yang penyebabnya masih ada langsung muncul lagi. Menghapus tidak menggantikan perbaikan.\n\nKunci kontak menyala, mesin mati.",
+   "he": "Caruspex מחפש כל יחידת בקרה , מנקה כל אחד עם ערכים פעם אחת וקורא אותו שוב לאחר מכן. תקלה שסיבתה עדיין קיימת חזרה מיד. סליקה אינה מחליפה תיקון.\n\nהצתה פועלת, מנוע כבוי."
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "プロトコル",
    "ko": "프로토콜",
    "hi": "प्रोटोकॉल",
-   "id": "Protokol"
+   "id": "Protokol",
+   "he": "פרוטוקול"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "まだ応答がありません ...",
    "ko": "아직 응답이 없습니다 ...",
    "hi": "अभी कोई जवाब नहीं ...",
-   "id": "Belum ada jawaban ..."
+   "id": "Belum ada jawaban ...",
+   "he": "עדיין אין תשובה ..."
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "まだ制御ユニットはありません。",
    "ko": "아직 제어 장치가 없습니다.",
    "hi": "अभी कोई कंट्रोल यूनिट नहीं।",
-   "id": "Belum ada unit kontrol."
+   "id": "Belum ada unit kontrol.",
+   "he": "עדיין אין יחידות בקרה."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "BMW の故障コードは 16 進数で表示されます。BMW はその説明文を公開しておらず、メーカーのデータにしかありません。",
    "ko": "BMW 고장 코드는 16진수로 표시됩니다. BMW는 설명을 공개하지 않으며, 제조사 데이터에만 있습니다.",
    "hi": "BMW के फ़ॉल्ट कोड हेक्स संख्या के रूप में दिखते हैं। BMW इनका विवरण प्रकाशित नहीं करता; वह केवल निर्माता के डेटा में होता है।",
-   "id": "Kode kerusakan BMW ditampilkan sebagai angka heksadesimal. BMW tidak menerbitkan teksnya; teks itu hanya ada di data pabrikan."
+   "id": "Kode kerusakan BMW ditampilkan sebagai angka heksadesimal. BMW tidak menerbitkan teksnya; teks itu hanya ada di data pabrikan.",
+   "he": "BMW קודי תקלה מוצגים כמספרי hex. ב.מ.וו לא מפרסמת עבורם טקסטים; אלה מגיעים רק עם נתוני היצרן."
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "BMW E シリーズ",
    "ko": "BMW E 시리즈",
    "hi": "BMW E सीरीज़",
-   "id": "BMW seri E"
+   "id": "BMW seri E",
+   "he": "BMW סדרה E"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "1995 年ごろから 2007 年ごろまでの BMW E シリーズ（E36、E38、E39、E46、E53、E83、E85、および 2007 年 3 月までの E60、E87、E90）向け: スイッチを K-Line にした K+DCAN ケーブルか KKL ケーブル。Caruspex はこれで各制御ユニットに DS2 か KWP2000 で問い合わせます。",
    "ko": "약 1995년부터 2007년까지의 BMW E 시리즈(E36, E38, E39, E46, E53, E83, E85, 그리고 2007년 3월까지의 E60, E87, E90)용: 스위치를 K-Line에 둔 K+DCAN 케이블이나 KKL 케이블. Caruspex는 이것으로 각 제어 장치에 DS2나 KWP2000으로 묻습니다.",
    "hi": "लगभग 1995 से 2007 तक की BMW E सीरीज़ के लिए (E36, E38, E39, E46, E53, E83, E85, साथ में 03/2007 तक E60, E87 और E90): स्विच K-Line पर रखी K+DCAN केबल या KKL केबल। इससे Caruspex हर कंट्रोल यूनिट से DS2 या KWP2000 पर पूछता है।",
-   "id": "Untuk BMW seri E dari sekitar 1995 hingga 2007 (E36, E38, E39, E46, E53, E83, E85, ditambah E60, E87, dan E90 hingga 03/2007): kabel K+DCAN dengan sakelar di K-Line atau kabel KKL. Dengan itu Caruspex menanyai setiap unit kontrol lewat DS2 atau KWP2000."
+   "id": "Untuk BMW seri E dari sekitar 1995 hingga 2007 (E36, E38, E39, E46, E53, E83, E85, ditambah E60, E87, dan E90 hingga 03/2007): kabel K+DCAN dengan sakelar di K-Line atau kabel KKL. Dengan itu Caruspex menanyai setiap unit kontrol lewat DS2 atau KWP2000.",
+   "he": "למכוניות מסדרת BMW E משנת 1995 עד 2007 לערך (E36, E38, E39, E46, E53, E83, E85, בתוספת E60, E87 ו-E90 עד 03/2007): כבל K+DCAN עבר ל-K-line או כבל KKL. לאחר מכן Caruspex שואל כל יחידת בקרה מעל DS2 או KWP2000."
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "差し込む前にスイッチを切り替えます。多くのケーブルでは K-Line が左側の位置で、7 番と 8 番ピンをつなぎます。2007 年 3 月以降の BMW と F・G シリーズは D-CAN かイーサネットを使うので、USB、Wi-Fi、ネットワークケーブルのいずれかを選んでください。",
    "ko": "꽂기 전에 스위치를 옮기세요. 대부분의 케이블에서 K-Line은 왼쪽 위치이며 7번과 8번 핀을 잇습니다. 2007년 3월 이후의 BMW와 F, G 시리즈는 D-CAN이나 이더넷을 쓰므로 USB, Wi-Fi, 네트워크 케이블 중에서 고르세요.",
    "hi": "लगाने से पहले स्विच बदलें; ज़्यादातर केबलों में K-Line बाईं स्थिति है और पिन 7 व 8 को जोड़ती है। 03/2007 से आगे की BMW और F व G सीरीज़ D-CAN या ईथरनेट बोलती हैं: उनके लिए USB, Wi-Fi या नेटवर्क केबल चुनें।",
-   "id": "Pindahkan sakelar sebelum dicolokkan; pada kebanyakan kabel K-Line adalah posisi kiri dan menyambungkan pin 7 dan 8. BMW sejak 03/2007 serta seri F dan G memakai D-CAN atau Ethernet: untuk itu pilih USB, Wi-Fi, atau kabel jaringan."
+   "id": "Pindahkan sakelar sebelum dicolokkan; pada kebanyakan kabel K-Line adalah posisi kiri dan menyambungkan pin 7 dan 8. BMW sejak 03/2007 serta seri F dan G memakai D-CAN atau Ethernet: untuk itu pilih USB, Wi-Fi, atau kabel jaringan.",
+   "he": "הפוך את המתג לפני החיבור לחשמל; ברוב הכבלים K-line הוא המיקום השמאלי ומחבר פינים 7 ו-8. BMW מ-03/2007 וסדרות F ו-G מדברות D-CAN או Ethernet: בחרו עבורם USB, Wi-Fi או כבל רשת."
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "K+DCAN か KKL ですべての制御ユニット",
    "ko": "K+DCAN 또는 KKL로 모든 제어 장치",
    "hi": "K+DCAN या KKL से सभी कंट्रोल यूनिट",
-   "id": "Semua unit kontrol lewat K+DCAN atau KKL"
+   "id": "Semua unit kontrol lewat K+DCAN atau KKL",
+   "he": "כל יחידות בקרה דרך K+DCAN או KKL"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "BMW ページへ",
    "ko": "BMW 페이지로",
    "hi": "BMW पेज पर जाएँ",
-   "id": "Ke halaman BMW"
+   "id": "Ke halaman BMW",
+   "he": "לדף BMW"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "K+DCAN ケーブル",
    "ko": "K+DCAN 케이블",
    "hi": "K+DCAN केबल",
-   "id": "Kabel K+DCAN"
+   "id": "Kabel K+DCAN",
+   "he": "כבל K+DCAN"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "スイッチ付きの USB ケーブル。2007 年までの BMW E シリーズでは K-Line にします。",
    "ko": "스위치가 있는 USB 케이블, 2007년까지의 BMW E 시리즈는 K-Line으로 둡니다.",
    "hi": "स्विच वाली USB केबल, 2007 तक की BMW E सीरीज़ के लिए K-Line पर।",
-   "id": "Kabel USB dengan sakelar, di posisi K-Line untuk BMW seri E hingga 2007."
+   "id": "Kabel USB dengan sakelar, di posisi K-Line untuk BMW seri E hingga 2007.",
+   "he": "כבל USB עם מתג, מוגדר ל-K-line עבור BMW E סדרה עד 2007."
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "ケーブルのスイッチを K-Line にします。ケーブルは「K-Line で BMW」ページで制御ユニットと直接やり取りします。このページはプロモードの一部で、そのためにオンになります。2007 年 3 月以降の BMW と F・G シリーズは代わりに D-CAN か ENET を使います。",
    "ko": "케이블의 스위치를 K-Line으로 두세요. 그러면 케이블이 'K-Line로 BMW' 페이지에서 제어 장치와 직접 통신합니다. 이 페이지는 프로 모드에 포함되며, 이를 위해 켜집니다. 2007년 3월 이후의 BMW와 F, G 시리즈는 대신 D-CAN이나 ENET을 씁니다.",
    "hi": "केबल का स्विच K-Line पर रखें। तब केबल 'K-Line से BMW' पेज पर कंट्रोल यूनिटों से सीधे बात करती है; यह पेज प्रो मोड के साथ आता है, जिसे इसके लिए चालू कर दिया जाता है। 03/2007 से आगे की BMW और F व G सीरीज़ इसके बजाय D-CAN या ENET से चलती हैं।",
-   "id": "Setel sakelar pada kabel ke K-Line. Kabel lalu berbicara langsung dengan unit kontrol di halaman BMW lewat K-Line; halaman itu bagian dari mode Pro, yang akan dinyalakan untuk itu. BMW sejak 03/2007 serta seri F dan G memakai D-CAN atau ENET sebagai gantinya."
+   "id": "Setel sakelar pada kabel ke K-Line. Kabel lalu berbicara langsung dengan unit kontrol di halaman BMW lewat K-Line; halaman itu bagian dari mode Pro, yang akan dinyalakan untuk itu. BMW sejak 03/2007 serta seri F dan G memakai D-CAN atau ENET sebagai gantinya.",
+   "he": "הגדר את המתג בכבל ל-K-line. לאחר מכן הכבל מדבר אל יחידת הבקרה ישירות בעמוד BMW דרך K-line; זה מגיע עם מצב Pro, שמופעל עבורו. מכוניות BMW מ-03/2007 וסדרות F ו-G עוברות במקום זאת על D-CAN או ENET."
   }
  }
 ]

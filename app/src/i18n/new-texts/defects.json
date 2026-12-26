@@ -19,7 +19,8 @@
    "ja": "%1～%2年",
    "ko": "%1~%2년",
    "hi": "%1 से %2 वर्ष",
-   "id": "%1 sampai %2 tahun"
+   "id": "%1 sampai %2 tahun",
+   "he": "%1 עד %2 שנים"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "%1超",
    "ko": "%1 초과",
    "hi": "%1 से अधिक",
-   "id": "lebih dari %1"
+   "id": "lebih dari %1",
+   "he": "מעל %1"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "%1～%2",
    "ko": "%1~%2",
    "hi": "%1 से %2",
-   "id": "%1 sampai %2"
+   "id": "%1 sampai %2",
+   "he": "%1 עד %2"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "全車種: %1",
    "ko": "전체 차량: %1",
    "hi": "सभी कारें: %1",
-   "id": "semua mobil: %1"
+   "id": "semua mobil: %1",
+   "he": "כל הרכבים: %1"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "%1年に英国の車検で、この世代の車に不具合が見つかった割合です。ほかの車についての統計であり、この車の状態を示すものではありません。",
    "ko": "%1년 영국 자동차 검사에서 이 세대 차량에 결함이 발견된 빈도입니다. 다른 차량에 대한 통계이며 이 차의 상태를 말해 주지 않습니다.",
    "hi": "%1 में ब्रिटेन की वाहन जाँच में इस पीढ़ी की कारों में इतनी बार खराबियाँ मिलीं। यह दूसरी कारों का आँकड़ा है और इस कार की हालत के बारे में कुछ नहीं बताता।",
-   "id": "Sesering inilah pemeriksa menemukan cacat pada mobil generasi ini dalam uji kelayakan di Britania Raya pada tahun %1. Ini statistik tentang mobil lain dan tidak mengatakan apa pun tentang kondisi mobil ini."
+   "id": "Sesering inilah pemeriksa menemukan cacat pada mobil generasi ini dalam uji kelayakan di Britania Raya pada tahun %1. Ini statistik tentang mobil lain dan tidak mengatakan apa pun tentang kondisi mobil ini.",
+   "he": "באיזו תדירות בודקים מצאו ליקויים ברכבים מהדור הזה במבחן הרישוי הבריטי (MOT) ב-%1. אלה נתונים סטטיסטיים על רכבים אחרים ואינם אומרים דבר על מצב הרכב הזה."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "一度目で不合格: %1。同じ走行距離の全車種: %2。",
    "ko": "첫 검사 불합격: %1. 주행거리가 같은 전체 차량: %2.",
    "hi": "पहली बार में असफल: %1। इतने किलोमीटर चली सभी कारों में: %2।",
-   "id": "Tidak lulus pada percobaan pertama: %1. Dari semua mobil dengan jarak tempuh ini: %2."
+   "id": "Tidak lulus pada percobaan pertama: %1. Dari semua mobil dengan jarak tempuh ini: %2.",
+   "he": "נכשלו בניסיון הראשון: %1. מכל הרכבים עם קילומטראז' כזה: %2."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "一度目で不合格: %1。同じ年数の全車種: %2。",
    "ko": "첫 검사 불합격: %1. 연식이 같은 전체 차량: %2.",
    "hi": "पहली बार में असफल: %1। इस उम्र की सभी कारों में: %2।",
-   "id": "Tidak lulus pada percobaan pertama: %1. Dari semua mobil seusia ini: %2."
+   "id": "Tidak lulus pada percobaan pertama: %1. Dari semua mobil seusia ini: %2.",
+   "he": "נכשלו בניסיון הראשון: %1. מכל הרכבים בגיל הזה: %2."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "%1件の検査を集計し、不合格になる不具合だけを数えています。ほかの国では、天候、融雪剤、道路のために別の不具合が多いことがあります。",
    "ko": "검사 %1건을 집계했으며 불합격이 되는 결함만 셌습니다. 다른 나라에서는 날씨, 제설 소금, 도로 때문에 다른 결함이 더 흔할 수 있습니다.",
    "hi": "%1 जाँचें गिनी गईं और केवल वे खराबियाँ जिनसे कार असफल होती है। दूसरे देशों में मौसम, सड़क के नमक और सड़कों के कारण दूसरी खराबियाँ ज़्यादा हो सकती हैं।",
-   "id": "Dihitung %1 pemeriksaan dan hanya cacat yang membuat mobil tidak lulus. Di negara lain, cacat lain bisa lebih sering karena cuaca, garam jalan, dan kondisi jalan."
+   "id": "Dihitung %1 pemeriksaan dan hanya cacat yang membuat mobil tidak lulus. Di negara lain, cacat lain bisa lebih sering karena cuaca, garam jalan, dan kondisi jalan.",
+   "he": "נספרו %1 מבחנים ורק ליקויים שמכשילים רכב. במדינות אחרות ייתכן שליקויים אחרים נפוצים יותר, בגלל מזג האוויר, מלח בכבישים ומצב הכבישים."
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "出典: DVSA（英国の車両検査機関）、%1年の検査。",
    "ko": "출처: DVSA(영국 차량 검사 기관), %1년 검사.",
    "hi": "स्रोत: DVSA, ब्रिटेन की वाहन जाँच संस्था, %1 की जाँचें।",
-   "id": "Sumber: DVSA, badan uji kendaraan di Britania Raya, pemeriksaan tahun %1."
+   "id": "Sumber: DVSA, badan uji kendaraan di Britania Raya, pemeriksaan tahun %1.",
+   "he": "מקור: DVSA, הרשות הבריטית לתקני רכב, מבחנים מ-%1."
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "この世代によくある不具合",
    "ko": "이 세대의 흔한 결함",
    "hi": "इस पीढ़ी की आम खराबियाँ",
-   "id": "Cacat khas generasi ini"
+   "id": "Cacat khas generasi ini",
+   "he": "ליקויים אופייניים לדור הזה"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "年数別",
    "ko": "연식별",
    "hi": "उम्र के अनुसार",
-   "id": "Menurut usia"
+   "id": "Menurut usia",
+   "he": "לפי גיל"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "走行距離別",
    "ko": "주행거리별",
    "hi": "चले किलोमीटर के अनुसार",
-   "id": "Menurut jarak tempuh"
+   "id": "Menurut jarak tempuh",
+   "he": "לפי קילומטראז'"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "走行距離",
    "ko": "주행거리",
    "hi": "चले किलोमीटर",
-   "id": "Jarak tempuh"
+   "id": "Jarak tempuh",
+   "he": "קילומטראז'"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "年数",
    "ko": "연식",
    "hi": "उम्र",
-   "id": "Usia"
+   "id": "Usia",
+   "he": "גיל"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "ほかの車より多いもの",
    "ko": "다른 차량보다 잦은 결함",
    "hi": "दूसरी कारों से ज़्यादा",
-   "id": "Lebih sering daripada mobil lain"
+   "id": "Lebih sering daripada mobil lain",
+   "he": "בתדירות גבוהה יותר מאשר ברכבים אחרים"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "その他の不具合",
    "ko": "그 밖의 결함",
    "hi": "अन्य खराबियाँ",
-   "id": "Cacat lainnya"
+   "id": "Cacat lainnya",
+   "he": "ליקויים אחרים"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "最も多く見つかったもの",
    "ko": "가장 자주 발견된 결함",
    "hi": "सबसे ज़्यादा मिलीं",
-   "id": "Paling sering ditemukan"
+   "id": "Paling sering ditemukan",
+   "he": "נמצאו הכי הרבה"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "表示を減らす",
    "ko": "간단히 보기",
    "hi": "कम दिखाएँ",
-   "id": "Tampilkan lebih sedikit"
+   "id": "Tampilkan lebih sedikit",
+   "he": "הצגת פחות"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "すべて表示（%1）",
    "ko": "모두 보기(%1)",
    "hi": "सभी %1 दिखाएँ",
-   "id": "Tampilkan semua (%1)"
+   "id": "Tampilkan semua (%1)",
+   "he": "הצגת כל %1"
   }
  }
 ]

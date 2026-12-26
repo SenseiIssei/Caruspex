@@ -19,7 +19,8 @@
    "zh": "修好了吗？",
    "ja": "修理は持ちこたえている？",
    "ko": "수리가 잘 유지되고 있나요?",
-   "id": "Apakah perbaikannya bertahan?"
+   "id": "Apakah perbaikannya bertahan?",
+   "he": "האם התיקון מחזיק?"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "又出现了",
    "ja": "再発",
    "ko": "다시 발생",
-   "id": "Muncul lagi"
+   "id": "Muncul lagi",
+   "he": "חזר"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "尚未确认",
    "ja": "未確定",
    "ko": "아직 미확인",
-   "id": "Belum pasti"
+   "id": "Belum pasti",
+   "he": "עדיין לא אושר"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "尚未检测",
    "ja": "未テスト",
    "ko": "아직 검사 전",
-   "id": "Belum diuji"
+   "id": "Belum diuji",
+   "he": "עדיין לא נבדק"
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "暂未复发",
    "ja": "今のところ再発なし",
    "ko": "아직 재발 없음",
-   "id": "Belum muncul lagi"
+   "id": "Belum muncul lagi",
+   "he": "לא חזר עד כה"
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "看起来不错",
    "ja": "良好",
    "ko": "좋아 보임",
-   "id": "Terlihat baik"
+   "id": "Terlihat baik",
+   "he": "נראה טוב"
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "自 %1 起又出现在故障存储器中。原因很可能仍然存在。",
    "ja": "%1 から再び故障メモリーに記録されています。原因はおそらくまだ残っています。",
    "ko": "%1부터 다시 고장 메모리에 있어요. 원인이 아직 남아 있을 가능성이 높아요.",
-   "id": "Kembali ada di memori kerusakan sejak %1. Penyebabnya mungkin masih ada."
+   "id": "Kembali ada di memori kerusakan sejak %1. Penyebabnya mungkin masih ada.",
+   "he": "שוב בזיכרון התקלות מאז %1. כנראה שהסיבה עדיין קיימת."
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "车辆仍将该故障保留为永久条目。当车辆自身的检测通过足够多次后，会自行清除。",
    "ja": "車はこの故障をまだ永久エントリーとして保持しています。車自身のテストに十分な回数合格すると、自動的に消去されます。",
    "ko": "차량이 이 고장을 아직 영구 항목으로 보관하고 있어요. 차량 자체 검사를 충분히 여러 번 통과하면 스스로 지워요.",
-   "id": "Mobil masih menyimpan kerusakan ini sebagai entri permanen. Mobil akan menghapusnya sendiri setelah tesnya sendiri cukup sering lulus."
+   "id": "Mobil masih menyimpan kerusakan ini sebagai entri permanen. Mobil akan menghapusnya sendiri setelah tesnya sendiri cukup sering lulus.",
+   "he": "הרכב עדיין שומר את התקלה כרשומה קבועה. הוא ימחק אותה בעצמו כשהבדיקה שלו תעבור מספיק פעמים."
   }
  },
  {
@@ -203,7 +211,8 @@
    "zh": "自清除以来，车辆尚未完成针对此项的自检：%1。",
    "ja": "消去以降、車はこれに関するセルフテストをまだ完了していません：%1。",
    "ko": "삭제 이후 차량이 이 항목의 자체 검사를 아직 마치지 않았어요: %1.",
-   "id": "Sejak dihapus, mobil belum menyelesaikan tes mandiri untuk hal ini: %1."
+   "id": "Sejak dihapus, mobil belum menyelesaikan tes mandiri untuk hal ini: %1.",
+   "he": "הרכב לא סיים את הבדיקה העצמית שלו לכך מאז המחיקה: %1."
   }
  },
  {
@@ -226,7 +235,8 @@
    "zh": "行驶中会持续监控此故障。发动机热车行驶三次后才能得出更多结论，目前次数：%1。",
    "ja": "この故障は走行中つねに監視されます。エンジンが温まる走行を 3 回すると、より詳しく分かります。現在の回数：%1。",
    "ko": "이 고장은 주행 중에 계속 감시돼요. 엔진이 데워지는 주행을 세 번 하면 더 알 수 있어요. 지금까지 횟수: %1.",
-   "id": "Kerusakan ini terus dipantau saat berkendara. Setelah tiga perjalanan yang membuat mesin panas, baru bisa dikatakan lebih banyak; jumlah sejauh ini: %1."
+   "id": "Kerusakan ini terus dipantau saat berkendara. Setelah tiga perjalanan yang membuat mesin panas, baru bisa dikatakan lebih banyak; jumlah sejauh ini: %1.",
+   "he": "התקלה הזו מנוטרת כל הזמן בנסיעה. אחרי שלוש נסיעות שמחממות את המנוע יהיה אפשר לומר יותר, בינתיים היו %1."
   }
  },
  {
@@ -249,7 +259,8 @@
    "zh": "行驶中会持续监控此故障。车辆不会告知清除后行驶了多少。",
    "ja": "この故障は走行中つねに監視されます。消去以降どれだけ走行したかは、車からは分かりません。",
    "ko": "이 고장은 주행 중에 계속 감시돼요. 삭제 이후 얼마나 주행했는지는 차량이 알려주지 않아요.",
-   "id": "Kerusakan ini terus dipantau saat berkendara. Mobil tidak memberi tahu seberapa jauh sudah dikendarai sejak dihapus."
+   "id": "Kerusakan ini terus dipantau saat berkendara. Mobil tidak memberi tahu seberapa jauh sudah dikendarai sejak dihapus.",
+   "he": "התקלה הזו מנוטרת כל הזמן בנסיעה. הרכב לא מוסר כמה נסעו בו מאז המחיקה."
   }
  },
  {
@@ -272,7 +283,8 @@
    "zh": "针对此项的自检已运行，未发现问题：%1。",
    "ja": "これに関するセルフテストは実行され、何も見つかりませんでした：%1。",
    "ko": "이 항목의 자체 검사가 실행되었고 아무것도 발견되지 않았어요: %1.",
-   "id": "Tes mandiri untuk hal ini sudah berjalan dan tidak menemukan apa pun: %1."
+   "id": "Tes mandiri untuk hal ini sudah berjalan dan tidak menemukan apa pun: %1.",
+   "he": "הבדיקה העצמית לכך בוצעה ולא מצאה דבר: %1."
   }
  },
  {
@@ -295,7 +307,8 @@
    "zh": "清除后发动机热车且故障未复发的次数：%1。",
    "ja": "消去以降、故障が再発せずにエンジンが温まった回数：%1。",
    "ko": "삭제 이후 고장 재발 없이 엔진이 데워진 횟수: %1.",
-   "id": "Jumlah mesin menjadi panas sejak dihapus tanpa kerusakan muncul lagi: %1."
+   "id": "Jumlah mesin menjadi panas sejak dihapus tanpa kerusakan muncul lagi: %1.",
+   "he": "מאז המחיקה המנוע התחמם %1 פעמים בלי שהתקלה חזרה."
   }
  },
  {
@@ -318,7 +331,8 @@
    "zh": "停止跟踪",
    "ja": "追跡をやめる",
    "ko": "추적 중지",
-   "id": "Berhenti memantau"
+   "id": "Berhenti memantau",
+   "he": "הפסקת המעקב"
   }
  },
  {
@@ -341,7 +355,8 @@
    "zh": "忘记已清除的故障。车辆不会有任何改变。",
    "ja": "消去した故障の記録を忘れます。車には何も変更を加えません。",
    "ko": "지운 고장 기록을 잊어요. 차량에는 아무것도 바뀌지 않아요.",
-   "id": "Melupakan kerusakan yang sudah dihapus. Tidak ada yang berubah pada mobil."
+   "id": "Melupakan kerusakan yang sudah dihapus. Tidak ada yang berubah pada mobil.",
+   "he": "שוכח את התקלות שנמחקו. ברכב לא משתנה דבר."
   }
  },
  {
@@ -364,7 +379,8 @@
    "zh": "清除于 %1。",
    "ja": "%1 に消去しました。",
    "ko": "%1에 삭제함.",
-   "id": "Dihapus pada %1."
+   "id": "Dihapus pada %1.",
+   "he": "נמחק ב-%1."
   }
  },
  {
@@ -387,7 +403,8 @@
    "zh": "清除于 %1，此后行驶了 %2。",
    "ja": "%1 に消去、以降 %2 走行。",
    "ko": "%1에 삭제, 이후 %2 주행.",
-   "id": "Dihapus pada %1, sejak itu menempuh %2."
+   "id": "Dihapus pada %1, sejak itu menempuh %2.",
+   "he": "נמחק ב-%1, מאז נסעו %2."
   }
  }
 ]

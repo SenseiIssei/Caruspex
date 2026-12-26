@@ -19,7 +19,8 @@
    "ja": "中古車をチェック",
    "ko": "중고차 점검하기",
    "hi": "पुरानी गाड़ी जाँचें",
-   "id": "Periksa mobil bekas"
+   "id": "Periksa mobil bekas",
+   "he": "בדוק רכב משומש"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "中古車",
    "ko": "중고차",
    "hi": "पुरानी कार",
-   "id": "Mobil bekas"
+   "id": "Mobil bekas",
+   "he": "רכב משומש"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "車両と VIN",
    "ko": "차량과 VIN",
    "hi": "गाड़ी और VIN",
-   "id": "Kendaraan dan VIN"
+   "id": "Kendaraan dan VIN",
+   "he": "רכב ו-VIN"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "前回の消去",
    "ko": "마지막 삭제",
    "hi": "आख़िरी बार मिटाया",
-   "id": "Terakhir dihapus"
+   "id": "Terakhir dihapus",
+   "he": "נמחק לאחרונה"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "バッテリー",
    "ko": "배터리",
    "hi": "बैटरी",
-   "id": "Baterai"
+   "id": "Baterai",
+   "he": "מצבר"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "中古車チェック",
    "ko": "중고차 점검",
    "hi": "पुरानी गाड़ी की जाँच",
-   "id": "Cek mobil bekas"
+   "id": "Cek mobil bekas",
+   "he": "בדיקת רכב משומש"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "年式",
    "ko": "연식",
    "hi": "मॉडल वर्ष",
-   "id": "Tahun model"
+   "id": "Tahun model",
+   "he": "שנת דגם"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "コントロールユニット内の VIN",
    "ko": "제어 장치의 VIN",
    "hi": "कंट्रोल यूनिट में VIN",
-   "id": "VIN di unit kontrol"
+   "id": "VIN di unit kontrol",
+   "he": "VIN ביחידת הבקרה"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "報告なし",
    "ko": "보고 없음",
    "hi": "नहीं बताया गया",
-   "id": "tidak dilaporkan"
+   "id": "tidak dilaporkan",
+   "he": "לא דווח"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "書類の VIN",
    "ko": "서류의 VIN",
    "hi": "कागज़ात में VIN",
-   "id": "VIN di surat-surat"
+   "id": "VIN di surat-surat",
+   "he": "VIN במסמכים"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "未入力",
    "ko": "입력 안 함",
    "hi": "डाला नहीं गया",
-   "id": "belum diisi"
+   "id": "belum diisi",
+   "he": "לא נכנס"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "暖機 %1 回",
    "ko": "워밍업 %1회",
    "hi": "%1 वॉर्म-अप",
-   "id": "%1 kali warm-up"
+   "id": "%1 kali warm-up",
+   "he": "%1 חימום"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "稼働 %1 h",
    "ko": "%1 h 작동",
    "hi": "%1 घंटे चला",
-   "id": "%1 jam operasi"
+   "id": "%1 jam operasi",
+   "he": "%1 שעות פעולה"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "前回の消去以降",
    "ko": "마지막 삭제 이후",
    "hi": "आख़िरी बार मिटाने के बाद",
-   "id": "Sejak penghapusan terakhir"
+   "id": "Sejak penghapusan terakhir",
+   "he": "מאז הניקוי האחרון"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "%2 件中 %1 件完了",
    "ko": "%2개 중 %1개 완료",
    "hi": "%2 में से %1 पूरे",
-   "id": "%1 dari %2 selesai"
+   "id": "%1 dari %2 selesai",
+   "he": "%1 מתוך %2 הושלם"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "保存済み %1、保留中 %2、恒久 %3",
    "ko": "저장됨 %1, 대기 중 %2, 영구 %3",
    "hi": "%1 सहेजी गई, %2 लंबित, %3 स्थायी",
-   "id": "%1 tersimpan, %2 tertunda, %3 permanen"
+   "id": "%1 tersimpan, %2 tertunda, %3 permanen",
+   "he": "%1 מאוחסן, %2 בהמתנה, %3 קבוע"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "100 点中 %1 点",
    "ko": "100점 중 %1점",
    "hi": "100 में से %1 अंक",
-   "id": "%1 dari 100 poin"
+   "id": "%1 dari 100 poin",
+   "he": "%1 מתוך 100 נקודות"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "売り手への質問",
    "ko": "판매자에게 할 질문",
    "hi": "विक्रेता से सवाल",
-   "id": "Pertanyaan untuk penjual"
+   "id": "Pertanyaan untuk penjual",
+   "he": "שאלות למוכר"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "現車確認の際、買い手と売り手の立ち会いのもとで読み出しました。",
    "ko": "차량 확인 때 구매자와 판매자가 함께 있는 자리에서 읽었습니다.",
    "hi": "इंस्पेक्शन के समय खरीदार और विक्रेता की मौजूदगी में पढ़ा गया।",
-   "id": "Dibaca saat cek unit, di hadapan pembeli dan penjual."
+   "id": "Dibaca saat cek unit, di hadapan pembeli dan penjual.",
+   "he": "קראו בצפייה, עם קונה ומוכר נוכחים."
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "場所、日付、買い手",
    "ko": "장소, 날짜, 구매자",
    "hi": "जगह, तारीख, खरीदार",
-   "id": "Tempat, tanggal, pembeli"
+   "id": "Tempat, tanggal, pembeli",
+   "he": "מקום, תאריך, קונה"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "場所、日付、売り手",
    "ko": "장소, 날짜, 판매자",
    "hi": "जगह, तारीख, विक्रेता",
-   "id": "Tempat, tanggal, penjual"
+   "id": "Tempat, tanggal, penjual",
+   "he": "מקום, תאריך, מוכר"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "中古車チェックを保存",
    "ko": "중고차 점검 저장",
    "hi": "पुरानी गाड़ी की जाँच सहेजें",
-   "id": "Simpan cek mobil bekas"
+   "id": "Simpan cek mobil bekas",
+   "he": "שמור בדיקת רכב משומש"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "エンジンコントロールユニットから読み出し、車両カタログおよび書類と照合します。",
    "ko": "엔진 제어 장치에서 읽어 차량 카탈로그 및 서류와 비교합니다.",
    "hi": "इंजन कंट्रोल यूनिट से, गाड़ियों के कैटलॉग और कागज़ात से मिलाकर।",
-   "id": "Dari unit kontrol mesin, dibandingkan dengan katalog kendaraan dan surat-surat."
+   "id": "Dari unit kontrol mesin, dibandingkan dengan katalog kendaraan dan surat-surat.",
+   "he": "מהמנוע יחידת בקרה , לעומת קטלוג הרכב ועם הניירות."
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "識別子が登録されているすべてのコントロールユニットから読み出します。値が違う場合は、メーターが改ざんされているかもしれません。",
    "ko": "식별자가 확인된 모든 제어 장치에서 읽습니다. 값이 다르면 주행 거리계가 조작되었을 수 있습니다.",
    "hi": "हर उस कंट्रोल यूनिट से जिसकी पहचान दर्ज है। अगर ये अलग हों, तो शायद ओडोमीटर से छेड़छाड़ हुई है।",
-   "id": "Dari setiap unit kontrol yang pengenalnya terdokumentasi. Kalau angkanya berbeda, odometer mungkin sudah diubah."
+   "id": "Dari setiap unit kontrol yang pengenalnya terdokumentasi. Kalau angkanya berbeda, odometer mungkin sudah diubah.",
+   "he": "מכל יחידת בקרה עם מזהה מתועד. אם הם שונים, ייתכן שמד המרחק השתנה."
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "前回の消去以降の走行距離、暖機回数、稼働時間。最近消去されている場合、故障が隠されている可能性があります。",
    "ko": "마지막 삭제 이후의 주행 거리, 워밍업 횟수, 작동 시간. 최근에 삭제했다면 고장을 숨겼을 수 있습니다.",
    "hi": "आख़िरी बार मिटाने के बाद की दूरी, वॉर्म-अप और चलने का समय। हाल ही में मिटाया गया हो तो मतलब हो सकता है: खराबियाँ छिपाई गईं।",
-   "id": "Jarak, warm-up, dan waktu operasi sejak penghapusan terakhir. Baru dihapus bisa berarti: kesalahan disembunyikan."
+   "id": "Jarak, warm-up, dan waktu operasi sejak penghapusan terakhir. Baru dihapus bisa berarti: kesalahan disembunyikan.",
+   "he": "מרחק, חימום וזמן הפעלה מאז הפינוי האחרון. ניקוי טרי יכול להיות: תקלות מוסתרות."
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "レディネスと故障",
    "ko": "준비 상태와 고장",
    "hi": "रेडीनेस और खराबियाँ",
-   "id": "Kesiapan dan kesalahan"
+   "id": "Kesiapan dan kesalahan",
+   "he": "מוכנות ותקלות"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "未完了の自己診断と、保存済み、保留中、恒久の故障。",
    "ko": "미완료 자가 진단과 저장된 고장, 대기 중인 고장, 영구 고장.",
    "hi": "अधूरे सेल्फ़-टेस्ट और सहेजी गई, लंबित और स्थायी खराबियाँ।",
-   "id": "Uji mandiri yang belum selesai serta kesalahan tersimpan, tertunda, dan permanen."
+   "id": "Uji mandiri yang belum selesai serta kesalahan tersimpan, tertunda, dan permanen.",
+   "he": "בדיקות עצמיות פתוחות ותקלות מאוחסנות, ממתינות וקבועות."
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "停車中の 10 秒間の測定値: 混合気、温度、充電電圧。",
    "ko": "정차 중 10초간의 측정값: 혼합기, 온도, 충전 전압.",
    "hi": "खड़ी गाड़ी में दस सेकंड के मान: मिक्सचर, तापमान, चार्जिंग वोल्टेज।",
-   "id": "Data sepuluh detik saat mobil diam: campuran, suhu, tegangan pengisian."
+   "id": "Data sepuluh detik saat mobil diam: campuran, suhu, tegangan pengisian.",
+   "he": "עשר שניות של ערכים בעמידה: תערובת, טמפרטורה, מתח טעינה ."
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "電気自動車とハイブリッド車で、そのモデルのバッテリー値が登録されている場合。",
    "ko": "전기차와 하이브리드에서, 해당 모델의 배터리 값이 확인된 경우.",
    "hi": "इलेक्ट्रिक गाड़ियों और हाइब्रिड के लिए, जब मॉडल के बैटरी मान दर्ज हों।",
-   "id": "Untuk mobil listrik dan hybrid, kalau data baterai untuk model itu terdokumentasi."
+   "id": "Untuk mobil listrik dan hybrid, kalau data baterai untuk model itu terdokumentasi.",
+   "he": "עבור מכוניות חשמליות והיברידיות, שבהן ערכי הסוללה מתועדים עבור הדגם."
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "現車確認の準備完了",
    "ko": "차량 확인 준비 완료",
    "hi": "इंस्पेक्शन के लिए तैयार",
-   "id": "Siap untuk cek unit"
+   "id": "Siap untuk cek unit",
+   "he": "מוכן לבדיקה לפני קנייה"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "イグニッションをオンにし、できればエンジンをアイドリングさせてください。チェックは 30 秒ほどで終わり、車には何も変更を加えません。",
    "ko": "시동 스위치를 켜고, 가능하면 엔진을 공회전 상태로 두세요. 점검은 약 30초 걸리며 차량에 아무것도 변경하지 않습니다.",
    "hi": "इग्निशन चालू, बेहतर हो कि इंजन आइडल पर चल रहा हो। जाँच में लगभग आधा मिनट लगता है और गाड़ी में कुछ नहीं बदलता।",
-   "id": "Kunci kontak menyala, sebaiknya dengan mesin hidup langsam. Pemeriksaan ini makan waktu sekitar setengah menit dan tidak mengubah apa pun di mobil."
+   "id": "Kunci kontak menyala, sebaiknya dengan mesin hidup langsam. Pemeriksaan ini makan waktu sekitar setengah menit dan tidak mengubah apa pun di mobil.",
+   "he": "הצתה פועלת, באופן אידיאלי עם המנוע במצב סרק. הבדיקה אורכת כחצי דקה ואינה משנה דבר ברכב."
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "購入前の現車確認用: VIN は合っているか、走行距離は正しいか、直前に故障が消去されていないか。結果として、3 色の信号による判定、売り手への質問、購入用の PDF が得られます。",
    "ko": "구매 전 차량 확인용: VIN이 맞는지, 주행 거리가 맞는지, 직전에 고장을 삭제했는지 확인합니다. 결과로 신호등 판정, 판매자에게 할 질문, 구매용 PDF가 나옵니다.",
    "hi": "खरीदने से पहले इंस्पेक्शन के लिए: क्या VIN मेल खाता है, क्या ओडोमीटर रीडिंग सही है, क्या ठीक पहले खराबियाँ मिटाई गईं? नतीजे में मिलती है एक ट्रैफ़िक लाइट, विक्रेता के लिए सवाल और खरीद के लिए एक PDF।",
-   "id": "Untuk cek unit sebelum membeli: apakah VIN cocok, apakah jarak tempuhnya benar, apakah kesalahan dihapus menjelang dilihat? Hasilnya berupa lampu lalu lintas, pertanyaan untuk penjual, dan PDF untuk pembelian."
+   "id": "Untuk cek unit sebelum membeli: apakah VIN cocok, apakah jarak tempuhnya benar, apakah kesalahan dihapus menjelang dilihat? Hasilnya berupa lampu lalu lintas, pertanyaan untuk penjual, dan PDF untuk pembelian.",
+   "he": "לצפייה לפני הקנייה: האם ה-VIN תואם, האם הקילומטראז' נכון, טופלו תקלות ממש לפני? התוצאה היא רמזור, השאלות למוכר וקובץ PDF לרכישה."
   }
  },
  {
@@ -755,7 +787,8 @@
    "ja": "書類の VIN (車検証)、任意",
    "ko": "서류의 VIN(자동차등록증), 선택 사항",
    "hi": "कागज़ात से VIN (RC), वैकल्पिक",
-   "id": "VIN dari surat-surat (STNK), opsional"
+   "id": "VIN dari surat-surat (STNK), opsional",
+   "he": "VIN מהניירות (תעודת רישום), אופציונלי"
   }
  },
  {
@@ -778,7 +811,8 @@
    "ja": "チェックを開始",
    "ko": "점검 시작",
    "hi": "जाँच शुरू करें",
-   "id": "Mulai pemeriksaan"
+   "id": "Mulai pemeriksaan",
+   "he": "התחל את הבדיקה"
   }
  },
  {
@@ -801,7 +835,8 @@
    "ja": "購入用 PDF",
    "ko": "구매용 PDF",
    "hi": "खरीद के लिए PDF",
-   "id": "PDF untuk pembelian"
+   "id": "PDF untuk pembelian",
+   "he": "PDF לקנייה"
   }
  },
  {
@@ -824,7 +859,8 @@
    "ja": "売り手に聞くべきこと",
    "ko": "판매자에게 물어볼 것",
    "hi": "विक्रेता से क्या पूछें",
-   "id": "Yang perlu ditanyakan ke penjual"
+   "id": "Yang perlu ditanyakan ke penjual",
+   "he": "מה לשאול את המוכר"
   }
  },
  {
@@ -847,7 +883,8 @@
    "ja": "チェックで確認が必要な点はありませんでした。",
    "ko": "점검에서 확인할 질문이 나오지 않았습니다.",
    "hi": "जाँच से कोई खुला सवाल नहीं।",
-   "id": "Tidak ada pertanyaan terbuka dari pemeriksaan."
+   "id": "Tidak ada pertanyaan terbuka dari pemeriksaan.",
+   "he": "אין שאלות פתוחות מהצ'ק."
   }
  },
  {
@@ -870,7 +907,8 @@
    "ja": "コントロールユニットごとの走行距離",
    "ko": "제어 장치별 주행 거리",
    "hi": "हर कंट्रोल यूनिट की ओडोमीटर रीडिंग",
-   "id": "Jarak tempuh per unit kontrol"
+   "id": "Jarak tempuh per unit kontrol",
+   "he": "קילומטראז' לפי יחידת בקרה"
   }
  },
  {
@@ -893,7 +931,8 @@
    "ja": "チェック内容",
    "ko": "점검 항목",
    "hi": "क्या जाँचा जाता है",
-   "id": "Apa yang diperiksa"
+   "id": "Apa yang diperiksa",
+   "he": "מה נבדק"
   }
  },
  {
@@ -916,7 +955,8 @@
    "ja": "ヒント",
    "ko": "팁",
    "hi": "टिप",
-   "id": "Tips"
+   "id": "Tips",
+   "he": "Tip"
   }
  },
  {
@@ -939,7 +979,8 @@
    "ja": "試乗の前にチェックし、試乗の後にもう一度チェックしてください。走行中にだけ出る故障は、2 回目のチェックで表示されます。",
    "ko": "시승 전에 점검하고 시승 후에 한 번 더 점검하세요. 주행 중에만 나타나는 고장은 두 번째 점검에서 드러납니다.",
    "hi": "टेस्ट ड्राइव से पहले जाँचें और बाद में फिर से। जो खराबियाँ सिर्फ़ सड़क पर आती हैं, वे दूसरी जाँच में दिख जाएँगी।",
-   "id": "Periksa sebelum test drive dan sekali lagi sesudahnya. Kesalahan yang baru muncul di jalan akan terlihat pada pemeriksaan kedua."
+   "id": "Periksa sebelum test drive dan sekali lagi sesudahnya. Kesalahan yang baru muncul di jalan akan terlihat pada pemeriksaan kedua.",
+   "he": "בדוק לפני נסיעת המבחן ופעם נוספת לאחר מכן. תקלות שמופיעות רק בכביש ואז מופיעות בריצה השנייה."
   }
  },
  {
@@ -962,7 +1003,8 @@
    "ja": "読み取り専用",
    "ko": "읽기 전용",
    "hi": "सिर्फ़ पढ़ना",
-   "id": "Hanya baca"
+   "id": "Hanya baca",
+   "he": "קריאה בלבד"
   }
  },
  {
@@ -985,7 +1027,8 @@
    "ja": "このチェックは読み取るだけです。故障を消去することも車に何かを変更することもないので、売り手も安心して同意できます。",
    "ko": "이 점검은 읽기만 합니다. 고장을 지우지 않고 차량에 아무것도 변경하지 않으므로 판매자도 안심하고 동의할 수 있습니다.",
    "hi": "जाँच सिर्फ़ पढ़ती है। यह कोई खराबी नहीं मिटाती और गाड़ी में कुछ नहीं बदलती, इसलिए विक्रेता बेफ़िक्र होकर हाँ कह सकता है।",
-   "id": "Pemeriksaan ini hanya membaca. Tidak menghapus kesalahan dan tidak mengubah apa pun di mobil, jadi penjual bisa setuju dengan tenang."
+   "id": "Pemeriksaan ini hanya membaca. Tidak menghapus kesalahan dan tidak mengubah apa pun di mobil, jadi penjual bisa setuju dengan tenang.",
+   "he": "הצ'ק קורא רק. זה לא ממחק תקלות ולא משנה דבר ברכב, כך שהמוכר יכול להסכים ללא חשש."
   }
  },
  {
@@ -1008,7 +1051,8 @@
    "ja": "%1 個のコントロールユニットから",
    "ko": "제어 장치 %1개에서",
    "hi": "%1 कंट्रोल यूनिट से",
-   "id": "dari %1 unit kontrol"
+   "id": "dari %1 unit kontrol",
+   "he": "מ-%1 יחידת בקרה"
   }
  },
  {
@@ -1031,7 +1075,8 @@
    "ja": "故障",
    "ko": "고장",
    "hi": "खराबियाँ",
-   "id": "Kesalahan"
+   "id": "Kesalahan",
+   "he": "תקלות"
   }
  },
  {
@@ -1054,7 +1099,8 @@
    "ja": "ほかに保留中 %1 件",
    "ko": "대기 중 %1개 추가",
    "hi": "साथ में %1 लंबित",
-   "id": "ditambah %1 tertunda"
+   "id": "ditambah %1 tertunda",
+   "he": "בתוספת %1 בהמתנה"
   }
  },
  {
@@ -1077,7 +1123,8 @@
    "ja": "/ 100",
    "ko": "/ 100",
    "hi": "100 में से",
-   "id": "dari 100"
+   "id": "dari 100",
+   "he": "of 100"
   }
  }
 ]

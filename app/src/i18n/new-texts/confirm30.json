@@ -19,7 +19,8 @@
    "ja": "アクチュエータテストを開始しますか？",
    "ko": "액추에이터 테스트를 시작할까요?",
    "hi": "एक्चुएटर परीक्षण शुरू करें?",
-   "id": "Mulai uji aktuator?"
+   "id": "Mulai uji aktuator?",
+   "he": "להתחיל את בדיקת ההפעלה?"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "コントロールユニットがこれから実際の部品を順番に動かします。バルブがカチッと鳴り、ポンプやファンが短時間回ります。イグニッションオン、エンジン停止のまま車を安全に止め、テスト中はエンジンルームに手を入れないでください。",
    "ko": "제어 장치가 이제 실제 부품을 하나씩 작동시킵니다. 밸브가 딸깍거리고 펌프와 팬이 잠깐 돕니다. 시동은 켜고 엔진은 끈 상태로 차를 안전하게 세워 두고, 테스트 중에는 엔진룸에 손대지 마세요.",
    "hi": "कंट्रोल यूनिट अब एक के बाद एक असली पुर्ज़े चलाएगा: वाल्व क्लिक करेंगे, पंप और पंखे कुछ देर चलेंगे। इग्निशन चालू, इंजन बंद रखें, गाड़ी सुरक्षित खड़ी करें और परीक्षण के दौरान इंजन बे में हाथ न डालें।",
-   "id": "Unit kontrol sekarang menggerakkan komponen sungguhan satu per satu: katup berbunyi klik, pompa dan kipas berputar sebentar. Kunci kontak menyala, mesin mati, parkir mobil dengan aman dan jangan menyentuh ruang mesin selama uji berlangsung."
+   "id": "Unit kontrol sekarang menggerakkan komponen sungguhan satu per satu: katup berbunyi klik, pompa dan kipas berputar sebentar. Kunci kontak menyala, mesin mati, parkir mobil dengan aman dan jangan menyentuh ruang mesin selama uji berlangsung.",
+   "he": "יחידת הבקרה מחליף כעת חלקים אמיתיים, בזה אחר זה: שסתומים נקיים, משאבות ומאווררים פועלים לזמן קצר. הצתה מופעלת, מנוע כבוי, החנה את המכונית בבטחה והרחיק את הידיים מתא המנוע בזמן שהבדיקה פועלת."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "はい、開始",
    "ko": "예, 시작",
    "hi": "हाँ, शुरू करें",
-   "id": "Ya, mulai"
+   "id": "Ya, mulai",
+   "he": "כן, התחל"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "キャンセル",
    "ko": "취소",
    "hi": "रद्द करें",
-   "id": "Batal"
+   "id": "Batal",
+   "he": "ביטול"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "基本設定を開始しますか？",
    "ko": "기본 설정을 시작할까요?",
    "hi": "बेसिक सेटिंग शुरू करें?",
-   "id": "Mulai pengaturan dasar?"
+   "id": "Mulai pengaturan dasar?",
+   "he": "להתחיל את ההגדרה הבסיסית?"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "スロットルが自動で全開と全閉を行い、コントロールユニットがその限界位置を学習します。イグニッションオン、エンジン停止のまま、アクセルを踏まず、スロットルに何も近づけないでください。途中で中断すると、次の学習までアイドリングが不安定になることがあります。",
    "ko": "스로틀이 스스로 완전히 열렸다 닫히며 제어 장치가 끝 위치를 학습합니다. 시동은 켜고 엔진은 끈 상태로, 가속 페달을 밟지 말고 스로틀 근처에 아무것도 두지 마세요. 과정이 중단되면 다음 학습까지 공회전이 불안정할 수 있습니다.",
    "hi": "थ्रॉटल अपने आप पूरा खुलेगा और बंद होगा ताकि कंट्रोल यूनिट उसकी सीमाएँ सीख सके। इग्निशन चालू, इंजन बंद रखें, एक्सीलरेटर न दबाएँ और थ्रॉटल के पास कुछ न रखें। प्रक्रिया बीच में रुक जाए तो अगली सीख तक आइडल असमान रह सकता है।",
-   "id": "Katup gas akan membuka dan menutup penuh dengan sendirinya agar unit kontrol mempelajari batasnya. Kunci kontak menyala, mesin mati, jangan injak pedal gas dan jauhkan apa pun dari katup gas. Jika proses terputus, putaran langsam bisa tidak stabil sampai pembelajaran berikutnya."
+   "id": "Katup gas akan membuka dan menutup penuh dengan sendirinya agar unit kontrol mempelajari batasnya. Kunci kontak menyala, mesin mati, jangan injak pedal gas dan jauhkan apa pun dari katup gas. Jika proses terputus, putaran langsam bisa tidak stabil sampai pembelajaran berikutnya.",
+   "he": "המצערת נפתחת ונסגרת לגמרי מעצמה, כך שיחידת הבקרה לומד את עצירות הקצה שלה. הצתה פועלת, מנוע כבוי, אל תלחץ על דוושת הגז והרחיק הכל מהמצערת. אם התהליך מופרע, הסרק עשוי להיות גס עד ההסתגלות הבאה."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "はい、開始",
    "ko": "예, 시작",
    "hi": "हाँ, शुरू करें",
-   "id": "Ya, mulai"
+   "id": "Ya, mulai",
+   "he": "כן, התחל"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "キャンセル",
    "ko": "취소",
    "hi": "रद्द करें",
-   "id": "Batal"
+   "id": "Batal",
+   "he": "ביטול"
   }
  }
 ]

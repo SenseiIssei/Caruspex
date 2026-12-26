@@ -19,7 +19,8 @@
    "ja": "ほかの国のリコール: %1",
    "ko": "다른 나라의 리콜: %1",
    "hi": "दूसरे देश के रिकॉल: %1",
-   "id": "Penarikan kembali dari negara lain: %1"
+   "id": "Penarikan kembali dari negara lain: %1",
+   "he": "ריקולים ממדינה אחרת: %1"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "ほかの国向けの車は仕様が異なる場合があります。",
    "ko": "다른 나라용 차량은 다르게 제작되었을 수 있습니다.",
    "hi": "दूसरे देशों की गाड़ियाँ अलग बनी हो सकती हैं।",
-   "id": "Mobil untuk negara lain bisa dibuat berbeda."
+   "id": "Mobil untuk negara lain bisa dibuat berbeda.",
+   "he": "מכוניות למדינות אחרות עשויות להיבנות אחרת."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "このモデルのリコール",
    "ko": "이 모델의 리콜",
    "hi": "इस मॉडल के रिकॉल",
-   "id": "Penarikan kembali model ini"
+   "id": "Penarikan kembali model ini",
+   "he": "קריאות שירות לדגם זה"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "このモデルのリコール: %1",
    "ko": "이 모델의 리콜: %1",
    "hi": "इस मॉडल के रिकॉल: %1",
-   "id": "Penarikan kembali model ini: %1"
+   "id": "Penarikan kembali model ini: %1",
+   "he": "קריאות שירות לדגם זה: %1"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "対象は一部の車だけのことが多く、多くの車ではすでに作業が済んでいます。確実に分かるのは、メーカーまたはそのブランドの販売店で車台番号を照会したときだけです。",
    "ko": "일부 차량만 해당되는 경우가 많고, 이미 오래전에 작업이 끝난 차도 많습니다. 제조사나 해당 브랜드 정비소에서 차대번호를 조회해야만 확실히 알 수 있습니다.",
    "hi": "अक्सर केवल कुछ गाड़ियाँ ही प्रभावित होती हैं, और बहुतों में काम बहुत पहले हो चुका है। पक्की जानकारी केवल निर्माता या ब्रांड की वर्कशॉप में VIN की जाँच से मिलती है।",
-   "id": "Sering kali hanya sebagian mobil yang terkena, dan pada banyak mobil pekerjaannya sudah lama selesai. Kepastian hanya didapat dari pemeriksaan nomor rangka di pabrikan atau bengkel resmi merek."
+   "id": "Sering kali hanya sebagian mobil yang terkena, dan pada banyak mobil pekerjaannya sudah lama selesai. Kepastian hanya didapat dari pemeriksaan nomor rangka di pabrikan atau bengkel resmi merek.",
+   "he": "לעתים קרובות רק חלק מהמכוניות מודאגות, ועל רבות העבודה נעשתה מזמן. רק בדיקה של ה-VIN עם היצרן או הסוחר של המותג מוכיחה בוודאות."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "このモデルと年式のリコールはここには載っていません。リコールがないという意味ではありません。確実に分かるのは、メーカーまたはそのブランドの販売店で車台番号を照会したときだけです。",
    "ko": "이 모델과 연식에 대한 리콜은 여기에 없습니다. 리콜이 없다는 뜻은 아닙니다. 제조사나 해당 브랜드 정비소에서 차대번호를 조회해야만 확실히 알 수 있습니다.",
    "hi": "इस मॉडल और वर्ष के लिए यहाँ कोई रिकॉल दर्ज नहीं है। इसका मतलब यह नहीं कि कोई है ही नहीं: पक्की जानकारी केवल निर्माता या ब्रांड की वर्कशॉप में VIN की जाँच से मिलती है।",
-   "id": "Tidak ada penarikan kembali yang tercatat di sini untuk model dan tahun ini. Itu tidak berarti tidak ada: kepastian hanya didapat dari pemeriksaan nomor rangka di pabrikan atau bengkel resmi merek."
+   "id": "Tidak ada penarikan kembali yang tercatat di sini untuk model dan tahun ini. Itu tidak berarti tidak ada: kepastian hanya didapat dari pemeriksaan nomor rangka di pabrikan atau bengkel resmi merek.",
+   "he": "לא רשום כאן ריקול עבור הדגם והשנה הזו. זה לא אומר שאין כזה: רק בדיקה של ה-VIN עם היצרן או הסוחר של המותג מוכיחה בוודאות."
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "出典: RDW（オランダ）と NHTSA（米国）、%1 時点。ほかの国ではさらにリコールがある場合があります。",
    "ko": "출처: RDW(네덜란드) 및 NHTSA(미국), %1 기준. 다른 나라에는 리콜이 더 있을 수 있습니다.",
    "hi": "स्रोत: RDW (नीदरलैंड) और NHTSA (अमेरिका), %1 तक। अन्य देशों में और भी रिकॉल हो सकते हैं।",
-   "id": "Sumber: RDW (Belanda) dan NHTSA (AS), per %1. Negara lain mungkin punya penarikan kembali lainnya."
+   "id": "Sumber: RDW (Belanda) dan NHTSA (AS), per %1. Negara lain mungkin punya penarikan kembali lainnya.",
+   "he": "מקורות: RDW (הולנד) ו-NHTSA (ארה\"ב), נכון ל-%1 . למדינות אחרות עשויות להיות יותר ריקולים."
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "すべて表示（%1）",
    "ko": "모두 보기(%1)",
    "hi": "सभी %1 दिखाएँ",
-   "id": "Tampilkan semua (%1)"
+   "id": "Tampilkan semua (%1)",
+   "he": "הצג את כל %1"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "表示を減らす",
    "ko": "간단히 보기",
    "hi": "कम दिखाएँ",
-   "id": "Tampilkan lebih sedikit"
+   "id": "Tampilkan lebih sedikit",
+   "he": "הצג פחות"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "公式文書からの抜粋（オランダ語）:",
    "ko": "공식 문서 발췌(네덜란드어):",
    "hi": "आधिकारिक पाठ का अंश, डच में:",
-   "id": "Kutipan dari teks resmi, dalam bahasa Belanda:"
+   "id": "Kutipan dari teks resmi, dalam bahasa Belanda:",
+   "he": "מהטקסט הרשמי, בהולנדית:"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "公式文書からの抜粋（英語）:",
    "ko": "공식 문서 발췌(영어):",
    "hi": "आधिकारिक पाठ का अंश, अंग्रेज़ी में:",
-   "id": "Kutipan dari teks resmi, dalam bahasa Inggris:"
+   "id": "Kutipan dari teks resmi, dalam bahasa Inggris:",
+   "he": "מתוך הטקסט הרשמי, באנגלית:"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "%1年の車が対象です。",
    "ko": "%1년 차량이 해당됩니다.",
    "hi": "वर्ष %1 की गाड़ियाँ प्रभावित हैं।",
-   "id": "Berlaku untuk mobil tahun %1."
+   "id": "Berlaku untuk mobil tahun %1.",
+   "he": "נוגע למכוניות השנה %1 ."
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "%1年から%2年の車が対象です。",
    "ko": "%1년부터 %2년까지의 차량이 해당됩니다.",
    "hi": "वर्ष %1 से %2 की गाड़ियाँ प्रभावित हैं।",
-   "id": "Berlaku untuk mobil tahun %1 sampai %2."
+   "id": "Berlaku untuk mobil tahun %1 sampai %2.",
+   "he": "נוגע למכוניות השנים %1 עד %2 ."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "公式ページを開く",
    "ko": "공식 페이지 열기",
    "hi": "आधिकारिक पृष्ठ खोलें",
-   "id": "Buka halaman resmi"
+   "id": "Buka halaman resmi",
+   "he": "פתח את הדף הרשמי"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "当局の勧告: 運転しないでください",
    "ko": "당국 권고: 운행하지 마십시오",
    "hi": "प्राधिकरण की सलाह: गाड़ी न चलाएँ",
-   "id": "Otoritas menyarankan: jangan dikendarai"
+   "id": "Otoritas menyarankan: jangan dikendarai",
+   "he": "הרשות מייעצת: אין לנהוג"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "当局の勧告: 屋外に駐車してください",
    "ko": "당국 권고: 실외에 주차하십시오",
    "hi": "प्राधिकरण की सलाह: खुले में पार्क करें",
-   "id": "Otoritas menyarankan: parkir di luar ruangan"
+   "id": "Otoritas menyarankan: parkir di luar ruangan",
+   "he": "הרשות מייעצת: חונים בחוץ"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "部品",
    "ko": "부품",
    "hi": "पुर्ज़ा",
-   "id": "Komponen"
+   "id": "Komponen",
+   "he": "חלק"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "番号",
    "ko": "번호",
    "hi": "संख्या",
-   "id": "Nomor"
+   "id": "Nomor",
+   "he": "מספר"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "Caruspex の車両ページにさらに %1 件あります。",
    "ko": "Caruspex 차량 페이지에 %1건이 더 있습니다.",
    "hi": "Caruspex वाहन पृष्ठ पर %1 और दिखाता है।",
-   "id": "Caruspex menampilkan %1 lagi di halaman kendaraan."
+   "id": "Caruspex menampilkan %1 lagi di halaman kendaraan.",
+   "he": "Caruspex מציג %1 יותר בדף הרכבים."
   }
  }
 ]

@@ -19,7 +19,8 @@
    "zh": "有疑问或问题？",
    "ja": "質問や問題がありますか？",
    "ko": "질문이나 문제가 있나요?",
-   "id": "Ada pertanyaan atau masalah?"
+   "id": "Ada pertanyaan atau masalah?",
+   "he": "שאלה או בעיה?"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "写邮件到 dev@senseiissei.dev，或者在 GitHub 上留言，两种方式都可以。GitHub 上的内容所有人都能看到。如果不想公开车架号和其他私人数据，请不要写进去。",
    "ja": "dev@senseiissei.dev にメールを送るか、GitHub に書き込んでください。どちらでもかまいません。GitHub の内容は誰でも読めます。共有したくない場合は、車台番号やその他の個人情報を書かないでください。",
    "ko": "dev@senseiissei.dev로 메일을 보내거나 GitHub에 글을 남겨 주세요. 둘 다 괜찮아요. GitHub의 글은 누구나 읽을 수 있어요. 공유하고 싶지 않다면 차대번호나 다른 개인 정보는 적지 마세요.",
-   "id": "Tulis email ke dev@senseiissei.dev atau tulis di GitHub, keduanya boleh. Di GitHub semua orang bisa membacanya. Jangan sertakan nomor rangka atau data pribadi lain kalau kamu tidak mau membagikannya."
+   "id": "Tulis email ke dev@senseiissei.dev atau tulis di GitHub, keduanya boleh. Di GitHub semua orang bisa membacanya. Jangan sertakan nomor rangka atau data pribadi lain kalau kamu tidak mau membagikannya.",
+   "he": "כתוב מייל לכתובת dev@senseiissei.dev או פרסם ב-GitHub, שניהם בסדר. ב-GitHub כולם יכולים לקרוא אותו. השאר את ה-VIN ונתונים פרטיים אחרים אם אינך רוצה לשתף אותם."
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "写邮件",
    "ja": "メールを書く",
    "ko": "메일 쓰기",
-   "id": "Tulis email"
+   "id": "Tulis email",
+   "he": "כתוב מייל"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "在 GitHub 上留言",
    "ja": "GitHub に書く",
    "ko": "GitHub에 쓰기",
-   "id": "Tulis di GitHub"
+   "id": "Tulis di GitHub",
+   "he": "פרסם ב-GitHub"
   }
  }
 ]

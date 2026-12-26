@@ -19,7 +19,8 @@
    "ja": "故障の種類",
    "ko": "고장 유형",
    "hi": "खराबी का प्रकार",
-   "id": "Jenis gangguan"
+   "id": "Jenis gangguan",
+   "he": "סוג התקלה"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "故障クラス",
    "ko": "고장 등급",
    "hi": "खराबी की श्रेणी",
-   "id": "Kelas gangguan"
+   "id": "Kelas gangguan",
+   "he": "מחלקת תקלה"
   }
  }
 ]

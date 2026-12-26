@@ -19,7 +19,8 @@
    "ja": "コントロールユニットが継続的に測定しているすべての値を、分野別に並べています。値にチェックを入れてから、測定を開始してください。",
    "ko": "제어 장치가 계속 측정하는 모든 값을 영역별로 정리했습니다. 값을 체크한 다음 측정을 시작하세요.",
    "hi": "वह सब जो कंट्रोल यूनिट लगातार नापती है, क्षेत्र के हिसाब से छाँटा हुआ। मानों पर टिक करें, फिर माप शुरू करें।",
-   "id": "Semua yang diukur unit kontrol secara terus-menerus, diurutkan menurut area. Centang nilainya, lalu mulai pengukuran."
+   "id": "Semua yang diukur unit kontrol secara terus-menerus, diurutkan menurut area. Centang nilainya, lalu mulai pengukuran.",
+   "he": "כל מה שיחידת הבקרה מודד ברציפות, ממוין לפי אזור. סמן את הערכים ולאחר מכן התחל את המדידה."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "値を少なくとも 1 つチェックしてください。",
    "ko": "값을 하나 이상 체크하세요.",
    "hi": "कम से कम एक मान पर टिक करें।",
-   "id": "Centang minimal satu nilai."
+   "id": "Centang minimal satu nilai.",
+   "he": "סמן לפחות ערך אחד."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "測定は、閉鎖されたコースかサーキットだけで行い、公道では絶対に行わないでください。端末は、運転者ではなく同乗者が操作してください。",
    "ko": "통제된 코스나 서킷에서만 측정하고 일반 도로에서는 절대 하지 마세요. 기기는 운전자가 아니라 동승자가 조작합니다.",
    "hi": "सिर्फ़ बंद किए गए रास्ते या रेस ट्रैक पर नापें, कभी सार्वजनिक सड़क पर नहीं। डिवाइस साथ बैठा सवारी चलाए, ड्राइवर नहीं।",
-   "id": "Ukur hanya di lintasan tertutup atau sirkuit balap, jangan pernah di jalan umum. Penumpang yang mengoperasikan perangkat, bukan pengemudi."
+   "id": "Ukur hanya di lintasan tertutup atau sirkuit balap, jangan pernah di jalan umum. Penumpang yang mengoperasikan perangkat, bukan pengemudi.",
+   "he": "יש למדוד רק במסלול סגור או במסלול מירוצים, לעולם לא בכבישים ציבוריים. הנוסע מפעיל את המכשיר, לא הנהג."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "運転中は操作しないでください。端末は何もさえぎらないようにしっかり固定し、視線は道路から離さないでください。操作してよいのは助手席の人か、停車中だけです。",
    "ko": "주행 중에는 조작하지 마세요. 기기는 아무것도 가리지 않도록 단단히 고정하고, 시선은 도로에 두세요. 조작은 동승자가 하거나 정차했을 때만 하세요.",
    "hi": "चलाते समय इस्तेमाल न करें। डिवाइस को मज़बूती से लगाएँ ताकि वह कुछ न ढके; नज़र सड़क पर रखें। इसे सिर्फ़ साथ बैठा यात्री या रुका हुआ व्यक्ति ही चलाए।",
-   "id": "Jangan dioperasikan saat mengemudi. Pasang perangkat dengan kokoh agar tidak menghalangi apa pun; tetap fokus ke jalan. Hanya penumpang, atau orang yang sedang berhenti, yang boleh mengoperasikannya."
+   "id": "Jangan dioperasikan saat mengemudi. Pasang perangkat dengan kokoh agar tidak menghalangi apa pun; tetap fokus ke jalan. Hanya penumpang, atau orang yang sedang berhenti, yang boleh mengoperasikannya.",
+   "he": "אין להפעיל בזמן נהיגה. הרכב את המכשיר בצורה מאובטחת כך שהוא לא יחסום דבר; לשמור את העיניים על הכביש. רק הנוסע, או מי שעומד במקום, רשאי להפעיל אותו."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "Caruspex がこれまでに見たすべての車を、VIN で見分けて表示します。すべてのチェックと走行距離の記録つきです。データはこの端末にだけ保存されます。",
    "ko": "Caruspex가 지금까지 본 모든 차를 VIN으로 인식해 보관합니다. 모든 점검과 주행 거리 기록이 들어 있으며 이 기기에만 저장됩니다.",
    "hi": "हर गाड़ी जो Caruspex ने कभी देखी, VIN से पहचानी गई। सभी जाँचों और माइलेज रीडिंग के साथ। इसी डिवाइस पर रहती है।",
-   "id": "Setiap mobil yang pernah dilihat Caruspex, dikenali dari VIN-nya. Dengan semua pemeriksaan dan pembacaan jarak tempuh. Tetap berada di perangkat ini."
+   "id": "Setiap mobil yang pernah dilihat Caruspex, dikenali dari VIN-nya. Dengan semua pemeriksaan dan pembacaan jarak tempuh. Tetap berada di perangkat ini.",
+   "he": "כל מכונית שCaruspex ראתה אי פעם, מוכרת לפי ה-VIN שלה. עם כל הבדיקות וקריאת הקילומטרים. נשאר במכשיר הזה."
   }
  }
 ]

@@ -19,7 +19,8 @@
    "ja": "記録を共有",
    "ko": "기록 공유",
    "hi": "रिकॉर्डिंग साझा करें",
-   "id": "Bagikan rekaman"
+   "id": "Bagikan rekaman",
+   "he": "שתף הקלטה"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "VIN の末尾とポート名を除いた記録を、GitHub の issue に添付できる形にまとめます",
    "ko": "VIN 끝자리와 포트 이름을 뺀 기록을 GitHub issue에 첨부할 수 있게 묶습니다",
    "hi": "VIN के आख़िरी अंकों और पोर्ट नामों के बिना एक रिकॉर्डिंग GitHub issue में जोड़ने के लिए तैयार करें",
-   "id": "Menyiapkan rekaman tanpa digit terakhir VIN dan tanpa nama port untuk dilampirkan ke issue GitHub"
+   "id": "Menyiapkan rekaman tanpa digit terakhir VIN dan tanpa nama port untuk dilampirkan ke issue GitHub",
+   "he": "ארוז הקלטה ללא הספרות האחרונות של ה-VIN וללא שמות יציאות, כדי לצרף לבעיית GitHub"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "共有する記録を選択",
    "ko": "공유할 기록 선택",
    "hi": "साझा करने के लिए रिकॉर्डिंग चुनें",
-   "id": "Pilih rekaman untuk dibagikan"
+   "id": "Pilih rekaman untuk dibagikan",
+   "he": "בחר הקלטה לשיתוף"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "Caruspex の記録 (*.jsonl)",
    "ko": "Caruspex 기록 (*.jsonl)",
    "hi": "Caruspex रिकॉर्डिंग (*.jsonl)",
-   "id": "Rekaman Caruspex (*.jsonl)"
+   "id": "Rekaman Caruspex (*.jsonl)",
+   "he": "Caruspex recording (*.jsonl)"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "アダプター: %1",
    "ko": "어댑터: %1",
    "hi": "एडैप्टर: %1",
-   "id": "Adaptor: %1"
+   "id": "Adaptor: %1",
+   "he": "מתאם: %1"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "プロトコル: %1",
    "ko": "프로토콜: %1",
    "hi": "प्रोटोकॉल: %1",
-   "id": "Protokol: %1"
+   "id": "Protokol: %1",
+   "he": "פרוטוקול: %1"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "%2 秒で %1 件のリクエスト",
    "ko": "%2초 동안 요청 %1개",
    "hi": "%2 s में %1 अनुरोध",
-   "id": "%1 permintaan dalam %2 dtk"
+   "id": "%1 permintaan dalam %2 dtk",
+   "he": "%1 בקשות ב-%2 שניות"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "共有用の記録を保存",
    "ko": "공유할 기록 저장",
    "hi": "साझा करने वाली रिकॉर्डिंग सहेजें",
-   "id": "Simpan rekaman untuk dibagikan"
+   "id": "Simpan rekaman untuk dibagikan",
+   "he": "שמור את ההקלטה לשיתוף"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "保存しました: %1",
    "ko": "저장됨: %1",
    "hi": "सहेजा गया: %1",
-   "id": "Tersimpan: %1"
+   "id": "Tersimpan: %1",
+   "he": "נשמר: %1"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "閉じる",
    "ko": "닫기",
    "hi": "बंद करें",
-   "id": "Tutup"
+   "id": "Tutup",
+   "he": "סגור"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "ファイルを保存",
    "ko": "파일 저장",
    "hi": "फ़ाइल सहेजें",
-   "id": "Simpan file"
+   "id": "Simpan file",
+   "he": "שמור קובץ"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "GitHub の issue を開く",
    "ko": "GitHub issue 열기",
    "hi": "GitHub issue खोलें",
-   "id": "Buka issue GitHub"
+   "id": "Buka issue GitHub",
+   "he": "פתח דיווח ב-GitHub"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "これが共有するファイルです。自分で保存して GitHub の issue に添付するまで、この端末から出ません。実車の記録があれば、その制御ユニットがプロジェクトに加わります。",
    "ko": "공유할 파일은 이렇게 생겼습니다. 직접 저장해서 GitHub issue에 첨부하기 전까지는 이 기기에만 있습니다. 실제 차의 기록으로 그 차의 제어 장치가 프로젝트에 들어옵니다.",
    "hi": "यह वह फ़ाइल है जिसे आप साझा कर रहे हैं। जब तक आप इसे ख़ुद सहेजकर GitHub issue में नहीं जोड़ते, यह आपके डिवाइस पर ही रहती है। असली गाड़ियों की रिकॉर्डिंग से उनकी कंट्रोल यूनिट प्रोजेक्ट में आती हैं।",
-   "id": "Seperti inilah file yang kamu bagikan. File tetap di perangkatmu sampai kamu sendiri menyimpannya dan melampirkannya ke issue GitHub. Dengan rekaman mobil sungguhan, unit kontrolnya masuk ke proyek."
+   "id": "Seperti inilah file yang kamu bagikan. File tetap di perangkatmu sampai kamu sendiri menyimpannya dan melampirkannya ke issue GitHub. Dengan rekaman mobil sungguhan, unit kontrolnya masuk ke proyek.",
+   "he": "זה הקובץ שאתה משתף. הוא נשאר במכשיר שלך עד שתשמור אותו בעצמך ותצרף אותו לבעיית GitHub. הקלטות של מכוניות אמיתיות מביאות את יחידת בקרה שלהן לפרויקט."
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "残るもの",
    "ko": "남는 것",
    "hi": "क्या रहता है",
-   "id": "Yang tetap ada"
+   "id": "Yang tetap ada",
+   "he": "מה נשאר בפנים"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "日付: %1",
    "ko": "날짜: %1",
    "hi": "तारीख़: %1",
-   "id": "Tanggal: %1"
+   "id": "Tanggal: %1",
+   "he": "תאריך: %1"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "削除したもの",
    "ko": "제거된 것",
    "hi": "हटाया गया",
-   "id": "Dihapus"
+   "id": "Dihapus",
+   "he": "הוסר"
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "VIN の末尾 %1 文字 (記録内の %2 か所)",
    "ko": "VIN의 마지막 %1자리, 기록 안 %2곳",
    "hi": "VIN के आख़िरी %1 अक्षर, रिकॉर्डिंग में %2 जगह",
-   "id": "%1 karakter terakhir VIN, di %2 tempat dalam rekaman"
+   "id": "%1 karakter terakhir VIN, di %2 tempat dalam rekaman",
+   "he": "התווים %1 האחרונים של ה-VIN, במקומות %2 של ההקלטה"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "記録に VIN は見つかりませんでした",
    "ko": "기록에서 VIN을 찾지 못했습니다",
    "hi": "रिकॉर्डिंग में कोई VIN नहीं मिला",
-   "id": "Tidak ada VIN dalam rekaman"
+   "id": "Tidak ada VIN dalam rekaman",
+   "he": "לא נמצא VIN בהקלטה"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "ポート、Bluetooth またはネットワークのアドレス",
    "ko": "포트, 블루투스 또는 네트워크 주소",
    "hi": "पोर्ट, Bluetooth या नेटवर्क पता",
-   "id": "Port, alamat Bluetooth atau jaringan"
+   "id": "Port, alamat Bluetooth atau jaringan",
+   "he": "יציאה, Bluetooth או כתובת רשת"
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "ポート名は含まれていません",
    "ko": "포트 이름 없음",
    "hi": "कोई पोर्ट नाम नहीं",
-   "id": "Tidak ada nama port"
+   "id": "Tidak ada nama port",
+   "he": "אין בו שם נמל"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "記録の時刻",
    "ko": "기록한 시각",
    "hi": "रिकॉर्डिंग का समय",
-   "id": "Jam perekaman"
+   "id": "Jam perekaman",
+   "he": "שעת ההקלטה ביום"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "位置情報とユーザーデータ: 記録には一切含まれません",
    "ko": "위치와 사용자 데이터: 기록에 전혀 들어가지 않습니다",
    "hi": "स्थान और उपयोगकर्ता डेटा: रिकॉर्डिंग में कभी नहीं होते",
-   "id": "Lokasi dan data pengguna: tidak pernah ada dalam rekaman"
+   "id": "Lokasi dan data pengguna: tidak pernah ada dalam rekaman",
+   "he": "מיקום ונתוני משתמש: לעולם לא חלק מהקלטה"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "ファイルの先頭 (%1 kB)",
    "ko": "파일 앞부분 (%1 kB)",
    "hi": "फ़ाइल की शुरुआत (%1 kB)",
-   "id": "Awal file (%1 kB)"
+   "id": "Awal file (%1 kB)",
+   "he": "תחילת הקובץ (%1 קילו-בייטים)"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "Caruspex の一部がクラッシュしました",
    "ko": "Caruspex 일부가 비정상 종료되었습니다",
    "hi": "Caruspex का एक हिस्सा क्रैश हो गया",
-   "id": "Sebagian Caruspex mogok"
+   "id": "Sebagian Caruspex mogok",
+   "he": "חלק מ-Caruspex קרס"
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "前回 Caruspex が予期せず終了しました",
    "ko": "지난번에 Caruspex가 예기치 않게 종료되었습니다",
    "hi": "पिछली बार Caruspex अचानक बंद हो गया",
-   "id": "Caruspex tertutup tiba-tiba terakhir kali"
+   "id": "Caruspex tertutup tiba-tiba terakhir kali",
+   "he": "Caruspex נסגרה באופן בלתי צפוי בפעם הקודמת"
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "GitHub で報告",
    "ko": "GitHub에 보고",
    "hi": "GitHub पर रिपोर्ट करें",
-   "id": "Laporkan di GitHub"
+   "id": "Laporkan di GitHub",
+   "he": "דווח ב-GitHub"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "車との接続はもう使えません。Caruspex を再起動してください。",
    "ko": "차와의 연결이 더 이상 작동하지 않습니다. Caruspex를 다시 시작하세요.",
    "hi": "गाड़ी से कनेक्शन अब काम नहीं कर रहा। कृपया Caruspex फिर से शुरू करें।",
-   "id": "Koneksi ke mobil tidak berfungsi lagi. Silakan mulai ulang Caruspex."
+   "id": "Koneksi ke mobil tidak berfungsi lagi. Silakan mulai ulang Caruspex.",
+   "he": "החיבור לרכב כבר לא עובד. אנא הפעל מחדש את Caruspex."
   }
  }
 ]

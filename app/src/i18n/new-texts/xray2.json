@@ -19,7 +19,8 @@
    "ja": "寸法は Wikidata、形状は車に似せたもの",
    "ko": "치수는 Wikidata, 형태는 차량을 본뜸",
    "hi": "माप Wikidata से, आकार कार जैसा बनाया गया",
-   "id": "Ukuran dari Wikidata, bentuk meniru mobilnya"
+   "id": "Ukuran dari Wikidata, bentuk meniru mobilnya",
+   "he": "מידות מויקידטה, צורה מעוצבת לפי המכונית"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "ボディ形状と年式の標準的な寸法",
    "ko": "차체 형태와 연식에 따른 일반 치수",
    "hi": "बॉडी टाइप और वर्ष के सामान्य माप",
-   "id": "Ukuran umum untuk jenis bodi dan tahun"
+   "id": "Ukuran umum untuk jenis bodi dan tahun",
+   "he": "מידות אופייניות למבנה הגוף והשנה"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "自分のモデル",
    "ko": "내 모델",
    "hi": "अपना मॉडल",
-   "id": "Model sendiri"
+   "id": "Model sendiri",
+   "he": "דגם משלך"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "自分の 3D モデルを読み込む",
    "ko": "내 3D 모델 불러오기",
    "hi": "अपना 3D मॉडल लोड करें",
-   "id": "Muat model 3D milikmu"
+   "id": "Muat model 3D milikmu",
+   "he": "טען מודל תלת-ממד משלך"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "3D モデル (glTF)",
    "ko": "3D 모델 (glTF)",
    "hi": "3D मॉडल (glTF)",
-   "id": "Model 3D (glTF)"
+   "id": "Model 3D (glTF)",
+   "he": "מודל תלת-ממד (glTF)"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "モデルの向きを反転",
    "ko": "모델 방향 뒤집기",
    "hi": "मॉडल को घुमाएँ",
-   "id": "Putar balik model"
+   "id": "Putar balik model",
+   "he": "סובב את הדגם"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "自分のモデルを外す",
    "ko": "내 모델 제거",
    "hi": "अपना मॉडल हटाएँ",
-   "id": "Hapus model sendiri"
+   "id": "Hapus model sendiri",
+   "he": "הסר דגם משלך"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "このセッションのみ：この車はガレージにありません。",
    "ko": "이번 세션만: 이 차는 차고에 없습니다.",
    "hi": "केवल इस सत्र के लिए: कार गैराज में नहीं है।",
-   "id": "Hanya untuk sesi ini: mobil tidak ada di garasi."
+   "id": "Hanya untuk sesi ini: mobil tidak ada di garasi.",
+   "he": "רק לפגישה זו: המכונית אינה במוסך."
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "あなたが所有する glTF または GLB モデルが生成したボディの代わりになります。駆動系、コントロールユニット、配線はそのままです。",
    "ko": "직접 소유한 glTF 또는 GLB 모델이 생성된 차체를 대신합니다. 구동계, 제어 장치, 배선은 그대로입니다.",
    "hi": "आपका अपना glTF या GLB मॉडल बनाई गई बॉडी की जगह लेता है; ड्राइवट्रेन, कंट्रोल यूनिट और लाइनें बनी रहती हैं।",
-   "id": "Model glTF atau GLB milikmu menggantikan bodi yang dibuat; penggerak, unit kontrol, dan jalurnya tetap."
+   "id": "Model glTF atau GLB milikmu menggantikan bodi yang dibuat; penggerak, unit kontrol, dan jalurnya tetap.",
+   "he": "דגם glTF או GLB שבבעלותך מחליף את הגוף שנוצר; מערכת ההנעה, יחידת בקרה והקווים נשארים."
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "モデルを読み込めませんでした: %1",
    "ko": "모델을 불러올 수 없습니다: %1",
    "hi": "मॉडल लोड नहीं हो सका: %1",
-   "id": "Model tidak dapat dimuat: %1"
+   "id": "Model tidak dapat dimuat: %1",
+   "he": "לא ניתן היה לטעון את הדגם: %1"
   }
  }
 ]
