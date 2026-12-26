@@ -88,6 +88,10 @@ const LexiconRows = memo(function LexiconRows({
   );
 });
 
+// Left for this long, the page gives the table back: the codes and their rows
+// are more than 100 MB. The search and the chosen code stay.
+const KEEP_MS = 60_000;
+
 export default function LexiconPage() {
   const active = usePageActive();
   // The table of every code is fetched and drawn on the first visit: at
@@ -102,7 +106,16 @@ export default function LexiconPage() {
   const [selected, setSelected] = useState<Entry | null>(null);
   const [details, setDetails] = useState<{ info: DtcInfo; zone: ZoneInfo } | null>(null);
 
-  // Built once, in the language that is active on the first visit.
+  useEffect(() => {
+    if (active || !visited) return;
+    const timer = setTimeout(() => {
+      setVisited(false);
+      setEntries([]);
+    }, KEEP_MS);
+    return () => clearTimeout(timer);
+  }, [active, visited]);
+
+  // Built on the first visit and again after it was given back.
   useEffect(() => {
     if (!visited) return;
     let cancelled = false;

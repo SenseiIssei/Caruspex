@@ -294,7 +294,8 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 - **Every page stays mounted.** Pages keep listening to the backend while another page is on screen (the trip
   computer, the statistics and the X-ray view collect what happens meanwhile). So whatever a hidden page does
   per event, it does all the time. `usePageActive()` (in `app/src/lib/hooks.ts`) tells a component whether its
-  page is the one on screen.
+  page is the one on screen. What is large is given back after the page was left: the scene of the X-ray view after 10 seconds,
+  the table of the fault code lexicon after a minute. Both are built again when the page is opened.
 - **Live values arrive many times a second**, one `live_values` event per tick with all its readings. The demo backend of the
   browser preview sends up to 150 a second, a real adapter 10 to 50.
 
