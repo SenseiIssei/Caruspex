@@ -1110,7 +1110,7 @@ fn a_quiet_car_in_the_background_is_left_alone_also_without_the_measurement() {
 #[test]
 fn a_loose_plug_keeps_its_try_count_within_a_minute() {
     let mut adapter = Adapter::in_range(0);
-    let (worker, sink) = worker_with_pauses(&[40, 1040, 2040]);
+    let (worker, sink) = worker_with_pauses(&[900, 1900, 2900]);
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(everything_read(&sink));
@@ -1119,7 +1119,7 @@ fn a_loose_plug_keeps_its_try_count_within_a_minute() {
     for seconds in 1..=3 {
         let port = adapter.leaves();
         let mut seen = Vec::new();
-        let planned = format!("Neuer Verbindungsversuch in {seconds} s");
+        let planned = format!("Neuer Verbindungsversuch in {seconds} Sekunden.");
         assert!(
             wait_for_log_quietly(&sink, &planned, &mut seen),
             "drop {seconds}: {:?}",
