@@ -225,6 +225,22 @@ fn normalize_id(text: &str) -> Option<(String, HeaderKind)> {
     Some((s, kind))
 }
 
+/// Public Torque add-on CSV lists (such as the Ford PowerStroke list) name
+/// some control units instead of writing their address:
+/// "Auto" (the default addressing), "PCM"/"ECM", "TCM" and "ABS". The
+/// address depends on the bus, so the name is kept as it is ("Auto" as the
+/// empty header) and [`super::reader`] resolves it on the open protocol.
+/// Case does not matter.
+pub(super) fn symbolic_header(text: &str) -> Option<&'static str> {
+    match trim(text).to_ascii_uppercase().as_str() {
+        "AUTO" => Some(""),
+        "PCM" | "ECM" => Some("PCM"),
+        "TCM" => Some("TCM"),
+        "ABS" => Some("ABS"),
+        _ => None,
+    }
+}
+
 /// Whether a request id lies where cars keep their diagnosis. A list can come
 /// from anybody, and on any other id the bytes would reach a unit as a message
 /// of the running car. The ranges are those of the built-in lists, OBDb and
@@ -341,7 +357,14 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             reject(l("Name fehlt.", "Name is missing.").to_string());
             continue;
         }
-        let request = cell(COL_REQUEST);
+        let mut request = cell(COL_REQUEST);
+        // Torque lists sometimes drop the leading zero of a Mode 01 to 09
+        // request ("105" for "0105"). Only three digits are padded, other
+        // odd lengths stay refused.
+        let bare = strip_hex_prefix(trim(&request));
+        if bare.len() == 3 && is_hex_text(bare) && bare.as_bytes()[0].is_ascii_digit() {
+            request = format!("0{bare}");
+        }
         if let Some(can_id) = parse_monitor_request(&request) {
             // A value the car broadcasts by itself: "CAN132" with a DBC signal.
             if let Err(why) = parse_can_signals(&pid.equation) {
@@ -431,7 +454,10 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             header.truncate(split);
         }
         let mut header_kind = HeaderKind::Can11;
-        if !trim(&header).is_empty() {
+        let symbolic = symbolic_header(&header);
+        if let Some(name) = symbolic {
+            pid.header = name.to_string();
+        } else if !trim(&header).is_empty() {
             match normalize_id(&header) {
                 Some((id, kind)) if !is_diagnostic_id(&id, kind) => {
                     reject(format!(
@@ -457,7 +483,7 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             }
         }
         if !trim(&response).is_empty() {
-            if pid.header.is_empty() {
+            if pid.header.is_empty() || symbolic.is_some() {
                 reject(l("Response ohne Header.", "Response without a header.").to_string());
                 continue;
             }

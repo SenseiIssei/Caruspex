@@ -1926,3 +1926,250 @@ fn legacy_header_allowlist_rejects_functional_and_wrong_protocol_headers() {
         assert!(sent.lock().unwrap().is_empty());
     }
 }
+
+// ---------------------------------------------------------------------------
+// Torque symbolic headers (Auto, PCM/ECM, TCM, ABS)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn torque_csv_accepts_symbolic_headers_and_short_mode01_requests() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header
+\
+        Fuel,F,2216C1,A,0,100,%,Auto
+\
+        Engine,E,221624,A,0,100,,pcm
+\
+        Engine 2,E2,221685,A,0,100,,ECM
+\
+        Gearbox,G,2211BD,A,0,100,,TCM
+\
+        Brakes,B,223987,A,0,100,,abs
+\
+        Coolant from TCM,C,105,A-40,-40,215,C,TCM
+";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    let headers: Vec<&str> = pids.iter().map(|p| p.header.as_str()).collect();
+    assert_eq!(headers, vec!["", "PCM", "PCM", "TCM", "ABS", "TCM"]);
+    assert_eq!(pids[5].request, "0105");
+
+    // Saved custom PIDs reload with the same names and requests.
+    let written = write_torque_csv(&pids);
+    assert!(written.contains(",PCM\n"), "{written}");
+    assert!(written.contains(",TCM\n"), "{written}");
+    assert!(written.contains(",ABS\n"), "{written}");
+    let (back, back_errors) = parse_torque_csv(&written, USER_KEY_BASE);
+    assert!(back_errors.is_empty(), "{back_errors:?}");
+    assert_eq!(back.len(), pids.len());
+    for (a, b) in back.iter().zip(&pids) {
+        assert_eq!(a.header, b.header);
+        assert_eq!(a.request, b.request);
+        assert_eq!(a.name, b.name);
+    }
+
+    // Other odd lengths stay refused, and a response id needs a real header.
+    for bad in ["22010", "1", "2216C"] {
+        let (bad_pids, bad_errors) = parse_torque_csv(
+            &format!("Name,ModeAndPID,Equation,Header\nBad,{bad},A,Auto\n"),
+            USER_KEY_BASE,
+        );
+        assert!(bad_pids.is_empty(), "{bad}");
+        assert_eq!(bad_errors.len(), 1, "{bad}");
+    }
+    let (bad_pids, bad_errors) = parse_torque_csv(
+        "Name,ModeAndPID,Equation,Header,Response\nBad,2216C1,A,PCM,7E8\n",
+        USER_KEY_BASE,
+    );
+    assert!(bad_pids.is_empty());
+    assert_eq!(bad_errors.len(), 1);
+}
+
+/// Answers manufacturer requests only at the matching physical header.
+fn connect_symbolic_elm(protocol: &'static str) -> (Elm327, Arc<Mutex<Vec<String>>>) {
+    let sent = Arc::new(Mutex::new(Vec::<String>::new()));
+    let seen = sent.clone();
+    let default = match protocol {
+        "1" => "616AF1",
+        "4" | "5" => "C233F1",
+        _ => "686AF1",
+    };
+    let active_header = Arc::new(Mutex::new(String::from(default)));
+    let hdr = active_header.clone();
+    let transport = InterceptTransport::new(
+        Box::new(DemoTransport::new(DemoOptions::default())),
+        move |command| {
+            seen.lock().unwrap().push(command.to_string());
+            if let Some(h) = command.strip_prefix("ATSH") {
+                *hdr.lock().unwrap() = h.to_string();
+                return Some(answer(&["OK"]));
+            }
+            let cur = hdr.lock().unwrap().clone();
+            let pcm = match protocol {
+                "1" => "C410F1",
+                "2" => "6C10F1",
+                "3" => "686AF1",
+                _ => "8110F1",
+            };
+            Some(match command {
+                "ATZ" => answer(&["ELM327 v1.5"]),
+                "ATDPN" => answer(&[protocol]),
+                "0100" => answer(&["41 00 BE 1F A8 13"]),
+                "010C" if cur == default => answer(&["41 0C 0F A0"]),
+                "2216C1" if cur == pcm => answer(&["62 16 C1 80"]),
+                "2211BD" if cur.ends_with("18F1") => answer(&["62 11 BD 01 00"]),
+                "223987" if cur.ends_with("28F1") => answer(&["62 39 87 10 20 30 40"]),
+                c if c.starts_with("AT") => answer(&["OK"]),
+                _ => answer(&["NO DATA"]),
+            })
+        },
+    );
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(transport), protocol)
+        .expect("connects");
+    sent.lock().unwrap().clear();
+    (elm, sent)
+}
+
+fn symbolic_pid(name: &str, request: &str, header: &str) -> CustomPid {
+    CustomPid {
+        name: name.into(),
+        request: request.into(),
+        header: header.into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    }
+}
+
+#[test]
+fn j1850_pwm_resolves_auto_and_named_units_and_restores_616af1() {
+    let _lang = language(Language::English);
+    for (header, request, expect) in [
+        ("", "2216C1", "C410F1"),
+        ("PCM", "2216C1", "C410F1"),
+        ("TCM", "2211BD", "C418F1"),
+        ("ABS", "223987", "C428F1"),
+    ] {
+        let (mut elm, sent) = connect_symbolic_elm("1");
+        let pid = symbolic_pid("Ford", request, header);
+        let value = read_custom(&mut elm, &pid)
+            .unwrap_or_else(|e| panic!("header {header:?} request {request}: {e}"));
+        assert!(value.value > 0.0);
+        assert_eq!(
+            *sent.lock().unwrap(),
+            vec![
+                format!("ATSH{expect}"),
+                request.to_string(),
+                "ATSH616AF1".to_string()
+            ],
+            "header {header:?}"
+        );
+    }
+
+    // Mode 01 with the default header stays on the broadcast address.
+    let (mut elm, sent) = connect_symbolic_elm("1");
+    let rpm = symbolic_pid("RPM", "010C", "");
+    let value = read_custom(&mut elm, &rpm).expect("010C reads");
+    assert_eq!(value.value, 15.0); // equation A, answer 41 0C 0F A0
+    assert_eq!(*sent.lock().unwrap(), vec!["010C"]);
+
+    // One round: Auto Mode 22, TCM, ABS, then Mode 01 on the broadcast address.
+    let (mut elm, sent) = connect_symbolic_elm("1");
+    let list = [
+        symbolic_pid("Fuel", "2216C1", ""),
+        symbolic_pid("TFT", "2211BD", "TCM"),
+        symbolic_pid("Wheel", "223987", "ABS"),
+        symbolic_pid("RPM", "010C", ""),
+    ];
+    let readings = CustomPidReader::new(&mut elm).read_all(&list);
+    for (r, p) in readings.iter().zip(&list) {
+        assert!(r.ok, "{}: {}", p.name, r.error);
+    }
+    let cmds = sent.lock().unwrap().clone();
+    assert_eq!(
+        cmds,
+        vec![
+            // The adapter is on the broadcast address, so Mode 01 goes first.
+            "010C",
+            "ATSHC410F1",
+            "2216C1",
+            "ATSHC418F1",
+            "2211BD",
+            "ATSHC428F1",
+            "223987",
+            "ATSH616AF1",
+        ]
+    );
+
+    // Grouped by unit, Auto Mode 22 is not put together with broadcast Mode 01.
+    let units = values_by_unit(list.to_vec(), false);
+    assert_eq!(units.len(), 4, "{units:?}");
+}
+
+#[test]
+fn j1850_vpw_and_kline_resolve_named_units_and_restore_defaults() {
+    let _lang = language(Language::English);
+    for (proto, pcm, tcm, abs) in [
+        ("2", "6C10F1", "6C18F1", "6C28F1"),
+        ("3", "686AF1", "6818F1", "6828F1"),
+        ("4", "8110F1", "8118F1", "8128F1"),
+        ("5", "8110F1", "8118F1", "8128F1"),
+    ] {
+        for (header, request, expect) in [
+            ("", "2216C1", pcm),
+            ("PCM", "2216C1", pcm),
+            ("TCM", "2211BD", tcm),
+            ("ABS", "223987", abs),
+        ] {
+            let (mut elm, sent) = connect_symbolic_elm(proto);
+            let pid = symbolic_pid("Named", request, header);
+            let result = read_custom(&mut elm, &pid);
+            let cmds = sent.lock().unwrap().clone();
+            if expect == "686AF1" {
+                // ISO 9141-2 engine: the default header, nothing to switch.
+                assert!(result.is_ok(), "protocol {proto}: {result:?}");
+                assert_eq!(cmds, vec![request], "protocol {proto} header {header:?}");
+                continue;
+            }
+            assert!(
+                result.is_ok(),
+                "protocol {proto} header {header:?}: {result:?}"
+            );
+            assert_eq!(
+                cmds,
+                vec![
+                    format!("ATSH{expect}"),
+                    request.to_string(),
+                    (if proto == "4" || proto == "5" {
+                        "ATSHC233F1"
+                    } else {
+                        "ATSH686AF1"
+                    })
+                    .to_string()
+                ],
+                "protocol {proto} header {header:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn can_resolves_named_units_and_leaves_auto_alone() {
+    let _lang = language(Language::English);
+    let mut rig = DemoRig::new(600.0);
+    for (header, expect) in [("PCM", "ATSH7E0"), ("TCM", "ATSH7E1"), ("ABS", "ATSH760")] {
+        rig.clear_sent();
+        let pid = symbolic_pid("Named", "2216C1", header);
+        let _ = read_custom(&mut rig.elm, &pid);
+        let cmds = sent_commands(&rig.sent());
+        assert!(cmds.iter().any(|c| c == expect), "{header}: {cmds:?}");
+        assert!(cmds.iter().any(|c| c == "ATSH7DF"), "{header}: {cmds:?}");
+    }
+
+    // Auto on CAN keeps the existing default addressing.
+    rig.clear_sent();
+    let auto = symbolic_pid("Auto", "2216C1", "");
+    let _ = read_custom(&mut rig.elm, &auto);
+    let cmds = sent_commands(&rig.sent());
+    assert!(!cmds.iter().any(|c| c.starts_with("ATSH7E0")), "{cmds:?}");
+}
