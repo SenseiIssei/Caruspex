@@ -49,6 +49,7 @@ impl Worker {
             return;
         }
         self.poll_index = 0;
+        self.reset_car_quiet_for_measurement();
         // No faster than the configured interval. On the K-Line a request
         // takes longer anyway, but a fast CAN adapter or the simulator would
         // otherwise flood the interface with events.
@@ -117,6 +118,14 @@ impl Worker {
     }
 
     fn read_tick(&mut self) {
+        if self.stop_quiet_car() {
+            return;
+        }
+        // Quiet: one probe, and no look for new fault codes beside it.
+        if self.car_is_quiet() {
+            self.probe_quiet_car();
+            return;
+        }
         if self.look_for_new_faults() {
             return;
         }
@@ -127,8 +136,10 @@ impl Worker {
             if self.custom_turn || self.poll_pids.is_empty() {
                 let keys = self.custom_poll_keys.clone();
                 let (list, readings) = self.ask_custom(&keys);
+                let answered = Self::readings_answered(&readings);
                 let rows = Self::reading_rows(&list, readings).0;
                 self.send_polled(rows);
+                self.note_car_answers(answered, true);
                 return;
             }
         }
@@ -149,8 +160,35 @@ impl Worker {
         let values = self.with_obd(|o| o.read_live_batch(&slice, false));
         #[cfg(desktop)]
         self.keep_for_ai(&values);
-        let rows = values.iter().map(to_row).collect();
+        let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
+        let answered = rows.len();
         self.send_polled(rows);
+        self.note_car_answers(answered, true);
+    }
+
+    /// One tick while the car is quiet: a single value is asked, the next
+    /// of the chosen ones each time. One that the car never supports (0142
+    /// on some cars) says nothing, so the probes take turns.
+    pub(super) fn probe_quiet_car(&mut self) {
+        if !self.poll_pids.is_empty() {
+            let n = self.poll_pids.len();
+            let pid = self.poll_pids[self.car_quiet.next % n];
+            self.car_quiet.next = (self.car_quiet.next + 1) % n;
+            let values = self.with_obd(|o| o.read_live_batch(&[pid], false));
+            let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
+            let answered = rows.len();
+            self.send_polled(rows);
+            self.note_car_answers(answered, true);
+        } else if !self.custom_poll_keys.is_empty() {
+            let n = self.custom_poll_keys.len();
+            let key = self.custom_poll_keys[self.car_quiet.next % n];
+            self.car_quiet.next = (self.car_quiet.next + 1) % n;
+            let (list, readings) = self.ask_custom(&[key]);
+            let answered = Self::readings_answered(&readings);
+            let rows = Self::reading_rows(&list, readings).0;
+            self.send_polled(rows);
+            self.note_car_answers(answered, true);
+        }
     }
 
     // --- Manufacturer and user values (CustomPids) ------------------------------
@@ -226,6 +264,15 @@ impl Worker {
         let (rows, ok, bad, first_error) = Self::reading_rows(list, readings);
         self.emit_live(&rows);
         (ok, bad, first_error)
+    }
+
+    /// How many of these readings the control unit answered: with a value,
+    /// or saying that it has none. A value that failed otherwise, such as
+    /// one of the extended session that could not be read, is shown as
+    /// "unavailable", but the unit did not answer it: it says nothing
+    /// about whether the car answers (worker/reconnect.rs).
+    fn readings_answered(readings: &[CustomReading]) -> usize {
+        readings.iter().filter(|r| r.ok || r.no_value).count()
     }
 
     /// The rows of these readings, and (ok, failed, first error).
@@ -310,6 +357,7 @@ impl Worker {
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {
+            self.reset_car_quiet_for_measurement();
             if !self.poll_timer.active {
                 self.poll_timer.start();
             }

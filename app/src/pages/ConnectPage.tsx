@@ -42,7 +42,7 @@ export default function ConnectPage() {
   const { ble } = bt;
   const vehicle = useVehicleChoice(adapter.setTruck);
   const { generation, year, noSocket } = vehicle;
-  const { connected, connecting, cancelling, lost, stateTone, details, error, help, silentStick: foundStick, startConnect, cancelConnect } = useConnection(latest, bt.withBluetooth);
+  const { connected, connecting, cancelling, reconnecting, lost, stateTone, details, error, help, silentStick: foundStick, startConnect, cancelConnect, stopReconnect } = useConnection(latest, bt.withBluetooth);
   // Not for a truck: there the stick only listens for J1939, at the bit rates
   // of the truck option, and asks nothing. That way stays in the options.
   const silentStick = truck ? "" : foundStick;
@@ -73,7 +73,7 @@ export default function ConnectPage() {
     startConnect({ mode: "can", canSpec: silentStick, canRate: SILENT_BUS_RATE });
   };
 
-  const stateText = cancelling ? tr("Wird abgebrochen ...") : connecting ? tr("Verbinde ...") : tr("Verbunden");
+  const stateText = cancelling ? tr("Wird abgebrochen ...") : connecting ? tr("Verbinde ...") : reconnecting ? tr("Versucht erneut zu verbinden ...") : tr("Verbunden");
 
   // A phone shows the button in a bar at the bottom of the screen, always in
   // reach of the thumb; the card with everything else is longer than the
@@ -95,21 +95,28 @@ export default function ConnectPage() {
           {tr("Abbrechen")}
         </Button>
       ) : (
-        <Button
-          variant={connected ? "danger" : anyway ? "default" : "primary"}
-          icon={connected ? "unplug" : "plug"}
-          className="connect-button"
-          onClick={() => startConnect()}
-        >
-          {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : anyway ? tr("Trotzdem verbinden") : tr("Verbinden")}
-        </Button>
+        <>
+          <Button
+            variant={connected ? "danger" : anyway ? "default" : "primary"}
+            icon={connected ? "unplug" : "plug"}
+            className="connect-button"
+            onClick={() => startConnect()}
+          >
+            {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : anyway ? tr("Trotzdem verbinden") : tr("Verbinden")}
+          </Button>
+          {!connected && reconnecting ? (
+            <Button variant="danger" icon="x" className="connect-button" onClick={stopReconnect}>
+              {tr("Nicht weiter versuchen")}
+            </Button>
+          ) : null}
+        </>
       )}
 
       {/* "Not connected" stands in the title bar already. */}
-      {connecting || connected ? (
+      {connecting || connected || reconnecting ? (
         <div className="connect-state">
-          {connecting ? <Spinner size={16} /> : null}
-          <span className={cx("connect-state-label", stateTone)}>{stateText}</span>
+          {connecting || reconnecting ? <Spinner size={16} /> : null}
+          <span className={cx("connect-state-label", reconnecting && !connecting && !connected ? "warn" : stateTone)}>{stateText}</span>
         </div>
       ) : null}
     </>

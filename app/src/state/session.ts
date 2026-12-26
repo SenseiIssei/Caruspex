@@ -57,6 +57,7 @@ export interface SessionState {
   link: Link;
   linkText: string;
   connected: boolean;
+  reconnecting: boolean;
   busy: boolean;
   adapter: string;
   transport: string;
@@ -118,6 +119,7 @@ const initial: SessionState = {
   link: "offline",
   linkText: "",
   connected: false,
+  reconnecting: false,
   busy: false,
   adapter: "",
   transport: "",
@@ -335,6 +337,7 @@ function resetVehicle(): Partial<SessionState> {
   liveFrames.markAll();
   return {
     connected: false,
+    reconnecting: false,
     adapter: "",
     transport: "",
     protocol: "",
@@ -431,6 +434,33 @@ export function startSession(): void {
   if (started) return;
   started = true;
 
+  // In the background the worker looks for no new connection, and a quiet
+  // car is asked less and less often (worker/reconnect.rs).
+  if (typeof document !== "undefined") {
+    // Whether the worker was not told the last time: then it is told again
+    // at the next change, or when the connection comes or goes.
+    let untold = false;
+    const tellForeground = () => {
+      const foreground = document.visibilityState === "visible";
+      call("set_foreground", { foreground }).then(
+        () => {
+          untold = false;
+        },
+        (error: unknown) => {
+          untold = true;
+          console.warn("set_foreground failed", error);
+        },
+      );
+    };
+    const tellAgain = () => {
+      if (untold) tellForeground();
+    };
+    document.addEventListener("visibilitychange", tellForeground);
+    on("connected", tellAgain);
+    on("closed", tellAgain);
+    tellForeground();
+  }
+
   on("log_line", ({ line }) => showLog(line));
   on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));
@@ -467,18 +497,31 @@ export function startSession(): void {
     appendLog(error);
   });
 
-  on("closed", ({ lost }) => {
+  on("closed", ({ lost, reconnecting }) => {
     const { newFaults, vin } = session.get();
     vinBefore = lost ? vin || vinBefore || "" : null;
+    const retrying = Boolean(lost && reconnecting);
     session.set({
       ...resetVehicle(),
       ...(lost ? { newFaults } : {}),
+      reconnecting: retrying,
       recording: false,
       link: lost ? "error" : "offline",
-      linkText: lost ? t(MW, "Verbindung verloren") : t(MW, "Nicht verbunden"),
+      linkText: lost
+        ? retrying
+          ? t(MW, "Verbindet erneut ...")
+          : t(MW, "Verbindung verloren")
+        : t(MW, "Nicht verbunden"),
       servicesDue: 0,
     });
     appendLog(t(MW, "Verbindung getrennt."));
+  });
+
+  on("reconnecting", ({ active }) => {
+    session.set((s) => ({
+      reconnecting: active,
+      ...(active || s.link !== "error" ? {} : { linkText: t(MW, "Verbindung verloren") }),
+    }));
   });
 
   on("j1939_units", ({ units }) => session.set({ j1939Units: units }));

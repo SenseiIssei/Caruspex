@@ -195,6 +195,8 @@ export interface Commands {
   open_ble: Cmd<{ id: string; name: string; kinds: number; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
   open_replay: Cmd<{ path: string; realTime: boolean; protocolOrder: string }, void>;
   close_adapter: Cmd<None, void>;
+  // The app came to the screen (true) or went into the background (false).
+  set_foreground: Cmd<{ foreground: boolean }, void>;
   start_recording: Cmd<{ path: string }, void>;
   stop_recording: Cmd<None, void>;
   // "Mitschnitt teilen": the recording without the last VIN digits, the
@@ -415,7 +417,8 @@ export interface Events {
   ble_scan_finished: { devices: BleDeviceRow[]; error: string };
   // lost: why, when nobody asked for it (the cable was pulled, the adapter
   // no longer answers). Empty after Disconnect and a cancelled connect.
-  closed: { lost?: string };
+  closed: { lost?: string; reconnecting?: boolean };
+  reconnecting: { active: boolean };
   busy: { active: boolean };
   faults: { rows: FaultRow[] };
   // Codes that came up while values are read (mode 07, every 30 seconds, when

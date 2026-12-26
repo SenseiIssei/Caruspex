@@ -7,7 +7,7 @@ import { t, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
-import { applySettings, markConnecting, setProMode, settingsStore } from "../../state/session";
+import { applySettings, markConnecting, setProMode, settingsStore, useSession } from "../../state/session";
 import { autoBle, CAN_WIFI, canFdPossible, protocolOrderFor, rememberMode, type ConnectLatest, type ConnectOverride } from "./shared";
 import type { Bluetooth } from "./useBluetooth";
 
@@ -19,6 +19,7 @@ const MW = "caruspex::MainWindow";
 export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: Bluetooth["withBluetooth"]) {
   // Connection state
   const [connected, setConnected] = useState(false);
+  const reconnecting = useSession((s) => s.reconnecting);
   const [connecting, setConnecting] = useState(false);
   // Cancel was pressed; the backend answers with "closed".
   const [cancelling, setCancelling] = useState(false);
@@ -167,6 +168,11 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
     void call("close_adapter");
   };
 
+  const stopReconnect = () => {
+    if (!reconnecting) return;
+    void call("close_adapter");
+  };
+
   // --- Backend events -------------------------------------------------------------------------
 
   useBackendEvent("connected", ({ adapter, transport, protocol }) => {
@@ -199,5 +205,5 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
     }
   });
 
-  return { connected, connecting, cancelling, lost, stateTone, details, error, help, silentStick, startConnect, cancelConnect };
+  return { connected, connecting, cancelling, reconnecting, lost, stateTone, details, error, help, silentStick, startConnect, cancelConnect, stopReconnect };
 }

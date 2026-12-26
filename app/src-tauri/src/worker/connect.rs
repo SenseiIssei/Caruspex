@@ -59,6 +59,33 @@ fn route_text(route: &ConnectRoute) -> String {
     parts.join(", ")
 }
 
+/// Holds Android Wi-Fi binding during a connect attempt and unbinds on drop
+/// unless the connection succeeded and `keep()` was called.
+#[cfg(target_os = "android")]
+struct WifiBindGuard {
+    keep: bool,
+}
+
+#[cfg(target_os = "android")]
+impl WifiBindGuard {
+    fn bind() -> Self {
+        crate::android::bind_wifi(true);
+        Self { keep: false }
+    }
+    fn keep(mut self) {
+        self.keep = true;
+    }
+}
+
+#[cfg(target_os = "android")]
+impl Drop for WifiBindGuard {
+    fn drop(&mut self) {
+        if !self.keep {
+            crate::android::bind_wifi(false);
+        }
+    }
+}
+
 impl Worker {
     /// Hands a ready transport to the ELM327 driver and reports the result.
     pub(super) fn finish_connect(
@@ -128,7 +155,12 @@ impl Worker {
         {
             self.loan = None;
         }
+        self.connected_at = Some(std::time::Instant::now());
+        if !self.coming_back {
+            self.carried_tries = 0;
+        }
         self.watch_link();
+        self.forget_car_quiet();
         self.batch_refused.clear();
         if self.coming_back {
             self.watch.came_back();
@@ -459,9 +491,11 @@ impl Worker {
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Wifi);
-        // A phone sends sockets out over mobile data otherwise.
+        // A phone sends sockets out over mobile data otherwise. Unbinds on
+        // any failure path so the phone is not stuck without internet between
+        // reconnect tries.
         #[cfg(target_os = "android")]
-        crate::android::bind_wifi(true);
+        let wifi_guard = WifiBindGuard::bind();
         let ways = addresses_to_try(host, port.clamp(0, 65535) as u16);
         let several = ways.len() > 1;
         // The most telling error: an adapter that answered, then one that
@@ -504,6 +538,8 @@ impl Worker {
             };
             match self.try_connect(Box::new(transport), protocol_order) {
                 Ok(()) => {
+                    #[cfg(target_os = "android")]
+                    wifi_guard.keep();
                     self.busy(false);
                     self.refresh_status_and_faults();
                     return;
@@ -533,7 +569,11 @@ impl Worker {
                     found.filter(|f| f.as_ref().map_or_else(|no| no.silent, |_| true))
                 {
                     match self.use_found_stick(&spec, stick) {
-                        Ok(()) => return,
+                        Ok(()) => {
+                            #[cfg(target_os = "android")]
+                            wifi_guard.keep();
+                            return;
+                        }
                         Err(e) => error = Some(e),
                     }
                     break;
@@ -656,6 +696,16 @@ impl Worker {
                     Some(Err(e)) => {
                         self.log(e.clone());
                         error = e;
+                        #[cfg(target_os = "android")]
+                        {
+                            // Every way to the serial port failed: another
+                            // OBD app may hold the adapter.
+                            let noted = ble::take_classic_failure();
+                            if noted.failed {
+                                self.facts.classic_failed = true;
+                                self.facts.torque_installed = noted.torque_installed;
+                            }
+                        }
                     }
                 }
             }
@@ -699,7 +749,7 @@ impl Worker {
         self.set_elm_log();
         self.begin_connect(LinkKind::Network);
         #[cfg(target_os = "android")]
-        crate::android::bind_wifi(true);
+        let wifi_guard = WifiBindGuard::bind();
         if host.is_empty() {
             self.log(w(
                 "Suche das Auto im Netzwerk (ENET und DoIP) ...",
@@ -738,6 +788,10 @@ impl Worker {
             ..ConnectRoute::default()
         };
         let ok = self.finish_connect(Box::new(car.transport), "6", true);
+        #[cfg(target_os = "android")]
+        if ok {
+            wifi_guard.keep();
+        }
         self.busy(false);
         if ok {
             self.refresh_status_and_faults();

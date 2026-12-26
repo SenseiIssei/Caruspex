@@ -1,0 +1,11 @@
+{
+ "c-auto-reconnect-1": "L'adattatore non è ancora tornato. Caruspex continua a provare, ogni %1 secondi, finché non torna o qualcuno si collega a mano.",
+ "c-auto-reconnect-2": "L'adattatore c'è, ma l'auto non risponde. Il quadro è spento? Caruspex continua a provare finché l'auto non risponde di nuovo.",
+ "c-auto-reconnect-3": "L'auto risponde di nuovo.",
+ "c-auto-reconnect-4": "L'auto non risponde da %1 minuti. La connessione viene chiusa così l'adattatore e il telefono possono andare in standby. Connettiti manualmente per continuare.",
+ "c-auto-reconnect-5": "L'auto non risponde più. Il quadro è spento? Caruspex chiede solo di tanto in tanto, finché l'auto non risponde di nuovo.",
+ "c-auto-reconnect-6": "Altra app OBD",
+ "c-auto-reconnect-7": "Un'altra app OBD su questo telefono, come Torque, potrebbe avere ancora aperto l'adattatore. Un adattatore Bluetooth classico comunica con una sola app o un solo dispositivo alla volta. Disconnetti o chiudi del tutto l'altra app, poi collegati di nuovo.",
+ "c-auto-reconnect-8": "Torque è installato su questo telefono e potrebbe avere ancora aperto l'adattatore. Un adattatore Bluetooth classico comunica con una sola app o un solo dispositivo alla volta. Disconnetti o chiudi del tutto Torque, poi collegati di nuovo.",
+ "c-auto-reconnect-9": "L'auto non risponde da %1 minuti. Caruspex smette di riprovare così l'adattatore e il telefono possono andare in standby. Connettiti manualmente per continuare."
+}

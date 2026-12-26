@@ -1,0 +1,11 @@
+{
+ "c-auto-reconnect-1": "Adaptör henüz geri gelmedi. Caruspex, adaptör geri gelene ya da biri elle bağlanana kadar her %1 saniyede bir denemeye devam ediyor.",
+ "c-auto-reconnect-2": "Adaptör bağlı, ama araç yanıt vermiyor. Kontak kapalı mı? Caruspex, araç yeniden yanıt verene kadar denemeye devam ediyor.",
+ "c-auto-reconnect-3": "Araç yeniden yanıt veriyor.",
+ "c-auto-reconnect-4": "Araç %1 dakikadır yanıt vermiyor. Adaptör ve telefonun uyku moduna geçebilmesi için bağlantı kapatılıyor. Devam etmek için elle bağlanın.",
+ "c-auto-reconnect-5": "Araç yanıt vermeyi bıraktı. Kontak kapalı mı? Caruspex, araç yeniden yanıt verene kadar yalnızca ara sıra soruyor.",
+ "c-auto-reconnect-6": "Başka bir OBD uygulaması",
+ "c-auto-reconnect-7": "Bu telefondaki başka bir OBD uygulaması, örneğin Torque, adaptörü hâlâ açık tutuyor olabilir. Klasik bir Bluetooth adaptörü aynı anda yalnızca bir uygulamayla veya bir cihazla konuşur. Diğer uygulamanın bağlantısını kesin ya da tamamen kapatın, sonra yeniden bağlanın.",
+ "c-auto-reconnect-8": "Torque bu telefonda yüklü ve adaptörü hâlâ açık tutuyor olabilir. Klasik bir Bluetooth adaptörü aynı anda yalnızca bir uygulamayla veya bir cihazla konuşur. Torque bağlantısını kesin ya da tamamen kapatın, sonra yeniden bağlanın.",
+ "c-auto-reconnect-9": "Araç %1 dakikadır yanıt vermiyor. Adaptör ve telefonun uyku moduna geçebilmesi için Caruspex denemeyi durduruyor. Devam etmek için elle bağlanın."
+}
