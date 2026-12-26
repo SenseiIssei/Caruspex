@@ -34,6 +34,38 @@ enum Op {
     BitOr,
     Power,
     Lookup,
+    Baro,
+    /// val{Name}
+    Named,
+    /// [22C218]
+    PidRef,
+}
+
+/// Other values an equation can use besides the bytes of its own answer.
+///
+/// `BARO()` is the barometric pressure in psi. `val{Name}` is the current
+/// value of the PID with that full or short name, and `[22C218]` the current
+/// value of the PID with that ModeAndPID. `None` means the value is not
+/// available in this round.
+pub trait EquationValues {
+    fn baro_psi(&self) -> Option<f64>;
+    fn named(&self, name: &str) -> Option<f64>;
+    fn by_pid(&self, pid: &str) -> Option<f64>;
+}
+
+/// No other values: `BARO()`, `val{...}` and `[...]` cannot be evaluated.
+struct NoValues;
+
+impl EquationValues for NoValues {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<f64> {
+        None
+    }
+    fn by_pid(&self, _pid: &str) -> Option<f64> {
+        None
+    }
 }
 
 struct FunctionSpec {
@@ -170,6 +202,8 @@ struct Node {
     height: usize,
     /// Lookup
     lookup: Option<Box<LookupTable>>,
+    /// Named, PidRef: the name or the ModeAndPID, as written.
+    text: String,
 }
 
 impl Node {
@@ -181,6 +215,7 @@ impl Node {
             args: Vec::new(),
             height: 1,
             lookup: None,
+            text: String::new(),
         }
     }
 }
@@ -548,6 +583,24 @@ impl<'a> Parser<'a> {
         if c == 0 {
             return self.fail(l("Gleichung endet zu früh", "Equation ends too early"));
         }
+        if c == b'[' {
+            // [22C218]: the value of the PID with this ModeAndPID.
+            self.pos += 1;
+            self.skip_space();
+            let start = self.pos;
+            while self.pos < self.s.len() && self.s[self.pos].is_ascii_hexdigit() {
+                self.pos += 1;
+            }
+            let text = String::from_utf8_lossy(&self.s[start..self.pos]).into_owned();
+            self.skip_space();
+            if text.is_empty() || self.s.get(self.pos) != Some(&b']') {
+                return self.fail(l("Unbekannter Name", "Unknown name"));
+            }
+            self.pos += 1;
+            let mut n = Node::new(Op::PidRef);
+            n.text = text.to_ascii_uppercase();
+            return self.add(n);
+        }
         if c == b'(' {
             self.pos += 1;
             let inner = self.expression(depth + 1)?;
@@ -596,11 +649,30 @@ impl<'a> Parser<'a> {
             let name = self.identifier().to_ascii_uppercase();
             let next = self.peek();
             if next == b'{' {
-                self.pos = start;
-                return self.fail(l(
-                    "Verweise auf andere Werte (val{...}) werden nicht unterstützt",
-                    "References to other values (val{...}) are not supported",
-                ));
+                if name != "VAL" {
+                    self.pos = start;
+                    return self.fail(l("Unbekannter Name", "Unknown name"));
+                }
+                // val{Name}: the value of the PID with this full or short name.
+                self.pos += 1;
+                let name_start = self.pos;
+                while self.pos < self.s.len() && self.s[self.pos] != b'}' {
+                    self.pos += 1;
+                }
+                if self.pos >= self.s.len() {
+                    return self.fail(l("Schließende Klammer fehlt", "Missing closing brace"));
+                }
+                let text = String::from_utf8_lossy(&self.s[name_start..self.pos])
+                    .trim()
+                    .to_string();
+                self.pos += 1;
+                if text.is_empty() {
+                    self.pos = start;
+                    return self.fail(l("Unbekannter Name", "Unknown name"));
+                }
+                let mut n = Node::new(Op::Named);
+                n.text = text;
+                return self.add(n);
             }
             if next != b'(' {
                 let Some(index) = TorqueEquation::byte_index(&name) else {
@@ -611,6 +683,18 @@ impl<'a> Parser<'a> {
             }
             if name == "LOOKUP" {
                 return self.lookup(start, depth);
+            }
+            if name == "BARO" {
+                self.pos += 1; // '('
+                if self.peek() != b')' {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Falsche Anzahl von Argumenten",
+                        "Wrong number of arguments",
+                    ));
+                }
+                self.pos += 1;
+                return self.add(Node::new(Op::Baro));
             }
             let Some(spec) = FUNCTIONS.iter().rev().find(|f| f.name == name) else {
                 self.pos = start;
@@ -660,6 +744,7 @@ fn to_integer(v: f64) -> Option<i64> {
 struct Evaluator<'a> {
     program: &'a Program,
     data: &'a [u8],
+    values: &'a dyn EquationValues,
 }
 
 type Evaluated = Result<f64, String>;
@@ -715,6 +800,28 @@ impl Evaluator<'_> {
         let node = &self.program.nodes[index];
         match node.op {
             Op::Number => return Ok(node.number),
+            Op::Baro => {
+                return self.values.baro_psi().ok_or_else(|| {
+                    fail(
+                        "Ergebnis ist keine endliche Zahl.",
+                        "Result is not a finite number.",
+                    )
+                });
+            }
+            Op::Named | Op::PidRef => {
+                let found = if node.op == Op::Named {
+                    self.values.named(&node.text)
+                } else {
+                    self.values.by_pid(&node.text)
+                };
+                return found.ok_or_else(|| {
+                    format!("{}{}", l("Unbekannter Name", "Unknown name"), {
+                        let mut t = String::from(": ");
+                        t.push_str(&node.text);
+                        t
+                    })
+                });
+            }
             Op::Byte => {
                 return match self.data.get(node.index) {
                     Some(&b) => Ok(f64::from(b)),
@@ -881,10 +988,20 @@ impl TorqueEquation {
     /// a byte is missing, a division by zero happens or the result is not a
     /// finite number.
     pub fn evaluate(&self, data: &[u8]) -> Result<f64, String> {
+        self.evaluate_with(data, &NoValues)
+    }
+
+    /// [`Self::evaluate`], with the other values that `BARO()`, `val{Name}`
+    /// and `[pid]` refer to.
+    pub fn evaluate_with(&self, data: &[u8], values: &dyn EquationValues) -> Result<f64, String> {
         let Some(program) = &self.program else {
             return Err(self.error.clone());
         };
-        let ev = Evaluator { program, data };
+        let ev = Evaluator {
+            program,
+            data,
+            values,
+        };
         let result = ev.eval(program.root)?;
         if !result.is_finite() {
             return Err(fail(
@@ -893,6 +1010,22 @@ impl TorqueEquation {
             ));
         }
         Ok(result)
+    }
+
+    /// Whether the equation uses `BARO()`.
+    pub fn uses_baro(&self) -> bool {
+        self.program
+            .as_ref()
+            .is_some_and(|p| p.nodes.iter().any(|n| n.op == Op::Baro))
+    }
+
+    /// Whether the equation refers to other PIDs with `val{...}` or `[pid]`.
+    pub fn uses_references(&self) -> bool {
+        self.program.as_ref().is_some_and(|p| {
+            p.nodes
+                .iter()
+                .any(|n| matches!(n.op, Op::Named | Op::PidRef))
+        })
     }
 
     /// Index of a byte name: "A" -> 0, "Z" -> 25, "AA" -> 26. `None` if it is
