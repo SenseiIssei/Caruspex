@@ -37,7 +37,15 @@ impl Worker {
             return;
         }
         self.poll_pids = pids;
-        if !self.obd_ready || self.poll_pids.is_empty() {
+        if !self.obd_ready {
+            if self.poll_timer.active {
+                self.poll_timer.stop();
+                self.live_state();
+            }
+            return;
+        }
+        if self.poll_pids.is_empty() {
+            self.poll_timer.stop();
             return;
         }
         self.poll_index = 0;
@@ -288,6 +296,11 @@ impl Worker {
         if !self.custom_poll_keys.is_empty() {
             if !self.poll_timer.active {
                 self.poll_timer.start();
+            }
+            self.live_state();
+        } else if self.poll_pids.is_empty() && !self.truck_connected() {
+            if self.poll_timer.active {
+                self.poll_timer.stop();
             }
             self.live_state();
         }
