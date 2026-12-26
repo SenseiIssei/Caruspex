@@ -45,9 +45,9 @@ const KOFI_URL = "https://ko-fi.com/senseiissei";
 const MAIL_URL = "mailto:dev@senseiissei.dev";
 const ISSUES_URL = "https://github.com/SenseiIssei/Caruspex/issues/new/choose";
 
-function Group({ title, children, glow }: { title: string; children: ReactNode; glow?: boolean }) {
+function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <Card className={glow ? "settings-group glow" : "settings-group"} title={title}>
+    <Card className="settings-group" title={title}>
       <div className="form settings-form">{children}</div>
     </Card>
   );
@@ -327,14 +327,14 @@ export default function SettingsPage() {
   return (
     <Page className="settings-page">
       <PageHeader
-        eyebrow={tr("PROGRAMM")}
+        eyebrow={tr("Programm")}
         title={tr("Einstellungen")}
         subtitle={tr(
           "Alles wird sofort übernommen und beim nächsten Start wieder so geladen. Änderungen wirken auch während einer laufenden Messung.",
         )}
       />
 
-      <Group title={tr("Bedienung")} glow>
+      <Group title={tr("Bedienung")}>
         <Full>
           <Segmented
             value={pro ? "pro" : "beginner"}

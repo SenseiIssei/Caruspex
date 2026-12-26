@@ -45,7 +45,7 @@ export default function GlossaryPage() {
   return (
     <Page className="glossary-page">
       <PageHeader
-        eyebrow={tu("WISSEN")}
+        eyebrow={tu("Wissen")}
         title={tu("Glossar")}
         subtitle={tu(
           "Die Fachwörter der Diagnose in einfachen Worten. Unterstrichene Wörter in Caruspex zeigen ihre Erklärung beim Darüberfahren, ein Klick führt hierher.",

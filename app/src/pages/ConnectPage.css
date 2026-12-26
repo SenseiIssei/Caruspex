@@ -147,12 +147,6 @@
 
 .connect-button { min-height: 48px; width: 100%; font-size: var(--text-body); }
 .connect-bmw { align-self: flex-start; max-width: 100%; }
-/* Draws the eye a few times, then rests. */
-.connect-button.pulse:not(:disabled) { animation: connect-glow 2.4s ease-in-out 4; }
-@keyframes connect-glow {
-  0%, 100% { box-shadow: 0 6px 18px color-mix(in srgb, var(--accent) 22%, transparent); }
-  50% { box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 55%, transparent); }
-}
 
 .connect-state { display: flex; align-items: center; gap: 8px; }
 .connect-state-label { font-weight: 600; transition: color 200ms var(--ease); }
@@ -214,7 +208,6 @@
   }
   .connect-bar .connect-state { justify-content: center; }
   .connect-bar .connect-button { min-height: 50px; }
-  .connect-bar .connect-button.pulse { animation: none; }
   /* The note about the socket stops above the bar when it is scrolled into view. */
   .connect-no-socket { scroll-margin-bottom: 110px; }
   /* The error comes to the top, with what to check below it. */

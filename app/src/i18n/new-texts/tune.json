@@ -47,25 +47,25 @@
  },
  {
   "context": "caruspex::TunePage",
-  "de": "WERKSTATT",
-  "en": "WORKSHOP",
+  "de": "Werkstatt",
+  "en": "Workshop",
   "tr": {
-   "es": "TALLER",
-   "fr": "ATELIER",
-   "pt": "OFICINA",
-   "it": "OFFICINA",
-   "nl": "WERKPLAATS",
-   "pl": "WARSZTAT",
-   "cs": "DÍLNA",
-   "ru": "МАСТЕРСКАЯ",
-   "uk": "МАЙСТЕРНЯ",
-   "tr": "ATÖLYE",
+   "es": "Taller",
+   "fr": "Atelier",
+   "pt": "Oficina",
+   "it": "Officina",
+   "nl": "Werkplaats",
+   "pl": "Warsztat",
+   "cs": "Dílna",
+   "ru": "Мастерская",
+   "uk": "Майстерня",
+   "tr": "Atölye",
    "ar": "الورشة",
    "zh": "车间",
    "ja": "ワークショップ",
    "ko": "정비",
    "hi": "वर्कशॉप",
-   "id": "BENGKEL"
+   "id": "Bengkel"
   }
  },
  {

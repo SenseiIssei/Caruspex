@@ -98,7 +98,7 @@ export default function DashboardPage() {
       <Card className="dash-hero">
         <div className="dash-hero-row">
           <div className="dash-hero-text">
-            <div className="eyebrow">{connected ? tr("DEIN FAHRZEUG") : tr("WILLKOMMEN")}</div>
+            <div className="eyebrow">{connected ? tr("Dein Fahrzeug") : tr("Willkommen")}</div>
             <h1 className="headline">{connected ? identity?.title || tr("Verbundenes Fahrzeug") : tr("Noch kein Auto verbunden")}</h1>
             {subtitle ? <div className="subtle">{subtitle}</div> : null}
             {connected ? <ModelChoice /> : null}

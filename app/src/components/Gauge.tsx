@@ -1,12 +1,12 @@
 // Round gauge with a smoothly trailing needle (GaugeWidget.cpp): a 240
 // degree scale from bottom left to bottom right, ticks inside the arc, the
-// value arc in the accent gradient, amber to red outside the warn range.
+// value arc in the accent colour, amber outside the warn range.
 //
 // React draws the gauge when its value changes; the needle in between moves
 // by setting four attributes directly, so six gauges on the start page do not
 // mean three hundred renders a second. All needles share one clock
 // (lib/clock.ts), and a step nobody would see is not drawn.
-import { memo, useEffect, useId, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { onClock } from "../lib/clock";
 
 const START = 210; // degrees, counter-clockwise from the x axis
@@ -31,7 +31,7 @@ function arcPath(cx: number, cy: number, r: number, from: number, sweep: number)
 // Everything that only depends on the size.
 function geometry(size: number) {
   const side = size;
-  const thickness = Math.max(7, side * 0.07);
+  const thickness = Math.max(5, side * 0.045);
   const radius = side / 2 - thickness * 1.5;
   const cx = side / 2;
   const cy = side / 2 + thickness * 0.5;
@@ -67,7 +67,6 @@ export const Gauge = memo(function Gauge({
   warnTo?: number;
   size?: number;
 }) {
-  const id = useId();
   const lo = min;
   const hi = max > min ? max : min + 1;
   const active = value !== null && Number.isFinite(value);
@@ -78,23 +77,16 @@ export const Gauge = memo(function Gauge({
 
   const groupRef = useRef<SVGGElement>(null);
   const arcRef = useRef<SVGPathElement>(null);
-  const haloRef = useRef<SVGCircleElement>(null);
-  const dotRef = useRef<SVGCircleElement>(null);
   const textRef = useRef<SVGTextElement>(null);
 
-  // Puts the needle at v: the value arc, the tip and the number.
+  // Puts the needle at v: the value arc and the number.
   const paint = (v: number) => {
     const fraction = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
     const group = groupRef.current;
     const show = active && fraction > 0.001;
     if (group) group.style.display = show ? "" : "none";
     if (show) {
-      const tip = point(cx, cy, radius, START + SWEEP * fraction);
       arcRef.current?.setAttribute("d", arcPath(cx, cy, radius, START, SWEEP * fraction));
-      for (const dot of [haloRef.current, dotRef.current]) {
-        dot?.setAttribute("cx", String(tip.x));
-        dot?.setAttribute("cy", String(tip.y));
-      }
     }
     if (textRef.current) textRef.current.textContent = active ? v.toFixed(decimals) : "";
   };
@@ -131,16 +123,6 @@ export const Gauge = memo(function Gauge({
   return (
     <div className="gauge" style={{ width: size }} role="img" aria-label={`${title}: ${active ? `${value.toFixed(decimals)} ${unit}` : "--"}`}>
       <svg width={size} height={side} viewBox={`0 0 ${side} ${side}`} aria-hidden>
-        <defs>
-          <linearGradient id={`${id}-ok`} x1="0" y1="1" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--accent)" />
-            <stop offset="1" stopColor="var(--sky)" />
-          </linearGradient>
-          <linearGradient id={`${id}-warn`} x1="0" y1="1" x2="1" y2="1">
-            <stop offset="0" stopColor="var(--warn)" />
-            <stop offset="1" stopColor="var(--bad)" />
-          </linearGradient>
-        </defs>
         {geo.ticks.map((t, i) => (
           <line
             key={i}
@@ -155,9 +137,7 @@ export const Gauge = memo(function Gauge({
         ))}
         <path d={geo.track} fill="none" stroke="var(--track)" strokeWidth={thickness} strokeLinecap="round" />
         <g ref={groupRef}>
-          <path ref={arcRef} fill="none" stroke={`url(#${id}-${warning ? "warn" : "ok"})`} strokeWidth={thickness} strokeLinecap="round" />
-          <circle ref={haloRef} r={thickness * 1.05} fill={warning ? "var(--warn)" : "var(--sky)"} opacity={0.3} />
-          <circle ref={dotRef} r={thickness * 0.3} fill="#fff" opacity={0.92} />
+          <path ref={arcRef} fill="none" stroke={warning ? "var(--warn)" : "var(--accent)"} strokeWidth={thickness} strokeLinecap="round" />
         </g>
         <text
           ref={textRef}

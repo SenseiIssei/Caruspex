@@ -233,7 +233,7 @@ export default function TripPage() {
       <Card className="trip-hero">
         <div className="trip-hero-row">
           <div className="trip-live">
-            <div className="eyebrow">{standing ? tr("VERBRAUCH IM STAND") : tr("VERBRAUCH JETZT")}</div>
+            <div className="eyebrow">{standing ? tr("Verbrauch im Stand") : tr("Verbrauch jetzt")}</div>
             <div className="trip-value-row">
               <span className="trip-value num ltr"><Value text={liveText} /></span>
               <span className="trip-unit ltr">{standing ? shownUnit("l/h") : consumptionUnit()}</span>

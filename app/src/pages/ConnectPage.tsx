@@ -98,7 +98,7 @@ export default function ConnectPage() {
         <Button
           variant={connected ? "danger" : anyway ? "default" : "primary"}
           icon={connected ? "unplug" : "plug"}
-          className={cx("connect-button", !connected && !anyway && "pulse")}
+          className="connect-button"
           onClick={() => startConnect()}
         >
           {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : anyway ? tr("Trotzdem verbinden") : tr("Verbinden")}

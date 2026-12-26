@@ -691,25 +691,25 @@
  },
  {
   "context": "caruspex::XrayPage",
-  "de": "NOCH NICHT VERBUNDEN",
-  "en": "NOT CONNECTED YET",
+  "de": "Noch nicht verbunden",
+  "en": "Not connected yet",
   "tr": {
-   "es": "AÚN NO CONECTADO",
-   "fr": "PAS ENCORE CONNECTÉ",
-   "pt": "AINDA NÃO CONECTADO",
-   "it": "NON ANCORA COLLEGATO",
-   "nl": "NOG NIET VERBONDEN",
-   "pl": "JESZCZE NIE POŁĄCZONO",
-   "cs": "ZATÍM NEPŘIPOJENO",
-   "ru": "ЕЩЁ НЕ ПОДКЛЮЧЕНО",
-   "uk": "ЩЕ НЕ ПІДКЛЮЧЕНО",
-   "tr": "HENÜZ BAĞLANMADI",
+   "es": "Aún no conectado",
+   "fr": "Pas encore connecté",
+   "pt": "Ainda não conectado",
+   "it": "Non ancora collegato",
+   "nl": "Nog niet verbonden",
+   "pl": "Jeszcze nie połączono",
+   "cs": "Zatím nepřipojeno",
+   "ru": "Ещё не подключено",
+   "uk": "Ще не підключено",
+   "tr": "Henüz bağlanmadı",
    "ar": "لم يتم الاتصال بعد",
    "zh": "尚未连接",
    "ja": "未接続",
    "ko": "아직 연결 안 됨",
    "hi": "अभी कनेक्ट नहीं",
-   "id": "BELUM TERHUBUNG"
+   "id": "Belum terhubung"
   }
  },
  {

@@ -392,25 +392,25 @@
  },
  {
   "context": "caruspex::WhatToDoPage",
-  "de": "DIAGNOSE",
-  "en": "DIAGNOSIS",
+  "de": "Diagnose",
+  "en": "Diagnosis",
   "tr": {
-   "es": "DIAGNÓSTICO",
-   "fr": "DIAGNOSTIC",
-   "pt": "DIAGNÓSTICO",
-   "it": "DIAGNOSI",
-   "nl": "DIAGNOSE",
-   "pl": "DIAGNOZA",
-   "cs": "DIAGNOSTIKA",
-   "ru": "ДИАГНОСТИКА",
-   "uk": "ДІАГНОСТИКА",
-   "tr": "TEŞHİS",
+   "es": "Diagnóstico",
+   "fr": "Diagnostic",
+   "pt": "Diagnóstico",
+   "it": "Diagnosi",
+   "nl": "Diagnose",
+   "pl": "Diagnoza",
+   "cs": "Diagnostika",
+   "ru": "Диагностика",
+   "uk": "Діагностика",
+   "tr": "Teşhis",
    "ar": "التشخيص",
    "zh": "诊断",
    "ja": "診断",
    "ko": "진단",
    "hi": "डायग्नोसिस",
-   "id": "DIAGNOSIS"
+   "id": "Diagnosis"
   }
  },
  {

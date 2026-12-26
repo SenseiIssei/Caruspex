@@ -30,6 +30,59 @@
   align-items: start;
 }
 
+/* The stage keeps the look it always had: deeper colours, a little light in
+   the background, round chips with a tint. The colours of the car come from
+   here as well (support.ts). High contrast keeps its own palette. */
+:root:not([data-contrast="high"]) .xray-stage {
+  --surface: #12151d;
+  --surface-high: #1a1e28;
+  --surface-hover: #20253a;
+  --border: #232835;
+  --border-bright: #323949;
+  --hover-line: #454e66;
+  --card-top: #151924;
+  --text: #eceef3;
+  --text-muted: #a4abb9;
+  --text-faint: #7f8798;
+  --accent: #8f8cff;
+  --accent-hover: #a5a2ff;
+  --sky: #5ab8ff;
+  --good: #4fd39a;
+  --warn: #f2bc5c;
+  --bad: #ff7a7a;
+  --info: #6fb8ff;
+  --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
+  --shadow-soft: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="light"]:not([data-contrast="high"]) .xray-stage {
+  --surface: #ffffff;
+  --surface-high: #eef0f6;
+  --surface-hover: #e4e7f0;
+  --border: #e2e5ee;
+  --border-bright: #cdd2de;
+  --hover-line: #b8bfcf;
+  --card-top: #ffffff;
+  --text: #141821;
+  --text-muted: #515b6b;
+  --text-faint: #6a7283;
+  --accent: #5a54f0;
+  --accent-hover: #4842d8;
+  --sky: #1b8fe0;
+  --good: #12875a;
+  --warn: #b97a06;
+  --bad: #c93636;
+  --info: #1b6fc0;
+  --shadow: 0 10px 30px rgba(20, 24, 33, 0.10);
+  --shadow-soft: 0 4px 16px rgba(20, 24, 33, 0.08);
+}
+.xray-stage .chip { border-radius: var(--radius-round); }
+.xray-stage .chip.on {
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent-hover);
+}
+.xray-stage .btn:not(.primary, .ghost, .danger) { background: var(--surface-high); }
+.xray-stage .btn:not(.primary, .ghost, .danger):hover:not(:disabled) { background: var(--surface-hover); }
+
 /* The stage keeps the height of the window: a long list of control units
    beside it makes the page longer, not the car larger. */
 .xray-stage {
@@ -40,9 +93,10 @@
   min-height: 520px;
   height: max(520px, calc(100vh - 210px));
   outline: none;
+  box-shadow: var(--shadow-soft, none);
   background:
     radial-gradient(120% 90% at 50% 30%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 62%),
-    linear-gradient(180deg, var(--card-top), var(--surface));
+    linear-gradient(180deg, var(--card-top, var(--surface)), var(--surface));
 }
 /* The screenshot switch "bare": the stage covers the whole window. The
    transform animation of the page slot would make the slot, not the window,
@@ -65,7 +119,7 @@
   border-radius: 9px;
   background: color-mix(in srgb, var(--surface) 86%, transparent);
   border: 1px solid color-mix(in srgb, var(--tone, var(--accent)) 55%, transparent);
-  box-shadow: var(--shadow-soft);
+  box-shadow: var(--shadow-soft, none);
   backdrop-filter: blur(6px);
   white-space: nowrap;
   font-size: 11px;

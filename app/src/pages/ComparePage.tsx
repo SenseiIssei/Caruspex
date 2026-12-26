@@ -182,7 +182,7 @@ export default function ComparePage() {
   return (
     <Page className="compare-page">
       <PageHeader
-        eyebrow={tr("MESSEN")}
+        eyebrow={tr("Messen")}
         title={tr("Fahrten vergleichen")}
         subtitle={`${tr("Wähle eine gespeicherte Fahrt zum Ansehen oder zwei zum Vergleichen.")} ${tr(
           "Zwei gespeicherte Fahrten desselben Autos übereinander, zum Beispiel vor und nach einer Reparatur. Caruspex vergleicht jeden Wert dort, wo beide Fahrten gleich schnell drehten, gleich schnell fuhren oder gleich viel Last hatten.",

@@ -46,7 +46,6 @@ function NavEntry({
       aria-label={compact ? label : undefined}
       aria-current={active ? "page" : undefined}
     >
-      <span className="nav-indicator" />
       <Icon name={entry.icon} size={18} className="nav-icon" />
       <span className="nav-text">{label}</span>
       {badge ? compact ? <span className="nav-dot" style={{ "--tone": badge.tone } as CSSProperties} /> : <Badge {...badge} /> : null}

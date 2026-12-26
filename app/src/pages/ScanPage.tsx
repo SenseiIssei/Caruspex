@@ -192,7 +192,7 @@ export default function ScanPage() {
   return (
     <Page className="scan-page">
       <PageHeader
-        eyebrow={tr("WERKSTATT")}
+        eyebrow={tr("Werkstatt")}
         title={tr("Alle Steuergeräte durchsuchen")}
         subtitle={tr(
           "Klappert der Reihe nach jedes bekannte Steuergerät ab und zeigt, welche das Fahrzeug hat und wo etwas im Speicher steht. Jeder Versuch braucht wegen der 5-Baud-Weckadresse ein paar Sekunden, der ganze Durchlauf also rund eine Minute. Dafür wird ein KKL-Kabel gebraucht, ein ELM327 kommt an die Steuergeräte außerhalb des Motors nicht heran.",

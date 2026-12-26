@@ -327,7 +327,7 @@ export default function KklFirstTestPage() {
   return (
     <Page className="kft-page">
       <PageHeader
-        eyebrow={tr("WERKSTATT")}
+        eyebrow={tr("Werkstatt")}
         title={tr("Erster Test am Auto")}
         subtitle={tr(
           "Prüft ein KKL-Kabel Schritt für Schritt an einem VW, Audi, Seat oder Skoda mit K-Line, zugeschnitten auf den Audi A2. Es wird nur gelesen: nichts gelöscht, kein Stellgliedtest, keine Grundeinstellung. Der Port wird erst beim Start geöffnet.",

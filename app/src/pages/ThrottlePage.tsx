@@ -138,7 +138,7 @@ export default function ThrottlePage() {
 
   return (
     <Page className="throttle-page">
-      <PageHeader eyebrow={tr("WERKSTATT")} title={tr("Drosselklappe anlernen")} />
+      <PageHeader eyebrow={tr("Werkstatt")} title={tr("Drosselklappe anlernen")} />
 
       {kLine ? (
         <>
