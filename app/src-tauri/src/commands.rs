@@ -671,6 +671,10 @@ pub async fn save_pdf(
     }
 }
 
+fn report_path_authorized(cli_report: Option<&str>, path: &str) -> bool {
+    cli_report.is_some_and(|allowed| allowed == path)
+}
+
 /// Writes the report without asking (--report): PDF, or HTML when the path
 /// ends in .html or .htm. During a --report run the program ends afterwards.
 #[tauri::command]
@@ -680,31 +684,30 @@ pub async fn write_report(
     path: String,
     html: String,
 ) -> Result<bool> {
-    if state.cli.report.as_deref() == Some(path.as_str()) {
-        state.report_stage.store(REPORT_WRITING, Ordering::Relaxed);
+    if !report_path_authorized(state.cli.report.as_deref(), &path) {
+        return Err("write_report is only allowed for the --report output path".to_string());
     }
+    state.report_stage.store(REPORT_WRITING, Ordering::Relaxed);
     let ok = matches!(
         pdf::write_report(&app, html, PathBuf::from(&path), false).await,
         Ok(pdf::Written::File)
     );
-    if state.cli.report.as_deref() == Some(path.as_str()) {
-        state.report_stage.store(REPORT_WRITTEN, Ordering::Relaxed);
-        let text = if ok {
-            args(
-                &mw("Prüfbericht gespeichert: %1", "Diagnostic report saved: %1"),
-                &[&path],
-            )
-        } else {
-            args(
-                &mw(
-                    "Prüfbericht ließ sich nicht schreiben: %1",
-                    "The diagnostic report could not be written: %1",
-                ),
-                &[&path],
-            )
-        };
-        finish(&app, if ok { 0 } else { 1 }, &text);
-    }
+    state.report_stage.store(REPORT_WRITTEN, Ordering::Relaxed);
+    let text = if ok {
+        args(
+            &mw("Prüfbericht gespeichert: %1", "Diagnostic report saved: %1"),
+            &[&path],
+        )
+    } else {
+        args(
+            &mw(
+                "Prüfbericht ließ sich nicht schreiben: %1",
+                "The diagnostic report could not be written: %1",
+            ),
+            &[&path],
+        )
+    };
+    finish(&app, if ok { 0 } else { 1 }, &text);
     Ok(ok)
 }
 
@@ -2198,5 +2201,23 @@ mod free_name_tests {
             dir.join("caruspex 2.log")
         );
         std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod write_report_auth_tests {
+    use super::report_path_authorized;
+
+    #[test]
+    fn write_report_requires_matching_cli_report_path() {
+        assert!(!report_path_authorized(None, "/var/out/report.pdf"));
+        assert!(!report_path_authorized(
+            Some("/var/out/report.pdf"),
+            "/var/out/other.pdf"
+        ));
+        assert!(report_path_authorized(
+            Some("/var/out/report.pdf"),
+            "/var/out/report.pdf"
+        ));
     }
 }
