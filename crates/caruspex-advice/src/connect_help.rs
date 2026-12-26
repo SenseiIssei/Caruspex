@@ -297,6 +297,57 @@ fn adapter_and_car(f: &ConnectFacts, out: &mut Vec<CheckItem>) {
 
 /// The checklist for one failed attempt. Empty for a recording, which has
 /// nothing to check at the car.
+/// What the error of a classic Bluetooth connection where every way failed
+/// tells: whether Torque is installed, the shortest attempt, and the
+/// message of Android. AdapterPlugin.kt writes it as "bt-connect-failed",
+/// perhaps "torque-installed", "after <n>ms: " and the message.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ClassicFailureNote<'a> {
+    pub torque_installed: bool,
+    pub shortest_ms: Option<u64>,
+    pub message: &'a str,
+}
+
+/// Reads that error, `None` when it is not one of a classic connection
+/// where every way failed.
+pub fn classic_failure_note(error: &str) -> Option<ClassicFailureNote<'_>> {
+    let at = error.find("bt-connect-failed")?;
+    let rest = error[at + "bt-connect-failed".len()..].trim_start();
+    let (torque_installed, rest) = match rest.strip_prefix("torque-installed") {
+        Some(rest) => (true, rest.trim_start()),
+        None => (false, rest),
+    };
+    let (shortest_ms, message) = match rest.strip_prefix("after ") {
+        Some(timed) => match timed.split_once(": ") {
+            Some((time, message)) => (time.trim_end_matches("ms").trim().parse().ok(), message),
+            None => (None, timed),
+        },
+        None => (None, rest.strip_prefix(": ").unwrap_or(rest)),
+    };
+    Some(ClassicFailureNote {
+        torque_installed,
+        shortest_ms,
+        message,
+    })
+}
+
+/// A classic Bluetooth connect attempt that fails in less than this was
+/// refused: an adapter that is off or out of range lets the attempt run
+/// into the page timeout, several seconds.
+pub const CLASSIC_REFUSAL_BELOW_MS: u64 = 3_000;
+
+/// Whether a classic Bluetooth connection where every way failed looks as
+/// if the adapter refused it, so another OBD app may hold it, and not as
+/// if the adapter is off, unplugged or out of range. `shortest_ms` is the
+/// shortest of the attempts, `message` what Android said.
+pub fn classic_failure_looks_refused(shortest_ms: Option<u64>, message: &str) -> bool {
+    let message = message.to_ascii_lowercase();
+    let said_refused = ["refused", "busy", "rejected"]
+        .iter()
+        .any(|word| message.contains(word));
+    said_refused || shortest_ms.is_some_and(|ms| ms < CLASSIC_REFUSAL_BELOW_MS)
+}
+
 pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
     let mut items: Vec<CheckItem> = Vec::new();
     let opened = f.port_opened == Some(true);
@@ -832,5 +883,57 @@ mod tests {
         assert!(!looks_like_clone(""));
         assert_eq!(protocol_families("6789"), "CAN");
         assert_eq!(protocol_families("x"), "");
+    }
+}
+
+#[cfg(test)]
+mod classic_failure_tests {
+    use super::*;
+
+    fn refused(error: &str) -> bool {
+        let note = classic_failure_note(error).expect("a classic failure");
+        classic_failure_looks_refused(note.shortest_ms, note.message)
+    }
+
+    #[test]
+    fn a_classic_failure_that_came_back_quickly_looks_refused() {
+        let error = "bt-connect-failed after 812ms: read failed, socket might closed or timeout, read ret: -1";
+        let note = classic_failure_note(error).unwrap();
+        assert_eq!(note.shortest_ms, Some(812));
+        assert!(!note.torque_installed);
+        assert_eq!(
+            note.message,
+            "read failed, socket might closed or timeout, read ret: -1"
+        );
+        assert!(refused(error));
+    }
+
+    #[test]
+    fn a_classic_failure_after_the_page_timeout_is_no_refusal() {
+        // The adapter is off, unplugged or out of range.
+        assert!(!refused(
+            "bt-connect-failed torque-installed after 11873ms: read failed, socket might closed or timeout, read ret: -1"
+        ));
+        let note =
+            classic_failure_note("bt-connect-failed torque-installed after 11873ms: read failed")
+                .unwrap();
+        assert!(note.torque_installed);
+    }
+
+    #[test]
+    fn a_classic_failure_that_android_calls_refused_is_one_even_when_slow() {
+        assert!(refused(
+            "bt-connect-failed after 9000ms: Connection refused"
+        ));
+        assert!(refused(
+            "java.lang.IllegalStateException: bt-connect-failed after 9000ms: device busy"
+        ));
+    }
+
+    #[test]
+    fn another_error_is_no_classic_failure() {
+        assert!(classic_failure_note("not-paired").is_none());
+        // Without a time, only the message can tell.
+        assert!(!refused("bt-connect-failed: connect"));
     }
 }

@@ -19,7 +19,7 @@ pub(super) const PAUSES_MS: [u64; 4] = [2_000, 5_000, 15_000, 40_000];
 /// After the last of them the tries go on with this pause between them, until
 /// the adapter is back or somebody connects or disconnects by hand: a phone
 /// in a pocket or an adapter switched off for a while comes back later.
-const REPEAT_MS: u64 = 60_000;
+pub(super) const REPEAT_MS: u64 = 60_000;
 /// The adapter is there, but the car does not answer it (ignition off): it
 /// is asked again this often, which costs it a fresh protocol search each time.
 pub(super) const ECU_WAIT_MS: u64 = 10_000;
@@ -97,12 +97,10 @@ impl Worker {
     }
 
     /// The pause before try number `tries`, counted from 0.
-    fn reconnect_pause(&self, tries: usize) -> u64 {
+    pub(super) fn reconnect_pause(&self, tries: usize) -> u64 {
         match self.reconnect_pauses.get(tries) {
             Some(&pause) => pause,
-            // Tests shorten the pauses; their last one stands for the minute.
-            None if self.reconnect_pauses == PAUSES_MS => REPEAT_MS,
-            None => self.reconnect_pauses.last().copied().unwrap_or(REPEAT_MS),
+            None => self.reconnect_repeat_ms,
         }
     }
 

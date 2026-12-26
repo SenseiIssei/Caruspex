@@ -124,8 +124,8 @@ impl Worker {
             if self.custom_turn || self.poll_pids.is_empty() {
                 let keys = self.custom_poll_keys.clone();
                 let (list, readings) = self.ask_custom(&keys);
+                let answered = Self::readings_answered(&readings);
                 let rows = Self::reading_rows(&list, readings).0;
-                let answered = rows.len();
                 self.send_polled(rows);
                 self.note_car_answers(answered, true);
                 return;
@@ -170,8 +170,8 @@ impl Worker {
             let key = self.custom_poll_keys[self.car_quiet.next % n];
             self.car_quiet.next = (self.car_quiet.next + 1) % n;
             let (list, readings) = self.ask_custom(&[key]);
+            let answered = Self::readings_answered(&readings);
             let rows = Self::reading_rows(&list, readings).0;
-            let answered = rows.len();
             self.send_polled(rows);
             self.note_car_answers(answered, true);
         }
@@ -243,6 +243,15 @@ impl Worker {
         let (rows, ok, bad, first_error) = Self::reading_rows(list, readings);
         self.emit_live(&rows);
         (ok, bad, first_error)
+    }
+
+    /// How many of these readings the control unit answered: with a value,
+    /// or saying that it has none. A value that failed otherwise, such as
+    /// one of the extended session that could not be read, is shown as
+    /// "unavailable", but the unit did not answer it: it says nothing
+    /// about whether the car answers (worker/reconnect.rs).
+    fn readings_answered(readings: &[CustomReading]) -> usize {
+        readings.iter().filter(|r| r.ok || r.no_value).count()
     }
 
     /// The rows of these readings, and (ok, failed, first error).

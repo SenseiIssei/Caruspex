@@ -891,6 +891,9 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
       }
       // Every way failed. Classic adapters talk to one device only, so
       // another OBD app may hold this one; the words tell the Rust side.
+      // The shortest time goes with it: the Rust side takes it as a refusal
+      // only when an attempt failed quickly or Android said so, since an
+      // adapter that is off or out of range fails every way as well.
       val torque = if (torqueInstalled()) " torque-installed" else ""
       throw IllegalStateException(
         "bt-connect-failed$torque after ${shortest}ms: ${last?.message ?: "connect"}",

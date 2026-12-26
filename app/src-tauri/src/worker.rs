@@ -414,6 +414,8 @@ pub struct Worker {
     reconnect: Option<reconnect::Reconnect>,
     /// The pauses before the tries (shorter in tests).
     reconnect_pauses: Vec<u64>,
+    /// The pause between the tries after those (shorter in tests).
+    reconnect_repeat_ms: u64,
     /// The pause between tries while the adapter is there and the car does
     /// not answer (shorter in tests).
     ecu_wait_ms: u64,
@@ -526,6 +528,7 @@ impl Worker {
             reconnect_timer: Timer::default(),
             reconnect: None,
             reconnect_pauses: reconnect::PAUSES_MS.to_vec(),
+            reconnect_repeat_ms: reconnect::REPEAT_MS,
             ecu_wait_ms: reconnect::ECU_WAIT_MS,
             car_quiet: reconnect::CarQuiet::default(),
             car_quiet_after: reconnect::CAR_QUIET_AFTER,

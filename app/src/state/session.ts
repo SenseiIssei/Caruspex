@@ -431,9 +431,27 @@ export function startSession(): void {
   // In the background the worker looks for no new connection, and a quiet
   // car is asked less and less often (worker/reconnect.rs).
   if (typeof document !== "undefined") {
-    const tellForeground = () =>
-      void call("set_foreground", { foreground: document.visibilityState === "visible" }).catch(() => undefined);
+    // Whether the worker was not told the last time: then it is told again
+    // at the next change, or when the connection comes or goes.
+    let untold = false;
+    const tellForeground = () => {
+      const foreground = document.visibilityState === "visible";
+      call("set_foreground", { foreground }).then(
+        () => {
+          untold = false;
+        },
+        (error: unknown) => {
+          untold = true;
+          console.warn("set_foreground failed", error);
+        },
+      );
+    };
+    const tellAgain = () => {
+      if (untold) tellForeground();
+    };
     document.addEventListener("visibilitychange", tellForeground);
+    on("connected", tellAgain);
+    on("closed", tellAgain);
     tellForeground();
   }
 

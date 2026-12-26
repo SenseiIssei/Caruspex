@@ -27,7 +27,7 @@ impl Collect {
             .collect()
     }
     /// The rows of every `live_values` event.
-    fn live_rows(events: &[(String, Value)]) -> Vec<Value> {
+    pub(super) fn live_rows(events: &[(String, Value)]) -> Vec<Value> {
         Self::named(events, "live_values")
             .iter()
             .flat_map(|v| v["rows"].as_array().cloned().unwrap_or_default())

@@ -741,27 +741,27 @@ pub mod ble {
 
     /// AdapterPlugin.kt starts the error of a classic connection where every
     /// way failed with "bt-connect-failed", and "torque-installed" when
-    /// Torque is installed. Notes that and returns the error without it.
+    /// Torque is installed; "after <n>ms" tells the shortest attempt.
+    /// Notes that, as a refusal only when it looks like one, and returns
+    /// the error without it.
     fn note_classic_failure(error: &str) -> &str {
-        let Some(at) = error.find("bt-connect-failed") else {
+        let Some(note) = caruspex_advice::connect_help::classic_failure_note(error) else {
             return error;
         };
-        let rest = &error[at + "bt-connect-failed".len()..];
+        // Every way failed, but an adapter that is off, unplugged or out of
+        // range fails the same way: only a failure that looks like a
+        // refusal points to another OBD app.
         let noted = ClassicFailure {
-            failed: true,
-            torque_installed: rest.trim_start().starts_with("torque-installed"),
+            failed: caruspex_advice::connect_help::classic_failure_looks_refused(
+                note.shortest_ms,
+                note.message,
+            ),
+            torque_installed: note.torque_installed,
         };
         *CLASSIC_FAILURE
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner()) = noted;
-        let rest = rest.trim_start();
-        let rest = rest.strip_prefix("torque-installed").unwrap_or(rest);
-        // "after 812ms: " follows, then the message of Android.
-        let rest = rest.trim_start();
-        match rest.strip_prefix("after ") {
-            Some(timed) => timed.split_once(": ").map_or(timed, |(_, message)| message),
-            None => rest.strip_prefix(": ").unwrap_or(rest),
-        }
+        note.message
     }
 
     pub fn open_classic(d: &BleDevice) -> Result<Box<dyn Transport>, String> {
