@@ -24,6 +24,9 @@ pub(super) const REPEAT_MS: u64 = 60_000;
 /// The adapter is there, but the car does not answer it (ignition off): it
 /// is asked again this often, which costs it a fresh protocol search each time.
 pub(super) const ECU_WAIT_MS: u64 = 10_000;
+/// A connection that breaks off again within this time keeps its try count so
+/// a loose plug does not cycle every 2 seconds without end.
+pub(super) const FLAPPING_WINDOW: Duration = Duration::from_secs(60);
 
 /// The way back to an adapter that went away.
 pub(super) struct Reconnect {
@@ -37,6 +40,8 @@ pub(super) struct Reconnect {
     waits_for_car_since: Option<Instant>,
     /// The interface was told that the tries go on every minute.
     told_repeats: bool,
+    /// Last logged failure text, so repeated identical errors do not fill the log.
+    last_error: Option<String>,
 }
 
 impl Job {
@@ -69,8 +74,8 @@ impl Worker {
     /// The way back, if the connection that just broke off is one that may
     /// come back by itself: Bluetooth and Wi-Fi. A cable is plugged in by
     /// hand, and a reason the car's side gave (a second program) would only
-    /// come again. Every such loss starts with the first short pause, also
-    /// when a connection that came back by itself breaks off again soon.
+    /// come again. A connection that drops again within `flapping_window` keeps its try
+    /// count so a loose plug slows down instead of cycling every 2 seconds.
     /// Called while the driver still knows its protocol.
     pub(super) fn way_back(&mut self) -> Option<Reconnect> {
         if !matches!(self.route.kind.as_str(), "ble" | "tcp")
@@ -84,6 +89,14 @@ impl Worker {
         if protocol != '0' {
             route.protocol = protocol.to_string();
         }
+        let tries = if self
+            .connected_at
+            .is_some_and(|at| at.elapsed() < self.flapping_window)
+        {
+            self.carried_tries
+        } else {
+            0
+        };
         Some(Reconnect {
             route,
             protocol_order: if self.never_over_can {
@@ -93,10 +106,11 @@ impl Worker {
             } else {
                 self.protocol_order.clone()
             },
-            tries: 0,
+            tries,
             waits_for_car: false,
             waits_for_car_since: None,
             told_repeats: false,
+            last_error: None,
         })
     }
 
@@ -172,6 +186,7 @@ impl Worker {
     /// Somebody connects or disconnects by hand.
     pub(super) fn forget_reconnect(&mut self) {
         self.reconnect_timer.stop();
+        self.carried_tries = 0;
         if self.reconnect.take().is_some() {
             self.emit("reconnecting", json!({ "active": false }));
         }
@@ -206,6 +221,7 @@ impl Worker {
         let cut_short = self.interrupted();
         self.set_trying(false);
         if self.elm.connected() {
+            self.carried_tries = plan.tries.saturating_add(1);
             return;
         }
         if cut_short {
@@ -221,12 +237,13 @@ impl Worker {
         } else {
             plan.tries += 1;
         }
-        // The same long error with every try while the car stays off would
-        // fill the log.
+        // The same error with every try (whether the adapter is gone or the
+        // car stays off) would fill the log.
         if let Some(error) = error
-            && !(waits_for_car && plan.waits_for_car && plan.tries > 0)
+            && plan.last_error.as_deref() != Some(error.as_str())
         {
-            self.log(error);
+            self.log(error.clone());
+            plan.last_error = Some(error);
         }
         plan.waits_for_car = waits_for_car;
         self.plan_reconnect(plan);

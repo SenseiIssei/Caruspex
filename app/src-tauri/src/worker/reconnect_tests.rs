@@ -465,6 +465,12 @@ fn an_adapter_that_stays_away_is_tried_again_every_minute() {
     let mut all = seen;
     all.extend(events);
     assert_eq!(logged(&all, KEEPS_TRYING), 1, "{:?}", log_texts(&all));
+    assert_eq!(
+        open_tries(&all),
+        1,
+        "repeated adapter-gone error should be logged once: {:?}",
+        log_texts(&all)
+    );
     assert!(Collect::named(&all, "closed").len() == 1);
     assert!(handle.shutdown(Duration::from_secs(5)));
     drop(adapter);
@@ -660,14 +666,28 @@ fn in_the_background_the_planned_tries_still_run_and_the_repeat_waits_for_the_sc
     assert!(wait_for(&sink, "closed", 1, PATIENCE));
     handle.send(Job::SetForeground(false));
 
-    // The 3 planned tries run in the background, then it pauses.
+    // The 3 planned tries run in the background, then it pauses; the repeated
+    // adapter-gone error is logged only once.
     let mut seen = Vec::new();
     let until = Instant::now() + PATIENCE;
-    while open_tries(&seen) < 3 && Instant::now() < until {
+    while logged(&seen, "Neuer Verbindungsversuch") < 3 && Instant::now() < until {
         seen.extend(sink.take());
         std::thread::sleep(Duration::from_millis(10));
     }
-    assert_eq!(open_tries(&seen), 3, "{:?}", log_texts(&seen));
+    std::thread::sleep(Duration::from_millis(120));
+    seen.extend(sink.take());
+    assert_eq!(
+        logged(&seen, "Neuer Verbindungsversuch"),
+        3,
+        "{:?}",
+        log_texts(&seen)
+    );
+    assert_eq!(
+        open_tries(&seen),
+        1,
+        "same error should be logged once: {:?}",
+        log_texts(&seen)
+    );
 
     // No every-minute repeat runs while still in the background.
     std::thread::sleep(Duration::from_millis(350));
@@ -1076,6 +1096,52 @@ fn a_quiet_car_in_the_background_is_left_alone_also_without_the_measurement() {
     let closed = Collect::named(&seen, "closed");
     assert_eq!(closed.len(), 1, "{seen:?}");
     assert!(closed[0]["lost"].is_null(), "{closed:?}");
+    assert!(handle.shutdown(Duration::from_secs(5)));
+    drop(adapter);
+}
+
+/// A loose plug that connects and drops again within 60 seconds keeps its
+/// try count so the pauses grow instead of cycling every 2 seconds.
+#[test]
+fn a_loose_plug_keeps_its_try_count_within_a_minute() {
+    let adapter = Adapter::in_range(0);
+    let (worker, sink) = worker_with_pauses(&[40, 200, 400]);
+    let handle = start(worker);
+    handle.send(over_wifi(adapter.port));
+    assert!(everything_read(&sink));
+    sink.take();
+
+    // First drop: waits the first pause (40 ms).
+    let port = adapter.leaves();
+    assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    let adapter = Adapter::in_range(port);
+    comes(&sink, "connected");
+    sink.take();
+
+    // Drops again within 60 s: carries try count 1 (200 ms pause).
+    let port = adapter.leaves();
+    assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    let dropped = Instant::now();
+    let adapter = Adapter::in_range(port);
+    comes(&sink, "connected");
+    assert!(
+        dropped.elapsed() >= Duration::from_millis(160),
+        "second drop should wait the second pause, took {:?}",
+        dropped.elapsed()
+    );
+    sink.take();
+
+    // Drops again within 60 s: carries try count 2 (400 ms pause).
+    let port = adapter.leaves();
+    assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    let dropped = Instant::now();
+    let adapter = Adapter::in_range(port);
+    comes(&sink, "connected");
+    assert!(
+        dropped.elapsed() >= Duration::from_millis(340),
+        "third drop should wait the third pause, took {:?}",
+        dropped.elapsed()
+    );
     assert!(handle.shutdown(Duration::from_secs(5)));
     drop(adapter);
 }

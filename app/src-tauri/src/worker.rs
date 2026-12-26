@@ -431,6 +431,12 @@ pub struct Worker {
     foreground: bool,
     /// How fast a quiet car slows down and when it is left alone (shorter in tests).
     quiet_times: reconnect::QuietTimes,
+    /// When the current connection came up, to slow down a loose plug.
+    connected_at: Option<Instant>,
+    /// Reconnect try count carried across drops within `flapping_window`.
+    carried_tries: usize,
+    /// A drop within this time of connecting keeps the try count (shorter in tests).
+    flapping_window: Duration,
     /// Such a try is running; see `WorkerHandle::send`.
     trying: Arc<Mutex<bool>>,
     coming_back: bool,
@@ -533,6 +539,9 @@ impl Worker {
             quiet_probe_ms: reconnect::QUIET_PROBE_MS,
             foreground: true,
             quiet_times: reconnect::QuietTimes::default(),
+            connected_at: None,
+            carried_tries: 0,
+            flapping_window: reconnect::FLAPPING_WINDOW,
             trying: Arc::new(Mutex::new(false)),
             coming_back: false,
             protocol_order: String::new(),
