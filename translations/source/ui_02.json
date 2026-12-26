@@ -582,8 +582,8 @@
  {
   "id": "u582",
   "context": "caruspex::MonitorPage",
-  "de": "DIAGNOSE",
-  "en": "DIAGNOSTICS",
+  "de": "Diagnose",
+  "en": "Diagnostics",
   "plural": false
  },
  {
@@ -617,8 +617,8 @@
  {
   "id": "u587",
   "context": "caruspex::PerformancePage",
-  "de": "TEMPO",
-  "en": "SPEED",
+  "de": "Tempo",
+  "en": "Speed",
   "plural": false
  },
  {
@@ -1436,8 +1436,8 @@
  {
   "id": "u704",
   "context": "caruspex::ScanPage",
-  "de": "WERKSTATT",
-  "en": "WORKSHOP",
+  "de": "Werkstatt",
+  "en": "Workshop",
   "plural": false
  },
  {

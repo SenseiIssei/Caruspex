@@ -1,7 +1,7 @@
 // Small building blocks shared by every page: the page frame and header,
 // cards, buttons, chips, form controls, tabs, status lines and empty states.
 // They are thin wrappers over the classes in styles/base.css.
-import { createContext, useContext, useId, type CSSProperties, type ReactNode, type ButtonHTMLAttributes, type SelectHTMLAttributes, type InputHTMLAttributes } from "react";
+import { createContext, useContext, type CSSProperties, type ReactNode, type ButtonHTMLAttributes, type SelectHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Icon, type IconName } from "./Icon";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -140,8 +140,8 @@ export function Pill({ tone, children, title }: { tone?: string; children: React
 
 // --- Status -----------------------------------------------------------------------------
 
-export function Dot({ tone, glow }: { tone?: string; glow?: boolean }) {
-  return <span className={cx("dot", glow && "glow")} style={tone ? ({ "--tone": tone } as CSSProperties) : undefined} />;
+export function Dot({ tone }: { tone?: string }) {
+  return <span className={"dot"} style={tone ? ({ "--tone": tone } as CSSProperties) : undefined} />;
 }
 
 // Severity or state colour as a small dot with text, e.g. "5 bereit".
@@ -210,27 +210,20 @@ export function Progress({ value, indeterminate }: { value?: number; indetermina
   );
 }
 
-// Arc with the gradient that turns while something runs.
+// Arc that turns while something runs.
 export function Spinner({ size = 18 }: { size?: number }) {
   const w = Math.max(2, size * 0.12);
   const r = size / 2 - w;
   const c = 2 * Math.PI * r;
-  const id = useId();
   return (
     <svg className="spinner" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="var(--sky)" />
-          <stop offset="1" stopColor="var(--accent)" />
-        </linearGradient>
-      </defs>
       <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border)" strokeWidth={w} />
       <circle
         cx={size / 2}
         cy={size / 2}
         r={r}
         fill="none"
-        stroke={`url(#${id})`}
+        stroke="var(--accent)"
         strokeWidth={w}
         strokeLinecap="round"
         strokeDasharray={`${c * 0.3} ${c}`}

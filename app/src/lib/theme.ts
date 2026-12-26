@@ -88,14 +88,11 @@ export function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return { r: a.r + (b.r - a.r) * k, g: a.g + (b.g - a.g) * k, b: a.b + (b.b - a.b) * k };
 }
 
-export function lighter(c: Rgb, factor: number): Rgb {
-  return mix(c, { r: 255, g: 255, b: 255 }, Math.max(0, factor - 1));
-}
-
-// A colour of the active palette, e.g. cssColor("--good").
-export function cssColor(name: string): Rgb {
+// A colour of the active palette, e.g. cssColor("--good"), or of the one an
+// element carries itself (the stage of the X-ray view).
+export function cssColor(name: string, from?: Element | null): Rgb {
   if (typeof document === "undefined") return { r: 128, g: 128, b: 128 };
-  return parseColor(getComputedStyle(document.documentElement).getPropertyValue(name) || "#808080");
+  return parseColor(getComputedStyle(from ?? document.documentElement).getPropertyValue(name) || "#808080");
 }
 
 // The colour for a 0..1 health value: red, amber, green (theme::healthColor).

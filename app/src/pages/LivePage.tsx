@@ -369,7 +369,7 @@ function CarLivePage() {
     }
     for (const category of [...byCategory.keys()].sort((a, b) => a - b)) {
       const cat = byCategory.get(category)!;
-      out.push({ kind: "head", key: -1, label: cat.name.toUpperCase() });
+      out.push({ kind: "head", key: -1, label: cat.name });
       for (const [pid, values] of cat.pids) {
         const first = values.find((v) => v.sub === 0) ?? values[0]!;
         const label = values.find((v) => v.title)?.title ?? first.name;
@@ -377,7 +377,7 @@ function CarLivePage() {
       }
     }
     for (const pack of [...packs, ...carPacks]) {
-      out.push({ kind: "head", key: -1, label: pack.title.toUpperCase() });
+      out.push({ kind: "head", key: -1, label: pack.title });
       // The opendbc packs only listen: say that the bus may not reach the socket.
       if (pack.listen && pack.description) out.push({ kind: "note", key: -1, label: pack.description });
       if (pack.unconfirmed) out.push({ kind: "note", key: -1, label: pack.unconfirmed });
@@ -393,7 +393,7 @@ function CarLivePage() {
       }
     }
     for (const batch of imports) {
-      out.push({ kind: "head", key: -1, label: tr("Eigene Werte").toUpperCase() });
+      out.push({ kind: "head", key: -1, label: tr("Eigene Werte") });
       for (const r of batch) {
         out.push({ kind: "custom", key: r.key, label: r.name, alarm: r.alarm, tooltip: `${r.header}  ${r.request}`.trim() || undefined });
       }

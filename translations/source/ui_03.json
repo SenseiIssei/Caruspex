@@ -100,8 +100,8 @@
  {
   "id": "u764",
   "context": "caruspex::SettingsPage",
-  "de": "PROGRAMM",
-  "en": "APP",
+  "de": "Programm",
+  "en": "App",
   "plural": false
  },
  {
@@ -317,8 +317,8 @@
  {
   "id": "u795",
   "context": "caruspex::StatsPage",
-  "de": "MESSEN",
-  "en": "MEASURE",
+  "de": "Messen",
+  "en": "Measure",
   "plural": false
  },
  {
@@ -576,8 +576,8 @@
  {
   "id": "u832",
   "context": "caruspex::ThrottlePage",
-  "de": "WERKSTATT",
-  "en": "WORKSHOP",
+  "de": "Werkstatt",
+  "en": "Workshop",
   "plural": false
  },
  {
@@ -800,8 +800,8 @@
  {
   "id": "u864",
   "context": "caruspex::ToolsPage",
-  "de": "DIAGNOSE",
-  "en": "DIAGNOSTICS",
+  "de": "Diagnose",
+  "en": "Diagnostics",
   "plural": false
  },
  {
@@ -828,8 +828,8 @@
  {
   "id": "u868",
   "context": "caruspex::TripPage",
-  "de": "VERBRAUCH JETZT",
-  "en": "CONSUMPTION NOW",
+  "de": "Verbrauch jetzt",
+  "en": "Consumption now",
   "plural": false
  },
  {
@@ -968,8 +968,8 @@
  {
   "id": "u888",
   "context": "caruspex::TripPage",
-  "de": "VERBRAUCH IM STAND",
-  "en": "CONSUMPTION AT STANDSTILL",
+  "de": "Verbrauch im Stand",
+  "en": "Consumption at standstill",
   "plural": false
  },
  {

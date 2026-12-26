@@ -14,7 +14,7 @@
 .performance-hero { padding: 26px; gap: 4px; }
 .performance-speed-row { display: flex; align-items: baseline; gap: 10px; }
 .performance-speed { font-family: var(--font-display); font-size: 84px; font-weight: 800; line-height: 1; letter-spacing: -2px; transition: color 200ms var(--ease); }
-.performance-speed.live { background: linear-gradient(90deg, var(--text), var(--sky)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.performance-speed.live { color: var(--accent); }
 .performance-unit { color: var(--text-muted); font-size: var(--text-large); font-weight: 600; }
 .performance-accuracy { max-width: 760px; }
 .performance-start { align-self: flex-start; margin-top: 10px; min-height: 46px; min-width: 180px; max-width: 260px; }

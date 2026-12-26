@@ -24,25 +24,25 @@
  },
  {
   "context": "caruspex::ComparePage",
-  "de": "MESSEN",
-  "en": "MEASURE",
+  "de": "Messen",
+  "en": "Measure",
   "tr": {
-   "es": "MEDIR",
-   "fr": "MESURER",
-   "pt": "MEDIR",
-   "it": "MISURA",
-   "nl": "METEN",
-   "pl": "POMIARY",
-   "cs": "MĚŘENÍ",
-   "ru": "ИЗМЕРЕНИЯ",
-   "uk": "ВИМІРЮВАННЯ",
-   "tr": "ÖLÇÜM",
+   "es": "Medir",
+   "fr": "Mesurer",
+   "pt": "Medir",
+   "it": "Misura",
+   "nl": "Meten",
+   "pl": "Pomiary",
+   "cs": "Měření",
+   "ru": "Измерения",
+   "uk": "Вимірювання",
+   "tr": "Ölçüm",
    "ar": "القياس",
    "hi": "मापना",
    "zh": "测量",
    "ja": "測定",
    "ko": "측정",
-   "id": "UKUR"
+   "id": "Ukur"
   }
  },
  {

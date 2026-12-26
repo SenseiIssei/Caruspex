@@ -46,7 +46,7 @@ export const StatTile = memo(function StatTile({
       <div className="stat-tile-top">
         <Icon name={icon} size={16} className="muted" />
         <span className="stat-tile-caption">{caption}</span>
-        {state ? <Dot tone={state} glow /> : null}
+        {state ? <Dot tone={state} /> : null}
       </div>
       <div className="stat-tile-value">
         <span className="stat-tile-number num"><Value text={value} /></span>

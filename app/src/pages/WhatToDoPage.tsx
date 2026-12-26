@@ -146,7 +146,7 @@ export default function WhatToDoPage() {
   return (
     <Page className="todo-page">
       <PageHeader
-        eyebrow={tr("DIAGNOSE")}
+        eyebrow={tr("Diagnose")}
         title={tr("Was soll ich jetzt tun?")}
         subtitle={tr(
           "Das Dringendste steht oben.",

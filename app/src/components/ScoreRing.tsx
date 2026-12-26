@@ -1,10 +1,9 @@
-// The big health ring of Widgets.cpp: a gradient arc that fills up to the
-// score, the number counting up in the middle, a dotted halo around it.
-// While something is read the arc turns into a spinner and the halo turns
-// slowly; at rest nothing moves.
-import { useEffect, useId, useRef, useState } from "react";
+// The big health ring: an arc that fills up to the score, the number counting
+// up in the middle. While something is read the arc turns into a spinner; at
+// rest nothing moves.
+import { useEffect, useRef, useState } from "react";
 import { Value } from "./ui";
-import { healthColor, lighter, toCss, useThemeVersion } from "../lib/theme";
+import { healthColor, toCss, useThemeVersion } from "../lib/theme";
 
 export function ScoreRing({
   score,
@@ -21,7 +20,6 @@ export function ScoreRing({
   size?: number;
 }) {
   useThemeVersion();
-  const id = useId();
   const [shown, setShown] = useState(score >= 0 ? 0 : 0);
   const shownRef = useRef(0);
 
@@ -51,20 +49,11 @@ export function ScoreRing({
   const fraction = known ? Math.max(0, Math.min(1, shown / 100)) : 0;
   const tone = known ? healthColor(fraction) : null;
   const toneCss = tone ? toCss(tone) : "var(--accent)";
-  const toneLight = tone ? toCss(lighter(tone, 1.25)) : "var(--accent-hover)";
 
   const c = size / 2;
-  const outer = size / 2 - 4;
-  const radius = outer - 22;
-  const thickness = Math.max(10, size * 0.055);
+  const thickness = Math.max(7, size * 0.04);
+  const radius = size / 2 - 14 - thickness / 2;
   const circumference = 2 * Math.PI * radius;
-  const dots = Array.from({ length: 72 }, (_, i) => {
-    const a = (i * 5 * Math.PI) / 180;
-    return { x: c + Math.cos(a) * outer, y: c + Math.sin(a) * outer, major: i % 6 === 0 };
-  });
-  const tipAngle = ((90 - 360 * fraction) * Math.PI) / 180;
-  const tip = { x: c + Math.cos(tipAngle) * radius, y: c - Math.sin(tipAngle) * radius };
-
   return (
     <div
       className={busy ? "score-ring busy" : "score-ring"}
@@ -73,31 +62,6 @@ export function ScoreRing({
       aria-label={[known ? `${Math.round(score)} / 100` : "--", caption, subcaption].filter(Boolean).join(", ")}
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden>
-        <defs>
-          <radialGradient id={`${id}-halo`}>
-            <stop offset="0.55" stopColor={toneCss} stopOpacity="0.12" />
-            <stop offset="1" stopColor={toneCss} stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id={`${id}-disc`}>
-            <stop offset="0" stopColor="var(--surface-high)" />
-            <stop offset="1" stopColor="var(--surface)" />
-          </radialGradient>
-          <linearGradient id={`${id}-arc`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={toneLight} />
-            <stop offset="1" stopColor={toneCss} />
-          </linearGradient>
-          <linearGradient id={`${id}-spin`} x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0" stopColor="var(--sky)" />
-            <stop offset="1" stopColor="var(--accent)" />
-          </linearGradient>
-        </defs>
-        <circle className="score-halo" cx={c} cy={c} r={outer} fill={`url(#${id}-halo)`} />
-        <circle cx={c} cy={c} r={radius - thickness / 2} fill={`url(#${id}-disc)`} />
-        <g className="score-dots" style={{ transformOrigin: `${c}px ${c}px` }}>
-          {dots.map((d, i) => (
-            <circle key={i} cx={d.x} cy={d.y} r={1.1} fill="var(--border-bright)" opacity={d.major ? 0.9 : 0.45} />
-          ))}
-        </g>
         <circle cx={c} cy={c} r={radius} fill="none" stroke="var(--track)" strokeWidth={thickness} />
         {busy ? (
           <g className="score-spin" style={{ transformOrigin: `${c}px ${c}px` }}>
@@ -106,32 +70,28 @@ export function ScoreRing({
               cy={c}
               r={radius}
               fill="none"
-              stroke={`url(#${id}-spin)`}
+              stroke="var(--accent)"
               strokeWidth={thickness}
               strokeLinecap="round"
               strokeDasharray={`${circumference * 0.25} ${circumference}`}
             />
           </g>
         ) : known && fraction > 0 ? (
-          <>
-            <circle
-              cx={c}
-              cy={c}
-              r={radius}
-              fill="none"
-              stroke={`url(#${id}-arc)`}
-              strokeWidth={thickness}
-              strokeLinecap="round"
-              strokeDasharray={`${circumference * fraction} ${circumference}`}
-              transform={`rotate(-90 ${c} ${c})`}
-            />
-            <circle cx={tip.x} cy={tip.y} r={thickness * 0.9} fill={toneCss} opacity={0.35} />
-            <circle cx={tip.x} cy={tip.y} r={thickness * 0.22} fill="#fff" opacity={0.9} />
-          </>
+          <circle
+            cx={c}
+            cy={c}
+            r={radius}
+            fill="none"
+            stroke={toneCss}
+            strokeWidth={thickness}
+            strokeLinecap="round"
+            strokeDasharray={`${circumference * fraction} ${circumference}`}
+            transform={`rotate(-90 ${c} ${c})`}
+          />
         ) : null}
       </svg>
       <div className="score-text">
-        <div className="score-number" style={{ fontSize: Math.max(30, size * 0.22), backgroundImage: `linear-gradient(180deg, var(--number-top), ${known ? toneLight : "var(--text-muted)"})` }}>
+        <div className="score-number" style={{ fontSize: Math.max(30, size * 0.22) }}>
           {known ? Math.round(shown) : <Value />}
         </div>
         <div className="score-caption" style={{ fontSize: Math.max(13, size * 0.058) }}>

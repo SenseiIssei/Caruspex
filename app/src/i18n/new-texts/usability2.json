@@ -1680,25 +1680,25 @@
  },
  {
   "context": "caruspex::Usability",
-  "de": "WISSEN",
-  "en": "KNOWLEDGE",
+  "de": "Wissen",
+  "en": "Knowledge",
   "tr": {
-   "es": "CONOCIMIENTOS",
-   "fr": "CONNAISSANCES",
-   "pt": "CONHECIMENTO",
-   "it": "CONOSCENZE",
-   "nl": "KENNIS",
-   "pl": "WIEDZA",
-   "cs": "ZNALOSTI",
-   "ru": "ЗНАНИЯ",
-   "uk": "ЗНАННЯ",
-   "tr": "BİLGİ",
+   "es": "Conocimientos",
+   "fr": "Connaissances",
+   "pt": "Conhecimento",
+   "it": "Conoscenze",
+   "nl": "Kennis",
+   "pl": "Wiedza",
+   "cs": "Znalosti",
+   "ru": "Знания",
+   "uk": "Знання",
+   "tr": "Bilgi",
    "ar": "المعرفة",
    "zh": "知识",
    "ja": "知識",
    "ko": "지식",
    "hi": "जानकारी",
-   "id": "PENGETAHUAN"
+   "id": "Pengetahuan"
   }
  },
  {

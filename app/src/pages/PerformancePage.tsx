@@ -164,7 +164,7 @@ export default function PerformancePage() {
       </div>
 
       <Card className="performance-hero">
-        <div className="eyebrow">{tr("TEMPO")}</div>
+        <div className="eyebrow">{tr("Tempo")}</div>
         <div className="performance-speed-row">
           <span className={`performance-speed num ltr${running ? " live" : ""}`}><Value text={speed} /></span>
           <span className="performance-unit ltr">{shownUnit("km/h")}</span>
