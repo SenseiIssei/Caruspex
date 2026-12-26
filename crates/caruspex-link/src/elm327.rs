@@ -902,6 +902,10 @@ pub struct Elm327 {
     caf0_unknown: bool,
     /// See [`Elm327::set_unfinished_write`].
     unfinished_write: bool,
+    /// A legacy (J1850/K-line) physical header is still set because putting
+    /// the default OBD-II header back failed. The next request tries again
+    /// before it goes out.
+    legacy_restore_pending: Option<&'static str>,
     /// Somebody typed a command that may change the protocol, so what
     /// [`Self::connect`] found out may no longer be true.
     protocol_by_hand: bool,
@@ -1016,6 +1020,7 @@ impl Elm327 {
             frames: Frames::Formatted,
             caf0_unknown: false,
             unfinished_write: false,
+            legacy_restore_pending: None,
             protocol_by_hand: false,
             asleep: false,
             j1939_kbit: 0,
@@ -1382,6 +1387,22 @@ impl Elm327 {
         t.flush_input();
     }
 
+    /// Remembers that the default legacy OBD-II header could not be
+    /// restored, so the next request puts it back before it goes out.
+    pub fn defer_legacy_restore(&mut self, default: &'static str) {
+        self.legacy_restore_pending = Some(default);
+    }
+
+    /// Forgets a deferred legacy header restore (it succeeded).
+    pub fn clear_legacy_restore(&mut self) {
+        self.legacy_restore_pending = None;
+    }
+
+    /// Whether a failed legacy header restore is still waiting to be retried.
+    pub fn legacy_restore_pending(&self) -> bool {
+        self.legacy_restore_pending.is_some()
+    }
+
     /// Sends one line and collects the response up to the prompt.
     ///
     /// A request that could change something in the car is not sent, whoever
@@ -1412,6 +1433,36 @@ impl Elm327 {
                 message,
                 ..ElmResult::default()
             };
+        }
+        if let Some(default) = self.legacy_restore_pending {
+            // Adapter commands (a new ATSH among them) and a lost connection
+            // change the addressing anyway.
+            if !self.connected || self.is_can() {
+                self.legacy_restore_pending = None;
+            } else if request {
+                self.legacy_restore_pending = None;
+                let restore = self.send_line(&format!("ATSH{default}"), timeout_ms);
+                let ok = restore.status != ElmStatus::AdapterError
+                    && restore
+                        .lines
+                        .iter()
+                        .any(|line| line.to_ascii_uppercase().contains("OK"));
+                if !ok {
+                    // Not sent with the physical header still set: the
+                    // caller sees an adapter error, and the restore is
+                    // tried again before the next request.
+                    self.legacy_restore_pending = Some(default);
+                    return ElmResult {
+                        status: ElmStatus::AdapterError,
+                        message: l(
+                            "Der Adapter stellt die Standard-Adresse nicht wieder her (ATSH).",
+                            "The adapter does not restore the default address (ATSH).",
+                        )
+                        .to_string(),
+                        ..Default::default()
+                    };
+                }
+            }
         }
         self.send_line(command, timeout_ms)
     }

@@ -6,13 +6,13 @@ use std::collections::{BTreeMap, HashMap};
 use super::csv::parse_request_hex;
 use super::equation::TorqueEquation;
 use caruspex_i18n::l;
-use caruspex_link::Elm327;
+use caruspex_link::{Elm327, ElmStatus};
 use caruspex_net::can_signals::{
     CanSignal, decode_can_signal, parse_can_signals, parse_monitor_request,
 };
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
-use super::csv::default_response;
+use super::csv::{default_response, is_allowed_legacy_header, is_legacy_header};
 use super::{CustomPid, refused_request};
 use crate::session::ExtendedSessions;
 
@@ -138,9 +138,42 @@ fn ecu_definition(pid: &CustomPid) -> Result<caruspex_data::ecu_addresses::EcuDe
 /// which control unit the adapter is pointed at, so consecutive values of the
 /// same header cost no extra AT commands, and it parses every equation only
 /// once. Dropping it puts the adapter back on the default OBD addressing.
+/// The adapter did not take the default OBD-II header back after a legacy
+/// physical header.
+fn restore_failed() -> String {
+    l(
+        "Der Adapter stellt die Standard-Adresse nicht wieder her (ATSH).",
+        "The adapter does not restore the default address (ATSH).",
+    )
+    .to_string()
+}
+
+/// Default functional OBD-II header to restore on protocols 1 to 5.
+fn legacy_default_header(protocol_id: char) -> Option<&'static str> {
+    match protocol_id {
+        '1' => Some("616AF1"),
+        '2'..='3' => Some("686AF1"),
+        '4'..='5' => Some("C233F1"),
+        _ => None,
+    }
+}
+
+fn at_ok(elm: &mut Elm327, command: &str) -> bool {
+    let r = elm.send(command, REQUEST_TIMEOUT_MS);
+    if r.status == ElmStatus::AdapterError {
+        return false;
+    }
+    r.lines
+        .iter()
+        .any(|line| line.to_ascii_uppercase().contains("OK"))
+}
+
 pub struct CustomPidReader<'a> {
     uds: Uds<'a>,
     addressed: bool,
+    /// A 3-byte legacy header (ATSH on protocols 1 to 5) is active and must
+    /// be restored to the protocol's default OBD-II header.
+    legacy_addressed: bool,
     /// Address key the adapter points at.
     current: String,
     equations: HashMap<String, TorqueEquation>,
@@ -175,7 +208,7 @@ pub fn values_by_unit(pids: Vec<CustomPid>, home_29bit: bool) -> Vec<Vec<CustomP
 /// even if only to refuse. At the broadcast address it may stay silent.
 fn asked_directly(pid: &CustomPid) -> bool {
     !pid.header.is_empty()
-        && !["7DF", "18DB33F1"]
+        && !["7DF", "18DB33F1", "616AF1", "686AF1", "C233F1"]
             .iter()
             .any(|all| pid.header.eq_ignore_ascii_case(all))
 }
@@ -185,6 +218,7 @@ impl<'a> CustomPidReader<'a> {
         Self {
             uds: Uds::with_both_widths(elm),
             addressed: false,
+            legacy_addressed: false,
             current: String::new(),
             equations: HashMap::new(),
             signals: HashMap::new(),
@@ -193,22 +227,96 @@ impl<'a> CustomPidReader<'a> {
     }
 
     /// Back to the default OBD addressing now (also done when dropped).
-    pub fn restore_default(&mut self) {
+    /// False when a legacy header could not be restored: the adapter may
+    /// still point at the physical address, so the legacy addressing stays
+    /// marked and the next restore tries again.
+    pub fn restore_default(&mut self) -> bool {
         if self.addressed {
             self.uds.restore_default();
         }
+        if self.legacy_addressed {
+            let elm = self.uds.elm();
+            if elm.connected()
+                && !elm.is_can()
+                && let Some(default) = legacy_default_header(elm.protocol_id())
+            {
+                let command = format!("ATSH{default}");
+                // One retry: a single garbled or late answer is common on
+                // J1850 and K-line.
+                if !at_ok(elm, &command) && !at_ok(elm, &command) {
+                    self.addressed = false;
+                    return false;
+                }
+            }
+            elm.clear_legacy_restore();
+        }
         self.addressed = false;
+        self.legacy_addressed = false;
         self.current.clear();
+        true
+    }
+
+    fn address_legacy(&mut self, pid: &CustomPid, key: String) -> Result<(), String> {
+        let elm = self.uds.elm();
+        if !elm.connected() {
+            return Err(l("Kein Adapter verbunden.", "No adapter connected.").to_string());
+        }
+        if elm.left_can_by_hand() {
+            return Err(l(
+                "Nicht gesendet: Ein Adapterbefehl von Hand hat das Protokoll verstellt. Der Adapter bleibt nicht mehr sicher auf CAN. Bitte neu verbinden.",
+                "Not sent: an adapter command typed by hand changed the protocol. The adapter no longer stays on CAN for certain. Please reconnect.",
+            )
+            .to_string());
+        }
+        if legacy_default_header(elm.protocol_id()).is_none() || !is_legacy_header(&pid.header) {
+            return Err(l(
+                "UDS geht über den ELM327 nur auf CAN; dieses Auto spricht ein anderes Protokoll.",
+                "UDS through the ELM327 needs CAN; this car speaks another protocol.",
+            )
+            .to_string());
+        }
+        if !is_allowed_legacy_header(&pid.header, elm.protocol_id()) {
+            return Err(l(
+                "Diese 3-Byte-Adresse ist für das offene Protokoll nicht zugelassen.",
+                "This 3-byte address is not allowed on the open protocol.",
+            )
+            .to_string());
+        }
+        let header = pid.header.to_ascii_uppercase();
+        self.legacy_addressed = true;
+        self.current.clear();
+        if !at_ok(self.uds.elm(), &format!("ATSH{header}")) {
+            self.restore_default();
+            return Err(l(
+                "Der Adapter nimmt die Adresse nicht an (ATSH).",
+                "The adapter does not accept the address (ATSH).",
+            )
+            .to_string());
+        }
+        self.current = key;
+        Ok(())
     }
 
     fn address(&mut self, pid: &CustomPid) -> Result<(), String> {
         let key = address_key(pid);
         if key.is_empty() {
-            self.restore_default();
+            if !self.restore_default() {
+                return Err(restore_failed());
+            }
             return Ok(());
         }
-        if self.addressed && key == self.current {
+        if (self.addressed || self.legacy_addressed) && key == self.current {
             return Ok(());
+        }
+        if !self.uds.elm().is_can() {
+            return self.address_legacy(pid, key);
+        }
+        if pid.header.len() == 6 {
+            return Err(l(
+                "Eine 3-Byte-Adresse (6 Hex-Zeichen) funktioniert nur auf J1850 oder K-Line, nicht auf CAN.",
+                "A 3-byte legacy header (6 hex digits) only works on J1850 or K-line, not on CAN.",
+            )
+            .to_string());
         }
         let def = ecu_definition(pid)?;
         self.addressed = false;
@@ -493,7 +601,7 @@ impl<'a> CustomPidReader<'a> {
                 }
             }
         }
-        let current = if self.addressed {
+        let current = if self.addressed || self.legacy_addressed {
             self.current.clone()
         } else {
             String::new()
@@ -662,7 +770,14 @@ impl CustomPidReader<'_> {
 
 impl Drop for CustomPidReader<'_> {
     fn drop(&mut self) {
-        self.restore_default();
+        if !self.restore_default() {
+            // Still on the physical header: the next request to the adapter
+            // puts the default header back before it goes out.
+            let elm = self.uds.elm();
+            if let Some(default) = legacy_default_header(elm.protocol_id()) {
+                elm.defer_legacy_restore(default);
+            }
+        }
     }
 }
 

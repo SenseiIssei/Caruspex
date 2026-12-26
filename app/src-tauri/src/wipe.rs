@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use caruspex_protocols::car_write::is_record_file;
 
-use crate::{garage, kkl_report, problem::queue, settings};
+use crate::{custom_pids, garage, kkl_report, problem::queue, settings};
 
 /// Where Caruspex keeps its data.
 pub struct Places<'a> {
@@ -32,6 +32,8 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
     let damaged = garage::damaged_copy(places.garage);
     let settings = settings::settings_path(places.config_dir);
     let damaged_settings = garage::damaged_copy(&settings);
+    let custom = custom_pids::path(places.config_dir);
+    let damaged_custom = garage::damaged_copy(&custom);
     let mut left: Vec<PathBuf> = [
         places.garage.to_path_buf(),
         // write_atomically leaves these when it is interrupted.
@@ -43,6 +45,10 @@ pub fn delete_all(places: &Places) -> Vec<PathBuf> {
         garage::seen_copy(&damaged_settings),
         damaged_settings,
         places.config_dir.join("window.json"),
+        custom.with_extension("tmp"),
+        custom,
+        garage::seen_copy(&damaged_custom),
+        damaged_custom,
     ]
     .into_iter()
     .filter(|path| !gone(std::fs::remove_file(path)))
@@ -151,6 +157,10 @@ mod tests {
             "settings.json.damaged",
             "settings.json.damaged.seen",
             "window.json",
+            "custom_pids.csv",
+            "custom_pids.tmp",
+            "custom_pids.csv.damaged",
+            "custom_pids.csv.damaged.seen",
         ] {
             write(&config.join(name));
         }

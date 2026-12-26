@@ -1,0 +1,6 @@
+{
+ "c-j1850-legacy-headers-1": "Un'intestazione legacy di 3 byte (6 cifre esadecimali) funziona solo su J1850 o K-line, non su CAN.",
+ "c-j1850-legacy-headers-2": "L'adattatore non accetta l'indirizzo (ATSH).",
+ "c-j1850-legacy-headers-3": "L'adattatore non ripristina l'indirizzo predefinito (ATSH).",
+ "c-j1850-legacy-headers-4": "Questo indirizzo a 3 byte non è consentito sul protocollo aperto."
+}

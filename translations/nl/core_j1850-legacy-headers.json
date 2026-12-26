@@ -1,0 +1,6 @@
+{
+ "c-j1850-legacy-headers-1": "Een 3-byte legacy-header (6 hex-tekens) werkt alleen op J1850 of K-line, niet op CAN.",
+ "c-j1850-legacy-headers-2": "De adapter accepteert het adres niet (ATSH).",
+ "c-j1850-legacy-headers-3": "De adapter herstelt het standaardadres niet (ATSH).",
+ "c-j1850-legacy-headers-4": "Dit 3-byte-adres is niet toegestaan op het geopende protocol."
+}

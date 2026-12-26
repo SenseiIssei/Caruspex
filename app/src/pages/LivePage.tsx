@@ -49,6 +49,10 @@ interface ListItem {
   tooltip?: string;
   // Asks a control unit that can set off the alarm of this car.
   alarm?: boolean;
+  // User-imported custom value that can be removed individually.
+  removable?: boolean;
+  // Header of the user-imported custom values section (offers Clear list).
+  clearable?: boolean;
 }
 
 // The newest reading per value for the table, filled by the page and drawn
@@ -280,7 +284,7 @@ function CarLivePage() {
   const identity = useSession((s) => s.identity);
   // Only the K-line is slow enough to mention: ISO 9141-2, ISO 14230 (KWP2000) and KWP1281.
   const onKLine = useSession((s) => s.connected && /9141|14230|KWP|K-Line/i.test(s.protocol));
-  const [imports, setImports] = useState<CustomRow[][]>([]);
+  const [userPids, setUserPids] = useState<CustomRow[]>([]);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [supported, setSupported] = useState<Set<number>>(new Set());
   const [search, setSearch] = useState("");
@@ -306,10 +310,16 @@ function CarLivePage() {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      const [pids, defaults, packList] = await Promise.all([call("pid_table"), call("default_live_pids"), call("pid_packs")]);
+      const [pids, defaults, packList, savedCustom] = await Promise.all([
+        call("pid_table"),
+        call("default_live_pids"),
+        call("pid_packs"),
+        call("user_custom_pids"),
+      ]);
       if (cancelled) return;
       setTable(pids);
       setPacks(packList);
+      setUserPids(savedCustom);
       setChecked(new Set(defaults));
     })();
     return () => {
@@ -392,14 +402,21 @@ function CarLivePage() {
         out.push({ kind: "custom", key: v.key, label: v.name, alarm: v.alarm, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
       }
     }
-    for (const batch of imports) {
-      out.push({ kind: "head", key: -1, label: tr("Eigene Werte").toUpperCase() });
-      for (const r of batch) {
-        out.push({ kind: "custom", key: r.key, label: r.name, alarm: r.alarm, tooltip: `${r.header}  ${r.request}`.trim() || undefined });
+    if (userPids.length > 0) {
+      out.push({ kind: "head", key: -1, label: tr("Eigene Werte").toUpperCase(), clearable: true });
+      for (const r of userPids) {
+        out.push({
+          kind: "custom",
+          key: r.key,
+          label: r.name,
+          alarm: r.alarm,
+          removable: true,
+          tooltip: `${r.header}  ${r.request}`.trim() || undefined,
+        });
       }
     }
     return out;
-  }, [table, packs, carPacks, imports]);
+  }, [table, packs, carPacks, userPids]);
 
   const unsupported = (item: ListItem) => item.kind === "pid" && supported.size > 0 && !supported.has(item.key);
 
@@ -417,7 +434,15 @@ function CarLivePage() {
 
   useBackendEvent("custom_imported", ({ rows: imported, errors }) => {
     if (imported.length > 0) {
-      setImports((prev) => [...prev, imported]);
+      setUserPids((prev) => {
+        const next = [...prev];
+        for (const r of imported) {
+          const idx = next.findIndex((p) => p.key === r.key);
+          if (idx >= 0) next[idx] = r;
+          else next.push(r);
+        }
+        return next;
+      });
       setChecked((prev) => {
         const next = new Set(prev);
         for (const r of imported) if (!r.alarm) next.add(r.key);
@@ -503,6 +528,28 @@ function CarLivePage() {
     if (path) await call("import_custom_csv", { path });
   };
 
+  const removeCustomPid = async (key: number) => {
+    if (running) return;
+    await call("remove_custom_pid", { key });
+    setUserPids((prev) => prev.filter((r) => r.key !== key));
+    setChecked((prev) => {
+      const next = new Set(prev);
+      next.delete(key);
+      return next;
+    });
+  };
+
+  const clearCustomPids = async () => {
+    if (running) return;
+    await call("clear_custom_pids");
+    setChecked((prev) => {
+      const next = new Set(prev);
+      for (const r of userPids) next.delete(r.key);
+      return next;
+    });
+    setUserPids([]);
+  };
+
   // Everything this car offers over mode 01, ticked or not.
   const exportPids = async () => {
     try {
@@ -527,8 +574,19 @@ function CarLivePage() {
         if (item.kind === "head") {
           if (needle) return null;
           return (
-            <div className="live-list-head" key={`h${i}`}>
-              {item.label}
+            <div className={cx("live-list-head", item.clearable && "clearable")} key={`h${i}`}>
+              <span>{item.label}</span>
+              {item.clearable ? (
+                <button
+                  type="button"
+                  className="live-clear"
+                  disabled={running}
+                  title={tr("Alle gespeicherten eigenen Werte entfernen")}
+                  onClick={() => void clearCustomPids()}
+                >
+                  {tr("Liste leeren")}
+                </button>
+              ) : null}
             </div>
           );
         }
@@ -543,31 +601,45 @@ function CarLivePage() {
         if (needle && !item.label.toLowerCase().includes(needle)) return null;
         const off = item.kind === "pid" && supported.size > 0 && !supported.has(item.key);
         return (
-          <label
+          <div
             key={`${item.kind}${item.key}`}
             className={cx("live-list-item", off && "off")}
             title={off ? tr("Dieses Fahrzeug liefert den Wert nicht.") : item.tooltip}
             role="listitem"
           >
-            <input
-              type="checkbox"
-              checked={checked.has(item.key) && !off}
-              disabled={off}
-              onChange={(e) =>
-                setChecked((prev) => {
-                  const next = new Set(prev);
-                  if (e.target.checked) next.add(item.key);
-                  else next.delete(item.key);
-                  return next;
-                })
-              }
-            />
-            {item.alarm ? <Icon name="alert" size={14} className="live-alarm" /> : null}
-            <span>{item.label}</span>
-          </label>
+            <label className="live-list-check">
+              <input
+                type="checkbox"
+                checked={checked.has(item.key) && !off}
+                disabled={off}
+                onChange={(e) =>
+                  setChecked((prev) => {
+                    const next = new Set(prev);
+                    if (e.target.checked) next.add(item.key);
+                    else next.delete(item.key);
+                    return next;
+                  })
+                }
+              />
+              {item.alarm ? <Icon name="alert" size={14} className="live-alarm" /> : null}
+              <span>{item.label}</span>
+            </label>
+            {item.removable ? (
+              <button
+                type="button"
+                className="live-remove"
+                disabled={running}
+                aria-label={tr("Eigenen Wert entfernen")}
+                title={tr("Eigenen Wert entfernen")}
+                onClick={() => void removeCustomPid(item.key)}
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
         );
       }),
-    [items, needle, supported, checked],
+    [items, needle, supported, checked, running],
   );
 
   return (

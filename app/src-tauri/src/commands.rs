@@ -891,6 +891,9 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
     }
+    if let Ok(mut pids) = state.user_pids.lock() {
+        pids.clear();
+    }
     // Written at once: without the file the next start would take over the
     // settings of the Qt version again.
     save_settings(app, state, AppSettings::default())?;
@@ -1411,6 +1414,38 @@ pub fn start_custom_poll(state: State<'_, AppState>, keys: Vec<i32>) {
 #[tauri::command]
 pub fn import_custom_csv(state: State<'_, AppState>, path: String) {
     job(&state, Job::ImportCustomCsv(path));
+}
+
+#[tauri::command]
+pub fn user_custom_pids(state: State<'_, AppState>) -> Vec<crate::rows::CustomRow> {
+    state
+        .user_pids
+        .lock()
+        .map(|list| crate::custom_pids::to_rows(&list, None))
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn remove_custom_pid(state: State<'_, AppState>, key: i32) -> Result<bool> {
+    let mut list = state
+        .user_pids
+        .lock()
+        .map_err(|_| "user custom PIDs lock poisoned".to_string())?;
+    let removed = crate::custom_pids::remove(&mut list, key);
+    if removed {
+        crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list)?;
+    }
+    Ok(removed)
+}
+
+#[tauri::command]
+pub fn clear_custom_pids(state: State<'_, AppState>) -> Result<()> {
+    let mut list = state
+        .user_pids
+        .lock()
+        .map_err(|_| "user custom PIDs lock poisoned".to_string())?;
+    list.clear();
+    crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list)
 }
 
 // --- Measuring -------------------------------------------------------------------------------

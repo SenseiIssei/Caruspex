@@ -1,0 +1,6 @@
+{
+ "c-j1850-legacy-headers-1": "3-bajtowy starszy nagłówek (6 znaków szesnastkowych) działa tylko na J1850 lub K-line, nie na CAN.",
+ "c-j1850-legacy-headers-2": "Adapter nie akceptuje tego adresu (ATSH).",
+ "c-j1850-legacy-headers-3": "Adapter nie przywraca adresu domyślnego (ATSH).",
+ "c-j1850-legacy-headers-4": "Ten 3-bajtowy adres nie jest dozwolony w otwartym protokole."
+}
