@@ -828,21 +828,83 @@ fn a_quiet_car_in_the_foreground_slows_down_and_stops() {
 /// answers again it counts as measuring again.
 #[test]
 fn measuring_stops_while_the_car_is_quiet_so_the_screen_can_sleep() {
+    let ignition_off = Arc::new(AtomicBool::new(false));
     let (mut worker, _sink) = worker_with_pauses(&ENOUGH_TRIES);
-    worker.handle(Job::OpenDemo);
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SwitchedCar::new(&ignition_off, false)),
+        protocol_order: "6".into(),
+    });
     worker.car_quiet_after = Duration::ZERO;
     worker.handle(Job::StartLive(vec![0x0C]));
     assert!(worker.measuring());
     worker.note_car_answers(1, true);
     assert!(worker.measuring());
+    ignition_off.store(true, Ordering::SeqCst);
     worker.note_car_answers(0, true);
     assert!(worker.car_is_quiet());
     assert!(!worker.measuring(), "quiet car must let the screen sleep");
+    ignition_off.store(false, Ordering::SeqCst);
     worker.note_car_answers(1, true);
     assert!(!worker.car_is_quiet());
     assert!(
         worker.measuring(),
         "answering again resumes keeping screen on"
+    );
+}
+
+/// Reading a supported value first and then starting a measurement with only
+/// unsupported values does not call the running car quiet.
+#[test]
+fn switching_to_unsupported_values_does_not_call_running_car_quiet() {
+    let ignition_off = Arc::new(AtomicBool::new(false));
+    let switch = ignition_off.clone();
+    let adapter = Adapter::in_front_of(0, move || {
+        Box::new(SwitchedCar::new(&switch, true)) as Box<dyn Transport>
+    });
+    let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
+    worker.car_quiet_after = Duration::from_millis(300);
+    let handle = start(worker);
+    handle.send(over_wifi(adapter.port));
+    assert!(everything_read(&sink));
+
+    // First read engine speed (010C), which answers.
+    handle.send(Job::StartLive(vec![0x0C]));
+    assert!(wait_for(&sink, "live_values", 2, PATIENCE));
+    handle.send(Job::StopLive);
+    sink.take();
+
+    // Now pick only a value the car does not support (0122).
+    handle.send(Job::StartLive(vec![0x22]));
+    std::thread::sleep(Duration::from_millis(900));
+    let seen = sink.take();
+    assert_eq!(logged(&seen, CAR_QUIET), 0, "{:?}", log_texts(&seen));
+    assert!(handle.shutdown(Duration::from_secs(5)));
+    drop(adapter);
+}
+
+/// Even if a value answered earlier in the same measurement, asking 0100
+/// once before calling the car quiet keeps a running car from counting as
+/// quiet.
+#[test]
+fn a_car_that_still_answers_0100_is_not_called_quiet() {
+    let ignition_off = Arc::new(AtomicBool::new(false));
+    let (mut worker, sink) = worker_with_pauses(&ENOUGH_TRIES);
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SwitchedCar::new(&ignition_off, true)),
+        protocol_order: "6".into(),
+    });
+    worker.car_quiet_after = Duration::ZERO;
+    worker.handle(Job::StartLive(vec![0x22]));
+    sink.take();
+    worker.note_car_answers(1, true);
+    worker.note_car_answers(0, true);
+    assert!(!worker.car_is_quiet(), "0100 answered so car is not quiet");
+    let seen = sink.take();
+    assert_eq!(logged(&seen, CAR_QUIET), 0, "{:?}", log_texts(&seen));
+    assert!(
+        requests(&seen).iter().any(|r| r.starts_with("0100")),
+        "0100 was not probed: {:?}",
+        requests(&seen)
     );
 }
 

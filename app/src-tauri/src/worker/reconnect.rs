@@ -271,6 +271,14 @@ impl Worker {
         self.car_quiet = CarQuiet::default();
     }
 
+    /// A new measurement starts: whether the car answers for this selection
+    /// has not been seen yet. Keeps an already-quiet car slow until a value
+    /// actually comes back.
+    pub(super) fn reset_car_quiet_for_measurement(&mut self) {
+        self.car_quiet.answered = false;
+        self.car_quiet.quiet_since = None;
+    }
+
     /// After a tick of the live loop that asked the car for values. `rows`
     /// are the values that came back. A value the car does not support
     /// (0142 on some cars) brings no row, but the others do, so only a tick
@@ -300,8 +308,18 @@ impl Worker {
         }
         let since = *quiet.quiet_since.get_or_insert_with(Instant::now);
         if since.elapsed() >= self.car_quiet_after {
-            quiet.quiet = true;
-            quiet.quiet_started = Some(Instant::now());
+            // Ask 0100 once before calling the car quiet: if the car still
+            // answers standard OBD, only the chosen values had no reply.
+            let alive = self.elm.request("0100", 0x01, 2_000);
+            if self.interrupted() || self.elm.known_lost() || self.elm.silent() {
+                return;
+            }
+            if alive.ok() {
+                self.car_quiet.quiet_since = None;
+                return;
+            }
+            self.car_quiet.quiet = true;
+            self.car_quiet.quiet_started = Some(Instant::now());
             self.log(l(
                 "Das Auto antwortet nicht mehr. Ist die Zündung aus? Caruspex fragt nur noch ab und zu, bis das Auto wieder antwortet.",
                 "The car stopped answering. Is the ignition off? Caruspex only asks now and then until the car answers again.",

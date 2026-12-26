@@ -39,6 +39,7 @@ impl Worker {
             return;
         }
         self.poll_index = 0;
+        self.reset_car_quiet_for_measurement();
         // No faster than the configured interval. On the K-Line a request
         // takes longer anyway, but a fast CAN adapter or the simulator would
         // otherwise flood the interface with events.
@@ -328,6 +329,7 @@ impl Worker {
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {
+            self.reset_car_quiet_for_measurement();
             if !self.poll_timer.active {
                 self.poll_timer.start();
             }
