@@ -222,8 +222,9 @@ enum SlotState {
     },
     Rdly(VecDeque<f64>),
     Tdly {
-        initial: f64,
         first_time: f64,
+        /// Recent readings, oldest first, kept back to the delay.
+        samples: VecDeque<(f64, f64)>,
     },
     Tot {
         total: f64,
@@ -1083,7 +1084,7 @@ impl Evaluator<'_> {
         let Some(state) = self.state.as_deref_mut() else {
             // Stateless fallback (e.g. one-shot scan): first-sample semantics.
             return Ok(match node.op {
-                Op::Tot | Op::Integral | Op::Rate => 0.0,
+                Op::Tot | Op::Integral | Op::Rate | Op::Tdly => 0.0,
                 _ => val,
             });
         };
@@ -1191,28 +1192,46 @@ impl Evaluator<'_> {
                 Ok(buf.front().copied().unwrap_or(val))
             }
             Op::Tdly => {
+                // TDLY(seconds:value): the value as it was `seconds` ago.
+                // The Torque wiki (https://wiki.torque-bhp.com/view/Equations)
+                // describes it as "Time based delay - causes data to be delayed
+                // by 'seconds' amount before being returned. Returns 0 until
+                // data buffer is full".
                 let delay = param.max(0.0);
-                match state.slots.get_mut(&key) {
-                    Some(SlotState::Tdly {
-                        initial,
-                        first_time,
-                    }) => {
-                        if now - *first_time < delay {
-                            Ok(*initial)
-                        } else {
-                            Ok(val)
-                        }
-                    }
-                    _ => {
-                        state.slots.insert(
-                            key,
-                            SlotState::Tdly {
-                                initial: val,
-                                first_time: now,
-                            },
-                        );
-                        Ok(val)
-                    }
+                let slot = state.slots.entry(key).or_insert_with(|| SlotState::Tdly {
+                    first_time: now,
+                    samples: VecDeque::new(),
+                });
+                if !matches!(slot, SlotState::Tdly { .. }) {
+                    *slot = SlotState::Tdly {
+                        first_time: now,
+                        samples: VecDeque::new(),
+                    };
+                }
+                let SlotState::Tdly {
+                    first_time,
+                    samples,
+                } = slot
+                else {
+                    unreachable!()
+                };
+                samples.push_back((now, val));
+                let cutoff = now - delay;
+                // Keep the newest sample at or before the cutoff, and drop
+                // everything older than it.
+                while samples.len() > 1 && samples.get(1).is_some_and(|&(t, _)| t <= cutoff) {
+                    samples.pop_front();
+                }
+                if delay <= 0.0 {
+                    Ok(val)
+                } else if now - *first_time < delay {
+                    Ok(0.0)
+                } else {
+                    Ok(samples
+                        .iter()
+                        .rev()
+                        .find(|&&(t, _)| t <= cutoff)
+                        .map_or(0.0, |&(_, v)| v))
                 }
             }
             Op::Tot => {

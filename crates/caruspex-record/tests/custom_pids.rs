@@ -1842,11 +1842,22 @@ fn stateful_averaging_and_delay_primitives() {
     // TDLY(seconds:expr)
     let tdly = TorqueEquation::new("TDLY(5:A)");
     assert!(tdly.ok() && tdly.uses_state());
-    assert_eq!(tdly.evaluate_at(&[10], &mut state, 7, 100.0).unwrap(), 10.0);
-    assert_eq!(tdly.evaluate_at(&[80], &mut state, 7, 102.0).unwrap(), 10.0);
-    assert_eq!(tdly.evaluate_at(&[90], &mut state, 7, 104.9).unwrap(), 10.0);
-    assert_eq!(tdly.evaluate_at(&[95], &mut state, 7, 105.0).unwrap(), 95.0);
-    assert_eq!(tdly.evaluate_at(&[42], &mut state, 7, 110.0).unwrap(), 42.0);
+    // 0 until 5 seconds of readings are stored, then the reading from 5
+    // seconds ago (the newest one at or before now - 5 s).
+    assert_eq!(tdly.evaluate_at(&[10], &mut state, 7, 100.0).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[80], &mut state, 7, 102.0).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[90], &mut state, 7, 104.9).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[95], &mut state, 7, 105.0).unwrap(), 10.0);
+    assert_eq!(tdly.evaluate_at(&[42], &mut state, 7, 106.0).unwrap(), 10.0);
+    assert_eq!(tdly.evaluate_at(&[42], &mut state, 7, 107.0).unwrap(), 80.0);
+    assert_eq!(tdly.evaluate_at(&[50], &mut state, 7, 110.0).unwrap(), 95.0);
+    assert_eq!(tdly.evaluate_at(&[60], &mut state, 7, 111.0).unwrap(), 42.0);
+    // Without state (a one-shot scan) there is no earlier reading: 0.
+    assert_eq!(tdly.evaluate(&[10]).unwrap(), 0.0);
+    // After a reset the delay starts again.
+    state.reset_pid(7);
+    assert_eq!(tdly.evaluate_at(&[70], &mut state, 7, 120.0).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[71], &mut state, 7, 125.0).unwrap(), 70.0);
 }
 
 #[test]
