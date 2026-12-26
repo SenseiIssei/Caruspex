@@ -115,7 +115,7 @@ class Gen:
 
     @property
     def years(self) -> str:
-        return f"{self.start} bis {self.end}" if self.end else f"ab {self.start}"
+        return f"{self.start} to {self.end}" if self.end else f"from {self.start}"
 
 
 def load_catalog() -> list[Gen]:
@@ -644,8 +644,8 @@ def obdb_ranges() -> tuple[dict, dict]:
 
 
 KINDS = ["vin", "dims", "engines", "obdb", "ecus", "codes", "socket"]
-KIND_NAMES = {"vin": "Baureihe aus der VIN", "dims": "Maße", "engines": "Motorcodes", "obdb": "OBDb-Werte",
-              "ecus": "Steuergeräte", "codes": "Herstellercodes", "socket": "OBD-Buchse"}
+KIND_NAMES = {"vin": "Generation from the VIN", "dims": "Dimensions", "engines": "Engine codes",
+              "obdb": "OBDb values", "ecus": "Control units", "codes": "Maker codes", "socket": "OBD socket"}
 # How much a filled gap helps at the car: 3 new readings or units, 2 makes an
 # answer exact, 1 nice to have.
 KIND_VALUE = {"vin": 2, "dims": 1, "engines": 1, "obdb": 3, "ecus": 3, "codes": 2, "socket": 1}
@@ -713,19 +713,19 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
 # ---------------------------------------------------------------------------
 
 def percent(x: float) -> str:
-    return f"{x * 100:.0f} %"
+    return f"{x * 100:.0f}%"
 
 
-def de(x: float, digits: int = 1) -> str:
-    return f"{x:.{digits}f}".replace(".", ",")
+def dec(x: float, digits: int = 1) -> str:
+    return f"{x:.{digits}f}"
 
 
 def thousands(n: int) -> str:
-    return f"{n:,}".replace(",", ".")
+    return f"{n:,}"
 
 
 def sign(value) -> str:
-    return "" if value is None else "ja" if value >= 0.995 else "nein" if value <= 0.005 else "teils"
+    return "" if value is None else "yes" if value >= 0.995 else "no" if value <= 0.005 else "partly"
 
 
 def open_on_car() -> list[list[str]]:
@@ -756,27 +756,27 @@ def report(catalog: list[Gen]) -> str:
     share = lambda g: shares.get(g.key, (0.0, 0.0))
     weight = lambda g: sum(share(g))
     new = [g for g in catalog if g.last >= NEW_FROM]
-    lines = ["# Abdeckung: was Caruspex über welches Auto weiß", "",
-             "Geschrieben von `tools/coverage.py` aus den Dateien im Repo, nicht von Hand ändern. "
-             "Nach neuen Daten: `py -I tools/coverage.py`.", ""]
+    lines = ["# Coverage: what Caruspex knows about which car", "",
+             "Written by `tools/coverage.py` from the files in the repo, do not edit by hand. "
+             "After new data: `py -I tools/coverage.py`.", ""]
 
     o = info["obdb"]
-    table(lines, ["Stand", ">Anzahl"], [
-        ["Marken im Katalog (Pkw und Transporter)", len({g.brand for g in catalog})],
-        ["Modelle", thousands(len({(g.brand, g.model) for g in catalog}))],
-        ["Baureihen", thousands(len(catalog))],
-        [f"Baureihen, die {NEW_FROM} oder später gebaut werden", thousands(len(new))],
-        ["Modelljahre (Baureihe mal Baujahr, bis " + str(LAST_YEAR) + ")",
+    table(lines, ["Metric", ">Count"], [
+        ["Makes in the catalog (cars and vans)", len({g.brand for g in catalog})],
+        ["Models", thousands(len({(g.brand, g.model) for g in catalog}))],
+        ["Generations", thousands(len(catalog))],
+        [f"Generations built in {NEW_FROM} or later", thousands(len(new))],
+        ["Model years (generation times build year, up to " + str(LAST_YEAR) + ")",
          thousands(sum(g.last - g.start + 1 for g in catalog))],
-        ["OBDb: Autos mit Werten", thousands(o["cars"])],
-        ["OBDb: Werte", thousands(o["signals"])],
+        ["OBDb: cars with values", thousands(o["cars"])],
+        ["OBDb: values", thousands(o["signals"])],
     ])
 
-    lines += ["## Übersicht", "",
-              "Anteil der Baureihen, für die etwas da ist. \"Gewichtet\" zählt jede Baureihe so oft, wie sie auf der "
-              "Straße ist: Europa steht für die Niederlande und das Vereinigte Königreich, USA für die "
-              "Unfallstichprobe der NHTSA. Baureihen, bei denen die Frage nicht passt (ein E-Auto hat keinen "
-              "Motorcode), zählen nicht mit.", ""]
+    lines += ["## Overview", "",
+              "Share of generations for which something is there. \"Weighted\" counts each generation as often as it "
+              "is on the road: Europe stands for the Netherlands and the United Kingdom, USA for NHTSA's crash "
+              "sample. Generations where the question does not apply (an electric car has no engine code) do not "
+              "count.", ""]
     rows = []
     for k in KINDS:
         sel = [g for g in catalog if have[g.key][k] is not None]
@@ -786,33 +786,33 @@ def report(catalog: list[Gen]) -> str:
                      percent(avg([g for g in sel if g.last >= NEW_FROM], lambda g: 1)),
                      percent(avg(sel, lambda g: share(g)[0])), percent(avg(sel, lambda g: share(g)[1])),
                      len(sel)])
-    table(lines, ["Was", ">alle Baureihen", f">gebaut ab {NEW_FROM}", ">gewichtet Europa", ">gewichtet USA",
-                  ">zählt für"], rows)
+    table(lines, ["What", ">all generations", f">built from {NEW_FROM}", ">weighted Europe", ">weighted USA",
+                  ">counts for"], rows)
     eu, us = (sum(shares[k][i] for k in shares) for i in (0, 1))
-    lines += [f"Der Katalog selbst kennt {de(eu / 10)} % der gezählten Autos in Europa und {de(us / 10)} % in den "
-              f"USA (Baujahre ab {FIRST_YEAR}).", ""]
+    lines += [f"The catalog itself knows {dec(eu / 10)}% of the counted cars in Europe and {dec(us / 10)}% in the "
+              f"USA (model years from {FIRST_YEAR}).", ""]
 
     # --- gaps ---
-    lines += ["## Lückenliste", "", "### Fehlende Baureihen und Modelljahre", "",
-              "Autos aus den Zähldaten, zu denen der Katalog nichts hat. \"Name\" heißt: kein Modell passt. "
-              "\"Jahr\" heißt: das Modell ist da, aber keine Baureihe für dieses Baujahr. Anteile je 1.000 Autos.", ""]
+    lines += ["## Gap list", "", "### Missing generations and model years", "",
+              "Cars from the count data for which the catalog has nothing. \"Name\" means: no model fits. "
+              "\"Year\" means: the model is there, but no generation for this build year. Shares per 1,000 cars.", ""]
     missing = sorted(rest, key=lambda r: -(r["eu_share"] + r["us_share"]))
     brands = {g.brand for g in catalog}
     fresh = [r for r in missing if r["brand"] in brands and (r["nl_last"] or r["epa_last"])
              and max(int(r["nl_last"] or 0), int(r["epa_last"] or 0)) >= NEW_FROM]
-    missing_row = lambda r: [r["brand"], r["model"], "Jahr" if r["status"] == "year" else "Name",
-                             de(r["eu_share"], 2), de(r["us_share"], 2), r["nl_last"], r["epa_last"]]
-    head = ["Marke", "Name", "Fehlt", ">Europa", ">USA", ">zuletzt NL", ">zuletzt EPA"]
-    lines += [f"Neu zugelassen oder angeboten ab {NEW_FROM} ({len(fresh)}, die häufigsten 60):", ""]
+    missing_row = lambda r: [r["brand"], r["model"], "Year" if r["status"] == "year" else "Name",
+                             dec(r["eu_share"], 2), dec(r["us_share"], 2), r["nl_last"], r["epa_last"]]
+    head = ["Make", "Name", "Missing", ">Europe", ">USA", ">last NL", ">last EPA"]
+    lines += [f"Newly registered or offered from {NEW_FROM} ({len(fresh)}, the 60 most common):", ""]
     table(lines, head, [missing_row(r) for r in fresh[:60]])
     older = [r for r in missing if r not in fresh and r["brand"] in brands]
-    lines += [f"Ältere ({len(older)}, die häufigsten 25):", ""]
+    lines += [f"Older ({len(older)}, the 25 most common):", ""]
     table(lines, head, [missing_row(r) for r in older[:25]])
     other = collections.Counter()
     for r in missing:
         if r["brand"] not in brands:
             other[r["brand"]] += r["eu_share"] + r["us_share"]
-    lines += ["Marken ohne Katalogeintrag (viele sind Wohnmobil-Ausbauten): "
+    lines += ["Makes without a catalog entry (many are motorhome conversions): "
               + ", ".join(b for b, _ in other.most_common(20)) + ".", ""]
 
     names = load_names()
@@ -821,14 +821,14 @@ def report(catalog: list[Gen]) -> str:
         cell = reasons[known_name(r["brand"], r["model"], names)[2]]
         cell[0].append(r["brand"] if r["model"] == "*" else f"{r['brand']} {r['model']}")
         cell[1] += sum(int(r[s]) for s in ("nl", "uk", "us"))
-    lines += ["Namen, die kein einzelnes Modell sind, mit Grund (`data/popularity_names.csv`):", ""]
-    table(lines, ["Grund", ">Autos", "Namen im Register"],
+    lines += ["Names that are not a single model, with reason (`data/popularity_names.csv`):", ""]
+    table(lines, ["Reason", ">Cars", "Names in the register"],
           [[why, thousands(n), ", ".join(cars)] for why, (cars, n) in sorted(reasons.items(), key=lambda t: -t[1][1])])
 
-    lines += ["### Lücken bei bekannten Baureihen", "",
-              "Nutzen = Anteil auf der Straße (Europa plus USA, je 1.000) mal Gewicht der fehlenden Angaben "
-              "(OBDb-Werte und Steuergeräte 3, VIN und Herstellercodes 2, Maße, Motorcodes und Buchse 1), für "
-              f"Baureihen ab {NEW_FROM} mal 1,5.", ""]
+    lines += ["### Gaps in known generations", "",
+              "Benefit = share on the road (Europe plus USA, per 1,000) times weight of the missing data "
+              "(OBDb values and control units 3, VIN and maker codes 2, dimensions, engine codes and socket 1), for "
+              f"generations from {NEW_FROM} times 1.5.", ""]
     gaps = []
     for g in catalog:
         c = have[g.key]
@@ -837,57 +837,58 @@ def report(catalog: list[Gen]) -> str:
         if gain:
             gaps.append((gain, g, lack))
     gaps.sort(key=lambda t: -t[0])
-    table(lines, [">Nr.", "Baureihe", "Baujahre", ">Europa", ">USA", "Fehlt (teils = nur für einen Teil)", ">Nutzen"],
-          [[i, f"{g.brand} {g.model} {g.generation}", g.years, de(share(g)[0]), de(share(g)[1]),
-            ", ".join(KIND_NAMES[k] + ("" if x > 0.995 else " teils") for k, x in lack), de(gain)]
+    table(lines, [">No.", "Generation", "Years", ">Europe", ">USA", "Missing (partly = only for part)", ">Benefit"],
+          [[i, f"{g.brand} {g.model} {g.generation}", g.years, dec(share(g)[0]), dec(share(g)[1]),
+            ", ".join(KIND_NAMES[k] + ("" if x > 0.995 else " partly") for k, x in lack), dec(gain)]
            for i, (gain, g, lack) in enumerate(gaps[:80], start=1)])
 
-    lines += ["### Lücken je Markenfamilie", "",
-              "Steuergeräte-Adressen und Herstellercodes gelten für eine ganze Familie. Marken ohne Liste, "
-              "nach Anteil auf der Straße:", ""]
+    lines += ["### Gaps by maker family", "",
+              "Control unit addresses and maker codes apply to a whole family. Makes without a list, "
+              "by share on the road:", ""]
     by_brand = collections.Counter()
     for g in catalog:
         by_brand[g.brand] += weight(g)
-    rows = [[b, info["families"][b][0] or "keine", info["families"][b][1] or "fehlt", info["families"][b][2] or "fehlt",
-             de(w)] for b, w in by_brand.most_common() if not info["families"][b][1] or not info["families"][b][2]]
-    table(lines, ["Marke", "Familie", ">Steuergeräte", ">Herstellercodes", ">Anteil je 1.000"], rows[:30])
+    rows = [[b, info["families"][b][0] or "none", info["families"][b][1] or "missing",
+             info["families"][b][2] or "missing", dec(w)]
+            for b, w in by_brand.most_common() if not info["families"][b][1] or not info["families"][b][2]]
+    table(lines, ["Make", "Family", ">Control units", ">Maker codes", ">Share per 1,000"], rows[:30])
 
     # --- open questions ---
-    lines += ["## Offen: klärt nur ein Test am Auto", "",
-              "Werte, bei denen sich die Quellen widersprechen oder keine Antwort eines echten Autos aufgezeichnet "
-              "ist, aus `data/open_on_car.csv`. Ein Testbericht mit den abgelesenen Werten (als Issue) klärt sie.", ""]
-    table(lines, ["Marke", "Was", "Warum offen"], open_on_car())
+    lines += ["## Open: only a test on the car clears these", "",
+              "Values where the sources contradict each other or no answer from a real car is recorded, "
+              "from `data/open_on_car.csv`. A test report with the readout values (as an issue) clears them.", ""]
+    table(lines, ["Make", "What", "Why open"], open_on_car())
 
     # --- limits ---
-    lines += ["## Grenzen der Messung", "",
-              "- Gezählt wird, ob Daten da sind, nicht ob sie stimmen. Nichts davon ist am Auto geprüft.",
-              "- \"OBDb-Werte: ja\" heißt, dass ein Paket für jedes Baujahr gilt. OBDb lässt viele Pakete nach oben "
-              "offen; ein neues Modelljahr ist dann angenommen, nicht belegt. Wie viele Werte das Auto wirklich "
-              "beantwortet, steht hier nicht.",
-              "- Steuergeräte und Herstellercodes werden je Markenfamilie gezählt. \"ja\" heißt, dass die Familie "
-              "eine Liste hat, nicht dass sie für diese Baureihe vollständig ist. Bei BMW und Mini sind es die eigenen "
-              "Fehlernummern, die erst Autos ab etwa 2008 melden; die zwei Codes des Opel Ampera zählen nicht. "
-              "Bei Suzuki, Saab, BYD und Maxus sind nur zwei bis vier Steuergeräte bekannt, das zählt als Lücke.",
-              "- \"Baureihe aus der VIN: ja\" heißt, dass mindestens ein Muster zu ihr führt, aus dem Katalog "
-              "(VW-Konzern, Mercedes, Porsche) oder aus `data/vin/models.csv`. Nicht jedes Auto der Baureihe trägt "
-              "ein bekanntes Muster, und manche Muster stehen für mehrere Modelle; dann werden alle angeboten. Sonst "
-              "liefert die VIN Marke und Modelljahr. Baureihen, die vor 1981 endeten, zählen nicht: ihre Nummern "
-              "haben noch keine 17 Stellen.",
-              "- Für Europa gibt es keine freie Zählung je Modell über alle Länder. Niederlande und Vereinigtes "
-              "Königreich stehen stellvertretend; Marken wie Dacia, Renault oder Fiat sind im Süden und Osten "
-              "häufiger, E-Autos in den Niederlanden häufiger als im Schnitt.",
-              f"- Die USA sind die Autos in polizeilich erfassten Unfällen {CRSS_YEAR}, hochgerechnet. Das ist ein "
-              "Ersatz für den Bestand, keine Zulassungszahl, und seltene Modelle fehlen darin.",
-              "- Namen aus den Zähldaten werden nach Regeln zugeordnet. Überschneiden sich zwei Baureihen in einem "
-              "Jahr, wird geteilt. Einzelne Zeilen können falsch zugeordnet sein.",
-              "- Lkw und Motorräder sind nicht enthalten, andere Märkte (China, Indien, Japan) nicht gewichtet.",
-              "- Baujahr und Modelljahr werden gleich behandelt; in den USA beginnt ein Modelljahr im Sommer davor.", "",
-              "Quellen der Zählung: Open Data RDW (CC0), DfT und DVLA VEH0124 (Contains public sector information "
-              "licensed under the Open Government Licence v3.0), NHTSA CRSS und EPA fueleconomy.gov (gemeinfrei). "
-              "Genaueres im Kopf von `tools/coverage.py`.", ""]
+    lines += ["## Limits of the measurement", "",
+              "- What is counted is whether data is there, not whether it is right. None of it is tested on a car.",
+              "- \"OBDb values: yes\" means that a pack applies to every build year. OBDb leaves many packs open "
+              "at the top; a new model year is then assumed, not proven. How many values the car really answers "
+              "is not shown here.",
+              "- Control units and maker codes are counted per maker family. \"yes\" means that the family has a "
+              "list, not that it is complete for this generation. For BMW and Mini these are their own fault "
+              "numbers, which only cars from about 2008 report; the two codes of the Opel Ampera do not count. "
+              "For Suzuki, Saab, BYD and Maxus only two to four control units are known, that counts as a gap.",
+              "- \"Generation from the VIN: yes\" means that at least one pattern leads to it, from the catalog "
+              "(VW group, Mercedes, Porsche) or from `data/vin/models.csv`. Not every car of the generation carries "
+              "a known pattern, and some patterns stand for several models; then all are offered. Otherwise the "
+              "VIN gives make and model year. Generations that ended before 1981 do not count: their numbers do "
+              "not yet have 17 characters.",
+              "- For Europe there is no free count per model over all countries. The Netherlands and the United "
+              "Kingdom stand in; makes like Dacia, Renault or Fiat are more common in the south and east, electric "
+              "cars more common in the Netherlands than average.",
+              f"- The USA are the cars in police-reported crashes {CRSS_YEAR}, extrapolated. That is a stand-in for "
+              "the stock, not a registration figure, and rare models are missing from it.",
+              "- Names from the count data are matched by rules. If two generations overlap in a year, it is split. "
+              "Individual lines can be matched wrongly.",
+              "- Trucks and motorcycles are not included, other markets (China, India, Japan) are not weighted.",
+              "- Build year and model year are treated the same; in the USA a model year starts in the summer before.", "",
+              "Sources of the count: Open Data RDW (CC0), DfT and DVLA VEH0124 (Contains public sector information "
+              "licensed under the Open Government Licence v3.0), NHTSA CRSS and EPA fueleconomy.gov (public domain). "
+              "More in the head of `tools/coverage.py`.", ""]
 
     # --- brands and generations ---
-    lines += ["## Je Marke", "", "Anteil der Baureihen mit Daten; leer, wo die Frage nicht passt.", ""]
+    lines += ["## Per make", "", "Share of generations with data; empty where the question does not apply.", ""]
     rows = []
     groups = collections.defaultdict(list)
     for g in catalog:
@@ -897,15 +898,15 @@ def report(catalog: list[Gen]) -> str:
         for k in KINDS:
             vals = [have[g.key][k] for g in groups[b] if have[g.key][k] is not None]
             cells.append(percent(sum(vals) / len(vals)) if vals else "")
-        rows.append([b, len(groups[b]), f"{min(g.start for g in groups[b])} bis "
-                     + ("heute" if any(not g.end for g in groups[b]) else str(max(g.end for g in groups[b]))),
-                     *cells, de(by_brand[b])])
-    table(lines, ["Marke", ">Baureihen", "Baujahre", *(">" + KIND_NAMES[k] for k in KINDS), ">Anteil je 1.000"], rows)
+        rows.append([b, len(groups[b]), f"{min(g.start for g in groups[b])} to "
+                     + ("today" if any(not g.end for g in groups[b]) else str(max(g.end for g in groups[b]))),
+                     *cells, dec(by_brand[b])])
+    table(lines, ["Make", ">Generations", "Years", *(">" + KIND_NAMES[k] for k in KINDS), ">Share per 1,000"], rows)
 
-    lines += ["## Je Baureihe", ""]
+    lines += ["## Per generation", ""]
     for b in sorted(groups, key=plain):
         lines += [f"<details><summary>{b} ({len(groups[b])})</summary>", ""]
-        table(lines, ["Baureihe", "Baujahre", *(KIND_NAMES[k] for k in KINDS)],
+        table(lines, ["Generation", "Years", *(KIND_NAMES[k] for k in KINDS)],
               [[f"{g.model} {g.generation}", g.years, *(sign(have[g.key][k]) for k in KINDS)] for g in groups[b]])
         lines += ["</details>", ""]
     return "\n".join(lines).rstrip() + "\n"

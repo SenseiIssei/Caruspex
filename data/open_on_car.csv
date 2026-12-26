@@ -1,33 +1,33 @@
 # Questions only a test on the car answers. tools/coverage.py writes them into
-# docs/coverage.md. One line each: brand;what;why it is open (German, like
-# the report; only the third cell may hold more semicolons). Remove a line once a test on the car (an issue with the
+# docs/coverage.md. One line each: make;what;why it is open (only the third
+# cell may hold more semicolons). Remove a line once a test on the car (an issue with the
 # readings) has answered it.
-Marke;Was;Warum offen
-BYD;Atto 3: Geschwindigkeit 0x1F0 und Raddrehzahlen 0x122 am CAN-Bus;opendbc rechnet 0,1 km/h je Schritt, andere Mitschnitte 0,0713 und 0,06875; hinten rechts ist vielleicht ein Bit ein Gültigkeitsbit. Test: bei gleichmäßiger Fahrt mit der OBD-Geschwindigkeit vergleichen.
-GM;Volt, ELR, Bolt EV und Bolt EUV: Hochvoltstrom 7E7 22 40D4;OBDb gibt Volt und ELR das umgekehrte Vorzeichen wie dem Bolt. Test: beim Laden ablesen.
-GM;Volt und Ampera: Ladeenergie gesamt 7E4 22 4389;OVMS nennt Wh bis 2018 und kWh beim Volt 2019, im Paket steht keine Einheit.
-Hyundai und Kia;Kona Electric und Niro EV ab der zweiten Generation: Reifen hinten links und rechts (7A0 22 C00B);OVMS und evDash nennen nur die erste Generation. Test: an einem Reifen Luft ablassen.
-Hyundai und Kia;Avante, Elantra, i30, Kona, Santa Fe Hybrid, Ceed, Optima, Soul, Soul EV, XCeed: Reifen hinten links und rechts;dieselbe Anordnung wie bei Kona Electric und Niro EV vor der Berichtigung, keine zweite Quelle.
-Mazda;Tankinhalt 22 61B1;OBDb nennt ihn je nach Auto in Litern oder Prozent.
-MG;ZS EV und MG5: Motordrehmoment 7E3 22 B401;OVMS und OBDb rechnen Rohwert minus 32767 in Nm, ein anderes Projekt teilt dazu durch 10; eine aufgezeichnete Antwort eines ZS EV wären 2050 Nm, was für /10 spricht. Bis zu einem Test zeigt Caruspex den Wert nicht.
-MG;MG4 und MG5: Ladespannung 7E4 22 B010;OBDb teilt durch 97, OVMS für diese Modelle durch 93 (4 Prozent Unterschied). Test: an einer Ladesäule mit bekannter Spannung.
-MG;MG-ZS und ZS EV: Ladestrom 7E4 22 B001;OBDb rechnet Rohwert/5 minus 409,6, OVMS beim ZS EV Rohwert/10.
-MG;MG-ZS und MG3: 22 B048 "HV battery is charging?";bei EHS und ZS EV ist B048 ein Zustand (dort entfernt), beim MG3 eine andere Zahl; was das Bit beim MG-ZS heißt, sagt keine Quelle.
-Mitsubishi;Eclipse Cross, Outlander, Outlander PHEV, Outlander Sport, RVR: Geschwindigkeit 688 21 13;geteilt durch 128 wie bei ASX, Lancer, Montero Sport und Triton, deren Antworten das zeigen; von diesen fünf gibt es keine Antwort.
-Mitsubishi;Colt und Triton: einzelne Werte mit Rohwert FF (Klopfregelung, Leerlaufdrehzahl, Raildruck, Schlupf, Temperaturwahl);wahrscheinlich nicht verbaut, eine Grenze für "kein Wert" fehlt in der Quelle.
-Opel;Corsa-e: Werte an 6A8 wie Lader und Zündung;der Satz ist über mehrere Modelle gemischt, ob ein Elektroauto 6A8 hat, ist offen.
-PSA;e-208: mögliche Lade- und Entladeleistung 6B4 22 D871 und D873;OBDb rechnet Rohwert/128 minus 500 kW, evDash Rohwert/1000; die aufgezeichneten Antworten bestätigen keines von beiden.
-PSA;e-208: Batteriestrom 6B4 22 D816;OBDb Rohwert/64 minus 1200 A, evDash (76800 minus Rohwert) mal 0,018, also anderes Vorzeichen. Test: beim Laden mit bekanntem Strom.
-PSA;e-208: 6A2 22 D8EF;OBDb nennt es Batterietemperatur, evDash Außentemperatur.
-PSA;207, 2008, 3008, 5008: Geschwindigkeit 6A2 22 D402 durch 10;beim 208 und e-208 durch 128, aufgezeichnet sind nur diese beiden.
-PSA;508: alle Werte;in den aufgezeichneten Antworten zweier Jahrgänge antwortet der 508 auf keine Anfrage des Pakets.
-Renault;Clio, Captur, Symbioz: Ruhespannung 22 9005;geteilt durch 10 wie beim R5, dessen Antworten das zeigen; von diesen drei gibt es keine Antwort.
-Suzuki;Vitara, Baleno, XL7, Jimny: Anfragen 21 01, 21 03 bis 21 06, 21 24, 21 51, 21 82, 21 85, 21 DA;keine aufgezeichnete Antwort.
-Tesla;Model 3 und Y: Energie voll und verbleibend 0x352;älterer Softwarestand nutzt 10 Bit je Wert, das Paket 11 Bit; über 110 kWh zeigt es "kein Wert", die verbleibende Energie lässt sich so nicht prüfen.
-Tesla;Model 3 und Y: Anzeige-Ladestand 0x292;zwei Quellen nennen die Felder in umgekehrter Reihenfolge.
-Tesla;Model S und X: Türen 0x318;opendbc und OVMS nennen links und rechts vertauscht.
-Volvo;S40, V50, erster XC90: Kraftstoffdruck 18DA10F1 22 F40A;jetzt 3 kPa je Schritt wie der genormte Wert 0A, den die Kennungen F4xx sonst überall wiederholen; am Auto nicht gesehen.
-Fiat;Alfa Romeo Giulia: Öldruck 18DA10F1 22 130A;OBDb liest zwei Bytes, ObdMetrics (Apache-2.0) eines, mit demselben Faktor; eine aufgezeichnete Antwort gibt es nicht.
-Fiat;MiTo, 500, Bravo: Öltemperatur 22 198E und Partikelfilter 22 18E4;bei der Giulia rechnet eine andere Quelle 40 Grad Versatz und den zehnfachen Faktor; ob das auch für diese Motoren gilt, ist offen.
-Nissan;Ariya: Ladestand 22 9002, Gesundheit 9003 und Restenergie 91C8;OBDb fragt 18DADAF1, open-ariya 18DADBF1; OBDb nennt 91C8 Kapazität, open-ariya Restenergie.
-Nissan;Ariya: Packstrom 18DADAF1 22 21CC;OBDb rechnet 500 minus ein Viertel, open-ariya vorzeichenbehaftet mal 0,25.
+Make;What;Why open
+BYD;Atto 3: speed 0x1F0 and wheel speeds 0x122 on the CAN bus;opendbc computes 0.1 km/h per step, other recordings 0.0713 and 0.06875; maybe a bit at the rear right is a validity bit. Test: compare with the OBD speed at steady driving.
+GM;Volt, ELR, Bolt EV and Bolt EUV: high-voltage current 7E7 22 40D4;OBDb gives Volt and ELR the opposite sign from the Bolt. Test: read while charging.
+GM;Volt and Ampera: total charge energy 7E4 22 4389;OVMS names Wh up to 2018 and kWh on the 2019 Volt, the pack has no unit.
+Hyundai and Kia;Kona Electric and Niro EV from the second generation: rear left and right tyre (7A0 22 C00B);OVMS and evDash name only the first generation. Test: let air out of a tyre.
+Hyundai and Kia;Avante, Elantra, i30, Kona, Santa Fe Hybrid, Ceed, Optima, Soul, Soul EV, XCeed: rear left and right tyre;the same arrangement as on Kona Electric and Niro EV before the correction, no second source.
+Mazda;Fuel level 22 61B1;OBDb names it in litres or percent depending on the car.
+MG;ZS EV and MG5: engine torque 7E3 22 B401;OVMS and OBDb compute raw value minus 32767 in Nm, another project divides that by 10; a recorded answer of a ZS EV would be 2050 Nm, which speaks for /10. Until a test, Caruspex does not show the value.
+MG;MG4 and MG5: charging voltage 7E4 22 B010;OBDb divides by 97, OVMS for these models by 93 (4 percent difference). Test: at a charging station with known voltage.
+MG;MG-ZS and ZS EV: charging current 7E4 22 B001;OBDb computes raw/5 minus 409.6, OVMS on the ZS EV raw/10.
+MG;MG-ZS and MG3: 22 B048 "HV battery is charging?";on EHS and ZS EV B048 is a state (removed there), on the MG3 a different number; what the bit means on the MG-ZS no source says.
+Mitsubishi;Eclipse Cross, Outlander, Outlander PHEV, Outlander Sport, RVR: speed 688 21 13;divided by 128 as on ASX, Lancer, Montero Sport and Triton, whose answers show that; of these five there is no answer.
+Mitsubishi;Colt and Triton: individual values with raw FF (knock control, idle speed, rail pressure, slip, temperature choice);probably not fitted, a limit for "no value" is missing in the source.
+Opel;Corsa-e: values at 6A8 like charger and ignition;the set is mixed across several models, whether an electric car has 6A8 is open.
+PSA;e-208: possible charge and discharge power 6B4 22 D871 and D873;OBDb computes raw/128 minus 500 kW, evDash raw/1000; the recorded answers confirm neither.
+PSA;e-208: battery current 6B4 22 D816;OBDb raw/64 minus 1200 A, evDash (76800 minus raw) times 0.018, so the opposite sign. Test: while charging with known current.
+PSA;e-208: 6A2 22 D8EF;OBDb calls it battery temperature, evDash outside temperature.
+PSA;207, 2008, 3008, 5008: speed 6A2 22 D402 divided by 10;on the 208 and e-208 by 128, only these two are recorded.
+PSA;508: all values;in the recorded answers of two model years the 508 answers no request of the pack.
+Renault;Clio, Captur, Symbioz: rest voltage 22 9005;divided by 10 as on the R5, whose answers show that; of these three there is no answer.
+Suzuki;Vitara, Baleno, XL7, Jimny: requests 21 01, 21 03 to 21 06, 21 24, 21 51, 21 82, 21 85, 21 DA;no recorded answer.
+Tesla;Model 3 and Y: energy full and remaining 0x352;older software version uses 10 bits per value, the pack 11 bits; above 110 kWh it shows "no value", remaining energy cannot be checked this way.
+Tesla;Model 3 and Y: display state of charge 0x292;two sources name the fields in reverse order.
+Tesla;Model S and X: doors 0x318;opendbc and OVMS name left and right swapped.
+Volvo;S40, V50, first XC90: fuel pressure 18DA10F1 22 F40A;now 3 kPa per step like the standardised value 0A, which the F4xx identifiers otherwise repeat everywhere; not seen on the car.
+Fiat;Alfa Romeo Giulia: oil pressure 18DA10F1 22 130A;OBDb reads two bytes, ObdMetrics (Apache-2.0) one, with the same factor; there is no recorded answer.
+Fiat;MiTo, 500, Bravo: oil temperature 22 198E and particulate filter 22 18E4;on the Giulia another source computes 40 degree offset and ten times the factor; whether that also applies to these engines is open.
+Nissan;Ariya: state of charge 22 9002, health 9003 and remaining energy 91C8;OBDb asks 18DADAF1, open-ariya 18DADBF1; OBDb names 91C8 capacity, open-ariya remaining energy.
+Nissan;Ariya: pack current 18DADAF1 22 21CC;OBDb computes 500 minus a quarter, open-ariya signed times 0.25.

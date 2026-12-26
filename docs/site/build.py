@@ -603,10 +603,10 @@ def header_html(lang: str, site: dict[str, str], slug: str) -> str:
 def catalogue() -> tuple[int, int]:
     """Makes and models of the catalogue, from docs/coverage.md (tools/coverage.py)."""
     text = open(os.path.join(DOCS, "coverage.md"), encoding="utf-8").read()
-    rows = [re.search(rf"^\| {name}[^|]*\| ([\d.]+) \|$", text, re.M) for name in ("Marken im Katalog", "Modelle")]
+    rows = [re.search(rf"^\| {name}[^|]*\| ([\d,]+) \|$", text, re.M) for name in ("Makes in the catalog", "Models")]
     if not all(rows):
         raise ValueError("docs/coverage.md has no line for the makes or the models")
-    return tuple(int(m.group(1).replace(".", "")) for m in rows)  # type: ignore[return-value]
+    return tuple(int(m.group(1).replace(",", "")) for m in rows)  # type: ignore[return-value]
 
 
 def home(
