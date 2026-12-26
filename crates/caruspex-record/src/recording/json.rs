@@ -244,7 +244,8 @@ impl<'a> FlatJsonParser<'a> {
                 value = if neg_exp { value / 10.0 } else { value * 10.0 };
             }
         }
-        Some(if negative { -value } else { value })
+        let signed = if negative { -value } else { value };
+        signed.is_finite().then_some(signed)
     }
 
     fn parse_literal(&mut self) -> bool {

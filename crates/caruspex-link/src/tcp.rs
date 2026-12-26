@@ -136,13 +136,20 @@ impl Transport for TcpTransport {
     }
 
     fn flush_input(&mut self) {
+        const FLUSH_LIMIT: usize = 64 * 1024;
         self.early.clear();
         let Some(s) = self.socket.as_mut() else {
             return;
         };
         let _ = s.set_nonblocking(true);
         let mut buffer = [0u8; 512];
-        while matches!(s.read(&mut buffer), Ok(n) if n > 0) {}
+        let mut drained = 0;
+        while drained < FLUSH_LIMIT {
+            match s.read(&mut buffer) {
+                Ok(n) if n > 0 => drained += n,
+                _ => break,
+            }
+        }
         let _ = s.set_nonblocking(false);
     }
 
@@ -294,5 +301,35 @@ mod tests {
         let mut t = TcpTransport::new();
         assert!(!t.write(b"x"));
         assert!(t.read(1).is_empty());
+    }
+
+    #[test]
+    fn flush_input_does_not_hang_on_a_streaming_peer() {
+        use std::sync::{
+            Arc,
+            atomic::{AtomicBool, Ordering},
+        };
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let stop = Arc::new(AtomicBool::new(false));
+        let stop_server = Arc::clone(&stop);
+        let server = std::thread::spawn(move || {
+            let (mut peer, _) = listener.accept().unwrap();
+            let chunk = [b'X'; 4096];
+            while !stop_server.load(Ordering::Relaxed) {
+                if peer.write_all(&chunk).is_err() {
+                    break;
+                }
+            }
+        });
+        let mut t = TcpTransport::new();
+        t.open("127.0.0.1", port).unwrap();
+        std::thread::sleep(Duration::from_millis(30));
+        let started = Instant::now();
+        t.flush_input();
+        assert!(started.elapsed() < Duration::from_secs(2));
+        stop.store(true, Ordering::Relaxed);
+        drop(t);
+        let _ = server.join();
     }
 }
