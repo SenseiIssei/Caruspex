@@ -80,7 +80,7 @@ rustls = { version = "0.23.48", default-features = false, features = ["ring", "s
 # Dependabot leaves these three alone; they are raised together with tauri.
 webview2-com = "0.39.1"
 # The version of Windows in a problem report; tauri links it already.
-windows-version = "0.1.7"
+windows-version = "0.101.0"
 windows = { version = "0.62.2", features = [
     "Win32_Foundation",
     "Win32_System_Com",
