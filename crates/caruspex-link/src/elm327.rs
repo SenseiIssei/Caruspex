@@ -570,7 +570,7 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
     fn finish(pending: &mut Vec<Pending>, out: &mut Vec<ElmMessage>, source: &str) {
         if let Some(i) = pending.iter().position(|p| p.source == source) {
             let mut done = pending.remove(i);
-            let complete = done.data.len() >= done.total;
+            let complete = !done.broken && done.total > 0 && done.data.len() >= done.total;
             if done.data.len() > done.total {
                 done.data.truncate(done.total);
             }
@@ -616,10 +616,11 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                 } else {
                     Vec::new()
                 };
+                let complete = length > 0 && start + length <= frame.len();
                 out.push(ElmMessage {
                     source,
                     bytes,
-                    complete: true,
+                    complete,
                 });
             } else if kind == 1 && frame.len() >= 2 {
                 // First frame: twelve bits of total length, then data.
@@ -630,6 +631,14 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                     // More than 4095 bytes: the length in four more bytes.
                     total = u32::from_be_bytes([frame[2], frame[3], frame[4], frame[5]]) as usize;
                     start = 6;
+                }
+                if total == 0 {
+                    out.push(ElmMessage {
+                        source,
+                        bytes: Vec::new(),
+                        complete: false,
+                    });
+                    continue;
                 }
                 pending.push(Pending {
                     source: source.clone(),
@@ -2603,5 +2612,25 @@ mod tests {
         assert_eq!(protocol_name('1'), "SAE J1850 PWM");
         assert_eq!(header_format_for('0'), HeaderFormat::None);
         assert_eq!(header_format_for('2'), HeaderFormat::J1850);
+    }
+
+    #[test]
+    fn malformed_isotp_frames_are_not_marked_complete() {
+        // First frame declaring zero total length must not complete as valid.
+        let msgs = split_with_headers(&["7E8 10 00"], HeaderFormat::Can11);
+        assert_eq!(msgs.len(), 1);
+        assert!(!msgs[0].complete);
+        assert!(msgs[0].bytes.is_empty());
+
+        // 4-byte escape first frame declaring zero total length must also be incomplete.
+        let msgs_esc = split_with_headers(&["7E8 10 00 00 00 00 00 AA BB"], HeaderFormat::Can11);
+        assert_eq!(msgs_esc.len(), 1);
+        assert!(!msgs_esc[0].complete);
+
+        // Truncated single frame (claims 7 bytes, only 2 present) must be incomplete.
+        let msgs_trunc = split_with_headers(&["7E8 07 41 0C"], HeaderFormat::Can11);
+        assert_eq!(msgs_trunc.len(), 1);
+        assert!(!msgs_trunc[0].complete);
+        assert_eq!(msgs_trunc[0].bytes, vec![0x41, 0x0C]);
     }
 }
