@@ -394,6 +394,34 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             out.push(pid);
             continue;
         }
+        // A derived value has no ModeAndPID: its equation only combines
+        // other values with val{...} or [pid]. It is kept with an empty
+        // request and computed after the values it refers to.
+        if request.is_empty() {
+            let equation = TorqueEquation::new(&pid.equation);
+            let derived =
+                equation.ok() && equation.uses_references() && equation.bytes_needed() == 0;
+            if derived {
+                let min_text = cell(COL_MIN);
+                let max_text = cell(COL_MAX);
+                if !read_range(&mut pid, &min_text, &max_text) {
+                    reject(
+                        l(
+                            "Min oder Max ist keine Zahl.",
+                            "Min or max is not a number.",
+                        )
+                        .to_string(),
+                    );
+                    continue;
+                }
+                if pid.short_name.is_empty() {
+                    pid.short_name = pid.name.clone();
+                }
+                pid.key = key_base + out.len() as i32;
+                out.push(pid);
+                continue;
+            }
+        }
         let Some(bytes) = parse_request_hex(&request) else {
             reject(if request.is_empty() {
                 l("ModeAndPID fehlt.", "ModeAndPID is missing.").to_string()

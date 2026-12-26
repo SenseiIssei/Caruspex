@@ -30,16 +30,17 @@
 //!   the official Torque documentation, but used by the widely shared EV
 //!   lists and accepted by Torque. They bind weaker than + and -, as in C:
 //!   (A<8)+B, not A<8+B.
-//! - bits: {A:3} is bit 3 of A (0 or 1); BIT(x:n) does the same for any
-//!   expression
+//! - bits: {x:n} and BIT(x:n) extract bit n of any expression x (0 or 1)
 //! - functions: SIGNED(x) or SIGNED8(x): x as 8-bit two's complement;
 //!   SIGNED16(x), SIGNED24(x), SIGNED32(x): the same with more bits;
 //!   INT16(a:b), INT24(a:b:c), INT32(a:b:c:d): bytes joined, most
 //!   significant first, unsigned; MIN(a:b), MAX(a:b), ABS(x), INT(x) (drops
 //!   the fraction)
 //!
-//! Not supported, and reported as an error: val{...} (references to other
-//! values), the averaging and delay functions, LOOKUP, FLOAT32.
+//! Stateful functions (`AVG`, `RAVG`, `TAVG`, `EWMAF`, `RDLY`, `TDLY`,
+//! `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`, `SLEW`) keep
+//! per-PID history in an [`EquationState`] across live polling rounds.
+//! Not supported, and reported as an error: FLOAT32.
 //!
 //! Our own lists may carry a ninth column "Response" with the id the control
 //! unit answers on. It matters where it is not header + 8, for example on the
@@ -60,7 +61,7 @@ mod equation;
 mod reader;
 
 pub use csv::{parse_request_hex, parse_torque_csv, write_torque_csv};
-pub use equation::TorqueEquation;
+pub use equation::{EquationState, EquationValues, TorqueEquation};
 pub use reader::{CustomPidReader, CustomReading, UnitAnswer, read_custom, values_by_unit};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)

@@ -23,11 +23,11 @@ use caruspex_net::can_signals::{
 };
 use caruspex_protocols::Obd2;
 use caruspex_record::{
-    CustomPid, CustomPidReader, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE, UnitAnswer,
-    built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars, listen_packs_for,
-    odometer_values, pack_category, pack_listens, pack_names, pack_names_cars, pack_pids,
-    pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv, read_custom,
-    values_by_unit, write_torque_csv,
+    CustomPid, CustomPidReader, EquationState, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE,
+    UnitAnswer, built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars,
+    listen_packs_for, odometer_values, pack_category, pack_listens, pack_names, pack_names_cars,
+    pack_pids, pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv,
+    read_custom, values_by_unit, write_torque_csv,
 };
 
 use common::{
@@ -220,6 +220,14 @@ fn equations_bit_access() {
     assert_eq!(eval("BIT(C:5)", &d), 1.0);
     assert_eq!(eval("BIT(C:4)", &d), 0.0);
     assert_eq!(eval("BIT((A<8)+B:15)", &d), 1.0);
+    // Generalized brace bit-extract accepts expressions for both value and bit.
+    assert_eq!(eval("{(A*256+B):15}", &d), 1.0);
+    assert_eq!(eval("{(A*256+B):0}", &d), 1.0);
+    assert_eq!(eval("{(A*256+B):1}", &d), 0.0);
+    assert_eq!(eval("{1:0}", &[]), 1.0);
+    assert_eq!(eval("{1:2}", &[]), 0.0);
+    assert_eq!(eval("{C:B+4}", &d), 1.0); // B=1 -> bit 5 of 0x28 is 1
+    assert_eq!(eval("{C:B+3}", &d), 0.0); // bit 4 of 0x28 is 0
 }
 
 #[test]
@@ -236,10 +244,15 @@ fn equations_errors_instead_of_crashes() {
         "foo(A)",
         "ABC",
         "1.2.3",
-        "val{000_Battery Current}",
-        "{A:40}",
+        "val{}",
+        "val{000_Battery Current",
+        "[]",
+        "[0G]",
+        "BARO(1)",
         "{A}",
-        "{1:2}",
+        "{A:}",
+        "{:1}",
+        "{A:1",
         "MIN(A)",
         "SIGNED(A:B)",
         "A*/B",
@@ -282,12 +295,18 @@ fn equations_errors_instead_of_crashes() {
             .is_empty()
     );
     assert!(TorqueEquation::new("BIT(A:0-1)").evaluate(&[1]).is_err());
+    assert!(TorqueEquation::new("{A:0-1}").evaluate(&[1]).is_err());
+    assert!(TorqueEquation::new("{A:70}").evaluate(&[1]).is_err());
     assert!(
         TorqueEquation::new("10000000000*10000000000<1")
             .evaluate(&[])
             .is_err()
     );
-    assert!(TorqueEquation::new("val{x}").error().contains("val{"));
+    // val{...} parses, but has no value without the other values of a round.
+    let named = TorqueEquation::new("val{x}");
+    assert!(named.ok(), "{}", named.error());
+    assert!(named.uses_references());
+    assert!(named.evaluate(&[1]).is_err());
 }
 
 #[test]
@@ -306,6 +325,111 @@ fn equations_parse_once_evaluate_many_times() {
         raw += 7;
     }
     assert_eq!(eq.text(), "((Signed(K)*256)+L)/10");
+}
+
+#[test]
+fn equations_bitwise_and_or_and_power() {
+    let _lang = german();
+    let d = [0x5D, 0xF3, 0x07, 0x02];
+    // Renault lists: (A&7), ((A>5)&7), masks of 32-bit values.
+    assert_eq!(eval("(A&7)", &d), 5.0);
+    assert_eq!(eval("((A>5)&7)", &d), 2.0);
+    assert_eq!(eval("(A>5)&7", &d), 2.0);
+    assert_eq!(eval("((B>6)&1023)*0.019", &d), 3.0 * 0.019);
+    assert_eq!(
+        eval("0.01*((A*16777216+B*65536+C*256+D)&268435455)", &d),
+        0.01 * 234030850.0
+    );
+    assert_eq!(eval("A|2", &d), 95.0);
+    assert_eq!(eval("A&B|1", &d), 81.0);
+    // '&' binds looser than the shifts and than '+' and '*', as observed in Torque.
+    assert_eq!(eval("A&3>1", &d), 1.0);
+    assert_eq!(eval("1+2&2", &d), 2.0);
+    assert_eq!(eval("6&3*2", &d), 6.0);
+    // Operands are truncated toward zero, negative ones keep two's complement.
+    assert_eq!(eval("(0-1)&255", &d), 255.0);
+    assert_eq!(eval("7.9&3", &d), 3.0);
+    assert_eq!(eval("(0-6)|3", &d), -5.0);
+
+    // VW e-Up: ((A*(2^24))+(B*(2^16))+(C*(2^8))+D)
+    assert_eq!(
+        eval("((A*(2^24))+(B*(2^16))+(C*(2^8))+D)/549.3164", &d),
+        f64::from(0x5DF3_0702) / 549.3164
+    );
+    assert_eq!(eval("2^10", &d), 1024.0);
+    assert_eq!(eval("2^3^2", &d), 512.0); // right-associative
+    // '^' binds loosest of all, as observed by trying equations in Torque,
+    // and a leading minus belongs to the left operand.
+    assert_eq!(eval("2*3^2", &d), 36.0);
+    assert_eq!(eval("2^3*2", &d), 64.0);
+    assert_eq!(eval("-2^2", &d), 4.0);
+    assert_eq!(eval("4^-1", &d), 0.25);
+    assert_eq!(eval("2^2&3", &d), 4.0); // '^' looser than '&'
+    // A power that is not a real number is an error, not a NaN value.
+    assert!(TorqueEquation::new("(-8)^0.5").evaluate(&d).is_err());
+    assert!(!parses("2^"));
+    assert!(!parses("A&"));
+}
+
+#[test]
+fn equations_lookup_tables_as_torque_reads_them() {
+    let _lang = german();
+    // Numeric results.
+    let table = "LOOKUP(A::1=0:4=1:6=2)";
+    assert_eq!(eval(table, &[1]), 0.0);
+    assert_eq!(eval(table, &[4]), 1.0);
+    assert_eq!(eval(table, &[6]), 2.0);
+    assert_eq!(eval(table, &[5]), 5.0); // no match, empty default: the input
+    assert_eq!(eval("lookup(A:9:1=0)", &[3]), 9.0); // a default
+    assert_eq!(eval("LOOKUP(A:A:50=1)", &[50]), 1.0);
+    assert_eq!(eval("LOOKUP(A:A:50=1)", &[51]), 51.0); // default is the byte A
+    assert_eq!(eval("LOOKUP(A:-2:7=-3)", &[7]), -3.0);
+    assert_eq!(eval("LOOKUP(A:-2:7=-3)", &[8]), -2.0);
+    // Ranges with '~', both ends included.
+    let soc = "LOOKUP(A::-10~0=0:100~110=100)";
+    assert_eq!(eval(soc, &[0]), 0.0);
+    assert_eq!(eval(soc, &[105]), 100.0);
+    assert_eq!(eval(soc, &[110]), 100.0);
+    assert_eq!(eval(soc, &[50]), 50.0);
+    assert_eq!(eval("LOOKUP(A*256+B:7:1~1000=1)", &[3, 232]), 1.0);
+    assert_eq!(eval("LOOKUP(A*256+B:7:1~1000=1)", &[3, 233]), 7.0);
+    // An exact key wins over a range that also covers it.
+    assert_eq!(eval("LOOKUP(A::1~5=9:3=4)", &[3]), 4.0);
+    // Expressions as input, also with ':' inside.
+    assert_eq!(eval("LOOKUP(Bit(A:2)::0=10:1=20)", &[4]), 20.0);
+    assert_eq!(eval("LOOKUP(Bit(A:2)::0=10:1=20)", &[0]), 10.0);
+    assert_eq!(
+        eval("LOOKUP(Bit(A:1)*2+Bit(A:0)::0=3:1=4:2=2:3=1)", &[3]),
+        1.0
+    );
+    assert_eq!(eval("LOOKUP(A-(A>5)*32: :6=1:3=2)", &[6]), 1.0); // blank default
+    // Text results: Torque shows the text and keeps the input as the number.
+    assert_eq!(eval("LOOKUP(A::0='OFF':1='ON')", &[1]), 1.0);
+    assert_eq!(eval("LOOKUP(A::0='OFF':1='ON')", &[0]), 0.0);
+    assert_eq!(eval("LOOKUP(B:B:249='1':43='2')", &[0, 249]), 249.0);
+    assert_eq!(eval("LOOKUP(A:'???':66='A00')", &[66]), 66.0);
+    assert_eq!(eval("LOOKUP(A:'???':66='A00')", &[67]), 67.0);
+    assert_eq!(eval("LOOKUP(A::0='OFF':1~1000='ON')+1", &[5]), 6.0);
+    // Dynamic expression keys and range bounds.
+    let dyn_range = "LOOKUP(A:1:(B*0.5)~(C+10)=0)";
+    assert_eq!(eval(dyn_range, &[25, 40, 20]), 0.0); // 25 in 20..=30
+    assert_eq!(eval(dyn_range, &[15, 40, 20]), 1.0); // below dynamic low bound
+    assert_eq!(eval(dyn_range, &[35, 40, 20]), 1.0); // above dynamic high bound
+    // Reversed dynamic bounds (low > high) are normalized.
+    assert_eq!(eval("LOOKUP(A:0:C~B=1)", &[15, 10, 20]), 1.0);
+    // Dynamic exact key still takes precedence over a range, even when a range collapses to low==high.
+    assert_eq!(eval("LOOKUP(A:0:B~B=1:C=2)", &[5, 5, 5]), 2.0);
+    assert_eq!(eval("LOOKUP(A:0:B~B=1:C=2)", &[5, 5, 9]), 1.0);
+    // bytes_needed accounts for bytes referenced only inside LOOKUP keys/bounds.
+    assert_eq!(TorqueEquation::new("LOOKUP(A:0:B~C=1)").bytes_needed(), 3);
+    // Broken tables are refused.
+    assert!(!parses("LOOKUP(A)"));
+    assert!(!parses("LOOKUP(A::1)"));
+    assert!(!parses("LOOKUP(A::1='ON)"));
+    assert!(!parses("LOOKUP(A::foo=1)"));
+    assert!(!parses("LOOKUP(A::=1)"));
+    assert!(!parses("LOOKUP(A::1~=2)"));
+    assert!(!parses("LOOKUP(A::1~2~3=4)"));
 }
 
 // ---------------------------------------------------------------------------
@@ -405,19 +529,27 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
         ~Modifications by someone,List Credit,,,,,,\n\
         !_ABRP_Battery,B,,val{000_Battery Current},-230,230,A,\n\
         Reference,R,220101,val{000_Battery Current},0,1,,7E4\n\
+        Constant,C,,19675,0,1,,\n\
+        Bytes only,B2,,A,0,1,,\n\
         Only service,S,22,A,0,1,,7E4\n\
         Too long,L,2201010101010101,A,0,1,,7E4\n\
         Header too big,H,220101,A,0,1,,FFF\n\
         Good too,G2,2101,B,0,1,,\n";
     let _lang = language(Language::English);
     let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
-    assert_eq!(pids.len(), 2);
+    // The two rows that refer to another value are kept, also the one
+    // without a ModeAndPID; a row without a ModeAndPID that refers to none
+    // is not.
+    assert_eq!(pids.len(), 4);
     assert_eq!(pids[0].name, "Good");
-    assert_eq!(pids[1].name, "Good too");
-    assert_eq!(pids[1].key, USER_KEY_BASE + 1); // keys stay dense
+    assert_eq!(pids[1].name, "!_ABRP_Battery");
+    assert!(pids[1].request.is_empty());
+    assert_eq!(pids[2].name, "Reference");
+    assert_eq!(pids[3].name, "Good too");
+    assert_eq!(pids[3].key, USER_KEY_BASE + 3); // keys stay dense
     // Line 9 ("~Modifications by someone") is a Torque comment, not an error.
     assert_eq!(errors.len(), 11);
-    for line in (3..=8).chain(10..=14) {
+    for line in (3..=8).chain(12..=16) {
         let prefix = format!("Line {line}: ");
         assert!(
             errors.iter().any(|e| e.starts_with(&prefix)),
@@ -2223,4 +2355,563 @@ fn can_resolves_named_units_and_leaves_auto_alone() {
     let _ = read_custom(&mut rig.elm, &auto);
     let cmds = sent_commands(&rig.sent());
     assert!(!cmds.iter().any(|c| c.starts_with("ATSH7E0")), "{cmds:?}");
+}
+
+#[test]
+fn baro_and_references_to_other_values_are_computed_after_the_round() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+        Battery Current,BC,220101,A,0,255,A,7E4\n\
+        Double Current,DC,,val{battery current}*2,0,500,A,\n\
+        Speed Plus,SP,220102,A+[0D],0,500,,7E4\n\
+        Boost,BO,220103,A-BARO(),-20,30,psi,7E4\n\
+        Chained,CH,,val{Double Current}+[33],0,500,,\n\
+        Missing,MI,,val{Nowhere}+1,0,1,,\n\
+        Loop A,LA,,val{Loop B}+1,0,1,,\n\
+        Loop B,LB,,val{Loop A}+1,0,1,,\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 8);
+
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010164"]);
+    car.set_frames("7E4|220102", &["7EC046201020A"]);
+    car.set_frames("7E4|220103", &["7EC046201031E"]);
+    car.set_frames("7DF|010D", &["7E804410D3200"]);
+    car.set_frames("7DF|0133", &["7E80441336400"]);
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    let show = |i: usize| {
+        format!(
+            "{} ok={} value={} error={}",
+            pids[i].name, readings[i].ok, readings[i].value.value, readings[i].error
+        )
+    };
+    assert!(readings[0].ok, "{}", show(0));
+    assert_eq!(readings[0].value.value, 100.0);
+    assert!(readings[1].ok, "{}", show(1));
+    assert_eq!(readings[1].value.value, 200.0);
+    assert!(readings[2].ok, "{}", show(2));
+    assert_eq!(readings[2].value.value, 60.0); // 10 + speed 50
+    assert!(readings[3].ok, "{}", show(3));
+    let baro = 100.0 * 0.145_037_737_7;
+    assert!(approx(readings[3].value.value, 30.0 - baro), "{}", show(3));
+    assert!(readings[4].ok, "{}", show(4));
+    assert_eq!(readings[4].value.value, 300.0); // 200 + 100 kPa
+    assert!(!readings[5].ok, "{}", show(5));
+    assert!(readings[5].error.contains("Nowhere"), "{}", show(5));
+    assert!(
+        !readings[6].ok && !readings[7].ok,
+        "{} / {}",
+        show(6),
+        show(7)
+    );
+    // Two values that refer to each other are a circle, not an unknown name.
+    for i in [6, 7] {
+        assert_eq!(
+            readings[i].error,
+            "The references form a circle.",
+            "{}",
+            show(i)
+        );
+    }
+    assert_ne!(readings[5].error, "The references form a circle.");
+
+    // Without PID 0133, BARO() is the standard sea level pressure.
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220103", &["7EC046201031E"]);
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids[3..4]);
+    assert!(readings[0].ok, "{}", readings[0].error);
+    assert!(
+        approx(readings[0].value.value, 30.0 - 14.6959),
+        "{}",
+        readings[0].value.value
+    );
+}
+
+#[test]
+fn lookup_dynamic_bounds_and_brace_bits_accept_cross_pid_references() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header
+        RPM,RPM,220101,A*100,0,8000,rpm,7E4
+        Oil Pressure,OP,220102,A,0,100,psi,7E4
+        Status,ST,220103,A,0,255,,7E4
+        Oil Warn,OW,,LOOKUP(val{Oil Pressure}:1:(val{RPM}*0.01)~80=0),0,1,,
+        Status Bit 3,SB3,,{val{Status}:3},0,1,,
+";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 5);
+
+    // Oil pressure 35 psi at 2500 RPM: range is 25..=80 -> 0 (OK); Status 0x08 -> bit 3 is 1.
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010119"]); // 25 * 100 = 2500 RPM
+    car.set_frames("7E4|220102", &["7EC0462010223"]); // 35 psi
+    car.set_frames("7E4|220103", &["7EC0462010308"]); // 0x08
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    assert!(readings[3].ok, "{}", readings[3].error);
+    assert_eq!(readings[3].value.value, 0.0);
+    assert!(readings[4].ok, "{}", readings[4].error);
+    assert_eq!(readings[4].value.value, 1.0);
+
+    // Oil pressure 20 psi at 2500 RPM: below dynamic lower bound 25 -> 1 (warning).
+    let mut car = ScriptCar::new();
+    car.set_frames("7E4|220101", &["7EC0462010119"]); // 2500 RPM
+    car.set_frames("7E4|220102", &["7EC0462010214"]); // 20 psi
+    car.set_frames("7E4|220103", &["7EC0462010304"]); // 0x04 -> bit 3 is 0
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&pids);
+    assert!(readings[3].ok, "{}", readings[3].error);
+    assert_eq!(readings[3].value.value, 1.0);
+    assert!(readings[4].ok, "{}", readings[4].error);
+    assert_eq!(readings[4].value.value, 0.0);
+}
+
+#[test]
+fn stateful_averaging_and_delay_primitives() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+
+    // AVG(N:expr) and comma separator AVG(N, expr), case-insensitive
+    let avg_colon = TorqueEquation::new("AVG(3:A)");
+    let avg_comma = TorqueEquation::new("avg(3, A)");
+    assert!(avg_colon.ok() && avg_colon.uses_state());
+    assert!(avg_comma.ok() && avg_comma.uses_state());
+    assert_eq!(
+        avg_colon.evaluate_at(&[10], &mut state, 1, 0.0).unwrap(),
+        10.0
+    );
+    assert_eq!(
+        avg_colon.evaluate_at(&[20], &mut state, 1, 1.0).unwrap(),
+        15.0
+    );
+    assert_eq!(
+        avg_colon.evaluate_at(&[30], &mut state, 1, 2.0).unwrap(),
+        20.0
+    );
+    assert_eq!(
+        avg_colon.evaluate_at(&[60], &mut state, 1, 3.0).unwrap(),
+        110.0 / 3.0
+    );
+    assert_eq!(
+        avg_comma.evaluate_at(&[12], &mut state, 2, 0.0).unwrap(),
+        12.0
+    );
+    assert_eq!(
+        avg_comma.evaluate_at(&[24], &mut state, 2, 1.0).unwrap(),
+        18.0
+    );
+
+    // RAVG(expr)
+    let ravg = TorqueEquation::new("RAVG(A)");
+    assert!(ravg.ok() && ravg.uses_state());
+    assert_eq!(ravg.evaluate_at(&[10], &mut state, 3, 0.0).unwrap(), 10.0);
+    assert_eq!(ravg.evaluate_at(&[20], &mut state, 3, 1.0).unwrap(), 15.0);
+    assert_eq!(ravg.evaluate_at(&[30], &mut state, 3, 2.0).unwrap(), 20.0);
+    assert_eq!(ravg.evaluate_at(&[60], &mut state, 3, 3.0).unwrap(), 30.0);
+
+    // TAVG(seconds:expr)
+    let tavg = TorqueEquation::new("TAVG(10:A)");
+    assert!(tavg.ok() && tavg.uses_state());
+    assert_eq!(tavg.evaluate_at(&[0], &mut state, 4, 0.0).unwrap(), 0.0);
+    let v1 = tavg.evaluate_at(&[100], &mut state, 4, 10.0).unwrap();
+    let expected_v1 = 100.0 * (1.0 - (-1.0_f64).exp());
+    assert!(approx(v1, expected_v1), "v1={v1} expected={expected_v1}");
+    let v2 = tavg.evaluate_at(&[100], &mut state, 4, 20.0).unwrap();
+    let expected_v2 = expected_v1 + (1.0 - (-1.0_f64).exp()) * (100.0 - expected_v1);
+    assert!(approx(v2, expected_v2), "v2={v2} expected={expected_v2}");
+
+    // EWMAF(weight:expr)
+    let ewmaf = TorqueEquation::new("EWMAF(0.25:A)");
+    assert!(ewmaf.ok() && ewmaf.uses_state());
+    assert_eq!(
+        ewmaf.evaluate_at(&[100], &mut state, 5, 0.0).unwrap(),
+        100.0
+    );
+    assert_eq!(
+        ewmaf.evaluate_at(&[200], &mut state, 5, 1.0).unwrap(),
+        125.0
+    );
+    assert_eq!(
+        ewmaf.evaluate_at(&[200], &mut state, 5, 2.0).unwrap(),
+        143.75
+    );
+
+    // RDLY(N:expr)
+    let rdly = TorqueEquation::new("RDLY(2:A)");
+    assert!(rdly.ok() && rdly.uses_state());
+    assert_eq!(rdly.evaluate_at(&[10], &mut state, 6, 0.0).unwrap(), 10.0);
+    assert_eq!(rdly.evaluate_at(&[20], &mut state, 6, 1.0).unwrap(), 10.0);
+    assert_eq!(rdly.evaluate_at(&[30], &mut state, 6, 2.0).unwrap(), 10.0);
+    assert_eq!(rdly.evaluate_at(&[40], &mut state, 6, 3.0).unwrap(), 20.0);
+    assert_eq!(rdly.evaluate_at(&[50], &mut state, 6, 4.0).unwrap(), 30.0);
+
+    // TDLY(seconds:expr)
+    let tdly = TorqueEquation::new("TDLY(5:A)");
+    assert!(tdly.ok() && tdly.uses_state());
+    // 0 until 5 seconds of readings are stored, then the reading from 5
+    // seconds ago (the newest one at or before now - 5 s).
+    assert_eq!(tdly.evaluate_at(&[10], &mut state, 7, 100.0).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[80], &mut state, 7, 102.0).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[90], &mut state, 7, 104.9).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[95], &mut state, 7, 105.0).unwrap(), 10.0);
+    assert_eq!(tdly.evaluate_at(&[42], &mut state, 7, 106.0).unwrap(), 10.0);
+    assert_eq!(tdly.evaluate_at(&[42], &mut state, 7, 107.0).unwrap(), 80.0);
+    assert_eq!(tdly.evaluate_at(&[50], &mut state, 7, 110.0).unwrap(), 95.0);
+    assert_eq!(tdly.evaluate_at(&[60], &mut state, 7, 111.0).unwrap(), 42.0);
+    // Without state (a one-shot scan) there is no earlier reading: 0.
+    assert_eq!(tdly.evaluate(&[10]).unwrap(), 0.0);
+    // After a reset the delay starts again.
+    state.reset_pid(7);
+    assert_eq!(tdly.evaluate_at(&[70], &mut state, 7, 120.0).unwrap(), 0.0);
+    assert_eq!(tdly.evaluate_at(&[71], &mut state, 7, 125.0).unwrap(), 70.0);
+}
+
+#[test]
+fn stateful_time_integral_rate_tot_minmax_and_slew() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+
+    // TOT(0:expr) total seconds since reset
+    let tot_all = TorqueEquation::new("TOT(0:A)");
+    assert!(tot_all.ok() && tot_all.uses_state());
+    assert_eq!(tot_all.evaluate_at(&[1], &mut state, 10, 0.0).unwrap(), 0.0);
+    assert_eq!(tot_all.evaluate_at(&[1], &mut state, 10, 2.5).unwrap(), 2.5);
+    assert_eq!(tot_all.evaluate_at(&[0], &mut state, 10, 5.0).unwrap(), 2.5);
+    assert_eq!(tot_all.evaluate_at(&[1], &mut state, 10, 9.0).unwrap(), 6.5);
+
+    // TOT(window:expr) trailing window
+    let tot_win = TorqueEquation::new("TOT(10:A)");
+    assert_eq!(tot_win.evaluate_at(&[1], &mut state, 11, 0.0).unwrap(), 0.0);
+    assert_eq!(tot_win.evaluate_at(&[1], &mut state, 11, 4.0).unwrap(), 4.0);
+    assert_eq!(tot_win.evaluate_at(&[0], &mut state, 11, 8.0).unwrap(), 4.0);
+    // At t=12, cutoff is 2.0, so [0,4] contributes 2.0s; [8,12] active adds 4.0s => 6.0s.
+    assert!(approx(
+        tot_win.evaluate_at(&[1], &mut state, 11, 12.0).unwrap(),
+        6.0
+    ));
+    // At t=25 with inactive signal, cutoff is 15.0 => 0.0s.
+    assert_eq!(
+        tot_win.evaluate_at(&[0], &mut state, 11, 25.0).unwrap(),
+        0.0
+    );
+
+    // INTEGRAL(expr) trapezoidal
+    let integ = TorqueEquation::new("INTEGRAL(A)");
+    assert!(integ.ok() && integ.uses_state());
+    assert_eq!(integ.evaluate_at(&[10], &mut state, 12, 0.0).unwrap(), 0.0);
+    assert_eq!(integ.evaluate_at(&[20], &mut state, 12, 2.0).unwrap(), 30.0);
+    assert_eq!(integ.evaluate_at(&[20], &mut state, 12, 5.0).unwrap(), 90.0);
+
+    // RATE(expr) derivative per second
+    let rate = TorqueEquation::new("RATE(A)");
+    assert!(rate.ok() && rate.uses_state());
+    assert_eq!(rate.evaluate_at(&[10], &mut state, 13, 0.0).unwrap(), 0.0);
+    assert_eq!(rate.evaluate_at(&[20], &mut state, 13, 2.0).unwrap(), 5.0);
+    assert_eq!(rate.evaluate_at(&[14], &mut state, 13, 5.0).unwrap(), -2.0);
+    assert_eq!(rate.evaluate_at(&[99], &mut state, 13, 5.0).unwrap(), 0.0);
+
+    // RMIN(expr) and RMIN(0:expr) session min
+    let rmin = TorqueEquation::new("RMIN(A)");
+    let rmin_zero = TorqueEquation::new("RMIN(0:A)");
+    assert!(rmin.ok() && rmin.uses_state());
+    assert!(rmin_zero.ok() && rmin_zero.uses_state());
+    assert_eq!(rmin.evaluate_at(&[50], &mut state, 14, 0.0).unwrap(), 50.0);
+    assert_eq!(rmin.evaluate_at(&[30], &mut state, 14, 1.0).unwrap(), 30.0);
+    assert_eq!(rmin.evaluate_at(&[80], &mut state, 14, 2.0).unwrap(), 30.0);
+    assert_eq!(
+        rmin_zero.evaluate_at(&[40], &mut state, 15, 0.0).unwrap(),
+        40.0
+    );
+    assert_eq!(
+        rmin_zero.evaluate_at(&[15], &mut state, 15, 50.0).unwrap(),
+        15.0
+    );
+    assert_eq!(
+        rmin_zero.evaluate_at(&[60], &mut state, 15, 100.0).unwrap(),
+        15.0
+    );
+
+    // RMIN(seconds:expr) trailing window min
+    let rmin_win = TorqueEquation::new("RMIN(10:A)");
+    assert_eq!(
+        rmin_win.evaluate_at(&[20], &mut state, 16, 0.0).unwrap(),
+        20.0
+    );
+    assert_eq!(
+        rmin_win.evaluate_at(&[50], &mut state, 16, 5.0).unwrap(),
+        20.0
+    );
+    assert_eq!(
+        rmin_win.evaluate_at(&[40], &mut state, 16, 10.0).unwrap(),
+        20.0
+    );
+    // At t=12, cutoff=2.0 -> (0.0, 20) drops out, leaving (5, 50), (10, 40), (12, 45).
+    assert_eq!(
+        rmin_win.evaluate_at(&[45], &mut state, 16, 12.0).unwrap(),
+        40.0
+    );
+
+    // RMAX(expr), RMAX(0:expr), and RMAX(seconds:expr)
+    let rmax = TorqueEquation::new("RMAX(A)");
+    let rmax_win = TorqueEquation::new("RMAX(10, A)");
+    assert!(rmax.ok() && rmax.uses_state());
+    assert!(rmax_win.ok() && rmax_win.uses_state());
+    assert_eq!(rmax.evaluate_at(&[20], &mut state, 17, 0.0).unwrap(), 20.0);
+    assert_eq!(rmax.evaluate_at(&[90], &mut state, 17, 1.0).unwrap(), 90.0);
+    assert_eq!(rmax.evaluate_at(&[40], &mut state, 17, 2.0).unwrap(), 90.0);
+    assert_eq!(
+        rmax_win.evaluate_at(&[90], &mut state, 18, 0.0).unwrap(),
+        90.0
+    );
+    assert_eq!(
+        rmax_win.evaluate_at(&[30], &mut state, 18, 6.0).unwrap(),
+        90.0
+    );
+    // At t=12, cutoff=2.0 -> (0.0, 90) drops out, leaving (6, 30) and (12, 55).
+    assert_eq!(
+        rmax_win.evaluate_at(&[55], &mut state, 18, 12.0).unwrap(),
+        55.0
+    );
+
+    // SLEW(max_per_sec:expr)
+    let slew = TorqueEquation::new("SLEW(2:A)");
+    assert!(slew.ok() && slew.uses_state());
+    assert_eq!(slew.evaluate_at(&[50], &mut state, 19, 0.0).unwrap(), 50.0);
+    assert_eq!(slew.evaluate_at(&[100], &mut state, 19, 3.0).unwrap(), 56.0);
+    assert_eq!(slew.evaluate_at(&[0], &mut state, 19, 5.0).unwrap(), 52.0);
+    // SLEW with max_per_sec <= 0 holds previous value
+    let slew_hold = TorqueEquation::new("SLEW(0:A)");
+    assert_eq!(
+        slew_hold.evaluate_at(&[40], &mut state, 20, 0.0).unwrap(),
+        40.0
+    );
+    assert_eq!(
+        slew_hold.evaluate_at(&[90], &mut state, 20, 5.0).unwrap(),
+        40.0
+    );
+
+    // Stateless fallback matches first-sample semantics
+    assert_eq!(
+        TorqueEquation::new("AVG(5:A)").evaluate(&[42]).unwrap(),
+        42.0
+    );
+    assert_eq!(
+        TorqueEquation::new("SLEW(1:A)").evaluate(&[42]).unwrap(),
+        42.0
+    );
+    assert_eq!(
+        TorqueEquation::new("INTEGRAL(A)").evaluate(&[42]).unwrap(),
+        0.0
+    );
+    assert_eq!(TorqueEquation::new("RATE(A)").evaluate(&[42]).unwrap(), 0.0);
+    assert_eq!(
+        TorqueEquation::new("TOT(10:A)").evaluate(&[1]).unwrap(),
+        0.0
+    );
+}
+
+#[test]
+fn stateful_reset_pid_and_reset_all_and_composed_equations() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+
+    // Composed: SLEW(0.5:TAVG(10:A)) and RMAX(10:A)-RMIN(10:A)
+    let composed = TorqueEquation::new("SLEW(0.5:TAVG(10:A))");
+    let spread = TorqueEquation::new("RMAX(10:A)-RMIN(10:A)");
+    assert!(composed.ok() && spread.ok());
+
+    assert_eq!(
+        composed.evaluate_at(&[20], &mut state, 100, 0.0).unwrap(),
+        20.0
+    );
+    // At t=10, TAVG moves from 20 toward 100 (~70.57), SLEW caps step to +5.0 => 25.0.
+    assert_eq!(
+        composed.evaluate_at(&[100], &mut state, 100, 10.0).unwrap(),
+        25.0
+    );
+
+    assert_eq!(
+        spread.evaluate_at(&[20], &mut state, 200, 0.0).unwrap(),
+        0.0
+    );
+    assert_eq!(
+        spread.evaluate_at(&[60], &mut state, 200, 4.0).unwrap(),
+        40.0
+    );
+
+    // Kick only PID 100: its next reading jumps straight to 100, while PID 200 keeps its window.
+    state.reset_pid(100);
+    assert_eq!(
+        composed.evaluate_at(&[100], &mut state, 100, 11.0).unwrap(),
+        100.0
+    );
+    assert_eq!(
+        spread.evaluate_at(&[50], &mut state, 200, 8.0).unwrap(),
+        40.0
+    );
+
+    // reset_all clears every PID.
+    state.reset_all();
+    assert!(state.is_empty());
+    assert_eq!(
+        spread.evaluate_at(&[50], &mut state, 200, 9.0).unwrap(),
+        0.0
+    );
+}
+
+#[test]
+fn stateful_custom_pid_reader_multi_round_and_hkmc_soul_avg_syntax() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header
+        004_CALC Instant Remaining Kilometers,RemKm,220101,A,0,255,km,7E4
+        Avg Rem Km,AvgKm,,AVG(5:val{004_CALC Instant Remaining Kilometers}),0,255,km,
+        Avg Abs Rem Km,AvgAbs,,AVG(15:ABS(val{004_CALC Instant Remaining Kilometers})),0,255,km,
+        Smoothed Fuel,SmFuel,220102,SLEW(1:A),0,100,%,7E4
+        Trip Integral,TripInt,,INTEGRAL(val{004_CALC Instant Remaining Kilometers}),0,10000,,
+";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 5);
+
+    let mut car = ScriptCar::new();
+    let mut state = EquationState::new();
+
+    // Round 1 at t=0s: RemKm=10, Fuel=20
+    car.set_frames("7E4|220101", &["7EC046201010A"]);
+    car.set_frames("7E4|220102", &["7EC0462010214"]);
+    let r1 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        0.0,
+    );
+    assert!(r1.iter().all(|r| r.ok), "{r1:?}");
+    assert_eq!(r1[1].value.value, 10.0); // AVG(5:val{...})
+    assert_eq!(r1[2].value.value, 10.0); // AVG(15:ABS(val{...}))
+    assert_eq!(r1[3].value.value, 20.0); // SLEW(1:A)
+    assert_eq!(r1[4].value.value, 0.0); // INTEGRAL
+
+    // Round 2 at t=2s: RemKm=30, Fuel=80 (SLEW caps +1/s * 2s = +2 => 22)
+    car.set_frames("7E4|220101", &["7EC046201011E"]);
+    car.set_frames("7E4|220102", &["7EC0462010250"]);
+    let r2 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        2.0,
+    );
+    assert!(r2.iter().all(|r| r.ok), "{r2:?}");
+    assert_eq!(r2[1].value.value, 20.0); // avg(10, 30)
+    assert_eq!(r2[2].value.value, 20.0);
+    assert_eq!(r2[3].value.value, 22.0);
+    assert_eq!(r2[4].value.value, 40.0); // 0.5 * (10 + 30) * 2
+
+    // Kick only Smoothed Fuel (pids[3].key): jumps immediately to 80 while AVG and INTEGRAL keep history.
+    state.reset_pid(pids[3].key);
+    let r3 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        4.0,
+    );
+    assert!(r3.iter().all(|r| r.ok), "{r3:?}");
+    assert!(approx(r3[1].value.value, 70.0 / 3.0)); // avg(10, 30, 30)
+    assert_eq!(r3[3].value.value, 80.0); // kicked!
+    assert_eq!(r3[4].value.value, 100.0); // 40 + 0.5*(30+30)*2
+
+    // reset_all wipes every PID back to scratch.
+    state.reset_all();
+    let r4 = CustomPidReader::new(&mut car.elm).read_all_with_state_at(
+        &pids,
+        None,
+        Some(&mut state),
+        6.0,
+    );
+    assert!(r4.iter().all(|r| r.ok), "{r4:?}");
+    assert_eq!(r4[1].value.value, 30.0);
+    assert_eq!(r4[3].value.value, 80.0);
+    assert_eq!(r4[4].value.value, 0.0);
+}
+
+#[test]
+fn lookup_dynamic_bounds_accept_stateful_functions() {
+    let _lang = language(Language::English);
+    // Returns 1 when A is at or above its 3-sample moving average, 0 when below.
+    let eq = TorqueEquation::new("LOOKUP(A:0:AVG(3:A)~255=1)");
+    assert!(eq.ok(), "{}", eq.error());
+    assert!(eq.uses_state());
+    let mut state = EquationState::new();
+    let eval_at = |state: &mut EquationState, a: u8, t: f64| -> f64 {
+        eq.evaluate_at(&[a], state, 42, t).unwrap()
+    };
+    assert_eq!(eval_at(&mut state, 10, 0.0), 1.0); // avg=10, 10 in 10..=255
+    assert_eq!(eval_at(&mut state, 20, 1.0), 1.0); // avg=15, 20 in 15..=255
+    assert_eq!(eval_at(&mut state, 12, 2.0), 0.0); // avg=14, 12 < 14 -> default 0
+    state.reset_pid(42);
+    assert_eq!(eval_at(&mut state, 12, 3.0), 1.0); // reset: avg=12, 12 in 12..=255
+}
+
+#[test]
+fn time_windows_keep_every_sample_past_1024_samples() {
+    let _lang = language(Language::English);
+    let mut state = EquationState::new();
+    let n: u32 = 3000;
+    let bytes = |v: u32| [(v >> 8) as u8, (v & 0xFF) as u8];
+
+    // RMIN/RMAX over a window that holds all samples. The extreme is the
+    // oldest sample, which a fixed queue of 1024 entries would have dropped.
+    let rmin = TorqueEquation::new("RMIN(100000:A*256+B)");
+    let rmax = TorqueEquation::new("RMAX(100000:A*256+B)");
+    // Rising values: every sample stays a candidate for the minimum.
+    for i in 0..n {
+        let t = f64::from(i) * 0.1;
+        let got = rmin
+            .evaluate_at(&bytes(10 + i), &mut state, 300, t)
+            .unwrap();
+        assert_eq!(got, 10.0, "sample {i}");
+    }
+    // Falling values: every sample stays a candidate for the maximum.
+    for i in 0..n {
+        let t = f64::from(i) * 0.1;
+        let got = rmax
+            .evaluate_at(&bytes(5000 - i), &mut state, 301, t)
+            .unwrap();
+        assert_eq!(got, 5000.0, "sample {i}");
+    }
+    // The oldest sample leaves the window: the next one becomes the extreme.
+    let after = 100000.0 + 0.05; // cutoff 0.05: only the sample at t=0 left the window
+    assert_eq!(
+        rmin.evaluate_at(&bytes(9000), &mut state, 300, after)
+            .unwrap(),
+        11.0
+    );
+    assert_eq!(
+        rmax.evaluate_at(&bytes(0), &mut state, 301, after).unwrap(),
+        4999.0
+    );
+
+    // TOT over a window that holds all samples, always on: every interval
+    // counts, also past 1024 samples.
+    let tot = TorqueEquation::new("TOT(100000:A)");
+    for i in 0..=n {
+        let t = f64::from(i) * 0.1;
+        let got = tot.evaluate_at(&[1], &mut state, 302, t).unwrap();
+        assert!(approx(got, t), "sample {i}: {got} != {t}");
+    }
+
+    // TOT that switches on and off every sample, more than 1024 on-intervals
+    // inside the window: the total stays close to the exact on-time.
+    let mut exact = 0.0;
+    let mut last = 0.0;
+    for i in 0..=n {
+        let t = f64::from(i) * 0.1;
+        let on = i % 2 == 0;
+        if i > 0 && on {
+            exact += t - last;
+        }
+        last = t;
+        let got = tot
+            .evaluate_at(&[u8::from(on)], &mut state, 303, t)
+            .unwrap();
+        assert!((got - exact).abs() <= 0.2, "sample {i}: {got} != {exact}");
+    }
 }
