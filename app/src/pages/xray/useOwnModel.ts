@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { call } from "../../api";
 import type { VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
-import { setXrayModel, useGarage } from "../../state/garage";
+import { carKey, setXrayModel, useGarage } from "../../state/garage";
 import type { CarLayout } from "../../xray/layout";
 import type { XrayScene } from "../../xray/scene";
 import { readModel } from "./support";
@@ -25,7 +25,7 @@ export function useOwnModel({
 }) {
   // Kept per car in the garage; a car that is not in the garage keeps it for
   // this session only.
-  const garageCar = useGarage((s) => (vin ? (s.cars.find((c) => c.vin === vin) ?? null) : null));
+  const garageCar = useGarage((s) => (vin ? (s.cars.find((c) => carKey(c) === vin) ?? null) : null));
   const [sessionModel, setSessionModel] = useState<{ path: string; turned: boolean } | null | undefined>(undefined);
   useEffect(() => setSessionModel(undefined), [vin]);
   const savedModel = garageCar?.xrayModel ? { path: garageCar.xrayModel, turned: !!garageCar.xrayModelTurned } : null;
@@ -63,7 +63,7 @@ export function useOwnModel({
   }, [ownModel?.path, ownModel?.turned, mode, layout !== null]);
   const keepModel = (model: { path: string; turned: boolean } | null) => {
     setSessionModel(model);
-    if (garageCar && !shown) setXrayModel(garageCar.vin, model?.path ?? "", model?.turned ?? false);
+    if (garageCar && !shown) setXrayModel(carKey(garageCar), model?.path ?? "", model?.turned ?? false);
   };
   const pickModel = async () => {
     const path = await call("pick_open_path", {

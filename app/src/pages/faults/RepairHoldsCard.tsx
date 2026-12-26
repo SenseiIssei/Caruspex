@@ -61,10 +61,10 @@ function explain(row: RepairRow, warmUps: number | null): string {
 export function RepairHoldsCard() {
   useUnits();
   const connected = useSession((s) => s.connected);
-  const vin = useSession((s) => s.vin);
+  const carId = useSession((s) => s.carId || s.vin);
   const faults = useSession((s) => s.faults);
   const status = useSession((s) => s.status);
-  const cleared = useGarage((s) => (vin ? s.cars.find((c) => c.vin === vin)?.cleared : undefined));
+  const cleared = useGarage(() => findCar(carId)?.cleared);
   const when = cleared?.when;
   // An answer only counts for the clearing it was asked for.
   const [answer, setAnswer] = useState<{ when?: string; row: RepairCheckRow } | null>(null);
@@ -76,11 +76,11 @@ export function RepairHoldsCard() {
   useEffect(() => {
     if (!connected || !when) return;
     const timer = setTimeout(() => {
-      const codes = findCar(vin)?.cleared?.codes.map((c) => c.code);
+      const codes = findCar(carId)?.cleared?.codes.map((c) => c.code);
       if (codes) void call("check_repairs", { codes });
     }, 300);
     return () => clearTimeout(timer);
-  }, [connected, vin, when, status]);
+  }, [connected, carId, when, status]);
 
   if (!connected || !cleared || !answer || answer.when !== when) return null;
   const check = answer.row;
@@ -91,7 +91,7 @@ export function RepairHoldsCard() {
       icon="shield"
       title={tr("Hält die Reparatur?")}
       actions={
-        <Button onClick={() => forgetCleared(vin)} title={tr("Vergisst die gelöschten Fehler. Am Auto ändert sich nichts.")}>
+        <Button onClick={() => forgetCleared(carId)} title={tr("Vergisst die gelöschten Fehler. Am Auto ändert sich nichts.")}>
           {tr("Nicht mehr verfolgen")}
         </Button>
       }

@@ -3,14 +3,14 @@ import { Select } from "../../components/ui";
 import { translator } from "../../i18n";
 import { currentKey, modelKey } from "../../lib/vehicleIdentity";
 import { chooseModel, useSession } from "../../state/session";
-import { useGarage } from "../../state/garage";
+import { findCar, useGarage } from "../../state/garage";
 
 const tr = translator("caruspex::DashboardPage");
 
 export function ModelChoice() {
-  const vin = useSession((s) => s.vin);
+  const carId = useSession((s) => s.carId || s.vin);
   const choices = useSession((s) => s.identity?.choices);
-  const saved = useGarage((s) => currentKey(s.cars.find((c) => c.vin === vin)?.model ?? ""));
+  const saved = useGarage(() => currentKey(findCar(carId)?.model ?? ""));
   if (!choices || choices.length === 0) return null;
   const chosen = choices.some((g) => modelKey(g) === saved) ? saved : "";
   const options = choices.map((g) => ({ value: modelKey(g), label: g.displayName }));

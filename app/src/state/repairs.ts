@@ -12,8 +12,8 @@ const present = (faults: FaultRow[]) => new Set(faults.filter((f) => !f.permanen
 
 // The memory was cleared; `faults` is what stood in it. Codes of an earlier
 // clearing stay under watch, their time starts anew as the car's counters do.
-export function noteCleared(vin: string, faults: FaultRow[], when = isoNow()): void {
-  changeCar(vin, (car) => {
+export function noteCleared(carId: string, faults: FaultRow[], when = isoNow()): void {
+  changeCar(carId, (car) => {
     const codes = new Map((car.cleared?.codes ?? []).map((c) => [c.code, { code: c.code, text: c.text }]));
     for (const f of faults) codes.set(f.code, { code: f.code, text: f.text });
     return codes.size > 0 ? { ...car, cleared: { when, codes: [...codes.values()].slice(-MAX_CODES) } } : null;
@@ -21,8 +21,8 @@ export function noteCleared(vin: string, faults: FaultRow[], when = isoNow()): v
 }
 
 // The faults of a new read: the first return of a cleared code is noted.
-export function noteReturned(vin: string, faults: FaultRow[], when = isoNow()): void {
-  changeCar(vin, (car) => {
+export function noteReturned(carId: string, faults: FaultRow[], when = isoNow()): void {
+  changeCar(carId, (car) => {
     const now = present(faults);
     if (!car.cleared?.codes.some((c) => !c.back && now.has(c.code))) return null;
     const codes = car.cleared.codes.map((c) => (!c.back && now.has(c.code) ? { ...c, back: when } : c));
@@ -30,8 +30,8 @@ export function noteReturned(vin: string, faults: FaultRow[], when = isoNow()): 
   });
 }
 
-export function forgetCleared(vin: string): void {
-  changeCar(vin, ({ cleared: _cleared, ...car }: GarageCar) => car);
+export function forgetCleared(carId: string): void {
+  changeCar(carId, ({ cleared: _cleared, ...car }: GarageCar) => car);
 }
 
 // back: the code was read again. permanent: the car keeps it as a permanent

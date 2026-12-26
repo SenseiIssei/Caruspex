@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { GarageCar } from "../../api";
 import { translator } from "../../i18n";
-import { setNote } from "../../state/garage";
+import { carKey, setManualVin, setNote } from "../../state/garage";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -25,7 +25,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
     flush();
     setText(car.note);
     // Only a change of car resets the field; the note itself follows below.
-  }, [car.vin]);
+  }, [carKey(car)]);
 
   useEffect(() => {
     // A change from elsewhere (an import) shows, unless something is being typed.
@@ -34,8 +34,26 @@ export function NoteTab({ car }: { car: GarageCar }) {
 
   useEffect(() => () => flush(), []);
 
+  const detected = !!car.vin && car.vinSource !== "manual";
+  const [vin, setVin] = useState(detected ? "" : car.vin);
+
+  useEffect(() => {
+    if (!detected) setVin(car.vin);
+  }, [car.vin, detected]);
+
   return (
     <div className="garage-tab">
+      {!detected ? (
+        <label className="garage-manual-vin">
+          {tr("VIN (optional)")}
+          <input
+            className="input"
+            value={vin}
+            onChange={(e) => setVin(e.target.value)}
+            onBlur={() => setManualVin(carKey(car), vin)}
+          />
+        </label>
+      ) : null}
       <textarea
         className="textarea garage-note"
         aria-label={tr("Notiz")}
@@ -43,7 +61,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
         placeholder={tr("z.B. Zahnriemen bei 180 000 km gewechselt")}
         onChange={(e) => {
           setText(e.target.value);
-          pending.current = { vin: car.vin, text: e.target.value };
+          pending.current = { vin: carKey(car), text: e.target.value };
           if (timer.current) clearTimeout(timer.current);
           timer.current = setTimeout(flush, 700);
         }}

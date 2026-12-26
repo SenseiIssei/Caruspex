@@ -5,15 +5,16 @@ import { useEffect, useMemo, useState } from "react";
 import { call } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
-import { Button, Card, EmptyState, Note, Page, PageHeader, Tabs } from "../components/ui";
+import { Button, Card, Check, EmptyState, Note, Page, PageHeader, Tabs } from "../components/ui";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
-import { importGarage, isoDate, latestOdometer, removeCar, serialiseGarage, useGarage } from "../state/garage";
+import { carKey, importGarage, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
 import { useLiveValues } from "../state/liveView";
-import { useSession } from "../state/session";
+import { selectGarageCar, useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
+import { ManualCarDialog } from "./garage/dialogs";
 import { FuelTab } from "./garage/FuelTab";
 import { HistoryTab } from "./garage/HistoryTab";
 import { LimitsTab } from "./garage/LimitsTab";
@@ -33,23 +34,26 @@ const ODOMETER = [0xa6];
 export default function GaragePage() {
   const cars = useGarage((s) => s.cars);
   const locked = useGarage((s) => s.locked);
-  const sessionVin = useSession((s) => s.vin);
+  const connected = useSession((s) => s.connected);
+  const route = useSession((s) => s.route);
+  const lastFingerprint = useSession((s) => s.lastFingerprint);
+  const sessionCarId = useSession((s) => s.carId || s.vin);
   const identity = useSession((s) => s.identity);
   const [selected, setSelected] = useState("");
   const [current, setCurrent] = useState("");
   const [tab, setTab] = useState(0);
+  const [adding, setAdding] = useState(false);
 
   // The connected car is marked and picked once it is recognised and in the
   // garage (MainWindow called setCurrentVin right after Garage::touch).
   useEffect(() => {
-    if (!sessionVin) {
+    if (!sessionCarId) {
       setCurrent("");
       return;
     }
-    if (!identity) return;
-    setCurrent(sessionVin);
-    setSelected(sessionVin);
-  }, [sessionVin, identity]);
+    setCurrent(sessionCarId);
+    setSelected(sessionCarId);
+  }, [sessionCarId, identity]);
 
   // The copy of a damaged garage file, until the notice is read.
   const [damaged, setDamaged] = useState<string | null>(null);
@@ -73,8 +77,9 @@ export default function GaragePage() {
 
   // Most recently seen first.
   const sorted = useMemo(() => [...cars].sort((a, b) => (a.lastSeen > b.lastSeen ? -1 : a.lastSeen < b.lastSeen ? 1 : 0)), [cars]);
-  const car = cars.find((c) => c.vin === selected) ?? cars[cars.length - 1];
-  const odometer = car ? (car.vin === current && currentKm >= 0 ? currentKm : latestOdometer(car.vin)) : -1;
+  const car = cars.find((c) => carKey(c) === selected) ?? cars[cars.length - 1];
+  const selectedKey = car ? carKey(car) : "";
+  const odometer = car ? (selectedKey === current && currentKm >= 0 ? currentKm : latestOdometer(selectedKey)) : -1;
 
   const exportGarage = async () => {
     try {
@@ -117,18 +122,29 @@ export default function GaragePage() {
       danger: true,
     });
     if (!ok) return;
-    const vin = car.vin;
+    const id = carKey(car);
     setSelected("");
-    removeCar(vin);
+    removeCar(id);
   };
 
   const meta: string[] = [];
   if (car) {
     if (car.description) meta.push(car.description);
-    meta.push(tr("VIN %1", car.vin));
+    meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne VIN"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
   }
-  const isCurrent = !!car && car.vin === current;
+  const isCurrent = !!car && selectedKey === current;
+  const currentAdapter = connected && route?.kind && route?.device ? { kind: route.kind, device: route.device } : null;
+  const isDedicatedHere =
+    !!car &&
+    !!currentAdapter &&
+    (car.dedicatedAdapters ?? []).some((a) => a.kind === currentAdapter.kind && a.device === currentAdapter.device);
+
+  const linkConnected = () => {
+    if (!car) return;
+    if (lastFingerprint) updateCarFingerprint(selectedKey, lastFingerprint);
+    selectGarageCar(selectedKey);
+  };
 
   return (
     <Page>
@@ -140,6 +156,9 @@ export default function GaragePage() {
         )}
         actions={
           <>
+            <Button icon="car" onClick={() => setAdding(true)}>
+              {tr("Auto anlegen")}
+            </Button>
             <Button variant="ghost" icon="download" onClick={() => void exportGarage()}>
               {tr("Garage sichern")}
             </Button>
@@ -172,9 +191,10 @@ export default function GaragePage() {
       {car ? (
         <div className="garage-columns">
           <div className="garage-list">
-            {sorted.map((c) => (
-              <CarCard key={c.vin} car={c} selected={c.vin === car.vin} current={c.vin === current} onClick={() => setSelected(c.vin)} />
-            ))}
+            {sorted.map((c) => {
+              const k = carKey(c);
+              return <CarCard key={k} car={c} selected={k === selectedKey} current={k === current} onClick={() => setSelected(k)} />;
+            })}
           </div>
 
           <Card className="garage-detail">
@@ -184,13 +204,18 @@ export default function GaragePage() {
                 <h2 className="page-title selectable">{car.name || tr("Unbekanntes Fahrzeug")}</h2>
                 <div className="subtle selectable">{meta.join(" · ")}</div>
                 <div className="row wrap-row garage-actions">
+                  {connected && !isCurrent && !sessionCarId ? (
+                    <Button variant="primary" icon="plug" onClick={linkConnected}>
+                      {tr("Verbundenes Auto zuordnen")}
+                    </Button>
+                  ) : null}
                   <Button icon="file" disabled={!isCurrent} title={isCurrent ? undefined : tr("Der Bericht braucht das verbundene Auto.")} onClick={openReport}>
                     {tr("Prüfbericht")}
                   </Button>
                   <Button
                     icon="printer"
                     title={tr("Prüfungen, Wartung, Fahrten und Tankbuch, auch ohne verbundenes Auto")}
-                    onClick={() => openGarageReport(car.vin)}
+                    onClick={() => openGarageReport(selectedKey)}
                   >
                     {tr("Akte als PDF")}
                   </Button>
@@ -198,6 +223,35 @@ export default function GaragePage() {
                     {tr("Entfernen")}
                   </Button>
                 </div>
+                {currentAdapter ? (
+                  <div className="garage-actions">
+                    <Check
+                      checked={isDedicatedHere}
+                      onChange={(on) =>
+                        on ? setDedicatedAdapter(selectedKey, currentAdapter) : removeDedicatedAdapter(selectedKey, currentAdapter)
+                      }
+                    >
+                      {tr("Fester Adapter für dieses Fahrzeug")}
+                    </Check>
+                  </div>
+                ) : null}
+                {(car.dedicatedAdapters ?? []).length > 0 ? (
+                  <div className="row wrap-row small subtle garage-actions">
+                    <span>{tr("Feste Adapter")}:</span>
+                    {(car.dedicatedAdapters ?? []).map((a) => (
+                      <Button
+                        key={a.kind + ":" + a.device}
+                        small
+                        variant="ghost"
+                        icon="x"
+                        title={tr("Adapter-Zuordnung entfernen")}
+                        onClick={() => removeDedicatedAdapter(selectedKey, a)}
+                      >
+                        {a.kind}:{a.device}
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </div>
 
@@ -219,7 +273,7 @@ export default function GaragePage() {
             {tab === 2 ? <TripsTab car={car} /> : null}
             {tab === 3 ? <FuelTab car={car} odometer={odometer} /> : null}
             {tab === 4 ? <NoteTab car={car} /> : null}
-            {tab === 5 ? <ScansTab key={car.vin} car={car} /> : null}
+            {tab === 5 ? <ScansTab key={selectedKey} car={car} /> : null}
             {tab === 6 ? <LimitsTab car={car} /> : null}
           </Card>
         </div>
@@ -228,12 +282,24 @@ export default function GaragePage() {
           <EmptyState icon="garage" title={tr("Die Garage ist noch leer")}>
             <div className="subtle garage-empty-text">
               {tr(
-                "Sobald ein Auto verbunden ist und seine Fahrgestellnummer verrät, steht es hier. Ältere Autos ohne VIN im Steuergerät lassen sich leider nicht wiedererkennen.",
+                "Sobald ein Auto verbunden ist, erscheint es hier. Fahrzeuge ohne Fahrgestellnummer kannst du auch von Hand anlegen.",
               )}
             </div>
+            <Button variant="primary" icon="car" onClick={() => setAdding(true)}>
+              {tr("Auto ohne VIN anlegen")}
+            </Button>
           </EmptyState>
         </Card>
       )}
+      {adding ? (
+        <ManualCarDialog
+          onClose={() => setAdding(false)}
+          onCreated={(id) => {
+            setSelected(id);
+            setAdding(false);
+          }}
+        />
+      ) : null}
     </Page>
   );
 }

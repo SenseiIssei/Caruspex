@@ -1,0 +1,89 @@
+// garage-manual-car-id: connect-time vehicle identification decision flow.
+//
+// Generated from FLOW in app/src-tauri/src/worker/identify.rs.
+// Do not edit by hand: FLOW drives both run_identification_flow() and
+// render_dot(&FLOW), and a unit test verifies byte-for-byte equality.
+// Render: dot -Tsvg docs/vehicle-identification-flow.dot -o flow.svg
+
+digraph vehicle_identification_flow {
+  rankdir=TB;
+  node [shape=box, fontname="sans-serif", fontsize=10];
+  edge [fontname="sans-serif", fontsize=9];
+
+  // ---- Start: what every connect already knows ----
+  start_connected [step_id="Start", category="start", shape=oval, label="Connected\nadapter key (route.kind + route.device),\nprotocol (ATDPN, route.protocol),\nsupported PIDs 0100..01C0 (queried once at Start)"];
+
+  // ---- Dedicated adapter: strong signal, never overrides the car ----
+  check_dedicated_adapter [step_id="CheckDedicatedAdapter", category="gate", shape=diamond, label="Adapter bound as\nDedicated to car X?"];
+  check_dedicated_agreement [step_id="CheckDedicatedAgreement", category="gate", shape=diamond, label="Cheap checks agree with X?\n0902 VIN (or CAN 22 F190 if 0902 empty),\nprotocol, supported-PID bitmaps\n(only fields stored for X are compared)"];
+  select_dedicated [step_id="SelectDedicated", category="concrete", style=filled, fillcolor="#c8e6c9", label="CONCRETE: select car X\nskip remaining ID probes"];
+  flag_adapter_mismatch [step_id="FlagAdapterMismatch", category="prompt", style=filled, fillcolor="#ffe0b2", label="Flag: dedicated adapter looks moved\nvehicle checks win, adapter does not override\ncontinue normal identification"];
+
+  // ---- Concrete: one physical vehicle ----
+  probe_obd_vin [step_id="ProbeObdVin", category="concrete", label="Standard VIN\n0902; ENET/DoIP network VIN; Tesla 0x405;\nJ1939 0xFEEC (truck path)"];
+  check_obd_vin [step_id="CheckObdVin", category="gate", shape=diamond, label="VIN?"];
+  select_obd_vin [step_id="SelectObdVin", category="concrete", style=filled, fillcolor="#c8e6c9", label="CONCRETE: match Garage by detected VIN\nor create car with a new id"];
+  check_uds_bus [step_id="CheckUdsBus", category="gate", shape=diamond, label="CAN bus (UDS possible)?"];
+  probe_uds_vin [step_id="ProbeUdsVin", category="skip_if_hit", label="SKIP-IF-HIT: UDS VIN 22 F190\n(engine 7E0 first)"];
+  check_uds_vin [step_id="CheckUdsVin", category="gate", shape=diamond, label="UDS VIN?"];
+  select_uds_vin [step_id="SelectUdsVin", category="concrete", style=filled, fillcolor="#c8e6c9", label="CONCRETE: match Garage by detected VIN\nor create car with a new id"];
+  probe_ecu_serial [step_id="ProbeEcuSerial", category="skip_if_hit", label="SKIP-IF-HIT: ECU serial 22 F18C\n(CAN/UDS only)"];
+  check_ecu_serial [step_id="CheckEcuSerial", category="gate", shape=diamond, label="Serial?"];
+  select_ecu_serial [step_id="SelectEcuSerial", category="concrete", style=filled, fillcolor="#c8e6c9", label="CONCRETE: match Garage by saved serial\nor prompt Create / Link"];
+
+  // ---- Model-build fingerprint ----
+  probe_mode09_support [step_id="ProbeMode09Support", category="gate", shape=diamond, label="Mode 09 supported?\nask 0900 once;\nno answer = not supported"];
+  probe_calid_cvn [step_id="ProbeCalidCvn", category="skip_if_hit", label="SKIP-IF-HIT: 0904 CALID + 0906 CVN\n(each only if 0900 lists it)"];
+  check_calid_cvn [step_id="CheckCalidCvn", category="gate", shape=diamond, label="CALID/CVN answered?"];
+  check_oem_ecu_id_source [step_id="CheckOemEcuIdSource", category="gate", shape=diamond, label="Build-ID source for this bus?\nCAN/UDS: 22 F187/F189/F191\nKWP2000 K-line: 1A\nknown read-only OEM Mode 22 ID\nnone: skip"];
+  probe_oem_ecu_ids [step_id="ProbeOemEcuIds", category="skip_if_hit", label="SKIP-IF-HIT: UDS/KWP/OEM build ID\n(only if CALID/CVN was empty)"];
+  check_oem_ecu_ids [step_id="CheckOemEcuIds", category="gate", shape=diamond, label="Build ID answered?"];
+  probe_composite_fingerprint [step_id="ProbeCompositeFingerprint", category="narrow", style=filled, fillcolor="#fff9c4", label="NARROW: composite fingerprint\nsupported-PID bitmaps 0100..01C0 (queried at Start)\nresponding ECU addresses (from replies already seen)\n0101 static supported-monitor bits + 0113/011D O2 layout\nprotocol ATDPN (already fetched)\n011C OBD standard + 0151 fuel type\n090A ECU name only if 0900 lists it\nEach 01xx read only if its bit is set in 0100..01C0"];
+
+  // ---- Garage matching ----
+  match_garage [step_id="MatchGarage", category="narrow", shape=diamond, label="NARROW: compare fingerprint\nwith saved Garage cars\n(only fields both sides have; any differing field = no match;\nweak-only matches require confirmation)"];
+  prompt_new_or_link [step_id="PromptNewOrLink", category="prompt", style=filled, fillcolor="#bbdefb", label="0 matches: prompt\nCreate new car (no VIN needed) /\nLink to existing car / Not now\n+ Dedicated adapter toggle"];
+  check_single_match_adapter [step_id="CheckSingleMatchAdapter", category="gate", shape=diamond, label="1 match:\nadapter Dedicated to a\nDIFFERENT car?"];
+  select_match [step_id="SelectMatch", category="narrow", style=filled, fillcolor="#c8e6c9", label="Select matched Garage car\nsave newly learned ID fields"];
+  confirm_adapter_moved [step_id="ConfirmAdapterMoved", category="prompt", style=filled, fillcolor="#ffe0b2", label="Prompt: confirm matched car\nor update the adapter binding"];
+  check_tie_adapter [step_id="CheckTieAdapter", category="gate", shape=diamond, label="2+ matches:\nadapter Dedicated to\none of them?"];
+  select_tie_dedicated [step_id="SelectTieDedicated", category="concrete", style=filled, fillcolor="#c8e6c9", label="CONCRETE tie-break:\nselect that Garage car"];
+  prompt_pick [step_id="PromptPick", category="prompt", style=filled, fillcolor="#bbdefb", label="Roaming adapter: prompt\npick among matching cars / Add new car"];
+
+  // ---- Transitions ----
+  start_connected -> check_dedicated_adapter [outcome="Next"];
+  check_dedicated_adapter -> check_dedicated_agreement [outcome="Yes"];
+  check_dedicated_adapter -> probe_obd_vin [outcome="No", label="no / roaming"];
+  check_dedicated_agreement -> select_dedicated [outcome="Agrees", skips="ProbeEcuSerial,ProbeMode09Support,ProbeCalidCvn,ProbeOemEcuIds,ProbeCompositeFingerprint"];
+  check_dedicated_agreement -> flag_adapter_mismatch [outcome="Contradicts"];
+  flag_adapter_mismatch -> probe_obd_vin [outcome="Next"];
+  probe_obd_vin -> check_obd_vin [outcome="Next"];
+  check_obd_vin -> select_obd_vin [outcome="Answered", skips="ProbeUdsVin,ProbeEcuSerial,ProbeMode09Support,ProbeCalidCvn,ProbeOemEcuIds,ProbeCompositeFingerprint"];
+  check_obd_vin -> check_uds_bus [outcome="Empty"];
+  check_uds_bus -> probe_uds_vin [outcome="Yes", label="CAN"];
+  check_uds_bus -> probe_mode09_support [outcome="No", label="J1850 / K-line:\nskip 22 F190, 22 F18C", skips="ProbeUdsVin,ProbeEcuSerial"];
+  probe_uds_vin -> check_uds_vin [outcome="Next"];
+  check_uds_vin -> select_uds_vin [outcome="Answered", skips="ProbeEcuSerial,ProbeMode09Support,ProbeCalidCvn,ProbeOemEcuIds,ProbeCompositeFingerprint"];
+  check_uds_vin -> probe_ecu_serial [outcome="Empty"];
+  probe_ecu_serial -> check_ecu_serial [outcome="Next"];
+  check_ecu_serial -> select_ecu_serial [outcome="Answered", skips="ProbeMode09Support,ProbeCalidCvn,ProbeOemEcuIds,ProbeCompositeFingerprint"];
+  check_ecu_serial -> probe_mode09_support [outcome="Empty"];
+  probe_mode09_support -> probe_calid_cvn [outcome="Yes", label="0900 lists 04/06"];
+  probe_mode09_support -> check_oem_ecu_id_source [outcome="No", label="skip 0904, 0906, 090A", skips="ProbeCalidCvn"];
+  probe_calid_cvn -> check_calid_cvn [outcome="Next"];
+  check_calid_cvn -> match_garage [outcome="Answered", label="CALID/CVN: skip build ID and extra reads", skips="ProbeOemEcuIds,ProbeCompositeFingerprint"];
+  check_calid_cvn -> check_oem_ecu_id_source [outcome="Empty"];
+  check_oem_ecu_id_source -> probe_oem_ecu_ids [outcome="Yes"];
+  check_oem_ecu_id_source -> probe_composite_fingerprint [outcome="No", skips="ProbeOemEcuIds"];
+  probe_oem_ecu_ids -> check_oem_ecu_ids [outcome="Next"];
+  check_oem_ecu_ids -> match_garage [outcome="Answered", label="build ID: skip extra reads", skips="ProbeCompositeFingerprint"];
+  check_oem_ecu_ids -> probe_composite_fingerprint [outcome="Empty"];
+  probe_composite_fingerprint -> match_garage [outcome="Next"];
+  match_garage -> prompt_new_or_link [outcome="NoMatch", label="0 matches"];
+  match_garage -> check_single_match_adapter [outcome="OneMatch", label="1 match"];
+  match_garage -> check_tie_adapter [outcome="Tie", label="2+ matches"];
+  check_single_match_adapter -> select_match [outcome="No"];
+  check_single_match_adapter -> confirm_adapter_moved [outcome="Yes"];
+  check_tie_adapter -> select_tie_dedicated [outcome="Yes"];
+  check_tie_adapter -> prompt_pick [outcome="No", label="roaming / unbound"];
+}

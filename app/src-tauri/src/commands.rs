@@ -1380,6 +1380,16 @@ pub fn picked_model(state: State<'_, AppState>, vin: String, model: String) {
     job(&state, Job::PickedModel { vin, model });
 }
 
+/// Hands the saved Garage fingerprints and dedicated adapter bindings to the
+/// worker so connect-time vehicle identification can run FLOW end-to-end.
+#[tauri::command]
+pub fn garage_snapshot(
+    state: State<'_, AppState>,
+    cars: Vec<crate::worker::identify::GarageSnapshotCar>,
+) {
+    job(&state, Job::GarageSnapshot { cars });
+}
+
 /// The used car check; `papers_vin` is the VIN from the papers, may be empty.
 #[tauri::command]
 pub fn run_used_car_check(state: State<'_, AppState>, papers_vin: String) {

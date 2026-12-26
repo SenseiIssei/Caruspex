@@ -96,6 +96,7 @@ export default function EcuPage() {
   const connected = useSession((s) => s.connected);
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const vin = useSession((s) => s.vin);
+  const carId = useSession((s) => s.carId || s.vin);
   const stnBuses = useSession((s) => s.stnBuses);
   const leftOut = useSession((s) => s.udsLeftOut);
 
@@ -227,11 +228,11 @@ export default function EcuPage() {
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
     if (!cancelled) {
       const units = [...found.current.values()].map(scanUnit);
-      const news = scanNews(findCar(vin)?.scans ?? [], units);
+      const news = scanNews(findCar(carId)?.scans ?? [], units);
       if (news) {
         text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(news.when), news.added, news.gone)}`;
       }
-      addScan(vin, units);
+      addScan(carId, units);
     }
     found.current.clear();
     setStatus(text);

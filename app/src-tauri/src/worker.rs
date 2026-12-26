@@ -38,6 +38,7 @@ mod connect;
 mod convert;
 mod faults;
 mod health;
+pub(crate) mod identify;
 mod kkl;
 pub(crate) mod kkl_test;
 mod link;
@@ -167,6 +168,10 @@ pub enum Job {
     PickedModel {
         vin: String,
         model: String,
+    },
+    /// Saved Garage fingerprints & dedicated adapter bindings for connect-time identification.
+    GarageSnapshot {
+        cars: Vec<identify::GarageSnapshotCar>,
     },
     ProbeAdapter,
     BruteForceClear(i32),
@@ -416,6 +421,7 @@ pub struct Worker {
     /// The model the owner picked for a car whose VIN fits several: its VIN
     /// and "brand|model|generation", from the garage of the interface.
     picked_model: Option<(String, String)>,
+    garage_snapshot: Vec<identify::GarageSnapshotCar>,
     /// The car was asked for its VIN on this connection. One that has none
     /// to give (older cars) is not asked again with every read of its codes.
     vin_asked: bool,
@@ -575,6 +581,7 @@ impl Worker {
             built_by_another: false,
             car_vin: String::new(),
             picked_model: None,
+            garage_snapshot: Vec::new(),
             vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
@@ -1052,6 +1059,7 @@ impl Worker {
             Job::CheckRepairs(codes) => self.check_repairs(&codes),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
             Job::PickedModel { vin, model } => self.picked_model = Some((vin, model)),
+            Job::GarageSnapshot { cars } => self.garage_snapshot = cars,
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),
             Job::BruteForceClear(attempts) => self.brute_force_clear(attempts),

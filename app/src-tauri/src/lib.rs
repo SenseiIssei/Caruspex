@@ -520,6 +520,7 @@ pub fn run() {
             commands::picked_model,
             commands::ai_state,
             commands::ai_switch,
+            commands::garage_snapshot,
             commands::run_used_car_check,
             commands::probe_adapter,
             commands::bruteforce_clear,

@@ -55,9 +55,10 @@ export default function BoardPage() {
   const connected = useSession((s) => s.connected);
   const truck = useSession((s) => s.j1939);
   const vin = useSession((s) => s.vin);
+  const carId = useSession((s) => s.carId || s.vin);
   const supported = useSession((s) => s.supportedPids);
 
-  const [made, save] = useBoards(vin);
+  const [made, save] = useBoards(carId);
   const first = useMemo(() => [firstBoard(supported)], [supported]);
   const boards = made.length > 0 ? made : first;
   const [open, setOpen] = useState(0);

@@ -2,10 +2,11 @@
 import { useId, useMemo, useState, type ReactNode } from "react";
 import type { GarageService } from "../../api";
 import { Modal } from "../../components/Modal";
-import { Button, Check, FieldLabel, NumberInput, Select, TextInput } from "../../components/ui";
+import { Button, Check, FieldLabel, Note, NumberInput, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { fromShown, MAX_PRICE, priceFromShown, priceToShown, priceUnit, shownUnit, toShown, usualPrice } from "../../lib/units";
-import { addFuel, isoDate, markServiceDone, serviceTemplates, setService } from "../../state/garage";
+import { addFuel, carKey, createManualCar, isoDate, markServiceDone, serviceTemplates, setDedicatedAdapter, setService, updateCarFingerprint, useGarage } from "../../state/garage";
+import { dismissIdPrompt, selectGarageCar, useSession } from "../../state/session";
 import { cancelText } from "./shared";
 
 const tr = translator("caruspex::GaragePage");
@@ -207,6 +208,173 @@ export function FuelDialog({ vin, odometer, onClose }: { vin: string; odometer: 
             {tr("voll getankt")}
           </Check>
         </div>
+      </div>
+    </Modal>
+  );
+}
+
+const NEW_CAR_SENTINEL = "__new__";
+
+// Create a garage car without a VIN.
+export function ManualCarDialog({ onClose, onCreated }: { onClose: () => void; onCreated: (id: string) => void }) {
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [vin, setVin] = useState("");
+
+  const accept = () => {
+    if (!name.trim()) return;
+    const id = createManualCar(name, description, undefined, undefined, vin);
+    onCreated(id);
+    onClose();
+  };
+
+  return (
+    <Modal
+      small
+      icon="car"
+      title={tr("Auto ohne VIN anlegen")}
+      onClose={onClose}
+      footer={<DialogFooter onOk={accept} onCancel={onClose} okDisabled={!name.trim()} />}
+    >
+      <div className="form garage-form">
+        <FormRow label={tr("Name")}>
+          <TextInput value={name} onChange={setName} autoFocus />
+        </FormRow>
+        <FormRow label={tr("Beschreibung")}>
+          <TextInput value={description} onChange={setDescription} />
+        </FormRow>
+        <FormRow label={tr("VIN (optional)")}>
+          <TextInput value={vin} onChange={setVin} />
+        </FormRow>
+      </div>
+    </Modal>
+  );
+}
+
+// Connect-time vehicle identification prompt driven by session.pendingIdPrompt.
+export function VehicleIdPromptHost() {
+  const prompt = useSession((s) => s.pendingIdPrompt);
+  const cars = useGarage((s) => s.cars);
+  const [choice, setChoice] = useState("");
+  const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [dedicated, setDedicated] = useState(false);
+
+  const orderedCars = useMemo(() => {
+    if (!prompt) return cars;
+    const cand = new Set(prompt.candidates);
+    return [...cars].sort((a, b) => {
+      const ka = carKey(a);
+      const kb = carKey(b);
+      const ca = ka === prompt.carId ? 0 : cand.has(ka) ? 1 : 2;
+      const cb = kb === prompt.carId ? 0 : cand.has(kb) ? 1 : 2;
+      return ca - cb;
+    });
+  }, [cars, prompt]);
+
+  if (!prompt) return null;
+
+  const defaultChoice =
+    prompt.outcome === "confirmMovedAdapter" && prompt.carId
+      ? prompt.carId
+      : prompt.outcome === "chooseAmong" && orderedCars[0]
+        ? carKey(orderedCars[0])
+        : NEW_CAR_SENTINEL;
+  const activeChoice = choice || defaultChoice;
+  const creatingNew = activeChoice === NEW_CAR_SENTINEL;
+
+  const resetAndClose = () => {
+    setChoice("");
+    setName("");
+    setDescription("");
+    setDedicated(false);
+    dismissIdPrompt();
+  };
+
+  const accept = () => {
+    let targetId = activeChoice;
+    if (creatingNew) {
+      if (!name.trim()) return;
+      targetId = createManualCar(name, description, prompt.fingerprint);
+    } else {
+      updateCarFingerprint(targetId, prompt.fingerprint);
+    }
+    if (dedicated && prompt.adapter) {
+      setDedicatedAdapter(targetId, prompt.adapter);
+    }
+    selectGarageCar(targetId);
+    setChoice("");
+    setName("");
+    setDescription("");
+    setDedicated(false);
+  };
+
+  const title =
+    prompt.outcome === "confirmMovedAdapter"
+      ? tr("Fester Adapter in anderem Fahrzeug?")
+      : prompt.outcome === "chooseAmong"
+        ? tr("Welches Fahrzeug ist verbunden?")
+        : tr("Fahrzeug zuordnen");
+
+  const intro =
+    prompt.outcome === "confirmMovedAdapter"
+      ? tr("Dieser feste Adapter gehört zu einem anderen Fahrzeug, aber die Daten passen zu einem gespeicherten Auto. Bestätige die Zuordnung.")
+      : prompt.outcome === "chooseAmong"
+        ? tr("Mehrere Fahrzeuge in deiner Garage passen zu diesem Anschluss. Wähle das passende aus oder lege ein neues an.")
+        : tr("Dieses Auto liefert keine Fahrgestellnummer. Ordne es einem Fahrzeug in deiner Garage zu oder lege ein neues an.");
+
+  const options = [
+    ...orderedCars.map((c) => ({
+      value: carKey(c),
+      label: c.name || c.vin || tr("Unbekanntes Fahrzeug"),
+    })),
+    { value: NEW_CAR_SENTINEL, label: tr("Neues Fahrzeug anlegen") },
+  ];
+
+  return (
+    <Modal
+      small
+      icon={prompt.adapterMismatch ? "alert" : "car"}
+      title={title}
+      onClose={resetAndClose}
+      footer={
+        <>
+          <Button onClick={resetAndClose}>{tr("Später")}</Button>
+          <Button variant="primary" onClick={accept} disabled={creatingNew && !name.trim()}>
+            OK
+          </Button>
+        </>
+      }
+    >
+      <div className="stack">
+        {prompt.adapterMismatch && prompt.outcome !== "confirmMovedAdapter" ? (
+          <Note icon="alert" tone="var(--warn)">
+            {tr("Dieser feste Adapter scheint in einem anderen Fahrzeug zu stecken.")}
+          </Note>
+        ) : null}
+        <p className="subtle">{intro}</p>
+        <div className="form garage-form">
+          <FormRow label={tr("Fahrzeug")}>
+            <Select value={activeChoice} options={options} onChange={setChoice} />
+          </FormRow>
+          {creatingNew ? (
+            <>
+              <FormRow label={tr("Name")}>
+                <TextInput value={name} onChange={setName} autoFocus />
+              </FormRow>
+              <FormRow label={tr("Beschreibung")}>
+                <TextInput value={description} onChange={setDescription} />
+              </FormRow>
+            </>
+          ) : null}
+        </div>
+        {prompt.adapter ? (
+          <Check checked={dedicated} onChange={setDedicated}>
+            {prompt.outcome === "confirmMovedAdapter"
+              ? tr("Feste Adapter-Zuordnung auf dieses Fahrzeug umstellen")
+              : tr("Dieser Adapter bleibt fest in diesem Fahrzeug")}
+          </Check>
+        ) : null}
       </div>
     </Modal>
   );

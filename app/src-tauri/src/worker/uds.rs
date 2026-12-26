@@ -77,16 +77,24 @@ impl Worker {
             vin = self.network_vin.clone();
         }
         if !vin.trim().is_empty() {
-            let info = decode_vin(&vin, 0);
-            let brand = brand_for_codes(&info.brand, &info.brand_candidates);
-            self.car_family = Some(brand_family(brand));
-            self.built_by_another = match_vin(&info)
-                .generation
-                .is_some_and(|g| code_brand(g).is_empty());
-            self.never_over_can |= vin_never_over_can(&vin);
-            self.car_vin.clone_from(&vin);
+            self.apply_car_vin(&vin);
         }
         vin
+    }
+
+    pub(super) fn apply_car_vin(&mut self, vin: &str) {
+        if vin.trim().is_empty() {
+            return;
+        }
+        self.vin_asked = true;
+        let info = decode_vin(vin, 0);
+        let brand = brand_for_codes(&info.brand, &info.brand_candidates);
+        self.car_family = Some(brand_family(brand));
+        self.built_by_another = match_vin(&info)
+            .generation
+            .is_some_and(|g| code_brand(g).is_empty());
+        self.never_over_can |= vin_never_over_can(vin);
+        self.car_vin = vin.to_string();
     }
 
     /// The model the owner picked for the car with this VIN, "" without one.

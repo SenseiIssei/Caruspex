@@ -17,7 +17,10 @@ import type {
   ReportFinding,
   StatusRow,
   UdsEcuRow,
+  AdapterKey,
+  CarFingerprint,
   VehicleGenerationInfo,
+  VehicleIdentifiedEvent,
 } from "../api";
 import { DEFAULT_SETTINGS } from "../api";
 import { confirm } from "../components/Modal";
@@ -30,7 +33,7 @@ import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, addLimits, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setModel, touchCar } from "./garage";
+import { addCheck, addLimits, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
 
@@ -72,10 +75,18 @@ export interface SessionState {
   // The extra CAN buses the OBDLink of this connection can switch to:
   // "ms" (Ford MS-CAN), "sw" (GM single wire CAN). Empty for an ELM327.
   stnBuses: string[];
-  // The way the connection went, remembered in the garage with the VIN.
+  // The way the connection went, remembered in the garage with the car id.
   route: ConnectRoute | null;
   connectedAt: string;
+  // Stable key of the selected Garage car (equals vin for VIN cars, or a
+  // generated id for cars without a VIN).
+  carId: string;
   vin: string;
+  // Connect-time identification prompt when a VIN-less car is unmatched, tied,
+  // or its Dedicated adapter contradicts the connected vehicle.
+  pendingIdPrompt: VehicleIdentifiedEvent | null;
+  lastFingerprint: CarFingerprint | null;
+  adapterMismatch: boolean;
   identity: IdentifiedVehicle | null;
   haveFaults: boolean;
   faults: FaultRow[];
@@ -131,7 +142,11 @@ const initial: SessionState = {
   stnBuses: [],
   route: null,
   connectedAt: "",
+  carId: "",
   vin: "",
+  pendingIdPrompt: null,
+  lastFingerprint: null,
+  adapterMismatch: false,
   identity: null,
   haveFaults: false,
   faults: [],
@@ -274,23 +289,26 @@ export function setLink(link: Link, text: string): void {
 // The last full health check. A lost link ends it on the start page, but when
 // the same car is back with the same codes, the simple rating of the start
 // page does not take its place in the garage.
-let fullCheck: { vin: string; score: number; codes: string; at: number } | null = null;
+let fullCheck: { carId: string; score: number; codes: string; at: number } | null = null;
 
 const codesNow = () => session.get().faults.map((f) => f.code).sort().join();
+const activeCarId = (s = session.get()): string => s.carId || s.vin;
 
 function scoreForGarage(): number {
-  const { vin, score } = session.get();
+  const s = session.get();
+  const carId = activeCarId(s);
   const full = fullCheck;
-  if (!full || full.vin !== vin || full.codes !== codesNow() || Date.now() - full.at > 15 * 60_000) return score;
+  if (!full || full.carId !== carId || full.codes !== codesNow() || Date.now() - full.at > 15 * 60_000) return s.score;
   return full.score;
 }
 
-// Stores the current check in the garage, once VIN and faults are known.
+// Stores the current check in the garage, once the car and faults are known.
 export function recordCheck(): void {
   const s = session.get();
-  if (!s.vin || !s.haveFaults) return;
-  noteReturned(s.vin, s.faults);
-  addCheck(s.vin, {
+  const carId = activeCarId(s);
+  if (!carId || !s.haveFaults) return;
+  noteReturned(carId, s.faults);
+  addCheck(carId, {
     when: isoNow(),
     score: scoreForGarage(),
     mil: s.status?.mil ?? false,
@@ -303,13 +321,13 @@ export function recordCheck(): void {
 
 // Due and nearly due service items of the connected car: badge and toast.
 export function remindServices(withToast: boolean): void {
-  const vin = session.get().vin;
-  const car = vin ? findCar(vin) : undefined;
+  const carId = activeCarId();
+  const car = carId ? findCar(carId) : undefined;
   if (!car) {
     session.set({ servicesDue: 0 });
     return;
   }
-  const km = live.has(0xa6) ? liveValue(0xa6) : latestOdometer(vin);
+  const km = live.has(0xa6) ? liveValue(0xa6) : latestOdometer(carId);
   const lines: string[] = [];
   for (const st of serviceStatus(car, km)) {
     if (st.state === "due" || st.state === "soon") lines.push(`${st.service.title}: ${st.text}`);
@@ -348,7 +366,11 @@ function resetVehicle(): Partial<SessionState> {
     stnBuses: [],
     route: null,
     connectedAt: "",
+    carId: "",
     vin: "",
+    pendingIdPrompt: null,
+    lastFingerprint: null,
+    adapterMismatch: false,
     identity: null,
     haveFaults: false,
     faults: [],
@@ -392,7 +414,9 @@ async function onVin(vin: string): Promise<void> {
   void sayAlarmNotice(car.codeBrand || car.brand);
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
-  rememberConnection(vin, session.get().route, session.get().adapter);
+  const savedCar = findCar(vin);
+  if (savedCar && session.get().vin === vin) session.set({ carId: carKey(savedCar) });
+  rememberConnection(savedCar ? carKey(savedCar) : vin, session.get().route, session.get().adapter);
   setTimeout(() => remindServices(true), 1500);
   recordCheck();
 }
@@ -409,23 +433,49 @@ export async function chooseModel(g: VehicleGenerationInfo): Promise<void> {
   tellModel(vin, modelKey(g));
 }
 
-// The VIN of the car a lost connection belonged to, null without a break.
-let vinBefore: string | null = null;
+// The car id a lost connection belonged to, null without a break.
+let carBefore: string | null = null;
 
-// The first word on the VIN after a break. Only the same VIN keeps the new
+// The first word on the car after a break. Only the same car keeps the new
 // codes: the adapter may sit in another car by now.
-function afterBreak(raw: string): void {
-  if (vinBefore === null) return;
-  const vin = raw.trim().toUpperCase();
-  if (!vin || vin !== vinBefore) session.set({ newFaults: [] });
-  vinBefore = null;
+function afterBreak(carId: string): void {
+  if (carBefore === null) return;
+  const clean = carId.trim();
+  if (!clean || clean !== carBefore) session.set({ newFaults: [] });
+  carBefore = null;
 }
 
 function setVin(raw: string): void {
   const clean = raw.trim().toUpperCase();
   if (!clean || clean === session.get().vin) return;
-  session.set({ vin: clean });
+  const known = findCar(clean);
+  session.set({ vin: clean, carId: known ? carKey(known) : "", pendingIdPrompt: null });
   void onVin(clean);
+}
+
+// Selects a Garage car (typically one without a VIN) for the active session,
+// saves newly observed fingerprint fields, and optionally binds the adapter.
+export function selectGarageCar(
+  id: string,
+  fingerprint?: CarFingerprint,
+  dedicatedAdapter?: AdapterKey,
+): void {
+  if (!id) return;
+  afterBreak(id);
+  const car = findCar(id);
+  session.set({ carId: id, pendingIdPrompt: null });
+  if (fingerprint) updateCarFingerprint(id, fingerprint);
+  if (dedicatedAdapter && dedicatedAdapter.kind && dedicatedAdapter.device) {
+    setDedicatedAdapter(id, dedicatedAdapter);
+  }
+  rememberConnection(id, session.get().route, session.get().adapter);
+  if (car?.name) toast(t(MW, "Erkannt: %1", car.name), "success");
+  setTimeout(() => remindServices(true), 1500);
+  recordCheck();
+}
+
+export function dismissIdPrompt(): void {
+  session.set({ pendingIdPrompt: null });
 }
 
 let started = false;
@@ -467,7 +517,7 @@ export function startSession(): void {
 
   on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
-    if (!again) vinBefore = null;
+    if (!again) carBefore = null;
     session.set({
       ...resetVehicle(),
       // Back by itself: what came up on this drive still counts.
@@ -498,8 +548,10 @@ export function startSession(): void {
   });
 
   on("closed", ({ lost, reconnecting }) => {
-    const { newFaults, vin } = session.get();
-    vinBefore = lost ? vin || vinBefore || "" : null;
+    const s = session.get();
+    const carId = activeCarId(s);
+    const { newFaults } = s;
+    carBefore = lost ? carId || carBefore || "" : null;
     const retrying = Boolean(lost && reconnecting);
     session.set({
       ...resetVehicle(),
@@ -539,8 +591,9 @@ export function startSession(): void {
 
   // The list still shows what stood in the memory; the new one follows.
   on("memory_cleared", () => {
-    const { vin, faults } = session.get();
-    if (vin) noteCleared(vin, faults);
+    const { faults } = session.get();
+    const carId = activeCarId();
+    if (carId) noteCleared(carId, faults);
   });
 
   on("new_faults", ({ rows, before }) => {
@@ -563,9 +616,32 @@ export function startSession(): void {
   });
 
   on("vehicle_info", ({ vin, freezeCode, freezeRows }) => {
-    afterBreak(vin);
+    const clean = vin.trim().toUpperCase();
+    const known = findCar(clean);
+    afterBreak(known ? carKey(known) : clean);
     session.set({ freezeCode, freezeRows });
     setVin(vin);
+  });
+
+  on("vehicle_identified", (ev) => {
+    session.set({ adapterMismatch: ev.adapterMismatch, lastFingerprint: ev.fingerprint });
+    if (ev.outcome === "selected") {
+      const matched = ev.carId ? findCar(ev.carId) : undefined;
+      if (matched && carKey(matched) === ev.carId) {
+        selectGarageCar(ev.carId, ev.fingerprint);
+        if (ev.vin) session.set({ vin: ev.vin.trim().toUpperCase() });
+      } else if (ev.vin) {
+        setVin(ev.vin);
+        const created = findCar(ev.vin);
+        if (ev.fingerprint && created) updateCarFingerprint(carKey(created), ev.fingerprint);
+      } else if (ev.carId) {
+        selectGarageCar(ev.carId, ev.fingerprint);
+      }
+      return;
+    }
+    // Unmatched, tied, or moved dedicated adapter: do not write to any car
+    // until the owner decides.
+    session.set({ pendingIdPrompt: ev });
   });
 
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));
@@ -577,8 +653,8 @@ export function startSession(): void {
 
   on("monitor_results", ({ rows }) => {
     session.set({ monitors: rows });
-    const { vin } = session.get();
-    if (vin) addLimits(vin, rows);
+    const carId = activeCarId();
+    if (carId) addLimits(carId, rows);
   });
   // A scan of another bus (MS-CAN, SW-CAN of an OBDLink) keeps the units
   // found on the others for the X-ray view.
@@ -608,8 +684,8 @@ export function startSession(): void {
     if (!rows.some((row) => row.pid === 0xa6)) return;
     // The odometer often arrives after the faults: store it with the check
     // of this session (it replaces the one from a minute ago).
-    const vin = session.get().vin;
-    const car = vin ? findCar(vin) : undefined;
+    const carId = activeCarId();
+    const car = carId ? findCar(carId) : undefined;
     const last = car?.checks[car.checks.length - 1];
     if (last && last.odometerKm < 0 && Date.now() - new Date(last.when).getTime() < 15 * 60 * 1000) recordCheck();
   });
@@ -638,7 +714,7 @@ export function startSession(): void {
       return;
     }
     session.set({ healthFindings: row.findings });
-    fullCheck = { vin: session.get().vin, score: row.score, codes: codesNow(), at: Date.now() };
+    fullCheck = { carId: activeCarId(), score: row.score, codes: codesNow(), at: Date.now() };
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");
     emitApp("dashboard:health", { score: row.score, caption: gradeCaption(row.grade as Grade), findings: row.findings });
   });
