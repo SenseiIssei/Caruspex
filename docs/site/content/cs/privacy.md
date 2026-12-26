@@ -9,7 +9,7 @@ Všechno zůstává ve vašem počítači:
 | Co | Kdy | Kde |
 |---|---|---|
 | Nastavení | vždy | složka nastavení vašeho systému (ukáže ji tlačítko **Otevřít umístění úložiště** v nastavení) |
-| Garáž: VIN, auto, kontroly, stavy tachometru, posledních deset skenů všech řídicích jednotek (čísla dílů, verze softwaru, chybové kódy), posledních dvacet výsledků testů součástí (režim 06), poslední fungující připojení | po připojení auta | vedle nastavení, ve složce dat Caruspexu |
+| Garáž: VIN, auto, kontroly, stavy tachometru, posledních deset skenů všech řídicích jednotek (čísla dílů, verze softwaru, chybové kódy), posledních dvacet výsledků testů součástí (režim 06), poslední fungující připojení, podle čeho se rozeznají auta bez VIN (sériové číslo a software řídicích jednotek), adaptéry přiřazené k autu | po připojení auta | vedle nastavení, ve složce dat Caruspexu |
 | Co Caruspex zapsal do auta (zatím jen demo auto): čas, VIN, číslo dílu řídicí jednotky, stará a nová hodnota, chybové kódy předtím a potom | jen když necháte něco zapsat | složka `writes` vedle garáže |
 | Záznamy a soubory CSV | jen když je spustíte | tam, kam je uložíte |
 | Poslední minuty živých hodnot, nejvýše deset | při měření živých hodnot | jen v paměti, do připojení dalšího auta nebo zavření Caruspexu |
@@ -17,6 +17,7 @@ Všechno zůstává ve vašem počítači:
 | Soubor protokolu | jen pokud ho zapnete v nastavení | cesta, kterou si zvolíte |
 | Zprávy o pádu | jen když Caruspex spadne | složka `crash-reports` vedle garáže |
 | Hlášení problémů | jen když hlášení musí čekat na internet, a čísla odeslaných hlášení | složka `problem-reports` vedle garáže |
+| Vlastní živé hodnoty | jen když importujete seznam | `custom_pids.csv`, vedle nastavení |
 | Zprávy z prvního testu KKL | jen když nějakou uložíte | složka `test-reports` ve složce nastavení; VIN a číslo imobilizéru se zkracují, pokud nezaškrtnete políčko |
 
 Kterýkoli z těchto souborů můžete kdykoli smazat.

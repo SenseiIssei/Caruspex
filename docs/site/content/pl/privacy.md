@@ -9,7 +9,7 @@ Wszystko zostaje na twoim komputerze:
 | Co | Kiedy | Gdzie |
 |---|---|---|
 | Ustawienia | zawsze | folder ustawień twojego systemu (pokazuje go przycisk **Otwórz miejsce przechowywania** w ustawieniach) |
-| Garaż: VIN, auto, kontrole, stany licznika, ostatnie dziesięć skanowań wszystkich sterowników (numery części, wersje oprogramowania, kody usterek), ostatnie dwadzieścia wyników testów podzespołów (tryb 06), ostatnie działające połączenie | po podłączeniu auta | obok ustawień, w folderze danych Caruspex |
+| Garaż: VIN, auto, kontrole, stany licznika, ostatnie dziesięć skanowań wszystkich sterowników (numery części, wersje oprogramowania, kody usterek), ostatnie dwadzieścia wyników testów podzespołów (tryb 06), ostatnie działające połączenie, to, co odróżnia auta bez VIN (numer seryjny i oprogramowanie sterowników), adaptery przypisane do auta | po podłączeniu auta | obok ustawień, w folderze danych Caruspex |
 | Co Caruspex zapisał w samochodzie (na razie tylko demo): czas, VIN, numer części sterownika, stara i nowa wartość, kody usterek przed i po | tylko gdy zlecisz zapis | folder `writes` obok garażu |
 | Nagrania i pliki CSV | tylko gdy je uruchomisz | tam, gdzie je zapiszesz |
 | Ostatnie minuty wartości na żywo, najwyżej dziesięć | podczas pomiaru wartości na żywo | tylko w pamięci, do podłączenia następnego auta lub zamknięcia Caruspex |
@@ -17,6 +17,7 @@ Wszystko zostaje na twoim komputerze:
 | Plik dziennika | tylko jeśli włączysz go w ustawieniach | ścieżka, którą wybierzesz |
 | Raporty awarii | tylko jeśli Caruspex się zawiesi | folder `crash-reports` obok garażu |
 | Raporty o problemach | tylko gdy zgłoszenie musi czekać na internet, oraz numery wysłanych zgłoszeń | folder `problem-reports` obok garażu |
+| Własne wartości na żywo | tylko gdy zaimportujesz listę | `custom_pids.csv`, obok ustawień |
 | Raporty z pierwszego testu KKL | tylko gdy zapiszesz raport | folder `test-reports` w folderze ustawień; numer VIN i numer immobilizera są skracane, chyba że zaznaczysz pole |
 
 Każdy z tych plików możesz w dowolnej chwili usunąć.

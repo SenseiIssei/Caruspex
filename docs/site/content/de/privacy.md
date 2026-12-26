@@ -9,7 +9,7 @@ Alles bleibt auf dem eigenen Rechner:
 | Was | Wann | Wo |
 |---|---|---|
 | Einstellungen | immer | im Einstellungsordner des Systems (der Knopf **Ablageort öffnen** in den Einstellungen zeigt ihn) |
-| Garage: VIN, Auto, Prüfungen, Kilometerstände, die letzten zehn Suchläufe aller Steuergeräte (Teilenummern, Software-Stände, Fehlercodes), die letzten zwanzig Ergebnisse der Bauteilprüfungen (Modus 06), der letzte funktionierende Weg zum Auto | nach dem Verbinden mit einem Auto | neben den Einstellungen im Datenordner von Caruspex |
+| Garage: VIN, Auto, Prüfungen, Kilometerstände, die letzten zehn Suchläufe aller Steuergeräte (Teilenummern, Software-Stände, Fehlercodes), die letzten zwanzig Ergebnisse der Bauteilprüfungen (Modus 06), der letzte funktionierende Weg zum Auto, woran sich Autos ohne VIN unterscheiden lassen (Seriennummer und Software der Steuergeräte), Adapter, die du einem Auto zugeordnet hast | nach dem Verbinden mit einem Auto | neben den Einstellungen im Datenordner von Caruspex |
 | Was Caruspex ins Auto geschrieben hat (bisher nur beim Demo-Auto): Zeit, VIN, Teilenummer des Steuergeräts, alter und neuer Wert, Fehlercodes davor und danach | nur wenn du etwas schreiben lässt | im Ordner `writes` neben der Garage |
 | Aufnahmen und CSV-Dateien | nur, wenn man sie startet | wo man sie speichert |
 | Die letzten Minuten der Live-Werte, höchstens zehn | während man Live-Werte misst | nur im Arbeitsspeicher, bis zum nächsten Auto oder bis Caruspex geschlossen wird |
@@ -17,6 +17,7 @@ Alles bleibt auf dem eigenen Rechner:
 | Protokolldatei | nur, wenn man sie in den Einstellungen einschaltet | am gewählten Pfad |
 | Absturzberichte | nur, wenn Caruspex abstürzt | im Ordner `crash-reports` neben der Garage |
 | Problemberichte | nur, wenn eine Meldung auf Internet warten muss, dazu die Nummern der gesendeten Meldungen | im Ordner `problem-reports` neben der Garage |
+| Eigene Live-Werte | nur, wenn du eine Liste importierst | `custom_pids.csv`, neben den Einstellungen |
 | Testberichte des ersten KKL-Tests | nur, wenn man einen speichert | im Ordner `test-reports` im Einstellungsordner; FIN und Wegfahrsperrennummer werden gekürzt, außer man setzt das Häkchen |
 
 Jede dieser Dateien lässt sich jederzeit löschen.

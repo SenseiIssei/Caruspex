@@ -9,7 +9,7 @@ Semuanya tetap di komputermu:
 | Apa | Kapan | Di mana |
 |---|---|---|
 | Pengaturan | selalu | folder pengaturan sistemmu (tombol **Buka lokasi penyimpanan** di pengaturan menunjukkannya) |
-| Garasi: VIN, mobil, pemeriksaan, catatan odometer, sepuluh pemindaian terakhir semua unit kontrol (nomor suku cadang, versi perangkat lunak, kode kerusakan), dua puluh hasil terakhir uji komponen (mode 06), koneksi terakhir yang berhasil | setelah menyambungkan mobil | di sebelah pengaturan, di folder data Caruspex |
+| Garasi: VIN, mobil, pemeriksaan, catatan odometer, sepuluh pemindaian terakhir semua unit kontrol (nomor suku cadang, versi perangkat lunak, kode kerusakan), dua puluh hasil terakhir uji komponen (mode 06), koneksi terakhir yang berhasil, hal yang membedakan mobil tanpa VIN (nomor seri dan perangkat lunak unit kontrol), adaptor yang ditetapkan ke sebuah mobil | setelah menyambungkan mobil | di sebelah pengaturan, di folder data Caruspex |
 | Yang ditulis Caruspex ke mobil (untuk saat ini hanya mobil demo): waktu, VIN, nomor suku cadang unit kontrol, nilai lama dan baru, kode kerusakan sebelum dan sesudah | hanya saat Anda menjalankan penulisan | folder `writes` di samping garasi |
 | Rekaman dan file CSV | hanya kalau kamu memulainya | tempat kamu menyimpannya |
 | Menit-menit terakhir nilai langsung, paling banyak sepuluh | selama kamu mengukur nilai langsung | hanya di memori, sampai mobil berikutnya tersambung atau Caruspex ditutup |
@@ -17,6 +17,7 @@ Semuanya tetap di komputermu:
 | File log | hanya kalau kamu menyalakannya di pengaturan | jalur yang kamu pilih |
 | Laporan crash | hanya kalau Caruspex crash | folder `crash-reports` di sebelah garasi |
 | Laporan masalah | hanya kalau laporan harus menunggu internet, dan nomor laporan yang sudah dikirim | folder `problem-reports` di sebelah garasi |
+| Nilai langsung milik sendiri | hanya kalau Anda mengimpor daftar | `custom_pids.csv`, di sebelah pengaturan |
 | Laporan uji KKL pertama | hanya saat Anda menyimpannya | folder `test-reports` di folder pengaturan; VIN dan nomor imobilizer dipendekkan kecuali Anda mencentang kotaknya |
 
 Kamu bisa menghapus file-file ini kapan saja.
