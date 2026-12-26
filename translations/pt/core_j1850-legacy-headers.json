@@ -1,0 +1,6 @@
+{
+ "c-j1850-legacy-headers-1": "Um cabeçalho legado de 3 bytes (6 dígitos hexadecimais) só funciona em J1850 ou K-line, não em CAN.",
+ "c-j1850-legacy-headers-2": "O adaptador não aceita o endereço (ATSH).",
+ "c-j1850-legacy-headers-3": "O adaptador não restaura o endereço padrão (ATSH).",
+ "c-j1850-legacy-headers-4": "Este endereço de 3 bytes não é permitido no protocolo aberto."
+}

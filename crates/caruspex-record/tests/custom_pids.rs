@@ -415,8 +415,9 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
     assert_eq!(pids[0].name, "Good");
     assert_eq!(pids[1].name, "Good too");
     assert_eq!(pids[1].key, USER_KEY_BASE + 1); // keys stay dense
-    assert_eq!(errors.len(), 12);
-    for line in 3..=14 {
+    // Line 9 ("~Modifications by someone") is a Torque comment, not an error.
+    assert_eq!(errors.len(), 11);
+    for line in (3..=8).chain(10..=14) {
         let prefix = format!("Line {line}: ");
         assert!(
             errors.iter().any(|e| e.starts_with(&prefix)),
@@ -433,6 +434,56 @@ fn torque_csv_bad_lines_are_skipped_and_named() {
     let (pids, errors) = parse_torque_csv("", USER_KEY_BASE);
     assert!(pids.is_empty() && errors.is_empty());
     let (pids, errors) = parse_torque_csv("# only a comment\n\n", USER_KEY_BASE);
+    assert!(pids.is_empty() && errors.is_empty());
+}
+
+#[test]
+fn torque_csv_obd_header_column_alias() {
+    let _lang = language(Language::English);
+    // Some Torque lists (GM Volt/Ampera, Hyundai/Kia) title the header
+    // column "OBD Header".
+    for title in ["OBD Header", "obd header", "OBD_Header", "\"OBD Header\""] {
+        let text = format!(
+            "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,{title}\n\
+             SOC,SOC,2102,A,0,100,%,7E4\n\
+             [FORD]Fuel Level,Fuel,2216C1,((A*256)+B)*(1/328),0,100,%,C410F1\n\
+             Trans temp,TFT,2211BD,A,0,150,C,TCM\n"
+        );
+        let (pids, errors) = parse_torque_csv(&text, USER_KEY_BASE);
+        assert!(errors.is_empty(), "{title}: {errors:?}");
+        let headers: Vec<&str> = pids.iter().map(|p| p.header.as_str()).collect();
+        assert_eq!(headers, vec!["7E4", "C410F1", "TCM"], "{title}");
+    }
+}
+
+#[test]
+fn torque_csv_tilde_lines_are_comments() {
+    let _lang = language(Language::English);
+    let text = "~Battery section\n\
+        Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,OBD Header\n\
+        SOC,SOC,2102,A,0,100,%,7E4\n\
+        ~Removed SOC,SOC,2102,A,0,100,%,7E4\n\
+        \t~ an indented comment\n\
+        ~Modifications by someone,List Credit,,,,,,\n\
+        \"~quoted name\",Q,2101,A,0,1,,7E4\n\
+        Fuel,Fuel,2216C1,A,0,100,%,C410F1\n";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    let names: Vec<&str> = pids.iter().map(|p| p.name.as_str()).collect();
+    assert_eq!(names, vec!["SOC", "~quoted name", "Fuel"]);
+    assert_eq!(pids[0].header, "7E4");
+    assert_eq!(pids[2].header, "C410F1");
+
+    // A name starting with '~' is written quoted, so it survives a round trip.
+    let written = write_torque_csv(&pids);
+    assert!(written.contains("\"~quoted name\""), "{written}");
+    let (back, back_errors) = parse_torque_csv(&written, USER_KEY_BASE);
+    assert!(back_errors.is_empty(), "{back_errors:?}");
+    assert_eq!(back.len(), 3);
+    assert_eq!(back[1].name, "~quoted name");
+
+    // Only comments.
+    let (pids, errors) = parse_torque_csv("~ only a comment\n\n", USER_KEY_BASE);
     assert!(pids.is_empty() && errors.is_empty());
 }
 
@@ -1517,4 +1568,659 @@ fn a_long_chain_of_operators_is_refused_instead_of_overflowing_the_stack() {
     let eq = TorqueEquation::new(&vec!["A"; 60].join("+"));
     assert!(eq.ok(), "{}", eq.error());
     assert_eq!(eq.evaluate(&[2]), Ok(120.0));
+}
+
+// ---------------------------------------------------------------------------
+// Legacy 3-byte header reads (J1850 PWM/VPW, ISO 9141-2, KWP2000)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn torque_csv_accepts_legacy_three_byte_headers_and_keeps_can_shorthand() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header
+        Ford Fuel Level,FLI,2216C1,A*100/255,0,100,%,C410F1
+        Ford ABS VIN,ABSVIN,22F190,A,0,255,,c428f1
+        GM VPW PCM,VPW,221192,A,0,255,,6C10F1
+        KWP ECU,KWP,2101,A,0,255,,8110F1
+        CAN 29-bit shorthand,CAN29,22F190,A,0,255,,DA10F1
+";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    assert_eq!(pids.len(), 5);
+    assert_eq!(pids[0].header, "C410F1");
+    assert_eq!(pids[1].header, "C428F1");
+    assert_eq!(pids[2].header, "6C10F1");
+    assert_eq!(pids[3].header, "8110F1");
+    assert_eq!(pids[4].header, "18DA10F1");
+
+    // Round-trip through write_torque_csv keeps the 6-digit legacy headers intact.
+    let (back, back_errors) = parse_torque_csv(&write_torque_csv(&pids), USER_KEY_BASE);
+    assert!(back_errors.is_empty(), "{back_errors:?}");
+    assert_eq!(back.len(), pids.len());
+    for (a, b) in back.iter().zip(&pids) {
+        assert_eq!(a.header, b.header);
+        assert_eq!(a.request, b.request);
+    }
+
+    // Unsafe 6-digit headers (first byte < 0x40 on K-line, or non-F1 tester) are rejected.
+    for bad in ["0010F1", "3F10F1", "C41022", "686A10"] {
+        let (bad_pids, bad_errors) = parse_torque_csv(
+            &format!("Name,ModeAndPID,Equation,Header\nBad,2216C1,A,{bad}\n"),
+            USER_KEY_BASE,
+        );
+        assert!(bad_pids.is_empty(), "{bad}");
+        assert_eq!(bad_errors.len(), 1, "{bad}");
+        assert!(
+            bad_errors[0].contains("diagnostic address"),
+            "{}",
+            bad_errors[0]
+        );
+    }
+}
+
+fn connect_legacy_elm(
+    protocol: &'static str,
+    fail_atsh: bool,
+) -> (Elm327, Arc<Mutex<Vec<String>>>) {
+    let sent = Arc::new(Mutex::new(Vec::<String>::new()));
+    let seen = sent.clone();
+    let active_header = Arc::new(Mutex::new(String::from(match protocol {
+        "1" => "616AF1",
+        "4" | "5" => "C233F1",
+        _ => "686AF1",
+    })));
+    let hdr = active_header.clone();
+    let transport = InterceptTransport::new(
+        Box::new(DemoTransport::new(DemoOptions::default())),
+        move |command| {
+            seen.lock().unwrap().push(command.to_string());
+            if let Some(h) = command.strip_prefix("ATSH") {
+                if fail_atsh && h == "C410F1" {
+                    return Some(answer(&["?"]));
+                }
+                *hdr.lock().unwrap() = h.to_string();
+                return Some(answer(&["OK"]));
+            }
+            Some(match command {
+                "ATZ" => answer(&["ELM327 v1.5"]),
+                "ATDPN" => answer(&[protocol]),
+                "0100" => answer(&["41 00 BE 1F A8 13"]),
+                "010C" => {
+                    let cur = hdr.lock().unwrap().clone();
+                    let expected = match protocol {
+                        "1" => "616AF1",
+                        "4" | "5" => "C233F1",
+                        _ => "686AF1",
+                    };
+                    if cur == expected {
+                        answer(&["41 0C 0F A0"])
+                    } else {
+                        answer(&["NO DATA"])
+                    }
+                }
+                "2216C1" => {
+                    let cur = hdr.lock().unwrap().clone();
+                    if cur == "C410F1" {
+                        answer(&["62 16 C1 80"])
+                    } else {
+                        answer(&["NO DATA"])
+                    }
+                }
+                "22FFFF" => answer(&["7F 22 31"]),
+                "2101" => {
+                    let cur = hdr.lock().unwrap().clone();
+                    if matches!(cur.as_str(), "8110F1" | "6C10F1" | "6810F1") {
+                        answer(&["61 01 2A"])
+                    } else {
+                        answer(&["NO DATA"])
+                    }
+                }
+                c if c.starts_with("AT") => answer(&["OK"]),
+                _ => answer(&["NO DATA"]),
+            })
+        },
+    );
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(transport), protocol)
+        .expect("connects");
+    sent.lock().unwrap().clear();
+    (elm, sent)
+}
+
+#[test]
+fn j1850_pwm_mode22_read_and_restore_before_standard_obd() {
+    let _lang = language(Language::English);
+    let (mut elm, sent) = connect_legacy_elm("1", false);
+    assert!(!elm.is_can());
+    assert_eq!(elm.protocol_id(), '1');
+
+    let fuel = CustomPid {
+        name: "Ford Fuel Level".into(),
+        request: "2216C1".into(),
+        header: "C410F1".into(),
+        equation: "A*100/255".into(),
+        key: USER_KEY_BASE,
+        unit: "%".into(),
+        ..CustomPid::default()
+    };
+
+    let value = read_custom(&mut elm, &fuel).expect("Mode 22 on J1850 PWM reads");
+    assert!((value.value - (128.0 * 100.0 / 255.0)).abs() < 0.01);
+    assert_eq!(value.ecu_source, "C4F110");
+
+    // Verify exact command sequence: ATSHC410F1 -> 2216C1 -> ATSH616AF1,
+    // with zero CAN-only commands (ATCRA, ATCP, ATFCSH, ATFCSM, ATCAF).
+    let cmds = sent.lock().unwrap().clone();
+    assert_eq!(cmds, vec!["ATSHC410F1", "2216C1", "ATSH616AF1"]);
+
+    // Subsequent standard Mode 01 OBD-II read succeeds because ATSH616AF1 was restored.
+    let mut obd = Obd2::new(&mut elm);
+    let rpm = obd.read_live(0x0C).expect("010C works after restore");
+    assert!((rpm.value - 1000.0).abs() < 0.1);
+}
+
+#[test]
+fn j1850_pwm_restores_default_header_on_error_and_adapter_refusal() {
+    let _lang = language(Language::English);
+    let (mut elm, sent) = connect_legacy_elm("1", false);
+
+    let missing = CustomPid {
+        name: "Unknown".into(),
+        request: "22FFFF".into(),
+        header: "C410F1".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let err = read_custom(&mut elm, &missing).unwrap_err();
+    assert!(err.contains("0x31"), "{err}");
+    assert_eq!(
+        *sent.lock().unwrap(),
+        vec!["ATSHC410F1", "22FFFF", "ATSH616AF1"]
+    );
+
+    // Adapter refusing ATSH still restores the default header.
+    let (mut elm_refuse, sent_refuse) = connect_legacy_elm("1", true);
+    let fuel = CustomPid {
+        name: "Ford Fuel Level".into(),
+        request: "2216C1".into(),
+        header: "C410F1".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let err = read_custom(&mut elm_refuse, &fuel).unwrap_err();
+    assert!(err.contains("ATSH"), "{err}");
+    assert_eq!(
+        *sent_refuse.lock().unwrap(),
+        vec!["ATSHC410F1", "ATSH616AF1"]
+    );
+
+    // In read_all, mixing a legacy-header PID and an empty-header PID restores
+    // ATSH616AF1 before sending 010C.
+    sent.lock().unwrap().clear();
+    let rpm = CustomPid {
+        name: "RPM".into(),
+        request: "010C".into(),
+        equation: "((A*256)+B)/4".into(),
+        ..CustomPid::default()
+    };
+    let readings = {
+        let mut reader = CustomPidReader::new(&mut elm);
+        reader.read_all(&[fuel, rpm])
+    };
+    assert!(readings[0].ok, "{}", readings[0].error);
+    assert!(readings[1].ok, "{}", readings[1].error);
+    let cmds = sent.lock().unwrap().clone();
+    assert!(cmds.contains(&"ATSH616AF1".to_string()), "{cmds:?}");
+}
+
+#[test]
+fn j1850_vpw_iso9141_and_kwp2000_restore_their_default_headers() {
+    let _lang = language(Language::English);
+    for (proto, header, default_hdr) in [
+        ("2", "6C10F1", "686AF1"),
+        ("3", "6810F1", "686AF1"),
+        ("4", "8110F1", "C233F1"),
+        ("5", "8110F1", "C233F1"),
+    ] {
+        let (mut elm, sent) = connect_legacy_elm(proto, false);
+        let pid = CustomPid {
+            name: "Legacy".into(),
+            request: "2101".into(),
+            header: header.into(),
+            equation: "A".into(),
+            ..CustomPid::default()
+        };
+        let value = read_custom(&mut elm, &pid).expect("reads on legacy protocol");
+        assert_eq!(value.value, 42.0);
+        assert_eq!(
+            *sent.lock().unwrap(),
+            vec![
+                format!("ATSH{header}"),
+                "2101".into(),
+                format!("ATSH{default_hdr}"),
+            ],
+            "protocol {proto}"
+        );
+    }
+}
+
+#[test]
+fn legacy_six_digit_header_is_rejected_on_can() {
+    let _lang = language(Language::English);
+    let mut rig = DemoRig::new(600.0);
+    let fuel = CustomPid {
+        name: "Ford Fuel Level".into(),
+        request: "2216C1".into(),
+        header: "C410F1".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    rig.clear_sent();
+    let err = read_custom(&mut rig.elm, &fuel).unwrap_err();
+    assert!(err.contains("J1850"), "{err}");
+    assert!(sent_commands(&rig.sent()).is_empty());
+}
+
+fn connect_legacy_elm_failing_restore(fail_restores: usize) -> (Elm327, Arc<Mutex<Vec<String>>>) {
+    let sent = Arc::new(Mutex::new(Vec::<String>::new()));
+    let seen = sent.clone();
+    let active_header = Arc::new(Mutex::new(String::from("616AF1")));
+    let hdr = active_header.clone();
+    let failures = Arc::new(Mutex::new(fail_restores));
+    let transport = InterceptTransport::new(
+        Box::new(DemoTransport::new(DemoOptions::default())),
+        move |command| {
+            seen.lock().unwrap().push(command.to_string());
+            if let Some(h) = command.strip_prefix("ATSH") {
+                if h == "616AF1" {
+                    let mut left = failures.lock().unwrap();
+                    if *left > 0 {
+                        *left -= 1;
+                        return Some(answer(&["?"]));
+                    }
+                }
+                *hdr.lock().unwrap() = h.to_string();
+                return Some(answer(&["OK"]));
+            }
+            Some(match command {
+                "ATZ" => answer(&["ELM327 v1.5"]),
+                "ATDPN" => answer(&["1"]),
+                "0100" => answer(&["41 00 BE 1F A8 13"]),
+                "010C" => {
+                    if *hdr.lock().unwrap() == "616AF1" {
+                        answer(&["41 0C 0F A0"])
+                    } else {
+                        answer(&["NO DATA"])
+                    }
+                }
+                "2216C1" => {
+                    if *hdr.lock().unwrap() == "C410F1" {
+                        answer(&["62 16 C1 80"])
+                    } else {
+                        answer(&["NO DATA"])
+                    }
+                }
+                c if c.starts_with("AT") => answer(&["OK"]),
+                _ => answer(&["NO DATA"]),
+            })
+        },
+    );
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(transport), "1").expect("connects");
+    sent.lock().unwrap().clear();
+    (elm, sent)
+}
+
+fn ford_fuel_level() -> CustomPid {
+    CustomPid {
+        name: "Ford Fuel Level".into(),
+        request: "2216C1".into(),
+        header: "C410F1".into(),
+        equation: "A".into(),
+        key: USER_KEY_BASE,
+        ..CustomPid::default()
+    }
+}
+
+#[test]
+fn j1850_pwm_retries_a_failed_default_header_restore_once() {
+    let _lang = language(Language::English);
+    let (mut elm, sent) = connect_legacy_elm_failing_restore(1);
+    let value = read_custom(&mut elm, &ford_fuel_level()).expect("reads");
+    assert_eq!(value.value, 128.0);
+    assert_eq!(
+        *sent.lock().unwrap(),
+        vec!["ATSHC410F1", "2216C1", "ATSH616AF1", "ATSH616AF1"]
+    );
+    assert!(!elm.legacy_restore_pending());
+    let mut obd = Obd2::new(&mut elm);
+    let rpm = obd
+        .read_live(0x0C)
+        .expect("010C works after the retried restore");
+    assert!((rpm.value - 1000.0).abs() < 0.1);
+}
+
+#[test]
+fn j1850_pwm_failed_default_header_restore_is_not_forgotten() {
+    let _lang = language(Language::English);
+    // Fails the restore and its retry, and the retry when the reader is dropped.
+    let (mut elm, sent) = connect_legacy_elm_failing_restore(4);
+    let fuel = ford_fuel_level();
+    {
+        let mut reader = CustomPidReader::new(&mut elm);
+        assert!(reader.read(&fuel).is_ok());
+        assert!(
+            !reader.restore_default(),
+            "two failed restores are reported"
+        );
+    }
+    assert!(
+        elm.legacy_restore_pending(),
+        "the failed restore stays pending"
+    );
+    let restores = sent
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|c| *c == "ATSH616AF1")
+        .count();
+    assert_eq!(restores, 4);
+
+    // The next standard request restores the default header first.
+    sent.lock().unwrap().clear();
+    let mut obd = Obd2::new(&mut elm);
+    let rpm = obd
+        .read_live(0x0C)
+        .expect("010C after the deferred restore");
+    assert!((rpm.value - 1000.0).abs() < 0.1);
+    assert_eq!(sent.lock().unwrap()[0], "ATSH616AF1");
+    assert!(!elm.legacy_restore_pending());
+}
+
+#[test]
+fn legacy_header_allowlist_rejects_functional_and_wrong_protocol_headers() {
+    let _lang = language(Language::English);
+
+    // J1850 functional header A848F1 (payload byte 0 is not an OBD service)
+    // must be rejected on import.
+    let csv = concat!(
+        "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n",
+        "Bad J1850 Functional,BAD,2216C1,A,0,255,,A848F1\n",
+    );
+    let (pids, errors) = parse_torque_csv(csv, USER_KEY_BASE);
+    assert!(pids.is_empty(), "A848F1 must not import");
+    assert_eq!(errors.len(), 1);
+
+    // Even if constructed directly, A848F1 is refused before sending on protocol 1.
+    let (mut elm, sent) = connect_legacy_elm("1", false);
+    let bad_pid = CustomPid {
+        key: USER_KEY_BASE,
+        name: "Bad".into(),
+        request: "2216C1".into(),
+        equation: "A".into(),
+        header: "A848F1".into(),
+        ..CustomPid::default()
+    };
+    assert!(read_custom(&mut elm, &bad_pid).is_err());
+    assert!(sent.lock().unwrap().is_empty());
+
+    // A J1850 PWM header (C410F1) must be refused on J1850 VPW (protocol 2)
+    // and KWP2000 (protocol 4) before anything is sent.
+    let (pwm_pids, _) = parse_torque_csv(
+        "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\nFuel,F,2216C1,A,0,255,,C410F1\n",
+        USER_KEY_BASE,
+    );
+    for proto in ["2", "4"] {
+        let (mut elm, sent) = connect_legacy_elm(proto, false);
+        let err = read_custom(&mut elm, &pwm_pids[0]).unwrap_err();
+        assert!(err.contains("not allowed on the open protocol"), "{err}");
+        assert!(sent.lock().unwrap().is_empty());
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Torque symbolic headers (Auto, PCM/ECM, TCM, ABS)
+// ---------------------------------------------------------------------------
+
+#[test]
+fn torque_csv_accepts_symbolic_headers_and_short_mode01_requests() {
+    let _lang = language(Language::English);
+    let text = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header
+\
+        Fuel,F,2216C1,A,0,100,%,Auto
+\
+        Engine,E,221624,A,0,100,,pcm
+\
+        Engine 2,E2,221685,A,0,100,,ECM
+\
+        Gearbox,G,2211BD,A,0,100,,TCM
+\
+        Brakes,B,223987,A,0,100,,abs
+\
+        Coolant from TCM,C,105,A-40,-40,215,C,TCM
+";
+    let (pids, errors) = parse_torque_csv(text, USER_KEY_BASE);
+    assert!(errors.is_empty(), "{errors:?}");
+    let headers: Vec<&str> = pids.iter().map(|p| p.header.as_str()).collect();
+    assert_eq!(headers, vec!["", "PCM", "PCM", "TCM", "ABS", "TCM"]);
+    assert_eq!(pids[5].request, "0105");
+
+    // Saved custom PIDs reload with the same names and requests.
+    let written = write_torque_csv(&pids);
+    assert!(written.contains(",PCM\n"), "{written}");
+    assert!(written.contains(",TCM\n"), "{written}");
+    assert!(written.contains(",ABS\n"), "{written}");
+    let (back, back_errors) = parse_torque_csv(&written, USER_KEY_BASE);
+    assert!(back_errors.is_empty(), "{back_errors:?}");
+    assert_eq!(back.len(), pids.len());
+    for (a, b) in back.iter().zip(&pids) {
+        assert_eq!(a.header, b.header);
+        assert_eq!(a.request, b.request);
+        assert_eq!(a.name, b.name);
+    }
+
+    // Other odd lengths stay refused, and a response id needs a real header.
+    for bad in ["22010", "1", "2216C"] {
+        let (bad_pids, bad_errors) = parse_torque_csv(
+            &format!("Name,ModeAndPID,Equation,Header\nBad,{bad},A,Auto\n"),
+            USER_KEY_BASE,
+        );
+        assert!(bad_pids.is_empty(), "{bad}");
+        assert_eq!(bad_errors.len(), 1, "{bad}");
+    }
+    let (bad_pids, bad_errors) = parse_torque_csv(
+        "Name,ModeAndPID,Equation,Header,Response\nBad,2216C1,A,PCM,7E8\n",
+        USER_KEY_BASE,
+    );
+    assert!(bad_pids.is_empty());
+    assert_eq!(bad_errors.len(), 1);
+}
+
+/// Answers manufacturer requests only at the matching physical header.
+fn connect_symbolic_elm(protocol: &'static str) -> (Elm327, Arc<Mutex<Vec<String>>>) {
+    let sent = Arc::new(Mutex::new(Vec::<String>::new()));
+    let seen = sent.clone();
+    let default = match protocol {
+        "1" => "616AF1",
+        "4" | "5" => "C233F1",
+        _ => "686AF1",
+    };
+    let active_header = Arc::new(Mutex::new(String::from(default)));
+    let hdr = active_header.clone();
+    let transport = InterceptTransport::new(
+        Box::new(DemoTransport::new(DemoOptions::default())),
+        move |command| {
+            seen.lock().unwrap().push(command.to_string());
+            if let Some(h) = command.strip_prefix("ATSH") {
+                *hdr.lock().unwrap() = h.to_string();
+                return Some(answer(&["OK"]));
+            }
+            let cur = hdr.lock().unwrap().clone();
+            let pcm = match protocol {
+                "1" => "C410F1",
+                "2" => "6C10F1",
+                "3" => "686AF1",
+                _ => "8110F1",
+            };
+            Some(match command {
+                "ATZ" => answer(&["ELM327 v1.5"]),
+                "ATDPN" => answer(&[protocol]),
+                "0100" => answer(&["41 00 BE 1F A8 13"]),
+                "010C" if cur == default => answer(&["41 0C 0F A0"]),
+                "2216C1" if cur == pcm => answer(&["62 16 C1 80"]),
+                "2211BD" if cur.ends_with("18F1") => answer(&["62 11 BD 01 00"]),
+                "223987" if cur.ends_with("28F1") => answer(&["62 39 87 10 20 30 40"]),
+                c if c.starts_with("AT") => answer(&["OK"]),
+                _ => answer(&["NO DATA"]),
+            })
+        },
+    );
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(transport), protocol)
+        .expect("connects");
+    sent.lock().unwrap().clear();
+    (elm, sent)
+}
+
+fn symbolic_pid(name: &str, request: &str, header: &str) -> CustomPid {
+    CustomPid {
+        name: name.into(),
+        request: request.into(),
+        header: header.into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    }
+}
+
+#[test]
+fn j1850_pwm_resolves_auto_and_named_units_and_restores_616af1() {
+    let _lang = language(Language::English);
+    for (header, request, expect) in [
+        ("", "2216C1", "C410F1"),
+        ("PCM", "2216C1", "C410F1"),
+        ("TCM", "2211BD", "C418F1"),
+        ("ABS", "223987", "C428F1"),
+    ] {
+        let (mut elm, sent) = connect_symbolic_elm("1");
+        let pid = symbolic_pid("Ford", request, header);
+        let value = read_custom(&mut elm, &pid)
+            .unwrap_or_else(|e| panic!("header {header:?} request {request}: {e}"));
+        assert!(value.value > 0.0);
+        assert_eq!(
+            *sent.lock().unwrap(),
+            vec![
+                format!("ATSH{expect}"),
+                request.to_string(),
+                "ATSH616AF1".to_string()
+            ],
+            "header {header:?}"
+        );
+    }
+
+    // Mode 01 with the default header stays on the broadcast address.
+    let (mut elm, sent) = connect_symbolic_elm("1");
+    let rpm = symbolic_pid("RPM", "010C", "");
+    let value = read_custom(&mut elm, &rpm).expect("010C reads");
+    assert_eq!(value.value, 15.0); // equation A, answer 41 0C 0F A0
+    assert_eq!(*sent.lock().unwrap(), vec!["010C"]);
+
+    // One round: Auto Mode 22, TCM, ABS, then Mode 01 on the broadcast address.
+    let (mut elm, sent) = connect_symbolic_elm("1");
+    let list = [
+        symbolic_pid("Fuel", "2216C1", ""),
+        symbolic_pid("TFT", "2211BD", "TCM"),
+        symbolic_pid("Wheel", "223987", "ABS"),
+        symbolic_pid("RPM", "010C", ""),
+    ];
+    let readings = CustomPidReader::new(&mut elm).read_all(&list);
+    for (r, p) in readings.iter().zip(&list) {
+        assert!(r.ok, "{}: {}", p.name, r.error);
+    }
+    let cmds = sent.lock().unwrap().clone();
+    assert_eq!(
+        cmds,
+        vec![
+            // The adapter is on the broadcast address, so Mode 01 goes first.
+            "010C",
+            "ATSHC410F1",
+            "2216C1",
+            "ATSHC418F1",
+            "2211BD",
+            "ATSHC428F1",
+            "223987",
+            "ATSH616AF1",
+        ]
+    );
+
+    // Grouped by unit, Auto Mode 22 is not put together with broadcast Mode 01.
+    let units = values_by_unit(list.to_vec(), false);
+    assert_eq!(units.len(), 4, "{units:?}");
+}
+
+#[test]
+fn j1850_vpw_and_kline_resolve_named_units_and_restore_defaults() {
+    let _lang = language(Language::English);
+    for (proto, pcm, tcm, abs) in [
+        ("2", "6C10F1", "6C18F1", "6C28F1"),
+        ("3", "686AF1", "6818F1", "6828F1"),
+        ("4", "8110F1", "8118F1", "8128F1"),
+        ("5", "8110F1", "8118F1", "8128F1"),
+    ] {
+        for (header, request, expect) in [
+            ("", "2216C1", pcm),
+            ("PCM", "2216C1", pcm),
+            ("TCM", "2211BD", tcm),
+            ("ABS", "223987", abs),
+        ] {
+            let (mut elm, sent) = connect_symbolic_elm(proto);
+            let pid = symbolic_pid("Named", request, header);
+            let result = read_custom(&mut elm, &pid);
+            let cmds = sent.lock().unwrap().clone();
+            if expect == "686AF1" {
+                // ISO 9141-2 engine: the default header, nothing to switch.
+                assert!(result.is_ok(), "protocol {proto}: {result:?}");
+                assert_eq!(cmds, vec![request], "protocol {proto} header {header:?}");
+                continue;
+            }
+            assert!(
+                result.is_ok(),
+                "protocol {proto} header {header:?}: {result:?}"
+            );
+            assert_eq!(
+                cmds,
+                vec![
+                    format!("ATSH{expect}"),
+                    request.to_string(),
+                    (if proto == "4" || proto == "5" {
+                        "ATSHC233F1"
+                    } else {
+                        "ATSH686AF1"
+                    })
+                    .to_string()
+                ],
+                "protocol {proto} header {header:?}"
+            );
+        }
+    }
+}
+
+#[test]
+fn can_resolves_named_units_and_leaves_auto_alone() {
+    let _lang = language(Language::English);
+    let mut rig = DemoRig::new(600.0);
+    for (header, expect) in [("PCM", "ATSH7E0"), ("TCM", "ATSH7E1"), ("ABS", "ATSH760")] {
+        rig.clear_sent();
+        let pid = symbolic_pid("Named", "2216C1", header);
+        let _ = read_custom(&mut rig.elm, &pid);
+        let cmds = sent_commands(&rig.sent());
+        assert!(cmds.iter().any(|c| c == expect), "{header}: {cmds:?}");
+        assert!(cmds.iter().any(|c| c == "ATSH7DF"), "{header}: {cmds:?}");
+    }
+
+    // Auto on CAN keeps the existing default addressing.
+    rig.clear_sent();
+    let auto = symbolic_pid("Auto", "2216C1", "");
+    let _ = read_custom(&mut rig.elm, &auto);
+    let cmds = sent_commands(&rig.sent());
+    assert!(!cmds.iter().any(|c| c.starts_with("ATSH7E0")), "{cmds:?}");
 }

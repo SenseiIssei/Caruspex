@@ -1,0 +1,6 @@
+{
+ "c-j1850-legacy-headers-1": "Tříbajtová starší hlavička (6 hexadecimálních znaků) funguje jen na J1850 nebo K-line, ne na CAN.",
+ "c-j1850-legacy-headers-2": "Adaptér tuto adresu nepřijímá (ATSH).",
+ "c-j1850-legacy-headers-3": "Adaptér neobnoví výchozí adresu (ATSH).",
+ "c-j1850-legacy-headers-4": "Tato 3bajtová adresa není v otevřeném protokolu povolena."
+}

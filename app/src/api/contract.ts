@@ -241,6 +241,9 @@ export interface Commands {
   read_car_values: Cmd<{ keys: number[] }, void>;
   start_custom_poll: Cmd<{ keys: number[] }, void>;
   import_custom_csv: Cmd<{ path: string }, void>;
+  user_custom_pids: Cmd<None, CustomRow[]>;
+  remove_custom_pid: Cmd<{ key: number }, boolean>;
+  clear_custom_pids: Cmd<None, void>;
 
   // --- Measuring with core/analysis -------------------------------------------
   // Trip computer (analysis::TripComputer). trip_reset builds a new one with

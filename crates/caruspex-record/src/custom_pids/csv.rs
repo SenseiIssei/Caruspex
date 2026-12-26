@@ -36,7 +36,8 @@ fn cell_text(bytes: Vec<u8>) -> String {
 
 /// Splits the text into records. Quoted fields may hold commas, doubled
 /// quotes and line breaks. A line whose first non-blank character is '#'
-/// outside a quoted field is a comment.
+/// or '~' (Torque marks comments and removed rows with '~') outside a
+/// quoted field is a comment.
 fn split_csv(text: &str) -> Vec<Record> {
     let t = text.as_bytes();
     let mut out = Vec::new();
@@ -52,7 +53,7 @@ fn split_csv(text: &str) -> Vec<Record> {
         while j < t.len() && (t[j] == b' ' || t[j] == b'\t') {
             j += 1;
         }
-        if j < t.len() && t[j] == b'#' {
+        if j < t.len() && (t[j] == b'#' || t[j] == b'~') {
             while j < t.len() && t[j] != b'\n' {
                 j += 1;
             }
@@ -131,62 +132,142 @@ fn column_for(title: &str) -> Option<usize> {
         "minvalue" | "min" => Some(COL_MIN),
         "maxvalue" | "max" => Some(COL_MAX),
         "units" | "unit" => Some(COL_UNIT),
-        "header" => Some(COL_HEADER),
+        "header" | "obdheader" => Some(COL_HEADER),
         "response" => Some(COL_RESPONSE),
         _ => None,
     }
 }
 
-/// "7E4" -> "7E4", "0x7e4" -> "7E4", "DA44F1" -> "18DA44F1". `None` if it is no
-/// CAN id; the flag tells whether it is a 29-bit id.
-fn normalize_id(text: &str) -> Option<(String, bool)> {
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HeaderKind {
+    Can11,
+    Can29,
+    Legacy,
+}
+
+/// Allowed 3-byte diagnostic headers for one legacy protocol (ELM327
+/// protocols 1 to 5): the protocol's OBD-II functional header and known
+/// physical diagnostic ECU headers (tester source F1). J1850 functional
+/// headers whose first data byte is not a diagnostic service (such as
+/// A848F1) are intentionally excluded and checked again before sending.
+pub(super) fn allowed_legacy_headers(protocol: char) -> &'static [&'static str] {
+    match protocol {
+        // SAE J1850 PWM (Ford): OBD-II functional 616AF1 and SAE J2178
+        // physical diagnostic headers (C4 <ecu> F1).
+        '1' => &[
+            "616AF1", "C410F1", "C418F1", "C428F1", "C440F1", "C458F1", "C460F1", "C490F1",
+            "C498F1",
+        ],
+        // SAE J1850 VPW (GM/Chrysler): OBD-II functional 686AF1 and SAE J2178
+        // physical diagnostic headers (6C <ecu> F1).
+        '2' => &[
+            "686AF1", "6C10F1", "6C18F1", "6C28F1", "6C40F1", "6C58F1", "6C60F1", "6C98F1",
+        ],
+        // ISO 9141-2: OBD-II functional 686AF1 and physical headers.
+        '3' => &["686AF1", "6810F1", "6818F1", "6828F1"],
+        // KWP2000 (ISO 14230-2, 5-baud and fast init): OBD-II functional
+        // C233F1 / C133F1 and physical diagnostic headers (80/81/82 <ecu> F1).
+        '4'..='5' => &[
+            "C233F1", "C133F1", "8110F1", "8118F1", "8128F1", "8111F1", "8112F1", "817AF1",
+            "8010F1", "8018F1", "8028F1", "8210F1", "8218F1", "8228F1",
+        ],
+        _ => &[],
+    }
+}
+
+/// Whether a 6-digit header is an allowed 3-byte legacy diagnostic header on
+/// the given ELM327 protocol (1 to 5).
+pub(super) fn is_allowed_legacy_header(header: &str, protocol: char) -> bool {
+    allowed_legacy_headers(protocol)
+        .iter()
+        .any(|allowed| header.eq_ignore_ascii_case(allowed))
+}
+
+/// Whether a 6-digit header is an allowed 3-byte legacy diagnostic header on
+/// at least one of ELM327 protocols 1 to 5 (checked at CSV import time, when
+/// the vehicle's protocol is not yet known; checked per protocol before send).
+pub(super) fn is_legacy_header(header: &str) -> bool {
+    ['1', '2', '3', '4', '5']
+        .into_iter()
+        .any(|p| is_allowed_legacy_header(header, p))
+}
+
+/// "7E4" -> ("7E4", Can11), "0x7e4" -> ("7E4", Can11),
+/// "DA44F1" -> ("18DA44F1", Can29), "C410F1" -> ("C410F1", Legacy).
+/// `None` if it is no valid 11-bit CAN, 29-bit CAN or 3-byte legacy header.
+fn normalize_id(text: &str) -> Option<(String, HeaderKind)> {
     let mut s = strip_hex_prefix(trim(text)).to_ascii_uppercase();
     if !is_hex_text(&s) {
         return None;
     }
-    let bits29 = if s.len() <= 3 {
+    let kind = if s.len() <= 3 {
         if u64::from_str_radix(&s, 16).ok()? > 0x7FF {
             return None;
         }
         while s.len() < 3 {
             s.insert(0, '0');
         }
-        false
-    } else if s.len() == 6 || s.len() == 8 {
-        if s.len() == 6 {
-            s = format!("18{s}"); // the usual priority byte
+        HeaderKind::Can11
+    } else if s.len() == 6 {
+        if matches!(&s[..2], "DA" | "DB" | "FC") {
+            s = format!("18{s}"); // the usual 29-bit CAN priority byte
+            HeaderKind::Can29
+        } else {
+            HeaderKind::Legacy
         }
+    } else if s.len() == 8 {
         if u64::from_str_radix(&s, 16).ok()? > 0x1FFF_FFFF {
             return None;
         }
-        true
+        HeaderKind::Can29
     } else {
         return None;
     };
-    Some((s, bits29))
+    Some((s, kind))
+}
+
+/// Public Torque add-on CSV lists (such as the Ford PowerStroke list) name
+/// some control units instead of writing their address:
+/// "Auto" (the default addressing), "PCM"/"ECM", "TCM" and "ABS". The
+/// address depends on the bus, so the name is kept as it is ("Auto" as the
+/// empty header) and [`super::reader`] resolves it on the open protocol.
+/// Case does not matter.
+pub(super) fn symbolic_header(text: &str) -> Option<&'static str> {
+    match trim(text).to_ascii_uppercase().as_str() {
+        "AUTO" => Some(""),
+        "PCM" | "ECM" => Some("PCM"),
+        "TCM" => Some("TCM"),
+        "ABS" => Some("ABS"),
+        _ => None,
+    }
 }
 
 /// Whether a request id lies where cars keep their diagnosis. A list can come
 /// from anybody, and on any other id the bytes would reach a unit as a message
-/// of the running car. The ranges are those of the built-in lists and OBDb.
-fn is_diagnostic_id(id: &str, bits29: bool) -> bool {
-    let Ok(id) = u32::from_str_radix(id, 16) else {
+/// of the running car. The ranges are those of the built-in lists, OBDb and
+/// 3-byte legacy headers (J1850 / K-line).
+fn is_diagnostic_id(id: &str, kind: HeaderKind) -> bool {
+    let Ok(num) = u32::from_str_radix(id, 16) else {
         return false;
     };
-    if bits29 {
-        matches!(
-            id >> 16,
+    match kind {
+        HeaderKind::Can29 => matches!(
+            num >> 16,
             0x14DA | 0x17FC | 0x18DA | 0x18DB | 0x18FC | 0x1DD0
-        )
-    } else {
-        matches!(id, 0x241..=0x258 | 0x590 | 0x600..=0x7E7)
+        ),
+        HeaderKind::Can11 => matches!(num, 0x241..=0x258 | 0x590 | 0x600..=0x7E7),
+        HeaderKind::Legacy => is_legacy_header(id),
     }
 }
 
 /// The id a control unit answers on when nothing else is said.
 pub(super) fn default_response(header: &str) -> String {
     let id = u64::from_str_radix(header, 16).unwrap_or(0);
-    if header.len() > 3 {
+    if header.len() == 6 {
+        // Legacy 3-byte header (<priority><target><source>): swap target and source.
+        let r = (id & 0x00FF_0000) | ((id & 0xFF) << 8) | ((id >> 8) & 0xFF);
+        format!("{r:06X}")
+    } else if header.len() > 3 {
         // 18DA<target><source>: the answer swaps target and source.
         let r = (id & 0xFFFF_0000) | ((id & 0xFF) << 8) | ((id >> 8) & 0xFF);
         format!("{r:08X}")
@@ -196,7 +277,8 @@ pub(super) fn default_response(header: &str) -> String {
 }
 
 fn csv_field(s: &str) -> String {
-    let needs_quotes = s.contains([',', '"', '\r', '\n']) || s.starts_with('#');
+    let needs_quotes =
+        s.contains([',', '"', '\r', '\n']) || s.starts_with('#') || s.starts_with('~');
     if !needs_quotes {
         return s.to_string();
     }
@@ -213,8 +295,9 @@ fn csv_field(s: &str) -> String {
 
 /// Reads a Torque CSV. A header line is optional; if present, the columns are
 /// found by name (Name, ShortName, ModeAndPID, Equation, Min Value, Max Value,
-/// Units, Header, Response; anything else is ignored), otherwise they are
-/// taken in that order. Lines starting with '#' are comments. Fields may be
+/// Units, Header (also "OBD Header"), Response; anything else is ignored),
+/// otherwise they are taken in that order. Lines starting with '#' or '~'
+/// are comments. Fields may be
 /// quoted ("a, b" and "say ""hi"""). A line that does not make a valid value
 /// is skipped and described in the returned errors ("Zeile 7: ..."), the rest
 /// is still read. Keys are `key_base` + index of the value in the result
@@ -277,7 +360,14 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             reject(l("Name fehlt.", "Name is missing.").to_string());
             continue;
         }
-        let request = cell(COL_REQUEST);
+        let mut request = cell(COL_REQUEST);
+        // Torque lists sometimes drop the leading zero of a Mode 01 to 09
+        // request ("105" for "0105"). Only three digits are padded, other
+        // odd lengths stay refused.
+        let bare = strip_hex_prefix(trim(&request));
+        if bare.len() == 3 && is_hex_text(bare) && bare.as_bytes()[0].is_ascii_digit() {
+            request = format!("0{bare}");
+        }
         if let Some(can_id) = parse_monitor_request(&request) {
             // A value the car broadcasts by itself: "CAN132" with a DBC signal.
             if let Err(why) = parse_can_signals(&pid.equation) {
@@ -366,10 +456,13 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             }
             header.truncate(split);
         }
-        let mut header_wide = false;
-        if !trim(&header).is_empty() {
+        let mut header_kind = HeaderKind::Can11;
+        let symbolic = symbolic_header(&header);
+        if let Some(name) = symbolic {
+            pid.header = name.to_string();
+        } else if !trim(&header).is_empty() {
             match normalize_id(&header) {
-                Some((id, wide)) if !is_diagnostic_id(&id, wide) => {
+                Some((id, kind)) if !is_diagnostic_id(&id, kind) => {
                     reject(format!(
                         "{}{id}",
                         l(
@@ -379,9 +472,9 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
                     ));
                     continue;
                 }
-                Some((id, wide)) => {
+                Some((id, kind)) => {
                     pid.header = id;
-                    header_wide = wide;
+                    header_kind = kind;
                 }
                 None => {
                     reject(format!(
@@ -393,12 +486,12 @@ pub fn parse_torque_csv(text: &str, key_base: i32) -> (Vec<CustomPid>, Vec<Strin
             }
         }
         if !trim(&response).is_empty() {
-            if pid.header.is_empty() {
+            if pid.header.is_empty() || symbolic.is_some() {
                 reject(l("Response ohne Header.", "Response without a header.").to_string());
                 continue;
             }
             match normalize_id(&response) {
-                Some((id, wide)) if wide == header_wide => pid.response = id,
+                Some((id, kind)) if kind == header_kind => pid.response = id,
                 _ => {
                     reject(format!(
                         "{}{response}",
