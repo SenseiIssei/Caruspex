@@ -55,6 +55,7 @@ export interface SessionState {
   link: Link;
   linkText: string;
   connected: boolean;
+  reconnecting: boolean;
   busy: boolean;
   adapter: string;
   transport: string;
@@ -116,6 +117,7 @@ const initial: SessionState = {
   link: "offline",
   linkText: "",
   connected: false,
+  reconnecting: false,
   busy: false,
   adapter: "",
   transport: "",
@@ -332,6 +334,7 @@ function resetVehicle(): Partial<SessionState> {
   liveFrames.markAll();
   return {
     connected: false,
+    reconnecting: false,
     adapter: "",
     transport: "",
     protocol: "",
@@ -491,18 +494,31 @@ export function startSession(): void {
     appendLog(error);
   });
 
-  on("closed", ({ lost }) => {
+  on("closed", ({ lost, reconnecting }) => {
     const { newFaults, vin } = session.get();
     vinBefore = lost ? vin || vinBefore || "" : null;
+    const retrying = Boolean(lost && reconnecting);
     session.set({
       ...resetVehicle(),
       ...(lost ? { newFaults } : {}),
+      reconnecting: retrying,
       recording: false,
       link: lost ? "error" : "offline",
-      linkText: lost ? t(MW, "Verbindung verloren") : t(MW, "Nicht verbunden"),
+      linkText: lost
+        ? retrying
+          ? t(MW, "Verbindet erneut ...")
+          : t(MW, "Verbindung verloren")
+        : t(MW, "Nicht verbunden"),
       servicesDue: 0,
     });
     appendLog(t(MW, "Verbindung getrennt."));
+  });
+
+  on("reconnecting", ({ active }) => {
+    session.set((s) => ({
+      reconnecting: active,
+      ...(active || s.link !== "error" ? {} : { linkText: t(MW, "Verbindung verloren") }),
+    }));
   });
 
   on("j1939_units", ({ units }) => session.set({ j1939Units: units }));

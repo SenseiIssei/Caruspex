@@ -482,7 +482,9 @@ fn the_tries_every_minute_end_when_somebody_disconnects_by_hand() {
     wait_for_log(&sink, KEEPS_TRYING);
     handle.send(Job::Close);
     assert!(wait_for(&sink, "closed", 1, PATIENCE));
-    sink.take();
+    let stopped = sink.take();
+    let rec = Collect::named(&stopped, "reconnecting");
+    assert!(rec.iter().any(|e| e["active"] == false), "{stopped:?}");
     std::thread::sleep(Duration::from_millis(300));
     let events = sink.take();
     assert!(Collect::named(&events, "connected").is_empty());

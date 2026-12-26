@@ -1,0 +1,23 @@
+[
+ {
+  "id": "u-auto-reconnect-1",
+  "context": "caruspex::ConnectPage",
+  "de": "Nicht weiter versuchen",
+  "en": "Stop trying",
+  "plural": false
+ },
+ {
+  "id": "u-auto-reconnect-2",
+  "context": "caruspex::ConnectPage",
+  "de": "Versucht erneut zu verbinden ...",
+  "en": "Trying to reconnect ...",
+  "plural": false
+ },
+ {
+  "id": "u-auto-reconnect-3",
+  "context": "caruspex::MainWindow",
+  "de": "Verbindet erneut ...",
+  "en": "Reconnecting ...",
+  "plural": false
+ }
+]

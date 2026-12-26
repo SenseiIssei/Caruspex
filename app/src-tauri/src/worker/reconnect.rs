@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
 use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
+use serde_json::json;
 
 use super::{Job, Worker};
 use crate::rows::ConnectRoute;
@@ -122,6 +123,7 @@ impl Worker {
                     ),
                     &[&minutes],
                 ));
+                self.emit("reconnecting", json!({ "active": false }));
                 return;
             }
             grow_pause(self.ecu_wait_ms, since, self.quiet_times)
@@ -170,7 +172,9 @@ impl Worker {
     /// Somebody connects or disconnects by hand.
     pub(super) fn forget_reconnect(&mut self) {
         self.reconnect_timer.stop();
-        self.reconnect = None;
+        if self.reconnect.take().is_some() {
+            self.emit("reconnecting", json!({ "active": false }));
+        }
     }
 
     /// After a panic, perhaps in the middle of a quiet try: what it set for

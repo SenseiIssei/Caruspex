@@ -384,7 +384,8 @@ export interface Events {
   ble_scan_finished: { devices: BleDeviceRow[]; error: string };
   // lost: why, when nobody asked for it (the cable was pulled, the adapter
   // no longer answers). Empty after Disconnect and a cancelled connect.
-  closed: { lost?: string };
+  closed: { lost?: string; reconnecting?: boolean };
+  reconnecting: { active: boolean };
   busy: { active: boolean };
   faults: { rows: FaultRow[] };
   // Codes that came up while values are read (mode 07, every 30 seconds, when

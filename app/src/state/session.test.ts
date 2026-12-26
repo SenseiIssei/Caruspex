@@ -323,3 +323,21 @@ describe("warnings read aloud", () => {
     ]);
   });
 });
+
+describe("reconnecting state", () => {
+  it("tracks reconnecting after a lost link until stopped or closed", () => {
+    emit("closed", { lost: "Connection broke off.", reconnecting: true });
+    expect(session.get().reconnecting).toBe(true);
+    expect(session.get().link).toBe("error");
+
+    emit("reconnecting", { active: false });
+    expect(session.get().reconnecting).toBe(false);
+    expect(session.get().link).toBe("error");
+
+    emit("closed", { lost: "Connection broke off.", reconnecting: true });
+    expect(session.get().reconnecting).toBe(true);
+    emit("closed", {});
+    expect(session.get().reconnecting).toBe(false);
+    expect(session.get().link).toBe("offline");
+  });
+});

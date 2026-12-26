@@ -201,7 +201,10 @@ impl Worker {
             self.stop_recording();
         }
         self.end_connection();
-        self.emit("closed", json!({ "lost": reason }));
+        self.emit(
+            "closed",
+            json!({ "lost": reason, "reconnecting": way_back.is_some() }),
+        );
         if let Some(plan) = way_back {
             self.plan_reconnect(plan);
         }
