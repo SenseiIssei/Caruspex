@@ -1475,9 +1475,11 @@ impl Elm327 {
         // actually wait.
         let wait_ms = (timeout_ms as f64 * scale) as u64;
 
+        const MAX_REPLY_BYTES: usize = 1024 * 1024;
         let mut buffer: Vec<u8> = Vec::new();
         let deadline = now_ms() + wait_ms;
         let mut prompt = false;
+        let mut overflow = false;
         while now_ms() < deadline {
             let chunk = t.read(120);
             if !chunk.is_empty() {
@@ -1485,6 +1487,11 @@ impl Elm327 {
                 // Earlier chunks had no prompt, or the loop would have ended.
                 if chunk.contains(&b'>') {
                     prompt = true;
+                    break;
+                }
+                // Only a reply that does not end counts towards the limit.
+                if buffer.len() > MAX_REPLY_BYTES {
+                    overflow = true;
                     break;
                 }
             } else if t.lost() {
@@ -1500,6 +1507,15 @@ impl Elm327 {
         // Cut short: what came so far is no whole answer.
         if !prompt && raised(interrupt) {
             return Self::interrupted_result();
+        }
+        if overflow {
+            result.status = ElmStatus::AdapterError;
+            result.message = l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received.",
+            )
+            .to_string();
+            return result;
         }
         self.silent = buffer.is_empty();
         if buffer.is_empty() {
@@ -2603,5 +2619,33 @@ mod tests {
         assert_eq!(protocol_name('1'), "SAE J1850 PWM");
         assert_eq!(header_format_for('0'), HeaderFormat::None);
         assert_eq!(header_format_for('2'), HeaderFormat::J1850);
+    }
+
+    #[test]
+    fn send_aborts_on_unbounded_stream_without_prompt() {
+        struct FloodingTransport;
+        impl Transport for FloodingTransport {
+            fn write(&mut self, _data: &[u8]) -> bool {
+                true
+            }
+            fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+                vec![b'A'; 64 * 1024]
+            }
+            fn flush_input(&mut self) {}
+            fn name(&self) -> String {
+                "flood".into()
+            }
+        }
+        let mut elm = Elm327::new();
+        elm.transport = Some(Box::new(FloodingTransport));
+        let res = elm.send("ATI", 5000);
+        assert_eq!(res.status, ElmStatus::AdapterError);
+        assert_eq!(
+            res.message,
+            l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received."
+            )
+        );
     }
 }

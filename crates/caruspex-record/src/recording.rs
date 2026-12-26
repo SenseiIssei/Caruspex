@@ -305,7 +305,7 @@ impl LineReader {
 
         let event = fields.and_then(|fields| {
             let t = match fields.get(&b"t"[..]) {
-                Some(JsonValue::Number(n)) => *n,
+                Some(JsonValue::Number(n)) if n.is_finite() => *n,
                 _ => return None,
             };
             let data = match fields.get(&b"data"[..]) {
@@ -626,4 +626,25 @@ pub fn recording_summary(info: &RecordingInfo) -> String {
         );
     }
     text
+}
+
+#[cfg(test)]
+mod json_bounds_tests {
+    use super::*;
+
+    #[test]
+    fn recording_rejects_non_finite_timestamps() {
+        let data = format!(
+            "{{\"format\":\"{RECORDING_FORMAT}\",\"version\":1}}\n\
+{{\"t\":1e309,\"dir\":\"tx\",\"data\":\"010C\"}}\n\
+{{\"t\":-1e309,\"dir\":\"rx\",\"data\":\"410C\"}}\n\
+{{\"t\":1.5,\"dir\":\"tx\",\"data\":\"010C\"}}\n"
+        );
+        let rec = parse_recording(data.into_bytes()).unwrap();
+        let info = describe_recording(&rec);
+        assert_eq!(rec.events.len(), 1);
+        assert_eq!(rec.events[0].t, 1.5);
+        assert_eq!(rec.skipped_lines, 2);
+        assert!(info.duration_seconds.is_finite());
+    }
 }
