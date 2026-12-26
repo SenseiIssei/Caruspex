@@ -20,7 +20,9 @@ winreg = "0.56.0"
 # CAN sticks with the candleLight firmware straight over USB. Linux has a
 # driver for them in the kernel (SocketCAN).
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
-nusb = { version = "0.2.10", default-features = false }
+# Not 0.2.10: on Windows it ends the program while listing USB devices as soon
+# as Windows answers at once (#386, kevinmehall/nusb#264).
+nusb = { version = "=0.2.9", default-features = false }
 
 [target.'cfg(target_os = "linux")'.dependencies]
 libc = "0.2.191"

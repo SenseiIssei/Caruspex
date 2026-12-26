@@ -51,6 +51,9 @@ updates:
       # The version socket2 and tokio use. A newer one would only be a further
       # copy next to it, for the same few functions of Windows.
       - dependency-name: windows-sys
+      # 0.2.10 ends the program on some Windows PCs (kevinmehall/nusb#264).
+      - dependency-name: nusb
+        versions: ["0.2.10"]
 
   # The interface: React, Vite, TypeScript and the Tauri JavaScript API.
   - package-ecosystem: npm
