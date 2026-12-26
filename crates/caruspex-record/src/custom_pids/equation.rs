@@ -30,6 +30,10 @@ enum Op {
     Abs,
     Int,
     Bit,
+    BitAnd,
+    BitOr,
+    Power,
+    Lookup,
 }
 
 struct FunctionSpec {
@@ -125,6 +129,34 @@ fn byte_name(index: usize) -> String {
     )
 }
 
+/// What a LOOKUP entry or its default gives back.
+#[derive(Clone, Copy, Debug)]
+enum LookupValue {
+    /// A number, as the node at this index.
+    Number(usize),
+    /// A text in single quotes ('ON'). Torque shows the text and keeps the
+    /// looked-up input as the number, so the number is the input.
+    Label,
+}
+
+/// One `key=value` or `low~high=value` entry of LOOKUP.
+#[derive(Clone, Copy, Debug)]
+struct LookupEntry {
+    low: usize,
+    /// `Some(node)` for a `low~high` range, `None` for an exact `key` match.
+    high: Option<usize>,
+    value: LookupValue,
+}
+
+/// The table of a LOOKUP call.
+#[derive(Debug)]
+struct LookupTable {
+    /// The default after the first colon; `None` when it is empty, and then
+    /// the input itself is the default, as in Torque.
+    default: Option<LookupValue>,
+    entries: Vec<LookupEntry>,
+}
+
 #[derive(Debug)]
 struct Node {
     op: Op,
@@ -136,6 +168,8 @@ struct Node {
     args: Vec<usize>,
     /// Levels of the tree below and including this node.
     height: usize,
+    /// Lookup
+    lookup: Option<Box<LookupTable>>,
 }
 
 impl Node {
@@ -146,6 +180,7 @@ impl Node {
             index: 0,
             args: Vec::new(),
             height: 1,
+            lookup: None,
         }
     }
 }
@@ -159,14 +194,32 @@ struct Program {
 
 /// Recursive descent over the grammar
 ///
+/// Operator precedence as Torque reads equations. The operators themselves
+/// are listed publicly: the Torque wiki page "Equations"
+/// (https://wiki.torque-bhp.com/view/Equations) and the Torque forum thread
+/// "Comprehensive list of PID operators and functions". The precedence is
+/// the one observed by trying equations in Torque: '^' binds loosest of
+/// all, so `2*3^2` is `(2*3)^2`, and a leading minus belongs to the left
+/// operand, so `-2^2` is `(-2)^2`. '^' is right-associative (`2^3^2` is
+/// 512), and '&' binds looser than the shifts and than '+' and '*'. The
+/// public lists name no '|'; it is taken as bitwise OR, binding as tightly
+/// as '&'.
+///
 /// ```text
-///   expr    := shift
+///   expr    := power
+///   power   := bitwise ('^' power)?
+///   bitwise := shift (('&' | '|') shift)*
 ///   shift   := sum (('<' | '>') sum)*
 ///   sum     := product (('+' | '-') product)*
 ///   product := unary (('*' | '/') unary)*
 ///   unary   := ('-' | '+') unary | primary
-///   primary := number | byte | '(' expr ')' | '{' byte ':' integer '}'
-///            | function '(' expr (':' expr)* ')'
+///   primary := number | byte | '(' expr ')' | '{' expr ':' expr '}'
+///            | function '(' expr (':' expr)* ')' | lookup
+///   lookup  := 'LOOKUP' '(' expr ':' default (':' entry)* ')'
+///   default := empty | expr | quoted
+///   entry   := expr '=' value | expr '~' expr '=' value
+///   value   := expr | quoted
+///   quoted  := "'" text "'"
 /// ```
 struct Parser<'a> {
     s: &'a [u8],
@@ -255,6 +308,39 @@ impl<'a> Parser<'a> {
     }
 
     fn expression(&mut self, depth: i32) -> Parsed {
+        self.power(depth)
+    }
+
+    fn power(&mut self, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        let left = self.bitwise(depth)?;
+        if self.peek() != b'^' {
+            return Some(left);
+        }
+        self.pos += 1;
+        let right = self.power(depth + 1)?;
+        self.binary(Op::Power, left, right)
+    }
+
+    fn bitwise(&mut self, depth: i32) -> Parsed {
+        let mut left = self.shift(depth)?;
+        loop {
+            let c = self.peek();
+            if c != b'&' && c != b'|' {
+                return Some(left);
+            }
+            self.pos += 1;
+            let right = self.shift(depth)?;
+            left = self.binary(if c == b'&' { Op::BitAnd } else { Op::BitOr }, left, right)?;
+        }
+    }
+
+    fn shift(&mut self, depth: i32) -> Parsed {
         if depth > MAX_DEPTH {
             return self.fail(l(
                 "Gleichung zu tief verschachtelt",
@@ -340,6 +426,115 @@ impl<'a> Parser<'a> {
         self.add(n)
     }
 
+    /// The text of a quoted LOOKUP result, without the quotes.
+    fn quoted(&mut self) -> Option<String> {
+        self.pos += 1; // opening quote
+        let start = self.pos;
+        while self.pos < self.s.len() && self.s[self.pos] != b'\'' {
+            self.pos += 1;
+        }
+        if self.pos >= self.s.len() {
+            self.fail(l(
+                "Schließende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+            return None;
+        }
+        let text = String::from_utf8_lossy(&self.s[start..self.pos]).into_owned();
+        self.pos += 1;
+        Some(text)
+    }
+
+    /// A LOOKUP result: a quoted text or an expression.
+    fn lookup_value(&mut self, depth: i32) -> Option<LookupValue> {
+        if self.peek() == b'\'' {
+            self.quoted()?;
+            return Some(LookupValue::Label);
+        }
+        let node = self.expression(depth + 1)?;
+        Some(LookupValue::Number(node))
+    }
+
+    /// A LOOKUP key: an expression, or a range `low~high` of expressions.
+    fn lookup_key(&mut self, depth: i32) -> Option<(usize, Option<usize>)> {
+        let low = self.expression(depth + 1)?;
+        if self.peek() == b'~' {
+            self.pos += 1;
+            let high = self.expression(depth + 1)?;
+            Some((low, Some(high)))
+        } else {
+            Some((low, None))
+        }
+    }
+
+    /// `LOOKUP(expr:default:key=value:...)`, `start` at the name.
+    fn lookup(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let input = self.expression(depth + 1)?;
+        if self.peek() != b':' {
+            self.pos = start;
+            return self.fail(l("Doppelpunkt erwartet", "Colon expected"));
+        }
+        self.pos += 1;
+        let mut table = LookupTable {
+            default: None,
+            entries: Vec::new(),
+        };
+        // The default: empty, a quoted text or an expression.
+        let c = self.peek();
+        if c != b':' && c != b')' {
+            table.default = Some(self.lookup_value(depth)?);
+        }
+        loop {
+            let sep = self.peek();
+            if sep == b')' {
+                self.pos += 1;
+                break;
+            }
+            if sep != b':' {
+                return self.fail(l(
+                    "Schliessende Klammer fehlt",
+                    "Missing closing parenthesis",
+                ));
+            }
+            self.pos += 1;
+            if self.peek() == b')' {
+                // A trailing colon before ')' adds no entry and is ignored.
+                self.pos += 1;
+                break;
+            }
+            let (low, high) = self.lookup_key(depth)?;
+            if self.peek() != b'=' {
+                return self.fail(l("Unerwartetes Zeichen", "Unexpected character"));
+            }
+            self.pos += 1;
+            let value = self.lookup_value(depth)?;
+            table.entries.push(LookupEntry { low, high, value });
+        }
+        let mut call = Node::new(Op::Lookup);
+        call.args = vec![input];
+        if let Some(LookupValue::Number(node)) = table.default {
+            call.args.push(node);
+        }
+        for entry in &table.entries {
+            call.args.push(entry.low);
+            if let Some(high) = entry.high {
+                call.args.push(high);
+            }
+            if let LookupValue::Number(node) = entry.value {
+                call.args.push(node);
+            }
+        }
+        call.lookup = Some(Box::new(table));
+        self.add(call)
+    }
+
     fn identifier(&mut self) -> String {
         let start = self.pos;
         while self.pos < self.s.len() && self.s[self.pos].is_ascii_alphanumeric() {
@@ -382,43 +577,19 @@ impl<'a> Parser<'a> {
             return self.add(n);
         }
         if c == b'{' {
-            // {A:3}: bit 3 of byte A.
+            // {expr:bit}: bit `bit` of `expr`, equivalent to BIT(expr:bit).
             self.pos += 1;
-            self.skip_space();
-            let name = self.identifier();
-            let Some(index) = TorqueEquation::byte_index(&name) else {
-                return self.fail(l(
-                    "Byte wie A oder AB erwartet",
-                    "Byte like A or AB expected",
-                ));
-            };
+            let value = self.expression(depth + 1)?;
             if self.peek() != b':' {
                 return self.fail(l("Doppelpunkt erwartet", "Colon expected"));
             }
             self.pos += 1;
-            self.skip_space();
-            let start = self.pos;
-            while self.pos < self.s.len() && self.s[self.pos].is_ascii_digit() {
-                self.pos += 1;
-            }
-            if start == self.pos || self.pos - start > 2 {
-                return self.fail(l("Bitnummer erwartet", "Bit number expected"));
-            }
-            let bit: i32 = String::from_utf8_lossy(&self.s[start..self.pos])
-                .parse()
-                .unwrap_or(0);
-            if bit > 31 {
-                return self.fail(l("Bitnummer zu groß", "Bit number too large"));
-            }
+            let bit = self.expression(depth + 1)?;
             if self.peek() != b'}' {
                 return self.fail(l("Schließende Klammer fehlt", "Missing closing brace"));
             }
             self.pos += 1;
-            let mut number = Node::new(Op::Number);
-            number.number = f64::from(bit);
-            let byte = self.byte_node(index)?;
-            let number = self.add(number)?;
-            return self.binary(Op::Bit, byte, number);
+            return self.binary(Op::Bit, value, bit);
         }
         if c.is_ascii_alphabetic() {
             let start = self.pos;
@@ -437,6 +608,9 @@ impl<'a> Parser<'a> {
                     return self.fail(l("Unbekannter Name", "Unknown name"));
                 };
                 return self.byte_node(index);
+            }
+            if name == "LOOKUP" {
+                return self.lookup(start, depth);
             }
             let Some(spec) = FUNCTIONS.iter().rev().find(|f| f.name == name) else {
                 self.pos = start;
@@ -568,6 +742,7 @@ impl Evaluator<'_> {
             Op::Int16 | Op::Int24 | Op::Int32 => return self.join_bytes(node),
             Op::Abs => return Ok(self.eval(node.args[0])?.abs()),
             Op::Int => return Ok(self.eval(node.args[0])?.trunc()),
+            Op::Lookup => return self.lookup(node),
             _ => {}
         }
         // Everything else takes two arguments.
@@ -603,7 +778,53 @@ impl Evaluator<'_> {
                 let count = shift_count(b)?;
                 Ok((((n as u64) >> count) & 1) as f64)
             }
+            Op::BitAnd | Op::BitOr => {
+                // Bitwise AND and OR work on whole numbers, so both operands are
+                // truncated toward zero first.
+                let x = integer(a)?;
+                let y = integer(b)?;
+                Ok(if node.op == Op::BitAnd { x & y } else { x | y } as f64)
+            }
+            Op::Power => Ok(a.powf(b)),
             _ => Err(fail("Unbekannte Operation.", "Unknown operation.")),
+        }
+    }
+
+    fn lookup_result(&self, value: LookupValue, input: f64) -> Evaluated {
+        match value {
+            LookupValue::Number(node) => self.eval(node),
+            LookupValue::Label => Ok(input),
+        }
+    }
+
+    /// LOOKUP: an exact key first, then a range (both ends included), then
+    /// the default, as Torque searches its table.
+    fn lookup(&self, node: &Node) -> Evaluated {
+        let Some(table) = &node.lookup else {
+            return Err(fail("Unbekannte Operation.", "Unknown operation."));
+        };
+        let input = self.eval(node.args[0])?;
+        for entry in &table.entries {
+            if entry.high.is_none() {
+                let key = self.eval(entry.low)?;
+                if key == input {
+                    return self.lookup_result(entry.value, input);
+                }
+            }
+        }
+        for entry in &table.entries {
+            if let Some(high_node) = entry.high {
+                let a = self.eval(entry.low)?;
+                let b = self.eval(high_node)?;
+                let (lo, hi) = if a <= b { (a, b) } else { (b, a) };
+                if input >= lo && input <= hi {
+                    return self.lookup_result(entry.value, input);
+                }
+            }
+        }
+        match table.default {
+            Some(default) => self.lookup_result(default, input),
+            None => Ok(input),
         }
     }
 }
