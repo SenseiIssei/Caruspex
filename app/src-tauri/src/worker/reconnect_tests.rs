@@ -674,7 +674,10 @@ fn in_the_background_the_planned_tries_still_run_and_the_repeat_waits_for_the_sc
         seen.extend(sink.take());
         std::thread::sleep(Duration::from_millis(10));
     }
-    std::thread::sleep(Duration::from_millis(120));
+    // The third try has to be over before the adapter is back, or it would
+    // rightly connect. Windows takes two seconds to refuse a closed port.
+    let refused = if cfg!(windows) { 3000 } else { 120 };
+    std::thread::sleep(Duration::from_millis(refused));
     seen.extend(sink.take());
     assert_eq!(
         logged(&seen, "Neuer Verbindungsversuch"),
