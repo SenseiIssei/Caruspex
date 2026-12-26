@@ -136,7 +136,7 @@ impl Worker {
                 ));
             }
         } else if plan.tries >= self.reconnect_pauses.len() {
-            if !plan.told_repeats {
+            if !plan.told_repeats && self.foreground {
                 plan.told_repeats = true;
                 self.log(args(
                     l(
@@ -155,10 +155,12 @@ impl Worker {
                 &[&pause.div_ceil(1000)],
             ));
         }
+        let wait_for_screen = !self.foreground && self.pauses_in_background(&plan);
         self.reconnect = Some(plan);
-        // In the background no new connection is looked for: the try waits
-        // until the app is on the screen again.
-        if !self.foreground {
+        // In the background the planned tries still run (phone in a pocket or
+        // a navigation app in front); only the repeat every minute waits for
+        // the screen.
+        if wait_for_screen {
             return;
         }
         self.reconnect_timer.set_interval(pause);
@@ -356,6 +358,12 @@ fn grow_pause(base_ms: u64, since: Instant, times: QuietTimes) -> u64 {
 }
 
 impl Worker {
+    /// Whether this reconnect step pauses in the background: the repeat after
+    /// the planned tries, or waiting for a quiet car.
+    fn pauses_in_background(&self, plan: &Reconnect) -> bool {
+        plan.waits_for_car || plan.tries >= self.reconnect_pauses.len()
+    }
+
     /// The interface tells whether the app is on the screen.
     pub(super) fn set_foreground(&mut self, on: bool) {
         if on == self.foreground {
@@ -363,11 +371,16 @@ impl Worker {
         }
         self.foreground = on;
         if on {
-            // A try that waited for the screen comes now.
-            if self.reconnect.is_some() && !self.elm.connected() {
+            // A try that waited for the screen comes now; if one of the
+            // planned tries is already scheduled, let it keep its pause.
+            if self.reconnect.is_some() && !self.reconnect_timer.active && !self.elm.connected() {
                 self.reconnect_tick();
             }
-        } else {
+        } else if self
+            .reconnect
+            .as_ref()
+            .is_some_and(|plan| self.pauses_in_background(plan))
+        {
             self.reconnect_timer.stop();
         }
     }

@@ -643,10 +643,13 @@ fn open_tries(events: &[(String, Value)]) -> usize {
     logged(events, "Keine Verbindung zu")
 }
 
+/// In the background the planned tries still run; only the repeat every
+/// minute waits until the app is back on screen.
 #[test]
-fn in_the_background_no_new_connection_is_looked_for_until_the_screen_is_back() {
+fn in_the_background_the_planned_tries_still_run_and_the_repeat_waits_for_the_screen() {
     let adapter = Adapter::in_range(0);
-    let (worker, sink) = worker_with_pauses(&[50, 50, 50]);
+    let (mut worker, sink) = worker_with_pauses(&[40, 40, 40]);
+    worker.reconnect_repeat_ms = 60;
     let handle = start(worker);
     handle.send(over_wifi(adapter.port));
     assert!(everything_read(&sink));
@@ -654,18 +657,51 @@ fn in_the_background_no_new_connection_is_looked_for_until_the_screen_is_back() 
     let port = adapter.leaves();
     assert!(wait_for(&sink, "closed", 1, PATIENCE));
     handle.send(Job::SetForeground(false));
-    std::thread::sleep(Duration::from_millis(600));
-    let away = sink.take();
-    assert_eq!(open_tries(&away), 0, "{:?}", log_texts(&away));
 
-    // The adapter is back, but the app is still in the background.
+    // The 3 planned tries run in the background, then it pauses.
+    let mut seen = Vec::new();
+    let until = Instant::now() + PATIENCE;
+    while open_tries(&seen) < 3 && Instant::now() < until {
+        seen.extend(sink.take());
+        std::thread::sleep(Duration::from_millis(10));
+    }
+    assert_eq!(open_tries(&seen), 3, "{:?}", log_texts(&seen));
+
+    // No every-minute repeat runs while still in the background.
+    std::thread::sleep(Duration::from_millis(350));
+    let quiet = sink.take();
+    assert_eq!(open_tries(&quiet), 0, "{:?}", log_texts(&quiet));
+
+    // The adapter is back, but the repeat still waits for the screen.
     let adapter = Adapter::in_range(port);
-    std::thread::sleep(Duration::from_millis(400));
+    std::thread::sleep(Duration::from_millis(300));
     let still = sink.take();
     assert!(Collect::named(&still, "connected").is_empty(), "{still:?}");
     assert_eq!(open_tries(&still), 0, "{:?}", log_texts(&still));
 
     handle.send(Job::SetForeground(true));
+    comes(&sink, "connected");
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "connected")[0]["again"], true);
+    assert!(handle.shutdown(Duration::from_secs(5)));
+    drop(adapter);
+}
+
+/// An adapter that comes back during the planned tries reconnects even
+/// while the app is in the background (e.g. navigation app in front).
+#[test]
+fn in_the_background_a_returning_adapter_reconnects_during_the_planned_tries() {
+    let adapter = Adapter::in_range(0);
+    let (worker, sink) = worker_with_pauses(&[80, 80, 80, 80]);
+    let handle = start(worker);
+    handle.send(over_wifi(adapter.port));
+    assert!(everything_read(&sink));
+    sink.take();
+    let port = adapter.leaves();
+    assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    handle.send(Job::SetForeground(false));
+    std::thread::sleep(Duration::from_millis(120));
+    let adapter = Adapter::in_range(port);
     comes(&sink, "connected");
     let events = sink.take();
     assert_eq!(Collect::named(&events, "connected")[0]["again"], true);
