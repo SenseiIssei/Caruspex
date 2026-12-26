@@ -1180,6 +1180,7 @@ const known = new Map<number, Known>();
   for (const pack of PACKS) for (const value of pack.values) known.set(PACK_KEY_BASE + index++, { value, pack: pack.id });
 }
 let userCount = 0;
+let userRows: CustomRow[] = [];
 
 function rowOf(key: number, k: Known): CustomRow {
   return {
@@ -1370,7 +1371,22 @@ export const measureHandlers: PartialHandlers = {
       known.set(key, entry);
       rows.push(rowOf(key, entry));
     }
+    userRows = [...userRows, ...rows];
     emit("custom_imported", { rows, errors: [] });
+  },
+
+  user_custom_pids: () => userRows,
+
+  remove_custom_pid: ({ key }) => {
+    const before = userRows.length;
+    userRows = userRows.filter((r) => r.key !== key);
+    known.delete(key);
+    return userRows.length !== before;
+  },
+
+  clear_custom_pids: () => {
+    for (const r of userRows) known.delete(r.key);
+    userRows = [];
   },
 
   start_voltage_poll: ({ intervalMs }) => {

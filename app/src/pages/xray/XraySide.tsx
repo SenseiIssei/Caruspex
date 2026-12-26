@@ -99,7 +99,7 @@ export function XrayCarCard({
 
   return (
     <Card className="xray-car">
-      <div className="eyebrow">{connected ? t("caruspex::DashboardPage", "DEIN FAHRZEUG") : tr("NOCH NICHT VERBUNDEN")}</div>
+      <div className="eyebrow">{connected ? t("caruspex::DashboardPage", "Dein Fahrzeug") : tr("Noch nicht verbunden")}</div>
       <h2 className="section-title">{title}</h2>
       {anatomy ? (
         <>

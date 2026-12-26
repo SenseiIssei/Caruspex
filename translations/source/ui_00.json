@@ -817,8 +817,8 @@
  {
   "id": "u116",
   "context": "caruspex::DashboardPage",
-  "de": "DEIN FAHRZEUG",
-  "en": "YOUR CAR",
+  "de": "Dein Fahrzeug",
+  "en": "Your car",
   "plural": false
  },
  {
@@ -915,8 +915,8 @@
  {
   "id": "u130",
   "context": "caruspex::DashboardPage",
-  "de": "WILLKOMMEN",
-  "en": "WELCOME",
+  "de": "Willkommen",
+  "en": "Welcome",
   "plural": false
  },
  {
@@ -1408,8 +1408,8 @@
  {
   "id": "u200",
   "context": "caruspex::EvPage",
-  "de": "LADESTAND",
-  "en": "STATE OF CHARGE",
+  "de": "Ladestand",
+  "en": "State of charge",
   "plural": false
  },
  {

@@ -338,3 +338,77 @@ describe("warnings read aloud", () => {
     ]);
   });
 });
+
+describe("reconnecting state", () => {
+  it("tracks reconnecting after a lost link until stopped or closed", () => {
+    emit("closed", { lost: "Connection broke off.", reconnecting: true });
+    expect(session.get().reconnecting).toBe(true);
+    expect(session.get().link).toBe("error");
+
+    emit("reconnecting", { active: false });
+    expect(session.get().reconnecting).toBe(false);
+    expect(session.get().link).toBe("error");
+
+    emit("closed", { lost: "Connection broke off.", reconnecting: true });
+    expect(session.get().reconnecting).toBe(true);
+    emit("closed", {});
+    expect(session.get().reconnecting).toBe(false);
+    expect(session.get().link).toBe("offline");
+  });
+});
+
+describe("connect-time vehicle_identified handling", () => {
+  it("selects a VIN-less car on vehicle_identified selected and records checks under its id", () => {
+    garageStore.set({
+      cars: [
+        {
+          id: "e350-uuid",
+          vin: "",
+          name: "1999 E-350",
+          description: "",
+          bodyStyle: 0,
+          note: "",
+          firstSeen: "2026-12-24T10:00:00",
+          lastSeen: "2026-12-24T10:00:00",
+          checks: [],
+          trips: [],
+          fuel: [],
+          services: [],
+        },
+      ],
+      loaded: true,
+    });
+    emit("connected", { adapter: "ELM327", transport: "Bluetooth", protocol: "SAE J1850 PWM", route: { kind: "ble", device: "66:1E:11:F3:40:B6", protocol: "1" } });
+    emit("vehicle_identified", {
+      outcome: "selected",
+      carId: "e350-uuid",
+      vin: "",
+      fingerprint: { protocol: "1", pidBitmaps: ["BF9FB910"] },
+      candidates: ["e350-uuid"],
+      adapterMismatch: false,
+      adapter: { kind: "ble", device: "66:1E:11:F3:40:B6" },
+    });
+    expect(session.get().carId).toBe("e350-uuid");
+    expect(session.get().pendingIdPrompt).toBeNull();
+    emit("faults", { rows: [] });
+    expect(garageStore.get().cars[0]!.checks).toHaveLength(1);
+    expect(garageStore.get().cars[0]!.fingerprint?.protocol).toBe("1");
+  });
+
+  it("opens pendingIdPrompt without writing when unmatched or dedicated adapter contradicts", () => {
+    garageStore.set({ cars: [], loaded: true });
+    emit("connected", { adapter: "ELM327", transport: "Bluetooth", protocol: "SAE J1850 PWM" });
+    emit("vehicle_identified", {
+      outcome: "chooseNewOrLink",
+      carId: "",
+      vin: "",
+      fingerprint: { protocol: "1", pidBitmaps: ["BF9FB910"] },
+      candidates: [],
+      adapterMismatch: true,
+      adapter: { kind: "ble", device: "66:1E:11:F3:40:B6" },
+    });
+    expect(session.get().carId).toBe("");
+    expect(session.get().adapterMismatch).toBe(true);
+    expect(session.get().pendingIdPrompt?.outcome).toBe("chooseNewOrLink");
+  });
+});

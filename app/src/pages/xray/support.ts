@@ -9,8 +9,8 @@ import type { Vec3 } from "../../xray/layout";
 import type { XrayPalette } from "../../xray/scene";
 import { externalFiles } from "../../xray/shell";
 
-export function readPalette(): XrayPalette {
-  const css = (name: string) => toCss(cssColor(name));
+export function readPalette(stage: Element | null): XrayPalette {
+  const css = (name: string) => toCss(cssColor(name, stage));
   return {
     light: document.documentElement.dataset.theme === "light",
     accent: css("--accent"),

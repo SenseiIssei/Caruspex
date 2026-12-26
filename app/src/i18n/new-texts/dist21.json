@@ -19,7 +19,8 @@
    "ja": "翻訳を改善",
    "ko": "번역 개선",
    "hi": "अनुवाद सुधारें",
-   "id": "Perbaiki terjemahan"
+   "id": "Perbaiki terjemahan",
+   "he": "שפר את התרגום"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "GitHub の翻訳者向けガイドをブラウザーで開きます。テキストの改善方法や言語の追加方法が書かれています。",
    "ko": "GitHub에 있는 번역자 안내서를 브라우저에서 엽니다. 텍스트를 개선하거나 언어를 추가하는 방법이 있습니다.",
    "hi": "ब्राउज़र में GitHub पर अनुवादकों की गाइड खोलता है: किसी टेक्स्ट को कैसे सुधारें या कोई भाषा कैसे जोड़ें।",
-   "id": "Membuka panduan untuk penerjemah di GitHub di browser: cara memperbaiki teks atau menambah bahasa."
+   "id": "Membuka panduan untuk penerjemah di GitHub di browser: cara memperbaiki teks atau menambah bahasa.",
+   "he": "פותח את המדריך למתרגמים ב-GitHub בדפדפן: כיצד לשפר טקסט או להוסיף שפה."
   }
  }
 ]

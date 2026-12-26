@@ -5,7 +5,7 @@ import { FindingRow, StatTile } from "../../components/Tiles";
 import { Button } from "../../components/ui";
 import { translator } from "../../i18n";
 import { consumptionNumber, consumptionUnit, currencySign, distance, money, moneyNumber, priceText, quantity, useUnits } from "../../lib/units";
-import { fuelLogConsumption, removeFuel } from "../../state/garage";
+import { carKey, fuelLogConsumption, removeFuel } from "../../state/garage";
 import { FuelDialog } from "./dialogs";
 import { shortDate } from "./shared";
 
@@ -29,7 +29,7 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
         <div className="grow">
           <FindingRow icon="fuel" tint="var(--accent)" title={shortDate(f.date)} text={text} meta={price > 0 ? money(price) : undefined} />
         </div>
-        <Button variant="ghost" small icon="trash" title={tr("Entfernen")} onClick={() => removeFuel(car.vin, index)} />
+        <Button variant="ghost" small icon="trash" title={tr("Entfernen")} onClick={() => removeFuel(carKey(car), index)} />
       </div>,
     );
   }
@@ -62,7 +62,7 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
           />
         ) : null}
       </div>
-      {adding ? <FuelDialog vin={car.vin} odometer={odometer} onClose={() => setAdding(false)} /> : null}
+      {adding ? <FuelDialog vin={carKey(car)} odometer={odometer} onClose={() => setAdding(false)} /> : null}
     </div>
   );
 }

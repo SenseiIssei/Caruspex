@@ -37,6 +37,7 @@ export const LANGUAGES: readonly LanguageInfo[] = [
   { code: "uk", nativeName: "Українська", rightToLeft: false },
   { code: "tr", nativeName: "Türkçe", rightToLeft: false },
   { code: "ar", nativeName: "العربية", rightToLeft: true },
+  { code: "he", nativeName: "עברית", rightToLeft: true },
   { code: "zh", nativeName: "中文", rightToLeft: false },
   { code: "ja", nativeName: "日本語", rightToLeft: false },
   { code: "ko", nativeName: "한국어", rightToLeft: false },
@@ -76,7 +77,9 @@ export function locale(): string {
 export function effectiveLanguage(setting: string): string {
   if ((languageCodes as string[]).includes(setting)) return setting;
   const system = (typeof navigator !== "undefined" ? navigator.language : "en").toLowerCase();
-  const base = system.split(/[-_]/)[0] ?? "en";
+  const raw = system.split(/[-_]/)[0] ?? "en";
+  // Android and older systems still call Hebrew "iw".
+  const base = raw === "iw" ? "he" : raw;
   return (languageCodes as string[]).includes(base) ? base : "en";
 }
 

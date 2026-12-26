@@ -19,7 +19,8 @@
    "ja": "Bluetooth LE のための位置情報",
    "ko": "Bluetooth LE용 위치",
    "hi": "Bluetooth LE के लिए लोकेशन",
-   "id": "Lokasi untuk Bluetooth LE"
+   "id": "Lokasi untuk Bluetooth LE",
+   "he": "מיקום עבור Bluetooth LE"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "Android 11 までは、Caruspex が位置情報を使えるときだけ検索で Bluetooth LE アダプターが見つかります。Caruspex は位置情報を読み取らず、何も送信しません。ペアリング済みのクラシックアダプターは位置情報なしでも使えます。",
    "ko": "Android 11까지는 Caruspex가 위치를 사용할 수 있을 때만 검색에서 Bluetooth LE 어댑터를 찾습니다. Caruspex는 위치를 읽지 않으며 아무것도 보내지 않습니다. 페어링된 클래식 어댑터는 위치 없이도 작동합니다.",
    "hi": "Android 11 तक खोज Bluetooth LE एडाप्टर तभी ढूँढती है जब Caruspex को लोकेशन इस्तेमाल करने की अनुमति हो। Caruspex लोकेशन नहीं पढ़ता और कुछ भी नहीं भेजता। पेयर किए गए क्लासिक एडाप्टर इसके बिना भी चलते हैं।",
-   "id": "Hingga Android 11, pencarian hanya menemukan adaptor Bluetooth LE jika Caruspex boleh memakai lokasi. Caruspex tidak membacanya dan tidak mengirim apa pun. Adaptor klasik yang sudah dipasangkan tetap berfungsi tanpanya."
+   "id": "Hingga Android 11, pencarian hanya menemukan adaptor Bluetooth LE jika Caruspex boleh memakai lokasi. Caruspex tidak membacanya dan tidak mengirim apa pun. Adaptor klasik yang sudah dipasangkan tetap berfungsi tanpanya.",
+   "he": "עד אנדרואיד 11 החיפוש מוצא רק מתאמי Bluetooth LE כאשר Caruspex עשוי להשתמש במיקום. Caruspex לא קורא אותו ולא שולח כלום לשום מקום. מתאמים קלאסיים מותאמים עובדים בלעדיו."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "シリアルサービス %1",
    "ko": "시리얼 서비스 %1",
    "hi": "सीरियल सेवा %1",
-   "id": "Layanan serial %1"
+   "id": "Layanan serial %1",
+   "he": "שירות סדרתי %1"
   }
  }
 ]

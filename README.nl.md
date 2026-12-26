@@ -58,8 +58,8 @@ Caruspex laat zien wat het vond, één klik verbindt. Het leest; fouten wissen o
 
 De naam komt van de *haruspex*, de Romeinse waarzegger die voortekenen las in ingewanden. Caruspex leest die van de auto.
 
-De applicatie spreekt 18 talen, zowel de interface als elke foutcodetekst: Engels, Duits, Spaans,
-Frans, Portugees, Italiaans, Nederlands, Pools, Tsjechisch, Russisch, Oekraïens, Turks, Arabisch (van rechts naar links), Chinees,
+De applicatie spreekt 19 talen, zowel de interface als elke foutcodetekst: Engels, Duits, Spaans,
+Frans, Portugees, Italiaans, Nederlands, Pools, Tsjechisch, Russisch, Oekraïens, Turks, Arabisch (van rechts naar links), Hebreeuws, Chinees,
 Japans, Koreaans, Hindi en Indonesisch. De taal volgt de systeemtaal, kan in de instellingen worden gewijzigd of
 per sessie worden afgedwongen met `--language fr` enzovoort. Hoe vertalingen worden gemaakt en gecontroleerd, staat in
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -197,7 +197,7 @@ candleLight, GVRET en CAN via wifi zijn tot nu toe alleen geprobeerd met gesimul
 - Een nieuwe interface in de stijl van Odysync: rustig, donker, met soepele overgangen.
 - Stap voor stap verbinden met een automatische zoektocht over alle poorten en, als het mislukt, een korte checklist voor dat soort verbinding (stuurprogramma, koppelen, contact, bitsnelheid, kloonadapters) met wat Caruspex al heeft uitgezocht.
 - Beginner- en expertmodus: beginners zien de pagina's voor elke dag, de werkplaatstools (KKL, aanpassing, ruwe commando's, adressen) verschijnen in de expertmodus.
-- 18 talen; instellingen gelden direct.
+- 19 talen; instellingen gelden direct.
 - Laat het weten als er een nieuwe versie is: bij het starten vraagt het GitHub om de nieuwste release en verder niets (geen gegevens
   over jou of de auto); kan in de instellingen worden uitgezet.
 
@@ -273,7 +273,7 @@ VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 gebruiken VW TP 2.0 via CAN. 
   byte-voor-byte-handshake na, nepgateways vervangen ENET en DoIP, een nep-J2534-driver dekt het PassThru-pad
   en een Python-ELM327-simulator maakt end-to-end-runs van de app mogelijk.
 - **Eén set vertalingen**: de kern en de interface delen dezelfde vertaalbestanden in
-  `translations/<code>/`, in 18 talen. De kern zoekt zijn teksten op via de Engelse tekst, de interface bouwt
+  `translations/<code>/`, in 19 talen. De kern zoekt zijn teksten op via de Engelse tekst, de interface bouwt
   zijn catalogi uit dezelfde bestanden.
 - **Herkent elke auto**: een VIN-decoder met 1.280 fabrikantcodes en een catalogus van meer dan 8.700
   modelgeneraties sinds 1980 laten zien welke auto is aangesloten en wat ermee werkt.
@@ -289,7 +289,7 @@ VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 gebruiken VW TP 2.0 via CAN. 
 | Taal | Rust (edition 2024) |
 | Interface | Tauri 2 met React 19 en TypeScript, gebouwd met Vite |
 | Bibliotheken | `serialport` (seriële poorten), `btleplug` (Bluetooth LE), `libloading` (J2534-drivers) |
-| Lokalisatie | Eén set JSON-bestanden in `translations/` voor kern en interface, 18 talen |
+| Lokalisatie | Eén set JSON-bestanden in `translations/` voor kern en interface, 19 talen |
 | Build | Cargo-workspace, npm voor de interface |
 | Tests | `cargo test` tegen gesimuleerde ECU's, nepgateways en een nep-J2534-driver |
 | Tooling | Python 3 (code- en tabelgeneratoren, vertaalcontroles, ELM327-simulator) |
@@ -324,7 +324,7 @@ Caruspex is een hobbyproject waar ik in mijn vrije tijd aan werk. Sommige dingen
   - elektrische auto's, vooral Tesla Model S en X, BYD, Xpeng en NIO.
 - **Deel een opname.** Neem in de app een sessie op en kies **Opname delen**: dat verwijdert persoonlijke gegevens en laat je zien wat er overblijft voordat er iets je computer verlaat. Opnames laten precies zien hoe een auto antwoordt, zodat ik hem kan ondersteunen zonder hem hier te hebben.
 - **Wijs me op vrije bronnen.** Fabrikantspecifieke foutcodes (bijvoorbeeld van BMW, Opel, Renault, PSA en Volvo), de precieze plek van de OBD-aansluiting en signalen voor meer auto's komen er alleen in uit bronnen die vrij gebruikt mogen worden (CC0, CC BY, CC BY-SA, MIT of publiek domein). Ken je er een, open dan een issue met de link. Het helpt ook als je me vertelt waar de aansluiting in je eigen auto zit.
-- **Verbeter een vertaling.** Caruspex spreekt 18 talen, en de meeste zijn nog door geen enkele moedertaalspreker nagelezen. Klinkt iets vreemd in jouw taal, dan laat [translations/TRANSLATING.md](translations/TRANSLATING.md) zien hoe je het verbetert.
+- **Verbeter een vertaling.** Caruspex spreekt 19 talen, en de meeste zijn nog door geen enkele moedertaalspreker nagelezen. Klinkt iets vreemd in jouw taal, dan laat [translations/TRANSLATING.md](translations/TRANSLATING.md) zien hoe je het verbetert.
 - **Code.** Pull requests zijn welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Trakteer me op een koffie.** Caruspex is gratis en blijft gratis. Heeft het je een bezoek aan de garage bespaard, dan kun je het steunen op [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) of [Ko-fi](https://ko-fi.com/senseiissei).
 
@@ -452,7 +452,7 @@ npm --prefix app run build
 ```
 
 De eerste twee zijn opmaak en lints. `tools/i18n_rust.py --strict` faalt als een tekst in de kern ontbreekt in
-de vertaalbestanden of als een vertaling ontbreekt in een van de 18 talen; de interfacebuild controleert zijn eigen
+de vertaalbestanden of als een vertaling ontbreekt in een van de 19 talen; de interfacebuild controleert zijn eigen
 teksten op dezelfde manier als `I18N_STRICT=1` is gezet. Voer `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` en
 `gen_pids.py` uit om de gegenereerde tabellen te verversen; de CI faalt als ze afwijken van wat is ingecheckt.
 
@@ -531,7 +531,7 @@ crates/caruspex-demo/       De ingebouwde demo-auto: een ELM327 met gesimuleerde
 crates/caruspex-cli/        Het opdrachtregelprogramma, met zijn golden-file-tests
 app/src/                    De interface: React 19 en TypeScript (pagina's, shell, state, rapport, i18n)
 app/src-tauri/              De Tauri-applicatie: venster, commando's, updatecontrole, opdrachtregelopties
-translations/               Gedeelde vertaalbestanden voor kern en interface, 18 talen
+translations/               Gedeelde vertaalbestanden voor kern en interface, 19 talen
 data/                       De voertuigcatalogus als met de hand onderhouden CSV, bronnen voor regeleenheden en PID's
 tools/                      Generatoren, vertaalcontroles, scripts voor verpakken, release en schermafbeeldingen, ELM327-simulator
 docs/                       Schermafbeeldingen van de README

@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::LivePage",
+  "de": "Liste leeren",
+  "en": "Clear list",
+  "tr": {
+   "es": "Vaciar lista",
+   "fr": "Vider la liste",
+   "pt": "Limpar lista",
+   "it": "Svuota elenco",
+   "nl": "Lijst wissen",
+   "pl": "Wyczyść listę",
+   "cs": "Vymazat seznam",
+   "ru": "Очистить список",
+   "uk": "Очистити список",
+   "tr": "Listeyi temizle",
+   "ar": "مسح القائمة",
+   "zh": "清空列表",
+   "ja": "リストを消去",
+   "ko": "목록 비우기",
+   "hi": "सूची साफ़ करें",
+   "id": "Kosongkan daftar",
+   "he": "ניקוי הרשימה"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Alle gespeicherten eigenen Werte entfernen",
+  "en": "Remove all saved custom values",
+  "tr": {
+   "es": "Eliminar todos los valores propios guardados",
+   "fr": "Supprimer toutes les valeurs personnalisées enregistrées",
+   "pt": "Remover todos os valores personalizados salvos",
+   "it": "Rimuovi tutti i valori personalizzati salvati",
+   "nl": "Alle opgeslagen eigen waarden verwijderen",
+   "pl": "Usuń wszystkie zapisane własne wartości",
+   "cs": "Odstranit všechny uložené vlastní hodnoty",
+   "ru": "Удалить все сохранённые пользовательские значения",
+   "uk": "Видалити всі збережені власні значення",
+   "tr": "Kaydedilmiş tüm özel değerleri kaldır",
+   "ar": "إزالة جميع القيم المخصصة المحفوظة",
+   "zh": "移除所有已保存的自定义数值",
+   "ja": "保存済みのカスタム値をすべて削除",
+   "ko": "저장된 사용자 지정 값 모두 제거",
+   "hi": "सहेजे गए सभी कस्टम मान हटाएँ",
+   "id": "Hapus semua nilai kustom yang tersimpan",
+   "he": "הסרת כל הערכים המותאמים השמורים"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Eigenen Wert entfernen",
+  "en": "Remove custom value",
+  "tr": {
+   "es": "Eliminar valor propio",
+   "fr": "Supprimer la valeur personnalisée",
+   "pt": "Remover valor personalizado",
+   "it": "Rimuovi valore personalizzato",
+   "nl": "Eigen waarde verwijderen",
+   "pl": "Usuń własną wartość",
+   "cs": "Odstranit vlastní hodnotu",
+   "ru": "Удалить пользовательское значение",
+   "uk": "Видалити власне значення",
+   "tr": "Özel değeri kaldır",
+   "ar": "إزالة القيمة المخصصة",
+   "zh": "移除自定义数值",
+   "ja": "カスタム値を削除",
+   "ko": "사용자 지정 값 제거",
+   "hi": "कस्टम मान हटाएँ",
+   "id": "Hapus nilai kustom",
+   "he": "הסרת ערך מותאם אישית"
+  }
+ }
+]

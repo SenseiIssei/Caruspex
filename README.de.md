@@ -4,7 +4,7 @@
 [English](README.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-Freie Fahrzeugdiagnose für Windows, Linux, macOS und Android, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 18 Sprachen.
+Freie Fahrzeugdiagnose für Windows, Linux, macOS und Android, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 19 Sprachen.
 
 ![Übersicht](docs/de/screenshot-overview.png)
 
@@ -181,7 +181,7 @@ candleLight, GVRET und CAN über WLAN liefen bisher nur gegen simulierte Geräte
 - Neue Oberfläche im Stil von Odysync: ruhig, dunkel, mit weichen Übergängen
 - Verbinden Schritt für Schritt, mit automatischer Suche über alle Anschlüsse und, wenn es nicht klappt, einer kurzen Checkliste für diese Art von Verbindung (Treiber, Kopplung, Zündung, Bitrate, Nachbau-Adapter) mit dem, was Caruspex schon herausgefunden hat
 - Einsteiger- und Profi-Modus: Einsteiger sehen die Seiten für den Alltag, die Werkstatt-Werkzeuge (KKL, Anpassung, Rohbefehle, Adressen) erscheinen im Profi-Modus
-- 18 Sprachen für Oberfläche und alle Fehlertexte: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Italienisch, Niederländisch, Polnisch, Tschechisch, Russisch, Ukrainisch, Türkisch, Arabisch (von rechts nach links), Chinesisch, Japanisch, Koreanisch, Hindi und Indonesisch. Folgt der Systemsprache, umschaltbar in den Einstellungen, Einstellungen wirken sofort
+- 19 Sprachen für Oberfläche und alle Fehlertexte: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Italienisch, Niederländisch, Polnisch, Tschechisch, Russisch, Ukrainisch, Türkisch, Arabisch (von rechts nach links), Hebräisch, Chinesisch, Japanisch, Koreanisch, Hindi und Indonesisch. Folgt der Systemsprache, umschaltbar in den Einstellungen, Einstellungen wirken sofort
 - Aktualisiert sich selbst: beim Start fragt die App nur GitHub nach dem neuesten Release, sonst nichts (keine Daten über dich oder das Auto). Eine neuere Version wird von den GitHub-Releases geladen und nur installiert, wenn ihre Signatur zu einem der beiden eingebauten Schlüssel passt, dann startet Caruspex neu; vorher fragt es, außer "Updates automatisch installieren" ist an. Beides ist in den Einstellungen abschaltbar
 
 ## Welche Autos
@@ -263,7 +263,7 @@ Caruspex ist ein Hobbyprojekt, an dem ich in meiner Freizeit arbeite. Manches ka
   - Elektroautos, vor allem Tesla Model S und X, BYD, Xpeng und NIO.
 - **Einen Mitschnitt teilen.** In der App eine Sitzung aufnehmen und **Mitschnitt teilen** wählen: Das entfernt persönliche Daten und zeigt vorher, was bleibt; nichts verlässt den Rechner ohne eigenes Zutun. Mitschnitte zeigen genau, wie ein Auto antwortet, und so kann ich es unterstützen, ohne es hier zu haben.
 - **Freie Quellen nennen.** Herstellerspezifische Fehlercodes (etwa von BMW, Opel, Renault, PSA und Volvo), die genaue Lage der OBD-Buchse und Werte für weitere Autos kommen nur aus Quellen hinein, die frei genutzt werden dürfen (CC0, CC BY, CC BY-SA, MIT oder gemeinfrei). Wer eine kennt, eröffnet bitte ein Issue mit dem Link. Auch der Hinweis, wo die Buchse im eigenen Auto sitzt, hilft.
-- **Eine Übersetzung verbessern.** Caruspex spricht 18 Sprachen, und die meisten hat noch niemand mit dieser Muttersprache gegengelesen. Klingt etwas in einer Sprache seltsam, zeigt [translations/TRANSLATING.md](translations/TRANSLATING.md), wie es sich verbessern lässt.
+- **Eine Übersetzung verbessern.** Caruspex spricht 19 Sprachen, und die meisten hat noch niemand mit dieser Muttersprache gegengelesen. Klingt etwas in einer Sprache seltsam, zeigt [translations/TRANSLATING.md](translations/TRANSLATING.md), wie es sich verbessern lässt.
 - **Code.** Pull Requests sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Einen Kaffee ausgeben.** Caruspex ist kostenlos und bleibt es. Wer sich damit einen Gang in die Werkstatt gespart hat, kann es auf [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) oder [Ko-fi](https://ko-fi.com/senseiissei) unterstützen.
 
@@ -394,7 +394,7 @@ python tools/i18n_rust.py --strict
 npm --prefix app run build
 ```
 
-Die ersten beiden sind Formatierung und Lints. `tools/i18n_rust.py --strict` schlägt fehl, wenn ein Text des Kerns in den Übersetzungsdateien fehlt oder eine Übersetzung in einer der 18 Sprachen; der Oberflächen-Build prüft seine eigenen Texte genauso, wenn `I18N_STRICT=1` gesetzt ist. Die erzeugten Tabellen erneuern `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` und `gen_pids.py`; die CI schlägt fehl, wenn sie vom Eingecheckten abweichen.
+Die ersten beiden sind Formatierung und Lints. `tools/i18n_rust.py --strict` schlägt fehl, wenn ein Text des Kerns in den Übersetzungsdateien fehlt oder eine Übersetzung in einer der 19 Sprachen; der Oberflächen-Build prüft seine eigenen Texte genauso, wenn `I18N_STRICT=1` gesetzt ist. Die erzeugten Tabellen erneuern `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` und `gen_pids.py`; die CI schlägt fehl, wenn sie vom Eingecheckten abweichen.
 
 ## Ohne Auto ausprobieren
 
@@ -439,7 +439,7 @@ crates/caruspex-demo/       Das eingebaute Demo-Auto: ein ELM327 mit simulierten
 crates/caruspex-cli/        Das Konsolenwerkzeug, mit seinen Vergleichsdatei-Tests
 app/src/                    Die Oberfläche: React 19 und TypeScript (Seiten, Rahmen, Zustand, Bericht, i18n)
 app/src-tauri/              Die Tauri-Anwendung: Fenster, Befehle, Updater, Kommandozeilenoptionen
-translations/               Gemeinsame Übersetzungsdateien für Kern und Oberfläche, 18 Sprachen
+translations/               Gemeinsame Übersetzungsdateien für Kern und Oberfläche, 19 Sprachen
 data/                       Fahrzeugkatalog als CSV, von Hand gepflegt, dazu Quellen für Steuergeräte und PIDs
 tools/                      Generatoren, Übersetzungsprüfung, Paket-, Release- und Bildschirmfoto-Skripte, Simulator
 docs/                       Bildschirmfotos der README
@@ -461,7 +461,7 @@ Genauso der Fahrzeugkatalog: die CSV-Dateien in `data/vehicles/` bearbeiten, dan
 python tools/gen_vehicles.py
 ```
 
-Für Steuergeräteadressen und PID-Pakete gibt es `tools/gen_ecus.py` und `tools/gen_pids.py`. Übersetzt wird nach [translations/TRANSLATING.md](translations/TRANSLATING.md); nach einem neuen Text im Code zeigt `python tools/i18n_rust.py`, was noch fehlt. Alle 18 Sprachen für Kern und Oberfläche liegen in denselben Dateien.
+Für Steuergeräteadressen und PID-Pakete gibt es `tools/gen_ecus.py` und `tools/gen_pids.py`. Übersetzt wird nach [translations/TRANSLATING.md](translations/TRANSLATING.md); nach einem neuen Text im Code zeigt `python tools/i18n_rust.py`, was noch fehlt. Alle 19 Sprachen für Kern und Oberfläche liegen in denselben Dateien.
 
 ## Löschen: was dabei passiert
 

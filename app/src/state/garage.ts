@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageScan, GarageService, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
@@ -40,6 +40,216 @@ export function parseIso(text: string): Date | null {
   return Number.isNaN(d.getTime()) ? null : d;
 }
 
+
+function newCarId(): string {
+  const bytes = new Uint8Array(6);
+  if (typeof crypto !== "undefined" && "getRandomValues" in crypto) crypto.getRandomValues(bytes);
+  else for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+  return "car-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// SHA-256 so a legacy VIN car gets the same car-<12 hex> id as the Rust reader.
+function sha256Hex(text: string): string {
+  const K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
+  ];
+  const bytes = new TextEncoder().encode(text);
+  const bitLen = bytes.length * 8;
+  const withPad = new Uint8Array(((bytes.length + 9 + 63) >> 6) << 6);
+  withPad.set(bytes);
+  withPad[bytes.length] = 0x80;
+  const view = new DataView(withPad.buffer);
+  view.setUint32(withPad.length - 4, bitLen >>> 0);
+  view.setUint32(withPad.length - 8, Math.floor(bitLen / 0x100000000));
+  let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+  let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+  const w = new Uint32Array(64);
+  const rotr = (x: number, n: number) => (x >>> n) | (x << (32 - n));
+  for (let off = 0; off < withPad.length; off += 64) {
+    for (let i = 0; i < 16; i++) w[i] = view.getUint32(off + i * 4);
+    for (let i = 16; i < 64; i++) {
+      const s0 = rotr(w[i - 15]!, 7) ^ rotr(w[i - 15]!, 18) ^ (w[i - 15]! >>> 3);
+      const s1 = rotr(w[i - 2]!, 17) ^ rotr(w[i - 2]!, 19) ^ (w[i - 2]! >>> 10);
+      w[i] = (w[i - 16]! + s0 + w[i - 7]! + s1) >>> 0;
+    }
+    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+    for (let i = 0; i < 64; i++) {
+      const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+      const ch = (e & f) ^ (~e & g);
+      const t1 = (h + S1 + ch + K[i]! + w[i]!) >>> 0;
+      const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+      const maj = (a & b) ^ (a & c) ^ (b & c);
+      const t2 = (S0 + maj) >>> 0;
+      h = g; g = f; f = e; e = (d + t1) >>> 0;
+      d = c; c = b; b = a; a = (t1 + t2) >>> 0;
+    }
+    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+  }
+  return [h0, h1, h2, h3, h4, h5, h6, h7].map((x) => x.toString(16).padStart(8, "0")).join("");
+}
+
+export function legacyCarId(vin: string): string {
+  return "car-" + sha256Hex("caruspex-vin:" + vin.trim().toUpperCase()).slice(0, 12);
+}
+
+function idFromSeed(seed: string, n: number): string {
+  const text = n <= 1 ? seed : seed + "#" + n;
+  return "car-" + sha256Hex(text).slice(0, 12);
+}
+
+function norm(v: string | undefined): string {
+  return (v ?? "").trim().toUpperCase();
+}
+
+function sortedJoin(v: string[] | undefined): string {
+  return [...(v ?? [])].map((x) => x.trim().toUpperCase()).filter(Boolean).sort().join(",");
+}
+
+// Strongest identifying data first. A VIN typed by the owner is not used.
+export function identitySeed(vin: string, vinSource: string | undefined, fp?: CarFingerprint): string | null {
+  if (vin.trim() && vinSource !== "manual") return "caruspex-vin:" + vin.trim().toUpperCase();
+  if (!fp) return null;
+  if (fp.ecuSerial) return "caruspex-serial:" + norm(fp.ecuSerial);
+  if (fp.calid || fp.cvn) return "caruspex-cal:" + norm(fp.calid) + "|" + norm(fp.cvn);
+  if (fp.partNumber || fp.softwareVersion || fp.hardwareVersion) {
+    return "caruspex-build:" + norm(fp.partNumber) + "|" + norm(fp.softwareVersion) + "|" + norm(fp.hardwareVersion);
+  }
+  const composite = [
+    norm(fp.protocol),
+    sortedJoin(fp.pidBitmaps),
+    sortedJoin(fp.ecuAddresses),
+    sortedJoin(fp.supportedMonitors),
+    fp.compressionIgnition === undefined ? "" : fp.compressionIgnition ? "1" : "0",
+    norm(fp.o2Layout),
+    fp.obdStandard === undefined ? "" : String(fp.obdStandard),
+    fp.fuelType === undefined ? "" : String(fp.fuelType),
+  ];
+  if (composite.some((x) => x !== "")) return "caruspex-fp:" + composite.join("|");
+  return null;
+}
+
+function isUniformId(id: string): boolean {
+  return /^car-[0-9a-f]{12}$/.test(id);
+}
+
+function allocateId(seed: string | null, used: Set<string>): string {
+  if (seed) {
+    for (let n = 1; n < 10000; n++) {
+      const id = idFromSeed(seed, n);
+      if (!used.has(id)) return id;
+    }
+  }
+  for (;;) {
+    const id = newCarId();
+    if (!used.has(id)) return id;
+  }
+}
+
+function carDisambiguationCompare(a: GarageCar, b: GarageCar): number {
+  const key = (c: GarageCar): [string, string, string, string] => [
+    c.firstSeen || "\uffff",
+    c.name || "",
+    c.vin || "",
+    c.id || "",
+  ];
+  const ka = key(a);
+  const kb = key(b);
+  for (let i = 0; i < ka.length; i++) {
+    if (ka[i]! < kb[i]!) return -1;
+    if (ka[i]! > kb[i]!) return 1;
+  }
+  return 0;
+}
+
+export function assignIds(cars: GarageCar[]): GarageCar[] {
+  const prepped = cars.map((c) => {
+    const vin = c.vin || "";
+    let vinSource = c.vinSource || "";
+    const id = c.id || "";
+    const legacyVin = vin !== "" && (!id || id.toUpperCase() === vin.toUpperCase());
+    if (legacyVin && !vinSource) vinSource = "obd";
+    return { car: { ...c, id, vin, ...(vinSource ? { vinSource } : {}) }, legacyVin };
+  });
+
+  // Disambiguate collisions by stable per-car metadata (firstSeen, name, vin, id)
+  // rather than array position so reordered files produce the same ids.
+  const order = prepped.map((_, i) => i).sort((a, b) => carDisambiguationCompare(prepped[a]!.car, prepped[b]!.car));
+  const used = new Set<string>();
+  const kept = new Array<boolean>(prepped.length).fill(false);
+
+  // Pass 1: preserve already-assigned uniform ids.
+  for (const i of order) {
+    const id = prepped[i]!.car.id;
+    if (isUniformId(id) && !used.has(id)) {
+      used.add(id);
+      kept[i] = true;
+    }
+  }
+
+  // Pass 2: allocate deterministic ids for migrated or colliding entries.
+  for (const i of order) {
+    if (kept[i]) continue;
+    const { car, legacyVin } = prepped[i]!;
+    const seed =
+      identitySeed(car.vin, car.vinSource, car.fingerprint) ??
+      (car.id && !legacyVin ? "caruspex-id:" + car.id : null);
+    const next = allocateId(seed, used);
+    used.add(next);
+    prepped[i]!.car = { ...car, id: next };
+  }
+
+  return prepped.map((p) => p.car);
+}
+
+function contradicts(a: GarageCar, b: GarageCar): boolean {
+  const detected = (c: GarageCar) => (c.vin && c.vinSource !== "manual" ? c.vin.toUpperCase() : "");
+  const va = detected(a);
+  const vb = detected(b);
+  if (va && vb && va !== vb) return true;
+  const fa = a.fingerprint;
+  const fb = b.fingerprint;
+  if (!fa || !fb) return false;
+  const strs: (keyof CarFingerprint)[] = ["ecuSerial", "calid", "cvn", "partNumber", "softwareVersion", "hardwareVersion", "o2Layout", "protocol", "ecuName"];
+  for (const k of strs) {
+    const x = fa[k];
+    const y = fb[k];
+    if (typeof x === "string" && typeof y === "string" && x && y && x !== y) return true;
+  }
+  const vecs: (keyof CarFingerprint)[] = ["pidBitmaps", "ecuAddresses", "supportedMonitors"];
+  for (const k of vecs) {
+    const x = fa[k];
+    const y = fb[k];
+    if (Array.isArray(x) && Array.isArray(y) && x.length && y.length && x.join(",") !== y.join(",")) return true;
+  }
+  if (fa.compressionIgnition !== undefined && fb.compressionIgnition !== undefined && fa.compressionIgnition !== fb.compressionIgnition) return true;
+  if (fa.obdStandard !== undefined && fb.obdStandard !== undefined && fa.obdStandard !== fb.obdStandard) return true;
+  if (fa.fuelType !== undefined && fb.fuelType !== undefined && fa.fuelType !== fb.fuelType) return true;
+  return false;
+}
+
+function isManualVin(car: Pick<GarageCar, "vinSource">): boolean {
+  return car.vinSource === "manual";
+}
+
+function sameObdVin(a: Pick<GarageCar, "vin" | "vinSource">, b: Pick<GarageCar, "vin" | "vinSource">): boolean {
+  return a.vin !== "" && a.vin === b.vin && !isManualVin(a) && !isManualVin(b);
+}
+
+function indexOfCar(cars: GarageCar[], key: string): number {
+  const byId = cars.findIndex((c) => carKey(c) === key);
+  if (byId >= 0) return byId;
+  if (!key) return -1;
+  return cars.findIndex((c) => c.vin !== "" && c.vin.toUpperCase() === key.toUpperCase() && !isManualVin(c));
+}
+
 function uuid(): string {
   return typeof crypto !== "undefined" && "randomUUID" in crypto
     ? crypto.randomUUID()
@@ -58,8 +268,22 @@ export function closeGarage(): void {
   saveTimer = retryTimer = null;
 }
 
+function pushSnapshot(cars: GarageCar[]): void {
+  if (closed) return;
+  const snapshot: GarageSnapshotCar[] = cars.map((c) => ({
+    id: carKey(c),
+    vin: c.vin,
+    name: c.name,
+    ...(c.vinSource ? { vinSource: c.vinSource } : {}),
+    ...(c.fingerprint ? { fingerprint: c.fingerprint } : {}),
+    ...(c.dedicatedAdapters?.length ? { dedicatedAdapters: c.dedicatedAdapters } : {}),
+  }));
+  void Promise.resolve(call("garage_snapshot", { cars: snapshot })).catch(() => undefined);
+}
+
 function commit(cars: GarageCar[]): void {
   garageStore.set({ cars });
+  pushSnapshot(cars);
   if (closed) return;
   // Bundles quick successive changes into one write.
   if (saveTimer) clearTimeout(saveTimer);
@@ -70,9 +294,10 @@ function commit(cars: GarageCar[]): void {
   }, 150);
 }
 
-export function changeCar(vin: string, change: (car: GarageCar) => GarageCar | null): void {
+export function changeCar(id: string, change: (car: GarageCar) => GarageCar | null): void {
+  if (!id) return;
   const cars = garageStore.get().cars;
-  const i = cars.findIndex((c) => c.vin === vin);
+  const i = indexOfCar(cars, id);
   if (i < 0) return;
   const next = change(structuredClone(cars[i]!));
   if (!next) return;
@@ -98,10 +323,15 @@ export function loadGarage(): Promise<void> {
   return loading;
 }
 
+// Stable key of a garage car: `id`, falling back to `vin` for older entries.
+export function carKey(car: Pick<GarageCar, "id" | "vin">): string {
+  return car.id || car.vin;
+}
+
 async function readGarage(): Promise<void> {
   let stored: GarageCar[];
   try {
-    stored = ((await call("garage_load")) ?? []).filter((c) => c.vin);
+    stored = assignIds(((await call("garage_load")) ?? []).filter((c) => c.id || c.vin));
   } catch {
     garageStore.set({ loaded: true, locked: true });
     // A try that a change set off leaves the planned one as it is.
@@ -118,6 +348,7 @@ async function readGarage(): Promise<void> {
   retries = 0;
   const { cars, locked } = garageStore.get();
   garageStore.set({ cars: stored, loaded: true, locked: false });
+  pushSnapshot(stored);
   // What this session noted while the file was locked goes into it now.
   if (locked && cars.length > 0) commit(addSession(stored, cars));
 }
@@ -126,7 +357,7 @@ async function readGarage(): Promise<void> {
 function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
   const cars = [...stored];
   for (const now of session) {
-    const i = cars.findIndex((c) => c.vin === now.vin);
+    const i = cars.findIndex((c) => carKey(c) === carKey(now));
     if (i < 0) {
       cars.push(now);
       continue;
@@ -147,8 +378,11 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
   return cars;
 }
 
-export function findCar(vin: string): GarageCar | undefined {
-  return garageStore.get().cars.find((c) => c.vin === vin);
+export function findCar(id: string): GarageCar | undefined {
+  if (!id) return undefined;
+  const cars = garageStore.get().cars;
+  const i = indexOfCar(cars, id);
+  return i < 0 ? undefined : cars[i];
 }
 
 // Templates for the "add service" dialog. Common intervals; the owner's
@@ -178,18 +412,21 @@ export function serviceTemplates(): GarageService[] {
 }
 
 // Creates or updates the entry and marks it as seen now.
-export function touchCar(vin: string, name: string, description: string, bodyStyle: number): void {
-  if (!vin) return;
+export function touchCar(id: string, name: string, description: string, bodyStyle: number): void {
+  if (!id) return;
   const now = isoNow();
   const cars = [...garageStore.get().cars];
-  let i = cars.findIndex((c) => c.vin === vin);
+  let i = indexOfCar(cars, id);
   if (i < 0) {
     // A new car starts with the items almost everybody needs.
     const services = serviceTemplates()
       .filter((s) => s.title === t(G, "Ölwechsel") || s.title === t(G, "Hauptuntersuchung (HU/AU)"))
       .map((s) => ({ ...s, id: uuid() }));
+    const used = new Set(cars.map((c) => carKey(c)));
     cars.push({
-      vin,
+      id: allocateId(identitySeed(id, "obd", undefined), used),
+      vin: id,
+      vinSource: "obd",
       name: "",
       description: "",
       bodyStyle: 0,
@@ -292,8 +529,182 @@ export function rememberedRoute(cars: GarageCar[], kind: string): ConnectRoute |
   return best?.connection ?? null;
 }
 
-export function removeCar(vin: string): void {
-  commit(garageStore.get().cars.filter((c) => c.vin !== vin));
+export function removeCar(id: string): void {
+  const cars = garageStore.get().cars;
+  const i = indexOfCar(cars, id);
+  if (i < 0) return;
+  commit(cars.filter((_, j) => j !== i));
+}
+
+// Creates a new car without a VIN and returns its generated stable id.
+export function createManualCar(
+  name: string,
+  description = "",
+  fingerprint?: CarFingerprint,
+  dedicatedAdapter?: AdapterKey,
+  manualVin = "",
+): string {
+  const now = isoNow();
+  const used = new Set(garageStore.get().cars.map((c) => carKey(c)));
+  const id = allocateId(identitySeed("", "manual", fingerprint), used);
+  const typedVin = manualVin.trim().toUpperCase();
+  const services = serviceTemplates()
+    .filter((s) => s.title === t(G, "Ölwechsel") || s.title === t(G, "Hauptuntersuchung (HU/AU)"))
+    .map((s) => ({ ...s, id: uuid() }));
+  const cleanFp = fingerprint ? cleanFingerprint(fingerprint) : undefined;
+  const base = garageStore.get().cars.map((c) =>
+    dedicatedAdapter
+      ? {
+          ...c,
+          dedicatedAdapters: (c.dedicatedAdapters ?? []).filter(
+            (a) => !(a.kind === dedicatedAdapter.kind && a.device === dedicatedAdapter.device),
+          ),
+        }
+      : c,
+  );
+  base.push({
+    id,
+    vin: typedVin,
+    ...(typedVin ? { vinSource: "manual" } : {}),
+    name: name.trim(),
+    description: description.trim(),
+    bodyStyle: 0,
+    note: "",
+    firstSeen: now,
+    lastSeen: now,
+    checks: [],
+    trips: [],
+    fuel: [],
+    services,
+    ...(cleanFp ? { fingerprint: cleanFp } : {}),
+    ...(dedicatedAdapter && dedicatedAdapter.kind && dedicatedAdapter.device
+      ? { dedicatedAdapters: [{ kind: dedicatedAdapter.kind, device: dedicatedAdapter.device }] }
+      : {}),
+  });
+  commit(base);
+  return id;
+}
+
+// Stores a VIN the owner typed. The car id stays the same, and this VIN is
+// not used to recognise the car on connect.
+export function setManualVin(id: string, vin: string): void {
+  const clean = vin.trim().toUpperCase();
+  changeCar(id, (car) => {
+    if (car.vinSource && car.vinSource !== "manual" && car.vin) return null;
+    if (!clean) {
+      const { vinSource: _s, ...rest } = car;
+      return { ...rest, vin: "" };
+    }
+    return { ...car, vin: clean, vinSource: "manual" };
+  });
+}
+
+// Merges non-empty identification fields without letting a partial read
+// (e.g. key-on/cranking or fast-path connect) overwrite stronger existing fields
+// or truncate previously recorded bitmap / ECU / monitor lists.
+export function mergeFingerprint(
+  existing: CarFingerprint | undefined,
+  incoming: CarFingerprint | undefined,
+): CarFingerprint | undefined {
+  const base = existing ? cleanFingerprint(existing) : undefined;
+  const next = incoming ? cleanFingerprint(incoming) : undefined;
+  if (!base) return next;
+  if (!next) return base;
+  const out: CarFingerprint = { ...base };
+  const fillStr = (k: "vinSource" | "ecuSerial" | "calid" | "cvn" | "partNumber" | "softwareVersion" | "hardwareVersion" | "o2Layout" | "protocol" | "ecuName") => {
+    if (!out[k] && next[k]) out[k] = next[k];
+  };
+  fillStr("vinSource");
+  fillStr("ecuSerial");
+  fillStr("calid");
+  fillStr("cvn");
+  fillStr("partNumber");
+  fillStr("softwareVersion");
+  fillStr("hardwareVersion");
+  fillStr("o2Layout");
+  fillStr("protocol");
+  fillStr("ecuName");
+  if (out.compressionIgnition === undefined && next.compressionIgnition !== undefined) {
+    out.compressionIgnition = next.compressionIgnition;
+  }
+  if (out.obdStandard === undefined && next.obdStandard !== undefined) {
+    out.obdStandard = next.obdStandard;
+  }
+  if (out.fuelType === undefined && next.fuelType !== undefined) {
+    out.fuelType = next.fuelType;
+  }
+  if (next.pidBitmaps?.length) {
+    const cur = out.pidBitmaps ?? [];
+    const len = Math.max(cur.length, next.pidBitmaps.length);
+    const mergedBitmaps: string[] = [];
+    for (let i = 0; i < len; i++) {
+      mergedBitmaps.push(cur[i] || next.pidBitmaps[i] || "");
+    }
+    while (mergedBitmaps.length > 0 && !mergedBitmaps[mergedBitmaps.length - 1]) {
+      mergedBitmaps.pop();
+    }
+    if (mergedBitmaps.length > 0) out.pidBitmaps = mergedBitmaps;
+  }
+  const unionList = (a: string[] | undefined, b: string[] | undefined): string[] | undefined => {
+    if (!a?.length && !b?.length) return undefined;
+    const set = new Set<string>(a ?? []);
+    for (const item of b ?? []) if (item) set.add(item);
+    return set.size > 0 ? [...set] : undefined;
+  };
+  const addrs = unionList(out.ecuAddresses, next.ecuAddresses);
+  if (addrs) out.ecuAddresses = addrs;
+  const mons = unionList(out.supportedMonitors, next.supportedMonitors);
+  if (mons) out.supportedMonitors = mons;
+  return cleanFingerprint(out);
+}
+
+// Merges newly observed identification fields into a car's stored fingerprint.
+export function updateCarFingerprint(id: string, fingerprint: CarFingerprint): void {
+  const clean = cleanFingerprint(fingerprint);
+  if (!clean) return;
+  changeCar(id, (car) => {
+    const merged = mergeFingerprint(car.fingerprint, clean);
+    if (!merged) return null;
+    return { ...car, fingerprint: merged, lastSeen: isoNow() };
+  });
+}
+
+// Marks an adapter as Dedicated to this car (removing it from any other car).
+export function setDedicatedAdapter(id: string, adapter: AdapterKey): void {
+  if (!id || !adapter.kind || !adapter.device) return;
+  const cars = garageStore.get().cars.map((car) => {
+    const others = (car.dedicatedAdapters ?? []).filter(
+      (a) => !(a.kind === adapter.kind && a.device === adapter.device),
+    );
+    if (carKey(car) === id) {
+      return {
+        ...car,
+        dedicatedAdapters: [...others, { kind: adapter.kind, device: adapter.device }],
+      };
+    }
+    if (others.length === (car.dedicatedAdapters ?? []).length) return car;
+    const { dedicatedAdapters: _old, ...rest } = car;
+    return others.length > 0 ? { ...rest, dedicatedAdapters: others } : rest;
+  });
+  commit(cars);
+}
+
+// Unbinds a Dedicated adapter from a car (returns it to Roaming).
+export function removeDedicatedAdapter(id: string, adapter: AdapterKey): void {
+  changeCar(id, (car) => {
+    const next = (car.dedicatedAdapters ?? []).filter(
+      (a) => !(a.kind === adapter.kind && a.device === adapter.device),
+    );
+    const { dedicatedAdapters: _old, ...rest } = car;
+    return next.length > 0 ? { ...rest, dedicatedAdapters: next } : rest;
+  });
+}
+
+export function findDedicatedCar(adapter: AdapterKey | null | undefined): GarageCar | undefined {
+  if (!adapter || !adapter.kind || !adapter.device) return undefined;
+  return garageStore
+    .get()
+    .cars.find((c) => c.dedicatedAdapters?.some((a) => a.kind === adapter.kind && a.device === adapter.device));
 }
 
 // A trip that went on after a break comes a second time, with the same start:
@@ -469,7 +880,8 @@ export function fuelLogConsumption(car: GarageCar): number {
 
 // The whole garage as the JSON file of the Qt version, and back.
 export function serialiseGarage(cars: GarageCar[] = garageStore.get().cars): string {
-  return JSON.stringify({ version: 2, cars }, null, 4);
+  const onDisk = assignIds(cars);
+  return JSON.stringify({ version: 2, cars: onDisk }, null, 4);
 }
 
 // A car keeps its last ten scans of all control units.
@@ -509,6 +921,16 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
       ...(text(way.when) ? { when: way.when } : {}),
     };
   }
+  if (c.fingerprint && typeof c.fingerprint === "object") {
+    const fp = cleanFingerprint(c.fingerprint);
+    if (fp) out.fingerprint = fp;
+  }
+  if (Array.isArray(c.dedicatedAdapters)) {
+    const adapters: AdapterKey[] = c.dedicatedAdapters
+      .filter((a): a is AdapterKey => !!a && text(a.kind) && text(a.device))
+      .map((a) => ({ kind: a.kind, device: a.device }));
+    if (adapters.length > 0) out.dedicatedAdapters = adapters;
+  }
   return out;
 }
 
@@ -522,36 +944,84 @@ function clearing(c: Partial<GarageCleared> | undefined): Pick<GarageCar, "clear
   return codes.length > 0 ? { cleared: { when: c.when, codes } } : {};
 }
 
-// Merges by VIN; for a car that exists already, entries are added, nothing
-// is removed but scans past the last ten. Returns the number of cars, or
-// throws with the parse error.
+function cleanFingerprint(raw: CarFingerprint): CarFingerprint | undefined {
+  const out: CarFingerprint = {};
+  const str = (v: unknown): v is string => typeof v === "string" && v !== "";
+  const strList = (v: unknown): string[] | undefined => {
+    if (!Array.isArray(v)) return undefined;
+    const clean = v.filter(str);
+    return clean.length > 0 ? clean : undefined;
+  };
+  if (str(raw.vinSource)) out.vinSource = raw.vinSource;
+  if (str(raw.ecuSerial)) out.ecuSerial = raw.ecuSerial;
+  if (str(raw.calid)) out.calid = raw.calid;
+  if (str(raw.cvn)) out.cvn = raw.cvn;
+  if (str(raw.partNumber)) out.partNumber = raw.partNumber;
+  if (str(raw.softwareVersion)) out.softwareVersion = raw.softwareVersion;
+  if (str(raw.hardwareVersion)) out.hardwareVersion = raw.hardwareVersion;
+  const bitmaps = strList(raw.pidBitmaps);
+  if (bitmaps) out.pidBitmaps = bitmaps;
+  const addrs = strList(raw.ecuAddresses);
+  if (addrs) out.ecuAddresses = addrs;
+  const mons = strList(raw.supportedMonitors);
+  if (mons) out.supportedMonitors = mons;
+  if (typeof raw.compressionIgnition === "boolean") out.compressionIgnition = raw.compressionIgnition;
+  if (str(raw.o2Layout)) out.o2Layout = raw.o2Layout;
+  if (str(raw.protocol)) out.protocol = raw.protocol;
+  if (Number.isInteger(raw.obdStandard) && (raw.obdStandard as number) >= 0 && (raw.obdStandard as number) <= 255) {
+    out.obdStandard = raw.obdStandard;
+  }
+  if (Number.isInteger(raw.fuelType) && (raw.fuelType as number) >= 0 && (raw.fuelType as number) <= 255) {
+    out.fuelType = raw.fuelType;
+  }
+  if (str(raw.ecuName)) out.ecuName = raw.ecuName;
+  return Object.keys(out).length > 0 ? out : undefined;
+}
+
+// Merges by id (or VIN for legacy backups); for a car that exists already,
+// entries are added, nothing is removed but scans past the last ten. Returns
+// the number of cars, or throws with the parse error.
 export function importGarage(text: string): number {
   const doc = JSON.parse(text) as { cars?: Partial<GarageCar>[] };
   const incoming: GarageCar[] = (doc.cars ?? [])
-    .filter((c) => typeof c.vin === "string" && c.vin !== "")
-    .map((c) => ({
-      vin: c.vin ?? "",
-      name: c.name ?? "",
-      description: c.description ?? "",
-      bodyStyle: c.bodyStyle ?? 0,
-      note: c.note ?? "",
-      firstSeen: c.firstSeen ?? "",
-      lastSeen: c.lastSeen ?? "",
-      checks: c.checks ?? [],
-      trips: c.trips ?? [],
-      fuel: c.fuel ?? [],
-      services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
-      ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
-      ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
-      ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
-      ...ownWords(c),
-      ...clearing(c.cleared),
-    }));
-  const cars = structuredClone(garageStore.get().cars);
+    .filter((c) => (typeof c.id === "string" && c.id !== "") || (typeof c.vin === "string" && c.vin !== ""))
+    .map((c) => {
+      const vin = typeof c.vin === "string" ? c.vin : "";
+      const rawId = typeof c.id === "string" ? c.id : "";
+      const legacy = vin !== "" && (rawId === "" || rawId.toUpperCase() === vin.toUpperCase());
+      const vinSource = typeof c.vinSource === "string" && c.vinSource !== "" ? c.vinSource : legacy ? "obd" : "";
+      return {
+        id: rawId,
+        vin,
+        ...(vinSource ? { vinSource } : {}),
+        name: c.name ?? "",
+        description: c.description ?? "",
+        bodyStyle: c.bodyStyle ?? 0,
+        note: c.note ?? "",
+        firstSeen: c.firstSeen ?? "",
+        lastSeen: c.lastSeen ?? "",
+        checks: c.checks ?? [],
+        trips: c.trips ?? [],
+        fuel: c.fuel ?? [],
+        services: (c.services ?? []).map((s) => ({ ...s, id: s.id || uuid() })),
+        ...(c.scans?.length ? { scans: joinScans([], c.scans) } : {}),
+        ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
+        ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
+        ...ownWords(c),
+        ...clearing(c.cleared),
+      };
+    });
+  const assigned = assignIds(incoming);
+  const cars = assignIds(structuredClone(garageStore.get().cars));
   let count = 0;
-  for (const car of incoming) {
-    const mine = cars.find((c) => c.vin === car.vin);
+  for (const car of assigned) {
+    const mine = cars.find((c) => (carKey(c) === carKey(car) || sameObdVin(c, car)) && !contradicts(c, car));
     if (!mine) {
+      const used = new Set(cars.map((c) => carKey(c)));
+      if (used.has(carKey(car))) {
+        const seed = identitySeed(car.vin, car.vinSource, car.fingerprint) ?? "caruspex-id:" + carKey(car);
+        car.id = allocateId(seed, used);
+      }
       cars.push(car);
       count++;
       continue;
@@ -568,6 +1038,14 @@ export function importGarage(text: string): number {
     if (car.boards) mine.boards ??= car.boards;
     if (car.model) mine.model ||= car.model;
     if (car.connection) mine.connection ??= car.connection;
+    if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
+    if (car.dedicatedAdapters?.length) {
+      const existing = mine.dedicatedAdapters ?? [];
+      for (const a of car.dedicatedAdapters) {
+        if (!existing.some((e) => e.kind === a.kind && e.device === a.device)) existing.push(a);
+      }
+      mine.dedicatedAdapters = existing;
+    }
     if (car.xrayModel && !mine.xrayModel) {
       mine.xrayModel = car.xrayModel;
       if (car.xrayModelTurned) mine.xrayModelTurned = true;

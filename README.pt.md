@@ -58,8 +58,8 @@ O Caruspex mostra o que encontrou e um clique conecta. Ele lê; só apaga falhas
 
 O nome vem do *haruspex*, o adivinho romano que lia presságios nas entranhas. O Caruspex lê as do carro.
 
-O aplicativo fala 18 idiomas, tanto a interface quanto cada texto dos códigos de falha: inglês, alemão, espanhol,
-francês, português, italiano, holandês, polonês, tcheco, russo, ucraniano, turco, árabe (da direita para a esquerda), chinês,
+O aplicativo fala 19 idiomas, tanto a interface quanto cada texto dos códigos de falha: inglês, alemão, espanhol,
+francês, português, italiano, holandês, polonês, tcheco, russo, ucraniano, turco, árabe (da direita para a esquerda), hebraico, chinês,
 japonês, coreano, hindi e indonésio. Ele segue o idioma do sistema, pode ser trocado nas configurações ou
 forçado a cada execução com `--language fr` e assim por diante. Como as traduções são feitas e conferidas está em
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -197,7 +197,7 @@ candleLight, GVRET e CAN por Wi-Fi só foram testados até agora com dispositivo
 - Uma interface nova no estilo do Odysync: calma, escura, com transições suaves.
 - Conexão passo a passo com uma busca automática em todas as portas e, quando falha, uma lista de verificação curta para esse tipo de conexão (driver, pareamento, ignição, taxa de bits, adaptadores clones) com o que o Caruspex já descobriu.
 - Modo iniciante e profissional: quem está começando vê as páginas do dia a dia; as ferramentas de oficina (KKL, adaptação, comandos brutos, endereços) aparecem no modo profissional.
-- 18 idiomas; as configurações valem imediatamente.
+- 19 idiomas; as configurações valem imediatamente.
 - Avisa quando há uma versão nova: ao iniciar, pergunta ao GitHub pela versão mais recente e nada mais (nenhum dado
   sobre você ou o carro); pode ser desligado nas configurações.
 
@@ -273,7 +273,7 @@ VW, Audi, Seat e Skoda de cerca de 2004 a 2012 usam VW TP 2.0 por CAN. O aplicat
   handshake byte a byte, gateways falsos fazem o papel de ENET e DoIP, um driver J2534 falso cobre o caminho PassThru
   e um simulador de ELM327 em Python permite execuções completas do aplicativo.
 - **Um único conjunto de traduções**: o núcleo e a interface compartilham os mesmos arquivos de tradução em
-  `translations/<code>/`, em 18 idiomas. O núcleo procura seus textos pelo texto em inglês, a interface monta
+  `translations/<code>/`, em 19 idiomas. O núcleo procura seus textos pelo texto em inglês, a interface monta
   seus catálogos a partir dos mesmos arquivos.
 - **Reconhece qualquer carro**: um decodificador de VIN com 1.280 códigos de fabricante e um catálogo de mais de 8.700
   gerações de modelos desde 1980 dizem qual carro está conectado e o que funciona com ele.
@@ -289,7 +289,7 @@ VW, Audi, Seat e Skoda de cerca de 2004 a 2012 usam VW TP 2.0 por CAN. O aplicat
 | Linguagem | Rust (edição 2024) |
 | Interface | Tauri 2 com React 19 e TypeScript, compilada com Vite |
 | Bibliotecas | `serialport` (portas seriais), `btleplug` (Bluetooth LE), `libloading` (drivers J2534) |
-| Localização | Um único conjunto de arquivos JSON em `translations/` para núcleo e interface, 18 idiomas |
+| Localização | Um único conjunto de arquivos JSON em `translations/` para núcleo e interface, 19 idiomas |
 | Compilação | Workspace do Cargo, npm para a interface |
 | Testes | `cargo test` contra centrais simuladas, gateways falsos e um driver J2534 falso |
 | Ferramentas | Python 3 (geradores de código e tabelas, verificações de tradução, simulador de ELM327) |
@@ -324,7 +324,7 @@ O Caruspex é um projeto pessoal em que trabalho no meu tempo livre. Algumas coi
   - carros elétricos, sobretudo Tesla Model S e X, BYD, Xpeng e NIO.
 - **Compartilhe uma gravação.** Grave uma sessão no aplicativo e use **Compartilhar gravação**: isso remove os dados pessoais e mostra o que fica antes que qualquer coisa saia do seu computador. As gravações mostram exatamente como um carro responde e me permitem dar suporte a ele sem tê-lo aqui.
 - **Me indique fontes livres.** Códigos de falha de fabricante (por exemplo da BMW, Opel, Renault, PSA e Volvo), a posição exata da tomada OBD e sinais para mais carros só entram a partir de fontes que podem ser usadas livremente (CC0, CC BY, CC BY-SA, MIT ou domínio público). Se você conhece alguma, abra uma issue com o link. Também ajuda me dizer onde fica a tomada no seu próprio carro.
-- **Melhore uma tradução.** O Caruspex fala 18 idiomas, e a maioria ainda não foi revisada por nenhum falante nativo. Se algo soar estranho no seu idioma, [translations/TRANSLATING.md](translations/TRANSLATING.md) mostra como corrigir.
+- **Melhore uma tradução.** O Caruspex fala 19 idiomas, e a maioria ainda não foi revisada por nenhum falante nativo. Se algo soar estranho no seu idioma, [translations/TRANSLATING.md](translations/TRANSLATING.md) mostra como corrigir.
 - **Código.** Pull requests são bem-vindos, veja [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Pague-me um café.** O Caruspex é gratuito e vai continuar assim. Se ele lhe poupou uma ida à oficina, pode apoiá-lo no [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) ou no [Ko-fi](https://ko-fi.com/senseiissei).
 
@@ -452,7 +452,7 @@ npm --prefix app run build
 ```
 
 As duas primeiras são a formatação e os avisos do linter. `tools/i18n_rust.py --strict` falha quando um texto do núcleo está faltando nos
-arquivos de tradução ou uma tradução está faltando em um dos 18 idiomas; a compilação da interface confere os próprios
+arquivos de tradução ou uma tradução está faltando em um dos 19 idiomas; a compilação da interface confere os próprios
 textos do mesmo jeito quando `I18N_STRICT=1` está definido. Execute `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` e
 `gen_pids.py` para atualizar as tabelas geradas; a CI falha se elas diferirem do que está versionado.
 
@@ -531,7 +531,7 @@ crates/caruspex-demo/       O carro de demonstração integrado: um ELM327 com c
 crates/caruspex-cli/        A ferramenta de linha de comando, com seus testes de arquivos de referência
 app/src/                    A interface: React 19 e TypeScript (páginas, estrutura, estado, relatório, i18n)
 app/src-tauri/              O aplicativo Tauri: janela, comandos, verificação de atualização, opções de linha de comando
-translations/               Arquivos de tradução compartilhados para núcleo e interface, 18 idiomas
+translations/               Arquivos de tradução compartilhados para núcleo e interface, 19 idiomas
 data/                       O catálogo de veículos como CSV mantido à mão, fontes de centrais e PIDs
 tools/                      Geradores, verificações de tradução, empacotamento, scripts de versão e capturas, simulador de ELM327
 docs/                       Capturas de tela do README

@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-j1850-legacy-headers-1",
+  "de": "Eine 3-Byte-Adresse (6 Hex-Zeichen) funktioniert nur auf J1850 oder K-Line, nicht auf CAN.",
+  "en": "A 3-byte legacy header (6 hex digits) only works on J1850 or K-line, not on CAN."
+ },
+ {
+  "id": "c-j1850-legacy-headers-2",
+  "de": "Der Adapter nimmt die Adresse nicht an (ATSH).",
+  "en": "The adapter does not accept the address (ATSH)."
+ },
+ {
+  "id": "c-j1850-legacy-headers-3",
+  "de": "Der Adapter stellt die Standard-Adresse nicht wieder her (ATSH).",
+  "en": "The adapter does not restore the default address (ATSH)."
+ },
+ {
+  "id": "c-j1850-legacy-headers-4",
+  "de": "Diese 3-Byte-Adresse ist für das offene Protokoll nicht zugelassen.",
+  "en": "This 3-byte address is not allowed on the open protocol."
+ }
+]

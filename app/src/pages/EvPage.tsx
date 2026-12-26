@@ -276,7 +276,7 @@ export default function EvPage() {
             <div className="ev-hero-row">
               <ScoreRing size={220} score={ring.score} caption={ring.caption} subcaption={ring.sub} />
               <div className="ev-charge">
-                <div className="eyebrow">{tr("LADESTAND")}</div>
+                <div className="eyebrow">{tr("Ladestand")}</div>
                 <div className="ev-charge-value num ltr"><Value text={charge} /></div>
                 {chargeNote ? <div className="subtle">{chargeNote}</div> : null}
                 {advice.length > 0 ? <div className="ev-advice wrap">{advice.join("\n")}</div> : null}

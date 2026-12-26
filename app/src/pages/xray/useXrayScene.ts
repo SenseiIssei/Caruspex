@@ -56,7 +56,7 @@ export function useXrayScene({
           return;
         }
         try {
-          sceneRef.current = new mod.XrayScene(host.current, readPalette(), reduced, {
+          sceneRef.current = new mod.XrayScene(host.current, readPalette(host.current), reduced, {
             onHover: (id) => setHovered(id),
             onPick: (id) => pickRef.current(id),
             onSection: (t) => setSection((s) => (s ? { ...s, t } : s)),
@@ -127,7 +127,7 @@ export function useXrayScene({
     if (!scene || !layout || mode !== "3d") return;
     if (carKey !== lastCar.current) {
       const sameCar = lastCar.current.split("|")[0] === carKey.split("|")[0];
-      if (sameCar) scene.setPalette(readPalette());
+      if (sameCar) scene.setPalette(readPalette(host.current));
       scene.setCar(layout, sameCar);
       lastCar.current = carKey;
       arrival.look(scene, layout, kept.current?.carKey === carKey ? kept.current.view : undefined);

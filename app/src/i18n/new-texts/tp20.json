@@ -19,7 +19,8 @@
    "ja": "J2534 経由の K-Line: %1",
    "ko": "J2534를 통한 K-Line: %1",
    "hi": "J2534 के ज़रिए K-Line: %1",
-   "id": "K-Line lewat J2534: %1"
+   "id": "K-Line lewat J2534: %1",
+   "he": "K-line דרך J2534: %1"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "CAN インターフェース経由の TP 2.0（VAG、およそ 2004 年から 2012 年）",
    "ko": "CAN 인터페이스를 통한 TP 2.0 (VAG 약 2004~2012년)",
    "hi": "CAN इंटरफ़ेस के ज़रिए TP 2.0 (VAG लगभग 2004 से 2012)",
-   "id": "TP 2.0 lewat antarmuka CAN (VAG sekitar 2004 sampai 2012)"
+   "id": "TP 2.0 lewat antarmuka CAN (VAG sekitar 2004 sampai 2012)",
+   "he": "TP 2.0 באמצעות ממשק CAN (VAG בערך 2004 עד 2012)"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "まず KKL ケーブルを接続して「検索」を押してください。およそ 2004 年から 2012 年の VW、Audi、Seat、Skoda はケーブルなしでも使えます。CAN インターフェース（J2534、SLCAN、SocketCAN）で車に接続すると、一覧に TP 2.0 が表示されます。",
    "ko": "먼저 KKL 케이블을 연결하고 검색을 누르세요. 약 2004~2012년식 VW, Audi, Seat, Skoda는 케이블 없이도 됩니다. CAN 인터페이스(J2534, SLCAN, SocketCAN)로 차에 연결하면 목록에 TP 2.0이 나타납니다.",
    "hi": "पहले KKL केबल लगाएँ और खोजें दबाएँ। लगभग 2004 से 2012 की VW, Audi, Seat और Skoda इसके बिना भी चलती हैं: CAN इंटरफ़ेस (J2534, SLCAN, SocketCAN) से कार से जुड़ें, तब सूची में TP 2.0 दिखेगा।",
-   "id": "Pasang dulu kabel KKL lalu tekan Cari. VW, Audi, Seat, dan Skoda sekitar 2004 sampai 2012 juga bisa tanpa kabel itu: hubungkan ke mobil lewat antarmuka CAN (J2534, SLCAN, SocketCAN), lalu TP 2.0 muncul di daftar."
+   "id": "Pasang dulu kabel KKL lalu tekan Cari. VW, Audi, Seat, dan Skoda sekitar 2004 sampai 2012 juga bisa tanpa kabel itu: hubungkan ke mobil lewat antarmuka CAN (J2534, SLCAN, SocketCAN), lalu TP 2.0 muncul di daftar.",
+   "he": "חבר תחילה כבל KKL ולחץ על חיפוש. פולקסווגן, אאודי, סיאט וסקודה בערך משנת 2004 עד 2012 פועלות גם ללא אחת: התחברו לרכב דרך ממשק CAN (J2534, SLCAN, SocketCAN), ואז TP 2.0 מופיע ברשימה."
   }
  }
 ]

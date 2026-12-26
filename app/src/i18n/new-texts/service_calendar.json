@@ -19,7 +19,8 @@
    "zh": "导出到日历",
    "ja": "カレンダー用",
    "ko": "캘린더용",
-   "id": "Untuk kalender"
+   "id": "Untuk kalender",
+   "he": "ליומן"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "将所有带日期的保养保存为日历文件,并提前两周提醒。",
    "ja": "日付のある整備をすべてカレンダーファイルに保存し、2週間前に通知します。",
    "ko": "날짜가 있는 모든 정비를 캘린더 파일로 저장하고 2주 전에 알려 줍니다.",
-   "id": "Menyimpan semua servis yang bertanggal sebagai berkas kalender, dengan pengingat dua minggu sebelumnya."
+   "id": "Menyimpan semua servis yang bertanggal sebagai berkas kalender, dengan pengingat dua minggu sebelumnya.",
+   "he": "שומר כל שירות עם תאריך כקובץ לוח שנה, עם תזכורת שבועיים לפני."
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "保存日期",
    "ja": "日程を保存",
    "ko": "일정 저장",
-   "id": "Simpan tanggal"
+   "id": "Simpan tanggal",
+   "he": "שמור את התאריכים"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "日历 (*.ics)",
    "ja": "カレンダー (*.ics)",
    "ko": "캘린더 (*.ics)",
-   "id": "Kalender (*.ics)"
+   "id": "Kalender (*.ics)",
+   "he": "יומן (*.ics)"
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "日期已保存:%1。打开该文件即可添加到日历。",
    "ja": "日程を保存しました: %1。ファイルを開くとカレンダーに追加できます。",
    "ko": "일정을 저장했습니다: %1. 파일을 열면 캘린더에 추가할 수 있습니다.",
-   "id": "Tanggal disimpan: %1. Buka berkasnya untuk menambahkannya ke kalender."
+   "id": "Tanggal disimpan: %1. Buka berkasnya untuk menambahkannya ke kalender.",
+   "he": "תאריכים שמורים: %1 . פתח את הקובץ כדי להוסיף אותם ליומן שלך."
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "保存失败。",
    "ja": "保存できませんでした。",
    "ko": "저장하지 못했습니다.",
-   "id": "Gagal menyimpan."
+   "id": "Gagal menyimpan.",
+   "he": "השמירה לא עבדה."
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "到期日:%1",
    "ja": "期限: %1",
    "ko": "예정일: %1",
-   "id": "Jatuh tempo: %1"
+   "id": "Jatuh tempo: %1",
+   "he": "לתאריך %1"
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "或更早,当里程达到 %1 时",
    "ja": "または走行距離が %1 になった時点",
    "ko": "또는 그 전에 주행거리 %1 도달 시",
-   "id": "Atau lebih awal, saat odometer mencapai %1"
+   "id": "Atau lebih awal, saat odometer mencapai %1",
+   "he": "או קודם לכן, בקריאת מד מרחק של %1"
   }
  }
 ]

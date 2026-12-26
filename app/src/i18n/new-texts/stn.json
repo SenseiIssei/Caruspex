@@ -19,7 +19,8 @@
    "ja": "Ford：MS-CAN 上のボディモジュール（OBDLink 経由）",
    "ko": "Ford: MS-CAN의 차체 모듈 (OBDLink 사용)",
    "hi": "Ford: MS-CAN पर बॉडी मॉड्यूल (OBDLink से)",
-   "id": "Ford: modul bodi di MS-CAN (lewat OBDLink)"
+   "id": "Ford: modul bodi di MS-CAN (lewat OBDLink)",
+   "he": "פורד: מודולי גוף ב-MS-CAN (דרך OBDLink)"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "GM：シングルワイヤ CAN 上のボディモジュール（OBDLink 経由）",
    "ko": "GM: 단선 CAN의 차체 모듈 (OBDLink 사용)",
    "hi": "GM: सिंगल-वायर CAN पर बॉडी मॉड्यूल (OBDLink से)",
-   "id": "GM: modul bodi di CAN kabel tunggal (lewat OBDLink)"
+   "id": "GM: modul bodi di CAN kabel tunggal (lewat OBDLink)",
+   "he": "GM: מודולי גוף ב-CAN עם חוט יחיד (דרך OBDLink)"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "検索のため OBDLink はソケットのもう一方の CAN バスに切り替え、終わると戻します。その間ライブ値は一時停止します。",
    "ko": "검색하는 동안 OBDLink는 소켓의 다른 CAN 버스로 전환했다가 다시 돌아옵니다. 그동안 실시간 값은 일시 정지됩니다.",
    "hi": "खोज के लिए OBDLink सॉकेट की दूसरी CAN बस पर स्विच करता है और फिर वापस आता है। इस दौरान लाइव मान रुके रहते हैं।",
-   "id": "Untuk pencarian, OBDLink beralih ke bus CAN lain di soket lalu kembali. Selama itu nilai langsung dijeda."
+   "id": "Untuk pencarian, OBDLink beralih ke bus CAN lain di soket lalu kembali. Selama itu nilai langsung dijeda.",
+   "he": "ה-OBDLink עובר לאפיק CAN השני של השקע לסריקה ובחזרה לאחר מכן. נתונים חיים השהה בינתיים."
   }
  }
 ]

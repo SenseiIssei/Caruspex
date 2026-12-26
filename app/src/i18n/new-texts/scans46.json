@@ -19,7 +19,8 @@
    "zh": "扫描",
    "ja": "スキャン",
    "ko": "스캔",
-   "id": "Pemindaian"
+   "id": "Pemindaian",
+   "he": "סריקות"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "还没有保存的扫描",
    "ja": "保存されたスキャンはまだありません",
    "ko": "아직 저장된 스캔이 없어요",
-   "id": "Belum ada pemindaian tersimpan"
+   "id": "Belum ada pemindaian tersimpan",
+   "he": "עדיין לא נשמרה סריקה"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "每次对全部控制单元的完整扫描都会保存在这里，包括软件版本和故障码。从第二次起，Caruspex 会显示有哪些变化。",
    "ja": "すべての制御ユニットの完全なスキャンは、ソフトウェアのバージョンと故障コードとともにここに残ります。2 回目からは、何が変わったかを Caruspex が表示します。",
    "ko": "모든 제어 장치의 전체 스캔이 소프트웨어 버전과 고장 코드와 함께 여기에 저장돼요. 두 번째부터는 무엇이 바뀌었는지 Caruspex가 보여줘요.",
-   "id": "Setiap pemindaian lengkap semua unit kontrol tersimpan di sini, dengan versi perangkat lunak dan kode kerusakan. Mulai yang kedua, Caruspex menunjukkan apa yang berubah."
+   "id": "Setiap pemindaian lengkap semua unit kontrol tersimpan di sini, dengan versi perangkat lunak dan kode kerusakan. Mulai yang kedua, Caruspex menunjukkan apa yang berubah.",
+   "he": "כל סריקה מלאה של כל יחידת בקרה מגיעה לכאן, עם גרסאות תוכנה ו-קודי תקלה . מהשני ואילך, Caruspex מראה מה השתנה."
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "之前：",
    "ja": "前：",
    "ko": "이전:",
-   "id": "Sebelum:"
+   "id": "Sebelum:",
+   "he": "לפני:"
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "之后：",
    "ja": "後：",
    "ko": "이후:",
-   "id": "Sesudah:"
+   "id": "Sesudah:",
+   "he": "לאחר:"
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "两次扫描没有差别",
    "ja": "2 つのスキャンに違いはありません",
    "ko": "두 스캔 사이에 차이가 없어요",
-   "id": "Tidak ada perbedaan antara kedua pemindaian"
+   "id": "Tidak ada perbedaan antara kedua pemindaian",
+   "he": "אין הבדל בין שתי הסריקות"
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "仅在较晚的扫描中找到。",
    "ja": "後のスキャンでのみ見つかりました。",
    "ko": "나중 스캔에서만 발견됐어요.",
-   "id": "Hanya ditemukan di pemindaian yang lebih baru."
+   "id": "Hanya ditemukan di pemindaian yang lebih baru.",
+   "he": "נמצא רק בסריקה מאוחרת יותר."
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "仅在较早的扫描中找到。",
    "ja": "前のスキャンでのみ見つかりました。",
    "ko": "이전 스캔에서만 발견됐어요.",
-   "id": "Hanya ditemukan di pemindaian yang lebih lama."
+   "id": "Hanya ditemukan di pemindaian yang lebih lama.",
+   "he": "נמצא רק בסריקה הקודמת."
   }
  },
  {
@@ -203,7 +211,8 @@
    "zh": "新增",
    "ja": "新規",
    "ko": "새로 생김",
-   "id": "Baru"
+   "id": "Baru",
+   "he": "New"
   }
  },
  {
@@ -226,7 +235,8 @@
    "zh": "已消失",
    "ja": "消えました",
    "ko": "사라짐",
-   "id": "Sudah hilang"
+   "id": "Sudah hilang",
+   "he": "נעלם"
   }
  },
  {
@@ -249,7 +259,8 @@
    "zh": "现在仅在历史记录中",
    "ja": "現在は履歴のみ",
    "ko": "이제 기록에만 있음",
-   "id": "Kini hanya di riwayat"
+   "id": "Kini hanya di riwayat",
+   "he": "רק בהיסטוריה עכשיו"
   }
  },
  {
@@ -272,7 +283,8 @@
    "zh": "零件号不同：%1，之前为 %2",
    "ja": "部品番号が変わりました：%1（以前は %2）",
    "ko": "부품 번호가 달라요: %1, 이전 %2",
-   "id": "Nomor suku cadang berbeda: %1, sebelumnya %2"
+   "id": "Nomor suku cadang berbeda: %1, sebelumnya %2",
+   "he": "מספר חלק אחר: %1 , לפני %2"
   }
  },
  {
@@ -295,7 +307,8 @@
    "zh": "软件不同：%1，之前为 %2",
    "ja": "ソフトウェアが変わりました：%1（以前は %2）",
    "ko": "소프트웨어가 달라요: %1, 이전 %2",
-   "id": "Perangkat lunak berbeda: %1, sebelumnya %2"
+   "id": "Perangkat lunak berbeda: %1, sebelumnya %2",
+   "he": "תוכנות שונות: %1 , לפני %2"
   }
  },
  {
@@ -318,7 +331,8 @@
    "zh": "两次扫描中只有一次能读取故障存储器。",
    "ja": "故障メモリーは 2 つのスキャンの一方でしか読み取れませんでした。",
    "ko": "고장 메모리는 두 스캔 중 하나에서만 읽을 수 있었어요.",
-   "id": "Memori kerusakan hanya terbaca di salah satu dari kedua pemindaian."
+   "id": "Memori kerusakan hanya terbaca di salah satu dari kedua pemindaian.",
+   "he": "ניתן היה לקרוא את זיכרון התקלה רק באחת משתי הסריקות."
   }
  },
  {
@@ -341,7 +355,8 @@
    "zh": "%1 的扫描",
    "ja": "%1 のスキャン",
    "ko": "%1 스캔",
-   "id": "Pemindaian tanggal %1"
+   "id": "Pemindaian tanggal %1",
+   "he": "סריקה של %1"
   }
  },
  {
@@ -364,7 +379,8 @@
    "zh": "%1 个控制单元，%2 个故障码",
    "ja": "制御ユニット %1 個、故障コード %2 件",
    "ko": "제어 장치 %1개, 고장 코드 %2개",
-   "id": "%1 unit kontrol, %2 kode kerusakan"
+   "id": "%1 unit kontrol, %2 kode kerusakan",
+   "he": "%1 יחידת בקרה , %2 קודי תקלה"
   }
  },
  {
@@ -387,7 +403,8 @@
    "zh": "自 %1 的扫描以来：新增 %2 个故障码，消失 %3 个。对比结果在车库中。",
    "ja": "%1 のスキャン以降：新しい故障コード %2 件、消えたコード %3 件。比較はガレージで見られます。",
    "ko": "%1 스캔 이후: 새 고장 코드 %2개, 사라진 코드 %3개. 비교는 차고에서 볼 수 있어요.",
-   "id": "Sejak pemindaian tanggal %1: %2 kode kerusakan baru, %3 hilang. Perbandingannya ada di garasi."
+   "id": "Sejak pemindaian tanggal %1: %2 kode kerusakan baru, %3 hilang. Perbandingannya ada di garasi.",
+   "he": "מאז הסריקה של %1 : %2 קודי תקלה חדש, %3 נעלם. ההשוואה היא במוסך."
   }
  }
 ]

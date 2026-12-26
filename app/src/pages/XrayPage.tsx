@@ -41,6 +41,7 @@ export default function XrayPage() {
   const connected = useSession((s) => s.connected);
   const identity = useSession((s) => s.identity);
   const vin = useSession((s) => s.vin);
+  const carId = useSession((s) => s.carId);
   const faults = useSession((s) => s.faults);
   const udsEcus = useSession((s) => s.udsEcus);
   const j1939Units = useSession((s) => s.j1939Units);
@@ -83,7 +84,7 @@ export default function XrayPage() {
   });
 
   // --- The owner's own 3D model --------------------------------------------------------
-  const { garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel } = useOwnModel({ vin, shown, sceneRef, mode, layout });
+  const { garageCar, setSessionModel, ownModel, modelState, keepModel, pickModel } = useOwnModel({ carId: carId || vin, shown, sceneRef, mode, layout });
 
   // Packets for everything the OBD side reads.
   const engineKey = useMemo(() => ecuInputs.find((e) => e.kind === EcuKind.Engine)?.key ?? "obd-engine", [ecuInputs]);

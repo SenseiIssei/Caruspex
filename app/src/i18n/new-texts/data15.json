@@ -19,7 +19,8 @@
    "zh": "如果是摩托车",
    "ja": "バイクの場合",
    "ko": "오토바이의 경우",
-   "id": "Pada sepeda motor"
+   "id": "Pada sepeda motor",
+   "he": "עם אופנוע"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "汽油发动机代码：%1",
    "ja": "ガソリンエンジン型式: %1",
    "ko": "가솔린 엔진 코드: %1",
-   "id": "Kode mesin bensin: %1"
+   "id": "Kode mesin bensin: %1",
+   "he": "קודי מנוע בנזין: %1"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "柴油发动机代码：%1",
    "ja": "ディーゼルエンジン型式: %1",
    "ko": "디젤 엔진 코드: %1",
-   "id": "Kode mesin diesel: %1"
+   "id": "Kode mesin diesel: %1",
+   "he": "קודי מנוע דיזל: %1"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "来源：Wikipedia (CC BY-SA 4.0)",
    "ja": "出典: Wikipedia (CC BY-SA 4.0)",
    "ko": "출처: Wikipedia(CC BY-SA 4.0)",
-   "id": "Sumber: Wikipedia (CC BY-SA 4.0)"
+   "id": "Sumber: Wikipedia (CC BY-SA 4.0)",
+   "he": "מקור: ויקיפדיה (CC BY-SA 4.0)"
   }
  }
 ]

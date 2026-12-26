@@ -105,7 +105,7 @@ export default function KklToolsPage() {
 
   return (
     <Page className="kkl-page">
-      <PageHeader eyebrow={tr("WERKSTATT")} title={tr("Anpassung und Stellglieder")} />
+      <PageHeader eyebrow={tr("Werkstatt")} title={tr("Anpassung und Stellglieder")} />
 
       <Card title={tr("Steuergerät verbinden (KKL-Kabel)")} icon="cable">
         <div className="ws-bar">

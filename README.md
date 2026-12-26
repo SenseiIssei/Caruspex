@@ -61,8 +61,8 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
-The application speaks 18 languages, the interface and every fault code text alike: English, German, Spanish,
-French, Portuguese, Italian, Dutch, Polish, Czech, Russian, Ukrainian, Turkish, Arabic (right to left), Chinese,
+The application speaks 19 languages, the interface and every fault code text alike: English, German, Spanish,
+French, Portuguese, Italian, Dutch, Polish, Czech, Russian, Ukrainian, Turkish, Arabic and Hebrew (right to left), Chinese,
 Japanese, Korean, Hindi and Indonesian. It follows the system language, can be switched in the settings, or
 forced per run with `--language fr` and so on. How translations are made and checked is in
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -205,7 +205,7 @@ ENET over Wi-Fi have only been tried against simulated devices so far, not with 
 - A new interface in the style of Odysync: calm, dark, with smooth transitions.
 - Step-by-step connecting with an automatic search over all ports, and when it fails a short checklist for that kind of connection (driver, pairing, ignition, bit rate, clone adapters) with what Caruspex already found out.
 - Beginner and pro mode: beginners see the everyday pages, the workshop tools (KKL, adaptation, raw commands, addresses) appear in pro mode.
-- 18 languages; settings apply immediately.
+- 19 languages; settings apply immediately.
 - Updates itself: at start it asks GitHub for the newest release and nothing else (no data about you or the car).
   A newer version is downloaded from the GitHub releases, installed only if its signature matches one of the two
   keys built into the app, and Caruspex restarts; it asks first unless "Install updates automatically" is on. Both
@@ -283,7 +283,7 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
   byte-by-byte handshake, fake gateways stand in for ENET and DoIP, a fake J2534 driver covers the PassThru path,
   and a Python ELM327 simulator allows end-to-end runs of the app.
 - **One set of translations**: the core and the interface share the same translation files in
-  `translations/<code>/`, in 18 languages. The core looks its texts up by the English text, the interface builds
+  `translations/<code>/`, in 19 languages. The core looks its texts up by the English text, the interface builds
   its catalogs from the same files.
 - **Recognises every car**: a VIN decoder with 1,280 manufacturer codes and a catalog of more than 8,700
   model generations since 1980 tell which car is connected and what works with it.
@@ -299,7 +299,7 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
 | Language | Rust (edition 2024) |
 | Interface | Tauri 2 with React 19 and TypeScript, built with Vite |
 | Libraries | `serialport` (serial ports), `btleplug` (Bluetooth LE), `libloading` (J2534 drivers) |
-| Localization | One set of JSON files in `translations/` for core and interface, 18 languages |
+| Localization | One set of JSON files in `translations/` for core and interface, 19 languages |
 | Build | Cargo workspace, npm for the interface |
 | Tests | `cargo test` against simulated ECUs, fake gateways and a fake J2534 driver |
 | Tooling | Python 3 (code and table generators, translation checks, ELM327 simulator) |
@@ -334,7 +334,7 @@ Caruspex is a hobby project I work on in my free time. Some things I cannot do o
   - electric cars, above all Tesla Model S and X, BYD, Xpeng and NIO.
 - **Share a recording.** Record a session in the app and use **Share recording**: it removes personal data and shows you what stays before anything leaves your computer. Recordings show exactly how a car answers and let me support it without having it here.
 - **Point me to free sources.** Manufacturer fault codes (for example BMW, Opel, Renault, PSA and Volvo), the exact spot of the OBD socket and signals for more cars only go in from sources that may be used freely (CC0, CC BY, CC BY-SA, MIT or public domain). If you know one, open an issue with the link. Telling me where the socket sits in your own car helps too.
-- **Improve a translation.** Caruspex speaks 18 languages, and no native speaker has checked most of them yet. If something reads oddly in your language, [translations/TRANSLATING.md](translations/TRANSLATING.md) shows how to fix it.
+- **Improve a translation.** Caruspex speaks 19 languages, and no native speaker has checked most of them yet. If something reads oddly in your language, [translations/TRANSLATING.md](translations/TRANSLATING.md) shows how to fix it.
 - **Code.** Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Buy me a coffee.** Caruspex is free and stays free. If it saved you a trip to the workshop, you can support it on [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) or [Ko-fi](https://ko-fi.com/senseiissei).
 
@@ -462,7 +462,7 @@ npm --prefix app run build
 ```
 
 The first two are formatting and lints. `tools/i18n_rust.py --strict` fails when a text in the core is missing from
-the translation files or a translation is missing in one of the 18 languages; the interface build checks its own
+the translation files or a translation is missing in one of the 19 languages; the interface build checks its own
 texts the same way when `I18N_STRICT=1` is set. Run `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` and
 `gen_pids.py` to refresh the generated tables; the CI fails if they differ from what is checked in.
 
@@ -548,7 +548,7 @@ crates/caruspex-mcp/        The MCP server for AI programs (caruspex_cli mcp)
 crates/caruspex-cli/        The command-line tool, with its golden-file tests
 app/src/                    The interface: React 19 and TypeScript (pages, shell, state, report, i18n)
 app/src-tauri/              The Tauri application: window, commands, updater, command-line options
-translations/               Shared translation files for core and interface, 18 languages
+translations/               Shared translation files for core and interface, 19 languages
 data/                       The vehicle catalog as hand-maintained CSV, control unit and PID sources
 tools/                      Generators, translation checks, packaging, release and screenshot scripts, ELM327 simulator
 docs/                       Screenshots of the README

@@ -1,4 +1,4 @@
-<!-- en: e437e0ce -->
+<!-- en: f2209241 -->
 # Réglages
 
 Tout s'applique immédiatement, sauf la langue et l'apparence, qui changent au prochain démarrage.
@@ -31,7 +31,7 @@ Ces réglages sont pour les adaptateurs difficiles. Les valeurs par défaut conv
 
 ## Fenêtre et langue
 
-- **Langue** : 18 langues, ou celle de votre système. **Apparence** : sombre, claire ou comme le système.
+- **Langue** : 19 langues, ou celle de votre système. **Apparence** : sombre, claire ou comme le système.
 - Rechercher une nouvelle version et **Installer les mises à jour automatiquement**, voir [Mises à jour et vérification](Updates-and-verifying-downloads.md).
 
 ## Vos données

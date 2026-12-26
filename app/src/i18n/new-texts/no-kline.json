@@ -19,7 +19,8 @@
    "ja": "KKL ケーブルと K+DCAN ケーブルは PC または Mac の Caruspex でのみ使えます。スマートフォンでは使えません。",
    "ko": "KKL 및 K+DCAN 케이블은 PC나 Mac의 Caruspex에서만 작동하며 휴대폰에서는 작동하지 않습니다.",
    "hi": "KKL और K+DCAN केबल सिर्फ़ PC या Mac पर Caruspex के साथ चलते हैं, फ़ोन पर नहीं।",
-   "id": "Kabel KKL dan K+DCAN hanya berfungsi dengan Caruspex di PC atau Mac, tidak di ponsel."
+   "id": "Kabel KKL dan K+DCAN hanya berfungsi dengan Caruspex di PC atau Mac, tidak di ponsel.",
+   "he": "כבלי KKL ו-K+DCAN פועלים עם Caruspex רק ב-PC או ב-Mac, לא בטלפון."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "先に Wi-Fi の CAN インターフェースで車に接続すると、TP 2.0 が一覧に表示されます。約 2004 年から 2012 年の VW、Audi、Seat、Skoda で使えます。",
    "ko": "먼저 Wi-Fi의 CAN 인터페이스로 차에 연결하면 TP 2.0이 목록에 나타납니다. 약 2004년부터 2012년까지의 VW, Audi, Seat, Skoda에서 작동합니다.",
    "hi": "पहले वाई-फ़ाई पर CAN इंटरफ़ेस से कार से जुड़ें, फिर TP 2.0 सूची में दिखेगा। यह लगभग 2004 से 2012 की VW, Audi, Seat और Skoda में चलता है।",
-   "id": "Sambungkan dulu ke mobil lewat antarmuka CAN di Wi-Fi, lalu TP 2.0 muncul di daftar. Ini berfungsi pada VW, Audi, Seat, dan Skoda dari sekitar 2004 sampai 2012."
+   "id": "Sambungkan dulu ke mobil lewat antarmuka CAN di Wi-Fi, lalu TP 2.0 muncul di daftar. Ini berfungsi pada VW, Audi, Seat, dan Skoda dari sekitar 2004 sampai 2012.",
+   "he": "התחברו קודם לרכב דרך ממשק CAN ב-Wi-Fi, ואז TP 2.0 יופיע ברשימה. זה פועל ב-VW, Audi, Seat ו-Skoda מ-2004 עד 2012 בערך."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "スロットルの基本設定には KKL ケーブルと PC または Mac の Caruspex が必要です。スマートフォンではスロットルの表示と、テスターなしの学習の試みができます。",
    "ko": "스로틀 기본 설정에는 KKL 케이블과 PC 또는 Mac의 Caruspex가 필요합니다. 휴대폰에서는 스로틀 표시와 진단기 없이 하는 학습 시도만 가능합니다.",
    "hi": "थ्रॉटल की बेसिक सेटिंग के लिए KKL केबल और PC या Mac पर Caruspex चाहिए। फ़ोन पर थ्रॉटल देखना और बिना टेस्टर के सिखाने की कोशिश बचती है।",
-   "id": "Setelan dasar katup gas memerlukan kabel KKL dan Caruspex di PC atau Mac. Di ponsel tersisa tampilan katup dan percobaan adaptasi tanpa alat pindai."
+   "id": "Setelan dasar katup gas memerlukan kabel KKL dan Caruspex di PC atau Mac. Di ponsel tersisa tampilan katup dan percobaan adaptasi tanpa alat pindai.",
+   "he": "הכוונון הבסיסי של המצערת דורש כבל KKL ו-Caruspex ב-PC או ב-Mac. בטלפון אפשר לצפות במצערת ולנסות את ההתאמה ללא מכשיר אבחון."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "プロにはすべて表示されます：ライブ値、測定、すべてのコントロールユニット、スロットル、生コマンド、アドレス。",
    "ko": "전문가는 모두 봅니다: 실시간 값, 측정, 모든 제어 장치, 스로틀, 원시 명령, 주소.",
    "hi": "प्रो सब कुछ देखते हैं: लाइव मान, माप, सभी कंट्रोल यूनिट, थ्रॉटल, रॉ कमांड और पते।",
-   "id": "Pengguna mahir melihat semuanya: nilai langsung, pengukuran, semua unit kontrol, katup gas, perintah mentah, dan alamat."
+   "id": "Pengguna mahir melihat semuanya: nilai langsung, pengukuran, semua unit kontrol, katup gas, perintah mentah, dan alamat.",
+   "he": "מקצוענים רואים הכול: נתונים חיים, מדידות, כל יחידות הבקרה, מצערת, פקודות גולמיות וכתובות."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "初心者には日常のページだけが表示されます。ライブ値、測定、すべてのコントロールユニット、スロットル、生コマンド、知識はプロモードで表示されます。",
    "ko": "초보자는 일상용 페이지만 봅니다. 실시간 값, 측정, 모든 제어 장치, 스로틀, 원시 명령, 지식은 전문가 모드에서 나옵니다.",
    "hi": "शुरुआती लोग सिर्फ़ रोज़ के पेज देखते हैं। लाइव मान, माप, सभी कंट्रोल यूनिट, थ्रॉटल, रॉ कमांड और जानकारी प्रो मोड के साथ आते हैं।",
-   "id": "Pemula hanya melihat halaman sehari-hari. Nilai langsung, pengukuran, semua unit kontrol, katup gas, perintah mentah, dan pengetahuan hadir dengan mode mahir."
+   "id": "Pemula hanya melihat halaman sehari-hari. Nilai langsung, pengukuran, semua unit kontrol, katup gas, perintah mentah, dan pengetahuan hadir dengan mode mahir.",
+   "he": "מתחילים רואים רק את דפי היום-יום. נתונים חיים, מדידות, כל יחידות הבקרה, מצערת, פקודות גולמיות ודפי הידע מגיעים עם המצב המקצועי."
   }
  }
 ]

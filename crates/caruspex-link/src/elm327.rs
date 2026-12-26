@@ -570,7 +570,7 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
     fn finish(pending: &mut Vec<Pending>, out: &mut Vec<ElmMessage>, source: &str) {
         if let Some(i) = pending.iter().position(|p| p.source == source) {
             let mut done = pending.remove(i);
-            let complete = done.data.len() >= done.total;
+            let complete = !done.broken && done.total > 0 && done.data.len() >= done.total;
             if done.data.len() > done.total {
                 done.data.truncate(done.total);
             }
@@ -616,10 +616,11 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                 } else {
                     Vec::new()
                 };
+                let complete = length > 0 && start + length <= frame.len();
                 out.push(ElmMessage {
                     source,
                     bytes,
-                    complete: true,
+                    complete,
                 });
             } else if kind == 1 && frame.len() >= 2 {
                 // First frame: twelve bits of total length, then data.
@@ -630,6 +631,14 @@ fn split_with_headers<S: AsRef<str>>(lines: &[S], format: HeaderFormat) -> Vec<E
                     // More than 4095 bytes: the length in four more bytes.
                     total = u32::from_be_bytes([frame[2], frame[3], frame[4], frame[5]]) as usize;
                     start = 6;
+                }
+                if total == 0 {
+                    out.push(ElmMessage {
+                        source,
+                        bytes: Vec::new(),
+                        complete: false,
+                    });
+                    continue;
                 }
                 pending.push(Pending {
                     source: source.clone(),
@@ -902,6 +911,10 @@ pub struct Elm327 {
     caf0_unknown: bool,
     /// See [`Elm327::set_unfinished_write`].
     unfinished_write: bool,
+    /// A legacy (J1850/K-line) physical header is still set because putting
+    /// the default OBD-II header back failed. The next request tries again
+    /// before it goes out.
+    legacy_restore_pending: Option<&'static str>,
     /// Somebody typed a command that may change the protocol, so what
     /// [`Self::connect`] found out may no longer be true.
     protocol_by_hand: bool,
@@ -1016,6 +1029,7 @@ impl Elm327 {
             frames: Frames::Formatted,
             caf0_unknown: false,
             unfinished_write: false,
+            legacy_restore_pending: None,
             protocol_by_hand: false,
             asleep: false,
             j1939_kbit: 0,
@@ -1382,6 +1396,22 @@ impl Elm327 {
         t.flush_input();
     }
 
+    /// Remembers that the default legacy OBD-II header could not be
+    /// restored, so the next request puts it back before it goes out.
+    pub fn defer_legacy_restore(&mut self, default: &'static str) {
+        self.legacy_restore_pending = Some(default);
+    }
+
+    /// Forgets a deferred legacy header restore (it succeeded).
+    pub fn clear_legacy_restore(&mut self) {
+        self.legacy_restore_pending = None;
+    }
+
+    /// Whether a failed legacy header restore is still waiting to be retried.
+    pub fn legacy_restore_pending(&self) -> bool {
+        self.legacy_restore_pending.is_some()
+    }
+
     /// Sends one line and collects the response up to the prompt.
     ///
     /// A request that could change something in the car is not sent, whoever
@@ -1412,6 +1442,36 @@ impl Elm327 {
                 message,
                 ..ElmResult::default()
             };
+        }
+        if let Some(default) = self.legacy_restore_pending {
+            // Adapter commands (a new ATSH among them) and a lost connection
+            // change the addressing anyway.
+            if !self.connected || self.is_can() {
+                self.legacy_restore_pending = None;
+            } else if request {
+                self.legacy_restore_pending = None;
+                let restore = self.send_line(&format!("ATSH{default}"), timeout_ms);
+                let ok = restore.status != ElmStatus::AdapterError
+                    && restore
+                        .lines
+                        .iter()
+                        .any(|line| line.to_ascii_uppercase().contains("OK"));
+                if !ok {
+                    // Not sent with the physical header still set: the
+                    // caller sees an adapter error, and the restore is
+                    // tried again before the next request.
+                    self.legacy_restore_pending = Some(default);
+                    return ElmResult {
+                        status: ElmStatus::AdapterError,
+                        message: l(
+                            "Der Adapter stellt die Standard-Adresse nicht wieder her (ATSH).",
+                            "The adapter does not restore the default address (ATSH).",
+                        )
+                        .to_string(),
+                        ..Default::default()
+                    };
+                }
+            }
         }
         self.send_line(command, timeout_ms)
     }
@@ -1475,9 +1535,11 @@ impl Elm327 {
         // actually wait.
         let wait_ms = (timeout_ms as f64 * scale) as u64;
 
+        const MAX_REPLY_BYTES: usize = 1024 * 1024;
         let mut buffer: Vec<u8> = Vec::new();
         let deadline = now_ms() + wait_ms;
         let mut prompt = false;
+        let mut overflow = false;
         while now_ms() < deadline {
             let chunk = t.read(120);
             if !chunk.is_empty() {
@@ -1485,6 +1547,11 @@ impl Elm327 {
                 // Earlier chunks had no prompt, or the loop would have ended.
                 if chunk.contains(&b'>') {
                     prompt = true;
+                    break;
+                }
+                // Only a reply that does not end counts towards the limit.
+                if buffer.len() > MAX_REPLY_BYTES {
+                    overflow = true;
                     break;
                 }
             } else if t.lost() {
@@ -1500,6 +1567,15 @@ impl Elm327 {
         // Cut short: what came so far is no whole answer.
         if !prompt && raised(interrupt) {
             return Self::interrupted_result();
+        }
+        if overflow {
+            result.status = ElmStatus::AdapterError;
+            result.message = l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received.",
+            )
+            .to_string();
+            return result;
         }
         self.silent = buffer.is_empty();
         if buffer.is_empty() {
@@ -2603,5 +2679,53 @@ mod tests {
         assert_eq!(protocol_name('1'), "SAE J1850 PWM");
         assert_eq!(header_format_for('0'), HeaderFormat::None);
         assert_eq!(header_format_for('2'), HeaderFormat::J1850);
+    }
+
+    #[test]
+    fn malformed_isotp_frames_are_not_marked_complete() {
+        // First frame declaring zero total length must not complete as valid.
+        let msgs = split_with_headers(&["7E8 10 00"], HeaderFormat::Can11);
+        assert_eq!(msgs.len(), 1);
+        assert!(!msgs[0].complete);
+        assert!(msgs[0].bytes.is_empty());
+
+        // 4-byte escape first frame declaring zero total length must also be incomplete.
+        let msgs_esc = split_with_headers(&["7E8 10 00 00 00 00 00 AA BB"], HeaderFormat::Can11);
+        assert_eq!(msgs_esc.len(), 1);
+        assert!(!msgs_esc[0].complete);
+
+        // Truncated single frame (claims 7 bytes, only 2 present) must be incomplete.
+        let msgs_trunc = split_with_headers(&["7E8 07 41 0C"], HeaderFormat::Can11);
+        assert_eq!(msgs_trunc.len(), 1);
+        assert!(!msgs_trunc[0].complete);
+        assert_eq!(msgs_trunc[0].bytes, vec![0x41, 0x0C]);
+    }
+
+    #[test]
+    fn send_aborts_on_unbounded_stream_without_prompt() {
+        struct FloodingTransport;
+        impl Transport for FloodingTransport {
+            fn write(&mut self, _data: &[u8]) -> bool {
+                true
+            }
+            fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+                vec![b'A'; 64 * 1024]
+            }
+            fn flush_input(&mut self) {}
+            fn name(&self) -> String {
+                "flood".into()
+            }
+        }
+        let mut elm = Elm327::new();
+        elm.transport = Some(Box::new(FloodingTransport));
+        let res = elm.send("ATI", 5000);
+        assert_eq!(res.status, ElmStatus::AdapterError);
+        assert_eq!(
+            res.message,
+            l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received."
+            )
+        );
     }
 }

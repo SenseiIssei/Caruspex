@@ -1,9 +1,9 @@
-<!-- en: 842b7778 -->
+<!-- en: b14d2a6e -->
 # Caruspex
 
 **Caruspex membaca apa yang disimpan mobilmu dan menjelaskannya dengan bahasa sederhana.** Ini program diagnostik gratis untuk mobil,
 sepeda motor, dan truk: colokkan adaptor ke soket diagnosis, sambungkan, lalu lihat kesalahannya, apa artinya, seberapa
-mendesak, dan apa yang harus dilakukan berikutnya. Ia berjalan di Windows, Linux, macOS, dan Android, tersedia dalam 18 bahasa, dan bekerja
+mendesak, dan apa yang harus dilakukan berikutnya. Ia berjalan di Windows, Linux, macOS, dan Android, tersedia dalam 19 bahasa, dan bekerja
 tanpa akun, tanpa iklan, dan tanpa internet. Aplikasi iPhone sedang dalam pengujian.
 
 Wiki ini menjelaskan versi **{{version}}**.

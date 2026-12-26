@@ -1,4 +1,4 @@
-<!-- en: 7aa09267 -->
+<!-- en: 07b6c315 -->
 # البنية المعمارية
 
 Caruspex مساحة عمل Cargo واحدة بلغة Rust وفوقها تطبيق Tauri. الواجهة React وTypeScript في عارض الويب التابع للنظام.
@@ -37,7 +37,7 @@ flowchart LR
 | `caruspex-demo` | السيارة والشاحنة التجريبيتان |
 | `caruspex-tune` | محاكي التعديل، دون أي طريق إلى سيارة |
 | `caruspex-pdf` | كاتب PDF صغير |
-| `caruspex-i18n` | اللغات الـ 18 |
+| `caruspex-i18n` | اللغات الـ 19 |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | أداة سطر الأوامر، والبحث عن الرموز، ونسخة المتصفح |
 | `app/src-tauri` | التطبيق: النافذة والعامل والإعدادات والكراج والمحدِّث |
 

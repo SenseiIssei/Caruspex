@@ -197,7 +197,7 @@ export default function BmwPage() {
   return (
     <Page className="scan-page bmw-page">
       <PageHeader
-        eyebrow={ts("WERKSTATT")}
+        eyebrow={ts("Werkstatt")}
         title={tb("BMW E-Reihe über K-Line")}
         subtitle={tb(
           "Liest bei BMW von etwa 1995 bis 2007 jedes Steuergerät über die K-Line: die älteren Modelle sprechen DS2, die E60-Generation KWP2000. Dafür braucht es ein K+DCAN-Kabel im K-Line-Modus oder ein KKL-Kabel; ein ELM327 kommt an diese Steuergeräte nicht heran.",

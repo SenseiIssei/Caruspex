@@ -19,7 +19,8 @@
    "ja": "閉じる",
    "ko": "닫기",
    "hi": "बंद करें",
-   "id": "Tutup"
+   "id": "Tutup",
+   "he": "סגור"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "印刷",
    "ko": "인쇄",
    "hi": "प्रिंट करें",
-   "id": "Cetak"
+   "id": "Cetak",
+   "he": "הדפס"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "PDF として保存",
    "ko": "PDF로 저장",
    "hi": "PDF के रूप में सहेजें",
-   "id": "Simpan sebagai PDF"
+   "id": "Simpan sebagai PDF",
+   "he": "שמור כ-PDF"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "すべてのモデル",
    "ko": "모든 모델",
    "hi": "सभी मॉडल",
-   "id": "Semua model"
+   "id": "Semua model",
+   "he": "כל הדגמים"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "チェックのスコア",
    "ko": "점검 점수",
    "hi": "जाँच के अंक",
-   "id": "Skor pemeriksaan"
+   "id": "Skor pemeriksaan",
+   "he": "בדוק ציונים"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "整備を編集",
    "ko": "정비 항목 편집",
    "hi": "रखरखाव संपादित करें",
-   "id": "Ubah perawatan"
+   "id": "Ubah perawatan",
+   "he": "ערוך פריט טיפול"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "OK",
    "ko": "확인",
    "hi": "ठीक है",
-   "id": "OK"
+   "id": "OK",
+   "he": "אישור"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "Caruspex を支援",
    "ko": "Caruspex 후원하기",
    "hi": "Caruspex का साथ दें",
-   "id": "Dukung Caruspex"
+   "id": "Dukung Caruspex",
+   "he": "תמכו ב-Caruspex"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "Caruspex は無料で、これからも無料です。空いた時間に開発しています。整備工場に行かずに済んだなら、GitHub か Ko-fi で支援していただけるとうれしいです。",
    "ko": "Caruspex는 무료이며 앞으로도 무료입니다. 여가 시간에 개발하고 있습니다. 정비소에 갈 일을 덜어 주었다면 GitHub 또는 Ko-fi에서 후원해 주실 수 있습니다.",
    "hi": "Caruspex मुफ़्त है और मुफ़्त ही रहेगा। यह खाली समय में बनाया जाता है। अगर इससे आपका वर्कशॉप का एक चक्कर बचा, तो आप GitHub या Ko-fi पर मेरा साथ दे सकते हैं।",
-   "id": "Caruspex gratis dan akan tetap gratis. Saya mengembangkannya di waktu luang. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukung saya di GitHub atau Ko-fi."
+   "id": "Caruspex gratis dan akan tetap gratis. Saya mengembangkannya di waktu luang. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukung saya di GitHub atau Ko-fi.",
+   "he": "Caruspex הוא בחינם ונשאר בחינם. אני מפתח אותו בזמני הפנוי. אם הוא חסך לך נסיעה למוסך, אפשר לתמוך בי ב-GitHub או ב-Ko-fi."
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "Ko-fi で支援",
    "ko": "Ko-fi에서 후원",
    "hi": "Ko-fi पर साथ दें",
-   "id": "Dukung di Ko-fi"
+   "id": "Dukung di Ko-fi",
+   "he": "תמיכה ב-Ko-Fi"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "ブラウザーで GitHub または Ko-fi を開きます。",
    "ko": "브라우저에서 GitHub 또는 Ko-fi를 엽니다.",
    "hi": "ब्राउज़र में GitHub या Ko-fi खोलता है।",
-   "id": "Membuka GitHub atau Ko-fi di peramban."
+   "id": "Membuka GitHub atau Ko-fi di peramban.",
+   "he": "פותח את GitHub או את Ko-fi בדפדפן."
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "アクティブ %1 件、履歴 %2 件",
    "ko": "활성 %1개, 기록 %2개",
    "hi": "%1 सक्रिय, %2 इतिहास में",
-   "id": "%1 aktif, %2 di riwayat"
+   "id": "%1 aktif, %2 di riwayat",
+   "he": "%1 פעיל, %2 היסטוריה"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "履歴のみ: %1",
    "ko": "기록만: %1",
    "hi": "केवल इतिहास: %1",
-   "id": "hanya riwayat: %1"
+   "id": "hanya riwayat: %1",
+   "he": "היסטוריה בלבד: %1"
   }
  },
  {
@@ -318,7 +331,560 @@
    "ja": "%1 にもう一度問い合わせ中 (%2 / %3) ...",
    "ko": "%1에 한 번 더 물어보는 중(%3개 중 %2번째) ...",
    "hi": "%1 से एक बार फिर पूछ रहे हैं (%3 में से %2) ...",
-   "id": "Menanyai %1 sekali lagi (%2 dari %3) ..."
+   "id": "Menanyai %1 sekali lagi (%2 dari %3) ...",
+   "he": "שואל את %1 פעם נוספת (%2 מתוך %3 ) ..."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Ohne VIN",
+  "en": "No VIN",
+  "tr": {
+   "es": "Sin VIN",
+   "fr": "Sans VIN",
+   "pt": "Sem VIN",
+   "it": "Senza VIN",
+   "nl": "Geen VIN",
+   "pl": "Brak VIN",
+   "cs": "Bez VIN",
+   "ru": "Без VIN",
+   "uk": "Без VIN",
+   "tr": "VIN yok",
+   "ar": "بدون رقم هيكل (VIN)",
+   "zh": "无 VIN",
+   "ja": "VIN なし",
+   "ko": "VIN 없음",
+   "hi": "VIN नहीं",
+   "id": "Tanpa VIN",
+   "he": "ללא VIN"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Auto anlegen",
+  "en": "Add car",
+  "tr": {
+   "es": "Añadir coche",
+   "fr": "Ajouter un véhicule",
+   "pt": "Adicionar carro",
+   "it": "Aggiungi auto",
+   "nl": "Auto toevoegen",
+   "pl": "Dodaj samochód",
+   "cs": "Přidat auto",
+   "ru": "Добавить авто",
+   "uk": "Додати авто",
+   "tr": "Araç ekle",
+   "ar": "إضافة سيارة",
+   "zh": "添加车辆",
+   "ja": "車を追加",
+   "ko": "차량 추가",
+   "hi": "कार जोड़ें",
+   "id": "Tambah mobil",
+   "he": "הוספת רכב"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Auto ohne VIN anlegen",
+  "en": "Add car without VIN",
+  "tr": {
+   "es": "Añadir coche sin VIN",
+   "fr": "Ajouter un véhicule sans VIN",
+   "pt": "Adicionar carro sem VIN",
+   "it": "Aggiungi auto senza VIN",
+   "nl": "Auto zonder VIN toevoegen",
+   "pl": "Dodaj samochód bez VIN",
+   "cs": "Přidat auto bez VIN",
+   "ru": "Добавить авто без VIN",
+   "uk": "Додати авто без VIN",
+   "tr": "VIN olmadan araç ekle",
+   "ar": "إضافة سيارة بدون VIN",
+   "zh": "添加无 VIN 车辆",
+   "ja": "VIN なしで車を追加",
+   "ko": "VIN 없이 차량 추가",
+   "hi": "VIN के बिना कार जोड़ें",
+   "id": "Tambah mobil tanpa VIN",
+   "he": "הוספת רכב ללא VIN"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Name",
+  "en": "Name",
+  "tr": {
+   "es": "Nombre",
+   "fr": "Nom",
+   "pt": "Nome",
+   "it": "Nome",
+   "nl": "Naam",
+   "pl": "Nazwa",
+   "cs": "Název",
+   "ru": "Название",
+   "uk": "Назва",
+   "tr": "Ad",
+   "ar": "الاسم",
+   "zh": "名称",
+   "ja": "名前",
+   "ko": "이름",
+   "hi": "नाम",
+   "id": "Nama",
+   "he": "שם"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Beschreibung",
+  "en": "Description",
+  "tr": {
+   "es": "Descripción",
+   "fr": "Description",
+   "pt": "Descrição",
+   "it": "Descrizione",
+   "nl": "Beschrijving",
+   "pl": "Opis",
+   "cs": "Popis",
+   "ru": "Описание",
+   "uk": "Опис",
+   "tr": "Açıklama",
+   "ar": "الوصف",
+   "zh": "描述",
+   "ja": "説明",
+   "ko": "설명",
+   "hi": "विवरण",
+   "id": "Deskripsi",
+   "he": "תיאור"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Verbundenes Auto zuordnen",
+  "en": "Link connected car",
+  "tr": {
+   "es": "Vincular coche conectado",
+   "fr": "Associer le véhicule connecté",
+   "pt": "Vincular carro conectado",
+   "it": "Collega auto connessa",
+   "nl": "Verbonden auto koppelen",
+   "pl": "Powiąż podłączony samochód",
+   "cs": "Přiřadit připojené auto",
+   "ru": "Связать подключённое авто",
+   "uk": "Прив'язати підключене авто",
+   "tr": "Bağlı aracı eşleştir",
+   "ar": "ربط السيارة المتصلة",
+   "zh": "关联已连接车辆",
+   "ja": "接続中の車を関連付ける",
+   "ko": "연결된 차량 연결",
+   "hi": "जुड़ी हुई कार लिंक करें",
+   "id": "Tautkan mobil yang terhubung",
+   "he": "קישור הרכב המחובר"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Fester Adapter für dieses Fahrzeug",
+  "en": "Dedicated adapter for this vehicle",
+  "tr": {
+   "es": "Adaptador dedicado para este vehículo",
+   "fr": "Adaptateur dédié à ce véhicule",
+   "pt": "Adaptador dedicado para este veículo",
+   "it": "Adattatore dedicato per questo veicolo",
+   "nl": "Vaste adapter voor dit voertuig",
+   "pl": "Dedykowany adapter dla tego pojazdu",
+   "cs": "Vyhrazený adaptér pro toto vozidlo",
+   "ru": "Постоянный адаптер для этого автомобиля",
+   "uk": "Постійний адаптер для цього автомобіля",
+   "tr": "Bu araç için sabit adaptör",
+   "ar": "محوّل مخصص لهذه المركبة",
+   "zh": "此车辆的专用适配器",
+   "ja": "この車両専用のアダプター",
+   "ko": "이 차량 전용 어댑터",
+   "hi": "इस वाहन के लिए समर्पित अडैप्टर",
+   "id": "Adaptor khusus untuk kendaraan ini",
+   "he": "מתאם קבוע לרכב הזה"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Feste Adapter",
+  "en": "Dedicated adapters",
+  "tr": {
+   "es": "Adaptadores dedicados",
+   "fr": "Adaptateurs dédiés",
+   "pt": "Adaptadores dedicados",
+   "it": "Adattatori dedicati",
+   "nl": "Vaste adapters",
+   "pl": "Dedykowane adaptery",
+   "cs": "Vyhrazené adaptéry",
+   "ru": "Постоянные адаптеры",
+   "uk": "Постійні адаптери",
+   "tr": "Sabit adaptörler",
+   "ar": "المحوّلات المخصصة",
+   "zh": "专用适配器",
+   "ja": "専用アダプター",
+   "ko": "전용 어댑터",
+   "hi": "समर्पित अडैप्टर",
+   "id": "Adaptor khusus",
+   "he": "מתאמים קבועים"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Adapter-Zuordnung entfernen",
+  "en": "Remove adapter binding",
+  "tr": {
+   "es": "Quitar vinculación del adaptador",
+   "fr": "Supprimer l'association de l'adaptateur",
+   "pt": "Remover vínculo do adaptador",
+   "it": "Rimuovi associazione adattatore",
+   "nl": "Adapterkoppeling verwijderen",
+   "pl": "Usuń powiązanie adaptera",
+   "cs": "Odebrat přiřazení adaptéru",
+   "ru": "Удалить привязку адаптера",
+   "uk": "Видалити прив'язку адаптера",
+   "tr": "Adaptör eşleştirmesini kaldır",
+   "ar": "إزالة ربط المحوّل",
+   "zh": "移除适配器绑定",
+   "ja": "アダプターの紐付けを解除",
+   "ko": "어댑터 연결 제거",
+   "hi": "अडैप्टर बाइंडिंग हटाएँ",
+   "id": "Hapus ikatan adaptor",
+   "he": "הסרת שיוך המתאם"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Sobald ein Auto verbunden ist, erscheint es hier. Fahrzeuge ohne Fahrgestellnummer kannst du auch von Hand anlegen.",
+  "en": "As soon as a car is connected, it appears here. You can also add vehicles without a VIN manually.",
+  "tr": {
+   "es": "En cuanto se conecte un coche, aparecerá aquí. También puedes añadir manualmente vehículos sin VIN.",
+   "fr": "Dès qu'un véhicule est connecté, il apparaît ici. Vous pouvez aussi ajouter manuellement des véhicules sans VIN.",
+   "pt": "Assim que um carro for conectado, ele aparecerá aqui. Também pode adicionar manualmente veículos sem VIN.",
+   "it": "Non appena un'auto è connessa, appare qui. Puoi anche aggiungere manualmente veicoli senza VIN.",
+   "nl": "Zodra een auto is verbonden, verschijnt deze hier. Voertuigen zonder VIN kun je ook handmatig toevoegen.",
+   "pl": "Gdy tylko samochód zostanie podłączony, pojawi się tutaj. Pojazdy bez numeru VIN możesz też dodać ręcznie.",
+   "cs": "Jakmile je auto připojeno, objeví se zde. Vozidla bez VIN můžete přidat i ručně.",
+   "ru": "Как только автомобиль подключён, он появится здесь. Автомобили без VIN также можно добавить вручную.",
+   "uk": "Щойно автомобіль підключено, він з'явиться тут. Автомобілі без VIN також можна додати вручну.",
+   "tr": "Bir araç bağlandığında burada görünür. VIN numarası olmayan araçları elle de ekleyebilirsiniz.",
+   "ar": "بمجرد توصيل سيارة، ستظهر هنا. يمكنك أيضاً إضافة المركبات التي لا تحتوي على رقم هيكل يدوياً.",
+   "zh": "连接车辆后，它会显示在这里。你也可以手动添加没有 VIN 的车辆。",
+   "ja": "車を接続するとここに表示されます。VIN のない車両も手動で追加できます。",
+   "ko": "차량이 연결되면 여기에 표시됩니다. VIN이 없는 차량도 수동으로 추가할 수 있습니다.",
+   "hi": "जैसे ही कोई कार जुड़ती है, वह यहाँ दिखाई देती है। आप बिना VIN वाले वाहन भी मैन्युअल रूप से जोड़ सकते हैं।",
+   "id": "Begitu mobil terhubung, mobil akan muncul di sini. Anda juga dapat menambahkan kendaraan tanpa VIN secara manual.",
+   "he": "ברגע שרכב מחובר, הוא מופיע כאן. אפשר גם להוסיף ידנית רכבים ללא VIN."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Fahrzeug zuordnen",
+  "en": "Identify vehicle",
+  "tr": {
+   "es": "Identificar vehículo",
+   "fr": "Identifier le véhicule",
+   "pt": "Identificar veículo",
+   "it": "Identifica veicolo",
+   "nl": "Voertuig toewijzen",
+   "pl": "Przypisz pojazd",
+   "cs": "Přiřadit vozidlo",
+   "ru": "Определить автомобиль",
+   "uk": "Визначити автомобіль",
+   "tr": "Aracı tanımla",
+   "ar": "تحديد المركبة",
+   "zh": "识别车辆",
+   "ja": "車両を特定",
+   "ko": "차량 식별",
+   "hi": "वाहन की पहचान करें",
+   "id": "Identifikasi kendaraan",
+   "he": "זיהוי הרכב"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Welches Fahrzeug ist verbunden?",
+  "en": "Which vehicle is connected?",
+  "tr": {
+   "es": "¿Qué vehículo está conectado?",
+   "fr": "Quel véhicule est connecté ?",
+   "pt": "Qual veículo está conectado?",
+   "it": "Quale veicolo è connesso?",
+   "nl": "Welk voertuig is verbonden?",
+   "pl": "Który pojazd jest podłączony?",
+   "cs": "Které vozidlo je připojeno?",
+   "ru": "Какой автомобиль подключён?",
+   "uk": "Який автомобіль підключено?",
+   "tr": "Hangi araç bağlı?",
+   "ar": "أي مركبة متصلة؟",
+   "zh": "连接的是哪辆车？",
+   "ja": "どの車両が接続されていますか？",
+   "ko": "어떤 차량이 연결되었나요?",
+   "hi": "कौन-सा वाहन जुड़ा है?",
+   "id": "Kendaraan mana yang terhubung?",
+   "he": "איזה רכב מחובר?"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Fester Adapter in anderem Fahrzeug?",
+  "en": "Dedicated adapter in another vehicle?",
+  "tr": {
+   "es": "¿Adaptador dedicado en otro vehículo?",
+   "fr": "Adaptateur dédié dans un autre véhicule ?",
+   "pt": "Adaptador dedicado noutro veículo?",
+   "it": "Adattatore dedicato in un altro veicolo?",
+   "nl": "Vaste adapter in een ander voertuig?",
+   "pl": "Dedykowany adapter w innym pojeździe?",
+   "cs": "Vyhrazený adaptér v jiném vozidle?",
+   "ru": "Постоянный адаптер в другом автомобиле?",
+   "uk": "Постійний адаптер в іншому автомобілі?",
+   "tr": "Sabit adaptör başka bir araçta mı?",
+   "ar": "محوّل مخصص في مركبة أخرى؟",
+   "zh": "专用适配器插在了另一辆车上？",
+   "ja": "専用アダプターが別の車両に接続されていますか？",
+   "ko": "전용 어댑터가 다른 차량에 연결되었나요?",
+   "hi": "क्या समर्पित अडैप्टर किसी अन्य वाहन में लगा है?",
+   "id": "Adaptor khusus di kendaraan lain?",
+   "he": "המתאם הקבוע ברכב אחר?"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Dieses Auto liefert keine Fahrgestellnummer. Ordne es einem Fahrzeug in deiner Garage zu oder lege ein neues an.",
+  "en": "This vehicle does not report a VIN. Link it to a car in your garage or create a new one.",
+  "tr": {
+   "es": "Este vehículo no informa un VIN. Vincúlalo a un coche de tu garaje o crea uno nuevo.",
+   "fr": "Ce véhicule ne renvoie pas de VIN. Associez-le à un véhicule de votre garage ou créez-en un nouveau.",
+   "pt": "Este veículo não fornece VIN. Vincule-o a um carro na sua garagem ou crie um novo.",
+   "it": "Questo veicolo non comunica un VIN. Collegalo a un'auto nel tuo garage o creane una nuova.",
+   "nl": "Dit voertuig meldt geen VIN. Koppel het aan een auto in je garage of maak een nieuwe aan.",
+   "pl": "Ten pojazd nie podaje numeru VIN. Powiąż go z samochodem w garażu lub utwórz nowy.",
+   "cs": "Toto vozidlo nehlásí VIN. Přiřaďte ho k autu v garáži nebo vytvořte nové.",
+   "ru": "Этот автомобиль не передаёт VIN. Свяжите его с автомобилем в гараже или создайте новый.",
+   "uk": "Цей автомобіль не передає VIN. Прив'яжіть його до автомобіля в гаражі або створіть новий.",
+   "tr": "Bu araç VIN bildirmiyor. Garajınızdaki bir araçla eşleştirin veya yeni bir araç oluşturun.",
+   "ar": "لا ترسل هذه المركبة رقم هيكل (VIN). اربطها بسيارة في مرآبك أو أنشئ سيارة جديدة.",
+   "zh": "此车辆未上报 VIN。请将其关联到车库中的现有车辆，或创建一辆新车。",
+   "ja": "この車両は VIN を返しません。ガレージの車に関連付けるか、新しく作成してください。",
+   "ko": "이 차량은 VIN을 보고하지 않습니다. 차고의 차량에 연결하거나 새 차량을 만드세요.",
+   "hi": "यह वाहन VIN नहीं बताता। इसे अपने गैराज की किसी कार से लिंक करें या नई कार बनाएँ।",
+   "id": "Kendaraan ini tidak melaporkan VIN. Tautkan ke mobil di garasi Anda atau buat yang baru.",
+   "he": "הרכב הזה לא מוסר VIN. קשרו אותו לרכב במוסך שלכם או צרו רכב חדש."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Mehrere Fahrzeuge in deiner Garage passen zu diesem Anschluss. Wähle das passende aus oder lege ein neues an.",
+  "en": "Multiple cars in your garage match this connection. Pick the right one or create a new one.",
+  "tr": {
+   "es": "Varios coches de tu garaje coinciden con esta conexión. Elige el correcto o crea uno nuevo.",
+   "fr": "Plusieurs véhicules de votre garage correspondent à cette connexion. Choisissez le bon ou créez-en un nouveau.",
+   "pt": "Vários carros na sua garagem correspondem a esta ligação. Escolha o correto ou crie um novo.",
+   "it": "Più auto nel tuo garage corrispondono a questa connessione. Scegli quella giusta o creane una nuova.",
+   "nl": "Meerdere auto's in je garage passen bij deze verbinding. Kies de juiste of maak een nieuwe aan.",
+   "pl": "Kilka samochodów w garażu pasuje do tego połączenia. Wybierz właściwy lub utwórz nowy.",
+   "cs": "Tomuto připojení odpovídá více aut v garáži. Vyberte správné nebo vytvořte nové.",
+   "ru": "Несколько автомобилей в гараже подходят к этому подключению. Выберите нужный или создайте новый.",
+   "uk": "Кілька автомобілів у гаражі підходять до цього підключення. Виберіть потрібний або створіть новий.",
+   "tr": "Garajınızdaki birden fazla araç bu bağlantıyla eşleşiyor. Doğru olanı seçin veya yeni bir araç oluşturun.",
+   "ar": "تتطابق عدة سيارات في مرآبك مع هذا الاتصال. اختر السيارة الصحيحة أو أنشئ واحدة جديدة.",
+   "zh": "车库中有多辆车与此连接匹配。请选择正确的一辆，或创建一辆新车。",
+   "ja": "ガレージ内の複数の車がこの接続に一致します。該当する車を選ぶか、新しく作成してください。",
+   "ko": "차고의 여러 차량이 이 연결과 일치합니다. 맞는 차량을 선택하거나 새 차량을 만드세요.",
+   "hi": "आपके गैराज की कई कारें इस कनेक्शन से मेल खाती हैं। सही कार चुनें या नई बनाएँ।",
+   "id": "Beberapa mobil di garasi Anda cocok dengan koneksi ini. Pilih yang tepat atau buat yang baru.",
+   "he": "כמה רכבים במוסך שלכם מתאימים לחיבור הזה. בחרו את הנכון או צרו רכב חדש."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Dieser feste Adapter scheint in einem anderen Fahrzeug zu stecken.",
+  "en": "This dedicated adapter appears to be plugged into a different vehicle.",
+  "tr": {
+   "es": "Este adaptador dedicado parece estar conectado en otro vehículo.",
+   "fr": "Cet adaptateur dédié semble branché sur un autre véhicule.",
+   "pt": "Este adaptador dedicado parece estar ligado noutro veículo.",
+   "it": "Questo adattatore dedicato sembra collegato a un altro veicolo.",
+   "nl": "Deze vaste adapter lijkt in een ander voertuig te zitten.",
+   "pl": "Ten dedykowany adapter wygląda na podłączony do innego pojazdu.",
+   "cs": "Tento vyhrazený adaptér je zřejmě zapojen v jiném vozidle.",
+   "ru": "Похоже, этот постоянный адаптер подключён к другому автомобилю.",
+   "uk": "Схоже, цей постійний адаптер підключено до іншого автомобіля.",
+   "tr": "Bu sabit adaptör başka bir araca takılı görünüyor.",
+   "ar": "يبدو أن هذا المحوّل المخصص موصول بمركبة أخرى.",
+   "zh": "此专用适配器似乎插在了另一辆车上。",
+   "ja": "この専用アダプターは別の車両に接続されているようです。",
+   "ko": "이 전용 어댑터가 다른 차량에 꽂혀 있는 것 같습니다.",
+   "hi": "यह समर्पित अडैप्टर किसी दूसरे वाहन में लगा हुआ प्रतीत होता है।",
+   "id": "Adaptor khusus ini tampaknya terpasang di kendaraan lain.",
+   "he": "נראה שהמתאם הקבוע הזה מחובר לרכב אחר."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Dieser feste Adapter gehört zu einem anderen Fahrzeug, aber die Daten passen zu einem gespeicherten Auto. Bestätige die Zuordnung.",
+  "en": "This dedicated adapter is linked to another car, but the vehicle data matches a saved car. Confirm which car is connected.",
+  "tr": {
+   "es": "Este adaptador dedicado pertenece a otro coche, pero los datos coinciden con un coche guardado. Confirma qué coche está conectado.",
+   "fr": "Cet adaptateur dédié est associé à un autre véhicule, mais les données correspondent à un véhicule enregistré. Confirmez quel véhicule est connecté.",
+   "pt": "Este adaptador dedicado está associado a outro carro, mas os dados coincidem com um carro guardado. Confirme qual carro está conectado.",
+   "it": "Questo adattatore dedicato è associato a un'altra auto, ma i dati corrispondono a un'auto salvata. Conferma quale auto è connessa.",
+   "nl": "Deze vaste adapter hoort bij een andere auto, maar de gegevens passen bij een opgeslagen auto. Bevestig welke auto verbonden is.",
+   "pl": "Ten dedykowany adapter jest przypisany do innego samochodu, ale dane pasują do zapisanego auta. Potwierdź, który samochód jest podłączony.",
+   "cs": "Tento vyhrazený adaptér patří k jinému autu, ale data odpovídají uloženému autu. Potvrďte, které auto je připojeno.",
+   "ru": "Этот постоянный адаптер привязан к другому автомобилю, но данные совпадают с сохранённым авто. Подтвердите подключённый автомобиль.",
+   "uk": "Цей постійний адаптер прив'язано до іншого автомобіля, але дані збігаються зі збереженим авто. Підтвердіть підключений автомобіль.",
+   "tr": "Bu sabit adaptör başka bir araca bağlı, ancak araç verileri kayıtlı bir araçla eşleşiyor. Hangi aracın bağlı olduğunu onaylayın.",
+   "ar": "هذا المحوّل المخصص مرتبط بسيارة أخرى، لكن بيانات المركبة تتطابق مع سيارة محفوظة. أكّد السيارة المتصلة.",
+   "zh": "此专用适配器关联到另一辆车，但车辆数据与已保存的车辆匹配。请确认当前连接的车辆。",
+   "ja": "この専用アダプターは別の車に紐付いていますが、車両データは保存済みの車と一致します。接続中の車を確認してください。",
+   "ko": "이 전용 어댑터는 다른 차량에 연결되어 있지만 차량 데이터가 저장된 차량과 일치합니다. 연결된 차량을 확인하세요.",
+   "hi": "यह समर्पित अडैप्टर दूसरी कार से जुड़ा है, लेकिन वाहन का डेटा सहेजी गई कार से मेल खाता है। पुष्टि करें कि कौन-सी कार जुड़ी है।",
+   "id": "Adaptor khusus ini tertaut ke mobil lain, tetapi data kendaraan cocok dengan mobil tersimpan. Konfirmasi mobil mana yang terhubung.",
+   "he": "המתאם הקבוע הזה משויך לרכב אחר, אבל נתוני הרכב מתאימים לרכב שמור. אשרו איזה רכב מחובר."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Neues Fahrzeug anlegen",
+  "en": "Create new car",
+  "tr": {
+   "es": "Crear coche nuevo",
+   "fr": "Créer un nouveau véhicule",
+   "pt": "Criar novo carro",
+   "it": "Crea nuova auto",
+   "nl": "Nieuwe auto aanmaken",
+   "pl": "Utwórz nowy samochód",
+   "cs": "Vytvořit nové auto",
+   "ru": "Создать новый автомобиль",
+   "uk": "Створити новий автомобіль",
+   "tr": "Yeni araç oluştur",
+   "ar": "إنشاء سيارة جديدة",
+   "zh": "创建新车",
+   "ja": "新しい車を作成",
+   "ko": "새 차량 만들기",
+   "hi": "नई कार बनाएँ",
+   "id": "Buat mobil baru",
+   "he": "יצירת רכב חדש"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Fahrzeug",
+  "en": "Vehicle",
+  "tr": {
+   "es": "Vehículo",
+   "fr": "Véhicule",
+   "pt": "Veículo",
+   "it": "Veicolo",
+   "nl": "Voertuig",
+   "pl": "Pojazd",
+   "cs": "Vozidlo",
+   "ru": "Автомобиль",
+   "uk": "Автомобіль",
+   "tr": "Araç",
+   "ar": "المركبة",
+   "zh": "车辆",
+   "ja": "車両",
+   "ko": "차량",
+   "hi": "वाहन",
+   "id": "Kendaraan",
+   "he": "רכב"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Dieser Adapter bleibt fest in diesem Fahrzeug",
+  "en": "This adapter stays in this vehicle",
+  "tr": {
+   "es": "Este adaptador permanece fijo en este vehículo",
+   "fr": "Cet adaptateur reste dans ce véhicule",
+   "pt": "Este adaptador permanece neste veículo",
+   "it": "Questo adattatore resta in questo veicolo",
+   "nl": "Deze adapter blijft vast in dit voertuig",
+   "pl": "Ten adapter zostaje na stałe w tym pojeździe",
+   "cs": "Tento adaptér zůstává trvale v tomto vozidle",
+   "ru": "Этот адаптер постоянно остаётся в этом автомобиле",
+   "uk": "Цей адаптер постійно залишається в цьому автомобілі",
+   "tr": "Bu adaptör sabit olarak bu araçta kalır",
+   "ar": "يبقى هذا المحوّل بشكل دائم في هذه المركبة",
+   "zh": "此适配器固定留在此车辆中",
+   "ja": "このアダプターはこの車両に常設します",
+   "ko": "이 어댑터를 이 차량에 고정합니다",
+   "hi": "यह अडैप्टर इसी वाहन में लगा रहता है",
+   "id": "Adaptor ini tetap terpasang di kendaraan ini",
+   "he": "המתאם הזה נשאר ברכב הזה"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Feste Adapter-Zuordnung auf dieses Fahrzeug umstellen",
+  "en": "Move dedicated adapter binding to this vehicle",
+  "tr": {
+   "es": "Cambiar la vinculación fija del adaptador a este vehículo",
+   "fr": "Déplacer l'association dédiée de l'adaptateur vers ce véhicule",
+   "pt": "Mover o vínculo dedicado do adaptador para este veículo",
+   "it": "Sposta l'associazione dedicata dell'adattatore su questo veicolo",
+   "nl": "Vaste adapterkoppeling naar dit voertuig verplaatsen",
+   "pl": "Przenieś stałe powiązanie adaptera na ten pojazd",
+   "cs": "Přesunout vyhrazené přiřazení adaptéru na toto vozidlo",
+   "ru": "Перенести постоянную привязку адаптера на этот автомобиль",
+   "uk": "Перенести постійну прив'язку адаптера на цей автомобіль",
+   "tr": "Sabit adaptör eşleştirmesini bu araca taşı",
+   "ar": "نقل ربط المحوّل المخصص إلى هذه المركبة",
+   "zh": "将专用适配器绑定移至此车辆",
+   "ja": "専用アダプターの紐付けをこの車両に変更",
+   "ko": "전용 어댑터 연결을 이 차량으로 이동",
+   "hi": "समर्पित अडैप्टर बाइंडिंग इस वाहन पर ले जाएँ",
+   "id": "Pindahkan ikatan adaptor khusus ke kendaraan ini",
+   "he": "העברת שיוך המתאם הקבוע לרכב הזה"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Später",
+  "en": "Not now",
+  "tr": {
+   "es": "Ahora no",
+   "fr": "Plus tard",
+   "pt": "Agora não",
+   "it": "Non ora",
+   "nl": "Niet nu",
+   "pl": "Nie teraz",
+   "cs": "Teď ne",
+   "ru": "Не сейчас",
+   "uk": "Не зараз",
+   "tr": "Şimdi değil",
+   "ar": "ليس الآن",
+   "zh": "暂不",
+   "ja": "後で",
+   "ko": "나중에",
+   "hi": "अभी नहीं",
+   "id": "Nanti saja",
+   "he": "לא עכשיו"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "VIN (optional)",
+  "en": "VIN (optional)",
+  "tr": {
+   "es": "VIN (opcional)",
+   "fr": "VIN (facultatif)",
+   "pt": "VIN (opcional)",
+   "it": "VIN (facoltativo)",
+   "nl": "VIN (optioneel)",
+   "pl": "VIN (opcjonalnie)",
+   "cs": "VIN (volitelné)",
+   "ru": "VIN (необязательно)",
+   "uk": "VIN (необов’язково)",
+   "tr": "VIN (isteğe bağlı)",
+   "ar": "رقم الهيكل VIN (اختياري)",
+   "zh": "VIN（可选）",
+   "ja": "VIN（任意）",
+   "ko": "VIN(선택 사항)",
+   "hi": "VIN (वैकल्पिक)",
+   "id": "VIN (opsional)",
+   "he": "VIN (לא חובה)"
   }
  }
 ]

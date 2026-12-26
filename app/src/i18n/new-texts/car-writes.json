@@ -19,7 +19,8 @@
    "ja": "正しい車",
    "ko": "올바른 차량",
    "hi": "सही गाड़ी",
-   "id": "Mobil yang benar"
+   "id": "Mobil yang benar",
+   "he": "הרכב הנכון"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "正しいコントロールユニット、イグニッションオン",
    "ko": "올바른 제어 장치, 시동 스위치 켜짐",
    "hi": "सही कंट्रोल यूनिट, इग्निशन चालू",
-   "id": "Unit kontrol yang benar, kontak menyala"
+   "id": "Unit kontrol yang benar, kontak menyala",
+   "he": "יחידת הבקרה הנכונה, ההצתה פועלת"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "アダプター",
    "ko": "어댑터",
    "hi": "अडैप्टर",
-   "id": "Adaptor"
+   "id": "Adaptor",
+   "he": "מתאם"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "エンジン停止",
    "ko": "엔진 꺼짐",
    "hi": "इंजन बंद",
-   "id": "Mesin mati"
+   "id": "Mesin mati",
+   "he": "המנוע כבוי"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "車が止まっている",
    "ko": "차량 정지",
    "hi": "गाड़ी खड़ी है",
-   "id": "Mobil berhenti"
+   "id": "Mobil berhenti",
+   "he": "הרכב עומד"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "バッテリー 12.2 V 以上",
    "ko": "배터리 12.2 V 이상",
    "hi": "बैटरी कम से कम 12.2 V",
-   "id": "Aki minimal 12,2 V"
+   "id": "Aki minimal 12,2 V",
+   "he": "מצבר לפחות 12.2 V"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "接続が安定",
    "ko": "연결 안정",
    "hi": "कनेक्शन स्थिर",
-   "id": "Sambungan stabil"
+   "id": "Sambungan stabil",
+   "he": "החיבור יציב"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "まだ確定していません",
    "ko": "아직 확정되지 않음",
    "hi": "अभी तय नहीं",
-   "id": "Belum pasti"
+   "id": "Belum pasti",
+   "he": "עדיין פתוח"
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "書き込んで読み直し済み",
    "ko": "쓰고 다시 읽음",
    "hi": "लिखा गया और दोबारा पढ़ा गया",
-   "id": "Sudah ditulis dan dibaca ulang"
+   "id": "Sudah ditulis dan dibaca ulang",
+   "he": "נכתב ונקרא חזרה"
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "書き込まれていません",
    "ko": "쓰지 않음",
    "hi": "नहीं लिखा गया",
-   "id": "Tidak ditulis"
+   "id": "Tidak ditulis",
+   "he": "לא נכתב"
   }
  },
  {
@@ -249,7 +259,8 @@
    "ja": "コントロールユニットに別の値",
    "ko": "제어 장치에 다른 값",
    "hi": "कंट्रोल यूनिट में दूसरा मान",
-   "id": "Nilai lain di unit kontrol"
+   "id": "Nilai lain di unit kontrol",
+   "he": "ערך אחר ביחידת הבקרה"
   }
  },
  {
@@ -272,7 +283,8 @@
    "ja": "元に戻しました",
    "ko": "되돌림",
    "hi": "वापस लिया गया",
-   "id": "Dibatalkan"
+   "id": "Dibatalkan",
+   "he": "בוטל"
   }
  },
  {
@@ -295,7 +307,8 @@
    "ja": "%1 km または %2 日",
    "ko": "%1 km 또는 %2일",
    "hi": "%1 किमी या %2 दिन",
-   "id": "%1 km atau %2 hari"
+   "id": "%1 km atau %2 hari",
+   "he": "%1 ק\"מ או %2 ימים"
   }
  },
  {
@@ -318,7 +331,8 @@
    "ja": "デモカーのサービス表示をリセット",
    "ko": "데모 차량의 정비 알림 초기화",
    "hi": "डेमो गाड़ी की सर्विस रीसेट करें",
-   "id": "Setel ulang servis mobil demo"
+   "id": "Setel ulang servis mobil demo",
+   "he": "איפוס תזכורת הטיפול של רכב ההדגמה"
   }
  },
  {
@@ -341,7 +355,8 @@
    "ja": "実車では未確認",
    "ko": "실제 차량에서 확인되지 않음",
    "hi": "किसी असली गाड़ी पर नहीं जाँचा गया",
-   "id": "Belum dicoba di mobil sungguhan mana pun"
+   "id": "Belum dicoba di mobil sungguhan mana pun",
+   "he": "לא נוסה על אף רכב אמיתי"
   }
  },
  {
@@ -364,7 +379,8 @@
    "ja": "ここでは Caruspex がコントロールユニットに値を書き込みます。今のところデモカーのみです。実車では Caruspex が拒否します。",
    "ko": "여기서 Caruspex는 제어 장치에 값을 씁니다. 아직은 데모 차량에서만 됩니다. 실제 차량에서는 Caruspex가 거부합니다.",
    "hi": "यहाँ Caruspex कंट्रोल यूनिट में एक मान लिखता है, अभी सिर्फ़ डेमो गाड़ी में। असली गाड़ी पर Caruspex मना कर देता है।",
-   "id": "Di sini Caruspex menulis nilai ke unit kontrol, untuk saat ini hanya pada mobil demo. Pada mobil sungguhan, Caruspex menolaknya."
+   "id": "Di sini Caruspex menulis nilai ke unit kontrol, untuk saat ini hanya pada mobil demo. Pada mobil sungguhan, Caruspex menolaknya.",
+   "he": "כאן Caruspex כותב ערך ליחידת הבקרה, בינתיים רק ברכב ההדגמה. ברכב אמיתי Caruspex מסרב."
   }
  },
  {
@@ -387,7 +403,8 @@
    "ja": "この機能のロックを解除",
    "ko": "이 기능 잠금 해제",
    "hi": "यह फ़ंक्शन अनलॉक करें",
-   "id": "Buka fungsi ini"
+   "id": "Buka fungsi ini",
+   "he": "פתיחת הפונקציה הזו"
   }
  },
  {
@@ -410,7 +427,8 @@
    "ja": "デモカー：エンジン停止、イグニッションオン",
    "ko": "데모 차량: 엔진 꺼짐, 시동 스위치 켜짐",
    "hi": "डेमो गाड़ी: इंजन बंद, इग्निशन चालू",
-   "id": "Mobil demo: mesin mati, kontak menyala"
+   "id": "Mobil demo: mesin mati, kontak menyala",
+   "he": "רכב הדגמה: מנוע כבוי, הצתה פועלת"
   }
  },
  {
@@ -433,7 +451,8 @@
    "ja": "確認してプレビューを表示",
    "ko": "검사하고 미리 보기 표시",
    "hi": "जाँचें और प्रीव्यू दिखाएँ",
-   "id": "Periksa dan tampilkan pratinjau"
+   "id": "Periksa dan tampilkan pratinjau",
+   "he": "בדיקה והצגת תצוגה מקדימה"
   }
  },
  {
@@ -456,7 +475,8 @@
    "ja": "合格",
    "ko": "통과",
    "hi": "पास",
-   "id": "lolos"
+   "id": "lolos",
+   "he": "עבר"
   }
  },
  {
@@ -479,7 +499,8 @@
    "ja": "不合格",
    "ko": "통과 못 함",
    "hi": "पास नहीं",
-   "id": "tidak lolos"
+   "id": "tidak lolos",
+   "he": "לא עבר"
   }
  },
  {
@@ -502,7 +523,8 @@
    "ja": "現在のコントロールユニットの値",
    "ko": "현재 제어 장치의 값",
    "hi": "अभी कंट्रोल यूनिट में",
-   "id": "Sekarang di unit kontrol"
+   "id": "Sekarang di unit kontrol",
+   "he": "כעת ביחידת הבקרה"
   }
  },
  {
@@ -525,7 +547,8 @@
    "ja": "書き込み後",
    "ko": "쓴 뒤",
    "hi": "इसके बाद",
-   "id": "Setelahnya"
+   "id": "Setelahnya",
+   "he": "לאחר מכן"
   }
  },
  {
@@ -548,7 +571,8 @@
    "ja": "変わるのは、次のサービスを知らせる時期だけです。書き込みが途中で切れると、元の値か新しい値のどちらかが残ります。その場合は Caruspex が読み直してお知らせします。",
    "ko": "차량이 다음 정비를 알려 주는 시점만 바뀝니다. 쓰기가 중단되면 제어 장치에 이전 값이나 새 값이 있을 수 있습니다. 그러면 Caruspex가 다시 읽고 알려 줍니다.",
    "hi": "सिर्फ़ यह बदलता है कि गाड़ी अगली सर्विस की याद कब दिलाए। लिखना बीच में रुक जाए तो कंट्रोल यूनिट में पुराना या नया मान हो सकता है। तब Caruspex दोबारा पढ़कर आपको बताता है।",
-   "id": "Yang berubah hanya kapan mobil mengingatkan servis berikutnya. Jika penulisan terputus, unit kontrol mungkin berisi nilai lama atau nilai baru. Caruspex lalu membacanya lagi dan memberi tahu Anda."
+   "id": "Yang berubah hanya kapan mobil mengingatkan servis berikutnya. Jika penulisan terputus, unit kontrol mungkin berisi nilai lama atau nilai baru. Caruspex lalu membacanya lagi dan memberi tahu Anda.",
+   "he": "משתנה רק מועד תזכורת הטיפול הבאה. אם הכתיבה נקטעת, ייתכן שביחידת הבקרה יהיה הערך הישן או החדש. Caruspex יקרא אותה אז שוב ויודיע לכם."
   }
  },
  {
@@ -571,7 +595,8 @@
    "ja": "元の値は先に保存されます。下の一覧から変更を元に戻せます。",
    "ko": "이전 값을 먼저 저장합니다. 그 값으로 아래에서 변경을 되돌릴 수 있습니다.",
    "hi": "पुराना मान पहले सहेजा जाता है। उससे आप नीचे बदलाव वापस ले सकते हैं।",
-   "id": "Nilai lama disimpan terlebih dahulu. Dengan itu Anda dapat membatalkan perubahan di bawah."
+   "id": "Nilai lama disimpan terlebih dahulu. Dengan itu Anda dapat membatalkan perubahan di bawah.",
+   "he": "הערך הישן נשמר קודם. בעזרתו אפשר לבטל את השינוי למטה."
   }
  },
  {
@@ -594,7 +619,8 @@
    "ja": "サービス表示を今すぐリセット",
    "ko": "지금 정비 알림 초기화",
    "hi": "सर्विस अभी रीसेट करें",
-   "id": "Setel ulang servis sekarang"
+   "id": "Setel ulang servis sekarang",
+   "he": "לאפס את תזכורת הטיפול עכשיו"
   }
  },
  {
@@ -617,7 +643,8 @@
    "ja": "元の値を今すぐ書き戻す",
    "ko": "지금 이전 값 다시 쓰기",
    "hi": "पुराना मान अभी वापस लिखें",
-   "id": "Tulis kembali nilai lama sekarang"
+   "id": "Tulis kembali nilai lama sekarang",
+   "he": "לכתוב את הערך הישן בחזרה עכשיו"
   }
  },
  {
@@ -640,7 +667,8 @@
    "ja": "プレビューの期限が切れました。もう一度確認してください。",
    "ko": "미리 보기가 만료되었습니다. 다시 확인해 주세요.",
    "hi": "प्रीव्यू का समय ख़त्म हो गया। कृपया फिर से जाँचें।",
-   "id": "Pratinjau sudah kedaluwarsa. Silakan periksa lagi."
+   "id": "Pratinjau sudah kedaluwarsa. Silakan periksa lagi.",
+   "he": "תוקף התצוגה המקדימה פג. בדקו שוב."
   }
  },
  {
@@ -663,7 +691,8 @@
    "ja": "使用しない破損したバックアップ：%1",
    "ko": "사용하지 않는 손상된 백업: %1",
    "hi": "ख़राब बैकअप जो इस्तेमाल नहीं होते: %1",
-   "id": "Cadangan rusak yang tidak dipakai: %1"
+   "id": "Cadangan rusak yang tidak dipakai: %1",
+   "he": "גיבויים פגומים שאינם בשימוש: %1"
   }
  },
  {
@@ -686,7 +715,8 @@
    "ja": "Caruspex が書き込んだ内容",
    "ko": "Caruspex가 쓴 내용",
    "hi": "Caruspex ने क्या लिखा",
-   "id": "Yang ditulis Caruspex"
+   "id": "Yang ditulis Caruspex",
+   "he": "מה Caruspex כתב"
   }
  },
  {
@@ -709,7 +739,8 @@
    "ja": "新しい故障コード：%1",
    "ko": "새 고장 코드: %1",
    "hi": "नए फ़ॉल्ट कोड: %1",
-   "id": "Kode kerusakan baru: %1"
+   "id": "Kode kerusakan baru: %1",
+   "he": "קודי תקלה חדשים: %1"
   }
  },
  {
@@ -732,7 +763,8 @@
    "ja": "元に戻す",
    "ko": "되돌리기",
    "hi": "वापस लें",
-   "id": "Batalkan perubahan"
+   "id": "Batalkan perubahan",
+   "he": "ביטול"
   }
  }
 ]

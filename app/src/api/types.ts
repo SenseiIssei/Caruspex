@@ -635,8 +635,57 @@ export interface GarageCleared {
   codes: { code: string; text: string; back?: string }[];
 }
 
-export interface GarageCar {
+export interface AdapterKey {
+  kind: string;
+  device: string;
+}
+
+export interface GarageSnapshotCar {
+  id: string;
   vin: string;
+  vinSource?: string;
+  name: string;
+  fingerprint?: CarFingerprint;
+  dedicatedAdapters?: AdapterKey[];
+}
+
+export interface VehicleIdentifiedEvent {
+  outcome: "selected" | "chooseNewOrLink" | "chooseAmong" | "confirmMovedAdapter";
+  carId: string;
+  vin: string;
+  fingerprint: CarFingerprint;
+  candidates: string[];
+  adapterMismatch: boolean;
+  adapter?: AdapterKey | null;
+}
+
+export interface CarFingerprint {
+  vinSource?: string;
+  ecuSerial?: string;
+  calid?: string;
+  cvn?: string;
+  partNumber?: string;
+  softwareVersion?: string;
+  hardwareVersion?: string;
+  pidBitmaps?: string[];
+  ecuAddresses?: string[];
+  supportedMonitors?: string[];
+  compressionIgnition?: boolean;
+  o2Layout?: string;
+  protocol?: string;
+  obdStandard?: number;
+  fuelType?: number;
+  ecuName?: string;
+}
+
+export interface GarageCar {
+  // Stable key of the car: equal to `vin` for VIN cars, or a generated UUID
+  // for cars without a VIN.
+  id?: string;
+  vin: string;
+  // Where vin came from: "obd" or an OBD source when the car reported it,
+  // "manual" when the owner typed it. A manual VIN is not used to recognise the car.
+  vinSource?: string;
   name: string;
   description: string;
   bodyStyle: number;
@@ -665,6 +714,10 @@ export interface GarageCar {
   // The last way the connection to this car worked; the next connect
   // tries it first.
   connection?: ConnectRoute;
+  // Observed identification signals for recognising cars without a VIN.
+  fingerprint?: CarFingerprint;
+  // Adapters bound as Dedicated ("stays in this vehicle") to this car.
+  dedicatedAdapters?: AdapterKey[];
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",

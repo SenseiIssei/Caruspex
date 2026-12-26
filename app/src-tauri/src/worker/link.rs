@@ -177,6 +177,11 @@ impl Worker {
 
     /// The look at an idle connection.
     pub(super) fn link_tick(&mut self) {
+        // Also while no measurement runs: a car that stayed quiet long
+        // enough is left alone.
+        if self.stop_quiet_car() {
+            return;
+        }
         if self.link_gone() {
             self.elm.give_up();
         }
@@ -205,7 +210,10 @@ impl Worker {
             self.stop_recording();
         }
         self.end_connection();
-        self.emit("closed", json!({ "lost": reason }));
+        self.emit(
+            "closed",
+            json!({ "lost": reason, "reconnecting": way_back.is_some() }),
+        );
         if let Some(plan) = way_back {
             self.plan_reconnect(plan);
         }
@@ -216,6 +224,7 @@ impl Worker {
         self.link_timer.stop();
         self.voltage_timer.stop();
         self.end_live();
+        self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();
         self.obd_ready = false;

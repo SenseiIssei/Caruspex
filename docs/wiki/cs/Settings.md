@@ -1,4 +1,4 @@
-<!-- en: e437e0ce -->
+<!-- en: f2209241 -->
 # Nastavení
 
 Všechno se projeví hned, kromě jazyka a vzhledu, ty se změní při dalším spuštění.
@@ -31,7 +31,7 @@ Tohle je pro problematické adaptéry. Výchozí hodnoty vyhovují téměř kaž
 
 ## Okno a jazyk
 
-- **Jazyk**: 18 jazyků, nebo jazyk vašeho systému. **Vzhled**: tmavý, světlý nebo podle systému.
+- **Jazyk**: 19 jazyků, nebo jazyk vašeho systému. **Vzhled**: tmavý, světlý nebo podle systému.
 - Kontrola nové verze a **Instalovat aktualizace automaticky**, viz
   [Aktualizace a ověření stažených souborů](Updates-and-verifying-downloads.md).
 

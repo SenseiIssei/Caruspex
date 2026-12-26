@@ -24,7 +24,7 @@
 }
 .j1939-lamp-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
 .j1939-lamp.on { color: var(--text); border-color: var(--tone); }
-.j1939-lamp.on .j1939-lamp-dot { background: var(--tone); box-shadow: 0 0 6px var(--tone); }
+.j1939-lamp.on .j1939-lamp-dot { background: var(--tone); }
 .j1939-id { font-size: var(--text-small); }
 .j1939-units .hint { margin-top: 10px; }
 

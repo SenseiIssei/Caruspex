@@ -437,11 +437,12 @@ pub fn kwp_checksum(bytes: &[u8]) -> u8 {
 /// bytes moves its length into a byte of its own after the addresses.
 /// VAG and BMW frame it the same way on the K-line, BMW-FAST too.
 pub(crate) fn kwp_frame(target: u8, source: u8, payload: &[u8]) -> Vec<u8> {
+    let payload = &payload[..payload.len().min(255)];
     let mut frame = Vec::with_capacity(payload.len() + 5);
     if payload.len() <= 0x3F {
         frame.extend_from_slice(&[0x80 | payload.len() as u8, target, source]);
     } else {
-        frame.extend_from_slice(&[0x80, target, source, payload.len().min(255) as u8]);
+        frame.extend_from_slice(&[0x80, target, source, payload.len() as u8]);
     }
     frame.extend_from_slice(payload);
     frame.push(kwp_checksum(&frame));

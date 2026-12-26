@@ -19,7 +19,8 @@
    "zh": "全部读取",
    "ja": "すべて読み取る",
    "ko": "모두 읽기",
-   "id": "Baca semua"
+   "id": "Baca semua",
+   "he": "קרא הכל"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "已连接。“全部读取”会查询车辆数据、故障和每个控制单元。",
    "ja": "接続しました。「すべて読み取る」は車両データ、故障、すべてのコントロールユニットに問い合わせます。",
    "ko": "연결되었습니다. 모두 읽기는 차량 데이터, 고장, 모든 제어 장치를 조회합니다.",
-   "id": "Terhubung. Baca semua meminta data kendaraan, gangguan, dan setiap unit kontrol."
+   "id": "Terhubung. Baca semua meminta data kendaraan, gangguan, dan setiap unit kontrol.",
+   "he": "מחובר. קרא את כל מה שמבקש את נתוני הרכב, התקלות וכל יחידת בקרה ."
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "尚未读取",
    "ja": "まだ読み取っていません",
    "ko": "아직 읽지 않음",
-   "id": "Belum dibaca"
+   "id": "Belum dibaca",
+   "he": "עדיין לא נקרא"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "上方的按钮会读取车辆数据、故障存储器、就绪测试和控制单元。",
    "ja": "上のボタンで車両データ、故障メモリ、レディネステスト、コントロールユニットを読み取ります。",
    "ko": "위의 버튼은 차량 데이터, 고장 메모리, 준비 상태 검사, 제어 장치를 읽습니다.",
-   "id": "Tombol di atas membaca data kendaraan, memori gangguan, uji kesiapan, dan unit kontrol."
+   "id": "Tombol di atas membaca data kendaraan, memori gangguan, uji kesiapan, dan unit kontrol.",
+   "he": "הכפתור שלמעלה קורא את נתוני הרכב, זיכרון התקלות, ה-מוניטורי מוכנות ויחידת הבקרה."
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "起始页上的“全部读取”会添加一条记录。",
    "ja": "スタートページの「すべて読み取る」で記録が追加されます。",
    "ko": "시작 페이지의 모두 읽기를 누르면 항목이 추가됩니다.",
-   "id": "Baca semua di halaman awal menambahkan satu entri."
+   "id": "Baca semua di halaman awal menambahkan satu entri.",
+   "he": "קרא הכל בדף הפתיחה מוסיף ערך."
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "等待中",
    "ja": "この後に実行",
    "ko": "대기 중",
-   "id": "Menunggu giliran"
+   "id": "Menunggu giliran",
+   "he": "עוד יגיע"
   }
  },
  {
@@ -157,7 +163,8 @@
    "zh": "识别车辆",
    "ja": "車両の識別",
    "ko": "차량 인식",
-   "id": "Kenali mobil"
+   "id": "Kenali mobil",
+   "he": "זהה את הרכב"
   }
  },
  {
@@ -180,7 +187,8 @@
    "zh": "车辆未报告车架号。",
    "ja": "車両から車台番号の応答がありませんでした。",
    "ko": "차량이 차대번호를 알려 주지 않았습니다.",
-   "id": "Mobil tidak melaporkan nomor rangka."
+   "id": "Mobil tidak melaporkan nomor rangka.",
+   "he": "המכונית לא דיווחה על VIN."
   }
  },
  {
@@ -203,7 +211,8 @@
    "zh": "故障与就绪状态",
    "ja": "故障とレディネス",
    "ko": "고장 및 준비 상태",
-   "id": "Gangguan dan kesiapan"
+   "id": "Gangguan dan kesiapan",
+   "he": "תקלות ומוכנות"
   }
  },
  {
@@ -226,7 +235,8 @@
    "zh": "无法读取故障存储器。",
    "ja": "故障メモリを読み取れませんでした。",
    "ko": "고장 메모리를 읽을 수 없었습니다.",
-   "id": "Memori gangguan tidak dapat dibaca."
+   "id": "Memori gangguan tidak dapat dibaca.",
+   "he": "לא ניתן היה לקרוא את זיכרון התקלה."
   }
  },
  {
@@ -249,7 +259,8 @@
    "zh": "逐个控制单元",
    "ja": "各コントロールユニット",
    "ko": "각 제어 장치",
-   "id": "Setiap unit kontrol"
+   "id": "Setiap unit kontrol",
+   "he": "כל יחידת בקרה"
   }
  },
  {
@@ -272,7 +283,8 @@
    "zh": "故障无法读取",
    "ja": "故障を読み取れません",
    "ko": "고장을 읽을 수 없음",
-   "id": "Gangguan tidak terbaca"
+   "id": "Gangguan tidak terbaca",
+   "he": "לא ניתן לקרוא תקלות"
   }
  },
  {
@@ -295,7 +307,8 @@
    "zh": "未查询，因为可能触发防盗警报：%1",
    "ja": "警報が作動する可能性があるため問い合わせていません: %1",
    "ko": "경보가 울릴 수 있어 조회하지 않음: %1",
-   "id": "Tidak ditanya karena dapat memicu alarm: %1"
+   "id": "Tidak ditanya karena dapat memicu alarm: %1",
+   "he": "לא נשאל, כי זה יכול להפעיל את האזעקה: %1"
   }
  },
  {
@@ -318,7 +331,8 @@
    "zh": "正在取消 ...",
    "ja": "中止しています ...",
    "ko": "취소하는 중 ...",
-   "id": "Membatalkan ..."
+   "id": "Membatalkan ...",
+   "he": "מבטל..."
   }
  },
  {
@@ -341,7 +355,8 @@
    "zh": "仅读取，不会清除或更改任何内容。",
    "ja": "読み取りのみで、消去や変更は行いません。",
    "ko": "읽기만 하며 아무것도 지우거나 변경하지 않습니다.",
-   "id": "Hanya membaca, tidak ada yang dihapus atau diubah."
+   "id": "Hanya membaca, tidak ada yang dihapus atau diubah.",
+   "he": "זה רק קורא. שום דבר לא נוקה או שונה."
   }
  }
 ]

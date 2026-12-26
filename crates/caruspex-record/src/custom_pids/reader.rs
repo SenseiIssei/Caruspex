@@ -4,15 +4,15 @@
 use std::collections::{BTreeMap, HashMap};
 
 use super::csv::parse_request_hex;
-use super::equation::TorqueEquation;
+use super::equation::{EquationState, EquationValues, TorqueEquation};
 use caruspex_i18n::l;
-use caruspex_link::Elm327;
+use caruspex_link::{Elm327, ElmStatus};
 use caruspex_net::can_signals::{
     CanSignal, decode_can_signal, parse_can_signals, parse_monitor_request,
 };
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
-use super::csv::default_response;
+use super::csv::{default_response, is_allowed_legacy_header, is_legacy_header, symbolic_header};
 use super::{CustomPid, refused_request};
 use crate::session::ExtendedSessions;
 
@@ -23,12 +23,24 @@ fn is_monitored(pid: &CustomPid) -> bool {
     parse_monitor_request(&pid.request).is_some()
 }
 
+/// A Mode 21 or 22 request, which asks a manufacturer value.
+fn manufacturer_request(request: &str) -> bool {
+    let r = request.to_ascii_uppercase();
+    r.starts_with("21") || r.starts_with("22")
+}
+
 /// Where to ask, as the adapter sees it. Empty for the default addressing.
+/// Torque's unit names (PCM, TCM, ABS) are their own places, and so is the
+/// default header of a Mode 21 or 22 request, which on J1850 and K-line goes
+/// to the engine control unit instead of the broadcast address.
 fn address_key(pid: &CustomPid) -> String {
     if is_monitored(pid) {
         return "listen".to_string();
     }
     if pid.header.is_empty() {
+        if manufacturer_request(&pid.request) {
+            return "auto-manufacturer".to_string();
+        }
         return String::new();
     }
     let response = if pid.response.is_empty() {
@@ -138,13 +150,83 @@ fn ecu_definition(pid: &CustomPid) -> Result<caruspex_data::ecu_addresses::EcuDe
 /// which control unit the adapter is pointed at, so consecutive values of the
 /// same header cost no extra AT commands, and it parses every equation only
 /// once. Dropping it puts the adapter back on the default OBD addressing.
+/// The adapter did not take the default OBD-II header back after a legacy
+/// physical header.
+fn restore_failed() -> String {
+    l(
+        "Der Adapter stellt die Standard-Adresse nicht wieder her (ATSH).",
+        "The adapter does not restore the default address (ATSH).",
+    )
+    .to_string()
+}
+
+/// The address of a control unit named in public Torque CSV lists ("PCM",
+/// "TCM", "ABS", per SAE J2178 / ISO 14229 / ISO 14230-2 addressing) on
+/// the open protocol. `node` is its SAE J2178 / ISO 14229 address: engine
+/// 10, gearbox 18, brakes 28.
+fn named_unit_header(unit: &str, protocol: char, can_29bit: bool) -> Option<String> {
+    let node = match unit {
+        "PCM" => "10",
+        "TCM" => "18",
+        "ABS" => "28",
+        _ => return None,
+    };
+    Some(match protocol {
+        // SAE J1850 PWM and VPW: priority C4 / 6C, physical target, tester F1.
+        '1' => format!("C4{node}F1"),
+        '2' => format!("6C{node}F1"),
+        // ISO 9141-2: the engine is asked at the functional header 686AF1.
+        '3' if unit == "PCM" => "686AF1".to_string(),
+        '3' => format!("68{node}F1"),
+        // KWP2000: format byte 81 (physical, 3-byte header).
+        '4' | '5' => format!("81{node}F1"),
+        '6' | '8' if !can_29bit => match unit {
+            "PCM" => "7E0".to_string(),
+            "TCM" => "7E1".to_string(),
+            _ => "760".to_string(),
+        },
+        '7' | '9' => format!("18DA{node}F1"),
+        _ => return None,
+    })
+}
+
+/// Default functional OBD-II header to restore on protocols 1 to 5.
+fn legacy_default_header(protocol_id: char) -> Option<&'static str> {
+    match protocol_id {
+        '1' => Some("616AF1"),
+        '2'..='3' => Some("686AF1"),
+        '4'..='5' => Some("C233F1"),
+        _ => None,
+    }
+}
+
+fn at_ok(elm: &mut Elm327, command: &str) -> bool {
+    let r = elm.send(command, REQUEST_TIMEOUT_MS);
+    if r.status == ElmStatus::AdapterError {
+        return false;
+    }
+    r.lines
+        .iter()
+        .any(|line| line.to_ascii_uppercase().contains("OK"))
+}
+
 pub struct CustomPidReader<'a> {
     uds: Uds<'a>,
     addressed: bool,
+    /// A 3-byte legacy header (ATSH on protocols 1 to 5) is active and must
+    /// be restored to the protocol's default OBD-II header.
+    legacy_addressed: bool,
+    /// The car is known not to be a Ford: "ABS" of a Torque list has no
+    /// address on 11-bit CAN then, because 760 is Ford's.
+    not_ford: bool,
     /// Address key the adapter points at.
     current: String,
     equations: HashMap<String, TorqueEquation>,
     signals: HashMap<String, Vec<CanSignal>>,
+    /// `BARO()`: the last barometric pressure from PID 0133 in psi, and
+    /// whether 0133 was already asked in this round.
+    baro_psi: Option<f64>,
+    baro_asked: bool,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
 }
@@ -159,7 +241,8 @@ pub fn values_by_unit(pids: Vec<CustomPid>, home_29bit: bool) -> Vec<Vec<CustomP
         let (rank, key) = if is_monitored(&pid) {
             (2, pid.request.clone())
         } else {
-            let foreign = !pid.header.is_empty() && (pid.header.len() > 3) != home_29bit;
+            let named = symbolic_header(&pid.header).is_some();
+            let foreign = !pid.header.is_empty() && !named && (pid.header.len() > 3) != home_29bit;
             (u8::from(foreign), address_key(&pid))
         };
         match groups.iter_mut().find(|g| g.0 == rank && g.1 == key) {
@@ -174,8 +257,11 @@ pub fn values_by_unit(pids: Vec<CustomPid>, home_29bit: bool) -> Vec<Vec<CustomP
 /// Asked at an address of its own, where a unit that is there has to answer,
 /// even if only to refuse. At the broadcast address it may stay silent.
 fn asked_directly(pid: &CustomPid) -> bool {
+    if symbolic_header(&pid.header).is_some_and(|name| !name.is_empty()) {
+        return true;
+    }
     !pid.header.is_empty()
-        && !["7DF", "18DB33F1"]
+        && !["7DF", "18DB33F1", "616AF1", "686AF1", "C233F1"]
             .iter()
             .any(|all| pid.header.eq_ignore_ascii_case(all))
 }
@@ -185,30 +271,158 @@ impl<'a> CustomPidReader<'a> {
         Self {
             uds: Uds::with_both_widths(elm),
             addressed: false,
+            legacy_addressed: false,
+            not_ford: false,
             current: String::new(),
             equations: HashMap::new(),
             signals: HashMap::new(),
+            baro_psi: None,
+            baro_asked: false,
             unit: None,
         }
     }
 
+    /// Tells the reader the brand family of the car, empty when it is not
+    /// known. The unit name "ABS" of a Torque list means 760 on 11-bit CAN,
+    /// which is the brake unit of a Ford and another unit elsewhere.
+    pub fn set_brand_family(&mut self, family: &str) {
+        self.not_ford = !family.is_empty() && !family.eq_ignore_ascii_case("ford");
+    }
+
     /// Back to the default OBD addressing now (also done when dropped).
-    pub fn restore_default(&mut self) {
+    /// False when a legacy header could not be restored: the adapter may
+    /// still point at the physical address, so the legacy addressing stays
+    /// marked and the next restore tries again.
+    pub fn restore_default(&mut self) -> bool {
         if self.addressed {
             self.uds.restore_default();
         }
+        if self.legacy_addressed {
+            let elm = self.uds.elm();
+            if elm.connected()
+                && !elm.is_can()
+                && let Some(default) = legacy_default_header(elm.protocol_id())
+            {
+                let command = format!("ATSH{default}");
+                // One retry: a single garbled or late answer is common on
+                // J1850 and K-line.
+                if !at_ok(elm, &command) && !at_ok(elm, &command) {
+                    self.addressed = false;
+                    return false;
+                }
+            }
+            elm.clear_legacy_restore();
+        }
         self.addressed = false;
+        self.legacy_addressed = false;
         self.current.clear();
+        true
+    }
+
+    fn address_legacy(&mut self, pid: &CustomPid, key: String) -> Result<(), String> {
+        let elm = self.uds.elm();
+        if !elm.connected() {
+            return Err(l("Kein Adapter verbunden.", "No adapter connected.").to_string());
+        }
+        if elm.left_can_by_hand() {
+            return Err(l(
+                "Nicht gesendet: Ein Adapterbefehl von Hand hat das Protokoll verstellt. Der Adapter bleibt nicht mehr sicher auf CAN. Bitte neu verbinden.",
+                "Not sent: an adapter command typed by hand changed the protocol. The adapter no longer stays on CAN for certain. Please reconnect.",
+            )
+            .to_string());
+        }
+        if legacy_default_header(elm.protocol_id()).is_none() || !is_legacy_header(&pid.header) {
+            return Err(l(
+                "UDS geht über den ELM327 nur auf CAN; dieses Auto spricht ein anderes Protokoll.",
+                "UDS through the ELM327 needs CAN; this car speaks another protocol.",
+            )
+            .to_string());
+        }
+        if !is_allowed_legacy_header(&pid.header, elm.protocol_id()) {
+            return Err(l(
+                "Diese 3-Byte-Adresse ist für das offene Protokoll nicht zugelassen.",
+                "This 3-byte address is not allowed on the open protocol.",
+            )
+            .to_string());
+        }
+        let header = pid.header.to_ascii_uppercase();
+        self.legacy_addressed = true;
+        self.current.clear();
+        if !at_ok(self.uds.elm(), &format!("ATSH{header}")) {
+            self.restore_default();
+            return Err(l(
+                "Der Adapter nimmt die Adresse nicht an (ATSH).",
+                "The adapter does not accept the address (ATSH).",
+            )
+            .to_string());
+        }
+        self.current = key;
+        Ok(())
+    }
+
+    /// The value with Torque's unit name (PCM, TCM, ABS) or, on J1850 and
+    /// K-line, the default header of a Mode 21 or 22 request replaced by the
+    /// address of that unit on the open protocol. Other values stay as they
+    /// are.
+    fn resolved(&mut self, pid: &CustomPid) -> CustomPid {
+        let elm = self.uds.elm();
+        let protocol = elm.protocol_id();
+        let unit = match symbolic_header(&pid.header) {
+            Some("") | None
+                if pid.header.is_empty()
+                    && manufacturer_request(&pid.request)
+                    && legacy_default_header(protocol).is_some() =>
+            {
+                "PCM"
+            }
+            Some(name) if !name.is_empty() => name,
+            _ => return pid.clone(),
+        };
+        let mut out = pid.clone();
+        if unit == "ABS" && self.not_ford && elm.is_can() && !elm.can_29bit() {
+            return out;
+        }
+        if let Some(header) = named_unit_header(unit, protocol, elm.can_29bit()) {
+            // The default header of the protocol needs no switch.
+            if legacy_default_header(protocol) == Some(header.as_str()) {
+                out.header.clear();
+            } else {
+                out.header = header;
+            }
+            out.response.clear();
+        }
+        out
     }
 
     fn address(&mut self, pid: &CustomPid) -> Result<(), String> {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         let key = address_key(pid);
-        if key.is_empty() {
-            self.restore_default();
+        if pid.header.is_empty() {
+            if !self.restore_default() {
+                return Err(restore_failed());
+            }
             return Ok(());
         }
-        if self.addressed && key == self.current {
+        if (self.addressed || self.legacy_addressed) && key == self.current {
             return Ok(());
+        }
+        if !self.uds.elm().is_can() {
+            return self.address_legacy(pid, key);
+        }
+        if pid.header.len() == 6 {
+            return Err(l(
+                "Eine 3-Byte-Adresse (6 Hex-Zeichen) funktioniert nur auf J1850 oder K-Line, nicht auf CAN.",
+                "A 3-byte legacy header (6 hex digits) only works on J1850 or K-line, not on CAN.",
+            )
+            .to_string());
+        }
+        if symbolic_header(&pid.header) == Some("ABS") {
+            return Err(l(
+                "ABS steht in Torque-Listen für die Adresse 760, und die gilt nur bei Ford. Bitte in der Liste die Adresse dieses Autos eintragen.",
+                "ABS in Torque lists means address 760, which is only right for Ford. Please put the address of this car into the list.",
+            )
+            .to_string());
         }
         let def = ecu_definition(pid)?;
         self.addressed = false;
@@ -220,6 +434,8 @@ impl<'a> CustomPidReader<'a> {
     }
 
     fn ask(&mut self, pid: &CustomPid) -> Answer {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         let request = match parse_request_hex(&pid.request) {
             Some(r) if r.len() >= 2 => r,
             _ => return Err(l("Ungültige Anfrage.", "Invalid request.").to_string()),
@@ -277,6 +493,8 @@ impl<'a> CustomPidReader<'a> {
     /// The same in the extended session: only the requests the allow list of
     /// [`Uds::session_request`] knows (22 here) go out.
     fn ask_session(&mut self, pid: &CustomPid) -> Result<Vec<u8>, UdsRefusal> {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         let refused = |message: String| UdsRefusal { nrc: None, message };
         let request = match parse_request_hex(&pid.request) {
             Some(r) if r.len() >= 2 => r,
@@ -383,6 +601,20 @@ impl<'a> CustomPidReader<'a> {
         answer: &Answer,
         out: &mut LiveValue,
     ) -> Result<Decoded, String> {
+        self.decode_with(pid, answer, out, &NoValues, None, 0.0)
+    }
+
+    fn decode_with(
+        &mut self,
+        pid: &CustomPid,
+        answer: &Answer,
+        out: &mut LiveValue,
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        now_secs: f64,
+    ) -> Result<Decoded, String> {
+        let resolved = self.resolved(pid);
+        let pid = &resolved;
         *out = Self::base_value(pid);
         if !pid.header.is_empty() {
             out.ecu_source = if pid.response.is_empty() {
@@ -395,8 +627,11 @@ impl<'a> CustomPidReader<'a> {
         let data = answer.as_ref().map_err(Clone::clone)?;
         let value = if says_nothing(data) {
             f64::NAN
+        } else if let Some(state) = state {
+            self.equation(&pid.equation)
+                .evaluate_with_state(data, values, state, pid.key, now_secs)?
         } else {
-            self.equation(&pid.equation).evaluate(data)?
+            self.equation(&pid.equation).evaluate_with(data, values)?
         };
         if value.is_nan() || pid.no_value.covers(value) {
             out.value = f64::NAN;
@@ -425,6 +660,18 @@ impl<'a> CustomPidReader<'a> {
         let eq = self.equation(&pid.equation);
         if !eq.ok() {
             return Err(eq.error().to_string());
+        }
+        if pid.request.is_empty() || eq.uses_references() || eq.uses_baro() {
+            // Needs the other values of a round, see [`Self::read_all`].
+            let readings = self.read_all(std::slice::from_ref(pid));
+            let Some(reading) = readings.into_iter().next() else {
+                return Err(eq.error().to_string());
+            };
+            return if reading.ok {
+                Ok(reading.value)
+            } else {
+                Err(reading.error)
+            };
         }
         let answer = self.ask(pid);
         match self.decode(pid, &answer, &mut out)? {
@@ -470,9 +717,37 @@ impl<'a> CustomPidReader<'a> {
     pub fn read_all_with(
         &mut self,
         pids: &[CustomPid],
+        sessions: Option<&mut ExtendedSessions>,
+    ) -> Vec<CustomReading> {
+        self.read_all_with_state(pids, sessions, None)
+    }
+
+    /// [`Self::read_all_with`], carrying persistent [`EquationState`] across
+    /// live polling rounds for stateful equation functions.
+    pub fn read_all_with_state(
+        &mut self,
+        pids: &[CustomPid],
+        sessions: Option<&mut ExtendedSessions>,
+        state: Option<&mut EquationState>,
+    ) -> Vec<CustomReading> {
+        let now_secs = state.as_deref().map_or(0.0, EquationState::elapsed_secs);
+        self.read_all_with_state_at(pids, sessions, state, now_secs)
+    }
+
+    /// [`Self::read_all_with_state`] with an explicit timestamp in seconds,
+    /// for deterministic tests.
+    pub fn read_all_with_state_at(
+        &mut self,
+        pids: &[CustomPid],
         mut sessions: Option<&mut ExtendedSessions>,
+        mut state: Option<&mut EquationState>,
+        now_secs: f64,
     ) -> Vec<CustomReading> {
         let mut out: Vec<CustomReading> = vec![CustomReading::default(); pids.len()];
+        // Values whose equation uses BARO(), val{...} or [pid], and derived
+        // values without a request: evaluated after all answers are in.
+        let mut later: Vec<Option<Later>> = (0..pids.len()).map(|_| None).collect();
+        self.baro_asked = false;
 
         // Group by control unit, in the order the units first appear; the
         // control unit the adapter already points at goes first.
@@ -480,10 +755,14 @@ impl<'a> CustomPidReader<'a> {
         // Units with the other address width come last: changing the width
         // costs two commands, and this way only once per round.
         let home = self.uds.elm().can_29bit();
+        let resolved: Vec<CustomPid> = pids.iter().map(|pid| self.resolved(pid)).collect();
+        let pids = resolved.as_slice();
         for other_width in [false, true] {
             for pid in pids {
+                let named = symbolic_header(&pid.header).is_some();
                 let wide = !pid.header.is_empty() && !is_monitored(pid) && pid.header.len() > 3;
-                let foreign = !pid.header.is_empty() && !is_monitored(pid) && wide != home;
+                let foreign =
+                    !pid.header.is_empty() && !named && !is_monitored(pid) && wide != home;
                 if foreign != other_width {
                     continue;
                 }
@@ -493,7 +772,7 @@ impl<'a> CustomPidReader<'a> {
                 }
             }
         }
-        let current = if self.addressed {
+        let current = if self.addressed || self.legacy_addressed {
             self.current.clone()
         } else {
             String::new()
@@ -527,6 +806,10 @@ impl<'a> CustomPidReader<'a> {
                 continue;
             };
             let frames = heard.get(&id).cloned().unwrap_or_default();
+            if self.equation(&pid.equation).uses_references() {
+                later[i] = Some(Later::Monitored(frames));
+                continue;
+            }
             let reading = &mut out[i];
             match self.decode_monitored(pid, &frames, &mut reading.value) {
                 Ok(Decoded::Value) => reading.ok = true,
@@ -580,6 +863,11 @@ impl<'a> CustomPidReader<'a> {
                     reading.error = eq.error().to_string();
                     continue;
                 }
+                let defer = pid.request.is_empty() || eq.uses_references() || eq.uses_baro();
+                if defer && pid.request.is_empty() {
+                    later[i] = Some(Later::Derived);
+                    continue;
+                }
                 let in_session = matches!(session, Some(Ok(())));
                 if !answers.contains_key(&pid.request) {
                     let answer = if in_session {
@@ -590,8 +878,19 @@ impl<'a> CustomPidReader<'a> {
                     answers.insert(pid.request.clone(), answer);
                 }
                 let answer = &answers[&pid.request];
+                if defer {
+                    later[i] = Some(Later::Answer(answer.clone(), in_session));
+                    continue;
+                }
                 let reading = &mut out[i];
-                match self.decode(pid, answer, &mut reading.value) {
+                match self.decode_with(
+                    pid,
+                    answer,
+                    &mut reading.value,
+                    &NoValues,
+                    state.as_deref_mut(),
+                    now_secs,
+                ) {
                     Ok(Decoded::Value) => {
                         reading.ok = true;
                         reading.session = in_session && pid.session != 0;
@@ -605,8 +904,379 @@ impl<'a> CustomPidReader<'a> {
                 }
             }
         }
+        if later.iter().any(Option::is_some) {
+            self.finish_later(pids, &mut out, later, state, now_secs);
+        }
         out
     }
+}
+
+/// A value that is evaluated after the answers of its round are in.
+enum Later {
+    /// Its own answer, and whether it was read in the extended session.
+    Answer(Answer, bool),
+    /// Frames heard for a broadcast value.
+    Monitored(Vec<Vec<u8>>),
+    /// No request of its own: computed from other values only.
+    Derived,
+}
+
+/// No other values, for equations that use none.
+struct NoValues;
+
+impl EquationValues for NoValues {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<f64> {
+        None
+    }
+    fn by_pid(&self, _pid: &str) -> Option<f64> {
+        None
+    }
+}
+
+/// Whether value `i` of a round is still to be computed.
+fn pending(i: usize, out: &[CustomReading], done: &[Option<f64>], later: &[Option<Later>]) -> bool {
+    later[i].is_some()
+        && done[i].is_none()
+        && !out[i].ok
+        && !out[i].no_value
+        && out[i].error.is_empty()
+}
+
+/// The value of this round for PID `i`, if it was read or computed.
+fn value_of(i: usize, out: &[CustomReading], done: &[Option<f64>]) -> Option<f64> {
+    if let Some(v) = done[i] {
+        return Some(v);
+    }
+    let r = &out[i];
+    (r.ok && r.value.value.is_finite()).then_some(r.value.value)
+}
+
+/// The index of the value with this request (ModeAndPID), if any.
+fn index_of_request(pids: &[CustomPid], pid: &str) -> Option<usize> {
+    let wanted = u64::from_str_radix(pid, 16).ok()?;
+    (0..pids.len()).find(|&i| {
+        let r = pids[i].request.as_str();
+        !r.is_empty()
+            && parse_monitor_request(r).is_none()
+            && u64::from_str_radix(r, 16).is_ok_and(|v| v == wanted)
+    })
+}
+
+/// The index of the value with this full name, else with this short name.
+fn index_of_name(pids: &[CustomPid], name: &str) -> Option<usize> {
+    let wanted = name.trim();
+    (0..pids.len())
+        .find(|&i| pids[i].name.trim().eq_ignore_ascii_case(wanted))
+        .or_else(|| {
+            (0..pids.len()).find(|&i| pids[i].short_name.trim().eq_ignore_ascii_case(wanted))
+        })
+}
+
+/// The standard Mode 01 PID a reference such as [33], [0D] or [010C] names.
+fn standard_pid(reference: &str) -> Option<u8> {
+    if reference.len() <= 2 {
+        u8::from_str_radix(reference, 16).ok()
+    } else if reference.len() == 4 && reference.starts_with("01") {
+        u8::from_str_radix(&reference[2..], 16).ok()
+    } else {
+        None
+    }
+}
+
+/// The values of one round, for BARO(), val{Name} and [pid].
+struct RoundValues<'a> {
+    pids: &'a [CustomPid],
+    out: &'a [CustomReading],
+    done: &'a [Option<f64>],
+    baro: Option<f64>,
+    /// Standard Mode 01 PIDs asked for [pid] references that no value of the
+    /// round has, by PID number, with the raw first data byte.
+    standard: &'a HashMap<u8, Option<f64>>,
+}
+
+impl EquationValues for RoundValues<'_> {
+    fn baro_psi(&self) -> Option<f64> {
+        self.baro
+    }
+
+    fn named(&self, name: &str) -> Option<f64> {
+        let index = index_of_name(self.pids, name)?;
+        value_of(index, self.out, self.done)
+    }
+
+    fn by_pid(&self, pid: &str) -> Option<f64> {
+        if let Some(i) = index_of_request(self.pids, pid) {
+            return value_of(i, self.out, self.done);
+        }
+        let number = standard_pid(pid)?;
+        self.standard.get(&number).copied().flatten()
+    }
+}
+
+/// Standard sea level pressure in psi, used for BARO() when PID 0133 is not
+/// answered.
+const SEA_LEVEL_PSI: f64 = 14.6959;
+/// kPa to psi.
+const KPA_TO_PSI: f64 = 0.145_037_737_7;
+
+impl CustomPidReader<'_> {
+    /// The barometric pressure in psi for BARO(): PID 0133 (kPa) read once
+    /// per round at the default address, else the last one read, else
+    /// standard sea level pressure. Torque uses 0133 the same way and falls
+    /// back to the phone's pressure sensor or 14.6 psi.
+    fn barometric_psi(&mut self) -> f64 {
+        if !self.baro_asked {
+            self.baro_asked = true;
+            let baro = CustomPid {
+                request: "0133".to_string(),
+                ..CustomPid::default()
+            };
+            if let Ok(data) = self.ask(&baro)
+                && let Some(&kpa) = data.first()
+                && kpa > 0
+            {
+                self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
+            }
+        }
+        self.baro_psi.unwrap_or(SEA_LEVEL_PSI)
+    }
+
+    /// Evaluates the values set aside in `later`, after the others are read.
+    fn finish_later(
+        &mut self,
+        pids: &[CustomPid],
+        out: &mut [CustomReading],
+        later: Vec<Option<Later>>,
+        mut state: Option<&mut EquationState>,
+        now_secs: f64,
+    ) {
+        let mut done: Vec<Option<f64>> = vec![None; pids.len()];
+        let needs_baro = later
+            .iter()
+            .enumerate()
+            .any(|(i, l)| l.is_some() && self.equation(&pids[i].equation).uses_baro());
+        let baro = if needs_baro {
+            Some(self.barometric_psi())
+        } else {
+            None
+        };
+
+        // Standard PIDs named by [pid] that no value of this round reads.
+        let mut standard: HashMap<u8, Option<f64>> = HashMap::new();
+        for (i, l) in later.iter().enumerate() {
+            if l.is_none() {
+                continue;
+            }
+            for reference in bracket_references(&pids[i].equation) {
+                let Some(number) = standard_pid(&reference) else {
+                    continue;
+                };
+                if index_of_request(pids, &reference).is_some() || standard.contains_key(&number) {
+                    continue;
+                }
+                let request = CustomPid {
+                    request: format!("01{number:02X}"),
+                    ..CustomPid::default()
+                };
+                // Decoded as the standard PID, so [0C] is the RPM and not
+                // the first byte.
+                let value = self.ask(&request).ok().and_then(|data| {
+                    let spec = caruspex_data::pids::find_pid(i32::from(number))?;
+                    let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
+                    caruspex_data::pids::decode_pid(spec, &data)
+                        .first()
+                        .map(|r| r.value)
+                });
+                standard.insert(number, value);
+            }
+        }
+
+        // Several passes: a derived value may refer to another one that is
+        // computed later in the list. Each pass computes at least one value,
+        // otherwise the rest refer to each other or to missing values.
+        let mut progress = true;
+        while progress {
+            progress = false;
+            for i in 0..pids.len() {
+                let Some(kind) = &later[i] else {
+                    continue;
+                };
+                if !pending(i, out, &done, &later) {
+                    continue;
+                }
+                let eq = self.equation(&pids[i].equation);
+                if references_pending(&eq, pids, out, &done, &later) {
+                    continue;
+                }
+                let values = RoundValues {
+                    pids,
+                    out,
+                    done: &done,
+                    baro,
+                    standard: &standard,
+                };
+                // Decode into a value of its own: `values` reads `out`.
+                let mut value = Self::base_value(&pids[i]);
+                let mut in_session = false;
+                let result = match kind {
+                    Later::Monitored(frames) => self.decode_monitored(&pids[i], frames, &mut value),
+                    Later::Answer(answer, session) => {
+                        let r = self.decode_with(
+                            &pids[i],
+                            answer,
+                            &mut value,
+                            &values,
+                            state.as_deref_mut(),
+                            now_secs,
+                        );
+                        in_session = *session && pids[i].session != 0;
+                        r
+                    }
+                    Later::Derived => {
+                        let eval = if let Some(st) = state.as_deref_mut() {
+                            eq.evaluate_with_state(&[], &values, st, pids[i].key, now_secs)
+                        } else {
+                            eq.evaluate_with(&[], &values)
+                        };
+                        eval.and_then(|v| {
+                            if v.is_nan() || pids[i].no_value.covers(v) {
+                                value.value = f64::NAN;
+                                value.text = l("kein Wert", "no value").to_string();
+                                Ok(Decoded::NoValue)
+                            } else if !v.is_finite() {
+                                Err(l(
+                                    "Ergebnis ist keine endliche Zahl.",
+                                    "Result is not a finite number.",
+                                )
+                                .to_string())
+                            } else {
+                                value.value = v;
+                                Ok(Decoded::Value)
+                            }
+                        })
+                    }
+                };
+                let reading = &mut out[i];
+                reading.value = value;
+                if result.is_ok() {
+                    reading.session = in_session;
+                }
+                match result {
+                    Ok(Decoded::Value) => {
+                        reading.ok = true;
+                        done[i] = Some(reading.value.value);
+                    }
+                    Ok(Decoded::NoValue) => {
+                        reading.no_value = true;
+                        reading.error = no_value_reason();
+                    }
+                    Err(e) => reading.error = e,
+                }
+                progress = true;
+            }
+        }
+        // Whatever is left refers to a value that is not available, or the
+        // references form a circle.
+        for i in 0..pids.len() {
+            if later[i].is_some() && !out[i].ok && !out[i].no_value && out[i].error.is_empty() {
+                out[i].value = Self::base_value(&pids[i]);
+                out[i].error = if refers_to_missing(&pids[i].equation, pids, &standard) {
+                    l("Unbekannter Name", "Unknown name").to_string()
+                } else {
+                    l(
+                        "Die Verweise bilden einen Kreis.",
+                        "The references form a circle.",
+                    )
+                    .to_string()
+                };
+            }
+        }
+    }
+}
+
+/// The [..] references of an equation, upper case.
+fn bracket_references(equation: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = equation;
+    while let Some(start) = rest.find('[') {
+        let after = &rest[start + 1..];
+        let Some(end) = after.find(']') else {
+            break;
+        };
+        out.push(after[..end].trim().to_ascii_uppercase());
+        rest = &after[end + 1..];
+    }
+    out
+}
+
+/// The val{...} references of an equation.
+fn named_references(equation: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let upper = equation.to_ascii_uppercase();
+    let mut from = 0;
+    while let Some(start) = upper[from..].find("VAL{") {
+        let name_start = from + start + 4;
+        let Some(end) = equation[name_start..].find('}') else {
+            break;
+        };
+        out.push(equation[name_start..name_start + end].trim().to_string());
+        from = name_start + end + 1;
+    }
+    out
+}
+
+/// Whether the equation refers to a name or request that no value of the
+/// round has (and that is no standard PID asked for it).
+fn refers_to_missing(
+    equation: &str,
+    pids: &[CustomPid],
+    standard: &HashMap<u8, Option<f64>>,
+) -> bool {
+    for reference in bracket_references(equation) {
+        if index_of_request(pids, &reference).is_some() {
+            continue;
+        }
+        if standard_pid(&reference).is_some_and(|n| standard.contains_key(&n)) {
+            continue;
+        }
+        return true;
+    }
+    named_references(equation)
+        .iter()
+        .any(|name| index_of_name(pids, name).is_none())
+}
+
+/// Whether the equation refers to a value of this round that is still to be
+/// computed.
+fn references_pending(
+    eq: &TorqueEquation,
+    pids: &[CustomPid],
+    out: &[CustomReading],
+    done: &[Option<f64>],
+    later: &[Option<Later>],
+) -> bool {
+    if !eq.uses_references() {
+        return false;
+    }
+    let text = eq.text();
+    for reference in bracket_references(text) {
+        if let Some(i) = index_of_request(pids, &reference)
+            && pending(i, out, done, later)
+        {
+            return true;
+        }
+    }
+    for name in named_references(text) {
+        if let Some(i) = index_of_name(pids, &name)
+            && pending(i, out, done, later)
+        {
+            return true;
+        }
+    }
+    false
 }
 
 impl CustomPidReader<'_> {
@@ -662,7 +1332,14 @@ impl CustomPidReader<'_> {
 
 impl Drop for CustomPidReader<'_> {
     fn drop(&mut self) {
-        self.restore_default();
+        if !self.restore_default() {
+            // Still on the physical header: the next request to the adapter
+            // puts the default header back before it goes out.
+            let elm = self.uds.elm();
+            if let Some(default) = legacy_default_header(elm.protocol_id()) {
+                elm.defer_legacy_restore(default);
+            }
+        }
     }
 }
 

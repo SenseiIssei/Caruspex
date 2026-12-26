@@ -30,7 +30,7 @@ These are for difficult adapters. The defaults fit almost everyone.
 
 ## Window and language
 
-- **Language**: 18 languages, or the one of your system. **Appearance**: dark, light or like the system.
+- **Language**: 19 languages, or the one of your system. **Appearance**: dark, light or like the system.
 - Check for a new version and **Install updates automatically**, see
   [Updates and verifying downloads](Updates-and-verifying-downloads.md).
 

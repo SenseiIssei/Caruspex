@@ -31,7 +31,7 @@
   font-weight: 700;
   background: var(--surface-high);
 }
-.setup-step.on .setup-step-dot { background: linear-gradient(135deg, var(--accent), var(--sky)); color: #fff; }
+.setup-step.on .setup-step-dot { background: var(--accent); color: var(--accent-fg); }
 .setup-step.done .setup-step-dot { background: color-mix(in srgb, var(--good) 22%, transparent); color: var(--good); }
 .setup-step-name { font-weight: 600; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 

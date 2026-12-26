@@ -2,7 +2,7 @@
 // to the next. Shows nothing for a car without any.
 import { useMemo } from "react";
 import { translator } from "../i18n";
-import { useGarage } from "../state/garage";
+import { findCar, useGarage } from "../state/garage";
 import { limitTrends } from "../state/limitHistory";
 import { useSession } from "../state/session";
 import { Note } from "./ui";
@@ -10,8 +10,8 @@ import { Note } from "./ui";
 const tr = translator("caruspex::GaragePage");
 
 export function LimitDrift() {
-  const vin = useSession((s) => s.vin);
-  const limits = useGarage((s) => (vin ? s.cars.find((c) => c.vin === vin)?.limits : undefined));
+  const carId = useSession((s) => s.carId || s.vin);
+  const limits = useGarage(() => findCar(carId)?.limits);
   const names = useMemo(
     () =>
       limitTrends(limits)

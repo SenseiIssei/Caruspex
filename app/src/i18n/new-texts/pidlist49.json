@@ -19,7 +19,8 @@
    "zh": "保存可提供数值的列表",
    "ja": "提供される値の一覧を保存",
    "ko": "제공되는 값 목록 저장",
-   "id": "Simpan daftar nilai yang tersedia"
+   "id": "Simpan daftar nilai yang tersedia",
+   "he": "שמור את רשימת הערכים המוצעים"
   }
  },
  {
@@ -42,7 +43,8 @@
    "zh": "offered_values_%1.csv",
    "ja": "offered_values_%1.csv",
    "ko": "offered_values_%1.csv",
-   "id": "nilai_tersedia_%1.csv"
+   "id": "nilai_tersedia_%1.csv",
+   "he": "offered_values_%1.csv"
   }
  },
  {
@@ -65,7 +67,8 @@
    "zh": "PID;类别;数值;单位",
    "ja": "PID;分野;値;単位",
    "ko": "PID;영역;값;단위",
-   "id": "PID;Bidang;Nilai;Satuan"
+   "id": "PID;Bidang;Nilai;Satuan",
+   "he": "PID; אזור; ערך; יחידה"
   }
  },
  {
@@ -88,7 +91,8 @@
    "zh": "未知数值",
    "ja": "不明な値",
    "ko": "알 수 없는 값",
-   "id": "Nilai tidak dikenal"
+   "id": "Nilai tidak dikenal",
+   "he": "ערך לא ידוע"
   }
  },
  {
@@ -111,7 +115,8 @@
    "zh": "这辆车通过 OBD 提供的全部数值，保存为 CSV 列表。不含 VIN。",
    "ja": "この車が OBD で提供するすべての値を CSV の一覧にします。VIN は含みません。",
    "ko": "이 차가 OBD로 제공하는 모든 값을 CSV 목록으로. 차대번호는 빠져요.",
-   "id": "Semua nilai yang disediakan mobil ini lewat OBD, sebagai daftar CSV. Tanpa VIN."
+   "id": "Semua nilai yang disediakan mobil ini lewat OBD, sebagai daftar CSV. Tanpa VIN.",
+   "he": "כל ערך שמציעה המכונית הזו מעל OBD, כרשימת CSV. בלי ה-VIN."
   }
  },
  {
@@ -134,7 +139,8 @@
    "zh": "保存数值列表",
    "ja": "値の一覧を保存",
    "ko": "값 목록 저장",
-   "id": "Simpan daftar nilai"
+   "id": "Simpan daftar nilai",
+   "he": "שמור רשימת ערכים"
   }
  }
 ]

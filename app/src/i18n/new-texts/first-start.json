@@ -19,7 +19,8 @@
    "ja": "わからない",
    "ko": "모르겠어요",
    "hi": "मुझे नहीं पता",
-   "id": "Saya tidak tahu"
+   "id": "Saya tidak tahu",
+   "he": "אני לא יודע"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "Caruspex が USB と Bluetooth のアダプターを探し、見つかったものを表示します。",
    "ko": "Caruspex가 USB 및 블루투스 어댑터를 찾아 보여 줍니다.",
    "hi": "Caruspex USB और ब्लूटूथ अडैप्टर खोजता है और जो मिले उन्हें दिखाता है।",
-   "id": "Caruspex mencari adaptor USB dan Bluetooth lalu menampilkan yang ada."
+   "id": "Caruspex mencari adaptor USB dan Bluetooth lalu menampilkan yang ada.",
+   "he": "Caruspex מחפש מתאמי USB ו-Bluetooth ומראה מה יש."
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "すべてのアダプターを探す",
    "ko": "모든 어댑터 찾기",
    "hi": "सभी अडैप्टर खोजें",
-   "id": "Cari semua adaptor"
+   "id": "Cari semua adaptor",
+   "he": "חפש את כל המתאמים"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "Bluetooth の設定を開く",
    "ko": "블루투스 설정 열기",
    "hi": "ब्लूटूथ सेटिंग खोलें",
-   "id": "Buka pengaturan Bluetooth"
+   "id": "Buka pengaturan Bluetooth",
+   "he": "פתח הגדרות Bluetooth"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "Wi-Fi の設定を開く",
    "ko": "Wi-Fi 설정 열기",
    "hi": "वाई-फ़ाई सेटिंग खोलें",
-   "id": "Buka pengaturan Wi-Fi"
+   "id": "Buka pengaturan Wi-Fi",
+   "he": "פתח הגדרות Wi-Fi"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "ケーブルのないプラグ：Bluetooth アダプターを一度ペアリングする（PIN は通常 1234 か 0000）か、スマートフォンやパソコンをアダプターの Wi-Fi に接続します。その後もう一度探してください。",
    "ko": "케이블이 없는 플러그: 블루투스 어댑터를 한 번 페어링하거나(PIN은 보통 1234 또는 0000) 휴대폰이나 컴퓨터를 어댑터의 Wi-Fi에 연결하세요. 그런 다음 다시 찾으세요.",
    "hi": "बिना केबल वाला प्लग: ब्लूटूथ अडैप्टर को एक बार पेयर करें (PIN आमतौर पर 1234 या 0000) या फ़ोन या कंप्यूटर को अडैप्टर के वाई-फ़ाई से जोड़ें। फिर दोबारा खोजें।",
-   "id": "Colokan tanpa kabel: pasangkan adaptor Bluetooth sekali (PIN biasanya 1234 atau 0000) atau hubungkan ponsel atau komputer ke Wi-Fi adaptor. Lalu cari lagi."
+   "id": "Colokan tanpa kabel: pasangkan adaptor Bluetooth sekali (PIN biasanya 1234 atau 0000) atau hubungkan ponsel atau komputer ke Wi-Fi adaptor. Lalu cari lagi.",
+   "he": "תקע ללא כבל: חבר מתאם Bluetooth פעם אחת (ה-PIN הוא בדרך כלל 1234 או 0000), או חבר את הטלפון או המחשב ל-Wi-Fi של המתאם. ואז חפש שוב."
   }
  }
 ]

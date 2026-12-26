@@ -552,9 +552,12 @@ fn work_dir() -> Result<PathBuf, String> {
 }
 
 fn file_name(url: &str) -> String {
-    url.rsplit('/')
+    let base = url.split(['?', '#']).next().unwrap_or(url);
+    base.rsplit('/')
         .next()
-        .filter(|name| !name.is_empty() && !name.contains(['\\', ':']))
+        .filter(|name| {
+            !name.is_empty() && *name != "." && *name != ".." && !name.contains(['\\', ':', '\0'])
+        })
         .unwrap_or("caruspex-update")
         .to_string()
 }
@@ -1120,6 +1123,23 @@ mod tests {
                     let _ = PublicKey::decode(&decoded);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn file_name_rejects_traversal_and_strips_query() {
+        assert_eq!(
+            file_name("https://example.test/releases/Caruspex-1.0.exe?token=1#top"),
+            "Caruspex-1.0.exe"
+        );
+        for bad in [
+            "https://example.test/..",
+            "https://example.test/.",
+            "https://example.test/",
+            "https://example.test/..\\evil.exe",
+            "https://example.test/C:evil.exe",
+        ] {
+            assert_eq!(file_name(bad), "caruspex-update", "for {bad}");
         }
     }
 }

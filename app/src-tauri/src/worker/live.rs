@@ -1,6 +1,5 @@
 // Live values: the measurement loop, one slice per tick, and the
 // manufacturer and user values (CustomPids) that share its ticks.
-use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_i18n::l;
 use caruspex_record::{
     CustomPid, CustomPidReader, CustomReading, USER_KEY_BASE, built_in_pid, obdb_pid,
@@ -23,6 +22,7 @@ impl Worker {
         if !self.custom_poll_keys.is_empty() {
             self.custom_poll_keys.clear();
             self.sessions.leave_all(&mut self.elm);
+            self.equation_state.reset_all();
         }
         if self.truck_connected() {
             // A truck sends its values by itself: each tick listens.
@@ -37,10 +37,19 @@ impl Worker {
             return;
         }
         self.poll_pids = pids;
-        if !self.obd_ready || self.poll_pids.is_empty() {
+        if !self.obd_ready {
+            if self.poll_timer.active {
+                self.poll_timer.stop();
+                self.live_state();
+            }
+            return;
+        }
+        if self.poll_pids.is_empty() {
+            self.poll_timer.stop();
             return;
         }
         self.poll_index = 0;
+        self.reset_car_quiet_for_measurement();
         // No faster than the configured interval. On the K-Line a request
         // takes longer anyway, but a fast CAN adapter or the simulator would
         // otherwise flood the interface with events.
@@ -82,6 +91,7 @@ impl Worker {
         // Nothing reads the session values any more: back to the default
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
+        self.equation_state.reset_all();
         self.send_waiting();
         let ran = self.poll_timer.active;
         if ran {
@@ -108,6 +118,14 @@ impl Worker {
     }
 
     fn read_tick(&mut self) {
+        if self.stop_quiet_car() {
+            return;
+        }
+        // Quiet: one probe, and no look for new fault codes beside it.
+        if self.car_is_quiet() {
+            self.probe_quiet_car();
+            return;
+        }
         if self.look_for_new_faults() {
             return;
         }
@@ -118,8 +136,10 @@ impl Worker {
             if self.custom_turn || self.poll_pids.is_empty() {
                 let keys = self.custom_poll_keys.clone();
                 let (list, readings) = self.ask_custom(&keys);
+                let answered = Self::readings_answered(&readings);
                 let rows = Self::reading_rows(&list, readings).0;
                 self.send_polled(rows);
+                self.note_car_answers(answered, true);
                 return;
             }
         }
@@ -140,15 +160,47 @@ impl Worker {
         let values = self.with_obd(|o| o.read_live_batch(&slice, false));
         #[cfg(desktop)]
         self.keep_for_ai(&values);
-        let rows = values.iter().map(to_row).collect();
+        let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
+        let answered = rows.len();
         self.send_polled(rows);
+        self.note_car_answers(answered, true);
+    }
+
+    /// One tick while the car is quiet: a single value is asked, the next
+    /// of the chosen ones each time. One that the car never supports (0142
+    /// on some cars) says nothing, so the probes take turns.
+    pub(super) fn probe_quiet_car(&mut self) {
+        if !self.poll_pids.is_empty() {
+            let n = self.poll_pids.len();
+            let pid = self.poll_pids[self.car_quiet.next % n];
+            self.car_quiet.next = (self.car_quiet.next + 1) % n;
+            let values = self.with_obd(|o| o.read_live_batch(&[pid], false));
+            let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
+            let answered = rows.len();
+            self.send_polled(rows);
+            self.note_car_answers(answered, true);
+        } else if !self.custom_poll_keys.is_empty() {
+            let n = self.custom_poll_keys.len();
+            let key = self.custom_poll_keys[self.car_quiet.next % n];
+            self.car_quiet.next = (self.car_quiet.next + 1) % n;
+            let (list, readings) = self.ask_custom(&[key]);
+            let answered = Self::readings_answered(&readings);
+            let rows = Self::reading_rows(&list, readings).0;
+            self.send_polled(rows);
+            self.note_car_answers(answered, true);
+        }
     }
 
     // --- Manufacturer and user values (CustomPids) ------------------------------
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
         built_in_pid(key)
-            .or_else(|| self.user_pids.iter().find(|p| p.key == key).cloned())
+            .or_else(|| {
+                self.user_pids
+                    .lock()
+                    .ok()
+                    .and_then(|list| list.iter().find(|p| p.key == key).cloned())
+            })
             .or_else(|| obdb_pid(key))
     }
 
@@ -194,8 +246,10 @@ impl Worker {
             // sessions outlive it, so a unit stays in the extended session
             // between ticks.
             let sessions = &mut self.sessions;
+            let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
-            reader.read_all_with(&list, Some(sessions))
+            reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
+            reader.read_all_with_state(&list, Some(sessions), Some(equation_state))
         };
         (list, readings)
     }
@@ -210,6 +264,15 @@ impl Worker {
         let (rows, ok, bad, first_error) = Self::reading_rows(list, readings);
         self.emit_live(&rows);
         (ok, bad, first_error)
+    }
+
+    /// How many of these readings the control unit answered: with a value,
+    /// or saying that it has none. A value that failed otherwise, such as
+    /// one of the extended session that could not be read, is shown as
+    /// "unavailable", but the unit did not answer it: it says nothing
+    /// about whether the car answers (worker/reconnect.rs).
+    fn readings_answered(readings: &[CustomReading]) -> usize {
+        readings.iter().filter(|r| r.ok || r.no_value).count()
     }
 
     /// The rows of these readings, and (ok, failed, first error).
@@ -278,6 +341,14 @@ impl Worker {
         if !self.obd_ready {
             return;
         }
+        for &old_key in &self.custom_poll_keys {
+            if !keys.contains(&old_key) {
+                self.equation_state.reset_pid(old_key);
+            }
+        }
+        if keys.is_empty() {
+            self.equation_state.reset_all();
+        }
         self.custom_poll_keys = keys;
         let polled = self.custom_poll_keys.clone();
         if !self.needs_session(&polled) {
@@ -286,8 +357,14 @@ impl Worker {
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {
+            self.reset_car_quiet_for_measurement();
             if !self.poll_timer.active {
                 self.poll_timer.start();
+            }
+            self.live_state();
+        } else if self.poll_pids.is_empty() && !self.truck_connected() {
+            if self.poll_timer.active {
+                self.poll_timer.stop();
             }
             self.live_state();
         }
@@ -304,28 +381,26 @@ impl Worker {
                 return;
             }
         };
-        // New imports get keys after the ones already loaded.
-        let base = USER_KEY_BASE + self.user_pids.len() as i32;
-        let (parsed, problems) = parse_torque_csv(&String::from_utf8_lossy(&data), base);
+        let (parsed, mut problems) =
+            parse_torque_csv(&String::from_utf8_lossy(&data), USER_KEY_BASE);
+        let merged = if !parsed.is_empty()
+            && let Ok(mut list) = self.user_pids.lock()
+        {
+            let merged = crate::custom_pids::merge(&mut list, parsed);
+            if let Some(save_path) = &self.user_pids_path
+                && let Err(e) = crate::custom_pids::save(save_path, &list)
+            {
+                problems.push(e);
+            }
+            merged
+        } else {
+            parsed
+        };
         // Values of a unit that can set off this car's alarm are marked, the
         // page does not tick them by itself.
-        let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
-        let mut rows = Vec::new();
-        for mut p in parsed {
-            p.pack.clear();
-            rows.push(CustomRow {
-                key: p.key,
-                name: p.name.clone(),
-                short_name: p.short_name.clone(),
-                unit: p.unit.clone(),
-                pack: String::new(),
-                source: p.source.clone(),
-                request: p.request.clone(),
-                header: p.header.clone(),
-                short_name_en: String::new(),
-                alarm: p.asks_one_of(&alarm),
-            });
-            self.user_pids.push(p);
+        let rows = crate::custom_pids::to_rows(&merged, self.car_family.as_deref());
+        if !rows.is_empty() {
+            self.equation_state.reset_all();
         }
         self.emit(
             "custom_imported",

@@ -501,20 +501,32 @@ fn new_file_in(dir: &Path, suggested: &str) -> PathBuf {
     }
 }
 
-/// `suggested` in `dir`, or with " 2", " 3" and so on before the extension
-/// when there is such a file already.
+/// A suggested name as one file name: path separators, ':' and control
+/// characters become '_', and an empty name, "." or ".." becomes "file".
 #[cfg(any(mobile, test))]
-fn free_name(dir: &Path, suggested: &str) -> PathBuf {
+fn sanitize_file_name(suggested: &str) -> String {
     let name: String = suggested
         .chars()
         .map(|c| {
-            if matches!(c, '/' | '\\' | ':') {
+            if matches!(c, '/' | '\\' | ':') || c.is_control() {
                 '_'
             } else {
                 c
             }
         })
         .collect();
+    if name.is_empty() || name == "." || name == ".." {
+        "file".to_string()
+    } else {
+        name
+    }
+}
+
+/// `suggested` in `dir`, or with " 2", " 3" and so on before the extension
+/// when there is such a file already.
+#[cfg(any(mobile, test))]
+fn free_name(dir: &Path, suggested: &str) -> PathBuf {
+    let name = sanitize_file_name(suggested);
     let first = dir.join(&name);
     let stem = first.file_stem().unwrap_or_default().to_string_lossy();
     let extension = first.extension().map(|e| e.to_string_lossy());
@@ -556,11 +568,7 @@ static PENDING_SAVES: std::sync::Mutex<Vec<(PathBuf, String)>> = std::sync::Mute
 fn android_cache(app: &AppHandle, name: &str) -> Option<PathBuf> {
     let dir = app.path().app_cache_dir().ok()?.join("files");
     std::fs::create_dir_all(&dir).ok()?;
-    let name: String = name
-        .chars()
-        .map(|c| if c == '/' || c == '\\' { '_' } else { c })
-        .collect();
-    Some(dir.join(if name.is_empty() { "file".into() } else { name }))
+    Some(dir.join(sanitize_file_name(name)))
 }
 
 #[cfg(target_os = "android")]
@@ -671,6 +679,10 @@ pub async fn save_pdf(
     }
 }
 
+fn report_path_authorized(cli_report: Option<&str>, path: &str) -> bool {
+    cli_report.is_some_and(|allowed| allowed == path)
+}
+
 /// Writes the report without asking (--report): PDF, or HTML when the path
 /// ends in .html or .htm. During a --report run the program ends afterwards.
 #[tauri::command]
@@ -680,31 +692,30 @@ pub async fn write_report(
     path: String,
     html: String,
 ) -> Result<bool> {
-    if state.cli.report.as_deref() == Some(path.as_str()) {
-        state.report_stage.store(REPORT_WRITING, Ordering::Relaxed);
+    if !report_path_authorized(state.cli.report.as_deref(), &path) {
+        return Err("write_report is only allowed for the --report output path".to_string());
     }
+    state.report_stage.store(REPORT_WRITING, Ordering::Relaxed);
     let ok = matches!(
         pdf::write_report(&app, html, PathBuf::from(&path), false).await,
         Ok(pdf::Written::File)
     );
-    if state.cli.report.as_deref() == Some(path.as_str()) {
-        state.report_stage.store(REPORT_WRITTEN, Ordering::Relaxed);
-        let text = if ok {
-            args(
-                &mw("Prüfbericht gespeichert: %1", "Diagnostic report saved: %1"),
-                &[&path],
-            )
-        } else {
-            args(
-                &mw(
-                    "Prüfbericht ließ sich nicht schreiben: %1",
-                    "The diagnostic report could not be written: %1",
-                ),
-                &[&path],
-            )
-        };
-        finish(&app, if ok { 0 } else { 1 }, &text);
-    }
+    state.report_stage.store(REPORT_WRITTEN, Ordering::Relaxed);
+    let text = if ok {
+        args(
+            &mw("Prüfbericht gespeichert: %1", "Diagnostic report saved: %1"),
+            &[&path],
+        )
+    } else {
+        args(
+            &mw(
+                "Prüfbericht ließ sich nicht schreiben: %1",
+                "The diagnostic report could not be written: %1",
+            ),
+            &[&path],
+        )
+    };
+    finish(&app, if ok { 0 } else { 1 }, &text);
     Ok(ok)
 }
 
@@ -890,6 +901,9 @@ pub fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Result<Vec
     }
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
+    }
+    if let Ok(mut pids) = state.user_pids.lock() {
+        pids.clear();
     }
     // Written at once: without the file the next start would take over the
     // settings of the Qt version again.
@@ -1216,6 +1230,13 @@ pub fn close_adapter(state: State<'_, AppState>) {
     state.worker.close();
 }
 
+/// The app came to the screen or went into the background: in the
+/// background no new connection is looked for (worker/reconnect.rs).
+#[tauri::command]
+pub fn set_foreground(state: State<'_, AppState>, foreground: bool) {
+    job(&state, Job::SetForeground(foreground));
+}
+
 #[tauri::command]
 pub fn start_recording(state: State<'_, AppState>, path: String) {
     job(&state, Job::StartRecording(path));
@@ -1359,6 +1380,16 @@ pub fn picked_model(state: State<'_, AppState>, vin: String, model: String) {
     job(&state, Job::PickedModel { vin, model });
 }
 
+/// Hands the saved Garage fingerprints and dedicated adapter bindings to the
+/// worker so connect-time vehicle identification can run FLOW end-to-end.
+#[tauri::command]
+pub fn garage_snapshot(
+    state: State<'_, AppState>,
+    cars: Vec<crate::worker::identify::GarageSnapshotCar>,
+) {
+    job(&state, Job::GarageSnapshot { cars });
+}
+
 /// The used car check; `papers_vin` is the VIN from the papers, may be empty.
 #[tauri::command]
 pub fn run_used_car_check(state: State<'_, AppState>, papers_vin: String) {
@@ -1411,6 +1442,38 @@ pub fn start_custom_poll(state: State<'_, AppState>, keys: Vec<i32>) {
 #[tauri::command]
 pub fn import_custom_csv(state: State<'_, AppState>, path: String) {
     job(&state, Job::ImportCustomCsv(path));
+}
+
+#[tauri::command]
+pub fn user_custom_pids(state: State<'_, AppState>) -> Vec<crate::rows::CustomRow> {
+    state
+        .user_pids
+        .lock()
+        .map(|list| crate::custom_pids::to_rows(&list, None))
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn remove_custom_pid(state: State<'_, AppState>, key: i32) -> Result<bool> {
+    let mut list = state
+        .user_pids
+        .lock()
+        .map_err(|_| "user custom PIDs lock poisoned".to_string())?;
+    let removed = crate::custom_pids::remove(&mut list, key);
+    if removed {
+        crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list)?;
+    }
+    Ok(removed)
+}
+
+#[tauri::command]
+pub fn clear_custom_pids(state: State<'_, AppState>) -> Result<()> {
+    let mut list = state
+        .user_pids
+        .lock()
+        .map_err(|_| "user custom PIDs lock poisoned".to_string())?;
+    list.clear();
+    crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list)
 }
 
 // --- Measuring -------------------------------------------------------------------------------
@@ -2196,6 +2259,79 @@ mod free_name_tests {
         assert_eq!(
             new_file_in(&dir, "caruspex.log"),
             dir.join("caruspex 2.log")
+        );
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod write_report_auth_tests {
+    use super::report_path_authorized;
+
+    #[test]
+    fn write_report_requires_matching_cli_report_path() {
+        assert!(!report_path_authorized(None, "/var/out/report.pdf"));
+        assert!(!report_path_authorized(
+            Some("/var/out/report.pdf"),
+            "/var/out/other.pdf"
+        ));
+        assert!(report_path_authorized(
+            Some("/var/out/report.pdf"),
+            "/var/out/report.pdf"
+        ));
+    }
+}
+
+#[cfg(test)]
+mod file_name_tests {
+    use super::{free_name, sanitize_file_name};
+    use std::path::{Component, Path, PathBuf};
+
+    /// The path is `dir` plus exactly one normal component.
+    fn is_one_name_in(dir: &Path, path: &Path) -> bool {
+        let Ok(rest) = path.strip_prefix(dir) else {
+            return false;
+        };
+        let mut parts = rest.components();
+        matches!(parts.next(), Some(Component::Normal(_))) && parts.next().is_none()
+    }
+
+    #[test]
+    fn sanitize_file_name_makes_one_plain_name() {
+        assert_eq!(sanitize_file_name(""), "file");
+        assert_eq!(sanitize_file_name("."), "file");
+        assert_eq!(sanitize_file_name(".."), "file");
+        assert_eq!(sanitize_file_name("../secret.txt"), ".._secret.txt");
+        assert_eq!(sanitize_file_name("a/b\\c:d\0e"), "a_b_c_d_e");
+        assert_eq!(sanitize_file_name("report.pdf"), "report.pdf");
+        assert_eq!(sanitize_file_name(".hidden"), ".hidden");
+        assert_eq!(sanitize_file_name("..."), "...");
+    }
+
+    #[test]
+    fn free_name_stays_one_file_in_an_existing_directory() {
+        // The directory exists, as it does when files are saved, so its
+        // parent ".." exists too.
+        // Not the system temp folder: the build folder of this crate.
+        let dir: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("target")
+            .join(format!("caruspex-file-name-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        for bad in ["", ".", "..", "../escape.html", "sub/file.html", "..\\x"] {
+            let path = free_name(&dir, bad);
+            assert!(is_one_name_in(&dir, &path), "{bad:?} gave {path:?}");
+            assert_eq!(
+                path.parent().unwrap().canonicalize().unwrap(),
+                dir.canonicalize().unwrap(),
+                "{bad:?} gave {path:?}"
+            );
+        }
+        assert_eq!(free_name(&dir, ".."), dir.join("file"));
+        assert_eq!(free_name(&dir, "."), dir.join("file"));
+        assert_eq!(free_name(&dir, ""), dir.join("file"));
+        assert_eq!(
+            free_name(&dir, "../escape.html"),
+            dir.join(".._escape.html")
         );
         std::fs::remove_dir_all(&dir).unwrap();
     }

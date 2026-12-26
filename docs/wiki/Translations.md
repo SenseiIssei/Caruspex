@@ -1,6 +1,6 @@
 # Translations
 
-Caruspex speaks 18 languages: Arabic, Chinese, Czech, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese,
+Caruspex speaks 19 languages: Arabic, Hebrew, Chinese, Czech, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese,
 Korean, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian. If a text sounds wrong in yours, please tell me. You do
 not have to be a developer.
 

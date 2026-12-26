@@ -5,7 +5,7 @@ import type { GarageCar, GarageScanUnit } from "../api";
 
 const calls = vi.hoisted(() => ({ load: vi.fn(), save: vi.fn() }));
 vi.mock("../api", () => ({
-  call: (command: string, args: unknown) => (command === "garage_load" ? calls.load() : calls.save(args)),
+  call: (command: string, args: unknown) => (command === "garage_load" ? calls.load() : command === "garage_save" ? calls.save(args) : Promise.resolve()),
   on: () => () => undefined,
 }));
 

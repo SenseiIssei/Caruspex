@@ -144,4 +144,13 @@ describe("the live measurement after a lost link that came back by itself", () =
     back(false);
     expect(liveRunning("live")).toBe(false);
   });
+
+  it("preserves custom keys and alone mode when changeLive updates standard PIDs", async () => {
+    await startLive("live", [0x0c], { custom: [0x100001], alone: true });
+    await changeLive("live", [0x0d]);
+    expect(link.livePids).toEqual([0x0d]);
+    expect(link.customKeys).toEqual([0x100001]);
+    expect(link.watchAllowed).toBe(false);
+    await stopLive("live");
+  });
 });

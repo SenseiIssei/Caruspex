@@ -19,7 +19,8 @@
    "ja": "読み取りの前に",
    "ko": "읽기 전에",
    "hi": "पढ़ने से पहले",
-   "id": "Sebelum membaca mobil"
+   "id": "Sebelum membaca mobil",
+   "he": "לפני קריאת הרכב"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "了解",
    "ko": "확인",
    "hi": "समझ गया",
-   "id": "Mengerti"
+   "id": "Mengerti",
+   "he": "הבנתי"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "%1 から応答がありませんでした。",
    "ko": "%1에서 응답이 없습니다.",
    "hi": "%1 ने जवाब नहीं दिया.",
-   "id": "%1 tidak menjawab."
+   "id": "%1 tidak menjawab.",
+   "he": "%1 לא ענה."
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "未照会: %1 (%2)",
    "ko": "조회하지 않음: %1 (%2)",
    "hi": "नहीं पूछा गया: %1 (%2)",
-   "id": "Tidak ditanya: %1 (%2)"
+   "id": "Tidak ditanya: %1 (%2)",
+   "he": "לא נשאל: %1 ( %2 )"
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "照会すると、このメーカーの一部の車で警報が鳴ることがあります。そのため、このユニットの故障は一覧に含まれていません。",
    "ko": "조회하면 이 브랜드의 일부 차량에서 경보가 울릴 수 있습니다. 그래서 이 제어 장치의 고장은 목록에 없습니다.",
    "hi": "इससे पूछने पर इस ब्रांड की कुछ कारों में अलार्म बज सकता है. इसलिए इस यूनिट की खराबियाँ सूची में नहीं हैं.",
-   "id": "Menanyainya dapat membunyikan alarm pada sebagian mobil merek ini. Karena itu kerusakan di unit ini tidak ada dalam daftar."
+   "id": "Menanyainya dapat membunyikan alarm pada sebagian mobil merek ini. Karena itu kerusakan di unit ini tidak ada dalam daftar.",
+   "he": "לשאול אותו יכול להפעיל את האזעקה בחלק מהמכוניות של המותג הזה. לכן תקלות המאוחסנות ביחידה זו חסרות ברשימה."
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "それでも照会する",
    "ko": "그래도 조회",
    "hi": "फिर भी पूछें",
-   "id": "Tetap tanyakan"
+   "id": "Tetap tanyakan",
+   "he": "שאל בכל זאת"
   }
  },
  {
@@ -157,7 +163,8 @@
    "ja": "未照会、警報が鳴ることがあるため",
    "ko": "조회하지 않음, 경보가 울릴 수 있음",
    "hi": "नहीं पूछा गया, इससे अलार्म बज सकता है",
-   "id": "tidak ditanya, dapat membunyikan alarm"
+   "id": "tidak ditanya, dapat membunyikan alarm",
+   "he": "לא נשאל, זה יכול להפעיל את האזעקה"
   }
  },
  {
@@ -180,7 +187,8 @@
    "ja": "警告三角の付いた値は、このメーカーの一部の車で警報を鳴らすことがあるユニットに照会します。チェックを入れたときだけ読み取ります。",
    "ko": "경고 삼각형이 있는 값은 이 브랜드의 일부 차량에서 경보를 울릴 수 있는 제어 장치를 조회합니다. 직접 선택해야만 읽습니다.",
    "hi": "चेतावनी त्रिकोण वाले मान ऐसी यूनिट से पूछते हैं जो इस ब्रांड की कुछ कारों में अलार्म बजा सकती है. वे केवल तभी पढ़े जाते हैं जब आप उन्हें चुनें.",
-   "id": "Nilai dengan segitiga peringatan menanyai unit yang dapat membunyikan alarm pada sebagian mobil merek ini. Nilai itu hanya dibaca bila kamu mencentangnya."
+   "id": "Nilai dengan segitiga peringatan menanyai unit yang dapat membunyikan alarm pada sebagian mobil merek ini. Nilai itu hanya dibaca bila kamu mencentangnya.",
+   "he": "ערכים עם משולש אזהרה מבקשים יחידת בקרה שיכול להפעיל את האזעקה בחלק מהמכוניות של המותג הזה. הם רצים רק כשאתה מסמן אותם."
   }
  },
  {
@@ -203,7 +211,8 @@
    "ja": "警告三角の付いた %1 個の値は読み取りから除かれます。そのユニットが、このメーカーの一部の車で警報を鳴らすことがあるためです。",
    "ko": "경고 삼각형이 있는 값 %1개는 읽을 때 제외됩니다. 해당 제어 장치가 이 브랜드의 일부 차량에서 경보를 울릴 수 있습니다.",
    "hi": "चेतावनी त्रिकोण वाले %1 मान पढ़ते समय छोड़ दिए जाते हैं: उनकी यूनिट इस ब्रांड की कुछ कारों में अलार्म बजा सकती है.",
-   "id": "%1 nilai dengan segitiga peringatan dilewati saat membaca: unitnya dapat membunyikan alarm pada sebagian mobil merek ini."
+   "id": "%1 nilai dengan segitiga peringatan dilewati saat membaca: unitnya dapat membunyikan alarm pada sebagian mobil merek ini.",
+   "he": "ערכי %1 עם משולש אזהרה נותרים מחוץ לקריאה: יחידת בקרה שלהם יכול להפעיל את האזעקה בחלק מהמכוניות של המותג הזה."
   }
  },
  {
@@ -226,7 +235,8 @@
    "ja": "それでも読み取る",
    "ko": "그래도 읽기",
    "hi": "फिर भी पढ़ें",
-   "id": "Tetap baca"
+   "id": "Tetap baca",
+   "he": "קרא בכל זאת"
   }
  }
 ]

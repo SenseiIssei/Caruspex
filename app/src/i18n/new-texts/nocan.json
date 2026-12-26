@@ -19,7 +19,8 @@
    "ja": "2003年または2004年のトヨタ 4Runner：先に車種を選んでください。CAN での接続を試みるだけで、横滑り防止装置（VSC）の調整が狂うことがあります。",
    "ko": "2003년 또는 2004년식 토요타 4Runner: 먼저 모델을 선택하세요. CAN으로 연결을 시도하기만 해도 차체 자세 제어 장치(VSC)의 보정이 틀어질 수 있습니다.",
    "hi": "2003 या 2004 की Toyota 4Runner: कृपया पहले मॉडल चुनें। CAN से केवल एक कोशिश भी इसके स्थिरता नियंत्रण (VSC) को बिगाड़ सकती है।",
-   "id": "Toyota 4Runner tahun 2003 atau 2004: pilih modelnya dulu. Sekadar mencoba lewat CAN pun dapat mengacaukan kontrol stabilitasnya (VSC)."
+   "id": "Toyota 4Runner tahun 2003 atau 2004: pilih modelnya dulu. Sekadar mencoba lewat CAN pun dapat mengacaukan kontrol stabilitasnya (VSC).",
+   "he": "טויוטה 4 ראנר משנת 2003 או 2004: אנא בחר תחילה את הדגם. אפילו ניסיון על CAN יכול לשבש את בקרת היציבות שלו (VSC)."
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "ガレージに2003年または2004年のトヨタ 4Runner があるため、Caruspex は CAN を試しません。別の車の場合は車種を選んでください。",
    "ko": "차고에 2003년 또는 2004년식 토요타 4Runner가 있어 Caruspex가 CAN을 시도하지 않습니다. 다른 차라면 모델을 선택하세요.",
    "hi": "गैराज में 2003 या 2004 की Toyota 4Runner है, इसलिए Caruspex CAN नहीं आज़माता। दूसरी गाड़ी के लिए कृपया मॉडल चुनें।",
-   "id": "Di garasi ada Toyota 4Runner tahun 2003 atau 2004, jadi Caruspex tidak mencoba CAN. Untuk mobil lain, pilih modelnya."
+   "id": "Di garasi ada Toyota 4Runner tahun 2003 atau 2004, jadi Caruspex tidak mencoba CAN. Untuk mobil lain, pilih modelnya.",
+   "he": "במוסך יש טויוטה 4ראנר משנת 2003 או 2004, אז קארוספקס לא מנסה CAN. לרכב אחר נא לבחור את הדגם."
   }
  }
 ]

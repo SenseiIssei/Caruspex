@@ -1,7 +1,7 @@
-<!-- en: 3d0a8491 -->
+<!-- en: 86041b7b -->
 # Překlady
 
-Caruspex mluví 18 jazyky: arabsky, čínsky, česky, nizozemsky, anglicky, francouzsky, německy, hindsky, indonésky,
+Caruspex mluví 19 jazyky: arabsky, hebrejsky, čínsky, česky, nizozemsky, anglicky, francouzsky, německy, hindsky, indonésky,
 italsky, japonsky, korejsky, polsky, portugalsky, rusky, španělsky, turecky a ukrajinsky. Pokud nějaký text ve vašem
 jazyce zní špatně, dejte mi prosím vědět. Nemusíte být vývojář.
 

@@ -18,7 +18,7 @@ export default function ServicePage() {
   return (
     <Page className="service-page">
       <PageHeader
-        eyebrow={t("caruspex::ThrottlePage", "WERKSTATT")}
+        eyebrow={t("caruspex::ThrottlePage", "Werkstatt")}
         title={tr("Serviceanzeige zurückstellen")}
         subtitle={tr(
           "So stellst du die Anzeige nach dem Ölwechsel oder der Inspektion selbst zurück, nur mit den Tasten im Auto. Caruspex schreibt dabei nichts ins Auto.",

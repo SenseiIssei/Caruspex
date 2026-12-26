@@ -12,9 +12,9 @@
 .ws-grow { flex: 1 1 320px; }
 
 .ws-state { display: inline-flex; align-items: center; gap: 8px; color: var(--text-muted); font-weight: 600; transition: color 200ms var(--ease); }
-.ws-state-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); transition: background 200ms var(--ease), box-shadow 200ms var(--ease); }
+.ws-state-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); transition: background 200ms var(--ease); }
 .ws-state.on { color: var(--good); }
-.ws-state.on .ws-state-dot { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 22%, transparent); }
+.ws-state.on .ws-state-dot { background: var(--good); }
 
 .ws-ident { color: var(--text-faint); font-size: var(--text-small); white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .ws-ident:empty { display: none; }

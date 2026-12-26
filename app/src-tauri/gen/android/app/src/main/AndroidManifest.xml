@@ -28,12 +28,18 @@
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE" />
         </intent>
+        <!-- Other OBD apps: when a classic Bluetooth adapter refuses the
+             connection, the checklist can say that Torque may hold it. Only
+             whether it is installed is looked up, never whether it runs. -->
+        <package android:name="org.prowl.torque" />
+        <package android:name="org.prowl.torquefree" />
     </queries>
 
     <application
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:theme="@style/Theme.caruspex_app"
+        android:supportsRtl="true"
         android:usesCleartextTraffic="${usesCleartextTraffic}">
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode"

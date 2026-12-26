@@ -19,7 +19,8 @@
    "ja": "ページを検索",
    "ko": "페이지 검색",
    "hi": "पेज खोजें",
-   "id": "Cari halaman"
+   "id": "Cari halaman",
+   "he": "חיפוש דפים"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "ページが見つかりません",
    "ko": "페이지를 찾을 수 없습니다",
    "hi": "कोई पेज नहीं मिला",
-   "id": "Halaman tidak ditemukan"
+   "id": "Halaman tidak ditemukan",
+   "he": "לא נמצא דף"
   }
  },
  {
@@ -65,7 +67,8 @@
    "ja": "旧型車 (K-Line)",
    "ko": "구형 차량 (K-Line)",
    "hi": "पुरानी कारें (K-Line)",
-   "id": "Mobil lama (K-Line)"
+   "id": "Mobil lama (K-Line)",
+   "he": "רכבים ישנים (K-Line)"
   }
  },
  {
@@ -88,7 +91,8 @@
    "ja": "テスト後、アダプターでできることがここに表示されます。",
    "ko": "테스트가 끝나면 어댑터가 할 수 있는 일이 여기에 표시됩니다.",
    "hi": "टेस्ट के बाद यहाँ दिखेगा कि एडेप्टर क्या कर सकता है।",
-   "id": "Setelah tes, di sini terlihat apa yang bisa dilakukan adaptor."
+   "id": "Setelah tes, di sini terlihat apa yang bisa dilakukan adaptor.",
+   "he": "לאחר הבדיקה, זה מראה מה המתאם יכול לעשות."
   }
  },
  {
@@ -111,7 +115,8 @@
    "ja": "まだ測定値がありません",
    "ko": "아직 측정값이 없습니다",
    "hi": "अभी कोई माप नहीं",
-   "id": "Belum ada nilai ukur"
+   "id": "Belum ada nilai ukur",
+   "he": "עדיין אין קריאות"
   }
  },
  {
@@ -134,7 +139,8 @@
    "ja": "ライブ値のページで測定すると、この統計が表示されます。",
    "ko": "실시간 값 페이지에서 측정하면 이 통계가 채워집니다.",
    "hi": "लाइव वैल्यू पेज पर माप करने से ये आँकड़े भरते हैं।",
-   "id": "Pengukuran di halaman Nilai langsung mengisi statistik ini."
+   "id": "Pengukuran di halaman Nilai langsung mengisi statistik ini.",
+   "he": "מדידה בדף נתונים חיים ממלאת את הנתונים הסטטיסטיים הללו."
   }
  }
 ]

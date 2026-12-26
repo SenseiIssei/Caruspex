@@ -30,12 +30,54 @@
   flex-direction: column;
 }
 .live-list-head {
-  color: var(--accent);
-  font-size: var(--text-tiny);
-  font-weight: 700;
-  letter-spacing: 1.2px;
+  color: var(--text-faint);
+  font-size: var(--text-small);
+  font-weight: 500;
   padding: 12px 8px 6px;
 }
+.live-list-head.clearable {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.live-clear {
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font-size: var(--text-tiny);
+  font-weight: 500;
+  letter-spacing: 0;
+  padding: 2px 6px;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+.live-clear:hover:not(:disabled) { background: var(--surface-high); color: var(--text); }
+.live-clear:disabled { opacity: 0.45; cursor: default; }
+.live-list-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 auto;
+  min-width: 0;
+  cursor: inherit;
+}
+.live-remove {
+  flex: none;
+  border: 0;
+  background: none;
+  color: var(--text-faint);
+  font-size: 16px;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-small);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.live-remove:hover:not(:disabled) { background: var(--surface-high); color: var(--bad); }
+.live-remove:disabled { opacity: 0.45; cursor: default; }
 .live-list-head:first-child { padding-top: 6px; }
 .live-list-note {
   color: var(--text-faint);
@@ -73,8 +115,8 @@
   transition: all 140ms var(--ease);
 }
 .live-list-item input:hover { border-color: var(--accent); }
-.live-list-item input:checked { background: linear-gradient(135deg, var(--accent), var(--sky)); border-color: transparent; }
-.live-list-item input:checked::after { content: ""; width: 10px; height: 6px; border-left: 2px solid #fff; border-bottom: 2px solid #fff; transform: translateY(-1px) rotate(-45deg); }
+.live-list-item input:checked { background: var(--accent); border-color: transparent; }
+.live-list-item input:checked::after { content: ""; width: 10px; height: 6px; border-left: 2px solid var(--accent-fg); border-bottom: 2px solid var(--accent-fg); transform: translateY(-1px) rotate(-45deg); }
 .live-list-item input:disabled { opacity: 0.45; cursor: default; }
 
 .live-table { max-height: 506px; min-height: 240px; }

@@ -194,7 +194,7 @@ export default function StatsPage() {
 
   return (
     <Page className="stats-page">
-      <PageHeader eyebrow={tr("MESSEN")} title={tr("Statistik")} />
+      <PageHeader eyebrow={tr("Messen")} title={tr("Statistik")} />
 
       <div className="row wrap-row">
         <Button icon="refresh" onClick={reset}>

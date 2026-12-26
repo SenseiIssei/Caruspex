@@ -38,14 +38,12 @@
   max-width: 320px;
   padding: 8px 10px;
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--surface-high) 94%, transparent);
+  background: var(--surface-high);
   border: 1px solid var(--border-bright);
-  box-shadow: var(--shadow-soft);
   font-size: var(--text-small);
   display: flex;
   flex-direction: column;
   gap: 4px;
-  backdrop-filter: blur(6px);
 }
 .ts-chart-tip-time { color: var(--text-faint); font-variant-numeric: tabular-nums; margin-bottom: 2px; }
 .ts-chart-tip-row { display: flex; align-items: center; gap: 8px; min-width: 0; }

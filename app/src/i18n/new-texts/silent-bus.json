@@ -19,7 +19,8 @@
    "ja": "500 kbit/s で接続",
    "ko": "500 kbit/s로 연결",
    "hi": "500 kbit/s पर जुड़ें",
-   "id": "Sambungkan dengan 500 kbit/s"
+   "id": "Sambungkan dengan 500 kbit/s",
+   "he": "התחברות ב-500 kbit/s"
   }
  },
  {
@@ -42,7 +43,8 @@
    "ja": "新しい車の多くは、問い合わせるまでコネクターで何も送りません。イグニッションをオンにすると、Caruspex はもう一度聞いてから、ほぼすべての車が使う 500 kbit/s で問い合わせます。",
    "ko": "많은 최신 차량은 물어보기 전까지 소켓에서 조용합니다. 시동 스위치를 켜면 Caruspex가 한 번 더 들은 뒤, 거의 모든 차량의 속도인 500 kbit/s로 물어봅니다.",
    "hi": "कई नई कारें सॉकेट पर तब तक चुप रहती हैं जब तक उनसे पूछा न जाए। इग्निशन चालू होने पर Caruspex एक बार फिर सुनता है और फिर 500 kbit/s पर पूछता है, जो लगभग सभी कारों की गति है।",
-   "id": "Banyak mobil baru diam di soket sampai ditanya. Dengan kontak menyala, Caruspex mendengarkan sekali lagi lalu bertanya pada 500 kbit/s, kecepatan hampir semua mobil."
+   "id": "Banyak mobil baru diam di soket sampai ditanya. Dengan kontak menyala, Caruspex mendengarkan sekali lagi lalu bertanya pada 500 kbit/s, kecepatan hampir semua mobil.",
+   "he": "רכבים חדשים רבים שותקים בשקע עד ששואלים אותם. כשההצתה פועלת, Caruspex מאזין פעם נוספת ואז שואל ב-500 kbit/s, קצב הסיביות של כמעט כל הרכבים."
   }
  }
 ]

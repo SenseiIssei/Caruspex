@@ -1,9 +1,9 @@
-<!-- en: 842b7778 -->
+<!-- en: b14d2a6e -->
 # Caruspex
 
 **Caruspex přečte, co má vaše auto uložené, a vysvětlí to srozumitelně.** Je to bezplatný diagnostický program pro auta,
 motorky a nákladní vozy: zapojíte adaptér do diagnostické zásuvky, připojíte se a vidíte závady, co znamenají, jak moc
-spěchají a co dělat dál. Běží na Windows, Linuxu, macOS a Androidu, umí 18 jazyků a funguje bez účtu, bez reklam
+spěchají a co dělat dál. Běží na Windows, Linuxu, macOS a Androidu, umí 19 jazyků a funguje bez účtu, bez reklam
 a bez internetu. Aplikace pro iPhone se testuje.
 
 Tato wiki popisuje verzi **{{version}}**.

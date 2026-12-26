@@ -1043,6 +1043,10 @@ mod tests {
         let long = kwp_frame(0x12, TESTER, &[0u8; 70]);
         assert_eq!(&long[..4], &[0x80, 0x12, 0xF1, 70]);
         assert_eq!(long.len(), 4 + 70 + 1);
+
+        let oversized = kwp_frame(0x12, TESTER, &[0xAB; 300]);
+        assert_eq!(&oversized[..4], &[0x80, 0x12, 0xF1, 255]);
+        assert_eq!(oversized.len(), 4 + 255 + 1);
     }
 
     #[test]

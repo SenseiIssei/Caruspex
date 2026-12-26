@@ -716,9 +716,59 @@ pub mod ble {
         ))
     }
 
+    /// What the last classic connection that failed told about itself.
+    #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+    pub struct ClassicFailure {
+        /// Every way to open the serial port failed.
+        pub failed: bool,
+        /// Torque or Torque free is installed on the phone.
+        pub torque_installed: bool,
+    }
+
+    static CLASSIC_FAILURE: std::sync::Mutex<ClassicFailure> =
+        std::sync::Mutex::new(ClassicFailure {
+            failed: false,
+            torque_installed: false,
+        });
+
+    /// Takes what the last failed `open_classic` noted, and forgets it.
+    pub fn take_classic_failure() -> ClassicFailure {
+        let mut noted = CLASSIC_FAILURE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        std::mem::take(&mut *noted)
+    }
+
+    /// AdapterPlugin.kt starts the error of a classic connection where every
+    /// way failed with "bt-connect-failed", and "torque-installed" when
+    /// Torque is installed; "after <n>ms" tells the shortest attempt.
+    /// Notes that, as a refusal only when it looks like one, and returns
+    /// the error without it.
+    fn note_classic_failure(error: &str) -> &str {
+        let Some(note) = caruspex_advice::connect_help::classic_failure_note(error) else {
+            return error;
+        };
+        // Every way failed, but an adapter that is off, unplugged or out of
+        // range fails the same way: only a failure that looks like a
+        // refusal points to another OBD app.
+        let noted = ClassicFailure {
+            failed: caruspex_advice::connect_help::classic_failure_looks_refused(
+                note.shortest_ms,
+                note.message,
+            ),
+            torque_installed: note.torque_installed,
+        };
+        *CLASSIC_FAILURE
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner()) = noted;
+        note.message
+    }
+
     pub fn open_classic(d: &BleDevice) -> Result<Box<dyn Transport>, String> {
         let shown = if d.name.is_empty() { &d.id } else { &d.name };
+        let _ = take_classic_failure();
         let opened: Opened = call("openBluetooth", json!({ "address": d.id })).map_err(|e| {
+            let e = note_classic_failure(&e).to_string();
             explain(&e, |e| {
                 if reason(e) == "not-paired" {
                     return args(

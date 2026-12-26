@@ -36,7 +36,7 @@ const HP = "caruspex::HealthPage";
 const R = "caruspex::Report";
 const tc = translator("caruspex::TruckCheck");
 
-// The three lamps, the lit one glowing; none lit before the first result.
+// The three lamps, one lit; none before the first result.
 function TrafficLight({ light, busy }: { light: number | null; busy: boolean }) {
   const lamps = [
     { tone: "var(--bad)", on: light === 2 },

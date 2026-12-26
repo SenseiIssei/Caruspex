@@ -18,7 +18,7 @@ use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
 use caruspex_net::SharedCanLink;
 use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis};
-use caruspex_record::{CustomPid, ExtendedSessions};
+use caruspex_record::{CustomPid, EquationState, ExtendedSessions};
 use serde::Serialize;
 use serde_json::{Value, json};
 
@@ -38,6 +38,7 @@ mod connect;
 mod convert;
 mod faults;
 mod health;
+pub(crate) mod identify;
 mod kkl;
 pub(crate) mod kkl_test;
 mod link;
@@ -141,6 +142,8 @@ pub enum Job {
     WritePrepare(String),
     WriteUndo(u64),
     WriteConfirm(u32),
+    /// The app came to the screen or went into the background.
+    SetForeground(bool),
     StartRecording(String),
     StopRecording,
     ReadFaults,
@@ -165,6 +168,10 @@ pub enum Job {
     PickedModel {
         vin: String,
         model: String,
+    },
+    /// Saved Garage fingerprints & dedicated adapter bindings for connect-time identification.
+    GarageSnapshot {
+        cars: Vec<identify::GarageSnapshotCar>,
     },
     ProbeAdapter,
     BruteForceClear(i32),
@@ -287,11 +294,29 @@ impl WorkerHandle {
     }
 }
 
-/// Starts the worker thread. `writes` is the folder for the old values of what is written to a car;
-/// without one nothing is written.
+/// Starts the worker thread (used by worker unit tests).
+#[cfg(test)]
 pub fn spawn(sink: Arc<dyn Sink>, settings: AppSettings, writes: Option<PathBuf>) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
     worker.writes.keep_in(writes);
+    worker.apply_settings(settings);
+    start(worker)
+}
+
+/// Starts the worker thread with shared, persisted user custom PIDs.
+/// `writes` is the folder for the old values of what is written to a car;
+/// without one nothing is written.
+pub fn spawn_with_user_pids(
+    sink: Arc<dyn Sink>,
+    settings: AppSettings,
+    writes: Option<PathBuf>,
+    user_pids: Arc<Mutex<Vec<CustomPid>>>,
+    user_pids_path: Option<PathBuf>,
+) -> WorkerHandle {
+    let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    worker.writes.keep_in(writes);
+    worker.user_pids = user_pids;
+    worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     start(worker)
 }
@@ -351,10 +376,11 @@ impl Timer {
             self.next = Some(Instant::now() + Duration::from_millis(self.interval_ms));
         }
     }
-    /// The next tick one interval after `start`, at once if that is past.
-    fn rearm_from(&mut self, start: Instant) {
+    /// The next tick `gap` after `start`, at once if that is past. The gap is
+    /// the interval, or longer while the car is quiet (`Worker::poll_gap`).
+    fn rearm_after(&mut self, start: Instant, gap: Duration) {
         if self.active {
-            self.next = Some(start + Duration::from_millis(self.interval_ms));
+            self.next = Some(start + gap);
         }
     }
 }
@@ -395,6 +421,7 @@ pub struct Worker {
     /// The model the owner picked for a car whose VIN fits several: its VIN
     /// and "brand|model|generation", from the garage of the interface.
     picked_model: Option<(String, String)>,
+    garage_snapshot: Vec<identify::GarageSnapshotCar>,
     /// The car was asked for its VIN on this connection. One that has none
     /// to give (older cars) is not asked again with every read of its codes.
     vin_asked: bool,
@@ -417,10 +444,12 @@ pub struct Worker {
     bmw_found: (String, Vec<(BmwProtocol, u8)>),
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
-    user_pids: Vec<CustomPid>,
+    user_pids: Arc<Mutex<Vec<CustomPid>>>,
+    user_pids_path: Option<PathBuf>,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
+    equation_state: EquationState,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -444,11 +473,32 @@ pub struct Worker {
     reconnect: Option<reconnect::Reconnect>,
     /// The pauses before the tries (shorter in tests).
     reconnect_pauses: Vec<u64>,
+    /// The pause between the tries after those (shorter in tests).
+    reconnect_repeat_ms: u64,
+    /// The pause between tries while the adapter is there and the car does
+    /// not answer (shorter in tests).
+    ecu_wait_ms: u64,
+    /// The car stopped answering while the link stayed up (worker/reconnect.rs).
+    car_quiet: reconnect::CarQuiet,
+    /// How long no value may come from the car before it counts as quiet
+    /// (shorter in tests).
+    car_quiet_after: Duration,
+    /// The time between two probes while the car is quiet (shorter in tests).
+    quiet_probe_ms: u64,
+    /// The app is on the screen (worker/reconnect.rs). True until the
+    /// interface says otherwise.
+    foreground: bool,
+    /// How fast a quiet car slows down and when it is left alone (shorter in tests).
+    quiet_times: reconnect::QuietTimes,
+    /// When the current connection came up, to slow down a loose plug.
+    connected_at: Option<Instant>,
+    /// Reconnect try count carried across drops within `flapping_window`.
+    carried_tries: usize,
+    /// A drop within this time of connecting keeps the try count (shorter in tests).
+    flapping_window: Duration,
     /// Such a try is running; see `WorkerHandle::send`.
     trying: Arc<Mutex<bool>>,
     coming_back: bool,
-    /// When a connection last came back by itself.
-    came_back: Option<Instant>,
     /// The protocol order of the last connect job.
     protocol_order: String,
     settings: AppSettings,
@@ -531,6 +581,7 @@ impl Worker {
             built_by_another: false,
             car_vin: String::new(),
             picked_model: None,
+            garage_snapshot: Vec::new(),
             vin_asked: false,
             network_vin: String::new(),
             never_over_can: false,
@@ -541,8 +592,10 @@ impl Worker {
             bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),
             custom_turn: false,
-            user_pids: Vec::new(),
+            user_pids: Arc::new(Mutex::new(Vec::new())),
+            user_pids_path: None,
             sessions: ExtendedSessions::new(),
+            equation_state: EquationState::new(),
             kwp: None,
             kkl_on_can: false,
             can_link: None,
@@ -555,9 +608,18 @@ impl Worker {
             reconnect_timer: Timer::default(),
             reconnect: None,
             reconnect_pauses: reconnect::PAUSES_MS.to_vec(),
+            reconnect_repeat_ms: reconnect::REPEAT_MS,
+            ecu_wait_ms: reconnect::ECU_WAIT_MS,
+            car_quiet: reconnect::CarQuiet::default(),
+            car_quiet_after: reconnect::CAR_QUIET_AFTER,
+            quiet_probe_ms: reconnect::QUIET_PROBE_MS,
+            foreground: true,
+            quiet_times: reconnect::QuietTimes::default(),
+            connected_at: None,
+            carried_tries: 0,
+            flapping_window: reconnect::FLAPPING_WINDOW,
             trying: Arc::new(Mutex::new(false)),
             coming_back: false,
-            came_back: None,
             protocol_order: String::new(),
             settings: AppSettings::default(),
             facts: ConnectFacts::default(),
@@ -679,7 +741,7 @@ impl Worker {
     fn end_tick(&mut self) {
         // Held back only when the next tick comes within the gap, so a slow
         // adapter or a long interval never waits for another round.
-        let next = Duration::from_millis(self.poll_timer.interval_ms);
+        let next = self.poll_gap();
         let hold = !self.live_timing
             && self
                 .live_sent
@@ -788,7 +850,7 @@ impl Worker {
     /// values, basic settings.
     #[cfg(any(mobile, test))]
     fn measuring(&self) -> bool {
-        self.poll_timer.active || self.basic_setting_timer.active
+        (self.poll_timer.active && !self.car_is_quiet()) || self.basic_setting_timer.active
     }
 
     /// The phone's screen stays on while something is measured. Only a
@@ -824,7 +886,7 @@ impl Worker {
             // goes straight on to the next round instead of idling another
             // interval, a fast one still gets no more ticks than the
             // interval allows.
-            self.poll_timer.rearm_from(now);
+            self.poll_timer.rearm_after(now, self.poll_gap());
         }
         if self.basic_setting_timer.due(now) {
             self.basic_setting_tick();
@@ -966,6 +1028,7 @@ impl Worker {
                     self.refresh_status_and_faults();
                 }
             }
+            Job::SetForeground(on) => self.set_foreground(on),
             Job::Close => {
                 // WorkerHandle::close cut short what ran before; the close
                 // itself talks to the adapter normally again.
@@ -996,6 +1059,7 @@ impl Worker {
             Job::CheckRepairs(codes) => self.check_repairs(&codes),
             Job::HealthCheck(seconds) => self.run_health_check(seconds),
             Job::PickedModel { vin, model } => self.picked_model = Some((vin, model)),
+            Job::GarageSnapshot { cars } => self.garage_snapshot = cars,
             Job::UsedCarCheck(papers_vin) => self.run_used_car_check(&papers_vin),
             Job::ProbeAdapter => self.probe_adapter(),
             Job::BruteForceClear(attempts) => self.brute_force_clear(attempts),

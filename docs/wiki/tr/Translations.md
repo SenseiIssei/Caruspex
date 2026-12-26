@@ -1,7 +1,7 @@
-<!-- en: 3d0a8491 -->
+<!-- en: 86041b7b -->
 # Çeviriler
 
-Caruspex 18 dil konuşur: Arapça, Çince, Çekçe, Felemenkçe, İngilizce, Fransızca, Almanca, Hintçe, Endonezce, İtalyanca,
+Caruspex 19 dil konuşur: Arapça, İbranice, Çince, Çekçe, Felemenkçe, İngilizce, Fransızca, Almanca, Hintçe, Endonezce, İtalyanca,
 Japonca, Korece, Lehçe, Portekizce, Rusça, İspanyolca, Türkçe ve Ukraynaca. Dilinizde kulağa yanlış gelen bir metin varsa
 lütfen bana söyleyin. Geliştirici olmanız gerekmez.
 

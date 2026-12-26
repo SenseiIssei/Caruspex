@@ -1,0 +1,6 @@
+{
+ "c-j1850-legacy-headers-1": "Una cabecera heredada de 3 bytes (6 dígitos hexadecimales) solo funciona en J1850 o K-line, no en CAN.",
+ "c-j1850-legacy-headers-2": "El adaptador no acepta la dirección (ATSH).",
+ "c-j1850-legacy-headers-3": "El adaptador no restablece la dirección predeterminada (ATSH).",
+ "c-j1850-legacy-headers-4": "Esta dirección de 3 bytes no está permitida en el protocolo abierto."
+}

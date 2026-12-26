@@ -220,6 +220,7 @@ export const appHandlers: PartialHandlers = {
   },
   garage_load: () => readJson<GarageCar[]>(GARAGE_KEY, []),
   garage_save: ({ cars }) => writeJson(GARAGE_KEY, cars),
+  garage_snapshot: () => undefined,
   // ?damaged in the address shows the notice on the garage page.
   garage_damaged: () => (new URLSearchParams(window.location.search).has("damaged") ? "Caruspex/garage.json.damaged" : null),
   garage_damaged_seen: () => undefined,
