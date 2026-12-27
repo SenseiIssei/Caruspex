@@ -358,6 +358,12 @@ pub(crate) fn spawn_with_user_pids(
     worker
         .kept
         .keep_in(user_pids_path.as_deref().and_then(std::path::Path::parent));
+    worker.runner.keep_in(
+        user_pids_path
+            .as_deref()
+            .and_then(std::path::Path::parent)
+            .map(|p| p.to_path_buf()),
+    );
     worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     start(worker)
@@ -519,6 +525,11 @@ pub struct Worker {
     triggers: triggers::Triggers,
     /// Trips derived from the lifecycle events.
     trips: triggers::Trips,
+    /// Pending trigger actions, kept on disk.
+    runner: triggers::Runner,
+    /// TripEnded events already handed to the runner, for the tests.
+    #[cfg(test)]
+    ended_for_test: Vec<triggers::TripEnded>,
     /// The quiet-car stop is closing the connection (told apart from a close by hand).
     quiet_closing: bool,
     /// Control units the live values put into the extended diagnostic
@@ -748,6 +759,9 @@ impl Worker {
             lookup_tables: caruspex_record::LookupTables::new(),
             triggers: triggers::Triggers::default(),
             trips: triggers::Trips::default(),
+            runner: triggers::Runner::default(),
+            #[cfg(test)]
+            ended_for_test: Vec::new(),
             quiet_closing: false,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
@@ -994,6 +1008,7 @@ impl Worker {
 
     pub fn run(mut self, rx: Receiver<Job>) {
         self.raise_trigger(triggers::Kind::AppStart);
+        self.derive_trips();
         loop {
             let job = match self.next_deadline() {
                 None => match rx.recv() {

@@ -7,6 +7,11 @@
 //! registered actions run on a background thread outside the tick.
 
 use std::collections::VecDeque;
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+
+use serde::{Deserialize, Serialize};
 use std::time::{Duration, Instant};
 
 use caruspex_record::active_recording;
@@ -30,7 +35,6 @@ impl Source {
         }
     }
 
-    #[cfg(test)]
     pub(crate) fn name(self) -> &'static str {
         match self {
             Source::Vehicle => "vehicle",
@@ -362,7 +366,7 @@ impl super::Worker {
     #[cfg(test)]
     pub(super) fn ended_trips(&mut self) -> Vec<TripEnded> {
         self.derive_trips();
-        self.trips.take_ended()
+        std::mem::take(&mut self.ended_for_test)
     }
 }
 
@@ -494,7 +498,6 @@ pub(crate) struct TripEnded {
 
 impl TripEnded {
     /// The key (car, trip, kind) an action records when it completed.
-    #[cfg(test)]
     pub(crate) fn key(&self) -> String {
         format!(
             "{}|{}|tripEnded|{}",
@@ -542,6 +545,12 @@ impl Trips {
     #[cfg(test)]
     pub(crate) fn grace_ms(&self) -> u64 {
         self.grace_ms
+    }
+
+    /// Continues the trip numbers after those of earlier runs, so that a key
+    /// (car, trip, kind) of this run is not one an earlier run completed.
+    pub(crate) fn continue_numbering(&mut self, next: u64) {
+        self.next_trip = self.next_trip.max(next);
     }
 
     fn start(&mut self, car: &str, source: Source) {
@@ -632,7 +641,6 @@ impl Trips {
         Some((paused + self.grace_ms).saturating_sub(at_ms))
     }
 
-    #[cfg(test)]
     pub(crate) fn take_ended(&mut self) -> Vec<TripEnded> {
         std::mem::take(&mut self.ended)
     }
@@ -641,9 +649,51 @@ impl Trips {
 impl super::Worker {
     /// Hands the queued lifecycle events to the trip derivation.
     pub(super) fn derive_trips(&mut self) {
+        if let Some(next) = self.runner.next_trip() {
+            self.trips.continue_numbering(next);
+        }
         for event in self.triggers.drain() {
+            if event.kind == Kind::AppStart {
+                self.resume_trigger_actions();
+            }
             self.trips.on_event(&event);
         }
+        let ended = self.trips.take_ended();
+        #[cfg(test)]
+        self.ended_for_test.extend(ended.iter().cloned());
+        for trip in &ended {
+            self.runner.note_trip(trip.trip);
+        }
+        self.runner.queue(&ended, registered_actions());
+        self.start_trigger_actions();
+    }
+
+    /// App start: unfinished trip actions from the last run are run again.
+    fn resume_trigger_actions(&mut self) {
+        self.start_trigger_actions();
+    }
+
+    fn start_trigger_actions(&mut self) {
+        let Some(folder) = self.runner.folder.clone() else {
+            return;
+        };
+        let lock = self.runner.lock.clone();
+        let running = self.runner.running.clone();
+        let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+        let pending = match pending_for_change(&pending_path(&folder)) {
+            Some(file) => file
+                .pending
+                .iter()
+                .any(|item| !file.completed.contains(&item.key)),
+            None => false,
+        };
+        if !pending || running.load(Ordering::SeqCst) {
+            return;
+        }
+        running.store(true, Ordering::SeqCst);
+        drop(_guard);
+        let actions = self.runner.actions();
+        std::thread::spawn(move || run_in_background(&folder, &lock, &running, actions));
     }
 
     /// When the grace time of a paused trip ends, for the deadline loop.
@@ -826,5 +876,598 @@ mod trip_tests {
             Some(false) => assert_eq!(reasons(&ended), ["lostLink"]),
             None => panic!("no lost link event: {raised:?}"),
         }
+    }
+}
+
+/// An action registered in code. It runs on a background thread, never in
+/// the polling tick, and gets the folder where trigger state is kept.
+pub(crate) type ActionFn = fn(&TripEnded, Option<&Path>) -> Result<(), String>;
+
+#[derive(Debug)]
+pub(crate) struct RegisteredAction {
+    pub(crate) name: &'static str,
+    pub(crate) run: ActionFn,
+}
+
+/// Actions registered in code. The calibration pass of a later change
+/// registers here; until then no action is registered, so nothing is queued.
+pub(crate) fn registered_actions() -> &'static [RegisteredAction] {
+    &[]
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+struct PendingItem {
+    key: String,
+    action: String,
+    car: String,
+    trip: u64,
+    source: String,
+    reason: String,
+    at_ms: u64,
+}
+
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+struct PendingFile {
+    pending: Vec<PendingItem>,
+    completed: Vec<String>,
+    /// The trip number the next trip gets at least, over all runs.
+    next_trip: u64,
+}
+
+/// The pending file, or why it cannot be used.
+enum PendingRead {
+    Read(PendingFile),
+    /// Damaged: a copy is kept as triggers-pending.json.damaged, and the file
+    /// is not written over, so that no completed key is lost and no action
+    /// runs twice. The user moves the damaged file away to start over.
+    Damaged,
+    /// There, but not to be opened right now: nothing is written over it.
+    Unreadable,
+}
+
+fn pending_path(folder: &Path) -> PathBuf {
+    folder.join("triggers-pending.json")
+}
+
+/// Keeps a copy of a damaged file next to it, as the settings and the
+/// garage do, and says so on the error output.
+fn keep_damaged_file(path: &Path, error: &str) {
+    match crate::garage::keep_damaged(path) {
+        Ok(()) => eprintln!(
+            "{}: {error}; a copy is kept at {}",
+            path.display(),
+            crate::garage::damaged_copy(path).display()
+        ),
+        Err(e) => eprintln!(
+            "{}: {error}; the damaged file could not be copied: {e}",
+            path.display()
+        ),
+    }
+}
+
+/// Writes \`text\` to a temporary file and renames it over \`path\`.
+fn write_atomic(path: &Path, text: &str) -> Result<(), String> {
+    let tmp = path.with_extension("tmp");
+    std::fs::write(&tmp, text).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    std::fs::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn read_pending(path: &Path) -> PendingRead {
+    match std::fs::read(path) {
+        Ok(bytes) => match serde_json::from_slice::<PendingFile>(&bytes) {
+            Ok(file) => PendingRead::Read(file),
+            Err(error) => {
+                keep_damaged_file(path, &error.to_string());
+                PendingRead::Damaged
+            }
+        },
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+            PendingRead::Read(PendingFile::default())
+        }
+        Err(e) => {
+            eprintln!("{}: {e}", path.display());
+            PendingRead::Unreadable
+        }
+    }
+}
+
+/// The pending file for a change. A missing file is empty. None: the file
+/// is damaged or cannot be read, and must not be written over.
+fn pending_for_change(path: &Path) -> Option<PendingFile> {
+    match read_pending(path) {
+        PendingRead::Read(file) => Some(file),
+        PendingRead::Damaged | PendingRead::Unreadable => None,
+    }
+}
+
+fn save_pending(path: &Path, file: &PendingFile) -> Result<(), String> {
+    let text = serde_json::to_string_pretty(file).map_err(|e| e.to_string())?;
+    write_atomic(path, &text)
+}
+
+fn source_named(name: &str) -> Source {
+    match name {
+        "demo" => Source::Demo,
+        "replay" => Source::Replay,
+        "vehicle" => Source::Vehicle,
+        other => {
+            eprintln!("trigger: unknown source {other:?}, taken as vehicle");
+            Source::Vehicle
+        }
+    }
+}
+
+/// Runs pending actions one after another. Each finished key is recorded,
+/// so a repeated event or a restart does not run it again. `lock` keeps the
+/// worker from changing the file between a read and the write after it; it
+/// is not held while an action runs.
+/// Returns true when it stopped early: the file cannot be used, an action
+/// failed or is not registered, or the result could not be recorded.
+fn run_pending(folder: &Path, actions: &[RegisteredAction], lock: &Mutex<()>) -> bool {
+    let path = pending_path(folder);
+    loop {
+        let item = {
+            let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+            let Some(mut file) = pending_for_change(&path) else {
+                return true;
+            };
+            let next = file
+                .pending
+                .iter()
+                .find(|item| !file.completed.contains(&item.key))
+                .cloned();
+            let Some(next) = next else {
+                // Drop pending entries that were already completed.
+                let before = file.pending.len();
+                file.pending
+                    .retain(|item| !file.completed.contains(&item.key));
+                if file.pending.len() != before
+                    && let Err(error) = save_pending(&path, &file)
+                {
+                    eprintln!("trigger: pending work not saved: {error}");
+                    return true;
+                }
+                return false;
+            };
+            next
+        };
+        let ended = TripEnded {
+            car: item.car.clone(),
+            trip: item.trip,
+            source: source_named(&item.source),
+            reason: "pending",
+            at_ms: item.at_ms,
+        };
+        let result = match actions.iter().find(|a| a.name == item.action) {
+            Some(action) => (action.run)(&ended, Some(folder)),
+            // Not registered in this version: kept for a version that has it.
+            None => Err(format!("no action named {} is registered", item.action)),
+        };
+        if let Err(error) = result {
+            // Leave it pending for the next start.
+            eprintln!(
+                "trigger: action {} for {} failed: {error}",
+                item.action, item.key
+            );
+            return true;
+        }
+        let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(mut file) = pending_for_change(&path) else {
+            return true;
+        };
+        if !file.completed.contains(&item.key) {
+            file.completed.push(item.key.clone());
+        }
+        file.pending.retain(|p| p.key != item.key);
+        if let Err(error) = save_pending(&path, &file) {
+            eprintln!("trigger: completed action not recorded: {error}");
+            return true;
+        }
+    }
+}
+
+/// The background thread: runs pending actions, and stops only when no
+/// runnable work is left. It checks that under the lock the worker queues
+/// and starts under, so work queued while it ends is not left waiting.
+fn run_in_background(
+    folder: &Path,
+    lock: &Mutex<()>,
+    running: &AtomicBool,
+    actions: &[RegisteredAction],
+) {
+    loop {
+        let failed = run_pending(folder, actions, lock);
+        let _guard = lock.lock().unwrap_or_else(|e| e.into_inner());
+        // After a failure or an action that is not registered, the work
+        // stays pending for the next start; running it again now would spin.
+        let more = !failed
+            && pending_for_change(&pending_path(folder)).is_some_and(|file| {
+                file.pending
+                    .iter()
+                    .any(|item| !file.completed.contains(&item.key))
+            });
+        if !more {
+            running.store(false, Ordering::SeqCst);
+            return;
+        }
+    }
+}
+
+/// Queues TripEnded actions and runs them on a background thread.
+#[derive(Debug)]
+pub(crate) struct Runner {
+    folder: Option<PathBuf>,
+    running: Arc<AtomicBool>,
+    /// Held while the pending file is read and written.
+    lock: Arc<Mutex<()>>,
+}
+
+impl Default for Runner {
+    fn default() -> Self {
+        Self {
+            folder: None,
+            running: Arc::new(AtomicBool::new(false)),
+            lock: Arc::new(Mutex::new(())),
+        }
+    }
+}
+
+impl Runner {
+    pub(crate) fn keep_in(&mut self, folder: Option<PathBuf>) {
+        self.folder = folder;
+    }
+
+    fn actions(&self) -> &'static [RegisteredAction] {
+        registered_actions()
+    }
+
+    /// The trip number the next trip gets at least, from the pending file.
+    /// None without a folder or when the file cannot be used.
+    fn next_trip(&self) -> Option<u64> {
+        let folder = self.folder.as_deref()?;
+        let _guard = self.lock.lock().unwrap_or_else(|e| e.into_inner());
+        let file = pending_for_change(&pending_path(folder))?;
+        let mut next = file.next_trip;
+        for item in &file.pending {
+            next = next.max(item.trip + 1);
+        }
+        Some(next)
+    }
+
+    /// Records that trip `trip` was used, even when no action runs for it,
+    /// so that the next run numbers its trips after it.
+    fn note_trip(&self, trip: u64) {
+        let Some(folder) = self.folder.as_deref() else {
+            return;
+        };
+        let path = pending_path(folder);
+        let _guard = self.lock.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(mut file) = pending_for_change(&path) else {
+            eprintln!(
+                "trigger: {} not changed, the trip number is not recorded",
+                path.display()
+            );
+            return;
+        };
+        if file.next_trip > trip {
+            return;
+        }
+        file.next_trip = trip + 1;
+        if let Err(error) = save_pending(&path, &file) {
+            eprintln!("trigger: trip number not saved: {error}");
+        }
+    }
+
+    /// Queues the actions of ended trips, keyed (source, car, trip, kind, action).
+    fn queue(&self, ended: &[TripEnded], actions: &[RegisteredAction]) {
+        let Some(folder) = self.folder.as_deref() else {
+            return;
+        };
+        if actions.is_empty() || ended.is_empty() {
+            return;
+        }
+        let path = pending_path(folder);
+        let _guard = self.lock.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(mut file) = pending_for_change(&path) else {
+            eprintln!(
+                "trigger: {} not changed, the work is not queued",
+                path.display()
+            );
+            return;
+        };
+        for trip in ended {
+            file.next_trip = file.next_trip.max(trip.trip + 1);
+            let number = trip.trip;
+            for action in actions {
+                let key = format!("{}|{}", trip.key(), action.name);
+                if file.completed.contains(&key) || file.pending.iter().any(|p| p.key == key) {
+                    continue;
+                }
+                file.pending.push(PendingItem {
+                    key,
+                    action: action.name.to_string(),
+                    car: trip.car.clone(),
+                    trip: number,
+                    source: trip.source.name().to_string(),
+                    reason: trip.reason.to_string(),
+                    at_ms: trip.at_ms,
+                });
+            }
+        }
+        if let Err(error) = save_pending(&path, &file) {
+            eprintln!("trigger: pending work not saved: {error}");
+        }
+    }
+}
+
+#[cfg(test)]
+mod runner_tests {
+    use super::*;
+
+    fn saved_pending(path: &Path) -> PendingFile {
+        match read_pending(path) {
+            PendingRead::Read(file) => file,
+            PendingRead::Damaged => panic!("{} is damaged", path.display()),
+            PendingRead::Unreadable => panic!("{} cannot be read", path.display()),
+        }
+    }
+
+    fn count_run(_ended: &TripEnded, folder: Option<&Path>) -> Result<(), String> {
+        let folder = folder.expect("folder");
+        let marker = folder.join("ran.txt");
+        let mut text = match std::fs::read_to_string(&marker) {
+            Ok(text) => text,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+            Err(e) => return Err(e.to_string()),
+        };
+        text.push_str("ran\n");
+        std::fs::write(&marker, text).map_err(|e| e.to_string())
+    }
+
+    fn runs(dir: &Path) -> usize {
+        match std::fs::read_to_string(dir.join("ran.txt")) {
+            Ok(text) => text.lines().count(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => 0,
+            Err(e) => panic!("ran.txt: {e}"),
+        }
+    }
+
+    fn trip(n: u64) -> TripEnded {
+        TripEnded {
+            car: "van".into(),
+            trip: n,
+            source: Source::Vehicle,
+            reason: "closedByUser",
+            at_ms: 1,
+        }
+    }
+
+    fn folder(name: &str) -> PathBuf {
+        let dir = PathBuf::from("/home/dlang/git/caruspex/.build-tmp")
+            .join(format!("triggers-runner-{name}-{}", std::process::id()));
+        if let Err(e) = std::fs::remove_dir_all(&dir)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            panic!("removing {}: {e}", dir.display());
+        }
+        std::fs::create_dir_all(&dir).expect("folder");
+        dir
+    }
+
+    #[test]
+    fn pending_work_runs_once_and_a_repeat_does_not_run_again() {
+        let dir = folder("once");
+        let actions = [RegisteredAction {
+            name: "count",
+            run: count_run,
+        }];
+        let mut runner = Runner::default();
+        runner.keep_in(Some(dir.clone()));
+        runner.queue(&[trip(1)], &actions);
+        run_pending(&dir, &actions, &Mutex::new(()));
+        assert_eq!(runs(&dir), 1);
+        assert!(dir.join("ran.txt").exists());
+        let saved = saved_pending(&dir.join("triggers-pending.json"));
+        assert!(saved.pending.is_empty());
+        assert_eq!(saved.completed, ["vehicle|van|tripEnded|1|count"]);
+
+        runner.queue(&[trip(1)], &actions);
+        run_pending(&dir, &actions, &Mutex::new(()));
+        assert_eq!(runs(&dir), 1);
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+
+    #[test]
+    fn unfinished_work_is_finished_when_the_app_starts_again() {
+        let dir = folder("resume");
+        let actions = [RegisteredAction {
+            name: "count",
+            run: count_run,
+        }];
+        let mut runner = Runner::default();
+        runner.keep_in(Some(dir.clone()));
+        runner.queue(&[trip(7)], &actions);
+        // The app stopped before the action ran.
+        let saved = saved_pending(&dir.join("triggers-pending.json"));
+        assert_eq!(saved.pending.len(), 1);
+        assert_eq!(runs(&dir), 0);
+        run_pending(&dir, &actions, &Mutex::new(()));
+        assert_eq!(runs(&dir), 1);
+        let saved = saved_pending(&dir.join("triggers-pending.json"));
+        assert!(saved.pending.is_empty());
+        assert_eq!(saved.completed.len(), 1);
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+
+    #[test]
+    fn results_are_written_by_temporary_file_and_rename() {
+        let dir = folder("atomic");
+        let path = dir.join("triggers-pending.json");
+        save_pending(&path, &PendingFile::default()).expect("save");
+        assert!(path.exists());
+        assert!(!dir.join("triggers-pending.tmp").exists());
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+}
+
+#[cfg(test)]
+mod review_tests {
+    use super::*;
+    use crate::garage::damaged_copy;
+
+    fn folder(name: &str) -> PathBuf {
+        let dir = PathBuf::from("/home/dlang/git/caruspex/.build-tmp")
+            .join(format!("triggers-review-{name}-{}", std::process::id()));
+        if let Err(e) = std::fs::remove_dir_all(&dir)
+            && e.kind() != std::io::ErrorKind::NotFound
+        {
+            panic!("removing {}: {e}", dir.display());
+        }
+        std::fs::create_dir_all(&dir).expect("folder");
+        dir
+    }
+
+    fn saved(dir: &Path) -> PendingFile {
+        match read_pending(&pending_path(dir)) {
+            PendingRead::Read(file) => file,
+            PendingRead::Damaged => panic!("pending file damaged"),
+            PendingRead::Unreadable => panic!("pending file unreadable"),
+        }
+    }
+
+    fn count_run(_ended: &TripEnded, folder: Option<&Path>) -> Result<(), String> {
+        let marker = folder.expect("folder").join("ran.txt");
+        let mut text = match std::fs::read_to_string(&marker) {
+            Ok(text) => text,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => String::new(),
+            Err(e) => return Err(e.to_string()),
+        };
+        text.push_str("ran\n");
+        std::fs::write(&marker, text).map_err(|e| e.to_string())
+    }
+
+    fn failing_run(_ended: &TripEnded, _folder: Option<&Path>) -> Result<(), String> {
+        Err("test failure".into())
+    }
+
+    fn runs(dir: &Path) -> usize {
+        match std::fs::read_to_string(dir.join("ran.txt")) {
+            Ok(text) => text.lines().count(),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => 0,
+            Err(e) => panic!("ran.txt: {e}"),
+        }
+    }
+
+    static COUNT: [RegisteredAction; 1] = [RegisteredAction {
+        name: "count",
+        run: count_run,
+    }];
+
+    fn trip(n: u64) -> TripEnded {
+        TripEnded {
+            car: "van".into(),
+            trip: n,
+            source: Source::Vehicle,
+            reason: "closedByUser",
+            at_ms: 1,
+        }
+    }
+
+    fn runner(dir: &Path) -> Runner {
+        let mut runner = Runner::default();
+        runner.keep_in(Some(dir.to_path_buf()));
+        runner
+    }
+
+    #[test]
+    fn a_damaged_pending_file_is_kept_and_not_written_over() {
+        let dir = folder("damaged-pending");
+        let path = pending_path(&dir);
+        std::fs::write(&path, "{ not json").expect("write");
+        runner(&dir).queue(&[trip(1)], &COUNT);
+        assert_eq!(
+            std::fs::read_to_string(&path).expect("pending"),
+            "{ not json"
+        );
+        assert_eq!(
+            std::fs::read_to_string(damaged_copy(&path)).expect("damaged copy"),
+            "{ not json"
+        );
+        assert!(run_pending(&dir, &COUNT, &Mutex::new(())));
+        assert_eq!(runs(&dir), 0);
+        assert_eq!(
+            std::fs::read_to_string(&path).expect("pending"),
+            "{ not json"
+        );
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+    #[test]
+    fn a_pending_file_that_cannot_be_written_is_reported_and_nothing_runs() {
+        use std::os::unix::fs::PermissionsExt;
+        let dir = folder("unwritable");
+        let r = runner(&dir);
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o555)).expect("chmod");
+        let probe = dir.join("probe");
+        if std::fs::write(&probe, "x").is_ok() {
+            // Running as root: permissions do not stop writing.
+            std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+            std::fs::remove_dir_all(&dir).expect("cleanup");
+            return;
+        }
+        r.queue(&[trip(1)], &COUNT);
+        assert!(!pending_path(&dir).exists());
+        std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o755)).expect("chmod");
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+    #[test]
+    fn a_failed_action_and_an_unknown_action_stay_pending() {
+        let dir = folder("failed");
+        let r = runner(&dir);
+        let failing = [RegisteredAction {
+            name: "count",
+            run: failing_run,
+        }];
+        r.queue(&[trip(1)], &failing);
+        assert!(run_pending(&dir, &failing, &Mutex::new(())));
+        assert_eq!(saved(&dir).pending.len(), 1);
+        assert!(saved(&dir).completed.is_empty());
+        // No action named count is registered now: still pending.
+        assert!(run_pending(&dir, &[], &Mutex::new(())));
+        assert_eq!(saved(&dir).pending.len(), 1);
+        assert!(!run_pending(&dir, &COUNT, &Mutex::new(())));
+        assert_eq!(runs(&dir), 1);
+        assert!(saved(&dir).pending.is_empty());
+        std::fs::remove_dir_all(&dir).expect("cleanup");
+    }
+    #[test]
+    fn trip_numbers_continue_after_earlier_runs() {
+        let dir = folder("numbering");
+        let r = runner(&dir);
+        r.queue(&[trip(1)], &COUNT);
+        assert!(!run_pending(&dir, &COUNT, &Mutex::new(())));
+        assert_eq!(saved(&dir).next_trip, 2);
+        // A new run starts numbering after the trips of the earlier run.
+        let mut trips = Trips::default();
+        trips.continue_numbering(r.next_trip().expect("next trip"));
+        let connected = Event {
+            seq: 1,
+            car: "van".into(),
+            source: Source::Vehicle,
+            kind: Kind::Connected { again: false },
+            at_ms: 0,
+        };
+        trips.on_event(&connected);
+        trips.on_event(&Event {
+            kind: Kind::ClosedByUser,
+            ..connected
+        });
+        let ended = trips.take_ended();
+        assert_eq!(ended[0].trip, 2);
+        r.queue(&ended, &COUNT);
+        assert!(!run_pending(&dir, &COUNT, &Mutex::new(())));
+        assert_eq!(runs(&dir), 2);
+        std::fs::remove_dir_all(&dir).expect("cleanup");
     }
 }
