@@ -1,3 +1,4 @@
+use super::triggers;
 // Trucks and buses over SAE J1939: connecting (an ELM327 in protocol A, a
 // raw CAN interface, the demo truck), the faults of every unit with their
 // lamps, the broadcast values, VIN and identification, and clearing.
@@ -139,6 +140,7 @@ impl Worker {
                 "j1939": true,
             }),
         );
+        self.raise_trigger(triggers::Kind::Connected { again: false });
     }
 
     /// The ELM327 way: protocol A (or B for 500 kbit/s) on whatever the

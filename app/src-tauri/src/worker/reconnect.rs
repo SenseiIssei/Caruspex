@@ -280,7 +280,7 @@ pub(super) struct CarQuiet {
     /// The car counts as quiet; the live loop only probes now and then.
     quiet: bool,
     /// Since when the car counts as quiet.
-    quiet_started: Option<Instant>,
+    pub(super) quiet_started: Option<Instant>,
     /// Which of the probed values is next.
     pub(super) next: usize,
     /// What it does not deliver although it answers.
@@ -421,6 +421,9 @@ impl Worker {
             return;
         }
         self.foreground = on;
+        let (car, source) = self.trigger_car();
+        self.triggers
+            .foreground_changed(on, &car, source, Self::trigger_now());
         if on {
             self.sync_background_service();
             // A try that waited for the screen comes now; if one of the
@@ -465,7 +468,9 @@ impl Worker {
             ),
             &[&minutes],
         ));
+        self.quiet_closing = true;
         self.close_adapter();
+        self.quiet_closing = false;
         true
     }
 }
