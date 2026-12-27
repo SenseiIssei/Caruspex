@@ -36,6 +36,9 @@ pub struct AppSettings {
     pub poll_interval_ms: i32,
     /// How far back the charts reach.
     pub chart_window_seconds: i32,
+    /// Seconds a trip stays paused after a lost link that will be retried.
+    /// The same car coming back within this time continues the trip.
+    pub trip_grace_seconds: i32,
     /// Manufacturer values that need the extended diagnostic session (the
     /// soot mass of the Volkswagen group diesels, for example) may switch the
     /// engine control unit into it while they are read, in pro mode only.
@@ -132,6 +135,7 @@ impl Default for AppSettings {
             auto_connect: false,
             poll_interval_ms: 20,
             chart_window_seconds: 60,
+            trip_grace_seconds: 180,
             extended_session_values: true,
             watch_faults: false,
             speak_warnings: true,
@@ -187,6 +191,7 @@ impl AppSettings {
         self.timeout_percent = self.timeout_percent.clamp(25, 500);
         self.poll_interval_ms = self.poll_interval_ms.clamp(0, 5000);
         self.chart_window_seconds = self.chart_window_seconds.clamp(10, 3600);
+        self.trip_grace_seconds = self.trip_grace_seconds.clamp(0, 3600);
         self.clear_attempts = self.clear_attempts.clamp(1, 20);
         self.basic_setting_interval_ms = self.basic_setting_interval_ms.clamp(50, 2000);
         self.font_scale = self.font_scale.clamp(80, 160);

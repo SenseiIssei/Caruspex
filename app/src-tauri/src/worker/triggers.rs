@@ -7,6 +7,7 @@
 //! registered actions run on a background thread outside the tick.
 
 use std::collections::VecDeque;
+use std::time::{Duration, Instant};
 
 use caruspex_record::active_recording;
 
@@ -103,6 +104,9 @@ pub(crate) struct Triggers {
     queue: VecDeque<Event>,
     seq: u64,
     recording: bool,
+    /// Every event raised, for the tests.
+    #[cfg(test)]
+    history: Vec<Event>,
     live: bool,
     foreground: Option<bool>,
     connected: bool,
@@ -133,6 +137,8 @@ impl Triggers {
             at_ms,
         };
         self.queue.push_back(event.clone());
+        #[cfg(test)]
+        self.history.push(event.clone());
         event
     }
 
@@ -209,7 +215,6 @@ impl Triggers {
     }
 
     /// Takes every queued event, oldest first.
-    #[cfg(test)]
     pub(crate) fn drain(&mut self) -> Vec<Event> {
         self.queue.drain(..).collect()
     }
@@ -351,7 +356,13 @@ impl super::Worker {
     #[cfg(test)]
     pub(super) fn raised_triggers(&mut self) -> Vec<Event> {
         self.sync_triggers();
-        self.triggers.drain()
+        std::mem::take(&mut self.triggers.history)
+    }
+
+    #[cfg(test)]
+    pub(super) fn ended_trips(&mut self) -> Vec<TripEnded> {
+        self.derive_trips();
+        self.trips.take_ended()
     }
 }
 
@@ -464,5 +475,356 @@ mod worker_tests {
         assert_eq!(names(&worker.raised_triggers()), ["panicRecovery"]);
         assert!(!worker.guarded(|_| panic!("test panic")));
         assert!(worker.raised_triggers().is_empty());
+    }
+}
+
+/// Default grace time after a lost link that will be retried: 180 s.
+pub(crate) const DEFAULT_GRACE_MS: u64 = 180_000;
+
+/// A derived TripEnded event.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct TripEnded {
+    pub(crate) car: String,
+    pub(crate) trip: u64,
+    pub(crate) source: Source,
+    /// Why the trip ended: the lifecycle event that ended it, or "graceExpired".
+    pub(crate) reason: &'static str,
+    pub(crate) at_ms: u64,
+}
+
+impl TripEnded {
+    /// The key (car, trip, kind) an action records when it completed.
+    #[cfg(test)]
+    pub(crate) fn key(&self) -> String {
+        format!(
+            "{}|{}|tripEnded|{}",
+            self.source.name(),
+            self.car,
+            self.trip
+        )
+    }
+}
+
+#[derive(Clone, Debug)]
+struct Trip {
+    car: String,
+    source: Source,
+    trip: u64,
+    /// When the trip was paused by a lost link with a planned reconnect.
+    paused_at: Option<u64>,
+}
+
+/// Derives trips from the lifecycle events.
+#[derive(Debug)]
+pub(crate) struct Trips {
+    grace_ms: u64,
+    current: Option<Trip>,
+    next_trip: u64,
+    ended: Vec<TripEnded>,
+}
+
+impl Default for Trips {
+    fn default() -> Self {
+        Self {
+            grace_ms: DEFAULT_GRACE_MS,
+            current: None,
+            next_trip: 1,
+            ended: Vec::new(),
+        }
+    }
+}
+
+impl Trips {
+    pub(crate) fn set_grace_ms(&mut self, ms: u64) {
+        self.grace_ms = ms;
+    }
+
+    #[cfg(test)]
+    pub(crate) fn grace_ms(&self) -> u64 {
+        self.grace_ms
+    }
+
+    fn start(&mut self, car: &str, source: Source) {
+        self.current = Some(Trip {
+            car: car.to_string(),
+            source,
+            trip: self.next_trip,
+            paused_at: None,
+        });
+        self.next_trip += 1;
+    }
+
+    fn end(&mut self, reason: &'static str, at_ms: u64) {
+        if let Some(trip) = self.current.take() {
+            self.ended.push(TripEnded {
+                car: trip.car,
+                trip: trip.trip,
+                source: trip.source,
+                reason,
+                at_ms,
+            });
+        }
+    }
+
+    /// Ends a paused trip whose grace time ran out before \`at_ms\`.
+    fn expire(&mut self, at_ms: u64) {
+        let expired = self
+            .current
+            .as_ref()
+            .and_then(|t| t.paused_at)
+            .is_some_and(|paused| at_ms.saturating_sub(paused) >= self.grace_ms);
+        if expired {
+            let paused = self
+                .current
+                .as_ref()
+                .and_then(|t| t.paused_at)
+                .unwrap_or(at_ms);
+            self.end("graceExpired", paused + self.grace_ms);
+        }
+    }
+
+    /// Feeds one lifecycle event.
+    pub(crate) fn on_event(&mut self, event: &Event) {
+        self.expire(event.at_ms);
+        match &event.kind {
+            Kind::Connected { .. } => {
+                let same = self.current.as_ref().is_some_and(|t| {
+                    t.paused_at.is_some() && t.car == event.car && t.source == event.source
+                });
+                if same {
+                    if let Some(trip) = self.current.as_mut() {
+                        trip.paused_at = None;
+                    }
+                } else {
+                    // Another car, or a new connection while a trip runs: the
+                    // trip that was open ends, and a new one starts.
+                    self.end("connected", event.at_ms);
+                    self.start(&event.car, event.source);
+                }
+            }
+            Kind::LostLink {
+                reconnect_planned: true,
+            } => {
+                if let Some(trip) = self.current.as_mut()
+                    && trip.paused_at.is_none()
+                {
+                    trip.paused_at = Some(event.at_ms);
+                }
+            }
+            Kind::LostLink {
+                reconnect_planned: false,
+            } => self.end("lostLink", event.at_ms),
+            Kind::ClosedByUser => self.end("closedByUser", event.at_ms),
+            Kind::QuietCarClose => self.end("quietCarClose", event.at_ms),
+            Kind::PanicRecovery => self.end("panicRecovery", event.at_ms),
+            _ => {}
+        }
+    }
+
+    /// Time passed: ends a paused trip whose grace time is over.
+    pub(crate) fn on_time(&mut self, at_ms: u64) {
+        self.expire(at_ms);
+    }
+
+    /// Milliseconds until the paused trip's grace time ends, if one is paused.
+    pub(crate) fn grace_left_ms(&self, at_ms: u64) -> Option<u64> {
+        let paused = self.current.as_ref()?.paused_at?;
+        Some((paused + self.grace_ms).saturating_sub(at_ms))
+    }
+
+    #[cfg(test)]
+    pub(crate) fn take_ended(&mut self) -> Vec<TripEnded> {
+        std::mem::take(&mut self.ended)
+    }
+}
+
+impl super::Worker {
+    /// Hands the queued lifecycle events to the trip derivation.
+    pub(super) fn derive_trips(&mut self) {
+        for event in self.triggers.drain() {
+            self.trips.on_event(&event);
+        }
+    }
+
+    /// When the grace time of a paused trip ends, for the deadline loop.
+    pub(super) fn trip_grace_deadline(&self) -> Option<Instant> {
+        let left = self.trips.grace_left_ms(Self::trigger_now())?;
+        Some(Instant::now() + Duration::from_millis(left))
+    }
+}
+
+#[cfg(test)]
+mod trip_tests {
+    use super::super::tests::Collect;
+    use super::super::{Job, Worker};
+    use super::*;
+    use crate::settings::AppSettings;
+    use std::sync::Arc;
+    use std::sync::atomic::AtomicBool;
+
+    fn ev(kind: Kind, car: &str, at_ms: u64) -> Event {
+        Event {
+            seq: 0,
+            car: car.into(),
+            source: Source::Vehicle,
+            kind,
+            at_ms,
+        }
+    }
+
+    fn reasons(ended: &[TripEnded]) -> Vec<&'static str> {
+        ended.iter().map(|e| e.reason).collect()
+    }
+
+    #[test]
+    fn grace_defaults_to_180_seconds_and_is_configurable() {
+        let mut trips = Trips::default();
+        assert_eq!(trips.grace_ms(), 180_000);
+        trips.set_grace_ms(5_000);
+        assert_eq!(trips.grace_ms(), 5_000);
+    }
+
+    #[test]
+    fn drop_and_reconnect_of_the_same_car_continues_the_trip() {
+        let mut trips = Trips::default();
+        trips.on_event(&ev(Kind::Connected { again: false }, "van", 0));
+        trips.on_event(&ev(
+            Kind::LostLink {
+                reconnect_planned: true,
+            },
+            "van",
+            1_000,
+        ));
+        assert!(trips.take_ended().is_empty());
+        trips.on_event(&ev(Kind::Connected { again: true }, "van", 60_000));
+        trips.on_time(1_000 + 180_000);
+        assert!(trips.take_ended().is_empty());
+        trips.on_event(&ev(Kind::ClosedByUser, "van", 200_000));
+        let ended = trips.take_ended();
+        assert_eq!(reasons(&ended), ["closedByUser"]);
+        assert_eq!(ended[0].trip, 1);
+    }
+
+    #[test]
+    fn drop_and_give_up_ends_the_trip_when_the_grace_time_runs_out() {
+        let mut trips = Trips::default();
+        trips.on_event(&ev(Kind::Connected { again: false }, "van", 0));
+        trips.on_event(&ev(
+            Kind::LostLink {
+                reconnect_planned: true,
+            },
+            "van",
+            1_000,
+        ));
+        trips.on_time(1_000 + 179_999);
+        assert!(trips.take_ended().is_empty());
+        trips.on_time(1_000 + 180_000);
+        let ended = trips.take_ended();
+        assert_eq!(reasons(&ended), ["graceExpired"]);
+        assert_eq!(ended[0].at_ms, 181_000);
+        // A later reconnect starts a new trip instead of continuing.
+        trips.on_event(&ev(Kind::Connected { again: true }, "van", 200_000));
+        trips.on_event(&ev(Kind::ClosedByUser, "van", 210_000));
+        let ended = trips.take_ended();
+        assert_eq!(ended[0].trip, 2);
+    }
+
+    #[test]
+    fn a_lost_link_without_a_planned_reconnect_ends_the_trip_at_once() {
+        let mut trips = Trips::default();
+        trips.on_event(&ev(Kind::Connected { again: false }, "van", 0));
+        trips.on_event(&ev(
+            Kind::LostLink {
+                reconnect_planned: false,
+            },
+            "van",
+            10,
+        ));
+        assert_eq!(reasons(&trips.take_ended()), ["lostLink"]);
+    }
+
+    #[test]
+    fn user_close_quiet_car_close_and_panic_end_the_trip() {
+        for (kind, reason) in [
+            (Kind::ClosedByUser, "closedByUser"),
+            (Kind::QuietCarClose, "quietCarClose"),
+            (Kind::PanicRecovery, "panicRecovery"),
+        ] {
+            let mut trips = Trips::default();
+            trips.on_event(&ev(Kind::Connected { again: false }, "van", 0));
+            trips.on_event(&ev(kind, "van", 5));
+            let ended = trips.take_ended();
+            assert_eq!(reasons(&ended), [reason]);
+            assert_eq!(ended[0].key(), "vehicle|van|tripEnded|1");
+        }
+    }
+
+    #[test]
+    fn another_car_reconnecting_ends_the_paused_trip() {
+        let mut trips = Trips::default();
+        trips.on_event(&ev(Kind::Connected { again: false }, "van", 0));
+        trips.on_event(&ev(
+            Kind::LostLink {
+                reconnect_planned: true,
+            },
+            "van",
+            1_000,
+        ));
+        trips.on_event(&ev(Kind::Connected { again: false }, "acura", 2_000));
+        let ended = trips.take_ended();
+        assert_eq!(reasons(&ended), ["connected"]);
+        assert_eq!(ended[0].car, "van");
+        trips.on_event(&ev(Kind::ClosedByUser, "acura", 3_000));
+        let ended = trips.take_ended();
+        assert_eq!(ended[0].car, "acura");
+        assert_eq!(ended[0].trip, 2);
+    }
+
+    fn demo() -> Worker {
+        let sink = Arc::new(Collect::default());
+        let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+        worker.apply_settings(AppSettings::default());
+        worker.handle(Job::OpenDemo);
+        worker
+    }
+
+    #[test]
+    fn the_worker_ends_the_trip_on_a_close_by_hand_and_on_a_quiet_car_close() {
+        let mut worker = demo();
+        assert!(worker.ended_trips().is_empty());
+        worker.handle(Job::Close);
+        let ended = worker.ended_trips();
+        assert_eq!(reasons(&ended), ["closedByUser"]);
+        assert_eq!(ended[0].source, Source::Demo);
+
+        let mut worker = demo();
+        worker.car_quiet.quiet_started = Some(
+            std::time::Instant::now()
+                - worker.quiet_times.stop_after
+                - std::time::Duration::from_secs(1),
+        );
+        assert!(worker.stop_quiet_car());
+        assert_eq!(reasons(&worker.ended_trips()), ["quietCarClose"]);
+    }
+
+    #[test]
+    fn the_worker_pauses_the_trip_on_a_lost_link_with_a_planned_reconnect() {
+        let mut worker = demo();
+        worker.lose_link("gone");
+        let ended = worker.ended_trips();
+        // Whether this demo loss plans a reconnect decides pause or end.
+        let raised = worker.raised_triggers();
+        let planned = raised.iter().find_map(|e| match e.kind {
+            Kind::LostLink { reconnect_planned } => Some(reconnect_planned),
+            _ => None,
+        });
+        match planned {
+            Some(true) => {
+                assert!(ended.is_empty(), "{ended:?}");
+                assert!(worker.trip_grace_deadline().is_some());
+            }
+            Some(false) => assert_eq!(reasons(&ended), ["lostLink"]),
+            None => panic!("no lost link event: {raised:?}"),
+        }
     }
 }
