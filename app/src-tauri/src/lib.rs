@@ -9,6 +9,7 @@
 mod advice;
 #[cfg(target_os = "android")]
 mod android;
+mod calibration;
 mod cli;
 mod commands;
 mod compare;
