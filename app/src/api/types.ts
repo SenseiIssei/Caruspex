@@ -1898,3 +1898,166 @@ export interface TuneComparison {
   outOfRange: number;
   bands: TuneCompareBand[];
 }
+
+
+// --- Calibration (per-car, per-curve data collection) -------------------------------
+
+export interface CalibrationSensorRef {
+  pack: string;
+  request: string;
+  header?: string;
+  name: string;
+  unit?: string;
+}
+
+export interface CalibrationRateConfig {
+  sensor: CalibrationSensorRef;
+  integratedUnit: string;
+  direction: number;
+  perSecondFactor: number;
+}
+
+export interface CalibrationCapacityConfig {
+  source: "tankLitres" | "custom" | string;
+  value?: number | null;
+  unit: string;
+  fixed: boolean;
+}
+
+export interface CalibrationCollectorModes {
+  integratedRate: boolean;
+  measuredSteps: boolean;
+  referencePoints: boolean;
+}
+
+export interface CalibrationCurveConfig {
+  name: string;
+  x: CalibrationSensorRef;
+  rate?: CalibrationRateConfig | null;
+  capacity?: CalibrationCapacityConfig | null;
+  trustedRange?: [number, number] | null;
+  collectors: CalibrationCollectorModes;
+  outputUnit: string;
+  monotonic: "increasing" | "decreasing" | "none" | string;
+  collect: boolean;
+  rawCapture: boolean;
+}
+
+export interface CalibrationCurveSummary {
+  config: CalibrationCurveConfig;
+  driveCount: number;
+  observationCount: number;
+  activeCount: number;
+  bytesUsed: number;
+  storeFull: boolean;
+  warnings?: string[];
+}
+
+export interface CalibrationCurveList {
+  curves: CalibrationCurveSummary[];
+  warnings: string[];
+  carBytesUsed: number;
+  storeLimitBytes: number;
+  storeFull: boolean;
+}
+
+export interface CalibrationBlockPoint {
+  tS: number;
+  x: number;
+  integral: number;
+  sdX: number;
+  n: number;
+  dtS: number;
+  sRaw: number;
+  mad: number;
+  r1?: number;
+  sSub: number;
+  range: number;
+  vMin: number;
+  aMax: number;
+}
+
+export type CalibrationObservation =
+  | {
+      id: string;
+      excluded: boolean;
+      type: "anchor";
+      x: number;
+      yObs: number;
+      sigma: number;
+      xUnit?: string;
+      yUnit?: string;
+    }
+  | {
+      id: string;
+      excluded: boolean;
+      type: "step";
+      xStart: number;
+      xEnd: number;
+      deltaObs: number;
+      sigma: number;
+      xUnit?: string;
+      deltaUnit?: string;
+    }
+  | {
+      id: string;
+      excluded: boolean;
+      type: "driving_snippet";
+      drive: number;
+      startsAfterJump: boolean;
+      gap: number;
+      durationS: number;
+      nTrusted: number;
+      points: CalibrationBlockPoint[];
+      tauInt?: number;
+      xUnit?: string;
+      integralUnit?: string;
+    }
+  | {
+      id: string;
+      excluded: boolean;
+      type: "settled_stop";
+      drive: number;
+      tS: number;
+      x: number;
+      sdX: number;
+      integral?: number;
+      n: number;
+      durationS: number;
+      sRaw: number;
+      mad: number;
+      range: number;
+      xUnit?: string;
+      integralUnit?: string;
+    };
+
+export interface CalibrationObservationList {
+  observations: CalibrationObservation[];
+  warnings: string[];
+}
+
+export interface CalibrationStepSession {
+  car: string;
+  curveName: string;
+  xStart: number | null;
+  xStartSigma: number | null;
+  stepsRecorded: number;
+}
+
+export interface CalibrationLiveStatus {
+  connected: boolean;
+  simulated: boolean;
+  collecting: boolean;
+  currentX: number | null;
+  steady: boolean;
+  remainingS: number;
+  medianX: number | null;
+  sdX: number | null;
+  sampleCount: number;
+  stepSession: CalibrationStepSession | null;
+}
+
+export interface CalibrationStepRecordResult {
+  observation: CalibrationObservation;
+  session: CalibrationStepSession;
+}
