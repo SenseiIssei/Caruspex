@@ -1380,6 +1380,20 @@ impl LookupTables {
         self.tables.is_empty()
     }
 
+    /// Returns a copy with every known table name mapped to an empty
+    /// pass-through table, so `INTERP(expr:'name')` yields the pre-calibration
+    /// reading `expr`.
+    pub fn passthrough(&self) -> Self {
+        let tables = self
+            .tables
+            .keys()
+            .map(|name| (name.clone(), PreparedTable::Sorted(Vec::new())))
+            .collect();
+        Self {
+            tables: Arc::new(tables),
+        }
+    }
+
     /// The validated, x-sorted points of a named table, or `None` when
     /// absent or invalid.
     pub fn points(&self, name: &str) -> Option<&[[f64; 2]]> {

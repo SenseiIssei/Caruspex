@@ -1,12 +1,6 @@
-//! Per-car, per-curve calibration configuration and observation store.
-//!
-//! Each curve of each car lives in `calibration/<car>/<curve>/` next to
-//! `garage.json`:
-//! - `curve.json`: curve configuration and opt-in switches (`collect`,
-//!   `rawCapture`, both off by default).
-//! - `observations.jsonl`: one JSON object per observation with stable id and
-//!   `excluded` flag.
-//! - `raw/`: raw drive samples, written only when `rawCapture` is on.
+//! Per-car, per-curve calibration configuration, observation store and
+//! collectors (driving integrated-rate + settled stops, guided measured steps,
+//! and direct reference points).
 
-#[allow(dead_code)]
+pub(crate) mod collector;
 pub(crate) mod store;

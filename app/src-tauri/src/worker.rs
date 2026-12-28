@@ -271,9 +271,14 @@ pub struct WorkerHandle {
     done: Arc<Mutex<Option<Receiver<()>>>>,
     #[cfg(desktop)]
     along: Arc<ai::Along>,
+    calibration: Arc<crate::calibration::collector::SharedCalibration>,
 }
 
 impl WorkerHandle {
+    pub(crate) fn calibration(&self) -> Arc<crate::calibration::collector::SharedCalibration> {
+        Arc::clone(&self.calibration)
+    }
+
     pub fn send(&self, job: Job) {
         let opens = job.opens_something();
         #[cfg(desktop)]
@@ -327,7 +332,8 @@ pub(crate) fn spawn(
     writes: Option<PathBuf>,
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
-    worker.writes.keep_in(writes);
+    worker.writes.keep_in(writes.clone());
+    worker.keep_calibration_next_to(writes);
     worker.apply_settings(settings);
     start(worker)
 }
@@ -343,7 +349,8 @@ pub(crate) fn spawn_with_user_pids(
     user_pids_path: Option<PathBuf>,
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
-    worker.writes.keep_in(writes);
+    worker.writes.keep_in(writes.clone());
+    worker.keep_calibration_next_to(writes);
     worker.user_pids = user_pids;
     worker
         .kept
@@ -361,6 +368,7 @@ fn start(worker: Worker) -> WorkerHandle {
     let trying = worker.trying.clone();
     #[cfg(desktop)]
     let along = worker.along.clone();
+    let calibration = worker.calibration.borrow().shared();
     std::thread::Builder::new()
         .name("caruspex-worker".into())
         .spawn(move || {
@@ -378,6 +386,7 @@ fn start(worker: Worker) -> WorkerHandle {
         done: Arc::new(Mutex::new(Some(done_rx))),
         #[cfg(desktop)]
         along,
+        calibration,
     }
 }
 
@@ -473,6 +482,10 @@ pub struct Worker {
     left_out: Vec<EcuDefinition>,
     /// Writing to the car (worker/writes.rs).
     writes: writes::Writes,
+    /// Per-curve calibration data collection (calibration/collector.rs).
+    calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
+    /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
+    uncalibrated: std::collections::HashMap<i32, f64>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -698,6 +711,10 @@ impl Worker {
             never_over_can: false,
             left_out: Vec::new(),
             writes: writes::Writes::default(),
+            calibration: std::cell::RefCell::new(
+                crate::calibration::collector::Collector::default(),
+            ),
+            uncalibrated: std::collections::HashMap::new(),
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -828,10 +845,36 @@ impl Worker {
             ": is another program using the port?",
         ));
     }
+    fn keep_calibration_next_to(&mut self, writes: Option<PathBuf>) {
+        let dir = writes
+            .as_deref()
+            .and_then(std::path::Path::parent)
+            .map(crate::calibration::store::folder);
+        self.calibration.borrow_mut().keep_in(dir);
+    }
+
+    /// Passes live readings (using pre-INTERP raw values when available) to
+    /// the calibration collectors.
+    fn collect_calibration(&self, rows: &[LiveRow]) {
+        let simulated = matches!(self.route.kind.as_str(), "demo" | "replay");
+        let car = self.own.car.clone();
+        let user_pids = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
+        let mut calibration = self.calibration.borrow_mut();
+        for row in rows {
+            let raw = self
+                .uncalibrated
+                .get(&row.pid)
+                .copied()
+                .unwrap_or(row.value);
+            calibration.feed(row, raw, &car, simulated, &user_pids);
+        }
+    }
+
     fn emit_live(&self, rows: &[LiveRow]) {
         if rows.is_empty() {
             return;
         }
+        self.collect_calibration(rows);
         for row in rows {
             self.sink.live(row);
         }
@@ -848,6 +891,7 @@ impl Worker {
         if let Some(time) = rows.last().map(|r| r.time) {
             rows.iter_mut().for_each(|r| r.time = time);
         }
+        self.collect_calibration(&rows);
         for row in &rows {
             self.sink.live(row);
         }
@@ -943,7 +987,10 @@ impl Worker {
                 self.keep_screen_on(true);
             }
             match job {
-                Some(Job::Shutdown) => break,
+                Some(Job::Shutdown) => {
+                    self.calibration.borrow_mut().finish();
+                    break;
+                }
                 #[cfg(desktop)]
                 Some(job @ Job::AskedByAi(_)) => self.handle(job),
                 Some(job) => {
@@ -1159,6 +1206,8 @@ impl Worker {
                 // itself talks to the adapter normally again.
                 self.interrupt.store(false, Ordering::SeqCst);
                 self.cancel.store(false, Ordering::SeqCst);
+                self.calibration.borrow_mut().finish();
+                self.uncalibrated.clear();
                 self.close_adapter();
             }
             Job::StartRecording(path) => self.start_recording(&path),

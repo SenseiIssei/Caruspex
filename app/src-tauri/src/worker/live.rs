@@ -304,6 +304,13 @@ impl Worker {
         let answered = Self::readings_answered(&readings);
         list.truncate(asked);
         readings.truncate(asked);
+        for r in &readings {
+            if let Some(raw) = r.uncalibrated {
+                self.uncalibrated.insert(r.value.pid, raw);
+            } else {
+                self.uncalibrated.remove(&r.value.pid);
+            }
+        }
         for (key, reason) in held {
             let at = list.iter().position(|p| p.key == key);
             if let Some(r) = at.map(|i| &mut readings[i])
