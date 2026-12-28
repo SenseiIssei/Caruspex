@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 6ccf3e27 -->
 # Garasi dan cadangan
 
 Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
@@ -14,6 +14,7 @@ Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya
 | Pemindaian | pemindaian terakhir semua unit kontrol dan apa yang berubah di antaranya |
 | Uji komponen | seberapa dekat tes milik mobil dengan batasnya dari waktu ke waktu |
 | Catatan | apa pun yang ingin kamu ingat, dan ukuran tangki bahan bakar |
+| Kalibrasi | kurva kendaraan ini dan data pengukuran yang dikumpulkan untuknya |
 
 ## Mobil tanpa VIN
 
@@ -38,3 +39,16 @@ secara publik.
 
 **Buka lokasi penyimpanan** di pengaturan membuka foldernya. Garasi adalah satu berkas, `garage.json`. Kalau tidak bisa dibuka,
 misalnya karena program cadangan sedang memakainya, Caruspex memberitahukannya dan mencoba lagi. Kalau rusak, berkas itu tidak ditimpa, dan tiga salinan terakhir disimpan.
+
+## Kalibrasi
+
+Beberapa sensor mengukur sesuatu yang berhubungan dengan nilai yang ingin kamu lihat, dan sebuah kurva mengubah yang satu menjadi yang lain: posisi pelampung sensor bahan bakar menjadi bahan bakar di tangki, tegangan aki menjadi muatan yang tersisa, atau tegangan sensor suhu menjadi suhu. `INTERP(expr:'name')` dalam sebuah persamaan membaca kurva seperti itu dari tabel bernama milik kendaraan, yang titik-titiknya jika tidak harus diketik manual ke `garage.json`.
+
+Tab **Kalibrasi** sebuah kendaraan mengumpulkan data pengukuran yang darinya kurva seperti itu dapat ditentukan. Setiap kendaraan dapat memiliki beberapa kurva, disimpan di `calibration/<car>/<curve>/` di samping `garage.json`.
+
+- **Kurva.** Tambahkan kurva dari prasetel (level bahan bakar, muatan aki, suhu atau tekanan, sensor sendiri) dan ubah pengaturannya: nama tabel, sensor sumbu x beserta permintaan, paket, dan header-nya, satuan keluaran, apakah kurva menaik atau menurun, rentang tepercaya opsional untuk sensor dengan zona mati, sensor aliran opsional yang nilainya dijumlahkan terhadap waktu (laju bahan bakar atau arus aki), kapasitas opsional seperti kapasitas tangki, dan mode perekaman yang digunakan kurva. Prasetel level bahan bakar mengambil sumber level bahan bakar dan kapasitas tangki kendaraan. Mengubah sensor kurva yang sudah memiliki data pengukuran ditolak, agar data dari sensor yang berbeda tidak tercampur; buat kurva lain sebagai gantinya.
+- **Pengumpulan data.** Pengumpulan saat berkendara dan penyimpanan nilai mentah mati sampai kamu menyalakannya untuk sebuah kurva. Baris status memberi tahu apakah data sedang dikumpulkan, dan tab menunjukkan berapa banyak dari penyimpanan 8 MiB kendaraan yang terpakai. Saat penyimpanan penuh, pengumpulan dijeda dan tab menawarkan untuk menghapus data pengukuran salah satu kurva.
+- **Perekaman manual.** Langkah terukur terpandu: mulai sesi, tunggu sampai nilai stabil, ambil nilai awal, tambahkan jumlah yang diukur seperti liter di pompa, dan rekam nilai stabil berikutnya, sebanyak yang diperlukan. Titik referensi: tunggu sampai nilai stabil dan masukkan nilai sebenarnya yang diketahui. Keduanya berfungsi saat pengumpulan saat berkendara mati. Keduanya memerlukan kendaraan yang dipilih dalam keadaan terhubung.
+- **Data yang dikumpulkan.** Data pengukuran dicantumkan menurut jenisnya: perjalanan, berhenti yang stabil, langkah terukur, dan titik referensi. Masing-masing dapat dikecualikan, disertakan lagi, atau dihapus. Data satu kurva dapat diekspor sebagai JSON atau JSONL, yang cukup untuk menentukan kurva sendiri dan memasukkannya sebagai tabel.
+
+Saat berkendara, pengumpul mencatat nilai sensor sebelum kurva apa pun diterapkan, menyimpan segmen pendek berkendara saat bergerak dan, secara terpisah, berhenti saat nilai sudah stabil. Data pengukuran yang disimpan tidak memuat tanggal, posisi, atau VIN. Koneksi demo dan pemutaran ulang tidak pernah membaca atau menulis data kalibrasi sebuah kendaraan. **Hapus semua data** juga menghapus data kalibrasi.

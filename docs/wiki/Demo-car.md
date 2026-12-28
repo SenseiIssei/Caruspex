@@ -46,6 +46,7 @@ The same seed repeats a run.
 | `multi-ecu-legacy` | J1850 VPW, the answers of two units collide |
 | `refuel-and-disconnect` | the tank is filled and the connection breaks off, at a fixed time |
 | `intermittent-faults` | faults and silence that come by chance |
+| `wrong-fuel-sender` | CAN, a fuel sender that reads 75 % at a true level of 50 %, with slosh, and the fuel rate at 015E |
 
 ### Starting a pack without the page
 

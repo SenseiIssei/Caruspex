@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 6ccf3e27 -->
 # Garage und Sicherung
 
 Jedes Auto, das Caruspex gesehen hat, bekommt einen Eintrag in der **Garage**, meistens erkannt an seiner Fahrgestellnummer.
@@ -15,6 +15,7 @@ Alles bleibt auf deinem Gerät.
 | Suchläufe | die letzten Suchläufe aller Steuergeräte und was sich dazwischen geändert hat |
 | Bauteilprüfungen | wie nah die Selbsttests des Autos mit der Zeit an ihre Grenzen kommen |
 | Hinweis | was du dir merken möchtest, und die Größe des Tanks |
+| Kalibrierung | Kurven dieses Autos und die dafür gesammelten Messdaten |
 
 ## Autos ohne Fahrgestellnummer
 
@@ -42,3 +43,16 @@ Notizen, stell sie also nicht öffentlich ins Netz.
 **Ablageort öffnen** in den Einstellungen öffnet den Ordner. Die Garage ist eine einzige Datei, `garage.json`. Wenn sie sich
 nicht öffnen lässt, etwa weil ein Sicherungsprogramm sie festhält, sagt Caruspex das und versucht es erneut. Ist sie
 beschädigt, wird sie nicht überschrieben, und die letzten drei Kopien bleiben erhalten.
+
+## Kalibrierung
+
+Manche Sensoren messen etwas, das mit dem Wert zusammenhängt, den man sehen möchte, und eine Kurve rechnet das eine in das andere um: die Stellung eines Tankgeber-Schwimmers in den Kraftstoff im Tank, die Batteriespannung in die Restladung oder die Spannung eines Temperatursensors in die Temperatur. `INTERP(expr:'name')` in einer Gleichung liest so eine Kurve aus einer benannten Tabelle des Autos, deren Punkte sonst von Hand in `garage.json` eingetragen werden müssen.
+
+Der Reiter **Kalibrierung** eines Autos sammelt die Messdaten, aus denen sich so eine Kurve bestimmen lässt. Jedes Auto kann mehrere Kurven haben, gespeichert in `calibration/<car>/<curve>/` neben `garage.json`.
+
+- **Kurven.** Lege eine Kurve aus einer Vorlage an (Tankstand, Batterieladung, Temperatur oder Druck, eigener Sensor) und ändere ihre Einstellungen: den Namen der Tabelle, den Sensor der x-Achse mit Anfrage, Paket und Header, die Ausgabe-Einheit, ob die Kurve steigt oder fällt, einen optionalen Vertrauensbereich für Sensoren mit Totzonen, einen optionalen Fluss-Sensor, dessen Werte über die Zeit aufsummiert werden (Kraftstoffrate oder Batteriestrom), eine optionale Kapazität wie die Tankgröße und welche Aufzeichnungsarten die Kurve nutzt. Die Tankstand-Vorlage übernimmt die Tankstandsquelle und die Tankgröße des Autos. Die Sensoren einer Kurve, die schon Messdaten hat, lassen sich nicht ändern, damit keine Daten verschiedener Sensoren vermischt werden; lege stattdessen eine weitere Kurve an.
+- **Datensammlung.** Das Sammeln beim Fahren und das Behalten der Rohwerte sind aus, bis du sie für eine Kurve einschaltest. Die Statuszeile sagt, ob gerade Daten gesammelt werden, und der Reiter zeigt, wie viel vom 8-MiB-Speicher des Autos belegt ist. Ist der Speicher voll, pausiert die Sammlung, und der Reiter bietet an, die Messdaten einer Kurve zu löschen.
+- **Von Hand aufzeichnen.** Geführte gemessene Schritte: Starte eine Sitzung, warte, bis der Wert ruhig ist, übernimm den Startwert, gib eine gemessene Menge dazu, etwa die Liter an der Zapfsäule, und zeichne den nächsten ruhigen Wert auf, so oft wie nötig. Referenzpunkte: Warte, bis der Wert ruhig ist, und gib den bekannten wahren Wert ein. Beides geht auch, wenn das Sammeln beim Fahren aus ist. Dafür muss das gewählte Auto verbunden sein.
+- **Gesammelte Daten.** Die Messdaten stehen nach Art geordnet da: Fahrten, beruhigte Stopps, gemessene Schritte und Referenzpunkte. Jede lässt sich ausschließen, wieder einbeziehen oder löschen. Die Daten einer Kurve lassen sich als JSON oder JSONL exportieren, was reicht, um selbst eine Kurve zu bestimmen und als Tabelle einzutragen.
+
+Beim Fahren zeichnet der Sammler den Sensorwert auf, bevor eine Kurve angewendet wird, und speichert kurze Abschnitte der Fahrt und, getrennt davon, Stopps, an denen sich der Wert beruhigt hat. Gespeicherte Messdaten enthalten kein Datum, keine Position und keine Fahrgestellnummer. Demo- und Wiedergabeverbindungen lesen oder schreiben nie die Kalibrierdaten eines Autos. **Alle Daten löschen** entfernt auch die Kalibrierdaten.

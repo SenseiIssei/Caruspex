@@ -13,6 +13,7 @@ Every car that Caruspex has seen gets an entry in the **Garage**, usually recogn
 | Scans | the last scans of all control units and what changed between them |
 | Component tests | how close the car's own tests come to their limits over time |
 | Note | whatever you want to remember, and the size of the fuel tank |
+| Calibration | curves of this car and the observations collected for them |
 
 ## Cars without a VIN
 
@@ -40,3 +41,16 @@ publicly.
 **Open storage location** in the settings opens the folder. The garage is one file, `garage.json`. If it cannot be opened,
 because a backup program is holding it for example, Caruspex says so and tries again. If it is damaged, it is not written over,
 and the last three copies are kept.
+
+## Calibration
+
+Some sensors measure something related to the value you want to see, and a curve converts one into the other: the position of a fuel sender float to the fuel in the tank, battery voltage to remaining charge, or the voltage of a temperature sensor to the temperature. `INTERP(expr:'name')` in an equation reads such a curve from a named table of the car, whose points otherwise have to be typed into `garage.json` by hand.
+
+The **Calibration** tab of a car collects the observations from which such a curve can be worked out. Each car can have several curves, stored in `calibration/<car>/<curve>/` next to `garage.json`.
+
+- **Curves.** Add a curve from a preset (fuel level, battery charge, temperature or pressure, custom sensor) and change its settings: the name of the table, the sensor on the x axis with its request, pack and header, the output unit, whether the curve rises or falls, an optional trusted range for sensors with dead zones, an optional rate sensor whose readings are added up over time (fuel rate or battery current), an optional capacity such as the tank size, and which recording modes the curve uses. The fuel preset takes the fuel level source and the tank size of the car. Changing the sensors of a curve that already has observations is refused, so data from different sensors is not mixed; create another curve instead.
+- **Data collection.** Collecting while driving and keeping the raw readings are off until you turn them on for a curve. The status line says whether data is being collected, and the tab shows how much of the 8 MiB store of the car is used. When the store is full, collection pauses and the tab offers to delete the observations of one curve.
+- **Recording by hand.** Guided measured steps: start a session, wait until the reading is steady, take the start reading, add a measured amount such as the litres at the pump, and record the next steady reading, as often as needed. Reference points: wait until the reading is steady and enter the known true value. Both work while collecting while driving is off. They need the selected car to be connected.
+- **Collected data.** Observations are listed by type: drives, settled stops, measured steps and reference points. Each can be excluded, included again or deleted. The data of one curve can be exported as JSON or JSONL, which is enough to work out a curve yourself and enter it as a table.
+
+While driving, the collector records the sensor reading before any curve is applied, stores short segments of moving driving and, separately, stops at which the reading settled. Stored observations have no date, position or VIN. Demo and replay connections never read or write the calibration data of a car. **Delete all data** removes the calibration data too.

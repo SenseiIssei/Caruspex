@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 6ccf3e27 -->
 # Garaż i kopia zapasowa
 
 Każde auto, które widział Caruspex, dostaje wpis w **Garażu**, zwykle rozpoznawany po VIN. Wszystko zostaje na twoim
@@ -15,6 +15,7 @@ urządzeniu.
 | Skanowania | ostatnie skanowania wszystkich sterowników i co się między nimi zmieniło |
 | Testy podzespołów | jak blisko granic są z czasem własne testy auta |
 | Uwaga | wszystko, co chcesz zapamiętać, oraz pojemność zbiornika paliwa |
+| Kalibracja | krzywe tego pojazdu i zebrane dla nich pomiary |
 
 ## Auta bez VIN
 
@@ -43,3 +44,16 @@ w sieci.
 **Otwórz miejsce przechowywania** w ustawieniach otwiera folder. Garaż to jeden plik, `garage.json`. Jeśli nie da się go
 otworzyć, bo na przykład trzyma go program do kopii zapasowych, Caruspex o tym informuje i próbuje ponownie. Jeśli jest
 uszkodzony, nie zostaje nadpisany, a trzy ostatnie kopie są zachowywane.
+
+## Kalibracja
+
+Niektóre czujniki mierzą coś związanego z wartością, którą chcesz zobaczyć, a krzywa przelicza jedno na drugie: położenie pływaka czujnika poziomu paliwa na ilość paliwa w zbiorniku, napięcie akumulatora na pozostały ładunek albo napięcie czujnika temperatury na temperaturę. `INTERP(expr:'name')` w równaniu czyta taką krzywą z nazwanej tabeli pojazdu, której punkty trzeba inaczej wpisać ręcznie do `garage.json`.
+
+Karta **Kalibracja** pojazdu zbiera pomiary, z których można wyznaczyć taką krzywą. Każdy pojazd może mieć kilka krzywych, zapisanych w `calibration/<car>/<curve>/` obok `garage.json`.
+
+- **Krzywe.** Dodaj krzywą z szablonu (poziom paliwa, naładowanie akumulatora, temperatura lub ciśnienie, własny czujnik) i zmień jej ustawienia: nazwę tabeli, czujnik osi x z żądaniem, pakietem i nagłówkiem, jednostkę wyjściową, czy krzywa rośnie czy maleje, opcjonalny zakres wiarygodny dla czujników z martwymi strefami, opcjonalny czujnik przepływu, którego wskazania są sumowane w czasie (zużycie paliwa na czas lub prąd akumulatora), opcjonalną pojemność, na przykład pojemność zbiornika, oraz to, których sposobów zapisu krzywa używa. Szablon poziomu paliwa przejmuje źródło poziomu paliwa i pojemność zbiornika pojazdu. Zmiana czujników krzywej, która ma już pomiary, jest odrzucana, aby nie mieszać danych z różnych czujników; zamiast tego utwórz kolejną krzywą.
+- **Zbieranie danych.** Zbieranie podczas jazdy i zachowywanie surowych wartości są wyłączone, dopóki nie włączysz ich dla krzywej. Wiersz stanu mówi, czy dane są właśnie zbierane, a karta pokazuje, ile z 8 MiB pamięci pojazdu jest zajęte. Gdy pamięć jest pełna, zbieranie zostaje wstrzymane, a karta proponuje usunięcie pomiarów jednej krzywej.
+- **Zapis ręczny.** Prowadzone zmierzone kroki: rozpocznij sesję, poczekaj, aż wartość będzie stabilna, przyjmij wartość początkową, dodaj zmierzoną ilość, na przykład litry z dystrybutora, i zapisz następną stabilną wartość, tyle razy, ile trzeba. Punkty odniesienia: poczekaj, aż wartość będzie stabilna, i wpisz znaną wartość rzeczywistą. Oba działają także wtedy, gdy zbieranie podczas jazdy jest wyłączone. Wymagają, aby wybrany pojazd był połączony.
+- **Zebrane dane.** Pomiary są wypisane według rodzaju: przejazdy, ustabilizowane postoje, zmierzone kroki i punkty odniesienia. Każdy można wykluczyć, ponownie uwzględnić lub usunąć. Dane jednej krzywej można wyeksportować jako JSON lub JSONL, co wystarcza, aby samemu wyznaczyć krzywą i wpisać ją jako tabelę.
+
+Podczas jazdy moduł zbierający zapisuje wskazanie czujnika przed zastosowaniem jakiejkolwiek krzywej, zapisuje krótkie odcinki jazdy w ruchu oraz, osobno, postoje, na których wskazanie się ustabilizowało. Zapisane pomiary nie zawierają daty, pozycji ani VIN. Połączenia demo i odtwarzania nigdy nie czytają ani nie zapisują danych kalibracji pojazdu. **Usuń wszystkie dane** usuwa także dane kalibracji.

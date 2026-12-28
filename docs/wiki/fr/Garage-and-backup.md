@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 6ccf3e27 -->
 # Garage et sauvegarde
 
 Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue en général par son VIN. Tout reste sur votre appareil.
@@ -14,6 +14,7 @@ Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue
 | Recherches | les dernières recherches de tous les calculateurs et ce qui a changé entre elles |
 | Tests des composants | à quel point les tests de la voiture elle-même s'approchent de leurs limites au fil du temps |
 | Remarque | tout ce dont vous voulez vous souvenir, et la capacité du réservoir |
+| Calibrage | les courbes de cette voiture et les mesures collectées pour elles |
 
 ## Voitures sans VIN
 
@@ -40,3 +41,16 @@ C'est aussi la façon d'emporter votre garage sur un autre ordinateur. Le fichie
 **Ouvrir l'emplacement de stockage** dans les réglages ouvre le dossier. Le garage est un seul fichier, `garage.json`. S'il ne peut pas être ouvert,
 parce qu'un logiciel de sauvegarde le bloque par exemple, Caruspex le dit et réessaie. S'il est abîmé, il n'est pas écrasé,
 et les trois dernières copies sont conservées.
+
+## Calibrage
+
+Certains capteurs mesurent quelque chose de lié à la valeur que vous voulez voir, et une courbe convertit l'un en l'autre : la position du flotteur de la jauge en carburant dans le réservoir, la tension de la batterie en charge restante, ou la tension d'un capteur de température en température. `INTERP(expr:'name')` dans une équation lit une telle courbe dans une table nommée de la voiture, dont les points doivent sinon être saisis à la main dans `garage.json`.
+
+L'onglet **Calibrage** d'une voiture collecte les mesures à partir desquelles une telle courbe peut être déterminée. Chaque voiture peut avoir plusieurs courbes, enregistrées dans `calibration/<car>/<curve>/` à côté de `garage.json`.
+
+- **Courbes.** Ajoutez une courbe à partir d'un modèle (niveau de carburant, charge de la batterie, température ou pression, capteur personnalisé) et modifiez ses réglages : le nom de la table, le capteur de l'axe x avec sa requête, son pack et son en-tête, l'unité de sortie, si la courbe monte ou descend, une plage fiable facultative pour les capteurs avec des zones mortes, un capteur de débit facultatif dont les valeurs sont additionnées au fil du temps (débit de carburant ou courant de batterie), une capacité facultative comme la capacité du réservoir, et les modes d'enregistrement utilisés par la courbe. Le modèle de niveau de carburant reprend la source du niveau de carburant et la capacité du réservoir de la voiture. Modifier les capteurs d'une courbe qui a déjà des mesures est refusé, afin de ne pas mélanger des données de capteurs différents ; créez plutôt une autre courbe.
+- **Collecte de données.** La collecte pendant la conduite et la conservation des valeurs brutes sont désactivées jusqu'à ce que vous les activiez pour une courbe. La ligne d'état indique si des données sont collectées, et l'onglet montre quelle part du stockage de 8 MiB de la voiture est utilisée. Quand le stockage est plein, la collecte se met en pause et l'onglet propose de supprimer les mesures d'une courbe.
+- **Enregistrement manuel.** Étapes mesurées guidées : démarrez une session, attendez que la valeur soit stable, reprenez la valeur de départ, ajoutez une quantité mesurée, comme les litres à la pompe, et enregistrez la valeur stable suivante, aussi souvent que nécessaire. Points de référence : attendez que la valeur soit stable et saisissez la valeur réelle connue. Les deux fonctionnent même si la collecte pendant la conduite est désactivée. Ils nécessitent que la voiture sélectionnée soit connectée.
+- **Données collectées.** Les mesures sont listées par type : trajets, arrêts stabilisés, étapes mesurées et points de référence. Chacune peut être exclue, incluse à nouveau ou supprimée. Les données d'une courbe peuvent être exportées en JSON ou JSONL, ce qui suffit pour déterminer vous-même une courbe et la saisir comme table.
+
+Pendant la conduite, le collecteur enregistre la valeur du capteur avant l'application d'une courbe, stocke de courts segments de conduite en mouvement et, séparément, les arrêts où la valeur s'est stabilisée. Les mesures enregistrées n'ont ni date, ni position, ni VIN. Les connexions de démo et de relecture ne lisent ni n'écrivent jamais les données de calibrage d'une voiture. **Supprimer toutes les données** supprime aussi les données de calibrage.
