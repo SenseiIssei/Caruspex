@@ -968,4 +968,82 @@ mod tests {
         );
         let _ = std::fs::remove_dir_all(&base);
     }
+
+    /// Known sender curve of the demo pack `wrong-fuel-sender`: true level -> sender reading.
+    fn sender_of(level_true: f64) -> f64 {
+        let points = [(0.0, 0.0), (10.0, 3.0), (50.0, 75.0), (100.0, 100.0)];
+        for pair in points.windows(2) {
+            let (x0, y0) = pair[0];
+            let (x1, y1) = pair[1];
+            if level_true >= x0 && level_true <= x1 {
+                return y0 + (y1 - y0) * (level_true - x0) / (x1 - x0);
+            }
+        }
+        points[points.len() - 1].1
+    }
+
+    #[test]
+    fn collects_from_the_demo_pack_with_a_known_wrong_fuel_sender() {
+        let pack = caruspex_demo::builtin("wrong-fuel-sender").expect("pack wrong-fuel-sender");
+        let runtime = caruspex_demo::pack::PackRuntime::new(pack, 11, 0.0);
+
+        // The pack's sender is wrong in the known way: half a tank reads about 75 %.
+        assert!((runtime.signal("level_true", 0.0) - 90.0).abs() < 1e-9);
+        assert!((sender_of(50.0) - 75.0).abs() < 1e-9);
+        let t_half = 5400.0 * (90.0 - 50.0) / (90.0 - 8.0);
+        assert!((runtime.signal("level_true", t_half) - 50.0).abs() < 1e-6);
+        let sender_half = runtime.signal("sender", t_half);
+        assert!(
+            (sender_half - 75.0).abs() <= 3.0 + 1e-6,
+            "sender at half tank {sender_half}"
+        );
+        assert!(sender_half > 65.0, "sender at half tank {sender_half}");
+
+        let base = temp_base("demo-pack");
+        let car = "demo-pack-car";
+        store::save_curve(&base, car, fuel_cfg(true, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+
+        // Feed the pack's signals once per second for the whole ramp. The samples
+        // are fed as a real connection would deliver them, into a temporary store;
+        // a demo connection itself still writes no calibration data.
+        for s in 0..=5400 {
+            let t = s as f64;
+            let speed = runtime.signal("speed", t);
+            let rate = runtime.signal("fuel_rate", t);
+            let sender = runtime.signal("sender", t);
+            col.feed(&row(0x0D, speed, t), speed, car, false, &[]);
+            col.feed(&row(0x5E, rate, t), rate, car, false, &[]);
+            col.feed(&row(0x2F, sender, t), sender, car, false, &[]);
+        }
+        col.finish();
+
+        let (obs, warns) = store::read_observations(&base, car, "fuel_level");
+        assert!(warns.is_empty(), "{warns:?}");
+        let mut xs = Vec::new();
+        let mut snippets = 0;
+        for o in &obs {
+            if let ObservationKind::DrivingSnippet { points, .. } = &o.kind {
+                snippets += 1;
+                xs.extend(points.iter().map(|p| p.x));
+            }
+        }
+        assert!(
+            snippets >= 1,
+            "snippets {snippets}, observations {}",
+            obs.len()
+        );
+        let hi = xs.iter().cloned().fold(f64::MIN, f64::max);
+        let lo = xs.iter().cloned().fold(f64::MAX, f64::min);
+        // The stored x values are the sender readings, which start near 95 %
+        // (true 90 %) and pass the sender's half-tank reading of about 75 %.
+        assert!(hi > 85.0, "highest stored x {hi}");
+        assert!(lo < 75.0, "lowest stored x {lo}");
+        assert!(
+            xs.iter().any(|x| (x - 75.0).abs() < 4.0),
+            "no sample near sender 75"
+        );
+        let _ = std::fs::remove_dir_all(&base);
+    }
 }

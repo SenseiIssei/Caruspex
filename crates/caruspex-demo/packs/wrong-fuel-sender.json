@@ -1,0 +1,40 @@
+{
+  "format": 1,
+  "id": "wrong-fuel-sender",
+  "seed": 11,
+  "name": { "de": "Falscher Tankgeber", "en": "Wrong fuel sender" },
+  "protocol": "6",
+  "vin": "YCXDE15C7MC048217",
+  "units": [
+    {
+      "name": "ECM",
+      "request_header": "7E0",
+      "response_header": "7E8",
+      "functional": true,
+      "mode01": {
+        "supported": ["00", "0C", "0D", "10", "2F", "5E"],
+        "values": {
+          "0C": { "signal": "rpm", "encode": "u16*4" },
+          "0D": { "signal": "speed", "encode": "u8" },
+          "10": { "signal": "maf", "encode": "u16" },
+          "2F": { "signal": "sender", "encode": "percent" },
+          "5E": { "signal": "fuel_rate", "encode": "u16" }
+        }
+      }
+    }
+  ],
+  "signals": {
+    "rpm": { "builtin": "drive_cycle.rpm" },
+    "speed": { "builtin": "drive_cycle.speed" },
+    "maf": { "builtin": "drive_cycle.maf" },
+    "fuel_rate": { "builtin": "drive_cycle.fuel_rate" },
+    "level_true": { "ramp": { "from": 90, "to": 8, "seconds": 5400 } },
+    "sender": {
+      "curve": { "input": "level_true", "points": [[0, 0], [10, 3], [50, 75], [100, 100]], "interp": "linear" },
+      "then": [
+        { "slosh": { "amplitude": 3, "period_s": 2.5 } }
+      ]
+    }
+  },
+  "events": []
+}
