@@ -1408,7 +1408,7 @@
    "tr": "Bu araç şasi numarasını bildirmiyor. Model bilinirse Caruspex daha çok kontrol ünitesi ve değer bulur.",
    "ar": "هذه السيارة لا تعطي رقم الهيكل. بمعرفة الطراز يجد Caruspex وحدات تحكم وقيماً أكثر.",
    "zh": "这辆车不提供车架号。选定车型后，Caruspex 能找到更多控制单元和数值。",
-   "ja": "この車は車台番号を返しません。車種を選ぶと、Caruspex はより多くの制御ユニットと値を見つけられます。",
+   "ja": "この車は車台番号を返しません。車種を選ぶと、Caruspex はより多くのコントロールユニットと値を見つけられます。",
    "ko": "이 차는 차대번호를 알려 주지 않습니다. 모델을 고르면 Caruspex가 더 많은 제어 장치와 값을 찾습니다.",
    "hi": "यह कार अपना VIN नहीं बताती। मॉडल पता होने पर Caruspex ज़्यादा कंट्रोल यूनिट और मान ढूँढता है।",
    "id": "Mobil ini tidak memberikan nomor rangka. Dengan modelnya, Caruspex menemukan lebih banyak unit kontrol dan nilai.",

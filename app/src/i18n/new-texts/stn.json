@@ -63,9 +63,9 @@
    "uk": "Для пошуку OBDLink перемикається на іншу шину CAN роз'єму, а потім назад. Поточні значення на цей час призупиняються.",
    "tr": "Arama için OBDLink soketteki diğer CAN veri yoluna geçer ve sonra geri döner. Canlı değerler bu sırada duraklar.",
    "ar": "للبحث يتحول OBDLink إلى ناقل CAN الآخر في المقبس ثم يعود. تتوقف القيم الحية مؤقتا خلال ذلك.",
-   "zh": "搜索时 OBDLink 会切换到插座上的另一条 CAN 总线，之后再切回。期间实时数值暂停。",
-   "ja": "検索のため OBDLink はソケットのもう一方の CAN バスに切り替え、終わると戻します。その間ライブ値は一時停止します。",
-   "ko": "검색하는 동안 OBDLink는 소켓의 다른 CAN 버스로 전환했다가 다시 돌아옵니다. 그동안 실시간 값은 일시 정지됩니다.",
+   "zh": "搜索时 OBDLink 会切换到插座上的另一条 CAN 总线，之后再切回。期间实时数据暂停。",
+   "ja": "検索のため OBDLink はソケットのもう一方の CAN バスに切り替え、終わると戻します。その間ライブデータは一時停止します。",
+   "ko": "검색하는 동안 OBDLink는 소켓의 다른 CAN 버스로 전환했다가 다시 돌아옵니다. 그동안 실시간 데이터는 일시 정지됩니다.",
    "hi": "खोज के लिए OBDLink सॉकेट की दूसरी CAN बस पर स्विच करता है और फिर वापस आता है। इस दौरान लाइव मान रुके रहते हैं।",
    "id": "Untuk pencarian, OBDLink beralih ke bus CAN lain di soket lalu kembali. Selama itu nilai langsung dijeda.",
    "he": "ה-OBDLink עובר לאפיק CAN השני של השקע לסריקה ובחזרה לאחר מכן. נתונים חיים השהה בינתיים."

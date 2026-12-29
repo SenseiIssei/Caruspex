@@ -22,7 +22,7 @@
  "c-ev-standard-21": "권장 최고 충전 상태",
  "c-ev-standard-22": "권장 최저 충전 상태",
  "c-ev-standard-23": "인증 에너지 (SOCE)",
- "c-ev-standard-24": "인증 주행 거리 (SOCR)",
+ "c-ev-standard-24": "인증 주행거리 (SOCR)",
  "c-ev-standard-25": "배터리 건강 상태 (SOH), 전체 배터리",
  "c-ev-standard-26": "마지막 셀 밸런싱 이후 시간",
  "c-ev-standard-27": "가장 뜨거운 셀",

@@ -401,9 +401,9 @@
    "ar": "تصلح تسجيلات الاتصال وملف CSV للقيم الحية وملف CSV من caruspex_cli log. الأوضح دلالة رحلتان على الطريق نفسه بمحرك دافئ.",
    "he": "הקלטות של החיבור, ה-CSV של ה-נתונים חיים וה-CSV של יומן caruspex_cli פועלות. שתי נסיעות על אותו כביש עם מנוע חם אומרים הכי הרבה.",
    "hi": "कनेक्शन की रिकॉर्डिंग, लाइव मानों की CSV और caruspex_cli log की CSV, तीनों चलती हैं। गर्म इंजन के साथ एक ही रास्ते की दो ड्राइव सबसे ज़्यादा बताती हैं।",
-   "zh": "可以使用连接录制文件、实时数值的 CSV 以及 caruspex_cli log 的 CSV。热车后在同一路线上的两次行程最有参考价值。",
-   "ja": "接続の記録、ライブ値の CSV、caruspex_cli log の CSV が使えます。暖まったエンジンで同じ道を走った 2 回がいちばん参考になります。",
-   "ko": "연결 기록, 실시간 값의 CSV, caruspex_cli log의 CSV를 쓸 수 있어요. 엔진이 따뜻한 상태로 같은 길을 달린 두 주행이 가장 많은 것을 알려줘요.",
+   "zh": "可以使用连接录制文件、实时数据的 CSV 以及 caruspex_cli log 的 CSV。热车后在同一路线上的两次行程最有参考价值。",
+   "ja": "接続の記録、ライブデータの CSV、caruspex_cli log の CSV が使えます。暖まったエンジンで同じ道を走った 2 回がいちばん参考になります。",
+   "ko": "연결 기록, 실시간 데이터의 CSV, caruspex_cli log의 CSV를 쓸 수 있어요. 엔진이 따뜻한 상태로 같은 길을 달린 두 주행이 가장 많은 것을 알려줘요.",
    "id": "Rekaman koneksi, CSV nilai langsung, dan CSV dari caruspex_cli log bisa dipakai. Dua perjalanan di rute yang sama dengan mesin hangat paling banyak bercerita."
   }
  },

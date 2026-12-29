@@ -87,7 +87,7 @@
    "uk": "Значення виробника для багатьох моделей взято з OBDb (github.com/OBDb), вони поширюються за ліцензією CC BY-SA 4.0 (із зазначенням авторства, на тих самих умовах). Перетворені дані разом із ліцензією та списком джерел лежать у теці data/obdb вихідного коду.",
    "tr": "Birçok modelin üretici değerleri OBDb'den (github.com/OBDb) gelir ve CC BY-SA 4.0 lisansı (atıf, aynı lisansla paylaş) altındadır. Dönüştürülen veriler, lisans ve kaynak listesiyle birlikte kaynak kodundaki data/obdb klasöründedir.",
    "ar": "تأتي قيم الشركة المصنّعة لكثير من الطرازات من OBDb (github.com/OBDb) وهي مرخّصة بموجب CC BY-SA 4.0 (نسب المصنَّف، المشاركة بالمثل). توجد البيانات المحوَّلة مع الترخيص وقائمة المصادر في المجلد data/obdb من الشيفرة المصدرية.",
-   "zh": "许多车型的厂商数值来自 OBDb (github.com/OBDb)，采用 CC BY-SA 4.0 许可证（署名，相同方式共享）。转换后的数据连同许可证和来源列表位于源代码的 data/obdb 文件夹中。",
+   "zh": "许多车型的厂家数值来自 OBDb (github.com/OBDb)，采用 CC BY-SA 4.0 许可证（署名，相同方式共享）。转换后的数据连同许可证和来源列表位于源代码的 data/obdb 文件夹中。",
    "ja": "多くの車種のメーカー値は OBDb (github.com/OBDb) によるもので、CC BY-SA 4.0 ライセンス（表示、継承）で提供されています。変換したデータは、ライセンスと出典の一覧とともにソースコードの data/obdb フォルダーにあります。",
    "ko": "여러 모델의 제조사 값은 OBDb(github.com/OBDb)에서 가져온 것으로 CC BY-SA 4.0 라이선스(저작자 표시, 동일 조건 변경 허락)를 따릅니다. 변환된 데이터는 라이선스와 출처 목록과 함께 소스 코드의 data/obdb 폴더에 있습니다.",
    "hi": "कई मॉडलों के निर्माता मान OBDb (github.com/OBDb) से आते हैं और CC BY-SA 4.0 लाइसेंस (श्रेय, समान शर्तों पर साझा) के तहत हैं. रूपांतरित डेटा लाइसेंस और स्रोतों की सूची के साथ सोर्स कोड के data/obdb फ़ोल्डर में है.",
