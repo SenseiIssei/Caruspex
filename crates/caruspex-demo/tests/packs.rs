@@ -2768,3 +2768,135 @@ fn distiller_anonymizes_european_vin_in_maker_answer() {
         "{summary}"
     );
 }
+
+#[test]
+fn fuel_schedule_loader_validates_schema_and_builtins() {
+    // Missing fuel_schedule when using schedule.* builtin is rejected.
+    let err = VehiclePack::from_json(
+        r#"{
+            "format": 1,
+            "id": "bad-sched",
+            "protocol": "6",
+            "units": [{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true}],
+            "signals": {"spd": {"builtin": "schedule.speed"}}
+        }"#,
+    )
+    .unwrap_err();
+    assert!(err.contains("fuel_schedule"), "{err}");
+
+    // Unknown noise preset is rejected.
+    let err = VehiclePack::from_json(
+        r#"{
+            "format": 1,
+            "id": "bad-preset",
+            "protocol": "6",
+            "units": [{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true}],
+            "fuel_schedule": {
+                "vehicle": {"tank_litres": 60, "base_l_per_100km": 9, "sender_curve": [[0,0],[100,100]]},
+                "noise": {"preset": "wild"}
+            }
+        }"#,
+    )
+    .unwrap_err();
+    assert!(err.contains("unknown noise preset"), "{err}");
+
+    // Negative noise knob is rejected.
+    let err = VehiclePack::from_json(
+        r#"{
+            "format": 1,
+            "id": "bad-knob",
+            "protocol": "6",
+            "units": [{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true}],
+            "fuel_schedule": {
+                "vehicle": {"tank_litres": 60, "base_l_per_100km": 9, "sender_curve": [[0,0],[100,100]]},
+                "noise": {"slosh": -0.5}
+            }
+        }"#,
+    )
+    .unwrap_err();
+    assert!(err.contains("slosh must be >= 0"), "{err}");
+}
+
+#[test]
+fn fuel_schedule_runs_over_real_elm327_j1850_mode22_with_demo_clock_jumps() {
+    let pack_json = r#"{
+        "format": 1,
+        "id": "test-j1850-sched",
+        "seed": 42,
+        "protocol": "1",
+        "vin": null,
+        "units": [
+            {
+                "name": "PCM",
+                "request_header": "616AF1",
+                "response_header": "416B10",
+                "functional": true,
+                "mode01": {
+                    "supported": ["00", "0C", "0D", "10"],
+                    "values": {
+                        "0C": { "signal": "rpm", "encode": "u16*4" },
+                        "0D": { "signal": "speed", "encode": "u8" },
+                        "10": { "signal": "maf_raw", "encode": "u16" }
+                    }
+                },
+                "requests": [
+                    {
+                        "request": "2216C1",
+                        "header": "C410F1",
+                        "reply": { "prefix": "6216C1", "signal": "fuel_raw", "encode": "u16" }
+                    }
+                ]
+            }
+        ],
+        "signals": {
+            "rpm": { "builtin": "schedule.rpm" },
+            "speed": { "builtin": "schedule.speed" },
+            "maf_raw": {
+                "builtin": "schedule.maf",
+                "then": [{ "curve": { "points": [[0, 0], [655.35, 65535]] } }]
+            },
+            "fuel_raw": {
+                "builtin": "schedule.fuel_level",
+                "then": [{ "curve": { "points": [[0, 0], [100, 32800]] } }]
+            }
+        },
+        "fuel_schedule": {
+            "vehicle": {
+                "tank_litres": 125.0,
+                "max_overfill_litres": 138.0,
+                "initial_level_pct": 80.0,
+                "base_l_per_100km": 21.6,
+                "sender_curve": [[0, 0], [10, 3], [25, 28], [50, 75], [75, 92], [95, 97], [97, 100], [100, 96]]
+            },
+            "noise": { "preset": "clean" }
+        }
+    }"#;
+
+    let mut rig = Rig::json(pack_json);
+    assert!(rig.ask("ATE0").contains("OK"));
+    assert!(rig.ask("ATSP1").contains("OK"));
+    assert!(rig.ask("ATSHC410F1").contains("OK"));
+
+    // Read Mode 22 fuel level at t = 0 and after jumping across 5 drives.
+    let mut readings = Vec::new();
+    let mut t = 0.0;
+    for _ in 0..6 {
+        rig.clock.set(t + 60.0);
+        let ans = rig.ask("2216C1");
+        assert!(
+            ans.contains("62 16 C1"),
+            "expected Mode 22 reply, got: {ans}"
+        );
+        readings.push(ans);
+        t = rig
+            .demo
+            .next_drive_start_after(t + 60.0)
+            .expect("next drive");
+    }
+    let truth = rig.demo.fuel_schedule_truth().expect("ground truth");
+    assert!(truth.drives.len() >= 6, "drives={}", truth.drives.len());
+    assert!(
+        readings.windows(2).any(|w| w[0] != w[1]),
+        "fuel level should change across drives"
+    );
+}

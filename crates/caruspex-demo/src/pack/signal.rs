@@ -4,6 +4,7 @@ use std::collections::BTreeMap;
 
 use super::model::*;
 use super::random::{derive, unit_at};
+use super::schedule::FuelScheduleRuntime;
 use crate::sim::simulate;
 
 pub(super) struct SignalCtx<'a> {
@@ -15,6 +16,25 @@ pub(super) struct SignalCtx<'a> {
     pub signals: &'a BTreeMap<String, Signal>,
     /// How often each sequence signal was read, by signal name.
     pub signal_sequences: &'a std::cell::RefCell<BTreeMap<String, usize>>,
+    pub schedule: Option<&'a std::cell::RefCell<FuelScheduleRuntime>>,
+}
+
+fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
+    let Some(cell) = ctx.schedule else {
+        return 0.0;
+    };
+    let s = cell.borrow_mut().sample(ctx.t, ctx.request_count);
+    match key {
+        "speed" => s.speed_kmh,
+        "rpm" => s.rpm,
+        "fuel_rate" => s.fuel_rate_lph,
+        "maf" => s.maf_gps,
+        "fuel_level" => s.fuel_level_pct,
+        "odometer" => s.odometer_km,
+        "distance_km" => s.distance_km,
+        "engine_running" => f64::from(u8::from(s.engine_running)),
+        _ => 0.0,
+    }
 }
 
 fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
@@ -126,7 +146,13 @@ pub(super) fn eval_signal(
 ) -> f64 {
     match signal {
         Signal::Const(v) => *v,
-        Signal::Builtin(b) => builtin(b, ctx.t, ctx.engine_start),
+        Signal::Builtin(b) => {
+            if let Some(key) = b.strip_prefix("schedule.") {
+                eval_schedule_builtin(key, ctx)
+            } else {
+                builtin(b, ctx.t, ctx.engine_start)
+            }
+        }
         Signal::Ramp {
             from,
             to,
@@ -229,6 +255,7 @@ pub(super) fn eval_signal(
                 overrides: ctx.overrides,
                 signals: ctx.signals,
                 signal_sequences: ctx.signal_sequences,
+                schedule: ctx.schedule,
             };
             eval_named(signal, &held, depth)
         }
@@ -379,6 +406,7 @@ mod tests {
                 overrides: &overrides,
                 signals: &pack.signals,
                 signal_sequences: &sequences,
+                schedule: None,
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
         }
