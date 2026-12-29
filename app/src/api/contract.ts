@@ -32,6 +32,7 @@ import type {
   FaultRow,
   FileFilter,
   FreezeFrameRow,
+  CalibrationCar,
   CalibrationCurveConfig,
   CalibrationCurveList,
   CalibrationFitStatus,
@@ -196,11 +197,13 @@ export interface Commands {
   calibration_step_finish: Cmd<None, void>;
   calibration_record_anchor: Cmd<{ carId: string; curveName: string; yObs: number }, CalibrationObservation>;
   calibration_set_fit: Cmd<{ carId: string; curveName: string; fit: boolean }, CalibrationCurveConfig>;
-  calibration_fit_state: Cmd<{ carId: string; curveName: string }, CalibrationFitStatus>;
-  calibration_calculate_now: Cmd<{ carId: string; curveName: string; method?: string | null }, CalibrationFitStatus>;
-  calibration_apply_proposal: Cmd<{ carId: string; curveName: string }, CalibrationFitStatus>;
-  calibration_discard_proposal: Cmd<{ carId: string; curveName: string }, CalibrationFitStatus>;
-  calibration_rollback_table: Cmd<{ carId: string; curveName: string }, CalibrationFitStatus>;
+  calibration_fit_state: Cmd<{ carId: string; car?: CalibrationCar; curveName: string }, CalibrationFitStatus>;
+  calibration_calculate_now: Cmd<{ carId: string; car?: CalibrationCar; curveName: string; method?: string | null }, CalibrationFitStatus>;
+  // These two do not write the garage: the interface takes `activeTable` into
+  // the car, so a change of the garage that is not saved yet stays.
+  calibration_apply_proposal: Cmd<{ carId: string; car: CalibrationCar; curveName: string }, CalibrationFitStatus>;
+  calibration_discard_proposal: Cmd<{ carId: string; car?: CalibrationCar; curveName: string }, CalibrationFitStatus>;
+  calibration_rollback_table: Cmd<{ carId: string; car: CalibrationCar; curveName: string }, CalibrationFitStatus>;
   // The same for the settings file, which the defaults have replaced.
   settings_damaged: Cmd<None, string | null>;
   settings_damaged_seen: Cmd<None, void>;

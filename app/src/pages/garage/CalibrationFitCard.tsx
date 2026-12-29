@@ -11,7 +11,7 @@ import { confirm } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { Button, Card, Check, Note, Pill, Select, StatusLine } from "../../components/ui";
 import { translator } from "../../i18n";
-import { loadGarage, useGarage } from "../../state/garage";
+import { calibrationCar, setLookupTable, useGarage } from "../../state/garage";
 import { CalibrationCharts } from "./CalibrationCharts";
 import { formatNum } from "./calibrationPresets";
 import { cancelText } from "./shared";
@@ -80,7 +80,7 @@ export function CalibrationFitCard({
 
   const refresh = useCallback(async () => {
     try {
-      const st = await call("calibration_fit_state", { carId, curveName: curve.name });
+      const st = await call("calibration_fit_state", { carId, car: calibrationCar(carId), curveName: curve.name });
       setStatus(st);
       setError("");
     } catch (e) {
@@ -107,6 +107,7 @@ export function CalibrationFitCard({
     try {
       const st = await call("calibration_calculate_now", {
         carId,
+        car: calibrationCar(carId),
         curveName: curve.name,
         method: method === "auto" ? null : method,
       });
@@ -130,15 +131,14 @@ export function CalibrationFitCard({
       confirm: tr("Diese Kurve verwenden"),
       cancel: cancelText(),
     });
-    if (!ok) return;
+    const car = calibrationCar(carId);
+    if (!ok || !car) return;
     setBusy(true);
     try {
-      const st = await call("calibration_apply_proposal", { carId, curveName: curve.name });
+      const st = await call("calibration_apply_proposal", { carId, car, curveName: curve.name });
       setStatus(st);
+      setLookupTable(carId, curve.name, st.activeTable);
       toast(tr("Kurve übernommen"));
-      // The table is written to garage.json by the backend; read it again so
-      // the interface sends the new table to the worker.
-      await loadGarage();
       onTableChanged?.();
     } catch (e) {
       setError(String(e));
@@ -150,7 +150,7 @@ export function CalibrationFitCard({
   const discardProposal = async () => {
     setBusy(true);
     try {
-      const st = await call("calibration_discard_proposal", { carId, curveName: curve.name });
+      const st = await call("calibration_discard_proposal", { carId, car: calibrationCar(carId), curveName: curve.name });
       setStatus(st);
     } catch (e) {
       setError(String(e));
@@ -160,12 +160,14 @@ export function CalibrationFitCard({
   };
 
   const rollback = async () => {
+    const car = calibrationCar(carId);
+    if (!car) return;
     setBusy(true);
     try {
-      const st = await call("calibration_rollback_table", { carId, curveName: curve.name });
+      const st = await call("calibration_rollback_table", { carId, car, curveName: curve.name });
       setStatus(st);
+      setLookupTable(carId, curve.name, st.activeTable);
       toast(tr("Vorheriger Zustand wiederhergestellt"));
-      await loadGarage();
       onTableChanged?.();
     } catch (e) {
       setError(String(e));

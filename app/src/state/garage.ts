@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CalibrationCar, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
@@ -579,6 +579,24 @@ export function setEngine(
     }
     return next;
   });
+}
+
+// One named lookup table of a car; without points it is removed.
+export function setLookupTable(id: string, name: string, points: [number, number][] | null | undefined): void {
+  changeCar(id, (car) => {
+    const { lookupTables: { [name]: _old, ...others } = {}, ...rest } = car;
+    const tables = points ? { ...others, [name]: points } : others;
+    return Object.keys(tables).length > 0 ? { ...rest, lookupTables: tables } : rest;
+  });
+}
+
+// What the calibration needs to know of a car, as the garage has it now. The
+// file may be a moment behind.
+export function calibrationCar(id: string): CalibrationCar | undefined {
+  const car = findCar(id);
+  if (!car) return undefined;
+  const { vin, tankLitres, fuelSource, lookupTables, ownValues } = car;
+  return { id: carKey(car), vin, tankLitres, fuelSource, lookupTables, ownValues };
 }
 
 // The model the owner picked, see modelKey() in lib/vehicleIdentity.ts.

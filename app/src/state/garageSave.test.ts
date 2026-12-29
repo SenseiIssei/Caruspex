@@ -12,7 +12,7 @@ vi.mock("../api", () => ({
 const toasts = vi.hoisted(() => vi.fn());
 vi.mock("../components/Toast", () => ({ toast: toasts }));
 
-const { garageStore, loadGarage, removeCar, setNote, touchCar, updateCarFingerprint } = await import("./garage");
+const { calibrationCar, garageStore, loadGarage, removeCar, setLookupTable, setNote, touchCar, updateCarFingerprint } = await import("./garage");
 const { noteRepair } = await import("./repairs");
 const { addScan } = await import("./scans");
 
@@ -177,5 +177,29 @@ describe("a garage that cannot be saved", () => {
     await vi.advanceTimersByTimeAsync(1000);
     expect(calls.save.mock.calls.length).toBe(tries + 1);
     expect(toasts).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("the table of a calibration curve", () => {
+  it("goes into the garage next to a change that is not saved yet", async () => {
+    calls.save.mockResolvedValue(undefined);
+    garageStore.set({ cars: [car("VAN1", { id: "car-1", lookupTables: { other: [[0, 0], [1, 1]] } })], loaded: true, locked: false });
+    setNote("car-1", "typed a moment ago");
+    setLookupTable("car-1", "fuel_level", [[0, 0], [100, 50]]);
+    // Known at once, also before the file is written.
+    expect(calibrationCar("car-1")?.lookupTables).toEqual({ other: [[0, 0], [1, 1]], fuel_level: [[0, 0], [100, 50]] });
+    expect(calls.save).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(calls.save).toHaveBeenCalledTimes(1);
+    expect(calls.save.mock.calls[0]![0].cars[0]).toMatchObject({
+      note: "typed a moment ago",
+      lookupTables: { other: [[0, 0], [1, 1]], fuel_level: [[0, 0], [100, 50]] },
+    });
+  });
+
+  it("is removed again, and with the last one the list", () => {
+    garageStore.set({ cars: [car("VAN1", { id: "car-1", lookupTables: { fuel_level: [[0, 0], [1, 1]] } })], loaded: true, locked: false });
+    setLookupTable("car-1", "fuel_level", null);
+    expect(garageStore.get().cars[0]).not.toHaveProperty("lookupTables");
   });
 });

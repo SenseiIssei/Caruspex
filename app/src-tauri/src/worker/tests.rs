@@ -4527,6 +4527,24 @@ fn background_service_wanted_tracks_connection_and_active_collection() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Applies or rolls back the fuel curve and stores the table, as the
+/// interface does it.
+fn change_table(
+    gpath: &std::path::Path,
+    car: &str,
+    change: fn(
+        &std::path::Path,
+        &str,
+        &mut crate::garage::GarageCar,
+        &str,
+    ) -> Result<crate::calibration::fit_store::CurveFitStatus, String>,
+) {
+    let mut cars = crate::garage::load(gpath).unwrap();
+    let stored = cars.iter_mut().find(|c| c.id == car).unwrap();
+    change(gpath, car, stored, "fuel_level").unwrap();
+    crate::garage::save(gpath, &cars).unwrap();
+}
+
 #[test]
 fn applied_fuel_curve_is_delivered_as_012f_and_rollback_restores_it() {
     use crate::calibration::store::{CurveConfig, SensorRef, save_curve};
@@ -4587,7 +4605,7 @@ fn applied_fuel_curve_is_delivered_as_012f_and_rollback_restores_it() {
     let raw = fuel(&mut worker, &sink);
     assert!(raw > 5.0, "demo fuel level {raw}");
 
-    crate::calibration::fit_store::apply_proposal(&gpath, &car, "fuel_level").unwrap();
+    change_table(&gpath, &car, crate::calibration::fit_store::apply_proposal);
     let tables = crate::garage::load(&gpath).unwrap()[0]
         .lookup_tables
         .clone();
@@ -4601,7 +4619,7 @@ fn applied_fuel_curve_is_delivered_as_012f_and_rollback_restores_it() {
         "012F should come from the applied curve: raw={raw} corrected={corrected}"
     );
 
-    crate::calibration::fit_store::rollback_table(&gpath, &car, "fuel_level").unwrap();
+    change_table(&gpath, &car, crate::calibration::fit_store::rollback_table);
     let tables = crate::garage::load(&gpath).unwrap()[0]
         .lookup_tables
         .clone();
@@ -4683,7 +4701,7 @@ fn apply_and_rollback_reach_the_worker_when_the_tables_stay_the_same() {
     // Apply writes the table that is already there: the interface has nothing
     // new to send, so only the refresh tells the worker.
     std::fs::write(curve_dir.join("proposal.json"), proposal).unwrap();
-    crate::calibration::fit_store::apply_proposal(&gpath, &car, "fuel_level").unwrap();
+    change_table(&gpath, &car, crate::calibration::fit_store::apply_proposal);
     assert_eq!(
         crate::garage::load(&gpath).unwrap()[0].lookup_tables,
         own().lookup_tables
@@ -4696,7 +4714,7 @@ fn apply_and_rollback_reach_the_worker_when_the_tables_stay_the_same() {
     );
 
     // Rollback restores the same table.
-    crate::calibration::fit_store::rollback_table(&gpath, &car, "fuel_level").unwrap();
+    change_table(&gpath, &car, crate::calibration::fit_store::rollback_table);
     assert_eq!(
         crate::garage::load(&gpath).unwrap()[0].lookup_tables,
         own().lookup_tables
@@ -4711,7 +4729,7 @@ fn apply_and_rollback_reach_the_worker_when_the_tables_stay_the_same() {
     // A stand-in for 012F that reads another value, added after the curve was
     // applied, is reported instead of being ignored silently.
     std::fs::write(curve_dir.join("proposal.json"), proposal).unwrap();
-    crate::calibration::fit_store::apply_proposal(&gpath, &car, "fuel_level").unwrap();
+    change_table(&gpath, &car, crate::calibration::fit_store::apply_proposal);
     worker.handle(Job::RefreshAppliedCurve);
     assert!(
         worker
@@ -4734,6 +4752,100 @@ fn apply_and_rollback_reach_the_worker_when_the_tables_stay_the_same() {
         .fuel_curve_not_in_effect(&car, "fuel_level")
         .expect("the stand-in is reported");
     assert_eq!(why.reason, "standIn");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_sensor_with_a_table_of_its_own_is_not_corrected_twice() {
+    use crate::calibration::store::{CurveConfig, SensorRef, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-cal-012f-own-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let gpath = dir.join("garage.json");
+    let base = crate::calibration::store::folder(&gpath);
+    let (cars, _) = crate::garage::parse(r#"{"cars":[{"id":"VAN1","name":"Van"}]}"#);
+    crate::garage::save(&gpath, &cars).unwrap();
+    let car = cars[0].id.clone();
+
+    let (mut worker, sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(base.clone()));
+    let key = caruspex_record::USER_KEY_BASE + 7;
+    // The owner's own fuel value, which goes through the table already.
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(caruspex_record::CustomPid {
+            key,
+            name: "Own fuel".into(),
+            request: "01 2F".into(),
+            equation: "INTERP(A*100/255:'fuel_level')".into(),
+            unit: "%".into(),
+            max_value: 100.0,
+            ..Default::default()
+        });
+    let config = CurveConfig {
+        name: "fuel_level".into(),
+        x: SensorRef {
+            pack: String::new(),
+            header: String::new(),
+            request: "01 2F".into(),
+            name: "Own fuel".into(),
+            unit: "%".into(),
+        },
+        output_unit: "%".into(),
+        monotonic: "increasing".into(),
+        ..CurveConfig::default()
+    };
+    save_curve(&base, &car, config).unwrap();
+
+    let values = |worker: &mut Worker, sink: &Collect| -> (f64, f64) {
+        let _ = sink.take();
+        worker.read_tiles();
+        let tile = Collect::live_rows(&sink.take());
+        worker.handle(Job::StartLive(vec![0x2F]));
+        let _ = sink.take();
+        for _ in 0..4 {
+            worker.poll_tick();
+        }
+        worker.send_waiting();
+        let live = Collect::live_rows(&sink.take());
+        worker.handle(Job::StopLive);
+        let of = |rows: &[serde_json::Value]| {
+            rows.iter()
+                .rev()
+                .find(|r| r["pid"] == 0x2F)
+                .and_then(|r| r["value"].as_f64())
+                .expect("012F row")
+        };
+        (of(&tile), of(&live))
+    };
+    let (raw, _) = values(&mut worker, &sink);
+    assert!(raw > 5.0, "demo fuel level {raw}");
+
+    std::fs::write(
+        crate::calibration::store::curve_dir(&base, &car, "fuel_level").join("proposal.json"),
+        r#"{"methodUsed":"reference_line","table":[[0,0],[100,50]],"curvePoints":[],"reliability":{},"visited":[],"sameUnit":true,"warnings":[],"observationCount":2}"#,
+    )
+    .unwrap();
+    // The table reaches the worker before the garage is saved.
+    let mut held = cars[0].clone();
+    crate::calibration::fit_store::apply_proposal(&gpath, &car, &mut held, "fuel_level").unwrap();
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: car.clone(),
+        lookup_tables: held.lookup_tables,
+        ..Default::default()
+    }));
+    assert_eq!(worker.calibrated_fuel.as_ref().map(|c| c.key), Some(key));
+    let (tile, live) = values(&mut worker, &sink);
+    for (what, value) in [("tile", tile), ("live", live)] {
+        assert!(
+            (value - raw / 2.0).abs() < 1.0,
+            "{what}: raw={raw} corrected={value}"
+        );
+    }
 
     let _ = std::fs::remove_dir_all(&dir);
 }
@@ -4935,6 +5047,45 @@ fn watching_a_curve_in_the_tab_is_no_background_reason() {
     worker.handle(Job::SyncCalibration);
     assert!(worker.background_reasons().is_empty());
     assert!(!worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_worker_finds_the_curves_where_the_calibration_tab_stores_them() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, folder, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-cal-folder-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let garage = dir.join("garage.json");
+    let config = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+            ..SensorRef::default()
+        },
+        output_unit: "gal".into(),
+        monotonic: "increasing".into(),
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        ..CurveConfig::default()
+    };
+    save_curve(&folder(&garage), "car-1", config).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    // As in lib.rs: both folders are next to the garage.
+    worker.keep_calibration_next_to(Some(super::writes::folder(&garage)));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-1".into(),
+        ..Default::default()
+    }));
+    assert!(worker.background_service_wanted());
 
     let _ = std::fs::remove_dir_all(&dir);
 }

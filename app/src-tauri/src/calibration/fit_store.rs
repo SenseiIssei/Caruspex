@@ -1,5 +1,10 @@
 //! Curve fitting orchestration, proposal storage, `TripEnded` trigger action,
-//! and safe apply/rollback of `lookupTables` in `garage.json`.
+//! and safe apply/rollback of the `lookupTables` of a car.
+//!
+//! The interface holds the garage and writes `garage.json`, a moment after a
+//! change. So the car comes from the interface here, and a new table goes back
+//! to it: written into the file from this side, either the table or a change
+//! that was not saved yet would be lost.
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -13,10 +18,10 @@ use caruspex_analysis::curve_fit::solver::Point;
 use serde::{Deserialize, Serialize};
 
 use crate::calibration::store::{
-    CurveConfig, Observation, ObservationKind, curve_dir, folder, list_curves, read_curve,
+    CurveConfig, Observation, ObservationKind, curve_configs, curve_dir, folder, read_curve,
     read_observations,
 };
-use crate::garage;
+use crate::garage::{self, GarageCar};
 use crate::settings::write_atomically;
 use crate::worker::triggers::{Source, TripEnded};
 
@@ -296,18 +301,29 @@ fn to_stored_proposal(res: &FitResult, obs_count: usize) -> StoredProposal {
     }
 }
 
+/// The car as `garage.json` has it, for the worker. A command gets the car
+/// from the interface instead.
+pub(crate) fn stored_car(garage_path: &Path, car_id: &str) -> Option<GarageCar> {
+    let cars = garage::load(garage_path).ok()?;
+    cars.into_iter().find(|c| c.id == car_id || c.vin == car_id)
+}
+
+/// Whether this curve was applied and not rolled back.
+fn was_applied(base: &Path, car_id: &str, curve_name: &str) -> bool {
+    previous_table_path(base, car_id, curve_name).exists()
+}
+
 /// Read the current fit status, active table, backup flag, and pending proposal.
 pub(crate) fn fit_state(
     garage_path: &Path,
     car_id: &str,
+    car: Option<&GarageCar>,
     curve_name: &str,
 ) -> Result<CurveFitStatus, String> {
     let base = folder(garage_path);
     let (cfg_opt, _) = read_curve(&base, car_id, curve_name);
     let cfg = cfg_opt.ok_or_else(|| format!("Curve '{curve_name}' not found."))?;
     let (observations, _) = read_observations(&base, car_id, curve_name);
-    let cars = garage::load(garage_path).unwrap_or_default();
-    let car = cars.iter().find(|c| c.id == car_id);
     let tank_litres = car.and_then(|c| c.tank_litres);
     let active_table = car.and_then(|c| c.lookup_tables.get(curve_name).cloned());
 
@@ -318,7 +334,7 @@ pub(crate) fn fit_state(
         .collect();
     let backup = read_previous_backup(&base, car_id, curve_name);
     let proposal = read_proposal(&base, car_id, curve_name);
-    let not_in_effect = stored_not_in_effect(garage_path, car_id, curve_name);
+    let not_in_effect = stored_not_in_effect(&base, car_id, car, curve_name);
 
     Ok(CurveFitStatus {
         fit: cfg.fit,
@@ -336,71 +352,45 @@ pub(crate) fn fit_state(
 /// of the car shows it. The worker adds the reasons that only it knows
 /// (calibration_fit_state in commands.rs).
 pub(crate) fn stored_not_in_effect(
-    garage_path: &Path,
+    base: &Path,
     car_id: &str,
+    car: Option<&GarageCar>,
     curve_name: &str,
 ) -> Option<FuelCurveNotInEffect> {
-    let base = folder(garage_path);
-    let (cfg, _) = read_curve(&base, car_id, curve_name);
-    let cfg = cfg?;
-    if !curve_dir(&base, car_id, curve_name)
-        .join("previous_table.json")
-        .exists()
-    {
+    if !is_applied_fuel_curve(base, car_id, car, curve_name) {
         return None;
     }
-    let cars = garage::load(garage_path).unwrap_or_default();
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id);
-    if !is_fuel_curve(&cfg, car) {
-        return None;
-    }
-    let table_there = car
-        .and_then(|c| c.lookup_tables.get(curve_name))
-        .is_some_and(|t| t.len() >= 2);
-    if !table_there {
+    let car = car?;
+    if !has_table(car, curve_name) {
         return Some(FuelCurveNotInEffect::new("noTable", ""));
     }
-    let used = applied_fuel_curve(garage_path, car_id)?;
+    let used = applied_fuel_curve(base, car_id, car)?;
     if used.name != curve_name {
         return Some(FuelCurveNotInEffect::new("otherCurve", used.name));
     }
-    let stand_in = conflicting_user_stand_in(garage_path, car_id, &used)?;
+    let stand_in = conflicting_user_stand_in(car, &used)?;
     Some(FuelCurveNotInEffect::new("standIn", stand_in))
 }
 
 /// Whether this curve is an applied fuel curve of the car: it was applied
 /// and not rolled back, and it corrects the fuel level 012F.
-pub(crate) fn is_applied_fuel_curve(garage_path: &Path, car_id: &str, curve_name: &str) -> bool {
-    let base = folder(garage_path);
-    let (cfg, _) = read_curve(&base, car_id, curve_name);
-    let Some(cfg) = cfg else {
-        return false;
-    };
-    if !curve_dir(&base, car_id, curve_name)
-        .join("previous_table.json")
-        .exists()
-    {
-        return false;
-    }
-    let cars = garage::load(garage_path).unwrap_or_default();
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id);
-    is_fuel_curve(&cfg, car)
-}
-
-/// The lookup tables stored for a car in `garage.json`.
-pub(crate) fn stored_lookup_tables(
-    garage_path: &Path,
+pub(crate) fn is_applied_fuel_curve(
+    base: &Path,
     car_id: &str,
-) -> Option<std::collections::BTreeMap<String, Vec<[f64; 2]>>> {
-    let cars = garage::load(garage_path).ok()?;
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id)?;
-    Some(car.lookup_tables.clone())
+    car: Option<&GarageCar>,
+    curve_name: &str,
+) -> bool {
+    was_applied(base, car_id, curve_name)
+        && read_curve(base, car_id, curve_name)
+            .0
+            .is_some_and(|cfg| is_fuel_curve(&cfg, car))
 }
 
 /// Run the pure-Rust solver on stored observations and persist `proposal.json`.
 pub(crate) fn calculate_now(
     garage_path: &Path,
     car_id: &str,
+    car: Option<&GarageCar>,
     curve_name: &str,
     method: Option<&str>,
 ) -> Result<CurveFitStatus, String> {
@@ -408,11 +398,7 @@ pub(crate) fn calculate_now(
     let (cfg_opt, _) = read_curve(&base, car_id, curve_name);
     let cfg = cfg_opt.ok_or_else(|| format!("Curve '{curve_name}' not found."))?;
     let (observations, _) = read_observations(&base, car_id, curve_name);
-    let cars = garage::load(garage_path).unwrap_or_default();
-    let tank_litres = cars
-        .iter()
-        .find(|c| c.id == car_id)
-        .and_then(|c| c.tank_litres);
+    let tank_litres = car.and_then(|c| c.tank_litres);
 
     let fit_method = match method {
         Some(m) if !m.is_empty() => {
@@ -431,7 +417,7 @@ pub(crate) fn calculate_now(
         .map_err(|e| format!("Cannot serialize proposal: {e}"))?;
     write_atomically(&proposal_path(&base, car_id, curve_name), json.as_bytes())?;
 
-    fit_state(garage_path, car_id, curve_name)
+    fit_state(garage_path, car_id, car, curve_name)
 }
 
 /// Key of the value that reads the standard fuel level 012F for an applied
@@ -461,7 +447,7 @@ fn is_standard_fuel_level(sensor: &crate::calibration::store::SensorRef) -> bool
 /// Whether the curve corrects the fuel level that 012F shows: its output is a
 /// percentage, and its sensor is the standard fuel level, the fuel source
 /// stored for the car, or the curve is the fuel level preset.
-fn is_fuel_curve(cfg: &CurveConfig, car: Option<&garage::GarageCar>) -> bool {
+fn is_fuel_curve(cfg: &CurveConfig, car: Option<&GarageCar>) -> bool {
     let out = cfg.output_unit.trim();
     if !out.is_empty() && out != "%" {
         return false;
@@ -479,35 +465,37 @@ fn is_fuel_curve(cfg: &CurveConfig, car: Option<&garage::GarageCar>) -> bool {
     })
 }
 
+fn has_table(car: &GarageCar, curve_name: &str) -> bool {
+    car.lookup_tables
+        .get(curve_name)
+        .is_some_and(|t| t.len() >= 2)
+}
+
 /// The applied fuel curve of a car, if one was applied and not rolled back
-/// and its table is still in `garage.json`.
-pub(crate) fn applied_fuel_curve(garage_path: &Path, car_id: &str) -> Option<AppliedFuelCurve> {
+/// and the car still has its table.
+pub(crate) fn applied_fuel_curve(
+    base: &Path,
+    car_id: &str,
+    car: &GarageCar,
+) -> Option<AppliedFuelCurve> {
     if car_id.is_empty() {
         return None;
     }
-    let base = folder(garage_path);
-    let cars = garage::load(garage_path).ok()?;
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id);
-    let (curves, _) = list_curves(&base, car_id);
-    let mut found: Vec<AppliedFuelCurve> = curves
+    curve_configs(base, car_id)
         .into_iter()
-        .filter(|c| is_fuel_curve(&c.config, car))
         .filter(|c| {
-            curve_dir(&base, car_id, &c.config.name)
-                .join("previous_table.json")
-                .exists()
+            is_fuel_curve(c, Some(car))
+                && was_applied(base, car_id, &c.name)
+                && has_table(car, &c.name)
         })
-        .filter(|c| {
-            car.and_then(|car| car.lookup_tables.get(&c.config.name))
-                .is_some_and(|t| t.len() >= 2)
+        .min_by(|a, b| {
+            let order = |c: &CurveConfig| c.name != "fuel_level";
+            order(a).cmp(&order(b)).then_with(|| a.name.cmp(&b.name))
         })
         .map(|c| AppliedFuelCurve {
-            name: c.config.name.clone(),
-            sensor: c.config.x.clone(),
+            name: c.name,
+            sensor: c.x,
         })
-        .collect();
-    found.sort_by_key(|c| c.name != "fuel_level");
-    found.into_iter().next()
 }
 
 /// Whether a stored stand-in reference (`pack|...` or `own|...`) reads the
@@ -541,12 +529,9 @@ fn stand_in_reads_sensor(value: &str, sensor: &crate::calibration::store::Sensor
 /// different value than the sensor of `curve`. Using the curve would replace
 /// what that stand-in shows, so applying is refused instead.
 pub(crate) fn conflicting_user_stand_in(
-    garage_path: &Path,
-    car_id: &str,
+    car: &GarageCar,
     curve: &AppliedFuelCurve,
 ) -> Option<String> {
-    let cars = garage::load(garage_path).ok()?;
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id)?;
     let own = car.own_values.as_ref()?;
     own.stand_ins
         .iter()
@@ -555,20 +540,16 @@ pub(crate) fn conflicting_user_stand_in(
 }
 
 /// Why applying `curve_name` to this car is refused, if it is.
-pub(crate) fn apply_refusal(garage_path: &Path, car_id: &str, curve_name: &str) -> Option<String> {
-    let base = folder(garage_path);
-    let (cfg, _) = read_curve(&base, car_id, curve_name);
-    let cfg = cfg?;
-    let cars = garage::load(garage_path).unwrap_or_default();
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id);
-    if !is_fuel_curve(&cfg, car) {
+fn apply_refusal(base: &Path, car_id: &str, car: &GarageCar, curve_name: &str) -> Option<String> {
+    let cfg = read_curve(base, car_id, curve_name).0?;
+    if !is_fuel_curve(&cfg, Some(car)) {
         return None;
     }
     let curve = AppliedFuelCurve {
-        name: cfg.name.clone(),
-        sensor: cfg.x.clone(),
+        name: cfg.name,
+        sensor: cfg.x,
     };
-    let value = conflicting_user_stand_in(garage_path, car_id, &curve)?;
+    let value = conflicting_user_stand_in(car, &curve)?;
     Some(format!(
         "This car has its own stand-in for the fuel level (012F), '{value}', which reads a different value than the sensor of this curve. Using the curve would replace what that stand-in shows. Remove that stand-in first, or change it to read the curve's sensor."
     ))
@@ -600,24 +581,21 @@ pub(crate) fn interpolate(points: &[[f64; 2]], x: f64) -> f64 {
     y0 + (x - x0) * (y1 - y0) / (x1 - x0)
 }
 
-/// Apply the current proposal to `garage.json` (`lookupTables[curve_name]`),
-/// saving a backup of any existing table for rollback.
+/// Makes the current proposal the table of the car
+/// (`lookupTables[curve_name]`), with a backup of any existing table for
+/// rollback. The interface takes the table over from `activeTable`.
 pub(crate) fn apply_proposal(
     garage_path: &Path,
     car_id: &str,
+    car: &mut GarageCar,
     curve_name: &str,
 ) -> Result<CurveFitStatus, String> {
     let base = folder(garage_path);
     let proposal = read_proposal(&base, car_id, curve_name)
         .ok_or_else(|| "No proposed curve to apply. Calculate a curve first.".to_string())?;
-    if let Some(why) = apply_refusal(garage_path, car_id, curve_name) {
+    if let Some(why) = apply_refusal(&base, car_id, car, curve_name) {
         return Err(why);
     }
-    let mut cars = garage::load(garage_path)?;
-    let car = cars
-        .iter_mut()
-        .find(|c| c.id == car_id)
-        .ok_or_else(|| format!("Car '{car_id}' not found in garage."))?;
 
     let existing = car.lookup_tables.get(curve_name).cloned();
     // Keep the copy of the table from before the first apply, unless the table
@@ -643,16 +621,16 @@ pub(crate) fn apply_proposal(
 
     car.lookup_tables
         .insert(curve_name.to_string(), proposal.table);
-    garage::save(garage_path, &cars)?;
     let _ = fs::remove_file(proposal_path(&base, car_id, curve_name));
 
-    fit_state(garage_path, car_id, curve_name)
+    fit_state(garage_path, car_id, Some(car), curve_name)
 }
 
-/// Discard the pending proposal without touching `garage.json`.
+/// Discard the pending proposal without touching the tables of the car.
 pub(crate) fn discard_proposal(
     garage_path: &Path,
     car_id: &str,
+    car: Option<&GarageCar>,
     curve_name: &str,
 ) -> Result<CurveFitStatus, String> {
     let base = folder(garage_path);
@@ -660,61 +638,54 @@ pub(crate) fn discard_proposal(
     if path.exists() {
         fs::remove_file(&path).map_err(|e| format!("Cannot remove proposal: {e}"))?;
     }
-    fit_state(garage_path, car_id, curve_name)
+    fit_state(garage_path, car_id, car, curve_name)
 }
 
 /// Restore the table backed up before the last apply (or remove it if none
-/// existed previously).
+/// existed previously). The interface takes it over from `activeTable`.
 pub(crate) fn rollback_table(
     garage_path: &Path,
     car_id: &str,
+    car: &mut GarageCar,
     curve_name: &str,
 ) -> Result<CurveFitStatus, String> {
     let base = folder(garage_path);
     let backup = read_previous_backup(&base, car_id, curve_name)
         .ok_or_else(|| "No previous table backup to restore.".to_string())?;
-    let mut cars = garage::load(garage_path)?;
-    let car = cars
-        .iter_mut()
-        .find(|c| c.id == car_id)
-        .ok_or_else(|| format!("Car '{car_id}' not found in garage."))?;
-
     if backup.had_table {
         car.lookup_tables
             .insert(curve_name.to_string(), backup.points);
     } else {
         car.lookup_tables.remove(curve_name);
     }
-    garage::save(garage_path, &cars)?;
     let _ = fs::remove_file(previous_table_path(&base, car_id, curve_name));
 
-    fit_state(garage_path, car_id, curve_name)
+    fit_state(garage_path, car_id, Some(car), curve_name)
 }
 
-/// `TripEnded` subscriber action registered in `worker::triggers::registered_actions`.
-/// Runs on a background thread; skips demo and replay connections.
-pub(crate) fn on_trip_ended(
-    ended: &TripEnded,
-    trigger_folder: Option<&Path>,
-) -> Result<(), String> {
-    if ended.source != Source::Vehicle {
-        return Ok(());
-    }
-    let Some(data_dir) = trigger_folder else {
+/// Whether a trip has a curve to calculate at its end: one of a real car in
+/// the garage, with a curve that has this switched on.
+pub(crate) fn wants_fit(ended: &TripEnded, base: &Path) -> bool {
+    ended.source == Source::Vehicle
+        && !ended.car.is_empty()
+        && curve_configs(base, &ended.car).iter().any(|c| c.fit)
+}
+
+/// The action registered in `worker::triggers` for the end of a trip. Runs on
+/// a background thread.
+pub(crate) fn on_trip_ended(car_id: &str, base: &Path) -> Result<(), String> {
+    let garage_path = base.with_file_name("garage.json");
+    let cars = garage::load(&garage_path)?;
+    // Removed from the garage in the meantime.
+    let Some(car) = cars.iter().find(|c| c.id == car_id || c.vin == car_id) else {
         return Ok(());
     };
-    let garage_path = data_dir.join("garage.json");
-    if !garage_path.exists() {
-        return Ok(());
-    }
-    let base = folder(&garage_path);
-    let (curves, _) = list_curves(&base, &ended.car);
-    for curve in curves {
-        if !curve.config.fit {
+    for curve in curve_configs(base, car_id) {
+        if !curve.fit {
             continue;
         }
         // Best-effort per curve: insufficient data is expected on early trips.
-        let _ = calculate_now(&garage_path, &ended.car, &curve.config.name, None);
+        let _ = calculate_now(&garage_path, car_id, Some(car), &curve.name, None);
     }
     Ok(())
 }
@@ -741,13 +712,10 @@ mod tests {
             fuel_curve("fuel_level", "obdb-ford", "2216C1", "C410F1"),
         )
         .unwrap();
-        assert!(stored_not_in_effect(&gpath, &car, "fuel_level").is_none());
+        assert!(not_in_effect(&gpath, &car, "fuel_level").is_none());
         write_proposal(&base, &car, "fuel_level");
-        apply_proposal(&gpath, &car, "fuel_level").unwrap();
-        assert_eq!(
-            fit_state(&gpath, &car, "fuel_level").unwrap().not_in_effect,
-            None
-        );
+        apply(&gpath, &car, "fuel_level").unwrap();
+        assert_eq!(state(&gpath, &car, "fuel_level").not_in_effect, None);
 
         let tables = garage::load(&gpath).unwrap()[0].lookup_tables.clone();
         // The owner adds a stand-in for 012F that reads another value.
@@ -756,8 +724,7 @@ mod tests {
         );
         cars[0].lookup_tables = tables.clone();
         garage::save(&gpath, &cars).unwrap();
-        let why = fit_state(&gpath, &car, "fuel_level")
-            .unwrap()
+        let why = state(&gpath, &car, "fuel_level")
             .not_in_effect
             .expect("reported");
         assert_eq!(why.reason, "standIn");
@@ -769,19 +736,63 @@ mod tests {
         );
         cars[0].lookup_tables = tables.clone();
         garage::save(&gpath, &cars).unwrap();
-        assert_eq!(stored_not_in_effect(&gpath, &car, "fuel_level"), None);
+        assert_eq!(not_in_effect(&gpath, &car, "fuel_level"), None);
 
         // The table removed from the Garage while the curve counts as applied.
         cars[0].lookup_tables.remove("fuel_level");
         garage::save(&gpath, &cars).unwrap();
         assert_eq!(
-            stored_not_in_effect(&gpath, &car, "fuel_level").map(|w| w.reason),
+            not_in_effect(&gpath, &car, "fuel_level").map(|w| w.reason),
             Some("noTable".to_string())
         );
 
-        rollback_table(&gpath, &car, "fuel_level").unwrap();
-        assert_eq!(stored_not_in_effect(&gpath, &car, "fuel_level"), None);
+        rollback(&gpath, &car, "fuel_level").unwrap();
+        assert_eq!(not_in_effect(&gpath, &car, "fuel_level"), None);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    /// What the interface does with a new table: it takes it into its garage,
+    /// which is saved a moment later.
+    fn changed(
+        gpath: &Path,
+        car_id: &str,
+        change: impl FnOnce(&mut GarageCar) -> Result<CurveFitStatus, String>,
+    ) -> Result<CurveFitStatus, String> {
+        let mut cars = garage::load(gpath)?;
+        let at = cars.iter().position(|c| c.id == car_id).expect("car");
+        let before = cars[at].lookup_tables.clone();
+        let status = change(&mut cars[at])?;
+        assert_eq!(
+            garage::load(gpath)?[at].lookup_tables,
+            before,
+            "only the interface writes garage.json"
+        );
+        garage::save(gpath, &cars)?;
+        Ok(status)
+    }
+
+    fn apply(gpath: &Path, car: &str, curve: &str) -> Result<CurveFitStatus, String> {
+        changed(gpath, car, |c| apply_proposal(gpath, car, c, curve))
+    }
+
+    fn rollback(gpath: &Path, car: &str, curve: &str) -> Result<CurveFitStatus, String> {
+        changed(gpath, car, |c| rollback_table(gpath, car, c, curve))
+    }
+
+    fn state(gpath: &Path, car: &str, curve: &str) -> CurveFitStatus {
+        fit_state(gpath, car, stored_car(gpath, car).as_ref(), curve).unwrap()
+    }
+
+    fn calculate(gpath: &Path, car: &str, curve: &str, method: Option<&str>) -> CurveFitStatus {
+        calculate_now(gpath, car, stored_car(gpath, car).as_ref(), curve, method).unwrap()
+    }
+
+    fn applied(gpath: &Path, car: &str) -> Option<AppliedFuelCurve> {
+        applied_fuel_curve(&folder(gpath), car, &stored_car(gpath, car)?)
+    }
+
+    fn not_in_effect(gpath: &Path, car: &str, curve: &str) -> Option<FuelCurveNotInEffect> {
+        stored_not_in_effect(&folder(gpath), car, stored_car(gpath, car).as_ref(), curve)
     }
 
     struct EmptyVals;
@@ -888,13 +899,13 @@ mod tests {
         }
 
         // Calculate proposal
-        let st = calculate_now(&gpath, car_id, "fuel_level", None).unwrap();
+        let st = calculate(&gpath, car_id, "fuel_level", None);
         let prop = st.proposal.expect("proposal must exist");
         assert_eq!(prop.table.first(), Some(&[0.0, 0.0]));
         assert_eq!(prop.table.last(), Some(&[100.0, 100.0]));
 
         // Apply proposal and verify INTERP evaluates below, inside, and above [0, 95]
-        let st2 = apply_proposal(&gpath, car_id, "fuel_level").unwrap();
+        let st2 = apply(&gpath, car_id, "fuel_level").unwrap();
         assert!(st2.proposal.is_none());
         assert!(st2.has_previous_table);
         assert!(st2.previous_had_table);
@@ -929,36 +940,33 @@ mod tests {
         assert!((v100 - 100.0).abs() < 1e-3, "v100={v100}");
 
         // Applying a second proposal keeps the copy of the hand-entered table
-        calculate_now(&gpath, car_id, "fuel_level", Some("integrated_rate")).unwrap();
-        let st_again = apply_proposal(&gpath, car_id, "fuel_level").unwrap();
+        calculate(&gpath, car_id, "fuel_level", Some("integrated_rate"));
+        let st_again = apply(&gpath, car_id, "fuel_level").unwrap();
         assert!(st_again.has_previous_table);
         assert!(st_again.previous_had_table);
 
         // Rollback restores the exact hand-entered table [[0,0],[100,100]]
-        let st3 = rollback_table(&gpath, car_id, "fuel_level").unwrap();
+        let st3 = rollback(&gpath, car_id, "fuel_level").unwrap();
         assert!(!st3.has_previous_table);
         assert_eq!(st3.active_table, Some(vec![[0.0, 0.0], [100.0, 100.0]]));
 
-        // TripEnded ignores demo connections
-        let demo_trip = TripEnded {
-            car: car_id.to_string(),
+        // At the end of a trip the curve is calculated for a real car only.
+        let trip = |car: &str, source: Source| TripEnded {
+            car: car.to_string(),
             trip: 1,
-            source: Source::Demo,
-            reason: "userClosed",
+            source,
+            reason: "closedByUser",
             at_ms: 1000,
         };
-        on_trip_ended(&demo_trip, Some(&dir)).unwrap();
+        assert!(!wants_fit(&trip(car_id, Source::Demo), &base));
+        assert!(!wants_fit(&trip(car_id, Source::Replay), &base));
+        assert!(!wants_fit(&trip("", Source::Vehicle), &base));
+        assert!(!wants_fit(&trip("car-other", Source::Vehicle), &base));
+        assert!(wants_fit(&trip(car_id, Source::Vehicle), &base));
         assert!(read_proposal(&base, car_id, "fuel_level").is_none());
-
-        // TripEnded calculates for real vehicle when fit == true
-        let real_trip = TripEnded {
-            car: car_id.to_string(),
-            trip: 2,
-            source: Source::Vehicle,
-            reason: "userClosed",
-            at_ms: 2000,
-        };
-        on_trip_ended(&real_trip, Some(&dir)).unwrap();
+        on_trip_ended("car-other", &base).unwrap();
+        assert!(read_proposal(&base, car_id, "fuel_level").is_none());
+        on_trip_ended(car_id, &base).unwrap();
         assert!(read_proposal(&base, car_id, "fuel_level").is_some());
 
         let _ = fs::remove_dir_all(&dir);
@@ -1015,16 +1023,16 @@ mod tests {
         let car = cars[0].id.clone();
         let base = folder(&gpath);
         save_curve(&base, &car, fuel_curve("fuel_level", "", "012F", "")).unwrap();
-        assert!(applied_fuel_curve(&gpath, &car).is_none());
+        assert!(applied(&gpath, &car).is_none());
 
         write_proposal(&base, &car, "fuel_level");
-        apply_proposal(&gpath, &car, "fuel_level").unwrap();
-        let applied = applied_fuel_curve(&gpath, &car).expect("applied");
-        assert_eq!(applied.name, "fuel_level");
-        assert_eq!(applied.sensor.request, "012F");
+        apply(&gpath, &car, "fuel_level").unwrap();
+        let curve = applied(&gpath, &car).expect("applied");
+        assert_eq!(curve.name, "fuel_level");
+        assert_eq!(curve.sensor.request, "012F");
 
-        rollback_table(&gpath, &car, "fuel_level").unwrap();
-        assert!(applied_fuel_curve(&gpath, &car).is_none());
+        rollback(&gpath, &car, "fuel_level").unwrap();
+        assert!(applied(&gpath, &car).is_none());
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -1038,8 +1046,8 @@ mod tests {
         let base = folder(&gpath);
         save_curve(&base, &car, fuel_curve("battery_soc", "", "0142", "")).unwrap();
         write_proposal(&base, &car, "battery_soc");
-        apply_proposal(&gpath, &car, "battery_soc").unwrap();
-        assert!(applied_fuel_curve(&gpath, &car).is_none());
+        apply(&gpath, &car, "battery_soc").unwrap();
+        assert!(applied(&gpath, &car).is_none());
         let _ = fs::remove_dir_all(&dir);
     }
 
@@ -1060,10 +1068,10 @@ mod tests {
         )
         .unwrap();
         write_proposal(&base, &car, "fuel_level");
-        let err = apply_proposal(&gpath, &car, "fuel_level").unwrap_err();
+        let err = apply(&gpath, &car, "fuel_level").unwrap_err();
         assert!(err.contains("stand-in for the fuel level"), "{err}");
         // Nothing was written.
-        assert!(applied_fuel_curve(&gpath, &car).is_none());
+        assert!(applied(&gpath, &car).is_none());
         assert!(read_proposal(&base, &car, "fuel_level").is_some());
         let loaded = garage::load(&gpath).unwrap();
         assert!(!loaded[0].lookup_tables.contains_key("fuel_level"));
@@ -1080,8 +1088,8 @@ mod tests {
             fuel_curve("fuel_level", "obdb-ford", "2216C1", "C410F1"),
         )
         .unwrap();
-        apply_proposal(&gpath, &car, "fuel_level").unwrap();
-        assert!(applied_fuel_curve(&gpath, &car).is_some());
+        apply(&gpath, &car, "fuel_level").unwrap();
+        assert!(applied(&gpath, &car).is_some());
         let _ = fs::remove_dir_all(&dir);
     }
 

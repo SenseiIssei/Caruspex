@@ -179,22 +179,33 @@ impl Worker {
     /// read through it, when there is such a curve.
     fn calibrated_fuel_for(
         &self,
-        car_id: &str,
+        own: &OwnValues,
     ) -> (
         Option<CalibratedFuel>,
         Option<(String, crate::calibration::fit_store::FuelCurveNotInEffect)>,
     ) {
         use crate::calibration::fit_store::FuelCurveNotInEffect as Why;
-        let Some((_, garage_path)) = self.calibration_paths() else {
+        let Some((base, garage_path)) = self.calibration_paths() else {
             return (None, None);
         };
-        let Some(curve) = crate::calibration::fit_store::applied_fuel_curve(&garage_path, car_id)
+        // Most cars have no curve: the garage is not read for them.
+        if !crate::calibration::store::has_curves(&base, &own.car) {
+            return (None, None);
+        }
+        let Some(mut car) = crate::calibration::fit_store::stored_car(&garage_path, &own.car)
+        else {
+            return (None, None);
+        };
+        // The interface saves the garage a moment after it has sent a new
+        // table, so the file may still have the old ones.
+        car.lookup_tables.clone_from(&own.lookup_tables);
+        let Some(curve) = crate::calibration::fit_store::applied_fuel_curve(&base, &own.car, &car)
         else {
             return (None, None);
         };
         let name = curve.name.clone();
         if let Some(stand_in) =
-            crate::calibration::fit_store::conflicting_user_stand_in(&garage_path, car_id, &curve)
+            crate::calibration::fit_store::conflicting_user_stand_in(&car, &curve)
         {
             return (None, Some((name, Why::new("standIn", stand_in))));
         }
@@ -253,7 +264,7 @@ impl Worker {
     /// Puts the applied fuel curve in place of the 012F stand-in the
     /// interface sent, if there is one.
     fn apply_calibrated_fuel(&mut self, own: &mut OwnValues) {
-        let (calibrated, not_in_effect) = self.calibrated_fuel_for(&own.car);
+        let (calibrated, not_in_effect) = self.calibrated_fuel_for(own);
         self.fuel_curve_check = not_in_effect
             .map(|(curve, why)| (own.car.clone(), curve, why))
             .or_else(|| {
@@ -279,13 +290,17 @@ impl Worker {
         self.calibrated_fuel = calibrated;
     }
 
-    /// The sensor reading of 012F through the applied fuel curve, as the
-    /// share of the full tank the table gives.
-    fn calibrated_fuel_value(&self, s: &StandIn, value: f64) -> f64 {
+    /// What a stand-in reads. For 012F through the applied fuel curve it is
+    /// the share of the full tank the table gives. The curve was measured with
+    /// the raw sensor, so a sensor whose own equation has a table already
+    /// (`INTERP`) goes in without that one, or it would be corrected twice.
+    fn stand_in_value(&self, s: &StandIn, reading: &CustomReading) -> f64 {
+        let value = reading.value.value;
         match &self.calibrated_fuel {
             Some(c) if s.pid == 0x2F && s.key == c.key => {
                 self.lookup_tables.points(&c.table).map_or(value, |points| {
-                    crate::calibration::fit_store::interpolate(points, value)
+                    let raw = reading.uncalibrated.unwrap_or(value);
+                    crate::calibration::fit_store::interpolate(points, raw)
                 })
             }
             _ => value,
@@ -390,20 +405,13 @@ impl Worker {
         self.report_fuel_curve_use();
     }
 
-    /// A calibration curve was applied or rolled back. The interface sends
-    /// the own values again only when they changed, so an apply or rollback
-    /// that leaves the lookup tables as they were would otherwise not reach
-    /// the worker. Reads the own values as the interface sent them, with the
-    /// lookup tables stored for the car now.
+    /// A calibration curve was applied or rolled back, or the garage was
+    /// saved. The interface sends the own values again only when they
+    /// changed, so an apply or rollback that leaves the lookup tables as they
+    /// were would otherwise not reach the worker, and neither would a
+    /// stand-in, which is only looked up in the saved garage.
     pub(super) fn refresh_applied_curve(&mut self) {
-        let mut own = self.own_from_interface.clone();
-        if let Some((_, garage_path)) = self.calibration_paths()
-            && let Some(tables) =
-                crate::calibration::fit_store::stored_lookup_tables(&garage_path, &own.car)
-        {
-            own.lookup_tables = tables;
-        }
-        self.set_own_values(own);
+        self.set_own_values(self.own_from_interface.clone());
     }
 
     /// Notes whether the applied fuel curve of the car feeds 012F, for the
@@ -648,8 +656,7 @@ impl Worker {
             };
             let own = readings[at]
                 .ok
-                .then_some(readings[at].value.value)
-                .map(|v| self.calibrated_fuel_value(&s, v));
+                .then(|| self.stand_in_value(&s, &readings[at]));
             let value = match own.and_then(|v| s.as_standard(v)) {
                 None if self.supported.contains(&s.pid) => {
                     self.uncalibrated.remove(&s.pid);
@@ -697,7 +704,7 @@ impl Worker {
         let own = self.stand_in_for(pid).cloned().and_then(|s| {
             let (_, readings, _) = self.ask_custom(&[s.key]);
             let reading = readings.first().filter(|r| r.ok)?;
-            s.as_standard(self.calibrated_fuel_value(&s, reading.value.value))
+            s.as_standard(self.stand_in_value(&s, reading))
         });
         let has = self.supported.is_empty() || self.supported.contains(&pid);
         let value = match own {

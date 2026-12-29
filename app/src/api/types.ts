@@ -2110,6 +2110,9 @@ export interface CalibrationProposal {
   observationCount: number;
 }
 
+/** What the calibration needs to know of a car in the garage. */
+export type CalibrationCar = Pick<GarageCar, "id" | "vin" | "tankLitres" | "fuelSource" | "lookupTables" | "ownValues">;
+
 export interface CalibrationFitStatus {
   fit: boolean;
   availableMethods: string[];

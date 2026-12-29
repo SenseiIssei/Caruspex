@@ -842,6 +842,10 @@ pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> R
     crate::worker::only_cars(&state.config_dir, |id| {
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
+    // An applied fuel curve depends on the stand-ins in the saved garage.
+    if crate::calibration::store::folder(&state.garage_path).is_dir() {
+        state.worker.send(Job::RefreshAppliedCurve);
+    }
     Ok(())
 }
 
@@ -2766,15 +2770,21 @@ pub(crate) fn calibration_set_fit(
 pub(crate) fn calibration_fit_state(
     state: State<'_, AppState>,
     car_id: String,
+    car: Option<GarageCar>,
     curve_name: String,
 ) -> Result<crate::calibration::fit_store::CurveFitStatus> {
-    let mut status =
-        crate::calibration::fit_store::fit_state(&state.garage_path, &car_id, &curve_name)?;
+    let mut status = crate::calibration::fit_store::fit_state(
+        &state.garage_path,
+        &car_id,
+        car.as_ref(),
+        &curve_name,
+    )?;
     // Reasons that only the worker knows, such as a sensor it cannot read.
     if status.not_in_effect.is_none()
         && crate::calibration::fit_store::is_applied_fuel_curve(
-            &state.garage_path,
+            &crate::calibration::store::folder(&state.garage_path),
             &car_id,
+            car.as_ref(),
             &curve_name,
         )
         && let Some(why) = state
@@ -2791,12 +2801,14 @@ pub(crate) fn calibration_fit_state(
 pub(crate) fn calibration_calculate_now(
     state: State<'_, AppState>,
     car_id: String,
+    car: Option<GarageCar>,
     curve_name: String,
     method: Option<String>,
 ) -> Result<crate::calibration::fit_store::CurveFitStatus> {
     crate::calibration::fit_store::calculate_now(
         &state.garage_path,
         &car_id,
+        car.as_ref(),
         &curve_name,
         method.as_deref(),
     )
@@ -2806,10 +2818,15 @@ pub(crate) fn calibration_calculate_now(
 pub(crate) fn calibration_apply_proposal(
     state: State<'_, AppState>,
     car_id: String,
+    mut car: GarageCar,
     curve_name: String,
 ) -> Result<crate::calibration::fit_store::CurveFitStatus> {
-    let status =
-        crate::calibration::fit_store::apply_proposal(&state.garage_path, &car_id, &curve_name)?;
+    let status = crate::calibration::fit_store::apply_proposal(
+        &state.garage_path,
+        &car_id,
+        &mut car,
+        &curve_name,
+    )?;
     // The interface sends the own values again only when they changed, which
     // an apply or rollback that leaves the lookup tables as they were does not.
     state.worker.send(crate::worker::Job::RefreshAppliedCurve);
@@ -2820,19 +2837,30 @@ pub(crate) fn calibration_apply_proposal(
 pub(crate) fn calibration_discard_proposal(
     state: State<'_, AppState>,
     car_id: String,
+    car: Option<GarageCar>,
     curve_name: String,
 ) -> Result<crate::calibration::fit_store::CurveFitStatus> {
-    crate::calibration::fit_store::discard_proposal(&state.garage_path, &car_id, &curve_name)
+    crate::calibration::fit_store::discard_proposal(
+        &state.garage_path,
+        &car_id,
+        car.as_ref(),
+        &curve_name,
+    )
 }
 
 #[tauri::command]
 pub(crate) fn calibration_rollback_table(
     state: State<'_, AppState>,
     car_id: String,
+    mut car: GarageCar,
     curve_name: String,
 ) -> Result<crate::calibration::fit_store::CurveFitStatus> {
-    let status =
-        crate::calibration::fit_store::rollback_table(&state.garage_path, &car_id, &curve_name)?;
+    let status = crate::calibration::fit_store::rollback_table(
+        &state.garage_path,
+        &car_id,
+        &mut car,
+        &curve_name,
+    )?;
     // The interface sends the own values again only when they changed, which
     // an apply or rollback that leaves the lookup tables as they were does not.
     state.worker.send(crate::worker::Job::RefreshAppliedCurve);

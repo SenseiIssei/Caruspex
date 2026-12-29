@@ -101,6 +101,8 @@ function printHtml(html: string): void {
 const sentReports: ProblemReports["sent"] = [];
 
 const calCurves = new Map<string, Map<string, CalibrationCurveConfig>>();
+// The table a curve had before one was applied.
+const calBackups = new Map<string, [number, number][] | null>();
 const calObs = new Map<string, CalibrationObservation[]>();
 let calStepSession: CalibrationStepSession | null = null;
 let calSeq = 1;
@@ -369,27 +371,29 @@ export const appHandlers: PartialHandlers = {
     byCar.set(curveName, next);
     return next;
   },
-  calibration_fit_state: ({ carId, curveName }) => {
+  calibration_fit_state: ({ carId, car, curveName }) => {
     const cur = calCurves.get(carId)?.get(curveName);
+    const backup = calBackups.get(carId + "|" + curveName);
     return {
       fit: Boolean(cur?.fit),
       availableMethods: ["integrated_rate", "reference_line"],
-      activeTable: null,
-      hasPreviousTable: false,
-      previousHadTable: false,
+      activeTable: car?.lookupTables?.[curveName] ?? null,
+      hasPreviousTable: backup !== undefined,
+      previousHadTable: Boolean(backup),
       proposal: null,
       lastError: null,
     };
   },
-  calibration_calculate_now: ({ carId, curveName }) => {
+  calibration_calculate_now: ({ carId, car, curveName }) => {
     const cur = calCurves.get(carId)?.get(curveName);
+    const backup = calBackups.get(carId + "|" + curveName);
     const table: [number, number][] = [[0, 0], [50, 35], [95, 95], [100, 100]];
     return {
       fit: Boolean(cur?.fit),
       availableMethods: ["integrated_rate", "reference_line"],
-      activeTable: null,
-      hasPreviousTable: false,
-      previousHadTable: false,
+      activeTable: car?.lookupTables?.[curveName] ?? null,
+      hasPreviousTable: backup !== undefined,
+      previousHadTable: Boolean(backup),
       proposal: {
         methodUsed: "integrated_rate",
         table,
@@ -426,33 +430,41 @@ export const appHandlers: PartialHandlers = {
       lastError: null,
     };
   },
-  calibration_apply_proposal: ({ carId, curveName }) => ({
+  calibration_apply_proposal: ({ carId, car, curveName }) => {
+    const before = car.lookupTables?.[curveName] ?? null;
+    calBackups.set(carId + "|" + curveName, before);
+    return {
+      fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
+      availableMethods: ["integrated_rate"],
+      activeTable: [[0, 0], [50, 35], [95, 95], [100, 100]],
+      hasPreviousTable: true,
+      previousHadTable: Boolean(before),
+      proposal: null,
+      lastError: null,
+    };
+  },
+  calibration_discard_proposal: ({ carId, car, curveName }) => ({
     fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
     availableMethods: ["integrated_rate"],
-    activeTable: [[0, 0], [50, 35], [95, 95], [100, 100]],
-    hasPreviousTable: true,
-    previousHadTable: false,
+    activeTable: car?.lookupTables?.[curveName] ?? null,
+    hasPreviousTable: calBackups.has(carId + "|" + curveName),
+    previousHadTable: Boolean(calBackups.get(carId + "|" + curveName)),
     proposal: null,
     lastError: null,
   }),
-  calibration_discard_proposal: ({ carId, curveName }) => ({
-    fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
-    availableMethods: ["integrated_rate"],
-    activeTable: null,
-    hasPreviousTable: false,
-    previousHadTable: false,
-    proposal: null,
-    lastError: null,
-  }),
-  calibration_rollback_table: ({ carId, curveName }) => ({
-    fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
-    availableMethods: ["integrated_rate"],
-    activeTable: null,
-    hasPreviousTable: false,
-    previousHadTable: false,
-    proposal: null,
-    lastError: null,
-  }),
+  calibration_rollback_table: ({ carId, curveName }) => {
+    const before = calBackups.get(carId + "|" + curveName) ?? null;
+    calBackups.delete(carId + "|" + curveName);
+    return {
+      fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
+      availableMethods: ["integrated_rate"],
+      activeTable: before,
+      hasPreviousTable: false,
+      previousHadTable: false,
+      proposal: null,
+      lastError: null,
+    };
+  },
   calibration_record_anchor: ({ carId, curveName, yObs }) => {
     const obs: CalibrationObservation = {
       id: "anc-" + calSeq++,

@@ -515,6 +515,26 @@ pub(crate) fn read_curve_from_dir(dir: &Path) -> (Option<CurveConfig>, Vec<Strin
     }
 }
 
+/// Whether anything was ever stored for this car.
+pub(crate) fn has_curves(base: &Path, car: &str) -> bool {
+    !car.is_empty() && base.join(car_folder(car)).is_dir()
+}
+
+/// The settings of all curves of a car, without their observations. Those can
+/// be megabytes, and the worker asks for this with every change of the values
+/// of a car.
+pub(crate) fn curve_configs(base: &Path, car: &str) -> Vec<CurveConfig> {
+    let Ok(entries) = fs::read_dir(base.join(car_folder(car))) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.is_dir())
+        .filter_map(|path| read_curve_from_dir(&path).0)
+        .collect()
+}
+
 /// Reads all valid curves of a car, returning summaries and any folder-level
 /// warnings for damaged `curve.json` files.
 pub(crate) fn list_curves(base: &Path, car: &str) -> (Vec<CurveSummary>, Vec<String>) {

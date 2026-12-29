@@ -378,12 +378,6 @@ pub(crate) fn spawn_with_user_pids(
     worker
         .kept
         .keep_in(user_pids_path.as_deref().and_then(std::path::Path::parent));
-    worker.runner.keep_in(
-        user_pids_path
-            .as_deref()
-            .and_then(std::path::Path::parent)
-            .map(|p| p.to_path_buf()),
-    );
     worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     start(worker)
@@ -564,7 +558,7 @@ pub struct Worker {
     triggers: triggers::Triggers,
     /// Trips derived from the lifecycle events.
     trips: triggers::Trips,
-    /// Pending trigger actions, kept on disk.
+    /// What is to be done when a trip has ended.
     runner: triggers::Runner,
     /// TripEnded events already handed to the runner, for the tests.
     #[cfg(test)]
@@ -933,11 +927,11 @@ impl Worker {
         ));
     }
     fn keep_calibration_next_to(&mut self, writes: Option<PathBuf>) {
-        let dir = writes
-            .as_deref()
-            .and_then(std::path::Path::parent)
-            .map(crate::calibration::store::folder);
+        // The same folder the commands of the calibration tab use.
+        let dir = writes.as_deref().map(crate::calibration::store::folder);
         self.calibration.borrow_mut().keep_in(dir);
+        let dir = self.calibration.borrow().folder().map(PathBuf::from);
+        self.runner.keep_in(dir);
     }
 
     /// Passes live readings (using pre-INTERP raw values when available) to
@@ -1104,6 +1098,7 @@ impl Worker {
             self.keep_screen_on(self.measuring());
         }
         self.shutdown();
+        self.end_trip_at_exit();
     }
 
     /// Values come in one after another: live values, driving mode, own
