@@ -134,7 +134,7 @@
  "c-truck24-133": "Tekanan oli saat idle terlalu rendah: %1 kPa",
  "c-truck24-134": "Suhu oli %1 °C",
  "c-truck24-135": "Oli terlalu panas: %1 °C",
- "c-truck24-136": "Rata-rata %1 km per jam mesin, termasuk berhenti dan idle. Angkutan jarak jauh biasanya 45 sampai 60, distribusi 25 sampai 40, bus kota 15 sampai 20.",
+ "c-truck24-136": "Rata-rata %1 km per jam mesin, termasuk berhenti dan idle. Angkutan jarak jauh biasanya 45 sampai 60 km, distribusi 25 sampai 40 km, bus kota 15 sampai 20 km.",
  "c-truck24-137": "Rata-rata %1 km per jam mesin. Tidak ada truk yang bisa mencapai itu kalau berhenti dan idle ikut dihitung; yang biasa 20 sampai 60 km/h. Kemungkinan unit kontrol mesin atau mesinnya diganti.",
  "c-truck24-138": "Rata-rata hanya %1 km per jam mesin. Itu cocok untuk kerja saat diam, misalnya dengan crane, pompa, atau bak sampah, tapi juga cocok dengan odometer yang diputar mundur.",
  "c-truck24-139": "Hanya %1 yang menyimpan VIN; perbandingan antar unit kontrol tidak bisa dilakukan.",

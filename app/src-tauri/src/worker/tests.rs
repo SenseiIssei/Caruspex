@@ -603,6 +603,50 @@ fn items(row: &Value) -> Vec<String> {
         .collect()
 }
 
+/// The sentences of the checks name the units of the pages, and nothing
+/// metric stays between them.
+#[test]
+fn the_checks_speak_in_miles() {
+    use caruspex_i18n::{Language, Units, with_language, with_units};
+    fn sentences(value: &Value, out: &mut Vec<String>) {
+        match value {
+            Value::String(s) => out.push(s.clone()),
+            Value::Array(list) => list.iter().for_each(|v| sentences(v, out)),
+            Value::Object(map) => map.values().for_each(|v| sentences(v, out)),
+            _ => {}
+        }
+    }
+    let read = |units| {
+        with_language(Language::English, || {
+            with_units(units, || {
+                let (mut worker, sink) = demo_worker();
+                worker.used_car_live_seconds = 1;
+                sink.take();
+                worker.handle(Job::HealthCheck(1));
+                worker.handle(Job::UsedCarCheck(String::new()));
+                let events = sink.take();
+                let mut out = Vec::new();
+                for event in ["health_result", "used_car_result"] {
+                    sentences(&Collect::named(&events, event)[0]["row"], &mut out);
+                }
+                out
+            })
+        })
+    };
+    let named = |texts: &[String], unit: &str| texts.iter().any(|t| t.contains(unit));
+    let metric = read(Units::Metric);
+    assert!(
+        named(&metric, " km,") && !named(&metric, " mi,"),
+        "{metric:?}"
+    );
+    let us = read(Units::Us);
+    assert!(named(&us, " mi,") && named(&us, " mph "), "{us:?}");
+    // The drive patterns name both: "50 to 90 km/h (30 to 55 mph)".
+    for text in us.iter().filter(|t| !t.contains(" mph)")) {
+        assert!(!text.contains(" km"), "{text}");
+    }
+}
+
 #[test]
 fn used_car_check_on_the_demo_car() {
     let (mut worker, sink) = demo_worker();
