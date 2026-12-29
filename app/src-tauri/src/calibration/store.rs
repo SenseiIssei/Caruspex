@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::hash::{BuildHasher, RandomState};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -410,12 +411,11 @@ pub(crate) struct Observation {
 impl Observation {
     pub(crate) fn new(prefix: &str, kind: ObservationKind) -> Self {
         let seq = NEXT_OBS_SEQ.fetch_add(1, Ordering::Relaxed);
-        let now_ms = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_millis())
-            .unwrap_or(0);
+        // Random and not the time: the collected data says nothing about when
+        // somebody drove.
+        let random = RandomState::new().hash_one(seq);
         Self {
-            id: format!("{prefix}-{now_ms:x}-{seq}"),
+            id: format!("{prefix}-{random:x}-{seq}"),
             excluded: false,
             kind,
         }
