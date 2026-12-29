@@ -30,6 +30,7 @@ export const CAR_FIELDS = {
   Checks: "checks",
   Scans: "scans",
   Limits: "limits",
+  Usual: "usual",
   ClearedFaults: "cleared",
   Repairs: "repairs",
 } as const satisfies Record<string, keyof GarageCar>;

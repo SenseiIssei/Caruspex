@@ -227,6 +227,8 @@ impl Worker {
             .copied()
             .filter(|p| supported.is_empty() || supported.contains(p))
             .collect();
+        // What the values are called, for the ones the garage keeps.
+        let mut named: Vec<LiveRow> = Vec::new();
         let start = app_seconds();
         let total = seconds.max(1);
         while !pids.is_empty() && app_seconds() - start < f64::from(seconds) && !self.cancelled() {
@@ -243,6 +245,9 @@ impl Worker {
             input.add_snapshot(&snapshot, t);
             let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
             self.emit_live(&rows);
+            if rows.len() >= named.len() {
+                named = rows;
+            }
             let elapsed = app_seconds() - start;
             let left = (seconds - elapsed as i32).max(0);
             let percent = 25 + (70.0 * elapsed / f64::from(total)) as i32;
@@ -264,8 +269,8 @@ impl Worker {
             pace(round, health_check::SNAPSHOT_EVERY_MS);
         }
 
-        if self.elm.known_lost() {
-            // Half a check says nothing about the car; "closed" follows.
+        if self.link_over() {
+            // Half a check says nothing about the car.
             self.busy(false);
             return;
         }
@@ -278,6 +283,16 @@ impl Worker {
             diesel: input.fuel == FuelType::Diesel,
             ..HealthRow::default()
         };
+        for (pid, value) in health_check::warm_idle_values(&input) {
+            if let Some(v) = named.iter().find(|v| v.pid == pid) {
+                row.usual.push(UsualRow {
+                    pid,
+                    name: v.name.clone(),
+                    unit: v.unit.clone(),
+                    value,
+                });
+            }
+        }
         for f in &report.findings {
             row.findings.push(HealthFindingRow {
                 id: f.id.clone(),

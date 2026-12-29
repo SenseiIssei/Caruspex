@@ -50,6 +50,16 @@ describe("the stored component tests", () => {
     expect(limits()!.times).toEqual([day(1)]);
   });
 
+  it("lose nothing old to readings that brought only some of the tests", () => {
+    const both = [row("21:80", 0.2), row("01:05", 0.3)];
+    addLimits(VIN, both, day(1));
+    for (let n = 2; n < 28; n += 2) {
+      addLimits(VIN, [both[0]!], day(n));
+      addLimits(VIN, both, day(n + 1));
+    }
+    expect(limits()!.times).toEqual([day(1)]);
+  });
+
   it("start anew for a test with other limits", () => {
     days(0.2, 0.3);
     addLimits(VIN, [row("21:80", 0.3, { maximum: 0.8 })], day(3));

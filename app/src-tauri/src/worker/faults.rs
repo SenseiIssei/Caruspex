@@ -197,6 +197,12 @@ impl Worker {
         }
         self.busy(true);
         let st = self.with_obd(|o| o.read_status());
+        if !st.valid {
+            // Without its self tests a code would pass for one that is
+            // watched all the time, and the repair for confirmed.
+            self.busy(false);
+            return;
+        }
         let supported = self.with_obd(|o| o.supported_pids());
         let mut read = |pid| {
             supported
@@ -259,11 +265,15 @@ impl Worker {
             self.vin_asked = !self.interrupted();
             String::new()
         };
+        if vin.is_empty() && self.link_over() {
+            self.busy(false);
+            return;
+        }
         self.watch.car_is(&vin);
-        // Cut short or the link gone: what little was compared may fit a car
-        // of the garage that is not this one, and its history would get the
-        // codes. A VIN that was read stands.
-        let known = !vin.is_empty() || !(self.interrupted() || self.elm.known_lost());
+        // Cut short: what little was compared may fit a car of the garage
+        // that is not this one, and its history would get the codes. A VIN
+        // that was read stands.
+        let known = !vin.is_empty() || !self.interrupted();
         // All freeze frames; the first one also goes out the old way for the
         // pages that only know a single frame.
         let frames = self
