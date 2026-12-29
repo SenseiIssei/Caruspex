@@ -305,6 +305,7 @@ impl Worker {
                 self.sink.hold_lines(false);
                 super::clock::set_poll_round_time(None);
                 self.charge_app_processing(caruspex_demo::CostKind::ProcessPollRound);
+                self.begin_real_processing(caruspex_demo::CostKind::ProcessPollRound);
                 self.send_waiting();
                 vc.end_poll_round();
                 return;
@@ -314,6 +315,7 @@ impl Worker {
             self.put_by_when_due();
             self.sink.hold_lines(false);
             self.charge_app_processing(caruspex_demo::CostKind::ProcessReading);
+            self.begin_real_processing(caruspex_demo::CostKind::ProcessReading);
             self.end_tick();
             vc.end_poll_round();
             return;

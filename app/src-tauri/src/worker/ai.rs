@@ -49,6 +49,7 @@ impl Job {
             | Job::StopVoltagePoll
             | Job::StopRecording
             | Job::StopBasicSetting
+            | Job::DemoClock(_)
             | Job::CloseKkl
             | Job::AskedByAi(_) => false,
             Job::OpenSerial { .. }

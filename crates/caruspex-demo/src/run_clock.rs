@@ -473,6 +473,7 @@ struct ClockInner {
     in_poll_round: bool,
     pending_sim_latency: Option<(SimLatency, Option<f64>)>,
     fast_forward_saved: Option<FastForwardSaved>,
+    app_busy_depth: u32,
     schedule_log: ScheduleLog,
 }
 
@@ -486,6 +487,9 @@ impl ClockInner {
             return Ok(hold.start_run_ns);
         }
         if self.is_paused() {
+            return Ok(self.anchor_run_ns);
+        }
+        if self.app_busy_depth > 0 && self.timing.app_processing != AppProcessing::Real {
             return Ok(self.anchor_run_ns);
         }
         match self.timing.pacing {
@@ -607,6 +611,7 @@ impl DemoRunClock {
             in_poll_round: false,
             pending_sim_latency: None,
             fast_forward_saved: None,
+            app_busy_depth: 0,
             schedule_log: ScheduleLog::new(),
         }))))
     }
@@ -630,6 +635,14 @@ impl DemoRunClock {
     /// Current run time in seconds.
     pub fn run_seconds(&self) -> f64 {
         (self.now_ns() as f64) / NS_PER_SEC
+    }
+
+    /// The app-wide stamp at process start, the base of every stamp.
+    pub fn base_app_secs(&self) -> f64 {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .base_app_secs
     }
 
     /// Stamp for a reading or adapter voltage: `base_app_secs + run_time`.
@@ -960,6 +973,61 @@ impl DemoRunClock {
         }
     }
 
+    /// Holds wall-clock progression while the app is executing non-idle work
+    /// under `encoded` or `zero` app processing, so host CPU jitter does not
+    /// leak into run time. Under `real` app processing, wall time still
+    /// advances normally.
+    pub fn enter_app_work(&self) -> AppWorkGuard {
+        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let wall_now = Instant::now();
+        let _ = inner.reanchor(wall_now);
+        inner.app_busy_depth = inner.app_busy_depth.saturating_add(1);
+        drop(inner);
+        AppWorkGuard(self.clone())
+    }
+
+    /// Enters a harness-driven step without charging stray host wall time
+    /// elapsed between harness calls when app processing is `encoded` or
+    /// `zero`.
+    pub fn enter_harness_step(&self) -> AppWorkGuard {
+        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let wall_now = Instant::now();
+        if inner.timing.app_processing == AppProcessing::Real {
+            let _ = inner.reanchor(wall_now);
+        } else {
+            let cur = inner.anchor_run_ns;
+            inner.set_anchor(cur, wall_now);
+        }
+        inner.app_busy_depth = inner.app_busy_depth.saturating_add(1);
+        drop(inner);
+        AppWorkGuard(self.clone())
+    }
+
+    /// Arrives at a scheduled point `target_ns` after waiting on the wall
+    /// clock. Anchors run time at the exact `target_ns` even if OS sleep
+    /// woke slightly late, while still rejecting any target earlier than
+    /// the last committed anchor.
+    pub fn arrive_at_scheduled_ns(&self, target_ns: u64) -> Result<u64, String> {
+        let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        let wall_now = Instant::now();
+        let prev = inner.anchor_run_ns;
+        if target_ns < prev {
+            return Err("cannot move demo clock backwards".to_string());
+        }
+        inner.set_anchor(target_ns, wall_now);
+        if target_ns > prev {
+            let kind = if inner.fast_forward_saved.is_some() {
+                ClockMoveKind::FastForward
+            } else if matches!(inner.timing.pacing, Pacing::Max) {
+                ClockMoveKind::RateMax
+            } else {
+                ClockMoveKind::NormalProgression
+            };
+            inner.log_move(kind, prev, target_ns, "arrive_at_scheduled_ns");
+        }
+        Ok(target_ns)
+    }
+
     /// Advances run time to `target_ns` on catch-up or scheduled point
     /// arrival, setting a new anchor.
     pub fn reach_scheduled_ns(&self, target_ns: u64) -> Result<u64, String> {
@@ -1253,33 +1321,77 @@ impl DemoRunClock {
         }
     }
 
+    /// Wall-clock duration remaining until `target_ns` from the current
+    /// anchor (ignoring `app_busy_depth`, used by `wait_until_scheduled`).
+    fn wall_wait_for_delivery(&self, target_ns: u64) -> Option<Duration> {
+        let inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
+        if inner.is_paused() {
+            return None;
+        }
+        let cur = match inner.timing.pacing {
+            Pacing::Max => inner.anchor_run_ns,
+            Pacing::Rate(r) => {
+                let elapsed = Instant::now()
+                    .saturating_duration_since(inner.anchor_wall)
+                    .as_nanos();
+                checked_add_rate_ns(inner.anchor_run_ns, elapsed, r).unwrap_or(inner.anchor_run_ns)
+            }
+        };
+        if target_ns <= cur {
+            return Some(Duration::ZERO);
+        }
+        match inner.timing.pacing {
+            Pacing::Max => Some(Duration::ZERO),
+            Pacing::Rate(r) => {
+                let wait_ns = ((target_ns - cur) as f64 / r).max(0.0);
+                if !wait_ns.is_finite() || wait_ns >= TWO_POW_64 {
+                    Some(Duration::from_secs(u64::MAX / 2))
+                } else {
+                    Some(Duration::from_nanos(wait_ns.round() as u64))
+                }
+            }
+        }
+    }
+
     /// Waits on the wall clock until `target_ns` is reached for a scheduled
-    /// operation, then anchors the clock at `target_ns`. Used by the adapter
-    /// in virtual-clock mode.
+    /// operation, then anchors the clock at the exact `target_ns`. Used by
+    /// the adapter and encoded app processing in virtual-clock mode.
     pub fn wait_until_scheduled(&self, target_ns: u64) -> Result<u64, String> {
         if self.now_ns() >= target_ns {
             return Ok(self.now_ns());
         }
         loop {
-            match self.wall_wait_for_scheduled(target_ns) {
+            match self.wall_wait_for_delivery(target_ns) {
                 None => {
                     // Paused: wait briefly and re-check so resume wakes up.
                     std::thread::sleep(Duration::from_millis(5));
                 }
                 Some(Duration::ZERO) => {
-                    return self.reach_scheduled_ns(target_ns);
+                    return self.arrive_at_scheduled_ns(target_ns);
                 }
                 Some(wait) => {
                     // Sleep in small slices if long so pause/rate changes can
                     // interrupt promptly.
                     let slice = wait.min(Duration::from_millis(20));
                     std::thread::sleep(slice);
-                    if self.now_ns() >= target_ns {
-                        return self.reach_scheduled_ns(target_ns);
+                    if matches!(self.wall_wait_for_delivery(target_ns), Some(Duration::ZERO)) {
+                        return self.arrive_at_scheduled_ns(target_ns);
                     }
                 }
             }
         }
+    }
+}
+
+/// RAII guard returned by `DemoRunClock::enter_app_work`.
+pub struct AppWorkGuard(DemoRunClock);
+
+impl Drop for AppWorkGuard {
+    fn drop(&mut self) {
+        let mut inner = self.0.0.lock().unwrap_or_else(|e| e.into_inner());
+        let wall_now = Instant::now();
+        let _ = inner.reanchor(wall_now);
+        inner.app_busy_depth = inner.app_busy_depth.saturating_sub(1);
     }
 }
 

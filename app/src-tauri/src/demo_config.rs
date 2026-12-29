@@ -434,6 +434,9 @@ pub fn resolve(cli: &Cli) -> Result<Option<DemoStartupConfig>, String> {
         .demo_script
         .clone()
         .or_else(|| cfg.as_ref().and_then(|c| c.script.clone()));
+    if let Some(path) = &script {
+        crate::demo_script::load_script(path)?;
+    }
     let record_costs = cli
         .demo_record_costs
         .clone()

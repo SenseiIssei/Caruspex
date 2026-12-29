@@ -17,6 +17,7 @@ mod crash;
 mod custom_pids;
 mod demo_choice;
 pub mod demo_config;
+pub mod demo_script;
 #[cfg(target_os = "linux")]
 mod first_window;
 mod garage;
@@ -640,6 +641,24 @@ pub fn run() {
             commands::clear_uds_ecu,
             commands::write_state,
             commands::write_demo_engine,
+            commands::demo_clock_enabled,
+            commands::demo_clock_state,
+            commands::demo_clock_timing,
+            commands::demo_clock_speed,
+            commands::demo_clock_pause,
+            commands::demo_clock_jump,
+            commands::demo_clock_fast_forward,
+            commands::demo_clock_step,
+            commands::demo_clock_panel,
+            commands::demo_sim_connect,
+            commands::demo_sim_disconnect,
+            commands::demo_sim_engine_off,
+            commands::demo_sim_volts,
+            commands::demo_sim_cable_off,
+            commands::demo_sim_plug_in,
+            commands::demo_sim_set_signal,
+            commands::demo_sim_timestamp,
+            commands::demo_sim_ground_truth,
             commands::write_prepare,
             commands::write_undo,
             commands::write_confirm,

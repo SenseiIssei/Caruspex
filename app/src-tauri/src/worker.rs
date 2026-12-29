@@ -275,6 +275,8 @@ pub enum Job {
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
     Shutdown,
+    /// A command of the demo clock harness or control (worker/demo_harness.rs).
+    DemoClock(demo_harness::DemoClockRequest),
 }
 
 /// The commands' end of the worker.
@@ -714,6 +716,7 @@ pub struct Worker {
     demo_vehicle: Option<caruspex_demo::SharedDemoTransport>,
     demo_replay: Option<caruspex_record::SharedReplayTransport>,
     demo_scheduler: caruspex_demo::DemoScheduler,
+    harness: demo_harness::HarnessState,
 }
 
 impl Drop for Worker {
@@ -907,6 +910,7 @@ impl Worker {
             demo_vehicle: None,
             demo_replay: None,
             demo_scheduler: caruspex_demo::DemoScheduler::new(),
+            harness: demo_harness::HarnessState::default(),
         }
     }
 
@@ -978,6 +982,7 @@ impl Worker {
         self.demo_scheduler.attach_log(clock.schedule_log());
         self.demo_clock = Some(clock);
         self.demo_config = Some(config);
+        self.start_demo_harness();
     }
 
     #[allow(dead_code)]
@@ -1015,11 +1020,15 @@ impl Worker {
             return Err("demo clock is not active".to_string());
         };
         let target_ns = vc.jump_seconds(seconds)?;
+        // Harness events inside the skipped span do not run.
+        self.drop_script_commands_before(target_ns);
         self.send_waiting();
         if let Some(veh) = &self.demo_vehicle {
             veh.advance_time(vc.run_seconds());
         }
+        self.run_due_script_commands(target_ns);
         self.run_due_timers();
+        self.harness.notify = true;
         Ok(target_ns)
     }
 
@@ -1038,6 +1047,7 @@ impl Worker {
                     if let Some(veh) = &self.demo_vehicle {
                         veh.advance_time(vc.run_seconds());
                     }
+                    self.run_due_script_commands(ev_ns);
                     self.run_due_timers();
                 }
                 _ => {
@@ -1057,11 +1067,13 @@ impl Worker {
                 }
             }
         }
+        self.run_due_script_commands(vc.now_ns());
         self.send_waiting();
+        self.harness.notify = true;
         vc.end_fast_forward()
     }
 
-    fn next_demo_deadline_ns(&self) -> Option<u64> {
+    pub(crate) fn next_demo_deadline_ns(&self) -> Option<u64> {
         let mut best: Option<u64> = self.next_deadline().and_then(clock::WorkerInstant::demo_ns);
         if let Some(sched_ns) = self.demo_scheduler.next_time_ns() {
             best = Some(best.map_or(sched_ns, |b| b.min(sched_ns)));
@@ -1069,6 +1081,11 @@ impl Worker {
         if let (Some(vc), Some(veh)) = (&self.demo_clock, &self.demo_vehicle)
             && let Some(ev_s) = veh.next_event_after(vc.run_seconds())
             && let Ok(ev_ns) = caruspex_demo::secs_to_ns(ev_s)
+        {
+            best = Some(best.map_or(ev_ns, |b| b.min(ev_ns)));
+        }
+        if let (Some(vc), Some(replay)) = (&self.demo_clock, &self.demo_replay)
+            && let Some(ev_ns) = replay.next_event_after(vc.now_ns())
         {
             best = Some(best.map_or(ev_ns, |b| b.min(ev_ns)));
         }
@@ -1305,6 +1322,8 @@ impl Worker {
                                         if let Some(veh) = &self.demo_vehicle {
                                             veh.advance_time(vc.run_seconds());
                                         }
+                                        self.run_due_script_commands(vc.now_ns());
+                                        self.harness.notify = true;
                                         None
                                     }
                                     Some(wait) => {
@@ -1314,10 +1333,11 @@ impl Worker {
                                             Err(RecvTimeoutError::Disconnected) => break,
                                             Err(RecvTimeoutError::Timeout) => {
                                                 if vc.now_ns() >= deadline_ns {
-                                                    let _ = vc.reach_scheduled_ns(deadline_ns);
+                                                    let _ = vc.arrive_at_scheduled_ns(deadline_ns);
                                                     if let Some(veh) = &self.demo_vehicle {
                                                         veh.advance_time(vc.run_seconds());
                                                     }
+                                                    self.run_due_script_commands(vc.now_ns());
                                                     None
                                                 } else {
                                                     continue;
@@ -1350,6 +1370,7 @@ impl Worker {
             if job.as_ref().is_some_and(Job::measures_long) {
                 self.keep_screen_on(true);
             }
+            let _work_guard = self.demo_clock.as_ref().map(|c| c.enter_app_work());
             match job {
                 Some(Job::Shutdown) => {
                     self.calibration.borrow_mut().finish();
@@ -1368,6 +1389,8 @@ impl Worker {
                     self.guarded(Self::run_due_timers);
                 }
             }
+            self.finish_real_processing();
+            self.notify_demo_clock_if_changed();
             #[cfg(mobile)]
             self.keep_screen_on(self.measuring());
         }
@@ -1527,6 +1550,7 @@ impl Worker {
             }
             if kind != 0 {
                 self.charge_app_processing(caruspex_demo::CostKind::HandleTimer);
+                self.begin_real_processing(caruspex_demo::CostKind::HandleTimer);
             }
         }
         self.check_link();
@@ -1760,6 +1784,7 @@ impl Worker {
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),
             Job::Shutdown => self.shutdown(),
+            Job::DemoClock(request) => self.carry_demo_clock_request(request),
         }
     }
 
@@ -1801,6 +1826,9 @@ impl Worker {
 
 #[cfg(test)]
 mod demo_clock_tests;
+pub(crate) mod demo_harness;
+#[cfg(test)]
+mod demo_harness_tests;
 #[cfg(test)]
 mod no_can_tests;
 #[cfg(test)]

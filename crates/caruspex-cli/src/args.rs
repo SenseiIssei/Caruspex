@@ -64,6 +64,10 @@ pub(crate) struct Options {
     pub demo: bool,
     pub demo_pack: String,
     pub demo_seed: String,
+    /// --port was given.
+    pub port_given: bool,
+    /// The demo clock options (demo_clock.rs).
+    pub demo_clock_args: crate::demo_clock::DemoClockArgs,
     pub pack_out: String,
     pub include_vin: bool,
     pub force: bool,
@@ -121,6 +125,8 @@ impl Options {
             demo: false,
             demo_pack: String::new(),
             demo_seed: String::new(),
+            port_given: false,
+            demo_clock_args: crate::demo_clock::DemoClockArgs::default(),
             pack_out: String::new(),
             include_vin: false,
             force: false,
@@ -185,6 +191,7 @@ impl Options {
                 "--port" if has_value => {
                     i += 1;
                     o.port = argv[i].clone();
+                    o.port_given = true;
                 }
                 "--baud" if has_value => {
                     i += 1;
@@ -209,6 +216,7 @@ impl Options {
                     o.record_path = argv[i].clone();
                 }
                 "--replay" if has_value => {
+                    o.demo_clock_args.replay_count += 1;
                     i += 1;
                     o.replay_path = argv[i].clone();
                 }
@@ -248,9 +256,68 @@ impl Options {
                     i += 1;
                     o.groups = group_list(&argv[i])?;
                 }
-                "--demo" => o.demo = true,
+                "--demo" => {
+                    o.demo = true;
+                    o.demo_clock_args.demo_count += 1;
+                }
+                "--demo-clock" => o.demo_clock_args.demo_clock = true,
+                "--demo-config" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_config = Some(argv[i].clone());
+                }
+                "--demo-vehicle" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_vehicle = Some(argv[i].clone());
+                    o.demo_clock_args.demo_vehicle_count += 1;
+                }
+                "--demo-start-date" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_start_date = Some(argv[i].clone());
+                }
+                "--demo-rate" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_rate = Some(argv[i].clone());
+                }
+                "--demo-script" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_script = Some(argv[i].clone());
+                }
+                "--demo-preset" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_preset = Some(argv[i].clone());
+                }
+                "--demo-sim-latency" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_sim_latency = Some(argv[i].clone());
+                }
+                "--demo-group-latency" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_group_latency = Some(argv[i].clone());
+                }
+                "--demo-app-processing" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_app_processing = Some(argv[i].clone());
+                }
+                "--demo-idle" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_idle = Some(argv[i].clone());
+                }
+                "--demo-cost-profile" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_cost_profile = Some(argv[i].clone());
+                }
+                "--demo-record-costs" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.demo_record_costs = Some(argv[i].clone());
+                }
+                "--demo-log-scheduling" => o.demo_clock_args.demo_log_scheduling = true,
+                "--replay-pacing" if has_value => {
+                    i += 1;
+                    o.demo_clock_args.replay_pacing = Some(argv[i].clone());
+                }
                 "--accept-pack-problems" => o.accept_pack_problems = true,
                 "--demo-pack" if has_value => {
+                    o.demo_clock_args.demo_pack_count += 1;
                     i += 1;
                     o.demo_pack = argv[i].to_string();
                     o.demo = true;

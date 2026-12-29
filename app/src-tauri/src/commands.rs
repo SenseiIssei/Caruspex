@@ -2749,3 +2749,230 @@ pub(crate) fn calibration_record_anchor(
         .calibration()
         .record_anchor(&base, &car_id, &curve_name, y_obs, key)
 }
+
+/// Sends a demo clock request to the worker and waits for its answer.
+fn demo_clock_request(
+    state: &State<'_, AppState>,
+    make: impl FnOnce(
+        std::sync::mpsc::Sender<std::result::Result<Value, String>>,
+    ) -> crate::worker::demo_harness::DemoClockRequest,
+) -> Result<Value> {
+    if state.demo_clock.is_none() {
+        return Err("the app was not started with --demo-clock".to_string());
+    }
+    let (tx, rx) = std::sync::mpsc::channel();
+    state.worker.send(Job::DemoClock(make(tx)));
+    match rx.recv_timeout(Duration::from_secs(120)) {
+        Ok(answer) => answer,
+        Err(_) => Err("the demo clock did not answer".to_string()),
+    }
+}
+
+/// Whether this app instance was started with \`--demo-clock\`.
+#[tauri::command]
+pub(crate) fn demo_clock_enabled(state: State<'_, AppState>) -> bool {
+    state.demo_clock.is_some()
+}
+
+/// The state of the demo clock, as the \`demo_clock\` event carries it.
+#[tauri::command]
+pub(crate) fn demo_clock_state(state: State<'_, AppState>) -> Result<Value> {
+    demo_clock_request(&state, crate::worker::demo_harness::DemoClockRequest::State)
+}
+
+/// Sets the preset and optional overrides; answers with the effective settings.
+#[tauri::command]
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn demo_clock_timing(
+    state: State<'_, AppState>,
+    preset: Option<String>,
+    sim_latency: Option<String>,
+    group_latency_ms: Option<f64>,
+    app_processing: Option<String>,
+    idle: Option<String>,
+    rate: Option<String>,
+) -> Result<Value> {
+    demo_clock_request(&state, |reply| {
+        crate::worker::demo_harness::DemoClockRequest::Timing {
+            preset,
+            sim_latency,
+            group_latency_ms,
+            app_processing,
+            idle,
+            rate,
+            reply,
+        }
+    })
+}
+
+/// Sets the rate, a positive number or "max".
+#[tauri::command]
+pub(crate) fn demo_clock_speed(state: State<'_, AppState>, rate: Value) -> Result<Value> {
+    let rate = match rate {
+        Value::String(s) => s,
+        Value::Number(n) => n.to_string(),
+        other => return Err(format!("invalid demo rate {other}")),
+    };
+    demo_clock_request(&state, |reply| {
+        crate::worker::demo_harness::DemoClockRequest::Speed { rate, reply }
+    })
+}
+
+/// Pauses (\`paused\` true) or resumes the demo clock.
+#[tauri::command]
+pub(crate) fn demo_clock_pause(state: State<'_, AppState>, paused: bool) -> Result<Value> {
+    demo_clock_request(&state, |reply| {
+        crate::worker::demo_harness::DemoClockRequest::Pause { paused, reply }
+    })
+}
+
+/// Jumps forward by \`seconds\`. A jump distorts the simulation.
+#[tauri::command]
+pub(crate) fn demo_clock_jump(state: State<'_, AppState>, seconds: f64) -> Result<Value> {
+    demo_clock_request(&state, |reply| {
+        crate::worker::demo_harness::DemoClockRequest::Jump { seconds, reply }
+    })
+}
+
+/// Fast forward by \`by\` seconds or to run time \`to\`.
+#[tauri::command]
+pub(crate) fn demo_clock_fast_forward(
+    state: State<'_, AppState>,
+    by: Option<f64>,
+    to: Option<f64>,
+) -> Result<Value> {
+    demo_clock_request(&state, |reply| {
+        crate::worker::demo_harness::DemoClockRequest::FastForward {
+            by_s: by,
+            to_s: to,
+            reply,
+        }
+    })
+}
+
+/// Runs exactly one scheduled event.
+#[tauri::command]
+pub(crate) fn demo_clock_step(state: State<'_, AppState>) -> Result<Value> {
+    demo_clock_request(&state, crate::worker::demo_harness::DemoClockRequest::Step)
+}
+
+/// Opens or closes the manual time control panel; opening pauses the clock.
+/// \`paused\` and \`rate\` record a Pause/Resume press or a rate choice made in
+/// the open panel.
+#[tauri::command]
+pub(crate) fn demo_clock_panel(
+    state: State<'_, AppState>,
+    open: Option<bool>,
+    paused: Option<bool>,
+    rate: Option<Value>,
+) -> Result<Value> {
+    if let Some(p) = paused {
+        demo_clock_request(&state, |reply| {
+            crate::worker::demo_harness::DemoClockRequest::PanelPause { paused: p, reply }
+        })?;
+    }
+    if let Some(rate) = rate {
+        let rate = match rate {
+            Value::String(s) => s,
+            Value::Number(n) => n.to_string(),
+            other => return Err(format!("invalid demo rate {other}")),
+        };
+        demo_clock_request(&state, |reply| {
+            crate::worker::demo_harness::DemoClockRequest::PanelRate { rate, reply }
+        })?;
+    }
+    match open {
+        Some(open) => demo_clock_request(&state, |reply| {
+            crate::worker::demo_harness::DemoClockRequest::Panel { open, reply }
+        }),
+        None => demo_clock_request(&state, crate::worker::demo_harness::DemoClockRequest::State),
+    }
+}
+
+fn demo_sim(
+    state: &State<'_, AppState>,
+    control: crate::worker::demo_harness::SimControl,
+) -> Result<Value> {
+    demo_clock_request(state, |reply| {
+        crate::worker::demo_harness::DemoClockRequest::Sim { control, reply }
+    })
+}
+
+/// Connects the configured vehicle or recording.
+#[tauri::command]
+pub(crate) fn demo_sim_connect(state: State<'_, AppState>) -> Result<Value> {
+    demo_sim(
+        &state,
+        crate::worker::demo_harness::SimControl::Connect { real_time: false },
+    )
+}
+
+/// Disconnects the configured vehicle or recording; it stays in memory.
+#[tauri::command]
+pub(crate) fn demo_sim_disconnect(state: State<'_, AppState>) -> Result<Value> {
+    demo_sim(&state, crate::worker::demo_harness::SimControl::Disconnect)
+}
+
+#[tauri::command]
+pub(crate) fn demo_sim_engine_off(state: State<'_, AppState>, off: bool) -> Result<Value> {
+    demo_sim(
+        &state,
+        crate::worker::demo_harness::SimControl::EngineOff(off),
+    )
+}
+
+#[tauri::command]
+pub(crate) fn demo_sim_volts(state: State<'_, AppState>, volts: Option<f64>) -> Result<Value> {
+    demo_sim(
+        &state,
+        crate::worker::demo_harness::SimControl::Volts(volts),
+    )
+}
+
+#[tauri::command]
+pub(crate) fn demo_sim_cable_off(state: State<'_, AppState>) -> Result<Value> {
+    demo_sim(&state, crate::worker::demo_harness::SimControl::CableOff)
+}
+
+#[tauri::command]
+pub(crate) fn demo_sim_plug_in(state: State<'_, AppState>) -> Result<Value> {
+    demo_sim(&state, crate::worker::demo_harness::SimControl::PlugIn)
+}
+
+#[tauri::command]
+pub(crate) fn demo_sim_set_signal(
+    state: State<'_, AppState>,
+    name: String,
+    value: f64,
+) -> Result<Value> {
+    demo_sim(
+        &state,
+        crate::worker::demo_harness::SimControl::SetSignal { name, value },
+    )
+}
+
+/// Harness-supplied timestamp (run seconds) or latency (ms) of the next item.
+#[tauri::command]
+pub(crate) fn demo_sim_timestamp(
+    state: State<'_, AppState>,
+    seconds: Option<f64>,
+    latency_ms: Option<f64>,
+) -> Result<Value> {
+    match (seconds, latency_ms) {
+        (Some(t), None) => demo_sim(
+            &state,
+            crate::worker::demo_harness::SimControl::Timestamp(t),
+        ),
+        (None, Some(ms)) => demo_sim(
+            &state,
+            crate::worker::demo_harness::SimControl::LatencyMs(ms),
+        ),
+        _ => Err("give either seconds or latency_ms".to_string()),
+    }
+}
+
+/// The pack signals of the simulated vehicle at the current run time.
+#[tauri::command]
+pub(crate) fn demo_sim_ground_truth(state: State<'_, AppState>) -> Result<Value> {
+    demo_sim(&state, crate::worker::demo_harness::SimControl::GroundTruth)
+}
