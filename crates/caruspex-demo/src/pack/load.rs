@@ -2284,6 +2284,41 @@ fn parse_nonneg(
     }
 }
 
+/// Reads a lower and an upper bound. An upper one that is not given is never
+/// below the lower one; one that is given must not be.
+fn parse_bounds(
+    map: &Map<String, Value>,
+    keys: (&str, &str),
+    defaults: (f64, f64),
+    path: &str,
+    p: &mut Problems,
+) -> (f64, f64) {
+    let low = parse_nonneg(map, keys.0, defaults.0, path, p);
+    let high = parse_nonneg(map, keys.1, defaults.1.max(low), path, p);
+    if high < low {
+        p.fatal(
+            &format!("{path}.{}", keys.1),
+            format!("{} ({high}) must be >= {} ({low})", keys.1, keys.0),
+        );
+        return (low, low);
+    }
+    (low, high)
+}
+
+/// Every leg of a drive becomes phases in memory, and packs come from files.
+const MAX_LEGS: f64 = 100.0;
+
+/// [`parse_nonneg`] for a number of legs, at most [`MAX_LEGS`].
+fn check_legs(value: f64, key: &str, path: &str, p: &mut Problems) -> f64 {
+    if value > MAX_LEGS {
+        p.fatal(
+            &format!("{path}.{key}"),
+            format!("{key} must be <= {MAX_LEGS}, found {value}"),
+        );
+    }
+    value.min(MAX_LEGS).round()
+}
+
 fn parse_fuel_schedule(v: &Value, path: &str, p: &mut Problems) -> Option<FuelScheduleConfig> {
     let Some(map) = v.as_object() else {
         p.fatal(path, format!("expected an object, found {}", kind(v)));
@@ -2394,12 +2429,20 @@ fn parse_fuel_schedule(v: &Value, path: &str, p: &mut Problems) -> Option<FuelSc
                     &dp,
                     p,
                 );
-                driving.gap_min_s = parse_nonneg(dm, "gap_min_s", driving.gap_min_s, &dp, p);
-                driving.gap_max_s = parse_nonneg(dm, "gap_max_s", driving.gap_max_s, &dp, p);
-                driving.chain_gap_min_s =
-                    parse_nonneg(dm, "chain_gap_min_s", driving.chain_gap_min_s, &dp, p);
-                driving.chain_gap_max_s =
-                    parse_nonneg(dm, "chain_gap_max_s", driving.chain_gap_max_s, &dp, p);
+                (driving.gap_min_s, driving.gap_max_s) = parse_bounds(
+                    dm,
+                    ("gap_min_s", "gap_max_s"),
+                    (driving.gap_min_s, driving.gap_max_s),
+                    &dp,
+                    p,
+                );
+                (driving.chain_gap_min_s, driving.chain_gap_max_s) = parse_bounds(
+                    dm,
+                    ("chain_gap_min_s", "chain_gap_max_s"),
+                    (driving.chain_gap_min_s, driving.chain_gap_max_s),
+                    &dp,
+                    p,
+                );
                 if let Some(cv) = dm.get("classes") {
                     match cv.as_array() {
                         None => p.fatal(
@@ -2436,27 +2479,26 @@ fn parse_fuel_schedule(v: &Value, path: &str, p: &mut Problems) -> Option<FuelSc
                                     p,
                                 );
                                 let name = req_string(cm, "name", &cp, p).unwrap_or_default();
-                                let min_km = parse_nonneg(cm, "min_km", 2.0, &cp, p);
-                                let max_km = parse_nonneg(cm, "max_km", min_km.max(5.0), &cp, p);
-                                let min_cruise_kmh =
-                                    parse_nonneg(cm, "min_cruise_kmh", 40.0, &cp, p);
-                                let max_cruise_kmh = parse_nonneg(
+                                let (min_km, max_km) =
+                                    parse_bounds(cm, ("min_km", "max_km"), (2.0, 5.0), &cp, p);
+                                let (min_cruise_kmh, max_cruise_kmh) = parse_bounds(
                                     cm,
-                                    "max_cruise_kmh",
-                                    min_cruise_kmh.max(60.0),
+                                    ("min_cruise_kmh", "max_cruise_kmh"),
+                                    (40.0, 60.0),
                                     &cp,
                                     p,
                                 );
-                                let min_legs =
-                                    parse_nonneg(cm, "min_legs", 2.0, &cp, p).round() as usize;
-                                let max_legs =
-                                    parse_nonneg(cm, "max_legs", min_legs.max(2) as f64, &cp, p)
-                                        .round() as usize;
+                                let (min_legs, max_legs) =
+                                    parse_bounds(cm, ("min_legs", "max_legs"), (2.0, 2.0), &cp, p);
+                                let min_legs = check_legs(min_legs, "min_legs", &cp, p) as usize;
+                                let max_legs = check_legs(max_legs, "max_legs", &cp, p) as usize;
                                 let weight = parse_nonneg(cm, "weight", 1.0, &cp, p);
                                 let chain_chance =
                                     parse_nonneg(cm, "chain_chance", 0.0, &cp, p).min(1.0);
                                 let max_chain_legs =
-                                    parse_nonneg(cm, "max_chain_legs", 0.0, &cp, p).round() as u32;
+                                    parse_nonneg(cm, "max_chain_legs", 0.0, &cp, p);
+                                let max_chain_legs =
+                                    check_legs(max_chain_legs, "max_chain_legs", &cp, p) as u32;
                                 let allow_consumption_step =
                                     opt_bool(cm, "allow_consumption_step", true, &cp, p);
                                 classes.push(DriveClassSpec {
@@ -2522,17 +2564,10 @@ fn parse_fuel_schedule(v: &Value, path: &str, p: &mut Problems) -> Option<FuelSc
                     parse_nonneg(fm, "mid_threshold_pct", fills.mid_threshold_pct, &fp, p);
                 fills.high_threshold_pct =
                     parse_nonneg(fm, "high_threshold_pct", fills.high_threshold_pct, &fp, p);
-                fills.emergency_min_litres = parse_nonneg(
+                (fills.emergency_min_litres, fills.emergency_max_litres) = parse_bounds(
                     fm,
-                    "emergency_min_litres",
-                    fills.emergency_min_litres,
-                    &fp,
-                    p,
-                );
-                fills.emergency_max_litres = parse_nonneg(
-                    fm,
-                    "emergency_max_litres",
-                    fills.emergency_max_litres,
+                    ("emergency_min_litres", "emergency_max_litres"),
+                    (fills.emergency_min_litres, fills.emergency_max_litres),
                     &fp,
                     p,
                 );

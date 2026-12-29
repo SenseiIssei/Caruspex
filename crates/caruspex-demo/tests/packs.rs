@@ -2836,6 +2836,71 @@ fn fuel_schedule_loader_validates_schema_and_builtins() {
     assert!(err.contains("slosh must be >= 0"), "{err}");
 }
 
+/// Packs come from files of others: a drive must not need endless memory, and
+/// an upper bound below the lower one is a mistake, not something to guess.
+#[test]
+fn fuel_schedule_loader_limits_legs_and_checks_bounds() {
+    let load = |driving: &str, fills: &str| {
+        VehiclePack::from_json(&format!(
+            r#"{{
+                "format": 1,
+                "id": "bounds",
+                "protocol": "6",
+                "units": [{{"name":"ECM","request_header":"7E0","response_header":"7E8","functional":true}}],
+                "fuel_schedule": {{
+                    "vehicle": {{"tank_litres": 60, "base_l_per_100km": 9, "sender_curve": [[0,0],[100,100]]}},
+                    "driving": {{{driving}}},
+                    "fills": {{{fills}}}
+                }}
+            }}"#
+        ))
+    };
+    let class = |more: &str| format!(r#""classes": [{{"name": "a", {more}}}]"#);
+    for (more, problem) in [
+        (r#""max_legs": 1e300"#, "max_legs must be <= 100"),
+        (r#""min_legs": 101"#, "min_legs must be <= 100"),
+        (r#""max_chain_legs": 5e9"#, "max_chain_legs must be <= 100"),
+        (
+            r#""min_legs": 5, "max_legs": 2"#,
+            "max_legs (2) must be >= min_legs (5)",
+        ),
+        (
+            r#""min_km": 5, "max_km": 2"#,
+            "max_km (2) must be >= min_km (5)",
+        ),
+        (
+            r#""min_cruise_kmh": 90, "max_cruise_kmh": 50"#,
+            "max_cruise_kmh (50) must be >= min_cruise_kmh (90)",
+        ),
+    ] {
+        let err = load(&class(more), "").unwrap_err();
+        assert!(err.contains(problem), "{more}: {err}");
+    }
+    for (driving, fills, problem) in [
+        (r#""gap_min_s": 9, "gap_max_s": 8"#, "", "gap_max_s (8)"),
+        (
+            r#""chain_gap_min_s": 9, "chain_gap_max_s": 8"#,
+            "",
+            "chain_gap_max_s (8)",
+        ),
+        (
+            "",
+            r#""emergency_min_litres": 9, "emergency_max_litres": 8"#,
+            "emergency_max_litres (8)",
+        ),
+    ] {
+        let err = load(driving, fills).unwrap_err();
+        assert!(err.contains(problem), "{err}");
+    }
+    // Only a lower bound above the usual upper one: that one moves up.
+    load(
+        &class(r#""min_legs": 100, "min_km": 900"#),
+        r#""emergency_min_litres": 50"#,
+    )
+    .unwrap();
+    load(r#""gap_min_s": 1e7"#, "").unwrap();
+}
+
 #[test]
 fn fuel_schedule_runs_over_real_elm327_j1850_mode22_with_demo_clock_jumps() {
     let pack_json = r#"{
