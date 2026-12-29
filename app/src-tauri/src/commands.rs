@@ -2788,18 +2788,23 @@ pub(crate) fn calibration_fit_state(
 }
 
 #[tauri::command]
-pub(crate) fn calibration_calculate_now(
+pub(crate) async fn calibration_calculate_now(
     state: State<'_, AppState>,
     car_id: String,
     curve_name: String,
     method: Option<String>,
 ) -> Result<crate::calibration::fit_store::CurveFitStatus> {
-    crate::calibration::fit_store::calculate_now(
-        &state.garage_path,
-        &car_id,
-        &curve_name,
-        method.as_deref(),
-    )
+    let garage_path = state.garage_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::calibration::fit_store::calculate_now(
+            &garage_path,
+            &car_id,
+            &curve_name,
+            method.as_deref(),
+        )
+    })
+    .await
+    .map_err(|e| format!("Calibration calculation failed: {e}"))?
 }
 
 #[tauri::command]

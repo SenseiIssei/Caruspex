@@ -1155,9 +1155,9 @@ impl AdaptiveSolver {
         }
     }
 
-    /// Add the next segment (filtering out dead-zone points outside [trusted_min, trusted_max]),
-    /// warm-start, fit, adaptively insert knots up to max_knots, and compute exact +-1 sigma bands.
-    pub fn add_segment_and_fit(&mut self, seg: Segment) -> DriveFitResult {
+    /// Add the next segment without running a fit yet. Returns `true` if any
+    /// points fell inside `[trusted_min, trusted_max]`.
+    pub fn add_segment(&mut self, seg: Segment) -> bool {
         self.total_drives_seen += 1;
         let tmin = self.cfg.trusted_min;
         let tmax = self.cfg.trusted_max;
@@ -1180,7 +1180,7 @@ impl AdaptiveSolver {
             } else {
                 self.pending_gap += seg.gap + raw_fuel;
             }
-            return self.snapshot_current_state(Vec::new(), 0.0, 0);
+            return false;
         }
 
         // Update visited intervals from trusted points only
@@ -1233,7 +1233,25 @@ impl AdaptiveSolver {
         let (zj, oj) = init_new_segment_nuisance(&self.segs, &curve_init, &self.z);
         self.z.push(zj);
         self.o.push(oj);
+        true
+    }
 
+    /// Add the next segment (filtering out dead-zone points outside [trusted_min, trusted_max]),
+    /// warm-start, fit, adaptively insert knots up to max_knots, and compute exact +-1 sigma bands.
+    pub fn add_segment_and_fit(&mut self, seg: Segment) -> DriveFitResult {
+        if !self.add_segment(seg) {
+            return self.snapshot_current_state(Vec::new(), 0.0, 0);
+        }
+        self.fit()
+    }
+
+    /// Fit all segments added so far, adaptively insert knots up to max_knots,
+    /// and compute exact +-1 sigma bands.
+    pub fn fit(&mut self) -> DriveFitResult {
+        if self.segs.is_empty() {
+            return self.snapshot_current_state(Vec::new(), 0.0, 0);
+        }
+        let centre = prior_centre_for_segs(&self.segs);
         let (mut cost, mut total_iters) = solve_fixed_knots(
             &self.segs,
             &self.knots,
@@ -1447,7 +1465,7 @@ impl AdaptiveSolver {
         let precision_factor = 1.0 / (1.0 + (u / 0.10).powi(2));
 
         // Repeated coverage across independent fill chains, on a grid of 20 points per %.
-        let ng = (span * 20.0) as usize + 1;
+        let ng = ((span * 20.0).min(2000.0) as usize).clamp(2, 2001);
         let mut repeated_pts = 0usize;
         for gi in 0..ng {
             let x = lo + span * (gi as f64) / ((ng - 1).max(1) as f64);
@@ -1588,8 +1606,22 @@ impl AdaptiveSolver {
             // positions scoring <= 1.5, which missed real bends (e.g. a split near 71% in the
             // 36-81% interval). Acceptance is still decided by the F >= split threshold.
             let mut grid: Vec<(f64, f64)> = Vec::new();
-            let mut x = (x0 + min_w).ceil();
-            while x <= x1 - min_w {
+            let lo_x = x0 + min_w;
+            let hi_x = x1 - min_w;
+            let candidate_xs: Vec<f64> = if lo_x > hi_x {
+                Vec::new()
+            } else if hi_x - lo_x <= 200.0 {
+                let start = lo_x.ceil();
+                let count = ((hi_x - start).floor() as isize + 1).max(0) as usize;
+                (0..count).map(|k| start + k as f64).collect()
+            } else {
+                let steps = 200usize;
+                let span_x = hi_x - lo_x;
+                (0..=steps)
+                    .map(|k| lo_x + span_x * (k as f64 / steps as f64))
+                    .collect()
+            };
+            for x in candidate_xs {
                 let n = pts.len() as f64;
                 let mut mean_phi = 0.0;
                 let mut mean_r = 0.0;
@@ -1617,7 +1649,6 @@ impl AdaptiveSolver {
                     den += dp * dp;
                 }
                 grid.push((x, if den > 1e-6 { num * num / den } else { 0.0 }));
-                x += 1.0;
             }
             let mut local: Vec<(f64, f64)> = Vec::new();
             for j in 0..grid.len() {
@@ -2257,5 +2288,30 @@ mod tests {
 
     fn res_g_at(res: &DriveFitResult, l: f64) -> f64 {
         CurveEval::from_knots_q(res.knots.clone(), res.q.clone()).eval_g(l)
+    }
+
+    #[test]
+    fn very_large_trusted_range_terminates_quickly() {
+        let cfg = SolverConfig {
+            trusted_min: 0.0,
+            trusted_max: 1.0e12,
+            ..SolverConfig::default()
+        };
+        let mut solver = AdaptiveSolver::new(cfg);
+        let pts: Vec<Point> = (0..12)
+            .map(|i| Point {
+                l: 9.0e11 - (i as f64) * 5.0e10,
+                f: (i as f64) * 5.0,
+                sd: 1.0e9,
+            })
+            .collect();
+        solver.add_segment(Segment {
+            id: "huge".into(),
+            first: true,
+            gap: 0.0,
+            points: pts,
+        });
+        let res = solver.fit();
+        assert!(res.reliability.score.is_finite());
     }
 }
