@@ -584,7 +584,7 @@ Kod, dane i tłumaczenia:
 
 [SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
 
-Zgłoszenia z prawdziwych aut i komputerów, które doprowadziły do poprawki: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary)
+Zgłoszenia z prawdziwych aut i komputerów, które doprowadziły do poprawki: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100)
 <!-- /people -->
 
 <!-- legal -->
