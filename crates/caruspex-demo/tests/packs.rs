@@ -2900,3 +2900,51 @@ fn fuel_schedule_runs_over_real_elm327_j1850_mode22_with_demo_clock_jumps() {
         "fuel level should change across drives"
     );
 }
+
+fn nonlinear_fuel_fixture_rig(name: &str, seed: u64) -> Rig {
+    assert!(
+        builtin(name).is_none(),
+        "{name} must not be a built-in pack"
+    );
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests")
+        .join("fixtures")
+        .join(format!("{name}.json"));
+    let pack = VehiclePack::from_path(path).unwrap_or_else(|e| panic!("{name}: {e}"));
+    assert_eq!(pack.id, name);
+    let clock = DemoClock::new(0.0);
+    let mut options = DemoOptions::with_clock(&clock);
+    options.pack = Some(Arc::new(pack));
+    options.seed = Some(DemoSeed::Fixed(seed));
+    let mut demo = DemoTransport::new(options);
+    demo.flush_input();
+    Rig { clock, demo }
+}
+
+#[test]
+fn nonlinear_fuel_fixture_packs_answer_on_their_protocols() {
+    let mut van = nonlinear_fuel_fixture_rig("nonlinear-fuel-van", 77);
+    assert!(van.ask("ATE0").contains("OK"));
+    assert!(van.ask("ATSP1").contains("OK"));
+    assert!(van.ask("ATSHC410F1").contains("OK"));
+    let m22 = van.ask("2216C1");
+    assert!(m22.contains("62 16 C1"), "van Mode 22: {m22}");
+
+    let mut clean = nonlinear_fuel_fixture_rig("nonlinear-fuel-van-clean", 77);
+    assert!(clean.ask("ATE0").contains("OK"));
+    assert!(clean.ask("ATSP1").contains("OK"));
+    assert!(clean.ask("ATSHC410F1").contains("OK"));
+    clean.clock.set(100.0);
+    let r1 = clean.ask("2216C1");
+    let r2 = clean.ask("2216C1");
+    assert_eq!(r1, r2, "clean pack should have zero per-request noise");
+
+    let mut compact = nonlinear_fuel_fixture_rig("nonlinear-fuel-compact", 77);
+    assert!(compact.ask("ATE0").contains("OK"));
+    assert!(compact.ask("ATSP6").contains("OK"));
+    compact.clock.set(100.0);
+    let fl = compact.ask("012F");
+    let fr = compact.ask("015E");
+    assert!(fl.contains("41 2F"), "compact 012F: {fl}");
+    assert!(fr.contains("41 5E"), "compact 015E: {fr}");
+}
