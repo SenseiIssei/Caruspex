@@ -1,4 +1,4 @@
-<!-- en: 0f6c1697 -->
+<!-- en: 68c841ac -->
 # Garage e backup
 
 Ogni auto che Caruspex ha visto ha una voce nel **Garage**, di solito riconosciuta dal suo VIN. Tutto resta sul tuo dispositivo.
@@ -13,7 +13,7 @@ Ogni auto che Caruspex ha visto ha una voce nel **Garage**, di solito riconosciu
 | Registro dei rifornimenti | i rifornimenti; due pieni completi danno il consumo reale |
 | Scansioni | le ultime scansioni di tutte le centraline e cosa è cambiato tra l'una e l'altra |
 | Test dei componenti | quanto i test propri dell'auto si avvicinano ai loro limiti nel tempo |
-| Nota | tutto quello che vuoi ricordare, e la capacità del serbatoio |
+| Nota | tutto quello che vuoi ricordare, la capacità del serbatoio, e il carburante e la cilindrata usati dal computer di bordo |
 | Calibrazione | curve di questa auto e le misurazioni raccolte per esse |
 
 ## Auto senza VIN
@@ -30,7 +30,7 @@ centralina motore. Se non è sicuro, chiede.
 
 1. **Esegui il backup del garage** salva tutto in un unico file JSON.
 2. **Carica backup** aggiunge le auto contenute in un file di questo tipo. Non cancella nulla, e un'auto presente in entrambi
-   viene unita.
+   viene unita. Per un'auto già presente nel garage, il backup ripristina la capacità del serbatoio e la sua origine, il carburante e la cilindrata. Se uno di questi valori è diverso, Caruspex mostra le modifiche e chiede conferma prima di sostituirli. Annullando non viene caricato nulla. Se il backup non contiene un valore valido per uno di essi, l'auto mantiene il valore attuale e Caruspex te lo segnala.
 
 È anche il modo per portare il tuo garage su un altro computer. Il file contiene i VIN completi e le tue note, quindi non
 pubblicarlo.

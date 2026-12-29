@@ -1,0 +1,50 @@
+[
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Bitte einen Hubraum zwischen 0 und 8 Litern eingeben oder das Feld leer lassen.",
+  "en": "Enter an engine size between 0 and 8 litres, or leave the field empty.",
+  "tr": {
+   "es": "Introduce una cilindrada entre 0 y 8 litros o deja el campo vacío.",
+   "fr": "Saisissez une cylindrée entre 0 et 8 litres ou laissez le champ vide.",
+   "pt": "Introduza uma cilindrada entre 0 e 8 litros ou deixe o campo vazio.",
+   "it": "Inserisci una cilindrata tra 0 e 8 litri oppure lascia il campo vuoto.",
+   "nl": "Voer een cilinderinhoud tussen 0 en 8 liter in of laat het veld leeg.",
+   "pl": "Podaj pojemność silnika od 0 do 8 litrów lub zostaw pole puste.",
+   "cs": "Zadejte objem motoru mezi 0 a 8 litry, nebo nechte pole prázdné.",
+   "ru": "Укажите объём двигателя от 0 до 8 литров или оставьте поле пустым.",
+   "uk": "Укажіть об'єм двигуна від 0 до 8 літрів або залиште поле порожнім.",
+   "tr": "0 ile 8 litre arasında bir motor hacmi girin veya alanı boş bırakın.",
+   "ar": "أدخل سعة محرك بين 0 و8 لترات أو اترك الحقل فارغاً.",
+   "zh": "请输入 0 到 8 升之间的发动机排量，或将此栏留空。",
+   "ja": "0 から 8 リットルの間で排気量を入力するか、空欄のままにしてください。",
+   "ko": "0에서 8리터 사이의 배기량을 입력하거나 필드를 비워 두세요.",
+   "hi": "0 से 8 लीटर के बीच इंजन क्षमता दर्ज करें, या फ़ील्ड खाली छोड़ दें।",
+   "id": "Masukkan kapasitas mesin antara 0 dan 8 liter, atau biarkan kolom kosong.",
+   "he": "יש להזין נפח מנוע בין 0 ל-8 ליטר, או להשאיר את השדה ריק."
+  }
+ },
+ {
+  "context": "caruspex::StatsPage",
+  "de": "Der Verbrauch wird aus der Luftmasse gerechnet (Luftverhältnis 14,5 zu 1, Dichte 832 Gramm je Liter, für Diesel). Die Strecke ergibt sich aus dem Geschwindigkeitssignal. Beides sind Schätzungen aus den Messwerten, keine Werte vom Bordcomputer.",
+  "en": "Fuel consumption is calculated from the air mass (air-fuel ratio 14.5 to 1, density 832 grams per litre, for diesel). The distance is derived from the speed signal. Both are estimates from the live values, not figures from the trip computer.",
+  "tr": {
+   "es": "El consumo de combustible se calcula a partir de la masa de aire (relación aire-combustible 14,5 a 1, densidad 832 gramos por litro, para diésel). La distancia se deduce de la señal de velocidad. Ambos son estimaciones a partir de los valores en vivo, no cifras del ordenador de a bordo.",
+   "fr": "La consommation de carburant est calculée à partir de la masse d'air (rapport air-carburant de 14,5 pour 1, densité de 832 grammes par litre, pour le diesel). La distance est déduite du signal de vitesse. Les deux sont des estimations tirées des valeurs en direct, pas des chiffres de l'ordinateur de bord.",
+   "pt": "O consumo de combustível é calculado a partir da massa de ar (relação ar-combustível de 14,5 para 1, densidade de 832 gramas por litro, para diesel). A distância é derivada do sinal de velocidade. Ambos são estimativas a partir dos valores ao vivo, não números do computador de bordo.",
+   "it": "Il consumo di carburante è calcolato dalla massa d'aria (rapporto aria-carburante 14,5 a 1, densità 832 grammi al litro, per il diesel). La distanza deriva dal segnale di velocità. Entrambi sono stime dai valori live, non dati del computer di bordo.",
+   "nl": "Het brandstofverbruik wordt berekend uit de luchtmassa (lucht-brandstofverhouding 14,5 op 1, dichtheid 832 gram per liter, voor diesel). De afstand wordt afgeleid uit het snelheidssignaal. Beide zijn schattingen uit de live-waarden, geen cijfers van de boordcomputer.",
+   "pl": "Zużycie paliwa jest wyliczane z masy powietrza (stosunek powietrze-paliwo 14,5 do 1, gęstość 832 gramy na litr, dla oleju napędowego). Dystans jest wyprowadzany z sygnału prędkości. Oba to szacunki z wartości na żywo, a nie liczby z komputera pokładowego.",
+   "cs": "Spotřeba paliva se počítá z hmotnosti vzduchu (poměr vzduch-palivo 14,5 : 1, hustota 832 gramů na litr, pro naftu). Vzdálenost se odvozuje ze signálu rychlosti. Obojí jsou odhady z naměřených hodnot, ne údaje z palubního počítače.",
+   "ru": "Расход топлива вычисляется по массе воздуха (соотношение воздух-топливо 14,5 к 1, плотность 832 грамма на литр, для дизеля). Расстояние выводится из сигнала скорости. Оба значения - оценки по текущим значениям, а не данные бортового компьютера.",
+   "uk": "Витрата пального розраховується за масою повітря (співвідношення повітря й пального 14,5 до 1, густина 832 грами на літр, для дизеля). Відстань виводиться із сигналу швидкості. Обидва значення є оцінками за живими даними, а не показниками бортового комп'ютера.",
+   "tr": "Yakıt tüketimi hava kütlesinden hesaplanır (hava-yakıt oranı 14,5'e 1, yoğunluk litre başına 832 gram, dizel için). Mesafe hız sinyalinden türetilir. İkisi de canlı değerlerden yapılan tahminlerdir, yolculuk bilgisayarının rakamları değildir.",
+   "ar": "يُحسب استهلاك الوقود من كتلة الهواء (نسبة الهواء إلى الوقود 14.5 إلى 1، الكثافة 832 غراماً لكل لتر، للديزل). وتُشتق المسافة من إشارة السرعة. كلاهما تقديرات من القيم المباشرة، وليسا أرقاماً من حاسوب الرحلة.",
+   "zh": "油耗根据空气质量计算 (空燃比 14.5 比 1，密度每升 832 克，适用于柴油)。距离由车速信号推算。两者都是根据实时数据得出的估算，不是行车电脑的数据。",
+   "ja": "燃料消費量は、吸入空気量 (空燃比 14.5 対 1、密度 832 グラム毎リットル、ディーゼル用) から計算しています。走行距離は速度信号から求めています。どちらもライブ値からの推定で、トリップコンピューターの数値ではありません。",
+   "ko": "연료 소비는 공기량(공연비 14.5 대 1, 밀도 리터당 832그램, 디젤용)으로 계산합니다. 거리는 속도 신호에서 구합니다. 둘 다 실시간 값에서 낸 추정치이며 트립 컴퓨터의 수치가 아닙니다.",
+   "hi": "फ्यूल खपत हवा के द्रव्यमान से निकाली जाती है (एयर-फ्यूल रेशियो 14,5 से 1, घनत्व 832 ग्राम प्रति लीटर, डीज़ल के लिए)। दूरी रफ़्तार के सिग्नल से निकाली जाती है। दोनों लाइव वैल्यू से अनुमान हैं, ट्रिप कंप्यूटर के आँकड़े नहीं।",
+   "id": "Konsumsi bahan bakar dihitung dari massa udara (rasio udara-bahan bakar 14,5 banding 1, massa jenis 832 gram per liter, untuk diesel). Jaraknya diturunkan dari sinyal kecepatan. Keduanya adalah perkiraan dari nilai langsung, bukan angka dari komputer perjalanan.",
+   "he": "צריכת הדלק מחושבת ממסת האוויר (יחס אוויר לדלק 14.5 ל-1, צפיפות 832 גרם לליטר, לדיזל). המרחק נגזר מאות המהירות. שניהם הערכות מנתונים חיים, לא נתונים ממחשב הדרך."
+  }
+ }
+]

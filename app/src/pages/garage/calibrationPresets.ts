@@ -1,5 +1,6 @@
 // Presets and display helpers for the Garage Calibration tab.
 import type { CalibrationCurveConfig, CalibrationObservation, GarageCar } from "../../api";
+import { carValue } from "../../state/carAccess";
 
 export type CalibrationPresetId = "fuel" | "battery" | "temp_pressure" | "custom";
 
@@ -10,7 +11,7 @@ export const PER_HOUR_TO_PER_SEC = 1 / 3600;
 
 export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): CalibrationCurveConfig {
   if (preset === "fuel") {
-    const fs = car.fuelSource;
+    const fs = carValue("FuelSource", car);
     const x =
       fs && !fs.standard && fs.request
         ? {
@@ -44,7 +45,7 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
       },
       capacity: {
         source: "tankLitres",
-        value: car.tankLitres ?? null,
+        value: carValue("TankCapacity", car) ?? null,
         unit: "L",
         fixed: false,
       },

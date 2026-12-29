@@ -1,6 +1,7 @@
 // The short text summary of a check that goes into the QR code: car, VIN,
 // codes, score and date, readable as plain text by any phone camera. No
 // account, no server: everything is in the code itself.
+import { carValue } from "../state/carAccess";
 import type { GarageCar } from "../api";
 import { localeDate, t } from "../i18n";
 import { maskPrivate, shortVin } from "../lib/vin";
@@ -57,9 +58,9 @@ export function sessionFacts(): ShareFacts {
 
 // A car of the garage, from its last check.
 export function garageFacts(car: GarageCar): ShareFacts {
-  const last = car.checks[car.checks.length - 1];
+  const last = carValue("Checks", car)[carValue("Checks", car).length - 1];
   return {
-    car: car.name,
+    car: carValue("Name", car),
     vin: car.vin,
     codes: last ? last.codes : null,
     score: last ? last.score : -1,

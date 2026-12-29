@@ -60,14 +60,11 @@ describe("the tank size of a car", () => {
     expect(garageStore.get().cars[0]).toMatchObject({ tankLitres: 62, tankSizeSource: "user" });
   });
 
-  it("comes back from a backup, and does not replace one already stored", () => {
+  it("comes back from a backup into a new car, without an invalid size", () => {
     const backup = serialiseGarage([{ ...base(), tankLitres: 70, tankSizeSource: "derived" }]);
     garageStore.set({ cars: [], loaded: true });
     importGarage(backup);
     expect(garageStore.get().cars[0]).toMatchObject({ tankLitres: 70, tankSizeSource: "derived" });
-    garageStore.set({ cars: [{ ...base(), tankLitres: 55, tankSizeSource: "user" }], loaded: true });
-    importGarage(backup);
-    expect(garageStore.get().cars[0]).toMatchObject({ tankLitres: 55, tankSizeSource: "user" });
     garageStore.set({ cars: [], loaded: true });
     importGarage(JSON.stringify({ cars: [{ vin: VIN, tankLitres: -4, tankSizeSource: "user" }] }));
     expect(garageStore.get().cars[0]).not.toHaveProperty("tankLitres");

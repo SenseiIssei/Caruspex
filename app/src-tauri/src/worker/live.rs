@@ -382,6 +382,9 @@ impl Worker {
     // --- Manufacturer and user values (CustomPids) ------------------------------
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
+        if let Some(setting) = caruspex_record::CarSetting::from_key(key) {
+            return Some(setting.pid());
+        }
         built_in_pid(key)
             .or_else(|| {
                 self.user_pids
@@ -438,22 +441,28 @@ impl Worker {
             sources,
             held,
         } = self.with_sources(keys);
+        let from_garage = sources.from_garage(&list);
         let (mut readings, direct) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
             // between ticks.
-            let lookup_tables = self.lookup_tables.clone();
+            let lookup_tables = self.active_car_lookup_tables();
+            let active_settings = self.active_car_settings();
             let sessions = &mut self.sessions;
             let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
             reader.set_sources(sources);
+            reader.set_car_settings(active_settings);
             let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
             (readings, reader.take_direct())
         };
         let answered = Self::readings_answered(&readings);
+        for (r, from_garage) in readings.iter_mut().zip(from_garage) {
+            r.from_garage = from_garage;
+        }
         list.truncate(asked);
         readings.truncate(asked);
         for (pid, r) in list.iter().zip(&readings) {

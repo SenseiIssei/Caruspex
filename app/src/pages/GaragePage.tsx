@@ -1,6 +1,7 @@
 // The garage (GaragePage.cpp): every car seen so far, each with its file:
 // checks with their score trend, service plan, trips, fuel log and a note.
 // The rules live in state/garage.ts (Garage.cpp); this page only shows them.
+import { carValue } from "../state/carAccess";
 import { lazy, useEffect, useMemo, useState } from "react";
 import { call } from "../api";
 import { confirm } from "../components/Modal";
@@ -10,13 +11,14 @@ import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
-import { canSaveConnectedAsNewCar, cannotConfirmAutomatically, carKey, importGarage, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
+import { canSaveConnectedAsNewCar, cannotConfirmAutomatically, carKey, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
 import { useLiveValues } from "../state/liveView";
 import { selectGarageCar, useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
 import { ManualCarDialog, UNCONFIRMABLE_TEXT } from "./garage/dialogs";
 import { FuelTab } from "./garage/FuelTab";
 import { HistoryTab } from "./garage/HistoryTab";
+import { loadGarageBackup } from "./garage/loadBackup";
 import { LimitsTab } from "./garage/LimitsTab";
 const NoteTab = lazy(() => import("./garage/NoteTab").then((m) => ({ default: m.NoteTab })));
 const CalibrationTab = lazy(() => import("./garage/CalibrationTab").then((m) => ({ default: m.CalibrationTab })));
@@ -108,8 +110,7 @@ export default function GaragePage() {
     }
     if (!file) return;
     try {
-      const count = importGarage(file.content);
-      toast(tr.n("%n Auto(s) übernommen, nichts wurde gelöscht.", count), "success");
+      await loadGarageBackup(file.content);
     } catch (error) {
       toast(tr("Laden hat nicht geklappt: %1", error instanceof Error ? error.message : String(error)), "error");
     }
@@ -132,7 +133,7 @@ export default function GaragePage() {
 
   const meta: string[] = [];
   if (car) {
-    if (car.description) meta.push(car.description);
+    if (carValue("Description", car)) meta.push(carValue("Description", car));
     meta.push(car.vin && car.vinUnit ? tr("VIN %1, gelesen aus: %2", car.vin, car.vinUnit) : car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
     if (cannotConfirmAutomatically(car)) meta.push(tr("wird nicht von selbst erkannt"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
@@ -142,7 +143,7 @@ export default function GaragePage() {
   const isDedicatedHere =
     !!car &&
     !!currentAdapter &&
-    (car.dedicatedAdapters ?? []).some((a) => a.kind === currentAdapter.kind && a.device === currentAdapter.device);
+    (carValue("DedicatedAdapters", car) ?? []).some((a) => a.kind === currentAdapter.kind && a.device === currentAdapter.device);
 
   const linkConnected = () => {
     if (!car) return;
@@ -203,9 +204,9 @@ export default function GaragePage() {
 
           <Card className="garage-detail">
             <div className="garage-head">
-              <VehicleDiagram className="garage-picture" body={car.bodyStyle} />
+              <VehicleDiagram className="garage-picture" body={carValue("BodyStyle", car)} />
               <div className="garage-head-text">
-                <h2 className="page-title selectable">{car.name || tr("Unbekanntes Fahrzeug")}</h2>
+                <h2 className="page-title selectable">{carValue("Name", car) || tr("Unbekanntes Fahrzeug")}</h2>
                 <div className="subtle selectable">{meta.join(" · ")}</div>
                 <div className="row wrap-row garage-actions">
                   {connected && !isCurrent && !sessionCarId ? (
@@ -252,7 +253,7 @@ export default function GaragePage() {
                   </Note>
                 ) : null}
                 {currentAdapter &&
-                (car.dedicatedAdapters ?? []).length > 0 &&
+                (carValue("DedicatedAdapters", car) ?? []).length > 0 &&
                 !isDedicatedHere ? (
                   <div className="garage-actions">
                     <Button small icon="refresh" onClick={() => replaceDedicatedAdapters(selectedKey, currentAdapter)}>
@@ -260,10 +261,10 @@ export default function GaragePage() {
                     </Button>
                   </div>
                 ) : null}
-                {(car.dedicatedAdapters ?? []).length > 0 ? (
+                {(carValue("DedicatedAdapters", car) ?? []).length > 0 ? (
                   <div className="row wrap-row small subtle garage-actions">
                     <span>{tr("Feste Adapter")}:</span>
-                    {(car.dedicatedAdapters ?? []).map((a) => (
+                    {(carValue("DedicatedAdapters", car) ?? []).map((a) => (
                       <Button
                         key={a.kind + ":" + a.device}
                         small

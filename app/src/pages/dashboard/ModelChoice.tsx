@@ -1,5 +1,6 @@
 // "Which model is it?" on the start page, when the VIN fits several or the car
 // tells none.
+import { carValue } from "../../state/carAccess";
 import { Button, Select } from "../../components/ui";
 import { translator } from "../../i18n";
 import { currentKey, modelKey } from "../../lib/vehicleIdentity";
@@ -12,7 +13,7 @@ const tr = translator("caruspex::DashboardPage");
 export function ModelChoice() {
   const carId = useSession((s) => s.carId || s.vin);
   const choices = useSession((s) => s.identity?.choices);
-  const saved = useGarage(() => currentKey(findCar(carId)?.model ?? ""));
+  const saved = useGarage(() => currentKey(carValue("Model", findCar(carId)) ?? ""));
   const known = useSession((s) => s.identity?.known === true);
   // Only once the car was asked and the garage has had its say.
   const noVin = useSession((s) => !s.vin && s.lastFingerprint !== null && s.pendingIdPrompt === null && !s.j1939);

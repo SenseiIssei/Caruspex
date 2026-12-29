@@ -23,6 +23,8 @@ pub(super) struct References {
     pub pids: Vec<String>,
     /// From val{...}.
     pub names: Vec<String>,
+    /// It reads car{...}, a setting of the car in the garage.
+    pub car: bool,
 }
 
 /// What stands inside a text in single quotes is no reference.
@@ -40,6 +42,14 @@ pub(super) fn references(equation: &str) -> References {
                 .is_some_and(|b| b.eq_ignore_ascii_case(b"val{")) =>
             {
                 (4, '}')
+            }
+            _ if bytes[i..]
+                .get(..4)
+                .is_some_and(|b| b.eq_ignore_ascii_case(b"car{")) =>
+            {
+                out.car = true;
+                i += 4;
+                continue;
             }
             _ => {
                 i += rest.chars().next().map_or(1, char::len_utf8);
@@ -154,6 +164,38 @@ impl Sources {
             if let Some(i) = first_by_name(pool, name) {
                 self.names.insert(name.to_ascii_lowercase(), pool[i].key);
                 out.push(&pool[i]);
+            }
+        }
+        out
+    }
+}
+
+impl Sources {
+    /// Which of these values come from the garage: they show a setting of the
+    /// car or work with one, also through other values of the list.
+    pub fn from_garage(&self, pids: &[CustomPid]) -> Vec<bool> {
+        let found: Vec<References> = pids.iter().map(|p| references(&p.equation)).collect();
+        let mut out: Vec<bool> = found.iter().map(|r| r.car).collect();
+        if !out.contains(&true) {
+            return out;
+        }
+        let round = Round {
+            pids,
+            sources: self,
+        };
+        // As many rounds as values are enough for the longest chain.
+        for _ in 0..pids.len() {
+            let mut more = false;
+            for (i, found) in found.iter().enumerate() {
+                if !out[i] {
+                    let by_request = found.pids.iter().filter_map(|r| round.by_request(r));
+                    let by_name = found.names.iter().filter_map(|n| round.by_name(n));
+                    out[i] = by_request.chain(by_name).any(|source| out[source]);
+                    more |= out[i];
+                }
+            }
+            if !more {
+                break;
             }
         }
         out

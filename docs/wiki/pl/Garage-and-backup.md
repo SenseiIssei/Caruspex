@@ -1,4 +1,4 @@
-<!-- en: 0f6c1697 -->
+<!-- en: 68c841ac -->
 # Garaż i kopia zapasowa
 
 Każde auto, które widział Caruspex, dostaje wpis w **Garażu**, zwykle rozpoznawany po VIN. Wszystko zostaje na twoim
@@ -14,7 +14,7 @@ urządzeniu.
 | Dziennik tankowań | tankowania; dwa do pełna dają rzeczywiste zużycie |
 | Skanowania | ostatnie skanowania wszystkich sterowników i co się między nimi zmieniło |
 | Testy podzespołów | jak blisko granic są z czasem własne testy auta |
-| Uwaga | wszystko, co chcesz zapamiętać, oraz pojemność zbiornika paliwa |
+| Uwaga | wszystko, co chcesz zapamiętać, pojemność zbiornika paliwa oraz paliwo i pojemność silnika używane przez komputer pokładowy |
 | Kalibracja | krzywe tego pojazdu i zebrane dla nich pomiary |
 
 ## Auta bez VIN
@@ -32,7 +32,7 @@ silnika. Jeśli nie ma pewności, pyta.
 
 1. **Kopia zapasowa garażu** zapisuje wszystko do jednego pliku JSON.
 2. **Wczytaj kopię zapasową** dodaje auta z takiego pliku. Niczego nie usuwa, a auto, które jest w obu,
-   zostaje połączone.
+   zostaje połączone. W przypadku samochodu, który już jest w garażu, z kopii zapasowej przywracane są pojemność zbiornika i jej źródło, paliwo oraz pojemność silnika. Jeśli któraś wartość się różni, Caruspex pokazuje zmiany i pyta przed ich zastąpieniem. Anulowanie powoduje, że nic nie zostanie wczytane. Jeśli kopia zapasowa nie zawiera prawidłowej wartości, samochód zachowuje bieżącą wartość, a Caruspex o tym informuje.
 
 Tak też przenosisz garaż na inny komputer. Plik zawiera pełne numery VIN i twoje notatki, więc nie publikuj go
 w sieci.

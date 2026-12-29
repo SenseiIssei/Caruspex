@@ -53,6 +53,26 @@ describe("a garage file that cannot be opened", () => {
     expect(calls.save).not.toHaveBeenCalled();
   });
 
+  it("keeps what a subscriber changes in the moment the file opens", async () => {
+    await loadGarage();
+    touchCar("A", "Golf", "", 0);
+    calls.load.mockReset();
+    calls.load.mockResolvedValue([car("B")]);
+    // Like the one-time copy of the fuel into every car.
+    let copied = false;
+    const stop = garageStore.subscribe(() => {
+      const { cars, locked } = garageStore.get();
+      if (copied || locked) return;
+      copied = true;
+      garageStore.set({ cars: cars.map((c) => ({ ...c, engineFuel: 2 as const })) });
+    });
+    await loadGarage();
+    await vi.advanceTimersByTimeAsync(1000);
+    stop();
+    const written = (calls.save.mock.lastCall![0] as { cars: GarageCar[] }).cars;
+    expect(written.map((c) => [c.name, c.engineFuel])).toEqual([["B", 2], ["Golf", 2]]);
+  });
+
   it("is tried again a few times, then only when something changes", async () => {
     await loadGarage();
     await vi.advanceTimersByTimeAsync(3_600_000);

@@ -1,4 +1,4 @@
-<!-- en: 0f6c1697 -->
+<!-- en: 68c841ac -->
 # Garage en back-up
 
 Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal herkend aan zijn VIN. Alles blijft op je apparaat.
@@ -13,7 +13,7 @@ Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal h
 | Tankboek | tankbeurten; twee volle geven het echte verbruik |
 | Scans | de laatste scans van alle regeleenheden en wat er daartussen veranderd is |
 | Componenttests | hoe dicht de eigen tests van de auto in de loop van de tijd bij hun grenzen komen |
-| Opmerking | alles wat je wilt onthouden, en de tankinhoud |
+| Opmerking | alles wat je wilt onthouden, de tankinhoud, en de brandstof en cilinderinhoud die de boordcomputer gebruikt |
 | Kalibratie | curves van deze auto en de meetgegevens die daarvoor zijn verzameld |
 
 ## Auto's zonder VIN
@@ -30,7 +30,7 @@ motorregeleenheid. Is het niet zeker, dan vraagt het je.
 
 1. **Back-up van garage maken** slaat alles op in één JSON-bestand.
 2. **Back-up laden** voegt de auto's uit zo'n bestand toe. Het verwijdert niets, en een auto die in beide staat,
-   wordt samengevoegd.
+   wordt samengevoegd. Voor een auto die al in de garage staat, worden de tankgrootte en de bron ervan, de brandstof en de cilinderinhoud uit de back-up hersteld. Als er een verschilt, toont Caruspex de wijzigingen en vraagt het om bevestiging voordat ze worden vervangen. Annuleren laadt niets. Als de back-up voor een ervan geen geldige waarde heeft, houdt de auto zijn huidige waarde en laat Caruspex je dat weten.
 
 Zo neem je je garage ook mee naar een andere computer. Het bestand bevat volledige VIN's en je notities, dus zet het niet
 openbaar online.

@@ -1,4 +1,4 @@
-<!-- en: 0f6c1697 -->
+<!-- en: 68c841ac -->
 # Garasi dan cadangan
 
 Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
@@ -13,7 +13,7 @@ Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya
 | Catatan bahan bakar | pengisian bahan bakar; dua pengisian penuh memberi konsumsi yang sebenarnya |
 | Pemindaian | pemindaian terakhir semua unit kontrol dan apa yang berubah di antaranya |
 | Uji komponen | seberapa dekat tes milik mobil dengan batasnya dari waktu ke waktu |
-| Catatan | apa pun yang ingin kamu ingat, dan ukuran tangki bahan bakar |
+| Catatan | apa pun yang ingin kamu ingat, ukuran tangki bahan bakar, serta bahan bakar dan kapasitas mesin yang dipakai komputer perjalanan |
 | Kalibrasi | kurva kendaraan ini dan data pengukuran yang dikumpulkan untuknya |
 
 ## Mobil tanpa VIN
@@ -28,7 +28,7 @@ Banyak mobil lama tidak melaporkan VIN. Caruspex mengenalinya dari hal lain, mis
 ## Cadangan
 
 1. **Cadangkan garasi** menyimpan semuanya ke dalam satu berkas JSON.
-2. **Muat cadangan** menambahkan mobil dari berkas seperti itu. Ia tidak menghapus apa pun, dan mobil yang ada di keduanya digabungkan.
+2. **Muat cadangan** menambahkan mobil dari berkas seperti itu. Ia tidak menghapus apa pun, dan mobil yang ada di keduanya digabungkan. Untuk mobil yang sudah ada di garasi, ukuran tangki bahan bakar dan sumbernya, bahan bakar, serta kapasitas mesin dipulihkan dari cadangan. Jika ada yang berbeda, Caruspex menampilkan perubahan dan bertanya sebelum menggantinya. Membatalkan tidak memuat apa pun. Jika cadangan tidak memiliki nilai yang valid untuk salah satunya, mobil mempertahankan nilai saat ini dan Caruspex memberi tahu Anda.
 
 Ini juga cara memindahkan garasimu ke komputer lain. Berkasnya memuat VIN lengkap dan catatanmu, jadi jangan mempostingnya
 secara publik.

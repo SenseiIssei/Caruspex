@@ -1,0 +1,122 @@
+[
+ {
+  "context": "caruspex::BoardPage",
+  "de": "Herkunft der Tankgröße",
+  "en": "Source of the fuel tank size",
+  "tr": {
+   "ar": "مصدر سعة خزان الوقود",
+   "cs": "Zdroj velikosti palivové nádrže",
+   "es": "Origen del tamaño del depósito",
+   "fr": "Origine de la capacité du réservoir",
+   "he": "מקור קיבולת מכל הדלק",
+   "hi": "ईंधन टैंक के आकार का स्रोत",
+   "id": "Sumber ukuran tangki bahan bakar",
+   "it": "Origine della capacità del serbatoio",
+   "ja": "燃料タンク容量の取得元",
+   "ko": "연료 탱크 크기의 출처",
+   "nl": "Bron van de tankgrootte",
+   "pl": "Źródło pojemności zbiornika paliwa",
+   "pt": "Origem da capacidade do depósito",
+   "ru": "Источник объёма топливного бака",
+   "tr": "Yakıt deposu boyutunun kaynağı",
+   "uk": "Джерело об'єму паливного бака",
+   "zh": "油箱容量的来源"
+  }
+ },
+ {
+  "context": "caruspex::BoardPage",
+  "de": "Quelle des Tankstands",
+  "en": "Fuel level source",
+  "tr": {
+   "ar": "مصدر مستوى الوقود",
+   "cs": "Zdroj hladiny paliva",
+   "es": "Fuente del nivel de combustible",
+   "fr": "Source du niveau de carburant",
+   "he": "מקור מפלס הדלק",
+   "hi": "ईंधन स्तर का स्रोत",
+   "id": "Sumber level bahan bakar",
+   "it": "Fonte del livello del carburante",
+   "ja": "燃料レベルの取得元",
+   "ko": "연료 수준 소스",
+   "nl": "Bron van het brandstofniveau",
+   "pl": "Źródło poziomu paliwa",
+   "pt": "Fonte do nível de combustível",
+   "ru": "Источник уровня топлива",
+   "tr": "Yakıt seviyesi kaynağı",
+   "uk": "Джерело рівня пального",
+   "zh": "燃油液位来源"
+  }
+ },
+ {
+  "context": "caruspex::BoardPage",
+  "de": "Nachschlagetabellen",
+  "en": "Lookup tables",
+  "tr": {
+   "ar": "جداول البحث",
+   "cs": "Vyhledávací tabulky",
+   "es": "Tablas de consulta",
+   "fr": "Tables de correspondance",
+   "he": "טבלאות חיפוש",
+   "hi": "लुकअप तालिकाएँ",
+   "id": "Tabel pencarian",
+   "it": "Tabelle di conversione",
+   "ja": "ルックアップテーブル",
+   "ko": "조회 테이블",
+   "nl": "Opzoektabellen",
+   "pl": "Tabele odnośników",
+   "pt": "Tabelas de consulta",
+   "ru": "Таблицы соответствия",
+   "tr": "Arama tabloları",
+   "uk": "Таблиці відповідності",
+   "zh": "查找表"
+  }
+ },
+ {
+  "context": "caruspex::BoardPage",
+  "de": "Auswahl der Werte",
+  "en": "Selection of values",
+  "tr": {
+   "ar": "اختيار القيم",
+   "cs": "Výběr hodnot",
+   "es": "Selección de valores",
+   "fr": "Sélection des valeurs",
+   "he": "בחירת ערכים",
+   "hi": "मानों का चयन",
+   "id": "Pilihan nilai",
+   "it": "Selezione dei valori",
+   "ja": "値の選択",
+   "ko": "값 선택",
+   "nl": "Selectie van waarden",
+   "pl": "Wybór wartości",
+   "pt": "Seleção de valores",
+   "ru": "Выбор значений",
+   "tr": "Değer seçimi",
+   "uk": "Вибір значень",
+   "zh": "数值选择"
+  }
+ },
+ {
+  "context": "caruspex::BoardPage",
+  "de": "Eigenes 3D-Modell",
+  "en": "Own 3D model",
+  "tr": {
+   "ar": "نموذج ثلاثي الأبعاد خاص",
+   "cs": "Vlastní 3D model",
+   "es": "Modelo 3D propio",
+   "fr": "Modèle 3D personnel",
+   "he": "מודל תלת ממדי משלי",
+   "hi": "अपना 3D मॉडल",
+   "id": "Model 3D sendiri",
+   "it": "Modello 3D personale",
+   "ja": "独自の3Dモデル",
+   "ko": "사용자 3D 모델",
+   "nl": "Eigen 3D-model",
+   "pl": "Własny model 3D",
+   "pt": "Modelo 3D próprio",
+   "ru": "Собственная 3D-модель",
+   "tr": "Kendi 3B modelim",
+   "uk": "Власна 3D-модель",
+   "zh": "自定义 3D 模型"
+  }
+ }
+]

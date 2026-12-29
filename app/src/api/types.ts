@@ -780,6 +780,11 @@ export interface GarageCar {
   tankSizeSource?: "user" | "derived";
   // Fuel level source found for this car, or chosen by the owner.
   fuelSource?: GarageFuelSource;
+  // Fuel of the engine for the trip computer and the statistics: 1 petrol,
+  // 2 diesel; absent while not known for this car.
+  engineFuel?: 1 | 2;
+  // Engine displacement in litres; absent while not entered.
+  displacementLitres?: number;
 }
 
 export interface GarageFuelSource {

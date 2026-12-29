@@ -12,7 +12,7 @@ Every car that Caruspex has seen gets an entry in the **Garage**, usually recogn
 | Fuel log | fill-ups; two full ones give the real consumption |
 | Scans | the last scans of all control units and what changed between them |
 | Component tests | how close the car's own tests come to their limits over time |
-| Note | whatever you want to remember, and the size of the fuel tank |
+| Note | whatever you want to remember, the size of the fuel tank, and the fuel and engine size the trip computer uses |
 | Calibration | curves of this car and the observations collected for them |
 
 ## Cars without a VIN
@@ -29,7 +29,7 @@ control unit. If it is not sure, it asks.
 
 1. **Back up garage** saves everything into one JSON file.
 2. **Load backup** adds the cars from such a file. It deletes nothing, and a car that is in both
-   is merged.
+   is merged. For a car that is already in the Garage, its single settings are restored from the backup: name, description, note, body style, model, own 3D model, fuel tank size and its source, fuel, engine size and fuel level source. Boards, own values and lookup tables are merged item by item: items only in the backup are added, items only on the car stay, and an item in both comes from the backup. Records such as the fuel log and trips are joined. If a restored setting or item differs, Caruspex lists the changes and asks before replacing them. Cancel loads nothing. If the backup has no valid value for a setting, the car keeps its current value and Caruspex tells you.
 
 This is also the way to take your garage to another computer. The file contains full VINs and your notes, so do not post it
 publicly.

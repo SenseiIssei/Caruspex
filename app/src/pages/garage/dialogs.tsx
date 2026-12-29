@@ -1,4 +1,5 @@
 // The dialogs of the garage: a service item, a service done, a fill-up.
+import { carValue } from "../../state/carAccess";
 import { useId, useMemo, useState, type ReactNode } from "react";
 import type { CarFingerprint, GarageService, VehicleIdentifiedEvent } from "../../api";
 import { Modal } from "../../components/Modal";
@@ -350,7 +351,7 @@ function VehicleIdPrompt({ prompt }: { prompt: VehicleIdentifiedEvent }) {
   const options = [
     ...orderedCars.map((c) => ({
       value: carKey(c),
-      label: c.name || c.vin || tr("Unbekanntes Fahrzeug"),
+      label: carValue("Name", c) || c.vin || tr("Unbekanntes Fahrzeug"),
     })),
     { value: NEW_CAR_SENTINEL, label: tr("Neues Fahrzeug anlegen") },
   ];

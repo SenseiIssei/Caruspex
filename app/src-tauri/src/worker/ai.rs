@@ -22,7 +22,7 @@ pub(super) struct Along {
     /// The worker is busy with a job that goes before the AI.
     working: AtomicBool,
     /// Switched on, so the worker keeps the values it reads.
-    on: AtomicBool,
+    pub(super) on: AtomicBool,
 }
 
 impl Along {
@@ -153,10 +153,11 @@ impl Worker {
     }
 
     /// The same for the manufacturer and own values a page shows. One that
-    /// was not read this time is old, so it goes.
+    /// was not read this time is old, so it goes. The garage is not for the
+    /// AI: its settings, and what is worked out with them, stay here.
     pub(super) fn keep_custom_for_ai(&mut self, readings: &[CustomReading]) {
         for r in readings {
-            if r.ok || r.no_value || r.missing && !r.withheld {
+            if !r.from_garage && (r.ok || r.no_value || r.missing && !r.withheld) {
                 self.keep_for_ai(std::slice::from_ref(&r.value));
             } else {
                 self.measured.retain(|m| m.key != r.value.key);
