@@ -71,6 +71,13 @@ pack that answers like the recorded car.
   fuel trims, O2 sensors, torque, and `truck.*` fields), or be a ramp, a curve, steps, a sequence or noise. A `sequence` moves on
   each time it is read; with `repeat` false it stays at its last value. `battery_volts` accepts either a fixed number or
   `{ "signal": "<name>", "offset": <number> }` so `ATRV` follows cranking and charging.
+- **Named buses (`buses`)**: a pack can define named buses (`high`, `medium`, `single`, ...) with `protocol`, `stp` preset
+  numbers, `response_ms`, and `frame_ms`. Each unit can name its `bus`, and only units on the bus selected with `STP` answer.
+- **Per-unit UDS (`uds`) and extended addressing (`extended_address`)**: each unit can define UDS `sessions` (with `s3_seconds`,
+  `p2_ms`, `p2_star_10ms`, and optional `refuse_sessions`), `dids` (with optional `session` gating, `text` shorthand, or any reply),
+  `faults` or `faults_from_diagnostics` for `19 02` / `14 FF FF FF`, and `pending_first` delays for `7F <sid> 78` replies.
+  Units with `extended_address` (`target`, `tester`, optional `pad`) answer raw `ATCAF0` extended ISO-TP frames including
+  multi-frame flow control.
 - **Per-unit diagnostics (`diagnostics`)**: each unit can define a diagnostic lifecycle over a chosen `clock` signal:
   `faults` (pre-clear state, post-clear pending/stored return times, `permanent`), `readiness` (supported mask, pre-clear incomplete
   mask, per-monitor completion times, `never_complete`, generating `[0101]` and `[0141]`), `freeze_frames` (Mode 02 snapshots

@@ -49,6 +49,9 @@ struct UnitState {
     permanent: Vec<String>,
     silent_until: f64,
     delay_ms: f64,
+    uds_session: u8,
+    uds_last_request: f64,
+    uds_faults: Vec<UdsFaultDef>,
 }
 
 #[derive(Clone, Debug)]
@@ -82,6 +85,7 @@ pub struct PackRuntime {
     pub pending_raw: Vec<String>,
     pub opened_protocol: Option<Protocol>,
     pub bus_init_sent: bool,
+    held_extended: Vec<[u8; 8]>,
     engine_start: f64,
 }
 
@@ -96,6 +100,13 @@ impl PackRuntime {
                 permanent: u.dtcs.permanent.clone(),
                 silent_until: f64::NEG_INFINITY,
                 delay_ms: 0.0,
+                uds_session: 0x01,
+                uds_last_request: f64::NEG_INFINITY,
+                uds_faults: u
+                    .uds
+                    .as_ref()
+                    .map(|uds| uds.faults.clone())
+                    .unwrap_or_default(),
             })
             .collect();
         let events = pack
@@ -132,6 +143,7 @@ impl PackRuntime {
             pending_raw: Vec::new(),
             opened_protocol: None,
             bus_init_sent: false,
+            held_extended: Vec::new(),
             engine_start,
         }
     }
@@ -571,6 +583,85 @@ impl PackRuntime {
         data: &[u8],
         t: f64,
     ) -> Vec<BusReply> {
+        self.request_on_bus(protocol, None, header, data, t)
+    }
+
+    fn unit_on_bus(&self, unit: &Unit, active_bus: Option<&str>) -> bool {
+        match (active_bus, &unit.bus) {
+            (None, _) => true,
+            (Some(b), Some(ub)) => b == ub,
+            (Some(b), None) => b == "high",
+        }
+    }
+
+    pub fn has_extended_header(&self, header: &[u8]) -> bool {
+        self.pack.units.iter().any(|u| {
+            u.extended_address.is_some() && Self::header_matches(header, &u.request_header)
+        })
+    }
+
+    /// Handles one raw `ATCAF0` CAN frame addressed to an extended-address unit.
+    /// Returns `Some((response_can_id, frames, delay_ms))` or `None` for NO DATA.
+    pub fn extended_request(
+        &mut self,
+        active_bus: Option<&str>,
+        header: &[u8],
+        frame: &[u8],
+        t: f64,
+    ) -> Option<(u16, Vec<[u8; 8]>, f64)> {
+        self.on_request(t);
+        if self.cable_off || t < self.disconnected_until {
+            return None;
+        }
+        let held = std::mem::take(&mut self.held_extended);
+        let &[target, pci, ref rest @ ..] = frame else {
+            return None;
+        };
+        let index = self.pack.units.iter().position(|u| {
+            u.extended_address.is_some_and(|e| e.target == target)
+                && Self::header_matches(header, &u.request_header)
+                && self.unit_on_bus(u, active_bus)
+        })?;
+        if t < self.units[index].silent_until {
+            return None;
+        }
+        let unit = self.pack.units[index].clone();
+        let ext = unit.extended_address?;
+        let mut resp_id = 0u16;
+        for b in &unit.response_header {
+            resp_id = (resp_id << 8) | *b as u16;
+        }
+        let frames = if pci >> 4 == 3 {
+            held
+        } else {
+            let req = rest.get(..usize::from(pci)).unwrap_or(&[]);
+            let replies = self.answer_unit(index, &unit, Protocol::Can11_500, header, req, t);
+            let payload = replies.into_iter().next().map(|r| r.payload)?;
+            let mut frames = extended_iso_tp_frames(ext.tester, ext.pad, &payload);
+            if frames.len() > 1 {
+                self.held_extended = frames.split_off(1);
+            }
+            frames
+        };
+        if frames.is_empty() {
+            return None;
+        }
+        let (base_ms, frame_ms) = active_bus
+            .and_then(|b| self.pack.buses.get(b))
+            .map(|bd| (bd.response_ms, bd.frame_ms))
+            .unwrap_or((18.0, 1.0));
+        let delay = base_ms + frame_ms * frames.len() as f64 + self.units[index].delay_ms;
+        Some((resp_id, frames, delay))
+    }
+
+    pub fn request_on_bus(
+        &mut self,
+        protocol: Protocol,
+        active_bus: Option<&str>,
+        header: &[u8],
+        data: &[u8],
+        t: f64,
+    ) -> Vec<BusReply> {
         self.on_request(t);
         if data.is_empty() {
             return Vec::new();
@@ -582,6 +673,12 @@ impl PackRuntime {
                 continue;
             }
             let unit = self.pack.units[i].clone();
+            if unit.extended_address.is_some() {
+                continue;
+            }
+            if !self.unit_on_bus(&unit, active_bus) {
+                continue;
+            }
             let addressed = Self::header_matches(header, &unit.request_header);
             let rule_header = unit.requests.iter().any(|rule| {
                 rule.header
@@ -592,9 +689,7 @@ impl PackRuntime {
             if !hears {
                 continue;
             }
-            if let Some(reply) = self.answer_unit(i, &unit, protocol, header, data, t) {
-                replies.push(reply);
-            }
+            replies.extend(self.answer_unit(i, &unit, protocol, header, data, t));
         }
         replies
     }
@@ -607,7 +702,7 @@ impl PackRuntime {
         header: &[u8],
         data: &[u8],
         t: f64,
-    ) -> Option<BusReply> {
+    ) -> Vec<BusReply> {
         let physical = Self::header_matches(header, &unit.request_header);
         let delay = self.units[index].delay_ms;
         let source = self.source_of(protocol, unit);
@@ -630,7 +725,7 @@ impl PackRuntime {
                     .is_none_or(|wanted| Self::header_matches(header, wanted))
         });
         if defined_elsewhere && !defined_here {
-            return None;
+            return Vec::new();
         }
 
         // Explicit request rules first.
@@ -644,30 +739,196 @@ impl PackRuntime {
                 continue;
             }
             if matches!(rule.reply, Reply::None) {
-                return None;
+                return Vec::new();
             }
             let key = format!("{}:{ri}", unit.name);
-            let (payload, raw_lines) = match self.render_reply(&rule.reply, &key, t)? {
+            let Some(rendered) = self.render_reply(&rule.reply, &key, t) else {
+                return Vec::new();
+            };
+            let (payload, raw_lines) = match rendered {
                 Rendered::Payload(payload) => (payload, None),
                 Rendered::Lines(lines) => (Vec::new(), Some(lines)),
             };
-            return Some(BusReply {
+            return vec![BusReply {
                 source,
                 payload,
                 delay_ms: delay,
                 collision: rule.collision.or(collision),
                 raw_lines,
-            });
+            }];
         }
 
-        let payload = self.standard(index, unit, data, t, physical)?;
-        Some(BusReply {
-            source,
-            payload,
-            delay_ms: delay,
-            collision,
-            raw_lines: None,
-        })
+        // Per-unit UDS services on physical requests.
+        if physical
+            && !data.is_empty()
+            && let Some(uds) = &unit.uds
+            && matches!(data[0], 0x10 | 0x14 | 0x19 | 0x22 | 0x3E)
+        {
+            return self
+                .uds_service(index, unit, uds, data, t)
+                .into_iter()
+                .map(|(payload, extra_ms)| BusReply {
+                    source: source.clone(),
+                    payload,
+                    delay_ms: delay + extra_ms,
+                    collision,
+                    raw_lines: None,
+                })
+                .collect();
+        }
+
+        if unit.extended_address.is_some() {
+            return Vec::new();
+        }
+
+        match self.standard(index, unit, data, t, physical) {
+            Some(payload) => vec![BusReply {
+                source,
+                payload,
+                delay_ms: delay,
+                collision,
+                raw_lines: None,
+            }],
+            None => Vec::new(),
+        }
+    }
+
+    fn uds_service(
+        &mut self,
+        index: usize,
+        unit: &Unit,
+        uds: &UnitUds,
+        data: &[u8],
+        t: f64,
+    ) -> Vec<(Vec<u8>, f64)> {
+        let sid = data[0];
+        let neg = |nrc: u8| vec![(vec![0x7F, sid, nrc], 0.0)];
+        // S3 server timer: return to default session after inactivity.
+        if !uds.sessions.is_empty() {
+            let st = &mut self.units[index];
+            if st.uds_session != 0x01 && t - st.uds_last_request > uds.s3_seconds {
+                st.uds_session = 0x01;
+            }
+            st.uds_last_request = t;
+        }
+        match sid {
+            0x10 => {
+                if uds.sessions.is_empty() {
+                    return neg(0x11);
+                }
+                if data.len() != 2 {
+                    return neg(0x13);
+                }
+                let sub = data[1];
+                if uds.refuse_sessions.contains(&sub) {
+                    return neg(0x22);
+                }
+                if !uds.sessions.contains(&sub) {
+                    return neg(0x12);
+                }
+                self.units[index].uds_session = sub;
+                let p2 = uds.p2_ms.to_be_bytes();
+                let p2s = uds.p2_star_10ms.to_be_bytes();
+                vec![(vec![0x50, sub, p2[0], p2[1], p2s[0], p2s[1]], 0.0)]
+            }
+            0x3E => {
+                if data.len() != 2 {
+                    return neg(0x13);
+                }
+                if data[1] == 0x80 {
+                    return Vec::new();
+                }
+                if data[1] != 0x00 {
+                    return neg(0x12);
+                }
+                vec![(vec![0x7E, 0x00], 0.0)]
+            }
+            0x22 => {
+                if data.len() != 3 {
+                    return neg(0x13);
+                }
+                let id = u16::from_be_bytes([data[1], data[2]]);
+                let Some(entry) = uds.dids.get(&id) else {
+                    return neg(0x31);
+                };
+                if let Some(req_session) = entry.session
+                    && self.units[index].uds_session != req_session
+                {
+                    return neg(0x31);
+                }
+                let key = format!("{}:22:{id:04X}", unit.name);
+                let Some(Rendered::Payload(body)) = self.render_reply(&entry.reply, &key, t) else {
+                    return neg(0x31);
+                };
+                let mut out = vec![0x62, data[1], data[2]];
+                out.extend(body);
+                vec![(out, 0.0)]
+            }
+            0x19 => {
+                if data.len() < 2 {
+                    return neg(0x13);
+                }
+                if data[1] != 0x02 {
+                    return neg(0x12);
+                }
+                if data.len() != 3 {
+                    return neg(0x13);
+                }
+                let mask = data[2];
+                let faults: Vec<UdsFaultDef> = if uds.faults_from_diagnostics {
+                    let mut list: Vec<UdsFaultDef> = Vec::new();
+                    let mut add = |code: String, bits: u8| {
+                        if let Some(existing) = list.iter_mut().find(|f| f.code == code) {
+                            existing.status |= bits;
+                        } else {
+                            list.push(UdsFaultDef {
+                                code,
+                                failure_type: 0x00,
+                                status: bits,
+                            });
+                        }
+                    };
+                    for c in self.unit_stored_codes(index, t) {
+                        add(c, 0xA8);
+                    }
+                    for c in self.unit_pending_codes(index, t) {
+                        add(c, 0x24);
+                    }
+                    list
+                } else {
+                    self.units[index].uds_faults.clone()
+                };
+                let mut out = vec![0x59, 0x02, 0xFF];
+                for f in faults {
+                    if (f.status & mask) == 0 {
+                        continue;
+                    }
+                    put_dtc(&mut out, &f.code);
+                    out.push(f.failure_type);
+                    out.push(f.status);
+                }
+                if let Some(&pending_ms) = uds.pending_first.get(&0x19) {
+                    vec![(vec![0x7F, 0x19, 0x78], pending_ms), (out, 0.0)]
+                } else {
+                    vec![(out, 0.0)]
+                }
+            }
+            0x14 => {
+                if data.len() != 4 {
+                    return neg(0x13);
+                }
+                if data[1] != 0xFF || data[2] != 0xFF || data[3] != 0xFF {
+                    return neg(0x31);
+                }
+                if uds.faults_from_diagnostics {
+                    self.clear_unit(index, t);
+                } else {
+                    self.units[index].uds_faults.clear();
+                }
+                vec![(vec![0x54], 0.0)]
+            }
+            _ => neg(0x11),
+        }
     }
 
     fn standard(
@@ -1032,6 +1293,26 @@ impl PackRuntime {
         out.extend(body);
         Some(out)
     }
+}
+
+fn extended_iso_tp_frames(tester: u8, pad: u8, payload: &[u8]) -> Vec<[u8; 8]> {
+    let make = |pci: &[u8], data: &[u8]| {
+        let mut f = [pad; 8];
+        f[0] = tester;
+        f[1..1 + pci.len()].copy_from_slice(pci);
+        f[1 + pci.len()..1 + pci.len() + data.len()].copy_from_slice(data);
+        f
+    };
+    let length = payload.len();
+    if length <= 6 {
+        return vec![make(&[length as u8], payload)];
+    }
+    let (first, rest) = payload.split_at(5);
+    let mut out = vec![make(&[0x10 | (length >> 8) as u8, length as u8], first)];
+    for (i, part) in rest.chunks(6).enumerate() {
+        out.push(make(&[0x20 | ((i + 1) & 0x0F) as u8], part));
+    }
+    out
 }
 
 fn code_list(sid: u8, codes: &[String], with_count: bool) -> Vec<u8> {

@@ -1237,7 +1237,9 @@ fn opt_input(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<S
     }
 }
 
-const MODIFIER_KEYS: &[&str] = &["curve", "noise", "slosh", "steps", "clamp", "quantize"];
+const MODIFIER_KEYS: &[&str] = &[
+    "curve", "noise", "slosh", "steps", "clamp", "quantize", "modulo",
+];
 
 fn parse_modifier(v: &Value, path: &str, p: &mut Problems) -> Option<Modifier> {
     let before = p.list.len();
@@ -1307,6 +1309,19 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
         }
         "clamp" => parse_clamp(map.get("clamp")?, &format!("{path}.clamp"), p)
             .map(|(lo, hi)| Modifier::Clamp(lo, hi)),
+        "modulo" => {
+            let m = number(map.get("modulo")?, &format!("{path}.modulo"), p)?;
+            if m <= 0.0 || !m.is_finite() {
+                p.repairable(
+                    &format!("{path}.modulo"),
+                    "modulo must be finite and greater than zero",
+                    "drop the modifier",
+                );
+                None
+            } else {
+                Some(Modifier::Modulo(m))
+            }
+        }
         _ => parse_quantize(map.get("quantize")?, &format!("{path}.quantize"), p)
             .map(Modifier::Quantize),
     }
@@ -1710,12 +1725,15 @@ fn parse_unit_inner(
         map,
         &[
             "name",
+            "bus",
             "request_header",
             "response_header",
             "functional",
+            "extended_address",
             "mode01",
             "mode09",
             "diagnostics",
+            "uds",
             "requests",
             "dtcs",
             "collision",
@@ -1854,12 +1872,19 @@ fn parse_unit_inner(
         None => Dtcs::default(),
     };
 
+    let bus = map.get("bus").and_then(|v| v.as_str()).map(String::from);
+    let extended_address = map
+        .get("extended_address")
+        .and_then(|e| parse_extended_address(e, &format!("{path}.extended_address"), p));
     let mode09 = map
         .get("mode09")
         .and_then(|m| parse_mode09(m, limits, &format!("{path}.mode09"), p));
     let diagnostics = map
         .get("diagnostics")
         .and_then(|d| parse_diagnostics(d, &format!("{path}.diagnostics"), p));
+    let uds = map
+        .get("uds")
+        .and_then(|u| parse_uds(u, limits, &format!("{path}.uds"), p));
 
     // Every supported mode 01 PID must be answerable.
     let has_readiness = diagnostics
@@ -1885,15 +1910,296 @@ fn parse_unit_inner(
         .and_then(|c| parse_collision(c, &format!("{path}.collision"), p));
     Some(Unit {
         name,
+        bus,
         request_header,
         response_header,
         functional,
+        extended_address,
         mode01,
         mode09,
         diagnostics,
+        uds,
         requests,
         dtcs,
         collision,
+    })
+}
+
+fn parse_bus_protocol(text: &str) -> Option<Protocol> {
+    match text.to_ascii_lowercase().as_str() {
+        "1" | "j1850_pwm" => Some(Protocol::J1850Pwm),
+        "2" | "j1850_vpw" => Some(Protocol::J1850Vpw),
+        "3" | "iso9141" => Some(Protocol::Iso9141),
+        "4" | "kwp_5baud" => Some(Protocol::Kwp5Baud),
+        "5" | "kwp_fast" => Some(Protocol::KwpFast),
+        "6" | "can11" | "can11_500" => Some(Protocol::Can11_500),
+        "7" | "can29" | "can29_500" => Some(Protocol::Can29_500),
+        "8" | "can11_250" => Some(Protocol::Can11_250),
+        "9" | "can29_250" => Some(Protocol::Can29_250),
+        _ => None,
+    }
+}
+
+fn parse_buses(v: &Value, path: &str, p: &mut Problems) -> BTreeMap<String, BusDef> {
+    let mut buses = BTreeMap::new();
+    let Some(bm) = object(v, path, p) else {
+        p.soften_last("ignore buses");
+        return buses;
+    };
+    for (name, bv) in bm {
+        let bpath = format!("{path}.{name}");
+        let Some(m) = object(bv, &bpath, p) else {
+            p.soften_last("ignore bus");
+            continue;
+        };
+        known_keys(
+            m,
+            &["protocol", "stp", "response_ms", "frame_ms"],
+            &bpath,
+            p,
+        );
+        let protocol = match m.get("protocol").and_then(|x| x.as_str()) {
+            Some(s) => match parse_bus_protocol(s) {
+                Some(pr) => pr,
+                None => {
+                    p.repairable(
+                        &format!("{bpath}.protocol"),
+                        format!("unknown bus protocol \"{s}\""),
+                        "use can11",
+                    );
+                    Protocol::Can11_500
+                }
+            },
+            None => Protocol::Can11_500,
+        };
+        let stp = match m.get("stp") {
+            Some(Value::Array(arr)) => arr
+                .iter()
+                .filter_map(|x| x.as_i64().map(|n| n as i32))
+                .collect(),
+            Some(Value::Number(n)) => n.as_i64().map(|x| vec![x as i32]).unwrap_or_default(),
+            _ => match name.as_str() {
+                "high" => vec![33, 34, 35, 36],
+                "medium" => vec![53, 54],
+                "single" | "single_wire" => vec![63, 64],
+                _ => Vec::new(),
+            },
+        };
+        let response_ms = opt_number(m, "response_ms", &bpath, p)
+            .unwrap_or(8.0)
+            .max(0.0);
+        let frame_ms = opt_number(m, "frame_ms", &bpath, p).unwrap_or(1.0).max(0.0);
+        buses.insert(
+            name.clone(),
+            BusDef {
+                protocol,
+                stp,
+                response_ms,
+                frame_ms,
+            },
+        );
+    }
+    buses
+}
+
+fn parse_extended_address(v: &Value, path: &str, p: &mut Problems) -> Option<ExtendedAddress> {
+    let Some(em) = object(v, path, p) else {
+        p.soften_last("ignore extended_address");
+        return None;
+    };
+    known_keys(em, &["target", "tester", "pad"], path, p);
+    let target = pid_byte(em.get("target")?, &format!("{path}.target"), p)?;
+    let tester = pid_byte(em.get("tester")?, &format!("{path}.tester"), p)?;
+    let pad = match em.get("pad") {
+        None => 0xFF,
+        Some(pv) => pid_byte(pv, &format!("{path}.pad"), p).unwrap_or(0xFF),
+    };
+    Some(ExtendedAddress {
+        target,
+        tester,
+        pad,
+    })
+}
+
+fn parse_uds(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Option<UnitUds> {
+    let Some(um) = object(v, path, p) else {
+        p.soften_last("ignore uds");
+        return None;
+    };
+    known_keys(
+        um,
+        &[
+            "sessions",
+            "refuse_sessions",
+            "s3_seconds",
+            "p2_ms",
+            "p2_star_10ms",
+            "dids",
+            "faults",
+            "faults_from_diagnostics",
+            "pending_first",
+        ],
+        path,
+        p,
+    );
+    let mut sessions = Vec::new();
+    if let Some(arr) = um.get("sessions").and_then(|x| x.as_array()) {
+        for (i, item) in arr.iter().enumerate() {
+            if let Some(b) = pid_byte(item, &format!("{path}.sessions[{i}]"), p)
+                && !sessions.contains(&b)
+            {
+                sessions.push(b);
+            }
+        }
+    }
+    let mut refuse_sessions = Vec::new();
+    if let Some(arr) = um.get("refuse_sessions").and_then(|x| x.as_array()) {
+        for (i, item) in arr.iter().enumerate() {
+            if let Some(b) = pid_byte(item, &format!("{path}.refuse_sessions[{i}]"), p)
+                && !refuse_sessions.contains(&b)
+            {
+                refuse_sessions.push(b);
+            }
+        }
+    }
+    let s3_seconds = opt_number(um, "s3_seconds", path, p)
+        .unwrap_or(5.0)
+        .max(0.0);
+    let p2_ms = um
+        .get("p2_ms")
+        .and_then(|x| x.as_u64())
+        .map(|n| n.min(0xFFFF) as u16)
+        .unwrap_or(50);
+    let p2_star_10ms = um
+        .get("p2_star_10ms")
+        .and_then(|x| x.as_u64())
+        .map(|n| n.min(0xFFFF) as u16)
+        .unwrap_or(500);
+
+    let mut dids = BTreeMap::new();
+    if let Some(dv) = um.get("dids") {
+        let dpath = format!("{path}.dids");
+        if let Some(dm) = object(dv, &dpath, p) {
+            for (key, item_v) in dm {
+                let ipath = format!("{dpath}.{key}");
+                let id = match u16::from_str_radix(key, 16) {
+                    Ok(id) if key.len() == 4 => id,
+                    _ => {
+                        p.repairable(
+                            &ipath,
+                            format!("\"{key}\" is not a 4-hex-digit UDS DID"),
+                            "ignore the DID",
+                        );
+                        continue;
+                    }
+                };
+                let Some(im) = object(item_v, &ipath, p) else {
+                    p.soften_last("ignore the DID");
+                    continue;
+                };
+                let session = match im.get("session") {
+                    None => None,
+                    Some(sv) => pid_byte(sv, &format!("{ipath}.session"), p),
+                };
+                let reply = if im.contains_key("text") {
+                    known_keys(im, &["session", "text"], &ipath, p);
+                    let Some(text) = req_string(im, "text", &ipath, p) else {
+                        p.soften_last("ignore the DID");
+                        continue;
+                    };
+                    Reply::Bytes(text.into_bytes())
+                } else {
+                    let mut stripped = im.clone();
+                    stripped.remove("session");
+                    let before = p.list.len();
+                    match parse_reply(
+                        &Value::Object(stripped),
+                        Some(&[0x22, (id >> 8) as u8, (id & 0xFF) as u8]),
+                        limits,
+                        &ipath,
+                        p,
+                    ) {
+                        Some(r) if contains_lines(&r) => {
+                            p.repairable(
+                                &ipath,
+                                "lines cannot be a UDS DID value",
+                                "ignore the DID",
+                            );
+                            continue;
+                        }
+                        Some(r) => r,
+                        None => {
+                            for problem in p.list.iter_mut().skip(before) {
+                                if problem.repair.is_none() {
+                                    problem.repair = Some("ignore the DID".to_string());
+                                }
+                            }
+                            continue;
+                        }
+                    }
+                };
+                dids.insert(id, UdsDid { session, reply });
+            }
+        } else {
+            p.soften_last("ignore dids");
+        }
+    }
+
+    let mut faults = Vec::new();
+    if let Some(arr) = um.get("faults").and_then(|x| x.as_array()) {
+        for (i, item) in arr.iter().enumerate() {
+            let fpath = format!("{path}.faults[{i}]");
+            let Some(fm) = object(item, &fpath, p) else {
+                p.soften_last("drop UDS fault");
+                continue;
+            };
+            known_keys(fm, &["code", "failure_type", "status"], &fpath, p);
+            let Some(code) = req_string(fm, "code", &fpath, p) else {
+                p.soften_last("drop UDS fault");
+                continue;
+            };
+            let failure_type = fm
+                .get("failure_type")
+                .and_then(|x| pid_byte(x, &format!("{fpath}.failure_type"), p))
+                .unwrap_or(0);
+            let status = fm
+                .get("status")
+                .and_then(|x| pid_byte(x, &format!("{fpath}.status"), p))
+                .unwrap_or(0x28);
+            faults.push(UdsFaultDef {
+                code,
+                failure_type,
+                status,
+            });
+        }
+    }
+    let faults_from_diagnostics = opt_bool(um, "faults_from_diagnostics", false, path, p);
+
+    let mut pending_first = BTreeMap::new();
+    if let Some(pv) = um.get("pending_first") {
+        let ppath = format!("{path}.pending_first");
+        if let Some(pm) = object(pv, &ppath, p) {
+            for (k, dv) in pm {
+                if let Ok(sid) = u8::from_str_radix(k, 16)
+                    && k.len() <= 2
+                    && let Some(ms) = number(dv, &format!("{ppath}.{k}"), p)
+                {
+                    pending_first.insert(sid, ms.max(0.0));
+                }
+            }
+        }
+    }
+
+    Some(UnitUds {
+        sessions,
+        refuse_sessions,
+        s3_seconds,
+        p2_ms,
+        p2_star_10ms,
+        dids,
+        faults,
+        faults_from_diagnostics,
+        pending_first,
     })
 }
 
@@ -2591,6 +2897,7 @@ const BUILTINS: &[&str] = &[
     "iat",
     "coolant",
     "oil",
+    "oil_level",
     "cat_temp",
     "rail",
     "stft",
@@ -3628,6 +3935,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "seed",
             "protocol",
             "protocols",
+            "buses",
             "battery_volts",
             "vin",
             "bus_init",
@@ -3711,6 +4019,10 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             protocols.retain(|pr| family(*pr) == fam);
         }
     }
+    let buses = map
+        .get("buses")
+        .map(|b| parse_buses(b, "pack.buses", &mut p))
+        .unwrap_or_default();
     let limits = Limits {
         legacy: protocols.first().is_some_and(|pr| pr.is_legacy()),
     };
@@ -3909,6 +4221,20 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                 }
             }
         }
+        if let Some(uds) = &unit.uds {
+            for did in uds.dids.values() {
+                collect_reply_refs(&did.reply, &mut refs);
+            }
+        }
+        if let Some(bname) = &unit.bus
+            && !buses.is_empty()
+            && !buses.contains_key(bname)
+        {
+            p.fatal(
+                &format!("units.{}.bus", unit.name),
+                format!("unknown bus \"{bname}\""),
+            );
+        }
         for rule in &unit.requests {
             collect_reply_refs(&rule.reply, &mut refs);
         }
@@ -3987,6 +4313,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             name,
             seed,
             protocols,
+            buses,
             battery_volts,
             vin,
             bus_init,

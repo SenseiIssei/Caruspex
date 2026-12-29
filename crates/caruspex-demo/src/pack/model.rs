@@ -341,17 +341,81 @@ pub enum DiagMetric {
     MisfireAverage,
 }
 
+/// A named vehicle bus with protocol identity, STP selection, and timing.
+#[derive(Clone, Debug)]
+pub struct BusDef {
+    pub protocol: Protocol,
+    /// STN `STP` preset numbers that select this bus.
+    pub stp: Vec<i32>,
+    /// Base response time in milliseconds.
+    pub response_ms: f64,
+    /// Additional time per CAN frame in milliseconds.
+    pub frame_ms: f64,
+}
+
+/// ISO-TP extended addressing (leading address byte on every raw CAN frame).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExtendedAddress {
+    pub target: u8,
+    pub tester: u8,
+    pub pad: u8,
+}
+
+/// One UDS DID entry (`22 <hi> <lo>`), optionally gated on a session.
+#[derive(Clone, Debug)]
+pub struct UdsDid {
+    pub session: Option<u8>,
+    pub reply: Reply,
+}
+
+/// One UDS fault entry (`19 02 <mask>`).
+#[derive(Clone, Debug)]
+pub struct UdsFaultDef {
+    pub code: String,
+    pub failure_type: u8,
+    pub status: u8,
+}
+
+/// Per-unit UDS (ISO 14229) configuration.
+#[derive(Clone, Debug)]
+pub struct UnitUds {
+    /// Supported diagnostic session sub-functions (e.g. `[0x01, 0x03]`).
+    pub sessions: Vec<u8>,
+    /// Sessions refused with NRC `22` (conditionsNotCorrect).
+    pub refuse_sessions: Vec<u8>,
+    /// S3 server timeout in seconds before returning to default session `0x01`.
+    pub s3_seconds: f64,
+    /// P2 timing in milliseconds (reported in `50 <subfn> <p2> <p2*>`).
+    pub p2_ms: u16,
+    /// P2* timing in 10 ms units.
+    pub p2_star_10ms: u16,
+    /// Service 22 DID table.
+    pub dids: BTreeMap<u16, UdsDid>,
+    /// Static UDS faults (cleared by `14 FF FF FF`).
+    pub faults: Vec<UdsFaultDef>,
+    /// When true, `19 02` derives faults from `Unit::diagnostics` and `14 FF FF FF` clears it.
+    pub faults_from_diagnostics: bool,
+    /// Services that emit `7F <sid> 78` (responsePending) first, with delay in ms.
+    pub pending_first: BTreeMap<u8, f64>,
+}
+
 #[derive(Clone, Debug)]
 pub struct Unit {
     pub name: String,
+    /// Optional bus name from `VehiclePack::buses`. `None` means the default/high bus.
+    pub bus: Option<String>,
     pub request_header: Vec<u8>,
     pub response_header: Vec<u8>,
     pub functional: bool,
+    /// When set, this unit answers raw `ATCAF0` frames with extended addressing.
+    pub extended_address: Option<ExtendedAddress>,
     pub mode01: Mode01,
     /// Per-unit Mode 09 table. `None` keeps the pack-level `vin` fallback.
     pub mode09: Option<BTreeMap<u8, Mode09Item>>,
     /// Per-unit diagnostic lifecycle state machine.
     pub diagnostics: Option<UnitDiagnostics>,
+    /// Per-unit UDS (ISO 14229) handler.
+    pub uds: Option<UnitUds>,
     pub requests: Vec<RequestRule>,
     pub dtcs: Dtcs,
     pub collision: Option<Collision>,
@@ -441,6 +505,7 @@ pub enum Modifier {
     },
     Clamp(f64, f64),
     Quantize(f64),
+    Modulo(f64),
 }
 
 #[derive(Clone, Debug)]
@@ -500,6 +565,7 @@ pub struct VehiclePack {
     pub name: BTreeMap<String, String>,
     pub seed: Option<SeedChoice>,
     pub protocols: Vec<Protocol>,
+    pub buses: BTreeMap<String, BusDef>,
     pub battery_volts: BatteryVolts,
     pub vin: Option<String>,
     pub bus_init: bool,

@@ -110,6 +110,13 @@ fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
         "iat" => s.iat,
         "coolant" => s.coolant,
         "oil" => s.oil,
+        "oil_level" => {
+            if s.run_time > 0.0 {
+                66.0 + 2.0 * (t * 0.3).sin()
+            } else {
+                74.0
+            }
+        }
         "cat_temp" => s.cat_temp,
         "rail" => s.rail,
         "stft" => s.stft,
@@ -550,6 +557,13 @@ fn apply_modifier(
         Modifier::Quantize(step) => {
             if *step > 0.0 {
                 finite((value / step).round() * step)
+            } else {
+                value
+            }
+        }
+        Modifier::Modulo(m) => {
+            if *m > 0.0 {
+                finite(value.rem_euclid(*m))
             } else {
                 value
             }
