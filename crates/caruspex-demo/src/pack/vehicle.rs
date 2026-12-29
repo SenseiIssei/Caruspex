@@ -54,6 +54,7 @@ struct UnitState {
     uds_session: u8,
     uds_last_request: f64,
     uds_faults: Vec<UdsFaultDef>,
+    written_dids: BTreeMap<u16, Vec<u8>>,
 }
 
 #[derive(Clone, Debug)]
@@ -89,6 +90,7 @@ pub struct PackRuntime {
     pub bus_init_sent: bool,
     held_extended: Vec<[u8; 8]>,
     j1939: Option<J1939Runtime>,
+    pub service: Option<crate::DemoService>,
     engine_start: f64,
 }
 
@@ -109,6 +111,16 @@ impl PackRuntime {
                     .uds
                     .as_ref()
                     .map(|uds| uds.faults.clone())
+                    .unwrap_or_default(),
+                written_dids: u
+                    .uds
+                    .as_ref()
+                    .map(|uds| {
+                        uds.writes
+                            .iter()
+                            .map(|(&did, w)| (did, w.initial.clone()))
+                            .collect()
+                    })
                     .unwrap_or_default(),
             })
             .collect();
@@ -149,6 +161,7 @@ impl PackRuntime {
             bus_init_sent: false,
             held_extended: Vec::new(),
             j1939,
+            service: None,
             engine_start,
         }
     }
@@ -179,6 +192,7 @@ impl PackRuntime {
             units: &self.pack.units,
             diag_clear: &self.diag_clear,
             j1939: self.j1939.as_ref(),
+            service: self.service.as_ref(),
         }
     }
 
@@ -236,6 +250,7 @@ impl PackRuntime {
             let signal_sequences = &self.signal_sequences;
             let diag_clear = &self.diag_clear;
             let schedule = self.schedule.as_ref();
+            let service = self.service.as_ref();
             rt.on_frame(&cfg, frame_id, data, at_ms, |reply, t| {
                 let eval = |name: &str| {
                     let ctx = SignalCtx {
@@ -250,6 +265,7 @@ impl PackRuntime {
                         units: &pack.units,
                         diag_clear,
                         j1939: Some(&dm_snap),
+                        service,
                     };
                     eval_named(name, &ctx, 0)
                 };
@@ -602,6 +618,7 @@ impl PackRuntime {
                     units: &this.pack.units,
                     diag_clear: &this.diag_clear,
                     j1939: this.j1939.as_ref(),
+                    service: this.service.as_ref(),
                 };
                 eval_named(name, &ctx, 0)
             } else {
@@ -869,11 +886,29 @@ impl PackRuntime {
             }];
         }
 
+        // External service hook (e.g. DemoService) for writable test unit.
+        if physical
+            && unit.service_hook
+            && !data.is_empty()
+            && let Some(svc) = &self.service
+        {
+            return match svc.answer(data) {
+                Some(payload) => vec![BusReply {
+                    source,
+                    payload,
+                    delay_ms: delay,
+                    collision,
+                    raw_lines: None,
+                }],
+                None => Vec::new(),
+            };
+        }
+
         // Per-unit UDS services on physical requests.
         if physical
             && !data.is_empty()
             && let Some(uds) = &unit.uds
-            && matches!(data[0], 0x10 | 0x14 | 0x19 | 0x22 | 0x3E)
+            && matches!(data[0], 0x10 | 0x14 | 0x19 | 0x22 | 0x2E | 0x3E)
         {
             return self
                 .uds_service(index, unit, uds, data, t)
@@ -959,6 +994,11 @@ impl PackRuntime {
                     return neg(0x13);
                 }
                 let id = u16::from_be_bytes([data[1], data[2]]);
+                if let Some(val) = self.units[index].written_dids.get(&id) {
+                    let mut out = vec![0x62, data[1], data[2]];
+                    out.extend_from_slice(val);
+                    return vec![(out, 0.0)];
+                }
                 let Some(entry) = uds.dids.get(&id) else {
                     return neg(0x31);
                 };
@@ -974,6 +1014,21 @@ impl PackRuntime {
                 let mut out = vec![0x62, data[1], data[2]];
                 out.extend(body);
                 vec![(out, 0.0)]
+            }
+            0x2E => {
+                if data.len() < 3 {
+                    return neg(0x13);
+                }
+                let id = u16::from_be_bytes([data[1], data[2]]);
+                let Some(spec) = uds.writes.get(&id) else {
+                    return neg(0x31);
+                };
+                let value = &data[3..];
+                if value.len() != spec.bytes {
+                    return neg(0x13);
+                }
+                self.units[index].written_dids.insert(id, value.to_vec());
+                vec![(vec![0x6E, data[1], data[2]], 0.0)]
             }
             0x19 => {
                 if data.len() < 2 {

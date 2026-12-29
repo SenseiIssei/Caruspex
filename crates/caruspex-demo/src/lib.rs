@@ -194,6 +194,9 @@ pub struct DemoOptions {
     /// A vehicle pack instead of the built-in car. `None`: built-in car.
     pub pack: Option<std::sync::Arc<VehiclePack>>,
 
+    /// Named pack variants to apply when loading `pack`.
+    pub variants: Vec<String>,
+
     /// Overrides the pack seed. `None`: the pack setting or its default.
     pub seed: Option<DemoSeed>,
 
@@ -216,6 +219,7 @@ impl Default for DemoOptions {
             refuse_extended_session: false,
             service: DemoService::default(),
             pack: None,
+            variants: Vec::new(),
             seed: None,
             session: None,
         }
@@ -311,6 +315,14 @@ impl DemoTransport {
     /// loaded pack has a fuel schedule.
     pub fn next_drive_start_after(&self, t: f64) -> Option<f64> {
         self.d.pack.as_ref()?.next_drive_start_after(t)
+    }
+
+    /// Why the pack could not be set up: a name in
+    /// [`DemoOptions::variants`] that the pack does not define, or an invalid
+    /// CARUSPEX_DEMO_SEED (see [`DemoTransport::seed_error`]). A caller that
+    /// starts a demo session reports this and does not use the transport.
+    pub fn pack_error(&self) -> Option<&str> {
+        self.d.pack_error()
     }
 }
 

@@ -28,6 +28,7 @@ pub(super) struct SignalCtx<'a> {
     pub units: &'a [Unit],
     pub diag_clear: &'a [DiagClearState],
     pub j1939: Option<&'a super::j1939::J1939Runtime>,
+    pub service: Option<&'a crate::DemoService>,
 }
 
 fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
@@ -48,7 +49,7 @@ fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
     }
 }
 
-fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
+fn builtin(name: &str, t: f64, engine_start: f64, service: Option<&crate::DemoService>) -> f64 {
     if name == "time" {
         return t;
     }
@@ -77,7 +78,10 @@ fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
             _ => 0.0,
         };
     }
-    let s = simulate(t, engine_start);
+    let s = match service {
+        Some(svc) => svc.sample(t, engine_start),
+        None => simulate(t, engine_start),
+    };
     let key = name.strip_prefix("drive_cycle.").unwrap_or(name);
     match key {
         "phase" => match s.phase {
@@ -374,7 +378,7 @@ pub(super) fn eval_signal(
             if let Some(key) = b.strip_prefix("schedule.") {
                 eval_schedule_builtin(key, ctx)
             } else {
-                builtin(b, ctx.t, ctx.engine_start)
+                builtin(b, ctx.t, ctx.engine_start, ctx.service)
             }
         }
         Signal::Ramp {
@@ -788,6 +792,7 @@ mod tests {
                 units: &pack.units,
                 diag_clear: &[],
                 j1939: None,
+                service: None,
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
         }

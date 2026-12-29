@@ -375,6 +375,13 @@ pub struct UdsDid {
     pub reply: Reply,
 }
 
+/// One writable UDS DID (`22` read, `2E` write).
+#[derive(Clone, Debug)]
+pub struct WritableDid {
+    pub bytes: usize,
+    pub initial: Vec<u8>,
+}
+
 /// One UDS fault entry (`19 02 <mask>`).
 #[derive(Clone, Debug)]
 pub struct UdsFaultDef {
@@ -398,6 +405,8 @@ pub struct UnitUds {
     pub p2_star_10ms: u16,
     /// Service 22 DID table.
     pub dids: BTreeMap<u16, UdsDid>,
+    /// Writable DIDs supporting service 22 (read) and service 2E (write).
+    pub writes: BTreeMap<u16, WritableDid>,
     /// Static UDS faults (cleared by `14 FF FF FF`).
     pub faults: Vec<UdsFaultDef>,
     /// When true, `19 02` derives faults from `Unit::diagnostics` and `14 FF FF FF` clears it.
@@ -423,6 +432,8 @@ pub struct Unit {
     pub diagnostics: Option<UnitDiagnostics>,
     /// Per-unit UDS (ISO 14229) handler.
     pub uds: Option<UnitUds>,
+    /// When true, physical requests to this unit delegate to DemoOptions::service.
+    pub service_hook: bool,
     pub requests: Vec<RequestRule>,
     pub dtcs: Dtcs,
     pub collision: Option<Collision>,
@@ -660,6 +671,15 @@ pub enum BatteryVolts {
     Signal { signal: String, offset: f64 },
 }
 
+/// A named pack variant that modifies units, sessions, signals, or J1939 tools.
+#[derive(Clone, Debug, Default)]
+pub struct PackVariant {
+    pub remove_units: Vec<String>,
+    pub refuse_sessions: BTreeMap<String, Vec<u8>>,
+    pub signals: BTreeMap<String, Signal>,
+    pub j1939_tools: Vec<J1939Tool>,
+}
+
 #[derive(Clone, Debug)]
 pub struct VehiclePack {
     pub id: String,
@@ -675,6 +695,7 @@ pub struct VehiclePack {
     pub signals: BTreeMap<String, Signal>,
     pub events: Vec<Event>,
     pub fuel_schedule: Option<super::schedule::FuelScheduleConfig>,
+    pub variants: BTreeMap<String, PackVariant>,
 }
 
 impl VehiclePack {
@@ -694,5 +715,47 @@ impl VehiclePack {
     pub fn default_seed(&self) -> SeedChoice {
         self.seed
             .unwrap_or(SeedChoice::Fixed(super::random::fnv1a64(&self.id)))
+    }
+
+    /// Returns a copy of this pack with one named variant applied.
+    pub fn with_variant(&self, name: &str) -> Result<VehiclePack, String> {
+        self.with_variants(&[name])
+    }
+
+    /// Returns a copy of this pack with the named variants applied in order.
+    pub fn with_variants(&self, names: &[&str]) -> Result<VehiclePack, String> {
+        let mut out = self.clone();
+        for &name in names {
+            let Some(v) = self.variants.get(name) else {
+                return Err(format!(
+                    "unknown variant \"{name}\" in pack \"{}\"",
+                    self.id
+                ));
+            };
+            if !v.remove_units.is_empty() {
+                out.units
+                    .retain(|u| !v.remove_units.iter().any(|r| r == &u.name));
+            }
+            for (unit_name, sessions) in &v.refuse_sessions {
+                if let Some(unit) = out.units.iter_mut().find(|u| &u.name == unit_name)
+                    && let Some(uds) = &mut unit.uds
+                {
+                    for &s in sessions {
+                        if !uds.refuse_sessions.contains(&s) {
+                            uds.refuse_sessions.push(s);
+                        }
+                    }
+                }
+            }
+            for (sig_name, sig) in &v.signals {
+                out.signals.insert(sig_name.clone(), sig.clone());
+            }
+            if !v.j1939_tools.is_empty()
+                && let Some(j) = &mut out.j1939
+            {
+                j.tools.extend(v.j1939_tools.iter().cloned());
+            }
+        }
+        Ok(out)
     }
 }

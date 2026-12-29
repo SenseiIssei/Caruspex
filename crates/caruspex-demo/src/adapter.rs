@@ -240,6 +240,7 @@ pub(crate) struct Impl {
     pack_header_set: bool,
     resolved_seed: Option<u64>,
     seed_error: Option<String>,
+    pack_error: Option<String>,
     /// The pack session that keeps the run between connections.
     session: Option<crate::session::PackSession>,
 }
@@ -317,9 +318,39 @@ impl Impl {
             pack_header_set: false,
             resolved_seed: None,
             seed_error: None,
+            pack_error: None,
             session,
         };
-        if let Some(pack) = pack_choice {
+        if let Some(mut pack) = pack_choice {
+            let mut active_variants: Vec<&str> =
+                built.options.variants.iter().map(String::as_str).collect();
+            if !built.options.transmission_ecu
+                && pack.variants.contains_key("no_gearbox")
+                && !active_variants.contains(&"no_gearbox")
+            {
+                active_variants.push("no_gearbox");
+            }
+            if built.options.refuse_extended_session
+                && pack.variants.contains_key("refuse_extended")
+                && !active_variants.contains(&"refuse_extended")
+            {
+                active_variants.push("refuse_extended");
+            }
+            if built.options.truck_odometer_mismatch
+                && pack.variants.contains_key("odometer_mismatch")
+                && !active_variants.contains(&"odometer_mismatch")
+            {
+                active_variants.push("odometer_mismatch");
+            }
+            if !active_variants.is_empty() {
+                match pack.with_variants(&active_variants) {
+                    Ok(modified) => pack = std::sync::Arc::new(modified),
+                    // A variant that the pack does not define is an error.
+                    // The caller reports it from pack_error() and does not
+                    // use the transport, which runs the unchanged pack.
+                    Err(message) => built.pack_error = Some(message),
+                }
+            }
             match crate::pack::resolve_seed(&pack, seed_override, None) {
                 Ok(seed) => {
                     built.resolved_seed = Some(seed);
@@ -334,6 +365,9 @@ impl Impl {
                     built.resolved_seed = Some(seed);
                     built.pack = Some(built.resume_or_new(pack, seed, engine_start));
                 }
+            }
+            if let Some(rt) = &mut built.pack {
+                rt.service = Some(built.options.service.clone());
             }
         }
         built
@@ -363,6 +397,10 @@ impl Impl {
 
     pub(crate) fn seed_error(&self) -> Option<&str> {
         self.seed_error.as_deref()
+    }
+
+    pub(crate) fn pack_error(&self) -> Option<&str> {
+        self.pack_error.as_deref().or(self.seed_error.as_deref())
     }
 
     fn now(&self) -> f64 {

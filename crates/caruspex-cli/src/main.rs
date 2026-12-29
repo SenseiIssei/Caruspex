@@ -453,7 +453,7 @@ fn run(argv: &[String]) -> i32 {
             }
         }
         let demo = caruspex_demo::DemoTransport::new(options);
-        if let Some(error) = demo.seed_error() {
+        if let Some(error) = demo.pack_error() {
             return fail(error, 2);
         }
         if let Some(seed) = demo.resolved_seed() {

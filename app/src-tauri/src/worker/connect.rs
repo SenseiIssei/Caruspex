@@ -1143,7 +1143,7 @@ impl Worker {
             session: Some(self.demo_session.clone()),
             ..caruspex_demo::DemoOptions::default()
         });
-        if let Some(error) = demo.seed_error() {
+        if let Some(error) = demo.pack_error() {
             self.busy(false);
             self.connect_failed(error.to_string());
             return;

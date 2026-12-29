@@ -80,8 +80,16 @@ pack that answers like the recorded car.
 - **Per-unit UDS (`uds`) and extended addressing (`extended_address`)**: each unit can define UDS `sessions` (with `s3_seconds`,
   `p2_ms`, `p2_star_10ms`, and optional `refuse_sessions`), `dids` (with optional `session` gating, `text` shorthand, or any reply),
   `faults` or `faults_from_diagnostics` for `19 02` / `14 FF FF FF`, and `pending_first` delays for `7F <sid> 78` replies.
+  `writes` lists writable DIDs (`bytes`, and `initial` as hex) that answer `22` and can be written with `2E`.
   Units with `extended_address` (`target`, `tester`, optional `pad`) answer raw `ATCAF0` extended ISO-TP frames including
   multi-frame flow control.
+- **Named variants (`variants`)**: a pack can declare named variants that apply `remove_units`, `refuse_sessions`, `signals`
+  overrides, or `j1939_tools` when selected (via `VehiclePack::with_variant` or `DemoOptions::variants`). A pack that defines
+  the variants `no_gearbox`, `refuse_extended`, or `odometer_mismatch` also applies them when `transmission_ecu` is false,
+  `refuse_extended_session` is true, or `truck_odometer_mismatch` is true.
+- **Service hook (`service_hook`)**: physical requests to a unit with `service_hook: true` are answered by the
+  `DemoService` in `DemoOptions::service`, the writable test unit of the built-in car. The same handle's engine-off and
+  fixed-voltage switches apply to the pack's built-in car signals and `battery_volts`.
 - **Per-unit diagnostics (`diagnostics`)**: each unit can define a diagnostic lifecycle over a chosen `clock` signal:
   `faults` (pre-clear state, post-clear pending/stored return times, `permanent`), `readiness` (supported mask, pre-clear incomplete
   mask, per-monitor completion times, `never_complete`, generating `[0101]` and `[0141]`), `freeze_frames` (Mode 02 snapshots

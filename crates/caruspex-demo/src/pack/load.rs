@@ -1854,6 +1854,7 @@ fn parse_unit_inner(
             "mode09",
             "diagnostics",
             "uds",
+            "service_hook",
             "requests",
             "dtcs",
             "collision",
@@ -2025,6 +2026,7 @@ fn parse_unit_inner(
         }
     }
 
+    let service_hook = opt_bool(map, "service_hook", false, path, p);
     let collision = map
         .get("collision")
         .and_then(|c| parse_collision(c, &format!("{path}.collision"), p));
@@ -2039,6 +2041,7 @@ fn parse_unit_inner(
         mode09,
         diagnostics,
         uds,
+        service_hook,
         requests,
         dtcs,
         collision,
@@ -2155,6 +2158,7 @@ fn parse_uds(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Option<
             "p2_ms",
             "p2_star_10ms",
             "dids",
+            "writes",
             "faults",
             "faults_from_diagnostics",
             "pending_first",
@@ -2310,6 +2314,59 @@ fn parse_uds(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Option<
         }
     }
 
+    let mut writes = BTreeMap::new();
+    if let Some(wv) = um.get("writes") {
+        let wpath = format!("{path}.writes");
+        if let Some(wm) = object(wv, &wpath, p) {
+            for (k, entry) in wm {
+                let epath = format!("{wpath}.{k}");
+                let Ok(did) = u16::from_str_radix(k, 16) else {
+                    p.fatal(&epath, format!("write DID \"{k}\" must be 4 hex digits"));
+                    continue;
+                };
+                if k.len() != 4 {
+                    p.fatal(&epath, format!("write DID \"{k}\" must be 4 hex digits"));
+                    continue;
+                }
+                let Some(em) = object(entry, &epath, p) else {
+                    continue;
+                };
+                known_keys(em, &["bytes", "initial"], &epath, p);
+                let Some(bn) = req_number(em, "bytes", &epath, p) else {
+                    continue;
+                };
+                if !(1.0..=64.0).contains(&bn) || bn.fract() != 0.0 {
+                    p.fatal(&format!("{epath}.bytes"), "bytes must be an integer 1..=64");
+                    continue;
+                }
+                let bytes = bn as usize;
+                let initial = if let Some(iv) = em.get("initial") {
+                    let ipath = format!("{epath}.initial");
+                    match iv.as_str() {
+                        Some(hex) => match hex_bytes(hex, &ipath, p) {
+                            Some(b) if b.len() == bytes => b,
+                            Some(b) => {
+                                p.fatal(
+                                    &ipath,
+                                    format!("initial has {} bytes, expected {bytes}", b.len()),
+                                );
+                                continue;
+                            }
+                            None => continue,
+                        },
+                        None => {
+                            p.fatal(&ipath, format!("expected a hex string, found {}", kind(iv)));
+                            continue;
+                        }
+                    }
+                } else {
+                    vec![0u8; bytes]
+                };
+                writes.insert(did, WritableDid { bytes, initial });
+            }
+        }
+    }
+
     Some(UnitUds {
         sessions,
         refuse_sessions,
@@ -2317,6 +2374,7 @@ fn parse_uds(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Option<
         p2_ms,
         p2_star_10ms,
         dids,
+        writes,
         faults,
         faults_from_diagnostics,
         pending_first,
@@ -3095,6 +3153,173 @@ fn parse_j1939_lamps(v: &Value, path: &str, p: &mut Problems) -> Option<[u8; 2]>
     Some([bytes[0], bytes[1]])
 }
 
+fn parse_j1939_tools(v: &Value, tpath: &str, p: &mut Problems, tools: &mut Vec<J1939Tool>) {
+    match v.as_array() {
+        Some(arr) => {
+            for (i, item) in arr.iter().enumerate() {
+                let ipath = format!("{tpath}[{i}]");
+                let Some(tm) = object(item, &ipath, p) else {
+                    continue;
+                };
+                known_keys(tm, &["address", "identity", "claim_at_ms"], &ipath, p);
+                let Some(addr_s) = req_string(tm, "address", &ipath, p) else {
+                    continue;
+                };
+                let Some(address) = parse_j1939_addr(&addr_s, &format!("{ipath}.address"), p)
+                else {
+                    continue;
+                };
+                let Some(id_s) = req_string(tm, "identity", &ipath, p) else {
+                    continue;
+                };
+                let Some(identity) = parse_j1939_identity(&id_s, &format!("{ipath}.identity"), p)
+                else {
+                    continue;
+                };
+                let claim_at_ms = opt_number(tm, "claim_at_ms", &ipath, p).unwrap_or(230.0);
+                if claim_at_ms < 0.0 || claim_at_ms.fract() != 0.0 {
+                    p.fatal(
+                        &format!("{ipath}.claim_at_ms"),
+                        "claim_at_ms must be a non-negative integer",
+                    );
+                    continue;
+                }
+                tools.push(J1939Tool {
+                    address,
+                    identity,
+                    claim_at_ms: claim_at_ms as u64,
+                });
+            }
+        }
+        None => p.fatal(tpath, format!("expected an array, found {}", kind(v))),
+    }
+}
+
+fn parse_variants(
+    v: &Value,
+    units: &[Unit],
+    has_j1939: bool,
+    base_signals: &BTreeMap<String, Signal>,
+    path: &str,
+    p: &mut Problems,
+) -> BTreeMap<String, PackVariant> {
+    let mut out = BTreeMap::new();
+    let Some(vm) = object(v, path, p) else {
+        return out;
+    };
+    for (vname, vv) in vm {
+        let vpath = format!("{path}.{vname}");
+        let Some(entry) = object(vv, &vpath, p) else {
+            continue;
+        };
+        known_keys(
+            entry,
+            &["remove_units", "refuse_sessions", "signals", "j1939_tools"],
+            &vpath,
+            p,
+        );
+        let mut variant = PackVariant::default();
+        if let Some(rv) = entry.get("remove_units") {
+            let rpath = format!("{vpath}.remove_units");
+            match rv.as_array() {
+                Some(arr) => {
+                    for (i, item) in arr.iter().enumerate() {
+                        let ipath = format!("{rpath}[{i}]");
+                        match item.as_str() {
+                            Some(uname) => {
+                                if !units.iter().any(|u| u.name == uname) {
+                                    p.fatal(
+                                        &ipath,
+                                        format!("unknown unit \"{uname}\" in remove_units"),
+                                    );
+                                } else {
+                                    variant.remove_units.push(uname.to_string());
+                                }
+                            }
+                            None => {
+                                p.fatal(&ipath, format!("expected a string, found {}", kind(item)))
+                            }
+                        }
+                    }
+                }
+                None => p.fatal(&rpath, format!("expected an array, found {}", kind(rv))),
+            }
+        }
+        if let Some(rsv) = entry.get("refuse_sessions") {
+            let rspath = format!("{vpath}.refuse_sessions");
+            if let Some(rsm) = object(rsv, &rspath, p) {
+                for (uname, sv) in rsm {
+                    let upath = format!("{rspath}.{uname}");
+                    match units.iter().find(|u| &u.name == uname) {
+                        None => {
+                            p.fatal(
+                                &upath,
+                                format!("unknown unit \"{uname}\" in refuse_sessions"),
+                            );
+                            continue;
+                        }
+                        Some(u) if u.uds.is_none() => {
+                            p.fatal(
+                                &upath,
+                                format!("unit \"{uname}\" has no uds section for refuse_sessions"),
+                            );
+                            continue;
+                        }
+                        Some(_) => {}
+                    }
+                    match sv.as_array() {
+                        Some(arr) => {
+                            let mut list = Vec::new();
+                            for (i, item) in arr.iter().enumerate() {
+                                if let Some(b) = pid_byte(item, &format!("{upath}[{i}]"), p)
+                                    && !list.contains(&b)
+                                {
+                                    list.push(b);
+                                }
+                            }
+                            variant.refuse_sessions.insert(uname.clone(), list);
+                        }
+                        None => p.fatal(&upath, format!("expected an array, found {}", kind(sv))),
+                    }
+                }
+            }
+        }
+        if let Some(sigv) = entry.get("signals") {
+            let spath = format!("{vpath}.signals");
+            if let Some(sm) = object(sigv, &spath, p) {
+                for (sname, sv) in sm {
+                    let ipath = format!("{spath}.{sname}");
+                    if let Some(sig) = parse_signal(sv, &ipath, p) {
+                        if let Some(b) = builtin_name(&sig)
+                            && !BUILTINS.contains(&b)
+                        {
+                            p.fatal(&ipath, format!("unknown builtin \"{b}\""));
+                        }
+                        let mut srefs = Vec::new();
+                        collect_signal_refs(&sig, &mut srefs);
+                        for r in srefs {
+                            if !base_signals.contains_key(&r) && !sm.contains_key(&r) {
+                                p.fatal(&ipath, format!("unknown signal \"{r}\""));
+                            }
+                        }
+                        variant.signals.insert(sname.clone(), sig);
+                    }
+                }
+            }
+        }
+        if let Some(tv) = entry.get("j1939_tools") {
+            let tpath = format!("{vpath}.j1939_tools");
+            if !has_j1939 {
+                p.fatal(&tpath, "j1939_tools requires a top-level \"j1939\" section");
+            } else {
+                parse_j1939_tools(tv, &tpath, p, &mut variant.j1939_tools);
+            }
+        }
+        out.insert(vname.clone(), variant);
+    }
+    out
+}
+
 fn parse_j1939(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Option<J1939Config> {
     let jm = object(v, path, p)?;
     known_keys(
@@ -3306,47 +3531,7 @@ fn parse_j1939(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Optio
     }
     let mut tools = Vec::new();
     if let Some(tv) = jm.get("tools") {
-        let tpath = format!("{path}.tools");
-        match tv.as_array() {
-            Some(arr) => {
-                for (i, item) in arr.iter().enumerate() {
-                    let ipath = format!("{tpath}[{i}]");
-                    let Some(tm) = object(item, &ipath, p) else {
-                        continue;
-                    };
-                    known_keys(tm, &["address", "identity", "claim_at_ms"], &ipath, p);
-                    let Some(addr_s) = req_string(tm, "address", &ipath, p) else {
-                        continue;
-                    };
-                    let Some(address) = parse_j1939_addr(&addr_s, &format!("{ipath}.address"), p)
-                    else {
-                        continue;
-                    };
-                    let Some(id_s) = req_string(tm, "identity", &ipath, p) else {
-                        continue;
-                    };
-                    let Some(identity) =
-                        parse_j1939_identity(&id_s, &format!("{ipath}.identity"), p)
-                    else {
-                        continue;
-                    };
-                    let claim_at_ms = opt_number(tm, "claim_at_ms", &ipath, p).unwrap_or(230.0);
-                    if claim_at_ms < 0.0 || claim_at_ms.fract() != 0.0 {
-                        p.fatal(
-                            &format!("{ipath}.claim_at_ms"),
-                            "claim_at_ms must be a non-negative integer",
-                        );
-                        continue;
-                    }
-                    tools.push(J1939Tool {
-                        address,
-                        identity,
-                        claim_at_ms: claim_at_ms as u64,
-                    });
-                }
-            }
-            None => p.fatal(&tpath, format!("expected an array, found {}", kind(tv))),
-        }
+        parse_j1939_tools(tv, &format!("{path}.tools"), p, &mut tools);
     }
     Some(J1939Config {
         bitrate_kbit: bitrate_kbit as u32,
@@ -4457,6 +4642,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "signals",
             "events",
             "fuel_schedule",
+            "variants",
         ],
         "pack",
         &mut p,
@@ -4845,6 +5031,11 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         );
     }
 
+    let variants = map
+        .get("variants")
+        .map(|v| parse_variants(v, &units, j1939.is_some(), &signals, "variants", &mut p))
+        .unwrap_or_default();
+
     let fatal = p.list.iter().any(|problem| !problem.repairable());
     if fatal || (!p.list.is_empty() && !accept_problems) || protocols.is_empty() {
         if protocols.is_empty() && p.list.is_empty() {
@@ -4867,6 +5058,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             signals,
             events,
             fuel_schedule,
+            variants,
         },
         problems: p.list,
     })
