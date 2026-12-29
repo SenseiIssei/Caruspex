@@ -743,11 +743,14 @@ struct Session {
     /// The message being put together, and its length.
     payload: Vec<u8>,
     total: usize,
+    /// The number the next consecutive frame has to carry.
+    next: u8,
     collecting: bool,
 }
 
 impl Session {
-    /// Takes one answer frame (PCI first); a complete message when there is one.
+    /// Takes one answer frame (PCI first); a complete message when there is
+    /// one. After a gap the session is done and still collecting.
     fn take(&mut self, d: &[u8]) -> Option<Vec<u8>> {
         if d.is_empty() {
             return None;
@@ -765,10 +768,19 @@ impl Session {
                 let (start, total, _) = pci_length(d);
                 self.total = total;
                 self.payload = d[start.min(d.len())..].to_vec();
+                self.next = 1;
                 self.collecting = true;
                 None
             }
             2 if self.collecting => {
+                let number = d[0] & 0x0F;
+                if number != self.next {
+                    // The same frame once more does no harm.
+                    let last = self.next.wrapping_sub(1) & 0x0F;
+                    self.done = number != last;
+                    return None;
+                }
+                self.next = (number + 1) & 0x0F;
                 self.payload.extend_from_slice(&d[1..]);
                 if self.payload.len() < self.total {
                     return None;
@@ -827,20 +839,21 @@ impl CanElm {
                 done: false,
                 payload: Vec::new(),
                 total: 0,
+                next: 1,
                 collecting: false,
             });
         }
         loop {
-            let open: Vec<&Session> = sessions.iter().filter(|s| !s.done).collect();
-            let Some(until) = open.iter().map(|s| s.deadline).max() else {
-                return;
+            let open = sessions.iter().filter(|s| !s.done);
+            let Some(until) = open.map(|s| s.deadline).max() else {
+                break;
             };
             let now = now_ms();
             if now >= until {
-                return;
+                break;
             }
             let Some(f) = self.link.receive(until - now) else {
-                return;
+                break;
             };
             let Some(s) = sessions.iter_mut().find(|s| {
                 let r = &requests[s.index];
@@ -892,6 +905,10 @@ impl CanElm {
             } else {
                 s.done = true;
             }
+        }
+        // An answer that lost a frame still says that the unit is there.
+        for s in sessions.into_iter().filter(|s| s.collecting) {
+            out[s.index].push(s.payload);
         }
     }
 }
