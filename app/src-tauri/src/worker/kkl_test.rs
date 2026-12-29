@@ -458,8 +458,8 @@ fn faults_lines(faults: &[caruspex_protocols::Kwp1281Fault]) -> (String, Vec<Str
         .iter()
         .map(|f| {
             format!(
-                "{:05} ({}): {}",
-                f.code,
+                "{} ({}): {}",
+                f.full_code(),
                 if f.sporadic {
                     l("sporadisch", "intermittent")
                 } else {

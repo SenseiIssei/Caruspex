@@ -692,6 +692,11 @@ fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<FaultRow> {
         .iter()
         .map(|f| FaultRow {
             code: format!("{:05}", f.code),
+            full_code: if f.detail == 0 {
+                String::new()
+            } else {
+                f.full_code()
+            },
             kind: if f.sporadic {
                 w("sporadisch", "intermittent")
             } else {

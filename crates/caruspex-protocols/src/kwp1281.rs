@@ -138,6 +138,10 @@ pub struct Kwp1281Fault {
     /// VAG's own five-digit number.
     pub code: i32,
     pub status: u8,
+    /// The part of the status that says how the part failed, the "008" that
+    /// workshop testers print behind the code. The numbers mean something
+    /// else in KWP1281 than in KWP2000, so there is no text for them here.
+    pub detail: u8,
     /// Plain text, if known.
     pub text: String,
     pub sporadic: bool,
@@ -150,6 +154,17 @@ pub struct MeasuringValue {
     pub value: f64,
     pub unit: String,
     pub valid: bool,
+}
+
+impl Kwp1281Fault {
+    /// "01542-008", or "01542" when the unit gives no detail.
+    pub fn full_code(&self) -> String {
+        if self.detail == 0 {
+            format!("{:05}", self.code)
+        } else {
+            format!("{:05}-{:03}", self.code, self.detail)
+        }
+    }
 }
 
 const BYTE_TIMEOUT_MS: u64 = 1200;
@@ -612,6 +627,7 @@ impl<S: ByteStream> Kwp1281<S> {
                     out.push(Kwp1281Fault {
                         code,
                         status: entry[2],
+                        detail: entry[2] & 0x7F,
                         sporadic: (entry[2] & 0x80) != 0,
                         text: describe_vag_fault(code, i32::from(self.ecu.address())),
                     });
