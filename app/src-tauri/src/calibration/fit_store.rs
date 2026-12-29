@@ -1135,4 +1135,39 @@ mod tests {
         assert_eq!(interpolate(&t, 75.0), 65.0);
         assert_eq!(interpolate(&t, 120.0), 100.0);
     }
+    #[test]
+    fn amp_hour_curve_needs_no_capacity_and_stores_relative_warning() {
+        let mut cfg = fuel_curve("battery_charge", "", "0142", "");
+        cfg.x.unit = "V".to_string();
+        cfg.output_unit = "Ah".to_string();
+        cfg.capacity = None;
+        let obs: Vec<Observation> = serde_json::from_str(
+            r#"[{"id":"s1","type":"step","xStart":12.0,"xEnd":12.6,"deltaObs":120.0,"sigma":0.5}]"#,
+        )
+        .expect("step observation");
+        let input = build_fit_input(&cfg, &obs, Some(132.0), FitMethod::Auto);
+        assert!(!input.same_unit);
+        assert!(!input.output_is_percent);
+        assert_eq!(input.capacity, None);
+        let res = solve_curve(&input).unwrap();
+        let proposal = to_stored_proposal(&res, obs.len());
+        assert_eq!(proposal.table, vec![[12.0, 0.0], [12.6, 120.0]]);
+        assert!(
+            proposal
+                .warnings
+                .iter()
+                .any(|w| w.contains("relative to the lowest observed reading")),
+            "{:?}",
+            proposal.warnings
+        );
+
+        cfg.output_unit = "%".to_string();
+        let pct = build_fit_input(&cfg, &obs, None, FitMethod::Auto);
+        assert!(solve_curve(&pct).unwrap_err().contains("reference point"));
+
+        cfg.trusted_range = Some([12.0, 12.6]);
+        let endpoints = build_fit_input(&cfg, &obs, None, FitMethod::Auto);
+        let res = solve_curve(&endpoints).unwrap();
+        assert_eq!(res.table, vec![(12.0, 0.0), (12.6, 100.0)]);
+    }
 }

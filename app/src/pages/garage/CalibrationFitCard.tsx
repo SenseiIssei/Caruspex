@@ -165,7 +165,7 @@ export function CalibrationFitCard({
       : tr("Diese Funktion ist experimentell. Die berechnete Tabelle wird für diese Kurve verwendet und kann jederzeit wieder entfernt werden.");
     const ok = await confirm({
       title: tr("Diese Kurve verwenden?"),
-      text: body,
+      text: [body, ...(status?.proposal?.warnings ?? [])].join("\n\n"),
       confirm: tr("Diese Kurve verwenden"),
       cancel: cancelText(),
     });

@@ -312,6 +312,7 @@ pub fn solve_curve(input: &FitInput) -> Result<FitResult, String> {
 /// Run the integrated-rate (or mixed) solver progressively one drive at a time
 /// and return a frame after each drive for convergence inspection and animation.
 pub fn solve_curve_progressive(input: &FitInput) -> Result<Vec<ProgressiveFrame>, String> {
+    require_percent_basis(input)?;
     let segs = build_segments(input, input.method == FitMethod::Mixed)?;
     if segs.is_empty() {
         return Err("No driving or step segments available for progressive fit.".to_string());
@@ -335,7 +336,7 @@ pub fn solve_curve_progressive(input: &FitInput) -> Result<Vec<ProgressiveFrame>
             } else {
                 FitMethod::IntegratedRate
             },
-        );
+        )?;
         frames.push(ProgressiveFrame {
             step: idx + 1,
             label,
@@ -613,6 +614,7 @@ fn steps_form_chain(steps: &[StepObs]) -> bool {
 }
 
 fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
+    require_percent_basis(input)?;
     if input.steps.is_empty() {
         return Err("At least one measured step is needed.".to_string());
     }
@@ -760,32 +762,52 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
         with_outer_full_scale(pts, input.sensor_limits)
     } else if is_diff_unit_percent(input) {
-        // Different input unit (e.g. V) mapped to % of capacity (e.g. battery SoC).
-        let scale = resolve_percent_capacity(
-            input,
-            total_delta,
-            &mut estimated_capacity,
-            &mut capacity_disagreement,
-            &mut warnings,
-        );
-        let pct_at = |c: f64| 100.0 * c / scale;
-        let shift = if let Some(a) = input.anchors.first() {
-            a.y_obs - pct_at(eval_piecewise(&dedup, a.x))
+        if let Some((lo, hi)) = percent_endpoints(input)? {
+            // Configured native empty and full readings define the percentage;
+            // the integrated amount determines the shape between them.
+            let cumulative = |x: f64| -> f64 {
+                if x < dedup[0].0 {
+                    let (p0, p1) = (dedup[0], dedup[1]);
+                    return p0.1 + (x - p0.0) * (p1.1 - p0.1) / (p1.0 - p0.0);
+                }
+                let n = dedup.len();
+                if x > dedup[n - 1].0 {
+                    let (p0, p1) = (dedup[n - 2], dedup[n - 1]);
+                    return p1.1 + (x - p1.0) * (p1.1 - p0.1) / (p1.0 - p0.0);
+                }
+                eval_piecewise(&dedup, x)
+            };
+            let mapping = EndpointPercent::new(input, lo, hi, &cumulative)?;
+            let mut xs: Vec<f64> = dedup.iter().map(|p| p.0).collect();
+            xs.push(lo);
+            xs.push(hi);
+            xs.sort_by(f64::total_cmp);
+            let mut pts: Vec<(f64, f64)> = xs
+                .iter()
+                .map(|&x| (round3(x), round3(mapping.eval(&cumulative, x))))
+                .collect();
+            pts.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
+            enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
+            mapping.warn(input, &[(x_lo, x_hi)], &mut warnings);
+            pts
         } else {
-            if scale > total_delta * 1.05 {
-                warnings.push(
-                    "No reference point yet: 0 % is anchored at the lowest observed reading."
-                        .to_string(),
-                );
-            }
-            0.0
-        };
-        let mut pts: Vec<(f64, f64)> = dedup
-            .iter()
-            .map(|&(x, c)| (round3(x), round3((pct_at(c) + shift).clamp(0.0, 100.0))))
-            .collect();
-        enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
-        pts
+            // Different input unit (e.g. V) mapped to % of capacity (e.g. battery SoC).
+            let scale = resolve_percent_capacity(
+                input,
+                total_delta,
+                &mut estimated_capacity,
+                &mut capacity_disagreement,
+            )?;
+            let pct_at = |c: f64| 100.0 * c / scale;
+            let a = input.anchors.first().ok_or(PERCENT_NEEDS_REFERENCE)?;
+            let shift = a.y_obs - pct_at(eval_piecewise(&dedup, a.x));
+            let mut pts: Vec<(f64, f64)> = dedup
+                .iter()
+                .map(|&(x, c)| (round3(x), round3((pct_at(c) + shift).clamp(0.0, 100.0))))
+                .collect();
+            enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
+            pts
+        }
     } else if input.same_unit {
         let (tmin, tmax) = input
             .trusted_range
@@ -858,6 +880,9 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
             .map(|&(x, c)| (round3(x), round3(anchor_y + (c - anchor_cum))))
             .collect();
         enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
+        if input.anchors.is_empty() {
+            warnings.push(RELATIVE_PHYSICAL_WARNING.to_string());
+        }
         pts
     };
 
@@ -1186,6 +1211,7 @@ fn has_usable_stops(stops: &[StopObs]) -> bool {
 }
 
 fn solve_integrated_rate(input: &FitInput, mixed: bool) -> Result<FitResult, String> {
+    require_percent_basis(input)?;
     let segs = build_segments(input, mixed)?;
     if segs.is_empty() {
         return Err("No driving segments with trusted points are available.".to_string());
@@ -1202,7 +1228,7 @@ fn solve_integrated_rate(input: &FitInput, mixed: bool) -> Result<FitResult, Str
         ));
     }
     let drive_res = solver.fit();
-    Ok(drive_result_to_fit(
+    drive_result_to_fit(
         &drive_res,
         input,
         &cfg,
@@ -1211,7 +1237,7 @@ fn solve_integrated_rate(input: &FitInput, mixed: bool) -> Result<FitResult, Str
         } else {
             FitMethod::IntegratedRate
         },
-    ))
+    )
 }
 
 fn drive_result_to_fit(
@@ -1219,7 +1245,7 @@ fn drive_result_to_fit(
     input: &FitInput,
     cfg: &SolverConfig,
     method_used: FitMethod,
-) -> FitResult {
+) -> Result<FitResult, String> {
     let curve = CurveEval::from_knots_q(drive_res.knots.clone(), drive_res.q.clone());
     let share = is_capacity_share(input);
     let diff_pct = is_diff_unit_percent(input);
@@ -1229,33 +1255,32 @@ fn drive_result_to_fit(
     let share_at = |x: f64| curve.eval_share_of_full(x, s_min, s_max);
     let g_tmax = drive_res.g98; // Solver stores G(trusted_max) in g98.
 
+    require_percent_basis(input)?;
     let mut warnings = Vec::new();
     let mut diff_pct_est_cap = None;
     let mut capacity_disagreement = None;
 
-    let diff_pct_scale = if diff_pct && g_tmax > 0.0 {
+    let endpoint_pct = match percent_endpoints(input)? {
+        Some((lo, hi)) => Some(EndpointPercent::new(input, lo, hi, &|x| {
+            curve.eval_g_extrapolated(x)
+        })?),
+        None => None,
+    };
+    if let Some(mapping) = &endpoint_pct {
+        mapping.warn(input, &drive_res.visited, &mut warnings);
+    }
+    let diff_pct_scale = if diff_pct && endpoint_pct.is_none() && g_tmax > 0.0 {
         Some(resolve_percent_capacity(
             input,
             g_tmax,
             &mut diff_pct_est_cap,
             &mut capacity_disagreement,
-            &mut warnings,
-        ))
+        )?)
     } else {
         None
     };
-    let diff_pct_shift = if let Some(scale) = diff_pct_scale {
-        if let Some(a) = input.anchors.first() {
-            a.y_obs - 100.0 * curve.eval_g_extrapolated(a.x) / scale
-        } else {
-            if scale > g_tmax * 1.05 {
-                warnings.push(
-                    "No reference point yet: 0 % is anchored at the lowest observed reading."
-                        .to_string(),
-                );
-            }
-            0.0
-        }
+    let diff_pct_shift = if let (Some(scale), Some(a)) = (diff_pct_scale, input.anchors.first()) {
+        a.y_obs - 100.0 * curve.eval_g_extrapolated(a.x) / scale
     } else {
         0.0
     };
@@ -1265,6 +1290,9 @@ fn drive_result_to_fit(
             .first()
             .map(|a| (a.x, a.y_obs))
             .unwrap_or((cfg.trusted_min, 0.0));
+        if input.anchors.is_empty() {
+            warnings.push(RELATIVE_PHYSICAL_WARNING.to_string());
+        }
         Some((curve.eval_g_extrapolated(ax), ay))
     } else {
         None
@@ -1275,6 +1303,8 @@ fn drive_result_to_fit(
             share_at(x)
                 .or(knot_fallback)
                 .unwrap_or_else(|| curve.eval_corrected_pct(x))
+        } else if let Some(mapping) = &endpoint_pct {
+            mapping.eval(&|v| curve.eval_g_extrapolated(v), x)
         } else if let Some(scale) = diff_pct_scale {
             (100.0 * curve.eval_g_extrapolated(x) / scale + diff_pct_shift).clamp(0.0, 100.0)
         } else if let Some((g_anchor, y_anchor)) = diff_phys_anchor {
@@ -1293,7 +1323,8 @@ fn drive_result_to_fit(
         .map(|(i, &k)| (round3(k), round3(eval_y(k, Some(drive_res.knot_corr[i])))))
         .collect();
 
-    let anchored = method_used == FitMethod::Mixed && !input.anchors.is_empty();
+    let anchored =
+        method_used == FitMethod::Mixed && !input.anchors.is_empty() && endpoint_pct.is_none();
     if anchored {
         align_table_to_anchors(
             &mut table,
@@ -1302,6 +1333,18 @@ fn drive_result_to_fit(
             input.monotonic,
             &mut warnings,
         );
+    }
+    if let Some(mapping) = &endpoint_pct {
+        for x in [mapping.lo, mapping.hi] {
+            let xr = round3(x);
+            let y = round3(mapping.eval(&|v| curve.eval_g_extrapolated(v), x));
+            if let Some(pt) = table.iter_mut().find(|pt| (pt.0 - xr).abs() < 1e-9) {
+                pt.1 = y;
+            } else {
+                table.push((xr, y));
+            }
+        }
+        table.sort_by(|a, b| a.0.total_cmp(&b.0));
     }
     if share {
         table = with_outer_full_scale(table, input.sensor_limits);
@@ -1402,7 +1445,7 @@ fn drive_result_to_fit(
     } else {
         curve_points
     };
-    FitResult {
+    Ok(FitResult {
         method_used,
         table,
         curve_points,
@@ -1420,7 +1463,7 @@ fn drive_result_to_fit(
         }),
         same_unit: input.same_unit,
         warnings,
-    }
+    })
 }
 
 /// True when the corrected output is a share of a full capacity in percent,
@@ -1440,32 +1483,150 @@ fn is_diff_unit_percent(input: &FitInput) -> bool {
     !input.same_unit && input.output_is_percent
 }
 
+const PERCENT_NEEDS_REFERENCE: &str = "This curve needs a reference point or configured empty and full sensor readings to produce a % table; use Ah output, add a reference point, or set the trusted range to the empty and full readings.";
+
+const RELATIVE_PHYSICAL_WARNING: &str = "No reference point yet: these values are relative to the lowest observed reading, which is set to 0, for example relative Ah. They are not absolute remaining amounts until a reference point is added.";
+
+fn has_reference_and_capacity(input: &FitInput) -> bool {
+    !input.anchors.is_empty() && input.capacity.is_some_and(|c| c > 0.0)
+}
+
+/// Configured native endpoints for a different-unit percentage curve.
+/// The curve's trusted range, entered in the input sensor's unit, takes
+/// precedence; otherwise explicit sensor limits are used. Neither is derived
+/// from the observed readings. A reference point together with a capacity
+/// keeps its existing mapping.
+fn percent_endpoints(input: &FitInput) -> Result<Option<(f64, f64)>, String> {
+    if !is_diff_unit_percent(input) || has_reference_and_capacity(input) {
+        return Ok(None);
+    }
+    let range = input
+        .trusted_range
+        .map(|r| (r.min, r.max))
+        .or(input.sensor_limits);
+    if let Some((lo, hi)) = range
+        && (!lo.is_finite() || !hi.is_finite() || lo >= hi)
+    {
+        return Err(
+            "Empty and full sensor readings must be finite, with the minimum below the maximum."
+                .to_string(),
+        );
+    }
+    Ok(range)
+}
+
+struct EndpointPercent {
+    lo: f64,
+    hi: f64,
+    at_lo: f64,
+    delta: f64,
+    decreasing: bool,
+}
+
+impl EndpointPercent {
+    fn new(
+        input: &FitInput,
+        lo: f64,
+        hi: f64,
+        cumulative: &dyn Fn(f64) -> f64,
+    ) -> Result<Self, String> {
+        let at_lo = cumulative(lo);
+        let delta = cumulative(hi) - at_lo;
+        if !at_lo.is_finite() || !delta.is_finite() || delta.abs() < 1e-9 {
+            return Err(
+                "The data do not show a change between the configured empty and full sensor readings."
+                    .to_string(),
+            );
+        }
+        Ok(Self {
+            lo,
+            hi,
+            at_lo,
+            delta,
+            decreasing: input.monotonic == Monotonic::Decreasing,
+        })
+    }
+
+    fn eval(&self, cumulative: &dyn Fn(f64) -> f64, x: f64) -> f64 {
+        if self.decreasing {
+            if x <= self.lo {
+                return 100.0;
+            }
+            if x >= self.hi {
+                return 0.0;
+            }
+            (100.0 - 100.0 * (cumulative(x) - self.at_lo) / self.delta).clamp(0.0, 100.0)
+        } else {
+            if x <= self.lo {
+                return 0.0;
+            }
+            if x >= self.hi {
+                return 100.0;
+            }
+            (100.0 * (cumulative(x) - self.at_lo) / self.delta).clamp(0.0, 100.0)
+        }
+    }
+
+    fn warn(&self, input: &FitInput, visited: &[(f64, f64)], warnings: &mut Vec<String>) {
+        let low = visited.iter().map(|v| v.0).fold(f64::INFINITY, f64::min);
+        let high = visited
+            .iter()
+            .map(|v| v.1)
+            .fold(f64::NEG_INFINITY, f64::max);
+        if low > self.lo + 1e-6 || high < self.hi - 1e-6 {
+            warnings.push(format!(
+                "The recorded data do not reach both configured endpoints ({}, {}). The curve was continued with the slope of the nearest recorded range.",
+                self.lo, self.hi
+            ));
+        }
+        if !input.anchors.is_empty() {
+            warnings.push(
+                "No capacity configured: percentages use the configured empty and full sensor readings instead of the reference point."
+                    .to_string(),
+            );
+        }
+    }
+}
+
+/// A percentage curve converted from integrated amounts needs either a
+/// reference point and a capacity, or configured empty and full readings.
+fn require_percent_basis(input: &FitInput) -> Result<(), String> {
+    if !is_diff_unit_percent(input) || percent_endpoints(input)?.is_some() {
+        return Ok(());
+    }
+    let has_capacity = input.capacity.is_some_and(|c| c > 0.0);
+    match (input.anchors.is_empty(), has_capacity) {
+        (true, true) => Err(PERCENT_NEEDS_REFERENCE.to_string()),
+        (true, false) => Err("This curve needs a reference point and a configured capacity, or configured empty and full sensor readings, to produce a % table; use Ah output, add a reference point and set the capacity, or set the trusted range to the empty and full readings.".to_string()),
+        (false, false) => Err("This curve needs a configured capacity to produce a % table; use Ah output, set the capacity, or set the trusted range to the empty and full readings.".to_string()),
+        (false, true) => Ok(()),
+    }
+}
+
 fn resolve_percent_capacity(
     input: &FitInput,
     observed_span: f64,
     estimated_capacity: &mut Option<f64>,
     capacity_disagreement: &mut Option<String>,
-    warnings: &mut Vec<String>,
-) -> f64 {
-    if let Some(cap) = input.capacity.filter(|c| *c > 0.0) {
-        if input.capacity_fixed {
-            if observed_span > cap * 1.15 {
-                *capacity_disagreement = Some(format!(
-                    "Data implies at least {:.1} while fixed capacity is {:.1}.",
-                    observed_span, cap
-                ));
-            }
-            cap
-        } else if observed_span > cap {
-            *estimated_capacity = Some(observed_span);
-            observed_span
-        } else {
-            cap
+) -> Result<f64, String> {
+    require_percent_basis(input)?;
+    let cap = input
+        .capacity
+        .filter(|c| *c > 0.0)
+        .ok_or_else(|| "This curve needs a configured capacity to produce a % table; use Ah output or set the capacity.".to_string())?;
+    if input.capacity_fixed {
+        if observed_span > cap * 1.15 {
+            *capacity_disagreement = Some(format!(
+                "Data implies at least {:.1} while fixed capacity is {:.1}.",
+                observed_span, cap
+            ));
         }
-    } else {
+        Ok(cap)
+    } else if observed_span > cap {
         *estimated_capacity = Some(observed_span);
-        warnings.push("No capacity configured: observed span was scaled to 0..100 %.".to_string());
-        observed_span
+        Ok(observed_span)
+    } else {
+        Ok(cap)
     }
 }
 
@@ -2520,5 +2681,319 @@ mod tests {
         let y_hi = eval_piecewise(&res.table, 12.6);
         assert!(y_lo.abs() < 1.0, "y_lo={y_lo}");
         assert!((y_hi - 60.0).abs() < 2.0, "y_hi={y_hi}");
+    }
+    fn battery_unit_inputs() -> Vec<FitInput> {
+        let mut out = Vec::new();
+        for method in [
+            FitMethod::MeasuredSteps,
+            FitMethod::IntegratedRate,
+            FitMethod::Mixed,
+            FitMethod::Auto,
+        ] {
+            let mut input = FitInput {
+                trusted_range: None,
+                sensor_limits: None,
+                same_unit: false,
+                output_is_percent: false,
+                rate_direction: -1,
+                method,
+                ..Default::default()
+            };
+            if method == FitMethod::MeasuredSteps {
+                input.steps = vec![
+                    StepObs {
+                        x_start: 12.0,
+                        x_end: 12.3,
+                        delta_obs: 40.0,
+                        sigma: 0.5,
+                    },
+                    StepObs {
+                        x_start: 12.3,
+                        x_end: 12.6,
+                        delta_obs: 80.0,
+                        sigma: 0.5,
+                    },
+                ];
+            } else {
+                input.drives = vec![DrivingObs {
+                    id: "d1".into(),
+                    starts_after_jump: true,
+                    gap: 0.0,
+                    points: (0..=10)
+                        .map(|i| {
+                            let frac = i as f64 / 10.0;
+                            Point {
+                                l: 12.6 - 0.6 * frac,
+                                f: 120.0 * frac,
+                                sd: 0.01,
+                            }
+                        })
+                        .collect(),
+                }];
+            }
+            out.push(input);
+        }
+        out
+    }
+
+    fn battery_reference(y_obs: f64) -> Vec<AnchorObs> {
+        vec![AnchorObs {
+            x: 12.6,
+            y_obs,
+            sigma: 0.5,
+        }]
+    }
+
+    #[test]
+    fn amp_hour_output_without_reference_keeps_relative_values_and_warns() {
+        for input in battery_unit_inputs() {
+            let res = solve_curve(&input).unwrap();
+            let method = input.method;
+            assert!(res.eval(12.0).abs() < 1.0, "{method:?}: {:?}", res.table);
+            assert!(
+                (res.eval(12.6) - 120.0).abs() < 3.0,
+                "{method:?}: {:?}",
+                res.table
+            );
+            if method == FitMethod::MeasuredSteps {
+                assert_eq!(res.table, vec![(12.0, 0.0), (12.3, 40.0), (12.6, 120.0)]);
+            }
+            assert!(
+                res.warnings.iter().any(|w| w == RELATIVE_PHYSICAL_WARNING),
+                "{method:?}: {:?}",
+                res.warnings
+            );
+
+            let with_capacity = solve_curve(&FitInput {
+                capacity: Some(300.0),
+                capacity_fixed: true,
+                ..input.clone()
+            })
+            .unwrap();
+            assert_eq!(res.table, with_capacity.table, "{method:?}");
+
+            let anchored = solve_curve(&FitInput {
+                anchors: battery_reference(200.0),
+                ..input.clone()
+            })
+            .unwrap();
+            assert!(
+                (anchored.eval(12.6) - 200.0).abs() < 3.0,
+                "{method:?}: {:?}",
+                anchored.table
+            );
+            assert!(
+                !anchored
+                    .warnings
+                    .iter()
+                    .any(|w| w == RELATIVE_PHYSICAL_WARNING),
+                "{method:?}: {:?}",
+                anchored.warnings
+            );
+
+            if method != FitMethod::MeasuredSteps {
+                let frames = solve_curve_progressive(&input).unwrap();
+                assert!(!frames.is_empty());
+                for frame in frames {
+                    assert!(
+                        frame
+                            .result
+                            .warnings
+                            .iter()
+                            .any(|w| w == RELATIVE_PHYSICAL_WARNING)
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn amp_hour_output_reports_relative_values_and_monotonicity_clamping() {
+        let mut input = battery_unit_inputs().remove(0);
+        input.steps[1].delta_obs = -10.0;
+        input.steps[0].delta_obs = 40.0;
+        let res = solve_curve(&input).unwrap();
+        assert!(res.warnings.iter().any(|w| w.contains("non-monotonic")));
+        assert!(res.warnings.iter().any(|w| w == RELATIVE_PHYSICAL_WARNING));
+    }
+
+    #[test]
+    fn percent_output_without_reference_is_refused() {
+        for mut input in battery_unit_inputs() {
+            input.output_is_percent = true;
+            for capacity in [Some(300.0), Some(60.0)] {
+                input.capacity = capacity;
+                let err = solve_curve(&input).unwrap_err();
+                assert_eq!(err, PERCENT_NEEDS_REFERENCE, "{:?}", input.method);
+            }
+            input.capacity = None;
+            let err = solve_curve(&input).unwrap_err();
+            assert!(err.contains("reference point"), "{err}");
+            assert!(err.contains("Ah output"), "{err}");
+            if input.method != FitMethod::MeasuredSteps {
+                assert!(solve_curve_progressive(&input).is_err());
+            }
+        }
+    }
+
+    #[test]
+    fn percent_output_without_capacity_is_refused() {
+        for mut input in battery_unit_inputs() {
+            input.output_is_percent = true;
+            input.anchors = battery_reference(80.0);
+            for capacity in [None, Some(0.0), Some(-10.0), Some(f64::NAN)] {
+                input.capacity = capacity;
+                let err = solve_curve(&input).unwrap_err();
+                assert!(err.contains("configured capacity"), "{err}");
+                assert!(err.contains("Ah output"), "{err}");
+            }
+        }
+    }
+
+    #[test]
+    fn percent_output_with_reference_and_capacity_uses_both() {
+        for mut input in battery_unit_inputs() {
+            input.output_is_percent = true;
+            input.capacity = Some(300.0);
+            input.anchors = battery_reference(80.0);
+            let res = solve_curve(&input).unwrap();
+            let method = input.method;
+            assert!(
+                (res.eval(12.6) - 80.0).abs() < 1.0,
+                "{method:?}: {:?}",
+                res.table
+            );
+            assert!(
+                (res.eval(12.0) - 40.0).abs() < 2.0,
+                "{method:?}: {:?}",
+                res.table
+            );
+            if method == FitMethod::MeasuredSteps {
+                assert_eq!(res.table, vec![(12.0, 40.0), (12.3, 53.333), (12.6, 80.0)]);
+            }
+            assert!(res.warnings.is_empty(), "{method:?}: {:?}", res.warnings);
+        }
+    }
+    #[test]
+    fn percent_output_maps_configured_native_endpoints_without_reference_or_capacity() {
+        for (offset, factor) in [(0.0, 1.0), (312.0, 1.0)] {
+            for mut input in battery_unit_inputs() {
+                input.output_is_percent = true;
+                // Transform the voltage data into another native range.
+                let tx =
+                    |x: f64| offset + (x - 12.0) * factor + if offset == 0.0 { 12.0 } else { 0.0 };
+                for st in &mut input.steps {
+                    st.x_start = tx(st.x_start);
+                    st.x_end = tx(st.x_end);
+                }
+                for d in &mut input.drives {
+                    for pt in &mut d.points {
+                        pt.l = tx(pt.l);
+                    }
+                }
+                let lo = tx(12.0);
+                let hi = tx(12.6);
+                input.trusted_range = Some(TrustedRange { min: lo, max: hi });
+                let res = solve_curve(&input).unwrap();
+                let method = input.method;
+                assert!(
+                    (res.eval(lo) - 0.0).abs() < 0.01,
+                    "{method:?}: {:?}",
+                    res.table
+                );
+                assert!(
+                    (res.eval(hi) - 100.0).abs() < 0.01,
+                    "{method:?}: {:?}",
+                    res.table
+                );
+                let mid = res.eval(tx(12.3));
+                let expected = if method == FitMethod::MeasuredSteps {
+                    100.0 / 3.0
+                } else {
+                    50.0
+                };
+                assert!(
+                    (mid - expected).abs() < 2.0,
+                    "{method:?}: mid={mid}, {:?}",
+                    res.table
+                );
+                assert!(res.warnings.is_empty(), "{method:?}: {:?}", res.warnings);
+
+                let mut with_capacity = input.clone();
+                with_capacity.capacity = Some(300.0);
+                assert_eq!(solve_curve(&with_capacity).unwrap().table, res.table);
+
+                let mut limits = input.clone();
+                limits.trusted_range = None;
+                limits.sensor_limits = Some((lo, hi));
+                let from_limits = solve_curve(&limits).unwrap();
+                assert!((from_limits.eval(lo)).abs() < 0.01);
+                assert!((from_limits.eval(hi) - 100.0).abs() < 0.01);
+
+                let mut anchored = with_capacity.clone();
+                anchored.anchors = vec![AnchorObs {
+                    x: hi,
+                    y_obs: 80.0,
+                    sigma: 0.5,
+                }];
+                let prev = solve_curve(&anchored).unwrap();
+                assert!(
+                    (prev.eval(hi) - 80.0).abs() < 1.0,
+                    "{method:?}: {:?}",
+                    prev.table
+                );
+
+                if method != FitMethod::MeasuredSteps {
+                    let frames = solve_curve_progressive(&input).unwrap();
+                    assert!(!frames.is_empty());
+                    for frame in frames {
+                        assert!((frame.result.eval(lo)).abs() < 0.01);
+                        assert!((frame.result.eval(hi) - 100.0).abs() < 0.01);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn percent_output_continues_to_configured_endpoints_beyond_recorded_data() {
+        for mut input in battery_unit_inputs() {
+            input.output_is_percent = true;
+            input.trusted_range = Some(TrustedRange {
+                min: 11.7,
+                max: 12.9,
+            });
+            let res = solve_curve(&input).unwrap();
+            let method = input.method;
+            assert!((res.eval(11.7)).abs() < 0.01, "{method:?}: {:?}", res.table);
+            assert!(
+                (res.eval(12.9) - 100.0).abs() < 0.01,
+                "{method:?}: {:?}",
+                res.table
+            );
+            assert!(
+                res.eval(12.0) > 5.0,
+                "lowest observed reading must not become 0 %: {method:?}: {:?}",
+                res.table
+            );
+            assert!(
+                res.warnings
+                    .iter()
+                    .any(|w| w.contains("do not reach both configured endpoints")),
+                "{method:?}: {:?}",
+                res.warnings
+            );
+
+            input.anchors = battery_reference(80.0);
+            let without_capacity = solve_curve(&input).unwrap();
+            assert_eq!(without_capacity.table, res.table, "{method:?}");
+
+            input.anchors.clear();
+            input.trusted_range = Some(TrustedRange {
+                min: 13.0,
+                max: 12.0,
+            });
+            assert!(solve_curve(&input).is_err());
+        }
     }
 }
