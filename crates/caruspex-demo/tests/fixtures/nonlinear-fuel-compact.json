@@ -1,0 +1,74 @@
+{
+  "format": 1,
+  "id": "nonlinear-fuel-compact",
+  "seed": 42,
+  "name": {
+    "en": "Nonlinear fuel compact car (CAN, realistic noise)",
+    "de": "Nichtlinearer Tankgeber Kompaktwagen (CAN, realistisches Rauschen)"
+  },
+  "protocol": "6",
+  "battery_volts": 14.2,
+  "vin": "YCXCM15C0MC048218",
+  "units": [
+    {
+      "name": "ECM",
+      "request_header": "7E0",
+      "response_header": "7E8",
+      "functional": true,
+      "mode01": {
+        "supported": ["00", "01", "0C", "0D", "10", "2F", "5E"],
+        "values": {
+          "0C": { "signal": "rpm", "encode": "u16*4" },
+          "0D": { "signal": "speed", "encode": "u8" },
+          "10": { "signal": "maf_raw", "encode": "u16" },
+          "2F": { "signal": "fuel_pct", "encode": "percent" },
+          "5E": { "signal": "fuel_rate_raw", "encode": "u16" }
+        }
+      }
+    }
+  ],
+  "signals": {
+    "rpm": { "builtin": "schedule.rpm" },
+    "speed": { "builtin": "schedule.speed" },
+    "maf_raw": {
+      "builtin": "schedule.maf",
+      "then": [{ "curve": { "points": [[0, 0], [655.35, 65535]] } }]
+    },
+    "fuel_pct": { "builtin": "schedule.fuel_level" },
+    "fuel_rate_raw": {
+      "builtin": "schedule.fuel_rate",
+      "then": [{ "curve": { "points": [[0, 0], [3212.75, 64255]] } }]
+    }
+  },
+  "fuel_schedule": {
+    "vehicle": {
+      "tank_litres": 58.7,
+      "max_overfill_litres": 61.5,
+      "initial_level_pct": 78.0,
+      "initial_odometer_km": 140000.0,
+      "base_l_per_100km": 8.9,
+      "sender_curve": [
+        [0, 0],
+        [10, 6],
+        [25, 24],
+        [50, 60],
+        [75, 84],
+        [94, 99],
+        [100, 100]
+      ]
+    },
+    "fills": {
+      "top_off_high": 0.08,
+      "mid_to_full": 0.22,
+      "low_to_full": 0.40,
+      "low_splash": 0.12,
+      "emergency_few_gal": 0.18,
+      "overfill_chance": 0.10
+    },
+    "noise": {
+      "preset": "realistic"
+    }
+  },
+  "events": []
+}
+

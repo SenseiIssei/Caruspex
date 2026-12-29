@@ -1,0 +1,82 @@
+{
+  "format": 1,
+  "id": "nonlinear-fuel-van",
+  "seed": 42,
+  "name": {
+    "en": "Nonlinear fuel van (J1850 PWM, realistic noise)",
+    "de": "Nichtlinearer Tankgeber Van (J1850 PWM, realistisches Rauschen)"
+  },
+  "protocol": "1",
+  "battery_volts": 14.1,
+  "vin": null,
+  "units": [
+    {
+      "name": "PCM",
+      "request_header": "616AF1",
+      "response_header": "416B10",
+      "functional": true,
+      "mode01": {
+        "supported": ["00", "01", "04", "05", "0C", "0D", "10", "11"],
+        "values": {
+          "04": { "bytes": "40" },
+          "05": { "bytes": "5A" },
+          "0C": { "signal": "rpm", "encode": "u16*4" },
+          "0D": { "signal": "speed", "encode": "u8" },
+          "10": { "signal": "maf_raw", "encode": "u16" },
+          "11": { "bytes": "20" }
+        }
+      },
+      "requests": [
+        {
+          "request": "2216C1",
+          "header": "C410F1",
+          "reply": { "prefix": "6216C1", "signal": "fuel_raw", "encode": "u16" }
+        }
+      ]
+    }
+  ],
+  "signals": {
+    "rpm": { "builtin": "schedule.rpm" },
+    "speed": { "builtin": "schedule.speed" },
+    "maf_raw": {
+      "builtin": "schedule.maf",
+      "then": [{ "curve": { "points": [[0, 0], [655.35, 65535]] } }]
+    },
+    "fuel_raw": {
+      "builtin": "schedule.fuel_level",
+      "then": [{ "curve": { "points": [[0, 0], [100, 32800]] } }]
+    }
+  },
+  "fuel_schedule": {
+    "vehicle": {
+      "tank_litres": 125.0,
+      "max_overfill_litres": 138.0,
+      "initial_level_pct": 82.0,
+      "initial_odometer_km": 320000.0,
+      "base_l_per_100km": 21.6,
+      "sender_curve": [
+        [0, 0],
+        [10, 3],
+        [25, 28],
+        [50, 75],
+        [75, 92],
+        [95, 97],
+        [97, 100],
+        [100, 96]
+      ]
+    },
+    "fills": {
+      "top_off_high": 0.08,
+      "mid_to_full": 0.22,
+      "low_to_full": 0.43,
+      "low_splash": 0.12,
+      "emergency_few_gal": 0.15,
+      "overfill_chance": 0.25
+    },
+    "noise": {
+      "preset": "realistic"
+    }
+  },
+  "events": []
+}
+

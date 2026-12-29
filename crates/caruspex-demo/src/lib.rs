@@ -300,6 +300,18 @@ impl DemoTransport {
     pub fn seed_error(&self) -> Option<&str> {
         self.d.seed_error()
     }
+
+    /// Ground truth of the loaded pack's fuel schedule, if it has one.
+    /// Kept separate from the OBD bus so only evaluation/animation code sees it.
+    pub fn fuel_schedule_truth(&self) -> Option<pack::schedule::ScheduleGroundTruth> {
+        self.d.pack.as_ref()?.fuel_schedule_truth()
+    }
+
+    /// Start time of the next scheduled drive strictly after `t`, if the
+    /// loaded pack has a fuel schedule.
+    pub fn next_drive_start_after(&self, t: f64) -> Option<f64> {
+        self.d.pack.as_ref()?.next_drive_start_after(t)
+    }
 }
 
 impl Default for DemoTransport {
