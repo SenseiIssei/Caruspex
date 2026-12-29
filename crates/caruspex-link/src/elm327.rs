@@ -1552,6 +1552,24 @@ impl Elm327 {
             .map(|at| (self.clock)().saturating_duration_since(at))
     }
 
+    /// Waits until a unit that was silent after the last request to all units
+    /// answers again: 5.2 s were measured on a Fiat Doblo (issue 427). Only on
+    /// CAN with 29 bit addresses, elsewhere none is known. False when there
+    /// was nothing to wait for, `stopped` says so or the adapter is gone.
+    pub fn wait_for_quiet_units(&mut self, stopped: &dyn Fn() -> bool) -> bool {
+        const QUIET: Duration = Duration::from_millis(5500);
+        if !self.can_29bit() || self.since_broadcast().is_none() {
+            return false;
+        }
+        while self.since_broadcast().is_some_and(|t| t < QUIET) {
+            if stopped() || self.link_lost() {
+                return false;
+            }
+            sleep_ms(50);
+        }
+        true
+    }
+
     /// Another clock for [`Elm327::since_broadcast`]: a test with a simulated
     /// car sets the time itself.
     pub fn set_clock(&mut self, clock: fn() -> Instant) {

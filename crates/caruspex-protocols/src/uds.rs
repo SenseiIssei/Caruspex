@@ -1357,6 +1357,33 @@ pub fn scan_ecus_after_survey(
     scan(elm, ecus, surveyed, progress, cancelled)
 }
 
+/// Asks the units of a finished scan once more that `expected` names and that
+/// said nothing. Some let the first questions of a session pass, and the
+/// engine of a Fiat Doblo is silent for five seconds after a request to all
+/// units (issue 427), so there is one wait for that time before.
+pub fn ask_quiet_units_again(
+    elm: &mut Elm327,
+    units: &mut [UdsEcu],
+    expected: &dyn Fn(&EcuDefinition) -> bool,
+    surveyed: &[u8],
+    stopped: &dyn Fn() -> bool,
+) {
+    let missing = |e: &UdsEcu| !e.present && !e.refused_by_adapter && expected(&e.definition);
+    if !units.iter().any(missing) {
+        return;
+    }
+    elm.wait_for_quiet_units(stopped);
+    for unit in units.iter_mut().filter(|e| missing(e)) {
+        if stopped() || elm.link_lost() {
+            return;
+        }
+        let one = std::slice::from_ref(&unit.definition);
+        if let Some(again) = scan(elm, one, surveyed, None, Some(stopped)).pop() {
+            *unit = again;
+        }
+    }
+}
+
 fn scan(
     elm: &mut Elm327,
     ecus: &[EcuDefinition],
