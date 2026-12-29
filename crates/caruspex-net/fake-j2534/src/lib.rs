@@ -64,6 +64,8 @@ struct State {
     held: Vec<Vec<u8>>,
     opened: bool,
     connected: bool,
+    /// The one kind of identifier the channel takes, None for both.
+    only_flags: Option<u32>,
     /// Connected with FD_CAN.
     fd: bool,
     filtered: bool,
@@ -86,6 +88,7 @@ static STATE: Mutex<State> = Mutex::new(State {
     held: Vec::new(),
     opened: false,
     connected: false,
+    only_flags: None,
     fd: false,
     filtered: false,
     k_protocol: 0,
@@ -316,10 +319,17 @@ pub unsafe extern "system" fn PassThruConnect(
         unsafe { *channel = KLINE_CHANNEL };
         return 0;
     }
-    if (protocol != 5 && protocol != 0x8011) || baud != 500000 {
+    // At 125000 the device is one without CAN_ID_BOTH: a channel has either
+    // 11-bit or 29-bit identifiers.
+    let one_kind = baud == 125000;
+    if (protocol != 5 && protocol != 0x8011) || (baud != 500000 && !one_kind) {
         return 0x07; // ERR_INVALID_PROTOCOL_ID / baud
     }
+    if one_kind && flags & 0x800 != 0 {
+        return ERR_INVALID_FLAGS;
+    }
     s.connected = true;
+    s.only_flags = one_kind.then_some(flags & 0x100);
     s.fd = protocol == 0x8011;
     unsafe { *channel = CAN_CHANNEL };
     0
@@ -396,6 +406,9 @@ pub unsafe extern "system" fn PassThruWriteMsgs(
     }
     for i in 0..n {
         let m = unsafe { &*msgs.add(i) };
+        if s.only_flags.is_some_and(|kind| m.tx_flags & 0x100 != kind) {
+            return ERR_FAILED;
+        }
         handle(&mut s, m);
     }
     0

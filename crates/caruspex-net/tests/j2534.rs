@@ -6,7 +6,7 @@
 mod common;
 mod fake_driver;
 
-use caruspex_net::can_bus::{CanElm, open_j2534};
+use caruspex_net::can_bus::{CanElm, CanFrame, open_j2534};
 use common::MiniElm;
 use fake_driver::fake_driver;
 
@@ -38,7 +38,23 @@ fn j2534_a_passthru_driver_dll_carries_obd_on_can() {
 
     // A wrong bit rate is refused by the driver with a clear message.
     let error = open_j2534(driver, 250000).err().unwrap();
-    assert!(error.ends_with("fake driver"), "{error}");
+    assert!(error.ends_with("J2534 0x07, fake driver"), "{error}");
     assert!(open_j2534("C:/no/such/driver.dll", 500000).is_err());
     assert!(open_j2534("", 500000).is_err());
+
+    // A device that cannot have both kinds of identifiers on one channel.
+    let mut link = open_j2534(driver, 125000).unwrap();
+    let ask = |extended, id| CanFrame {
+        extended,
+        id,
+        data: vec![2, 1, 0, 0, 0, 0, 0, 0],
+    };
+    for _ in 0..2 {
+        assert!(link.send(&ask(false, 0x7DF)));
+        assert_eq!(link.receive(500).map(|f| f.id), Some(0x7E8));
+        assert!(link.send(&ask(true, 0x18DB_33F1)));
+    }
+    let mut elm = MiniElm::new(CanElm::new(link, "J2534 test", 125000));
+    elm.connect("6").unwrap();
+    assert_eq!(elm.read_vin(), "WAUZZZ8V5LA012345");
 }
