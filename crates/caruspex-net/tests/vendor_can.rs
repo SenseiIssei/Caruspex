@@ -48,7 +48,9 @@ fn vin_through(link: Box<dyn caruspex_net::CanLink>) -> String {
 fn pcan_waits_for_the_event(path: &str) {
     // SAFETY: the library was built from fake-can-vendors/, the types are
     // those of its functions.
-    let library = unsafe { libloading::Library::new(path) }.unwrap();
+    // Never unloaded: the thread behind fake_pcan_frame_after may still be on
+    // its way out of the library when its frame has long been received.
+    let library = std::mem::ManuallyDrop::new(unsafe { libloading::Library::new(path) }.unwrap());
     let reads: extern "system" fn() -> u32 = unsafe { *library.get(b"fake_pcan_reads\0").unwrap() };
     let has_event: extern "system" fn() -> bool =
         unsafe { *library.get(b"fake_pcan_has_event\0").unwrap() };
