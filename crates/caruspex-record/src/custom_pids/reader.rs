@@ -6,8 +6,8 @@ use std::time::Duration;
 
 use super::csv::parse_request_hex;
 use super::equation::{
-    EquationFault, EquationState, EquationValue, EquationValues, LookupTables, NoValues,
-    TorqueEquation,
+    CarSetting, CarSettings, EquationFault, EquationState, EquationValue, EquationValues,
+    LookupTables, NoValues, TorqueEquation,
 };
 use caruspex_i18n::l;
 use caruspex_link::{Elm327, ElmStatus};
@@ -90,6 +90,10 @@ pub struct CustomReading {
     /// Not worked out on purpose, because one of its sources must not be
     /// read. Set by the caller, who knows which; `error` says why.
     pub withheld: bool,
+    /// It shows a setting of the car in the garage or works with one, see
+    /// [`Sources::from_garage`](super::Sources::from_garage). Set by the
+    /// caller, who knows the whole list.
+    pub from_garage: bool,
 }
 
 /// What became of the control unit in [`CustomPidReader::read_unit`].
@@ -336,6 +340,8 @@ pub struct CustomPidReader<'a> {
     lookup_tables: LookupTables,
     /// What the references of the equations mean in the saved list.
     sources: Sources,
+    /// The settings of the connected car, for `car{Name}`.
+    car_settings: CarSettings,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
     /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
@@ -409,6 +415,7 @@ impl<'a> CustomPidReader<'a> {
             baro_asked: false,
             lookup_tables: LookupTables::new(),
             sources: Sources::default(),
+            car_settings: CarSettings::default(),
             unit: None,
             direct: Vec::new(),
         }
@@ -429,6 +436,12 @@ impl<'a> CustomPidReader<'a> {
     /// Without it they are looked up among the values of the round.
     pub fn set_sources(&mut self, sources: Sources) {
         self.sources = sources;
+    }
+
+    /// Gives the reader the settings of the connected car, which `car{Name}`
+    /// reads and which the values of [`CarSetting`] show.
+    pub fn set_car_settings(&mut self, settings: CarSettings) {
+        self.car_settings = settings;
     }
 
     /// Tells the reader the brand family of the car, empty when it is not
@@ -1114,6 +1127,8 @@ struct RoundValues<'a> {
     /// Standard Mode 01 PIDs asked for [pid] references that no value of the
     /// round has, by PID number, with the raw first data byte.
     standard: &'a HashMap<u8, Option<f64>>,
+    /// The settings of the connected car, for car{Name}.
+    car: &'a CarSettings,
 }
 
 impl EquationValues for RoundValues<'_> {
@@ -1138,6 +1153,19 @@ impl EquationValues for RoundValues<'_> {
         self.round.by_name(reference).is_some()
             || self.round.by_request(reference).is_some()
             || standard_pid(reference).is_some()
+    }
+
+    fn car_setting(&self, name: &str) -> Option<f64> {
+        CarSetting::from_name(name).and_then(|s| s.value(self.car))
+    }
+
+    fn car_value(&self, name: &str) -> Option<EquationValue> {
+        match CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
+            super::equation::CarValue::Number(v) => Some(EquationValue::Number(v)),
+            super::equation::CarValue::Text(text) => {
+                Some(EquationValue::Text { text, number: None })
+            }
+        }
     }
 }
 
@@ -1226,6 +1254,7 @@ impl CustomPidReader<'_> {
         // Several passes: a derived value may refer to another one that is
         // computed later in the list. Each pass computes at least one value,
         // otherwise the rest refer to each other or to missing values.
+        let car_settings = self.car_settings.clone();
         let mut progress = true;
         while progress {
             progress = false;
@@ -1245,6 +1274,7 @@ impl CustomPidReader<'_> {
                     out,
                     baro,
                     standard: &standard,
+                    car: &car_settings,
                 };
                 // Decode into a value of its own: `values` reads `out`.
                 let mut value = Self::base_value(&pids[i]);

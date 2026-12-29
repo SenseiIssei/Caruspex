@@ -1,5 +1,6 @@
 // The component tests tab: every mode 06 test of the car with its way to the
 // limit over the stored readings.
+import { carValue } from "../../state/carAccess";
 import type { GarageCar } from "../../api";
 import { Sparkline } from "../../components/charts/Mini";
 import { FindingRow } from "../../components/Tiles";
@@ -45,7 +46,7 @@ function TrendRow({ trend }: { trend: LimitTrend }) {
 }
 
 export function LimitsTab({ car }: { car: GarageCar }) {
-  const trends = limitTrends(car.limits);
+  const trends = limitTrends(carValue("Limits", car));
   return (
     <div className="garage-tab">
       {trends.length > 0 ? (

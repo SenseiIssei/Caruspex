@@ -147,7 +147,7 @@ impl Worker {
         if self.kept.path.is_none() || self.own.car.is_empty() {
             return Vec::new();
         }
-        let keys = self.own.keep.iter();
+        let keys = self.active_car_kept().iter();
         keys.filter_map(|&key| self.find_custom(key)).collect()
     }
 
@@ -195,7 +195,7 @@ impl Worker {
 
     /// While measuring, every two minutes.
     pub(super) fn put_by_when_due(&mut self) {
-        if self.own.keep.is_empty() {
+        if self.active_car_kept().is_empty() {
             return;
         }
         if self.kept.written.get_or_insert_with(Instant::now).elapsed() >= EVERY {
@@ -205,7 +205,7 @@ impl Worker {
 
     /// Before a reading: what holds nothing yet goes on with what was kept.
     pub(super) fn take_up(&mut self) {
-        if self.own.keep.is_empty() {
+        if self.active_car_kept().is_empty() {
             return;
         }
         if !self.kept.looked {
@@ -243,7 +243,7 @@ impl Worker {
     /// is what was set before.
     pub(super) fn keep_others(&mut self, was: &super::OwnValues) {
         let same_car = was.car == self.own.car;
-        if same_car && was.keep == self.own.keep {
+        if same_car && &was.keep == self.active_car_kept() {
             return;
         }
         self.kept.looked = false;
@@ -258,7 +258,7 @@ impl Worker {
         let gone: Vec<CustomPid> = was
             .keep
             .iter()
-            .filter(|k| same_car && !self.own.keep.contains(k))
+            .filter(|k| same_car && !self.active_car_kept().contains(k))
             .filter_map(|&k| self.find_custom(k))
             .collect();
         let Some(path) = &self.kept.path else { return };

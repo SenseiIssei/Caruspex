@@ -1,4 +1,5 @@
 // The fuel log tab.
+import { carValue } from "../../state/carAccess";
 import { useState, type ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow, StatTile } from "../../components/Tiles";
@@ -18,8 +19,8 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
   useUnits();
   let total = 0;
   const rows: ReactNode[] = [];
-  for (let i = car.fuel.length - 1; i >= 0; i--) {
-    const f = car.fuel[i]!;
+  for (let i = carValue("FuelLog", car).length - 1; i >= 0; i--) {
+    const f = carValue("FuelLog", car)[i]!;
     const price = f.litres * f.pricePerLitre;
     total += price;
     let text = f.pricePerLitre > 0 ? tr("%1 zu %2", quantity(f.litres, "l", 2), priceText(f.pricePerLitre)) : quantity(f.litres, "l", 2);
@@ -55,7 +56,7 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
       </div>
       <div className="garage-rows">
         {rows}
-        {car.fuel.length === 0 ? (
+        {carValue("FuelLog", car).length === 0 ? (
           <FindingRow
             icon="fuel"
             tint="var(--info)"

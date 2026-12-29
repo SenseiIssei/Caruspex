@@ -1,4 +1,5 @@
 // The history tab: every check with its score trend.
+import { carValue } from "../../state/carAccess";
 import { lazy, Suspense, type ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow } from "../../components/Tiles";
@@ -16,7 +17,7 @@ const tr = translator("caruspex::GaragePage");
 // The points of every check over time, so a car getting worse shows at a
 // glance.
 function ScoreTrend({ car }: { car: GarageCar }) {
-  const points = car.checks.filter((c) => c.score >= 0);
+  const points = carValue("Checks", car).filter((c) => c.score >= 0);
   if (points.length < 2) return null;
   const w = 600;
   const h = 70;
@@ -83,7 +84,7 @@ export function HistoryTab({ car }: { car: GarageCar }) {
       />,
     ),
   );
-  if (car.checks.length === 0) {
+  if (carValue("Checks", car).length === 0) {
     rows.push(
       <FindingRow
         key="none"
@@ -94,8 +95,8 @@ export function HistoryTab({ car }: { car: GarageCar }) {
       />,
     );
   }
-  for (let i = car.checks.length - 1; i >= 0; i--) {
-    const c = car.checks[i]!;
+  for (let i = carValue("Checks", car).length - 1; i >= 0; i--) {
+    const c = carValue("Checks", car)[i]!;
     let title = shortDateTime(c.when);
     if (c.odometerKm >= 0) title += `  ·  ${distance(c.odometerKm)}`;
     const parts = c.codes.map((code, k) => (k < c.texts.length ? `${code} ${c.texts[k]}` : code));
@@ -116,7 +117,7 @@ export function HistoryTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <ScoreTrend car={car} />
-      {car.repairs?.length ? (
+      {carValue("Repairs", car)?.length ? (
         <Suspense>
           <CarRepairs car={car} />
         </Suspense>

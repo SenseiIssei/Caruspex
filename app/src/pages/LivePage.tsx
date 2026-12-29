@@ -13,7 +13,7 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Term, TermStrip } from "../components/Term";
 import { Button, Card, Check, Page, PageHeader, TextInput, cx } from "../components/ui";
-import { leftToRight, localeNumber, translator } from "../i18n";
+import { leftToRight, localeNumber, t, translator } from "../i18n";
 import type { TermId } from "../lib/glossary";
 import { useAppEvent, useBackendEvent, usePageActive } from "../lib/hooks";
 import { outside, type Limit } from "../lib/limits";
@@ -24,6 +24,7 @@ import { notANumber } from "../lib/ownText";
 import { SampleLog } from "../lib/sampleLog";
 import { fromShown, limitQuantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
+import { carSettingRows, isCarSettingKey } from "../state/carSettings";
 import { readsAlong, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { isOff, loadImported, refOf, switchAll, toOffer, useImported, useOwnValues } from "../state/ownValues";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
@@ -412,6 +413,10 @@ function CarLivePage() {
         out.push({ kind: "custom", key: v.key, label: v.name, row: v, alarm: v.alarm, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
       }
     }
+    out.push({ kind: "head", key: -1, label: t("caruspex::BoardPage", "Einstellungen des Autos") });
+    for (const r of carSettingRows()) {
+      out.push({ kind: "custom", key: r.key, label: r.name, tooltip: `car{${r.setting}}` });
+    }
     if (userPids.length > 0) {
       out.push({ kind: "head", key: -1, label: tr("Eigene Werte"), clearable: true, rows: userPids });
       for (const r of userPids) {
@@ -437,7 +442,8 @@ function CarLivePage() {
   }, [table, packs, carPacks, userPids, own]);
 
   // Not to be read: the car lacks it, or the owner has switched it off.
-  const unread = (item: ListItem) => (item.row ? isOff(own, item.row) : supported.size > 0 && !supported.has(item.key));
+  const unread = (item: ListItem) =>
+    item.row ? isOff(own, item.row) : !isCarSettingKey(item.key) && supported.size > 0 && !supported.has(item.key);
 
   // Whatever the vehicle does not support is greyed out and deselected.
   useEffect(() => {

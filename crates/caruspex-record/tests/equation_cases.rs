@@ -646,6 +646,8 @@ fn tmed_windowed_session_bounded_and_rejects_negative() {
 struct ExampleValues {
     fuel: Option<f64>,
     named: HashMap<String, Option<f64>>,
+    /// car{TankCapacity}
+    tank: Option<f64>,
 }
 
 impl EquationValues for ExampleValues {
@@ -667,6 +669,13 @@ impl EquationValues for ExampleValues {
     }
     fn knows(&self, _reference: &str) -> bool {
         true
+    }
+    fn car_setting(&self, name: &str) -> Option<f64> {
+        if name.eq_ignore_ascii_case("TankCapacity") {
+            self.tank
+        } else {
+            None
+        }
     }
 }
 
@@ -713,6 +722,7 @@ impl FuelExample {
             let values = ExampleValues {
                 fuel,
                 named: self.named.clone(),
+                tank: None,
             };
             out[i] =
                 match self.eqs[i].value(&[], &values, Some(&mut self.state), 100 + i as i32, now) {
@@ -963,6 +973,7 @@ fn reset_starts_again_only_what_is_written_inside_it() {
         let source = ExampleValues {
             fuel: Some(fuel),
             named: HashMap::new(),
+            tank: None,
         };
         let m = median
             .value(&[], &source, Some(&mut state), 200, t)
@@ -976,6 +987,7 @@ fn reset_starts_again_only_what_is_written_inside_it() {
         let values = ExampleValues {
             fuel: Some(fuel),
             named,
+            tank: None,
         };
         let eval = |eq: &TorqueEquation, state: &mut EquationState, key| {
             eq.value(&[], &values, Some(state), key, t)
@@ -1110,7 +1122,11 @@ fn hold_and_latch_differ_as_in_the_table() {
         named.insert("Fuel level".to_string(), Some(*level));
         named.insert("Sensor fault".to_string(), Some(*fault));
         named.insert("Speed".to_string(), Some(*speed));
-        let values = ExampleValues { fuel: None, named };
+        let values = ExampleValues {
+            fuel: None,
+            named,
+            tank: None,
+        };
         let t = i as f64;
         let got = |eq: &TorqueEquation, state: &mut EquationState, key| {
             eq.value(&[], &values, Some(state), key, t)
@@ -1125,7 +1141,11 @@ fn hold_and_latch_differ_as_in_the_table() {
     // A missing condition: HOLD is missing, LATCH counts it as not met.
     let mut named = HashMap::new();
     named.insert("Fuel level".to_string(), Some(50.0));
-    let values = ExampleValues { fuel: None, named };
+    let values = ExampleValues {
+        fuel: None,
+        named,
+        tank: None,
+    };
     assert!(matches!(
         steady.value(&[], &values, Some(&mut state), 400, 5.0),
         Err(EquationFault::Missing(_))
@@ -1147,6 +1167,7 @@ fn tmed_with_0_seconds_keeps_all_readings() {
         let values = ExampleValues {
             fuel: Some(level),
             named: HashMap::new(),
+            tank: None,
         };
         eq.value(&[], &values, Some(state), 500, t)
             .unwrap()
@@ -1172,11 +1193,13 @@ fn tmed_with_0_seconds_keeps_all_readings() {
 #[test]
 fn two_tanks_in_litres_give_one_overall_litres_and_percent() {
     let litres = TorqueEquation::new("val{TankLeft} + val{TankRight}");
-    let percent = TorqueEquation::new("val{FuelLitres} * 100 / 70");
+    let percent = TorqueEquation::new("val{FuelLitres} * 100 / car{TankCapacity}");
     let eval = |eq: &TorqueEquation, named: &[(&str, Option<f64>)]| {
         let values = ExampleValues {
             fuel: None,
             named: named.iter().map(|(n, v)| (n.to_string(), *v)).collect(),
+            // The tank size of the car, 70 l.
+            tank: Some(70.0),
         };
         outcome(eq.value(&[], &values, None, 1, 0.0))
     };
@@ -1217,6 +1240,71 @@ fn two_tanks_in_litres_give_one_overall_litres_and_percent() {
     // FuelLitres missing: FuelPercent is missing as well.
     assert_eq!(eval(&percent, &[("FuelLitres", None)]), Ok(None));
     assert_eq!(eval(&percent, &[]), Ok(None));
+
+    // Without a tank size stored for the car, the percent has no value, not 0.
+    let mut unset = ExampleValues {
+        fuel: None,
+        named: [("FuelLitres".to_string(), Some(42.0))]
+            .into_iter()
+            .collect(),
+        tank: None,
+    };
+    assert_eq!(outcome(percent.value(&[], &unset, None, 1, 0.0)), Ok(None));
+    // Another car with another tank size: 42 l of 60 l.
+    unset.tank = Some(60.0);
+    assert_eq!(outcome(percent.value(&[], &unset, None, 1, 0.0)), num(70.0));
+}
+
+#[test]
+fn car_settings_are_read_by_name_and_missing_ones_give_no_value() {
+    use caruspex_record::{CarSetting, CarSettings};
+    let settings = CarSettings {
+        tank_litres: Some(55.0),
+        engine_fuel: Some(2.0),
+        displacement_litres: None,
+        ..CarSettings::default()
+    };
+    let values = SettingsOnly(settings);
+    let eval = |text: &str| outcome(TorqueEquation::new(text).value(&[], &values, None, 1, 0.0));
+    let num = |n: f64| Ok(Some(EquationValue::Number(n)));
+    assert_eq!(eval("car{TankCapacity}"), num(55.0));
+    assert_eq!(eval("car{tankcapacity} / 2"), num(27.5));
+    assert_eq!(eval("car{FuelType}"), num(2.0));
+    // Not stored: no value, not 0.
+    assert_eq!(eval("car{Displacement}"), Ok(None));
+    assert_eq!(eval("car{Displacement} * 0"), Ok(None));
+    // A name that is no setting is refused when the equation is read.
+    assert!(!TorqueEquation::new("car{Colour}").ok());
+    assert!(!TorqueEquation::new("car{}").ok());
+    // The same settings as values of their own.
+    for setting in CarSetting::ALL {
+        let pid = setting.pid();
+        assert_eq!(pid.key, setting.key());
+        assert!(pid.request.is_empty());
+        assert_eq!(CarSetting::from_key(pid.key), Some(setting));
+        assert_eq!(
+            eval(&pid.equation),
+            eval(&format!("car{{{}}}", setting.name()))
+        );
+    }
+    assert_eq!(CarSetting::from_key(0x20_0000), None);
+}
+
+struct SettingsOnly(caruspex_record::CarSettings);
+
+impl EquationValues for SettingsOnly {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<caruspex_record::EquationValue> {
+        None
+    }
+    fn by_pid(&self, _pid: &str) -> Option<caruspex_record::EquationValue> {
+        None
+    }
+    fn car_setting(&self, name: &str) -> Option<f64> {
+        caruspex_record::CarSetting::from_name(name).and_then(|s| s.value(&self.0))
+    }
 }
 
 #[test]
@@ -1227,6 +1315,7 @@ fn two_tanks_in_percent_are_weighted_by_their_capacities() {
         let values = ExampleValues {
             fuel: None,
             named: named.iter().map(|(n, v)| (n.to_string(), *v)).collect(),
+            tank: None,
         };
         outcome(eq.value(&[], &values, None, 1, 0.0))
     };

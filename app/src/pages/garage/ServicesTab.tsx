@@ -1,4 +1,5 @@
 // The service plan tab.
+import { carValue } from "../../state/carAccess";
 import { useState } from "react";
 import { call } from "../../api";
 import type { GarageCar, GarageService } from "../../api";
@@ -21,14 +22,14 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
   const [dialog, setDialog] = useState<{ car: string } & ({ kind: "add" } | { kind: "edit" | "done"; service: GarageService }) | null>(null);
   useUnits();
   const statuses = serviceStatus(car, odometer);
-  const dated = car.services.some((s) => s.intervalMonths > 0 && s.lastDate);
+  const dated = carValue("Services", car).some((s) => s.intervalMonths > 0 && s.lastDate);
   const saveCalendar = async () => {
     try {
       const path = await call("save_text_file", {
         title: tr("Termine speichern"),
         suggestedName: `caruspex-service-${isoDate()}.ics`,
         filters: [{ name: tr("Kalender (*.ics)"), extensions: ["ics"] }],
-        content: serviceCalendar(car, car.name || car.description).text,
+        content: serviceCalendar(car, carValue("Name", car) || carValue("Description", car)).text,
       });
       if (path) toast(tr("Termine gespeichert: %1. Öffne die Datei, um sie in deinen Kalender zu übernehmen.", path), "success");
     } catch {
@@ -96,7 +97,7 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
             </div>
           );
         })}
-        {car.services.length === 0 ? (
+        {carValue("Services", car).length === 0 ? (
           <FindingRow
             icon="wrench"
             tint="var(--info)"

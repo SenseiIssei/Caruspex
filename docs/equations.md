@@ -51,8 +51,30 @@ INTERP(a:'fuel_level')
 | `[22C218]` | the value with this ModeAndPID |
 | `[0C]`, `[010C]` | the standard PID, here the engine speed. It need not be in the list |
 | `BARO()` | the air pressure in psi |
+| `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
+| `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
+| `car{Displacement}` | the engine size of the car in the Garage, in litres |
+| `car{FuelLogConsumption}` | the consumption from the fuel log of the car, from full tank to full tank, in litres per 100 km |
+| `car{TankSizeSource}` | where the tank size comes from: 1 entered by the owner, 2 estimated |
+| `car{Name}` | the name of the car in the Garage |
+| `car{Description}` | the description of the car |
+| `car{Note}` | the note of the car |
+| `car{Model}` | the model the owner picked, as brand, model and generation separated by `\|` |
+| `car{BodyStyle}` | the body style of the car as a number |
+| `car{FuelSource}` | the request of the enabled fuel level source chosen for the car; 012F when the chosen source is the standard one |
+| `car{ConnectionProtocol}` | the protocol of the last connection to the car that worked |
+| `car{LookupTables}` | the named lookup tables of the car, as JSON text |
+| `car{Boards}` | the boards of the car, as JSON text |
+| `car{OwnValues}` | the values switched off, read along, kept or standing in for others, as JSON text |
+| `car{DedicatedAdapters}` | the adapters dedicated to the car, as JSON text |
+| `car{XrayModel}` | the path of the 3D model loaded for the car |
 
 What an equation refers to is read along by itself.
+
+`car{...}` reads what is stored for the connected car in the Garage, and sends no request to the car. The value
+changes when the setting of the car changes, and it follows the car when another car is connected. A setting that is
+not stored for the car gives no value, not 0, and so does a connection to a car that is not in the Garage. All of these
+values are also listed as values of their own, under **Settings of the car**, and can be put on a board.
 
 Several values may have the same ModeAndPID or the same name. Then the first one in your list is meant, no matter what
 else is ticked, and a value you imported comes before a built-in one. A full name comes before a short one. If that value
@@ -265,16 +287,22 @@ in percent. The dashboard needs one overall value in litres and one in percent. 
 column, work both out from the readings of the two tanks. The overall percent can be set to stand in for the standard
 fuel level `012F`. To smooth it with the example above, use `val{FuelPercent}` in place of `[012F]` there.
 
-Two tanks in litres, with a total capacity of 70 l:
+Two tanks in litres. For example, the BMW 3 Series reports the left and the right half of its tank in litres:
+`225949` at `6F1` (extended address `12`, answer at `612`) is "Fuel tank level, left half", and `22594A` at the same
+address is "Fuel tank level, right half", both `A/2` in litres (OBDb, CC BY-SA 4.0). Give the two values the names
+`TankLeft` and `TankRight`:
 
 ```text
 FuelLitres  = val{TankLeft} + val{TankRight}
-FuelPercent = val{FuelLitres} * 100 / 70
+FuelPercent = val{FuelLitres} * 100 / car{TankCapacity}
 ```
 
 - `FuelLitres` is the fuel in both tanks together.
-- `FuelPercent` is that amount as a share of the total capacity of 70 l. With 30 l on the left and 12 l on the right,
-  `FuelLitres` is 42 l and `FuelPercent` is 60 %.
+- `FuelPercent` is that amount as a share of the tank size stored for the car in the Garage (`car{TankCapacity}`),
+  so the same equations work for every car with its own tank size. With a tank size of 70 l, 30 l on the left and
+  12 l on the right, `FuelLitres` is 42 l and `FuelPercent` is 60 %.
+- Without a tank size stored for the car, `FuelPercent` has no value. `FuelLitres` does not need the tank size.
+- `FuelPercent` can be set to stand in for `012F`.
 
 Two tanks in percent, with different capacities, for example a main tank of 60 l and an auxiliary tank of 40 l:
 
@@ -286,7 +314,9 @@ FuelPercent = (val{TankMain} * 60 + val{TankAux} * 40) / (60 + 40)
 - Each percent is turned back into litres with the capacity of its own tank, and the two amounts are added. With the
   main tank at 50 % and the auxiliary tank at 100 %, `FuelLitres` is 70 l and `FuelPercent` is 70 %.
 - The plain average of the two percentages, here 75 %, is right only when both tanks have the same capacity.
-- Put the capacities of your vehicle in place of 60, 40 and 70.
+- Put the capacities of your vehicle in place of 60, 40 and 70. The Garage stores one tank size for the whole car,
+  not one for each tank, so the capacity of each tank stays in the equation. When both tanks report litres, as in the
+  example above, the tank size of the car is enough.
 
 If one of the tank readings is missing, a sum that needs it is missing as well, and so is a value worked out from that
 sum. The result does not drop to the reading of the other tank, which would look like half a tank.

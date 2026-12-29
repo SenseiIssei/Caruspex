@@ -1,6 +1,7 @@
 // The scans of all control units a car keeps in the garage, and what changed
 // between two of them. Only what a comparison needs is stored: a scan of
 // thirty units takes a few kilobytes, and a car keeps the last ten.
+import { carValue } from "./carAccess";
 import type { GarageScan, GarageScanUnit, UdsEcuRow } from "../api";
 import { isActive, unitName } from "../lib/unitFaults";
 import { MAX_SCANS, changeCar, isoNow, parseIso } from "./garage";
@@ -28,7 +29,7 @@ export function scanUnit(row: UdsEcuRow): GarageScanUnit {
 export function addScan(vin: string, units: GarageScanUnit[], when = isoNow()): void {
   if (units.length === 0) return;
   changeCar(vin, (car) => {
-    const scans = car.scans ?? [];
+    const scans = carValue("Scans", car) ?? [];
     const last = scans[scans.length - 1];
     const before = last ? parseIso(last.when) : null;
     const now = parseIso(when);

@@ -1,4 +1,5 @@
 // The fuel level source of a car: search, choose, confirm and switch off.
+import { carValue } from "../../state/carAccess";
 import { call } from "../../api";
 import type { GarageCar, GarageFuelSource } from "../../api";
 import { translator } from "../../i18n";
@@ -18,7 +19,8 @@ import { session, useSession } from "../../state/session";
 const tr = translator("caruspex::GaragePage");
 
 async function carForFuel(car: GarageCar): Promise<{ brand: string; model: string; year: number; yearFrom: number; yearTo: number }> {
-  const picked = car.model ? await generationOf(car.model).catch(() => null) : null;
+  const chosenModel = carValue("Model", car);
+  const picked = chosenModel ? await generationOf(chosenModel).catch(() => null) : null;
   let brand = picked?.brand ?? "";
   let model = picked?.model ?? "";
   let year = 0;
@@ -66,7 +68,7 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
   const currentCarId = useSession((s) => s.carId || s.vin);
   const isCurrent = connected && currentCarId !== "" && currentCarId === id;
   const search = useGarage((s) => s.fuelSearch[id]);
-  const current = car.fuelSource;
+  const current = carValue("FuelSource", car);
   const busy = isCurrent && search?.searching === true;
 
   const run = async (family: boolean) => {
@@ -113,7 +115,7 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
             />
             {tr("Diesen Wert als Tankstand anzeigen")}
           </label>
-          {needsTankSize(current, car.tankLitres) ? (
+          {needsTankSize(current, carValue("TankCapacity", car)) ? (
             <div className="garage-tank-size-hint">
               {tr("Dieser Wert kommt nicht in Prozent. Trage die Tankgröße ein, dann kann Caruspex den Tankstand zeigen.")}
             </div>

@@ -1,6 +1,7 @@
 // The scans tab: every scan of all control units the garage kept, and what
 // changed between two of them, for before and after the workshop or two
 // viewings of a used car.
+import { carValue } from "../../state/carAccess";
 import { useState } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow } from "../../components/Tiles";
@@ -24,7 +25,7 @@ function changeLines(change: UnitChange): string[] {
 }
 
 export function ScansTab({ car }: { car: GarageCar }) {
-  const scans = car.scans ?? [];
+  const scans = carValue("Scans", car) ?? [];
   // Picked by time, so a new scan does not move the choice; without one the
   // last two are compared.
   const [from, setFrom] = useState("");

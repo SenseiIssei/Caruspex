@@ -1,9 +1,10 @@
 // The owner's own boards: which live values stand on them, in which form and
 // size. Kept with the car in the garage, so a backup has them too; a car
 // without a VIN has one set for this device.
+import { carValue } from "./carAccess";
 import { useMemo } from "react";
 import type { CustomRow, GarageBoard, GarageBoardTile } from "../api";
-import { carKey, setBoards, useGarage } from "./garage";
+import { carKey, MAX_BOARDS, setBoards, useGarage } from "./garage";
 import { createStore, useStore } from "../lib/store";
 
 export const FORMS = ["number", "round", "bar", "history"] as const;
@@ -26,7 +27,7 @@ export interface Board {
 
 // More would neither be read at a useful pace nor fit on a screen.
 export const MAX_TILES = 12;
-export const MAX_BOARDS = 6;
+export { MAX_BOARDS };
 export const MAX_NAME = 40;
 
 export const pidRef = (key: number): string => `pid:${key}`;
@@ -96,7 +97,7 @@ const loose = createStore<{ boards: Board[] }>({ boards: load() });
 export function useBoards(carId: string): [Board[], (boards: Board[]) => void] {
   const stored = useGarage((s) => (carId ? s.cars.find((c) => carKey(c) === carId) : undefined));
   const here = useStore(loose, (s) => s.boards);
-  const kept = useMemo(() => cleanBoards(stored?.boards), [stored?.boards]);
+  const kept = useMemo(() => cleanBoards(carValue("Boards", stored)), [carValue("Boards", stored)]);
   if (stored) return [kept, (boards) => setBoards(carId, boards)];
   return [
     here,

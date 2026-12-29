@@ -1,6 +1,7 @@
 // "Does the repair hold?": the codes of the last clearing stay with the car
 // in the garage. Later reads show whether a code came back, and the car says
 // which of its self tests ran since then. Nothing here talks to the car.
+import { carValue } from "./carAccess";
 import type { FaultRow, GarageCar, GarageCleared, GarageRepair, RepairCheckRow } from "../api";
 import { changeCar, isoNow, joinRepairs } from "./garage";
 
@@ -14,7 +15,7 @@ const present = (faults: FaultRow[]) => new Set(faults.filter((f) => !f.permanen
 // clearing stay under watch, their time starts anew as the car's counters do.
 export function noteCleared(carId: string, faults: FaultRow[], when = isoNow()): void {
   changeCar(carId, (car) => {
-    const codes = new Map((car.cleared?.codes ?? []).map((c) => [c.code, { code: c.code, text: c.text }]));
+    const codes = new Map((carValue("ClearedFaults", car)?.codes ?? []).map((c) => [c.code, { code: c.code, text: c.text }]));
     for (const f of faults) codes.set(f.code, { code: f.code, text: f.text });
     return codes.size > 0 ? { ...car, cleared: { when, codes: [...codes.values()].slice(-MAX_CODES) } } : null;
   });
@@ -25,12 +26,14 @@ export function noteReturned(carId: string, faults: FaultRow[], when = isoNow())
   changeCar(carId, (car) => {
     const now = present(faults);
     const returned = (x: { code: string; back?: string }) => !x.back && now.has(x.code);
-    if (!car.cleared?.codes.some(returned) && !car.repairs?.some(returned)) return null;
+    if (!carValue("ClearedFaults", car)?.codes.some(returned) && !carValue("Repairs", car)?.some(returned)) return null;
     const note = <T extends { code: string; back?: string }>(list: T[]) => list.map((x) => (returned(x) ? { ...x, back: when } : x));
+    const cleared = carValue("ClearedFaults", car);
+    const repairs = carValue("Repairs", car);
     return {
       ...car,
-      ...(car.cleared ? { cleared: { ...car.cleared, codes: note(car.cleared.codes) } } : {}),
-      ...(car.repairs ? { repairs: note(car.repairs) } : {}),
+      ...(cleared ? { cleared: { ...cleared, codes: note(cleared.codes) } } : {}),
+      ...(repairs ? { repairs: note(repairs) } : {}),
     };
   });
 }
@@ -39,15 +42,15 @@ export function noteReturned(carId: string, faults: FaultRow[], when = isoNow())
 
 // The answer for a code since the last clearing.
 export function answerFor(car: GarageCar | undefined, code: string): GarageRepair | undefined {
-  const since = car?.cleared?.when ?? "";
-  return car?.repairs?.filter((r) => r.code === code && r.when >= since).at(-1);
+  const since = carValue("ClearedFaults", car)?.when ?? "";
+  return carValue("Repairs", car)?.filter((r) => r.code === code && r.when >= since).at(-1);
 }
 
 // One answer per code and clearing: a new one takes the place of the old.
 export function noteRepair(carId: string, repair: Omit<GarageRepair, "when">, when = isoNow()): void {
   changeCar(carId, (car) => {
     const old = answerFor(car, repair.code);
-    return { ...car, repairs: joinRepairs(car.repairs?.filter((r) => r !== old), [{ ...repair, when }]) };
+    return { ...car, repairs: joinRepairs(carValue("Repairs", car)?.filter((r) => r !== old), [{ ...repair, when }]) };
   });
 }
 
@@ -55,14 +58,14 @@ export function noteRepair(carId: string, repair: Omit<GarageRepair, "when">, wh
 export function noteHolds(carId: string, codes: string[]): void {
   changeCar(carId, (car) => {
     const now = codes.flatMap((c) => answerFor(car, c) ?? []).filter((r) => !r.holds && !r.back);
-    return now.length === 0 ? null : { ...car, repairs: car.repairs!.map((r) => (now.includes(r) ? { ...r, holds: true } : r)) };
+    return now.length === 0 ? null : { ...car, repairs: carValue("Repairs", car)!.map((r) => (now.includes(r) ? { ...r, holds: true } : r)) };
   });
 }
 
 const same = (a: GarageRepair, b: GarageRepair) => a.when === b.when && a.code === b.code;
 
 export function noteShared(carId: string, repair: GarageRepair): void {
-  changeCar(carId, (car) => ({ ...car, repairs: car.repairs?.map((r) => (same(r, repair) ? { ...r, shared: true } : r)) }));
+  changeCar(carId, (car) => ({ ...car, repairs: carValue("Repairs", car)?.map((r) => (same(r, repair) ? { ...r, shared: true } : r)) }));
 }
 
 export function forgetRepair(carId: string, repair: GarageRepair): void {
