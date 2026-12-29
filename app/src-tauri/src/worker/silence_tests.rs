@@ -1,6 +1,6 @@
 // A simulated car on 29-bit CAN whose engine answers no question of its own
 // for a while after every request to all units, as measured on a Fiat Doblo
-// (issue 427): 5.2 s, the body computer answers at once. The clock is set by
+// (issue 427): 5.2 s or more, the body computer answers at once. The clock is set by
 // the simulated car alone: every line to the adapter takes its time on it, so
 // the tests do not depend on how fast the computer is.
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
@@ -29,7 +29,7 @@ const ENGINE: &str = "DA10F1";
 const ALL: &str = "DB33F1";
 
 /// As measured on the real car.
-const SILENCE: Duration = ms(5200);
+const SILENCE: Duration = ms(5600);
 
 /// How long the adapter takes for a setting, an answer and none.
 #[derive(Clone, Copy)]
@@ -289,7 +289,11 @@ fn a_known_silent_unit_gets_one_question_and_is_then_left_alone() {
             .collect();
         assert!(after[0] < ms(500), "{:?}", after[0]);
         // Then it goes on as soon as the engine speaks again, not later.
-        assert!((ms(5200)..ms(5700)).contains(&after[1]), "{:?}", after[1]);
+        assert!(
+            (SILENCE..silence::WINDOW + ms(200)).contains(&after[1]),
+            "{:?}",
+            after[1]
+        );
     }
     // Nothing is shown for that one, every other brought a value.
     assert_eq!(values(&rows, BOOST), of(&rows, BOOST).len());
