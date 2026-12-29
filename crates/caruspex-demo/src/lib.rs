@@ -60,6 +60,8 @@ mod adapter;
 pub mod bmw;
 mod codec;
 pub mod pack;
+pub mod run_clock;
+pub mod scheduler;
 mod serial_sim;
 pub mod service;
 mod session;
@@ -68,8 +70,8 @@ pub mod truck;
 mod unplugged;
 
 use std::collections::VecDeque;
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
@@ -80,6 +82,11 @@ pub use pack::{
     DemoSeed, LoadedPack, PackErrors, PackProblem, VehiclePack, builtin, builtin_packs,
     resolve_seed,
 };
+pub use run_clock::{
+    AppProcessing, ComputationOutcome, CostKind, CostProfile, DemoClockSnapshot, DemoRunClock,
+    DemoTiming, IdleMode, Pacing, Preset, SimLatency, ms_to_ns, secs_to_ns,
+};
+pub use scheduler::{DemoScheduler, EventSource, ScheduledEvent, WorkerTimerKind};
 pub use serial_sim::{LineCounts, LineStats, LineTiming, SimulatedSerial};
 pub use service::DemoService;
 pub use session::PackSession;
@@ -200,6 +207,11 @@ pub struct DemoOptions {
     /// Keeps the pack run between connections, so a connection after a pack
     /// disconnect continues the run. `None`: every connection starts at 0.
     pub session: Option<PackSession>,
+
+    /// Shared virtual clock for `--demo-clock` runs. When set, real-time
+    /// hold-back is dropped and simulated latency follows the clock's timing
+    /// settings.
+    pub virtual_clock: Option<DemoRunClock>,
 }
 
 impl Default for DemoOptions {
@@ -218,6 +230,7 @@ impl Default for DemoOptions {
             pack: None,
             seed: None,
             session: None,
+            virtual_clock: None,
         }
     }
 }
@@ -251,6 +264,9 @@ pub(crate) struct Chunk {
 
 pub struct DemoTransport {
     d: Impl,
+    pending_delivery_ns: Option<u64>,
+    pending_latency_ms: f64,
+    explicit_latencies_ms: VecDeque<f64>,
 }
 
 impl DemoTransport {
@@ -259,7 +275,12 @@ impl DemoTransport {
         // Power-on greeting; the ELM327 driver clears it away like a real one.
         let greeting = format!("{}\r\r>", d.profile.version);
         d.emit(greeting.into_bytes(), 0.0);
-        DemoTransport { d }
+        DemoTransport {
+            d,
+            pending_delivery_ns: None,
+            pending_latency_ms: 0.0,
+            explicit_latencies_ms: VecDeque::new(),
+        }
     }
 
     /// The vehicle identification number of the demo car (17 characters,
@@ -312,6 +333,59 @@ impl DemoTransport {
     pub fn next_drive_start_after(&self, t: f64) -> Option<f64> {
         self.d.pack.as_ref()?.next_drive_start_after(t)
     }
+
+    pub fn round_trip_ms(&self) -> f64 {
+        self.d.round_trip_ms()
+    }
+
+    pub fn next_event_after(&self, t: f64) -> Option<f64> {
+        self.d.next_event_after(t)
+    }
+
+    pub fn advance_time(&mut self, t: f64) {
+        self.d.advance_time(t);
+    }
+
+    pub fn request_count(&self) -> u64 {
+        self.d.request_count()
+    }
+
+    pub fn ground_truth(&mut self, t: f64) -> std::collections::BTreeMap<String, f64> {
+        self.d.ground_truth(t)
+    }
+
+    pub fn set_signal_override(&mut self, signal: String, value: f64) {
+        self.d.set_signal_override(signal, value);
+    }
+
+    pub fn prepare_reconnect(&mut self) {
+        self.pending_delivery_ns = None;
+        self.pending_latency_ms = 0.0;
+        self.d.prepare_reconnect();
+    }
+
+    pub fn push_explicit_latency_ms(&mut self, ms: f64) -> Result<(), String> {
+        if !ms.is_finite() || ms < 0.0 {
+            return Err(format!("invalid explicit latency {ms} ms"));
+        }
+        self.explicit_latencies_ms.push_back(ms);
+        Ok(())
+    }
+
+    pub fn push_explicit_timestamp_s(&mut self, target_s: f64) -> Result<(), String> {
+        if !target_s.is_finite() || target_s < 0.0 {
+            return Err(format!("invalid explicit timestamp {target_s} s"));
+        }
+        let now_s = self.d.now();
+        if target_s < now_s {
+            return Err(format!(
+                "explicit timestamp {target_s} s is earlier than current run time {now_s} s"
+            ));
+        }
+        self.explicit_latencies_ms
+            .push_back((target_s - now_s) * 1000.0);
+        Ok(())
+    }
 }
 
 impl Default for DemoTransport {
@@ -358,7 +432,42 @@ impl Transport for DemoTransport {
             }
             if ch == b'\r' {
                 let line = std::mem::take(&mut d.input_line);
-                d.handle_line(&line);
+                if let Some(vc) = d.virtual_clock().cloned() {
+                    let before_ms = f64::from_bits(d.adapter_clock.load(Ordering::SeqCst));
+                    let _ = vc.hold_for_computation();
+                    d.handle_line(&line);
+                    let after_ms = f64::from_bits(d.adapter_clock.load(Ordering::SeqCst));
+                    let timing = vc.timing();
+                    let delta_ms = if vc.is_paused() {
+                        0.0
+                    } else if let Some(explicit) = self.explicit_latencies_ms.pop_front() {
+                        explicit
+                    } else {
+                        match timing.sim_latency {
+                            SimLatency::None => 0.0,
+                            SimLatency::Grouped => {
+                                if vc.in_poll_round() {
+                                    0.0
+                                } else {
+                                    timing.group_latency_ms.unwrap_or(d.round_trip_ms())
+                                }
+                            }
+                            SimLatency::PerItem => (after_ms - before_ms).max(0.0),
+                        }
+                    };
+                    let allocated_ns = ms_to_ns(delta_ms).unwrap_or(0);
+                    if let Ok(outcome) = vc.finish_computation(allocated_ns) {
+                        let scheduled_ns = match outcome {
+                            ComputationOutcome::DeliveredMax { scheduled_ns }
+                            | ComputationOutcome::CaughtUp { scheduled_ns }
+                            | ComputationOutcome::Waiting { scheduled_ns, .. } => scheduled_ns,
+                        };
+                        self.pending_delivery_ns = Some(scheduled_ns);
+                        self.pending_latency_ms = delta_ms;
+                    }
+                } else {
+                    d.handle_line(&line);
+                }
             } else if ch != b'\n' && ch != 0 && d.input_line.len() < d.line_limit() {
                 d.input_line.push(ch);
             }
@@ -367,6 +476,39 @@ impl Transport for DemoTransport {
     }
 
     fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if let Some(vc) = self.d.virtual_clock().cloned() {
+            let pending_ms = self.pending_latency_ms;
+            let delivery = self.pending_delivery_ns.take();
+            self.pending_latency_ms = 0.0;
+            if self.d.output.is_empty() {
+                if timeout_ms > 0 {
+                    let t_ns = timeout_ms.saturating_mul(1_000_000);
+                    if let Ok(scheduled) = vc.begin_computation(t_ns) {
+                        let _ = vc.end_computation();
+                        let _ = vc.wait_until_scheduled(scheduled);
+                    }
+                }
+                return Vec::new();
+            }
+            if timeout_ms > 0 && pending_ms > timeout_ms as f64 {
+                let t_ns = timeout_ms.saturating_mul(1_000_000);
+                if let Ok(target) = vc.now_ns_checked().and_then(|n| {
+                    n.checked_add(t_ns)
+                        .ok_or_else(|| "demo clock overflow".to_string())
+                }) {
+                    let _ = vc.wait_until_scheduled(target);
+                }
+                return Vec::new();
+            }
+            if let Some(target_ns) = delivery {
+                let _ = vc.wait_until_scheduled(target_ns);
+            }
+            let mut result = Vec::new();
+            while let Some(chunk) = self.d.output.pop_front() {
+                result.extend_from_slice(&chunk.text);
+            }
+            return result;
+        }
         let d = &mut self.d;
         let deadline = Instant::now() + Duration::from_millis(timeout_ms);
         loop {
@@ -412,3 +554,135 @@ impl Transport for DemoTransport {
 }
 
 pub(crate) type Output = VecDeque<Chunk>;
+
+/// Shared handle to a `DemoTransport` that survives disconnects in a
+/// `--demo-clock` instance: the worker owns one `SharedDemoTransport` from
+/// process start to exit and passes a clone to `Elm327` on each connection.
+#[derive(Clone)]
+pub struct SharedDemoTransport(Arc<Mutex<DemoTransport>>);
+
+impl SharedDemoTransport {
+    pub fn new(transport: DemoTransport) -> Self {
+        Self(Arc::new(Mutex::new(transport)))
+    }
+
+    pub fn resolved_seed(&self) -> Option<u64> {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .resolved_seed()
+    }
+
+    pub fn seed_error(&self) -> Option<String> {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .seed_error()
+            .map(str::to_string)
+    }
+
+    pub fn adapter_clock(&self) -> DemoAdapterClock {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .adapter_clock()
+    }
+
+    pub fn round_trip_ms(&self) -> f64 {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .round_trip_ms()
+    }
+
+    pub fn next_event_after(&self, t: f64) -> Option<f64> {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .next_event_after(t)
+    }
+
+    pub fn advance_time(&self, t: f64) {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .advance_time(t);
+    }
+
+    pub fn request_count(&self) -> u64 {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .request_count()
+    }
+
+    pub fn ground_truth(&self, t: f64) -> std::collections::BTreeMap<String, f64> {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .ground_truth(t)
+    }
+
+    pub fn set_signal_override(&self, signal: String, value: f64) {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .set_signal_override(signal, value);
+    }
+
+    pub fn prepare_reconnect(&self) {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .prepare_reconnect();
+    }
+
+    pub fn push_explicit_latency_ms(&self, ms: f64) -> Result<(), String> {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push_explicit_latency_ms(ms)
+    }
+
+    pub fn push_explicit_timestamp_s(&self, target_s: f64) -> Result<(), String> {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .push_explicit_timestamp_s(target_s)
+    }
+}
+
+impl Transport for SharedDemoTransport {
+    fn is_demo_car(&self) -> bool {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_demo_car()
+    }
+
+    fn lost(&mut self) -> bool {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).lost()
+    }
+
+    fn write(&mut self, data: &[u8]) -> bool {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).write(data)
+    }
+
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .read(timeout_ms)
+    }
+
+    fn flush_input(&mut self) {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .flush_input();
+    }
+
+    fn name(&self) -> String {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).name()
+    }
+}

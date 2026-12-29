@@ -365,11 +365,78 @@ impl Impl {
         self.seed_error.as_deref()
     }
 
-    fn now(&self) -> f64 {
+    pub(crate) fn now(&self) -> f64 {
+        if let Some(vc) = &self.options.virtual_clock {
+            return vc.run_seconds();
+        }
         match &self.options.clock {
             Some(clock) => clock(),
             None => self.origin.elapsed().as_secs_f64(),
         }
+    }
+
+    pub(crate) fn virtual_clock(&self) -> Option<&crate::run_clock::DemoRunClock> {
+        self.options.virtual_clock.as_ref()
+    }
+
+    pub(crate) fn round_trip_ms(&self) -> f64 {
+        self.options.round_trip_ms
+    }
+
+    pub(crate) fn next_event_after(&self, t: f64) -> Option<f64> {
+        self.pack.as_ref().and_then(|r| r.next_event_after(t))
+    }
+
+    pub(crate) fn advance_time(&mut self, t: f64) {
+        if let Some(runtime) = &mut self.pack {
+            runtime.advance_time(t);
+        }
+    }
+
+    pub(crate) fn request_count(&self) -> u64 {
+        self.pack.as_ref().map_or(0, |r| r.request_count)
+    }
+
+    pub(crate) fn ground_truth(&mut self, t: f64) -> std::collections::BTreeMap<String, f64> {
+        if let Some(runtime) = &mut self.pack {
+            runtime.ground_truth(t)
+        } else {
+            let s = self.sample(t);
+            let mut m = std::collections::BTreeMap::new();
+            m.insert("rpm".into(), s.rpm);
+            m.insert("speed".into(), s.speed);
+            m.insert("coolant".into(), s.coolant);
+            m.insert("fuel_level".into(), s.fuel_level);
+            m.insert("battery".into(), s.battery);
+            m.insert("odometer".into(), s.odometer);
+            m
+        }
+    }
+
+    pub(crate) fn set_signal_override(&mut self, signal: String, value: f64) {
+        if let Some(runtime) = &mut self.pack {
+            runtime.set_signal_override(signal, value);
+        }
+    }
+
+    pub(crate) fn prepare_reconnect(&mut self) {
+        self.input_line.clear();
+        self.output.clear();
+        self.monitoring = false;
+        self.discard_line = false;
+        self.reset_settings();
+        let t = self.now();
+        if let Some(runtime) = &mut self.pack {
+            runtime.advance_time(t);
+            runtime.ended_by_pack_disconnect = false;
+        }
+        let greeting = format!(
+            "{}
+
+>",
+            self.profile.version
+        );
+        self.emit(greeting.into_bytes(), 0.0);
     }
 
     pub(crate) fn cable_off(&self) -> bool {
@@ -407,6 +474,15 @@ impl Impl {
     }
 
     pub(crate) fn emit(&mut self, text: Vec<u8>, delay_ms: f64) {
+        if self.options.virtual_clock.is_some() {
+            // Under the virtual clock, real hold-back is dropped; the
+            // scheduler/clock paces responses from adapter_ms.
+            self.output.push_back(Chunk {
+                ready_at: Instant::now(),
+                text,
+            });
+            return;
+        }
         let micros = delay_ms * self.options.latency_scale * 1000.0;
         // A delay that is not a number, or longer than an hour, is capped so
         // that adding it to an Instant cannot overflow.

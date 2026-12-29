@@ -19,7 +19,7 @@ use serde_json::json;
 use super::convert::{
     fault_row, is_permanent_kind, is_stored_kind, light, monitor_rows, status_row, to_row,
 };
-use super::{Worker, app_seconds};
+use super::{Worker, clock};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -228,12 +228,15 @@ impl Worker {
             .copied()
             .filter(|p| supported.is_empty() || supported.contains(p))
             .collect();
-        let start = app_seconds();
+        let start = clock::sample_seconds();
         let total = seconds.max(1);
-        while !pids.is_empty() && app_seconds() - start < f64::from(seconds) && !self.cancelled() {
+        while !pids.is_empty()
+            && clock::sample_seconds() - start < f64::from(seconds)
+            && !self.cancelled()
+        {
             let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
-            let t = app_seconds() - start;
+            let t = clock::sample_seconds() - start;
             let snapshot: Vec<ai::LiveValue> = values
                 .iter()
                 .map(|v| ai::LiveValue {
@@ -244,7 +247,7 @@ impl Worker {
             input.add_snapshot(&snapshot, t);
             let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
             self.emit_live(&rows);
-            let elapsed = app_seconds() - start;
+            let elapsed = clock::sample_seconds() - start;
             let left = (seconds - elapsed as i32).max(0);
             let percent = 25 + (70.0 * elapsed / f64::from(total)) as i32;
             progress(

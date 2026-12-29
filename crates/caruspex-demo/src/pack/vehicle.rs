@@ -256,6 +256,88 @@ impl PackRuntime {
         value
     }
 
+    /// Returns the earliest scheduled simulator event strictly after `t`
+    /// (or at `t` if an `AtS` event has not yet fired).
+    pub fn next_event_after(&self, t: f64) -> Option<f64> {
+        fn update_min(best: &mut Option<f64>, at: f64, t: f64, inclusive: bool) {
+            if at.is_finite() && (if inclusive { at >= t } else { at > t }) {
+                *best = Some(match *best {
+                    Some(cur) => cur.min(at),
+                    None => at,
+                });
+            }
+        }
+        let mut best: Option<f64> = None;
+
+        for (i, event) in self.pack.events.iter().enumerate() {
+            if self.events[i].done {
+                continue;
+            }
+            match event.trigger {
+                Trigger::AtS(at) => update_min(&mut best, at, t, true),
+                Trigger::RatePerMinute(_) => {
+                    let next_tick = ((self.processed_second + 1) as f64).max(event.after_s);
+                    if next_tick < event.before_s {
+                        update_min(&mut best, next_tick, t, false);
+                    }
+                }
+                Trigger::AtRequest(_) | Trigger::ChancePerRequest(_) => {}
+            }
+        }
+
+        if self.disconnected_until.is_finite() {
+            update_min(&mut best, self.disconnected_until, t, false);
+        }
+
+        fn scan_steps(sig: &Signal, t: f64, best: &mut Option<f64>) {
+            match sig {
+                Signal::Steps { base, steps } => {
+                    if let Some(b) = base
+                        && let SignalOrName::Signal(inner) = b.as_ref()
+                    {
+                        scan_steps(inner, t, best);
+                    }
+                    for &(at_s, _) in steps {
+                        update_min(best, at_s, t, false);
+                    }
+                }
+                Signal::Chain { base, then, .. } => {
+                    scan_steps(base, t, best);
+                    for m in then {
+                        if let Modifier::Steps { steps } = m {
+                            for &(at_s, _) in steps {
+                                update_min(best, at_s, t, false);
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+        for sig in self.pack.signals.values() {
+            scan_steps(sig, t, &mut best);
+        }
+
+        best
+    }
+
+    /// Evaluates every signal in the pack at time `t` without incrementing
+    /// `request_count`, for test assertions.
+    pub fn ground_truth(&mut self, t: f64) -> BTreeMap<String, f64> {
+        self.advance_time(t);
+        let mut out = BTreeMap::new();
+        let ctx = self.ctx(t);
+        for name in self.pack.signals.keys() {
+            out.insert(name.clone(), eval_named(name, &ctx, 0));
+        }
+        out
+    }
+
+    /// Sets a signal override directly (used by the test harness).
+    pub fn set_signal_override(&mut self, signal: String, value: f64) {
+        self.overrides.insert(signal, value);
+    }
+
     /// Process one-second ticks up to time `t`.
     pub fn advance_time(&mut self, t: f64) {
         let target = t.floor() as i64;

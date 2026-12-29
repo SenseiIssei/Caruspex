@@ -25,7 +25,7 @@ use serde_json::json;
 use super::connect::WifiBindGuard;
 use super::connect::{open_can_with, over_wifi};
 use super::link::open_serial_transport;
-use super::{Worker, app_seconds};
+use super::{Worker, clock};
 use crate::rows::{ConnectRoute, FaultRow, LiveRow, StatusRow};
 use crate::texts::args;
 
@@ -180,6 +180,10 @@ impl Worker {
     /// off a silent bus unless the user chose one. The others open at the rate (or each rate in turn).
     /// Then listen whether there is J1939 traffic.
     pub(super) fn open_can_truck(&mut self, spec: &str, kbit: u32) {
+        if self.demo_clock_active() {
+            self.connect_failed("--demo-clock cannot be used with real hardware".to_string());
+            return;
+        }
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Can);
@@ -293,13 +297,20 @@ impl Worker {
             kind: "demo".into(),
             ..ConnectRoute::default()
         };
-        let origin = Instant::now();
-        let options = DemoOptions {
-            clock: Some(Arc::new(move || 600.0 + origin.elapsed().as_secs_f64())),
-            vehicle: DemoVehicle::Truck,
-            ..DemoOptions::default()
-        };
-        let result = self.try_connect_truck(Box::new(DemoTransport::new(options)), kbit);
+        let transport: Box<dyn caruspex_link::Transport> =
+            if let Some(veh) = self.demo_vehicle.clone() {
+                veh.prepare_reconnect();
+                Box::new(veh)
+            } else {
+                let origin = Instant::now();
+                let options = DemoOptions {
+                    clock: Some(Arc::new(move || 600.0 + origin.elapsed().as_secs_f64())),
+                    vehicle: DemoVehicle::Truck,
+                    ..DemoOptions::default()
+                };
+                Box::new(DemoTransport::new(options))
+            };
+        let result = self.try_connect_truck(transport, kbit);
         self.busy(false);
         match result {
             Ok(()) => self.refresh_truck_faults(),
@@ -553,7 +564,7 @@ impl Worker {
         let Some(values) = self.with_truck(|s, _| s.values()) else {
             return;
         };
-        let time = app_seconds();
+        let time = clock::sample_seconds();
         let mut rows = Vec::new();
         let mut live = Vec::new();
         for v in values {

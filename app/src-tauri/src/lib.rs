@@ -16,6 +16,7 @@ mod compare;
 mod crash;
 mod custom_pids;
 mod demo_choice;
+pub mod demo_config;
 #[cfg(target_os = "linux")]
 mod first_window;
 mod garage;
@@ -82,6 +83,8 @@ pub struct AppState {
     pub trip: Arc<TripState>,
     pub log_file: Arc<Mutex<Option<LogFile>>>,
     pub cli: Cli,
+    pub demo_clock: Option<caruspex_demo::DemoRunClock>,
+    pub demo_config: Option<demo_config::DemoStartupConfig>,
     /// Set by the first app_info: the interface is up and listening.
     pub ready: AtomicBool,
     /// How far --report got (REPORT_* in commands.rs), named in the
@@ -390,12 +393,29 @@ pub fn run() {
             });
             let user_pids_path = custom_pids::path(&config_dir);
             let user_pids = Arc::new(Mutex::new(custom_pids::load(&user_pids_path)));
-            let worker = worker::spawn_with_user_pids(
+            let demo_cfg = match demo_config::resolve(&cli) {
+                Ok(cfg) => cfg,
+                Err(err) => print_and_exit(&err, 2),
+            };
+            let demo_clock = match &demo_cfg {
+                Some(cfg) => match caruspex_demo::DemoRunClock::new(
+                    cfg.timing.clone(),
+                    worker::app_seconds(),
+                    cfg.start_date_unix_secs,
+                ) {
+                    Ok(c) => Some(c),
+                    Err(err) => print_and_exit(&err, 2),
+                },
+                None => None,
+            };
+            let worker = worker::spawn_with_demo(
                 sink,
                 values.clone(),
                 Some(worker::writes::folder(&garage::garage_path(&data_dir))),
                 user_pids.clone(),
                 Some(user_pids_path),
+                demo_clock.clone(),
+                demo_cfg.clone(),
             );
             #[cfg(desktop)]
             let share = {
@@ -414,6 +434,8 @@ pub fn run() {
                 trip,
                 log_file,
                 cli: cli.clone(),
+                demo_clock,
+                demo_config: demo_cfg,
                 ready: AtomicBool::new(false),
                 report_stage: std::sync::atomic::AtomicU8::new(0),
                 update: Mutex::new(None),

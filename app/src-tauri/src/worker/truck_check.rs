@@ -25,7 +25,7 @@ use serde_json::json;
 
 use super::convert::light;
 use super::truck::{LISTEN_MS, TruckFaults};
-use super::{Worker, app_seconds};
+use super::{Worker, clock};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -198,8 +198,8 @@ impl Worker {
         seconds: f64,
         progress: &dyn Fn(&Worker, f64),
     ) {
-        let start = app_seconds();
-        while app_seconds() - start < seconds && !self.cancelled() {
+        let start = clock::sample_seconds();
+        while clock::sample_seconds() - start < seconds && !self.cancelled() {
             let heard = self.with_truck(|s, link| {
                 s.listen(link, LISTEN_MS)?;
                 Ok::<_, String>(s.values())
@@ -215,7 +215,7 @@ impl Worker {
                 }
                 None => break,
             };
-            let t = app_seconds() - start;
+            let t = clock::sample_seconds() - start;
             for wanted in spn::SAMPLED {
                 match values.iter().find(|v| v.spn == wanted).map(|v| v.reading) {
                     Some(Reading::Value(x)) => input.add_value(wanted, x, t),
@@ -224,7 +224,7 @@ impl Worker {
                 }
             }
             self.emit_truck_values();
-            progress(self, app_seconds() - start);
+            progress(self, clock::sample_seconds() - start);
         }
     }
 

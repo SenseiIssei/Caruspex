@@ -197,7 +197,7 @@ impl Worker {
         {
             self.loan = None;
         }
-        self.connected_at = Some(std::time::Instant::now());
+        self.connected_at = Some(super::clock::worker_now());
         if !self.coming_back {
             self.carried_tries = 0;
         }
@@ -324,6 +324,10 @@ impl Worker {
     }
 
     pub(super) fn open_serial(&mut self, device: &str, baud: i32, protocol_order: &str) {
+        if self.demo_clock_active() {
+            self.connect_failed("--demo-clock cannot be used with real hardware".to_string());
+            return;
+        }
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Usb);
@@ -542,6 +546,10 @@ impl Worker {
     }
 
     pub(super) fn open_tcp(&mut self, host: &str, port: i32, protocol_order: &str) {
+        if self.demo_clock_active() {
+            self.connect_failed("--demo-clock cannot be used with real hardware".to_string());
+            return;
+        }
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Wifi);
@@ -701,6 +709,10 @@ impl Worker {
         confirmed: bool,
         protocol_order: &str,
     ) {
+        if self.demo_clock_active() {
+            self.connect_failed("--demo-clock cannot be used with real hardware".to_string());
+            return;
+        }
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Bluetooth);
@@ -957,6 +969,10 @@ impl Worker {
     }
 
     pub(super) fn open_enet(&mut self, host: &str) {
+        if self.demo_clock_active() {
+            self.connect_failed("--demo-clock cannot be used with real hardware".to_string());
+            return;
+        }
         // ENET is always CAN behind the front end.
         self.busy(true);
         self.set_elm_log();
@@ -1019,6 +1035,10 @@ impl Worker {
     }
 
     pub(super) fn open_can(&mut self, spec: &str) {
+        if self.demo_clock_active() {
+            self.connect_failed("--demo-clock cannot be used with real hardware".to_string());
+            return;
+        }
         if let Some(kbit) = self.truck_request {
             self.open_can_truck(spec, kbit);
             return;
@@ -1082,6 +1102,49 @@ impl Worker {
     }
 
     pub(super) fn open_demo(&mut self) {
+        if let Some(cfg) = self.demo_config.clone() {
+            match cfg.vehicle {
+                crate::demo_config::DemoVehicleChoice::Truck => {
+                    self.open_demo_truck(250);
+                    return;
+                }
+                crate::demo_config::DemoVehicleChoice::Replay { path, .. } => {
+                    let real_time = matches!(
+                        cfg.replay_pacing,
+                        Some(crate::demo_config::ReplayPacingChoice::RealTime)
+                    );
+                    self.open_replay(&path, real_time, "6");
+                    return;
+                }
+                crate::demo_config::DemoVehicleChoice::Builtin
+                | crate::demo_config::DemoVehicleChoice::Pack { .. } => {
+                    if let Some(veh) = self.demo_vehicle.clone() {
+                        self.busy(true);
+                        self.set_elm_log();
+                        self.begin_connect(LinkKind::Usb);
+                        self.route = ConnectRoute {
+                            kind: "demo".into(),
+                            ..ConnectRoute::default()
+                        };
+                        veh.prepare_reconnect();
+                        self.demo_service.plug_in();
+                        let order = match &cfg.vehicle {
+                            crate::demo_config::DemoVehicleChoice::Pack { pack, .. } => {
+                                pack.protocol().number().to_string()
+                            }
+                            _ => "6".to_string(),
+                        };
+                        let ok = self.finish_connect(Box::new(veh), &order, true);
+                        self.busy(false);
+                        if ok {
+                            self.settle_writes();
+                            self.refresh_status_and_faults();
+                        }
+                        return;
+                    }
+                }
+            }
+        }
         if let Some(kbit) = self.truck_request {
             self.open_demo_truck(kbit);
             return;

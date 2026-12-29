@@ -940,8 +940,10 @@ pub struct Elm327 {
     /// one of them; and when the last such request went out.
     to_all: bool,
     asked_all: Option<Instant>,
+    asked_all_ns: Option<u64>,
     /// The clock for it, see [`Elm327::set_clock`].
     clock: fn() -> Instant,
+    virtual_clock: Option<Arc<dyn Fn() -> u64 + Send + Sync>>,
     /// What the adapter does with the bytes of a request, as far as it said
     /// so.
     frames: Frames,
@@ -1071,7 +1073,9 @@ impl Elm327 {
             can_header: false,
             to_all: true,
             asked_all: None,
+            asked_all_ns: None,
             clock: Instant::now,
+            virtual_clock: None,
             frames: Frames::Formatted,
             caf0_unknown: false,
             unfinished_write: false,
@@ -1557,6 +1561,11 @@ impl Elm327 {
     /// How long ago the last request to every control unit at once went out.
     /// Some units answer no question of their own for seconds after one.
     pub fn since_broadcast(&self) -> Option<Duration> {
+        if let Some(vc) = &self.virtual_clock {
+            return self
+                .asked_all_ns
+                .map(|at| Duration::from_nanos(vc().saturating_sub(at)));
+        }
         self.asked_all
             .map(|at| (self.clock)().saturating_duration_since(at))
     }
@@ -1581,6 +1590,11 @@ impl Elm327 {
     /// car sets the time itself.
     pub fn set_clock(&mut self, clock: fn() -> Instant) {
         self.clock = clock;
+    }
+
+    /// Virtual nanosecond clock for `--demo-clock` runs.
+    pub fn set_virtual_clock(&mut self, clock: Arc<dyn Fn() -> u64 + Send + Sync>) {
+        self.virtual_clock = Some(clock);
     }
 
     /// [`Elm327::send`] without the check, for this module only.
@@ -1626,7 +1640,11 @@ impl Elm327 {
         if let Some(header) = compact_upper(command).strip_prefix("ATSH") {
             self.to_all = header.ends_with("DB33F1") || header.ends_with("7DF");
         } else if self.to_all && asks_the_car(command) {
-            self.asked_all = Some((self.clock)());
+            if let Some(vc) = &self.virtual_clock {
+                self.asked_all_ns = Some(vc());
+            } else {
+                self.asked_all = Some((self.clock)());
+            }
         }
         t.flush_input();
         let mut line = command.as_bytes().to_vec();

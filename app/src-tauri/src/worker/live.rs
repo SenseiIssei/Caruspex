@@ -283,6 +283,41 @@ impl Worker {
                 return;
             }
         }
+        if let Some(vc) = self.demo_clock.clone() {
+            vc.begin_poll_round();
+            let timing = vc.timing();
+            if timing.sim_latency.is_collapsed() {
+                if timing.sim_latency == caruspex_demo::SimLatency::Grouped {
+                    let default_rt = self
+                        .demo_vehicle
+                        .as_ref()
+                        .map_or(0.0, caruspex_demo::SharedDemoTransport::round_trip_ms);
+                    let group_ns = timing.effective_group_latency_ns(default_rt);
+                    if let Ok(scheduled) = vc.begin_computation(group_ns) {
+                        let _ = vc.end_computation();
+                        let _ = vc.wait_until_scheduled(scheduled);
+                    }
+                }
+                super::clock::set_poll_round_time(Some(vc.sample_seconds()));
+                self.sink.hold_lines(true);
+                self.read_tick();
+                self.put_by_when_due();
+                self.sink.hold_lines(false);
+                super::clock::set_poll_round_time(None);
+                self.charge_app_processing(caruspex_demo::CostKind::ProcessPollRound);
+                self.send_waiting();
+                vc.end_poll_round();
+                return;
+            }
+            self.sink.hold_lines(true);
+            self.read_tick();
+            self.put_by_when_due();
+            self.sink.hold_lines(false);
+            self.charge_app_processing(caruspex_demo::CostKind::ProcessReading);
+            self.end_tick();
+            vc.end_poll_round();
+            return;
+        }
         self.sink.hold_lines(true);
         self.read_tick();
         self.put_by_when_due();

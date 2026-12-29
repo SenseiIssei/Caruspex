@@ -360,12 +360,33 @@ pub(crate) fn spawn(
 /// Starts the worker thread with shared, persisted user custom PIDs.
 /// `writes` is the folder for the old values of what is written to a car;
 /// without one nothing is written.
+#[allow(dead_code)]
 pub(crate) fn spawn_with_user_pids(
     sink: Arc<dyn Sink>,
     settings: AppSettings,
     writes: Option<PathBuf>,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
+) -> WorkerHandle {
+    spawn_with_demo(
+        sink,
+        settings,
+        writes,
+        user_pids,
+        user_pids_path,
+        None,
+        None,
+    )
+}
+
+pub(crate) fn spawn_with_demo(
+    sink: Arc<dyn Sink>,
+    settings: AppSettings,
+    writes: Option<PathBuf>,
+    user_pids: Arc<Mutex<Vec<CustomPid>>>,
+    user_pids_path: Option<PathBuf>,
+    demo_clock: Option<caruspex_demo::DemoRunClock>,
+    demo_config: Option<crate::demo_config::DemoStartupConfig>,
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
     worker.writes.keep_in(writes.clone());
@@ -376,6 +397,9 @@ pub(crate) fn spawn_with_user_pids(
         .keep_in(user_pids_path.as_deref().and_then(std::path::Path::parent));
     worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
+    if let (Some(clock), Some(cfg)) = (demo_clock, demo_config) {
+        worker.install_demo_clock(clock, cfg);
+    }
     start(worker)
 }
 
@@ -413,13 +437,13 @@ fn start(worker: Worker) -> WorkerHandle {
 struct Timer {
     active: bool,
     interval_ms: u64,
-    next: Option<Instant>,
+    next: Option<clock::WorkerInstant>,
 }
 
 impl Timer {
     fn start(&mut self) {
         self.active = true;
-        self.next = Some(clock::now() + Duration::from_millis(self.interval_ms));
+        self.next = Some(clock::worker_now() + Duration::from_millis(self.interval_ms));
     }
     fn stop(&mut self) {
         self.active = false;
@@ -428,17 +452,17 @@ impl Timer {
     fn set_interval(&mut self, ms: u64) {
         self.interval_ms = ms;
     }
-    fn due(&self, now: Instant) -> bool {
+    fn due(&self, now: clock::WorkerInstant) -> bool {
         self.active && self.next.is_some_and(|n| n <= now)
     }
     fn rearm(&mut self) {
         if self.active {
-            self.next = Some(clock::now() + Duration::from_millis(self.interval_ms));
+            self.next = Some(clock::worker_now() + Duration::from_millis(self.interval_ms));
         }
     }
     /// The next tick `gap` after `start`, at once if that is past. The gap is
     /// the interval, or longer while the car is quiet (`Worker::poll_gap`).
-    fn rearm_after(&mut self, start: Instant, gap: Duration) {
+    fn rearm_after(&mut self, start: clock::WorkerInstant, gap: Duration) {
         if self.active {
             self.next = Some(start + gap);
         }
@@ -483,7 +507,7 @@ pub struct Worker {
     poll_index: usize,
     /// Values of the live loop that wait for the next event (send_polled).
     live_waiting: Vec<LiveRow>,
-    live_sent: Option<Instant>,
+    live_sent: Option<clock::WorkerInstant>,
     /// The loop times an acceleration: every value goes out at once.
     live_timing: bool,
     /// The number the interface gave the last start or stop it asked for.
@@ -589,7 +613,7 @@ pub struct Worker {
     /// How fast a quiet car slows down and when it is left alone (shorter in tests).
     quiet_times: reconnect::QuietTimes,
     /// When the current connection came up, to slow down a loose plug.
-    connected_at: Option<Instant>,
+    connected_at: Option<clock::WorkerInstant>,
     /// Reconnect try count carried across drops within `flapping_window`.
     carried_tries: usize,
     /// A drop within this time of connecting keeps the try count (shorter in tests).
@@ -637,6 +661,19 @@ pub struct Worker {
     /// along.
     #[cfg(desktop)]
     measured: Vec<caruspex_protocols::LiveValue>,
+    demo_clock: Option<caruspex_demo::DemoRunClock>,
+    demo_config: Option<crate::demo_config::DemoStartupConfig>,
+    demo_vehicle: Option<caruspex_demo::SharedDemoTransport>,
+    demo_scheduler: caruspex_demo::DemoScheduler,
+}
+
+impl Drop for Worker {
+    fn drop(&mut self) {
+        if self.demo_clock.is_some() {
+            clock::set_poll_round_time(None);
+            clock::set_demo_clock(None);
+        }
+    }
 }
 
 impl Job {
@@ -816,7 +853,151 @@ impl Worker {
             loan: None,
             #[cfg(desktop)]
             measured: Vec::new(),
+            demo_clock: None,
+            demo_config: None,
+            demo_vehicle: None,
+            demo_scheduler: caruspex_demo::DemoScheduler::new(),
         }
+    }
+
+    pub(crate) fn install_demo_clock(
+        &mut self,
+        clock: caruspex_demo::DemoRunClock,
+        config: crate::demo_config::DemoStartupConfig,
+    ) {
+        clock::set_demo_clock(Some(clock.clone()));
+        let vc_ns = clock.clone();
+        self.elm.set_virtual_clock(Arc::new(move || vc_ns.now_ns()));
+
+        let adapter = match std::env::var("CARUSPEX_DEMO_ADAPTER").as_deref() {
+            Ok("obdlink-mx") => caruspex_demo::DemoAdapter::ObdLinkMxPlus,
+            Ok("obdlink-ex") => caruspex_demo::DemoAdapter::ObdLinkEx,
+            _ => caruspex_demo::DemoAdapter::default(),
+        };
+
+        let vehicle = match &config.vehicle {
+            crate::demo_config::DemoVehicleChoice::Builtin => {
+                let transport = caruspex_demo::DemoTransport::new(caruspex_demo::DemoOptions {
+                    adapter,
+                    service: self.demo_service.clone(),
+                    virtual_clock: Some(clock.clone()),
+                    ..caruspex_demo::DemoOptions::default()
+                });
+                Some(caruspex_demo::SharedDemoTransport::new(transport))
+            }
+            crate::demo_config::DemoVehicleChoice::Truck => {
+                let transport = caruspex_demo::DemoTransport::new(caruspex_demo::DemoOptions {
+                    adapter,
+                    vehicle: caruspex_demo::DemoVehicle::Truck,
+                    service: self.demo_service.clone(),
+                    virtual_clock: Some(clock.clone()),
+                    ..caruspex_demo::DemoOptions::default()
+                });
+                Some(caruspex_demo::SharedDemoTransport::new(transport))
+            }
+            crate::demo_config::DemoVehicleChoice::Pack { pack, seed, .. } => {
+                let transport = caruspex_demo::DemoTransport::new(caruspex_demo::DemoOptions {
+                    adapter,
+                    service: self.demo_service.clone(),
+                    pack: Some(Arc::clone(pack)),
+                    seed: Some(caruspex_demo::DemoSeed::Fixed(*seed)),
+                    virtual_clock: Some(clock.clone()),
+                    ..caruspex_demo::DemoOptions::default()
+                });
+                crate::demo_choice::set_resolved(transport.resolved_seed());
+                Some(caruspex_demo::SharedDemoTransport::new(transport))
+            }
+            crate::demo_config::DemoVehicleChoice::Replay { .. } => None,
+        };
+
+        self.demo_vehicle = vehicle;
+        self.demo_clock = Some(clock);
+        self.demo_config = Some(config);
+    }
+
+    pub(crate) fn demo_clock_active(&self) -> bool {
+        self.demo_clock.is_some()
+    }
+
+    pub(super) fn charge_app_processing(&self, kind: caruspex_demo::CostKind) {
+        let Some(vc) = &self.demo_clock else {
+            return;
+        };
+        let timing = vc.timing();
+        if timing.app_processing != caruspex_demo::AppProcessing::Encoded {
+            return;
+        }
+        let Some(profile) = &timing.cost_profile else {
+            return;
+        };
+        let Ok(cost_ns) = profile.cost_for(kind) else {
+            return;
+        };
+        if let Ok(scheduled) = vc.begin_computation(cost_ns) {
+            let _ = vc.end_computation();
+            let _ = vc.wait_until_scheduled(scheduled);
+        }
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn jump_demo_clock(&mut self, seconds: f64) -> Result<u64, String> {
+        let Some(vc) = self.demo_clock.clone() else {
+            return Err("demo clock is not active".to_string());
+        };
+        let target_ns = vc.jump_seconds(seconds)?;
+        self.send_waiting();
+        if let Some(veh) = &self.demo_vehicle {
+            veh.advance_time(vc.run_seconds());
+        }
+        self.run_due_timers();
+        Ok(target_ns)
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn fast_forward_demo_clock_to(&mut self, target_ns: u64) -> Result<u64, String> {
+        let Some(vc) = self.demo_clock.clone() else {
+            return Err("demo clock is not active".to_string());
+        };
+        vc.begin_fast_forward(target_ns)?;
+        loop {
+            let next_ns = self.next_demo_deadline_ns();
+            match next_ns {
+                Some(ev_ns) if ev_ns <= target_ns => {
+                    self.send_waiting();
+                    let _ = vc.skip_to_ns(ev_ns);
+                    if let Some(veh) = &self.demo_vehicle {
+                        veh.advance_time(vc.run_seconds());
+                    }
+                    self.run_due_timers();
+                }
+                _ => {
+                    if vc.now_ns() < target_ns {
+                        self.send_waiting();
+                        let _ = vc.skip_to_ns(target_ns);
+                        if let Some(veh) = &self.demo_vehicle {
+                            veh.advance_time(vc.run_seconds());
+                        }
+                    }
+                    break;
+                }
+            }
+        }
+        self.send_waiting();
+        vc.end_fast_forward()
+    }
+
+    fn next_demo_deadline_ns(&self) -> Option<u64> {
+        let mut best: Option<u64> = self.next_deadline().and_then(clock::WorkerInstant::demo_ns);
+        if let Some(sched_ns) = self.demo_scheduler.next_time_ns() {
+            best = Some(best.map_or(sched_ns, |b| b.min(sched_ns)));
+        }
+        if let (Some(vc), Some(veh)) = (&self.demo_clock, &self.demo_vehicle)
+            && let Some(ev_s) = veh.next_event_after(vc.run_seconds())
+            && let Ok(ev_ns) = caruspex_demo::secs_to_ns(ev_s)
+        {
+            best = Some(best.map_or(ev_ns, |b| b.min(ev_ns)));
+        }
+        best
     }
 
     // --- Plumbing -----------------------------------------------------------
@@ -965,7 +1146,7 @@ impl Worker {
         }
         self.sink.live_values(&self.live_waiting);
         self.live_waiting.clear();
-        self.live_sent = Some(Instant::now());
+        self.live_sent = Some(clock::worker_now());
     }
     fn kkl_message(&self, message: impl Into<String>, is_error: bool) {
         self.emit(
@@ -997,7 +1178,7 @@ impl Worker {
 
     // --- The loop -------------------------------------------------------------
 
-    fn next_deadline(&self) -> Option<Instant> {
+    fn next_deadline(&self) -> Option<clock::WorkerInstant> {
         [
             &self.poll_timer,
             &self.basic_setting_timer,
@@ -1013,18 +1194,75 @@ impl Worker {
     }
 
     pub fn run(mut self, rx: Receiver<Job>) {
+        if let Some(vc) = &self.demo_clock {
+            clock::set_demo_clock(Some(vc.clone()));
+        }
         loop {
-            let job = match self.next_deadline() {
-                None => match rx.recv() {
-                    Ok(job) => Some(job),
-                    Err(_) => break,
-                },
-                Some(deadline) => {
-                    let wait = deadline.saturating_duration_since(Instant::now());
-                    match rx.recv_timeout(wait) {
+            let job = if let Some(vc) = self.demo_clock.clone() {
+                if vc.is_paused() {
+                    match rx.recv() {
                         Ok(job) => Some(job),
-                        Err(RecvTimeoutError::Timeout) => None,
-                        Err(RecvTimeoutError::Disconnected) => break,
+                        Err(_) => break,
+                    }
+                } else {
+                    match self.next_demo_deadline_ns() {
+                        None => match rx.recv() {
+                            Ok(job) => Some(job),
+                            Err(_) => break,
+                        },
+                        Some(deadline_ns) => match rx.try_recv() {
+                            Ok(job) => Some(job),
+                            Err(std::sync::mpsc::TryRecvError::Disconnected) => break,
+                            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                                match vc.wall_wait_for_idle(deadline_ns) {
+                                    None => match rx.recv() {
+                                        Ok(job) => Some(job),
+                                        Err(_) => break,
+                                    },
+                                    Some(Duration::ZERO) => {
+                                        self.send_waiting();
+                                        let _ = vc.skip_to_ns(deadline_ns);
+                                        if let Some(veh) = &self.demo_vehicle {
+                                            veh.advance_time(vc.run_seconds());
+                                        }
+                                        None
+                                    }
+                                    Some(wait) => {
+                                        let slice = wait.min(Duration::from_millis(50));
+                                        match rx.recv_timeout(slice) {
+                                            Ok(job) => Some(job),
+                                            Err(RecvTimeoutError::Disconnected) => break,
+                                            Err(RecvTimeoutError::Timeout) => {
+                                                if vc.now_ns() >= deadline_ns {
+                                                    let _ = vc.reach_scheduled_ns(deadline_ns);
+                                                    if let Some(veh) = &self.demo_vehicle {
+                                                        veh.advance_time(vc.run_seconds());
+                                                    }
+                                                    None
+                                                } else {
+                                                    continue;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                    }
+                }
+            } else {
+                match self.next_deadline() {
+                    None => match rx.recv() {
+                        Ok(job) => Some(job),
+                        Err(_) => break,
+                    },
+                    Some(deadline) => {
+                        let wait = deadline.saturating_duration_since(clock::worker_now());
+                        match rx.recv_timeout(wait) {
+                            Ok(job) => Some(job),
+                            Err(RecvTimeoutError::Timeout) => None,
+                            Err(RecvTimeoutError::Disconnected) => break,
+                        }
                     }
                 }
             };
@@ -1142,33 +1380,74 @@ impl Worker {
 
     /// Runs every timer whose time has come (one tick each).
     pub fn run_due_timers(&mut self) {
-        let now = clock::now();
-        if self.poll_timer.due(now) {
-            self.poll_tick();
-            // The interval counts from the start of the tick: a slow adapter
-            // goes straight on to the next round instead of idling another
-            // interval, a fast one still gets no more ticks than the
-            // interval allows.
-            self.poll_timer.rearm_after(now, self.poll_gap());
+        if let Some(vc) = &self.demo_clock
+            && let Some(veh) = &self.demo_vehicle
+        {
+            veh.advance_time(vc.run_seconds());
         }
-        if self.basic_setting_timer.due(now) {
-            self.basic_setting_tick();
-            self.basic_setting_timer.rearm();
+        let now = clock::worker_now();
+        let mut due_list: Vec<(clock::WorkerInstant, u8)> = Vec::new();
+        if self.poll_timer.due(now)
+            && let Some(d) = self.poll_timer.next
+        {
+            due_list.push((d, 0));
         }
-        if self.voltage_timer.due(now) {
-            self.voltage_tick();
-            self.voltage_timer.rearm();
+        if self.basic_setting_timer.due(now)
+            && let Some(d) = self.basic_setting_timer.next
+        {
+            due_list.push((d, 1));
         }
-        if self.kkl_keep_alive_timer.due(now) {
-            self.kkl_keep_alive_tick();
-            self.kkl_keep_alive_timer.rearm();
+        if self.voltage_timer.due(now)
+            && let Some(d) = self.voltage_timer.next
+        {
+            due_list.push((d, 2));
         }
-        if self.link_timer.due(now) {
-            self.link_tick();
-            self.link_timer.rearm();
+        if self.kkl_keep_alive_timer.due(now)
+            && let Some(d) = self.kkl_keep_alive_timer.next
+        {
+            due_list.push((d, 3));
         }
-        if self.reconnect_timer.due(now) {
-            self.reconnect_tick();
+        if self.link_timer.due(now)
+            && let Some(d) = self.link_timer.next
+        {
+            due_list.push((d, 4));
+        }
+        if self.reconnect_timer.due(now)
+            && let Some(d) = self.reconnect_timer.next
+        {
+            due_list.push((d, 5));
+        }
+        due_list.sort();
+        for (_, kind) in due_list {
+            match kind {
+                0 => {
+                    self.poll_tick();
+                    self.poll_timer.rearm_after(now, self.poll_gap());
+                }
+                1 => {
+                    self.basic_setting_tick();
+                    self.basic_setting_timer.rearm();
+                }
+                2 => {
+                    self.voltage_tick();
+                    self.voltage_timer.rearm();
+                }
+                3 => {
+                    self.kkl_keep_alive_tick();
+                    self.kkl_keep_alive_timer.rearm();
+                }
+                4 => {
+                    self.link_tick();
+                    self.link_timer.rearm();
+                }
+                5 => {
+                    self.reconnect_tick();
+                }
+                _ => {}
+            }
+            if kind != 0 {
+                self.charge_app_processing(caruspex_demo::CostKind::HandleTimer);
+            }
         }
         self.check_link();
     }
@@ -1440,6 +1719,8 @@ impl Worker {
     }
 }
 
+#[cfg(test)]
+mod demo_clock_tests;
 #[cfg(test)]
 mod no_can_tests;
 #[cfg(test)]

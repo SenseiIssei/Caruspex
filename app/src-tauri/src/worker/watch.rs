@@ -4,12 +4,13 @@
 // live loop asks for them, and a code that was not there before is reported
 // at once. There is no timer of its own: switched off or without a running
 // measurement nothing is asked.
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use caruspex_i18n::l;
 use caruspex_protocols::Fault;
 use serde_json::json;
 
+use super::clock::WorkerInstant;
 use super::convert::{fault_row, is_permanent_kind, status_row};
 use super::faults::with_brand_texts;
 use super::{Worker, clock};
@@ -25,7 +26,7 @@ pub(super) struct FaultWatch {
     /// The first whole answer was taken: what comes on top of it is new.
     started: bool,
     /// When the car was last asked for its codes.
-    last: Option<Instant>,
+    last: Option<WorkerInstant>,
     /// The running measurement leaves room for a look (not while the
     /// acceleration is timed).
     pub(super) allowed: bool,
@@ -56,7 +57,7 @@ impl Default for FaultWatch {
 }
 
 impl FaultWatch {
-    fn due(&self, now: Instant) -> bool {
+    fn due(&self, now: WorkerInstant) -> bool {
         self.allowed
             && self
                 .last
@@ -90,7 +91,7 @@ impl FaultWatch {
         if !self.started {
             return Vec::new();
         }
-        self.last = Some(clock::now());
+        self.last = Some(clock::worker_now());
         if std::mem::take(&mut self.after_break) {
             new
         } else {
@@ -164,19 +165,19 @@ impl FaultWatch {
 
 impl Worker {
     /// When the live loop looks for new fault codes the next time.
-    pub(super) fn next_fault_look(&self) -> Option<Instant> {
+    pub(super) fn next_fault_look(&self) -> Option<WorkerInstant> {
         let on = self.settings.watch_faults && self.watch.allowed;
         on.then(|| {
             self.watch
                 .last
-                .map_or_else(clock::now, |t| t + self.watch.every)
+                .map_or_else(clock::worker_now, |t| t + self.watch.every)
         })
     }
 
     /// Asks for the pending codes when it is time. True if this tick of the
     /// live loop went to it.
     pub(super) fn look_for_new_faults(&mut self) -> bool {
-        let now = clock::now();
+        let now = clock::worker_now();
         if !self.settings.watch_faults
             || !self.watch.due(now)
             || self.elm.listen_only()

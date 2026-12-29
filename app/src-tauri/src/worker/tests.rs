@@ -358,7 +358,9 @@ fn the_log_lines_of_the_live_loop_come_together() {
     worker.poll_tick();
     assert_eq!(sink.take().last(), Some(&1), "the first tick goes at once");
     // Within the gap, however slow the machine is.
-    worker.live_sent = Some(Instant::now() + Duration::from_secs(60));
+    worker.live_sent = Some(clock::WorkerInstant::Real(
+        Instant::now() + Duration::from_secs(60),
+    ));
     worker.poll_tick();
     worker.poll_tick();
     assert!(sink.take().is_empty());
