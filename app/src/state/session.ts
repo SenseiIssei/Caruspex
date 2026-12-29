@@ -32,7 +32,7 @@ import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
-import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
+import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, unknownTitle, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
@@ -443,7 +443,13 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   void sayAlarmNotice(car.codeBrand || car.brand);
   // A worker-selected car already went through selectGarageCar. Looking it
   // up again by VIN could create a second entry for a dedicated adapter.
-  if (selectedId) return;
+  if (selectedId) {
+    // First met by a version that did not know the maker yet: the garage
+    // still calls it unknown. A name the owner gave stays.
+    const name = findCar(selectedId)?.name;
+    if (car.known && (name === "" || name === unknownTitle())) touchCar(selectedId, car.title, car.subtitle, car.body);
+    return;
+  }
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
   const savedCar = findCar(vin);

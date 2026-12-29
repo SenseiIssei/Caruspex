@@ -1,5 +1,7 @@
 // The adapter itself: raw commands, the adapter test and the voltage on
 // pin 16.
+use std::time::{Duration, Instant};
+
 use caruspex_link::adapter_probe::version_text;
 use caruspex_link::probe_adapter;
 use serde_json::json;
@@ -71,6 +73,20 @@ impl Worker {
         self.stop_live();
         self.voltage_timer.set_interval(interval_ms.max(20) as u64);
         self.voltage_timer.start();
+    }
+
+    /// Many cars before CAN do not tell their voltage. The adapter measures
+    /// it at the socket, so the live loop asks it now and then instead.
+    pub(super) fn voltage_in_place_of_the_car(&mut self) {
+        const PAUSE: Duration = Duration::from_secs(5);
+        if self.interrupted() || self.elm.known_lost() || self.elm.silent() {
+            return;
+        }
+        let asked = &mut self.car_quiet.voltage_asked;
+        if asked.is_none_or(|at| at.elapsed() >= PAUSE) {
+            *asked = Some(Instant::now());
+            self.voltage_tick();
+        }
     }
 
     pub(super) fn voltage_tick(&mut self) {

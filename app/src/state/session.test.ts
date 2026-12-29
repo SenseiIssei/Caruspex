@@ -6,10 +6,10 @@ import type { FaultRow, LiveRow, VehicleIdentifiedEvent } from "../api";
 import { emit } from "../api/mock/runtime";
 import { searchText } from "../pages/LexiconPage";
 import { onApp } from "../lib/store";
-import { DEMO_VIN } from "../lib/vehicleIdentity";
+import { DEMO_VIN, unknownTitle } from "../lib/vehicleIdentity";
 import { driveWarnings, spokenWarnings } from "../pages/DrivePage";
 import { collectReportExtras, collectReportState, reportHtml } from "../report/report";
-import { createManualCar, garageStore, touchCar } from "./garage";
+import { carKey, createManualCar, garageStore, touchCar } from "./garage";
 import { liveRunning, startLive } from "./liveRun";
 import { chooseModel, live, liveFrames, recordCheck, session, startSession } from "./session";
 
@@ -483,5 +483,25 @@ describe("connect-time vehicle_identified handling", () => {
     // The next time the garage knows it.
     connect();
     await vi.waitFor(() => expect(session.get().identity?.generation?.id).toBe(second.id));
+  });
+
+  // Issue 485: met by a version that did not know the maker code yet.
+  it("gives a car the garage calls unknown its name once the VIN tells it, and leaves the owner's names", async () => {
+    const entry = (name: string) => ({ id: "car", vin: DEMO_VIN, vinSource: "obd", name, description: "", bodyStyle: 0, note: "", firstSeen: "", lastSeen: "", checks: [], trips: [], fuel: [], services: [] });
+    const event: VehicleIdentifiedEvent = { outcome: "selected", carId: "", vin: DEMO_VIN, fingerprint: { protocol: "6" }, candidates: [], adapterMismatch: false };
+    const nameAfter = async (name: string) => {
+      emit("closed", {});
+      garageStore.set({ cars: [entry(name)], loaded: true });
+      const id = carKey(garageStore.get().cars[0]!);
+      emit("connected", { adapter: "ELM327", transport: "Bluetooth", protocol: "ISO 14230-4 (KWP 5BAUD)" });
+      emit("vehicle_identified", { ...event, carId: id, candidates: [id] });
+      await vi.waitFor(() => expect(session.get().identity?.known).toBe(true));
+      await new Promise((r) => setTimeout(r, 20));
+      expect(garageStore.get().cars).toHaveLength(1);
+      return garageStore.get().cars[0]!.name;
+    };
+    const named = await nameAfter(unknownTitle());
+    expect(named).toBe(session.get().identity!.title);
+    expect(await nameAfter("Mein Auto")).toBe("Mein Auto");
   });
 });
