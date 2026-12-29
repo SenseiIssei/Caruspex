@@ -7,9 +7,9 @@ import { Modal } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { Button, Chip, Note, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
-import { copyText } from "../../lib/clipboard";
-import { ISSUE_PAGE, mailTo, openIssue } from "../../lib/issue";
+import { ISSUE_PAGE, mailTo } from "../../lib/issue";
 import { useStore } from "../../lib/store";
+import { sendReport } from "../../shell/sendReport";
 import { PasteNote, SecurityLink } from "../../shell/ShareRecording";
 import { findCar, useGarage } from "../../state/garage";
 import { problemStore } from "../../state/problem";
@@ -18,7 +18,6 @@ import { session, useSession } from "../../state/session";
 
 const tr = translator("caruspex::Repairs");
 const tp = translator("caruspex::Problem");
-const tu = translator("caruspex::Usability");
 
 const NOTHING = "nothing";
 
@@ -246,15 +245,11 @@ export function ShareRepair({
   }, [carId, mine]);
 
   // Whether it is posted there in the end, nobody here knows.
-  const open = (opening: Promise<unknown>) => void opening.then(onClose, (e: unknown) => toast(String(e), "warning"));
-  const mail = async (report: string) => {
-    const { url, whole } = mailTo(`Caruspex: ${heading(mine)}`, mailText(report));
-    if (!whole) {
-      if (await copyText(mailText(report))) toast(tp("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
-      else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning", 12000);
-    }
-    await call("open_url", { url });
+  const github = async (report: string) => {
+    if (await sendReport("github", () => ({ url: repairIssueUrl(mine, report), whole: true }), report)) onClose();
   };
+  // Stays open: without a mail program the text is needed here.
+  const mail = (report: string) => void sendReport("mail", (copied) => mailTo(`Caruspex: ${heading(mine)}`, mailText(report), copied), mailText(report));
   const send = async () => {
     if (text === null) return;
     setSending(true);
@@ -279,7 +274,7 @@ export function ShareRepair({
           <Button variant="ghost" onClick={onClose}>
             {tr("Nein danke")}
           </Button>
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={() => open(openIssue(repairIssueUrl(mine, text ?? "")))}>
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={() => void github(text ?? "")}>
             {tr("Auf GitHub teilen")}
           </Button>
           {receiver ? (
@@ -307,7 +302,7 @@ export function ShareRepair({
         ) : (
           <p className="muted small">{tr("Auf GitHub ist es öffentlich, steht unter deinem Konto und geht erst raus, wenn du dort auf Absenden drückst.")}</p>
         )}
-        <button type="button" className="problem-link" disabled={!ready} onClick={() => open(mail(text ?? ""))}>
+        <button type="button" className="problem-link" disabled={!ready} onClick={() => mail(text ?? "")}>
           {tp("Per E-Mail schicken")}
         </button>
         <p className="muted small">{tp("Per E-Mail ist die Meldung nicht anonym: Deine Mailadresse steht dann dabei.")}</p>
