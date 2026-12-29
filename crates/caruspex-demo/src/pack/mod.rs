@@ -4,6 +4,7 @@ mod distill;
 mod load;
 mod model;
 pub mod random;
+pub mod schedule;
 mod signal;
 mod vehicle;
 
