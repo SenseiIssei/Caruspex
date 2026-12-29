@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "am Adapter gemessen",
+  "en": "measured at the adapter",
+  "tr": {
+   "es": "medido en el adaptador",
+   "fr": "mesurée à l'adaptateur",
+   "pt": "medida no adaptador",
+   "it": "misurata all'adattatore",
+   "nl": "gemeten bij de adapter",
+   "pl": "zmierzone na adapterze",
+   "cs": "změřeno na adaptéru",
+   "ru": "измерено на адаптере",
+   "uk": "виміряно на адаптері",
+   "tr": "adaptörde ölçüldü",
+   "ar": "مقاس عند المحوّل",
+   "zh": "在适配器处测得",
+   "ja": "アダプターで測定",
+   "ko": "어댑터에서 측정",
+   "hi": "अडैप्टर पर मापा गया",
+   "id": "diukur di adaptor",
+   "he": "נמדד במתאם"
+  }
+ }
+]

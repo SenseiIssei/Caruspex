@@ -172,6 +172,9 @@ impl Worker {
             .map(|&pid| (pid, values.iter().any(|v| v.pid == pid)))
             .collect();
         self.note_missed(&asked);
+        if asked.contains(&(0x42, false)) {
+            self.voltage_in_place_of_the_car();
+        }
     }
 
     /// One tick while the car is quiet: a single value is asked, the next
