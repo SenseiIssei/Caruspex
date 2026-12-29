@@ -214,7 +214,7 @@ fn build_fit_input(
                     .map(|p| Point {
                         l: p.x,
                         f: p.integral,
-                        sd: p.sd_x.max(0.5),
+                        sd: p.sd_x,
                     })
                     .collect();
                 if !pts.is_empty() {
@@ -241,10 +241,14 @@ fn build_fit_input(
         }
     }
 
+    let output_is_percent = cfg.output_unit.trim() == "%";
+    let rate_direction = cfg.rate.as_ref().map(|r| r.direction).unwrap_or(-1);
     FitInput {
         trusted_range,
         sensor_limits,
         same_unit,
+        output_is_percent,
+        rate_direction,
         monotonic,
         capacity,
         capacity_fixed,

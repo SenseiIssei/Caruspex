@@ -248,6 +248,14 @@ pub(crate) fn parse_export(text: &str) -> Result<(String, FitInput), String> {
             .unwrap_or("");
         let out_unit = c.get("outputUnit").and_then(Value::as_str).unwrap_or("");
         input.same_unit = x_unit.is_empty() || out_unit.is_empty() || x_unit == out_unit;
+        input.output_is_percent =
+            out_unit.trim() == "%" || (out_unit.is_empty() && input.same_unit);
+        input.rate_direction = c
+            .get("rate")
+            .and_then(|r| r.get("direction"))
+            .and_then(Value::as_i64)
+            .map(|d| if d > 0 { 1 } else { -1 })
+            .unwrap_or(-1);
         input.sensor_limits = if x_unit == "%" || (x_unit.is_empty() && input.same_unit) {
             Some((0.0, 100.0))
         } else {

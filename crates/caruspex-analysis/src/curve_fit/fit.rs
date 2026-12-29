@@ -114,6 +114,14 @@ pub struct FitInput {
     /// True when input and output share the same unit (e.g. `%` to `%`), so
     /// identity pass-through applies outside `trusted_range`.
     pub same_unit: bool,
+    /// True when the output unit is a percentage (`%`), e.g. fuel `% -> %` or
+    /// battery `V -> %`. When true and `!same_unit`, integrated amounts (e.g. Ah)
+    /// are converted to `%` of capacity instead of emitted as raw integrated units.
+    pub output_is_percent: bool,
+    /// Sign of the rate sensor: `-1` when positive rate consumes the level
+    /// (e.g. fuel rate L/h), `+1` when positive rate increases the level
+    /// (e.g. battery current A where positive charges).
+    pub rate_direction: i8,
     pub monotonic: Monotonic,
     /// Optional known or initial capacity in the integrated unit (e.g. litres).
     pub capacity: Option<f64>,
@@ -136,6 +144,8 @@ impl Default for FitInput {
             }),
             sensor_limits: Some((0.0, 100.0)),
             same_unit: true,
+            output_is_percent: true,
+            rate_direction: -1,
             monotonic: Monotonic::Increasing,
             capacity: None,
             capacity_fixed: false,
@@ -305,7 +315,7 @@ pub fn solve_curve_progressive(input: &FitInput) -> Result<Vec<ProgressiveFrame>
     if segs.is_empty() {
         return Err("No driving or step segments available for progressive fit.".to_string());
     }
-    let cfg = solver_config_for(input)?;
+    let cfg = solver_config_for(input, &segs)?;
     let mut solver = AdaptiveSolver::new(cfg.clone());
     let mut frames = Vec::with_capacity(segs.len());
     for (idx, seg) in segs.into_iter().enumerate() {
@@ -681,6 +691,33 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
             .collect();
         enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
         with_outer_full_scale(pts, input.sensor_limits)
+    } else if is_diff_unit_percent(input) {
+        // Different input unit (e.g. V) mapped to % of capacity (e.g. battery SoC).
+        let scale = resolve_percent_capacity(
+            input,
+            total_delta,
+            &mut estimated_capacity,
+            &mut capacity_disagreement,
+            &mut warnings,
+        );
+        let pct_at = |c: f64| 100.0 * c / scale;
+        let shift = if let Some(a) = input.anchors.first() {
+            a.y_obs - pct_at(eval_piecewise(&dedup, a.x))
+        } else {
+            if scale > total_delta * 1.05 {
+                warnings.push(
+                    "No reference point yet: 0 % is anchored at the lowest observed reading."
+                        .to_string(),
+                );
+            }
+            0.0
+        };
+        let mut pts: Vec<(f64, f64)> = dedup
+            .iter()
+            .map(|&(x, c)| (round3(x), round3((pct_at(c) + shift).clamp(0.0, 100.0))))
+            .collect();
+        enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
+        pts
     } else if input.same_unit {
         let (tmin, tmax) = input
             .trusted_range
@@ -854,7 +891,61 @@ fn merge_intervals(iter: impl IntoIterator<Item = (f64, f64)>) -> Vec<(f64, f64)
     merged
 }
 
-fn solver_config_for(input: &FitInput) -> Result<SolverConfig, String> {
+fn estimate_input_span(input: &FitInput) -> f64 {
+    if let Some(tr) = input.trusted_range
+        && tr.min.is_finite()
+        && tr.max.is_finite()
+        && tr.max > tr.min
+    {
+        return tr.max - tr.min;
+    }
+    if let Some((lo, hi)) = input.sensor_limits
+        && lo.is_finite()
+        && hi.is_finite()
+        && hi > lo
+    {
+        return hi - lo;
+    }
+    let mut lo = f64::INFINITY;
+    let mut hi = f64::NEG_INFINITY;
+    for d in &input.drives {
+        for p in &d.points {
+            if p.l.is_finite() {
+                lo = lo.min(p.l);
+                hi = hi.max(p.l);
+            }
+        }
+    }
+    for s in &input.steps {
+        if s.x_start.is_finite() {
+            lo = lo.min(s.x_start);
+            hi = hi.max(s.x_start);
+        }
+        if s.x_end.is_finite() {
+            lo = lo.min(s.x_end);
+            hi = hi.max(s.x_end);
+        }
+    }
+    for st in &input.stops {
+        if st.x.is_finite() {
+            lo = lo.min(st.x);
+            hi = hi.max(st.x);
+        }
+    }
+    for a in &input.anchors {
+        if a.x.is_finite() {
+            lo = lo.min(a.x);
+            hi = hi.max(a.x);
+        }
+    }
+    if hi > lo && lo.is_finite() && hi.is_finite() {
+        hi - lo
+    } else {
+        100.0
+    }
+}
+
+fn solver_config_for(input: &FitInput, segs: &[Segment]) -> Result<SolverConfig, String> {
     let mut cfg = SolverConfig::default();
     if let Some(tr) = input.trusted_range {
         if !tr.min.is_finite() || !tr.max.is_finite() || tr.max <= tr.min {
@@ -866,23 +957,74 @@ fn solver_config_for(input: &FitInput) -> Result<SolverConfig, String> {
         cfg.trusted_min = lo;
         cfg.trusted_max = hi;
     } else {
-        cfg.trusted_min = 0.0;
-        cfg.trusted_max = 100.0;
+        let mut lo = f64::INFINITY;
+        let mut hi = f64::NEG_INFINITY;
+        for seg in segs {
+            for pt in &seg.points {
+                if pt.l.is_finite() {
+                    lo = lo.min(pt.l);
+                    hi = hi.max(pt.l);
+                }
+            }
+        }
+        for a in &input.anchors {
+            if a.x.is_finite() {
+                lo = lo.min(a.x);
+                hi = hi.max(a.x);
+            }
+        }
+        if !lo.is_finite() || !hi.is_finite() || hi - lo <= 1e-6 {
+            return Err("Observations do not span two distinct sensor readings.".to_string());
+        }
+        cfg.trusted_min = lo;
+        cfg.trusted_max = hi;
+    }
+
+    let span = (cfg.trusted_max - cfg.trusted_min).max(1e-6);
+    let scale = span / 100.0;
+    cfg.min_subinterval_width = (3.5 * scale).max(1e-6);
+    cfg.s_d2 = (0.05 * scale).max(1e-6);
+    let is_pct_sensor = matches!(
+        input.sensor_limits,
+        Some((lo, hi)) if lo.abs() < 1e-9 && (hi - 100.0).abs() < 1e-9
+    );
+    if !is_pct_sensor {
+        cfg.hi = f64::INFINITY;
+        cfg.allclip = f64::NEG_INFINITY;
     }
     Ok(cfg)
 }
 
+fn rate_consumption_sign(input: &FitInput) -> f64 {
+    // Solver models G(L) + f = const, so positive f means consumption (L falls).
+    // rate_direction == -1 (e.g. fuel L/h): positive integral is consumption (+1).
+    // rate_direction == +1 (e.g. battery A, + charges): positive integral raises L (-1).
+    if input.rate_direction > 0 { -1.0 } else { 1.0 }
+}
+
 fn build_segments(input: &FitInput, include_steps: bool) -> Result<Vec<Segment>, String> {
+    let sign = rate_consumption_sign(input);
+    let span = estimate_input_span(input);
+    let sd_floor = (0.005 * span).max(1e-4);
     let mut segs: Vec<Segment> = Vec::new();
     for d in &input.drives {
         if d.points.is_empty() {
             continue;
         }
+        let points: Vec<Point> = d
+            .points
+            .iter()
+            .map(|p| Point {
+                l: p.l,
+                f: p.f * sign,
+                sd: p.sd.max(sd_floor),
+            })
+            .collect();
         segs.push(Segment {
             id: d.id.clone(),
             first: d.starts_after_jump,
-            gap: d.gap,
-            points: d.points.clone(),
+            gap: d.gap * sign,
+            points,
         });
     }
     if include_steps {
@@ -890,10 +1032,10 @@ fn build_segments(input: &FitInput, include_steps: bool) -> Result<Vec<Segment>,
             if !s.x_start.is_finite() || !s.x_end.is_finite() || !s.delta_obs.is_finite() {
                 continue;
             }
-            let sd = s.sigma.max(0.5);
+            let sd = s.sigma.max(sd_floor);
             // In the driving convention, fuel is consumed as level falls:
             // f increases as l decreases. For a fill step (x_end > x_start,
-            // delta_obs > 0), ordering high-to-low gives positive fuel burned.
+            // delta_obs > 0), ordering high-to-low gives positive consumption.
             let (l_hi, l_lo, df) = if s.x_end >= s.x_start {
                 (s.x_end, s.x_start, s.delta_obs.abs())
             } else {
@@ -943,8 +1085,8 @@ fn build_segments(input: &FitInput, include_steps: bool) -> Result<Vec<Segment>,
             .iter()
             .map(|st| Point {
                 l: st.x,
-                f: st.integral.unwrap() - f0,
-                sd: st.sd_x.max(0.25),
+                f: (st.integral.unwrap() - f0) * sign,
+                sd: st.sd_x.max(sd_floor * 0.5),
             })
             .collect();
         segs.push(Segment {
@@ -980,7 +1122,7 @@ fn solve_integrated_rate(input: &FitInput, mixed: bool) -> Result<FitResult, Str
     if segs.is_empty() {
         return Err("No driving segments with trusted points are available.".to_string());
     }
-    let cfg = solver_config_for(input)?;
+    let cfg = solver_config_for(input, &segs)?;
     let mut solver = AdaptiveSolver::new(cfg.clone());
     for seg in segs {
         solver.add_segment(seg);
@@ -1012,29 +1154,83 @@ fn drive_result_to_fit(
 ) -> FitResult {
     let curve = CurveEval::from_knots_q(drive_res.knots.clone(), drive_res.q.clone());
     let share = is_capacity_share(input);
-    let (s_min, s_max) = input.sensor_limits.unwrap_or((0.0, 100.0));
+    let diff_pct = is_diff_unit_percent(input);
+    let (s_min, s_max) = input
+        .sensor_limits
+        .unwrap_or((cfg.trusted_min, cfg.trusted_max));
     let share_at = |x: f64| curve.eval_share_of_full(x, s_min, s_max);
+    let g_tmax = drive_res.g98; // Solver stores G(trusted_max) in g98.
+
+    let mut warnings = Vec::new();
+    let mut diff_pct_est_cap = None;
+    let mut capacity_disagreement = None;
+
+    let diff_pct_scale = if diff_pct && g_tmax > 0.0 {
+        Some(resolve_percent_capacity(
+            input,
+            g_tmax,
+            &mut diff_pct_est_cap,
+            &mut capacity_disagreement,
+            &mut warnings,
+        ))
+    } else {
+        None
+    };
+    let diff_pct_shift = if let Some(scale) = diff_pct_scale {
+        if let Some(a) = input.anchors.first() {
+            a.y_obs - 100.0 * curve.eval_g_extrapolated(a.x) / scale
+        } else {
+            if scale > g_tmax * 1.05 {
+                warnings.push(
+                    "No reference point yet: 0 % is anchored at the lowest observed reading."
+                        .to_string(),
+                );
+            }
+            0.0
+        }
+    } else {
+        0.0
+    };
+    let diff_phys_anchor = if !share && !diff_pct && !input.same_unit {
+        let (ax, ay) = input
+            .anchors
+            .first()
+            .map(|a| (a.x, a.y_obs))
+            .unwrap_or((cfg.trusted_min, 0.0));
+        Some((curve.eval_g_extrapolated(ax), ay))
+    } else {
+        None
+    };
+
+    let eval_y = |x: f64, knot_fallback: Option<f64>| -> f64 {
+        if share {
+            share_at(x)
+                .or(knot_fallback)
+                .unwrap_or_else(|| curve.eval_corrected_pct(x))
+        } else if let Some(scale) = diff_pct_scale {
+            (100.0 * curve.eval_g_extrapolated(x) / scale + diff_pct_shift).clamp(0.0, 100.0)
+        } else if let Some((g_anchor, y_anchor)) = diff_phys_anchor {
+            y_anchor + (curve.eval_g_extrapolated(x) - g_anchor)
+        } else if x >= cfg.trusted_min && x <= cfg.trusted_max {
+            knot_fallback.unwrap_or_else(|| curve.eval_corrected_pct(x))
+        } else {
+            x
+        }
+    };
+
     let mut table: Vec<(f64, f64)> = drive_res
         .knots
         .iter()
         .enumerate()
-        .map(|(i, &k)| {
-            let y = if share {
-                share_at(k).unwrap_or(drive_res.knot_corr[i])
-            } else {
-                drive_res.knot_corr[i]
-            };
-            (round3(k), round3(y))
-        })
+        .map(|(i, &k)| (round3(k), round3(eval_y(k, Some(drive_res.knot_corr[i])))))
         .collect();
 
-    let mut warnings = Vec::new();
     let anchored = method_used == FitMethod::Mixed && !input.anchors.is_empty();
     if anchored {
         align_table_to_anchors(
             &mut table,
             &input.anchors,
-            share,
+            share || diff_pct,
             input.monotonic,
             &mut warnings,
         );
@@ -1059,15 +1255,7 @@ fn drive_result_to_fit(
     let steps = 100usize;
     for i in 0..=steps {
         let x = grid_lo + (grid_hi - grid_lo) * (i as f64 / steps as f64);
-        let y = if share {
-            share_at(x).unwrap_or_else(|| eval_piecewise(&table, x))
-        } else if x >= cfg.trusted_min && x <= cfg.trusted_max {
-            curve.eval_corrected_pct(x)
-        } else if input.same_unit {
-            x
-        } else {
-            eval_piecewise(&table, x)
-        };
+        let y = eval_y(x, None);
         let sd_y = if (0.0..=100.0).contains(&x)
             && (grid_lo - 0.0).abs() < 1e-6
             && (grid_hi - 100.0).abs() < 1e-6
@@ -1095,7 +1283,6 @@ fn drive_result_to_fit(
         .sensor_limits
         .map(|(lo, hi)| (hi - lo).max(1e-6))
         .unwrap_or(trusted_span);
-    let g_tmax = drive_res.g98; // Solver stores G(trusted_max) in g98.
     let full_volume = if share {
         curve.full_capacity(s_min, s_max)
     } else {
@@ -1103,6 +1290,8 @@ fn drive_result_to_fit(
     };
     let est_cap = if share {
         (full_volume > 0.0).then_some(full_volume)
+    } else if diff_pct {
+        diff_pct_est_cap
     } else if g_tmax > 0.0 {
         Some(g_tmax * (full_span / trusted_span))
     } else {
@@ -1111,6 +1300,8 @@ fn drive_result_to_fit(
     let cap_sd = if drive_res.sd98 > 0.0 {
         if share && g_tmax > 0.0 {
             Some(drive_res.sd98 * (full_volume / g_tmax))
+        } else if diff_pct {
+            diff_pct_est_cap.map(|_| drive_res.sd98)
         } else {
             Some(drive_res.sd98 * (full_span / trusted_span))
         }
@@ -1118,8 +1309,8 @@ fn drive_result_to_fit(
         None
     };
 
-    let mut capacity_disagreement = None;
-    if input.capacity_fixed
+    if capacity_disagreement.is_none()
+        && input.capacity_fixed
         && let (Some(fixed), Some(est)) = (input.capacity.filter(|c| *c > 0.0), est_cap)
         && drive_res.reliability.visited_fraction >= 0.5
     {
@@ -1172,8 +1363,42 @@ fn drive_result_to_fit(
 /// pass-through outside the trusted range.
 fn is_capacity_share(input: &FitInput) -> bool {
     input.same_unit
+        && input.output_is_percent
         && input.monotonic != Monotonic::Decreasing
         && matches!(input.sensor_limits, Some((lo, hi)) if lo.abs() < 1e-9 && (hi - 100.0).abs() < 1e-9)
+}
+
+fn is_diff_unit_percent(input: &FitInput) -> bool {
+    !input.same_unit && input.output_is_percent
+}
+
+fn resolve_percent_capacity(
+    input: &FitInput,
+    observed_span: f64,
+    estimated_capacity: &mut Option<f64>,
+    capacity_disagreement: &mut Option<String>,
+    warnings: &mut Vec<String>,
+) -> f64 {
+    if let Some(cap) = input.capacity.filter(|c| *c > 0.0) {
+        if input.capacity_fixed {
+            if observed_span > cap * 1.15 {
+                *capacity_disagreement = Some(format!(
+                    "Data implies at least {:.1} while fixed capacity is {:.1}.",
+                    observed_span, cap
+                ));
+            }
+            cap
+        } else if observed_span > cap {
+            *estimated_capacity = Some(observed_span);
+            observed_span
+        } else {
+            cap
+        }
+    } else {
+        *estimated_capacity = Some(observed_span);
+        warnings.push("No capacity configured: observed span was scaled to 0..100 %.".to_string());
+        observed_span
+    }
 }
 
 /// Outer endpoints `(0, 0)` and `(100, 100)` for a capacity-share curve whose
@@ -2058,5 +2283,147 @@ mod tests {
         let res = solve_curve(&input).unwrap();
         let cap = res.estimated_capacity.expect("capacity from settled stops");
         assert!((cap - 50.0).abs() < 2.0, "cap={cap}");
+    }
+
+    #[test]
+    fn battery_preset_driving_uses_voltage_range_percent_output_and_rate_direction() {
+        let charge_pts: Vec<Point> = (0..=20)
+            .map(|i| {
+                let frac = i as f64 / 20.0;
+                Point {
+                    l: 11.8 + 0.8 * frac,
+                    f: 80.0 * frac,
+                    sd: 0.01,
+                }
+            })
+            .collect();
+        let discharge_pts: Vec<Point> = (0..=20)
+            .map(|i| {
+                let frac = i as f64 / 20.0;
+                Point {
+                    l: 12.6 - 1.0 * frac,
+                    f: -100.0 * frac,
+                    sd: 0.01,
+                }
+            })
+            .collect();
+        let input = FitInput {
+            trusted_range: None,
+            sensor_limits: None,
+            same_unit: false,
+            output_is_percent: true,
+            rate_direction: 1,
+            capacity: Some(100.0),
+            method: FitMethod::Mixed,
+            anchors: vec![AnchorObs {
+                x: 12.6,
+                y_obs: 100.0,
+                sigma: 0.5,
+            }],
+            drives: vec![
+                DrivingObs {
+                    id: "charge".into(),
+                    starts_after_jump: true,
+                    gap: 0.0,
+                    points: charge_pts,
+                },
+                DrivingObs {
+                    id: "discharge".into(),
+                    starts_after_jump: true,
+                    gap: 0.0,
+                    points: discharge_pts,
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let x_first = res.table.first().unwrap().0;
+        let x_last = res.table.last().unwrap().0;
+        assert!(
+            x_first >= 11.5 && x_last <= 12.7,
+            "table should stay on battery voltage axis, got [{x_first}, {x_last}]"
+        );
+        let y_12_6 = eval_piecewise(&res.table, 12.6);
+        let y_12_1 = eval_piecewise(&res.table, 12.1);
+        let y_11_6 = eval_piecewise(&res.table, 11.6);
+        assert!(
+            (y_12_6 - 100.0).abs() < 2.0,
+            "12.6 V should be ~100 %, got {y_12_6}"
+        );
+        assert!(
+            (y_12_1 - 50.0).abs() < 4.0,
+            "12.1 V should be ~50 %, got {y_12_1}"
+        );
+        assert!(y_11_6 < 5.0, "11.6 V should be ~0 %, got {y_11_6}");
+    }
+
+    #[test]
+    fn battery_preset_measured_steps_scale_ah_to_percent() {
+        let input = FitInput {
+            trusted_range: None,
+            sensor_limits: None,
+            same_unit: false,
+            output_is_percent: true,
+            rate_direction: 1,
+            capacity: Some(80.0),
+            method: FitMethod::MeasuredSteps,
+            anchors: vec![AnchorObs {
+                x: 12.6,
+                y_obs: 100.0,
+                sigma: 0.5,
+            }],
+            steps: vec![StepObs {
+                x_start: 12.0,
+                x_end: 12.6,
+                delta_obs: 40.0,
+                sigma: 0.5,
+            }],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let y_lo = eval_piecewise(&res.table, 12.0);
+        let y_hi = eval_piecewise(&res.table, 12.6);
+        assert!(
+            (y_lo - 50.0).abs() < 0.5,
+            "12.0 V should be 50 %, got {y_lo}"
+        );
+        assert!(
+            (y_hi - 100.0).abs() < 0.5,
+            "12.6 V should be 100 %, got {y_hi}"
+        );
+    }
+
+    #[test]
+    fn non_percent_different_unit_driving_outputs_integrated_unit() {
+        let pts: Vec<Point> = (0..=10)
+            .map(|i| {
+                let frac = i as f64 / 10.0;
+                Point {
+                    l: 12.6 - 1.0 * frac,
+                    f: 60.0 * frac,
+                    sd: 0.01,
+                }
+            })
+            .collect();
+        let input = FitInput {
+            trusted_range: None,
+            sensor_limits: None,
+            same_unit: false,
+            output_is_percent: false,
+            rate_direction: -1,
+            method: FitMethod::IntegratedRate,
+            drives: vec![DrivingObs {
+                id: "d1".into(),
+                starts_after_jump: true,
+                gap: 0.0,
+                points: pts,
+            }],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let y_lo = eval_piecewise(&res.table, 11.6);
+        let y_hi = eval_piecewise(&res.table, 12.6);
+        assert!(y_lo.abs() < 1.0, "y_lo={y_lo}");
+        assert!((y_hi - 60.0).abs() < 2.0, "y_hi={y_hi}");
     }
 }
