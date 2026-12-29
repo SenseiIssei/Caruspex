@@ -7,18 +7,25 @@ use std::sync::Mutex;
 
 use caruspex_i18n::{Language, language, language_info, translate_core_owned};
 
-// ui_catalog(code): the texts of one language as JSON, {"context|german": text}.
+// ui_catalog(code): the texts of one language as JSON, {"context|german": text},
+// compressed; empty for a language without any.
 include!(concat!(env!("OUT_DIR"), "/ui_catalog.rs"));
 
 /// The texts of the language in use. Only one language is ever unpacked;
 /// after a switch the next one takes its place.
 static CATALOG: Mutex<Option<(Language, HashMap<String, String>)>> = Mutex::new(None);
 
+fn unpack(packed: &[u8]) -> HashMap<String, String> {
+    miniz_oxide::inflate::decompress_to_vec(packed)
+        .ok()
+        .and_then(|json| serde_json::from_slice(&json).ok())
+        .unwrap_or_default()
+}
+
 fn from_catalog(language: Language, key: &str) -> Option<String> {
     let mut catalog = CATALOG.lock().unwrap_or_else(|e| e.into_inner());
     if catalog.as_ref().is_none_or(|(l, _)| *l != language) {
-        let texts = serde_json::from_str(ui_catalog(language_info(language).code));
-        *catalog = Some((language, texts.unwrap_or_default()));
+        *catalog = Some((language, unpack(ui_catalog(language_info(language).code))));
     }
     catalog.as_ref()?.1.get(key).cloned()
 }
@@ -79,6 +86,16 @@ mod tests {
         assert_eq!(args("%1 und %2", &[&"a%2", &7]), "a%2 und 7");
         assert_eq!(args("100%", &[&1]), "100%");
         assert_eq!(args("%3", &[&1]), "%3");
+    }
+
+    #[test]
+    fn every_catalog_unpacks() {
+        for info in caruspex_i18n::languages() {
+            let code = info.code;
+            let none = matches!(info.id, Language::German | Language::English);
+            assert_eq!(unpack(ui_catalog(code)).is_empty(), none, "{code}");
+        }
+        assert!(unpack(ui_catalog("xx")).is_empty());
     }
 
     #[test]
