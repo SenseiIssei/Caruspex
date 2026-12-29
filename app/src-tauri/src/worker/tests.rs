@@ -3951,6 +3951,20 @@ fn calibration_poll_resumes_after_one_shot_scan() {
     );
     assert!(!worker.live_running());
 
+    // A curve needs about one reading a second, a page as many as were set.
+    assert!(worker.poll_timer.interval_ms >= 1000);
+    worker.handle(Job::StartLive(vec![0x0C]));
+    assert!(worker.poll_timer.interval_ms < 1000);
+    worker.handle(Job::StopLive);
+    assert!(worker.poll_timer.active && worker.poll_timer.interval_ms >= 1000);
+
+    // Beside an open session nothing is read; after it, it goes on.
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.handle(Job::SyncCalibration);
+    assert!(!worker.poll_timer.active);
+    worker.handle(Job::CloseKkl);
+    assert!(worker.kwp.is_none() && worker.poll_timer.active);
+
     let _ = std::fs::remove_dir_all(&dir);
 }
 

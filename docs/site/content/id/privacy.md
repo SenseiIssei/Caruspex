@@ -19,6 +19,7 @@ Semuanya tetap di komputermu:
 | Laporan masalah | hanya kalau laporan harus menunggu internet, dan nomor laporan yang sudah dikirim | folder `problem-reports` di sebelah garasi |
 | Nilai langsung milik sendiri | hanya kalau Anda mengimpor daftar | `custom_pids.csv`, `kept_values.json`, di sebelah pengaturan |
 | Laporan uji KKL pertama | hanya saat Anda menyimpannya | folder `test-reports` di folder pengaturan; VIN dan nomor imobilizer dipendekkan kecuali Anda mencentang kotaknya |
+| Data kalibrasi sebuah sensor | hanya jika Anda menambahkan kurva di garasi | folder `calibration` di samping `garage.json`, tanpa tanggal, posisi, atau VIN |
 
 Kamu bisa menghapus file-file ini kapan saja. Di ponsel, cadangan sistem (Google, iCloud) bisa berisi salinannya.
 

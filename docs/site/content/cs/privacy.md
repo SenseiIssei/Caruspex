@@ -19,6 +19,7 @@ Všechno zůstává ve vašem počítači:
 | Hlášení problémů | jen když hlášení musí čekat na internet, a čísla odeslaných hlášení | složka `problem-reports` vedle garáže |
 | Vlastní živé hodnoty | jen když importujete seznam | `custom_pids.csv`, `kept_values.json`, vedle nastavení |
 | Zprávy z prvního testu KKL | jen když nějakou uložíte | složka `test-reports` ve složce nastavení; VIN a číslo imobilizéru se zkracují, pokud nezaškrtnete políčko |
+| Kalibrační data snímače | jen když v garáži přidáte křivku | složka `calibration` vedle `garage.json`, bez data, polohy a VIN |
 
 Kterýkoli z těchto souborů můžete kdykoli smazat. V telefonu může jejich kopii obsahovat záloha systému (Google, iCloud).
 

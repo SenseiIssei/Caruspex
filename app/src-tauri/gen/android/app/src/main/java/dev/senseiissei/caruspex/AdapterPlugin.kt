@@ -1160,6 +1160,7 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
   // --- Background collection service --------------------------------------------------------
 
   @Volatile private var notificationAsked = false
+  @Volatile private var collectionStarted = false
 
   /**
    * Starts or stops the connectedDevice foreground service. Starting is only
@@ -1170,9 +1171,16 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
   fun backgroundService(invoke: Invoke) {
     val args = invoke.parseArgs(BackgroundServiceArgs::class.java)
     if (!args.active) {
-      try {
-        activity.stopService(Intent(activity, CollectionService::class.java))
-      } catch (_: Exception) {
+      // As a command after the start, never stopService: ending a foreground
+      // service before it called startForeground ends the app.
+      if (collectionStarted) {
+        collectionStarted = false
+        try {
+          activity.startService(
+            Intent(activity, CollectionService::class.java).setAction(CollectionService.ACTION_STOP)
+          )
+        } catch (_: Exception) {
+        }
       }
       val res = JSObject()
       res.put("started", false)
@@ -1220,6 +1228,7 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     } catch (_: Exception) {
       false
     }
+    collectionStarted = started
     val res = JSObject()
     res.put("started", started)
     invoke.resolve(res)

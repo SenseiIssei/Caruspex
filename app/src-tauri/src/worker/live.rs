@@ -55,7 +55,9 @@ impl Worker {
         }
         if self.asked_pids.is_empty() {
             self.page_live = false;
-            if !self.has_cal_poll() {
+            if self.has_cal_poll() {
+                self.poll_timer.set_interval(self.poll_interval());
+            } else {
                 self.poll_timer.stop();
             }
             return;
@@ -114,8 +116,7 @@ impl Worker {
         if self.obd_ready && !self.truck_connected() && self.has_cal_poll() {
             self.share_out();
             self.leave_unused_sessions();
-            self.poll_timer
-                .set_interval(self.settings.poll_interval_ms.max(0) as u64);
+            self.poll_timer.set_interval(self.poll_interval());
             if !self.poll_timer.active {
                 self.poll_timer.start();
             }
@@ -156,6 +157,30 @@ impl Worker {
         !self.cal_poll_pids.is_empty() || !self.cal_poll_custom.is_empty()
     }
 
+    /// Whether a curve may read now. Not beside an open KKL or TP 2.0
+    /// session: basic settings end when the unit waits for its next word.
+    fn calibration_may_poll(&self) -> bool {
+        self.has_cal_poll()
+            && self.obd_ready
+            && !self.truck_connected()
+            && self.kwp.is_none()
+            && !self.voltage_timer.active
+            && !self.basic_setting_timer.active
+    }
+
+    /// The pause between two ticks. A curve needs each value about once a
+    /// second; standard and own values take turns.
+    fn poll_interval(&self) -> u64 {
+        let set = self.settings.poll_interval_ms.max(0) as u64;
+        if self.page_live {
+            set
+        } else if self.poll_pids.is_empty() || self.polled_custom().is_empty() {
+            set.max(1000)
+        } else {
+            set.max(500)
+        }
+    }
+
     /// Reloads active calibration curves for the connected car and starts or
     /// stops background polling accordingly.
     pub(super) fn sync_calibration_poll(&mut self) {
@@ -184,14 +209,8 @@ impl Worker {
             }
             self.leave_unused_sessions();
         }
-        if self.has_cal_poll()
-            && self.obd_ready
-            && !self.truck_connected()
-            && !self.voltage_timer.active
-            && !self.basic_setting_timer.active
-        {
-            self.poll_timer
-                .set_interval(self.settings.poll_interval_ms.max(0) as u64);
+        if self.calibration_may_poll() {
+            self.poll_timer.set_interval(self.poll_interval());
             if !self.poll_timer.active {
                 self.reset_car_quiet_for_measurement();
                 self.poll_timer.start();
@@ -205,16 +224,13 @@ impl Worker {
     /// Restarts calibration-only polling after a one-shot scan or check that
     /// temporarily stopped the live loop.
     pub(super) fn resume_calibration_poll(&mut self) {
-        if self.obd_ready
-            && !self.truck_connected()
-            && !self.poll_timer.active
-            && !self.voltage_timer.active
-            && !self.basic_setting_timer.active
-            && self.has_cal_poll()
-        {
+        // A session was opened: only what a page measures goes on.
+        if self.kwp.is_some() && self.has_cal_poll() && !self.page_live && self.poll_timer.active {
+            self.poll_timer.stop();
+        }
+        if !self.poll_timer.active && self.calibration_may_poll() {
             self.share_out();
-            self.poll_timer
-                .set_interval(self.settings.poll_interval_ms.max(0) as u64);
+            self.poll_timer.set_interval(self.poll_interval());
             self.poll_timer.start();
         }
     }
@@ -228,6 +244,13 @@ impl Worker {
         }
         if !self.obd_ready {
             return;
+        }
+        // The tab of the curve was closed: its sensor is not read any more.
+        if self.calibration.borrow().watch_over() {
+            self.sync_calibration_poll();
+            if !self.poll_timer.active {
+                return;
+            }
         }
         self.sink.hold_lines(true);
         self.read_tick();
@@ -559,10 +582,9 @@ impl Worker {
         self.forget_unread(&before);
         self.leave_unused_sessions();
         self.silence.new_measurement();
-        self.poll_timer
-            .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {
             self.page_live = true;
+            self.poll_timer.set_interval(self.poll_interval());
             self.reset_car_quiet_for_measurement();
             if !self.poll_timer.active {
                 self.poll_timer.start();
@@ -570,6 +592,7 @@ impl Worker {
             self.live_state();
         } else if self.asked_pids.is_empty() && !self.truck_connected() {
             self.page_live = false;
+            self.poll_timer.set_interval(self.poll_interval());
             if !self.has_cal_poll() && self.poll_timer.active {
                 self.poll_timer.stop();
             }

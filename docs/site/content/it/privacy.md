@@ -19,6 +19,7 @@ Tutto resta sul tuo computer:
 | Segnalazioni di problemi | solo se una segnalazione deve aspettare internet, e i numeri di quelle inviate | la cartella `problem-reports` accanto al garage |
 | Valori in tempo reale propri | solo se importi un elenco | `custom_pids.csv`, `kept_values.json`, accanto alle impostazioni |
 | Rapporti del primo test KKL | solo quando ne salvi uno | la cartella `test-reports` nella cartella delle impostazioni; il VIN e il numero dell'immobilizzatore vengono accorciati, a meno che tu non spunti la casella |
+| Dati di calibrazione di un sensore | solo se aggiungi una curva nel garage | la cartella `calibration` accanto a `garage.json`, senza data, posizione né VIN |
 
 Puoi cancellare uno qualsiasi di questi file in qualsiasi momento. Sul telefono, il backup del sistema (Google, iCloud) può contenerne una copia.
 

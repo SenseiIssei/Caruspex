@@ -124,6 +124,8 @@ impl Worker {
             self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
         }
         let was = std::mem::replace(&mut self.own, own);
+        // A stand-in that is gone leaves no raw value behind.
+        self.uncalibrated.clear();
         self.keep_others(&was);
         self.share_out();
         self.forget_unread(&before);

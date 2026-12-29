@@ -2902,5 +2902,29 @@
    "id": "Kalibrasi",
    "he": "כיול"
   }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Es gibt schon eine Kurve mit dem Namen %1.",
+  "en": "There already is a curve named %1.",
+  "tr": {
+   "es": "Ya existe una curva con el nombre %1.",
+   "fr": "Il existe déjà une courbe nommée %1.",
+   "pt": "Já existe uma curva com o nome %1.",
+   "it": "Esiste già una curva con il nome %1.",
+   "nl": "Er is al een curve met de naam %1.",
+   "pl": "Istnieje już krzywa o nazwie %1.",
+   "cs": "Křivka s názvem %1 už existuje.",
+   "ru": "Кривая с именем %1 уже есть.",
+   "uk": "Крива з назвою %1 уже є.",
+   "tr": "%1 adında bir eğri zaten var.",
+   "ar": "يوجد بالفعل منحنى باسم %1.",
+   "zh": "已经有名为 %1 的曲线。",
+   "ja": "%1 という名前の曲線はすでにあります。",
+   "ko": "%1 이름의 곡선이 이미 있습니다.",
+   "hi": "%1 नाम का कर्व पहले से मौजूद है।",
+   "id": "Sudah ada kurva bernama %1.",
+   "he": "כבר קיימת עקומה בשם %1."
+  }
  }
 ]

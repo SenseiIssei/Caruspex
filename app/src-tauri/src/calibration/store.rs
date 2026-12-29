@@ -3,8 +3,10 @@
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{Mutex, MutexGuard};
 
 use caruspex_analysis::curve_fit::observe::{
     BlockPoint, DriveSample, SettledStop, SloshParameters,
@@ -19,6 +21,13 @@ use crate::settings::write_atomically;
 pub(crate) const STORE_LIMIT_BYTES: u64 = 8 * 1024 * 1024;
 
 static NEXT_OBS_SEQ: AtomicU64 = AtomicU64::new(1);
+
+/// The worker stores drives while the interface excludes and deletes: one
+/// change of the files at a time.
+fn changing() -> MutexGuard<'static, ()> {
+    static LOCK: Mutex<()> = Mutex::new(());
+    LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 /// The calibration folder next to `garage.json`.
 pub(crate) fn folder(garage: &Path) -> PathBuf {
@@ -566,11 +575,14 @@ pub(crate) fn save_curve(
     mut config: CurveConfig,
 ) -> Result<CurveConfig, String> {
     config.validate()?;
+    let _changing = changing();
     let dir = curve_dir(base, car, &config.name);
-    if let (Some(existing), _) = read_curve_from_dir(&dir)
-        && existing.sensor_or_unit_changed(&config)
+    // Without a readable description nobody knows what was measured there.
+    if read_curve_from_dir(&dir)
+        .0
+        .is_none_or(|existing| existing.sensor_or_unit_changed(&config))
     {
-        let (obs, _) = read_observations_from_dir(&dir, &existing.name);
+        let obs = read_lines(&dir)?;
         if !obs.is_empty() {
             return Err(format!(
                 "Curve '{}' already has {} observation(s): changing the sensor or unit would mix incompatible data. Create a separate curve instead.",
@@ -588,6 +600,7 @@ pub(crate) fn save_curve(
 /// Deletes a curve's calibration folder (config, observations and raw captures),
 /// leaving the car's Garage `lookupTables` untouched.
 pub(crate) fn delete_curve(base: &Path, car: &str, name: &str) -> Result<(), String> {
+    let _changing = changing();
     let dir = curve_dir(base, car, name);
     if dir.exists() {
         fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -595,23 +608,61 @@ pub(crate) fn delete_curve(base: &Path, car: &str, name: &str) -> Result<(), Str
     Ok(())
 }
 
+/// Whether the curve is still there.
+pub(crate) fn has_curve(base: &Path, car: &str, name: &str) -> bool {
+    curve_dir(base, car, name).join("curve.json").is_file()
+}
+
+/// One line of `observations.jsonl`. A damaged one keeps its bytes, so that a
+/// change of another line does not remove it.
+enum Line {
+    Good(Observation),
+    Damaged {
+        number: usize,
+        bytes: Vec<u8>,
+        error: String,
+    },
+}
+
+/// The lines of a curve; none without a file. An error when the file is there
+/// and cannot be read: nothing may be written over it then.
+fn read_lines(dir: &Path) -> Result<Vec<Line>, String> {
+    let bytes = match fs::read(dir.join("observations.jsonl")) {
+        Ok(bytes) => bytes,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(e.to_string()),
+    };
+    Ok(bytes
+        .split(|&b| b == b'\n')
+        .enumerate()
+        .map(|(i, line)| (i + 1, line.trim_ascii()))
+        .filter(|(_, line)| !line.is_empty())
+        .map(|(number, line)| match serde_json::from_slice(line) {
+            Ok(obs) => Line::Good(obs),
+            Err(e) => Line::Damaged {
+                number,
+                bytes: line.to_vec(),
+                error: e.to_string(),
+            },
+        })
+        .collect())
+}
+
 fn read_observations_from_dir(dir: &Path, curve_name: &str) -> (Vec<Observation>, Vec<String>) {
-    let path = dir.join("observations.jsonl");
-    let Ok(text) = fs::read_to_string(&path) else {
-        return (Vec::new(), Vec::new());
+    let lines = match read_lines(dir) {
+        Ok(lines) => lines,
+        Err(e) => {
+            let warning = format!("Curve '{curve_name}': observations cannot be read ({e})");
+            return (Vec::new(), vec![warning]);
+        }
     };
     let mut out = Vec::new();
     let mut warnings = Vec::new();
-    for (idx, line) in text.lines().enumerate() {
-        let trimmed = line.trim();
-        if trimmed.is_empty() {
-            continue;
-        }
-        match serde_json::from_str::<Observation>(trimmed) {
-            Ok(obs) => out.push(obs),
-            Err(e) => warnings.push(format!(
-                "Curve '{curve_name}': skipped damaged observation on line {} ({e})",
-                idx + 1
+    for line in lines {
+        match line {
+            Line::Good(obs) => out.push(obs),
+            Line::Damaged { number, error, .. } => warnings.push(format!(
+                "Curve '{curve_name}': skipped damaged observation on line {number} ({error})"
             )),
         }
     }
@@ -627,18 +678,20 @@ pub(crate) fn read_observations(
     read_observations_from_dir(&curve_dir(base, car, name), name)
 }
 
-fn write_observations_to_dir(dir: &Path, observations: &[Observation]) -> Result<(), String> {
-    fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+fn write_lines(dir: &Path, lines: &[Line]) -> Result<(), String> {
     let mut buf = Vec::new();
-    for obs in observations {
-        let line = serde_json::to_string(obs).map_err(|e| e.to_string())?;
-        buf.extend_from_slice(line.as_bytes());
+    for line in lines {
+        match line {
+            Line::Good(obs) => serde_json::to_writer(&mut buf, obs).map_err(|e| e.to_string())?,
+            Line::Damaged { bytes, .. } => buf.extend_from_slice(bytes),
+        }
         buf.push(b'\n');
     }
     write_atomically(&dir.join("observations.jsonl"), &buf)
 }
 
-/// Appends observations to a curve atomically, respecting `STORE_LIMIT_BYTES`.
+/// Appends observations to a curve, respecting `STORE_LIMIT_BYTES`. What is
+/// in the file already is not touched.
 pub(crate) fn append_observations(
     base: &Path,
     car: &str,
@@ -648,22 +701,41 @@ pub(crate) fn append_observations(
     if added.is_empty() {
         return Ok(());
     }
+    let _changing = changing();
     let dir = curve_dir(base, car, name);
-    let mut extra_bytes = 0u64;
+    let mut lines = Vec::new();
     for obs in added {
-        let line = serde_json::to_string(obs).map_err(|e| e.to_string())?;
-        extra_bytes = extra_bytes.saturating_add(line.len() as u64 + 1);
+        serde_json::to_writer(&mut lines, obs).map_err(|e| e.to_string())?;
+        lines.push(b'\n');
     }
     let current = car_store_bytes(base, car);
-    if current.saturating_add(extra_bytes) > STORE_LIMIT_BYTES {
+    if current.saturating_add(lines.len() as u64) > STORE_LIMIT_BYTES {
         return Err(format!(
             "Calibration storage limit ({} MiB) reached; collection paused without deleting data.",
             STORE_LIMIT_BYTES / (1024 * 1024)
         ));
     }
-    let (mut existing, _) = read_observations_from_dir(&dir, name);
-    existing.extend_from_slice(added);
-    write_observations_to_dir(&dir, &existing)
+    fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    append_lines(&dir.join("observations.jsonl"), lines).map_err(|e| e.to_string())
+}
+
+fn append_lines(path: &Path, mut lines: Vec<u8>) -> std::io::Result<()> {
+    let mut file = fs::OpenOptions::new()
+        .read(true)
+        .append(true)
+        .create(true)
+        .open(path)?;
+    // A line cut off by a crash or a full disk does not swallow the next one.
+    if file.metadata()?.len() > 0 {
+        let mut last = [0u8];
+        file.seek(SeekFrom::End(-1))?;
+        file.read_exact(&mut last)?;
+        if last != *b"\n" {
+            lines.insert(0, b'\n');
+        }
+    }
+    file.write_all(&lines)?;
+    file.sync_data()
 }
 
 /// Next sequential drive number for a curve (starts at 1).
@@ -738,20 +810,19 @@ pub(crate) fn set_observation_excluded(
     id: &str,
     excluded: bool,
 ) -> Result<bool, String> {
+    let _changing = changing();
     let dir = curve_dir(base, car, name);
-    let (mut obs, _) = read_observations_from_dir(&dir, name);
-    let mut found = false;
-    for o in &mut obs {
-        if o.id == id {
-            o.excluded = excluded;
-            found = true;
-            break;
-        }
-    }
-    if found {
-        write_observations_to_dir(&dir, &obs)?;
-    }
-    Ok(found)
+    let mut lines = read_lines(&dir)?;
+    let found = lines.iter_mut().find_map(|line| match line {
+        Line::Good(obs) if obs.id == id => Some(obs),
+        _ => None,
+    });
+    let Some(obs) = found else {
+        return Ok(false);
+    };
+    obs.excluded = excluded;
+    write_lines(&dir, &lines)?;
+    Ok(true)
 }
 
 /// Deletes one observation by stable id.
@@ -761,19 +832,21 @@ pub(crate) fn delete_observation(
     name: &str,
     id: &str,
 ) -> Result<bool, String> {
+    let _changing = changing();
     let dir = curve_dir(base, car, name);
-    let (mut obs, _) = read_observations_from_dir(&dir, name);
-    let before = obs.len();
-    obs.retain(|o| o.id != id);
-    let removed = obs.len() != before;
+    let mut lines = read_lines(&dir)?;
+    let before = lines.len();
+    lines.retain(|line| !matches!(line, Line::Good(obs) if obs.id == id));
+    let removed = lines.len() != before;
     if removed {
-        write_observations_to_dir(&dir, &obs)?;
+        write_lines(&dir, &lines)?;
     }
     Ok(removed)
 }
 
 /// Deletes all observations and raw captures of a curve, keeping its config.
 pub(crate) fn clear_observations(base: &Path, car: &str, name: &str) -> Result<(), String> {
+    let _changing = changing();
     let dir = curve_dir(base, car, name);
     let obs_path = dir.join("observations.jsonl");
     if obs_path.exists() {
@@ -907,6 +980,56 @@ mod tests {
             collect: false,
             raw_capture: false,
         }
+    }
+
+    fn anchor(x: f64) -> Observation {
+        Observation::new(
+            "anc",
+            ObservationKind::Anchor {
+                x,
+                y_obs: x,
+                sigma: 0.1,
+                x_unit: "%".into(),
+                y_unit: "%".into(),
+            },
+        )
+    }
+
+    #[test]
+    fn damaged_lines_survive_every_change() {
+        let base = temp_base("kept-lines");
+        let dir = curve_dir(&base, "van", "fuel");
+        fs::create_dir_all(&dir).unwrap();
+        // Not UTF-8, and cut off without an end of line.
+        fs::write(
+            dir.join("observations.jsonl"),
+            b"\xff{broken\n{\"id\":\"cut",
+        )
+        .unwrap();
+        let (one, two) = (anchor(1.0), anchor(2.0));
+        append_observations(&base, "van", "fuel", &[one.clone(), two.clone()]).unwrap();
+        assert!(set_observation_excluded(&base, "van", "fuel", &one.id, true).unwrap());
+        assert!(delete_observation(&base, "van", "fuel", &two.id).unwrap());
+        assert!(!delete_observation(&base, "van", "fuel", "nothing").unwrap());
+        let (left, warnings) = read_observations(&base, "van", "fuel");
+        assert_eq!(left.len(), 1);
+        assert!(left[0].excluded);
+        assert_eq!(warnings.len(), 2, "{warnings:?}");
+        let bytes = fs::read(dir.join("observations.jsonl")).unwrap();
+        assert!(bytes.starts_with(b"\xff{broken\n{\"id\":\"cut\n"));
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn observations_that_cannot_be_read_are_not_written_over() {
+        let base = temp_base("unreadable");
+        let dir = curve_dir(&base, "van", "fuel");
+        // A folder in place of the file: reading it fails on every system.
+        fs::create_dir_all(dir.join("observations.jsonl")).unwrap();
+        assert!(append_observations(&base, "van", "fuel", &[anchor(1.0)]).is_err());
+        assert!(set_observation_excluded(&base, "van", "fuel", "x", true).is_err());
+        assert_eq!(read_observations(&base, "van", "fuel").1.len(), 1);
+        let _ = fs::remove_dir_all(&base);
     }
 
     #[test]

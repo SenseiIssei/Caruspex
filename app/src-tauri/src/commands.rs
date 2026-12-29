@@ -2666,10 +2666,12 @@ pub(crate) fn calibration_live_status(
     let key = crate::calibration::store::read_curve(&base, &car_id, &curve_name)
         .0
         .and_then(|cfg| calibration_resolve_key(&state, &cfg.x));
-    state
-        .worker
-        .calibration()
-        .live_status(&base, &car_id, &curve_name, key)
+    let shared = state.worker.calibration();
+    // The sensor of the curve on the screen is read, also with collecting off.
+    if shared.watch(&car_id, &curve_name) {
+        state.worker.send(crate::worker::Job::SyncCalibration);
+    }
+    shared.live_status(&base, &car_id, &curve_name, key)
 }
 
 #[tauri::command]

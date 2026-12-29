@@ -869,19 +869,23 @@ impl Worker {
     }
 
     /// Passes live readings (using pre-INTERP raw values when available) to
-    /// the calibration collectors.
+    /// the calibration collectors. This runs with every tick of a
+    /// measurement: a car without a curve ends it at once.
     fn collect_calibration(&self, rows: &[LiveRow]) {
-        let simulated = matches!(self.route.kind.as_str(), "demo" | "replay");
-        let car = self.own.car.clone();
-        let user_pids = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
         let mut calibration = self.calibration.borrow_mut();
+        if !calibration.follows(&self.own.car) {
+            return;
+        }
         for row in rows {
+            if !calibration.uses(row.pid) {
+                continue;
+            }
             let raw = self
                 .uncalibrated
                 .get(&row.pid)
                 .copied()
                 .unwrap_or(row.value);
-            calibration.feed(row, raw, &car, simulated, &user_pids);
+            calibration.take(row, raw);
         }
     }
 
@@ -1051,7 +1055,10 @@ impl Worker {
     /// background measuring or the trip computer can opt in later.
     #[cfg(any(target_os = "android", test))]
     pub(super) fn background_service_wanted(&self) -> bool {
-        self.obd_ready && !self.truck_connected() && self.has_cal_poll()
+        self.obd_ready
+            && !self.truck_connected()
+            && self.has_cal_poll()
+            && self.calibration.borrow().collecting()
     }
 
     pub(super) fn sync_background_service(&mut self) {

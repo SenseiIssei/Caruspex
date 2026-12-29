@@ -19,6 +19,7 @@ Tout reste sur votre ordinateur :
 | Rapports de problème | seulement si un rapport doit attendre internet, ainsi que les numéros des rapports envoyés | le dossier `problem-reports` à côté du garage |
 | Valeurs en direct personnelles | seulement si vous importez une liste | `custom_pids.csv`, `kept_values.json`, à côté des réglages |
 | Rapports du premier test KKL | seulement quand vous en enregistrez un | le dossier `test-reports` dans le dossier des réglages ; le VIN et le numéro d'antidémarrage sont raccourcis, sauf si vous cochez la case |
+| Données de calibrage d'un capteur | seulement si vous ajoutez une courbe dans le garage | le dossier `calibration` à côté de `garage.json`, sans date, position ni VIN |
 
 Vous pouvez supprimer n'importe lequel de ces fichiers à tout moment. Sur le téléphone, la sauvegarde du système (Google, iCloud) peut en contenir une copie.
 

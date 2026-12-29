@@ -133,6 +133,11 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
 
   const saveDraft = async () => {
     if (!draft) return;
+    // Saving under a name that is taken would replace that curve.
+    if (creating && list?.curves.some((c) => c.config.name === draft.name.trim())) {
+      toast(tr("Es gibt schon eine Kurve mit dem Namen %1.", draft.name.trim()), "error");
+      return;
+    }
     setSaving(true);
     try {
       const saved = await call("calibration_save_curve", { carId: id, config: draft });
