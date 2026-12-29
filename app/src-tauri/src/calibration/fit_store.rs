@@ -13,8 +13,8 @@ use caruspex_analysis::curve_fit::solver::Point;
 use serde::{Deserialize, Serialize};
 
 use crate::calibration::store::{
-    CurveConfig, Observation, ObservationKind, curve_dir, folder, list_curves, read_curve,
-    read_observations,
+    CurveConfig, Observation, ObservationKind, car_folder, curve_dir, folder, list_curves,
+    read_curve, read_curve_from_dir, read_observations,
 };
 use crate::garage;
 use crate::settings::write_atomically;
@@ -386,8 +386,13 @@ pub(crate) fn is_applied_fuel_curve(garage_path: &Path, car_id: &str, curve_name
     {
         return false;
     }
+    if car_id.is_empty() {
+        return false;
+    }
     let cars = garage::load(garage_path).unwrap_or_default();
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id);
+    let car = cars
+        .iter()
+        .find(|c| c.id == car_id || (!c.vin.is_empty() && c.vin == car_id));
     is_fuel_curve(&cfg, car)
 }
 
@@ -396,8 +401,13 @@ pub(crate) fn stored_lookup_tables(
     garage_path: &Path,
     car_id: &str,
 ) -> Option<std::collections::BTreeMap<String, Vec<[f64; 2]>>> {
+    if car_id.is_empty() {
+        return None;
+    }
     let cars = garage::load(garage_path).ok()?;
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id)?;
+    let car = cars
+        .iter()
+        .find(|c| c.id == car_id || (!c.vin.is_empty() && c.vin == car_id))?;
     Some(car.lookup_tables.clone())
 }
 
@@ -483,33 +493,32 @@ fn is_fuel_curve(cfg: &CurveConfig, car: Option<&garage::GarageCar>) -> bool {
     })
 }
 
-/// The applied fuel curve of a car, if one was applied and not rolled back
-/// and its table is still in `garage.json`.
+/// The applied fuel curve of a car, if one was applied and not rolled back.
+/// Reads only the car's curve folders and `curve.json` (neither `garage.json`
+/// nor `observations.jsonl`).
 pub(crate) fn applied_fuel_curve(garage_path: &Path, car_id: &str) -> Option<AppliedFuelCurve> {
     if car_id.is_empty() {
         return None;
     }
     let base = folder(garage_path);
-    let cars = garage::load(garage_path).ok()?;
-    let car = cars.iter().find(|c| c.id == car_id || c.vin == car_id);
-    let (curves, _) = list_curves(&base, car_id);
-    let mut found: Vec<AppliedFuelCurve> = curves
-        .into_iter()
-        .filter(|c| is_fuel_curve(&c.config, car))
-        .filter(|c| {
-            curve_dir(&base, car_id, &c.config.name)
-                .join("previous_table.json")
-                .exists()
-        })
-        .filter(|c| {
-            car.and_then(|car| car.lookup_tables.get(&c.config.name))
-                .is_some_and(|t| t.len() >= 2)
-        })
-        .map(|c| AppliedFuelCurve {
-            name: c.config.name.clone(),
-            sensor: c.config.x.clone(),
-        })
-        .collect();
+    let car_dir = base.join(car_folder(car_id));
+    let entries = fs::read_dir(&car_dir).ok()?;
+    let mut found: Vec<AppliedFuelCurve> = Vec::new();
+    for entry in entries.flatten() {
+        let dir = entry.path();
+        if !dir.is_dir() || !dir.join("previous_table.json").exists() {
+            continue;
+        }
+        let (Some(cfg), _) = read_curve_from_dir(&dir) else {
+            continue;
+        };
+        if is_fuel_curve(&cfg, None) {
+            found.push(AppliedFuelCurve {
+                name: cfg.name,
+                sensor: cfg.x,
+            });
+        }
+    }
     found.sort_by_key(|c| c.name != "fuel_level");
     found.into_iter().next()
 }
@@ -1086,6 +1095,35 @@ mod tests {
         .unwrap();
         apply_proposal(&gpath, &car, "fuel_level").unwrap();
         assert!(applied_fuel_curve(&gpath, &car).is_some());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn stored_lookup_tables_ignores_empty_car_id() {
+        let dir = temp_dir("empty-car-id");
+        let gpath = dir.join("garage.json");
+        let (cars, _) = garage::parse(
+            r#"{"cars":[{"id":"NO_VIN","name":"No VIN","vin":"","lookupTables":{"fuel_level":[[0,0],[100,100]]}}]}"#,
+        );
+        garage::save(&gpath, &cars).unwrap();
+        assert!(stored_lookup_tables(&gpath, "").is_none());
+        assert!(stored_lookup_tables(&gpath, &cars[0].id).is_some());
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn applied_fuel_curve_reads_only_curve_folder_and_curve_json() {
+        let dir = temp_dir("applied-fast");
+        let gpath = dir.join("garage.json");
+        let base = folder(&gpath);
+        let car = "VAN1";
+        save_curve(&base, car, fuel_curve("fuel_level", "", "012F", "")).unwrap();
+        let cdir = curve_dir(&base, car, "fuel_level");
+        fs::write(cdir.join("previous_table.json"), "{}").unwrap();
+        // Corrupt observations.jsonl and omit garage.json entirely.
+        fs::write(cdir.join("observations.jsonl"), "not-json\n{{{{").unwrap();
+        let applied = applied_fuel_curve(&gpath, car).expect("applied without garage.json");
+        assert_eq!(applied.name, "fuel_level");
         let _ = fs::remove_dir_all(&dir);
     }
 

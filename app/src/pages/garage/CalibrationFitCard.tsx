@@ -1,6 +1,6 @@
 // Curve visualization, calculation controls, and apply/rollback actions for
 // one selected calibration curve.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   call,
   type CalibrationCurveConfig,
@@ -77,31 +77,67 @@ export function CalibrationFitCard({
   // A stand-in for 012F added or removed elsewhere changes whether an applied
   // fuel curve is used, so the state is read again when the Garage changes.
   const cars = useGarage((g) => g.cars);
+  const curveKey = `${carId}\0${curve.name}`;
+  const activeKeyRef = useRef(curveKey);
+  const seqRef = useRef(0);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    activeKeyRef.current = curveKey;
+    seqRef.current += 1;
+    setStatus(null);
+    setMethod("auto");
+    setBusy(false);
+    setError("");
+  }, [curveKey]);
+
+  const isCurrent = useCallback(
+    (key: string, seq: number) =>
+      mountedRef.current && activeKeyRef.current === key && seqRef.current === seq,
+    [],
+  );
 
   const refresh = useCallback(async () => {
+    const key = curveKey;
+    const seq = ++seqRef.current;
     try {
       const st = await call("calibration_fit_state", { carId, curveName: curve.name });
+      if (!isCurrent(key, seq)) return;
       setStatus(st);
       setError("");
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     }
-  }, [carId, curve.name]);
+  }, [carId, curve.name, curveKey, isCurrent]);
 
   useEffect(() => {
     void refresh();
   }, [refresh, observations.length, cars]);
 
   const toggleFit = async (next: boolean) => {
+    const key = curveKey;
+    const seq = ++seqRef.current;
     try {
       await call("calibration_set_fit", { carId, curveName: curve.name, fit: next });
+      if (!isCurrent(key, seq)) return;
       await refresh();
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     }
   };
 
   const calculateNow = async () => {
+    const key = curveKey;
+    const seq = ++seqRef.current;
     setBusy(true);
     setError("");
     try {
@@ -110,16 +146,19 @@ export function CalibrationFitCard({
         curveName: curve.name,
         method: method === "auto" ? null : method,
       });
+      if (!isCurrent(key, seq)) return;
       setStatus(st);
       toast(tr("Kurve berechnet"));
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
   const applyProposal = async () => {
+    const key = curveKey;
     const hadTable = Boolean(status?.activeTable && status.activeTable.length > 0);
     const body = hadTable
       ? tr("Diese Funktion ist experimentell. Die bisherige Tabelle wird als Kopie behalten, damit du jederzeit zurückgehen kannst.")
@@ -130,47 +169,60 @@ export function CalibrationFitCard({
       confirm: tr("Diese Kurve verwenden"),
       cancel: cancelText(),
     });
-    if (!ok) return;
+    if (!ok || !mountedRef.current || activeKeyRef.current !== key) return;
+    const seq = ++seqRef.current;
     setBusy(true);
     try {
       const st = await call("calibration_apply_proposal", { carId, curveName: curve.name });
+      if (!isCurrent(key, seq)) return;
       setStatus(st);
       toast(tr("Kurve übernommen"));
       // The table is written to garage.json by the backend; read it again so
       // the interface sends the new table to the worker.
       await loadGarage();
+      if (!isCurrent(key, seq)) return;
       onTableChanged?.();
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
   const discardProposal = async () => {
+    const key = curveKey;
+    const seq = ++seqRef.current;
     setBusy(true);
     try {
       const st = await call("calibration_discard_proposal", { carId, curveName: curve.name });
+      if (!isCurrent(key, seq)) return;
       setStatus(st);
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
   const rollback = async () => {
+    const key = curveKey;
+    const seq = ++seqRef.current;
     setBusy(true);
     try {
       const st = await call("calibration_rollback_table", { carId, curveName: curve.name });
+      if (!isCurrent(key, seq)) return;
       setStatus(st);
       toast(tr("Vorheriger Zustand wiederhergestellt"));
       await loadGarage();
+      if (!isCurrent(key, seq)) return;
       onTableChanged?.();
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
@@ -209,6 +261,14 @@ export function CalibrationFitCard({
         ) : null}
 
         {prop?.capacityDisagreement ? <Note tone="warn">{prop.capacityDisagreement}</Note> : null}
+
+        {prop?.warnings && prop.warnings.length > 0 ? (
+          <Note tone="warn">
+            {prop.warnings.map((w, i) => (
+              <div key={i}>{w}</div>
+            ))}
+          </Note>
+        ) : null}
 
         {status?.notInEffect ? <Note tone="warn">{notInEffectText(status.notInEffect)}</Note> : null}
 

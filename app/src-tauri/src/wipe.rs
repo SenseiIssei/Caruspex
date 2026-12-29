@@ -32,6 +32,7 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
     let settings = settings::settings_path(places.config_dir);
     let custom = custom_pids::path(places.config_dir);
     let kept = crate::worker::kept_values_path(places.config_dir);
+    let pending_cfg = places.config_dir.join("triggers-pending.json");
     let mut files = vec![
         places.garage.to_path_buf(),
         // write_atomically leaves these when it is interrupted.
@@ -46,6 +47,15 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
     files.extend(garage::damaged_copies(&custom));
     files.extend([kept.with_extension("tmp"), kept.clone()]);
     files.extend(garage::damaged_copies(&kept));
+    files.extend([pending_cfg.with_extension("tmp"), pending_cfg.clone()]);
+    files.extend(garage::damaged_copies(&pending_cfg));
+    if let Some(data_dir) = places.garage.parent()
+        && data_dir != places.config_dir
+    {
+        let pending_data = data_dir.join("triggers-pending.json");
+        files.extend([pending_data.with_extension("tmp"), pending_data.clone()]);
+        files.extend(garage::damaged_copies(&pending_data));
+    }
     let mut left: Vec<PathBuf> = files
         .into_iter()
         .filter(|path| !gone(std::fs::remove_file(path)))
@@ -179,6 +189,9 @@ mod tests {
             "kept_values.json.damaged.2",
             "kept_values.json.damaged.seen",
             "kept_values.json.damaged.tmp",
+            "triggers-pending.json",
+            "triggers-pending.tmp",
+            "triggers-pending.json.damaged",
         ] {
             write(&config.join(name));
         }
