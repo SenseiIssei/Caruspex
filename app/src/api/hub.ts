@@ -32,7 +32,10 @@ export function createEventHub(subscribe: Subscribe): EventHub {
         try {
           fn(payload);
         } catch (error) {
-          console.error(error);
+          // As if it had stopped at nobody (state/uiErrors.ts); a test has no
+          // window for that.
+          if (typeof reportError === "function") reportError(error);
+          else console.error(error);
         }
       }
     }).then(

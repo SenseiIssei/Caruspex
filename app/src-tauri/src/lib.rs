@@ -26,6 +26,7 @@ mod ios;
 mod kkl_report;
 mod knowledge;
 mod line_hold;
+mod log_file;
 mod measure;
 mod open_with;
 mod pdf;
@@ -57,8 +58,6 @@ pub mod bench {
     pub use crate::worker::{Job, Sink, Worker};
 }
 
-use std::fs::File;
-use std::io::Write;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, Mutex};
@@ -67,6 +66,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 
 use crate::cli::Cli;
+use crate::log_file::LogFile;
 use crate::measure::{Trip, TripState};
 use crate::rows::{LiveEvent, LiveRow, LogLines};
 use crate::settings::AppSettings;
@@ -80,7 +80,7 @@ pub struct AppState {
     pub user_pids: Arc<Mutex<Vec<caruspex_record::CustomPid>>>,
     pub settings: Mutex<AppSettings>,
     pub trip: Arc<TripState>,
-    pub log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
+    pub log_file: Arc<Mutex<Option<LogFile>>>,
     pub cli: Cli,
     /// Set by the first app_info: the interface is up and listening.
     pub ready: AtomicBool,
@@ -102,7 +102,7 @@ pub struct AppState {
 struct TauriSink {
     app: AppHandle,
     trip: Arc<TripState>,
-    log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
+    log_file: Arc<Mutex<Option<LogFile>>>,
     problems: Arc<problem::Problems>,
     lines: line_hold::LineHold,
 }
@@ -110,16 +110,11 @@ struct TauriSink {
 /// One line into the log file, if one is open, stamped like
 /// MainWindow::appendLog. Used for the worker's lines and for the ones the
 /// interface logs itself (the write_log command).
-pub fn write_log_line(log_file: &Mutex<Option<(PathBuf, File)>>, line: &str) {
+pub fn write_log_line(log_file: &Mutex<Option<LogFile>>, line: &str) {
     if let Ok(mut file) = log_file.lock()
-        && let Some((_, file)) = file.as_mut()
+        && let Some(file) = file.as_mut()
     {
-        let stamped = format!(
-            "{}  {line}\n",
-            jiff::ZonedDateTime::now().strftime("%H:%M:%S")
-        );
-        let _ = file.write_all(stamped.as_bytes());
-        let _ = file.flush();
+        file.write(line);
     }
 }
 

@@ -444,6 +444,8 @@ fn names_in(cars: &[crate::garage::GarageCar], last_port: &str, tried: &[String]
             names.push(way.device.clone());
             names.push(way.name.clone());
         }
+        names.extend(car.dedicated_adapters.iter().map(|a| a.device.clone()));
+        names.extend(car.fingerprint.iter().map(|f| f.ecu_serial.clone()));
     }
     // A plain port says nothing about anybody and helps to understand.
     names.retain(|n| n.trim().len() >= 3 && !plain_port(n));
@@ -692,6 +694,13 @@ mod tests {
             names_in(&[car("Omas Golf")], port, &[]),
             [port, "Omas Golf"]
         );
+        // The adapter that stays in the car, and the number of its unit.
+        let car: crate::garage::GarageCar = serde_json::from_value(json!({
+            "dedicatedAdapters": [{ "kind": "ble", "device": "Omas Stecker" }],
+            "fingerprint": { "ecuSerial": "AB12C" },
+        }))
+        .unwrap();
+        assert_eq!(names_in(&[car], "", &[]), ["Omas Stecker", "AB12C"]);
     }
 
     #[test]
