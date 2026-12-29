@@ -22,6 +22,7 @@
 #![forbid(unsafe_code)]
 
 mod args;
+mod calibrate;
 mod commands;
 mod j1939;
 mod mcp;
@@ -280,6 +281,7 @@ fn run(argv: &[String]) -> i32 {
         "j1939" => return j1939::command(&opt),
         "pack-from-recording" => return pack_from_recording(&opt),
         "read-report" => return read_report(&opt),
+        "calibrate" => return calibrate::command(&argv[2..]),
         _ => {}
     }
     const KNOWN: [&str; 15] = [
