@@ -116,6 +116,7 @@ mod tests {
             let line = String::from_utf8_lossy(data).trim().to_string();
             let answer = match line.as_str() {
                 "ATZ" | "ATI" => "ELM327 v1.5".to_string(),
+                "ATRV" => "12.4V".to_string(),
                 "ATDPN" => "4".to_string(),
                 "ATDP" => "ISO 14230-4 (KWP 5BAUD)".to_string(),
                 l if l.starts_with("AT") => "OK".to_string(),
@@ -177,6 +178,25 @@ mod tests {
         worker.handle(Job::StartLive(vec![0x2F, 0x0C]));
         worker.poll_tick();
         assert_eq!(missing(&sink), [serde_json::json!([0x2F])]);
+    }
+
+    /// Issue 485: a Renault of 2010 refuses 0142, and the start page showed
+    /// no voltage although the adapter measures one.
+    #[test]
+    fn a_car_without_its_voltage_gets_the_one_of_the_adapter() {
+        let (mut worker, sink, _) = car();
+        let told = |worker: &mut Worker, pids: Vec<i32>| {
+            worker.handle(Job::StartLive(pids));
+            sink.take();
+            worker.poll_tick();
+            worker.poll_tick();
+            Collect::named(&sink.take(), "adapter_voltage")
+        };
+        assert!(told(&mut worker, vec![0x0C, 0x05]).is_empty());
+        // Once in five seconds, not in every round.
+        let events = told(&mut worker, vec![0x0C, 0x42]);
+        assert_eq!(events.len(), 1);
+        assert_eq!(events[0]["volts"], 12.4);
     }
 
     #[test]
