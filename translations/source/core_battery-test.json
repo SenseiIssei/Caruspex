@@ -1,0 +1,352 @@
+[
+ {
+  "id": "c-battery-test-1",
+  "de": "Der Motor ist erst {} Minuten aus. Kurz nach der Fahrt zeigt die Batterie eine Oberflächenladung und liest sich zu gut. Am aussagekräftigsten ist der Wert nach einigen Stunden Standzeit.",
+  "en": "The engine has only been off for {} minutes. Shortly after driving the battery carries a surface charge and reads too good. The value means most after a few hours parked."
+ },
+ {
+  "id": "c-battery-test-2",
+  "de": "Über 12,9 V deutet auf eine Oberflächenladung kurz nach der Fahrt oder dem Laden hin. Nach einigen Stunden Standzeit noch einmal messen.",
+  "en": "Above 12.9 V points to a surface charge shortly after driving or charging. Measure again after a few hours parked."
+ },
+ {
+  "id": "c-battery-test-3",
+  "de": "Bei Kälte liegt die Ruhespannung etwas niedriger, ohne dass die Batterie schlechter ist.",
+  "en": "In the cold the resting voltage reads a little lower without the battery being worse."
+ },
+ {
+  "id": "c-battery-test-4",
+  "de": "Das entspricht grob {} % Ladung.",
+  "en": "That is roughly {}% charge."
+ },
+ {
+  "id": "c-battery-test-5",
+  "de": "Batterie voll",
+  "en": "Battery full"
+ },
+ {
+  "id": "c-battery-test-6",
+  "de": "Ruhespannung {}. Eine volle Batterie hat etwa 12,6 V (AGM etwa 12,7 V).",
+  "en": "Resting voltage {}. A full battery has about 12.6 V (AGM about 12.7 V)."
+ },
+ {
+  "id": "c-battery-test-7",
+  "de": "Batterie gut geladen",
+  "en": "Battery well charged"
+ },
+ {
+  "id": "c-battery-test-8",
+  "de": "Ruhespannung {}. Nicht ganz voll, aber im grünen Bereich.",
+  "en": "Resting voltage {}. Not quite full, but fine."
+ },
+ {
+  "id": "c-battery-test-9",
+  "de": "Batterie halb geladen",
+  "en": "Battery half charged"
+ },
+ {
+  "id": "c-battery-test-10",
+  "de": "Ruhespannung {}. Die Batterie ist nur etwa halb voll. Auf Dauer schadet das, weil sich Sulfat an den Platten festsetzt.",
+  "en": "Resting voltage {}. The battery is only about half full. In the long run that harms it, because sulphate builds up on the plates."
+ },
+ {
+  "id": "c-battery-test-11",
+  "de": "Eine längere Fahrt machen oder mit einem Ladegerät nachladen.",
+  "en": "Take a longer drive or top it up with a charger."
+ },
+ {
+  "id": "c-battery-test-12",
+  "de": "Batterie schwach",
+  "en": "Battery weak"
+ },
+ {
+  "id": "c-battery-test-13",
+  "de": "Ruhespannung {}. Unter 12,2 V ist die Batterie stark entladen oder gealtert. Bei Kälte kann das Auto damit schon schlecht anspringen.",
+  "en": "Resting voltage {}. Below 12.2 V the battery is heavily discharged or aged. In the cold the car may already struggle to start."
+ },
+ {
+  "id": "c-battery-test-14",
+  "de": "Mit einem Ladegerät voll laden und nach einem Tag erneut messen. Fällt die Spannung wieder ab, ist die Batterie verbraucht oder etwas zieht im Stand Strom.",
+  "en": "Charge it fully with a charger and measure again after a day. If the voltage drops again, the battery is worn out or something drains it while parked."
+ },
+ {
+  "id": "c-battery-test-15",
+  "de": "Ruhespannung {}. Die Batterie ist so gut wie leer. Tiefentladung schadet Bleibatterien dauerhaft.",
+  "en": "Resting voltage {}. The battery is practically empty. Deep discharge permanently harms lead-acid batteries."
+ },
+ {
+  "id": "c-battery-test-16",
+  "de": "Sofort laden. Danach prüfen lassen, ob sie die Ladung noch hält, und nach einem Stromverbraucher im Stand suchen.",
+  "en": "Charge it right away. Afterwards have it checked whether it still holds a charge, and look for something draining it while parked."
+ },
+ {
+  "id": "c-battery-test-17",
+  "de": "Gemessen wurde mit {} Werten pro Sekunde. Der Einbruch beim Anlassen dauert oft nur Sekundenbruchteile, der echte Tiefstwert kann also noch etwas niedriger liegen.",
+  "en": "Measured at {} readings per second. The dip while cranking often lasts only a fraction of a second, so the real minimum may be a little lower."
+ },
+ {
+  "id": "c-battery-test-18",
+  "de": "Bei Frost braucht der Anlasser mehr Strom, ein etwas tieferer Einbruch ist dann normal.",
+  "en": "In freezing weather the starter needs more current, so a slightly deeper dip is normal then."
+ },
+ {
+  "id": "c-battery-test-19",
+  "de": "Kein Einbruch beim Start gemessen",
+  "en": "No dip measured while cranking"
+ },
+ {
+  "id": "c-battery-test-20",
+  "de": "Der tiefste Wert ({}) liegt kaum unter der Ruhespannung. Vermutlich wurde der Startvorgang nicht erfasst.",
+  "en": "The lowest value ({}) is hardly below the resting voltage. The start was probably not captured."
+ },
+ {
+  "id": "c-battery-test-21",
+  "de": "Den Schritt wiederholen und erst nach dem Start der Messung den Schlüssel drehen.",
+  "en": "Repeat the step and only turn the key after the measurement has started."
+ },
+ {
+  "id": "c-battery-test-22",
+  "de": "Startspannung gut",
+  "en": "Cranking voltage good"
+ },
+ {
+  "id": "c-battery-test-23",
+  "de": "Beim Anlassen fiel die Spannung nur auf {}. Über 10 V hat die Batterie genug Kraft für den Anlasser.",
+  "en": "While cranking the voltage only dropped to {}. Above 10 V the battery has enough strength for the starter."
+ },
+ {
+  "id": "c-battery-test-24",
+  "de": "Startspannung knapp",
+  "en": "Cranking voltage borderline"
+ },
+ {
+  "id": "c-battery-test-25",
+  "de": "Beim Anlassen fiel die Spannung auf {}. Das reicht noch, aber unter 9,6 V wird es kritisch, vor allem im Winter.",
+  "en": "While cranking the voltage dropped to {}. That is still enough, but below 9.6 V it gets critical, especially in winter."
+ },
+ {
+  "id": "c-battery-test-26",
+  "de": "Vor dem Winter die Batterie prüfen lassen.",
+  "en": "Have the battery tested before winter."
+ },
+ {
+  "id": "c-battery-test-27",
+  "de": "Startspannung zu niedrig",
+  "en": "Cranking voltage too low"
+ },
+ {
+  "id": "c-battery-test-28",
+  "de": "Beim Anlassen fiel die Spannung auf {}. Unter 9,6 V ist meist die Batterie schwach. Ist sie voll geladen und trotzdem so tief, kann auch der Anlasser zu viel Strom ziehen oder ein Kabel schlecht Kontakt haben.",
+  "en": "While cranking the voltage dropped to {}. Below 9.6 V the battery is usually weak. If it is fully charged and still drops this low, the starter may draw too much current or a cable may have a poor contact."
+ },
+ {
+  "id": "c-battery-test-29",
+  "de": "Batterie laden und einen Belastungstest machen lassen. Polklemmen und Massekabel auf festen Sitz und Korrosion prüfen.",
+  "en": "Charge the battery and have a load test done. Check the terminals and ground cable for tightness and corrosion."
+ },
+ {
+  "id": "c-battery-test-30",
+  "de": "Batterie bricht beim Start ein",
+  "en": "Battery collapses while cranking"
+ },
+ {
+  "id": "c-battery-test-31",
+  "de": "Beim Anlassen fiel die Spannung auf {}. So tief schalten sich manche Steuergeräte schon ab, und der nächste Start kann scheitern.",
+  "en": "While cranking the voltage dropped to {}. That low, some control units already switch off, and the next start may fail."
+ },
+ {
+  "id": "c-battery-test-32",
+  "de": "Batterie bald ersetzen oder prüfen lassen, Starthilfekabel mitnehmen.",
+  "en": "Replace or test the battery soon, and carry jump leads."
+ },
+ {
+  "id": "c-battery-test-33",
+  "de": "Dieses Auto hat ein intelligentes Lademanagement (Start-Stopp, AGM- oder EFB-Batterie). Es lädt nur, wenn es nötig ist, und nutzt gern die Bremsphasen. Werte von etwa 12,5 bis 15 V sind dabei normal.",
+  "en": "This car has smart charging (start-stop, AGM or EFB battery). It only charges when needed and likes to use braking phases. Values of about 12.5 to 15 V are normal then."
+ },
+ {
+  "id": "c-battery-test-34",
+  "de": "Im Leerlauf ohne zusätzliche Verbraucher liegen {} an. Normal sind 13,8 bis 14,8 V.",
+  "en": "At idle without extra consumers there are {}. Normal is 13.8 to 14.8 V."
+ },
+ {
+  "id": "c-battery-test-35",
+  "de": "Ladespannung viel zu hoch",
+  "en": "Charging voltage far too high"
+ },
+ {
+  "id": "c-battery-test-36",
+  "de": "Über 15,5 V kocht die Batterie und Elektronik kann Schaden nehmen. Meist ist der Laderegler defekt.",
+  "en": "Above 15.5 V the battery boils and electronics can be damaged. Usually the voltage regulator has failed."
+ },
+ {
+  "id": "c-battery-test-37",
+  "de": "Bald in die Werkstatt.",
+  "en": "Have it seen by a garage soon."
+ },
+ {
+  "id": "c-battery-test-38",
+  "de": "Ladespannung hoch",
+  "en": "Charging voltage high"
+ },
+ {
+  "id": "c-battery-test-39",
+  "de": "Dauerhaft über 15 V wird die Batterie überladen.",
+  "en": "Permanently above 15 V the battery gets overcharged."
+ },
+ {
+  "id": "c-battery-test-40",
+  "de": "Nach ein paar Minuten noch einmal messen. Bleibt es so, Regler prüfen lassen.",
+  "en": "Measure again after a few minutes. If it stays like this, have the regulator checked."
+ },
+ {
+  "id": "c-battery-test-41",
+  "de": "Ladespannung am oberen Rand",
+  "en": "Charging voltage at the upper edge"
+ },
+ {
+  "id": "c-battery-test-42",
+  "de": "Kurz nach dem Start oder bei Kälte ist das normal.",
+  "en": "Shortly after starting or in the cold that is normal."
+ },
+ {
+  "id": "c-battery-test-43",
+  "de": "Lichtmaschine lädt richtig",
+  "en": "Alternator charges properly"
+ },
+ {
+  "id": "c-battery-test-44",
+  "de": "Ladespannung eher niedrig",
+  "en": "Charging voltage rather low"
+ },
+ {
+  "id": "c-battery-test-45",
+  "de": "Etwas wenig; der Test mit eingeschalteten Verbrauchern zeigt, ob die Lichtmaschine mithält.",
+  "en": "A little low; the test with consumers switched on shows whether the alternator keeps up."
+ },
+ {
+  "id": "c-battery-test-46",
+  "de": "Lademanagement pausiert vermutlich",
+  "en": "Smart charging probably paused"
+ },
+ {
+  "id": "c-battery-test-47",
+  "de": "Der nächste Schritt mit eingeschalteten Verbrauchern zeigt, ob die Lichtmaschine liefert.",
+  "en": "The next step with consumers switched on shows whether the alternator delivers."
+ },
+ {
+  "id": "c-battery-test-48",
+  "de": "Ladespannung zu niedrig",
+  "en": "Charging voltage too low"
+ },
+ {
+  "id": "c-battery-test-49",
+  "de": "Unter 13,2 V lädt die Batterie kaum.",
+  "en": "Below 13.2 V the battery barely charges."
+ },
+ {
+  "id": "c-battery-test-50",
+  "de": "Keilrippenriemen, Kabel und Lichtmaschine prüfen lassen.",
+  "en": "Have the drive belt, cables and alternator checked."
+ },
+ {
+  "id": "c-battery-test-51",
+  "de": "Lichtmaschine lädt nicht",
+  "en": "Alternator is not charging"
+ },
+ {
+  "id": "c-battery-test-52",
+  "de": "Die Spannung liegt auf Batterieniveau, die Batterie wird also leer gefahren.",
+  "en": "The voltage is at battery level, so the battery is being drained."
+ },
+ {
+  "id": "c-battery-test-53",
+  "de": "Bald prüfen lassen, sonst bleibt das Auto liegen.",
+  "en": "Have it checked soon, or the car will stop on the road."
+ },
+ {
+  "id": "c-battery-test-54",
+  "de": "Mit Licht, Gebläse und Heckscheibenheizung liegen {} an.",
+  "en": "With lights, blower and rear window heating on there are {}."
+ },
+ {
+  "id": "c-battery-test-55",
+  "de": "Das sind {} V weniger als ohne Verbraucher.",
+  "en": "That is {} V less than without consumers."
+ },
+ {
+  "id": "c-battery-test-56",
+  "de": "Lichtmaschine schafft die Last nicht",
+  "en": "Alternator cannot handle the load"
+ },
+ {
+  "id": "c-battery-test-57",
+  "de": "Die Batterie muss mitliefern und wird dabei leer.",
+  "en": "The battery has to help out and drains in the process."
+ },
+ {
+  "id": "c-battery-test-58",
+  "de": "Lichtmaschine und Keilrippenriemen bald prüfen lassen.",
+  "en": "Have the alternator and drive belt checked soon."
+ },
+ {
+  "id": "c-battery-test-59",
+  "de": "Ladespannung bricht unter Last ein",
+  "en": "Charging voltage sags under load"
+ },
+ {
+  "id": "c-battery-test-60",
+  "de": "Eine gesunde Lichtmaschine hält auch unter Last über 13,2 V.",
+  "en": "A healthy alternator stays above 13.2 V even under load."
+ },
+ {
+  "id": "c-battery-test-61",
+  "de": "Riemenspannung prüfen und die Lichtmaschine testen lassen.",
+  "en": "Check the belt tension and have the alternator tested."
+ },
+ {
+  "id": "c-battery-test-62",
+  "de": "Ladespannung sinkt unter Last spürbar",
+  "en": "Charging voltage drops noticeably under load"
+ },
+ {
+  "id": "c-battery-test-63",
+  "de": "Noch ausreichend, aber mehr als die üblichen 0,5 V Abfall.",
+  "en": "Still enough, but more than the usual 0.5 V drop."
+ },
+ {
+  "id": "c-battery-test-64",
+  "de": "Bei Gelegenheit Riemen und Lichtmaschine ansehen lassen.",
+  "en": "Have the belt and alternator looked at when convenient."
+ },
+ {
+  "id": "c-battery-test-65",
+  "de": "Lichtmaschine hält unter Last",
+  "en": "Alternator copes with the load"
+ },
+ {
+  "id": "c-battery-test-66",
+  "de": "Noch keine Messung. Bitte die Schritte des Tests durchgehen.",
+  "en": "No measurement yet. Please go through the steps of the test."
+ },
+ {
+  "id": "c-battery-test-67",
+  "de": "Batterie und Lichtmaschine sind in Ordnung.",
+  "en": "Battery and alternator are fine."
+ },
+ {
+  "id": "c-battery-test-68",
+  "de": "Ein Teil des Bordnetzes schwächelt. Details stehen bei den einzelnen Schritten.",
+  "en": "Part of the electrical system is weak. The details are with the individual steps."
+ },
+ {
+  "id": "c-battery-test-69",
+  "de": "Das Bordnetz hat ein ernstes Problem. Bitte bald darum kümmern, sonst springt das Auto womöglich nicht mehr an.",
+  "en": "The electrical system has a serious problem. Please deal with it soon, or the car may not start any more."
+ },
+ {
+  "id": "c-battery-test-70",
+  "de": "{} von 4 Schritten fehlen noch.",
+  "en": "{} of 4 steps are still missing."
+ }
+]
