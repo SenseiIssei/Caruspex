@@ -974,6 +974,8 @@ impl Worker {
 
         self.demo_vehicle = vehicle;
         self.demo_replay = replay;
+        clock.set_scheduling_log(config.log_scheduling);
+        self.demo_scheduler.attach_log(clock.schedule_log());
         self.demo_clock = Some(clock);
         self.demo_config = Some(config);
     }
@@ -1040,6 +1042,11 @@ impl Worker {
                 }
                 _ => {
                     if vc.now_ns() < target_ns {
+                        if next_ns.is_none() {
+                            vc.log_scheduling_empty(
+                                "fast forward: no scheduled events before target",
+                            );
+                        }
                         self.send_waiting();
                         let _ = vc.skip_to_ns(target_ns);
                         if let Some(veh) = &self.demo_vehicle {
@@ -1274,10 +1281,15 @@ impl Worker {
                     }
                 } else {
                     match self.next_demo_deadline_ns() {
-                        None => match rx.recv() {
-                            Ok(job) => Some(job),
-                            Err(_) => break,
-                        },
+                        None => {
+                            vc.log_scheduling_empty(
+                                "worker idle: no timers, scheduler entries, pack events, or replay events",
+                            );
+                            match rx.recv() {
+                                Ok(job) => Some(job),
+                                Err(_) => break,
+                            }
+                        }
                         Some(deadline_ns) => match rx.try_recv() {
                             Ok(job) => Some(job),
                             Err(std::sync::mpsc::TryRecvError::Disconnected) => break,

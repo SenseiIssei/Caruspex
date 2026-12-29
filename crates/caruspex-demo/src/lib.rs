@@ -86,7 +86,10 @@ pub use run_clock::{
     AppProcessing, ComputationOutcome, CostKind, CostProfile, DemoClockSnapshot, DemoRunClock,
     DemoTiming, IdleMode, Pacing, Preset, SimLatency, ms_to_ns, secs_to_ns,
 };
-pub use scheduler::{DemoScheduler, EventSource, ScheduledEvent, WorkerTimerKind};
+pub use scheduler::{
+    ClockMoveKind, DemoScheduler, EventSource, ScheduleLog, ScheduleLogEntry, ScheduledEvent,
+    WorkerTimerKind,
+};
 pub use serial_sim::{LineCounts, LineStats, LineTiming, SimulatedSerial};
 pub use service::DemoService;
 pub use session::PackSession;
@@ -462,6 +465,15 @@ impl Transport for DemoTransport {
                             | ComputationOutcome::CaughtUp { scheduled_ns }
                             | ComputationOutcome::Waiting { scheduled_ns, .. } => scheduled_ns,
                         };
+                        if vc.is_scheduling_log_enabled() {
+                            let cmd = String::from_utf8_lossy(&line);
+                            vc.log_scheduled(
+                                scheduled_ns,
+                                d.request_count(),
+                                EventSource::ScheduledDelivery,
+                                format!("adapter response ({delta_ms:.2} ms) for {cmd}"),
+                            );
+                        }
                         self.pending_delivery_ns = Some(scheduled_ns);
                         self.pending_latency_ms = delta_ms;
                     }
@@ -502,6 +514,14 @@ impl Transport for DemoTransport {
             }
             if let Some(target_ns) = delivery {
                 let _ = vc.wait_until_scheduled(target_ns);
+                if vc.is_scheduling_log_enabled() {
+                    vc.log_popped(
+                        target_ns,
+                        self.d.request_count(),
+                        EventSource::ScheduledDelivery,
+                        "adapter response delivered",
+                    );
+                }
             }
             let mut result = Vec::new();
             while let Some(chunk) = self.d.output.pop_front() {

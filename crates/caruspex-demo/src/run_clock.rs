@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 
 use crate::ClockFn;
+use crate::scheduler::{ClockMoveKind, EventSource, ScheduleLog, ScheduleLogEntry};
 
 const NS_PER_SEC: f64 = 1_000_000_000.0;
 const NS_PER_MS: f64 = 1_000_000.0;
@@ -472,6 +473,7 @@ struct ClockInner {
     in_poll_round: bool,
     pending_sim_latency: Option<(SimLatency, Option<f64>)>,
     fast_forward_saved: Option<FastForwardSaved>,
+    schedule_log: ScheduleLog,
 }
 
 impl ClockInner {
@@ -502,9 +504,29 @@ impl ClockInner {
         self.anchor_wall = wall_now;
     }
 
+    fn log_move(&self, kind: ClockMoveKind, from_ns: u64, to_ns: u64, reason: impl Into<String>) {
+        if self.schedule_log.is_enabled() {
+            self.schedule_log.record(ScheduleLogEntry::ClockMove {
+                kind,
+                from_ns,
+                to_ns,
+                reason: reason.into(),
+            });
+        }
+    }
+
     fn reanchor(&mut self, wall_now: Instant) -> Result<u64, String> {
+        let prev = self.anchor_run_ns;
         let cur = self.current_ns_at(wall_now)?;
         self.set_anchor(cur, wall_now);
+        if cur > prev {
+            self.log_move(
+                ClockMoveKind::NormalProgression,
+                prev,
+                cur,
+                "wall-clock progression",
+            );
+        }
         Ok(cur)
     }
 
@@ -585,6 +607,7 @@ impl DemoRunClock {
             in_poll_round: false,
             pending_sim_latency: None,
             fast_forward_saved: None,
+            schedule_log: ScheduleLog::new(),
         }))))
     }
 
@@ -670,6 +693,94 @@ impl DemoRunClock {
         }
     }
 
+    /// Returns the shared scheduling debug log handle.
+    pub fn schedule_log(&self) -> ScheduleLog {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .schedule_log
+            .clone()
+    }
+
+    /// Enables or disables the simulator scheduling debug log. Off by default.
+    pub fn set_scheduling_log(&self, enabled: bool) {
+        self.schedule_log().set_enabled(enabled);
+    }
+
+    pub fn is_scheduling_log_enabled(&self) -> bool {
+        self.schedule_log().is_enabled()
+    }
+
+    pub fn set_scheduling_log_stderr(&self, emit: bool) {
+        self.schedule_log().set_emit_stderr(emit);
+    }
+
+    pub fn scheduling_log(&self) -> Vec<ScheduleLogEntry> {
+        self.schedule_log().entries()
+    }
+
+    pub fn format_scheduling_log(&self) -> String {
+        self.schedule_log().format_all()
+    }
+
+    pub fn log_scheduled(
+        &self,
+        due_ns: u64,
+        order: u64,
+        source: EventSource,
+        reason: impl Into<String>,
+    ) {
+        let log = self.schedule_log();
+        if log.is_enabled() {
+            log.record(ScheduleLogEntry::Scheduled {
+                at_ns: self.now_ns(),
+                due_ns,
+                order,
+                source,
+                reason: reason.into(),
+            });
+        }
+    }
+
+    pub fn log_popped(
+        &self,
+        due_ns: u64,
+        order: u64,
+        source: EventSource,
+        reason: impl Into<String>,
+    ) {
+        let log = self.schedule_log();
+        if log.is_enabled() {
+            log.record(ScheduleLogEntry::Popped {
+                at_ns: self.now_ns(),
+                due_ns,
+                order,
+                source,
+                reason: reason.into(),
+            });
+        }
+    }
+
+    pub fn log_scheduling_empty(&self, reason: impl Into<String>) {
+        let log = self.schedule_log();
+        if log.is_enabled() {
+            log.record(ScheduleLogEntry::Empty {
+                at_ns: self.now_ns(),
+                reason: reason.into(),
+            });
+        }
+    }
+
+    pub fn log_scheduling_no_progress(&self, reason: impl Into<String>) {
+        let log = self.schedule_log();
+        if log.is_enabled() {
+            log.record(ScheduleLogEntry::NoProgress {
+                at_ns: self.now_ns(),
+                reason: reason.into(),
+            });
+        }
+    }
+
     /// Normal progression check for a given elapsed wall time (primarily for
     /// unit tests verifying anchor math and `u64::MAX` boundaries).
     pub fn advance_normal_wall(&self, elapsed_wall_ns: u128) -> Result<u64, String> {
@@ -680,8 +791,17 @@ impl DemoRunClock {
         match inner.timing.pacing {
             Pacing::Max => Err("normal progression does not apply at rate max".to_string()),
             Pacing::Rate(r) => {
-                let next = checked_add_rate_ns(inner.anchor_run_ns, elapsed_wall_ns, r)?;
+                let prev = inner.anchor_run_ns;
+                let next = checked_add_rate_ns(prev, elapsed_wall_ns, r)?;
                 inner.set_anchor(next, Instant::now());
+                if next > prev {
+                    inner.log_move(
+                        ClockMoveKind::NormalProgression,
+                        prev,
+                        next,
+                        "advance_normal_wall",
+                    );
+                }
                 Ok(next)
             }
         }
@@ -755,6 +875,19 @@ impl DemoRunClock {
         let outcome = match inner.timing.pacing {
             Pacing::Max => {
                 inner.set_anchor(hold.scheduled_ns, wall_now);
+                if hold.scheduled_ns > hold.start_run_ns {
+                    let kind = if inner.fast_forward_saved.is_some() {
+                        ClockMoveKind::FastForward
+                    } else {
+                        ClockMoveKind::RateMax
+                    };
+                    inner.log_move(
+                        kind,
+                        hold.start_run_ns,
+                        hold.scheduled_ns,
+                        "end_computation",
+                    );
+                }
                 ComputationOutcome::DeliveredMax {
                     scheduled_ns: hold.scheduled_ns,
                 }
@@ -766,6 +899,14 @@ impl DemoRunClock {
                 match checked_add_rate_ns(hold.start_run_ns, elapsed, r) {
                     Ok(brought) if brought < hold.scheduled_ns => {
                         inner.set_anchor(brought, wall_now);
+                        if brought > hold.start_run_ns {
+                            inner.log_move(
+                                ClockMoveKind::NormalProgression,
+                                hold.start_run_ns,
+                                brought,
+                                "end_computation within budget",
+                            );
+                        }
                         ComputationOutcome::Waiting {
                             current_ns: brought,
                             scheduled_ns: hold.scheduled_ns,
@@ -775,6 +916,14 @@ impl DemoRunClock {
                         // Overrun (or brought >= scheduled_ns): catch up straight
                         // to the scheduled point.
                         inner.set_anchor(hold.scheduled_ns, wall_now);
+                        if hold.scheduled_ns > hold.start_run_ns {
+                            inner.log_move(
+                                ClockMoveKind::CatchUp,
+                                hold.start_run_ns,
+                                hold.scheduled_ns,
+                                "end_computation overrun catch-up",
+                            );
+                        }
                         ComputationOutcome::CaughtUp {
                             scheduled_ns: hold.scheduled_ns,
                         }
@@ -816,11 +965,22 @@ impl DemoRunClock {
     pub fn reach_scheduled_ns(&self, target_ns: u64) -> Result<u64, String> {
         let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
+        let prev = inner.anchor_run_ns;
         let cur = inner.current_ns_at(wall_now)?;
         if target_ns < cur {
             return Err("cannot move demo clock backwards".to_string());
         }
         inner.set_anchor(target_ns, wall_now);
+        if target_ns > prev {
+            let kind = if inner.fast_forward_saved.is_some() {
+                ClockMoveKind::FastForward
+            } else if matches!(inner.timing.pacing, Pacing::Max) {
+                ClockMoveKind::RateMax
+            } else {
+                ClockMoveKind::NormalProgression
+            };
+            inner.log_move(kind, prev, target_ns, "reach_scheduled_ns");
+        }
         Ok(target_ns)
     }
 
@@ -829,11 +989,21 @@ impl DemoRunClock {
     pub fn advance_by_ns(&self, delta_ns: u64) -> Result<u64, String> {
         let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
-        let cur = inner.current_ns_at(wall_now)?;
+        let cur = inner.reanchor(wall_now)?;
         let target = cur
             .checked_add(delta_ns)
             .ok_or_else(|| "demo clock overflow".to_string())?;
         inner.set_anchor(target, wall_now);
+        if target > cur {
+            let kind = if inner.fast_forward_saved.is_some() {
+                ClockMoveKind::FastForward
+            } else if matches!(inner.timing.pacing, Pacing::Max) {
+                ClockMoveKind::RateMax
+            } else {
+                ClockMoveKind::NormalProgression
+            };
+            inner.log_move(kind, cur, target, "advance_by_ns");
+        }
         Ok(target)
     }
 
@@ -845,11 +1015,19 @@ impl DemoRunClock {
             return Ok(inner.anchor_run_ns);
         }
         let wall_now = Instant::now();
-        let cur = inner.current_ns_at(wall_now)?;
+        let cur = inner.reanchor(wall_now)?;
         if target_ns < cur {
             return Err("cannot skip demo clock backwards".to_string());
         }
         inner.set_anchor(target_ns, wall_now);
+        if target_ns > cur {
+            let kind = if inner.fast_forward_saved.is_some() {
+                ClockMoveKind::FastForward
+            } else {
+                ClockMoveKind::IdleSkip
+            };
+            inner.log_move(kind, cur, target_ns, "skip_to_ns");
+        }
         Ok(target_ns)
     }
 
@@ -857,11 +1035,14 @@ impl DemoRunClock {
     pub fn jump_ns(&self, delta_ns: u64) -> Result<u64, String> {
         let mut inner = self.0.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
-        let cur = inner.current_ns_at(wall_now)?;
+        let cur = inner.reanchor(wall_now)?;
         let target = cur
             .checked_add(delta_ns)
             .ok_or_else(|| "demo clock overflow".to_string())?;
         inner.set_anchor(target, wall_now);
+        if target > cur {
+            inner.log_move(ClockMoveKind::Jump, cur, target, "jump_ns");
+        }
         Ok(target)
     }
 
@@ -1321,5 +1502,67 @@ mod tests {
         assert_eq!(clock.now_ns(), scheduled);
         // Pending pause applied once processing finished.
         assert!(clock.is_paused());
+    }
+
+    #[test]
+    fn scheduling_log_records_every_clock_move_kind() {
+        let mut t = DemoTiming::preset(Preset::Realistic);
+        t.pacing = Pacing::Rate(1.0);
+        let clock = DemoRunClock::new(t, 0.0, 1_700_000_000).unwrap();
+        assert!(!clock.is_scheduling_log_enabled());
+        clock.set_scheduling_log_stderr(false);
+
+        clock.jump_ns(1_000_000).unwrap();
+        assert!(clock.scheduling_log().is_empty());
+
+        clock.set_scheduling_log(true);
+        clock.advance_normal_wall(5_000_000).unwrap();
+        clock.begin_computation(1_000_000).unwrap();
+        std::thread::sleep(Duration::from_millis(5));
+        let outcome = clock.end_computation().unwrap();
+        assert!(matches!(outcome, ComputationOutcome::CaughtUp { .. }));
+        let after_catch = clock.now_ns();
+        clock.skip_to_ns(after_catch + 10_000_000).unwrap();
+        let ff_target = clock.now_ns() + 20_000_000;
+        clock.begin_fast_forward(ff_target).unwrap();
+        clock.skip_to_ns(ff_target).unwrap();
+        clock.end_fast_forward().unwrap();
+        clock.jump_ns(50_000_000).unwrap();
+        let mut t_max = DemoTiming::preset(Preset::SequencingOnly);
+        t_max.pacing = Pacing::Max;
+        t_max.idle = IdleMode::Skip;
+        clock.set_timing(t_max).unwrap();
+        let before_max = clock.now_ns();
+        clock.reach_scheduled_ns(before_max + 3_000_000).unwrap();
+
+        let kinds: Vec<ClockMoveKind> = clock
+            .scheduling_log()
+            .into_iter()
+            .filter_map(|e| match e {
+                ScheduleLogEntry::ClockMove {
+                    kind,
+                    from_ns,
+                    to_ns,
+                    ..
+                } => {
+                    assert!(to_ns > from_ns);
+                    Some(kind)
+                }
+                _ => None,
+            })
+            .collect();
+        for expected in [
+            ClockMoveKind::NormalProgression,
+            ClockMoveKind::CatchUp,
+            ClockMoveKind::IdleSkip,
+            ClockMoveKind::FastForward,
+            ClockMoveKind::Jump,
+            ClockMoveKind::RateMax,
+        ] {
+            assert!(
+                kinds.contains(&expected),
+                "missing {expected:?} in {kinds:?}"
+            );
+        }
     }
 }

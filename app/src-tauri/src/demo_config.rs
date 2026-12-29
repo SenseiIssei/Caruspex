@@ -72,6 +72,7 @@ pub struct DemoStartupConfig {
     pub replay_pacing: Option<ReplayPacingChoice>,
     pub script: Option<String>,
     pub record_costs: Option<String>,
+    pub log_scheduling: bool,
     pub connect_at_start: bool,
 }
 
@@ -89,6 +90,7 @@ struct RawConfigFile {
     idle: Option<String>,
     cost_profile: Option<String>,
     record_costs: Option<String>,
+    log_scheduling: Option<bool>,
     replay_pacing: Option<String>,
     script: Option<String>,
 }
@@ -221,6 +223,7 @@ pub fn resolve(cli: &Cli) -> Result<Option<DemoStartupConfig>, String> {
         || cli.demo_idle.is_some()
         || cli.demo_cost_profile.is_some()
         || cli.demo_record_costs.is_some()
+        || cli.demo_log_scheduling
         || cli.replay_pacing.is_some()
         || cli.demo_pack.is_some();
 
@@ -435,6 +438,8 @@ pub fn resolve(cli: &Cli) -> Result<Option<DemoStartupConfig>, String> {
         .demo_record_costs
         .clone()
         .or_else(|| cfg.as_ref().and_then(|c| c.record_costs.clone()));
+    let log_scheduling =
+        cli.demo_log_scheduling || cfg.as_ref().and_then(|c| c.log_scheduling).unwrap_or(false);
 
     Ok(Some(DemoStartupConfig {
         vehicle,
@@ -443,6 +448,7 @@ pub fn resolve(cli: &Cli) -> Result<Option<DemoStartupConfig>, String> {
         replay_pacing,
         script,
         record_costs,
+        log_scheduling,
         connect_at_start,
     }))
 }
@@ -463,6 +469,7 @@ mod tests {
             &["--demo-preset", "realistic"][..],
             &["--demo-vehicle", "builtin"][..],
             &["--replay-pacing", "fast"][..],
+            &["--demo-log-scheduling"][..],
         ] {
             assert!(parse_args(args).is_err(), "expected error for {args:?}");
         }
@@ -511,7 +518,12 @@ mod tests {
         let cfg = resolve(&c).unwrap().unwrap();
         assert!(matches!(cfg.vehicle, DemoVehicleChoice::Builtin));
         assert_eq!(cfg.timing, DemoTiming::preset(Preset::Realistic));
+        assert!(!cfg.log_scheduling);
         assert!(!cfg.connect_at_start);
+
+        let c_log = parse_args(&["--demo-clock", "--demo-log-scheduling"]).unwrap();
+        let cfg_log = resolve(&c_log).unwrap().unwrap();
+        assert!(cfg_log.log_scheduling);
 
         // Override before preset still applies after preset.
         let c2 = parse_args(&[

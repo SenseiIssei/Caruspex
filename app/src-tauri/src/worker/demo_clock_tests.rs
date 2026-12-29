@@ -72,6 +72,7 @@ fn demo_worker(
         replay_pacing: None,
         script: None,
         record_costs: None,
+        log_scheduling: false,
         connect_at_start: false,
     };
     worker.install_demo_clock(clock.clone(), cfg);
