@@ -17,7 +17,7 @@
 //!
 //! The particulate filter is 82 % full and asks for a regeneration, which
 //! a health check reports as "look at it soon". With
-//! [`TruckSim::with_odometer_mismatch`] the dashboard shows 200 000 km less
+//! `TruckSim::with_odometer_mismatch` the dashboard shows 200 000 km less
 //! than engine and tachograph, as after a turned back or swapped cluster.
 //!
 //! Everything is a function of the seconds since ignition on, like the
@@ -252,6 +252,7 @@ impl TruckSim {
 
     /// The dashboard shows 200 000 km less than engine and tachograph, as
     /// after a turned back or swapped instrument cluster.
+    #[cfg(test)]
     pub(crate) fn with_odometer_mismatch(mut self) -> Self {
         self.dashboard_offset_km = -200_000.0;
         self

@@ -1,9 +1,10 @@
 //! Full pack versions of the built-in demo car and truck
 //! (`packs/demo-car.json`, `packs/demo-truck.json`), checked byte for byte
-//! against the built-in adapters: the committed golden transcripts, and
-//! differential runs of the built-in and the pack with the same options for
-//! the test-hook variants (no gearbox, refused extended session, odometer
-//! mismatch, tool on F9) and the writable service unit.
+//! against transcripts recorded from the former hard-coded built-in adapters:
+//! the committed golden transcripts, and recorded runs for the test-hook
+//! variants (no gearbox, refused extended session, odometer mismatch, tool on
+//! F9), the writable service unit and the adapter commands. Both the default
+//! demo transport and the explicitly chosen pack are checked.
 
 mod common;
 
@@ -22,24 +23,110 @@ fn builtin_pack(id: &str) -> Arc<VehiclePack> {
     Arc::new(VehiclePack::from_json(item.json).unwrap_or_else(|e| panic!("{id}: {e}")))
 }
 
-/// Runs `steps` on two rigs and asserts byte-exact equality of every answer.
+/// Test case, command or checked state, and exact response recorded from the
+/// hard-coded built-in adapter before it was removed.
+type Observation = (String, String, String);
+
+thread_local! {
+    static RECORDED: std::cell::RefCell<Option<Recorder>> = const { std::cell::RefCell::new(None) };
+}
+
+struct Recorder {
+    scope: String,
+    entries: Vec<Observation>,
+    index: usize,
+}
+
+struct RecordScope;
+
+impl RecordScope {
+    fn new(scope: &str) -> Self {
+        let entries = {
+            let path = common::golden_path("default-variants-and-adapter.json");
+            let text = std::fs::read_to_string(&path)
+                .unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display()));
+            let mut map: std::collections::BTreeMap<String, Vec<Observation>> =
+                serde_json::from_str(&text)
+                    .unwrap_or_else(|e| panic!("failed to parse {}: {e}", path.display()));
+            map.remove(scope)
+                .unwrap_or_else(|| panic!("recorded transcript {scope} is missing"))
+        };
+        RECORDED.with(|r| {
+            *r.borrow_mut() = Some(Recorder {
+                scope: scope.to_string(),
+                entries,
+                index: 0,
+            })
+        });
+        RecordScope
+    }
+}
+
+impl Drop for RecordScope {
+    fn drop(&mut self) {
+        let rec = RECORDED
+            .with(|r| r.borrow_mut().take())
+            .expect("recording scope");
+        if std::thread::panicking() {
+            return;
+        }
+        assert_eq!(
+            rec.index,
+            rec.entries.len(),
+            "{}: not every recorded observation was checked",
+            rec.scope
+        );
+    }
+}
+
+/// Checks both transports against the transcript recorded from the
+/// hard-coded built-in adapter.
+fn check_recorded(label: &str, send: &str, a: String, b: String) {
+    RECORDED.with(|r| {
+        let mut r = r.borrow_mut();
+        let rec = r.as_mut().expect("recording scope");
+        let expected = rec.entries.get(rec.index).unwrap_or_else(|| {
+            panic!("{}: no recorded observation for {label} {send}", rec.scope)
+        });
+        assert_eq!(
+            (expected.0.as_str(), expected.1.as_str()),
+            (label, send),
+            "{}: observation {} is out of order",
+            rec.scope,
+            rec.index + 1
+        );
+        assert_eq!(
+            a,
+            expected.2,
+            "{label}: observation {} differs from the recorded built-in (send='{send}')",
+            rec.index + 1
+        );
+        assert_eq!(
+            b,
+            expected.2,
+            "{label}: observation {} of the pack differs from the recorded built-in (send='{send}')",
+            rec.index + 1
+        );
+        rec.index += 1;
+    assert_eq!(
+        a, b,
+        "{label}: default and explicit pack differ (send='{send}')"
+    );
+    });
+}
+
+/// Runs two rigs and asserts byte-exact equality of every answer with the
+/// transcript recorded from the built-in adapter.
 fn assert_same_wire(
     label: &str,
     builtin: &mut GoldenRig,
     pack: &mut GoldenRig,
     steps: &[GoldenStep],
 ) {
-    for (i, step) in steps.iter().enumerate() {
+    for step in steps {
         let a = builtin.run_step(step);
         let b = pack.run_step(step);
-        assert_eq!(
-            a,
-            b,
-            "{label}: step {} differs (at_s={:?}, send='{}')\nbuilt-in: {a:?}\npack:     {b:?}",
-            i + 1,
-            step.at_s,
-            step.send
-        );
+        check_recorded(label, &step.send, a, b);
     }
 }
 
@@ -79,6 +166,7 @@ fn full_truck_pack_matches_builtin_truck_golden_transcript() {
 
 #[test]
 fn car_pack_variants_match_builtin_no_gearbox_and_refused_extended_session() {
+    let _recorded = RecordScope::new("car-variants");
     let pack = builtin_pack("demo-car");
     let mut steps = golden_steps("car-obd.json");
     steps.extend(golden_steps("car-uds.json"));
@@ -130,6 +218,7 @@ fn truck_setup() -> Vec<GoldenStep> {
 
 #[test]
 fn truck_pack_odometer_mismatch_matches_builtin() {
+    let _recorded = RecordScope::new("truck-odometer-mismatch");
     let pack = builtin_pack("demo-truck");
     let mut steps = truck_setup();
     steps.extend([
@@ -250,6 +339,7 @@ fn truck_pack_tool_on_f9_matches_builtin_truck_sim_frame_for_frame() {
 
 #[test]
 fn car_pack_service_unit_matches_builtin_service_unit() {
+    let _recorded = RecordScope::new("car-service");
     let pack = builtin_pack("demo-car");
     let troubles = [
         WriteTrouble::None,
@@ -301,20 +391,37 @@ fn car_pack_service_unit_matches_builtin_service_unit() {
             let a = builtin.demo.write(b"22FD10\r");
             let b = packed.demo.write(b"22FD10\r");
             assert!(!a && !b, "{label}: cable off on both ({a}, {b})");
+            check_recorded(
+                &label,
+                "write after cable off",
+                a.to_string(),
+                b.to_string(),
+            );
             continue;
         }
         assert_same_wire(&label, &mut builtin, &mut packed, &writes);
-        assert_eq!(
-            svc_builtin.value(),
-            svc_pack.value(),
-            "{label}: stored value"
+        check_recorded(
+            &label,
+            "stored value",
+            format!("{:?}", svc_builtin.value()),
+            format!("{:?}", svc_pack.value()),
         );
-        assert_eq!(svc_builtin.writes(), svc_pack.writes(), "{label}: writes");
+        check_recorded(
+            &label,
+            "writes",
+            format!("{:?}", svc_builtin.writes()),
+            format!("{:?}", svc_pack.writes()),
+        );
         if trouble == WriteTrouble::WritesLate {
             svc_builtin.finish_write();
             svc_pack.finish_write();
             assert_same_wire(&label, &mut builtin, &mut packed, &[cmd("22FD10")]);
-            assert_eq!(svc_builtin.value(), svc_pack.value(), "{label}: late value");
+            check_recorded(
+                &label,
+                "late value",
+                format!("{:?}", svc_builtin.value()),
+                format!("{:?}", svc_pack.value()),
+            );
         }
     }
 
@@ -350,4 +457,124 @@ fn car_pack_service_unit_matches_builtin_service_unit() {
             &steps,
         );
     }
+}
+
+#[test]
+fn default_car_adapter_commands_match_recorded_builtin() {
+    let _recorded = RecordScope::new("car-adapter-commands");
+    let pack = builtin_pack("demo-car");
+    for adapter in [
+        DemoAdapter::CloneV15,
+        DemoAdapter::GenuineV14b,
+        DemoAdapter::ObdLinkMxPlus,
+    ] {
+        let mut builtin = GoldenRig::new(30.0, |o| o.adapter = adapter);
+        let mut packed = GoldenRig::new(30.0, |o| {
+            o.adapter = adapter;
+            o.pack = Some(pack.clone());
+        });
+        let commands = [
+            "ATE0",
+            "ATBD",
+            "0100",
+            "ATBD",
+            "ATH1",
+            "ATCRA7E9",
+            "0100",
+            "0902",
+            "ATCRA7E8",
+            "0100",
+            "ATCRA700",
+            "0100",
+            "ATAR",
+            "ATCF7E9",
+            "ATCM7FF",
+            "0100",
+            "ATAR",
+            "01001",
+            "ATD1",
+            "010C",
+            "ATD0",
+            "ATS0",
+            "0902",
+            "ATS1",
+            "ATCAF0",
+            "02010C",
+            "ATBD",
+            "ATCAF1",
+            "ATSH760",
+            "0100",
+            "03",
+            "0902",
+            "2701",
+            "ATSH737",
+            "04",
+            "ATSH720",
+            "010C",
+            "ATSH744",
+            "22F187",
+            "0100",
+            "ATSH7DF",
+            "0100",
+            "ATSH18DA10F1",
+            "ATSH7DF",
+            "ATDP",
+            "ATDPN",
+            "ATRV",
+            "ATCRA7E9",
+            "ATD",
+            "0100",
+            "ATSP3",
+            "0100",
+            "ATSP4",
+            "0100",
+            "ATSP5",
+            "0100",
+            "ATSP8",
+            "0100",
+            "ATSP7",
+            "0100",
+            "ATSP6",
+            "010C",
+            "ATBD",
+            "010C0D050B0F1120",
+        ];
+        let steps: Vec<GoldenStep> = commands.iter().map(|c| cmd(c)).collect();
+        assert_same_wire(
+            &format!("adapter {adapter:?}"),
+            &mut builtin,
+            &mut packed,
+            &steps,
+        );
+    }
+}
+
+#[test]
+fn default_truck_matches_recorded_builtin_and_keeps_its_identity() {
+    let _recorded = RecordScope::new("truck-default");
+    let mut truck = GoldenRig::new(10.0, |o| {
+        o.adapter = DemoAdapter::ObdLinkStn;
+        o.vehicle = DemoVehicle::Truck;
+    });
+    let mut same = GoldenRig::new(10.0, |o| {
+        o.adapter = DemoAdapter::ObdLinkStn;
+        o.vehicle = DemoVehicle::Truck;
+    });
+    let mut steps = truck_setup();
+    steps.extend([
+        cmd("ATCP18"),
+        cmd("ATSHEAFFFA"),
+        mon("E0FE00"),
+        mon("C1FE00"),
+        cmd("ATBD"),
+        cmd("ATSHEA17FA"),
+        mon("E0FE00"),
+        mon_at(60.0, "ATMA"),
+        cmd("ATRV"),
+        cmd("ATSP6"),
+        cmd("0100"),
+    ]);
+    assert_same_wire("default truck", &mut truck, &mut same, &steps);
+    assert!(!truck.demo.is_demo_car());
+    check_recorded("default truck", "name", truck.demo.name(), same.demo.name());
 }

@@ -5,7 +5,14 @@
     "en": "Demo truck"
   },
   "protocol": "A",
+  "battery_volts": {
+    "signal": "adapter_battery",
+    "offset": -0.05
+  },
   "signals": {
+    "adapter_battery": {
+      "builtin": "battery"
+    },
     "time": {
       "builtin": "time"
     },

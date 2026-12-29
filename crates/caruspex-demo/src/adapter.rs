@@ -5,21 +5,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
 use crate::codec::*;
-use crate::service;
-use crate::sim::*;
-use crate::truck::TruckSim;
 use crate::{Chunk, DemoAdapter, DemoOptions, DemoVehicle, Output};
 
-// The engine and gearbox over OBD-II, the UDS units, the AT and ST
-// commands and the J1939 side.
+// The AT and ST commands, the vehicle pack responses and the J1939 side.
 mod at;
-mod extended;
 mod j1939;
-mod obd;
 mod pack;
-mod uds;
-
-use uds::{Bus, UdsUnit, is_uds_service, make_uds_units};
 
 // ---------------------------------------------------------------------------
 // Adapter profiles
@@ -99,48 +90,22 @@ fn profile_for(adapter: DemoAdapter) -> Profile {
 // Fictional manufacturer code "YCX", model year M (2021), plant C. Position 9
 // is the check digit after the North American rule (it comes out as 7).
 pub(crate) const VIN: &str = "YCXDE15C7MC048217";
-const ENGINE_CALIBRATION: &[u8] = b"CX5EM21A0417";
-const GEARBOX_CALIBRATION: &[u8] = b"CX6AT21B0203";
-const ENGINE_CVN: [u8; 4] = [0x5E, 0x71, 0x0C, 0x93];
-const GEARBOX_CVN: [u8; 4] = [0x2B, 0x90, 0x47, 0xD1];
-// Mode 09 ECU name: four characters acronym, a separator, then the name,
-// 20 bytes in total, padded with zero bytes.
-const ENGINE_NAME: &[u8] = b"ECM\0-EngineControl";
-const GEARBOX_NAME: &[u8] = b"TCM\0-TransmissionCtl";
-
-// Engine PIDs in mode 01, without the range PIDs 00, 20, 40 ...
-const ENGINE_PIDS: &[i32] = &[
-    0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11, 0x13, 0x14, 0x15,
-    0x1C, 0x1F, 0x21, 0x23, 0x2F, 0x30, 0x31, 0x33, 0x3C, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47,
-    0x49, 0x4A, 0x4C, 0x4D, 0x4E, 0x51, 0x5C, 0x5E, 0x61, 0x62, 0x63, 0x7F, 0xA6,
-];
-const GEARBOX_PIDS: &[i32] = &[0x01, 0xA4];
-const FREEZE_FRAME_PIDS: &[i32] = &[
-    0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0B, 0x0C, 0x0D, 0x0E, 0x0F, 0x10, 0x11,
-];
-const ENGINE_MIDS: &[i32] = &[0x01, 0x02, 0x21, 0x3C, 0x41, 0xA1, 0xA2, 0xA3, 0xA4, 0xA5];
-const ENGINE_INFO: &[i32] = &[0x02, 0x04, 0x06, 0x08, 0x0A, 0x17];
-const GEARBOX_INFO: &[i32] = &[0x04, 0x06, 0x0A];
-
-// Run time since clearing at which a monitor completes again (s).
-const HEATER_DONE: f64 = 90.0;
-const OXYGEN_DONE: f64 = 300.0;
-const CATALYST_DONE: f64 = 420.0;
-const EGR_DONE: f64 = 540.0;
-// When the faults come back after clearing (engine run time since the clear).
-const MISFIRE_BACK: f64 = 180.0;
-const LEAN_PENDING: f64 = 240.0;
-const LEAN_CONFIRMED: f64 = 600.0;
-const CATALYST_CONFIRMED: f64 = 900.0;
-const NEVER: f64 = 1e18;
-
 struct Reply {
     id: i32,
     payload: Bytes,
 }
 
+/// The CAN buses of the OBD socket. An ELM327 only reaches the high speed
+/// one; an OBDLink with the transceivers switches with STP.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Bus {
+    High,       // pins 6 and 14
+    Medium,     // pins 3 and 11, 125 kbit
+    SingleWire, // pin 1, 33.3 kbit
+}
+
 // ---------------------------------------------------------------------------
-// The adapter and the two control units
+// The adapter and the vehicle pack behind it
 // ---------------------------------------------------------------------------
 
 struct Response {
@@ -201,9 +166,6 @@ pub(crate) struct Impl {
     can_mask: i32,
     pub monitoring: bool,
     last_frame: Bytes,
-    /// The rest of a long answer with extended addressing, until the flow
-    /// control of the tester.
-    held_frames: Vec<[u8; 8]>,
     saved_byte: i32, // ATSD / ATRD, kept in RAM only
     bus: Bus,        // STN: the bus selected with STP
     stp: i32,        // STN: the STP preset, 0 while an AT protocol is set
@@ -212,21 +174,6 @@ pub(crate) struct Impl {
     // Simulated adapter time in milliseconds, as f64 bits (adapter_ms).
     pub adapter_clock: Arc<AtomicU64>,
 
-    // The control units that answer UDS, with their own fault memory.
-    uds_units: Vec<UdsUnit>,
-    // The diagnostic session of the engine (01 default, 03 extended) and
-    // the time of its last physical request, for the S3 timer.
-    engine_session: u8,
-    engine_last_request: f64,
-
-    // Fault memory state.
-    cleared: bool,
-    clear_run: f64, // engine run time at the moment of clearing
-    clear_km: f64,
-    clear_litres: f64,
-
-    // SAE J1939 (protocols A and B) and the truck behind it.
-    truck: Option<TruckSim>,
     cp: i32,        // ATCP, the top five bits of a 29 bit id
     header24: i32,  // ATSH with six digits, the lower 24 bits
     pb: (i32, i32), // ATPB: options and bit rate divisor of protocol B
@@ -234,7 +181,7 @@ pub(crate) struct Impl {
     jhf: bool,      // ATJHF: J1939 header formatting
     js: bool,       // ATJS: J1939 bytes as typed (ATJE reverses requests)
 
-    // Vehicle pack, when one is loaded instead of the built-in car.
+    // Vehicle pack behind the adapter. None only when it could not be loaded.
     pub(crate) pack: Option<crate::pack::PackRuntime>,
     pack_header: Vec<u8>,
     pack_header_set: bool,
@@ -257,9 +204,29 @@ fn pack_seed_without_environment(pack: &crate::pack::VehiclePack) -> u64 {
 impl Impl {
     pub(crate) fn new(options: DemoOptions) -> Self {
         let profile = profile_for(options.adapter);
-        let options_vehicle = options.vehicle;
-        let odometer_mismatch = options.truck_odometer_mismatch;
-        let pack_choice = options.pack.clone();
+        // Without a pack of its own, the demo runs the shipped pack of the
+        // chosen vehicle: demo-car, or demo-truck for DemoVehicle::Truck.
+        let mut default_pack_error: Option<String> = None;
+        let pack_choice = match options.pack.clone() {
+            Some(pack) => Some(pack),
+            None => {
+                let id = match options.vehicle {
+                    DemoVehicle::Truck => "demo-truck",
+                    DemoVehicle::Car => "demo-car",
+                };
+                match crate::pack::builtin_checked(id) {
+                    Some(Ok(pack)) => Some(pack),
+                    Some(Err(message)) => {
+                        default_pack_error = Some(message);
+                        None
+                    }
+                    None => {
+                        default_pack_error = Some(format!("built-in pack {id} is missing"));
+                        None
+                    }
+                }
+            }
+        };
         let seed_override = options.seed;
         let engine_start = options.engine_start_seconds;
         let session = options.session.clone();
@@ -286,27 +253,11 @@ impl Impl {
             can_mask: 0x7FF,
             monitoring: false,
             last_frame: vec![0x00; 8],
-            held_frames: Vec::new(),
             saved_byte: 0x00,
             bus: Bus::High,
             stp: 0,
             batch: false,
             adapter_clock: Arc::new(AtomicU64::new(0f64.to_bits())),
-            uds_units: make_uds_units(),
-            engine_session: 0x01,
-            engine_last_request: 0.0,
-            cleared: false,
-            clear_run: 0.0,
-            clear_km: 0.0,
-            clear_litres: 0.0,
-            truck: (options_vehicle == DemoVehicle::Truck).then(|| {
-                let truck = TruckSim::new();
-                if odometer_mismatch {
-                    truck.with_odometer_mismatch()
-                } else {
-                    truck
-                }
-            }),
             cp: 0x18,
             header24: 0xEA_FF_F9,
             pb: (0xE0, 0x04),
@@ -318,7 +269,7 @@ impl Impl {
             pack_header_set: false,
             resolved_seed: None,
             seed_error: None,
-            pack_error: None,
+            pack_error: default_pack_error,
             session,
         };
         if let Some(mut pack) = pack_choice {
@@ -391,6 +342,10 @@ impl Impl {
         pack::new_runtime(pack, seed, engine_start)
     }
 
+    pub(crate) fn pack_chosen(&self) -> bool {
+        self.options.pack.is_some()
+    }
+
     pub(crate) fn resolved_seed(&self) -> Option<u64> {
         self.resolved_seed
     }
@@ -412,13 +367,6 @@ impl Impl {
 
     pub(crate) fn cable_off(&self) -> bool {
         self.options.service.cable_off()
-    }
-
-    /// The car at the time `t`.
-    fn sample(&self, t: f64) -> Sample {
-        self.options
-            .service
-            .sample(t, self.options.engine_start_seconds)
     }
 
     pub(crate) fn line_end(&self) -> &'static str {
@@ -559,131 +507,12 @@ impl Impl {
     // ---- OBD requests ----------------------------------------------------
 
     fn obd_request(&mut self, hex: &str) -> Response {
-        if self.pack.is_some() {
-            return self.pack_obd_request(hex);
-        }
-        if self.is_truck() {
-            // The truck speaks J1939 only.
-            return Response::new(&["NO DATA"], 120.0);
-        }
-        let mut hex: String = hex.to_string();
-        let mut response = Response::empty();
-        let mut count_hint = 0;
-        if hex.len() % 2 == 1 {
-            // A trailing single digit tells the adapter how many answers to
-            // wait for (v1.3 and later), which saves the final timeout.
-            if !self.supports(V13) {
-                return self.unknown();
-            }
-            count_hint = hex_value(hex.chars().last().unwrap_or('0'));
-            if count_hint == 0 {
-                return self.unknown();
-            }
-            hex.pop();
-        }
-        let digits: Vec<char> = hex.chars().collect();
-        let mut data: Bytes = Vec::new();
-        let mut i = 0;
-        while i + 1 < digits.len() {
-            data.push((hex_value(digits[i]) * 16 + hex_value(digits[i + 1])) as u8);
-            i += 2;
-        }
-        if let Some(r) = self.extended_frame(&data) {
-            return r;
-        }
-        if !self.auto_format {
-            // Without CAN auto formatting the first byte is the PCI byte.
-            let length = data.first().map_or(0, |&b| b as usize);
-            if !(1..=7).contains(&length) || length + 1 > data.len() {
-                return Response::new(&["?"], 2.0);
-            }
-            data = data[1..1 + length].to_vec();
-        }
-        if data.is_empty() || data.len() > 7 {
+        if self.pack.is_none() {
+            // The pack could not be loaded. The caller reads the reason from
+            // pack_error(); nothing else answers in its place.
             return Response::new(&["?"], 2.0);
         }
-
-        // Protocol: the car only speaks protocol 6.
-        if !self.active {
-            if self.auto_search {
-                response.lines.push("SEARCHING...".to_string());
-                response.delay_ms += 80.0;
-            } else if self.protocol != 6 {
-                return match self.protocol {
-                    3 | 4 => Response::new(&["BUS INIT: ...ERROR"], 300.0),
-                    5 => Response::new(&["BUS INIT: ERROR"], 200.0),
-                    8 | 9 | 11 | 12 => Response::new(&["CAN ERROR"], 150.0),
-                    _ => Response::new(&["NO DATA"], 120.0),
-                };
-            }
-            self.active = true;
-        }
-
-        self.last_frame = vec![0x00; 8];
-        self.last_frame[0] = data.len() as u8;
-        self.last_frame[1..1 + data.len()].copy_from_slice(&data);
-
-        let t = self.now();
-        let functional = self.header == 0x7DF;
-        let mut replies: Vec<Reply> = Vec::new();
-        let unit = if functional {
-            None
-        } else {
-            self.uds_unit(self.header)
-        };
-        if self.bus == Bus::High
-            && self.header == service::REQUEST as i32
-            && let Some(payload) = self.options.service.answer(&data)
-        {
-            replies.push(Reply {
-                id: self.header + 8,
-                payload,
-            });
-        }
-        let uds_target =
-            unit.filter(|&index| is_uds_service(data[0] as i32) || !self.uds_units[index].obd);
-        if let Some(index) = uds_target {
-            // A physical UDS request: only the addressed unit answers.
-            let answers = self.uds_service(index, &data, t);
-            let id = self.uds_units[index].response;
-            if answers.len() > 1 {
-                response.delay_ms += 60.0; // the "pending" pause
-            }
-            for payload in answers {
-                replies.push(Reply { id, payload });
-            }
-        } else if self.bus == Bus::High {
-            // Engine and gearbox sit on the high speed CAN only.
-            if (functional || self.header == 0x7E0)
-                && let Some(payload) = self.engine(&data, !functional, t)
-            {
-                replies.push(Reply { id: 0x7E8, payload });
-            }
-            if self.options.transmission_ecu
-                && (functional || self.header == 0x7E1)
-                && let Some(payload) = self.gearbox(&data, !functional, t)
-            {
-                replies.push(Reply { id: 0x7E9, payload });
-            }
-        }
-        replies.retain(|r| self.passes_filter(r.id));
-        if count_hint > 0 && replies.len() as i32 > count_hint {
-            replies.truncate(count_hint as usize);
-        }
-
-        if replies.is_empty() {
-            response.lines.push("NO DATA".to_string());
-            response.delay_ms += 40.0;
-            return response;
-        }
-        let mut frames = 0usize;
-        for reply in &replies {
-            self.format_reply(reply, &mut response.lines);
-            frames += iso_tp_frames(&reply.payload).len();
-        }
-        // Without a count hint the adapter waits a little for further answers.
-        response.delay_ms += 6.0 + frames as f64 + if count_hint > 0 { 0.0 } else { 12.0 };
-        response
+        self.pack_obd_request(hex)
     }
 
     fn execute(&mut self, command: &str) -> Response {

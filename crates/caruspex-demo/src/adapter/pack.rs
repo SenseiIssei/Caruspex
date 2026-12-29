@@ -4,10 +4,6 @@ use super::*;
 use crate::pack::{BusReply, PackRuntime, Protocol, Source, j1850_crc, kline_checksum};
 
 impl Impl {
-    pub(super) fn pack_active(&self) -> bool {
-        self.pack.is_some()
-    }
-
     fn pack_protocol(&self) -> Protocol {
         if let Some(runtime) = &self.pack
             && let Some(opened) = runtime.opened_protocol
@@ -234,16 +230,36 @@ impl Impl {
             }
             data = data[1..1 + length].to_vec();
         }
-        if data.is_empty() {
+        if data.is_empty() || ((protocol.is_can11() || protocol.is_can29()) && data.len() > 7) {
+            // A classic CAN single frame carries at most seven data bytes.
             return Response::new(&["?"], 2.0);
         }
 
         let t = self.now();
-        let replies = if let Some(runtime) = &mut self.pack {
-            runtime.request_on_bus(protocol, active_bus.as_deref(), &header, &data, t)
-        } else {
-            Vec::new()
+        if protocol.is_can11() || protocol.is_can29() {
+            self.last_frame = vec![0x00; 8];
+            self.last_frame[0] = data.len() as u8;
+            self.last_frame[1..1 + data.len()].copy_from_slice(&data);
+        }
+        let replies = match self.pack.as_mut() {
+            Some(runtime) => {
+                runtime.request_on_bus(protocol, active_bus.as_deref(), &header, &data, t)
+            }
+            None => {
+                let error = self
+                    .pack_error
+                    .as_deref()
+                    .expect("a demo without a pack has a pack error");
+                return Response::new(&[error], 2.0);
+            }
         };
+        // ATCRA / ATCF+ATCM: only answers from matching ids are shown.
+        let mut replies = replies;
+        replies.retain(|reply| match reply.source {
+            Source::Can11(id) => self.passes_filter(i32::from(id)),
+            Source::Can29(id) => self.passes_filter(id as i32),
+            Source::Legacy(_) => true,
+        });
         let raw_pending = if let Some(runtime) = &mut self.pack {
             std::mem::take(&mut runtime.pending_raw)
         } else {

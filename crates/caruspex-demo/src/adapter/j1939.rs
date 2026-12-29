@@ -17,15 +17,11 @@ const SPAN_MS: u64 = 5000;
 
 impl Impl {
     pub(crate) fn is_truck(&self) -> bool {
-        self.truck.is_some()
+        self.options.vehicle == DemoVehicle::Truck
     }
 
     fn j1939_target_kbit(&self) -> Option<u32> {
-        if self.truck.is_some() {
-            Some(250)
-        } else {
-            self.pack.as_ref().and_then(|p| p.j1939_bitrate())
-        }
+        self.pack.as_ref().and_then(|p| p.j1939_bitrate())
     }
 
     fn has_j1939(&self) -> bool {
@@ -33,22 +29,16 @@ impl Impl {
     }
 
     fn j1939_broadcasts(&self, from_ms: u64, to_ms: u64) -> Vec<TimedFrame> {
-        if let Some(t) = &self.truck {
-            t.broadcasts(from_ms, to_ms)
-        } else if let Some(p) = &self.pack {
-            p.j1939_broadcasts(from_ms, to_ms)
-        } else {
-            Vec::new()
+        match &self.pack {
+            Some(p) => p.j1939_broadcasts(from_ms, to_ms),
+            None => Vec::new(),
         }
     }
 
     fn j1939_on_frame(&mut self, id: u32, data: &[u8], at_ms: u64) -> Vec<TimedFrame> {
-        if let Some(t) = self.truck.as_mut() {
-            t.on_frame(id, data, at_ms)
-        } else if let Some(p) = self.pack.as_mut() {
-            p.j1939_on_frame(id, data, at_ms)
-        } else {
-            Vec::new()
+        match self.pack.as_mut() {
+            Some(p) => p.j1939_on_frame(id, data, at_ms),
+            None => Vec::new(),
         }
     }
 

@@ -927,6 +927,26 @@ impl PackRuntime {
             return Vec::new();
         }
 
+        // A unit that speaks only UDS refuses the OBD services and any
+        // other service it does not know with "service not supported"
+        // (7F <service> 11) on a physical request, as the built-in demo
+        // car's UDS-only units do.
+        if physical
+            && !data.is_empty()
+            && unit.uds.is_some()
+            && unit.mode01.supported.is_empty()
+            && unit.mode09.is_none()
+            && unit.diagnostics.is_none()
+        {
+            return vec![BusReply {
+                source,
+                payload: vec![0x7F, data[0], 0x11],
+                delay_ms: delay,
+                collision,
+                raw_lines: None,
+            }];
+        }
+
         match self.standard(index, unit, data, t, physical) {
             Some(payload) => vec![BusReply {
                 source,

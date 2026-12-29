@@ -1,4 +1,4 @@
-//! Built-in demo vehicle: a simulated ELM327 with a simulated car behind it.
+//! Demo vehicle: a simulated ELM327 with a simulated car behind it.
 //!
 //! [`DemoTransport`] plugs into the ELM327 driver like a serial port or a
 //! Wi-Fi dongle, but everything happens in-process. It plays the adapter
@@ -178,7 +178,7 @@ pub struct DemoOptions {
     pub vehicle: DemoVehicle,
 
     /// The truck's dashboard shows 200 000 km less than engine and
-    /// tachograph (see [`truck::TruckSim::with_odometer_mismatch`]).
+    /// tachograph (see the `odometer_mismatch` variant of the demo truck pack).
     pub truck_odometer_mismatch: bool,
 
     /// The engine control unit refuses the extended diagnostic session
@@ -191,7 +191,8 @@ pub struct DemoOptions {
     /// after a new connection.
     pub service: DemoService,
 
-    /// A vehicle pack instead of the built-in car. `None`: built-in car.
+    /// The vehicle pack behind the adapter. `None`: the shipped pack of the chosen vehicle
+    /// (demo-car or demo-truck).
     pub pack: Option<std::sync::Arc<VehiclePack>>,
 
     /// Named pack variants to apply when loading `pack`.
@@ -296,6 +297,12 @@ impl DemoTransport {
     /// The seed resolved for this pack session, if a pack is loaded.
     pub fn resolved_seed(&self) -> Option<u64> {
         self.d.resolved_seed()
+    }
+
+    /// Whether the caller chose a vehicle pack (`DemoOptions::pack`).
+    /// Without one the demo runs the shipped pack of the demo car or truck.
+    pub fn pack_chosen(&self) -> bool {
+        self.d.pack_chosen()
     }
 
     /// Why the seed could not be resolved, when CARUSPEX_DEMO_SEED is invalid.

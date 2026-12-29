@@ -30,7 +30,7 @@ A real session can be played back in the same way, see [recordings](Reports-and-
 
 ## Vehicle packs
 
-Instead of the built-in car the demo can load a vehicle pack. That is a JSON file that describes a car: protocol, control
+The demo always runs a vehicle pack: `demo-car` for the demo car and `demo-truck` for the demo truck, unless another pack is chosen. A pack is a JSON file that describes a car: protocol, control
 units, values, VIN and faults. It is meant for people who test Caruspex or build on it.
 
 On the **Connect** page choose the demo car, then the pack in the list below it. The field **Seed** takes a number or `random`.
@@ -82,6 +82,7 @@ pack that answers like the recorded car.
 - **Per-unit UDS (`uds`) and extended addressing (`extended_address`)**: each unit can define UDS `sessions` (with `s3_seconds`,
   `p2_ms`, `p2_star_10ms`, and optional `refuse_sessions`), `dids` (with optional `session` gating, `text` shorthand, or any reply),
   `faults` or `faults_from_diagnostics` for `19 02` / `14 FF FF FF`, and `pending_first` delays for `7F <sid> 78` replies.
+  A unit with `uds` and no `mode01` supported values, `mode09` or `diagnostics` answers unknown physical requests with `7F <service> 11` (service not supported).
   `writes` lists writable DIDs (`bytes`, and `initial` as hex) that answer `22` and can be written with `2E`.
   Units with `extended_address` (`target`, `tester`, optional `pad`) answer raw `ATCAF0` extended ISO-TP frames including
   multi-frame flow control.

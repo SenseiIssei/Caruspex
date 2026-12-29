@@ -1154,7 +1154,9 @@ impl Worker {
             self.demo_session.reset();
         }
         crate::demo_choice::set_resolved(demo.resolved_seed());
-        if let Some(seed) = demo.resolved_seed() {
+        if demo.pack_chosen()
+            && let Some(seed) = demo.resolved_seed()
+        {
             eprintln!("demo pack seed {seed}");
         }
         // CARUSPEX_DEMO_UNPLUG=<seconds> pulls the demo car's cable after that
