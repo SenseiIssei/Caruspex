@@ -982,17 +982,16 @@ fn solve_integrated_rate(input: &FitInput, mixed: bool) -> Result<FitResult, Str
     }
     let cfg = solver_config_for(input)?;
     let mut solver = AdaptiveSolver::new(cfg.clone());
-    let mut last: Option<DriveFitResult> = None;
     for seg in segs {
-        last = Some(solver.add_segment_and_fit(seg));
+        solver.add_segment(seg);
     }
-    let drive_res = last.ok_or_else(|| "Solver produced no result.".to_string())?;
     if solver.segs.is_empty() {
         return Err(format!(
             "All driving readings fell outside the trusted range [{:.1}, {:.1}].",
             cfg.trusted_min, cfg.trusted_max
         ));
     }
+    let drive_res = solver.fit();
     Ok(drive_result_to_fit(
         &drive_res,
         input,
