@@ -841,6 +841,21 @@ mod tests {
     use super::*;
     use caruspex_vehicles::catalog::SocketSpot;
 
+    /// The names of the live values stand on every page; one without a text is
+    /// English there. Japanese and Russian share no name with English.
+    #[test]
+    fn every_live_value_has_a_name_in_other_languages() {
+        for language in [Language::Russian, Language::Japanese] {
+            let left: Vec<&str> = english()
+                .pids
+                .values()
+                .copied()
+                .filter(|en| translate_core_owned(language, en) == **en)
+                .collect();
+            assert!(left.is_empty(), "{language:?}: {left:?}");
+        }
+    }
+
     #[test]
     fn lookups_have_the_interface_shape() {
         let d = lookup_dtc("P0301", "");

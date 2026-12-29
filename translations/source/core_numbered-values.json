@@ -1,0 +1,157 @@
+[
+ {
+  "id": "c-numbered-values-1",
+  "de": "Lambdasonde Bank %1 Sonde %2 (vor Kat), Spannung",
+  "en": "O2 sensor bank %1 sensor %2 (before catalyst), voltage"
+ },
+ {
+  "id": "c-numbered-values-2",
+  "de": "Lambdasonde Bank %1 Sonde %2 (vor Kat), Gemischkorrektur",
+  "en": "O2 sensor bank %1 sensor %2 (before catalyst), fuel trim"
+ },
+ {
+  "id": "c-numbered-values-3",
+  "de": "Lambdasonde Bank %1 Sonde %2 (hinter Kat), Spannung",
+  "en": "O2 sensor bank %1 sensor %2 (after catalyst), voltage"
+ },
+ {
+  "id": "c-numbered-values-4",
+  "de": "Lambdasonde Bank %1 Sonde %2 (hinter Kat), Gemischkorrektur",
+  "en": "O2 sensor bank %1 sensor %2 (after catalyst), fuel trim"
+ },
+ {
+  "id": "c-numbered-values-5",
+  "de": "Lambdasonde Bank %1 Sonde %2, Spannung",
+  "en": "O2 sensor bank %1 sensor %2, voltage"
+ },
+ {
+  "id": "c-numbered-values-6",
+  "de": "Lambdasonde Bank %1 Sonde %2, Gemischkorrektur",
+  "en": "O2 sensor bank %1 sensor %2, fuel trim"
+ },
+ {
+  "id": "c-numbered-values-7",
+  "de": "Breitbandsonde Bank %1 Sonde %2 (vor Kat), Lambda",
+  "en": "Wide-band O2 sensor bank %1 sensor %2 (before catalyst), lambda"
+ },
+ {
+  "id": "c-numbered-values-8",
+  "de": "Breitbandsonde Bank %1 Sonde %2 (vor Kat), Spannung",
+  "en": "Wide-band O2 sensor bank %1 sensor %2 (before catalyst), voltage"
+ },
+ {
+  "id": "c-numbered-values-9",
+  "de": "Breitbandsonde Bank %1 Sonde %2 (vor Kat), Strom",
+  "en": "Wide-band O2 sensor bank %1 sensor %2 (before catalyst), current"
+ },
+ {
+  "id": "c-numbered-values-10",
+  "de": "Breitbandsonde Bank %1 Sonde %2 (hinter Kat), Lambda",
+  "en": "Wide-band O2 sensor bank %1 sensor %2 (after catalyst), lambda"
+ },
+ {
+  "id": "c-numbered-values-11",
+  "de": "Breitbandsonde Bank %1 Sonde %2 (hinter Kat), Spannung",
+  "en": "Wide-band O2 sensor bank %1 sensor %2 (after catalyst), voltage"
+ },
+ {
+  "id": "c-numbered-values-12",
+  "de": "Breitbandsonde Bank %1 Sonde %2 (hinter Kat), Strom",
+  "en": "Wide-band O2 sensor bank %1 sensor %2 (after catalyst), current"
+ },
+ {
+  "id": "c-numbered-values-13",
+  "de": "Breitbandsonde Bank %1 Sonde %2, Lambda",
+  "en": "Wide-band O2 sensor bank %1 sensor %2, lambda"
+ },
+ {
+  "id": "c-numbered-values-14",
+  "de": "Breitbandsonde Bank %1 Sonde %2, Spannung",
+  "en": "Wide-band O2 sensor bank %1 sensor %2, voltage"
+ },
+ {
+  "id": "c-numbered-values-15",
+  "de": "Breitbandsonde Bank %1 Sonde %2, Strom",
+  "en": "Wide-band O2 sensor bank %1 sensor %2, current"
+ },
+ {
+  "id": "c-numbered-values-16",
+  "de": "Ansauglufttemperatur Bank %1 Sensor %2",
+  "en": "Intake air temperature bank %1 sensor %2"
+ },
+ {
+  "id": "c-numbered-values-17",
+  "de": "Turbolader A, Luft vor Verdichter",
+  "en": "Turbocharger A compressor inlet temperature"
+ },
+ {
+  "id": "c-numbered-values-18",
+  "de": "Turbolader A, Luft nach Verdichter",
+  "en": "Turbocharger A compressor outlet temperature"
+ },
+ {
+  "id": "c-numbered-values-19",
+  "de": "Turbolader A, Abgas vor Turbine",
+  "en": "Turbocharger A turbine inlet temperature"
+ },
+ {
+  "id": "c-numbered-values-20",
+  "de": "Turbolader A, Abgas nach Turbine",
+  "en": "Turbocharger A turbine outlet temperature"
+ },
+ {
+  "id": "c-numbered-values-21",
+  "de": "Turbolader B, Luft vor Verdichter",
+  "en": "Turbocharger B compressor inlet temperature"
+ },
+ {
+  "id": "c-numbered-values-22",
+  "de": "Turbolader B, Luft nach Verdichter",
+  "en": "Turbocharger B compressor outlet temperature"
+ },
+ {
+  "id": "c-numbered-values-23",
+  "de": "Turbolader B, Abgas vor Turbine",
+  "en": "Turbocharger B turbine inlet temperature"
+ },
+ {
+  "id": "c-numbered-values-24",
+  "de": "Turbolader B, Abgas nach Turbine",
+  "en": "Turbocharger B turbine outlet temperature"
+ },
+ {
+  "id": "c-numbered-values-25",
+  "de": "Abgastemperatur Bank %1 Sensor %2",
+  "en": "Exhaust gas temperature bank %1 sensor %2"
+ },
+ {
+  "id": "c-numbered-values-26",
+  "de": "Partikelfilter Bank %1, Differenzdruck",
+  "en": "Particulate filter bank %1, differential pressure"
+ },
+ {
+  "id": "c-numbered-values-27",
+  "de": "Partikelfilter Bank %1, Druck davor",
+  "en": "Particulate filter bank %1, inlet pressure"
+ },
+ {
+  "id": "c-numbered-values-28",
+  "de": "Partikelfilter Bank %1, Druck danach",
+  "en": "Particulate filter bank %1, outlet pressure"
+ },
+ {
+  "id": "c-numbered-values-29",
+  "de": "Abgas-Sonderstrategie (AECD) %1, Zeit %2",
+  "en": "Emission control device (AECD) %1, timer %2"
+ },
+ {
+  "id": "c-numbered-values-30",
+  "de": "NOx Bank %1 Sensor %2",
+  "en": "NOx bank %1 sensor %2"
+ },
+ {
+  "id": "c-numbered-values-31",
+  "de": "NOx korrigiert Bank %1 Sensor %2",
+  "en": "NOx corrected bank %1 sensor %2"
+ }
+]

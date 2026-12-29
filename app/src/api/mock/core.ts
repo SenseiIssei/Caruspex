@@ -38,7 +38,14 @@ export function coreLanguage(): string {
 export function L(de: string, en: string): string {
   if (active === "de") return de;
   if (active === "en") return en;
-  return find(en) ?? en;
+  return find(en) ?? numbered(en) ?? en;
+}
+
+// Names that only differ in their numbers share one text: "bank %1 sensor %2".
+function numbered(en: string): string | null {
+  const numbers: string[] = [];
+  const text = find(en.replace(/ (\d+)(?=,| |$)/g, (_, n: string) => ` %${numbers.push(n)}`));
+  return numbers.length > 0 && text !== null ? text.replace(/%(\d)/g, (_, i) => numbers[Number(i) - 1] ?? "") : null;
 }
 
 // For lists of lines (causes, checks): the catalog holds the whole block,

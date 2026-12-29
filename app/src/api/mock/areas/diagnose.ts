@@ -18,7 +18,7 @@ import type {
 } from "../../types";
 import { rate } from "../../../lib/rating";
 import { faultLevel } from "../advice";
-import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, simulate } from "../car";
+import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, GEARBOX_CALIBRATION, GEARBOX_CVN, simulate } from "../car";
 import { L } from "../core";
 import { format, join, number, plus, same, signedNumber, text, type Phrase } from "../phrase";
 import { drivingAdvice, lookupDtc } from "../dtc";
@@ -1641,7 +1641,12 @@ async function readMonitors(): Promise<void> {
   await wait(500);
   // Mode 09: the ECU name is "ECM", a zero byte and "-EngineControl";
   // infoText drops the zero byte.
-  emit("identity", { vin: DEMO_VIN, calibration: ENGINE_CALIBRATION, checksum: ENGINE_CVN, ecuName: "ECM-EngineControl" });
+  emit("identity", {
+    vin: DEMO_VIN,
+    calibration: `${ENGINE_CALIBRATION}, ${GEARBOX_CALIBRATION}`,
+    checksum: `${ENGINE_CVN}, ${GEARBOX_CVN}`,
+    ecuName: "ECM-EngineControl",
+  });
   await wait(700);
   const rows = monitorRecords().map(toMonitorRow);
   emit("monitor_results", { rows, note: "" });
