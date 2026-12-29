@@ -1,6 +1,8 @@
 // The four value tiles of the start page.
+import { useState } from "react";
 import { StatTile } from "../../components/Tiles";
 import { localeNumber, translator } from "../../i18n";
+import { useBackendEvent } from "../../lib/hooks";
 import { amount, shownUnit, toShown, useUnits } from "../../lib/units";
 import { useLiveValues } from "../../state/liveView";
 
@@ -12,7 +14,12 @@ const TILE_PIDS = [0x42, 0x05, 0xa6, 0x2f];
 
 export function LiveTiles() {
   useUnits();
-  const [battery, coolant, odometer, fuel] = useLiveValues(TILE_PIDS);
+  const [told, coolant, odometer, fuel] = useLiveValues(TILE_PIDS);
+  // Sent while the car itself does not tell its voltage.
+  const [atSocket, setAtSocket] = useState<number>();
+  useBackendEvent("adapter_voltage", ({ volts }) => setAtSocket(volts));
+  useBackendEvent("closed", () => setAtSocket(undefined));
+  const battery = told ?? atSocket;
   return (
     <div className="dash-tiles">
       <StatTile
@@ -20,8 +27,9 @@ export function LiveTiles() {
         caption={tr("Batterie")}
         value={battery !== undefined ? localeNumber(battery, 1) : undefined}
         unit={battery !== undefined ? "V" : undefined}
-        state={battery === undefined ? undefined : battery < 11.8 ? "var(--bad)" : battery < 12.3 ? "var(--warn)" : "var(--good)"}
+        state={told === undefined ? undefined : battery! < 11.8 ? "var(--bad)" : battery! < 12.3 ? "var(--warn)" : "var(--good)"}
         scale={battery === undefined ? undefined : (battery - 10) / 5}
+        note={told === undefined && atSocket !== undefined ? tr("am Adapter gemessen") : undefined}
       />
       <StatTile
         icon="thermometer"
