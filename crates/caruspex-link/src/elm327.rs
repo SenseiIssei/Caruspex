@@ -37,6 +37,19 @@ pub enum ElmStatus {
     Negative,
 }
 
+/// Whether an adapter passes on a request for several PIDs. Some clones
+/// swallow it: nothing comes back, not even a prompt, and the next command
+/// works again (issue 463).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Groups {
+    #[default]
+    Unknown,
+    /// Something came back for one.
+    Work,
+    /// The adapter answers single requests only.
+    Swallowed,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ElmResult {
     pub status: ElmStatus,
@@ -82,7 +95,7 @@ pub enum HeaderFormat {
 
 /// Order suited to VAG: K-Line first (A2), then CAN (A4 B7).
 pub const PROTOCOL_ORDER_KLINE_FIRST: &str = "54312678";
-pub const PROTOCOL_ORDER_CAN_FIRST: &str = "67891543";
+pub const PROTOCOL_ORDER_CAN_FIRST: &str = "678915432";
 /// For a car that must never be asked over CAN: K-line and J1850 only.
 pub const PROTOCOL_ORDER_WITHOUT_CAN: &str = "54312";
 
@@ -950,6 +963,8 @@ pub struct Elm327 {
     answer_counts: Vec<AnswerCount>,
     /// See [`Elm327::tried_pids`].
     tried_pids: Vec<i32>,
+    /// See [`Elm327::groups`].
+    groups: Groups,
     /// Raised by another thread to end the exchange in flight
     /// ([`Elm327::set_interrupt`]).
     interrupt: Option<Arc<AtomicBool>>,
@@ -1060,6 +1075,7 @@ impl Elm327 {
             count_hint_misses: 0,
             answer_counts: Vec::new(),
             tried_pids: Vec::new(),
+            groups: Groups::default(),
             interrupt: None,
             hold: None,
             silent: false,
@@ -1095,6 +1111,15 @@ impl Elm327 {
 
     pub fn set_tried_pids(&mut self, pids: Vec<i32>) {
         self.tried_pids = pids;
+    }
+
+    /// What is known on this connection about requests for several PIDs.
+    pub fn groups(&self) -> Groups {
+        self.groups
+    }
+
+    pub fn set_groups(&mut self, groups: Groups) {
+        self.groups = groups;
     }
 
     /// Whether the flag of [`Elm327::set_interrupt`] is up.
@@ -2386,6 +2411,7 @@ impl Elm327 {
         self.count_hint_misses = 0;
         self.answer_counts.clear();
         self.tried_pids.clear();
+        self.groups = Groups::default();
         self.trace = ConnectTrace::default();
         // What the adapter was told before is not known until its reset.
         self.frames = Frames::Unclear;
