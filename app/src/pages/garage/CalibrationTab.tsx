@@ -26,6 +26,7 @@ import {
   PER_HOUR_TO_PER_SEC,
   type CalibrationPresetId,
 } from "./calibrationPresets";
+import { CalibrationFitCard } from "./CalibrationFitCard";
 import { cancelText } from "./shared";
 
 const tr = translator("caruspex::CalibrationTab");
@@ -985,6 +986,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
           )}
         </Card>
       ) : null}
+      {activeSummary ? <CalibrationFitCard carId={id} curve={activeSummary.config} observations={observations} /> : null}
     </div>
   );
 }

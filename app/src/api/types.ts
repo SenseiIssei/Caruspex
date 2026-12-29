@@ -1941,6 +1941,7 @@ export interface CalibrationCurveConfig {
   monotonic: "increasing" | "decreasing" | "none" | string;
   collect: boolean;
   rawCapture: boolean;
+  fit?: boolean;
 }
 
 export interface CalibrationCurveSummary {
@@ -2060,4 +2061,59 @@ export interface CalibrationLiveStatus {
 export interface CalibrationStepRecordResult {
   observation: CalibrationObservation;
   session: CalibrationStepSession;
+}
+
+export interface CalibrationCurvePoint {
+  x: number;
+  y: number;
+  sdY: number;
+  visited: boolean;
+}
+
+export interface CalibrationReliability {
+  score: number;
+  coverageFactor: number;
+  precisionFactor: number;
+  repeatFactor: number;
+  visitedFraction: number;
+  bottomGap: number;
+  topGap: number;
+  largestInteriorGap: number;
+  uncertainty: number;
+  repeatedFraction: number;
+  fillChains: number;
+}
+
+export interface CalibrationProposal {
+  methodUsed: string;
+  table: [number, number][];
+  curvePoints: CalibrationCurvePoint[];
+  reliability: CalibrationReliability;
+  estimatedCapacity?: number | null;
+  capacitySd?: number | null;
+  capacityDisagreement?: string | null;
+  chi2PerDof?: number | null;
+  rms?: number | null;
+  visited: [number, number][];
+  trustedRange?: [number, number] | null;
+  sameUnit: boolean;
+  warnings: string[];
+  observationCount: number;
+}
+
+export interface CalibrationFitStatus {
+  fit: boolean;
+  availableMethods: string[];
+  activeTable?: [number, number][] | null;
+  hasPreviousTable: boolean;
+  previousHadTable: boolean;
+  proposal?: CalibrationProposal | null;
+  lastError?: string | null;
+  /** Why an applied fuel curve is not used for the fuel level 012F. */
+  notInEffect?: CalibrationCurveNotInEffect | null;
+}
+
+export interface CalibrationCurveNotInEffect {
+  reason: "standIn" | "otherCurve" | "noTable" | "sensor" | "off" | "unavailable" | string;
+  detail: string;
 }

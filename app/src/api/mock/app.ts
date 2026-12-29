@@ -361,6 +361,98 @@ export const appHandlers: PartialHandlers = {
   calibration_step_finish: () => {
     calStepSession = null;
   },
+  calibration_set_fit: ({ carId, curveName, fit }) => {
+    const byCar = calCurves.get(carId);
+    const cur = byCar?.get(curveName);
+    if (!cur || !byCar) throw new Error(`Curve ${curveName} not found`);
+    const next = { ...cur, fit };
+    byCar.set(curveName, next);
+    return next;
+  },
+  calibration_fit_state: ({ carId, curveName }) => {
+    const cur = calCurves.get(carId)?.get(curveName);
+    return {
+      fit: Boolean(cur?.fit),
+      availableMethods: ["integrated_rate", "reference_line"],
+      activeTable: null,
+      hasPreviousTable: false,
+      previousHadTable: false,
+      proposal: null,
+      lastError: null,
+    };
+  },
+  calibration_calculate_now: ({ carId, curveName }) => {
+    const cur = calCurves.get(carId)?.get(curveName);
+    const table: [number, number][] = [[0, 0], [50, 35], [95, 95], [100, 100]];
+    return {
+      fit: Boolean(cur?.fit),
+      availableMethods: ["integrated_rate", "reference_line"],
+      activeTable: null,
+      hasPreviousTable: false,
+      previousHadTable: false,
+      proposal: {
+        methodUsed: "integrated_rate",
+        table,
+        curvePoints: [
+          { x: 0, y: 0, sdY: 0, visited: true },
+          { x: 50, y: 35, sdY: 1, visited: true },
+          { x: 95, y: 95, sdY: 0.5, visited: true },
+          { x: 100, y: 100, sdY: 0, visited: false },
+        ],
+        reliability: {
+          score: 78,
+          coverageFactor: 0.9,
+          precisionFactor: 0.9,
+          repeatFactor: 0.95,
+          visitedFraction: 0.9,
+          bottomGap: 0.02,
+          topGap: 0.02,
+          largestInteriorGap: 0.02,
+          uncertainty: 0.03,
+          repeatedFraction: 0.8,
+          fillChains: 3,
+        },
+        estimatedCapacity: 130,
+        capacitySd: 2.5,
+        capacityDisagreement: null,
+        chi2PerDof: 1.2,
+        rms: 0.8,
+        visited: [[5, 92]],
+        trustedRange: [0, 95],
+        sameUnit: true,
+        warnings: [],
+        observationCount: 12,
+      },
+      lastError: null,
+    };
+  },
+  calibration_apply_proposal: ({ carId, curveName }) => ({
+    fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
+    availableMethods: ["integrated_rate"],
+    activeTable: [[0, 0], [50, 35], [95, 95], [100, 100]],
+    hasPreviousTable: true,
+    previousHadTable: false,
+    proposal: null,
+    lastError: null,
+  }),
+  calibration_discard_proposal: ({ carId, curveName }) => ({
+    fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
+    availableMethods: ["integrated_rate"],
+    activeTable: null,
+    hasPreviousTable: false,
+    previousHadTable: false,
+    proposal: null,
+    lastError: null,
+  }),
+  calibration_rollback_table: ({ carId, curveName }) => ({
+    fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
+    availableMethods: ["integrated_rate"],
+    activeTable: null,
+    hasPreviousTable: false,
+    previousHadTable: false,
+    proposal: null,
+    lastError: null,
+  }),
   calibration_record_anchor: ({ carId, curveName, yObs }) => {
     const obs: CalibrationObservation = {
       id: "anc-" + calSeq++,
