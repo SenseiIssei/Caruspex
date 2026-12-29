@@ -161,13 +161,60 @@ struct Transfer {
 }
 
 /// The state of the truck at one moment.
-struct State {
-    running: bool,
-    speed: f64,
-    rpm: f64,
-    braking: bool,
-    gear: f64,
-    coolant: f64,
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct TruckState {
+    pub running: bool,
+    pub run_time: f64,
+    pub speed: f64,
+    pub rpm: f64,
+    pub braking: bool,
+    pub gear: f64,
+    pub coolant: f64,
+}
+
+/// Pure truck simulation state at time `t` (seconds since ignition on).
+pub(crate) fn state_at(t: f64, engine_start: f64) -> TruckState {
+    let running = t >= engine_start;
+    let run = (t - engine_start).max(0.0);
+    // Two minute cycle: stand 20 s, pull away 20 s, cruise 50 s, brake
+    // 15 s, stand 15 s.
+    let c = run % 120.0;
+    let (speed, braking) = if !running || c < 20.0 {
+        (0.0, false)
+    } else if c < 40.0 {
+        ((c - 20.0) * 4.0, false)
+    } else if c < 90.0 {
+        (80.0, false)
+    } else if c < 105.0 {
+        (80.0 - (c - 90.0) * 80.0 / 15.0, true)
+    } else {
+        (0.0, false)
+    };
+    let gear = if speed < 1.0 {
+        0.0
+    } else {
+        (1.0 + speed / 7.0).floor().min(12.0)
+    };
+    let rpm = if !running {
+        0.0
+    } else if speed < 1.0 {
+        600.0
+    } else {
+        900.0 + (speed % 7.0) * 60.0 + gear * 20.0
+    };
+    TruckState {
+        running,
+        run_time: run,
+        speed,
+        rpm,
+        braking,
+        gear,
+        coolant: if running {
+            (20.0 + run * 0.6).min(85.0)
+        } else {
+            20.0
+        },
+    }
 }
 
 pub struct TruckSim {
@@ -222,47 +269,8 @@ impl TruckSim {
         self.active
     }
 
-    fn state(&self, t: f64) -> State {
-        let running = t >= self.engine_start;
-        let run = (t - self.engine_start).max(0.0);
-        // Two minute cycle: stand 20 s, pull away 20 s, cruise 50 s, brake
-        // 15 s, stand 15 s.
-        let c = run % 120.0;
-        let (speed, braking) = if !running || c < 20.0 {
-            (0.0, false)
-        } else if c < 40.0 {
-            ((c - 20.0) * 4.0, false)
-        } else if c < 90.0 {
-            (80.0, false)
-        } else if c < 105.0 {
-            (80.0 - (c - 90.0) * 80.0 / 15.0, true)
-        } else {
-            (0.0, false)
-        };
-        let gear = if speed < 1.0 {
-            0.0
-        } else {
-            (1.0 + speed / 7.0).floor().min(12.0)
-        };
-        let rpm = if !running {
-            0.0
-        } else if speed < 1.0 {
-            600.0
-        } else {
-            900.0 + (speed % 7.0) * 60.0 + gear * 20.0
-        };
-        State {
-            running,
-            speed,
-            rpm,
-            braking,
-            gear,
-            coolant: if running {
-                (20.0 + run * 0.6).min(85.0)
-            } else {
-                20.0
-            },
-        }
+    fn state(&self, t: f64) -> TruckState {
+        state_at(t, self.engine_start)
     }
 
     /// The current data of a broadcast group of a unit.

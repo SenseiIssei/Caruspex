@@ -354,13 +354,19 @@ pub struct Event {
     pub before_s: f64,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub enum BatteryVolts {
+    Fixed(f64),
+    Signal { signal: String, offset: f64 },
+}
+
 #[derive(Clone, Debug)]
 pub struct VehiclePack {
     pub id: String,
     pub name: BTreeMap<String, String>,
     pub seed: Option<SeedChoice>,
     pub protocols: Vec<Protocol>,
-    pub battery_volts: f64,
+    pub battery_volts: BatteryVolts,
     pub vin: Option<String>,
     pub bus_init: bool,
     pub units: Vec<Unit>,

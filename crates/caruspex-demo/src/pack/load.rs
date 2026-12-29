@@ -1917,20 +1917,49 @@ const SCHEDULE_BUILTINS: &[&str] = &[
 ];
 
 const BUILTINS: &[&str] = &[
+    "phase",
+    "running",
+    "run_time",
     "rpm",
     "speed",
-    "coolant",
-    "fuel_level",
+    "distance_km",
+    "gear",
+    "gear_ratio",
     "load",
     "throttle",
-    "iat",
-    "maf",
+    "throttle_abs",
+    "throttle_rel",
+    "throttle_cmd",
+    "pedal_d",
+    "pedal_e",
     "map",
-    "oil",
-    "battery",
+    "maf",
     "fuel_rate",
+    "timing",
+    "iat",
+    "coolant",
+    "oil",
+    "cat_temp",
+    "rail",
+    "stft",
+    "ltft",
+    "o2up",
+    "o2down",
+    "lambda",
+    "fuel_status",
+    "battery",
+    "fuel_level",
+    "litres_used",
     "odometer",
-    "distance_km",
+    "torque_demand",
+    "torque_actual",
+    "truck.running",
+    "truck.run_time",
+    "truck.speed",
+    "truck.rpm",
+    "truck.braking",
+    "truck.gear",
+    "truck.coolant",
 ];
 
 const EVENT_KEYS: &[&str] = &[
@@ -3033,17 +3062,31 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     let limits = Limits {
         legacy: protocols.first().is_some_and(|pr| pr.is_legacy()),
     };
-    let battery_volts = match opt_number(map, "battery_volts", "pack", &mut p) {
-        Some(v) if (0.0..=100.0).contains(&v) => v,
-        Some(v) => {
-            p.repairable(
-                "pack.battery_volts",
-                format!("battery_volts {v} is outside 0 to 100"),
-                "use 12.6",
-            );
-            12.6
+    let battery_volts = match map.get("battery_volts") {
+        None => BatteryVolts::Fixed(12.6),
+        Some(Value::Object(bmap)) => {
+            known_keys(bmap, &["signal", "offset"], "pack.battery_volts", &mut p);
+            match req_string(bmap, "signal", "pack.battery_volts", &mut p) {
+                Some(signal) => {
+                    let offset =
+                        opt_number(bmap, "offset", "pack.battery_volts", &mut p).unwrap_or(0.0);
+                    BatteryVolts::Signal { signal, offset }
+                }
+                None => BatteryVolts::Fixed(12.6),
+            }
         }
-        None => 12.6,
+        Some(_) => match opt_number(map, "battery_volts", "pack", &mut p) {
+            Some(v) if (0.0..=100.0).contains(&v) => BatteryVolts::Fixed(v),
+            Some(v) => {
+                p.repairable(
+                    "pack.battery_volts",
+                    format!("battery_volts {v} is outside 0 to 100"),
+                    "use 12.6",
+                );
+                BatteryVolts::Fixed(12.6)
+            }
+            None => BatteryVolts::Fixed(12.6),
+        },
     };
     let vin = match map.get("vin") {
         None | Some(Value::Null) => None,
@@ -3177,6 +3220,9 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     }
 
     let mut refs = Vec::new();
+    if let BatteryVolts::Signal { signal, .. } = &battery_volts {
+        refs.push(signal.clone());
+    }
     for signal in signals.values() {
         collect_signal_refs(signal, &mut refs);
     }

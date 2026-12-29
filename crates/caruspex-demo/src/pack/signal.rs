@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::FuelScheduleRuntime;
-use crate::sim::simulate;
+use crate::sim::{FUEL_START, Phase, TANK_LITRES, simulate};
 
 pub(super) struct SignalCtx<'a> {
     pub t: f64,
@@ -38,23 +38,82 @@ fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
 }
 
 fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
+    if let Some(truck_key) = name.strip_prefix("truck.") {
+        let ts = crate::truck::state_at(t, 2.0);
+        return match truck_key {
+            "running" => {
+                if ts.running {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
+            "run_time" => ts.run_time,
+            "speed" => ts.speed,
+            "rpm" => ts.rpm,
+            "braking" => {
+                if ts.braking {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
+            "gear" => ts.gear,
+            "coolant" => ts.coolant,
+            _ => 0.0,
+        };
+    }
     let s = simulate(t, engine_start);
     let key = name.strip_prefix("drive_cycle.").unwrap_or(name);
     match key {
+        "phase" => match s.phase {
+            Phase::Off => 0.0,
+            Phase::Crank => 1.0,
+            Phase::Idle => 2.0,
+            Phase::Accelerate => 3.0,
+            Phase::Cruise => 4.0,
+            Phase::Brake => 5.0,
+        },
+        "running" => {
+            if s.run_time > 0.0 {
+                1.0
+            } else {
+                0.0
+            }
+        }
+        "run_time" => s.run_time,
         "rpm" => s.rpm,
         "speed" => s.speed,
-        "coolant" => s.coolant,
-        "fuel_level" => s.fuel_level,
-        "load" => s.load,
-        "throttle" => s.throttle_abs,
-        "iat" => s.iat,
-        "maf" => s.maf,
-        "map" => s.map,
-        "oil" => s.oil,
-        "battery" => s.battery,
-        "fuel_rate" => s.fuel_rate,
-        "odometer" => s.odometer,
         "distance_km" => s.distance_km,
+        "gear" => f64::from(s.gear),
+        "gear_ratio" => s.gear_ratio,
+        "load" => s.load,
+        "throttle" | "throttle_abs" => s.throttle_abs,
+        "throttle_rel" => s.throttle_rel,
+        "throttle_cmd" => s.throttle_cmd,
+        "pedal_d" => s.pedal_d,
+        "pedal_e" => s.pedal_e,
+        "map" => s.map,
+        "maf" => s.maf,
+        "fuel_rate" => s.fuel_rate,
+        "timing" => s.timing,
+        "iat" => s.iat,
+        "coolant" => s.coolant,
+        "oil" => s.oil,
+        "cat_temp" => s.cat_temp,
+        "rail" => s.rail,
+        "stft" => s.stft,
+        "ltft" => s.ltft,
+        "o2up" => s.o2up,
+        "o2down" => s.o2down,
+        "lambda" => s.lambda,
+        "fuel_status" => f64::from(s.fuel_status),
+        "battery" => s.battery,
+        "fuel_level" => s.fuel_level,
+        "litres_used" => ((FUEL_START - s.fuel_level) * TANK_LITRES / 100.0).max(0.0),
+        "odometer" => s.odometer,
+        "torque_demand" => s.torque_demand,
+        "torque_actual" => s.torque_actual,
         _ => 0.0,
     }
 }

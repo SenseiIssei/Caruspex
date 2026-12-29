@@ -158,6 +158,15 @@ impl PackRuntime {
         }
     }
 
+    pub(crate) fn battery_volts(&self, t: f64) -> f64 {
+        match &self.pack.battery_volts {
+            BatteryVolts::Fixed(v) => *v,
+            BatteryVolts::Signal { signal, offset } => {
+                (self.signal(signal, t) + offset).clamp(0.0, 100.0)
+            }
+        }
+    }
+
     pub fn signal(&self, name: &str, t: f64) -> f64 {
         eval_named(name, &self.ctx(t), 0)
     }

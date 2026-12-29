@@ -296,7 +296,8 @@ impl Impl {
     }
 
     pub(super) fn pack_battery(&self) -> Option<f64> {
-        self.pack.as_ref().map(|r| r.pack.battery_volts)
+        let t = self.now();
+        self.pack.as_ref().map(|r| r.battery_volts(t))
     }
 }
 
