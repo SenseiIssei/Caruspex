@@ -533,6 +533,26 @@ export function setTankLitres(id: string, litres: number | undefined): void {
   });
 }
 
+// The fuel of the engine (1 petrol, 2 diesel) and its displacement in litres,
+// for the trip computer and the statistics. Undefined removes the value, so
+// the car goes back to the usual default.
+export function setEngine(
+  id: string,
+  engine: { engineFuel?: 1 | 2; displacementLitres?: number },
+): void {
+  changeCar(id, (car) => {
+    const { engineFuel: _fuel, displacementLitres: _litres, ...rest } = car;
+    const next: GarageCar = { ...rest };
+    const fuel = "engineFuel" in engine ? engine.engineFuel : car.engineFuel;
+    const litres = "displacementLitres" in engine ? engine.displacementLitres : car.displacementLitres;
+    if (fuel === 1 || fuel === 2) next.engineFuel = fuel;
+    if (typeof litres === "number" && Number.isFinite(litres) && litres > 0 && litres <= 8) {
+      next.displacementLitres = litres;
+    }
+    return next;
+  });
+}
+
 // The model the owner picked, see modelKey() in lib/vehicleIdentity.ts.
 export function setModel(vin: string, model: string): void {
   changeCar(vin, (car) => ({ ...car, model }));
@@ -1041,6 +1061,15 @@ function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
   return { tankLitres: c.tankLitres, ...source };
 }
 
+// The engine fuel and displacement of a backup, only when they make sense.
+function engine(c: Partial<GarageCar>): Partial<GarageCar> {
+  const out: Partial<GarageCar> = {};
+  if (c.engineFuel === 1 || c.engineFuel === 2) out.engineFuel = c.engineFuel;
+  const litres = c.displacementLitres;
+  if (typeof litres === "number" && Number.isFinite(litres) && litres > 0 && litres <= 8) out.displacementLitres = litres;
+  return out;
+}
+
 // The fuel level source of a backup, without positional keys.
 function cleanFuelSource(raw: unknown): GarageFuelSource | undefined {
   if (!raw || typeof raw !== "object") return undefined;
@@ -1240,6 +1269,7 @@ export function importGarage(text: string): number {
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
         ...ownWords(c),
         ...tankSize(c),
+        ...engine(c),
         ...clearing(c.cleared),
         ...answers(c.repairs),
       };
@@ -1309,6 +1339,8 @@ export function importGarage(text: string): number {
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
     if (car.lookupTables) mine.lookupTables ??= car.lookupTables;
     if (car.fuelSource) mine.fuelSource ??= car.fuelSource;
+    if (car.engineFuel !== undefined) mine.engineFuel ??= car.engineFuel;
+    if (car.displacementLitres !== undefined) mine.displacementLitres ??= car.displacementLitres;
     if (car.dedicatedAdapters?.length) {
       const existing = mine.dedicatedAdapters ?? [];
       for (const a of car.dedicatedAdapters) {
