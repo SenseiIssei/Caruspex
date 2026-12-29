@@ -1,6 +1,6 @@
 # Essential requirements: how Caruspex meets them
 
-Status: 29 December 2026, Caruspex 0.38. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
+Status: 29 December 2026, Caruspex 0.39. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
 2024/2847) to the code and the processes of Caruspex. Caruspex is currently outside the scope of the CRA
 ([scope.md](scope.md)); the table shows what is in place and what a manufacturer would still have to add.
 Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason in
@@ -134,4 +134,6 @@ links to the private form for vulnerabilities. With 0.36: the Linux app no longe
 RUSTSEC-2026-0724. With 0.37: a Bluetooth device with an unknown name is used only after a yes
 and only when it answers like an adapter, and the log in the window and on the command line shows a shortened VIN and
 no serial numbers. With 0.38: the window says when the garage or the settings could not be saved and tries again,
-and the Android package can be rebuilt from source, byte for byte the same (the workflow "F-Droid" checks it).
+and the Android package can be rebuilt from source, byte for byte the same (the workflow "F-Droid" checks it). With 0.39: calibration data of a
+sensor are stored without date, position or VIN and go away with "Delete all data", and on Android a silent
+notification shows whenever Caruspex keeps the connection in the background.
