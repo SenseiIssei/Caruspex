@@ -252,12 +252,7 @@ pub(super) fn check_misfire(c: &mut Ctx) {
                 "cylinder {}: {}",
                 &[number(f64::from(cyl), 0), number(count, 0)],
             );
-            if !list.is_empty() {
-                list.de.push_str(", ");
-                list.en.push_str(", ");
-            }
-            list.de.push_str(&item.de);
-            list.en.push_str(&item.en);
+            list = list.join(&item, ", ");
         }
     }
     if total <= 0.0 && !failed {

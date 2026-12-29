@@ -469,10 +469,11 @@ mod tests {
 
     #[test]
     fn catalogs_are_packed() {
-        // About 11.2 MB of texts as JSON; packed, with the English texts
-        // stored once, they must stay far below (2.32 MB with Hebrew).
+        // About 11.7 MB of texts as JSON; packed, with the English texts
+        // stored once, they must stay far below (2.59 MB with the health
+        // check and battery test in every language).
         let packed = ENGLISH.bytes.len() + PACKED.iter().map(|(_, p)| p.bytes.len()).sum::<usize>();
-        assert!(packed > 100_000 && packed < 2_500_000, "{packed}");
+        assert!(packed > 100_000 && packed < 2_800_000, "{packed}");
         assert_eq!(translate_core(Language::Spanish, "unknown"), "desconocido");
         assert_ne!(
             translate_core(Language::Japanese, "unknown"),

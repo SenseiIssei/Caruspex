@@ -20,56 +20,13 @@ import type {
 } from "../../types";
 import { ENGINE_START_SECONDS, simulate } from "../car";
 import { L } from "../core";
+import { EMPTY, format, number, plus, text, type Phrase } from "../phrase";
 import packData from "../data/pid-packs.json";
 import { pidTable } from "../pids";
 import { readLive, sessionHandlers, setCustomTick, setStandInRow, startLoop, stopLiveLoop, tellStandIns } from "../session";
 import { appSeconds, busy, car, emit, link, subscribe, wait, type PartialHandlers } from "../runtime";
 
 const W = "caruspex::Worker";
-
-// --- Phrases (analysis/Common.h) ------------------------------------------------------
-
-// A text the core builds from a German and an English pattern; numbers get a
-// decimal comma in German. Other languages look the English pattern up.
-interface Phrase {
-  de: string;
-  en: string;
-}
-
-function formatNumber(value: number, decimals: number, german: boolean): string {
-  let out = value.toFixed(Math.max(0, Math.min(6, decimals)));
-  // "-0" or "-0.0" looks odd next to a measured value.
-  if (/^-[0.]*$/.test(out)) out = out.slice(1);
-  return german ? out.replace(".", ",") : out;
-}
-
-function number(value: number, decimals: number): Phrase {
-  return { de: formatNumber(value, decimals, true), en: formatNumber(value, decimals, false) };
-}
-
-function format(de: string, en: string, args: Phrase[] = []): Phrase {
-  const fill = (pattern: string, german: boolean) => {
-    let i = 0;
-    return pattern.replace(/\{\}/g, () => {
-      const arg = args[i++];
-      return arg ? (german ? arg.de : arg.en) : "";
-    });
-  };
-  return { de: fill(de, true), en: fill(en, false) };
-}
-
-const EMPTY: Phrase = { de: "", en: "" };
-
-function plus(...parts: Phrase[]): Phrase {
-  const join = (a: string, b: string) => (!a ? b : !b ? a : `${a} ${b}`);
-  return parts.reduce((acc, p) => ({ de: join(acc.de, p.de), en: join(acc.en, p.en) }), EMPTY);
-}
-
-// The text in the active language. Filled patterns are not in the core
-// catalogs, so languages other than German and English read the English.
-function text(p: Phrase): string {
-  return L(p.de, p.en);
-}
 
 // --- Trip computer (analysis/TripComputer.cpp) ---------------------------------------
 

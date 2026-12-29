@@ -20,6 +20,7 @@ import { rate } from "../../../lib/rating";
 import { faultLevel } from "../advice";
 import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, simulate } from "../car";
 import { L } from "../core";
+import { format, join, number, plus, same, signedNumber, text, type Phrase } from "../phrase";
 import { drivingAdvice, lookupDtc } from "../dtc";
 import { liveRow, SUPPORTED_PIDS } from "../pids";
 import { appSeconds, car, emit, link, log, wait, type PartialHandlers } from "../runtime";
@@ -69,49 +70,6 @@ const DEMO_BLE: BleDeviceRow[] = [
   { id: "00:1D:A5:68:98:8B", name: "OBDII", score: 4, kinds: 3, rssi: -71, profile: "" },
   { id: "F4:4E:FD:12:6B:70", name: "JBL Flip 5", score: 0, kinds: 2, rssi: 0, profile: "" },
 ];
-
-// --- Two-language phrases (core/analysis/Common.h) ------------------------------------
-
-interface Phrase {
-  de: string;
-  en: string;
-}
-
-const same = (s: string): Phrase => ({ de: s, en: s });
-const text = (p: Phrase): string => L(p.de, p.en);
-
-function fill(pattern: string, args: string[]): string {
-  let i = 0;
-  return pattern.replace(/\{\}/g, () => args[i++] ?? "");
-}
-
-// format() of Common.cpp: each "{} " takes the next argument in its language.
-function format(de: string, en: string, args: Phrase[] = []): Phrase {
-  return { de: fill(de, args.map((a) => a.de)), en: fill(en, args.map((a) => a.en)) };
-}
-
-// operator+ of Common.cpp: joins with a space, skipping empty parts.
-function plus(...parts: Phrase[]): Phrase {
-  const join = (x: string, y: string) => (!x ? y : !y ? x : `${x} ${y}`);
-  return parts.reduce((a, b) => ({ de: join(a.de, b.de), en: join(a.en, b.en) }), { de: "", en: "" });
-}
-
-function formatNumber(value: number, decimals: number, german: boolean): string {
-  let out = value.toFixed(Math.max(0, Math.min(6, decimals)));
-  // "-0" or "-0.0" looks odd next to a measured value.
-  if (/^-[0.]+$/.test(out)) out = out.slice(1);
-  return german ? out.replace(".", ",") : out;
-}
-
-function number(value: number, decimals: number): Phrase {
-  return { de: formatNumber(value, decimals, true), en: formatNumber(value, decimals, false) };
-}
-
-function signedNumber(value: number, decimals: number): Phrase {
-  const p = number(value, decimals);
-  if (Math.round(value * 10 ** decimals) > 0) return { de: `+${p.de}`, en: `+${p.en}` };
-  return p;
-}
 
 // --- Mode 06 (DemoTransport::monitorRecords, decoded like Obd2.cpp) ----------------
 
@@ -712,10 +670,7 @@ function checkReadiness(c: Ctx): void {
     );
     return;
   }
-  const list: Phrase = {
-    de: open.map((m) => MONITOR_NAMES[m].de).join(", "),
-    en: open.map((m) => MONITOR_NAMES[m].en).join(", "),
-  };
+  const list = join(open.map((m) => MONITOR_NAMES[m]), ", ");
   const title =
     open.length === 1
       ? format("1 Bereitschaftstest noch offen", "1 readiness monitor not complete")
@@ -1458,7 +1413,7 @@ function checkMisfire(c: Ctx): void {
     );
     return;
   }
-  const list: Phrase = { de: items.map((i) => i.de).join(", "), en: items.map((i) => i.en).join(", ") };
+  const list = join(items, ", ");
   const level: Level = failed || worst >= 20 ? WARNING : INFO;
   const focus =
     total >= 10 && worst >= 0.6 * total

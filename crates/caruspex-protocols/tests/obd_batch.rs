@@ -329,6 +329,47 @@ fn a_silent_adapter_costs_one_timeout_per_round_and_keeps_the_batch_memory() {
     assert_eq!(obd_sent(&script), ["010C0D05110F04"]);
 }
 
+/// Issue 463: an ELM327 v1.5 clone over Bluetooth LE. Every group got four
+/// seconds of silence, so no live value ever came.
+#[test]
+fn an_adapter_that_swallows_groups_is_asked_one_by_one() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", six_pid_car);
+    elm.set_timeout_scale(0.02);
+    script.lock().unwrap().swallows_groups = true;
+    let mut obd = Obd2::new(&mut elm);
+    clear_obd_sent(&script);
+    let single = ["010C", "010D", "0105", "0111", "010F", "0104"];
+    for _ in 0..3 {
+        clear_obd_sent(&script);
+        check_six_values(&obd.read_live_batch(&SIX, false));
+        assert_eq!(obd_sent(&script), single);
+        assert_eq!(script.lock().unwrap().count("010C0D05110F04"), 1);
+    }
+    // Not only for these PIDs, and also for the next one who asks.
+    drop(obd);
+    let mut obd = Obd2::new(&mut elm);
+    clear_obd_sent(&script);
+    obd.read_live_batch(&[0x0B, 0x0E], false);
+    assert_eq!(obd_sent(&script), ["010B", "010E"]);
+}
+
+/// Silence for the first group because the adapter as a whole was away.
+#[test]
+fn an_adapter_that_was_away_for_the_first_group_gets_groups_again() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", six_pid_car);
+    elm.set_timeout_scale(0.02);
+    let mut obd = Obd2::new(&mut elm);
+    script.lock().unwrap().silent = true;
+    assert!(obd.read_live_batch(&SIX, false).is_empty());
+    assert!(obd.read_live_batch(&SIX, false).is_empty());
+    script.lock().unwrap().silent = false;
+    clear_obd_sent(&script);
+    check_six_values(&obd.read_live_batch(&SIX, false));
+    assert_eq!(obd_sent(&script), ["010C0D05110F04"]);
+}
+
 #[test]
 fn a_silent_adapter_on_the_k_line_costs_one_timeout_per_round() {
     let _lang = german();

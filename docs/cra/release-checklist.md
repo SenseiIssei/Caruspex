@@ -1,6 +1,6 @@
 # Before and after a release
 
-Status: 29 December 2026, Caruspex 0.37. What to look at for every version, so that the statements in this folder
+Status: 29 December 2026, Caruspex 0.38. What to look at for every version, so that the statements in this folder
 stay true. The CI does most of it; this list is what remains for a person.
 
 ## Before the tag

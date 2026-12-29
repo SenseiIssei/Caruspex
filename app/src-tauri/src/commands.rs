@@ -2383,7 +2383,7 @@ mod order_tests {
 
     #[test]
     fn the_setting_becomes_a_protocol_order() {
-        assert_eq!(order_from_setting("can"), "67891543");
+        assert_eq!(order_from_setting("can"), "678915432");
         assert_eq!(order_from_setting("kline"), "54312678");
         assert_eq!(order_from_setting(""), "54312678");
         assert!(
