@@ -1,4 +1,4 @@
-<!-- en: 26a48e48 -->
+<!-- en: 6273ff93 -->
 # Voiture de démo
 
 La voiture de démo est intégrée à Caruspex. C'est un adaptateur simulé avec une voiture simulée derrière, si bien que chaque page peut être essayée sans voiture, sans adaptateur et sans internet.
@@ -27,6 +27,47 @@ La voiture est inventée. Ses défauts et ses valeurs ne disent rien d'un modèl
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | débranche le câble après ce délai, pour voir à quoi ressemble une connexion perdue |
 
 Une vraie session peut être rejouée de la même façon, voir les [enregistrements](Reports-and-recordings.md#recordings).
+
+## L'horloge de la voiture de démonstration
+
+Lancée avec `--demo-clock`, l'application fait tourner la voiture de démonstration ou un enregistrement sur une horloge
+que vous pouvez contrôler. Sans l'option, l'application fonctionne comme avant. Une instance lancée ainsi ne propose ni
+adaptateur réel ni connexion réseau.
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+Le véhicule ou l'enregistrement se choisit avec `--demo-vehicle`, `--demo`, `--demo-pack` ou `--replay`, ou dans un
+fichier de configuration de démarrage donné avec `--demo-config`. Seul celui-là est proposé sur la page **Connexion**.
+Il reste en mémoire lors de la déconnexion, donc une nouvelle connexion poursuit la même exécution à l'heure actuelle.
+
+La barre de titre affiche le temps d'exécution. Elle ouvre le panneau de contrôle du temps, qui met l'horloge en pause
+tant qu'il est ouvert. Le panneau affiche le préréglage et les réglages de temps et propose :
+
+- la vitesse : un champ numérique, les boutons 0.25, 0.5, 1, 2 et 10, et **Aussi vite que possible** ;
+- **Mettre en pause** et **Reprendre** ;
+- l'avance rapide d'un nombre de secondes ou jusqu'à un temps d'exécution, qui exécute chaque événement en chemin ;
+- le saut d'un nombre de secondes, qui avance sans exécuter les événements intermédiaires et fausse la simulation.
+
+| Option | Ce qu'elle fait |
+|---|---|
+| `--demo-rate <r>` ou `--demo-rate max` | la vitesse de départ, ou aussi vite que possible |
+| `--demo-preset <name>` | l'un de `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
+| `--demo-sim-latency none\|grouped\|per-item` | comment le simulateur horodate ses réponses |
+| `--demo-app-processing real\|encoded\|zero` | temps mesuré, fixe ou nul pour le traitement dans l'application |
+| `--demo-idle paced\|skip` | attendre le temps d'inactivité, ou passer directement à l'événement suivant |
+| `--demo-start-date <date>` | la date du temps d'exécution 0 |
+| `--demo-script <file>` | exécuter des commandes du banc de test à des temps d'exécution donnés |
+| `--demo-log-scheduling` | écrire le journal de planification du simulateur |
+| `--replay-pacing realtime\|fast` | la lecture de départ d'un enregistrement |
+
+Pendant la lecture d'un enregistrement, le même panneau affiche le numéro du passage. La lecture en temps réel se fait à
+la vitesse 1, la lecture rapide aussi vite que possible, et toute autre vitesse peut être choisie. L'enregistrement ne
+règle pas l'horloge : ses réponses sont planifiées sur le temps d'exécution, et quand un passage se termine, le suivant
+commence.
 
 ## Paquets de véhicule
 

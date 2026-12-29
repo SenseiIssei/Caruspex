@@ -1,4 +1,4 @@
-<!-- en: 26a48e48 -->
+<!-- en: 6273ff93 -->
 # Carro de demonstração
 
 O carro de demonstração vem dentro do Caruspex. É um adaptador simulado com um carro simulado por trás, para que todas as páginas
@@ -28,6 +28,46 @@ O carro é inventado. Suas falhas e valores não dizem nada sobre nenhum modelo 
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | puxa o cabo depois desse tempo, para ver como é uma conexão perdida |
 
 Uma sessão real pode ser reproduzida do mesmo jeito, veja [gravações](Reports-and-recordings.md#recordings).
+
+## O relógio do carro de demonstração
+
+Iniciada com `--demo-clock`, a aplicação executa o carro de demonstração ou uma gravação num relógio que pode
+controlar. Sem a opção, a aplicação funciona como antes. Uma instância iniciada assim não oferece adaptadores reais nem
+ligações de rede.
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+O veículo ou a gravação é escolhido com `--demo-vehicle`, `--demo`, `--demo-pack` ou `--replay`, ou num ficheiro de
+configuração de início indicado com `--demo-config`. Só esse é oferecido na página **Ligar**. Fica na memória ao
+desligar, por isso ligar de novo continua a mesma execução no tempo atual.
+
+A barra de título mostra o tempo de execução. Abre o painel de controlo do tempo, que pausa o relógio enquanto está
+aberto. O painel mostra a predefinição e as definições de tempo e oferece:
+
+- a velocidade: um campo numérico, os botões 0.25, 0.5, 1, 2 e 10, e **O mais rápido possível**;
+- **Pausar** e **Retomar**;
+- avanço rápido de um número de segundos ou até um tempo de execução, que executa cada evento pelo caminho;
+- saltar um número de segundos, que avança sem executar os eventos pelo meio e distorce a simulação.
+
+| Opção | O que faz |
+|---|---|
+| `--demo-rate <r>` ou `--demo-rate max` | a velocidade inicial, ou o mais rápido possível |
+| `--demo-preset <name>` | uma de `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
+| `--demo-sim-latency none\|grouped\|per-item` | como o simulador marca o tempo das suas respostas |
+| `--demo-app-processing real\|encoded\|zero` | tempo medido, fixo ou nenhum para o processamento na aplicação |
+| `--demo-idle paced\|skip` | esperar o tempo de inatividade, ou passar diretamente ao evento seguinte |
+| `--demo-start-date <date>` | a data do tempo de execução 0 |
+| `--demo-script <file>` | executar comandos do ambiente de teste em tempos de execução dados |
+| `--demo-log-scheduling` | escrever o registo de agendamento do simulador |
+| `--replay-pacing realtime\|fast` | a reprodução inicial de uma gravação |
+
+Durante a reprodução de uma gravação, o mesmo painel mostra o número da passagem. A reprodução em tempo real corre à
+velocidade 1, a rápida o mais rápido possível, e pode escolher-se qualquer outra velocidade. A gravação não define o
+relógio: as suas respostas são agendadas no tempo de execução, e quando uma passagem termina começa a seguinte.
 
 ## Pacotes de veículo
 

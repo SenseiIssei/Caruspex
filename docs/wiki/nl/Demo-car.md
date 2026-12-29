@@ -1,4 +1,4 @@
-<!-- en: 26a48e48 -->
+<!-- en: 6273ff93 -->
 # Demo-auto
 
 De demo-auto zit in Caruspex ingebouwd. Het is een gesimuleerde adapter met een gesimuleerde auto erachter, zodat je elke
@@ -30,6 +30,46 @@ De auto is verzonnen. Zijn fouten en waarden zeggen niets over een echt model.
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | trekt na die tijd de kabel eruit, om te zien hoe een verbroken verbinding eruitziet |
 
 Een echte sessie kun je op dezelfde manier afspelen, zie [opnames](Reports-and-recordings.md#recordings).
+
+## De klok van de demo-auto
+
+Gestart met `--demo-clock` laat de app de demo-auto of een opname lopen op één klok die je kunt besturen. Zonder de
+optie werkt de app zoals voorheen. Een zo gestarte instantie biedt geen echte adapters en geen netwerkverbindingen.
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+Het voertuig of de opname wordt gekozen met `--demo-vehicle`, `--demo`, `--demo-pack` of `--replay`, of in een
+startconfiguratiebestand dat met `--demo-config` wordt opgegeven. Alleen dat ene wordt op de pagina **Verbinden**
+aangeboden. Het blijft bij het verbreken in het geheugen, zodat opnieuw verbinden dezelfde run op de huidige tijd
+voortzet.
+
+De titelbalk toont de looptijd. Hij opent het tijdbedieningspaneel, dat de klok pauzeert zolang het open is. Het paneel
+toont de voorinstelling en de tijdinstellingen en biedt:
+
+- het tempo: een getalveld, de knoppen 0.25, 0.5, 1, 2 en 10, en **Zo snel mogelijk**;
+- **Pauzeren** en **Hervatten**;
+- vooruitspoelen met een aantal seconden of tot een looptijd, waarbij elke gebeurtenis onderweg wordt uitgevoerd;
+- springen met een aantal seconden, dat vooruitgaat zonder de gebeurtenissen ertussen uit te voeren en de simulatie vervormt.
+
+| Optie | Wat hij doet |
+|---|---|
+| `--demo-rate <r>` of `--demo-rate max` | het begintempo, of zo snel mogelijk |
+| `--demo-preset <name>` | een van `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
+| `--demo-sim-latency none\|grouped\|per-item` | hoe de simulator zijn antwoorden van tijdstempels voorziet |
+| `--demo-app-processing real\|encoded\|zero` | gemeten, vaste of geen tijd voor verwerking in de app |
+| `--demo-idle paced\|skip` | inactieve tijd afwachten, of direct naar de volgende gebeurtenis gaan |
+| `--demo-start-date <date>` | de kalenderdatum van looptijd 0 |
+| `--demo-script <file>` | opdrachten van de testomgeving op gegeven looptijden uitvoeren |
+| `--demo-log-scheduling` | het planningslogboek van de simulator schrijven |
+| `--replay-pacing realtime\|fast` | de aanvankelijke weergave van een opname |
+
+Tijdens het afspelen van een opname toont hetzelfde paneel het nummer van de doorgang. Weergave in echte tijd loopt op
+tempo 1, snelle weergave zo snel mogelijk, en elk ander tempo kan worden gekozen. De opname stelt de klok niet in: haar
+antwoorden worden op de looptijd gepland, en als een doorgang eindigt begint de volgende.
 
 ## Voertuigpakketten
 

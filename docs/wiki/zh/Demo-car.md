@@ -1,4 +1,4 @@
-<!-- en: 26a48e48 -->
+<!-- en: 6273ff93 -->
 # 演示车辆
 
 演示车辆内置于 Caruspex。它是一个模拟适配器，背后是一辆模拟汽车，因此无需汽车、适配器或互联网就能试用每个页面。
@@ -27,6 +27,39 @@
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | 经过这段时间后拔掉线缆，看看连接丢失是什么样子 |
 
 真实会话也可以用同样的方式回放，见[记录](Reports-and-recordings.md#recordings)。
+
+## 演示车的时钟
+
+使用 `--demo-clock` 启动时，应用让演示车或一段记录在一个你可以控制的时钟上运行。没有这个选项时，应用和以前一样工作。这样启动的实例不提供真实适配器，也不提供网络连接。
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+车辆或记录通过 `--demo-vehicle`、`--demo`、`--demo-pack` 或 `--replay` 选择，或者在用 `--demo-config` 指定的启动配置文件中选择。**连接**页面只提供这一个。断开连接时它保留在内存中，因此再次连接会在当前时间继续同一次运行。
+
+标题栏显示运行时间。它打开时间控制面板，面板打开期间时钟暂停。面板显示预设和时间设置，并提供：
+
+- 速率：一个数字输入框、按钮 0.25、0.5、1、2 和 10，以及**尽可能快**；
+- **暂停**和**继续**；
+- 快进若干秒或快进到某个运行时间，途中的每个事件都会执行；
+- 跳转若干秒，不执行中间的事件就向前移动，会使模拟失真。
+
+| 选项 | 作用 |
+|---|---|
+| `--demo-rate <r>` 或 `--demo-rate max` | 起始速率，或尽可能快 |
+| `--demo-preset <name>` | `realistic`、`measure`、`deterministic`、`detailed-instant`、`collapsed`、`sequencing-only` 之一 |
+| `--demo-sim-latency none\|grouped\|per-item` | 模拟器如何给它的应答加上时间戳 |
+| `--demo-app-processing real\|encoded\|zero` | 应用中的处理使用实测时间、固定时间或不计时间 |
+| `--demo-idle paced\|skip` | 等待空闲时间，或直接移到下一个事件 |
+| `--demo-start-date <date>` | 运行时间 0 对应的日历日期 |
+| `--demo-script <file>` | 在给定的运行时间执行测试框架命令 |
+| `--demo-log-scheduling` | 写入模拟器的调度日志 |
+| `--replay-pacing realtime\|fast` | 记录的起始播放方式 |
+
+播放记录时，同一个面板显示遍次编号。实时播放以速率 1 运行，快速播放尽可能快，也可以选择其他任何速率。记录不设定时钟：它的应答按运行时间安排，一遍结束时下一遍开始。
 
 ## 车辆包
 

@@ -1,4 +1,4 @@
-<!-- en: 26a48e48 -->
+<!-- en: 6273ff93 -->
 # Demo auto
 
 Demo auto je součástí Caruspexu. Je to simulovaný adaptér se simulovaným autem za ním, takže si můžete vyzkoušet
@@ -29,6 +29,45 @@ Auto je vymyšlené. Jeho závady a hodnoty nevypovídají nic o žádném skute
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | po této době vytáhne kabel, abyste viděli, jak vypadá ztracené spojení |
 
 Stejným způsobem lze přehrát i skutečnou relaci, viz [záznamy](Reports-and-recordings.md#recordings).
+
+## Hodiny demo auta
+
+Spuštěná s `--demo-clock` provozuje aplikace demo auto nebo záznam na jedněch hodinách, které můžete ovládat. Bez této
+volby aplikace funguje jako dosud. Takto spuštěná instance nenabízí skutečné adaptéry ani síťová připojení.
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+Vozidlo nebo záznam se vybírá pomocí `--demo-vehicle`, `--demo`, `--demo-pack` nebo `--replay`, nebo ve startovním
+konfiguračním souboru zadaném pomocí `--demo-config`. Na stránce **Připojit** se nabízí jen toto jedno. Při odpojení
+zůstává v paměti, takže opětovné připojení pokračuje ve stejném běhu v aktuálním čase.
+
+Titulní lišta ukazuje čas běhu. Otevírá panel ovládání času, který hodiny pozastaví, dokud je otevřený. Panel ukazuje
+předvolbu a nastavení času a nabízí:
+
+- rychlost: číselné pole, tlačítka 0.25, 0.5, 1, 2 a 10 a **Co nejrychleji**;
+- **Pozastavit** a **Pokračovat**;
+- rychle vpřed o počet sekund nebo na čas běhu, přičemž se provede každá událost po cestě;
+- skok o počet sekund, který postoupí bez provedení událostí mezi tím a zkresluje simulaci.
+
+| Volba | Co dělá |
+|---|---|
+| `--demo-rate <r>` nebo `--demo-rate max` | počáteční rychlost, nebo co nejrychleji |
+| `--demo-preset <name>` | jedna z `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
+| `--demo-sim-latency none\|grouped\|per-item` | jak simulátor opatřuje své odpovědi časem |
+| `--demo-app-processing real\|encoded\|zero` | měřený, pevný nebo žádný čas zpracování v aplikaci |
+| `--demo-idle paced\|skip` | vyčkat dobu nečinnosti, nebo přejít rovnou k další události |
+| `--demo-start-date <date>` | kalendářní datum času běhu 0 |
+| `--demo-script <file>` | provést příkazy testovacího rámce v daných časech běhu |
+| `--demo-log-scheduling` | zapsat protokol plánování simulátoru |
+| `--replay-pacing realtime\|fast` | počáteční přehrávání záznamu |
+
+Při přehrávání záznamu ukazuje stejný panel číslo průchodu. Přehrávání v reálném čase běží rychlostí 1, rychlé
+přehrávání co nejrychleji a lze zvolit jakoukoli jinou rychlost. Záznam hodiny nenastavuje: jeho odpovědi jsou plánovány
+na čase běhu, a když jeden průchod skončí, začne další.
 
 ## Balíčky vozidel
 

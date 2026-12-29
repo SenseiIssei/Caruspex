@@ -28,6 +28,45 @@ The car is made up. Its faults and values say nothing about any real model.
 
 A real session can be played back in the same way, see [recordings](Reports-and-recordings.md#recordings).
 
+## The demo clock
+
+Started with `--demo-clock`, the app runs the demo car or a recording on one clock that you can control. Without the
+option the app works as before. Such an instance offers no real adapters and no network connections.
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+The vehicle or recording is chosen with `--demo-vehicle`, `--demo`, `--demo-pack` or `--replay`, or in a startup
+configuration file given with `--demo-config`. Only that one is offered on the **Connect** page. It stays in memory
+when you disconnect, so connecting again continues the same run at the current time.
+
+The title bar shows the run time. It opens the time control panel, which pauses the clock while it is open. The panel
+shows the preset and the timing settings and offers:
+
+- the rate: a number field, the buttons 0.25, 0.5, 1, 2 and 10, and **As fast as possible**;
+- **Pause** and **Resume**;
+- fast forward by a number of seconds or to a run time, which runs every event on the way;
+- jump by a number of seconds, which moves ahead without running the events in between and distorts the simulation.
+
+| Option | What it does |
+|---|---|
+| `--demo-rate <r>` or `--demo-rate max` | the starting rate, or as fast as possible |
+| `--demo-preset <name>` | one of `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
+| `--demo-sim-latency none\|grouped\|per-item` | how the simulator timestamps its answers |
+| `--demo-app-processing real\|encoded\|zero` | measured, fixed or no time for processing in the app |
+| `--demo-idle paced\|skip` | wait out idle time, or move straight to the next event |
+| `--demo-start-date <date>` | the calendar date of run time 0 |
+| `--demo-script <file>` | run harness commands at given run times |
+| `--demo-log-scheduling` | write the scheduling log of the simulator |
+| `--replay-pacing realtime\|fast` | the starting playback of a recording |
+
+During recording playback the same panel shows the number of the pass. Real-time playback runs at rate 1, fast playback
+as fast as possible, and any other rate can be chosen. The recording does not set the clock: its answers are scheduled
+on the run time, and when a pass ends the next one begins.
+
 ## Vehicle packs
 
 Instead of the built-in car the demo can load a vehicle pack. That is a JSON file that describes a car: protocol, control

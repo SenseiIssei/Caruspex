@@ -1,4 +1,4 @@
-<!-- en: 26a48e48 -->
+<!-- en: 6273ff93 -->
 # Demo-Auto
 
 Das Demo-Auto ist in Caruspex eingebaut. Es ist ein nachgebildeter Adapter mit einem nachgebildeten Auto dahinter, sodass
@@ -31,6 +31,46 @@ Das Auto ist erfunden. Seine Fehler und Werte sagen nichts über irgendein echte
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | zieht nach dieser Zeit das Kabel, um zu sehen, wie eine verlorene Verbindung aussieht |
 
 Eine echte Sitzung lässt sich auf dieselbe Weise abspielen, siehe [Mitschnitte](Reports-and-recordings.md#recordings).
+
+## Die Uhr des Demo-Autos
+
+Mit `--demo-clock` gestartet, lässt die App das Demo-Auto oder einen Mitschnitt auf einer Uhr laufen, die du steuern
+kannst. Ohne die Option arbeitet die App wie bisher. Eine so gestartete Instanz bietet keine echten Adapter und keine
+Netzwerkverbindungen an.
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+Das Fahrzeug oder der Mitschnitt wird mit `--demo-vehicle`, `--demo`, `--demo-pack` oder `--replay` gewählt, oder in
+einer Startkonfigurationsdatei mit `--demo-config`. Nur dieses eine wird auf der Seite **Verbinden** angeboten. Es bleibt
+beim Trennen im Speicher, sodass ein erneutes Verbinden denselben Lauf zur aktuellen Zeit fortsetzt.
+
+Die Titelleiste zeigt die Laufzeit. Sie öffnet das Fenster zur Zeitsteuerung, das die Uhr anhält, solange es offen ist.
+Das Fenster zeigt die Voreinstellung und die Zeiteinstellungen und bietet:
+
+- das Tempo: ein Zahlenfeld, die Schaltflächen 0.25, 0.5, 1, 2 und 10 und **So schnell wie möglich**;
+- **Anhalten** und **Fortsetzen**;
+- Vorspulen um eine Zahl von Sekunden oder bis zu einer Laufzeit, wobei jedes Ereignis auf dem Weg ausgeführt wird;
+- Springen um eine Zahl von Sekunden, das vorgeht, ohne die Ereignisse dazwischen auszuführen, und die Simulation verfälscht.
+
+| Option | Was sie tut |
+|---|---|
+| `--demo-rate <r>` oder `--demo-rate max` | das Anfangstempo, oder so schnell wie möglich |
+| `--demo-preset <name>` | eine von `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
+| `--demo-sim-latency none\|grouped\|per-item` | wie der Simulator seine Antworten mit Zeitstempeln versieht |
+| `--demo-app-processing real\|encoded\|zero` | gemessene, feste oder keine Zeit für die Verarbeitung in der App |
+| `--demo-idle paced\|skip` | Leerlaufzeit abwarten oder direkt zum nächsten Ereignis gehen |
+| `--demo-start-date <date>` | das Kalenderdatum der Laufzeit 0 |
+| `--demo-script <file>` | Befehle des Testrahmens zu bestimmten Laufzeiten ausführen |
+| `--demo-log-scheduling` | das Planungsprotokoll des Simulators schreiben |
+| `--replay-pacing realtime\|fast` | die anfängliche Wiedergabe eines Mitschnitts |
+
+Beim Abspielen eines Mitschnitts zeigt dasselbe Fenster die Nummer des Durchgangs. Wiedergabe in Echtzeit läuft mit
+Tempo 1, schnelle Wiedergabe so schnell wie möglich, und jedes andere Tempo lässt sich wählen. Der Mitschnitt stellt die
+Uhr nicht: seine Antworten werden auf der Laufzeit eingeplant, und wenn ein Durchgang endet, beginnt der nächste.
 
 ## Fahrzeugpakete
 

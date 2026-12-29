@@ -1,4 +1,4 @@
-<!-- en: 26a48e48 -->
+<!-- en: 6273ff93 -->
 # Samochód demo
 
 Samochód demo jest wbudowany w Caruspex. To symulowany adapter z symulowanym autem za nim, więc każdą stronę można wypróbować
@@ -28,6 +28,46 @@ To auto jest zmyślone. Jego usterki i wartości nic nie mówią o żadnym prawd
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | po tym czasie wyciąga kabel, żeby zobaczyć, jak wygląda utrata połączenia |
 
 Tak samo można odtworzyć prawdziwą sesję, zobacz [nagrania](Reports-and-recordings.md#recordings).
+
+## Zegar samochodu demo
+
+Uruchomiona z `--demo-clock`, aplikacja prowadzi samochód demo lub nagranie na jednym zegarze, którym możesz sterować.
+Bez tej opcji aplikacja działa jak dotychczas. Tak uruchomiona instancja nie oferuje prawdziwych adapterów ani połączeń
+sieciowych.
+
+```bash
+caruspex --demo-clock
+caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
+caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
+```
+
+Pojazd lub nagranie wybiera się przez `--demo-vehicle`, `--demo`, `--demo-pack` lub `--replay`, albo w pliku
+konfiguracji startowej podanym przez `--demo-config`. Tylko ten jeden jest oferowany na stronie **Połącz**. Pozostaje w
+pamięci po rozłączeniu, więc ponowne połączenie kontynuuje ten sam przebieg w bieżącym czasie.
+
+Pasek tytułu pokazuje czas przebiegu. Otwiera panel sterowania czasem, który wstrzymuje zegar, dopóki jest otwarty.
+Panel pokazuje ustawienie wstępne i ustawienia czasu oraz oferuje:
+
+- tempo: pole liczbowe, przyciski 0.25, 0.5, 1, 2 i 10 oraz **Tak szybko, jak to możliwe**;
+- **Wstrzymaj** i **Wznów**;
+- przewijanie do przodu o liczbę sekund lub do czasu przebiegu, które wykonuje każde zdarzenie po drodze;
+- skok o liczbę sekund, który przechodzi dalej bez wykonywania zdarzeń pomiędzy i zniekształca symulację.
+
+| Opcja | Co robi |
+|---|---|
+| `--demo-rate <r>` lub `--demo-rate max` | tempo początkowe lub tak szybko, jak to możliwe |
+| `--demo-preset <name>` | jedno z `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
+| `--demo-sim-latency none\|grouped\|per-item` | jak symulator nadaje czas swoim odpowiedziom |
+| `--demo-app-processing real\|encoded\|zero` | zmierzony, stały lub żaden czas przetwarzania w aplikacji |
+| `--demo-idle paced\|skip` | odczekać czas bezczynności lub przejść od razu do następnego zdarzenia |
+| `--demo-start-date <date>` | data kalendarzowa czasu przebiegu 0 |
+| `--demo-script <file>` | wykonać polecenia środowiska testowego w podanych czasach przebiegu |
+| `--demo-log-scheduling` | zapisać dziennik planowania symulatora |
+| `--replay-pacing realtime\|fast` | początkowe odtwarzanie nagrania |
+
+Podczas odtwarzania nagrania ten sam panel pokazuje numer przebiegu nagrania. Odtwarzanie w czasie rzeczywistym działa z
+tempem 1, szybkie tak szybko, jak to możliwe, a każde inne tempo można wybrać. Nagranie nie ustawia zegara: jego
+odpowiedzi są planowane na czasie przebiegu, a gdy jeden przebieg nagrania się kończy, zaczyna się następny.
 
 ## Pakiety pojazdów
 
