@@ -4721,3 +4721,42 @@ fn watching_a_curve_in_the_tab_is_no_background_reason() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn the_worker_finds_the_curves_where_the_calibration_tab_stores_them() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, folder, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-cal-folder-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let garage = dir.join("garage.json");
+    let config = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+            ..SensorRef::default()
+        },
+        output_unit: "gal".into(),
+        monotonic: "increasing".into(),
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        ..CurveConfig::default()
+    };
+    save_curve(&folder(&garage), "car-1", config).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    // As in lib.rs: both folders are next to the garage.
+    worker.keep_calibration_next_to(Some(super::writes::folder(&garage)));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-1".into(),
+        ..Default::default()
+    }));
+    assert!(worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
