@@ -516,33 +516,83 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         }
     }
 
-    // Build chained cumulative volume points (x, cumulative_delta) sorted by x.
-    // We sort steps by their midpoint and chain them, anchoring at a reference
-    // point if one exists or at the low end of the trusted range.
-    let mut chain: Vec<(f64, f64)> = Vec::new();
-    let mut cum = 0.0;
-    for (i, s) in input.steps.iter().enumerate() {
-        if i == 0 {
-            chain.push((s.x_start, 0.0));
-        }
-        cum += s.delta_obs;
-        chain.push((s.x_end, cum));
-    }
-    chain.sort_by(|a, b| a.0.total_cmp(&b.0));
-
-    // Deduplicate x values that are essentially identical by averaging y.
-    let mut dedup: Vec<(f64, f64)> = Vec::new();
-    for (x, y) in chain {
-        if let Some(last) = dedup.last_mut()
-            && (x - last.0).abs() < 1e-6
-        {
-            last.1 = 0.5 * (last.1 + y);
+    // Treat each measured step as an independent difference observation
+    // G(x_end) - G(x_start) ~= delta_obs on a piecewise-linear cumulative
+    // volume function over all distinct step endpoints.
+    let mut valid_steps: Vec<(f64, f64, f64, f64)> = Vec::new();
+    let mut raw_knots: Vec<f64> = Vec::new();
+    for s in &input.steps {
+        if (s.x_end - s.x_start).abs() < 1e-6 {
             continue;
         }
-        dedup.push((x, y));
+        let (lo, hi, signed_delta) = if s.x_end > s.x_start {
+            (s.x_start, s.x_end, s.delta_obs)
+        } else {
+            (s.x_end, s.x_start, -s.delta_obs)
+        };
+        let sigma = if s.sigma > 0.0 { s.sigma } else { 1.0 };
+        valid_steps.push((lo, hi, signed_delta, sigma));
+        raw_knots.push(lo);
+        raw_knots.push(hi);
     }
-    if dedup.len() < 2 {
+    raw_knots.sort_by(|a, b| a.total_cmp(b));
+    let mut knots: Vec<f64> = Vec::new();
+    for x in raw_knots {
+        if let Some(&last) = knots.last()
+            && (x - last).abs() < 1e-6
+        {
+            continue;
+        }
+        knots.push(x);
+    }
+    if knots.len() < 2 || valid_steps.is_empty() {
         return Err("Measured steps do not span two distinct sensor readings.".to_string());
+    }
+    let m = knots.len() - 1;
+    let find_knot = |x: f64| -> usize {
+        knots
+            .iter()
+            .enumerate()
+            .min_by(|(_, a), (_, b)| (*a - x).abs().total_cmp(&(*b - x).abs()))
+            .map(|(idx, _)| idx)
+            .unwrap_or(0)
+    };
+    let mut a_mat = vec![0.0_f64; m * m];
+    let mut rhs = vec![0.0_f64; m];
+    for &(lo, hi, signed_delta, sigma) in &valid_steps {
+        let i_lo = find_knot(lo);
+        let i_hi = find_knot(hi);
+        if i_hi <= i_lo {
+            continue;
+        }
+        let w = 1.0 / (sigma * sigma);
+        for a in i_lo..i_hi {
+            let ca = knots[a + 1] - knots[a];
+            rhs[a] += w * ca * signed_delta;
+            for b in i_lo..i_hi {
+                let cb = knots[b + 1] - knots[b];
+                a_mat[a * m + b] += w * ca * cb;
+            }
+        }
+    }
+    if m > 1 {
+        let avg_diag = (0..m).map(|i| a_mat[i * m + i]).sum::<f64>() / m as f64;
+        let lam = (1e-6 * avg_diag).max(1e-12);
+        for i in 0..(m - 1) {
+            a_mat[i * m + i] += lam;
+            a_mat[(i + 1) * m + (i + 1)] += lam;
+            a_mat[i * m + (i + 1)] -= lam;
+            a_mat[(i + 1) * m + i] -= lam;
+        }
+    }
+    let slopes = solve_linear_system(m, &mut a_mat, &mut rhs)
+        .ok_or_else(|| "Measured steps could not be solved into a curve.".to_string())?;
+    let mut dedup: Vec<(f64, f64)> = Vec::with_capacity(knots.len());
+    let mut acc = 0.0;
+    dedup.push((knots[0], 0.0));
+    for i in 0..m {
+        acc += slopes[i] * (knots[i + 1] - knots[i]);
+        dedup.push((knots[i + 1], acc));
     }
 
     let x_lo = dedup.first().unwrap().0;
@@ -697,12 +747,13 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
 
     // Deduplicate any rounding collisions
     table.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
-    let visited = vec![(x_lo, x_hi)];
+    let visited = merge_intervals(valid_steps.iter().map(|&(lo, hi, _, _)| (lo, hi)));
     let (grid_lo, grid_hi) = input
         .sensor_limits
         .unwrap_or((table.first().unwrap().0, table.last().unwrap().0));
     let curve_points = sample_table_grid(&table, grid_lo, grid_hi, 0.5, &visited);
-    let cov = ((x_hi - x_lo) / (grid_hi - grid_lo).max(1e-6)).clamp(0.0, 1.0);
+    let visited_span: f64 = visited.iter().map(|(a, b)| (b - a).max(0.0)).sum();
+    let cov = (visited_span / (grid_hi - grid_lo).max(1e-6)).clamp(0.0, 1.0);
     let score = (85.0 * cov).clamp(5.0, 90.0);
     let reliability = simple_reliability(score, cov, 0.5, 1);
 
@@ -722,6 +773,74 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         same_unit: input.same_unit,
         warnings,
     })
+}
+
+fn solve_linear_system(n: usize, a: &mut [f64], b: &mut [f64]) -> Option<Vec<f64>> {
+    for col in 0..n {
+        let mut pivot = col;
+        let mut max_abs = a[col * n + col].abs();
+        for row in (col + 1)..n {
+            let v = a[row * n + col].abs();
+            if v > max_abs {
+                max_abs = v;
+                pivot = row;
+            }
+        }
+        if !max_abs.is_finite() || max_abs < 1e-18 {
+            return None;
+        }
+        if pivot != col {
+            for k in col..n {
+                a.swap(col * n + k, pivot * n + k);
+            }
+            b.swap(col, pivot);
+        }
+        let diag = a[col * n + col];
+        for row in (col + 1)..n {
+            let factor = a[row * n + col] / diag;
+            if factor == 0.0 {
+                continue;
+            }
+            for k in col..n {
+                a[row * n + k] -= factor * a[col * n + k];
+            }
+            b[row] -= factor * b[col];
+        }
+    }
+    let mut x = vec![0.0_f64; n];
+    for row in (0..n).rev() {
+        let mut sum = b[row];
+        for k in (row + 1)..n {
+            sum -= a[row * n + k] * x[k];
+        }
+        let v = sum / a[row * n + row];
+        if !v.is_finite() {
+            return None;
+        }
+        x[row] = v;
+    }
+    Some(x)
+}
+
+fn merge_intervals(iter: impl IntoIterator<Item = (f64, f64)>) -> Vec<(f64, f64)> {
+    let mut ivs: Vec<(f64, f64)> = iter
+        .into_iter()
+        .map(|(a, b)| if a <= b { (a, b) } else { (b, a) })
+        .collect();
+    ivs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut merged: Vec<(f64, f64)> = Vec::new();
+    for (a, b) in ivs {
+        if let Some(last) = merged.last_mut()
+            && a <= last.1 + 1e-6
+        {
+            if b > last.1 {
+                last.1 = b;
+            }
+            continue;
+        }
+        merged.push((a, b));
+    }
+    merged
 }
 
 fn solver_config_for(input: &FitInput) -> Result<SolverConfig, String> {
@@ -1515,5 +1634,90 @@ mod tests {
 
         let svg = render_svg_chart(&res95, &ChartOptions::default());
         assert!(svg.contains("<svg") && svg.contains("Deviation"));
+    }
+
+    #[test]
+    fn measured_steps_count_each_fill_as_its_own_difference() {
+        // Linear 50 L tank with two separate overlapping fills of 20 L each:
+        // 20 -> 60 % and 30 -> 70 %. Must give 50 L capacity and 60 % -> 60 %.
+        let input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 0.0,
+                max: 100.0,
+            }),
+            sensor_limits: Some((0.0, 100.0)),
+            same_unit: true,
+            method: FitMethod::MeasuredSteps,
+            steps: vec![
+                StepObs {
+                    x_start: 20.0,
+                    x_end: 60.0,
+                    delta_obs: 20.0,
+                    sigma: 0.5,
+                },
+                StepObs {
+                    x_start: 30.0,
+                    x_end: 70.0,
+                    delta_obs: 20.0,
+                    sigma: 0.5,
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let cap = res.estimated_capacity.expect("estimated capacity");
+        assert!((cap - 50.0).abs() < 1e-2, "expected ~50 L, got {cap}");
+        assert!(
+            (res.eval(60.0) - 60.0).abs() < 1e-2,
+            "eval(60)={}",
+            res.eval(60.0)
+        );
+        assert!(
+            (res.eval(30.0) - 30.0).abs() < 1e-2,
+            "eval(30)={}",
+            res.eval(30.0)
+        );
+        assert!(
+            (res.eval(70.0) - 70.0).abs() < 1e-2,
+            "eval(70)={}",
+            res.eval(70.0)
+        );
+    }
+
+    #[test]
+    fn measured_steps_handle_disjoint_fills_without_claiming_gap_visited() {
+        let input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 0.0,
+                max: 100.0,
+            }),
+            sensor_limits: Some((0.0, 100.0)),
+            same_unit: true,
+            method: FitMethod::MeasuredSteps,
+            steps: vec![
+                StepObs {
+                    x_start: 10.0,
+                    x_end: 30.0,
+                    delta_obs: 10.0,
+                    sigma: 0.5,
+                },
+                StepObs {
+                    x_start: 60.0,
+                    x_end: 80.0,
+                    delta_obs: 10.0,
+                    sigma: 0.5,
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let cap = res.estimated_capacity.expect("estimated capacity");
+        assert!((cap - 50.0).abs() < 1e-2, "expected ~50 L, got {cap}");
+        assert_eq!(res.visited, vec![(10.0, 30.0), (60.0, 80.0)]);
+        assert!(
+            (res.reliability.visited_fraction - 0.4).abs() < 1e-3,
+            "cov={}",
+            res.reliability.visited_fraction
+        );
     }
 }
