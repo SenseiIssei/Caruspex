@@ -254,7 +254,12 @@ pub(crate) fn parse_export(text: &str) -> Result<(String, FitInput), String> {
             None
         };
         if let Some(tr) = c.get("trustedRange") {
-            if let (Some(min), Some(max)) = (
+            if let Some(arr) = tr.as_array()
+                && arr.len() == 2
+                && let (Some(min), Some(max)) = (arr[0].as_f64(), arr[1].as_f64())
+            {
+                input.trusted_range = Some(TrustedRange { min, max });
+            } else if let (Some(min), Some(max)) = (
                 tr.get("min").and_then(Value::as_f64),
                 tr.get("max").and_then(Value::as_f64),
             ) {
@@ -465,5 +470,29 @@ mod tests {
         assert!(!in2.same_unit);
         let r2 = solve_curve(&in2).unwrap();
         assert!((r2.eval(2.5) - 50.0).abs() < 1e-6);
+    }
+
+    #[test]
+    fn parses_export_trusted_range_as_two_element_array() {
+        let export_json = r#"{
+            "curve": {
+                "name": "fuel_level",
+                "x": { "unit": "%" },
+                "outputUnit": "%",
+                "trustedRange": [0, 95]
+            },
+            "observations": [
+                { "type": "anchor", "x": 10.0, "y": 12.0, "sigma": 0.5 },
+                { "type": "anchor", "x": 90.0, "y": 92.0, "sigma": 0.5 }
+            ]
+        }"#;
+        let (_, input) = parse_export(export_json).unwrap();
+        assert_eq!(
+            input.trusted_range,
+            Some(TrustedRange {
+                min: 0.0,
+                max: 95.0
+            })
+        );
     }
 }

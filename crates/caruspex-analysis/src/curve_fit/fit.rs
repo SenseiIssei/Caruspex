@@ -1494,18 +1494,18 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
     );
     let _ = writeln!(
         svg,
-        r##"<text x="{pad_l}" y="20" font-weight="600" fill=\"#1f2937">{} (score {:.0}/100)</text>"##,
+        r##"<text x="{pad_l}" y="20" font-weight="600" fill="#1f2937">{} (score {:.0}/100)</text>"##,
         escape_xml(&opts.title),
         result.reliability.score
     );
     let _ = writeln!(
         svg,
-        r##"<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill=\"#f9fafb" stroke=\"#d1d5db"/>"##
+        r##"<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="#f9fafb" stroke="#d1d5db"/>"##
     );
     if result.same_unit {
         let _ = writeln!(
             svg,
-            r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke=\"#9ca3af" stroke-dasharray="4 4"/>"##,
+            r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="#9ca3af" stroke-dasharray="4 4"/>"##,
             map_x(x_min),
             map_y1(y_min),
             map_x(x_max),
@@ -1518,7 +1518,7 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
         let pts = polyline_points(ref_curve, &map_x, &map_y1);
         let _ = writeln!(
             svg,
-            r##"<polyline fill="none" stroke=\"#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{pts}"/>"##
+            r##"<polyline fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{pts}"/>"##
         );
     }
     let curve_xy: Vec<(f64, f64)> = result.curve_points.iter().map(|p| (p.x, p.y)).collect();
@@ -1530,18 +1530,18 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
 
     let _ = writeln!(
         svg,
-        r##"<text x="{pad_l}" y="{:.1}" font-weight="600" fill=\"#1f2937">Deviation (below 0: gauge needle reads high)</text>"##,
+        r##"<text x="{pad_l}" y="{:.1}" font-weight="600" fill="#1f2937">Deviation (below 0: gauge needle reads high)</text>"##,
         y2_off + 20.0
     );
     let _ = writeln!(
         svg,
-        r##"<rect x="{pad_l}" y="{:.1}" width="{plot_w}" height="{plot_h}" fill=\"#f9fafb" stroke=\"#d1d5db"/>"##,
+        r##"<rect x="{pad_l}" y="{:.1}" width="{plot_w}" height="{plot_h}" fill="#f9fafb" stroke="#d1d5db"/>"##,
         y2_off + pad_t
     );
     let zero_y = map_y2(0.0);
     let _ = writeln!(
         svg,
-        r##"<line x1="{pad_l}" y1="{zero_y:.1}" x2="{:.1}" y2="{zero_y:.1}" stroke=\"#9ca3af" stroke-dasharray="4 4"/>"##,
+        r##"<line x1="{pad_l}" y1="{zero_y:.1}" x2="{:.1}" y2="{zero_y:.1}" stroke="#9ca3af" stroke-dasharray="4 4"/>"##,
         pad_l + plot_w
     );
     if let Some(ref_curve) = &opts.reference_curve
@@ -1551,7 +1551,7 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
         let rpts = polyline_points(&ref_dev, &map_x, &map_y2);
         let _ = writeln!(
             svg,
-            r##"<polyline fill="none" stroke=\"#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{rpts}"/>"##
+            r##"<polyline fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{rpts}"/>"##
         );
     }
     let dev_xy: Vec<(f64, f64)> = result
@@ -1849,7 +1849,7 @@ mod tests {
         );
 
         let svg = render_svg_chart(&res95, &ChartOptions::default());
-        assert!(svg.contains("<svg") && svg.contains("Deviation"));
+        assert!(svg.contains("<svg") && svg.contains("Deviation") && !svg.contains(r#"\""#));
     }
 
     #[test]
