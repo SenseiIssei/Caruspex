@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Calculateurs
 
 Une voiture a beaucoup de petits ordinateurs. Un lecteur simple n'interroge que le moteur. La page **Tous les calculateurs** (mode Expert) interroge tous ceux qu'elle peut atteindre : ABS, airbag, combiné d'instruments, climatisation et d'autres.
@@ -15,7 +15,8 @@ Caruspex prend la liste d'adresses de la marque détectée. Vous pouvez aussi ch
 
 ## Bon à savoir
 
-- **Un calculateur qui ne répond pas** n'est peut-être tout simplement pas monté, ou bien il est en veille.
+- **Un calculateur qui ne répond pas** n'est peut-être tout simplement pas monté, ou bien il est en veille. Certains calculateurs restent muets environ cinq
+  secondes après une question adressée à tous les calculateurs. S'il en manque un qui devrait être là, Caruspex attend et l'interroge encore une fois.
 - **Un calculateur qui refuse** est affiché comme « illisible », jamais comme « aucun défaut ». Le résultat nomme les calculateurs qui n'ont pas pu être lus.
 - **Quand la connexion se coupe** pendant une analyse, les calculateurs suivants sont affichés comme « non interrogés », et non comme « non montés ».
 - Sur les **voitures sans CAN**, un ELM327 n'atteint souvent que le moteur. Les défauts moteur, les valeurs en direct et l'état de préparation y fonctionnent quand même.

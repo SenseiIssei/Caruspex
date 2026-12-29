@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Valores ao vivo
 
 ## A página
@@ -46,6 +46,15 @@ O botão ao lado de um valor desses o ajusta para este carro: desativá-lo de ve
 valor padrão. Se o seu carro não informa o nível de combustível pelo caminho habitual, o seu próprio valor preenche
 então o mosaico, os painéis e o computador de bordo. Um valor calculado a partir de outros lê esses outros sozinho.
 
+Uma fórmula também pode usar o que a garagem sabe sobre o carro, por exemplo `car{TankCapacity}` para o tamanho do tanque. Todos os nomes
+estão em [Equações](../equations.md).
+
+## Quando um sensor marca errado
+
+O marcador de combustível de alguns carros mostra meio tanque quando não é o caso. Se você sabe qual leitura corresponde a qual quantidade, uma tabela de
+pontos corrige isso. O Caruspex pode coletar esses pontos enquanto você dirige e abastece. Isso fica desligado até você ligar para o
+carro, em [Calibração](Garage-and-backup.md#calibration) na garagem.
+
 ## Painéis
 
 Seus próprios instrumentos, até seis painéis por carro. Cada valor pode ser um número, um mostrador redondo, uma barra ou uma
@@ -62,7 +71,7 @@ aparelho. A tela para para-brisa espelha a imagem, para um celular deitado sobre
 
 | Página | O que faz |
 |---|---|
-| Computador de bordo | distância, consumo, custo e estilo de condução; a viagem fica guardada na garagem |
+| Computador de bordo | distância, consumo, custo e estilo de condução; a viagem fica guardada na garagem. O combustível e o tamanho do motor são guardados para cada carro |
 | Potência | tempos de 0 a 100 km/h, 80 a 120 km/h, 0 a 60 mph, o quarto de milha e frenagem, apenas em vias fechadas |
 | Comparar viagens | mostra um percurso salvo com seus valores mínimos e máximos, ou sobrepõe dois, por exemplo antes e depois de um conserto. Em um percurso só, você pode dar nome a um momento com **Marcar ponto**, voltar a ele e salvar os valores em volta como arquivo |
 | Estatísticas | mínimo, média e máximo da medição em andamento |

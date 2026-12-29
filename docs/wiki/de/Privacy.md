@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Datenschutz
 
 Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tracking.
@@ -9,6 +9,7 @@ Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tr
 |---|---|
 | Einstellungen | immer |
 | Garage: Fahrgestellnummer, Prüfungen, Kilometerstand, Suchläufe, Fahrten, deine Notizen | nach dem Verbinden eines Autos |
+| Kalibrierdaten: Messwerte der Geber, die du gewählt hast, ohne Datum, Ort und Fahrgestellnummer | nur wenn du es für ein Auto einschaltest |
 | Mitschnitte, CSV-Dateien, Berichte | nur wenn du sie speicherst |
 | Protokolldatei | nur wenn du sie einschaltest |
 | Absturz- und Problemberichte | nur nach einem Absturz oder wenn du einen erstellst |

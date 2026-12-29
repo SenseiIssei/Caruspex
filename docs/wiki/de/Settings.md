@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Einstellungen
 
 Alles gilt sofort, außer Sprache und Erscheinungsbild, die sich beim nächsten Start ändern.
@@ -28,6 +28,7 @@ Das ist für schwierige Adapter. Die Voreinstellungen passen fast allen.
 | Erweiterte Diagnosesitzung | an | schalte sie ab, wenn du sie nicht willst, siehe [Live-Werte](Live-values.md#values-of-the-maker) |
 | Versuche beim hartnäckigen Löschen | 5 | |
 | Vor dem Löschen nachfragen | an | lass es an |
+| Im Hintergrund weiterlaufen (nur Android) | an | ausschalten, wenn Bordcomputer und Kalibrierung anhalten sollen, sobald die App nicht auf dem Bildschirm ist |
 
 ## Fenster und Sprache
 
@@ -36,6 +37,12 @@ Das ist für schwierige Adapter. Die Voreinstellungen passen fast allen.
   [Updates und Downloads prüfen](Updates-and-verifying-downloads.md).
 
 - **Einheiten** und **Währung**: nach Region oder von Hand gewählt, zum Beispiel Meilen, °F, Gallonen und mpg.
+
+## Was zu einem Auto gehört
+
+Kraftstoff, Hubraum, Tankgröße, Anzeigetafeln und eigene Werte stehen nicht in den Einstellungen. Caruspex merkt sie sich bei
+jedem Auto in der [Garage](Garage-and-backup.md) und wechselt sie von selbst, wenn du dich mit einem anderen Auto verbindest. Sie
+gehören auch zur Sicherung.
 
 ## KI liest mit
 
@@ -47,5 +54,5 @@ schließt. Es ist aus, bis du es einschaltest. Was das bedeutet, steht auf [KI-P
 - **Protokoll**: Das Protokoll lässt sich auch in eine Datei schreiben. Anders als das Fenster verbirgt die Datei nichts und kann
   die volle Fahrgestellnummer enthalten.
 - **Ablageort öffnen** zeigt den Ordner mit allem, was Caruspex gespeichert hat.
-- **Alle Daten löschen** löscht die Garage, die Einstellungen und die Berichte auf diesem Gerät. Das lässt sich nicht
-  rückgängig machen. Am Auto ändert sich nichts. Dateien, die du selbst gespeichert hast, bleiben.
+- **Alle Daten löschen** löscht die Garage, die Kalibrierdaten, die Einstellungen und die Berichte auf diesem Gerät. Das lässt sich
+  nicht rückgängig machen. Am Auto ändert sich nichts. Dateien, die du selbst gespeichert hast, bleiben.

@@ -1,8 +1,9 @@
-<!-- en: 393a8a78 -->
+<!-- en: caf98ef4 -->
 # Handys und Tablets
 
-Die Handy-App ist dasselbe Programm wie am Computer, mit einem Aufbau für kleine Bildschirme. **Weder die Android- noch die
-iPhone-App ist bisher mit einem echten Adapter in einem echten Auto bestätigt**, deshalb hilft jeder Bericht.
+Die Handy-App ist dasselbe Programm wie am Computer, mit einem Aufbau für kleine Bildschirme. Die Android-App hat schon ein paar
+echte Autos über Bluetooth gelesen, siehe [Getestete Autos](Tested-cars.md). Die iPhone-App hat sich bisher mit **einem echten
+Auto** verbunden, über Bluetooth LE. Deshalb hilft jeder Bericht.
 
 ## Android
 
@@ -14,7 +15,7 @@ Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wi
 | WLAN, klassisches Bluetooth, Bluetooth LE | CAN-Interfaces an der USB-Buchse |
 | USB-Adapter an einem OTG-Kabel (FTDI, CH340, CP210x, PL2303) | Netzwerkkabel (ENET, DoIP) |
 | KKL-Kabel an einem OTG-Adapter, nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt) | K+DCAN-Kabel für BMW |
-| CAN-Interfaces (SLCAN, GVRET) und ENET-Adapter mit eigenem WLAN | Messen im Hintergrund |
+| CAN-Interfaces (SLCAN, GVRET) und ENET-Adapter mit eigenem WLAN | Messen im Hintergrund, mit zwei Ausnahmen, siehe unten |
 | Demo-Auto und Mitschnitte | |
 
 - **Berechtigung**: Android 12 und neuer fragen nach Zugriff auf *Geräte in der Nähe*. Ohne ihn ist kein Bluetooth-Adapter
@@ -22,6 +23,10 @@ Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wi
 - **Standort**: Bis Android 11 zeigt das System neue Bluetooth-Geräte nur an, wenn die App den Standort nutzen darf und der
   Standort eingeschaltet ist. Caruspex liest nicht aus, wo du bist. Bereits gekoppelte Adapter gehen auch ohne.
 - **WLAN-Adapter** haben kein Internet. Wenn Android fragt, ob du verbunden bleiben willst, sag Ja.
+- **Im Hintergrund**: Ein gestarteter [Bordcomputer](Live-values.md#more-measuring-pages) und die
+  [Kalibrierung](Garage-and-backup.md#calibration) laufen weiter, wenn du die App wechselst oder den Bildschirm ausschaltest. Eine
+  stille Benachrichtigung zeigt das an. Alle anderen Seiten halten an. **Im Hintergrund weiterlaufen** in den Einstellungen
+  schaltet es ab.
 - **Dateien**: Mitschnitte und Protokolle liegen im eigenen Dokumentenordner der App. Berichte sind HTML-Seiten.
 - **Updates**: Die App zeigt an, dass es eine neue Version gibt, und öffnet die Release-Seite.
 
@@ -33,7 +38,7 @@ Die App ist über [TestFlight](https://testflight.apple.com/join/R3R5avF2) im Te
 
 | Geht | Geht nicht |
 |---|---|
-| Bluetooth-LE-Adapter, zum Beispiel Vgate iCar Pro BLE, vLinker mit LE, OBDLink CX, Veepeak BLE | klassisches Bluetooth: billige Stecker mit PIN, **OBDLink LX** |
+| Bluetooth-LE-Adapter, zum Beispiel Vgate iCar Pro BLE, vLinker mit LE, OBDLink CX, Veepeak BLE, Kingbolen Ediag Elite (dieser ist an einem Auto bestätigt) | klassisches Bluetooth: billige Stecker mit PIN, **OBDLink LX** |
 | WLAN-Adapter | USB-, KKL- und Netzwerkkabel, CAN-Interfaces mit Kabel |
 | CAN-Interfaces (SLCAN, GVRET) und ENET-Adapter mit eigenem WLAN | |
 | Demo-Auto und Mitschnitte | |

@@ -1,4 +1,4 @@
-<!-- en: a5026384 -->
+<!-- en: a5958fdc -->
 # Eerste verbinding
 
 Je hebt de auto, een [adapter](Choosing-an-adapter.md) en ongeveer vijf minuten nodig. Geen auto bij de hand? Neem de
@@ -25,7 +25,7 @@ opnieuw openen via de instellingen en via de pagina Verbinden.
 |---|---|
 | USB | Steek hem in de computer; laat de poort op automatisch staan. |
 | Bluetooth LE | Zoeken en kiezen. Niet koppelen, met twee uitzonderingen: de OBDLink CX accepteert een nieuw apparaat alleen in de eerste vijf minuten nadat hij is ingestoken, en de [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) vraagt om zes cijfers. |
-| Klassieke Bluetooth | Op een computer eerst in de systeeminstellingen koppelen, de pincode is meestal `1234` of `0000`. |
+| Klassieke Bluetooth | Op een computer eerst in de systeeminstellingen koppelen, de pincode is meestal `1234` of `0000`. Op een iPhone werkt dit alleen met de OBDLink MX+, zie [Telefoons en tablets](Phones-and-tablets.md#iphone-and-ipad). |
 | Wifi | Verbind eerst met het netwerk van de adapter. De meeste gebruiken het adres `192.168.0.10` en poort `35000`, wat vooraf is ingevuld. Laat het zo staan, dan probeert Caruspex ook andere bekende adressen in dit netwerk. |
 | ENET of DoIP | Sluit de kabel aan, wacht maximaal een minuut op een automatisch adres, kies **Netwerkkabel** en laat het veld leeg. |
 | ENET met eigen wifi | Verbind met zijn netwerk. Kies op een telefoon **ENET via wifi**, op een computer **Netwerkkabel**. Typ op de iPhone het adres van de auto in. |
