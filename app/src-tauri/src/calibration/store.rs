@@ -179,6 +179,8 @@ pub(crate) struct CurveConfig {
     /// Opt-in raw drive sample capture (off by default; only active when
     /// `collect` is true).
     pub raw_capture: bool,
+    /// Opt-in automatic curve calculation at the end of each trip (off by default).
+    pub fit: bool,
 }
 
 impl CurveConfig {
@@ -906,6 +908,7 @@ mod tests {
             monotonic: "increasing".to_string(),
             collect: false,
             raw_capture: false,
+            fit: false,
         }
     }
 

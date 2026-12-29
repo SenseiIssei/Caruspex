@@ -356,6 +356,14 @@ impl Worker {
     // --- Manufacturer and user values (CustomPids) ------------------------------
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
+        if let Some(reader) = self
+            .calibrated_fuel
+            .as_ref()
+            .and_then(|c| c.reader.as_ref())
+            .filter(|r| r.key == key)
+        {
+            return Some(reader.clone());
+        }
         built_in_pid(key)
             .or_else(|| {
                 self.user_pids

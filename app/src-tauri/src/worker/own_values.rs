@@ -3,6 +3,7 @@
 // or answers worse. The interface keeps it with the car (state/ownValues.ts)
 // and hands it over by the keys of this start.
 use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::path::PathBuf;
 
 use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_data::pids::find_pid;
@@ -51,6 +52,20 @@ pub struct StandIn {
     pub offset: f64,
 }
 
+/// An applied fuel curve that the standard fuel level 012F is read through.
+#[derive(Clone, Debug, PartialEq)]
+pub(super) struct CalibratedFuel {
+    /// Table name in the car's `lookupTables`.
+    pub table: String,
+    /// The value that reads the curve's sensor.
+    pub key: i32,
+    /// The value that reads 012F itself, when the sensor is 012F.
+    pub reader: Option<CustomPid>,
+}
+
+/// Key of the value that reads 012F for an applied fuel curve.
+const FUEL_012F_READER_KEY: i32 = crate::calibration::fit_store::FUEL_012F_READER_KEY;
+
 /// The values the start page shows as tiles.
 const TILES: [i32; 4] = [0x05, 0x2F, 0x42, 0xA6];
 
@@ -89,7 +104,147 @@ pub(super) struct OwnRound {
 }
 
 impl Worker {
+    /// The calibration folder and the `garage.json` next to it.
+    fn calibration_paths(&self) -> Option<(PathBuf, PathBuf)> {
+        let base = self.calibration.borrow().folder()?.to_path_buf();
+        let garage_path = base.parent()?.join("garage.json");
+        Some((base, garage_path))
+    }
+
+    /// Works out whether an applied fuel curve of the connected car feeds
+    /// 012F, and through which value. The stored stand-ins of the car are
+    /// not changed: while the curve is applied, 012F is read through the
+    /// curve's sensor and the table, and after a rollback the stand-in the
+    /// car had (or none) is used again.
+    ///
+    /// The second value names the applied fuel curve and why 012F is not
+    /// read through it, when there is such a curve.
+    fn calibrated_fuel_for(
+        &self,
+        car_id: &str,
+    ) -> (
+        Option<CalibratedFuel>,
+        Option<(String, crate::calibration::fit_store::FuelCurveNotInEffect)>,
+    ) {
+        use crate::calibration::fit_store::FuelCurveNotInEffect as Why;
+        let Some((_, garage_path)) = self.calibration_paths() else {
+            return (None, None);
+        };
+        let Some(curve) = crate::calibration::fit_store::applied_fuel_curve(&garage_path, car_id)
+        else {
+            return (None, None);
+        };
+        let name = curve.name.clone();
+        if let Some(stand_in) =
+            crate::calibration::fit_store::conflicting_user_stand_in(&garage_path, car_id, &curve)
+        {
+            return (None, Some((name, Why::new("standIn", stand_in))));
+        }
+        if curve.sensor.pack.is_empty()
+            && matches!(
+                curve.sensor.request.trim().to_ascii_uppercase().as_str(),
+                "2F" | "012F"
+            )
+        {
+            let reader = CustomPid {
+                key: FUEL_012F_READER_KEY,
+                name: "Fuel Tank Level Input".to_string(),
+                request: "012F".to_string(),
+                equation: "A*100/255".to_string(),
+                unit: "%".to_string(),
+                min_value: 0.0,
+                max_value: 100.0,
+                ..CustomPid::default()
+            };
+            return (
+                Some(CalibratedFuel {
+                    table: curve.name,
+                    key: FUEL_012F_READER_KEY,
+                    reader: Some(reader),
+                }),
+                None,
+            );
+        }
+        let user = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
+        let key =
+            crate::calibration::collector::resolve_sensor_key(&curve.sensor, &user).or_else(|| {
+                let req = curve.sensor.request.trim().to_ascii_uppercase();
+                let hdr = curve.sensor.header.trim().to_ascii_uppercase();
+                user.iter()
+                    .find(|p| {
+                        !req.is_empty()
+                            && p.request.trim().to_ascii_uppercase() == req
+                            && (hdr.is_empty() || p.header.trim().to_ascii_uppercase() == hdr)
+                            && (curve.sensor.name.is_empty() || p.name == curve.sensor.name)
+                    })
+                    .map(|p| p.key)
+            });
+        let Some(key) = key.filter(|k| *k >= 0x100) else {
+            return (None, Some((name, Why::new("sensor", ""))));
+        };
+        (
+            Some(CalibratedFuel {
+                table: curve.name,
+                key,
+                reader: None,
+            }),
+            None,
+        )
+    }
+
+    /// Puts the applied fuel curve in place of the 012F stand-in the
+    /// interface sent, if there is one.
+    fn apply_calibrated_fuel(&mut self, own: &mut OwnValues) {
+        let (calibrated, not_in_effect) = self.calibrated_fuel_for(&own.car);
+        self.fuel_curve_check = not_in_effect
+            .map(|(curve, why)| (own.car.clone(), curve, why))
+            .or_else(|| {
+                calibrated.as_ref().map(|c| {
+                    (
+                        own.car.clone(),
+                        c.table.clone(),
+                        crate::calibration::fit_store::FuelCurveNotInEffect::new("", ""),
+                    )
+                })
+            });
+        if let Some(c) = &calibrated {
+            own.stand_ins.retain(|s| s.pid != 0x2F);
+            own.stand_ins.push(StandIn {
+                pid: 0x2F,
+                key: c.key,
+                always: true,
+                factor: 1.0,
+                offset: 0.0,
+                ..StandIn::default()
+            });
+        }
+        self.calibrated_fuel = calibrated;
+    }
+
+    /// The sensor reading of 012F through the applied fuel curve, as the
+    /// share of the full tank the table gives.
+    fn calibrated_fuel_value(&self, s: &StandIn, value: f64) -> f64 {
+        match &self.calibrated_fuel {
+            Some(c) if s.pid == 0x2F && s.key == c.key => {
+                self.lookup_tables.points(&c.table).map_or(value, |points| {
+                    crate::calibration::fit_store::interpolate(points, value)
+                })
+            }
+            _ => value,
+        }
+    }
+
+    fn is_calibrated_fuel(&self, s: &StandIn) -> bool {
+        self.calibrated_fuel
+            .as_ref()
+            .is_some_and(|c| s.pid == 0x2F && s.key == c.key)
+    }
+}
+
+impl Worker {
     pub(super) fn set_own_values(&mut self, mut own: OwnValues) {
+        self.own_from_interface = own.clone();
+        self.apply_calibrated_fuel(&mut own);
         for s in &mut own.stand_ins {
             if s.key == 0
                 && !s.pack.is_empty()
@@ -110,6 +265,7 @@ impl Worker {
                     .is_some_and(|p| !p.asks_one_of(&alarm))
         });
         if own == self.own {
+            self.report_fuel_curve_use();
             return;
         }
         let before = self.polled_with_sources();
@@ -128,6 +284,7 @@ impl Worker {
         self.share_out();
         self.forget_unread(&before);
         if !self.obd_ready || self.truck_connected() {
+            self.report_fuel_curve_use();
             return;
         }
         self.leave_unused_sessions();
@@ -140,6 +297,60 @@ impl Worker {
             }
         }
         self.sync_calibration_poll();
+        self.report_fuel_curve_use();
+    }
+
+    /// A calibration curve was applied or rolled back. The interface sends
+    /// the own values again only when they changed, so an apply or rollback
+    /// that leaves the lookup tables as they were would otherwise not reach
+    /// the worker. Reads the own values as the interface sent them, with the
+    /// lookup tables stored for the car now.
+    pub(super) fn refresh_applied_curve(&mut self) {
+        let mut own = self.own_from_interface.clone();
+        if let Some((_, garage_path)) = self.calibration_paths()
+            && let Some(tables) =
+                crate::calibration::fit_store::stored_lookup_tables(&garage_path, &own.car)
+        {
+            own.lookup_tables = tables;
+        }
+        self.set_own_values(own);
+    }
+
+    /// Notes whether the applied fuel curve of the car feeds 012F, for the
+    /// Calibration tab, and writes a line to the log when an applied fuel
+    /// curve is not used.
+    fn report_fuel_curve_use(&mut self) {
+        use crate::calibration::fit_store::FuelCurveNotInEffect as Why;
+        let mut check = self.fuel_curve_check.take();
+        if let Some((_, _, why)) = check.as_mut()
+            && why.reason.is_empty()
+        {
+            // The curve was put in place; it is used only while its stand-in
+            // is still among the ones read.
+            let key = self.calibrated_fuel.as_ref().map(|c| c.key);
+            let kept = key.is_some_and(|k| {
+                self.own
+                    .stand_ins
+                    .iter()
+                    .any(|s| s.pid == 0x2F && s.key == k)
+            });
+            if !kept {
+                let off = key.is_some_and(|k| self.own.off.contains(&k));
+                *why = Why::new(if off { "off" } else { "unavailable" }, "");
+            }
+        }
+        let report = check
+            .and_then(|(car, curve, why)| (!why.reason.is_empty()).then_some((car, curve, why)));
+        let shared = self.calibration.borrow().shared();
+        if let Some((car, curve, why)) = &report
+            && shared.fuel_curve_not_in_effect(car, curve).as_ref() != Some(why)
+        {
+            self.log(format!(
+                "Calibration: the applied fuel curve '{curve}' is not used for the fuel level 012F ({})",
+                why.reason
+            ));
+        }
+        shared.set_fuel_curve_not_in_effect(report);
     }
 
     /// Whether this one is read in place of its standard PID.
@@ -343,16 +554,23 @@ impl Worker {
             let Some(at) = list.iter().position(|p| p.key == s.key) else {
                 continue;
             };
-            let own = readings[at].ok.then_some(readings[at].value.value);
+            let own = readings[at]
+                .ok
+                .then_some(readings[at].value.value)
+                .map(|v| self.calibrated_fuel_value(&s, v));
             let value = match own.and_then(|v| s.as_standard(v)) {
                 None if self.supported.contains(&s.pid) => {
                     self.uncalibrated.remove(&s.pid);
                     self.with_obd(|o| o.read_live(s.pid))
                 }
                 value => {
+                    let uncal = readings[at].uncalibrated.or_else(|| {
+                        self.is_calibrated_fuel(&s)
+                            .then_some(readings[at].value.value)
+                    });
                     if let Some(raw) = readings[at]
                         .ok
-                        .then_some(readings[at].uncalibrated)
+                        .then_some(uncal)
                         .flatten()
                         .and_then(|u| s.as_standard(u))
                         .map(|v| v.value)
@@ -383,7 +601,7 @@ impl Worker {
         let own = self.stand_in_for(pid).cloned().and_then(|s| {
             let (_, readings, _) = self.ask_custom(&[s.key]);
             let reading = readings.first().filter(|r| r.ok)?;
-            s.as_standard(reading.value.value)
+            s.as_standard(self.calibrated_fuel_value(&s, reading.value.value))
         });
         let has = self.supported.is_empty() || self.supported.contains(&pid);
         let value = match own {

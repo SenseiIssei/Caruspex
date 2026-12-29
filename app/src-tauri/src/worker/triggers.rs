@@ -891,8 +891,13 @@ pub(crate) struct RegisteredAction {
 
 /// Actions registered in code. The calibration pass of a later change
 /// registers here; until then no action is registered, so nothing is queued.
+static REGISTERED: [RegisteredAction; 1] = [RegisteredAction {
+    name: "calibration_fit",
+    run: crate::calibration::fit_store::on_trip_ended,
+}];
+
 pub(crate) fn registered_actions() -> &'static [RegisteredAction] {
-    &[]
+    &REGISTERED
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]

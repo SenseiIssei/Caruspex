@@ -115,6 +115,15 @@ struct LiveTracker {
 pub(crate) struct SharedCalibration {
     config_generation: AtomicU64,
     live: Mutex<LiveTracker>,
+    /// Car, applied fuel curve and why 012F is not read through it, as the
+    /// worker last saw it.
+    fuel_not_in_effect: Mutex<
+        Option<(
+            String,
+            String,
+            crate::calibration::fit_store::FuelCurveNotInEffect,
+        )>,
+    >,
 }
 
 fn steady_scatter_limit(cfg: &CurveConfig) -> f64 {
@@ -139,6 +148,32 @@ impl SharedCalibration {
 
     pub(crate) fn generation(&self) -> u64 {
         self.config_generation.load(Ordering::SeqCst)
+    }
+
+    /// Stores why the applied fuel curve of a car is not used for 012F.
+    pub(crate) fn set_fuel_curve_not_in_effect(
+        &self,
+        report: Option<(
+            String,
+            String,
+            crate::calibration::fit_store::FuelCurveNotInEffect,
+        )>,
+    ) {
+        if let Ok(mut g) = self.fuel_not_in_effect.lock() {
+            *g = report;
+        }
+    }
+
+    /// Why the applied fuel curve `curve` of car `car` is not used for
+    /// 012F, if the worker found such a reason.
+    pub(crate) fn fuel_curve_not_in_effect(
+        &self,
+        car: &str,
+        curve: &str,
+    ) -> Option<crate::calibration::fit_store::FuelCurveNotInEffect> {
+        let g = self.fuel_not_in_effect.lock().ok()?;
+        let (c, name, why) = g.as_ref()?;
+        (c == car && name == curve).then(|| why.clone())
     }
 
     /// Records a live pre-calibration sample from the worker loop.
@@ -588,6 +623,11 @@ impl Collector {
         self.dir = dir;
     }
 
+    /// The `calibration` folder next to `garage.json`, if known.
+    pub(crate) fn folder(&self) -> Option<&Path> {
+        self.dir.as_deref()
+    }
+
     fn reload_if_needed(&mut self, car: &str, custom_pids: &[CustomPid]) {
         let generation = self.shared.generation();
         if self.loaded_car == car && self.loaded_generation == generation {
@@ -907,6 +947,7 @@ mod tests {
             monotonic: "increasing".to_string(),
             collect,
             raw_capture,
+            fit: false,
         }
     }
 

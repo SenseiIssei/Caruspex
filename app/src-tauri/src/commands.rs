@@ -2740,3 +2740,96 @@ pub(crate) fn calibration_record_anchor(
         .calibration()
         .record_anchor(&base, &car_id, &curve_name, y_obs, key)
 }
+
+#[tauri::command]
+pub(crate) fn calibration_set_fit(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    fit: bool,
+) -> Result<crate::calibration::store::CurveConfig> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let (cfg_opt, _) = crate::calibration::store::read_curve(&base, &car_id, &curve_name);
+    let mut cfg = cfg_opt.ok_or_else(|| format!("Curve '{curve_name}' not found."))?;
+    cfg.fit = fit;
+    let saved = crate::calibration::store::save_curve(&base, &car_id, cfg)?;
+    state.worker.calibration().bump_config();
+    Ok(saved)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_fit_state(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    let mut status =
+        crate::calibration::fit_store::fit_state(&state.garage_path, &car_id, &curve_name)?;
+    // Reasons that only the worker knows, such as a sensor it cannot read.
+    if status.not_in_effect.is_none()
+        && crate::calibration::fit_store::is_applied_fuel_curve(
+            &state.garage_path,
+            &car_id,
+            &curve_name,
+        )
+        && let Some(why) = state
+            .worker
+            .calibration()
+            .fuel_curve_not_in_effect(&car_id, &curve_name)
+    {
+        status.not_in_effect = Some(why);
+    }
+    Ok(status)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_calculate_now(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    method: Option<String>,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    crate::calibration::fit_store::calculate_now(
+        &state.garage_path,
+        &car_id,
+        &curve_name,
+        method.as_deref(),
+    )
+}
+
+#[tauri::command]
+pub(crate) fn calibration_apply_proposal(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    let status =
+        crate::calibration::fit_store::apply_proposal(&state.garage_path, &car_id, &curve_name)?;
+    // The interface sends the own values again only when they changed, which
+    // an apply or rollback that leaves the lookup tables as they were does not.
+    state.worker.send(crate::worker::Job::RefreshAppliedCurve);
+    Ok(status)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_discard_proposal(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    crate::calibration::fit_store::discard_proposal(&state.garage_path, &car_id, &curve_name)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_rollback_table(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    let status =
+        crate::calibration::fit_store::rollback_table(&state.garage_path, &car_id, &curve_name)?;
+    // The interface sends the own values again only when they changed, which
+    // an apply or rollback that leaves the lookup tables as they were does not.
+    state.worker.send(crate::worker::Job::RefreshAppliedCurve);
+    Ok(status)
+}

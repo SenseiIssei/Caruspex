@@ -50,7 +50,7 @@ mod missed;
 mod own_values;
 mod reconnect;
 mod silence;
-mod triggers;
+pub(crate) mod triggers;
 mod truck;
 mod truck_check;
 mod uds;
@@ -255,6 +255,9 @@ pub enum Job {
     SetTruck(Option<u32>),
     /// Reloads active calibration curves and updates background polling.
     SyncCalibration,
+    /// A calibration curve was applied or rolled back: read again whether an
+    /// applied fuel curve feeds 012F, and the lookup tables of the car.
+    RefreshAppliedCurve,
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -462,6 +465,9 @@ pub struct Worker {
     standing: Vec<StandIn>,
     /// What the owner set for the own and manufacturer values of this car.
     own: OwnValues,
+    /// The same as the interface sent it, before an applied fuel curve put
+    /// its own stand-in for 012F in place (worker/own_values.rs).
+    own_from_interface: OwnValues,
     /// The standard PIDs the car says it has, empty while unknown.
     supported: BTreeSet<i32>,
     poll_index: usize,
@@ -503,6 +509,16 @@ pub struct Worker {
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
     /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
     uncalibrated: std::collections::HashMap<i32, f64>,
+    /// The applied fuel curve that 012F is read through, with the key of the
+    /// value that reads its sensor (calibration/fit_store.rs).
+    calibrated_fuel: Option<own_values::CalibratedFuel>,
+    /// The applied fuel curve of the car last checked, and why 012F is not
+    /// read through it (an empty reason while it is).
+    fuel_curve_check: Option<(
+        String,
+        String,
+        crate::calibration::fit_store::FuelCurveNotInEffect,
+    )>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -726,6 +742,7 @@ impl Worker {
             poll_pids: Vec::new(),
             standing: Vec::new(),
             own: OwnValues::default(),
+            own_from_interface: OwnValues::default(),
             supported: BTreeSet::new(),
             poll_index: 0,
             live_waiting: Vec::new(),
@@ -748,6 +765,8 @@ impl Worker {
                 crate::calibration::collector::Collector::default(),
             ),
             uncalibrated: std::collections::HashMap::new(),
+            calibrated_fuel: None,
+            fuel_curve_check: None,
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -1374,6 +1393,7 @@ impl Worker {
             Job::ApplySettings(values) => self.apply_settings(values),
             Job::SetTruck(rate) => self.truck_request = rate,
             Job::SyncCalibration => self.sync_calibration_poll(),
+            Job::RefreshAppliedCurve => self.refresh_applied_curve(),
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),
             Job::Shutdown => self.shutdown(),

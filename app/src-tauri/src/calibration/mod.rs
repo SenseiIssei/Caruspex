@@ -3,4 +3,5 @@
 //! and direct reference points).
 
 pub(crate) mod collector;
+pub(crate) mod fit_store;
 pub(crate) mod store;
