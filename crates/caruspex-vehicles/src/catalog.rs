@@ -350,17 +350,23 @@ pub(crate) fn covers(g: &VehicleGeneration, year: i32) -> bool {
 fn fold(text: &str) -> Vec<u8> {
     let mut out = Vec::with_capacity(text.len());
     let mut chars = text.chars().peekable();
-    let mut after_cyrillic = false;
+    let mut before = ' ';
     while let Some(c) = chars.next() {
         if c.is_ascii() {
             out.push(c.to_ascii_lowercase() as u8);
-            after_cyrillic = false;
+            before = c;
             continue;
         }
-        let alone = !after_cyrillic && !chars.peek().copied().is_some_and(is_cyrillic);
-        after_cyrillic = is_cyrillic(c);
+        let alone = !is_cyrillic(before) && !chars.peek().copied().is_some_and(is_cyrillic);
+        // The end of "Таврия" is written "ia".
+        let after_i = matches!(before, 'и' | 'И');
+        before = c;
         for c in c.to_lowercase() {
-            let look = if alone { look_alike(c) } else { None };
+            let look = match c {
+                'я' if after_i => Some("a"),
+                _ if alone => look_alike(c),
+                _ => None,
+            };
             match look.or_else(|| latin(c)) {
                 Some(letters) => out.extend_from_slice(letters.as_bytes()),
                 None => match plain_character(c) {
@@ -617,7 +623,11 @@ fn add_unique(v: &mut Vec<String>, s: String) {
 
 /// Other names a brand is sold under, only for the search: the catalog keeps
 /// one brand per car. Folded like the search words.
-const BRAND_NAMES: &[(&str, &str)] = &[("Opel", "vauxhall")];
+const BRAND_NAMES: &[(&str, &str)] = &[
+    ("Opel", "vauxhall"),
+    ("Volkswagen", "vw"),
+    ("Chevrolet", "chevy"),
+];
 
 /// Brands as they are written in other scripts, in lower case. Most spellings
 /// are labels of Wikidata (CC0). Looked up in the query only, so the search
@@ -928,8 +938,17 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
 /// between 1950 and 2049 counts as a year. Best hits first. The usual
 /// `limit` is 20.
 pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
-    let folded = fold(&with_latin_brands(query));
-    let tokens = words(&folded);
+    let query = with_latin_brands(query);
+    let found = search_folded(&fold(&query), limit);
+    // Russian writes the c of "Corolla" and "Octavia" with its k.
+    if found.is_empty() && query.contains('к') {
+        return search_folded(&fold(&query.replace('к', "c")), limit);
+    }
+    found
+}
+
+fn search_folded(folded: &[u8], limit: usize) -> Vec<&'static VehicleGeneration> {
+    let tokens = words(folded);
     // The parts as typed: "corsa-e" is one name, not a Corsa of generation E.
     let names: Vec<String> = folded
         .split(|&c| c == b' ')

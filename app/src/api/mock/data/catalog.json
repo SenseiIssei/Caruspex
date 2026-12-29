@@ -8496,7 +8496,7 @@
 ["GAZ","12 ZIM","I",1950,1960,1,1,0,0,0,0,"",0,"","","","GAZ-12|ZIM",false,0,false,0,true],
 ["GAZ","13 Chaika","I",1959,1981,1,1,0,0,0,0,"",0,"","","","GAZ-13|Chaika|Tschaika",false,0,false,0,true],
 ["GAZ","14 Chaika","I",1977,1988,1,1,0,0,0,0,"",0,"","","","GAZ-14|Chaika|Tschaika",false,0,false,0,true],
-["GAZ","Gazelle","I",1994,2010,4,35,0,1,2008,1,"6789543",0,"Bei frühen Baujahren ist die Buchse nicht belegt.","The socket is not confirmed for early model years.","","GAZ-3302|33021|33023|2705|3221|32213|330202|GAZelle|Gasel",false,0,false,0,true],
+["GAZ","Gazelle","I",1994,2010,4,35,0,1,2008,1,"6789543",0,"Bei frühen Baujahren ist die Buchse nicht belegt.","The socket is not confirmed for early model years.","","GAZ-3302|33021|33023|2705|3221|32213|330202|GAZelle|Gazel|Gasel",false,0,false,0,true],
 ["GAZ","Gazelle Business","I",2010,0,4,35,1,1,0,1,"6789543",0,"","","","GAZ-3302|GAZ-2705|GAZ-3221|GAZelle Business",false,0,false,0,true],
 ["GAZ","Gazelle Next","I",2013,0,4,35,1,1,0,1,"6789543",0,"","","","GAZ-A21|A22|A31|A32|A64|GAZelle NEXT|Gazelle NN",false,0,false,0,true],
 ["GAZ","Sobol","I",1998,0,4,35,0,1,2008,1,"6789543",0,"Bei frühen Baujahren ist die Buchse nicht belegt.","The socket is not confirmed for early model years.","","GAZ-2752|2217|22171|2310|Barguzin|Sobol Business",false,0,false,0,true],

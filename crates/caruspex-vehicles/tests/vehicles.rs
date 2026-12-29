@@ -1145,6 +1145,10 @@ fn names_people_type_are_found() {
     let first = |q: &str| search_catalog(q, 5)[0];
     assert_eq!(first("vauxhall astra").brand, "Opel");
     assert_eq!(first("vauxhall corsa 2015").model, "Corsa");
+    // Nobody types the whole name of these.
+    assert_eq!(first("vw golf 7").generation, "VII");
+    assert_eq!(first("VW Polo 2005").model, "Polo");
+    assert_eq!(first("chevy tahoe").model, "Tahoe");
     let e = first("corsa-e");
     assert!(
         e.aliases.contains("Corsa-e") || e.generation == "F",
@@ -2389,13 +2393,17 @@ fn search_reads_every_script() {
         ("Москвич 412", "Moskvich 412"),
         ("БМВ Х5", "BMW X5"),
         ("Ситроен С4", "Citroën C4"),
+        ("ЗАЗ Таврия", "ZAZ 1102 Tavria"),
+        ("газель", "GAZ Gazelle"),
+        ("Тойота Королла", "Toyota Corolla"),
+        ("Шкода Октавия", "Škoda Octavia"),
         ("Фольксваген Гольф", "Volkswagen Golf"),
-        ("мерседес-бенц w203", "Mercedes-Benz C-Class"),
+        ("мерседес-бенц w203", "Mercedes-Benz C-Klasse"),
         ("宝马X5", "BMW X5"),
         ("大众汽车 golf", "Volkswagen Golf"),
         ("トヨタ プリウス", "Toyota "),
         ("현대 i30", "Hyundai i30"),
-        ("مرسيدس w203", "Mercedes-Benz C-Class"),
+        ("مرسيدس w203", "Mercedes-Benz C-Klasse"),
         ("بي إم دبليو x٥", "BMW X5"),
         ("टोयोटा corolla", "Toyota Corolla"),
     ] {
