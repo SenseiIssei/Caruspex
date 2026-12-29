@@ -43,6 +43,9 @@ const CLEAR_REQUEST_MS: u64 = 5000;
 
 /// The usual wait of [`Uds::request`].
 pub const DEFAULT_UDS_TIMEOUT_MS: u64 = 2000;
+/// Every status bit but "not tested since the last clear" (10) and "not
+/// tested in this cycle" (40), ISO 14229.
+const TESTED_ONLY: u8 = 0xAF;
 
 /// One fault from service 19: the two-byte SAE code plus the failure type
 /// byte (what kind of fault) and the status byte (how current it is).
@@ -235,6 +238,8 @@ struct Exchange {
     nrc: Option<u8>,
     /// Part of the answer got lost, also when asked again: `data` ends there.
     cut: bool,
+    /// Nothing usable was left of an answer with a gap, also when asked again.
+    lost: bool,
     /// The adapter or the bus failed, so silence says nothing about the unit.
     not_asked: bool,
 }
@@ -608,6 +613,7 @@ fn exchange(
             }
             // The unit is there, only its answer is not whole.
             ex.answered = true;
+            ex.lost = true;
             ex.error = long_answer_lost();
             return ex;
         }
@@ -1073,7 +1079,16 @@ impl<'a> Uds<'a> {
     /// 19 02 with the given status mask (0xFF: everything the ECU reports).
     /// `Err` also when a part of the list got lost twice.
     pub fn read_dtcs(&mut self, status_mask: u8) -> Result<Vec<UdsDtc>, String> {
-        let ex = self.exchange(&[0x19, 0x02, status_mask], DEFAULT_UDS_TIMEOUT_MS);
+        let mut ex = self.exchange(&[0x19, 0x02, status_mask], DEFAULT_UDS_TIMEOUT_MS);
+        if status_mask == 0xFF && (ex.lost || ex.cut) {
+            // Some units (Ford) then list hundreds of codes of which nothing
+            // is known but that their test has not run yet. Without these two
+            // bits the list is short, and no fault is missing.
+            let short = self.exchange(&[0x19, 0x02, TESTED_ONLY], DEFAULT_UDS_TIMEOUT_MS);
+            if short.positive && !short.cut {
+                ex = short;
+            }
+        }
         if !ex.positive {
             return Err(ex.error);
         }
@@ -1096,6 +1111,11 @@ impl<'a> Uds<'a> {
             });
         for r in records {
             if r[0] == 0 && r[1] == 0 && r[2] == 0 {
+                continue;
+            }
+            // Only "the test has not run yet": Ford lists every code it knows
+            // that way, and none of them is a fault.
+            if r[3] != 0 && r[3] & TESTED_ONLY == 0 {
                 continue;
             }
             if self
