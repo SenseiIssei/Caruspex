@@ -12,7 +12,7 @@ use caruspex_record::{CustomPid, CustomReading, DirectAsk, single_unit};
 use super::{Worker, clock};
 
 /// The 5.2 s measured, and a little more.
-const WINDOW: Duration = Duration::from_millis(5500);
+pub(super) const WINDOW: Duration = Duration::from_millis(5500);
 /// An answer before this shows that a unit is not silent. Not much shorter: over
 /// a slow adapter a question to one unit alone takes more than a second.
 const NOT_SILENT: Duration = Duration::from_millis(4500);

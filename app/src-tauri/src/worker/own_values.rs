@@ -31,6 +31,64 @@ pub struct OwnValues {
     /// Named lookup tables of the car, for INTERP(expr:'name').
     #[serde(deserialize_with = "crate::garage::lenient_lookup_tables")]
     pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
+    /// Tank capacity of the car in litres, for car{TankCapacity}.
+    #[serde(default)]
+    pub tank_litres: Option<f64>,
+    /// Fuel of the engine, 1 petrol or 2 diesel, for car{FuelType}.
+    #[serde(default)]
+    pub engine_fuel: Option<f64>,
+    /// Engine displacement in litres, for car{Displacement}.
+    #[serde(default)]
+    pub displacement_litres: Option<f64>,
+    /// The other values of the active vehicle, read through carValue.
+    #[serde(default, deserialize_with = "read_car_data")]
+    pub car_data: BTreeMap<String, caruspex_record::CarValue>,
+}
+
+// caruspex-record does not use serde, so the worker reads the numbers and
+// texts that the interface sends.
+fn read_car_data<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<BTreeMap<String, caruspex_record::CarValue>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Sent {
+        Number(f64),
+        Text(String),
+    }
+    let sent = BTreeMap::<String, Sent>::deserialize(d)?;
+    Ok(sent
+        .into_iter()
+        .map(|(name, value)| {
+            let value = match value {
+                Sent::Number(n) => caruspex_record::CarValue::Number(n),
+                Sent::Text(t) => caruspex_record::CarValue::Text(t),
+            };
+            (name, value)
+        })
+        .collect())
+}
+
+impl OwnValues {
+    /// The settings equations and tiles read, only for a car in the garage:
+    /// without one, nothing is known about the car's settings.
+    fn car_settings(&self) -> caruspex_record::CarSettings {
+        if self.car.is_empty() {
+            return caruspex_record::CarSettings::default();
+        }
+        let positive = |v: Option<f64>| v.filter(|v| v.is_finite() && *v > 0.0);
+        caruspex_record::CarSettings {
+            tank_litres: positive(self.tank_litres),
+            engine_fuel: self.engine_fuel.filter(|v| *v == 1.0 || *v == 2.0),
+            displacement_litres: positive(self.displacement_litres),
+            other: self
+                .car_data
+                .iter()
+                .filter(|(name, _)| caruspex_record::CarSetting::known(name))
+                .map(|(name, value)| (name.clone(), value.clone()))
+                .collect(),
+        }
+    }
 }
 
 /// The value `key` is delivered as the standard PID `pid`.
@@ -242,6 +300,35 @@ impl Worker {
 }
 
 impl Worker {
+    /// All settings of the active vehicle, for the readers of equations.
+    pub(super) fn active_car_settings(&self) -> caruspex_record::CarSettings {
+        self.car_settings.clone()
+    }
+
+    /// One value of the active vehicle, the same as car{Name} in an equation.
+    #[cfg(test)]
+    pub(super) fn active_car_value(
+        &self,
+        setting: caruspex_record::CarSetting,
+    ) -> Option<caruspex_record::CarValue> {
+        setting.read(&self.active_car_settings())
+    }
+
+    /// Lookup tables of the active vehicle.
+    pub(super) fn active_car_lookup_tables(&self) -> caruspex_record::LookupTables {
+        self.lookup_tables.clone()
+    }
+
+    /// Disabled values of the active vehicle.
+    pub(super) fn active_car_disabled(&self) -> &std::collections::HashSet<i32> {
+        &self.own.off
+    }
+
+    /// Values of the active vehicle that keep their totals between measurements.
+    pub(super) fn active_car_kept(&self) -> &std::collections::HashSet<i32> {
+        &self.own.keep
+    }
+
     pub(super) fn set_own_values(&mut self, mut own: OwnValues) {
         self.own_from_interface = own.clone();
         self.apply_calibrated_fuel(&mut own);
@@ -279,7 +366,10 @@ impl Worker {
         if own.lookup_tables != self.own.lookup_tables {
             self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
         }
+        self.car_settings = own.car_settings();
         let was = std::mem::replace(&mut self.own, own);
+        // A stand-in that is gone leaves no raw value behind.
+        self.uncalibrated.clear();
         self.keep_others(&was);
         self.share_out();
         self.forget_unread(&before);
@@ -372,7 +462,7 @@ impl Worker {
         self.standing = Vec::new();
         let mut combined = self.asked_pids.clone();
         if !self.live_timing {
-            for &pid in &self.cal_poll_pids {
+            for &pid in self.cal_poll_pids.iter().chain(&self.trip_poll_pids) {
                 if !combined.contains(&pid) {
                     combined.push(pid);
                 }
@@ -408,6 +498,8 @@ impl Worker {
         // The pages hear of it here as well: right after connecting, long
         // before somebody reads the faults.
         self.emit("car_pids", json!({ "pids": supported }));
+        // The trip computer reads only the values the car has.
+        self.trip_poll_pids = self.trip_poll_needs();
         self.share_out();
         self.tell_stand_ins();
     }
@@ -443,7 +535,7 @@ impl Worker {
             .chain(cal.iter().copied())
             .chain(standing)
         {
-            if !self.own.off.contains(&key) && !keys.contains(&key) {
+            if !self.active_car_disabled().contains(&key) && !keys.contains(&key) {
                 keys.push(key);
             }
         }
@@ -455,7 +547,7 @@ impl Worker {
     pub(super) fn with_sources(&self, keys: &[i32]) -> OwnRound {
         let list: Vec<CustomPid> = keys
             .iter()
-            .filter(|k| !self.own.off.contains(k))
+            .filter(|k| !self.active_car_disabled().contains(k))
             .filter_map(|&k| self.find_custom(k))
             .collect();
         let mut round = OwnRound {
@@ -487,7 +579,7 @@ impl Worker {
                     }
                     seen.push(source.key);
                     let there = round.list.iter().any(|p| p.key == source.key);
-                    let why = if self.own.off.contains(&source.key) {
+                    let why = if self.active_car_disabled().contains(&source.key) {
                         Some(l(
                             "Die Quelle „%1“ ist ausgeschaltet.",
                             "The source \"%1\" is switched off.",
@@ -582,10 +674,14 @@ impl Worker {
                     value
                 }
             };
+            #[cfg(desktop)]
+            if readings[at].from_garage {
+                self.measured.retain(|m| m.key != s.pid);
+            } else {
+                self.keep_for_ai(value.as_slice());
+            }
             values.extend(value);
         }
-        #[cfg(desktop)]
-        self.keep_for_ai(&values);
         values.iter().map(to_row).collect()
     }
 

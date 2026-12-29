@@ -1,4 +1,5 @@
 // The owner's own 3D model in place of the drawn shell.
+import { carValue } from "../../state/carAccess";
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { call } from "../../api";
 import type { VehicleGenerationInfo } from "../../api";
@@ -29,7 +30,8 @@ export function useOwnModel({
   const garageCar = useGarage(() => findCar(carId) ?? null);
   const [sessionModel, setSessionModel] = useState<{ path: string; turned: boolean } | null | undefined>(undefined);
   useEffect(() => setSessionModel(undefined), [carId]);
-  const savedModel = garageCar?.xrayModel ? { path: garageCar.xrayModel, turned: !!garageCar.xrayModelTurned } : null;
+  const storedPath = carValue("XrayModel", garageCar);
+  const savedModel = storedPath ? { path: storedPath, turned: !!carValue("XrayModelTurned", garageCar) } : null;
   const ownModel = shown ? (sessionModel ?? null) : sessionModel === undefined ? savedModel : sessionModel;
   const [modelState, setModelState] = useState<{ path: string; state: "loading" | "shown" | "error"; error?: string } | null>(null);
   const loadedPath = useRef("");

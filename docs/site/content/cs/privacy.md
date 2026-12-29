@@ -19,6 +19,7 @@ Všechno zůstává ve vašem počítači:
 | Hlášení problémů | jen když hlášení musí čekat na internet, a čísla odeslaných hlášení | složka `problem-reports` vedle garáže |
 | Vlastní živé hodnoty | jen když importujete seznam | `custom_pids.csv`, `kept_values.json`, vedle nastavení |
 | Zprávy z prvního testu KKL | jen když nějakou uložíte | složka `test-reports` ve složce nastavení; VIN a číslo imobilizéru se zkracují, pokud nezaškrtnete políčko |
+| Kalibrační data snímače | jen když v garáži přidáte křivku | složka `calibration` vedle `garage.json`, bez data, polohy a VIN |
 
 Kterýkoli z těchto souborů můžete kdykoli smazat. V telefonu může jejich kopii obsahovat záloha systému (Google, iCloud).
 
@@ -26,7 +27,7 @@ Kterýkoli z těchto souborů můžete kdykoli smazat. V telefonu může jejich 
 
 Při každé instalaci, i po aktualizaci ze starší verze, se Caruspex jednou zeptá, zda má hledat aktualizace. Teprve po odpovědi "ano" se zeptá GitHubu, zda existuje novější verze, při spuštění a pak každých šest hodin, dokud běží. Nic o vás ani o autě se přitom neodesílá. Bez "ano" nejde na GitHub žádný požadavek. Lze to kdykoli změnit v nastavení v části **Okno a jazyk**. Jinak se Caruspex k internetu nepřipojuje. Komunikace s adaptérem Wi-Fi, kabelem ENET nebo autem s DoIP zůstává ve vaší místní síti.
 
-Aktualizace hledají jen verze zveřejněné na GitHubu; kopie, kterou si sestavíte sami, to nedělá nikdy. Když Caruspex hledá aktualizaci nebo ji stahuje, vidí GitHub jako u každého stahování IP adresu počítače a verzi Caruspexu; Caruspex sám neodesílá ani neukládá nic dalšího a nikdo jiný, ani projekt, to nevidí. Platí pro to prohlášení o ochraně soukromí GitHubu. Aktualizace se stahují jen z vydání repozitáře Caruspex. Tlačítka jako **Nahlásit na GitHubu** jen otevřou prohlížeč; co tam odešlete, je na vás.
+Aktualizace hledají jen verze zveřejněné na GitHubu; kopie, kterou si sestavíte sami, to nedělá nikdy. Když Caruspex hledá aktualizaci nebo ji stahuje, vidí GitHub jako u každého stahování IP adresu počítače a verzi Caruspexu; Caruspex sám neodesílá ani neukládá nic dalšího a nikdo jiný, ani projekt, to nevidí. Platí pro to prohlášení o ochraně soukromí GitHubu. Aktualizace se stahují jen z vydání repozitáře Caruspex. Tlačítka jako **Nahlásit na GitHubu** jen otevřou prohlížeč; co tam odešlete, je na vás. Při instalaci z F-Droidu se Caruspex neptá a aktualizace nikdy nehledá: přináší je F-Droid.
 
 ## iPhone a iPad
 

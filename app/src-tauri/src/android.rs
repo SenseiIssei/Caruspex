@@ -105,8 +105,8 @@ pub(crate) fn keep_screen_on(on: bool) {
 }
 
 /// Starts or stops the Android foreground service that keeps the worker alive
-/// while collecting data in the background. Returns whether the service is now
-/// running.
+/// while it works in the background, for calibration collection or a started
+/// trip computer. Returns whether the service is now running.
 pub(crate) fn set_background_service(active: bool) -> bool {
     if !active {
         let _ = call::<Value>("backgroundService", json!({ "active": false }));
@@ -114,8 +114,8 @@ pub(crate) fn set_background_service(active: bool) -> bool {
     }
     let title = l("Caruspex sammelt Daten", "Caruspex is collecting data");
     let body = l(
-        "Verbindung zum Adapter bleibt für die Kalibrierung aktiv.",
-        "Keeping the adapter connection active for calibration.",
+        "Die Verbindung zum Adapter bleibt aktiv.",
+        "Keeping the adapter connection active.",
     );
     let channel = l("Datensammlung im Hintergrund", "Background data collection");
     call::<Value>(

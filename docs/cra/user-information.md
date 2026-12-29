@@ -1,6 +1,6 @@
 # User information (Annex II)
 
-Status: 29 December 2026, Caruspex 0.37. Annex II of the Cyber Resilience Act (Regulation (EU) 2024/2847) lists
+Status: 29 December 2026, Caruspex 0.39. Annex II of the Cyber Resilience Act (Regulation (EU) 2024/2847) lists
 the information that must accompany a product with digital elements (Article 13(18)). Caruspex is currently
 outside the scope of the CRA ([scope.md](scope.md)); the information is published anyway, for users on the
 **Security and updates** page of the documentation website in all 18 languages

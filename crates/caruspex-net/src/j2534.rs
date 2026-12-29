@@ -134,6 +134,8 @@ struct Driver {
     gone: bool,
     /// The driver in the 32-bit helper did not come back in time.
     timed_out: bool,
+    /// The status of the last call that failed.
+    status: i32,
 }
 
 impl Driver {
@@ -146,6 +148,7 @@ impl Driver {
             opened: false,
             gone: false,
             timed_out: false,
+            status: 0,
         };
         match driver.api.open() {
             Ok(device) => {
@@ -179,7 +182,14 @@ impl Driver {
             )
             .into();
         }
-        self.api.last_error()
+        // Some drivers have no text, and the number says it in any language.
+        let text = self.api.last_error();
+        let number = format!("J2534 0x{:02X}", self.status);
+        if text.trim().is_empty() {
+            number
+        } else {
+            format!("{number}, {}", text.trim())
+        }
     }
 
     fn connect(&mut self, protocol: u32, flags: u32, baud: u32) -> Result<(), String> {
@@ -195,14 +205,16 @@ impl Driver {
         }
     }
 
-    /// Lets every message through: mask and pattern zero.
-    fn pass_all(&mut self, protocol: u32, size: usize) -> Result<(), String> {
-        let open = Message::new(protocol, &vec![0; size]);
-        if self
+    /// Lets every message through: mask and pattern zero. `flags` as in the
+    /// messages that are to come.
+    fn pass_all(&mut self, protocol: u32, size: usize, flags: u32) -> Result<(), String> {
+        let mut open = Message::new(protocol, &vec![0; size]);
+        open.tx_flags = flags;
+        if let Err(code) = self
             .api
             .start_filter(self.channel, PASS_FILTER, &open, &open, None)
-            .is_err()
         {
+            self.note_error(code);
             return Err(format!(
                 "{}{}",
                 l(
@@ -241,6 +253,7 @@ impl Driver {
     }
 
     fn note_error(&mut self, code: i32) {
+        self.status = code;
         self.timed_out |= code == ERR_BRIDGE_TIMEOUT;
         self.gone |= matches!(
             code,
@@ -294,12 +307,24 @@ struct J2534Link {
     driver: Driver,
     /// PROTOCOL_CAN, or PROTOCOL_FD_CAN with CAN FD.
     protocol: u32,
+    bitrate: u32,
+    /// CAN_ID_BOTH, or the one kind of identifier the channel is open for: 0
+    /// for 11 bit, CAN_29BIT_ID for 29 bit.
+    ids: u32,
 }
 
 pub(crate) fn open(library: &str, bitrate: u32, fd: bool) -> Result<Box<dyn CanLink>, String> {
     let mut driver = Driver::open(library)?;
     let protocol = if fd { PROTOCOL_FD_CAN } else { PROTOCOL_CAN };
-    if let Err(reason) = driver.connect(protocol, CAN_ID_BOTH, bitrate) {
+    // Both kinds of identifiers at once is optional in J2534-1. A device
+    // without it gets a channel for 11 bit and changes over when needed.
+    let mut ids = CAN_ID_BOTH;
+    let mut connected = driver.connect(protocol, ids, bitrate);
+    if connected.is_err() && !driver.gone && driver.connect(protocol, 0, bitrate).is_ok() {
+        ids = 0;
+        connected = Ok(());
+    }
+    if let Err(reason) = connected {
         let what = if fd {
             l(
                 "CAN FD lässt sich am J2534-Gerät nicht verbinden: ",
@@ -313,12 +338,48 @@ pub(crate) fn open(library: &str, bitrate: u32, fd: bool) -> Result<Box<dyn CanL
         };
         return Err(format!("{what}{reason}"));
     }
-    driver.pass_all(protocol, 4)?;
-    Ok(Box::new(J2534Link { driver, protocol }))
+    driver.pass_all(protocol, 4, 0)?;
+    if ids == CAN_ID_BOTH {
+        // Some drivers match the length of the identifier too. The others
+        // may refuse a second filter: the first one lets everything through.
+        let _ = driver.pass_all(protocol, 4, CAN_29BIT_ID);
+    }
+    Ok(Box::new(J2534Link {
+        driver,
+        protocol,
+        bitrate,
+        ids,
+    }))
+}
+
+impl J2534Link {
+    /// Opens the channel anew when it is only open for the other kind of
+    /// identifier.
+    fn change_ids(&mut self, extended: bool) -> bool {
+        let wanted = if extended { CAN_29BIT_ID } else { 0 };
+        if self.ids == CAN_ID_BOTH || self.ids == wanted {
+            return true;
+        }
+        if self.driver.channel != 0 {
+            self.driver.api.disconnect(self.driver.channel);
+            self.driver.channel = 0;
+        }
+        // Not known until it worked, so the next frame tries again.
+        self.ids = u32::MAX;
+        let open = self.driver.connect(self.protocol, wanted, self.bitrate);
+        if open.is_err() || self.driver.pass_all(self.protocol, 4, wanted).is_err() {
+            return false;
+        }
+        self.ids = wanted;
+        true
+    }
 }
 
 impl CanLink for J2534Link {
     fn send(&mut self, frame: &CanFrame) -> bool {
+        if !self.change_ids(frame.extended) {
+            return false;
+        }
         let mut bytes = frame.id.to_be_bytes().to_vec();
         bytes.extend_from_slice(&frame.data);
         let mut m = Message::new(self.protocol, &bytes);
@@ -398,7 +459,7 @@ pub(crate) fn open_kline(library: &str, kind: KLineKind, baud: u32) -> Result<J2
             reason
         ));
     }
-    driver.pass_all(protocol, 1)?;
+    driver.pass_all(protocol, 1, 0)?;
     // Best effort: not every driver knows every parameter, the defaults
     // work for most units.
     driver.set_config(LOOPBACK, 0);
@@ -528,6 +589,34 @@ impl ByteStream for J2534KLine {
 // Registered devices
 // ---------------------------------------------------------------------------
 
+/// "%ProgramFiles%\\Maker\\driver.dll" with the variables filled in; one that
+/// does not exist stays as it is. Without the quotes some installers write.
+fn expanded(path: &str) -> String {
+    let path = path.trim().trim_matches('"');
+    let mut out = String::with_capacity(path.len());
+    let mut rest = path;
+    while let Some(start) = rest.find('%') {
+        out.push_str(&rest[..start]);
+        rest = &rest[start..];
+        let Some(end) = rest[1..].find('%').map(|i| i + 1) else {
+            break;
+        };
+        match std::env::var(&rest[1..end]) {
+            Ok(value) => {
+                out.push_str(&value);
+                rest = &rest[end + 1..];
+            }
+            // The second sign may begin a variable of its own.
+            Err(_) => {
+                out.push_str(&rest[..end]);
+                rest = &rest[end..];
+            }
+        }
+    }
+    out.push_str(rest);
+    out
+}
+
 fn reg_string(key: &RegKey, value: &str) -> String {
     let Ok(raw) = key.get_raw_value(value) else {
         return String::new();
@@ -563,7 +652,7 @@ fn read_devices(view: u32, bridged: bool, usable: bool, out: &mut Vec<J2534Devic
         let device = J2534Device {
             name,
             vendor: reg_string(&key, "Vendor"),
-            library: reg_string(&key, "FunctionLibrary"),
+            library: expanded(&reg_string(&key, "FunctionLibrary")),
             usable,
             bridged,
         };
@@ -583,4 +672,19 @@ pub(crate) fn devices() -> Vec<J2534Device> {
     // listed as not loadable when it is missing.
     read_devices(KEY_WOW64_32KEY, true, bridge().is_some(), &mut out);
     out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn variables_and_quotes_in_the_path_of_a_driver() {
+        let root = std::env::var("SystemRoot").unwrap();
+        let path = expanded(" \"%SystemRoot%\\driver.dll\" ");
+        assert_eq!(path, format!("{root}\\driver.dll"));
+        for same in ["C:\\a\\b.dll", "C:\\50%\\b.dll", "%no such one%\\b.dll", ""] {
+            assert_eq!(expanded(same), same);
+        }
+    }
 }

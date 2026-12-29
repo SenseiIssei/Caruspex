@@ -10,8 +10,11 @@ export const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
 export const MAIL = "dev@senseiissei.dev";
 
 // GitHub takes about 8000 characters in an address. They count as written
-// there, where a Chinese character has nine.
-export const ISSUE_LIMIT = 7000;
+// there, where a Chinese character has nine. Whoever is not signed in goes
+// over the sign-in page, which writes the address a second time: from about
+// 4600 characters on the text was gone after that, and with 7000 the page
+// only showed an error.
+export const ISSUE_LIMIT = 4400;
 
 // Windows hands about 2000 characters of an address to the mail program and
 // cuts off the rest without a word; phones take much more.

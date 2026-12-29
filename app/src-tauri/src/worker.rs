@@ -25,6 +25,21 @@ use serde_json::{Value, json};
 use crate::rows::*;
 use crate::settings::AppSettings;
 
+/// What keeps the Android foreground service running (see
+/// `Worker::background_reasons`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg(any(target_os = "android", test))]
+pub(super) enum BackgroundReason {
+    /// Calibration collection of at least one curve of the connected car.
+    Calibration,
+    /// A started trip computer.
+    TripComputer,
+}
+
+/// The values the trip computer can use, the same list as TRIP_PIDS of the
+/// trip page (TripPage.tsx). The worker skips what the car lacks.
+pub(super) const TRIP_PIDS: [i32; 8] = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
+
 mod adapter;
 #[cfg(desktop)]
 mod ai;
@@ -258,6 +273,8 @@ pub enum Job {
     /// A calibration curve was applied or rolled back: read again whether an
     /// applied fuel curve feeds 012F, and the lookup tables of the car.
     RefreshAppliedCurve,
+    /// The trip computer was started (true) or stopped (false).
+    SetTripRunning(bool),
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -458,6 +475,12 @@ pub struct Worker {
     /// Standard PIDs and custom keys needed by active calibration curves.
     cal_poll_pids: Vec<i32>,
     cal_poll_custom: Vec<i32>,
+    /// True from trip_start until trip_stop: the trip computer needs its
+    /// values whichever page is open.
+    trip_running: bool,
+    /// Standard PIDs the running trip computer needs, read by the worker
+    /// itself like the values of active calibration curves.
+    trip_poll_pids: Vec<i32>,
     /// True while the Android background collection foreground service is running.
     #[cfg(target_os = "android")]
     background_service: bool,
@@ -548,6 +571,9 @@ pub struct Worker {
     ended_for_test: Vec<triggers::TripEnded>,
     /// The quiet-car stop is closing the connection (told apart from a close by hand).
     quiet_closing: bool,
+    /// Settings of the connected car in the garage, for `car{Name}` and the
+    /// values that show them.
+    car_settings: caruspex_record::CarSettings,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -737,6 +763,8 @@ impl Worker {
             page_live: false,
             cal_poll_pids: Vec::new(),
             cal_poll_custom: Vec::new(),
+            trip_running: false,
+            trip_poll_pids: Vec::new(),
             #[cfg(target_os = "android")]
             background_service: false,
             poll_pids: Vec::new(),
@@ -782,6 +810,7 @@ impl Worker {
             #[cfg(test)]
             ended_for_test: Vec::new(),
             quiet_closing: false,
+            car_settings: caruspex_record::CarSettings::default(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),
@@ -912,19 +941,23 @@ impl Worker {
     }
 
     /// Passes live readings (using pre-INTERP raw values when available) to
-    /// the calibration collectors.
+    /// the calibration collectors. This runs with every tick of a
+    /// measurement: a car without a curve ends it at once.
     fn collect_calibration(&self, rows: &[LiveRow]) {
-        let simulated = matches!(self.route.kind.as_str(), "demo" | "replay");
-        let car = self.own.car.clone();
-        let user_pids = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
         let mut calibration = self.calibration.borrow_mut();
+        if !calibration.follows(&self.own.car) {
+            return;
+        }
         for row in rows {
+            if !calibration.uses(row.pid) {
+                continue;
+            }
             let raw = self
                 .uncalibrated
                 .get(&row.pid)
                 .copied()
                 .unwrap_or(row.value);
-            calibration.feed(row, raw, &car, simulated, &user_pids);
+            calibration.take(row, raw);
         }
     }
 
@@ -1094,12 +1127,29 @@ impl Worker {
         }
     }
 
-    /// Whether the Android background collection foreground service should run.
-    /// Scoped to active calibration collection for now, structured so general
-    /// background measuring or the trip computer can opt in later.
+    /// The reasons the Android foreground service keeps the app running.
+    /// The service stays up while any of them is active; a later feature
+    /// adds its own reason here.
+    #[cfg(any(target_os = "android", test))]
+    pub(super) fn background_reasons(&self) -> Vec<BackgroundReason> {
+        let mut reasons = Vec::new();
+        if !self.obd_ready || self.truck_connected() {
+            return reasons;
+        }
+        if self.has_cal_poll() && self.calibration.borrow().collecting() {
+            reasons.push(BackgroundReason::Calibration);
+        }
+        if self.trip_running {
+            reasons.push(BackgroundReason::TripComputer);
+        }
+        reasons
+    }
+
+    /// Whether the Android foreground service should run: the setting "Keep
+    /// running in the background" is on and at least one reason is active.
     #[cfg(any(target_os = "android", test))]
     pub(super) fn background_service_wanted(&self) -> bool {
-        self.obd_ready && !self.truck_connected() && self.has_cal_poll()
+        self.settings.keep_running_in_background && !self.background_reasons().is_empty()
     }
 
     pub(super) fn sync_background_service(&mut self) {
@@ -1130,6 +1180,8 @@ impl Worker {
         self.interrupt.store(false, Ordering::SeqCst);
         self.cal_poll_pids.clear();
         self.cal_poll_custom.clear();
+        self.trip_running = false;
+        self.trip_poll_pids.clear();
         self.sync_background_service();
         self.stop_live();
         self.elm.disconnect();
@@ -1308,6 +1360,9 @@ impl Worker {
                 // itself talks to the adapter normally again.
                 self.interrupt.store(false, Ordering::SeqCst);
                 self.cancel.store(false, Ordering::SeqCst);
+                // Disconnecting ends the trip, as on its page. After a lost
+                // link, which does not come through here, it goes on.
+                self.trip_running = false;
                 self.calibration.borrow_mut().finish();
                 self.uncalibrated.clear();
                 self.close_adapter();
@@ -1394,6 +1449,10 @@ impl Worker {
             Job::SetTruck(rate) => self.truck_request = rate,
             Job::SyncCalibration => self.sync_calibration_poll(),
             Job::RefreshAppliedCurve => self.refresh_applied_curve(),
+            Job::SetTripRunning(on) => {
+                self.trip_running = on;
+                self.sync_calibration_poll();
+            }
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),
             Job::Shutdown => self.shutdown(),
@@ -1429,6 +1488,7 @@ impl Worker {
             });
         self.elm.set_verbose(self.settings.log_raw);
         self.apply_session_setting();
+        self.sync_background_service();
     }
 
     #[cfg(test)]

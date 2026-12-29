@@ -1,4 +1,4 @@
-<!-- en: 00726715 -->
+<!-- en: 514780d6 -->
 # Garaje y copia de seguridad
 
 Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalmente reconocido por su VIN. Todo se queda en tu aparato.
@@ -13,7 +13,7 @@ Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalment
 | Registro de combustible | los repostajes; dos con el depósito lleno dan el consumo real |
 | Búsquedas | las últimas búsquedas de todas las unidades de control y qué ha cambiado entre ellas |
 | Pruebas de componentes | cuánto se acercan las pruebas propias del coche a sus límites con el tiempo |
-| Nota | lo que quieras recordar, y la capacidad del depósito |
+| Nota | lo que quieras recordar, la capacidad del depósito, y el combustible y la cilindrada que usa el ordenador de a bordo |
 | Calibración | curvas de este coche y las mediciones recopiladas para ellas |
 
 ## Coches sin VIN
@@ -30,7 +30,7 @@ control del motor. Si no está seguro, pregunta.
 
 1. **Copia de seguridad del garaje** guarda todo en un archivo JSON.
 2. **Cargar copia de seguridad** añade los coches de un archivo así. No borra nada, y un coche que está en los dos
-   se fusiona.
+   se fusiona. En un coche que ya está en el garaje, se restauran desde la copia de seguridad el tamaño del depósito y su origen, el combustible y la cilindrada. Si alguno difiere, Caruspex muestra los cambios y pregunta antes de reemplazarlos. Al cancelar no se carga nada. Si la copia de seguridad no tiene un valor válido para alguno de ellos, el coche conserva su valor actual y Caruspex te lo indica.
 
 Esta es también la forma de llevarte el garaje a otro ordenador. El archivo contiene los VIN completos y tus notas, así que no lo publiques.
 
@@ -59,4 +59,4 @@ La pestaña **Calibración** de un coche recopila las mediciones con las que se 
 
 Durante la conducción, el recopilador registra la lectura del sensor antes de aplicar cualquier curva, guarda segmentos cortos de conducción en movimiento y, por separado, las paradas en las que la lectura se estabilizó. Las mediciones guardadas no tienen fecha, posición ni VIN. Las conexiones de demostración y reproducción nunca leen ni escriben los datos de calibración de un coche. **Borrar todos los datos** también borra los datos de calibración.
 
-La recopilación se ejecuta en segundo plano dentro de la aplicación siempre que el coche está conectado, sin importar qué página esté abierta. En Android, Caruspex también inicia un servicio en primer plano con una notificación silenciosa permanente mientras la recopilación está activa, para seguir recopilando al cambiar de aplicación o apagar la pantalla; el servicio se detiene al desconectar o desactivar la recopilación. Android 13 y posteriores piden una vez el permiso de notificaciones para mostrar la notificación permanente.
+La recopilación se ejecuta en segundo plano dentro de la aplicación siempre que el coche está conectado, sin importar qué página esté abierta. En Android, Caruspex también inicia un servicio en primer plano con una notificación silenciosa permanente mientras la recopilación está activa, para seguir recopilando al cambiar de aplicación o apagar la pantalla; el servicio se detiene al desconectar o desactivar la recopilación. Android 13 y posteriores piden una vez el permiso de notificaciones para mostrar la notificación permanente. Un ordenador de viaje iniciado mantiene el servicio en marcha de la misma manera, y el servicio sigue activo mientras la recopilación o el ordenador de viaje lo necesiten. El ajuste **Seguir funcionando en segundo plano** controla el servicio y está activado de forma predeterminada.

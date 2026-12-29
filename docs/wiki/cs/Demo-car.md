@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Demo auto
 
 Demo auto je součástí Caruspexu. Je to simulovaný adaptér se simulovaným autem za ním, takže si můžete vyzkoušet
@@ -48,6 +48,7 @@ Stejná počáteční hodnota průběh zopakuje.
 | `multi-ecu-legacy` | J1850 VPW, odpovědi dvou jednotek kolidují |
 | `refuel-and-disconnect` | v pevně daný čas se natankuje nádrž a přeruší spojení |
 | `intermittent-faults` | závady a ticho, které přicházejí náhodně |
+| `wrong-fuel-sender` | CAN, palivoměr, který při skutečné hladině 50 % hlásí 75 %, s přeléváním paliva, a spotřeba na 015E |
 
 ### Spuštění balíčku bez té stránky
 

@@ -16,6 +16,7 @@ import { quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
+import { batteryCharge, batteryHealth, cellSpread, inVolts } from "./ev/battery";
 import "./EvPage.css";
 
 const tr = translator("caruspex::EvPage");
@@ -166,7 +167,7 @@ export default function EvPage() {
       for (const { row, key } of mine) {
         // A text stands for a missing value: no number to work with.
         if (row.text) next.delete(key);
-        else next.set(key, row.value);
+        else next.set(key, inVolts(row.value, row.unit));
       }
       return next;
     });
@@ -190,28 +191,27 @@ export default function EvPage() {
 
   // Values some cars do not send as such, worked out from what they do send.
   const v = new Map(values);
-  if (!v.has("SOH") && v.has("Full kWh") && (v.get("BOL kWh") ?? 0) > 1) v.set("SOH", (100 * v.get("Full kWh")!) / v.get("BOL kWh")!);
   if (!v.has("Batt kW") && v.has("Batt V") && v.has("Batt A")) v.set("Batt kW", (v.get("Batt V")! * v.get("Batt A")!) / 1000);
   const has = (key: string) => v.has(key);
   const get = (key: string) => v.get(key) ?? 0;
 
-  const sohKey = has("SOH") ? "SOH" : "SOH LBC";
+  const soh = batteryHealth(v);
   let ring = { score: -1, caption: tr("Akkugesundheit"), sub: refreshed ? tr("noch nicht gelesen") : tr("SOH") };
-  if (has(sohKey)) {
-    const soh = get(sohKey);
+  if (soh !== undefined) {
     ring = {
       score: Math.min(100, Math.max(0, Math.round(soh))),
       caption: soh >= 90 ? tr("Wie neu") : soh >= 80 ? tr("Gut") : soh >= 70 ? tr("Gebraucht") : tr("Deutlich gealtert"),
       sub: tr("Akkugesundheit"),
     };
   }
-  const socKey = has("SOC display") ? "SOC display" : has("SOC") ? "SOC" : "SOC BMS";
-  const charge = has(socKey) ? `${num(get(socKey), 0)} %` : "--";
+  const soc = batteryCharge(v);
+  const charge = soc !== undefined ? `${num(soc, 0)} %` : "--";
   const chargeNote =
     has("SOC BMS") && has("SOC display") ? tr("Anzeige %1 %, Batteriesteuergerät intern %2 %", num(get("SOC display"), 1), num(get("SOC BMS"), 1)) : "";
 
   const cellsKnown = has("Cell V max") && has("Cell V min");
-  const spreadMv = cellsKnown ? (has("Cell V diff") ? get("Cell V diff") * 1000 : (get("Cell V max") - get("Cell V min")) * 1000) : 0;
+  const spread = cellSpread(v);
+  const spreadMv = (spread ?? 0) * 1000;
   // A healthy pack keeps its cells within a few hundredths of a volt.
   const spreadTone = spreadMv < 30 ? "var(--good)" : spreadMv < 80 ? "var(--warn)" : "var(--bad)";
   const tKey = has("Batt T max") ? "Batt T max" : has("Batt T") ? "Batt T" : "Batt T avg";
@@ -219,14 +219,14 @@ export default function EvPage() {
 
   // One plain sentence on what the numbers mean.
   const advice: string[] = [];
-  if (has(sohKey) && get(sohKey) < 70) {
+  if (soh !== undefined && soh < 70) {
     advice.push(
       tr(
         "Der Akku hat deutlich an Kapazität verloren. Reichweite und Ladeleistung sind spürbar geringer; Garantiebedingungen prüfen, viele Hersteller garantieren 70 %.",
       ),
     );
   }
-  if (cellsKnown && get("Cell V max") - get("Cell V min") > 0.08) {
+  if (spreadMv > 80) {
     advice.push(
       tr(
         "Die Zellen sind ungleich geladen. Einmal langsam auf 100 % laden und einige Stunden stehen lassen hilft dem Ausgleich; bleibt es so, in die Werkstatt.",
@@ -303,10 +303,10 @@ export default function EvPage() {
             <StatTile
               icon="sliders"
               caption={tr("Zellspreizung")}
-              value={cellsKnown ? num(spreadMv, 0) : undefined}
-              unit={cellsKnown ? "mV" : undefined}
-              state={cellsKnown ? spreadTone : undefined}
-              note={cellsKnown ? (spreadMv < 30 ? tr("gleichmäßig") : spreadMv < 80 ? tr("etwas ungleich") : tr("deutlich ungleich")) : undefined}
+              value={spread !== undefined ? num(spreadMv, 0) : undefined}
+              unit={spread !== undefined ? "mV" : undefined}
+              state={spread !== undefined ? spreadTone : undefined}
+              note={spread !== undefined ? (spreadMv < 30 ? tr("gleichmäßig") : spreadMv < 80 ? tr("etwas ungleich") : tr("deutlich ungleich")) : undefined}
             />
             <StatTile
               icon="thermometer"

@@ -311,6 +311,7 @@ pub struct VehiclePack {
     pub units: Vec<Unit>,
     pub signals: BTreeMap<String, Signal>,
     pub events: Vec<Event>,
+    pub fuel_schedule: Option<super::schedule::FuelScheduleConfig>,
 }
 
 impl VehiclePack {

@@ -14,7 +14,9 @@ import { toast } from "../../components/Toast";
 import { Button, Card, Check, EmptyState, Note, NumberInput, Pill, Select, StatusLine, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
+import { carValue } from "../../state/carAccess";
 import { carKey, isoDate } from "../../state/garage";
+import { engineOfCar } from "../../state/tripSetup";
 import { useSession } from "../../state/session";
 import {
   buildPresetCurve,
@@ -134,6 +136,21 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
 
   const saveDraft = async () => {
     if (!draft) return;
+    // Saving under a name that is taken would replace that curve.
+    if (creating && list?.curves.some((c) => c.config.name === draft.name.trim())) {
+      toast(tr("Es gibt schon eine Kurve mit dem Namen %1.", draft.name.trim()), "error");
+      return;
+    }
+    // The air mass of a diesel says nothing about its fuel.
+    if (
+      draft.rate &&
+      !draft.rate.sensor.pack &&
+      draft.rate.sensor.request.trim().toUpperCase() === "0110" &&
+      engineOfCar(car).fuel === 2
+    ) {
+      toast(tr("Beim Diesel lässt sich der Verbrauch nicht aus der Luftmasse berechnen. Nimm 015E als Fluss-Sensor."), "error");
+      return;
+    }
     setSaving(true);
     try {
       const saved = await call("calibration_save_curve", { carId: id, config: draft });
@@ -612,7 +629,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                 onChange={(on) =>
                   setDraft({
                     ...draft,
-                    capacity: on ? { source: "tankLitres", value: car.tankLitres ?? null, unit: "L", fixed: false } : null,
+                    capacity: on ? { source: "tankLitres", value: carValue("TankCapacity", car) ?? null, unit: "L", fixed: false } : null,
                   })
                 }
               >

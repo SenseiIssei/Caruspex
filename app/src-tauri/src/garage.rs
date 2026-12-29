@@ -421,6 +421,23 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub fuel_source: Option<GarageFuelSource>,
+    /// Fuel of the engine for the trip computer and the statistics:
+    /// 1 petrol, 2 diesel, as the trip computer counts them. Absent until
+    /// it is known for this car.
+    #[serde(
+        default,
+        deserialize_with = "optional_engine_fuel",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub engine_fuel: Option<u8>,
+    /// Engine displacement in litres, for the trip computer when the car
+    /// reports neither fuel rate nor mass air flow. Absent until entered.
+    #[serde(
+        default,
+        deserialize_with = "optional_displacement",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub displacement_litres: Option<f64>,
 }
 
 /// Fuel level source stored on a Garage car. The definition itself stays in
@@ -541,6 +558,27 @@ fn optional_tank_litres<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option
         .as_ref()
         .and_then(serde_json::Value::as_f64)
         .filter(|litres| litres.is_finite() && *litres > 0.0))
+}
+
+// Only 1 (petrol) and 2 (diesel) mean something to the trip computer;
+// anything else is read as not known, so the car still loads.
+fn optional_engine_fuel<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<u8>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(value
+        .as_ref()
+        .and_then(serde_json::Value::as_u64)
+        .filter(|fuel| *fuel == 1 || *fuel == 2)
+        .map(|fuel| fuel as u8))
+}
+
+// A displacement that is not a positive number of litres, or larger than any
+// road engine (the trip computer allows up to 8 l), is read as not entered.
+fn optional_displacement<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(value
+        .as_ref()
+        .and_then(serde_json::Value::as_f64)
+        .filter(|litres| litres.is_finite() && *litres > 0.0 && *litres <= 8.0))
 }
 
 // An unknown source is read as none, for the same reason.
@@ -1711,6 +1749,49 @@ mod tests {
         format!(
             r#"{{ "version": 2, "cars": [ {{ "id": "car-000000000001", "vin": "", "name": "Van"{extra} }} ] }}"#
         )
+    }
+
+    #[test]
+    fn engine_fuel_and_displacement_survive_a_round_trip_and_bad_ones_are_dropped() {
+        let (cars, lost) = parse(&tank_car(r#", "engineFuel": 2, "displacementLitres": 6.8"#));
+        assert!(!lost);
+        assert_eq!(cars[0].engine_fuel, Some(2));
+        assert_eq!(cars[0].displacement_litres, Some(6.8));
+        let text = serialise(&cars);
+        assert!(text.contains("\"engineFuel\": 2"));
+        assert!(text.contains("\"displacementLitres\": 6.8"));
+        let (again, _) = parse(&text);
+        assert_eq!(again, cars);
+
+        let (plain, _) = parse(&tank_car(""));
+        assert_eq!(plain[0].engine_fuel, None);
+        assert_eq!(plain[0].displacement_litres, None);
+        let text = serialise(&plain);
+        assert!(!text.contains("engineFuel"));
+        assert!(!text.contains("displacementLitres"));
+
+        for extra in [
+            r#", "engineFuel": 0"#,
+            r#", "engineFuel": 3"#,
+            r#", "engineFuel": "2""#,
+            r#", "engineFuel": 1.5"#,
+        ] {
+            let (cars, lost) = parse(&tank_car(extra));
+            assert!(!lost, "{extra}");
+            assert_eq!(cars.len(), 1, "{extra}");
+            assert_eq!(cars[0].engine_fuel, None, "{extra}");
+        }
+        for extra in [
+            r#", "displacementLitres": 0"#,
+            r#", "displacementLitres": -2"#,
+            r#", "displacementLitres": 9"#,
+            r#", "displacementLitres": "2.0""#,
+        ] {
+            let (cars, lost) = parse(&tank_car(extra));
+            assert!(!lost, "{extra}");
+            assert_eq!(cars.len(), 1, "{extra}");
+            assert_eq!(cars[0].displacement_litres, None, "{extra}");
+        }
     }
 
     #[test]

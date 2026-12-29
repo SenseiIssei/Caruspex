@@ -285,6 +285,9 @@ pub(super) struct CarQuiet {
     pub(super) next: usize,
     /// What it does not deliver although it answers.
     pub(super) missed: Missed,
+    /// When the adapter was last asked for its own voltage in place of the
+    /// one the car does not tell.
+    pub(super) voltage_asked: Option<Instant>,
 }
 
 impl Worker {

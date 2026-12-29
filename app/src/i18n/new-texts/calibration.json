@@ -2905,6 +2905,54 @@
  },
  {
   "context": "caruspex::CalibrationTab",
+  "de": "Es gibt schon eine Kurve mit dem Namen %1.",
+  "en": "There already is a curve named %1.",
+  "tr": {
+   "es": "Ya existe una curva con el nombre %1.",
+   "fr": "Il existe déjà une courbe nommée %1.",
+   "pt": "Já existe uma curva com o nome %1.",
+   "it": "Esiste già una curva con il nome %1.",
+   "nl": "Er is al een curve met de naam %1.",
+   "pl": "Istnieje już krzywa o nazwie %1.",
+   "cs": "Křivka s názvem %1 už existuje.",
+   "ru": "Кривая с именем %1 уже есть.",
+   "uk": "Крива з назвою %1 уже є.",
+   "tr": "%1 adında bir eğri zaten var.",
+   "ar": "يوجد بالفعل منحنى باسم %1.",
+   "zh": "已经有名为 %1 的曲线。",
+   "ja": "%1 という名前の曲線はすでにあります。",
+   "ko": "%1 이름의 곡선이 이미 있습니다.",
+   "hi": "%1 नाम का कर्व पहले से मौजूद है।",
+   "id": "Sudah ada kurva bernama %1.",
+   "he": "כבר קיימת עקומה בשם %1."
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Beim Diesel lässt sich der Verbrauch nicht aus der Luftmasse berechnen. Nimm 015E als Fluss-Sensor.",
+  "en": "The fuel use of a diesel cannot be worked out from the air mass. Use 015E as the flow sensor.",
+  "tr": {
+   "es": "En un diésel el consumo no se puede calcular a partir de la masa de aire. Usa 015E como sensor de flujo.",
+   "fr": "Sur un diesel, la consommation ne peut pas être calculée à partir de la masse d'air. Utilise 015E comme capteur de débit.",
+   "pt": "Num diesel, o consumo não pode ser calculado a partir da massa de ar. Use 015E como sensor de fluxo.",
+   "it": "In un diesel il consumo non si può calcolare dalla massa d'aria. Usa 015E come sensore di flusso.",
+   "nl": "Bij een diesel is het verbruik niet uit de luchtmassa te berekenen. Gebruik 015E als stroomsensor.",
+   "pl": "W dieslu zużycia nie da się obliczyć z masy powietrza. Użyj 015E jako czujnika przepływu.",
+   "cs": "U dieselu nelze spotřebu vypočítat z hmotnosti vzduchu. Jako snímač průtoku použijte 015E.",
+   "ru": "У дизеля расход топлива нельзя вычислить по массе воздуха. Используйте 015E как датчик расхода.",
+   "uk": "У дизеля витрату пального не можна обчислити за масою повітря. Використовуйте 015E як датчик витрати.",
+   "tr": "Dizelde yakıt tüketimi hava kütlesinden hesaplanamaz. Akış sensörü olarak 015E kullanın.",
+   "ar": "لا يمكن حساب استهلاك محرك الديزل من كتلة الهواء. استخدم 015E كمستشعر للتدفق.",
+   "zh": "柴油机的油耗无法由空气质量计算。请使用 015E 作为流量传感器。",
+   "ja": "ディーゼルでは空気量から燃料消費を計算できません。流量センサーには 015E を使ってください。",
+   "ko": "디젤은 공기량으로 연료 소비를 계산할 수 없습니다. 유량 센서로 015E를 사용하세요.",
+   "hi": "डीज़ल में ईंधन की खपत वायु द्रव्यमान से नहीं निकाली जा सकती। प्रवाह सेंसर के रूप में 015E का उपयोग करें।",
+   "id": "Pada diesel, konsumsi bahan bakar tidak bisa dihitung dari massa udara. Gunakan 015E sebagai sensor aliran.",
+   "he": "במנוע דיזל אי אפשר לחשב את צריכת הדלק ממסת האוויר. השתמשו ב-015E כחיישן הזרימה."
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
   "de": "Kalibrierkurve (%1 -> %2)",
   "en": "Calibration curve (%1 -> %2)",
   "tr": {

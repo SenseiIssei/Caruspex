@@ -10,6 +10,9 @@ use std::collections::{BTreeMap, BTreeSet};
 use serde_json::{Map, Value};
 
 use super::model::*;
+use super::schedule::{
+    DriveClassSpec, DrivingProfile, FillProfile, FuelScheduleConfig, NoiseKnobs, VehicleFuelProfile,
+};
 
 pub(super) const MAX_PACK_BYTES: usize = 1024 * 1024;
 
@@ -1628,6 +1631,17 @@ fn collect_reply_refs(reply: &Reply, out: &mut Vec<String>) {
     }
 }
 
+const SCHEDULE_BUILTINS: &[&str] = &[
+    "speed",
+    "rpm",
+    "fuel_rate",
+    "maf",
+    "fuel_level",
+    "odometer",
+    "distance_km",
+    "engine_running",
+];
+
 const BUILTINS: &[&str] = &[
     "rpm",
     "speed",
@@ -2250,6 +2264,381 @@ fn vin_char_ok(c: char) -> bool {
     c.is_ascii_digit() || (c.is_ascii_uppercase() && !matches!(c, 'I' | 'O' | 'Q'))
 }
 
+fn parse_nonneg(
+    map: &Map<String, Value>,
+    key: &str,
+    default: f64,
+    path: &str,
+    p: &mut Problems,
+) -> f64 {
+    match opt_number(map, key, path, p) {
+        Some(v) if v >= 0.0 => v,
+        Some(v) => {
+            p.fatal(
+                &format!("{path}.{key}"),
+                format!("{key} must be >= 0, found {v}"),
+            );
+            default
+        }
+        None => default,
+    }
+}
+
+/// Reads a lower and an upper bound. An upper one that is not given is never
+/// below the lower one; one that is given must not be.
+fn parse_bounds(
+    map: &Map<String, Value>,
+    keys: (&str, &str),
+    defaults: (f64, f64),
+    path: &str,
+    p: &mut Problems,
+) -> (f64, f64) {
+    let low = parse_nonneg(map, keys.0, defaults.0, path, p);
+    let high = parse_nonneg(map, keys.1, defaults.1.max(low), path, p);
+    if high < low {
+        p.fatal(
+            &format!("{path}.{}", keys.1),
+            format!("{} ({high}) must be >= {} ({low})", keys.1, keys.0),
+        );
+        return (low, low);
+    }
+    (low, high)
+}
+
+/// Every leg of a drive becomes phases in memory, and packs come from files.
+const MAX_LEGS: f64 = 100.0;
+
+/// [`parse_nonneg`] for a number of legs, at most [`MAX_LEGS`].
+fn check_legs(value: f64, key: &str, path: &str, p: &mut Problems) -> f64 {
+    if value > MAX_LEGS {
+        p.fatal(
+            &format!("{path}.{key}"),
+            format!("{key} must be <= {MAX_LEGS}, found {value}"),
+        );
+    }
+    value.min(MAX_LEGS).round()
+}
+
+fn parse_fuel_schedule(v: &Value, path: &str, p: &mut Problems) -> Option<FuelScheduleConfig> {
+    let Some(map) = v.as_object() else {
+        p.fatal(path, format!("expected an object, found {}", kind(v)));
+        return None;
+    };
+    known_keys(map, &["vehicle", "driving", "fills", "noise"], path, p);
+
+    // vehicle (required)
+    let vehicle = match map.get("vehicle").and_then(|x| x.as_object()) {
+        None => {
+            p.fatal(path, "missing \"vehicle\" object");
+            return None;
+        }
+        Some(vm) => {
+            let vp = format!("{path}.vehicle");
+            known_keys(
+                vm,
+                &[
+                    "tank_litres",
+                    "max_overfill_litres",
+                    "initial_level_pct",
+                    "initial_odometer_km",
+                    "base_l_per_100km",
+                    "sender_curve",
+                ],
+                &vp,
+                p,
+            );
+            let tank_litres = match req_number(vm, "tank_litres", &vp, p) {
+                Some(v) if v > 0.0 => v,
+                Some(v) => {
+                    p.fatal(
+                        &format!("{vp}.tank_litres"),
+                        format!("tank_litres must be > 0, found {v}"),
+                    );
+                    60.0
+                }
+                None => 60.0,
+            };
+            let max_overfill_litres = match opt_number(vm, "max_overfill_litres", &vp, p) {
+                Some(v) if v >= tank_litres => v,
+                Some(v) => {
+                    p.fatal(
+                        &format!("{vp}.max_overfill_litres"),
+                        format!("max_overfill_litres ({v}) must be >= tank_litres ({tank_litres})"),
+                    );
+                    tank_litres
+                }
+                None => tank_litres,
+            };
+            let initial_level_pct = match opt_number(vm, "initial_level_pct", &vp, p) {
+                Some(v) if (0.0..=100.0).contains(&v) => v,
+                Some(v) => {
+                    p.fatal(
+                        &format!("{vp}.initial_level_pct"),
+                        format!("initial_level_pct must be in 0..=100, found {v}"),
+                    );
+                    80.0
+                }
+                None => 80.0,
+            };
+            let initial_odometer_km = parse_nonneg(vm, "initial_odometer_km", 100_000.0, &vp, p);
+            let base_l_per_100km = match req_number(vm, "base_l_per_100km", &vp, p) {
+                Some(v) if v > 0.0 => v,
+                Some(v) => {
+                    p.fatal(
+                        &format!("{vp}.base_l_per_100km"),
+                        format!("base_l_per_100km must be > 0, found {v}"),
+                    );
+                    10.0
+                }
+                None => 10.0,
+            };
+            let sender_curve = match vm.get("sender_curve") {
+                Some(cv) => parse_points(cv, &format!("{vp}.sender_curve"), p).unwrap_or_default(),
+                None => {
+                    p.fatal(&vp, "missing \"sender_curve\"");
+                    Vec::new()
+                }
+            };
+            VehicleFuelProfile {
+                tank_litres,
+                max_overfill_litres,
+                initial_level_pct,
+                initial_odometer_km,
+                base_l_per_100km,
+                sender_curve,
+            }
+        }
+    };
+
+    // driving (optional)
+    let mut driving = DrivingProfile::default();
+    if let Some(dv) = map.get("driving") {
+        let dp = format!("{path}.driving");
+        match dv.as_object() {
+            None => p.fatal(&dp, format!("expected an object, found {}", kind(dv))),
+            Some(dm) => {
+                known_keys(
+                    dm,
+                    &[
+                        "classes",
+                        "gap_min_s",
+                        "gap_max_s",
+                        "chain_gap_min_s",
+                        "chain_gap_max_s",
+                    ],
+                    &dp,
+                    p,
+                );
+                (driving.gap_min_s, driving.gap_max_s) = parse_bounds(
+                    dm,
+                    ("gap_min_s", "gap_max_s"),
+                    (driving.gap_min_s, driving.gap_max_s),
+                    &dp,
+                    p,
+                );
+                (driving.chain_gap_min_s, driving.chain_gap_max_s) = parse_bounds(
+                    dm,
+                    ("chain_gap_min_s", "chain_gap_max_s"),
+                    (driving.chain_gap_min_s, driving.chain_gap_max_s),
+                    &dp,
+                    p,
+                );
+                if let Some(cv) = dm.get("classes") {
+                    match cv.as_array() {
+                        None => p.fatal(
+                            &format!("{dp}.classes"),
+                            format!("expected an array, found {}", kind(cv)),
+                        ),
+                        Some(arr) => {
+                            let mut classes = Vec::new();
+                            for (i, item) in arr.iter().enumerate() {
+                                let cp = format!("{dp}.classes[{i}]");
+                                let Some(cm) = item.as_object() else {
+                                    p.fatal(
+                                        &cp,
+                                        format!("expected an object, found {}", kind(item)),
+                                    );
+                                    continue;
+                                };
+                                known_keys(
+                                    cm,
+                                    &[
+                                        "name",
+                                        "min_km",
+                                        "max_km",
+                                        "min_cruise_kmh",
+                                        "max_cruise_kmh",
+                                        "min_legs",
+                                        "max_legs",
+                                        "weight",
+                                        "chain_chance",
+                                        "max_chain_legs",
+                                        "allow_consumption_step",
+                                    ],
+                                    &cp,
+                                    p,
+                                );
+                                let name = req_string(cm, "name", &cp, p).unwrap_or_default();
+                                let (min_km, max_km) =
+                                    parse_bounds(cm, ("min_km", "max_km"), (2.0, 5.0), &cp, p);
+                                let (min_cruise_kmh, max_cruise_kmh) = parse_bounds(
+                                    cm,
+                                    ("min_cruise_kmh", "max_cruise_kmh"),
+                                    (40.0, 60.0),
+                                    &cp,
+                                    p,
+                                );
+                                let (min_legs, max_legs) =
+                                    parse_bounds(cm, ("min_legs", "max_legs"), (2.0, 2.0), &cp, p);
+                                let min_legs = check_legs(min_legs, "min_legs", &cp, p) as usize;
+                                let max_legs = check_legs(max_legs, "max_legs", &cp, p) as usize;
+                                let weight = parse_nonneg(cm, "weight", 1.0, &cp, p);
+                                let chain_chance =
+                                    parse_nonneg(cm, "chain_chance", 0.0, &cp, p).min(1.0);
+                                let max_chain_legs =
+                                    parse_nonneg(cm, "max_chain_legs", 0.0, &cp, p);
+                                let max_chain_legs =
+                                    check_legs(max_chain_legs, "max_chain_legs", &cp, p) as u32;
+                                let allow_consumption_step =
+                                    opt_bool(cm, "allow_consumption_step", true, &cp, p);
+                                classes.push(DriveClassSpec {
+                                    name,
+                                    min_km,
+                                    max_km,
+                                    min_cruise_kmh,
+                                    max_cruise_kmh,
+                                    min_legs: min_legs.max(1),
+                                    max_legs: max_legs.max(min_legs.max(1)),
+                                    weight,
+                                    chain_chance,
+                                    max_chain_legs,
+                                    allow_consumption_step,
+                                });
+                            }
+                            if classes.is_empty() {
+                                p.fatal(&format!("{dp}.classes"), "classes must not be empty");
+                            } else {
+                                driving.classes = classes;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // fills (optional)
+    let mut fills = FillProfile::default();
+    if let Some(fv) = map.get("fills") {
+        let fp = format!("{path}.fills");
+        match fv.as_object() {
+            None => p.fatal(&fp, format!("expected an object, found {}", kind(fv))),
+            Some(fm) => {
+                known_keys(
+                    fm,
+                    &[
+                        "top_off_high",
+                        "mid_to_full",
+                        "low_to_full",
+                        "low_splash",
+                        "emergency_few_gal",
+                        "low_threshold_pct",
+                        "mid_threshold_pct",
+                        "high_threshold_pct",
+                        "emergency_min_litres",
+                        "emergency_max_litres",
+                        "overfill_chance",
+                    ],
+                    &fp,
+                    p,
+                );
+                fills.top_off_high = parse_nonneg(fm, "top_off_high", fills.top_off_high, &fp, p);
+                fills.mid_to_full = parse_nonneg(fm, "mid_to_full", fills.mid_to_full, &fp, p);
+                fills.low_to_full = parse_nonneg(fm, "low_to_full", fills.low_to_full, &fp, p);
+                fills.low_splash = parse_nonneg(fm, "low_splash", fills.low_splash, &fp, p);
+                fills.emergency_few_gal =
+                    parse_nonneg(fm, "emergency_few_gal", fills.emergency_few_gal, &fp, p);
+                fills.low_threshold_pct =
+                    parse_nonneg(fm, "low_threshold_pct", fills.low_threshold_pct, &fp, p);
+                fills.mid_threshold_pct =
+                    parse_nonneg(fm, "mid_threshold_pct", fills.mid_threshold_pct, &fp, p);
+                fills.high_threshold_pct =
+                    parse_nonneg(fm, "high_threshold_pct", fills.high_threshold_pct, &fp, p);
+                (fills.emergency_min_litres, fills.emergency_max_litres) = parse_bounds(
+                    fm,
+                    ("emergency_min_litres", "emergency_max_litres"),
+                    (fills.emergency_min_litres, fills.emergency_max_litres),
+                    &fp,
+                    p,
+                );
+                fills.overfill_chance =
+                    parse_nonneg(fm, "overfill_chance", fills.overfill_chance, &fp, p).min(1.0);
+            }
+        }
+    }
+
+    // noise (optional)
+    let mut noise = NoiseKnobs::realistic();
+    if let Some(nv) = map.get("noise") {
+        let np = format!("{path}.noise");
+        match nv.as_object() {
+            None => p.fatal(&np, format!("expected an object, found {}", kind(nv))),
+            Some(nm) => {
+                known_keys(
+                    nm,
+                    &[
+                        "preset",
+                        "sensor_noise",
+                        "slosh",
+                        "slope",
+                        "gap_consumption",
+                        "partial_fills",
+                        "consumption_variation",
+                    ],
+                    &np,
+                    p,
+                );
+                if let Some(pv) = nm.get("preset") {
+                    match pv.as_str() {
+                        Some("clean") => noise = NoiseKnobs::clean(),
+                        Some("realistic") => noise = NoiseKnobs::realistic(),
+                        Some("harsh") => noise = NoiseKnobs::harsh(),
+                        Some(other) => p.fatal(
+                            &format!("{np}.preset"),
+                            format!("unknown noise preset \"{other}\" (expected clean, realistic or harsh)"),
+                        ),
+                        None => p.fatal(
+                            &format!("{np}.preset"),
+                            format!("expected a string, found {}", kind(pv)),
+                        ),
+                    }
+                }
+                noise.sensor_noise = parse_nonneg(nm, "sensor_noise", noise.sensor_noise, &np, p);
+                noise.slosh = parse_nonneg(nm, "slosh", noise.slosh, &np, p);
+                noise.slope = parse_nonneg(nm, "slope", noise.slope, &np, p);
+                noise.gap_consumption =
+                    parse_nonneg(nm, "gap_consumption", noise.gap_consumption, &np, p);
+                noise.partial_fills =
+                    parse_nonneg(nm, "partial_fills", noise.partial_fills, &np, p);
+                noise.consumption_variation = parse_nonneg(
+                    nm,
+                    "consumption_variation",
+                    noise.consumption_variation,
+                    &np,
+                    p,
+                );
+            }
+        }
+    }
+
+    Some(FuelScheduleConfig {
+        vehicle,
+        driving,
+        fills,
+        noise,
+    })
+}
+
 /// Loads a pack from JSON text. Problems are collected; the pack is
 /// returned only when there are none, or when accept_problems is set and
 /// every problem has a repair.
@@ -2290,6 +2679,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "units",
             "signals",
             "events",
+            "fuel_schedule",
         ],
         "pack",
         &mut p,
@@ -2529,14 +2919,30 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             p.fatal("signals", format!("unknown signal \"{name}\""));
         }
     }
+    let fuel_schedule = match map.get("fuel_schedule") {
+        None => None,
+        Some(v) => parse_fuel_schedule(v, "pack.fuel_schedule", &mut p),
+    };
     for (name, signal) in &signals {
-        if let Some(builtin) = builtin_name(signal)
-            && !BUILTINS.contains(&builtin)
-        {
-            p.fatal(
-                &format!("signals.{name}"),
-                format!("unknown builtin \"{builtin}\""),
-            );
+        if let Some(builtin) = builtin_name(signal) {
+            if let Some(sched_key) = builtin.strip_prefix("schedule.") {
+                if !SCHEDULE_BUILTINS.contains(&sched_key) {
+                    p.fatal(
+                        &format!("signals.{name}"),
+                        format!("unknown schedule builtin \"{builtin}\""),
+                    );
+                } else if fuel_schedule.is_none() {
+                    p.fatal(
+                        &format!("signals.{name}"),
+                        format!("signal uses \"{builtin}\" but pack has no \"fuel_schedule\""),
+                    );
+                }
+            } else if !BUILTINS.contains(&builtin) {
+                p.fatal(
+                    &format!("signals.{name}"),
+                    format!("unknown builtin \"{builtin}\""),
+                );
+            }
         }
     }
     if let Some(cycle) = find_signal_cycle(&signals) {
@@ -2570,6 +2976,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             units,
             signals,
             events,
+            fuel_schedule,
         },
         problems: p.list,
     })

@@ -1,0 +1,57 @@
+[
+ {
+  "id": "c-per-car-settings-1",
+  "de": "Hubraum",
+  "en": "Engine size"
+ },
+ {
+  "id": "c-per-car-settings-2",
+  "de": "Tankgröße",
+  "en": "Fuel tank size"
+ },
+ {
+  "id": "c-per-car-settings-3",
+  "de": "Verbrauch laut Tankbuch",
+  "en": "Consumption from the fuel log"
+ },
+ {
+  "id": "c-per-car-settings-4",
+  "de": "Herkunft der Tankgröße",
+  "en": "Source of the fuel tank size"
+ },
+ {
+  "id": "c-per-car-settings-5",
+  "de": "Modell",
+  "en": "Model"
+ },
+ {
+  "id": "c-per-car-settings-6",
+  "de": "Quelle des Tankstands",
+  "en": "Fuel level source"
+ },
+ {
+  "id": "c-per-car-settings-7",
+  "de": "Nachschlagetabellen",
+  "en": "Lookup tables"
+ },
+ {
+  "id": "c-per-car-settings-8",
+  "de": "Anzeigetafeln",
+  "en": "Boards"
+ },
+ {
+  "id": "c-per-car-settings-9",
+  "de": "Auswahl der Werte",
+  "en": "Selection of values"
+ },
+ {
+  "id": "c-per-car-settings-10",
+  "de": "Feste Adapter",
+  "en": "Dedicated adapters"
+ },
+ {
+  "id": "c-per-car-settings-11",
+  "de": "Eigenes 3D-Modell",
+  "en": "Own 3D model"
+ }
+]

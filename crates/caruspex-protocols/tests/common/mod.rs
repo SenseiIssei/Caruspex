@@ -102,6 +102,8 @@ pub(crate) struct ScriptState {
     /// The adapter has gone quiet (a pulled cable): commands are still
     /// listed in `sent`, but nothing comes back, not even a prompt.
     pub silent: bool,
+    /// Some clones: nothing at all comes back for several PIDs at once.
+    pub swallows_groups: bool,
     headers: bool,
 }
 
@@ -137,6 +139,7 @@ impl ScriptCar {
             obd_sent: Vec::new(),
             protocol_reply: "41 00 BE 1F A8 13".to_string(),
             silent: false,
+            swallows_groups: false,
             headers: false,
         }));
         (
@@ -163,6 +166,10 @@ impl Transport for ScriptCar {
         // the request itself, and obd_sent lists it without the digit.
         if cmd.len() > 4 && cmd.len() % 2 == 1 && cmd.chars().all(|c| c.is_ascii_hexdigit()) {
             cmd.pop();
+        }
+        if s.swallows_groups && cmd.starts_with("01") && cmd.len() > 4 {
+            self.pending.clear();
+            return true;
         }
         let lines: Vec<String> = if s.refused.contains(&cmd) {
             vec!["?".into()]

@@ -1,5 +1,6 @@
 // The recalls known for a generation and year, for the vehicle page and the
 // used car check. Loaded when the card opens and dropped with it.
+import { carValue } from "../state/carAccess";
 import { useEffect, useState } from "react";
 import { call } from "../api";
 import type { VehicleRecall, VehicleRecalls } from "../api";
@@ -32,7 +33,7 @@ export function Recalls({ generationId, year }: { generationId: number; year: nu
 export function RecallsOfVin({ vin, year }: { vin: string; year: number }) {
   const [data, setData] = useState<VehicleRecalls | null>(null);
   // Which model it is may be answered while this is open.
-  const model = useGarage((s) => s.cars.find((c) => c.vin === vin)?.model ?? "");
+  const model = useGarage((s) => carValue("Model", s.cars.find((c) => c.vin === vin)) ?? "");
   useEffect(() => {
     let cancelled = false;
     recallsOfVin(vin, year)

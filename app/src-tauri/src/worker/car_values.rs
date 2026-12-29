@@ -27,7 +27,7 @@ impl Worker {
         let family = self.car_family.clone().unwrap_or_default();
         let list: Vec<CustomPid> = keys
             .iter()
-            .filter(|k| !self.own.off.contains(k))
+            .filter(|k| !self.active_car_disabled().contains(k))
             .filter_map(|&k| self.find_custom(k))
             .collect();
         // The interface leaves these out as well; nothing asks them unless
@@ -55,10 +55,12 @@ impl Worker {
                 "car_values_progress",
                 json!({ "name": name, "index": index, "total": units.len() }),
             );
-            let lookup_tables = self.lookup_tables.clone();
+            let lookup_tables = self.active_car_lookup_tables();
+            let active_settings = self.active_car_settings();
             let (answer, readings) = {
                 let mut reader = CustomPidReader::new(&mut self.elm);
                 reader.set_lookup_tables(lookup_tables);
+                reader.set_car_settings(active_settings);
                 reader.read_unit(unit)
             };
             let read: Vec<i32> = unit

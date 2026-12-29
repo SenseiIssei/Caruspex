@@ -12,18 +12,17 @@ import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { leftToRight, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
-import { ReadingTime, areaBetween } from "../lib/readingTime";
+import { ReadingTime } from "../lib/readingTime";
 import { consumptionText, distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
+import { useEngineSetup } from "../state/tripSetup";
 import { qtFilters, stamp } from "./measure";
 import { navigate } from "../shell/nav";
+import { Totals } from "./stats/totals";
 import "./StatsPage.css";
 
 const tr = translator("caruspex::StatsPage");
 
-// Petrol: air-fuel ratio 14.7 to 1, density about 745 grams per litre.
-const AIR_FUEL_RATIO = 14.7;
-const FUEL_DENSITY_GRAM_PER_LITRE = 745;
 // Values kept per quantity for the trend line and the spread.
 const KEEP = 600;
 
@@ -48,13 +47,15 @@ function formatDuration(milliseconds: number): string {
 
 export default function StatsPage() {
   const connected = useSession((s) => s.connected);
+  // The fuel of the connected car.
+  const { fuel } = useEngineSetup();
   const active = usePageActive();
   useUnits();
   const series = useRef(new Map<number, Series>());
   const clockStart = useRef<number | null>(null);
   const readingTime = useRef(new ReadingTime()).current;
-  // Fuel consumption and distance are integrated over time.
-  const totals = useRef({ fuelLitres: 0, distanceKm: 0, lastMaf: 0, lastSpeed: 0, lastMafMs: -1, lastSpeedMs: -1, sawMaf: false });
+  // Null until the first reading and after a reset.
+  const totals = useRef<Totals | null>(null);
   const dirty = useRef(false);
   const [, setVersion] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
@@ -62,7 +63,7 @@ export default function StatsPage() {
   const reset = () => {
     series.current.clear();
     clockStart.current = null;
-    totals.current = { fuelLitres: 0, distanceKm: 0, lastMaf: 0, lastSpeed: 0, lastMafMs: -1, lastSpeedMs: -1, sawMaf: false };
+    totals.current = null;
     setSelected(null);
     setVersion((v) => v + 1);
   };
@@ -105,21 +106,7 @@ export default function StatsPage() {
     s.recent.push(row.value);
     if (s.recent.length > KEEP) s.recent.splice(0, s.recent.length - KEEP);
 
-    const now = takenAt - clockStart.current;
-    const tt = totals.current;
-    // Integrating the air mass gives the amount of fuel burned.
-    if (row.pid === 0x10) {
-      tt.sawMaf = true;
-      tt.fuelLitres += areaBetween(tt.lastMaf, tt.lastMafMs, row.value, now) / AIR_FUEL_RATIO / FUEL_DENSITY_GRAM_PER_LITRE;
-      tt.lastMaf = row.value;
-      tt.lastMafMs = now;
-    }
-    // Integrating the speed gives the distance.
-    if (row.pid === 0x0d) {
-      tt.distanceKm += areaBetween(tt.lastSpeed, tt.lastSpeedMs, row.value, now) / 3600;
-      tt.lastSpeed = row.value;
-      tt.lastSpeedMs = now;
-    }
+    (totals.current ??= new Totals()).add(row.pid, row.value, takenAt - clockStart.current);
     dirty.current = true;
   }
 
@@ -137,19 +124,20 @@ export default function StatsPage() {
 
   const list = [...series.current.values()];
   const elapsed = clockStart.current === null ? 0 : performance.now() - clockStart.current;
-  const tt = totals.current;
+  const distanceKm = totals.current?.distanceKm ?? 0;
   let samples = 0;
   for (const s of list) samples += s.count;
   const rpm = series.current.get(0x0c);
   const speed = series.current.get(0x0d);
   let consumption = "--";
-  if (tt.sawMaf && tt.fuelLitres > 0) {
-    if (tt.distanceKm > 0.1) {
-      consumption = consumptionText((tt.fuelLitres / tt.distanceKm) * 100);
+  const fuelLitres = totals.current?.litres(fuel) ?? 0;
+  if (fuelLitres > 0) {
+    if (distanceKm > 0.1) {
+      consumption = consumptionText((fuelLitres / distanceKm) * 100);
     } else {
       // When stationary there is no distance, so the flow rate is what matters.
       const hours = elapsed / 3600000;
-      consumption = hours > 0 ? quantity(tt.fuelLitres / hours, "l/h", 2) : "--";
+      consumption = hours > 0 ? quantity(fuelLitres / hours, "l/h", 2) : "--";
     }
   }
   const empty = list.length === 0;
@@ -159,7 +147,7 @@ export default function StatsPage() {
     ["gauge", tr("Höchste Drehzahl"), rpm ? localeNumber(rpm.maximum) : "--"],
     ["zap", tr("Höchste Geschwindigkeit"), speed ? quantity(speed.maximum, "km/h") : "--"],
     ["fuel", tr("Verbrauch geschätzt"), consumption],
-    ["route", tr("Strecke seit Start"), tt.distanceKm > 0 ? distance(tt.distanceKm, 2) : "--"],
+    ["route", tr("Strecke seit Start"), distanceKm > 0 ? distance(distanceKm, 2) : "--"],
   ];
 
   const exportCsv = async () => {
@@ -276,9 +264,14 @@ export default function StatsPage() {
       ) : null}
 
       <div className="hint">
-        {tr(
-          "Der Verbrauch wird aus der Luftmasse gerechnet (Luftverhältnis 14,7 zu 1, Dichte 745 Gramm je Liter) und gilt so nur für Benziner. Die Strecke ergibt sich aus dem Geschwindigkeitssignal. Beides sind Schätzungen aus den Messwerten, keine Werte vom Bordcomputer.",
-        )}
+        {fuel === 2
+            ? tr(
+                "Der Verbrauch wird aus der Luftmasse gerechnet (Luftverhältnis 14,5 zu 1, Dichte 832 Gramm je Liter, für Diesel). Die Strecke ergibt sich aus dem Geschwindigkeitssignal. Beides sind Schätzungen aus den Messwerten, keine Werte vom Bordcomputer.",
+              )
+            : tr(
+                "Der Verbrauch wird aus der Luftmasse gerechnet (Luftverhältnis 14,7 zu 1, Dichte 745 Gramm je Liter) und gilt so nur für Benziner. Die Strecke ergibt sich aus dem Geschwindigkeitssignal. Beides sind Schätzungen aus den Messwerten, keine Werte vom Bordcomputer.",
+              )
+        }
       </div>
     </Page>
   );

@@ -19,6 +19,7 @@ Tudo fica no seu computador:
 | Relatórios de problemas | só se um relatório tiver de esperar pela internet, e os números dos relatórios enviados | a pasta `problem-reports` ao lado da garagem |
 | Valores ao vivo próprios | só se você importar uma lista | `custom_pids.csv`, `kept_values.json`, ao lado das configurações |
 | Relatórios do primeiro teste KKL | só quando guarda um | a pasta `test-reports` dentro da pasta das definições; o VIN e o número do imobilizador são encurtados, a menos que marque a caixa |
+| Dados de calibração de um sensor | só quando você adiciona uma curva na garagem | a pasta `calibration` ao lado de `garage.json`, sem data, posição nem VIN |
 
 Você pode apagar qualquer um desses arquivos a qualquer momento. No telemóvel, a cópia de segurança do sistema (Google, iCloud) pode conter uma cópia.
 
@@ -26,7 +27,7 @@ Você pode apagar qualquer um desses arquivos a qualquer momento. No telemóvel,
 
 Em cada instalação, também depois de atualizar a partir de uma versão mais antiga, o Caruspex pergunta uma vez se deve procurar atualizações. Só depois de um sim pergunta ao GitHub se existe uma versão mais nova, ao iniciar e a cada seis horas enquanto está em execução. Nada sobre você ou o carro vai junto. Sem um sim, nenhum pedido vai para o GitHub. Você pode mudar isso a qualquer momento nas configurações, em **Janela e idioma**. Fora isso, o Caruspex não se conecta à internet. A conversa com um adaptador Wi-Fi, um cabo ENET ou um carro DoIP fica na sua rede local.
 
-Só as versões publicadas no GitHub procuram atualizações; uma cópia que compile sozinho nunca o faz. Quando o Caruspex procura ou transfere uma atualização, o GitHub vê, como em qualquer transferência, o endereço IP do computador e a versão do Caruspex; o próprio Caruspex não envia nem guarda mais nada, e ninguém mais, nem o projeto, vê isso. Aplica-se a declaração de privacidade do GitHub. As atualizações são transferidas apenas das versões do repositório do Caruspex. Botões como **Relatar no GitHub** apenas abrem o seu navegador; o que publica lá é decisão sua.
+Só as versões publicadas no GitHub procuram atualizações; uma cópia que compile sozinho nunca o faz. Quando o Caruspex procura ou transfere uma atualização, o GitHub vê, como em qualquer transferência, o endereço IP do computador e a versão do Caruspex; o próprio Caruspex não envia nem guarda mais nada, e ninguém mais, nem o projeto, vê isso. Aplica-se a declaração de privacidade do GitHub. As atualizações são transferidas apenas das versões do repositório do Caruspex. Botões como **Relatar no GitHub** apenas abrem o seu navegador; o que publica lá é decisão sua. Instalado pelo F-Droid, o Caruspex não pergunta e nunca procura atualizações: quem as traz é o F-Droid.
 
 ## iPhone e iPad
 

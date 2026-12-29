@@ -20,6 +20,7 @@ import { loadGarage } from "./state/garage";
 import { startLiveLimits } from "./state/liveLimits";
 import { startLookBack } from "./state/lookBack";
 import { startOwnValues } from "./state/ownValues";
+import { startTripSetupMigration } from "./state/tripSetup";
 import { startReadAll } from "./state/readAll";
 import { session, settingsStore, startSession } from "./state/session";
 import "./styles/theme.css";
@@ -52,6 +53,7 @@ async function boot(): Promise<void> {
   startLiveLimits();
   startLookBack();
   await loadGarage();
+  startTripSetupMigration();
   startOwnValues();
 
   const root = document.getElementById("root");

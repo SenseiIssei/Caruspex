@@ -52,12 +52,18 @@ kept in git, as Tauri recommends.
   into the background and keeps the connection; Android may still end an app
   it does not show unless background collection is active. The strips behind
   the system bars have the colour of the interface, light or dark.
-- **Background calibration collection**: while connected to a car with
-  automatic calibration collection switched on, Caruspex starts a
+- **Running in the background**: while connected to a car and something
+  needs the connection while the app is not on the screen, Caruspex starts a
   `connectedDevice` foreground service with a silent ongoing notification so
-  collection continues when you switch apps or turn the screen off. The
+  the work continues when you switch apps or turn the screen off. Two things
+  need it: automatic calibration collection of at least one curve, and a
+  started trip computer, whose values (the `TRIP_PIDS` of the trip page) the
+  worker reads whichever page is open. The service stays up while any of
+  them needs it. The setting **Keep running in the background** in the
+  connection settings controls the service and is on by default. The
   service starts while Caruspex is on screen (as Android 12+ requires) and
-  stops when you disconnect or turn collection off. Android 13 and newer ask
+  stops when you disconnect, when nothing needs it any more, or when the
+  setting is turned off. Android 13 and newer ask
   once for notification permission so the ongoing notification can be shown;
   if you decline, the service still runs as far as Android allows.
 - **Files**: exports and backups go through the system file dialog; the
@@ -122,10 +128,10 @@ not affected.
 
 ## Not yet
 
-- **General measuring and trip computer in the background**: background
-  calibration collection uses a foreground service while connected, but live
-  pages and the trip computer do not yet start it on their own when the app is
-  not on the screen.
+- **General measuring in the background**: calibration collection and a
+  started trip computer keep the foreground service running while connected,
+  but other live pages do not start it on their own when the app is not on
+  the screen.
 - **K+DCAN cables** for BMW: their page and choices are hidden on the phone,
   and where a car needs such a cable the app says that it works on a PC or Mac.
 - **Writing over a KKL cable**, see below: no clearing, no output test, no basic

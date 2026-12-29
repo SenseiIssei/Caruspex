@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Demo araç
 
 Demo araç Caruspex'in içinde hazır gelir. Arkasında simüle edilmiş bir araç olan simüle edilmiş bir adaptördür; böylece
@@ -49,6 +49,7 @@ Aynı tohum bir çalıştırmayı tekrarlar.
 | `multi-ecu-legacy` | J1850 VPW, iki ünitenin yanıtları çakışır |
 | `refuel-and-disconnect` | belirli bir anda depo doldurulur ve bağlantı kopar |
 | `intermittent-faults` | rastgele gelen arızalar ve sessizlikler |
+| `wrong-fuel-sender` | CAN, gerçek seviye %50 iken %75 gösteren bir yakıt sensörü, çalkalanma ile, ve 015E altında yakıt tüketimi |
 
 ### Sayfayı kullanmadan paket başlatmak
 

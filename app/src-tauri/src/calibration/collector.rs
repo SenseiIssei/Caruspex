@@ -10,6 +10,7 @@ use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
 
 use caruspex_analysis::curve_fit::observe::{
     self, DriveSample, SteadyStatus, TrustedRange, check_steady,
@@ -32,8 +33,17 @@ pub(crate) const MANUAL_STEADY_WINDOW_S: f64 = 5.0;
 /// Minimum samples in the quiet window for manual steady capture.
 pub(crate) const MANUAL_STEADY_MIN_SAMPLES: usize = 5;
 /// Retention window for live manual-capture samples per sensor, seconds.
-const LIVE_HISTORY_S: f64 = 60.0;
-const LIVE_HISTORY_CAP: usize = 600;
+const LIVE_HISTORY_S: f64 = 3.0 * MANUAL_STEADY_WINDOW_S;
+/// No more than about five of them a second.
+const MANUAL_SAMPLE_GAP_S: f64 = 0.18;
+/// The analysis counts samples and expects about one a second; faster readings
+/// only go into the integral.
+const SAMPLE_GAP_S: f64 = 0.9;
+/// About two hours. A longer drive is stored in parts, so that it neither
+/// grows without end nor is lost as a whole.
+const DRIVE_SAMPLES_MAX: usize = 7200;
+/// So long after the tab last asked, its sensor is still read.
+const WATCH_HOLDS: Duration = Duration::from_secs(5);
 
 /// Resolves a `SensorRef` to the runtime `LiveRow.pid` / `CustomPid.key`.
 pub(crate) fn resolve_sensor_key(sensor: &SensorRef, custom_pids: &[CustomPid]) -> Option<i32> {
@@ -101,12 +111,21 @@ pub(crate) struct StepRecordResult {
     pub session: StepSessionState,
 }
 
+/// The last readings of one sensor.
+struct LiveSamples {
+    values: VecDeque<(f64, f64)>,
+    /// When the newest came: a sensor nobody reads any more has no value.
+    at: Instant,
+}
+
 #[derive(Default)]
 struct LiveTracker {
     connected_car: String,
     simulated: bool,
     collecting_curves: Vec<String>,
-    samples: HashMap<i32, VecDeque<(f64, f64)>>,
+    samples: HashMap<i32, LiveSamples>,
+    /// The curve the tab shows, and when it last asked.
+    watched: Option<(String, Instant)>,
     step_session: Option<StepSessionState>,
 }
 
@@ -177,38 +196,56 @@ impl SharedCalibration {
     }
 
     /// Records a live pre-calibration sample from the worker loop.
-    pub(crate) fn push_live(
-        &self,
-        car: &str,
-        simulated: bool,
-        key: i32,
-        t_s: f64,
-        raw_value: f64,
-        collecting_curves: &[String],
-    ) {
+    fn push_live(&self, key: i32, t_s: f64, raw_value: f64) {
+        if !t_s.is_finite() || !raw_value.is_finite() {
+            return;
+        }
         let Ok(mut g) = self.live.lock() else {
             return;
         };
-        if g.connected_car != car || g.simulated != simulated {
-            g.connected_car = car.to_string();
-            g.simulated = simulated;
-            g.samples.clear();
-            g.step_session = None;
+        let at = Instant::now();
+        let sensor = g.samples.entry(key).or_insert_with(|| LiveSamples {
+            values: VecDeque::new(),
+            at,
+        });
+        sensor.at = at;
+        let buf = &mut sensor.values;
+        if buf
+            .back()
+            .is_some_and(|&(t, _)| t_s >= t && t_s - t < MANUAL_SAMPLE_GAP_S)
+        {
+            return;
         }
-        g.collecting_curves.clear();
-        g.collecting_curves
-            .extend(collecting_curves.iter().cloned());
-        if t_s.is_finite() && raw_value.is_finite() {
-            let buf = g.samples.entry(key).or_default();
-            buf.push_back((t_s, raw_value));
-            while buf.len() > LIVE_HISTORY_CAP
-                || buf
-                    .front()
-                    .is_some_and(|&(t0, _)| t_s - t0 > LIVE_HISTORY_S)
-            {
-                buf.pop_front();
-            }
+        buf.push_back((t_s, raw_value));
+        while buf
+            .front()
+            .is_some_and(|&(t0, _)| t_s < t0 || t_s - t0 > LIVE_HISTORY_S)
+        {
+            buf.pop_front();
         }
+    }
+
+    /// The tab shows this curve, so its sensor is read. True when the worker
+    /// has to hear of it.
+    pub(crate) fn watch(&self, car: &str, curve_name: &str) -> bool {
+        let Ok(mut g) = self.live.lock() else {
+            return false;
+        };
+        if car.is_empty() || g.connected_car != car || g.simulated {
+            return false;
+        }
+        let known = g
+            .watched
+            .as_ref()
+            .is_some_and(|(name, at)| name == curve_name && at.elapsed() < WATCH_HOLDS);
+        g.watched = Some((curve_name.to_string(), Instant::now()));
+        !known
+    }
+
+    fn watched(&self) -> Option<String> {
+        let g = self.live.lock().ok()?;
+        let (name, at) = g.watched.as_ref()?;
+        (at.elapsed() < WATCH_HOLDS).then(|| name.clone())
     }
 
     /// Updates the connected car and active collecting curves without pushing
@@ -238,6 +275,7 @@ impl SharedCalibration {
         g.collecting_curves.clear();
         g.samples.clear();
         g.step_session = None;
+        g.watched = None;
     }
 
     fn steady_for_key(
@@ -257,7 +295,11 @@ impl SharedCalibration {
                 },
             );
         };
-        let Some(buf) = tracker.samples.get(&k) else {
+        let Some(sensor) = tracker
+            .samples
+            .get(&k)
+            .filter(|s| s.at.elapsed().as_secs_f64() <= FRESH_S)
+        else {
             return (
                 None,
                 SteadyStatus {
@@ -269,8 +311,8 @@ impl SharedCalibration {
                 },
             );
         };
-        let current = buf.back().map(|&(_, x)| x);
-        let slice: Vec<(f64, f64)> = buf.iter().copied().collect();
+        let current = sensor.values.back().map(|&(_, x)| x);
+        let slice: Vec<(f64, f64)> = sensor.values.iter().copied().collect();
         let status = check_steady(
             &slice,
             MANUAL_STEADY_WINDOW_S,
@@ -597,8 +639,14 @@ pub(crate) struct Collector {
     shared: Arc<SharedCalibration>,
     loaded_car: String,
     loaded_generation: u64,
+    loaded_simulated: bool,
     speed: Option<Held>,
+    /// The curves that collect while driving.
     curves: Vec<ActiveCurveDrive>,
+    /// Name, sensor and key of every curve of the car.
+    sensors: Vec<(String, SensorRef, i32)>,
+    /// The tab shows a curve, and its sensor is polled for that.
+    watching: bool,
 }
 
 impl Default for Collector {
@@ -608,8 +656,11 @@ impl Default for Collector {
             shared: Arc::new(SharedCalibration::default()),
             loaded_car: String::new(),
             loaded_generation: u64::MAX,
+            loaded_simulated: false,
             speed: None,
             curves: Vec::new(),
+            sensors: Vec::new(),
+            watching: false,
         }
     }
 }
@@ -628,9 +679,12 @@ impl Collector {
         self.dir.as_deref()
     }
 
-    fn reload_if_needed(&mut self, car: &str, custom_pids: &[CustomPid]) {
+    fn reload_if_needed(&mut self, car: &str, simulated: bool, custom_pids: &[CustomPid]) {
         let generation = self.shared.generation();
-        if self.loaded_car == car && self.loaded_generation == generation {
+        if self.loaded_car == car
+            && self.loaded_generation == generation
+            && self.loaded_simulated == simulated
+        {
             return;
         }
         if !self.loaded_car.is_empty() {
@@ -638,7 +692,9 @@ impl Collector {
         }
         self.loaded_car = car.to_string();
         self.loaded_generation = generation;
+        self.loaded_simulated = simulated;
         self.curves.clear();
+        self.sensors.clear();
         let Some(base) = self.dir.as_deref() else {
             return;
         };
@@ -648,8 +704,11 @@ impl Collector {
         let (summaries, _) = store::list_curves(base, car);
         for s in summaries {
             let cfg = s.config;
-            if cfg.collect && cfg.collectors.integrated_rate {
-                let x_key = resolve_sensor_key(&cfg.x, custom_pids);
+            let x_key = resolve_sensor_key(&cfg.x, custom_pids);
+            if let Some(key) = x_key {
+                self.sensors.push((cfg.name.clone(), cfg.x.clone(), key));
+            }
+            if !simulated && cfg.collect && cfg.collectors.integrated_rate {
                 let rate_key = cfg
                     .rate
                     .as_ref()
@@ -670,30 +729,51 @@ impl Collector {
         }
     }
 
+    /// Whether a curve collects while driving.
+    #[cfg(any(target_os = "android", test))]
+    pub(crate) fn collecting(&self) -> bool {
+        !self.curves.is_empty()
+    }
+
+    /// The tab was closed, and what was read only for it can end.
+    pub(crate) fn watch_over(&self) -> bool {
+        self.watching && self.shared.watched().is_none()
+    }
+
+    /// Whether readings of this car are worth looking at: without a curve
+    /// nothing of this costs anything.
+    pub(crate) fn follows(&self, car: &str) -> bool {
+        !self.sensors.is_empty() && self.loaded_car == car
+    }
+
+    /// Whether a curve of the car uses this value.
+    pub(crate) fn uses(&self, key: i32) -> bool {
+        self.sensors.iter().any(|(_, _, k)| *k == key)
+            || (!self.curves.is_empty()
+                && (key == PID_SPEED || self.curves.iter().any(|c| c.rate_key == Some(key))))
+    }
+
     /// Returns `(standard_pids, custom_keys)` required by active automatic
-    /// driving calibration curves for `car`. Empty when simulated, no car is
-    /// selected, or no active curve has a resolvable x sensor.
+    /// driving calibration curves for `car`, and by the curve the tab shows.
+    /// Empty when simulated or when no car is selected.
     pub(crate) fn poll_needs(
         &mut self,
         car: &str,
         simulated: bool,
         custom_pids: &[CustomPid],
     ) -> (Vec<i32>, Vec<i32>) {
-        if simulated || car.is_empty() {
-            if !self.curves.is_empty() {
-                self.flush_drives();
-                self.curves.clear();
-                self.loaded_car.clear();
-            }
-            if !car.is_empty() {
-                self.shared.set_collecting(car, simulated, &[]);
-            }
+        self.watching = false;
+        self.reload_if_needed(car, simulated, custom_pids);
+        if car.is_empty() {
             return (Vec::new(), Vec::new());
         }
-        self.reload_if_needed(car, custom_pids);
         let collecting_names: Vec<String> =
             self.curves.iter().map(|c| c.config.name.clone()).collect();
-        self.shared.set_collecting(car, false, &collecting_names);
+        self.shared
+            .set_collecting(car, simulated, &collecting_names);
+        if simulated {
+            return (Vec::new(), Vec::new());
+        }
 
         let mut pids = Vec::new();
         let mut custom = Vec::new();
@@ -719,10 +799,17 @@ impl Collector {
                 push_sensor(&rate.sensor, c.rate_key, &mut pids, &mut custom);
             }
         }
+        if let Some(name) = self.shared.watched()
+            && let Some((_, sensor, key)) = self.sensors.iter().find(|(n, _, _)| *n == name)
+        {
+            self.watching = true;
+            push_sensor(sensor, Some(*key), &mut pids, &mut custom);
+        }
         (pids, custom)
     }
 
-    /// Feeds one live reading (with its pre-calibration `raw_value`).
+    /// What the worker does with a reading, for the tests in one call.
+    #[cfg(test)]
     pub(crate) fn feed(
         &mut self,
         row: &LiveRow,
@@ -731,24 +818,19 @@ impl Collector {
         simulated: bool,
         custom_pids: &[CustomPid],
     ) {
+        let _ = self.poll_needs(car, simulated, custom_pids);
+        self.take(row, raw_value);
+    }
+
+    /// Takes one live reading (with its pre-calibration `raw_value`) of the
+    /// car [`Self::poll_needs`] was last called for.
+    pub(crate) fn take(&mut self, row: &LiveRow, raw_value: f64) {
         if !row.reason.is_empty() {
             return;
         }
-        if simulated || car.is_empty() {
-            if !self.curves.is_empty() {
-                self.flush_drives();
-                self.curves.clear();
-                self.loaded_car.clear();
-            }
-            self.shared
-                .push_live(car, simulated, row.pid, row.time, raw_value, &[]);
-            return;
+        if self.sensors.iter().any(|(_, _, key)| *key == row.pid) {
+            self.shared.push_live(row.pid, row.time, raw_value);
         }
-        self.reload_if_needed(car, custom_pids);
-        let collecting_names: Vec<String> =
-            self.curves.iter().map(|c| c.config.name.clone()).collect();
-        self.shared
-            .push_live(car, false, row.pid, row.time, raw_value, &collecting_names);
 
         let t = row.time;
         if row.pid == PID_SPEED {
@@ -776,6 +858,18 @@ impl Collector {
                 });
             }
             if c.x_key == Some(row.pid) && raw_value.is_finite() {
+                // What flowed during a pause is unknown: the part before it
+                // ends here, or its amount would be too small.
+                let paused = c.integrated_t.is_some_and(|t0| t - t0 > FRESH_S)
+                    || (c.integral_known && c.rate.and_then(|h| h.fresh(t)).is_none());
+                if (paused && c.config.rate.is_some()) || c.samples.len() >= DRIVE_SAMPLES_MAX {
+                    match base.as_deref() {
+                        Some(dir) => Self::flush_one(dir, &self.loaded_car, c),
+                        None => c.samples.clear(),
+                    }
+                    c.integrated_t = None;
+                    c.integral_known = false;
+                }
                 if let Some(rate_cfg) = &c.config.rate
                     && let Some(t0) = c.integrated_t
                     && t > t0
@@ -800,12 +894,15 @@ impl Collector {
                 } else {
                     f64::NAN
                 };
-                c.samples.push(DriveSample {
-                    t_s: (t - c.start_t).max(0.0),
-                    x: raw_value,
-                    speed_kmh: speed,
-                    integral,
-                });
+                let t_s = (t - c.start_t).max(0.0);
+                if c.samples.last().is_none_or(|s| t_s - s.t_s >= SAMPLE_GAP_S) {
+                    c.samples.push(DriveSample {
+                        t_s,
+                        x: raw_value,
+                        speed_kmh: speed,
+                        integral,
+                    });
+                }
             }
         }
     }
@@ -818,6 +915,10 @@ impl Collector {
         c.integral = 0.0;
         c.integral_known = false;
         c.integrated_t = None;
+        // Deleted in the meantime: nothing of it comes back.
+        if !store::has_curve(base, car, &c.config.name) {
+            return;
+        }
 
         let trusted = c
             .config
@@ -881,6 +982,8 @@ impl Collector {
     pub(crate) fn finish(&mut self) {
         self.flush_drives();
         self.curves.clear();
+        self.sensors.clear();
+        self.watching = false;
         self.loaded_car.clear();
         self.speed = None;
         self.shared.clear_live();
@@ -1076,6 +1179,148 @@ mod tests {
             obs.iter()
                 .any(|o| matches!(o.kind, ObservationKind::Anchor { .. }))
         );
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    /// A drive at 60 km/h with `per_second` readings a second.
+    fn drive(col: &mut Collector, car: &str, from: f64, to: f64, per_second: u32) {
+        let steps = ((to - from) * f64::from(per_second)) as usize;
+        for i in 0..steps {
+            let t = from + i as f64 / f64::from(per_second);
+            let x = 80.0 - t * 0.02 + if i.is_multiple_of(2) { 0.1 } else { -0.1 };
+            col.feed(&row(0x0D, 60.0, t), 60.0, car, false, &[]);
+            col.feed(&row(0x5E, 18.0, t), 18.0, car, false, &[]);
+            col.feed(&row(0x2F, x, t), x, car, false, &[]);
+        }
+    }
+
+    fn snippets(base: &Path, car: &str) -> Vec<(u64, f64, usize)> {
+        store::read_observations(base, car, "fuel_level")
+            .0
+            .iter()
+            .filter_map(|o| match &o.kind {
+                ObservationKind::DrivingSnippet { drive, points, .. } => Some((
+                    *drive,
+                    points.last().unwrap().integral,
+                    points.iter().map(|p| p.n).sum(),
+                )),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_pause_ends_the_part_before_it() {
+        let base = temp_base("pause");
+        store::save_curve(&base, "van", fuel_cfg(true, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        drive(&mut col, "van", 0.0, 200.0, 1);
+        // Two minutes of something else, a scan for example.
+        drive(&mut col, "van", 320.0, 520.0, 1);
+        col.finish();
+        let found = snippets(&base, "van");
+        assert_eq!(found.len(), 2, "{found:?}");
+        assert_ne!(found[0].0, found[1].0);
+        for (_, litres, _) in found {
+            // 18 l/h for a bit less than 200 s, not a hole in one long part.
+            assert!((0.7..=1.0).contains(&litres), "{litres}");
+        }
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn fast_readings_are_kept_once_a_second_and_all_count() {
+        let base = temp_base("fast");
+        store::save_curve(&base, "van", fuel_cfg(true, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        drive(&mut col, "van", 0.0, 200.0, 20);
+        assert!(col.curves[0].samples.len() <= 225);
+        assert!((col.curves[0].integral - 1.0).abs() < 0.01);
+        col.finish();
+        let found = snippets(&base, "van");
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert!(found[0].2 <= 225);
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_deleted_curve_does_not_come_back() {
+        let base = temp_base("deleted");
+        store::save_curve(&base, "van", fuel_cfg(true, true)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        drive(&mut col, "van", 0.0, 200.0, 1);
+        store::delete_curve(&base, "van", "fuel_level").unwrap();
+        col.shared().bump_config();
+        let _ = col.poll_needs("van", false, &[]);
+        assert!(!store::curve_dir(&base, "van", "fuel_level").exists());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn the_curve_on_the_screen_is_read_with_collecting_off() {
+        let base = temp_base("watch");
+        store::save_curve(&base, "van", fuel_cfg(false, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        let shared = col.shared();
+        assert_eq!(col.poll_needs("van", false, &[]), (vec![], vec![]));
+        assert!(!shared.watch("other", "fuel_level"));
+        assert!(shared.watch("van", "fuel_level"));
+        assert!(!shared.watch("van", "fuel_level"), "the worker knows it");
+        // Only the sensor, no speed and no rate, and that is no collecting.
+        assert_eq!(col.poll_needs("van", false, &[]), (vec![0x2F], vec![]));
+        assert!(!col.collecting() && !col.watch_over());
+        shared.live.lock().unwrap().watched = None;
+        assert!(col.watch_over());
+        assert_eq!(col.poll_needs("van", false, &[]), (vec![], vec![]));
+        assert!(!col.watch_over());
+        // The demo car is not read for it.
+        let _ = col.poll_needs("van", true, &[]);
+        assert!(!shared.watch("van", "fuel_level"));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn an_old_reading_is_no_current_one() {
+        let base = temp_base("old");
+        store::save_curve(&base, "van", fuel_cfg(false, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        for s in 0..8 {
+            col.feed(&row(0x2F, 25.0, s as f64), 25.0, "van", false, &[]);
+        }
+        let shared = col.shared();
+        assert!(
+            shared
+                .live_status(&base, "van", "fuel_level", Some(0x2F))
+                .steady
+        );
+        let Some(past) = Instant::now().checked_sub(Duration::from_secs(6)) else {
+            return;
+        };
+        shared
+            .live
+            .lock()
+            .unwrap()
+            .samples
+            .get_mut(&0x2F)
+            .unwrap()
+            .at = past;
+        let status = shared.live_status(&base, "van", "fuel_level", Some(0x2F));
+        assert!(!status.steady && status.current_x.is_none(), "{status:?}");
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn a_car_without_a_curve_is_not_followed() {
+        let base = temp_base("none");
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        let _ = col.poll_needs("van", false, &[]);
+        assert!(!col.follows("van") && !col.uses(0x0D));
         let _ = std::fs::remove_dir_all(&base);
     }
 

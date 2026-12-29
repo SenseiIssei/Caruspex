@@ -1,4 +1,4 @@
-<!-- en: 00726715 -->
+<!-- en: 514780d6 -->
 # Garasi dan cadangan
 
 Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
@@ -13,7 +13,7 @@ Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya
 | Catatan bahan bakar | pengisian bahan bakar; dua pengisian penuh memberi konsumsi yang sebenarnya |
 | Pemindaian | pemindaian terakhir semua unit kontrol dan apa yang berubah di antaranya |
 | Uji komponen | seberapa dekat tes milik mobil dengan batasnya dari waktu ke waktu |
-| Catatan | apa pun yang ingin kamu ingat, dan ukuran tangki bahan bakar |
+| Catatan | apa pun yang ingin kamu ingat, ukuran tangki bahan bakar, serta bahan bakar dan kapasitas mesin yang dipakai komputer perjalanan |
 | Kalibrasi | kurva kendaraan ini dan data pengukuran yang dikumpulkan untuknya |
 
 ## Mobil tanpa VIN
@@ -28,7 +28,7 @@ Banyak mobil lama tidak melaporkan VIN. Caruspex mengenalinya dari hal lain, mis
 ## Cadangan
 
 1. **Cadangkan garasi** menyimpan semuanya ke dalam satu berkas JSON.
-2. **Muat cadangan** menambahkan mobil dari berkas seperti itu. Ia tidak menghapus apa pun, dan mobil yang ada di keduanya digabungkan.
+2. **Muat cadangan** menambahkan mobil dari berkas seperti itu. Ia tidak menghapus apa pun, dan mobil yang ada di keduanya digabungkan. Untuk mobil yang sudah ada di garasi, ukuran tangki bahan bakar dan sumbernya, bahan bakar, serta kapasitas mesin dipulihkan dari cadangan. Jika ada yang berbeda, Caruspex menampilkan perubahan dan bertanya sebelum menggantinya. Membatalkan tidak memuat apa pun. Jika cadangan tidak memiliki nilai yang valid untuk salah satunya, mobil mempertahankan nilai saat ini dan Caruspex memberi tahu Anda.
 
 Ini juga cara memindahkan garasimu ke komputer lain. Berkasnya memuat VIN lengkap dan catatanmu, jadi jangan mempostingnya
 secara publik.
@@ -57,4 +57,4 @@ Tab **Kalibrasi** sebuah kendaraan mengumpulkan data pengukuran yang darinya kur
 
 Saat berkendara, pengumpul mencatat nilai sensor sebelum kurva apa pun diterapkan, menyimpan segmen pendek berkendara saat bergerak dan, secara terpisah, berhenti saat nilai sudah stabil. Data pengukuran yang disimpan tidak memuat tanggal, posisi, atau VIN. Koneksi demo dan pemutaran ulang tidak pernah membaca atau menulis data kalibrasi sebuah kendaraan. **Hapus semua data** juga menghapus data kalibrasi.
 
-Pengumpulan berjalan di latar belakang aplikasi setiap kali mobil terhubung, terlepas dari halaman mana yang dibuka. Di Android, Caruspex juga menjalankan layanan latar depan dengan notifikasi senyap yang terus tampil saat pengumpulan aktif, sehingga pengumpulan tetap berlanjut saat Anda berpindah aplikasi atau mematikan layar; layanan berhenti saat koneksi diputus atau pengumpulan dimatikan. Android 13 dan yang lebih baru meminta izin notifikasi sekali agar notifikasi tersebut dapat ditampilkan.
+Pengumpulan berjalan di latar belakang aplikasi setiap kali mobil terhubung, terlepas dari halaman mana yang dibuka. Di Android, Caruspex juga menjalankan layanan latar depan dengan notifikasi senyap yang terus tampil saat pengumpulan aktif, sehingga pengumpulan tetap berlanjut saat Anda berpindah aplikasi atau mematikan layar; layanan berhenti saat koneksi diputus atau pengumpulan dimatikan. Android 13 dan yang lebih baru meminta izin notifikasi sekali agar notifikasi tersebut dapat ditampilkan. Komputer perjalanan yang dimulai menjaga layanan tetap berjalan dengan cara yang sama, dan layanan tetap berjalan selama pengumpulan atau komputer perjalanan membutuhkannya. Pengaturan **Tetap berjalan di latar belakang** mengendalikan layanan dan aktif secara bawaan.

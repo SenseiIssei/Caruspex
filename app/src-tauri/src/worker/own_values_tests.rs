@@ -499,3 +499,174 @@ fn a_ticked_pack_value_does_not_take_the_place_of_a_source() {
     let reason = &of(&seen, BY_ADDRESS).unwrap().2;
     assert!(reason.contains("Mine"), "{seen:?}");
 }
+
+#[test]
+fn car_settings_of_the_connected_garage_car_are_read_and_shown() {
+    use caruspex_record::{CAR_KEY_BASE, CarSetting};
+    let (mut worker, _sink) = worker();
+    let tank = CarSetting::TankCapacity.key();
+    let fuel = CarSetting::FuelType.key();
+    let engine = CarSetting::Displacement.key();
+    let keys = [tank, fuel, engine, TWICE];
+    let shown = |worker: &mut Worker, keys: &[i32]| -> Vec<(i32, Option<f64>)> {
+        let (_, readings, _) = worker.ask_custom(keys);
+        readings
+            .iter()
+            .map(|r| (r.value.key, r.ok.then_some(r.value.value)))
+            .collect()
+    };
+    // A car in the garage with a tank size and diesel, no displacement.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "car-a".into(),
+        tank_litres: Some(70.0),
+        engine_fuel: Some(2.0),
+        displacement_litres: None,
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        shown(&mut worker, &keys),
+        [
+            (tank, Some(70.0)),
+            (fuel, Some(2.0)),
+            (engine, None),
+            (TWICE, Some(2.0 * worker_oil(&mut worker))),
+        ]
+    );
+    // An equation of the imported list uses the tank size.
+    worker.user_pids.lock().unwrap().push(pid(
+        TWICE + 100,
+        "Half tank",
+        "",
+        "car{TankCapacity} / 2",
+    ));
+    assert_eq!(
+        shown(&mut worker, &[TWICE + 100]),
+        [(TWICE + 100, Some(35.0))]
+    );
+    // Another car with another tank size.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "car-b".into(),
+        tank_litres: Some(50.0),
+        engine_fuel: Some(1.0),
+        displacement_litres: Some(2.0),
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        shown(&mut worker, &[tank, fuel, engine, TWICE + 100]),
+        [
+            (tank, Some(50.0)),
+            (fuel, Some(1.0)),
+            (engine, Some(2.0)),
+            (TWICE + 100, Some(25.0)),
+        ]
+    );
+    // A car that is not in the garage has no settings, whatever is sent.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: String::new(),
+        tank_litres: Some(50.0),
+        engine_fuel: Some(1.0),
+        displacement_litres: Some(2.0),
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        shown(&mut worker, &[tank, fuel, engine, TWICE + 100]),
+        [
+            (tank, None),
+            (fuel, None),
+            (engine, None),
+            (TWICE + 100, None)
+        ]
+    );
+    assert_eq!(tank, CAR_KEY_BASE);
+}
+
+fn worker_oil(worker: &mut Worker) -> f64 {
+    let (_, readings, _) = worker.ask_custom(&[OIL]);
+    readings[0].value.value
+}
+
+#[test]
+fn additional_values_of_the_active_car_reach_equations_and_follow_the_car() {
+    use caruspex_record::{CarSetting, CarValue};
+    let (mut worker, _sink) = worker();
+    let first: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-a",
+        "carData": {
+            "FuelLogConsumption": 8.0,
+            "Name": "Van",
+            "Note": "",
+            "Unknown": 1.0
+        }
+    }))
+    .unwrap();
+    let data = first.car_data.clone();
+    worker.handle(Job::SetOwnValues(first));
+    worker.user_pids.lock().unwrap().push(pid(
+        TWICE + 200,
+        "Computed",
+        "",
+        "car{FuelLogConsumption} * 2",
+    ));
+    let keys = [
+        CarSetting::FuelLogConsumption.key(),
+        CarSetting::Name.key(),
+        CarSetting::Note.key(),
+        TWICE + 200,
+    ];
+    let (_, readings, _) = worker.ask_custom(&keys);
+    assert_eq!(readings.len(), 4);
+    assert!(readings[0].ok);
+    assert_eq!(readings[0].value.value, 8.0);
+    assert!(readings[1].ok);
+    assert_eq!(readings[1].value.text, "Van");
+    assert!(!readings[2].ok);
+    assert!(readings[3].ok);
+    assert_eq!(readings[3].value.value, 16.0);
+    assert!(!worker.active_car_settings().other.contains_key("Unknown"));
+    assert_eq!(
+        worker.active_car_value(CarSetting::Name),
+        Some(CarValue::Text("Van".into()))
+    );
+
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: String::new(),
+        car_data: data,
+        ..OwnValues::default()
+    }));
+    let (_, readings, _) = worker.ask_custom(&keys);
+    assert!(readings.iter().all(|r| !r.ok));
+}
+
+/// "The garage is never read": what the owner wrote about the car stays in
+/// the app, and so does what is worked out with it.
+#[cfg(desktop)]
+#[test]
+fn settings_of_the_garage_do_not_reach_an_ai() {
+    use caruspex_record::CarSetting;
+    let (mut worker, sink) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-a",
+        "tankLitres": 50.0,
+        "carData": { "Note": "bought from Anna" }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    worker.along.on.store(true, Ordering::Relaxed);
+    let half = TWICE + 300;
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(half, "Half a tank", "", "car{TankCapacity} / 2"));
+    let note = CarSetting::Note.key();
+    worker.custom_poll_keys = vec![OIL, note, half];
+    let shown = rows(&mut worker, &sink, 3);
+    assert!(of(&shown, note).is_some());
+    assert_eq!(of(&shown, half).map(|r| r.1), Some(25.0));
+    assert!(worker.measured.iter().any(|m| m.key == OIL));
+    assert!(
+        worker.measured.iter().all(|m| m.key == OIL),
+        "{:?}",
+        worker.measured
+    );
+}

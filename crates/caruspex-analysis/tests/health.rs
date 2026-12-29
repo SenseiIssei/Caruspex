@@ -650,3 +650,33 @@ fn a_fault_can_bring_its_own_advice() {
     input.fault_advice = None;
     assert_eq!(run_health_check(&input).score, score);
 }
+
+#[test]
+fn health_report_localizes_successful_and_skipped_checks() {
+    use caruspex_i18n::{Language, with_language};
+
+    with_language(Language::Spanish, || {
+        let mut input = HealthInput::default();
+        warm_closed_loop(&mut input, 0.0, 30.0, 800.0);
+        trims(&mut input, 0.0, 30.0, 3.0, 1.0);
+        let report = run_health_check(&input);
+        let finding = report.find("fuel_trim_bank1").unwrap();
+        assert_eq!(finding.level, Level::Good);
+        assert!(
+            finding
+                .title
+                .text()
+                .contains("Regulación de la mezcla correcta")
+        );
+        assert!(finding.explanation.text().contains("+4,0 %"));
+        let skipped = report
+            .not_checked
+            .iter()
+            .find(|check| check.id == "charging")
+            .unwrap();
+        assert_eq!(
+            skipped.reason.text(),
+            "No se pudo leer la tensión (PID 42)."
+        );
+    });
+}

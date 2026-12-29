@@ -1,4 +1,4 @@
-<!-- en: 00726715 -->
+<!-- en: 514780d6 -->
 # Garaj ve yedekleme
 
 Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.
@@ -13,7 +13,7 @@ Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** iç
 | Yakıt kaydı | yakıt alımları; iki tam depo gerçek tüketimi verir |
 | Taramalar | tüm kontrol ünitelerinin son taramaları ve aralarında neyin değiştiği |
 | Parça testleri | aracın kendi testlerinin zaman içinde sınırlarına ne kadar yaklaştığı |
-| Not | hatırlamak istediğiniz her şey ve yakıt deposunun kapasitesi |
+| Not | hatırlamak istediğiniz her şey, yakıt deposunun kapasitesi ve yolculuk bilgisayarının kullandığı yakıt ile motor hacmi |
 | Kalibrasyon | bu aracın eğrileri ve onlar için toplanan ölçümler |
 
 ## VIN'i olmayan araçlar
@@ -30,7 +30,7 @@ Emin değilse sorar.
 
 1. **Garajı yedekle** her şeyi tek bir JSON dosyasına kaydeder.
 2. **Yedeği yükle** böyle bir dosyadaki araçları ekler. Hiçbir şeyi silmez ve ikisinde de bulunan bir araç
-   birleştirilir.
+   birleştirilir. Garajda zaten bulunan bir araç için yakıt deposu boyutu ve kaynağı, yakıt türü ve motor hacmi yedekten geri yüklenir. Bunlardan biri farklıysa Caruspex değişiklikleri listeler ve değiştirmeden önce sorar. İptal edilirse hiçbir şey yüklenmez. Yedekte bunlardan biri için geçerli bir değer yoksa araç mevcut değerini korur ve Caruspex bunu size bildirir.
 
 Garajınızı başka bir bilgisayara taşımanın yolu da budur. Dosyada tam VIN'ler ve notlarınız vardır, bu yüzden herkese açık
 bir yerde paylaşmayın.
@@ -59,4 +59,4 @@ Bir aracın **Kalibrasyon** sekmesi, böyle bir eğrinin belirlenebileceği öl�
 
 Sürüş sırasında toplayıcı, herhangi bir eğri uygulanmadan önce sensör değerini kaydeder, hareket halindeki sürüşün kısa bölümlerini ve ayrı olarak değerin durulduğu duruşları saklar. Saklanan ölçümlerde tarih, konum veya VIN yoktur. Demo ve yeniden oynatma bağlantıları bir aracın kalibrasyon verilerini asla okumaz veya yazmaz. **Tüm verileri sil** kalibrasyon verilerini de kaldırır.
 
-Veri toplama, hangi sayfa açık olursa olsun araç bağlıyken uygulamanın arka planında çalışır. Android'de Caruspex, veri toplama etkinken sessiz ve kalıcı bir bildirimle bir ön plan hizmeti de başlatır; böylece uygulama değiştirdiğinizde veya ekranı kapattığınızda veri toplamaya devam eder. Bağlantıyı kestiğinizde veya toplamayı kapattığınızda hizmet durur. Android 13 ve üzeri sürümler kalıcı bildirimi gösterebilmek için bir kez bildirim izni ister.
+Veri toplama, hangi sayfa açık olursa olsun araç bağlıyken uygulamanın arka planında çalışır. Android'de Caruspex, veri toplama etkinken sessiz ve kalıcı bir bildirimle bir ön plan hizmeti de başlatır; böylece uygulama değiştirdiğinizde veya ekranı kapattığınızda veri toplamaya devam eder. Bağlantıyı kestiğinizde veya toplamayı kapattığınızda hizmet durur. Android 13 ve üzeri sürümler kalıcı bildirimi gösterebilmek için bir kez bildirim izni ister. Başlatılmış bir yol bilgisayarı da hizmeti aynı şekilde çalışır durumda tutar ve hizmet, veri toplama veya yol bilgisayarı ona ihtiyaç duyduğu sürece çalışmaya devam eder. **Arka planda çalışmaya devam et** ayarı hizmeti denetler ve varsayılan olarak açıktır.

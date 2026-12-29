@@ -1,7 +1,7 @@
 {
   "name": "caruspex-app",
   "private": true,
-  "version": "0.37.0",
+  "version": "0.39.0",
   "type": "module",
   "scripts": {
     "i18n": "node scripts/gen-i18n.mjs",

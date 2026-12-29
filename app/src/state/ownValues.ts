@@ -3,6 +3,7 @@
 // stand in for a standard PID. Kept with the car in the garage; a car that is
 // not in it has one set for this device. The backend gets it by the keys of
 // this start (worker/own_values.rs).
+import { carFormulaData, carValue, useCarValue } from "./carAccess";
 import { useMemo } from "react";
 import { call, on } from "../api";
 import type { CustomRow, GarageOwnValues, PidInfo, PidPackInfo } from "../api";
@@ -130,7 +131,8 @@ export function useOwnValues(): [OwnValues, (values: OwnValues) => void] {
   const carId = useSession((s) => s.carId || s.vin);
   const stored = useGarage((s) => (carId ? s.cars.find((c) => carKey(c) === carId) : undefined));
   const here = useStore(loose, (s) => s.values);
-  const kept = useMemo(() => cleanOwnValues(stored?.ownValues), [stored?.ownValues]);
+  const own = useCarValue("OwnValues");
+  const kept = useMemo(() => cleanOwnValues(own), [own]);
   return [stored ? kept : here, (values) => save(carId, values)];
 }
 
@@ -177,8 +179,8 @@ async function tellBackend(): Promise<void> {
   const mine = ++turn;
   const { carId, vin } = session.get();
   const car = storedOf(carId || vin);
-  const values = car ? cleanOwnValues(car.ownValues) : loose.get().values;
-  const fuel = car?.fuelSource;
+  const values = car ? cleanOwnValues(carValue("OwnValues", car)) : loose.get().values;
+  const fuel = carValue("FuelSource", car);
   const activeFuel = !!(fuel && fuel.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack);
   const refs = [...values.off, ...values.along, ...values.keep, ...values.standIns.map((s) => s.value)];
   const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) || activeFuel ? await packRows() : [])];
@@ -206,11 +208,16 @@ async function tellBackend(): Promise<void> {
         (!fuel.header || r.header.toUpperCase() === fuel.header.toUpperCase()) &&
         (!fuel.name || r.name === fuel.name || (r.shortNameEn ?? r.shortName) === fuel.name),
     );
-    const standIn = (await import("./fuelSourceState")).fuelStandIn(fuel, car?.tankLitres, fuelRow?.key ?? 0);
+    const standIn = (await import("./fuelSourceState")).fuelStandIn(fuel, carValue("TankCapacity", car), fuelRow?.key ?? 0);
     if (standIn && !standIns.some((s) => s.pid === 0x2f)) standIns.push(standIn);
   }
-  const lookupTables = car?.lookupTables ?? {};
-  const payload = { off, standIns, keep, car: car ? carKey(car) : "", lookupTables };
+  const lookupTables = carValue("LookupTables", car) ?? {};
+  // The settings of the car, for car{TankCapacity} and the tiles that show
+  // them. Only the car in the garage: another car has none stored.
+  const settings = car
+    ? { tankLitres: carValue("TankCapacity", car) ?? null, engineFuel: carValue("FuelType", car) ?? null, displacementLitres: carValue("Displacement", car) ?? null }
+    : { tankLitres: null, engineFuel: null, displacementLitres: null };
+  const payload = { off, standIns, keep, car: car ? carKey(car) : "", lookupTables, ...settings, carData: car ? carFormulaData(car) : {} };
   const text = JSON.stringify(payload);
   if (text === sent) return;
   sent = text;
@@ -225,7 +232,7 @@ export function startOwnValues(): void {
     const { carId, vin, identity } = session.get();
     const generation = identity?.generation?.id ?? null;
     const stored = storedOf(carId || vin);
-    const now = [carId || vin, generation, identity?.year ?? 0, stored?.ownValues, stored?.lookupTables, stored?.fuelSource, stored?.tankLitres, loose.get().values, imported.get().rows];
+    const now = [carId || vin, generation, identity?.year ?? 0, stored, loose.get().values, imported.get().rows];
     if (now.every((v, i) => v === seen[i])) return;
     const otherCar = seen.length > 0 && now[1] !== seen[1];
     seen = now;

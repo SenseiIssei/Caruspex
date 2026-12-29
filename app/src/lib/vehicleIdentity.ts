@@ -131,6 +131,9 @@ export function vinHits(match: CatalogMatch): { list: VehicleGenerationInfo[]; p
   return match.narrowed ? { list: match.alternatives, pick } : null;
 }
 
+// What the garage calls a car whose VIN names no maker Caruspex knows.
+export const unknownTitle = (): string => t(V, "Unbekannter Hersteller");
+
 // `chosen` is the model the owner picked for this VIN before (modelKey), it
 // counts as long as the VIN still fits it.
 export async function identifyVin(vinText: string, chosen = ""): Promise<IdentifiedVehicle> {
@@ -183,7 +186,7 @@ export async function identifyVin(vinText: string, chosen = ""): Promise<Identif
   }
   return {
     ...v,
-    title: t(V, "Unbekannter Hersteller"),
+    title: unknownTitle(),
     subtitle: t(V, "Die Fahrgestellnummer passt zu keinem bekannten Hersteller."),
   };
 }

@@ -19,6 +19,7 @@ Her şey bilgisayarınızda kalır:
 | Sorun raporları | yalnızca bir bildirim interneti beklemek zorundaysa, ayrıca gönderilen bildirimlerin numaraları | garajın yanındaki `problem-reports` klasörü |
 | Kendi canlı değerlerin | yalnızca bir liste içe aktarırsan | `custom_pids.csv`, `kept_values.json`, ayarların yanında |
 | İlk KKL testinin raporları | yalnızca bir rapor kaydettiğinizde | ayarlar klasöründeki `test-reports` klasörü; kutuyu işaretlemezseniz VIN ve immobilizer numarası kısaltılır |
+| Bir sensörün kalibrasyon verileri | yalnızca garajda bir eğri eklerseniz | `garage.json` yanındaki `calibration` klasörü; tarih, konum ve VIN içermez |
 
 Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz. Telefonda sistemin yedeği (Google, iCloud) bir kopya içerebilir.
 
@@ -26,7 +27,7 @@ Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz. Telefonda sist
 
 Caruspex her kurulumda, daha eski bir sürümden güncelleme yapıldığında da, bir kez güncelleme aranıp aranmayacağını sorar. Yalnızca evet yanıtından sonra GitHub'a daha yeni bir sürüm olup olmadığını sorar; açılışta ve çalıştığı sürece her altı saatte bir. Bu sırada sizinle veya aracınızla ilgili hiçbir şey gönderilmez. Evet demezseniz GitHub'a hiçbir istek gitmez. Bunu ayarlarda **Pencere ve dil** altından istediğiniz zaman değiştirebilirsiniz. Bunun dışında Caruspex internete bağlanmaz. Bir Wi-Fi adaptörü, ENET kablosu veya DoIP araçla iletişim yerel ağınızda kalır.
 
-Yalnızca GitHub'da yayımlanan sürümler güncelleme arar; kendi derlediğiniz bir kopya bunu asla yapmaz. Caruspex bir güncelleme aradığında veya indirdiğinde, GitHub her indirmede olduğu gibi bilgisayarın IP adresini ve Caruspex sürümünü görür; Caruspex bunun dışında hiçbir şey göndermez veya saklamaz, proje dahil kimse de bunu görmez. Bunun için GitHub'ın gizlilik bildirimi geçerlidir. Güncellemeler yalnızca Caruspex deposunun sürümlerinden indirilir. **GitHub'da bildir** gibi düğmeler yalnızca tarayıcınızı açar; orada ne paylaşacağınıza siz karar verirsiniz.
+Yalnızca GitHub'da yayımlanan sürümler güncelleme arar; kendi derlediğiniz bir kopya bunu asla yapmaz. Caruspex bir güncelleme aradığında veya indirdiğinde, GitHub her indirmede olduğu gibi bilgisayarın IP adresini ve Caruspex sürümünü görür; Caruspex bunun dışında hiçbir şey göndermez veya saklamaz, proje dahil kimse de bunu görmez. Bunun için GitHub'ın gizlilik bildirimi geçerlidir. Güncellemeler yalnızca Caruspex deposunun sürümlerinden indirilir. **GitHub'da bildir** gibi düğmeler yalnızca tarayıcınızı açar; orada ne paylaşacağınıza siz karar verirsiniz. F-Droid üzerinden kurulduğunda Caruspex sormaz ve hiçbir zaman güncelleme aramaz: güncellemeleri F-Droid getirir.
 
 ## iPhone ve iPad
 

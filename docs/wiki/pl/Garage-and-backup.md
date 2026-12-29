@@ -1,4 +1,4 @@
-<!-- en: 00726715 -->
+<!-- en: 514780d6 -->
 # Garaż i kopia zapasowa
 
 Każde auto, które widział Caruspex, dostaje wpis w **Garażu**, zwykle rozpoznawany po VIN. Wszystko zostaje na twoim
@@ -14,7 +14,7 @@ urządzeniu.
 | Dziennik tankowań | tankowania; dwa do pełna dają rzeczywiste zużycie |
 | Skanowania | ostatnie skanowania wszystkich sterowników i co się między nimi zmieniło |
 | Testy podzespołów | jak blisko granic są z czasem własne testy auta |
-| Uwaga | wszystko, co chcesz zapamiętać, oraz pojemność zbiornika paliwa |
+| Uwaga | wszystko, co chcesz zapamiętać, pojemność zbiornika paliwa oraz paliwo i pojemność silnika używane przez komputer pokładowy |
 | Kalibracja | krzywe tego pojazdu i zebrane dla nich pomiary |
 
 ## Auta bez VIN
@@ -32,7 +32,7 @@ silnika. Jeśli nie ma pewności, pyta.
 
 1. **Kopia zapasowa garażu** zapisuje wszystko do jednego pliku JSON.
 2. **Wczytaj kopię zapasową** dodaje auta z takiego pliku. Niczego nie usuwa, a auto, które jest w obu,
-   zostaje połączone.
+   zostaje połączone. W przypadku samochodu, który już jest w garażu, z kopii zapasowej przywracane są pojemność zbiornika i jej źródło, paliwo oraz pojemność silnika. Jeśli któraś wartość się różni, Caruspex pokazuje zmiany i pyta przed ich zastąpieniem. Anulowanie powoduje, że nic nie zostanie wczytane. Jeśli kopia zapasowa nie zawiera prawidłowej wartości, samochód zachowuje bieżącą wartość, a Caruspex o tym informuje.
 
 Tak też przenosisz garaż na inny komputer. Plik zawiera pełne numery VIN i twoje notatki, więc nie publikuj go
 w sieci.
@@ -62,4 +62,4 @@ Karta **Kalibracja** pojazdu zbiera pomiary, z których można wyznaczyć taką 
 
 Podczas jazdy moduł zbierający zapisuje wskazanie czujnika przed zastosowaniem jakiejkolwiek krzywej, zapisuje krótkie odcinki jazdy w ruchu oraz, osobno, postoje, na których wskazanie się ustabilizowało. Zapisane pomiary nie zawierają daty, pozycji ani VIN. Połączenia demo i odtwarzania nigdy nie czytają ani nie zapisują danych kalibracji pojazdu. **Usuń wszystkie dane** usuwa także dane kalibracji.
 
-Zbieranie działa w tle aplikacji zawsze, gdy samochód jest połączony, niezależnie od otwartej strony. Na Androidzie Caruspex uruchamia też podczas aktywnego zbierania usługę pierwszego planu z cichym stałym powiadomieniem, dzięki czemu dane są dalej zbierane po przełączeniu aplikacji lub wyłączeniu ekranu; usługa zatrzymuje się po rozłączeniu lub wyłączeniu zbierania. Android 13 i nowsze proszą raz o uprawnienie do powiadomień, aby móc wyświetlać to powiadomienie.
+Zbieranie działa w tle aplikacji zawsze, gdy samochód jest połączony, niezależnie od otwartej strony. Na Androidzie Caruspex uruchamia też podczas aktywnego zbierania usługę pierwszego planu z cichym stałym powiadomieniem, dzięki czemu dane są dalej zbierane po przełączeniu aplikacji lub wyłączeniu ekranu; usługa zatrzymuje się po rozłączeniu lub wyłączeniu zbierania. Android 13 i nowsze proszą raz o uprawnienie do powiadomień, aby móc wyświetlać to powiadomienie. Uruchomiony komputer podróży utrzymuje usługę w ten sam sposób, a usługa działa, dopóki potrzebuje jej zbieranie lub komputer podróży. Ustawienie **Działaj dalej w tle** steruje usługą i jest domyślnie włączone.

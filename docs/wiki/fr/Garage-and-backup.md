@@ -1,4 +1,4 @@
-<!-- en: 00726715 -->
+<!-- en: 514780d6 -->
 # Garage et sauvegarde
 
 Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue en général par son VIN. Tout reste sur votre appareil.
@@ -13,7 +13,7 @@ Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue
 | Carnet de carburant | les pleins ; deux pleins complets donnent la consommation réelle |
 | Recherches | les dernières recherches de tous les calculateurs et ce qui a changé entre elles |
 | Tests des composants | à quel point les tests de la voiture elle-même s'approchent de leurs limites au fil du temps |
-| Remarque | tout ce dont vous voulez vous souvenir, et la capacité du réservoir |
+| Remarque | tout ce dont vous voulez vous souvenir, la capacité du réservoir, ainsi que le carburant et la cylindrée utilisés par l'ordinateur de bord |
 | Calibrage | les courbes de cette voiture et les mesures collectées pour elles |
 
 ## Voitures sans VIN
@@ -30,7 +30,7 @@ série du calculateur moteur. S'il n'est pas sûr, il demande.
 
 1. **Sauvegarder le garage** enregistre tout dans un seul fichier JSON.
 2. **Charger une sauvegarde** ajoute les voitures d'un tel fichier. Rien n'est supprimé, et une voiture présente dans les deux
-   est fusionnée.
+   est fusionnée. Pour une voiture déjà présente dans le garage, la capacité du réservoir et son origine, le carburant et la cylindrée sont restaurés depuis la sauvegarde. Si l'une de ces valeurs diffère, Caruspex affiche les changements et demande confirmation avant de les remplacer. Annuler ne charge rien. Si la sauvegarde ne contient pas de valeur valide pour l'une d'elles, la voiture conserve sa valeur actuelle et Caruspex vous l'indique.
 
 C'est aussi la façon d'emporter votre garage sur un autre ordinateur. Le fichier contient les VIN complets et vos notes, ne le publiez donc pas.
 
@@ -59,4 +59,4 @@ L'onglet **Calibrage** d'une voiture collecte les mesures à partir desquelles u
 
 Pendant la conduite, le collecteur enregistre la valeur du capteur avant l'application d'une courbe, stocke de courts segments de conduite en mouvement et, séparément, les arrêts où la valeur s'est stabilisée. Les mesures enregistrées n'ont ni date, ni position, ni VIN. Les connexions de démo et de relecture ne lisent ni n'écrivent jamais les données de calibrage d'une voiture. **Supprimer toutes les données** supprime aussi les données de calibrage.
 
-La collecte tourne en arrière-plan dans l'application dès que la voiture est connectée, quelle que soit la page ouverte. Sur Android, Caruspex démarre aussi un service de premier plan avec une notification silencieuse permanente tant que la collecte est active, afin de continuer à collecter lorsque vous changez d'application ou éteignez l'écran ; le service s'arrête à la déconnexion ou lorsque la collecte est désactivée. Android 13 et versions ultérieures demandent une fois l'autorisation de notification pour afficher cette notification permanente.
+La collecte tourne en arrière-plan dans l'application dès que la voiture est connectée, quelle que soit la page ouverte. Sur Android, Caruspex démarre aussi un service de premier plan avec une notification silencieuse permanente tant que la collecte est active, afin de continuer à collecter lorsque vous changez d'application ou éteignez l'écran ; le service s'arrête à la déconnexion ou lorsque la collecte est désactivée. Android 13 et versions ultérieures demandent une fois l'autorisation de notification pour afficher cette notification permanente. Un ordinateur de bord démarré maintient le service de la même manière, et le service reste actif tant que la collecte ou l'ordinateur de bord en a besoin. Le réglage **Continuer à fonctionner en arrière-plan** contrôle le service et est activé par défaut.

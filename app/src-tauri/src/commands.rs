@@ -1604,15 +1604,18 @@ pub(crate) fn trip_start(state: State<'_, AppState>) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.start();
     }
+    state.worker.send(crate::worker::Job::SetTripRunning(true));
 }
 
 #[tauri::command]
 pub(crate) fn trip_stop(state: State<'_, AppState>) -> Value {
-    state
+    let summary = state
         .trip
         .lock()
         .map(|mut t| t.stop())
-        .unwrap_or(Value::Null)
+        .unwrap_or(Value::Null);
+    state.worker.send(crate::worker::Job::SetTripRunning(false));
+    summary
 }
 
 #[tauri::command]
@@ -2383,7 +2386,7 @@ mod order_tests {
 
     #[test]
     fn the_setting_becomes_a_protocol_order() {
-        assert_eq!(order_from_setting("can"), "67891543");
+        assert_eq!(order_from_setting("can"), "678915432");
         assert_eq!(order_from_setting("kline"), "54312678");
         assert_eq!(order_from_setting(""), "54312678");
         assert!(
@@ -2666,10 +2669,12 @@ pub(crate) fn calibration_live_status(
     let key = crate::calibration::store::read_curve(&base, &car_id, &curve_name)
         .0
         .and_then(|cfg| calibration_resolve_key(&state, &cfg.x));
-    state
-        .worker
-        .calibration()
-        .live_status(&base, &car_id, &curve_name, key)
+    let shared = state.worker.calibration();
+    // The sensor of the curve on the screen is read, also with collecting off.
+    if shared.watch(&car_id, &curve_name) {
+        state.worker.send(crate::worker::Job::SyncCalibration);
+    }
+    shared.live_status(&base, &car_id, &curve_name, key)
 }
 
 #[tauri::command]

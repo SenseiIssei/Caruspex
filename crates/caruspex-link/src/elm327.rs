@@ -37,6 +37,19 @@ pub enum ElmStatus {
     Negative,
 }
 
+/// Whether an adapter passes on a request for several PIDs. Some clones
+/// swallow it: nothing comes back, not even a prompt, and the next command
+/// works again (issue 463).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Groups {
+    #[default]
+    Unknown,
+    /// Something came back for one.
+    Work,
+    /// The adapter answers single requests only.
+    Swallowed,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ElmResult {
     pub status: ElmStatus,
@@ -82,7 +95,7 @@ pub enum HeaderFormat {
 
 /// Order suited to VAG: K-Line first (A2), then CAN (A4 B7).
 pub const PROTOCOL_ORDER_KLINE_FIRST: &str = "54312678";
-pub const PROTOCOL_ORDER_CAN_FIRST: &str = "67891543";
+pub const PROTOCOL_ORDER_CAN_FIRST: &str = "678915432";
 /// For a car that must never be asked over CAN: K-line and J1850 only.
 pub const PROTOCOL_ORDER_WITHOUT_CAN: &str = "54312";
 
@@ -782,15 +795,13 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
         ..ElmResult::default()
     };
 
+    // Some adapters print "NO DATA" below an answer, when no second unit
+    // follows. The answer counts then.
+    let mut no_data = false;
     for line in &result.lines {
         if starts_with_upper(line, "NO DATA") {
-            result.status = ElmStatus::NoData;
-            result.message = l(
-                "Steuergerät unterstützt diese Anfrage nicht (NO DATA).",
-                "Control unit does not support this request (NO DATA).",
-            )
-            .to_string();
-            return result;
+            no_data = true;
+            continue;
         }
         if ERRORS.iter().any(|err| is_error_line(line, err)) {
             result.status = ElmStatus::BusError;
@@ -845,10 +856,17 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
             return result;
         }
         result.status = ElmStatus::NoData;
-        result.message = l(
-            "Keine verwertbare Antwort erhalten.",
-            "No usable response received.",
-        )
+        result.message = if no_data {
+            l(
+                "Steuergerät unterstützt diese Anfrage nicht (NO DATA).",
+                "Control unit does not support this request (NO DATA).",
+            )
+        } else {
+            l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received.",
+            )
+        }
         .to_string();
     }
     result
@@ -950,6 +968,8 @@ pub struct Elm327 {
     answer_counts: Vec<AnswerCount>,
     /// See [`Elm327::tried_pids`].
     tried_pids: Vec<i32>,
+    /// See [`Elm327::groups`].
+    groups: Groups,
     /// Raised by another thread to end the exchange in flight
     /// ([`Elm327::set_interrupt`]).
     interrupt: Option<Arc<AtomicBool>>,
@@ -1060,6 +1080,7 @@ impl Elm327 {
             count_hint_misses: 0,
             answer_counts: Vec::new(),
             tried_pids: Vec::new(),
+            groups: Groups::default(),
             interrupt: None,
             hold: None,
             silent: false,
@@ -1095,6 +1116,15 @@ impl Elm327 {
 
     pub fn set_tried_pids(&mut self, pids: Vec<i32>) {
         self.tried_pids = pids;
+    }
+
+    /// What is known on this connection about requests for several PIDs.
+    pub fn groups(&self) -> Groups {
+        self.groups
+    }
+
+    pub fn set_groups(&mut self, groups: Groups) {
+        self.groups = groups;
     }
 
     /// Whether the flag of [`Elm327::set_interrupt`] is up.
@@ -1527,6 +1557,24 @@ impl Elm327 {
             .map(|at| (self.clock)().saturating_duration_since(at))
     }
 
+    /// Waits until a unit that was silent after the last request to all units
+    /// answers again: 5.2 s were measured on a Fiat Doblo (issue 427). Only on
+    /// CAN with 29 bit addresses, elsewhere none is known. False when there
+    /// was nothing to wait for, `stopped` says so or the adapter is gone.
+    pub fn wait_for_quiet_units(&mut self, stopped: &dyn Fn() -> bool) -> bool {
+        const QUIET: Duration = Duration::from_millis(5500);
+        if !self.can_29bit() || self.since_broadcast().is_none() {
+            return false;
+        }
+        while self.since_broadcast().is_some_and(|t| t < QUIET) {
+            if stopped() || self.link_lost() {
+                return false;
+            }
+            sleep_ms(50);
+        }
+        true
+    }
+
     /// Another clock for [`Elm327::since_broadcast`]: a test with a simulated
     /// car sets the time itself.
     pub fn set_clock(&mut self, clock: fn() -> Instant) {
@@ -1588,8 +1636,16 @@ impl Elm327 {
         let wait_ms = (timeout_ms as f64 * scale) as u64;
 
         const MAX_REPLY_BYTES: usize = 1024 * 1024;
+        // A long fault list takes seconds over Bluetooth LE. While it still
+        // comes in, the time is not over: cut off, its rest would be taken
+        // for the answers to the next commands. An adapter command such as
+        // ATMA never ends by itself, so only requests to the car wait longer.
+        const MORE_COMES_MS: u64 = 500;
+        const LONGEST_REPLY_MS: u64 = 20_000;
+        let may_take_longer = asks_the_car(command);
         let mut buffer: Vec<u8> = Vec::new();
-        let deadline = now_ms() + wait_ms;
+        let mut deadline = now_ms() + wait_ms;
+        let last_call = deadline + LONGEST_REPLY_MS;
         let mut prompt = false;
         let mut overflow = false;
         while now_ms() < deadline {
@@ -1605,6 +1661,9 @@ impl Elm327 {
                 if buffer.len() > MAX_REPLY_BYTES {
                     overflow = true;
                     break;
+                }
+                if may_take_longer {
+                    deadline = deadline.max((now_ms() + MORE_COMES_MS).min(last_call));
                 }
             } else if t.lost() {
                 // Nothing will come any more.
@@ -2386,6 +2445,7 @@ impl Elm327 {
         self.count_hint_misses = 0;
         self.answer_counts.clear();
         self.tried_pids.clear();
+        self.groups = Groups::default();
         self.trace = ConnectTrace::default();
         // What the adapter was told before is not known until its reset.
         self.frames = Frames::Unclear;
@@ -2514,9 +2574,14 @@ impl Elm327 {
             };
             let can = is_can_protocol(proto)
                 || (own_choice && protocol_order.chars().any(is_can_protocol));
-            for _ in 0..2 {
+            for attempt in 0..2 {
                 let mut probe = self.request("0100", 0x01, timeout);
-                if !probe.ok() && probe.status != ElmStatus::AdapterError && can {
+                // Many cars know the identifiers F4xx next to the classic
+                // services, so one lost answer is not enough: only a refusal
+                // or silence twice says that the car has nothing else.
+                let not_classic = probe.status == ElmStatus::Negative
+                    || (attempt > 0 && probe.status != ElmStatus::AdapterError);
+                if !probe.ok() && not_classic && can {
                     // Newer cars may know the emission services only over UDS.
                     let uds = self.uds_request("22F400", timeout);
                     if uds.ok()

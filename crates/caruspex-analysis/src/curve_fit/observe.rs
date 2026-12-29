@@ -275,11 +275,16 @@ pub fn check_steady(
             n: 0,
         };
     };
+    // The last sample before the window belongs to it: readings do not come
+    // on the second, and without it the window would never be full. One from
+    // before a pause does not count.
     let cutoff = t_last - window_s;
-    let window: Vec<(f64, f64)> = valid
-        .into_iter()
-        .filter(|&(t, _)| t >= cutoff && t <= t_last)
-        .collect();
+    let first = valid.partition_point(|&(t, _)| t < cutoff);
+    let first = match first.checked_sub(1) {
+        Some(before) if cutoff - valid[before].0 <= window_s => before,
+        _ => first,
+    };
+    let window = &valid[first..];
     let n = window.len();
     let ts: Vec<f64> = window.iter().map(|&(t, _)| t).collect();
     let xs: Vec<f64> = window.iter().map(|&(_, x)| x).collect();
@@ -385,7 +390,7 @@ impl Drive {
         let mut dev = vec![f64::NAN; n];
         let (mut lo, mut hi) = (0usize, 0usize);
         let mut buf = Vec::new();
-        for i in 0..n {
+        for (i, off) in dev.iter_mut().enumerate() {
             if !self.moving(i) {
                 continue;
             }
@@ -403,7 +408,7 @@ impl Drive {
                 }
             }
             if buf.len() >= 5 {
-                dev[i] = self.x[i] - median(&buf);
+                *off = self.x[i] - median(&buf);
             }
         }
         dev
@@ -419,8 +424,8 @@ pub fn estimate_slosh(raw_drives: &[Vec<DriveSample>]) -> SloshParameters {
     let mut quiet = Vec::new();
     for (d, dev) in drives.iter().zip(&locals) {
         let mut lo = 0usize;
-        for i in 0..d.len() {
-            if !(d.moving(i) && dev[i].is_finite()) {
+        for (i, off) in dev.iter().enumerate() {
+            if !(d.moving(i) && off.is_finite()) {
                 continue;
             }
             let ti = d.t[i];
@@ -429,7 +434,7 @@ pub fn estimate_slosh(raw_drives: &[Vec<DriveSample>]) -> SloshParameters {
             }
             let steady = (lo..=i).all(|j| !d.a[j].is_finite() || d.a[j].abs() <= QUIET_A);
             if steady {
-                quiet.push(dev[i]);
+                quiet.push(*off);
             }
         }
     }
@@ -919,6 +924,26 @@ pub fn collect(drives: &[Vec<DriveSample>], trusted: Option<TrustedRange>) -> Co
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_reading_settles_at_uneven_times() {
+        // About one a second, never exactly.
+        let at = |i: usize| i as f64 * 1.07 + if i.is_multiple_of(2) { 0.0 } else { 0.13 };
+        let samples: Vec<(f64, f64)> = (0..10).map(|i| (at(i), 40.0)).collect();
+        assert!(!check_steady(&samples[..4], 5.0, 5, 1.0).steady);
+        for n in 7..=10 {
+            let status = check_steady(&samples[..n], 5.0, 5, 1.0);
+            assert!(status.steady, "{n}: {status:?}");
+        }
+        // The same value from before a pause says nothing.
+        let mut paused = vec![(0.0, 40.0)];
+        paused.extend((0..5).map(|i| (60.0 + i as f64 * 0.9, 40.0)));
+        assert!(!check_steady(&paused, 5.0, 5, 1.0).steady);
+        // A value that moved within the window is not settled.
+        let mut moved = samples.clone();
+        moved[9].1 = 48.0;
+        assert!(!check_steady(&moved, 5.0, 5, 1.0).steady);
+    }
 
     fn synthetic_drive(x_start: f64, seconds: usize, noise: f64) -> Vec<DriveSample> {
         let mut out = Vec::new();

@@ -55,7 +55,9 @@ impl Worker {
         }
         if self.asked_pids.is_empty() {
             self.page_live = false;
-            if !self.has_cal_poll() {
+            if self.has_background_poll() {
+                self.poll_timer.set_interval(self.poll_interval());
+            } else {
                 self.poll_timer.stop();
             }
             return;
@@ -111,11 +113,10 @@ impl Worker {
         self.live_timing = false;
         self.page_live = false;
         self.send_waiting();
-        if self.obd_ready && !self.truck_connected() && self.has_cal_poll() {
+        if self.obd_ready && !self.truck_connected() && self.has_background_poll() {
             self.share_out();
             self.leave_unused_sessions();
-            self.poll_timer
-                .set_interval(self.settings.poll_interval_ms.max(0) as u64);
+            self.poll_timer.set_interval(self.poll_interval());
             if !self.poll_timer.active {
                 self.poll_timer.start();
             }
@@ -156,8 +157,52 @@ impl Worker {
         !self.cal_poll_pids.is_empty() || !self.cal_poll_custom.is_empty()
     }
 
-    /// Reloads active calibration curves for the connected car and starts or
-    /// stops background polling accordingly.
+    /// Whether the worker reads values of its own, for active calibration
+    /// curves or a started trip computer, whichever page is open.
+    pub(super) fn has_background_poll(&self) -> bool {
+        self.has_cal_poll() || !self.trip_poll_pids.is_empty()
+    }
+
+    /// The standard PIDs a started trip computer needs: those of TRIP_PIDS
+    /// the car has, or all of them before the car said which it has.
+    pub(super) fn trip_poll_needs(&self) -> Vec<i32> {
+        if !self.trip_running || !self.obd_ready || self.truck_connected() {
+            return Vec::new();
+        }
+        super::TRIP_PIDS
+            .iter()
+            .copied()
+            .filter(|pid| self.supported.is_empty() || self.supported.contains(pid))
+            .collect()
+    }
+
+    /// Whether a curve or the trip computer may read now. Not beside an open
+    /// KKL or TP 2.0 session: basic settings end when the unit waits for its
+    /// next word.
+    fn calibration_may_poll(&self) -> bool {
+        self.has_background_poll()
+            && self.obd_ready
+            && !self.truck_connected()
+            && self.kwp.is_none()
+            && !self.voltage_timer.active
+            && !self.basic_setting_timer.active
+    }
+
+    /// The pause between two ticks. A curve needs each value about once a
+    /// second; standard and own values take turns.
+    fn poll_interval(&self) -> u64 {
+        let set = self.settings.poll_interval_ms.max(0) as u64;
+        if self.page_live {
+            set
+        } else if self.poll_pids.is_empty() || self.polled_custom().is_empty() {
+            set.max(1000)
+        } else {
+            set.max(500)
+        }
+    }
+
+    /// Reloads active calibration curves and the trip computer values for the
+    /// connected car and starts or stops background polling accordingly.
     pub(super) fn sync_calibration_poll(&mut self) {
         let simulated = matches!(self.route.kind.as_str(), "demo" | "replay");
         let (pids, custom) = if self.obd_ready && !self.truck_connected() {
@@ -169,7 +214,10 @@ impl Worker {
         } else {
             (Vec::new(), Vec::new())
         };
-        let changed = pids != self.cal_poll_pids || custom != self.cal_poll_custom;
+        let trip = self.trip_poll_needs();
+        let changed = pids != self.cal_poll_pids
+            || custom != self.cal_poll_custom
+            || trip != self.trip_poll_pids;
         let before = if changed {
             Some(self.polled_with_sources())
         } else {
@@ -177,6 +225,7 @@ impl Worker {
         };
         self.cal_poll_pids = pids;
         self.cal_poll_custom = custom;
+        self.trip_poll_pids = trip;
         if changed {
             self.share_out();
             if let Some(before) = before {
@@ -184,19 +233,13 @@ impl Worker {
             }
             self.leave_unused_sessions();
         }
-        if self.has_cal_poll()
-            && self.obd_ready
-            && !self.truck_connected()
-            && !self.voltage_timer.active
-            && !self.basic_setting_timer.active
-        {
-            self.poll_timer
-                .set_interval(self.settings.poll_interval_ms.max(0) as u64);
+        if self.calibration_may_poll() {
+            self.poll_timer.set_interval(self.poll_interval());
             if !self.poll_timer.active {
                 self.reset_car_quiet_for_measurement();
                 self.poll_timer.start();
             }
-        } else if !self.has_cal_poll() && !self.page_live && self.poll_timer.active {
+        } else if !self.has_background_poll() && !self.page_live && self.poll_timer.active {
             self.poll_timer.stop();
         }
         self.sync_background_service();
@@ -205,16 +248,17 @@ impl Worker {
     /// Restarts calibration-only polling after a one-shot scan or check that
     /// temporarily stopped the live loop.
     pub(super) fn resume_calibration_poll(&mut self) {
-        if self.obd_ready
-            && !self.truck_connected()
-            && !self.poll_timer.active
-            && !self.voltage_timer.active
-            && !self.basic_setting_timer.active
-            && self.has_cal_poll()
+        // A session was opened: only what a page measures goes on.
+        if self.kwp.is_some()
+            && self.has_background_poll()
+            && !self.page_live
+            && self.poll_timer.active
         {
+            self.poll_timer.stop();
+        }
+        if !self.poll_timer.active && self.calibration_may_poll() {
             self.share_out();
-            self.poll_timer
-                .set_interval(self.settings.poll_interval_ms.max(0) as u64);
+            self.poll_timer.set_interval(self.poll_interval());
             self.poll_timer.start();
         }
     }
@@ -228,6 +272,13 @@ impl Worker {
         }
         if !self.obd_ready {
             return;
+        }
+        // The tab of the curve was closed: its sensor is not read any more.
+        if self.calibration.borrow().watch_over() {
+            self.sync_calibration_poll();
+            if !self.poll_timer.active {
+                return;
+            }
         }
         self.sink.hold_lines(true);
         self.read_tick();
@@ -285,6 +336,9 @@ impl Worker {
             .map(|&pid| (pid, values.iter().any(|v| v.pid == pid)))
             .collect();
         self.note_missed(&asked);
+        if asked.contains(&(0x42, false)) {
+            self.voltage_in_place_of_the_car();
+        }
     }
 
     /// One tick while the car is quiet: a single value is asked, the next
@@ -364,6 +418,9 @@ impl Worker {
         {
             return Some(reader.clone());
         }
+        if let Some(setting) = caruspex_record::CarSetting::from_key(key) {
+            return Some(setting.pid());
+        }
         built_in_pid(key)
             .or_else(|| {
                 self.user_pids
@@ -420,22 +477,28 @@ impl Worker {
             sources,
             held,
         } = self.with_sources(keys);
+        let from_garage = sources.from_garage(&list);
         let (mut readings, direct) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
             // between ticks.
-            let lookup_tables = self.lookup_tables.clone();
+            let lookup_tables = self.active_car_lookup_tables();
+            let active_settings = self.active_car_settings();
             let sessions = &mut self.sessions;
             let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
             reader.set_sources(sources);
+            reader.set_car_settings(active_settings);
             let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
             (readings, reader.take_direct())
         };
         let answered = Self::readings_answered(&readings);
+        for (r, from_garage) in readings.iter_mut().zip(from_garage) {
+            r.from_garage = from_garage;
+        }
         list.truncate(asked);
         readings.truncate(asked);
         for (pid, r) in list.iter().zip(&readings) {
@@ -564,10 +627,9 @@ impl Worker {
         self.forget_unread(&before);
         self.leave_unused_sessions();
         self.silence.new_measurement();
-        self.poll_timer
-            .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {
             self.page_live = true;
+            self.poll_timer.set_interval(self.poll_interval());
             self.reset_car_quiet_for_measurement();
             if !self.poll_timer.active {
                 self.poll_timer.start();
@@ -575,7 +637,8 @@ impl Worker {
             self.live_state();
         } else if self.asked_pids.is_empty() && !self.truck_connected() {
             self.page_live = false;
-            if !self.has_cal_poll() && self.poll_timer.active {
+            self.poll_timer.set_interval(self.poll_interval());
+            if !self.has_background_poll() && self.poll_timer.active {
                 self.poll_timer.stop();
             }
             self.live_state();

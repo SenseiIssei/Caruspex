@@ -2,6 +2,7 @@
 // vehicle page, the used car check and the PDF share. The data is official
 // (RDW, NHTSA) and knows generations and years, never a single car, so every
 // text says that only the maker can tell from the VIN.
+import { carValue } from "./carAccess";
 import { call } from "../api";
 import type { VehicleRecall, VehicleRecalls } from "../api";
 import { locale, translator } from "../i18n";
@@ -15,7 +16,7 @@ const tr = translator("caruspex::Recalls");
 // guess would be that of another car. Without an answer there is none.
 export async function generationOfVin(vin: string, modelYear: number): Promise<{ id: number; year: number } | null> {
   if (!vin) return null;
-  const saved = findCar(vin)?.model ?? "";
+  const saved = carValue("Model", findCar(vin)) ?? "";
   const { generation, choices, year } = await identifyVin(vin, saved);
   if (!generation) return null;
   if (choices.length > 0 && modelKey(generation) !== currentKey(saved)) return null;

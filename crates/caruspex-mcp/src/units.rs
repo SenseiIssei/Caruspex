@@ -9,7 +9,9 @@ use caruspex_data::ecu_addresses::{
     leave_out_alarm_units, mark_saab_fault_lists, name_swept_units, units_of_model, wide_ecu_sweep,
     wide_unit,
 };
-use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
+use caruspex_protocols::{
+    Obd2, UdsDtc, UdsEcu, ask_quiet_units_again, bmw_survey, scan_ecus_after_survey,
+};
 use serde_json::{Value, json};
 
 use crate::clean::from_car;
@@ -355,20 +357,9 @@ pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
         Some(&mut step),
         Some(on.stopped),
     );
-    // Some units let the first questions of a session pass and answer the
-    // next one (issue 427). One that answered OBD is there, so it is asked
-    // again.
-    for unit in &mut units {
-        let there = heard.contains(&unit.definition.request);
-        if !there || unit.present || unit.refused_by_adapter || (on.stopped)() {
-            continue;
-        }
-        let one = std::slice::from_ref(&unit.definition);
-        let again = scan_ecus_after_survey(on.elm, one, &surveyed, None, Some(on.stopped)).pop();
-        if let Some(again) = again {
-            *unit = again;
-        }
-    }
+    // One that answered OBD is there, whatever it said first.
+    let there = |d: &EcuDefinition| heard.contains(&d.request);
+    ask_quiet_units_again(on.elm, &mut units, &there, &surveyed, on.stopped);
     if (on.stopped)() {
         // The scan before is still a whole one.
         return Err("Stopped.".into());

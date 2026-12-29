@@ -19,6 +19,7 @@ Everything stays on your computer:
 | Problem reports | only when you report one that has to wait for the internet, and the numbers of the reports you sent | the `problem-reports` folder next to the garage |
 | Your own live values | only when you import a list | `custom_pids.csv`, `kept_values.json`, next to the settings |
 | Test reports of the KKL first test | only when you save one | the `test-reports` folder in the settings folder; the VIN and the immobiliser number are shortened unless you tick the box |
+| Calibration data of a sensor | only when you add a curve in the garage | the `calibration` folder next to `garage.json`, without date, position or VIN |
 
 You can delete any of these files at any time. On a phone, the backup of the system (Google, iCloud) can contain a copy.
 
@@ -26,7 +27,7 @@ You can delete any of these files at any time. On a phone, the backup of the sys
 
 On every installation, also after updating from an older version, Caruspex asks once whether it should look for updates. Only after a yes does it ask GitHub whether there is a newer version, at start and every six hours while it runs. Nothing about you or the car is sent with it. Without a yes no request goes to GitHub. You can change this any time in the settings under **Window and language**. Apart from that Caruspex does not connect to the internet. Talking to a Wi-Fi adapter, an ENET cable or a DoIP car stays in your local network.
 
-Only the release builds published on GitHub look for updates; a copy you build yourself never does. When Caruspex looks for an update or downloads one, GitHub sees, like with any download, your computer's IP address and the version of Caruspex; Caruspex itself sends and stores nothing else, and nobody else, the project included, sees it. GitHub's privacy statement applies to that. Updates are downloaded only from the releases of the Caruspex repository. Buttons such as **Report on GitHub** only open your browser; what you post there is up to you.
+Only the release builds published on GitHub look for updates; a copy you build yourself never does. When Caruspex looks for an update or downloads one, GitHub sees, like with any download, your computer's IP address and the version of Caruspex; Caruspex itself sends and stores nothing else, and nobody else, the project included, sees it. GitHub's privacy statement applies to that. Updates are downloaded only from the releases of the Caruspex repository. Buttons such as **Report on GitHub** only open your browser; what you post there is up to you. Installed from F-Droid, Caruspex does not ask and never looks for updates: F-Droid brings them.
 
 ## iPhone and iPad
 

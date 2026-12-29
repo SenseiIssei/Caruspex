@@ -1,15 +1,17 @@
 // Presets and display helpers for the Garage Calibration tab.
 import type { CalibrationCurveConfig, CalibrationObservation, GarageCar } from "../../api";
+import { carValue } from "../../state/carAccess";
 
 export type CalibrationPresetId = "fuel" | "battery" | "temp_pressure" | "custom";
 
-// Petrol MAF (g/s) to litres per second: 1 / (14.7 * 0.745 * 1000).
+// Air mass (g/s) of a petrol engine to litres per second. A diesel runs with
+// a lot of excess air, so there it says nothing about the fuel.
 export const MAF_GS_TO_LITRES_PER_SEC = 1 / (14.7 * 0.745 * 1000);
 export const PER_HOUR_TO_PER_SEC = 1 / 3600;
 
 export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): CalibrationCurveConfig {
   if (preset === "fuel") {
-    const fs = car.fuelSource;
+    const fs = carValue("FuelSource", car);
     const x =
       fs && !fs.standard && fs.request
         ? {
@@ -43,7 +45,7 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
       },
       capacity: {
         source: "tankLitres",
-        value: car.tankLitres ?? null,
+        value: carValue("TankCapacity", car) ?? null,
         unit: "L",
         fixed: false,
       },
@@ -109,7 +111,7 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
         request: "0105",
         header: "",
         name: "Coolant Temperature",
-        unit: "V",
+        unit: "°C",
       },
       rate: null,
       capacity: null,

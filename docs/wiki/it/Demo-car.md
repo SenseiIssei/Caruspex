@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Auto demo
 
 L'auto demo è incorporata in Caruspex. È un adattatore simulato con dietro un'auto simulata, così ogni pagina si può provare
@@ -47,6 +47,7 @@ Lo stesso seme ripete un'esecuzione.
 | `multi-ecu-legacy` | J1850 VPW, le risposte di due centraline si scontrano |
 | `refuel-and-disconnect` | si fa il pieno e il collegamento si interrompe, a un momento fisso |
 | `intermittent-faults` | errori e silenzi che arrivano a caso |
+| `wrong-fuel-sender` | CAN, un sensore carburante che segna 75 % con un livello reale del 50 %, con sciabordio, e il consumo in 015E |
 
 ### Avviare un pacchetto senza la pagina
 

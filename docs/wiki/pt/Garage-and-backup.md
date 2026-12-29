@@ -1,4 +1,4 @@
-<!-- en: 00726715 -->
+<!-- en: 514780d6 -->
 # Garagem e backup
 
 Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente reconhecido pelo VIN. Tudo fica no seu aparelho.
@@ -13,7 +13,7 @@ Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente r
 | Registro de abastecimentos | abastecimentos; dois de tanque cheio dão o consumo real |
 | Buscas | as últimas buscas de todas as centrais e o que mudou entre elas |
 | Testes de componentes | quão perto os testes do próprio carro chegam dos limites ao longo do tempo |
-| Nota | o que você quiser lembrar, e a capacidade do depósito |
+| Nota | o que você quiser lembrar, a capacidade do depósito, e o combustível e a cilindrada que o computador de bordo usa |
 | Calibração | curvas deste carro e as medições coletadas para elas |
 
 ## Carros sem VIN
@@ -30,7 +30,7 @@ do motor. Se não tiver certeza, ele pergunta.
 
 1. **Fazer backup da garagem** salva tudo em um único arquivo JSON.
 2. **Carregar backup** adiciona os carros desse arquivo. Não apaga nada, e um carro que está nos dois
-   é mesclado.
+   é mesclado. Para um carro que já está na garagem, a capacidade do depósito e a sua origem, o combustível e a cilindrada são restaurados do backup. Se algum destes valores for diferente, o Caruspex mostra as alterações e pergunta antes de os substituir. Cancelar não carrega nada. Se o backup não tiver um valor válido para algum deles, o carro mantém o valor atual e o Caruspex avisa o utilizador.
 
 Esse também é o jeito de levar sua garagem para outro computador. O arquivo contém os VINs completos e suas notas, então não o
 publique.
@@ -60,4 +60,4 @@ A aba **Calibração** de um carro coleta as medições a partir das quais essa 
 
 Durante a condução, o coletor registra a leitura do sensor antes de qualquer curva ser aplicada, guarda segmentos curtos de condução em movimento e, separadamente, paradas em que a leitura se estabilizou. As medições guardadas não têm data, posição nem VIN. Conexões de demonstração e reprodução nunca leem nem gravam os dados de calibração de um carro. **Apagar todos os dados** também remove os dados de calibração.
 
-A coleta funciona em segundo plano no aplicativo sempre que o carro está conectado, independentemente da página aberta. No Android, o Caruspex também inicia um serviço em primeiro plano com uma notificação silenciosa contínua enquanto a coleta está ativa, para continuar coletando ao alternar de aplicativo ou desligar a tela; o serviço para ao desconectar ou desativar a coleta. O Android 13 e versões mais recentes pedem uma vez a permissão de notificação para exibir essa notificação contínua.
+A coleta funciona em segundo plano no aplicativo sempre que o carro está conectado, independentemente da página aberta. No Android, o Caruspex também inicia um serviço em primeiro plano com uma notificação silenciosa contínua enquanto a coleta está ativa, para continuar coletando ao alternar de aplicativo ou desligar a tela; o serviço para ao desconectar ou desativar a coleta. O Android 13 e versões mais recentes pedem uma vez a permissão de notificação para exibir essa notificação contínua. Um computador de bordo iniciado mantém o serviço em execução da mesma forma, e o serviço continua ativo enquanto a coleta ou o computador de bordo precisarem dele. A configuração **Continuar funcionando em segundo plano** controla o serviço e vem ativada por padrão.

@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Coche de demostración
 
 El coche de demostración viene incorporado en Caruspex. Es un adaptador simulado con un coche simulado detrás, así que todas las páginas se pueden probar
@@ -47,6 +47,7 @@ La misma semilla repite una ejecución.
 | `multi-ecu-legacy` | J1850 VPW, las respuestas de dos unidades chocan |
 | `refuel-and-disconnect` | se llena el depósito y la conexión se corta, en un momento fijo |
 | `intermittent-faults` | averías y silencios que llegan al azar |
+| `wrong-fuel-sender` | CAN, un sensor de combustible que marca 75 % con un nivel real de 50 %, con oleaje, y el consumo en 015E |
 
 ### Arrancar un paquete sin la página
 

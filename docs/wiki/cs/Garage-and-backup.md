@@ -1,4 +1,4 @@
-<!-- en: 00726715 -->
+<!-- en: 514780d6 -->
 # Garáž a záloha
 
 Každé auto, které Caruspex viděl, dostane záznam v **Garáži** a obvykle se pozná podle VIN. Všechno zůstává ve vašem zařízení.
@@ -13,7 +13,7 @@ Každé auto, které Caruspex viděl, dostane záznam v **Garáži** a obvykle s
 | Kniha tankování | tankování; ze dvou plných nádrží vyjde skutečná spotřeba |
 | Skeny | poslední skeny všech řídicích jednotek a co se mezi nimi změnilo |
 | Testy součástí | jak blízko se vlastní testy auta v čase dostávají ke svým mezím |
-| Poznámka | cokoli si chcete zapamatovat a objem palivové nádrže |
+| Poznámka | cokoli si chcete zapamatovat, objem palivové nádrže a palivo a objem motoru, které používá palubní počítač |
 | Kalibrace | křivky tohoto vozidla a naměřená data pro ně shromážděná |
 
 ## Auta bez VIN
@@ -30,7 +30,7 @@ Když si není jistý, zeptá se.
 
 1. **Zálohovat garáž** uloží všechno do jednoho souboru JSON.
 2. **Načíst zálohu** přidá auta z takového souboru. Nic nemaže a auto, které je v obou,
-   se sloučí.
+   se sloučí. U auta, které už v garáži je, se ze zálohy obnoví velikost palivové nádrže a její zdroj, palivo a objem motoru. Pokud se některá hodnota liší, Caruspex vypíše změny a před nahrazením se zeptá. Při zrušení se nic nenačte. Pokud záloha pro některou hodnotu nemá platnou hodnotu, auto si ponechá aktuální hodnotu a Caruspex vás na to upozorní.
 
 Tak také přenesete svou garáž do jiného počítače. Soubor obsahuje celé VIN a vaše poznámky, proto ho nikde
 nezveřejňujte.
@@ -60,4 +60,4 @@ Karta **Kalibrace** vozidla sbírá naměřená data, ze kterých lze takovou k�
 
 Během jízdy sběrač zaznamenává hodnotu snímače před použitím jakékoli křivky, ukládá krátké úseky jízdy v pohybu a, odděleně, zastavení, při kterých se hodnota ustálila. Uložená naměřená data neobsahují datum, polohu ani VIN. Připojení demo a přehrávání nikdy nečtou ani nezapisují kalibrační data vozidla. **Smazat všechna data** odstraní i kalibrační data.
 
-Sběr běží na pozadí aplikace vždy, když je auto připojené, bez ohledu na otevřenou stránku. Na Androidu Caruspex při aktivním sběru také spustí službu na popředí s tichým trvalým oznámením, takže sběr pokračuje i po přepnutí aplikace nebo vypnutí obrazovky; služba se zastaví po odpojení nebo vypnutí sběru. Android 13 a novější jednou požádá o oprávnění k oznámením, aby bylo možné trvalé oznámení zobrazit.
+Sběr běží na pozadí aplikace vždy, když je auto připojené, bez ohledu na otevřenou stránku. Na Androidu Caruspex při aktivním sběru také spustí službu na popředí s tichým trvalým oznámením, takže sběr pokračuje i po přepnutí aplikace nebo vypnutí obrazovky; služba se zastaví po odpojení nebo vypnutí sběru. Android 13 a novější jednou požádá o oprávnění k oznámením, aby bylo možné trvalé oznámení zobrazit. Spuštěný palubní počítač udržuje službu stejným způsobem a služba běží, dokud ji sběr nebo palubní počítač potřebuje. Nastavení **Pokračovat v běhu na pozadí** službu řídí a ve výchozím stavu je zapnuté.

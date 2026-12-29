@@ -5,6 +5,7 @@ use std::sync::Arc;
 
 use super::model::*;
 use super::random::{derive, unit_at};
+use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
 use super::signal::{SignalCtx, encode_value, eval_named};
 use crate::codec::{put_dtc, support_mask};
 
@@ -69,6 +70,7 @@ pub struct PackRuntime {
     sequences: BTreeMap<String, usize>,
     /// How often each sequence signal was read, by signal name.
     signal_sequences: std::cell::RefCell<BTreeMap<String, usize>>,
+    schedule: Option<std::cell::RefCell<FuelScheduleRuntime>>,
     processed_second: i64,
     pub disconnected_until: f64,
     pub cable_off: bool,
@@ -106,6 +108,9 @@ impl PackRuntime {
                 seed: derive(seed, "event", &pack.id, i),
             })
             .collect();
+        let schedule = pack.fuel_schedule.as_ref().map(|cfg| {
+            std::cell::RefCell::new(FuelScheduleRuntime::new(cfg.clone(), seed, &pack.id))
+        });
         PackRuntime {
             pack,
             seed,
@@ -115,6 +120,7 @@ impl PackRuntime {
             overrides: BTreeMap::new(),
             sequences: BTreeMap::new(),
             signal_sequences: std::cell::RefCell::new(BTreeMap::new()),
+            schedule,
             processed_second: 0,
             disconnected_until: f64::NEG_INFINITY,
             cable_off: false,
@@ -148,11 +154,24 @@ impl PackRuntime {
             overrides: &self.overrides,
             signals: &self.pack.signals,
             signal_sequences: &self.signal_sequences,
+            schedule: self.schedule.as_ref(),
         }
     }
 
     pub fn signal(&self, name: &str, t: f64) -> f64 {
         eval_named(name, &self.ctx(t), 0)
+    }
+
+    /// Ground truth of the pack's fuel schedule, kept separate from OBD bus replies.
+    pub fn fuel_schedule_truth(&self) -> Option<ScheduleGroundTruth> {
+        self.schedule.as_ref().map(|s| s.borrow().ground_truth())
+    }
+
+    /// Start time of the next scheduled drive strictly after t.
+    pub fn next_drive_start_after(&self, t: f64) -> Option<f64> {
+        self.schedule
+            .as_ref()
+            .map(|s| s.borrow_mut().next_drive_start_after(t))
     }
 
     fn unit_index(&self, name: &str) -> Option<usize> {

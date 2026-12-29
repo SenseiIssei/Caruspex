@@ -1,6 +1,8 @@
 use std::sync::Mutex;
 
 use caruspex_demo::{DemoOptions, DemoTransport};
+use caruspex_link::timing::{now_ms, sleep_ms, use_virtual_clock, virtual_now_us};
+use caruspex_link::{IsoTpBatch, IsoTpRequest};
 use caruspex_record::built_in_packs;
 
 use super::watch::LOOK_EVERY;
@@ -815,6 +817,494 @@ fn units_that_tell_different_vins_or_none_settle_nothing() {
         let (worker, told) = unit_vin_of(&[(0x40, vin)]);
         assert!(told.is_empty(), "{vin}: {told:?}");
         assert_eq!(worker.car_family, None);
+    }
+}
+
+/// What [`QuietAfterObd`] was asked: the time in ms, the header ("" and
+/// "DB33F1" reach all units) and the request.
+type Asked = Arc<Mutex<Vec<(u64, String, String)>>>;
+
+/// The simulated clock of this thread, else the real one.
+fn clock_ms() -> u64 {
+    virtual_now_us().map_or_else(now_ms, |us| us / 1000)
+}
+
+/// The simulated clock for `Elm327::since_broadcast`.
+fn simulated_now() -> Instant {
+    static START: std::sync::OnceLock<Instant> = std::sync::OnceLock::new();
+    *START.get_or_init(Instant::now) + Duration::from_millis(clock_ms())
+}
+
+fn to_all_units(header: &str) -> bool {
+    matches!(header, "" | "DB33F1" | "7DF")
+}
+
+const QUIET_ENGINE: u32 = 0x18DA_10F1;
+const QUIET_BODY: u32 = 0x18DA_40F1;
+/// The longest quiet time measured on the Doblo.
+const MEASURED_MS: u64 = 5200;
+
+/// A car whose engine answers OBD, but ignores what is sent to it alone
+/// until `quiet_ms` after the last request to all units, as measured on a
+/// Fiat Doblo 1.6 Multijet of 2013 (issue 427). What it ignores does not
+/// start that time again. The body unit answers at any time.
+#[derive(Clone)]
+struct QuietAfterObd {
+    quiet_ms: u64,
+    /// 29 bit addresses, else 11 bit.
+    wide: bool,
+    /// A raw CAN interface, which asks many units at once.
+    raw_can: bool,
+    /// How long the adapter waits for an answer that does not come.
+    wait_ms: u64,
+    header: String,
+    /// The adapter shows who answers (ATH1).
+    senders: bool,
+    answer: Vec<u8>,
+    last_to_all: Option<u64>,
+    /// The engine lets this many questions of its own pass first.
+    misses: usize,
+    /// The other unit, and how long it takes for an answer.
+    body: &'static str,
+    body_ms: u64,
+    /// The cable is pulled.
+    gone: Arc<AtomicBool>,
+    asked: Asked,
+}
+
+impl QuietAfterObd {
+    /// Through an ELM327 (ATST32).
+    fn new(quiet_ms: u64) -> Self {
+        Self {
+            quiet_ms,
+            wide: true,
+            raw_can: false,
+            wait_ms: 200,
+            header: String::new(),
+            senders: false,
+            answer: Vec::new(),
+            last_to_all: None,
+            misses: 0,
+            body: "DA40F1",
+            body_ms: 0,
+            gone: Arc::default(),
+            asked: Asked::default(),
+        }
+    }
+
+    fn over_raw_can(quiet_ms: u64) -> Self {
+        Self {
+            raw_can: true,
+            wait_ms: 1,
+            ..Self::new(quiet_ms)
+        }
+    }
+
+    /// One frame as the adapter prints it, with or without its header.
+    fn frame(&self, sender: &str, bytes: &str) -> String {
+        if self.senders {
+            format!("{sender}{:02X}{bytes}", bytes.len() / 2)
+        } else {
+            bytes.to_string()
+        }
+    }
+
+    /// The answer of the one unit behind this address, without its length.
+    fn one_unit(&mut self, header: &str, request: &str) -> Option<String> {
+        let engine = matches!(header, "DA10F1" | "7E0");
+        if !engine && header != self.body {
+            return None;
+        }
+        if !engine {
+            sleep_ms(self.body_ms);
+        }
+        let quiet = self
+            .last_to_all
+            .is_some_and(|at| clock_ms() < at.saturating_add(self.quiet_ms));
+        if engine && quiet {
+            return None;
+        }
+        if engine && self.misses > 0 {
+            self.misses -= 1;
+            return None;
+        }
+        Some(match &request[..2] {
+            "3E" => "7E00".to_string(),
+            "19" => "59020D05046709".to_string(),
+            service => format!("7F{service}31"),
+        })
+    }
+
+    fn note(&self, header: &str, request: &str) {
+        let entry = (clock_ms(), header.to_string(), request.to_string());
+        self.asked.lock().unwrap().push(entry);
+    }
+}
+
+impl Transport for QuietAfterObd {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        let answer = if line.starts_with("AT") {
+            if let Some(header) = line.strip_prefix("ATSH") {
+                self.header = header.to_string();
+            } else if line.starts_with("ATTP") || line.starts_with("ATSP") || line == "ATZ" {
+                // The adapter goes back to the address of OBD.
+                self.header.clear();
+            } else if line == "ATH1" || line == "ATH0" {
+                self.senders = line == "ATH1";
+            }
+            Some(match line.as_str() {
+                "ATZ" | "ATI" => "ELM327 v2.3".to_string(),
+                "ATDPN" => if self.wide { "7" } else { "6" }.to_string(),
+                "ATDP" if self.wide => "ISO 15765-4 (CAN 29/500)".to_string(),
+                "ATDP" => "ISO 15765-4 (CAN 11/500)".to_string(),
+                _ => "OK".to_string(),
+            })
+        } else {
+            self.note(&self.header, &line);
+            let engine = if self.wide { "18DAF110" } else { "7E8" };
+            if to_all_units(&self.header) {
+                self.last_to_all = Some(clock_ms());
+                (line == "0100").then(|| self.frame(engine, "4100983B0011"))
+            } else {
+                let body = format!("18DAF1{}", &self.body[2..4]);
+                let sender = if self.header == self.body {
+                    &body
+                } else {
+                    engine
+                };
+                let header = self.header.clone();
+                self.one_unit(&header, &line)
+                    .map(|bytes| self.frame(sender, &bytes))
+            }
+        };
+        let answer = answer.unwrap_or_else(|| {
+            sleep_ms(self.wait_ms);
+            "NO DATA".to_string()
+        });
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn lost(&mut self) -> bool {
+        self.gone.load(Ordering::SeqCst)
+    }
+    fn name(&self) -> String {
+        "quiet after obd".into()
+    }
+    fn iso_tp_batch(&mut self) -> Option<&mut dyn IsoTpBatch> {
+        self.raw_can.then_some(self)
+    }
+}
+
+impl IsoTpBatch for QuietAfterObd {
+    fn exchange_all(&mut self, requests: &[IsoTpRequest], _timeout_ms: u64) -> Vec<Vec<Vec<u8>>> {
+        let answers = requests
+            .iter()
+            .map(|r| {
+                let header = if r.extended {
+                    format!("{:06X}", r.request & 0xFF_FFFF)
+                } else {
+                    format!("{:03X}", r.request)
+                };
+                let request: String = r.data.iter().map(|b| format!("{b:02X}")).collect();
+                self.note(&header, &request);
+                let answer = self.one_unit(&header, &request);
+                answer
+                    .iter()
+                    .map(|hex| {
+                        (0..hex.len())
+                            .step_by(2)
+                            .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
+                            .collect()
+                    })
+                    .collect()
+            })
+            .collect();
+        sleep_ms(self.wait_ms);
+        answers
+    }
+}
+
+/// One scan of a [`QuietAfterObd`] on the simulated clock.
+struct QuietScan {
+    events: Vec<(String, Value)>,
+    asked: Vec<(u64, String, String)>,
+    wait_ms: u64,
+}
+
+impl QuietScan {
+    fn run(car: &QuietAfterObd, family: &str) -> Self {
+        use_virtual_clock(true);
+        let sink = Arc::new(Collect::default());
+        let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+        worker.apply_settings(AppSettings::default());
+        worker.elm.set_clock(simulated_now);
+        worker.handle(Job::OpenTransport {
+            transport: Box::new(car.clone()),
+            protocol_order: if car.wide { "7" } else { "6" }.into(),
+        });
+        sink.take();
+        car.asked.lock().unwrap().clear();
+        worker.handle(Job::ScanUds(family.into()));
+        use_virtual_clock(false);
+        let asked = std::mem::take(&mut *car.asked.lock().unwrap());
+        Self {
+            events: sink.take(),
+            asked,
+            wait_ms: car.wait_ms,
+        }
+    }
+
+    fn found(&self) -> Vec<u64> {
+        let mut found: Vec<u64> = Collect::named(&self.events, "uds_ecu_result")
+            .iter()
+            .map(|r| r["row"]["request"].as_u64().unwrap())
+            .collect();
+        found.sort_unstable();
+        found
+    }
+
+    /// When this address was asked whether somebody is there.
+    fn asked(&self, address: &str) -> Vec<u64> {
+        self.asked
+            .iter()
+            .filter(|(_, header, request)| header == address && request == "3E00")
+            .map(|(at, _, _)| *at)
+            .collect()
+    }
+
+    /// The last request to all units.
+    fn last_to_all(&self) -> u64 {
+        let all = self.asked.iter().filter(|(_, h, _)| to_all_units(h));
+        all.map(|(at, _, _)| *at).max().expect("OBD was asked")
+    }
+
+    /// The pauses in which the scan asked nothing: when each began, how long.
+    fn pauses(&self) -> Vec<(u64, u64)> {
+        self.asked
+            .windows(2)
+            .map(|two| (two[0].0, two[1].0 - two[0].0))
+            .filter(|(_, long)| *long > self.wait_ms)
+            .collect()
+    }
+}
+
+/// The sweep over every address and the list of the brand, through an ELM327
+/// and a raw CAN interface.
+fn quiet_scans(quiet_ms: u64) -> Vec<(QuietAfterObd, &'static str)> {
+    let mut out = Vec::new();
+    for family in ["", "FIAT"] {
+        out.push((QuietAfterObd::new(quiet_ms), family));
+        out.push((QuietAfterObd::over_raw_can(quiet_ms), family));
+    }
+    out
+}
+
+/// The measured timing of issue 427.
+#[test]
+fn a_scan_finds_an_engine_that_is_quiet_for_five_seconds_after_obd() {
+    for (car, family) in quiet_scans(MEASURED_MS) {
+        let which = format!("{family:?} raw CAN {}", car.raw_can);
+        let scan = QuietScan::run(&car, family);
+        let both = [u64::from(QUIET_ENGINE), u64::from(QUIET_BODY)];
+        assert_eq!(scan.found(), both, "{which}");
+        for result in Collect::named(&scan.events, "uds_ecu_result") {
+            assert_eq!(result["row"]["dtcs"][0]["code"], "P0504", "{which}");
+        }
+        // The progress counts on behind the list, up to its new end.
+        let progress = Collect::named(&scan.events, "uds_scan_progress");
+        for (at, event) in progress.iter().enumerate() {
+            assert_eq!(event["index"], at, "{which}");
+        }
+        assert_eq!(progress.last().unwrap()["total"], progress.len(), "{which}");
+        assert!(progress.iter().any(|p| p["request"] == QUIET_ENGINE));
+    }
+}
+
+/// One wait for the whole scan, and nothing to all units after it began:
+/// that would start the quiet time again.
+#[test]
+fn a_scan_waits_once_and_asks_nothing_of_all_units_after_its_first_round() {
+    for quiet_ms in [MEASURED_MS, u64::MAX] {
+        for (car, family) in quiet_scans(quiet_ms) {
+            let which = format!("{family:?} raw CAN {} quiet {quiet_ms}", car.raw_can);
+            let scan = QuietScan::run(&car, family);
+            let pauses = scan.pauses();
+            assert!(pauses.len() <= 1, "{which}: {pauses:?}");
+            if car.raw_can {
+                assert_eq!(pauses.len(), 1, "{which}");
+                assert!(pauses[0].1 <= 5500, "{which}: {pauses:?}");
+            }
+            let last = *scan.asked("DA10F1").last().unwrap();
+            assert!(last >= scan.last_to_all() + 5500, "{which}");
+            let first = scan.asked.iter().position(|(_, h, _)| !to_all_units(h));
+            let after = &scan.asked[first.unwrap()..];
+            assert!(after.iter().all(|(_, h, _)| !to_all_units(h)), "{which}");
+        }
+    }
+}
+
+/// Only who said nothing within the quiet time is asked again: a unit that
+/// has answered is not, and neither is one first asked after that time.
+#[test]
+fn a_second_round_asks_only_the_units_that_may_have_been_quiet() {
+    for (car, family) in quiet_scans(MEASURED_MS) {
+        let which = format!("{family:?} raw CAN {}", car.raw_can);
+        let scan = QuietScan::run(&car, family);
+        let awake = scan.last_to_all() + 5500;
+        let mut addresses: Vec<&str> = scan.asked.iter().map(|(_, h, _)| h.as_str()).collect();
+        addresses.sort_unstable();
+        addresses.dedup();
+        for address in addresses {
+            let asked = scan.asked(address);
+            // The raw CAN check asks before the scan reads the unit.
+            if asked.len() < 2 || address == "DA10F1" || car.raw_can {
+                continue;
+            }
+            assert_eq!(asked.len(), 2, "{which} {address}");
+            assert!(address.starts_with("DA"), "{which} {address}");
+            assert!(asked[0] < awake && asked[1] >= awake, "{which} {address}");
+        }
+        if !car.raw_can {
+            assert_eq!(scan.asked("DA40F1").len(), 1, "{which}");
+        }
+    }
+}
+
+/// A car with 11 bit addresses is scanned in one round without a wait, also
+/// when its engine says nothing.
+#[test]
+fn a_scan_with_11_bit_addresses_has_no_second_round() {
+    for quiet_ms in [0, MEASURED_MS] {
+        for (mut car, family) in quiet_scans(quiet_ms) {
+            car.wide = false;
+            let scan = QuietScan::run(&car, family);
+            assert_eq!(scan.pauses(), [], "{family:?} raw CAN {}", car.raw_can);
+            let started = &Collect::named(&scan.events, "uds_scan_started")[0];
+            let progress = Collect::named(&scan.events, "uds_scan_progress");
+            assert_eq!(started["total"], progress.len(), "{family:?}");
+        }
+    }
+}
+
+/// An engine that has answered OBD and lets the first question of its own
+/// pass, without being silent, is found in the second round.
+#[test]
+fn an_engine_that_lets_the_first_question_pass_is_found() {
+    for family in ["", "FIAT"] {
+        let mut car = QuietAfterObd::new(0);
+        // One unit is asked with 3E00 and, when silent, with 22F187.
+        car.misses = 2;
+        let scan = QuietScan::run(&car, family);
+        assert!(
+            scan.found().contains(&u64::from(QUIET_ENGINE)),
+            "{family:?}"
+        );
+    }
+}
+
+/// A unit that answered OBD gets its second round also when it was asked long
+/// after that request, and only let its first questions pass.
+#[test]
+fn an_engine_asked_late_that_lets_questions_pass_is_found() {
+    let mut car = QuietAfterObd::new(0);
+    // Of this brand the engine stands behind the other units.
+    car.body = "DA15F1";
+    car.body_ms = 1500;
+    // Two on its 11 bit address, which is asked first, and two on this one.
+    car.misses = 4;
+    let scan = QuietScan::run(&car, "RENAULT");
+    let engine = scan.asked("DA10F1");
+    assert!(engine[0] > scan.last_to_all() + 5500, "{engine:?}");
+    assert!(scan.found().contains(&u64::from(QUIET_ENGINE)));
+}
+
+/// A cable pulled in the wait ends the scan at once.
+#[test]
+fn a_pulled_cable_ends_the_wait_for_quiet_units() {
+    let car = QuietAfterObd::over_raw_can(MEASURED_MS);
+    let sink = Arc::new(Collect::default());
+    let handle = spawn(sink.clone(), AppSettings::default(), None);
+    handle.send(Job::OpenTransport {
+        transport: Box::new(car.clone()),
+        protocol_order: "7".into(),
+    });
+    assert!(wait_for(&sink, "connected", 1, Duration::from_secs(10)));
+    sink.take();
+    handle.send(Job::ScanUds("FIAT".into()));
+    let ten = Duration::from_secs(10);
+    assert!(wait_for(&sink, "uds_scan_started", 1, ten));
+    std::thread::sleep(Duration::from_millis(700));
+    let pulled = Instant::now();
+    car.gone.store(true, Ordering::SeqCst);
+    assert!(wait_for(&sink, "uds_scan_finished", 1, ten));
+    assert!(pulled.elapsed() < Duration::from_secs(2));
+    handle.shutdown(Duration::from_secs(4));
+}
+
+/// Cancel and disconnect end the wait at once, on the real clock and from
+/// another thread like the buttons do.
+#[test]
+fn cancel_and_disconnect_end_the_wait_for_quiet_units() {
+    for disconnect in [false, true] {
+        let car = QuietAfterObd::over_raw_can(MEASURED_MS);
+        let sink = Arc::new(Collect::default());
+        let handle = spawn(sink.clone(), AppSettings::default(), None);
+        handle.send(Job::OpenTransport {
+            transport: Box::new(car.clone()),
+            protocol_order: "7".into(),
+        });
+        assert!(wait_for(&sink, "connected", 1, Duration::from_secs(10)));
+        sink.take();
+        handle.send(Job::ScanUds("FIAT".into()));
+        assert!(wait_for(
+            &sink,
+            "uds_scan_started",
+            1,
+            Duration::from_secs(10)
+        ));
+        let started = sink.0.lock().unwrap().clone();
+        let total = Collect::named(&started, "uds_scan_started")[0]["total"]
+            .as_u64()
+            .unwrap() as usize;
+        let at_the_end = wait_for(&sink, "uds_scan_progress", total, Duration::from_secs(4));
+        assert!(at_the_end);
+        std::thread::sleep(Duration::from_millis(300));
+        let asked = car.asked.lock().unwrap().len();
+        let pressed = Instant::now();
+        if disconnect {
+            handle.close();
+        } else {
+            handle.cancel_scan();
+        }
+        assert!(wait_for(
+            &sink,
+            "uds_scan_finished",
+            1,
+            Duration::from_secs(4)
+        ));
+        assert!(pressed.elapsed() < Duration::from_secs(1));
+        let events = sink.0.lock().unwrap().clone();
+        assert_eq!(
+            Collect::named(&events, "uds_scan_finished")[0]["cancelled"],
+            true
+        );
+        // Nobody was asked again.
+        let progress = Collect::named(&events, "uds_scan_progress");
+        assert_eq!(progress.len(), total);
+        if disconnect {
+            assert!(wait_for(&sink, "closed", 1, Duration::from_secs(4)));
+        }
+        assert!(
+            car.asked.lock().unwrap()[asked..]
+                .iter()
+                .all(|(_, header, _)| to_all_units(header))
+        );
+        handle.shutdown(Duration::from_secs(4));
     }
 }
 
@@ -3954,6 +4444,20 @@ fn calibration_poll_resumes_after_one_shot_scan() {
     );
     assert!(!worker.live_running());
 
+    // A curve needs about one reading a second, a page as many as were set.
+    assert!(worker.poll_timer.interval_ms >= 1000);
+    worker.handle(Job::StartLive(vec![0x0C]));
+    assert!(worker.poll_timer.interval_ms < 1000);
+    worker.handle(Job::StopLive);
+    assert!(worker.poll_timer.active && worker.poll_timer.interval_ms >= 1000);
+
+    // Beside an open session nothing is read; after it, it goes on.
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.handle(Job::SyncCalibration);
+    assert!(!worker.poll_timer.active);
+    worker.handle(Job::CloseKkl);
+    assert!(worker.kwp.is_none() && worker.poll_timer.active);
+
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -4230,6 +4734,207 @@ fn apply_and_rollback_reach_the_worker_when_the_tables_stay_the_same() {
         .fuel_curve_not_in_effect(&car, "fuel_level")
         .expect("the stand-in is reported");
     assert_eq!(why.reason, "standIn");
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn trip_computer_values_are_polled_while_a_trip_runs_without_its_page() {
+    let (mut worker, sink) = demo_worker();
+    assert!(!worker.poll_timer.active);
+    assert!(worker.background_reasons().is_empty());
+
+    // The trip starts; no page measures, as when the trip page is left.
+    worker.handle(Job::SetTripRunning(true));
+    assert!(
+        worker.poll_timer.active,
+        "trip polling starts without a page"
+    );
+    assert!(!worker.live_running());
+    for pid in crate::worker::TRIP_PIDS {
+        assert!(
+            worker.poll_pids.contains(&pid),
+            "{pid:02X} in {:?}",
+            worker.poll_pids
+        );
+    }
+    assert_eq!(
+        worker.background_reasons(),
+        vec![crate::worker::BackgroundReason::TripComputer]
+    );
+    assert!(worker.background_service_wanted());
+    assert!(
+        Collect::named(&sink.take(), "live_state").is_empty(),
+        "trip-only polling must not show the pages as measuring"
+    );
+
+    // A page starts and stops a measurement: the trip values stay in the loop.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.handle(Job::StopLive);
+    assert!(
+        worker.poll_timer.active,
+        "poll timer stays active for the trip"
+    );
+    assert!(worker.poll_pids.contains(&0x0D), "{:?}", worker.poll_pids);
+
+    // The setting switches the service off, not the polling.
+    worker.settings.keep_running_in_background = false;
+    assert!(!worker.background_service_wanted());
+    assert!(worker.poll_timer.active);
+    worker.settings.keep_running_in_background = true;
+
+    // The trip stops: nothing is read any more.
+    worker.handle(Job::SetTripRunning(false));
+    assert!(!worker.poll_timer.active);
+    assert!(worker.background_reasons().is_empty());
+
+    // Disconnecting ends the trip reason.
+    worker.handle(Job::SetTripRunning(true));
+    assert!(worker.background_service_wanted());
+    worker.handle(Job::Close);
+    assert!(!worker.background_service_wanted());
+    // And the next connection reads nothing for a trip that is over.
+    assert!(!worker.trip_running);
+}
+
+#[test]
+fn background_service_stays_while_any_reason_is_active() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+    use crate::worker::BackgroundReason;
+
+    let dir = std::env::temp_dir().join(format!("caruspex-bg-reasons-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let cfg = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            pack: String::new(),
+            header: String::new(),
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+        },
+        rate: None,
+        output_unit: "gal".into(),
+        trusted_range: Some([0.0, 95.0]),
+        monotonic: "increasing".into(),
+        capacity: None,
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        raw_capture: false,
+        fit: Default::default(),
+    };
+    save_curve(&dir, "car-bg", cfg).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-bg".into(),
+        ..Default::default()
+    }));
+    assert_eq!(
+        worker.background_reasons(),
+        vec![BackgroundReason::Calibration]
+    );
+
+    worker.handle(Job::SetTripRunning(true));
+    assert_eq!(
+        worker.background_reasons(),
+        vec![
+            BackgroundReason::Calibration,
+            BackgroundReason::TripComputer
+        ]
+    );
+    assert!(worker.background_service_wanted());
+
+    // Calibration ends, the trip still needs the service.
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-none".into(),
+        ..Default::default()
+    }));
+    assert_eq!(
+        worker.background_reasons(),
+        vec![BackgroundReason::TripComputer]
+    );
+    assert!(worker.background_service_wanted());
+    assert!(worker.poll_timer.active);
+
+    worker.handle(Job::SetTripRunning(false));
+    assert!(worker.background_reasons().is_empty());
+    assert!(!worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn trip_computer_polling_waits_while_a_session_is_open() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::SetTripRunning(true));
+    assert!(worker.poll_timer.active);
+
+    // Beside an open session nothing is read for the trip; after it, it goes on.
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.handle(Job::SyncCalibration);
+    assert!(
+        !worker.poll_timer.active,
+        "no trip polling beside an open KKL or TP 2.0 session"
+    );
+    worker.handle(Job::CloseKkl);
+    assert!(worker.kwp.is_none() && worker.poll_timer.active);
+    assert!(worker.poll_pids.contains(&0x0D), "{:?}", worker.poll_pids);
+    worker.handle(Job::Close);
+}
+
+#[test]
+fn watching_a_curve_in_the_tab_is_no_background_reason() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-bg-watch-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    save_curve(
+        &dir,
+        "car-watch",
+        CurveConfig {
+            name: "fuel".into(),
+            x: SensorRef {
+                pack: String::new(),
+                header: String::new(),
+                request: "012F".into(),
+                name: "Fuel".into(),
+                unit: "%".into(),
+            },
+            rate: None,
+            output_unit: "gal".into(),
+            trusted_range: Some([0.0, 95.0]),
+            monotonic: "increasing".into(),
+            capacity: None,
+            collectors: CollectorModes::default(),
+            collect: false,
+            raw_capture: false,
+            fit: Default::default(),
+        },
+    )
+    .unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-watch".into(),
+        ..Default::default()
+    }));
+    // The tab shows the curve: its sensor is read, the service is not started.
+    worker
+        .calibration
+        .borrow()
+        .shared()
+        .watch("car-watch", "fuel");
+    worker.handle(Job::SyncCalibration);
+    assert!(worker.background_reasons().is_empty());
+    assert!(!worker.background_service_wanted());
 
     let _ = std::fs::remove_dir_all(&dir);
 }

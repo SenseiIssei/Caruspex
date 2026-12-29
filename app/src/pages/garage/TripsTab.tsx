@@ -1,4 +1,5 @@
 // The trips tab: what the trip computer kept of every drive.
+import { carValue } from "../../state/carAccess";
 import type { ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow, StatTile } from "../../components/Tiles";
@@ -14,8 +15,8 @@ export function TripsTab({ car }: { car: GarageCar }) {
   let fuel = 0;
   let cost = 0;
   const rows: ReactNode[] = [];
-  for (let i = car.trips.length - 1; i >= 0; i--) {
-    const trip = car.trips[i]!;
+  for (let i = carValue("Trips", car).length - 1; i >= 0; i--) {
+    const trip = carValue("Trips", car)[i]!;
     distance += trip.distanceKm;
     fuel += trip.fuelLitres;
     cost += trip.cost;
@@ -42,7 +43,7 @@ export function TripsTab({ car }: { car: GarageCar }) {
       </div>
       <div className="garage-rows">
         {rows}
-        {car.trips.length === 0 ? (
+        {carValue("Trips", car).length === 0 ? (
           <FindingRow
             icon="route"
             tint="var(--info)"

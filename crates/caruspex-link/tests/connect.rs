@@ -481,7 +481,7 @@ fn agv4000b(on_can: bool, sent: Log) -> impl Transport {
 fn an_adapter_that_picks_the_protocol_itself_is_asked_what_it_picked() {
     let _english = language(Language::English);
     // K-line first: 0100 is answered while protocol 5 would be tried.
-    for order in ["54312678", "67891543", "5"] {
+    for order in ["54312678", "678915432", "5"] {
         let elm = connect(agv4000b(true, Log::default()), order);
         assert_eq!(elm.protocol_id(), '6', "{order}");
         assert!(elm.is_can());
@@ -500,9 +500,10 @@ fn an_adapter_that_picks_the_protocol_itself_searches_once() {
     );
     let sent = sent.lock().unwrap();
     let count = |command: &str| sent.iter().filter(|c| *c == command).count();
-    // Two tries, and the services on UDS too, since CAN is in the order.
+    // Two tries. The services on UDS only after the second one, since a
+    // single lost answer says nothing about the car.
     assert_eq!(count("0100"), 2);
-    assert_eq!(count("22F400"), 2);
+    assert_eq!(count("22F400"), 1);
     // Without ATSP there is no CAN to listen to.
     assert_eq!(count("ATMA"), 0);
     assert_eq!(elm.connect_trace().protocols_tried, "54312678");
@@ -558,7 +559,7 @@ fn silent_car(sent: Log) -> impl Transport {
 #[test]
 fn a_car_kept_off_can_is_only_asked_on_the_k_line_and_j1850() {
     let _english = language(Language::English);
-    for order in ["54312678", "67891543", "6543789", "6", ""] {
+    for order in ["54312678", "678915432", "6543789", "6", ""] {
         let sent = Log::default();
         let mut elm = Elm327::new();
         elm.set_can_allowed(false);
@@ -759,4 +760,102 @@ fn an_adapter_that_misses_one_setting_still_connects() {
     let mut elm = Elm327::new();
     elm.set_timeout_scale(0.01);
     assert!(elm.connect(Box::new(adapter), "6").is_ok());
+}
+
+// --- A Ford F-150 of 2017 behind a Bluetooth LE adapter (issue 527) ---------
+
+/// Answers a script, each answer in pieces with a pause before every one.
+struct Slow {
+    script: fn(&str) -> (Vec<&'static str>, u64),
+    pieces: std::collections::VecDeque<Vec<u8>>,
+    pause_ms: u64,
+}
+
+impl Slow {
+    fn new(script: fn(&str) -> (Vec<&'static str>, u64)) -> Self {
+        Slow {
+            script,
+            pieces: Default::default(),
+            pause_ms: 0,
+        }
+    }
+}
+
+impl Transport for Slow {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = String::from_utf8_lossy(data).trim().replace(' ', "");
+        let (lines, pause_ms) = (self.script)(&command);
+        self.pause_ms = pause_ms;
+        self.pieces = lines
+            .iter()
+            .map(|l| format!("{l}\r").into_bytes())
+            .collect();
+        self.pieces.push_back(b"\r>".to_vec());
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::thread::sleep(std::time::Duration::from_millis(self.pause_ms));
+        self.pieces.pop_front().unwrap_or_default()
+    }
+    fn flush_input(&mut self) {
+        self.pieces.clear();
+    }
+    fn name(&self) -> String {
+        "slow".into()
+    }
+}
+
+/// The car answers the classic services and also the identifiers F4xx.
+fn f150(command: &str) -> (Vec<&'static str>, u64) {
+    match command {
+        "0100" => (vec!["4100BFBEA893", "NO DATA"], 0),
+        "22F400" => (vec!["62F400BFBEA893"], 0),
+        "1902FF" => (vec!["7E8 03 59 02 FF"; 20], 40),
+        "ATZ" => (vec!["ELM327 v1.4b"], 0),
+        c if c.starts_with("AT") => (vec!["OK"], 0),
+        _ => (vec!["NO DATA"], 0),
+    }
+}
+
+#[test]
+fn an_answer_with_no_data_below_it_counts() {
+    let mut elm = connect(Slow::new(f150), "6");
+    assert!(!elm.obd_on_uds());
+    let answer = elm.request("0100", 0x01, 6000);
+    assert!(answer.ok());
+    assert_eq!(answer.messages, [vec![0x00, 0xBF, 0xBE, 0xA8, 0x93]]);
+    // Alone it still means that nobody answered.
+    assert_eq!(elm.request("0105", 0x01, 6000).status, ElmStatus::NoData);
+}
+
+#[test]
+fn one_lost_answer_does_not_make_a_car_speak_only_uds() {
+    static ASKED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    fn wakes_up(command: &str) -> (Vec<&'static str>, u64) {
+        if command == "0100" {
+            let first = ASKED.fetch_add(1, std::sync::atomic::Ordering::SeqCst) == 0;
+            let line = if first { "NO DATA" } else { "4100BFBEA893" };
+            return (vec![line], 0);
+        }
+        f150(command)
+    }
+    assert!(!connect(Slow::new(wakes_up), "6").obd_on_uds());
+
+    // Silent twice: then the car has only the new services.
+    fn only_uds(command: &str) -> (Vec<&'static str>, u64) {
+        match command {
+            "0100" => (vec!["NO DATA"], 0),
+            _ => f150(command),
+        }
+    }
+    assert!(connect(Slow::new(only_uds), "6").obd_on_uds());
+}
+
+#[test]
+fn a_long_answer_is_read_to_its_end() {
+    let mut elm = connect(Slow::new(f150), "6");
+    // 20 lines at 40 ms take 800 ms, much longer than the 200 ms to wait.
+    let answer = elm.send("1902FF", 200);
+    assert_eq!(answer.lines.len(), 20);
+    assert_eq!(elm.send("ATRV", 200).lines, ["OK"]);
 }
