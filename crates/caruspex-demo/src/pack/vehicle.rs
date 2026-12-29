@@ -6,7 +6,7 @@ use std::sync::Arc;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
-use super::signal::{SignalCtx, encode_value, eval_named};
+use super::signal::{SignalCtx, encode_fields, encode_value, eval_named};
 use crate::codec::{put_dtc, support_mask};
 
 #[derive(Clone, Debug)]
@@ -350,6 +350,11 @@ impl PackRuntime {
                 let value = self.signal(signal, t);
                 let mut out = prefix.clone();
                 out.extend(encode_value(value, *encode));
+                Some(Rendered::Payload(out))
+            }
+            Reply::Fields { prefix, fields } => {
+                let mut out = prefix.clone();
+                out.extend(encode_fields(fields, |name| self.signal(name, t)));
                 Some(Rendered::Payload(out))
             }
             Reply::Sequence { replies, repeat } => {

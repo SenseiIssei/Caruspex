@@ -365,6 +365,84 @@ pub(super) fn encode_value(value: f64, encode: Encode) -> Vec<u8> {
     }
 }
 
+/// Encodes a sequence of bit/byte fields into a byte vector.
+/// Numeric fields follow `raw = (value - offset) / scale` (matching DBC / OBD / J1939).
+pub(super) fn encode_fields(fields: &[Field], mut eval_signal: impl FnMut(&str) -> f64) -> Vec<u8> {
+    let total_bits: usize = fields.iter().map(Field::bit_len).sum();
+    let mut out = vec![0u8; total_bits.div_ceil(8)];
+    let mut bit_pos: usize = 0;
+
+    for field in fields {
+        match &field.source {
+            FieldSource::Bytes(bytes) => {
+                let byte_pos = bit_pos / 8;
+                out[byte_pos..byte_pos + bytes.len()].copy_from_slice(bytes);
+                bit_pos += bytes.len() * 8;
+            }
+            FieldSource::Text { text, pad } => {
+                let byte_pos = bit_pos / 8;
+                let width = field.bit_len() / 8;
+                let src = text.as_bytes();
+                let copy_len = src.len().min(width);
+                out[byte_pos..byte_pos + copy_len].copy_from_slice(&src[..copy_len]);
+                for b in &mut out[byte_pos + copy_len..byte_pos + width] {
+                    *b = *pad;
+                }
+                bit_pos += width * 8;
+            }
+            FieldSource::Signal(_) | FieldSource::Const(_) => {
+                let value = match &field.source {
+                    FieldSource::Signal(name) => eval_signal(name),
+                    FieldSource::Const(v) => *v,
+                    _ => unreachable!(),
+                };
+                let bits = usize::from(field.bits);
+                let raw = finite((finite(value) - field.offset) / field.scale);
+                let rounded = finite(match field.round {
+                    Round::Nearest => raw.round(),
+                    Round::Floor => raw.floor(),
+                    Round::Ceil => raw.ceil(),
+                    Round::Trunc => raw.trunc(),
+                });
+                let encoded: u64 = if field.signed {
+                    let min = -(1i64 << (bits - 1));
+                    let max = (1i64 << (bits - 1)) - 1;
+                    let clamped = rounded.clamp(min as f64, max as f64) as i64;
+                    let mask = if bits == 64 {
+                        u64::MAX
+                    } else {
+                        (1u64 << bits) - 1
+                    };
+                    (clamped as u64) & mask
+                } else {
+                    let max = (1u64 << bits) - 1;
+                    rounded.clamp(0.0, max as f64) as u64
+                };
+                match field.endian {
+                    Endian::Little => {
+                        let byte_pos = bit_pos / 8;
+                        let nbytes = bits / 8;
+                        for i in 0..nbytes {
+                            out[byte_pos + i] = ((encoded >> (8 * i)) & 0xFF) as u8;
+                        }
+                        bit_pos += bits;
+                    }
+                    Endian::Big => {
+                        for i in (0..bits).rev() {
+                            let bit = ((encoded >> i) & 1) as u8;
+                            if bit != 0 {
+                                out[bit_pos / 8] |= 1 << (7 - (bit_pos % 8));
+                            }
+                            bit_pos += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -69,6 +69,9 @@ pack that answers like the recorded car.
 
 - **Values** can be fixed, follow the built-in drive, or be a ramp, a curve, steps, a sequence or noise. A `sequence` moves on
   each time it is read; with `repeat` false it stays at its last value.
+- **Reply layouts (`fields`)**: a reply can pack a list of fields (signal, `const`, literal hex `bytes`, or `text` with optional
+  `bytes` width and `pad`). Numeric fields take `bits` (1 to 32) or `bytes` (1 to 4), optional `scale` and `offset`
+  (`raw = (value - offset) / scale`), `signed`, `endian` (`big` or `little`), and `round` (`nearest`, `floor`, `ceil`, `trunc`).
 - **Events** come at a fixed time (`at_s`), after a number of requests (`at_request`) or by chance (`chance_per_request`,
   `rate_per_minute`, limited by `cooldown_s`, `max_times`, `after_s` and `before_s`). They break the connection, silence a
   unit or change its faults.

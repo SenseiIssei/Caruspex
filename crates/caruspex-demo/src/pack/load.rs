@@ -439,8 +439,255 @@ struct Limits {
 }
 
 const REPLY_FORMS: &[&str] = &[
-    "bytes", "negative", "signal", "prefix", "encode", "lines", "sequence", "repeat",
+    "bytes", "negative", "signal", "fields", "prefix", "encode", "lines", "sequence", "repeat",
 ];
+
+const FIELD_KEYS: &[&str] = &[
+    "signal", "const", "bytes", "bits", "text", "pad", "scale", "offset", "signed", "endian",
+    "round",
+];
+
+fn parse_fields(v: &Value, path: &str, p: &mut Problems) -> Option<Vec<Field>> {
+    let Some(arr) = v.as_array() else {
+        p.fatal(path, format!("fields must be an array, found {}", kind(v)));
+        return None;
+    };
+    if arr.is_empty() {
+        p.fatal(path, "fields must not be empty");
+        return None;
+    }
+    let mut out = Vec::with_capacity(arr.len());
+    let mut bit_pos: usize = 0;
+    for (i, item) in arr.iter().enumerate() {
+        let fpath = format!("{path}[{i}]");
+        let map = object(item, &fpath, p)?;
+        known_keys(map, FIELD_KEYS, &fpath, p);
+        let has_signal = map.contains_key("signal");
+        let has_const = map.contains_key("const");
+        let has_text = map.contains_key("text");
+        let has_hex_bytes = matches!(map.get("bytes"), Some(Value::String(_)));
+        let source_count = usize::from(has_signal)
+            + usize::from(has_const)
+            + usize::from(has_text)
+            + usize::from(has_hex_bytes);
+        if source_count != 1 {
+            p.fatal(
+                &fpath,
+                "field must specify exactly one of signal, const, text, or hex bytes",
+            );
+            return None;
+        }
+        if has_hex_bytes {
+            if !bit_pos.is_multiple_of(8) {
+                p.fatal(
+                    &fpath,
+                    format!("literal bytes field must start on a byte boundary (at bit {bit_pos})"),
+                );
+                return None;
+            }
+            let s = map.get("bytes").and_then(Value::as_str).unwrap_or("");
+            let bytes = hex_bytes(s, &format!("{fpath}.bytes"), p)?;
+            bit_pos += bytes.len() * 8;
+            out.push(Field {
+                source: FieldSource::Bytes(bytes),
+                bits: 0,
+                scale: 1.0,
+                offset: 0.0,
+                signed: false,
+                endian: Endian::Big,
+                round: Round::Nearest,
+            });
+            continue;
+        }
+        if has_text {
+            if !bit_pos.is_multiple_of(8) {
+                p.fatal(
+                    &fpath,
+                    format!("text field must start on a byte boundary (at bit {bit_pos})"),
+                );
+                return None;
+            }
+            let text = req_string(map, "text", &fpath, p)?;
+            let pad = match map.get("pad") {
+                None => 0u8,
+                Some(Value::Number(n)) => match n.as_u64() {
+                    Some(b) if b <= 255 => b as u8,
+                    _ => {
+                        p.fatal(
+                            &format!("{fpath}.pad"),
+                            "pad must be an integer 0..=255 or a 1-byte string",
+                        );
+                        return None;
+                    }
+                },
+                Some(Value::String(s)) if s.len() == 1 => s.as_bytes()[0],
+                Some(_) => {
+                    p.fatal(
+                        &format!("{fpath}.pad"),
+                        "pad must be an integer 0..=255 or a 1-byte string",
+                    );
+                    return None;
+                }
+            };
+            let bits = match map.get("bytes") {
+                None => 0u16,
+                Some(Value::Number(n)) => match n.as_u64() {
+                    Some(b) if (1..=255).contains(&b) => (b as u16) * 8,
+                    _ => {
+                        p.fatal(
+                            &format!("{fpath}.bytes"),
+                            "text bytes width must be an integer 1..=255",
+                        );
+                        return None;
+                    }
+                },
+                Some(other) => {
+                    p.fatal(
+                        &format!("{fpath}.bytes"),
+                        format!("bytes must be an integer, found {}", kind(other)),
+                    );
+                    return None;
+                }
+            };
+            let width_bits = if bits > 0 {
+                usize::from(bits)
+            } else {
+                text.len() * 8
+            };
+            bit_pos += width_bits;
+            out.push(Field {
+                source: FieldSource::Text { text, pad },
+                bits,
+                scale: 1.0,
+                offset: 0.0,
+                signed: false,
+                endian: Endian::Big,
+                round: Round::Nearest,
+            });
+            continue;
+        }
+        // Numeric field: signal or const
+        let source = if has_signal {
+            FieldSource::Signal(req_string(map, "signal", &fpath, p)?)
+        } else {
+            let v = map.get("const")?;
+            let n = number(v, &format!("{fpath}.const"), p)?;
+            FieldSource::Const(n)
+        };
+        let has_bytes_width = map.contains_key("bytes");
+        let has_bits_width = map.contains_key("bits");
+        if has_bytes_width == has_bits_width {
+            p.fatal(&fpath, "numeric field must specify either bytes or bits");
+            return None;
+        }
+        let bits: u16 = if has_bytes_width {
+            match map.get("bytes").and_then(Value::as_u64) {
+                Some(b) if (1..=4).contains(&b) => (b as u16) * 8,
+                _ => {
+                    p.fatal(
+                        &format!("{fpath}.bytes"),
+                        "bytes must be an integer from 1 to 4",
+                    );
+                    return None;
+                }
+            }
+        } else {
+            match map.get("bits").and_then(Value::as_u64) {
+                Some(b) if (1..=32).contains(&b) => b as u16,
+                _ => {
+                    p.fatal(
+                        &format!("{fpath}.bits"),
+                        "bits must be an integer from 1 to 32",
+                    );
+                    return None;
+                }
+            }
+        };
+        let signed = opt_bool(map, "signed", false, &fpath, p);
+        if signed && bits < 2 {
+            p.fatal(
+                &format!("{fpath}.signed"),
+                "signed field requires at least 2 bits",
+            );
+            return None;
+        }
+        let endian = match map.get("endian") {
+            None => Endian::Big,
+            Some(Value::String(s)) if s == "big" => Endian::Big,
+            Some(Value::String(s)) if s == "little" => Endian::Little,
+            Some(other) => {
+                p.fatal(
+                    &format!("{fpath}.endian"),
+                    format!("endian must be \"big\" or \"little\", found {other}"),
+                );
+                return None;
+            }
+        };
+        if endian == Endian::Little && (!bits.is_multiple_of(8) || !bit_pos.is_multiple_of(8)) {
+            p.fatal(
+                &format!("{fpath}.endian"),
+                "little-endian field must be byte-aligned and a multiple of 8 bits",
+            );
+            return None;
+        }
+        let scale = match map.get("scale") {
+            None => 1.0,
+            Some(v) => {
+                let s = number(v, &format!("{fpath}.scale"), p)?;
+                if !s.is_finite() || s == 0.0 {
+                    p.fatal(
+                        &format!("{fpath}.scale"),
+                        "scale must be a finite non-zero number",
+                    );
+                    return None;
+                }
+                s
+            }
+        };
+        let offset = opt_number(map, "offset", &fpath, p).unwrap_or(0.0);
+        let round = match map.get("round") {
+            None => Round::Nearest,
+            Some(Value::String(s)) => match s.as_str() {
+                "nearest" => Round::Nearest,
+                "floor" => Round::Floor,
+                "ceil" => Round::Ceil,
+                "trunc" => Round::Trunc,
+                _ => {
+                    p.fatal(
+                        &format!("{fpath}.round"),
+                        format!("unknown round mode \"{s}\""),
+                    );
+                    return None;
+                }
+            },
+            Some(other) => {
+                p.fatal(
+                    &format!("{fpath}.round"),
+                    format!("round must be a string, found {}", kind(other)),
+                );
+                return None;
+            }
+        };
+        bit_pos += usize::from(bits);
+        out.push(Field {
+            source,
+            bits,
+            scale,
+            offset,
+            signed,
+            endian,
+            round,
+        });
+    }
+    if !bit_pos.is_multiple_of(8) {
+        p.fatal(
+            path,
+            format!("total bit length of fields ({bit_pos}) must be a multiple of 8"),
+        );
+        return None;
+    }
+    Some(out)
+}
 
 /// Parses a reply. request is the request it answers, when known.
 fn parse_reply(
@@ -462,7 +709,7 @@ fn parse_reply(
     }
     let map = object(v, path, p)?;
     known_keys(map, REPLY_FORMS, path, p);
-    let forms: Vec<&str> = ["bytes", "negative", "signal", "lines", "sequence"]
+    let forms: Vec<&str> = ["bytes", "negative", "signal", "fields", "lines", "sequence"]
         .into_iter()
         .filter(|k| map.contains_key(*k))
         .collect();
@@ -554,6 +801,22 @@ fn parse_reply(
                 Reply::Negative(bytes)
             }
         }
+        Some("fields") => {
+            let fields = parse_fields(map.get("fields")?, &format!("{path}.fields"), p)?;
+            let prefix = match map.get("prefix") {
+                None => Vec::new(),
+                Some(Value::String(s)) => hex_bytes(s, &format!("{path}.prefix"), p)?,
+                Some(v) => {
+                    p.repairable(
+                        &format!("{path}.prefix"),
+                        format!("prefix must be a string, found {}", kind(v)),
+                        "use no prefix",
+                    );
+                    Vec::new()
+                }
+            };
+            Reply::Fields { prefix, fields }
+        }
         Some(_) => {
             let signal = req_string(map, "signal", path, p)?;
             let prefix = match map.get("prefix") {
@@ -632,6 +895,10 @@ fn reply_len(reply: &Reply) -> Option<(usize, Option<u8>)> {
         Reply::Bytes(b) | Reply::Negative(b) => Some((b.len(), b.first().copied())),
         Reply::Signal { prefix, encode, .. } => {
             encode_len(*encode).map(|n| (prefix.len() + n, prefix.first().copied()))
+        }
+        Reply::Fields { prefix, fields } => {
+            let total_bits: usize = fields.iter().map(Field::bit_len).sum();
+            Some((prefix.len() + total_bits / 8, prefix.first().copied()))
         }
         Reply::NoData | Reply::None | Reply::Lines(_) | Reply::Sequence { .. } => None,
     }
@@ -1622,6 +1889,13 @@ fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
 fn collect_reply_refs(reply: &Reply, out: &mut Vec<String>) {
     match reply {
         Reply::Signal { signal, .. } => out.push(signal.clone()),
+        Reply::Fields { fields, .. } => {
+            for f in fields {
+                if let FieldSource::Signal(name) = &f.source {
+                    out.push(name.clone());
+                }
+            }
+        }
         Reply::Sequence { replies, .. } => {
             for r in replies {
                 collect_reply_refs(r, out);

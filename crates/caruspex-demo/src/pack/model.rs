@@ -118,6 +118,57 @@ pub enum Encode {
     Ascii,
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum Endian {
+    #[default]
+    Big,
+    Little,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum Round {
+    #[default]
+    Nearest,
+    Floor,
+    Ceil,
+    Trunc,
+}
+
+#[derive(Clone, Debug)]
+pub enum FieldSource {
+    Signal(String),
+    Const(f64),
+    Bytes(Vec<u8>),
+    Text { text: String, pad: u8 },
+}
+
+#[derive(Clone, Debug)]
+pub struct Field {
+    pub source: FieldSource,
+    /// Width in bits. For `Bytes` or unpadded `Text`, 0 means natural byte length.
+    pub bits: u16,
+    /// Physical = raw * scale + offset, so raw = (value - offset) / scale.
+    pub scale: f64,
+    pub offset: f64,
+    pub signed: bool,
+    pub endian: Endian,
+    pub round: Round,
+}
+
+impl Field {
+    pub fn bit_len(&self) -> usize {
+        if self.bits > 0 {
+            usize::from(self.bits)
+        } else {
+            match &self.source {
+                FieldSource::Bytes(b) => b.len() * 8,
+                FieldSource::Text { text, .. } => text.len() * 8,
+                FieldSource::Signal(_) | FieldSource::Const(_) => 0,
+            }
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub enum Reply {
     Bytes(Vec<u8>),
@@ -125,6 +176,10 @@ pub enum Reply {
         prefix: Vec<u8>,
         signal: String,
         encode: Encode,
+    },
+    Fields {
+        prefix: Vec<u8>,
+        fields: Vec<Field>,
     },
     Negative(Vec<u8>),
     NoData,
