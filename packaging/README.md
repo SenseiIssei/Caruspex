@@ -90,8 +90,9 @@ app does not install updates itself; the Snap Store does that.
 
 ## What was checked locally
 
-- `py -I tools/dist_manifests.py 0.13.0` against the published 0.13.0 release: hashes, dates and notes
-  filled in.
+- `py -I tools/dist_manifests.py 0.39.0` against the published 0.39.0 release: hashes, dates and notes
+  filled in, the hashes equal to the ones GitHub shows. The files the Flathub and Snap recipes take
+  out of the .deb are at the paths they name.
 - The desktop file and the metainfo are checked by the script for their required keys; `appstreamcli`,
   `desktop-file-validate`, `flatpak-builder` and `snapcraft` were not available on the machine where
   these files were written, so the Flathub and Snap builds have not run yet.

@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Défauts et que faire
 
 ## La mémoire de défauts
@@ -19,6 +19,9 @@ Pour chaque code, vous voyez :
 | En attente | Vu une fois, pas encore confirmé. Le voyant est encore éteint. |
 | Enregistré | Confirmé. Le voyant moteur est en général allumé. |
 | Permanent | Ne peut pas être effacé à la main. La voiture le retire après avoir constaté elle-même que le défaut a disparu. |
+
+Certaines voitures, par exemple chez Ford, listent aussi tous les codes dont le test n'a simplement pas encore été exécuté. Ce ne sont pas des défauts,
+Caruspex les laisse donc de côté.
 
 Pour les freins, la direction, l'airbag et l'ABS, Caruspex ne promet pas que vous pouvez continuer à rouler. Un code défaut ne peut pas le savoir.
 

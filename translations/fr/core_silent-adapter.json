@@ -1,8 +1,8 @@
 {
  "c-silent-adapter-1": "'. Est-il toujours bien branché, ou une autre application l'utilise-t-elle ?",
- "c-silent-adapter-2": "Une autre application OBD, comme Torque ou Car Scanner, garde peut-être encore l'adaptateur ouvert, même en arrière-plan. La plupart des adaptateurs ne répondent qu'à une seule application. Ferme complètement l'autre et connecte à nouveau.",
+ "c-silent-adapter-2": "Une autre application OBD, comme Torque ou Car Scanner, garde peut-être encore l'adaptateur ouvert, même en arrière-plan. La plupart des adaptateurs ne répondent qu'à une seule application. Fermez complètement l'autre et reconnectez-vous.",
  "c-silent-adapter-3": "Bluetooth classique",
- "c-silent-adapter-4": "Certains adaptateurs apparaissent en Bluetooth LE, mais ne répondent qu'en Bluetooth classique. Si le tien figure une deuxième fois dans la liste avec la mention « classique », choisis cette entrée. Sinon, associe l'adaptateur dans les réglages Bluetooth de l'appareil (PIN en général 1234 ou 0000) et relance la recherche.",
+ "c-silent-adapter-4": "Certains adaptateurs apparaissent en Bluetooth LE, mais ne répondent qu'en Bluetooth classique. Si le vôtre figure une deuxième fois dans la liste avec la mention « classique », choisissez cette entrée. Sinon, associez l'adaptateur dans les réglages Bluetooth de l'appareil (PIN en général 1234 ou 0000) et relancez la recherche.",
  "c-silent-adapter-5": "Associer à nouveau",
- "c-silent-adapter-6": "Dans les réglages Bluetooth d'Android, supprime l'association avec l'adaptateur, s'il y en a une. Débranche l'adaptateur, rebranche-le après quelques secondes, associe-le à nouveau (PIN en général 1234 ou 0000) et connecte encore une fois. Cela a aidé avec un adaptateur qui était connecté mais ne répondait pas."
+ "c-silent-adapter-6": "Dans les réglages Bluetooth d'Android, supprimez l'association avec l'adaptateur, s'il y en a une. Débranchez l'adaptateur, rebranchez-le après quelques secondes, associez-le à nouveau (PIN en général 1234 ou 0000) et connectez-vous encore une fois. Cela a aidé avec un adaptateur qui était connecté mais ne répondait pas."
 }

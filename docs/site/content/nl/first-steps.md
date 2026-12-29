@@ -6,7 +6,7 @@ Je hebt geen auto nodig om rond te kijken. Kies op de pagina **Verbinden** voor 
 
 ## 2. Kies je taal en modus
 
-Caruspex volgt de taal van je systeem. In de **Instellingen** kun je een van de 18 talen kiezen en de lichte of donkere weergave; beide veranderen bij de volgende start.
+Caruspex volgt de taal van je systeem. In de **Instellingen** kun je een van de 19 talen kiezen en de lichte of donkere weergave; beide veranderen bij de volgende start.
 
 De **beginnersmodus** toont de pagina's voor elke dag. De **expertmodus** voegt het werkplaatsgereedschap toe: de KKL-pagina's, adaptatie, ruwe adaptercommando's en adressen van regeleenheden.
 

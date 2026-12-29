@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Batterie und E-Autos
 
 ## Der Test der 12-V-Batterie
@@ -13,7 +13,8 @@ im Leerlauf und mit eingeschaltetem Licht und eingeschalteter Heizung. Wähle vo
 | Laden | etwa 13,8 bis 14,8 V |
 
 Das sind übliche Werkstattwerte bei Raumtemperatur. Eine kalte Batterie zeigt weniger, und Autos mit Start-Stopp ändern die
-Ladespannung absichtlich. Gemessen wird an der Diagnosebuchse, das ist also ein guter Hinweis, kein Labortest.
+Ladespannung absichtlich. Nennt das Auto seine Spannung nicht, zeigt die Startseite die, die der Adapter misst, und sagt das
+dazu. Gemessen wird an der Diagnosebuchse, das ist also ein guter Hinweis, kein Labortest.
 
 ## Die Antriebsbatterie
 

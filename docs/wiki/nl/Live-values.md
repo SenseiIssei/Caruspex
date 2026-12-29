@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Live-waarden
 
 ## De pagina
@@ -48,6 +48,15 @@ Met de knop naast zo'n waarde stel je hem voor deze auto in: helemaal uitschakel
 standaardwaarde gebruiken. Geeft je auto het brandstofpeil niet op de gebruikelijke manier, dan vult je eigen waarde de
 tegel, de borden en de boordcomputer. Een waarde die uit andere wordt berekend, leest die vanzelf mee.
 
+Een formule kan ook gebruiken wat de garage over de auto weet, bijvoorbeeld `car{TankCapacity}` voor de inhoud van de tank. Alle namen
+staan in [Vergelijkingen](../equations.md).
+
+## Als een sensor verkeerd meet
+
+De brandstofmeter van sommige auto's geeft halfvol aan terwijl de tank dat niet is. Als je weet welke uitlezing bij welke hoeveelheid hoort, zet een tabel met
+punten dat recht. Caruspex kan zulke punten verzamelen terwijl je rijdt en tankt. Dat staat uit tot je het voor de
+auto aanzet, onder [Kalibratie](Garage-and-backup.md#calibration) in de garage.
+
 ## Borden
 
 Je eigen instrumenten, tot zes borden per auto. Elke waarde kan een getal, een ronde meter, een balk of een lijn van haar
@@ -64,7 +73,7 @@ met de stem van het apparaat. De voorruitweergave spiegelt het beeld, voor een t
 
 | Pagina | Wat die doet |
 |---|---|
-| Boordcomputer | afstand, verbruik, kosten en rijstijl; de rit wordt in de garage bewaard |
+| Boordcomputer | afstand, verbruik, kosten en rijstijl; de rit wordt in de garage bewaard. Brandstof en motorinhoud worden per auto opgeslagen |
 | Vermogen | tijden voor 0 tot 100 km/h, 80 tot 120 km/h, 0 tot 60 mph, de kwart mijl en remmen, alleen op afgesloten wegen |
 | Ritten vergelijken | toont een opgeslagen rit met de laagste en hoogste waarden, of legt er twee over elkaar, bijvoorbeeld voor en na een reparatie. In een enkele rit kun je een moment een naam geven met **Punt markeren**, ernaar terugspringen en de waarden eromheen als bestand opslaan |
 | Statistieken | minimum, gemiddelde en maximum van de lopende meting |

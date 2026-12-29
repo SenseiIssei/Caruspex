@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Valori in tempo reale
 
 ## La pagina
@@ -48,6 +48,15 @@ misurazione o usarlo come valore standard. Se la tua auto non fornisce il livell
 tuo valore riempie allora il riquadro, i pannelli e il computer di bordo. Un valore calcolato da altri legge quelli da
 solo.
 
+Una formula può usare anche quello che il garage sa dell'auto, per esempio `car{TankCapacity}` per la capacità del serbatoio. Tutti i nomi
+sono in [Equazioni](../equations.md).
+
+## Quando un sensore segna un valore sbagliato
+
+L'indicatore del carburante di alcune auto segna mezzo serbatoio quando non è così. Se sai quale lettura corrisponde a quale quantità, una tabella di
+punti lo corregge. Caruspex può raccogliere questi punti mentre guidi e fai rifornimento. È disattivato finché non lo attivi per
+l'auto, sotto [Calibrazione](Garage-and-backup.md#calibration) nel garage.
+
 ## Pannelli
 
 I tuoi strumenti, fino a sei pannelli per auto. Ogni valore può essere un numero, un indicatore rotondo, una barra o una linea
@@ -65,7 +74,7 @@ cruscotto di notte.
 
 | Pagina | Cosa fa |
 |---|---|
-| Computer di viaggio | distanza, consumo, costo e stile di guida; il viaggio viene conservato nel garage |
+| Computer di viaggio | distanza, consumo, costo e stile di guida; il viaggio viene conservato nel garage. Carburante e cilindrata sono memorizzati per ogni auto |
 | Potenza | tempi da 0 a 100 km/h, da 80 a 120 km/h, da 0 a 60 mph, il quarto di miglio e la frenata, solo su strade chiuse al traffico |
 | Confronta i viaggi | mostra un viaggio salvato con i suoi valori minimi e massimi, o ne sovrappone due, per esempio prima e dopo una riparazione. In un singolo viaggio puoi dare un nome a un momento con **Segna punto**, tornarci e salvare i valori intorno a esso in un file |
 | Statistiche | minimo, media e massimo della misura in corso |
