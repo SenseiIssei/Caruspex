@@ -1582,3 +1582,73 @@ fn misfires_say_when_to_stop_everywhere() {
     let brakes = driving_advice(&lookup_dtc("C0051", ""), true).unwrap();
     assert!(brakes.starts_with("Vorsichtig fahren"), "{brakes}");
 }
+
+/// Codes whose area or help came from one word of the name: a hydraulic
+/// release of the ABS is no gearbox, "high voltage" of an oxygen sensor is no
+/// high voltage system, a crash shut-off is no immobiliser. The last column is
+/// a code with the right help, or empty where only the area is known.
+#[test]
+fn a_word_in_the_name_does_not_decide_the_area() {
+    let _lang = english();
+    for (code, brand, system, same_help) in [
+        ("C0012", "", DtcSystem::Chassis, ""),
+        ("C001E", "", DtcSystem::Chassis, ""),
+        ("C0840", "", DtcSystem::Chassis, ""),
+        ("P01F3", "", DtcSystem::Exhaust, "P01F2"),
+        ("P081F", "", DtcSystem::Transmission, ""),
+        ("P2583", "", DtcSystem::Chassis, "P056A"),
+        ("P25C4", "", DtcSystem::Brakes, ""),
+        ("P287B", "", DtcSystem::Transmission, ""),
+        ("P2ADF", "", DtcSystem::Intake, "P2279"),
+        ("P2B7F", "", DtcSystem::Turbo, ""),
+        ("P2B8A", "", DtcSystem::Exhaust, "P2B89"),
+        ("P2CF9", "", DtcSystem::Charging, ""),
+        ("P2CFC", "", DtcSystem::Climate, "P2E80"),
+        ("P2E87", "", DtcSystem::Hybrid, "P0D56"),
+        ("U3002", "", DtcSystem::Engine, ""),
+        ("U3033", "", DtcSystem::Engine, ""),
+        ("U3559", "", DtcSystem::Hybrid, "U3570"),
+        ("P1609", "Volkswagen", DtcSystem::Engine, ""),
+        ("P1322", "Volkswagen", DtcSystem::Ignition, "P032A"),
+        ("P1337", "Chrysler", DtcSystem::Ignition, "P0301"),
+        ("U1400", "Chrysler", DtcSystem::Network, "U0401"),
+        ("P1400", "Toyota", DtcSystem::Egr, "P0400"),
+        ("P1450", "Toyota", DtcSystem::Evap, ""),
+        ("C1B56", "Nissan", DtcSystem::Chassis, ""),
+        ("P1126", "Chevrolet", DtcSystem::Cooling, "P0117"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert_eq!(info.system, system, "{brand} {code}");
+        if same_help.is_empty() {
+            assert!(info.causes.is_empty(), "{brand} {code}: {:?}", info.causes);
+        } else {
+            let same = lookup_dtc(same_help, "");
+            assert!(!same.causes.is_empty(), "{same_help}");
+            assert_eq!(info.causes, same.causes, "{brand} {code}");
+        }
+    }
+}
+
+/// A search and replace once left control characters where the letter, the
+/// cylinder or the bank belongs. All other texts are checked by i18n_rust.py.
+#[test]
+fn translated_codes_keep_their_numbers() {
+    let guard = english();
+    for info in languages() {
+        guard.set(info.id);
+        for (code, parts) in [
+            ("P0131", &["1"][..]),
+            ("P0137", &["1", "2"]),
+            ("P0212", &["12"]),
+            ("P0351", &["A", "1"]),
+            ("P0352", &["B", "2"]),
+            ("P2300", &["A", "1"]),
+        ] {
+            let text = lookup_dtc(code, "").text;
+            assert!(!text.contains(char::is_control), "{} {code}", info.code);
+            for part in parts {
+                assert!(text.contains(part), "{} {code}: {text}", info.code);
+            }
+        }
+    }
+}

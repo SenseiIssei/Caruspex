@@ -232,16 +232,16 @@ C0003;TCS control channel %1 valve %2;B|1;fault;-;medium;chassis;;confirmed
 C0004;TCS control channel %1 valve %2;B|2;fault;-;medium;chassis;;confirmed
 C0010;Left front inlet control;;fault;-;medium;chassis;;confirmed
 C0011;Left front outlet control;;fault;-;medium;chassis;;confirmed
-C0012;Left front hydraulic release too long;;;-;medium;transmission;trans_sensor;single
+C0012;Left front hydraulic release too long;;;-;medium;chassis;;single
 C0014;Right front inlet control;;fault;-;medium;chassis;;confirmed
 C0015;Right front outlet control;;fault;-;medium;chassis;;confirmed
-C0016;Right front hydraulic release too long;;;-;medium;transmission;trans_sensor;single
+C0016;Right front hydraulic release too long;;;-;medium;chassis;;single
 C0018;Left rear inlet control;;fault;-;medium;chassis;;confirmed
 C0019;Left rear outlet control;;fault;-;medium;chassis;;confirmed
-C001A;Left rear hydraulic release too long;;;-;medium;transmission;trans_sensor;single
+C001A;Left rear hydraulic release too long;;;-;medium;chassis;;single
 C001C;Right rear inlet control;;fault;-;medium;chassis;;confirmed
 C001D;Right rear outlet control;;fault;-;medium;chassis;;confirmed
-C001E;Right rear hydraulic release too long;;;-;medium;transmission;trans_sensor;single
+C001E;Right rear hydraulic release too long;;;-;medium;chassis;;single
 C0020;ABS pump motor;;circuit;-;high;brakes;abs_unit;confirmed
 C0021;Brake booster;;performance;-;medium;chassis;;confirmed
 C0022;Brake booster solenoid;;fault;-;medium;chassis;;single
@@ -792,7 +792,7 @@ C0823;Air suspension height sensor rear right;;;-;medium;chassis;;single
 C0825;Steering effort sensor;;range/performance;-;medium;steering;;single
 C0827;Steering effort sensor stuck;;;-;medium;steering;;single
 C0830;Steering wheel angle sensor center position;;not learned;-;medium;steering;;single
-C0840;Air suspension solenoid valve;;circuit;-;medium;transmission;trans_solenoid;single
+C0840;Air suspension solenoid valve;;circuit;-;medium;chassis;;single
 C0850;Active damping control front left;;;-;medium;chassis;;single
 C0851;Active damping control front right;;;-;medium;chassis;;single
 C0853;Active damping control rear right;;;-;medium;chassis;;single
@@ -1089,7 +1089,7 @@ P01EF;Engine coolant heater %1 control circuit;B;performance;-;medium;cooling;;s
 P01F0;Coolant temperature relapsed below diagnostic monitoring temperature;;;-;medium;cooling;;confirmed
 P01F1;O2 sensor bank %1 sensor %2;1|4;circuit;-;medium;exhaust;o2_up;single
 P01F2;O2 sensor circuit low voltage bank %1 sensor %2;1|4;fault;-;medium;exhaust;o2_up;single
-P01F3;O2 sensor circuit high voltage bank %1 sensor %2;1|4;fault;-;high;hybrid;hybrid_system;single
+P01F3;O2 sensor circuit high voltage bank %1 sensor %2;1|4;fault;-;medium;exhaust;o2_up;single
 P01F4;O2 sensor circuit slow response bank %1 sensor %2;1|4;fault;-;medium;exhaust;o2_up;single
 P01F5;O2 sensor circuit no activity detected bank %1 sensor %2;1|4;fault;-;medium;exhaust;o2_up;single
 P01F6;O2 sensor signal biased/stuck lean bank %1 sensor %2;1|4;fault;-;medium;exhaust;o2_up;single
@@ -2062,7 +2062,7 @@ P081B;Starter disable;;circuit high;-;medium;transmission;;single
 P081C;Park input;;circuit;-;medium;transmission;trans_sensor;confirmed
 P081D;Neutral input;;circuit;-;medium;transmission;;single
 P081E;Excessive clutch %1 slippage;B;;-;medium;transmission;trans_sensor;single
-P081F;Brake transmission shift interlock (BTSI) signal correlation;;;-;high;hybrid;hybrid_system;single
+P081F;Brake transmission shift interlock (BTSI) signal correlation;;;-;medium;transmission;;single
 P0820;Gear lever X-Y position sensor;;circuit;-;medium;transmission;trans_sensor;single
 P0821;Gear lever %1 position sensor %2;X|1;circuit;-;medium;transmission;trans_sensor;single
 P0822;Gear lever %1 position sensor %2;Y|1;circuit;-;medium;transmission;trans_sensor;single
@@ -4698,7 +4698,7 @@ P257F;Engine hood switch;;circuit high;-;medium;engine;;confirmed
 P2580;Turbocharger/supercharger speed sensor %1;A;circuit low;-;medium;turbo;boost_actuator;confirmed
 P2581;Turbocharger/supercharger speed sensor %1;A;circuit high;-;medium;turbo;boost_actuator;single
 P2582;Turbocharger/supercharger speed sensor %1;A;circuit intermittent;-;medium;turbo;boost_actuator;single
-P2583;Cruise control front distance range sensor single sensor or center;;;-;medium;transmission;trans_sensor;single
+P2583;Cruise control front distance range sensor single sensor or center;;;-;medium;chassis;cruise;single
 P2584;Fuel additive control module requested MIL illumination;;;-;medium;fuel;;single
 P2585;Fuel additive control module warning lamp request;;;-;medium;fuel;;single
 P2586;Turbocharger boost control position sensor %1;B;circuit;-;medium;turbo;boost_actuator;single
@@ -4712,8 +4712,8 @@ P258D;Vacuum pump control circuit %1;A;high;-;medium;engine;;single
 P258E;PTO enable switch;;performance;-;medium;engine;;single
 P258F;Torque management request output signal;;fault;-;medium;engine;;single
 P2590;Turbocharger boost control position sensor %1;B;circuit intermittent or erratic;-;medium;turbo;boost_actuator;single
-P2591;Cruise control front distance range sensor left;;;-;medium;transmission;trans_sensor;single
-P2592;Cruise control front distance range sensor right;;;-;medium;transmission;trans_sensor;single
+P2591;Cruise control front distance range sensor left;;;-;medium;chassis;cruise;single
+P2592;Cruise control front distance range sensor right;;;-;medium;chassis;cruise;single
 P2593;Turbocharger speed sensor %1;B;circuit;-;medium;turbo;boost_actuator;single
 P2594;Turbocharger speed sensor %1;B;circuit range/performance;-;medium;turbo;boost_actuator;single
 P2595;Turbocharger speed sensor %1;B;circuit low;-;medium;turbo;boost_actuator;single
@@ -4763,11 +4763,11 @@ P25C0;Alternative fuel disable;;control circuit low;-;medium;fuel;;single
 P25C1;Alternative fuel disable signal;;circuit;-;medium;fuel;;single
 P25C2;Alternative fuel disable signal;;circuit high;-;medium;fuel;;single
 P25C3;Alternative fuel disable signal;;circuit low;-;medium;fuel;;single
-P25C4;Brake booster temperature sensor %1;A;circuit;-;medium;turbo;boost_actuator;single
-P25C5;Brake booster temperature sensor %1;A;circuit range/performance;-;medium;turbo;boost_actuator;single
-P25C6;Brake booster temperature sensor %1;A;circuit low;-;medium;turbo;boost_actuator;confirmed
-P25C7;Brake booster temperature sensor %1;A;circuit high;-;medium;turbo;boost_actuator;confirmed
-P25C8;Brake booster temperature sensor %1;A;circuit intermittent or erratic;-;medium;turbo;boost_actuator;single
+P25C4;Brake booster temperature sensor %1;A;circuit;-;medium;brakes;;single
+P25C5;Brake booster temperature sensor %1;A;circuit range/performance;-;medium;brakes;;single
+P25C6;Brake booster temperature sensor %1;A;circuit low;-;medium;brakes;;confirmed
+P25C7;Brake booster temperature sensor %1;A;circuit high;-;medium;brakes;;confirmed
+P25C8;Brake booster temperature sensor %1;A;circuit intermittent or erratic;-;medium;brakes;;single
 P25C9;Brake system control module %1 requested MIL illumination;B;;-;high;brakes;;confirmed
 P25CA;Intake camshaft actuator park lock bank %1;1;control circuit/open;-;medium;timing;vvt;single
 P25CB;Intake camshaft actuator park lock bank %1;1;control circuit low;-;medium;timing;vvt;single
@@ -5427,7 +5427,7 @@ P2877;Clutch %1 disengagement time performance/too slow;B;;-;medium;transmission
 P2878;Clutch %1 disengagement time too fast;B;;-;medium;transmission;trans_sensor;single
 P2879;Clutch %1 performance/stuck disengaged;B;;-;medium;transmission;trans_sensor;single
 P287A;Clutch %1 stuck engaged;B;;-;medium;transmission;trans_sensor;single
-P287B;Shift fork %1 calibration;A;not learned;-;medium;injection;;single
+P287B;Shift fork %1 calibration;A;not learned;-;medium;transmission;;single
 P287C;Transmission adaptive values;;not learned;-;medium;transmission;trans_sensor;confirmed
 P287D;Electric/auxiliary transmission fluid pump motor torque out of range;;;-;medium;transmission;trans_sensor;single
 P287E;Engine disconnect clutch actuator;;circuit/open;-;medium;transmission;trans_sensor;single
@@ -5445,7 +5445,7 @@ P2889;Park lock/pawl actuator;;circuit low;-;medium;transmission;trans_sensor;si
 P288A;Park lock/pawl actuator;;circuit high;-;medium;transmission;trans_sensor;single
 P288B;Park lock/pawl actuator circuit;;performance;-;medium;transmission;trans_sensor;confirmed
 P288C;Engine disconnect clutch actuator control circuit driver current/temperature;;too high;-;medium;transmission;trans_sensor;single
-P288D;Shift fork %1 calibration;B;not learned;-;medium;injection;;single
+P288D;Shift fork %1 calibration;B;not learned;-;medium;transmission;;single
 P288E;Shift fork %1 actuator control circuit driver current/temperature;A;too high;-;medium;transmission;trans_sensor;single
 P288F;Shift fork %1 actuator control circuit driver current/temperature;B;too high;-;medium;transmission;trans_sensor;single
 P2890;Cylinder %1 ion current;1;sense circuit;-;medium;engine;;single
@@ -5777,7 +5777,7 @@ P2ADB;Reductant tank temperature sensor %1;B;circuit low;-;medium;diesel;adblue_
 P2ADC;Reductant tank temperature sensor %1;B;circuit high;-;medium;diesel;adblue_dosing;confirmed
 P2ADD;Reductant tank temperature sensor %1;B;circuit intermittent or erratic;-;medium;diesel;adblue_dosing;confirmed
 P2ADE;Reductant tank temperature sensor %1;B;circuit;-;medium;diesel;adblue_dosing;single
-P2ADF;Intake air system leak bank %1;2;;-;low;egr;secondary_air;single
+P2ADF;Intake air system leak bank %1;2;;-;medium;intake;lean;single
 P2AE0;Intake air O2 sensor pumping current trim circuit bank %1;1;open;-;medium;exhaust;o2_up;single
 P2AE1;Intake air O2 sensor pumping current trim bank %1;1;circuit low;-;medium;exhaust;o2_up;single
 P2AE2;Intake air O2 sensor pumping current trim bank %1;1;circuit high;-;medium;exhaust;o2_up;single
@@ -5937,8 +5937,8 @@ P2B7B;EVAP system pressure sensor/switch %1;C;circuit range/performance;-;low;ev
 P2B7C;EVAP system pressure sensor/switch %1;C;circuit low;-;low;evap;evap_valve;confirmed
 P2B7D;EVAP system pressure sensor/switch %1;C;circuit high;-;low;evap;evap_valve;confirmed
 P2B7E;EVAP system pressure sensor/switch %1;C;circuit intermittent;-;low;evap;evap_valve;single
-P2B7F;Turbocharger/supercharger boost control module %1 calibration not learned/programmed;A;;-;medium;injection;;single
-P2B80;Turbocharger/supercharger boost control module %1 calibration not learned/programmed;B;;-;medium;injection;;single
+P2B7F;Turbocharger/supercharger boost control module %1 calibration not learned/programmed;A;;-;medium;turbo;;single
+P2B80;Turbocharger/supercharger boost control module %1 calibration not learned/programmed;B;;-;medium;turbo;;single
 P2B81;Wastegate position sensor %1 circuit;A;performance;-;medium;turbo;boost_actuator;confirmed
 P2B82;Wastegate position sensor %1 circuit;B;performance;-;medium;turbo;boost_actuator;confirmed
 P2B83;Charge air cooler coolant pump %1 overspeed/air in system;A;fault;-;medium;turbo;boost_actuator;confirmed
@@ -5948,7 +5948,7 @@ P2B86;Coolant pump %1 overspeed/air in system;A;fault;-;medium;cooling;;confirme
 P2B87;Coolant pump %1;A;underspeed;-;medium;cooling;;confirmed
 P2B88;Intake air O2 sensor bank %1;1;circuit;-;medium;exhaust;o2_up;single
 P2B89;Intake air O2 sensor circuit low voltage bank %1;1;;-;medium;exhaust;o2_up;confirmed
-P2B8A;Intake air O2 sensor circuit high voltage bank %1;1;;-;high;hybrid;hybrid_system;single
+P2B8A;Intake air O2 sensor circuit high voltage bank %1;1;;-;medium;exhaust;o2_up;single
 P2B8B;Intake air O2 sensor heater bank %1;1;control circuit/open;-;low;exhaust;o2_heater;single
 P2B8C;Intake air O2 sensor heater bank %1;1;control circuit range/performance;-;low;exhaust;o2_heater;single
 P2B8D;Intake air O2 sensor heater bank %1;1;control circuit low;-;low;exhaust;o2_heater;single
@@ -6310,13 +6310,13 @@ P2CF5;Hybrid/EV battery pack coolant pump %1 stuck/stalled;B;;-;high;hybrid;hybr
 P2CF6;Hybrid/EV battery pack coolant pump %1 overspeed/air in system;B;fault;-;high;hybrid;hybrid_battery;single
 P2CF7;Hybrid/EV battery pack coolant pump %1;B;underspeed;-;high;hybrid;hybrid_battery;single
 P2CF8;Engine coolant bypass valve %1 control circuit driver current/temperature;D;too high;-;medium;cooling;;single
-P2CF9;Belt integrated starter generator belt tensioner;;control circuit/open;-;medium;egr;egr;single
-P2CFA;Belt integrated starter generator belt tensioner;;control circuit low;-;medium;egr;egr;single
-P2CFB;Belt integrated starter generator belt tensioner;;control circuit high;-;medium;egr;egr;single
-P2CFC;A/C clutch;;control circuit;-;medium;transmission;trans_sensor;confirmed
-P2CFD;A/C clutch;;control circuit low;-;medium;transmission;trans_sensor;single
-P2CFE;A/C clutch;;control circuit high;-;medium;transmission;trans_sensor;single
-P2CFF;A/C clutch control circuit driver current/temperature;;too high;-;medium;transmission;trans_sensor;single
+P2CF9;Belt integrated starter generator belt tensioner;;control circuit/open;-;medium;charging;;single
+P2CFA;Belt integrated starter generator belt tensioner;;control circuit low;-;medium;charging;;single
+P2CFB;Belt integrated starter generator belt tensioner;;control circuit high;-;medium;charging;;single
+P2CFC;A/C clutch;;control circuit;-;medium;climate;ac;confirmed
+P2CFD;A/C clutch;;control circuit low;-;medium;climate;ac;single
+P2CFE;A/C clutch;;control circuit high;-;medium;climate;ac;single
+P2CFF;A/C clutch control circuit driver current/temperature;;too high;-;medium;climate;ac;single
 P2D00;Motor electronics coolant pump %1 stuck/stalled;A;;-;high;hybrid;hybrid_system;single
 P2D01;Motor electronics coolant pump %1 overspeed/air in system;A;fault;-;high;hybrid;hybrid_system;single
 P2D02;Motor electronics coolant pump %1;A;underspeed;-;high;hybrid;hybrid_system;single
@@ -6704,11 +6704,11 @@ P2E83;Fuel rail pressure performance - engine off;;;-;high;fuel;fuel_pressure;si
 P2E84;Battery charger %1 input voltage sensor;B;circuit range/performance;-;medium;hybrid;hybrid_system;single
 P2E85;Battery charger %1 input voltage sensor;B;circuit low;-;medium;hybrid;hybrid_system;single
 P2E86;Battery charger %1 input voltage sensor;B;circuit high;-;medium;hybrid;hybrid_system;single
-P2E87;Proximity detection circuit %1;B;fault;-;medium;engine;;single
-P2E88;Proximity detection circuit %1;B;range/performance;-;medium;engine;;single
-P2E89;Proximity detection circuit %1;B;low;-;medium;engine;;single
-P2E8A;Proximity detection circuit %1;B;high;-;medium;engine;;single
-P2E8B;Proximity detection circuit %1;B;intermittent or erratic;-;medium;engine;;single
+P2E87;Proximity detection circuit %1;B;fault;-;high;hybrid;hybrid_system;single
+P2E88;Proximity detection circuit %1;B;range/performance;-;high;hybrid;hybrid_system;single
+P2E89;Proximity detection circuit %1;B;low;-;high;hybrid;hybrid_system;single
+P2E8A;Proximity detection circuit %1;B;high;-;high;hybrid;hybrid_system;single
+P2E8B;Proximity detection circuit %1;B;intermittent or erratic;-;high;hybrid;hybrid_system;single
 P2E8C;Battery charger %1 charge sequence signal %2;B|1;circuit high;-;medium;hybrid;hybrid_system;single
 P2E8D;Battery charger %1 charge sequence signal %2;B|1;circuit low;-;medium;hybrid;hybrid_system;single
 P2E8E;Battery charger %1 charge sequence signal %2;B|2;circuit high;-;medium;hybrid;hybrid_system;single
@@ -7815,7 +7815,7 @@ U069F;Exhaust pressure sensor %1;C;Lost communication;:;medium;network;lost_comm
 U0901;Invalid data from ion sense module;;fault;-;medium;network;;single
 U3000;Control module;;fault;-;medium;engine;ecu_power;confirmed
 U3001;Control module improper shutdown;;performance;-;medium;engine;ecu_power;confirmed
-U3002;Vehicle identification number;;fault;-;medium;engine;ecu_power;confirmed
+U3002;Vehicle identification number;;fault;-;medium;engine;;confirmed
 U3003;Battery voltage;;fault;-;medium;engine;ecu_power;confirmed
 U3004;Accessory power relay;;fault;-;medium;engine;ecu_power;single
 U3005;Retained accessory power;;;-;medium;engine;ecu_power;single
@@ -7863,10 +7863,10 @@ U302F;Ignition output accessory;;;-;medium;engine;ecu_power;single
 U3030;Ignition output start;;;-;medium;engine;ecu_power;single
 U3031;Ignition output off;;;-;medium;engine;ecu_power;single
 U3032;Ignition output accessory/off;;;-;medium;engine;ecu_power;single
-U3033;Control module security certificate missing/invalid;;;-;medium;engine;ecu_power;confirmed
-U3034;Communication authentication key/certificate missing/invalid;;;-;medium;engine;ecu_power;single
-U3035;Communication authentication signal invalid data;;;-;medium;engine;ecu_power;single
-U3036;Communication authentication signal;;performance;-;medium;engine;ecu_power;confirmed
+U3033;Control module security certificate missing/invalid;;;-;medium;engine;;confirmed
+U3034;Communication authentication key/certificate missing/invalid;;;-;medium;engine;;single
+U3035;Communication authentication signal invalid data;;;-;medium;engine;;single
+U3036;Communication authentication signal;;performance;-;medium;engine;;confirmed
 U3500;Control module input power %1;A;circuit range/performance;-;medium;engine;ecu_power;single
 U3501;Control module input power %1;A;circuit low;-;medium;engine;ecu_power;confirmed
 U3502;Control module input power %1;A;circuit high;-;medium;engine;ecu_power;confirmed
@@ -7879,11 +7879,11 @@ U3508;Control module input power %1;C;circuit range/performance;-;medium;engine;
 U3509;Control module input power %1;C;circuit low;-;medium;engine;ecu_power;confirmed
 U350A;Control module input power %1;C;circuit high;-;medium;engine;ecu_power;confirmed
 U350B;Control module input power %1;C;circuit intermittent or erratic;-;medium;engine;ecu_power;single
-U350C;Control module cooling fan;;circuit/open;-;medium;engine;ecu_power;single
-U350D;Control module cooling fan;;circuit low;-;medium;engine;ecu_power;single
-U350E;Control module cooling fan;;circuit high;-;medium;engine;ecu_power;single
-U350F;Control module cooling fan;;circuit range/performance;-;medium;engine;ecu_power;single
-U3510;Control module;;missing calibration;-;medium;engine;ecu_power;single
+U350C;Control module cooling fan;;circuit/open;-;medium;engine;;single
+U350D;Control module cooling fan;;circuit low;-;medium;engine;;single
+U350E;Control module cooling fan;;circuit high;-;medium;engine;;single
+U350F;Control module cooling fan;;circuit range/performance;-;medium;engine;;single
+U3510;Control module;;missing calibration;-;medium;engine;;single
 U3511;High voltage system interlock circuit %1;B;fault;-;high;hybrid;hybrid_system;single
 U3512;High voltage system interlock circuit %1;B;performance;-;high;hybrid;hybrid_system;single
 U3513;High voltage system interlock circuit %1;B;low;-;high;hybrid;hybrid_system;single
@@ -7956,12 +7956,12 @@ U3555;Hydrogen tank %1 valve;B;performance;-;high;hybrid;hybrid_system;single
 U3556;Hydrogen tank %1 valve;C;control circuit;-;high;hybrid;hybrid_system;single
 U3557;Hydrogen tank %1 valve enable;C;circuit;-;high;hybrid;hybrid_system;single
 U3558;Hydrogen tank %1 valve;C;fault;-;high;hybrid;hybrid_system;single
-U3559;Air inlet pressure sensor;;circuit;-;medium;engine;ecu_power;single
-U355A;Charge air cooler outlet pressure sensor %1;1;circuit;-;medium;engine;ecu_power;single
-U355B;Charge air cooler outlet pressure sensor %1;2;circuit;-;medium;engine;ecu_power;single
-U355C;Charge air cooler outlet temperature sensor;;circuit;-;medium;engine;ecu_power;single
-U355D;Expander inlet pressure sensor %1;1;circuit;-;medium;engine;ecu_power;single
-U355E;Expander inlet pressure sensor %1;2;circuit;-;medium;engine;ecu_power;single
+U3559;Air inlet pressure sensor;;circuit;-;high;hybrid;hybrid_system;single
+U355A;Charge air cooler outlet pressure sensor %1;1;circuit;-;high;hybrid;hybrid_system;single
+U355B;Charge air cooler outlet pressure sensor %1;2;circuit;-;high;hybrid;hybrid_system;single
+U355C;Charge air cooler outlet temperature sensor;;circuit;-;high;hybrid;hybrid_system;single
+U355D;Expander inlet pressure sensor %1;1;circuit;-;high;hybrid;hybrid_system;single
+U355E;Expander inlet pressure sensor %1;2;circuit;-;high;hybrid;hybrid_system;single
 U3560;Cathode backpressure valve position sensor;;circuit;-;high;hybrid;hybrid_system;single
 U3561;Cathode bypass valve;;control circuit;-;high;hybrid;hybrid_system;single
 U3562;Cathode bypass valve;;fault;-;high;hybrid;hybrid_system;single
@@ -7981,7 +7981,7 @@ U356F;Anode header drain valve heater relay;;control circuit;-;high;hybrid;hybri
 U3570;Stack inlet coolant temperature sensor;;circuit;-;high;hybrid;hybrid_system;single
 U3571;Stack outlet coolant temperature sensor %1;1;circuit;-;high;hybrid;hybrid_system;single
 U3572;Stack outlet coolant temperature sensor %1;2;circuit;-;high;hybrid;hybrid_system;single
-U3573;Coolant mixing valve;;control circuit;-;medium;engine;ecu_power;single
-U3574;Coolant mixing valve;;fault;-;medium;engine;ecu_power;single
-U3575;Coolant mixing valve position sensor;;circuit;-;medium;engine;ecu_power;single
+U3573;Coolant mixing valve;;control circuit;-;high;hybrid;hybrid_system;single
+U3574;Coolant mixing valve;;fault;-;high;hybrid;hybrid_system;single
+U3575;Coolant mixing valve position sensor;;circuit;-;high;hybrid;hybrid_system;single
 U3576;Stack differential pressure sensor;;circuit;-;high;hybrid;hybrid_system;single
