@@ -1314,10 +1314,10 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
 
 const SIGNAL_KEYS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence", "repeat",
-    "hold", "then", "clamp", "quantize",
+    "hold", "diag", "then", "clamp", "quantize",
 ];
 const SIGNAL_FORMS: &[&str] = &[
-    "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold",
+    "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold", "diag",
 ];
 
 fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
@@ -1364,6 +1364,68 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
                 return None;
             };
             Signal::Builtin(name.to_string())
+        }
+        Some("diag") => {
+            let dpath = format!("{path}.diag");
+            let dm = object(map.get("diag")?, &dpath, p)?;
+            known_keys(
+                dm,
+                &[
+                    "unit",
+                    "metric",
+                    "before_clear_offset",
+                    "before_clear",
+                    "warmup_s",
+                    "rate",
+                    "divisor",
+                    "max",
+                ],
+                &dpath,
+                p,
+            );
+            let unit = req_string(dm, "unit", &dpath, p)?;
+            let metric_str = req_string(dm, "metric", &dpath, p)?;
+            let metric = match metric_str.as_str() {
+                "time_since_clear" => DiagMetric::TimeSinceClear,
+                "time_mil_on" => DiagMetric::TimeMilOn,
+                "distance_since_clear" => DiagMetric::DistanceSinceClear,
+                "distance_mil_on" => DiagMetric::DistanceMilOn,
+                "fuel_since_clear" => DiagMetric::FuelSinceClear,
+                "warmups_since_clear" => DiagMetric::WarmupsSinceClear,
+                "cycle_run" => DiagMetric::CycleRun,
+                "misfire_current" => DiagMetric::MisfireCurrent,
+                "misfire_average" => DiagMetric::MisfireAverage,
+                _ => {
+                    p.fatal(
+                        &format!("{dpath}.metric"),
+                        format!("unknown diagnostic metric \"{metric_str}\""),
+                    );
+                    return None;
+                }
+            };
+            let before_clear_offset = opt_number(dm, "before_clear_offset", &dpath, p)
+                .or_else(|| opt_number(dm, "before_clear", &dpath, p))
+                .unwrap_or(0.0);
+            let warmup_s = opt_number(dm, "warmup_s", &dpath, p);
+            let rate = opt_number(dm, "rate", &dpath, p).unwrap_or(1.0);
+            let divisor = opt_number(dm, "divisor", &dpath, p).unwrap_or(1.0);
+            if divisor == 0.0 || !divisor.is_finite() {
+                p.fatal(
+                    &format!("{dpath}.divisor"),
+                    "divisor must be finite and non-zero",
+                );
+                return None;
+            }
+            let max = opt_number(dm, "max", &dpath, p);
+            Signal::Diag {
+                unit,
+                metric,
+                before_clear_offset,
+                warmup_s,
+                rate,
+                divisor,
+                max,
+            }
         }
         Some("ramp") => {
             let rpath = format!("{path}.ramp");
@@ -1653,6 +1715,7 @@ fn parse_unit_inner(
             "functional",
             "mode01",
             "mode09",
+            "diagnostics",
             "requests",
             "dtcs",
             "collision",
@@ -1791,9 +1854,20 @@ fn parse_unit_inner(
         None => Dtcs::default(),
     };
 
+    let mode09 = map
+        .get("mode09")
+        .and_then(|m| parse_mode09(m, limits, &format!("{path}.mode09"), p));
+    let diagnostics = map
+        .get("diagnostics")
+        .and_then(|d| parse_diagnostics(d, &format!("{path}.diagnostics"), p));
+
     // Every supported mode 01 PID must be answerable.
+    let has_readiness = diagnostics
+        .as_ref()
+        .and_then(|d| d.readiness.as_ref())
+        .is_some();
     for pid in mode01.supported.clone() {
-        if pid.is_multiple_of(0x20) || pid == 0x01 {
+        if pid.is_multiple_of(0x20) || pid == 0x01 || (pid == 0x41 && has_readiness) {
             continue;
         }
         if !mode01.values.contains_key(&pid) && !mode01.no_data.contains(&pid) {
@@ -1806,9 +1880,6 @@ fn parse_unit_inner(
         }
     }
 
-    let mode09 = map
-        .get("mode09")
-        .and_then(|m| parse_mode09(m, limits, &format!("{path}.mode09"), p));
     let collision = map
         .get("collision")
         .and_then(|c| parse_collision(c, &format!("{path}.collision"), p));
@@ -1819,9 +1890,451 @@ fn parse_unit_inner(
         functional,
         mode01,
         mode09,
+        diagnostics,
         requests,
         dtcs,
         collision,
+    })
+}
+
+fn parse_monitor_bit(name: &str) -> Option<u8> {
+    match name.to_ascii_lowercase().as_str() {
+        "catalyst" => Some(0x01),
+        "heated_catalyst" => Some(0x02),
+        "evap" => Some(0x04),
+        "secondary_air" | "air" => Some(0x08),
+        "ac_refrigerant" | "ac" => Some(0x10),
+        "oxygen" | "o2" => Some(0x20),
+        "heater" | "o2_heater" => Some(0x40),
+        "egr" | "egr_vvt" => Some(0x80),
+        other => u8::from_str_radix(other, 16).ok().filter(|&b| b != 0),
+    }
+}
+
+fn parse_diagnostics(v: &Value, path: &str, p: &mut Problems) -> Option<UnitDiagnostics> {
+    let Some(dm) = object(v, path, p) else {
+        p.soften_last("ignore diagnostics");
+        return None;
+    };
+    known_keys(
+        dm,
+        &[
+            "clock",
+            "distance_signal",
+            "fuel_signal",
+            "phase_signal",
+            "faults",
+            "readiness",
+            "freeze_frames",
+            "mode06",
+        ],
+        path,
+        p,
+    );
+    let clock = dm.get("clock").and_then(|v| v.as_str()).map(String::from);
+    let distance_signal = dm
+        .get("distance_signal")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    let fuel_signal = dm
+        .get("fuel_signal")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+    let phase_signal = dm
+        .get("phase_signal")
+        .and_then(|v| v.as_str())
+        .map(String::from);
+
+    let mut faults = Vec::new();
+    if let Some(fv) = dm.get("faults") {
+        let fpath = format!("{path}.faults");
+        match fv.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    let ipath = format!("{fpath}[{i}]");
+                    let Some(fm) = object(item, &ipath, p) else {
+                        p.soften_last("drop the fault");
+                        continue;
+                    };
+                    known_keys(
+                        fm,
+                        &[
+                            "code",
+                            "before_clear",
+                            "pending_after_s",
+                            "stored_after_s",
+                            "permanent",
+                        ],
+                        &ipath,
+                        p,
+                    );
+                    let Some(code) = req_string(fm, "code", &ipath, p) else {
+                        p.soften_last("drop the fault");
+                        continue;
+                    };
+                    let before_clear = match fm.get("before_clear").and_then(|v| v.as_str()) {
+                        None | Some("none") => FaultBeforeClear::None,
+                        Some("pending") => FaultBeforeClear::Pending,
+                        Some("stored") => FaultBeforeClear::Stored,
+                        Some(other) => {
+                            p.repairable(
+                                &format!("{ipath}.before_clear"),
+                                format!("unknown before_clear state \"{other}\""),
+                                "treat as none",
+                            );
+                            FaultBeforeClear::None
+                        }
+                    };
+                    let pending_after_s = opt_number(fm, "pending_after_s", &ipath, p);
+                    let stored_after_s = opt_number(fm, "stored_after_s", &ipath, p);
+                    let permanent = opt_bool(fm, "permanent", false, &ipath, p);
+                    faults.push(DiagFault {
+                        code,
+                        before_clear,
+                        pending_after_s,
+                        stored_after_s,
+                        permanent,
+                    });
+                }
+            }
+            None => p.repairable(
+                &fpath,
+                format!("expected an array, found {}", kind(fv)),
+                "ignore faults",
+            ),
+        }
+    }
+
+    let readiness = dm.get("readiness").and_then(|rv| {
+        let rpath = format!("{path}.readiness");
+        let Some(rm) = object(rv, &rpath, p) else {
+            p.soften_last("ignore readiness");
+            return None;
+        };
+        known_keys(
+            rm,
+            &[
+                "supported",
+                "incomplete_before_clear",
+                "complete_after_s",
+                "never_complete",
+                "drive_cycle_supported",
+                "drive_cycle_incomplete_before_clear",
+            ],
+            &rpath,
+            p,
+        );
+        let sup_hex = req_string(rm, "supported", &rpath, p)?;
+        let (byte_b, supported) = match hex_bytes(&sup_hex, &format!("{rpath}.supported"), p) {
+            Some(b) if b.len() == 2 => (b[0], b[1]),
+            Some(b) if b.len() == 1 => (0x07, b[0]),
+            _ => {
+                p.repairable(
+                    &format!("{rpath}.supported"),
+                    "supported must be 1 or 2 hex bytes",
+                    "ignore readiness",
+                );
+                return None;
+            }
+        };
+        let incomplete_before_clear =
+            match rm.get("incomplete_before_clear").and_then(|v| v.as_str()) {
+                None => 0u8,
+                Some(s) => match hex_bytes(s, &format!("{rpath}.incomplete_before_clear"), p) {
+                    Some(b) if b.len() == 1 => b[0],
+                    _ => {
+                        p.repairable(
+                            &format!("{rpath}.incomplete_before_clear"),
+                            "expected 1 hex byte",
+                            "use 00",
+                        );
+                        0
+                    }
+                },
+            };
+        let mut complete_after_s = Vec::new();
+        if let Some(cv) = rm.get("complete_after_s") {
+            let cpath = format!("{rpath}.complete_after_s");
+            if let Some(cm) = object(cv, &cpath, p) {
+                for (k, tv) in cm {
+                    let Some(bit) = parse_monitor_bit(k) else {
+                        p.repairable(
+                            &format!("{cpath}.{k}"),
+                            format!("unknown readiness monitor \"{k}\""),
+                            "ignore monitor",
+                        );
+                        continue;
+                    };
+                    if let Some(sec) = number(tv, &format!("{cpath}.{k}"), p) {
+                        complete_after_s.push((bit, sec));
+                    }
+                }
+            } else {
+                p.soften_last("ignore complete_after_s");
+            }
+        }
+        let mut never_complete_mask = 0u8;
+        if let Some(nv) = rm.get("never_complete") {
+            let npath = format!("{rpath}.never_complete");
+            if let Some(arr) = nv.as_array() {
+                for (i, item) in arr.iter().enumerate() {
+                    if let Some(s) = item.as_str()
+                        && let Some(bit) = parse_monitor_bit(s)
+                    {
+                        never_complete_mask |= bit;
+                    } else {
+                        p.repairable(
+                            &format!("{npath}[{i}]"),
+                            "unknown readiness monitor",
+                            "ignore monitor",
+                        );
+                    }
+                }
+            }
+        }
+        let drive_cycle_supported = match rm
+            .get("drive_cycle_supported")
+            .and_then(|v| v.as_str())
+            .and_then(|s| hex_bytes(s, &format!("{rpath}.drive_cycle_supported"), p))
+        {
+            Some(b) if b.len() == 1 => b[0],
+            _ => supported & !never_complete_mask,
+        };
+        let drive_cycle_incomplete_before_clear = match rm
+            .get("drive_cycle_incomplete_before_clear")
+            .and_then(|v| v.as_str())
+            .and_then(|s| {
+                hex_bytes(
+                    s,
+                    &format!("{rpath}.drive_cycle_incomplete_before_clear"),
+                    p,
+                )
+            }) {
+            Some(b) if b.len() == 1 => b[0],
+            _ => incomplete_before_clear & drive_cycle_supported,
+        };
+        Some(DiagReadiness {
+            byte_b,
+            supported,
+            incomplete_before_clear,
+            complete_after_s,
+            never_complete_mask,
+            drive_cycle_supported,
+            drive_cycle_incomplete_before_clear,
+        })
+    });
+
+    let freeze_frames = dm.get("freeze_frames").and_then(|fv| {
+        let fpath = format!("{path}.freeze_frames");
+        let Some(fm) = object(fv, &fpath, p) else {
+            p.soften_last("ignore freeze_frames");
+            return None;
+        };
+        known_keys(fm, &["pids", "frames"], &fpath, p);
+        let mut pids = Vec::new();
+        if let Some(arr) = fm.get("pids").and_then(|v| v.as_array()) {
+            for (i, item) in arr.iter().enumerate() {
+                if let Some(pid) = pid_byte(item, &format!("{fpath}.pids[{i}]"), p)
+                    && !pids.contains(&pid)
+                {
+                    pids.push(pid);
+                }
+            }
+        }
+        let parse_set = |obj: &Map<String, Value>, spath: &str, p: &mut Problems| {
+            let mut set = BTreeMap::new();
+            if let Some(sv) = obj.get("set")
+                && let Some(sm) = object(sv, spath, p)
+            {
+                for (k, nv) in sm {
+                    if let Some(val) = number(nv, &format!("{spath}.{k}"), p) {
+                        set.insert(k.clone(), val);
+                    }
+                }
+            }
+            set
+        };
+        let mut frames = Vec::new();
+        if let Some(arr) = fm.get("frames").and_then(|v| v.as_array()) {
+            for (i, item) in arr.iter().enumerate() {
+                let ipath = format!("{fpath}.frames[{i}]");
+                let Some(frm) = object(item, &ipath, p) else {
+                    p.soften_last("drop frame");
+                    continue;
+                };
+                known_keys(frm, &["frame", "before_clear", "after_clear"], &ipath, p);
+                let frame = match frm.get("frame").and_then(|v| v.as_u64()) {
+                    Some(n) if n <= 255 => n as u8,
+                    _ => {
+                        p.repairable(
+                            &format!("{ipath}.frame"),
+                            "frame must be 0..=255",
+                            "drop frame",
+                        );
+                        continue;
+                    }
+                };
+                let before_clear = frm.get("before_clear").and_then(|bv| {
+                    let bpath = format!("{ipath}.before_clear");
+                    let bm = object(bv, &bpath, p)?;
+                    known_keys(bm, &["at_run_s", "code", "set"], &bpath, p);
+                    let at_run_s = opt_number(bm, "at_run_s", &bpath, p)?;
+                    let code = req_string(bm, "code", &bpath, p)?;
+                    let set = parse_set(bm, &format!("{bpath}.set"), p);
+                    Some(FreezeSnapshot {
+                        at_run_s,
+                        code,
+                        set,
+                    })
+                });
+                let after_clear = frm.get("after_clear").and_then(|av| {
+                    let apath = format!("{ipath}.after_clear");
+                    let am = object(av, &apath, p)?;
+                    known_keys(am, &["when_fault", "after_s", "code", "set"], &apath, p);
+                    let when_fault = am
+                        .get("when_fault")
+                        .and_then(|v| v.as_str())
+                        .unwrap_or("")
+                        .to_string();
+                    let after_s = opt_number(am, "after_s", &apath, p);
+                    let code = req_string(am, "code", &apath, p)?;
+                    let set = parse_set(am, &format!("{apath}.set"), p);
+                    Some(FreezeAfterClear {
+                        when_fault,
+                        after_s,
+                        code,
+                        set,
+                    })
+                });
+                frames.push(FreezeFrameSpec {
+                    frame,
+                    before_clear,
+                    after_clear,
+                });
+            }
+        }
+        Some(FreezeFrames { pids, frames })
+    });
+
+    let mut mode06 = Vec::new();
+    if let Some(m6v) = dm.get("mode06") {
+        let m6path = format!("{path}.mode06");
+        if let Some(arr) = m6v.as_array() {
+            for (i, item) in arr.iter().enumerate() {
+                let ipath = format!("{m6path}[{i}]");
+                let Some(mm) = object(item, &ipath, p) else {
+                    p.soften_last("drop mode06 entry");
+                    continue;
+                };
+                known_keys(mm, &["mid", "monitor", "records"], &ipath, p);
+                let Some(mid_v) = mm.get("mid") else {
+                    p.repairable(&ipath, "mode06 entry needs mid", "drop mode06 entry");
+                    continue;
+                };
+                let Some(mid) = pid_byte(mid_v, &format!("{ipath}.mid"), p) else {
+                    continue;
+                };
+                let monitor_bit = match mm.get("monitor").and_then(|v| v.as_str()) {
+                    None => None,
+                    Some(s) => match parse_monitor_bit(s) {
+                        Some(b) => Some(b),
+                        None => {
+                            p.repairable(
+                                &format!("{ipath}.monitor"),
+                                format!("unknown readiness monitor \"{s}\""),
+                                "treat as always complete",
+                            );
+                            None
+                        }
+                    },
+                };
+                let mut records = Vec::new();
+                if let Some(rarr) = mm.get("records").and_then(|v| v.as_array()) {
+                    for (ri, ritem) in rarr.iter().enumerate() {
+                        let rpath = format!("{ipath}.records[{ri}]");
+                        let Some(rm) = object(ritem, &rpath, p) else {
+                            p.soften_last("drop record");
+                            continue;
+                        };
+                        known_keys(rm, &["tid", "uas", "value", "min", "max"], &rpath, p);
+                        let Some(tid) = rm
+                            .get("tid")
+                            .and_then(|v| pid_byte(v, &format!("{rpath}.tid"), p))
+                        else {
+                            continue;
+                        };
+                        let Some(uas) = rm
+                            .get("uas")
+                            .and_then(|v| pid_byte(v, &format!("{rpath}.uas"), p))
+                        else {
+                            continue;
+                        };
+                        let value = match rm.get("value") {
+                            Some(Value::Number(n)) => match n.as_u64() {
+                                Some(u) if u <= 0xFFFF => Mode06Value::Const(u as u16),
+                                _ => {
+                                    p.repairable(
+                                        &format!("{rpath}.value"),
+                                        "value must be 0..=65535",
+                                        "use 0",
+                                    );
+                                    Mode06Value::Const(0)
+                                }
+                            },
+                            Some(Value::String(s)) => Mode06Value::Signal(s.clone()),
+                            Some(Value::Array(a)) => {
+                                let names: Vec<String> = a
+                                    .iter()
+                                    .filter_map(|x| x.as_str().map(String::from))
+                                    .collect();
+                                Mode06Value::Sum(names)
+                            }
+                            _ => {
+                                p.repairable(
+                                    &format!("{rpath}.value"),
+                                    "value must be a number, signal name, or array of signal names",
+                                    "use 0",
+                                );
+                                Mode06Value::Const(0)
+                            }
+                        };
+                        let min = rm
+                            .get("min")
+                            .and_then(|v| v.as_u64())
+                            .map(|n| n.min(0xFFFF) as u16)
+                            .unwrap_or(0);
+                        let max = rm
+                            .get("max")
+                            .and_then(|v| v.as_u64())
+                            .map(|n| n.min(0xFFFF) as u16)
+                            .unwrap_or(0xFFFF);
+                        records.push(Mode06Record {
+                            tid,
+                            uas,
+                            value,
+                            min,
+                            max,
+                        });
+                    }
+                }
+                mode06.push(Mode06Mid {
+                    mid,
+                    monitor_bit,
+                    records,
+                });
+            }
+        }
+    }
+
+    Some(UnitDiagnostics {
+        clock,
+        distance_signal,
+        fuel_signal,
+        phase_signal,
+        faults,
+        readiness,
+        freeze_frames,
+        mode06,
     })
 }
 
@@ -3374,8 +3887,48 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                 collect_reply_refs(&item.reply, &mut refs);
             }
         }
+        if let Some(diag) = &unit.diagnostics {
+            for opt in [
+                &diag.clock,
+                &diag.distance_signal,
+                &diag.fuel_signal,
+                &diag.phase_signal,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                refs.push(opt.clone());
+            }
+            for mid in &diag.mode06 {
+                for rec in &mid.records {
+                    match &rec.value {
+                        Mode06Value::Const(_) => {}
+                        Mode06Value::Signal(s) => refs.push(s.clone()),
+                        Mode06Value::Sum(list) => refs.extend(list.iter().cloned()),
+                    }
+                }
+            }
+        }
         for rule in &unit.requests {
             collect_reply_refs(&rule.reply, &mut refs);
+        }
+    }
+    for (name, signal) in &signals {
+        let diag_unit = match signal {
+            Signal::Diag { unit, .. } => Some(unit.as_str()),
+            Signal::Chain { base, .. } => match base.as_ref() {
+                Signal::Diag { unit, .. } => Some(unit.as_str()),
+                _ => None,
+            },
+            _ => None,
+        };
+        if let Some(u) = diag_unit
+            && !units.iter().any(|unit| unit.name == u)
+        {
+            p.fatal(
+                &format!("signals.{name}"),
+                format!("diag signal references unknown unit \"{u}\""),
+            );
         }
     }
     for name in refs {

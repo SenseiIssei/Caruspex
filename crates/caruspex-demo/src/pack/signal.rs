@@ -5,7 +5,15 @@ use std::collections::BTreeMap;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::FuelScheduleRuntime;
-use crate::sim::{FUEL_START, Phase, TANK_LITRES, simulate};
+use crate::sim::{CRANK_SECONDS, FUEL_START, Phase, TANK_LITRES, simulate, warm_up_run_time};
+
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct DiagClearState {
+    pub cleared: bool,
+    pub clear_clock: f64,
+    pub clear_distance: f64,
+    pub clear_fuel: f64,
+}
 
 pub(super) struct SignalCtx<'a> {
     pub t: f64,
@@ -17,6 +25,8 @@ pub(super) struct SignalCtx<'a> {
     /// How often each sequence signal was read, by signal name.
     pub signal_sequences: &'a std::cell::RefCell<BTreeMap<String, usize>>,
     pub schedule: Option<&'a std::cell::RefCell<FuelScheduleRuntime>>,
+    pub units: &'a [Unit],
+    pub diag_clear: &'a [DiagClearState],
 }
 
 fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
@@ -115,6 +125,150 @@ fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
         "torque_demand" => s.torque_demand,
         "torque_actual" => s.torque_actual,
         _ => 0.0,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn eval_diag(
+    unit_name: &str,
+    metric: DiagMetric,
+    before_clear_offset: f64,
+    warmup_s: Option<f64>,
+    rate: f64,
+    divisor: f64,
+    max: Option<f64>,
+    ctx: &SignalCtx,
+    depth: usize,
+) -> f64 {
+    let Some(idx) = ctx.units.iter().position(|u| u.name == unit_name) else {
+        return 0.0;
+    };
+    let Some(diag) = ctx.units[idx].diagnostics.as_ref() else {
+        return 0.0;
+    };
+    let clear = ctx.diag_clear.get(idx).copied().unwrap_or_default();
+    let clock_now = match &diag.clock {
+        Some(sig) => eval_named(sig, ctx, depth),
+        None => ctx.t,
+    };
+    let run_since_clear = if clear.cleared {
+        (clock_now - clear.clear_clock).max(0.0)
+    } else {
+        1e18
+    };
+    let first_stored_after = diag
+        .faults
+        .iter()
+        .filter_map(|f| f.stored_after_s)
+        .reduce(f64::min);
+    let mil_before_clear = diag
+        .faults
+        .iter()
+        .any(|f| f.before_clear == FaultBeforeClear::Stored);
+
+    match metric {
+        DiagMetric::TimeSinceClear => {
+            if clear.cleared {
+                run_since_clear
+            } else {
+                before_clear_offset + clock_now
+            }
+        }
+        DiagMetric::TimeMilOn => {
+            if !clear.cleared {
+                if mil_before_clear {
+                    before_clear_offset + clock_now
+                } else {
+                    0.0
+                }
+            } else if let Some(at) = first_stored_after
+                && run_since_clear >= at
+            {
+                run_since_clear - at
+            } else {
+                0.0
+            }
+        }
+        DiagMetric::DistanceSinceClear => {
+            let dist_now = match &diag.distance_signal {
+                Some(sig) => eval_named(sig, ctx, depth),
+                None => 0.0,
+            };
+            if clear.cleared {
+                (dist_now - clear.clear_distance).max(0.0)
+            } else {
+                before_clear_offset + dist_now
+            }
+        }
+        DiagMetric::DistanceMilOn => {
+            let dist_now = match &diag.distance_signal {
+                Some(sig) => eval_named(sig, ctx, depth),
+                None => 0.0,
+            };
+            if !clear.cleared {
+                if mil_before_clear {
+                    before_clear_offset + dist_now
+                } else {
+                    0.0
+                }
+            } else if let Some(at) = first_stored_after
+                && run_since_clear >= at
+            {
+                let t_on = ctx.engine_start + CRANK_SECONDS + clear.clear_clock + at;
+                let on_ctx = SignalCtx { t: t_on, ..*ctx };
+                let dist_on = match &diag.distance_signal {
+                    Some(sig) => eval_named(sig, &on_ctx, depth),
+                    None => 0.0,
+                };
+                (dist_now - dist_on).max(0.0)
+            } else {
+                0.0
+            }
+        }
+        DiagMetric::FuelSinceClear => {
+            let fuel_now = match &diag.fuel_signal {
+                Some(sig) => eval_named(sig, ctx, depth),
+                None => 0.0,
+            };
+            if clear.cleared {
+                (fuel_now - clear.clear_fuel).max(0.0)
+            } else {
+                before_clear_offset + fuel_now
+            }
+        }
+        DiagMetric::WarmupsSinceClear => {
+            let warm_at = warmup_s.unwrap_or_else(warm_up_run_time);
+            let warmed_now = clock_now >= warm_at;
+            let mut count = if clear.cleared {
+                0.0
+            } else {
+                before_clear_offset
+            };
+            if warmed_now && (!clear.cleared || clear.clear_clock < warm_at) {
+                count += 1.0;
+            }
+            count
+        }
+        DiagMetric::CycleRun => clock_now.min(run_since_clear),
+        DiagMetric::MisfireCurrent => {
+            let cycle_run = clock_now.min(run_since_clear);
+            let v = ((cycle_run * rate) / divisor).floor();
+            match max {
+                Some(m) => v.min(m),
+                None => v,
+            }
+        }
+        DiagMetric::MisfireAverage => {
+            if !clear.cleared {
+                before_clear_offset
+            } else {
+                let v = ((run_since_clear * rate) / divisor).floor();
+                match max {
+                    Some(m) => v.min(m),
+                    None => v,
+                }
+            }
+        }
     }
 }
 
@@ -306,18 +460,28 @@ pub(super) fn eval_signal(
         Signal::Hold { signal, seconds } => {
             let period = if *seconds <= 0.0 { 1.0 } else { *seconds };
             let held_t = (ctx.t / period).floor() * period;
-            let held = SignalCtx {
-                t: held_t,
-                request_count: ctx.request_count,
-                seed: ctx.seed,
-                engine_start: ctx.engine_start,
-                overrides: ctx.overrides,
-                signals: ctx.signals,
-                signal_sequences: ctx.signal_sequences,
-                schedule: ctx.schedule,
-            };
+            let held = SignalCtx { t: held_t, ..*ctx };
             eval_named(signal, &held, depth)
         }
+        Signal::Diag {
+            unit,
+            metric,
+            before_clear_offset,
+            warmup_s,
+            rate,
+            divisor,
+            max,
+        } => eval_diag(
+            unit,
+            *metric,
+            *before_clear_offset,
+            *warmup_s,
+            *rate,
+            *divisor,
+            *max,
+            ctx,
+            depth,
+        ),
         Signal::Chain {
             base,
             then,
@@ -544,6 +708,8 @@ mod tests {
                 signals: &pack.signals,
                 signal_sequences: &sequences,
                 schedule: None,
+                units: &pack.units,
+                diag_clear: &[],
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
         }

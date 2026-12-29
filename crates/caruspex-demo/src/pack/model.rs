@@ -229,6 +229,118 @@ pub struct Mode09Item {
     pub reply: Reply,
 }
 
+/// Fault state before the first diagnostic clear.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub enum FaultBeforeClear {
+    #[default]
+    None,
+    Pending,
+    Stored,
+}
+
+/// One fault in a unit's diagnostic lifecycle.
+#[derive(Clone, Debug)]
+pub struct DiagFault {
+    pub code: String,
+    pub before_clear: FaultBeforeClear,
+    pub pending_after_s: Option<f64>,
+    pub stored_after_s: Option<f64>,
+    pub permanent: bool,
+}
+
+/// Readiness monitor completion rules for Mode 01 PIDs `01` and `41`.
+#[derive(Clone, Debug)]
+pub struct DiagReadiness {
+    pub byte_b: u8,
+    pub supported: u8,
+    pub incomplete_before_clear: u8,
+    /// (bit mask, seconds of diagnostic clock since clear to complete).
+    pub complete_after_s: Vec<(u8, f64)>,
+    pub never_complete_mask: u8,
+    pub drive_cycle_supported: u8,
+    pub drive_cycle_incomplete_before_clear: u8,
+}
+
+/// Frozen snapshot taken at a fixed clock offset before the first clear.
+#[derive(Clone, Debug)]
+pub struct FreezeSnapshot {
+    pub at_run_s: f64,
+    pub code: String,
+    pub set: BTreeMap<String, f64>,
+}
+
+/// Frozen snapshot triggered by a returning fault after a clear.
+#[derive(Clone, Debug)]
+pub struct FreezeAfterClear {
+    pub when_fault: String,
+    pub after_s: Option<f64>,
+    pub code: String,
+    pub set: BTreeMap<String, f64>,
+}
+
+#[derive(Clone, Debug)]
+pub struct FreezeFrameSpec {
+    pub frame: u8,
+    pub before_clear: Option<FreezeSnapshot>,
+    pub after_clear: Option<FreezeAfterClear>,
+}
+
+#[derive(Clone, Debug)]
+pub struct FreezeFrames {
+    pub pids: Vec<u8>,
+    pub frames: Vec<FreezeFrameSpec>,
+}
+
+#[derive(Clone, Debug)]
+pub enum Mode06Value {
+    Const(u16),
+    Signal(String),
+    Sum(Vec<String>),
+}
+
+#[derive(Clone, Debug)]
+pub struct Mode06Record {
+    pub tid: u8,
+    pub uas: u8,
+    pub value: Mode06Value,
+    pub min: u16,
+    pub max: u16,
+}
+
+#[derive(Clone, Debug)]
+pub struct Mode06Mid {
+    pub mid: u8,
+    /// Readiness monitor bit mask that must be complete; `None` is always complete.
+    pub monitor_bit: Option<u8>,
+    pub records: Vec<Mode06Record>,
+}
+
+/// Per-unit diagnostic lifecycle (faults, readiness, freeze frames, Mode 06).
+#[derive(Clone, Debug)]
+pub struct UnitDiagnostics {
+    pub clock: Option<String>,
+    pub distance_signal: Option<String>,
+    pub fuel_signal: Option<String>,
+    pub phase_signal: Option<String>,
+    pub faults: Vec<DiagFault>,
+    pub readiness: Option<DiagReadiness>,
+    pub freeze_frames: Option<FreezeFrames>,
+    pub mode06: Vec<Mode06Mid>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DiagMetric {
+    TimeSinceClear,
+    TimeMilOn,
+    DistanceSinceClear,
+    DistanceMilOn,
+    FuelSinceClear,
+    WarmupsSinceClear,
+    CycleRun,
+    MisfireCurrent,
+    MisfireAverage,
+}
+
 #[derive(Clone, Debug)]
 pub struct Unit {
     pub name: String,
@@ -238,6 +350,8 @@ pub struct Unit {
     pub mode01: Mode01,
     /// Per-unit Mode 09 table. `None` keeps the pack-level `vin` fallback.
     pub mode09: Option<BTreeMap<u8, Mode09Item>>,
+    /// Per-unit diagnostic lifecycle state machine.
+    pub diagnostics: Option<UnitDiagnostics>,
     pub requests: Vec<RequestRule>,
     pub dtcs: Dtcs,
     pub collision: Option<Collision>,
@@ -281,6 +395,15 @@ pub enum Signal {
     Hold {
         signal: String,
         seconds: f64,
+    },
+    Diag {
+        unit: String,
+        metric: DiagMetric,
+        before_clear_offset: f64,
+        warmup_s: Option<f64>,
+        rate: f64,
+        divisor: f64,
+        max: Option<f64>,
     },
     /// A base signal followed by modifiers.
     Chain {

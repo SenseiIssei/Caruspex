@@ -71,6 +71,12 @@ pack that answers like the recorded car.
   fuel trims, O2 sensors, torque, and `truck.*` fields), or be a ramp, a curve, steps, a sequence or noise. A `sequence` moves on
   each time it is read; with `repeat` false it stays at its last value. `battery_volts` accepts either a fixed number or
   `{ "signal": "<name>", "offset": <number> }` so `ATRV` follows cranking and charging.
+- **Per-unit diagnostics (`diagnostics`)**: each unit can define a diagnostic lifecycle over a chosen `clock` signal:
+  `faults` (pre-clear state, post-clear pending/stored return times, `permanent`), `readiness` (supported mask, pre-clear incomplete
+  mask, per-monitor completion times, `never_complete`, generating `[0101]` and `[0141]`), `freeze_frames` (Mode 02 snapshots
+  reusing the unit's Mode 01 encodings with optional signal overrides), and `mode06` monitor records tied to readiness. Clear-relative
+  counters (`time_since_clear`, `time_mil_on`, `distance_since_clear`, `distance_mil_on`, `fuel_since_clear`,
+  `warmups_since_clear`, `misfire_current`, `misfire_average`) are readable through `{ "diag": { "unit": "...", "metric": "..." } }` signals.
 - **Per-unit Mode 09 (`mode09`)**: each unit can define a `mode09` map from hex info type (such as `02`, `04`, `06`, `08`, `0A`, `17`)
   to an object with an optional `count` byte plus either `text` (with optional `pad` byte width and `pad_byte`) or any standard
   reply (`bytes`, `fields`, `signal` + `encode`, `sequence`). Support masks (`0900`, `0920`, ...) are generated automatically.

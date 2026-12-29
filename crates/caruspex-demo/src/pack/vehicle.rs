@@ -6,8 +6,9 @@ use std::sync::Arc;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
-use super::signal::{SignalCtx, encode_fields, encode_value, eval_named};
-use crate::codec::{put_dtc, support_mask};
+use super::signal::{DiagClearState, SignalCtx, encode_fields, encode_value, eval_named};
+use crate::codec::{put_dtc, range_reachable, support_mask};
+use crate::sim::CRANK_SECONDS;
 
 #[derive(Clone, Debug)]
 pub enum Source {
@@ -65,6 +66,7 @@ pub struct PackRuntime {
     pub seed: u64,
     pub request_count: u64,
     units: Vec<UnitState>,
+    diag_clear: Vec<DiagClearState>,
     events: Vec<EventState>,
     overrides: BTreeMap<String, f64>,
     sequences: BTreeMap<String, usize>,
@@ -111,11 +113,13 @@ impl PackRuntime {
         let schedule = pack.fuel_schedule.as_ref().map(|cfg| {
             std::cell::RefCell::new(FuelScheduleRuntime::new(cfg.clone(), seed, &pack.id))
         });
+        let diag_clear = vec![DiagClearState::default(); pack.units.len()];
         PackRuntime {
             pack,
             seed,
             request_count: 0,
             units,
+            diag_clear,
             events,
             overrides: BTreeMap::new(),
             sequences: BTreeMap::new(),
@@ -155,7 +159,111 @@ impl PackRuntime {
             signals: &self.pack.signals,
             signal_sequences: &self.signal_sequences,
             schedule: self.schedule.as_ref(),
+            units: &self.pack.units,
+            diag_clear: &self.diag_clear,
         }
+    }
+
+    fn diag_clock_at(&self, diag: &UnitDiagnostics, t: f64) -> f64 {
+        match &diag.clock {
+            Some(sig) => self.signal(sig, t),
+            None => t,
+        }
+    }
+
+    fn diag_run_since_clear(&self, index: usize, diag: &UnitDiagnostics, t: f64) -> f64 {
+        let st = self.diag_clear[index];
+        if !st.cleared {
+            return 1e18;
+        }
+        (self.diag_clock_at(diag, t) - st.clear_clock).max(0.0)
+    }
+
+    pub(crate) fn clear_unit(&mut self, index: usize, t: f64) {
+        self.units[index].stored.clear();
+        self.units[index].pending.clear();
+        if let Some(diag) = self.pack.units[index].diagnostics.clone() {
+            let clear_clock = self.diag_clock_at(&diag, t);
+            let clear_distance = match &diag.distance_signal {
+                Some(sig) => self.signal(sig, t),
+                None => 0.0,
+            };
+            let clear_fuel = match &diag.fuel_signal {
+                Some(sig) => self.signal(sig, t),
+                None => 0.0,
+            };
+            self.diag_clear[index] = DiagClearState {
+                cleared: true,
+                clear_clock,
+                clear_distance,
+                clear_fuel,
+            };
+        }
+    }
+
+    pub(crate) fn unit_stored_codes(&self, index: usize, t: f64) -> Vec<String> {
+        let mut codes = Vec::new();
+        if let Some(diag) = &self.pack.units[index].diagnostics {
+            let cleared = self.diag_clear[index].cleared;
+            let r = self.diag_run_since_clear(index, diag, t);
+            for f in &diag.faults {
+                let active = if !cleared {
+                    f.before_clear == FaultBeforeClear::Stored
+                } else {
+                    f.stored_after_s.is_some_and(|at| r >= at)
+                };
+                if active && !codes.contains(&f.code) {
+                    codes.push(f.code.clone());
+                }
+            }
+        }
+        for c in &self.units[index].stored {
+            if !codes.contains(c) {
+                codes.push(c.clone());
+            }
+        }
+        codes
+    }
+
+    pub(crate) fn unit_pending_codes(&self, index: usize, t: f64) -> Vec<String> {
+        let mut codes = Vec::new();
+        if let Some(diag) = &self.pack.units[index].diagnostics {
+            let cleared = self.diag_clear[index].cleared;
+            let r = self.diag_run_since_clear(index, diag, t);
+            for f in &diag.faults {
+                let active = if !cleared {
+                    f.before_clear == FaultBeforeClear::Pending
+                } else {
+                    f.pending_after_s.is_some_and(|at| r >= at)
+                };
+                if active && !codes.contains(&f.code) {
+                    codes.push(f.code.clone());
+                }
+            }
+        }
+        for c in &self.units[index].pending {
+            if !codes.contains(c) {
+                codes.push(c.clone());
+            }
+        }
+        codes
+    }
+
+    pub(crate) fn unit_permanent_codes(&self, index: usize) -> Vec<String> {
+        let mut codes = Vec::new();
+        if let Some(diag) = &self.pack.units[index].diagnostics {
+            for f in &diag.faults {
+                if f.permanent && !codes.contains(&f.code) {
+                    codes.push(f.code.clone());
+                }
+            }
+        }
+        for c in &self.units[index].permanent {
+            if !codes.contains(c) {
+                codes.push(c.clone());
+            }
+        }
+        codes
     }
 
     pub(crate) fn battery_volts(&self, t: f64) -> f64 {
@@ -341,6 +449,42 @@ impl PackRuntime {
     /// lines. Raw lines come out of a sequence the same way as from a
     /// top-level rule. None means no answer (NO DATA).
     fn render_reply(&mut self, reply: &Reply, key: &str, t: f64) -> Option<Rendered> {
+        self.render_reply_with_overrides(reply, key, t, None)
+    }
+
+    fn render_reply_with_overrides(
+        &mut self,
+        reply: &Reply,
+        key: &str,
+        t: f64,
+        extra: Option<&BTreeMap<String, f64>>,
+    ) -> Option<Rendered> {
+        let eval_at = |this: &Self, name: &str| -> f64 {
+            if let Some(ov) = extra {
+                if let Some(&v) = ov.get(name) {
+                    return v;
+                }
+                let mut merged = this.overrides.clone();
+                for (k, &v) in ov {
+                    merged.insert(k.clone(), v);
+                }
+                let ctx = SignalCtx {
+                    t,
+                    request_count: this.request_count,
+                    seed: this.seed,
+                    engine_start: this.engine_start,
+                    overrides: &merged,
+                    signals: &this.pack.signals,
+                    signal_sequences: &this.signal_sequences,
+                    schedule: this.schedule.as_ref(),
+                    units: &this.pack.units,
+                    diag_clear: &this.diag_clear,
+                };
+                eval_named(name, &ctx, 0)
+            } else {
+                this.signal(name, t)
+            }
+        };
         match reply {
             Reply::Bytes(b) | Reply::Negative(b) => Some(Rendered::Payload(b.clone())),
             Reply::NoData | Reply::None => None,
@@ -356,20 +500,20 @@ impl PackRuntime {
                 signal,
                 encode,
             } => {
-                let value = self.signal(signal, t);
+                let value = eval_at(self, signal);
                 let mut out = prefix.clone();
                 out.extend(encode_value(value, *encode));
                 Some(Rendered::Payload(out))
             }
             Reply::Fields { prefix, fields } => {
                 let mut out = prefix.clone();
-                out.extend(encode_fields(fields, |name| self.signal(name, t)));
+                out.extend(encode_fields(fields, |name| eval_at(self, name)));
                 Some(Rendered::Payload(out))
             }
             Reply::Sequence { replies, repeat } => {
                 let index = self.next_sequence(key, replies.len(), *repeat)?;
                 let chosen = replies[index].clone();
-                self.render_reply(&chosen, &format!("{key}/{index}"), t)
+                self.render_reply_with_overrides(&chosen, &format!("{key}/{index}"), t, extra)
             }
         }
     }
@@ -536,26 +680,24 @@ impl PackRuntime {
     ) -> Option<Vec<u8>> {
         match data[0] {
             0x01 => self.mode01(index, unit, data, t),
-            0x03 => Some(code_list(
-                0x43,
-                &self.units[index].stored,
-                !self.pack.protocol().is_legacy(),
-            )),
-            0x07 => Some(code_list(
-                0x47,
-                &self.units[index].pending,
-                !self.pack.protocol().is_legacy(),
-            )),
-            0x0A => Some(code_list(
-                0x4A,
-                &self.units[index].permanent,
-                !self.pack.protocol().is_legacy(),
-            )),
+            0x02 => self.mode02(index, unit, data, t),
+            0x03 => {
+                let codes = self.unit_stored_codes(index, t);
+                Some(code_list(0x43, &codes, !self.pack.protocol().is_legacy()))
+            }
+            0x07 => {
+                let codes = self.unit_pending_codes(index, t);
+                Some(code_list(0x47, &codes, !self.pack.protocol().is_legacy()))
+            }
+            0x0A => {
+                let codes = self.unit_permanent_codes(index);
+                Some(code_list(0x4A, &codes, !self.pack.protocol().is_legacy()))
+            }
             0x04 => {
-                self.units[index].stored.clear();
-                self.units[index].pending.clear();
+                self.clear_unit(index, t);
                 Some(vec![0x44])
             }
+            0x06 => self.mode06(index, unit, data, t),
             0x09 => self.mode09(unit, data, t),
             _ => {
                 if physical {
@@ -565,6 +707,146 @@ impl PackRuntime {
                 }
             }
         }
+    }
+
+    fn mode02(&mut self, index: usize, unit: &Unit, data: &[u8], t: f64) -> Option<Vec<u8>> {
+        if data.len() < 2 {
+            return None;
+        }
+        let diag = unit.diagnostics.as_ref()?;
+        let ff = diag.freeze_frames.as_ref()?;
+        let pid = data[1];
+        let frame = if data.len() > 2 { data[2] } else { 0 };
+        let spec = ff.frames.iter().find(|f| f.frame == frame)?;
+
+        let cleared = self.diag_clear[index].cleared;
+        let active: Option<(f64, String, BTreeMap<String, f64>)> = if !cleared {
+            spec.before_clear.as_ref().map(|b| {
+                (
+                    self.engine_start + CRANK_SECONDS + b.at_run_s,
+                    b.code.clone(),
+                    b.set.clone(),
+                )
+            })
+        } else if let Some(after) = &spec.after_clear {
+            let trigger_s = after.after_s.or_else(|| {
+                diag.faults
+                    .iter()
+                    .find(|f| f.code == after.when_fault)
+                    .and_then(|f| f.pending_after_s.or(f.stored_after_s))
+            });
+            let r = self.diag_run_since_clear(index, diag, t);
+            trigger_s.filter(|&at| r >= at).map(|at| {
+                (
+                    self.engine_start + CRANK_SECONDS + self.diag_clear[index].clear_clock + at,
+                    after.code.clone(),
+                    after.set.clone(),
+                )
+            })
+        } else {
+            None
+        };
+
+        let mut out = vec![0x42, pid, frame];
+        let Some((t_frozen, code, overrides)) = active else {
+            if pid == 0x02 {
+                out.extend_from_slice(&[0x00, 0x00]);
+                return Some(out);
+            }
+            return None;
+        };
+        if pid.is_multiple_of(0x20) {
+            let ids: Vec<i32> = ff.pids.iter().map(|&p| p as i32).collect();
+            if !range_reachable(&ids, pid as i32) {
+                return None;
+            }
+            out.extend_from_slice(&support_mask(&ids, pid as i32));
+            return Some(out);
+        }
+        if !ff.pids.contains(&pid) {
+            return None;
+        }
+        if pid == 0x02 {
+            put_dtc(&mut out, &code);
+            return Some(out);
+        }
+        let reply = unit.mode01.values.get(&pid)?.clone();
+        let key = format!("{}:02:{frame:02X}:{pid:02X}", unit.name);
+        let extra = if overrides.is_empty() {
+            None
+        } else {
+            Some(&overrides)
+        };
+        let Rendered::Payload(body) =
+            self.render_reply_with_overrides(&reply, &key, t_frozen, extra)?
+        else {
+            return None;
+        };
+        out.extend(body);
+        Some(out)
+    }
+
+    fn mode06(&self, index: usize, unit: &Unit, data: &[u8], t: f64) -> Option<Vec<u8>> {
+        if data.len() != 2 {
+            return None;
+        }
+        let diag = unit.diagnostics.as_ref()?;
+        if diag.mode06.is_empty() {
+            return None;
+        }
+        let mid = data[1];
+        let mids: Vec<i32> = diag.mode06.iter().map(|m| m.mid as i32).collect();
+        if mid.is_multiple_of(0x20) {
+            if !range_reachable(&mids, mid as i32) {
+                return None;
+            }
+            let mut out = vec![0x46, mid];
+            out.extend_from_slice(&support_mask(&mids, mid as i32));
+            return Some(out);
+        }
+        let entry = diag.mode06.iter().find(|m| m.mid == mid)?;
+        let done = match (entry.monitor_bit, &diag.readiness) {
+            (None, _) => true,
+            (Some(bit), Some(rd)) => {
+                if (rd.never_complete_mask & bit) != 0 {
+                    false
+                } else if !self.diag_clear[index].cleared {
+                    true
+                } else {
+                    let r = self.diag_run_since_clear(index, diag, t);
+                    rd.complete_after_s
+                        .iter()
+                        .find(|&&(b, _)| b == bit)
+                        .is_none_or(|&(_, at)| r >= at)
+                }
+            }
+            (Some(_), None) => true,
+        };
+        let mut out = vec![0x46];
+        for rec in &entry.records {
+            out.push(mid);
+            out.push(rec.tid);
+            out.push(rec.uas);
+            let (val, min, max) = if done {
+                let raw = match &rec.value {
+                    Mode06Value::Const(v) => *v,
+                    Mode06Value::Signal(s) => self.signal(s, t).clamp(0.0, 65535.0).round() as u16,
+                    Mode06Value::Sum(list) => list
+                        .iter()
+                        .map(|s| self.signal(s, t).max(0.0))
+                        .sum::<f64>()
+                        .clamp(0.0, 65535.0)
+                        .round() as u16,
+                };
+                (raw, rec.min, rec.max)
+            } else {
+                (0, 0, 0)
+            };
+            out.extend_from_slice(&val.to_be_bytes());
+            out.extend_from_slice(&min.to_be_bytes());
+            out.extend_from_slice(&max.to_be_bytes());
+        }
+        Some(out)
     }
 
     fn mode09(&mut self, unit: &Unit, data: &[u8], t: f64) -> Option<Vec<u8>> {
@@ -664,10 +946,69 @@ impl PackRuntime {
         if !unit.mode01.supported.contains(&pid) || unit.mode01.no_data.contains(&pid) {
             return None;
         }
-        if pid == 0x01 && !unit.mode01.values.contains_key(&pid) {
-            let stored = &self.units[index].stored;
-            let mil = if stored.is_empty() { 0 } else { 0x80 };
-            return Some(vec![0x01, mil | stored.len() as u8, 0x07, 0xE5, 0x00]);
+        if (pid == 0x01 || pid == 0x41) && !unit.mode01.values.contains_key(&pid) {
+            if let Some(diag) = &unit.diagnostics
+                && let Some(rd) = &diag.readiness
+            {
+                let cleared = self.diag_clear[index].cleared;
+                let incomplete_at = |elapsed: f64| -> u8 {
+                    let mut d = rd.never_complete_mask;
+                    for &(bit, threshold) in &rd.complete_after_s {
+                        if elapsed < threshold {
+                            d |= bit;
+                        }
+                    }
+                    d
+                };
+                if pid == 0x01 {
+                    let stored = self.unit_stored_codes(index, t);
+                    let mil = if stored.is_empty() { 0 } else { 0x80 };
+                    let d = if !cleared {
+                        rd.incomplete_before_clear
+                    } else {
+                        incomplete_at(self.diag_run_since_clear(index, diag, t))
+                    };
+                    return Some(vec![
+                        0x01,
+                        mil | (stored.len().min(0x7F) as u8),
+                        rd.byte_b,
+                        rd.supported,
+                        d,
+                    ]);
+                } else {
+                    let run = self.diag_clock_at(diag, t);
+                    let phase_off_or_crank = match &diag.phase_signal {
+                        Some(sig) => self.signal(sig, t) < 1.5,
+                        None => run <= 0.0,
+                    };
+                    let mut d = if phase_off_or_crank {
+                        rd.drive_cycle_supported
+                    } else {
+                        incomplete_at(run)
+                    };
+                    if !cleared {
+                        d |= rd.drive_cycle_incomplete_before_clear;
+                    }
+                    return Some(vec![
+                        0x41,
+                        0x00,
+                        rd.byte_b,
+                        rd.drive_cycle_supported,
+                        d & rd.drive_cycle_supported,
+                    ]);
+                }
+            }
+            if pid == 0x01 {
+                let stored = self.unit_stored_codes(index, t);
+                let mil = if stored.is_empty() { 0 } else { 0x80 };
+                return Some(vec![
+                    0x01,
+                    mil | (stored.len().min(0x7F) as u8),
+                    0x07,
+                    0xE5,
+                    0x00,
+                ]);
+            }
         }
         let reply = unit.mode01.values.get(&pid)?.clone();
         let key = format!("{}:01:{pid:02X}", unit.name);
