@@ -562,3 +562,49 @@ mod tests {
         assert!(parse_args(&["--demo-clock", "--demo-vehicle", "does-not-exist"]).is_err());
     }
 }
+
+#[cfg(test)]
+mod replay_startup_tests {
+    use super::*;
+
+    fn parse_args(args: &[&str]) -> Result<Cli, String> {
+        crate::cli::parse(args.iter().map(|s| s.to_string()))
+    }
+
+    fn fixture() -> String {
+        concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../crates/caruspex-cli/tests/data/demo.jsonl"
+        )
+        .to_string()
+    }
+
+    #[test]
+    fn a_recording_starts_fast_unless_real_time_is_selected() {
+        let file = fixture();
+        assert!(std::path::Path::new(&file).is_file(), "{file}");
+        for select in [
+            vec!["--demo-clock", "--replay", &file],
+            vec!["--demo-clock", "--demo-vehicle", &file],
+        ] {
+            let cfg = resolve(&parse_args(&select).unwrap()).unwrap().unwrap();
+            assert!(cfg.vehicle.is_replay());
+            assert_eq!(cfg.timing.pacing, Pacing::Max, "{select:?}");
+            assert_eq!(cfg.timing.idle, IdleMode::Skip, "{select:?}");
+            assert_eq!(cfg.timing.app_processing, AppProcessing::Zero, "{select:?}");
+
+            let mut fast = select.clone();
+            fast.extend(["--replay-pacing", "fast"]);
+            let cfg = resolve(&parse_args(&fast).unwrap()).unwrap().unwrap();
+            assert_eq!(cfg.timing.pacing, Pacing::Max, "{fast:?}");
+            assert_eq!(cfg.timing.idle, IdleMode::Skip, "{fast:?}");
+
+            let mut real = select.clone();
+            real.extend(["--replay-pacing", "realtime"]);
+            let cfg = resolve(&parse_args(&real).unwrap()).unwrap().unwrap();
+            assert_eq!(cfg.timing.pacing, Pacing::Rate(1.0), "{real:?}");
+            assert_eq!(cfg.timing.idle, IdleMode::Paced, "{real:?}");
+            assert_eq!(cfg.timing.app_processing, AppProcessing::Zero, "{real:?}");
+        }
+    }
+}

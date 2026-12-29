@@ -331,3 +331,336 @@ fn jump_fires_expired_timers_and_fast_forward_restores_settings() {
     assert_eq!(clock.timing().pacing, Pacing::Rate(0.5));
     assert_eq!(clock.timing().idle, IdleMode::Paced);
 }
+
+fn write_test_recording(
+    name: &str,
+    events: &[caruspex_record::RecordedEvent],
+) -> std::path::PathBuf {
+    let dir = std::env::temp_dir();
+    let path = dir.join(format!(
+        "caruspex-demo-clock-{name}-{}.jsonl",
+        std::process::id()
+    ));
+    let rec = caruspex_record::Recording {
+        events: events.to_vec(),
+        ..caruspex_record::Recording::default()
+    };
+    std::fs::write(&path, caruspex_record::write_recording(&rec)).unwrap();
+    path
+}
+
+fn obd_replay_events() -> Vec<caruspex_record::RecordedEvent> {
+    use caruspex_record::{RecordedDirection as D, RecordedEvent as E};
+    vec![
+        E {
+            t: 0.0,
+            direction: D::Tx,
+            data: b"ATZ\r".to_vec(),
+        },
+        E {
+            t: 0.0,
+            direction: D::Rx,
+            data: b"ELM327 v1.5\r\r>".to_vec(),
+        },
+        E {
+            t: 0.0,
+            direction: D::Tx,
+            data: b"0100\r".to_vec(),
+        },
+        E {
+            t: 0.0,
+            direction: D::Rx,
+            data: b"41 00 BE 1F A8 13\r\r>".to_vec(),
+        },
+        E {
+            t: 0.0,
+            direction: D::Tx,
+            data: b"010C\r".to_vec(),
+        },
+        E {
+            t: 0.5,
+            direction: D::Rx,
+            data: b"41 0C 0B B8\r\r>".to_vec(),
+        }, // 750 rpm
+        E {
+            t: 1.5,
+            direction: D::Tx,
+            data: b"010C\r".to_vec(),
+        },
+        E {
+            t: 2.0,
+            direction: D::Rx,
+            data: b"41 0C 17 70\r\r>".to_vec(),
+        }, // 1500 rpm
+    ]
+}
+
+fn replay_timing(real_time: bool) -> DemoTiming {
+    DemoTiming {
+        preset: None,
+        sim_latency: caruspex_demo::SimLatency::None,
+        group_latency_ms: None,
+        app_processing: AppProcessing::Zero,
+        idle: if real_time {
+            IdleMode::Paced
+        } else {
+            IdleMode::Skip
+        },
+        pacing: if real_time {
+            Pacing::Rate(1.0)
+        } else {
+            Pacing::Max
+        },
+        cost_profile: None,
+    }
+}
+
+#[test]
+fn recording_playback_fast_forward_jump_looping_and_rejections() {
+    let path = write_test_recording("ff-jump", &obd_replay_events());
+    let path_str = path.to_str().unwrap().to_string();
+    let (mut worker, sink, clock) = demo_worker(
+        DemoVehicleChoice::Replay {
+            path: path_str.clone(),
+            display_name: "ff-jump.jsonl".into(),
+        },
+        replay_timing(false),
+    );
+    worker.handle(Job::OpenDemo);
+    assert!(worker.elm.connected());
+    assert_eq!(worker.demo_replay_pass(), Some(1));
+
+    // Reject opening a different recording in --demo-clock mode.
+    worker.handle(Job::OpenReplay {
+        path: "/nonexistent/other.jsonl".into(),
+        real_time: false,
+        protocol_order: "6".into(),
+    });
+    assert!(sink.last_error().is_some());
+
+    // Start polling RPM (0x0C).
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take_batches();
+
+    // Fast forward to 2.5 s: runs polls in order and enters pass 2.
+    let target = caruspex_demo::secs_to_ns(2.5).unwrap();
+    worker.fast_forward_demo_clock_to(target).unwrap();
+    assert_eq!(clock.now_ns(), target);
+    assert_eq!(worker.demo_replay_pass(), Some(2));
+    let batches = sink.take_batches();
+    assert!(!batches.is_empty());
+    let rpms: Vec<f64> = batches
+        .iter()
+        .flatten()
+        .filter(|r| r.pid == 0x0C)
+        .map(|r| r.value)
+        .collect();
+    assert!(rpms.contains(&750.0) || rpms.contains(&1500.0));
+    // Timestamps are non-decreasing across pass wrap.
+    let times: Vec<f64> = batches.iter().flatten().map(|r| r.time).collect();
+    assert!(times.windows(2).all(|w| w[1] >= w[0]));
+
+    // Fast forward to an earlier time and negative jump are rejected without
+    // changing the clock or pass.
+    let before_ns = clock.now_ns();
+    assert!(worker.fast_forward_demo_clock_to(before_ns - 1).is_err());
+    assert!(worker.jump_demo_clock(-1.0).is_err());
+    assert!(clock.set_rate(Pacing::Rate(0.0)).is_err());
+    assert!(clock.set_rate(Pacing::Rate(-2.0)).is_err());
+    assert_eq!(clock.now_ns(), before_ns);
+    assert_eq!(worker.demo_replay_pass(), Some(2));
+
+    // Jump forward by 2.0 s (to 4.5 s, pass 3): no readings from the skipped
+    // span, and the arrival poll gets the latest answer at arrival time.
+    sink.take_batches();
+    worker.jump_demo_clock(2.0).unwrap();
+    assert_eq!(worker.demo_replay_pass(), Some(3));
+    let jump_batches = sink.take_batches();
+    assert_eq!(jump_batches.len(), 1);
+
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn recording_playback_disconnect_while_running_and_while_paused() {
+    let path = write_test_recording("disconnect", &obd_replay_events());
+    let path_str = path.to_str().unwrap().to_string();
+    let (mut worker, _sink, clock) = demo_worker(
+        DemoVehicleChoice::Replay {
+            path: path_str,
+            display_name: "disconnect.jsonl".into(),
+        },
+        replay_timing(true),
+    );
+    worker.handle(Job::OpenDemo);
+    assert!(worker.elm.connected());
+
+    // Disconnect while running: clock keeps running and recording keeps
+    // moving along its timeline; reconnecting attaches at current position.
+    worker.handle(Job::Close);
+    assert!(!worker.elm.connected());
+    worker.jump_demo_clock(2.5).unwrap();
+    assert_eq!(worker.demo_replay_pass(), Some(2));
+
+    // Changing rate preserves run time, pass and pause state.
+    let at_ns = clock.now_ns();
+    clock.set_rate(Pacing::Rate(0.5)).unwrap();
+    assert_eq!(worker.demo_replay_pass(), Some(2));
+    assert!(clock.now_ns() >= at_ns);
+
+    worker.handle(Job::OpenDemo);
+    assert!(worker.elm.connected());
+    assert_eq!(worker.demo_replay_pass(), Some(2));
+
+    // Pause and disconnect: clock stays paused while disconnected and after
+    // connecting again.
+    clock.pause().unwrap();
+    let paused_ns = clock.now_ns();
+    worker.handle(Job::Close);
+    assert!(!worker.elm.connected());
+    std::thread::sleep(Duration::from_millis(20));
+    assert_eq!(clock.now_ns(), paused_ns);
+
+    worker.handle(Job::OpenDemo);
+    assert!(worker.elm.connected());
+    assert!(clock.is_paused());
+    assert_eq!(clock.now_ns(), paused_ns);
+
+    let _ = std::fs::remove_file(&path);
+}
+
+fn rpm_series(batches: &[Vec<LiveRow>]) -> Vec<(f64, f64)> {
+    batches
+        .iter()
+        .flatten()
+        .filter(|r| r.pid == 0x0C)
+        .map(|r| (r.time, r.value))
+        .collect()
+}
+
+fn replay_worker(
+    name: &str,
+    real_time: bool,
+) -> (Worker, Arc<CaptureSink>, DemoRunClock, std::path::PathBuf) {
+    let path = write_test_recording(name, &obd_replay_events());
+    let (worker, sink, clock) = demo_worker(
+        DemoVehicleChoice::Replay {
+            path: path.to_str().unwrap().to_string(),
+            display_name: format!("{name}.jsonl"),
+        },
+        replay_timing(real_time),
+    );
+    (worker, sink, clock, path)
+}
+
+/// Polls every 20 ms from just after `from_s` up to and including `to_s` by
+/// fast forward, and returns the RPM readings with their run time in seconds.
+fn replay_polls_between(
+    worker: &mut Worker,
+    sink: &CaptureSink,
+    clock: &DemoRunClock,
+    from_s: f64,
+    to_s: f64,
+) -> Vec<(f64, f64)> {
+    let base = clock.snapshot().sample_seconds - clock.run_seconds();
+    sink.take_batches();
+    let mut t = from_s;
+    while t < to_s - 1e-9 {
+        t = (t + 0.02).min(to_s);
+        worker
+            .fast_forward_demo_clock_to(caruspex_demo::secs_to_ns(t).unwrap())
+            .unwrap();
+    }
+    rpm_series(&sink.take_batches())
+        .into_iter()
+        .map(|(time, v)| (((time - base) * 1000.0).round() / 1000.0, v))
+        .collect()
+}
+
+#[test]
+fn recording_playback_fast_forward_runs_polls_in_recorded_order_across_passes() {
+    let (mut worker, sink, clock, path) = replay_worker("order", false);
+    worker.handle(Job::OpenDemo);
+    assert!(worker.elm.connected());
+    worker.handle(Job::StartLive(vec![0x0C]));
+    let polls = replay_polls_between(&mut worker, &sink, &clock, 0.5, 4.6);
+    assert!(!polls.is_empty());
+    assert!(polls.windows(2).all(|w| w[1].0 >= w[0].0), "{polls:?}");
+    // Duration 2 s. Latest answer reached: 750 rpm from 0.5 s to 2 s, the
+    // previous pass's 1500 rpm from 2 s until 2.5 s, then 750 rpm again.
+    for (t, rpm) in &polls {
+        let pos = t % 2.0;
+        let expected = if *t >= 2.0 && pos < 0.5 - 1e-9 {
+            1500.0
+        } else {
+            750.0
+        };
+        // A poll exactly at an answer time may fall on either side by rounding.
+        if (pos - 0.5).abs() > 1e-6 && pos > 1e-6 {
+            assert_eq!(*rpm, expected, "at run time {t}: {polls:?}");
+        }
+    }
+    assert!(polls.iter().any(|(_, r)| *r == 1500.0), "{polls:?}");
+    assert!(polls.iter().any(|(t, _)| *t > 2.0), "{polls:?}");
+    assert_eq!(worker.demo_replay_pass(), Some(3));
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn recording_playback_jump_delivers_nothing_from_the_skipped_span() {
+    let (mut worker, sink, clock, path) = replay_worker("jump", false);
+    worker.handle(Job::OpenDemo);
+    worker.handle(Job::StartLive(vec![0x0C]));
+    let before = replay_polls_between(&mut worker, &sink, &clock, 0.5, 1.0);
+    assert!(before.iter().all(|(_, r)| *r == 750.0), "{before:?}");
+
+    // Jump from 1.0 s to 2.2 s: nothing is polled during the span, and the
+    // poll on arrival gets the latest answer there (1500 rpm, pass 2).
+    sink.take_batches();
+    worker.jump_demo_clock(1.2).unwrap();
+    assert!((clock.run_seconds() - 2.2).abs() < 1e-6);
+    let arrived = rpm_series(&sink.take_batches());
+    assert!(!arrived.is_empty());
+    assert!(arrived.iter().all(|(_, r)| *r == 1500.0), "{arrived:?}");
+    assert_eq!(worker.demo_replay_pass(), Some(2));
+    let _ = std::fs::remove_file(&path);
+}
+
+#[test]
+fn recording_playback_rates_keep_position_and_pause_delivers_nothing() {
+    let (mut worker, sink, clock, path) = replay_worker("rates", true);
+    worker.handle(Job::OpenDemo);
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker
+        .fast_forward_demo_clock_to(caruspex_demo::secs_to_ns(2.2).unwrap())
+        .unwrap();
+    let at = clock.now_ns();
+    let pass = worker.demo_replay_pass();
+    assert_eq!(pass, Some(2));
+    for rate in [0.25, 0.5, 1.0, 10.0] {
+        clock.set_rate(Pacing::Rate(rate)).unwrap();
+        assert_eq!(clock.timing().pacing, Pacing::Rate(rate));
+        assert!(clock.now_ns() >= at);
+        assert_eq!(worker.demo_replay_pass(), pass);
+        assert!(!clock.is_paused());
+    }
+    clock.set_rate(Pacing::Rate(1.0)).unwrap();
+    assert!(clock.set_rate(Pacing::Rate(f64::NAN)).is_err());
+    assert!(clock.set_rate(Pacing::Rate(f64::INFINITY)).is_err());
+    assert_eq!(clock.timing().pacing, Pacing::Rate(1.0));
+
+    // Paused playback delivers no answers and fires no poll timer.
+    clock.pause().unwrap();
+    let paused_at = clock.now_ns();
+    sink.take_batches();
+    std::thread::sleep(Duration::from_millis(60));
+    worker.run_due_timers();
+    assert!(sink.take_batches().is_empty());
+    assert_eq!(clock.now_ns(), paused_at);
+    assert!(clock.is_paused());
+    clock.set_rate(Pacing::Rate(2.0)).unwrap();
+    assert!(clock.is_paused(), "a rate change keeps the pause");
+    clock.resume().unwrap();
+    assert_eq!(worker.demo_replay_pass(), pass);
+    let _ = std::fs::remove_file(&path);
+}

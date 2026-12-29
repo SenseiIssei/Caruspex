@@ -433,6 +433,54 @@ fn start(worker: Worker) -> WorkerHandle {
     }
 }
 
+struct DemoReplayClock(caruspex_demo::DemoRunClock);
+
+impl caruspex_record::ReplayClock for DemoReplayClock {
+    fn now_ns(&self) -> u64 {
+        self.0.now_ns()
+    }
+
+    fn is_paused(&self) -> bool {
+        self.0.is_paused()
+    }
+
+    fn wait_until_ns(&self, target_ns: u64, cancel: &AtomicBool) -> bool {
+        if self.0.now_ns() >= target_ns {
+            return true;
+        }
+        loop {
+            if cancel.load(Ordering::SeqCst) {
+                return false;
+            }
+            match self.0.wall_wait_for_scheduled(target_ns) {
+                None => {
+                    std::thread::sleep(Duration::from_millis(5));
+                }
+                Some(Duration::ZERO) => {
+                    let _ = self.0.reach_scheduled_ns(target_ns);
+                    return true;
+                }
+                Some(wait) => {
+                    let slice = wait.min(Duration::from_millis(20));
+                    std::thread::sleep(slice);
+                    if self.0.now_ns() >= target_ns {
+                        let _ = self.0.reach_scheduled_ns(target_ns);
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+
+    fn hold_computation(&self) {
+        let _ = self.0.hold_for_computation();
+    }
+
+    fn finish_computation(&self) {
+        let _ = self.0.finish_computation(0);
+    }
+}
+
 #[derive(Default)]
 struct Timer {
     active: bool,
@@ -664,6 +712,7 @@ pub struct Worker {
     demo_clock: Option<caruspex_demo::DemoRunClock>,
     demo_config: Option<crate::demo_config::DemoStartupConfig>,
     demo_vehicle: Option<caruspex_demo::SharedDemoTransport>,
+    demo_replay: Option<caruspex_record::SharedReplayTransport>,
     demo_scheduler: caruspex_demo::DemoScheduler,
 }
 
@@ -856,6 +905,7 @@ impl Worker {
             demo_clock: None,
             demo_config: None,
             demo_vehicle: None,
+            demo_replay: None,
             demo_scheduler: caruspex_demo::DemoScheduler::new(),
         }
     }
@@ -910,9 +960,27 @@ impl Worker {
             crate::demo_config::DemoVehicleChoice::Replay { .. } => None,
         };
 
+        let replay = match &config.vehicle {
+            crate::demo_config::DemoVehicleChoice::Replay { path, .. } => {
+                let transport = caruspex_record::ReplayTransport::with_virtual_clock(
+                    path,
+                    Arc::new(DemoReplayClock(clock.clone())),
+                    self.interrupt.clone(),
+                );
+                Some(caruspex_record::SharedReplayTransport::new(transport))
+            }
+            _ => None,
+        };
+
         self.demo_vehicle = vehicle;
+        self.demo_replay = replay;
         self.demo_clock = Some(clock);
         self.demo_config = Some(config);
+    }
+
+    #[allow(dead_code)]
+    pub(crate) fn demo_replay_pass(&self) -> Option<u64> {
+        self.demo_replay.as_ref().map(|r| r.pass())
     }
 
     pub(crate) fn demo_clock_active(&self) -> bool {

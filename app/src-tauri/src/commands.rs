@@ -2093,6 +2093,8 @@ fn start_cli_tasks(app: &AppHandle, state: &State<'_, AppState>) {
             confirmed: true,
             protocol_order: order_from_setting(&values.protocol_order),
         })
+    } else if state.demo_clock.is_some() && cli.replay.is_some() {
+        Some(Job::OpenDemo)
     } else {
         cli.replay.as_ref().map(|path| Job::OpenReplay {
             path: path.clone(),

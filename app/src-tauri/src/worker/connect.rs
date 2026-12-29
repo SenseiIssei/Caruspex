@@ -1108,12 +1108,8 @@ impl Worker {
                     self.open_demo_truck(250);
                     return;
                 }
-                crate::demo_config::DemoVehicleChoice::Replay { path, .. } => {
-                    let real_time = matches!(
-                        cfg.replay_pacing,
-                        Some(crate::demo_config::ReplayPacingChoice::RealTime)
-                    );
-                    self.open_replay(&path, real_time, "6");
+                crate::demo_config::DemoVehicleChoice::Replay { .. } => {
+                    self.attach_demo_replay("6");
                     return;
                 }
                 crate::demo_config::DemoVehicleChoice::Builtin
@@ -1239,7 +1235,76 @@ impl Worker {
         }
     }
 
+    fn attach_demo_replay(&mut self, protocol_order: &str) {
+        let Some(replay) = self.demo_replay.clone() else {
+            self.failed(w(
+                "Diese Demo-Sitzung ist nicht fuer eine Aufnahme eingerichtet.",
+                "This demo-clock instance is not configured for a recording.",
+            ));
+            return;
+        };
+        self.interrupt
+            .store(false, std::sync::atomic::Ordering::SeqCst);
+        self.busy(true);
+        self.set_elm_log();
+        self.begin_connect(LinkKind::Replay);
+        if !replay.is_open() {
+            self.busy(false);
+            self.failed(args(
+                &w(
+                    "Aufnahme lässt sich nicht öffnen: %1",
+                    "The recording cannot be opened: %1",
+                ),
+                &[&replay.error()],
+            ));
+            return;
+        }
+        replay.prepare_reconnect();
+        self.log(recording_summary(&replay.info()));
+        let order = replay.protocol_order(protocol_order);
+        self.route = ConnectRoute {
+            kind: "replay".into(),
+            ..ConnectRoute::default()
+        };
+        let ok = self.finish_connect(Box::new(replay), &order, true);
+        self.busy(false);
+        if ok {
+            self.refresh_status_and_faults();
+        }
+    }
+
     pub(super) fn open_replay(&mut self, path: &str, real_time: bool, protocol_order: &str) {
+        if let Some(vc) = self.demo_clock.clone() {
+            let configured_path = self.demo_config.as_ref().and_then(|c| match &c.vehicle {
+                crate::demo_config::DemoVehicleChoice::Replay { path, .. } => Some(path.clone()),
+                _ => None,
+            });
+            let Some(configured_path) = configured_path else {
+                self.failed(w(
+                    "Diese Demo-Sitzung ist nicht fuer eine Aufnahme eingerichtet.",
+                    "This demo-clock instance is not configured for a recording.",
+                ));
+                return;
+            };
+            if !path.is_empty() && path != configured_path {
+                self.failed(w(
+                    "Nur die eingerichtete Aufnahme kann in dieser Demo-Sitzung geoeffnet werden.",
+                    "Only the configured recording can be opened in this demo-clock instance.",
+                ));
+                return;
+            }
+            let mut timing = vc.timing();
+            if real_time {
+                timing.pacing = caruspex_demo::Pacing::Rate(1.0);
+                timing.idle = caruspex_demo::IdleMode::Paced;
+            } else {
+                timing.pacing = caruspex_demo::Pacing::Max;
+                timing.idle = caruspex_demo::IdleMode::Skip;
+            }
+            let _ = vc.set_timing(timing);
+            self.attach_demo_replay(protocol_order);
+            return;
+        }
         self.busy(true);
         self.set_elm_log();
         self.begin_connect(LinkKind::Replay);
