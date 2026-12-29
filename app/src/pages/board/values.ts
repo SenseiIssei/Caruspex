@@ -6,6 +6,7 @@ import { call } from "../../api";
 import type { PidInfo, PidPackInfo } from "../../api";
 import { t } from "../../i18n";
 import { packRef, pidRef } from "../../state/boards";
+import { carSettingBoardValues } from "../../state/carSettings";
 import { isOff, refOf, useImported, useOwnValues } from "../../state/ownValues";
 import { useSession } from "../../state/session";
 
@@ -88,6 +89,7 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
         map.set(ref, { ref, key: row.key, name: row.name, unit: row.unit, group: pack.title, note: pack.unconfirmed, off: isOff(own, row), twin: row.twin });
       }
     }
+    for (const v of carSettingBoardValues()) map.set(v.ref, v);
     for (const row of imported) {
       if (row.alarm) continue;
       const ref = refOf(row);

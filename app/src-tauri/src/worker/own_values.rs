@@ -30,6 +30,31 @@ pub struct OwnValues {
     /// Named lookup tables of the car, for INTERP(expr:'name').
     #[serde(deserialize_with = "crate::garage::lenient_lookup_tables")]
     pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
+    /// Tank capacity of the car in litres, for car{TankCapacity}.
+    #[serde(default)]
+    pub tank_litres: Option<f64>,
+    /// Fuel of the engine, 1 petrol or 2 diesel, for car{FuelType}.
+    #[serde(default)]
+    pub engine_fuel: Option<f64>,
+    /// Engine displacement in litres, for car{Displacement}.
+    #[serde(default)]
+    pub displacement_litres: Option<f64>,
+}
+
+impl OwnValues {
+    /// The settings equations and tiles read, only for a car in the garage:
+    /// without one, nothing is known about the car's settings.
+    fn car_settings(&self) -> caruspex_record::CarSettings {
+        if self.car.is_empty() {
+            return caruspex_record::CarSettings::default();
+        }
+        let positive = |v: Option<f64>| v.filter(|v| v.is_finite() && *v > 0.0);
+        caruspex_record::CarSettings {
+            tank_litres: positive(self.tank_litres),
+            engine_fuel: self.engine_fuel.filter(|v| *v == 1.0 || *v == 2.0),
+            displacement_litres: positive(self.displacement_litres),
+        }
+    }
 }
 
 /// The value `key` is delivered as the standard PID `pid`.
@@ -123,6 +148,7 @@ impl Worker {
         if own.lookup_tables != self.own.lookup_tables {
             self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
         }
+        self.car_settings = own.car_settings();
         let was = std::mem::replace(&mut self.own, own);
         self.keep_others(&was);
         self.share_out();

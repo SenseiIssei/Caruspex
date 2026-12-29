@@ -230,6 +230,9 @@ impl Worker {
     // --- Manufacturer and user values (CustomPids) ------------------------------
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
+        if let Some(setting) = caruspex_record::CarSetting::from_key(key) {
+            return Some(setting.pid());
+        }
         built_in_pid(key)
             .or_else(|| {
                 self.user_pids
@@ -298,6 +301,7 @@ impl Worker {
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
             reader.set_sources(sources);
+            reader.set_car_settings(self.car_settings);
             let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
             (readings, reader.take_direct())
         };

@@ -210,7 +210,12 @@ async function tellBackend(): Promise<void> {
     if (standIn && !standIns.some((s) => s.pid === 0x2f)) standIns.push(standIn);
   }
   const lookupTables = car?.lookupTables ?? {};
-  const payload = { off, standIns, keep, car: car ? carKey(car) : "", lookupTables };
+  // The settings of the car, for car{TankCapacity} and the tiles that show
+  // them. Only the car in the garage: another car has none stored.
+  const settings = car
+    ? { tankLitres: car.tankLitres ?? null, engineFuel: car.engineFuel ?? null, displacementLitres: car.displacementLitres ?? null }
+    : { tankLitres: null, engineFuel: null, displacementLitres: null };
+  const payload = { off, standIns, keep, car: car ? carKey(car) : "", lookupTables, ...settings };
   const text = JSON.stringify(payload);
   if (text === sent) return;
   sent = text;
@@ -225,7 +230,7 @@ export function startOwnValues(): void {
     const { carId, vin, identity } = session.get();
     const generation = identity?.generation?.id ?? null;
     const stored = storedOf(carId || vin);
-    const now = [carId || vin, generation, identity?.year ?? 0, stored?.ownValues, stored?.lookupTables, stored?.fuelSource, stored?.tankLitres, loose.get().values, imported.get().rows];
+    const now = [carId || vin, generation, identity?.year ?? 0, stored?.ownValues, stored?.lookupTables, stored?.fuelSource, stored?.tankLitres, stored?.engineFuel, stored?.displacementLitres, loose.get().values, imported.get().rows];
     if (now.every((v, i) => v === seen[i])) return;
     const otherCar = seen.length > 0 && now[1] !== seen[1];
     seen = now;

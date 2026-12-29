@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::BoardPage",
+  "de": "Einstellungen des Autos",
+  "en": "Settings of the car",
+  "tr": {
+   "es": "Ajustes del coche",
+   "fr": "Réglages de la voiture",
+   "pt": "Definições do carro",
+   "it": "Impostazioni dell'auto",
+   "nl": "Instellingen van de auto",
+   "pl": "Ustawienia samochodu",
+   "cs": "Nastavení vozidla",
+   "ru": "Настройки автомобиля",
+   "uk": "Налаштування автомобіля",
+   "tr": "Aracın ayarları",
+   "ar": "إعدادات السيارة",
+   "zh": "车辆设置",
+   "ja": "車の設定",
+   "ko": "차량 설정",
+   "hi": "कार की सेटिंग्स",
+   "id": "Pengaturan mobil",
+   "he": "הגדרות הרכב"
+  }
+ }
+]

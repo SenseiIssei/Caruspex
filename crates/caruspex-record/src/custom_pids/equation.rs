@@ -42,6 +42,8 @@ enum Op {
     Baro,
     /// val{Name}
     Named,
+    /// car{Name}: a setting of the car in the garage, such as car{TankCapacity}.
+    Car,
     /// [22C218]
     PidRef,
     Avg,
@@ -175,6 +177,11 @@ pub trait EquationValues {
     /// message when it has nothing in this round.
     fn knows(&self, _reference: &str) -> bool {
         false
+    }
+    /// car{Name}: a setting stored for the connected car, such as its tank
+    /// capacity. None when it is not set for this car.
+    fn car_setting(&self, _name: &str) -> Option<f64> {
+        None
     }
 }
 
@@ -1231,6 +1238,28 @@ impl<'a> Parser<'a> {
             if name == "IF" && (next == b'(' || next == b'\'') {
                 return self.fail(l("„then“ fehlt", "\"then\" is missing"));
             }
+            if next == b'{' && name == "CAR" {
+                // car{Name}: a setting of the connected car in the garage.
+                self.pos += 1;
+                let name_start = self.pos;
+                while self.pos < self.s.len() && self.s[self.pos] != b'}' {
+                    self.pos += 1;
+                }
+                if self.pos >= self.s.len() {
+                    return self.fail(l("Schließende Klammer fehlt", "Missing closing brace"));
+                }
+                let text = String::from_utf8_lossy(&self.s[name_start..self.pos])
+                    .trim()
+                    .to_string();
+                self.pos += 1;
+                if !CarSetting::known(&text) {
+                    self.pos = start;
+                    return self.fail(l("Unbekannter Name", "Unknown name"));
+                }
+                let mut n = Node::new(Op::Car);
+                n.text = text;
+                return self.add(n);
+            }
             if next == b'{' {
                 if name != "VAL" {
                     self.pos = start;
@@ -1537,6 +1566,18 @@ impl Evaluator<'_> {
         let node = &self.program.nodes[index];
         let truth = |yes: bool| Ok(EquationValue::Number(f64::from(u8::from(yes))));
         match node.op {
+            Op::Car => self
+                .values
+                .car_setting(&node.text)
+                .filter(|v| v.is_finite())
+                .map(EquationValue::Number)
+                .ok_or_else(|| {
+                    EquationFault::Missing(format!(
+                        "{}: car{{{}}}",
+                        l("Kein Wert in dieser Runde", "No value in this round"),
+                        node.text
+                    ))
+                }),
             Op::Named | Op::PidRef => {
                 let found = if node.op == Op::Named {
                     self.values.named(&node.text)
@@ -2481,7 +2522,7 @@ impl TorqueEquation {
 
     /// Whether the equation refers to other PIDs with `val{...}` or `[pid]`.
     pub fn uses_references(&self) -> bool {
-        self.uses(|op| matches!(op, Op::Named | Op::PidRef))
+        self.uses(|op| matches!(op, Op::Named | Op::PidRef | Op::Car))
     }
 
     /// Index of a byte name: "A" -> 0, "Z" -> 25, "AA" -> 26. `None` if it is
@@ -2496,6 +2537,100 @@ impl TorqueEquation {
                 Some(26 + usize::from(a - b'A') * 26 + usize::from(c - b'A'))
             }
             _ => None,
+        }
+    }
+}
+
+/// The settings of the connected car that equations read with `car{Name}`
+/// and that can be shown as values of their own. They come from the car's
+/// record in the garage; a setting that is not stored there has no value.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+pub struct CarSettings {
+    /// Tank capacity in litres (`tankLitres` of the garage car).
+    pub tank_litres: Option<f64>,
+    /// Fuel of the engine, 1 petrol, 2 diesel (`engineFuel`).
+    pub engine_fuel: Option<f64>,
+    /// Engine displacement in litres (`displacementLitres`).
+    pub displacement_litres: Option<f64>,
+}
+
+/// One setting of the car, with the key it is shown under.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CarSetting {
+    TankCapacity,
+    FuelType,
+    Displacement,
+}
+
+/// Keys of the car settings when they are shown as values. Far above the
+/// keys of packs and imported values, which count up from their base.
+pub const CAR_KEY_BASE: i32 = 0x7000_0000;
+
+impl CarSetting {
+    pub const ALL: [CarSetting; 3] = [
+        CarSetting::TankCapacity,
+        CarSetting::FuelType,
+        CarSetting::Displacement,
+    ];
+
+    /// Whether `car{name}` names a setting, upper and lower case alike.
+    pub fn known(name: &str) -> bool {
+        Self::from_name(name).is_some()
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        let name = name.trim();
+        Self::ALL
+            .into_iter()
+            .find(|s| s.name().eq_ignore_ascii_case(name))
+    }
+
+    pub fn from_key(key: i32) -> Option<Self> {
+        Self::ALL.into_iter().find(|s| s.key() == key)
+    }
+
+    /// The name inside `car{...}`.
+    pub fn name(self) -> &'static str {
+        match self {
+            CarSetting::TankCapacity => "TankCapacity",
+            CarSetting::FuelType => "FuelType",
+            CarSetting::Displacement => "Displacement",
+        }
+    }
+
+    pub fn key(self) -> i32 {
+        CAR_KEY_BASE
+            + match self {
+                CarSetting::TankCapacity => 0,
+                CarSetting::FuelType => 1,
+                CarSetting::Displacement => 2,
+            }
+    }
+
+    pub fn value(self, settings: &CarSettings) -> Option<f64> {
+        match self {
+            CarSetting::TankCapacity => settings.tank_litres,
+            CarSetting::FuelType => settings.engine_fuel,
+            CarSetting::Displacement => settings.displacement_litres,
+        }
+        .filter(|v| v.is_finite())
+    }
+
+    /// The value as a derived value without a request, for the lists and
+    /// boards that show live values.
+    pub fn pid(self) -> crate::custom_pids::CustomPid {
+        let (name, unit) = match self {
+            CarSetting::TankCapacity => (l("Tankgröße", "Fuel tank size"), "l"),
+            CarSetting::FuelType => (l("Kraftstoff", "Fuel"), ""),
+            CarSetting::Displacement => (l("Hubraum", "Engine size"), "l"),
+        };
+        crate::custom_pids::CustomPid {
+            name: name.to_string(),
+            short_name: format!("car{{{}}}", self.name()),
+            equation: format!("car{{{}}}", self.name()),
+            unit: unit.to_string(),
+            key: self.key(),
+            ..crate::custom_pids::CustomPid::default()
         }
     }
 }

@@ -466,6 +466,7 @@ impl Worker {
                 let lookup_tables = self.lookup_tables.clone();
                 let mut reader = CustomPidReader::new(&mut self.elm);
                 reader.set_lookup_tables(lookup_tables);
+                reader.set_car_settings(self.car_settings);
                 reader.read_all(&odometers)
             };
             for (pid, reading) in odometers.iter().zip(readings) {
@@ -611,6 +612,7 @@ impl Worker {
             let lookup_tables = self.lookup_tables.clone();
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_lookup_tables(lookup_tables);
+            reader.set_car_settings(self.car_settings);
             reader.read_all(&pids)
         };
         let mut facts = BatteryFacts {

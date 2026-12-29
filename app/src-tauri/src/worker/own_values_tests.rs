@@ -499,3 +499,88 @@ fn a_ticked_pack_value_does_not_take_the_place_of_a_source() {
     let reason = &of(&seen, BY_ADDRESS).unwrap().2;
     assert!(reason.contains("Mine"), "{seen:?}");
 }
+
+#[test]
+fn car_settings_of_the_connected_garage_car_are_read_and_shown() {
+    use caruspex_record::{CAR_KEY_BASE, CarSetting};
+    let (mut worker, _sink) = worker();
+    let tank = CarSetting::TankCapacity.key();
+    let fuel = CarSetting::FuelType.key();
+    let engine = CarSetting::Displacement.key();
+    let keys = [tank, fuel, engine, TWICE];
+    let shown = |worker: &mut Worker, keys: &[i32]| -> Vec<(i32, Option<f64>)> {
+        let (_, readings, _) = worker.ask_custom(keys);
+        readings
+            .iter()
+            .map(|r| (r.value.key, r.ok.then_some(r.value.value)))
+            .collect()
+    };
+    // A car in the garage with a tank size and diesel, no displacement.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "car-a".into(),
+        tank_litres: Some(70.0),
+        engine_fuel: Some(2.0),
+        displacement_litres: None,
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        shown(&mut worker, &keys),
+        [
+            (tank, Some(70.0)),
+            (fuel, Some(2.0)),
+            (engine, None),
+            (TWICE, Some(2.0 * worker_oil(&mut worker))),
+        ]
+    );
+    // An equation of the imported list uses the tank size.
+    worker.user_pids.lock().unwrap().push(pid(
+        TWICE + 100,
+        "Half tank",
+        "",
+        "car{TankCapacity} / 2",
+    ));
+    assert_eq!(
+        shown(&mut worker, &[TWICE + 100]),
+        [(TWICE + 100, Some(35.0))]
+    );
+    // Another car with another tank size.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: "car-b".into(),
+        tank_litres: Some(50.0),
+        engine_fuel: Some(1.0),
+        displacement_litres: Some(2.0),
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        shown(&mut worker, &[tank, fuel, engine, TWICE + 100]),
+        [
+            (tank, Some(50.0)),
+            (fuel, Some(1.0)),
+            (engine, Some(2.0)),
+            (TWICE + 100, Some(25.0)),
+        ]
+    );
+    // A car that is not in the garage has no settings, whatever is sent.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: String::new(),
+        tank_litres: Some(50.0),
+        engine_fuel: Some(1.0),
+        displacement_litres: Some(2.0),
+        ..OwnValues::default()
+    }));
+    assert_eq!(
+        shown(&mut worker, &[tank, fuel, engine, TWICE + 100]),
+        [
+            (tank, None),
+            (fuel, None),
+            (engine, None),
+            (TWICE + 100, None)
+        ]
+    );
+    assert_eq!(tank, CAR_KEY_BASE);
+}
+
+fn worker_oil(worker: &mut Worker) -> f64 {
+    let (_, readings, _) = worker.ask_custom(&[OIL]);
+    readings[0].value.value
+}

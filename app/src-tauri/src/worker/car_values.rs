@@ -59,6 +59,7 @@ impl Worker {
             let (answer, readings) = {
                 let mut reader = CustomPidReader::new(&mut self.elm);
                 reader.set_lookup_tables(lookup_tables);
+                reader.set_car_settings(self.car_settings);
                 reader.read_unit(unit)
             };
             let read: Vec<i32> = unit
