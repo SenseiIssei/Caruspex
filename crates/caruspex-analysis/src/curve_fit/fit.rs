@@ -262,7 +262,8 @@ pub fn eval_piecewise(table: &[(f64, f64)], x: f64) -> f64 {
 /// Return which methods are supported by the given input.
 pub fn available_methods(input: &FitInput) -> Vec<FitMethod> {
     let mut out = Vec::new();
-    let has_drives = input.drives.iter().any(|d| !d.points.is_empty());
+    let has_drives =
+        input.drives.iter().any(|d| !d.points.is_empty()) || has_usable_stops(&input.stops);
     let has_steps = !input.steps.is_empty();
     let has_anchors = input.anchors.len() >= 2;
     if has_drives && (has_steps || !input.anchors.is_empty()) {
@@ -438,14 +439,21 @@ fn solve_reference_line(input: &FitInput) -> Result<FitResult, String> {
         }
     }
 
-    let curve_points = sample_table_grid(&table, x_lo, x_hi, rms, &[(x_lo, x_hi)]);
-    let score = if pts.len() == 2 {
+    let (grid_lo, grid_hi) = input
+        .sensor_limits
+        .unwrap_or((table.first().unwrap().0, table.last().unwrap().0));
+    let curve_points = sample_table_grid(&table, grid_lo, grid_hi, rms, &[(x_lo, x_hi)]);
+    let base_score = if pts.len() == 2 {
         75.0
     } else {
         (90.0 / (1.0 + rms / 5.0)).clamp(10.0, 95.0)
     };
-    let reliability =
-        simple_reliability(score, 1.0, if pts.len() > 2 { 1.0 } else { 0.5 }, pts.len());
+    let reliability = reference_reliability(
+        &pts,
+        input,
+        base_score,
+        if pts.len() > 2 { 1.0 } else { 0.5 },
+    );
     Ok(FitResult {
         method_used: FitMethod::ReferenceLine,
         table,
@@ -478,9 +486,12 @@ fn solve_reference_points(input: &FitInput) -> Result<FitResult, String> {
             table = with_outer_passthrough(table, input.trusted_range, input.sensor_limits);
         }
     }
-    let curve_points = sample_table_grid(&table, x_lo, x_hi, 0.0, &[(x_lo, x_hi)]);
-    let score = if pts.len() >= 5 { 85.0 } else { 70.0 };
-    let reliability = simple_reliability(score, 1.0, 0.75, pts.len());
+    let (grid_lo, grid_hi) = input
+        .sensor_limits
+        .unwrap_or((table.first().unwrap().0, table.last().unwrap().0));
+    let curve_points = sample_table_grid(&table, grid_lo, grid_hi, 0.0, &[(x_lo, x_hi)]);
+    let base_score = if pts.len() >= 5 { 85.0 } else { 70.0 };
+    let reliability = reference_reliability(&pts, input, base_score, 0.75);
     Ok(FitResult {
         method_used: FitMethod::ReferencePoints,
         table,
@@ -516,33 +527,83 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         }
     }
 
-    // Build chained cumulative volume points (x, cumulative_delta) sorted by x.
-    // We sort steps by their midpoint and chain them, anchoring at a reference
-    // point if one exists or at the low end of the trusted range.
-    let mut chain: Vec<(f64, f64)> = Vec::new();
-    let mut cum = 0.0;
-    for (i, s) in input.steps.iter().enumerate() {
-        if i == 0 {
-            chain.push((s.x_start, 0.0));
-        }
-        cum += s.delta_obs;
-        chain.push((s.x_end, cum));
-    }
-    chain.sort_by(|a, b| a.0.total_cmp(&b.0));
-
-    // Deduplicate x values that are essentially identical by averaging y.
-    let mut dedup: Vec<(f64, f64)> = Vec::new();
-    for (x, y) in chain {
-        if let Some(last) = dedup.last_mut()
-            && (x - last.0).abs() < 1e-6
-        {
-            last.1 = 0.5 * (last.1 + y);
+    // Treat each measured step as an independent difference observation
+    // G(x_end) - G(x_start) ~= delta_obs on a piecewise-linear cumulative
+    // volume function over all distinct step endpoints.
+    let mut valid_steps: Vec<(f64, f64, f64, f64)> = Vec::new();
+    let mut raw_knots: Vec<f64> = Vec::new();
+    for s in &input.steps {
+        if (s.x_end - s.x_start).abs() < 1e-6 {
             continue;
         }
-        dedup.push((x, y));
+        let (lo, hi, signed_delta) = if s.x_end > s.x_start {
+            (s.x_start, s.x_end, s.delta_obs)
+        } else {
+            (s.x_end, s.x_start, -s.delta_obs)
+        };
+        let sigma = if s.sigma > 0.0 { s.sigma } else { 1.0 };
+        valid_steps.push((lo, hi, signed_delta, sigma));
+        raw_knots.push(lo);
+        raw_knots.push(hi);
     }
-    if dedup.len() < 2 {
+    raw_knots.sort_by(|a, b| a.total_cmp(b));
+    let mut knots: Vec<f64> = Vec::new();
+    for x in raw_knots {
+        if let Some(&last) = knots.last()
+            && (x - last).abs() < 1e-6
+        {
+            continue;
+        }
+        knots.push(x);
+    }
+    if knots.len() < 2 || valid_steps.is_empty() {
         return Err("Measured steps do not span two distinct sensor readings.".to_string());
+    }
+    let m = knots.len() - 1;
+    let find_knot = |x: f64| -> usize {
+        knots
+            .iter()
+            .enumerate()
+            .min_by(|(_, a), (_, b)| (*a - x).abs().total_cmp(&(*b - x).abs()))
+            .map(|(idx, _)| idx)
+            .unwrap_or(0)
+    };
+    let mut a_mat = vec![0.0_f64; m * m];
+    let mut rhs = vec![0.0_f64; m];
+    for &(lo, hi, signed_delta, sigma) in &valid_steps {
+        let i_lo = find_knot(lo);
+        let i_hi = find_knot(hi);
+        if i_hi <= i_lo {
+            continue;
+        }
+        let w = 1.0 / (sigma * sigma);
+        for a in i_lo..i_hi {
+            let ca = knots[a + 1] - knots[a];
+            rhs[a] += w * ca * signed_delta;
+            for b in i_lo..i_hi {
+                let cb = knots[b + 1] - knots[b];
+                a_mat[a * m + b] += w * ca * cb;
+            }
+        }
+    }
+    if m > 1 {
+        let avg_diag = (0..m).map(|i| a_mat[i * m + i]).sum::<f64>() / m as f64;
+        let lam = (1e-6 * avg_diag).max(1e-12);
+        for i in 0..(m - 1) {
+            a_mat[i * m + i] += lam;
+            a_mat[(i + 1) * m + (i + 1)] += lam;
+            a_mat[i * m + (i + 1)] -= lam;
+            a_mat[(i + 1) * m + i] -= lam;
+        }
+    }
+    let slopes = solve_linear_system(m, &mut a_mat, &mut rhs)
+        .ok_or_else(|| "Measured steps could not be solved into a curve.".to_string())?;
+    let mut dedup: Vec<(f64, f64)> = Vec::with_capacity(knots.len());
+    let mut acc = 0.0;
+    dedup.push((knots[0], 0.0));
+    for i in 0..m {
+        acc += slopes[i] * (knots[i + 1] - knots[i]);
+        dedup.push((knots[i + 1], acc));
     }
 
     let x_lo = dedup.first().unwrap().0;
@@ -697,12 +758,13 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
 
     // Deduplicate any rounding collisions
     table.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
-    let visited = vec![(x_lo, x_hi)];
+    let visited = merge_intervals(valid_steps.iter().map(|&(lo, hi, _, _)| (lo, hi)));
     let (grid_lo, grid_hi) = input
         .sensor_limits
         .unwrap_or((table.first().unwrap().0, table.last().unwrap().0));
     let curve_points = sample_table_grid(&table, grid_lo, grid_hi, 0.5, &visited);
-    let cov = ((x_hi - x_lo) / (grid_hi - grid_lo).max(1e-6)).clamp(0.0, 1.0);
+    let visited_span: f64 = visited.iter().map(|(a, b)| (b - a).max(0.0)).sum();
+    let cov = (visited_span / (grid_hi - grid_lo).max(1e-6)).clamp(0.0, 1.0);
     let score = (85.0 * cov).clamp(5.0, 90.0);
     let reliability = simple_reliability(score, cov, 0.5, 1);
 
@@ -722,6 +784,74 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         same_unit: input.same_unit,
         warnings,
     })
+}
+
+fn solve_linear_system(n: usize, a: &mut [f64], b: &mut [f64]) -> Option<Vec<f64>> {
+    for col in 0..n {
+        let mut pivot = col;
+        let mut max_abs = a[col * n + col].abs();
+        for row in (col + 1)..n {
+            let v = a[row * n + col].abs();
+            if v > max_abs {
+                max_abs = v;
+                pivot = row;
+            }
+        }
+        if !max_abs.is_finite() || max_abs < 1e-18 {
+            return None;
+        }
+        if pivot != col {
+            for k in col..n {
+                a.swap(col * n + k, pivot * n + k);
+            }
+            b.swap(col, pivot);
+        }
+        let diag = a[col * n + col];
+        for row in (col + 1)..n {
+            let factor = a[row * n + col] / diag;
+            if factor == 0.0 {
+                continue;
+            }
+            for k in col..n {
+                a[row * n + k] -= factor * a[col * n + k];
+            }
+            b[row] -= factor * b[col];
+        }
+    }
+    let mut x = vec![0.0_f64; n];
+    for row in (0..n).rev() {
+        let mut sum = b[row];
+        for k in (row + 1)..n {
+            sum -= a[row * n + k] * x[k];
+        }
+        let v = sum / a[row * n + row];
+        if !v.is_finite() {
+            return None;
+        }
+        x[row] = v;
+    }
+    Some(x)
+}
+
+fn merge_intervals(iter: impl IntoIterator<Item = (f64, f64)>) -> Vec<(f64, f64)> {
+    let mut ivs: Vec<(f64, f64)> = iter
+        .into_iter()
+        .map(|(a, b)| if a <= b { (a, b) } else { (b, a) })
+        .collect();
+    ivs.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut merged: Vec<(f64, f64)> = Vec::new();
+    for (a, b) in ivs {
+        if let Some(last) = merged.last_mut()
+            && a <= last.1 + 1e-6
+        {
+            if b > last.1 {
+                last.1 = b;
+            }
+            continue;
+        }
+        merged.push((a, b));
+    }
+    merged
 }
 
 fn solver_config_for(input: &FitInput) -> Result<SolverConfig, String> {
@@ -786,7 +916,63 @@ fn build_segments(input: &FitInput, include_steps: bool) -> Result<Vec<Segment>,
             }
         }
     }
+    // Group settled stops that carry a cumulative integral by drive; two or
+    // more stops on the same drive give a low-noise differential segment.
+    let mut stops_by_drive: std::collections::BTreeMap<u64, Vec<&StopObs>> =
+        std::collections::BTreeMap::new();
+    for st in &input.stops {
+        if let Some(integ) = st.integral
+            && st.x.is_finite()
+            && st.sd_x.is_finite()
+            && integ.is_finite()
+        {
+            stops_by_drive.entry(st.drive).or_default().push(st);
+        }
+    }
+    for (drive, mut list) in stops_by_drive {
+        if list.len() < 2 {
+            continue;
+        }
+        list.sort_by(|a, b| a.integral.unwrap().total_cmp(&b.integral.unwrap()));
+        let f0 = list[0].integral.unwrap();
+        let f_end = list[list.len() - 1].integral.unwrap();
+        if (f_end - f0).abs() < 1e-6 {
+            continue;
+        }
+        let points: Vec<Point> = list
+            .iter()
+            .map(|st| Point {
+                l: st.x,
+                f: st.integral.unwrap() - f0,
+                sd: st.sd_x.max(0.25),
+            })
+            .collect();
+        segs.push(Segment {
+            id: format!("stops-drive-{}", drive),
+            first: true,
+            gap: 0.0,
+            points,
+        });
+    }
     Ok(segs)
+}
+
+fn has_usable_stops(stops: &[StopObs]) -> bool {
+    let mut counts: std::collections::BTreeMap<u64, usize> = std::collections::BTreeMap::new();
+    for st in stops {
+        if let Some(integ) = st.integral
+            && st.x.is_finite()
+            && st.sd_x.is_finite()
+            && integ.is_finite()
+        {
+            let c = counts.entry(st.drive).or_insert(0);
+            *c += 1;
+            if *c >= 2 {
+                return true;
+            }
+        }
+    }
+    false
 }
 
 fn solve_integrated_rate(input: &FitInput, mixed: bool) -> Result<FitResult, String> {
@@ -843,6 +1029,17 @@ fn drive_result_to_fit(
         })
         .collect();
 
+    let mut warnings = Vec::new();
+    let anchored = method_used == FitMethod::Mixed && !input.anchors.is_empty();
+    if anchored {
+        align_table_to_anchors(
+            &mut table,
+            &input.anchors,
+            share,
+            input.monotonic,
+            &mut warnings,
+        );
+    }
     if share {
         table = with_outer_full_scale(table, input.sensor_limits);
     } else if input.same_unit {
@@ -936,6 +1133,17 @@ fn drive_result_to_fit(
         }
     }
 
+    let curve_points: Vec<CurvePoint> = if anchored {
+        curve_points
+            .into_iter()
+            .map(|mut cp| {
+                cp.y = round3(eval_piecewise(&table, cp.x));
+                cp
+            })
+            .collect()
+    } else {
+        curve_points
+    };
     FitResult {
         method_used,
         table,
@@ -953,7 +1161,7 @@ fn drive_result_to_fit(
             max: cfg.trusted_max,
         }),
         same_unit: input.same_unit,
-        warnings: Vec::new(),
+        warnings,
     }
 }
 
@@ -1084,6 +1292,133 @@ fn sample_table_grid(
         .collect()
 }
 
+fn reference_reliability(
+    pts: &[AnchorObs],
+    input: &FitInput,
+    base_score: f64,
+    repeat: f64,
+) -> ReliabilityScore {
+    let x_lo = pts.first().map(|p| p.x).unwrap_or(0.0);
+    let x_hi = pts.last().map(|p| p.x).unwrap_or(x_lo);
+    let domain = input
+        .trusted_range
+        .map(|r| (r.min, r.max))
+        .or(input.sensor_limits);
+    let (cov, bottom_gap, top_gap, largest_interior_gap) = match domain {
+        Some((dom_lo, dom_hi)) if dom_hi > dom_lo + 1e-6 => {
+            let span = dom_hi - dom_lo;
+            let cov = ((x_hi - x_lo) / span).clamp(0.0, 1.0);
+            let bg = ((x_lo - dom_lo).max(0.0) / span).clamp(0.0, 1.0);
+            let tg = ((dom_hi - x_hi).max(0.0) / span).clamp(0.0, 1.0);
+            let ig = pts
+                .windows(2)
+                .map(|w| (w[1].x - w[0].x).max(0.0) / span)
+                .fold(0.0_f64, f64::max)
+                .clamp(0.0, 1.0);
+            (cov, bg, tg, ig)
+        }
+        _ => {
+            let span = (x_hi - x_lo).max(1e-6);
+            let ig = pts
+                .windows(2)
+                .map(|w| (w[1].x - w[0].x).max(0.0) / span)
+                .fold(0.0_f64, f64::max)
+                .clamp(0.0, 1.0);
+            (1.0, 0.0, 0.0, ig)
+        }
+    };
+    let score = (base_score * cov).clamp(0.0, 95.0);
+    ReliabilityScore {
+        score: round3(score),
+        coverage_factor: round3(cov),
+        precision_factor: 1.0,
+        repeat_factor: repeat,
+        visited_fraction: round3(cov),
+        bottom_gap: round3(bottom_gap),
+        top_gap: round3(top_gap),
+        largest_interior_gap: round3(largest_interior_gap),
+        uncertainty: 0.0,
+        repeated_fraction: repeat,
+        fill_chains: pts.len(),
+    }
+}
+
+fn align_table_to_anchors(
+    table: &mut Vec<(f64, f64)>,
+    anchors: &[AnchorObs],
+    clamp_pct: bool,
+    mono: Monotonic,
+    warnings: &mut Vec<String>,
+) {
+    if table.is_empty() {
+        return;
+    }
+    let valid: Vec<(f64, f64, f64)> = anchors
+        .iter()
+        .filter(|a| a.x.is_finite() && a.y_obs.is_finite() && a.sigma.is_finite())
+        .map(|a| {
+            let w = if a.sigma > 1e-6 {
+                1.0 / (a.sigma * a.sigma)
+            } else {
+                1.0
+            };
+            (eval_piecewise(table, a.x), a.y_obs, w)
+        })
+        .collect();
+    if valid.is_empty() {
+        return;
+    }
+    let mut sw = 0.0;
+    let mut sy = 0.0;
+    let mut so = 0.0;
+    let mut syy = 0.0;
+    let mut syo = 0.0;
+    for &(y_cur, y_obs, w) in &valid {
+        sw += w;
+        sy += w * y_cur;
+        so += w * y_obs;
+        syy += w * y_cur * y_cur;
+        syo += w * y_cur * y_obs;
+    }
+    let denom = sw * syy - sy * sy;
+    let (scale, offset) = if valid.len() >= 2 && denom > 1e-9 {
+        let a = (sw * syo - sy * so) / denom;
+        let b = (so - a * sy) / sw;
+        if a.is_finite() && b.is_finite() && a > 0.0 {
+            (a, b)
+        } else {
+            (1.0, (so - sy) / sw)
+        }
+    } else {
+        (1.0, (so - sy) / sw)
+    };
+    // Ensure interior anchor x-coordinates are present as knots so clamping
+    // outer endpoints to [0, 100] does not pull interior anchor points away.
+    let x_lo = table.first().unwrap().0;
+    let x_hi = table.last().unwrap().0;
+    let mut extra: Vec<(f64, f64)> = Vec::new();
+    for a in anchors {
+        if a.x.is_finite()
+            && a.x > x_lo + 1e-6
+            && a.x < x_hi - 1e-6
+            && !table.iter().any(|p| (p.0 - a.x).abs() < 1e-6)
+            && !extra.iter().any(|p| (p.0 - a.x).abs() < 1e-6)
+        {
+            extra.push((round3(a.x), eval_piecewise(table, a.x)));
+        }
+    }
+    table.extend(extra);
+    table.sort_by(|a, b| a.0.total_cmp(&b.0));
+    for p in table.iter_mut() {
+        let mut y = scale * p.1 + offset;
+        if clamp_pct {
+            y = y.clamp(0.0, 100.0);
+        }
+        p.1 = round3(y);
+    }
+    enforce_monotonicity(table, mono, warnings);
+}
+
 fn simple_reliability(score: f64, cov: f64, repeat: f64, chains: usize) -> ReliabilityScore {
     ReliabilityScore {
         score: round3(score),
@@ -1159,18 +1494,18 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
     );
     let _ = writeln!(
         svg,
-        r##"<text x="{pad_l}" y="20" font-weight="600" fill=\"#1f2937">{} (score {:.0}/100)</text>"##,
+        r##"<text x="{pad_l}" y="20" font-weight="600" fill="#1f2937">{} (score {:.0}/100)</text>"##,
         escape_xml(&opts.title),
         result.reliability.score
     );
     let _ = writeln!(
         svg,
-        r##"<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill=\"#f9fafb" stroke=\"#d1d5db"/>"##
+        r##"<rect x="{pad_l}" y="{pad_t}" width="{plot_w}" height="{plot_h}" fill="#f9fafb" stroke="#d1d5db"/>"##
     );
     if result.same_unit {
         let _ = writeln!(
             svg,
-            r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke=\"#9ca3af" stroke-dasharray="4 4"/>"##,
+            r##"<line x1="{:.1}" y1="{:.1}" x2="{:.1}" y2="{:.1}" stroke="#9ca3af" stroke-dasharray="4 4"/>"##,
             map_x(x_min),
             map_y1(y_min),
             map_x(x_max),
@@ -1183,7 +1518,7 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
         let pts = polyline_points(ref_curve, &map_x, &map_y1);
         let _ = writeln!(
             svg,
-            r##"<polyline fill="none" stroke=\"#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{pts}"/>"##
+            r##"<polyline fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{pts}"/>"##
         );
     }
     let curve_xy: Vec<(f64, f64)> = result.curve_points.iter().map(|p| (p.x, p.y)).collect();
@@ -1195,18 +1530,18 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
 
     let _ = writeln!(
         svg,
-        r##"<text x="{pad_l}" y="{:.1}" font-weight="600" fill=\"#1f2937">Deviation (below 0: gauge needle reads high)</text>"##,
+        r##"<text x="{pad_l}" y="{:.1}" font-weight="600" fill="#1f2937">Deviation (below 0: gauge needle reads high)</text>"##,
         y2_off + 20.0
     );
     let _ = writeln!(
         svg,
-        r##"<rect x="{pad_l}" y="{:.1}" width="{plot_w}" height="{plot_h}" fill=\"#f9fafb" stroke=\"#d1d5db"/>"##,
+        r##"<rect x="{pad_l}" y="{:.1}" width="{plot_w}" height="{plot_h}" fill="#f9fafb" stroke="#d1d5db"/>"##,
         y2_off + pad_t
     );
     let zero_y = map_y2(0.0);
     let _ = writeln!(
         svg,
-        r##"<line x1="{pad_l}" y1="{zero_y:.1}" x2="{:.1}" y2="{zero_y:.1}" stroke=\"#9ca3af" stroke-dasharray="4 4"/>"##,
+        r##"<line x1="{pad_l}" y1="{zero_y:.1}" x2="{:.1}" y2="{zero_y:.1}" stroke="#9ca3af" stroke-dasharray="4 4"/>"##,
         pad_l + plot_w
     );
     if let Some(ref_curve) = &opts.reference_curve
@@ -1216,7 +1551,7 @@ pub fn render_svg_chart(result: &FitResult, opts: &ChartOptions) -> String {
         let rpts = polyline_points(&ref_dev, &map_x, &map_y2);
         let _ = writeln!(
             svg,
-            r##"<polyline fill="none" stroke=\"#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{rpts}"/>"##
+            r##"<polyline fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 3" points="{rpts}"/>"##
         );
     }
     let dev_xy: Vec<(f64, f64)> = result
@@ -1514,6 +1849,215 @@ mod tests {
         );
 
         let svg = render_svg_chart(&res95, &ChartOptions::default());
-        assert!(svg.contains("<svg") && svg.contains("Deviation"));
+        assert!(svg.contains("<svg") && svg.contains("Deviation") && !svg.contains(r#"\""#));
+    }
+
+    #[test]
+    fn measured_steps_count_each_fill_as_its_own_difference() {
+        // Linear 50 L tank with two separate overlapping fills of 20 L each:
+        // 20 -> 60 % and 30 -> 70 %. Must give 50 L capacity and 60 % -> 60 %.
+        let input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 0.0,
+                max: 100.0,
+            }),
+            sensor_limits: Some((0.0, 100.0)),
+            same_unit: true,
+            method: FitMethod::MeasuredSteps,
+            steps: vec![
+                StepObs {
+                    x_start: 20.0,
+                    x_end: 60.0,
+                    delta_obs: 20.0,
+                    sigma: 0.5,
+                },
+                StepObs {
+                    x_start: 30.0,
+                    x_end: 70.0,
+                    delta_obs: 20.0,
+                    sigma: 0.5,
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let cap = res.estimated_capacity.expect("estimated capacity");
+        assert!((cap - 50.0).abs() < 1e-2, "expected ~50 L, got {cap}");
+        assert!(
+            (res.eval(60.0) - 60.0).abs() < 1e-2,
+            "eval(60)={}",
+            res.eval(60.0)
+        );
+        assert!(
+            (res.eval(30.0) - 30.0).abs() < 1e-2,
+            "eval(30)={}",
+            res.eval(30.0)
+        );
+        assert!(
+            (res.eval(70.0) - 70.0).abs() < 1e-2,
+            "eval(70)={}",
+            res.eval(70.0)
+        );
+    }
+
+    #[test]
+    fn measured_steps_handle_disjoint_fills_without_claiming_gap_visited() {
+        let input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 0.0,
+                max: 100.0,
+            }),
+            sensor_limits: Some((0.0, 100.0)),
+            same_unit: true,
+            method: FitMethod::MeasuredSteps,
+            steps: vec![
+                StepObs {
+                    x_start: 10.0,
+                    x_end: 30.0,
+                    delta_obs: 10.0,
+                    sigma: 0.5,
+                },
+                StepObs {
+                    x_start: 60.0,
+                    x_end: 80.0,
+                    delta_obs: 10.0,
+                    sigma: 0.5,
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let cap = res.estimated_capacity.expect("estimated capacity");
+        assert!((cap - 50.0).abs() < 1e-2, "expected ~50 L, got {cap}");
+        assert_eq!(res.visited, vec![(10.0, 30.0), (60.0, 80.0)]);
+        assert!(
+            (res.reliability.visited_fraction - 0.4).abs() < 1e-3,
+            "cov={}",
+            res.reliability.visited_fraction
+        );
+    }
+
+    #[test]
+    fn two_close_reference_points_have_low_coverage_and_score() {
+        let input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 0.0,
+                max: 100.0,
+            }),
+            sensor_limits: Some((0.0, 100.0)),
+            same_unit: true,
+            method: FitMethod::ReferenceLine,
+            anchors: vec![
+                AnchorObs {
+                    x: 50.0,
+                    y_obs: 48.0,
+                    sigma: 0.5,
+                },
+                AnchorObs {
+                    x: 52.0,
+                    y_obs: 50.0,
+                    sigma: 0.5,
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        assert!(
+            (res.reliability.visited_fraction - 0.02).abs() < 1e-3,
+            "cov={}",
+            res.reliability.visited_fraction
+        );
+        assert!(
+            res.reliability.score < 10.0,
+            "score={}",
+            res.reliability.score
+        );
+    }
+
+    #[test]
+    fn mixed_uses_reference_points_to_align_driving_curve() {
+        let drives = vec![DrivingObs {
+            id: "d1".into(),
+            starts_after_jump: true,
+            gap: 0.0,
+            points: (0..=8)
+                .map(|i| {
+                    let l = 90.0 - i as f64 * 10.0;
+                    let f = i as f64 * 5.0;
+                    Point { l, f, sd: 0.5 }
+                })
+                .collect(),
+        }];
+        let input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 0.0,
+                max: 100.0,
+            }),
+            sensor_limits: Some((0.0, 100.0)),
+            same_unit: true,
+            method: FitMethod::Mixed,
+            drives,
+            anchors: vec![
+                AnchorObs {
+                    x: 20.0,
+                    y_obs: 10.0,
+                    sigma: 0.2,
+                },
+                AnchorObs {
+                    x: 80.0,
+                    y_obs: 70.0,
+                    sigma: 0.2,
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        assert!(
+            (res.eval(20.0) - 10.0).abs() < 1.5,
+            "eval(20)={}",
+            res.eval(20.0)
+        );
+        assert!(
+            (res.eval(80.0) - 70.0).abs() < 1.5,
+            "eval(80)={}",
+            res.eval(80.0)
+        );
+    }
+
+    #[test]
+    fn settled_stops_with_integrals_contribute_to_driving_fit() {
+        let input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 0.0,
+                max: 100.0,
+            }),
+            sensor_limits: Some((0.0, 100.0)),
+            same_unit: true,
+            method: FitMethod::IntegratedRate,
+            stops: vec![
+                StopObs {
+                    drive: 1,
+                    x: 80.0,
+                    sd_x: 0.3,
+                    integral: Some(0.0),
+                },
+                StopObs {
+                    drive: 1,
+                    x: 50.0,
+                    sd_x: 0.3,
+                    integral: Some(15.0),
+                },
+                StopObs {
+                    drive: 1,
+                    x: 20.0,
+                    sd_x: 0.3,
+                    integral: Some(30.0),
+                },
+            ],
+            ..Default::default()
+        };
+        let res = solve_curve(&input).unwrap();
+        let cap = res.estimated_capacity.expect("capacity from settled stops");
+        assert!((cap - 50.0).abs() < 2.0, "cap={cap}");
     }
 }
