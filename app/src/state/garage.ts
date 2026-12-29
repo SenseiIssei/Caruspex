@@ -8,6 +8,7 @@ import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
 import { isShortVin } from "../lib/vin";
+import { isModelHere, isWayHere } from "./backupPlaces";
 import { joinLimits, withReading } from "./limitHistory";
 import { joinUsual, withUsual } from "./usualValues";
 import { carValue, connectGarage, fuelLogConsumptionOf, type CarValueName } from "./carAccess";
@@ -1156,7 +1157,7 @@ const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unkn
   note: { name: "Note", valid: isFilledText },
   bodyStyle: { name: "BodyStyle", valid: (v) => Number.isInteger(v) && (v as number) >= 0 },
   model: { name: "Model", valid: isFilledText },
-  xrayModel: { name: "XrayModel", valid: (v) => typeof v === "string" && v !== "" && /\.(glb|gltf)$/i.test(v) && !/^[\\/]{2}/.test(v) },
+  xrayModel: { name: "XrayModel", valid: isModelHere },
   xrayModelTurned: { name: "XrayModel", valid: (v) => typeof v === "boolean" },
   tankLitres: { name: "TankCapacity", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 },
   tankSizeSource: { name: "TankSizeSource", valid: (v) => v === "user" || v === "derived" },
@@ -1198,6 +1199,8 @@ export interface GarageRecordNotice {
 export interface GarageImportReport {
   changes: GarageRecordChange[];
   notices: GarageRecordNotice[];
+  // The garage as it would be with the backup.
+  cars?: GarageCar[];
 }
 
 // The valid single values of a car out of a backup, as the backup gives them.
@@ -1569,12 +1572,12 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";
   if (text(c.model)) out.model = c.model;
   if (text(c.vinUnit)) out.vinUnit = c.vinUnit;
-  if (text(c.xrayModel) && /\.(glb|gltf)$/i.test(c.xrayModel) && !/^[\\/]{2}/.test(c.xrayModel)) {
+  if (isModelHere(c.xrayModel)) {
     out.xrayModel = c.xrayModel;
     if (c.xrayModelTurned === true) out.xrayModelTurned = true;
   }
   const way = c.connection;
-  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device)) {
+  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device) && isWayHere(way)) {
     const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
     out.connection = {
       kind: way.kind,
@@ -1817,6 +1820,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     }
     count++;
   }
-  if (!mode.preview) commit(cars);
+  if (mode.preview) report.cars = cars;
+  else commit(cars);
   return count;
 }

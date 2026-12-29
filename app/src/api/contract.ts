@@ -176,6 +176,7 @@ export interface Commands {
   // in the user's data folder, same format as the Qt version.
   garage_load: Cmd<None, GarageCar[]>;
   garage_save: Cmd<{ cars: GarageCar[] }, void>;
+  garage_check: Cmd<{ cars: GarageCar[] }, void>;
   // The copy of a garage file that was damaged when it was loaded; null when
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;

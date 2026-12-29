@@ -1,6 +1,6 @@
 // Restoring and merging the settings of a car from a Garage backup.
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { GarageCar } from "../../api";
+import { call, type GarageCar } from "../../api";
 import { confirm } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { setLanguage } from "../../i18n";
@@ -8,6 +8,10 @@ import { unitsStore } from "../../lib/units";
 import { garageStore, importGarage, previewGarageImport, serialiseGarage, setEngine, setTankLitres } from "../../state/garage";
 import { loadGarageBackup } from "./loadBackup";
 
+vi.mock("../../api", async (original) => {
+  const api = await original<typeof import("../../api")>();
+  return { ...api, call: vi.fn(api.call) };
+});
 vi.mock("../../components/Modal", () => ({ confirm: vi.fn() }));
 vi.mock("../../components/Toast", () => ({ toast: vi.fn() }));
 
@@ -57,6 +61,15 @@ beforeEach(async () => {
 });
 
 describe("restoring the vehicle record from a backup", () => {
+  it("loads nothing from a backup the garage file could not hold", async () => {
+    const cars = garageStore.get().cars;
+    vi.mocked(call).mockRejectedValueOnce(new Error("invalid type"));
+    await expect(loadGarageBackup(backup({ ...car(C), name: 5 }))).rejects.toThrow("invalid type");
+    expect(vi.mocked(call)).toHaveBeenCalledWith("garage_check", { cars: [...cars, expect.objectContaining({ id: C, name: 5 })] });
+    expect(garageStore.get().cars).toBe(cars);
+    expect(asked).not.toHaveBeenCalled();
+  });
+
   it("replaces the values of an existing car after the owner confirms", async () => {
     let whileAsking: GarageCar[] = [];
     asked.mockImplementation(async () => {
