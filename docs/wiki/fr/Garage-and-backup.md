@@ -1,4 +1,4 @@
-<!-- en: 3aa3fe46 -->
+<!-- en: 3c0b36cc -->
 # Garage et sauvegarde
 
 Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue en général par son VIN. Tout reste sur votre appareil.
@@ -29,7 +29,7 @@ série du calculateur moteur. S'il n'est pas sûr, il demande.
 
 1. **Sauvegarder le garage** enregistre tout dans un seul fichier JSON.
 2. **Charger une sauvegarde** ajoute les voitures d'un tel fichier. Rien n'est supprimé, et une voiture présente dans les deux
-   est fusionnée.
+   est fusionnée. Pour une voiture déjà présente dans le garage, la capacité du réservoir et son origine, le carburant et la cylindrée sont restaurés depuis la sauvegarde. Si l'une de ces valeurs diffère, Caruspex affiche les changements et demande confirmation avant de les remplacer. Annuler ne charge rien. Si la sauvegarde ne contient pas de valeur valide pour l'une d'elles, la voiture conserve sa valeur actuelle et Caruspex vous l'indique.
 
 C'est aussi la façon d'emporter votre garage sur un autre ordinateur. Le fichier contient les VIN complets et vos notes, ne le publiez donc pas.
 

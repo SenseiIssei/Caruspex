@@ -1,4 +1,4 @@
-<!-- en: 3aa3fe46 -->
+<!-- en: 3c0b36cc -->
 # Garagem e backup
 
 Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente reconhecido pelo VIN. Tudo fica no seu aparelho.
@@ -29,7 +29,7 @@ do motor. Se não tiver certeza, ele pergunta.
 
 1. **Fazer backup da garagem** salva tudo em um único arquivo JSON.
 2. **Carregar backup** adiciona os carros desse arquivo. Não apaga nada, e um carro que está nos dois
-   é mesclado.
+   é mesclado. Para um carro que já está na garagem, a capacidade do depósito e a sua origem, o combustível e a cilindrada são restaurados do backup. Se algum destes valores for diferente, o Caruspex mostra as alterações e pergunta antes de os substituir. Cancelar não carrega nada. Se o backup não tiver um valor válido para algum deles, o carro mantém o valor atual e o Caruspex avisa o utilizador.
 
 Esse também é o jeito de levar sua garagem para outro computador. O arquivo contém os VINs completos e suas notas, então não o
 publique.

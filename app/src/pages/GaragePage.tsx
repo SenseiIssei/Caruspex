@@ -11,13 +11,14 @@ import { VehicleDiagram } from "../components/VehicleDiagram";
 import { translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { navigate, openGarageReport, openReport } from "../shell/nav";
-import { canSaveConnectedAsNewCar, cannotConfirmAutomatically, carKey, importGarage, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
+import { canSaveConnectedAsNewCar, cannotConfirmAutomatically, carKey, isoDate, latestOdometer, removeCar, removeDedicatedAdapter, replaceDedicatedAdapters, serialiseGarage, setDedicatedAdapter, updateCarFingerprint, useGarage } from "../state/garage";
 import { useLiveValues } from "../state/liveView";
 import { selectGarageCar, useSession } from "../state/session";
 import { CarCard } from "./garage/CarCard";
 import { ManualCarDialog, UNCONFIRMABLE_TEXT } from "./garage/dialogs";
 import { FuelTab } from "./garage/FuelTab";
 import { HistoryTab } from "./garage/HistoryTab";
+import { loadGarageBackup } from "./garage/loadBackup";
 import { LimitsTab } from "./garage/LimitsTab";
 const NoteTab = lazy(() => import("./garage/NoteTab").then((m) => ({ default: m.NoteTab })));
 import { ScansTab } from "./garage/ScansTab";
@@ -108,8 +109,7 @@ export default function GaragePage() {
     }
     if (!file) return;
     try {
-      const count = importGarage(file.content);
-      toast(tr.n("%n Auto(s) übernommen, nichts wurde gelöscht.", count), "success");
+      await loadGarageBackup(file.content);
     } catch (error) {
       toast(tr("Laden hat nicht geklappt: %1", error instanceof Error ? error.message : String(error)), "error");
     }

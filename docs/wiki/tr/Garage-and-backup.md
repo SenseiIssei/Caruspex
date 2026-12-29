@@ -1,4 +1,4 @@
-<!-- en: 3aa3fe46 -->
+<!-- en: 3c0b36cc -->
 # Garaj ve yedekleme
 
 Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.
@@ -29,7 +29,7 @@ Emin değilse sorar.
 
 1. **Garajı yedekle** her şeyi tek bir JSON dosyasına kaydeder.
 2. **Yedeği yükle** böyle bir dosyadaki araçları ekler. Hiçbir şeyi silmez ve ikisinde de bulunan bir araç
-   birleştirilir.
+   birleştirilir. Garajda zaten bulunan bir araç için yakıt deposu boyutu ve kaynağı, yakıt türü ve motor hacmi yedekten geri yüklenir. Bunlardan biri farklıysa Caruspex değişiklikleri listeler ve değiştirmeden önce sorar. İptal edilirse hiçbir şey yüklenmez. Yedekte bunlardan biri için geçerli bir değer yoksa araç mevcut değerini korur ve Caruspex bunu size bildirir.
 
 Garajınızı başka bir bilgisayara taşımanın yolu da budur. Dosyada tam VIN'ler ve notlarınız vardır, bu yüzden herkese açık
 bir yerde paylaşmayın.

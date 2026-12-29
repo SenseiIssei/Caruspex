@@ -9,7 +9,7 @@ import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
 import { isShortVin } from "../lib/vin";
 import { joinLimits, withReading } from "./limitHistory";
-import { carValue, connectGarage, fuelLogConsumptionOf } from "./carAccess";
+import { carValue, connectGarage, fuelLogConsumptionOf, type CarValueName } from "./carAccess";
 
 const G = "caruspex::Garage";
 
@@ -1066,20 +1066,433 @@ function lookupTables(v: unknown): Record<string, [number, number][]> | undefine
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-// The tank size of a backup, only when it is a positive number of litres.
-function tankSize(c: Partial<GarageCar>): Partial<GarageCar> {
-  if (typeof c.tankLitres !== "number" || !Number.isFinite(c.tankLitres) || c.tankLitres <= 0) return {};
-  const source = c.tankSizeSource === "user" || c.tankSizeSource === "derived" ? { tankSizeSource: c.tankSizeSource } : {};
-  return { tankLitres: c.tankLitres, ...source };
+// How loading a backup treats each field of a car that is in the Garage
+// already. One value of the car is restored: the backup value replaces the
+// current one. Lists of records are joined: entries only in the backup are
+// added. Lists of items the owner made are merged by the name or id of each
+// item: items only in the backup are added, items only on the car stay, and an
+// item in both comes from the backup. Identity and connection history keep
+// what the car has.
+type BackupLoading = "restore" | "union" | "merge" | "keep";
+
+const BACKUP_LOADING = {
+  name: "restore",
+  description: "restore",
+  note: "restore",
+  bodyStyle: "restore",
+  model: "restore",
+  xrayModel: "restore",
+  xrayModelTurned: "restore",
+  tankLitres: "restore",
+  tankSizeSource: "restore",
+  engineFuel: "restore",
+  displacementLitres: "restore",
+  fuelSource: "restore",
+  boards: "merge",
+  ownValues: "merge",
+  lookupTables: "merge",
+  fuel: "union",
+  trips: "union",
+  services: "union",
+  checks: "union",
+  scans: "union",
+  limits: "union",
+  repairs: "union",
+  dedicatedAdapters: "union",
+  cleared: "keep",
+  connection: "keep",
+  fingerprint: "keep",
+  id: "keep",
+  vin: "keep",
+  vinSource: "keep",
+  vinUnit: "keep",
+  firstSeen: "keep",
+  lastSeen: "keep",
+} as const satisfies Record<keyof GarageCar, BackupLoading>;
+
+type CarField = keyof typeof BACKUP_LOADING;
+type FieldsLoadedAs<L extends BackupLoading> = { [F in CarField]: (typeof BACKUP_LOADING)[F] extends L ? F : never }[CarField];
+type RestoreField = FieldsLoadedAs<"restore">;
+type MergeField = FieldsLoadedAs<"merge">;
+
+const fieldsLoadedAs = <L extends BackupLoading>(how: L): FieldsLoadedAs<L>[] =>
+  (Object.keys(BACKUP_LOADING) as CarField[]).filter((f) => BACKUP_LOADING[f] === how) as FieldsLoadedAs<L>[];
+
+const isText = (v: unknown): boolean => typeof v === "string";
+const isFilledText = (v: unknown): boolean => typeof v === "string" && v !== "";
+
+// The single values of a car that a backup restores, with the name each has
+// in the access of car values and what counts as a valid value.
+const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unknown) => boolean }> = {
+  name: { name: "Name", valid: isText },
+  description: { name: "Description", valid: isText },
+  note: { name: "Note", valid: isText },
+  bodyStyle: { name: "BodyStyle", valid: (v) => Number.isInteger(v) && (v as number) >= 0 },
+  model: { name: "Model", valid: isFilledText },
+  xrayModel: { name: "XrayModel", valid: (v) => typeof v === "string" && v !== "" && /\.(glb|gltf)$/i.test(v) && !/^[\\/]{2}/.test(v) },
+  xrayModelTurned: { name: "XrayModel", valid: (v) => typeof v === "boolean" },
+  tankLitres: { name: "TankCapacity", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 },
+  tankSizeSource: { name: "TankSizeSource", valid: (v) => v === "user" || v === "derived" },
+  engineFuel: { name: "FuelType", valid: (v) => v === 1 || v === 2 },
+  displacementLitres: { name: "Displacement", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 8 },
+  fuelSource: { name: "FuelSource", valid: (v) => cleanFuelSource(v) !== undefined },
+};
+
+const RESTORE_ORDER = fieldsLoadedAs("restore");
+const MERGE_ORDER = fieldsLoadedAs("merge");
+
+const MERGE_NAMES: Record<MergeField, CarValueName> = { boards: "Boards", ownValues: "OwnValues", lookupTables: "LookupTables" };
+
+export type GarageRecordValue = number | string | boolean | undefined;
+
+export interface GarageRecordChange {
+  entry: number;
+  car: string;
+  carName: string;
+  field: CarValueName;
+  // The board, own value or lookup table that is replaced; absent for a single value.
+  item?: string;
+  before: GarageRecordValue;
+  after: GarageRecordValue;
 }
 
-// The engine fuel and displacement of a backup, only when they make sense.
-function engine(c: Partial<GarageCar>): Partial<GarageCar> {
-  const out: Partial<GarageCar> = {};
-  if (c.engineFuel === 1 || c.engineFuel === 2) out.engineFuel = c.engineFuel;
-  const litres = c.displacementLitres;
-  if (typeof litres === "number" && Number.isFinite(litres) && litres > 0 && litres <= 8) out.displacementLitres = litres;
+export interface GarageRecordNotice {
+  carName: string;
+  field: CarValueName;
+  reason: "missing" | "invalid";
+  // kept: the car keeps its value; unspecified: no usable value is left;
+  // cleared: the source of the replaced tank size was removed.
+  result: "kept" | "unspecified" | "cleared";
+}
+
+export interface GarageImportReport {
+  changes: GarageRecordChange[];
+  notices: GarageRecordNotice[];
+}
+
+// The valid single values of a car out of a backup, as the backup gives them.
+function restoredValues(c: Partial<GarageCar>): Partial<GarageCar> {
+  const out: Record<string, unknown> = {};
+  for (const field of RESTORE_ORDER) {
+    const value: unknown = c[field];
+    if (!RESTORE_FIELDS[field].valid(value)) continue;
+    if (field === "tankSizeSource" && !RESTORE_FIELDS.tankLitres.valid(c.tankLitres)) continue;
+    if (field === "xrayModelTurned" && !RESTORE_FIELDS.xrayModel.valid(c.xrayModel)) continue;
+    out[field] = field === "fuelSource" ? cleanFuelSource(value) : value;
+  }
+  return out as Partial<GarageCar>;
+}
+
+const sameChange = (a: GarageRecordChange, b: GarageRecordChange): boolean =>
+  a.entry === b.entry &&
+  a.car === b.car &&
+  a.field === b.field &&
+  a.item === b.item &&
+  Object.is(a.before, b.before) &&
+  Object.is(a.after, b.after);
+
+function recordLabel(car: Partial<GarageCar>): string {
+  if (typeof car.name === "string" && car.name !== "") return car.name;
+  if (typeof car.description === "string" && car.description !== "") return car.description;
+  if (typeof car.vin === "string" && car.vin !== "") return car.vin;
+  return typeof car.id === "string" ? car.id : "";
+}
+
+function shownRecordValue(v: unknown): GarageRecordValue {
+  if (v === undefined || v === null) return undefined;
+  if (typeof v === "number" || typeof v === "string" || typeof v === "boolean") return v;
+  return JSON.stringify(v);
+}
+
+// JSON with the keys of every object in one order, to compare stored values.
+function stableJson(v: unknown): string {
+  if (Array.isArray(v)) return "[" + v.map(stableJson).join(",") + "]";
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    return (
+      "{" +
+      Object.keys(o)
+        .filter((k) => o[k] !== undefined)
+        .sort()
+        .map((k) => JSON.stringify(k) + ":" + stableJson(o[k]))
+        .join(",") +
+      "}"
+    );
+  }
+  return JSON.stringify(v) ?? "undefined";
+}
+
+const absent = (v: unknown): boolean => v === undefined || v === null || v === "";
+
+// Reports values that a backup cannot restore.
+function recordNotices(raw: Partial<GarageCar>, mine: GarageCar | null, carLabel: string, report: GarageImportReport): void {
+  for (const field of RESTORE_ORDER) {
+    // The turn belongs to the 3D model and is reported with it.
+    if (field === "xrayModelTurned") continue;
+    const value: unknown = raw[field];
+    const def = RESTORE_FIELDS[field];
+    const missing = value === undefined || value === null;
+    const validTank = RESTORE_FIELDS.tankLitres.valid(raw.tankLitres);
+    if (def.valid(value) && (field !== "tankSizeSource" || validTank)) continue;
+    const current: unknown = mine ? mine[field] : undefined;
+    const hasCurrent = !absent(current);
+    if (field === "tankSizeSource") {
+      // Without a tank size in the backup, a missing source is the same gap.
+      if (!validTank && missing) continue;
+      const result = validTank ? sourceResult(raw, mine) : hasCurrent && mine?.tankLitres != null ? "kept" : "unspecified";
+      if (missing && result === "unspecified") continue;
+      report.notices.push({ carName: carLabel, field: def.name, reason: missing ? "missing" : "invalid", result });
+      continue;
+    }
+    if (missing && !hasCurrent) continue;
+    report.notices.push({ carName: carLabel, field: def.name, reason: missing ? "missing" : "invalid", result: hasCurrent ? "kept" : "unspecified" });
+  }
+  // Lists of items that the backup gives in a form that cannot be read.
+  for (const field of MERGE_ORDER) {
+    const value: unknown = raw[field];
+    if (value === undefined || value === null) continue;
+    if (mergeItems(field, value) !== undefined) continue;
+    const hasCurrent = mine ? !absent(mine[field]) : false;
+    report.notices.push({ carName: carLabel, field: MERGE_NAMES[field], reason: "invalid", result: hasCurrent ? "kept" : "unspecified" });
+  }
+}
+
+// The source belongs to the tank size it describes.
+function sourceResult(raw: Partial<GarageCar>, mine: GarageCar | null): GarageRecordNotice["result"] {
+  if (!mine || mine.tankLitres == null || mine.tankSizeSource == null) return "unspecified";
+  return mine.tankLitres === raw.tankLitres ? "kept" : "cleared";
+}
+
+interface MergeItem {
+  key: string;
+  label: string;
+  value: unknown;
+}
+
+type StandIn = GarageOwnValues["standIns"][number];
+
+// The items of a merged list, each with its stable name or id; undefined when
+// the list is given in a form that cannot be read.
+function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined {
+  if (field === "boards") {
+    if (!Array.isArray(value)) return undefined;
+    return value
+      .filter((b): b is GarageBoard => !!b && typeof b === "object" && typeof b.name === "string" && Array.isArray(b.tiles))
+      .map((b) => ({ key: b.name, label: b.name, value: b }));
+  }
+  if (field === "lookupTables") {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+    const tables = lookupTables(value) ?? {};
+    return Object.entries(tables).map(([name, points]) => ({ key: name, label: name, value: points }));
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const own = joinOwnValues(value as Partial<GarageOwnValues>);
+  const items: MergeItem[] = [];
+  for (const ref of ownRefs(own)) {
+    items.push({
+      key: "ref:" + ref,
+      label: ref,
+      value: { off: own.off.includes(ref), along: own.along.includes(ref), keep: (own.keep ?? []).includes(ref) },
+    });
+  }
+  for (const s of own.standIns) {
+    items.push({ key: "standIn:" + s.pid, label: s.pid.toString(16).toUpperCase().padStart(4, "0"), value: s });
+  }
+  return items;
+}
+
+function ownRefs(own: GarageOwnValues): string[] {
+  const refs: string[] = [];
+  for (const ref of [...own.off, ...own.along, ...(own.keep ?? [])]) if (!refs.includes(ref)) refs.push(ref);
+  return refs;
+}
+
+function hasItems(field: MergeField, current: unknown): boolean {
+  if (current === undefined || current === null) return false;
+  if (field === "ownValues") return true;
+  return Object.keys(current as object).length > 0;
+}
+
+// The items of the backup for a merged list, cleaned; undefined when the
+// backup has none or gives them in a form that cannot be read.
+function backupItems(field: MergeField, raw: Partial<GarageCar>): MergeItem[] | undefined {
+  const value: unknown = raw[field];
+  if (value === undefined || value === null) return undefined;
+  return mergeItems(field, value);
+}
+
+// The list of the car with the items of the backup merged in. With replace,
+// an item in both comes from the backup; without it, such an item stays as
+// the car has it. Items only in the backup are added either way. The items
+// replaced from the backup are listed in changes.
+function mergeList(
+  entry: number,
+  field: MergeField,
+  raw: Partial<GarageCar>,
+  mine: GarageCar,
+  carName: string,
+  changes: GarageRecordChange[] | null,
+  replace: boolean,
+): unknown {
+  const backup = backupItems(field, raw);
+  const current: unknown = mine[field];
+  if (!backup) return current;
+  if (!hasItems(field, current)) {
+    if (field === "boards") return backup.length > 0 ? backup.map((b) => b.value) : current;
+    if (field === "lookupTables") return backup.length > 0 ? Object.fromEntries(backup.map((b) => [b.key, b.value])) : current;
+    return joinOwnValues(raw.ownValues as Partial<GarageOwnValues>);
+  }
+  const mineItems = mergeItems(field, current) ?? [];
+  const replaced = new Map<string, MergeItem>();
+  const added: MergeItem[] = [];
+  for (const item of backup) {
+    const before = mineItems.find((m) => m.key === item.key);
+    if (!before) {
+      added.push(item);
+      continue;
+    }
+    if (!replace || stableJson(before.value) === stableJson(item.value)) continue;
+    replaced.set(item.key, item);
+    changes?.push({
+      entry,
+      car: carKey(mine),
+      carName,
+      field: MERGE_NAMES[field],
+      item: item.label,
+      before: shownRecordValue(before.value),
+      after: shownRecordValue(item.value),
+    });
+  }
+  if (field === "boards") {
+    const boards = (current as GarageBoard[]).map((b) => (replaced.get(b.name)?.value as GarageBoard | undefined) ?? b);
+    return [...boards, ...added.map((a) => a.value as GarageBoard)];
+  }
+  if (field === "lookupTables") {
+    const out: Record<string, [number, number][]> = { ...(current as Record<string, [number, number][]>) };
+    for (const [key, item] of replaced) out[key] = item.value as [number, number][];
+    for (const a of added) out[a.key] = a.value as [number, number][];
+    return out;
+  }
+  const own = joinOwnValues(current as Partial<GarageOwnValues>);
+  const out: GarageOwnValues = { off: [], along: [], keep: [], standIns: [] };
+  const backupOwn = new Map(backup.filter((b) => b.key.startsWith("ref:")).map((b) => [b.key.slice(4), b.value as { off: boolean; along: boolean; keep: boolean }]));
+  const refs = ownRefs(own);
+  for (const a of added) if (a.key.startsWith("ref:")) refs.push(a.key.slice(4));
+  for (const ref of refs) {
+    const onCar = ownRefs(own).includes(ref);
+    const fromBackup = replace || !onCar ? backupOwn.get(ref) : undefined;
+    const flags = (onCar ? fromBackup : backupOwn.get(ref)) ?? { off: own.off.includes(ref), along: own.along.includes(ref), keep: (own.keep ?? []).includes(ref) };
+    if (flags.off) out.off.push(ref);
+    if (flags.along) out.along.push(ref);
+    if (flags.keep) out.keep!.push(ref);
+  }
+  for (const s of own.standIns) out.standIns.push((replaced.get("standIn:" + s.pid)?.value as StandIn | undefined) ?? s);
+  for (const a of added) if (a.key.startsWith("standIn:")) out.standIns.push(a.value as StandIn);
+  if (out.keep!.length === 0) delete out.keep;
   return out;
+}
+
+function restoreCarSettings(
+  entry: number,
+  raw: Partial<GarageCar>,
+  car: GarageCar,
+  mine: GarageCar,
+  report: GarageImportReport,
+  mode: GarageImportMode,
+): void {
+  const carName = recordLabel(mine) || recordLabel(car);
+  recordNotices(raw, mine, carName, report);
+  const target = mine as unknown as Record<string, unknown>;
+  const desired = restoredValues(raw) as Record<string, unknown>;
+  if (desired.tankLitres !== undefined && desired.tankSizeSource === undefined) {
+    if (mine.tankLitres === desired.tankLitres) {
+      if (mine.tankSizeSource !== undefined) desired.tankSizeSource = mine.tankSizeSource;
+    } else if (mine.tankSizeSource !== undefined) {
+      desired.tankSizeSource = undefined;
+    }
+  }
+  // The turn of the 3D model comes with the model.
+  if (desired.xrayModel !== undefined && desired.xrayModelTurned === undefined) desired.xrayModelTurned = false;
+  const changes: GarageRecordChange[] = [];
+  const writes: RestoreField[] = [];
+  for (const field of RESTORE_ORDER) {
+    if (!Object.hasOwn(desired, field)) continue;
+    const before: unknown = mine[field];
+    const after = desired[field];
+    const same =
+      field === "fuelSource"
+        ? stableJson(before) === stableJson(after)
+        : Object.is(absent(before) ? undefined : before, absent(after) ? undefined : after);
+    if (same) continue;
+    if (field === "xrayModelTurned" && desired.xrayModel === undefined) continue;
+    writes.push(field);
+    // The turn is listed with its model when the model changes too.
+    if (field === "xrayModelTurned" && mine.xrayModel !== desired.xrayModel) continue;
+    // Filling a value that the car does not have replaces nothing. A source
+    // without a tank size is not a value of its own.
+    const sourceOnly = field === "tankSizeSource" && mine.tankLitres == null;
+    const turnedOnly = field === "xrayModelTurned" && mine.xrayModel == null;
+    const fills = absent(before) || sourceOnly || turnedOnly;
+    if (!fills || (field === "tankSizeSource" && before == null && mine.tankLitres != null)) {
+      changes.push({ entry, car: carKey(mine), carName, field: RESTORE_FIELDS[field].name, before: shownRecordValue(before), after: shownRecordValue(after) });
+    }
+  }
+  for (const field of MERGE_ORDER) mergeList(entry, field, raw, mine, carName, changes, true);
+  report.changes.push(...changes);
+  const tankChanges = changes.filter((c) => c.field === "TankCapacity" || c.field === "TankSizeSource");
+  const xrayChanges = changes.filter((c) => c.field === "XrayModel");
+  const approved = (list: GarageRecordChange[]): boolean =>
+    mode.preview === true || list.every((c) => mode.approved?.some((a) => sameChange(a, c)) ?? false);
+  for (const field of writes) {
+    const name = RESTORE_FIELDS[field].name;
+    const relevant =
+      field === "tankLitres" || field === "tankSizeSource"
+        ? tankChanges
+        : field === "xrayModel" || field === "xrayModelTurned"
+          ? xrayChanges
+          : changes.filter((c) => c.field === name && c.item === undefined);
+    if (!approved(relevant)) continue;
+    if (desired[field] === undefined || (field === "xrayModelTurned" && desired[field] === false)) delete target[field];
+    else target[field] = desired[field];
+  }
+  for (const field of MERGE_ORDER) {
+    const conflicts = changes.filter((c) => c.field === MERGE_NAMES[field] && c.item !== undefined);
+    const next = mergeList(entry, field, raw, mine, carName, null, approved(conflicts));
+    if (next === undefined) delete target[field];
+    else target[field] = next;
+  }
+}
+
+interface GarageImportMode {
+  preview?: boolean;
+  approved?: readonly GarageRecordChange[];
+  report?: GarageImportReport;
+}
+
+export function previewGarageImport(text: string): GarageImportReport {
+  const report: GarageImportReport = { changes: [], notices: [] };
+  readGarageImport(text, { preview: true, report });
+  return report;
+}
+
+// What the owner loaded may replace values only as far as the owner confirmed
+// exactly these changes.
+export function importGarageWithReport(text: string, approved: readonly GarageRecordChange[] = []): { count: number; report: GarageImportReport } {
+  // Check before writing: values that changed while the question was open
+  // were not confirmed, and nothing of the file is loaded then.
+  const current = previewGarageImport(text).changes;
+  if (current.some((c) => !approved.some((a) => sameChange(a, c)))) {
+    throw new GarageImportChanged();
+  }
+  const report: GarageImportReport = { changes: [], notices: [] };
+  const count = readGarageImport(text, { approved, report });
+  return { count, report };
+}
+
+export class GarageImportChanged extends Error {
+  constructor() {
+    super("The Garage changed while the backup was being loaded.");
+  }
 }
 
 // The fuel level source of a backup, without positional keys.
@@ -1249,13 +1662,21 @@ function cleanFingerprint(raw: CarFingerprint): CarFingerprint | undefined {
   return Object.keys(out).length > 0 ? out : undefined;
 }
 
-// Merges by id (or VIN for legacy backups); for a car that exists already,
-// entries are added, nothing is removed but scans past the last ten. Returns
-// the number of cars, or throws with the parse error.
+// Merges by id (or VIN for legacy backups). For a car that exists already,
+// BACKUP_LOADING says how each field is loaded: single values are restored,
+// lists are joined or merged by item, and identity and connection history keep
+// what the car has. A value or item of the car is replaced only when the owner
+// confirmed it. Nothing is removed but scans past the last ten.
+// Returns the number of cars, or throws with the parse error.
 export function importGarage(text: string): number {
+  return readGarageImport(text, {});
+}
+
+function readGarageImport(text: string, mode: GarageImportMode): number {
   const doc = JSON.parse(text) as { cars?: Partial<GarageCar>[] };
-  const incoming: GarageCar[] = (doc.cars ?? [])
-    .filter((c) => (typeof c.id === "string" && c.id !== "") || (typeof c.vin === "string" && c.vin !== ""))
+  const report = mode.report ?? { changes: [], notices: [] };
+  const rawCars = (doc.cars ?? []).filter((c) => (typeof c.id === "string" && c.id !== "") || (typeof c.vin === "string" && c.vin !== ""));
+  const incoming: GarageCar[] = rawCars
     .map((c) => {
       const vin = typeof c.vin === "string" ? c.vin : "";
       const rawId = typeof c.id === "string" ? c.id : "";
@@ -1280,8 +1701,7 @@ export function importGarage(text: string): number {
         ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
         ...ownWords(c),
-        ...tankSize(c),
-        ...engine(c),
+        ...restoredValues(c),
         ...clearing(c.cleared),
         ...answers(c.repairs),
       };
@@ -1290,7 +1710,8 @@ export function importGarage(text: string): number {
   const cars = assignIds(structuredClone(garageStore.get().cars));
   let count = 0;
   const claimed = new Set<GarageCar>();
-  for (const car of assigned) {
+  for (const [entry, car] of assigned.entries()) {
+    const raw = rawCars[entry]!;
     let mine = cars.find((c) => (carKey(c) === carKey(car) || sameObdVin(c, car)) && !contradicts(c, car));
     if (!mine) {
       // Two devices can give the same car different ids: a car created blank
@@ -1314,6 +1735,7 @@ export function importGarage(text: string): number {
         const seed = identitySeed(car.vin, car.vinSource, car.fingerprint) ?? "caruspex-id:" + carKey(car);
         car.id = allocateId(seed, used);
       }
+      recordNotices(raw, null, recordLabel(car) || carKey(car), report);
       cars.push(car);
       count++;
       continue;
@@ -1338,21 +1760,9 @@ export function importGarage(text: string): number {
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.repairs) mine.repairs = joinRepairs(mine.repairs, car.repairs);
-    if (car.boards) mine.boards ??= car.boards;
-    if (car.ownValues) mine.ownValues ??= car.ownValues;
-    if (car.model) mine.model ||= car.model;
-    mine.name ||= car.name;
-    mine.note ||= car.note;
-    if (car.tankLitres !== undefined && mine.tankLitres === undefined) {
-      mine.tankLitres = car.tankLitres;
-      if (car.tankSizeSource) mine.tankSizeSource = car.tankSizeSource;
-    }
+    restoreCarSettings(entry, raw, car, mine, report, mode);
     if (car.connection) mine.connection ??= car.connection;
     if (car.fingerprint) mine.fingerprint = mergeFingerprint(mine.fingerprint, car.fingerprint);
-    if (car.lookupTables) mine.lookupTables ??= car.lookupTables;
-    if (car.fuelSource) mine.fuelSource ??= car.fuelSource;
-    if (car.engineFuel !== undefined) mine.engineFuel ??= car.engineFuel;
-    if (car.displacementLitres !== undefined) mine.displacementLitres ??= car.displacementLitres;
     if (car.dedicatedAdapters?.length) {
       const existing = mine.dedicatedAdapters ?? [];
       for (const a of car.dedicatedAdapters) {
@@ -1360,12 +1770,8 @@ export function importGarage(text: string): number {
       }
       mine.dedicatedAdapters = existing;
     }
-    if (car.xrayModel && !mine.xrayModel) {
-      mine.xrayModel = car.xrayModel;
-      if (car.xrayModelTurned) mine.xrayModelTurned = true;
-    }
     count++;
   }
-  commit(cars);
+  if (!mode.preview) commit(cars);
   return count;
 }

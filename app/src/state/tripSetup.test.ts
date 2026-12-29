@@ -3,7 +3,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GarageCar } from "../api";
 import { parseDisplacement } from "../pages/garage/NoteTab";
-import { garageStore, importGarage, serialiseGarage, setEngine } from "./garage";
+import { garageStore, importGarageWithReport, previewGarageImport, serialiseGarage, setEngine } from "./garage";
 import {
   DEFAULT_DISPLACEMENT,
   engineFor,
@@ -65,14 +65,14 @@ describe("the engine of a car", () => {
     for (const text of ["0", "-1", "8.5", "abc"]) expect(parseDisplacement(text), text).toBeNull();
   });
 
-  it("comes back from a backup, and does not replace one already stored", () => {
+  it("comes back from a backup, and replaces one already stored after confirmation", () => {
     setEngine(A, { engineFuel: 1 });
     const backup = JSON.stringify({
       version: 2,
       cars: [car(A, { engineFuel: 2, displacementLitres: 3 }), car(B, { engineFuel: 2 }), { ...car("car-00000000000c"), engineFuel: 7 }],
     });
-    importGarage(backup);
-    expect(engineFor(A)).toEqual({ fuel: 1, displacement: 3 });
+    importGarageWithReport(backup, previewGarageImport(backup).changes);
+    expect(engineFor(A)).toEqual({ fuel: 2, displacement: 3 });
     expect(engineFor(B).fuel).toBe(2);
     expect(serialiseGarage()).not.toContain('"engineFuel": 7');
   });
