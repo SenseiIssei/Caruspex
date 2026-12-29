@@ -6,6 +6,7 @@
 use std::ffi::{CStr, c_char, c_void};
 
 use libloading::Library;
+use libloading::os::windows::{LOAD_WITH_ALTERED_SEARCH_PATH, Library as WindowsLibrary};
 
 use crate::api::constants::{ERR_NOT_SUPPORTED, MESSAGE_ROOM, NO_ERROR};
 use crate::api::{Ioctl, IoctlOut, Message, PassThru};
@@ -128,6 +129,23 @@ unsafe fn symbol<T: Copy>(library: &Library, name: &[u8]) -> Option<T> {
     unsafe { library.get::<T>(name).ok().map(|s| *s) }
 }
 
+/// Loads a DLL. Many drivers bring further DLLs along in their own folder;
+/// Windows only looks there when it is told to, and only takes that for a
+/// full path with backslashes.
+///
+/// # Safety
+/// As for [`Library::new`]: the initialisation of the DLL runs.
+unsafe fn load_library(library: &str) -> Result<Library, libloading::Error> {
+    let path = library.replace('/', "\\");
+    if !std::path::Path::new(&path).is_absolute() {
+        // SAFETY: as the caller promises.
+        return unsafe { Library::new(library) };
+    }
+    // SAFETY: as the caller promises.
+    unsafe { WindowsLibrary::load_with_flags(path, LOAD_WITH_ALTERED_SEARCH_PATH) }
+        .map(Library::from)
+}
+
 /// Why a DLL is no usable driver.
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadError {
@@ -142,7 +160,7 @@ impl Dll {
     pub fn load(library: &str) -> Result<Dll, LoadError> {
         // SAFETY: loading a PassThru driver runs its initialisation, which is
         // what the user asked for by choosing it.
-        let module = unsafe { Library::new(library) }.map_err(|_| LoadError::NotLoadable)?;
+        let module = unsafe { load_library(library) }.map_err(|_| LoadError::NotLoadable)?;
         // SAFETY: the types follow SAE J2534-1 04.04.
         let functions = unsafe {
             (

@@ -1369,3 +1369,37 @@ fn a_cable_that_comes_off_in_a_scan_makes_no_unit_missing_or_fine() {
     // The cable came off before the end and after it.
     assert!((1..79).contains(&whole), "{whole}");
 }
+
+#[test]
+fn codes_whose_test_has_not_run_are_no_faults() {
+    // A Ford lists every code it knows (issue 527).
+    let (mut elm, script) = script_rig("6");
+    let set = |cmd: &str, r: Reply| script.lock().unwrap().set(cmd, r);
+    let answer = |payload: &str| reply(&[payload], &[payload]);
+    set("1902FF", answer("59 02 FF 01 71 00 50"));
+    let mut uds = Uds::new(&mut elm);
+    assert!(uds.read_dtcs(0xFF).unwrap().is_empty());
+    set("1902FF", answer("59 02 FF 01 71 00 58"));
+    let codes = uds.read_dtcs(0xFF).unwrap();
+    assert_eq!(codes.len(), 1);
+    assert!(codes[0].confirmed);
+}
+
+#[test]
+fn a_fault_list_that_never_arrives_whole_is_asked_for_without_untested_codes() {
+    let (mut elm, script) = script_rig("6");
+    let set = |cmd: &str, r: Reply| script.lock().unwrap().set(cmd, r);
+    set(
+        "1902FF",
+        reply(
+            &["01B", "0: 59 02 FF 01 71 00", "1: 50 04 20 00 50 03 00"],
+            &[],
+        ),
+    );
+    let mut uds = Uds::new(&mut elm);
+    assert!(uds.read_dtcs(0xFF).is_err());
+    set("1902AF", reply(&["59 02 FF 03 00 00 2F"], &[]));
+    let codes = uds.read_dtcs(0xFF).unwrap();
+    assert_eq!(codes.len(), 1);
+    assert_eq!(codes[0].code, "P0300");
+}

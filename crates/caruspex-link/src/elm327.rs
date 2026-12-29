@@ -795,15 +795,13 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
         ..ElmResult::default()
     };
 
+    // Some adapters print "NO DATA" below an answer, when no second unit
+    // follows. The answer counts then.
+    let mut no_data = false;
     for line in &result.lines {
         if starts_with_upper(line, "NO DATA") {
-            result.status = ElmStatus::NoData;
-            result.message = l(
-                "Steuergerät unterstützt diese Anfrage nicht (NO DATA).",
-                "Control unit does not support this request (NO DATA).",
-            )
-            .to_string();
-            return result;
+            no_data = true;
+            continue;
         }
         if ERRORS.iter().any(|err| is_error_line(line, err)) {
             result.status = ElmStatus::BusError;
@@ -858,10 +856,17 @@ fn decode_lines(lines: Vec<String>, expected_service: u8, headers: HeaderFormat)
             return result;
         }
         result.status = ElmStatus::NoData;
-        result.message = l(
-            "Keine verwertbare Antwort erhalten.",
-            "No usable response received.",
-        )
+        result.message = if no_data {
+            l(
+                "Steuergerät unterstützt diese Anfrage nicht (NO DATA).",
+                "Control unit does not support this request (NO DATA).",
+            )
+        } else {
+            l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received.",
+            )
+        }
         .to_string();
     }
     result
@@ -1631,8 +1636,16 @@ impl Elm327 {
         let wait_ms = (timeout_ms as f64 * scale) as u64;
 
         const MAX_REPLY_BYTES: usize = 1024 * 1024;
+        // A long fault list takes seconds over Bluetooth LE. While it still
+        // comes in, the time is not over: cut off, its rest would be taken
+        // for the answers to the next commands. An adapter command such as
+        // ATMA never ends by itself, so only requests to the car wait longer.
+        const MORE_COMES_MS: u64 = 500;
+        const LONGEST_REPLY_MS: u64 = 20_000;
+        let may_take_longer = asks_the_car(command);
         let mut buffer: Vec<u8> = Vec::new();
-        let deadline = now_ms() + wait_ms;
+        let mut deadline = now_ms() + wait_ms;
+        let last_call = deadline + LONGEST_REPLY_MS;
         let mut prompt = false;
         let mut overflow = false;
         while now_ms() < deadline {
@@ -1648,6 +1661,9 @@ impl Elm327 {
                 if buffer.len() > MAX_REPLY_BYTES {
                     overflow = true;
                     break;
+                }
+                if may_take_longer {
+                    deadline = deadline.max((now_ms() + MORE_COMES_MS).min(last_call));
                 }
             } else if t.lost() {
                 // Nothing will come any more.
@@ -2558,9 +2574,14 @@ impl Elm327 {
             };
             let can = is_can_protocol(proto)
                 || (own_choice && protocol_order.chars().any(is_can_protocol));
-            for _ in 0..2 {
+            for attempt in 0..2 {
                 let mut probe = self.request("0100", 0x01, timeout);
-                if !probe.ok() && probe.status != ElmStatus::AdapterError && can {
+                // Many cars know the identifiers F4xx next to the classic
+                // services, so one lost answer is not enough: only a refusal
+                // or silence twice says that the car has nothing else.
+                let not_classic = probe.status == ElmStatus::Negative
+                    || (attempt > 0 && probe.status != ElmStatus::AdapterError);
+                if !probe.ok() && not_classic && can {
                     // Newer cars may know the emission services only over UDS.
                     let uds = self.uds_request("22F400", timeout);
                     if uds.ok()
