@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garaje y copia de seguridad
 
 Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalmente reconocido por su VIN. Todo se queda en tu aparato.
@@ -54,3 +54,5 @@ La pestaña **Calibración** de un coche recopila las mediciones con las que se 
 - **Datos recopilados.** Las mediciones se listan por tipo: trayectos, paradas estabilizadas, pasos medidos y puntos de referencia. Cada una se puede excluir, volver a incluir o eliminar. Los datos de una curva se pueden exportar como JSON o JSONL, lo que basta para determinar tú mismo una curva e introducirla como tabla.
 
 Durante la conducción, el recopilador registra la lectura del sensor antes de aplicar cualquier curva, guarda segmentos cortos de conducción en movimiento y, por separado, las paradas en las que la lectura se estabilizó. Las mediciones guardadas no tienen fecha, posición ni VIN. Las conexiones de demostración y reproducción nunca leen ni escriben los datos de calibración de un coche. **Borrar todos los datos** también borra los datos de calibración.
+
+La recopilación se ejecuta en segundo plano dentro de la aplicación siempre que el coche está conectado, sin importar qué página esté abierta. En Android, Caruspex también inicia un servicio en primer plano con una notificación silenciosa permanente mientras la recopilación está activa, para seguir recopilando al cambiar de aplicación o apagar la pantalla; el servicio se detiene al desconectar o desactivar la recopilación. Android 13 y posteriores piden una vez el permiso de notificaciones para mostrar la notificación permanente.

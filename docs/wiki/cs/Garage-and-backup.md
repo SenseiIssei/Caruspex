@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garáž a záloha
 
 Každé auto, které Caruspex viděl, dostane záznam v **Garáži** a obvykle se pozná podle VIN. Všechno zůstává ve vašem zařízení.
@@ -55,3 +55,5 @@ Karta **Kalibrace** vozidla sbírá naměřená data, ze kterých lze takovou k�
 - **Shromážděná data.** Naměřená data jsou vypsána podle druhu: jízdy, ustálená zastavení, měřené kroky a referenční body. Každé lze vyloučit, znovu zahrnout nebo smazat. Data jedné křivky lze exportovat jako JSON nebo JSONL, což stačí k tomu, abyste si křivku určili sami a zadali ji jako tabulku.
 
 Během jízdy sběrač zaznamenává hodnotu snímače před použitím jakékoli křivky, ukládá krátké úseky jízdy v pohybu a, odděleně, zastavení, při kterých se hodnota ustálila. Uložená naměřená data neobsahují datum, polohu ani VIN. Připojení demo a přehrávání nikdy nečtou ani nezapisují kalibrační data vozidla. **Smazat všechna data** odstraní i kalibrační data.
+
+Sběr běží na pozadí aplikace vždy, když je auto připojené, bez ohledu na otevřenou stránku. Na Androidu Caruspex při aktivním sběru také spustí službu na popředí s tichým trvalým oznámením, takže sběr pokračuje i po přepnutí aplikace nebo vypnutí obrazovky; služba se zastaví po odpojení nebo vypnutí sběru. Android 13 a novější jednou požádá o oprávnění k oznámením, aby bylo možné trvalé oznámení zobrazit.

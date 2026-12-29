@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garaż i kopia zapasowa
 
 Każde auto, które widział Caruspex, dostaje wpis w **Garażu**, zwykle rozpoznawany po VIN. Wszystko zostaje na twoim
@@ -57,3 +57,5 @@ Karta **Kalibracja** pojazdu zbiera pomiary, z których można wyznaczyć taką 
 - **Zebrane dane.** Pomiary są wypisane według rodzaju: przejazdy, ustabilizowane postoje, zmierzone kroki i punkty odniesienia. Każdy można wykluczyć, ponownie uwzględnić lub usunąć. Dane jednej krzywej można wyeksportować jako JSON lub JSONL, co wystarcza, aby samemu wyznaczyć krzywą i wpisać ją jako tabelę.
 
 Podczas jazdy moduł zbierający zapisuje wskazanie czujnika przed zastosowaniem jakiejkolwiek krzywej, zapisuje krótkie odcinki jazdy w ruchu oraz, osobno, postoje, na których wskazanie się ustabilizowało. Zapisane pomiary nie zawierają daty, pozycji ani VIN. Połączenia demo i odtwarzania nigdy nie czytają ani nie zapisują danych kalibracji pojazdu. **Usuń wszystkie dane** usuwa także dane kalibracji.
+
+Zbieranie działa w tle aplikacji zawsze, gdy samochód jest połączony, niezależnie od otwartej strony. Na Androidzie Caruspex uruchamia też podczas aktywnego zbierania usługę pierwszego planu z cichym stałym powiadomieniem, dzięki czemu dane są dalej zbierane po przełączeniu aplikacji lub wyłączeniu ekranu; usługa zatrzymuje się po rozłączeniu lub wyłączeniu zbierania. Android 13 i nowsze proszą raz o uprawnienie do powiadomień, aby móc wyświetlać to powiadomienie.

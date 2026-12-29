@@ -199,6 +199,7 @@ impl Worker {
         } else if !self.has_cal_poll() && !self.page_live && self.poll_timer.active {
             self.poll_timer.stop();
         }
+        self.sync_background_service();
     }
 
     /// Restarts calibration-only polling after a one-shot scan or check that

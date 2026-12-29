@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garage und Sicherung
 
 Jedes Auto, das Caruspex gesehen hat, bekommt einen Eintrag in der **Garage**, meistens erkannt an seiner Fahrgestellnummer.
@@ -56,3 +56,5 @@ Der Reiter **Kalibrierung** eines Autos sammelt die Messdaten, aus denen sich so
 - **Gesammelte Daten.** Die Messdaten stehen nach Art geordnet da: Fahrten, beruhigte Stopps, gemessene Schritte und Referenzpunkte. Jede lässt sich ausschließen, wieder einbeziehen oder löschen. Die Daten einer Kurve lassen sich als JSON oder JSONL exportieren, was reicht, um selbst eine Kurve zu bestimmen und als Tabelle einzutragen.
 
 Beim Fahren zeichnet der Sammler den Sensorwert auf, bevor eine Kurve angewendet wird, und speichert kurze Abschnitte der Fahrt und, getrennt davon, Stopps, an denen sich der Wert beruhigt hat. Gespeicherte Messdaten enthalten kein Datum, keine Position und keine Fahrgestellnummer. Demo- und Wiedergabeverbindungen lesen oder schreiben nie die Kalibrierdaten eines Autos. **Alle Daten löschen** entfernt auch die Kalibrierdaten.
+
+Die Sammlung läuft im Hintergrund der App, sobald das Auto verbunden ist, unabhängig davon, welche Seite geöffnet ist. Auf Android startet Caruspex bei aktiver Sammlung zusätzlich einen Vordergrunddienst mit einer lautlosen dauerhaften Benachrichtigung, damit beim Wechsel in eine andere App oder bei ausgeschaltetem Bildschirm weitergesammelt wird; der Dienst endet beim Trennen oder wenn die Sammlung ausgeschaltet wird. Android 13 und neuer fragen einmal nach der Benachrichtigungsberechtigung, damit die dauerhafte Benachrichtigung angezeigt werden kann.

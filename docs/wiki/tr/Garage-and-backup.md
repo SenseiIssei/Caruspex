@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garaj ve yedekleme
 
 Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.
@@ -54,3 +54,5 @@ Bir aracın **Kalibrasyon** sekmesi, böyle bir eğrinin belirlenebileceği öl�
 - **Toplanan veriler.** Ölçümler türlerine göre listelenir: sürüşler, durulmuş duruşlar, ölçülen adımlar ve referans noktaları. Her biri hariç tutulabilir, yeniden dahil edilebilir veya silinebilir. Bir eğrinin verileri JSON veya JSONL olarak dışa aktarılabilir; bu, eğriyi kendiniz belirleyip tablo olarak girmek için yeterlidir.
 
 Sürüş sırasında toplayıcı, herhangi bir eğri uygulanmadan önce sensör değerini kaydeder, hareket halindeki sürüşün kısa bölümlerini ve ayrı olarak değerin durulduğu duruşları saklar. Saklanan ölçümlerde tarih, konum veya VIN yoktur. Demo ve yeniden oynatma bağlantıları bir aracın kalibrasyon verilerini asla okumaz veya yazmaz. **Tüm verileri sil** kalibrasyon verilerini de kaldırır.
+
+Veri toplama, hangi sayfa açık olursa olsun araç bağlıyken uygulamanın arka planında çalışır. Android'de Caruspex, veri toplama etkinken sessiz ve kalıcı bir bildirimle bir ön plan hizmeti de başlatır; böylece uygulama değiştirdiğinizde veya ekranı kapattığınızda veri toplamaya devam eder. Bağlantıyı kestiğinizde veya toplamayı kapattığınızda hizmet durur. Android 13 ve üzeri sürümler kalıcı bildirimi gösterebilmek için bir kez bildirim izni ister.

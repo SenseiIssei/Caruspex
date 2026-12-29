@@ -50,8 +50,16 @@ kept in git, as Tauri recommends.
   (live values, driving mode, basic settings, the long checks), otherwise the
   phone's own timeout applies. The back gesture on the first page puts the app
   into the background and keeps the connection; Android may still end an app
-  it does not show. The strips behind the system bars have the colour of the
-  interface, light or dark.
+  it does not show unless background collection is active. The strips behind
+  the system bars have the colour of the interface, light or dark.
+- **Background calibration collection**: while connected to a car with
+  automatic calibration collection switched on, Caruspex starts a
+  `connectedDevice` foreground service with a silent ongoing notification so
+  collection continues when you switch apps or turn the screen off. The
+  service starts while Caruspex is on screen (as Android 12+ requires) and
+  stops when you disconnect or turn collection off. Android 13 and newer ask
+  once for notification permission so the ongoing notification can be shown;
+  if you decline, the service still runs as far as Android allows.
 - **Files**: exports and backups go through the system file dialog; the
   report is saved as an HTML page (a phone has no hidden window to print a
   PDF from), which every browser there shows and prints. Log and recording
@@ -114,8 +122,10 @@ not affected.
 
 ## Not yet
 
-- **Measuring in the background**: when the app is not on the screen, Android
-  slows it down or stops it.
+- **General measuring and trip computer in the background**: background
+  calibration collection uses a foreground service while connected, but live
+  pages and the trip computer do not yet start it on their own when the app is
+  not on the screen.
 - **K+DCAN cables** for BMW: their page and choices are hidden on the phone,
   and where a car needs such a cable the app says that it works on a PC or Mac.
 - **Writing over a KKL cable**, see below: no clearing, no output test, no basic

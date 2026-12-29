@@ -3953,3 +3953,68 @@ fn calibration_poll_resumes_after_one_shot_scan() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn background_service_wanted_tracks_connection_and_active_collection() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-bg-svc-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let mut cfg = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            pack: String::new(),
+            header: String::new(),
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+        },
+        rate: None,
+        output_unit: "gal".into(),
+        trusted_range: Some([0.0, 95.0]),
+        monotonic: "increasing".into(),
+        capacity: None,
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        raw_capture: false,
+    };
+    save_curve(&dir, "car-bg", cfg.clone()).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    assert!(!worker.background_service_wanted());
+
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-bg".into(),
+        ..Default::default()
+    }));
+    assert!(worker.background_service_wanted());
+
+    // Stopping a page measurement keeps background collection active.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.handle(Job::StopLive);
+    assert!(worker.background_service_wanted());
+
+    // Turning collection off clears it.
+    cfg.collect = false;
+    save_curve(&dir, "car-bg", cfg.clone()).unwrap();
+    worker.calibration.borrow().shared().bump_config();
+    worker.handle(Job::SyncCalibration);
+    assert!(!worker.background_service_wanted());
+
+    // Re-enabling and then disconnecting clears it too.
+    cfg.collect = true;
+    save_curve(&dir, "car-bg", cfg).unwrap();
+    worker.calibration.borrow().shared().bump_config();
+    worker.handle(Job::SyncCalibration);
+    assert!(worker.background_service_wanted());
+    worker.handle(Job::Close);
+    assert!(!worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

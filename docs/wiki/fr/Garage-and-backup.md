@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garage et sauvegarde
 
 Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue en général par son VIN. Tout reste sur votre appareil.
@@ -54,3 +54,5 @@ L'onglet **Calibrage** d'une voiture collecte les mesures à partir desquelles u
 - **Données collectées.** Les mesures sont listées par type : trajets, arrêts stabilisés, étapes mesurées et points de référence. Chacune peut être exclue, incluse à nouveau ou supprimée. Les données d'une courbe peuvent être exportées en JSON ou JSONL, ce qui suffit pour déterminer vous-même une courbe et la saisir comme table.
 
 Pendant la conduite, le collecteur enregistre la valeur du capteur avant l'application d'une courbe, stocke de courts segments de conduite en mouvement et, séparément, les arrêts où la valeur s'est stabilisée. Les mesures enregistrées n'ont ni date, ni position, ni VIN. Les connexions de démo et de relecture ne lisent ni n'écrivent jamais les données de calibrage d'une voiture. **Supprimer toutes les données** supprime aussi les données de calibrage.
+
+La collecte tourne en arrière-plan dans l'application dès que la voiture est connectée, quelle que soit la page ouverte. Sur Android, Caruspex démarre aussi un service de premier plan avec une notification silencieuse permanente tant que la collecte est active, afin de continuer à collecter lorsque vous changez d'application ou éteignez l'écran ; le service s'arrête à la déconnexion ou lorsque la collecte est désactivée. Android 13 et versions ultérieures demandent une fois l'autorisation de notification pour afficher cette notification permanente.

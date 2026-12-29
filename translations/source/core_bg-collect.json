@@ -1,0 +1,17 @@
+[
+ {
+  "id": "c-bg-collect-1",
+  "de": "Datensammlung im Hintergrund",
+  "en": "Background data collection"
+ },
+ {
+  "id": "c-bg-collect-2",
+  "de": "Caruspex sammelt Daten",
+  "en": "Caruspex is collecting data"
+ },
+ {
+  "id": "c-bg-collect-3",
+  "de": "Verbindung zum Adapter bleibt für die Kalibrierung aktiv.",
+  "en": "Keeping the adapter connection active for calibration."
+ }
+]

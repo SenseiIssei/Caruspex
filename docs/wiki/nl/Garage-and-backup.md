@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garage en back-up
 
 Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal herkend aan zijn VIN. Alles blijft op je apparaat.
@@ -55,3 +55,5 @@ Het tabblad **Kalibratie** van een auto verzamelt de meetgegevens waaruit zo'n c
 - **Verzamelde gegevens.** De meetgegevens staan per soort: ritten, tot rust gekomen stops, gemeten stappen en referentiepunten. Elk kan worden uitgesloten, weer opgenomen of verwijderd. De gegevens van één curve kunnen als JSON of JSONL worden geëxporteerd, wat genoeg is om zelf een curve te bepalen en als tabel in te voeren.
 
 Tijdens het rijden legt de verzamelaar de sensorwaarde vast voordat een curve wordt toegepast, en slaat korte stukken rijdend rijden op en, apart, stops waarop de waarde tot rust is gekomen. Opgeslagen meetgegevens hebben geen datum, positie of VIN. Demo- en herhalingsverbindingen lezen of schrijven nooit de kalibratiegegevens van een auto. **Alle gegevens verwijderen** verwijdert ook de kalibratiegegevens.
+
+Het verzamelen loopt op de achtergrond van de app zodra de auto is verbonden, ongeacht welke pagina open staat. Op Android start Caruspex tijdens actief verzamelen ook een voorgrondservice met een stille doorlopende melding, zodat het verzamelen doorgaat wanneer je van app wisselt of het scherm uitzet; de service stopt bij het verbreken van de verbinding of het uitschakelen van het verzamelen. Android 13 en nieuwer vragen eenmalig om meldingsrechten om de doorlopende melding te tonen.

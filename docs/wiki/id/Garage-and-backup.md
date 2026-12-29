@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garasi dan cadangan
 
 Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
@@ -52,3 +52,5 @@ Tab **Kalibrasi** sebuah kendaraan mengumpulkan data pengukuran yang darinya kur
 - **Data yang dikumpulkan.** Data pengukuran dicantumkan menurut jenisnya: perjalanan, berhenti yang stabil, langkah terukur, dan titik referensi. Masing-masing dapat dikecualikan, disertakan lagi, atau dihapus. Data satu kurva dapat diekspor sebagai JSON atau JSONL, yang cukup untuk menentukan kurva sendiri dan memasukkannya sebagai tabel.
 
 Saat berkendara, pengumpul mencatat nilai sensor sebelum kurva apa pun diterapkan, menyimpan segmen pendek berkendara saat bergerak dan, secara terpisah, berhenti saat nilai sudah stabil. Data pengukuran yang disimpan tidak memuat tanggal, posisi, atau VIN. Koneksi demo dan pemutaran ulang tidak pernah membaca atau menulis data kalibrasi sebuah kendaraan. **Hapus semua data** juga menghapus data kalibrasi.
+
+Pengumpulan berjalan di latar belakang aplikasi setiap kali mobil terhubung, terlepas dari halaman mana yang dibuka. Di Android, Caruspex juga menjalankan layanan latar depan dengan notifikasi senyap yang terus tampil saat pengumpulan aktif, sehingga pengumpulan tetap berlanjut saat Anda berpindah aplikasi atau mematikan layar; layanan berhenti saat koneksi diputus atau pengumpulan dimatikan. Android 13 dan yang lebih baru meminta izin notifikasi sekali agar notifikasi tersebut dapat ditampilkan.

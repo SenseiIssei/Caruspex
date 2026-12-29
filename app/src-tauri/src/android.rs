@@ -104,6 +104,32 @@ pub(crate) fn keep_screen_on(on: bool) {
     let _ = call::<Value>("keepScreenOn", json!({ "on": on }));
 }
 
+/// Starts or stops the Android foreground service that keeps the worker alive
+/// while collecting data in the background. Returns whether the service is now
+/// running.
+pub(crate) fn set_background_service(active: bool) -> bool {
+    if !active {
+        let _ = call::<Value>("backgroundService", json!({ "active": false }));
+        return false;
+    }
+    let title = l("Caruspex sammelt Daten", "Caruspex is collecting data");
+    let body = l(
+        "Verbindung zum Adapter bleibt für die Kalibrierung aktiv.",
+        "Keeping the adapter connection active for calibration.",
+    );
+    let channel = l("Datensammlung im Hintergrund", "Background data collection");
+    call::<Value>(
+        "backgroundService",
+        json!({
+            "active": true,
+            "title": title,
+            "body": body,
+            "channelName": channel,
+        }),
+    )
+    .is_ok_and(|v| v["started"].as_bool() == Some(true))
+}
+
 /// The strips behind the status bar and the navigation bar, `color` as #rrggbb.
 pub(crate) fn set_system_bars(light: bool, color: &str) {
     let _ = call::<Value>("systemBars", json!({ "light": light, "color": color }));

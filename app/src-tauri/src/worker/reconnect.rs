@@ -422,6 +422,7 @@ impl Worker {
         }
         self.foreground = on;
         if on {
+            self.sync_background_service();
             // A try that waited for the screen comes now; if one of the
             // planned tries is already scheduled, let it keep its pause.
             if self.reconnect.is_some() && !self.reconnect_timer.active && !self.elm.connected() {

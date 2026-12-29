@@ -1,4 +1,4 @@
-<!-- en: 6ccf3e27 -->
+<!-- en: 0f6c1697 -->
 # Garagem e backup
 
 Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente reconhecido pelo VIN. Tudo fica no seu aparelho.
@@ -55,3 +55,5 @@ A aba **Calibração** de um carro coleta as medições a partir das quais essa 
 - **Dados coletados.** As medições são listadas por tipo: viagens, paradas estabilizadas, passos medidos e pontos de referência. Cada uma pode ser excluída da conta, incluída novamente ou eliminada. Os dados de uma curva podem ser exportados como JSON ou JSONL, o que basta para você mesmo determinar uma curva e digitá-la como tabela.
 
 Durante a condução, o coletor registra a leitura do sensor antes de qualquer curva ser aplicada, guarda segmentos curtos de condução em movimento e, separadamente, paradas em que a leitura se estabilizou. As medições guardadas não têm data, posição nem VIN. Conexões de demonstração e reprodução nunca leem nem gravam os dados de calibração de um carro. **Apagar todos os dados** também remove os dados de calibração.
+
+A coleta funciona em segundo plano no aplicativo sempre que o carro está conectado, independentemente da página aberta. No Android, o Caruspex também inicia um serviço em primeiro plano com uma notificação silenciosa contínua enquanto a coleta está ativa, para continuar coletando ao alternar de aplicativo ou desligar a tela; o serviço para ao desconectar ou desativar a coleta. O Android 13 e versões mais recentes pedem uma vez a permissão de notificação para exibir essa notificação contínua.

@@ -448,6 +448,9 @@ pub struct Worker {
     /// Standard PIDs and custom keys needed by active calibration curves.
     cal_poll_pids: Vec<i32>,
     cal_poll_custom: Vec<i32>,
+    /// True while the Android background collection foreground service is running.
+    #[cfg(target_os = "android")]
+    background_service: bool,
     poll_pids: Vec<i32>,
     standing: Vec<StandIn>,
     /// What the owner set for the own and manufacturer values of this car.
@@ -700,6 +703,8 @@ impl Worker {
             page_live: false,
             cal_poll_pids: Vec::new(),
             cal_poll_custom: Vec::new(),
+            #[cfg(target_os = "android")]
+            background_service: false,
             poll_pids: Vec::new(),
             standing: Vec::new(),
             own: OwnValues::default(),
@@ -1041,10 +1046,43 @@ impl Worker {
         }
     }
 
+    /// Whether the Android background collection foreground service should run.
+    /// Scoped to active calibration collection for now, structured so general
+    /// background measuring or the trip computer can opt in later.
+    #[cfg(any(target_os = "android", test))]
+    pub(super) fn background_service_wanted(&self) -> bool {
+        self.obd_ready && !self.truck_connected() && self.has_cal_poll()
+    }
+
+    pub(super) fn sync_background_service(&mut self) {
+        #[cfg(target_os = "android")]
+        {
+            let want = self.background_service_wanted();
+            if want == self.background_service {
+                return;
+            }
+            if want {
+                if !self.foreground {
+                    // Android 12+ restricts starting a foreground service from
+                    // the background; set_foreground(true) retries when the app
+                    // returns to the screen.
+                    return;
+                }
+                self.background_service = crate::android::set_background_service(true);
+            } else {
+                crate::android::set_background_service(false);
+                self.background_service = false;
+            }
+        }
+    }
+
     fn shutdown(&mut self) {
         self.cancel.store(true, Ordering::SeqCst);
         // What was in flight has ended; the adapter still gets its close.
         self.interrupt.store(false, Ordering::SeqCst);
+        self.cal_poll_pids.clear();
+        self.cal_poll_custom.clear();
+        self.sync_background_service();
         self.stop_live();
         self.elm.disconnect();
         if let Some(mut kwp) = self.kwp.take() {
