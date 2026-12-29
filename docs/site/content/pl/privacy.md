@@ -19,6 +19,7 @@ Wszystko zostaje na twoim komputerze:
 | Raporty o problemach | tylko gdy zgłoszenie musi czekać na internet, oraz numery wysłanych zgłoszeń | folder `problem-reports` obok garażu |
 | Własne wartości na żywo | tylko gdy zaimportujesz listę | `custom_pids.csv`, `kept_values.json`, obok ustawień |
 | Raporty z pierwszego testu KKL | tylko gdy zapiszesz raport | folder `test-reports` w folderze ustawień; numer VIN i numer immobilizera są skracane, chyba że zaznaczysz pole |
+| Dane kalibracji czujnika | tylko po dodaniu krzywej w garażu | folder `calibration` obok `garage.json`, bez daty, położenia i numeru VIN |
 
 Każdy z tych plików możesz w dowolnej chwili usunąć. Na telefonie kopia zapasowa systemu (Google, iCloud) może zawierać ich kopię.
 

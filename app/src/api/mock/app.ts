@@ -1,6 +1,16 @@
 // App level commands for the browser preview: settings and the garage live
 // in localStorage, files go through the browser's download and file picker.
-import type { AiState, AppSettings, FileFilter, GarageCar, OpenedTextFile, ProblemReports } from "../types";
+import type {
+  AiState,
+  AppSettings,
+  CalibrationCurveConfig,
+  CalibrationObservation,
+  CalibrationStepSession,
+  FileFilter,
+  GarageCar,
+  OpenedTextFile,
+  ProblemReports,
+} from "../types";
 import { DEFAULT_SETTINGS } from "../types";
 import { setCoreLanguage } from "./core";
 import { applyPollInterval } from "./session";
@@ -89,6 +99,12 @@ function printHtml(html: string): void {
 }
 
 const sentReports: ProblemReports["sent"] = [];
+
+const calCurves = new Map<string, Map<string, CalibrationCurveConfig>>();
+const calObs = new Map<string, CalibrationObservation[]>();
+let calStepSession: CalibrationStepSession | null = null;
+let calSeq = 1;
+const calKey = (carId: string, name: string) => carId + "::" + name;
 
 export const appHandlers: PartialHandlers = {
   app_info: () => ({ version: "0.9.0", hasBle: true, accessories: false, platform: "browser", documentsDir: "~/Dokumente" }),
@@ -239,5 +255,129 @@ export const appHandlers: PartialHandlers = {
     return { ...ai };
   },
   // Everything is in localStorage here, which deleteAllData empties itself.
-  delete_all_data: () => [],
+  calibration_list_curves: ({ carId }) => {
+    const map = calCurves.get(carId) ?? new Map();
+    const curves = [...map.values()].map((config) => {
+      const obs = calObs.get(calKey(carId, config.name)) ?? [];
+      return {
+        config,
+        driveCount: new Set(obs.filter((o) => "drive" in o).map((o) => ("drive" in o ? o.drive : 0))).size,
+        observationCount: obs.length,
+        activeCount: obs.filter((o) => !o.excluded).length,
+        bytesUsed: JSON.stringify(obs).length + JSON.stringify(config).length,
+        storeFull: false,
+        warnings: [],
+      };
+    });
+    const carBytesUsed = curves.reduce((s, c) => s + c.bytesUsed, 0);
+    return { curves, warnings: [], carBytesUsed, storeLimitBytes: 8 * 1024 * 1024, storeFull: false };
+  },
+  calibration_save_curve: ({ carId, config }) => {
+    const clean = { ...config, name: config.name.trim(), rawCapture: config.collect && config.rawCapture };
+    if (!clean.name) throw new Error("Curve name must not be empty.");
+    let map = calCurves.get(carId);
+    if (!map) {
+      map = new Map();
+      calCurves.set(carId, map);
+    }
+    map.set(clean.name, clean);
+    return clean;
+  },
+  calibration_delete_curve: ({ carId, curveName }) => {
+    calCurves.get(carId)?.delete(curveName);
+    calObs.delete(calKey(carId, curveName));
+  },
+  calibration_set_switches: ({ carId, curveName, collect, rawCapture }) => {
+    const cfg = calCurves.get(carId)?.get(curveName);
+    if (!cfg) throw new Error("Curve not found.");
+    const updated = { ...cfg, collect, rawCapture: collect && rawCapture };
+    calCurves.get(carId)?.set(curveName, updated);
+    return updated;
+  },
+  calibration_list_observations: ({ carId, curveName }) => ({
+    observations: [...(calObs.get(calKey(carId, curveName)) ?? [])],
+    warnings: [],
+  }),
+  calibration_set_observation_excluded: ({ carId, curveName, id, excluded }) => {
+    const list = calObs.get(calKey(carId, curveName)) ?? [];
+    const hit = list.find((o) => o.id === id);
+    if (hit) hit.excluded = excluded;
+    return !!hit;
+  },
+  calibration_delete_observation: ({ carId, curveName, id }) => {
+    const list = calObs.get(calKey(carId, curveName)) ?? [];
+    const next = list.filter((o) => o.id !== id);
+    calObs.set(calKey(carId, curveName), next);
+    return next.length !== list.length;
+  },
+  calibration_clear_observations: ({ carId, curveName }) => {
+    calObs.set(calKey(carId, curveName), []);
+  },
+  calibration_export: ({ carId, curveName, format }) => {
+    const cfg = calCurves.get(carId)?.get(curveName);
+    const list = calObs.get(calKey(carId, curveName)) ?? [];
+    if (format === "jsonl") return list.map((o) => JSON.stringify(o)).join("\n") + (list.length ? "\n" : "");
+    return JSON.stringify({ format: "caruspex-calibration-v1", curve: cfg, observations: list }, null, 2);
+  },
+  calibration_live_status: ({ carId, curveName }) => ({
+    connected: false,
+    simulated: true,
+    collecting: false,
+    currentX: null,
+    steady: false,
+    remainingS: 5,
+    medianX: null,
+    sdX: null,
+    sampleCount: 0,
+    stepSession: calStepSession && calStepSession.car === carId && calStepSession.curveName === curveName ? calStepSession : null,
+  }),
+  calibration_step_start: ({ carId, curveName }) => {
+    calStepSession = { car: carId, curveName, xStart: null, xStartSigma: null, stepsRecorded: 0 };
+    return calStepSession;
+  },
+  calibration_step_capture_start: ({ carId, curveName }) => {
+    calStepSession = { car: carId, curveName, xStart: 50, xStartSigma: 0.1, stepsRecorded: calStepSession?.stepsRecorded ?? 0 };
+    return calStepSession;
+  },
+  calibration_step_record: ({ carId, curveName, deltaObs, deltaUnit }) => {
+    const start = calStepSession?.xStart ?? 50;
+    const end = start + 10;
+    const obs: CalibrationObservation = {
+      id: "step-" + calSeq++,
+      excluded: false,
+      type: "step",
+      xStart: start,
+      xEnd: end,
+      deltaObs,
+      sigma: 0.1,
+      xUnit: "%",
+      deltaUnit,
+    };
+    const k = calKey(carId, curveName);
+    calObs.set(k, [...(calObs.get(k) ?? []), obs]);
+    calStepSession = { car: carId, curveName, xStart: end, xStartSigma: 0.1, stepsRecorded: (calStepSession?.stepsRecorded ?? 0) + 1 };
+    return { observation: obs, session: calStepSession };
+  },
+  calibration_step_finish: () => {
+    calStepSession = null;
+  },
+  calibration_record_anchor: ({ carId, curveName, yObs }) => {
+    const obs: CalibrationObservation = {
+      id: "anc-" + calSeq++,
+      excluded: false,
+      type: "anchor",
+      x: 50,
+      yObs,
+      sigma: 0.1,
+    };
+    const k = calKey(carId, curveName);
+    calObs.set(k, [...(calObs.get(k) ?? []), obs]);
+    return obs;
+  },
+  delete_all_data: () => {
+    calCurves.clear();
+    calObs.clear();
+    calStepSession = null;
+    return [];
+  },
 };

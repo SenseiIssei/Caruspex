@@ -223,6 +223,11 @@ impl Worker {
     pub(super) fn end_connection(&mut self) {
         self.link_timer.stop();
         self.voltage_timer.stop();
+        self.calibration.borrow_mut().finish();
+        self.cal_poll_pids.clear();
+        self.cal_poll_custom.clear();
+        self.trip_poll_pids.clear();
+        self.sync_background_service();
         self.end_live();
         self.forget_car_quiet();
         self.forget_can_link();

@@ -19,6 +19,7 @@ Todo se queda en tu ordenador:
 | Informes de problemas | solo si un informe tiene que esperar a tener internet, y los números de los informes enviados | la carpeta `problem-reports` junto al garaje |
 | Valores en vivo propios | solo si importas una lista | `custom_pids.csv`, `kept_values.json`, junto a los ajustes |
 | Informes de prueba de la primera prueba KKL | solo cuando guardas uno | la carpeta `test-reports` dentro de la carpeta de ajustes; el VIN y el número del inmovilizador se acortan salvo que marques la casilla |
+| Datos de calibración de un sensor | solo si añades una curva en el garaje | la carpeta `calibration` junto a `garage.json`, sin fecha, posición ni VIN |
 
 Puedes borrar cualquiera de estos archivos cuando quieras. En el teléfono, la copia de seguridad del sistema (Google, iCloud) puede contener una copia.
 

@@ -32,6 +32,13 @@ import type {
   FaultRow,
   FileFilter,
   FreezeFrameRow,
+  CalibrationCurveConfig,
+  CalibrationCurveList,
+  CalibrationLiveStatus,
+  CalibrationObservation,
+  CalibrationObservationList,
+  CalibrationStepRecordResult,
+  CalibrationStepSession,
   GarageCar,
   GarageSnapshotCar,
   HealthRow,
@@ -171,6 +178,22 @@ export interface Commands {
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;
   garage_damaged_seen: Cmd<None, void>;
+  // Per-car, per-curve calibration data collection.
+  calibration_list_curves: Cmd<{ carId: string }, CalibrationCurveList>;
+  calibration_save_curve: Cmd<{ carId: string; config: CalibrationCurveConfig }, CalibrationCurveConfig>;
+  calibration_delete_curve: Cmd<{ carId: string; curveName: string }, void>;
+  calibration_set_switches: Cmd<{ carId: string; curveName: string; collect: boolean; rawCapture: boolean }, CalibrationCurveConfig>;
+  calibration_list_observations: Cmd<{ carId: string; curveName: string }, CalibrationObservationList>;
+  calibration_set_observation_excluded: Cmd<{ carId: string; curveName: string; id: string; excluded: boolean }, boolean>;
+  calibration_delete_observation: Cmd<{ carId: string; curveName: string; id: string }, boolean>;
+  calibration_clear_observations: Cmd<{ carId: string; curveName: string }, void>;
+  calibration_export: Cmd<{ carId: string; curveName: string; format: "json" | "jsonl"; includeRaw: boolean }, string>;
+  calibration_live_status: Cmd<{ carId: string; curveName: string }, CalibrationLiveStatus>;
+  calibration_step_start: Cmd<{ carId: string; curveName: string }, CalibrationStepSession>;
+  calibration_step_capture_start: Cmd<{ carId: string; curveName: string }, CalibrationStepSession>;
+  calibration_step_record: Cmd<{ carId: string; curveName: string; deltaObs: number; deltaUnit: string }, CalibrationStepRecordResult>;
+  calibration_step_finish: Cmd<None, void>;
+  calibration_record_anchor: Cmd<{ carId: string; curveName: string; yObs: number }, CalibrationObservation>;
   // The same for the settings file, which the defaults have replaced.
   settings_damaged: Cmd<None, string | null>;
   settings_damaged_seen: Cmd<None, void>;

@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Mobil demo
 
 Mobil demo sudah ada di dalam Caruspex. Ia adalah adaptor simulasi dengan mobil simulasi di belakangnya, jadi setiap halaman bisa dicoba
@@ -45,6 +45,7 @@ Di halaman **Hubungkan** pilih mobil demo, lalu pilih paketnya di daftar di bawa
 | `multi-ecu-legacy` | J1850 VPW, jawaban dua unit bertabrakan |
 | `refuel-and-disconnect` | tangki diisi dan sambungan terputus, pada waktu yang tetap |
 | `intermittent-faults` | kesalahan dan diam tanpa jawaban yang muncul secara acak |
+| `wrong-fuel-sender` | CAN, sensor bahan bakar yang menunjukkan 75 % saat isi sebenarnya 50 %, dengan guncangan, dan laju bahan bakar di 015E |
 
 ### Menjalankan paket tanpa halaman
 

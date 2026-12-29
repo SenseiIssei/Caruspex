@@ -1,4 +1,4 @@
-<!-- en: 3c0b36cc -->
+<!-- en: 23d6b6d0 -->
 # Garaje y copia de seguridad
 
 Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalmente reconocido por su VIN. Todo se queda en tu aparato.
@@ -14,6 +14,7 @@ Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalment
 | Búsquedas | las últimas búsquedas de todas las unidades de control y qué ha cambiado entre ellas |
 | Pruebas de componentes | cuánto se acercan las pruebas propias del coche a sus límites con el tiempo |
 | Nota | lo que quieras recordar, la capacidad del depósito, y el combustible y la cilindrada que usa el ordenador de a bordo |
+| Calibración | curvas de este coche y las mediciones recopiladas para ellas |
 
 ## Coches sin VIN
 
@@ -40,3 +41,18 @@ Esta es también la forma de llevarte el garaje a otro ordenador. El archivo con
 **Abrir la ubicación de almacenamiento**, en los ajustes, abre la carpeta. El garaje es un solo archivo, `garage.json`. Si no se puede abrir,
 por ejemplo porque lo tiene bloqueado un programa de copias de seguridad, Caruspex lo dice y vuelve a intentarlo. Si está dañado, no se sobrescribe,
 y se conservan las tres últimas copias.
+
+## Calibración
+
+Algunos sensores miden algo relacionado con el valor que quieres ver, y una curva convierte uno en otro: la posición del flotador del aforador en el combustible del depósito, la tensión de la batería en la carga restante, o la tensión de un sensor de temperatura en la temperatura. `INTERP(expr:'name')` en una ecuación lee esa curva de una tabla con nombre del coche, cuyos puntos de otro modo hay que escribir a mano en `garage.json`.
+
+La pestaña **Calibración** de un coche recopila las mediciones con las que se puede determinar esa curva. Cada coche puede tener varias curvas, guardadas en `calibration/<car>/<curve>/` junto a `garage.json`.
+
+- **Curvas.** Añade una curva a partir de una plantilla (nivel de combustible, carga de la batería, temperatura o presión, sensor propio) y cambia sus ajustes: el nombre de la tabla, el sensor del eje x con su solicitud, paquete y cabecera, la unidad de salida, si la curva sube o baja, un rango fiable opcional para sensores con zonas muertas, un sensor de flujo opcional cuyas lecturas se suman a lo largo del tiempo (tasa de combustible o corriente de la batería), una capacidad opcional como el tamaño del depósito, y qué modos de registro usa la curva. La plantilla de nivel de combustible toma la fuente del nivel de combustible y el tamaño del depósito del coche. No se permite cambiar los sensores de una curva que ya tiene mediciones, para no mezclar datos de sensores distintos; crea otra curva en su lugar.
+- **Recopilación de datos.** La recopilación durante la conducción y guardar los valores brutos están desactivadas hasta que las actives para una curva. La línea de estado dice si se están recopilando datos, y la pestaña muestra cuánto del almacenamiento de 8 MiB del coche está usado. Cuando el almacenamiento está lleno, la recopilación se pausa y la pestaña ofrece eliminar las mediciones de una curva.
+- **Registro manual.** Pasos medidos guiados: inicia una sesión, espera a que el valor sea estable, toma el valor inicial, añade una cantidad medida, como los litros del surtidor, y registra el siguiente valor estable, tantas veces como haga falta. Puntos de referencia: espera a que el valor sea estable e introduce el valor real conocido. Ambos funcionan aunque la recopilación durante la conducción esté desactivada. Necesitan que el coche seleccionado esté conectado.
+- **Datos recopilados.** Las mediciones se listan por tipo: trayectos, paradas estabilizadas, pasos medidos y puntos de referencia. Cada una se puede excluir, volver a incluir o eliminar. Los datos de una curva se pueden exportar como JSON o JSONL, lo que basta para determinar tú mismo una curva e introducirla como tabla.
+
+Durante la conducción, el recopilador registra la lectura del sensor antes de aplicar cualquier curva, guarda segmentos cortos de conducción en movimiento y, por separado, las paradas en las que la lectura se estabilizó. Las mediciones guardadas no tienen fecha, posición ni VIN. Las conexiones de demostración y reproducción nunca leen ni escriben los datos de calibración de un coche. **Borrar todos los datos** también borra los datos de calibración.
+
+La recopilación se ejecuta en segundo plano dentro de la aplicación siempre que el coche está conectado, sin importar qué página esté abierta. En Android, Caruspex también inicia un servicio en primer plano con una notificación silenciosa permanente mientras la recopilación está activa, para seguir recopilando al cambiar de aplicación o apagar la pantalla; el servicio se detiene al desconectar o desactivar la recopilación. Android 13 y posteriores piden una vez el permiso de notificaciones para mostrar la notificación permanente. Un ordenador de viaje iniciado mantiene el servicio en marcha de la misma manera, y el servicio sigue activo mientras la recopilación o el ordenador de viaje lo necesiten. El ajuste **Seguir funcionando en segundo plano** controla el servicio y está activado de forma predeterminada.

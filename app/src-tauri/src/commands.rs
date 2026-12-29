@@ -1604,15 +1604,18 @@ pub(crate) fn trip_start(state: State<'_, AppState>) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.start();
     }
+    state.worker.send(crate::worker::Job::SetTripRunning(true));
 }
 
 #[tauri::command]
 pub(crate) fn trip_stop(state: State<'_, AppState>) -> Value {
-    state
+    let summary = state
         .trip
         .lock()
         .map(|mut t| t.stop())
-        .unwrap_or(Value::Null)
+        .unwrap_or(Value::Null);
+    state.worker.send(crate::worker::Job::SetTripRunning(false));
+    summary
 }
 
 #[tauri::command]
@@ -2514,4 +2517,231 @@ mod file_name_tests {
         );
         std::fs::remove_dir_all(&dir).unwrap();
     }
+}
+
+// --- Calibration (per-car, per-curve data collection) -------------------------------------------
+
+fn calibration_resolve_key(
+    state: &AppState,
+    sensor: &crate::calibration::store::SensorRef,
+) -> Option<i32> {
+    let pids = state
+        .user_pids
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default();
+    crate::calibration::collector::resolve_sensor_key(sensor, &pids)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_list_curves(
+    state: State<'_, AppState>,
+    car_id: String,
+) -> serde_json::Value {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let (curves, warnings) = crate::calibration::store::list_curves(&base, &car_id);
+    let car_bytes_used = crate::calibration::store::car_store_bytes(&base, &car_id);
+    let store_limit = crate::calibration::store::STORE_LIMIT_BYTES;
+    serde_json::json!({
+        "curves": curves,
+        "warnings": warnings,
+        "carBytesUsed": car_bytes_used,
+        "storeLimitBytes": store_limit,
+        "storeFull": car_bytes_used >= store_limit,
+    })
+}
+
+#[tauri::command]
+pub(crate) fn calibration_save_curve(
+    state: State<'_, AppState>,
+    car_id: String,
+    config: crate::calibration::store::CurveConfig,
+) -> Result<crate::calibration::store::CurveConfig> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let saved = crate::calibration::store::save_curve(&base, &car_id, config)?;
+    state.worker.calibration().bump_config();
+    state.worker.send(crate::worker::Job::SyncCalibration);
+    Ok(saved)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_delete_curve(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<()> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    crate::calibration::store::delete_curve(&base, &car_id, &curve_name)?;
+    state.worker.calibration().bump_config();
+    state.worker.send(crate::worker::Job::SyncCalibration);
+    Ok(())
+}
+
+#[tauri::command]
+pub(crate) fn calibration_set_switches(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    collect: bool,
+    raw_capture: bool,
+) -> Result<crate::calibration::store::CurveConfig> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let (cfg_opt, _) = crate::calibration::store::read_curve(&base, &car_id, &curve_name);
+    let mut cfg = cfg_opt.ok_or_else(|| format!("Curve '{curve_name}' not found."))?;
+    cfg.collect = collect;
+    cfg.raw_capture = collect && raw_capture;
+    let saved = crate::calibration::store::save_curve(&base, &car_id, cfg)?;
+    state.worker.calibration().bump_config();
+    state.worker.send(crate::worker::Job::SyncCalibration);
+    Ok(saved)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_list_observations(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> serde_json::Value {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let (observations, warnings) =
+        crate::calibration::store::read_observations(&base, &car_id, &curve_name);
+    serde_json::json!({
+        "observations": observations,
+        "warnings": warnings,
+    })
+}
+
+#[tauri::command]
+pub(crate) fn calibration_set_observation_excluded(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    id: String,
+    excluded: bool,
+) -> Result<bool> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    crate::calibration::store::set_observation_excluded(&base, &car_id, &curve_name, &id, excluded)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_delete_observation(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    id: String,
+) -> Result<bool> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    crate::calibration::store::delete_observation(&base, &car_id, &curve_name, &id)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_clear_observations(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<()> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    crate::calibration::store::clear_observations(&base, &car_id, &curve_name)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_export(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    format: String,
+    include_raw: bool,
+) -> Result<String> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    match format.as_str() {
+        "jsonl" => crate::calibration::store::export_curve_jsonl(&base, &car_id, &curve_name),
+        _ => crate::calibration::store::export_curve_json(&base, &car_id, &curve_name, include_raw),
+    }
+}
+
+#[tauri::command]
+pub(crate) fn calibration_live_status(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> crate::calibration::collector::CalibrationLiveStatus {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let key = crate::calibration::store::read_curve(&base, &car_id, &curve_name)
+        .0
+        .and_then(|cfg| calibration_resolve_key(&state, &cfg.x));
+    let shared = state.worker.calibration();
+    // The sensor of the curve on the screen is read, also with collecting off.
+    if shared.watch(&car_id, &curve_name) {
+        state.worker.send(crate::worker::Job::SyncCalibration);
+    }
+    shared.live_status(&base, &car_id, &curve_name, key)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_step_start(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<crate::calibration::collector::StepSessionState> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    state
+        .worker
+        .calibration()
+        .step_start(&base, &car_id, &curve_name)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_step_capture_start(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+) -> Result<crate::calibration::collector::StepSessionState> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let key = crate::calibration::store::read_curve(&base, &car_id, &curve_name)
+        .0
+        .and_then(|cfg| calibration_resolve_key(&state, &cfg.x));
+    state
+        .worker
+        .calibration()
+        .step_capture_start(&base, &car_id, &curve_name, key)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_step_record(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    delta_obs: f64,
+    delta_unit: String,
+) -> Result<crate::calibration::collector::StepRecordResult> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let key = crate::calibration::store::read_curve(&base, &car_id, &curve_name)
+        .0
+        .and_then(|cfg| calibration_resolve_key(&state, &cfg.x));
+    state
+        .worker
+        .calibration()
+        .step_record(&base, &car_id, &curve_name, delta_obs, &delta_unit, key)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_step_finish(state: State<'_, AppState>) {
+    state.worker.calibration().step_finish();
+}
+
+#[tauri::command]
+pub(crate) fn calibration_record_anchor(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    y_obs: f64,
+) -> Result<crate::calibration::store::Observation> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let key = crate::calibration::store::read_curve(&base, &car_id, &curve_name)
+        .0
+        .and_then(|cfg| calibration_resolve_key(&state, &cfg.x));
+    state
+        .worker
+        .calibration()
+        .record_anchor(&base, &car_id, &curve_name, y_obs, key)
 }

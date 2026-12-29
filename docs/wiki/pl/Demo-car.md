@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Samochód demo
 
 Samochód demo jest wbudowany w Caruspex. To symulowany adapter z symulowanym autem za nim, więc każdą stronę można wypróbować
@@ -47,6 +47,7 @@ To samo ziarno powtarza przebieg.
 | `multi-ecu-legacy` | J1850 VPW, odpowiedzi dwóch sterowników się zderzają |
 | `refuel-and-disconnect` | o ustalonej porze bak zostaje zatankowany, a połączenie się urywa |
 | `intermittent-faults` | usterki i cisza, które pojawiają się losowo |
+| `wrong-fuel-sender` | CAN, czujnik paliwa, który pokazuje 75 % przy rzeczywistym poziomie 50 %, z chlupotaniem, oraz zużycie paliwa pod 015E |
 
 ### Uruchamianie pakietu bez tej strony
 

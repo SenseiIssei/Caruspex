@@ -4171,3 +4171,553 @@ fn the_kkl_scan_shows_what_is_left_after_clearing() {
     assert_eq!(unknown, (vec![], false));
     assert_eq!(row(vec![Ok(vec![532]), Ok(vec![])], 1), (vec![], true));
 }
+
+#[test]
+fn calibration_polls_without_a_page_and_keeps_live_state_false() {
+    use crate::calibration::store::{
+        CollectorModes, CurveConfig, RateConfig, SensorRef, save_curve,
+    };
+
+    let dir = std::env::temp_dir().join(format!("caruspex-cal-poll-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let mut cfg = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            pack: String::new(),
+            header: String::new(),
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+        },
+        rate: Some(RateConfig {
+            sensor: SensorRef {
+                pack: String::new(),
+                header: String::new(),
+                request: "0110".into(),
+                name: "MAF".into(),
+                unit: "g/s".into(),
+            },
+            direction: -1,
+            per_second_factor: 0.0001,
+            integrated_unit: "gal".into(),
+        }),
+        output_unit: "gal".into(),
+        trusted_range: Some([0.0, 95.0]),
+        monotonic: "increasing".into(),
+        capacity: None,
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        raw_capture: false,
+    };
+    save_curve(&dir, "car-a", cfg.clone()).unwrap();
+
+    let (mut worker, sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    let _ = sink.take();
+
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-a".into(),
+        ..Default::default()
+    }));
+    assert!(
+        worker.poll_timer.active,
+        "calibration collection must start polling even with no page measuring"
+    );
+    assert!(
+        !worker.live_running(),
+        "calibration polling must not mark page_live"
+    );
+    assert!(
+        !worker.measuring(),
+        "calibration-only polling must not keep the screen on"
+    );
+    assert!(
+        Collect::named(&sink.take(), "live_state").is_empty(),
+        "calibration-only polling must not emit live_state"
+    );
+    assert!(worker.poll_pids.contains(&0x0D), "{:?}", worker.poll_pids);
+    assert!(worker.poll_pids.contains(&0x2F), "{:?}", worker.poll_pids);
+    assert!(worker.poll_pids.contains(&0x10), "{:?}", worker.poll_pids);
+
+    worker.poll_tick();
+    let status =
+        worker
+            .calibration
+            .borrow()
+            .shared()
+            .live_status(&dir, "car-a", "fuel", Some(0x2F));
+    assert!(status.collecting, "{status:?}");
+    assert!(status.current_x.is_some(), "{status:?}");
+
+    // A page starts and stops a measurement: live_state reports false to the
+    // page while the poll timer stays active for calibration.
+    worker.handle(Job::LiveRun(3));
+    worker.handle(Job::StartLive(vec![0x0C]));
+    assert!(worker.live_running());
+    assert!(worker.measuring());
+    assert!(worker.poll_pids.contains(&0x0C));
+    assert!(worker.poll_pids.contains(&0x2F));
+    let _ = sink.take();
+
+    worker.handle(Job::StopLive);
+    let states = Collect::named(&sink.take(), "live_state");
+    assert_eq!(states.len(), 1, "{states:?}");
+    assert_eq!(states[0]["running"], false);
+    assert_eq!(states[0]["run"], 3);
+    assert!(!worker.live_running());
+    assert!(!worker.measuring());
+    assert!(
+        worker.poll_timer.active,
+        "poll timer must stay active for calibration after page stops"
+    );
+
+    // Turning collection off stops the timer when no page is measuring.
+    cfg.collect = false;
+    save_curve(&dir, "car-a", cfg).unwrap();
+    worker.calibration.borrow().shared().bump_config();
+    worker.handle(Job::SyncCalibration);
+    assert!(!worker.poll_timer.active);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn calibration_custom_key_stand_in_feeds_collector_under_custom_key() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+    use caruspex_record::{CustomPid, USER_KEY_BASE};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-cal-standin-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let custom_key = USER_KEY_BASE + 1;
+    let custom_pid = CustomPid {
+        key: custom_key,
+        pack: "user".into(),
+        name: "Custom Fuel".into(),
+        header: String::new(),
+        request: "012F".into(),
+        equation: "INTERP(A*100/255:'fuel')".into(),
+        unit: "%".into(),
+        ..CustomPid::default()
+    };
+
+    let cfg = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            pack: "user".into(),
+            header: String::new(),
+            request: "012F".into(),
+            name: "Custom Fuel".into(),
+            unit: "%".into(),
+        },
+        rate: None,
+        output_unit: "gal".into(),
+        trusted_range: Some([0.0, 100.0]),
+        monotonic: "increasing".into(),
+        capacity: None,
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        raw_capture: false,
+    };
+    save_curve(&dir, "car-b", cfg).unwrap();
+
+    let (mut worker, sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    worker.user_pids.lock().unwrap().push(custom_pid);
+
+    let mut tables = std::collections::BTreeMap::new();
+    // Map raw 0..100 -> 0..50 so raw and post-INTERP values differ by 2x.
+    tables.insert("fuel".into(), vec![[0.0, 0.0], [100.0, 50.0]]);
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-b".into(),
+        stand_ins: vec![crate::worker::own_values::StandIn {
+            pid: 0x2F,
+            key: custom_key,
+            always: true,
+            factor: 1.0,
+            offset: 0.0,
+            ..Default::default()
+        }],
+        lookup_tables: tables,
+        ..Default::default()
+    }));
+
+    // Page asks for standard 0x2F (stand-in emits 0x2F, not custom_key).
+    worker.handle(Job::StartLive(vec![0x2F]));
+    let _ = sink.take();
+    worker.poll_tick();
+    worker.poll_tick();
+
+    let status =
+        worker
+            .calibration
+            .borrow()
+            .shared()
+            .live_status(&dir, "car-b", "fuel", Some(custom_key));
+    assert!(
+        status.current_x.is_some(),
+        "custom stand-in must still feed calibration under its custom key: {status:?}"
+    );
+    let raw_x = status.current_x.unwrap();
+    // Demo car 012F returns a non-zero fuel level; verify pre-INTERP raw > post-INTERP 0x2F.
+    let rows = Collect::live_rows(&sink.take());
+    let fuel_row = rows
+        .iter()
+        .find(|r| r["pid"] == 0x2F)
+        .expect("stand-in 0x2F row");
+    let post_interp = fuel_row["value"].as_f64().unwrap();
+    assert!(
+        (raw_x - post_interp * 2.0).abs() < 1.0,
+        "expected pre-INTERP raw (~2x post-INTERP), got raw={raw_x} post={post_interp}"
+    );
+
+    // Stop page live: calibration-only polling continues without emitting
+    // unrequested custom_key rows to the pages.
+    worker.handle(Job::StopLive);
+    let _ = sink.take();
+    worker.poll_tick();
+    worker.poll_tick();
+    let after_rows = Collect::live_rows(&sink.take());
+    assert!(
+        !after_rows.iter().any(|r| r["pid"] == custom_key),
+        "calibration-only custom key must not leak into page live_values: {after_rows:?}"
+    );
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn calibration_poll_resumes_after_one_shot_scan() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-cal-resume-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let cfg = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            pack: String::new(),
+            header: String::new(),
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+        },
+        rate: None,
+        output_unit: "gal".into(),
+        trusted_range: Some([0.0, 95.0]),
+        monotonic: "increasing".into(),
+        capacity: None,
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        raw_capture: false,
+    };
+    save_curve(&dir, "car-c", cfg).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-c".into(),
+        ..Default::default()
+    }));
+    assert!(worker.poll_timer.active);
+
+    worker.handle(Job::HealthCheck(0));
+    assert!(
+        worker.poll_timer.active,
+        "calibration polling must resume after one-shot scan"
+    );
+    assert!(!worker.live_running());
+
+    // A curve needs about one reading a second, a page as many as were set.
+    assert!(worker.poll_timer.interval_ms >= 1000);
+    worker.handle(Job::StartLive(vec![0x0C]));
+    assert!(worker.poll_timer.interval_ms < 1000);
+    worker.handle(Job::StopLive);
+    assert!(worker.poll_timer.active && worker.poll_timer.interval_ms >= 1000);
+
+    // Beside an open session nothing is read; after it, it goes on.
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.handle(Job::SyncCalibration);
+    assert!(!worker.poll_timer.active);
+    worker.handle(Job::CloseKkl);
+    assert!(worker.kwp.is_none() && worker.poll_timer.active);
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn background_service_wanted_tracks_connection_and_active_collection() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-bg-svc-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+
+    let mut cfg = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            pack: String::new(),
+            header: String::new(),
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+        },
+        rate: None,
+        output_unit: "gal".into(),
+        trusted_range: Some([0.0, 95.0]),
+        monotonic: "increasing".into(),
+        capacity: None,
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        raw_capture: false,
+    };
+    save_curve(&dir, "car-bg", cfg.clone()).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    assert!(!worker.background_service_wanted());
+
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-bg".into(),
+        ..Default::default()
+    }));
+    assert!(worker.background_service_wanted());
+
+    // Stopping a page measurement keeps background collection active.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.handle(Job::StopLive);
+    assert!(worker.background_service_wanted());
+
+    // Turning collection off clears it.
+    cfg.collect = false;
+    save_curve(&dir, "car-bg", cfg.clone()).unwrap();
+    worker.calibration.borrow().shared().bump_config();
+    worker.handle(Job::SyncCalibration);
+    assert!(!worker.background_service_wanted());
+
+    // Re-enabling and then disconnecting clears it too.
+    cfg.collect = true;
+    save_curve(&dir, "car-bg", cfg).unwrap();
+    worker.calibration.borrow().shared().bump_config();
+    worker.handle(Job::SyncCalibration);
+    assert!(worker.background_service_wanted());
+    worker.handle(Job::Close);
+    assert!(!worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn trip_computer_values_are_polled_while_a_trip_runs_without_its_page() {
+    let (mut worker, sink) = demo_worker();
+    assert!(!worker.poll_timer.active);
+    assert!(worker.background_reasons().is_empty());
+
+    // The trip starts; no page measures, as when the trip page is left.
+    worker.handle(Job::SetTripRunning(true));
+    assert!(
+        worker.poll_timer.active,
+        "trip polling starts without a page"
+    );
+    assert!(!worker.live_running());
+    for pid in crate::worker::TRIP_PIDS {
+        assert!(
+            worker.poll_pids.contains(&pid),
+            "{pid:02X} in {:?}",
+            worker.poll_pids
+        );
+    }
+    assert_eq!(
+        worker.background_reasons(),
+        vec![crate::worker::BackgroundReason::TripComputer]
+    );
+    assert!(worker.background_service_wanted());
+    assert!(
+        Collect::named(&sink.take(), "live_state").is_empty(),
+        "trip-only polling must not show the pages as measuring"
+    );
+
+    // A page starts and stops a measurement: the trip values stay in the loop.
+    worker.handle(Job::StartLive(vec![0x0C]));
+    worker.handle(Job::StopLive);
+    assert!(
+        worker.poll_timer.active,
+        "poll timer stays active for the trip"
+    );
+    assert!(worker.poll_pids.contains(&0x0D), "{:?}", worker.poll_pids);
+
+    // The setting switches the service off, not the polling.
+    worker.settings.keep_running_in_background = false;
+    assert!(!worker.background_service_wanted());
+    assert!(worker.poll_timer.active);
+    worker.settings.keep_running_in_background = true;
+
+    // The trip stops: nothing is read any more.
+    worker.handle(Job::SetTripRunning(false));
+    assert!(!worker.poll_timer.active);
+    assert!(worker.background_reasons().is_empty());
+
+    // Disconnecting ends the trip reason.
+    worker.handle(Job::SetTripRunning(true));
+    assert!(worker.background_service_wanted());
+    worker.handle(Job::Close);
+    assert!(!worker.background_service_wanted());
+    // And the next connection reads nothing for a trip that is over.
+    assert!(!worker.trip_running);
+}
+
+#[test]
+fn background_service_stays_while_any_reason_is_active() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+    use crate::worker::BackgroundReason;
+
+    let dir = std::env::temp_dir().join(format!("caruspex-bg-reasons-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let cfg = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            pack: String::new(),
+            header: String::new(),
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+        },
+        rate: None,
+        output_unit: "gal".into(),
+        trusted_range: Some([0.0, 95.0]),
+        monotonic: "increasing".into(),
+        capacity: None,
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        raw_capture: false,
+    };
+    save_curve(&dir, "car-bg", cfg).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-bg".into(),
+        ..Default::default()
+    }));
+    assert_eq!(
+        worker.background_reasons(),
+        vec![BackgroundReason::Calibration]
+    );
+
+    worker.handle(Job::SetTripRunning(true));
+    assert_eq!(
+        worker.background_reasons(),
+        vec![
+            BackgroundReason::Calibration,
+            BackgroundReason::TripComputer
+        ]
+    );
+    assert!(worker.background_service_wanted());
+
+    // Calibration ends, the trip still needs the service.
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-none".into(),
+        ..Default::default()
+    }));
+    assert_eq!(
+        worker.background_reasons(),
+        vec![BackgroundReason::TripComputer]
+    );
+    assert!(worker.background_service_wanted());
+    assert!(worker.poll_timer.active);
+
+    worker.handle(Job::SetTripRunning(false));
+    assert!(worker.background_reasons().is_empty());
+    assert!(!worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn trip_computer_polling_waits_while_a_session_is_open() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::SetTripRunning(true));
+    assert!(worker.poll_timer.active);
+
+    // Beside an open session nothing is read for the trip; after it, it goes on.
+    worker.kwp = Some(Box::new(GroupUnit(Arc::default())));
+    worker.handle(Job::SyncCalibration);
+    assert!(
+        !worker.poll_timer.active,
+        "no trip polling beside an open KKL or TP 2.0 session"
+    );
+    worker.handle(Job::CloseKkl);
+    assert!(worker.kwp.is_none() && worker.poll_timer.active);
+    assert!(worker.poll_pids.contains(&0x0D), "{:?}", worker.poll_pids);
+    worker.handle(Job::Close);
+}
+
+#[test]
+fn watching_a_curve_in_the_tab_is_no_background_reason() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-bg-watch-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    save_curve(
+        &dir,
+        "car-watch",
+        CurveConfig {
+            name: "fuel".into(),
+            x: SensorRef {
+                pack: String::new(),
+                header: String::new(),
+                request: "012F".into(),
+                name: "Fuel".into(),
+                unit: "%".into(),
+            },
+            rate: None,
+            output_unit: "gal".into(),
+            trusted_range: Some([0.0, 95.0]),
+            monotonic: "increasing".into(),
+            capacity: None,
+            collectors: CollectorModes::default(),
+            collect: false,
+            raw_capture: false,
+        },
+    )
+    .unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    worker.calibration.borrow_mut().keep_in(Some(dir.clone()));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-watch".into(),
+        ..Default::default()
+    }));
+    // The tab shows the curve: its sensor is read, the service is not started.
+    worker
+        .calibration
+        .borrow()
+        .shared()
+        .watch("car-watch", "fuel");
+    worker.handle(Job::SyncCalibration);
+    assert!(worker.background_reasons().is_empty());
+    assert!(!worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}

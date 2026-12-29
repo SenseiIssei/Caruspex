@@ -47,6 +47,11 @@ pub struct AppSettings {
     /// The driving mode reads new warnings aloud. Missing in older files
     /// means on.
     pub speak_warnings: bool,
+    /// Android: a foreground service keeps the app running while it is not
+    /// on the screen and something needs the connection, such as calibration
+    /// collection or a started trip computer. Missing in older files means on.
+    #[serde(default = "keep_running_for_older_files")]
+    pub keep_running_in_background: bool,
 
     // --- Clearing ------------------------------------------------------------
     pub clear_attempts: i32,
@@ -113,6 +118,10 @@ pub struct AppSettings {
     pub font_scale: i32,
 }
 
+fn keep_running_for_older_files() -> bool {
+    true
+}
+
 fn pro_mode_for_older_files() -> bool {
     true
 }
@@ -135,6 +144,7 @@ impl Default for AppSettings {
             extended_session_values: true,
             watch_faults: false,
             speak_warnings: true,
+            keep_running_in_background: true,
             clear_attempts: 5,
             confirm_clear: true,
             basic_setting_interval_ms: 180,
@@ -862,5 +872,15 @@ mod tests {
         save_settings(&dir, &values).unwrap();
         assert_eq!(load_settings(&dir), values);
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn keep_running_in_background_is_on_unless_switched_off() {
+        assert!(AppSettings::default().keep_running_in_background);
+        let older: AppSettings = serde_json::from_str(r#"{"watchFaults": true}"#).unwrap();
+        assert!(older.keep_running_in_background);
+        let off: AppSettings =
+            serde_json::from_str(r#"{"keepRunningInBackground": false}"#).unwrap();
+        assert!(!off.keep_running_in_background);
     }
 }

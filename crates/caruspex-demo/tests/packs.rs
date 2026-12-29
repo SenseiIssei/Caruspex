@@ -85,7 +85,8 @@ fn builtin_packs_are_the_shipped_profiles() {
             "can29-two-units",
             "multi-ecu-legacy",
             "refuel-and-disconnect",
-            "intermittent-faults"
+            "intermittent-faults",
+            "wrong-fuel-sender"
         ]
     );
     for pack in builtin_packs() {

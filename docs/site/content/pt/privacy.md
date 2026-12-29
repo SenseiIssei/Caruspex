@@ -19,6 +19,7 @@ Tudo fica no seu computador:
 | Relatórios de problemas | só se um relatório tiver de esperar pela internet, e os números dos relatórios enviados | a pasta `problem-reports` ao lado da garagem |
 | Valores ao vivo próprios | só se você importar uma lista | `custom_pids.csv`, `kept_values.json`, ao lado das configurações |
 | Relatórios do primeiro teste KKL | só quando guarda um | a pasta `test-reports` dentro da pasta das definições; o VIN e o número do imobilizador são encurtados, a menos que marque a caixa |
+| Dados de calibração de um sensor | só quando você adiciona uma curva na garagem | a pasta `calibration` ao lado de `garage.json`, sem data, posição nem VIN |
 
 Você pode apagar qualquer um desses arquivos a qualquer momento. No telemóvel, a cópia de segurança do sistema (Google, iCloud) pode conter uma cópia.
 

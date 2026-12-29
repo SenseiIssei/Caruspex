@@ -25,6 +25,21 @@ use serde_json::{Value, json};
 use crate::rows::*;
 use crate::settings::AppSettings;
 
+/// What keeps the Android foreground service running (see
+/// `Worker::background_reasons`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg(any(target_os = "android", test))]
+pub(super) enum BackgroundReason {
+    /// Calibration collection of at least one curve of the connected car.
+    Calibration,
+    /// A started trip computer.
+    TripComputer,
+}
+
+/// The values the trip computer can use, the same list as TRIP_PIDS of the
+/// trip page (TripPage.tsx). The worker skips what the car lacks.
+pub(super) const TRIP_PIDS: [i32; 8] = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
+
 mod adapter;
 #[cfg(desktop)]
 mod ai;
@@ -252,6 +267,10 @@ pub enum Job {
     /// Trucks over SAE J1939 for the connect jobs that follow: the bit rate
     /// in kbit/s (250, 500, or 0 for both in turn); `None` for cars.
     SetTruck(Option<u32>),
+    /// Reloads active calibration curves and updates background polling.
+    SyncCalibration,
+    /// The trip computer was started (true) or stopped (false).
+    SetTripRunning(bool),
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -271,9 +290,14 @@ pub struct WorkerHandle {
     done: Arc<Mutex<Option<Receiver<()>>>>,
     #[cfg(desktop)]
     along: Arc<ai::Along>,
+    calibration: Arc<crate::calibration::collector::SharedCalibration>,
 }
 
 impl WorkerHandle {
+    pub(crate) fn calibration(&self) -> Arc<crate::calibration::collector::SharedCalibration> {
+        Arc::clone(&self.calibration)
+    }
+
     pub fn send(&self, job: Job) {
         let opens = job.opens_something();
         #[cfg(desktop)]
@@ -327,7 +351,8 @@ pub(crate) fn spawn(
     writes: Option<PathBuf>,
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
-    worker.writes.keep_in(writes);
+    worker.writes.keep_in(writes.clone());
+    worker.keep_calibration_next_to(writes);
     worker.apply_settings(settings);
     start(worker)
 }
@@ -343,7 +368,8 @@ pub(crate) fn spawn_with_user_pids(
     user_pids_path: Option<PathBuf>,
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
-    worker.writes.keep_in(writes);
+    worker.writes.keep_in(writes.clone());
+    worker.keep_calibration_next_to(writes);
     worker.user_pids = user_pids;
     worker
         .kept
@@ -361,6 +387,7 @@ fn start(worker: Worker) -> WorkerHandle {
     let trying = worker.trying.clone();
     #[cfg(desktop)]
     let along = worker.along.clone();
+    let calibration = worker.calibration.borrow().shared();
     std::thread::Builder::new()
         .name("caruspex-worker".into())
         .spawn(move || {
@@ -378,6 +405,7 @@ fn start(worker: Worker) -> WorkerHandle {
         done: Arc::new(Mutex::new(Some(done_rx))),
         #[cfg(desktop)]
         along,
+        calibration,
     }
 }
 
@@ -432,6 +460,20 @@ pub struct Worker {
     /// What the pages asked for, and of it what is read as standard PIDs;
     /// for the rest a value of `standing` is read.
     asked_pids: Vec<i32>,
+    /// True while a page measurement is running (distinct from calibration-only polling).
+    page_live: bool,
+    /// Standard PIDs and custom keys needed by active calibration curves.
+    cal_poll_pids: Vec<i32>,
+    cal_poll_custom: Vec<i32>,
+    /// True from trip_start until trip_stop: the trip computer needs its
+    /// values whichever page is open.
+    trip_running: bool,
+    /// Standard PIDs the running trip computer needs, read by the worker
+    /// itself like the values of active calibration curves.
+    trip_poll_pids: Vec<i32>,
+    /// True while the Android background collection foreground service is running.
+    #[cfg(target_os = "android")]
+    background_service: bool,
     poll_pids: Vec<i32>,
     standing: Vec<StandIn>,
     /// What the owner set for the own and manufacturer values of this car.
@@ -473,6 +515,10 @@ pub struct Worker {
     left_out: Vec<EcuDefinition>,
     /// Writing to the car (worker/writes.rs).
     writes: writes::Writes,
+    /// Per-curve calibration data collection (calibration/collector.rs).
+    calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
+    /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
+    uncalibrated: std::collections::HashMap<i32, f64>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -680,6 +726,13 @@ impl Worker {
             batch_refused: BTreeSet::new(),
             poll_timer: Timer::default(),
             asked_pids: Vec::new(),
+            page_live: false,
+            cal_poll_pids: Vec::new(),
+            cal_poll_custom: Vec::new(),
+            trip_running: false,
+            trip_poll_pids: Vec::new(),
+            #[cfg(target_os = "android")]
+            background_service: false,
             poll_pids: Vec::new(),
             standing: Vec::new(),
             own: OwnValues::default(),
@@ -701,6 +754,10 @@ impl Worker {
             never_over_can: false,
             left_out: Vec::new(),
             writes: writes::Writes::default(),
+            calibration: std::cell::RefCell::new(
+                crate::calibration::collector::Collector::default(),
+            ),
+            uncalibrated: std::collections::HashMap::new(),
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -832,10 +889,40 @@ impl Worker {
             ": is another program using the port?",
         ));
     }
+    fn keep_calibration_next_to(&mut self, writes: Option<PathBuf>) {
+        let dir = writes
+            .as_deref()
+            .and_then(std::path::Path::parent)
+            .map(crate::calibration::store::folder);
+        self.calibration.borrow_mut().keep_in(dir);
+    }
+
+    /// Passes live readings (using pre-INTERP raw values when available) to
+    /// the calibration collectors. This runs with every tick of a
+    /// measurement: a car without a curve ends it at once.
+    fn collect_calibration(&self, rows: &[LiveRow]) {
+        let mut calibration = self.calibration.borrow_mut();
+        if !calibration.follows(&self.own.car) {
+            return;
+        }
+        for row in rows {
+            if !calibration.uses(row.pid) {
+                continue;
+            }
+            let raw = self
+                .uncalibrated
+                .get(&row.pid)
+                .copied()
+                .unwrap_or(row.value);
+            calibration.take(row, raw);
+        }
+    }
+
     fn emit_live(&self, rows: &[LiveRow]) {
         if rows.is_empty() {
             return;
         }
+        self.collect_calibration(rows);
         for row in rows {
             self.sink.live(row);
         }
@@ -852,6 +939,7 @@ impl Worker {
         if let Some(time) = rows.last().map(|r| r.time) {
             rows.iter_mut().for_each(|r| r.time = time);
         }
+        self.collect_calibration(&rows);
         for row in &rows {
             self.sink.live(row);
         }
@@ -947,7 +1035,10 @@ impl Worker {
                 self.keep_screen_on(true);
             }
             match job {
-                Some(Job::Shutdown) => break,
+                Some(Job::Shutdown) => {
+                    self.calibration.borrow_mut().finish();
+                    break;
+                }
                 #[cfg(desktop)]
                 Some(job @ Job::AskedByAi(_)) => self.handle(job),
                 Some(job) => {
@@ -971,7 +1062,8 @@ impl Worker {
     /// values, basic settings.
     #[cfg(any(mobile, test))]
     fn measuring(&self) -> bool {
-        (self.poll_timer.active && !self.car_is_quiet()) || self.basic_setting_timer.active
+        (self.page_live && self.poll_timer.active && !self.car_is_quiet())
+            || self.basic_setting_timer.active
     }
 
     /// The phone's screen stays on while something is measured. Only a
@@ -987,10 +1079,62 @@ impl Worker {
         }
     }
 
+    /// The reasons the Android foreground service keeps the app running.
+    /// The service stays up while any of them is active; a later feature
+    /// adds its own reason here.
+    #[cfg(any(target_os = "android", test))]
+    pub(super) fn background_reasons(&self) -> Vec<BackgroundReason> {
+        let mut reasons = Vec::new();
+        if !self.obd_ready || self.truck_connected() {
+            return reasons;
+        }
+        if self.has_cal_poll() && self.calibration.borrow().collecting() {
+            reasons.push(BackgroundReason::Calibration);
+        }
+        if self.trip_running {
+            reasons.push(BackgroundReason::TripComputer);
+        }
+        reasons
+    }
+
+    /// Whether the Android foreground service should run: the setting "Keep
+    /// running in the background" is on and at least one reason is active.
+    #[cfg(any(target_os = "android", test))]
+    pub(super) fn background_service_wanted(&self) -> bool {
+        self.settings.keep_running_in_background && !self.background_reasons().is_empty()
+    }
+
+    pub(super) fn sync_background_service(&mut self) {
+        #[cfg(target_os = "android")]
+        {
+            let want = self.background_service_wanted();
+            if want == self.background_service {
+                return;
+            }
+            if want {
+                if !self.foreground {
+                    // Android 12+ restricts starting a foreground service from
+                    // the background; set_foreground(true) retries when the app
+                    // returns to the screen.
+                    return;
+                }
+                self.background_service = crate::android::set_background_service(true);
+            } else {
+                crate::android::set_background_service(false);
+                self.background_service = false;
+            }
+        }
+    }
+
     fn shutdown(&mut self) {
         self.cancel.store(true, Ordering::SeqCst);
         // What was in flight has ended; the adapter still gets its close.
         self.interrupt.store(false, Ordering::SeqCst);
+        self.cal_poll_pids.clear();
+        self.cal_poll_custom.clear();
+        self.trip_running = false;
+        self.trip_poll_pids.clear();
+        self.sync_background_service();
         self.stop_live();
         self.elm.disconnect();
         if let Some(mut kwp) = self.kwp.take() {
@@ -1045,6 +1189,7 @@ impl Worker {
             }
             worker.send_waiting();
             worker.carry_out(job);
+            worker.resume_calibration_poll();
             worker.check_link();
         });
         if let Some(name) = name {
@@ -1163,6 +1308,11 @@ impl Worker {
                 // itself talks to the adapter normally again.
                 self.interrupt.store(false, Ordering::SeqCst);
                 self.cancel.store(false, Ordering::SeqCst);
+                // Disconnecting ends the trip, as on its page. After a lost
+                // link, which does not come through here, it goes on.
+                self.trip_running = false;
+                self.calibration.borrow_mut().finish();
+                self.uncalibrated.clear();
                 self.close_adapter();
             }
             Job::StartRecording(path) => self.start_recording(&path),
@@ -1181,7 +1331,7 @@ impl Worker {
                 self.live_timing = true;
                 self.start_live(pids);
             }
-            Job::StopLive => self.stop_live(),
+            Job::StopLive => self.stop_page_live(),
             Job::SendRaw(command) => self.send_raw(&command),
             Job::ReadMonitors => self.read_monitors(),
             Job::ReadLifetime => self.read_lifetime(),
@@ -1193,7 +1343,10 @@ impl Worker {
             Job::ProbeAdapter => self.probe_adapter(),
             Job::BruteForceClear(attempts) => self.brute_force_clear(attempts),
             Job::StartVoltagePoll(ms) => self.start_voltage_poll(ms),
-            Job::StopVoltagePoll => self.voltage_timer.stop(),
+            Job::StopVoltagePoll => {
+                self.voltage_timer.stop();
+                self.sync_calibration_poll();
+            }
             Job::ReadCustom(keys) => self.read_custom(&keys),
             Job::ReadCarValues(keys) => self.read_car_values(&keys),
             // The window sends this after every start, also after StartTiming:
@@ -1242,6 +1395,11 @@ impl Worker {
             } => self.clear_bmw_unit(&device, address, &protocol),
             Job::ApplySettings(values) => self.apply_settings(values),
             Job::SetTruck(rate) => self.truck_request = rate,
+            Job::SyncCalibration => self.sync_calibration_poll(),
+            Job::SetTripRunning(on) => {
+                self.trip_running = on;
+                self.sync_calibration_poll();
+            }
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),
             Job::Shutdown => self.shutdown(),
@@ -1275,11 +1433,12 @@ impl Worker {
             });
         self.elm.set_verbose(self.settings.log_raw);
         self.apply_session_setting();
+        self.sync_background_service();
     }
 
     #[cfg(test)]
     pub fn live_running(&self) -> bool {
-        self.poll_timer.active
+        self.page_live
     }
 }
 

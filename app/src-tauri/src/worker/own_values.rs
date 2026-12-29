@@ -212,6 +212,8 @@ impl Worker {
         }
         self.car_settings = own.car_settings();
         let was = std::mem::replace(&mut self.own, own);
+        // A stand-in that is gone leaves no raw value behind.
+        self.uncalibrated.clear();
         self.keep_others(&was);
         self.share_out();
         self.forget_unread(&before);
@@ -227,6 +229,7 @@ impl Worker {
                 self.read_tile(pid);
             }
         }
+        self.sync_calibration_poll();
     }
 
     /// Whether this one is read in place of its standard PID.
@@ -241,15 +244,35 @@ impl Worker {
             .find(|s| s.pid == pid && self.stands_in(s))
     }
 
-    /// Splits what the pages asked for into the standard PIDs and the values
-    /// that stand in for one.
+    /// Splits what the pages and active calibration curves asked for into the
+    /// standard PIDs and the values that stand in for one.
     pub(super) fn share_out(&mut self) {
         self.poll_pids = Vec::new();
         self.standing = Vec::new();
-        for &pid in &self.asked_pids.clone() {
+        let mut combined = self.asked_pids.clone();
+        if !self.live_timing {
+            for &pid in self.cal_poll_pids.iter().chain(&self.trip_poll_pids) {
+                if !combined.contains(&pid) {
+                    combined.push(pid);
+                }
+            }
+        }
+        for pid in combined {
             match self.stand_in_for(pid).cloned() {
-                Some(s) => self.standing.push(s),
-                None => self.poll_pids.push(pid),
+                Some(s) => {
+                    if !self
+                        .standing
+                        .iter()
+                        .any(|x| x.pid == s.pid && x.key == s.key)
+                    {
+                        self.standing.push(s);
+                    }
+                }
+                None => {
+                    if !self.poll_pids.contains(&pid) {
+                        self.poll_pids.push(pid);
+                    }
+                }
             }
         }
         self.poll_index = 0;
@@ -264,6 +287,8 @@ impl Worker {
         // The pages hear of it here as well: right after connecting, long
         // before somebody reads the faults.
         self.emit("car_pids", json!({ "pids": supported }));
+        // The trip computer reads only the values the car has.
+        self.trip_poll_pids = self.trip_poll_needs();
         self.share_out();
         self.tell_stand_ins();
     }
@@ -282,11 +307,23 @@ impl Worker {
     }
 
     /// The manufacturer and own values the loop reads: the ones the pages
-    /// asked for and the ones that stand in for a standard PID.
+    /// asked for, the ones active calibration curves need, and the ones that
+    /// stand in for a standard PID.
     pub(super) fn polled_custom(&self) -> Vec<i32> {
         let mut keys: Vec<i32> = Vec::new();
+        let cal: &[i32] = if self.live_timing {
+            &[]
+        } else {
+            &self.cal_poll_custom
+        };
         let standing = self.standing.iter().map(|s| s.key);
-        for key in self.custom_poll_keys.iter().copied().chain(standing) {
+        for key in self
+            .custom_poll_keys
+            .iter()
+            .copied()
+            .chain(cal.iter().copied())
+            .chain(standing)
+        {
             if !self.active_car_disabled().contains(&key) && !keys.contains(&key) {
                 keys.push(key);
             }
@@ -400,8 +437,24 @@ impl Worker {
             };
             let own = readings[at].ok.then_some(readings[at].value.value);
             let value = match own.and_then(|v| s.as_standard(v)) {
-                None if self.supported.contains(&s.pid) => self.with_obd(|o| o.read_live(s.pid)),
-                value => value,
+                None if self.supported.contains(&s.pid) => {
+                    self.uncalibrated.remove(&s.pid);
+                    self.with_obd(|o| o.read_live(s.pid))
+                }
+                value => {
+                    if let Some(raw) = readings[at]
+                        .ok
+                        .then_some(readings[at].uncalibrated)
+                        .flatten()
+                        .and_then(|u| s.as_standard(u))
+                        .map(|v| v.value)
+                    {
+                        self.uncalibrated.insert(s.pid, raw);
+                    } else {
+                        self.uncalibrated.remove(&s.pid);
+                    }
+                    value
+                }
             };
             #[cfg(desktop)]
             if readings[at].from_garage {

@@ -242,6 +242,7 @@ impl Worker {
             }),
         );
         self.coming_back = false;
+        self.sync_calibration_poll();
         Ok(())
     }
 

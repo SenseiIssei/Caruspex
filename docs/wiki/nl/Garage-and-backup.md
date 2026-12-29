@@ -1,4 +1,4 @@
-<!-- en: 3c0b36cc -->
+<!-- en: 23d6b6d0 -->
 # Garage en back-up
 
 Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal herkend aan zijn VIN. Alles blijft op je apparaat.
@@ -14,6 +14,7 @@ Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal h
 | Scans | de laatste scans van alle regeleenheden en wat er daartussen veranderd is |
 | Componenttests | hoe dicht de eigen tests van de auto in de loop van de tijd bij hun grenzen komen |
 | Opmerking | alles wat je wilt onthouden, de tankinhoud, en de brandstof en cilinderinhoud die de boordcomputer gebruikt |
+| Kalibratie | curves van deze auto en de meetgegevens die daarvoor zijn verzameld |
 
 ## Auto's zonder VIN
 
@@ -41,3 +42,18 @@ openbaar online.
 **Opslaglocatie openen** in de instellingen opent de map. De garage is één bestand, `garage.json`. Kan het niet geopend
 worden, bijvoorbeeld omdat een back-upprogramma het vasthoudt, dan zegt Caruspex dat en probeert het opnieuw. Is het
 beschadigd, dan wordt het niet overschreven, en de laatste drie kopieën worden bewaard.
+
+## Kalibratie
+
+Sommige sensoren meten iets dat samenhangt met de waarde die je wilt zien, en een curve rekent het ene om in het andere: de stand van de vlotter van de tankgever in de brandstof in de tank, de accuspanning in de resterende lading, of de spanning van een temperatuursensor in de temperatuur. `INTERP(expr:'name')` in een vergelijking leest zo'n curve uit een tabel met een naam van de auto, waarvan de punten anders met de hand in `garage.json` moeten worden ingevoerd.
+
+Het tabblad **Kalibratie** van een auto verzamelt de meetgegevens waaruit zo'n curve kan worden bepaald. Elke auto kan meerdere curves hebben, opgeslagen in `calibration/<car>/<curve>/` naast `garage.json`.
+
+- **Curves.** Voeg een curve toe vanuit een sjabloon (brandstofniveau, acculading, temperatuur of druk, eigen sensor) en wijzig de instellingen: de naam van de tabel, de sensor van de x-as met verzoek, pakket en header, de uitvoereenheid, of de curve stijgt of daalt, een optioneel betrouwbaar bereik voor sensoren met dode zones, een optionele flowsensor waarvan de waarden over de tijd worden opgeteld (brandstofverbruik per tijd of accustroom), een optionele capaciteit zoals de tankinhoud, en welke manieren van opnemen de curve gebruikt. Het sjabloon voor het brandstofniveau neemt de bron van het brandstofniveau en de tankinhoud van de auto over. De sensoren van een curve die al meetgegevens heeft, kunnen niet worden gewijzigd, zodat gegevens van verschillende sensoren niet worden gemengd; maak in plaats daarvan een andere curve aan.
+- **Gegevensverzameling.** Verzamelen tijdens het rijden en het bewaren van de ruwe waarden staan uit tot je ze voor een curve aanzet. De statusregel zegt of er gegevens worden verzameld, en het tabblad laat zien hoeveel van de 8 MiB opslag van de auto in gebruik is. Is de opslag vol, dan pauzeert het verzamelen en biedt het tabblad aan de meetgegevens van één curve te verwijderen.
+- **Met de hand opnemen.** Begeleide gemeten stappen: start een sessie, wacht tot de waarde rustig is, neem de startwaarde over, voeg een gemeten hoeveelheid toe, zoals de liters aan de pomp, en neem de volgende rustige waarde op, zo vaak als nodig. Referentiepunten: wacht tot de waarde rustig is en voer de bekende werkelijke waarde in. Beide werken ook als verzamelen tijdens het rijden uit staat. Daarvoor moet de gekozen auto verbonden zijn.
+- **Verzamelde gegevens.** De meetgegevens staan per soort: ritten, tot rust gekomen stops, gemeten stappen en referentiepunten. Elk kan worden uitgesloten, weer opgenomen of verwijderd. De gegevens van één curve kunnen als JSON of JSONL worden geëxporteerd, wat genoeg is om zelf een curve te bepalen en als tabel in te voeren.
+
+Tijdens het rijden legt de verzamelaar de sensorwaarde vast voordat een curve wordt toegepast, en slaat korte stukken rijdend rijden op en, apart, stops waarop de waarde tot rust is gekomen. Opgeslagen meetgegevens hebben geen datum, positie of VIN. Demo- en herhalingsverbindingen lezen of schrijven nooit de kalibratiegegevens van een auto. **Alle gegevens verwijderen** verwijdert ook de kalibratiegegevens.
+
+Het verzamelen loopt op de achtergrond van de app zodra de auto is verbonden, ongeacht welke pagina open staat. Op Android start Caruspex tijdens actief verzamelen ook een voorgrondservice met een stille doorlopende melding, zodat het verzamelen doorgaat wanneer je van app wisselt of het scherm uitzet; de service stopt bij het verbreken van de verbinding of het uitschakelen van het verzamelen. Android 13 en nieuwer vragen eenmalig om meldingsrechten om de doorlopende melding te tonen. Een gestarte tripcomputer houdt de service op dezelfde manier actief, en de service blijft actief zolang het verzamelen of de tripcomputer hem nodig heeft. De instelling **Op de achtergrond blijven werken** regelt de service en staat standaard aan.

@@ -19,6 +19,7 @@ Her şey bilgisayarınızda kalır:
 | Sorun raporları | yalnızca bir bildirim interneti beklemek zorundaysa, ayrıca gönderilen bildirimlerin numaraları | garajın yanındaki `problem-reports` klasörü |
 | Kendi canlı değerlerin | yalnızca bir liste içe aktarırsan | `custom_pids.csv`, `kept_values.json`, ayarların yanında |
 | İlk KKL testinin raporları | yalnızca bir rapor kaydettiğinizde | ayarlar klasöründeki `test-reports` klasörü; kutuyu işaretlemezseniz VIN ve immobilizer numarası kısaltılır |
+| Bir sensörün kalibrasyon verileri | yalnızca garajda bir eğri eklerseniz | `garage.json` yanındaki `calibration` klasörü; tarih, konum ve VIN içermez |
 
 Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz. Telefonda sistemin yedeği (Google, iCloud) bir kopya içerebilir.
 

@@ -19,6 +19,7 @@ Alles bleibt auf dem eigenen Rechner:
 | Problemberichte | nur, wenn eine Meldung auf Internet warten muss, dazu die Nummern der gesendeten Meldungen | im Ordner `problem-reports` neben der Garage |
 | Eigene Live-Werte | nur, wenn du eine Liste importierst | `custom_pids.csv`, `kept_values.json`, neben den Einstellungen |
 | Testberichte des ersten KKL-Tests | nur, wenn man einen speichert | im Ordner `test-reports` im Einstellungsordner; FIN und Wegfahrsperrennummer werden gekürzt, außer man setzt das Häkchen |
+| Kalibrierdaten eines Sensors | nur wenn man in der Garage eine Kurve anlegt | der Ordner `calibration` neben `garage.json`, ohne Datum, Ort und Fahrgestellnummer |
 
 Jede dieser Dateien lässt sich jederzeit löschen. Auf dem Handy kann die Sicherung des Systems (Google, iCloud) eine Kopie enthalten.
 

@@ -55,7 +55,10 @@ import android.util.Base64
 import android.view.View
 import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.core.content.IntentCompat
 import androidx.core.location.LocationManagerCompat
 import androidx.core.view.WindowCompat
@@ -115,6 +118,14 @@ class BleScanArgs {
 @InvokeArg
 class ScreenArgs {
   var on: Boolean = false
+}
+
+@InvokeArg
+class BackgroundServiceArgs {
+  var active: Boolean = false
+  var title: String = ""
+  var body: String = ""
+  var channelName: String = ""
 }
 
 @InvokeArg
@@ -694,11 +705,17 @@ private class Speech(context: Context) {
     Permission(
       strings = [Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION],
       alias = "location"
+    ),
+    // Android 13+: ongoing notification for the background collection service.
+    Permission(
+      strings = [Manifest.permission.POST_NOTIFICATIONS],
+      alias = "notifications"
     )
   ]
 )
 class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
   private val links = ConcurrentHashMap<Int, Link>()
+  private val REQ_NOTIFICATIONS = 4801
   private val nextId = AtomicInteger(1)
   // Opening and reading block; the commands arrive on the main thread.
   private val pool = Executors.newCachedThreadPool()
@@ -1139,6 +1156,83 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
   }
 
   // --- The screen ---------------------------------------------------------------------------
+
+  // --- Background collection service --------------------------------------------------------
+
+  @Volatile private var notificationAsked = false
+  @Volatile private var collectionStarted = false
+
+  /**
+   * Starts or stops the connectedDevice foreground service. Starting is only
+   * attempted while the app is in the foreground (Android 12+ restriction);
+   * returns { started: Boolean }.
+   */
+  @Command
+  fun backgroundService(invoke: Invoke) {
+    val args = invoke.parseArgs(BackgroundServiceArgs::class.java)
+    if (!args.active) {
+      // As a command after the start, never stopService: ending a foreground
+      // service before it called startForeground ends the app.
+      if (collectionStarted) {
+        collectionStarted = false
+        try {
+          activity.startService(
+            Intent(activity, CollectionService::class.java).setAction(CollectionService.ACTION_STOP)
+          )
+        } catch (_: Exception) {
+        }
+      }
+      val res = JSObject()
+      res.put("started", false)
+      invoke.resolve(res)
+      return
+    }
+
+    val inForeground = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+    if (!inForeground) {
+      val res = JSObject()
+      res.put("started", false)
+      invoke.resolve(res)
+      return
+    }
+
+    // Android 13+: request POST_NOTIFICATIONS once without blocking the worker.
+    // The foreground service still runs if the user declines.
+    if (
+      Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+      !notificationAsked &&
+      ContextCompat.checkSelfPermission(activity, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+    ) {
+      notificationAsked = true
+      activity.runOnUiThread {
+        try {
+          ActivityCompat.requestPermissions(
+            activity,
+            arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+            REQ_NOTIFICATIONS
+          )
+        } catch (_: Exception) {
+        }
+      }
+    }
+
+    val intent = Intent(activity, CollectionService::class.java).apply {
+      action = CollectionService.ACTION_START
+      putExtra(CollectionService.EXTRA_TITLE, args.title)
+      putExtra(CollectionService.EXTRA_BODY, args.body)
+      putExtra(CollectionService.EXTRA_CHANNEL_NAME, args.channelName)
+    }
+    val started = try {
+      ContextCompat.startForegroundService(activity, intent)
+      true
+    } catch (_: Exception) {
+      false
+    }
+    collectionStarted = started
+    val res = JSObject()
+    res.put("started", started)
+    invoke.resolve(res)
+  }
 
   /** Keeps the screen on while values are read; off again gives the phone its own timeout back. */
   @Command

@@ -9,6 +9,7 @@
 mod advice;
 #[cfg(target_os = "android")]
 mod android;
+mod calibration;
 mod cli;
 mod commands;
 mod compare;
@@ -522,6 +523,21 @@ pub fn run() {
             commands::garage_save,
             commands::garage_damaged,
             commands::garage_damaged_seen,
+            commands::calibration_list_curves,
+            commands::calibration_save_curve,
+            commands::calibration_delete_curve,
+            commands::calibration_set_switches,
+            commands::calibration_list_observations,
+            commands::calibration_set_observation_excluded,
+            commands::calibration_delete_observation,
+            commands::calibration_clear_observations,
+            commands::calibration_export,
+            commands::calibration_live_status,
+            commands::calibration_step_start,
+            commands::calibration_step_capture_start,
+            commands::calibration_step_record,
+            commands::calibration_step_finish,
+            commands::calibration_record_anchor,
             commands::settings_damaged,
             commands::settings_damaged_seen,
             commands::delete_all_data,

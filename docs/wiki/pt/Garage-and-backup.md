@@ -1,4 +1,4 @@
-<!-- en: 3c0b36cc -->
+<!-- en: 23d6b6d0 -->
 # Garagem e backup
 
 Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente reconhecido pelo VIN. Tudo fica no seu aparelho.
@@ -14,6 +14,7 @@ Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente r
 | Buscas | as últimas buscas de todas as centrais e o que mudou entre elas |
 | Testes de componentes | quão perto os testes do próprio carro chegam dos limites ao longo do tempo |
 | Nota | o que você quiser lembrar, a capacidade do depósito, e o combustível e a cilindrada que o computador de bordo usa |
+| Calibração | curvas deste carro e as medições coletadas para elas |
 
 ## Carros sem VIN
 
@@ -41,3 +42,18 @@ publique.
 **Abrir local de armazenamento** nas configurações abre a pasta. A garagem é um único arquivo, `garage.json`. Se ele não puder ser
 aberto, porque um programa de backup o está segurando, por exemplo, o Caruspex avisa e tenta de novo. Se estiver danificado, ele
 não é sobrescrito, e as três últimas cópias são mantidas.
+
+## Calibração
+
+Alguns sensores medem algo relacionado ao valor que você quer ver, e uma curva converte um no outro: a posição da boia do sensor de nível no combustível do depósito, a tensão da bateria na carga restante, ou a tensão de um sensor de temperatura na temperatura. `INTERP(expr:'name')` em uma equação lê essa curva de uma tabela nomeada do carro, cujos pontos, de outra forma, precisam ser digitados à mão em `garage.json`.
+
+A aba **Calibração** de um carro coleta as medições a partir das quais essa curva pode ser determinada. Cada carro pode ter várias curvas, guardadas em `calibration/<car>/<curve>/` ao lado de `garage.json`.
+
+- **Curvas.** Adicione uma curva a partir de um modelo (nível de combustível, carga da bateria, temperatura ou pressão, sensor próprio) e altere suas configurações: o nome da tabela, o sensor do eixo x com sua solicitação, pacote e cabeçalho, a unidade de saída, se a curva sobe ou desce, uma faixa confiável opcional para sensores com zonas mortas, um sensor de fluxo opcional cujas leituras são somadas ao longo do tempo (taxa de combustível ou corrente da bateria), uma capacidade opcional como a capacidade do depósito, e quais modos de registro a curva usa. O modelo de nível de combustível usa a fonte do nível de combustível e a capacidade do depósito do carro. Alterar os sensores de uma curva que já tem medições é recusado, para não misturar dados de sensores diferentes; crie outra curva em vez disso.
+- **Coleta de dados.** A coleta durante a condução e a guarda dos valores brutos ficam desativadas até você ativá-las para uma curva. A linha de status diz se dados estão sendo coletados, e a aba mostra quanto do armazenamento de 8 MiB do carro está usado. Quando o armazenamento está cheio, a coleta pausa e a aba oferece eliminar as medições de uma curva.
+- **Registro manual.** Passos medidos guiados: inicie uma sessão, espere o valor ficar estável, registre o valor inicial, adicione uma quantidade medida, como os litros da bomba, e registre o próximo valor estável, quantas vezes for preciso. Pontos de referência: espere o valor ficar estável e informe o valor real conhecido. Ambos funcionam com a coleta durante a condução desativada. Eles exigem que o carro selecionado esteja conectado.
+- **Dados coletados.** As medições são listadas por tipo: viagens, paradas estabilizadas, passos medidos e pontos de referência. Cada uma pode ser excluída da conta, incluída novamente ou eliminada. Os dados de uma curva podem ser exportados como JSON ou JSONL, o que basta para você mesmo determinar uma curva e digitá-la como tabela.
+
+Durante a condução, o coletor registra a leitura do sensor antes de qualquer curva ser aplicada, guarda segmentos curtos de condução em movimento e, separadamente, paradas em que a leitura se estabilizou. As medições guardadas não têm data, posição nem VIN. Conexões de demonstração e reprodução nunca leem nem gravam os dados de calibração de um carro. **Apagar todos os dados** também remove os dados de calibração.
+
+A coleta funciona em segundo plano no aplicativo sempre que o carro está conectado, independentemente da página aberta. No Android, o Caruspex também inicia um serviço em primeiro plano com uma notificação silenciosa contínua enquanto a coleta está ativa, para continuar coletando ao alternar de aplicativo ou desligar a tela; o serviço para ao desconectar ou desativar a coleta. O Android 13 e versões mais recentes pedem uma vez a permissão de notificação para exibir essa notificação contínua. Um computador de bordo iniciado mantém o serviço em execução da mesma forma, e o serviço continua ativo enquanto a coleta ou o computador de bordo precisarem dele. A configuração **Continuar funcionando em segundo plano** controla o serviço e vem ativada por padrão.

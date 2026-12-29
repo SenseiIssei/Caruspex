@@ -55,6 +55,10 @@ const BUILTIN: &[BuiltinPack] = &[
         id: "intermittent-faults",
         json: include_str!("../../packs/intermittent-faults.json"),
     },
+    BuiltinPack {
+        id: "wrong-fuel-sender",
+        json: include_str!("../../packs/wrong-fuel-sender.json"),
+    },
 ];
 
 impl VehiclePack {

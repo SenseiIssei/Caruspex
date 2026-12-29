@@ -21,6 +21,7 @@ import { HistoryTab } from "./garage/HistoryTab";
 import { loadGarageBackup } from "./garage/loadBackup";
 import { LimitsTab } from "./garage/LimitsTab";
 const NoteTab = lazy(() => import("./garage/NoteTab").then((m) => ({ default: m.NoteTab })));
+const CalibrationTab = lazy(() => import("./garage/CalibrationTab").then((m) => ({ default: m.CalibrationTab })));
 import { ScansTab } from "./garage/ScansTab";
 import { ServicesTab } from "./garage/ServicesTab";
 import { TripsTab } from "./garage/TripsTab";
@@ -76,7 +77,7 @@ export default function GaragePage() {
     if (!name.startsWith("garage:")) return;
     navigate("garage");
     const index = Number.parseInt(name.slice(7), 10);
-    if (index >= 0 && index <= 6) setTab(index);
+    if (index >= 0 && index <= 7) setTab(index);
   });
 
   // Most recently seen first.
@@ -291,6 +292,7 @@ export default function GaragePage() {
                 { value: 5, label: tr("Suchläufe") },
                 { value: 6, label: tr("Bauteilprüfungen") },
                 { value: 4, label: tr("Notiz") },
+                { value: 7, label: tr("Kalibrierung") },
               ]}
             />
             {tab === 0 ? <HistoryTab car={car} /> : null}
@@ -300,6 +302,7 @@ export default function GaragePage() {
             {tab === 4 ? <NoteTab key={selectedKey} car={car} /> : null}
             {tab === 5 ? <ScansTab key={selectedKey} car={car} /> : null}
             {tab === 6 ? <LimitsTab car={car} /> : null}
+            {tab === 7 ? <CalibrationTab key={selectedKey} car={car} /> : null}
           </Card>
         </div>
       ) : (

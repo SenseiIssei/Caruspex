@@ -19,6 +19,7 @@ Everything stays on your computer:
 | Problem reports | only when you report one that has to wait for the internet, and the numbers of the reports you sent | the `problem-reports` folder next to the garage |
 | Your own live values | only when you import a list | `custom_pids.csv`, `kept_values.json`, next to the settings |
 | Test reports of the KKL first test | only when you save one | the `test-reports` folder in the settings folder; the VIN and the immobiliser number are shortened unless you tick the box |
+| Calibration data of a sensor | only when you add a curve in the garage | the `calibration` folder next to `garage.json`, without date, position or VIN |
 
 You can delete any of these files at any time. On a phone, the backup of the system (Google, iCloud) can contain a copy.
 

@@ -17,6 +17,7 @@ const PACK_LIST: PackInfo[] = [
   { id: "kwp-fast", name: "KWP2000 fast init", protocol: "5" },
   { id: "multi-ecu-legacy", name: "Two units on J1850 VPW", protocol: "2" },
   { id: "intermittent-faults", name: "Intermittent faults", protocol: "6" },
+  { id: "wrong-fuel-sender", name: "Wrong fuel sender", protocol: "6" },
 ];
 
 export function builtinPackList(): PackInfo[] {

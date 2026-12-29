@@ -57,6 +57,11 @@ pub(crate) fn delete_all(places: &Places) -> Vec<PathBuf> {
     delete_ours(&kkl, |name| name.starts_with("kkl-"), &mut left);
     delete_ours(places.problem_reports, queue::is_ours, &mut left);
     delete_ours(places.writes, is_record_file, &mut left);
+    // Collected calibration curves, observations and raw captures.
+    let calibration = crate::calibration::store::folder(places.garage);
+    if calibration.exists() && !gone(std::fs::remove_dir_all(&calibration)) {
+        left.push(calibration);
+    }
     if let Some(dir) = places.ai {
         delete_ours(dir, |name| name == "socket", &mut left);
     }
@@ -189,6 +194,9 @@ mod tests {
         }
         write(&writes.join("write-1798034400.txt"));
         write(&writes.join("write-1798034401.tmp"));
+        write(&data.join("calibration/golf/fuel_level/curve.json"));
+        write(&data.join("calibration/golf/fuel_level/observations.jsonl"));
+        write(&data.join("calibration/golf/fuel_level/raw/drive-0001.jsonl"));
         write(&cache.join("caruspex-garage.json"));
         write(&ai.join("socket"));
         // Saved here by the user.
