@@ -362,7 +362,7 @@ Python 3। Linux पर वे सिस्टम पैकेज जो इं
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows को WebView2 रनटाइम चाहिए (Windows 10 और 11 का हिस्सा), macOS को अलग से कुछ नहीं चाहिए।
+Windows को Visual Studio के C++ टूल ([Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) का "Desktop development with C++" वर्कलोड) और WebView2 रनटाइम (Windows 10 और 11 का हिस्सा) चाहिए, macOS को Xcode के कमांड लाइन टूल (`xcode-select --install`)।
 
 इंटरफ़ेस की निर्भरताएँ एक बार इंस्टॉल करें, फिर कमांड-लाइन टूल और ऐप बनाएँ:
 
@@ -430,7 +430,7 @@ CI (`.github/workflows/build.yml`) पहले Linux पर फ़ॉर्म�
 cargo test --workspace
 ```
 
-करीब 1,260 टेस्ट कुछ मिनट में चलते हैं, सब बिना गाड़ी के। वे ELM327 रिस्पॉन्स पार्सर, ट्रबल कोड
+करीब 2,000 टेस्ट कुछ मिनट में चलते हैं, सब बिना गाड़ी के। वे ELM327 रिस्पॉन्स पार्सर, ट्रबल कोड
 डिकोडिंग, PID रूपांतरण, वाहन प्रोफ़ाइल और VIN डिकोडर, डेमो गाड़ी के विरुद्ध OBD-II और UDS सेवाएँ,
 सिम्युलेटेड कंट्रोल यूनिट के विरुद्ध पूरे KWP1281 और KWP2000 सेशन, नकली गेटवे के विरुद्ध ENET (HSFZ) और DoIP,
 नकली ड्राइवर के विरुद्ध SLCAN और J2534 रास्ता, रिकॉर्डिंग और रीप्ले, और विश्लेषण (हेल्थ चेक, बैटरी टेस्ट,
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | चेतावनी लैंप, रेडीनेस और फ़ॉल्ट कोड, VIN से मेक पता चलने पर उस मेक के अर्थ के साथ |
 | `vin` | VIN, वह क्या कहता है (निर्माता, देश, मॉडल वर्ष, चेक डिजिट) और कैटलॉग से मेल खाती गाड़ी |
 | `freeze` | हर फ़्रीज़ फ़्रेम, हर संग्रहीत फ़ॉल्ट के लिए एक |
+| `lifetime` | गाड़ी के नए होने से अब तक की दूरी, ईंधन और इंजन चलने का समय, जो EU की नई गाड़ियों को 2021 से देना होता है। अपुष्ट: जवाब की बनावट सिर्फ़ एक गाड़ी पर जाँची गई है |
 | `health` | हेल्थ चेक: फ़ॉल्ट, रेडीनेस, मोड 06 और लाइव वैल्यू की एक शृंखला (`--seconds N`, डिफ़ॉल्ट 15) |
 | `probe` | एडैप्टर टेस्ट: ELM327 असल में क्या है, कौन-से कमांड जानता है, राउंड ट्रिप समय |
 | `uds` | CAN पर UDS: हर कंट्रोल यूनिट की पहचान और फ़ॉल्ट मेमोरी (अपने एड्रेस के लिए `--ids A,B,...`) |
 | `custom` | बिल्ट-इन पैक (`--pack NAME`) या Torque CSV (`--csv FILE`) से निर्माता और कस्टम मान, एक बार |
+| `log` | लाइव मान CSV के रूप में, एक-एक पंक्ति फ़ाइल में या स्टैंडर्ड आउटपुट पर (`--pids 0C,0D`, `--every MS`, `--seconds N`), एक दिन बाद भी उतनी ही कम मेमोरी में जितनी एक मिनट बाद |
+| `pids` | गाड़ी जो लाइव मान देती है (मोड 01), CSV में, या `--json` के साथ JSON में। CSV में VIN नहीं होता |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | लाइव वैल्यू, VIN और पहला फ़्रीज़ फ़्रेम, मिटाना, सब हर कंट्रोल यूनिट के हिसाब से, सीरियल पोर्ट, KKL केबल सेल्फ़-टेस्ट |
 | `enet`, `interfaces` | नेटवर्क पर BMW और Mini गाड़ियाँ और DoIP गाड़ियाँ खोजता है; इस कंप्यूटर के CAN इंटरफ़ेस सूचीबद्ध करता है (J2534 ड्राइवर, SocketCAN) |
+| `mcp` | MCP सर्वर: Claude Desktop, Claude Code, VS Code या Cursor जैसे AI प्रोग्राम Caruspex के ज़रिए गाड़ी पढ़ते हैं, देखें [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | प्रोग्राम का संस्करण, कमांड और विकल्पों की पूरी सूची |
 
-`--json` स्क्रिप्ट के लिए `read`, `vin`, `health`, `probe`, `freeze`, `uds` और `custom` को JSON में छापता है, `--record FILE`
+`--json` स्क्रिप्ट के लिए `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` और `custom` को JSON में छापता है, `--record FILE`
 एडैप्टर के साथ पूरा सेशन `--replay` के लिए सहेजता है, `--fast-timing` एडैप्टर को आक्रामक अडैप्टिव
 टाइमिंग पर ले जाता है, `-v` हर एडैप्टर कमांड लॉग करता है (`--json` के साथ stderr पर)। `caruspex_cli help` सब कुछ सूचीबद्ध करता है।
+`--no-can` 2003 या 2004 की Toyota 4Runner को CAN से दूर रखता है (सिर्फ़ कोशिश भी उसके स्टेबिलिटी कंट्रोल को गड़बड़ा सकती है)।
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -524,15 +529,17 @@ target/release/caruspex_cli health --demo --json > health.json
 ## प्रोजेक्ट की बनावट
 
 ```
-crates/caruspex-i18n/       भाषाएँ: जर्मन और अंग्रेज़ी कोड में, बाकी 16 translations/ से
+crates/caruspex-i18n/       भाषाएँ: जर्मन और अंग्रेज़ी कोड में, बाकी 17 translations/ से
 crates/caruspex-vehicles/   VIN डिकोडर और वाहन कैटलॉग (ब्रांड, मॉडल, पीढ़ियाँ, सॉकेट, बस)
 crates/caruspex-data/       ट्रबल कोड, PID, कंट्रोल यूनिट एड्रेस, कोड से कंपोनेंट की मैपिंग
 crates/caruspex-link/       एडैप्टर तक रास्ते (सीरियल, TCP, Bluetooth LE), ELM327 ड्राइवर, एडैप्टर टेस्ट
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 और KWP1281 (K-Line, बाइट दर बाइट)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     रिकॉर्डिंग और रीप्ले, कस्टम मान (Torque CSV, PID पैक), JSON राइटर
 crates/caruspex-analysis/   हेल्थ चेक, ड्राइव साइकिल गाइड, ट्रिप कंप्यूटर, परफ़ॉर्मेंस टाइमर, बैटरी टेस्ट
 crates/caruspex-demo/       बिल्ट-इन डेमो गाड़ी: सिम्युलेटेड कंट्रोल यूनिट वाला ELM327
+crates/caruspex-local/      वह लोकल रास्ता जिससे ऐप अपना कनेक्शन caruspex_cli mcp को उधार देता है
+crates/caruspex-mcp/        AI प्रोग्रामों के लिए MCP सर्वर (caruspex_cli mcp)
 crates/caruspex-cli/        कमांड-लाइन टूल, अपने गोल्डन-फ़ाइल टेस्ट के साथ
 app/src/                    इंटरफ़ेस: React 19 और TypeScript (पेज, शेल, स्टेट, रिपोर्ट, i18n)
 app/src-tauri/              Tauri ऐप: विंडो, कमांड, अपडेट जाँच, कमांड-लाइन विकल्प
@@ -581,10 +588,11 @@ OBD मोड 04 फ़ॉल्ट मेमोरी, फ़्रीज़ �
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

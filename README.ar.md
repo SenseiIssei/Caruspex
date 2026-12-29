@@ -364,7 +364,7 @@ Caruspex مشروع هواية أعمل عليه في وقت فراغي. هنا�
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-يحتاج Windows إلى WebView2 (وهو جزء من Windows 10 و11)، ولا يحتاج macOS إلى شيء إضافي.
+يحتاج Windows إلى أدوات C++ من Visual Studio (حزمة العمل "Desktop development with C++" في [Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) وإلى WebView2 (وهو جزء من Windows 10 و11)، ويحتاج macOS إلى أدوات سطر الأوامر من Xcode (`xcode-select --install`).
 
 ثبّت تبعيات الواجهة مرة واحدة، ثم ابنِ أداة سطر الأوامر والتطبيق:
 
@@ -432,7 +432,7 @@ Windows (يحتاج المثبّت إلى [Inno Setup 6](https://jrsoftware.org/
 cargo test --workspace
 ```
 
-يجري نحو 1260 اختباراً في بضع دقائق، كلها دون سيارة. وهي تغطي محلل استجابات ELM327 وفك ترميز رموز الأعطال
+يجري نحو 2000 اختبار في بضع دقائق، كلها دون سيارة. وهي تغطي محلل استجابات ELM327 وفك ترميز رموز الأعطال
 وتحويل PID وملفات تعريف المركبات وفاكّ ترميز VIN وخدمات OBD-II وUDS على السيارة التجريبية
 وجلسات KWP1281 وKWP2000 الكاملة مع وحدات تحكم محاكاة، وENET (HSFZ) وDoIP على بوابات مزيفة،
 وSLCAN ومسار J2534 على برنامج تشغيل مزيف، والتسجيلات والإعادة، والتحليل (فحص الصحة واختبار البطارية
@@ -503,17 +503,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | مصباح التحذير والجاهزية ورموز الأعطال، مع المعنى الخاص بالماركة إذا كشفها VIN |
 | `vin` | رقم VIN وما يدل عليه (المصنّع والبلد وسنة الطراز ورقم التحقق) والسيارة المطابقة من الكتالوج |
 | `freeze` | كل الإطارات المجمّدة، واحد لكل عطل مخزّن |
+| `lifetime` | المسافة والوقود ومدة تشغيل المحرك منذ أن كانت السيارة جديدة، كما يجب على السيارات الجديدة في الاتحاد الأوروبي أن تقدّمها منذ 2021. غير مؤكد: لم يُتحقق من بنية الرد إلا على سيارة واحدة |
 | `health` | فحص الصحة: الأعطال والجاهزية والوضع 06 وسلسلة قيم مباشرة (`--seconds N`، الافتراضي 15) |
 | `probe` | اختبار المحوّل: ما هو ELM327 حقاً، وأي أوامر يعرف، وأزمنة الذهاب والإياب |
 | `uds` | UDS على CAN: التعريف وذاكرة الأعطال لكل وحدة تحكم (`--ids A,B,...` لعناوينك الخاصة) |
 | `custom` | قيم الشركة المصنّعة والقيم المخصصة من حزمة مدمجة (`--pack NAME`) أو Torque CSV (`--csv FILE`)، مرة واحدة |
+| `log` | القيم المباشرة بصيغة CSV، سطراً بعد سطر في ملف أو إلى الخرج القياسي (`--pids 0C,0D` و`--every MS` و`--seconds N`)، وبذاكرة قليلة بعد يوم كما بعد دقيقة |
+| `pids` | القيم المباشرة التي تقدمها السيارة (الوضع 01) بصيغة CSV، أو بصيغة JSON مع `--json`. لا يوجد VIN في ملف CSV |
 | `live` و`info` و`clear` و`ecus` و`ports` و`kklcheck` | القيم المباشرة، وVIN وأول إطار مجمّد، والمسح، وكلها لكل وحدة تحكم، والمنافذ التسلسلية، واختبار ذاتي لكابل KKL |
 | `enet` و`interfaces` | يبحث عن سيارات BMW وMini وسيارات DoIP على الشبكة؛ ويسرد واجهات CAN في هذا الحاسوب (برامج تشغيل J2534، وSocketCAN) |
+| `mcp` | خادم MCP: تقرأ برامج الذكاء الاصطناعي مثل Claude Desktop وClaude Code وVS Code وCursor السيارة عبر Caruspex، انظر [docs/mcp.md](docs/mcp.md) |
 | `version` و`help` | إصدار البرنامج، والقائمة الكاملة للأوامر والخيارات |
 
-يطبع `--json` الأوامر `read` و`vin` و`health` و`probe` و`freeze` و`uds` و`custom` بصيغة JSON للنصوص البرمجية، ويحفظ `--record FILE`
+يطبع `--json` الأوامر `read` و`clear` و`live` و`vin` و`health` و`probe` و`freeze` و`info` و`ecus` و`uds` و`custom` بصيغة JSON للنصوص البرمجية، ويحفظ `--record FILE`
 الجلسة كاملة مع المحوّل من أجل `--replay`، ويحوّل `--fast-timing` المحوّل إلى توقيت تكيّفي
 جريء، ويسجّل `-v` كل أمر للمحوّل (إلى stderr مع `--json`). ويسرد `caruspex_cli help` كل شيء.
+ويُبقي `--no-can` سيارة Toyota 4Runner من عام 2003 أو 2004 بعيدة عن CAN (فحتى المحاولة قد تُربك نظام الثبات فيها).
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -526,15 +531,17 @@ target/release/caruspex_cli health --demo --json > health.json
 ## بنية المشروع
 
 ```
-crates/caruspex-i18n/       اللغات: الألمانية والإنجليزية في الشيفرة، والـ 16 الأخرى من translations/
+crates/caruspex-i18n/       اللغات: الألمانية والإنجليزية في الشيفرة، والـ 17 الأخرى من translations/
 crates/caruspex-vehicles/   فاكّ ترميز VIN وكتالوج المركبات (ماركات، طرازات، أجيال، موصّلات، نواقل)
 crates/caruspex-data/       رموز الأعطال وPID وعناوين وحدات التحكم وربط الرمز بالمكوّن
 crates/caruspex-link/       طرق الوصول إلى المحوّل (تسلسلي، TCP، Bluetooth LE) وبرنامج تشغيل ELM327 واختبار المحوّل
 crates/caruspex-protocols/  OBD-II وUDS وKWP2000 وKWP1281 (K-Line، بايتاً ببايت)
-crates/caruspex-net/        BMW ENET (HSFZ) وDoIP وSLCAN وSocketCAN وJ2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ) وDoIP وSLCAN وGVRET وcandleLight وSocketCAN وJ2534 PassThru
 crates/caruspex-record/     التسجيلات والإعادة، والقيم المخصصة (Torque CSV، حزم PID)، وكاتب JSON
 crates/caruspex-analysis/   فحص الصحة، دليل دورة القيادة، حاسوب الرحلة، مؤقّت الأداء، اختبار البطارية
 crates/caruspex-demo/       السيارة التجريبية المدمجة: ELM327 مع وحدات تحكم محاكاة
+crates/caruspex-local/      القناة المحلية التي يعير عبرها التطبيق اتصاله إلى caruspex_cli mcp
+crates/caruspex-mcp/        خادم MCP لبرامج الذكاء الاصطناعي (caruspex_cli mcp)
 crates/caruspex-cli/        أداة سطر الأوامر، مع اختبارات الملفات المرجعية
 app/src/                    الواجهة: React 19 وTypeScript (الصفحات، الغلاف، الحالة، التقرير، i18n)
 app/src-tauri/              تطبيق Tauri: النافذة والأوامر وفحص التحديث وخيارات سطر الأوامر
@@ -583,10 +590,11 @@ python tools/gen_vehicles.py
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+بلاغات من سيارات وأجهزة حقيقية أدت إلى إصلاح: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

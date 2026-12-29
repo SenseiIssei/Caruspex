@@ -372,7 +372,7 @@ los generadores y las revisiones de traducciones. En Linux, los paquetes del sis
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows necesita el entorno WebView2 (parte de Windows 10 y 11); macOS no necesita nada más.
+Windows necesita las herramientas de C++ de Visual Studio (carga de trabajo «Desarrollo para el escritorio con C++» de las [Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) y el entorno WebView2 (parte de Windows 10 y 11); macOS, las herramientas de línea de comandos de Xcode (`xcode-select --install`).
 
 Instala una vez las dependencias de la interfaz y luego compila la herramienta de línea de comandos y la aplicación:
 
@@ -440,7 +440,7 @@ en el origen y abre una incidencia con las novedades.
 cargo test --workspace
 ```
 
-Unas 1260 pruebas se ejecutan en pocos minutos, todas sin coche. Cubren el analizador de respuestas ELM327, la decodificación
+Unas 2000 pruebas se ejecutan en pocos minutos, todas sin coche. Cubren el analizador de respuestas ELM327, la decodificación
 de códigos de avería, la conversión de PID, los perfiles de vehículo y el decodificador de VIN, los servicios OBD-II y UDS contra el coche de demostración,
 sesiones completas de KWP1281 y KWP2000 contra unidades de control simuladas, ENET (HSFZ) y DoIP contra pasarelas falsas,
 SLCAN, GVRET, candleLight y la ruta J2534 contra dispositivos y controladores simulados, grabaciones y reproducción, y el análisis (chequeo de salud, prueba de batería,
@@ -539,7 +539,7 @@ segundos y sale (`tools/screenshots.sh` toma el conjunto completo).
 ## Estructura del proyecto
 
 ```
-crates/caruspex-i18n/       Idiomas: alemán e inglés en el código, los otros 16 desde translations/
+crates/caruspex-i18n/       Idiomas: alemán e inglés en el código, los otros 17 desde translations/
 crates/caruspex-vehicles/   Decodificador de VIN y catálogo de vehículos (marcas, modelos, generaciones, conectores, buses)
 crates/caruspex-data/       Códigos de avería, PID, direcciones de unidades de control, asignación de código a componente
 crates/caruspex-link/       Vías hacia el adaptador (serie, TCP, Bluetooth LE), controlador ELM327, comprobación del adaptador
@@ -598,10 +598,11 @@ Código, datos y traducciones de:
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Informes de coches y ordenadores reales que llevaron a una corrección: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Informes de coches y ordenadores reales que llevaron a una corrección: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

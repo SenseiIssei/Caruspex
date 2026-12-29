@@ -362,7 +362,7 @@ Caruspex создаётся как хобби-проект: я работаю н
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-В Windows нужна среда WebView2 (входит в Windows 10 и 11), в macOS ничего дополнительного не нужно.
+В Windows нужны инструменты C++ из Visual Studio (рабочая нагрузка «Разработка классических приложений на C++» в [Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) и среда WebView2 (входит в Windows 10 и 11), в macOS нужны инструменты командной строки Xcode (`xcode-select --install`).
 
 Один раз установите зависимости интерфейса, затем соберите консольную утилиту и приложение:
 
@@ -430,7 +430,7 @@ CI (`.github/workflows/build.yml`) сначала запускает в Linux ф
 cargo test --workspace
 ```
 
-Около 1260 тестов выполняются за несколько минут, все без автомобиля. Они охватывают разборщик ответов ELM327, расшифровку
+Около 2000 тестов выполняются за несколько минут, все без автомобиля. Они охватывают разборщик ответов ELM327, расшифровку
 кодов неисправностей, преобразование PID, профили автомобилей и декодер VIN, службы OBD-II и UDS на демо-автомобиле,
 полные сеансы KWP1281 и KWP2000 с имитированными блоками управления, ENET (HSFZ) и DoIP на поддельных шлюзах,
 SLCAN и путь J2534 на поддельном драйвере, записи и воспроизведение, а также анализ (проверка состояния, проверка батареи,
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Контрольная лампа, готовность и коды неисправностей, со значением для марки, если VIN её выдаёт |
 | `vin` | VIN, что он говорит (производитель, страна, модельный год, контрольная цифра) и подходящий автомобиль из каталога |
 | `freeze` | Все стоп-кадры, по одному на каждую сохранённую неисправность |
+| `lifetime` | Пробег, топливо и время работы двигателя с момента, когда автомобиль был новым: новые автомобили в ЕС обязаны сообщать их с 2021 года. Не подтверждено: строение ответа проверено только на одном автомобиле |
 | `health` | Проверка состояния: неисправности, готовность, режим 06 и серия текущих значений (`--seconds N`, по умолчанию 15) |
 | `probe` | Тест адаптера: чем на самом деле является ELM327, какие команды он знает, время кругового обмена |
 | `uds` | UDS на CAN: идентификация и память неисправностей каждого блока управления (`--ids A,B,...` для своих адресов) |
 | `custom` | Фирменные и свои значения встроенного пакета (`--pack NAME`) или Torque CSV (`--csv FILE`), один раз |
+| `log` | Текущие значения в CSV, строка за строкой в файл или в стандартный вывод (`--pids 0C,0D`, `--every MS`, `--seconds N`), через сутки с таким же малым расходом памяти, как через минуту |
+| `pids` | Текущие значения, которые предлагает автомобиль (режим 01), в CSV или с `--json` в JSON. VIN в CSV нет |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Текущие значения, VIN и первый стоп-кадр, стирание, всё по блокам управления, последовательные порты, самотест кабеля KKL |
 | `enet`, `interfaces` | Ищет в сети автомобили BMW и Mini и автомобили с DoIP; перечисляет интерфейсы CAN этого компьютера (драйверы J2534, SocketCAN) |
+| `mcp` | Сервер MCP: программы с ИИ, такие как Claude Desktop, Claude Code, VS Code или Cursor, читают автомобиль через Caruspex, см. [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Версия программы, полный список команд и параметров |
 
-`--json` выводит `read`, `vin`, `health`, `probe`, `freeze`, `uds` и `custom` в виде JSON для скриптов, `--record FILE`
+`--json` выводит `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` и `custom` в виде JSON для скриптов, `--record FILE`
 сохраняет весь сеанс с адаптером для `--replay`, `--fast-timing` переключает адаптер на агрессивные адаптивные
 тайминги, `-v` записывает в журнал каждую команду адаптера (вместе с `--json` в stderr). `caruspex_cli help` показывает всё.
+`--no-can` не пускает Toyota 4Runner 2003 или 2004 года на CAN (даже попытка может сбить её систему стабилизации).
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -524,15 +529,17 @@ target/release/caruspex_cli health --demo --json > health.json
 ## Структура проекта
 
 ```
-crates/caruspex-i18n/       Языки: немецкий и английский в коде, остальные 16 из translations/
+crates/caruspex-i18n/       Языки: немецкий и английский в коде, остальные 17 из translations/
 crates/caruspex-vehicles/   Декодер VIN и каталог автомобилей (марки, модели, поколения, разъёмы, шины)
 crates/caruspex-data/       Коды неисправностей, PID, адреса блоков управления, привязка кода к компоненту
 crates/caruspex-link/       Пути к адаптеру (последовательный порт, TCP, Bluetooth LE), драйвер ELM327, проверка адаптера
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 и KWP1281 (K-Line, байт за байтом)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Записи и воспроизведение, свои значения (Torque CSV, пакеты PID), запись JSON
 crates/caruspex-analysis/   Проверка состояния, подсказка по циклу движения, бортовой компьютер, таймер динамики, проверка батареи
 crates/caruspex-demo/       Встроенный демо-автомобиль: ELM327 с имитированными блоками управления
+crates/caruspex-local/      Локальный канал, по которому приложение одалживает своё соединение команде caruspex_cli mcp
+crates/caruspex-mcp/        Сервер MCP для программ с ИИ (caruspex_cli mcp)
 crates/caruspex-cli/        Консольная утилита с тестами по эталонным файлам
 app/src/                    Интерфейс: React 19 и TypeScript (страницы, оболочка, состояние, отчёт, i18n)
 app/src-tauri/              Приложение Tauri: окно, команды, проверка обновлений, параметры командной строки
@@ -581,10 +588,11 @@ python tools/gen_vehicles.py
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Сообщения с реальных автомобилей и компьютеров, которые привели к исправлению: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Сообщения с реальных автомобилей и компьютеров, которые привели к исправлению: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

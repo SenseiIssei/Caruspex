@@ -33,4 +33,4 @@ body:
     id: system
     attributes:
       label: Caruspex version and system
-      placeholder: "0.32.0 on Windows 11 / Ubuntu 24.04 / macOS 15 / Android 14"
+      placeholder: "0.39.0 on Windows 11 / Ubuntu 24.04 / macOS 15 / Android 14"

@@ -10,7 +10,7 @@ history and in the v0.8.0 release.
 
 | Crate | What it holds | Builds on |
 |---|---|---|
-| caruspex-i18n | the 18 languages: `l(de, en)`, `Text`, the catalogs built from `translations/` at compile time, packed per language and unpacked when first needed | |
+| caruspex-i18n | the 19 languages: `l(de, en)`, `Text`, the catalogs built from `translations/` at compile time, packed per language and unpacked when first needed | |
 | caruspex-vehicles | VIN decoding, the WMI table, the vehicle catalog (generated from `data/vehicles/`, with motorcycles and their diagnostic plugs, trucks with SAE J1939 and their 9-pin socket, the exact socket spot from `data/obd_sockets.csv` and the engine codes from Wikipedia in `data/engines/`), the shape of a car for the X-ray view with real dimensions per generation from the makers' technical data and Wikidata (generated from `data/dimensions_manual.csv` and `data/wikidata/`) | i18n |
 | caruspex-data | trouble codes, PIDs, monitor tests, control unit addresses (generated from `data/ecus/`), VAG fault numbers, fault locations | i18n |
 | caruspex-link | the `Transport`, `ByteStream` and `FrameLink` (29-bit frames for SAE J1939) traits, serial with USB detection, TCP, K-line, Bluetooth LE and classic Bluetooth, the ELM327 driver with the extras of STN chips (batched commands, monitoring with a count, MS-CAN and SW-CAN) and SAE J1939 in protocol A, the adapter check | i18n |
@@ -25,7 +25,7 @@ history and in the v0.8.0 release.
 | caruspex-tune | the tuning simulator: a transparent full-load model of the BMW N55 (air path, turbo and intercooler, knock limit, friction, exhaust temperature, fuel system, gearbox) with plain warnings, and the comparison of recorded live values with it. Computes only: no link, no protocol, nothing that reaches a car, no map writing | i18n |
 | caruspex-local | the way between two programs of the same user on one computer, one line of text each way: a named pipe on Windows, a socket file elsewhere. Only the same user gets in, and the access rights are read back; waiting costs a sleeping thread and nothing else. The app lends its connection over it (`app/src-tauri/src/share.rs`) | j2534 (Windows, for the access rights) |
 | caruspex-mcp | the MCP server behind `caruspex_cli mcp`: the protocol over stdio written by hand (one thread reads, one owns the car, both sleep when nobody asks), the reading tools, clearing with a backup and a yes of the person, and the last stop that shortens and cleans every answer (`docs/mcp.md`). The adapters come from the program around it (`Hardware`), or the running app lends its connection (`src/app.rs`, both ends) | local, link, protocols, record, data, vehicles, analysis, advice, demo |
-| caruspex-dtc | `dtc`, a small command to look up a trouble code in 18 languages, and the export of the open fault code database (`dtc --export DIR`, generic SAE codes only) that the code pages of the website are built from (`docs/site/dtc_build.py`, `docs/WEB-PLAN.md`) | data, i18n |
+| caruspex-dtc | `dtc`, a small command to look up a trouble code in 19 languages, and the export of the open fault code database (`dtc --export DIR`, generic SAE codes only) that the code pages of the website are built from (`docs/site/dtc_build.py`, `docs/WEB-PLAN.md`) | data, i18n |
 | caruspex-web | Caruspex Web: the ELM327 session for the browser (connect, read and clear fault codes, reply parser for CAN, K-line and J1850), sans-IO and without dependencies, built to a wasm file of about 45 KB; the page is `docs/site/web`, `examples/emu_server.rs` serves it with the demo car for tests | |
 | caruspex-cli | `caruspex_cli`, the command-line tool, with the PDF report (`report`) | all of the above |
 | app/src-tauri | the app: the worker thread, settings, garage, report, the signed updater; a library (`lib.rs`) that `main.rs` starts on the desktop and the Android project in `gen/android` loads, with USB and classic Bluetooth adapters through `android.rs` and its Kotlin plugin (see `docs/android.md`) | all of the above |
@@ -34,7 +34,7 @@ history and in the v0.8.0 release.
 
 - Errors are `Result<T, String>`; the text is the user-facing message.
 - Texts: `caruspex_i18n::l("de", "en")` or `Text::new("de", "en")`. The other
-  16 languages are looked up by the English text, so a changed English text
+  17 languages are looked up by the English text, so a changed English text
   loses its translations until `tools/i18n_rust.py` lists it again and it is
   translated (see `translations/TRANSLATING.md`).
 - Bytes on the wire are `Vec<u8>` / `&[u8]`.

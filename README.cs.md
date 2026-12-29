@@ -362,7 +362,7 @@ generátory a kontroly překladů. V Linuxu systémové balíčky, které potře
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows potřebuje běhové prostředí WebView2 (součást Windows 10 a 11), macOS nepotřebuje nic navíc.
+Windows potřebuje nástroje C++ z Visual Studia (sada funkcí "Desktop development with C++" z [Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) a běhové prostředí WebView2 (součást Windows 10 a 11), macOS nástroje příkazové řádky Xcode (`xcode-select --install`).
 
 Závislosti rozhraní nainstalujte jednou, pak sestavte nástroj příkazového řádku a aplikaci:
 
@@ -430,7 +430,7 @@ v upstreamu a otevře issue s tím, co je nového.
 cargo test --workspace
 ```
 
-Asi 1 260 testů proběhne za pár minut, všechny bez auta. Pokrývají parser odpovědí ELM327, dekódování chybových kódů,
+Asi 2 000 testů proběhne za pár minut, všechny bez auta. Pokrývají parser odpovědí ELM327, dekódování chybových kódů,
 převod PID, profily vozidel a dekodér VIN, služby OBD-II a UDS proti demo autu,
 úplné relace KWP1281 a KWP2000 proti simulovaným řídicím jednotkám, ENET (HSFZ) a DoIP proti falešným bránám,
 SLCAN a cestu J2534 proti falešnému ovladači, záznamy a přehrávání a analýzu (kontrola zdraví, test baterie,
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Kontrolka, připravenost a chybové kódy, s významem pro danou značku, pokud ji VIN prozradí |
 | `vin` | VIN, co říká (výrobce, země, modelový rok, kontrolní číslice) a odpovídající auto z katalogu |
 | `freeze` | Každý zmrazený rámec, jeden na každou uloženou závadu |
+| `lifetime` | Ujetá vzdálenost, palivo a doba chodu motoru od doby, kdy bylo auto nové, jak je nová auta v EU musí poskytovat od roku 2021. Nepotvrzeno: stavba odpovědi byla ověřena jen na jednom autě |
 | `health` | Kontrola zdraví: závady, připravenost, režim 06 a živá řada měření (`--seconds N`, výchozí 15) |
 | `probe` | Test adaptéru: čím ELM327 doopravdy je, jaké příkazy zná, doby odezvy |
 | `uds` | UDS na CAN: identifikace a paměť závad každé řídicí jednotky (`--ids A,B,...` pro vlastní adresy) |
 | `custom` | Hodnoty výrobce a vlastní hodnoty ze vestavěného balíčku (`--pack NAME`) nebo z Torque CSV (`--csv FILE`), jednorázově |
+| `log` | Živé hodnoty jako CSV, řádek po řádku do souboru nebo na standardní výstup (`--pids 0C,0D`, `--every MS`, `--seconds N`), po celém dni se stejně malou pamětí jako po minutě |
+| `pids` | Živé hodnoty, které auto nabízí (režim 01), jako CSV, nebo s `--json` jako JSON. V CSV není VIN |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Živé hodnoty, VIN a první zmrazený rámec, mazání, vše po řídicích jednotkách, sériové porty, autotest kabelu KKL |
 | `enet`, `interfaces` | Hledá v síti auta BMW a Mini a auta s DoIP; vypíše rozhraní CAN tohoto počítače (ovladače J2534, SocketCAN) |
+| `mcp` | Server MCP: programy s AI jako Claude Desktop, Claude Code, VS Code nebo Cursor čtou auto přes Caruspex, viz [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Verze programu, úplný seznam příkazů a voleb |
 
-`--json` vypíše `read`, `vin`, `health`, `probe`, `freeze`, `uds` a `custom` jako JSON pro skripty, `--record FILE`
+`--json` vypíše `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` a `custom` jako JSON pro skripty, `--record FILE`
 uloží celou relaci s adaptérem pro `--replay`, `--fast-timing` přepne adaptér na agresivní adaptivní
 časování, `-v` zaznamená každý příkaz adaptéru (spolu s `--json` na stderr). `caruspex_cli help` vypíše vše.
+`--no-can` drží Toyotu 4Runner z let 2003 a 2004 mimo CAN (i pouhý pokus může rozhodit její řízení stability).
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -524,15 +529,17 @@ a skončí (`tools/screenshots.sh` pořídí celou sadu).
 ## Struktura projektu
 
 ```
-crates/caruspex-i18n/       Jazyky: němčina a angličtina v kódu, ostatních 16 z translations/
+crates/caruspex-i18n/       Jazyky: němčina a angličtina v kódu, ostatních 17 z translations/
 crates/caruspex-vehicles/   Dekodér VIN a katalog vozidel (značky, modely, generace, konektory, sběrnice)
 crates/caruspex-data/       Chybové kódy, PID, adresy řídicích jednotek, přiřazení kódu ke komponentě
 crates/caruspex-link/       Cesty k adaptéru (sériová, TCP, Bluetooth LE), ovladač ELM327, test adaptéru
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 a KWP1281 (K-Line, bajt po bajtu)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Záznamy a přehrávání, vlastní hodnoty (Torque CSV, balíčky PID), zapisovač JSON
 crates/caruspex-analysis/   Kontrola zdraví, průvodce jízdním cyklem, palubní počítač, časovač výkonu, test baterie
 crates/caruspex-demo/       Vestavěné demo auto: ELM327 se simulovanými řídicími jednotkami
+crates/caruspex-local/      Místní kanál, kterým aplikace půjčuje své spojení příkazu caruspex_cli mcp
+crates/caruspex-mcp/        Server MCP pro programy s AI (caruspex_cli mcp)
 crates/caruspex-cli/        Nástroj příkazového řádku, s testy podle vzorových souborů
 app/src/                    Rozhraní: React 19 a TypeScript (stránky, shell, stav, zpráva, i18n)
 app/src-tauri/              Aplikace Tauri: okno, příkazy, kontrola aktualizací, volby příkazového řádku
@@ -581,10 +588,11 @@ Kód, data a překlady:
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Hlášení ze skutečných aut a počítačů, která vedla k opravě: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Hlášení ze skutečných aut a počítačů, která vedla k opravě: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->
