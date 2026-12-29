@@ -44,6 +44,8 @@ describe("the address", () => {
     for (const phone of [true, false]) {
       const url = testReportUrl("Test report", fields, long, phone);
       expect(url.length).toBeLessThanOrEqual(ISSUE_LIMIT);
+      // As the sign-in page of GitHub passes it on.
+      expect(encodeURIComponent(url).length).toBeLessThan(7600);
       expect(() => decodeURIComponent(url)).not.toThrow();
     }
   });
