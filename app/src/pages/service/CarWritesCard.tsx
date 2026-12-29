@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { call } from "../../api";
 import type { CarWriteRecord, CarWrites, ServiceValue } from "../../api/types";
 import { Button, Card, Check, Note } from "../../components/ui";
-import { t, translator } from "../../i18n";
+import { localeDateTime, localeNumber, t, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { useStore } from "../../lib/store";
 import { applySettings, session, settingsStore, useSettings } from "../../state/session";
@@ -33,7 +33,7 @@ const STATES: Record<CarWriteRecord["state"], () => string> = {
 };
 
 function show(value: ServiceValue | null): string {
-  return value ? tr("%1 km oder %2 Tage", value.km.toLocaleString(), value.days) : "?";
+  return value ? tr("%1 km oder %2 Tage", localeNumber(value.km), value.days) : "?";
 }
 
 export default function CarWritesCard() {
@@ -131,7 +131,7 @@ export default function CarWritesCard() {
           <ul className="service-write-records">
             {state.records.map((r) => (
               <li key={r.id}>
-                <span>{new Date(r.id * 1000).toLocaleString()}</span>
+                <span>{localeDateTime(r.id * 1000)}</span>
                 <span>
                   {show(r.before)} {"\u2192"} {show(r.after)}
                 </span>
