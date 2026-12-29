@@ -1,4 +1,4 @@
-<!-- en: 68c841ac -->
+<!-- en: 23d6b6d0 -->
 # Garaż i kopia zapasowa
 
 Każde auto, które widział Caruspex, dostaje wpis w **Garażu**, zwykle rozpoznawany po VIN. Wszystko zostaje na twoim

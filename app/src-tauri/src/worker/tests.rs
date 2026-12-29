@@ -4088,6 +4088,8 @@ fn trip_computer_values_are_polled_while_a_trip_runs_without_its_page() {
     assert!(worker.background_service_wanted());
     worker.handle(Job::Close);
     assert!(!worker.background_service_wanted());
+    // And the next connection reads nothing for a trip that is over.
+    assert!(!worker.trip_running);
 }
 
 #[test]

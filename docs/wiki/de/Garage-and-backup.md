@@ -1,4 +1,4 @@
-<!-- en: 68c841ac -->
+<!-- en: 23d6b6d0 -->
 # Garage und Sicherung
 
 Jedes Auto, das Caruspex gesehen hat, bekommt einen Eintrag in der **Garage**, meistens erkannt an seiner Fahrgestellnummer.

@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Carro de demonstração
 
 O carro de demonstração vem dentro do Caruspex. É um adaptador simulado com um carro simulado por trás, para que todas as páginas
@@ -47,6 +47,7 @@ A mesma semente repete uma execução.
 | `multi-ecu-legacy` | J1850 VPW, as respostas de duas centrais colidem |
 | `refuel-and-disconnect` | o tanque é abastecido e a conexão cai, em um momento fixo |
 | `intermittent-faults` | falhas e silêncios que acontecem por acaso |
+| `wrong-fuel-sender` | CAN, um sensor de combustível que marca 75 % com um nível real de 50 %, com oscilação, e o consumo em 015E |
 
 ### Iniciar um pacote sem a página
 

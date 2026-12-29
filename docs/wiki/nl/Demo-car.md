@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Demo-auto
 
 De demo-auto zit in Caruspex ingebouwd. Het is een gesimuleerde adapter met een gesimuleerde auto erachter, zodat je elke
@@ -49,6 +49,7 @@ Dezelfde startwaarde herhaalt een doorloop.
 | `multi-ecu-legacy` | J1850 VPW, de antwoorden van twee eenheden botsen |
 | `refuel-and-disconnect` | op een vast moment wordt de tank gevuld en valt de verbinding weg |
 | `intermittent-faults` | fouten en stiltes die bij toeval komen |
+| `wrong-fuel-sender` | CAN, een tankgever die 75 % meldt bij een werkelijk niveau van 50 %, met klotsen, en het verbruik op 015E |
 
 ### Een pakket starten zonder de pagina
 

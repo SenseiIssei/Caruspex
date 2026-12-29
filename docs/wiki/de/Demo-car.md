@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Demo-Auto
 
 Das Demo-Auto ist in Caruspex eingebaut. Es ist ein nachgebildeter Adapter mit einem nachgebildeten Auto dahinter, sodass
@@ -50,6 +50,7 @@ oder `random`. Derselbe Startwert wiederholt einen Durchlauf.
 | `multi-ecu-legacy` | J1850 VPW, die Antworten von zwei Steuergeräten stoßen zusammen |
 | `refuel-and-disconnect` | zu festen Zeiten wird getankt und die Verbindung bricht ab |
 | `intermittent-faults` | Fehler und Funkstille, die zufällig kommen |
+| `wrong-fuel-sender` | CAN, ein Tankgeber, der bei wirklich 50 % einen Stand von 75 % meldet, mit Schwappen, und der Verbrauch unter 015E |
 
 ### Ein Paket ohne die Seite starten
 

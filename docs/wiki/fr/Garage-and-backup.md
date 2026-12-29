@@ -1,4 +1,4 @@
-<!-- en: 68c841ac -->
+<!-- en: 23d6b6d0 -->
 # Garage et sauvegarde
 
 Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue en général par son VIN. Tout reste sur votre appareil.

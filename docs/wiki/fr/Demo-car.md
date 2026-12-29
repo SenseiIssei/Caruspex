@@ -1,4 +1,4 @@
-<!-- en: b8d2f80e -->
+<!-- en: 26a48e48 -->
 # Voiture de démo
 
 La voiture de démo est intégrée à Caruspex. C'est un adaptateur simulé avec une voiture simulée derrière, si bien que chaque page peut être essayée sans voiture, sans adaptateur et sans internet.
@@ -46,6 +46,7 @@ La même graine reproduit un déroulement.
 | `multi-ecu-legacy` | J1850 VPW, les réponses de deux calculateurs entrent en collision |
 | `refuel-and-disconnect` | le réservoir est rempli et la connexion se coupe, à un moment fixe |
 | `intermittent-faults` | des défauts et des silences qui surviennent au hasard |
+| `wrong-fuel-sender` | CAN, une jauge de carburant qui indique 75 % pour un niveau réel de 50 %, avec ballottement, et le débit de carburant en 015E |
 
 ### Lancer un paquet sans passer par la page
 

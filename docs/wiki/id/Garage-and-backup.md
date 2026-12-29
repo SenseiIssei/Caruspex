@@ -1,4 +1,4 @@
-<!-- en: 68c841ac -->
+<!-- en: 23d6b6d0 -->
 # Garasi dan cadangan
 
 Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.

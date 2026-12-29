@@ -1,4 +1,4 @@
-<!-- en: 68c841ac -->
+<!-- en: 23d6b6d0 -->
 # Garaj ve yedekleme
 
 Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.

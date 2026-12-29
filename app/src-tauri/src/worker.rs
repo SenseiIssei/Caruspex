@@ -1080,7 +1080,7 @@ impl Worker {
     }
 
     /// The reasons the Android foreground service keeps the app running.
-    /// The service stays up while any of them is active; a later feature,
+    /// The service stays up while any of them is active; a later feature
     /// adds its own reason here.
     #[cfg(any(target_os = "android", test))]
     pub(super) fn background_reasons(&self) -> Vec<BackgroundReason> {
@@ -1308,6 +1308,9 @@ impl Worker {
                 // itself talks to the adapter normally again.
                 self.interrupt.store(false, Ordering::SeqCst);
                 self.cancel.store(false, Ordering::SeqCst);
+                // Disconnecting ends the trip, as on its page. After a lost
+                // link, which does not come through here, it goes on.
+                self.trip_running = false;
                 self.calibration.borrow_mut().finish();
                 self.uncalibrated.clear();
                 self.close_adapter();
