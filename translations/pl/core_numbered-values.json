@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Filtr cząstek stałych bank %1, ciśnienie za filtrem",
  "c-numbered-values-29": "Układ kontroli emisji (AECD) %1, licznik czasu %2",
  "c-numbered-values-30": "NOx bank %1 czujnik %2",
- "c-numbered-values-31": "NOx skorygowane bank %1 czujnik %2"
+ "c-numbered-values-31": "NOx skorygowane bank %1 czujnik %2",
+ "c-numbered-values-32": "Czujnik O2 bank %1 czujnik %2 (przed katalizatorem)",
+ "c-numbered-values-33": "Czujnik O2 bank %1 czujnik %2 (za katalizatorem)",
+ "c-numbered-values-34": "Szerokopasmowy czujnik O2 bank %1 czujnik %2 (przed katalizatorem)",
+ "c-numbered-values-35": "Szerokopasmowy czujnik O2 bank %1 czujnik %2 (za katalizatorem)",
+ "c-numbered-values-36": "Szerokopasmowy czujnik O2 bank %1 czujnik %2",
+ "c-numbered-values-37": "Szerokopasmowy czujnik O2 bank %1 czujnik %2 (przed katalizatorem) (prąd)",
+ "c-numbered-values-38": "Szerokopasmowy czujnik O2 bank %1 czujnik %2 (za katalizatorem) (prąd)",
+ "c-numbered-values-39": "Szerokopasmowy czujnik O2 bank %1 czujnik %2 (prąd)",
+ "c-numbered-values-40": "Temperatury turbosprężarki A",
+ "c-numbered-values-41": "Temperatury turbosprężarki B",
+ "c-numbered-values-42": "Temperatura spalin bank %1",
+ "c-numbered-values-43": "Filtr cząstek stałych bank %1, ciśnienia",
+ "c-numbered-values-44": "Czas pracy AECD od %1 do %2"
 }

@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Partikül filtresi sıra %1, çıkış basıncı",
  "c-numbered-values-29": "Emisyon kontrol düzeni (AECD) %1, sayaç %2",
  "c-numbered-values-30": "NOx sıra %1 sensör %2",
- "c-numbered-values-31": "Düzeltilmiş NOx sıra %1 sensör %2"
+ "c-numbered-values-31": "Düzeltilmiş NOx sıra %1 sensör %2",
+ "c-numbered-values-32": "O2 sensörü sıra %1 sensör %2 (katalizörden önce)",
+ "c-numbered-values-33": "O2 sensörü sıra %1 sensör %2 (katalizörden sonra)",
+ "c-numbered-values-34": "Geniş bant O2 sensörü sıra %1 sensör %2 (katalizörden önce)",
+ "c-numbered-values-35": "Geniş bant O2 sensörü sıra %1 sensör %2 (katalizörden sonra)",
+ "c-numbered-values-36": "Geniş bant O2 sensörü sıra %1 sensör %2",
+ "c-numbered-values-37": "Geniş bant O2 sensörü sıra %1 sensör %2 (katalizörden önce) (akım)",
+ "c-numbered-values-38": "Geniş bant O2 sensörü sıra %1 sensör %2 (katalizörden sonra) (akım)",
+ "c-numbered-values-39": "Geniş bant O2 sensörü sıra %1 sensör %2 (akım)",
+ "c-numbered-values-40": "Turbo A sıcaklıkları",
+ "c-numbered-values-41": "Turbo B sıcaklıkları",
+ "c-numbered-values-42": "Egzoz gazı sıcaklığı sıra %1",
+ "c-numbered-values-43": "Partikül filtresi sıra %1, basınçlar",
+ "c-numbered-values-44": "AECD %1 ile %2 arası çalışma süresi"
 }

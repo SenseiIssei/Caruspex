@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Filtro antiparticolato bancata %1, pressione in uscita",
  "c-numbered-values-29": "Dispositivo di controllo emissioni (AECD) %1, contatore %2",
  "c-numbered-values-30": "NOx bancata %1 sensore %2",
- "c-numbered-values-31": "NOx corretto bancata %1 sensore %2"
+ "c-numbered-values-31": "NOx corretto bancata %1 sensore %2",
+ "c-numbered-values-32": "Sensore O2 bancata %1 sensore %2 (prima del catalizzatore)",
+ "c-numbered-values-33": "Sensore O2 bancata %1 sensore %2 (dopo il catalizzatore)",
+ "c-numbered-values-34": "Sensore O2 a banda larga bancata %1 sensore %2 (prima del catalizzatore)",
+ "c-numbered-values-35": "Sensore O2 a banda larga bancata %1 sensore %2 (dopo il catalizzatore)",
+ "c-numbered-values-36": "Sensore O2 a banda larga bancata %1 sensore %2",
+ "c-numbered-values-37": "Sensore O2 a banda larga bancata %1 sensore %2 (prima del catalizzatore) (corrente)",
+ "c-numbered-values-38": "Sensore O2 a banda larga bancata %1 sensore %2 (dopo il catalizzatore) (corrente)",
+ "c-numbered-values-39": "Sensore O2 a banda larga bancata %1 sensore %2 (corrente)",
+ "c-numbered-values-40": "Temperature del turbocompressore A",
+ "c-numbered-values-41": "Temperature del turbocompressore B",
+ "c-numbered-values-42": "Temperatura dei gas di scarico bancata %1",
+ "c-numbered-values-43": "Filtro antiparticolato bancata %1, pressioni",
+ "c-numbered-values-44": "Tempo di funzionamento degli AECD da %1 a %2"
 }

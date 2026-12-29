@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Roetfilter bank %1, druk erna",
  "c-numbered-values-29": "Emissieregeling (AECD) %1, tijdteller %2",
  "c-numbered-values-30": "NOx bank %1 sensor %2",
- "c-numbered-values-31": "NOx gecorrigeerd bank %1 sensor %2"
+ "c-numbered-values-31": "NOx gecorrigeerd bank %1 sensor %2",
+ "c-numbered-values-32": "O2-sensor bank %1 sensor %2 (voor de katalysator)",
+ "c-numbered-values-33": "O2-sensor bank %1 sensor %2 (na de katalysator)",
+ "c-numbered-values-34": "Breedband-O2-sensor bank %1 sensor %2 (voor de katalysator)",
+ "c-numbered-values-35": "Breedband-O2-sensor bank %1 sensor %2 (na de katalysator)",
+ "c-numbered-values-36": "Breedband-O2-sensor bank %1 sensor %2",
+ "c-numbered-values-37": "Breedband-O2-sensor bank %1 sensor %2 (voor de katalysator) (stroom)",
+ "c-numbered-values-38": "Breedband-O2-sensor bank %1 sensor %2 (na de katalysator) (stroom)",
+ "c-numbered-values-39": "Breedband-O2-sensor bank %1 sensor %2 (stroom)",
+ "c-numbered-values-40": "Temperaturen van turbo A",
+ "c-numbered-values-41": "Temperaturen van turbo B",
+ "c-numbered-values-42": "Uitlaatgastemperatuur bank %1",
+ "c-numbered-values-43": "Roetfilter bank %1, drukken",
+ "c-numbered-values-44": "Looptijd van AECD %1 tot %2"
 }

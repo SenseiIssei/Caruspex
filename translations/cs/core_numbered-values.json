@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Filtr pevných částic řada %1, tlak za filtrem",
  "c-numbered-values-29": "Zařízení řízení emisí (AECD) %1, časovač %2",
  "c-numbered-values-30": "NOx řada %1 senzor %2",
- "c-numbered-values-31": "NOx korigované řada %1 senzor %2"
+ "c-numbered-values-31": "NOx korigované řada %1 senzor %2",
+ "c-numbered-values-32": "Lambda sonda řada %1 sonda %2 (před katalyzátorem)",
+ "c-numbered-values-33": "Lambda sonda řada %1 sonda %2 (za katalyzátorem)",
+ "c-numbered-values-34": "Širokopásmová lambda sonda řada %1 sonda %2 (před katalyzátorem)",
+ "c-numbered-values-35": "Širokopásmová lambda sonda řada %1 sonda %2 (za katalyzátorem)",
+ "c-numbered-values-36": "Širokopásmová lambda sonda řada %1 sonda %2",
+ "c-numbered-values-37": "Širokopásmová lambda sonda řada %1 sonda %2 (před katalyzátorem) (proud)",
+ "c-numbered-values-38": "Širokopásmová lambda sonda řada %1 sonda %2 (za katalyzátorem) (proud)",
+ "c-numbered-values-39": "Širokopásmová lambda sonda řada %1 sonda %2 (proud)",
+ "c-numbered-values-40": "Teploty turbodmychadla A",
+ "c-numbered-values-41": "Teploty turbodmychadla B",
+ "c-numbered-values-42": "Teplota výfukových plynů řada %1",
+ "c-numbered-values-43": "Filtr pevných částic řada %1, tlaky",
+ "c-numbered-values-44": "Doba běhu zařízení řízení emisí (AECD) %1 až %2"
 }

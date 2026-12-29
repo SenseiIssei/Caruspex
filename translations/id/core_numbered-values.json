@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Filter partikel bank %1, tekanan keluar",
  "c-numbered-values-29": "Perangkat kontrol emisi (AECD) %1, penghitung waktu %2",
  "c-numbered-values-30": "NOx bank %1 sensor %2",
- "c-numbered-values-31": "NOx terkoreksi bank %1 sensor %2"
+ "c-numbered-values-31": "NOx terkoreksi bank %1 sensor %2",
+ "c-numbered-values-32": "Sensor O2 bank %1 sensor %2 (sebelum katalis)",
+ "c-numbered-values-33": "Sensor O2 bank %1 sensor %2 (setelah katalis)",
+ "c-numbered-values-34": "Sensor O2 wide-band bank %1 sensor %2 (sebelum katalis)",
+ "c-numbered-values-35": "Sensor O2 wide-band bank %1 sensor %2 (setelah katalis)",
+ "c-numbered-values-36": "Sensor O2 wide-band bank %1 sensor %2",
+ "c-numbered-values-37": "Sensor O2 wide-band bank %1 sensor %2 (sebelum katalis) (arus)",
+ "c-numbered-values-38": "Sensor O2 wide-band bank %1 sensor %2 (setelah katalis) (arus)",
+ "c-numbered-values-39": "Sensor O2 wide-band bank %1 sensor %2 (arus)",
+ "c-numbered-values-40": "Suhu turbocharger A",
+ "c-numbered-values-41": "Suhu turbocharger B",
+ "c-numbered-values-42": "Suhu gas buang bank %1",
+ "c-numbered-values-43": "Filter partikel bank %1, tekanan",
+ "c-numbered-values-44": "Waktu kerja AECD %1 sampai %2"
 }

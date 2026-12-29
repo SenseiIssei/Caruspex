@@ -29,5 +29,18 @@
  "c-numbered-values-28": "미립자 필터 뱅크 %1, 출구 압력",
  "c-numbered-values-29": "배출가스 제어 장치 (AECD) %1, 타이머 %2",
  "c-numbered-values-30": "질소산화물 (NOx) 뱅크 %1 센서 %2",
- "c-numbered-values-31": "보정된 질소산화물 (NOx) 뱅크 %1 센서 %2"
+ "c-numbered-values-31": "보정된 질소산화물 (NOx) 뱅크 %1 센서 %2",
+ "c-numbered-values-32": "O2 센서 뱅크 %1 센서 %2 (촉매 전)",
+ "c-numbered-values-33": "O2 센서 뱅크 %1 센서 %2 (촉매 후)",
+ "c-numbered-values-34": "광대역 O2 센서 뱅크 %1 센서 %2 (촉매 전)",
+ "c-numbered-values-35": "광대역 O2 센서 뱅크 %1 센서 %2 (촉매 후)",
+ "c-numbered-values-36": "광대역 O2 센서 뱅크 %1 센서 %2",
+ "c-numbered-values-37": "광대역 O2 센서 뱅크 %1 센서 %2 (촉매 전) (전류)",
+ "c-numbered-values-38": "광대역 O2 센서 뱅크 %1 센서 %2 (촉매 후) (전류)",
+ "c-numbered-values-39": "광대역 O2 센서 뱅크 %1 센서 %2 (전류)",
+ "c-numbered-values-40": "터보차저 A 온도",
+ "c-numbered-values-41": "터보차저 B 온도",
+ "c-numbered-values-42": "배기가스 온도 뱅크 %1",
+ "c-numbered-values-43": "미립자 필터 뱅크 %1, 압력",
+ "c-numbered-values-44": "AECD %1 ~ %2 작동 시간"
 }

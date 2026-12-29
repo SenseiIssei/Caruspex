@@ -29,5 +29,18 @@
  "c-numbered-values-28": "颗粒捕集器 气缸组 %1，出口压力",
  "c-numbered-values-29": "排放控制装置 (AECD) %1，计时器 %2",
  "c-numbered-values-30": "氮氧化物 (NOx) 气缸组 %1 传感器 %2",
- "c-numbered-values-31": "修正后的氮氧化物 (NOx) 气缸组 %1 传感器 %2"
+ "c-numbered-values-31": "修正后的氮氧化物 (NOx) 气缸组 %1 传感器 %2",
+ "c-numbered-values-32": "氧传感器 气缸组 %1 传感器 %2 (催化器前)",
+ "c-numbered-values-33": "氧传感器 气缸组 %1 传感器 %2 (催化器后)",
+ "c-numbered-values-34": "宽带氧传感器 气缸组 %1 传感器 %2 (催化器前)",
+ "c-numbered-values-35": "宽带氧传感器 气缸组 %1 传感器 %2 (催化器后)",
+ "c-numbered-values-36": "宽带氧传感器 气缸组 %1 传感器 %2",
+ "c-numbered-values-37": "宽带氧传感器 气缸组 %1 传感器 %2 (催化器前) (电流)",
+ "c-numbered-values-38": "宽带氧传感器 气缸组 %1 传感器 %2 (催化器后) (电流)",
+ "c-numbered-values-39": "宽带氧传感器 气缸组 %1 传感器 %2 (电流)",
+ "c-numbered-values-40": "涡轮增压器 A 的温度",
+ "c-numbered-values-41": "涡轮增压器 B 的温度",
+ "c-numbered-values-42": "排气温度 气缸组 %1",
+ "c-numbered-values-43": "颗粒捕集器 气缸组 %1，压力",
+ "c-numbered-values-44": "AECD %1 至 %2 的运行时间"
 }

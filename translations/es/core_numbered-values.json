@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Filtro de partículas banco %1, presión de salida",
  "c-numbered-values-29": "Dispositivo de control de emisiones (AECD) %1, temporizador %2",
  "c-numbered-values-30": "NOx banco %1 sensor %2",
- "c-numbered-values-31": "NOx corregido banco %1 sensor %2"
+ "c-numbered-values-31": "NOx corregido banco %1 sensor %2",
+ "c-numbered-values-32": "Sensor de O2 banco %1 sensor %2 (antes del catalizador)",
+ "c-numbered-values-33": "Sensor de O2 banco %1 sensor %2 (después del catalizador)",
+ "c-numbered-values-34": "Sensor de O2 de banda ancha banco %1 sensor %2 (antes del catalizador)",
+ "c-numbered-values-35": "Sensor de O2 de banda ancha banco %1 sensor %2 (después del catalizador)",
+ "c-numbered-values-36": "Sensor de O2 de banda ancha banco %1 sensor %2",
+ "c-numbered-values-37": "Sensor de O2 de banda ancha banco %1 sensor %2 (antes del catalizador) (corriente)",
+ "c-numbered-values-38": "Sensor de O2 de banda ancha banco %1 sensor %2 (después del catalizador) (corriente)",
+ "c-numbered-values-39": "Sensor de O2 de banda ancha banco %1 sensor %2 (corriente)",
+ "c-numbered-values-40": "Temperaturas del turbocompresor A",
+ "c-numbered-values-41": "Temperaturas del turbocompresor B",
+ "c-numbered-values-42": "Temperatura de los gases de escape banco %1",
+ "c-numbered-values-43": "Filtro de partículas banco %1, presiones",
+ "c-numbered-values-44": "Tiempo de funcionamiento de los AECD %1 a %2"
 }

@@ -29,5 +29,18 @@
  "c-numbered-values-28": "Filtre à particules banc %1, pression en sortie",
  "c-numbered-values-29": "Dispositif antipollution (AECD) %1, compteur %2",
  "c-numbered-values-30": "NOx banc %1 capteur %2",
- "c-numbered-values-31": "NOx corrigé banc %1 capteur %2"
+ "c-numbered-values-31": "NOx corrigé banc %1 capteur %2",
+ "c-numbered-values-32": "Sonde O2 banc %1 sonde %2 (avant catalyseur)",
+ "c-numbered-values-33": "Sonde O2 banc %1 sonde %2 (après catalyseur)",
+ "c-numbered-values-34": "Sonde O2 à large bande banc %1 sonde %2 (avant catalyseur)",
+ "c-numbered-values-35": "Sonde O2 à large bande banc %1 sonde %2 (après catalyseur)",
+ "c-numbered-values-36": "Sonde O2 à large bande banc %1 sonde %2",
+ "c-numbered-values-37": "Sonde O2 à large bande banc %1 sonde %2 (avant catalyseur) (courant)",
+ "c-numbered-values-38": "Sonde O2 à large bande banc %1 sonde %2 (après catalyseur) (courant)",
+ "c-numbered-values-39": "Sonde O2 à large bande banc %1 sonde %2 (courant)",
+ "c-numbered-values-40": "Températures du turbo A",
+ "c-numbered-values-41": "Températures du turbo B",
+ "c-numbered-values-42": "Température des gaz d'échappement banc %1",
+ "c-numbered-values-43": "Filtre à particules banc %1, pressions",
+ "c-numbered-values-44": "Durée de fonctionnement des AECD %1 à %2"
 }
