@@ -16,7 +16,7 @@ switches the sending on.
 | The system, its version and the Bluetooth permission | `app/src-tauri/src/problem/device.rs` |
 | When to ask, and when to stay quiet | `app/src/state/problem.ts` |
 | The window, loaded when it opens | `app/src/shell/ProblemDialog.tsx` |
-| The issue and the mail | `app/src/lib/reportText.ts`, `app/src/lib/issue.ts` |
+| The issue and the mail | `app/src/lib/reportText.ts`, `app/src/lib/issue.ts`, opened by `app/src/shell/sendReport.ts` |
 
 Rules that must stay true:
 
@@ -49,6 +49,10 @@ Rules that must stay true:
   and the issue or the mail has a place to paste it (`app/src/lib/reportText.ts`). The packed text is made with the
   report, because WebKit copies only right after a press; if copying fails, the way opens all the same and asks for it.
   60 KB are the most, so a pasted report fits into one issue.
+- The same holds for a test report and the KKL test: what does not fit is copied whole, and the page says where it was
+  cut. In Russian that begins with about 29 control units.
+- Without a mail program Android gives an error, and Linux and iOS tell the program nothing. So every mail comes with a
+  message that names the address, and after an error the text is copied (`sendReport`).
 - `copyText` in `app/src/lib/clipboard.ts` is the only way to the clipboard. A text that is cleaned first goes there as a
   promise, never raw, and whoever calls it says what else helps when it fails.
 - The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules

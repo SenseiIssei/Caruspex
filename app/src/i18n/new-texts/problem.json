@@ -1174,5 +1174,53 @@
    "id": "Gagal menyalin. Lewat \"Laporkan masalah\" kamu bisa menyimpan atau mengirim baris terakhir.",
    "he": "ההעתקה לא הצליחה. דרך \"דווח על בעיה\" אפשר לשמור או לשלוח את השורות האחרונות."
   }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Ging kein Mailprogramm auf? Dann kopier den Text und schick ihn an %1.",
+  "en": "No mail program opened? Then copy the text and send it to %1.",
+  "tr": {
+   "es": "¿No se ha abierto ningún programa de correo? Copia el texto y envíalo a %1.",
+   "fr": "Aucun programme de messagerie ne s'est ouvert ? Copie le texte et envoie-le à %1.",
+   "pt": "Não abriu nenhum programa de e-mail? Copia o texto e envia-o para %1.",
+   "it": "Non si è aperto alcun programma di posta? Copia il testo e invialo a %1.",
+   "nl": "Ging er geen mailprogramma open? Kopieer de tekst en stuur hem naar %1.",
+   "pl": "Nie otworzył się program pocztowy? Skopiuj tekst i wyślij go na %1.",
+   "cs": "Neotevřel se žádný e-mailový program? Zkopíruj text a pošli ho na %1.",
+   "ru": "Почтовая программа не открылась? Скопируйте текст и отправьте его на %1.",
+   "uk": "Поштова програма не відкрилася? Скопіюйте текст і надішліть його на %1.",
+   "tr": "Hiçbir e-posta programı açılmadı mı? Metni kopyalayıp %1 adresine gönder.",
+   "ar": "لم يُفتح أي برنامج بريد؟ انسخ النص وأرسله إلى %1.",
+   "zh": "没有打开邮件程序？请复制文本并发送到 %1。",
+   "ja": "メールソフトが開きませんか？テキストをコピーして %1 に送ってください。",
+   "ko": "메일 프로그램이 열리지 않았나요? 텍스트를 복사해 %1(으)로 보내 주세요.",
+   "hi": "कोई मेल प्रोग्राम नहीं खुला? टेक्स्ट कॉपी करके %1 पर भेजें।",
+   "id": "Tidak ada program email yang terbuka? Salin teksnya dan kirim ke %1.",
+   "he": "לא נפתחה תוכנת דואר? נא להעתיק את הטקסט ולשלוח אותו אל %1."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Es ließ sich kein Mailprogramm öffnen. Der Bericht ist kopiert, schick ihn bitte an %1.",
+  "en": "No mail program could be opened. The report is copied, please send it to %1.",
+  "tr": {
+   "es": "No se ha podido abrir ningún programa de correo. El informe está copiado, envíalo a %1.",
+   "fr": "Impossible d'ouvrir un programme de messagerie. Le rapport est copié, envoie-le à %1.",
+   "pt": "Não foi possível abrir um programa de e-mail. O relatório está copiado, envia-o para %1.",
+   "it": "Non è stato possibile aprire un programma di posta. Il rapporto è copiato, invialo a %1.",
+   "nl": "Er kon geen mailprogramma worden geopend. Het rapport is gekopieerd, stuur het naar %1.",
+   "pl": "Nie udało się otworzyć programu pocztowego. Raport jest skopiowany, wyślij go na %1.",
+   "cs": "Nepodařilo se otevřít žádný e-mailový program. Zpráva je zkopírovaná, pošli ji prosím na %1.",
+   "ru": "Не удалось открыть почтовую программу. Отчёт скопирован, отправьте его на %1.",
+   "uk": "Не вдалося відкрити поштову програму. Звіт скопійовано, надішліть його на %1.",
+   "tr": "Bir e-posta programı açılamadı. Rapor kopyalandı, lütfen %1 adresine gönder.",
+   "ar": "تعذّر فتح برنامج بريد. تم نسخ التقرير، يرجى إرساله إلى %1.",
+   "zh": "无法打开邮件程序。报告已复制，请发送到 %1。",
+   "ja": "メールソフトを開けませんでした。レポートはコピー済みです。%1 に送ってください。",
+   "ko": "메일 프로그램을 열 수 없습니다. 보고서가 복사되었으니 %1(으)로 보내 주세요.",
+   "hi": "कोई मेल प्रोग्राम नहीं खुल सका। रिपोर्ट कॉपी हो गई है, कृपया इसे %1 पर भेजें।",
+   "id": "Program email tidak dapat dibuka. Laporan sudah disalin, silakan kirim ke %1.",
+   "he": "לא ניתן היה לפתוח תוכנת דואר. הדוח הועתק, נא לשלוח אותו אל %1."
+  }
  }
 ]

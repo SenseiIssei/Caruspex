@@ -56,7 +56,7 @@ describe("the test report", () => {
     const { text, form } = await make(state());
     for (const secret of [VIN, VIN.slice(-6), "AA:BB", "My dongle", unit.serial, unit.partNumber]) {
       expect(text).not.toContain(secret);
-      expect(decodeURIComponent(form)).not.toContain(secret);
+      expect(decodeURIComponent(form(true).url)).not.toContain(secret);
     }
   });
 
@@ -96,8 +96,9 @@ describe("the way it is handed over", () => {
   it("stays short enough for GitHub, in any script", async () => {
     const units = Array.from({ length: 90 }, (_, i) => ({ ...unit, request: 0x700 + i, name: "Блок управления" }));
     const { text, form } = await make(state({ udsEcus: units }), { words: "Не читает ".repeat(50) });
-    expect(form.length).toBeLessThan(7100);
-    expect(() => decodeURIComponent(form)).not.toThrow();
+    expect(form(true).url.length).toBeLessThan(7100);
+    expect(() => decodeURIComponent(form(true).url)).not.toThrow();
+    expect(form(true).whole).toBe(false);
     expect(text).toContain("(759)");
   });
 
