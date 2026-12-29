@@ -636,3 +636,37 @@ fn additional_values_of_the_active_car_reach_equations_and_follow_the_car() {
     let (_, readings, _) = worker.ask_custom(&keys);
     assert!(readings.iter().all(|r| !r.ok));
 }
+
+/// "The garage is never read": what the owner wrote about the car stays in
+/// the app, and so does what is worked out with it.
+#[cfg(desktop)]
+#[test]
+fn settings_of_the_garage_do_not_reach_an_ai() {
+    use caruspex_record::CarSetting;
+    let (mut worker, sink) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-a",
+        "tankLitres": 50.0,
+        "carData": { "Note": "bought from Anna" }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    worker.along.on.store(true, Ordering::Relaxed);
+    let half = TWICE + 300;
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(half, "Half a tank", "", "car{TankCapacity} / 2"));
+    let note = CarSetting::Note.key();
+    worker.custom_poll_keys = vec![OIL, note, half];
+    let shown = rows(&mut worker, &sink, 3);
+    assert!(of(&shown, note).is_some());
+    assert_eq!(of(&shown, half).map(|r| r.1), Some(25.0));
+    assert!(worker.measured.iter().any(|m| m.key == OIL));
+    assert!(
+        worker.measured.iter().all(|m| m.key == OIL),
+        "{:?}",
+        worker.measured
+    );
+}

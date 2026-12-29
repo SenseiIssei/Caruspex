@@ -90,6 +90,10 @@ pub struct CustomReading {
     /// Not worked out on purpose, because one of its sources must not be
     /// read. Set by the caller, who knows which; `error` says why.
     pub withheld: bool,
+    /// It shows a setting of the car in the garage or works with one, see
+    /// [`Sources::from_garage`](super::Sources::from_garage). Set by the
+    /// caller, who knows the whole list.
+    pub from_garage: bool,
 }
 
 /// What became of the control unit in [`CustomPidReader::read_unit`].

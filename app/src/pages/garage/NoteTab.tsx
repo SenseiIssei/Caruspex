@@ -108,6 +108,7 @@ export function parseTankSize(text: string): number | undefined | null {
 // the statistics use to estimate fuel use. They belong to the car.
 function Engine({ car }: { car: GarageCar }) {
   const engine = engineOfCar(car);
+  const fuel = carValue("FuelType", car);
   const stored = carValue("Displacement", car);
   const shown = stored === undefined ? "" : String(stored);
   const [text, setText] = useState(shown);
@@ -137,14 +138,15 @@ function Engine({ car }: { car: GarageCar }) {
     <div className="garage-tank-size garage-engine">
       <label className="garage-manual-vin">
         {t("caruspex::Lifetime", "Kraftstoff")}
-        <Select<FuelType>
+        <Select<FuelType | 0>
           aria-label={t("caruspex::Lifetime", "Kraftstoff")}
-          value={engine.fuel === 2 ? 2 : 1}
+          value={fuel === 1 || fuel === 2 ? fuel : 0}
           options={[
+            { value: 0, label: tr("nicht angegeben") },
             { value: 1, label: tt("Benzin") },
             { value: 2, label: tt("Diesel") },
           ]}
-          onChange={(fuel) => setEngine(carKey(car), { engineFuel: fuel === 2 ? 2 : 1 })}
+          onChange={(next) => setEngine(carKey(car), { engineFuel: next === 1 || next === 2 ? next : undefined })}
         />
       </label>
       <label className="garage-manual-vin">

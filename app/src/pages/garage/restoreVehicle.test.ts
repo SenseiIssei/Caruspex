@@ -262,6 +262,54 @@ describe("restoring the vehicle record from a backup", () => {
     expect(text).toContain("Lookup tables in the backup is invalid. The current value was kept.");
   });
 
+  const tile = (pid: number) => ({ value: "pid:" + pid, form: "round", size: "large" }) as const;
+
+  it("tells boards without a name and boards of the same name apart by their order", async () => {
+    const boards = [{ name: "", tiles: [tile(12)] }, { name: "", tiles: [tile(13)] }, { name: "Trip", tiles: [tile(4)] }, { name: "Trip", tiles: [tile(5)] }];
+    garageStore.set({ cars: [car(A, { ...before, boards })], loaded: true });
+    // Its own backup changes nothing.
+    await loadGarageBackup(serialiseGarage());
+    expect(asked).not.toHaveBeenCalled();
+    expect(get(A).boards).toEqual(boards);
+    // One changed board without a name: the question names it as the page does.
+    await loadGarageBackup(serialiseGarage([car(A, { ...before, boards: [boards[0]!, { name: "", tiles: [tile(66)] }] })]));
+    expect(asked).toHaveBeenCalledTimes(1);
+    const question = dialogText(asked.mock.calls[0]![0].text);
+    expect(question).toContain('Boards "Board 2"');
+    expect(question).not.toContain('"Board 1"');
+    expect(get(A).boards).toEqual([boards[0], { name: "", tiles: [tile(66)] }, boards[2], boards[3]]);
+  });
+
+  it("adds boards only up to the limit and names the others", async () => {
+    const board = (name: string) => ({ name, tiles: [tile(13)] });
+    garageStore.set({ cars: [car(A, { ...before, boards: ["a", "b", "c", "d"].map(board) })], loaded: true });
+    await loadGarageBackup(serialiseGarage([car(A, { ...before, boards: ["e", "f", "g", "h"].map(board) })]));
+    expect(get(A).boards?.map((b) => b.name)).toEqual(["a", "b", "c", "d", "e", "f"]);
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(dialogText(asked.mock.calls[0]![0].text)).toContain("Van: A car has at most 6 boards. Not loaded: g, h");
+  });
+
+  it("keeps a note that was written after the backup", async () => {
+    garageStore.set({ cars: [car(A, { ...before, note: "timing belt done", description: "blue" })], loaded: true });
+    await loadGarageBackup(serialiseGarage([car(A, before)]));
+    expect(get(A)).toMatchObject({ note: "timing belt done", description: "blue" });
+    expect(asked).toHaveBeenCalledTimes(1);
+    expect(dialogText(asked.mock.calls[0]![0].text)).toContain("Van: Note is missing from the backup. The current value was kept.");
+    expect(told).toHaveBeenCalledWith("1 car taken over, nothing was deleted.", "success");
+  });
+
+  it("does not say that nothing was deleted when values were replaced", async () => {
+    await loadGarageBackup(serialiseGarage([car(A, saved)]));
+    expect(told).toHaveBeenCalledWith("The backup was loaded, and the values you confirmed were replaced.", "success");
+  });
+
+  it("loads nothing while the garage file is locked", async () => {
+    garageStore.set({ cars: [], loaded: true, locked: true });
+    await expect(loadGarageBackup(serialiseGarage([car(A, saved)]))).rejects.toThrow("cannot be opened right now");
+    expect(garageStore.get().cars).toEqual([]);
+    garageStore.set({ locked: false });
+  });
+
   it("refuses a file that is no backup and changes nothing", async () => {
     const start = structuredClone(garageStore.get().cars);
     await expect(loadGarageBackup("{")).rejects.toThrow();

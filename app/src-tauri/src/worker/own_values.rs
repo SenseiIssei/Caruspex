@@ -403,10 +403,14 @@ impl Worker {
                 None if self.supported.contains(&s.pid) => self.with_obd(|o| o.read_live(s.pid)),
                 value => value,
             };
+            #[cfg(desktop)]
+            if readings[at].from_garage {
+                self.measured.retain(|m| m.key != s.pid);
+            } else {
+                self.keep_for_ai(value.as_slice());
+            }
             values.extend(value);
         }
-        #[cfg(desktop)]
-        self.keep_for_ai(&values);
         values.iter().map(to_row).collect()
     }
 

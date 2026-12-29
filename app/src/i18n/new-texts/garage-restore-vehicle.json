@@ -286,5 +286,53 @@
    "he": "%1: %2 אינו תקין בגיבוי ולא נטען.",
    "tr": "%1: Yedekteki %2 değeri geçersiz ve yüklenmedi."
   }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "%1: Ein Auto hat höchstens %2 Anzeigetafeln. Nicht übernommen: %3",
+  "en": "%1: A car has at most %2 boards. Not loaded: %3",
+  "tr": {
+   "es": "%1: Un coche tiene como máximo %2 tableros. No se cargaron: %3",
+   "fr": "%1 : une voiture a au plus %2 tableaux. Non chargés : %3",
+   "pt": "%1: Um carro tem no máximo %2 painéis. Não carregados: %3",
+   "it": "%1: Un'auto ha al massimo %2 pannelli. Non caricati: %3",
+   "nl": "%1: Een auto heeft hoogstens %2 borden. Niet geladen: %3",
+   "pl": "%1: Samochód ma najwyżej %2 tablic. Nie wczytano: %3",
+   "cs": "%1: Auto má nejvýše %2 panelů. Nenačteno: %3",
+   "ru": "%1: у автомобиля может быть не более %2 панелей. Не загружены: %3",
+   "uk": "%1: в автомобіля може бути щонайбільше %2 панелей. Не завантажено: %3",
+   "tr": "%1: Bir araçta en fazla %2 pano olur. Yüklenmeyenler: %3",
+   "ar": "%1: للسيارة %2 لوحات كحد أقصى. لم تُحمَّل: %3",
+   "zh": "%1：每辆车最多 %2 个面板。未载入：%3",
+   "ja": "%1：1 台の車に置けるボードは %2 枚までです。読み込まなかったもの：%3",
+   "ko": "%1: 자동차 한 대에는 보드가 최대 %2개입니다. 불러오지 않음: %3",
+   "hi": "%1: एक कार में ज़्यादा से ज़्यादा %2 बोर्ड होते हैं। लोड नहीं हुए: %3",
+   "id": "%1: Satu mobil memiliki paling banyak %2 papan. Tidak dimuat: %3",
+   "he": "%1: לרכב יש לכל היותר %2 לוחות. לא נטענו: %3"
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "Die Sicherung wurde geladen, die bestätigten Werte wurden ersetzt.",
+  "en": "The backup was loaded, and the values you confirmed were replaced.",
+  "tr": {
+   "es": "La copia de seguridad se ha cargado y los valores confirmados se han sustituido.",
+   "fr": "La sauvegarde a été chargée et les valeurs confirmées ont été remplacées.",
+   "pt": "A cópia de segurança foi carregada e os valores confirmados foram substituídos.",
+   "it": "Il backup è stato caricato e i valori confermati sono stati sostituiti.",
+   "nl": "De back-up is geladen en de bevestigde waarden zijn vervangen.",
+   "pl": "Kopia zapasowa została wczytana, a potwierdzone wartości zastąpione.",
+   "cs": "Záloha byla načtena a potvrzené hodnoty byly nahrazeny.",
+   "ru": "Резервная копия загружена, подтверждённые значения заменены.",
+   "uk": "Резервну копію завантажено, підтверджені значення замінено.",
+   "tr": "Yedek yüklendi ve onayladığınız değerler değiştirildi.",
+   "ar": "تم تحميل النسخة الاحتياطية واستُبدلت القيم التي أكدتها.",
+   "zh": "备份已载入，您确认的值已被替换。",
+   "ja": "バックアップを読み込み、確認した値を置き換えました。",
+   "ko": "백업을 불러왔고 확인한 값을 바꾸었습니다.",
+   "hi": "बैकअप लोड हो गया और आपके पुष्टि किए गए मान बदल दिए गए।",
+   "id": "Cadangan telah dimuat dan nilai yang Anda konfirmasi telah diganti.",
+   "he": "הגיבוי נטען והערכים שאישרת הוחלפו."
+  }
  }
 ]

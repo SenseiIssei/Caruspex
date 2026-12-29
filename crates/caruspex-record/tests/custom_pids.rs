@@ -3494,6 +3494,31 @@ fn built_in_values_are_found_by_their_english_names_in_every_language() {
 }
 
 #[test]
+fn values_from_the_garage_are_found_through_others() {
+    let value = |key: i32, name: &str, request: &str, equation: &str| CustomPid {
+        key,
+        name: name.into(),
+        request: request.into(),
+        equation: equation.into(),
+        ..CustomPid::default()
+    };
+    let list = [
+        value(1, "Rest", "", "val{Litres} / 2"),
+        value(2, "Litres", "", "[221001] * Car{TankCapacity} / 100"),
+        value(3, "Level", "221001", "A"),
+        value(4, "Text", "221002", "if(A = 1, 'car{Note}', 'x')"),
+        value(5, "Double", "", "val{Level} * 2"),
+        value(6, "Loop", "", "val{Loop} + val{Rest}"),
+    ];
+    let sources = caruspex_record::Sources::default();
+    assert_eq!(
+        sources.from_garage(&list),
+        [true, true, false, false, false, true]
+    );
+    assert_eq!(sources.from_garage(&list[2..5]), [false; 3]);
+}
+
+#[test]
 fn only_different_values_make_a_reference_unclear() {
     let _lang = language(Language::English);
     let (pids, _) = parse_torque_csv(TWO_ODOMETERS, USER_KEY_BASE);

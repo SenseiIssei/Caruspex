@@ -8,7 +8,9 @@ import { shownUnit, toShown } from "../../lib/units";
 import type { CarValueName } from "../../state/carAccess";
 import {
   GarageImportChanged,
+  garageStore,
   importGarageWithReport,
+  MAX_BOARDS,
   previewGarageImport,
   type GarageRecordChange,
   type GarageRecordNotice,
@@ -76,6 +78,9 @@ function changeText(c: GarageRecordChange): string {
 
 function noticeText(n: GarageRecordNotice): string {
   const field = fieldName(n.field);
+  if (n.reason === "full") {
+    return t(G, "%1: Ein Auto hat höchstens %2 Anzeigetafeln. Nicht übernommen: %3", n.carName, MAX_BOARDS, (n.items ?? []).join(", "));
+  }
   if (n.result === "kept") {
     return n.reason === "missing"
       ? t(G, "%1: %2 fehlt in der Sicherung. Der bisherige Wert bleibt erhalten.", n.carName, field)
@@ -104,6 +109,8 @@ function dialogText(intro: string, lines: string[], end?: string): ReactNode {
 }
 
 export async function loadGarageBackup(text: string): Promise<void> {
+  // Without the file nobody can say what the backup would replace.
+  if (garageStore.get().locked) throw new Error(t(G, "Die gespeicherte Garage lässt sich gerade nicht öffnen"));
   let preview = previewGarageImport(text);
   for (;;) {
     let approved: GarageRecordChange[] = [];
@@ -130,7 +137,12 @@ export async function loadGarageBackup(text: string): Promise<void> {
       preview = previewGarageImport(text);
       continue;
     }
-    toast(tn(G, "%n Auto(s) übernommen, nichts wurde gelöscht.", loaded.count), "success");
+    toast(
+      approved.length > 0
+        ? t(G, "Die Sicherung wurde geladen, die bestätigten Werte wurden ersetzt.")
+        : tn(G, "%n Auto(s) übernommen, nichts wurde gelöscht.", loaded.count),
+      "success",
+    );
     const notices = loaded.report.notices;
     if (notices.length > 0) {
       await confirm({

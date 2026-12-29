@@ -292,6 +292,7 @@ impl Worker {
             sources,
             held,
         } = self.with_sources(keys);
+        let from_garage = sources.from_garage(&list);
         let (mut readings, direct) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
@@ -310,6 +311,9 @@ impl Worker {
             (readings, reader.take_direct())
         };
         let answered = Self::readings_answered(&readings);
+        for (r, from_garage) in readings.iter_mut().zip(from_garage) {
+            r.from_garage = from_garage;
+        }
         list.truncate(asked);
         readings.truncate(asked);
         for (key, reason) in held {

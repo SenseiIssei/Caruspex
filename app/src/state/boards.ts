@@ -4,7 +4,7 @@
 import { carValue } from "./carAccess";
 import { useMemo } from "react";
 import type { CustomRow, GarageBoard, GarageBoardTile } from "../api";
-import { carKey, setBoards, useGarage } from "./garage";
+import { carKey, MAX_BOARDS, setBoards, useGarage } from "./garage";
 import { createStore, useStore } from "../lib/store";
 
 export const FORMS = ["number", "round", "bar", "history"] as const;
@@ -27,7 +27,7 @@ export interface Board {
 
 // More would neither be read at a useful pace nor fit on a screen.
 export const MAX_TILES = 12;
-export const MAX_BOARDS = 6;
+export { MAX_BOARDS };
 export const MAX_NAME = 40;
 
 export const pidRef = (key: number): string => `pid:${key}`;

@@ -411,10 +411,13 @@ async function readGarage(): Promise<void> {
   retryTimer = null;
   retries = 0;
   const { cars, locked } = garageStore.get();
-  garageStore.set({ cars: stored, loaded: true, locked: false });
-  pushSnapshot(stored);
-  // What this session noted while the file was locked goes into it now.
-  if (locked && cars.length > 0) commit(addSession(stored, cars));
+  // What this session noted while the file was locked goes into it now. Both
+  // go into the store at once: a subscriber may change the cars right away,
+  // and that must not be put back by a second list.
+  const noted = locked && cars.length > 0;
+  garageStore.set({ cars: noted ? addSession(stored, cars) : stored, loaded: true, locked: false });
+  if (noted) commit(garageStore.get().cars);
+  else pushSnapshot(garageStore.get().cars);
 }
 
 // The cars of the file with what a session without it has noted.
@@ -598,6 +601,9 @@ export function setOwnValues(vin: string, values: GarageOwnValues): void {
     return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 ? { ...rest, ownValues: values } : rest;
   });
 }
+
+// More would neither be read at a useful pace nor fit on a screen.
+export const MAX_BOARDS = 6;
 
 // The owner's boards of live values (state/boards.ts); none removes them.
 export function setBoards(vin: string, boards: GarageBoard[]): void {
@@ -1118,15 +1124,16 @@ type MergeField = FieldsLoadedAs<"merge">;
 const fieldsLoadedAs = <L extends BackupLoading>(how: L): FieldsLoadedAs<L>[] =>
   (Object.keys(BACKUP_LOADING) as CarField[]).filter((f) => BACKUP_LOADING[f] === how) as FieldsLoadedAs<L>[];
 
-const isText = (v: unknown): boolean => typeof v === "string";
 const isFilledText = (v: unknown): boolean => typeof v === "string" && v !== "";
 
 // The single values of a car that a backup restores, with the name each has
-// in the access of car values and what counts as a valid value.
+// in the access of car values and what counts as a valid value. A backup always
+// writes the texts, also those that were empty when it was made: an empty one
+// says nothing, and what the car has stays.
 const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unknown) => boolean }> = {
-  name: { name: "Name", valid: isText },
-  description: { name: "Description", valid: isText },
-  note: { name: "Note", valid: isText },
+  name: { name: "Name", valid: isFilledText },
+  description: { name: "Description", valid: isFilledText },
+  note: { name: "Note", valid: isFilledText },
   bodyStyle: { name: "BodyStyle", valid: (v) => Number.isInteger(v) && (v as number) >= 0 },
   model: { name: "Model", valid: isFilledText },
   xrayModel: { name: "XrayModel", valid: (v) => typeof v === "string" && v !== "" && /\.(glb|gltf)$/i.test(v) && !/^[\\/]{2}/.test(v) },
@@ -1159,10 +1166,13 @@ export interface GarageRecordChange {
 export interface GarageRecordNotice {
   carName: string;
   field: CarValueName;
-  reason: "missing" | "invalid";
+  // full: the car has as many as it can hold.
+  reason: "missing" | "invalid" | "full";
   // kept: the car keeps its value; unspecified: no usable value is left;
   // cleared: the source of the replaced tank size was removed.
   result: "kept" | "unspecified" | "cleared";
+  // The boards that did not fit any more.
+  items?: string[];
 }
 
 export interface GarageImportReport {
@@ -1231,7 +1241,7 @@ function recordNotices(raw: Partial<GarageCar>, mine: GarageCar | null, carLabel
     if (field === "xrayModelTurned") continue;
     const value: unknown = raw[field];
     const def = RESTORE_FIELDS[field];
-    const missing = value === undefined || value === null;
+    const missing = absent(value);
     const validTank = RESTORE_FIELDS.tankLitres.valid(raw.tankLitres);
     if (def.valid(value) && (field !== "tankSizeSource" || validTank)) continue;
     const current: unknown = mine ? mine[field] : undefined;
@@ -1277,8 +1287,14 @@ function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined 
   if (field === "boards") {
     if (!Array.isArray(value)) return undefined;
     return value
-      .filter((b): b is GarageBoard => !!b && typeof b === "object" && typeof b.name === "string" && Array.isArray(b.tiles))
-      .map((b) => ({ key: b.name, label: b.name, value: b }));
+      .filter((b): b is GarageBoard => !!b && typeof b === "object" && Array.isArray(b.tiles))
+      .map((b, i, all) => {
+        // A new board has no name, and two may have the same one: the first of
+        // that name in the backup is the first on the car, and so on.
+        const name = boardName(b);
+        const nth = all.slice(0, i).filter((other) => boardName(other) === name).length;
+        return { key: nth + ":" + name, label: name || t("caruspex::BoardPage", "Tafel %1", i + 1), value: b };
+      });
   }
   if (field === "lookupTables") {
     if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
@@ -1300,6 +1316,8 @@ function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined 
   }
   return items;
 }
+
+const boardName = (b: GarageBoard): string => (typeof b.name === "string" ? b.name : "");
 
 function ownRefs(own: GarageOwnValues): string[] {
   const refs: string[] = [];
@@ -1333,6 +1351,7 @@ function mergeList(
   carName: string,
   changes: GarageRecordChange[] | null,
   replace: boolean,
+  leftOut: string[] = [],
 ): unknown {
   const backup = backupItems(field, raw);
   const current: unknown = mine[field];
@@ -1364,8 +1383,10 @@ function mergeList(
     });
   }
   if (field === "boards") {
-    const boards = (current as GarageBoard[]).map((b) => (replaced.get(b.name)?.value as GarageBoard | undefined) ?? b);
-    return [...boards, ...added.map((a) => a.value as GarageBoard)];
+    // Boards past the last one that is shown would be gone with the next edit.
+    const room = Math.max(0, MAX_BOARDS - mineItems.length);
+    leftOut.push(...added.slice(room).map((a) => a.label));
+    return [...mineItems.map((m) => replaced.get(m.key) ?? m), ...added.slice(0, room)].map((m) => m.value as GarageBoard);
   }
   if (field === "lookupTables") {
     const out: Record<string, [number, number][]> = { ...(current as Record<string, [number, number][]>) };
@@ -1457,7 +1478,9 @@ function restoreCarSettings(
   }
   for (const field of MERGE_ORDER) {
     const conflicts = changes.filter((c) => c.field === MERGE_NAMES[field] && c.item !== undefined);
-    const next = mergeList(entry, field, raw, mine, carName, null, approved(conflicts));
+    const leftOut: string[] = [];
+    const next = mergeList(entry, field, raw, mine, carName, null, approved(conflicts), leftOut);
+    if (leftOut.length > 0) report.notices.push({ carName, field: MERGE_NAMES[field], reason: "full", result: "kept", items: leftOut });
     if (next === undefined) delete target[field];
     else target[field] = next;
   }
