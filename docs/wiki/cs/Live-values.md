@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Živé hodnoty
 
 ## Stránka
@@ -46,6 +46,15 @@ Tlačítko vedle takové hodnoty ji nastaví pro toto auto: úplně vypnout, č�
 standardní hodnotu. Pokud vaše auto neudává stav paliva obvyklou cestou, vyplní dlaždici, panely a palubní počítač vaše
 vlastní hodnota. Hodnota počítaná z jiných si je načte sama.
 
+Vzorec může využít i to, co o autě ví garáž, například `car{TankCapacity}` pro objem nádrže. Všechny názvy
+jsou v [Rovnicích](../equations.md).
+
+## Když snímač ukazuje špatně
+
+Ukazatel paliva u některých aut ukazuje půl nádrže, i když to tak není. Pokud víte, který údaj odpovídá jakému množství, tabulka
+bodů to napraví. Caruspex může takové body sbírat, zatímco jezdíte a tankujete. Je to vypnuté, dokud to pro auto
+nezapnete, v části [Kalibrace](Garage-and-backup.md#calibration) v garáži.
+
 ## Panely
 
 Vaše vlastní přístroje, až šest panelů na auto. Každá hodnota může být číslo, kulatý ukazatel, sloupec nebo linka
@@ -62,7 +71,7 @@ Zobrazení na čelním skle zrcadlí obraz, pro telefon položený v noci na pal
 
 | Stránka | Co dělá |
 |---|---|
-| Palubní počítač | vzdálenost, spotřeba, náklady a styl jízdy; jízda se uloží do garáže |
+| Palubní počítač | vzdálenost, spotřeba, náklady a styl jízdy; jízda se uloží do garáže. Palivo a objem motoru se ukládají pro každé auto |
 | Výkon | časy 0 až 100 km/h, 80 až 120 km/h, 0 až 60 mph, čtvrt míle a brzdění, jen na uzavřených silnicích |
 | Porovnat jízdy | ukáže uloženou jízdu s nejnižšími a nejvyššími hodnotami nebo položí dvě přes sebe, například před opravou a po ní. V jedné jízdě můžete okamžik pojmenovat pomocí **Označit bod**, skočit zpět na něj a uložit hodnoty kolem něj jako soubor |
 | Statistika | minimum, průměr a maximum běžícího měření |

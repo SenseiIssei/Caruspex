@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Wartości na żywo
 
 ## Strona
@@ -46,6 +46,15 @@ Przycisk obok takiej wartości ustawia ją dla tego auta: wyłącz ją na stałe
 wartości standardowej. Jeśli auto nie podaje poziomu paliwa w zwykły sposób, twoja własna wartość wypełni kafelek,
 tablice i komputer pokładowy. Wartość obliczana z innych sama je odczytuje.
 
+Wzór może też korzystać z tego, co garaż wie o aucie, na przykład `car{TankCapacity}` dla pojemności zbiornika. Wszystkie nazwy
+są w [Równaniach](../equations.md).
+
+## Gdy czujnik pokazuje błędne wartości
+
+Wskaźnik paliwa w niektórych autach pokazuje pół zbiornika, choć tak nie jest. Jeśli wiesz, który odczyt odpowiada jakiej ilości, tabela
+punktów to naprawi. Caruspex może zbierać takie punkty, gdy jeździsz i tankujesz. Jest to wyłączone, dopóki nie włączysz tego dla
+auta, w sekcji [Kalibracja](Garage-and-backup.md#calibration) w garażu.
+
 ## Tablice
 
 Twoje własne wskaźniki, do sześciu tablic na auto. Każda wartość może być liczbą, okrągłym zegarem, paskiem albo linią z jej przebiegu.
@@ -62,7 +71,7 @@ urządzenia. Widok na szybę odbija obraz w lustrze, dla telefonu leżącego noc
 
 | Strona | Co robi |
 |---|---|
-| Komputer pokładowy | dystans, zużycie, koszt i styl jazdy; przejazd jest zapisywany w garażu |
+| Komputer pokładowy | dystans, zużycie, koszt i styl jazdy; przejazd jest zapisywany w garażu. Paliwo i pojemność silnika są zapisane dla każdego auta |
 | Moc | czasy 0 do 100 km/h, 80 do 120 km/h, 0 do 60 mph, ćwierć mili i hamowanie, tylko na drogach zamkniętych |
 | Porównaj przejazdy | pokazuje zapisany przejazd z najniższymi i najwyższymi wartościami albo nakłada na siebie dwa, na przykład przed naprawą i po niej. W pojedynczym przejeździe możesz nazwać wybraną chwilę przyciskiem **Oznacz punkt**, wrócić do niej i zapisać wartości wokół niej jako plik |
 | Statystyki | minimum, średnia i maksimum bieżącego pomiaru |

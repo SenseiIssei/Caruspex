@@ -1,4 +1,4 @@
-<!-- en: a5026384 -->
+<!-- en: a5958fdc -->
 # Koneksi pertama
 
 Kamu memerlukan mobil, sebuah [adaptor](Choosing-an-adapter.md), dan sekitar lima menit. Tidak ada mobil? Pakai
@@ -24,7 +24,7 @@ dibuka lagi dari pengaturan dan dari halaman Hubungkan.
 |---|---|
 | USB | Colokkan ke komputer; biarkan port pada otomatis. |
 | Bluetooth LE | Cari dan pilih. Tanpa pairing, dengan dua pengecualian: OBDLink CX hanya menerima perangkat baru dalam lima menit pertama setelah dicolokkan, dan [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) meminta enam angka. |
-| Bluetooth klasik | Di komputer, pasangkan dulu di pengaturan sistem, PIN biasanya `1234` atau `0000`. |
+| Bluetooth klasik | Di komputer, pasangkan dulu di pengaturan sistem, PIN biasanya `1234` atau `0000`. Di iPhone ini hanya bisa dengan OBDLink MX+, lihat [Ponsel dan tablet](Phones-and-tablets.md#iphone-and-ipad). |
 | Wi-Fi | Sambungkan dulu ke jaringan adaptor. Kebanyakan memakai alamat `192.168.0.10` dan port `35000`, yang sudah terisi. Biarkan seperti itu, maka Caruspex juga mencoba alamat lain yang dikenal di jaringan ini. |
 | ENET atau DoIP | Pasang kabelnya, tunggu sampai satu menit untuk alamat otomatis, pilih **Kabel jaringan** dan biarkan kolomnya kosong. |
 | ENET dengan Wi-Fi sendiri | Sambungkan ke jaringannya. Di ponsel pilih **ENET lewat Wi-Fi**, di komputer **Kabel jaringan**. Di iPhone ketik alamat mobilnya. |

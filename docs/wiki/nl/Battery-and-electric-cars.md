@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Accu en elektrische auto's
 
 ## De 12V-accutest
@@ -13,8 +13,8 @@ stationair draaien en met verlichting en verwarming aan. Kies eerst het type acc
 | Laden | ongeveer 13,8 tot 14,8 V |
 
 Dit zijn gangbare werkplaatswaarden bij kamertemperatuur. Een koude accu geeft een lagere waarde, en auto's met start-stop
-veranderen de laadspanning met opzet. De meting gebeurt bij de diagnoseaansluiting, dus het is een goede aanwijzing, geen
-laboratoriumtest.
+veranderen de laadspanning met opzet. Geeft de auto zijn spanning niet door, dan toont de startpagina de spanning die de adapter
+meet en zegt dat erbij. De meting gebeurt bij de diagnoseaansluiting, dus het is een goede aanwijzing, geen laboratoriumtest.
 
 ## De tractieaccu
 
