@@ -38,6 +38,8 @@ The same seed repeats a run.
 
 | Built-in pack | What it is |
 |---|---|
+| `demo-car` | the built-in demo car as a pack, with its test variants and the writable service unit |
+| `demo-truck` | the built-in demo truck (SAE J1939) as a pack, with its odometer and tool-on-F9 variants |
 | `j1850-pwm-no-vin` | J1850 PWM, no VIN, fuel level only from the maker's own request |
 | `j1850-vpw` | J1850 VPW with VIN and fuel level |
 | `iso9141-no-vin` | ISO 9141-2, no VIN, only a few values |

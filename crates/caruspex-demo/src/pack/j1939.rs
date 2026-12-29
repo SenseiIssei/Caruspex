@@ -402,7 +402,7 @@ impl J1939Runtime {
                 start <= dm1 + dm1_span && dm1 <= start + 50 * packets
             });
             match clash {
-                Some(k) => start = phase + k * bcast.period_ms + dm1_span + 10,
+                Some(k) => start = phase + k * bcast.period_ms + dm1_span + 5,
                 None => break,
             }
         }
