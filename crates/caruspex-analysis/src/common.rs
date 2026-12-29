@@ -103,6 +103,7 @@ pub enum FuelType {
 pub struct Phrase {
     pub de: String,
     pub en: String,
+    localized: Option<(Language, String)>,
 }
 
 impl Phrase {
@@ -110,6 +111,7 @@ impl Phrase {
         Self {
             de: de.into(),
             en: en.into(),
+            localized: None,
         }
     }
 
@@ -118,7 +120,14 @@ impl Phrase {
         match language() {
             Language::German => self.de.clone(),
             Language::English => self.en.clone(),
-            other => translate_core_owned(other, &self.en),
+            other => self
+                .localized
+                .as_ref()
+                .filter(|(code, _)| *code == other)
+                .map_or_else(
+                    || translate_core_owned(other, &self.en),
+                    |(_, text)| text.clone(),
+                ),
         }
     }
 
@@ -127,23 +136,33 @@ impl Phrase {
     }
 }
 
-/// Joins two phrases with a space in each language.
-impl Add for &Phrase {
-    type Output = Phrase;
-    fn add(self, b: &Phrase) -> Phrase {
-        fn join(x: &str, y: &str) -> String {
+impl Phrase {
+    pub(crate) fn join(&self, other: &Self, separator: &str) -> Self {
+        fn join(x: &str, y: &str, separator: &str) -> String {
             if x.is_empty() {
                 y.to_string()
             } else if y.is_empty() {
                 x.to_string()
             } else {
-                format!("{x} {y}")
+                format!("{x}{separator}{y}")
             }
         }
-        Phrase {
-            de: join(&self.de, &b.de),
-            en: join(&self.en, &b.en),
+
+        let code = language();
+        Self {
+            de: join(&self.de, &other.de, separator),
+            en: join(&self.en, &other.en, separator),
+            localized: (!matches!(code, Language::German | Language::English))
+                .then(|| (code, join(&self.text(), &other.text(), separator))),
         }
+    }
+}
+
+/// Joins two phrases with a space in each language.
+impl Add for &Phrase {
+    type Output = Phrase;
+    fn add(self, other: &Phrase) -> Phrase {
+        self.join(other, " ")
     }
 }
 
@@ -172,10 +191,14 @@ pub fn format_number(value: f64, decimals: i32, german: bool) -> String {
 
 /// Formats a number for both languages at once, e.g. `("12,4", "12.4")`.
 pub fn number(value: f64, decimals: i32) -> Phrase {
-    Phrase {
-        de: format_number(value, decimals, true),
-        en: format_number(value, decimals, false),
+    let mut phrase = Phrase::new(
+        format_number(value, decimals, true),
+        format_number(value, decimals, false),
+    );
+    if language() == Language::Spanish {
+        phrase.localized = Some((Language::Spanish, phrase.de.clone()));
     }
+    phrase
 }
 
 /// Same, with a leading plus sign for positive values (for fuel trims).
@@ -186,6 +209,9 @@ pub(crate) fn signed_number(value: f64, decimals: i32) -> Phrase {
     if (value * scale).round() > 0.0 {
         p.de.insert(0, '+');
         p.en.insert(0, '+');
+        if let Some((_, text)) = &mut p.localized {
+            text.insert(0, '+');
+        }
     }
     p
 }
@@ -194,35 +220,33 @@ pub(crate) fn signed_number(value: f64, decimals: i32) -> Phrase {
 /// by the next argument in the matching language, e.g.
 /// `format("{} V gemessen", "{} V measured", &[number(12.4, 1)])`.
 pub fn format(de: &str, en: &str, args: &[Phrase]) -> Phrase {
-    fn fill(pattern: &str, args: &[Phrase], german: bool) -> String {
-        let mut out = String::new();
-        let mut arg = args.iter();
-        let mut chars = pattern.chars().peekable();
-        while let Some(c) = chars.next() {
-            if c == '{' && chars.peek() == Some(&'}') {
-                chars.next();
-                if let Some(a) = arg.next() {
-                    out.push_str(if german { &a.de } else { &a.en });
-                }
-            } else {
-                out.push(c);
+    fn fill<T: AsRef<str>>(pattern: &str, mut args: impl Iterator<Item = T>) -> String {
+        let mut parts = pattern.split("{}");
+        let mut out = parts.next().unwrap_or_default().to_string();
+        for part in parts {
+            if let Some(arg) = args.next() {
+                out.push_str(arg.as_ref());
             }
+            out.push_str(part);
         }
         out
     }
+
+    let code = language();
     Phrase {
-        de: fill(de, args, true),
-        en: fill(en, args, false),
+        de: fill(de, args.iter().map(|arg| &arg.de)),
+        en: fill(en, args.iter().map(|arg| &arg.en)),
+        localized: (!matches!(code, Language::German | Language::English)).then(|| {
+            let template = translate_core_owned(code, en);
+            (code, fill(&template, args.iter().map(Phrase::text)))
+        }),
     }
 }
 
 /// A phrase that reads the same in both languages (codes, units, names that
 /// were already resolved in one language).
 pub fn same(s: &str) -> Phrase {
-    Phrase {
-        de: s.to_string(),
-        en: s.to_string(),
-    }
+    Phrase::new(s, s)
 }
 
 /// Worst of two levels.
