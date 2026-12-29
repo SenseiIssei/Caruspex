@@ -5,8 +5,9 @@ use caruspex_data::ecu_addresses::{EcuDefinition, alarm_units};
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
 use caruspex_record::{
-    CustomPid, CustomPidReader, ExtendedSessions, JsonWriter, USER_KEY_BASE, ambiguities,
-    obdb_search, obdb_stats, pack_brand, pack_names, pack_pids, pack_title, parse_torque_csv,
+    CustomPid, CustomPidReader, CustomReading, ExtendedSessions, JsonWriter, USER_KEY_BASE,
+    ambiguities, obdb_search, obdb_stats, pack_brand, pack_names, pack_pids, pack_title,
+    parse_torque_csv, single_unit,
 };
 
 use super::fixed;
@@ -184,6 +185,40 @@ fn value_text(v: f64) -> String {
     if s == "-0" { "0".to_string() } else { s }
 }
 
+/// Reads the values. Some units answer nothing for five seconds after a
+/// request to all units, and connecting sends one (issue 427): when values
+/// that ask one unit alone got no answer, one second try follows that time.
+fn read_values(
+    elm: &mut Elm327,
+    pids: &[CustomPid],
+    sessions: &mut ExtendedSessions,
+) -> Vec<CustomReading> {
+    let mut readings = CustomPidReader::new(elm).read_all_with(pids, Some(sessions));
+    let unheard =
+        |p: &CustomPid, r: &CustomReading| !r.ok && !r.answered && single_unit(p).is_some();
+    let quiet: Vec<CustomPid> = pids
+        .iter()
+        .zip(&readings)
+        .filter(|(p, r)| unheard(p, r))
+        .map(|(p, _)| p.clone())
+        .collect();
+    if quiet.is_empty() || !elm.wait_for_quiet_units(&|| false) {
+        return readings;
+    }
+    let mut again = CustomPidReader::new(elm)
+        .read_all_with(&quiet, Some(sessions))
+        .into_iter();
+    for (p, r) in pids.iter().zip(&mut readings) {
+        if unheard(p, r)
+            && let Some(second) = again.next()
+            && (second.ok || second.answered)
+        {
+            *r = second;
+        }
+    }
+    readings
+}
+
 pub(crate) fn custom(
     elm: &mut Elm327,
     pids: &[CustomPid],
@@ -197,10 +232,7 @@ pub(crate) fn custom(
     // it for their unit, through the allow list of read-only requests, and
     // the units go back to the default session afterwards.
     let mut sessions = ExtendedSessions::new();
-    let readings = {
-        let mut reader = CustomPidReader::new(elm);
-        reader.read_all_with(pids, Some(&mut sessions))
-    };
+    let readings = read_values(elm, pids, &mut sessions);
     sessions.leave_all(elm);
     let seconds = (now_ms() - started) as f64 / 1000.0;
     let good = readings.iter().filter(|r| r.ok).count() as i32;
@@ -287,4 +319,87 @@ pub(crate) fn custom(
         }
     }
     if good > 0 { 0 } else { 4 }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::sync::OnceLock;
+    use std::time::{Duration, Instant};
+
+    use caruspex_link::Transport;
+    use caruspex_link::timing::{sleep_ms, use_virtual_clock, virtual_now_us};
+
+    use super::*;
+
+    /// The simulated clock for `Elm327::since_broadcast`.
+    fn simulated_now() -> Instant {
+        static START: OnceLock<Instant> = OnceLock::new();
+        *START.get_or_init(Instant::now) + Duration::from_micros(virtual_now_us().unwrap_or(0))
+    }
+
+    /// A Fiat Doblo as measured in issue 427: its engine ignores questions of
+    /// its own for 5.2 s after a request to all units.
+    #[derive(Default)]
+    struct Doblo {
+        header: String,
+        answer: Vec<u8>,
+        all_asked: Option<u64>,
+    }
+
+    impl Transport for Doblo {
+        fn write(&mut self, data: &[u8]) -> bool {
+            let now = virtual_now_us().unwrap_or(0);
+            let line = String::from_utf8_lossy(data).trim().to_string();
+            let answer = if let Some(header) = line.strip_prefix("ATSH") {
+                self.header = header.to_string();
+                "OK"
+            } else if line.starts_with("AT") {
+                match line.as_str() {
+                    "ATZ" | "ATI" => "ELM327 v2.3",
+                    "ATDPN" => "7",
+                    _ => "OK",
+                }
+            } else if self.header == "DA10F1" {
+                let quiet = self.all_asked.is_some_and(|at| now < at + 5_200_000);
+                match line.get(..6) {
+                    Some("2218E4") if !quiet => "6218E40064",
+                    _ => "NO DATA",
+                }
+            } else {
+                self.all_asked = Some(now);
+                "4100983B0011"
+            };
+            if answer == "NO DATA" {
+                sleep_ms(200);
+            }
+            self.answer = format!("{answer}\r\r>").into_bytes();
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            std::mem::take(&mut self.answer)
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "doblo".into()
+        }
+    }
+
+    #[test]
+    fn values_of_an_engine_that_is_quiet_after_connecting_are_read() {
+        use_virtual_clock(true);
+        let mut elm = Elm327::new();
+        elm.set_clock(simulated_now);
+        elm.connect(Box::new(Doblo::default()), "7")
+            .expect("connects");
+        let pids: Vec<CustomPid> = pack_pids("fiat-doblo-diesel")
+            .into_iter()
+            .filter(|p| p.request == "2218E4")
+            .collect();
+        assert_eq!(pids.len(), 1);
+        let readings = read_values(&mut elm, &pids, &mut ExtendedSessions::new());
+        let took = virtual_now_us().unwrap();
+        use_virtual_clock(false);
+        assert!(readings[0].ok, "{}", readings[0].error);
+        assert!(took < 7_000_000, "{took}");
+    }
 }

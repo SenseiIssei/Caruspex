@@ -7,7 +7,9 @@ use caruspex_data::ecu_addresses::{
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
-use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey, units_heard};
+use caruspex_protocols::{
+    Obd2, UdsDtc, UdsEcu, ask_quiet_units_again, bmw_survey, scan_ecus_after_survey, units_heard,
+};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::decode_vin;
@@ -231,6 +233,7 @@ fn command_uds(
     list: &[EcuDefinition],
     left_out: &[EcuDefinition],
     surveyed: &[u8],
+    expected: &dyn Fn(&EcuDefinition) -> bool,
     family: &str,
     as_json: bool,
 ) -> i32 {
@@ -252,6 +255,7 @@ fn command_uds(
     };
     let mut ecus: Vec<UdsEcu> =
         scan_ecus_after_survey(elm, list, surveyed, Some(&mut progress), None);
+    ask_quiet_units_again(elm, &mut ecus, expected, surveyed, &|| false);
     with_brand_texts(&mut ecus, family);
     let seconds = (now_ms() - started) as f64 / 1000.0;
 
@@ -493,7 +497,8 @@ pub(crate) fn uds(
 ) -> i32 {
     // Units named with --ids are asked as given.
     if !list.is_empty() {
-        return command_uds(elm, &list, &[], &[], "", as_json);
+        let named = |d: &EcuDefinition| d.extended29;
+        return command_uds(elm, &list, &[], &[], &named, "", as_json);
     }
     // Without OBD there is no point asking it for the VIN.
     let obd_vin = if elm.without_obd() {
@@ -502,7 +507,9 @@ pub(crate) fn uds(
         Obd2::new(elm).read_vin()
     };
     let mut scan = default_scan(&scan_vin(obd_vin, network_vin));
-    for unit in units_heard(elm) {
+    let heard = units_heard(elm);
+    let there = |d: &EcuDefinition| heard.iter().any(|h| h.request == d.request);
+    for unit in heard.clone() {
         let known = |d: &EcuDefinition| d.request == unit.request;
         if !scan.list.iter().any(known) && !scan.left_out.iter().any(known) {
             scan.list.push(unit);
@@ -534,6 +541,7 @@ pub(crate) fn uds(
         &scan.list,
         &scan.left_out,
         &found,
+        &there,
         &scan.family,
         as_json,
     )
