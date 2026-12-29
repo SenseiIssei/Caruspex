@@ -3,12 +3,14 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use super::j1939::J1939Runtime;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::{FuelScheduleRuntime, ScheduleGroundTruth};
 use super::signal::{DiagClearState, SignalCtx, encode_fields, encode_value, eval_named};
 use crate::codec::{put_dtc, range_reachable, support_mask};
 use crate::sim::CRANK_SECONDS;
+use crate::truck::TimedFrame;
 
 #[derive(Clone, Debug)]
 pub enum Source {
@@ -86,6 +88,7 @@ pub struct PackRuntime {
     pub opened_protocol: Option<Protocol>,
     pub bus_init_sent: bool,
     held_extended: Vec<[u8; 8]>,
+    j1939: Option<J1939Runtime>,
     engine_start: f64,
 }
 
@@ -125,6 +128,7 @@ impl PackRuntime {
             std::cell::RefCell::new(FuelScheduleRuntime::new(cfg.clone(), seed, &pack.id))
         });
         let diag_clear = vec![DiagClearState::default(); pack.units.len()];
+        let j1939 = pack.j1939.as_ref().map(J1939Runtime::new);
         PackRuntime {
             pack,
             seed,
@@ -144,6 +148,7 @@ impl PackRuntime {
             opened_protocol: None,
             bus_init_sent: false,
             held_extended: Vec::new(),
+            j1939,
             engine_start,
         }
     }
@@ -173,7 +178,112 @@ impl PackRuntime {
             schedule: self.schedule.as_ref(),
             units: &self.pack.units,
             diag_clear: &self.diag_clear,
+            j1939: self.j1939.as_ref(),
         }
+    }
+
+    pub fn j1939_bitrate(&self) -> Option<u32> {
+        self.pack.j1939.as_ref().map(|j| j.bitrate_kbit)
+    }
+
+    fn render_j1939_reply(&self, reply: &Reply, t: f64) -> Option<Vec<u8>> {
+        match reply {
+            Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
+            Reply::NoData | Reply::None | Reply::Lines(_) => None,
+            Reply::Signal {
+                prefix,
+                signal,
+                encode,
+            } => {
+                let mut out = prefix.clone();
+                out.extend(encode_value(self.signal(signal, t), *encode));
+                Some(out)
+            }
+            Reply::Fields { prefix, fields } => {
+                let mut out = prefix.clone();
+                out.extend(encode_fields(fields, |name| self.signal(name, t)));
+                Some(out)
+            }
+            Reply::Sequence { replies, .. } => {
+                replies.first().and_then(|r| self.render_j1939_reply(r, t))
+            }
+        }
+    }
+
+    pub fn j1939_broadcasts(&self, from_ms: u64, to_ms: u64) -> Vec<TimedFrame> {
+        let (Some(cfg), Some(rt)) = (&self.pack.j1939, &self.j1939) else {
+            return Vec::new();
+        };
+        rt.broadcasts(cfg, from_ms, to_ms, |reply, t| {
+            self.render_j1939_reply(reply, t)
+        })
+    }
+
+    pub fn j1939_on_frame(&mut self, frame_id: u32, data: &[u8], at_ms: u64) -> Vec<TimedFrame> {
+        let Some(cfg) = self.pack.j1939.clone() else {
+            return Vec::new();
+        };
+        let Some(mut rt) = self.j1939.take() else {
+            return Vec::new();
+        };
+        let dm_snap = rt.snapshot_dm();
+        let frames = {
+            let pack = &self.pack;
+            let seed = self.seed;
+            let request_count = self.request_count;
+            let engine_start = self.engine_start;
+            let overrides = &self.overrides;
+            let signal_sequences = &self.signal_sequences;
+            let diag_clear = &self.diag_clear;
+            let schedule = self.schedule.as_ref();
+            rt.on_frame(&cfg, frame_id, data, at_ms, |reply, t| {
+                let eval = |name: &str| {
+                    let ctx = SignalCtx {
+                        t,
+                        request_count,
+                        seed,
+                        engine_start,
+                        overrides,
+                        signals: &pack.signals,
+                        signal_sequences,
+                        schedule,
+                        units: &pack.units,
+                        diag_clear,
+                        j1939: Some(&dm_snap),
+                    };
+                    eval_named(name, &ctx, 0)
+                };
+                match reply {
+                    Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
+                    Reply::NoData | Reply::None | Reply::Lines(_) => None,
+                    Reply::Signal {
+                        prefix,
+                        signal,
+                        encode,
+                    } => {
+                        let mut out = prefix.clone();
+                        out.extend(encode_value(eval(signal), *encode));
+                        Some(out)
+                    }
+                    Reply::Fields { prefix, fields } => {
+                        let mut out = prefix.clone();
+                        out.extend(encode_fields(fields, eval));
+                        Some(out)
+                    }
+                    Reply::Sequence { replies, .. } => replies.first().and_then(|r| match r {
+                        Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
+                        Reply::Fields { prefix, fields } => {
+                            let mut out = prefix.clone();
+                            out.extend(encode_fields(fields, eval));
+                            Some(out)
+                        }
+                        _ => None,
+                    }),
+                }
+            })
+        };
+        self.j1939 = Some(rt);
+        frames
     }
 
     fn diag_clock_at(&self, diag: &UnitDiagnostics, t: f64) -> f64 {
@@ -491,6 +601,7 @@ impl PackRuntime {
                     schedule: this.schedule.as_ref(),
                     units: &this.pack.units,
                     diag_clear: &this.diag_clear,
+                    j1939: this.j1939.as_ref(),
                 };
                 eval_named(name, &ctx, 0)
             } else {

@@ -329,6 +329,9 @@ fn parse_protocol_value(v: &Value, path: &str, p: &mut Problems) -> Option<Proto
             return None;
         }
     };
+    if text.eq_ignore_ascii_case("A") || text.eq_ignore_ascii_case("j1939") {
+        return Some(Protocol::J1939);
+    }
     match text.parse::<i32>().ok().and_then(Protocol::from_number) {
         Some(protocol) => Some(protocol),
         None => {
@@ -1329,11 +1332,19 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
 
 const SIGNAL_KEYS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence", "repeat",
-    "hold", "diag", "then", "clamp", "quantize",
+    "hold", "diag", "if", "math", "j1939_dm", "then", "clamp", "quantize",
 ];
 const SIGNAL_FORMS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold", "diag",
+    "if", "math", "j1939_dm",
 ];
+
+fn parse_signal_or_name(v: &Value, path: &str, p: &mut Problems) -> Option<SignalOrName> {
+    if let Some(s) = v.as_str() {
+        return Some(SignalOrName::Name(s.to_string()));
+    }
+    parse_signal(v, path, p).map(SignalOrName::Signal)
+}
 
 fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
     if v.is_number() {
@@ -1549,6 +1560,115 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
                 );
             }
             Signal::Hold { signal, seconds }
+        }
+        Some("if") => {
+            let ipath = format!("{path}.if");
+            let im = object(map.get("if")?, &ipath, p)?;
+            known_keys(
+                im,
+                &[
+                    "signal", "eq", "ne", "lt", "lte", "gt", "gte", "then", "else",
+                ],
+                &ipath,
+                p,
+            );
+            let signal = req_string(im, "signal", &ipath, p)?;
+            let mut op_val: Option<(CmpOp, f64)> = None;
+            for (k, op) in [
+                ("eq", CmpOp::Eq),
+                ("ne", CmpOp::Ne),
+                ("lt", CmpOp::Lt),
+                ("lte", CmpOp::Lte),
+                ("gt", CmpOp::Gt),
+                ("gte", CmpOp::Gte),
+            ] {
+                if let Some(v) = im.get(k) {
+                    let num = number(v, &format!("{ipath}.{k}"), p)?;
+                    op_val = Some((op, num));
+                    break;
+                }
+            }
+            let Some((op, value)) = op_val else {
+                p.fatal(
+                    &ipath,
+                    "if signal needs a comparison (eq, ne, lt, lte, gt, gte)",
+                );
+                return None;
+            };
+            let Some(then_v) = im.get("then") else {
+                p.fatal(&ipath, "if signal needs \"then\"");
+                return None;
+            };
+            let Some(else_v) = im.get("else") else {
+                p.fatal(&ipath, "if signal needs \"else\"");
+                return None;
+            };
+            let then = Box::new(parse_signal_or_name(then_v, &format!("{ipath}.then"), p)?);
+            let otherwise = Box::new(parse_signal_or_name(else_v, &format!("{ipath}.else"), p)?);
+            Signal::If {
+                signal,
+                op,
+                value,
+                then,
+                otherwise,
+            }
+        }
+        Some("math") => {
+            let mpath = format!("{path}.math");
+            let mm = object(map.get("math")?, &mpath, p)?;
+            known_keys(mm, &["op", "args"], &mpath, p);
+            let op_s = req_string(mm, "op", &mpath, p)?;
+            let op = match op_s.as_str() {
+                "add" => MathOp::Add,
+                "sub" => MathOp::Sub,
+                "mul" => MathOp::Mul,
+                "div" => MathOp::Div,
+                "min" => MathOp::Min,
+                "max" => MathOp::Max,
+                _ => {
+                    p.fatal(
+                        &format!("{mpath}.op"),
+                        format!("unknown math op \"{op_s}\""),
+                    );
+                    return None;
+                }
+            };
+            let Some(arr) = mm.get("args").and_then(|v| v.as_array()) else {
+                p.fatal(&format!("{mpath}.args"), "math needs an args array");
+                return None;
+            };
+            if arr.is_empty() {
+                p.fatal(&format!("{mpath}.args"), "math args must not be empty");
+                return None;
+            }
+            let mut args = Vec::with_capacity(arr.len());
+            for (i, item) in arr.iter().enumerate() {
+                args.push(parse_signal_or_name(
+                    item,
+                    &format!("{mpath}.args[{i}]"),
+                    p,
+                )?);
+            }
+            Signal::Math { op, args }
+        }
+        Some("j1939_dm") => {
+            let jpath = format!("{path}.j1939_dm");
+            let jm = object(map.get("j1939_dm")?, &jpath, p)?;
+            known_keys(jm, &["node", "metric"], &jpath, p);
+            let node = req_string(jm, "node", &jpath, p)?;
+            let ms = req_string(jm, "metric", &jpath, p)?;
+            let metric = match ms.as_str() {
+                "active" => J1939DmMetric::Active,
+                "cleared" => J1939DmMetric::Cleared,
+                _ => {
+                    p.fatal(
+                        &format!("{jpath}.metric"),
+                        format!("unknown j1939_dm metric \"{ms}\""),
+                    );
+                    return None;
+                }
+            };
+            Signal::J1939Dm { node, metric }
         }
         Some("curve") => {
             let cpath = format!("{path}.curve");
@@ -2839,9 +2959,401 @@ fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
             SignalOrName::Name(name) => out.push(name.clone()),
             SignalOrName::Signal(s) => collect_signal_refs(s, out),
         },
+        Signal::If {
+            signal,
+            then,
+            otherwise,
+            ..
+        } => {
+            out.push(signal.clone());
+            for branch in [then.as_ref(), otherwise.as_ref()] {
+                match branch {
+                    SignalOrName::Name(n) => out.push(n.clone()),
+                    SignalOrName::Signal(s) => collect_signal_refs(s, out),
+                }
+            }
+        }
+        Signal::Math { args, .. } => {
+            for arg in args {
+                match arg {
+                    SignalOrName::Name(n) => out.push(n.clone()),
+                    SignalOrName::Signal(s) => collect_signal_refs(s, out),
+                }
+            }
+        }
         Signal::Chain { base, .. } => collect_signal_refs(base, out),
         _ => {}
     }
+}
+
+fn collect_j1939_dm_nodes(signal: &Signal, out: &mut Vec<String>) {
+    match signal {
+        Signal::J1939Dm { node, .. } => out.push(node.clone()),
+        Signal::If {
+            then, otherwise, ..
+        } => {
+            for b in [then.as_ref(), otherwise.as_ref()] {
+                if let SignalOrName::Signal(s) = b {
+                    collect_j1939_dm_nodes(s, out);
+                }
+            }
+        }
+        Signal::Math { args, .. } => {
+            for a in args {
+                if let SignalOrName::Signal(s) = a {
+                    collect_j1939_dm_nodes(s, out);
+                }
+            }
+        }
+        Signal::Steps { base: Some(b), .. } => {
+            if let SignalOrName::Signal(s) = b.as_ref() {
+                collect_j1939_dm_nodes(s, out);
+            }
+        }
+        Signal::Chain { base, .. } => collect_j1939_dm_nodes(base, out),
+        _ => {}
+    }
+}
+
+fn parse_j1939_pgn(text: &str, path: &str, p: &mut Problems) -> Option<u32> {
+    let compact = text.trim();
+    match u32::from_str_radix(compact, 16) {
+        Ok(pgn) if !compact.is_empty() && compact.len() <= 6 && pgn <= 0x3_FFFF => Some(pgn),
+        _ => {
+            p.fatal(path, format!("\"{text}\" is not a valid J1939 PGN"));
+            None
+        }
+    }
+}
+
+fn parse_j1939_addr(text: &str, path: &str, p: &mut Problems) -> Option<u8> {
+    let compact = text.trim();
+    match u8::from_str_radix(compact, 16) {
+        Ok(a) if !compact.is_empty() && compact.len() <= 2 => Some(a),
+        _ => {
+            p.fatal(
+                path,
+                format!("\"{text}\" is not a valid J1939 address byte"),
+            );
+            None
+        }
+    }
+}
+
+fn parse_j1939_identity(text: &str, path: &str, p: &mut Problems) -> Option<u64> {
+    let compact: String = text.chars().filter(|c| !c.is_whitespace()).collect();
+    match u64::from_str_radix(&compact, 16) {
+        Ok(v) if !compact.is_empty() && compact.len() <= 16 => Some(v),
+        _ => {
+            p.fatal(
+                path,
+                format!("\"{text}\" is not a 64-bit hex J1939 identity"),
+            );
+            None
+        }
+    }
+}
+
+fn parse_j1939_fault(v: &Value, path: &str, p: &mut Problems) -> Option<J1939Fault> {
+    let fm = object(v, path, p)?;
+    known_keys(fm, &["spn", "fmi", "count"], path, p);
+    let spn = req_number(fm, "spn", path, p)?;
+    let fmi = req_number(fm, "fmi", path, p)?;
+    let count = opt_number(fm, "count", path, p).unwrap_or(1.0);
+    if !(0.0..=524_287.0).contains(&spn) || spn.fract() != 0.0 {
+        p.fatal(&format!("{path}.spn"), "spn must be an integer 0..524287");
+        return None;
+    }
+    if !(0.0..=31.0).contains(&fmi) || fmi.fract() != 0.0 {
+        p.fatal(&format!("{path}.fmi"), "fmi must be an integer 0..31");
+        return None;
+    }
+    if !(0.0..=127.0).contains(&count) || count.fract() != 0.0 {
+        p.fatal(&format!("{path}.count"), "count must be an integer 0..127");
+        return None;
+    }
+    Some(J1939Fault {
+        spn: spn as u32,
+        fmi: fmi as u8,
+        count: count as u8,
+    })
+}
+
+fn parse_j1939_lamps(v: &Value, path: &str, p: &mut Problems) -> Option<[u8; 2]> {
+    let Some(s) = v.as_str() else {
+        p.fatal(
+            path,
+            format!("lamps must be a 4-digit hex string, found {}", kind(v)),
+        );
+        return None;
+    };
+    let bytes = hex_bytes(s, path, p)?;
+    if bytes.len() != 2 {
+        p.fatal(path, "lamps must be 2 bytes");
+        return None;
+    }
+    Some([bytes[0], bytes[1]])
+}
+
+fn parse_j1939(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Option<J1939Config> {
+    let jm = object(v, path, p)?;
+    known_keys(
+        jm,
+        &["bitrate_kbit", "nodes", "broadcasts", "tools"],
+        path,
+        p,
+    );
+    let bitrate_kbit = opt_number(jm, "bitrate_kbit", path, p).unwrap_or(250.0);
+    if !(10.0..=1000.0).contains(&bitrate_kbit) || bitrate_kbit.fract() != 0.0 {
+        p.fatal(
+            &format!("{path}.bitrate_kbit"),
+            "bitrate_kbit must be an integer 10..1000",
+        );
+        return None;
+    }
+    let mut nodes = Vec::new();
+    match jm.get("nodes").and_then(|v| v.as_array()) {
+        Some(arr) => {
+            for (i, item) in arr.iter().enumerate() {
+                let npath = format!("{path}.nodes[{i}]");
+                let Some(nm) = object(item, &npath, p) else {
+                    continue;
+                };
+                known_keys(
+                    nm,
+                    &["name", "address", "identity", "claim_at_ms", "pgns", "dm"],
+                    &npath,
+                    p,
+                );
+                let Some(name) = req_string(nm, "name", &npath, p) else {
+                    continue;
+                };
+                let Some(addr_s) = req_string(nm, "address", &npath, p) else {
+                    continue;
+                };
+                let Some(address) = parse_j1939_addr(&addr_s, &format!("{npath}.address"), p)
+                else {
+                    continue;
+                };
+                let Some(id_s) = req_string(nm, "identity", &npath, p) else {
+                    continue;
+                };
+                let Some(identity) = parse_j1939_identity(&id_s, &format!("{npath}.identity"), p)
+                else {
+                    continue;
+                };
+                let claim_at_ms = opt_number(nm, "claim_at_ms", &npath, p).and_then(|n| {
+                    if n >= 0.0 && n.fract() == 0.0 {
+                        Some(n as u64)
+                    } else {
+                        p.fatal(
+                            &format!("{npath}.claim_at_ms"),
+                            "claim_at_ms must be a non-negative integer",
+                        );
+                        None
+                    }
+                });
+                let mut pgns = BTreeMap::new();
+                if let Some(pv) = nm.get("pgns") {
+                    let ppath = format!("{npath}.pgns");
+                    if let Some(pm) = object(pv, &ppath, p) {
+                        for (k, rv) in pm {
+                            let rpath = format!("{ppath}.{k}");
+                            if let Some(pgn) = parse_j1939_pgn(k, &rpath, p)
+                                && let Some(reply) = parse_reply(rv, None, limits, &rpath, p)
+                            {
+                                pgns.insert(pgn, reply);
+                            }
+                        }
+                    }
+                }
+                let mut dm = None;
+                if let Some(dv) = nm.get("dm") {
+                    let dpath = format!("{npath}.dm");
+                    if let Some(dm_map) = object(dv, &dpath, p) {
+                        known_keys(
+                            dm_map,
+                            &["active_lamps", "inactive_lamps", "active", "previous"],
+                            &dpath,
+                            p,
+                        );
+                        let active_lamps = dm_map
+                            .get("active_lamps")
+                            .and_then(|v| parse_j1939_lamps(v, &format!("{dpath}.active_lamps"), p))
+                            .unwrap_or([0x44, 0xFF]);
+                        let inactive_lamps = dm_map
+                            .get("inactive_lamps")
+                            .and_then(|v| {
+                                parse_j1939_lamps(v, &format!("{dpath}.inactive_lamps"), p)
+                            })
+                            .unwrap_or([0x00, 0xFF]);
+                        let mut active = Vec::new();
+                        if let Some(av) = dm_map.get("active").and_then(|v| v.as_array()) {
+                            for (fi, f) in av.iter().enumerate() {
+                                if let Some(fault) =
+                                    parse_j1939_fault(f, &format!("{dpath}.active[{fi}]"), p)
+                                {
+                                    active.push(fault);
+                                }
+                            }
+                        }
+                        let mut previous = Vec::new();
+                        if let Some(pv) = dm_map.get("previous").and_then(|v| v.as_array()) {
+                            for (fi, f) in pv.iter().enumerate() {
+                                if let Some(fault) =
+                                    parse_j1939_fault(f, &format!("{dpath}.previous[{fi}]"), p)
+                                {
+                                    previous.push(fault);
+                                }
+                            }
+                        }
+                        dm = Some(J1939DmConfig {
+                            active_lamps,
+                            inactive_lamps,
+                            active,
+                            previous,
+                        });
+                    }
+                }
+                nodes.push(J1939Node {
+                    name,
+                    address,
+                    identity,
+                    claim_at_ms,
+                    pgns,
+                    dm,
+                });
+            }
+        }
+        None => p.fatal(path, "j1939 needs a \"nodes\" array"),
+    }
+    let mut broadcasts = Vec::new();
+    if let Some(bv) = jm.get("broadcasts") {
+        let bpath = format!("{path}.broadcasts");
+        match bv.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    let ipath = format!("{bpath}[{i}]");
+                    let Some(bm) = object(item, &ipath, p) else {
+                        continue;
+                    };
+                    known_keys(
+                        bm,
+                        &["node", "pgn", "period_ms", "priority", "phase_ms", "reply"],
+                        &ipath,
+                        p,
+                    );
+                    let Some(node) = req_string(bm, "node", &ipath, p) else {
+                        continue;
+                    };
+                    if !nodes.iter().any(|n| n.name == node) {
+                        p.fatal(
+                            &format!("{ipath}.node"),
+                            format!("broadcast references unknown node \"{node}\""),
+                        );
+                        continue;
+                    }
+                    let Some(pgn_s) = req_string(bm, "pgn", &ipath, p) else {
+                        continue;
+                    };
+                    let Some(pgn) = parse_j1939_pgn(&pgn_s, &format!("{ipath}.pgn"), p) else {
+                        continue;
+                    };
+                    let Some(period) = req_number(bm, "period_ms", &ipath, p) else {
+                        continue;
+                    };
+                    if period < 1.0 || period.fract() != 0.0 {
+                        p.fatal(
+                            &format!("{ipath}.period_ms"),
+                            "period_ms must be a positive integer",
+                        );
+                        continue;
+                    }
+                    let prio = opt_number(bm, "priority", &ipath, p).unwrap_or(6.0);
+                    if !(0.0..=7.0).contains(&prio) || prio.fract() != 0.0 {
+                        p.fatal(
+                            &format!("{ipath}.priority"),
+                            "priority must be an integer 0..7",
+                        );
+                        continue;
+                    }
+                    let phase_ms = opt_number(bm, "phase_ms", &ipath, p).and_then(|n| {
+                        if n >= 0.0 && n.fract() == 0.0 {
+                            Some(n as u64)
+                        } else {
+                            p.fatal(
+                                &format!("{ipath}.phase_ms"),
+                                "phase_ms must be a non-negative integer",
+                            );
+                            None
+                        }
+                    });
+                    let reply = bm
+                        .get("reply")
+                        .and_then(|rv| parse_reply(rv, None, limits, &format!("{ipath}.reply"), p));
+                    broadcasts.push(J1939Broadcast {
+                        node,
+                        pgn,
+                        period_ms: period as u64,
+                        priority: prio as u8,
+                        phase_ms,
+                        reply,
+                    });
+                }
+            }
+            None => p.fatal(&bpath, format!("expected an array, found {}", kind(bv))),
+        }
+    }
+    let mut tools = Vec::new();
+    if let Some(tv) = jm.get("tools") {
+        let tpath = format!("{path}.tools");
+        match tv.as_array() {
+            Some(arr) => {
+                for (i, item) in arr.iter().enumerate() {
+                    let ipath = format!("{tpath}[{i}]");
+                    let Some(tm) = object(item, &ipath, p) else {
+                        continue;
+                    };
+                    known_keys(tm, &["address", "identity", "claim_at_ms"], &ipath, p);
+                    let Some(addr_s) = req_string(tm, "address", &ipath, p) else {
+                        continue;
+                    };
+                    let Some(address) = parse_j1939_addr(&addr_s, &format!("{ipath}.address"), p)
+                    else {
+                        continue;
+                    };
+                    let Some(id_s) = req_string(tm, "identity", &ipath, p) else {
+                        continue;
+                    };
+                    let Some(identity) =
+                        parse_j1939_identity(&id_s, &format!("{ipath}.identity"), p)
+                    else {
+                        continue;
+                    };
+                    let claim_at_ms = opt_number(tm, "claim_at_ms", &ipath, p).unwrap_or(230.0);
+                    if claim_at_ms < 0.0 || claim_at_ms.fract() != 0.0 {
+                        p.fatal(
+                            &format!("{ipath}.claim_at_ms"),
+                            "claim_at_ms must be a non-negative integer",
+                        );
+                        continue;
+                    }
+                    tools.push(J1939Tool {
+                        address,
+                        identity,
+                        claim_at_ms: claim_at_ms as u64,
+                    });
+                }
+            }
+            None => p.fatal(&tpath, format!("expected an array, found {}", kind(tv))),
+        }
+    }
+    Some(J1939Config {
+        bitrate_kbit: bitrate_kbit as u32,
+        nodes,
+        broadcasts,
+        tools,
+    })
 }
 
 fn collect_reply_refs(reply: &Reply, out: &mut Vec<String>) {
@@ -2875,6 +3387,7 @@ const SCHEDULE_BUILTINS: &[&str] = &[
 ];
 
 const BUILTINS: &[&str] = &[
+    "time",
     "phase",
     "running",
     "run_time",
@@ -3940,6 +4453,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "vin",
             "bus_init",
             "units",
+            "j1939",
             "signals",
             "events",
             "fuel_schedule",
@@ -4094,6 +4608,9 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     };
     let bus_init = opt_bool(map, "bus_init", true, "pack", &mut p);
 
+    let j1939 = map
+        .get("j1939")
+        .and_then(|v| parse_j1939(v, limits, "j1939", &mut p));
     let mut units = Vec::new();
     match map.get("units").and_then(|v| v.as_array()) {
         Some(list) => {
@@ -4111,6 +4628,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                 }
             }
         }
+        None if j1939.is_some() => {}
         None => p.fatal("pack", "missing \"units\""),
     }
     let mut signals = BTreeMap::new();
@@ -4257,6 +4775,33 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             );
         }
     }
+    if let Some(j) = &j1939 {
+        for node in &j.nodes {
+            for reply in node.pgns.values() {
+                collect_reply_refs(reply, &mut refs);
+            }
+        }
+        for bcast in &j.broadcasts {
+            if let Some(reply) = &bcast.reply {
+                collect_reply_refs(reply, &mut refs);
+            }
+        }
+    }
+    for (name, signal) in &signals {
+        let mut dm_nodes = Vec::new();
+        collect_j1939_dm_nodes(signal, &mut dm_nodes);
+        for n in dm_nodes {
+            let exists = j1939
+                .as_ref()
+                .is_some_and(|j| j.nodes.iter().any(|nd| nd.name == n));
+            if !exists {
+                p.fatal(
+                    &format!("signals.{name}"),
+                    format!("j1939_dm references unknown node \"{n}\""),
+                );
+            }
+        }
+    }
     for name in refs {
         if !signals.contains_key(&name) {
             p.fatal("signals", format!("unknown signal \"{name}\""));
@@ -4318,6 +4863,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             vin,
             bus_init,
             units,
+            j1939,
             signals,
             events,
             fuel_schedule,

@@ -27,6 +27,7 @@ pub(super) struct SignalCtx<'a> {
     pub schedule: Option<&'a std::cell::RefCell<FuelScheduleRuntime>>,
     pub units: &'a [Unit],
     pub diag_clear: &'a [DiagClearState],
+    pub j1939: Option<&'a super::j1939::J1939Runtime>,
 }
 
 fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
@@ -48,6 +49,9 @@ fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
 }
 
 fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
+    if name == "time" {
+        return t;
+    }
     if let Some(truck_key) = name.strip_prefix("truck.") {
         let ts = crate::truck::state_at(t, 2.0);
         return match truck_key {
@@ -489,6 +493,65 @@ pub(super) fn eval_signal(
             ctx,
             depth,
         ),
+        Signal::If {
+            signal,
+            op,
+            value,
+            then,
+            otherwise,
+        } => {
+            let lhs = eval_named(signal, ctx, depth);
+            let cond = match op {
+                CmpOp::Eq => (lhs - *value).abs() < 1e-12,
+                CmpOp::Ne => (lhs - *value).abs() >= 1e-12,
+                CmpOp::Lt => lhs < *value,
+                CmpOp::Lte => lhs <= *value,
+                CmpOp::Gt => lhs > *value,
+                CmpOp::Gte => lhs >= *value,
+            };
+            let branch = if cond { then } else { otherwise };
+            match branch.as_ref() {
+                SignalOrName::Name(n) => eval_named(n, ctx, depth),
+                SignalOrName::Signal(s) => eval_signal(s, name, position + 1, ctx, depth),
+            }
+        }
+        Signal::Math { op, args } => {
+            if args.is_empty() {
+                return 0.0;
+            }
+            let eval_arg = |arg: &SignalOrName, i: usize| -> f64 {
+                match arg {
+                    SignalOrName::Name(n) => eval_named(n, ctx, depth),
+                    SignalOrName::Signal(s) => eval_signal(s, name, position + i + 1, ctx, depth),
+                }
+            };
+            let mut acc = eval_arg(&args[0], 0);
+            for (i, arg) in args.iter().enumerate().skip(1) {
+                let rhs = eval_arg(arg, i);
+                acc = match op {
+                    MathOp::Add => acc + rhs,
+                    MathOp::Sub => acc - rhs,
+                    MathOp::Mul => acc * rhs,
+                    MathOp::Div => {
+                        if rhs.abs() < 1e-15 {
+                            0.0
+                        } else {
+                            acc / rhs
+                        }
+                    }
+                    MathOp::Min => acc.min(rhs),
+                    MathOp::Max => acc.max(rhs),
+                };
+            }
+            finite(acc)
+        }
+        Signal::J1939Dm { node, metric } => {
+            if ctx.j1939.is_some_and(|j| j.dm_flag(node, *metric)) {
+                1.0
+            } else {
+                0.0
+            }
+        }
         Signal::Chain {
             base,
             then,
@@ -724,6 +787,7 @@ mod tests {
                 schedule: None,
                 units: &pack.units,
                 diag_clear: &[],
+                j1939: None,
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
         }

@@ -118,6 +118,13 @@ impl Impl {
     }
 
     pub(super) fn pack_obd_request(&mut self, hex: &str) -> Response {
+        if self
+            .pack
+            .as_ref()
+            .is_some_and(|p| p.j1939_bitrate().is_some() && p.pack.units.is_empty())
+        {
+            return Response::new(&["NO DATA"], 120.0);
+        }
         let mut hex = hex.to_string();
         let mut response = Response::empty();
         let mut count_hint = 0;

@@ -1,6 +1,7 @@
 //! Vehicle packs: JSON descriptions of a vehicle behind the simulated ELM327.
 
 mod distill;
+mod j1939;
 mod load;
 mod model;
 pub mod random;

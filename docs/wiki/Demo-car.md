@@ -68,9 +68,13 @@ pack that answers like the recorded car.
 ### Writing a pack
 
 - **Values** can be fixed, follow the built-in car or truck drive (`builtin`, including `phase`, `run_time`, `gear`, `gear_ratio`,
-  fuel trims, O2 sensors, torque, and `truck.*` fields), or be a ramp, a curve, steps, a sequence or noise. A `sequence` moves on
+  fuel trims, O2 sensors, torque, `time`, and `truck.*` fields), or be a ramp, a curve, steps, a sequence, noise, conditional (`if`), arithmetic (`math`), or J1939 fault state (`j1939_dm`). A `sequence` moves on
   each time it is read; with `repeat` false it stays at its last value. `battery_volts` accepts either a fixed number or
   `{ "signal": "<name>", "offset": <number> }` so `ATRV` follows cranking and charging.
+- **SAE J1939 (`j1939`)**: a pack speaking protocol `A` can define `bitrate_kbit` (250 or 500), `nodes` (address, 64-bit
+  hex `identity`, per-PGN `pgns` replies, and `dm` active/previous faults), periodic `broadcasts` (`node`, `pgn`,
+  `period_ms`, `priority`, optional `phase_ms` and `reply`), and competing `tools` (address claims). Supports `ATMA`,
+  global/direct Request PGN, BAM and RTS/CTS multi-packet transport, and DM11/DM3 clears.
 - **Named buses (`buses`)**: a pack can define named buses (`high`, `medium`, `single`, ...) with `protocol`, `stp` preset
   numbers, `response_ms`, and `frame_ms`. Each unit can name its `bus`, and only units on the bus selected with `STP` answer.
 - **Per-unit UDS (`uds`) and extended addressing (`extended_address`)**: each unit can define UDS `sessions` (with `s3_seconds`,

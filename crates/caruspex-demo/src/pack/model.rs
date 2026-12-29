@@ -14,6 +14,7 @@ pub enum Protocol {
     Can29_500 = 7,
     Can11_250 = 8,
     Can29_250 = 9,
+    J1939 = 10,
 }
 
 impl Protocol {
@@ -28,6 +29,7 @@ impl Protocol {
             7 => Protocol::Can29_500,
             8 => Protocol::Can11_250,
             9 => Protocol::Can29_250,
+            10 => Protocol::J1939,
             _ => return None,
         })
     }
@@ -66,11 +68,16 @@ impl Protocol {
         matches!(self, Protocol::Can11_500 | Protocol::Can11_250)
     }
 
+    pub fn is_j1939(self) -> bool {
+        matches!(self, Protocol::J1939)
+    }
+
     /// The functional (broadcast) request header of this protocol.
     pub fn functional_header(self) -> Vec<u8> {
         match self {
             Protocol::Can11_500 | Protocol::Can11_250 => vec![0x07, 0xDF],
             Protocol::Can29_500 | Protocol::Can29_250 => vec![0x18, 0xDB, 0x33, 0xF1],
+            Protocol::J1939 => vec![0x18, 0xEA, 0xFF, 0xF9],
             Protocol::J1850Pwm => vec![0x61, 0x6A, 0xF1],
             Protocol::J1850Vpw | Protocol::Iso9141 => vec![0x68, 0x6A, 0xF1],
             Protocol::Kwp5Baud | Protocol::KwpFast => vec![0xC1, 0x33, 0xF1],
@@ -469,6 +476,24 @@ pub enum Signal {
         divisor: f64,
         max: Option<f64>,
     },
+    /// Conditional branch: if signal <op> value then `then` else `otherwise`.
+    If {
+        signal: String,
+        op: CmpOp,
+        value: f64,
+        then: Box<SignalOrName>,
+        otherwise: Box<SignalOrName>,
+    },
+    /// Arithmetic / min / max over signal or constant operands.
+    Math {
+        op: MathOp,
+        args: Vec<SignalOrName>,
+    },
+    /// SAE J1939 node DM fault state flag (1.0 when true, 0.0 when false).
+    J1939Dm {
+        node: String,
+        metric: J1939DmMetric,
+    },
     /// A base signal followed by modifiers.
     Chain {
         base: Box<Signal>,
@@ -476,6 +501,82 @@ pub enum Signal {
         clamp: Option<(f64, f64)>,
         quantize: Option<f64>,
     },
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CmpOp {
+    Eq,
+    Ne,
+    Lt,
+    Lte,
+    Gt,
+    Gte,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MathOp {
+    Add,
+    Sub,
+    Mul,
+    Div,
+    Min,
+    Max,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum J1939DmMetric {
+    Active,
+    Cleared,
+}
+
+#[derive(Clone, Debug)]
+pub struct J1939Fault {
+    pub spn: u32,
+    pub fmi: u8,
+    pub count: u8,
+}
+
+#[derive(Clone, Debug)]
+pub struct J1939DmConfig {
+    pub active_lamps: [u8; 2],
+    pub inactive_lamps: [u8; 2],
+    pub active: Vec<J1939Fault>,
+    pub previous: Vec<J1939Fault>,
+}
+
+#[derive(Clone, Debug)]
+pub struct J1939Node {
+    pub name: String,
+    pub address: u8,
+    pub identity: u64,
+    pub claim_at_ms: Option<u64>,
+    pub pgns: BTreeMap<u32, Reply>,
+    pub dm: Option<J1939DmConfig>,
+}
+
+#[derive(Clone, Debug)]
+pub struct J1939Broadcast {
+    pub node: String,
+    pub pgn: u32,
+    pub period_ms: u64,
+    pub priority: u8,
+    pub phase_ms: Option<u64>,
+    pub reply: Option<Reply>,
+}
+
+#[derive(Clone, Debug)]
+pub struct J1939Tool {
+    pub address: u8,
+    pub identity: u64,
+    pub claim_at_ms: u64,
+}
+
+#[derive(Clone, Debug)]
+pub struct J1939Config {
+    pub bitrate_kbit: u32,
+    pub nodes: Vec<J1939Node>,
+    pub broadcasts: Vec<J1939Broadcast>,
+    pub tools: Vec<J1939Tool>,
 }
 
 #[derive(Clone, Debug)]
@@ -570,6 +671,7 @@ pub struct VehiclePack {
     pub vin: Option<String>,
     pub bus_init: bool,
     pub units: Vec<Unit>,
+    pub j1939: Option<J1939Config>,
     pub signals: BTreeMap<String, Signal>,
     pub events: Vec<Event>,
     pub fuel_schedule: Option<super::schedule::FuelScheduleConfig>,
