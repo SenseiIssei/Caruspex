@@ -102,6 +102,7 @@ impl Job {
             | Job::KklFirstTest(_)
             | Job::ScanBmw { .. }
             | Job::ClearBmwUnit { .. }
+            | Job::SyncCalibration
             | Job::Shutdown => true,
         }
     }

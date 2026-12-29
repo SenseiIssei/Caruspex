@@ -252,6 +252,8 @@ pub enum Job {
     /// Trucks over SAE J1939 for the connect jobs that follow: the bit rate
     /// in kbit/s (250, 500, or 0 for both in turn); `None` for cars.
     SetTruck(Option<u32>),
+    /// Reloads active calibration curves and updates background polling.
+    SyncCalibration,
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -441,6 +443,11 @@ pub struct Worker {
     /// What the pages asked for, and of it what is read as standard PIDs;
     /// for the rest a value of `standing` is read.
     asked_pids: Vec<i32>,
+    /// True while a page measurement is running (distinct from calibration-only polling).
+    page_live: bool,
+    /// Standard PIDs and custom keys needed by active calibration curves.
+    cal_poll_pids: Vec<i32>,
+    cal_poll_custom: Vec<i32>,
     poll_pids: Vec<i32>,
     standing: Vec<StandIn>,
     /// What the owner set for the own and manufacturer values of this car.
@@ -690,6 +697,9 @@ impl Worker {
             batch_refused: BTreeSet::new(),
             poll_timer: Timer::default(),
             asked_pids: Vec::new(),
+            page_live: false,
+            cal_poll_pids: Vec::new(),
+            cal_poll_custom: Vec::new(),
             poll_pids: Vec::new(),
             standing: Vec::new(),
             own: OwnValues::default(),
@@ -1014,7 +1024,8 @@ impl Worker {
     /// values, basic settings.
     #[cfg(any(mobile, test))]
     fn measuring(&self) -> bool {
-        (self.poll_timer.active && !self.car_is_quiet()) || self.basic_setting_timer.active
+        (self.page_live && self.poll_timer.active && !self.car_is_quiet())
+            || self.basic_setting_timer.active
     }
 
     /// The phone's screen stays on while something is measured. Only a
@@ -1088,6 +1099,7 @@ impl Worker {
             }
             worker.send_waiting();
             worker.carry_out(job);
+            worker.resume_calibration_poll();
             worker.check_link();
         });
         if let Some(name) = name {
@@ -1226,7 +1238,7 @@ impl Worker {
                 self.live_timing = true;
                 self.start_live(pids);
             }
-            Job::StopLive => self.stop_live(),
+            Job::StopLive => self.stop_page_live(),
             Job::SendRaw(command) => self.send_raw(&command),
             Job::ReadMonitors => self.read_monitors(),
             Job::ReadLifetime => self.read_lifetime(),
@@ -1238,7 +1250,10 @@ impl Worker {
             Job::ProbeAdapter => self.probe_adapter(),
             Job::BruteForceClear(attempts) => self.brute_force_clear(attempts),
             Job::StartVoltagePoll(ms) => self.start_voltage_poll(ms),
-            Job::StopVoltagePoll => self.voltage_timer.stop(),
+            Job::StopVoltagePoll => {
+                self.voltage_timer.stop();
+                self.sync_calibration_poll();
+            }
             Job::ReadCustom(keys) => self.read_custom(&keys),
             Job::ReadCarValues(keys) => self.read_car_values(&keys),
             // The window sends this after every start, also after StartTiming:
@@ -1287,6 +1302,7 @@ impl Worker {
             } => self.clear_bmw_unit(&device, address, &protocol),
             Job::ApplySettings(values) => self.apply_settings(values),
             Job::SetTruck(rate) => self.truck_request = rate,
+            Job::SyncCalibration => self.sync_calibration_poll(),
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),
             Job::Shutdown => self.shutdown(),
@@ -1324,7 +1340,7 @@ impl Worker {
 
     #[cfg(test)]
     pub fn live_running(&self) -> bool {
-        self.poll_timer.active
+        self.page_live
     }
 }
 

@@ -176,6 +176,23 @@ impl SharedCalibration {
         }
     }
 
+    /// Updates the connected car and active collecting curves without pushing
+    /// a sample (used when syncing background polling before the first tick).
+    pub(crate) fn set_collecting(&self, car: &str, simulated: bool, collecting_curves: &[String]) {
+        let Ok(mut g) = self.live.lock() else {
+            return;
+        };
+        if g.connected_car != car || g.simulated != simulated {
+            g.connected_car = car.to_string();
+            g.simulated = simulated;
+            g.samples.clear();
+            g.step_session = None;
+        }
+        g.collecting_curves.clear();
+        g.collecting_curves
+            .extend(collecting_curves.iter().cloned());
+    }
+
     /// Clears live connection state on disconnect or shutdown.
     pub(crate) fn clear_live(&self) {
         let Ok(mut g) = self.live.lock() else {
@@ -611,6 +628,58 @@ impl Collector {
                 });
             }
         }
+    }
+
+    /// Returns `(standard_pids, custom_keys)` required by active automatic
+    /// driving calibration curves for `car`. Empty when simulated, no car is
+    /// selected, or no active curve has a resolvable x sensor.
+    pub(crate) fn poll_needs(
+        &mut self,
+        car: &str,
+        simulated: bool,
+        custom_pids: &[CustomPid],
+    ) -> (Vec<i32>, Vec<i32>) {
+        if simulated || car.is_empty() {
+            if !self.curves.is_empty() {
+                self.flush_drives();
+                self.curves.clear();
+                self.loaded_car.clear();
+            }
+            if !car.is_empty() {
+                self.shared.set_collecting(car, simulated, &[]);
+            }
+            return (Vec::new(), Vec::new());
+        }
+        self.reload_if_needed(car, custom_pids);
+        let collecting_names: Vec<String> =
+            self.curves.iter().map(|c| c.config.name.clone()).collect();
+        self.shared.set_collecting(car, false, &collecting_names);
+
+        let mut pids = Vec::new();
+        let mut custom = Vec::new();
+        let push_sensor =
+            |sensor: &SensorRef, key: Option<i32>, pids: &mut Vec<i32>, custom: &mut Vec<i32>| {
+                let Some(k) = key else {
+                    return;
+                };
+                let target = if sensor.pack.is_empty() { pids } else { custom };
+                if !target.contains(&k) {
+                    target.push(k);
+                }
+            };
+        for c in &self.curves {
+            if c.x_key.is_none() {
+                continue;
+            }
+            if !pids.contains(&PID_SPEED) {
+                pids.push(PID_SPEED);
+            }
+            push_sensor(&c.config.x, c.x_key, &mut pids, &mut custom);
+            if let Some(rate) = &c.config.rate {
+                push_sensor(&rate.sensor, c.rate_key, &mut pids, &mut custom);
+            }
+        }
+        (pids, custom)
     }
 
     /// Feeds one live reading (with its pre-calibration `raw_value`).

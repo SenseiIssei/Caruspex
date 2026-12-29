@@ -2557,6 +2557,7 @@ pub(crate) fn calibration_save_curve(
     let base = crate::calibration::store::folder(&state.garage_path);
     let saved = crate::calibration::store::save_curve(&base, &car_id, config)?;
     state.worker.calibration().bump_config();
+    state.worker.send(crate::worker::Job::SyncCalibration);
     Ok(saved)
 }
 
@@ -2569,6 +2570,7 @@ pub(crate) fn calibration_delete_curve(
     let base = crate::calibration::store::folder(&state.garage_path);
     crate::calibration::store::delete_curve(&base, &car_id, &curve_name)?;
     state.worker.calibration().bump_config();
+    state.worker.send(crate::worker::Job::SyncCalibration);
     Ok(())
 }
 
@@ -2587,6 +2589,7 @@ pub(crate) fn calibration_set_switches(
     cfg.raw_capture = collect && raw_capture;
     let saved = crate::calibration::store::save_curve(&base, &car_id, cfg)?;
     state.worker.calibration().bump_config();
+    state.worker.send(crate::worker::Job::SyncCalibration);
     Ok(saved)
 }
 
