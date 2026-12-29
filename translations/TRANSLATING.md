@@ -81,5 +81,52 @@ ambiguous.
   hi, he; 3 for pl, cs, ru, uk (one, few, many); 6 for ar (zero, one, two, few,
   many, other).
 
+## Words for Chinese, Japanese and Korean
+
+One word for one thing, everywhere. No native speaker has gone through this
+list yet; if a workshop in your country says something else, please tell us.
+
+| English | Chinese (`zh`) | Japanese (`ja`) | Korean (`ko`) |
+| --- | --- | --- | --- |
+| fault code | 故障码 | 故障コード | 고장 코드 |
+| fault memory | 故障存储器 | 故障メモリー | 고장 메모리 |
+| freeze frame | 冻结帧 | フリーズフレーム | 프리즈 프레임 |
+| control unit | 控制单元 | コントロールユニット | 제어 장치 |
+| control module (fault codes) | 控制模块 | コントロールモジュール | 제어 모듈 |
+| live data | 实时数据 | ライブデータ | 실시간 데이터 |
+| readiness | 就绪状态 | レディネス | 준비 상태 |
+| to clear | 清除 | 消去 | 삭제 |
+| adapter | 适配器 | アダプター | 어댑터 |
+| connector | 插头 | コネクター | 커넥터 |
+| oxygen sensor | 氧传感器 | O2 センサー | 산소 센서 |
+| catalytic converter | 三元催化器 | 触媒 | 촉매 변환기 |
+| particulate filter | 颗粒捕集器 | DPF, petrol GPF | DPF, petrol GPF |
+| misfire | 失火 | ミスファイア | 실화 |
+| cylinder, bank | 气缸, 气缸组 | 気筒, バンク | 실린더, 뱅크 |
+| injector | 喷油器 | インジェクター | 인젝터 |
+| mass air flow | 空气流量 | エアフロー | 공기 유량 |
+| throttle | 节气门 | スロットル | 스로틀 |
+| transmission | 变速箱 | トランスミッション | 변속기 |
+| engine speed | 发动机转速 | エンジン回転数 | 엔진 회전수 |
+| check engine light | 发动机故障灯 | エンジン警告灯 | 엔진 경고등 |
+| 12 V battery | 蓄电池 | 12 V バッテリー | 12 V 배터리 |
+| high voltage battery | 高压电池 | 高電圧バッテリー | 고전압 배터리 |
+| mileage | 里程 | 走行距離 | 주행거리 |
+| workshop | 修理厂 | 整備工場 | 정비소 |
+| maker | 厂家 | メーカー | 제조사 |
+| garage (the list of your cars) | 车库 | ガレージ | 차고 |
+| board (page with gauges) | 仪表板 | ボード | 보드 |
+| instrument cluster | 仪表盘 | メーターパネル | 계기판 |
+
+- Chinese: simplified characters, the reader is 你, marks in full width
+  （，。：；？！）.
+- Japanese: です/ます in sentences, titles and buttons end in a noun. Long
+  vowels at the end are written (センサー). `？` and `！` in full width,
+  brackets and colons in half width with a space outside.
+- Korean: 합니다 in sentences, requests with -하세요, titles and buttons as
+  nouns, never 해요.
+
+## Before you hand in
+
 Before you hand in a language, run `py -I tools/i18n_rust.py --strict` for the
 core texts and `I18N_STRICT=1 npm --prefix app run build` for the interface.
