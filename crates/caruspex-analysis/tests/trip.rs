@@ -46,6 +46,25 @@ fn one_hour_at_100_kmh_with_6_l_per_h() {
     assert_eq!(s.eco.harsh_accelerations, 0);
 }
 
+/// The kilometres on the battery counted, the time for them did not: the
+/// average came out far above the highest speed.
+#[test]
+fn a_hybrid_drives_without_its_engine() {
+    let mut trip = TripComputer::new(TripConfig::default());
+    for t in 0..=1800 {
+        let t = f64::from(t);
+        let engine = t < 180.0;
+        trip.add_sample(0x0D, 50.0, t);
+        trip.add_sample(0x0C, if engine { 1500.0 } else { 0.0 }, t);
+        trip.add_sample(0x5E, if engine { 4.0 } else { 0.0 }, t);
+    }
+    let s = trip.summary();
+    assert!(near(s.distance_km, 25.0, 0.1));
+    assert!(near(s.average_speed_kmh, 50.0, 0.1));
+    assert!(near(s.driving_seconds, 1800.0, 2.0));
+    assert!(near(s.fuel_litres, 0.2, 0.01));
+}
+
 #[test]
 fn fuel_from_mass_air_flow_and_speed_density() {
     let petrol = TripComputer::new(config_for(FuelType::Petrol));

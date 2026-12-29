@@ -4,15 +4,13 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { call } from "../../api";
 import type { EcuScanRow } from "../../api";
 import { CarZone } from "../../api";
-import { t } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
-import { hasFaults, unitName } from "../../lib/unitFaults";
+import { hasFaults, scanState, unitName, unitState } from "../../lib/unitFaults";
 import { useSession, type SessionState } from "../../state/session";
 import { EcuKind, type EcuInput } from "../../xray/layout";
-import { J1939_KINDS, KKL_KINDS, responseOf, udsKey } from "./names";
+import { J1939_KINDS, KKL_KINDS, unitKey } from "./names";
+import { addObdUnits } from "./obdUnits";
 import type { ZoneFinding } from "./support";
-
-const VD = "caruspex::VehicleDiagram";
 
 export function useXrayUnits({
   connected,
@@ -58,7 +56,7 @@ export function useXrayUnits({
     pendingPacket.current = next.asking.key;
   };
   useBackendEvent("uds_scan_progress", ({ name, index, total, request, kind }) => {
-    const key = scanBus.current !== "hs" ? `${udsKey(request)}-${scanBus.current}` : udsKey(request);
+    const key = unitKey({ request, bus: scanBus.current });
     nextAsk.current = { scanning: { index, total, name }, asking: { key, kind, name, source: "uds", bus: scanBus.current } };
     askTimer.current ??= window.setTimeout(flushAsk, 150);
   });
@@ -100,7 +98,7 @@ export function useXrayUnits({
     // (the MS-CAN or SW-CAN of an OBDLink).
     for (const r of [...otherBuses, ...udsEcus]) {
       if (!r.present) continue;
-      const key = r.bus && r.bus !== "hs" ? `${udsKey(r.request)}-${r.bus}` : udsKey(r.request);
+      const key = unitKey(r);
       if (list.some((e) => e.key === key)) continue;
       list.push({ key, kind: r.kind, name: unitName(r), faulty: hasFaults(r), source: "uds", bus: r.bus });
     }
@@ -114,21 +112,21 @@ export function useXrayUnits({
       list.push({ key: `j1939-${u.address}`, kind: J1939_KINDS[u.address] ?? EcuKind.Other, name, faulty: u.active > 0, source: "uds" });
     }
     if (connected) {
-      // Plain OBD always reaches the engine, and the gearbox when it reports.
-      const gearboxFaults = faults.filter((f) => responseOf(f.ecu) === 0x7e9);
-      const engineFaults = faults.filter((f) => responseOf(f.ecu) !== 0x7e9);
-      const engine = list.find((e) => e.kind === EcuKind.Engine);
-      if (engine) engine.faulty ||= engineFaults.length > 0;
-      else list.push({ key: "obd-engine", kind: EcuKind.Engine, name: t(VD, "Motor"), faulty: engineFaults.length > 0, source: kline ? "kline" : "obd" });
-      const gearbox = list.find((e) => e.kind === EcuKind.Gearbox);
-      if (gearbox) gearbox.faulty ||= gearboxFaults.length > 0;
-      else if (gearboxFaults.length > 0) list.push({ key: "obd-gearbox", kind: EcuKind.Gearbox, name: t(VD, "Getriebe"), faulty: true, source: kline ? "kline" : "obd" });
+      addObdUnits(list, faults, udsEcus, kline, j1939Units.length > 0);
     }
     if (asking && !list.some((e) => e.key === asking.key)) {
       list.push({ key: asking.key, kind: asking.kind, name: asking.name, faulty: false, source: asking.source, asking: true, bus: asking.bus });
     }
     return list;
   }, [udsEcus, otherBuses, kklRows, j1939Units, faults, connected, kline, asking]);
+
+  const unread = useMemo(
+    () => [
+      ...[...otherBuses, ...udsEcus].filter((r) => r.present && unitState(r) === "unread").map(unitName),
+      ...kklRows.filter((r) => r.present && scanState(r) === "unread").map((r) => r.name),
+    ],
+    [udsEcus, otherBuses, kklRows],
+  );
 
   // --- Faults and their zones -----------------------------------------------------------
   const [zoneFindings, setZoneFindings] = useState<ZoneFinding[]>([]);
@@ -158,5 +156,5 @@ export function useXrayUnits({
   }, [codes, brand]);
   const zones = useMemo(() => zoneFindings.map((z) => z.zone), [zoneFindings]);
 
-  return { scanning, kline, scanQueue, ecuInputs, zoneFindings, zones };
+  return { scanning, kline, scanQueue, ecuInputs, unread, zoneFindings, zones };
 }

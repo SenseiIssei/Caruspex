@@ -779,6 +779,25 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
     invoke.resolve(result)
   }
 
+  /** Which app installed this one, empty when Android does not say. */
+  @Command
+  fun installer(invoke: Invoke) {
+    val manager = activity.packageManager
+    val name = try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        manager.getInstallSourceInfo(activity.packageName).installingPackageName
+      } else {
+        @Suppress("DEPRECATION")
+        manager.getInstallerPackageName(activity.packageName)
+      }
+    } catch (_: Exception) {
+      null
+    }
+    val result = JSObject()
+    result.put("name", name ?: "")
+    invoke.resolve(result)
+  }
+
   @Command
   fun bluetoothStatus(invoke: Invoke) {
     invoke.resolve(bluetoothState())

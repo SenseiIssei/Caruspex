@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
-import { hasFaults, unitFaults, unitName, withoutGone } from "./unitFaults";
+import type { EcuScanRow, FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
+import { hasFaults, scanState, unitFaults, unitName, unitState, withoutGone } from "./unitFaults";
 
 const dtc = (code: string, more: Partial<UdsDtcRow> = {}): UdsDtcRow => ({
   code,
@@ -81,5 +81,22 @@ describe("the faults of the single units", () => {
     const after = withoutGone(units, [obd("U0100")], []);
     expect(after.map((u) => u.dtcs.length)).toEqual([0, 1]);
     expect(withoutGone(units, [obd("U0100")], [obd("U0100")])).toBe(units);
+  });
+});
+
+// A unit that kept its fault memory to itself is not "in order".
+describe("what the lists say about a unit", () => {
+  it("tells unread from in order (CAN)", () => {
+    expect(unitState({ ...unit(0x760, "ABS", []), dtcsRead: false })).toBe("unread");
+    expect(unitState(unit(0x760, "ABS", []))).toBe("clean");
+    expect(unitState(unit(0x760, "ABS", [dtc("C1234")]))).toBe("history");
+    expect(unitState(unit(0x760, "ABS", [dtc("C1234", { confirmed: true })]))).toBe("active");
+  });
+
+  it("tells unread from in order (K-line)", () => {
+    const row = (faultsRead: boolean, faults: object[] = []) => ({ present: true, faultsRead, faults }) as unknown as EcuScanRow;
+    expect(scanState(row(false))).toBe("unread");
+    expect(scanState(row(true))).toBe("clean");
+    expect(scanState(row(true, [{ code: "00532" }]))).toBe("faults");
   });
 });

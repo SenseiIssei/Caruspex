@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Réglages
 
 Tout s'applique immédiatement, sauf la langue et l'apparence, qui changent au prochain démarrage.
@@ -43,6 +43,6 @@ vous fermiez Caruspex. C'est désactivé tant que vous ne l'activez pas. Ce que 
 
 ## Vos données
 
-- **Journal** : le journal peut aussi être écrit dans un fichier. Il peut contenir le VIN.
+- **Journal** : le journal peut aussi être écrit dans un fichier. Contrairement à la fenêtre, le fichier ne masque rien et peut contenir le VIN complet.
 - **Ouvrir l'emplacement de stockage** montre le dossier contenant tout ce que Caruspex a enregistré.
 - **Supprimer toutes les données** efface le garage, les réglages et les rapports sur cet appareil. C'est irréversible. Rien ne change dans la voiture. Les fichiers que vous avez sauvegardés vous-même restent.

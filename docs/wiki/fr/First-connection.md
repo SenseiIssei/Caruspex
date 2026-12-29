@@ -1,4 +1,4 @@
-<!-- en: 9c1c769c -->
+<!-- en: a5026384 -->
 # Première connexion
 
 Il vous faut la voiture, un [adaptateur](Choosing-an-adapter.md) et environ cinq minutes. Pas de voiture sous la main ? Prenez la [voiture de démo](Demo-car.md).
@@ -29,12 +29,15 @@ Au tout premier démarrage, un assistant vous guide à travers les mêmes étape
 | Interface CAN avec Wi-Fi | Rejoignez son réseau, choisissez **Interface CAN par Wi-Fi** et vérifiez l'adresse. La plupart utilisent `192.168.4.1:23`. |
 | Câble KKL | A ses propres pages en mode Expert, voir [Anciennes VW et BMW](Older-VW-and-BMW-cars.md). |
 
+Si Caruspex ne connaît pas le nom d'un appareil Bluetooth, il demande si c'est votre adaptateur OBD. Ne répondez oui que si c'est celui qui est
+dans la prise. Des lampes et des imprimantes à proximité peuvent aussi figurer dans la liste.
+
 ## Ce qui se passe après la connexion
 
 Caruspex lit le VIN et vous dit de quelle voiture il s'agit. Quand plusieurs modèles correspondent, il demande. La voiture reçoit
 sa fiche dans le [garage](Garage-and-backup.md), même [sans VIN](Garage-and-backup.md#cars-without-a-vin), et Caruspex mémorise l'adaptateur, le port et le protocole : la fois suivante est plus rapide.
 
-Appuyez ensuite sur **Tout lire** sur la page d'accueil. Caruspex lit à tour de rôle la voiture, ses défauts et chaque calculateur. Il ne fait que lire et ne change rien. À la fin, vous pouvez créer un rapport d'essai, qui laisse de côté le VIN et la plaque d'immatriculation.
+Appuyez ensuite sur **Tout lire** sur la page d'accueil. Caruspex lit à tour de rôle la voiture, ses défauts et chaque calculateur. Il ne fait que lire et ne change rien. Si une étape n'obtient pas de réponse, il passe au bout d'un moment à la suivante. À la fin, vous pouvez créer un rapport d'essai, qui laisse de côté le VIN et la plaque d'immatriculation.
 
 ## Bonnes étapes suivantes
 

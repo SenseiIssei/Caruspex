@@ -1,4 +1,4 @@
-<!-- en: 732e2df4 -->
+<!-- en: 393a8a78 -->
 # Telefonlar ve tabletler
 
 Telefon uygulaması, küçük ekranlara uygun bir düzenle bilgisayardakiyle aynı programdır. **Ne Android ne de iPhone
@@ -32,15 +32,17 @@ Uygulama [TestFlight](https://testflight.apple.com/join/R3R5avF2) üzerinden tes
 
 | Çalışan | Çalışmayan |
 |---|---|
-| Bluetooth LE adaptörleri, örneğin Vgate iCar Pro BLE, LE'li vLinker, OBDLink CX, Veepeak BLE | klasik Bluetooth: PIN'li ucuz fişler, **OBDLink MX+ ve LX** |
+| Bluetooth LE adaptörleri, örneğin Vgate iCar Pro BLE, LE'li vLinker, OBDLink CX, Veepeak BLE | klasik Bluetooth: PIN'li ucuz fişler, **OBDLink LX** |
 | Wi-Fi adaptörleri | USB, KKL ve ağ kabloları, kablolu CAN arayüzleri |
 | Kendi Wi-Fi'si olan CAN arayüzleri (SLCAN, GVRET) ve ENET adaptörleri | |
 | demo araç ve kayıtlar | |
+| OBDLink MX+, gerçeğiyle henüz denenmedi, aşağıya bakın | |
 
 - iOS bir kez **Bluetooth** ve bir kez **yerel ağ** için izin ister. Adaptöre göre ikisi de gerekir.
 - **Wi-Fi üzerinden ENET**: aracın adresini yazın. iPhone'da bir uygulama onu bulmak için ağı tarayamaz.
 - Adaptörü iOS ayarlarından eşleştirmeyin. Bluetooth LE adaptörleri uygulamanın içinden bulunur. OBDLink CX ve
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) bağlanırken eşleştirme ister.
+- İstisna **OBDLink MX+**: önce iPhone ayarlarında Bluetooth altında eşleştirin, sonra Caruspex'te arayın. TestFlight sürümü onu kullanabilir, ama gerçek bir MX+ ile henüz kimse denemedi. Fork'lar ve kendi derlediğiniz sürümler onu kullanamaz, bunun için OBDLink'e kendiniz sormanız gerekir.
 - Dosyalar, Dosyalar uygulamasında "iPhone'umda", "Caruspex" altındadır.
 
 ## Teste yardım etme

@@ -6,10 +6,13 @@
 // Here they live in settings.json in the app's config folder; on the first
 // start the old values are read once and carried over.
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, MutexGuard};
 
+use caruspex_i18n::l;
 use serde::{Deserialize, Serialize};
 
 use crate::garage::keep_damaged;
+use crate::texts::args;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -195,18 +198,74 @@ pub(crate) fn settings_path(config_dir: &Path) -> PathBuf {
     config_dir.join("settings.json")
 }
 
+/// Files that were there at the start but could not be opened (locked by a
+/// backup or a virus scanner). What the program holds instead is empty or the
+/// defaults, so they are not written over before the next start.
+static UNREAD: Mutex<Vec<PathBuf>> = Mutex::new(Vec::new());
+
+fn unread() -> MutexGuard<'static, Vec<PathBuf>> {
+    UNREAD.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// The file, or `None` when there is none. A locked one is tried for a
+/// moment, then it is noted as unread.
+pub(crate) fn read_or_note(path: &Path) -> Result<Option<Vec<u8>>, std::io::Error> {
+    let mut tries = 0;
+    loop {
+        match std::fs::read(path) {
+            Ok(data) => {
+                unread().retain(|p| p != path);
+                return Ok(Some(data));
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            Err(_) if tries < 5 => {
+                tries += 1;
+                std::thread::sleep(std::time::Duration::from_millis(60));
+            }
+            Err(e) => {
+                let mut list = unread();
+                if !list.iter().any(|p| p == path) {
+                    list.push(path.to_path_buf());
+                }
+                return Err(e);
+            }
+        }
+    }
+}
+
+/// An error for a file that may not be changed, see [`UNREAD`].
+pub(crate) fn may_write(path: &Path) -> Result<(), String> {
+    if !unread().iter().any(|p| p == path) {
+        return Ok(());
+    }
+    Err(args(
+        l(
+            "%1 ließ sich beim Start nicht öffnen. Damit nichts verloren geht, wird die Datei erst nach einem Neustart von Caruspex wieder geändert.",
+            "%1 could not be opened at the start. So that nothing is lost, the file is not changed until Caruspex is restarted.",
+        ),
+        &[&path.display()],
+    ))
+}
+
 /// Reads settings.json; on the very first start the values of the Qt version.
 pub(crate) fn load_settings(config_dir: &Path) -> AppSettings {
     let path = settings_path(config_dir);
-    match std::fs::read(&path) {
-        Ok(text) => {
+    match read_or_note(&path) {
+        Ok(Some(text)) => {
             return serde_json::from_slice::<AppSettings>(&text)
                 .unwrap_or_else(|_| replace_damaged(config_dir, &path))
                 .sanitized();
         }
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-        // There, but not to be opened right now: nothing is written over it.
-        Err(_) => return AppSettings::default().sanitized(),
+        Ok(None) => {}
+        // There, but not to be opened right now: nothing is written over it,
+        // and it is not a new install that needs the assistant.
+        Err(_) => {
+            return AppSettings {
+                setup_done: true,
+                ..AppSettings::default()
+            }
+            .sanitized();
+        }
     }
     let values = legacy::read().unwrap_or_default().sanitized();
     // Written right away, so the migration runs once.
@@ -240,6 +299,7 @@ pub(crate) fn save_settings(config_dir: &Path, values: &AppSettings) -> Result<(
 /// Writes to a temporary file first, so a crash mid-write never leaves a
 /// broken file behind (QSaveFile).
 pub(crate) fn write_atomically(path: &Path, data: &[u8]) -> Result<(), String> {
+    may_write(path)?;
     let tmp = path.with_extension("tmp");
     std::fs::write(&tmp, data).map_err(|e| e.to_string())?;
     std::fs::rename(&tmp, path).map_err(|e| {
@@ -760,9 +820,17 @@ mod tests {
             std::env::temp_dir().join(format!("caruspex-settings-folder-{}", std::process::id()));
         let path = settings_path(&dir);
         std::fs::create_dir_all(&path).unwrap();
-        assert_eq!(load_settings(&dir), AppSettings::default());
+        let values = load_settings(&dir);
+        assert!(values.setup_done);
         assert!(path.is_dir());
         assert_eq!(crate::garage::damaged_notice(&path), None);
+        // It can be opened again: the defaults do not replace what is in it.
+        std::fs::remove_dir(&path).unwrap();
+        std::fs::write(&path, r#"{"lastPort":"COM7"}"#).unwrap();
+        assert!(save_settings(&dir, &values).is_err());
+        assert_eq!(load_settings(&dir).last_port, "COM7");
+        // The next start has read it.
+        save_settings(&dir, &values).unwrap();
         let _ = std::fs::remove_dir_all(&dir);
     }
 

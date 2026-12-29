@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Ayarlar
 
 Bir sonraki açılışta değişen dil ve görünüm dışında her şey hemen uygulanır.
@@ -44,7 +44,7 @@ kapatana kadar. Siz açana kadar kapalıdır. Bunun ne anlama geldiği [yapay ze
 
 ## Verileriniz
 
-- **Kayıt**: günlük (log) bir dosyaya da yazılabilir. İçinde VIN bulunabilir.
+- **Kayıt**: günlük (log) bir dosyaya da yazılabilir. Pencerenin aksine dosya hiçbir şeyi gizlemez ve VIN'in tamamını içerebilir.
 - **Depolama konumunu aç**, Caruspex'in kaydettiği her şeyin bulunduğu klasörü gösterir.
 - **Tüm verileri sil**, bu cihazdaki garajı, ayarları ve raporları siler. Geri alınamaz. Araçta hiçbir şey değişmez.
   Kendiniz kaydettiğiniz dosyalar kalır.

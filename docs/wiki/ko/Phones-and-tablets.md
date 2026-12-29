@@ -1,4 +1,4 @@
-<!-- en: 732e2df4 -->
+<!-- en: 393a8a78 -->
 # 휴대폰과 태블릿
 
 휴대폰 앱은 컴퓨터와 같은 프로그램이고, 작은 화면에 맞춘 배치예요. **Android 앱도 iPhone 앱도 아직 실제 차에서 실제 어댑터로 확인되지 않았어요**. 그래서 모든 보고가 도움이 돼요.
@@ -29,14 +29,16 @@ Wi-Fi CAN 인터페이스와 ENET은 지금까지 Android와 iPhone에서 모의
 
 | 되는 것 | 안 되는 것 |
 |---|---|
-| Bluetooth LE 어댑터, 예: Vgate iCar Pro BLE, LE 지원 vLinker, OBDLink CX, Veepeak BLE | 클래식 블루투스: PIN을 쓰는 저렴한 플러그, **OBDLink MX+와 LX** |
+| Bluetooth LE 어댑터, 예: Vgate iCar Pro BLE, LE 지원 vLinker, OBDLink CX, Veepeak BLE | 클래식 블루투스: PIN을 쓰는 저렴한 플러그, **OBDLink LX** |
 | Wi-Fi 어댑터 | USB, KKL, 랜선, 유선 CAN 인터페이스 |
 | 자체 Wi-Fi가 있는 CAN 인터페이스(SLCAN, GVRET)와 ENET 어댑터 | |
 | 데모 차량과 기록 | |
+| OBDLink MX+, 실제 제품으로는 아직 시험 전, 아래 참고 | |
 
 - iOS가 **블루투스**와 **로컬 네트워크** 권한을 각각 한 번씩 물어요. 어댑터에 따라 둘 다 필요해요.
 - **Wi-Fi ENET**: 차의 주소를 직접 입력하세요. iPhone에서는 앱이 네트워크에서 차를 검색할 수 없게 되어 있어요.
 - iOS 설정에서 어댑터를 페어링하지 마세요. Bluetooth LE 어댑터는 앱 안에서 찾아요. OBDLink CX와 [WiCAN](Adapters-and-systems.md#wican-and-wican-pro)은 연결할 때 페어링을 요청해요.
+- 예외는 **OBDLink MX+**예요. 먼저 iPhone 설정의 Bluetooth에서 페어링한 다음 Caruspex에서 검색하세요. TestFlight 버전에서 쓸 수 있지만, 실제 MX+로는 아직 아무도 시험하지 않았어요. 포크나 직접 빌드한 버전에서는 쓸 수 없고, 그러려면 직접 OBDLink에 문의해야 해요.
 - 파일은 파일 앱의 "나의 iPhone", "Caruspex"에 있어요.
 
 ## 테스트 도와주기

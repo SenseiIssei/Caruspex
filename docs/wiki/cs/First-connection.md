@@ -1,4 +1,4 @@
-<!-- en: 9c1c769c -->
+<!-- en: a5026384 -->
 # První připojení
 
 Potřebujete auto, [adaptér](Choosing-an-adapter.md) a asi pět minut. Nemáte po ruce auto? Vezměte si
@@ -32,6 +32,9 @@ otevřít v nastavení a na stránce Připojit.
 | Rozhraní CAN s Wi-Fi | Připojte se k jeho síti, zvolte **Rozhraní CAN přes Wi-Fi** a zkontrolujte adresu. Většina používá `192.168.4.1:23`. |
 | Kabel KKL | Má vlastní stránky v režimu Profesionál, viz [Starší vozy VW a BMW](Older-VW-and-BMW-cars.md). |
 
+Když Caruspex nezná název zařízení Bluetooth, zeptá se, jestli je to váš adaptér OBD. Potvrďte to jen tehdy, je-li to ten v
+zásuvce. V seznamu mohou být i lampy a tiskárny z okolí.
+
 ## Co se stane po připojení
 
 Caruspex přečte VIN a řekne vám, o jaké auto jde. Pokud odpovídá víc modelů, zeptá se. Auto dostane svůj záznam
@@ -39,7 +42,7 @@ v [garáži](Garage-and-backup.md), i [bez VIN](Garage-and-backup.md#cars-withou
 a protokol, takže příště to jde rychleji.
 
 Potom na úvodní stránce stiskněte **Načíst vše**. Postupně přečte auto, jeho závady a každou řídicí jednotku. Jen
-čte a nic nemění. Na konci můžete vytvořit zprávu o testu, která neobsahuje VIN ani registrační značku.
+čte a nic nemění. Když některý krok nedostane odpověď, po chvíli pokračuje dalším. Na konci můžete vytvořit zprávu o testu, která neobsahuje VIN ani registrační značku.
 
 ## Dobré další kroky
 

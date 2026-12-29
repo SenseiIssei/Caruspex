@@ -9,6 +9,9 @@ vi.mock("../api", () => ({
   on: () => () => undefined,
 }));
 
+const toasts = vi.hoisted(() => vi.fn());
+vi.mock("../components/Toast", () => ({ toast: toasts }));
+
 const { garageStore, loadGarage, removeCar, setNote, touchCar, updateCarFingerprint } = await import("./garage");
 const { noteRepair } = await import("./repairs");
 const { addScan } = await import("./scans");
@@ -117,5 +120,42 @@ describe("a garage file that cannot be opened", () => {
     expect(saved[0]).toMatchObject({ name: "Golf", note: "new tyres", firstSeen: "2025-01-01T00:00:00", checks: [check] });
     // The scans of the file and the one of this session.
     expect(saved[0]!.scans?.length).toBe(2);
+  });
+});
+
+describe("a garage that cannot be saved", () => {
+  beforeEach(() => toasts.mockReset());
+
+  it("says so once and is saved as soon as that works again", async () => {
+    calls.save.mockRejectedValue("No space left on device");
+    touchCar("A", "Golf", "", 0);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(toasts).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(5_000);
+    expect(calls.save).toHaveBeenCalledTimes(2);
+    expect(toasts).toHaveBeenCalledTimes(1);
+
+    // Space again: the next try takes along what came in between.
+    setNote("A", "new tyres");
+    await vi.advanceTimersByTimeAsync(1000);
+    calls.save.mockReset();
+    calls.save.mockResolvedValue(undefined);
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect(calls.save).toHaveBeenCalledTimes(1);
+    const saved = (calls.save.mock.calls[0]![0] as { cars: GarageCar[] }).cars;
+    expect(saved[0]).toMatchObject({ vin: "A", note: "new tyres" });
+  });
+
+  it("is not tried for ever, but again with the next change", async () => {
+    calls.save.mockRejectedValue("No space left on device");
+    touchCar("A", "Golf", "", 0);
+    await vi.advanceTimersByTimeAsync(7_200_000);
+    const tries = calls.save.mock.calls.length;
+    await vi.advanceTimersByTimeAsync(7_200_000);
+    expect(calls.save.mock.calls.length).toBe(tries);
+    setNote("A", "new tyres");
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(calls.save.mock.calls.length).toBe(tries + 1);
+    expect(toasts).toHaveBeenCalledTimes(2);
   });
 });

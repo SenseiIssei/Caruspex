@@ -1,4 +1,4 @@
-<!-- en: 6db2a745 -->
+<!-- en: a4cba64b -->
 # Memilih adaptor
 
 Adaptor adalah colokan di antara soket diagnosis mobil dan komputer atau ponselmu. Mana yang cocok tergantung pada
@@ -19,14 +19,14 @@ Adaptor adalah colokan di antara soket diagnosis mobil dan komputer atau ponselm
 | Windows | semua yang ada di halaman ini |
 | Linux, macOS | semua kecuali J2534; di macOS utamakan USB, Wi-Fi, atau Bluetooth LE |
 | Android | Wi-Fi, Bluetooth klasik, Bluetooth LE, dan adaptor USB lewat kabel OTG; kabel KKL lewat adaptor OTG hanya untuk membaca (baru di 0.36, belum dicoba di mobil), antarmuka CAN dan ENET hanya lewat Wi-Fi |
-| iPhone, iPad | **hanya adaptor Bluetooth LE dan Wi-Fi**, juga antarmuka CAN dan ENET lewat Wi-Fi |
+| iPhone, iPad | **hanya adaptor Bluetooth LE dan Wi-Fi**, juga antarmuka CAN dan ENET lewat Wi-Fi, dan OBDLink MX+ |
 
 Tabel lengkapnya ada di [Adaptor dan sistem](Adapters-and-systems.md).
 
 ## ELM327: USB, Bluetooth, atau Wi-Fi?
 
 - **USB** paling andal: tanpa pemasangan (pairing) dan tanpa radio. Pilihan pertama untuk laptop.
-- **Bluetooth LE** tidak perlu pairing dan merupakan satu-satunya Bluetooth yang bisa dipakai iPhone.
+- **Bluetooth LE** tidak perlu pairing dan merupakan satu-satunya Bluetooth yang dibuka iPhone untuk semua aplikasi.
 - **Bluetooth klasik** adalah yang dimiliki kebanyakan colokan murah. Dipasangkan sekali dengan PIN, biasanya `1234` atau `0000`.
 - **Wi-Fi** jalan di mana saja tanpa driver, tetapi perangkatmu tidak punya internet selama tersambung ke jaringan adaptor.
 
@@ -43,8 +43,7 @@ membandingkan apa yang *dilaporkan* adaptor dengan bagaimana ia *berperilaku*. C
 Adaptor OBDLink punya chip STN yang mengenal semua yang bisa dilakukan ELM327 dan lebih banyak lagi. Dengannya Caruspex meminta sampai 24 nilai langsung
 sekaligus, bukan 6, dan beberapa model menjangkau jaringan bodi tambahan milik Ford (MS-CAN) dan General Motors (SW-CAN).
 
-> **OBDLink MX+ dan LX tidak jalan dengan iPhone di Caruspex**, karena memakai Bluetooth klasik. OBDLink CX memakai
-> Bluetooth LE.
+> Di iPhone, versi dari TestFlight bisa memakai **OBDLink MX+**, tetapi belum dicoba dengan yang asli. **OBDLink LX tidak jalan dengan iPhone di Caruspex**, karena memakai Bluetooth klasik. OBDLink CX memakai Bluetooth LE.
 
 ## Yang tidak jalan
 

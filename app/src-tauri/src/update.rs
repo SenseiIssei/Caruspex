@@ -59,6 +59,30 @@ pub(crate) fn official_build() -> bool {
     option_env!("CARUSPEX_OFFICIAL_BUILD").is_some() && !cfg!(target_os = "ios")
 }
 
+/// Android only: the apps that keep what they installed up to date. The APK
+/// from F-Droid is the one of the GitHub release, so only this tells them
+/// apart. A browser or a file manager is not in the list.
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn is_store(installer: &str) -> bool {
+    installer.starts_with("org.fdroid.")
+        || [
+            "com.looker.droidify",
+            "com.machiav3lli.fdroid",
+            "com.android.vending",
+        ]
+        .contains(&installer)
+}
+
+/// A store brings the updates, so the app neither asks about them nor looks
+/// for them. On Android this waits for the main thread, so never call it there.
+pub(crate) fn from_store() -> bool {
+    #[cfg(target_os = "android")]
+    let store = is_store(&crate::android::installer());
+    #[cfg(not(target_os = "android"))]
+    let store = cfg!(target_os = "ios");
+    store
+}
+
 /// What the silent Inno Setup run gets. /CARUSPEXRESTART=1 starts the new
 /// version afterwards (caruspex.iss): /RESTARTAPPLICATIONS only restarts
 /// programs that registered with the Restart Manager, and Caruspex has
@@ -1134,6 +1158,28 @@ mod tests {
                     let _ = PublicKey::decode(&decoded);
                 }
             }
+        }
+    }
+
+    #[test]
+    fn only_stores_count_as_stores() {
+        for store in [
+            "org.fdroid.fdroid",
+            "org.fdroid.basic",
+            "org.fdroid.fdroid.privileged",
+            "com.looker.droidify",
+            "com.machiav3lli.fdroid",
+        ] {
+            assert!(is_store(store), "{store}");
+        }
+        // Unknown, the package installer after a download, a look-alike.
+        for other in [
+            "",
+            "com.google.android.packageinstaller",
+            "com.android.chrome",
+            "org.fdroidx.app",
+        ] {
+            assert!(!is_store(other), "{other}");
         }
     }
 

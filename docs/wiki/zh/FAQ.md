@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # 常见问题
 
 ### Caruspex 要花钱吗？
@@ -7,7 +7,7 @@
 
 ### 我该买哪个适配器？
 
-对大多数人来说，带 FTDI 或 CH340 芯片的 USB ELM327，或者一个 OBDLink。用 iPhone 的话必须是低功耗蓝牙或 WLAN。见[选择适配器](Choosing-an-adapter.md)。
+对大多数人来说，带 FTDI 或 CH340 芯片的 USB ELM327，或者一个 OBDLink。用 iPhone 的话必须是低功耗蓝牙、WLAN 或 OBDLink MX+。见[选择适配器](Choosing-an-adapter.md)。
 
 ### 我的车能用吗？
 

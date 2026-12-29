@@ -1,0 +1,4 @@
+{
+ "c-silence-1": "Questa centralina tace per alcuni secondi dopo ogni richiesta standard: scegli solo valori del costruttore e il valore arriva.",
+ "c-silence-2": "Questa centralina non risponde accanto ai valori standard: prova una volta solo valori del costruttore, alcune tacciono dopo ogni richiesta standard."
+}

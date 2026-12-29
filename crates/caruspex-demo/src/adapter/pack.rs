@@ -49,7 +49,7 @@ impl Impl {
         let ok = if protocol.is_can11() {
             digits.len() == 3 || digits.len() == 6
         } else if protocol.is_can29() {
-            digits.len() == 8
+            digits.len() == 8 || digits.len() == 6
         } else {
             digits.len() == 6
         };
@@ -72,6 +72,10 @@ impl Impl {
             bytes.push((hi * 16 + lo) as u8);
             i += 2;
         }
+        if protocol.is_can29() && bytes.len() == 3 {
+            // The top five bits come from ATCP.
+            bytes.insert(0, self.cp as u8);
+        }
         if protocol.is_can11() && digits.len() == 6 && bytes.len() == 3 {
             let value = ((bytes[1] as u16) << 8) | bytes[2] as u16;
             let value = value & 0x7FF;
@@ -84,6 +88,14 @@ impl Impl {
         self.pack_header = bytes;
         self.pack_header_set = true;
         true
+    }
+
+    /// ATCP: the top five bits of a 29 bit id, also of the one that is set.
+    pub(super) fn set_priority(&mut self, value: i32) {
+        self.cp = value & 0x1F;
+        if let [priority, _, _, _] = self.pack_header.as_mut_slice() {
+            *priority = self.cp as u8;
+        }
     }
 
     fn pack_request_header(&self, protocol: Protocol) -> Vec<u8> {

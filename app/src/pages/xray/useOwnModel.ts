@@ -33,11 +33,16 @@ export function useOwnModel({
   const ownModel = shown ? (sessionModel ?? null) : sessionModel === undefined ? savedModel : sessionModel;
   const [modelState, setModelState] = useState<{ path: string; state: "loading" | "shown" | "error"; error?: string } | null>(null);
   const loadedPath = useRef("");
+  // Counts the changes of the model: a big file may be read to the end after
+  // it was taken out again or another car was picked.
+  const turn = useRef(0);
   useEffect(() => {
     const scene = sceneRef.current;
     // A new scene starts without the model.
     if (!scene || mode !== "3d") loadedPath.current = "";
     if (!scene || mode !== "3d" || !layout) return;
+    if (loadedPath.current !== ownModel?.path) turn.current++;
+    const mine = turn.current;
     if (!ownModel) {
       if (loadedPath.current) scene.clearShell();
       loadedPath.current = "";
@@ -51,10 +56,11 @@ export function useOwnModel({
     loadedPath.current = ownModel.path;
     setModelState({ path: ownModel.path, state: "loading" });
     void readModel(ownModel.path)
-      .then(({ data, files }) => scene.loadShell(data, { turned: ownModel.turned, files }))
+      .then(({ data, files }) => (mine === turn.current ? scene.loadShell(data, { turned: ownModel.turned, files, wanted: () => mine === turn.current }) : null))
       .then(
-        () => setModelState({ path: ownModel.path, state: "shown" }),
+        () => mine === turn.current && setModelState({ path: ownModel.path, state: "shown" }),
         (e: unknown) => {
+          if (mine !== turn.current) return;
           loadedPath.current = "";
           setModelState({ path: ownModel.path, state: "error", error: e instanceof Error ? e.message : String(e) });
         },

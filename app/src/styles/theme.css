@@ -19,7 +19,7 @@
 @font-face { font-family: "Noto Sans Hebrew"; src: url("/fonts/NotoSansHebrew-Bold.ttf") format("truetype"); font-weight: 600 900; font-display: swap; }
 
 :root {
-  /* The bundled fonts cover Latin, Greek and Cyrillic. Other scripts get one
+  /* The bundled Inter covers Western European letters only. All others get one
      fixed system font each (first one present wins), so a word never mixes
      styles; see loadFonts() in Theme.cpp. */
   --script: "Segoe UI", system-ui;
@@ -212,4 +212,10 @@
 :root[lang="zh"], :root[lang="ja"], :root[lang="ko"] {
   --font-sans: var(--script), "Inter", sans-serif;
   --font-display: var(--script), "Plus Jakarta Sans", sans-serif;
+}
+/* Inter lacks letters of Polish, Czech and Turkish: the whole text in the
+   system font, not single letters in a word. */
+:root[lang="pl"], :root[lang="cs"], :root[lang="tr"] {
+  --font-sans: var(--script), sans-serif;
+  --font-display: var(--script), sans-serif;
 }

@@ -1,4 +1,4 @@
-<!-- en: 1a3ec0ab -->
+<!-- en: de5d4a3d -->
 # Sorun giderme
 
 Önce [demo aracı](Demo-car.md) deneyin. O çalışıyorsa Caruspex'te sorun yoktur, sorun bilgisayar ile araç arasındadır.
@@ -25,9 +25,11 @@
 
 - Bluetooth LE adaptörleri sistemde eşleştirilmez, yalnızca Caruspex içinde aranır. OBDLink CX ve
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) bağlanırken eşleştirme ister.
+- Adaptör bağlanıyor ama yanıt vermiyor: diğer OBD uygulamalarını kapatın. Android'de eşleştirmeyi kaldırın, adaptörü yeniden
+  takın ve bir kez daha eşleştirin.
 - Klasik adaptörler önce sistemde eşleştirilir, PIN genellikle `1234` veya `0000` olur.
 - Bir adaptör yalnızca tek bir cihazla konuşur. Onu daha önce kullanan telefonda Bluetooth'u kapatın.
-- iPhone: klasik Bluetooth, dolayısıyla OBDLink MX+ ve LX de çalışamaz, bkz.
+- iPhone: OBDLink MX+ adaptörünü önce iPhone ayarlarında eşleştirin, TestFlight sürümü gerekir. OBDLink LX gibi klasik Bluetooth kullanan diğer adaptörler çalışamaz, bkz.
   [Telefonlar ve tabletler](Phones-and-tablets.md#iphone-and-ipad).
 
 ### Wi-Fi

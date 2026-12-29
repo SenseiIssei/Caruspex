@@ -11,7 +11,7 @@ import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, Select, Value } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
-import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -147,6 +147,12 @@ export default function EvPage() {
     if (name !== "ev-run") return;
     navigate("ev");
     if (connectedRef.current) readNow();
+  });
+
+  useNewConnection(() => {
+    setValues(new Map());
+    setCells(new Map());
+    setRefreshed(false);
   });
 
   useBackendEvent("live_values", ({ rows }) => {

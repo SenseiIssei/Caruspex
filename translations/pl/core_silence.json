@@ -1,0 +1,4 @@
+{
+ "c-silence-1": "Ten sterownik milczy przez kilka sekund po każdym zapytaniu standardowym: wybierz tylko wartości producenta, wtedy wartość się pojawi.",
+ "c-silence-2": "Ten sterownik nie odpowiada obok wartości standardowych: wybierz raz tylko wartości producenta, niektóre milczą po każdym zapytaniu standardowym."
+}

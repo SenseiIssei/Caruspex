@@ -23,11 +23,12 @@ use caruspex_net::can_signals::{
 };
 use caruspex_protocols::Obd2;
 use caruspex_record::{
-    CustomPid, CustomPidReader, EquationState, PACK_KEY_BASE, TorqueEquation, USER_KEY_BASE,
-    UnitAnswer, built_in_packs, built_in_pid, car_packs_for, is_custom_key, listen_pack_cars,
-    listen_packs_for, odometer_values, pack_category, pack_listens, pack_names, pack_names_cars,
-    pack_pids, pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv,
-    read_custom, values_by_unit, write_torque_csv,
+    AddressBytes, CustomPid, CustomPidReader, EquationState, PACK_KEY_BASE, Sources,
+    TorqueEquation, USER_KEY_BASE, UnitAnswer, ambiguities, built_in_packs, built_in_pid,
+    car_packs_for, equation_sources, is_custom_key, listen_pack_cars, listen_packs_for,
+    odometer_values, pack_category, pack_listens, pack_names, pack_names_cars, pack_pids,
+    pack_title, pack_values_en, packs_for_model, parse_request_hex, parse_torque_csv, read_custom,
+    values_by_unit, write_torque_csv,
 };
 
 use common::{
@@ -3245,6 +3246,24 @@ fn interp_takes_points_in_any_order_and_falling_values() {
     assert_eq!(interp(inverted, &[255], &none), Ok(Some(0.0)));
 }
 
+/// A root of a negative number is no number. Looked up in a table it ended
+/// the whole program.
+#[test]
+fn interp_refuses_an_input_that_is_no_number() {
+    let _lang = german();
+    for curve in [
+        "INTERP((0-A)^0.5:0=0:1=1)",
+        "INTERP((0-A)^0.5:0=0:B=1)",
+        "INTERP((0-A)^0.5:'fuel_level')",
+    ] {
+        let equation = TorqueEquation::new(curve);
+        assert!(equation.ok(), "{curve}: {}", equation.error());
+        let value =
+            equation.value_with_tables(&[4, 9], &NoOtherValues, None, 0, 0.0, &interp_tables());
+        assert!(value.is_err(), "{curve}: {value:?}");
+    }
+}
+
 #[test]
 fn interp_works_with_signed_and_fractional_values() {
     let _lang = german();
@@ -3395,4 +3414,146 @@ fn interp_named_tables_reach_the_reader() {
             + (x - points[1][0]) * (points[2][1] - points[1][1]) / (points[2][0] - points[1][0])
     };
     assert!(approx(with.value, want), "{} {want}", with.value);
+}
+
+/// Two odometers at the same address, and formulas by address and by name.
+const TWO_ODOMETERS: &str = "Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header\n\
+    Cluster odometer,Cluster,221011,A,0,255,km,720\n\
+    ABS odometer,ABS odo,221011,A,0,255,km,760\n\
+    By address,BA,,[221011],0,255,km,\n\
+    By name,BN,,val{ABS odo},0,255,km,\n";
+
+fn odometer_car() -> ScriptCar {
+    let car = ScriptCar::new();
+    car.set_frames("720|221011", &["7280462101164"]); // 100
+    car.set_frames("760|221011", &["7680462101132"]); // 50
+    car
+}
+
+#[test]
+fn a_reference_does_not_depend_on_the_order_of_the_round() {
+    let _lang = language(Language::English);
+    let (pids, _) = parse_torque_csv(TWO_ODOMETERS, USER_KEY_BASE);
+    for round in [[0, 1, 2, 3], [1, 0, 2, 3], [3, 2, 1, 0]] {
+        let round: Vec<CustomPid> = round.iter().map(|&i| pids[i].clone()).collect();
+        let mut car = odometer_car();
+        let readings = CustomPidReader::new(&mut car.elm).read_all(&round);
+        let value = |name: &str| {
+            let i = round.iter().position(|p| p.name == name).unwrap();
+            assert!(readings[i].ok, "{name}: {}", readings[i].error);
+            readings[i].value.value
+        };
+        assert_eq!((value("By address"), value("By name")), (100.0, 50.0));
+    }
+}
+
+#[test]
+fn what_the_saved_list_means_is_not_replaced_by_another_value() {
+    let _lang = language(Language::English);
+    let (pids, _) = parse_torque_csv(TWO_ODOMETERS, USER_KEY_BASE);
+    let mut sources = Sources::default();
+    assert_eq!(sources.of(&pids[2].equation, &pids), [&pids[0]]);
+    let mut car = odometer_car();
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    reader.set_sources(sources);
+    // The cluster is not in this round.
+    let readings = reader.read_all(&pids[1..3]);
+    assert!(readings[0].ok);
+    assert!(!readings[1].ok, "{}", readings[1].value.value);
+}
+
+#[test]
+fn built_in_values_are_found_by_their_english_names_in_every_language() {
+    let formula = |name: &str| CustomPid {
+        name: "Mine".into(),
+        key: USER_KEY_BASE,
+        equation: format!("val{{{name}}}"),
+        ..CustomPid::default()
+    };
+    let german = {
+        let _lang = language(Language::German);
+        pack_pids("caruspex-demo")
+    };
+    let named = pack_values_en("caruspex-demo");
+    for lang in [Language::German, Language::French] {
+        let _lang = language(lang);
+        let pack = pack_pids("caruspex-demo");
+        for v in &named {
+            for name in [&v.name_en, &v.short_en] {
+                let equation = formula(name).equation;
+                let found = equation_sources(&equation, &pack);
+                assert_eq!(found.len(), 1, "{lang:?} {name}");
+                assert_eq!(found[0].key, v.pid.key, "{lang:?} {name}");
+            }
+        }
+    }
+    // The translated names work as well while that language is active.
+    let _lang = language(Language::German);
+    let equation = formula(&german[1].name).equation;
+    assert_eq!(equation_sources(&equation, &german)[0].key, german[1].key);
+}
+
+#[test]
+fn only_different_values_make_a_reference_unclear() {
+    let _lang = language(Language::English);
+    let (pids, _) = parse_torque_csv(TWO_ODOMETERS, USER_KEY_BASE);
+    let found = ambiguities(&pids[2].equation, &pids);
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].reference, "[221011]");
+    assert_eq!((found[0].used, &found[0].others), (0, &vec![1]));
+    assert!(ambiguities(&pids[3].equation, &pids).is_empty());
+    assert!(ambiguities("'[221011]'", &pids).is_empty());
+
+    let first = CustomPid {
+        name: "Oil".into(),
+        request: "221001".into(),
+        header: "7E0".into(),
+        equation: "A".into(),
+        unit: "%".into(),
+        key: USER_KEY_BASE,
+        ..CustomPid::default()
+    };
+    let unclear = |change: &dyn Fn(&mut CustomPid)| {
+        let mut second = first.clone();
+        second.name = "Other".into();
+        second.key += 1;
+        change(&mut second);
+        !ambiguities("[221001]", &[first.clone(), second]).is_empty()
+    };
+    // The same value under another name, with another range or source.
+    assert!(!unclear(&|_| {}));
+    assert!(!unclear(&|p| p.response = "7E8".into()));
+    assert!(!unclear(&|p| p.header = "7e0".into()));
+    assert!(!unclear(&|p| p.request = "0221001".into()));
+    assert!(!unclear(&|p| p.equation = " A ".into()));
+    assert!(!unclear(&|p| {
+        p.max_value = 9.0;
+        p.source = "a list".into();
+    }));
+    assert!(unclear(&|p| p.response = "7E9".into()));
+    assert!(unclear(&|p| p.header = "7E1".into()));
+    assert!(unclear(&|p| p.header = String::new()));
+    assert!(unclear(&|p| p.equation = "B".into()));
+    assert!(unclear(&|p| p.unit = "V".into()));
+    assert!(unclear(&|p| p.session = 3));
+    assert!(unclear(&|p| p.no_value.from_above = Some(99.0)));
+    assert!(unclear(&|p| p.address_bytes = Some(AddressBytes {
+        target: 0x12,
+        tester: 0xF1
+    })));
+
+    // A full name always wins over a short one, so that is clear. Two of the
+    // same kind are not.
+    let named = |name: &str, short: &str, equation: &str, key: i32| CustomPid {
+        name: name.into(),
+        short_name: short.into(),
+        equation: equation.into(),
+        key: USER_KEY_BASE + key,
+        ..first.clone()
+    };
+    let list = [named("Water", "Oil", "B", 0), named("Oil", "O", "A", 1)];
+    assert_eq!(equation_sources("val{Oil}", &list)[0].name, "Oil");
+    assert!(ambiguities("val{Oil}", &list).is_empty());
+    let list = [named("Oil ", "a", "B", 0), named("oil", "b", "A", 1)];
+    assert_eq!(ambiguities("val{Oil}", &list)[0].reference, "val{Oil}");
 }

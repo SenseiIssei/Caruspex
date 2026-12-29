@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "Nebyl rozpoznán žádný adaptér OBD. Jiná zařízení Bluetooth v okolí: %1. Je adaptér zapojený v autě a zapalování zapnuté?",
- "c-bt-unknown-2": "Na iPhonu a iPadu potřebuje Caruspex adaptér s Bluetooth LE (bez párování) nebo Wi-Fi. Pokud je ten váš vidět jen v nastavení v části Bluetooth, používá klasické Bluetooth. To Apple dovoluje jen aplikacím, které přihlásí výrobce adaptéru. Například TOPDON CarPal proto funguje jen s aplikací od TOPDON.",
+ "c-bt-unknown-2": "Na iPhonu a iPadu potřebuje Caruspex adaptér s Bluetooth LE (bez párování) nebo Wi-Fi. Pokud je ten váš vidět jen v nastavení v části Bluetooth, používá klasické Bluetooth. To Apple dovoluje jen aplikacím, které přihlásí výrobce adaptéru. Například TOPDON CarPal proto funguje jen s aplikací od TOPDON. OBDLink MX+ funguje s verzí z TestFlightu, pokud je spárovaný v nastavení.",
  "c-bt-unknown-3": "Jiná zařízení Bluetooth v okolí: %1. Caruspex žádné z nich nezná jako adaptér OBD."
 }

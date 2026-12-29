@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Live-Werte
 
 ## Die Seite
@@ -14,6 +14,18 @@ also nur, was dein Auto anbietet.
 - **Letzte Minuten speichern** hebt bis zu zehn Minuten im Nachhinein auf, auch wenn keine Aufzeichnung lief.
 - **Aufzeichnung speichern** speichert die Werte, **Werteliste speichern** speichert, welche Werte das Auto anbietet.
 - Je weniger Werte gleichzeitig, desto schneller kommen sie. Autos an der K-Leitung sind von Haus aus langsam.
+
+## Alle Werte
+
+**Alle Werte** zeigt alles, was dein Auto liefert, mit Name, Zahl und Einheit, im Vollbild. Der Knopf ist auf der Startseite, auch
+im Einsteigermodus. Du musst vorher nichts auswählen.
+
+- Gefragt wird nur nach den Werten, die gerade zu sehen sind. Wenn du scrollst, wandert das mit.
+- Ein Wert, den das Auto dreimal hintereinander nicht liefert, verschwindet. Die letzte Zeile sagt, wie viele ausgeblendet sind,
+  und **Noch einmal fragen** holt sie zurück.
+
+Manche älteren Autos sagen, dass sie keine Werte haben, und senden doch ein paar. Caruspex fragt dann von selbst nach den
+üblichen. An einem echten Auto ist dieser Weg noch nicht ausprobiert.
 
 ## Werte des Herstellers
 
@@ -55,7 +67,7 @@ liegt.
 |---|---|
 | Bordcomputer | Strecke, Verbrauch, Kosten und Fahrstil; die Fahrt wird in der Garage aufbewahrt |
 | Leistung | Zeiten für 0 bis 100 km/h, 80 bis 120 km/h, 0 bis 60 mph, die Viertelmeile und das Bremsen, nur auf abgesperrten Strecken |
-| Fahrten vergleichen | zeigt eine gespeicherte Fahrt mit ihren kleinsten und größten Werten oder legt zwei übereinander, zum Beispiel vor und nach einer Reparatur |
+| Fahrten vergleichen | zeigt eine gespeicherte Fahrt mit ihren kleinsten und größten Werten oder legt zwei übereinander, zum Beispiel vor und nach einer Reparatur. In einer einzelnen Fahrt kannst du einem Moment mit **Stelle markieren** einen Namen geben, zu ihm zurückspringen und die Werte darum herum als Datei speichern |
 | Statistik | Minimum, Durchschnitt und Maximum der laufenden Messung |
 
 Ein Verbrauch, den das Auto nicht selbst meldet, wird aus der Luftmasse berechnet und ist nur eine Schätzung.

@@ -1,4 +1,4 @@
-<!-- en: 9c1c769c -->
+<!-- en: a5026384 -->
 # Primeira conexão
 
 Você precisa do carro, de um [adaptador](Choosing-an-adapter.md) e de uns cinco minutos. Sem carro por perto? Use o
@@ -32,13 +32,16 @@ pode ser aberto de novo pelas configurações e pela página Conectar.
 | Interface CAN com Wi-Fi | Entre na rede dela, escolha **Interface CAN por Wi-Fi** e confira o endereço. A maioria usa `192.168.4.1:23`. |
 | Cabo KKL | Tem páginas próprias no modo Profissional, veja [Carros VW e BMW antigos](Older-VW-and-BMW-cars.md). |
 
+Se o Caruspex não conhece o nome de um dispositivo Bluetooth, ele pergunta se é o seu adaptador OBD. Diga que sim só se for o que está
+na tomada. Lâmpadas e impressoras por perto também podem aparecer na lista.
+
 ## O que acontece depois de conectar
 
 O Caruspex lê o VIN e diz qual carro é. Quando vários modelos se encaixam, ele pergunta. O carro ganha sua entrada na
 [garagem](Garage-and-backup.md), também [sem VIN](Garage-and-backup.md#cars-without-a-vin), e o Caruspex lembra o adaptador, a porta e o protocolo, então da próxima vez é mais rápido.
 
 Depois aperte **Ler tudo** na página inicial. Ele lê o carro, as falhas e cada central, uma por vez. Só lê, não muda nada.
-No final você pode criar um relatório de teste, que deixa de fora o VIN e a placa.
+Se uma etapa não recebe resposta, depois de um tempo ele passa para a próxima. No final você pode criar um relatório de teste, que deixa de fora o VIN e a placa.
 
 ## Bons próximos passos
 

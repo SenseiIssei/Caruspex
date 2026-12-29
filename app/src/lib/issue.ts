@@ -3,6 +3,7 @@
 // over only title and body (issue 485 arrived without a word), so there a
 // test report goes into the body, under the headings of the form.
 import { call } from "../api";
+import { copyText } from "./clipboard";
 import { isMobileApp } from "./platform";
 
 export const ISSUE_PAGE = "https://github.com/SenseiIssei/Caruspex/issues/new";
@@ -63,13 +64,8 @@ export function testReportUrl(title: string, fields: FormFields, details: string
 // Opens the page. On a phone the text is copied first, in case it gets lost
 // on the way; PasteNote says so. Not when the caller copied something better.
 export async function openIssue(url: string, copied = false): Promise<void> {
-  if (isMobileApp && !copied) {
-    try {
-      await navigator.clipboard.writeText(new URL(url).searchParams.get("body") ?? "");
-    } catch {
-      // The page has the text as well.
-    }
-  }
+  // If that fails, the page has the text as well.
+  if (isMobileApp && !copied) await copyText(new URL(url).searchParams.get("body") ?? "");
   await call("open_url", { url });
 }
 

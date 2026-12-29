@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # Preguntas frecuentes
 
 ### ¿Caruspex cuesta algo?
@@ -7,7 +7,7 @@ No. Es software libre bajo la licencia MIT, sin anuncios, sin cuentas y sin extr
 
 ### ¿Qué adaptador compro?
 
-Para la mayoría, un ELM327 USB con chip FTDI o CH340, o un OBDLink. Para un iPhone tiene que ser Bluetooth LE o Wi-Fi. Consulta
+Para la mayoría, un ELM327 USB con chip FTDI o CH340, o un OBDLink. Para un iPhone tiene que ser Bluetooth LE, Wi-Fi o el OBDLink MX+. Consulta
 [Elegir un adaptador](Choosing-an-adapter.md).
 
 ### ¿Funciona con mi coche?

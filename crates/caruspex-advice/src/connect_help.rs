@@ -567,8 +567,8 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     l("Kopplung", "Pairing"),
                     if f.device_found == Some(false) && f.iphone {
                         l(
-                            "Auf iPhone und iPad braucht Caruspex einen Adapter mit Bluetooth LE (ohne Kopplung) oder WLAN. Steht deiner nur in den Einstellungen unter Bluetooth, nutzt er klassisches Bluetooth. Das erlaubt Apple nur Apps, die der Hersteller des Adapters anmeldet. Der TOPDON CarPal zum Beispiel geht deshalb nur mit der App von TOPDON.",
-                            "On iPhone and iPad Caruspex needs an adapter with Bluetooth LE (no pairing) or Wi-Fi. If yours only shows up in the settings under Bluetooth, it uses classic Bluetooth. Apple allows that only to apps the maker of the adapter registers. The TOPDON CarPal, for example, therefore only works with TOPDON's own app.",
+                            "Auf iPhone und iPad braucht Caruspex einen Adapter mit Bluetooth LE (ohne Kopplung) oder WLAN. Steht deiner nur in den Einstellungen unter Bluetooth, nutzt er klassisches Bluetooth. Das erlaubt Apple nur Apps, die der Hersteller des Adapters anmeldet. Der TOPDON CarPal zum Beispiel geht deshalb nur mit der App von TOPDON. Der OBDLink MX+ geht mit der Version aus TestFlight, wenn er in den Einstellungen gekoppelt ist.",
+                            "On iPhone and iPad Caruspex needs an adapter with Bluetooth LE (no pairing) or Wi-Fi. If yours only shows up in the settings under Bluetooth, it uses classic Bluetooth. Apple allows that only to apps the maker of the adapter registers. The TOPDON CarPal, for example, therefore only works with TOPDON's own app. The OBDLink MX+ works with the version from TestFlight once it is paired in the settings.",
                         )
                     } else if f.device_found == Some(false) {
                         l(

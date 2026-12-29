@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # よくある質問
 
 ### Caruspex はお金がかかりますか？
@@ -7,7 +7,7 @@
 
 ### どのアダプターを買えばいいですか？
 
-ほとんどの人には、FTDI か CH340 チップの USB 接続 ELM327、または OBDLink がおすすめです。iPhone の場合は Bluetooth LE か Wi-Fi でなければなりません。[アダプターの選び方](Choosing-an-adapter.md)を参照してください。
+ほとんどの人には、FTDI か CH340 チップの USB 接続 ELM327、または OBDLink がおすすめです。iPhone の場合は Bluetooth LE、Wi-Fi、または OBDLink MX+ でなければなりません。[アダプターの選び方](Choosing-an-adapter.md)を参照してください。
 
 ### 自分の車で使えますか？
 

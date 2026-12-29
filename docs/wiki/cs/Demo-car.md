@@ -1,4 +1,4 @@
-<!-- en: 78ec6ef8 -->
+<!-- en: b8d2f80e -->
 # Demo auto
 
 Demo auto je součástí Caruspexu. Je to simulovaný adaptér se simulovaným autem za ním, takže si můžete vyzkoušet
@@ -29,3 +29,53 @@ Auto je vymyšlené. Jeho závady a hodnoty nevypovídají nic o žádném skute
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | po této době vytáhne kabel, abyste viděli, jak vypadá ztracené spojení |
 
 Stejným způsobem lze přehrát i skutečnou relaci, viz [záznamy](Reports-and-recordings.md#recordings).
+
+## Balíčky vozidel
+
+Místo vestavěného auta může ukázka načíst balíček vozidla. Je to soubor JSON, který popisuje auto: protokol, řídicí jednotky,
+hodnoty, VIN a závady. Je určený pro lidi, kteří Caruspex testují nebo na něm staví.
+
+Na stránce **Připojit** vyberte ukázkové auto a pak balíček v seznamu pod ním. Pole **Počáteční hodnota** přijímá číslo nebo `random`.
+Stejná počáteční hodnota průběh zopakuje.
+
+| Vestavěný balíček | Co to je |
+|---|---|
+| `j1850-pwm-no-vin` | J1850 PWM, bez VIN, hladina paliva jen z vlastního dotazu výrobce |
+| `j1850-vpw` | J1850 VPW s VIN a hladinou paliva |
+| `iso9141-no-vin` | ISO 9141-2, bez VIN, jen pár hodnot |
+| `can29-two-units` | CAN s 29 bity, na stejný dotaz odpovídají dvě jednotky |
+| `kwp-fast` | KWP2000 s fast init |
+| `multi-ecu-legacy` | J1850 VPW, odpovědi dvou jednotek kolidují |
+| `refuel-and-disconnect` | v pevně daný čas se natankuje nádrž a přeruší spojení |
+| `intermittent-faults` | závady a ticho, které přicházejí náhodně |
+
+### Spuštění balíčku bez té stránky
+
+| Příkazový řádek | Aplikace | Co dělá |
+|---|---|---|
+| `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | načte vestavěný balíček nebo soubor |
+| `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | nastaví počáteční hodnotu |
+| `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | opraví drobné chyby v balíčku a vypíše je |
+
+### Balíček z vlastní nahrávky
+
+`caruspex_cli pack-from-recording <recording> -o <pack.json>` udělá z [nahrávky](Reports-and-recordings.md#recordings)
+balíček, který odpovídá jako nahrané auto.
+
+- VIN, sériová čísla, kódy dílen a adresy se nahradí vymyšlenými. S `--include-vin` zůstanou.
+- Souhrn ukazuje každou nahrazenou hodnotu vedle originálu. Nechte si ho pro sebe.
+- Existující soubor se nahradí jen s `--force`. Nahrávka se nikdy nemění.
+
+### Psaní balíčku
+
+- **Hodnoty** mohou být pevné, řídit se vestavěnou jízdou nebo tvořit rampu, křivku, schody, posloupnost či šum. `sequence` se
+  posune dál při každém čtení; s `repeat` false zůstane na poslední hodnotě.
+- **Události** přicházejí v pevně daný čas (`at_s`), po určitém počtu dotazů (`at_request`) nebo náhodně (`chance_per_request`,
+  `rate_per_minute`, omezené pomocí `cooldown_s`, `max_times`, `after_s` a `before_s`). Přeruší spojení, umlčí jednotku nebo
+  změní její závady.
+- **Kolize**: `collision` způsobí, že odpověď dorazí jako `data_error`, `garbled` nebo `duplicate`.
+- **Po přerušení** způsobeném událostí pokračuje opětovné připojení ve stejném průběhu. Když se odpojíte sami nebo vyberete jiný
+  balíček či počáteční hodnotu, začne se znovu.
+- **Opakování průběhu**: události řízené časem mohou na pomalejším počítači zasáhnout jiný dotaz.
+- **Omezení**: soubor má nejvýše 1 MB. Neznámá pole, hodnoty, které na sebe odkazují v kruhu, a řetězce delší než 16 hodnot se
+  odmítnou. Každá chyba je uvedena i s místem, například `signals.fuel.then[1].clamp`.

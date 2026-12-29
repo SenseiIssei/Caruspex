@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "לא זוהה מתאם OBD. מכשירי Bluetooth אחרים בקרבת מקום: %1. האם המתאם מחובר לרכב וההצתה פועלת?",
- "c-bt-unknown-2": "ב-iPhone וב-iPad נדרש ל-Caruspex מתאם עם Bluetooth LE (ללא צימוד) או Wi-Fi. אם המתאם שלך מופיע רק בהגדרות תחת Bluetooth, הוא משתמש ב-Bluetooth קלאסי. Apple מתירה זאת רק לאפליקציות שיצרן המתאם רושם. לכן TOPDON CarPal, למשל, פועל רק עם האפליקציה של TOPDON.",
+ "c-bt-unknown-2": "ב-iPhone וב-iPad נדרש ל-Caruspex מתאם עם Bluetooth LE (ללא צימוד) או Wi-Fi. אם המתאם שלך מופיע רק בהגדרות תחת Bluetooth, הוא משתמש ב-Bluetooth קלאסי. Apple מתירה זאת רק לאפליקציות שיצרן המתאם רושם. לכן TOPDON CarPal, למשל, פועל רק עם האפליקציה של TOPDON. ה-OBDLink MX+ פועל עם הגרסה מ-TestFlight אם הוא מצומד בהגדרות.",
  "c-bt-unknown-3": "מכשירי Bluetooth אחרים בקרבת מקום: %1. Caruspex אינו מזהה אף אחד מהם כמתאם OBD."
 }

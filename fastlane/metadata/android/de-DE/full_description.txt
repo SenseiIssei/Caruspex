@@ -1,0 +1,25 @@
+Adapter in die Diagnosebuchse stecken, Zündung an, und Caruspex zeigt, was das Auto meldet: Fehlercodes mit Erklärung, ob du weiterfahren darfst, und die Werte des Motors, während er läuft.
+
+<b>Was es kann</b>
+<ul>
+<li>Fehlercodes lesen, erklären und sagen, wie eilig es ist. Gelöscht wird nur nach Rückfrage.</li>
+<li>Messwerte als Zahlen und Diagramme, mit Aufzeichnung</li>
+<li>Fahrmodus mit großen Zahlen, gesprochenen Warnungen und gespiegelter Anzeige für die Frontscheibe</li>
+<li>Gesundheitscheck, Prüfung für Gebrauchtwagen und Batterietest</li>
+<li>Röntgenansicht: ein 3D-Auto, das zeigt, wo ein Fehler sitzt</li>
+<li>Garage für mehrere Autos, mit Berichten zum Speichern und Teilen</li>
+</ul>
+
+<b>Was du brauchst</b>
+<ul>
+<li>Ein Auto mit OBD2-Buchse: Benziner ab etwa 2001, Diesel ab etwa 2004, in den USA ab 1996</li>
+<li>Einen ELM327- oder OBDLink-Adapter mit Bluetooth, Bluetooth LE oder WLAN, oder einen USB-Adapter an einem OTG-Kabel</li>
+<li>Für ältere VW, Audi, Seat und Skoda ein KKL-Kabel an einem OTG-Kabel, nur zum Lesen</li>
+</ul>
+Noch kein Adapter? Das Demo-Auto in der App zeigt alles auch ohne.
+
+<b>Kostenlos und ohne Konto</b>
+Keine Werbung, kein Tracking, kein Konto. Deine Daten bleiben auf dem Telefon. Das Internet wird nur für das benutzt, was du selbst startest. 19 Sprachen, alle offline.
+
+<b>Gut zu wissen</b>
+Bisher wurden erst wenige echte Autos ausprobiert. Wenn etwas mit deinem nicht klappt, melde es bitte, auch wenn einfach alles geht. Die App nicht während der Fahrt bedienen.

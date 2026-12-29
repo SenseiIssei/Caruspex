@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Relatórios e gravações
 
 ## Relatório de diagnóstico
@@ -31,6 +31,14 @@ Uma gravação contém cada comando e cada resposta de uma sessão. Ela ajuda a 
 | os últimos dígitos do VIN, porta e endereço do adaptador, a hora do dia, números de série e códigos de oficina | pedidos e respostas, tipo de adaptador, protocolo, data |
 
 Uma gravação pode ser reproduzida na página **Conectar** ou com `--replay <file>`, no app e na linha de comando.
+
+## O log
+
+O log mostra o que o Caruspex e o carro dizem um ao outro. O VIN, os números de série e os endereços ficam escondidos ali, então uma
+captura de tela não os entrega. **Copiar** leva o texto inteiro, por exemplo para uma pergunta no GitHub, e deixa de fora
+o nome do adaptador também. Do VIN ficam no máximo o fabricante, o modelo e o ano.
+
+Um arquivo de log, que você pode ligar nas [configurações](Settings.md), guarda tudo. Não o publique.
 
 ## Valores em CSV
 

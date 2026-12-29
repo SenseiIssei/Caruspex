@@ -517,7 +517,7 @@ export const sessionHandlers: PartialHandlers = {
   bruteforce_clear: async ({ attempts }) => {
     if (!link.connected) {
       emit("clear_progress", { line: t(W, "Nicht verbunden.") });
-      emit("clear_finished", { everythingGone: false, remaining: 0 });
+      emit("clear_finished", { everythingGone: false, remaining: null });
       return;
     }
     await busy(async () => {
@@ -530,11 +530,11 @@ export const sessionHandlers: PartialHandlers = {
         // memory is never fully empty right after clearing.
         const remaining = faultRows().length;
         if (remaining === 0) {
-          emit("clear_progress", { line: t(W, " Speicher ist leer.") });
+          emit("clear_progress", { line: t(W, "   Speicher ist leer.") });
           emit("clear_finished", { everythingGone: true, remaining: 0 });
           return;
         }
-        emit("clear_progress", { line: t(W, " noch %1 Einträge", remaining) });
+        emit("clear_progress", { line: t(W, "   noch %1 Einträge", remaining) });
         if (attempt === attempts) {
           emit("clear_finished", { everythingGone: false, remaining });
         }

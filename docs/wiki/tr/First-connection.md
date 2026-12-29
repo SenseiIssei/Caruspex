@@ -1,4 +1,4 @@
-<!-- en: 9c1c769c -->
+<!-- en: a5026384 -->
 # İlk bağlantı
 
 Araca, bir [adaptöre](Choosing-an-adapter.md) ve yaklaşık beş dakikaya ihtiyacınız var. Yakında araç yok mu?
@@ -33,6 +33,9 @@ yeniden açılabilir.
 | Wi-Fi'li CAN arayüzü | Ağına bağlanın, **Wi-Fi üzerinden CAN arayüzü** seçin ve adresi kontrol edin. Çoğu `192.168.4.1:23` kullanır. |
 | KKL kablosu | Profesyonel modda kendi sayfaları vardır, bkz. [Eski VW ve BMW araçlar](Older-VW-and-BMW-cars.md). |
 
+Caruspex bir Bluetooth cihazının adını tanımıyorsa, bunun sizin OBD adaptörünüz olup olmadığını sorar. Yalnızca sokete takılı
+olan oysa evet deyin. Listede yakındaki lambalar ve yazıcılar da bulunabilir.
+
 ## Bağlandıktan sonra ne olur
 
 Caruspex VIN'i okur ve bunun hangi araç olduğunu söyler. Birden fazla model uyuyorsa sorar. Araç
@@ -40,7 +43,7 @@ Caruspex VIN'i okur ve bunun hangi araç olduğunu söyler. Birden fazla model u
 adaptörü, portu ve protokolü hatırlar, böylece bir dahaki sefer daha hızlı olur.
 
 Sonra ana sayfada **Her şeyi oku** düğmesine basın. Aracı, arızalarını ve tüm kontrol ünitelerini sırayla okur. Yalnızca
-okur, hiçbir şeyi değiştirmez. Sonunda bir test raporu oluşturabilirsiniz; raporda VIN ve plaka yer almaz.
+okur, hiçbir şeyi değiştirmez. Bir adım yanıt alamazsa bir süre sonra sıradakine geçer. Sonunda bir test raporu oluşturabilirsiniz; raporda VIN ve plaka yer almaz.
 
 ## İyi sonraki adımlar
 

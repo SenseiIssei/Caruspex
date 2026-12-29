@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "未识别到 OBD 适配器。附近的其他蓝牙设备：%1。适配器是否已插入车辆，点火开关是否已打开？",
- "c-bt-unknown-2": "在 iPhone 和 iPad 上，Caruspex 需要支持低功耗蓝牙（无需配对）或 Wi-Fi 的适配器。如果您的适配器只出现在系统设置的蓝牙页面中，说明它使用经典蓝牙。Apple 只允许由适配器制造商登记的应用使用经典蓝牙。因此，例如 TOPDON CarPal 只能配合 TOPDON 自己的应用使用。",
+ "c-bt-unknown-2": "在 iPhone 和 iPad 上，Caruspex 需要支持低功耗蓝牙（无需配对）或 Wi-Fi 的适配器。如果您的适配器只出现在系统设置的蓝牙页面中，说明它使用经典蓝牙。Apple 只允许由适配器制造商登记的应用使用经典蓝牙。因此，例如 TOPDON CarPal 只能配合 TOPDON 自己的应用使用。OBDLink MX+ 在系统设置中配对后，可以配合 TestFlight 版本使用。",
  "c-bt-unknown-3": "附近的其他蓝牙设备：%1。Caruspex 未将其中任何一个识别为 OBD 适配器。"
 }

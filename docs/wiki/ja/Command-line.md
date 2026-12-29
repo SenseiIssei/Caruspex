@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # コマンドライン
 
 `caruspex_cli` は、アプリがウィンドウでできることをウィンドウなしで行います。スクリプトやサーバー、ターミナル派の人向けです。Windows インストーラーに同梱され、Windows、Linux、macOS 向けの単体アーカイブもあります。
@@ -44,6 +44,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# 記録をデモ用の車にする
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# 問題報告、またはそれを含む issue の本文
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # トラック
 caruspex_cli j1939 --port COM5
 ```
@@ -61,6 +69,7 @@ caruspex_cli j1939 --port COM5
 - `clear` と `j1939 --clear` は、**確認せずに** 故障メモリーを消去します。コマンドそのものが決定だからです。先に[消去で何が起こるか](Faults-and-what-to-do.md#clearing-faults)を読んでください。ほかのコマンドは読み取りだけです。`mcp` では、消去は事前に許可しておく必要があります。
 - `caruspex_cli mcp` は [AI プログラム](AI-programs.md)向けです。ターミナルでは待つだけです。
 - `status` と `misfires` が読み取れなかった場合、`ecus --json` はそれらに `null` と理由を返します。
+- `-v` は VIN、シリアル番号、アドレスを隠すので、出力された行はそのまま投稿できます。`--include-vin` を付けるとすべて表示します。
 - `log` は既存のファイルを上書きしません。
 - `--json` や CSV を標準出力に出す場合、`-v` の行はエラー出力に流れます。
 - `--did` には `--ids` が、`--groups` には `--address` が必要です。
@@ -72,7 +81,7 @@ caruspex_cli j1939 --port COM5
 | 0 | すべて成功 |
 | 1 | コマンドかオプションが誤っている、または `log` のファイルがすでにある |
 | 2 | ポートまたは接続を開けなかった |
-| 3 | アダプターまたはコントロールユニットが応答しない |
+| 3 | アダプターまたはコントロールユニットが応答しないか、スキャンで問い合わせできなかったユニットがある |
 | 4 | 車がこの問い合わせに答えなかった |
 | 5 | 接続が切れて `log` が終了した、またはレポートを書けなかった |
 

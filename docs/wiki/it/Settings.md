@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Impostazioni
 
 Tutto si applica subito, tranne lingua e aspetto, che cambiano al prossimo avvio.
@@ -44,7 +44,7 @@ Caruspex. È spento finché non lo accendi. Che cosa significa è spiegato in [P
 
 ## I tuoi dati
 
-- **Registro**: il registro si può anche scrivere in un file. Può contenere il VIN.
+- **Registro**: il registro si può anche scrivere in un file. A differenza della finestra, il file non nasconde nulla e può contenere il VIN completo.
 - **Apri la cartella di salvataggio** mostra la cartella con tutto quello che Caruspex ha salvato.
 - **Elimina tutti i dati** cancella garage, impostazioni e rapporti su questo dispositivo. Non si può annullare. Nell'auto non
   cambia nulla. I file che hai salvato tu restano.

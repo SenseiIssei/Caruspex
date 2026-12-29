@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Valori in tempo reale
 
 ## La pagina
@@ -14,6 +14,18 @@ valori ha, così vedi solo quello che la tua auto offre.
 - **Salva gli ultimi minuti** conserva a posteriori fino a dieci minuti, anche se non era in corso nessuna registrazione.
 - **Salva registrazione** salva i valori, **Salva elenco valori** salva quali valori offre l'auto.
 - Meno valori alla volta significa valori più veloci. Le auto sulla linea K sono lente per come sono fatte.
+
+## Tutti i valori
+
+**Tutti i valori** mostra tutto quello che la tua auto fornisce, con nome, numero e unità, a schermo intero. Il pulsante è nella pagina iniziale,
+anche in modalità principiante. Non devi scegliere niente prima.
+
+- Vengono chiesti solo i valori che sono sullo schermo. Quando scorri, la richiesta si sposta con te.
+- Un valore che l'auto non fornisce tre volte di fila scompare. L'ultima riga dice quanti sono nascosti, e **Chiedi di nuovo**
+  li riporta.
+
+Alcune auto più vecchie dicono di non avere valori e poi ne inviano comunque alcuni. In quel caso Caruspex chiede da sé quelli consueti. Questa strada non è
+ancora stata provata su un'auto vera.
 
 ## Valori del costruttore
 
@@ -55,7 +67,7 @@ cruscotto di notte.
 |---|---|
 | Computer di viaggio | distanza, consumo, costo e stile di guida; il viaggio viene conservato nel garage |
 | Potenza | tempi da 0 a 100 km/h, da 80 a 120 km/h, da 0 a 60 mph, il quarto di miglio e la frenata, solo su strade chiuse al traffico |
-| Confronta i viaggi | mostra un viaggio salvato con i suoi valori minimi e massimi, o ne sovrappone due, per esempio prima e dopo una riparazione |
+| Confronta i viaggi | mostra un viaggio salvato con i suoi valori minimi e massimi, o ne sovrappone due, per esempio prima e dopo una riparazione. In un singolo viaggio puoi dare un nome a un momento con **Segna punto**, tornarci e salvare i valori intorno a esso in un file |
 | Statistiche | minimo, media e massimo della misura in corso |
 
 Il consumo che l'auto non comunica da sé viene calcolato dalla massa d'aria ed è solo una stima.

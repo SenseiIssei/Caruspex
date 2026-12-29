@@ -16,11 +16,14 @@
 
 | 可用 | 不可用 |
 |---|---|
-| 低功耗蓝牙（Bluetooth LE），例如 Vgate iCar Pro BLE、OBDLink CX、Veepeak BLE | 经典蓝牙：带 PIN 码的廉价插头，OBDLink MX+ 和 LX |
+| 低功耗蓝牙（Bluetooth LE），例如 Vgate iCar Pro BLE、OBDLink CX、Veepeak BLE | 经典蓝牙：带 PIN 码的廉价插头，OBDLink LX |
 | Wi-Fi 适配器 | USB、KKL 和网络线缆 |
+| OBDLink MX+，尚未用真实设备试过，见下文 | |
 
 iOS 会分别询问一次蓝牙和一次本地网络权限。Caruspex 需要哪一个取决于适配器。
 
 不要在 iOS 设置中配对适配器，Caruspex 会自行找到它。只有 OBDLink CX 会要求配对。
+
+例外是 **OBDLink MX+**：先在 iPhone 设置的蓝牙中配对，然后在 Caruspex 里搜索。TestFlight 版本可以使用它，但还没有人用真实的 MX+ 试过。分支版本和自己编译的版本不能使用它，需要自己向 OBDLink 申请。
 
 该应用尚未在车上用 iPhone 试过。一份[测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml)对大家都有帮助，出了问题也一样。

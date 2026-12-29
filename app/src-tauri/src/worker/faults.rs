@@ -21,7 +21,7 @@ use super::health::analysis_status;
 use crate::rows::*;
 use crate::texts::{args, w};
 
-fn not_read(error: &str) -> String {
+pub(super) fn not_read(error: &str) -> String {
     args(
         l(
             "Der Fehlerspeicher ließ sich nicht lesen: %1",
@@ -260,6 +260,10 @@ impl Worker {
             String::new()
         };
         self.watch.car_is(&vin);
+        // Cut short or the link gone: what little was compared may fit a car
+        // of the garage that is not this one, and its history would get the
+        // codes. A VIN that was read stands.
+        let known = !vin.is_empty() || !(self.interrupted() || self.elm.known_lost());
         // All freeze frames; the first one also goes out the old way for the
         // pages that only know a single frame.
         let frames = self
@@ -282,7 +286,9 @@ impl Worker {
             .first()
             .map(|f| (f.dtc.clone(), f.values.clone()))
             .unwrap_or_default();
-        self.emit("vehicle_identified", json!(id_result));
+        if known {
+            self.emit("vehicle_identified", json!(id_result));
+        }
         self.emit(
             "vehicle_info",
             json!({ "vin": vin, "freezeCode": code, "freezeRows": rows }),
@@ -365,12 +371,13 @@ impl Worker {
             );
             self.emit(
                 "clear_finished",
-                json!({ "everythingGone": false, "remaining": 0 }),
+                json!({ "everythingGone": false, "remaining": null }),
             );
             return;
         }
         self.busy(true);
-        let mut remaining = 0usize;
+        // `None` as long as nobody could look.
+        let mut remaining = None;
         for attempt in 1..=attempts {
             if self.elm.known_lost() || self.interrupted() {
                 break;
@@ -403,9 +410,7 @@ impl Worker {
 
             // A memory that cannot be read back is not an empty one.
             let left = self.with_obd(|o| o.read_faults());
-            if let Ok(left) = &left {
-                remaining = left.len();
-            }
+            remaining = left.as_ref().ok().map(Vec::len);
             if left.as_ref().is_ok_and(|left| left.is_empty()) {
                 self.emit(
                     "clear_progress",
@@ -422,9 +427,9 @@ impl Worker {
             self.emit(
                 "clear_progress",
                 line(match &left {
-                    Ok(_) => args(
+                    Ok(left) => args(
                         &w("   noch %1 Einträge", "   %1 entries left"),
-                        &[&remaining],
+                        &[&left.len()],
                     ),
                     Err(error) => format!("   {}", not_read(error)),
                 }),

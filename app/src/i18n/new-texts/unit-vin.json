@@ -1,0 +1,122 @@
+[
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Zwei Steuergeräte nennen verschiedene Fahrgestellnummern. Caruspex übernimmt keine davon.",
+  "en": "Two control units give different VINs. Caruspex uses neither of them.",
+  "tr": {
+   "es": "Dos unidades de control dan números VIN distintos. Caruspex no usa ninguno.",
+   "fr": "Deux calculateurs donnent des numéros VIN différents. Caruspex n'en retient aucun.",
+   "pt": "Duas unidades de controlo indicam números VIN diferentes. O Caruspex não usa nenhum.",
+   "it": "Due centraline indicano numeri VIN diversi. Caruspex non ne usa nessuno.",
+   "nl": "Twee regeleenheden noemen verschillende chassisnummers. Caruspex gebruikt geen van beide.",
+   "pl": "Dwa sterowniki podają różne numery VIN. Caruspex nie przyjmuje żadnego z nich.",
+   "cs": "Dvě řídicí jednotky uvádějí různá čísla VIN. Caruspex nepoužije žádné z nich.",
+   "ru": "Два блока управления сообщают разные VIN. Caruspex не использует ни один из них.",
+   "uk": "Два блоки керування повідомляють різні VIN. Caruspex не використовує жодного з них.",
+   "tr": "İki kontrol ünitesi farklı şasi numaraları veriyor. Caruspex ikisini de kullanmıyor.",
+   "ar": "وحدتا تحكم تعطيان رقمي هيكل مختلفين. لا يستخدم Caruspex أيًا منهما.",
+   "zh": "两个控制单元给出的车架号不同。Caruspex 两个都不采用。",
+   "ja": "2つのコントロールユニットが異なるVINを示しています。Caruspexはどちらも使いません。",
+   "ko": "두 제어 장치가 서로 다른 차대번호를 알려 줍니다. Caruspex는 둘 다 사용하지 않습니다.",
+   "hi": "दो कंट्रोल यूनिट अलग-अलग VIN बताती हैं। Caruspex इनमें से किसी का उपयोग नहीं करता।",
+   "id": "Dua unit kontrol memberikan VIN yang berbeda. Caruspex tidak memakai keduanya.",
+   "he": "שתי יחידות בקרה מוסרות מספרי שלדה שונים. Caruspex לא משתמש באף אחד מהם."
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "Fahrgestellnummer %1, gelesen aus: %2. Der Motor nennt keine.",
+  "en": "VIN %1, read from: %2. The engine gives none.",
+  "tr": {
+   "es": "VIN %1, leído de: %2. El motor no da ninguno.",
+   "fr": "VIN %1, lu dans : %2. Le moteur n'en donne aucun.",
+   "pt": "VIN %1, lido de: %2. O motor não indica nenhum.",
+   "it": "VIN %1, letto da: %2. Il motore non ne indica nessuno.",
+   "nl": "Chassisnummer %1, gelezen uit: %2. De motor noemt er geen.",
+   "pl": "VIN %1, odczytany z: %2. Silnik nie podaje żadnego.",
+   "cs": "VIN %1, načteno z: %2. Motor žádné neuvádí.",
+   "ru": "VIN %1, прочитан из: %2. Двигатель его не сообщает.",
+   "uk": "VIN %1, прочитано з: %2. Двигун його не повідомляє.",
+   "tr": "Şasi numarası %1, okunduğu yer: %2. Motor numara vermiyor.",
+   "ar": "رقم الهيكل %1، مقروء من: %2. المحرك لا يعطي أي رقم.",
+   "zh": "车架号 %1，读取自：%2。发动机未提供。",
+   "ja": "VIN %1、読み取り元: %2。エンジンはVINを返しません。",
+   "ko": "차대번호 %1, 읽은 곳: %2. 엔진은 알려 주지 않습니다.",
+   "hi": "VIN %1, यहाँ से पढ़ा गया: %2। इंजन कोई VIN नहीं बताता।",
+   "id": "VIN %1, dibaca dari: %2. Mesin tidak memberikannya.",
+   "he": "מספר שלדה %1, נקרא מתוך: %2. המנוע לא מוסר מספר."
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "In der Garage steht bei diesem Auto eine andere. Sie bleibt dort.",
+  "en": "The garage has a different one for this car. It stays there.",
+  "tr": {
+   "es": "El garaje tiene otro para este coche. Se queda ahí.",
+   "fr": "Le garage en a un autre pour cette voiture. Il y reste.",
+   "pt": "A garagem tem outro para este carro. Fica lá.",
+   "it": "Nel garage questa auto ne ha un altro. Resta lì.",
+   "nl": "In de garage staat bij deze auto een ander. Dat blijft staan.",
+   "pl": "W garażu przy tym samochodzie jest inny. Zostaje tam.",
+   "cs": "V garáži má toto auto jiné. Zůstane tam.",
+   "ru": "В гараже у этой машины указан другой. Он там останется.",
+   "uk": "У гаражі для цього авто вказано інший. Він там залишиться.",
+   "tr": "Garajda bu araç için başka bir numara var. O orada kalır.",
+   "ar": "في المرآب رقم آخر لهذه السيارة. سيبقى كما هو.",
+   "zh": "车库中这辆车登记的是另一个。它保持不变。",
+   "ja": "ガレージではこの車に別の番号が登録されています。そのまま残ります。",
+   "ko": "차고에는 이 차의 다른 번호가 있습니다. 그대로 유지됩니다.",
+   "hi": "गैराज में इस कार का दूसरा VIN है। वह वैसा ही रहेगा।",
+   "id": "Di garasi, mobil ini punya VIN lain. VIN itu tetap di sana.",
+   "he": "במוסך רשום לרכב הזה מספר אחר. הוא נשאר שם."
+  }
+ },
+ {
+  "context": "caruspex::DashboardPage",
+  "de": "In der Garage steht sie schon bei: %1. Dort ändert sich nichts.",
+  "en": "The garage already has it for: %1. Nothing changes there.",
+  "tr": {
+   "es": "El garaje ya lo tiene en: %1. Allí no cambia nada.",
+   "fr": "Le garage l'a déjà pour : %1. Rien n'y change.",
+   "pt": "A garagem já o tem em: %1. Nada muda lá.",
+   "it": "Nel garage c'è già per: %1. Lì non cambia nulla.",
+   "nl": "In de garage staat het al bij: %1. Daar verandert niets.",
+   "pl": "W garażu jest już przy: %1. Nic się tam nie zmienia.",
+   "cs": "V garáži už je u: %1. Tam se nic nemění.",
+   "ru": "В гараже он уже есть у: %1. Там ничего не меняется.",
+   "uk": "У гаражі він уже є в: %1. Там нічого не змінюється.",
+   "tr": "Garajda zaten şurada kayıtlı: %1. Orada bir şey değişmez.",
+   "ar": "هو موجود في المرآب لدى: %1. لا يتغير شيء هناك.",
+   "zh": "车库中已有：%1。那里不会改变。",
+   "ja": "ガレージではすでに次の車にあります: %1。そこは変わりません。",
+   "ko": "차고에 이미 있습니다: %1. 거기서는 아무것도 바뀌지 않습니다.",
+   "hi": "गैराज में यह पहले से यहाँ है: %1। वहाँ कुछ नहीं बदलता।",
+   "id": "Di garasi sudah ada pada: %1. Di sana tidak ada yang berubah.",
+   "he": "במוסך הוא כבר רשום אצל: %1. שם לא משתנה דבר."
+  }
+ },
+ {
+  "context": "caruspex::GaragePage",
+  "de": "VIN %1, gelesen aus: %2",
+  "en": "VIN %1, read from: %2",
+  "tr": {
+   "es": "VIN %1, leído de: %2",
+   "fr": "VIN %1, lu dans : %2",
+   "pt": "VIN %1, lido de: %2",
+   "it": "VIN %1, letto da: %2",
+   "nl": "VIN %1, gelezen uit: %2",
+   "pl": "VIN %1, odczytany z: %2",
+   "cs": "VIN %1, načteno z: %2",
+   "ru": "VIN %1, прочитан из: %2",
+   "uk": "VIN %1, прочитано з: %2",
+   "tr": "VIN %1, okunduğu yer: %2",
+   "ar": "رقم الهيكل %1، مقروء من: %2",
+   "zh": "车架号 %1，读取自：%2",
+   "ja": "VIN %1、読み取り元: %2",
+   "ko": "VIN %1, 읽은 곳: %2",
+   "hi": "VIN %1, यहाँ से पढ़ा गया: %2",
+   "id": "VIN %1, dibaca dari: %2",
+   "he": "מספר שלדה %1, נקרא מתוך: %2"
+  }
+ }
+]

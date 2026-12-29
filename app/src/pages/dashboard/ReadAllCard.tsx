@@ -43,12 +43,15 @@ function Step({ state, title, page, children }: { state: StepState; title: strin
   );
 }
 
-function CarStep({ state }: { state: StepState }) {
-  const vin = useSession((s) => s.vin);
+function CarStep({ state: told }: { state: StepState }) {
+  // The scan of the last step can still find a VIN (state/unitVin.ts).
+  const vin = useSession((s) => s.vin || (s.unitVin?.vin ?? ""));
+  const state = told === "failed" && vin ? "done" : told;
   const identity = useSession((s) => s.identity);
   let text = "";
   if (state === "failed") text = tr("Das Auto hat keine Fahrgestellnummer gemeldet.");
   else if (identity) text = identity.known ? [identity.title, identity.subtitle].filter(Boolean).join(" · ") : vin;
+  else if (state === "done") text = vin;
   return (
     <Step state={state} title={tr("Auto erkennen")}>
       <div className="subtle">{text}</div>

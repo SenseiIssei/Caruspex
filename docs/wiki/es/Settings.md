@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Ajustes
 
 Todo se aplica al momento, salvo el idioma y la apariencia, que cambian en el siguiente arranque.
@@ -44,7 +44,7 @@ desactivado hasta que lo actives. Qué significa esto está en [Programas de IA]
 
 ## Tus datos
 
-- **Registro**: el registro también se puede escribir en un archivo. Puede contener el VIN.
+- **Registro**: el registro también se puede escribir en un archivo. A diferencia de la ventana, el archivo no oculta nada y puede contener el VIN completo.
 - **Abrir la ubicación de almacenamiento** muestra la carpeta con todo lo que Caruspex ha guardado.
 - **Borrar todos los datos** elimina el garaje, los ajustes y los informes de este aparato. No se puede deshacer. En el coche no cambia
   nada. Los archivos que hayas guardado tú se quedan.

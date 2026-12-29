@@ -20,56 +20,13 @@ import type {
 } from "../../types";
 import { ENGINE_START_SECONDS, simulate } from "../car";
 import { L } from "../core";
+import { EMPTY, format, number, plus, text, type Phrase } from "../phrase";
 import packData from "../data/pid-packs.json";
 import { pidTable } from "../pids";
 import { readLive, sessionHandlers, setCustomTick, setStandInRow, startLoop, stopLiveLoop, tellStandIns } from "../session";
 import { appSeconds, busy, car, emit, link, subscribe, wait, type PartialHandlers } from "../runtime";
 
 const W = "caruspex::Worker";
-
-// --- Phrases (analysis/Common.h) ------------------------------------------------------
-
-// A text the core builds from a German and an English pattern; numbers get a
-// decimal comma in German. Other languages look the English pattern up.
-interface Phrase {
-  de: string;
-  en: string;
-}
-
-function formatNumber(value: number, decimals: number, german: boolean): string {
-  let out = value.toFixed(Math.max(0, Math.min(6, decimals)));
-  // "-0" or "-0.0" looks odd next to a measured value.
-  if (/^-[0.]*$/.test(out)) out = out.slice(1);
-  return german ? out.replace(".", ",") : out;
-}
-
-function number(value: number, decimals: number): Phrase {
-  return { de: formatNumber(value, decimals, true), en: formatNumber(value, decimals, false) };
-}
-
-function format(de: string, en: string, args: Phrase[] = []): Phrase {
-  const fill = (pattern: string, german: boolean) => {
-    let i = 0;
-    return pattern.replace(/\{\}/g, () => {
-      const arg = args[i++];
-      return arg ? (german ? arg.de : arg.en) : "";
-    });
-  };
-  return { de: fill(de, true), en: fill(en, false) };
-}
-
-const EMPTY: Phrase = { de: "", en: "" };
-
-function plus(...parts: Phrase[]): Phrase {
-  const join = (a: string, b: string) => (!a ? b : !b ? a : `${a} ${b}`);
-  return parts.reduce((acc, p) => ({ de: join(acc.de, p.de), en: join(acc.en, p.en) }), EMPTY);
-}
-
-// The text in the active language. Filled patterns are not in the core
-// catalogs, so languages other than German and English read the English.
-function text(p: Phrase): string {
-  return L(p.de, p.en);
-}
 
 // --- Trip computer (analysis/TripComputer.cpp) ---------------------------------------
 
@@ -222,10 +179,8 @@ class TripComputer {
 
     this.distanceKm += dDistance;
     this.fuelLitres += dFuel;
-    if (engineOn) {
-      this.drivingSeconds += dt;
-      if (source !== NONE) this.sourceSeconds.set(source, (this.sourceSeconds.get(source) ?? 0) + dt);
-    }
+    if (engineOn || v >= MOVING_KMH) this.drivingSeconds += dt;
+    if (engineOn && source !== NONE) this.sourceSeconds.set(source, (this.sourceSeconds.get(source) ?? 0) + dt);
     if (v >= MOVING_KMH) this.movingSeconds += dt;
     if (engineOn && speed && v < MOVING_KMH) {
       this.idleSeconds += dt;
@@ -1042,7 +997,24 @@ function evaluateCharging(input: BatteryInput, r: Draft): void {
   }
 }
 
-function evaluateBattery(input: BatteryInput): BatteryReport {
+// A 24 V system has two batteries in a row and is judged by one of them.
+function perBattery(input: BatteryInput): BatteryInput | null {
+  const highest = Math.max(input.restingVolts ?? 0, input.idleVolts ?? 0, input.loadedVolts ?? 0, ...input.cranking.map((s) => s.volts));
+  if (highest <= 19) return null;
+  const half = (v: number | null) => (v === null ? null : v / 2);
+  return {
+    ...input,
+    restingVolts: half(input.restingVolts),
+    cranking: input.cranking.map((s) => ({ ...s, volts: s.volts / 2 })),
+    crankingMinimumVolts: half(input.crankingMinimumVolts),
+    idleVolts: half(input.idleVolts),
+    loadedVolts: half(input.loadedVolts),
+  };
+}
+
+function evaluateBattery(measured: BatteryInput): BatteryReport {
+  const oneOfTwo = perBattery(measured);
+  const input = oneOfTwo ?? measured;
   const r: Draft = { steps: [], missing: [], soc: null, crankingRate: 0 };
   evaluateResting(input, r);
   evaluateCranking(input, r);
@@ -1064,6 +1036,13 @@ function evaluateBattery(input: BatteryInput): BatteryReport {
               "The electrical system has a serious problem. Please deal with it soon, or the car may not start any more.");
     if (r.missing.length > 0) {
       summary = plus(summary, format("{} von 4 Schritten fehlen noch.", "{} of 4 steps are still missing.", [number(r.missing.length, 0)]));
+    }
+    if (oneOfTwo) {
+      summary = plus(
+        format("Bordnetz mit 24 V: Alle Werte gelten je Batterie, also die Hälfte der gemessenen Spannung.",
+          "24 V system: all values are per battery, so half of the measured voltage."),
+        summary,
+      );
     }
   }
   const steps: BatteryStepResult[] = r.steps.map((s) => ({

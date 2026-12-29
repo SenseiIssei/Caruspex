@@ -44,7 +44,7 @@ export async function prepareShare(): Promise<{ path: string; shared: SharedReco
   }
   if (!path) return null;
   try {
-    const shared = await call("share_recording", { path, vin: session.get().vin });
+    const shared = await call("share_recording", { path, vin: session.get().vin || (session.get().unitVin?.vin ?? "") });
     return shared ? { path, shared } : null;
   } catch (e) {
     toast(String(e), "error", 6000);

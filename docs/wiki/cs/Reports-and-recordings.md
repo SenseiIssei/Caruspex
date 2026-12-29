@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Zprávy a záznamy
 
 ## Diagnostická zpráva
@@ -31,6 +31,14 @@ Záznam obsahuje každý příkaz a každou odpověď jedné relace. Pomáhá na
 | poslední číslice VIN, port a adresa adaptéru, denní čas, sériová čísla a kódy servisů | dotazy a odpovědi, typ adaptéru, protokol, datum |
 
 Záznam lze přehrát na stránce **Připojit** nebo pomocí `--replay <file>`, v aplikaci i na příkazovém řádku.
+
+## Protokol
+
+Protokol ukazuje, co si Caruspex a auto říkají. VIN, sériová čísla a adresy jsou v něm skryté, takže je snímek obrazovky
+neprozradí. **Kopírovat** vezme s sebou celý text, například pro dotaz na GitHub, a vynechá i název adaptéru. Z VIN zůstane
+nanejvýš výrobce, model a rok.
+
+Soubor s protokolem, který můžete zapnout v [nastavení](Settings.md), obsahuje všechno. Nezveřejňujte ho.
 
 ## Hodnoty jako CSV
 

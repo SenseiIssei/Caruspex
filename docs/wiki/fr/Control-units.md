@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Calculateurs
 
 Une voiture a beaucoup de petits ordinateurs. Un lecteur simple n'interroge que le moteur. La page **Tous les calculateurs** (mode Expert) interroge tous ceux qu'elle peut atteindre : ABS, airbag, combiné d'instruments, climatisation et d'autres.
@@ -16,7 +16,9 @@ Caruspex prend la liste d'adresses de la marque détectée. Vous pouvez aussi ch
 ## Bon à savoir
 
 - **Un calculateur qui ne répond pas** n'est peut-être tout simplement pas monté, ou bien il est en veille.
-- **Un calculateur qui refuse** est affiché comme « illisible », jamais comme « aucun défaut ».
+- **Un calculateur qui refuse** est affiché comme « illisible », jamais comme « aucun défaut ». Le résultat nomme les calculateurs qui n'ont pas pu être lus.
+- **Quand la connexion se coupe** pendant une analyse, les calculateurs suivants sont affichés comme « non interrogés », et non comme « non montés ».
+- Sur les **voitures sans CAN**, un ELM327 n'atteint souvent que le moteur. Les défauts moteur, les valeurs en direct et l'état de préparation y fonctionnent quand même.
 - **Alarme** : quelques voitures peuvent déclencher leur alarme quand on interroge un certain calculateur. Caruspex le laisse de côté et le signale. Il n'est interrogé que si vous appuyez sur **Interroger quand même**.
 - **Réseaux supplémentaires** : avec un adaptateur OBDLink adapté, les calculateurs de carrosserie de Ford (MS-CAN) et General Motors (SW-CAN) peuvent aussi être interrogés.
 - **L'effacement** se fait calculateur par calculateur et seulement pour ceux que la dernière recherche a trouvés. Caruspex demande d'abord.

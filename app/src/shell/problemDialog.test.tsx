@@ -25,7 +25,7 @@ describe("the private page", () => {
   // GitHub shows the private way itself on the page where a form is chosen.
   it("stands in every file that leads to a public issue", () => {
     const sources = import.meta.glob<string>("../**/*.tsx", { query: "?raw", import: "default", eager: true });
-    const files = Object.entries(sources).filter(([name, text]) => !name.includes(".test.") && /openIssue|issues\/new(?!\/choose)|makeTestReport/.test(text));
+    const files = Object.entries(sources).filter(([name, text]) => !name.includes(".test.") && /openIssue|carry\(|issues\/new(?!\/choose)|makeTestReport/.test(text));
     expect(files.map(([name]) => name.split("/").pop()).sort()).toEqual(["KklFirstTestPage.tsx", "ProblemDialog.tsx", "RepairAnswer.tsx", "ShareRecording.tsx", "TestReportDialog.tsx"]);
     for (const [name, text] of files) {
       expect(text, name).toContain("<SecurityLink />");
@@ -76,15 +76,15 @@ describe("what the user was doing", () => {
 
   it("stands at its place on GitHub and in a mail", () => {
     const text = report("No answer", { words: "It used to work" });
-    expect(parts(problemIssue(text, PACKED).url).get("body")).toMatch(/^What I was doing:\nIt used to work\n\nReport/);
-    expect(parts(problemMail(text, PACKED, 1900).url).get("body")).toMatch(/^What I was doing:\r\nIt used to work\r\n/);
+    expect(parts(problemIssue({ text, packed: PACKED }).url).get("body")).toMatch(/^What I was doing:\nIt used to work\n\nReport/);
+    expect(parts(problemMail({ text, packed: PACKED }, true, 1900).url).get("body")).toMatch(/^What I was doing:\r\nIt used to work\r\n/);
   });
 });
 
 describe("a report on GitHub", () => {
   it("is whole when it is short", () => {
     const text = report("No answer");
-    const { url, whole } = problemIssue(text, PACKED);
+    const { url, whole } = problemIssue({ text, packed: PACKED });
     expect(whole).toBe(true);
     expect(parts(url).get("body")).toContain(text);
     expect(parts(url).get("body")).not.toContain(PACKED);
@@ -94,19 +94,19 @@ describe("a report on GitHub", () => {
     const trace = Array.from({ length: 400 }, (_, i) => `${i}.00 > 01 0C -> 41 0C ${i}`);
     const packed = `caruspex-report:1:${"x".repeat(3000)}`;
     for (const c of ["x", "点", "🚗", "\"", "\n"]) {
-      const { url, whole } = problemIssue(report(c.repeat(2000), { words: c.repeat(1000), trace }), packed);
+      const { url, whole } = problemIssue({ text: report(c.repeat(2000), { words: c.repeat(1000), trace }), packed });
       expect(url.length, c).toBeLessThanOrEqual(7000);
       expect(whole, c).toBe(true);
       expect(parts(url).get("body"), c).toContain(`\n${packed}\n`);
     }
-    const body = parts(problemIssue(report("No answer", { words: "It hangs", trace }), packed).url).get("body")!;
+    const body = parts(problemIssue({ text: report("No answer", { words: "It hangs", trace }), packed }).url).get("body")!;
     expect(body).toMatch(/^What I was doing:\nIt hangs\n/);
     expect(body).toContain('"kind": "connect"');
     expect(body).toContain("41 0C 399\n```");
   });
 
   it("leaves a place for it when even that is too long", () => {
-    const { url, whole } = problemIssue(report("No answer", { words: "It hangs", trace: ["x".repeat(9000)] }), "x".repeat(8000));
+    const { url, whole } = problemIssue({ text: report("No answer", { words: "It hangs", trace: ["x".repeat(9000)] }), packed: "x".repeat(8000) });
     expect(whole).toBe(false);
     expect(parts(url).get("body")).toMatch(/^What I was doing:\nIt hangs\n\n\[Please paste the report here/);
   });
@@ -114,7 +114,7 @@ describe("a report on GitHub", () => {
 
 describe("a report by mail", () => {
   it("holds the report when it fits", () => {
-    const { url, whole } = problemMail(report("No answer & more\nsecond"), PACKED, 1900);
+    const { url, whole } = problemMail({ text: report("No answer & more\nsecond"), packed: PACKED }, true, 1900);
     expect(whole).toBe(true);
     expect(url.startsWith("mailto:dev@senseiissei.dev?subject=")).toBe(true);
     expect([...parts(url).keys()]).toEqual(["subject", "body"]);
@@ -124,7 +124,7 @@ describe("a report by mail", () => {
 
   it("leaves a place for it when it does not", () => {
     for (const c of ["x", "点", "🚗"]) {
-      const { url, whole } = problemMail(report(c.repeat(3000), { words: c.repeat(1000) }), "x".repeat(2000), 1900);
+      const { url, whole } = problemMail({ text: report(c.repeat(3000), { words: c.repeat(1000) }), packed: "x".repeat(2000) }, true, 1900);
       expect(whole).toBe(false);
       expect(url.length).toBeLessThanOrEqual(1900);
       expect(parts(url).get("body")).toContain("[Please paste the report here");

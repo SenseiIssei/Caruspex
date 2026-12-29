@@ -27,6 +27,7 @@ mod uds;
 pub(crate) use adapter::{ecus, info, probe};
 pub(crate) use custom::{
     custom, leave_out_alarm_values, list_obdb_packs, load_custom_pids, obdb_query,
+    unclear_references,
 };
 pub(crate) use did::{parse_dids, uds_did};
 pub(crate) use health::health;

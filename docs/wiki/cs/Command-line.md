@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # Příkazový řádek
 
 `caruspex_cli` dělá bez okna to, co aplikace dělá s oknem: pro skripty, servery a lidi, kteří mají rádi terminál. Je
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Udělat z nahrávky auto pro ukázku
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# Hlášení problému nebo text issue, ve kterém je
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # Nákladní vůz
 caruspex_cli j1939 --port COM5
 ```
@@ -64,6 +72,7 @@ Toto je výstup `caruspex_cli help`:
   `mcp` se mazání musí nejdřív povolit.
 - `caruspex_cli mcp` je určen pro [programy s AI](AI-programs.md). V terminálu jen čeká.
 - `ecus --json` vrací u `status` a `misfires` `null` s uvedením důvodu, když se je nepodařilo přečíst.
+- `-v` skryje VIN, sériová čísla a adresy, takže jeho řádky můžete zveřejnit. S `--include-vin` ukáže všechno.
 - `log` nikdy nepřepíše existující soubor.
 - S `--json` nebo CSV na standardním výstupu jdou řádky z `-v` na chybový výstup.
 - `--did` potřebuje `--ids` a `--groups` potřebuje `--address`.
@@ -75,7 +84,7 @@ Toto je výstup `caruspex_cli help`:
 | 0 | všechno fungovalo |
 | 1 | špatný příkaz nebo volba, nebo soubor pro `log` už existuje |
 | 2 | port nebo spojení se nepodařilo otevřít |
-| 3 | adaptér nebo řídicí jednotka neodpovídá |
+| 3 | adaptér nebo řídicí jednotka neodpovídá, nebo se sken nemohl zeptat každé jednotky |
 | 4 | auto na tuto otázku neodpovědělo |
 | 5 | `log` skončil, protože se ztratilo spojení, nebo se nepodařilo zapsat zprávu |
 

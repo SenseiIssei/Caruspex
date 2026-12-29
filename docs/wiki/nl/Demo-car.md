@@ -1,4 +1,4 @@
-<!-- en: 78ec6ef8 -->
+<!-- en: b8d2f80e -->
 # Demo-auto
 
 De demo-auto zit in Caruspex ingebouwd. Het is een gesimuleerde adapter met een gesimuleerde auto erachter, zodat je elke
@@ -30,3 +30,53 @@ De auto is verzonnen. Zijn fouten en waarden zeggen niets over een echt model.
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | trekt na die tijd de kabel eruit, om te zien hoe een verbroken verbinding eruitziet |
 
 Een echte sessie kun je op dezelfde manier afspelen, zie [opnames](Reports-and-recordings.md#recordings).
+
+## Voertuigpakketten
+
+In plaats van de ingebouwde auto kan de demo een voertuigpakket laden. Dat is een JSON-bestand dat een auto beschrijft:
+protocol, regeleenheden, waarden, VIN en fouten. Het is bedoeld voor mensen die Caruspex testen of erop voortbouwen.
+
+Kies op de pagina **Verbinden** de demo-auto en daarna het pakket in de lijst eronder. Het veld **Startwaarde** neemt een getal of `random`.
+Dezelfde startwaarde herhaalt een doorloop.
+
+| Ingebouwd pakket | Wat het is |
+|---|---|
+| `j1850-pwm-no-vin` | J1850 PWM, geen VIN, brandstofniveau alleen via het eigen verzoek van de fabrikant |
+| `j1850-vpw` | J1850 VPW met VIN en brandstofniveau |
+| `iso9141-no-vin` | ISO 9141-2, geen VIN, maar een paar waarden |
+| `can29-two-units` | CAN met 29 bits, twee eenheden antwoorden op hetzelfde verzoek |
+| `kwp-fast` | KWP2000 met fast init |
+| `multi-ecu-legacy` | J1850 VPW, de antwoorden van twee eenheden botsen |
+| `refuel-and-disconnect` | op een vast moment wordt de tank gevuld en valt de verbinding weg |
+| `intermittent-faults` | fouten en stiltes die bij toeval komen |
+
+### Een pakket starten zonder de pagina
+
+| Opdrachtregel | App | Wat het doet |
+|---|---|---|
+| `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | laadt een ingebouwd pakket of een bestand |
+| `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | stelt de startwaarde in |
+| `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | herstelt kleine foutjes in het pakket en somt ze op |
+
+### Een pakket uit je eigen opname
+
+`caruspex_cli pack-from-recording <recording> -o <pack.json>` maakt van een [opname](Reports-and-recordings.md#recordings) een
+pakket dat antwoordt zoals de opgenomen auto.
+
+- Het VIN, serienummers, werkplaatscodes en adressen worden vervangen door verzonnen waarden. Met `--include-vin` blijven ze staan.
+- Het overzicht toont elke vervangen waarde naast het origineel. Houd het voor jezelf.
+- Een bestaand bestand wordt alleen vervangen met `--force`. De opname wordt nooit gewijzigd.
+
+### Een pakket schrijven
+
+- **Waarden** kunnen vast zijn, de ingebouwde rit volgen, of een helling, een curve, trappen, een reeks of ruis zijn. Een `sequence`
+  gaat bij elke uitlezing een stap verder; met `repeat` false blijft die op de laatste waarde staan.
+- **Gebeurtenissen** komen op een vast moment (`at_s`), na een aantal verzoeken (`at_request`) of bij toeval (`chance_per_request`,
+  `rate_per_minute`, begrensd door `cooldown_s`, `max_times`, `after_s` en `before_s`). Ze verbreken de verbinding, leggen een
+  eenheid stil of veranderen zijn fouten.
+- **Botsingen**: `collision` laat een antwoord binnenkomen als `data_error`, `garbled` of `duplicate`.
+- **Na een onderbreking** door een gebeurtenis gaat opnieuw verbinden verder met dezelfde doorloop. Verbreek je zelf de verbinding
+  of kies je een ander pakket of een andere startwaarde, dan begint die opnieuw.
+- **Een doorloop herhalen**: gebeurtenissen die op tijd gaan, kunnen op een langzamere computer een ander verzoek raken.
+- **Grenzen**: een bestand is hooguit 1 MB. Onbekende velden, waarden die in een kring naar elkaar verwijzen en ketens van meer
+  dan 16 waarden worden geweigerd. Elke fout wordt met zijn plek genoemd, bijvoorbeeld `signals.fuel.then[1].clamp`.

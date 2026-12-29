@@ -1,4 +1,4 @@
-<!-- en: 732e2df4 -->
+<!-- en: 393a8a78 -->
 # 手机和平板
 
 手机应用和电脑版是同一个程序，只是布局适配了小屏幕。**Android 版和 iPhone 版都还没有用真实适配器在真实车辆上得到确认**，所以每一份报告都有帮助。
@@ -29,14 +29,16 @@
 
 | 能用 | 不能用 |
 |---|---|
-| 低功耗蓝牙适配器，例如 Vgate iCar Pro BLE、带 LE 的 vLinker、OBDLink CX、Veepeak BLE | 经典蓝牙：需要 PIN 码的便宜插头、**OBDLink MX+ 和 LX** |
+| 低功耗蓝牙适配器，例如 Vgate iCar Pro BLE、带 LE 的 vLinker、OBDLink CX、Veepeak BLE | 经典蓝牙：需要 PIN 码的便宜插头、**OBDLink LX** |
 | WLAN 适配器 | USB、KKL 和网线、有线的 CAN 接口 |
 | 自带 WLAN 的 CAN 接口 (SLCAN, GVRET) 和 ENET 适配器 | |
 | 演示车辆和记录 | |
+| OBDLink MX+，尚未用真实设备试过，见下文 | |
 
 - iOS 会各询问一次**蓝牙**和**本地网络**权限。需要哪个取决于适配器，两者都可能需要。
 - **通过 WLAN 的 ENET**：手动输入车辆的地址。在 iPhone 上，应用不允许在网络中搜索它。
 - 不要在 iOS 设置里配对适配器。低功耗蓝牙适配器在应用内查找。OBDLink CX 和 [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) 会在连接时要求配对。
+- 例外是 **OBDLink MX+**：先在 iPhone 设置的蓝牙中配对，然后在 Caruspex 里搜索。TestFlight 版本可以使用它，但还没有人用真实的 MX+ 试过。分支版本和自己编译的版本不能使用它，需要自己向 OBDLink 申请。
 - 文件在“文件”应用的“我的 iPhone”下的 "Caruspex" 中。
 
 ## 帮忙测试

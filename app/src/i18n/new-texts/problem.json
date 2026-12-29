@@ -1126,5 +1126,53 @@
    "id": "Email",
    "he": "דוא\"ל"
   }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Das Kopieren ging nicht. Bitte drück hier auf „Text kopieren“ und füge den Bericht dort ein.",
+  "en": "Copying did not work. Please press \"Copy text\" here and paste the report there.",
+  "tr": {
+   "es": "No se pudo copiar. Pulsa aquí «Copiar texto» y pega allí el informe.",
+   "fr": "La copie n'a pas fonctionné. Appuie ici sur « Copier le texte » et colle le rapport là-bas.",
+   "pt": "Não foi possível copiar. Carrega aqui em \"Copiar texto\" e cola lá o relatório.",
+   "it": "La copia non è riuscita. Premi qui \"Copia il testo\" e incolla lì il rapporto.",
+   "nl": "Kopiëren is niet gelukt. Druk hier op \"Tekst kopiëren\" en plak het rapport daar.",
+   "pl": "Kopiowanie się nie udało. Naciśnij tutaj „Kopiuj tekst” i wklej tam raport.",
+   "cs": "Kopírování se nepovedlo. Stiskni tady „Kopírovat text“ a vlož tam zprávu.",
+   "ru": "Скопировать не удалось. Нажмите здесь «Скопировать текст» и вставьте отчёт там.",
+   "uk": "Скопіювати не вдалося. Натисніть тут «Скопіювати текст» і вставте звіт там.",
+   "tr": "Kopyalanamadı. Lütfen burada \"Metni kopyala\" düğmesine bas ve raporu oraya yapıştır.",
+   "ar": "تعذّر النسخ. اضغط هنا على «نسخ النص» والصق التقرير هناك.",
+   "zh": "复制失败。请在这里按“复制文本”，然后将报告粘贴到那边。",
+   "ja": "コピーできませんでした。ここで「テキストをコピー」を押し、レポートを貼り付けてください。",
+   "ko": "복사하지 못했습니다. 여기서 \"텍스트 복사\"를 누르고 보고서를 그곳에 붙여 넣어 주세요.",
+   "hi": "कॉपी नहीं हो सका। कृपया यहाँ \"टेक्स्ट कॉपी करें\" दबाएँ और रिपोर्ट वहाँ चिपकाएँ।",
+   "id": "Gagal menyalin. Tekan \"Salin teks\" di sini, lalu tempelkan laporannya di sana.",
+   "he": "ההעתקה לא הצליחה. נא ללחוץ כאן על \"העתק טקסט\" ולהדביק שם את הדוח."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Das Kopieren ging nicht. Mit „Problem melden“ kannst du die letzten Zeilen speichern oder schicken.",
+  "en": "Copying did not work. With \"Report a problem\" you can save or send the last lines.",
+  "tr": {
+   "es": "No se pudo copiar. Con «Informar de un problema» puedes guardar o enviar las últimas líneas.",
+   "fr": "La copie n'a pas fonctionné. Avec « Signaler un problème », tu peux enregistrer ou envoyer les dernières lignes.",
+   "pt": "Não foi possível copiar. Com \"Comunicar um problema\" podes guardar ou enviar as últimas linhas.",
+   "it": "La copia non è riuscita. Con \"Segnala un problema\" puoi salvare o inviare le ultime righe.",
+   "nl": "Kopiëren is niet gelukt. Met \"Probleem melden\" kun je de laatste regels opslaan of versturen.",
+   "pl": "Kopiowanie się nie udało. Przez „Zgłoś problem” możesz zapisać lub wysłać ostatnie wiersze.",
+   "cs": "Kopírování se nepovedlo. Přes „Nahlásit problém“ můžeš poslední řádky uložit nebo poslat.",
+   "ru": "Скопировать не удалось. Через «Сообщить о проблеме» можно сохранить или отправить последние строки.",
+   "uk": "Скопіювати не вдалося. Через «Повідомити про проблему» можна зберегти або надіслати останні рядки.",
+   "tr": "Kopyalanamadı. \"Sorun bildir\" ile son satırları kaydedebilir veya gönderebilirsin.",
+   "ar": "تعذّر النسخ. يمكنك عبر «الإبلاغ عن مشكلة» حفظ الأسطر الأخيرة أو إرسالها.",
+   "zh": "复制失败。可以通过“报告问题”保存或发送最近的几行。",
+   "ja": "コピーできませんでした。「問題を報告」から直近の行を保存または送信できます。",
+   "ko": "복사하지 못했습니다. \"문제 신고\"로 마지막 줄들을 저장하거나 보낼 수 있습니다.",
+   "hi": "कॉपी नहीं हो सका। \"समस्या बताएँ\" से आप आख़िरी पंक्तियाँ सहेज या भेज सकते हैं।",
+   "id": "Gagal menyalin. Lewat \"Laporkan masalah\" kamu bisa menyimpan atau mengirim baris terakhir.",
+   "he": "ההעתקה לא הצליחה. דרך \"דווח על בעיה\" אפשר לשמור או לשלוח את השורות האחרונות."
+  }
  }
 ]

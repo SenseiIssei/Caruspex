@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 9e3b9051 -->
 # 어댑터와 시스템
 
 ## 어디서 무엇이 되나요
@@ -59,11 +59,12 @@ Bluetooth LE는 둘 다 새 제품일 때 꺼져 있고, 단계가 더 필요해
 2. WiCAN PRO에서는 거기에서 OBD 칩과 블루투스 사이의 연결도 추가하세요.
 3. 연결할 때 기기가 여섯 자리 숫자를 물어봐요. 입력하지 않으면 어댑터가 응답하지 않아요. WiCAN PRO는 블루투스를 켜거나 버튼을 누른 뒤 5분 동안만 새 기기를 받아 줘요.
 
-iPhone과 컴퓨터에서는 이 버전의 Caruspex가 이 숫자를 몇 초만 기다려요. 거기서 어댑터가 아무 반응이 없으면 Wi-Fi를 쓰세요. 이 단계는 [제조사 설명서](https://docs.meatpi.com/)에 나온 거예요. 실제 WiCAN으로는 시험해 보지 않았어요.
+iPhone과 컴퓨터에서 Caruspex는 이 숫자를 최대 30초까지 기다려요. 이 단계는 [제조사 설명서](https://docs.meatpi.com/)에 나온 거예요. 실제 WiCAN으로는 시험해 보지 않았어요.
 
 ## 알려진 한계
 
-- **iPhone에서 OBDLink MX+와 LX**: 불가능해요. 클래식 블루투스를 쓰는데, Apple은 승인한 제조사에만 열어 줘요.
+- **iPhone에서 OBDLink MX+**: TestFlight 버전에서만 되고, 실제 제품으로는 아직 시험하지 않았어요. [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)을 참고하세요.
+- **iPhone에서 OBDLink LX**: 불가능해요. 클래식 블루투스를 쓰는데, Apple은 승인한 어댑터에만 열어 줘요.
 - **K+DCAN**: K 라인 모드만 되고 D-CAN은 안 돼요.
 - **CAN FD**: SocketCAN, J2534, candleLight를 통해서만 돼요.
 - **candleLight, GVRET, Wi-Fi ENET**: 모의 장치로만 시험했고 실제 장치로는 시험하지 않았어요.

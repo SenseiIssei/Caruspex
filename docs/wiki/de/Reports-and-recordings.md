@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Berichte und Mitschnitte
 
 ## Prüfbericht
@@ -34,6 +34,14 @@ finden.
 
 Ein Mitschnitt lässt sich auf der Seite **Verbinden** oder mit `--replay <file>` abspielen, in der App und in der
 Kommandozeile.
+
+## Das Protokoll
+
+Das Protokoll zeigt, was Caruspex und das Auto miteinander reden. Fahrgestellnummer, Seriennummern und Adressen sind dort
+verborgen, ein Bildschirmfoto verrät sie also nicht. **Kopieren** nimmt den ganzen Text mit, zum Beispiel für eine Frage auf
+GitHub, und lässt auch den Namen des Adapters weg. Von der Fahrgestellnummer bleiben höchstens Hersteller, Modell und Baujahr.
+
+Eine Protokolldatei, die du in den [Einstellungen](Settings.md) einschalten kannst, enthält alles. Stell sie nicht ins Netz.
 
 ## Werte als CSV
 

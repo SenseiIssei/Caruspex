@@ -84,6 +84,19 @@ pub(crate) fn system_version() -> Result<String, String> {
     Ok(format!("{} (API {})", version.release, version.sdk))
 }
 
+#[derive(Deserialize)]
+struct Installer {
+    name: String,
+}
+
+/// The package name of the app that installed this one, empty when unknown.
+/// Waits for the main thread, so never call it from there.
+pub(crate) fn installer() -> String {
+    call::<Installer>("installer", json!({}))
+        .map(|installer| installer.name)
+        .unwrap_or_default()
+}
+
 // --- The screen ----------------------------------------------------------------------------
 
 /// While values are read the phone does not switch its screen off.

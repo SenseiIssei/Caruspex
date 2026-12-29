@@ -34,6 +34,7 @@ mod ai;
 mod ble;
 mod bmw;
 mod car_values;
+mod clock;
 mod connect;
 mod convert;
 mod faults;
@@ -48,6 +49,7 @@ mod live;
 mod missed;
 mod own_values;
 mod reconnect;
+mod silence;
 mod truck;
 mod truck_check;
 mod uds;
@@ -389,7 +391,7 @@ struct Timer {
 impl Timer {
     fn start(&mut self) {
         self.active = true;
-        self.next = Some(Instant::now() + Duration::from_millis(self.interval_ms));
+        self.next = Some(clock::now() + Duration::from_millis(self.interval_ms));
     }
     fn stop(&mut self) {
         self.active = false;
@@ -403,7 +405,7 @@ impl Timer {
     }
     fn rearm(&mut self) {
         if self.active {
-            self.next = Some(Instant::now() + Duration::from_millis(self.interval_ms));
+            self.next = Some(clock::now() + Duration::from_millis(self.interval_ms));
         }
     }
     /// The next tick `gap` after `start`, at once if that is past. The gap is
@@ -493,6 +495,8 @@ pub struct Worker {
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
     equation_state: EquationState,
+    /// Units that answer nothing right after standard requests.
+    silence: silence::Silence,
     /// What it holds for the values the owner wants to go on.
     kept: kept::Kept,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
@@ -705,6 +709,7 @@ impl Worker {
             lookup_tables: caruspex_record::LookupTables::new(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
+            silence: silence::Silence::default(),
             kept: kept::Kept::default(),
             kwp: None,
             kkl_on_can: false,
@@ -991,7 +996,7 @@ impl Worker {
 
     /// Runs every timer whose time has come (one tick each).
     pub fn run_due_timers(&mut self) {
-        let now = Instant::now();
+        let now = clock::now();
         if self.poll_timer.due(now) {
             self.poll_tick();
             // The interval counts from the start of the tick: a slow adapter
@@ -1280,6 +1285,8 @@ mod no_can_tests;
 mod own_values_tests;
 #[cfg(test)]
 mod reconnect_tests;
+#[cfg(test)]
+mod silence_tests;
 #[cfg(test)]
 pub(crate) mod tests;
 #[cfg(test)]

@@ -1,0 +1,1 @@
+Liest Fehlercodes und Messwerte deines Autos und erklärt sie

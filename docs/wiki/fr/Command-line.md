@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # Ligne de commande
 
 `caruspex_cli` fait sans fenêtre ce que l'application fait avec : pour les scripts, les serveurs et ceux qui aiment le terminal. Il est fourni avec l'installateur Windows et aussi dans une archive à part pour Windows, Linux et macOS.
@@ -44,6 +44,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Transformer un enregistrement en voiture pour la démonstration
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# Un rapport de problème, ou le texte d'un ticket qui en contient un
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # Un camion
 caruspex_cli j1939 --port COM5
 ```
@@ -63,6 +71,7 @@ Voici la sortie de `caruspex_cli help` :
   font que lire ; avec `mcp`, l'effacement doit d'abord être autorisé.
 - `caruspex_cli mcp` est destiné aux [programmes d'IA](AI-programs.md). Dans un terminal, il ne fait qu'attendre.
 - `ecus --json` donne `null` avec une raison pour `status` et `misfires` quand ils n'ont pas pu être lus.
+- `-v` masque le VIN, les numéros de série et les adresses, vous pouvez donc publier ses lignes. Avec `--include-vin`, il affiche tout.
 - `log` n'écrase jamais un fichier existant.
 - Avec `--json` ou du CSV sur la sortie standard, les lignes de `-v` vont sur la sortie d'erreur.
 - `--did` nécessite `--ids`, et `--groups` nécessite `--address`.
@@ -74,7 +83,7 @@ Voici la sortie de `caruspex_cli help` :
 | 0 | tout a fonctionné |
 | 1 | mauvaise commande ou option, ou le fichier pour `log` existe déjà |
 | 2 | le port ou la connexion n'a pas pu être ouvert |
-| 3 | l'adaptateur ou le calculateur ne répond pas |
+| 3 | l'adaptateur ou le calculateur ne répond pas, ou une analyse n'a pas pu interroger tous les calculateurs |
 | 4 | la voiture n'a donné aucune réponse à cette question |
 | 5 | `log` s'est arrêté parce que la connexion a été perdue, ou le rapport n'a pas pu être écrit |
 

@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Valores en vivo
 
 ## La página
@@ -14,6 +14,18 @@ ves lo que tu coche ofrece.
 - **Guardar los últimos minutos** conserva a posteriori hasta diez minutos, aunque no hubiera ninguna grabación en marcha.
 - **Guardar grabación** guarda los valores, **Guardar lista de valores** guarda qué valores ofrece el coche.
 - Cuantos menos valores a la vez, más rápidos llegan. Los coches con línea K son lentos por diseño.
+
+## Todos los valores
+
+**Todos los valores** muestra todo lo que entrega tu coche, con nombre, número y unidad, a pantalla completa. El botón está en la página de inicio,
+también en el modo principiante. No tienes que elegir nada antes.
+
+- Solo se piden los valores que están en pantalla. Cuando te desplazas, la petición avanza contigo.
+- Un valor que el coche no da tres veces seguidas desaparece. La última línea dice cuántos están ocultos, y **Preguntar de nuevo**
+  los recupera.
+
+Algunos coches más antiguos dicen que no tienen valores y aun así envían unos pocos. En ese caso Caruspex pide él mismo los habituales. Esta vía todavía
+no se ha probado en un coche real.
 
 ## Valores del fabricante
 
@@ -52,7 +64,7 @@ aparato. La vista para parabrisas refleja la imagen, para un móvil colocado sob
 |---|---|
 | Ordenador de a bordo | distancia, consumo, coste y estilo de conducción; el trayecto se guarda en el garaje |
 | Potencia | tiempos de 0 a 100 km/h, de 80 a 120 km/h, de 0 a 60 mph, el cuarto de milla y la frenada, solo en vías cerradas |
-| Comparar trayectos | muestra un trayecto guardado con sus valores mínimos y máximos, o superpone dos, por ejemplo antes y después de una reparación |
+| Comparar trayectos | muestra un trayecto guardado con sus valores mínimos y máximos, o superpone dos, por ejemplo antes y después de una reparación. En un solo trayecto puedes dar nombre a un momento con **Marcar punto**, volver a él y guardar los valores de alrededor como archivo |
 | Estadísticas | mínimo, media y máximo de la medición en curso |
 
 El consumo que el coche no comunica por sí mismo se calcula a partir de la masa de aire y es solo una estimación.

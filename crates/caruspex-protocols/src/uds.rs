@@ -802,6 +802,11 @@ impl<'a> Uds<'a> {
         self.elm
     }
 
+    /// The code of the last refusal, `None` after any other answer or none.
+    pub fn refused(&self) -> Option<u8> {
+        self.refused
+    }
+
     /// Points the adapter at one ECU. `Err` if the adapter refused the setup.
     pub fn select(&mut self, ecu: &EcuDefinition) -> Result<(), String> {
         if !self.elm.connected() {

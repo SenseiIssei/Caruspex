@@ -31,15 +31,17 @@ The app is in test through [TestFlight](https://testflight.apple.com/join/R3R5av
 
 | Works | Does not work |
 |---|---|
-| Bluetooth LE adapters, for example Vgate iCar Pro BLE, vLinker with LE, OBDLink CX, Veepeak BLE | classic Bluetooth: cheap plugs with a PIN, **OBDLink MX+ and LX** |
+| Bluetooth LE adapters, for example Vgate iCar Pro BLE, vLinker with LE, OBDLink CX, Veepeak BLE | classic Bluetooth: cheap plugs with a PIN, **OBDLink LX** |
 | Wi-Fi adapters | USB, KKL and network cables, CAN interfaces on a cable |
 | CAN interfaces (SLCAN, GVRET) and ENET adapters that have their own Wi-Fi | |
 | demo car and recordings | |
+| OBDLink MX+, not tried with a real one yet, see below | |
 
 - iOS asks once for **Bluetooth** and once for the **local network**. Both are needed, depending on the adapter.
 - **ENET over Wi-Fi**: type in the address of the car. An app may not search the network for it on an iPhone.
 - Do not pair the adapter in the iOS settings. Bluetooth LE adapters are found inside the app. The OBDLink CX and the
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) ask for pairing when you connect.
+- The exception is the **OBDLink MX+**: pair it in the iPhone settings under Bluetooth first, then search in Caruspex. The version from TestFlight can use it, but nobody has tried it with a real MX+ yet. Forks and versions you build yourself cannot use it, for those you would have to ask OBDLink yourself.
 - Files are in the Files app under "On My iPhone", "Caruspex".
 
 ## Helping with a test

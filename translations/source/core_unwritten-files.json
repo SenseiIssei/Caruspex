@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-unwritten-files-1",
+  "de": "%1 ließ sich beim Start nicht öffnen. Damit nichts verloren geht, wird die Datei erst nach einem Neustart von Caruspex wieder geändert.",
+  "en": "%1 could not be opened at the start. So that nothing is lost, the file is not changed until Caruspex is restarted."
+ },
+ {
+  "id": "c-unwritten-files-2",
+  "de": "Die Aufnahme endet vorzeitig, sie ließ sich nicht weiterschreiben: ",
+  "en": "The recording ends early, it could not be written any further: "
+ }
+]

@@ -7,6 +7,7 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { translator } from "../i18n";
+import { copyText } from "../lib/clipboard";
 import { encodeQr, qrPath } from "../lib/qr";
 import { shareText, type ShareFacts } from "./share";
 import "./ShareDialog.css";
@@ -20,12 +21,8 @@ export function ShareDialog({ facts, onClose }: { facts: ShareFacts; onClose: ()
   const side = code.size + quiet * 2;
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(tu("Text kopiert"), "success");
-    } catch {
-      toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning");
-    }
+    if (await copyText(text)) toast(tu("Text kopiert"), "success");
+    else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning");
   };
 
   // Into the body, so it also opens above the report preview.

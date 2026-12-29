@@ -80,9 +80,9 @@ FORM_URL = "https://github.com/SenseiIssei/Caruspex/issues/new?template=test-rep
 # Empty as long as nobody sponsors.
 SPONSORS = "[![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)"
 # GitHub names in the order of their first commit.
-CONTRIBUTORS = ["SenseiIssei", "lkusinski", "davidelang", "a0548499477", "iceyy-y"]
+CONTRIBUTORS = ["SenseiIssei", "lkusinski", "davidelang", "a0548499477", "iceyy-y", "mhdwasi", "matt2005", "peter9811", "MauroKinjuk"]
 # Whose report led to a fix, in the order of the issues.
-REPORTERS = ["harrifi", "FranzBranntvino", "rb9b45n62s-spec", "San0M", "tolgakurtuluss", "matt2005", "janokary"]
+REPORTERS = ["harrifi", "FranzBranntvino", "rb9b45n62s-spec", "San0M", "tolgakurtuluss", "janokary", "xiaolong100"]
 # Caruspex Web and the fault code database (docs/site/dtc_build.py), in the reader's language.
 WEB_URL = "https://senseiissei.github.io/Caruspex/web/index.html?lang={code}"
 DTC_URL = "https://senseiissei.github.io/Caruspex/{code}/dtc/index.html"

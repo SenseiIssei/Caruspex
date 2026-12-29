@@ -35,26 +35,30 @@ KB = 1024
 ENTRY_JS = ("the entry chunk", 784 * KB, 264 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
-# The demo build keeps its own larger chunks: the demo backend 927 KB and the
-# core catalog of a language up to 990 KB (hi), never part of the app.
-LAZY_DEMO = ("a chunk of the demo build", 1200 * KB, 320 * KB)
+# The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
+# demo backend 1168 KB and the core catalog of a language up to 1088 KB (hi),
+# never part of the app.
+LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # The interface catalog of one language, loaded at start and on a language
 # switch. Core texts such as the fault code descriptions do not belong here,
 # the backend translates them. 253 KB (68 KB gzip) for hi on 25 December 2026,
 # after the pages of 0.33; its letters take three bytes each, and only the one
-# chosen language is ever loaded. 232 KB (76 KB gzip) for ru on 29 December
-# 2026, with the page of all values.
-LANGUAGE = ("a language catalog", 280 * KB, 80 * KB)
+# chosen language is ever loaded. On 29 December 2026 the keys moved into the
+# English catalog, once for all: 277 KB (75 KB gzip) became 239 KB (45 KB gzip)
+# for hi, en is 123 KB (48 KB gzip).
+LANGUAGE = ("a language catalog", 280 * KB, 60 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
 # 7185 KB on 24 December 2026: the texts of 17 languages (2600 KB) grew with
 # every new page, only one of them is ever loaded. 7693 KB on 26 December, with
-# Hebrew and what a fault was in the end.
-TOTAL = ("the whole build", 7936 * KB, None)
+# Hebrew and what a fault was in the end. 6671 KB on 29 December, down from
+# 7867 KB: catalogs without keys, and a smaller font for codes and values.
+TOTAL = ("the whole build", 7424 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
-# core catalog per language: 17747 KB.
-TOTAL_DEMO = ("the whole demo build", 20 * 1024 * KB, None)
+# core catalog per language: 21837 KB, down from 29.4 MB since the English texts
+# are in it once.
+TOTAL_DEMO = ("the whole demo build", 24 * 1024 * KB, None)
 
 # Modules that must never be part of the start: three.js, the catalogs and,
 # in the demo build, the demo backend with its fault code table.

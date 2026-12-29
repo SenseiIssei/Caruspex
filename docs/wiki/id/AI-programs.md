@@ -1,4 +1,4 @@
-<!-- en: 1e3cb301 -->
+<!-- en: 92619711 -->
 # Program AI
 
 Program AI di komputermu bisa membaca mobil lewat Caruspex. Kamu bertanya dengan kata-katamu sendiri, misalnya "Apa yang salah dengan mobil saya?", AI memilih apa yang perlu dicek, dan Caruspex yang membacanya. Ini berfungsi dengan setiap program yang mendukung *Model Context Protocol* (MCP).
@@ -34,7 +34,8 @@ Tidak ada coding, tidak ada uji aktuator, dan tidak ada perintah yang diketik ma
 Saat Caruspex terbuka dan tersambung, AI bisa memakai koneksi ini, juga dengan adaptor Bluetooth LE, yang tidak bisa dibukanya sendiri. Nyalakan di [pengaturan](Settings.md) di bagian **AI ikut membaca**. Ini berakhir saat kamu menutup Caruspex.
 
 - AI hanya bisa membaca di sana. Penghapusan tidak mungkin dengan cara ini.
-- Apa yang kamu klik didahulukan.
+- Apa yang kamu klik didahulukan. Kamu bisa mengecilkan Caruspex atau bekerja di jendela lain, AI tetap lanjut membaca.
+- Untuk mobil tanpa VIN, model yang kamu pilih di Caruspex berlaku juga untuk AI.
 - Bilah judul menunjukkan bahwa fitur ini menyala dan apa yang sedang dibaca. **Yang sudah dibaca AI** mencantumkan permintaan terakhir.
 
 ## Mengizinkannya menghapus kerusakan

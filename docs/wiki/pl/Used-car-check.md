@@ -1,4 +1,4 @@
-<!-- en: a2473570 -->
+<!-- en: 87996bb3 -->
 # Kontrola używanego auta
 
 Na oględziny przed zakupem. Weź laptop lub telefon i adapter, zapytaj sprzedającego, podłącz i otwórz **Auto używane**.
@@ -15,7 +15,7 @@ Kontrola trwa około pół minuty i tylko odczytuje.
 | Czy pamięć została dopiero co skasowana? | Dystans i czas od ostatniego kasowania oraz monitory gotowości. |
 | Czy coś jest nie tak? | Kody usterek, krótka kontrola kondycji i zasilanie 12 V. |
 | Co często się psuje? | **Typowe usterki tej generacji** według wieku lub przebiegu, dla wielu modeli, z brytyjskich przeglądów MOT z 2024 roku. |
-| Czy jest akcja serwisowa? | Oficjalne listy z Holandii i Stanów Zjednoczonych wbudowane w program. |
+| Czy jest akcja serwisowa? | Oficjalne listy z Holandii i Stanów Zjednoczonych wbudowane w program. Najpierw są akcje, które mówią, żeby autem nie jeździć albo parkować je na zewnątrz. |
 | Jak dobry jest akumulator? | W autach elektrycznych stan zdrowia, jeśli auto go podaje. |
 
 Wynikiem są światła sygnalizacji, pytania do sprzedającego i PDF do zabrania ze sobą.

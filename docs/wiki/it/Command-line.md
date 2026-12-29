@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # Riga di comando
 
 `caruspex_cli` fa senza finestra quello che l'app fa con una finestra: per script, server e chi ama il terminale. Arriva con
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Trasforma una registrazione in un'auto per la demo
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# Una segnalazione di un problema, o il testo di una issue che la contiene
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # Un camion
 caruspex_cli j1939 --port COM5
 ```
@@ -64,6 +72,7 @@ Questo è l'output di `caruspex_cli help`:
   `mcp` la cancellazione va prima consentita.
 - `caruspex_cli mcp` è pensato per i [programmi di IA](AI-programs.md). In un terminale resta solo in attesa.
 - `ecus --json` restituisce `null` con un motivo per `status` e `misfires` quando non è stato possibile leggerli.
+- `-v` nasconde il VIN, i numeri di serie e gli indirizzi, così puoi pubblicare le sue righe. Con `--include-vin` mostra tutto.
 - `log` non sovrascrive mai un file esistente.
 - Con `--json` o CSV sull'output standard, le righe di `-v` vanno sull'output degli errori.
 - `--did` richiede `--ids`, e `--groups` richiede `--address`.
@@ -75,7 +84,7 @@ Questo è l'output di `caruspex_cli help`:
 | 0 | è andato tutto bene |
 | 1 | comando o opzione sbagliati, oppure il file per `log` esiste già |
 | 2 | impossibile aprire la porta o il collegamento |
-| 3 | l'adattatore o la centralina non risponde |
+| 3 | l'adattatore o la centralina non risponde, o una scansione non ha potuto interrogare tutte le centraline |
 | 4 | l'auto non ha risposto a questa richiesta |
 | 5 | `log` è terminato perché il collegamento è caduto, oppure non è stato possibile scrivere il rapporto |
 

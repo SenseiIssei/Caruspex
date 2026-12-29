@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { CanCaution } from "../../components/CanCaution";
 import { Icon } from "../../components/Icon";
-import { Button, cx } from "../../components/ui";
+import { Button, cx, useTypedNumber } from "../../components/ui";
 import { t, translator } from "../../i18n";
 import { ACCESS } from "../../lib/access";
 import { noKLineCable } from "../../lib/platform";
@@ -45,6 +45,7 @@ export function VehiclePicker({
     clearVehicle,
     generation,
   } = vehicle;
+  const typedYear = useTypedNumber(year, setYear, yearRange[0], yearRange[1]);
   const canFirst = useSettings().protocolOrder === "can";
   const keptOffCan = useGarage((s) => garageWithoutCan(s.cars));
   // Caruspex recognises most cars by itself, so the search waits behind its
@@ -108,14 +109,9 @@ export function VehiclePicker({
           <input
             type="number"
             className="num"
-            value={year}
             min={yearRange[0]}
             max={yearRange[1]}
-            onChange={(e) => {
-              const v = Number(e.target.value);
-              if (e.target.value !== "" && Number.isFinite(v)) setYear(v);
-            }}
-            onBlur={() => setYear((v) => Math.min(yearRange[1], Math.max(yearRange[0], v)))}
+            {...typedYear}
           />
         </label>
       </div>

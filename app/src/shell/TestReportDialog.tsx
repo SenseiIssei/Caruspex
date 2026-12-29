@@ -6,6 +6,7 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Check, Segmented } from "../components/ui";
 import { translator } from "../i18n";
+import { copyText } from "../lib/clipboard";
 import { openIssue } from "../lib/issue";
 import { PasteNote, SecurityLink } from "./ShareRecording";
 import { closeTestReport, mailUrl, makeTestReport, type Answer, type Answers, type TestReport, type TestRun } from "../state/testReport";
@@ -13,6 +14,7 @@ import { closeTestReport, mailUrl, makeTestReport, type Answer, type Answers, ty
 const tr = translator("caruspex::TestReport");
 const tp = translator("caruspex::Problem");
 const ts = translator("caruspex::Share");
+const tu = translator("caruspex::Usability");
 
 function Question({ text, value, onChange }: { text: string; value: Answer; onChange: (value: Answer) => void }) {
   return (
@@ -60,15 +62,10 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
     };
   }, [run, answers]);
 
-  const copy = async (text: string, said: string): Promise<boolean> => {
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(said, "success");
-      return true;
-    } catch (e) {
-      toast(String(e), "warning");
-      return false;
-    }
+  const copy = async (text: string, said: string, failed: string) => {
+    const copied = await copyText(text);
+    if (copied) toast(said, "success");
+    else toast(failed, "warning", 12000);
   };
   const save = async (text: string) => {
     try {
@@ -86,7 +83,8 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
   const open = (opening: Promise<unknown>) => void opening.catch((e: unknown) => toast(String(e), "warning"));
   const mail = async (text: string) => {
     const { url, whole } = mailUrl(text);
-    if (!whole && !(await copy(text, tr("Der Bericht ist kopiert. Bitte in die Mail einfügen.")))) return;
+    // The mail opens all the same, with a place to paste the report.
+    if (!whole) await copy(text, tr("Der Bericht ist kopiert. Bitte in die Mail einfügen."), tp("Das Kopieren ging nicht. Bitte drück hier auf „Text kopieren“ und füge den Bericht dort ein."));
     open(call("open_url", { url }));
   };
 
@@ -97,7 +95,7 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
       onClose={closeTestReport}
       footer={
         <div className="problem-foot">
-          <Button variant="ghost" disabled={!report} onClick={() => report && void copy(report.text, tp("Kopiert."))}>
+          <Button variant="ghost" disabled={!report} onClick={() => report && void copy(report.text, tp("Kopiert."), tu("Kopieren ging nicht, bitte den Text markieren."))}>
             {tp("Text kopieren")}
           </Button>
           <Button variant="ghost" icon="download" disabled={!report} onClick={() => report && void save(report.text)}>

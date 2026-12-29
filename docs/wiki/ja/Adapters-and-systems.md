@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 9e3b9051 -->
 # アダプターと対応システム
 
 ## どこで何が使えるか
@@ -59,11 +59,12 @@ Bluetooth LE はどちらも新品の状態ではオフになっていて、い�
 2. WiCAN PRO では、そこで OBD チップと Bluetooth の間の接続も追加します。
 3. 接続するときに、端末が 6 桁の数字を尋ねます。入力しないとアダプターは応答しません。WiCAN PRO が新しい端末を受け付けるのは、Bluetooth をオンにするかボタンを押してから 5 分間だけです。
 
-iPhone とパソコンでは、このバージョンの Caruspex はこの数字の入力を数秒しか待ちません。そこでアダプターが応答しないときは、Wi-Fi を使ってください。手順は[メーカーの説明書](https://docs.meatpi.com/)によるものです。実物の WiCAN では試していません。
+iPhone とパソコンでは、Caruspex はこの数字の入力を最大 30 秒待ちます。手順は[メーカーの説明書](https://docs.meatpi.com/)によるものです。実物の WiCAN では試していません。
 
 ## 分かっている制限
 
-- **iPhone の OBDLink MX+ と LX**：使えません。クラシック Bluetooth を使いますが、Apple はこれを認定メーカーにしか開放していません。
+- **iPhone の OBDLink MX+**：TestFlight 版だけで使えます。実物ではまだ試していません。[スマートフォンとタブレット](Phones-and-tablets.md#iphone-and-ipad)を参照してください。
+- **iPhone の OBDLink LX**：使えません。クラシック Bluetooth を使いますが、Apple はこれを認定アダプターにしか開放していません。
 - **K+DCAN**：K-line モードのみで、D-CAN は非対応です。
 - **CAN FD**：SocketCAN、J2534、candleLight 経由のみです。
 - **candleLight、GVRET、Wi-Fi 経由の ENET**：模擬デバイスでしか試しておらず、実物では試していません。

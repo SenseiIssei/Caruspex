@@ -2,6 +2,7 @@
 //! service 21 and 22, and the values that are listened for.
 
 use std::collections::{BTreeMap, HashMap};
+use std::time::Duration;
 
 use super::csv::parse_request_hex;
 use super::equation::{
@@ -17,6 +18,7 @@ use caruspex_net::can_signals::{
 use caruspex_protocols::{LiveValue, Uds, UdsRefusal, ecu_display_name};
 
 use super::csv::{default_response, is_allowed_legacy_header, is_legacy_header, symbolic_header};
+use super::references::{Round, Sources, references, standard_pid};
 use super::{CustomPid, refused_request};
 use crate::session::ExtendedSessions;
 
@@ -332,8 +334,30 @@ pub struct CustomPidReader<'a> {
     baro_asked: bool,
     /// The named tables of the car, for `INTERP(expr:'name')`.
     lookup_tables: LookupTables,
+    /// What the references of the equations mean in the saved list.
+    sources: Sources,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
+    /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
+    direct: Vec<DirectAsk>,
+}
+
+/// One question to a single unit on 29-bit CAN, and the time that had passed
+/// since the last request to all units when it went out and when it was over.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DirectAsk {
+    /// The request id of the unit, such as 18DA10F1.
+    pub unit: u32,
+    /// Any answer, a refusal as well.
+    pub answered: bool,
+    pub sent: Option<Duration>,
+    pub over: Option<Duration>,
+}
+
+/// The unit on 29-bit CAN that a value asks alone.
+pub fn single_unit(pid: &CustomPid) -> Option<u32> {
+    let id = u32::from_str_radix(&pid.header, 16).ok()?;
+    (id & 0x1FFF_00FF == 0x18DA_00F1).then_some(id)
 }
 
 /// The values in groups that ask one control unit each, in the order the
@@ -384,14 +408,27 @@ impl<'a> CustomPidReader<'a> {
             baro_psi: None,
             baro_asked: false,
             lookup_tables: LookupTables::new(),
+            sources: Sources::default(),
             unit: None,
+            direct: Vec::new(),
         }
+    }
+
+    /// The questions to single units on 29-bit CAN so far.
+    pub fn take_direct(&mut self) -> Vec<DirectAsk> {
+        std::mem::take(&mut self.direct)
     }
 
     /// Gives the reader the named tables of the car, which
     /// `INTERP(expr:'name')` looks up.
     pub fn set_lookup_tables(&mut self, tables: LookupTables) {
         self.lookup_tables = tables;
+    }
+
+    /// Tells the reader which values the references of the equations mean.
+    /// Without it they are looked up among the values of the round.
+    pub fn set_sources(&mut self, sources: Sources) {
+        self.sources = sources;
     }
 
     /// Tells the reader the brand family of the car, empty when it is not
@@ -577,7 +614,16 @@ impl<'a> CustomPidReader<'a> {
             self.unit = self.unit.map(|_| UnitAnswer::AdapterRefused);
             return Err(error);
         }
+        let sent = self.uds.elm().since_broadcast();
         let response = self.uds.request(&request, REQUEST_TIMEOUT_MS);
+        if let Some(unit) = single_unit(pid) {
+            self.direct.push(DirectAsk {
+                unit,
+                answered: response.is_ok() || self.uds.refused().is_some(),
+                sent,
+                over: self.uds.elm().since_broadcast(),
+            });
+        }
         if self.unit.is_some_and(|u| u != UnitAnswer::Answered) {
             // No value yet: is it there at all? One short question decides,
             // so that a unit this car does not have costs no more time.
@@ -1060,41 +1106,9 @@ fn value_of(i: usize, out: &[CustomReading]) -> Option<EquationValue> {
     }
 }
 
-/// The index of the value with this request (ModeAndPID), if any.
-fn index_of_request(pids: &[CustomPid], pid: &str) -> Option<usize> {
-    let wanted = u64::from_str_radix(pid, 16).ok()?;
-    (0..pids.len()).find(|&i| {
-        let r = pids[i].request.as_str();
-        !r.is_empty()
-            && parse_monitor_request(r).is_none()
-            && u64::from_str_radix(r, 16).is_ok_and(|v| v == wanted)
-    })
-}
-
-/// The index of the value with this full name, else with this short name.
-fn index_of_name(pids: &[CustomPid], name: &str) -> Option<usize> {
-    let wanted = name.trim();
-    (0..pids.len())
-        .find(|&i| pids[i].name.trim().eq_ignore_ascii_case(wanted))
-        .or_else(|| {
-            (0..pids.len()).find(|&i| pids[i].short_name.trim().eq_ignore_ascii_case(wanted))
-        })
-}
-
-/// The standard Mode 01 PID a reference such as [33], [0D] or [010C] names.
-fn standard_pid(reference: &str) -> Option<u8> {
-    if reference.len() <= 2 {
-        u8::from_str_radix(reference, 16).ok()
-    } else if reference.len() == 4 && reference.starts_with("01") {
-        u8::from_str_radix(&reference[2..], 16).ok()
-    } else {
-        None
-    }
-}
-
 /// The values of one round, for BARO(), val{Name} and [pid].
 struct RoundValues<'a> {
-    pids: &'a [CustomPid],
+    round: Round<'a>,
     out: &'a [CustomReading],
     baro: Option<f64>,
     /// Standard Mode 01 PIDs asked for [pid] references that no value of the
@@ -1108,11 +1122,11 @@ impl EquationValues for RoundValues<'_> {
     }
 
     fn named(&self, name: &str) -> Option<EquationValue> {
-        value_of(index_of_name(self.pids, name)?, self.out)
+        value_of(self.round.by_name(name)?, self.out)
     }
 
     fn by_pid(&self, pid: &str) -> Option<EquationValue> {
-        if let Some(i) = index_of_request(self.pids, pid) {
+        if let Some(i) = self.round.by_request(pid) {
             return value_of(i, self.out);
         }
         let number = standard_pid(pid)?;
@@ -1121,8 +1135,8 @@ impl EquationValues for RoundValues<'_> {
     }
 
     fn knows(&self, reference: &str) -> bool {
-        index_of_name(self.pids, reference).is_some()
-            || index_of_request(self.pids, reference).is_some()
+        self.round.by_name(reference).is_some()
+            || self.round.by_request(reference).is_some()
             || standard_pid(reference).is_some()
     }
 }
@@ -1164,6 +1178,11 @@ impl CustomPidReader<'_> {
         mut state: Option<&mut EquationState>,
         now_secs: f64,
     ) {
+        let sources = std::mem::take(&mut self.sources);
+        let round = Round {
+            pids,
+            sources: &sources,
+        };
         let needs_baro = later
             .iter()
             .enumerate()
@@ -1184,7 +1203,7 @@ impl CustomPidReader<'_> {
                 let Some(number) = standard_pid(&reference) else {
                     continue;
                 };
-                if index_of_request(pids, &reference).is_some() || standard.contains_key(&number) {
+                if round.by_request(&reference).is_some() || standard.contains_key(&number) {
                     continue;
                 }
                 let request = CustomPid {
@@ -1218,11 +1237,11 @@ impl CustomPidReader<'_> {
                     continue;
                 }
                 let eq = self.equation(&pids[i].equation);
-                if references_pending(&eq, pids, out, &later) {
+                if references_pending(&eq, round, out, &later) {
                     continue;
                 }
                 let values = RoundValues {
-                    pids,
+                    round,
                     out,
                     baro,
                     standard: &standard,
@@ -1232,7 +1251,7 @@ impl CustomPidReader<'_> {
                 let mut in_session = false;
                 // The sources in the list say themselves whether they answered.
                 let mut answered = references(&pids[i].equation).pids.iter().any(|r| {
-                    index_of_request(pids, r).is_none()
+                    round.by_request(r).is_none()
                         && standard_pid(r)
                             .is_some_and(|n| standard.get(&n).copied().flatten().is_some())
                 });
@@ -1280,7 +1299,7 @@ impl CustomPidReader<'_> {
         for i in 0..pids.len() {
             if pending(i, out, &later) {
                 out[i].value = Self::base_value(&pids[i]);
-                out[i].error = if refers_to_missing(&pids[i].equation, pids, &standard) {
+                out[i].error = if refers_to_missing(&pids[i].equation, round, &standard) {
                     l("Unbekannter Name", "Unknown name").to_string()
                 } else {
                     l(
@@ -1291,81 +1310,20 @@ impl CustomPidReader<'_> {
                 };
             }
         }
+        self.sources = sources;
     }
-}
-
-/// The values of `pool` an equation works with: by their name in val{Name}, or
-/// by their request in [pid]. Read in the same round, they are there for it.
-/// The standard PIDs of [0C] or [010C] are not among them, the reader asks
-/// those by itself.
-pub fn equation_sources<'a>(equation: &str, pool: &'a [CustomPid]) -> Vec<&'a CustomPid> {
-    let found = references(equation);
-    let by_request = found
-        .pids
-        .iter()
-        .filter(|r| standard_pid(r).is_none())
-        .filter_map(|r| index_of_request(pool, r));
-    let by_name = found
-        .names
-        .iter()
-        .filter_map(|name| index_of_name(pool, name));
-    by_request.chain(by_name).map(|i| &pool[i]).collect()
-}
-
-/// The other values an equation names.
-#[derive(Default)]
-struct References {
-    /// From [..], upper case.
-    pids: Vec<String>,
-    /// From val{...}.
-    names: Vec<String>,
-}
-
-/// What stands inside a text in single quotes is no reference.
-fn references(equation: &str) -> References {
-    let mut out = References::default();
-    let bytes = equation.as_bytes();
-    let mut i = 0;
-    while i < bytes.len() {
-        let rest = &equation[i..];
-        let (open, close) = match bytes[i] {
-            b'\'' => (1, '\''),
-            b'[' => (1, ']'),
-            _ if bytes[i..]
-                .get(..4)
-                .is_some_and(|b| b.eq_ignore_ascii_case(b"val{")) =>
-            {
-                (4, '}')
-            }
-            _ => {
-                i += rest.chars().next().map_or(1, char::len_utf8);
-                continue;
-            }
-        };
-        let Some(end) = rest[open..].find(close) else {
-            break;
-        };
-        let text = rest[open..open + end].trim();
-        match close {
-            ']' => out.pids.push(text.to_ascii_uppercase()),
-            '}' => out.names.push(text.to_string()),
-            _ => {}
-        }
-        i += open + end + 1;
-    }
-    out
 }
 
 /// Whether the equation refers to a name or request that no value of the
 /// round has (and that is no standard PID asked for it).
 fn refers_to_missing(
     equation: &str,
-    pids: &[CustomPid],
+    round: Round<'_>,
     standard: &HashMap<u8, Option<f64>>,
 ) -> bool {
     let found = references(equation);
     for reference in found.pids {
-        if index_of_request(pids, &reference).is_some() {
+        if round.by_request(&reference).is_some() {
             continue;
         }
         if standard_pid(&reference).is_some_and(|n| standard.contains_key(&n)) {
@@ -1373,17 +1331,14 @@ fn refers_to_missing(
         }
         return true;
     }
-    found
-        .names
-        .iter()
-        .any(|name| index_of_name(pids, name).is_none())
+    found.names.iter().any(|name| round.by_name(name).is_none())
 }
 
 /// Whether the equation refers to a value of this round that is still to be
 /// computed.
 fn references_pending(
     eq: &TorqueEquation,
-    pids: &[CustomPid],
+    round: Round<'_>,
     out: &[CustomReading],
     later: &[Option<Later>],
 ) -> bool {
@@ -1391,8 +1346,8 @@ fn references_pending(
         return false;
     }
     let found = references(eq.text());
-    let by_request = found.pids.iter().filter_map(|r| index_of_request(pids, r));
-    let by_name = found.names.iter().filter_map(|n| index_of_name(pids, n));
+    let by_request = found.pids.iter().filter_map(|r| round.by_request(r));
+    let by_name = found.names.iter().filter_map(|n| round.by_name(n));
     by_request.chain(by_name).any(|i| pending(i, out, later))
 }
 

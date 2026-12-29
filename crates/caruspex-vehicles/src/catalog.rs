@@ -336,15 +336,10 @@ impl CatalogMatch {
     }
 }
 
-/// The newest model year a "still built" generation can have.
-const OPEN_END: i32 = 2027;
-
-fn end_year(g: &VehicleGeneration) -> i32 {
-    if g.year_to != 0 { g.year_to } else { OPEN_END }
-}
-
+/// Whether the generation was built in that model year. One that is still
+/// built has no last year.
 pub(crate) fn covers(g: &VehicleGeneration, year: i32) -> bool {
-    year >= g.year_from && year <= end_year(g)
+    year >= g.year_from && (g.year_to == 0 || year <= g.year_to)
 }
 
 /// Lower case without accents, so "Škoda", "skoda" and "SKODA" are equal and
@@ -768,7 +763,7 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
         let d = if year < g.year_from {
             g.year_from - year
         } else {
-            year - end_year(g)
+            year - g.year_to
         };
         if d < best_distance {
             best_distance = d;

@@ -17,7 +17,9 @@ complete scan is kept in the [garage](Garage-and-backup.md) and compared with th
 ## Good to know
 
 - **A unit that does not answer** may simply not be fitted, or it is asleep.
-- **A unit that refuses** is shown as "not readable", never as "no faults".
+- **A unit that refuses** is shown as "not readable", never as "no faults". The result names the units that could not be read.
+- **When the connection breaks off** during a scan, the units after that are shown as "not asked", not as "not fitted".
+- **Cars without CAN** often let an ELM327 reach only the engine. Engine faults, live values and readiness still work there.
 - **Alarm**: a few cars can set off their alarm when a certain unit is asked. Caruspex leaves that unit out and says so.
   It is only asked when you press **Ask it anyway**.
 - **Extra networks**: with a matching OBDLink adapter the body units of Ford (MS-CAN) and General Motors (SW-CAN) can be

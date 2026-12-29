@@ -1,0 +1,50 @@
+[
+ {
+  "context": "caruspex::LivePage",
+  "de": "%1 passt auf mehrere Werte. Gelesen wird: %2. Nicht gelesen: %3. Schreib in die Formel einen Namen, den nur ein Wert hat.",
+  "en": "%1 fits several values. Read: %2. Not read: %3. Use a name in the formula that only one value has.",
+  "tr": {
+   "es": "%1 coincide con varios valores. Se lee: %2. No se lee: %3. Usa en la fórmula un nombre que solo tenga un valor.",
+   "fr": "%1 correspond à plusieurs valeurs. Lue : %2. Non lue : %3. Utilisez dans la formule un nom que porte une seule valeur.",
+   "pt": "%1 corresponde a vários valores. É lido: %2. Não é lido: %3. Usa na fórmula um nome que só um valor tenha.",
+   "it": "%1 corrisponde a più valori. Viene letto: %2. Non viene letto: %3. Usa nella formula un nome che appartiene a un solo valore.",
+   "nl": "%1 past bij meerdere waarden. Gelezen: %2. Niet gelezen: %3. Gebruik in de formule een naam die maar één waarde heeft.",
+   "pl": "%1 pasuje do kilku wartości. Odczytywana: %2. Nieodczytywane: %3. Użyj we wzorze nazwy, którą ma tylko jedna wartość.",
+   "cs": "%1 odpovídá více hodnotám. Čte se: %2. Nečte se: %3. Použij ve vzorci název, který má jen jedna hodnota.",
+   "ru": "%1 подходит к нескольким значениям. Читается: %2. Не читается: %3. Укажите в формуле имя, которое есть только у одного значения.",
+   "uk": "%1 підходить до кількох значень. Читається: %2. Не читається: %3. Укажіть у формулі назву, яку має лише одне значення.",
+   "tr": "%1 birden fazla değere uyuyor. Okunan: %2. Okunmayan: %3. Formülde yalnızca tek bir değerin taşıdığı bir ad kullan.",
+   "ar": "%1 يطابق عدة قيم. تُقرأ: %2. لا تُقرأ: %3. استخدم في الصيغة اسمًا تحمله قيمة واحدة فقط.",
+   "zh": "%1 对应多个数值。读取的是：%2。未读取：%3。请在公式中使用只属于一个数值的名称。",
+   "ja": "%1 は複数の値に当てはまります。読み取る値: %2。読み取らない値: %3。式には、1 つの値だけが持つ名前を使ってください。",
+   "ko": "%1에 해당하는 값이 여러 개입니다. 읽는 값: %2. 읽지 않는 값: %3. 수식에는 한 값에만 있는 이름을 사용하세요.",
+   "hi": "%1 कई मानों से मेल खाता है। पढ़ा जाता है: %2। नहीं पढ़ा जाता: %3। सूत्र में ऐसा नाम लिखें जो केवल एक मान का हो।",
+   "id": "%1 cocok dengan beberapa nilai. Yang dibaca: %2. Yang tidak dibaca: %3. Gunakan nama dalam rumus yang hanya dimiliki satu nilai.",
+   "he": "%1 מתאים לכמה ערכים. נקרא: %2. לא נקרא: %3. כדאי להשתמש בנוסחה בשם שיש רק לערך אחד."
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Eine Formel ist nicht eindeutig, siehe Hinweis in der Liste.",
+  "en": "A formula is not clear, see the note in the list.",
+  "tr": {
+   "es": "Una fórmula no es inequívoca, consulta la nota de la lista.",
+   "fr": "Une formule n'est pas univoque, voir la remarque dans la liste.",
+   "pt": "Uma fórmula não é inequívoca, vê a nota na lista.",
+   "it": "Una formula non è univoca, vedi la nota nell'elenco.",
+   "nl": "Een formule is niet eenduidig, zie de opmerking in de lijst.",
+   "pl": "Jeden wzór nie jest jednoznaczny, zobacz uwagę na liście.",
+   "cs": "Jeden vzorec není jednoznačný, viz poznámka v seznamu.",
+   "ru": "Одна формула неоднозначна, см. примечание в списке.",
+   "uk": "Одна формула неоднозначна, див. примітку у списку.",
+   "tr": "Bir formül net değil, listedeki nota bak.",
+   "ar": "إحدى الصيغ غير واضحة، انظر الملاحظة في القائمة.",
+   "zh": "有一个公式不明确，请查看列表中的说明。",
+   "ja": "あいまいな式があります。リストの注記をご覧ください。",
+   "ko": "명확하지 않은 수식이 있습니다. 목록의 안내를 확인하세요.",
+   "hi": "एक सूत्र स्पष्ट नहीं है, सूची में दी गई टिप्पणी देखें।",
+   "id": "Ada rumus yang tidak jelas, lihat catatan di daftar.",
+   "he": "יש נוסחה שאינה חד משמעית, ראו את ההערה ברשימה."
+  }
+ }
+]

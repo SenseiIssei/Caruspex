@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # سطر الأوامر
 
 تفعل `caruspex_cli` دون نافذة ما يفعله التطبيق بنافذة: للسكربتات والخوادم ولمن يحبون الطرفية. تأتي مع برنامج تثبيت
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# حوّل تسجيلاً إلى سيارة للعرض التجريبي
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# بلاغ عن مشكلة، أو نص Issue يحتوي على بلاغ
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # شاحنة
 caruspex_cli j1939 --port COM5
 ```
@@ -64,6 +72,7 @@ caruspex_cli j1939 --port COM5
   `mcp` يجب السماح بالمسح أولاً.
 - الأمر `caruspex_cli mcp` مخصّص [لبرامج الذكاء الاصطناعي](AI-programs.md). وفي الطرفية لا يفعل سوى الانتظار.
 - يعطي `ecus --json` القيمة `null` مع ذكر السبب لكل من `status` و`misfires` عندما تتعذّر قراءتهما.
+- يُخفي `-v` رقم VIN والأرقام التسلسلية والعناوين، لذلك يمكنك نشر أسطره. ومع `--include-vin` يُظهر كل شيء.
 - الأمر `log` لا يكتب فوق ملف موجود أبداً.
 - مع `--json` أو CSV على الخرج القياسي تذهب أسطر `-v` إلى خرج الأخطاء.
 - الخيار `--did` يحتاج إلى `--ids`، والخيار `--groups` يحتاج إلى `--address`.
@@ -75,7 +84,7 @@ caruspex_cli j1939 --port COM5
 | 0 | نجح كل شيء |
 | 1 | أمر أو خيار خاطئ، أو أن ملف `log` موجود بالفعل |
 | 2 | تعذّر فتح المنفذ أو الاتصال |
-| 3 | المحوّل أو وحدة التحكم لا يجيب |
+| 3 | المحوّل أو وحدة التحكم لا يجيب، أو تعذّر في المسح سؤال كل الوحدات |
 | 4 | لم تعطِ السيارة جواباً عن هذا السؤال |
 | 5 | انتهى `log` لأن الاتصال انقطع، أو تعذّرت كتابة التقرير |
 

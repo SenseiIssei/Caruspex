@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Live-waarden
 
 ## De pagina
@@ -15,6 +15,18 @@ je ziet alleen wat jouw auto aanbiedt.
 - **Laatste minuten opslaan** bewaart achteraf tot tien minuten, ook als er geen opname liep.
 - **Opname opslaan** bewaart de waarden, **Waardenlijst opslaan** bewaart welke waarden de auto aanbiedt.
 - Minder waarden tegelijk betekent snellere waarden. Auto's op de K-lijn zijn van nature traag.
+
+## Alle waarden
+
+**Alle waarden** toont alles wat je auto levert, met naam, getal en eenheid, op volledig scherm. De knop staat op de startpagina,
+ook in de beginnersmodus. Je hoeft niet eerst iets te kiezen.
+
+- Alleen de waarden op het scherm worden opgevraagd. Als je scrolt, schuift dat met je mee.
+- Een waarde die de auto drie keer achter elkaar niet geeft, verdwijnt. De laatste regel zegt hoeveel er verborgen zijn, en
+  **Opnieuw vragen** haalt ze terug.
+
+Sommige oudere auto's zeggen dat ze geen waarden hebben en sturen er toch een paar. Caruspex vraagt dan zelf om de gebruikelijke.
+Deze manier is nog niet op een echte auto geprobeerd.
 
 ## Waarden van de fabrikant
 
@@ -54,7 +66,7 @@ met de stem van het apparaat. De voorruitweergave spiegelt het beeld, voor een t
 |---|---|
 | Boordcomputer | afstand, verbruik, kosten en rijstijl; de rit wordt in de garage bewaard |
 | Vermogen | tijden voor 0 tot 100 km/h, 80 tot 120 km/h, 0 tot 60 mph, de kwart mijl en remmen, alleen op afgesloten wegen |
-| Ritten vergelijken | toont een opgeslagen rit met de laagste en hoogste waarden, of legt er twee over elkaar, bijvoorbeeld voor en na een reparatie |
+| Ritten vergelijken | toont een opgeslagen rit met de laagste en hoogste waarden, of legt er twee over elkaar, bijvoorbeeld voor en na een reparatie. In een enkele rit kun je een moment een naam geven met **Punt markeren**, ernaar terugspringen en de waarden eromheen als bestand opslaan |
 | Statistieken | minimum, gemiddelde en maximum van de lopende meting |
 
 Verbruik dat de auto niet zelf meldt, wordt uit de luchtmassa berekend en is maar een schatting.

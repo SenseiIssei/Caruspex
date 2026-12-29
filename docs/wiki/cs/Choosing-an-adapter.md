@@ -1,4 +1,4 @@
-<!-- en: 6db2a745 -->
+<!-- en: a4cba64b -->
 # Výběr adaptéru
 
 Adaptér je zástrčka mezi diagnostickou zásuvkou auta a vaším počítačem nebo telefonem. Který se hodí, záleží na
@@ -19,14 +19,14 @@ Adaptér je zástrčka mezi diagnostickou zásuvkou auta a vaším počítačem 
 | Windows | všechno na této stránce |
 | Linux, macOS | všechno kromě J2534; na macOS raději USB, Wi-Fi nebo Bluetooth LE |
 | Android | Wi-Fi, klasický Bluetooth, Bluetooth LE a USB adaptéry na kabelu OTG; kabely KKL přes OTG adaptér jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě), rozhraní CAN a ENET jen přes Wi-Fi |
-| iPhone, iPad | **jen adaptéry Bluetooth LE a Wi-Fi**, také rozhraní CAN a ENET přes Wi-Fi |
+| iPhone, iPad | **jen adaptéry Bluetooth LE a Wi-Fi**, také rozhraní CAN a ENET přes Wi-Fi, a také OBDLink MX+ |
 
 Úplná tabulka je na stránce [Adaptéry a systémy](Adapters-and-systems.md).
 
 ## ELM327: USB, Bluetooth, nebo Wi-Fi?
 
 - **USB** je nejspolehlivější: žádné párování a žádné rádio. První volba pro notebook.
-- **Bluetooth LE** nepotřebuje párování a je to jediný Bluetooth, který umí použít iPhone.
+- **Bluetooth LE** nepotřebuje párování a je to jediný Bluetooth, který iPhone otevírá každé aplikaci.
 - **Klasický Bluetooth** mívá většina levných zástrček. Jednou se spáruje PINem, obvykle `1234` nebo `0000`.
 - **Wi-Fi** funguje všude bez ovladače, ale zařízení nemá internet, dokud je v síti adaptéru.
 
@@ -43,8 +43,7 @@ porovná, co adaptér *hlásí*, s tím, jak se *chová*. Caruspex do adaptéru 
 Adaptéry OBDLink mají čip STN, který umí všechno, co ELM327, a ještě víc. Caruspex se jím ptá až na 24 živých hodnot
 najednou místo 6 a některé modely dosáhnou na další karosářské sítě Fordu (MS-CAN) a General Motors (SW-CAN).
 
-> **OBDLink MX+ a LX s iPhonem v Caruspexu nefungují**, protože používají klasický Bluetooth. OBDLink CX používá
-> Bluetooth LE.
+> Na iPhonu umí verze z TestFlightu použít **OBDLink MX+**, se skutečným to ale zatím nebylo vyzkoušeno. **OBDLink LX s iPhonem v Caruspexu nefunguje**, protože používá klasický Bluetooth. OBDLink CX používá Bluetooth LE.
 
 ## Co nefunguje
 

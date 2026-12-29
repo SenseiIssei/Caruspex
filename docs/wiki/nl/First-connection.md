@@ -1,4 +1,4 @@
-<!-- en: 9c1c769c -->
+<!-- en: a5026384 -->
 # Eerste verbinding
 
 Je hebt de auto, een [adapter](Choosing-an-adapter.md) en ongeveer vijf minuten nodig. Geen auto bij de hand? Neem de
@@ -33,6 +33,9 @@ opnieuw openen via de instellingen en via de pagina Verbinden.
 | CAN-interface met wifi | Verbind met zijn netwerk, kies **CAN-interface via wifi** en controleer het adres. De meeste gebruiken `192.168.4.1:23`. |
 | KKL-kabel | Heeft eigen pagina's in de expertmodus, zie [Oudere VW's en BMW's](Older-VW-and-BMW-cars.md). |
 
+Als Caruspex de naam van een Bluetooth-apparaat niet kent, vraagt het of dit jouw OBD-adapter is. Zeg alleen ja als het de adapter
+in de aansluiting is. Ook lampen en printers in de buurt kunnen in de lijst staan.
+
 ## Wat er na het verbinden gebeurt
 
 Caruspex leest het VIN en vertelt je welke auto het is. Passen er meerdere modellen, dan vraagt het welke. De auto krijgt een
@@ -40,7 +43,7 @@ eigen plek in de [garage](Garage-and-backup.md), ook [zonder VIN](Garage-and-bac
 adapter, poort en protocol, zodat het de volgende keer sneller gaat.
 
 Druk daarna op de startpagina op **Alles uitlezen**. Dat leest de auto, zijn fouten en elke regeleenheid achter elkaar uit.
-Het leest alleen en verandert niets. Aan het eind kun je een testverslag maken, waarin het VIN en het kenteken ontbreken.
+Het leest alleen en verandert niets. Krijgt een stap geen antwoord, dan gaat het na een tijdje door met de volgende. Aan het eind kun je een testverslag maken, waarin het VIN en het kenteken ontbreken.
 
 ## Goede volgende stappen
 

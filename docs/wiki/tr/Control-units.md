@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Kontrol üniteleri
 
 Bir araçta birçok küçük bilgisayar vardır. Basit bir okuyucu yalnızca motora sorar. **Tüm kontrol üniteleri** sayfası
@@ -18,7 +18,9 @@ Her tam tarama [garajda](Garage-and-backup.md) saklanır ve bir öncekiyle karş
 ## Bilmekte fayda var
 
 - **Yanıt vermeyen bir ünite** araçta hiç olmayabilir ya da uyuyordur.
-- **Reddeden bir ünite** "okunamıyor" olarak gösterilir, asla "arıza yok" olarak değil.
+- **Reddeden bir ünite** "okunamıyor" olarak gösterilir, asla "arıza yok" olarak değil. Sonuç, okunamayan ünitelerin adlarını verir.
+- **Tarama sırasında bağlantı koparsa**, sonraki üniteler "takılı değil" olarak değil, "sorulmadı" olarak gösterilir.
+- **CAN olmayan araçlar** bir ELM327'nin çoğu zaman yalnızca motora ulaşmasına izin verir. Motor arızaları, canlı değerler ve hazırlık durumu orada yine çalışır.
 - **Alarm**: birkaç araçta belirli bir üniteye sorulunca alarm çalabilir. Caruspex o üniteyi atlar ve bunu söyler.
   Yalnızca **Yine de sorgula** düğmesine bastığınızda sorulur.
 - **Ek ağlar**: uygun bir OBDLink adaptörüyle Ford'un (MS-CAN) ve General Motors'un (SW-CAN) gövde üniteleri de

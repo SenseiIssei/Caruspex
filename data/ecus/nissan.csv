@@ -33,49 +33,51 @@
 #   github.com/Bronzorg/Rogue-t33-obd-decode, data/modules.csv at commit c1b4042d67 (MIT), read on
 #   that car. It names the maker of 73D but not its task. 18DADC and 18DAE5 of the Ariya are from
 #   open-ariya, REFERENCE.md at commit 58aa0ccce1; the rear inverter was read on one 2023 e-4ORCE.
-family,kind,request,response,bits,name_de,name_en,note
-NISSAN,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb
-NISSAN,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb
-NISSAN,brakes,740,760,11,Bremsen und ABS,Brakes and ABS,opendbc; OBDb
-NISSAN,instruments,743,763,11,Kombiinstrument,Instrument cluster,opendbc; OBDb
-NISSAN,battery,79B,7BB,11,Batteriesteuerung (LBC),Battery controller (LBC),Leaf; OVMS; OBDb
-NISSAN,hybrid,797,79A,11,Fahrzeugsteuerung (VCM),Vehicle control (VCM),Leaf; OVMS; OBDb
-NISSAN,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,newer cars; OBDb 2021 to 2022
-NISSAN,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,newer cars; listed as transmission by OBDb; 2021 to 2025
-NISSAN,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,newer cars; OBDb 2021 to 2026
-NISSAN,steering,742,762,11,Lenkhilfe (EPS),Power steering (EPS),opendbc
-NISSAN,gateway,18DAD0F1,18DAF1D0,29,Gateway,Gateway,opendbc
-NISSAN,climate,744,764,11,Klimaanlage,Climate control,OBDb 2018 to 2026
-NISSAN,lighting,75C,77C,11,Scheinwerfer,Headlamps,levelling and cornering light; Qashqai and X-Trail; OBDb
-NISSAN,battery,18DADBF1,18DAF1DB,29,Hochvoltbatterie,High voltage battery,Ariya; OBDb 2024 to 2025
-NISSAN,other,758,778,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2014 to 2026
-NISSAN,other,707,727,11,Frontkamera,Front camera,opendbc; OBDb 2018 to 2026
-NISSAN,hybrid,18DADAF1,18DAF1DA,29,Fahrzeugsteuerung (VCM),Vehicle control (VCM),Ariya; open-ariya; OBDb 2024 to 2025
-NISSAN,charger,18DADDF1,18DAF1DD,29,Gleichspannungswandler,DC/DC converter,Ariya; open-ariya
-NISSAN,charger,18DADEF1,18DAF1DE,29,Ladegerät,Charger,Ariya; open-ariya
-NISSAN,hybrid,18DADFF1,18DAF1DF,29,Wechselrichter,Inverter,Ariya; open-ariya
-NISSAN,climate,18DA98F1,18DAF198,29,Wärmepumpe,Heat pump,Ariya; open-ariya
-NISSAN,charger,7D8,7C8,11,Ladeanschluss,Charge port,Ariya; open-ariya
-NISSAN,other,723,735,11,Frontradar,Front radar,open-ariya; OBDb 2018 to 2026
-NISSAN,airbag,752,772,11,Airbag,Airbag,Ariya; open-ariya
-NISSAN,body,745,765,11,Bordnetzsteuergerät (BCM),Body control (BCM),Ariya; open-ariya
-NISSAN,body,74D,76D,11,Stromverteiler (IPDM),Power distribution (IPDM),Ariya; open-ariya
-NISSAN,gearbox,79D,7BD,11,Elektronischer Wählhebel,Electronic shift module,Ariya; open-ariya
-NISSAN,body,799,7B9,11,Schlüsselloser Zugang,Keyless entry,Ariya; open-ariya
-NISSAN,other,70C,700,11,Fahrwerkssteuerung,Chassis control,Ariya; open-ariya
-NISSAN,infotainment,7CA,7DA,11,Telematik,Telematics,Ariya; open-ariya
-NISSAN,infotainment,747,767,11,Audio und Navigation,Audio and navigation,Ariya; open-ariya
-NISSAN,doors,713,733,11,Heckklappe,Tailgate,Ariya; open-ariya
-NISSAN,other,7DC,7DD,11,Frontkamera (Ariya),Front camera (Ariya),Ariya; open-ariya
-NISSAN,parking,7B7,7BA,11,Rundumsichtkamera,Surround view camera,Ariya; open-ariya
-NISSAN,other,7C3,7C9,11,Fahrassistenz (ADAS),Driver assistance (ADAS),Ariya; open-ariya
-NISSAN,other,7D4,7D5,11,Seitenradar hinten,Rear side radar,Ariya; open-ariya
-NISSAN,parking,74E,76E,11,Einparkhilfe,Parking aid,Ariya; open-ariya
-NISSAN,seats,74F,76F,11,Sitzspeicher,Seat memory,Ariya; open-ariya
-NISSAN,engine,18DA12F1,18DAF112,29,Elektrische Nockenwellenverstellung (Einlass),Electric intake valve timing,Rogue 2026
-NISSAN,engine,18DA17F1,18DAF117,29,Steuergerät der variablen Verdichtung (VC-Turbo),Variable compression ratio control (VC-Turbo),Rogue 2026
-NISSAN,gateway,18DAD4F1,18DAF1D4,29,Gateway,Gateway,Rogue 2026
-NISSAN,gearbox,748,768,11,Allradkupplung,All-wheel drive coupling,Rogue 2026
-NISSAN,other,73D,73E,11,"Steuergerät von Aptiv, Aufgabe nicht belegt","Aptiv unit, function not documented",Rogue 2026
-NISSAN,battery,18DADCF1,18DAF1DC,29,"Batteriesteuerung, zweiter Rechner","Battery controller, second processor",Ariya
-NISSAN,hybrid,18DAE5F1,18DAF1E5,29,Wechselrichter hinten (nur Allrad),Rear inverter (all-wheel drive only),Ariya 2023 e-4ORCE
+#   The scan asks these seven only at the model they were read on and names them everywhere else, so
+#   that no other Nissan waits for them (column scan).
+family,kind,request,response,bits,name_de,name_en,note,scan
+NISSAN,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb,
+NISSAN,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb,
+NISSAN,brakes,740,760,11,Bremsen und ABS,Brakes and ABS,opendbc; OBDb,
+NISSAN,instruments,743,763,11,Kombiinstrument,Instrument cluster,opendbc; OBDb,
+NISSAN,battery,79B,7BB,11,Batteriesteuerung (LBC),Battery controller (LBC),Leaf; OVMS; OBDb,
+NISSAN,hybrid,797,79A,11,Fahrzeugsteuerung (VCM),Vehicle control (VCM),Leaf; OVMS; OBDb,
+NISSAN,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,newer cars; OBDb 2021 to 2022,
+NISSAN,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,newer cars; listed as transmission by OBDb; 2021 to 2025,
+NISSAN,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,newer cars; OBDb 2021 to 2026,
+NISSAN,steering,742,762,11,Lenkhilfe (EPS),Power steering (EPS),opendbc,
+NISSAN,gateway,18DAD0F1,18DAF1D0,29,Gateway,Gateway,opendbc,
+NISSAN,climate,744,764,11,Klimaanlage,Climate control,OBDb 2018 to 2026,
+NISSAN,lighting,75C,77C,11,Scheinwerfer,Headlamps,levelling and cornering light; Qashqai and X-Trail; OBDb,
+NISSAN,battery,18DADBF1,18DAF1DB,29,Hochvoltbatterie,High voltage battery,Ariya; OBDb 2024 to 2025,
+NISSAN,other,758,778,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2014 to 2026,
+NISSAN,other,707,727,11,Frontkamera,Front camera,opendbc; OBDb 2018 to 2026,
+NISSAN,hybrid,18DADAF1,18DAF1DA,29,Fahrzeugsteuerung (VCM),Vehicle control (VCM),Ariya; open-ariya; OBDb 2024 to 2025,
+NISSAN,charger,18DADDF1,18DAF1DD,29,Gleichspannungswandler,DC/DC converter,Ariya; open-ariya,
+NISSAN,charger,18DADEF1,18DAF1DE,29,Ladegerät,Charger,Ariya; open-ariya,
+NISSAN,hybrid,18DADFF1,18DAF1DF,29,Wechselrichter,Inverter,Ariya; open-ariya,
+NISSAN,climate,18DA98F1,18DAF198,29,Wärmepumpe,Heat pump,Ariya; open-ariya,
+NISSAN,charger,7D8,7C8,11,Ladeanschluss,Charge port,Ariya; open-ariya,
+NISSAN,other,723,735,11,Frontradar,Front radar,open-ariya; OBDb 2018 to 2026,
+NISSAN,airbag,752,772,11,Airbag,Airbag,Ariya; open-ariya,
+NISSAN,body,745,765,11,Bordnetzsteuergerät (BCM),Body control (BCM),Ariya; open-ariya,
+NISSAN,body,74D,76D,11,Stromverteiler (IPDM),Power distribution (IPDM),Ariya; open-ariya,
+NISSAN,gearbox,79D,7BD,11,Elektronischer Wählhebel,Electronic shift module,Ariya; open-ariya,
+NISSAN,body,799,7B9,11,Schlüsselloser Zugang,Keyless entry,Ariya; open-ariya,
+NISSAN,other,70C,700,11,Fahrwerkssteuerung,Chassis control,Ariya; open-ariya,
+NISSAN,infotainment,7CA,7DA,11,Telematik,Telematics,Ariya; open-ariya,
+NISSAN,infotainment,747,767,11,Audio und Navigation,Audio and navigation,Ariya; open-ariya,
+NISSAN,doors,713,733,11,Heckklappe,Tailgate,Ariya; open-ariya,
+NISSAN,other,7DC,7DD,11,Frontkamera (Ariya),Front camera (Ariya),Ariya; open-ariya,
+NISSAN,parking,7B7,7BA,11,Rundumsichtkamera,Surround view camera,Ariya; open-ariya,
+NISSAN,other,7C3,7C9,11,Fahrassistenz (ADAS),Driver assistance (ADAS),Ariya; open-ariya,
+NISSAN,other,7D4,7D5,11,Seitenradar hinten,Rear side radar,Ariya; open-ariya,
+NISSAN,parking,74E,76E,11,Einparkhilfe,Parking aid,Ariya; open-ariya,
+NISSAN,seats,74F,76F,11,Sitzspeicher,Seat memory,Ariya; open-ariya,
+NISSAN,engine,18DA12F1,18DAF112,29,Elektrische Nockenwellenverstellung (Einlass),Electric intake valve timing,Rogue 2026,Nissan|Rogue|T33
+NISSAN,engine,18DA17F1,18DAF117,29,Steuergerät der variablen Verdichtung (VC-Turbo),Variable compression ratio control (VC-Turbo),Rogue 2026,Nissan|Rogue|T33
+NISSAN,gateway,18DAD4F1,18DAF1D4,29,Gateway,Gateway,Rogue 2026,Nissan|Rogue|T33
+NISSAN,gearbox,748,768,11,Allradkupplung,All-wheel drive coupling,Rogue 2026,Nissan|Rogue|T33
+NISSAN,other,73D,73E,11,"Steuergerät von Aptiv, Aufgabe nicht belegt","Aptiv unit, function not documented",Rogue 2026,Nissan|Rogue|T33
+NISSAN,battery,18DADCF1,18DAF1DC,29,"Batteriesteuerung, zweiter Rechner","Battery controller, second processor",Ariya,Nissan|Ariya
+NISSAN,hybrid,18DAE5F1,18DAF1E5,29,Wechselrichter hinten (nur Allrad),Rear inverter (all-wheel drive only),Ariya 2023 e-4ORCE,Nissan|Ariya

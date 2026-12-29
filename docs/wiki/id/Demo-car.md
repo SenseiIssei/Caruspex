@@ -1,4 +1,4 @@
-<!-- en: 78ec6ef8 -->
+<!-- en: b8d2f80e -->
 # Mobil demo
 
 Mobil demo sudah ada di dalam Caruspex. Ia adalah adaptor simulasi dengan mobil simulasi di belakangnya, jadi setiap halaman bisa dicoba
@@ -28,3 +28,45 @@ Mobil ini rekaan. Kesalahan dan nilainya tidak menunjukkan apa pun tentang model
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | mencabut kabel setelah waktu itu, untuk melihat seperti apa koneksi yang terputus |
 
 Sesi nyata bisa diputar ulang dengan cara yang sama, lihat [rekaman](Reports-and-recordings.md#recordings).
+
+## Paket kendaraan
+
+Sebagai ganti mobil bawaan, demo bisa memuat paket kendaraan. Itu adalah berkas JSON yang menggambarkan sebuah mobil: protokol, unit kontrol, nilai, VIN, dan kesalahan. Paket ini untuk orang yang menguji Caruspex atau membangun sesuatu di atasnya.
+
+Di halaman **Hubungkan** pilih mobil demo, lalu pilih paketnya di daftar di bawahnya. Kolom **Benih** menerima angka atau `random`. Benih yang sama mengulang jalannya demo yang sama.
+
+| Paket bawaan | Isinya |
+|---|---|
+| `j1850-pwm-no-vin` | J1850 PWM, tanpa VIN, level bahan bakar hanya lewat permintaan khusus pabrikan |
+| `j1850-vpw` | J1850 VPW dengan VIN dan level bahan bakar |
+| `iso9141-no-vin` | ISO 9141-2, tanpa VIN, hanya beberapa nilai |
+| `can29-two-units` | CAN 29 bit, dua unit menjawab permintaan yang sama |
+| `kwp-fast` | KWP2000 dengan inisialisasi cepat |
+| `multi-ecu-legacy` | J1850 VPW, jawaban dua unit bertabrakan |
+| `refuel-and-disconnect` | tangki diisi dan sambungan terputus, pada waktu yang tetap |
+| `intermittent-faults` | kesalahan dan diam tanpa jawaban yang muncul secara acak |
+
+### Menjalankan paket tanpa halaman
+
+| Baris perintah | Aplikasi | Fungsinya |
+|---|---|---|
+| `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | memuat paket bawaan atau sebuah berkas |
+| `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | menetapkan benih |
+| `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | memperbaiki kesalahan kecil dalam paket dan mendaftarnya |
+
+### Paket dari rekamanmu sendiri
+
+`caruspex_cli pack-from-recording <recording> -o <pack.json>` mengubah sebuah [rekaman](Reports-and-recordings.md#recordings) menjadi paket yang menjawab seperti mobil yang direkam.
+
+- VIN, nomor seri, kode bengkel, dan alamat diganti dengan nilai karangan. Dengan `--include-vin` semuanya tetap.
+- Ringkasan menampilkan setiap nilai yang diganti di samping aslinya. Simpan untuk dirimu sendiri.
+- Berkas yang sudah ada hanya ditimpa dengan `--force`. Rekamannya tidak pernah diubah.
+
+### Menulis paket
+
+- **Nilai** bisa tetap, mengikuti perjalanan bawaan, atau berupa ramp, kurva, anak tangga, urutan, atau noise. Sebuah `sequence` maju satu langkah setiap kali dibaca; dengan `repeat` false ia bertahan di nilai terakhirnya.
+- **Peristiwa** terjadi pada waktu tetap (`at_s`), setelah sejumlah permintaan (`at_request`), atau secara acak (`chance_per_request`, `rate_per_minute`, dibatasi oleh `cooldown_s`, `max_times`, `after_s`, dan `before_s`). Peristiwa bisa memutus sambungan, membuat sebuah unit diam, atau mengubah kesalahannya.
+- **Tabrakan**: `collision` membuat sebuah jawaban tiba sebagai `data_error`, `garbled`, atau `duplicate`.
+- **Setelah terputus** akibat sebuah peristiwa, menyambungkan lagi melanjutkan jalannya demo yang sama. Kalau kamu memutuskan sendiri atau memilih paket atau benih lain, semuanya mulai dari awal.
+- **Mengulang jalannya demo**: peristiwa yang mengikuti waktu bisa mengenai permintaan lain di komputer yang lebih lambat.
+- **Batas**: satu berkas maksimal 1 MB. Kolom yang tidak dikenal, nilai yang saling merujuk secara melingkar, dan rantai lebih dari 16 nilai ditolak. Setiap kesalahan disebut beserta tempatnya, misalnya `signals.fuel.then[1].clamp`.

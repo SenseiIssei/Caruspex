@@ -113,7 +113,7 @@ export function ObdlinkMxNote() {
   ) : (
     <Note icon="info" tone="var(--warn)" title={ti("OBDLink MX+ und LX gehen hier noch nicht")}>
       {ti(
-        "Beide nutzen klassisches Bluetooth. Das lässt Apple nur zu, wenn der Hersteller des Adapters die App dafür anmeldet. Auf iPhone und iPad einen Adapter mit Bluetooth LE oder WLAN nehmen.",
+        "Beide nutzen klassisches Bluetooth. Das lässt Apple nur zu, wenn der Hersteller des Adapters die App dafür anmeldet. Auf iPhone und iPad einen Adapter mit Bluetooth LE oder WLAN nehmen. Den MX+ kann nur die Version aus TestFlight nutzen.",
       )}
     </Note>
   );

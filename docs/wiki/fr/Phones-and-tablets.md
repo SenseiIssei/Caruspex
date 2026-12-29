@@ -1,4 +1,4 @@
-<!-- en: 732e2df4 -->
+<!-- en: 393a8a78 -->
 # Téléphones et tablettes
 
 L'application pour téléphone est le même programme que sur l'ordinateur, avec une présentation adaptée aux petits écrans. **Ni l'application Android ni l'application iPhone n'a encore été confirmée avec un vrai adaptateur dans une vraie voiture**, chaque rapport aide donc.
@@ -29,15 +29,17 @@ L'application est en test via [TestFlight](https://testflight.apple.com/join/R3R
 
 | Ce qui marche | Ce qui ne marche pas |
 |---|---|
-| adaptateurs Bluetooth LE, par exemple Vgate iCar Pro BLE, vLinker avec LE, OBDLink CX, Veepeak BLE | Bluetooth classique : les boîtiers bon marché avec code PIN, **OBDLink MX+ et LX** |
+| adaptateurs Bluetooth LE, par exemple Vgate iCar Pro BLE, vLinker avec LE, OBDLink CX, Veepeak BLE | Bluetooth classique : les boîtiers bon marché avec code PIN, **OBDLink LX** |
 | adaptateurs Wi-Fi | câbles USB, KKL et réseau, interfaces CAN sur câble |
 | interfaces CAN (SLCAN, GVRET) et adaptateurs ENET qui ont leur propre Wi-Fi | |
 | voiture de démo et enregistrements | |
+| OBDLink MX+, pas encore essayé avec un vrai, voir plus bas | |
 
 - iOS demande une fois l'accès au **Bluetooth** et une fois au **réseau local**. Les deux sont nécessaires, selon l'adaptateur.
 - **ENET par Wi-Fi** : saisissez l'adresse de la voiture. Sur un iPhone, une application ne peut pas la chercher sur le réseau.
 - N'associez pas l'adaptateur dans les réglages d'iOS. Les adaptateurs Bluetooth LE se trouvent depuis l'application. L'OBDLink CX
   et le [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) demandent un appairage à la connexion.
+- L'exception est l'**OBDLink MX+** : associez-le d'abord dans les réglages de l'iPhone, sous Bluetooth, puis lancez la recherche dans Caruspex. La version de TestFlight peut l'utiliser, mais personne ne l'a encore essayée avec un vrai MX+. Les forks et les versions que vous compilez vous-même ne peuvent pas l'utiliser : il faudrait le demander vous-même à OBDLink.
 - Les fichiers sont dans l'application Fichiers, sous « Sur mon iPhone », « Caruspex ».
 
 ## Aider avec un essai

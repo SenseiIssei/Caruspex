@@ -164,6 +164,13 @@ pub(crate) struct Found {
     pub years_off: i32,
 }
 
+impl Found {
+    /// There is a model, and it was built in one of the possible years.
+    pub(crate) fn fits(&self) -> bool {
+        !self.models.is_empty() && self.years_off <= TOLERANCE
+    }
+}
+
 /// The rows that fit best for one of the possible model years.
 struct Hit {
     year: i32,

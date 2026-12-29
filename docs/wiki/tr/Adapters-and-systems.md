@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 9e3b9051 -->
 # Adaptörler ve sistemler
 
 ## Ne nerede çalışır
@@ -64,12 +64,13 @@ Bluetooth LE ikisinde de yeniyken kapalıdır ve birkaç adım daha gerektirir:
 3. Bağlanırken cihazınız bu altı haneyi sorar. Onlar olmadan adaptör cevap vermez. WiCAN PRO yeni bir cihazı yalnızca
    Bluetooth açıldıktan veya düğmesine basıldıktan sonraki beş dakika içinde kabul eder.
 
-iPhone'da ve bilgisayarda Caruspex'in bu sürümü bu haneleri yalnızca birkaç saniye bekler. Adaptör orada sessiz kalırsa Wi-Fi
-kullanın. Adımlar [üreticinin kılavuzundan](https://docs.meatpi.com/) alınmıştır. Bunu gerçek bir WiCAN ile denemedim.
+iPhone'da ve bilgisayarda Caruspex bu haneleri 30 saniyeye kadar bekler. Adımlar
+[üreticinin kılavuzundan](https://docs.meatpi.com/) alınmıştır. Bunu gerçek bir WiCAN ile denemedim.
 
 ## Bilinen sınırlar
 
-- **iPhone'da OBDLink MX+ ve LX**: mümkün değil. Klasik Bluetooth kullanırlar ve Apple bunu yalnızca onaylı üreticilere açar.
+- **iPhone'da OBDLink MX+**: yalnızca TestFlight sürümüyle ve gerçeğiyle henüz denenmedi, bkz. [Telefonlar ve tabletler](Phones-and-tablets.md#iphone-and-ipad).
+- **iPhone'da OBDLink LX**: mümkün değil. Klasik Bluetooth kullanır ve Apple bunu yalnızca onaylı adaptörlere açar.
 - **K+DCAN**: yalnızca K-hattı modu, D-CAN değil.
 - **CAN FD**: yalnızca SocketCAN, J2534 ve candleLight üzerinden.
 - **Wi-Fi üzerinden candleLight, GVRET ve ENET**: yalnızca simüle edilmiş cihazlarla denendi, gerçek cihazlarla denenmedi.

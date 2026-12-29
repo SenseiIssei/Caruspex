@@ -139,6 +139,24 @@ fn the_demo_truck_is_bought_with_questions() {
     );
 }
 
+/// The emission lamp stays on for some drives after the fault went away;
+/// such a truck was called unremarkable.
+#[test]
+fn a_lit_lamp_without_an_active_fault_is_told() {
+    let mut input = demo();
+    input.faults[0].active.clear();
+    let r = evaluate_used_truck(&input);
+    assert_eq!(level(&r, "lamp_amber"), Level::Warning);
+    assert_ne!(r.report.light, Some(TrafficLight::Green));
+    // With an active fault the fault carries the warning.
+    assert!(
+        evaluate_used_truck(&demo())
+            .report
+            .find("lamp_amber")
+            .is_none()
+    );
+}
+
 #[test]
 fn a_turned_back_dashboard_is_red() {
     let mut input = demo();

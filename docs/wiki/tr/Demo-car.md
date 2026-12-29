@@ -1,4 +1,4 @@
-<!-- en: 78ec6ef8 -->
+<!-- en: b8d2f80e -->
 # Demo araç
 
 Demo araç Caruspex'in içinde hazır gelir. Arkasında simüle edilmiş bir araç olan simüle edilmiş bir adaptördür; böylece
@@ -30,3 +30,53 @@ Araç uydurmadır. Arızaları ve değerleri gerçek hiçbir model hakkında bir
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | kopan bir bağlantının nasıl göründüğünü görmek için bu süreden sonra kabloyu çeker |
 
 Gerçek bir oturum da aynı şekilde oynatılabilir, bkz. [kayıtlar](Reports-and-recordings.md#recordings).
+
+## Araç paketleri
+
+Demo, yerleşik araç yerine bir araç paketi yükleyebilir. Bu, bir aracı tarif eden bir JSON dosyasıdır: protokol, kontrol
+üniteleri, değerler, VIN ve arızalar. Caruspex'i test eden veya onun üzerine bir şeyler geliştiren kişiler içindir.
+
+**Bağlan** sayfasında demo aracı, ardından altındaki listeden paketi seçin. **Tohum** alanı bir sayı veya `random` alır.
+Aynı tohum bir çalıştırmayı tekrarlar.
+
+| Yerleşik paket | Ne olduğu |
+|---|---|
+| `j1850-pwm-no-vin` | J1850 PWM, VIN yok, yakıt seviyesi yalnızca üreticinin kendi isteğinden |
+| `j1850-vpw` | VIN ve yakıt seviyesi olan J1850 VPW |
+| `iso9141-no-vin` | ISO 9141-2, VIN yok, yalnızca birkaç değer |
+| `can29-two-units` | 29 bit CAN, aynı isteğe iki ünite yanıt verir |
+| `kwp-fast` | fast init ile KWP2000 |
+| `multi-ecu-legacy` | J1850 VPW, iki ünitenin yanıtları çakışır |
+| `refuel-and-disconnect` | belirli bir anda depo doldurulur ve bağlantı kopar |
+| `intermittent-faults` | rastgele gelen arızalar ve sessizlikler |
+
+### Sayfayı kullanmadan paket başlatmak
+
+| Komut satırı | Uygulama | Ne yapar |
+|---|---|---|
+| `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | yerleşik bir paketi veya bir dosyayı yükler |
+| `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | tohumu ayarlar |
+| `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | paketteki küçük hataları onarır ve listeler |
+
+### Kendi kaydınızdan bir paket
+
+`caruspex_cli pack-from-recording <recording> -o <pack.json>` bir [kaydı](Reports-and-recordings.md#recordings), kaydedilen
+araç gibi yanıt veren bir pakete dönüştürür.
+
+- VIN, seri numaraları, servis kodları ve adresler uydurma olanlarla değiştirilir. `--include-vin` ile olduğu gibi kalırlar.
+- Özet, değiştirilen her değeri aslının yanında gösterir. Onu kendinize saklayın.
+- Var olan bir dosya yalnızca `--force` ile değiştirilir. Kayıt hiçbir zaman değiştirilmez.
+
+### Paket yazmak
+
+- **Değerler** sabit olabilir, yerleşik sürüşü izleyebilir ya da bir rampa, eğri, basamak, dizi veya gürültü olabilir. Bir
+  `sequence` her okunduğunda bir adım ilerler; `repeat` false ise son değerinde kalır.
+- **Olaylar** belirli bir anda (`at_s`), belirli sayıda istekten sonra (`at_request`) veya rastgele (`chance_per_request`,
+  `rate_per_minute`; `cooldown_s`, `max_times`, `after_s` ve `before_s` ile sınırlanır) gelir. Bağlantıyı koparır, bir üniteyi
+  susturur veya arızalarını değiştirir.
+- **Çakışmalar**: `collision` bir yanıtın `data_error`, `garbled` veya `duplicate` olarak gelmesini sağlar.
+- **Bir olayın yol açtığı kesintiden sonra** yeniden bağlanmak aynı çalıştırmayla devam eder. Bağlantıyı kendiniz keserseniz veya
+  başka bir paket ya da tohum seçerseniz baştan başlar.
+- **Bir çalıştırmayı tekrarlamak**: zamana bağlı olaylar, daha yavaş bir bilgisayarda başka bir isteğe denk gelebilir.
+- **Sınırlar**: bir dosya en fazla 1 MB olabilir. Bilinmeyen alanlar, birbirine döngü halinde başvuran değerler ve 16 değerden
+  uzun zincirler reddedilir. Her hata yeriyle birlikte belirtilir, örneğin `signals.fuel.then[1].clamp`.

@@ -39,7 +39,8 @@ When Caruspex is open and connected, the AI can use this connection, also with B
 itself. Switch it on in the [settings](Settings.md) under **AI reads along**. It ends when you close Caruspex.
 
 - The AI can only read there. Clearing is not possible this way.
-- What you click comes first.
+- What you click comes first. You can minimize Caruspex or work in another window, the AI reads on.
+- For a car without a VIN the model you picked in Caruspex counts for the AI too.
 - The title bar shows that it is on and what is being read. **What the AI has read** lists the last requests.
 
 ## Allowing it to clear faults

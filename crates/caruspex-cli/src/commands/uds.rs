@@ -3,7 +3,7 @@
 use caruspex_data::dtc::{brand_family, brand_family_label, brand_for_codes, lookup_dtc};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
-    is_partial_list, leave_out_alarm_units, mark_saab_fault_lists,
+    is_partial_list, leave_out_alarm_units, mark_saab_fault_lists, units_of_model,
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
@@ -441,15 +441,17 @@ struct DefaultScan {
 fn default_scan(vin: &str) -> DefaultScan {
     let info = decode_vin(vin, 0);
     let badge = brand_family(brand_for_codes(&info.brand, &info.brand_candidates));
-    let built_by_another = catalog::match_vin(&info)
-        .generation
-        .is_some_and(|g| catalog::code_brand(g).is_empty());
+    let car = catalog::match_vin(&info).generation;
+    let built_by_another = car.is_some_and(|g| catalog::code_brand(g).is_empty());
     let family = if built_by_another {
         String::new()
     } else {
         badge.clone()
     };
     let mut list = ecu_definitions(&family);
+    if let Some(g) = car {
+        list.append(&mut units_of_model(&family, g.brand, g.model, g.generation));
+    }
     let by_brand = !list.is_empty();
     // Of some brands only a few units are known: ask the usual ones too.
     if !by_brand || is_partial_list(&family) {
@@ -568,6 +570,15 @@ mod tests {
         assert_eq!(mg.left_out[0].request, 0x740);
         let picked = parse_uds_ids("740").unwrap();
         assert_eq!((picked[0].request, picked[0].response), (0x740, 0x748));
+
+        // Read on this Rogue only: asked there, not at another Nissan.
+        let aptiv = |vin: &str| default_scan(vin).list.iter().any(|d| d.request == 0x73D);
+        assert!(aptiv("5N1AT3AB0NC000001"));
+        assert!(!aptiv("5N1AT2MT0GC000001"));
+        // The same with the Renault 5 and a Clio.
+        let sounder = |vin: &str| default_scan(vin).list.iter().any(|d| d.request == 0x73F);
+        assert!(sounder("VYSP0100000000001"));
+        assert!(!sounder("VF1RFA00012345678"));
 
         let golf = default_scan("WVWZZZ1KZ6W000001");
         assert_eq!(golf.family, "VAG");

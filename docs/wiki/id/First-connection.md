@@ -1,4 +1,4 @@
-<!-- en: 9c1c769c -->
+<!-- en: a5026384 -->
 # Koneksi pertama
 
 Kamu memerlukan mobil, sebuah [adaptor](Choosing-an-adapter.md), dan sekitar lima menit. Tidak ada mobil? Pakai
@@ -32,13 +32,14 @@ dibuka lagi dari pengaturan dan dari halaman Hubungkan.
 | Antarmuka CAN dengan Wi-Fi | Sambungkan ke jaringannya, pilih **Antarmuka CAN lewat Wi-Fi**, dan periksa alamatnya. Kebanyakan memakai `192.168.4.1:23`. |
 | Kabel KKL | Punya halaman sendiri dalam mode profesional, lihat [Mobil VW dan BMW lama](Older-VW-and-BMW-cars.md). |
 
+Kalau Caruspex tidak mengenali nama sebuah perangkat Bluetooth, ia bertanya apakah ini adaptor OBD-mu. Jawab ya hanya kalau itu memang yang terpasang di soket. Lampu dan printer di sekitar juga bisa muncul di daftar.
+
 ## Apa yang terjadi setelah tersambung
 
 Caruspex membaca VIN dan memberi tahu mobil apa itu. Kalau beberapa model cocok, ia bertanya. Mobilnya mendapat entri di
 [garasi](Garage-and-backup.md), juga [tanpa VIN](Garage-and-backup.md#cars-without-a-vin), dan Caruspex mengingat adaptor, port, dan protokolnya, sehingga lain kali lebih cepat.
 
-Lalu tekan **Baca semua** di halaman awal. Ia membaca mobil, kesalahannya, dan setiap unit kontrol secara berurutan. Ia hanya
-membaca dan tidak mengubah apa pun. Di akhir kamu bisa membuat laporan uji, yang tidak menyertakan VIN dan nomor polisi.
+Lalu tekan **Baca semua** di halaman awal. Ia membaca mobil, kesalahannya, dan setiap unit kontrol secara berurutan. Ia hanya membaca dan tidak mengubah apa pun. Kalau sebuah langkah tidak mendapat jawaban, setelah beberapa saat ia lanjut ke langkah berikutnya. Di akhir kamu bisa membuat laporan uji, yang tidak menyertakan VIN dan nomor polisi.
 
 ## Langkah berikutnya yang bagus
 

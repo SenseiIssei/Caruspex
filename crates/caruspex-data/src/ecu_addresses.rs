@@ -9,7 +9,7 @@
 use caruspex_i18n::{Text, l};
 
 use crate::generated::ecu_one_model::ONE_MODEL;
-use crate::generated::ecu_rows::{ALARM_UNITS, ECU_ROWS, NAMED_ONLY};
+use crate::generated::ecu_rows::{ALARM_UNITS, ASKED_AT, ECU_ROWS, NAMED_ONLY};
 
 /// The order of the variants is the scan order: engine, gearbox, brakes,
 /// airbag, steering, instruments, gateway, then the rest.
@@ -172,10 +172,45 @@ pub fn ecu_definitions(family: &str) -> Vec<EcuDefinition> {
 
 /// Every unit known for a family by name, in the order of
 /// [`ecu_definitions`]: the ones a scan asks and the ones that are only
-/// named (the `scan` column in data/ecus says no), which a scan shows by
-/// this name when a survey or the address sweep finds them.
+/// named (the `scan` column in data/ecus says no or names another car),
+/// which a scan shows by this name when a survey or the address sweep finds
+/// them.
 pub fn ecu_names(family: &str) -> Vec<EcuDefinition> {
     rows(family, true)
+}
+
+/// Not in the list every car of the family is asked by.
+fn is_named_only(row: &EcuRow) -> bool {
+    let unit = (row.family, row.response);
+    NAMED_ONLY.contains(&unit) || ASKED_AT.iter().any(|(f, r, _)| (*f, *r) == unit)
+}
+
+/// The units of the list of `family` that a scan asks at this car only, by its
+/// brand, model and generation in the catalogue. They were read on this model,
+/// and no other car of the family has to wait for them.
+pub fn units_of_model(
+    family: &str,
+    brand: &str,
+    model: &str,
+    generation: &str,
+) -> Vec<EcuDefinition> {
+    let here = |car: &str| {
+        let mut parts = car.split('|');
+        parts.next() == Some(brand)
+            && parts.next() == Some(model)
+            && parts.next().is_none_or(|g| g == generation)
+    };
+    let asked: Vec<u32> = ASKED_AT
+        .iter()
+        .filter(|(f, _, car)| *f == family && here(car))
+        .map(|(_, response, _)| *response)
+        .collect();
+    if asked.is_empty() {
+        return Vec::new();
+    }
+    let mut out = ecu_names(family);
+    out.retain(|d| asked.contains(&d.response));
+    out
 }
 
 fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
@@ -185,7 +220,7 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
     let mut out: Vec<EcuDefinition> = ECU_ROWS
         .iter()
         .filter(|row| row.family == family)
-        .filter(|row| named_only_too || !NAMED_ONLY.contains(&(row.family, row.response)))
+        .filter(|row| named_only_too || !is_named_only(row))
         .map(from_row)
         .collect();
     // Stable, so that two units of the same kind keep their CSV order.
@@ -367,7 +402,7 @@ pub fn wide_ecu_sweep() -> Vec<EcuDefinition> {
     let mut answers: Vec<u32> = ECU_ROWS
         .iter()
         .filter(|row| row.extended29)
-        .filter(|row| !NAMED_ONLY.contains(&(row.family, row.response)))
+        .filter(|row| !is_named_only(row))
         .filter(|row| !ALARM_UNITS.contains(&(row.family, row.request)))
         .map(|row| row.response)
         .collect();
@@ -566,6 +601,7 @@ mod tests {
                     | "MERCEDES"
                     | "MG"
                     | "PORSCHE"
+                    | "NISSAN"
                     | "RENAULT"
                     | "FIAT"
             ) {
@@ -1065,12 +1101,17 @@ mod tests {
         assert_eq!(scanned("FORD", 0x716), (0, String::new()));
         // Read on one car only: named, but the scan of the brand does not ask them.
         for (family, request, response, name) in [
-            ("RENAULT", 0x73F, 0x761, "Pedestrian warning sounder"),
+            (
+                "RENAULT",
+                0x73F,
+                0x761,
+                "Pedestrian warning sounder (Renault 5)",
+            ),
             (
                 "FIAT",
                 0x18DA_17F1,
                 0x18DA_F117,
-                "Engine control 2 (cylinder bank 2)",
+                "Engine control 2 (cylinder bank 2, Giulia Quadrifoglio)",
             ),
         ] {
             assert_eq!(scanned(family, request), (0, String::new()), "{family}");
@@ -1109,6 +1150,45 @@ mod tests {
         assert_eq!(name("JLR", 0x730), "Lenkhilfe (EPS, I-Pace)");
         assert_eq!(name("JLR", 0x7E0), "Motorsteuerung");
         assert_eq!(name("NISSAN", 0x748), "Allradkupplung (Rogue 2026)");
+    }
+
+    /// Read on one Rogue and on the Ariya: only those are asked, and every
+    /// other car of the family gets the name when it has such a unit.
+    #[test]
+    fn a_unit_of_one_model_is_asked_only_there() {
+        let answers = |generation: [&str; 3]| -> Vec<u32> {
+            let [brand, model, generation] = generation;
+            let mut ids: Vec<u32> = units_of_model("NISSAN", brand, model, generation)
+                .iter()
+                .map(|d| d.response)
+                .collect();
+            ids.sort_unstable();
+            ids
+        };
+        assert_eq!(
+            answers(["Nissan", "Rogue", "T33"]),
+            [0x73E, 0x768, 0x18DA_F112, 0x18DA_F117, 0x18DA_F1D4]
+        );
+        assert_eq!(
+            answers(["Nissan", "Ariya", "FE0"]),
+            [0x18DA_F1DC, 0x18DA_F1E5]
+        );
+        assert!(answers(["Nissan", "Rogue", "T32"]).is_empty());
+        assert!(answers(["Nissan", "Qashqai", "J11"]).is_empty());
+        assert!(answers(["", "", ""]).is_empty());
+        assert_eq!(
+            units_of_model("RENAULT", "Renault", "5 E-Tech", "I").len(),
+            13
+        );
+        // The Renault 5 of 1972 is another car.
+        assert!(units_of_model("RENAULT", "Renault", "5", "I").is_empty());
+        assert!(units_of_model("VAG", "Nissan", "Ariya", "FE0").is_empty());
+
+        for (family, response, _) in ASKED_AT {
+            let has = |list: &[EcuDefinition]| list.iter().any(|d| d.response == *response);
+            assert!(!has(&ecu_scan_list(family)), "{family} {response:X}");
+            assert!(has(&ecu_names(family)), "{family} {response:X}");
+        }
     }
 
     #[test]

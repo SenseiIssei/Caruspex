@@ -205,6 +205,14 @@ pub fn built_in_pid(key: i32) -> Option<CustomPid> {
         .map(|(key, row, i)| row.pid(key, i))
 }
 
+/// The English full and short name of the built-in value with this key, the
+/// same in every language.
+pub(crate) fn english_names(key: i32) -> Option<(String, String)> {
+    let (_, row, i) = values().find(|(k, _, _)| *k == key)?;
+    let n = row.repeat.first + i;
+    Some((numbered(row.name.en, n), numbered(row.short_name.en, n)))
+}
+
 /// Ids of the built-in packs ("caruspex-demo", "hyundai-kona-niro-ev", ...),
 /// the demo pack first. The OBDb packs are listed by [`crate::obdb_packs`].
 pub fn pack_names() -> Vec<&'static str> {

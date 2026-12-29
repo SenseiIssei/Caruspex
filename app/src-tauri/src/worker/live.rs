@@ -2,13 +2,14 @@
 // manufacturer and user values (CustomPids) that share its ticks.
 use caruspex_i18n::l;
 use caruspex_record::{
-    CustomPid, CustomPidReader, CustomReading, USER_KEY_BASE, built_in_pid, obdb_pid,
+    CustomPid, CustomPidReader, CustomReading, USER_KEY_BASE, ambiguities, built_in_pid, obdb_pid,
     parse_torque_csv,
 };
 use serde_json::json;
 
 use super::Worker;
 use super::convert::to_row;
+use super::own_values::OwnRound;
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -52,6 +53,7 @@ impl Worker {
             return;
         }
         self.poll_index = 0;
+        self.silence.new_measurement();
         self.reset_car_quiet_for_measurement();
         // No faster than the configured interval. On the K-Line a request
         // takes longer anyway, but a fast CAN adapter or the simulator would
@@ -136,7 +138,7 @@ impl Worker {
         }
         // Every other tick belongs to the manufacturer values when some are
         // selected. They change slowly and cost an addressing round each time.
-        let keys = self.polled_custom();
+        let keys = self.without_silent_units(self.polled_custom());
         if !keys.is_empty() {
             self.custom_turn = !self.custom_turn;
             if self.custom_turn || self.poll_pids.is_empty() {
@@ -170,6 +172,9 @@ impl Worker {
             .map(|&pid| (pid, values.iter().any(|v| v.pid == pid)))
             .collect();
         self.note_missed(&asked);
+        if asked.contains(&(0x42, false)) {
+            self.voltage_in_place_of_the_car();
+        }
     }
 
     /// One tick while the car is quiet: a single value is asked, the next
@@ -207,8 +212,10 @@ impl Worker {
             .filter(|(pid, _)| self.custom_poll_keys.contains(&pid.key))
             .map(|(pid, r)| {
                 let shown = r.no_value || r.invalid || (r.missing && !r.withheld);
-                (pid.key, r.ok || shown)
+                (pid, r.ok || shown)
             })
+            .filter(|(pid, came)| *came || !self.silence.unheard(pid))
+            .map(|(pid, came)| (pid.key, came))
             .collect();
         let (list, readings): (Vec<_>, Vec<_>) = list
             .into_iter()
@@ -259,7 +266,7 @@ impl Worker {
 
     /// Whether one of these values needs the extended session.
     pub(super) fn needs_session(&self, keys: &[i32]) -> bool {
-        self.with_sources(keys).0.iter().any(|p| p.session != 0)
+        self.with_sources(keys).list.iter().any(|p| p.session != 0)
     }
 
     /// Reads custom values and emits them; returns (ok, failed, first error).
@@ -276,8 +283,13 @@ impl Worker {
         keys: &[i32],
     ) -> (Vec<CustomPid>, Vec<CustomReading>, usize) {
         self.take_up();
-        let (mut list, asked, held) = self.with_sources(keys);
-        let mut readings = {
+        let OwnRound {
+            mut list,
+            asked,
+            sources,
+            held,
+        } = self.with_sources(keys);
+        let (mut readings, direct) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
@@ -288,7 +300,9 @@ impl Worker {
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
-            reader.read_all_with_state(&list, Some(sessions), Some(equation_state))
+            reader.set_sources(sources);
+            let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
+            (readings, reader.take_direct())
         };
         let answered = Self::readings_answered(&readings);
         list.truncate(asked);
@@ -303,6 +317,7 @@ impl Worker {
                 r.withheld = true;
             }
         }
+        self.note_direct(&direct, &list, &mut readings);
         (list, readings, answered)
     }
 
@@ -410,6 +425,7 @@ impl Worker {
         self.measured.clear();
         self.forget_unread(&before);
         self.leave_unused_sessions();
+        self.silence.new_measurement();
         self.poll_timer
             .set_interval(self.settings.poll_interval_ms.max(0) as u64);
         if !self.custom_poll_keys.is_empty() {
@@ -441,7 +457,11 @@ impl Worker {
         self.put_by();
         let (parsed, mut problems) =
             parse_torque_csv(&String::from_utf8_lossy(&data), USER_KEY_BASE);
-        let merged = if !parsed.is_empty()
+        // Values of a unit that can set off this car's alarm are marked, the
+        // page does not tick them by itself.
+        let family = self.car_family.clone();
+        let mut unclear = false;
+        let rows = if !parsed.is_empty()
             && let Ok(mut list) = self.user_pids.lock()
         {
             let merged = crate::custom_pids::merge(&mut list, parsed);
@@ -450,19 +470,20 @@ impl Worker {
             {
                 problems.push(e);
             }
-            merged
+            // Also a formula from before that a new value made unclear.
+            unclear = list
+                .iter()
+                .any(|p| !ambiguities(&p.equation, &list).is_empty());
+            crate::custom_pids::to_rows(&merged, &list, family.as_deref())
         } else {
-            parsed
+            crate::custom_pids::to_rows(&parsed, &parsed, family.as_deref())
         };
-        // Values of a unit that can set off this car's alarm are marked, the
-        // page does not tick them by itself.
-        let rows = crate::custom_pids::to_rows(&merged, self.car_family.as_deref());
         if !rows.is_empty() {
             self.equation_state.reset_all();
         }
         self.emit(
             "custom_imported",
-            json!({ "rows": rows, "errors": problems }),
+            json!({ "rows": rows, "errors": problems, "unclear": unclear }),
         );
     }
 }

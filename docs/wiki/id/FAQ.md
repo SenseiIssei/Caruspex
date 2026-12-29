@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # Tanya jawab
 
 ### Apakah Caruspex berbayar?
@@ -7,7 +7,7 @@ Tidak. Ini perangkat lunak bebas dengan lisensi MIT, tanpa iklan, akun, atau tam
 
 ### Adaptor mana yang sebaiknya saya beli?
 
-Untuk kebanyakan orang, ELM327 USB dengan chip FTDI atau CH340, atau OBDLink. Untuk iPhone harus Bluetooth LE atau Wi-Fi. Lihat
+Untuk kebanyakan orang, ELM327 USB dengan chip FTDI atau CH340, atau OBDLink. Untuk iPhone harus Bluetooth LE, Wi-Fi, atau OBDLink MX+. Lihat
 [Memilih adaptor](Choosing-an-adapter.md).
 
 ### Apakah bisa dipakai di mobil saya?

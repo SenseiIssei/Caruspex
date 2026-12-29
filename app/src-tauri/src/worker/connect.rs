@@ -217,6 +217,7 @@ impl Worker {
         // Said about a car without a VIN, and this may be another one.
         self.picked_model.take_if(|(vin, _)| vin.is_empty());
         self.left_out.clear();
+        self.silence.forget();
         self.found_units.clear();
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
         // control unit page.
@@ -1232,13 +1233,13 @@ impl Worker {
     }
 
     pub(super) fn stop_recording(&mut self) {
-        let (exchanges, path) = active_recording(&self.elm)
-            .map(|h| (h.exchanges(), h.path().to_string()))
+        let (exchanges, path, error) = active_recording(&self.elm)
+            .map(|h| (h.exchanges(), h.path().to_string(), h.error().to_string()))
             .unwrap_or_default();
         stop_recording(&mut self.elm);
         self.emit(
             "recording_state",
-            json!({ "active": false, "path": path, "exchanges": exchanges, "error": "" }),
+            json!({ "active": false, "path": path, "exchanges": exchanges, "error": error }),
         );
     }
 

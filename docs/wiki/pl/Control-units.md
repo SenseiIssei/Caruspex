@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Sterowniki
 
 Auto ma wiele małych komputerów. Prosty czytnik pyta tylko silnik. Strona **Wszystkie sterowniki** (tryb profesjonalny) pyta każdy,
@@ -18,7 +18,9 @@ pełne skanowanie zostaje w [garażu](Garage-and-backup.md) i jest porównywane 
 ## Dobrze wiedzieć
 
 - **Sterownik, który nie odpowiada**, może po prostu nie być zamontowany albo śpi.
-- **Sterownik, który odmawia**, jest pokazywany jako "nie do odczytu", nigdy jako "brak usterek".
+- **Sterownik, który odmawia**, jest pokazywany jako "nie do odczytu", nigdy jako "brak usterek". Wynik wymienia sterowniki, których nie udało się odczytać.
+- **Gdy połączenie się urwie** w trakcie skanu, dalsze sterowniki są pokazywane jako "nie pytano", a nie jako "niezamontowany".
+- **Auta bez CAN** często pozwalają układowi ELM327 dotrzeć tylko do silnika. Usterki silnika, wartości na żywo i gotowość nadal tam działają.
 - **Alarm**: w kilku autach zapytanie określonego sterownika może uruchomić alarm. Caruspex pomija ten sterownik i o tym informuje.
   Pyta go tylko wtedy, gdy naciśniesz **Odpytaj mimo to**.
 - **Dodatkowe sieci**: z pasującym adapterem OBDLink można też odpytać sterowniki nadwozia Forda (MS-CAN) i General Motors

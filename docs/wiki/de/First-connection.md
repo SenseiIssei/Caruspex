@@ -1,4 +1,4 @@
-<!-- en: 9c1c769c -->
+<!-- en: a5026384 -->
 # Erste Verbindung
 
 Du brauchst das Auto, einen [Adapter](Choosing-an-adapter.md) und etwa fünf Minuten. Kein Auto zur Hand? Nimm das
@@ -33,6 +33,9 @@ Assistent kann aus den Einstellungen und von der Seite Verbinden wieder geöffne
 | CAN-Interface mit WLAN | Mit seinem Netzwerk verbinden, **CAN-Interface über WLAN** wählen und die Adresse prüfen. Die meisten nutzen `192.168.4.1:23`. |
 | KKL-Kabel | Hat im Profimodus eigene Seiten, siehe [Ältere VW und BMW](Older-VW-and-BMW-cars.md). |
 
+Kennt Caruspex den Namen eines Bluetooth-Geräts nicht, fragt es, ob das dein OBD-Adapter ist. Sag nur Ja, wenn es wirklich der in
+der Buchse ist. In der Liste können auch Lampen und Drucker aus der Nähe stehen.
+
 ## Was nach dem Verbinden passiert
 
 Caruspex liest die Fahrgestellnummer und sagt dir, welches Auto es ist. Wenn mehrere Modelle passen, fragt es nach. Das
@@ -41,8 +44,8 @@ Auto bekommt seinen Eintrag in der [Garage](Garage-and-backup.md), auch
 damit es beim nächsten Mal schneller geht.
 
 Drück dann auf der Startseite auf **Alles auslesen**. Dabei werden nacheinander das Auto, seine Fehler und jedes
-Steuergerät gelesen. Es wird nur gelesen und nichts verändert. Am Ende kannst du einen Testbericht erstellen, der
-Fahrgestellnummer und Kennzeichen weglässt.
+Steuergerät gelesen. Es wird nur gelesen und nichts verändert. Bekommt ein Schritt keine Antwort, geht es nach einer Weile mit
+dem nächsten weiter. Am Ende kannst du einen Testbericht erstellen, der Fahrgestellnummer und Kennzeichen weglässt.
 
 ## Gute nächste Schritte
 

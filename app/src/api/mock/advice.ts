@@ -252,7 +252,22 @@ export function whatToDo(input: AdviceInput): AdviceReport {
   }
 
   const confirmedFault = input.faults.some((f) => !isPending(f));
-  if (input.milOn === true && !confirmedFault) {
+  const faultsUnknown = !input.faultsRead && input.faults.length === 0;
+  if (input.milOn === true && faultsUnknown) {
+    const it = draft(
+      SOON,
+      "lamp",
+      L("Motorkontrollleuchte an", "Check engine light on"),
+      L(
+        "Das Steuergerät meldet die Motorkontrollleuchte als eingeschaltet. Bei laufendem Motor muss sie aus sein; leuchtet sie, liegt ein bestätigter Fehler an der Abgasreinigung oder am Motor vor.",
+        "The control unit reports the check engine light as on. With the engine running it must be off; if it is lit, there is a confirmed fault in the emission control or the engine.",
+      ),
+      0,
+    );
+    it.page = "faults";
+    it.parts = [L("Die Motorkontrollleuchte ist an.", "The check engine light is on.")];
+    items.push(it);
+  } else if (input.milOn === true && !confirmedFault) {
     const it = draft(
       SOON,
       "lamp",
@@ -388,6 +403,12 @@ export function whatToDo(input: AdviceInput): AdviceReport {
       "Weiterfahren geht, aber lass die Punkte unten in den nächsten Wochen ansehen.",
       "You can keep driving, but have the points below looked at in the next few weeks.",
     );
+  } else if (faultsUnknown) {
+    headline = L("Fehlerspeicher noch nicht gelesen", "Fault memory not read yet");
+    summary = L(
+      "Ob Fehler gespeichert sind, ist noch offen. Neu lesen, dann steht hier, was zu tun ist.",
+      "Whether faults are stored is still open. Read again, then this page tells you what to do.",
+    );
   } else if (count(WAIT) > 0) {
     headline = L("Nichts Dringendes", "Nothing urgent");
     summary = L("Was unten steht, kann bis zur nächsten Inspektion warten.", "What is listed below can wait until the next service.");
@@ -397,7 +418,7 @@ export function whatToDo(input: AdviceInput): AdviceReport {
   }
   if (misfire && count(STOP) === 0) summary = lookupDtc(misfire.code).advice;
   else if (safety && count(STOP) === 0) summary = safetyAdvice(safety.system, safety.severity, count(SOON) > 0) ?? summary;
-  return { headline, summary, nothingRead, items: sorted };
+  return { headline, summary, nothingRead: nothingRead || (faultsUnknown && sorted.length === 0), items: sorted };
 }
 
 // --- The connection assistant ----------------------------------------------------------

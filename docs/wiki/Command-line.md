@@ -44,6 +44,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Turn a recording into a car for the demo
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# A problem report, or the text of an issue with one
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # A truck
 caruspex_cli j1939 --port COM5
 ```
@@ -63,6 +71,7 @@ This is the output of `caruspex_cli help`:
   `mcp` clearing has to be allowed first.
 - `caruspex_cli mcp` is meant for [AI programs](AI-programs.md). In a terminal it only waits.
 - `ecus --json` gives `null` with a reason for `status` and `misfires` when they could not be read.
+- `-v` hides the VIN, serial numbers and addresses, so you can post its lines. With `--include-vin` it shows everything.
 - `log` never overwrites an existing file.
 - With `--json` or CSV on the standard output, the lines of `-v` go to the error output.
 - `--did` needs `--ids`, and `--groups` needs `--address`.
@@ -74,7 +83,7 @@ This is the output of `caruspex_cli help`:
 | 0 | everything worked |
 | 1 | wrong command or option, or the file for `log` exists already |
 | 2 | the port or the connection could not be opened |
-| 3 | the adapter or the control unit does not answer |
+| 3 | the adapter or the control unit does not answer, or a scan could not ask every unit |
 | 4 | the car gave no answer to this question |
 | 5 | `log` ended because the connection was lost, or the report could not be written |
 

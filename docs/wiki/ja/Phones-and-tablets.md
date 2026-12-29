@@ -1,4 +1,4 @@
-<!-- en: 732e2df4 -->
+<!-- en: 393a8a78 -->
 # スマートフォンとタブレット
 
 スマートフォン版はコンピューター版と同じプログラムで、小さな画面向けのレイアウトになっています。**Android 版も iPhone 版も、実車と実際のアダプターではまだ確認されていません**。そのため、どんな報告も役に立ちます。
@@ -29,14 +29,16 @@ Wi-Fi 経由の CAN インターフェースと ENET は、Android でも iPhone
 
 | 使える | 使えない |
 |---|---|
-| Bluetooth LE アダプター (例：Vgate iCar Pro BLE、LE 対応の vLinker、OBDLink CX、Veepeak BLE) | クラシック Bluetooth：PIN を使う安い差し込み型、**OBDLink MX+ と LX** |
+| Bluetooth LE アダプター (例：Vgate iCar Pro BLE、LE 対応の vLinker、OBDLink CX、Veepeak BLE) | クラシック Bluetooth：PIN を使う安い差し込み型、**OBDLink LX** |
 | Wi-Fi アダプター | USB、KKL、LAN ケーブル、有線の CAN インターフェース |
 | 自前の Wi-Fi を持つ CAN インターフェース (SLCAN, GVRET) と ENET アダプター | |
 | デモカーと記録 | |
+| OBDLink MX+（実物では未確認、下を参照） | |
 
 - iOS は **Bluetooth** と **ローカルネットワーク** の許可を一度ずつ求めます。アダプターによって、どちらも必要です。
 - **Wi-Fi 経由の ENET**：車のアドレスを入力してください。iPhone では、アプリがネットワーク内で車を探すことは許されていません。
 - iOS の設定でアダプターをペアリングしないでください。Bluetooth LE アダプターはアプリの中で見つけます。OBDLink CX と [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) は、接続時にペアリングを求めます。
+- 例外は **OBDLink MX+** です。先に iPhone の設定の Bluetooth でペアリングしてから、Caruspex で検索してください。TestFlight 版で使えますが、実物の MX+ ではまだ誰も試していません。フォークや自分でビルドした版では使えません。使うには自分で OBDLink に問い合わせる必要があります。
 - ファイルは「ファイル」アプリの「このiPhone内」、「Caruspex」にあります。
 
 ## テストに協力する

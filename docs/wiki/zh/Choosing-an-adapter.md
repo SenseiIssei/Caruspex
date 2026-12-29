@@ -1,4 +1,4 @@
-<!-- en: 6db2a745 -->
+<!-- en: a4cba64b -->
 # 选择适配器
 
 适配器是插在汽车诊断接口和你的电脑或手机之间的那个插头。哪一款合适，取决于你的**车**和你想用的**设备**。
@@ -18,14 +18,14 @@
 | Windows | 本页提到的全部 |
 | Linux、macOS | 除 J2534 外的全部；在 macOS 上优先选 USB、WLAN 或低功耗蓝牙 |
 | Android | WLAN、经典蓝牙、低功耗蓝牙，以及通过 OTG 线连接的 USB 适配器；KKL 线可通过 OTG 转接头连接，仅限读取（0.36 新增，尚未在实车上试过）；CAN 接口和 ENET 仅支持通过 WLAN |
-| iPhone、iPad | **只有低功耗蓝牙和 WLAN** 适配器，也包括通过 WLAN 的 CAN 接口和 ENET |
+| iPhone、iPad | **只有低功耗蓝牙和 WLAN** 适配器，也包括通过 WLAN 的 CAN 接口和 ENET，以及 OBDLink MX+ |
 
 完整表格见[适配器与系统](Adapters-and-systems.md)。
 
 ## ELM327：USB、蓝牙还是 WLAN？
 
 - **USB** 最可靠：不用配对，也没有无线干扰。笔记本电脑首选。
-- **低功耗蓝牙 (Bluetooth LE)** 不需要配对，也是 iPhone 唯一能用的蓝牙。
+- **低功耗蓝牙 (Bluetooth LE)** 不需要配对，也是 iPhone 唯一向所有应用开放的蓝牙。
 - **经典蓝牙** 是大多数便宜插头用的方式。用 PIN 码配对一次即可，通常是 `1234` 或 `0000`。
 - **WLAN** 到处都能用，不需要驱动，但设备连在适配器的网络上时没有互联网。
 
@@ -39,7 +39,7 @@
 
 OBDLink 适配器带 STN 芯片，ELM327 会的它都会，还能做得更多。用它时 Caruspex 一次可以请求多达 24 个实时数值，而不是 6 个，部分型号还能访问 Ford (MS-CAN) 和 General Motors (SW-CAN) 的额外车身网络。
 
-> **OBDLink MX+ 和 LX 在 iPhone 上无法配合 Caruspex 使用**，因为它们用的是经典蓝牙。OBDLink CX 用的是低功耗蓝牙。
+> 在 iPhone 上，TestFlight 版本可以使用 **OBDLink MX+**，但尚未用真实设备试过。**OBDLink LX 在 iPhone 上无法配合 Caruspex 使用**，因为它用的是经典蓝牙。OBDLink CX 用的是低功耗蓝牙。
 
 ## 哪些用不了
 

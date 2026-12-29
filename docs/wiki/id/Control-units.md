@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Unit kontrol
 
 Sebuah mobil punya banyak komputer kecil. Pembaca sederhana hanya bertanya ke mesin. Halaman **Semua unit kontrol** (mode profesional) bertanya ke setiap
@@ -18,7 +18,9 @@ pemindaian lengkap disimpan di [garasi](Garage-and-backup.md) dan dibandingkan d
 ## Perlu diketahui
 
 - **Unit yang tidak menjawab** mungkin memang tidak terpasang, atau sedang tidur.
-- **Unit yang menolak** ditampilkan sebagai "tidak bisa dibaca", tidak pernah sebagai "tidak ada kesalahan".
+- **Unit yang menolak** ditampilkan sebagai "tidak bisa dibaca", tidak pernah sebagai "tidak ada kesalahan". Hasilnya menyebutkan unit mana saja yang tidak bisa dibaca.
+- **Kalau sambungan terputus** saat pemindaian, unit-unit setelahnya ditampilkan sebagai "tidak ditanya", bukan "tidak terpasang".
+- **Pada mobil tanpa CAN**, ELM327 sering kali hanya bisa mencapai mesin. Kesalahan mesin, nilai langsung, dan status kesiapan tetap berfungsi di sana.
 - **Alarm**: beberapa mobil bisa membunyikan alarmnya saat unit tertentu ditanya. Caruspex melewati unit itu dan memberitahukannya.
   Unit itu hanya ditanya saat kamu menekan **Tetap tanyakan**.
 - **Jaringan tambahan**: dengan adaptor OBDLink yang sesuai, unit bodi Ford (MS-CAN) dan General Motors (SW-CAN) juga bisa

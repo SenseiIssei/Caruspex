@@ -1,21 +1,33 @@
 // Core texts for the demo backend. The Rust core writes German and English
 // next to each other (L(de, en)) and looks every other language up by the
 // English text; the demo does the same with the catalogs that
-// scripts/gen-i18n.mjs writes from translations/<code>/core_*.json.
+// scripts/gen-i18n.mjs writes from translations/<code>/core_*.json: the
+// English texts once, and for every language a list in the same order.
 
-type CoreCatalog = Record<string, string>;
+type CoreCatalog = readonly (string | null)[];
 
 const loaders = import.meta.glob<{ default: CoreCatalog }>("../../i18n/generated/core-*.json");
 
 let active = "de";
-let catalog: CoreCatalog = {};
+let catalog: CoreCatalog = [];
+let places = new Map<string | null, number>();
+
+async function load(code: string): Promise<CoreCatalog> {
+  const loader = loaders[`../../i18n/generated/core-${code}.json`];
+  return loader ? (await loader()).default : [];
+}
+
+function find(en: string): string | null {
+  const place = places.get(en);
+  return place === undefined ? null : (catalog[place] ?? null);
+}
 
 export async function setCoreLanguage(code: string): Promise<void> {
   active = code;
-  catalog = {};
+  catalog = [];
   if (code === "de" || code === "en") return;
-  const loader = loaders[`../../i18n/generated/core-${code}.json`];
-  if (loader) catalog = (await loader()).default;
+  if (places.size === 0) places = new Map((await load("en")).map((en, place) => [en, place]));
+  catalog = await load(code);
 }
 
 export function coreLanguage(): string {
@@ -26,7 +38,7 @@ export function coreLanguage(): string {
 export function L(de: string, en: string): string {
   if (active === "de") return de;
   if (active === "en") return en;
-  return catalog[en] ?? en;
+  return find(en) ?? en;
 }
 
 // For lists of lines (causes, checks): the catalog holds the whole block,
@@ -34,6 +46,6 @@ export function L(de: string, en: string): string {
 export function Llist(de: string[], en: string[]): string[] {
   if (active === "de") return de;
   if (active === "en") return en;
-  const block = catalog[en.join("\n")];
+  const block = find(en.join("\n"));
   return block ? block.split("\n") : en;
 }

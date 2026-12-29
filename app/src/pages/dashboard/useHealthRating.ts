@@ -4,7 +4,7 @@ import type { HealthFindingRow, Level } from "../../api";
 import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { gradeCaption, rate } from "../../lib/rating";
-import { recordCheck, session, type SessionState } from "../../state/session";
+import { codesOf, recordCheck, session, type SessionState } from "../../state/session";
 import { faultUrgency } from "../../state/advice";
 import { describeFault, severityColor, severityTone } from "../FaultsPage";
 import { tierTitle } from "../WhatToDoPage";
@@ -26,8 +26,9 @@ export function useHealthRating({
   brand: string;
 }): Shown {
   // The result of a full health check replaces the page's own rating until
-  // the connection closes.
-  const [external, setExternal] = useState<Shown | null>(null);
+  // the connection closes or the fault memory holds other codes: cleared, or
+  // a new one came up while driving.
+  const [external, setExternal] = useState<(Shown & { codes: string }) | null>(null);
   const [shown, setShown] = useState<Shown>({ score: -1, caption: "", subcaption: "", findings: [], clickableFaults: false });
 
   // showFindings(): what the ring and the list show, and what the report and
@@ -53,10 +54,16 @@ export function useHealthRating({
         finding(levelIcon(f.level), levelTone(f.level), f.title, `${stepLabel(f)} · ${f.advice || f.explanation}`),
       ),
       clickableFaults: false,
+      codes: codesOf(session.get().faults),
     });
   });
 
   useBackendEvent("closed", () => setExternal(null));
+  const codes = codesOf(faults);
+  const checked = external && external.codes === codes ? external : null;
+  useEffect(() => {
+    if (external && external.codes !== codes) setExternal(null);
+  }, [external, codes]);
 
   // After clearing, the last check names faults and a lamp that are gone. It
   // stays until the new list is here: rating the old one again would look
@@ -73,8 +80,8 @@ export function useHealthRating({
 
   // rebuildFindings(): a simple rating until the full health check reports.
   useEffect(() => {
-    if (external) {
-      showRef.current(external);
+    if (checked) {
+      showRef.current(checked);
       return;
     }
     if (!connected) {
@@ -168,7 +175,7 @@ export function useHealthRating({
     return () => {
       cancelled = true;
     };
-  }, [external, connected, haveRead, faults, status, brand]);
+  }, [checked, connected, haveRead, faults, status, brand]);
 
   return shown;
 }

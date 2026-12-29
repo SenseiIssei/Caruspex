@@ -32,6 +32,9 @@ Commands:
   pack-from-recording FILE
               write a vehicle pack for the demo car from a recorded session
               (FILE); the pack goes to FILE.pack.json unless -o names a file
+  read-report FILE
+              a problem report somebody sent (FILE: the report, or the text of the
+              issue or mail) in words; with -o as a recording for --replay
   mcp         MCP server on the standard input and output: AI programs such as Claude
               Desktop or VS Code read the car through it (docs/mcp.md)
   version     the version of this program
@@ -98,7 +101,8 @@ Options:
                       --address)
   --address ADDR      kkl, tp20: open one control unit, hex address (01, 03, 15)
   --groups N,N,...    kkl, tp20: measuring groups to read from --address (decimal)
-  -o FILE, --out FILE pack-from-recording: write the pack to FILE
+  -o FILE, --out FILE pack-from-recording: write the pack to FILE;
+                      read-report: write the recording to FILE
   --include-vin       pack-from-recording: keep the VIN of the recording in the
                       pack; otherwise the VIN and the other values that identify
                       this vehicle, such as serial numbers, are replaced by
@@ -106,8 +110,8 @@ Options:
                       lists every original, its replacement and how often it
                       was replaced, because packs are meant to be shared.
                       With -v: log the answers in full, for yourself only
-  --force             pack-from-recording: replace the output file if it exists;
-                      the recording itself is never replaced
+  --force             pack-from-recording, read-report: replace the output file if
+                      it exists; the input itself is never replaced
   -v                  log every command sent to the adapter, without VIN, serial
                       numbers and other answers that identify the car
 

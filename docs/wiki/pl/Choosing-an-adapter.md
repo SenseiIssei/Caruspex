@@ -1,4 +1,4 @@
-<!-- en: 6db2a745 -->
+<!-- en: a4cba64b -->
 # Wybór adaptera
 
 Adapter to wtyczka między gniazdem diagnostycznym auta a twoim komputerem lub telefonem. Który pasuje, zależy od
@@ -19,14 +19,14 @@ Adapter to wtyczka między gniazdem diagnostycznym auta a twoim komputerem lub t
 | Windows | wszystko z tej strony |
 | Linux, macOS | wszystko oprócz J2534; na macOS lepiej USB, Wi-Fi lub Bluetooth LE |
 | Android | Wi-Fi, klasyczny Bluetooth, Bluetooth LE i adaptery USB na kablu OTG; kable KKL przez adapter OTG tylko do odczytu (nowość w 0.36, jeszcze niesprawdzone w aucie), interfejsy CAN i ENET tylko przez Wi-Fi |
-| iPhone, iPad | **tylko adaptery Bluetooth LE i Wi-Fi**, także interfejsy CAN i ENET przez Wi-Fi |
+| iPhone, iPad | **tylko adaptery Bluetooth LE i Wi-Fi**, także interfejsy CAN i ENET przez Wi-Fi, a także OBDLink MX+ |
 
 Pełna tabela jest na stronie [Adaptery i systemy](Adapters-and-systems.md).
 
 ## ELM327: USB, Bluetooth czy Wi-Fi?
 
 - **USB** jest najpewniejsze: bez parowania i bez radia. Pierwszy wybór do laptopa.
-- **Bluetooth LE** nie wymaga parowania i to jedyny Bluetooth, którego może używać iPhone.
+- **Bluetooth LE** nie wymaga parowania i to jedyny Bluetooth, który iPhone udostępnia każdej aplikacji.
 - **Klasyczny Bluetooth** ma większość tanich wtyczek. Paruje się go raz kodem PIN, zwykle `1234` albo `0000`.
 - **Wi-Fi** działa wszędzie bez sterownika, ale urządzenie nie ma internetu, gdy jest w sieci adaptera.
 
@@ -43,8 +43,7 @@ porównuje to, co adapter *podaje*, z tym, jak się *zachowuje*. Caruspex nigdy 
 Adaptery OBDLink mają układ STN, który umie wszystko to co ELM327 i więcej. Caruspex pyta nim o nawet 24 wartości na żywo naraz
 zamiast 6, a niektóre modele docierają do dodatkowych sieci nadwozia Forda (MS-CAN) i General Motors (SW-CAN).
 
-> **OBDLink MX+ i LX nie działają z iPhone'em w Caruspex**, bo używają klasycznego Bluetooth. OBDLink CX używa
-> Bluetooth LE.
+> Na iPhonie wersja z TestFlight może używać **OBDLink MX+**, ale nie sprawdzono tego jeszcze z prawdziwym. **OBDLink LX nie działa z iPhone'em w Caruspexie**, bo używa klasycznego Bluetooth. OBDLink CX używa Bluetooth LE.
 
 ## Co nie działa
 

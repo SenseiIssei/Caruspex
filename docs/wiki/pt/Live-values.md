@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Valores ao vivo
 
 ## A página
@@ -14,6 +14,18 @@ ele tem, então você só vê o que o seu carro oferece.
 - **Salvar os últimos minutos** guarda depois até dez minutos, mesmo que nenhuma gravação estivesse rodando.
 - **Salvar gravação** salva os valores, **Salvar lista de valores** salva quais valores o carro oferece.
 - Menos valores de uma vez significa valores mais rápidos. Carros na K-Line são lentos por natureza.
+
+## Todos os valores
+
+**Todos os valores** mostra tudo o que o seu carro entrega, com nome, número e unidade, em tela cheia. O botão está na página inicial,
+no modo iniciante também. Você não precisa escolher nada antes.
+
+- Só são pedidos os valores que estão na tela. Quando você rola a lista, o pedido acompanha você.
+- Um valor que o carro não entrega três vezes seguidas desaparece. A última linha diz quantos estão escondidos, e **Perguntar novamente**
+  os traz de volta.
+
+Alguns carros mais antigos dizem que não têm valores e mesmo assim enviam alguns. Nesse caso o próprio Caruspex pede os valores comuns. Esse caminho ainda
+não foi testado em um carro de verdade.
 
 ## Valores do fabricante
 
@@ -52,7 +64,7 @@ aparelho. A tela para para-brisa espelha a imagem, para um celular deitado sobre
 |---|---|
 | Computador de bordo | distância, consumo, custo e estilo de condução; a viagem fica guardada na garagem |
 | Potência | tempos de 0 a 100 km/h, 80 a 120 km/h, 0 a 60 mph, o quarto de milha e frenagem, apenas em vias fechadas |
-| Comparar viagens | mostra um percurso salvo com seus valores mínimos e máximos, ou sobrepõe dois, por exemplo antes e depois de um conserto |
+| Comparar viagens | mostra um percurso salvo com seus valores mínimos e máximos, ou sobrepõe dois, por exemplo antes e depois de um conserto. Em um percurso só, você pode dar nome a um momento com **Marcar ponto**, voltar a ele e salvar os valores em volta como arquivo |
 | Estatísticas | mínimo, média e máximo da medição em andamento |
 
 O consumo que o próprio carro não informa é calculado a partir da massa de ar e é apenas uma estimativa.

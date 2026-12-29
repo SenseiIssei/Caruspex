@@ -1,0 +1,4 @@
+{
+ "c-silence-1": "Tato řídicí jednotka po každém standardním dotazu několik sekund mlčí: vyberte jen hodnoty výrobce, pak hodnota přijde.",
+ "c-silence-2": "Tato řídicí jednotka vedle standardních hodnot neodpovídá: zkuste jednou jen hodnoty výrobce, některé po každém standardním dotazu mlčí."
+}

@@ -16,11 +16,14 @@
 
 | चलता है | नहीं चलता |
 |---|---|
-| Bluetooth LE, जैसे Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE | क्लासिक Bluetooth: PIN वाले सस्ते प्लग, OBDLink MX+ और LX |
+| Bluetooth LE, जैसे Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE | क्लासिक Bluetooth: PIN वाले सस्ते प्लग, OBDLink LX |
 | Wi-Fi अडैप्टर | USB, KKL और नेटवर्क केबल |
+| OBDLink MX+, असली के साथ अभी आज़माया नहीं गया, नीचे देखें | |
 
 iOS एक बार Bluetooth और एक बार लोकल नेटवर्क की अनुमति माँगता है। अडैप्टर के अनुसार Caruspex को इनमें से एक चाहिए।
 
 अडैप्टर को iOS की सेटिंग में पेयर न करें, Caruspex उसे खुद ढूँढ लेता है। केवल OBDLink CX पेयरिंग माँगता है।
+
+अपवाद है **OBDLink MX+**: पहले इसे iPhone की सेटिंग्स में Bluetooth के अंतर्गत पेयर करें, फिर Caruspex में खोजें। TestFlight वाला संस्करण इसे इस्तेमाल कर सकता है, पर असली MX+ के साथ इसे अभी किसी ने आज़माया नहीं है। फ़ोर्क और खुद बनाए गए संस्करण इसे इस्तेमाल नहीं कर सकते, उसके लिए आपको खुद OBDLink से पूछना होगा।
 
 ऐप को अभी तक कार में iPhone के साथ आज़माया नहीं गया है। एक [टेस्ट रिपोर्ट](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) सबकी मदद करती है, तब भी जब कुछ न चले।

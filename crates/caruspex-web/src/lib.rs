@@ -149,6 +149,10 @@ pub struct Session {
     clear_ack: Option<bool>,
     /// A control unit said something in the current operation.
     answered: bool,
+    /// A control unit sent its list of stored codes, with or without codes.
+    stored_heard: bool,
+    /// A control unit refused to send it (7F 03).
+    stored_refused: bool,
     op: Option<Op>,
 }
 
@@ -166,6 +170,8 @@ impl Session {
         self.failure = None;
         self.clear_ack = None;
         self.answered = false;
+        self.stored_heard = false;
+        self.stored_refused = false;
         self.op = Some(op);
         let read = [
             Step::Codes(Kind::Stored),
@@ -264,6 +270,10 @@ impl Session {
                     return;
                 }
                 self.answered |= !messages.is_empty();
+                if kind == Kind::Stored {
+                    self.stored_heard = messages.iter().any(|m| m.data.first() == Some(&0x43));
+                    self.stored_refused = messages.iter().any(|m| refuses(m, 0x03));
+                }
                 for m in messages {
                     let Some((&sid, data)) = m.data.split_first() else {
                         continue;
@@ -314,11 +324,24 @@ impl Session {
                         }
                     }
                 }
+                // On CAN a control unit without codes says so; only on the
+                // K-line and J1850 it may stay silent, and a refusal is no
+                // silence. The number of stored codes tells as well.
+                let can = matches!(self.hint(), ProtocolHint::Can11 | ProtocolHint::Can29);
+                let none_stored = !self.ecus.is_empty() && self.ecus.iter().all(|e| e.count == 0);
+                if !self.stored_heard && (self.stored_refused || can && !none_stored) {
+                    self.failure = Some(Failure::Bus);
+                }
             }
             Step::Clear => {
                 let (messages, _) = parse(&lines, self.hint());
                 self.answered |= !messages.is_empty();
-                self.clear_ack = Some(messages.iter().any(|m| m.data.first() == Some(&0x44)));
+                // One that refuses keeps its codes: then the list read
+                // afterwards decides.
+                self.clear_ack = Some(
+                    messages.iter().any(|m| m.data.first() == Some(&0x44))
+                        && !messages.iter().any(|m| refuses(m, 0x04)),
+                );
             }
         }
     }
@@ -514,6 +537,11 @@ impl ProtocolHint {
 pub struct Message {
     pub source: String,
     pub data: Vec<u8>,
+}
+
+/// Whether a control unit said no to this service. "Not yet" (78) is no no.
+fn refuses(m: &Message, service: u8) -> bool {
+    matches!(m.data[..], [0x7F, s, code, ..] if s == service && code != 0x78)
 }
 
 /// Lines of a reply without echo, prompt, empty lines and the adapter's

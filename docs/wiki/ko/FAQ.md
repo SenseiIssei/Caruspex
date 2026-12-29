@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # 자주 묻는 질문
 
 ### Caruspex는 돈이 드나요?
@@ -7,7 +7,7 @@
 
 ### 어떤 어댑터를 사야 하나요?
 
-대부분은 FTDI나 CH340 칩이 든 USB ELM327 또는 OBDLink면 돼요. iPhone이라면 Bluetooth LE나 Wi-Fi여야 해요. [어댑터 고르기](Choosing-an-adapter.md)를 참고하세요.
+대부분은 FTDI나 CH340 칩이 든 USB ELM327 또는 OBDLink면 돼요. iPhone이라면 Bluetooth LE, Wi-Fi 또는 OBDLink MX+여야 해요. [어댑터 고르기](Choosing-an-adapter.md)를 참고하세요.
 
 ### 제 차에서도 되나요?
 

@@ -18,14 +18,14 @@ The adapter is the plug between the diagnostic socket of the car and your comput
 | Windows | everything on this page |
 | Linux, macOS | everything except J2534; on macOS prefer USB, Wi-Fi or Bluetooth LE |
 | Android | Wi-Fi, classic Bluetooth, Bluetooth LE, and USB adapters on an OTG cable; KKL cables on an OTG adapter for reading only (new in 0.36, not tried on a car yet), CAN interfaces and ENET only over Wi-Fi |
-| iPhone, iPad | **only Bluetooth LE and Wi-Fi** adapters, also CAN interfaces and ENET over Wi-Fi |
+| iPhone, iPad | **only Bluetooth LE and Wi-Fi** adapters, also CAN interfaces and ENET over Wi-Fi, and the OBDLink MX+ |
 
 The full table is on [Adapters and systems](Adapters-and-systems.md).
 
 ## ELM327: USB, Bluetooth or Wi-Fi?
 
 - **USB** is the most reliable: no pairing and no radio. First choice for a laptop.
-- **Bluetooth LE** needs no pairing and is the only Bluetooth an iPhone can use.
+- **Bluetooth LE** needs no pairing and is the only Bluetooth an iPhone opens to every app.
 - **Classic Bluetooth** is what most cheap plugs have. It is paired once with a PIN, usually `1234` or `0000`.
 - **Wi-Fi** works everywhere without a driver, but the device has no internet while it is in the adapter's network.
 
@@ -42,8 +42,7 @@ compares what the adapter *reports* with how it *behaves*. Caruspex never writes
 OBDLink adapters have an STN chip that knows everything an ELM327 does and more. Caruspex asks up to 24 live values in one
 go with it instead of 6, and some models reach the extra body networks of Ford (MS-CAN) and General Motors (SW-CAN).
 
-> The **OBDLink MX+ and LX do not work with an iPhone in Caruspex**, because they use classic Bluetooth. The OBDLink CX uses
-> Bluetooth LE.
+> On an iPhone the version from TestFlight can use the **OBDLink MX+**, but it has not been tried with a real one yet. The **OBDLink LX does not work with an iPhone in Caruspex**, because it uses classic Bluetooth. The OBDLink CX uses Bluetooth LE.
 
 ## What does not work
 

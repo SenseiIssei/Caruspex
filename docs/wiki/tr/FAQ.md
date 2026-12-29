@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # Sık sorulan sorular
 
 ### Caruspex ücretli mi?
@@ -7,7 +7,7 @@ Hayır. MIT lisansı altında özgür bir yazılımdır; reklam, hesap veya ücr
 
 ### Hangi adaptörü almalıyım?
 
-Çoğu kişi için FTDI veya CH340 çipli bir USB ELM327 ya da bir OBDLink. iPhone için Bluetooth LE veya Wi-Fi olmalıdır. Bkz.
+Çoğu kişi için FTDI veya CH340 çipli bir USB ELM327 ya da bir OBDLink. iPhone için Bluetooth LE, Wi-Fi veya OBDLink MX+ olmalıdır. Bkz.
 [Adaptör seçimi](Choosing-an-adapter.md).
 
 ### Aracımla çalışır mı?

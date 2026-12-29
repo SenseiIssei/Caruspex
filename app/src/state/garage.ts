@@ -4,6 +4,7 @@
 import { call } from "../api";
 import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
+import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
 import { isShortVin } from "../lib/vin";
@@ -276,7 +277,8 @@ export function closeGarage(): void {
   closed = true;
   if (saveTimer) clearTimeout(saveTimer);
   if (retryTimer) clearTimeout(retryTimer);
-  saveTimer = retryTimer = null;
+  if (saveRetry) clearTimeout(saveRetry);
+  saveTimer = retryTimer = saveRetry = null;
 }
 
 function pushSnapshot(cars: GarageCar[]): void {
@@ -301,8 +303,34 @@ function commit(cars: GarageCar[]): void {
   saveTimer = setTimeout(() => {
     saveTimer = null;
     if (garageStore.get().locked) void loadGarage();
-    else void call("garage_save", { cars: garageStore.get().cars });
+    else save();
   }, 150);
+}
+
+// Saving failed, on a full disk for example: said once, then tried again
+// with what the garage holds by then. After the last try the next change
+// starts over.
+let saveRetry: ReturnType<typeof setTimeout> | null = null;
+let saveFailures = 0;
+
+function save(): void {
+  if (saveRetry) clearTimeout(saveRetry);
+  saveRetry = null;
+  Promise.resolve(call("garage_save", { cars: garageStore.get().cars })).then(
+    () => {
+      saveFailures = 0;
+    },
+    () => {
+      if (closed) return;
+      if (saveFailures === 0) toast(t(G, "Die Garage lässt sich gerade nicht speichern. Caruspex versucht es wieder."), "error", 8000);
+      if (saveFailures === RETRY_MS.length) {
+        saveFailures = 0;
+        return;
+      }
+      if (saveRetry) clearTimeout(saveRetry);
+      saveRetry = setTimeout(save, RETRY_MS[saveFailures++]);
+    },
+  );
 }
 
 export function changeCar(id: string, change: (car: GarageCar) => GarageCar | null): void {
@@ -626,11 +654,10 @@ export function setManualVin(id: string, vin: string): void {
   if (isShortVin(clean)) return;
   changeCar(id, (car) => {
     if (car.vinSource && car.vinSource !== "manual" && car.vin) return null;
-    if (!clean) {
-      const { vinSource: _s, ...rest } = car;
-      return { ...rest, vin: "" };
-    }
-    return { ...car, vin: clean, vinSource: "manual" };
+    // Leaving the field as it was types nothing.
+    if (clean === car.vin) return null;
+    const { vinSource: _s, vinUnit: _u, ...rest } = car;
+    return clean ? { ...rest, vin: clean, vinSource: "manual" } : { ...rest, vin: "" };
   });
 }
 
@@ -1044,6 +1071,7 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   const out: Partial<GarageCar> = {};
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";
   if (text(c.model)) out.model = c.model;
+  if (text(c.vinUnit)) out.vinUnit = c.vinUnit;
   if (text(c.xrayModel) && /\.(glb|gltf)$/i.test(c.xrayModel) && !/^[\\/]{2}/.test(c.xrayModel)) {
     out.xrayModel = c.xrayModel;
     if (c.xrayModelTurned === true) out.xrayModelTurned = true;
@@ -1123,6 +1151,29 @@ function clearing(c: Partial<GarageCleared> | undefined): Pick<GarageCar, "clear
   return codes.length > 0 ? { cleared: { when: c.when, codes } } : {};
 }
 
+// The monitors by their English names (monitor_key in caruspex-data). Older
+// versions saved them in the language the app had then, and after a change of
+// it no car without a VIN was recognised any more.
+const MONITOR_KEYS: Record<string, string> = {
+  Verbrennungsaussetzer: "Misfire",
+  Kraftstoffsystem: "Fuel system",
+  Bauteilüberwachung: "Comprehensive components",
+  Katalysator: "Catalyst",
+  Katalysatorheizung: "Heated catalyst",
+  Tankentlüftung: "Evaporative system",
+  Sekundärluft: "Secondary air system",
+  Klimaanlage: "A/C refrigerant",
+  Lambdasonde: "Oxygen sensor",
+  Lambdasondenheizung: "Oxygen sensor heater",
+  Abgasrückführung: "EGR system",
+  "EGR and VVT system": "EGR system",
+  "Oxidationskatalysator (NMHC)": "NMHC catalyst",
+  "Stickoxid-Nachbehandlung (SCR)": "NOx aftertreatment (SCR)",
+  Ladedruck: "Boost pressure",
+  Abgassensor: "Exhaust gas sensor",
+  Partikelfilter: "Particulate filter",
+};
+
 function cleanFingerprint(raw: CarFingerprint): CarFingerprint | undefined {
   const out: CarFingerprint = {};
   const str = (v: unknown): v is string => typeof v === "string" && v !== "";
@@ -1143,7 +1194,7 @@ function cleanFingerprint(raw: CarFingerprint): CarFingerprint | undefined {
   const addrs = strList(raw.ecuAddresses);
   if (addrs) out.ecuAddresses = addrs;
   const mons = strList(raw.supportedMonitors);
-  if (mons) out.supportedMonitors = mons;
+  if (mons) out.supportedMonitors = [...new Set(mons.map((m) => MONITOR_KEYS[m] ?? m))].sort();
   if (typeof raw.compressionIgnition === "boolean") out.compressionIgnition = raw.compressionIgnition;
   if (str(raw.o2Layout)) out.o2Layout = raw.o2Layout;
   if (str(raw.protocol)) out.protocol = raw.protocol;
@@ -1231,7 +1282,16 @@ export function importGarage(text: string): number {
     for (const f of car.fuel)
       if (!mine.fuel.some((m) => m.date === f.date && Math.abs(m.odometerKm - f.odometerKm) < 0.5)) mine.fuel.push(f);
     mine.fuel.sort(fuelOrder);
-    for (const s of car.services) if (!mine.services.some((m) => m.id === s.id)) mine.services.push(s);
+    // Every car starts with the same plan under ids of its own: the same
+    // title is the same service.
+    for (const s of car.services) {
+      const same = mine.services.find((m) => m.id === s.id || m.title === s.title);
+      if (!same) mine.services.push(s);
+      else if (!same.lastDate && same.lastKm < 0) {
+        same.lastDate = s.lastDate;
+        same.lastKm = s.lastKm;
+      }
+    }
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
@@ -1239,6 +1299,8 @@ export function importGarage(text: string): number {
     if (car.boards) mine.boards ??= car.boards;
     if (car.ownValues) mine.ownValues ??= car.ownValues;
     if (car.model) mine.model ||= car.model;
+    mine.name ||= car.name;
+    mine.note ||= car.note;
     if (car.tankLitres !== undefined && mine.tankLitres === undefined) {
       mine.tankLitres = car.tankLitres;
       if (car.tankSizeSource) mine.tankSizeSource = car.tankSizeSource;

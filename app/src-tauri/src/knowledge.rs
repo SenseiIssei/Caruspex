@@ -317,6 +317,7 @@ fn built_in_pack_json(id: &'static str, alarm: &[EcuDefinition]) -> Value {
                 short_name_en: v.short_en,
                 range: None,
                 over_time: false,
+                unclear: Vec::new(),
             })
             .collect();
         // The electric car packs are named after the brand ("Hyundai Kona
@@ -417,6 +418,7 @@ pub(crate) fn obdb_packs(generation_id: Option<usize>, year: i32) -> Value {
                         header: p.header,
                         range: None,
                         over_time: false,
+                        unclear: Vec::new(),
                     })
                     .collect();
                 json!({

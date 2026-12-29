@@ -8,7 +8,7 @@ use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_data::pids::find_pid;
 use caruspex_i18n::l;
 use caruspex_protocols::LiveValue;
-use caruspex_record::{CustomPid, CustomReading, USER_KEY_BASE, equation_sources};
+use caruspex_record::{CustomPid, CustomReading, Sources, USER_KEY_BASE};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -74,6 +74,18 @@ impl StandIn {
             ..LiveValue::default()
         })
     }
+}
+
+/// The values of one round.
+pub(super) struct OwnRound {
+    /// The ones that were asked for, then the ones they are worked out from.
+    pub list: Vec<CustomPid>,
+    /// How many of them were asked for.
+    pub asked: usize,
+    /// Which values of the saved list the equations mean.
+    pub sources: Sources,
+    /// Which value lacks a source on purpose, and why.
+    pub held: Vec<(i32, String)>,
 }
 
 impl Worker {
@@ -195,39 +207,42 @@ impl Worker {
     }
 
     /// These values without the ones that are switched off, behind them the
-    /// ones they are worked out from. The number says where those begin, and
-    /// the list which value lacks a source on purpose, and why.
-    pub(super) fn with_sources(&self, keys: &[i32]) -> (Vec<CustomPid>, usize, Vec<(i32, String)>) {
-        let mut list: Vec<CustomPid> = keys
+    /// ones they are worked out from.
+    pub(super) fn with_sources(&self, keys: &[i32]) -> OwnRound {
+        let list: Vec<CustomPid> = keys
             .iter()
             .filter(|k| !self.own.off.contains(k))
             .filter_map(|&k| self.find_custom(k))
             .collect();
-        let asked = list.len();
-        let mut held: Vec<(i32, String)> = Vec::new();
+        let mut round = OwnRound {
+            asked: list.len(),
+            list,
+            sources: Sources::default(),
+            held: Vec::new(),
+        };
         // No built-in value is worked out from another one.
         let refers = |p: &CustomPid| p.key >= USER_KEY_BASE && p.equation.contains(['[', '{']);
-        if !list.iter().any(refers) {
-            return (list, asked, held);
+        if !round.list.iter().any(refers) {
+            return round;
         }
         let Ok(pool) = self.user_pids.lock() else {
-            return (list, asked, held);
+            return round;
         };
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
-        for i in 0..asked {
-            if !refers(&list[i]) {
+        for i in 0..round.asked {
+            if !refers(&round.list[i]) {
                 continue;
             }
-            let key = list[i].key;
+            let key = round.list[i].key;
             let mut seen = vec![key];
-            let mut open = vec![list[i].equation.clone()];
+            let mut open = vec![round.list[i].equation.clone()];
             while let Some(equation) = open.pop() {
-                for source in equation_sources(&equation, &pool) {
+                for source in round.sources.of(&equation, &pool) {
                     if seen.contains(&source.key) {
                         continue;
                     }
                     seen.push(source.key);
-                    let there = list.iter().any(|p| p.key == source.key);
+                    let there = round.list.iter().any(|p| p.key == source.key);
                     let why = if self.own.off.contains(&source.key) {
                         Some(l(
                             "Die Quelle „%1“ ist ausgeschaltet.",
@@ -242,25 +257,25 @@ impl Worker {
                         None
                     };
                     if let Some(why) = why {
-                        if held.iter().all(|(k, _)| *k != key) {
-                            held.push((key, args(why, &[&source.name])));
+                        if round.held.iter().all(|(k, _)| *k != key) {
+                            round.held.push((key, args(why, &[&source.name])));
                         }
                         continue;
                     }
                     if !there {
-                        list.push(source.clone());
+                        round.list.push(source.clone());
                     }
                     open.push(source.equation.clone());
                 }
             }
         }
-        (list, asked, held)
+        round
     }
 
     /// Everything the loop reads, with the sources.
     pub(super) fn polled_with_sources(&self) -> Vec<i32> {
-        let list = self.with_sources(&self.polled_custom()).0;
-        list.iter().map(|p| p.key).collect()
+        let round = self.with_sources(&self.polled_custom());
+        round.list.iter().map(|p| p.key).collect()
     }
 
     /// Values over time start anew once they are not read any more.

@@ -195,6 +195,19 @@ pub(crate) struct CustomRow {
     /// Its equation goes on from reading to reading (a total, a mean).
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub over_time: bool,
+    /// What in its equation fits several different values.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub unclear: Vec<UnclearRow>,
+}
+
+/// A reference such as [221011] that fits several values.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct UnclearRow {
+    pub reference: String,
+    /// The name of the value that is read.
+    pub used: String,
+    pub others: Vec<String>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

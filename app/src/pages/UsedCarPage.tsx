@@ -15,7 +15,7 @@ import { RecallsOfVin } from "../components/Recalls";
 import { FindingRow, StatTile } from "../components/Tiles";
 import { Button, Card, Note, Page, PageHeader, Progress, TextInput } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
-import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { useStore } from "../lib/store";
 import { gradeOf } from "../lib/rating";
 import { amount, consumptionNumber, consumptionUnit, distance, shownUnit, useUnits } from "../lib/units";
@@ -144,6 +144,8 @@ export default function UsedCarPage() {
       start(DEMO_VIN);
     }
   }, [connected]);
+
+  useNewConnection(() => usedCarStore.set({ result: null, when: 0 }));
 
   useBackendEvent("used_car_progress", ({ step: text, percent: value }) => {
     setRunning(value < 100);

@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # Часті запитання
 
 ### Чи коштує Caruspex щось?
@@ -7,7 +7,7 @@
 
 ### Який адаптер купити?
 
-Більшості підійде USB ELM327 з чипом FTDI або CH340 чи OBDLink. Для iPhone це має бути Bluetooth LE або Wi-Fi. Див.
+Більшості підійде USB ELM327 з чипом FTDI або CH340 чи OBDLink. Для iPhone це має бути Bluetooth LE, Wi-Fi або OBDLink MX+. Див.
 [Вибір адаптера](Choosing-an-adapter.md).
 
 ### Чи працює з моїм авто?

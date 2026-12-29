@@ -1,7 +1,7 @@
 // Small building blocks shared by every page: the page frame and header,
 // cards, buttons, chips, form controls, tabs, status lines and empty states.
 // They are thin wrappers over the classes in styles/base.css.
-import { createContext, useContext, type CSSProperties, type ReactNode, type ButtonHTMLAttributes, type SelectHTMLAttributes, type InputHTMLAttributes } from "react";
+import { createContext, useContext, useState, type CSSProperties, type ReactNode, type ButtonHTMLAttributes, type SelectHTMLAttributes, type InputHTMLAttributes } from "react";
 import { Icon, type IconName } from "./Icon";
 
 const cx = (...parts: (string | false | null | undefined)[]) => parts.filter(Boolean).join(" ");
@@ -314,7 +314,34 @@ export function TextInput({
   return <input className={cx("input", className)} value={value} onChange={(e) => onChange(e.target.value)} {...rest} {...name} />;
 }
 
-// Number field like QSpinBox: clamps to min and max on blur.
+// The number in a field, null while there is none.
+function typedNumber(text: string): number | null {
+  const v = Number(text);
+  return text.trim() === "" || Number.isNaN(v) ? null : v;
+}
+
+// What a number field needs to be typed in. While it is edited it shows what
+// was typed: without that an emptied field would have the old number again
+// before the new one is typed. Leaving it clamps to min and max.
+export function useTypedNumber(value: number, onChange: (value: number) => void, min = -Infinity, max = Infinity, decimals = 0) {
+  const [draft, setDraft] = useState<string | null>(null);
+  return {
+    value: draft ?? (Number.isFinite(value) ? Number(value.toFixed(decimals)) : ""),
+    onChange: (e: { target: { value: string } }) => {
+      setDraft(e.target.value);
+      const v = typedNumber(e.target.value);
+      if (v !== null) onChange(v);
+    },
+    onBlur: (e: { target: { value: string } }) => {
+      setDraft(null);
+      // Left empty: the number from before stays.
+      const v = typedNumber(e.target.value) ?? value;
+      if (Number.isFinite(v)) onChange(Math.min(max, Math.max(min, v)));
+    },
+  };
+}
+
+// Number field like QSpinBox.
 export function NumberInput({
   value,
   onChange,
@@ -340,26 +367,18 @@ export function NumberInput({
   label?: string;
 }) {
   const name = useFieldLabel(label);
-  const clamp = (v: number) => Math.min(max ?? Infinity, Math.max(min ?? -Infinity, v));
+  const typed = useTypedNumber(value, onChange, min, max, decimals);
   return (
     <span className={cx("number-input", className)}>
       <input
         className="input num"
         type="number"
         {...name}
-        value={Number.isFinite(value) ? Number(value.toFixed(decimals)) : ""}
         min={min}
         max={max}
         step={step}
         disabled={disabled}
-        onChange={(e) => {
-          const v = Number(e.target.value);
-          if (!Number.isNaN(v) && e.target.value !== "") onChange(v);
-        }}
-        onBlur={(e) => {
-          const v = Number(e.target.value);
-          onChange(clamp(Number.isNaN(v) ? (min ?? 0) : v));
-        }}
+        {...typed}
       />
       {suffix ? <span className="number-suffix faint ltr">{suffix}</span> : null}
     </span>

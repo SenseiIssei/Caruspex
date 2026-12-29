@@ -63,7 +63,7 @@ export default function RepairHoldsCard() {
   useUnits();
   const connected = useSession((s) => s.connected);
   const carId = useSession((s) => s.carId || s.vin);
-  const faults = useSession((s) => s.faults);
+  const faults = useSession((s) => (s.haveFaults ? s.faults : null));
   const status = useSession((s) => s.status);
   const cleared = useGarage(() => findCar(carId)?.cleared);
   const when = cleared?.when;
@@ -90,7 +90,7 @@ export default function RepairHoldsCard() {
     if (holding) noteHolds(carId, holding.split(" "));
   }, [carId, holding]);
 
-  if (!cleared || !check) return null;
+  if (!cleared || !check || rows.length === 0) return null;
   const since = shortDate(cleared.when);
   return (
     <Card

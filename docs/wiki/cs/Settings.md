@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Nastavení
 
 Všechno se projeví hned, kromě jazyka a vzhledu, ty se změní při dalším spuštění.
@@ -44,7 +44,7 @@ dokud to nezapnete. Co to znamená, najdete na stránce [Programy s AI](AI-progr
 
 ## Vaše data
 
-- **Protokol**: záznam komunikace lze také zapisovat do souboru. Může obsahovat VIN.
+- **Protokol**: záznam komunikace lze také zapisovat do souboru. Na rozdíl od okna soubor nic neskrývá a může obsahovat celý VIN.
 - **Otevřít umístění úložiště** ukáže složku se vším, co Caruspex uložil.
 - **Smazat všechna data** smaže garáž, nastavení a zprávy v tomto zařízení. Nelze to vrátit. V autě se nic nemění.
   Soubory, které jste si sami uložili, zůstanou.

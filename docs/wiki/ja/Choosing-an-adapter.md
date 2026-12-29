@@ -1,4 +1,4 @@
-<!-- en: 6db2a745 -->
+<!-- en: a4cba64b -->
 # アダプターの選び方
 
 アダプターは、車の診断コネクターとコンピューターやスマートフォンをつなぐ差し込み部品です。どれが合うかは **車** と、使いたい **端末** で決まります。
@@ -18,14 +18,14 @@
 | Windows | このページのすべて |
 | Linux、macOS | J2534 以外のすべて。macOS では USB、Wi-Fi、Bluetooth LE がおすすめ |
 | Android | Wi-Fi、クラシック Bluetooth、Bluetooth LE、OTG ケーブル経由の USB アダプター。KKL ケーブルは OTG アダプター経由で読み取りのみ（0.36 の新機能、実車では未確認）。CAN インターフェースと ENET は Wi-Fi 経由のみ |
-| iPhone、iPad | **Bluetooth LE と Wi-Fi のアダプターだけ**。Wi-Fi 経由の CAN インターフェースと ENET も含みます |
+| iPhone、iPad | **Bluetooth LE と Wi-Fi のアダプターだけ**。Wi-Fi 経由の CAN インターフェースと ENET も含みます。OBDLink MX+ も使えます |
 
 完全な表は[アダプターと対応システム](Adapters-and-systems.md)にあります。
 
 ## ELM327：USB、Bluetooth、Wi-Fi のどれ？
 
 - **USB** はいちばん確実です。ペアリングも無線も要りません。ノートパソコンならまずこれです。
-- **Bluetooth LE** はペアリング不要で、iPhone が使える唯一の Bluetooth です。
+- **Bluetooth LE** はペアリング不要で、iPhone がすべてのアプリに開放している唯一の Bluetooth です。
 - **クラシック Bluetooth** は安い差し込み型の多くが採用しています。PIN（たいてい `1234` か `0000`）で一度だけペアリングします。
 - **Wi-Fi** はドライバーなしでどこでも使えますが、アダプターのネットワークにつないでいる間、端末はインターネットに接続できません。
 
@@ -39,7 +39,7 @@
 
 OBDLink アダプターは、ELM327 のすることすべてに加えてもっとできる STN チップを積んでいます。Caruspex は一度に 6 個ではなく最大 24 個のライブ値を問い合わせられ、一部のモデルは Ford (MS-CAN) や General Motors (SW-CAN) の追加ボディネットワークにも届きます。
 
-> **OBDLink MX+ と LX は、Caruspex の iPhone 版では使えません**。クラシック Bluetooth を使うためです。OBDLink CX は Bluetooth LE を使います。
+> iPhone では、TestFlight 版で **OBDLink MX+** を使えますが、実物ではまだ試していません。**OBDLink LX は、Caruspex の iPhone 版では使えません**。クラシック Bluetooth を使うためです。OBDLink CX は Bluetooth LE を使います。
 
 ## 使えないもの
 

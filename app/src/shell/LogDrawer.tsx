@@ -7,6 +7,7 @@ import { Icon } from "../components/Icon";
 import { toast } from "../components/Toast";
 import { Button } from "../components/ui";
 import { t } from "../i18n";
+import { copyText } from "../lib/clipboard";
 import { useStore } from "../lib/store";
 import { clearLog, logStore, session, useSession } from "../state/session";
 import { ShareDialog, prepareShare } from "./ShareRecording";
@@ -76,12 +77,10 @@ function syncLog(pre: HTMLElement, view: LogView, state: LogState): void {
 // caruspex-record). The names of adapters, which the window has to show, go
 // here, so what is copied can be posted.
 export async function copyLog(text = logStore.get().lines.join("\n")): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(await call("log_to_copy", { text, vin: session.get().vin }));
-    toast(t("caruspex::Problem", "Kopiert."), "success");
-  } catch (e) {
-    toast(String(e), "warning");
-  }
+  const { vin, unitVin } = session.get();
+  const copied = await copyText(call("log_to_copy", { text, vin: vin || (unitVin?.vin ?? "") }));
+  if (copied) toast(t("caruspex::Problem", "Kopiert."), "success");
+  else toast(t("caruspex::Problem", "Das Kopieren ging nicht. Mit „Problem melden“ kannst du die letzten Zeilen speichern oder schicken."), "warning", 12000);
 }
 
 export function LogDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {

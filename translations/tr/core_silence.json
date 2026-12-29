@@ -1,0 +1,4 @@
+{
+ "c-silence-1": "Bu kontrol ünitesi her standart sorgudan sonra birkaç saniye susar: yalnızca üretici değerlerini seçin, o zaman değer gelir.",
+ "c-silence-2": "Bu kontrol ünitesi standart değerlerin yanında yanıt vermiyor: bir kez yalnızca üretici değerlerini seçin, bazıları her standart sorgudan sonra susar."
+}

@@ -1,0 +1,38 @@
+Categories:
+  - Connectivity
+License: MIT
+AuthorName: SenseiIssei
+WebSite: https://senseiissei.github.io/Caruspex/
+SourceCode: https://github.com/SenseiIssei/Caruspex
+IssueTracker: https://github.com/SenseiIssei/Caruspex/issues
+Translation: https://github.com/SenseiIssei/Caruspex/blob/HEAD/translations/TRANSLATING.md
+Changelog: https://github.com/SenseiIssei/Caruspex/releases
+
+AutoName: Caruspex
+
+RepoType: git
+Repo: https://github.com/SenseiIssei/Caruspex.git
+Binaries: https://github.com/SenseiIssei/Caruspex/releases/download/v%v/Caruspex-%v-android-arm64.apk
+
+Builds:
+  - versionName: @VERSION@
+    versionCode: @VERSION_CODE@
+    commit: @COMMIT@
+    timeout: 10800
+    sudo:
+      - apt-get update
+      - apt-get install -y build-essential nodejs npm rustup
+    output: 
+      app/src-tauri/gen/android/app/build/outputs/apk/universal/release/app-universal-release-unsigned.apk
+    build:
+      - export NDK_HOME=$$NDK$$
+      - bash tools/android_release.sh --build-cli
+    ndk: 30.0.16248370
+
+AllowedAPKSigningKeys: f7774789aeefa7ee8c827cbb050f4111583653a527d667c339ed7f4df0579570
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+UpdateCheckData: Cargo.toml|^version-code = (\d+)|.|^version = "([\d.]+)"
+CurrentVersion: @VERSION@
+CurrentVersionCode: @VERSION_CODE@

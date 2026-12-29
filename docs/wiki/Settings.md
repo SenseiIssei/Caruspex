@@ -43,7 +43,7 @@ off until you switch it on. What that means is on [AI programs](AI-programs.md).
 
 ## Your data
 
-- **Log**: the log can also be written into a file. It can contain the VIN.
+- **Log**: the log can also be written into a file. Unlike the window, the file hides nothing and can contain the full VIN.
 - **Open storage location** shows the folder with everything Caruspex has stored.
 - **Delete all data** deletes the garage, the settings and the reports on this device. It cannot be undone. Nothing changes in
   the car. Files you saved yourself stay.

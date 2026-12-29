@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # Časté otázky
 
 ### Stojí Caruspex něco?
@@ -7,7 +7,7 @@ Ne. Je to svobodný software pod licencí MIT, bez reklam, účtů a placených 
 
 ### Jaký adaptér si mám koupit?
 
-Pro většinu lidí ELM327 na USB s čipem FTDI nebo CH340, nebo OBDLink. Pro iPhone to musí být Bluetooth LE nebo Wi-Fi.
+Pro většinu lidí ELM327 na USB s čipem FTDI nebo CH340, nebo OBDLink. Pro iPhone to musí být Bluetooth LE, Wi-Fi nebo OBDLink MX+.
 Viz [Výběr adaptéru](Choosing-an-adapter.md).
 
 ### Bude to fungovat s mým autem?

@@ -11,7 +11,7 @@ use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
 use serde_json::json;
 
 use super::missed::Missed;
-use super::{Job, Worker};
+use super::{Job, Worker, clock};
 use crate::rows::ConnectRoute;
 use crate::texts::args;
 
@@ -226,6 +226,8 @@ impl Worker {
             return;
         }
         if cut_short {
+            // The plan is gone with it: nobody tries any more.
+            self.emit("reconnecting", json!({ "active": false }));
             return;
         }
         // The adapter answered, the car did not: the ignition is probably
@@ -283,6 +285,9 @@ pub(super) struct CarQuiet {
     pub(super) next: usize,
     /// What it does not deliver although it answers.
     pub(super) missed: Missed,
+    /// When the adapter was last asked for its own voltage in place of the
+    /// one the car does not tell.
+    pub(super) voltage_asked: Option<Instant>,
 }
 
 impl Worker {
@@ -327,8 +332,9 @@ impl Worker {
         if !quiet.answered || quiet.quiet {
             return;
         }
-        let since = *quiet.quiet_since.get_or_insert_with(Instant::now);
-        if since.elapsed() >= self.car_quiet_after {
+        let now = clock::now();
+        let since = *quiet.quiet_since.get_or_insert(now);
+        if now.saturating_duration_since(since) >= self.car_quiet_after {
             // Ask 0100 once before calling the car quiet: if the car still
             // answers standard OBD, only the chosen values had no reply.
             let alive = self.elm.request("0100", 0x01, 2_000);
@@ -366,7 +372,12 @@ impl Worker {
         } else {
             interval
         };
-        Duration::from_millis(ms)
+        // Everything chosen belongs to a control unit that is silent now.
+        let pause = self
+            .silence
+            .pause
+            .map(|t| t.saturating_duration_since(clock::now()));
+        Duration::from_millis(ms).max(pause.unwrap_or_default())
     }
 }
 

@@ -47,6 +47,13 @@ describe("the live measurement of several pages", () => {
     expect(link.livePids).toEqual([0x0d, 0x10]);
   });
 
+  it("leaves no own values running when it is stopped while it starts", async () => {
+    await Promise.all([startLive("ev", [0x0d], { custom: [0x100001] }), stopLive("ev")]);
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(link.liveTimer).toBe(0);
+    expect(link.customKeys).toEqual([]);
+  });
+
   it("survives a stop right before the next start", async () => {
     await startLive("live", [0x0c]);
     await Promise.all([stopLive("live"), startLive("live", [0x0d])]);

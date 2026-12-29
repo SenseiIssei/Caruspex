@@ -1132,3 +1132,44 @@ fn a_loose_plug_keeps_its_try_count_within_a_minute() {
     assert!(handle.shutdown(Duration::from_secs(5)));
     drop(adapter);
 }
+
+/// A scan over the cable is asked for while a try runs: it ends the tries, so
+/// the page must not go on saying that Caruspex reconnects.
+#[test]
+fn a_try_cut_short_by_another_job_is_the_end_of_trying() {
+    /// Takes the connection and never says a word.
+    struct Mute;
+    impl Transport for Mute {
+        fn write(&mut self, _data: &[u8]) -> bool {
+            true
+        }
+        fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+            Vec::new()
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            "mute".into()
+        }
+    }
+    let adapter = Adapter::in_range(0);
+    let (worker, sink) = worker_with_pauses(&[40, 40, 40]);
+    let handle = start(worker);
+    handle.send(over_wifi(adapter.port));
+    assert!(everything_read(&sink));
+    sink.take();
+    let port = adapter.leaves();
+    let mute = Adapter::in_front_of(port, || Box::new(Mute) as Box<dyn Transport>);
+    assert!(wait_for(&sink, "closed", 1, PATIENCE));
+    // One of the tries now waits for the adapter's answer.
+    std::thread::sleep(Duration::from_millis(600));
+    handle.send(Job::ScanAllEcus {
+        device: "no-such-port".into(),
+        clear_attempts: 0,
+    });
+    assert!(wait_for(&sink, "scan_finished", 1, PATIENCE));
+    let events = sink.take();
+    let told = Collect::named(&events, "reconnecting");
+    assert_eq!(told.last().map(|e| e["active"] == false), Some(true));
+    assert!(handle.shutdown(Duration::from_secs(5)));
+    mute.leaves();
+}

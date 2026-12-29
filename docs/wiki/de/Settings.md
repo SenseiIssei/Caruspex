@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Einstellungen
 
 Alles gilt sofort, außer Sprache und Erscheinungsbild, die sich beim nächsten Start ändern.
@@ -44,7 +44,8 @@ schließt. Es ist aus, bis du es einschaltest. Was das bedeutet, steht auf [KI-P
 
 ## Deine Daten
 
-- **Protokoll**: Das Protokoll lässt sich auch in eine Datei schreiben. Sie kann die Fahrgestellnummer enthalten.
+- **Protokoll**: Das Protokoll lässt sich auch in eine Datei schreiben. Anders als das Fenster verbirgt die Datei nichts und kann
+  die volle Fahrgestellnummer enthalten.
 - **Ablageort öffnen** zeigt den Ordner mit allem, was Caruspex gespeichert hat.
 - **Alle Daten löschen** löscht die Garage, die Einstellungen und die Berichte auf diesem Gerät. Das lässt sich nicht
   rückgängig machen. Am Auto ändert sich nichts. Dateien, die du selbst gespeichert hast, bleiben.

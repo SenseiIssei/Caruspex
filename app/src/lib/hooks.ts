@@ -11,6 +11,14 @@ export function useBackendEvent<E extends EventName>(event: E, handler: (payload
   useEffect(() => on(event, (payload) => ref.current(payload)), [event]);
 }
 
+// Another car may be on the line: the user connected, it was not a lost link
+// that came back by itself. What a page still shows belongs to the car before.
+export function useNewConnection(forget: () => void): void {
+  useBackendEvent("connected", ({ again }) => {
+    if (!again) forget();
+  });
+}
+
 // Same for the events pages send each other (see lib/store.ts).
 export function useAppEvent<T>(name: string, handler: (payload: T) => void): void {
   const ref = useRef(handler);

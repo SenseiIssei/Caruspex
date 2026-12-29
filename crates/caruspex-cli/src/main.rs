@@ -26,6 +26,7 @@ mod commands;
 mod j1939;
 mod mcp;
 mod out;
+mod problem_report;
 mod report;
 
 use std::sync::Arc;
@@ -241,7 +242,14 @@ fn run(argv: &[String]) -> i32 {
     }
     // Only `report` and `log` take a file name and `enet` an address;
     // elsewhere it stays an unknown option.
-    if !["report", "log", "enet", "pack-from-recording"].contains(&command.as_str())
+    if ![
+        "report",
+        "log",
+        "enet",
+        "pack-from-recording",
+        "read-report",
+    ]
+    .contains(&command.as_str())
         && !opt.output.is_empty()
     {
         say(&format!("Unknown option: {}\n\n{USAGE}", opt.output));
@@ -271,6 +279,7 @@ fn run(argv: &[String]) -> i32 {
         "tp20" => return commands::tp20(&opt),
         "j1939" => return j1939::command(&opt),
         "pack-from-recording" => return pack_from_recording(&opt),
+        "read-report" => return read_report(&opt),
         _ => {}
     }
     const KNOWN: [&str; 15] = [
@@ -369,6 +378,9 @@ fn run(argv: &[String]) -> i32 {
                 } else {
                     Vec::new()
                 };
+                for line in commands::unclear_references(&pids) {
+                    say_err(&format!("{line}\n"));
+                }
                 custom = Some((pids, title, warnings, left_out));
             }
             Err((error, warnings)) => {
@@ -632,6 +644,62 @@ fn write_pack_file(out: &str, json: &str) -> std::io::Result<()> {
     Ok(())
 }
 
+/// Not over the input, and over another file only with --force.
+fn may_write(out: &str, opt: &args::Options, input: &str) -> Result<(), String> {
+    if resolved_path(out) == resolved_path(&opt.output) {
+        return Err(format!("{out} is {input} is not written over it\n"));
+    }
+    if std::path::Path::new(out).exists() && !opt.force {
+        return Err(format!(
+            "{out} exists already; --force replaces it, or -o names another file\n"
+        ));
+    }
+    Ok(())
+}
+
+/// The largest text a report is looked for in: an issue has 64 KB.
+const LARGEST_TEXT: u64 = 1024 * 1024;
+
+fn read_report(opt: &args::Options) -> i32 {
+    use std::io::Read as _;
+    if opt.output.is_empty() {
+        say("read-report needs the file with the report or with the text of the issue\n");
+        return 1;
+    }
+    let mut bytes = Vec::new();
+    let read = std::fs::File::open(&opt.output)
+        .and_then(|file| file.take(LARGEST_TEXT).read_to_end(&mut bytes));
+    if let Err(error) = read {
+        say(&format!("{}: {error}\n", opt.output));
+        return 2;
+    }
+    let Some(report) = problem_report::find(&String::from_utf8_lossy(&bytes)) else {
+        say(&format!("{}: no whole problem report in it\n", opt.output));
+        return 2;
+    };
+    if opt.pack_out.is_empty() {
+        say(&problem_report::describe(&report));
+        return 0;
+    }
+    let out = &opt.pack_out;
+    if let Err(error) = may_write(out, opt, "the report itself; the recording") {
+        say(&error);
+        return 2;
+    }
+    let Some((recording, hidden)) = problem_report::recording(&report) else {
+        say("The report has no exchange with the adapter\n");
+        return 2;
+    };
+    if let Err(error) = std::fs::write(out, caruspex_record::write_recording(&recording)) {
+        say(&format!("{out}: {error}\n"));
+        return 2;
+    }
+    say(&format!(
+        "wrote {out}; {hidden} answers are missing, because the report hides them\n"
+    ));
+    0
+}
+
 fn pack_from_recording(opt: &args::Options) -> i32 {
     if opt.output.is_empty() {
         say("pack-from-recording needs a recording file\n");
@@ -656,16 +724,8 @@ fn pack_from_recording(opt: &args::Options) -> i32 {
     } else {
         opt.pack_out.clone()
     };
-    if resolved_path(&out) == resolved_path(&opt.output) {
-        say(&format!(
-            "{out} is the recording itself; the pack is not written over it\n"
-        ));
-        return 2;
-    }
-    if std::path::Path::new(&out).exists() && !opt.force {
-        say(&format!(
-            "{out} exists already; --force replaces it, or -o names another file\n"
-        ));
+    if let Err(error) = may_write(&out, opt, "the recording itself; the pack") {
+        say(&error);
         return 2;
     }
     let events: Vec<caruspex_demo::pack::DistillEvent> = recording

@@ -468,3 +468,34 @@ fn stand_in_resolves_pack_reference_to_current_key() {
         )
     );
 }
+
+#[test]
+fn a_ticked_pack_value_does_not_take_the_place_of_a_source() {
+    const CLUSTER: i32 = USER_KEY_BASE + 20;
+    const BY_ADDRESS: i32 = USER_KEY_BASE + 21;
+    let (mut worker, sink) = worker();
+    let own = CustomPid {
+        header: "720".into(),
+        ..pid(CLUSTER, "Mine", "221011", "INT32(A:B:C:D)")
+    };
+    let formula = pid(BY_ADDRESS, "By address", "", "[221011]");
+    worker.user_pids.lock().unwrap().extend([own, formula]);
+    // The demo pack has another odometer at the same address, in the ABS unit.
+    let abs = caruspex_record::pack_values_en("caruspex-demo")
+        .into_iter()
+        .find(|v| v.name_en == "Odometer (ABS)")
+        .unwrap()
+        .pid
+        .key;
+    worker.handle(Job::StartLive(Vec::new()));
+    worker.handle(Job::StartCustomPoll(vec![abs, BY_ADDRESS, CLUSTER]));
+    let seen = rows(&mut worker, &sink, 1);
+    let value = |key: i32| of(&seen, key).unwrap().1;
+    assert_ne!(value(abs), value(CLUSTER), "{seen:?}");
+    assert_eq!(value(BY_ADDRESS), value(CLUSTER), "{seen:?}");
+    // Switched off, the formula says so instead of reading the other one.
+    worker.handle(Job::SetOwnValues(off(&[CLUSTER])));
+    let seen = rows(&mut worker, &sink, 1);
+    let reason = &of(&seen, BY_ADDRESS).unwrap().2;
+    assert!(reason.contains("Mine"), "{seen:?}");
+}

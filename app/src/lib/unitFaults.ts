@@ -1,7 +1,7 @@
 // The faults the scan found in the single control units (airbag, ABS ...),
 // beside those of the OBD fault memory in session.faults. One place decides
 // what counts as a fault and what a unit is called.
-import type { FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
+import type { EcuScanRow, FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
 import { t } from "../i18n";
 
 // EcuKind.Other of data/EcuAddresses.h.
@@ -12,6 +12,22 @@ const OTHER = 17;
 export const isActive = (d: UdsDtcRow): boolean => d.testFailed || d.confirmed || d.pending;
 
 export const hasFaults = (unit: UdsEcuRow): boolean => unit.dtcs.some(isActive);
+
+// What the list says about a unit. One that kept its fault memory to itself is
+// not in order, only unread.
+export type UnitState = "unread" | "active" | "history" | "clean";
+
+export function unitState(unit: UdsEcuRow): UnitState {
+  if (hasFaults(unit)) return "active";
+  if (unit.dtcs.length > 0) return "history";
+  return unit.dtcsRead ? "clean" : "unread";
+}
+
+// The same for a unit of the K-line scan.
+export function scanState(row: EcuScanRow): "unread" | "faults" | "clean" {
+  if (row.faults.length > 0) return "faults";
+  return row.faultsRead ? "clean" : "unread";
+}
 
 // The units that answered but did not hand out their fault memory, as one
 // sentence: "no fault stored" must not speak for them. "" when there is none.

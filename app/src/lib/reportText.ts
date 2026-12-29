@@ -3,8 +3,11 @@
 // (pack_report in crates/caruspex-record), and whoever opens the issue still
 // reads what it is about and what happened last. Nothing is cut without a
 // word: what does not fit even so is copied, and there is a place to paste it.
+import { call } from "../api";
+import type { ProblemInput } from "../api";
 import { saysNothing } from "../state/problem";
-import { ISSUE_LIMIT, ISSUE_PAGE, MAIL, MAIL_LIMIT } from "./issue";
+import { copyText } from "./clipboard";
+import { ISSUE_LIMIT, ISSUE_PAGE, MAIL, MAIL_LIMIT, openIssue } from "./issue";
 
 interface Report {
   kind?: string;
@@ -12,6 +15,19 @@ interface Report {
   words?: string;
   trace?: string[];
   details?: string[];
+}
+
+// A report and what pack_report makes of it. They come together: WebKit lets
+// a page copy only right after a press, so then nothing may be waited for.
+export interface Draft {
+  text: string;
+  packed: string;
+}
+
+export async function makeDraft(input: ProblemInput): Promise<Draft> {
+  const text = await call("problem_draft", { input });
+  // Without the packed text it is too long sooner, and then it is copied.
+  return { text, packed: await call("problem_packed", { text }).catch(() => text) };
 }
 
 export interface Letter {
@@ -34,7 +50,7 @@ export function needsWords(text: string): boolean {
 
 const LAST_LINES = 40;
 
-function letter(text: string, packed: string, limit: number, address: (title: string, body: string) => string): Letter {
+function letter({ text, packed }: Draft, limit: number, copied: boolean, address: (title: string, body: string) => string): Letter {
   const report = JSON.parse(text) as Report;
   const { trace = [], details: _, ...about } = report;
   const make = (...blocks: string[]) => address(titleOf(report), blocks.join("\n\n"));
@@ -53,15 +69,26 @@ function letter(text: string, packed: string, limit: number, address: (title: st
   while (last > 0 && !fits(make(...summary(last)))) last--;
   // The words are in the packed report as well.
   for (const url of [make(...summary(last)), make(words, whole), make(whole)]) if (fits(url)) return { url, whole: true };
-  const paste = "[Please paste the report here, it is copied already]\n";
+  const paste = copied ? "[Please paste the report here, it is copied already]\n" : '[Please press "Copy text" in Caruspex and paste the report here]\n';
   const withWords = make(words, paste);
   return { url: fits(withWords) ? withWords : make(paste), whole: false };
 }
 
-export function problemIssue(text: string, packed: string, limit = ISSUE_LIMIT): Letter {
-  return letter(text, packed, limit, (title, body) => `${ISSUE_PAGE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`);
+export function problemIssue(draft: Draft, copied = true, limit = ISSUE_LIMIT): Letter {
+  return letter(draft, limit, copied, (title, body) => `${ISSUE_PAGE}?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`);
 }
 
-export function problemMail(text: string, packed: string, limit = MAIL_LIMIT): Letter {
-  return letter(text, packed, limit, (title, body) => `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${title}`)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`);
+export function problemMail(draft: Draft, copied = true, limit = MAIL_LIMIT): Letter {
+  return letter(draft, limit, copied, (title, body) => `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${title}`)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`);
+}
+
+// Opens the issue or the mail with the whole report. What is too long is
+// copied first; the way opens without that too, and asks for "Copy text".
+export async function carry(to: "github" | "mail", draft: Draft): Promise<"whole" | "copied" | "not copied"> {
+  const write = to === "github" ? problemIssue : problemMail;
+  const { url, whole } = write(draft);
+  const copied = !whole && (await copyText(draft.text));
+  const address = whole || copied ? url : write(draft, false).url;
+  await (to === "github" ? openIssue(address, !whole) : call("open_url", { url: address }));
+  return whole ? "whole" : copied ? "copied" : "not copied";
 }

@@ -7,6 +7,7 @@ import { Modal } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { Button, Chip, Note, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
+import { copyText } from "../../lib/clipboard";
 import { ISSUE_PAGE, mailTo, openIssue } from "../../lib/issue";
 import { useStore } from "../../lib/store";
 import { PasteNote, SecurityLink } from "../../shell/ShareRecording";
@@ -17,6 +18,7 @@ import { session, useSession } from "../../state/session";
 
 const tr = translator("caruspex::Repairs");
 const tp = translator("caruspex::Problem");
+const tu = translator("caruspex::Usability");
 
 const NOTHING = "nothing";
 
@@ -248,8 +250,8 @@ export function ShareRepair({
   const mail = async (report: string) => {
     const { url, whole } = mailTo(`Caruspex: ${heading(mine)}`, mailText(report));
     if (!whole) {
-      await navigator.clipboard.writeText(mailText(report));
-      toast(tp("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
+      if (await copyText(mailText(report))) toast(tp("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
+      else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning", 12000);
     }
     await call("open_url", { url });
   };

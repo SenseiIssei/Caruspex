@@ -6,7 +6,8 @@ use std::time::Instant;
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, ecu_definitions, ecu_from_ids, ecu_names, is_partial_list,
-    leave_out_alarm_units, mark_saab_fault_lists, name_swept_units, wide_ecu_sweep, wide_unit,
+    leave_out_alarm_units, mark_saab_fault_lists, name_swept_units, units_of_model, wide_ecu_sweep,
+    wide_unit,
 };
 use caruspex_protocols::{Obd2, UdsDtc, UdsEcu, bmw_survey, scan_ecus_after_survey};
 use serde_json::{Value, json};
@@ -154,16 +155,18 @@ const USUAL: [(u32, &str); 6] = [
 
 fn plan(car: &Car) -> Plan {
     let badge = car.badge();
-    let built_by_another = car
-        .matched
-        .generation
-        .is_some_and(|g| caruspex_vehicles::catalog::code_brand(g).is_empty());
+    let model = car.matched.generation;
+    let built_by_another =
+        model.is_some_and(|g| caruspex_vehicles::catalog::code_brand(g).is_empty());
     let family = if built_by_another {
         String::new()
     } else {
         badge.clone()
     };
     let mut list = ecu_definitions(&family);
+    if let Some(g) = model {
+        list.append(&mut units_of_model(&family, g.brand, g.model, g.generation));
+    }
     if list.is_empty() || is_partial_list(&family) {
         for (request, name) in USUAL {
             if !list.iter().any(|d| d.request == request) {
@@ -422,6 +425,14 @@ mod tests {
 
     #[test]
     fn the_list_follows_the_brand() {
+        // Read on this Rogue only: asked there, not at another Nissan.
+        let aptiv = |vin: &str| {
+            let plan = plan(&Car::from_vin(vin.into()));
+            addresses(&plan.list).contains(&0x73D)
+        };
+        assert!(aptiv("5N1AT3AB0NC000001"));
+        assert!(!aptiv("5N1AT2MT0GC000001"));
+
         let golf = plan(&Car::from_vin("WVWZZZ1KZ6W000001".into()));
         assert_eq!(addresses(&golf.list), addresses(&ecu_definitions("VAG")));
         let unknown = plan(&Car::default());

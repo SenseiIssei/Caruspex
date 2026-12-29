@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Rapports et enregistrements
 
 ## Rapport de diagnostic
@@ -28,6 +28,14 @@ Un enregistrement contient chaque commande et chaque réponse d'une session. Il 
 | les derniers chiffres du VIN, le port et l'adresse de l'adaptateur, l'heure, numéros de série et codes d'atelier | requêtes et réponses, type d'adaptateur, protocole, date |
 
 Un enregistrement peut être rejoué sur la page **Connecter** ou avec `--replay <file>`, dans l'application et en ligne de commande.
+
+## Le journal
+
+Le journal montre ce que Caruspex et la voiture se disent. Le VIN, les numéros de série et les adresses y sont masqués, une
+capture d'écran ne les révèle donc pas. **Copier** emporte tout le texte, par exemple pour une question sur GitHub, et laisse aussi de côté
+le nom de l'adaptateur. Du VIN, il reste au plus le constructeur, le modèle et l'année.
+
+Un fichier journal, que vous pouvez activer dans les [réglages](Settings.md), contient tout. Ne le publiez pas.
 
 ## Valeurs en CSV
 

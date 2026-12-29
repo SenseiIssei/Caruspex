@@ -8,7 +8,8 @@
 //! Thresholds are the common workshop values for 12 V lead-acid batteries at
 //! room temperature. Cold batteries read lower, and cars with smart charging
 //! (start-stop, AGM or EFB batteries) regulate the charging voltage on
-//! purpose; the texts say so where it matters.
+//! purpose; the texts say so where it matters. A truck has two such batteries
+//! in a row (24 V): it is judged per battery, by half of what was measured.
 
 use caruspex_i18n::Text;
 
@@ -112,6 +113,37 @@ pub mod battery {
     pub(crate) const CHARGE_NONE: f64 = 13.2;
     pub(crate) const CHARGE_TOO_HIGH: f64 = 15.0;
     pub(crate) const CHARGE_DANGEROUS: f64 = 15.5;
+    /// No 12 V system gets here, not even with a broken regulator, and two
+    /// batteries in a row are flat long before.
+    pub(crate) const TWO_IN_A_ROW: f64 = 19.0;
+}
+
+/// The readings of one of the two batteries of a 24 V system, `None` for a
+/// car with 12 V.
+fn per_battery(input: &BatteryInput) -> Option<BatteryInput> {
+    let highest = [input.resting_volts, input.idle_volts, input.loaded_volts]
+        .into_iter()
+        .flatten()
+        .chain(input.cranking.iter().map(|s| s.volts))
+        .fold(0.0, f64::max);
+    (highest > battery::TWO_IN_A_ROW).then(|| {
+        let half = |v: Option<f64>| v.map(|v| v / 2.0);
+        BatteryInput {
+            resting_volts: half(input.resting_volts),
+            cranking: input
+                .cranking
+                .iter()
+                .map(|s| VoltageSample {
+                    volts: s.volts / 2.0,
+                    ..*s
+                })
+                .collect(),
+            cranking_minimum_volts: half(input.cranking_minimum_volts),
+            idle_volts: half(input.idle_volts),
+            loaded_volts: half(input.loaded_volts),
+            ..input.clone()
+        }
+    })
 }
 
 fn smart_charging(input: &BatteryInput) -> bool {
@@ -805,6 +837,8 @@ pub fn estimate_state_of_charge(resting_volts: f64, battery_type: BatteryType) -
 
 pub fn evaluate_battery(input: &BatteryInput) -> BatteryReport {
     let mut r = BatteryReport::default();
+    let one_of_two = per_battery(input);
+    let input = one_of_two.as_ref().unwrap_or(input);
     evaluate_resting(input, &mut r);
     evaluate_cranking(input, &mut r);
     evaluate_charging(input, &mut r);
@@ -850,6 +884,14 @@ pub fn evaluate_battery(input: &BatteryInput) -> BatteryReport {
                 "{} of 4 steps are still missing.",
                 &[number(r.missing_steps.len() as f64, 0)],
             );
+    }
+    if one_of_two.is_some() {
+        r.summary = format(
+            "Bordnetz mit 24 V: Alle Werte gelten je Batterie, also die Hälfte der \
+             gemessenen Spannung.",
+            "24 V system: all values are per battery, so half of the measured voltage.",
+            &[],
+        ) + r.summary;
     }
     r
 }

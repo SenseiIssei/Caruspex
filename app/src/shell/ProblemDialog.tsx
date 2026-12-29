@@ -8,8 +8,9 @@ import { Modal } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Button, Chip, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
-import { MAIL, openIssue } from "../lib/issue";
-import { needsWords, problemIssue, problemMail } from "../lib/reportText";
+import { copyText } from "../lib/clipboard";
+import { MAIL } from "../lib/issue";
+import { carry, makeDraft, needsWords, type Draft } from "../lib/reportText";
 import { useStore } from "../lib/store";
 import { closeProblem, crashTitle, problemInput, problemStore, saysNothing, type Problem } from "../state/problem";
 import { applySettings, settingsStore, useSettings } from "../state/session";
@@ -18,6 +19,7 @@ import { PasteNote, SecurityLink } from "./ShareRecording";
 const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
+const tu = translator("caruspex::Usability");
 
 // A sentence to tap stands on a line of its own; the second tap takes it out.
 export function toggleLine(words: string, line: string): string {
@@ -35,7 +37,8 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   const [contact, setContact] = useState("");
   // The report for what is typed now; null while it is made anew, so nothing
   // can be sent that is not on screen.
-  const [text, setText] = useState<string | null>(null);
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const text = draft?.text ?? null;
   const [shown, setShown] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState<Sent | null>(null);
@@ -54,13 +57,13 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   const first = useRef(true);
   useEffect(() => {
     let current = true;
-    setText(null);
+    setDraft(null);
     const make = () =>
-      void call("problem_draft", { input: problemInput(problem, words, mail) })
-        .then((report) => {
+      void makeDraft(problemInput(problem, words, mail))
+        .then((made) => {
           if (!current) return;
-          setText(report);
-          setShown(report);
+          setDraft(made);
+          setShown(made.text);
         })
         .catch((e: unknown) => toast(String(e), "warning"));
     const timer = setTimeout(make, first.current ? 0 : 250);
@@ -90,12 +93,8 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   };
   const copy = async () => {
     if (text === null) return;
-    try {
-      await navigator.clipboard.writeText(text);
-      toast(tr("Kopiert."), "success");
-    } catch (e) {
-      toast(String(e), "warning");
-    }
+    if (await copyText(text)) toast(tr("Kopiert."), "success");
+    else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning");
   };
   const save = async () => {
     if (text === null) return;
@@ -107,19 +106,12 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
     });
     if (where) toast(ts("Gespeichert: %1", where), "success");
   };
-  // Whole on its way, packed if need be; if it is too long even so, it is
-  // copied, and the page or the mail has a place to paste it.
-  const carry = async (to: "github" | "mail") => {
-    if (text === null) return;
+  const take = async (to: "github" | "mail") => {
+    if (draft === null) return;
     try {
-      const packed = await call("problem_packed", { text });
-      const { url, whole } = to === "github" ? problemIssue(text, packed) : problemMail(text, packed);
-      if (!whole) {
-        await navigator.clipboard.writeText(text);
-        toast(to === "github" ? tr("Der ganze Bericht ist kopiert. Bitte füge ihn auf GitHub ein.") : tr("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
-      }
-      if (to === "github") await openIssue(url, !whole);
-      else await call("open_url", { url });
+      const how = await carry(to, draft);
+      if (how === "not copied") toast(tr("Das Kopieren ging nicht. Bitte drück hier auf „Text kopieren“ und füge den Bericht dort ein."), "warning", 12000);
+      else if (how === "copied") toast(to === "github" ? tr("Der ganze Bericht ist kopiert. Bitte füge ihn auf GitHub ein.") : tr("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
     } catch (e) {
       toast(String(e), "warning");
     }
@@ -134,10 +126,10 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
       onClose={closeProblem}
       footer={
         <div className="problem-foot">
-          <Button variant={receiver ? "ghost" : undefined} disabled={!ready} onClick={whenItSays(() => void carry("mail"))}>
+          <Button variant={receiver ? "ghost" : undefined} disabled={!ready} onClick={whenItSays(() => void take("mail"))}>
             {tr("Per E-Mail schicken")}
           </Button>
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => void carry("github"))}>
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => void take("github"))}>
             {tc("Auf GitHub melden")}
           </Button>
           {receiver ? (

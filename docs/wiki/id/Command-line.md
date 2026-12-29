@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # Baris perintah
 
 `caruspex_cli` melakukan tanpa jendela apa yang dilakukan aplikasi dengan jendela: untuk skrip, server, dan orang yang suka terminal. Ia
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Jadikan rekaman sebuah mobil untuk demo
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# Laporan masalah, atau teks issue yang memuatnya
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # Truk
 caruspex_cli j1939 --port COM5
 ```
@@ -63,6 +71,7 @@ Ini keluaran dari `caruspex_cli help`:
   [apa akibat penghapusan](Faults-and-what-to-do.md#clearing-faults). Semua perintah lain hanya membaca; dengan `mcp`, penghapusan harus diizinkan dulu.
 - `caruspex_cli mcp` ditujukan untuk [program AI](AI-programs.md). Di terminal ia hanya menunggu.
 - `ecus --json` memberikan `null` beserta alasannya untuk `status` dan `misfires` ketika keduanya tidak bisa dibaca.
+- `-v` menyembunyikan VIN, nomor seri, dan alamat, jadi baris-barisnya bisa kamu unggah. Dengan `--include-vin` semuanya ditampilkan.
 - `log` tidak pernah menimpa berkas yang sudah ada.
 - Dengan `--json` atau CSV di keluaran standar, baris dari `-v` dikirim ke keluaran error.
 - `--did` memerlukan `--ids`, dan `--groups` memerlukan `--address`.
@@ -74,7 +83,7 @@ Ini keluaran dari `caruspex_cli help`:
 | 0 | semuanya berhasil |
 | 1 | perintah atau opsi salah, atau berkas untuk `log` sudah ada |
 | 2 | port atau koneksi tidak bisa dibuka |
-| 3 | adaptor atau unit kontrol tidak menjawab |
+| 3 | adaptor atau unit kontrol tidak menjawab, atau pemindaian tidak bisa menanyai semua unit |
 | 4 | mobil tidak menjawab pertanyaan ini |
 | 5 | `log` berakhir karena koneksi terputus, atau laporan tidak bisa ditulis |
 

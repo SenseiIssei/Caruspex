@@ -193,30 +193,6 @@
  },
  {
   "context": "caruspex::WhatToDoPage",
-  "de": "Kopieren hat nicht geklappt.",
-  "en": "Copying did not work.",
-  "tr": {
-   "es": "No se ha podido copiar.",
-   "fr": "La copie n'a pas fonctionné.",
-   "pt": "Não foi possível copiar.",
-   "it": "Copia non riuscita.",
-   "nl": "Kopiëren is niet gelukt.",
-   "pl": "Kopiowanie się nie udało.",
-   "cs": "Kopírování se nepovedlo.",
-   "ru": "Скопировать не удалось.",
-   "uk": "Скопіювати не вдалося.",
-   "tr": "Kopyalama olmadı.",
-   "ar": "تعذّر النسخ.",
-   "he": "ההעתקה נכשלה.",
-   "zh": "复制失败。",
-   "ja": "コピーできませんでした。",
-   "ko": "복사하지 못했습니다.",
-   "hi": "कॉपी नहीं हो सका।",
-   "id": "Gagal menyalin."
-  }
- },
- {
-  "context": "caruspex::WhatToDoPage",
   "de": "Die Messwerte passen dazu: %1",
   "en": "The measured values agree: %1",
   "tr": {

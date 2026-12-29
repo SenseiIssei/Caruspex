@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Centrais
 
 Um carro tem muitos computadores pequenos. Um leitor simples só consulta o motor. A página **Todas as centrais** (modo
@@ -18,7 +18,9 @@ Toda busca completa é guardada na [garagem](Garage-and-backup.md) e comparada c
 ## Bom saber
 
 - **Uma central que não responde** pode simplesmente não estar instalada, ou está dormindo.
-- **Uma central que se recusa** aparece como "não pode ser lida", nunca como "sem falhas".
+- **Uma central que se recusa** aparece como "não pode ser lida", nunca como "sem falhas". O resultado cita as centrais que não puderam ser lidas.
+- **Quando a conexão cai** durante uma busca, as centrais que vinham depois aparecem como "não perguntada", e não como "não instalada".
+- Em **carros sem CAN**, um ELM327 muitas vezes só alcança o motor. Falhas do motor, valores ao vivo e prontidão continuam funcionando aí.
 - **Alarme**: alguns carros podem disparar o alarme quando certa central é consultada. O Caruspex deixa essa central de fora e
   avisa. Ela só é consultada quando você aperta **Consultar mesmo assim**.
 - **Redes extras**: com um adaptador OBDLink compatível, as centrais de carroceria da Ford (MS-CAN) e da General Motors (SW-CAN)

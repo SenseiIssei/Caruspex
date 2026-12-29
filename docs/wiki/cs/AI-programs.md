@@ -1,4 +1,4 @@
-<!-- en: 1e3cb301 -->
+<!-- en: 92619711 -->
 # Programy s AI
 
 Program s AI na vašem počítači může číst auto přes Caruspex. Ptáte se vlastními slovy, například „Co je s mým autem?“, AI
@@ -39,7 +39,8 @@ Když je Caruspex otevřený a připojený, může AI toto spojení používat, 
 Zapnete to v [nastavení](Settings.md) pod **AI čte**. Skončí to, když Caruspex zavřete.
 
 - AI tam může jen číst. Mazat tímto způsobem nelze.
-- Na co kliknete vy, má přednost.
+- Na co kliknete vy, má přednost. Caruspex můžete minimalizovat nebo pracovat v jiném okně, AI čte dál.
+- U auta bez VIN platí i pro AI model, který jste vybrali v Caruspexu.
 - Záhlaví okna ukazuje, že je to zapnuté a co se čte. **Co AI přečetla** vypisuje poslední požadavky.
 
 ## Povolení mazat závady

@@ -1,4 +1,4 @@
-<!-- en: 1e3cb301 -->
+<!-- en: 92619711 -->
 # Programy AI
 
 Program AI na twoim komputerze może odczytać auto przez Caruspex. Pytasz własnymi słowami, na przykład „Co jest nie tak z moim
@@ -40,7 +40,8 @@ Gdy Caruspex jest otwarty i połączony, AI może korzystać z tego połączenia
 potrafi otworzyć. Włącz to w [ustawieniach](Settings.md) pod **AI czyta**. Kończy się, gdy zamkniesz Caruspex.
 
 - AI może tam tylko odczytywać. Kasowanie w ten sposób nie jest możliwe.
-- To, co ty klikniesz, ma pierwszeństwo.
+- To, co ty klikniesz, ma pierwszeństwo. Możesz zminimalizować Caruspex albo pracować w innym oknie, AI czyta dalej.
+- W aucie bez VIN model wybrany przez ciebie w Caruspex liczy się także dla AI.
 - Pasek tytułu pokazuje, że to jest włączone i co jest odczytywane. **Co odczytała AI** wymienia ostatnie zapytania.
 
 ## Pozwolenie na kasowanie usterek

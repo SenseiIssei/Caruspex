@@ -5,8 +5,8 @@ use caruspex_data::ecu_addresses::{EcuDefinition, alarm_units};
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
 use caruspex_record::{
-    CustomPid, CustomPidReader, ExtendedSessions, JsonWriter, USER_KEY_BASE, obdb_search,
-    obdb_stats, pack_brand, pack_names, pack_pids, pack_title, parse_torque_csv,
+    CustomPid, CustomPidReader, ExtendedSessions, JsonWriter, USER_KEY_BASE, ambiguities,
+    obdb_search, obdb_stats, pack_brand, pack_names, pack_pids, pack_title, parse_torque_csv,
 };
 
 use super::fixed;
@@ -150,6 +150,28 @@ pub(crate) fn list_obdb_packs(query: &str, as_json: bool) -> i32 {
     if hits.is_empty() { 1 } else { 0 }
 }
 
+/// The references in the equations that fit several values, one line each.
+pub(crate) fn unclear_references(pids: &[CustomPid]) -> Vec<String> {
+    let mut out = Vec::new();
+    for pid in pids {
+        for a in ambiguities(&pid.equation, pids) {
+            let others: Vec<String> = a
+                .others
+                .iter()
+                .map(|&i| format!("\"{}\"", pids[i].name))
+                .collect();
+            out.push(format!(
+                "{}: {} fits several values. It reads \"{}\", not {}.",
+                pid.name,
+                a.reference,
+                pids[a.used].name,
+                others.join(", ")
+            ));
+        }
+    }
+    out
+}
+
 /// Up to three decimals, without trailing zeros: 36.5, 3.6, 5614.8, 12.
 fn value_text(v: f64) -> String {
     let mut s = format!("{v:.3}");
@@ -191,6 +213,7 @@ pub(crate) fn custom(
             .field("read", &good)
             .field("failed", &(readings.len() as i32 - good))
             .string_list("importErrors", warnings)
+            .string_list("unclearReferences", &unclear_references(pids))
             .key("values")
             .begin_array();
         for (p, r) in pids.iter().zip(&readings) {

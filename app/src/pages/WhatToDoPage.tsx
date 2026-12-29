@@ -10,13 +10,16 @@ import { ProHint } from "../components/ProHint";
 import { toast } from "../components/Toast";
 import { Button, Card, Check, Page, PageHeader, Pill } from "../components/ui";
 import { translator } from "../i18n";
+import { copyText } from "../lib/clipboard";
 import { emitApp } from "../lib/store";
 import { navigate } from "../shell/nav";
 import { useAdvice, workshopNote, type Observations } from "../state/advice";
+import { useNewConnection } from "../lib/hooks";
 import { useProMode, useSession } from "../state/session";
 import "./WhatToDoPage.css";
 
 const tr = translator("caruspex::WhatToDoPage");
+const tu = translator("caruspex::Usability");
 
 export const TIER_TONE: Record<Urgency, string> = { 0: "var(--bad)", 1: "var(--warn)", 2: "var(--good)" };
 const TIER_ICON: Record<Urgency, IconName> = { 0: "x-circle", 1: "wrench", 2: "clock" };
@@ -41,12 +44,8 @@ export function reportTone(report: AdviceReport | null): string {
 }
 
 async function copy(text: string): Promise<void> {
-  try {
-    await navigator.clipboard.writeText(text);
-    toast(tr("In die Zwischenablage kopiert."), "success");
-  } catch {
-    toast(tr("Kopieren hat nicht geklappt."), "error");
-  }
+  if (await copyText(text)) toast(tr("In die Zwischenablage kopiert."), "success");
+  else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning");
 }
 
 function costIcon(cost: number): IconName {
@@ -132,6 +131,7 @@ export default function WhatToDoPage() {
   const connected = useSession((s) => s.connected);
   const busy = useSession((s) => s.busy);
   const [observations, setObservations] = useState<Observations>({ milFlashing: false, redWarningLamp: false });
+  useNewConnection(() => setObservations({ milFlashing: false, redWarningLamp: false }));
   const report = useAdvice(observations);
   const tone = reportTone(report);
 

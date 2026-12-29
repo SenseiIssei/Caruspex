@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Wartości na żywo
 
 ## Strona
@@ -14,6 +14,18 @@ tylko to, co twoje auto oferuje.
 - **Zapisz ostatnie minuty** zachowuje po fakcie do dziesięciu minut, nawet gdy nie trwało żadne nagrywanie.
 - **Zapisz nagranie** zapisuje wartości, **Zapisz listę wartości** zapisuje, jakie wartości oferuje auto.
 - Mniej wartości naraz to szybsze wartości. Auta na linii K są z natury wolne.
+
+## Wszystkie wartości
+
+**Wszystkie wartości** pokazuje wszystko, co podaje twoje auto, z nazwą, liczbą i jednostką, na pełnym ekranie. Przycisk jest na
+stronie startowej, także w trybie dla początkujących. Nie musisz najpierw niczego wybierać.
+
+- Odpytywane są tylko wartości widoczne na ekranie. Gdy przewijasz, odpytywanie przesuwa się razem z tobą.
+- Wartość, której auto trzy razy z rzędu nie poda, znika. Ostatni wiersz mówi, ile jest ukrytych, a **Zapytaj ponownie**
+  przywraca je.
+
+Niektóre starsze auta mówią, że nie mają żadnych wartości, a mimo to kilka wysyłają. Caruspex sam pyta wtedy o te zwykłe. Ten
+sposób nie był jeszcze sprawdzony na prawdziwym aucie.
 
 ## Wartości producenta
 
@@ -52,7 +64,7 @@ urządzenia. Widok na szybę odbija obraz w lustrze, dla telefonu leżącego noc
 |---|---|
 | Komputer pokładowy | dystans, zużycie, koszt i styl jazdy; przejazd jest zapisywany w garażu |
 | Moc | czasy 0 do 100 km/h, 80 do 120 km/h, 0 do 60 mph, ćwierć mili i hamowanie, tylko na drogach zamkniętych |
-| Porównaj przejazdy | pokazuje zapisany przejazd z najniższymi i najwyższymi wartościami albo nakłada na siebie dwa, na przykład przed naprawą i po niej |
+| Porównaj przejazdy | pokazuje zapisany przejazd z najniższymi i najwyższymi wartościami albo nakłada na siebie dwa, na przykład przed naprawą i po niej. W pojedynczym przejeździe możesz nazwać wybraną chwilę przyciskiem **Oznacz punkt**, wrócić do niej i zapisać wartości wokół niej jako plik |
 | Statystyki | minimum, średnia i maksimum bieżącego pomiaru |
 
 Zużycie, którego auto samo nie podaje, jest liczone z masy powietrza i to tylko szacunek.

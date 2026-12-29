@@ -99,7 +99,10 @@ export interface RepairRow {
 // after three good drives in a row, so this asks for no less.
 export const ENOUGH_WARM_UPS = 3;
 
-export function repairRows(cleared: GarageCleared, faults: FaultRow[], check: RepairCheckRow): RepairRow[] {
+// Without a read of the fault memory in this session (null) nothing is said:
+// the code may be back.
+export function repairRows(cleared: GarageCleared, faults: FaultRow[] | null, check: RepairCheckRow): RepairRow[] {
+  if (faults === null) return [];
   const permanent = new Set(faults.filter((f) => f.permanent).map((f) => f.code));
   const { warmUps } = check;
   const driven: RepairState = warmUps === null ? "unknown" : warmUps < ENOUGH_WARM_UPS ? "early" : "holds";

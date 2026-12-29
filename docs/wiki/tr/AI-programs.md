@@ -1,4 +1,4 @@
-<!-- en: 1e3cb301 -->
+<!-- en: 92619711 -->
 # Yapay zekâ programları
 
 Bilgisayarınızdaki bir yapay zekâ programı aracı Caruspex üzerinden okuyabilir. Kendi sözlerinizle sorarsınız, örneğin
@@ -40,7 +40,8 @@ Caruspex açık ve bağlıyken yapay zekâ bu bağlantıyı kullanabilir, kendis
 [ayarlarda](Settings.md) **Yapay zekâ okuyor** altından açın. Caruspex'i kapattığınızda sona erer.
 
 - Yapay zekâ orada yalnızca okuyabilir. Bu yolla silme mümkün değildir.
-- Sizin tıkladığınız önce gelir.
+- Sizin tıkladığınız önce gelir. Caruspex'i simge durumuna küçültebilir veya başka bir pencerede çalışabilirsiniz, yapay zeka okumaya devam eder.
+- VIN'i olmayan bir araçta, Caruspex'te seçtiğiniz model yapay zeka için de geçerlidir.
 - Başlık çubuğu bunun açık olduğunu ve neyin okunduğunu gösterir. **Yapay zekânın okudukları** son istekleri listeler.
 
 ## Arızaları silmesine izin vermek

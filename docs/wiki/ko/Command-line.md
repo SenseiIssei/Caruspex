@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # 명령줄
 
 `caruspex_cli`는 앱이 창으로 하는 일을 창 없이 해요: 스크립트, 서버, 터미널을 좋아하는 분을 위한 도구예요. Windows 설치 프로그램에 함께 들어 있고, Windows, Linux, macOS용 별도 압축 파일로도 받을 수 있어요.
@@ -44,6 +44,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# 기록을 데모용 차로 만들기
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# 문제 보고서, 또는 보고서가 들어 있는 이슈의 본문
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # 트럭
 caruspex_cli j1939 --port COM5
 ```
@@ -61,6 +69,7 @@ caruspex_cli j1939 --port COM5
 - `clear`와 `j1939 --clear`는 **묻지 않고** 고장 메모리를 지워요. 명령 자체가 결정이기 때문이에요. 먼저 [지우기가 하는 일](Faults-and-what-to-do.md#clearing-faults)을 읽으세요. 나머지 명령은 모두 읽기만 해요. `mcp`에서는 지우기를 먼저 허용해야 해요.
 - `caruspex_cli mcp`는 [AI 프로그램](AI-programs.md)을 위한 것이에요. 터미널에서는 기다리기만 해요.
 - `status`와 `misfires`를 읽을 수 없었으면 `ecus --json`은 그 값을 `null`로 주고 이유를 함께 알려 줘요.
+- `-v`는 VIN, 일련번호, 주소를 가려 주므로 출력된 줄을 그대로 올려도 돼요. `--include-vin`을 붙이면 전부 보여 줘요.
 - `log`는 기존 파일을 절대 덮어쓰지 않아요.
 - `--json`이나 CSV를 표준 출력으로 낼 때는 `-v`의 줄이 오류 출력으로 가요.
 - `--did`에는 `--ids`가, `--groups`에는 `--address`가 필요해요.
@@ -72,7 +81,7 @@ caruspex_cli j1939 --port COM5
 | 0 | 모두 정상 |
 | 1 | 잘못된 명령이나 옵션, 또는 `log`의 파일이 이미 있음 |
 | 2 | 포트나 연결을 열 수 없음 |
-| 3 | 어댑터나 제어 장치가 응답하지 않음 |
+| 3 | 어댑터나 제어 장치가 응답하지 않거나, 스캔에서 모든 장치에 물어보지 못함 |
 | 4 | 차가 이 질문에 답하지 않음 |
 | 5 | 연결이 끊겨 `log`가 끝났거나, 보고서를 쓸 수 없음 |
 

@@ -16,11 +16,14 @@ Le nuove versioni arrivano con TestFlight. Ogni versione di prova funziona per 9
 
 | Funziona | Non funziona |
 |---|---|
-| Bluetooth LE, per esempio Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE | Bluetooth classico: spinotti economici con PIN, OBDLink MX+ e LX |
+| Bluetooth LE, per esempio Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE | Bluetooth classico: spinotti economici con PIN, OBDLink LX |
 | Adattatori Wi-Fi | Cavi USB, KKL e di rete |
+| OBDLink MX+, non ancora provato con uno vero, vedi sotto | |
 
 iOS chiede una volta il Bluetooth e una volta la rete locale. A seconda dell'adattatore, a Caruspex serve uno dei due.
 
 Non abbinare l'adattatore nelle impostazioni di iOS, Caruspex lo trova da solo. Solo l'OBDLink CX chiede l'abbinamento.
+
+L'eccezione è l'**OBDLink MX+**: abbinalo prima nelle impostazioni dell'iPhone, alla voce Bluetooth, poi cercalo in Caruspex. La versione di TestFlight può usarlo, ma nessuno l'ha ancora provata con un vero MX+. I fork e le versioni compilate da te non possono usarlo: dovresti chiedere tu a OBDLink.
 
 L'app non è ancora stata provata con un iPhone in un'auto. Un [rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) aiuta tutti, anche quando qualcosa non funziona.

@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Pengaturan
 
 Semuanya langsung berlaku, kecuali bahasa dan tampilan, yang berubah pada start berikutnya.
@@ -43,7 +43,7 @@ Program AI di komputer ini boleh memakai koneksi Caruspex, hanya untuk membaca d
 
 ## Datamu
 
-- **Log**: log juga bisa ditulis ke dalam berkas. Isinya bisa memuat VIN.
+- **Log**: log juga bisa ditulis ke dalam berkas. Berbeda dengan jendelanya, berkas itu tidak menyembunyikan apa pun dan bisa memuat VIN lengkap.
 - **Buka lokasi penyimpanan** menampilkan folder berisi semua yang disimpan Caruspex.
 - **Hapus semua data** menghapus garasi, pengaturan, dan laporan di perangkat ini. Tidak bisa dibatalkan. Tidak ada yang berubah di
   mobil. Berkas yang kamu simpan sendiri tetap ada.

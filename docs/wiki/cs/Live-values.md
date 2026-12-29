@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Živé hodnoty
 
 ## Stránka
@@ -14,6 +14,18 @@ vidíte jen to, co vaše auto nabízí.
 - **Uložit poslední minuty** dodatečně uchová až deset minut, i když neběželo žádné nahrávání.
 - **Uložit záznam** uloží hodnoty do CSV, **Uložit seznam hodnot** uloží, které hodnoty auto nabízí.
 - Méně hodnot najednou znamená rychlejší hodnoty. Auta na K-lince jsou z principu pomalá.
+
+## Všechny hodnoty
+
+**Všechny hodnoty** ukáže všechno, co vaše auto poskytuje, s názvem, číslem a jednotkou, na celou obrazovku. Tlačítko je na
+úvodní stránce, i v režimu pro začátečníky. Nemusíte si nejdřív nic vybírat.
+
+- Dotazují se jen hodnoty na obrazovce. Když posouváte, posouvá se to s vámi.
+- Hodnota, kterou auto třikrát po sobě neposkytne, zmizí. Poslední řádek říká, kolik jich je skrytých, a **Zeptat se znovu**
+  je vrátí.
+
+Některá starší auta tvrdí, že žádné hodnoty nemají, a přesto jich několik posílají. Caruspex se pak sám zeptá na ty obvyklé.
+Tento způsob zatím nebyl vyzkoušen na skutečném autě.
 
 ## Hodnoty výrobce
 
@@ -52,7 +64,7 @@ Zobrazení na čelním skle zrcadlí obraz, pro telefon položený v noci na pal
 |---|---|
 | Palubní počítač | vzdálenost, spotřeba, náklady a styl jízdy; jízda se uloží do garáže |
 | Výkon | časy 0 až 100 km/h, 80 až 120 km/h, 0 až 60 mph, čtvrt míle a brzdění, jen na uzavřených silnicích |
-| Porovnat jízdy | ukáže uloženou jízdu s nejnižšími a nejvyššími hodnotami nebo položí dvě přes sebe, například před opravou a po ní |
+| Porovnat jízdy | ukáže uloženou jízdu s nejnižšími a nejvyššími hodnotami nebo položí dvě přes sebe, například před opravou a po ní. V jedné jízdě můžete okamžik pojmenovat pomocí **Označit bod**, skočit zpět na něj a uložit hodnoty kolem něj jako soubor |
 | Statistika | minimum, průměr a maximum běžícího měření |
 
 Spotřeba, kterou auto samo nehlásí, se počítá z množství vzduchu a je jen odhadem.

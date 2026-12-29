@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Canlı değerler
 
 ## Sayfa
@@ -14,6 +14,18 @@ olduğunu sorar, böylece yalnızca aracınızın sunduklarını görürsünüz.
 - **Son dakikaları kaydet**, hiçbir kayıt çalışmıyor olsa bile geriye dönük olarak on dakikaya kadarını saklar.
 - **Kaydı kaydet** değerleri, **Değer listesini kaydet** ise aracın hangi değerleri sunduğunu kaydeder.
 - Aynı anda ne kadar az değer, o kadar hızlı ölçüm. K-hattındaki araçlar doğası gereği yavaştır.
+
+## Tüm değerler
+
+**Tüm değerler**, aracınızın verdiği her şeyi adı, sayısı ve birimiyle tam ekranda gösterir. Düğme ana sayfadadır, başlangıç
+modunda da. Önce bir şey seçmeniz gerekmez.
+
+- Yalnızca ekrandaki değerler sorulur. Kaydırdığınızda, sorgulama da sizinle birlikte ilerler.
+- Aracın art arda üç kez vermediği bir değer kaybolur. Son satır kaç tanesinin gizlendiğini söyler, **Tekrar sor** ise onları
+  geri getirir.
+
+Bazı eski araçlar hiç değerleri olmadığını söyler ama yine de birkaç tane gönderir. Caruspex o zaman alışılmış olanları kendisi
+sorar. Bu yöntem henüz gerçek bir araçta denenmedi.
 
 ## Üretici değerleri
 
@@ -52,7 +64,7 @@ Bir bakışta okunacak büyük değerler. 30 saniyede bir yeni arızaları izley
 |---|---|
 | Yolculuk bilgisayarı | mesafe, tüketim, maliyet ve sürüş tarzı; yolculuk garajda saklanır |
 | Güç | 0'dan 100 km/h'ye, 80'den 120 km/h'ye, 0'dan 60 mph'ye süreler, çeyrek mil ve frenleme, yalnızca trafiğe kapalı yollarda |
-| Sürüşleri karşılaştır | kaydedilmiş bir sürüşü en düşük ve en yüksek değerleriyle gösterir veya iki sürüşü üst üste koyar, örneğin onarım öncesi ve sonrası |
+| Sürüşleri karşılaştır | kaydedilmiş bir sürüşü en düşük ve en yüksek değerleriyle gösterir veya iki sürüşü üst üste koyar, örneğin onarım öncesi ve sonrası. Tek bir sürüşte **Noktayı işaretle** ile bir ana ad verebilir, ona geri dönebilir ve çevresindeki değerleri dosya olarak kaydedebilirsiniz |
 | İstatistikler | süren ölçümün en düşük, ortalama ve en yüksek değerleri |
 
 Aracın kendisinin bildirmediği tüketim, hava kütlesinden hesaplanır ve yalnızca bir tahmindir.

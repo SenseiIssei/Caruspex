@@ -5090,3 +5090,104 @@ KL1;4;UJ;Chevrolet;Vivant;U100;;;1
 8AC;4;906;Mercedes-Benz;Sprinter (Argentina);W906;;;1
 8BN 8BR 8BT;4;PE PF;Mercedes-Benz;Sprinter;W906;;;1
 9BM;4;958;Mercedes-Benz;Atego;;;;1
+# Asia and Mexico, counted in the register of Pudahuel, Chile
+LSG;4;SA5;Chevrolet;Sail;II;;;1
+LSG;4;HD5;Chevrolet;Sail;III;;;1
+LZW;4;CCA;Chevrolet;N300;I;;;1
+LZW;4;CDA;Chevrolet;N400;I;;;1
+LZW;4;ADA;Chevrolet;Groove;I;;;1
+LZW;4;ADA;Chevrolet;Captiva;CN202S;;;1
+MA6;4;CD6;Chevrolet;Beat;M300;;;1
+3G1;4;SE5;Chevrolet;Corsa;C;;;1
+LVT;4;DB[12];Chery;Tiggo 8;I;2017;;1
+LVV;4;DB11;Chery;Tiggo 3x;I;;;1
+LVV;4;DB11;Chery;Tiggo 3;I;;;1
+LSJ;4;W74;MG;ZS;II;;;
+LSJ;4;Z14;MG;MG3;I;;;1
+LSJ;4;A36E;MG;MG5;Sedan;;;1
+LSJ;4;A24U9;MG;HS;I;;;
+LSJ;4;A24U;MG;HS;I;;;1
+LSJ;4;A24U;MG;RX5;I;;;1
+MAL;4;A8[45];Hyundai;i10;IA;;;1
+MAL;4;B2[45];Hyundai;i10;AC3;;;1
+MAL;4;AF5;Hyundai;Santro;AH2;;;1
+MAL;4;A[23]5;Hyundai;Eon;HA;;;1
+MAL MF3;4;PB8;Hyundai;Creta;SU2;;;1
+MAL;4;BL5;Hyundai;i20;GB;;;1
+MAL;4;BG5;Hyundai;i20;BC3;;;1
+LBE;4;CBA;Hyundai;Accent;V;;;1
+KMX;4;MSE;Hyundai;Santamo;I;;;
+KMF;4;XKN;Hyundai;Porter;III;;;1
+KNC;4;SJ[XY];Kia;Bongo;PU;;;1
+LJD;4;0AA;Kia;Pegas;AB;;;1
+3KP;4;A[23][45];Kia;Rio;YB;;;
+MZB;4;FC8;Kia;Sonet;QY;;;1
+MZB;4;ER8;Kia;Seltos;I;;;1
+MMB;4;JJK;Mitsubishi;L200;KL;;;1
+MMB;4;XNA;Mitsubishi;Space Star;A00;;;1
+MMB;4;XNA;Mitsubishi;Attrage;A10;;;1
+3N6;4;BD3;Nissan;Navara;D23;;;1
+3N1;4;CK3;Nissan;Micra;K13;;;1
+3N1;4;EB31;Nissan;Tsuru;B13;;;1
+3N8;4;CP5;Nissan;Kicks;P15;;;1
+MA3;4;WB5;Suzuki;Baleno;EW;;;1
+MBH;4;WB5;Suzuki;Baleno;EW;;;1
+MBH;4;WBA;Suzuki;Baleno;WB2;;;1
+MA3;4;ZC6;Suzuki;Swift;FZ;;;1
+JS2;4;ZC[78];Suzuki;Swift;FZ;;;1
+JS2;4;ZC[12];Suzuki;Swift;RS;;;1
+JS2;4;ZC[36];Suzuki;Swift;AZ;;;1
+MBH;4;ZC6;Suzuki;Swift;AZ;;;1
+MA3;4;ZF62;Suzuki;Dzire;II;;;1
+MA3;4;ZF62;Suzuki;Swift;FZ;;;1
+MA3;4;ZF63;Suzuki;Dzire;III;;;1
+MBH;4;ZF6;Suzuki;Dzire;III;;;1
+MA3;4;FC4;Suzuki;Celerio;LF;;;1
+MA3;4;FC3;Suzuki;Alto;GF;;;1
+MA3;4;FB31;Suzuki;Alto (India);I;;;1
+MA3;4;FB32;Suzuki;Alto (India);800;;;1
+MA3;4;FB4;Suzuki;Alto (India);K10;;;1
+MA3;4;FL4;Suzuki;S-Presso;I;;;1
+TSM;4;YD2;Suzuki;Vitara;LY;;;1
+TSM;4;YA2;Suzuki;SX4 S-Cross;JY;;;1
+MMS;4;VC4;Suzuki;Ciaz;I;;;1
+MHY;4;DN7;Suzuki;APV;GD;;;1
+MHY;4;NC2;Suzuki;Ertiga;II;;;1
+MHY;4;NC2;Suzuki;XL6;I;;;1
+JS2;4;GA3;Suzuki;Baleno;EG;;;1
+JS3;4;JB4;Suzuki;Jimny;JB43;;;1
+JS3;4;TA04 TA74;Suzuki;Grand Vitara;JT;;;1
+MR2;4;B29 K29;Toyota;Yaris;XP150;;;1
+JTB;4;53E;Toyota;Tercel;L50;;;1
+MHK;4;AB1;Toyota;Raize;A200;;;1
+MHK;4;E8F;Toyota;Rush;F800;;;1
+MR0;4;ER3 FR2;Toyota;Hilux;AN10;;;1
+MR0;4;JB8;Toyota;Hilux;AN120;;;1
+JTM;4;ZD8 ZD9 ZF9;Toyota;RAV4;XA40;;;1
+JTK;4;KH1;Toyota;Urban Cruiser;XP110;;;
+JDA;4;J2[01];Daihatsu;Terios;J2;;;1
+JDA;4;J20;Toyota;Rush;J200;;;1
+MM7;4;UR4;Mazda;BT-50;UP;;;1
+MA1;4;VE2;Mahindra;KUV100;I;;;1
+MA1;4;YW2;Mahindra;XUV500;I;;;
+LS4;4;ASJ;Changan;CX70;I;;;1
+LS5;4;A2A;Changan;Alsvin;III;2017;;1
+LGW;4;CA2;Great Wall;Wingle;I;;;1
+LJX;4;CU2;Ford;Territory;CX743;;;1
+LJX;4;CU2;Ford;Territory;CX743MCA;;;1
+KNM;4;C4[BC];Renault Samsung;SM3;I;;;1
+KNM;4;A4C;Renault Samsung;SM5;;;2008;1
+LVZ;4;ZU3P9;DFSK;Fengon 500;I;;;
+# Export cars from North America and what was left in Pudahuel, Chile
+3VV;7;5N;Volkswagen;Tiguan;II;;;1
+3VW;6;49M;Volkswagen;Bora (Mexico);IV;;;
+3N6;4;[8A]D33;Nissan;Navara;D23;;;1
+LEF;4;ADD EDD;JMC;Yuhu;I;;;1
+JTD;4;BT1;Toyota;Yaris;XP10;;;
+JTD;4;BT9;Toyota;Yaris;XP90;;;
+JTD;4;BV4;Toyota;Corolla;E140;;;1
+MR2;4;BT9;Toyota;Vios;;;;1
+JMY;4;XTGK;Mitsubishi;Eclipse Cross;GK;;;1
+JMY;4;SNCS;Mitsubishi;Lancer;CS;;;1
+1C4;4;AJC;Jeep;Compass;MK;;;
+MA1;4;YN2;Mahindra;XUV500;I;;;1

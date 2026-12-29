@@ -1,4 +1,4 @@
-<!-- en: 732e2df4 -->
+<!-- en: 393a8a78 -->
 # Celulares e tablets
 
 O app de celular é o mesmo programa do computador, com um layout para telas pequenas. **Nem o app para Android nem o para iPhone
@@ -32,15 +32,17 @@ O app está em teste pelo [TestFlight](https://testflight.apple.com/join/R3R5avF
 
 | Funciona | Não funciona |
 |---|---|
-| adaptadores Bluetooth LE, por exemplo Vgate iCar Pro BLE, vLinker com LE, OBDLink CX, Veepeak BLE | Bluetooth clássico: plugues baratos com PIN, **OBDLink MX+ e LX** |
+| adaptadores Bluetooth LE, por exemplo Vgate iCar Pro BLE, vLinker com LE, OBDLink CX, Veepeak BLE | Bluetooth clássico: plugues baratos com PIN, **OBDLink LX** |
 | adaptadores Wi-Fi | cabos USB, KKL e de rede, interfaces CAN com cabo |
 | interfaces CAN (SLCAN, GVRET) e adaptadores ENET com Wi-Fi próprio | |
 | carro de demonstração e gravações | |
+| OBDLink MX+, ainda não testado com um de verdade, veja abaixo | |
 
 - O iOS pede uma vez o **Bluetooth** e uma vez a **rede local**. Os dois são necessários, dependendo do adaptador.
 - **ENET por Wi-Fi**: digite o endereço do carro. No iPhone, um app não pode procurá-lo na rede.
 - Não pareie o adaptador nos ajustes do iOS. Adaptadores Bluetooth LE são encontrados dentro do app. O OBDLink CX e o
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) pedem pareamento quando você conecta.
+- A exceção é o **OBDLink MX+**: faça primeiro o pareamento nos ajustes do iPhone, em Bluetooth, e depois procure por ele no Caruspex. A versão do TestFlight pode usá-lo, mas ninguém testou ainda com um MX+ de verdade. Forks e versões que você mesmo compila não podem usá-lo: para isso você teria que pedir à OBDLink.
 - Os arquivos ficam no app Arquivos, em "No Meu iPhone", "Caruspex".
 
 ## Ajudando com um teste

@@ -31,6 +31,14 @@ A recording contains every command and every answer of a session. It helps to fi
 
 A recording can be played back on the **Connect** page or with `--replay <file>`, in the app and on the command line.
 
+## The log
+
+The log shows what Caruspex and the car say to each other. VIN, serial numbers and addresses are hidden there, so a
+screenshot does not give them away. **Copy** takes the whole text along, for example for a question on GitHub, and leaves out
+the name of the adapter too. Of the VIN at most maker, model and year stay.
+
+A log file, which you can switch on in the [settings](Settings.md), holds everything. Do not post it.
+
 ## Values as CSV
 
 **Live values** saves CSV files, and so does `caruspex_cli log`. **Compare drives** reads both.

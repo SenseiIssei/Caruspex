@@ -31,7 +31,12 @@ and after it, or instead of it, one more:
                itself, but when the BMW survey or the full address sweep
                finds it, it shows this name (ecu_names() in
                ecu_addresses.rs). For units that one source saw on one car,
-               so that every other car of the family does not wait for them
+               so that every other car of the family does not wait for them.
+               The model instead of "no", as brand|model or
+               brand|model|generation of data/vehicles ("Nissan|Rogue|T33"),
+               several with ";" between them: the scan asks the unit at
+               these cars, and at all others it is only named
+               (units_of_model() in ecu_addresses.rs)
 
 Lines starting with '#' are comments. Only addresses with a reliable source
 go in; say where they come from in the comment at the top of the file.
@@ -56,6 +61,7 @@ import sys
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(HERE, "data", "ecus")
 RUST_TARGET = os.path.join(HERE, "crates", "caruspex-data", "src", "generated", "ecu_rows.rs")
+VEHICLES = os.path.join(HERE, "data", "vehicles")
 ONE_MODEL = os.path.join(HERE, "data", "ecu_one_model.csv")
 ONE_MODEL_TARGET = os.path.join(os.path.dirname(RUST_TARGET), "ecu_one_model.rs")
 
@@ -109,7 +115,21 @@ def parse_id(text: str, bits: int, what: str) -> int:
     return number
 
 
-def build_row(r: dict) -> dict:
+def catalogue() -> set[str]:
+    """Every "brand|model" and "brand|model|generation" of data/vehicles."""
+    out: set[str] = set()
+    for name in sorted(os.listdir(VEHICLES)):
+        if not name.endswith(".csv"):
+            continue
+        with io.open(os.path.join(VEHICLES, name), encoding="utf-8", newline="") as f:
+            for cells in csv.reader(line for line in f if not line.startswith("#")):
+                if len(cells) > 3:
+                    out.add("|".join(cells[:2]))
+                    out.add("|".join(cells[:3]))
+    return out
+
+
+def build_row(r: dict, cars: set[str]) -> dict:
     if r["family"] not in FAMILIES:
         raise DataError(f"unknown family '{r['family']}'")
     if r["kind"] not in KINDS:
@@ -130,9 +150,12 @@ def build_row(r: dict) -> dict:
         extended_address = response & 0xFF
     if r.get(ALARM, "") not in ("", "yes"):
         raise DataError("alarm must be yes or empty")
-    if r.get(SCAN, "") not in ("", "no"):
-        raise DataError("scan must be no or empty")
-    if r.get(ALARM) and r.get(SCAN):
+    scan = r.get(SCAN, "")
+    models = [] if scan in ("", "no") else scan.split(";")
+    for model in models:
+        if model not in cars:
+            raise DataError(f"scan must be empty, no or a car of data/vehicles, not '{model}'")
+    if r.get(ALARM) and scan == "no":
         raise DataError("a unit that is only named is never asked, so it needs no alarm")
     if r.get(ALARM) and extended_address >= 0:
         # Such units share the request id, and the lookup goes by it.
@@ -145,13 +168,14 @@ def build_row(r: dict) -> dict:
         "family": r["family"], "kind": KINDS[r["kind"]], "request": request,
         "response": response, "ext": bits == 29, "xaddr": extended_address, "de": r["name_de"],
         "en": r["name_en"], "note": r["note"], "alarm": r.get(ALARM) == "yes",
-        "named_only": r.get(SCAN) == "no",
+        "named_only": scan == "no", "models": models,
     }
 
 
 def load_rows() -> list[dict]:
     out: list[dict] = []
     seen: set[tuple] = set()
+    cars = catalogue()
     files = sorted(n for n in os.listdir(DATA) if n.endswith(".csv"))
     if not files:
         raise DataError(f"no CSV files in {DATA}")
@@ -173,7 +197,7 @@ def load_rows() -> list[dict]:
                 if len(cells) != len(columns):
                     raise DataError(f"{where}: expected {len(columns)} columns, got {len(cells)}")
                 try:
-                    row = build_row(dict(zip(columns, cells)))
+                    row = build_row(dict(zip(columns, cells)), cars)
                 except DataError as e:
                     raise DataError(f"{where}: {e}") from None
                 keys = [("response", row["response"], row["ext"])]
@@ -263,6 +287,14 @@ def write_rust(rows: list[dict], families: list[str]) -> None:
         "pub(crate) static NAMED_ONLY: &[(&str, u32)] = &[",
     ]
     lines += [f"    ({rust(r['family'])}, 0x{r['response']:X})," for r in rows if r["named_only"]]
+    lines += [
+        "];",
+        "",
+        "/// The units whose `scan` column names a car, which is the only one a scan asks",
+        "/// them at: family, response id and brand|model or brand|model|generation.",
+        "pub(crate) static ASKED_AT: &[(&str, u32, &str)] = &[",
+    ]
+    lines += [f"    ({rust(r['family'])}, 0x{r['response']:X}, {rust(m)})," for r in rows for m in r["models"]]
     lines += ["];", ""]
     os.makedirs(os.path.dirname(RUST_TARGET), exist_ok=True)
     io.open(RUST_TARGET, "w", encoding="utf-8", newline="\n").write("\n".join(lines))

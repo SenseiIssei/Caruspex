@@ -39,11 +39,15 @@ Not possible, because iOS gives apps no access to them:
   TOPDON CarPal, which shows up in the settings but not in the app),
   also not after pairing in the settings. The one exception are adapters whose
   maker is in Apple's MFi programme, like the OBDLink MX+, and only in an app
-  that names their protocol. The code for them is
+  that names their protocol and that the maker has registered with Apple. The
+  app from TestFlight may use the MX+. Pair it in the settings under Bluetooth
+  first, then search in Caruspex. Nobody has tried it with a real MX+ yet. The
+  OBDLink LX stays impossible. The code for the MX+ is
   `crates/caruspex-link/src/accessory.rs`; the name of the protocol comes in
-  when the app is signed for TestFlight (below). A build without it says in
-  the setup assistant and at the Bluetooth choice that the MX+ does not work.
-  Nobody has tried it with a real MX+ yet.
+  when the app is signed for TestFlight (below). OBDLink wants that name kept
+  private, so it never goes into the code, an issue or a log. A fork or a build
+  of your own cannot use the MX+, its author would have to ask OBDLink. Such a
+  build says so in the setup assistant and at the Bluetooth choice.
 - **USB cables**: ELM327 with USB, KKL and K+DCAN cables, CAN interfaces with
   USB. For those with Wi-Fi see above.
 
@@ -87,7 +91,7 @@ best limited to tags that match `v*`, with:
 | `APPLE_API_KEY_ID` | secret | ID of a team key from App Store Connect, Users and Access, Integrations |
 | `APPLE_API_ISSUER` | secret | Issuer ID, above the list of keys |
 | `APPLE_API_KEY_P8` | secret | The whole text of the `.p8` file, Apple offers it once |
-| `APPLE_ACCESSORY_PROTOCOL` | secret, optional | The protocol of the OBDLink MX+, from its maker. With it a second build goes up that may use the MX+ |
+| `APPLE_ACCESSORY_PROTOCOL` | secret, optional | The protocol of the OBDLink MX+, from its maker. With it the app may use the MX+, without it the app goes up as it is |
 | `APPLE_TEAM_ID` | variable | Ten characters, from the membership page of the developer account |
 
 - The key needs the role Admin: the signature is made with a certificate that
@@ -95,9 +99,9 @@ best limited to tags that match `v*`, with:
 - The first upload creates that certificate and a profile in the account.
 - The build number is the version, and Apple takes every number only once. A
   second upload needs a new version.
-- The build for the OBDLink MX+ has the same version and 100 more in the last
-  place of the build number: 0.33.100 next to 0.33.0. Apple may refuse it, the
-  other one stays.
+- Up to 0.36 a second build with 100 more in the last place of its number could
+  use the MX+, the last one is 0.36.100. Now there is one build. Its number has
+  to be higher, so the version after 0.36.0 is 0.37.0 or later, not 0.36.1.
 - After the upload Apple reads the app and answers by mail. The build checks
   what is known to be refused: a protected part of the phone without a text
   for it (the file chooser of Tauri can open the photo picker, Caruspex never

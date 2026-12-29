@@ -501,6 +501,7 @@ pub fn run() {
             commands::set_system_bars,
             commands::speak,
             commands::stop_speaking,
+            commands::from_store,
             commands::check_for_update,
             commands::install_update,
             commands::open_url,

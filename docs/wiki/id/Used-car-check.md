@@ -1,4 +1,4 @@
-<!-- en: a2473570 -->
+<!-- en: 87996bb3 -->
 # Cek mobil bekas
 
 Untuk saat melihat mobil sebelum membeli. Bawa laptop atau ponsel dan adaptor, minta izin penjualnya, colokkan, lalu buka **Mobil bekas**.
@@ -15,7 +15,7 @@ Pemeriksaannya memakan waktu sekitar setengah menit dan hanya membaca.
 | Apakah memorinya baru saja dihapus? | Jarak dan waktu sejak penghapusan terakhir, serta monitor kesiapan. |
 | Apakah ada yang salah? | Kode kesalahan, pemeriksaan kesehatan singkat, dan suplai 12 V. |
 | Apa yang sering rusak? | **Cacat khas generasi ini** menurut usia atau jarak tempuh, untuk banyak model, dari uji MOT Inggris tahun 2024. |
-| Apakah ada penarikan kembali (recall)? | Daftar resmi Belanda dan Amerika Serikat, yang sudah ada di dalam program. |
+| Apakah ada penarikan kembali (recall)? | Daftar resmi Belanda dan Amerika Serikat, yang sudah ada di dalam program. Penarikan yang menyatakan mobil tidak boleh dikendarai atau harus diparkir di luar ruangan ditampilkan paling atas. |
 | Sebagus apa baterainya? | Pada mobil listrik, kondisi kesehatan (SOH), kalau mobilnya melaporkannya. |
 
 Hasilnya berupa lampu lalu lintas, pertanyaan untuk penjual, dan PDF untuk dibawa.

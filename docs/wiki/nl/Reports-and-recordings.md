@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Rapporten en opnames
 
 ## Diagnoserapport
@@ -31,6 +31,14 @@ Een opname bevat elk commando en elk antwoord van een sessie. Ze helpt om een fo
 | de laatste cijfers van het VIN, poort en adres van de adapter, het tijdstip, serienummers en werkplaatscodes | verzoeken en antwoorden, type adapter, protocol, datum |
 
 Een opname kun je afspelen op de pagina **Verbinden** of met `--replay <file>`, in de app en op de opdrachtregel.
+
+## Het logboek
+
+Het logboek toont wat Caruspex en de auto tegen elkaar zeggen. VIN, serienummers en adressen zijn daar verborgen, zodat een
+schermafbeelding ze niet weggeeft. **Kopiëren** neemt de hele tekst mee, bijvoorbeeld voor een vraag op GitHub, en laat ook de
+naam van de adapter weg. Van het VIN blijven hooguit merk, model en jaar over.
+
+Een logbestand, dat je in de [instellingen](Settings.md) kunt aanzetten, bevat alles. Plaats het niet online.
 
 ## Waarden als CSV
 

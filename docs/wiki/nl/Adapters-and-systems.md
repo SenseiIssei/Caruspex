@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 9e3b9051 -->
 # Adapters en systemen
 
 ## Wat werkt waar
@@ -63,13 +63,13 @@ Bluetooth LE staat bij beide uit als ze nieuw zijn, en er zijn meer stappen voor
 3. Bij het verbinden vraagt je apparaat om de zes cijfers. Zonder die cijfers antwoordt de adapter niet. Een WiCAN PRO neemt een
    nieuw apparaat alleen aan gedurende vijf minuten nadat Bluetooth is aangezet of zijn knop is ingedrukt.
 
-Op een iPhone en op een computer wacht deze versie van Caruspex maar een paar seconden op deze cijfers. Blijft de adapter daar
-stil, gebruik dan wifi. De stappen komen uit de [handleiding van de maker](https://docs.meatpi.com/). Ik heb het niet met een
-echte WiCAN geprobeerd.
+Op een iPhone en op een computer wacht Caruspex tot 30 seconden op deze cijfers. De stappen komen uit de
+[handleiding van de maker](https://docs.meatpi.com/). Ik heb het niet met een echte WiCAN geprobeerd.
 
 ## Bekende beperkingen
 
-- **OBDLink MX+ en LX op een iPhone**: niet mogelijk. Ze gebruiken klassieke Bluetooth, en die stelt Apple alleen open voor goedgekeurde fabrikanten.
+- **OBDLink MX+ op een iPhone**: alleen met de versie uit TestFlight en nog niet met een echte geprobeerd, zie [Telefoons en tablets](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink LX op een iPhone**: niet mogelijk. Hij gebruikt klassieke Bluetooth, en die stelt Apple alleen open voor goedgekeurde adapters.
 - **K+DCAN**: alleen de K-lijnstand, niet D-CAN.
 - **CAN FD**: alleen via SocketCAN, J2534 en candleLight.
 - **candleLight, GVRET en ENET via wifi**: alleen met gesimuleerde apparaten geprobeerd, niet met echte.

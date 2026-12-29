@@ -2,6 +2,7 @@
 
 use super::{Area, Ctx, none};
 use crate::common::{Level, format, same};
+use caruspex_i18n::l;
 
 pub(super) fn check_faults(c: &mut Ctx) {
     let input = c.input;
@@ -40,7 +41,12 @@ pub(super) fn check_faults(c: &mut Ctx) {
             None => Level::Warning,
         };
         let kind = f.kind.to_ascii_lowercase();
-        let meaning = if kind.contains("dauerhaft") || kind.contains("permanent") {
+        // The kind comes in the active language, as the core wrote it.
+        let is = |word: &str| f.kind == word;
+        let meaning = if kind.contains("dauerhaft")
+            || kind.contains("permanent")
+            || is(l("dauerhaft", "permanent"))
+        {
             format(
                 "Dieser Fehler ist dauerhaft gespeichert. Er lässt sich nicht löschen und \
                  verschwindet erst, wenn das Steuergerät selbst festgestellt hat, dass alles \
@@ -53,6 +59,7 @@ pub(super) fn check_faults(c: &mut Ctx) {
             || kind.contains("intermittent")
             || kind.contains("vorgemerkt")
             || kind.contains("pending")
+            || is(l("sporadisch", "intermittent"))
         {
             format(
                 "Dieser Fehler ist erst vorgemerkt: Das Steuergerät hat ihn einmal bemerkt, aber \

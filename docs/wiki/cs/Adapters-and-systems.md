@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 9e3b9051 -->
 # Adaptéry a systémy
 
 ## Co kde funguje
@@ -63,12 +63,13 @@ Bluetooth LE je u obou nových adaptérů vypnuté a vyžaduje víc kroků:
 3. Při připojení se vaše zařízení zeptá na těch šest číslic. Bez nich adaptér neodpoví. WiCAN PRO přijme nové zařízení jen po
    dobu pěti minut poté, co bylo zapnuto Bluetooth nebo stisknuto jeho tlačítko.
 
-Na iPhonu a na počítači čeká tato verze Caruspexu na tyto číslice jen několik sekund. Pokud tam adaptér mlčí, použijte Wi-Fi.
-Postup pochází z [návodu výrobce](https://docs.meatpi.com/). Se skutečným WiCAN jsem to nezkoušel.
+Na iPhonu a na počítači čeká Caruspex na tyto číslice až 30 sekund. Postup pochází z
+[návodu výrobce](https://docs.meatpi.com/). Se skutečným WiCAN jsem to nezkoušel.
 
 ## Známá omezení
 
-- **OBDLink MX+ a LX na iPhonu**: nejde to. Používají klasický Bluetooth, který Apple otevírá jen schváleným výrobcům.
+- **OBDLink MX+ na iPhonu**: jen s verzí z TestFlightu a se skutečným zatím nevyzkoušeno, viz [Telefony a tablety](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink LX na iPhonu**: nejde to. Používá klasický Bluetooth, který Apple otevírá jen schváleným adaptérům.
 - **K+DCAN**: jen režim K-linky, ne D-CAN.
 - **CAN FD**: jen přes SocketCAN, J2534 a candleLight.
 - **candleLight, GVRET a ENET přes Wi-Fi**: vyzkoušeno jen se simulovanými zařízeními, ne se skutečnými.

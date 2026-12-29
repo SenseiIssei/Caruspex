@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Steuergeräte
 
 Ein Auto hat viele kleine Computer. Ein einfaches Lesegerät fragt nur den Motor. Die Seite **Alle Steuergeräte**
@@ -19,7 +19,11 @@ Jeder vollständige Suchlauf wird in der [Garage](Garage-and-backup.md) aufbewah
 ## Gut zu wissen
 
 - **Ein Gerät, das nicht antwortet**, ist vielleicht einfach nicht verbaut oder schläft.
-- **Ein Gerät, das sich verweigert**, wird als „nicht lesbar“ angezeigt, nie als „keine Fehler“.
+- **Ein Gerät, das sich verweigert**, wird als „nicht lesbar“ angezeigt, nie als „keine Fehler“. Das Ergebnis nennt die
+  Steuergeräte, die sich nicht lesen ließen.
+- **Bricht die Verbindung ab**, während gesucht wird, stehen die übrigen Steuergeräte als „nicht gefragt“ da, nicht als
+  „nicht verbaut“.
+- **Autos ohne CAN** lassen einen ELM327 oft nur an den Motor. Motorfehler, Live-Werte und Bereitschaft gehen dort trotzdem.
 - **Alarmanlage**: Ein paar Autos können ihren Alarm auslösen, wenn ein bestimmtes Gerät gefragt wird. Caruspex lässt
   dieses Gerät aus und sagt das. Es wird nur gefragt, wenn du auf **Trotzdem abfragen** drückst.
 - **Zusatznetze**: Mit einem passenden OBDLink-Adapter lassen sich auch die Karosseriegeräte von Ford (MS-CAN) und General

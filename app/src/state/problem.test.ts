@@ -188,7 +188,7 @@ describe("the report", () => {
 
   it("fits into the address of a new issue, or is left to be pasted", () => {
     const text = JSON.stringify({ kind: "connect", error: "No answer from <address>\nmore", trace: ["x".repeat(60_000), "the last line"] }, null, 2);
-    const { url, whole } = problemIssue(text, "x".repeat(9000));
+    const { url, whole } = problemIssue({ text, packed: "x".repeat(9000) });
     expect(whole).toBe(false);
     expect(url.length).toBeLessThan(8000);
     const query = new URL(url).searchParams;

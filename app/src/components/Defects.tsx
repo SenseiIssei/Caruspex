@@ -29,7 +29,13 @@ const tr = translator("caruspex::Defects");
 // So many rows before "show all".
 const FIRST = 6;
 
+// Each car gets a card of its own: the figures of the one before must not
+// stand under the new name while its own load.
 export function Defects({ generationId, year }: { generationId: number; year: number }) {
+  return <GenerationDefects key={`${generationId}/${year}`} generationId={generationId} year={year} />;
+}
+
+function GenerationDefects({ generationId, year }: { generationId: number; year: number }) {
   const [car, setCar] = useState<DefectsOfCar | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -40,13 +46,17 @@ export function Defects({ generationId, year }: { generationId: number; year: nu
       cancelled = true;
     };
   }, [generationId, year]);
-  return car && car.data.bands.length > 0 ? <DefectsCard car={car} key={`${generationId}/${year}`} /> : null;
+  return car && car.data.bands.length > 0 ? <DefectsCard car={car} /> : null;
 }
 
 export function DefectsOfVin({ vin, year }: { vin: string; year: number }) {
-  const [car, setCar] = useState<DefectsOfCar | null>(null);
   // Which model it is may be answered while this is open.
   const model = useGarage((s) => s.cars.find((c) => c.vin === vin)?.model ?? "");
+  return <VinDefects key={`${vin}/${year}/${model}`} vin={vin} year={year} />;
+}
+
+function VinDefects({ vin, year }: { vin: string; year: number }) {
+  const [car, setCar] = useState<DefectsOfCar | null>(null);
   useEffect(() => {
     let cancelled = false;
     defectsOfVin(vin, year)
@@ -55,8 +65,8 @@ export function DefectsOfVin({ vin, year }: { vin: string; year: number }) {
     return () => {
       cancelled = true;
     };
-  }, [vin, year, model]);
-  return car && car.data.bands.length > 0 ? <DefectsCard car={car} key={`${vin}/${year}/${model}`} /> : null;
+  }, [vin, year]);
+  return car && car.data.bands.length > 0 ? <DefectsCard car={car} /> : null;
 }
 
 function DefectsCard({ car }: { car: DefectsOfCar }) {

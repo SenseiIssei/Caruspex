@@ -571,7 +571,30 @@ pub fn what_to_do(input: &AdviceInput) -> AdviceReport {
     }
 
     let confirmed_fault = input.faults.iter().any(|f| !is_pending(f));
-    if input.mil_on == Some(true) && !confirmed_fault {
+    let faults_unknown = !input.faults_read && input.faults.is_empty();
+    if input.mil_on == Some(true) && faults_unknown {
+        // Whether there is a code to it is not known yet.
+        let mut it = item(
+            Urgency::Soon,
+            Source::WarningLamp,
+            l("Motorkontrollleuchte an", "Check engine light on").to_string(),
+            l(
+                "Das Steuergerät meldet die Motorkontrollleuchte als eingeschaltet. Bei laufendem Motor muss sie aus sein; leuchtet sie, liegt ein bestätigter Fehler an der Abgasreinigung oder am Motor vor.",
+                "The control unit reports the check engine light as on. With the engine running it must be off; if it is lit, there is a confirmed fault in the emission control or the engine.",
+            )
+            .to_string(),
+            Cost::Unknown,
+        );
+        it.page = "faults";
+        it.workshop_parts = vec![
+            l(
+                "Die Motorkontrollleuchte ist an.",
+                "The check engine light is on.",
+            )
+            .to_string(),
+        ];
+        items.push(it);
+    } else if input.mil_on == Some(true) && !confirmed_fault {
         let mut it = item(
             Urgency::Soon,
             Source::WarningLamp,
@@ -708,8 +731,10 @@ pub fn what_to_do(input: &AdviceInput) -> AdviceReport {
         && !input.mil_flashing
         && !input.red_warning_lamp;
     let mut report = AdviceReport {
+        // Live values alone say nothing about the car as long as the fault
+        // memory was not read.
+        nothing_read: nothing_read || (faults_unknown && items.is_empty()),
         items,
-        nothing_read,
         ..AdviceReport::default()
     };
     let (headline, summary) = if nothing_read {
@@ -734,6 +759,17 @@ pub fn what_to_do(input: &AdviceInput) -> AdviceReport {
             l(
                 "Weiterfahren geht, aber lass die Punkte unten in den nächsten Wochen ansehen.",
                 "You can keep driving, but have the points below looked at in the next few weeks.",
+            ),
+        )
+    } else if faults_unknown {
+        (
+            l(
+                "Fehlerspeicher noch nicht gelesen",
+                "Fault memory not read yet",
+            ),
+            l(
+                "Ob Fehler gespeichert sind, ist noch offen. Neu lesen, dann steht hier, was zu tun ist.",
+                "Whether faults are stored is still open. Read again, then this page tells you what to do.",
             ),
         )
     } else if report.count(Urgency::CanWait) > 0 {

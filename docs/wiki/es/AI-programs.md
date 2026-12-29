@@ -1,4 +1,4 @@
-<!-- en: 1e3cb301 -->
+<!-- en: 92619711 -->
 # Programas de IA
 
 Un programa de IA en tu ordenador puede leer el coche a través de Caruspex. Preguntas con tus propias palabras, por ejemplo
@@ -40,7 +40,8 @@ Cuando Caruspex está abierto y conectado, la IA puede usar esa conexión, tambi
 abrir por sí sola. Actívalo en los [ajustes](Settings.md), en **La IA lee**. Termina cuando cierras Caruspex.
 
 - Ahí la IA solo puede leer. Por esta vía no es posible borrar.
-- Lo que tú pulsas tiene preferencia.
+- Lo que tú pulsas tiene preferencia. Puedes minimizar Caruspex o trabajar en otra ventana, la IA sigue leyendo.
+- En un coche sin VIN, el modelo que elegiste en Caruspex vale también para la IA.
 - La barra de título muestra que está activado y qué se está leyendo. **Lo que ha leído la IA** lista las últimas peticiones.
 
 ## Permitirle borrar averías

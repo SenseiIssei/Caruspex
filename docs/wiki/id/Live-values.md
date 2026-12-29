@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Nilai langsung
 
 ## Halamannya
@@ -14,6 +14,15 @@ melihat apa yang disediakan mobilmu.
 - **Simpan menit-menit terakhir** menyimpan hingga sepuluh menit setelah kejadian, bahkan ketika tidak ada perekaman yang berjalan.
 - **Simpan rekaman** menyimpan nilainya, **Simpan daftar nilai** menyimpan nilai mana saja yang disediakan mobil.
 - Lebih sedikit nilai sekaligus berarti nilai lebih cepat. Mobil dengan K-line memang lambat dari sananya.
+
+## Semua nilai
+
+**Semua nilai** menampilkan semua yang diberikan mobilmu, dengan nama, angka, dan satuan, dalam layar penuh. Tombolnya ada di halaman awal, juga di mode pemula. Kamu tidak perlu memilih apa pun dulu.
+
+- Hanya nilai yang ada di layar yang ditanyakan. Saat kamu menggulir, permintaannya ikut berpindah.
+- Nilai yang tiga kali berturut-turut tidak diberikan mobil akan menghilang. Baris terakhir menyebutkan berapa yang tersembunyi, dan **Tanyakan lagi** memunculkannya kembali.
+
+Sebagian mobil lama mengatakan tidak punya nilai apa pun, tetapi tetap mengirim beberapa. Caruspex lalu menanyakan sendiri nilai-nilai yang umum. Cara ini belum dicoba di mobil asli.
 
 ## Nilai pabrikan
 
@@ -53,7 +62,7 @@ perangkat. Tampilan kaca depan mencerminkan gambarnya, untuk ponsel yang diletak
 |---|---|
 | Komputer perjalanan | jarak, konsumsi, biaya, dan gaya mengemudi; perjalanannya disimpan di garasi |
 | Tenaga | waktu untuk 0 sampai 100 km/h, 80 sampai 120 km/h, 0 sampai 60 mph, seperempat mil, dan pengereman, hanya di jalan tertutup |
-| Bandingkan perjalanan | menampilkan satu perjalanan tersimpan dengan nilai terendah dan tertingginya, atau menumpuk dua perjalanan, misalnya sebelum dan sesudah perbaikan |
+| Bandingkan perjalanan | menampilkan satu perjalanan tersimpan dengan nilai terendah dan tertingginya, atau menumpuk dua perjalanan, misalnya sebelum dan sesudah perbaikan. Dalam satu perjalanan kamu bisa memberi nama pada suatu momen dengan **Tandai titik**, melompat kembali ke sana, dan menyimpan nilai di sekitarnya sebagai berkas |
 | Statistik | minimum, rata-rata, dan maksimum dari pengukuran yang sedang berjalan |
 
 Konsumsi yang tidak dilaporkan mobil sendiri dihitung dari massa udara dan hanya perkiraan.

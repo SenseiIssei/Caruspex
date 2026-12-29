@@ -67,10 +67,10 @@ function wire(): void {
 
 async function apply(): Promise<void> {
   wire();
-  run++;
+  const mine = ++run;
   const all = users().map((u) => wants.get()[u]!);
   if (all.length === 0) {
-    await call("stop_live", { run });
+    await call("stop_live", { run: mine });
     return;
   }
   const alone = all.filter((w) => w.alone);
@@ -80,7 +80,10 @@ async function apply(): Promise<void> {
   // Beside a timed run the backend does not look for new fault codes either.
   // start_live clears custom_poll_keys on the worker, so it must finish before
   // start_custom_poll installs the new custom keys.
-  await call("start_live", { pids, timing: alone.length > 0, run });
+  await call("start_live", { pids, timing: alone.length > 0, run: mine });
+  // Stopped or started anew meanwhile: these keys are no longer wanted, and
+  // after a stop nobody would end their reading.
+  if (mine !== run) return;
   // Always sent: an empty list ends the values of a page that stopped.
   await call("start_custom_poll", { keys: custom });
 }

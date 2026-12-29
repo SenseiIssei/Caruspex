@@ -16,10 +16,12 @@ export function ModelChoice() {
   const known = useSession((s) => s.identity?.known === true);
   // Only once the car was asked and the garage has had its say.
   const noVin = useSession((s) => !s.vin && s.lastFingerprint !== null && s.pendingIdPrompt === null && !s.j1939);
-  if (noVin) {
+  const unitVin = useSession((s) => (s.vin ? null : s.unitVin));
+  if (noVin || unitVin) {
     return (
       <div className="dash-model">
-        {known ? null : <span className="subtle">{tr("Dieses Auto nennt keine Fahrgestellnummer. Mit dem Modell findet Caruspex mehr Steuergeräte und Werte.")}</span>}
+        {unitVin ? <span className="subtle selectable">{unitVin.text}</span> : null}
+        {known || unitVin?.vin ? null : <span className="subtle">{tr("Dieses Auto nennt keine Fahrgestellnummer. Mit dem Modell findet Caruspex mehr Steuergeräte und Werte.")}</span>}
         <Button icon="car" onClick={() => navigate("vehicles")}>
           {known ? tr("Modell ändern") : tr("Modell wählen")}
         </Button>

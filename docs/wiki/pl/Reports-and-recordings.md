@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Raporty i nagrania
 
 ## Raport diagnostyczny
@@ -30,6 +30,14 @@ Nagranie zawiera każde polecenie i każdą odpowiedź z sesji. Pomaga znaleźć
 | ostatnie cyfry VIN, port i adres adaptera, godzina, numery seryjne i kody warsztatów | zapytania i odpowiedzi, typ adaptera, protokół, data |
 
 Nagranie można odtworzyć na stronie **Połącz** albo z `--replay <file>`, w aplikacji i w wierszu poleceń.
+
+## Dziennik
+
+Dziennik pokazuje, co Caruspex i auto mówią do siebie. VIN, numery seryjne i adresy są w nim ukryte, więc zrzut ekranu ich nie
+zdradzi. **Kopiuj** zabiera cały tekst, na przykład do pytania na GitHub, i pomija też nazwę adaptera. Z VIN zostają najwyżej
+marka, model i rok.
+
+Plik dziennika, który można włączyć w [ustawieniach](Settings.md), zawiera wszystko. Nie publikuj go.
 
 ## Wartości jako CSV
 

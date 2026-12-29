@@ -1,5 +1,5 @@
 """Fills in the package manager manifests for one release (Homebrew,
-Flathub, Snap) from the templates in packaging/.
+Flathub, Snap, F-Droid) from the templates in packaging/.
 
     py -I tools/dist_manifests.py 0.14.0               download the release files
     py -I tools/dist_manifests.py 0.14.0 --from DIR    take them from a folder (e.g. dist/)
@@ -15,6 +15,7 @@ to dist/manifests/<version>/ (not checked in):
     homebrew/Casks/caruspex.rb                           for a tap repository
     flathub/                                             manifest, desktop file, metainfo
     snap/                                                snapcraft.yaml, desktop file, metainfo
+    fdroid/dev.senseiissei.caruspex.yml                  build recipe for fdroiddata, metadata/
 
 Nothing is submitted anywhere; packaging/README.md says how the owner does it.
 """
@@ -27,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import urllib.request
@@ -52,6 +54,7 @@ OUTPUTS = {
     DESKTOP: "flathub/dev.senseiissei.caruspex.desktop",
     METAINFO: "flathub/dev.senseiissei.caruspex.metainfo.xml",
     "snap/snapcraft.yaml": "snap/snapcraft.yaml",
+    "fdroid/dev.senseiissei.caruspex.yml": "fdroid/dev.senseiissei.caruspex.yml",
 }
 # The snap build takes desktop file and metainfo from its own folder too.
 EXTRA_COPIES = {
@@ -158,6 +161,31 @@ def check_output(path: str) -> None:
                 fail(f"{path}: a SHA-256 has {len(found)} instead of 64 digits")
 
 
+def version_code(version: str) -> str:
+    """What Android compares, the numbering of gen/android/app/build.gradle.kts."""
+    major, minor, patch = (int(part) for part in version.split("."))
+    return str(major * 1_000_000 + minor * 1_000 + patch)
+
+
+def check_android() -> None:
+    """What F-Droid reads must fit what Gradle builds."""
+
+    def value(path: str, pattern: str) -> str:
+        found = re.search(pattern, open(os.path.join(ROOT, path), encoding="utf-8").read(), re.MULTILINE)
+        return found.group(1) if found else fail(f"{path}: no {pattern}")
+
+    version = value("Cargo.toml", r'^version = "([\d.]+)"')
+    code = value("Cargo.toml", r"^version-code = (\d+)$")
+    if code != version_code(version):
+        fail(f"Cargo.toml: version-code is {code}, {version} needs {version_code(version)}")
+    recipe = "packaging/fdroid/dev.senseiissei.caruspex.yml"
+    if value(recipe, r"^    ndk: (.+)$") != value("tools/android_release.sh", r"^NDK=(\S+)"):
+        fail(f"{recipe}: another NDK than in tools/android_release.sh")
+    key = value(".github/workflows/build.yml", r"^      APK_CERTIFICATE: ([0-9a-f]{64})$")
+    if value(recipe, r"^AllowedAPKSigningKeys: (.+)$") != key:
+        fail(f"{recipe}: another signing key than in build.yml")
+
+
 def write(version: str, values: dict[str, str], out: str) -> list[str]:
     written = []
     for template, target in OUTPUTS.items():
@@ -180,9 +208,11 @@ def write(version: str, values: dict[str, str], out: str) -> list[str]:
 def check_templates() -> int:
     """Fills every template with fake values and checks the result (offline)."""
     values = {key: "0" * 64 for key in FILES}
+    values.update(VERSION_CODE="0", COMMIT="0" * 40)
     values.update(VERSION="0.0.0", RELEASE_DATE="2000-01-01", RELEASE_NOTES=release_notes_xml("0.0.0"))
     with tempfile.TemporaryDirectory() as out:
         written = write("0.0.0", values, out)
+    check_android()
     print(f"templates ok ({len(written)} files)")
     return 0
 
@@ -206,7 +236,12 @@ def main() -> int:
     version = arguments[0]
     out = out or os.path.join(ROOT, "dist", "manifests", version)
 
-    values = {"VERSION": version}
+    commit = subprocess.run(
+        ["git", "rev-parse", "--verify", f"v{version}^{{commit}}"], cwd=ROOT, capture_output=True, text=True
+    )
+    if commit.returncode != 0:
+        fail(f"no tag v{version} here, get it with git fetch --tags")
+    values = {"VERSION": version, "VERSION_CODE": version_code(version), "COMMIT": commit.stdout.strip()}
     with tempfile.TemporaryDirectory() as downloads:
         for key, pattern in FILES.items():
             name = pattern.format(version=version)

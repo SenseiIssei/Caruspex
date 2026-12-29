@@ -1,4 +1,4 @@
-<!-- en: db6a1439 -->
+<!-- en: 9e3b9051 -->
 # Adaptor dan sistem
 
 ## Apa yang jalan di mana
@@ -59,11 +59,12 @@ Bluetooth LE mati pada keduanya saat masih baru, dan butuh langkah lebih banyak:
 2. Pada WiCAN PRO, tambahkan juga di sana koneksi antara chip OBD dan Bluetooth.
 3. Saat kamu menyambungkan, perangkatmu meminta keenam angka itu. Tanpa angka itu adaptor tidak menjawab. WiCAN PRO hanya menerima perangkat baru selama lima menit setelah Bluetooth dinyalakan atau tombolnya ditekan.
 
-Di iPhone dan di komputer, versi Caruspex ini hanya menunggu angka tersebut beberapa detik. Kalau adaptor diam di sana, pakai Wi-Fi. Langkah-langkahnya berasal dari [manual pembuatnya](https://docs.meatpi.com/). Saya belum mencobanya dengan WiCAN asli.
+Di iPhone dan di komputer, Caruspex menunggu angka tersebut hingga 30 detik. Langkah-langkahnya berasal dari [manual pembuatnya](https://docs.meatpi.com/). Saya belum mencobanya dengan WiCAN asli.
 
 ## Batasan yang diketahui
 
-- **OBDLink MX+ dan LX di iPhone**: tidak bisa. Keduanya memakai Bluetooth klasik, yang oleh Apple hanya dibuka untuk pembuat yang disetujui.
+- **OBDLink MX+ di iPhone**: hanya dengan versi dari TestFlight dan belum dicoba dengan yang asli, lihat [Ponsel dan tablet](Phones-and-tablets.md#iphone-and-ipad).
+- **OBDLink LX di iPhone**: tidak bisa. Adaptor ini memakai Bluetooth klasik, yang oleh Apple hanya dibuka untuk adaptor yang disetujui.
 - **K+DCAN**: hanya mode K-line, bukan D-CAN.
 - **CAN FD**: hanya lewat SocketCAN, J2534, dan candleLight.
 - **candleLight, GVRET, dan ENET lewat Wi-Fi**: hanya dicoba dengan perangkat simulasi, belum dengan yang asli.

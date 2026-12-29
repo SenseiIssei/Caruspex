@@ -352,6 +352,25 @@ fn can29_two_units_answer_the_same_request() {
 }
 
 #[test]
+fn can29_units_are_asked_alone_with_a_priority_and_six_digits() {
+    let mut rig = Rig::pack("can29-two-units");
+    rig.ask("ATE0");
+    rig.ask("ATH1");
+    rig.ask("ATSP7");
+    rig.ask("ATCP18");
+    for (header, answers_as) in [("DA10F1", "18DAF110"), ("DA18F1", "18DAF118")] {
+        rig.ask(&format!("ATSH {header}"));
+        let answer = rig.ask("010D");
+        assert!(answer.contains(answers_as), "{answer}");
+        assert_eq!(lines_with(&answer, "18DAF1"), 1, "{answer}");
+    }
+    // Another priority is another id, that nobody listens to.
+    rig.ask("ATCP10");
+    let answer = rig.ask("010D");
+    assert!(!answer.contains("18DAF1"), "{answer}");
+}
+
+#[test]
 fn j1850_crc_check_value() {
     assert_eq!(j1850_crc(b"123456789"), 0x4B);
 }

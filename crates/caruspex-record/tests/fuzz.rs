@@ -43,6 +43,9 @@ fn equation() -> impl Strategy<Value = String> {
         "\\{[A-D]:[0-9]{1,2}\\}",
         "SIGNED\\([A-D]\\)\\*[0-9]{1,3}",
         "[A-Z]{1,3}<<[0-9]{1,3}",
+        // Curves, also with inputs that are no number (the root of a
+        // negative one, zero by zero).
+        "INTERP\\((A|\\(0-A\\)\\^0\\.5|A/B|A/\\(B-B\\)|SIGNED\\(A\\))(:(-?[0-9]{1,3}|B|A/B|\\(0-B\\)\\^0\\.5)=(-?[0-9]{1,3}|B)){0,4}\\)",
         ".{0,20}",
     ]
 }

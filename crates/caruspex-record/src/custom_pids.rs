@@ -64,14 +64,16 @@ use caruspex_link::guard::only_reads;
 mod csv;
 mod equation;
 mod reader;
+mod references;
 
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{
     EquationFault, EquationState, EquationValue, EquationValues, LookupTables, TorqueEquation,
 };
 pub use reader::{
-    CustomPidReader, CustomReading, UnitAnswer, equation_sources, read_custom, values_by_unit,
+    CustomPidReader, CustomReading, DirectAsk, UnitAnswer, read_custom, single_unit, values_by_unit,
 };
+pub use references::{Ambiguity, Sources, ambiguities, equation_sources};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
 /// and stay far below these ranges, so both can share one series map.

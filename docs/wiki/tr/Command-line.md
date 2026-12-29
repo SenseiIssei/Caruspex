@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # Komut satırı
 
 `caruspex_cli`, uygulamanın pencereyle yaptığını pencere olmadan yapar: betikler, sunucular ve terminali sevenler için.
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Bir kaydı demo için bir araca dönüştürün
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# Bir sorun raporu veya içinde rapor bulunan bir issue metni
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # Bir kamyon
 caruspex_cli j1939 --port COM5
 ```
@@ -64,6 +72,7 @@ Bu, `caruspex_cli help` komutunun çıktısıdır:
   `mcp` ile silmeye önce izin verilmesi gerekir.
 - `caruspex_cli mcp`, [yapay zekâ programları](AI-programs.md) içindir. Terminalde yalnızca bekler.
 - `ecus --json`, `status` ve `misfires` okunamadığında bunlar için bir gerekçeyle birlikte `null` verir.
+- `-v` VIN'i, seri numaralarını ve adresleri gizler, böylece satırlarını paylaşabilirsiniz. `--include-vin` ile her şeyi gösterir.
 - `log` var olan bir dosyanın üzerine asla yazmaz.
 - Standart çıktıya `--json` veya CSV yazılırken `-v` satırları hata çıktısına gider.
 - `--did` için `--ids`, `--groups` için `--address` gerekir.
@@ -75,7 +84,7 @@ Bu, `caruspex_cli help` komutunun çıktısıdır:
 | 0 | her şey yolunda |
 | 1 | yanlış komut veya seçenek, ya da `log` dosyası zaten var |
 | 2 | port veya bağlantı açılamadı |
-| 3 | adaptör veya kontrol ünitesi yanıt vermiyor |
+| 3 | adaptör veya kontrol ünitesi yanıt vermiyor ya da tarama her üniteye soru soramadı |
 | 4 | araç bu soruya yanıt vermedi |
 | 5 | `log` bağlantı koptuğu için bitti ya da rapor yazılamadı |
 

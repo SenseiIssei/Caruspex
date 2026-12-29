@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Rapporti e registrazioni
 
 ## Rapporto diagnostico
@@ -32,6 +32,14 @@ tua auto.
 | le ultime cifre del VIN, porta e indirizzo dell'adattatore, l'orario, numeri di serie e codici officina | richieste e risposte, tipo di adattatore, protocollo, data |
 
 Una registrazione si può riprodurre nella pagina **Connetti** o con `--replay <file>`, nell'app e dalla riga di comando.
+
+## Il registro
+
+Il registro mostra quello che Caruspex e l'auto si dicono. Il VIN, i numeri di serie e gli indirizzi lì sono nascosti, quindi una
+schermata non li rivela. **Copia** prende tutto il testo, per esempio per una domanda su GitHub, e lascia fuori anche
+il nome dell'adattatore. Del VIN restano al massimo costruttore, modello e anno.
+
+Un file di registro, che puoi attivare nelle [impostazioni](Settings.md), contiene tutto. Non pubblicarlo.
 
 ## Valori in CSV
 

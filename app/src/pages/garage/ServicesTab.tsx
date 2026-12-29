@@ -16,7 +16,9 @@ import { shortDate } from "./shared";
 const tr = translator("caruspex::GaragePage");
 
 export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: number }) {
-  const [dialog, setDialog] = useState<{ kind: "add" } | { kind: "edit"; service: GarageService } | { kind: "done"; service: GarageService } | null>(null);
+  // With the car it was opened for: another one may be picked behind it, when
+  // a lost connection comes back.
+  const [dialog, setDialog] = useState<{ car: string } & ({ kind: "add" } | { kind: "edit" | "done"; service: GarageService }) | null>(null);
   useUnits();
   const statuses = serviceStatus(car, odometer);
   const dated = car.services.some((s) => s.intervalMonths > 0 && s.lastDate);
@@ -47,7 +49,7 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
             {tr("Für den Kalender")}
           </Button>
         ) : null}
-        <Button icon="wrench" onClick={() => setDialog({ kind: "add" })}>
+        <Button icon="wrench" onClick={() => setDialog({ car: carKey(car), kind: "add" })}>
           {tr("Wartung hinzufügen")}
         </Button>
       </div>
@@ -84,10 +86,10 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
                   title={s.title}
                   text={<span className="wrap">{text.trim()}</span>}
                   meta={st.text}
-                  onClick={() => setDialog({ kind: "edit", service: s })}
+                  onClick={() => setDialog({ car: carKey(car), kind: "edit", service: s })}
                 />
               </div>
-              <Button variant="ghost" small icon="check" onClick={() => setDialog({ kind: "done", service: s })}>
+              <Button variant="ghost" small icon="check" onClick={() => setDialog({ car: carKey(car), kind: "done", service: s })}>
                 {tr("Erledigt")}
               </Button>
               <Button variant="ghost" small icon="trash" title={tr("Entfernen")} onClick={() => removeService(carKey(car), s.id)} />
@@ -103,9 +105,9 @@ export function ServicesTab({ car, odometer }: { car: GarageCar; odometer: numbe
           />
         ) : null}
       </div>
-      {dialog?.kind === "add" ? <ServiceDialog vin={carKey(car)} odometer={odometer} edit={null} onClose={() => setDialog(null)} /> : null}
-      {dialog?.kind === "edit" ? <ServiceDialog vin={carKey(car)} odometer={odometer} edit={dialog.service} onClose={() => setDialog(null)} /> : null}
-      {dialog?.kind === "done" ? <DoneDialog vin={carKey(car)} service={dialog.service} odometer={odometer} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "add" ? <ServiceDialog vin={dialog.car} odometer={odometer} edit={null} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "edit" ? <ServiceDialog vin={dialog.car} odometer={odometer} edit={dialog.service} onClose={() => setDialog(null)} /> : null}
+      {dialog?.kind === "done" ? <DoneDialog vin={dialog.car} service={dialog.service} odometer={odometer} onClose={() => setDialog(null)} /> : null}
     </div>
   );
 }

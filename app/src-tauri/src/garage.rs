@@ -273,7 +273,12 @@ pub struct CarFingerprint {
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub ecu_addresses: Vec<String>,
     /// Static supported-monitor names from Mode 01 PID 01 (sorted; readiness bits excluded).
-    #[serde(skip_serializing_if = "Vec::is_empty")]
+    /// Always the English names: files of older versions hold those of the
+    /// language the app had then.
+    #[serde(
+        skip_serializing_if = "Vec::is_empty",
+        deserialize_with = "monitor_keys"
+    )]
     pub supported_monitors: Vec<String>,
     /// Compression-ignition flag from PID 01 byte B bit 3, when PID 01 answered.
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -295,6 +300,20 @@ pub struct CarFingerprint {
     pub ecu_name: String,
 }
 
+fn monitor_keys<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    Ok(sorted_monitor_keys(&Vec::<String>::deserialize(d)?))
+}
+
+pub(crate) fn sorted_monitor_keys(names: &[String]) -> Vec<String> {
+    let mut keys: Vec<String> = names
+        .iter()
+        .map(|n| caruspex_data::pids::monitor_key(n).to_string())
+        .collect();
+    keys.sort();
+    keys.dedup();
+    keys
+}
+
 impl CarFingerprint {
     pub fn is_empty(&self) -> bool {
         *self == Self::default()
@@ -314,6 +333,10 @@ pub(crate) struct GarageCar {
     /// recognise the car.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub vin_source: String,
+    /// The control unit that told this VIN because the engine tells none.
+    /// Such a VIN counts like a typed one: `vin_source` is "manual".
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub vin_unit: String,
     #[serde(default)]
     pub name: String,
     #[serde(default)]
@@ -536,7 +559,7 @@ fn optional_tank_size_source<'de, D: serde::Deserializer<'de>>(
 struct GarageFile {
     #[serde(default)]
     version: i32,
-    #[serde(default)]
+    // Without this list it is no garage, and not an empty one either.
     cars: Vec<serde_json::Value>,
 }
 
@@ -1056,7 +1079,7 @@ pub(crate) fn save(path: &Path, cars: &[GarageCar]) -> Result<(), String> {
 mod tests {
     use super::*;
 
-    const QT_FILE: &str = r#"{
+    pub(super) const QT_FILE: &str = r#"{
     "cars": [
         {
             "bodyStyle": 2,
@@ -1832,6 +1855,7 @@ mod lookup_tables_tests {
 
 #[cfg(test)]
 mod fuel_source_garage_tests {
+    use super::tests::QT_FILE;
     use super::*;
 
     #[test]
@@ -1890,5 +1914,44 @@ mod fuel_source_garage_tests {
             cars[4].fuel_source.as_ref().map(|f| f.request.as_str()),
             Some("2216C1")
         );
+    }
+
+    #[test]
+    fn a_file_without_the_list_of_cars_is_a_damaged_one() {
+        assert!(parse(&QT_FILE.replacen("\"cars\"", "\"cbrs\"", 1)).1);
+        assert!(!parse(r#"{ "version": 2, "cars": [] }"#).1);
+    }
+
+    proptest::proptest! {
+        #![proptest_config(proptest::prelude::ProptestConfig {
+            rng_seed: proptest::test_runner::RngSeed::Fixed(23),
+            failure_persistence: None,
+            ..proptest::prelude::ProptestConfig::default()
+        })]
+
+        /// A file cut short, with a changed byte or with a piece of itself
+        /// in the wrong place: never a panic, a file that ends early is
+        /// always kept, and what was read comes back the same.
+        #[test]
+        fn a_damaged_file_is_read_or_kept(at in 0usize..QT_FILE.len(), byte in 0x20u8..0x7F, from in 0usize..QT_FILE.len(), length in 0usize..200, how in 0u8..3) {
+            let whole = QT_FILE.as_bytes();
+            let mut bytes = whole.to_vec();
+            match how {
+                0 => bytes.truncate(at),
+                1 => bytes[at] = byte,
+                _ => {
+                    let piece = whole[from..(from + length).min(whole.len())].to_vec();
+                    bytes.splice(at..at, piece);
+                }
+            }
+            let text = String::from_utf8(bytes).unwrap();
+            let (cars, lost) = parse(&text);
+            if how == 0 {
+                proptest::prop_assert!(lost && cars.is_empty());
+            }
+            let (again, lost_again) = parse(&serialise(&cars));
+            proptest::prop_assert!(!lost_again);
+            proptest::prop_assert_eq!(again, cars);
+        }
     }
 }

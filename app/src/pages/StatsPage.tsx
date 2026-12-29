@@ -12,7 +12,7 @@ import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { leftToRight, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
-import { ReadingTime } from "../lib/readingTime";
+import { ReadingTime, areaBetween } from "../lib/readingTime";
 import { consumptionText, distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import { qtFilters, stamp } from "./measure";
@@ -110,20 +110,13 @@ export default function StatsPage() {
     // Integrating the air mass gives the amount of fuel burned.
     if (row.pid === 0x10) {
       tt.sawMaf = true;
-      if (tt.lastMafMs >= 0) {
-        const seconds = (now - tt.lastMafMs) / 1000;
-        const airGrams = 0.5 * (tt.lastMaf + row.value) * seconds;
-        tt.fuelLitres += airGrams / AIR_FUEL_RATIO / FUEL_DENSITY_GRAM_PER_LITRE;
-      }
+      tt.fuelLitres += areaBetween(tt.lastMaf, tt.lastMafMs, row.value, now) / AIR_FUEL_RATIO / FUEL_DENSITY_GRAM_PER_LITRE;
       tt.lastMaf = row.value;
       tt.lastMafMs = now;
     }
     // Integrating the speed gives the distance.
     if (row.pid === 0x0d) {
-      if (tt.lastSpeedMs >= 0) {
-        const hours = (now - tt.lastSpeedMs) / 3600000;
-        tt.distanceKm += 0.5 * (tt.lastSpeed + row.value) * hours;
-      }
+      tt.distanceKm += areaBetween(tt.lastSpeed, tt.lastSpeedMs, row.value, now) / 3600;
       tt.lastSpeed = row.value;
       tt.lastSpeedMs = now;
     }

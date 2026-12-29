@@ -277,6 +277,53 @@ fn silence_is_not_an_empty_memory() {
     assert!(s.faults().is_empty());
 }
 
+/// The car answers, but the question for the stored codes got nothing: the
+/// page said "No faults stored".
+#[test]
+fn unread_stored_codes_are_not_an_empty_memory() {
+    let two = "7E8 06 41 01 82 07 65 00\r>";
+    let none = "7E8 06 41 01 00 07 65 00\r>";
+    for (stored, status) in [
+        ("NO DATA\r>", two),
+        ("STOPPED\r>", two),
+        ("7E8 03 7F 03 11\r>", two),
+        ("7E8 03 7F 03 22\r>", none),
+        ("NO DATA\r>", "7E8 03 7F 01 12\r>"),
+    ] {
+        let s = read_with("A6\r>", stored, status);
+        assert_eq!(s.failure(), Some(Failure::Bus), "{stored:?} {status:?}");
+    }
+    // Silent, but it counts no stored codes; and one of two that answers.
+    for stored in ["NO DATA\r>", "7E8 02 43 00\r7E9 03 7F 03 11\r>"] {
+        assert_eq!(read_with("A6\r>", stored, none).failure(), None);
+    }
+}
+
+/// The engine clears, the gearbox refuses and keeps its code: the page said
+/// that the fault memory was cleared.
+#[test]
+fn a_refusal_is_not_cleared() {
+    let clear = |answer: &str, left: &str| {
+        let mut s = read_with("A6\r>", "7E8 02 43 00\r>", "7E8 06 41 01 00 07 65 00\r>");
+        s.begin(Op::Clear);
+        while let Some((cmd, _)) = s.next_command() {
+            s.feed(match cmd {
+                "04" => answer,
+                "03" => left,
+                "0101" => "7E8 06 41 01 00 07 65 00\r>",
+                _ => "NO DATA\r>",
+            });
+        }
+        s.cleared()
+    };
+    let refused = "7E8 01 44\r7E9 03 7F 04 22\r>";
+    let left = "7E8 02 43 00\r7E9 04 43 01 07 00\r>";
+    assert_eq!(clear(refused, left), Some(false));
+    assert_eq!(clear(refused, "7E8 02 43 00\r7E9 02 43 00\r>"), Some(true));
+    // "Not yet" and then done; a code that came back at once.
+    assert_eq!(clear("7E8 03 7F 04 78\r7E8 01 44\r>", left), Some(true));
+}
+
 #[test]
 fn a_long_answer_with_a_lost_frame_is_no_answer() {
     // Seven codes in three frames; the second one or the last one got lost.

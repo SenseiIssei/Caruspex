@@ -1,4 +1,4 @@
-<!-- en: 1a3ec0ab -->
+<!-- en: de5d4a3d -->
 # 문제 해결
 
 먼저 [데모 차량](Demo-car.md)을 써 보세요. 데모가 되면 Caruspex는 정상이고, 문제는 컴퓨터와 차 사이에 있어요.
@@ -22,9 +22,10 @@
 ### 블루투스
 
 - Bluetooth LE 어댑터는 시스템에서 페어링하지 않고 Caruspex 안에서 검색만 해요. OBDLink CX와 [WiCAN](Adapters-and-systems.md#wican-and-wican-pro)은 연결할 때 페어링을 요청해요.
+- 어댑터는 연결되는데 응답이 없어요: 다른 OBD 앱을 닫으세요. Android에서는 페어링을 삭제하고, 어댑터를 다시 꽂은 다음 한 번 더 페어링하세요.
 - 클래식 어댑터는 먼저 시스템에서 페어링하세요. PIN은 보통 `1234`나 `0000`이에요.
 - 어댑터는 한 기기하고만 통신해요. 전에 쓰던 휴대폰의 블루투스를 끄세요.
-- iPhone에서는 클래식 블루투스가 안 돼서 OBDLink MX+와 LX도 쓸 수 없어요. [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)을 참고하세요.
+- iPhone에서는 OBDLink MX+를 먼저 iPhone 설정에서 페어링하세요. TestFlight 버전이 필요해요. OBDLink LX처럼 클래식 블루투스를 쓰는 다른 어댑터는 쓸 수 없어요. [휴대폰과 태블릿](Phones-and-tablets.md#iphone-and-ipad)을 참고하세요.
 
 ### Wi-Fi
 

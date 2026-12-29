@@ -393,7 +393,7 @@ If this is too much, open an issue with the code, the car, what it means and whe
 
 1. One row per unit in the file of the brand in `data/ecus/`; the columns are explained in the docstring of
    `tools/gen_ecus.py`. The source goes into the note column, a recording of the real car is the best one.
-   When all its evidence comes from one model, put its answer id into `data/ecu_one_model.csv`, so its name says so.
+   When all its evidence comes from one model, put its answer id into `data/ecu_one_model.csv`, so its name says so. When other cars of the brand should not wait for it, put the model into the `scan` column (`Nissan|Rogue|T33`): only that car is asked.
 2. Run `python tools/gen_ecus.py` and `cargo test -p caruspex-data`.
 
 ### Add an adapter or a transport

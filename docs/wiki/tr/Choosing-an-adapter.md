@@ -1,4 +1,4 @@
-<!-- en: 6db2a745 -->
+<!-- en: a4cba64b -->
 # Adaptör seçimi
 
 Adaptör, aracın teşhis soketi ile bilgisayarınız veya telefonunuz arasındaki ara parçadır. Hangisinin uyacağı **araca** ve
@@ -19,14 +19,14 @@ kullanmak istediğiniz **cihaza** bağlıdır.
 | Windows | bu sayfadaki her şey |
 | Linux, macOS | J2534 dışında her şey; macOS'ta USB, Wi-Fi veya Bluetooth LE tercih edin |
 | Android | Wi-Fi, klasik Bluetooth, Bluetooth LE ve OTG kablosuyla USB adaptörleri; OTG adaptörüyle KKL kablosu yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi), CAN arayüzleri ve ENET yalnızca Wi-Fi üzerinden |
-| iPhone, iPad | **yalnızca Bluetooth LE ve Wi-Fi** adaptörleri, Wi-Fi üzerinden CAN arayüzleri ve ENET de dahil |
+| iPhone, iPad | **yalnızca Bluetooth LE ve Wi-Fi** adaptörleri, Wi-Fi üzerinden CAN arayüzleri ve ENET de dahil, ayrıca OBDLink MX+ |
 
 Tam tablo [Adaptörler ve sistemler](Adapters-and-systems.md) sayfasındadır.
 
 ## ELM327: USB, Bluetooth, yoksa Wi-Fi mi?
 
 - **USB** en güvenilir olanıdır: eşleştirme ve kablosuz bağlantı yoktur. Dizüstü bilgisayar için ilk tercih.
-- **Bluetooth LE** eşleştirme gerektirmez ve iPhone'un kullanabildiği tek Bluetooth türüdür.
+- **Bluetooth LE** eşleştirme gerektirmez ve iPhone'un her uygulamaya açtığı tek Bluetooth türüdür.
 - **Klasik Bluetooth**, ucuz fişlerin çoğunda bulunan türdür. Bir kez PIN ile eşleştirilir, PIN genellikle `1234` veya
   `0000` olur.
 - **Wi-Fi** sürücü gerektirmeden her yerde çalışır, ama cihaz adaptörün ağındayken internete bağlanamaz.
@@ -45,8 +45,7 @@ OBDLink adaptörlerinde, bir ELM327'nin bildiği her şeyi ve daha fazlasını b
 seferde 6 yerine 24'e kadar canlı değer sorar; bazı modeller Ford'un (MS-CAN) ve General Motors'un (SW-CAN) ek gövde
 ağlarına da ulaşır.
 
-> **OBDLink MX+ ve LX, Caruspex'te iPhone ile çalışmaz**, çünkü klasik Bluetooth kullanırlar. OBDLink CX ise Bluetooth LE
-> kullanır.
+> iPhone'da TestFlight sürümü **OBDLink MX+** kullanabilir, ama bu gerçeğiyle henüz denenmedi. **OBDLink LX, Caruspex'te iPhone ile çalışmaz**, çünkü klasik Bluetooth kullanır. OBDLink CX ise Bluetooth LE kullanır.
 
 ## Ne çalışmaz
 

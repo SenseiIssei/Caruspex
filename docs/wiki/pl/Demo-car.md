@@ -1,4 +1,4 @@
-<!-- en: 78ec6ef8 -->
+<!-- en: b8d2f80e -->
 # Samochód demo
 
 Samochód demo jest wbudowany w Caruspex. To symulowany adapter z symulowanym autem za nim, więc każdą stronę można wypróbować
@@ -28,3 +28,53 @@ To auto jest zmyślone. Jego usterki i wartości nic nie mówią o żadnym prawd
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | po tym czasie wyciąga kabel, żeby zobaczyć, jak wygląda utrata połączenia |
 
 Tak samo można odtworzyć prawdziwą sesję, zobacz [nagrania](Reports-and-recordings.md#recordings).
+
+## Pakiety pojazdów
+
+Zamiast wbudowanego auta tryb demo może wczytać pakiet pojazdu. To plik JSON, który opisuje auto: protokół, sterowniki,
+wartości, VIN i usterki. Jest przeznaczony dla osób, które testują Caruspex albo na nim budują.
+
+Na stronie **Połącz** wybierz samochód demonstracyjny, a potem pakiet z listy pod nim. Pole **Ziarno** przyjmuje liczbę albo `random`.
+To samo ziarno powtarza przebieg.
+
+| Wbudowany pakiet | Co to jest |
+|---|---|
+| `j1850-pwm-no-vin` | J1850 PWM, bez VIN, poziom paliwa tylko z własnego zapytania producenta |
+| `j1850-vpw` | J1850 VPW z VIN i poziomem paliwa |
+| `iso9141-no-vin` | ISO 9141-2, bez VIN, tylko kilka wartości |
+| `can29-two-units` | CAN z 29 bitami, dwa sterowniki odpowiadają na to samo zapytanie |
+| `kwp-fast` | KWP2000 z fast init |
+| `multi-ecu-legacy` | J1850 VPW, odpowiedzi dwóch sterowników się zderzają |
+| `refuel-and-disconnect` | o ustalonej porze bak zostaje zatankowany, a połączenie się urywa |
+| `intermittent-faults` | usterki i cisza, które pojawiają się losowo |
+
+### Uruchamianie pakietu bez tej strony
+
+| Wiersz poleceń | Aplikacja | Co robi |
+|---|---|---|
+| `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | wczytuje wbudowany pakiet albo plik |
+| `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | ustawia ziarno |
+| `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | naprawia drobne błędy w pakiecie i je wypisuje |
+
+### Pakiet z własnego nagrania
+
+`caruspex_cli pack-from-recording <recording> -o <pack.json>` zamienia [nagranie](Reports-and-recordings.md#recordings) w
+pakiet, który odpowiada tak jak nagrane auto.
+
+- VIN, numery seryjne, kody warsztatów i adresy są zastępowane zmyślonymi. Z `--include-vin` zostają.
+- Podsumowanie pokazuje każdą zastąpioną wartość obok oryginału. Zachowaj je dla siebie.
+- Istniejący plik jest zastępowany tylko z `--force`. Nagranie nigdy nie jest zmieniane.
+
+### Pisanie pakietu
+
+- **Wartości** mogą być stałe, podążać za wbudowaną jazdą albo być rampą, krzywą, schodkami, sekwencją lub szumem. `sequence`
+  przesuwa się dalej przy każdym odczycie; z `repeat` false zostaje na ostatniej wartości.
+- **Zdarzenia** następują o ustalonym czasie (`at_s`), po pewnej liczbie zapytań (`at_request`) albo losowo (`chance_per_request`,
+  `rate_per_minute`, ograniczone przez `cooldown_s`, `max_times`, `after_s` i `before_s`). Zrywają połączenie, uciszają
+  sterownik albo zmieniają jego usterki.
+- **Kolizje**: `collision` sprawia, że odpowiedź przychodzi jako `data_error`, `garbled` albo `duplicate`.
+- **Po przerwie** spowodowanej zdarzeniem ponowne połączenie kontynuuje ten sam przebieg. Jeśli sam się rozłączysz albo wybierzesz
+  inny pakiet lub ziarno, przebieg zaczyna się od nowa.
+- **Powtarzanie przebiegu**: zdarzenia zależne od czasu mogą na wolniejszym komputerze trafić w inne zapytanie.
+- **Ograniczenia**: plik ma najwyżej 1 MB. Nieznane pola, wartości odwołujące się do siebie w kółko i łańcuchy dłuższe niż
+  16 wartości są odrzucane. Każdy błąd jest podany razem z miejscem, na przykład `signals.fuel.then[1].clamp`.

@@ -250,7 +250,8 @@ jobs:
           done
 
           tar -xzf archive/ios-archive.tgz
-          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" caruspex-app_iOS.xcarchive/Products/Applications/Caruspex.app/Info.plist)
+          plist=caruspex-app_iOS.xcarchive/Products/Applications/Caruspex.app/Info.plist
+          version=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$plist")
           [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::The app is version $version, the tag $GITHUB_REF_NAME." >&2; exit 1; }
 
           key="$RUNNER_TEMP/app-store.p8"
@@ -258,6 +259,22 @@ jobs:
           (umask 077 && printf '%s\n' "$KEY" > "$key")
           unset KEY
           openssl pkey -in "$key" -noout 2> /dev/null || { echo "::error::APPLE_API_KEY_P8 is not the content of a .p8 file." >&2; exit 1; }
+
+          # With the secret the app may use an adapter with classic Bluetooth.
+          # OBDLink wants the name of the protocol kept private: it is not in
+          # the code, and nothing here may print it, PlistBuddy neither.
+          accessory="without classic Bluetooth"
+          if [ -n "$ACCESSORY_PROTOCOL" ]; then
+            [[ "$ACCESSORY_PROTOCOL" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]] || { echo "::error::APPLE_ACCESSORY_PROTOCOL is no protocol name." >&2; exit 1; }
+            /usr/libexec/PlistBuddy \
+              -c "Add :UISupportedExternalAccessoryProtocols array" \
+              -c "Add :UISupportedExternalAccessoryProtocols:0 string $ACCESSORY_PROTOCOL" \
+              "$plist" > /dev/null 2>&1 || true
+            [ "$(/usr/libexec/PlistBuddy -c "Print :UISupportedExternalAccessoryProtocols:0" "$plist" 2> /dev/null)" = "$ACCESSORY_PROTOCOL" ] \
+              || { echo "::error::The protocol did not get into Info.plist." >&2; exit 1; }
+            accessory="with classic Bluetooth for the OBDLink MX+"
+          fi
+          unset ACCESSORY_PROTOCOL
 
           # Apple makes and keeps the certificate for the signature, none is
           # stored here. The numbers in the app stay as they are.
@@ -275,34 +292,12 @@ jobs:
           </plist>
           PLIST
           plutil -lint export.plist
-          upload() {
-            xcodebuild -exportArchive \
-              -archivePath caruspex-app_iOS.xcarchive \
-              -exportOptionsPlist export.plist \
-              -exportPath "$1" \
-              -allowProvisioningUpdates \
-              -authenticationKeyPath "$key" \
-              -authenticationKeyID "$KEY_ID" \
-              -authenticationKeyIssuerID "$KEY_ISSUER"
-          }
-          upload export
-          echo "Version $version is at App Store Connect, TestFlight shows it after Apple's own checks." >> "$GITHUB_STEP_SUMMARY"
-
-          # The same app once more, allowed to use an adapter with classic
-          # Bluetooth. The name it has at Apple is not in the code. A build of
-          # its own, because Apple may refuse it; the one above stays.
-          [ -n "$ACCESSORY_PROTOCOL" ] || exit 0
-          [[ "$ACCESSORY_PROTOCOL" =~ ^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$ ]] || { echo "::error::APPLE_ACCESSORY_PROTOCOL is no protocol name." >&2; exit 1; }
-          build="${version%.*}.$((${version##*.} + 100))"
-          /usr/libexec/PlistBuddy \
-            -c "Set :CFBundleVersion $build" \
-            -c "Add :UISupportedExternalAccessoryProtocols array" \
-            -c "Add :UISupportedExternalAccessoryProtocols:0 string $ACCESSORY_PROTOCOL" \
-            caruspex-app_iOS.xcarchive/Products/Applications/Caruspex.app/Info.plist
-          # The archive names the number a second time, and Apple compares both.
-          /usr/libexec/PlistBuddy -c "Set :ApplicationProperties:CFBundleVersion $build" caruspex-app_iOS.xcarchive/Info.plist
-          if upload export-accessory; then
-            echo "Build $build with classic Bluetooth is there as well." >> "$GITHUB_STEP_SUMMARY"
-          else
-            echo "::warning::Build $build with classic Bluetooth was not taken. Version $version is not affected."
-          fi
+          xcodebuild -exportArchive \
+            -archivePath caruspex-app_iOS.xcarchive \
+            -exportOptionsPlist export.plist \
+            -exportPath export \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$key" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$KEY_ISSUER"
+          echo "Version $version $accessory is at App Store Connect, TestFlight shows it after Apple's own checks." >> "$GITHUB_STEP_SUMMARY"

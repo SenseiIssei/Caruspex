@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "OBD 어댑터를 인식하지 못했습니다. 근처의 다른 블루투스 기기: %1. 어댑터가 차량에 꽂혀 있고 시동 스위치가 켜져 있나요?",
- "c-bt-unknown-2": "iPhone과 iPad에서 Caruspex는 Bluetooth LE(페어링 불필요) 또는 Wi-Fi 어댑터가 필요합니다. 어댑터가 설정의 블루투스에만 보인다면 클래식 블루투스를 사용하는 것입니다. Apple은 어댑터 제조사가 등록한 앱에만 이를 허용합니다. 그래서 예를 들어 TOPDON CarPal은 TOPDON 앱에서만 작동합니다.",
+ "c-bt-unknown-2": "iPhone과 iPad에서 Caruspex는 Bluetooth LE(페어링 불필요) 또는 Wi-Fi 어댑터가 필요합니다. 어댑터가 설정의 블루투스에만 보인다면 클래식 블루투스를 사용하는 것입니다. Apple은 어댑터 제조사가 등록한 앱에만 이를 허용합니다. 그래서 예를 들어 TOPDON CarPal은 TOPDON 앱에서만 작동합니다. OBDLink MX+는 설정에서 페어링되어 있으면 TestFlight 버전에서 작동합니다.",
  "c-bt-unknown-3": "근처의 다른 블루투스 기기: %1. Caruspex가 OBD 어댑터로 인식하는 기기가 없습니다."
 }

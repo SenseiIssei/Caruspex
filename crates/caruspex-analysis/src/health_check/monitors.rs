@@ -35,6 +35,19 @@ pub(super) fn check_readiness(c: &mut Ctx) {
             open.push(m.monitor);
         }
     }
+    // Without a single self-test there is nothing that could be complete.
+    if supported == 0 {
+        c.skip(
+            "readiness",
+            format("Bereitschaftstests", "Readiness monitors", &[]),
+            format(
+                "Das Steuergerät meldet keine Bereitschaftstests.",
+                "The control unit reports no readiness monitors.",
+                &[],
+            ),
+        );
+        return;
+    }
     let diesel = c.diesel() || diesel_monitors;
 
     if open.is_empty() {
@@ -63,14 +76,9 @@ pub(super) fn check_readiness(c: &mut Ctx) {
     }
 
     let mut list = Phrase::default();
-    for (i, m) in open.iter().enumerate() {
-        let name = monitor_name(*m);
-        if i > 0 {
-            list.de.push_str(", ");
-            list.en.push_str(", ");
-        }
-        list.de.push_str(name.de);
-        list.en.push_str(name.en);
+    for monitor in &open {
+        let name = monitor_name(*monitor);
+        list = list.join(&Phrase::new(name.de, name.en), ", ");
     }
     let title = if open.len() == 1 {
         format(

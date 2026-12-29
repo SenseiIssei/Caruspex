@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # Wiersz poleceń
 
 `caruspex_cli` robi bez okna to, co aplikacja z oknem: dla skryptów, serwerów i osób, które lubią terminal. Jest
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Zrób z nagrania auto do trybu demo
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# Raport o problemie albo tekst zgłoszenia, które go zawiera
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # Ciężarówka
 caruspex_cli j1939 --port COM5
 ```
@@ -64,6 +72,7 @@ To wynik `caruspex_cli help`:
   `mcp` na kasowanie trzeba najpierw pozwolić.
 - `caruspex_cli mcp` jest przeznaczone dla [programów AI](AI-programs.md). W terminalu tylko czeka.
 - `ecus --json` podaje `null` wraz z powodem dla `status` i `misfires`, gdy nie udało się ich odczytać.
+- `-v` ukrywa VIN, numery seryjne i adresy, więc możesz opublikować jego linie. Z `--include-vin` pokazuje wszystko.
 - `log` nigdy nie nadpisuje istniejącego pliku.
 - Przy `--json` lub CSV na standardowym wyjściu linie z `-v` trafiają na wyjście błędów.
 - `--did` wymaga `--ids`, a `--groups` wymaga `--address`.
@@ -75,7 +84,7 @@ To wynik `caruspex_cli help`:
 | 0 | wszystko się udało |
 | 1 | błędne polecenie lub opcja albo plik dla `log` już istnieje |
 | 2 | nie udało się otworzyć portu lub połączenia |
-| 3 | adapter lub sterownik nie odpowiada |
+| 3 | adapter lub sterownik nie odpowiada albo skan nie mógł zapytać każdego sterownika |
 | 4 | auto nie odpowiedziało na to pytanie |
 | 5 | `log` zakończył się, bo utracono połączenie, albo nie udało się zapisać raportu |
 

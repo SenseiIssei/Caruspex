@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # Opdrachtregel
 
 `caruspex_cli` doet zonder venster wat de app met venster doet: voor scripts, servers en mensen die graag in een terminal
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# Maak van een opname een auto voor de demo
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# Een probleemrapport, of de tekst van een issue waar er een in staat
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # Een vrachtwagen
 caruspex_cli j1939 --port COM5
 ```
@@ -64,6 +72,7 @@ Dit is de uitvoer van `caruspex_cli help`:
   `mcp` moet wissen eerst worden toegestaan.
 - `caruspex_cli mcp` is bedoeld voor [AI-programma's](AI-programs.md). In een terminal wacht het alleen.
 - `ecus --json` geeft bij `status` en `misfires` `null` met een reden als ze niet gelezen konden worden.
+- `-v` verbergt het VIN, serienummers en adressen, zodat je de regels kunt plaatsen. Met `--include-vin` toont het alles.
 - `log` overschrijft nooit een bestaand bestand.
 - Bij `--json` of CSV op de standaarduitvoer gaan de regels van `-v` naar de foutuitvoer.
 - `--did` heeft `--ids` nodig, en `--groups` heeft `--address` nodig.
@@ -75,7 +84,7 @@ Dit is de uitvoer van `caruspex_cli help`:
 | 0 | alles is gelukt |
 | 1 | verkeerd commando of verkeerde optie, of het bestand voor `log` bestaat al |
 | 2 | de poort of de verbinding kon niet geopend worden |
-| 3 | de adapter of de regeleenheid antwoordt niet |
+| 3 | de adapter of de regeleenheid antwoordt niet, of een scan kon niet elke eenheid bevragen |
 | 4 | de auto gaf geen antwoord op deze vraag |
 | 5 | `log` stopte omdat de verbinding wegviel, of het rapport kon niet geschreven worden |
 

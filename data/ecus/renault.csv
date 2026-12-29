@@ -28,7 +28,7 @@
 #   the units whose own network name, read on that car (F011, in the note), says what they are. Left
 #   out: 70C (the source is not sure of its task), 723 (called the front radar, but the source leans on
 #   a table of ddt4all, which is GPL) and 7F1 (unknown). The task of 18DA98 is not clear, and its name
-#   says so. One car, one source: only named (scan no).
+#   says so. One car, one source: asked at this model only, named at every other (column scan).
 family,kind,request,response,bits,name_de,name_en,note,scan
 RENAULT,engine,7E0,7E8,11,Motorsteuerung,Engine control,injection; ISO; OBDb,
 RENAULT,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,automatic only; ISO; OBDb,
@@ -48,16 +48,16 @@ RENAULT,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,newer cars; OB
 RENAULT,body,74D,76D,11,Stromverteiler (UPC),Power distribution (UPC),OVMS; OBDb 2017 to 2025,
 RENAULT,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,newer cars with automatic or hybrid gearbox; OBDb 2021 to 2025,
 RENAULT,gearbox,748,768,11,Allradsteuerung,All-wheel drive control,Dacia Duster; OBDb 2019,
-RENAULT,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RCONTIEBA2,no
-RENAULT,climate,18DA98F1,18DAF198,29,Zweites Klimasteuergerät (Aufgabe unklar),Second climate unit (task not clear),Renault 5 E-Tech 2026; renault-5-e-tech-obd; RDENSHVAC2,no
-RENAULT,gateway,18DAD4F1,18DAF1D4,29,Gateway,Gateway,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RBOSCSGW02,no
-RENAULT,battery,18DADCF1,18DAF1DC,29,"Batteriesteuerung, zweiter Rechner","Battery controller, second processor","Renault 5 E-Tech 2026; renault-5-e-tech-obd; RE2CADBMS3, same unit as 18DADB",no
-RENAULT,charger,18DADDF1,18DAF1DD,29,Ladegerät und Gleichspannungswandler,Charger and DC/DC converter,Renault 5 E-Tech 2026; renault-5-e-tech-obd; BCCM-B+ChargerCtrl; RZJEVDCDC2,no
-RENAULT,infotainment,714,734,11,Infotainment,Infotainment,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RVISTEMIU2,no
-RENAULT,other,73F,761,11,Fußgängerwarnton,Pedestrian warning sounder,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RAPTIVSP02,no
-RENAULT,parking,74E,76E,11,Einparkhilfe,Parking aid,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RVALESONA1,no
-RENAULT,body,799,7B9,11,Schlüsselloser Zugang,Keyless entry,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RCONTIHFM4,no
-RENAULT,infotainment,7AA,7AD,11,Kabelloses Ladefach,Wireless phone charger,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RFORVWCBS2,no
-RENAULT,infotainment,7CA,7DA,11,Telematik,Telematics,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RVALEOIVC2,no
-RENAULT,charger,7D8,7C8,11,Ladekommunikation (CCS),Charge communication (CCS),Renault 5 E-Tech 2026; renault-5-e-tech-obd; RLGINCPLC2,no
-RENAULT,other,7DC,7DD,11,Frontkamera,Front camera,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RZFFRCAMA2,no
+RENAULT,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RCONTIEBA2,Renault|5 E-Tech
+RENAULT,climate,18DA98F1,18DAF198,29,Zweites Klimasteuergerät (Aufgabe unklar),Second climate unit (task not clear),Renault 5 E-Tech 2026; renault-5-e-tech-obd; RDENSHVAC2,Renault|5 E-Tech
+RENAULT,gateway,18DAD4F1,18DAF1D4,29,Gateway,Gateway,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RBOSCSGW02,Renault|5 E-Tech
+RENAULT,battery,18DADCF1,18DAF1DC,29,"Batteriesteuerung, zweiter Rechner","Battery controller, second processor","Renault 5 E-Tech 2026; renault-5-e-tech-obd; RE2CADBMS3, same unit as 18DADB",Renault|5 E-Tech
+RENAULT,charger,18DADDF1,18DAF1DD,29,Ladegerät und Gleichspannungswandler,Charger and DC/DC converter,Renault 5 E-Tech 2026; renault-5-e-tech-obd; BCCM-B+ChargerCtrl; RZJEVDCDC2,Renault|5 E-Tech
+RENAULT,infotainment,714,734,11,Infotainment,Infotainment,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RVISTEMIU2,Renault|5 E-Tech
+RENAULT,other,73F,761,11,Fußgängerwarnton,Pedestrian warning sounder,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RAPTIVSP02,Renault|5 E-Tech
+RENAULT,parking,74E,76E,11,Einparkhilfe,Parking aid,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RVALESONA1,Renault|5 E-Tech
+RENAULT,body,799,7B9,11,Schlüsselloser Zugang,Keyless entry,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RCONTIHFM4,Renault|5 E-Tech
+RENAULT,infotainment,7AA,7AD,11,Kabelloses Ladefach,Wireless phone charger,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RFORVWCBS2,Renault|5 E-Tech
+RENAULT,infotainment,7CA,7DA,11,Telematik,Telematics,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RVALEOIVC2,Renault|5 E-Tech
+RENAULT,charger,7D8,7C8,11,Ladekommunikation (CCS),Charge communication (CCS),Renault 5 E-Tech 2026; renault-5-e-tech-obd; RLGINCPLC2,Renault|5 E-Tech
+RENAULT,other,7DC,7DD,11,Frontkamera,Front camera,Renault 5 E-Tech 2026; renault-5-e-tech-obd; RZFFRCAMA2,Renault|5 E-Tech

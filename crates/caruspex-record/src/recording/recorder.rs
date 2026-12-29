@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, MutexGuard, Weak};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, Weak};
 
 use caruspex_i18n::l;
 use caruspex_link::timing::now_ms;
@@ -21,6 +21,8 @@ struct Shared {
     file: Mutex<Option<File>>,
     path: String,
     error: String,
+    /// Why writing ended early, for example on a full disk.
+    broke_off: OnceLock<String>,
     start_ms: u64,
     exchanges: AtomicUsize,
 }
@@ -31,12 +33,28 @@ fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl Shared {
     fn write_line(&self, line: &[u8]) {
-        if let Some(file) = lock(&self.file).as_mut() {
-            // Written in one piece, line by line: if the program dies,
-            // everything up to the last complete line is still in the file.
-            let _ = file.write_all(line);
-            let _ = file.flush();
+        let mut slot = lock(&self.file);
+        let Some(file) = slot.as_mut() else {
+            return;
+        };
+        // Written in one piece, line by line: if the program dies,
+        // everything up to the last complete line is still in the file.
+        let written = file.write_all(line).and_then(|()| file.flush());
+        if let Err(error) = written {
+            // With a gap it would tell a wrong story: it ends here.
+            *slot = None;
+            self.break_off(&error.to_string());
         }
+    }
+
+    fn break_off(&self, error: &str) {
+        let _ = self.broke_off.set(format!(
+            "{}{error}",
+            l(
+                "Die Aufnahme endet vorzeitig, sie ließ sich nicht weiterschreiben: ",
+                "The recording ends early, it could not be written any further: "
+            )
+        ));
     }
 
     fn write_event(&self, direction: &str, data: &[u8], bytes: bool) {
@@ -93,8 +111,14 @@ impl RecordingHandle {
     pub fn is_recording(&self) -> bool {
         lock(&self.shared.file).is_some()
     }
+    /// Why nothing is recorded, or no longer.
     pub fn error(&self) -> &str {
-        &self.shared.error
+        self.shared.broke_off.get().unwrap_or(&self.shared.error)
+    }
+    /// For tests: the file takes nothing any more, as on a full disk.
+    #[doc(hidden)]
+    pub fn fail_from_now(&self) {
+        *lock(&self.shared.file) = File::open(&self.shared.path).ok();
     }
     pub fn path(&self) -> &str {
         &self.shared.path
@@ -150,6 +174,7 @@ impl RecordingTransport {
             file: Mutex::new(file),
             path: path.to_string(),
             error,
+            broke_off: OnceLock::new(),
             start_ms,
             exchanges: AtomicUsize::new(0),
         });
@@ -195,7 +220,7 @@ impl RecordingTransport {
         self.handle().is_recording()
     }
     pub fn error(&self) -> &str {
-        &self.shared.error
+        self.shared.broke_off.get().unwrap_or(&self.shared.error)
     }
     pub fn path(&self) -> &str {
         &self.shared.path

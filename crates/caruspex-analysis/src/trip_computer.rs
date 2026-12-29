@@ -80,7 +80,8 @@ pub struct EcoScore {
 pub struct TripSummary {
     pub distance_km: f64,
     pub fuel_litres: f64,
-    /// Engine on, including stops.
+    /// Engine on, including stops, or moving without it: a hybrid drives
+    /// on the battery, others switch the engine off to coast.
     pub driving_seconds: f64,
     pub moving_seconds: f64,
     /// Engine running, speed 0.
@@ -381,11 +382,11 @@ impl TripComputer {
 
         self.distance_km += d_distance;
         self.fuel_litres += d_fuel;
-        if engine_on {
+        if engine_on || v >= MOVING_KMH {
             self.driving_seconds += dt;
-            if source != FuelSource::None {
-                *self.source_seconds.entry(source).or_insert(0.0) += dt;
-            }
+        }
+        if engine_on && source != FuelSource::None {
+            *self.source_seconds.entry(source).or_insert(0.0) += dt;
         }
         if v >= MOVING_KMH {
             self.moving_seconds += dt;

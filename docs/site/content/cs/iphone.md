@@ -16,11 +16,14 @@ Nové verze přicházejí přes TestFlight. Každá testovací verze funguje 90 
 
 | Funguje | Nefunguje |
 |---|---|
-| Bluetooth LE, například Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE | Klasické Bluetooth: levné zástrčky s PINem, OBDLink MX+ a LX |
+| Bluetooth LE, například Vgate iCar Pro BLE, OBDLink CX, Veepeak BLE | Klasické Bluetooth: levné zástrčky s PINem, OBDLink LX |
 | Adaptéry Wi-Fi | Kabely USB, KKL a síťové |
+| OBDLink MX+, se skutečným zatím nevyzkoušeno, viz níže | |
 
 iOS se jednou zeptá na Bluetooth a jednou na místní síť. Podle adaptéru Caruspex potřebuje jedno z toho.
 
 Nepárujte adaptér v nastavení iOS, Caruspex ho najde sám. O spárování žádá jen OBDLink CX.
+
+Výjimkou je **OBDLink MX+**: nejdřív ho spárujte v nastavení iPhonu v části Bluetooth a potom ho vyhledejte v Caruspexu. Verze z TestFlightu ho umí použít, se skutečným MX+ to ale zatím nikdo nevyzkoušel. Forky a vlastní sestavení ho použít nemohou, o to byste museli požádat OBDLink sami.
 
 Aplikace zatím nebyla vyzkoušena s iPhonem v autě. [Zpráva z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem, i když něco nefunguje.

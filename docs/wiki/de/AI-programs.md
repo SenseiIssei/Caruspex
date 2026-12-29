@@ -1,4 +1,4 @@
-<!-- en: 1e3cb301 -->
+<!-- en: 92619711 -->
 # KI-Programme
 
 Ein KI-Programm auf deinem Computer kann das Auto über Caruspex auslesen. Du fragst in deinen eigenen Worten, zum Beispiel „Was
@@ -41,7 +41,8 @@ Ist Caruspex offen und verbunden, kann die KI diese Verbindung mitbenutzen, auch
 schließt.
 
 - Die KI kann dort nur lesen. Löschen geht auf diesem Weg nicht.
-- Was du anklickst, geht vor.
+- Was du anklickst, geht vor. Du kannst Caruspex minimieren oder in einem anderen Fenster arbeiten, die KI liest weiter.
+- Bei einem Auto ohne Fahrgestellnummer gilt das Modell, das du in Caruspex gewählt hast, auch für die KI.
 - Die Titelleiste zeigt, dass es an ist und was gerade gelesen wird. **Was die KI gelesen hat** listet die letzten Abfragen auf.
 
 ## Das Löschen erlauben

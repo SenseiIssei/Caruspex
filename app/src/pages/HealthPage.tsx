@@ -13,7 +13,7 @@ import { Term, TermStrip } from "../components/Term";
 import { FindingRow } from "../components/Tiles";
 import { Button, Card, Page, PageHeader, Progress, Select } from "../components/ui";
 import { t, translator } from "../i18n";
-import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { navigate } from "../shell/nav";
 import { useProMode, useSession } from "../state/session";
@@ -83,6 +83,12 @@ export default function HealthPage() {
   useEffect(() => {
     if (!connected) setRunningState(false);
   }, [connected]);
+
+  useNewConnection(() => {
+    setResult(null);
+    setStep("");
+    setHeadline(tr("Bereit für den Check"));
+  });
 
   useBackendEvent("health_progress", ({ step: text, percent: value }) => {
     if (!running) setRunning(true);

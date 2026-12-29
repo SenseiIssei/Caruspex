@@ -245,6 +245,104 @@ fn a_vin_with_another_unit_answering_in_between_is_hidden() {
     assert_eq!(shared.preview.vin_places, 1);
 }
 
+/// Frames a car sends on its own, the VIN in pieces between others.
+fn shared_text(events: Vec<RecordedEvent>, known: &[&str]) -> (String, usize, Vec<String>) {
+    let recording = Recording {
+        version: 1,
+        events,
+        ..Recording::default()
+    };
+    let found = find_vins(&recording);
+    let shared = share_recording(&recording, known);
+    let again = parse_recording(&shared.file).unwrap();
+    let rx: Vec<u8> = again.events.iter().flat_map(|e| e.data.clone()).collect();
+    let text = String::from_utf8(rx).unwrap().replace(' ', "");
+    (text, shared.preview.vin_places, found)
+}
+
+#[test]
+fn a_truck_vin_in_packets_loses_the_serial_number() {
+    use RecordedDirection::{Rx, Tx};
+    let start = "18ECFF00 20 12 00 03 FF EC FE 00\r";
+    let packets = "18EBFF00 01 57 56 57 5A 5A 5A 31\r18FEF100 FF FF FF FF FF FF FF FF\r\
+        18F00400 01 7D 7D 40 1F 00 F4 7D\r18FEEE00 5A FF FF FF FF FF FF FF\r\
+        18FEE900 5A FF FF FF FF FF FF FF\r18FEEF00 5A FF FF FF FF FF FF FF\r\
+        18FEF200 5A FF FF FF FF FF FF FF\r18EBFF00 02 4B 5A 36 57 31 32 33\r\
+        18F00400 01 7D 7D 40 1F 00 F4 7D\r18EBFF00 03 34 35 36 2A FF FF FF\r";
+    let elm_form = packets
+        .replace("18EBFF00", "6 0EBFF 00")
+        .replace("18F00400", "6 0F004 00");
+    let elm_start = start.replace("18ECFF00", "7 0ECFF 00");
+    let joined = |parts: [&str; 2]| parts.concat();
+    for (rx, known, told) in [
+        (joined([start, packets]), &[][..], true),
+        (joined([start, packets]).replace(' ', ""), &[][..], true),
+        (joined([&elm_start, &elm_form]), &[][..], true),
+        // Listening began after the announcement.
+        (packets.to_string(), &[][..], true),
+        // And after the first packet; the session knows the VIN.
+        (
+            packets[packets.find('\r').unwrap()..].to_string(),
+            &[VIN][..],
+            false,
+        ),
+        // It stands in the middle of another message.
+        (
+            joined([&start.replace("EC FE", "CA FE"), packets]),
+            &[][..],
+            true,
+        ),
+    ] {
+        let (text, places, found) =
+            shared_text(vec![event(0.1, Tx, "ATMA\r"), event(0.2, Rx, &rx)], known);
+        assert_eq!(found, if told { vec![VIN.to_string()] } else { vec![] });
+        // The year stays, the plant and the number go.
+        assert!(text.contains("024B5A3630303030"), "{text}");
+        assert!(text.contains("033030302AFFFFFF"), "{text}");
+        assert!(text.contains("017D7D401F00F47D"), "{text}");
+        assert_eq!(places, 1);
+    }
+    // Packets of something else stay as they are.
+    let other = joined([&start.replace("EC FE", "CA FE"), packets]).replace("5A 5A 5A", "5A 1F 5A");
+    let (text, places, _) =
+        shared_text(vec![event(0.1, Tx, "ATMA\r"), event(0.2, Rx, &other)], &[]);
+    assert_eq!(
+        (text, places),
+        (format!("ATMA\r{}", other.replace(' ', "")), 0)
+    );
+}
+
+#[test]
+fn a_vin_in_the_frame_405_loses_the_serial_number() {
+    use RecordedDirection::{Rx, Tx};
+    let frames = "10 00 00 00 00 35 59 4A\r11 33 45 31 45 41 37 4B\r12 46 31 32 33 34 35 36\r";
+    let with_id = frames.replace("\r1", "\r405 1").replacen("10", "405 10", 1);
+    for (filter, rx) in [
+        ("ATCRA405\r", frames),
+        ("STFPA 0405,07FF\r", frames),
+        ("ATMA\r", with_id.as_str()),
+    ] {
+        let events = vec![
+            event(0.1, Tx, filter),
+            event(0.2, Tx, "ATMA\r"),
+            event(0.3, Rx, rx),
+        ];
+        let (text, places, found) = shared_text(events, &[]);
+        assert_eq!(found, vec!["5YJ3E1EA7KF123456".to_string()]);
+        // The plant (46) is the first of the seven.
+        assert!(text.contains("1230303030303030"), "{text}");
+        assert_eq!(places, 1);
+    }
+    // The same bytes of another frame are nobody's VIN.
+    let events = vec![event(0.1, Tx, "ATCRA406\r"), event(0.3, Rx, frames)];
+    let (text, places, found) = shared_text(events, &[]);
+    assert_eq!(
+        (text, places),
+        (format!("ATCRA406\r{}", frames.replace(' ', "")), 0)
+    );
+    assert!(found.is_empty());
+}
+
 #[test]
 fn a_vin_with_a_line_missing_goes_whole() {
     use RecordedDirection::{Rx, Tx};
@@ -415,4 +513,28 @@ fn a_vin_in_another_answer_is_found_too() {
     )]);
     assert!(after[0].contains("5A 5A 5A 31 4B 5A 36"), "{after:?}");
     assert!(!after[0].contains("32 33 34"), "{after:?}");
+}
+
+#[test]
+fn a_truck_message_does_not_keep_serial_number_and_adapter_name_in() {
+    let _lang = language(Language::English);
+    let (after, hidden) = answers_after(&[
+        ("AT@2", "JAKOBS-ADAPTER"),
+        (
+            "ATMA",
+            "18EBFF00015756575A5A5A31\r18EBFF00024B5A3657313233\r18EBFF00033435362AFFFFFF",
+        ),
+        ("22F18C", "62F18C41424331323334"),
+        ("010C", "410C1AF8"),
+    ]);
+    assert_eq!(
+        after,
+        [
+            "00000000000000",
+            "18EBFF00015756575A5A5A31\r18EBFF00024B5A3630303030\r18EBFF00033030302AFFFFFF",
+            "62F18C30303030303030",
+            "410C1AF8",
+        ]
+    );
+    assert_eq!(hidden, 2);
 }

@@ -3,9 +3,9 @@
 // translations/source/ui_*.json lists every interface text with its Qt
 // context and the German source; translations/<code>/ui_*.json maps the id to
 // the text in that language (a list of forms for plural texts). The output is
-// one JSON object per language in src/i18n/generated/, keyed by a hash of
-// "context|german source", so the frontend looks texts up exactly the way
-// Qt's tr() did. English comes from the source files themselves. Texts that
+// one list of texts per language in src/i18n/generated/, all in the same
+// order. en.json also has the keys in that order, a hash of "context|german
+// source" each, so the frontend looks texts up exactly the way Qt's tr() did. English comes from the source files themselves. Texts that
 // are new in this interface live in src/i18n/new-texts.json and are merged in
 // with their English text until they get translated.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
@@ -81,7 +81,10 @@ for (const entry of newTexts) {
   const k = key(entry);
   if (!(k in english)) english[k] = entry.en;
 }
-writeFileSync(join(out, "en.json"), JSON.stringify(english));
+// The keys are written once, here: every language that needs a catalog loads
+// English as well, for the texts it does not have.
+const order = Object.keys(english);
+writeFileSync(join(out, "en.json"), JSON.stringify({ keys: order.join(" "), texts: Object.values(english) }));
 
 // Arabic and Hebrew run from right to left and would turn "12 °C" into
 // "C° 12"; the isolating marks keep the degrees and their number in order. A
@@ -113,7 +116,8 @@ for (const code of languages) {
     else if (!text && !(k in catalog)) missing++;
   }
   if (RIGHT_TO_LEFT.includes(code)) for (const k in catalog) catalog[k] = degreesInOrder(catalog[k]);
-  writeFileSync(join(out, `${code}.json`), JSON.stringify(catalog));
+  // null where this language has no text, so the places stay the same.
+  writeFileSync(join(out, `${code}.json`), JSON.stringify(order.map((k) => catalog[k] ?? null)));
   totalMissing += missing;
   summary += `, ${code} ${Object.keys(catalog).length}${missing ? ` (${missing} missing)` : ""}`;
 }
@@ -128,6 +132,10 @@ const coreFiles = (dir) =>
     .map((name) => join(dir, name));
 const coreSource = [];
 for (const file of coreFiles(join(root, "source"))) coreSource.push(...read(file));
+// The English texts once, and per language a list in the same order, null where
+// it has no text.
+const coreEnglish = [...new Set(coreSource.map((entry) => entry.en))];
+writeFileSync(join(out, "core-en.json"), JSON.stringify(coreEnglish));
 for (const code of languages) {
   const byId = {};
   for (const file of coreFiles(join(root, code))) Object.assign(byId, read(file));
@@ -136,7 +144,7 @@ for (const code of languages) {
     const text = byId[entry.id];
     if (typeof text === "string" && text !== "") catalog[entry.en] = RIGHT_TO_LEFT.includes(code) ? degreesInOrder(text) : text;
   }
-  writeFileSync(join(out, `core-${code}.json`), JSON.stringify(catalog));
+  writeFileSync(join(out, `core-${code}.json`), JSON.stringify(coreEnglish.map((en) => catalog[en] ?? null)));
 }
 
 // The list of languages with a catalog, for the settings page and the loader.

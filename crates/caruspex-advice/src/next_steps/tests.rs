@@ -200,6 +200,41 @@ fn nothing_to_do_without_faults() {
     assert_eq!(report.headline, "Alles in Ordnung");
 }
 
+/// With live values on screen and the fault memory never read, the page said
+/// "All good. No fault stored".
+#[test]
+fn an_unread_fault_memory_is_not_an_empty_one() {
+    let _lang = english();
+    let live = AdviceInput {
+        live: vec![(0x05, 90.0), (0x0C, 800.0), (0x42, 14.1)],
+        ..AdviceInput::default()
+    };
+    let report = what_to_do(&live);
+    assert_eq!(report.headline, "Fault memory not read yet");
+    assert!(report.nothing_read);
+
+    let open = AdviceInput {
+        readiness: vec![monitor("Catalyst", false)],
+        ..live.clone()
+    };
+    let report = what_to_do(&open);
+    assert_eq!(report.headline, "Fault memory not read yet");
+    assert!(!report.nothing_read);
+
+    let lamp = AdviceInput {
+        mil_on: Some(true),
+        ..live.clone()
+    };
+    let report = what_to_do(&lamp);
+    assert_eq!(report.items[0].title, "Check engine light on");
+
+    let read = AdviceInput {
+        faults_read: true,
+        ..live
+    };
+    assert_eq!(what_to_do(&read).headline, "All good");
+}
+
 #[test]
 fn nothing_read_says_so() {
     let _lang = german();

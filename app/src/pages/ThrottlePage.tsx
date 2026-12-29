@@ -3,7 +3,7 @@
 //  - KKL cable: real basic settings via KWP1281, measuring block
 //    060 or 098
 //  - ELM327: observe only, plus the adaptation attempt without a scan tool
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { LiveRow } from "../api";
 import { Gauge } from "../components/Gauge";
@@ -11,6 +11,7 @@ import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { throttleValues } from "../lib/throttleValues";
 import { throttleOnPhone, useBasicSettings } from "../state/kLine";
 import { useLiveValues } from "../state/liveView";
 import { noteCable } from "../state/problem";
@@ -49,6 +50,10 @@ export default function ThrottlePage() {
   const [angle, setAngle] = useState<number | null>(null);
   const [rpm, setRpm] = useState<number | null>(null);
 
+  // The block that was asked for; null after a stop, when a last answer may
+  // still be on its way.
+  const asked = useRef<number | null>(null);
+
   // updateAvailability() after the OBD connection changed.
   useEffect(() => {
     if (!kklConnected) setMessage((m) => (m.error ? m : { text: needsCable(), error: false }));
@@ -58,6 +63,10 @@ export default function ThrottlePage() {
 
   useBackendEvent("kkl_connected", ({ connected, identification: id }) => {
     setKklConnected(connected);
+    asked.current = null;
+    // What the closed cable read is not what the car does now.
+    setAngle(null);
+    setRpm(null);
     if (!connected) setRunning("");
     setIdentification(id);
     setProtocol("");
@@ -76,13 +85,12 @@ export default function ThrottlePage() {
   });
 
   useBackendEvent("basic_setting_values", ({ values: rows, watch }) => {
+    if (asked.current === null) return;
     setRunning(watch ? "watch" : "basic");
     setValues(rows);
-    for (const v of rows) {
-      if (v.unit === "1/min") setRpm(v.value);
-      // The core may name the angle unit in either language.
-      if (v.unit === "%" || v.unit === "Grad" || v.unit === "deg" || v.unit === "°") setAngle(v.value);
-    }
+    const seen = throttleValues(asked.current, rows);
+    setAngle(seen.angle);
+    if (seen.rpm !== null) setRpm(seen.rpm);
   });
 
   // As long as only EOBD is connected, the throttle can at least be observed.
@@ -107,6 +115,7 @@ export default function ThrottlePage() {
 
   const stop = () => {
     void call("stop_basic_setting");
+    asked.current = null;
     setRunning("");
   };
 
@@ -126,7 +135,18 @@ export default function ThrottlePage() {
       danger: true,
       icon: "alert",
     });
-    if (ok) void call("start_basic_setting", { group });
+    if (!ok) return;
+    asked.current = group;
+    void call("start_basic_setting", { group });
+  };
+
+  const watchOrStop = () => {
+    if (running === "watch") {
+      stop();
+      return;
+    }
+    asked.current = watched;
+    void call("watch_measuring_group", { group: watched });
   };
 
   const shownIdentification = protocol ? `${protocol}\n${identification}` : identification;
@@ -202,7 +222,7 @@ export default function ThrottlePage() {
               <Button
                 icon={running === "watch" ? "stop" : "search"}
                 disabled={!kklConnected || running === "basic"}
-                onClick={() => (running === "watch" ? stop() : void call("watch_measuring_group", { group: watched }))}
+                onClick={watchOrStop}
               >
                 {running === "watch" ? tr("Anhalten") : tr("Ansehen")}
               </Button>

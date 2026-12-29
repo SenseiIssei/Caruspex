@@ -31,13 +31,16 @@ opened again from the settings and from the Connect page.
 | CAN interface with Wi-Fi | Join its network, choose **CAN interface over Wi-Fi** and check the address. Most use `192.168.4.1:23`. |
 | KKL cable | Has its own pages in Pro mode, see [Older VW and BMW cars](Older-VW-and-BMW-cars.md). |
 
+If Caruspex does not know the name of a Bluetooth device, it asks whether this is your OBD adapter. Say yes only if it is the one in
+the socket. Lamps and printers from nearby can stand in the list too.
+
 ## What happens after connecting
 
 Caruspex reads the VIN and tells you which car it is. When several models fit, it asks. The car gets its entry in the
 [garage](Garage-and-backup.md), also [without a VIN](Garage-and-backup.md#cars-without-a-vin), and Caruspex remembers adapter, port and protocol, so the next time is faster.
 
 Then press **Read everything** on the start page. It reads the car, its faults and every control unit in turn. It only
-reads and changes nothing. At the end you can make a test report, which leaves out the VIN and the number plate.
+reads and changes nothing. If a step gets no answer, it goes on with the next one after a while. At the end you can make a test report, which leaves out the VIN and the number plate.
 
 ## Good next steps
 

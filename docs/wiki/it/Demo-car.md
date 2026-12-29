@@ -1,4 +1,4 @@
-<!-- en: 78ec6ef8 -->
+<!-- en: b8d2f80e -->
 # Auto demo
 
 L'auto demo è incorporata in Caruspex. È un adattatore simulato con dietro un'auto simulata, così ogni pagina si può provare
@@ -28,3 +28,53 @@ L'auto è inventata. I suoi errori e valori non dicono nulla su nessun modello r
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | stacca il cavo dopo quel tempo, per vedere com'è un collegamento perso |
 
 Allo stesso modo si può riprodurre una sessione vera, vedi [registrazioni](Reports-and-recordings.md#recordings).
+
+## Pacchetti veicolo
+
+Al posto dell'auto integrata, la demo può caricare un pacchetto veicolo. È un file JSON che descrive un'auto: protocollo,
+centraline, valori, VIN ed errori. È pensato per chi prova Caruspex o sviluppa a partire da esso.
+
+Nella pagina **Connetti** scegli l'auto dimostrativa, poi il pacchetto nell'elenco sottostante. Il campo **Seme** accetta un numero o `random`.
+Lo stesso seme ripete un'esecuzione.
+
+| Pacchetto integrato | Che cos'è |
+|---|---|
+| `j1850-pwm-no-vin` | J1850 PWM, senza VIN, livello del carburante solo dalla richiesta propria del costruttore |
+| `j1850-vpw` | J1850 VPW con VIN e livello del carburante |
+| `iso9141-no-vin` | ISO 9141-2, senza VIN, solo pochi valori |
+| `can29-two-units` | CAN a 29 bit, due centraline rispondono alla stessa richiesta |
+| `kwp-fast` | KWP2000 con inizializzazione rapida |
+| `multi-ecu-legacy` | J1850 VPW, le risposte di due centraline si scontrano |
+| `refuel-and-disconnect` | si fa il pieno e il collegamento si interrompe, a un momento fisso |
+| `intermittent-faults` | errori e silenzi che arrivano a caso |
+
+### Avviare un pacchetto senza la pagina
+
+| Riga di comando | App | Che cosa fa |
+|---|---|---|
+| `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | carica un pacchetto integrato o un file |
+| `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | imposta il seme |
+| `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | ripara piccoli errori nel pacchetto e li elenca |
+
+### Un pacchetto dalla tua registrazione
+
+`caruspex_cli pack-from-recording <recording> -o <pack.json>` trasforma una [registrazione](Reports-and-recordings.md#recordings) in un
+pacchetto che risponde come l'auto registrata.
+
+- Il VIN, i numeri di serie, i codici officina e gli indirizzi vengono sostituiti con altri inventati. Con `--include-vin` restano.
+- Il riepilogo mostra ogni valore sostituito accanto all'originale. Tienilo per te.
+- Un file esistente viene sostituito solo con `--force`. La registrazione non viene mai modificata.
+
+### Scrivere un pacchetto
+
+- I **valori** possono essere fissi, seguire il viaggio integrato, oppure essere una rampa, una curva, dei gradini, una sequenza o rumore. Una `sequence` avanza
+  a ogni lettura; con `repeat` su false resta sull'ultimo valore.
+- Gli **eventi** arrivano a un momento fisso (`at_s`), dopo un certo numero di richieste (`at_request`) o a caso (`chance_per_request`,
+  `rate_per_minute`, limitati da `cooldown_s`, `max_times`, `after_s` e `before_s`). Interrompono il collegamento, zittiscono una
+  centralina o ne cambiano gli errori.
+- **Collisioni**: `collision` fa arrivare una risposta come `data_error`, `garbled` o `duplicate`.
+- **Dopo un'interruzione** causata da un evento, ricollegandosi prosegue la stessa esecuzione. Se ti scolleghi tu o scegli un altro
+  pacchetto o un altro seme, ricomincia da capo.
+- **Ripetere un'esecuzione**: gli eventi che vanno a tempo possono capitare su un'altra richiesta in un computer più lento.
+- **Limiti**: un file è al massimo di 1 MB. I campi sconosciuti, i valori che rimandano l'uno all'altro in cerchio e le catene di più di 16
+  valori vengono rifiutati. Ogni errore è indicato con la sua posizione, per esempio `signals.fuel.then[1].clamp`.

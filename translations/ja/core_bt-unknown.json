@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "OBD アダプターを認識できませんでした。近くにあるほかの Bluetooth 機器: %1。アダプターは車に差し込まれ、イグニッションはオンになっていますか?",
- "c-bt-unknown-2": "iPhone と iPad では、Caruspex に Bluetooth LE (ペアリング不要) または Wi-Fi 対応のアダプターが必要です。お使いのアダプターが設定の Bluetooth にしか表示されない場合は、クラシック Bluetooth を使っています。Apple がこれを許可するのは、アダプターのメーカーが登録したアプリだけです。そのため、たとえば TOPDON CarPal は TOPDON のアプリでしか使えません。",
+ "c-bt-unknown-2": "iPhone と iPad では、Caruspex に Bluetooth LE (ペアリング不要) または Wi-Fi 対応のアダプターが必要です。お使いのアダプターが設定の Bluetooth にしか表示されない場合は、クラシック Bluetooth を使っています。Apple がこれを許可するのは、アダプターのメーカーが登録したアプリだけです。そのため、たとえば TOPDON CarPal は TOPDON のアプリでしか使えません。OBDLink MX+ は、設定でペアリングしてあれば TestFlight 版で使えます。",
  "c-bt-unknown-3": "近くにあるほかの Bluetooth 機器: %1。Caruspex が OBD アダプターとして認識できるものはありません。"
 }

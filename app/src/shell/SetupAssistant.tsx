@@ -7,7 +7,7 @@ import { call, type VehicleGenerationInfo } from "../api";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
 import { AdapterArt, IgnitionArt, MotoSketch, SocketCloseup, SocketSketch, type AdapterKind } from "../components/SetupArt";
-import { Button, Note, cx } from "../components/ui";
+import { Button, Note, cx, useTypedNumber } from "../components/ui";
 import { t, translator } from "../i18n";
 import { ACCESS } from "../lib/access";
 import { isIos, isMobileApp } from "../lib/platform";
@@ -118,6 +118,8 @@ function SetupDialog() {
   const [found, setFound] = useState<VehicleGenerationInfo[]>([]);
   const [generation, setGeneration] = useState<VehicleGenerationInfo | null>(null);
   const [year, setYear] = useState(0);
+  const lastYear = generation && generation.yearTo > 0 ? generation.yearTo : currentYear();
+  const typedYear = useTypedNumber(year, setYear, generation?.yearFrom, lastYear);
   const [location, setLocation] = useState(0);
   const [locationText, setLocationText] = useState("");
   // The exact spot (data/obd_sockets.csv), whether a cover hides it, and
@@ -316,13 +318,9 @@ function SetupDialog() {
                   <input
                     type="number"
                     className="input num"
-                    value={year}
                     min={generation.yearFrom}
-                    max={generation.yearTo > 0 ? generation.yearTo : currentYear()}
-                    onChange={(e) => {
-                      const v = Number(e.target.value);
-                      if (e.target.value !== "" && Number.isFinite(v)) setYear(v);
-                    }}
+                    max={lastYear}
+                    {...typedYear}
                   />
                 </label>
               ) : null}

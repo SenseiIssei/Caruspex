@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Regeleenheden
 
 Een auto heeft veel kleine computers. Een eenvoudige uitlezer vraagt alleen de motor. De pagina **Alle regeleenheden**
@@ -18,7 +18,9 @@ volledige scan wordt in de [garage](Garage-and-backup.md) bewaard en met de vori
 ## Goed om te weten
 
 - **Een eenheid die niet antwoordt** is misschien gewoon niet ingebouwd, of ze slaapt.
-- **Een eenheid die weigert** wordt getoond als "niet uitleesbaar", nooit als "geen fouten".
+- **Een eenheid die weigert** wordt getoond als "niet uitleesbaar", nooit als "geen fouten". Het resultaat noemt de eenheden die niet konden worden uitgelezen.
+- **Als de verbinding wegvalt** tijdens een scan, worden de eenheden daarna getoond als "niet gevraagd", niet als "niet ingebouwd".
+- **Auto's zonder CAN** laten een ELM327 vaak alleen de motor bereiken. Motorfouten, live-waarden en readiness werken daar nog wel.
 - **Alarm**: bij een paar auto's kan het alarm afgaan als een bepaalde eenheid bevraagd wordt. Caruspex slaat die eenheid over
   en zegt dat ook. Ze wordt alleen bevraagd als je op **Toch bevragen** drukt.
 - **Extra netwerken**: met een passende OBDLink-adapter kun je ook de carrosserie-eenheden van Ford (MS-CAN) en General Motors

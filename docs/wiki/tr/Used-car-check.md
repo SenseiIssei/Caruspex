@@ -1,4 +1,4 @@
-<!-- en: a2473570 -->
+<!-- en: 87996bb3 -->
 # İkinci el araç kontrolü
 
 Satın almadan önceki araç görüşmesi için. Yanınıza bir dizüstü veya telefon ve bir adaptör alın, satıcıya sorun, takın ve
@@ -15,7 +15,7 @@ Satın almadan önceki araç görüşmesi için. Yanınıza bir dizüstü veya t
 | Bellek az önce mi silindi? | Son silmeden beri geçen mesafe ve süre ile hazır olma monitörleri. |
 | Bir sorun var mı? | Arıza kodları, kısa bir sağlık kontrolü ve 12 V beslemesi. |
 | En sık ne bozulur? | Yaşa veya kilometreye göre **Bu neslin tipik kusurları**, birçok model için, 2024 yılının İngiliz MOT muayenelerinden. |
-| Geri çağırma var mı? | Programa gömülü, Hollanda ve ABD'nin resmi listeleri. |
+| Geri çağırma var mı? | Programa gömülü, Hollanda ve ABD'nin resmi listeleri. Aracın kullanılmamasını veya dışarıda park edilmesini söyleyen geri çağırmalar en başta gelir. |
 | Akü ne durumda? | Elektrikli araçlarda, araç bildiriyorsa sağlık durumu. |
 
 Sonuç bir trafik ışığı, satıcıya sorulacak sorular ve yanınıza alabileceğiniz bir PDF'tir.

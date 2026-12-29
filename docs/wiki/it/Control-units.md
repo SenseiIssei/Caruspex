@@ -1,4 +1,4 @@
-<!-- en: 13771834 -->
+<!-- en: bedec38e -->
 # Centraline
 
 Un'auto ha molti piccoli computer. Un lettore semplice interroga solo il motore. La pagina **Tutte le centraline** (modalità
@@ -19,7 +19,9 @@ di più. Ogni scansione completa viene conservata nel [garage](Garage-and-backup
 ## Da sapere
 
 - **Una centralina che non risponde** può semplicemente non essere montata, oppure è in riposo.
-- **Una centralina che rifiuta** viene mostrata come "non leggibile", mai come "nessun errore".
+- **Una centralina che rifiuta** viene mostrata come "non leggibile", mai come "nessun errore". Il risultato elenca le centraline che non è stato possibile leggere.
+- **Quando il collegamento si interrompe** durante una scansione, le centraline successive vengono mostrate come "non interrogata", non come "non montata".
+- Nelle **auto senza CAN** un ELM327 spesso arriva solo al motore. Gli errori del motore, i valori in tempo reale e la prontezza lì funzionano comunque.
 - **Allarme**: poche auto possono far scattare l'allarme quando si interroga una certa centralina. Caruspex la lascia fuori e
   lo dice. Viene interrogata solo se premi **Interroga comunque**.
 - **Reti aggiuntive**: con un adattatore OBDLink adatto si possono interrogare anche le centraline di carrozzeria di Ford

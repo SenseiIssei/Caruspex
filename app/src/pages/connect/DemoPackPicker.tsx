@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Button, Select, TextInput } from "../../components/ui";
 import { language, translator } from "../../i18n";
 import { call } from "../../api";
+import { copyText } from "../../lib/clipboard";
 import { demoPackChoice } from "./demoPackChoice";
 
 const tr = translator("caruspex::ConnectPage");
@@ -48,7 +49,7 @@ export default function DemoPackPicker() {
       {pack !== "" && resolved ? (
         <Button
           onClick={() => {
-            void navigator.clipboard?.writeText(resolved);
+            void copyText(resolved);
           }}
         >
           {tr("Startwert")} {resolved}

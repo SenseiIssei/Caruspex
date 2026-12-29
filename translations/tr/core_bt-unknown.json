@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "OBD adaptörü tanınmadı. Yakındaki diğer Bluetooth cihazları: %1. Adaptör araca takılı ve kontak açık mı?",
- "c-bt-unknown-2": "iPhone ve iPad'de Caruspex, Bluetooth LE (eşleştirme gerekmez) veya Wi-Fi destekli bir adaptöre ihtiyaç duyar. Sizinki yalnızca ayarlarda Bluetooth altında görünüyorsa klasik Bluetooth kullanıyordur. Apple buna yalnızca adaptör üreticisinin kaydettirdiği uygulamalarda izin verir. Bu nedenle örneğin TOPDON CarPal yalnızca TOPDON'un kendi uygulamasıyla çalışır.",
+ "c-bt-unknown-2": "iPhone ve iPad'de Caruspex, Bluetooth LE (eşleştirme gerekmez) veya Wi-Fi destekli bir adaptöre ihtiyaç duyar. Sizinki yalnızca ayarlarda Bluetooth altında görünüyorsa klasik Bluetooth kullanıyordur. Apple buna yalnızca adaptör üreticisinin kaydettirdiği uygulamalarda izin verir. Bu nedenle örneğin TOPDON CarPal yalnızca TOPDON'un kendi uygulamasıyla çalışır. OBDLink MX+, ayarlarda eşleştirilmişse TestFlight sürümüyle çalışır.",
  "c-bt-unknown-3": "Yakındaki diğer Bluetooth cihazları: %1. Caruspex hiçbirini OBD adaptörü olarak tanımıyor."
 }

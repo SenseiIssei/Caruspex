@@ -51,6 +51,15 @@ describe("the urgency of a fault", () => {
     expect(report.items).toHaveLength(1);
   });
 
+  it("does not call an unread fault memory an empty one", () => {
+    const input = {
+      brand: "", faults: [], milOn: null, readiness: [], findings: [],
+      live: [{ pid: 0x05, value: 90 }], ...NO_OBSERVATIONS,
+    };
+    expect(whatToDo({ ...input, faultsRead: false }).nothingRead).toBe(true);
+    expect(whatToDo({ ...input, faultsRead: true }).headline).not.toBe(whatToDo({ ...input, faultsRead: false }).headline);
+  });
+
   it("puts a confirmed misfire and one seen once on the same step", () => {
     const { severity } = lookupDtc("P0300");
     expect(faultUrgency(severity, KINDS[0]!)).toBe(1);

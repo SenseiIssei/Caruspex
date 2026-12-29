@@ -12,12 +12,13 @@ import { PageActiveContext } from "../lib/hooks";
 import { emitApp, onApp, useStore } from "../lib/store";
 import { ReportPreview } from "../report/ReportPreview";
 import { setFontScale, setHighContrast } from "../lib/access";
-import { isIos, isMobileApp, usePhoneLayout } from "../lib/platform";
+import { isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
 import { reportAction, reportProblem, startProblems } from "../state/problem";
 import { startSteps } from "../state/steps";
 import { startAi } from "../state/aiAlong";
 import { openSetup, setupStore } from "../state/setup";
+import { askStore } from "../state/fromStore";
 import { SetupAssistant } from "./SetupAssistant";
 import { tellDamagedSettings } from "./settingsNotice";
 import { LogDrawer } from "./LogDrawer";
@@ -222,14 +223,15 @@ export function App({ startPage }: { startPage: string | null }) {
       // Asked once, on every installation, also after an update from a
       // version without the question: nothing goes to GitHub before a yes.
       // Runs from the command line (a page, the demo car) are not asked, and
-      // on iOS the App Store brings the updates.
+      // nobody whose updates come from a store.
+      const store = await askStore();
       const automated = startPage !== null || new URLSearchParams(location.search).has("demo");
       // Not on the first start either: there the assistant leads to the
       // adapter, and the question would lie over the search for it. Until it
       // is answered at the next start, nothing is looked up.
       const firstStart = setupStore.get().open;
       if (!automated && !cancelled) await tellDamagedSettings();
-      if (!settings.updateChoiceMade && !automated && !isIos && !cancelled && !firstStart) {
+      if (!settings.updateChoiceMade && !automated && !store && !cancelled && !firstStart) {
         const yes = await confirm({
           title: tu("Nach Updates suchen?"),
           text: tu(

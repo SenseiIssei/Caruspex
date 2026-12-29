@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Ustawienia
 
 Wszystko działa od razu, oprócz języka i wyglądu, które zmieniają się przy następnym uruchomieniu.
@@ -44,7 +44,7 @@ to wyłączone, dopóki tego nie włączysz. Co to oznacza, opisuje strona [Prog
 
 ## Twoje dane
 
-- **Dziennik**: dziennik można też zapisywać do pliku. Może on zawierać VIN.
+- **Dziennik**: dziennik można też zapisywać do pliku. W odróżnieniu od okna plik niczego nie ukrywa i może zawierać pełny VIN.
 - **Otwórz miejsce przechowywania** pokazuje folder ze wszystkim, co zapisał Caruspex.
 - **Usuń wszystkie dane** usuwa garaż, ustawienia i raporty na tym urządzeniu. Tego nie da się cofnąć. W aucie nic się nie
   zmienia. Pliki zapisane przez ciebie zostają.

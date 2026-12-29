@@ -1,4 +1,4 @@
-<!-- en: 2f2fc4c8 -->
+<!-- en: 1cc38af7 -->
 # Valeurs en direct
 
 ## La page
@@ -13,6 +13,18 @@
 - **Enregistrer les dernières minutes** conserve après coup jusqu'à dix minutes, même si aucun enregistrement n'était en cours.
 - **Enregistrer l'enregistrement** sauvegarde les valeurs, **Enregistrer la liste** sauvegarde quelles valeurs la voiture propose.
 - Moins de valeurs à la fois, c'est des valeurs plus rapides. Les voitures sur ligne K sont lentes par conception.
+
+## Toutes les valeurs
+
+**Toutes les valeurs** montre tout ce que votre voiture fournit, avec nom, chiffre et unité, en plein écran. Le bouton se trouve sur la page d'accueil,
+en mode débutant aussi. Vous n'avez rien à choisir au préalable.
+
+- Seules les valeurs affichées à l'écran sont demandées. Quand vous faites défiler, la demande avance avec vous.
+- Une valeur que la voiture ne donne pas trois fois de suite disparaît. La dernière ligne indique combien sont masquées, et **Demander à nouveau**
+  les fait revenir.
+
+Certaines voitures plus anciennes disent ne pas avoir de valeurs et en envoient quand même quelques-unes. Caruspex demande alors lui-même les valeurs habituelles. Cette méthode
+n'a pas encore été essayée sur une vraie voiture.
 
 ## Valeurs du constructeur
 
@@ -44,7 +56,7 @@ De grandes valeurs à lire d'un coup d'œil. Il peut surveiller l'apparition de 
 |---|---|
 | Ordinateur de bord | distance, consommation, coût et style de conduite ; le trajet est conservé dans le garage |
 | Puissance | temps de 0 à 100 km/h, de 80 à 120 km/h, de 0 à 60 mph, au quart de mile et freinage, sur routes fermées uniquement |
-| Comparer des trajets | affiche un trajet enregistré avec ses valeurs les plus basses et les plus hautes, ou en superpose deux, par exemple avant et après une réparation |
+| Comparer des trajets | affiche un trajet enregistré avec ses valeurs les plus basses et les plus hautes, ou en superpose deux, par exemple avant et après une réparation. Dans un trajet seul, vous pouvez nommer un instant avec **Marquer le point**, y revenir et enregistrer les valeurs qui l'entourent dans un fichier |
 | Statistiques | minimum, moyenne et maximum de la mesure en cours |
 
 La consommation que la voiture n'indique pas elle-même est calculée à partir de la masse d'air et n'est qu'une estimation.

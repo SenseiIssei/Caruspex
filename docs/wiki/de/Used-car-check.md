@@ -1,4 +1,4 @@
-<!-- en: a2473570 -->
+<!-- en: 87996bb3 -->
 # Gebrauchtwagen-Check
 
 Für die Besichtigung vor dem Kauf. Nimm einen Laptop oder ein Handy und einen Adapter mit, frag den Verkäufer, steck ein und
@@ -15,7 +15,7 @@ Für die Besichtigung vor dem Kauf. Nimm einen Laptop oder ein Handy und einen A
 | Wurde der Speicher gerade erst gelöscht? | Strecke und Zeit seit dem letzten Löschen und die Bereitschaftstests. |
 | Stimmt etwas nicht? | Fehlercodes, ein kurzer Gesundheitscheck und die 12-V-Versorgung. |
 | Was geht oft kaputt? | **Typische Mängel dieser Baureihe** nach Alter oder Laufleistung, für viele Modelle, aus den britischen MOT-Prüfungen von 2024. |
-| Gibt es einen Rückruf? | Die amtlichen Listen der Niederlande und der USA, im Programm eingebaut. |
+| Gibt es einen Rückruf? | Die amtlichen Listen der Niederlande und der USA, im Programm eingebaut. Rückrufe, bei denen man nicht fahren oder das Auto draußen abstellen soll, stehen zuerst. |
 | Wie gut ist der Akku? | Bei Elektroautos der Gesundheitszustand, wo das Auto ihn meldet. |
 
 Das Ergebnis ist eine Ampel, Fragen an den Verkäufer und ein PDF zum Mitnehmen.

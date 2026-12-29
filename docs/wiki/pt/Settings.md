@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Configurações
 
 Tudo vale na hora, menos o idioma e a aparência, que mudam na próxima vez que o programa iniciar.
@@ -44,7 +44,7 @@ desligado até você ligar. O que isso significa está em [Programas de IA](AI-p
 
 ## Seus dados
 
-- **Registro**: o log também pode ser gravado em um arquivo. Ele pode conter o VIN.
+- **Registro**: o log também pode ser gravado em um arquivo. Ao contrário da janela, o arquivo não esconde nada e pode conter o VIN completo.
 - **Abrir local de armazenamento** mostra a pasta com tudo o que o Caruspex guardou.
 - **Apagar todos os dados** apaga a garagem, as configurações e os relatórios neste aparelho. Não pode ser desfeito. Nada muda no
   carro. Arquivos que você mesmo salvou continuam.

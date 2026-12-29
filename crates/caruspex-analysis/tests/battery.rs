@@ -196,3 +196,63 @@ fn overall_verdict_and_missing_steps() {
         assert!(!s.instruction.en.contains('\u{2014}'));
     }
 }
+
+/// A truck has two batteries in a row: 28 V is how it charges, and 24.2 V is
+/// nearly empty. Judged as 12 V the first was dangerous and the second full.
+#[test]
+fn a_24_volt_system_is_judged_per_battery() {
+    let healthy = evaluate_battery(&BatteryInput {
+        resting_volts: Some(25.4),
+        cranking: [25.2, 21.6, 22.4]
+            .iter()
+            .enumerate()
+            .map(|(i, &volts)| VoltageSample {
+                t: i as f64 * 0.1,
+                volts,
+            })
+            .collect(),
+        idle_volts: Some(28.2),
+        loaded_volts: Some(27.9),
+        ..BatteryInput::default()
+    });
+    assert_eq!(healthy.overall, Level::Good, "{healthy:#?}");
+    assert!(healthy.missing_steps.is_empty());
+    assert!(healthy.summary.en.contains("24 V"), "{:?}", healthy.summary);
+
+    let twelve = |resting| {
+        evaluate_battery(&BatteryInput {
+            resting_volts: Some(resting),
+            ..BatteryInput::default()
+        })
+    };
+    let flat = twelve(23.6);
+    assert!(flat.overall >= Level::Warning, "{flat:#?}");
+    assert_eq!(
+        flat.state_of_charge_percent,
+        twelve(11.8).state_of_charge_percent
+    );
+    assert!(!twelve(12.6).summary.en.contains("24 V"));
+}
+
+#[test]
+fn battery_result_localizes_numbers_and_joined_sentences() {
+    use caruspex_i18n::{Language, with_language};
+
+    with_language(Language::Spanish, || {
+        let input = BatteryInput {
+            resting_volts: Some(12.65),
+            ..Default::default()
+        };
+        let report = evaluate_battery(&input);
+        let resting = step(&report, "resting").unwrap();
+        assert_eq!(resting.title.text(), "Batería totalmente cargada");
+        assert!(
+            resting
+                .explanation
+                .text()
+                .contains("Tensión en reposo: 12,65 V.")
+        );
+        assert!(resting.explanation.text().contains("100 % de carga."));
+        assert!(report.summary.text().contains("Faltan 3 de los 4 pasos."));
+    });
+}

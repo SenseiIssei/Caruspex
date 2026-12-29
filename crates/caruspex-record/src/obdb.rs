@@ -570,7 +570,7 @@ fn build_value(
     // A pack without any recorded answer says so as a whole.
     if pack.recorded && car.commands[command].untested & (1 << pack.segment) != 0 {
         name.push_str(" (");
-        name.push_str(l("unbestätigt", "unconfirmed"));
+        name.push_str(unconfirmed());
         name.push(')');
     }
     CustomPid {
@@ -607,6 +607,20 @@ fn build_value(
             from_above: decimal(8),
         },
     }
+}
+
+fn unconfirmed() -> &'static str {
+    l("unbestätigt", "unconfirmed")
+}
+
+/// The full name of an OBDb value as it is in English. Only what is added to
+/// it is translated; None for a name without that.
+pub(crate) fn obdb_english_name(pid: &CustomPid) -> Option<String> {
+    if !(OBDB_KEY_BASE..USER_KEY_BASE).contains(&pid.key) {
+        return None;
+    }
+    let name = pid.name.strip_suffix(')')?.strip_suffix(unconfirmed())?;
+    Some(format!("{name}unconfirmed)"))
 }
 
 /// Builds the values of one pack.

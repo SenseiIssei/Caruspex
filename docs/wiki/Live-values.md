@@ -14,6 +14,18 @@ see what your car offers.
 - **Save recording** saves the values, **Save value list** saves which values the car offers.
 - Fewer values at once means faster values. Cars on the K-line are slow by design.
 
+## All values
+
+**All values** shows everything your car delivers, with name, number and unit, in full screen. The button is on the start page,
+in beginner mode too. You do not have to pick anything first.
+
+- Only the values on the screen are asked for. When you scroll, it moves on with you.
+- A value the car does not give three times in a row disappears. The last line says how many are hidden, and **Ask again**
+  brings them back.
+
+Some older cars say that they have no values and still send a few. Caruspex then asks for the usual ones itself. This way has
+not been tried on a real car yet.
+
 ## Values of the maker
 
 Besides the standard values there are packs for single makes and models, for example oil temperature, tyre pressure or
@@ -51,7 +63,7 @@ device. The windscreen display mirrors the picture, for a phone lying on the das
 |---|---|
 | Trip computer | distance, consumption, cost and driving style; the trip is kept in the garage |
 | Power | times for 0 to 100 km/h, 80 to 120 km/h, 0 to 60 mph, the quarter mile and braking, on closed roads only |
-| Compare drives | shows a saved drive with its lowest and highest values, or lays two over each other, for example before and after a repair |
+| Compare drives | shows a saved drive with its lowest and highest values, or lays two over each other, for example before and after a repair. In a single drive you can give a moment a name with **Mark point**, jump back to it and save the values around it as a file |
 | Statistics | minimum, average and maximum of the running measurement |
 
 Consumption that the car does not report itself is calculated from the air mass and is only an estimate.

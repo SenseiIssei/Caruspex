@@ -132,7 +132,7 @@ export default function GaragePage() {
   const meta: string[] = [];
   if (car) {
     if (car.description) meta.push(car.description);
-    meta.push(car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
+    meta.push(car.vin && car.vinUnit ? tr("VIN %1, gelesen aus: %2", car.vin, car.vinUnit) : car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
     if (cannotConfirmAutomatically(car)) meta.push(tr("wird nicht von selbst erkannt"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
   }
@@ -162,7 +162,7 @@ export default function GaragePage() {
             <Button icon="car" onClick={() => setAdding(true)}>
               {tr("Auto anlegen")}
             </Button>
-            <Button variant="ghost" icon="download" onClick={() => void exportGarage()}>
+            <Button variant="ghost" icon="download" disabled={locked} onClick={() => void exportGarage()}>
               {tr("Garage sichern")}
             </Button>
             <Button variant="ghost" icon="refresh" onClick={() => void importFile()}>
@@ -296,7 +296,7 @@ export default function GaragePage() {
             {tab === 1 ? <ServicesTab car={car} odometer={odometer} /> : null}
             {tab === 2 ? <TripsTab car={car} /> : null}
             {tab === 3 ? <FuelTab car={car} odometer={odometer} /> : null}
-            {tab === 4 ? <NoteTab car={car} /> : null}
+            {tab === 4 ? <NoteTab key={selectedKey} car={car} /> : null}
             {tab === 5 ? <ScansTab key={selectedKey} car={car} /> : null}
             {tab === 6 ? <LimitsTab car={car} /> : null}
           </Card>

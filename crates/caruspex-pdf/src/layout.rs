@@ -359,9 +359,11 @@ impl Flow {
                 .map(|(lines, &from)| lines_height(&lines[from..]))
                 .fold(0.0, f32::max)
                 + 2.0 * PAD_Y;
-            let fresh_room = self.page_room() - header_h;
+            // Right below the header of a fresh page there is no more room to
+            // be had: a row that misses it by a rounding error would
+            // otherwise ask for new pages for ever.
             let top_of_table = self.y <= self.margins.top + header_h + 0.01;
-            if rest > self.remaining() && (rest <= fresh_room || !top_of_table) {
+            if rest > self.remaining() && !top_of_table {
                 self.new_page();
                 self.draw_header(table, columns);
                 continue;
@@ -584,5 +586,43 @@ mod tests {
             .map(|p| p.content().matches("Lorem").count())
             .sum();
         assert_eq!(words, 400);
+    }
+
+    /// A row as tall as a fresh page: by the rounding of the position below
+    /// the header it may be a hair taller than what is left there. That gave
+    /// one empty page after the other without end.
+    #[test]
+    fn a_row_that_misses_a_page_by_a_rounding_error_ends() {
+        let mut found = 0;
+        for step in 0..600u16 {
+            let mut t = table(1, 1);
+            t.header_style.size = 8.0 + f32::from(step) * 0.01;
+            let header_h = Flow::header_height(&t);
+            let mut flow = Flow::new(Document::new("t"), A4_WIDTH, A4_HEIGHT, MARGINS);
+            let fresh = flow.page_room() - header_h;
+            flow.y += header_h;
+            let left = flow.remaining();
+            // A letter just as tall as that gap, if there is one.
+            let near = (fresh - 2.0 * PAD_Y) / 1.3;
+            let Some(size) = (-8i32..8)
+                .map(|n| f32::from_bits(near.to_bits().wrapping_add_signed(n)))
+                .find(|&s| {
+                    let row = Style { size: s, ..BODY }.line_height() + 2.0 * PAD_Y;
+                    row > left && row <= fresh
+                })
+            else {
+                continue;
+            };
+            found += 1;
+            t.rows = vec![vec![
+                Cell::new(Style { size, ..BODY }, "i"),
+                Cell::new(BODY, "b"),
+            ]];
+            let mut flow = Flow::new(Document::new("t"), A4_WIDTH, A4_HEIGHT, MARGINS);
+            flow.space(100.0);
+            flow.table(&t);
+            assert_eq!(flow.page_count(), 2);
+        }
+        assert!(found > 0, "no such row found, the test says nothing");
     }
 }

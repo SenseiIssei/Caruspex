@@ -16,6 +16,8 @@
   const $ = (id) => document.getElementById(id);
   const params = new URLSearchParams(location.search);
   const LOG_LINES = 200; // the log keeps the last lines only
+  // For the whole texts of the core. Each port has its own: it reads in
+  // pieces, and half a character left from one must not end up in another.
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
 
@@ -151,9 +153,9 @@
 
   // Collects what the adapter sends until its prompt '>' arrives.
   class PromptReader {
-    constructor() { this.text = ""; this.waiter = null; }
-    push(chunk) {
-      this.text += chunk;
+    constructor() { this.text = ""; this.waiter = null; this.decoder = new TextDecoder(); }
+    push(bytes) {
+      this.text += this.decoder.decode(bytes, { stream: true });
       if (this.waiter && this.text.includes(">")) this.waiter();
     }
     take(timeout) {
@@ -186,7 +188,7 @@
           for (;;) {
             const { value, done } = await this.reader.read();
             if (done) break;
-            this.prompt.push(decoder.decode(value, { stream: true }));
+            this.prompt.push(value);
           }
         } catch (e) {
           // a framing error at the wrong baud rate; keep reading
@@ -230,11 +232,12 @@
         try { service = await server.getPrimaryService(svc); } catch (e) { continue; }
         this.rx = await service.getCharacteristic(notify);
         this.tx = await service.getCharacteristic(write);
-        this.onValue = (e) => this.prompt.push(decoder.decode(e.target.value));
+        this.onValue = (e) => this.prompt.push(e.target.value);
         this.rx.addEventListener("characteristicvaluechanged", this.onValue);
         await this.rx.startNotifications();
         return;
       }
+      this.device.gatt.disconnect();
       throw new Error("no known OBD service");
     }
     async send(cmd, timeout) {
@@ -318,7 +321,18 @@
 
   const KINDS = ["L:stored", "L:intermittent", "L:permanent"];
 
+  // Counts the lists: the meanings load one after the other, and an older list
+  // must not go on writing below a newer one, or after disconnecting.
+  let listTurn = 0;
+
+  function dropFaults() {
+    listTurn++;
+    lastFaults = [];
+    $("faults").textContent = "";
+  }
+
   async function showFaults(faults) {
+    const turn = ++listTurn;
     lastFaults = faults;
     const list = $("faults");
     list.textContent = "";
@@ -338,6 +352,7 @@
       li.append(head, meta);
       list.appendChild(li);
       const m = await meaning(f.code).catch(() => null);
+      if (turn !== listTurn) return;
       if (!m) {
         what.textContent = t("not_found");
         continue;
@@ -379,8 +394,7 @@
   async function connect(make) {
     if (busy) return;
     setBusy(true);
-    $("faults").textContent = "";
-    lastFaults = [];
+    dropFaults();
     status(t("connecting"));
     try {
       const candidates = await make();
@@ -407,9 +421,8 @@
       await read(true);
     } catch (e) {
       // The person closed the chooser, or the port went away.
+      await disconnect();
       if (e && e.name !== "NotFoundError") status(String(e.message || e));
-      else status("");
-      if (link) { try { await link.close(); } catch (x) { /* gone */ } link = null; }
     } finally {
       setBusy(false);
     }
@@ -423,6 +436,9 @@
       const r = await run(1);
       if (r.error) status(errorText(r.error));
       else showResult(r);
+    } catch (e) {
+      if (inside) throw e;
+      await lost();
     } finally {
       if (!inside) setBusy(false);
     }
@@ -436,20 +452,27 @@
       if (r.error) { status(errorText(r.error)); return; }
       showResult(r);
       status(r.cleared ? t("cleared") : t("clear_failed"));
+    } catch (e) {
+      await lost();
     } finally {
       setBusy(false);
     }
   }
 
+  // The adapter was pulled out or is out of reach.
+  async function lost() {
+    await disconnect();
+    status(t("no_adapter"));
+  }
+
   async function disconnect() {
-    if (link) await link.close();
+    if (link) try { await link.close(); } catch (e) { /* already gone */ }
     link = null;
     $("connect-actions").hidden = false;
     $("car-actions").hidden = true;
     $("lamp").hidden = true;
     $("link-info").hidden = true;
-    $("faults").textContent = "";
-    lastFaults = [];
+    dropFaults();
     status("");
   }
 

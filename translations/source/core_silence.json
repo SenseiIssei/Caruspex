@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-silence-1",
+  "de": "Dieses Steuergerät schweigt nach jeder Standardabfrage einige Sekunden: Bitte nur Herstellerwerte auswählen, dann kommt der Wert.",
+  "en": "This control unit stays silent for some seconds after every standard request: please choose manufacturer values only, then the value comes."
+ },
+ {
+  "id": "c-silence-2",
+  "de": "Neben Standardwerten antwortet dieses Steuergerät nicht: Bitte einmal nur Herstellerwerte auswählen, manche schweigen nach jeder Standardabfrage.",
+  "en": "This control unit does not answer beside standard values: please try manufacturer values only, some stay silent after every standard request."
+ }
+]

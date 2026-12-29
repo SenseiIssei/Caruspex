@@ -145,6 +145,18 @@ describe("a backup of the garage", () => {
     expect(importGarage(backup)).toBe(1);
     expect(garageStore.get().cars).toHaveLength(1);
   });
+
+  it("keeps the monitors of a fingerprint by names that no language changes", () => {
+    const car = {
+      id: "van", vin: "", name: "Van", description: "", bodyStyle: 0, note: "",
+      firstSeen: "2026-12-24T10:00:00", lastSeen: "2026-12-24T10:00:00",
+      checks: [], trips: [], fuel: [], services: [],
+      fingerprint: { protocol: "1", supportedMonitors: ["Verbrennungsaussetzer", "Abgasrückführung", "Misfire"] },
+    };
+    garageStore.set({ cars: [], loaded: true });
+    importGarage(JSON.stringify({ version: 2, cars: [car] }));
+    expect(garageStore.get().cars[0]!.fingerprint!.supportedMonitors).toEqual(["EGR system", "Misfire"]);
+  });
 });
 
 describe("garage operations keyed by stable id", () => {
@@ -524,5 +536,31 @@ describe("the VIN of something shared", () => {
     for (const vin of short) setManualVin(id, vin);
     expect(findCar(id)?.vin).toBe(whole);
     expect(findCar(createManualCar("Polo", "", undefined, undefined, short[0]))?.vin).toBe("");
+  });
+});
+
+describe("a backup loaded into a car that is there already", () => {
+  const plan = (id: string, lastKm: number) => ({ id, title: "Ölwechsel", intervalKm: 15000, intervalMonths: 12, lastDate: lastKm > 0 ? "2026-05-01" : "", lastKm });
+  const load = (more: object) => importGarage(JSON.stringify({ cars: [{ vin: "WVWZZZ1KZ6W000001", ...more }] }));
+
+  it("fills in the name and the note, but never writes over them", () => {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    load({});
+    load({ name: "Golf", note: "belt at 180000" });
+    expect(garageStore.get().cars).toHaveLength(1);
+    expect(garageStore.get().cars[0]).toMatchObject({ name: "Golf", note: "belt at 180000" });
+    load({ name: "Other", note: "other" });
+    expect(garageStore.get().cars[0]).toMatchObject({ name: "Golf", note: "belt at 180000" });
+  });
+
+  it("knows a service again by its title", () => {
+    garageStore.set({ cars: [], loaded: true, locked: false });
+    load({ services: [plan("a", -1)] });
+    load({ services: [plan("b", 120000)] });
+    const services = garageStore.get().cars[0]!.services;
+    expect(services).toHaveLength(1);
+    expect(services[0]).toMatchObject({ id: "a", lastKm: 120000, lastDate: "2026-05-01" });
+    load({ services: [plan("c", 90000)] });
+    expect(garageStore.get().cars[0]!.services[0]!.lastKm).toBe(120000);
   });
 });

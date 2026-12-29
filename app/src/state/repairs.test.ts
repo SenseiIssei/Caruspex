@@ -131,3 +131,10 @@ describe("what a fault was in the end", () => {
     expect(findCar(VIN)!.repairs).toBeUndefined();
   });
 });
+
+it("nothing is said about a repair while the fault memory is unread", () => {
+  noteCleared(VIN, [fault("P0420")], day(1));
+  const done = check({ distanceKm: 500, warmUps: 20 });
+  expect(repairRows(cleared(), [], done)).toHaveLength(1);
+  expect(repairRows(cleared(), null, done)).toEqual([]);
+});

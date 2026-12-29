@@ -493,6 +493,54 @@ fn score_and_traffic_light() {
     }
 }
 
+/// The core names the kind of a fault in the active language.
+#[test]
+fn a_pending_or_permanent_fault_is_one_in_every_language() {
+    use caruspex_i18n::{Language, l, with_language};
+    for language in [
+        Language::German,
+        Language::English,
+        Language::Turkish,
+        Language::Russian,
+        Language::Chinese,
+    ] {
+        with_language(language, || {
+            let fault = |code: &str, kind: &str| Fault {
+                code: code.to_string(),
+                kind: kind.to_string(),
+                text: String::new(),
+                throttle_related: false,
+            };
+            let input = HealthInput {
+                faults_read: true,
+                faults: vec![
+                    fault("P0301", l("gespeichert", "stored")),
+                    fault("P0442", l("sporadisch", "intermittent")),
+                    fault("P0420", l("dauerhaft", "permanent")),
+                ],
+                ..Default::default()
+            };
+            let r = run_health_check(&input);
+            let said = |id: &str| r.find(id).unwrap().explanation.en.clone();
+            assert_eq!(said("fault:P0301"), "This fault is stored.");
+            assert!(said("fault:P0442").contains("only pending"), "{language:?}");
+            assert!(said("fault:P0420").contains("permanent"), "{language:?}");
+        });
+    }
+}
+
+/// "0 of 0 self-tests are complete" is no good news for the emissions test.
+#[test]
+fn a_car_without_self_tests_is_not_ready_for_the_emissions_test() {
+    let input = HealthInput {
+        readiness_read: true,
+        ..Default::default()
+    };
+    let r = run_health_check(&input);
+    assert!(r.find("readiness").is_none());
+    assert!(is_skipped(&r, "readiness"));
+}
+
 #[test]
 fn no_em_dashes_in_health_check_texts() {
     let mut input = HealthInput {
@@ -601,4 +649,34 @@ fn a_fault_can_bring_its_own_advice() {
     input.fault_level = None;
     input.fault_advice = None;
     assert_eq!(run_health_check(&input).score, score);
+}
+
+#[test]
+fn health_report_localizes_successful_and_skipped_checks() {
+    use caruspex_i18n::{Language, with_language};
+
+    with_language(Language::Spanish, || {
+        let mut input = HealthInput::default();
+        warm_closed_loop(&mut input, 0.0, 30.0, 800.0);
+        trims(&mut input, 0.0, 30.0, 3.0, 1.0);
+        let report = run_health_check(&input);
+        let finding = report.find("fuel_trim_bank1").unwrap();
+        assert_eq!(finding.level, Level::Good);
+        assert!(
+            finding
+                .title
+                .text()
+                .contains("Regulación de la mezcla correcta")
+        );
+        assert!(finding.explanation.text().contains("+4,0 %"));
+        let skipped = report
+            .not_checked
+            .iter()
+            .find(|check| check.id == "charging")
+            .unwrap();
+        assert_eq!(
+            skipped.reason.text(),
+            "No se pudo leer la tensión (PID 42)."
+        );
+    });
 }

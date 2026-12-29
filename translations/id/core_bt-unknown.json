@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "Tidak ada adaptor OBD yang dikenali. Perangkat Bluetooth lain di sekitar: %1. Apakah adaptor terpasang di mobil dan kunci kontak menyala?",
- "c-bt-unknown-2": "Di iPhone dan iPad, Caruspex memerlukan adaptor dengan Bluetooth LE (tanpa pemasangan) atau Wi-Fi. Jika adaptor Anda hanya muncul di pengaturan pada bagian Bluetooth, adaptor itu memakai Bluetooth klasik. Apple hanya mengizinkannya untuk aplikasi yang didaftarkan oleh pembuat adaptor. Karena itu TOPDON CarPal, misalnya, hanya berfungsi dengan aplikasi TOPDON sendiri.",
+ "c-bt-unknown-2": "Di iPhone dan iPad, Caruspex memerlukan adaptor dengan Bluetooth LE (tanpa pemasangan) atau Wi-Fi. Jika adaptor Anda hanya muncul di pengaturan pada bagian Bluetooth, adaptor itu memakai Bluetooth klasik. Apple hanya mengizinkannya untuk aplikasi yang didaftarkan oleh pembuat adaptor. Karena itu TOPDON CarPal, misalnya, hanya berfungsi dengan aplikasi TOPDON sendiri. OBDLink MX+ berfungsi dengan versi dari TestFlight jika sudah dipasangkan di pengaturan.",
  "c-bt-unknown-3": "Perangkat Bluetooth lain di sekitar: %1. Tidak satu pun dikenal Caruspex sebagai adaptor OBD."
 }

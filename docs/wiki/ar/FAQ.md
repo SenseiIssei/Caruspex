@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # الأسئلة الشائعة
 
 ### هل Caruspex مدفوع؟
@@ -7,7 +7,7 @@
 
 ### أي محوّل أشتري؟
 
-لمعظم الناس: ELM327 عبر USB بشريحة FTDI أو CH340، أو OBDLink. أما لـ iPhone فيجب أن يكون Bluetooth LE أو واي فاي. انظر
+لمعظم الناس: ELM327 عبر USB بشريحة FTDI أو CH340، أو OBDLink. أما لـ iPhone فيجب أن يكون Bluetooth LE أو واي فاي أو OBDLink MX+. انظر
 [اختيار المحوّل](Choosing-an-adapter.md).
 
 ### هل يعمل مع سيارتي؟

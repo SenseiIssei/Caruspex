@@ -1,5 +1,5 @@
 {
  "c-bt-unknown-1": "Nessun adattatore OBD riconosciuto. Altri dispositivi Bluetooth nelle vicinanze: %1. L'adattatore è inserito nell'auto e il quadro è acceso?",
- "c-bt-unknown-2": "Su iPhone e iPad Caruspex ha bisogno di un adattatore con Bluetooth LE (senza abbinamento) o Wi-Fi. Se il tuo compare solo nelle impostazioni, alla voce Bluetooth, usa il Bluetooth classico. Apple lo consente solo alle app registrate dal produttore dell'adattatore. Per questo il TOPDON CarPal, ad esempio, funziona solo con l'app di TOPDON.",
+ "c-bt-unknown-2": "Su iPhone e iPad Caruspex ha bisogno di un adattatore con Bluetooth LE (senza abbinamento) o Wi-Fi. Se il tuo compare solo nelle impostazioni, alla voce Bluetooth, usa il Bluetooth classico. Apple lo consente solo alle app registrate dal produttore dell'adattatore. Per questo il TOPDON CarPal, ad esempio, funziona solo con l'app di TOPDON. L'OBDLink MX+ funziona con la versione di TestFlight, se è abbinato nelle impostazioni.",
  "c-bt-unknown-3": "Altri dispositivi Bluetooth nelle vicinanze: %1. Caruspex non ne riconosce nessuno come adattatore OBD."
 }

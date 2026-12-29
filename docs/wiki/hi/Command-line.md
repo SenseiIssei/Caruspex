@@ -1,4 +1,4 @@
-<!-- en: ee3ccbb1 -->
+<!-- en: cfdd6d38 -->
 # कमांड लाइन
 
 ऐप जो काम विंडो के साथ करता है, `caruspex_cli` वह बिना विंडो के करता है: स्क्रिप्ट, सर्वर और टर्मिनल पसंद करने वालों के लिए।
@@ -45,6 +45,14 @@ caruspex_cli custom --pack "obdb:toyota prius 2018"
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
+# किसी रिकॉर्डिंग से डेमो के लिए गाड़ी बनाएँ
+caruspex_cli pack-from-recording session.jsonl -o mycar.json
+caruspex_cli read --demo-pack mycar.json
+
+# समस्या रिपोर्ट, या ऐसे issue का टेक्स्ट जिसमें वह हो
+caruspex_cli read-report issue.txt
+caruspex_cli read-report issue.txt -o case.jsonl
+
 # ट्रक
 caruspex_cli j1939 --port COM5
 ```
@@ -64,6 +72,7 @@ caruspex_cli j1939 --port COM5
   `mcp` के साथ मिटाने की पहले अनुमति देनी होती है।
 - `caruspex_cli mcp` [AI प्रोग्रामों](AI-programs.md) के लिए है। टर्मिनल में यह बस इंतज़ार करती है।
 - जब `status` और `misfires` पढ़े न जा सकें, तो `ecus --json` उनके लिए कारण के साथ `null` देती है।
+- `-v` VIN, सीरियल नंबर और पते छिपा देता है, इसलिए आप उसकी पंक्तियाँ पोस्ट कर सकते हैं। `--include-vin` के साथ वह सब कुछ दिखाता है।
 - `log` किसी मौजूदा फ़ाइल को कभी ओवरराइट नहीं करता।
 - standard output पर `--json` या CSV हो, तो `-v` की लाइनें error output पर जाती हैं।
 - `--did` के साथ `--ids` चाहिए, और `--groups` के साथ `--address`।
@@ -75,7 +84,7 @@ caruspex_cli j1939 --port COM5
 | 0 | सब कुछ हो गया |
 | 1 | ग़लत कमांड या विकल्प, या `log` की फ़ाइल पहले से है |
 | 2 | पोर्ट या कनेक्शन नहीं खुल सका |
-| 3 | एडैप्टर या कंट्रोल यूनिट जवाब नहीं देती |
+| 3 | एडैप्टर या कंट्रोल यूनिट जवाब नहीं देती, या स्कैन में हर यूनिट से पूछा नहीं जा सका |
 | 4 | गाड़ी ने इस सवाल का कोई जवाब नहीं दिया |
 | 5 | कनेक्शन टूटने से `log` ख़त्म हुआ, या रिपोर्ट नहीं लिखी जा सकी |
 

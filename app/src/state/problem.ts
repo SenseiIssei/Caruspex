@@ -42,7 +42,7 @@ let lastLink = "";
 
 // The last connection: when it is lost, the session has forgotten it before
 // anybody can report that.
-let before: Pick<SessionState, "route" | "adapter" | "protocol" | "identity" | "vin"> = session.get();
+let before: Pick<SessionState, "route" | "adapter" | "protocol" | "identity" | "vin" | "unitVin"> = session.get();
 
 // The chip of each cable by its port, and the cable the K-line was asked
 // over last. Only the chip gets into a report, never the port's name.
@@ -97,7 +97,7 @@ export function problemInput(problem: Problem, words: string, contact: string): 
     brand: car?.known ? car.brand : "",
     model: car?.known ? car.title : "",
     year: car?.known ? car.year : 0,
-    vin: s.vin,
+    vin: s.vin || (s.unitVin?.vin ?? ""),
     recognised: now.connected || s === before ? recognised(s) : "",
     waits: waits(),
     values: now.supportedPids.length,
@@ -219,7 +219,7 @@ export function startProblems(): () => void {
   const stops = [
     session.subscribe(() => {
       const s = session.get();
-      if (s.connected) before = { route: s.route, adapter: s.adapter, protocol: s.protocol, identity: s.identity, vin: s.vin };
+      if (s.connected) before = { route: s.route, adapter: s.adapter, protocol: s.protocol, identity: s.identity, vin: s.vin, unitVin: s.unitVin };
     }),
     on("live_values", ({ rows }) => {
       for (const row of rows) if (row.pid === 0x0d && row.value > 0) movedAt = Date.now();

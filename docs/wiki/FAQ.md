@@ -6,7 +6,7 @@ No. It is free software under the MIT licence, without adverts, accounts or paid
 
 ### Which adapter should I buy?
 
-For most people a USB ELM327 with an FTDI or CH340 chip or an OBDLink. For an iPhone it has to be Bluetooth LE or Wi-Fi. See
+For most people a USB ELM327 with an FTDI or CH340 chip or an OBDLink. For an iPhone it has to be Bluetooth LE, Wi-Fi or the OBDLink MX+. See
 [Choosing an adapter](Choosing-an-adapter.md).
 
 ### Does it work with my car?

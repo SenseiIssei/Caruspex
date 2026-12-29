@@ -1,4 +1,4 @@
-<!-- en: 3e6f3334 -->
+<!-- en: 176569c9 -->
 # Instellingen
 
 Alles werkt meteen, behalve taal en uiterlijk, die veranderen bij de volgende start.
@@ -44,7 +44,7 @@ Het staat uit tot je het aanzet. Wat dat betekent, staat bij [AI-programma's](AI
 
 ## Jouw gegevens
 
-- **Logboek**: het logboek kan ook naar een bestand geschreven worden. Dat kan het VIN bevatten.
+- **Logboek**: het logboek kan ook naar een bestand geschreven worden. Anders dan het venster verbergt het bestand niets, en het volledige VIN kan erin staan.
 - **Opslaglocatie openen** toont de map met alles wat Caruspex heeft opgeslagen.
 - **Alle gegevens verwijderen** wist de garage, de instellingen en de rapporten op dit apparaat. Dat kan niet ongedaan worden
   gemaakt. In de auto verandert niets. Bestanden die je zelf hebt opgeslagen, blijven.

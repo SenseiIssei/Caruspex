@@ -123,7 +123,7 @@ not affected.
 - **CAN interfaces on the USB socket** of the phone, and **network cables**
   (ENET, DoIP) on a USB network adapter. Both have a way over Wi-Fi, see above.
 - The app has no own updater on Android; it shows that a newer version exists
-  and opens the release page.
+  and opens the release page. Installed from F-Droid it does neither.
 
 ## Test sheet: phone and adapter in five minutes
 
@@ -179,6 +179,31 @@ the failed link step and run Gradle without its Rust task:
 
     cd app/src-tauri/gen/android
     gradlew assembleArm64Debug -x rustBuildArm64Debug -PtargetList=aarch64 -ParchList=arm64 -PabiList=arm64-v8a
+
+`tools/android_release.sh` builds the release APK the way the CI and F-Droid
+do, with the Rust version and the NDK it names.
+
+## F-Droid
+
+Not submitted yet. The recipe is `packaging/fdroid/dev.senseiissei.caruspex.yml`,
+the texts and pictures of the store page are in `fastlane/metadata/android`.
+
+F-Droid builds the app from source on its own server. When its APK is the same
+as the one of the GitHub release, byte for byte, it publishes ours, with our
+signature. Then both are the same app for a phone, and anybody can change from
+one to the other without losing the garage. When they differ, F-Droid leaves
+that version out. So:
+
+- Both run `tools/android_release.sh`. It fixes the versions of Rust and the
+  NDK and keeps the folders of the machine out of the program.
+- The workflow `F-Droid` builds a commit both ways, in the image of F-Droid's
+  build server for the second one, and compares. It runs for pull requests that
+  touch the Android project, the script or the recipe, and by hand. Run it
+  before a release after an update of Tauri, Vite or Gradle.
+- A new NDK goes into the script and the recipe, and into the recipe at F-Droid.
+  `tools/dist_manifests.py --check-templates` compares the first two.
+- The app asks Android who installed it (`update::from_store`). When that was
+  F-Droid, it neither looks for updates nor asks about them.
 
 ## CI and release signing
 

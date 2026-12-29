@@ -1,0 +1,4 @@
+{
+ "c-unwritten-files-1": "启动时无法打开 %1。为避免丢失内容，在重新启动 Caruspex 之前不会更改该文件。",
+ "c-unwritten-files-2": "录制提前结束，无法继续写入："
+}

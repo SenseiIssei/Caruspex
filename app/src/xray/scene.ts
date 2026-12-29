@@ -21,6 +21,7 @@ import type { PackedBody } from "./body/panels";
 import { requestBody } from "./body/request";
 import type { Aside } from "./aside";
 import { disposeTree } from "./dispose";
+import { endGlow, glow } from "./glow";
 import type { PackedPart } from "./parts";
 import { partsInput, wheelKey } from "./parts/input";
 import { requestDetails } from "./parts/request";
@@ -1280,7 +1281,10 @@ export class XrayScene {
         mat.emissiveIntensity = info.glow;
       }
     }
-    for (const g of this.wheelGroup.children) g.userData.affected = hit.has(CarZone.Wheels);
+    for (const g of this.wheelGroup.children) {
+      g.userData.affected = hit.has(CarZone.Wheels);
+      if (!g.userData.affected) endGlow(g);
+    }
     // Faults found anew pulse for a while.
     this.pulseUntil = performance.now() + PULSE_MS;
     for (const m of this.glass) m.uniforms.uFade!.value = anyFocus ? 0.55 : 1;
@@ -1523,7 +1527,8 @@ export class XrayScene {
   }
 
   private onSectionDown = (e: PointerEvent) => {
-    if (!this.section || !this.sectionHandle) return;
+    // Buttons and sliders over the view are pressed, not the plane behind them.
+    if (!this.section || !this.sectionHandle || e.target !== this.renderer.domElement) return;
     const rect = this.renderer.domElement.getBoundingClientRect();
     const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
     this.raycaster.setFromCamera(ndc, this.camera);
@@ -1845,13 +1850,7 @@ export class XrayScene {
     for (const g of this.wheelGroup.children) {
       if (!g.userData.affected) continue;
       animating ||= pulsing;
-      g.traverse((o) => {
-        const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
-        if (mat && "emissive" in mat && o.userData.glow) {
-          mat.emissive.copy(bad);
-          mat.emissiveIntensity = 0.2 + pulse * 0.6;
-        }
-      });
+      glow(g, bad, 0.2 + pulse * 0.6);
     }
     for (const [key, mesh] of this.ecuMeshes) {
       const node = this.ecuNodes.get(key)!;
@@ -2008,7 +2007,8 @@ export class XrayScene {
   // control units and the lines stay as the layout put them. The model's own
   // wheels replace the generated ones when it has any. files: the buffers
   // and pictures a .gltf names next to itself, by name.
-  async loadShell(data: ArrayBuffer, options: { turned: boolean; files?: Map<string, Blob> }): Promise<ShellFit> {
+  /// `wanted` is asked once the file is read; null when it no longer is.
+  async loadShell(data: ArrayBuffer, options: { turned: boolean; files?: Map<string, Blob>; wanted?: () => boolean }): Promise<ShellFit | null> {
     const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
     const manager = new THREE.LoadingManager();
     const urls = new Map<string, string>();
@@ -2019,6 +2019,10 @@ export class XrayScene {
     });
     try {
       const gltf = await new GLTFLoader(manager).parseAsync(data, "");
+      if (this.disposed || options.wanted?.() === false) {
+        disposeTree(gltf.scene);
+        return null;
+      }
       this.clearShell();
       const inner = gltf.scene;
       const outer = new THREE.Group();

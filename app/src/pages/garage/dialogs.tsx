@@ -1,6 +1,6 @@
 // The dialogs of the garage: a service item, a service done, a fill-up.
 import { useId, useMemo, useState, type ReactNode } from "react";
-import type { CarFingerprint, GarageService } from "../../api";
+import type { CarFingerprint, GarageService, VehicleIdentifiedEvent } from "../../api";
 import { Modal } from "../../components/Modal";
 import { Button, Check, FieldLabel, Note, NumberInput, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
@@ -273,6 +273,14 @@ export const UNCONFIRMABLE_TEXT =
 // Connect-time vehicle identification prompt driven by session.pendingIdPrompt.
 export function VehicleIdPromptHost() {
   const prompt = useSession((s) => s.pendingIdPrompt);
+  // What was picked or typed belongs to this question: the next car starts
+  // with an empty form, also when the link was lost before an answer.
+  const [asked, setAsked] = useState({ prompt, number: 0 });
+  if (asked.prompt !== prompt) setAsked({ prompt, number: asked.number + 1 });
+  return prompt ? <VehicleIdPrompt key={asked.number} prompt={prompt} /> : null;
+}
+
+function VehicleIdPrompt({ prompt }: { prompt: VehicleIdentifiedEvent }) {
   const cars = useGarage((s) => s.cars);
   const [choice, setChoice] = useState("");
   const [name, setName] = useState("");
@@ -280,7 +288,6 @@ export function VehicleIdPromptHost() {
   const [dedicated, setDedicated] = useState(false);
 
   const orderedCars = useMemo(() => {
-    if (!prompt) return cars;
     const cand = new Set(prompt.candidates);
     return [...cars].sort((a, b) => {
       const ka = carKey(a);
@@ -290,8 +297,6 @@ export function VehicleIdPromptHost() {
       return ca - cb;
     });
   }, [cars, prompt]);
-
-  if (!prompt) return null;
 
   const defaultChoice =
     prompt.outcome === "confirmMovedAdapter" && prompt.carId

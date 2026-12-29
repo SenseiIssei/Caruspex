@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # Najczęstsze pytania
 
 ### Czy Caruspex coś kosztuje?
@@ -7,7 +7,7 @@ Nie. To wolne oprogramowanie na licencji MIT, bez reklam, kont i płatnych dodat
 
 ### Jaki adapter kupić?
 
-Dla większości osób ELM327 na USB z układem FTDI lub CH340 albo OBDLink. Dla iPhone'a musi to być Bluetooth LE albo Wi-Fi. Zobacz
+Dla większości osób ELM327 na USB z układem FTDI lub CH340 albo OBDLink. Dla iPhone'a musi to być Bluetooth LE, Wi-Fi albo OBDLink MX+. Zobacz
 [Wybór adaptera](Choosing-an-adapter.md).
 
 ### Czy zadziała z moim autem?

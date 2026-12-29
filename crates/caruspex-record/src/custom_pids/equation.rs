@@ -2166,6 +2166,11 @@ impl Evaluator<'_> {
     fn interp(&mut self, node: &Node) -> Evaluated {
         let input = self.eval(node.args[0])?;
         let x = as_number(&input)?;
+        // A root of a negative number for example. It has no place in the
+        // table, and looking for one would end the program.
+        if x.is_nan() {
+            return Err(not_finite());
+        }
         if !node.text.is_empty() {
             return match self.tables.get(&node.text) {
                 None => Err(EquationFault::Invalid(format!(

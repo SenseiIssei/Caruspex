@@ -315,14 +315,17 @@ mod tests {
         let stop_second = Arc::new(AtomicBool::new(false));
         let runs = Arc::new(std::sync::atomic::AtomicUsize::new(0));
         let (release, hang) = channel::<()>();
+        // Given up only once it has its turn, else the second would get it.
+        let (begin, begun) = channel::<()>();
         let raise = stop_first.clone();
         std::thread::spawn(move || {
-            std::thread::sleep(Duration::from_millis(100));
+            let _ = begun.recv();
             raise.store(true, Ordering::SeqCst);
         });
         let counted = runs.clone();
         assert!(
             exclusive(&stop_first, "test:queue", move || {
+                let _ = begin.send(());
                 let _ = hang.recv();
                 counted.fetch_add(1, Ordering::SeqCst);
             })

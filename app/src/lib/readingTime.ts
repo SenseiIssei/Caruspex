@@ -1,6 +1,16 @@
 // When a reading was taken, on the clock of the page. The core sends the
 // values of several rounds in one event, so the moment of arrival is too
 // coarse for a chart, a recording or a sum over time.
+// A longer gap is a pause in the measurement, not something the car did.
+const PAUSE_MS = 5000;
+
+// The area under a value between two readings (value times seconds), for
+// distances and amounts. Nothing over a pause: what happened then is unknown.
+export function areaBetween(before: number, beforeMs: number, value: number, nowMs: number): number {
+  const ms = nowMs - beforeMs;
+  return beforeMs < 0 || ms < 0 || ms > PAUSE_MS ? 0 : (0.5 * (before + value) * ms) / 1000;
+}
+
 export class ReadingTime {
   private shift: number | null = null;
 

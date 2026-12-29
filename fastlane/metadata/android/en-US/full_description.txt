@@ -1,0 +1,25 @@
+Plug an adapter into the diagnostic socket of your car, switch the ignition on, and Caruspex shows what the car reports: fault codes with an explanation, whether you may keep driving, and the values of the engine while it runs.
+
+<b>What it does</b>
+<ul>
+<li>Reads fault codes, explains them and says how urgent they are. It clears them only after asking you.</li>
+<li>Live values as numbers and charts, with recording</li>
+<li>Drive view with large numbers, spoken warnings and a mirrored display for the windscreen</li>
+<li>Health check, a check for used cars and a battery test</li>
+<li>X-ray view: a 3D car that shows where a fault sits</li>
+<li>Garage for several cars, with reports you can save and share</li>
+</ul>
+
+<b>What you need</b>
+<ul>
+<li>A car with an OBD2 socket: petrol from about 2001, diesel from about 2004, in the US from 1996</li>
+<li>An ELM327 or OBDLink adapter over Bluetooth, Bluetooth LE or Wi-Fi, or a USB adapter on an OTG cable</li>
+<li>For older VW, Audi, Seat and Skoda a KKL cable on an OTG cable, for reading only</li>
+</ul>
+No adapter yet? The demo car in the app shows everything without one.
+
+<b>Free, without an account</b>
+No ads, no tracking, no account. Your data stays on the phone. The internet is only used for what you start yourself. 19 languages, all of them offline.
+
+<b>Good to know</b>
+Only a few real cars have been tried so far. If something does not work with yours, please report it, also when everything just works. Do not use the app while you are driving.

@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Laporan dan rekaman
 
 ## Laporan diagnosis
@@ -30,6 +30,12 @@ Sebuah rekaman memuat setiap perintah dan setiap jawaban dalam satu sesi. Ini me
 | digit terakhir VIN, port dan alamat adaptor, jam, nomor seri, dan kode bengkel | permintaan dan jawaban, jenis adaptor, protokol, tanggal |
 
 Rekaman bisa diputar ulang di halaman **Hubungkan** atau dengan `--replay <file>`, di aplikasi dan di baris perintah.
+
+## Log
+
+Log menampilkan apa yang dikatakan Caruspex dan mobil satu sama lain. VIN, nomor seri, dan alamat disembunyikan di sana, jadi tangkapan layar tidak membocorkannya. **Salin** membawa seluruh teksnya, misalnya untuk pertanyaan di GitHub, dan juga membuang nama adaptor. Dari VIN paling banyak hanya pabrikan, model, dan tahun yang tersisa.
+
+Berkas log, yang bisa kamu nyalakan di [pengaturan](Settings.md), menyimpan semuanya. Jangan unggah berkas itu.
 
 ## Nilai sebagai CSV
 

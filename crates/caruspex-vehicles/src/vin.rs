@@ -546,7 +546,7 @@ static WMI: &[WmiEntry] = &[
     w("KL4", "GM Korea (Buick)", "Buick", STD, NO_CODE, NO_COUNTRY),
     w("KL7", "GM Korea (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
     w("KL8", "GM Korea (Chevrolet)", "Chevrolet", STD, NO_CODE, NO_COUNTRY),
-    w("KNM", "Renault Samsung Motors", "Renault|Nissan", STD, NO_CODE, NO_COUNTRY),
+    w("KNM", "Renault Samsung Motors", "Renault|Nissan|Renault Samsung", STD, NO_CODE, NO_COUNTRY),
     w("KL5", "GM Daewoo (Suzuki)", "Suzuki", STD, NO_CODE, NO_COUNTRY),
 
     // --- China, Vietnam, India, South East Asia -------------------------
@@ -563,6 +563,9 @@ static WMI: &[WmiEntry] = &[
     w("LFP", "FAW Car (Hongqi, Bestune)", "Hongqi|FAW|Mazda", STD, NO_CODE, NO_COUNTRY),
     w("RLL", "VinFast", "VinFast", STD, NO_CODE, NO_COUNTRY),
     w("MAJ", "Ford India", "Ford", UNK, NO_CODE, NO_COUNTRY),
+    // 28 and 6 cars of the register of Pudahuel, Chile, all of one maker.
+    w("MZB", "Kia India", "Kia", UNK, NO_CODE, NO_COUNTRY),
+    w("MF3", "Hyundai Motor Indonesia", "Hyundai", UNK, NO_CODE, NO_COUNTRY),
     // The next ones after the vehicle registers of Finland and New Zealand.
     w("MPB", "Ford Thailand", "Ford", UNK, NO_CODE, NO_COUNTRY),
     w("KNC", "Kia Corporation", "Kia", STD, NO_CODE, NO_COUNTRY),
@@ -1174,8 +1177,12 @@ const HEAVY_MAKERS: &[&str] = &[
 /// Codes of makers of which the catalog knows few models: the registers of
 /// Spain and the NHTSA complaints name others under them (Silence S01, Livan
 /// X3 Pro, buses of Yutong, the MV-1). Of Buick only the Century is there for
-/// 1982 to 1990.
-const FEW_MODELS_KNOWN: &[&str] = &["UCY", "LLV", "LZY", "57W", "1G4", "2G4", "5GA"];
+/// 1982 to 1990. Of the plants of Khazar and Saipa in Iran and of the one in
+/// Ukraine behind Y9C no source names all the models. Of Polaris there is only
+/// the Slingshot, but the codes are on quads and motorcycles.
+#[rustfmt::skip]
+const FEW_MODELS_KNOWN: &[&str] =
+    &["UCY", "LLV", "LZY", "57W", "1G4", "2G4", "5GA", "NVA", "NAS", "Y9C", "4XA", "5VP", "3NS", "3BP"];
 
 /// Does this maker code stand for motorcycles only?
 pub(crate) fn is_motorcycle_maker(wmi: &str) -> bool {
@@ -1239,7 +1246,7 @@ static BRAND_BY_POSITION_4: &[(&str, &str, &str)] = &[
     ("KL1", "Chevrolet", "T"),
     ("KMH", "Genesis", "G3 G5"),
     ("KMH", "Hyundai|Genesis", "GN"),
-    ("KNM", "Nissan", "A"),
+    ("KNM", "Nissan", "AT"),
     ("LRB", "Buick", "A F"),
     ("TMA", "Kia", "EH"),
     ("U5Y", "Hyundai", "ZT ZU"),
@@ -1310,6 +1317,25 @@ const YEAR_RULES: &[(&str, Year)] = &[
     // Hyundai and Kia.
     ("TMA", In(2008, 2099)),
     ("U5Y U6Y", In(2006, 2099)),
+    // The plant in Mexico opened in 2016.
+    ("3KP", In(2016, 2099)),
+    // Plants in North America keep a digit at position 7 in cars for other
+    // markets after 2010. The NHTSA complaints have one of 40,845 cars with
+    // these codes from before 2001 (Volkswagen: none of 2,598 from before
+    // 1998), so a letter at position 10 is the later year.
+    (
+        "19X 1HGC[PRSTVY] 1HGRW 2HGF[ABCEG] 2HKR[MSW] 2HKYF 3CZR 5FNY 5FPYK 5J6 5KB",
+        In(2001, 2099),
+    ),
+    ("3VV", In(2001, 2099)),
+    ("3VW???9M 3VW???1C", In(1998, 2099)),
+    ("3VW???16", In(2010, 2099)),
+    // Pickups and Corsas from Mexico, counted in Pudahuel, Chile.
+    ("3N6?D2", In(1993, 2022)),
+    ("3N6?D3", In(2014, 2099)),
+    ("3G1S", In(1994, 2099)),
+    // Indian motorcycles since the brand belongs to Polaris.
+    ("56K", In(2013, 2099)),
     // Honda. The HR-V from Mexico for Europe has a 0 as check digit. Until
     // about 1998 cars for Europe have a 0 at position 10. Numbers from Japan
     // reach back to 1990 because those for the USA already had the year: L to
@@ -1719,7 +1745,13 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         // vehicles keep a digit or a letter there in both cycles.
         && !is_motorcycle_maker(&info.wmi)
         && !HEAVY_MAKERS.contains(&info.wmi.as_str())
-        && !matches!(year_rule, Some(In(..) | Guess(..)));
+        && !matches!(year_rule, Some(In(..) | Guess(..)))
+        // A digit there with a maker code that is not known: mostly trailers
+        // and motorhomes (2,019 of 2,277 in the NHTSA complaints are from the
+        // second cycle). Both years stay open.
+        && !(info.north_america
+            && is_digit(vb[6])
+            && wmi.is_none_or(|w| w.year_rule == UNK));
     match year_rule {
         Some(Always | In(..) | IfBuilt(..) | Letter) => rule = STD,
         Some(Guess(..)) => rule = UNK,
@@ -1792,7 +1824,21 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
             .extend([base + 30, base].into_iter().filter(possible));
     }
     // The table of the models knows when they were built.
-    let found = name_brand(&mut info);
+    let mut found = name_brand(&mut info);
+    // Plants in Mexico keep a digit at position 7 in cars for other markets
+    // after 2010 (194 in the register of Pudahuel, Chile). A year the model was
+    // not built in, but 30 years later it was, is one of those. Not so for the
+    // plants in the USA: there it is an old model the table does not have.
+    let first_cycle = position_7 && info.model_years == [base] && base + 30 <= max_year;
+    if first_cycle && info.wmi.starts_with('3') && !found.fits() {
+        info.model_years = vec![base + 30];
+        let later = name_brand(&mut info);
+        if later.fits() {
+            found = later;
+        } else {
+            info.model_years = vec![base];
+        }
+    }
     let settled = info.model_years.len() > 1 && found.year > 0;
     if settled {
         info.model_years = vec![found.year];

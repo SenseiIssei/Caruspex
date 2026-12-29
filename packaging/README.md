@@ -7,6 +7,7 @@
 | `linux/` | Desktop file and AppStream metainfo with the app ID `dev.senseiissei.caruspex`, used by Flathub and Snap |
 | `flathub/` | The Flatpak manifest (template) for Flathub |
 | `snap/` | `snapcraft.yaml` (template) for the Snap Store |
+| `fdroid/` | The build recipe (template) for F-Droid, and a script that tries it in the image of its build server |
 
 The templates contain placeholders such as `@VERSION@` and `@SHA256_LINUX_DEB@`. They
 are never submitted as they are: after a release has been published, fill them in with
@@ -21,9 +22,8 @@ The script downloads `Caruspex-<version>-macos.dmg` and
 notes from `changelog/<version>.md`, and writes everything to `dist/manifests/<version>/`. The CI only
 checks the templates offline (`--check-templates`).
 
-All three packages install the same files as the release: the dmg for Homebrew, and
-for Flathub and Snap the `.deb` built on Ubuntu 22.04. Nothing here is built from source on the
-stores' machines.
+Homebrew, Flathub and Snap install the same files as the release: the dmg for Homebrew, and
+for Flathub and Snap the `.deb` built on Ubuntu 22.04. Only F-Droid builds from source.
 
 Nothing in this folder has been submitted anywhere yet. Each step below is done by the owner by hand.
 There is no winget package and none is planned: submitting one needs the Microsoft CLA, which the owner does not sign.
@@ -39,6 +39,21 @@ The cask is meant for an own tap first (`homebrew/cask` itself wants notarised a
 
 The app is not notarised yet, so macOS asks on the first start (right click, "Open"). `auto_updates true`
 tells Homebrew that the app updates itself.
+
+## F-Droid
+
+The recipe works from the first release on that has `tools/android_release.sh`, not for 0.37.0.
+[docs/android.md](../docs/android.md#f-droid) says how the build works.
+
+1. Run the workflow "F-Droid" for the release commit. It has to be green.
+2. After the release: `git fetch --tags`, then `py -I tools/dist_manifests.py <version>`.
+3. Fork [fdroid/fdroiddata](https://gitlab.com/fdroid/fdroiddata) on GitLab (needs an account there).
+4. On a branch named `dev.senseiissei.caruspex`, add `dist/manifests/<version>/fdroid/dev.senseiissei.caruspex.yml`
+   as `metadata/dev.senseiissei.caruspex.yml`.
+5. Open a merge request with the template "App inclusion" and answer the questions of the reviewers.
+
+Later versions need nothing: F-Droid looks for new tags by itself. Texts and pictures come from
+`fastlane/metadata/android` of the tag.
 
 ## Flathub
 

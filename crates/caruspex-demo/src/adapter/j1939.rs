@@ -78,7 +78,7 @@ impl Impl {
             _ => {}
         }
         if let Some(value) = hex_arg(c, "CP", 2) {
-            self.cp = value & 0x1F;
+            self.set_priority(value);
             return Some(Response::new(&["OK"], 2.0));
         }
         if let Some(value) = hex_arg(c, "SH", 6) {

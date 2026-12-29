@@ -145,6 +145,28 @@ pub(super) fn check_faults(c: &mut Ctx, input: &TruckUsedInput) {
             ),
         );
     }
+    // Lit without an active fault: the emission lamp stays on for a few
+    // drives after its fault went away. With one, the fault says it.
+    let amber: Vec<Message> = input
+        .faults
+        .iter()
+        .filter(|u| (u.lamps.amber || u.lamps.mil) && u.active.is_empty())
+        .map(|u| raw(u.label.clone()))
+        .collect();
+    if !amber.is_empty() {
+        c.add(
+            "lamp_amber",
+            Section::Faults,
+            Level::Warning,
+            text("Gelbe Warnlampe an", "Amber warning lamp on"),
+            text(
+                "Die gelbe Warnlampe oder die Abgaslampe leuchtet bei: %1. Der Lkw darf weiterfahren, der Fehler gehört aber bald in die Werkstatt.",
+                "The amber warning lamp or the emission lamp is lit for: %1. The truck may drive on, but the fault belongs in the workshop soon.",
+            )
+            .list(amber),
+            none(),
+        );
+    }
     let active: Vec<&TruckUnit> = input
         .faults
         .iter()

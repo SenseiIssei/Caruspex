@@ -1,0 +1,4 @@
+{
+ "c-silence-1": "Esta unidad de control calla unos segundos tras cada consulta estándar: elige solo valores del fabricante y el valor llegará.",
+ "c-silence-2": "Esta unidad de control no responde junto a valores estándar: prueba una vez solo con valores del fabricante, algunas callan tras cada consulta estándar."
+}

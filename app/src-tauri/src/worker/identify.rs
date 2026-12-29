@@ -1025,6 +1025,12 @@ pub(crate) fn fingerprint_match(saved: &CarFingerprint, seen: &CarFingerprint) -
     if compared == 0 {
         return FingerprintMatch::NoMatch;
     }
+    // Half of all cars speak the same protocol. When nothing else could be
+    // compared (the link broke off), that names no car.
+    let same_protocol = !saved.protocol.is_empty() && !seen.protocol.is_empty();
+    if compared == usize::from(same_protocol) {
+        return FingerprintMatch::WeakCandidate;
+    }
     if has_strong_fields(saved) || has_strong_fields(seen) {
         return if strong_compared > 0 {
             FingerprintMatch::Strong
@@ -1305,11 +1311,10 @@ impl<P: IdProbe> FlowHandler for IdentifyRunner<'_, P> {
             IdStep::ProbeCompositeFingerprint => {
                 let pids = self.probe.supported_pids();
                 if pids.contains(&0x01)
-                    && let Some((mut monitors, ci)) = self.probe.read_status_static()
+                    && let Some((monitors, ci)) = self.probe.read_status_static()
                 {
-                    monitors.sort();
-                    monitors.dedup();
-                    self.fingerprint.supported_monitors = monitors;
+                    self.fingerprint.supported_monitors =
+                        crate::garage::sorted_monitor_keys(&monitors);
                     self.fingerprint.compression_ignition = Some(ci);
                 }
                 if pids.contains(&0x13) {
@@ -2586,6 +2591,49 @@ mod tests {
             probe.log.iter().filter(|c| c.as_str() == "22F190").count(),
             1,
             "22 F190 should be probed once and cached across the fallback path"
+        );
+    }
+
+    #[test]
+    fn the_same_protocol_alone_names_no_car() {
+        let only_protocol = CarFingerprint {
+            protocol: "6".into(),
+            ..Default::default()
+        };
+        let saved = CarFingerprint {
+            pid_bitmaps: vec!["BE3FB813".into()],
+            ..only_protocol.clone()
+        };
+        for (a, b) in [
+            (&saved, &only_protocol),
+            (&only_protocol, &saved),
+            (&only_protocol, &only_protocol),
+        ] {
+            assert_eq!(fingerprint_match(a, b), FingerprintMatch::WeakCandidate);
+        }
+        assert_eq!(fingerprint_match(&saved, &saved), FingerprintMatch::Strong);
+    }
+
+    /// The monitors were saved in the language of the app, so after a change
+    /// of it no car without a VIN was recognised any more.
+    #[test]
+    fn a_car_is_recognised_after_the_language_was_changed() {
+        let saved = |names: &str| -> CarFingerprint {
+            serde_json::from_str(&format!(
+                r#"{{"protocol":"1","pidBitmaps":["BF9FB910"],"supportedMonitors":[{names}]}}"#
+            ))
+            .unwrap()
+        };
+        let german = saved(r#""Abgasrückführung","Verbrennungsaussetzer""#);
+        let english = saved(r#""EGR system","Misfire""#);
+        assert_eq!(
+            fingerprint_match(&german, &english),
+            FingerprintMatch::Strong
+        );
+        let other = saved(r#""Misfire""#);
+        assert_eq!(
+            fingerprint_match(&german, &other),
+            FingerprintMatch::NoMatch
         );
     }
 

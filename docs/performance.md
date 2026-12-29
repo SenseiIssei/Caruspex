@@ -359,11 +359,11 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 ### Budget in the CI
 
 `python tools/bundle_budget.py` runs after `npm --prefix app run build` in the Checks job. The budgets leave
-room on purpose (entry chunk 784 KB / 264 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 80 KB
-gzip, any other later chunk 900 KB / 260 KB gzip, the whole build 7.75 MB, no chunk of the demo backend at all)
+room on purpose (entry chunk 784 KB / 264 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 60 KB
+gzip, any other later chunk 900 KB / 260 KB gzip, the whole build 7.25 MB, no chunk of the demo backend at all)
 and catch a large dependency or data file that slipped into the start or into the app, not a few kilobytes.
 `python tools/bundle_budget.py --demo --dist app/dist-demo` checks the demo build (`npm --prefix app run
-build:demo`, whole build 20 MB, a chunk 1200 KB). If a change needs more, raise the number in the script and say why in
+build:demo`, whole build 24 MB, a chunk 2400 KB). If a change needs more, raise the number in the script and say why in
 the pull request.
 
 To see what a chunk contains, build with source maps into a scratch folder
@@ -634,6 +634,29 @@ catalog of 8,454 generations, release builds:
 
 The table is constant data of the program file. Nothing of it is copied or unpacked at the start.
 
+### Smaller texts and fonts (29 December 2026)
+
+From the ideas in issue 531. A catalog of the interface was an object with a hash per text, and Vite made a module
+with an export per hash of it. Now the hashes are written once, in the English catalog, which every language but
+German loads anyway, and each language is a list in the same order. The core catalogs of the demo build work the
+same way with the English texts. JetBrains Mono, the font for codes and values, had 1,363 characters and joined
+signs for source code; `tools/subset_fonts.py` keeps the 776 for Latin, Greek and Cyrillic text, units and signs.
+
+"Embedded" is every file compressed with Brotli (quality 9), as Tauri puts them into the program:
+
+| | Before | After |
+|---|---|---|
+| Interface build | 7,867 KB | 6,671 KB |
+| Interface build, embedded | 2,558 KB | 1,925 KB |
+| Language catalogs, embedded | 1,091 KB | 664 KB |
+| Fonts, embedded | 536 KB | 330 KB |
+| Hindi catalog | 277 KB (75 KB gzip) | 239 KB (45 KB gzip) |
+| Demo build | 29.4 MB | 21.8 MB |
+| Russian and English texts in memory (Node 24) | 694 KB | 575 KB |
+
+WOFF fonts would take another 326 KB from the build but nothing from the program: Tauri compresses the TTF files
+just as well (330 KB against 346 KB).
+
 ### Still open
 
 - `PageSlot` renders the whole page again on every switch, because `<Component />` is a new element each
@@ -645,7 +668,5 @@ The table is constant data of the program file. Nothing of it is copied or unpac
   rest.
 - With the log panel open during a live session the app still spends about 40 ms a second on layout, mostly
   for following the end of the text.
-- The core catalogs of the demo build repeat every English text as the key; a shared list of the English
-  texts and one array per language would cut about 300 KB from each, for the browser preview only.
 - `XrayPage` keeps the layout code of the 3D view (about 110 kB) in the entry chunk, because the page
   collects scan results while hidden; moving the layout into the lazy chunk needs the page split in two.

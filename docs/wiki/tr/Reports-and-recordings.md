@@ -1,4 +1,4 @@
-<!-- en: 961726f1 -->
+<!-- en: beef3d2d -->
 # Raporlar ve kayıtlar
 
 ## Teşhis raporu
@@ -31,6 +31,14 @@ Bir kayıt, oturumdaki her komutu ve her yanıtı içerir. Caruspex'teki bir hat
 | VIN'in son haneleri, adaptörün portu ve adresi, günün saati, seri numaraları ve servis kodları | istekler ve yanıtlar, adaptör türü, protokol, tarih |
 
 Bir kayıt, uygulamada ve komut satırında **Bağlan** sayfasından veya `--replay <file>` ile oynatılabilir.
+
+## Günlük
+
+Günlük, Caruspex ile aracın birbirine ne söylediğini gösterir. VIN, seri numaraları ve adresler orada gizlidir, böylece bir ekran
+görüntüsü onları ele vermez. **Kopyala** metnin tamamını alır, örneğin GitHub'da bir soru için, ve adaptörün adını da dışarıda
+bırakır. VIN'den en fazla marka, model ve yıl kalır.
+
+[Ayarlardan](Settings.md) açabileceğiniz günlük dosyası her şeyi içerir. Onu paylaşmayın.
 
 ## CSV olarak değerler
 

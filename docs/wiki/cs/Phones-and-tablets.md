@@ -1,4 +1,4 @@
-<!-- en: 732e2df4 -->
+<!-- en: 393a8a78 -->
 # Telefony a tablety
 
 Aplikace pro telefon je stejný program jako na počítači, jen s rozložením pro malé obrazovky. **Ani aplikace pro
@@ -32,15 +32,17 @@ Aplikace se testuje přes [TestFlight](https://testflight.apple.com/join/R3R5avF
 
 | Funguje | Nefunguje |
 |---|---|
-| adaptéry Bluetooth LE, například Vgate iCar Pro BLE, vLinker s LE, OBDLink CX, Veepeak BLE | klasický Bluetooth: levné zástrčky s PINem, **OBDLink MX+ a LX** |
+| adaptéry Bluetooth LE, například Vgate iCar Pro BLE, vLinker s LE, OBDLink CX, Veepeak BLE | klasický Bluetooth: levné zástrčky s PINem, **OBDLink LX** |
 | adaptéry Wi-Fi | USB, kabely KKL a síťové, rozhraní CAN na kabelu |
 | rozhraní CAN (SLCAN, GVRET) a adaptéry ENET s vlastní Wi-Fi | |
 | demo auto a záznamy | |
+| OBDLink MX+, se skutečným zatím nevyzkoušeno, viz níže | |
 
 - iOS se jednou zeptá na **Bluetooth** a jednou na **místní síť**. Potřeba je obojí, podle adaptéru.
 - **ENET přes Wi-Fi**: zadejte adresu auta. Aplikace na iPhonu nesmí kvůli ní prohledávat síť.
 - Nepárujte adaptér v nastavení iOS. Adaptéry Bluetooth LE se vyhledávají přímo v aplikaci. OBDLink CX a
   [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) požádají o párování při připojení.
+- Výjimkou je **OBDLink MX+**: nejdřív ho spárujte v nastavení iPhonu v části Bluetooth a potom ho vyhledejte v Caruspexu. Verze z TestFlightu ho umí použít, se skutečným MX+ to ale zatím nikdo nevyzkoušel. Forky a vlastní sestavení ho použít nemohou, o to byste museli požádat OBDLink sami.
 - Soubory jsou v aplikaci Soubory pod "Na mém iPhonu", "Caruspex".
 
 ## Pomoc s testováním

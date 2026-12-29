@@ -12,7 +12,9 @@ import { shortDate } from "./shared";
 const tr = translator("caruspex::GaragePage");
 
 export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number }) {
-  const [adding, setAdding] = useState(false);
+  // The car the dialog was opened for: another one may be picked behind it,
+  // when a lost connection comes back.
+  const [adding, setAdding] = useState<string | null>(null);
   useUnits();
   let total = 0;
   const rows: ReactNode[] = [];
@@ -46,7 +48,7 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
         />
         <StatTile icon="file" caption={tr("Getankt gesamt")} value={total > 0 ? moneyNumber(total) : "--"} unit={currencySign()} />
         <div className="garage-tiles-action">
-          <Button icon="fuel" onClick={() => setAdding(true)}>
+          <Button icon="fuel" onClick={() => setAdding(carKey(car))}>
             {tr("Tankfüllung eintragen")}
           </Button>
         </div>
@@ -62,7 +64,7 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
           />
         ) : null}
       </div>
-      {adding ? <FuelDialog vin={carKey(car)} odometer={odometer} onClose={() => setAdding(false)} /> : null}
+      {adding !== null ? <FuelDialog vin={adding} odometer={odometer} onClose={() => setAdding(null)} /> : null}
     </div>
   );
 }

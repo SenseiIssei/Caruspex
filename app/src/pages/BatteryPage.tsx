@@ -89,9 +89,26 @@ export default function BatteryPage() {
     void evaluate();
   }, [type, startStop]);
 
+  // The resting voltage of one car says nothing about the next. By its
+  // identity and not by the connection: many adapters drop out when the
+  // engine is cranked, and the steps before still count then.
+  const carId = useSession((s) => s.carId || s.vin);
+  const measured = useRef("");
+  useEffect(() => {
+    if (!carId) return;
+    if (measured.current && measured.current !== carId) {
+      input.current = { ...EMPTY_INPUT };
+      setStepValues(["", "", "", ""]);
+      setReport(null);
+    }
+    measured.current = carId;
+  }, [carId]);
+
   // setConnected(false): stop recording, the gauge goes grey.
   useEffect(() => {
     if (connected) return;
+    // The step that ran has no value; "start the engine now" must not stay.
+    if (recordingRef.current !== 0) setStepValue(recordingRef.current - 1, "");
     recordingRef.current = 0;
     watching.current = false;
     setRecording(0);
@@ -187,6 +204,10 @@ export default function BatteryPage() {
 
   const titles = [tr("Ruhespannung"), tr("Beim Anlassen"), tr("Laden im Leerlauf"), tr("Laden unter Last")];
 
+  // A truck has two batteries in a row (24 V); battery_test.rs draws the same
+  // line. By the highest value seen: cranking pulls 24 V below it.
+  const batteries = Math.max(volts ?? 0, ...history) > 19 ? 2 : 1;
+
   let summary = tr("Nach der ersten Messung steht hier, wie es um Batterie und Lichtmaschine steht.");
   if (report) {
     summary = report.summary;
@@ -204,7 +225,7 @@ export default function BatteryPage() {
       <div className="battery-columns">
         <Card className="battery-gauge-card" title={tr("Spannung jetzt")}>
           <div className="battery-gauge">
-            <Gauge title={tr("Bordnetz")} unit="V" min={6} max={16} decimals={2} warnFrom={12.2} warnTo={14.9} value={volts} size={240} />
+            <Gauge title={tr("Bordnetz")} unit="V" min={6 * batteries} max={16 * batteries} decimals={2} warnFrom={12.2 * batteries} warnTo={14.9 * batteries} value={volts} size={240} />
           </div>
           {history.length > 1 && volts !== null ? (
             <div className="battery-history">

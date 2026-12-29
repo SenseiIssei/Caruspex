@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-unread-faults-1",
+  "de": "Fehlerspeicher noch nicht gelesen",
+  "en": "Fault memory not read yet"
+ },
+ {
+  "id": "c-unread-faults-2",
+  "de": "Ob Fehler gespeichert sind, ist noch offen. Neu lesen, dann steht hier, was zu tun ist.",
+  "en": "Whether faults are stored is still open. Read again, then this page tells you what to do."
+ }
+]

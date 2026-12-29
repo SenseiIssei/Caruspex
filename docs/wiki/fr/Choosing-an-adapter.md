@@ -1,4 +1,4 @@
-<!-- en: 6db2a745 -->
+<!-- en: a4cba64b -->
 # Choisir un adaptateur
 
 L'adaptateur est la pièce qui relie la prise de diagnostic de la voiture à votre ordinateur ou à votre téléphone. Celui qui convient dépend de la **voiture** et de l'**appareil** que vous voulez utiliser.
@@ -18,14 +18,14 @@ L'adaptateur est la pièce qui relie la prise de diagnostic de la voiture à vot
 | Windows | tout ce qui figure sur cette page |
 | Linux, macOS | tout sauf J2534 ; sur macOS, préférez l'USB, le Wi-Fi ou le Bluetooth LE |
 | Android | Wi-Fi, Bluetooth classique, Bluetooth LE et adaptateurs USB sur un câble OTG ; câbles KKL sur un adaptateur OTG en lecture seule (nouveau dans la 0.36, pas encore essayé sur une voiture), interfaces CAN et ENET seulement par Wi-Fi |
-| iPhone, iPad | **uniquement les adaptateurs Bluetooth LE et Wi-Fi**, aussi les interfaces CAN et ENET par Wi-Fi |
+| iPhone, iPad | **uniquement les adaptateurs Bluetooth LE et Wi-Fi**, aussi les interfaces CAN et ENET par Wi-Fi, et l'OBDLink MX+ |
 
 Le tableau complet se trouve dans [Adaptateurs et systèmes](Adapters-and-systems.md).
 
 ## ELM327 : USB, Bluetooth ou Wi-Fi ?
 
 - L'**USB** est le plus fiable : pas d'appairage et pas de radio. Premier choix pour un ordinateur portable.
-- Le **Bluetooth LE** ne demande pas d'appairage et c'est le seul Bluetooth qu'un iPhone peut utiliser.
+- Le **Bluetooth LE** ne demande pas d'appairage et c'est le seul Bluetooth qu'un iPhone ouvre à toutes les applications.
 - Le **Bluetooth classique** est celui de la plupart des boîtiers bon marché. On l'appaire une fois avec un code PIN, en général `1234` ou `0000`.
 - Le **Wi-Fi** marche partout sans pilote, mais l'appareil n'a pas internet tant qu'il est sur le réseau de l'adaptateur.
 
@@ -39,7 +39,7 @@ Beaucoup d'adaptateurs bon marché se disent version 1.5 ou 2.1, mais ne connais
 
 Les adaptateurs OBDLink ont une puce STN qui sait faire tout ce que fait un ELM327, et davantage. Caruspex peut demander avec eux jusqu'à 24 valeurs en direct d'un coup au lieu de 6, et certains modèles atteignent les réseaux de carrosserie supplémentaires de Ford (MS-CAN) et General Motors (SW-CAN).
 
-> Les **OBDLink MX+ et LX ne fonctionnent pas avec un iPhone dans Caruspex**, parce qu'ils utilisent le Bluetooth classique. L'OBDLink CX utilise le Bluetooth LE.
+> Sur un iPhone, la version de TestFlight peut utiliser l'**OBDLink MX+**, mais cela n'a pas encore été essayé avec un vrai. L'**OBDLink LX ne fonctionne pas avec un iPhone dans Caruspex**, parce qu'il utilise le Bluetooth classique. L'OBDLink CX utilise le Bluetooth LE.
 
 ## Ce qui ne marche pas
 

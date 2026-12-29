@@ -22,6 +22,7 @@ import { proHintOnPhone } from "../state/kLine";
 import { tickLogFile, writesLogFile } from "../state/logFile";
 import { problemStore, reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
+import { storeInstall } from "../state/fromStore";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
 import "./SettingsPage.css";
 
@@ -187,6 +188,7 @@ function AiAlongGroup() {
 
 export default function SettingsPage() {
   const values = useSettings();
+  const fromStore = useStore(storeInstall, (state) => state.on);
   const pro = useProMode();
   // The path field reports on leaving it (editingFinished), not per key.
   const [logPath, setLogPath] = useState(values.logPath);
@@ -559,8 +561,8 @@ export default function SettingsPage() {
             </Check>
           </Full>
         )}
-        {/* On iOS the App Store brings the updates. */}
-        {isIos ? null : (
+        {/* A store brings the updates. */}
+        {fromStore ? null : (
           <>
             <Full>
               <Check checked={values.checkUpdates && values.updateChoiceMade} onChange={(v) => change({ checkUpdates: v, updateChoiceMade: true })}>

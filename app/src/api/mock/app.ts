@@ -104,6 +104,8 @@ export const appHandlers: PartialHandlers = {
   set_system_bars: () => undefined,
   speak: () => false,
   stop_speaking: () => undefined,
+  // ?store in the address: like an app from F-Droid, without a word on updates.
+  from_store: () => new URLSearchParams(location.search).has("store"),
   // ?update=1 in the address shows the update button and dialog.
   check_for_update: () =>
     new URLSearchParams(location.search).has("update")

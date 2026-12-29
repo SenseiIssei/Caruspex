@@ -28,7 +28,9 @@ export const KKL_KINDS: Record<number, number> = {
   0x76: EcuKind.Parking, 0x36: EcuKind.Seats, 0x42: EcuKind.Doors, 0x52: EcuKind.Doors,
 };
 
-export const udsKey = (request: number) => `uds-${request.toString(16)}`;
+// The same unit on another bus of the car is another one.
+export const unitKey = ({ request, bus }: { request: number; bus?: string }) =>
+  `uds-${request.toString(16)}${bus && bus !== "hs" ? `-${bus}` : ""}`;
 
 export function layerName(layer: Layer, energy: string, moto: boolean): string {
   switch (layer) {
@@ -155,10 +157,4 @@ export function zoneLabel(zone: CarZone): string {
     case CarZone.Cabin: return t(VD, "Innenraum");
   }
   return "";
-}
-
-// "Motor (7E8)" -> 0x7E8; 0 when the text has no address.
-export function responseOf(ecu: string): number {
-  const m = ecu.match(/\(([0-9A-Fa-f]{3,8})\)/);
-  return m ? Number.parseInt(m[1]!, 16) : 0;
 }

@@ -1,4 +1,4 @@
-<!-- en: 78ec6ef8 -->
+<!-- en: b8d2f80e -->
 # Demo-Auto
 
 Das Demo-Auto ist in Caruspex eingebaut. Es ist ein nachgebildeter Adapter mit einem nachgebildeten Auto dahinter, sodass
@@ -31,3 +31,54 @@ Das Auto ist erfunden. Seine Fehler und Werte sagen nichts über irgendein echte
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | zieht nach dieser Zeit das Kabel, um zu sehen, wie eine verlorene Verbindung aussieht |
 
 Eine echte Sitzung lässt sich auf dieselbe Weise abspielen, siehe [Mitschnitte](Reports-and-recordings.md#recordings).
+
+## Fahrzeugpakete
+
+Statt des eingebauten Autos kann die Demo ein Fahrzeugpaket laden. Das ist eine JSON-Datei, die ein Auto beschreibt: Protokoll,
+Steuergeräte, Werte, Fahrgestellnummer und Fehler. Gedacht ist das für Leute, die Caruspex testen oder darauf aufbauen.
+
+Wähle auf der Seite **Verbinden** das Demo-Auto und dann in der Liste darunter das Paket. Das Feld **Startwert** nimmt eine Zahl
+oder `random`. Derselbe Startwert wiederholt einen Durchlauf.
+
+| Eingebautes Paket | Was es ist |
+|---|---|
+| `j1850-pwm-no-vin` | J1850 PWM, keine Fahrgestellnummer, Tankstand nur über die eigene Abfrage des Herstellers |
+| `j1850-vpw` | J1850 VPW mit Fahrgestellnummer und Tankstand |
+| `iso9141-no-vin` | ISO 9141-2, keine Fahrgestellnummer, nur wenige Werte |
+| `can29-two-units` | CAN mit 29 Bit, zwei Steuergeräte beantworten dieselbe Anfrage |
+| `kwp-fast` | KWP2000 mit schneller Initialisierung |
+| `multi-ecu-legacy` | J1850 VPW, die Antworten von zwei Steuergeräten stoßen zusammen |
+| `refuel-and-disconnect` | zu festen Zeiten wird getankt und die Verbindung bricht ab |
+| `intermittent-faults` | Fehler und Funkstille, die zufällig kommen |
+
+### Ein Paket ohne die Seite starten
+
+| Kommandozeile | App | Was es bewirkt |
+|---|---|---|
+| `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | lädt ein eingebautes Paket oder eine Datei |
+| `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | setzt den Startwert |
+| `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | behebt kleine Fehler im Paket und listet sie auf |
+
+### Ein Paket aus deinem eigenen Mitschnitt
+
+`caruspex_cli pack-from-recording <recording> -o <pack.json>` macht aus einem [Mitschnitt](Reports-and-recordings.md#recordings)
+ein Paket, das wie das aufgezeichnete Auto antwortet.
+
+- Fahrgestellnummer, Seriennummern, Werkstattcodes und Adressen werden durch erfundene ersetzt. Mit `--include-vin` bleiben sie.
+- Die Zusammenfassung zeigt jeden ersetzten Wert neben dem Original. Behalte sie für dich.
+- Eine vorhandene Datei wird nur mit `--force` ersetzt. Der Mitschnitt selbst wird nie verändert.
+
+### Ein Paket schreiben
+
+- **Werte** können fest sein, der eingebauten Fahrt folgen oder eine Rampe, eine Kurve, Stufen, eine Folge oder Rauschen sein. Eine
+  `sequence` geht bei jedem Lesen weiter; mit `repeat` false bleibt sie bei ihrem letzten Wert.
+- **Ereignisse** kommen zu einer festen Zeit (`at_s`), nach einer Zahl von Anfragen (`at_request`) oder zufällig
+  (`chance_per_request`, `rate_per_minute`, begrenzt durch `cooldown_s`, `max_times`, `after_s` und `before_s`). Sie trennen die
+  Verbindung, bringen ein Steuergerät zum Schweigen oder ändern seine Fehler.
+- **Kollisionen**: Mit `collision` kommt eine Antwort als `data_error`, `garbled` oder `duplicate` an.
+- **Nach einem Abbruch** durch ein Ereignis geht derselbe Durchlauf weiter, wenn du dich neu verbindest. Trennst du selbst oder
+  wählst ein anderes Paket oder einen anderen Startwert, beginnt er von vorn.
+- **Einen Durchlauf wiederholen**: Ereignisse, die nach der Zeit gehen, können auf einem langsameren Computer eine andere Anfrage
+  treffen.
+- **Grenzen**: Eine Datei hat höchstens 1 MB. Unbekannte Felder, Werte, die im Kreis aufeinander verweisen, und Ketten von mehr
+  als 16 Werten werden abgelehnt. Jeder Fehler wird mit seiner Stelle genannt, zum Beispiel `signals.fuel.then[1].clamp`.

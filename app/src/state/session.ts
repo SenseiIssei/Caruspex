@@ -32,7 +32,7 @@ import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
-import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
+import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, unknownTitle, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
@@ -54,6 +54,15 @@ export interface DashboardFinding {
   title: string;
   text: string;
   meta: string;
+}
+
+export interface UnitVin {
+  vin: string;
+  unit: string;
+  // Two units tell different ones: vin is empty.
+  conflict: boolean;
+  // The sentence about it for the start page.
+  text: string;
 }
 
 export interface SessionState {
@@ -82,6 +91,9 @@ export interface SessionState {
   // generated id for cars without a VIN).
   carId: string;
   vin: string;
+  // The VIN a scan read from another control unit when the car told none
+  // (state/unitVin.ts). Never a proof of which car this is.
+  unitVin: UnitVin | null;
   // Connect-time identification prompt when a VIN-less car is unmatched, tied,
   // or its Dedicated adapter contradicts the connected vehicle.
   pendingIdPrompt: VehicleIdentifiedEvent | null;
@@ -148,6 +160,7 @@ const initial: SessionState = {
   connectedAt: "",
   carId: "",
   vin: "",
+  unitVin: null,
   pendingIdPrompt: null,
   lastFingerprint: null,
   adapterMismatch: false,
@@ -235,7 +248,8 @@ export function setProMode(on: boolean): void {
 export async function applySettings(values: AppSettings): Promise<void> {
   const before = settingsStore.get().values;
   settingsStore.set({ values });
-  await call("save_settings", { values });
+  // They apply now, but would be gone after the next start.
+  await call("save_settings", { values }).catch(() => toast(t("caruspex::GaragePage", "Speichern hat nicht geklappt."), "error"));
   if (values.logToFile && values.logPath && (!before.logToFile || before.logPath !== values.logPath)) {
     appendLog(t(MW, "Protokoll wird zusätzlich nach %1 geschrieben.", values.logPath));
   }
@@ -299,7 +313,9 @@ export function setLink(link: Link, text: string): void {
 // page does not take its place in the garage.
 let fullCheck: { carId: string; score: number; codes: string; at: number } | null = null;
 
-const codesNow = () => session.get().faults.map((f) => f.code).sort().join();
+// Which codes the fault memory holds, to see whether a result still fits.
+export const codesOf = (faults: readonly { code: string }[]): string => faults.map((f) => f.code).sort().join();
+const codesNow = () => codesOf(session.get().faults);
 const activeCarId = (s = session.get()): string => s.carId || s.vin;
 
 function scoreForGarage(): number {
@@ -376,6 +392,7 @@ function resetVehicle(): Partial<SessionState> {
     connectedAt: "",
     carId: "",
     vin: "",
+    unitVin: null,
     pendingIdPrompt: null,
     lastFingerprint: null,
     adapterMismatch: false,
@@ -426,7 +443,13 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   void sayAlarmNotice(car.codeBrand || car.brand);
   // A worker-selected car already went through selectGarageCar. Looking it
   // up again by VIN could create a second entry for a dedicated adapter.
-  if (selectedId) return;
+  if (selectedId) {
+    // First met by a version that did not know the maker yet: the garage
+    // still calls it unknown. A name the owner gave stays.
+    const name = findCar(selectedId)?.name;
+    if (car.known && (name === "" || name === unknownTitle())) touchCar(selectedId, car.title, car.subtitle, car.body);
+    return;
+  }
   if (car.known) toast(t(MW, "Erkannt: %1", car.title), "success");
   touchCar(vin, car.title, car.subtitle, car.body);
   const savedCar = findCar(vin);
@@ -438,12 +461,14 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
 }
 
 // A car that tells no VIN is what the garage knows of it: the number its owner
-// typed, or the model its owner picked.
-async function identifySaved(id: string): Promise<void> {
+// typed, or the model its owner picked. That one also counts more than a
+// number (told) from a control unit that may come from another car.
+export async function identifySaved(id: string, told = ""): Promise<void> {
   const saved = findCar(id);
-  if (!saved) return;
-  const picked = saved.vin ? null : await generationOf(saved.model ?? "").catch(() => null);
-  const car = saved.vin ? await identifyVin(saved.vin, saved.model) : picked && (await identifyGeneration(picked, 0));
+  const number = saved?.vin || told;
+  const typed = saved?.vin && !saved.vinUnit;
+  const picked = typed ? null : await generationOf(saved?.model ?? "").catch(() => null);
+  const car = picked ? await identifyGeneration(picked, 0) : number ? await identifyVin(number, saved?.model) : null;
   const { vin, carId } = session.get();
   if (!car?.known || vin || carId !== id) return;
   session.set({ identity: car });
@@ -508,6 +533,7 @@ export function selectGarageCar(
   // Without a VIN the model hangs on the garage car.
   session.set({ carId: id, pendingIdPrompt: null, ...(vin || carId === id ? {} : { identity: null }) });
   if (!vin) void identifySaved(id);
+  if (!vin && session.get().unitVin) void import("./unitVin").then((m) => m.takeUnitVin());
   if (fingerprint) updateCarFingerprint(id, fingerprint);
   if (dedicatedAdapter && dedicatedAdapter.kind && dedicatedAdapter.device) {
     setDedicatedAdapter(id, dedicatedAdapter);
@@ -722,6 +748,7 @@ export function startSession(): void {
       return { udsEcus: [...list, row] };
     }),
   );
+  on("unit_vin", (told) => void import("./unitVin").then((m) => m.takeUnitVin(told)));
   on("uds_left_out_result", ({ request }) =>
     session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),
   );

@@ -1,4 +1,4 @@
-<!-- en: 1e3cb301 -->
+<!-- en: 92619711 -->
 # AI-programma's
 
 Een AI-programma op je computer kan de auto via Caruspex uitlezen. Je vraagt het in je eigen woorden, bijvoorbeeld "Wat is er
@@ -40,7 +40,8 @@ Als Caruspex open en verbonden is, kan de AI deze verbinding gebruiken, ook bij 
 openen. Zet het aan in de [instellingen](Settings.md) onder **AI leest mee**. Het stopt wanneer je Caruspex sluit.
 
 - De AI kan daar alleen lezen. Wissen is op deze manier niet mogelijk.
-- Wat jij aanklikt, gaat voor.
+- Wat jij aanklikt, gaat voor. Je kunt Caruspex minimaliseren of in een ander venster werken, de AI leest gewoon verder.
+- Bij een auto zonder VIN geldt het model dat je in Caruspex hebt gekozen ook voor de AI.
 - De titelbalk laat zien dat het aanstaat en wat er gelezen wordt. **Wat de AI heeft gelezen** toont de laatste verzoeken.
 
 ## Storingen laten wissen

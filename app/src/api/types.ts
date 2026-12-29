@@ -160,6 +160,8 @@ export interface CustomRow {
   range?: readonly [number, number];
   // Its equation goes on from reading to reading: a total, a mean.
   overTime?: boolean;
+  // References in its equation that fit several different values.
+  unclear?: readonly { reference: string; used: string; others: readonly string[] }[];
 }
 
 // analysis::Level: 0 good, 1 info, 2 warning, 3 critical.
@@ -729,6 +731,9 @@ export interface GarageCar {
   // Where vin came from: "obd" or an OBD source when the car reported it,
   // "manual" when the owner typed it. A manual VIN is not used to recognise the car.
   vinSource?: string;
+  // The control unit that told this VIN because the engine tells none. It can
+  // come from another car, so such a VIN counts like a typed one ("manual").
+  vinUnit?: string;
   name: string;
   description: string;
   bodyStyle: number;

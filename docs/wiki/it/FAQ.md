@@ -1,4 +1,4 @@
-<!-- en: 95516f8c -->
+<!-- en: 83929e04 -->
 # Domande frequenti
 
 ### Caruspex costa qualcosa?
@@ -8,7 +8,7 @@ No. È software libero con licenza MIT, senza pubblicità, account o extra a pag
 ### Quale adattatore devo comprare?
 
 Per la maggior parte delle persone un ELM327 USB con chip FTDI o CH340, oppure un OBDLink. Per un iPhone deve essere
-Bluetooth LE o Wi-Fi. Vedi [Scegliere un adattatore](Choosing-an-adapter.md).
+Bluetooth LE, Wi-Fi o l'OBDLink MX+. Vedi [Scegliere un adattatore](Choosing-an-adapter.md).
 
 ### Funziona con la mia auto?
 

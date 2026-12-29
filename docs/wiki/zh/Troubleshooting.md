@@ -1,4 +1,4 @@
-<!-- en: 1a3ec0ab -->
+<!-- en: de5d4a3d -->
 # 故障排查
 
 先试试[演示车辆](Demo-car.md)。如果它能用，说明 Caruspex 没问题，毛病出在电脑和车之间。
@@ -22,9 +22,10 @@
 ### 蓝牙
 
 - 低功耗蓝牙适配器不在系统里配对，只在 Caruspex 里搜索。OBDLink CX 和 [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) 会在连接时要求配对。
+- 适配器能连上但没有应答：关闭其他 OBD 应用。在 Android 上删除配对，重新插上适配器，再配对一次。
 - 经典蓝牙适配器要先在系统里配对，PIN 码通常是 `1234` 或 `0000`。
 - 一个适配器只跟一台设备通信。把之前用过它的手机的蓝牙关掉。
-- iPhone：经典蓝牙（以及因此 OBDLink MX+ 和 LX）无法使用，见[手机和平板](Phones-and-tablets.md#iphone-and-ipad)。
+- iPhone：请先在 iPhone 设置中配对 OBDLink MX+，它需要 TestFlight 版本。其他经典蓝牙适配器（例如 OBDLink LX）无法使用，见[手机和平板](Phones-and-tablets.md#iphone-and-ipad)。
 
 ### WLAN
 

@@ -481,7 +481,7 @@ fn agv4000b(on_can: bool, sent: Log) -> impl Transport {
 fn an_adapter_that_picks_the_protocol_itself_is_asked_what_it_picked() {
     let _english = language(Language::English);
     // K-line first: 0100 is answered while protocol 5 would be tried.
-    for order in ["54312678", "67891543", "5"] {
+    for order in ["54312678", "678915432", "5"] {
         let elm = connect(agv4000b(true, Log::default()), order);
         assert_eq!(elm.protocol_id(), '6', "{order}");
         assert!(elm.is_can());
@@ -558,7 +558,7 @@ fn silent_car(sent: Log) -> impl Transport {
 #[test]
 fn a_car_kept_off_can_is_only_asked_on_the_k_line_and_j1850() {
     let _english = language(Language::English);
-    for order in ["54312678", "67891543", "6543789", "6", ""] {
+    for order in ["54312678", "678915432", "6543789", "6", ""] {
         let sent = Log::default();
         let mut elm = Elm327::new();
         elm.set_can_allowed(false);

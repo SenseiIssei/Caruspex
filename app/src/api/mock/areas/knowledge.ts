@@ -115,11 +115,8 @@ function loadFamilies(): Promise<FamilyRecord[]> {
 
 // --- Text helpers of VehicleCatalog.cpp ------------------------------------------------
 
-// The newest model year a "still built" generation can have.
-const OPEN_END = 2027;
-
-const endYear = (g: GenRecord) => (g[4] ? g[4] : OPEN_END);
-const covers = (g: GenRecord, year: number) => year >= g[3] && year <= endYear(g);
+// A generation that is still built (0) has no last year.
+const covers = (g: GenRecord, year: number) => year >= g[3] && (!g[4] || year <= g[4]);
 
 // Lower case without accents, so "Škoda", "skoda" and "SKODA" are equal and
 // "Citroen" finds "Citroën".

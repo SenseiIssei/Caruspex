@@ -90,6 +90,13 @@ android {
     buildFeatures {
         buildConfig = true
     }
+    // The list of libraries that Android's build tool would add, encrypted for
+    // Google Play, so nobody else can read it. The SBOM of the release has it
+    // in the open, and F-Droid takes no APK with it.
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 }
 
 kotlin {

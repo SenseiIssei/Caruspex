@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::Garage",
+  "de": "Die Garage lässt sich gerade nicht speichern. Caruspex versucht es wieder.",
+  "en": "The garage cannot be saved right now. Caruspex tries again.",
+  "tr": {
+   "es": "El garaje no se puede guardar en este momento. Caruspex lo intentará de nuevo.",
+   "fr": "Impossible d'enregistrer le garage pour le moment. Caruspex va réessayer.",
+   "pt": "Não é possível guardar a garagem neste momento. O Caruspex vai tentar de novo.",
+   "it": "Al momento non è possibile salvare il garage. Caruspex riproverà.",
+   "nl": "De garage kan nu niet worden opgeslagen. Caruspex probeert het opnieuw.",
+   "pl": "Nie można teraz zapisać garażu. Caruspex spróbuje ponownie.",
+   "cs": "Garáž teď nelze uložit. Caruspex to zkusí znovu.",
+   "ru": "Сейчас не удаётся сохранить гараж. Caruspex попробует снова.",
+   "uk": "Зараз не вдається зберегти гараж. Caruspex спробує знову.",
+   "tr": "Garaj şu anda kaydedilemiyor. Caruspex yeniden deneyecek.",
+   "ar": "لا يمكن حفظ المرآب حاليًا. سيحاول Caruspex مجددًا.",
+   "zh": "目前无法保存车库。Caruspex 会再次尝试。",
+   "ja": "現在ガレージを保存できません。Caruspex は再試行します。",
+   "ko": "지금은 차고를 저장할 수 없습니다. Caruspex가 다시 시도합니다.",
+   "hi": "गैराज अभी सहेजा नहीं जा सकता। Caruspex फिर कोशिश करेगा।",
+   "id": "Garasi saat ini tidak dapat disimpan. Caruspex akan mencoba lagi.",
+   "he": "אי אפשר לשמור את המוסך כרגע. Caruspex ינסה שוב."
+  }
+ }
+]

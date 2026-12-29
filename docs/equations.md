@@ -54,6 +54,14 @@ INTERP(a:'fuel_level')
 
 What an equation refers to is read along by itself.
 
+Several values may have the same ModeAndPID or the same name. Then the first one in your list is meant, no matter what
+else is ticked, and a value you imported comes before a built-in one. A full name comes before a short one. If that value
+is switched off, the formula says so and no other value takes its place. When the values differ, Live values shows a note
+below the formula, and the command line lists it as `unclearReferences`. A name that only one value has is always clear.
+
+Built-in values keep their English names in every language, so use those in a formula you want to share. The translated
+name works too, while the app is in that language.
+
 ## Conditions
 
 ```text

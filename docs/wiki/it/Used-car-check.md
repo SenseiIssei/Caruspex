@@ -1,4 +1,4 @@
-<!-- en: a2473570 -->
+<!-- en: 87996bb3 -->
 # Controllo auto usata
 
 Per quando vai a vedere un'auto prima di comprarla. Porta un portatile o un telefono e un adattatore, chiedi al venditore,
@@ -15,7 +15,7 @@ inserisci l'adattatore e apri **Auto usata**. Il controllo dura circa mezzo minu
 | La memoria è stata appena cancellata? | Distanza e tempo dall'ultima cancellazione, e i monitor di prontezza. |
 | C'è qualcosa che non va? | Codici errore, un breve controllo della salute e l'alimentazione a 12 V. |
 | Che cosa si rompe spesso? | **Difetti tipici di questa generazione** per età o chilometraggio, per molti modelli, dalle revisioni MOT britanniche del 2024. |
-| C'è un richiamo? | Gli elenchi ufficiali dei Paesi Bassi e degli Stati Uniti, incorporati nel programma. |
+| C'è un richiamo? | Gli elenchi ufficiali dei Paesi Bassi e degli Stati Uniti, incorporati nel programma. I richiami che dicono di non guidare l'auto o di parcheggiarla all'aperto compaiono per primi. |
 | Com'è la batteria? | Sulle auto elettriche lo stato di salute, se l'auto lo comunica. |
 
 Il risultato è un semaforo, con domande da fare al venditore e un PDF da portare via.
