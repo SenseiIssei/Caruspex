@@ -311,12 +311,12 @@ pub fn prior_centre_for_segs(segs: &[Segment]) -> f64 {
     let mut dl = 0.0;
     for s in segs {
         if let (Some(first), Some(last)) = (s.points.first(), s.points.last()) {
-            df += last.f - first.f;
+            df += (last.f - first.f).abs();
             dl += (first.l - last.l).abs();
         }
     }
     if dl > 1e-6 && df > 1e-6 {
-        (df / dl).ln().clamp(-4.0, 4.0)
+        (df / dl).ln().clamp(-10.0, 10.0)
     } else {
         0.33_f64.ln()
     }
@@ -996,7 +996,7 @@ pub fn eval_uncertainty_at_l(curve: &CurveEval, cov_q: &[f64], l: f64) -> Uncert
     } else {
         x_min + span * g / g_max
     };
-    let dev_pct = corr_pct - l.clamp(0.0, 100.0);
+    let dev_pct = corr_pct - l;
     let corr_sd_pct = if l <= x_min || l >= x_max {
         0.0
     } else {
@@ -1019,8 +1019,8 @@ pub fn eval_uncertainty_at_l(curve: &CurveEval, cov_q: &[f64], l: f64) -> Uncert
 
 /// Merge a new [lo, hi] visited raw-sensor interval into sorted disjoint intervals.
 pub fn merge_interval(intervals: &mut Vec<(f64, f64)>, lo: f64, hi: f64) {
-    let a = lo.clamp(0.0, 100.0);
-    let b = hi.clamp(0.0, 100.0);
+    let a = lo;
+    let b = hi;
     let (a, b) = if a <= b { (a, b) } else { (b, a) };
     intervals.push((a, b));
     intervals.sort_by(|x, y| x.0.total_cmp(&y.0));
@@ -1387,6 +1387,7 @@ impl AdaptiveSolver {
         let u_cap = eval_uncertainty_at_l(&curve, &cov_q, self.cfg.trusted_max);
         let g100 = curve.g_knots[curve.dens.len()];
         let rms = self.compute_data_rms(&curve);
+        let reliability = self.compute_reliability(&curve, &cov_q, u_cap.g, u_cap.g_sd);
 
         DriveFitResult {
             drive_idx: self.total_drives_seen,
@@ -1403,19 +1404,20 @@ impl AdaptiveSolver {
             visited: self.visited.clone(),
             grid_corr,
             grid_dev,
-            grid_corr_sd: grid_corr_sd.clone(),
+            grid_corr_sd,
             knot_corr,
             knot_dev,
             knot_sd,
             chi2_per_dof,
             cov_scale,
-            reliability: self.compute_reliability(&grid_corr_sd, u_cap.g, u_cap.g_sd),
+            reliability,
         }
     }
 
     fn compute_reliability(
         &self,
-        grid_corr_sd: &[f64],
+        curve: &CurveEval,
+        cov_q: &[f64],
         g_top: f64,
         sd_top: f64,
     ) -> ReliabilityScore {
@@ -1442,16 +1444,14 @@ impl AdaptiveSolver {
         let interior = 1.0 / (1.0 + (largest / span / 0.10).powi(2));
         let coverage_factor = visited_fraction * edge * interior;
 
-        // Precision: RMS of the (already cov_scale-inflated) corrected-curve sd over the
-        // integer grid tmin..=tmax, combined with the relative capacity uncertainty.
+        // Precision: RMS of the (already cov_scale-inflated) corrected-curve sd over a
+        // uniform grid spanning [tmin, tmax], combined with the relative capacity uncertainty.
         let mut sum_sq = 0.0;
-        let mut n = 0usize;
-        for (l, &sd) in grid_corr_sd.iter().enumerate().take(101) {
-            let lf = l as f64;
-            if lf >= lo - 1e-9 && lf <= hi + 1e-9 {
-                sum_sq += sd * sd;
-                n += 1;
-            }
+        let n = 101usize;
+        for i in 0..n {
+            let lf = lo + span * (i as f64 / (n - 1) as f64);
+            let sd = eval_uncertainty_at_l(curve, cov_q, lf).corr_sd_pct;
+            sum_sq += sd * sd;
         }
         let sd_rms = if n > 0 {
             (sum_sq / n as f64).sqrt()
@@ -1539,7 +1539,12 @@ impl AdaptiveSolver {
         }
         let n_seg = self.segs.len();
         let n_params = (self.knots.len() - 1) + n_seg + n_seg;
-        let dof = (n as f64 - n_params as f64).max(1.0);
+        let nominal_dof = n as f64 - n_params as f64;
+        let dof = if nominal_dof > 0.0 {
+            nominal_dof
+        } else {
+            n as f64
+        };
         chi2 / dof
     }
 

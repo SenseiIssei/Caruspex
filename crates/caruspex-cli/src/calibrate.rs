@@ -248,6 +248,14 @@ pub(crate) fn parse_export(text: &str) -> Result<(String, FitInput), String> {
             .unwrap_or("");
         let out_unit = c.get("outputUnit").and_then(Value::as_str).unwrap_or("");
         input.same_unit = x_unit.is_empty() || out_unit.is_empty() || x_unit == out_unit;
+        input.output_is_percent =
+            out_unit.trim() == "%" || (out_unit.is_empty() && input.same_unit);
+        input.rate_direction = c
+            .get("rate")
+            .and_then(|r| r.get("direction"))
+            .and_then(Value::as_i64)
+            .map(|d| if d > 0 { 1 } else { -1 })
+            .unwrap_or(-1);
         input.sensor_limits = if x_unit == "%" || (x_unit.is_empty() && input.same_unit) {
             Some((0.0, 100.0))
         } else {
@@ -416,6 +424,12 @@ fn format_human(title: &str, r: &FitResult) -> String {
     for &(x, y) in &r.table {
         out.push_str(&format!("  {x:>7.2} -> {y:>7.2}\n"));
     }
+    if let Some(d) = &r.capacity_disagreement {
+        out.push_str(&format!("Warning    : {d}\n"));
+    }
+    for w in &r.warnings {
+        out.push_str(&format!("Warning    : {w}\n"));
+    }
     out
 }
 
@@ -494,5 +508,48 @@ mod tests {
                 max: 95.0
             })
         );
+    }
+    #[test]
+    fn amp_hour_export_needs_no_capacity_and_prints_relative_warning() {
+        let export = r#"{
+            "curve": {
+                "name": "battery_charge",
+                "x": { "unit": "V" },
+                "outputUnit": "Ah",
+                "rate": { "direction": 1 }
+            },
+            "observations": [
+                { "type": "step", "xStart": 12.0, "xEnd": 12.6, "deltaObs": 120.0, "sigma": 0.5 }
+            ]
+        }"#;
+        let (title, mut input) = parse_export(export).unwrap();
+        assert!(!input.same_unit);
+        assert!(!input.output_is_percent);
+        assert_eq!(input.capacity, None);
+        let res = solve_curve(&input).unwrap();
+        assert_eq!(res.table, vec![(12.0, 0.0), (12.6, 120.0)]);
+        let human = format_human(&title, &res);
+        assert!(
+            human.contains("relative to the lowest observed reading"),
+            "{human}"
+        );
+        assert!(result_to_json(&title, &res).contains("relative to the lowest observed reading"));
+
+        input.output_is_percent = true;
+        input.capacity = Some(300.0);
+        assert!(
+            solve_curve(&input)
+                .unwrap_err()
+                .contains("needs a reference point")
+        );
+
+        let with_range = export.replace(
+            r#""outputUnit": "Ah""#,
+            r#""outputUnit": "%", "trustedRange": [12.0, 12.6]"#,
+        );
+        let (_, endpoint_input) = parse_export(&with_range).unwrap();
+        assert_eq!(endpoint_input.capacity, None);
+        let endpoint_res = solve_curve(&endpoint_input).unwrap();
+        assert_eq!(endpoint_res.table, vec![(12.0, 0.0), (12.6, 100.0)]);
     }
 }

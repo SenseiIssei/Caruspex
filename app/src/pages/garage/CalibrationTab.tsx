@@ -1003,7 +1003,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
           )}
         </Card>
       ) : null}
-      {activeSummary ? <CalibrationFitCard carId={id} curve={activeSummary.config} observations={observations} /> : null}
+      {activeSummary ? <CalibrationFitCard key={`${id}\0${activeSummary.config.name}`} carId={id} curve={activeSummary.config} observations={observations} /> : null}
     </div>
   );
 }

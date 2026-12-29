@@ -1,6 +1,6 @@
 // Curve visualization, calculation controls, and apply/rollback actions for
 // one selected calibration curve.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   call,
   type CalibrationCurveConfig,
@@ -77,31 +77,73 @@ export function CalibrationFitCard({
   // A stand-in for 012F added or removed elsewhere changes whether an applied
   // fuel curve is used, so the state is read again when the Garage changes.
   const cars = useGarage((g) => g.cars);
+  const curveKey = `${carId}\0${curve.name}`;
+  const activeKeyRef = useRef(curveKey);
+  // Counts what the buttons start. Reading the state again has a count of its
+  // own: it also happens with every new observation while driving and must not
+  // make a running calculation look outdated.
+  const seqRef = useRef(0);
+  const refreshRef = useRef(0);
+  const mountedRef = useRef(true);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    activeKeyRef.current = curveKey;
+    seqRef.current += 1;
+    setStatus(null);
+    setMethod("auto");
+    setBusy(false);
+    setError("");
+  }, [curveKey]);
+
+  const isCurrent = useCallback(
+    (key: string, seq: number) =>
+      mountedRef.current && activeKeyRef.current === key && seqRef.current === seq,
+    [],
+  );
 
   const refresh = useCallback(async () => {
+    const key = curveKey;
+    const seq = seqRef.current;
+    const turn = ++refreshRef.current;
+    const stale = () => !isCurrent(key, seq) || refreshRef.current !== turn;
     try {
       const st = await call("calibration_fit_state", { carId, car: calibrationCar(carId), curveName: curve.name });
+      if (stale()) return;
       setStatus(st);
       setError("");
     } catch (e) {
+      if (stale()) return;
       setError(String(e));
     }
-  }, [carId, curve.name]);
+  }, [carId, curve.name, curveKey, isCurrent]);
 
   useEffect(() => {
     void refresh();
   }, [refresh, observations.length, cars]);
 
   const toggleFit = async (next: boolean) => {
+    const key = curveKey;
+    const seq = seqRef.current;
     try {
       await call("calibration_set_fit", { carId, curveName: curve.name, fit: next });
+      if (!isCurrent(key, seq)) return;
       await refresh();
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     }
   };
 
   const calculateNow = async () => {
+    const key = curveKey;
+    const seq = ++seqRef.current;
     setBusy(true);
     setError("");
     try {
@@ -111,68 +153,85 @@ export function CalibrationFitCard({
         curveName: curve.name,
         method: method === "auto" ? null : method,
       });
+      if (!isCurrent(key, seq)) return;
+      refreshRef.current += 1;
       setStatus(st);
       toast(tr("Kurve berechnet"));
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
   const applyProposal = async () => {
+    const key = curveKey;
     const hadTable = Boolean(status?.activeTable && status.activeTable.length > 0);
     const body = hadTable
       ? tr("Diese Funktion ist experimentell. Die bisherige Tabelle wird als Kopie behalten, damit du jederzeit zurückgehen kannst.")
       : tr("Diese Funktion ist experimentell. Die berechnete Tabelle wird für diese Kurve verwendet und kann jederzeit wieder entfernt werden.");
     const ok = await confirm({
       title: tr("Diese Kurve verwenden?"),
-      text: body,
+      text: [body, ...(status?.proposal?.warnings ?? [])].join("\n\n"),
       confirm: tr("Diese Kurve verwenden"),
       cancel: cancelText(),
     });
     const car = calibrationCar(carId);
-    if (!ok || !car) return;
+    if (!ok || !car || !mountedRef.current || activeKeyRef.current !== key) return;
+    const seq = ++seqRef.current;
     setBusy(true);
     try {
       const st = await call("calibration_apply_proposal", { carId, car, curveName: curve.name });
-      setStatus(st);
+      // Into the garage in any case: the curve counts as applied from here
+      // on, also when another card is shown by now.
       setLookupTable(carId, curve.name, st.activeTable);
+      if (!isCurrent(key, seq)) return;
+      setStatus(st);
       toast(tr("Kurve übernommen"));
       onTableChanged?.();
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
   const discardProposal = async () => {
+    const key = curveKey;
+    const seq = ++seqRef.current;
     setBusy(true);
     try {
       const st = await call("calibration_discard_proposal", { carId, car: calibrationCar(carId), curveName: curve.name });
+      if (!isCurrent(key, seq)) return;
       setStatus(st);
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
   const rollback = async () => {
     const car = calibrationCar(carId);
     if (!car) return;
+    const key = curveKey;
+    const seq = ++seqRef.current;
     setBusy(true);
     try {
       const st = await call("calibration_rollback_table", { carId, car, curveName: curve.name });
-      setStatus(st);
       setLookupTable(carId, curve.name, st.activeTable);
+      if (!isCurrent(key, seq)) return;
+      setStatus(st);
       toast(tr("Vorheriger Zustand wiederhergestellt"));
       onTableChanged?.();
     } catch (e) {
+      if (!isCurrent(key, seq)) return;
       setError(String(e));
     } finally {
-      setBusy(false);
+      if (isCurrent(key, seq)) setBusy(false);
     }
   };
 
@@ -211,6 +270,14 @@ export function CalibrationFitCard({
         ) : null}
 
         {prop?.capacityDisagreement ? <Note tone="warn">{prop.capacityDisagreement}</Note> : null}
+
+        {prop?.warnings && prop.warnings.length > 0 ? (
+          <Note tone="warn">
+            {prop.warnings.map((w, i) => (
+              <div key={i}>{w}</div>
+            ))}
+          </Note>
+        ) : null}
 
         {status?.notInEffect ? <Note tone="warn">{notInEffectText(status.notInEffect)}</Note> : null}
 
