@@ -25,6 +25,21 @@ use serde_json::{Value, json};
 use crate::rows::*;
 use crate::settings::AppSettings;
 
+/// What keeps the Android foreground service running (see
+/// `Worker::background_reasons`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg(any(target_os = "android", test))]
+pub(super) enum BackgroundReason {
+    /// Calibration collection of at least one curve of the connected car.
+    Calibration,
+    /// A started trip computer.
+    TripComputer,
+}
+
+/// The values the trip computer can use, the same list as TRIP_PIDS of the
+/// trip page (TripPage.tsx). The worker skips what the car lacks.
+pub(super) const TRIP_PIDS: [i32; 8] = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
+
 mod adapter;
 #[cfg(desktop)]
 mod ai;
@@ -254,6 +269,8 @@ pub enum Job {
     SetTruck(Option<u32>),
     /// Reloads active calibration curves and updates background polling.
     SyncCalibration,
+    /// The trip computer was started (true) or stopped (false).
+    SetTripRunning(bool),
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -448,6 +465,12 @@ pub struct Worker {
     /// Standard PIDs and custom keys needed by active calibration curves.
     cal_poll_pids: Vec<i32>,
     cal_poll_custom: Vec<i32>,
+    /// True from trip_start until trip_stop: the trip computer needs its
+    /// values whichever page is open.
+    trip_running: bool,
+    /// Standard PIDs the running trip computer needs, read by the worker
+    /// itself like the values of active calibration curves.
+    trip_poll_pids: Vec<i32>,
     /// True while the Android background collection foreground service is running.
     #[cfg(target_os = "android")]
     background_service: bool,
@@ -706,6 +729,8 @@ impl Worker {
             page_live: false,
             cal_poll_pids: Vec::new(),
             cal_poll_custom: Vec::new(),
+            trip_running: false,
+            trip_poll_pids: Vec::new(),
             #[cfg(target_os = "android")]
             background_service: false,
             poll_pids: Vec::new(),
@@ -1054,15 +1079,29 @@ impl Worker {
         }
     }
 
-    /// Whether the Android background collection foreground service should run.
-    /// Scoped to active calibration collection for now, structured so general
-    /// background measuring or the trip computer can opt in later.
+    /// The reasons the Android foreground service keeps the app running.
+    /// The service stays up while any of them is active; a later feature,
+    /// adds its own reason here.
+    #[cfg(any(target_os = "android", test))]
+    pub(super) fn background_reasons(&self) -> Vec<BackgroundReason> {
+        let mut reasons = Vec::new();
+        if !self.obd_ready || self.truck_connected() {
+            return reasons;
+        }
+        if self.has_cal_poll() && self.calibration.borrow().collecting() {
+            reasons.push(BackgroundReason::Calibration);
+        }
+        if self.trip_running {
+            reasons.push(BackgroundReason::TripComputer);
+        }
+        reasons
+    }
+
+    /// Whether the Android foreground service should run: the setting "Keep
+    /// running in the background" is on and at least one reason is active.
     #[cfg(any(target_os = "android", test))]
     pub(super) fn background_service_wanted(&self) -> bool {
-        self.obd_ready
-            && !self.truck_connected()
-            && self.has_cal_poll()
-            && self.calibration.borrow().collecting()
+        self.settings.keep_running_in_background && !self.background_reasons().is_empty()
     }
 
     pub(super) fn sync_background_service(&mut self) {
@@ -1093,6 +1132,8 @@ impl Worker {
         self.interrupt.store(false, Ordering::SeqCst);
         self.cal_poll_pids.clear();
         self.cal_poll_custom.clear();
+        self.trip_running = false;
+        self.trip_poll_pids.clear();
         self.sync_background_service();
         self.stop_live();
         self.elm.disconnect();
@@ -1352,6 +1393,10 @@ impl Worker {
             Job::ApplySettings(values) => self.apply_settings(values),
             Job::SetTruck(rate) => self.truck_request = rate,
             Job::SyncCalibration => self.sync_calibration_poll(),
+            Job::SetTripRunning(on) => {
+                self.trip_running = on;
+                self.sync_calibration_poll();
+            }
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),
             Job::Shutdown => self.shutdown(),
@@ -1385,6 +1430,7 @@ impl Worker {
             });
         self.elm.set_verbose(self.settings.log_raw);
         self.apply_session_setting();
+        self.sync_background_service();
     }
 
     #[cfg(test)]

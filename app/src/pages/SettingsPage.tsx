@@ -11,7 +11,7 @@ import { confirm, Modal } from "../components/Modal";
 import { Button, Card, Check, FieldLabel, NumberInput, Page, PageHeader, Segmented, Select, TextInput } from "../components/ui";
 import { LANGUAGES, locale, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
-import { isIos, isMobileApp, noKLineCable, noKklCable } from "../lib/platform";
+import { isAndroid, isIos, isMobileApp, noKLineCable, noKklCable } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
 import { CURRENCIES, setUnits } from "../lib/units";
 import { aiStore, showAiCalls, switchAi } from "../state/aiAlong";
@@ -425,6 +425,23 @@ export default function SettingsPage() {
             {tr("Beim Start gleich mit dem zuletzt benutzten Anschluss verbinden")}
           </Check>
         </Full>
+        {isAndroid && (
+          <>
+            <Full>
+              <Check
+                checked={values.keepRunningInBackground}
+                onChange={(v) => change({ keepRunningInBackground: v })}
+              >
+                {tr("Im Hintergrund weiterlaufen")}
+              </Check>
+            </Full>
+            <Hint>
+              {tr(
+                "Solange die Kalibrierung Daten sammelt oder der Fahrtcomputer läuft, bleibt Caruspex mit dem Adapter verbunden, auch wenn die App nicht auf dem Bildschirm ist. Dazu zeigt Android eine stille Benachrichtigung.",
+              )}
+            </Hint>
+          </>
+        )}
       </Group>
 
       <AiAlongGroup />

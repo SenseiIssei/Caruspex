@@ -1604,15 +1604,18 @@ pub(crate) fn trip_start(state: State<'_, AppState>) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.start();
     }
+    state.worker.send(crate::worker::Job::SetTripRunning(true));
 }
 
 #[tauri::command]
 pub(crate) fn trip_stop(state: State<'_, AppState>) -> Value {
-    state
+    let summary = state
         .trip
         .lock()
         .map(|mut t| t.stop())
-        .unwrap_or(Value::Null)
+        .unwrap_or(Value::Null);
+    state.worker.send(crate::worker::Job::SetTripRunning(false));
+    summary
 }
 
 #[tauri::command]

@@ -251,7 +251,7 @@ impl Worker {
         self.standing = Vec::new();
         let mut combined = self.asked_pids.clone();
         if !self.live_timing {
-            for &pid in &self.cal_poll_pids {
+            for &pid in self.cal_poll_pids.iter().chain(&self.trip_poll_pids) {
                 if !combined.contains(&pid) {
                     combined.push(pid);
                 }
@@ -287,6 +287,8 @@ impl Worker {
         // The pages hear of it here as well: right after connecting, long
         // before somebody reads the faults.
         self.emit("car_pids", json!({ "pids": supported }));
+        // The trip computer reads only the values the car has.
+        self.trip_poll_pids = self.trip_poll_needs();
         self.share_out();
         self.tell_stand_ins();
     }

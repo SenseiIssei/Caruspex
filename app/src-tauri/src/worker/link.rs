@@ -226,6 +226,7 @@ impl Worker {
         self.calibration.borrow_mut().finish();
         self.cal_poll_pids.clear();
         self.cal_poll_custom.clear();
+        self.trip_poll_pids.clear();
         self.sync_background_service();
         self.end_live();
         self.forget_car_quiet();

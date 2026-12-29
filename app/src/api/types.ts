@@ -434,6 +434,9 @@ export interface AppSettings {
   watchFaults: boolean;
   // The driving mode reads new warnings aloud.
   speakWarnings: boolean;
+  // Android: a foreground service keeps the app running while it is not on
+  // the screen and calibration collection or the trip computer needs it.
+  keepRunningInBackground: boolean;
   // Clearing.
   clearAttempts: number;
   confirmClear: boolean;
@@ -489,6 +492,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   extendedSessionValues: true,
   watchFaults: false,
   speakWarnings: true,
+  keepRunningInBackground: true,
   clearAttempts: 5,
   confirmClear: true,
   basicSettingIntervalMs: 180,

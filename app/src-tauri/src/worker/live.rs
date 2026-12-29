@@ -55,7 +55,7 @@ impl Worker {
         }
         if self.asked_pids.is_empty() {
             self.page_live = false;
-            if self.has_cal_poll() {
+            if self.has_background_poll() {
                 self.poll_timer.set_interval(self.poll_interval());
             } else {
                 self.poll_timer.stop();
@@ -113,7 +113,7 @@ impl Worker {
         self.live_timing = false;
         self.page_live = false;
         self.send_waiting();
-        if self.obd_ready && !self.truck_connected() && self.has_cal_poll() {
+        if self.obd_ready && !self.truck_connected() && self.has_background_poll() {
             self.share_out();
             self.leave_unused_sessions();
             self.poll_timer.set_interval(self.poll_interval());
@@ -157,10 +157,30 @@ impl Worker {
         !self.cal_poll_pids.is_empty() || !self.cal_poll_custom.is_empty()
     }
 
-    /// Whether a curve may read now. Not beside an open KKL or TP 2.0
-    /// session: basic settings end when the unit waits for its next word.
+    /// Whether the worker reads values of its own, for active calibration
+    /// curves or a started trip computer, whichever page is open.
+    pub(super) fn has_background_poll(&self) -> bool {
+        self.has_cal_poll() || !self.trip_poll_pids.is_empty()
+    }
+
+    /// The standard PIDs a started trip computer needs: those of TRIP_PIDS
+    /// the car has, or all of them before the car said which it has.
+    pub(super) fn trip_poll_needs(&self) -> Vec<i32> {
+        if !self.trip_running || !self.obd_ready || self.truck_connected() {
+            return Vec::new();
+        }
+        super::TRIP_PIDS
+            .iter()
+            .copied()
+            .filter(|pid| self.supported.is_empty() || self.supported.contains(pid))
+            .collect()
+    }
+
+    /// Whether a curve or the trip computer may read now. Not beside an open
+    /// KKL or TP 2.0 session: basic settings end when the unit waits for its
+    /// next word.
     fn calibration_may_poll(&self) -> bool {
-        self.has_cal_poll()
+        self.has_background_poll()
             && self.obd_ready
             && !self.truck_connected()
             && self.kwp.is_none()
@@ -181,8 +201,8 @@ impl Worker {
         }
     }
 
-    /// Reloads active calibration curves for the connected car and starts or
-    /// stops background polling accordingly.
+    /// Reloads active calibration curves and the trip computer values for the
+    /// connected car and starts or stops background polling accordingly.
     pub(super) fn sync_calibration_poll(&mut self) {
         let simulated = matches!(self.route.kind.as_str(), "demo" | "replay");
         let (pids, custom) = if self.obd_ready && !self.truck_connected() {
@@ -194,7 +214,10 @@ impl Worker {
         } else {
             (Vec::new(), Vec::new())
         };
-        let changed = pids != self.cal_poll_pids || custom != self.cal_poll_custom;
+        let trip = self.trip_poll_needs();
+        let changed = pids != self.cal_poll_pids
+            || custom != self.cal_poll_custom
+            || trip != self.trip_poll_pids;
         let before = if changed {
             Some(self.polled_with_sources())
         } else {
@@ -202,6 +225,7 @@ impl Worker {
         };
         self.cal_poll_pids = pids;
         self.cal_poll_custom = custom;
+        self.trip_poll_pids = trip;
         if changed {
             self.share_out();
             if let Some(before) = before {
@@ -215,7 +239,7 @@ impl Worker {
                 self.reset_car_quiet_for_measurement();
                 self.poll_timer.start();
             }
-        } else if !self.has_cal_poll() && !self.page_live && self.poll_timer.active {
+        } else if !self.has_background_poll() && !self.page_live && self.poll_timer.active {
             self.poll_timer.stop();
         }
         self.sync_background_service();
@@ -225,7 +249,11 @@ impl Worker {
     /// temporarily stopped the live loop.
     pub(super) fn resume_calibration_poll(&mut self) {
         // A session was opened: only what a page measures goes on.
-        if self.kwp.is_some() && self.has_cal_poll() && !self.page_live && self.poll_timer.active {
+        if self.kwp.is_some()
+            && self.has_background_poll()
+            && !self.page_live
+            && self.poll_timer.active
+        {
             self.poll_timer.stop();
         }
         if !self.poll_timer.active && self.calibration_may_poll() {
@@ -602,7 +630,7 @@ impl Worker {
         } else if self.asked_pids.is_empty() && !self.truck_connected() {
             self.page_live = false;
             self.poll_timer.set_interval(self.poll_interval());
-            if !self.has_cal_poll() && self.poll_timer.active {
+            if !self.has_background_poll() && self.poll_timer.active {
                 self.poll_timer.stop();
             }
             self.live_state();

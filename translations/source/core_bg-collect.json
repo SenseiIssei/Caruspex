@@ -11,7 +11,7 @@
  },
  {
   "id": "c-bg-collect-3",
-  "de": "Verbindung zum Adapter bleibt für die Kalibrierung aktiv.",
-  "en": "Keeping the adapter connection active for calibration."
+  "de": "Die Verbindung zum Adapter bleibt aktiv.",
+  "en": "Keeping the adapter connection active."
  }
 ]

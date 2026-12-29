@@ -103,6 +103,7 @@ impl Job {
             | Job::ScanBmw { .. }
             | Job::ClearBmwUnit { .. }
             | Job::SyncCalibration
+            | Job::SetTripRunning(_)
             | Job::Shutdown => true,
         }
     }
