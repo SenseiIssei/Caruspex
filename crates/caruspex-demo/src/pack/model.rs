@@ -220,6 +220,15 @@ pub struct Dtcs {
     pub permanent: Vec<String>,
 }
 
+/// One Mode 09 info-type entry on a unit.
+#[derive(Clone, Debug)]
+pub struct Mode09Item {
+    /// Optional message/item count byte emitted right after `49 <id>`.
+    pub count: Option<u8>,
+    /// Payload rendered after the optional count byte.
+    pub reply: Reply,
+}
+
 #[derive(Clone, Debug)]
 pub struct Unit {
     pub name: String,
@@ -227,6 +236,8 @@ pub struct Unit {
     pub response_header: Vec<u8>,
     pub functional: bool,
     pub mode01: Mode01,
+    /// Per-unit Mode 09 table. `None` keeps the pack-level `vin` fallback.
+    pub mode09: Option<BTreeMap<u8, Mode09Item>>,
     pub requests: Vec<RequestRule>,
     pub dtcs: Dtcs,
     pub collision: Option<Collision>,

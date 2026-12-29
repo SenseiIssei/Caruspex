@@ -556,7 +556,7 @@ impl PackRuntime {
                 self.units[index].pending.clear();
                 Some(vec![0x44])
             }
-            0x09 => self.mode09(data),
+            0x09 => self.mode09(unit, data, t),
             _ => {
                 if physical {
                     Some(vec![0x7F, data[0], 0x11])
@@ -567,11 +567,34 @@ impl PackRuntime {
         }
     }
 
-    fn mode09(&self, data: &[u8]) -> Option<Vec<u8>> {
-        if data.len() < 2 {
+    fn mode09(&mut self, unit: &Unit, data: &[u8], t: f64) -> Option<Vec<u8>> {
+        if data.len() != 2 {
             return None;
         }
-        match data[1] {
+        let item = data[1];
+        if let Some(table) = &unit.mode09 {
+            if item.is_multiple_of(0x20) {
+                let ids: Vec<i32> = table.keys().map(|&k| k as i32).collect();
+                if item != 0 && !ids.iter().any(|&id| id > item as i32) {
+                    return None;
+                }
+                let mut out = vec![0x49, item];
+                out.extend(support_mask(&ids, item as i32));
+                return Some(out);
+            }
+            let entry = table.get(&item)?;
+            let key = format!("{}:09:{item:02X}", unit.name);
+            let Rendered::Payload(body) = self.render_reply(&entry.reply, &key, t)? else {
+                return None;
+            };
+            let mut out = vec![0x49, item];
+            if let Some(c) = entry.count {
+                out.push(c);
+            }
+            out.extend(body);
+            return Some(out);
+        }
+        match item {
             0x00 => {
                 let ids: Vec<i32> = if self.pack.vin.is_some() {
                     vec![0x02]

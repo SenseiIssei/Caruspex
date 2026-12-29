@@ -71,6 +71,9 @@ pack that answers like the recorded car.
   fuel trims, O2 sensors, torque, and `truck.*` fields), or be a ramp, a curve, steps, a sequence or noise. A `sequence` moves on
   each time it is read; with `repeat` false it stays at its last value. `battery_volts` accepts either a fixed number or
   `{ "signal": "<name>", "offset": <number> }` so `ATRV` follows cranking and charging.
+- **Per-unit Mode 09 (`mode09`)**: each unit can define a `mode09` map from hex info type (such as `02`, `04`, `06`, `08`, `0A`, `17`)
+  to an object with an optional `count` byte plus either `text` (with optional `pad` byte width and `pad_byte`) or any standard
+  reply (`bytes`, `fields`, `signal` + `encode`, `sequence`). Support masks (`0900`, `0920`, ...) are generated automatically.
 - **Reply layouts (`fields`)**: a reply can pack a list of fields (signal, `const`, literal hex `bytes`, or `text` with optional
   `bytes` width and `pad`). Numeric fields take `bits` (1 to 32) or `bytes` (1 to 4), optional `scale` and `offset`
   (`raw = (value - offset) / scale`), `signed`, `endian` (`big` or `little`), and `round` (`nearest`, `floor`, `ceil`, `trunc`).

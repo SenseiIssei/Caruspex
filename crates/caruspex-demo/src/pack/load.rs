@@ -1652,6 +1652,7 @@ fn parse_unit_inner(
             "response_header",
             "functional",
             "mode01",
+            "mode09",
             "requests",
             "dtcs",
             "collision",
@@ -1805,6 +1806,9 @@ fn parse_unit_inner(
         }
     }
 
+    let mode09 = map
+        .get("mode09")
+        .and_then(|m| parse_mode09(m, limits, &format!("{path}.mode09"), p));
     let collision = map
         .get("collision")
         .and_then(|c| parse_collision(c, &format!("{path}.collision"), p));
@@ -1814,10 +1818,145 @@ fn parse_unit_inner(
         response_header,
         functional,
         mode01,
+        mode09,
         requests,
         dtcs,
         collision,
     })
+}
+
+fn parse_mode09(
+    v: &Value,
+    limits: Limits,
+    path: &str,
+    p: &mut Problems,
+) -> Option<BTreeMap<u8, Mode09Item>> {
+    let Some(mm) = object(v, path, p) else {
+        p.soften_last("ignore mode09");
+        return None;
+    };
+    let mut table = BTreeMap::new();
+    for (key, item_v) in mm {
+        let ipath = format!("{path}.{key}");
+        let id = match u8::from_str_radix(key, 16) {
+            Ok(id) if key.len() <= 2 => id,
+            _ => {
+                p.repairable(
+                    &ipath,
+                    format!("\"{key}\" is not a mode 09 info type"),
+                    "ignore the info type",
+                );
+                continue;
+            }
+        };
+        if id.is_multiple_of(0x20) {
+            p.repairable(
+                &ipath,
+                format!("mode 09 info type {id:02X} is a generated support mask"),
+                "ignore the info type",
+            );
+            continue;
+        }
+        let Some(im) = object(item_v, &ipath, p) else {
+            p.soften_last("ignore the info type");
+            continue;
+        };
+        let count = match im.get("count") {
+            None => None,
+            Some(cv) => match cv.as_u64() {
+                Some(n) if n <= 255 => Some(n as u8),
+                _ => {
+                    p.repairable(
+                        &format!("{ipath}.count"),
+                        "count must be an integer from 0 to 255",
+                        "omit count",
+                    );
+                    None
+                }
+            },
+        };
+        let reply = if im.contains_key("text") {
+            known_keys(im, &["count", "text", "pad", "pad_byte"], &ipath, p);
+            let Some(text) = req_string(im, "text", &ipath, p) else {
+                p.soften_last("ignore the info type");
+                continue;
+            };
+            let pad_len = match im.get("pad") {
+                None => 0usize,
+                Some(pv) => match pv.as_u64() {
+                    Some(n) if (1..=256).contains(&n) => n as usize,
+                    _ => {
+                        p.repairable(
+                            &format!("{ipath}.pad"),
+                            "pad must be an integer from 1 to 256",
+                            "use natural text length",
+                        );
+                        0
+                    }
+                },
+            };
+            let pad_byte = match im.get("pad_byte") {
+                None => 0u8,
+                Some(pb) => match pb.as_u64() {
+                    Some(n) if n <= 255 => n as u8,
+                    _ => {
+                        p.repairable(
+                            &format!("{ipath}.pad_byte"),
+                            "pad_byte must be an integer from 0 to 255",
+                            "use 0",
+                        );
+                        0
+                    }
+                },
+            };
+            Reply::Fields {
+                prefix: Vec::new(),
+                fields: vec![Field {
+                    source: FieldSource::Text {
+                        text,
+                        pad: pad_byte,
+                    },
+                    bits: (pad_len * 8) as u16,
+                    scale: 1.0,
+                    offset: 0.0,
+                    signed: false,
+                    endian: Endian::Big,
+                    round: Round::Nearest,
+                }],
+            }
+        } else {
+            let mut stripped = im.clone();
+            stripped.remove("count");
+            let before = p.list.len();
+            match parse_reply(
+                &Value::Object(stripped),
+                Some(&[0x09, id]),
+                limits,
+                &ipath,
+                p,
+            ) {
+                Some(r) if contains_lines(&r) => {
+                    p.repairable(
+                        &ipath,
+                        "lines cannot be a mode 09 value",
+                        "ignore the info type",
+                    );
+                    continue;
+                }
+                Some(r) => r,
+                None => {
+                    for problem in p.list.iter_mut().skip(before) {
+                        if problem.repair.is_none() {
+                            problem.repair = Some("ignore the info type".to_string());
+                        }
+                    }
+                    continue;
+                }
+            }
+        };
+        table.insert(id, Mode09Item { count, reply });
+    }
+    Some(table)
 }
 
 fn parse_request(
@@ -3229,6 +3368,11 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
     for unit in &units {
         for reply in unit.mode01.values.values() {
             collect_reply_refs(reply, &mut refs);
+        }
+        if let Some(m09) = &unit.mode09 {
+            for item in m09.values() {
+                collect_reply_refs(&item.reply, &mut refs);
+            }
         }
         for rule in &unit.requests {
             collect_reply_refs(&rule.reply, &mut refs);
