@@ -916,6 +916,22 @@ impl<S: ByteStream> BmwKLine<S> {
         result
     }
 
+    /// Whether the unit at `address` is still the one a scan found, by its
+    /// identification. The cable may be on another car since. A unit that
+    /// refused to say who it is has to refuse again.
+    pub fn is_still(
+        &mut self,
+        protocol: BmwProtocol,
+        address: u8,
+        identification: &str,
+    ) -> Result<bool, String> {
+        match self.identify(protocol, address, false) {
+            Ok(text) => Ok(text == identification),
+            Err(BmwError::Failed(_)) => Ok(identification.is_empty()),
+            Err(error) => Err(error.message()),
+        }
+    }
+
     pub fn read_faults(
         &mut self,
         protocol: BmwProtocol,

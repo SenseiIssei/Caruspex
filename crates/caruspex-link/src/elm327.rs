@@ -2539,7 +2539,9 @@ impl Elm327 {
                 .collect();
             without_can.as_str()
         };
-        for proto in protocol_order.chars() {
+        // The order may come from a file with the way that worked last time.
+        // Only 1 to 9 and the search are protocols of cars.
+        for proto in protocol_order.chars().filter(char::is_ascii_digit) {
             self.trace.protocols_tried.push(proto);
             let own_choice = refused(&self.at(&format!("SP{proto}"), DEFAULT_SEND_TIMEOUT_MS));
             if own_choice && !self.can_allowed {

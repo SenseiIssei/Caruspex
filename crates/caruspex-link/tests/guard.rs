@@ -654,28 +654,27 @@ proptest! {
 #[test]
 fn a_protocol_that_sends_bytes_as_they_are_is_never_chosen() {
     for no in [
-        "ATSPB",
-        "ATSPC",
-        "ATTPB",
-        "atsp b",
-        "ATSPAB",
-        "ATSPA",
-        "ATPBC001",
-        "ATPB4201",
-        "STP21",
-        "STP 31",
-        "STP32",
-        "STP42",
-        "STP 51",
-        "STP61",
+        "ATSPB", "ATSPC", "ATTPB", "atsp b", "ATSPAB", "ATSPA", "ATPBC001", "ATPB4201", "STP21",
+        "STP 31", "STP32", "STP42", "STP 51", "STP61",
     ] {
         for frames in [Frames::Formatted, Frames::Raw, Frames::Unclear] {
             assert_eq!(may_leave(no, frames), Err(Refusal::AdapterCommand), "{no}");
         }
     }
     for yes in [
-        "ATSP0", "ATSP6", "ATSPA6", "ATTP7", "STP 33", "STP 36", "STP53", "STP 64", "STPR", "STPRS",
-        "STPO", "STPC", "STPBR 500000",
+        "ATSP0",
+        "ATSP6",
+        "ATSPA6",
+        "ATTP7",
+        "STP 33",
+        "STP 36",
+        "STP53",
+        "STP 64",
+        "STPR",
+        "STPRS",
+        "STPO",
+        "STPC",
+        "STPBR 500000",
     ] {
         assert_eq!(may_leave(yes, Frames::Formatted), Ok(()), "{yes}");
     }
