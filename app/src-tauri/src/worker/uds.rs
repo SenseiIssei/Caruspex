@@ -10,6 +10,7 @@ use caruspex_data::ecu_addresses::{
     name_swept_units, units_of_model, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
+use caruspex_link::timing::sleep_ms;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
@@ -19,7 +20,7 @@ use caruspex_vehicles::catalog::{
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
-use super::Worker;
+use super::{Worker, silence};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -246,6 +247,22 @@ impl Worker {
         }
     }
 
+    /// Whether a unit may still be silent after the last request to all units.
+    fn soon_after_all(&self) -> bool {
+        let since = self.elm.since_broadcast();
+        since.is_some_and(|t| t < silence::WINDOW)
+    }
+
+    /// Waits until no unit is silent after a request to all units any more,
+    /// or until the scan is cancelled, the user disconnects or the adapter is
+    /// gone.
+    fn wait_for_silent_units(&mut self) {
+        // Nothing is sent here that would notice a pulled cable by itself.
+        while self.soon_after_all() && !self.elm.link_lost() && !self.cancelled() {
+            sleep_ms(50);
+        }
+    }
+
     pub(super) fn scan_uds(&mut self, family: &str) {
         let finished = |me: &Self,
                         present: usize,
@@ -348,6 +365,10 @@ impl Worker {
                 name_swept_units(&mut list, own);
             }
         }
+        // Units that are silent after a request to all units were only measured
+        // on 29 bit CAN (issue 427); other cars are scanned in one round.
+        let two_rounds =
+            bus == StnBus::HighSpeed && self.elm.can_29bit() && !self.elm.without_obd();
         // Over ENET the units that are there answer one functional request:
         // the ones the BMW list does not know are asked as well.
         let mut surveyed = Vec::new();
@@ -394,11 +415,10 @@ impl Worker {
 
         // Over a raw CAN interface the missing units are found first, many
         // at once; the scan below then only reads the ones that answered.
-        let presence = {
-            let cancel = self.cancel.clone();
-            let is_cancelled = move || cancel.load(Ordering::SeqCst);
-            find_present_ecus(&mut self.elm, &list, Some(&is_cancelled))
-        };
+        let cancel = self.cancel.clone();
+        let is_cancelled = move || cancel.load(Ordering::SeqCst);
+        let mut soon = self.soon_after_all();
+        let mut presence = find_present_ecus(&mut self.elm, &list, Some(&is_cancelled));
 
         // One unit at a time, so every answer reaches the page right away.
         let mut present = 0;
@@ -408,51 +428,84 @@ impl Worker {
         let mut refusal = String::new();
         // The VINs the units tell, each with the name of its unit.
         let mut told = Vec::new();
-        for (index, def) in list.iter().enumerate() {
+        // The units that said nothing while they may have been silent after a
+        // request to all, as places in the list. They are asked once more
+        // behind its end, after one wait for all of them. Nothing goes to all
+        // units in between, that would start the silence again.
+        let mut silent: Vec<usize> = Vec::new();
+        let mut turn = 0;
+        loop {
             if self.cancelled() {
                 break;
             }
+            if turn == total && !silent.is_empty() {
+                self.wait_for_silent_units();
+                if self.cancelled() {
+                    break;
+                }
+                if presence.is_some() {
+                    let again: Vec<EcuDefinition> =
+                        silent.iter().map(|&i| list[i].clone()).collect();
+                    let found = find_present_ecus(&mut self.elm, &again, Some(&is_cancelled));
+                    presence = found.map(|found| {
+                        let mut all = vec![false; total];
+                        for (&i, there) in silent.iter().zip(found) {
+                            all[i] = there;
+                        }
+                        all
+                    });
+                }
+            }
+            let again = turn >= total;
+            let index = if again {
+                match silent.get(turn - total) {
+                    Some(&index) => index,
+                    None => break,
+                }
+            } else {
+                turn
+            };
+            let def = &list[index];
             self.emit(
                 "uds_scan_progress",
                 json!({
                     "name": def.name,
-                    "index": index,
-                    "total": total,
+                    "index": turn,
+                    "total": if again { total + silent.len() } else { total },
                     "request": def.request,
                     "kind": def.kind as i32,
                 }),
             );
-            // This one has answered OBD. Some let the first question of a
-            // diagnostic session pass and answer the next one (issue 427).
+            turn += 1;
+            // This one has answered OBD, so it is there. Some let the first
+            // question of a diagnostic session pass: they get the second round
+            // as well.
             let certain = heard.iter().any(|d| d.request == def.request);
+            let once_more = two_rounds && def.extended29 && !again;
             if !certain && presence.as_ref().is_some_and(|found| !found[index]) {
+                if once_more && soon {
+                    silent.push(index);
+                }
                 continue;
             }
-            let cancel = self.cancel.clone();
-            let is_cancelled = move || cancel.load(Ordering::SeqCst);
+            if presence.is_none() {
+                soon = self.soon_after_all();
+            }
             // The units the survey heard are read straight away, the
             // others get one short question.
-            let mut ask = || {
-                scan_ecus_after_survey(
-                    &mut self.elm,
-                    std::slice::from_ref(def),
-                    &surveyed,
-                    None,
-                    Some(&is_cancelled),
-                )
-            };
-            let mut result = ask();
-            if certain
-                && result
-                    .first()
-                    .is_some_and(|e| !e.present && !e.refused_by_adapter)
-            {
-                result = ask();
-            }
+            let result = scan_ecus_after_survey(
+                &mut self.elm,
+                std::slice::from_ref(def),
+                &surveyed,
+                None,
+                Some(&is_cancelled),
+            );
             let Some(ecu) = result.first().filter(|e| e.present) else {
                 if let Some(ecu) = result.first().filter(|e| e.refused_by_adapter) {
                     not_asked += 1;
                     refusal.clone_from(&ecu.note);
+                } else if once_more && (certain || soon) {
+                    silent.push(index);
                 }
                 continue;
             };
