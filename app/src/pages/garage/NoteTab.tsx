@@ -1,11 +1,15 @@
 // The note tab.
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import type { GarageCar } from "../../api";
-import { translator } from "../../i18n";
+import type { FuelType, GarageCar } from "../../api";
+import { Select } from "../../components/ui";
+import { t, translator } from "../../i18n";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
-import { carKey, setManualVin, setNote, setTankLitres } from "../../state/garage";
+import { carKey, setEngine, setManualVin, setNote, setTankLitres } from "../../state/garage";
+import { engineOfCar } from "../../state/tripSetup";
 
 const tr = translator("caruspex::GaragePage");
+const tt = translator("caruspex::TripPage");
+const tu = translator("caruspex::Usability");
 
 const FuelSourceControl = lazy(() =>
   import("./FuelSourceControl").then((m) => ({ default: m.FuelSourceControl })),
@@ -49,6 +53,7 @@ export function NoteTab({ car }: { car: GarageCar }) {
   return (
     <div className="garage-tab">
       <TankSize car={car} />
+      <Engine car={car} />
       <Suspense fallback={null}>
         <FuelSourceControl car={car} />
       </Suspense>
@@ -95,6 +100,86 @@ export function parseTankSize(text: string): number | undefined | null {
   const shown = Number(trimmed.replace(",", "."));
   const litres = fromShown(shown, "l");
   return Number.isFinite(litres) && litres > 0 ? litres : null;
+}
+
+// The fuel of the engine and its displacement, which the trip computer and
+// the statistics use to estimate fuel use. They belong to the car.
+function Engine({ car }: { car: GarageCar }) {
+  const engine = engineOfCar(car);
+  const stored = car.displacementLitres;
+  const shown = stored === undefined ? "" : String(stored);
+  const [text, setText] = useState(shown);
+  const [invalid, setInvalid] = useState(false);
+
+  useEffect(() => {
+    setText(shown);
+    setInvalid(false);
+  }, [shown, carKey(car)]);
+
+  const commit = () => {
+    if (text.trim() === shown) {
+      setInvalid(false);
+      return;
+    }
+    const litres = parseDisplacement(text);
+    if (litres === null) {
+      setInvalid(true);
+      return;
+    }
+    setInvalid(false);
+    setEngine(carKey(car), { displacementLitres: litres });
+    if (litres === undefined) setText("");
+  };
+
+  return (
+    <div className="garage-tank-size garage-engine">
+      <label className="garage-manual-vin">
+        {t("caruspex::Lifetime", "Kraftstoff")}
+        <Select<FuelType>
+          aria-label={t("caruspex::Lifetime", "Kraftstoff")}
+          value={engine.fuel === 2 ? 2 : 1}
+          options={[
+            { value: 1, label: tt("Benzin") },
+            { value: 2, label: tt("Diesel") },
+          ]}
+          onChange={(fuel) => setEngine(carKey(car), { engineFuel: fuel === 2 ? 2 : 1 })}
+        />
+      </label>
+      <label className="garage-manual-vin">
+        {tu("Hubraum")}
+        <span className="garage-tank-size-input">
+          <input
+            className="input"
+            inputMode="decimal"
+            value={text}
+            placeholder={String(engine.displacement)}
+            aria-invalid={invalid || undefined}
+            onChange={(e) => setText(e.target.value)}
+            onBlur={commit}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") e.currentTarget.blur();
+            }}
+          />
+          <span className="subtle">l</span>
+        </span>
+      </label>
+      {invalid ? (
+        <div className="small garage-tank-size-hint" role="alert">
+          {tr("Bitte einen Hubraum zwischen 0 und 8 Litern eingeben oder das Feld leer lassen.")}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+// The displacement typed, in litres: undefined for an empty field, null for
+// something that is no displacement. A decimal comma is read like a point.
+export function parseDisplacement(text: string): number | undefined | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return undefined;
+  if (!/^\+?(\d+([.,]\d*)?|[.,]\d+)$/.test(trimmed)) return null;
+  const litres = Number(trimmed.replace(",", "."));
+  return Number.isFinite(litres) && litres > 0 && litres <= 8 ? litres : null;
 }
 
 // The fuel tank size of the car, kept in litres and entered in the volume

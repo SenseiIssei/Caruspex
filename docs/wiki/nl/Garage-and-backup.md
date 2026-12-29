@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garage en back-up
 
 Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal herkend aan zijn VIN. Alles blijft op je apparaat.
@@ -13,7 +13,7 @@ Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal h
 | Tankboek | tankbeurten; twee volle geven het echte verbruik |
 | Scans | de laatste scans van alle regeleenheden en wat er daartussen veranderd is |
 | Componenttests | hoe dicht de eigen tests van de auto in de loop van de tijd bij hun grenzen komen |
-| Opmerking | alles wat je wilt onthouden, en de tankinhoud |
+| Opmerking | alles wat je wilt onthouden, de tankinhoud, en de brandstof en cilinderinhoud die de boordcomputer gebruikt |
 
 ## Auto's zonder VIN
 

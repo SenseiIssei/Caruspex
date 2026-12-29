@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garage und Sicherung
 
 Jedes Auto, das Caruspex gesehen hat, bekommt einen Eintrag in der **Garage**, meistens erkannt an seiner Fahrgestellnummer.
@@ -14,7 +14,7 @@ Alles bleibt auf deinem Gerät.
 | Tankbuch | Tankfüllungen; zwei volle ergeben den echten Verbrauch |
 | Suchläufe | die letzten Suchläufe aller Steuergeräte und was sich dazwischen geändert hat |
 | Bauteilprüfungen | wie nah die Selbsttests des Autos mit der Zeit an ihre Grenzen kommen |
-| Hinweis | was du dir merken möchtest, und die Größe des Tanks |
+| Hinweis | was du dir merken möchtest, die Größe des Tanks sowie Kraftstoff und Hubraum für den Bordcomputer |
 
 ## Autos ohne Fahrgestellnummer
 

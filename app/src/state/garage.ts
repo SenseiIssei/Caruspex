@@ -271,6 +271,10 @@ function uuid(): string {
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let closed = false;
 
+export function garageClosed(): boolean {
+  return closed;
+}
+
 // All data is being deleted: nothing of this session is written any more,
 // until the interface has loaded itself anew.
 export function closeGarage(): void {
@@ -312,13 +316,27 @@ function commit(cars: GarageCar[]): void {
 // starts over.
 let saveRetry: ReturnType<typeof setTimeout> | null = null;
 let saveFailures = 0;
+let saveSequence = 0;
+let saveWaiters: { sequence: number; saved: () => void }[] = [];
+
+// Writes the garage now, through the same notice and retries as every other
+// change. saved runs once this write, or a later one, has stored the garage.
+export function saveGarageNow(saved: () => void): void {
+  if (closed) return;
+  saveWaiters.push({ sequence: saveSequence + 1, saved });
+  save();
+}
 
 function save(): void {
   if (saveRetry) clearTimeout(saveRetry);
   saveRetry = null;
+  const sequence = ++saveSequence;
   Promise.resolve(call("garage_save", { cars: garageStore.get().cars })).then(
     () => {
       saveFailures = 0;
+      const done = saveWaiters.filter((w) => w.sequence <= sequence);
+      saveWaiters = saveWaiters.filter((w) => w.sequence > sequence);
+      for (const w of done) w.saved();
     },
     () => {
       if (closed) return;

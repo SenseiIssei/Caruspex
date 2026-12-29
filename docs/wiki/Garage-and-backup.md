@@ -12,7 +12,7 @@ Every car that Caruspex has seen gets an entry in the **Garage**, usually recogn
 | Fuel log | fill-ups; two full ones give the real consumption |
 | Scans | the last scans of all control units and what changed between them |
 | Component tests | how close the car's own tests come to their limits over time |
-| Note | whatever you want to remember, and the size of the fuel tank |
+| Note | whatever you want to remember, the size of the fuel tank, and the fuel and engine size the trip computer uses |
 
 ## Cars without a VIN
 

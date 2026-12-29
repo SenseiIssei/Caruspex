@@ -26,10 +26,10 @@ import {
   quantity,
   shownUnit,
   toShown,
-  usualPrice,
   useUnits,
 } from "../lib/units";
 import { addTrip } from "../state/garage";
+import { engineFor, loadPrice, saveEngine, savePrice, useEngineSetup, type EngineSetup } from "../state/tripSetup";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
 import { LifetimeCard } from "./LifetimeCard";
@@ -42,39 +42,12 @@ const tn = translator("caruspex::Units");
 // What the trip computer can use. The worker skips what the car lacks.
 const TRIP_PIDS = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
 
-const STORE_KEY = "caruspex.bordcomputer";
-
-interface Setup {
-  price: number;
-  displacement: number;
-  fuel: FuelType;
-}
-
-// QSettings "bordcomputer/preis", "bordcomputer/hubraum", "bordcomputer/kraftstoff".
-function loadSetup(): Setup {
-  const fallback: Setup = { price: usualPrice(), displacement: 1.4, fuel: 1 };
-  try {
-    const text = localStorage.getItem(STORE_KEY);
-    return text ? { ...fallback, ...(JSON.parse(text) as Partial<Setup>) } : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function saveSetup(setup: Setup): void {
-  try {
-    localStorage.setItem(STORE_KEY, JSON.stringify(setup));
-  } catch {
-    // Without storage the values only last for this session.
-  }
-}
-
-function configOf(setup: Setup): TripConfig {
+function configOf(engine: EngineSetup, price: number): TripConfig {
   return {
-    fuel: setup.fuel,
-    displacementLitres: setup.displacement,
+    fuel: engine.fuel,
+    displacementLitres: engine.displacement,
     volumetricEfficiency: 0.85,
-    fuelPricePerLitre: setup.price,
+    fuelPricePerLitre: price,
     maxGapSeconds: 5,
     liveWindowSeconds: 5,
   };
@@ -88,7 +61,13 @@ export default function TripPage() {
   const connected = useSession((s) => s.connected);
   useUnits();
   const carId = useSession((s) => s.carId || s.vin);
-  const [setup, setSetup] = useState<Setup>(loadSetup);
+  // Fuel and displacement belong to the connected car (state/tripSetup.ts);
+  // the price is what the owner pays, one value for the app.
+  const engine = useEngineSetup();
+  const [price, setPrice] = useState<number>(loadPrice);
+  // Changes without a car in the garage are kept in the fallback, which no
+  // store announces; this counts them so the page reads it again.
+  const [fallbackVersion, setFallbackVersion] = useState(0);
   const [label, setLabel] = useState<StartLabel>("start");
   const [locked, setLocked] = useState(false);
   const [summary, setSummary] = useState<TripSummary | null>(null);
@@ -96,10 +75,11 @@ export default function TripPage() {
 
   const supported = useRef(new Set<number>());
   const wasConnected = useRef(false);
-  const setupRef = useRef(setup);
-  setupRef.current = setup;
+  const setupRef = useRef({ engine, price });
+  setupRef.current = { engine, price };
 
-  const rebuildComputer = () => call("trip_reset", { config: configOf(setupRef.current) });
+  const rebuildComputer = () =>
+    call("trip_reset", { config: configOf(setupRef.current.engine, setupRef.current.price) });
 
   const logRef = useRef<TripLog | null>(null);
   const log = (logRef.current ??= new TripLog({
@@ -208,15 +188,32 @@ export default function TripPage() {
     setEco(null);
   };
 
-  const change = (patch: Partial<Setup>) => {
-    const next = { ...setupRef.current, ...patch };
-    setupRef.current = next;
-    setSetup(next);
-    saveSetup(next);
+  const rebuildIfIdle = () => {
     // Not under a trip that is paused or waits for the car: its kilometres
     // would be gone. The new price counts from the next one.
     if (!liveRunning("trip") && !log.open) void rebuildComputer();
   };
+  const changeEngine = (patch: Partial<EngineSetup>) => {
+    saveEngine(carId, patch);
+    setFallbackVersion((v) => v + 1);
+    setupRef.current = { ...setupRef.current, engine: engineFor(carId) };
+    rebuildIfIdle();
+  };
+  const changePrice = (next: number) => {
+    setPrice(next);
+    savePrice(next);
+    setupRef.current = { ...setupRef.current, price: next };
+    rebuildIfIdle();
+  };
+  // Another car, or a change in the garage: the computer follows, unless a
+  // trip is open.
+  const engineKey = `${engine.fuel}|${engine.displacement}|${fallbackVersion}`;
+  const shownEngine = useRef(engineKey);
+  useEffect(() => {
+    if (shownEngine.current === engineKey) return;
+    shownEngine.current = engineKey;
+    rebuildIfIdle();
+  }, [engineKey]);
 
   const s = summary;
   const standing = s !== null && s.liveLitresPer100Km <= 0 && s.liveLitresPerHour > 0;
@@ -253,35 +250,35 @@ export default function TripPage() {
             <div className="row wrap-row trip-setup">
               <Select<FuelType>
                 aria-label={t("caruspex::Lifetime", "Kraftstoff")}
-                value={setup.fuel}
+                value={engine.fuel}
                 disabled={locked}
                 options={[
                   { value: 1, label: tr("Benzin") },
                   { value: 2, label: tr("Diesel") },
                 ]}
-                onChange={(fuel) => change({ fuel })}
+                onChange={(fuel) => changeEngine({ fuel })}
               />
               <NumberInput
                 label={shownUnit("l") === "gal" ? tn("Preis je Gallone") : tu("Preis je Liter")}
-                value={priceToShown(setup.price)}
+                value={priceToShown(price)}
                 min={0}
                 max={MAX_PRICE}
                 step={0.01}
                 decimals={3}
                 suffix={priceUnit()}
-                onChange={(price) => change({ price: priceFromShown(price) })}
+                onChange={(shown) => changePrice(priceFromShown(shown))}
               />
               <span title={tr("Nur nötig, wenn das Auto weder Durchfluss noch Luftmasse meldet.")}>
                 <NumberInput
                   label={tu("Hubraum")}
-                  value={setup.displacement}
+                  value={engine.displacement}
                   min={0}
                   max={8}
                   step={0.1}
                   decimals={1}
                   disabled={locked}
                   suffix={tr(" l Hubraum").trim()}
-                  onChange={(displacement) => change({ displacement })}
+                  onChange={(displacement) => changeEngine({ displacement })}
                 />
               </span>
             </div>
@@ -307,7 +304,7 @@ export default function TripPage() {
           unit={s ? consumptionUnit() : undefined}
         />
         <StatTile icon="fuel" caption={tr("Kraftstoff verbraucht")} value={s ? num(toShown(s.fuelLitres, "l"), 2) : undefined} unit={s ? shownUnit("l") : undefined} />
-        <StatTile icon="file" caption={tr("Kosten")} value={s ? (setup.price > 0 ? moneyNumber(s.cost) : "--") : undefined} unit={s ? currencySign() : undefined} />
+        <StatTile icon="file" caption={tr("Kosten")} value={s ? (price > 0 ? moneyNumber(s.cost) : "--") : undefined} unit={s ? currencySign() : undefined} />
         <StatTile
           icon="leaf"
           caption={tr("CO₂")}

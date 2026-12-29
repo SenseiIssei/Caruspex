@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garagem e backup
 
 Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente reconhecido pelo VIN. Tudo fica no seu aparelho.
@@ -13,7 +13,7 @@ Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente r
 | Registro de abastecimentos | abastecimentos; dois de tanque cheio dão o consumo real |
 | Buscas | as últimas buscas de todas as centrais e o que mudou entre elas |
 | Testes de componentes | quão perto os testes do próprio carro chegam dos limites ao longo do tempo |
-| Nota | o que você quiser lembrar, e a capacidade do depósito |
+| Nota | o que você quiser lembrar, a capacidade do depósito, e o combustível e a cilindrada que o computador de bordo usa |
 
 ## Carros sem VIN
 

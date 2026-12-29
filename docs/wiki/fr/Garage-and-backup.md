@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garage et sauvegarde
 
 Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue en général par son VIN. Tout reste sur votre appareil.
@@ -13,7 +13,7 @@ Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue
 | Carnet de carburant | les pleins ; deux pleins complets donnent la consommation réelle |
 | Recherches | les dernières recherches de tous les calculateurs et ce qui a changé entre elles |
 | Tests des composants | à quel point les tests de la voiture elle-même s'approchent de leurs limites au fil du temps |
-| Remarque | tout ce dont vous voulez vous souvenir, et la capacité du réservoir |
+| Remarque | tout ce dont vous voulez vous souvenir, la capacité du réservoir, ainsi que le carburant et la cylindrée utilisés par l'ordinateur de bord |
 
 ## Voitures sans VIN
 

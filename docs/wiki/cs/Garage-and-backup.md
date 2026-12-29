@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garáž a záloha
 
 Každé auto, které Caruspex viděl, dostane záznam v **Garáži** a obvykle se pozná podle VIN. Všechno zůstává ve vašem zařízení.
@@ -13,7 +13,7 @@ Každé auto, které Caruspex viděl, dostane záznam v **Garáži** a obvykle s
 | Kniha tankování | tankování; ze dvou plných nádrží vyjde skutečná spotřeba |
 | Skeny | poslední skeny všech řídicích jednotek a co se mezi nimi změnilo |
 | Testy součástí | jak blízko se vlastní testy auta v čase dostávají ke svým mezím |
-| Poznámka | cokoli si chcete zapamatovat a objem palivové nádrže |
+| Poznámka | cokoli si chcete zapamatovat, objem palivové nádrže a palivo a objem motoru, které používá palubní počítač |
 
 ## Auta bez VIN
 

@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garaje y copia de seguridad
 
 Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalmente reconocido por su VIN. Todo se queda en tu aparato.
@@ -13,7 +13,7 @@ Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalment
 | Registro de combustible | los repostajes; dos con el depósito lleno dan el consumo real |
 | Búsquedas | las últimas búsquedas de todas las unidades de control y qué ha cambiado entre ellas |
 | Pruebas de componentes | cuánto se acercan las pruebas propias del coche a sus límites con el tiempo |
-| Nota | lo que quieras recordar, y la capacidad del depósito |
+| Nota | lo que quieras recordar, la capacidad del depósito, y el combustible y la cilindrada que usa el ordenador de a bordo |
 
 ## Coches sin VIN
 

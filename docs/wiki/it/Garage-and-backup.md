@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garage e backup
 
 Ogni auto che Caruspex ha visto ha una voce nel **Garage**, di solito riconosciuta dal suo VIN. Tutto resta sul tuo dispositivo.
@@ -13,7 +13,7 @@ Ogni auto che Caruspex ha visto ha una voce nel **Garage**, di solito riconosciu
 | Registro dei rifornimenti | i rifornimenti; due pieni completi danno il consumo reale |
 | Scansioni | le ultime scansioni di tutte le centraline e cosa è cambiato tra l'una e l'altra |
 | Test dei componenti | quanto i test propri dell'auto si avvicinano ai loro limiti nel tempo |
-| Nota | tutto quello che vuoi ricordare, e la capacità del serbatoio |
+| Nota | tutto quello che vuoi ricordare, la capacità del serbatoio, e il carburante e la cilindrata usati dal computer di bordo |
 
 ## Auto senza VIN
 

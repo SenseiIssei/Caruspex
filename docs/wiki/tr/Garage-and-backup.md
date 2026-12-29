@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garaj ve yedekleme
 
 Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.
@@ -13,7 +13,7 @@ Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** iç
 | Yakıt kaydı | yakıt alımları; iki tam depo gerçek tüketimi verir |
 | Taramalar | tüm kontrol ünitelerinin son taramaları ve aralarında neyin değiştiği |
 | Parça testleri | aracın kendi testlerinin zaman içinde sınırlarına ne kadar yaklaştığı |
-| Not | hatırlamak istediğiniz her şey ve yakıt deposunun kapasitesi |
+| Not | hatırlamak istediğiniz her şey, yakıt deposunun kapasitesi ve yolculuk bilgisayarının kullandığı yakıt ile motor hacmi |
 
 ## VIN'i olmayan araçlar
 

@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garaż i kopia zapasowa
 
 Każde auto, które widział Caruspex, dostaje wpis w **Garażu**, zwykle rozpoznawany po VIN. Wszystko zostaje na twoim
@@ -14,7 +14,7 @@ urządzeniu.
 | Dziennik tankowań | tankowania; dwa do pełna dają rzeczywiste zużycie |
 | Skanowania | ostatnie skanowania wszystkich sterowników i co się między nimi zmieniło |
 | Testy podzespołów | jak blisko granic są z czasem własne testy auta |
-| Uwaga | wszystko, co chcesz zapamiętać, oraz pojemność zbiornika paliwa |
+| Uwaga | wszystko, co chcesz zapamiętać, pojemność zbiornika paliwa oraz paliwo i pojemność silnika używane przez komputer pokładowy |
 
 ## Auta bez VIN
 

@@ -1,4 +1,4 @@
-<!-- en: edead83e -->
+<!-- en: 3aa3fe46 -->
 # Garasi dan cadangan
 
 Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya dikenali dari VIN-nya. Semuanya tetap ada di perangkatmu.
@@ -13,7 +13,7 @@ Setiap mobil yang pernah dilihat Caruspex mendapat entri di **Garasi**, biasanya
 | Catatan bahan bakar | pengisian bahan bakar; dua pengisian penuh memberi konsumsi yang sebenarnya |
 | Pemindaian | pemindaian terakhir semua unit kontrol dan apa yang berubah di antaranya |
 | Uji komponen | seberapa dekat tes milik mobil dengan batasnya dari waktu ke waktu |
-| Catatan | apa pun yang ingin kamu ingat, dan ukuran tangki bahan bakar |
+| Catatan | apa pun yang ingin kamu ingat, ukuran tangki bahan bakar, serta bahan bakar dan kapasitas mesin yang dipakai komputer perjalanan |
 
 ## Mobil tanpa VIN
 
