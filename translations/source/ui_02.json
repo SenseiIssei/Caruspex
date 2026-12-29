@@ -706,13 +706,6 @@
   "plural": false
  },
  {
-  "id": "u600",
-  "context": "caruspex::PerformancePage",
-  "de": "%1 Messungen pro Sekunde, Genauigkeit etwa ±%2 s. %3",
-  "en": "%1 measurements per second, accuracy about ±%2 s. %3",
-  "plural": false
- },
- {
   "id": "u601",
   "context": "caruspex::Report",
   "de": "Prüfbericht",
