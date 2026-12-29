@@ -526,7 +526,7 @@ target/release/caruspex_cli health --demo --json > health.json
 ## بنية المشروع
 
 ```
-crates/caruspex-i18n/       اللغات: الألمانية والإنجليزية في الشيفرة، والـ 16 الأخرى من translations/
+crates/caruspex-i18n/       اللغات: الألمانية والإنجليزية في الشيفرة، والـ 17 الأخرى من translations/
 crates/caruspex-vehicles/   فاكّ ترميز VIN وكتالوج المركبات (ماركات، طرازات، أجيال، موصّلات، نواقل)
 crates/caruspex-data/       رموز الأعطال وPID وعناوين وحدات التحكم وربط الرمز بالمكوّن
 crates/caruspex-link/       طرق الوصول إلى المحوّل (تسلسلي، TCP، Bluetooth LE) وبرنامج تشغيل ELM327 واختبار المحوّل

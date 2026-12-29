@@ -524,7 +524,7 @@ target/release/caruspex_cli health --demo --json > health.json
 ## Структура проєкту
 
 ```
-crates/caruspex-i18n/       Мови: німецька та англійська в коді, решта 16 з translations/
+crates/caruspex-i18n/       Мови: німецька та англійська в коді, решта 17 з translations/
 crates/caruspex-vehicles/   Декодер VIN і каталог автомобілів (марки, моделі, покоління, роз'єми, шини)
 crates/caruspex-data/       Коди несправностей, PID, адреси блоків керування, прив'язка коду до компонента
 crates/caruspex-link/       Шляхи до адаптера (послідовний порт, TCP, Bluetooth LE), драйвер ELM327, тест адаптера
