@@ -31,7 +31,7 @@ export const CAN_WIFI_ADDRESS = "192.168.4.1:23";
 
 // The values of core/Elm327.cpp: kProtocolOrderKLineFirst, kProtocolOrderCanFirst.
 export const ORDER_KLINE_FIRST = "54312678";
-export const ORDER_CAN_FIRST = "67891543";
+export const ORDER_CAN_FIRST = "678915432";
 // kProtocolOrderWithoutCan: the backend then opens nothing that leads over CAN.
 export const ORDER_WITHOUT_CAN = "54312";
 

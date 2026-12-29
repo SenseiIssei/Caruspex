@@ -20,7 +20,7 @@ use caruspex_data::pids::{
 };
 use caruspex_i18n::{Language, Text, l, language};
 use caruspex_link::elm327::DEFAULT_REQUEST_TIMEOUT_MS;
-use caruspex_link::{Elm327, ElmResult, ElmStatus};
+use caruspex_link::{Elm327, ElmResult, ElmStatus, Groups};
 
 use crate::ecu_address::{EcuRole, ecu_display_name, ecu_role};
 use crate::uds::cut_list_error;
@@ -1475,6 +1475,10 @@ impl<'a> Obd2<'a> {
     /// `every_ecu` the values of every control unit are kept, each with its
     /// ecu/ecu_source (needs headers on to tell them apart).
     ///
+    /// An adapter that says nothing at all to the first group, but answers a
+    /// single request right after it, gets no groups any more on this
+    /// connection ([`Groups`]).
+    ///
     /// With the batched commands of an STN chip ([`Elm327::stn_batch`]) the
     /// groups and the single requests go out together in one line, so a
     /// whole round of live values costs one round trip to the adapter.
@@ -1491,7 +1495,8 @@ impl<'a> Obd2<'a> {
         let mut values: BTreeMap<i32, Vec<LiveValue>> = BTreeMap::new();
         let mut single: Vec<i32> = Vec::new();
         let mut silent = false;
-        if self.elm.is_can() {
+        let groups_known = self.elm.groups();
+        if self.elm.is_can() && groups_known != Groups::Swallowed {
             let mut grouped: Vec<i32> = Vec::new();
             for &pid in &order {
                 if batchable_pid(pid) && !self.batch_refused.contains(&pid) {
@@ -1525,6 +1530,25 @@ impl<'a> Obd2<'a> {
                 // stay batched, and the singles of this round would only
                 // wait for the same silence (request_many).
                 silent = true;
+                // Unless the adapter swallows groups: then a single request
+                // gets its answer.
+                if groups_known == Groups::Unknown
+                    && !groups.is_empty()
+                    && self.elm.silent()
+                    && !self.elm.known_lost()
+                {
+                    let first = groups[0][0];
+                    let alone = self.elm.request(&pid_command(&[first]), 0x01, 4000);
+                    if alone.status != ElmStatus::AdapterError {
+                        self.elm.set_groups(Groups::Swallowed);
+                        silent = false;
+                        values.insert(first, pid_values(first, &alone, every_ecu));
+                        single.extend(groups.iter().flat_map(|g| g.iter()).skip(1));
+                        single.append(&mut early);
+                    }
+                }
+            } else if !groups.is_empty() {
+                self.elm.set_groups(Groups::Work);
             }
             for (group, result) in groups.iter().zip(&results) {
                 if result.status == ElmStatus::AdapterError {
