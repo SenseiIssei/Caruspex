@@ -9,6 +9,7 @@ import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
 import { isShortVin } from "../lib/vin";
 import { joinLimits, withReading } from "./limitHistory";
+import { carValue, connectGarage, fuelLogConsumptionOf } from "./carAccess";
 
 const G = "caruspex::Garage";
 
@@ -385,6 +386,12 @@ export function carKey(car: Pick<GarageCar, "id" | "vin">): string {
   return car.id || car.vin;
 }
 
+connectGarage({
+  cars: () => garageStore.get().cars,
+  key: (car) => carKey(car),
+  subscribe: (changed) => garageStore.subscribe(changed),
+});
+
 async function readGarage(): Promise<void> {
   let stored: GarageCar[];
   try {
@@ -623,10 +630,10 @@ export function rememberConnection(vin: string, route: ConnectRoute | null, adap
 export function rememberedRoute(cars: GarageCar[], kind: string): ConnectRoute | null {
   let best: GarageCar | null = null;
   for (const car of cars) {
-    if (car.connection?.kind !== kind) continue;
+    if (carValue("Connection", car)?.kind !== kind) continue;
     if (!best || car.lastSeen > best.lastSeen) best = car;
   }
-  return best?.connection ?? null;
+  return best ? carValue("Connection", best) ?? null : null;
 }
 
 export function removeCar(id: string): void {
@@ -848,7 +855,7 @@ export function findDedicatedCar(adapter: AdapterKey | null | undefined): Garage
   if (!adapter || !adapter.kind || !adapter.device) return undefined;
   return garageStore
     .get()
-    .cars.find((c) => c.dedicatedAdapters?.some((a) => a.kind === adapter.kind && a.device === adapter.device));
+    .cars.find((c) => carValue("DedicatedAdapters", c)?.some((a) => a.kind === adapter.kind && a.device === adapter.device));
 }
 
 // A trip that went on after a break comes a second time, with the same start:
@@ -901,8 +908,8 @@ export function latestOdometer(vin: string): number {
   const car = findCar(vin);
   if (!car) return -1;
   let best = -1;
-  for (const c of car.checks) best = Math.max(best, c.odometerKm);
-  for (const f of car.fuel) best = Math.max(best, f.odometerKm);
+  for (const c of carValue("Checks", car)) best = Math.max(best, c.odometerKm);
+  for (const f of carValue("FuelLog", car)) best = Math.max(best, f.odometerKm);
   return best;
 }
 
@@ -937,7 +944,7 @@ function daysBetween(a: Date, b: Date): number {
 // unknown.
 export function serviceStatus(car: GarageCar, currentKm: number, today = new Date()): ServiceStatus[] {
   const out: ServiceStatus[] = [];
-  for (const s of car.services) {
+  for (const s of carValue("Services", car)) {
     const st: ServiceStatus = { service: s, state: "unknown", kmLeft: 0, daysLeft: 0, byKm: false, text: "" };
     let haveKm = false;
     let haveDays = false;
@@ -993,7 +1000,7 @@ export interface OdometerJump {
 export function odometerJumps(car: GarageCar): OdometerJump[] {
   const jumps: OdometerJump[] = [];
   let previous: GarageCheck | null = null;
-  for (const c of car.checks) {
+  for (const c of carValue("Checks", car)) {
     if (c.odometerKm < 0) continue;
     // More than a kilometre back cannot be rounding.
     if (previous && c.odometerKm + 1 < previous.odometerKm) {
@@ -1005,22 +1012,9 @@ export function odometerJumps(car: GarageCar): OdometerJump[] {
 }
 
 // Consumption between full tanks: litres per 100 km, -1 if not enough data.
-// Classic full-tank method: from the first full tank, add every litre until
-// the last full tank and divide by the distance between them.
-export function fuelLogConsumption(car: GarageCar): number {
-  let first = -1;
-  let last = -1;
-  car.fuel.forEach((f, i) => {
-    if (!f.full || f.odometerKm < 0) return;
-    if (first < 0) first = i;
-    last = i;
-  });
-  if (first < 0 || last <= first) return -1;
-  const distance = car.fuel[last]!.odometerKm - car.fuel[first]!.odometerKm;
-  if (distance < 50) return -1;
-  let litres = 0;
-  for (let i = first + 1; i <= last; i++) litres += car.fuel[i]!.litres;
-  return (litres / distance) * 100;
+export function fuelLogConsumption(car?: GarageCar): number {
+  const fuel = car === undefined ? carValue("FuelLog") : carValue("FuelLog", car);
+  return fuel ? fuelLogConsumptionOf(fuel) : -1;
 }
 
 // The whole garage as the JSON file of the Qt version, and back.

@@ -1,4 +1,5 @@
 // In the history of a car: what its faults were in the end.
+import { carValue } from "../../state/carAccess";
 import { useState } from "react";
 import type { GarageCar, GarageRepair } from "../../api";
 import { FindingRow } from "../../components/Tiles";
@@ -18,7 +19,7 @@ export default function CarRepairs({ car }: { car: GarageCar }) {
   const id = carKey(car);
   return (
     <div className="garage-rows">
-      {[...(car.repairs ?? [])].reverse().map((r) => (
+      {[...(carValue("Repairs", car) ?? [])].reverse().map((r) => (
         <FindingRow
           key={r.when + r.code}
           icon={r.back ? "alert" : "wrench"}

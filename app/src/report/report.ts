@@ -2,6 +2,7 @@
 // what it said, what that means. Written as HTML, shown in the preview,
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
+import { carValue } from "../state/carAccess";
 import { faultCode, faultDetails } from "../lib/faultDetails";
 import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
@@ -323,11 +324,11 @@ export function garageHtml(car: GarageCar): string {
     "</style></head><body>";
   h += "<div style='color:#5a54f0; font-weight:bold; letter-spacing:2px; font-size:9pt'>CARUSPEX</div>";
   h += `<h1>${esc(tr("Fahrzeugakte"))}</h1>`;
-  h += `<p><b>${esc(car.name)}</b><br/><span class='muted'>${esc(car.description)}<br/>VIN ${esc(car.vin)}</span></p>`;
+  h += `<p><b>${esc(carValue("Name", car))}</b><br/><span class='muted'>${esc(carValue("Description", car))}<br/>VIN ${esc(car.vin)}</span></p>`;
 
   let km = -1;
-  for (const c of car.checks) km = Math.max(km, c.odometerKm);
-  for (const f of car.fuel) km = Math.max(km, f.odometerKm);
+  for (const c of carValue("Checks", car)) km = Math.max(km, c.odometerKm);
+  for (const f of carValue("FuelLog", car)) km = Math.max(km, f.odometerKm);
   const services = serviceStatus(car, km);
   if (services.length > 0) {
     h += `<h2>${esc(tr("Wartung"))}</h2><table><tr><th>${esc(tr("Was"))}</th><th>${esc(tr("Zuletzt"))}</th><th>${esc(tr("Stand"))}</th></tr>`;
@@ -349,12 +350,12 @@ export function garageHtml(car: GarageCar): string {
   }
 
   h += `<h2>${esc(tr("Prüfungen"))}</h2>`;
-  if (car.checks.length === 0) {
+  if (carValue("Checks", car).length === 0) {
     h += `<p class='muted'>${esc(tr("Noch keine."))}</p>`;
   } else {
     h += `<table><tr><th>${esc(tr("Datum"))}</th><th>${esc(tr("Kilometerstand"))}</th><th>${esc(tr("Punkte"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
-    for (let i = car.checks.length - 1; i >= 0; i--) {
-      const c = car.checks[i]!;
+    for (let i = carValue("Checks", car).length - 1; i >= 0; i--) {
+      const c = carValue("Checks", car)[i]!;
       const codes = c.codes.map((code, k) => `<span class='code'>${esc(code)}</span> ${k < c.texts.length ? esc(c.texts[k]!) : ""}`);
       const when = parseIso(c.when);
       h +=
@@ -366,34 +367,34 @@ export function garageHtml(car: GarageCar): string {
     h += "</table>";
   }
 
-  if (car.trips.length > 0) {
+  if (carValue("Trips", car).length > 0) {
     let driven = 0;
     let fuel = 0;
     let cost = 0;
-    for (const trip of car.trips) {
+    for (const trip of carValue("Trips", car)) {
       driven += trip.distanceKm;
       fuel += trip.fuelLitres;
       cost += trip.cost;
     }
     const summary = tr(
       "%1 Fahrten, %2, im Schnitt %3, %4",
-      car.trips.length,
+      carValue("Trips", car).length,
       distance(driven),
       consumptionText(driven > 1 ? (fuel / driven) * 100 : 0, "-"),
       money(cost),
     );
     h += `<h2>${esc(tr("Fahrten"))}</h2><p>${esc(summary)}</p>`;
   }
-  if (car.fuel.length > 0) {
+  if (carValue("FuelLog", car).length > 0) {
     const logged = fuelLogConsumption(car);
     const summary =
       logged > 0
-        ? tr("%1 Tankfüllungen, Verbrauch %2", car.fuel.length, consumptionText(logged))
-        : tr("%1 Tankfüllungen", car.fuel.length);
+        ? tr("%1 Tankfüllungen, Verbrauch %2", carValue("FuelLog", car).length, consumptionText(logged))
+        : tr("%1 Tankfüllungen", carValue("FuelLog", car).length);
     h += `<h2>${esc(tr("Tankbuch"))}</h2><p>${esc(summary)}</p>`;
   }
-  if (car.note) {
-    const note = esc(car.note).replace(/\n/g, "<br/>");
+  if (carValue("Note", car)) {
+    const note = esc(carValue("Note", car)).replace(/\n/g, "<br/>");
     h += `<h2>${esc(tr("Notiz"))}</h2><p>${note}</p>`;
   }
   h += `<p class='muted' style='margin-top:22px; font-size:8.5pt'>${esc(tr("Erstellt mit Caruspex aus der Garage auf diesem Gerät."))}</p>`;

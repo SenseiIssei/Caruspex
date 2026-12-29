@@ -7,8 +7,8 @@
 // stays the fallback while no car of the garage is connected.
 import type { FuelType, GarageCar } from "../api";
 import { usualPrice } from "../lib/units";
-import { carKey, findCar, garageClosed, garageStore, saveGarageNow, setEngine, useGarage } from "./garage";
-import { useSession } from "./session";
+import { activeCar, carValue, useActiveCar } from "./carAccess";
+import { carKey, findCar, garageClosed, garageStore, saveGarageNow, setEngine } from "./garage";
 
 const STORE_KEY = "caruspex.bordcomputer";
 const MIGRATED_KEY = "caruspex.bordcomputer.perCar";
@@ -73,29 +73,37 @@ function oldEngine(): EngineSetup {
   };
 }
 
-export function engineOfCar(car: GarageCar): EngineSetup {
+function engineOf(car: GarageCar | undefined): EngineSetup {
   // Before the one-time copy, a car without its own values still goes by the
   // old pair, so nothing changes between the update and the copy.
+  if (!car) return oldEngine();
   const before = migrated() ? { fuel: DEFAULT_FUEL, displacement: DEFAULT_DISPLACEMENT } : oldEngine();
+  const fuel = carValue("FuelType", car);
+  const displacement = carValue("Displacement", car);
   return {
-    fuel: validFuel(car.engineFuel) ? car.engineFuel : before.fuel,
-    displacement: validDisplacement(car.displacementLitres) ? car.displacementLitres : before.displacement,
+    fuel: validFuel(fuel) ? fuel : before.fuel,
+    displacement: validDisplacement(displacement) ? displacement : before.displacement,
   };
+}
+
+/** The engine values of a car shown in the Garage. */
+export function engineOfCar(car: GarageCar): EngineSetup {
+  return engineOf(car);
+}
+
+/** The engine values of the active vehicle, or the fallback without one. */
+export function activeEngine(): EngineSetup {
+  return engineOf(activeCar());
 }
 
 /** The engine values of the car with this key, or the fallback without one. */
 export function engineFor(carId: string): EngineSetup {
-  const car = carId ? findCar(carId) : undefined;
-  return car ? engineOfCar(car) : oldEngine();
+  return engineOf(carId ? findCar(carId) : undefined);
 }
 
-/** The engine values of the connected car, following changes in the garage. */
+/** The engine values of the active vehicle, following changes in the Garage. */
 export function useEngineSetup(): EngineSetup {
-  const carId = useSession((s) => s.carId || s.vin);
-  return useGarage((s) => {
-    const car = carId ? s.cars.find((c) => carKey(c) === carId) : undefined;
-    return car ? engineOfCar(car) : oldEngine();
-  });
+  return engineOf(useActiveCar());
 }
 
 /**

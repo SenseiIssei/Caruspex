@@ -1,4 +1,13 @@
 {
  "c-per-car-settings-1": "Motor hacmi",
- "c-per-car-settings-2": "Yakıt deposu kapasitesi"
+ "c-per-car-settings-2": "Yakıt deposu kapasitesi",
+ "c-per-car-settings-3": "Yakıt kaydından tüketim",
+ "c-per-car-settings-4": "Yakıt deposu boyutunun kaynağı",
+ "c-per-car-settings-5": "Model",
+ "c-per-car-settings-6": "Yakıt seviyesi kaynağı",
+ "c-per-car-settings-7": "Arama tabloları",
+ "c-per-car-settings-8": "Panolar",
+ "c-per-car-settings-9": "Değer seçimi",
+ "c-per-car-settings-10": "Sabit adaptörler",
+ "c-per-car-settings-11": "Kendi 3B modelim"
 }

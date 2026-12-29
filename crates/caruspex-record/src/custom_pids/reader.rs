@@ -1154,6 +1154,15 @@ impl EquationValues for RoundValues<'_> {
     fn car_setting(&self, name: &str) -> Option<f64> {
         CarSetting::from_name(name).and_then(|s| s.value(self.car))
     }
+
+    fn car_value(&self, name: &str) -> Option<EquationValue> {
+        match CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
+            super::equation::CarValue::Number(v) => Some(EquationValue::Number(v)),
+            super::equation::CarValue::Text(text) => {
+                Some(EquationValue::Text { text, number: None })
+            }
+        }
+    }
 }
 
 /// Standard sea level pressure in psi, used for BARO() when PID 0133 is not
@@ -1241,7 +1250,7 @@ impl CustomPidReader<'_> {
         // Several passes: a derived value may refer to another one that is
         // computed later in the list. Each pass computes at least one value,
         // otherwise the rest refer to each other or to missing values.
-        let car_settings = self.car_settings;
+        let car_settings = self.car_settings.clone();
         let mut progress = true;
         while progress {
             progress = false;

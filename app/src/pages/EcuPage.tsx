@@ -2,6 +2,7 @@
 // whether it is there, what it is and what it has stored. Works with a plain
 // ELM327 on most cars from about 2008. Older VW and Audi go through the KKL
 // page instead.
+import { carValue } from "../state/carAccess";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
 import type { BrandFamily, DtcInfo, UdsEcuRow } from "../api";
@@ -243,7 +244,7 @@ export default function EcuPage() {
     for (const u of session.get().udsLeftOut) text += ` ${tr("Nicht abgefragt: %1 (%2)", u.name, hexId(u.request, false))}.`;
     if (!cancelled) {
       const units = [...found.current.values()].map(scanUnit);
-      const news = scanNews(findCar(carId)?.scans ?? [], units);
+      const news = scanNews(carValue("Scans", findCar(carId)) ?? [], units);
       if (news) {
         text += ` ${tr("Seit dem Suchlauf vom %1: %2 Fehlercodes neu, %3 weg. Der Vergleich steht in der Garage.", shortDateTime(news.when), news.added, news.gone)}`;
       }

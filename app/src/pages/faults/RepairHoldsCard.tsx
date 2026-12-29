@@ -1,5 +1,6 @@
 // "Does the repair hold?" on the fault page: what became of the codes of the
 // last clearing. Only reads. Shows nothing for a car without a clearing.
+import { carValue } from "../../state/carAccess";
 import { useEffect, useState } from "react";
 import { call, type RepairCheckRow } from "../../api";
 import { Button, Card, Pill } from "../../components/ui";
@@ -65,7 +66,7 @@ export default function RepairHoldsCard() {
   const carId = useSession((s) => s.carId || s.vin);
   const faults = useSession((s) => (s.haveFaults ? s.faults : null));
   const status = useSession((s) => s.status);
-  const cleared = useGarage(() => findCar(carId)?.cleared);
+  const cleared = useGarage(() => carValue("ClearedFaults", findCar(carId)));
   const when = cleared?.when;
   // An answer only counts for the clearing it was asked for.
   const [answer, setAnswer] = useState<{ when?: string; row: RepairCheckRow } | null>(null);
@@ -77,7 +78,7 @@ export default function RepairHoldsCard() {
   useEffect(() => {
     if (!connected || !when) return;
     const timer = setTimeout(() => {
-      const codes = findCar(carId)?.cleared?.codes.map((c) => c.code);
+      const codes = carValue("ClearedFaults", findCar(carId))?.codes.map((c) => c.code);
       if (codes) void call("check_repairs", { codes });
     }, 300);
     return () => clearTimeout(timer);

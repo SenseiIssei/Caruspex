@@ -294,14 +294,15 @@ impl Worker {
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
             // between ticks.
-            let lookup_tables = self.lookup_tables.clone();
+            let lookup_tables = self.active_car_lookup_tables();
+            let active_settings = self.active_car_settings();
             let sessions = &mut self.sessions;
             let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
             reader.set_sources(sources);
-            reader.set_car_settings(self.car_settings);
+            reader.set_car_settings(active_settings);
             let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
             (readings, reader.take_direct())
         };

@@ -34,6 +34,7 @@ import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
+import { carValue, connectSession } from "./carAccess";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
 
@@ -192,6 +193,10 @@ const initial: SessionState = {
 };
 
 export const session = createStore<SessionState>(initial);
+connectSession({
+  activeId: () => session.get().carId || session.get().vin,
+  subscribe: (changed) => session.subscribe(changed),
+});
 
 export function useSession<S>(selector: (s: SessionState) => S): S {
   return useStore(session, selector);
@@ -431,7 +436,7 @@ function tellModel(vin: string, model: string): void {
 }
 
 async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: string; fingerprint?: CarFingerprint }): Promise<void> {
-  const saved = findCar(selectedId || vin)?.model;
+  const saved = carValue("Model", findCar(selectedId || vin));
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
   const car = await identifyVin(vin, saved);
@@ -461,8 +466,8 @@ export async function identifySaved(id: string, told = ""): Promise<void> {
   const saved = findCar(id);
   const number = saved?.vin || told;
   const typed = saved?.vin && !saved.vinUnit;
-  const picked = typed ? null : await generationOf(saved?.model ?? "").catch(() => null);
-  const car = picked ? await identifyGeneration(picked, 0) : number ? await identifyVin(number, saved?.model) : null;
+  const picked = typed ? null : await generationOf(carValue("Model", saved) ?? "").catch(() => null);
+  const car = picked ? await identifyGeneration(picked, 0) : number ? await identifyVin(number, carValue("Model", saved)) : null;
   const { vin, carId } = session.get();
   if (!car?.known || vin || carId !== id) return;
   session.set({ identity: car });
@@ -533,7 +538,8 @@ export function selectGarageCar(
     setDedicatedAdapter(id, dedicatedAdapter);
   }
   rememberConnection(id, session.get().route, session.get().adapter);
-  if (car?.name) toast(t(MW, "Erkannt: %1", car.name), "success");
+  const recognized = carValue("Name", car);
+  if (recognized) toast(t(MW, "Erkannt: %1", recognized), "success");
   setTimeout(() => remindServices(true), 1500);
   recordCheck();
 }
@@ -762,7 +768,8 @@ export function startSession(): void {
     // of this session (it replaces the one from a minute ago).
     const carId = activeCarId();
     const car = carId ? findCar(carId) : undefined;
-    const last = car?.checks[car.checks.length - 1];
+    const checks = car ? carValue("Checks", car) : undefined;
+  const last = checks?.[checks.length - 1];
     if (last && last.odometerKm < 0 && Date.now() - new Date(last.when).getTime() < 15 * 60 * 1000) recordCheck();
   });
 

@@ -1,5 +1,6 @@
 // At a fault: what this code was the last time on this car, and what it was
 // on other cars whose owners told.
+import { carValue } from "../../state/carAccess";
 import { translator } from "../../i18n";
 import { findCar, useGarage } from "../../state/garage";
 import { useSession } from "../../state/session";
@@ -12,7 +13,7 @@ export default function PastRepairs({ code }: { code: string }) {
   const carId = useSession((s) => s.carId || s.vin);
   const brand = useSession((s) => (s.identity?.known ? s.identity.brand : ""));
   const parts = useRepairParts(code, brand);
-  const repairs = useGarage(() => findCar(carId)?.repairs);
+  const repairs = useGarage(() => carValue("Repairs", findCar(carId)));
   const mine = repairs?.filter((r) => r.code === code) ?? [];
   const shared = parts?.shared;
   if (!parts || (mine.length === 0 && !shared)) return null;

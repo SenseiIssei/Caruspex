@@ -1,5 +1,6 @@
 // The fuel level source chosen for a car, and the last search for one.
 // Loaded with the Garage note tab and when a search answers, not at start.
+import { carValue } from "./carAccess";
 import type { FuelSearchOutcome, GarageFuelSource } from "../api";
 import { carKey, changeCar, findCar, garageStore } from "./garage";
 
@@ -17,15 +18,17 @@ export function setFuelSource(id: string, source: GarageFuelSource | undefined):
 
 export function setFuelSourceEnabled(id: string, enabled: boolean): void {
   changeCar(id, (car) => {
-    if (!car.fuelSource) return null;
-    return { ...car, fuelSource: { ...car.fuelSource, enabled, needsConfirmation: enabled ? false : car.fuelSource.needsConfirmation } };
+    const source = carValue("FuelSource", car);
+    if (!source) return null;
+    return { ...car, fuelSource: { ...source, enabled, needsConfirmation: enabled ? false : source.needsConfirmation } };
   });
 }
 
 export function confirmFuelSource(id: string): void {
   changeCar(id, (car) => {
-    if (!car.fuelSource) return null;
-    return { ...car, fuelSource: { ...car.fuelSource, enabled: true, needsConfirmation: false } };
+    const source = carValue("FuelSource", car);
+    if (!source) return null;
+    return { ...car, fuelSource: { ...source, enabled: true, needsConfirmation: false } };
   });
 }
 

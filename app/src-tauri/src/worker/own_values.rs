@@ -39,6 +39,33 @@ pub struct OwnValues {
     /// Engine displacement in litres, for car{Displacement}.
     #[serde(default)]
     pub displacement_litres: Option<f64>,
+    /// The other values of the active vehicle, read through carValue.
+    #[serde(default, deserialize_with = "read_car_data")]
+    pub car_data: BTreeMap<String, caruspex_record::CarValue>,
+}
+
+// caruspex-record does not use serde, so the worker reads the numbers and
+// texts that the interface sends.
+fn read_car_data<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<BTreeMap<String, caruspex_record::CarValue>, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Sent {
+        Number(f64),
+        Text(String),
+    }
+    let sent = BTreeMap::<String, Sent>::deserialize(d)?;
+    Ok(sent
+        .into_iter()
+        .map(|(name, value)| {
+            let value = match value {
+                Sent::Number(n) => caruspex_record::CarValue::Number(n),
+                Sent::Text(t) => caruspex_record::CarValue::Text(t),
+            };
+            (name, value)
+        })
+        .collect())
 }
 
 impl OwnValues {
@@ -53,6 +80,12 @@ impl OwnValues {
             tank_litres: positive(self.tank_litres),
             engine_fuel: self.engine_fuel.filter(|v| *v == 1.0 || *v == 2.0),
             displacement_litres: positive(self.displacement_litres),
+            other: self
+                .car_data
+                .iter()
+                .filter(|(name, _)| caruspex_record::CarSetting::known(name))
+                .map(|(name, value)| (name.clone(), value.clone()))
+                .collect(),
         }
     }
 }
@@ -114,6 +147,35 @@ pub(super) struct OwnRound {
 }
 
 impl Worker {
+    /// All settings of the active vehicle, for the readers of equations.
+    pub(super) fn active_car_settings(&self) -> caruspex_record::CarSettings {
+        self.car_settings.clone()
+    }
+
+    /// One value of the active vehicle, the same as car{Name} in an equation.
+    #[cfg(test)]
+    pub(super) fn active_car_value(
+        &self,
+        setting: caruspex_record::CarSetting,
+    ) -> Option<caruspex_record::CarValue> {
+        setting.read(&self.active_car_settings())
+    }
+
+    /// Lookup tables of the active vehicle.
+    pub(super) fn active_car_lookup_tables(&self) -> caruspex_record::LookupTables {
+        self.lookup_tables.clone()
+    }
+
+    /// Disabled values of the active vehicle.
+    pub(super) fn active_car_disabled(&self) -> &std::collections::HashSet<i32> {
+        &self.own.off
+    }
+
+    /// Values of the active vehicle that keep their totals between measurements.
+    pub(super) fn active_car_kept(&self) -> &std::collections::HashSet<i32> {
+        &self.own.keep
+    }
+
     pub(super) fn set_own_values(&mut self, mut own: OwnValues) {
         for s in &mut own.stand_ins {
             if s.key == 0
@@ -225,7 +287,7 @@ impl Worker {
         let mut keys: Vec<i32> = Vec::new();
         let standing = self.standing.iter().map(|s| s.key);
         for key in self.custom_poll_keys.iter().copied().chain(standing) {
-            if !self.own.off.contains(&key) && !keys.contains(&key) {
+            if !self.active_car_disabled().contains(&key) && !keys.contains(&key) {
                 keys.push(key);
             }
         }
@@ -237,7 +299,7 @@ impl Worker {
     pub(super) fn with_sources(&self, keys: &[i32]) -> OwnRound {
         let list: Vec<CustomPid> = keys
             .iter()
-            .filter(|k| !self.own.off.contains(k))
+            .filter(|k| !self.active_car_disabled().contains(k))
             .filter_map(|&k| self.find_custom(k))
             .collect();
         let mut round = OwnRound {
@@ -269,7 +331,7 @@ impl Worker {
                     }
                     seen.push(source.key);
                     let there = round.list.iter().any(|p| p.key == source.key);
-                    let why = if self.own.off.contains(&source.key) {
+                    let why = if self.active_car_disabled().contains(&source.key) {
                         Some(l(
                             "Die Quelle „%1“ ist ausgeschaltet.",
                             "The source \"%1\" is switched off.",

@@ -1262,6 +1262,7 @@ fn car_settings_are_read_by_name_and_missing_ones_give_no_value() {
         tank_litres: Some(55.0),
         engine_fuel: Some(2.0),
         displacement_litres: None,
+        ..CarSettings::default()
     };
     let values = SettingsOnly(settings);
     let eval = |text: &str| outcome(TorqueEquation::new(text).value(&[], &values, None, 1, 0.0));

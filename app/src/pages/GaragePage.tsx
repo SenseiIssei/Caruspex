@@ -1,6 +1,7 @@
 // The garage (GaragePage.cpp): every car seen so far, each with its file:
 // checks with their score trend, service plan, trips, fuel log and a note.
 // The rules live in state/garage.ts (Garage.cpp); this page only shows them.
+import { carValue } from "../state/carAccess";
 import { lazy, useEffect, useMemo, useState } from "react";
 import { call } from "../api";
 import { confirm } from "../components/Modal";
@@ -131,7 +132,7 @@ export default function GaragePage() {
 
   const meta: string[] = [];
   if (car) {
-    if (car.description) meta.push(car.description);
+    if (carValue("Description", car)) meta.push(carValue("Description", car));
     meta.push(car.vin && car.vinUnit ? tr("VIN %1, gelesen aus: %2", car.vin, car.vinUnit) : car.vin ? tr("VIN %1", car.vin) : tr("Ohne Fahrgestellnummer"));
     if (cannotConfirmAutomatically(car)) meta.push(tr("wird nicht von selbst erkannt"));
     meta.push(tr("zuerst gesehen %1", shortDate(car.firstSeen)));
@@ -141,7 +142,7 @@ export default function GaragePage() {
   const isDedicatedHere =
     !!car &&
     !!currentAdapter &&
-    (car.dedicatedAdapters ?? []).some((a) => a.kind === currentAdapter.kind && a.device === currentAdapter.device);
+    (carValue("DedicatedAdapters", car) ?? []).some((a) => a.kind === currentAdapter.kind && a.device === currentAdapter.device);
 
   const linkConnected = () => {
     if (!car) return;
@@ -202,9 +203,9 @@ export default function GaragePage() {
 
           <Card className="garage-detail">
             <div className="garage-head">
-              <VehicleDiagram className="garage-picture" body={car.bodyStyle} />
+              <VehicleDiagram className="garage-picture" body={carValue("BodyStyle", car)} />
               <div className="garage-head-text">
-                <h2 className="page-title selectable">{car.name || tr("Unbekanntes Fahrzeug")}</h2>
+                <h2 className="page-title selectable">{carValue("Name", car) || tr("Unbekanntes Fahrzeug")}</h2>
                 <div className="subtle selectable">{meta.join(" · ")}</div>
                 <div className="row wrap-row garage-actions">
                   {connected && !isCurrent && !sessionCarId ? (
@@ -251,7 +252,7 @@ export default function GaragePage() {
                   </Note>
                 ) : null}
                 {currentAdapter &&
-                (car.dedicatedAdapters ?? []).length > 0 &&
+                (carValue("DedicatedAdapters", car) ?? []).length > 0 &&
                 !isDedicatedHere ? (
                   <div className="garage-actions">
                     <Button small icon="refresh" onClick={() => replaceDedicatedAdapters(selectedKey, currentAdapter)}>
@@ -259,10 +260,10 @@ export default function GaragePage() {
                     </Button>
                   </div>
                 ) : null}
-                {(car.dedicatedAdapters ?? []).length > 0 ? (
+                {(carValue("DedicatedAdapters", car) ?? []).length > 0 ? (
                   <div className="row wrap-row small subtle garage-actions">
                     <span>{tr("Feste Adapter")}:</span>
-                    {(car.dedicatedAdapters ?? []).map((a) => (
+                    {(carValue("DedicatedAdapters", car) ?? []).map((a) => (
                       <Button
                         key={a.kind + ":" + a.device}
                         small

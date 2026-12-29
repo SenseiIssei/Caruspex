@@ -68,7 +68,7 @@ mod references;
 
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{
-    CAR_KEY_BASE, CarSetting, CarSettings, EquationFault, EquationState, EquationValue,
+    CAR_KEY_BASE, CarSetting, CarSettings, CarValue, EquationFault, EquationState, EquationValue,
     EquationValues, LookupTables, TorqueEquation,
 };
 pub use reader::{

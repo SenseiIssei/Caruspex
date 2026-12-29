@@ -1,4 +1,5 @@
 // The note tab.
+import { carValue } from "../../state/carAccess";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { FuelType, GarageCar } from "../../api";
 import { Select } from "../../components/ui";
@@ -18,7 +19,8 @@ const FuelSourceControl = lazy(() =>
 // The note is saved shortly after typing stops, and right away when another
 // car is picked, so nothing typed gets lost.
 export function NoteTab({ car }: { car: GarageCar }) {
-  const [text, setText] = useState(car.note);
+  const savedNote = carValue("Note", car);
+  const [text, setText] = useState(savedNote);
   const pending = useRef<{ vin: string; text: string } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -32,14 +34,14 @@ export function NoteTab({ car }: { car: GarageCar }) {
 
   useEffect(() => {
     flush();
-    setText(car.note);
+    setText(savedNote);
     // Only a change of car resets the field; the note itself follows below.
   }, [carKey(car)]);
 
   useEffect(() => {
     // A change from elsewhere (an import) shows, unless something is being typed.
-    if (!pending.current && car.note !== text) setText(car.note);
-  }, [car.note]);
+    if (!pending.current && savedNote !== text) setText(savedNote);
+  }, [savedNote]);
 
   useEffect(() => () => flush(), []);
 
@@ -106,7 +108,7 @@ export function parseTankSize(text: string): number | undefined | null {
 // the statistics use to estimate fuel use. They belong to the car.
 function Engine({ car }: { car: GarageCar }) {
   const engine = engineOfCar(car);
-  const stored = car.displacementLitres;
+  const stored = carValue("Displacement", car);
   const shown = stored === undefined ? "" : String(stored);
   const [text, setText] = useState(shown);
   const [invalid, setInvalid] = useState(false);
@@ -187,7 +189,7 @@ export function parseDisplacement(text: string): number | undefined | null {
 // no value.
 function TankSize({ car }: { car: GarageCar }) {
   useUnits();
-  const stored = shownTankSize(car.tankLitres);
+  const stored = shownTankSize(carValue("TankCapacity", car));
   const [text, setText] = useState(stored);
   const [invalid, setInvalid] = useState(false);
 
@@ -238,7 +240,7 @@ function TankSize({ car }: { car: GarageCar }) {
         <div className="small garage-tank-size-hint" role="alert">
           {tr("Bitte eine Tankgröße größer als 0 eingeben oder das Feld leer lassen.")}
         </div>
-      ) : car.tankLitres !== undefined && car.tankSizeSource === "derived" ? (
+      ) : carValue("TankCapacity", car) !== undefined && carValue("TankSizeSource", car) === "derived" ? (
         <div className="small subtle garage-tank-size-hint">{tr("Aus Litern und Prozent geschätzt")}</div>
       ) : null}
     </div>

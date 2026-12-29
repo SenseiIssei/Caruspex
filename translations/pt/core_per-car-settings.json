@@ -1,4 +1,13 @@
 {
  "c-per-car-settings-1": "Cilindrada",
- "c-per-car-settings-2": "Capacidade do depósito"
+ "c-per-car-settings-2": "Capacidade do depósito",
+ "c-per-car-settings-3": "Consumo pelo registro de abastecimentos",
+ "c-per-car-settings-4": "Origem da capacidade do depósito",
+ "c-per-car-settings-5": "Modelo",
+ "c-per-car-settings-6": "Fonte do nível de combustível",
+ "c-per-car-settings-7": "Tabelas de consulta",
+ "c-per-car-settings-8": "Painéis",
+ "c-per-car-settings-9": "Seleção de valores",
+ "c-per-car-settings-10": "Adaptadores dedicados",
+ "c-per-car-settings-11": "Modelo 3D próprio"
 }

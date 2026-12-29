@@ -54,13 +54,27 @@ INTERP(a:'fuel_level')
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
 | `car{Displacement}` | the engine size of the car in the Garage, in litres |
+| `car{FuelLogConsumption}` | the consumption from the fuel log of the car, from full tank to full tank, in litres per 100 km |
+| `car{TankSizeSource}` | where the tank size comes from: 1 entered by the owner, 2 estimated |
+| `car{Name}` | the name of the car in the Garage |
+| `car{Description}` | the description of the car |
+| `car{Note}` | the note of the car |
+| `car{Model}` | the model the owner picked, as brand, model and generation separated by `\|` |
+| `car{BodyStyle}` | the body style of the car as a number |
+| `car{FuelSource}` | the request of the enabled fuel level source chosen for the car; 012F when the chosen source is the standard one |
+| `car{ConnectionProtocol}` | the protocol of the last connection to the car that worked |
+| `car{LookupTables}` | the named lookup tables of the car, as JSON text |
+| `car{Boards}` | the boards of the car, as JSON text |
+| `car{OwnValues}` | the values switched off, read along, kept or standing in for others, as JSON text |
+| `car{DedicatedAdapters}` | the adapters dedicated to the car, as JSON text |
+| `car{XrayModel}` | the path of the 3D model loaded for the car |
 
 What an equation refers to is read along by itself.
 
 `car{...}` reads what is stored for the connected car in the Garage, and sends no request to the car. The value
 changes when the setting of the car changes, and it follows the car when another car is connected. A setting that is
-not stored for the car gives no value, not 0, and so does a connection to a car that is not in the Garage. The three
-settings are also listed as values of their own, under **Settings of the car**, and can be put on a board.
+not stored for the car gives no value, not 0, and so does a connection to a car that is not in the Garage. All of these
+values are also listed as values of their own, under **Settings of the car**, and can be put on a board.
 
 Several values may have the same ModeAndPID or the same name. Then the first one in your list is meant, no matter what
 else is ticked, and a value you imported comes before a built-in one. A full name comes before a short one. If that value

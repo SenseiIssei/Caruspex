@@ -1,5 +1,6 @@
 // A word on component tests that come closer to their limit from one result
 // to the next. Shows nothing for a car without any.
+import { carValue } from "../state/carAccess";
 import { useMemo } from "react";
 import { translator } from "../i18n";
 import { findCar, useGarage } from "../state/garage";
@@ -11,7 +12,7 @@ const tr = translator("caruspex::GaragePage");
 
 export function LimitDrift() {
   const carId = useSession((s) => s.carId || s.vin);
-  const limits = useGarage(() => findCar(carId)?.limits);
+  const limits = useGarage(() => carValue("Limits", findCar(carId)));
   const names = useMemo(
     () =>
       limitTrends(limits)

@@ -584,3 +584,55 @@ fn worker_oil(worker: &mut Worker) -> f64 {
     let (_, readings, _) = worker.ask_custom(&[OIL]);
     readings[0].value.value
 }
+
+#[test]
+fn additional_values_of_the_active_car_reach_equations_and_follow_the_car() {
+    use caruspex_record::{CarSetting, CarValue};
+    let (mut worker, _sink) = worker();
+    let first: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-a",
+        "carData": {
+            "FuelLogConsumption": 8.0,
+            "Name": "Van",
+            "Note": "",
+            "Unknown": 1.0
+        }
+    }))
+    .unwrap();
+    let data = first.car_data.clone();
+    worker.handle(Job::SetOwnValues(first));
+    worker.user_pids.lock().unwrap().push(pid(
+        TWICE + 200,
+        "Computed",
+        "",
+        "car{FuelLogConsumption} * 2",
+    ));
+    let keys = [
+        CarSetting::FuelLogConsumption.key(),
+        CarSetting::Name.key(),
+        CarSetting::Note.key(),
+        TWICE + 200,
+    ];
+    let (_, readings, _) = worker.ask_custom(&keys);
+    assert_eq!(readings.len(), 4);
+    assert!(readings[0].ok);
+    assert_eq!(readings[0].value.value, 8.0);
+    assert!(readings[1].ok);
+    assert_eq!(readings[1].value.text, "Van");
+    assert!(!readings[2].ok);
+    assert!(readings[3].ok);
+    assert_eq!(readings[3].value.value, 16.0);
+    assert!(!worker.active_car_settings().other.contains_key("Unknown"));
+    assert_eq!(
+        worker.active_car_value(CarSetting::Name),
+        Some(CarValue::Text("Van".into()))
+    );
+
+    worker.handle(Job::SetOwnValues(OwnValues {
+        car: String::new(),
+        car_data: data,
+        ..OwnValues::default()
+    }));
+    let (_, readings, _) = worker.ask_custom(&keys);
+    assert!(readings.iter().all(|r| !r.ok));
+}

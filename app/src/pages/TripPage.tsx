@@ -29,7 +29,7 @@ import {
   useUnits,
 } from "../lib/units";
 import { addTrip } from "../state/garage";
-import { engineFor, loadPrice, saveEngine, savePrice, useEngineSetup, type EngineSetup } from "../state/tripSetup";
+import { activeEngine, loadPrice, saveEngine, savePrice, useEngineSetup, type EngineSetup } from "../state/tripSetup";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { useSession } from "../state/session";
 import { LifetimeCard } from "./LifetimeCard";
@@ -196,7 +196,7 @@ export default function TripPage() {
   const changeEngine = (patch: Partial<EngineSetup>) => {
     saveEngine(carId, patch);
     setFallbackVersion((v) => v + 1);
-    setupRef.current = { ...setupRef.current, engine: engineFor(carId) };
+    setupRef.current = { ...setupRef.current, engine: activeEngine() };
     rebuildIfIdle();
   };
   const changePrice = (next: number) => {

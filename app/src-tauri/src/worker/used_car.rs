@@ -463,10 +463,11 @@ impl Worker {
                 30,
             );
             let readings = {
-                let lookup_tables = self.lookup_tables.clone();
+                let lookup_tables = self.active_car_lookup_tables();
+                let active_settings = self.active_car_settings();
                 let mut reader = CustomPidReader::new(&mut self.elm);
                 reader.set_lookup_tables(lookup_tables);
-                reader.set_car_settings(self.car_settings);
+                reader.set_car_settings(active_settings);
                 reader.read_all(&odometers)
             };
             for (pid, reading) in odometers.iter().zip(readings) {
@@ -609,10 +610,11 @@ impl Worker {
     fn read_battery(&mut self, pack: String, values: &[(&'static str, CustomPid)]) -> BatteryFacts {
         let pids: Vec<CustomPid> = values.iter().map(|(_, pid)| pid.clone()).collect();
         let readings = {
-            let lookup_tables = self.lookup_tables.clone();
+            let lookup_tables = self.active_car_lookup_tables();
+            let active_settings = self.active_car_settings();
             let mut reader = CustomPidReader::new(&mut self.elm);
             reader.set_lookup_tables(lookup_tables);
-            reader.set_car_settings(self.car_settings);
+            reader.set_car_settings(active_settings);
             reader.read_all(&pids)
         };
         let mut facts = BatteryFacts {
