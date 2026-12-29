@@ -274,15 +274,16 @@ pub fn available_methods(input: &FitInput) -> Vec<FitMethod> {
     let mut out = Vec::new();
     let has_drives =
         input.drives.iter().any(|d| !d.points.is_empty()) || has_usable_stops(&input.stops);
-    let has_steps = !input.steps.is_empty();
+    let has_steps = has_valid_steps(&input.steps);
+    let has_connected_steps = steps_form_chain(&input.steps);
     let has_anchors = input.anchors.len() >= 2;
-    if has_drives && (has_steps || !input.anchors.is_empty()) {
+    if has_steps || (has_drives && !input.anchors.is_empty()) {
         out.push(FitMethod::Mixed);
     }
     if has_drives {
         out.push(FitMethod::IntegratedRate);
     }
-    if has_steps {
+    if has_connected_steps {
         out.push(FitMethod::MeasuredSteps);
     }
     if has_anchors {
@@ -345,15 +346,19 @@ pub fn solve_curve_progressive(input: &FitInput) -> Result<Vec<ProgressiveFrame>
 }
 
 fn choose_auto_method(input: &FitInput) -> Result<FitMethod, String> {
-    let has_drives = input.drives.iter().any(|d| !d.points.is_empty());
-    let has_steps = !input.steps.is_empty();
+    let has_drives =
+        input.drives.iter().any(|d| !d.points.is_empty()) || has_usable_stops(&input.stops);
+    let has_steps = has_valid_steps(&input.steps);
+    let has_connected_steps = steps_form_chain(&input.steps);
     let has_anchors = input.anchors.len() >= 2;
     if has_drives && (has_steps || !input.anchors.is_empty()) {
         Ok(FitMethod::Mixed)
     } else if has_drives {
         Ok(FitMethod::IntegratedRate)
-    } else if has_steps {
+    } else if has_connected_steps {
         Ok(FitMethod::MeasuredSteps)
+    } else if has_steps {
+        Ok(FitMethod::Mixed)
     } else if has_anchors {
         Ok(FitMethod::ReferenceLine)
     } else {
@@ -520,6 +525,93 @@ fn solve_reference_points(input: &FitInput) -> Result<FitResult, String> {
     })
 }
 
+const STEP_NODE_TOL: f64 = 1e-4;
+
+type StepEdge = (f64, f64, f64, f64);
+
+fn extract_step_graph(steps: &[StepObs]) -> (Vec<f64>, Vec<StepEdge>) {
+    let mut valid_steps: Vec<(f64, f64, f64, f64)> = Vec::new();
+    let mut raw_knots: Vec<f64> = Vec::new();
+    for s in steps {
+        if !s.x_start.is_finite()
+            || !s.x_end.is_finite()
+            || !s.delta_obs.is_finite()
+            || !s.sigma.is_finite()
+            || (s.x_end - s.x_start).abs() < 1e-6
+        {
+            continue;
+        }
+        let (lo, hi, signed_delta) = if s.x_end > s.x_start {
+            (s.x_start, s.x_end, s.delta_obs)
+        } else {
+            (s.x_end, s.x_start, -s.delta_obs)
+        };
+        let sigma = if s.sigma > 0.0 { s.sigma } else { 1.0 };
+        valid_steps.push((lo, hi, signed_delta, sigma));
+        raw_knots.push(lo);
+        raw_knots.push(hi);
+    }
+    raw_knots.sort_by(|a, b| a.total_cmp(b));
+    let mut knots: Vec<f64> = Vec::new();
+    for x in raw_knots {
+        if let Some(&last) = knots.last()
+            && (x - last).abs() <= STEP_NODE_TOL
+        {
+            continue;
+        }
+        knots.push(x);
+    }
+    (knots, valid_steps)
+}
+
+fn is_step_graph_connected(knots: &[f64], valid_steps: &[StepEdge]) -> bool {
+    let n = knots.len();
+    if n < 2 || valid_steps.is_empty() {
+        return false;
+    }
+    let find_knot = |x: f64| -> usize {
+        knots
+            .iter()
+            .enumerate()
+            .min_by(|(_, a), (_, b)| (*a - x).abs().total_cmp(&(*b - x).abs()))
+            .map(|(idx, _)| idx)
+            .unwrap_or(0)
+    };
+    let mut adj: Vec<Vec<usize>> = vec![Vec::new(); n];
+    for &(lo, hi, _, _) in valid_steps {
+        let u = find_knot(lo);
+        let v = find_knot(hi);
+        if u != v {
+            adj[u].push(v);
+            adj[v].push(u);
+        }
+    }
+    let mut seen = vec![false; n];
+    let mut stack = vec![0usize];
+    seen[0] = true;
+    let mut count = 1usize;
+    while let Some(u) = stack.pop() {
+        for &v in &adj[u] {
+            if !seen[v] {
+                seen[v] = true;
+                count += 1;
+                stack.push(v);
+            }
+        }
+    }
+    count == n
+}
+
+fn has_valid_steps(steps: &[StepObs]) -> bool {
+    let (knots, valid) = extract_step_graph(steps);
+    knots.len() >= 2 && !valid.is_empty()
+}
+
+fn steps_form_chain(steps: &[StepObs]) -> bool {
+    let (knots, valid) = extract_step_graph(steps);
+    is_step_graph_connected(&knots, &valid)
+}
+
 fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
     if input.steps.is_empty() {
         return Err("At least one measured step is needed.".to_string());
@@ -537,39 +629,21 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         }
     }
 
-    // Treat each measured step as an independent difference observation
-    // G(x_end) - G(x_start) ~= delta_obs on a piecewise-linear cumulative
-    // volume function over all distinct step endpoints.
-    let mut valid_steps: Vec<(f64, f64, f64, f64)> = Vec::new();
-    let mut raw_knots: Vec<f64> = Vec::new();
-    for s in &input.steps {
-        if (s.x_end - s.x_start).abs() < 1e-6 {
-            continue;
-        }
-        let (lo, hi, signed_delta) = if s.x_end > s.x_start {
-            (s.x_start, s.x_end, s.delta_obs)
-        } else {
-            (s.x_end, s.x_start, -s.delta_obs)
-        };
-        let sigma = if s.sigma > 0.0 { s.sigma } else { 1.0 };
-        valid_steps.push((lo, hi, signed_delta, sigma));
-        raw_knots.push(lo);
-        raw_knots.push(hi);
-    }
-    raw_knots.sort_by(|a, b| a.total_cmp(b));
-    let mut knots: Vec<f64> = Vec::new();
-    for x in raw_knots {
-        if let Some(&last) = knots.last()
-            && (x - last).abs() < 1e-6
-        {
-            continue;
-        }
-        knots.push(x);
-    }
+    // MeasuredSteps chains connected step deltas end-to-start with no
+    // smoothing prior and no invented values across uncovered gaps.
+    // Separate or overlapping steps belong to the adaptive knot solver (Auto / Mixed).
+    let (knots, valid_steps) = extract_step_graph(&input.steps);
     if knots.len() < 2 || valid_steps.is_empty() {
         return Err("Measured steps do not span two distinct sensor readings.".to_string());
     }
-    let m = knots.len() - 1;
+    if !is_step_graph_connected(&knots, &valid_steps) {
+        return Err(
+            "Not enough connected steps: measured steps must connect end-to-start to form a single chain. Use Auto or Mixed for separate or overlapping steps."
+                .to_string(),
+        );
+    }
+    let n = knots.len();
+    let m = n - 1;
     let find_knot = |x: f64| -> usize {
         knots
             .iter()
@@ -578,42 +652,36 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
             .map(|(idx, _)| idx)
             .unwrap_or(0)
     };
+    // Solve node potentials G(knot_i) with G(knot_0) = 0 directly from the
+    // connected difference equations G(hi) - G(lo) = signed_delta (zero smoothing).
     let mut a_mat = vec![0.0_f64; m * m];
     let mut rhs = vec![0.0_f64; m];
     for &(lo, hi, signed_delta, sigma) in &valid_steps {
-        let i_lo = find_knot(lo);
-        let i_hi = find_knot(hi);
-        if i_hi <= i_lo {
+        let u = find_knot(lo);
+        let v = find_knot(hi);
+        if u == v {
             continue;
         }
         let w = 1.0 / (sigma * sigma);
-        for a in i_lo..i_hi {
-            let ca = knots[a + 1] - knots[a];
-            rhs[a] += w * ca * signed_delta;
-            for b in i_lo..i_hi {
-                let cb = knots[b + 1] - knots[b];
-                a_mat[a * m + b] += w * ca * cb;
-            }
+        if u > 0 {
+            a_mat[(u - 1) * m + (u - 1)] += w;
+            rhs[u - 1] -= w * signed_delta;
+        }
+        if v > 0 {
+            a_mat[(v - 1) * m + (v - 1)] += w;
+            rhs[v - 1] += w * signed_delta;
+        }
+        if u > 0 && v > 0 {
+            a_mat[(u - 1) * m + (v - 1)] -= w;
+            a_mat[(v - 1) * m + (u - 1)] -= w;
         }
     }
-    if m > 1 {
-        let avg_diag = (0..m).map(|i| a_mat[i * m + i]).sum::<f64>() / m as f64;
-        let lam = (1e-6 * avg_diag).max(1e-12);
-        for i in 0..(m - 1) {
-            a_mat[i * m + i] += lam;
-            a_mat[(i + 1) * m + (i + 1)] += lam;
-            a_mat[i * m + (i + 1)] -= lam;
-            a_mat[(i + 1) * m + i] -= lam;
-        }
-    }
-    let slopes = solve_linear_system(m, &mut a_mat, &mut rhs)
-        .ok_or_else(|| "Measured steps could not be solved into a curve.".to_string())?;
-    let mut dedup: Vec<(f64, f64)> = Vec::with_capacity(knots.len());
-    let mut acc = 0.0;
+    let potentials = solve_linear_system(m, &mut a_mat, &mut rhs)
+        .ok_or_else(|| "Not enough connected steps to solve a curve.".to_string())?;
+    let mut dedup: Vec<(f64, f64)> = Vec::with_capacity(n);
     dedup.push((knots[0], 0.0));
-    for i in 0..m {
-        acc += slopes[i] * (knots[i + 1] - knots[i]);
-        dedup.push((knots[i + 1], acc));
+    for (i, &val) in potentials.iter().enumerate() {
+        dedup.push((knots[i + 1], val));
     }
 
     let x_lo = dedup.first().unwrap().0;
@@ -2077,17 +2145,19 @@ mod tests {
     }
 
     #[test]
-    fn measured_steps_count_each_fill_as_its_own_difference() {
+    fn overlapping_fills_use_adaptive_solver_via_auto_and_reject_measured_steps() {
         // Linear 50 L tank with two separate overlapping fills of 20 L each:
-        // 20 -> 60 % and 30 -> 70 %. Must give 50 L capacity and 60 % -> 60 %.
-        let input = FitInput {
+        // 20 -> 60 % and 30 -> 70 %. Not a connected chain, so MeasuredSteps
+        // is not offered and rejects explicitly, while Auto uses the adaptive
+        // knot solver (Mixed) and recovers 50 L with 60 % -> 60 %.
+        let base = FitInput {
             trusted_range: Some(TrustedRange {
                 min: 0.0,
                 max: 100.0,
             }),
             sensor_limits: Some((0.0, 100.0)),
             same_unit: true,
-            method: FitMethod::MeasuredSteps,
+            method: FitMethod::Auto,
             steps: vec![
                 StepObs {
                     x_start: 20.0,
@@ -2104,36 +2174,45 @@ mod tests {
             ],
             ..Default::default()
         };
-        let res = solve_curve(&input).unwrap();
-        let cap = res.estimated_capacity.expect("estimated capacity");
-        assert!((cap - 50.0).abs() < 1e-2, "expected ~50 L, got {cap}");
+        let methods = available_methods(&base);
         assert!(
-            (res.eval(60.0) - 60.0).abs() < 1e-2,
+            !methods.contains(&FitMethod::MeasuredSteps),
+            "disconnected steps must not offer MeasuredSteps: {methods:?}"
+        );
+        assert!(methods.contains(&FitMethod::Mixed));
+
+        let explicit = FitInput {
+            method: FitMethod::MeasuredSteps,
+            ..base.clone()
+        };
+        let err = solve_curve(&explicit).unwrap_err();
+        assert!(
+            err.to_lowercase().contains("not enough connected steps"),
+            "unexpected error: {err}"
+        );
+
+        let res = solve_curve(&base).unwrap();
+        assert_eq!(res.method_used, FitMethod::Mixed);
+        let cap = res.estimated_capacity.expect("estimated capacity");
+        assert!((cap - 50.0).abs() < 1.0, "expected ~50 L, got {cap}");
+        assert!(
+            (res.eval(60.0) - 60.0).abs() < 0.5,
             "eval(60)={}",
             res.eval(60.0)
         );
-        assert!(
-            (res.eval(30.0) - 30.0).abs() < 1e-2,
-            "eval(30)={}",
-            res.eval(30.0)
-        );
-        assert!(
-            (res.eval(70.0) - 70.0).abs() < 1e-2,
-            "eval(70)={}",
-            res.eval(70.0)
-        );
+        assert_eq!(res.visited, vec![(20.0, 70.0)]);
     }
 
     #[test]
-    fn measured_steps_handle_disjoint_fills_without_claiming_gap_visited() {
-        let input = FitInput {
+    fn disjoint_fills_leave_uncovered_range_unvisited_and_reject_measured_steps() {
+        let base = FitInput {
             trusted_range: Some(TrustedRange {
                 min: 0.0,
                 max: 100.0,
             }),
             sensor_limits: Some((0.0, 100.0)),
             same_unit: true,
-            method: FitMethod::MeasuredSteps,
+            method: FitMethod::Auto,
             steps: vec![
                 StepObs {
                     x_start: 10.0,
@@ -2150,14 +2229,30 @@ mod tests {
             ],
             ..Default::default()
         };
-        let res = solve_curve(&input).unwrap();
+        assert!(!available_methods(&base).contains(&FitMethod::MeasuredSteps));
+        assert!(
+            solve_curve(&FitInput {
+                method: FitMethod::MeasuredSteps,
+                ..base.clone()
+            })
+            .is_err()
+        );
+        let res = solve_curve(&base).unwrap();
+        assert_eq!(res.method_used, FitMethod::Mixed);
         let cap = res.estimated_capacity.expect("estimated capacity");
-        assert!((cap - 50.0).abs() < 1e-2, "expected ~50 L, got {cap}");
+        assert!((cap - 50.0).abs() < 1.0, "expected ~50 L, got {cap}");
         assert_eq!(res.visited, vec![(10.0, 30.0), (60.0, 80.0)]);
         assert!(
             (res.reliability.visited_fraction - 0.4).abs() < 1e-3,
             "cov={}",
             res.reliability.visited_fraction
+        );
+        // Uncovered gap (30..60) must be reported as unvisited.
+        assert!(
+            res.curve_points
+                .iter()
+                .filter(|p| p.x > 31.0 && p.x < 59.0)
+                .all(|p| !p.visited)
         );
     }
 

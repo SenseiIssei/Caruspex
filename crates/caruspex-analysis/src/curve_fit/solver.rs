@@ -1539,7 +1539,12 @@ impl AdaptiveSolver {
         }
         let n_seg = self.segs.len();
         let n_params = (self.knots.len() - 1) + n_seg + n_seg;
-        let dof = (n as f64 - n_params as f64).max(1.0);
+        let nominal_dof = n as f64 - n_params as f64;
+        let dof = if nominal_dof > 0.0 {
+            nominal_dof
+        } else {
+            n as f64
+        };
         chi2 / dof
     }
 
