@@ -220,6 +220,27 @@ export interface Commands {
   open_demo: Cmd<{ protocolOrder: string; truck?: number; pack?: string; seed?: string }, void>;
   list_demo_packs: Cmd<{ language: string }, { id: string; name: string; protocol: string }[]>;
   demo_resolved_seed: Cmd<None, string | null>;
+  // Whether this instance was started with --demo-clock, and the commands of
+  // its clock (the state is what the demo_clock event carries).
+  demo_clock_enabled: Cmd<None, boolean>;
+  demo_clock_state: Cmd<None, DemoClockState>;
+  demo_clock_timing: Cmd<
+    {
+      preset?: string;
+      simLatency?: string;
+      groupLatencyMs?: number;
+      appProcessing?: string;
+      idle?: string;
+      rate?: string;
+    },
+    DemoClockState
+  >;
+  demo_clock_pause: Cmd<{ paused: boolean }, DemoClockState>;
+  demo_clock_jump: Cmd<{ seconds: number }, DemoClockState>;
+  demo_clock_fast_forward: Cmd<{ by?: number; to?: number }, DemoClockState>;
+  // Opening pauses the clock; paused and rate record a button press or a
+  // rate choice made in the open panel, applied when it closes.
+  demo_clock_panel: Cmd<{ open?: boolean; paused?: boolean; rate?: number | string }, DemoClockState>;
   // Empty host: look for the car (ENET and DoIP).
   open_enet: Cmd<{ host: string; protocolOrder: string; remembered?: ConnectRoute }, void>;
   // "j2534:<dll>", "stick:COM5", "gsusb:<serial number>", "net:<host>:<port>",
@@ -434,6 +455,27 @@ export interface Commands {
   // lives in src/lib/vehicleIdentity.ts on top of these lookups.
 }
 
+// The state of the demo clock of an instance started with --demo-clock.
+export interface DemoClockState {
+  preset: string | null;
+  sim_latency: string;
+  group_latency_ms: number | null;
+  app_processing: string;
+  idle: string;
+  rate: number | "max";
+  paused: boolean;
+  panel_open: boolean;
+  run_time: number;
+  run_time_ns: number;
+  sample_seconds: number;
+  calendar_unix_secs: number;
+  vehicle: string;
+  connected: boolean;
+  recording: boolean;
+  has_cost_profile: boolean;
+  pass?: number;
+}
+
 export interface Events {
   log_line: { line: string };
   // The lines of the worker; those of the live loop come together.
@@ -544,6 +586,9 @@ export interface Events {
   used_car_progress: { step: string; percent: number };
   used_car_result: { row: UsedCarRow };
   adapter_voltage: { volts: number; time: number };
+  // The demo clock changed: a setting, the rate, pause, an idle skip, a
+  // catch-up, a jump or fast forward, a connection change, the panel.
+  demo_clock: DemoClockState;
   adapter_report: { row: AdapterRow };
   recording_state: { active: boolean; path: string; exchanges: number; error: string };
   custom_read: { ok: number; failed: number; firstError: string };

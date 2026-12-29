@@ -13,6 +13,7 @@ import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui
 import { leftToRight, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { ReadingTime } from "../lib/readingTime";
+import { demoClockOn } from "../lib/demoClockFlag";
 import { consumptionText, distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import { useEngineSetup } from "../state/tripSetup";
@@ -53,6 +54,8 @@ export default function StatsPage() {
   useUnits();
   const series = useRef(new Map<number, Series>());
   const clockStart = useRef<number | null>(null);
+  // The mapped time of the newest reading, for the duration with the demo clock.
+  const newestTaken = useRef<number | null>(null);
   const readingTime = useRef(new ReadingTime()).current;
   // Null until the first reading and after a reset.
   const totals = useRef<Totals | null>(null);
@@ -63,6 +66,7 @@ export default function StatsPage() {
   const reset = () => {
     series.current.clear();
     clockStart.current = null;
+    newestTaken.current = null;
     totals.current = null;
     setSelected(null);
     setVersion((v) => v + 1);
@@ -73,8 +77,11 @@ export default function StatsPage() {
   }, [connected]);
 
   useBackendEvent("live_values", ({ rows }) => {
-    const takenAt = readingTime.of(rows);
-    for (const row of rows) addReading(row, takenAt(row));
+    const takenAt = readingTime.of(rows, undefined, demoClockOn());
+    for (const row of rows) {
+      addReading(row, takenAt(row));
+      if (!row.text) newestTaken.current = takenAt(row);
+    }
   });
 
   function addReading(row: LiveRow, takenAt: number): void {
@@ -123,7 +130,14 @@ export default function StatsPage() {
   }, [active]);
 
   const list = [...series.current.values()];
-  const elapsed = clockStart.current === null ? 0 : performance.now() - clockStart.current;
+  // With the demo clock the duration follows the readings, whose stamps come
+  // from run time, not the real time of the page.
+  const elapsed =
+    clockStart.current === null
+      ? 0
+      : demoClockOn() && newestTaken.current !== null
+        ? newestTaken.current - clockStart.current
+        : performance.now() - clockStart.current;
   const distanceKm = totals.current?.distanceKm ?? 0;
   let samples = 0;
   for (const s of list) samples += s.count;

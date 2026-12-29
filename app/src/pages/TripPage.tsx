@@ -13,6 +13,7 @@ import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../c
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { TripLog } from "../lib/tripLog";
+import { demoClockOn } from "../lib/demoClockFlag";
 import {
   amount,
   consumptionNumber,
@@ -99,6 +100,7 @@ export default function TripPage() {
     summary: () => call("trip_summary"),
     reset: rebuildComputer,
     store: addTrip,
+    now: async () => (demoClockOn() ? new Date((await call("demo_clock_state")).calendar_unix_secs * 1000) : new Date()),
   }));
   // The car the trip belongs to; kept over the disconnect that ends it.
   if (carId) log.vin = carId;
@@ -174,6 +176,11 @@ export default function TripPage() {
   }, [carId]);
 
   useInterval(() => void refresh(), running ? 500 : null);
+  // With the demo clock, an idle skip, a jump or a fast forward moves the trip
+  // on at once; the page does not wait for its next refresh.
+  useBackendEvent("demo_clock", () => {
+    if (running) void refresh();
+  });
 
   const run = async () => {
     const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));

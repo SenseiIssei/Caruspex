@@ -517,3 +517,9 @@
   padding: var(--safe-top, 0px) var(--safe-right, 0px) var(--safe-bottom, 0px) var(--safe-left, 0px);
 }
 :root.full-screen .modal-backdrop { inset: 0; padding-top: calc(var(--gap, 24px) + var(--safe-top, 0px)); }
+
+
+/* The clock control of an instance started with --demo-clock. */
+.demo-clock-button { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 0 8px; font-variant-numeric: tabular-nums; }
+.demo-clock-panel { display: flex; flex-direction: column; gap: 10px; }
+.demo-clock-panel .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }

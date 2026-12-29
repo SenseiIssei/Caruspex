@@ -13,16 +13,30 @@ export function areaBetween(before: number, beforeMs: number, value: number, now
 
 export class ReadingTime {
   private shift: number | null = null;
+  private newestCore: number | null = null;
 
   // For one event: tells for each of its rows the time in milliseconds
   // (performance.now). The core's clock runs evenly, so the distance between
   // the clocks stays as the first event had it and the times never go back.
   // Only a jump (the computer slept) sets it again.
-  of(rows: readonly { time: number }[], now = performance.now()): (row: { time: number }) => number {
+  //
+  // With the demo clock (keepAhead), the core clock can run ahead of the page
+  // clock: an idle skip, a fast forward or a jump moves it on at once. Then
+  // the distances of the core stay, and the anchor is set again only when a
+  // reading is earlier than the one before it.
+  of(
+    rows: readonly { time: number }[],
+    now = performance.now(),
+    keepAhead = false,
+  ): (row: { time: number }) => number {
     const newest = rows[rows.length - 1];
     if (newest) {
       const here = now - newest.time * 1000;
-      if (this.shift === null || Math.abs(here - this.shift) > 1000) this.shift = here;
+      if (this.shift === null) this.shift = here;
+      else if (keepAhead) {
+        if (this.newestCore !== null && newest.time < this.newestCore) this.shift = here;
+      } else if (Math.abs(here - this.shift) > 1000) this.shift = here;
+      if (this.newestCore === null || newest.time > this.newestCore || keepAhead) this.newestCore = newest.time;
     }
     const shift = this.shift ?? 0;
     return (row) => row.time * 1000 + shift;

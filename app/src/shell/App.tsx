@@ -2,7 +2,7 @@
 // soft transition, the log drawer, toasts and the report preview. All pages
 // stay mounted, the way the Qt stack kept its widgets, so every page keeps
 // listening to the backend while another one is on screen.
-import { Suspense, memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
+import { Suspense, lazy, memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
 import { call, type UpdateInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Toaster } from "../components/Toast";
@@ -30,6 +30,11 @@ import { PageGuard } from "./PageGuard";
 import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
+import { loadDemoClockFlag } from "../lib/demoClockFlag";
+
+// The clock control exists only in an instance started with --demo-clock and
+// is loaded as its own chunk then.
+const DemoClockControl = lazy(() => import("./DemoClockControl"));
 import { UpdateDialog } from "./UpdateDialog";
 import { ProblemHost } from "./ProblemHost";
 import { TestReportHost } from "./TestReportHost";
@@ -105,6 +110,16 @@ export function App({ startPage }: { startPage: string | null }) {
   const phone = usePhoneLayout();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  const [demoClock, setDemoClock] = useState(false);
+  useEffect(() => {
+    let left = false;
+    void loadDemoClockFlag().then((on) => {
+      if (!left) setDemoClock(on);
+    });
+    return () => {
+      left = true;
+    };
+  }, []);
   // Going back closes them on a phone, the menu on Escape as well: the focus
   // is still on the button that opened it, outside the menu.
   useBack(phone && menuOpen, () => setMenuOpen(false));
@@ -283,6 +298,13 @@ export function App({ startPage }: { startPage: string | null }) {
         onReport={() => reportProblem()}
         onSearch={phone ? undefined : () => setSearching(true)}
         onToggleSidebar={phone ? undefined : () => setCompact((v) => !v)}
+        demoClock={
+          demoClock ? (
+            <Suspense fallback={null}>
+              <DemoClockControl />
+            </Suspense>
+          ) : null
+        }
       />
       <div className="window-body">
         <Sidebar compact={compact && !phone} menuOpen={phone && menuOpen} onNavigate={() => setMenuOpen(false)} />

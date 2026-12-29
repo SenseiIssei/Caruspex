@@ -20,6 +20,7 @@ import { outside, type Limit } from "../lib/limits";
 import { LiveStats } from "../lib/liveStats";
 import { pidListCsv } from "../lib/pidList";
 import { ReadingTime } from "../lib/readingTime";
+import { demoClockOn } from "../lib/demoClockFlag";
 import { notANumber } from "../lib/ownText";
 import { SampleLog } from "../lib/sampleLog";
 import { fromShown, limitQuantity, shownUnit, toShown, useUnits } from "../lib/units";
@@ -308,6 +309,8 @@ function CarLivePage() {
   const readings = useRef<TableSource>({ rows: new Map(), stats: new LiveStats(), dirty: false, redraw: null }).current;
   const recorded = useRef(new SampleLog()).current;
   const clockStart = useRef<number | null>(null);
+  // Demo clock: the chart start is still to be taken from the first reading.
+  const chartFromReading = useRef(false);
   const readingTime = useRef(new ReadingTime()).current;
   const listRef = useRef<HTMLDivElement>(null);
   const runningRef = useRef(false);
@@ -478,12 +481,19 @@ function CarLivePage() {
     // Other pages may read more at the same time: that belongs neither in
     // this chart nor in its file.
     const measured = runningRef.current && clockStart.current !== null;
-    const takenAt = readingTime.of(rows);
+    const demo = demoClockOn();
+    const takenAt = readingTime.of(rows, undefined, demo);
     for (const row of rows) {
       readings.rows.set(row.pid, row);
       readings.dirty = true;
       const wrong = notANumber(row);
       if ((row.text && !wrong) || !measured || !chosen.current.has(row.pid)) continue; // status values do not belong in the chart
+      // With the demo clock the chart starts at the first reading's time, not
+      // on the page clock when the measurement started.
+      if (demo && chartFromReading.current) {
+        clockStart.current = takenAt(row);
+        chartFromReading.current = false;
+      }
       const seconds = (takenAt(row) - clockStart.current!) / 1000;
       if (seconds < 0) continue; // read before this measurement
       if (wrong) {
@@ -516,6 +526,7 @@ function CarLivePage() {
     store.clear();
     store.setWindow(settings.chartWindowSeconds);
     clockStart.current = performance.now();
+    chartFromReading.current = demoClockOn();
     recorded.clear();
     readings.stats.clear();
     setCanExport(false);

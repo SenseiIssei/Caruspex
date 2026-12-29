@@ -12,6 +12,9 @@ export interface TripLogParts {
   reset: () => Promise<void>;
   // A trip with the start of one that is there takes its place.
   store: (vin: string, trip: GarageTrip) => void;
+  // The calendar time of now. Left out: the clock of the computer. With the
+  // demo clock it is the calendar date of process start plus run time.
+  now?: () => Promise<Date>;
 }
 
 export class TripLog {
@@ -28,10 +31,14 @@ export class TripLog {
     return this.started !== null;
   }
 
+  private async now(): Promise<Date> {
+    return this.parts.now ? this.parts.now() : new Date();
+  }
+
   // The trip starts, or goes on after a pause.
   async begin(): Promise<void> {
     if (this.waiting) await this.drop();
-    this.started ??= new Date();
+    this.started ??= await this.now();
   }
 
   // The connection broke off by itself; true when the trip went into the
@@ -40,7 +47,7 @@ export class TripLog {
   async breakOff(running: boolean): Promise<boolean> {
     if (!this.started || !this.vin) return this.finish(false);
     this.waiting = { vin: this.vin, running };
-    return this.keep(this.vin, this.started);
+    return this.keep(this.vin, this.started, await this.now());
   }
 
   // The car of a new connection is known. The trip of the same car goes on,
@@ -74,14 +81,15 @@ export class TripLog {
     // Taken first: a new connection can come in while the summary is read.
     const owner = this.vin;
     const started = this.started;
-    this.started = goesOn ? new Date() : null;
-    const stored = await this.keep(owner, started ?? new Date());
+    const now = await this.now();
+    this.started = goesOn ? now : null;
+    const stored = await this.keep(owner, started ?? now, now);
     await this.parts.reset();
     return stored;
   }
 
-  private async keep(owner: string, started: Date): Promise<boolean> {
-    const end = isoNow();
+  private async keep(owner: string, started: Date, ended: Date): Promise<boolean> {
+    const end = isoNow(ended);
     const s = await this.parts.summary();
     // Short hops are not worth a line in the garage.
     if (!owner || s.distanceKm < 0.3) return false;
