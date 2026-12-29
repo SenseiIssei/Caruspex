@@ -252,7 +252,11 @@ table.table { width: 100%; border-collapse: collapse; }
 
 /* --- Tabs ------------------------------------------------------------------------------------ */
 
-.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border); overflow-x: auto; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; border-bottom: 1px solid var(--border); }
+/* A finger swipes them, a mouse could not reach the last ones. */
+@media (max-width: 640px) {
+  .tabs { flex-wrap: nowrap; overflow-x: auto; }
+}
 .tab { background: transparent; border: 0; border-bottom: 2px solid transparent; color: var(--text-muted); padding: 8px 14px; font-weight: 600; white-space: nowrap; transition: color 140ms, border-color 200ms var(--ease); }
 .tab:hover { color: var(--text); }
 .tab.on { color: var(--text); border-bottom-color: var(--accent); }
@@ -310,7 +314,7 @@ table.table { width: 100%; border-collapse: collapse; }
     background: linear-gradient(color-mix(in srgb, var(--accent) 14%, transparent), color-mix(in srgb, var(--accent) 14%, transparent)) var(--surface);
   }
   /* Names of values: Japanese and Arabic would wrap after every word. */
-  :is(.live-table, .ev-table, .stats-table, .tools-table) td:first-child:not([colspan]) { min-width: 34vw; }
+  :is(.live-table, .ev-table, .stats-table, .tools-table, .tune-inner) td:first-child:not([colspan]) { min-width: 34vw; }
   .table-wrap td:first-child:not([colspan]) { z-index: 1; }
   .table-wrap th:first-child { z-index: 2; }
   /* The far edge fades as long as there is more to the side. The browser ties

@@ -55,7 +55,9 @@
 .tune-warning.limit { border-inline-start-color: var(--bad); }
 .tune-warning-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
-.tune-inner td:first-child { white-space: nowrap; }
+@media (min-width: 641px) {
+  .tune-inner td:first-child { white-space: nowrap; }
+}
 .tune-was { color: var(--text-muted); font-size: var(--text-small); }
 
 .tune-compare { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
