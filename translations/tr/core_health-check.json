@@ -47,7 +47,7 @@
  "c-health-check-51": "Kontrol ünitesi lambayı sönük olarak bildiriyor.",
  "c-health-check-52": "Bileşen testleri (mod 06)",
  "c-health-check-53": "Bileşen testi sonuçları okunamadı.",
- "c-health-check-54": "{}: ölçülen {} {}, izin verilen {} ile {} arası.",
+ "c-health-check-54": "{}: ölçülen {}, izin verilen {} ile {} arası.",
  "c-health-check-55": "Sınırların dışında değer: {}",
  "c-health-check-56": "Kontrol ünitesi bu değeri kendi sınırlarının dışında ölçtü. Arıza kodu genellikle kısa süre sonra gelir.",
  "c-health-check-57": "Lamba yanmadan bileşeni kontrol ettirin.",

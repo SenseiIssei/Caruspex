@@ -1229,8 +1229,8 @@ function checkCooling(c: Ctx): void {
       thermoTitle,
       runTime !== null
         ? format(
-            "Der Motor lief erst {} Minuten. Für eine Aussage braucht es etwa 15 Minuten Fahrt.",
-            "The engine had only run for {} minutes. A verdict needs about 15 minutes of driving.",
+            "Der Motor lief erst {} min. Für eine Aussage braucht es etwa 15 Minuten Fahrt.",
+            "The engine had only run for {} min. A verdict needs about 15 minutes of driving.",
             [number(runTime / 60, 0)],
           )
         : format(
@@ -1300,10 +1300,9 @@ function checkMode06(c: Ctx): void {
     const id = `mode06:${hex2(r.componentId)}:${hex2(r.testId)}`;
     const name = same(r.component ? (r.name ? `${r.component}: ${r.name}` : r.component) : r.name);
     const part = r.component ? same(r.component) : name;
-    const measured = format("{}: gemessen {} {}, erlaubt {} bis {}.", "{}: measured {} {}, allowed {} to {}.", [
+    const measured = format("{}: gemessen {}, erlaubt {} bis {}.", "{}: measured {}, allowed {} to {}.", [
       name,
-      number(r.value, 3),
-      same(r.unit),
+      r.unit ? format("{} {}", "{} {}", [number(r.value, 3), same(r.unit)]) : number(r.value, 3),
       number(r.minimum, 3),
       number(r.maximum, 3),
     ]);

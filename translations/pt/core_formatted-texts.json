@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Uma bateria de chumbo só mostra {} enquanto está sendo carregada: o motor está ligado ou há um carregador conectado.",
+ "c-formatted-texts-2": "Consumo calculado pelo sensor de massa de ar (ar dividido por 14,7). Em geral com precisão de cerca de 5 a 10 %; ao desacelerar com corte de combustível, o valor fica um pouco alto.",
+ "c-formatted-texts-3": "Consumo estimado pela pressão do coletor, temperatura do ar de admissão e rotação, com eficiência volumétrica suposta de {} %. É uma estimativa grosseira; pode ser ajustada com um tanque cheio.",
+ "c-formatted-texts-4": "Consumo estimado pelo sensor de massa de ar. Um diesel funciona com muito excesso de ar, por isso é apenas uma estimativa grosseira que pode ficar bem alta.",
+ "c-formatted-texts-5": "Consumo pela vazão de combustível que o próprio módulo informa. É a fonte mais precisa.",
+ "c-formatted-texts-6": "Consumo não mensurável: faltam a vazão de combustível (PID 5E), a massa de ar (PID 10) ou a pressão do coletor com a cilindrada.",
+ "c-formatted-texts-7": "Não é uma tensão de repouso",
+ "c-formatted-texts-8": "Ainda há pouca condução para avaliar o estilo de dirigir.",
+ "c-formatted-texts-9": "Em um diesel, ela também fica bem alta.",
+ "c-formatted-texts-10": "Até agora está tudo em ordem.",
+ "c-formatted-texts-11": "Desligue o motor e todos os consumidores e meça de novo depois de pelo menos 30 minutos.",
+ "c-formatted-texts-12": "Dica: antecipar o trânsito, tirar o pé cedo e acelerar com suavidade é o que mais economiza.",
+ "c-formatted-texts-13": "Dica: suba a marcha mais cedo. A maioria dos motores é mais eficiente entre 1500 e 2500 rpm.",
+ "c-formatted-texts-14": "Dica: desligue o motor em esperas longas. Na lenta o carro gasta combustível sem sair do lugar.",
+ "c-formatted-texts-15": "Para tempos úteis são necessárias pelo menos 5 leituras por segundo. Para isso, consulte apenas a velocidade durante a medição.",
+ "c-formatted-texts-16": "Estilo de condução muito calmo e econômico.",
+ "c-formatted-texts-17": "{} V a {} rpm",
+ "c-formatted-texts-18": "{} V medidos",
+ "c-formatted-texts-19": "{} acelerações fortes e {} freadas bruscas, {} % do tempo parado com o motor ligado.",
+ "c-formatted-texts-20": "{} leituras por segundo, portanto os tempos têm precisão de cerca de mais/menos {} s. A velocidade via OBD vem dos sensores de velocidade das rodas e varia em km/h inteiros; rodas que patinam ou travam a distorcem. Meça apenas onde for permitido e seguro, por exemplo em uma pista fechada.",
+ "c-formatted-texts-21": "{} % do tempo de condução acima de {} rpm."
+}

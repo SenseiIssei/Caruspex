@@ -340,6 +340,13 @@ describe("warnings read aloud", () => {
     expect(keys(values([0x0c, 850], [0x42, 14.1], [0x05, 112]))).toEqual(["hot"]);
   });
 
+  it("takes the 24 V of a truck as two batteries in a row", () => {
+    expect(keys(values([0x0c, 600], [0x42, 27.8]))).toEqual([]);
+    expect(driveWarnings(values([0x0c, 600], [0x42, 27.8]), false, 0)).toEqual([]);
+    expect(keys(values([0x0c, 600], [0x42, 23.4]))).toEqual(["low"]);
+    expect(keys(values([0x0c, 600], [0x42, 31]))).toEqual(["high"]);
+  });
+
   it("spells a new code", () => {
     expect(spokenWarnings(new Map(), true, [{ code: "P0300", text: "misfire" }]).map((w) => w.text)).toEqual([
       expect.any(String),

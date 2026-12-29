@@ -123,7 +123,7 @@ export default function StatsPage() {
   }, [active]);
 
   const list = [...series.current.values()];
-  const elapsed = clockStart.current === null ? 0 : performance.now() - clockStart.current;
+  const elapsed = totals.current?.measuredMs ?? 0;
   const distanceKm = totals.current?.distanceKm ?? 0;
   let samples = 0;
   for (const s of list) samples += s.count;
@@ -136,8 +136,8 @@ export default function StatsPage() {
       consumption = consumptionText((fuelLitres / distanceKm) * 100);
     } else {
       // When stationary there is no distance, so the flow rate is what matters.
-      const hours = elapsed / 3600000;
-      consumption = hours > 0 ? quantity(fuelLitres / hours, "l/h", 2) : "--";
+      const flow = totals.current?.litresPerHour(fuel);
+      consumption = flow === undefined ? "--" : quantity(flow, "l/h", 2);
     }
   }
   const empty = list.length === 0;

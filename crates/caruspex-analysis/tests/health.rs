@@ -387,6 +387,20 @@ fn mode_06_limits_and_misfire_counters() {
     let r = run_health_check(&input);
     assert_eq!(r.find("mode06:21:81").unwrap().level, Level::Info);
     assert!(r.find("mode06:21:82").is_none());
+    // A value without a unit leaves no gap before the comma.
+    let failed = &r.find("mode06:01:85").unwrap().explanation;
+    assert!(
+        failed
+            .en
+            .contains("measured 1.300, allowed 0.000 to 1.200."),
+        "{}",
+        failed.en
+    );
+    assert!(
+        failed.de.contains("gemessen 1,300, erlaubt"),
+        "{}",
+        failed.de
+    );
     assert_eq!(r.find("mode06:01:85").unwrap().level, Level::Warning);
     assert!(r.find("mode06:01:86").is_none());
     let m = r.find("misfire").unwrap();

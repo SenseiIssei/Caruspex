@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Olověný akumulátor ukazuje {} jen při nabíjení: běží motor nebo je připojená nabíječka.",
+ "c-formatted-texts-2": "Spotřeba vypočtená z váhy vzduchu (vzduch dělený 14,7). Většinou s přesností asi 5 až 10 %; při brzdění motorem s odpojeným vstřikováním je hodnota trochu vysoká.",
+ "c-formatted-texts-3": "Spotřeba odhadnutá z tlaku v sacím potrubí, teploty nasávaného vzduchu a otáček s předpokládanou objemovou účinností {} %. Je to hrubý odhad; lze ho upřesnit podle plné nádrže.",
+ "c-formatted-texts-4": "Spotřeba odhadnutá z váhy vzduchu. Diesel běží s velkým přebytkem vzduchu, proto je to jen hrubý odhad, který může být výrazně vyšší.",
+ "c-formatted-texts-5": "Spotřeba z průtoku paliva, který hlásí sama řídicí jednotka. To je nejpřesnější zdroj.",
+ "c-formatted-texts-6": "Spotřebu nelze změřit: chybí průtok paliva (PID 5E), hmotnost vzduchu (PID 10) nebo tlak v sacím potrubí s objemem motoru.",
+ "c-formatted-texts-7": "Není to klidové napětí",
+ "c-formatted-texts-8": "Zatím je najeto příliš málo pro hodnocení stylu jízdy.",
+ "c-formatted-texts-9": "U dieselu je navíc výrazně vyšší.",
+ "c-formatted-texts-10": "Zatím je vše v pořádku.",
+ "c-formatted-texts-11": "Vypněte motor a všechny spotřebiče a změřte znovu nejdříve po 30 minutách.",
+ "c-formatted-texts-12": "Tip: nejvíc ušetří předvídavá jízda, včasné ubrání plynu a plynulé zrychlování.",
+ "c-formatted-texts-13": "Tip: řaďte dříve nahoru. Většina motorů je nejúspornější mezi 1500 a 2500 ot/min.",
+ "c-formatted-texts-14": "Tip: při delším čekání vypněte motor. Na volnoběh auto spotřebovává palivo, aniž by jelo.",
+ "c-formatted-texts-15": "Pro použitelné časy je potřeba alespoň 5 hodnot za sekundu. Během měření proto čtěte jen rychlost.",
+ "c-formatted-texts-16": "Velmi klidný, úsporný styl jízdy.",
+ "c-formatted-texts-17": "{} V při {} ot/min",
+ "c-formatted-texts-18": "Naměřeno {} V",
+ "c-formatted-texts-19": "Prudká zrychlení: {}, prudká brzdění: {}, {} % času stání s běžícím motorem.",
+ "c-formatted-texts-20": "Hodnot za sekundu: {}, časy jsou tedy přesné asi na plus/minus {} s. Rychlost přes OBD pochází ze snímačů otáček kol a je v celých km/h; prokluzující nebo zablokovaná kola ji zkreslují. Měřte jen tam, kde je to povolené a bezpečné, například na uzavřené trati.",
+ "c-formatted-texts-21": "{} % doby jízdy nad {} ot/min."
+}

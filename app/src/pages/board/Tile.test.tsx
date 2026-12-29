@@ -15,7 +15,7 @@ vi.mock("../../state/liveView", () => ({
     keys.map((k) => pick(live.get(k))),
 }));
 
-import { Tile, type Histories } from "./Tile";
+import { Tile, placesOf, type Histories } from "./Tile";
 import type { BoardValue } from "./values";
 
 const KEY = 0x20_0100;
@@ -97,4 +97,12 @@ describe("Tile", () => {
     const barHtml = renderTile("bar", emptyText);
     expect(barHtml).toContain("<span>#</span>");
   });
+});
+
+it("shows a count without decimals and a ratio with them", () => {
+  expect(placesOf(2, [0, 20], "")).toBe(0);
+  expect(placesOf(1, [0, 2], "")).toBe(2);
+  expect(placesOf(0.94, [0, 2], "")).toBe(2);
+  expect(placesOf(12.5, [0, 20], "")).toBe(1);
+  expect(placesOf(12, [8, 20], "V")).toBe(1);
 });

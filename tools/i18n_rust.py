@@ -34,6 +34,8 @@ PATTERNS = [
     re.compile(r"\br\(\s*\"[PCBU][0-3][0-9A-F]{3}\"\s*,\s*" + STR + r"\s*,\s*" + STR + r"\s*,", re.S),
     # Small local helpers that take the German and the English text.
     re.compile(r"\b(?:bi|tr|text|txt|both|de_en|bilingual|fail)\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,?\s*\)", re.S),
+    # format("German {}", "English {}", &[...]): the values follow the two texts.
+    re.compile(r"\bformat\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,", re.S),
 ]
 
 
@@ -58,7 +60,8 @@ def rust_texts() -> dict[str, str]:
                     de, en = unescape(de), unescape(en)
                 except json.JSONDecodeError:
                     continue
-                if en.strip():
+                # "{} V" and the like read the same in every language.
+                if re.search(r"[^\W\d_]{2}", en) or (en.strip() and "{}" not in en):
                     out.setdefault(en, de)
     return out
 

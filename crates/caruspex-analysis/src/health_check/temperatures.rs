@@ -320,9 +320,9 @@ pub(super) fn check_cooling(c: &mut Ctx) {
     } else {
         let reason = match run_time {
             Some(rt) => format(
-                "Der Motor lief erst {} Minuten. Für eine Aussage braucht es etwa 15 \
+                "Der Motor lief erst {} min. Für eine Aussage braucht es etwa 15 \
                  Minuten Fahrt.",
-                "The engine had only run for {} minutes. A verdict needs about 15 \
+                "The engine had only run for {} min. A verdict needs about 15 \
                  minutes of driving.",
                 &[number(rt / 60.0, 0)],
             ),

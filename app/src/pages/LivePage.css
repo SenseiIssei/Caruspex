@@ -102,7 +102,7 @@
   min-width: 0;
 }
 .live-list-item:hover { background: var(--surface-high); }
-.live-list-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-list-item span { min-width: 0; overflow-wrap: anywhere; }
 .live-list-item.off { color: var(--text-faint); cursor: default; }
 .live-list-item.off:hover { background: none; }
 .live-list-item input {
@@ -153,7 +153,4 @@
   .live-bar .btn, .live-list-item { min-height: 44px; }
   .live-list-item input { width: 22px; height: 22px; }
   .live-limit { width: 44px; height: 44px; margin: -8px 0; }
-}
-@media (max-width: 640px) {
-  .live-list-item span { white-space: normal; }
 }

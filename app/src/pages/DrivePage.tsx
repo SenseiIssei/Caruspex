@@ -16,6 +16,7 @@ import { fillScreen } from "../lib/fullScreen";
 import { usePageActive } from "../lib/hooks";
 import { say, useSpeech } from "../lib/speech";
 import { shownUnit, toShown, useUnits } from "../lib/units";
+import { perBattery } from "../lib/voltage";
 import { WarningTalk, type Spoken } from "../lib/warningTalk";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
@@ -49,8 +50,8 @@ export function driveWarnings(values: Map<number, Reading>, mil: boolean, faults
   const coolant = values.get(0x05);
   if (coolant && coolant.value >= 110) out.push({ icon: "thermometer", text: tu("Motor zu heiß, anhalten und abkühlen lassen"), tone: "var(--bad)" });
   const volts = values.get(0x42);
-  if (volts && volts.value > 0 && volts.value < 12) out.push({ icon: "battery", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), tone: "var(--bad)" });
-  if (volts && volts.value > 15) out.push({ icon: "battery", text: tu("Spannung zu hoch, der Regler überlädt"), tone: "var(--bad)" });
+  if (volts && volts.value > 0 && perBattery(volts.value) < 12) out.push({ icon: "battery", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), tone: "var(--bad)" });
+  if (volts && perBattery(volts.value) > 15) out.push({ icon: "battery", text: tu("Spannung zu hoch, der Regler überlädt"), tone: "var(--bad)" });
   if (unread) out.push({ icon: "alert", text: tu("Neue Fehlercodes lassen sich gerade nicht abfragen, der letzte Stand gilt weiter."), tone: "var(--warn)" });
   const odd = [...values].some(([pid, r]) => r.warn && pid !== 0x05 && pid !== 0x42);
   if (odd) out.push({ icon: "alert", text: tu("Ein Wert liegt außerhalb des üblichen Bereichs"), tone: "var(--warn)" });
@@ -68,8 +69,8 @@ export function spokenWarnings(values: Map<number, Reading>, mil: boolean, fresh
   const speed = values.get(0x0c);
   const volts = values.get(0x42);
   if (volts && (!speed || speed.value >= 400)) {
-    if (volts.value > 0 && volts.value < 12) out.push({ key: "low", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), measured: true });
-    if (volts.value > 15) out.push({ key: "high", text: tu("Spannung zu hoch, der Regler überlädt"), measured: true });
+    if (volts.value > 0 && perBattery(volts.value) < 12) out.push({ key: "low", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), measured: true });
+    if (perBattery(volts.value) > 15) out.push({ key: "high", text: tu("Spannung zu hoch, der Regler überlädt"), measured: true });
   }
   if (mil) out.push({ key: "mil", text: tu("Motorkontrollleuchte an") });
   // The code letter by letter, or P0300 becomes "p three hundred".

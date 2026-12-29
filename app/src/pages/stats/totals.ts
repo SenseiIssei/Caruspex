@@ -4,7 +4,7 @@
 // engine names, else the air mass. Diesels run with a lot of excess air, so
 // there the air mass gives far too much.
 import type { FuelType } from "../../api";
-import { areaBetween } from "../../lib/readingTime";
+import { areaBetween, measuredBetween } from "../../lib/readingTime";
 
 const SPEED = 0x0d;
 const AIR_MASS = 0x10;
@@ -24,6 +24,11 @@ interface Last {
 
 export class Totals {
   distanceKm = 0;
+  // Time with readings, without the pauses.
+  measuredMs = 0;
+  // Of that the time the fuel was added up over.
+  private fuelMs = 0;
+  private latestMs = -1;
   // Kept as air, so a change of the fuel counts for the whole measurement.
   private airGrams = 0;
   private ratedLitres = 0;
@@ -31,9 +36,14 @@ export class Totals {
   private readonly last = new Map<number, Last>();
 
   add(pid: number, value: number, ms: number): void {
+    if (ms > this.latestMs) {
+      this.measuredMs += measuredBetween(this.latestMs, ms);
+      this.latestMs = ms;
+    }
     if (pid !== SPEED && pid !== AIR_MASS && pid !== FUEL_RATE) return;
     const before = this.last.get(pid);
     const area = before ? areaBetween(before.value, before.ms, value, ms) : 0;
+    const span = before ? measuredBetween(before.ms, ms) : 0;
     this.last.set(pid, { value, ms });
     if (pid === SPEED) {
       this.distanceKm += area / 3600;
@@ -42,10 +52,14 @@ export class Totals {
     this.sawFuel = true;
     if (pid === FUEL_RATE) {
       this.ratedLitres += area / 3600;
+      this.fuelMs += span;
       return;
     }
     const rate = this.last.get(FUEL_RATE);
-    if (!rate || ms - rate.ms > RATE_HOLDS_MS) this.airGrams += area;
+    if (!rate || ms - rate.ms > RATE_HOLDS_MS) {
+      this.airGrams += area;
+      this.fuelMs += span;
+    }
   }
 
   // Undefined as long as the car told nothing about its fuel.
@@ -53,5 +67,11 @@ export class Totals {
     if (!this.sawFuel) return undefined;
     const { ratio, density } = fuelFactors(fuel);
     return this.ratedLitres + this.airGrams / ratio / density;
+  }
+
+  // Undefined until there was time to add something up.
+  litresPerHour(fuel: FuelType): number | undefined {
+    const litres = this.litres(fuel);
+    return litres === undefined || this.fuelMs === 0 ? undefined : litres / (this.fuelMs / 3_600_000);
   }
 }

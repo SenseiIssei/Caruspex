@@ -19,7 +19,7 @@ use std::time::Instant;
 
 use caruspex_i18n::{Language, Text, language, translate_core_owned};
 
-use crate::elm327::{Elm327, ElmResult, ElmStatus, HeaderFormat, decode_messages};
+use crate::elm327::{Elm327, ElmResult, ElmStatus, decode_messages};
 
 /// A text built at runtime in both languages. `get()` picks the active one.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -307,7 +307,8 @@ fn measure_round_trip(elm: &mut Elm327, command: &str, tries: i32) -> (f64, i32)
         if raw.status == ElmStatus::AdapterError {
             continue;
         }
-        if !decode_messages(&raw.lines, 0x01, HeaderFormat::None).ok() {
+        // A connected car usually has the headers on.
+        if !decode_messages(&raw.lines, 0x01, elm.header_format()).ok() {
             continue;
         }
         total += elapsed;

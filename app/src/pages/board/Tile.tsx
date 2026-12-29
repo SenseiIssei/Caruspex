@@ -17,9 +17,10 @@ import type { BoardValue } from "./values";
 const tr = translator("caruspex::BoardPage");
 
 // As many places as the value needs to be told apart, and no more: a last
-// digit that never stands still helps nobody.
-export function placesOf(value: number, range?: readonly [number, number]): number {
+// digit that never stands still helps nobody. A count has none.
+export function placesOf(value: number, range?: readonly [number, number], unit?: string): number {
   const span = range ? range[1] - range[0] : Math.abs(value) * 4;
+  if (unit === "" && range && span > 5 && Number.isInteger(value)) return 0;
   return span <= 5 ? 2 : span <= 30 ? 1 : 0;
 }
 
@@ -29,7 +30,7 @@ function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: 
   if (!row) return "";
   if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : row.text}`;
   const value = toShown(row.value, row.unit, row.name);
-  const places = placesOf(value, range);
+  const places = placesOf(value, range, row.unit);
   const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);
   return `${warn ? "w" : "n"}${places}${value.toFixed(places)}`;
 }
@@ -134,8 +135,8 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
             <i style={{ width: `${number === null ? 0 : Math.max(0, Math.min(100, ((number - range[0]) / (range[1] - range[0])) * 100))}%` }} />
           </div>
           <div className="board-ends num">
-            <span>{localeNumber(range[0], placesOf(0, range))}</span>
-            <span>{localeNumber(range[1], placesOf(0, range))}</span>
+            <span>{localeNumber(range[0], placesOf(range[0], range, value.unit))}</span>
+            <span>{localeNumber(range[1], placesOf(range[1], range, value.unit))}</span>
           </div>
         </div>
       ) : null}

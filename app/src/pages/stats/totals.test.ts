@@ -44,3 +44,12 @@ it("counts nothing over a pause", () => {
   t.add(0x5e, 5, 60_000);
   expect(t.litres(PETROL)).toBe(0);
 });
+
+it("takes only the measured time for the flow per hour and the duration", () => {
+  const t = new Totals();
+  drive(t, 0, 60, { 0x5e: 0.8 });
+  // Ten minutes without a measurement, then another minute.
+  drive(t, 660, 720, { 0x5e: 0.8 });
+  expect(t.measuredMs).toBe(120_000);
+  expect(t.litresPerHour(PETROL)).toBeCloseTo(0.8, 6);
+});

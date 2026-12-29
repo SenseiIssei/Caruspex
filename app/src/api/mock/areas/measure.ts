@@ -786,6 +786,15 @@ function evaluateResting(input: BatteryInput, r: Draft): void {
   }
   const v = input.restingVolts;
   const off = restingOffset(input.type);
+  if (v > B.chargeNone + off) {
+    r.missing.push("resting");
+    addStep(r, "resting", INFO, v, format("Keine Ruhespannung", "Not a resting voltage"),
+      format("So viel wie {} zeigt eine Bleibatterie nur, während sie geladen wird: Der Motor läuft, oder ein Ladegerät ist angeschlossen.",
+        "A lead-acid battery only shows as much as {} while it is being charged: the engine is running, or a charger is connected.", [volts(v)]),
+      format("Motor und Verbraucher ausschalten und nach mindestens 30 Minuten noch einmal messen.",
+        "Switch off the engine and all consumers and measure again after at least 30 minutes."));
+    return;
+  }
   const soc = estimateStateOfCharge(v, input.type);
   r.soc = soc;
 
@@ -1023,11 +1032,13 @@ function evaluateBattery(measured: BatteryInput): BatteryReport {
   for (const s of r.steps) overall = Math.max(overall, s.level) as Level;
 
   let summary: Phrase;
-  if (r.steps.length === 0) {
+  if (r.missing.length === 4) {
     summary = format("Noch keine Messung. Bitte die Schritte des Tests durchgehen.", "No measurement yet. Please go through the steps of the test.");
   } else {
     summary =
-      overall <= INFO
+      overall <= INFO && r.missing.length > 0
+        ? format("Bisher ist alles in Ordnung.", "So far everything is fine.")
+        : overall <= INFO
         ? format("Batterie und Lichtmaschine sind in Ordnung.", "Battery and alternator are fine.")
         : overall === WARNING
           ? format("Ein Teil des Bordnetzes schwächelt. Details stehen bei den einzelnen Schritten.",
