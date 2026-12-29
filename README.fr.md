@@ -524,7 +524,7 @@ secondes et quitte (`tools/screenshots.sh` prend le jeu complet).
 ## Structure du projet
 
 ```
-crates/caruspex-i18n/       Langues : allemand et anglais dans le code, les 16 autres depuis translations/
+crates/caruspex-i18n/       Langues : allemand et anglais dans le code, les 17 autres depuis translations/
 crates/caruspex-vehicles/   Décodeur de VIN et catalogue de véhicules (marques, modèles, générations, prises, bus)
 crates/caruspex-data/       Codes défaut, PID, adresses de calculateurs, correspondance code-composant
 crates/caruspex-link/       Voies vers l'adaptateur (série, TCP, Bluetooth LE), pilote ELM327, contrôle de l'adaptateur

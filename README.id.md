@@ -524,7 +524,7 @@ beberapa detik, lalu keluar (`tools/screenshots.sh` mengambil seluruh set).
 ## Struktur proyek
 
 ```
-crates/caruspex-i18n/       Bahasa: Jerman dan Inggris di dalam kode, 16 lainnya dari translations/
+crates/caruspex-i18n/       Bahasa: Jerman dan Inggris di dalam kode, 17 lainnya dari translations/
 crates/caruspex-vehicles/   Pengurai VIN dan katalog kendaraan (merek, model, generasi, konektor, bus)
 crates/caruspex-data/       Kode kesalahan, PID, alamat unit kontrol, pemetaan kode ke komponen
 crates/caruspex-link/       Jalur ke adaptor (serial, TCP, Bluetooth LE), driver ELM327, tes adaptor

@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex, otomobiller ve motosikletler için ücretsiz bir arıza teşhis programıdır. Windows, Linux ve macOS üzerinde çalışır, 18 dil konuşur ve insanların gerçekten sahip olduğu adaptörlerle çalışır: ucuz ELM327 soketi, bir OBDLink, eski Volkswagen grubu araçlar için bir KKL kablosu, BMW için bir ENET kablosu ve profesyonel CAN arayüzleri.
+Caruspex, otomobiller ve motosikletler için ücretsiz bir arıza teşhis programıdır. Windows, Linux, macOS ve Android üzerinde çalışır, 19 dil konuşur ve insanların gerçekten sahip olduğu adaptörlerle çalışır: ucuz ELM327 soketi, bir OBDLink, eski Volkswagen grubu araçlar için bir KKL kablosu, BMW için bir ENET kablosu ve profesyonel CAN arayüzleri.
 
 ![Canlı göstergelerle genel bakış](screenshot-overview.png)
 

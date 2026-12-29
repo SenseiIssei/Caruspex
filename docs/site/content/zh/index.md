@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows、Linux 和 macOS 上运行，支持 18 种语言，并且能用大家手里真正有的适配器：便宜的 ELM327 插头、OBDLink、用于 Volkswagen 集团老车的 KKL 线、用于 BMW 的 ENET 线，以及专业的 CAN 接口。
+Caruspex 是一款免费的汽车和摩托车诊断软件。它可以在 Windows、Linux、macOS 和 Android 上运行，支持 19 种语言，并且能用大家手里真正有的适配器：便宜的 ELM327 插头、OBDLink、用于 Volkswagen 集团老车的 KKL 线、用于 BMW 的 ENET 线，以及专业的 CAN 接口。
 
 ![带实时仪表的总览](screenshot-overview.png)
 
