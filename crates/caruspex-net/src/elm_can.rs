@@ -328,22 +328,41 @@ impl Transport for Lent {
     }
 }
 
-/// Lends the port of an ELM327 session for something the session cannot do:
-/// [`ElmCanLink`], [`crate::StnKLine`]. `work` gets it as often as it asks,
-/// one after the other, and gives it back by dropping it. The adapter needs a
-/// reset afterwards ([`caruspex_link::Elm327::take_up_again`]). `None` only
-/// when `work` kept one.
+/// The port of an ELM327 session, lent for something the session cannot do:
+/// [`ElmCanLink`], [`crate::StnKLine`]. The adapter needs a reset afterwards
+/// ([`caruspex_link::Elm327::take_up_again`]).
+pub struct LentPort(Arc<Mutex<Box<dyn Transport>>>);
+
+impl LentPort {
+    pub fn new(port: Box<dyn Transport>) -> Self {
+        Self(Arc::new(Mutex::new(port)))
+    }
+
+    /// The port for one user. One after the other: whoever has it gives it
+    /// back by dropping it.
+    pub fn port(&self) -> Box<dyn Transport> {
+        Box::new(Lent(self.0.clone()))
+    }
+
+    /// The port itself. `None` only while somebody still has it.
+    pub fn back(self) -> Option<Box<dyn Transport>> {
+        Some(
+            Arc::into_inner(self.0)?
+                .into_inner()
+                .unwrap_or_else(|e| e.into_inner()),
+        )
+    }
+}
+
+/// A [`LentPort`] for as long as `work` runs, which gets it as often as it
+/// asks. `None` only when `work` kept one.
 pub fn lend_port(
     port: Box<dyn Transport>,
     work: impl FnOnce(&dyn Fn() -> Box<dyn Transport>),
 ) -> Option<Box<dyn Transport>> {
-    let port = Arc::new(Mutex::new(port));
-    work(&|| Box::new(Lent(port.clone())));
-    Some(
-        Arc::into_inner(port)?
-            .into_inner()
-            .unwrap_or_else(|e| e.into_inner()),
-    )
+    let lent = LentPort::new(port);
+    work(&|| lent.port());
+    lent.back()
 }
 
 impl CanLink for ElmCanLink {

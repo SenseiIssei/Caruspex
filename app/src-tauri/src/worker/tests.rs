@@ -1,7 +1,7 @@
 use std::sync::Mutex;
 
 use caruspex_demo::{DemoOptions, DemoTransport};
-use caruspex_link::timing::{now_ms, sleep_ms, use_virtual_clock, virtual_now_us};
+use caruspex_link::timing::{clock_ms, sleep_ms, use_virtual_clock};
 use caruspex_link::{IsoTpBatch, IsoTpRequest};
 use caruspex_record::built_in_packs;
 
@@ -878,7 +878,7 @@ fn a_car_with_a_blank_vin_and_29_bit_is_still_scanned() {
         protocol_order: "7".into(),
     });
     sink.take();
-    worker.handle(Job::ScanUds(String::new()));
+    worker.handle(Job::ScanUds("".into()));
     let events = sink.take();
     let found = Collect::named(&events, "uds_ecu_result");
     assert_eq!(found.len(), 1, "{found:?}");
@@ -917,7 +917,7 @@ fn unit_vin_of(vins: &[(u8, &'static str)]) -> (Worker, Vec<Value>) {
         protocol_order: "7".into(),
     });
     sink.take();
-    worker.handle(Job::ScanUds(String::new()));
+    worker.handle(Job::ScanUds("".into()));
     let events = sink.take();
     let units = Collect::named(&events, "uds_ecu_result");
     assert_eq!(units.len(), 1 + vins.len(), "{units:?}");
@@ -973,11 +973,6 @@ fn units_that_tell_different_vins_or_none_settle_nothing() {
 /// What [`QuietAfterObd`] was asked: the time in ms, the header ("" and
 /// "DB33F1" reach all units) and the request.
 type Asked = Arc<Mutex<Vec<(u64, String, String)>>>;
-
-/// The simulated clock of this thread, else the real one.
-fn clock_ms() -> u64 {
-    virtual_now_us().map_or_else(now_ms, |us| us / 1000)
-}
 
 /// The simulated clock for `Elm327::since_broadcast`.
 fn simulated_now() -> Instant {
@@ -1516,7 +1511,7 @@ fn used_car_check_after_clearing_is_red() {
     assert_eq!(row["notChecked"].as_array().unwrap().len(), 2);
 
     // After a search their faults are in it.
-    worker.handle(Job::ScanUds(String::new()));
+    worker.handle(Job::ScanUds("".into()));
     sink.take();
     worker.handle(Job::UsedCarCheck(String::new()));
     let events = sink.take();
@@ -2167,7 +2162,7 @@ fn closing_reports_closed() {
 /// channel, short KWP2000 answers, the fault memory. Other units refuse
 /// the channel at once, so the scan stays quick.
 #[derive(Default)]
-struct Tp20Engine {
+pub(super) struct Tp20Engine {
     out: std::collections::VecDeque<caruspex_net::CanFrame>,
     inbound: Vec<u8>,
     seq: u8,
@@ -2175,6 +2170,13 @@ struct Tp20Engine {
 }
 
 impl Tp20Engine {
+    pub(super) fn with_faults() -> Self {
+        Self {
+            faults: true,
+            ..Self::default()
+        }
+    }
+
     fn say(&mut self, id: u32, data: Vec<u8>) {
         self.out.push_back(caruspex_net::CanFrame {
             id,

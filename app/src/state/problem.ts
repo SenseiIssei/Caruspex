@@ -54,8 +54,9 @@ export function noteChips(ports: readonly SerialPortInfo[]): void {
 }
 
 export function noteCable(device: string): void {
-  // TP 2.0 (worker.rs TP20_DEVICE) goes over the connection there is.
-  if (device === "tp20") cable = undefined;
+  // TP 2.0 (worker.rs TP20_DEVICE) and the connected adapter (ADAPTER_DEVICE)
+  // are the connection there is.
+  if (device === "tp20" || device === "adapter") cable = undefined;
   else cable = { link: device.startsWith("j2534:") ? "j2534" : "kkl", adapter: chips.get(device) ?? "" };
 }
 

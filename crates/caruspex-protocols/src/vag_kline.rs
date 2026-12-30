@@ -112,6 +112,10 @@ pub trait VagDiagnosis: Send {
     fn try_first_at(&mut self, _ecu: Ecu, _baud: u32) -> bool {
         false
     }
+    /// The baud rate `ecu` answered at, `None` where there is none to choose.
+    fn baud_of(&self, _ecu: Ecu) -> Option<u32> {
+        None
+    }
 }
 
 /// The baud rate of the second try a unit gets at the end of a scan of all
@@ -464,6 +468,9 @@ impl<S: ByteStream> VagDiagnosis for VagKLine<S> {
     }
     fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
         VagKLine::try_first_at(self, ecu, baud)
+    }
+    fn baud_of(&self, ecu: Ecu) -> Option<u32> {
+        VagKLine::baud_of(self, ecu)
     }
     fn disconnect(&mut self) {
         VagKLine::disconnect(self)

@@ -41,6 +41,7 @@ import type {
   CalibrationStepSession,
   GarageCar,
   GarageSnapshotCar,
+  KnownUnit,
   HealthRow,
   J1939IdRow,
   J1939UnitRow,
@@ -345,7 +346,10 @@ export interface Commands {
   // Brand families that have an address list (ecuFamilies()); count is the
   // number of units in the list.
   ecu_families: Cmd<None, BrandFamily[]>;
-  scan_uds: Cmd<{ family: string }, void>;
+  // family: an address list, "" for all usual addresses, "auto" for the list
+  // of the brand the car turns out to be. known: what earlier searches found
+  // in this car, asked first; full: every address all the same.
+  scan_uds: Cmd<{ family: string; known?: KnownUnit[]; full?: boolean }, void>;
   // Asks one unit the last scan left out (uds_scan_started, leftOut).
   ask_left_out_unit: Cmd<{ request: number }, void>;
   clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
@@ -459,6 +463,9 @@ export interface Events {
     transport: string;
     protocol: string;
     rawCan?: boolean;
+    // The pages for older VW, Audi, Seat and Skoda can go through this
+    // adapter: TP 2.0, and the K-line with an OBDLink.
+    olderVag?: boolean;
     stnBuses?: string[];
     route?: ConnectRoute;
     j1939?: boolean;
@@ -572,7 +579,10 @@ export interface Events {
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean };
+  // left: "uds" when the engine answered over TP 2.0 only and the UDS
+  // addresses were left out, "known" when only the units of earlier searches
+  // were asked. A full search leaves nothing out.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean; left?: "" | "uds" | "known" };
   // Before uds_scan_finished, when the car itself told no VIN: the one its
   // control units tell and the unit it comes from. Two different ones are a
   // conflict, then vin is empty.

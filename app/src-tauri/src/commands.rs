@@ -19,7 +19,7 @@ use crate::compare;
 use crate::garage::{self, GarageCar};
 use crate::log_file::LogFile;
 use crate::measure::{BatteryInputArg, SpeedSampleArg, TripConfigArg};
-use crate::rows::ConnectRoute;
+use crate::rows::{ConnectRoute, KnownUnit, UdsScan};
 use crate::settings::{self, AppSettings};
 use crate::texts::{args, mw};
 use crate::tune::TuneInputArg;
@@ -1742,8 +1742,18 @@ pub(crate) fn ecu_families() -> Value {
 }
 
 #[tauri::command]
-pub(crate) fn scan_uds(state: State<'_, AppState>, family: String) {
-    job(&state, Job::ScanUds(family));
+pub(crate) fn scan_uds(
+    state: State<'_, AppState>,
+    family: String,
+    known: Option<Vec<KnownUnit>>,
+    full: Option<bool>,
+) {
+    let scan = UdsScan {
+        family,
+        known: known.unwrap_or_default(),
+        full: full.unwrap_or(false),
+    };
+    job(&state, Job::ScanUds(scan));
 }
 
 /// Asks one unit the last scan left out because of the alarm.

@@ -239,6 +239,7 @@ impl Worker {
         self.left_out.clear();
         self.silence.forget();
         self.found_units.clear();
+        self.older_units.clear();
         self.unit_faults = None;
         self.cluster_km = None;
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
@@ -256,6 +257,8 @@ impl Worker {
                 "transport": self.elm.transport_name(),
                 "protocol": self.elm.protocol_text(),
                 "rawCan": self.can_link.is_some(),
+                // The pages for older VAG cars can go through this adapter.
+                "olderVag": !self.older_ways().is_empty(),
                 "stnBuses": stn_buses,
                 "route": route,
                 // A lost connection that came back by itself: no reason to

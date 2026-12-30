@@ -77,6 +77,8 @@ export interface SessionState {
   protocol: string;
   // Connected through a raw CAN interface: TP 2.0 for older VAG cars works.
   rawCan: boolean;
+  // The adapter reaches the units of older VW, Audi, Seat and Skoda.
+  olderVag: boolean;
   // Connected to a truck over SAE J1939.
   j1939: boolean;
   // J1939: the control units with their lamps, and their identification.
@@ -153,6 +155,7 @@ const initial: SessionState = {
   transport: "",
   protocol: "",
   rawCan: false,
+  olderVag: false,
   j1939: false,
   j1939Units: [],
   j1939Ids: [],
@@ -389,6 +392,7 @@ function resetVehicle(): Partial<SessionState> {
     transport: "",
     protocol: "",
     rawCan: false,
+    olderVag: false,
     j1939: false,
     j1939Units: [],
     j1939Ids: [],
@@ -591,7 +595,7 @@ export function startSession(): void {
   on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));
 
-  on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
+  on("connected", ({ adapter, transport, protocol, rawCan, olderVag, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
     if (!again) carBefore = null;
     session.set({
@@ -603,6 +607,7 @@ export function startSession(): void {
       transport,
       protocol,
       rawCan: rawCan === true,
+      olderVag: olderVag === true,
       j1939: j1939 === true,
       stnBuses: stnBuses ?? [],
       route: route ?? null,

@@ -151,6 +151,10 @@ impl Worker {
 
     /// After every job and tick: reports a link that went away under it.
     pub(super) fn check_link(&mut self) {
+        // The session that borrowed the adapter notices it by itself.
+        if self.lent.is_some() {
+            return;
+        }
         if !self.elm.connected() && !self.truck_connected() {
             self.link_timer.stop();
             return;
@@ -196,6 +200,9 @@ impl Worker {
 
     /// The look at an idle connection.
     pub(super) fn link_tick(&mut self) {
+        if self.lent.is_some() {
+            return;
+        }
         // Also while no measurement runs: a car that stayed quiet long
         // enough is left alone.
         if self.stop_quiet_car() {

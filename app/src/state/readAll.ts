@@ -8,6 +8,7 @@ import { t } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { noteStep } from "./noteStep";
 import { session } from "./session";
+import { AUTO_FAMILY, searchUnits } from "./unitSearch";
 
 export const STEPS = ["car", "faults", "units"] as const;
 export type StepId = (typeof STEPS)[number];
@@ -129,6 +130,7 @@ async function readFaults(): Promise<StepState> {
 // The address list of the brand, or the usual addresses without one.
 async function scanFamily(): Promise<string> {
   const brand = session.get().identity?.codeBrand ?? "";
+  if (!brand) return AUTO_FAMILY;
   const [family, lists] = await Promise.all([call("brand_family", { brand }), call("ecu_families")]);
   return lists.some((f) => f.key === family) ? family : "";
 }
@@ -142,7 +144,7 @@ async function readUnits(): Promise<StepState> {
     }),
     on("uds_scan_progress", ({ name, index, total }) => readAllStore.set({ unit: { name, index, total } })),
   ];
-  const end = await answerOf(["uds_scan_finished"], () => call("scan_uds", { family }));
+  const end = await answerOf(["uds_scan_finished"], () => searchUnits(family));
   for (const stop of off) stop();
   // Given up on, and it may still wait for its turn.
   if (!end && session.get().connected) void call("cancel_scan");

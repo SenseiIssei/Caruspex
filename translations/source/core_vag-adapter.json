@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-vag-adapter-1",
+  "de": "Frage das Steuergerät über den verbundenen Adapter. Live-Werte pausieren so lange ...",
+  "en": "Asking the control unit through the connected adapter. Live values pause meanwhile ..."
+ },
+ {
+  "id": "c-vag-adapter-2",
+  "de": "Der verbundene Adapter kommt an diese Steuergeräte nicht heran. Das geht mit einem OBDLink oder einem KKL-Kabel.",
+  "en": "The connected adapter does not reach these control units. That works with an OBDLink or a KKL cable."
+ },
+ {
+  "id": "c-vag-adapter-3",
+  "de": "Das verbundene Auto ist kein VW, Audi, Seat oder Skoda mit eigenen Steuergeräten dieser Marken.",
+  "en": "The connected car is not a VW, Audi, Seat or Skoda with control units of these brands."
+ },
+ {
+  "id": "c-vag-adapter-4",
+  "de": "Über den verbundenen Adapter liest Caruspex hier nur. Löschen, Stellgliedtest und Grundeinstellung gehen mit einem KKL-Kabel am PC oder Mac.",
+  "en": "Through the connected adapter Caruspex only reads here. Clearing, the output test and basic settings work with a KKL cable on a PC or Mac."
+ }
+]
