@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "Menanyai unit kontrol lewat adaptor yang terhubung. Nilai langsung dijeda selama itu ...",
+ "c-vag-adapter-2": "Adaptor yang terhubung tidak menjangkau unit kontrol ini. Itu bisa dengan OBDLink atau kabel KKL.",
+ "c-vag-adapter-3": "Mobil yang terhubung bukan VW, Audi, Seat, atau Skoda dengan unit kontrol merek-merek ini.",
+ "c-vag-adapter-4": "Lewat adaptor yang terhubung, Caruspex di sini hanya membaca. Menghapus, tes aktuator, dan pengaturan dasar bisa dengan kabel KKL di PC atau Mac."
+}

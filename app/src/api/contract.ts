@@ -41,6 +41,7 @@ import type {
   CalibrationStepSession,
   GarageCar,
   GarageSnapshotCar,
+  KnownUnit,
   HealthRow,
   J1939IdRow,
   J1939UnitRow,
@@ -366,7 +367,10 @@ export interface Commands {
   // Brand families that have an address list (ecuFamilies()); count is the
   // number of units in the list.
   ecu_families: Cmd<None, BrandFamily[]>;
-  scan_uds: Cmd<{ family: string }, void>;
+  // family: an address list, "" for all usual addresses, "auto" for the list
+  // of the brand the car turns out to be. known: what earlier searches found
+  // in this car, asked first; full: every address all the same.
+  scan_uds: Cmd<{ family: string; known?: KnownUnit[]; full?: boolean }, void>;
   // Asks one unit the last scan left out (uds_scan_started, leftOut).
   ask_left_out_unit: Cmd<{ request: number }, void>;
   clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
@@ -485,6 +489,9 @@ export interface Events {
     transport: string;
     protocol: string;
     rawCan?: boolean;
+    // The pages for older VW, Audi, Seat and Skoda can go through this
+    // adapter: TP 2.0, and the K-line with an OBDLink.
+    olderVag?: boolean;
     // What it goes through, for unit_functions: "elm327", "obdlink",
     // "obdlink-no-can", "can", "network" or "network-no-obd".
     port?: string;
@@ -551,7 +558,8 @@ export interface Events {
   kkl_message: { message: string; isError: boolean };
   kkl_protocol: { protocolName: string; isKwp2000: boolean };
   basic_setting_values: { values: LiveRow[]; watch: boolean };
-  scan_started: { total: number };
+  // adapter: through the adapter of the connection, not a cable of its own.
+  scan_started: { total: number; adapter?: boolean };
   // address: the K-line address of the unit being asked (the X-ray view
   // sends a packet to it).
   // again: the second try of a silent engine or ABS at the end of the scan;
@@ -607,7 +615,10 @@ export interface Events {
   // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
   // otherBus: what this adapter does not reach at this car (a Ford has units on
   // pins 3 and 11), "" when there is nothing to say.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean; otherBus?: string };
+  // left: "uds" when the engine answered over TP 2.0 only and the UDS
+  // addresses were left out, "known" when only the units of earlier searches
+  // were asked. A full search leaves nothing out.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean; otherBus?: string; left?: "" | "uds" | "known" };
   // Before uds_scan_finished, when the car itself told no VIN: the one its
   // control units tell and the unit it comes from. Two different ones are a
   // conflict, then vin is empty.

@@ -83,6 +83,22 @@ BMW does not print P, B, C or U codes in its bulletins, but the six digit number
 - No bulletin gives one number two meanings, so the number alone finds its row. The table also names the control unit where the bulletin does, for checking.
 - A number that is not in the table still says that the workshop software ISTA describes it.
 
+## Five digit numbers of older VW, Audi, Seat and Skoda
+
+Older units report numbers such as 00955 instead of P codes. Their texts are in `crates/caruspex-data/src/vag_faults.rs`. On 2026-12-30 the summaries of all NHTSA bulletins for Volkswagen, Audi and Bentley (1995 to 2026) were searched for numbers without a text; thirteen came in, each from one bulletin:
+
+| Number | Bulletin | Number | Bulletin |
+|---|---|---|---|
+| 00165 | 10122802 | 00956 | 10239399 |
+| 00166 | 10123911 | 01315 | 10121289 |
+| 00194 | 10238598 | 02543 | 10122626 |
+| 00297 | 606769 | 02660 | 10239399 |
+| 00456 | 10120042 | 03073 | 10124514 |
+| 00955 | 10239399 | 03159 | 10122419 |
+| | | 03703 | 10123933 |
+
+No bulletin for these makes explains 00493, 01826, P1588, P3007, P3101 or P3103, so they have no text. Numbers a bulletin names without a meaning stay out, and so do those of headlights, suspension and driver assistance.
+
 ## Where each row is checked again
 
 Every row of [brand_codes.csv](../tools/dtc/brand_codes.csv) and of [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv) names up to four sources in its last column: the NHTSA number of a bulletin, or `GM-` and the number of the OBD document (the files of 2002 and 2006 have no number, there it is the year and the file name, such as `GM-2006FILE7`), or the number of a paper of a recall or an investigation. One code of Volvo names `VOLVO-` and the document in the table above. The bulletin behind a number is at `https://static.nhtsa.gov/odi/tsbs/<year>/MC-<number>-0001.pdf` or `-9999.pdf`; the year in the address is mostly the one the authority received it in. For bulletins handed in years later it is the year on the bulletin (10158293 of 2017, received in 2019).

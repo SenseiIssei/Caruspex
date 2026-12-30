@@ -1547,7 +1547,8 @@ export const workshopHandlers: PartialHandlers = {
       return { key, label: label ? L(label[0], label[1]) : key, count: ecuDefinitions(key).length };
     }),
   scan_uds: ({ family }) => {
-    void scanUds(family);
+    // The page knows the brand of the demo car before anybody can press.
+    void scanUds(family === "auto" ? "" : family);
   },
   ask_left_out_unit: ({ request }) => {
     void askLeftOutUnit(request);

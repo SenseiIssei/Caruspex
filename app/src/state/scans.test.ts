@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { GarageScanUnit, UdsDtcRow, UdsEcuRow } from "../api";
 import { MAX_SCANS, garageStore, importGarage, touchCar } from "./garage";
-import { addScan, compareScans, scanNews, scanUnit } from "./scans";
+import { addScan, compareScans, knownUnits, scanNews, scanUnit } from "./scans";
 
 const VIN = "WVWZZZ1KZ6W000001";
 
@@ -170,5 +170,23 @@ describe("the news of a finished scan", () => {
   it("counts the codes of a unit that did not answer last time", () => {
     const news = scanNews([scan("1", [unit("a", [])])], [unit("a", []), unit("c", ["U0100", "U0101"])]);
     expect(news).toEqual({ when: "1", added: 2, gone: 0 });
+  });
+});
+
+describe("the units a car had before", () => {
+  const scan = (...units: UdsEcuRow[]) => ({ when: "", units: units.map(scanUnit) });
+  const engine = row(0x200, [], { response: 0x201, bus: "tp20" });
+  const cluster = row(0x17, [], { response: 0x217, bus: "kline", baud: 10400 });
+
+  it("are those of all its scans, with the rate they talk at", () => {
+    expect(knownUnits([scan(engine), scan(engine, cluster)])).toEqual([
+      { request: 0x200, response: 0x201, bus: "tp20", baud: 0 },
+      { request: 0x17, response: 0x217, bus: "kline", baud: 10400 },
+    ]);
+  });
+
+  it("shorten the search on older VW, Audi, Seat and Skoda only", () => {
+    expect(knownUnits([])).toEqual([]);
+    expect(knownUnits([scan(row(0x7e0, []), row(0x714, [], { bus: "ms" }))])).toEqual([]);
   });
 });

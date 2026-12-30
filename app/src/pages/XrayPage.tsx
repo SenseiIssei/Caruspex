@@ -17,6 +17,7 @@ import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { useThemeVersion } from "../lib/theme";
 import { bodyStyleFor } from "../lib/vehicleIdentity";
 import { useSession } from "../state/session";
+import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
 import { EcuKind, LAYERS, buildLayout, type BusKind, type CarLayout, type Layer } from "../xray/layout";
 import type { SectionAxis } from "../xray/scene";
 import { bodyVariants } from "../xray/shape";
@@ -168,8 +169,8 @@ export default function XrayPage() {
   const brand = identity?.codeBrand ?? "";
   const startScan = useCallback(async () => {
     if (!connected) return;
-    const family = await call("brand_family", { brand }).catch(() => "");
-    void call("scan_uds", { family });
+    const family = brand ? await call("brand_family", { brand }).catch(() => "") : AUTO_FAMILY;
+    void searchUnits(family);
   }, [connected, brand]);
 
   // Entries from other pages and the switches of the command line.

@@ -18,6 +18,7 @@ use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
 use caruspex_net::SharedCanLink;
+use caruspex_net::elm_can::LentPort;
 use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis};
 use caruspex_record::{CustomPid, EquationState, ExtendedSessions};
 use serde::Serialize;
@@ -60,6 +61,7 @@ pub(crate) mod identify;
 mod kept;
 mod kkl;
 pub(crate) mod kkl_test;
+mod lent;
 mod link;
 mod live;
 mod missed;
@@ -92,6 +94,8 @@ pub(crate) const TP20_DEVICE: &str = "tp20";
 /// The port choice of the KKL pages for the K-line of a J2534 device:
 /// this prefix and the driver.
 pub(crate) const J2534_DEVICE_PREFIX: &str = "j2534:";
+/// The port choice of the KKL pages for the adapter that is connected.
+pub(crate) const ADAPTER_DEVICE: &str = "adapter";
 
 /// The live loop sends its values at most this often.
 const LIVE_GAP: Duration = Duration::from_millis(100);
@@ -235,7 +239,7 @@ pub enum Job {
         year_to: i32,
         family: bool,
     },
-    ScanUds(String),
+    ScanUds(UdsScan),
     /// Asks one unit the last scan left out, by its request id.
     AskLeftOutUnit(u32),
     ClearUdsEcu {
@@ -582,6 +586,11 @@ pub struct Worker {
     /// The raw CAN interface of the current connection, shared with its ELM
     /// front end, for TP 2.0.
     can_link: Option<SharedCanLink>,
+    /// The port of the adapter while a session with an older VAG unit has
+    /// it (worker/lent.rs). `elm` has none meanwhile.
+    lent: Option<LentPort>,
+    /// The older VAG units that answered on this connection.
+    older_units: Vec<lent::OlderUnit>,
     kkl_keep_alive_timer: Timer,
     basic_setting_timer: Timer,
     basic_setting_group: i32,
@@ -807,6 +816,8 @@ impl Worker {
             kept: kept::Kept::default(),
             kwp: None,
             kkl_on_can: false,
+            lent: None,
+            older_units: Vec::new(),
             can_link: None,
             kkl_keep_alive_timer: Timer::default(),
             basic_setting_timer: Timer::default(),
@@ -1281,6 +1292,7 @@ impl Worker {
     }
 
     fn carry_out(&mut self, job: Job) {
+        self.make_way(&job);
         match job {
             Job::OpenSerial {
                 device,
@@ -1398,7 +1410,7 @@ impl Worker {
                 year_to,
                 family,
             } => self.detect_fuel_source(car_id, brand, model, year, year_from, year_to, family),
-            Job::ScanUds(family) => self.scan_uds(&family),
+            Job::ScanUds(scan) => self.scan_uds(&scan),
             Job::AskLeftOutUnit(request) => self.ask_left_out_unit(request),
             Job::ClearUdsEcu {
                 request,
@@ -1477,6 +1489,8 @@ impl Worker {
     }
 }
 
+#[cfg(test)]
+mod lent_tests;
 #[cfg(test)]
 mod no_can_tests;
 #[cfg(test)]

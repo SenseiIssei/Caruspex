@@ -27,6 +27,9 @@ use crate::rows::*;
 use crate::texts::{args, w};
 use caruspex_analysis::used_car::UnitFault;
 
+/// The engine unit on 11 bit CAN.
+const ENGINE: u32 = 0x7E0;
+
 /// What a control unit is told apart by.
 pub(super) fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
     let (request, response) = def.ids();
@@ -73,6 +76,7 @@ pub(super) fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
             .collect(),
         note: ecu.note.clone(),
         bus: bus.key().to_string(),
+        baud: 0,
     }
 }
 
@@ -289,7 +293,26 @@ impl Worker {
         }
     }
 
-    pub(super) fn scan_uds(&mut self, family: &str) {
+    /// The address list of the brand the car turns out to be, "" when it has
+    /// none or tells nothing. The page asks for it while it does not know the
+    /// brand itself, as in the first seconds after connecting.
+    fn own_family(&mut self) -> String {
+        if self.obd_ready && self.car_family.is_none() {
+            self.read_car_vin();
+        }
+        self.car_family.clone().unwrap_or_default()
+    }
+
+    pub(super) fn scan_uds(&mut self, scan: &UdsScan) {
+        let own;
+        let family = if scan.family == AUTO_FAMILY {
+            own = self.own_family();
+            own.as_str()
+        } else {
+            scan.family.as_str()
+        };
+        // All usual addresses, chosen by hand, are a full search as well.
+        let full = scan.full || scan.family.is_empty();
         let finished = |me: &Self,
                         present: usize,
                         with_faults: usize,
@@ -318,7 +341,10 @@ impl Worker {
             );
             return;
         }
-        if !self.elm.is_can() {
+        // An older VAG car on the K-line has no CAN list, but an OBDLink
+        // reaches its units all the same.
+        let on_can = self.elm.is_can();
+        if !on_can && !(self.elm.is_stn() && self.older_vag(family)) {
             let note = self.no_can_text(family);
             // Not a failure: there is nothing on this car the scan could ask.
             self.emit(
@@ -439,7 +465,14 @@ impl Worker {
             }
         }
         ecu_addresses::mark_saab_fault_lists(&mut list, &self.car_vin);
-        let total = list.len();
+        let older = bus == StnBus::HighSpeed && self.older_vag(family);
+        if !on_can {
+            list.clear();
+        } else if older {
+            // The engine tells whether this car speaks UDS at all.
+            list.sort_by_key(|d| d.request != ENGINE);
+        }
+        let mut total = list.len();
         let left_out: Vec<LeftOutRow> = self
             .left_out
             .iter()
@@ -476,9 +509,48 @@ impl Worker {
         // units in between, that would start the silence again.
         let mut silent: Vec<usize> = Vec::new();
         let mut turn = 0;
+        // The units before UDS: how many of them were asked so far, and what
+        // the search left out on their account.
+        let mut older_asked = None;
+        let mut left = "";
         loop {
             if self.cancelled() {
                 break;
+            }
+            // The engine of an older VAG car said nothing: the older units
+            // come first, and when it answers there, the UDS addresses would
+            // only cost time. Those an earlier search found are asked.
+            // Through a raw CAN interface all are asked at once anyway.
+            if turn == 1
+                && older
+                && !full
+                && older_asked.is_none()
+                && present + not_asked == 0
+                && presence.is_none()
+                && list[0].request == ENGINE
+            {
+                let found = self.scan_older_vag(turn, &scan.known);
+                present += found.present;
+                with_faults += found.with_faults;
+                older_asked = Some(found.asked);
+                if self.link_over() || self.cancelled() {
+                    break;
+                }
+                if found.engine {
+                    list.retain(|d| {
+                        let same = |k: &KnownUnit| {
+                            k.request == d.request
+                                && k.response == d.response
+                                && matches!(k.bus.as_str(), "" | "hs")
+                        };
+                        d.request == ENGINE || scan.known.iter().any(same)
+                    });
+                    total = list.len();
+                    left = "uds";
+                }
+                if found.known_only {
+                    left = "known";
+                }
             }
             if turn == total && !silent.is_empty() {
                 self.wait_for_silent_units();
@@ -512,8 +584,8 @@ impl Worker {
                 "uds_scan_progress",
                 json!({
                     "name": def.name,
-                    "index": turn,
-                    "total": if again { total + silent.len() } else { total },
+                    "index": turn + older_asked.unwrap_or(0),
+                    "total": older_asked.unwrap_or(0) + if again { total + silent.len() } else { total },
                     "request": def.ids().0,
                     "kind": def.kind as i32,
                 }),
@@ -578,10 +650,14 @@ impl Worker {
             }
             self.unit_found(&uds_row(ecu, bus));
         }
-        if bus == StnBus::HighSpeed && !self.cancelled() && self.older_vag(family) {
-            let (more, faulty) = self.scan_older_vag(turn);
-            present += more;
-            with_faults += faulty;
+        if older && older_asked.is_none() && !self.cancelled() && self.elm.connected() {
+            let known: &[KnownUnit] = if full { &[] } else { &scan.known };
+            let found = self.scan_older_vag(turn, known);
+            present += found.present;
+            with_faults += found.with_faults;
+            if found.known_only {
+                left = "known";
+            }
         }
         // A Ford has units on the second pair of the socket that do not hear
         // what is asked on the first.
@@ -629,6 +705,7 @@ impl Worker {
                     "notAsked": not_asked,
                     "reason": refusal,
                     "otherBus": other_bus,
+                    "left": left,
                 }),
             );
         }

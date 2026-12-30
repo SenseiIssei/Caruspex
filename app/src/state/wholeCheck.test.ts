@@ -56,7 +56,10 @@ describe("the check of the whole car", () => {
   it("goes through everything and only reads", async () => {
     await connected();
     const used = commands();
+    const search = vi.spyOn(handlers, "scan_uds");
     const result = await finished();
+    // Every address, whatever an earlier search of this car found.
+    expect(search.mock.calls.map(([args]) => args)).toMatchObject([{ full: true, known: [] }]);
     expect(result.run.steps).toEqual({ adapter: "done", car: "done", values: "done", faults: "done", units: "done" });
     expect(result).toMatchObject({ connected: true, moved: false });
     expect(result.units).toBeGreaterThan(1);

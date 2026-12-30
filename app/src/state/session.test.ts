@@ -39,6 +39,18 @@ it("keeps the component tests with the car, and with none before it is known", (
   expect(garageStore.get().cars.map((c) => [c.vin, c.limits?.tests.length])).toEqual([["WVWZZZ1KZ6W000001", 1]]);
 });
 
+it("keeps with what a unit of an older car was found", () => {
+  const row = { address: 1, way: "kwp1281" as const, name: "Engine", present: true, identification: "", faults: [], faultsRead: true, note: "" };
+  const ports = () => session.get().lineUnits.map((u) => u.port);
+  emit("connected", { adapter: "STN1170", transport: "COM5", protocol: "ISO 9141-2", port: "obdlink-no-can" });
+  emit("scan_started", { total: 1, adapter: true });
+  emit("scan_ecu_result", { row });
+  expect(ports()).toEqual(["obdlink-no-can"]);
+  emit("scan_started", { total: 1 });
+  emit("scan_ecu_result", { row });
+  expect(ports()).toEqual(["kkl"]);
+});
+
 it("notes the codes of a clearing with the car, and when one is back", () => {
   const fault = { code: "P0171", kind: "", text: "lean", throttleRelated: false, stored: true, permanent: false, ecu: "" };
   garageStore.set({ cars: [] });

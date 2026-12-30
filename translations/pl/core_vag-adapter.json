@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "Pytam sterownik przez podłączony adapter. Wartości na żywo są w tym czasie wstrzymane ...",
+ "c-vag-adapter-2": "Podłączony adapter nie dociera do tych sterowników. Działa to z OBDLink albo z kablem KKL.",
+ "c-vag-adapter-3": "Podłączony samochód to nie VW, Audi, Seat ani Skoda ze sterownikami tych marek.",
+ "c-vag-adapter-4": "Przez podłączony adapter Caruspex tutaj tylko odczytuje. Kasowanie, test elementów wykonawczych i nastawy podstawowe działają z kablem KKL na komputerze PC lub Mac."
+}

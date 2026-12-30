@@ -54,9 +54,10 @@ export function noteChips(ports: readonly SerialPortInfo[]): void {
 }
 
 export function noteCable(device: string): void {
-  // TP 2.0 (worker.rs TP20_DEVICE) goes over the connection there is.
-  // "stn:COM3" (BmwPage.tsx) is an OBDLink, not a cable.
-  if (device === "tp20" || device.startsWith("stn:")) cable = undefined;
+  // TP 2.0 (worker.rs TP20_DEVICE) and the connected adapter (ADAPTER_DEVICE)
+  // are the connection there is. "stn:COM3" (BmwPage.tsx) is an OBDLink, not a
+  // cable.
+  if (device === "tp20" || device === "adapter" || device.startsWith("stn:")) cable = undefined;
   else cable = { link: device.startsWith("j2534:") ? "j2534" : "kkl", adapter: chips.get(device) ?? "" };
 }
 

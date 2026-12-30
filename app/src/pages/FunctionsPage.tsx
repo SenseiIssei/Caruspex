@@ -14,6 +14,7 @@ import { navigate } from "../shell/nav";
 import { PAGES, type PageId } from "../shell/pages";
 import { onlyReadsNote } from "../state/kLine";
 import { useSession } from "../state/session";
+import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
 import { pageFor } from "./functions/pageFor";
 import "./FunctionsPage.css";
 
@@ -39,8 +40,7 @@ const REASONS: Record<Exclude<FunctionRow["why"], "">, () => string> = {
   "needs-kkl": () => tr("Dieses Steuergerät hängt an der K-Leitung. Dafür braucht es ein KKL-Kabel."),
   "needs-adapter": () => tr("Dieses Kabel erreicht nur Steuergeräte an der K-Leitung. Dafür braucht es einen OBD-Adapter."),
   "no-obd": () => tr("Dieses Auto beantwortet OBD nicht über das Netzwerkkabel. Dafür braucht es einen OBD-Adapter."),
-  "obdlink-reads": () => tr("Über einen OBDLink liest Caruspex hier nur Kennung und Fehler. Für mehr braucht es ein KKL-Kabel."),
-  "obdlink-no-can": () => tr("Bei Autos ohne CAN nutzt Caruspex den OBDLink dafür noch nicht. Es braucht ein KKL-Kabel."),
+  "obdlink-reads": () => tr("Über einen OBDLink liest Caruspex hier nur. Für mehr braucht es ein KKL-Kabel."),
   "tp20-reads": () => tr("Über diesen Adapter liest Caruspex hier nur. Zum Löschen braucht es ein CAN-Interface."),
   "phone-reads": onlyReadsNote,
   "bmw-cable": () => tr("Dafür braucht es ein K+DCAN-Kabel oder ein KKL-Kabel."),
@@ -192,7 +192,9 @@ export default function FunctionsPage() {
         port,
       }),
     );
-    return [...list, ...lineUnits.map((u): Shown => ({ ...u, key: `${u.port}:${u.way}:${u.address}` }))];
+    // Both searches can go through the same adapter and find the same unit.
+    const more = lineUnits.filter((u) => !list.some((l) => l.port === u.port && l.way === u.way && l.address === u.address));
+    return [...list, ...more.map((u): Shown => ({ ...u, key: `${u.port}:${u.way}:${u.address}` }))];
   }, [units, others, lineUnits, port]);
   const searched = found.length > 0;
 
@@ -248,8 +250,9 @@ export default function FunctionsPage() {
 
   // The address list of the make, or the sweep over the usual ones.
   const search = async () => {
+    if (!brand) return void searchUnits(AUTO_FAMILY);
     const [family, lists] = await Promise.all([call("brand_family", { brand }), call("ecu_families")]).catch(() => ["", []] as const);
-    void call("scan_uds", { family: lists.some((f) => f.key === family) ? family : "" });
+    void searchUnits(lists.some((f) => f.key === family) ? family : "");
   };
 
   return (

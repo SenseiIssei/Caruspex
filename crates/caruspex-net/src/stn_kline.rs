@@ -15,7 +15,7 @@
 use std::collections::VecDeque;
 
 use caruspex_i18n::l;
-use caruspex_link::timing::{now_ms, sleep_ms};
+use caruspex_link::timing::{clock_ms, now_ms, sleep_ms};
 use caruspex_link::{ByteStream, LineParity, LogFn, Transport};
 
 const RESET_MS: u64 = 2000;
@@ -308,10 +308,10 @@ impl ByteStream for StnKLine {
             self.command(&command, COMMAND_MS);
         }
         sleep_ms(IDLE_MS);
-        let started = now_ms();
+        let started = clock_ms();
         let answer = self.command("ATSI", WAKE_MS).unwrap_or_default();
         if !answer.contains("OK") {
-            if now_ms() - started < SILENT_AFTER_MS && answer.contains("ERROR") {
+            if clock_ms() - started < SILENT_AFTER_MS && answer.contains("ERROR") {
                 self.received.push_back(GARBLED);
                 return true;
             }

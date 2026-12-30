@@ -7,7 +7,6 @@ use std::sync::Arc;
 
 use caruspex_data::ecu_addresses::EcuKind;
 use caruspex_link::Transport;
-use caruspex_link::timing::sleep_ms;
 use caruspex_net::elm_can::lend_port;
 use caruspex_net::{CanLink, ElmCanLink, StnKLine, Tp20};
 use caruspex_protocols::functions::{
@@ -19,6 +18,7 @@ use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
 use super::Worker;
+use super::lent::{OlderUnit, Way as LentWay};
 use crate::rows::*;
 
 /// How a unit of this search is told apart from those of UDS. Nothing is
@@ -31,7 +31,43 @@ const SETUP_ID: u32 = 0x200;
 
 /// Before a unit is woken once more: it has to notice first that the session
 /// is over.
-const REST_MS: u64 = 1500;
+pub(super) const REST_MS: u64 = 1500;
+
+/// The rates a unit on the K-line may talk at (`caruspex_protocols`).
+const RATES: [u32; 3] = [4800, 9600, 10400];
+
+/// What the search over the older units found.
+#[derive(Default)]
+pub(super) struct OlderFound {
+    pub present: usize,
+    pub with_faults: usize,
+    /// How many units were asked.
+    pub asked: usize,
+    /// The engine answered here, over TP 2.0.
+    pub engine: bool,
+    /// Only the units of earlier searches were asked.
+    pub known_only: bool,
+}
+
+/// The units of earlier searches on one of the two ways, each with its rate.
+/// Only units of the fixed list count, wherever the numbers come from.
+fn remembered(known: &[KnownUnit], bus: &str) -> Vec<(Ecu, u32)> {
+    known
+        .iter()
+        .filter(|unit| unit.bus == bus)
+        .filter_map(|unit| {
+            let address = u8::try_from(unit.response.checked_sub(SETUP_ID)?).ok()?;
+            let ecu = Ecu::from_address(address);
+            let listed = ecu == Ecu::Gateway || known_ecus().contains(&ecu);
+            let baud = if RATES.contains(&unit.baud) {
+                unit.baud
+            } else {
+                0
+            };
+            listed.then_some((ecu, baud))
+        })
+        .collect()
+}
 
 /// How far the search is.
 struct Turn {
@@ -183,6 +219,7 @@ fn empty_row(ecu: Ecu, bus: &str) -> UdsEcuRow {
         dtcs: Vec::new(),
         note: String::new(),
         bus: bus.to_string(),
+        baud: 0,
         way: "",
     }
 }
@@ -201,15 +238,19 @@ impl Worker {
     /// adapter can be borrowed.
     pub(super) fn older_vag(&self, family: &str) -> bool {
         let own = self.car_family.as_deref().filter(|f| !f.is_empty());
-        // A replay only knows what was recorded, the demo car has no such unit.
-        let real = self
-            .elm
-            .transport()
-            .is_some_and(|t| t.count_hint_allowed() && !t.is_demo_car());
         own.unwrap_or(family) == "VAG"
             && !self.built_by_another
             && self.model_year() <= OLDER_VAG_UNTIL
-            && real
+            && self.can_lend()
+    }
+
+    /// Whether there is a real car behind an adapter that can do something
+    /// else for a while. A replay only knows what was recorded, the demo car
+    /// has no such unit.
+    pub(super) fn can_lend(&self) -> bool {
+        self.elm
+            .transport()
+            .is_some_and(|t| t.count_hint_allowed() && !t.is_demo_car())
             && !self.elm.network_car()
             && !self.elm.listen_only()
     }
@@ -219,68 +260,105 @@ impl Worker {
         decode_vin(&self.car_vin, 0).model_year
     }
 
-    fn may_speak_tp20(&self) -> bool {
+    /// TP 2.0 came with the diagnostic CAN, about 2004.
+    pub(super) fn may_speak_tp20(&self) -> bool {
         let year = self.model_year();
         (year == 0 || year >= TP20_FROM) && self.elm.protocol_id() == '6'
     }
 
-    /// Asks the known units over TP 2.0 and those that stay silent there on
-    /// the K-line. `asked` addresses of the search before count on in the
-    /// progress. Returns how many answered and how many of them keep faults.
-    pub(super) fn scan_older_vag(&mut self, asked: usize) -> (usize, usize) {
-        let tp20: Vec<Ecu> = if self.may_speak_tp20() {
-            known_ecus().iter().copied().chain([Ecu::Gateway]).collect()
-        } else {
-            Vec::new()
+    /// Asks the older units over TP 2.0 and those that stay silent there on
+    /// the K-line: the ones an earlier search found (`known`), or all of the
+    /// list where none was. When none of the known ones answers, all are
+    /// asked after all. `asked` addresses of the search before count on in
+    /// the progress.
+    pub(super) fn scan_older_vag(&mut self, asked: usize, known: &[KnownUnit]) -> OlderFound {
+        let all = |more: &[Ecu]| -> Vec<(Ecu, u32)> {
+            let list = known_ecus().iter().chain(more);
+            list.map(|&ecu| (ecu, 0)).collect()
         };
+        let mut tp20 = remembered(known, TP20);
+        let mut k_line = remembered(known, K_LINE);
+        let mut known_only = !tp20.is_empty() || !k_line.is_empty();
+        // What one way gave says nothing about the other: an ELM327 found
+        // the units on CAN, and now there is an OBDLink.
+        if tp20.is_empty() {
+            tp20 = all(&[Ecu::Gateway]);
+        }
+        if k_line.is_empty() {
+            k_line = all(&[]);
+        }
+        if !self.may_speak_tp20() {
+            tp20.clear();
+        }
+        let reads = UnitFunction::ReadFaults;
+        let engine = UnitAt::vag(Way::Kwp1281, Ecu::Engine.address());
+        if function_state(engine, reads, self.port()) != Some(FunctionState::Now) {
+            k_line.clear();
+        }
         let mut turn = Turn {
             index: asked,
-            total: asked + tp20.len(),
+            total: asked + tp20.len() + k_line.len(),
             present: 0,
             with_faults: 0,
             found: Vec::new(),
         };
-        if let Some(shared) = self.can_link.clone() {
-            self.ask_over_tp20(Box::new(shared), &tp20, &mut turn);
-            return (turn.present, turn.with_faults);
-        }
-        let reads = UnitFunction::ReadFaults;
-        let engine = UnitAt::vag(Way::Kwp1281, Ecu::Engine.address());
-        let k_line = match function_state(engine, reads, self.port()) {
-            Some(FunctionState::Now) => known_ecus(),
-            _ => &[],
-        };
-        turn.total += k_line.len();
         if turn.total == asked {
-            return (0, 0);
+            return OlderFound::default();
+        }
+        self.ask_both_ways(&tp20, &k_line, &mut turn);
+        if known_only && turn.present == 0 && !self.cancelled() && self.elm.connected() {
+            known_only = false;
+            if !tp20.is_empty() {
+                tp20 = all(&[Ecu::Gateway]);
+            }
+            if !k_line.is_empty() {
+                k_line = all(&[]);
+            }
+            turn.total = turn.index + tp20.len() + k_line.len();
+            self.ask_both_ways(&tp20, &k_line, &mut turn);
+        }
+        OlderFound {
+            present: turn.present,
+            with_faults: turn.with_faults,
+            asked: turn.index - asked,
+            engine: self.older_units.iter().any(|u| {
+                u.ecu == Ecu::Engine && u.way == LentWay::Tp20 && turn.found.contains(&u.ecu)
+            }),
+            known_only,
+        }
+    }
+
+    fn ask_both_ways(&mut self, tp20: &[(Ecu, u32)], k_line: &[(Ecu, u32)], turn: &mut Turn) {
+        if let Some(shared) = self.can_link.clone() {
+            self.ask_over_tp20(Box::new(shared), tp20, turn);
+            return;
         }
         let Some(port) = self.elm.lend_transport() else {
-            return (0, 0);
+            return;
         };
         let back = lend_port(port, |lent| {
             if !tp20.is_empty() {
                 match ElmCanLink::open(lent(), None) {
-                    Ok(link) => self.ask_over_tp20(Box::new(link), &tp20, &mut turn),
+                    Ok(link) => self.ask_over_tp20(Box::new(link), tp20, turn),
                     Err(error) => self.log(error),
                 }
             }
             if !k_line.is_empty() && !self.cancelled() {
-                self.ask_over_k_line(lent(), k_line, &mut turn);
+                self.ask_over_k_line(lent(), k_line, turn);
             }
         });
         let again = back.map_or(Err(String::new()), |port| self.elm.take_up_again(port));
         if let Err(error) = again {
             self.lose_link(&error);
         }
-        (turn.present, turn.with_faults)
     }
 
-    fn ask_over_tp20(&mut self, link: Box<dyn CanLink>, list: &[Ecu], turn: &mut Turn) {
+    fn ask_over_tp20(&mut self, link: Box<dyn CanLink>, list: &[(Ecu, u32)], turn: &mut Turn) {
         let mut units = VagTp20::new(Tp20::new(link), None);
         self.ask_units(&mut units, list, TP20, turn);
     }
 
-    fn ask_over_k_line(&mut self, port: Box<dyn Transport>, list: &[Ecu], turn: &mut Turn) {
+    fn ask_over_k_line(&mut self, port: Box<dyn Transport>, list: &[(Ecu, u32)], turn: &mut Turn) {
         let sink = self.sink.clone();
         let log: KLineLog =
             Arc::new(move |line: &str| sink.emit("log_line", json!({ "line": line })));
@@ -298,11 +376,11 @@ impl Worker {
     fn ask_units(
         &mut self,
         units: &mut dyn VagDiagnosis,
-        list: &[Ecu],
+        list: &[(Ecu, u32)],
         bus: &str,
         turn: &mut Turn,
     ) {
-        for &ecu in list {
+        for &(ecu, baud) in list {
             if self.cancelled() || units.lost() {
                 break;
             }
@@ -323,12 +401,10 @@ impl Worker {
             // A unit that was heard is fitted, even if the start of its
             // session went wrong: once more, and then it is on the list with
             // the reason instead of missing.
-            let mut started = units.connect(ecu);
-            if started.is_err() && units.heard() && !self.cancelled() {
-                sleep_ms(REST_MS);
-                started = units.connect(ecu);
+            if baud != 0 {
+                units.try_first_at(ecu, baud);
             }
-            let row = match started {
+            let mut row = match self.connect_patiently(units, ecu) {
                 Ok(()) => row_of(ecu, units, bus),
                 Err(error) if units.heard() => UdsEcuRow {
                     note: error,
@@ -343,6 +419,17 @@ impl Worker {
                 self.cluster_km = odometer(units);
             }
             units.disconnect();
+            row.baud = units.baud_of(ecu).unwrap_or(0);
+            let way = if bus == K_LINE {
+                LentWay::KLine
+            } else {
+                LentWay::Tp20
+            };
+            self.unit_answered(OlderUnit {
+                ecu,
+                way,
+                baud: row.baud,
+            });
             turn.found.push(ecu);
             turn.present += 1;
             turn.with_faults += usize::from(!row.dtcs.is_empty());
