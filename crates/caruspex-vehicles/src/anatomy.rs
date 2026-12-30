@@ -1040,6 +1040,45 @@ mod tests {
     }
 
     #[test]
+    fn dimensions_belong_to_the_generation() {
+        // Wikidata often has one item for a name several cars share. These
+        // rows once had the values of another car: the first generation, the
+        // show car, the saloon for India, the car of the sixties.
+        for (brand, model, code, length, wheelbase) in [
+            ("Aston Martin", "Vantage", "II", 4465, 2704),
+            ("Bentley", "Flying Spur", "III", 5320, 3190),
+            ("Rolls-Royce", "Cullinan", "I", 5340, 3295),
+            ("Kia", "EV9", "MV", 5020, 3100),
+            ("Subaru", "Crosstrek", "GU", 4500, 2670),
+            ("Škoda", "Rapid", "NH", 4304, 2590),
+            ("Volvo", "C70", "II", 4580, 2640),
+            ("SsangYong", "Musso EV", "I", 5160, 3150),
+            ("Suzuki", "Wagon R+", "MM", 3540, 2360),
+        ] {
+            let (d, _) = dimensions_for(generation(brand, model, code), 0);
+            assert_eq!(
+                (d.length, d.wheelbase),
+                (length, wheelbase),
+                "{brand} {model} {code}"
+            );
+        }
+        // No value rather than that of the older car of the same name.
+        for (brand, model, code) in [
+            ("Lincoln", "Aviator", "II"),
+            ("Tata", "Safari", "II"),
+            ("Mahindra", "Thar", "II"),
+            ("Fiat", "Topolino", "I"),
+            ("Volkswagen", "1500", "I"),
+        ] {
+            assert_eq!(
+                measured_for(generation(brand, model, code)),
+                None,
+                "{brand} {model} {code}"
+            );
+        }
+    }
+
+    #[test]
     fn layouts_follow_the_rule() {
         let truck = drivetrain("MAN", "TGX", BodyType::Truck, 2020, PT_DIESEL);
         assert_eq!(
