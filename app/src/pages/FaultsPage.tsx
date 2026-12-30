@@ -30,7 +30,7 @@ import { faultUrgency, isUnconfirmed } from "../state/advice";
 import type { DashboardFinding } from "../state/session";
 import { useProMode, useSession, useSettings } from "../state/session";
 import { ClearCard } from "./faults/ClearCard";
-import { tierTitle } from "./WhatToDoPage";
+import { tierTitle } from "./dashboard/tiers";
 import "./FaultsPage.css";
 
 // Only a car with a cleared or repaired fault needs them.
