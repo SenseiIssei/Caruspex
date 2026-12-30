@@ -167,7 +167,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener-strategy |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/fastrand |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 | https://github.com/image-rs/fdeflate |
-| field-offset | 0.3.6 | MIT OR Apache-2.0 | https://github.com/Diggsey/rust-field-offset |
+| field-offset | 0.3.8 | MIT OR Apache-2.0 | https://github.com/Diggsey/rust-field-offset |
 | flate2 | 1.1.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs |
 | fnv | 1.0.7 | Apache-2.0 / MIT | https://github.com/servo/rust-fnv |
 | foldhash | 0.2.0 | Zlib | https://github.com/orlp/foldhash |
@@ -3315,7 +3315,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### Text 49
 
-Used by: field-offset 0.3.6.
+Used by: field-offset 0.3.8.
 
 ```text
 MIT License
