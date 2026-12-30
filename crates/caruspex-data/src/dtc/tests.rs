@@ -1599,16 +1599,16 @@ fn a_word_in_the_name_does_not_decide_the_area() {
         ("P2583", "", DtcSystem::Chassis, "P056A"),
         ("P25C4", "", DtcSystem::Brakes, ""),
         ("P287B", "", DtcSystem::Transmission, ""),
-        ("P2ADF", "", DtcSystem::Intake, "P2279"),
+        ("P2ADF", "", DtcSystem::AirIntake, "P2279"),
         ("P2B7F", "", DtcSystem::Turbo, ""),
         ("P2B8A", "", DtcSystem::Exhaust, "P2B89"),
         ("P2CF9", "", DtcSystem::Charging, ""),
         ("P2CFC", "", DtcSystem::Climate, "P2E80"),
         ("P2E87", "", DtcSystem::Hybrid, "P0D56"),
-        ("U3002", "", DtcSystem::Engine, ""),
-        ("U3033", "", DtcSystem::Engine, ""),
+        ("U3002", "", DtcSystem::EngineControl, ""),
+        ("U3033", "", DtcSystem::EngineControl, ""),
         ("U3559", "", DtcSystem::Hybrid, "U3570"),
-        ("P1609", "Volkswagen", DtcSystem::Engine, ""),
+        ("P1609", "Volkswagen", DtcSystem::EngineControl, ""),
         ("P1322", "Volkswagen", DtcSystem::Ignition, "P032A"),
         ("P1337", "Chrysler", DtcSystem::Ignition, "P0301"),
         ("U1400", "Chrysler", DtcSystem::Network, "U0401"),
@@ -1637,16 +1637,16 @@ fn translated_codes_keep_their_numbers() {
     for info in languages() {
         guard.set(info.id);
         for (code, parts) in [
-            ("P0131", &["1"][..]),
-            ("P0137", &["1", "2"]),
-            ("P0212", &["12"]),
-            ("P0351", &["A", "1"]),
-            ("P0352", &["B", "2"]),
-            ("P2300", &["A", "1"]),
+            ("P0131", "1"),
+            ("P0137", "1 2"),
+            ("P0212", "12"),
+            ("P0351", "A 1"),
+            ("P0352", "B 2"),
+            ("P2300", "A 1"),
         ] {
             let text = lookup_dtc(code, "").text;
             assert!(!text.contains(char::is_control), "{} {code}", info.code);
-            for part in parts {
+            for part in parts.split(' ') {
                 assert!(text.contains(part), "{} {code}: {text}", info.code);
             }
         }
