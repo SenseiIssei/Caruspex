@@ -304,7 +304,7 @@
    "tr": "Caruspex rapora ne şasi numarasını ne de plakayı yazar. Rapor ancak sen gönderince çıkar.",
    "ar": "لا يكتب Caruspex رقم الهيكل ولا رقم اللوحة فيه. ولا يخرج التقرير إلا عندما ترسله بنفسك.",
    "zh": "Caruspex 不会写入车架号或车牌号。只有你发送时，报告才会发出。",
-   "ja": "Caruspex は車台番号もナンバープレートも書き込みません。レポートは、あなたが送信するまで外に出ません。",
+   "ja": "Caruspex は VIN もナンバープレートも書き込みません。レポートは、あなたが送信するまで外に出ません。",
    "ko": "Caruspex는 차대번호나 번호판을 넣지 않습니다. 보고서는 직접 보낼 때만 나갑니다.",
    "hi": "Caruspex इसमें न चेसिस नंबर लिखता है, न नंबर प्लेट। रिपोर्ट तभी जाती है जब आप उसे भेजते हैं।",
    "id": "Caruspex tidak mencantumkan nomor rangka maupun pelat nomor. Laporan baru keluar saat kamu mengirimnya.",
