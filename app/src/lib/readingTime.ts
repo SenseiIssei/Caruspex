@@ -18,3 +18,27 @@ export class ReadingTime {
     return (row) => row.time * 1000 + shift;
   }
 }
+
+// A longer gap is a pause in the measurement, not something the car did. The
+// trip computer of the backend sees it the same way.
+const PAUSE_MS = 5000;
+
+// How long something was measured, without the pauses.
+export class MeasuredTime {
+  ms = 0;
+  private latest: number | null = null;
+
+  add(takenAt: number): void {
+    if (this.latest !== null) {
+      const gap = takenAt - this.latest;
+      if (gap <= 0) return;
+      if (gap <= PAUSE_MS) this.ms += gap;
+    }
+    this.latest = takenAt;
+  }
+
+  reset(): void {
+    this.ms = 0;
+    this.latest = null;
+  }
+}

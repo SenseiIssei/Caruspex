@@ -33,7 +33,7 @@ Findings:
       The control unit has switched on the yellow check engine lamp. It has found a fault that can make the emissions worse. With the lamp on, a car fails the emissions test in many countries.
       Advice: The fault list shows the reason. If the lamp flashes while driving, ease off at once and stop soon: that means heavy misfires that can destroy the catalytic converter.
   [warning] Value outside its limits: Catalyst bank 1
-      The control unit measured this value outside its limits. A fault code usually follows soon. Catalyst bank 1: Test 0x80 (manufacturer-specific): measured 0.820 , allowed 0.000 to 0.602.
+      The control unit measured this value outside its limits. A fault code usually follows soon. Catalyst bank 1: Test 0x80 (manufacturer-specific): measured 0.820, allowed 0.000 to 0.602.
       Advice: Have the component checked before the warning lamp comes on.
   [warning] Misfires detected
       Misfires counted: cylinder 1: 1, cylinder 3: 41, cylinder 4: 2. A few misfires happen, for example on a cold start or with poor fuel. Many of them shake the engine and harm the catalytic converter. Each manufacturer decides itself when a fault is set. Almost all misfires come from cylinder 3. That points to a part of exactly this cylinder: spark plug, ignition coil or injector. A simple test: swap the coil with a neighbouring cylinder and see whether the fault moves with it.

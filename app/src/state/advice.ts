@@ -21,6 +21,12 @@ export function isPending(f: Pick<FaultRow, "stored" | "permanent">): boolean {
   return !f.stored && !f.permanent;
 }
 
+/** Seen once and still being checked. A J1939 fault of a truck that is not
+ *  active was active before, that is something else. */
+export function isUnconfirmed(f: Pick<FaultRow, "code" | "stored" | "permanent">): boolean {
+  return isPending(f) && !f.code.startsWith("SPN");
+}
+
 // How urgent a fault is, in the three steps of "what to do" (fault_urgency
 // in crates/caruspex-advice; advice.test.ts holds the two together), so a
 // fault has the same urgency on every page. A flashing lamp only the driver

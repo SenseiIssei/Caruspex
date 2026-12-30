@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Kurşun asitli akü yalnızca şarj edilirken {} gösterir: motor çalışıyor veya bir şarj cihazı bağlı.",
+ "c-formatted-texts-2": "Tüketim, hava kütle ölçerden hesaplandı (hava bölü 14,7). Genelde yaklaşık %5 ila 10 doğrulukta; yakıt kesmeli yavaşlamada değer biraz yüksek çıkar.",
+ "c-formatted-texts-3": "Tüketim; emme manifoldu basıncı, emme havası sıcaklığı ve devirden, varsayılan %{} hacimsel verimle tahmin edildi. Bu kaba bir tahmindir; dolu depoyla düzeltilebilir.",
+ "c-formatted-texts-4": "Tüketim, hava kütle ölçerden tahmin edildi. Dizel motor çok fazla hava ile çalışır, bu yüzden bu yalnızca kaba bir tahmindir ve belirgin şekilde yüksek çıkabilir.",
+ "c-formatted-texts-5": "Tüketim, kontrol ünitesinin kendi bildirdiği yakıt debisinden. En doğru kaynak budur.",
+ "c-formatted-texts-6": "Tüketim ölçülemiyor: yakıt debisi (PID 5E), hava kütlesi (PID 10) veya motor hacmiyle birlikte emme manifoldu basıncı eksik.",
+ "c-formatted-texts-7": "Dinlenme voltajı değil",
+ "c-formatted-texts-8": "Sürüş tarzını değerlendirmek için henüz yeterince sürüş yok.",
+ "c-formatted-texts-9": "Dizelde ayrıca belirgin şekilde yüksek çıkar.",
+ "c-formatted-texts-10": "Şimdiye kadar her şey yolunda.",
+ "c-formatted-texts-11": "Motoru ve tüm tüketicileri kapatın ve en az 30 dakika sonra tekrar ölçün.",
+ "c-formatted-texts-12": "İpucu: en çok öngörülü sürmek, gazı erken bırakmak ve yumuşak hızlanmak tasarruf sağlar.",
+ "c-formatted-texts-13": "İpucu: daha erken vites yükseltin. Çoğu motor 1500 ile 2500 dev/dk arasında en verimlidir.",
+ "c-formatted-texts-14": "İpucu: uzun beklemelerde motoru kapatın. Rölantide araç yol almadan yakıt harcar.",
+ "c-formatted-texts-15": "Kullanılabilir süreler için saniyede en az 5 ölçüm gerekir. Bunun için ölçüm sırasında yalnızca hızı sorgulayın.",
+ "c-formatted-texts-16": "Çok sakin, ekonomik sürüş tarzı.",
+ "c-formatted-texts-17": "{} V, {} dev/dk'da",
+ "c-formatted-texts-18": "{} V ölçüldü",
+ "c-formatted-texts-19": "{} sert hızlanma ve {} sert frenleme, sürenin %{} kadarı motor çalışırken duruşta.",
+ "c-formatted-texts-20": "Saniyede {} ölçüm, bu yüzden süreler yaklaşık artı/eksi {} sn doğrulukta. OBD üzerinden hız tekerlek hız sensörlerinden gelir ve tam km/h adımlarıyla değişir; patinaj yapan veya kilitlenen tekerlekler onu bozar. Yalnızca izin verilen ve güvenli yerlerde, örneğin kapalı bir pistte ölçün.",
+ "c-formatted-texts-21": "Sürüş süresinin %{} kadarı {} dev/dk üzerinde."
+}

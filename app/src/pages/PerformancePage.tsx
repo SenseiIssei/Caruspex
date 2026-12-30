@@ -99,14 +99,7 @@ export default function PerformancePage() {
       }
       return next;
     });
-    setAccuracy(
-      tr(
-        "%1 Messungen pro Sekunde, Genauigkeit etwa ±%2 s. %3",
-        localeNumber(report.sampleRateHz, 1),
-        localeNumber(report.accuracySeconds, 2),
-        report.accuracyHint,
-      ),
-    );
+    setAccuracy(report.accuracyHint);
   };
 
   const finish = async () => {

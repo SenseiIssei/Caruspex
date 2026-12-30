@@ -1,6 +1,7 @@
 // The fault memory and what the control unit tells about itself: status and
 // faults, clearing (also the persistent way), VIN and freeze frames, and the
 // component monitoring of mode 06.
+use caruspex_advice::connect_help::LinkKind;
 use caruspex_analysis::drive_cycle_guide::{
     drive_cycle_basics, guides_for_incomplete, manufacturer_note,
 };
@@ -72,6 +73,9 @@ impl Worker {
             // A car that only broadcasts its values (Tesla) has no fault
             // memory over OBD; there is nothing to report as unread.
             Err(_) if self.elm.listen_only() && !self.elm.known_lost() => None,
+            // A recording started in the middle of a session may hold only
+            // live values. There is no ignition to ask about.
+            Err(_) if self.facts.kind == LinkKind::Replay => None,
             Err(error) => {
                 // "Not read" must not look like "no faults". When it was the
                 // link, check_link has closed the connection with its reason.

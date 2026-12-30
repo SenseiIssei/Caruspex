@@ -55,6 +55,34 @@ fn demo_worker() -> (Worker, Arc<Collect>) {
     (worker, sink)
 }
 
+/// A recording started while connected, with live values only: the replay
+/// does not say that the car went quiet.
+#[test]
+fn a_recording_without_fault_codes_replays_without_an_error() {
+    let (mut worker, sink) = demo_worker();
+    let path =
+        std::env::temp_dir().join(format!("caruspex-no-faults-{}.jsonl", std::process::id()));
+    worker.handle(Job::StartRecording(path.to_string_lossy().into_owned()));
+    worker.handle(Job::StartLive(vec![0x0C]));
+    for _ in 0..5 {
+        worker.poll_tick();
+    }
+    worker.handle(Job::StopLive);
+    worker.handle(Job::StopRecording);
+    worker.handle(Job::Close);
+    sink.take();
+    worker.handle(Job::OpenReplay {
+        path: path.to_string_lossy().into_owned(),
+        real_time: false,
+        protocol_order: String::new(),
+    });
+    let events = sink.take();
+    let _ = std::fs::remove_file(&path);
+    assert_eq!(Collect::named(&events, "connected").len(), 1, "{events:?}");
+    assert!(Collect::named(&events, "failed").is_empty(), "{events:?}");
+    assert!(Collect::named(&events, "faults").is_empty(), "{events:?}");
+}
+
 #[test]
 fn connects_and_reads_status_and_faults() {
     let (_worker, sink) = demo_worker();

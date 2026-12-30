@@ -102,6 +102,17 @@ fn adapter_probe_measures_the_demos_answer_delay() {
 }
 
 #[test]
+fn adapter_probe_measures_with_the_headers_on() {
+    let mut rig = DemoRig::new(DemoAdapter::CloneV15, true, 1.0);
+    assert!(rig.connected);
+    assert!(rig.elm.set_headers(true));
+    let report = probe_adapter(&mut rig.elm);
+    assert_eq!(report.round_trip_samples, 5);
+    assert!(report.round_trip_ms >= 5.0);
+    assert!(report.response_count_hint);
+}
+
+#[test]
 fn elm327_version_strings() {
     assert_eq!(parse_version_level("ELM327 v1.5"), 150);
     assert_eq!(parse_version_level("ELM327 v1.4b"), 142);

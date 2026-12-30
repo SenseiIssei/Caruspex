@@ -111,3 +111,11 @@ describe("Tile", () => {
     expect(placesOf(1, [0, 2], "")).toBe(2);
   });
 });
+
+it("shows a count without decimals and a ratio with them", () => {
+  expect(placesOf(2, [0, 20], "")).toBe(0);
+  expect(placesOf(1, [0, 2], "")).toBe(2);
+  expect(placesOf(0.94, [0, 2], "")).toBe(2);
+  expect(placesOf(12.5, [0, 20], "")).toBe(1);
+  expect(placesOf(12, [8, 20], "V")).toBe(1);
+});

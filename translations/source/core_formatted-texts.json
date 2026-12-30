@@ -1,0 +1,107 @@
+[
+ {
+  "id": "c-formatted-texts-1",
+  "de": "So viel wie {} zeigt eine Bleibatterie nur, während sie geladen wird: Der Motor läuft, oder ein Ladegerät ist angeschlossen.",
+  "en": "A lead-acid battery only shows as much as {} while it is being charged: the engine is running, or a charger is connected."
+ },
+ {
+  "id": "c-formatted-texts-2",
+  "de": "Verbrauch aus dem Luftmassenmesser berechnet (Luft geteilt durch 14,7). Meist auf etwa 5 bis 10 % genau; beim Ausrollen mit Schubabschaltung liegt der Wert etwas zu hoch.",
+  "en": "Fuel use calculated from the mass air flow sensor (air divided by 14.7). Usually accurate to about 5 to 10%; when coasting with fuel cut-off the value reads a little high."
+ },
+ {
+  "id": "c-formatted-texts-3",
+  "de": "Verbrauch aus Saugrohrdruck, Ansauglufttemperatur und Drehzahl geschätzt, mit angenommenem Füllungsgrad von {} %. Das ist eine grobe Schätzung; sie lässt sich mit einer vollen Tankfüllung nachjustieren.",
+  "en": "Fuel use estimated from manifold pressure, intake temperature and engine speed with an assumed volumetric efficiency of {}%. That is a rough estimate; it can be calibrated against a full tank."
+ },
+ {
+  "id": "c-formatted-texts-4",
+  "de": "Verbrauch aus dem Luftmassenmesser geschätzt. Ein Diesel läuft mit viel Luftüberschuss, deshalb ist das nur eine grobe Schätzung, die deutlich zu hoch liegen kann.",
+  "en": "Fuel use estimated from the mass air flow sensor. A diesel runs with a lot of excess air, so this is only a rough estimate that can be well too high."
+ },
+ {
+  "id": "c-formatted-texts-5",
+  "de": "Verbrauch aus dem Kraftstoffdurchsatz, den das Steuergerät selbst meldet. Das ist die genaueste Quelle.",
+  "en": "Fuel use from the fuel rate the control unit reports itself. That is the most accurate source."
+ },
+ {
+  "id": "c-formatted-texts-6",
+  "de": "Kein Verbrauch messbar: Es fehlen Kraftstoffdurchsatz (PID 5E), Luftmasse (PID 10) oder Saugrohrdruck mit Hubraum.",
+  "en": "No fuel use available: fuel rate (PID 5E), mass air flow (PID 10) or manifold pressure with displacement are missing."
+ },
+ {
+  "id": "c-formatted-texts-7",
+  "de": "Keine Ruhespannung",
+  "en": "Not a resting voltage"
+ },
+ {
+  "id": "c-formatted-texts-8",
+  "de": "Noch zu wenig Fahrt für eine Bewertung des Fahrstils.",
+  "en": "Not enough driving yet to rate the driving style."
+ },
+ {
+  "id": "c-formatted-texts-9",
+  "de": "Beim Diesel liegt sie zusätzlich deutlich zu hoch.",
+  "en": "On a diesel it is also well too high."
+ },
+ {
+  "id": "c-formatted-texts-10",
+  "de": "Bisher ist alles in Ordnung.",
+  "en": "So far everything is fine."
+ },
+ {
+  "id": "c-formatted-texts-11",
+  "de": "Motor und Verbraucher ausschalten und nach mindestens 30 Minuten noch einmal messen.",
+  "en": "Switch off the engine and all consumers and measure again after at least 30 minutes."
+ },
+ {
+  "id": "c-formatted-texts-12",
+  "de": "Tipp: Vorausschauend fahren, früh vom Gas gehen und sanft beschleunigen spart am meisten.",
+  "en": "Tip: looking ahead, lifting off early and accelerating gently saves the most."
+ },
+ {
+  "id": "c-formatted-texts-13",
+  "de": "Tipp: Früher hochschalten. Die meisten Motoren arbeiten zwischen 1500 und 2500/min am sparsamsten.",
+  "en": "Tip: shift up earlier. Most engines are most efficient between 1500 and 2500 rpm."
+ },
+ {
+  "id": "c-formatted-texts-14",
+  "de": "Tipp: Bei längeren Wartezeiten den Motor ausschalten. Im Leerlauf verbraucht das Auto Kraftstoff, ohne voranzukommen.",
+  "en": "Tip: switch the engine off when waiting longer. At idle the car burns fuel without getting anywhere."
+ },
+ {
+  "id": "c-formatted-texts-15",
+  "de": "Für brauchbare Zeiten sollten es mindestens 5 Messwerte pro Sekunde sein. Dafür während der Messung nur die Geschwindigkeit abfragen.",
+  "en": "Usable times need at least 5 samples per second. For that, poll only the speed during the measurement."
+ },
+ {
+  "id": "c-formatted-texts-16",
+  "de": "Sehr ruhiger, sparsamer Fahrstil.",
+  "en": "Very calm, economical driving style."
+ },
+ {
+  "id": "c-formatted-texts-17",
+  "de": "{} V bei {}/min",
+  "en": "{} V at {} rpm"
+ },
+ {
+  "id": "c-formatted-texts-18",
+  "de": "{} V gemessen",
+  "en": "{} V measured"
+ },
+ {
+  "id": "c-formatted-texts-19",
+  "de": "{} starke Beschleunigungen und {} harte Bremsungen, {} % der Zeit im Stand mit laufendem Motor.",
+  "en": "{} hard accelerations and {} hard brakings, {}% of the time standing with the engine running."
+ },
+ {
+  "id": "c-formatted-texts-20",
+  "de": "{} Messwerte pro Sekunde, die Zeiten sind damit auf etwa plus/minus {} s genau. Die Geschwindigkeit über OBD stammt von den Raddrehzahlfühlern und ist in ganzen km/h gestuft; durchdrehende oder blockierende Räder verfälschen sie. Bitte nur dort messen, wo es erlaubt und sicher ist, etwa auf einer abgesperrten Strecke.",
+  "en": "{} samples per second, so the times are good to about plus/minus {} s. The speed via OBD comes from the wheel speed sensors and is stepped in whole km/h; spinning or locked wheels distort it. Please only measure where it is legal and safe, such as on a closed track."
+ },
+ {
+  "id": "c-formatted-texts-21",
+  "de": "{} % der Fahrzeit über {}/min.",
+  "en": "{}% of the driving time above {} rpm."
+ }
+]

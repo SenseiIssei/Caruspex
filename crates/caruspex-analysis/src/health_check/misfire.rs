@@ -10,6 +10,15 @@ fn is_misfire_component(r: &MonitorResult) -> bool {
     r.component_id >= 0xA1 && r.component_id <= 0xAD
 }
 
+/// The value and its unit; a bare ratio has none and gets no space either.
+fn with_unit(value: f64, unit: &str) -> Phrase {
+    if unit.is_empty() {
+        number(value, 3)
+    } else {
+        format("{} {}", "{} {}", &[number(value, 3), same(unit)])
+    }
+}
+
 /// Value and limits are all zero bytes. On a scale that starts below zero
 /// (temperatures at -40 °C) those are its lowest number.
 fn not_run_yet(r: &MonitorResult) -> bool {
@@ -70,12 +79,11 @@ pub(super) fn check_mode06(c: &mut Ctx) {
         let id = format!("mode06:{:02X}:{:02X}", r.component_id, r.test_id);
         let name = tested_part(r);
         let measured = format(
-            "{}: gemessen {} {}, erlaubt {} bis {}.",
-            "{}: measured {} {}, allowed {} to {}.",
+            "{}: gemessen {}, erlaubt {} bis {}.",
+            "{}: measured {}, allowed {} to {}.",
             &[
                 test_name(r),
-                number(r.value, 3),
-                same(&r.unit),
+                with_unit(r.value, &r.unit),
                 if r.has_minimum {
                     number(r.minimum, 3)
                 } else {

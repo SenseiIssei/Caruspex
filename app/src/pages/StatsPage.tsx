@@ -12,7 +12,7 @@ import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { leftToRight, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
-import { ReadingTime } from "../lib/readingTime";
+import { MeasuredTime, ReadingTime } from "../lib/readingTime";
 import { distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import { useEngineSetup } from "../state/tripSetup";
@@ -52,7 +52,7 @@ export default function StatsPage() {
   const active = usePageActive();
   useUnits();
   const series = useRef(new Map<number, Series>());
-  const clockStart = useRef<number | null>(null);
+  const measured = useRef(new MeasuredTime()).current;
   const readingTime = useRef(new ReadingTime()).current;
   // Fuel and distance, worked out by the trip computer of the backend. Null
   // until the first reading and after a reset, which outdates older answers.
@@ -64,7 +64,7 @@ export default function StatsPage() {
 
   const reset = () => {
     series.current.clear();
-    clockStart.current = null;
+    measured.reset();
     period.current++;
     void call("stats_reset");
     setTotals(null);
@@ -89,7 +89,7 @@ export default function StatsPage() {
 
   function addReading(row: LiveRow, takenAt: number): void {
     if (row.text) return; // status values cannot be averaged
-    if (clockStart.current === null) clockStart.current = takenAt;
+    measured.add(takenAt);
 
     let s = series.current.get(row.pid);
     if (!s) {
@@ -138,7 +138,6 @@ export default function StatsPage() {
   }, [active]);
 
   const list = [...series.current.values()];
-  const elapsed = clockStart.current === null ? 0 : performance.now() - clockStart.current;
   const distanceKm = totals?.distanceKm ?? 0;
   let samples = 0;
   for (const s of list) samples += s.count;
@@ -146,7 +145,7 @@ export default function StatsPage() {
   const speed = series.current.get(0x0d);
   const empty = list.length === 0;
   const cards: [IconName, string, string][] = [
-    ["clock", tr("Messdauer"), empty ? "--" : formatDuration(elapsed)],
+    ["clock", tr("Messdauer"), empty ? "--" : formatDuration(measured.ms)],
     ["activity", tr("Messpunkte"), empty ? "--" : String(samples)],
     ["gauge", tr("Höchste Drehzahl"), rpm ? localeNumber(rpm.maximum) : "--"],
     ["zap", tr("Höchste Geschwindigkeit"), speed ? quantity(speed.maximum, "km/h") : "--"],
@@ -174,7 +173,6 @@ export default function StatsPage() {
     }
   };
 
-  const choose = (pid: number) => setSelected(selected === pid ? null : pid);
   const chosen = selected !== null ? series.current.get(selected) : undefined;
   const fmt = (v: number) => localeNumber(chosen ? toShown(v, chosen.unit, chosen.name) : v, 2);
 
@@ -227,15 +225,7 @@ export default function StatsPage() {
                   <tr
                     key={s.pid}
                     className={cx("fade-in", "stats-row", selected === s.pid && "selected")}
-                    onClick={() => choose(s.pid)}
-                    tabIndex={0}
-                    aria-selected={selected === s.pid}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        choose(s.pid);
-                      }
-                    }}
+                    onClick={() => setSelected(selected === s.pid ? null : s.pid)}
                   >
                     <td>{s.name}</td>
                     <td className="stats-trend">
