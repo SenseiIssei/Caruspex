@@ -191,6 +191,8 @@ ignored. In the browser preview `?receiver` shows the window with sending, `?cra
 (`tools/report-receiver`, on the branch `problem-receiver`). It keeps at most 300 reports and 20 files, for at most 30 days,
 and answers "later" beyond that. It writes no IP address down.
 
+Official builds send only to this address, and a test in `send.rs` holds it; a fork that changes it is a different program.
+
 ### Fetching what came in
 
 The receiver can pass reports on as mails, but it does not at the moment: its configuration has no line `mail_server`. So

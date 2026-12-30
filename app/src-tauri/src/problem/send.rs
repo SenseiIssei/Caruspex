@@ -32,9 +32,12 @@ pub(crate) enum Outcome {
 
 /// The address of the receiver, None if there is none.
 pub(crate) fn receiver() -> Option<String> {
-    std::env::var(TEST_URL_ENV)
-        .ok()
-        .filter(|url| on_this_computer(url))
+    receiver_or(std::env::var(TEST_URL_ENV).ok())
+}
+
+/// The test receiver if it is on this computer, else the fixed address.
+fn receiver_or(test: Option<String>) -> Option<String> {
+    test.filter(|url| on_this_computer(url))
         .or_else(|| (!RECEIVER.is_empty()).then(|| RECEIVER.to_string()))
 }
 
@@ -187,7 +190,11 @@ mod tests {
         if RECEIVER.is_empty() {
             return;
         }
-        assert!(RECEIVER.starts_with("https://"));
+        assert_eq!(
+            RECEIVER, "https://report.senseiissei.dev/caruspex",
+            "reports go to the project's own server and nowhere else: whoever changes the \
+             address changes who gets the data of the users, see docs/problem-reports.md"
+        );
         let read = |path: &str| {
             std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
         };
@@ -310,15 +317,22 @@ mod tests {
 
     #[test]
     fn a_test_receiver_is_on_this_computer() {
-        assert!(on_this_computer("http://127.0.0.1:8099/report"));
+        let here = "http://127.0.0.1:8099/report";
+        assert!(on_this_computer(here));
+        assert_eq!(receiver_or(Some(here.into())).as_deref(), Some(here));
+        let fixed = receiver_or(None);
         for other in [
-            "http://127.0.0.1.example.com/",
-            "http://127.0.0.1:80@example.com/",
+            "http://127.0.0.1.evil.example/",
+            "http://127.0.0.1:80@evil.example/",
+            "http://127.0.0.1:80.evil.example/",
+            "http://localhost.evil.example/",
+            "https://127.0.0.1:80@evil.example/",
+            "https://evil.example/",
             "http://192.168.0.10:8099/",
-            "https://example.com/",
             "",
         ] {
             assert!(!on_this_computer(other), "{other}");
+            assert_eq!(receiver_or(Some(other.into())), fixed, "{other}");
         }
     }
 }
