@@ -25,13 +25,13 @@ Vous pouvez supprimer n'importe lequel de ces fichiers à tout moment. Sur le t�
 
 ## Ce qui est envoyé
 
-À chaque installation, y compris après une mise à jour depuis une version plus ancienne, Caruspex demande une fois s'il doit rechercher des mises à jour. Ce n'est qu'après un oui qu'il demande à GitHub s'il existe une version plus récente, au démarrage et toutes les six heures tant qu'il tourne. Rien sur vous ni sur la voiture n'est envoyé avec. Sans un oui, aucune requête n'est envoyée à GitHub. Vous pouvez le modifier à tout moment dans les réglages, sous **Fenêtre et langue**. En dehors de cela, Caruspex ne se connecte pas à internet. La communication avec un adaptateur Wi-Fi, un câble ENET ou une voiture DoIP reste dans votre réseau local.
+À chaque installation, y compris après une mise à jour depuis une version plus ancienne, Caruspex demande une fois s'il doit rechercher des mises à jour. Ce n'est qu'après un oui qu'il demande à GitHub s'il existe une version plus récente, au démarrage et toutes les six heures tant qu'il tourne. Rien sur vous ni sur la voiture n'est envoyé avec. Sans un oui, aucune requête n'est envoyée à GitHub. Vous pouvez le modifier à tout moment dans les réglages, sous **Fenêtre et langue**. En dehors de cela, Caruspex ne se connecte à internet que lorsque vous envoyez un rapport de problème ou le fichier d'un contrôle complet (voir plus bas). La communication avec un adaptateur Wi-Fi, un câble ENET ou une voiture DoIP reste dans votre réseau local.
 
 Seules les versions publiées sur GitHub cherchent des mises à jour ; une copie que vous compilez vous-même ne le fait jamais. Quand Caruspex cherche ou télécharge une mise à jour, GitHub voit, comme pour tout téléchargement, l'adresse IP de l'ordinateur et la version de Caruspex ; Caruspex n'envoie ni ne conserve rien d'autre, et personne d'autre, le projet compris, ne le voit. La déclaration de confidentialité de GitHub s'applique. Les mises à jour ne sont téléchargées que depuis les versions du dépôt Caruspex. Des boutons comme **Signaler sur GitHub** ouvrent seulement votre navigateur ; ce que vous y publiez dépend de vous. Installé depuis F-Droid, Caruspex ne demande rien et ne cherche jamais de mises à jour : c'est F-Droid qui les apporte.
 
 ## iPhone et iPad
 
-Caruspex demande le Bluetooth pour joindre un adaptateur Bluetooth LE et le réseau local pour joindre un adaptateur Wi-Fi. Il ne demande jamais votre position. L'application ne cherche pas de mises à jour et ne se connecte pas à Internet ; les nouvelles versions passent par Apple. Si vous installez une version de test avec TestFlight, Apple transmet au projet les rapports de plantage, les chiffres d'utilisation et les commentaires que vous envoyez. La politique de confidentialité d'Apple s'y applique.
+Caruspex demande le Bluetooth pour joindre un adaptateur Bluetooth LE et le réseau local pour joindre un adaptateur Wi-Fi. Il ne demande jamais votre position. L'application ne cherche pas de mises à jour et ne se connecte à Internet que lorsque vous envoyez un rapport de problème ou le fichier d'un contrôle complet ; les nouvelles versions passent par Apple. Si vous installez une version de test avec TestFlight, Apple transmet au projet les rapports de plantage, les chiffres d'utilisation et les commentaires que vous envoyez. La politique de confidentialité d'Apple s'y applique.
 
 ## Android
 
@@ -41,11 +41,29 @@ Jusqu'à Android 11, le système ne laisse une application trouver des adaptateu
 
 Si quelque chose ne marche pas ou si Caruspex plante, **Signaler un problème** prépare un rapport sur votre ordinateur : version, système, langue, la page ouverte, l'erreur, le type d'adaptateur et s'il est connecté, le nombre de calculateurs et de codes trouvés, le protocole, la marque, le modèle et l'année de la voiture, et les dernières demandes à la voiture avec leurs réponses. Il indique aussi les pages ouvertes, les boutons pressés et ce que faisait le programme, avec les temps, mais jamais ce que vous avez saisi. En sont retirés les sept derniers caractères du VIN, les numéros de série, le numéro de l'antidémarrage, les adresses, le nom de l'adaptateur, vos notes du garage et votre dossier personnel. **Qu'est-ce qui est envoyé ?** montre le texte exact. Vous pouvez le copier, l'enregistrer ou le signaler sur GitHub, où il est public. Sur Android, l'iPhone et le Mac, il indique aussi si Caruspex peut utiliser le Bluetooth. Pour un appareil Bluetooth LE, il contient aussi les numéros techniques de ses services, sans son nom ni son adresse. Vous pouvez aussi l'envoyer par e-mail ; le projet voit alors votre adresse e-mail. Sur GitHub, le nom de votre compte figure à côté.
 
-**Contrôler toute la voiture** lit tout une fois et note chaque requête à l'adaptateur et à la voiture avec sa réponse et son temps, même si le journal est désactivé. Caruspex en fait un fichier : ce journal et un rapport comme ci-dessus, avec les codes défaut. Les mêmes données en sont retirées. La fenêtre montre son contenu, et il ne part nulle part si tu ne l'enregistres et ne l'envoies pas toi-même. Le journal non nettoyé est supprimé dès que le fichier est prêt, et le fichier à la fermeture de la fenêtre. Il ne reste que ce que tu as enregistré.
+**Contrôler toute la voiture** lit tout une fois et note chaque requête à l'adaptateur et à la voiture avec sa réponse et son temps, même si le journal est désactivé. Caruspex en fait un fichier : ce journal et un rapport comme ci-dessus, avec les codes défaut. Les mêmes données en sont retirées. La fenêtre montre son contenu, et il ne part nulle part, sauf si tu appuies sur **Envoyer le fichier** ou si tu l'enregistres et le transmets toi-même. Le journal non nettoyé est supprimé dès que le fichier est prêt, et le fichier à la fermeture de la fenêtre. Sur ton appareil, il ne reste que ce que tu as enregistré.
 
-Caruspex ne peut pas encore envoyer de rapports lui-même, car il n'y a pas encore de serveur pour cela. Dès qu'il y en aura un, la fenêtre proposera aussi **Envoyer anonymement**. Avant cela, cette page indiquera qui exploite le serveur, où il se trouve et combien de temps les rapports sont conservés.
+**Envoyer anonymement** et **Envoyer le fichier** envoient le rapport ou le fichier au serveur du projet, et seulement quand vous appuyez dessus. Le serveur est exploité par le développeur de Caruspex (SenseiIssei, dev@senseiissei.dev) et se trouve chez IONOS SE en Allemagne. Les rapports et les fichiers y restent au plus 30 jours, puis ils sont supprimés. Pour corriger un défaut, une copie peut arriver sur l'ordinateur du projet ; elle aussi est supprimée au plus tard après 180 jours. La transmission est chiffrée. Le serveur voit alors votre adresse IP, la garde quelques minutes en mémoire pour se protéger d'un afflux de requêtes et ne la note nulle part. Si l'envoi ne fonctionne pas sur le moment, un rapport attend au plus 30 jours sur votre appareil et part dès que c'est possible ; d'ici là, vous pouvez le supprimer dans les réglages, sous **Mes rapports**. Un fichier n'attend pas. Votre adresse e-mail ne figure dans le rapport que si vous la saisissez vous-même parce que vous voulez une réponse ; le rapport n'est alors plus anonyme.
 
-Après une réparation, Caruspex demande ce que c'était. La réponse reste sur votre appareil. Si vous appuyez sur **Partager**, la fenêtre montre le texte avant tout envoi : le code défaut, le type de voiture, la pièce et la phrase que vous avez écrite. Le partage ouvre GitHub dans votre navigateur ou un e-mail ; rien n'est envoyé tout seul.
+Après une réparation, Caruspex demande ce que c'était. La réponse reste sur votre appareil. Si vous appuyez sur **Partager**, la fenêtre montre le texte avant tout envoi : le code défaut, le type de voiture, la pièce et la phrase que vous avez écrite. Vous pouvez l'envoyer anonymement au serveur indiqué ci-dessus, ou ouvrir GitHub dans votre navigateur ou un e-mail ; rien n'est envoyé tout seul.
+
+## Responsable et vos droits
+
+Le responsable des données qui arrivent au projet est :
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex est un projet de loisir d'un particulier, pas une entreprise.
+
+**Base juridique :** Je traite les rapports et les fichiers avec votre consentement (art. 6, par. 1, point a du RGPD), que vous donnez en appuyant sur le bouton. Le fait que le serveur garde brièvement l'adresse IP en mémoire repose sur l'intérêt légitime de le protéger d'un afflux de requêtes (art. 6, par. 1, point f du RGPD). Vous n'êtes pas obligé d'envoyer quoi que ce soit ; Caruspex fonctionne aussi sans cela.
+
+**Vos droits :** Vous pouvez demander l'accès à vos données, les faire rectifier, effacer ou en faire limiter le traitement, les recevoir dans un format courant et vous opposer au traitement. Vous pouvez retirer votre consentement à tout moment pour l'avenir. Pour cela, écrivez à l'adresse ci-dessus et indiquez le numéro de votre rapport. Sans ce numéro, un rapport anonyme ne peut être rattaché à personne.
+
+**Réclamation :** Vous pouvez introduire une réclamation auprès d'une autorité de protection des données, par exemple celle de votre lieu de résidence.
 
 ## Programmes d'IA (serveur MCP)
 

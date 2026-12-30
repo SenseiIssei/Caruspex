@@ -1,4 +1,4 @@
-<!-- en: e40ae2ac -->
+<!-- en: c2b7611d -->
 # Comunicando um problema
 
 ## O jeito fácil
@@ -10,8 +10,9 @@ Aperte **Comunicar um problema** na barra de título ou nas configurações. O C
 |---|---|
 | **Relatar no GitHub** | o relatório é público, com o nome da sua conta |
 | **Enviar por e-mail** | só eu o recebo, com o seu endereço de e-mail |
+| **Enviar de forma anónima** | só eu o recebo, sem o seu nome; o servidor vê o seu endereço IP e não o guarda |
 
-Você também pode copiá-lo ou salvá-lo. O Caruspex ainda não consegue enviar um relatório de forma anônima, porque não há um servidor para isso. Um relatório longo vai compactado, como uma única palavra longa no final. Se mesmo assim for longo demais, o Caruspex o copia e diz onde colá-lo.
+Você também pode copiá-lo ou salvá-lo. Se o servidor não estiver acessível, o relatório espera no seu aparelho e sai mais tarde. Um relatório longo vai compactado, como uma única palavra longa no final. Se mesmo assim for longo demais, o Caruspex o copia e diz onde colá-lo.
 
 | No relatório | Nunca no relatório |
 |---|---|
@@ -26,7 +27,7 @@ Você também pode copiá-lo ou salvá-lo. O Caruspex ainda não consegue enviar
 
 Carrega em **Verificar o carro todo**. O botão está junto ao erro quando a ligação falha, na página inicial quando não foram encontradas centralinas, na janela para comunicar um problema e nas definições. Liga a ignição, fica parado e espera alguns minutos. O Caruspex só lê: o adaptador, o carro, cada valor uma vez, as avarias e cada centralina.
 
-No fim há **um ficheiro** com tudo o que o adaptador e o carro disseram, com tempos. Podes ver tudo antes; o que nunca está num relatório também não está lá. **Guardar e abrir o e-mail** guarda o ficheiro, mostra-o na pasta e abre um e-mail para mim: arrasta o ficheiro para lá. Não o publiques no GitHub, onde todos o podem ler.
+No fim há **um ficheiro** com tudo o que o adaptador e o carro disseram, com tempos. Podes ver tudo antes; o que nunca está num relatório também não está lá. **Enviar o ficheiro** envia-o para o meu servidor e mostra um número que podes indicar no GitHub. Se não funcionar: **Guardar e abrir o e-mail** guarda o ficheiro, mostra-o na pasta e abre um e-mail para mim: arrasta o ficheiro para lá. Não o publiques no GitHub, onde todos o podem ler.
 
 ## Qual caminho
 

@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 6c9c4500 -->
 # FAQ
 
 ### Caruspex est-il payant ?
@@ -31,7 +31,7 @@ Elle est en cours de test et pas encore sur l'App Store. Voir [Téléphones et t
 
 ### Faut-il internet ?
 
-Non. Les textes des défauts, le catalogue et les rappels sont intégrés. Seule la recherche de mises à jour utilise internet, et seulement après votre accord.
+Non. Les textes des défauts, le catalogue et les rappels sont intégrés. Seule la recherche de mises à jour utilise internet, et seulement après votre accord. Un rapport de problème ne part que lorsque vous l'envoyez.
 
 ### Caruspex envoie-t-il mes données quelque part ?
 

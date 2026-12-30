@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 6c9c4500 -->
 # Preguntas frecuentes
 
 ### ¿Caruspex cuesta algo?
@@ -32,7 +32,7 @@ Está en pruebas y todavía no está en la App Store. Consulta [Móviles y table
 
 ### ¿Necesito internet?
 
-No. Los textos de averías, el catálogo y las llamadas a revisión van incorporados. Solo la búsqueda de actualizaciones usa internet, y solo después de que digas que sí.
+No. Los textos de averías, el catálogo y las llamadas a revisión van incorporados. Solo la búsqueda de actualizaciones usa internet, y solo después de que digas que sí. Un informe de problema solo sale cuando lo envías tú.
 
 ### ¿Caruspex envía mis datos a algún sitio?
 

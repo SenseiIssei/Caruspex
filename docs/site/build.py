@@ -382,7 +382,10 @@ class Page:
             if paragraph:
                 if not nested and not self.first_paragraph:
                     self.first_paragraph = plain(" ".join(s.strip() for s in paragraph))
-                out.append("<p>" + self.inline(" ".join(s.strip() for s in paragraph)) + "</p>")
+                parts = [self.inline(s.strip()) for s in " ".join(s.strip() for s in paragraph).split("<br>")]
+                # The lines of an address: each keeps its own direction, so that a
+                # postcode stays in front of the town on the Arabic page too.
+                out.append("<p>" + (parts[0] if len(parts) == 1 else "<br>".join(f"<bdi>{s}</bdi>" for s in parts)) + "</p>")
                 paragraph.clear()
 
         while i < len(lines):

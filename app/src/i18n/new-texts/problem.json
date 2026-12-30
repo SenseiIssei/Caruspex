@@ -601,78 +601,6 @@
  },
  {
   "context": "caruspex::Problem",
-  "de": "Probleme künftig von selbst anonym melden",
-  "en": "Report problems anonymously by itself from now on",
-  "tr": {
-   "es": "Informar en adelante de los problemas de forma anónima y automática",
-   "fr": "Signaler désormais les problèmes automatiquement et anonymement",
-   "pt": "Comunicar daqui em diante os problemas de forma automática e anónima",
-   "it": "D'ora in poi segnala i problemi da solo in forma anonima",
-   "nl": "Problemen voortaan vanzelf anoniem melden",
-   "pl": "Odtąd zgłaszaj problemy samodzielnie i anonimowo",
-   "cs": "Problémy odteď hlásit samo a anonymně",
-   "ru": "Впредь сообщать о проблемах автоматически и анонимно",
-   "uk": "Надалі повідомляти про проблеми автоматично й анонімно",
-   "tr": "Sorunları bundan sonra kendiliğinden anonim bildir",
-   "ar": "الإبلاغ عن المشكلات تلقائيًا ودون ذكر الهوية من الآن فصاعدًا",
-   "zh": "以后自动匿名报告问题",
-   "ja": "今後は問題を自動的に匿名で報告する",
-   "ko": "앞으로 문제를 자동으로 익명 신고",
-   "hi": "आगे से समस्याएँ अपने आप बिना नाम के बताएँ",
-   "id": "Mulai sekarang laporkan masalah secara otomatis dan anonim",
-   "he": "דווח על בעיות באופן אנונימי מעצמו מעתה ואילך"
-  }
- },
- {
-  "context": "caruspex::Problem",
-  "de": "Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. In den Einstellungen lässt sich das jederzeit abschalten.",
-  "en": "If something does not work, the report goes out without asking. You can switch that off in the settings at any time.",
-  "tr": {
-   "es": "Si algo no funciona, el informe se envía sin preguntar. Puedes desactivarlo en los ajustes en cualquier momento.",
-   "fr": "Si quelque chose ne marche pas, le rapport part sans demander. Vous pouvez désactiver cela à tout moment dans les réglages.",
-   "pt": "Se algo não funcionar, o relatório segue sem perguntar. Podes desligar isso a qualquer momento nas definições.",
-   "it": "Se qualcosa non funziona, il rapporto parte senza chiedere. Puoi disattivarlo in qualsiasi momento nelle impostazioni.",
-   "nl": "Lukt er iets niet, dan gaat het rapport zonder vragen weg. In de instellingen kun je dat altijd uitzetten.",
-   "pl": "Gdy coś nie działa, raport wychodzi bez pytania. W ustawieniach można to w każdej chwili wyłączyć.",
-   "cs": "Když něco nefunguje, zpráva odejde bez ptaní. V nastavení to lze kdykoli vypnout.",
-   "ru": "Если что-то не работает, отчёт уходит без вопроса. Это можно в любой момент отключить в настройках.",
-   "uk": "Якщо щось не працює, звіт надсилається без запитання. Це можна будь-коли вимкнути в налаштуваннях.",
-   "tr": "Bir şey çalışmazsa rapor sorulmadan gönderilir. Bunu ayarlardan istediğin zaman kapatabilirsin.",
-   "ar": "إذا تعذّر شيء، يُرسل التقرير دون سؤال. يمكنك إيقاف ذلك في الإعدادات في أي وقت.",
-   "zh": "如果出了问题，报告会直接发送，不再询问。你可以随时在设置中关闭。",
-   "ja": "何かがうまくいかないとき、確認なしでレポートを送ります。設定でいつでもオフにできます。",
-   "ko": "문제가 생기면 묻지 않고 보고서를 보냅니다. 설정에서 언제든지 끌 수 있습니다.",
-   "hi": "कुछ काम न करे तो रिपोर्ट बिना पूछे चली जाती है। इसे सेटिंग में कभी भी बंद किया जा सकता है।",
-   "id": "Jika ada yang gagal, laporan dikirim tanpa bertanya. Ini bisa dimatikan kapan saja di pengaturan.",
-   "he": "אם משהו לא עובד, הדוח יוצא בלי לשאול. אתה יכול לכבות את זה בהגדרות בכל עת."
-  }
- },
- {
-  "context": "caruspex::Problem",
-  "de": "Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. Hier lässt sich das jederzeit abschalten.",
-  "en": "If something does not work, the report goes out without asking. You can switch that off here at any time.",
-  "tr": {
-   "es": "Si algo no funciona, el informe se envía sin preguntar. Puedes desactivarlo aquí en cualquier momento.",
-   "fr": "Si quelque chose ne marche pas, le rapport part sans demander. Vous pouvez désactiver cela ici à tout moment.",
-   "pt": "Se algo não funcionar, o relatório segue sem perguntar. Podes desligar isso aqui a qualquer momento.",
-   "it": "Se qualcosa non funziona, il rapporto parte senza chiedere. Puoi disattivarlo qui in qualsiasi momento.",
-   "nl": "Lukt er iets niet, dan gaat het rapport zonder vragen weg. Hier kun je dat altijd uitzetten.",
-   "pl": "Gdy coś nie działa, raport wychodzi bez pytania. Tutaj można to w każdej chwili wyłączyć.",
-   "cs": "Když něco nefunguje, zpráva odejde bez ptaní. Tady to lze kdykoli vypnout.",
-   "ru": "Если что-то не работает, отчёт уходит без вопроса. Здесь это можно в любой момент отключить.",
-   "uk": "Якщо щось не працює, звіт надсилається без запитання. Тут це можна будь-коли вимкнути.",
-   "tr": "Bir şey çalışmazsa rapor sorulmadan gönderilir. Bunu buradan istediğin zaman kapatabilirsin.",
-   "ar": "إذا تعذّر شيء، يُرسل التقرير دون سؤال. يمكنك إيقاف ذلك هنا في أي وقت.",
-   "zh": "如果出了问题，报告会直接发送，不再询问。你可以随时在这里关闭。",
-   "ja": "何かがうまくいかないとき、確認なしでレポートを送ります。ここでいつでもオフにできます。",
-   "ko": "문제가 생기면 묻지 않고 보고서를 보냅니다. 여기에서 언제든지 끌 수 있습니다.",
-   "hi": "कुछ काम न करे तो रिपोर्ट बिना पूछे चली जाती है। इसे यहाँ कभी भी बंद किया जा सकता है।",
-   "id": "Jika ada yang gagal, laporan dikirim tanpa bertanya. Ini bisa dimatikan kapan saja di sini.",
-   "he": "אם משהו לא עובד, הדוח יוצא בלי לשאול. אתה יכול לכבות את זה כאן בכל עת."
-  }
- },
- {
-  "context": "caruspex::Problem",
   "de": "Klappt etwas nicht? Ein Klick genügt, der Bericht ist schon fertig.",
   "en": "Something does not work? One click is enough, the report is ready.",
   "tr": {
@@ -693,54 +621,6 @@
    "hi": "कुछ काम नहीं कर रहा? एक क्लिक काफ़ी है, रिपोर्ट तैयार है।",
    "id": "Ada yang tidak berfungsi? Cukup satu klik, laporannya sudah siap.",
    "he": "משהו לא עובד? לחיצה אחת מספיקה, הדוח מוכן."
-  }
- },
- {
-  "context": "caruspex::Problem",
-  "de": "Einschalten",
-  "en": "Switch on",
-  "tr": {
-   "es": "Activar",
-   "fr": "Activer",
-   "pt": "Ativar",
-   "it": "Attiva",
-   "nl": "Aanzetten",
-   "pl": "Włącz",
-   "cs": "Zapnout",
-   "ru": "Включить",
-   "uk": "Увімкнути",
-   "tr": "Aç",
-   "ar": "تشغيل",
-   "zh": "开启",
-   "ja": "オンにする",
-   "ko": "켜기",
-   "hi": "चालू करें",
-   "id": "Aktifkan",
-   "he": "הפעל"
-  }
- },
- {
-  "context": "caruspex::Problem",
-  "de": "Nein",
-  "en": "No",
-  "tr": {
-   "es": "No",
-   "fr": "Non",
-   "pt": "Não",
-   "it": "No",
-   "nl": "Nee",
-   "pl": "Nie",
-   "cs": "Ne",
-   "ru": "Нет",
-   "uk": "Ні",
-   "tr": "Hayır",
-   "ar": "لا",
-   "zh": "否",
-   "ja": "いいえ",
-   "ko": "아니요",
-   "hi": "नहीं",
-   "id": "Tidak",
-   "he": "לא"
   }
  },
  {

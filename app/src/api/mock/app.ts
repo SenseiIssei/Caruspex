@@ -99,6 +99,8 @@ function printHtml(html: string): void {
   }, 250);
 }
 
+const failedSending = () => (["waiting", "busy", "refused"] as const).find((state) => state === new URLSearchParams(location.search).get("receiver"));
+
 const sentReports: ProblemReports["sent"] = [];
 
 const calCurves = new Map<string, Map<string, CalibrationCurveConfig>>();
@@ -154,7 +156,8 @@ export const appHandlers: PartialHandlers = {
   },
   // A web page cannot open the settings of the system.
   open_system_settings: () => undefined,
-  // ?receiver in the address: with somebody to send to.
+  // ?receiver in the address: with somebody to send to. ?receiver=waiting
+  // (no internet), =busy or =refused shows what happens when it fails.
   problem_draft: ({ input }) => {
     const { vin: _vin, failed: _failed, details, ...rest } = input;
     const known = Object.entries(rest).filter(([, value]) => value !== "" && value !== 0);
@@ -176,6 +179,8 @@ export const appHandlers: PartialHandlers = {
   log_to_copy: ({ text }) => text,
   problem_send: async () => {
     await new Promise((r) => setTimeout(r, 600));
+    const failed = failedSending();
+    if (failed) return { state: failed, number: "" };
     sentReports.unshift({ number: "K7M4-2QX9", when: Math.floor(Date.now() / 1000), title: "The adapter does not answer." });
     return { state: "sent" as const, number: "K7M4-2QX9" };
   },
@@ -215,6 +220,8 @@ export const appHandlers: PartialHandlers = {
   check_save: () => "caruspex-check-2026-12-30.zip",
   check_send: async () => {
     await new Promise((r) => setTimeout(r, 600));
+    const failed = failedSending();
+    if (failed) return { state: failed, number: "" };
     return { state: "sent" as const, number: "K7M4-2QX9" };
   },
   check_forget: () => undefined,

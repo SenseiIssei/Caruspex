@@ -25,13 +25,13 @@ Kamu bisa menghapus file-file ini kapan saja. Di ponsel, cadangan sistem (Google
 
 ## Yang dikirim
 
-Pada setiap pemasangan, termasuk setelah memperbarui dari versi lama, Caruspex bertanya satu kali apakah perlu mencari pembaruan. Hanya setelah dijawab ya, Caruspex bertanya ke GitHub apakah ada versi yang lebih baru, saat mulai dan setiap enam jam selama berjalan. Tidak ada apa pun tentang kamu atau mobilmu yang ikut terkirim. Tanpa jawaban ya, tidak ada permintaan yang dikirim ke GitHub. Ini bisa kamu ubah kapan saja di pengaturan, di bagian **Jendela dan bahasa**. Selain itu Caruspex tidak terhubung ke internet. Komunikasi dengan adaptor Wi-Fi, kabel ENET, atau mobil DoIP tetap berada di jaringan lokalmu.
+Pada setiap pemasangan, termasuk setelah memperbarui dari versi lama, Caruspex bertanya satu kali apakah perlu mencari pembaruan. Hanya setelah dijawab ya, Caruspex bertanya ke GitHub apakah ada versi yang lebih baru, saat mulai dan setiap enam jam selama berjalan. Tidak ada apa pun tentang kamu atau mobilmu yang ikut terkirim. Tanpa jawaban ya, tidak ada permintaan yang dikirim ke GitHub. Ini bisa kamu ubah kapan saja di pengaturan, di bagian **Jendela dan bahasa**. Selain itu Caruspex hanya terhubung ke internet saat kamu mengirim laporan masalah atau berkas pemeriksaan lengkap (lihat di bawah). Komunikasi dengan adaptor Wi-Fi, kabel ENET, atau mobil DoIP tetap berada di jaringan lokalmu.
 
 Hanya build rilis yang diterbitkan di GitHub yang mencari pembaruan; salinan yang Anda bangun sendiri tidak pernah melakukannya. Saat Caruspex mencari atau mengunduh pembaruan, GitHub melihat, seperti pada setiap unduhan, alamat IP komputer dan versi Caruspex; Caruspex sendiri tidak mengirim atau menyimpan hal lain, dan tidak ada pihak lain, termasuk proyek ini, yang melihatnya. Untuk itu berlaku pernyataan privasi GitHub. Pembaruan hanya diunduh dari rilis repositori Caruspex. Tombol seperti **Laporkan di GitHub** hanya membuka peramban Anda; apa yang Anda kirim di sana adalah keputusan Anda. Jika dipasang dari F-Droid, Caruspex tidak bertanya dan tidak pernah mencari pembaruan: F-Droid yang membawanya.
 
 ## iPhone dan iPad
 
-Caruspex meminta izin Bluetooth untuk menjangkau adaptor Bluetooth LE dan izin jaringan lokal untuk menjangkau adaptor Wi-Fi. Caruspex tidak pernah meminta lokasi Anda. Aplikasi tidak mencari pembaruan dan tidak terhubung ke internet; versi baru datang melalui Apple. Jika Anda memasang versi uji lewat TestFlight, Apple meneruskan laporan crash, data penggunaan, dan masukan yang Anda kirim kepada proyek. Untuk itu berlaku kebijakan privasi Apple.
+Caruspex meminta izin Bluetooth untuk menjangkau adaptor Bluetooth LE dan izin jaringan lokal untuk menjangkau adaptor Wi-Fi. Caruspex tidak pernah meminta lokasi Anda. Aplikasi tidak mencari pembaruan dan hanya terhubung ke internet saat Anda mengirim laporan masalah atau berkas pemeriksaan lengkap; versi baru datang melalui Apple. Jika Anda memasang versi uji lewat TestFlight, Apple meneruskan laporan crash, data penggunaan, dan masukan yang Anda kirim kepada proyek. Untuk itu berlaku kebijakan privasi Apple.
 
 ## Android
 
@@ -41,11 +41,29 @@ Hingga Android 11, sistem hanya membiarkan aplikasi menemukan adaptor Bluetooth 
 
 Kalau ada yang tidak berfungsi atau Caruspex crash, **Laporkan masalah** membuat laporan di komputermu: versi, sistem, bahasa, halaman yang terbuka, kesalahan, jenis adaptor dan apakah terhubung, berapa unit kontrol dan kode yang ditemukan, protokol, merek, model, dan tahun mobil, serta permintaan terakhir ke mobil beserta jawabannya. Laporan juga menyebutkan, dengan waktunya, halaman yang kamu buka, tombol yang kamu tekan, dan apa yang sedang dikerjakan program, tetapi tidak pernah apa yang kamu ketik. Tujuh karakter terakhir VIN, nomor seri, nomor imobiliser, alamat, nama adaptor, catatan garasimu, dan folder rumahmu dibuang. **Apa yang dikirim?** menunjukkan persis teks itu. Kamu bisa menyalinnya, menyimpannya, atau melaporkannya di GitHub, tempat laporan itu bersifat publik. Di Android, iPhone, dan Mac, laporan juga menyebutkan apakah Caruspex boleh memakai Bluetooth. Untuk perangkat Bluetooth LE, laporan juga memuat nomor teknis layanannya, tanpa nama dan alamatnya. Kamu juga bisa mengirimnya lewat email; proyek lalu melihat alamat emailmu. Di GitHub, nama akunmu terlihat di samping laporan.
 
-**Periksa seluruh mobil** membaca semuanya satu kali dan mencatat setiap permintaan ke adaptor dan mobil dengan jawaban dan waktunya, juga saat log dimatikan. Dari situ Caruspex membuat satu berkas: log ini dan laporan seperti di atas, dengan kode kesalahan. Data yang sama dihapus darinya. Jendela menampilkan isinya, dan berkas tidak pergi ke mana pun kecuali kamu sendiri menyimpan dan mengirimnya. Log yang belum dibersihkan dihapus begitu berkas selesai, dan berkasnya saat jendela ditutup. Hanya yang kamu simpan yang tetap ada.
+**Periksa seluruh mobil** membaca semuanya satu kali dan mencatat setiap permintaan ke adaptor dan mobil dengan jawaban dan waktunya, juga saat log dimatikan. Dari situ Caruspex membuat satu berkas: log ini dan laporan seperti di atas, dengan kode kesalahan. Data yang sama dihapus darinya. Jendela menampilkan isinya, dan berkas tidak pergi ke mana pun kecuali kamu menekan **Kirim berkas** atau menyimpannya dan meneruskannya sendiri. Log yang belum dibersihkan dihapus begitu berkas selesai, dan berkasnya saat jendela ditutup. Di perangkatmu hanya yang kamu simpan yang tetap ada.
 
-Caruspex belum bisa mengirim laporan sendiri, karena servernya belum ada. Setelah ada, jendela itu juga menampilkan **Kirim secara anonim**. Sebelum itu, halaman ini akan menyebutkan siapa yang mengelola server, di mana letaknya, dan berapa lama laporan disimpan.
+**Kirim secara anonim** dan **Kirim berkas** mengirim laporan atau berkas ke server proyek, dan hanya saat kamu menekannya. Server dikelola oleh pengembang Caruspex (SenseiIssei, dev@senseiissei.dev) dan berada di IONOS SE di Jerman. Laporan dan berkas disimpan di sana paling lama 30 hari, lalu dihapus. Untuk memperbaiki kesalahan, salinannya bisa dipindahkan ke komputer proyek; salinan itu juga dihapus paling lambat setelah 180 hari. Pengirimannya terenkripsi. Saat itu server melihat alamat IP-mu, menyimpannya beberapa menit di memori sebagai perlindungan dari banjir permintaan, dan tidak mencatatnya di mana pun. Jika pengiriman sedang tidak berhasil, laporan menunggu di perangkatmu paling lama 30 hari dan terkirim begitu bisa; sampai saat itu kamu bisa menghapusnya di pengaturan, di bagian **Laporan saya**. Berkas tidak menunggu. Alamat emailmu hanya ada di laporan jika kamu sendiri mengisinya karena ingin jawaban; laporan itu lalu tidak lagi anonim.
 
-Setelah perbaikan, Caruspex bertanya apa penyebabnya. Jawabannya tetap di perangkatmu. Jika kamu menekan **Bagikan**, jendela menampilkan teksnya sebelum ada yang dikirim: kode kerusakan, jenis mobil, komponen, dan kalimat yang kamu tulis. Membagikan membuka GitHub di browser atau sebuah email; tidak ada yang terkirim dengan sendirinya.
+Setelah perbaikan, Caruspex bertanya apa penyebabnya. Jawabannya tetap di perangkatmu. Jika kamu menekan **Bagikan**, jendela menampilkan teksnya sebelum ada yang dikirim: kode kerusakan, jenis mobil, komponen, dan kalimat yang kamu tulis. Kamu bisa mengirimnya secara anonim ke server yang disebut di atas, atau membuka GitHub di browser atau sebuah email; tidak ada yang terkirim dengan sendirinya.
+
+## Penanggung jawab dan hakmu
+
+Penanggung jawab atas data yang sampai ke proyek adalah:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex adalah proyek hobi milik perorangan, bukan perusahaan.
+
+**Dasar hukum:** Aku memproses laporan dan berkas dengan persetujuanmu (Pasal 6 ayat 1 huruf a GDPR), yang kamu berikan dengan menekan tombol. Bahwa server menyimpan alamat IP sebentar di memori didasarkan pada kepentingan sah untuk melindunginya dari banjir permintaan (Pasal 6 ayat 1 huruf f GDPR). Kamu tidak harus mengirim apa pun; Caruspex juga berfungsi tanpa itu.
+
+**Hakmu:** Kamu bisa meminta akses ke datamu, meminta agar data itu diperbaiki, dihapus, atau dibatasi pemrosesannya, menerimanya dalam format yang umum, dan menolak pemrosesannya. Kamu bisa menarik persetujuanmu kapan saja untuk selanjutnya. Untuk itu, tulislah ke alamat di atas dan sebutkan nomor laporanmu. Tanpa nomor itu, laporan anonim tidak bisa dikaitkan dengan siapa pun.
+
+**Keluhan:** Kamu bisa mengajukan keluhan kepada otoritas pengawas perlindungan data, misalnya yang ada di tempat tinggalmu.
 
 ## Program AI (server MCP)
 
