@@ -174,8 +174,8 @@ pub(super) fn check_usage(c: &mut Ctx, input: &TruckUsedInput, km: Option<f64>) 
                     "Kilometres fit the engine hours",
                 ),
                 text(
-                    "Im Schnitt %1 km je Betriebsstunde, Stopps und Leerlauf eingerechnet. Fernverkehr liegt meist bei 45 bis 60, Verteilerverkehr bei 25 bis 40, Stadtbusse bei 15 bis 20.",
-                    "On average %1 km per engine hour, stops and idling included. Long haul is mostly 45 to 60, distribution 25 to 40, city buses 15 to 20.",
+                    "Im Schnitt %1 km je Betriebsstunde, Stopps und Leerlauf eingerechnet. Fernverkehr liegt meist bei 45 bis 60 km, Verteilerverkehr bei 25 bis 40 km, Stadtbusse bei 15 bis 20 km.",
+                    "On average %1 km per engine hour, stops and idling included. Long haul is mostly 45 to 60 km, distribution 25 to 40 km, city buses 15 to 20 km.",
                 ),
                 none(),
             )

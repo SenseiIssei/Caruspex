@@ -95,6 +95,8 @@ export interface Commands {
   // Tells the backend which language the interface shows, so core texts
   // (fault descriptions, value names, messages) arrive in it.
   set_language: Cmd<{ code: string }, void>;
+  // And which units it shows, so the sentences of the checks name the same.
+  set_units: Cmd<{ system: "metric" | "us" | "uk" }, void>;
   // Zoom of the whole window (the font size of the settings), 1 is normal.
   set_zoom: Cmd<{ scale: number }, void>;
   // The strips above and below the page on a phone follow the look.

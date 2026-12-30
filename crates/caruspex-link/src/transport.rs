@@ -85,9 +85,10 @@ pub struct IsoTpRequest {
 /// ISO-TP to many control units at the same time.
 pub trait IsoTpBatch {
     /// Sends every request at once and collects the answers as they come,
-    /// with flow control per unit. Per request the complete messages in
-    /// order: "still busy" (7F xx 78) ones first, then the answer; empty if
-    /// the unit said nothing within `timeout_ms` (a busy unit gets more).
+    /// with flow control per unit. Per request the messages in order:
+    /// "still busy" (7F xx 78) ones first, then the answer; empty if the
+    /// unit said nothing within `timeout_ms` (a busy unit gets more). Of a
+    /// long answer that lost a frame only the start comes, up to the gap.
     fn exchange_all(&mut self, requests: &[IsoTpRequest], timeout_ms: u64) -> Vec<Vec<Vec<u8>>>;
 }
 
