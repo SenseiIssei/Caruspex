@@ -90,6 +90,9 @@ impl Worker {
     }
 
     pub(super) fn voltage_tick(&mut self) {
+        if self.kkl_cable_lent() {
+            return;
+        }
         let result = self.elm.send("ATRV", 1000);
         for line in &result.lines {
             let text: String = line.trim().chars().filter(|&c| c != 'V').collect();

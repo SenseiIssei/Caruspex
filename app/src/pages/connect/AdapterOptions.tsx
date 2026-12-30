@@ -284,9 +284,13 @@ export function AdapterOptions({
 
         {mode === "kkl" ? (
           <>
+            <div className="connect-line">
+              <Select className="grow" aria-label={tu("Anschluss")} value={port} options={portOptions} onChange={setPort} />
+              <RefreshButton title={tr("Anschlüsse neu suchen")} onClick={() => void refreshPorts()} />
+            </div>
             <div className="hint">{tu("USB-Kabel ohne ELM327, für ältere VW, Audi, Seat und Skoda.")}</div>
             <div className="hint">
-              {tu("Das KKL-Kabel spricht direkt mit den Steuergeräten. Das geht auf der Seite Steuergeräte über KKL, die mit dem Profimodus kommt; der wird dafür eingeschaltet.")}
+              {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Steuergeräte über KKL.")}
               {cableNote()}
             </div>
           </>

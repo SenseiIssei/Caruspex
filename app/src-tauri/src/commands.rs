@@ -1175,6 +1175,16 @@ pub(crate) fn open_can(
     );
 }
 
+/// Every page over a KKL cable (worker/kkl_obd.rs).
+#[tauri::command]
+pub(crate) fn open_kkl_obd(
+    state: State<'_, AppState>,
+    device: String,
+    remembered: Option<ConnectRoute>,
+) {
+    connect_job(&state, remembered, None, "", Job::OpenKklObd { device });
+}
+
 #[tauri::command]
 pub(crate) fn scan_ble(state: State<'_, AppState>, milliseconds: i32) {
     job(&state, Job::ScanBle { milliseconds });

@@ -403,6 +403,7 @@ fn names_of(job: &Job) -> Vec<String> {
         }
         Job::OpenSerial { device, .. }
         | Job::OpenKkl { device, .. }
+        | Job::OpenKklObd { device }
         | Job::ScanAllEcus { device, .. }
         | Job::ScanBmw { device, .. }
         | Job::ClearBmwUnit { device, .. }

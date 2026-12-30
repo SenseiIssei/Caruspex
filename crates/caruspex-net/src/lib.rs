@@ -4,7 +4,7 @@
 //! raw CAN interfaces.
 //!
 //! Every way to the car in this crate ends in something that answers like an
-//! ELM327 ([`enet::EnetElm`], [`can_bus::CanElm`]), so the rest of Caruspex
+//! ELM327 ([`enet::EnetElm`], [`can_bus::CanElm`], [`kline_elm::KlineElm`]), so the rest of Caruspex
 //! works through it unchanged.
 
 // The FFI modules (SocketCAN, PCAN-Basic and Kvaser CANlib) allow unsafe
@@ -23,6 +23,7 @@ pub mod gvret;
 pub mod j1939_can;
 #[cfg(windows)]
 mod j2534;
+pub mod kline_elm;
 #[cfg(target_os = "linux")]
 mod socketcan;
 mod text;
@@ -47,4 +48,5 @@ pub use enet::{
     discover_doip, discover_doip_at, discover_enet, discover_enet_at, open_enet, open_network_car,
 };
 pub use j1939_can::J1939Can;
+pub use kline_elm::KlineElm;
 pub use tp20::Tp20;

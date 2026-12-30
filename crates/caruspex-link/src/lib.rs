@@ -52,5 +52,5 @@ pub use serial::{PortInfo, Serial, SerialTransport, enumerate_ports};
 pub use tcp::TcpTransport;
 pub use transport::{
     BusFrame, ByteStream, FrameLink, IsoTpBatch, IsoTpRequest, LineParity, LogFn, MessageLink,
-    Transport,
+    ObdSource, Transport,
 };

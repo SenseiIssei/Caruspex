@@ -1,5 +1,5 @@
 // A KKL cable has no ELM327 to search for: the connection page offers it as a
-// choice of its own and leads to the page that talks over it.
+// choice of its own and connects all pages over it.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 
@@ -46,23 +46,25 @@ it("stands next to the other adapters, also for beginners", () => {
   expect(html).not.toContain("Zur KKL-Seite");
 });
 
-it("says what the cable is and offers its page instead of a connection", () => {
+it("says what the cable is and lets one choose its port", () => {
   const html = page("kkl");
-  expect(html).toContain("Zur KKL-Seite");
   expect(html).toContain("USB-Kabel ohne ELM327");
+  expect(html).toContain("Messwerte und Fehler des Motors auf allen Seiten");
+  expect(html).toContain('aria-label="Anschluss"');
+  expect(html).toContain("Verbinden</button>");
   expect(html).not.toContain("SAE J1939");
 });
 
-it("opens the KKL page in pro mode without searching for an ELM327", () => {
+it("connects here, without another page or pro mode", () => {
   let start = () => {};
   function Probe() {
-    const latest = { current: { mode: "kkl", connected: false, connecting: false } as ConnectLatest };
+    const latest = { current: { mode: "kkl", port: "/dev/ttyUSB0", connected: false, connecting: false } as ConnectLatest };
     start = useConnection(latest, (_search, go) => go()).startConnect;
     return null;
   }
   renderToStaticMarkup(<Probe />);
   start();
-  expect(calls).toContain("page:scan");
-  expect(calls.filter((name) => name.startsWith("open_"))).toEqual([]);
-  expect(settingsStore.get().values.proMode).toBe(true);
+  expect(calls.filter((name) => name.startsWith("open_"))).toEqual(["open_kkl_obd"]);
+  expect(calls.filter((name) => name.startsWith("page:"))).toEqual([]);
+  expect(settingsStore.get().values.proMode).toBe(false);
 });

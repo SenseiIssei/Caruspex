@@ -71,6 +71,9 @@ pub struct ConnectFacts {
     pub can_bit_rate: u32,
     /// The attempt was for a truck over SAE J1939.
     pub j1939: bool,
+    /// The cable is a KKL cable: no ELM327 in it, so no baud rate of an
+    /// adapter to set and no adapter that could stay silent.
+    pub kkl: bool,
 }
 
 /// How one point of the checklist stands.
@@ -489,7 +492,17 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     },
                 ));
             }
-            if opened {
+            if f.kkl {
+                items.push(check(
+                    "ignition",
+                    CheckState::Check,
+                    l("Zündung an", "Ignition on"),
+                    l(
+                        "Ohne Zündung antwortet kein Steuergerät. Zündung einschalten, der Motor darf aus sein.",
+                        "Without the ignition no control unit answers. Switch the ignition on, the engine may stay off.",
+                    ),
+                ));
+            } else if opened {
                 let bauds: Vec<String> = f.bauds_tried.iter().map(u32::to_string).collect();
                 items.push(check(
                     "baud",
@@ -508,7 +521,7 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     ),
                 ));
             }
-            if opened || f.port_opened.is_none() {
+            if !f.kkl && (opened || f.port_opened.is_none()) {
                 adapter_and_car(f, &mut items);
             }
         }
@@ -829,6 +842,18 @@ mod tests {
         });
         assert_eq!(ids(&help, CheckState::Problem), ["port"]);
         assert!(help.items[0].text.contains("anderes Programm"));
+    }
+
+    #[test]
+    fn a_kkl_cable_has_no_adapter_to_check() {
+        let help = connect_help(&ConnectFacts {
+            kind: LinkKind::Usb,
+            port_opened: Some(true),
+            kkl: true,
+            ..ConnectFacts::default()
+        });
+        let all: Vec<_> = help.items.iter().map(|i| i.id).collect();
+        assert_eq!(all, ["ignition", "driver", "port"]);
     }
 
     #[test]

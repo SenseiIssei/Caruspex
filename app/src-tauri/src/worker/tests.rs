@@ -31,7 +31,7 @@ impl Collect {
     }
     /// The rows of every `live_values` event.
     pub(super) fn live_rows(events: &[(String, Value)]) -> Vec<Value> {
-        Self::named(events, "live_values")
+        Self::named(events, "values")
             .iter()
             .flat_map(|v| v["rows"].as_array().cloned().unwrap_or_default())
             .collect()
@@ -251,7 +251,7 @@ fn live_loop_reads_values_and_stops() {
     assert!(!worker.live_running());
     let events = sink.take();
     // Whole ticks with all their values, not one event per value.
-    let ticks = Collect::named(&events, "live_values");
+    let ticks = Collect::named(&events, "values");
     assert!((1..=3).contains(&ticks.len()), "{ticks:?}");
     assert!(
         ticks
@@ -278,7 +278,7 @@ fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
             std::thread::sleep(Duration::from_millis(5));
             worker.poll_tick();
         }
-        let sent = Collect::named(&sink.take(), "live_values").len();
+        let sent = Collect::named(&sink.take(), "values").len();
         worker.handle(Job::StopLive);
         (sent, sink.take())
     };
@@ -296,7 +296,7 @@ fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
     assert!(time(0) == time(1) && time(1) < time(2) && time(2) == time(3));
     // The values come before the word that the loop has ended.
     let at = |name: &str| events.iter().position(|(e, _)| e == name).unwrap();
-    assert!(at("live_values") < at("live_state"));
+    assert!(at("values") < at("live_state"));
 
     // An acceleration is timed with every value at once.
     let (sent, _) = ticks(&mut worker, Job::StartTiming(vec![0x0D]));
@@ -2425,7 +2425,7 @@ fn disconnect_on_a_silent_adapter_does_not_wait_for_the_live_round() {
         mute: mute.clone(),
     }));
     handle.send(Job::StartLive(vec![0x0C, 0x0D, 0x05, 0x11, 0x04, 0x0F]));
-    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
     // The adapter falls silent: the live request in flight waits for its
     // four seconds, and the next ones would wait as long.
     mute.store(true, Ordering::SeqCst);
@@ -2449,7 +2449,7 @@ fn disconnect_on_a_silent_adapter_does_not_wait_for_the_live_round() {
     });
     assert!(wait_for(&sink, "connected", 1, Duration::from_secs(10)));
     handle.send(Job::StartLive(vec![0x0C, 0x0D]));
-    assert!(wait_for(&sink, "live_values", 4, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "values", 4, Duration::from_secs(10)));
     assert!(handle.shutdown(Duration::from_secs(5)));
 }
 
@@ -2457,7 +2457,7 @@ fn disconnect_on_a_silent_adapter_does_not_wait_for_the_live_round() {
 fn ending_the_program_during_a_health_check_frees_the_worker() {
     let (handle, sink) = spawned_demo(quick_demo());
     handle.send(Job::HealthCheck(60));
-    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
     let started = Instant::now();
     assert!(handle.shutdown(Duration::from_secs(5)), "the worker ended");
     let took = started.elapsed();
@@ -2648,7 +2648,7 @@ fn a_pulled_cable_is_noticed_at_once_while_values_are_read() {
     let (cable, gone) = pulled_demo();
     let (handle, sink) = spawned_demo(Box::new(cable));
     handle.send(Job::StartLive(vec![0x0C, 0x0D, 0x05, 0x11, 0x04, 0x0F]));
-    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
     gone.store(true, Ordering::SeqCst);
     let started = Instant::now();
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
@@ -2680,7 +2680,7 @@ fn an_adapter_that_fell_silent_is_noticed() {
     });
     assert!(wait_for(&sink, "connected", 1, Duration::from_secs(10)));
     handle.send(Job::StartLive(vec![0x0C, 0x0D]));
-    assert!(wait_for(&sink, "live_values", 2, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "values", 2, Duration::from_secs(10)));
     mute.store(true, Ordering::SeqCst);
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
     assert!(!lost_reason(&sink).is_empty());
@@ -2733,7 +2733,7 @@ fn a_link_lost_in_a_check_gives_no_result() {
     let (cable, gone) = pulled_demo();
     let (handle, sink) = spawned_demo(Box::new(cable));
     handle.send(Job::HealthCheck(60));
-    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
     gone.store(true, Ordering::SeqCst);
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
     assert!(!lost_reason(&sink).is_empty());
@@ -2754,7 +2754,7 @@ fn a_recording_that_ends_with_the_link_is_kept() {
         std::env::temp_dir().join(format!("caruspex-link-lost-{}.jsonl", std::process::id()));
     handle.send(Job::StartRecording(path.to_string_lossy().into_owned()));
     handle.send(Job::StartLive(vec![0x0C]));
-    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
     gone.store(true, Ordering::SeqCst);
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
     let states = Collect::named(&sink.take(), "recording_state");
@@ -4897,4 +4897,113 @@ fn the_worker_finds_the_curves_where_the_calibration_tab_stores_them() {
     assert!(worker.background_service_wanted());
 
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+thread_local! {
+    /// The counters of changing requests of every simulated A2 opened.
+    pub(super) static A2_REQUESTS: std::cell::RefCell<Vec<Arc<std::sync::atomic::AtomicUsize>>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn a2_changes() -> usize {
+    A2_REQUESTS.with(|all| all.borrow().iter().map(|n| n.load(Ordering::SeqCst)).sum())
+}
+
+fn a2_worker() -> (Worker, Arc<Collect>) {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenKklObd {
+        device: "sim:a2".into(),
+    });
+    (worker, sink)
+}
+
+#[test]
+fn a_kkl_cable_is_a_connection_for_all_pages() {
+    let (mut worker, sink) = a2_worker();
+    let events = sink.take();
+    let connected = Collect::named(&events, "connected");
+    assert_eq!(connected.len(), 1, "{events:?}");
+    assert_eq!(connected[0]["protocol"], "KKL / KWP1281");
+    assert_eq!(connected[0]["route"]["kind"], "kkl");
+    assert_eq!(connected[0]["route"]["device"], "sim:a2");
+    let faults = Collect::named(&events, "faults");
+    assert_eq!(faults[0]["rows"][0]["code"], "P0300");
+    let pids = Collect::named(&events, "supported_pids");
+    assert_eq!(pids[0]["pids"], json!([0x05, 0x0C, 0x10]));
+    assert!(worker.kkl_obd_timer.active);
+
+    worker.handle(Job::StartLive(vec![0x05, 0x0C]));
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    let rows = Collect::named(&events, "live_values");
+    let rows = rows.last().expect("live values")["rows"]
+        .as_array()
+        .unwrap()
+        .clone();
+    let value = |pid: i32| rows.iter().find(|r| r["pid"] == pid).unwrap()["value"].as_f64();
+    assert_eq!(value(0x0C), Some(800.0));
+    assert_eq!(value(0x05), Some(90.0));
+
+    // Clearing over this connection is refused before it reaches the car.
+    worker.handle(Job::ClearFaults);
+    assert_eq!(a2_changes(), 0);
+
+    worker.handle(Job::Close);
+    assert!(worker.kkl_obd.is_none());
+    assert!(!worker.kkl_obd_timer.active);
+}
+
+#[test]
+fn a_kkl_page_borrows_the_cable_of_the_connection() {
+    let (mut worker, sink) = a2_worker();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.handle(Job::OpenKkl {
+        device: "sim:a2".into(),
+        ecu_address: 0x03,
+    });
+    let events = sink.take();
+    let kkl = Collect::named(&events, "kkl_connected");
+    assert_eq!(kkl.last().unwrap()["connected"], true, "{events:?}");
+    assert!(worker.kkl_cable_lent());
+    // Meanwhile the measurement waits and the connection stays.
+    for _ in 0..5 {
+        worker.poll_tick();
+        worker.send_waiting();
+    }
+    let events = sink.take();
+    assert!(Collect::named(&events, "live_values").is_empty());
+    assert!(Collect::named(&events, "closed").is_empty());
+
+    worker.handle(Job::CloseKkl);
+    assert!(!worker.kkl_cable_lent());
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    assert!(!Collect::named(&events, "live_values").is_empty());
+
+    worker.handle(Job::ScanAllEcus {
+        device: "sim:a2".into(),
+        clear_attempts: 0,
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "scan_finished")[0]["present"], 5);
+    assert!(!worker.kkl_cable_lent());
+    assert!(worker.elm.connected());
+}
+
+#[test]
+fn a_silent_engine_over_kkl_asks_for_the_ignition() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenKklObd {
+        device: "sim:a2:no-answer".into(),
+    });
+    let events = sink.take();
+    let failed = Collect::named(&events, "failed");
+    assert_eq!(failed.len(), 1, "{events:?}");
+    assert_eq!(failed[0]["help"]["items"][0]["id"], "ignition");
+    assert!(Collect::named(&events, "connected").is_empty());
 }

@@ -56,6 +56,7 @@ impl Job {
                 | Job::OpenDemo
                 | Job::OpenEnet { .. }
                 | Job::OpenCan { .. }
+                | Job::OpenKklObd { .. }
                 | Job::ScanBle { .. }
                 | Job::OpenBle { .. }
                 | Job::OpenReplay { .. }

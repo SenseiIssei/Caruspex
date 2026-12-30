@@ -17,7 +17,7 @@ use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
 use caruspex_net::SharedCanLink;
-use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis};
+use caruspex_protocols::{BmwProtocol, Obd2, VagDiagnosis, VagObd};
 use caruspex_record::{CustomPid, EquationState, ExtendedSessions};
 use serde::Serialize;
 use serde_json::{Value, json};
@@ -58,6 +58,7 @@ mod health;
 pub(crate) mod identify;
 mod kept;
 mod kkl;
+mod kkl_obd;
 pub(crate) mod kkl_test;
 mod link;
 mod live;
@@ -230,6 +231,11 @@ pub enum Job {
         response: u32,
         extended29: bool,
         name: String,
+    },
+    /// The engine unit of an older VAG car over a KKL cable, as the
+    /// connection all pages use. Empty device: every USB serial port.
+    OpenKklObd {
+        device: String,
     },
     OpenKkl {
         device: String,
@@ -557,6 +563,10 @@ pub struct Worker {
     /// front end, for TP 2.0.
     can_link: Option<SharedCanLink>,
     kkl_keep_alive_timer: Timer,
+    /// The engine unit behind a connection over a KKL cable, shared with
+    /// the transport of `elm`.
+    kkl_obd: Option<Arc<Mutex<VagObd>>>,
+    kkl_obd_timer: Timer,
     basic_setting_timer: Timer,
     basic_setting_group: i32,
     /// The timer only reads the group instead of running its basic settings.
@@ -649,6 +659,7 @@ impl Job {
             Job::OpenTcp { .. } => "connect (tcp)",
             Job::OpenEnet { .. } => "connect (enet)",
             Job::OpenCan { .. } => "connect (can)",
+            Job::OpenKklObd { .. } => "connect (kkl)",
             Job::OpenBle { id, .. } if id.is_empty() => "connect (search Bluetooth)",
             Job::OpenBle { .. } => "connect (Bluetooth)",
             Job::OpenRemembered { .. } => "connect (the way of last time)",
@@ -776,6 +787,8 @@ impl Worker {
             kkl_on_can: false,
             can_link: None,
             kkl_keep_alive_timer: Timer::default(),
+            kkl_obd: None,
+            kkl_obd_timer: Timer::default(),
             basic_setting_timer: Timer::default(),
             basic_setting_group: 60,
             basic_setting_watch: false,
@@ -844,6 +857,7 @@ impl Worker {
     /// A connection attempt starts: forget what the last one found out.
     fn begin_connect(&mut self, kind: LinkKind) {
         self.forget_can_link();
+        self.forget_kkl_obd();
         self.network_vin.clear();
         self.silent_stick = None;
         self.facts = ConnectFacts {
@@ -1003,6 +1017,7 @@ impl Worker {
             &self.basic_setting_timer,
             &self.voltage_timer,
             &self.kkl_keep_alive_timer,
+            &self.kkl_obd_timer,
             &self.link_timer,
             &self.reconnect_timer,
         ]
@@ -1163,6 +1178,10 @@ impl Worker {
             self.kkl_keep_alive_tick();
             self.kkl_keep_alive_timer.rearm();
         }
+        if self.kkl_obd_timer.due(now) {
+            self.kkl_obd_tick();
+            self.kkl_obd_timer.rearm();
+        }
         if self.link_timer.due(now) {
             self.link_tick();
             self.link_timer.rearm();
@@ -1186,6 +1205,9 @@ impl Worker {
                 worker.forget_reconnect();
             }
             worker.send_waiting();
+            if job.uses_the_kkl_cable() {
+                worker.lend_kkl_cable();
+            }
             worker.carry_out(job);
             worker.resume_calibration_poll();
             worker.check_link();
@@ -1267,6 +1289,7 @@ impl Worker {
             Job::WriteConfirm(number) => self.write_confirm(number),
             Job::OpenEnet { host } => self.open_enet(&host),
             Job::OpenCan { spec } => self.open_can(&spec),
+            Job::OpenKklObd { device } => self.open_kkl_obd(&device),
             Job::RefuseCan => self.refuse_can(),
             Job::ScanBle { milliseconds } => self.scan_ble(milliseconds),
             Job::OpenBle {

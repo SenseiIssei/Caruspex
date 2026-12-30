@@ -21,6 +21,7 @@ pub mod lifetime;
 pub mod obd2;
 pub mod uds;
 pub mod vag_kline;
+pub mod vag_obd;
 pub mod vag_tp20;
 
 pub use bmw_kline::{BmwFault, BmwKLine, BmwProtocol, BmwUnit};
@@ -46,4 +47,5 @@ pub use uds::{
     scan_ecus_after_survey, session_request_allowed, uds_refusal_text, units_heard,
 };
 pub use vag_kline::{KLINE_BAUDS, VagDiagnosis, VagKLine, second_round_baud};
+pub use vag_obd::{VagObd, VagOpener};
 pub use vag_tp20::VagTp20;

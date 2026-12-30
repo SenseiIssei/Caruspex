@@ -56,6 +56,7 @@ impl Job {
             | Job::OpenDemo
             | Job::OpenEnet { .. }
             | Job::OpenCan { .. }
+            | Job::OpenKklObd { .. }
             | Job::RefuseCan
             | Job::ScanBle { .. }
             | Job::OpenBle { .. }

@@ -635,7 +635,7 @@ pub(crate) fn area_for_ecu_address(address: i32) -> FaultArea {
 /// 16384 + 102 = 16486, and the P1xxx codes start at 16384 + 1024 = 17408:
 /// 17747 is P1339, 18010 is P1602. The last 24 numbers of each block
 /// (1000 to 1023) are not used.
-pub(crate) fn vag_code_to_p_code(vag_code: i32) -> String {
+pub fn vag_code_to_p_code(vag_code: i32) -> String {
     let value = i64::from(vag_code) - i64::from(P_CODE_OFFSET);
     if !(0..4 * 1024).contains(&value) {
         return String::new();

@@ -61,8 +61,9 @@ export function protocolOrderFor(
   return setting === "can" ? ORDER_CAN_FIRST : ORDER_KLINE_FIRST;
 }
 
-// "kkl" and "bmw": cables without an ELM327, which talk to the control units
-// on their own pages (the KKL scan, BMW's E series on the K-line).
+// "kkl" and "bmw": cables without an ELM327. Over a KKL cable the backend
+// gets the values of the engine from its measuring blocks; BMW's E series on
+// the K-line has a page of its own.
 export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "kkl" | "bmw";
 
 export interface BleChoice {
@@ -128,8 +129,8 @@ export function writeStored(key: string, value: string): void {
 
 // The ways that lead to a real car. The one that worked last is chosen at
 // the next start; the demo car and a recording are not.
-const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
-const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
+const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can", "kkl"];
+const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can", "kkl"];
 // iOS gives apps no USB.
 const IOS_MODES: readonly Mode[] = ["ble", "wifi", "enet", "can"];
 const MODE_KEY = "caruspex.connect.mode";

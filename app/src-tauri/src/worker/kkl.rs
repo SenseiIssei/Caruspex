@@ -67,6 +67,42 @@ fn cable_gone() -> String {
     .to_string()
 }
 
+/// The K-line behind a serial port or "j2534:<driver>", for any unit. The
+/// name of a PassThru device comes along.
+pub(super) fn open_vag_line(
+    device: &str,
+    log: Option<caruspex_protocols::KLineLog>,
+) -> Result<(Box<dyn VagDiagnosis>, Option<String>), String> {
+    // The simulated Audi A2 of the first test.
+    #[cfg(test)]
+    if let Some(fault) = caruspex_demo::a2::A2Fault::from_device(device) {
+        let line = caruspex_demo::a2::A2Line::new(fault);
+        super::tests::A2_REQUESTS.with(|all| all.borrow_mut().push(line.changing_requests()));
+        let stream = caruspex_link::TimedKLine::new(line, 9600);
+        return Ok((Box::new(VagKLine::new(stream, log)), None));
+    }
+    if let Some(driver) = device.strip_prefix(J2534_DEVICE_PREFIX) {
+        let (stream, name) = open_j2534_kline(driver, KLineKind::Iso9141, 9600)?;
+        let mut vag = VagKLine::new(stream, log);
+        vag.set_baud_fallback(true);
+        return Ok((Box::new(vag), Some(name)));
+    }
+    #[cfg(target_os = "android")]
+    let stream = KLineStream::over(crate::android::open_kkl_cable(device, 9600)?, 9600);
+    #[cfg(not(target_os = "android"))]
+    let stream = {
+        let mut stream = KLineStream::new();
+        stream.open(device, 9600)?;
+        stream
+    };
+    // Some units answer at 10400 baud after the wake-up address (Audi A6
+    // C5 1.8T, issue 69); the session tries it when the sync byte comes
+    // garbled and keeps the rate per address.
+    let mut vag = VagKLine::new(stream, log);
+    vag.set_baud_fallback(true);
+    Ok((Box::new(vag), None))
+}
+
 impl Worker {
     fn kkl_only_reads(&self) -> bool {
         only_reads(cfg!(target_os = "android"), self.kkl_on_can)
@@ -97,27 +133,11 @@ impl Worker {
             return Ok(Box::new(VagTp20::new(tp20, log)));
         }
         self.kkl_on_can = false;
-        if let Some(driver) = device.strip_prefix(J2534_DEVICE_PREFIX) {
-            let (stream, name) = open_j2534_kline(driver, KLineKind::Iso9141, 9600)?;
+        let (vag, name) = open_vag_line(device, log)?;
+        if let Some(name) = name {
             self.log(args(l("K-Line über %1", "K-line via %1"), &[&name]));
-            let mut vag = VagKLine::new(stream, log);
-            vag.set_baud_fallback(true);
-            return Ok(Box::new(vag));
         }
-        #[cfg(target_os = "android")]
-        let stream = KLineStream::over(crate::android::open_kkl_cable(device, 9600)?, 9600);
-        #[cfg(not(target_os = "android"))]
-        let stream = {
-            let mut stream = KLineStream::new();
-            stream.open(device, 9600)?;
-            stream
-        };
-        // Some units answer at 10400 baud after the wake-up address (Audi A6
-        // C5 1.8T, issue 69); the session tries it when the sync byte comes
-        // garbled and keeps the rate per address.
-        let mut vag = VagKLine::new(stream, log);
-        vag.set_baud_fallback(true);
-        Ok(Box::new(vag))
+        Ok(vag)
     }
 
     pub(super) fn open_kkl(&mut self, device: &str, ecu_address: i32) {

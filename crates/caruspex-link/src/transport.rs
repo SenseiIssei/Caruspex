@@ -177,6 +177,24 @@ pub trait ByteStream: Send {
     }
 }
 
+/// Answers OBD services in place of an adapter, for ways to the car that
+/// have no ELM327: a KKL cable, where the program itself holds the session
+/// with the engine unit. `caruspex_net::KlineElm` puts the ELM327 commands
+/// in front of it.
+pub trait ObdSource: Send {
+    /// One request, service byte first. One entry per message of the answer,
+    /// each with the service byte in front; empty when nothing answers.
+    fn request(&mut self, request: &[u8]) -> Vec<Vec<u8>>;
+    /// The voltage a control unit measures; the cable has no meter.
+    fn voltage(&mut self) -> Option<f64>;
+    /// Shown as the protocol of the connection ("KWP1281").
+    fn protocol(&self) -> String;
+    /// The way to the car is known to be gone, see [`Transport::lost`].
+    fn lost(&mut self) -> bool {
+        false
+    }
+}
+
 /// Whole diagnostic messages to one control unit at a time, for ways to the
 /// car that frame the messages themselves (VAG TP 2.0 on CAN). The KWP2000
 /// services on top are the same as on the K-line.

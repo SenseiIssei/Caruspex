@@ -225,6 +225,9 @@ export interface Commands {
   // "j2534:<dll>", "stick:COM5", "gsusb:<serial number>", "net:<host>:<port>",
   // "socketcan:can0", with "@<bitrate>".
   open_can: Cmd<{ spec: string; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
+  // The engine unit of an older VAG car over a KKL cable, read only. Empty
+  // device: every USB serial port.
+  open_kkl_obd: Cmd<{ device: string; remembered?: ConnectRoute }, void>;
   // Answers with the ble_scan_finished event.
   scan_ble: Cmd<{ milliseconds: number }, void>;
   // Android: may the app use Bluetooth, and the system question for it.

@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::Usability",
+  "de": "Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Steuergeräte über KKL.",
+  "en": "With this cable Caruspex reads the values and faults of the engine on every page, reading only. The cable does not provide emission tests (readiness) or freeze frames. The other control units, such as ABS and airbag, are in Profi mode on the page Control units over KKL.",
+  "tr": {
+   "es": "Con este cable, Caruspex lee los valores y las averías del motor en todas las páginas, solo lectura. El cable no ofrece las pruebas de emisiones (readiness) ni los freeze frames. Las demás unidades de control, como ABS y airbag, están en el modo profesional, en la página Unidades de control por KKL.",
+   "fr": "Avec ce câble, Caruspex lit les valeurs et les défauts du moteur sur toutes les pages, en lecture seule. Le câble ne donne pas les tests antipollution (readiness) ni les freeze frames. Les autres calculateurs, comme l'ABS et l'airbag, se trouvent en mode expert sur la page Calculateurs via KKL.",
+   "pt": "Com este cabo, o Caruspex lê os valores e as falhas do motor em todas as páginas, apenas leitura. O cabo não fornece os testes de emissões (readiness) nem os freeze frames. As outras centrais, como ABS e airbag, estão no modo profissional, na página Centrais via KKL.",
+   "it": "Con questo cavo Caruspex legge i valori e gli errori del motore in tutte le pagine, in sola lettura. Il cavo non fornisce i test delle emissioni (readiness) né i freeze frame. Le altre centraline, come ABS e airbag, si trovano in modalità esperto nella pagina Centraline via KKL.",
+   "nl": "Met deze kabel leest Caruspex de waarden en storingen van de motor op alle pagina's, alleen lezen. De kabel levert geen emissietests (readiness) en geen freeze frames. De andere regeleenheden, zoals ABS en airbag, staan in de expertmodus op de pagina Regeleenheden via KKL.",
+   "pl": "Tym kablem Caruspex odczytuje wartości i błędy silnika na wszystkich stronach, tylko do odczytu. Kabel nie dostarcza testów emisji (readiness) ani ramek freeze frame. Pozostałe sterowniki, takie jak ABS i airbag, są w trybie profesjonalnym na stronie Sterowniki przez KKL.",
+   "cs": "Tímto kabelem čte Caruspex hodnoty a závady motoru na všech stránkách, pouze pro čtení. Emisní testy (readiness) ani freeze frame tento kabel neposkytuje. Ostatní řídicí jednotky, například ABS a airbag, jsou v profesionálním režimu na stránce Řídicí jednotky přes KKL.",
+   "ru": "Через этот кабель Caruspex читает значения и ошибки двигателя на всех страницах, только чтение. Тестов выхлопа (readiness) и стоп-кадров (freeze frame) кабель не даёт. Остальные блоки управления, например ABS и airbag, находятся в профессиональном режиме на странице «Блоки управления через KKL».",
+   "uk": "Через цей кабель Caruspex читає значення та помилки двигуна на всіх сторінках, лише читання. Тестів викидів (readiness) і стоп-кадрів (freeze frame) кабель не дає. Інші блоки керування, наприклад ABS та airbag, є в професійному режимі на сторінці «Блоки керування через KKL».",
+   "tr": "Caruspex bu kabloyla motorun değerlerini ve arızalarını tüm sayfalarda okur, yalnızca okuma yapar. Emisyon testleri (readiness) ve freeze frame bu kabloyla alınamaz. ABS ve airbag gibi diğer kontrol üniteleri profesyonel modda, KKL ile kontrol üniteleri sayfasındadır.",
+   "ar": "بهذا الكابل يقرأ Caruspex قيم المحرك وأعطاله في كل الصفحات، للقراءة فقط. لا يوفر الكابل اختبارات الانبعاثات (readiness) ولا بيانات freeze frame. أما وحدات التحكم الأخرى مثل ABS و airbag فتوجد في الوضع الاحترافي في صفحة «وحدات التحكم عبر KKL».",
+   "he": "בכבל הזה Caruspex קורא את ערכי המנוע ואת התקלות שלו בכל הדפים, לקריאה בלבד. הכבל אינו מספק בדיקות פליטה (readiness) או freeze frame. יחידות הבקרה האחרות, כמו ABS ו-airbag, נמצאות במצב Profi בדף של יחידות הבקרה דרך KKL.",
+   "zh": "通过此线，Caruspex 在所有页面读取发动机的数值和故障，仅限读取。此线不提供排放测试（readiness）和冻结帧（freeze frame）。ABS、airbag 等其他控制单元位于专业模式的“控制单元（KKL）”页面。",
+   "ja": "このケーブルで Caruspex はすべてのページでエンジンの値と故障を読み取ります（読み取り専用）。排ガステスト（readiness）とフリーズフレーム（freeze frame）は取得できません。ABS や airbag などの他のコントロールユニットは、プロモードの KKL 経由のコントロールユニットのページにあります。",
+   "ko": "이 케이블로 Caruspex는 모든 페이지에서 엔진의 값과 고장을 읽으며, 읽기만 합니다. 배출가스 테스트(readiness)와 프리즈 프레임(freeze frame)은 이 케이블로 얻을 수 없습니다. ABS, airbag 등 다른 제어 장치는 전문가 모드의 'KKL 제어 장치' 페이지에 있습니다.",
+   "hi": "इस केबल से Caruspex सभी पेजों पर इंजन के मान और खराबियाँ पढ़ता है, केवल पढ़ता है। यह केबल उत्सर्जन परीक्षण (readiness) और freeze frame नहीं देती। ABS और airbag जैसी अन्य कंट्रोल यूनिट प्रो मोड में KKL वाली कंट्रोल यूनिट के पेज पर हैं।",
+   "id": "Dengan kabel ini Caruspex membaca nilai dan kesalahan mesin di semua halaman, hanya membaca. Kabel ini tidak menyediakan uji emisi (readiness) maupun freeze frame. Unit kontrol lain seperti ABS dan airbag ada di mode Pro pada halaman Unit kontrol lewat KKL."
+  }
+ }
+]

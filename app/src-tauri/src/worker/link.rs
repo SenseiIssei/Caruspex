@@ -144,6 +144,7 @@ impl Worker {
 
     /// After every job and tick: reports a link that went away under it.
     pub(super) fn check_link(&mut self) {
+        self.take_back_kkl_cable();
         if !self.elm.connected() && !self.truck_connected() {
             self.link_timer.stop();
             return;
@@ -232,6 +233,7 @@ impl Worker {
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();
+        self.forget_kkl_obd();
         self.obd_ready = false;
         self.supported.clear();
         #[cfg(desktop)]

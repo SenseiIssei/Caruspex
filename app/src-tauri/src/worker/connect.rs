@@ -318,6 +318,7 @@ impl Worker {
                 )
             }
             "can" if !route.device.is_empty() => self.open_can(&route.device),
+            "kkl" if !route.device.is_empty() => self.open_kkl_obd(&route.device),
             "enet" => self.open_enet(&route.device),
             _ => {}
         }
@@ -644,7 +645,7 @@ impl Worker {
 
     /// Names of devices that may stand in the messages from now on, for the
     /// problem report to take out. The interface does not get this.
-    fn names_met<'a>(&self, names: impl Iterator<Item = &'a String>) {
+    pub(super) fn names_met<'a>(&self, names: impl Iterator<Item = &'a String>) {
         self.emit("names_met", names.collect::<Vec<_>>());
     }
 

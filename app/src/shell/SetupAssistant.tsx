@@ -25,7 +25,7 @@ const tf = translator("caruspex::FindAdapters");
 
 // What ConnectPage does with the result (app event "connect:setup").
 export interface SetupChoice {
-  mode: "cable" | "ble" | "wifi" | "enet" | "demo";
+  mode: "cable" | "ble" | "wifi" | "enet" | "kkl" | "demo";
   generation: VehicleGenerationInfo | null;
   year: number;
   connect: boolean;
@@ -75,9 +75,9 @@ const ALL_KINDS: { kind: Kind; title: () => string; text: () => string }[] = [
   },
 ];
 
-// The cables that talk to the control units directly, on their own page.
+// The cable that talks to the control units directly, on its own page.
 // K+DCAN works on no phone (noKLineCable).
-const OWN_PAGE: Partial<Record<Kind, "scan" | "bmw">> = { kkl: "scan", kdcan: "bmw" };
+const OWN_PAGE: Partial<Record<Kind, "bmw">> = { kdcan: "bmw" };
 
 // iOS gives apps no cable adapters. A phone starts with Bluetooth, which most
 // adapters for phones have, and looks for it itself.
@@ -92,7 +92,7 @@ const MODE_OF: Record<Kind, SetupChoice["mode"]> = {
   bluetooth: "ble",
   wifi: "wifi",
   enet: "enet",
-  kkl: "cable",
+  kkl: "kkl",
   kdcan: "cable",
 };
 
@@ -190,7 +190,7 @@ function SetupDialog() {
     closeSetup();
     const own = OWN_PAGE[kind];
     if (own && choice.mode !== "demo") {
-      // KKL and K+DCAN talk to the control units directly, on their own page.
+      // K+DCAN talks to the control units directly, on its own page.
       setProMode(true);
       navigate(own);
       return;
@@ -242,7 +242,7 @@ function SetupDialog() {
             </Button>
           ) : (
             <Button variant="primary" icon={kind === "unknown" ? "search" : OWN_PAGE[kind] ? "cable" : "plug"} onClick={() => finish({ connect: kind !== "unknown" })}>
-              {kind === "unknown" ? tf("Adapter suchen") : kind === "kkl" ? tu("Zur KKL-Seite") : kind === "kdcan" ? tb("Zur BMW-Seite") : tu("Jetzt verbinden")}
+              {kind === "unknown" ? tf("Adapter suchen") : kind === "kdcan" ? tb("Zur BMW-Seite") : tu("Jetzt verbinden")}
             </Button>
           )}
         </>
@@ -369,7 +369,7 @@ function SetupDialog() {
             </div>
             {kind === "kkl" ? (
               <Note icon="info" tone="var(--info)">
-                {tu("Das KKL-Kabel spricht direkt mit den Steuergeräten. Das geht auf der Seite Steuergeräte über KKL, die mit dem Profimodus kommt; der wird dafür eingeschaltet.")}
+                {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Steuergeräte über KKL.")}
               </Note>
             ) : kind === "kdcan" ? (
               <Note icon="info" tone="var(--info)">
