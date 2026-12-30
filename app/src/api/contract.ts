@@ -46,6 +46,9 @@ import type {
   J1939UnitRow,
   J1939ValueRow,
   J2534DeviceRow,
+  ExpectedUnit,
+  FunctionRow,
+  FunctionUnit,
   KklEcuInfo,
   LeftOutRow,
   KklSavedReport,
@@ -393,6 +396,11 @@ export interface Commands {
   run_actuator_test: Cmd<None, void>;
   // Control units the K-line pages offer (knownEcus() with ecuName()).
   kkl_ecus: Cmd<None, KklEcuInfo[]>;
+  // What the units can do through an adapter ("port" of the connected event,
+  // "kkl", "kkl-phone" or "kdcan"), one list per unit. The second one is for a
+  // make and model year (0 = unknown), before a search.
+  unit_functions: Cmd<{ port: string; units: FunctionUnit[] }, FunctionRow[][]>;
+  expected_functions: Cmd<{ brand: string; year: number; port: string }, ExpectedUnit[]>;
   // The first test of a KKL cable (worker/kkl_test.rs), both read only and
   // only on the port given: the cable test on USB only, and the guided test
   // on the car. "sim:a2" and "sim:a2:<fault>" are the simulated A2. Steps
@@ -477,6 +485,9 @@ export interface Events {
     transport: string;
     protocol: string;
     rawCan?: boolean;
+    // What it goes through, for unit_functions: "elm327", "obdlink",
+    // "obdlink-no-can", "can", "network" or "network-no-obd".
+    port?: string;
     stnBuses?: string[];
     route?: ConnectRoute;
     j1939?: boolean;
