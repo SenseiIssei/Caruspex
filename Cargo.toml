@@ -13,6 +13,7 @@ members = [
     "crates/caruspex-analysis",
     "crates/caruspex-advice",
     "crates/caruspex-demo",
+    "crates/caruspex-equation",
     "crates/caruspex-pdf",
     "crates/caruspex-tune",
     "crates/caruspex-mcp",
@@ -49,6 +50,7 @@ caruspex-record = { path = "crates/caruspex-record" }
 caruspex-analysis = { path = "crates/caruspex-analysis" }
 caruspex-advice = { path = "crates/caruspex-advice" }
 caruspex-demo = { path = "crates/caruspex-demo" }
+caruspex-equation = { path = "crates/caruspex-equation" }
 caruspex-pdf = { path = "crates/caruspex-pdf" }
 caruspex-tune = { path = "crates/caruspex-tune" }
 caruspex-mcp = { path = "crates/caruspex-mcp" }

@@ -554,6 +554,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "caruspex-equation"
+version = "0.41.0"
+dependencies = [
+ "caruspex-i18n",
+]
+
+[[package]]
 name = "caruspex-i18n"
 version = "0.41.0"
 dependencies = [
@@ -655,6 +662,7 @@ version = "0.41.0"
 dependencies = [
  "caruspex-data",
  "caruspex-demo",
+ "caruspex-equation",
  "caruspex-i18n",
  "caruspex-link",
  "caruspex-net",

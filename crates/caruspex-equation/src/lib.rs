@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 //! Torque equations: the parser into a small tree and its evaluation on the
 //! bytes of an answer.
 
@@ -7,7 +9,21 @@ use std::time::Instant;
 
 use caruspex_i18n::l;
 
-use super::{is_space, parse_number, trim};
+fn is_space(b: u8) -> bool {
+    matches!(b, b' ' | b'\t' | b'\r' | b'\n')
+}
+
+fn trim(text: &str) -> &str {
+    text.trim_matches(|c: char| c.is_ascii_whitespace())
+}
+
+fn parse_number(text: &str) -> Option<f64> {
+    let trimmed = trim(text);
+    if trimmed.is_empty() {
+        return None;
+    }
+    trimmed.parse::<f64>().ok().filter(|n| n.is_finite())
+}
 
 mod kept;
 
@@ -168,7 +184,7 @@ impl EquationFault {
     }
 
     /// What COALESCE and HAS catch.
-    pub(super) fn is_missing(&self) -> bool {
+    pub fn is_missing(&self) -> bool {
         !matches!(self, Self::Invalid(_))
     }
 }
@@ -222,7 +238,7 @@ pub trait EquationValues {
 }
 
 /// No other values: `BARO()`, `val{...}` and `[...]` cannot be evaluated.
-pub(super) struct NoValues;
+pub struct NoValues;
 
 impl EquationValues for NoValues {
     fn baro_psi(&self) -> Option<f64> {
@@ -2877,7 +2893,7 @@ macro_rules! car_settings {
                 }
             }
 
-            fn label(self) -> (String, &'static str) {
+            pub fn label(self) -> (String, &'static str) {
                 match self {
                     $(CarSetting::$variant => (l($de, $en).to_string(), $unit),)*
                 }
@@ -2969,20 +2985,6 @@ impl CarSetting {
             Some(CarValue::Number(v)) if !v.is_finite() => None,
             Some(CarValue::Text(t)) if t.is_empty() => None,
             other => other,
-        }
-    }
-
-    /// The value as a derived value without a request, for the lists and
-    /// boards that show live values.
-    pub fn pid(self) -> crate::custom_pids::CustomPid {
-        let (name, unit) = self.label();
-        crate::custom_pids::CustomPid {
-            name,
-            short_name: format!("car{{{}}}", self.name()),
-            equation: format!("car{{{}}}", self.name()),
-            unit: unit.to_string(),
-            key: self.key(),
-            ..crate::custom_pids::CustomPid::default()
         }
     }
 }

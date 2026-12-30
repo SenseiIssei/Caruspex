@@ -529,7 +529,7 @@ impl Worker {
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
         if let Some(setting) = caruspex_record::CarSetting::from_key(key) {
-            return Some(setting.pid());
+            return Some(caruspex_record::car_setting_pid(setting));
         }
         if let Some(derived) = caruspex_record::BuiltInDerived::from_key(key) {
             return Some(derived.pid());

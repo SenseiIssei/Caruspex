@@ -1278,7 +1278,7 @@ fn car_settings_are_read_by_name_and_missing_ones_give_no_value() {
     assert!(!TorqueEquation::new("car{}").ok());
     // The same settings as values of their own.
     for setting in CarSetting::ALL {
-        let pid = setting.pid();
+        let pid = caruspex_record::car_setting_pid(setting);
         assert_eq!(pid.key, setting.key());
         assert!(pid.request.is_empty());
         assert_eq!(CarSetting::from_key(pid.key), Some(setting));

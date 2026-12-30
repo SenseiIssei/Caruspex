@@ -63,7 +63,7 @@ use caruspex_link::guard::only_reads;
 // The equations, the Torque CSV format and the reading from the car.
 mod chains;
 mod csv;
-mod equation;
+pub use caruspex_equation as equation;
 mod reader;
 mod references;
 
@@ -105,6 +105,20 @@ pub(crate) fn refused_request(request: &[u8]) -> Option<String> {
         )
         .replace("%1", &format!("{service:02X}")),
     )
+}
+
+/// A CarSetting as a derived value without a request, for the lists and
+/// boards that show live values.
+pub fn car_setting_pid(setting: CarSetting) -> CustomPid {
+    let (name, unit) = setting.label();
+    CustomPid {
+        name,
+        short_name: format!("car{{{}}}", setting.name()),
+        equation: format!("car{{{}}}", setting.name()),
+        unit: unit.to_string(),
+        key: setting.key(),
+        ..CustomPid::default()
+    }
 }
 
 pub const fn is_custom_key(key: i32) -> bool {
@@ -227,11 +241,6 @@ fn strip_hex_prefix(s: &str) -> &str {
     } else {
         s
     }
-}
-
-/// C `isspace` in the C locale.
-fn is_space(c: u8) -> bool {
-    matches!(c, b' ' | b'\t' | b'\n' | 0x0B | 0x0C | b'\r')
 }
 
 /// A decimal number in the C locale: optional sign, digits, optional point
