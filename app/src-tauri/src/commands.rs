@@ -24,7 +24,7 @@ use crate::settings::{self, AppSettings};
 use crate::texts::{args, mw};
 use crate::tune::TuneInputArg;
 use crate::worker::Job;
-use crate::{knowledge, measure, open_with, pdf, tune, update};
+use crate::{functions, knowledge, measure, open_with, pdf, tune, update};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -1895,6 +1895,25 @@ pub(crate) fn run_actuator_test(state: State<'_, AppState>) {
 #[tauri::command]
 pub(crate) fn kkl_ecus() -> Value {
     knowledge::kkl_ecus()
+}
+
+/// What the control units that were found can do through this adapter.
+#[tauri::command]
+pub(crate) fn unit_functions(
+    port: String,
+    units: Vec<functions::UnitArg>,
+) -> Vec<Vec<functions::FunctionRow>> {
+    functions::unit_functions(&port, &units)
+}
+
+/// The same for a make and a model year (0 when unknown), before a search.
+#[tauri::command]
+pub(crate) fn expected_functions(
+    brand: String,
+    year: i32,
+    port: String,
+) -> Vec<functions::ExpectedUnit> {
+    functions::expected_functions(&knowledge::brand_family(&brand), year, &port)
 }
 
 // --- Knowledge --------------------------------------------------------------------------------

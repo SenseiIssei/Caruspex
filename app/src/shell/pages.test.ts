@@ -19,6 +19,7 @@ const OWN = {
   bmw: ["bmw_scan_started", "bmw_scan_progress", "bmw_unit", "bmw_scan_finished", "bmw_clear_result"],
   adapter: ["adapter_report", "failed"],
   values: ["live_missing"],
+  functions: ["uds_scan_started", "uds_scan_progress", "uds_scan_finished"],
 } as Record<string, string[]>;
 
 test("pages built on demand hear only what they started themselves", () => {
