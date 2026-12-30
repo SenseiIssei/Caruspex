@@ -2,7 +2,7 @@
  "c-dtcmfr7-1": "12 V 배터리 릴레이 닫힘 회로",
  "c-dtcmfr7-2": "12 V 배터리 릴레이 열림 회로",
  "c-dtcmfr7-3": "실제 엔진 토크가 허용 토크 초과",
- "c-dtcmfr7-4": "BYD",
+ "c-dtcmfr7-4": "BYD (Denza, Fang Cheng Bao, Yangwang)",
  "c-dtcmfr7-5": "브레이크 제어 장치(전자식 브레이크 부스터)",
  "c-dtcmfr7-6": "충전 통신(EVCC)",
  "c-dtcmfr7-7": "클러치 %1 입력축 속도 센서",

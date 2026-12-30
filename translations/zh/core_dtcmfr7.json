@@ -2,7 +2,7 @@
  "c-dtcmfr7-1": "12 V 蓄电池继电器闭合电路",
  "c-dtcmfr7-2": "12 V 蓄电池继电器断开电路",
  "c-dtcmfr7-3": "发动机实际扭矩高于允许扭矩",
- "c-dtcmfr7-4": "BYD",
+ "c-dtcmfr7-4": "BYD (Denza, Fang Cheng Bao, Yangwang)",
  "c-dtcmfr7-5": "制动控制单元（电子制动助力器）",
  "c-dtcmfr7-6": "充电通信（EVCC）",
  "c-dtcmfr7-7": "离合器 %1 输入轴转速传感器",
