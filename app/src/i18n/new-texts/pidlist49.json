@@ -114,7 +114,7 @@
    "hi": "यह गाड़ी OBD पर जो भी मान देती है, सब CSV सूची में। VIN के बिना।",
    "zh": "这辆车通过 OBD 提供的全部数值，保存为 CSV 列表。不含 VIN。",
    "ja": "この車が OBD で提供するすべての値を CSV の一覧にします。VIN は含みません。",
-   "ko": "이 차가 OBD로 제공하는 모든 값을 CSV 목록으로. 차대번호는 빠져요.",
+   "ko": "이 차가 OBD로 제공하는 모든 값을 CSV 목록으로 저장합니다. 차대번호는 들어가지 않습니다.",
    "id": "Semua nilai yang disediakan mobil ini lewat OBD, sebagai daftar CSV. Tanpa VIN.",
    "he": "כל ערך שמציעה המכונית הזו מעל OBD, כרשימת CSV. בלי ה-VIN."
   }

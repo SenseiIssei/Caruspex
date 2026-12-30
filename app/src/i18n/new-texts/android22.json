@@ -41,7 +41,7 @@
    "ar": "لكي يتمكن Caruspex من التواصل مع محول البلوتوث، يطلب أندرويد مرة واحدة الوصول إلى الأجهزة القريبة. يستخدمه Caruspex فقط للاتصال بالمحول، ولا يقرأ أي موقع ولا يرسل شيئًا.",
    "zh": "为了让 Caruspex 与蓝牙适配器通信，Android 会询问一次是否允许访问附近的设备。Caruspex 只用它连接适配器，不读取位置，也不发送任何数据。",
    "ja": "Caruspex が Bluetooth アダプターと通信できるよう、Android は一度だけ付近のデバイスへのアクセスを確認します。Caruspex はアダプターへの接続にのみ使い、位置情報は読まず、何も送信しません。",
-   "ko": "Caruspex가 블루투스 어댑터와 통신하려면 Android가 근처 기기 접근을 한 번 묻습니다. Caruspex는 어댑터 연결에만 사용하며 위치를 읽지 않고 아무것도 보내지 않습니다.",
+   "ko": "Caruspex가 Bluetooth 어댑터와 통신하려면 Android가 근처 기기 접근을 한 번 묻습니다. Caruspex는 어댑터 연결에만 사용하며 위치를 읽지 않고 아무것도 보내지 않습니다.",
    "hi": "Caruspex को Bluetooth एडैप्टर से बात करने के लिए Android एक बार आस-पास के डिवाइस तक पहुँच पूछता है। Caruspex इसका उपयोग केवल एडैप्टर से जुड़ने के लिए करता है, यह कोई लोकेशन नहीं पढ़ता और कुछ नहीं भेजता।",
    "id": "Agar Caruspex bisa berbicara dengan adaptor Bluetooth, Android sekali meminta akses ke perangkat di sekitar. Caruspex hanya memakainya untuk terhubung ke adaptor; tidak membaca lokasi dan tidak mengirim apa pun.",
    "he": "כדי ש-Caruspex תוכל לדבר עם מתאם ה-Bluetooth, אנדרואיד מבקשת פעם אחת גישה למכשירים קרובים. Caruspex משתמש בו רק כדי להתחבר למתאם; הוא לא קורא מיקום ולא שולח כלום לשום מקום."
@@ -112,8 +112,8 @@
    "tr": "Klasik Bluetooth adaptörlerini bir kez Android ayarlarından eşleştirin (PIN genellikle 1234 veya 0000); ardından burada listede görünürler. Bluetooth LE adaptörleri sonraki bir sürümde gelecek.",
    "ar": "أقرن محولات البلوتوث الكلاسيكية مرة واحدة في إعدادات أندرويد (رمز PIN عادة 1234 أو 0000)، وبعدها تظهر هنا في القائمة. المحولات التي تعمل بـ Bluetooth LE ستأتي في إصدار لاحق.",
    "zh": "请先在 Android 设置中配对一次经典蓝牙适配器（PIN 通常为 1234 或 0000），之后它们就会出现在此列表中。低功耗蓝牙适配器将在后续版本中支持。",
-   "ja": "クラシック Bluetooth アダプターは Android の設定で一度ペアリングしてください（PIN は通常 1234 か 0000）。その後ここに一覧表示されます。Bluetooth LE のアダプターは今後のバージョンで対応します。",
-   "ko": "클래식 블루투스 어댑터는 Android 설정에서 한 번 페어링하세요(PIN은 보통 1234 또는 0000). 그러면 여기 목록에 나타납니다. Bluetooth LE 어댑터는 이후 버전에서 지원됩니다.",
+   "ja": "クラシック Bluetooth アダプターは Android の設定で一度ペアリングしてください (PIN は通常 1234 か 0000)。その後ここに一覧表示されます。Bluetooth LE のアダプターは今後のバージョンで対応します。",
+   "ko": "클래식 Bluetooth 어댑터는 Android 설정에서 한 번 페어링하세요(PIN은 보통 1234 또는 0000). 그러면 여기 목록에 나타납니다. Bluetooth LE 어댑터는 이후 버전에서 지원됩니다.",
    "hi": "क्लासिक Bluetooth एडैप्टर को Android सेटिंग में एक बार पेयर करें (PIN अक्सर 1234 या 0000 होता है), उसके बाद वे यहाँ सूची में दिखेंगे। Bluetooth LE वाले एडैप्टर बाद के संस्करण में आएँगे।",
    "id": "Pasangkan adaptor Bluetooth klasik sekali di pengaturan Android (PIN biasanya 1234 atau 0000), setelah itu muncul di daftar ini. Adaptor Bluetooth LE menyusul di versi berikutnya.",
    "he": "צמד מתאמי Bluetooth קלאסיים פעם אחת בהגדרות אנדרואיד, ה-PIN הוא בדרך כלל 1234 או 0000; אחרי זה הם ברשימה כאן. מתאמים עם Bluetooth LE מגיעים בגרסה מאוחרת יותר."
@@ -136,7 +136,7 @@
    "tr": "USB kablosu (OTG)",
    "ar": "كابل USB (OTG)",
    "zh": "USB 线（OTG）",
-   "ja": "USB ケーブル（OTG）",
+   "ja": "USB ケーブル (OTG)",
    "ko": "USB 케이블(OTG)",
    "hi": "USB केबल (OTG)",
    "id": "Kabel USB (OTG)",

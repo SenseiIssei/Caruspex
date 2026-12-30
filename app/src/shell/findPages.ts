@@ -4,7 +4,7 @@
 const plain = (s: string) =>
   s
     .toLocaleLowerCase()
-    .normalize("NFD")
+    .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .trim();
 

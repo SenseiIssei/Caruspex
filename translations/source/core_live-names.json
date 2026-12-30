@@ -1,0 +1,792 @@
+[
+ {
+  "id": "c-live-names-1",
+  "de": "Lambdasonde Bank 1 Sonde 1 (vor Kat)",
+  "en": "O2 sensor bank 1 sensor 1 (before catalyst)"
+ },
+ {
+  "id": "c-live-names-2",
+  "de": "Lambdasonde Bank 1 Sonde 1 (vor Kat), Spannung",
+  "en": "O2 sensor bank 1 sensor 1 (before catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-3",
+  "de": "Lambdasonde Bank 1 Sonde 1 (vor Kat), Gemischkorrektur",
+  "en": "O2 sensor bank 1 sensor 1 (before catalyst), fuel trim"
+ },
+ {
+  "id": "c-live-names-4",
+  "de": "Lambdasonde Bank 1 Sonde 2 (hinter Kat)",
+  "en": "O2 sensor bank 1 sensor 2 (after catalyst)"
+ },
+ {
+  "id": "c-live-names-5",
+  "de": "Lambdasonde Bank 1 Sonde 2 (hinter Kat), Spannung",
+  "en": "O2 sensor bank 1 sensor 2 (after catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-6",
+  "de": "Lambdasonde Bank 1 Sonde 2 (hinter Kat), Gemischkorrektur",
+  "en": "O2 sensor bank 1 sensor 2 (after catalyst), fuel trim"
+ },
+ {
+  "id": "c-live-names-7",
+  "de": "Lambdasonde Bank 1 Sonde 3",
+  "en": "O2 sensor bank 1 sensor 3"
+ },
+ {
+  "id": "c-live-names-8",
+  "de": "Lambdasonde Bank 1 Sonde 3, Spannung",
+  "en": "O2 sensor bank 1 sensor 3, voltage"
+ },
+ {
+  "id": "c-live-names-9",
+  "de": "Lambdasonde Bank 1 Sonde 3, Gemischkorrektur",
+  "en": "O2 sensor bank 1 sensor 3, fuel trim"
+ },
+ {
+  "id": "c-live-names-10",
+  "de": "Lambdasonde Bank 1 Sonde 4",
+  "en": "O2 sensor bank 1 sensor 4"
+ },
+ {
+  "id": "c-live-names-11",
+  "de": "Lambdasonde Bank 1 Sonde 4, Spannung",
+  "en": "O2 sensor bank 1 sensor 4, voltage"
+ },
+ {
+  "id": "c-live-names-12",
+  "de": "Lambdasonde Bank 1 Sonde 4, Gemischkorrektur",
+  "en": "O2 sensor bank 1 sensor 4, fuel trim"
+ },
+ {
+  "id": "c-live-names-13",
+  "de": "Lambdasonde Bank 2 Sonde 1 (vor Kat)",
+  "en": "O2 sensor bank 2 sensor 1 (before catalyst)"
+ },
+ {
+  "id": "c-live-names-14",
+  "de": "Lambdasonde Bank 2 Sonde 1 (vor Kat), Spannung",
+  "en": "O2 sensor bank 2 sensor 1 (before catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-15",
+  "de": "Lambdasonde Bank 2 Sonde 1 (vor Kat), Gemischkorrektur",
+  "en": "O2 sensor bank 2 sensor 1 (before catalyst), fuel trim"
+ },
+ {
+  "id": "c-live-names-16",
+  "de": "Lambdasonde Bank 2 Sonde 2 (hinter Kat)",
+  "en": "O2 sensor bank 2 sensor 2 (after catalyst)"
+ },
+ {
+  "id": "c-live-names-17",
+  "de": "Lambdasonde Bank 2 Sonde 2 (hinter Kat), Spannung",
+  "en": "O2 sensor bank 2 sensor 2 (after catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-18",
+  "de": "Lambdasonde Bank 2 Sonde 2 (hinter Kat), Gemischkorrektur",
+  "en": "O2 sensor bank 2 sensor 2 (after catalyst), fuel trim"
+ },
+ {
+  "id": "c-live-names-19",
+  "de": "Lambdasonde Bank 2 Sonde 3",
+  "en": "O2 sensor bank 2 sensor 3"
+ },
+ {
+  "id": "c-live-names-20",
+  "de": "Lambdasonde Bank 2 Sonde 3, Spannung",
+  "en": "O2 sensor bank 2 sensor 3, voltage"
+ },
+ {
+  "id": "c-live-names-21",
+  "de": "Lambdasonde Bank 2 Sonde 3, Gemischkorrektur",
+  "en": "O2 sensor bank 2 sensor 3, fuel trim"
+ },
+ {
+  "id": "c-live-names-22",
+  "de": "Lambdasonde Bank 2 Sonde 4",
+  "en": "O2 sensor bank 2 sensor 4"
+ },
+ {
+  "id": "c-live-names-23",
+  "de": "Lambdasonde Bank 2 Sonde 4, Spannung",
+  "en": "O2 sensor bank 2 sensor 4, voltage"
+ },
+ {
+  "id": "c-live-names-24",
+  "de": "Lambdasonde Bank 2 Sonde 4, Gemischkorrektur",
+  "en": "O2 sensor bank 2 sensor 4, fuel trim"
+ },
+ {
+  "id": "c-live-names-25",
+  "de": "Breitbandsonde Bank 1 Sonde 1 (vor Kat)",
+  "en": "Wide-band O2 sensor bank 1 sensor 1 (before catalyst)"
+ },
+ {
+  "id": "c-live-names-26",
+  "de": "Breitbandsonde Bank 1 Sonde 1 (vor Kat), Lambda",
+  "en": "Wide-band O2 sensor bank 1 sensor 1 (before catalyst), lambda"
+ },
+ {
+  "id": "c-live-names-27",
+  "de": "Breitbandsonde Bank 1 Sonde 1 (vor Kat), Spannung",
+  "en": "Wide-band O2 sensor bank 1 sensor 1 (before catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-28",
+  "de": "Breitbandsonde Bank 1 Sonde 2 (hinter Kat)",
+  "en": "Wide-band O2 sensor bank 1 sensor 2 (after catalyst)"
+ },
+ {
+  "id": "c-live-names-29",
+  "de": "Breitbandsonde Bank 1 Sonde 2 (hinter Kat), Lambda",
+  "en": "Wide-band O2 sensor bank 1 sensor 2 (after catalyst), lambda"
+ },
+ {
+  "id": "c-live-names-30",
+  "de": "Breitbandsonde Bank 1 Sonde 2 (hinter Kat), Spannung",
+  "en": "Wide-band O2 sensor bank 1 sensor 2 (after catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-31",
+  "de": "Breitbandsonde Bank 1 Sonde 3",
+  "en": "Wide-band O2 sensor bank 1 sensor 3"
+ },
+ {
+  "id": "c-live-names-32",
+  "de": "Breitbandsonde Bank 1 Sonde 3, Lambda",
+  "en": "Wide-band O2 sensor bank 1 sensor 3, lambda"
+ },
+ {
+  "id": "c-live-names-33",
+  "de": "Breitbandsonde Bank 1 Sonde 3, Spannung",
+  "en": "Wide-band O2 sensor bank 1 sensor 3, voltage"
+ },
+ {
+  "id": "c-live-names-34",
+  "de": "Breitbandsonde Bank 1 Sonde 4",
+  "en": "Wide-band O2 sensor bank 1 sensor 4"
+ },
+ {
+  "id": "c-live-names-35",
+  "de": "Breitbandsonde Bank 1 Sonde 4, Lambda",
+  "en": "Wide-band O2 sensor bank 1 sensor 4, lambda"
+ },
+ {
+  "id": "c-live-names-36",
+  "de": "Breitbandsonde Bank 1 Sonde 4, Spannung",
+  "en": "Wide-band O2 sensor bank 1 sensor 4, voltage"
+ },
+ {
+  "id": "c-live-names-37",
+  "de": "Breitbandsonde Bank 2 Sonde 1 (vor Kat)",
+  "en": "Wide-band O2 sensor bank 2 sensor 1 (before catalyst)"
+ },
+ {
+  "id": "c-live-names-38",
+  "de": "Breitbandsonde Bank 2 Sonde 1 (vor Kat), Lambda",
+  "en": "Wide-band O2 sensor bank 2 sensor 1 (before catalyst), lambda"
+ },
+ {
+  "id": "c-live-names-39",
+  "de": "Breitbandsonde Bank 2 Sonde 1 (vor Kat), Spannung",
+  "en": "Wide-band O2 sensor bank 2 sensor 1 (before catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-40",
+  "de": "Breitbandsonde Bank 2 Sonde 2 (hinter Kat)",
+  "en": "Wide-band O2 sensor bank 2 sensor 2 (after catalyst)"
+ },
+ {
+  "id": "c-live-names-41",
+  "de": "Breitbandsonde Bank 2 Sonde 2 (hinter Kat), Lambda",
+  "en": "Wide-band O2 sensor bank 2 sensor 2 (after catalyst), lambda"
+ },
+ {
+  "id": "c-live-names-42",
+  "de": "Breitbandsonde Bank 2 Sonde 2 (hinter Kat), Spannung",
+  "en": "Wide-band O2 sensor bank 2 sensor 2 (after catalyst), voltage"
+ },
+ {
+  "id": "c-live-names-43",
+  "de": "Breitbandsonde Bank 2 Sonde 3",
+  "en": "Wide-band O2 sensor bank 2 sensor 3"
+ },
+ {
+  "id": "c-live-names-44",
+  "de": "Breitbandsonde Bank 2 Sonde 3, Lambda",
+  "en": "Wide-band O2 sensor bank 2 sensor 3, lambda"
+ },
+ {
+  "id": "c-live-names-45",
+  "de": "Breitbandsonde Bank 2 Sonde 3, Spannung",
+  "en": "Wide-band O2 sensor bank 2 sensor 3, voltage"
+ },
+ {
+  "id": "c-live-names-46",
+  "de": "Breitbandsonde Bank 2 Sonde 4",
+  "en": "Wide-band O2 sensor bank 2 sensor 4"
+ },
+ {
+  "id": "c-live-names-47",
+  "de": "Breitbandsonde Bank 2 Sonde 4, Lambda",
+  "en": "Wide-band O2 sensor bank 2 sensor 4, lambda"
+ },
+ {
+  "id": "c-live-names-48",
+  "de": "Breitbandsonde Bank 2 Sonde 4, Spannung",
+  "en": "Wide-band O2 sensor bank 2 sensor 4, voltage"
+ },
+ {
+  "id": "c-live-names-49",
+  "de": "Breitbandsonde Bank 1 Sonde 1 (vor Kat) (Strom)",
+  "en": "Wide-band O2 sensor bank 1 sensor 1 (before catalyst) (current)"
+ },
+ {
+  "id": "c-live-names-50",
+  "de": "Breitbandsonde Bank 1 Sonde 1 (vor Kat), Pumpstrom",
+  "en": "Wide-band O2 sensor bank 1 sensor 1 (before catalyst), current"
+ },
+ {
+  "id": "c-live-names-51",
+  "de": "Breitbandsonde Bank 1 Sonde 2 (hinter Kat) (Strom)",
+  "en": "Wide-band O2 sensor bank 1 sensor 2 (after catalyst) (current)"
+ },
+ {
+  "id": "c-live-names-52",
+  "de": "Breitbandsonde Bank 1 Sonde 2 (hinter Kat), Pumpstrom",
+  "en": "Wide-band O2 sensor bank 1 sensor 2 (after catalyst), current"
+ },
+ {
+  "id": "c-live-names-53",
+  "de": "Breitbandsonde Bank 1 Sonde 3 (Strom)",
+  "en": "Wide-band O2 sensor bank 1 sensor 3 (current)"
+ },
+ {
+  "id": "c-live-names-54",
+  "de": "Breitbandsonde Bank 1 Sonde 3, Pumpstrom",
+  "en": "Wide-band O2 sensor bank 1 sensor 3, current"
+ },
+ {
+  "id": "c-live-names-55",
+  "de": "Breitbandsonde Bank 1 Sonde 4 (Strom)",
+  "en": "Wide-band O2 sensor bank 1 sensor 4 (current)"
+ },
+ {
+  "id": "c-live-names-56",
+  "de": "Breitbandsonde Bank 1 Sonde 4, Pumpstrom",
+  "en": "Wide-band O2 sensor bank 1 sensor 4, current"
+ },
+ {
+  "id": "c-live-names-57",
+  "de": "Breitbandsonde Bank 2 Sonde 1 (vor Kat) (Strom)",
+  "en": "Wide-band O2 sensor bank 2 sensor 1 (before catalyst) (current)"
+ },
+ {
+  "id": "c-live-names-58",
+  "de": "Breitbandsonde Bank 2 Sonde 1 (vor Kat), Pumpstrom",
+  "en": "Wide-band O2 sensor bank 2 sensor 1 (before catalyst), current"
+ },
+ {
+  "id": "c-live-names-59",
+  "de": "Breitbandsonde Bank 2 Sonde 2 (hinter Kat) (Strom)",
+  "en": "Wide-band O2 sensor bank 2 sensor 2 (after catalyst) (current)"
+ },
+ {
+  "id": "c-live-names-60",
+  "de": "Breitbandsonde Bank 2 Sonde 2 (hinter Kat), Pumpstrom",
+  "en": "Wide-band O2 sensor bank 2 sensor 2 (after catalyst), current"
+ },
+ {
+  "id": "c-live-names-61",
+  "de": "Breitbandsonde Bank 2 Sonde 3 (Strom)",
+  "en": "Wide-band O2 sensor bank 2 sensor 3 (current)"
+ },
+ {
+  "id": "c-live-names-62",
+  "de": "Breitbandsonde Bank 2 Sonde 3, Pumpstrom",
+  "en": "Wide-band O2 sensor bank 2 sensor 3, current"
+ },
+ {
+  "id": "c-live-names-63",
+  "de": "Breitbandsonde Bank 2 Sonde 4 (Strom)",
+  "en": "Wide-band O2 sensor bank 2 sensor 4 (current)"
+ },
+ {
+  "id": "c-live-names-64",
+  "de": "Breitbandsonde Bank 2 Sonde 4, Pumpstrom",
+  "en": "Wide-band O2 sensor bank 2 sensor 4, current"
+ },
+ {
+  "id": "c-live-names-65",
+  "de": "Ansauglufttemperatur Bank 1 Sensor 1",
+  "en": "Intake air temperature bank 1 sensor 1"
+ },
+ {
+  "id": "c-live-names-66",
+  "de": "Ansauglufttemperatur Bank 1 Sensor 2",
+  "en": "Intake air temperature bank 1 sensor 2"
+ },
+ {
+  "id": "c-live-names-67",
+  "de": "Ansauglufttemperatur Bank 1 Sensor 3",
+  "en": "Intake air temperature bank 1 sensor 3"
+ },
+ {
+  "id": "c-live-names-68",
+  "de": "Ansauglufttemperatur Bank 2 Sensor 1",
+  "en": "Intake air temperature bank 2 sensor 1"
+ },
+ {
+  "id": "c-live-names-69",
+  "de": "Ansauglufttemperatur Bank 2 Sensor 2",
+  "en": "Intake air temperature bank 2 sensor 2"
+ },
+ {
+  "id": "c-live-names-70",
+  "de": "Ansauglufttemperatur Bank 2 Sensor 3",
+  "en": "Intake air temperature bank 2 sensor 3"
+ },
+ {
+  "id": "c-live-names-71",
+  "de": "Turboladertemperaturen A",
+  "en": "Turbocharger A temperatures"
+ },
+ {
+  "id": "c-live-names-72",
+  "de": "Turbolader A, Luft vor Verdichter",
+  "en": "Turbocharger A compressor inlet temperature"
+ },
+ {
+  "id": "c-live-names-73",
+  "de": "Turbolader A, Luft nach Verdichter",
+  "en": "Turbocharger A compressor outlet temperature"
+ },
+ {
+  "id": "c-live-names-74",
+  "de": "Turbolader A, Abgas vor Turbine",
+  "en": "Turbocharger A turbine inlet temperature"
+ },
+ {
+  "id": "c-live-names-75",
+  "de": "Turbolader A, Abgas nach Turbine",
+  "en": "Turbocharger A turbine outlet temperature"
+ },
+ {
+  "id": "c-live-names-76",
+  "de": "Turboladertemperaturen B",
+  "en": "Turbocharger B temperatures"
+ },
+ {
+  "id": "c-live-names-77",
+  "de": "Turbolader B, Luft vor Verdichter",
+  "en": "Turbocharger B compressor inlet temperature"
+ },
+ {
+  "id": "c-live-names-78",
+  "de": "Turbolader B, Luft nach Verdichter",
+  "en": "Turbocharger B compressor outlet temperature"
+ },
+ {
+  "id": "c-live-names-79",
+  "de": "Turbolader B, Abgas vor Turbine",
+  "en": "Turbocharger B turbine inlet temperature"
+ },
+ {
+  "id": "c-live-names-80",
+  "de": "Turbolader B, Abgas nach Turbine",
+  "en": "Turbocharger B turbine outlet temperature"
+ },
+ {
+  "id": "c-live-names-81",
+  "de": "Abgastemperatur Bank 1",
+  "en": "Exhaust gas temperature bank 1"
+ },
+ {
+  "id": "c-live-names-82",
+  "de": "Abgastemperatur Bank 2",
+  "en": "Exhaust gas temperature bank 2"
+ },
+ {
+  "id": "c-live-names-83",
+  "de": "Abgastemperatur Bank 1 Sensor 1",
+  "en": "Exhaust gas temperature bank 1 sensor 1"
+ },
+ {
+  "id": "c-live-names-84",
+  "de": "Abgastemperatur Bank 1 Sensor 2",
+  "en": "Exhaust gas temperature bank 1 sensor 2"
+ },
+ {
+  "id": "c-live-names-85",
+  "de": "Abgastemperatur Bank 1 Sensor 3",
+  "en": "Exhaust gas temperature bank 1 sensor 3"
+ },
+ {
+  "id": "c-live-names-86",
+  "de": "Abgastemperatur Bank 1 Sensor 4",
+  "en": "Exhaust gas temperature bank 1 sensor 4"
+ },
+ {
+  "id": "c-live-names-87",
+  "de": "Abgastemperatur Bank 1 Sensor 5",
+  "en": "Exhaust gas temperature bank 1 sensor 5"
+ },
+ {
+  "id": "c-live-names-88",
+  "de": "Abgastemperatur Bank 1 Sensor 6",
+  "en": "Exhaust gas temperature bank 1 sensor 6"
+ },
+ {
+  "id": "c-live-names-89",
+  "de": "Abgastemperatur Bank 1 Sensor 7",
+  "en": "Exhaust gas temperature bank 1 sensor 7"
+ },
+ {
+  "id": "c-live-names-90",
+  "de": "Abgastemperatur Bank 1 Sensor 8",
+  "en": "Exhaust gas temperature bank 1 sensor 8"
+ },
+ {
+  "id": "c-live-names-91",
+  "de": "Abgastemperatur Bank 2 Sensor 1",
+  "en": "Exhaust gas temperature bank 2 sensor 1"
+ },
+ {
+  "id": "c-live-names-92",
+  "de": "Abgastemperatur Bank 2 Sensor 2",
+  "en": "Exhaust gas temperature bank 2 sensor 2"
+ },
+ {
+  "id": "c-live-names-93",
+  "de": "Abgastemperatur Bank 2 Sensor 3",
+  "en": "Exhaust gas temperature bank 2 sensor 3"
+ },
+ {
+  "id": "c-live-names-94",
+  "de": "Abgastemperatur Bank 2 Sensor 4",
+  "en": "Exhaust gas temperature bank 2 sensor 4"
+ },
+ {
+  "id": "c-live-names-95",
+  "de": "Abgastemperatur Bank 2 Sensor 5",
+  "en": "Exhaust gas temperature bank 2 sensor 5"
+ },
+ {
+  "id": "c-live-names-96",
+  "de": "Abgastemperatur Bank 2 Sensor 6",
+  "en": "Exhaust gas temperature bank 2 sensor 6"
+ },
+ {
+  "id": "c-live-names-97",
+  "de": "Abgastemperatur Bank 2 Sensor 7",
+  "en": "Exhaust gas temperature bank 2 sensor 7"
+ },
+ {
+  "id": "c-live-names-98",
+  "de": "Abgastemperatur Bank 2 Sensor 8",
+  "en": "Exhaust gas temperature bank 2 sensor 8"
+ },
+ {
+  "id": "c-live-names-99",
+  "de": "Partikelfilter Bank 1, Drücke",
+  "en": "Particulate filter bank 1 pressures"
+ },
+ {
+  "id": "c-live-names-100",
+  "de": "Partikelfilter Bank 1, Differenzdruck",
+  "en": "Particulate filter bank 1, differential pressure"
+ },
+ {
+  "id": "c-live-names-101",
+  "de": "Partikelfilter Bank 1, Druck davor",
+  "en": "Particulate filter bank 1, inlet pressure"
+ },
+ {
+  "id": "c-live-names-102",
+  "de": "Partikelfilter Bank 1, Druck danach",
+  "en": "Particulate filter bank 1, outlet pressure"
+ },
+ {
+  "id": "c-live-names-103",
+  "de": "Partikelfilter Bank 2, Drücke",
+  "en": "Particulate filter bank 2 pressures"
+ },
+ {
+  "id": "c-live-names-104",
+  "de": "Partikelfilter Bank 2, Differenzdruck",
+  "en": "Particulate filter bank 2, differential pressure"
+ },
+ {
+  "id": "c-live-names-105",
+  "de": "Partikelfilter Bank 2, Druck davor",
+  "en": "Particulate filter bank 2, inlet pressure"
+ },
+ {
+  "id": "c-live-names-106",
+  "de": "Partikelfilter Bank 2, Druck danach",
+  "en": "Particulate filter bank 2, outlet pressure"
+ },
+ {
+  "id": "c-live-names-107",
+  "de": "Laufzeit Abgas-Sonderstrategien 1 bis 5",
+  "en": "Run time of AECD 1 to 5"
+ },
+ {
+  "id": "c-live-names-108",
+  "de": "Laufzeit Abgas-Sonderstrategien 6 bis 10",
+  "en": "Run time of AECD 6 to 10"
+ },
+ {
+  "id": "c-live-names-109",
+  "de": "Abgas-Sonderstrategie (AECD) 1, Zeit 1",
+  "en": "Emission control device (AECD) 1, timer 1"
+ },
+ {
+  "id": "c-live-names-110",
+  "de": "Abgas-Sonderstrategie (AECD) 1, Zeit 2",
+  "en": "Emission control device (AECD) 1, timer 2"
+ },
+ {
+  "id": "c-live-names-111",
+  "de": "Abgas-Sonderstrategie (AECD) 2, Zeit 1",
+  "en": "Emission control device (AECD) 2, timer 1"
+ },
+ {
+  "id": "c-live-names-112",
+  "de": "Abgas-Sonderstrategie (AECD) 2, Zeit 2",
+  "en": "Emission control device (AECD) 2, timer 2"
+ },
+ {
+  "id": "c-live-names-113",
+  "de": "Abgas-Sonderstrategie (AECD) 3, Zeit 1",
+  "en": "Emission control device (AECD) 3, timer 1"
+ },
+ {
+  "id": "c-live-names-114",
+  "de": "Abgas-Sonderstrategie (AECD) 3, Zeit 2",
+  "en": "Emission control device (AECD) 3, timer 2"
+ },
+ {
+  "id": "c-live-names-115",
+  "de": "Abgas-Sonderstrategie (AECD) 4, Zeit 1",
+  "en": "Emission control device (AECD) 4, timer 1"
+ },
+ {
+  "id": "c-live-names-116",
+  "de": "Abgas-Sonderstrategie (AECD) 4, Zeit 2",
+  "en": "Emission control device (AECD) 4, timer 2"
+ },
+ {
+  "id": "c-live-names-117",
+  "de": "Abgas-Sonderstrategie (AECD) 5, Zeit 1",
+  "en": "Emission control device (AECD) 5, timer 1"
+ },
+ {
+  "id": "c-live-names-118",
+  "de": "Abgas-Sonderstrategie (AECD) 5, Zeit 2",
+  "en": "Emission control device (AECD) 5, timer 2"
+ },
+ {
+  "id": "c-live-names-119",
+  "de": "Abgas-Sonderstrategie (AECD) 6, Zeit 1",
+  "en": "Emission control device (AECD) 6, timer 1"
+ },
+ {
+  "id": "c-live-names-120",
+  "de": "Abgas-Sonderstrategie (AECD) 6, Zeit 2",
+  "en": "Emission control device (AECD) 6, timer 2"
+ },
+ {
+  "id": "c-live-names-121",
+  "de": "Abgas-Sonderstrategie (AECD) 7, Zeit 1",
+  "en": "Emission control device (AECD) 7, timer 1"
+ },
+ {
+  "id": "c-live-names-122",
+  "de": "Abgas-Sonderstrategie (AECD) 7, Zeit 2",
+  "en": "Emission control device (AECD) 7, timer 2"
+ },
+ {
+  "id": "c-live-names-123",
+  "de": "Abgas-Sonderstrategie (AECD) 8, Zeit 1",
+  "en": "Emission control device (AECD) 8, timer 1"
+ },
+ {
+  "id": "c-live-names-124",
+  "de": "Abgas-Sonderstrategie (AECD) 8, Zeit 2",
+  "en": "Emission control device (AECD) 8, timer 2"
+ },
+ {
+  "id": "c-live-names-125",
+  "de": "Abgas-Sonderstrategie (AECD) 9, Zeit 1",
+  "en": "Emission control device (AECD) 9, timer 1"
+ },
+ {
+  "id": "c-live-names-126",
+  "de": "Abgas-Sonderstrategie (AECD) 9, Zeit 2",
+  "en": "Emission control device (AECD) 9, timer 2"
+ },
+ {
+  "id": "c-live-names-127",
+  "de": "Abgas-Sonderstrategie (AECD) 10, Zeit 1",
+  "en": "Emission control device (AECD) 10, timer 1"
+ },
+ {
+  "id": "c-live-names-128",
+  "de": "Abgas-Sonderstrategie (AECD) 10, Zeit 2",
+  "en": "Emission control device (AECD) 10, timer 2"
+ },
+ {
+  "id": "c-live-names-129",
+  "de": "Stickoxide Bank 1 Sensor 1",
+  "en": "NOx bank 1 sensor 1"
+ },
+ {
+  "id": "c-live-names-130",
+  "de": "Stickoxide Bank 1 Sensor 2",
+  "en": "NOx bank 1 sensor 2"
+ },
+ {
+  "id": "c-live-names-131",
+  "de": "Stickoxide Bank 2 Sensor 1",
+  "en": "NOx bank 2 sensor 1"
+ },
+ {
+  "id": "c-live-names-132",
+  "de": "Stickoxide Bank 2 Sensor 2",
+  "en": "NOx bank 2 sensor 2"
+ },
+ {
+  "id": "c-live-names-133",
+  "de": "Stickoxide korrigiert Bank 1 Sensor 1",
+  "en": "NOx corrected bank 1 sensor 1"
+ },
+ {
+  "id": "c-live-names-134",
+  "de": "Stickoxide korrigiert Bank 1 Sensor 2",
+  "en": "NOx corrected bank 1 sensor 2"
+ },
+ {
+  "id": "c-live-names-135",
+  "de": "Stickoxide korrigiert Bank 2 Sensor 1",
+  "en": "NOx corrected bank 2 sensor 1"
+ },
+ {
+  "id": "c-live-names-136",
+  "de": "Stickoxide korrigiert Bank 2 Sensor 2",
+  "en": "NOx corrected bank 2 sensor 2"
+ },
+ {
+  "id": "c-live-names-137",
+  "de": "Laufzeit Abgas-Sonderstrategien 11 bis 15",
+  "en": "Run time of AECD 11 to 15"
+ },
+ {
+  "id": "c-live-names-138",
+  "de": "Abgas-Sonderstrategie (AECD) 11, Zeit 1",
+  "en": "Emission control device (AECD) 11, timer 1"
+ },
+ {
+  "id": "c-live-names-139",
+  "de": "Abgas-Sonderstrategie (AECD) 11, Zeit 2",
+  "en": "Emission control device (AECD) 11, timer 2"
+ },
+ {
+  "id": "c-live-names-140",
+  "de": "Abgas-Sonderstrategie (AECD) 12, Zeit 1",
+  "en": "Emission control device (AECD) 12, timer 1"
+ },
+ {
+  "id": "c-live-names-141",
+  "de": "Abgas-Sonderstrategie (AECD) 12, Zeit 2",
+  "en": "Emission control device (AECD) 12, timer 2"
+ },
+ {
+  "id": "c-live-names-142",
+  "de": "Abgas-Sonderstrategie (AECD) 13, Zeit 1",
+  "en": "Emission control device (AECD) 13, timer 1"
+ },
+ {
+  "id": "c-live-names-143",
+  "de": "Abgas-Sonderstrategie (AECD) 13, Zeit 2",
+  "en": "Emission control device (AECD) 13, timer 2"
+ },
+ {
+  "id": "c-live-names-144",
+  "de": "Abgas-Sonderstrategie (AECD) 14, Zeit 1",
+  "en": "Emission control device (AECD) 14, timer 1"
+ },
+ {
+  "id": "c-live-names-145",
+  "de": "Abgas-Sonderstrategie (AECD) 14, Zeit 2",
+  "en": "Emission control device (AECD) 14, timer 2"
+ },
+ {
+  "id": "c-live-names-146",
+  "de": "Abgas-Sonderstrategie (AECD) 15, Zeit 1",
+  "en": "Emission control device (AECD) 15, timer 1"
+ },
+ {
+  "id": "c-live-names-147",
+  "de": "Abgas-Sonderstrategie (AECD) 15, Zeit 2",
+  "en": "Emission control device (AECD) 15, timer 2"
+ },
+ {
+  "id": "c-live-names-148",
+  "de": "Laufzeit Abgas-Sonderstrategien 16 bis 20",
+  "en": "Run time of AECD 16 to 20"
+ },
+ {
+  "id": "c-live-names-149",
+  "de": "Abgas-Sonderstrategie (AECD) 16, Zeit 1",
+  "en": "Emission control device (AECD) 16, timer 1"
+ },
+ {
+  "id": "c-live-names-150",
+  "de": "Abgas-Sonderstrategie (AECD) 16, Zeit 2",
+  "en": "Emission control device (AECD) 16, timer 2"
+ },
+ {
+  "id": "c-live-names-151",
+  "de": "Abgas-Sonderstrategie (AECD) 17, Zeit 1",
+  "en": "Emission control device (AECD) 17, timer 1"
+ },
+ {
+  "id": "c-live-names-152",
+  "de": "Abgas-Sonderstrategie (AECD) 17, Zeit 2",
+  "en": "Emission control device (AECD) 17, timer 2"
+ },
+ {
+  "id": "c-live-names-153",
+  "de": "Abgas-Sonderstrategie (AECD) 18, Zeit 1",
+  "en": "Emission control device (AECD) 18, timer 1"
+ },
+ {
+  "id": "c-live-names-154",
+  "de": "Abgas-Sonderstrategie (AECD) 18, Zeit 2",
+  "en": "Emission control device (AECD) 18, timer 2"
+ },
+ {
+  "id": "c-live-names-155",
+  "de": "Abgas-Sonderstrategie (AECD) 19, Zeit 1",
+  "en": "Emission control device (AECD) 19, timer 1"
+ },
+ {
+  "id": "c-live-names-156",
+  "de": "Abgas-Sonderstrategie (AECD) 19, Zeit 2",
+  "en": "Emission control device (AECD) 19, timer 2"
+ },
+ {
+  "id": "c-live-names-157",
+  "de": "Abgas-Sonderstrategie (AECD) 20, Zeit 1",
+  "en": "Emission control device (AECD) 20, timer 1"
+ },
+ {
+  "id": "c-live-names-158",
+  "de": "Abgas-Sonderstrategie (AECD) 20, Zeit 2",
+  "en": "Emission control device (AECD) 20, timer 2"
+ }
+]

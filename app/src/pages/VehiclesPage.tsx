@@ -15,6 +15,7 @@ import { t, translator } from "../i18n";
 import { useAppEvent } from "../lib/hooks";
 import { noKLineCable } from "../lib/platform";
 import { emitApp } from "../lib/store";
+import { halfWidth } from "../lib/typing";
 import { bodyStyleFor, identifyGeneration, vinHits } from "../lib/vehicleIdentity";
 import { navigate } from "../shell/nav";
 import { startYear } from "./connect/shared";
@@ -152,7 +153,7 @@ export default function VehiclesPage() {
   const runSearch = useCallback(
     async (text: string) => {
       const turn = ++searchTurn.current;
-      const q = text.trim();
+      const q = halfWidth(text).trim();
       let hits: VehicleGenerationInfo[] = [];
       try {
         if (!q) {
@@ -240,7 +241,7 @@ export default function VehiclesPage() {
 
   const checkVin = useCallback(
     async (raw: string) => {
-      const text = raw.trim().toUpperCase();
+      const text = halfWidth(raw).trim().toUpperCase();
       if (!text) {
         setVinResult(null);
         return;
