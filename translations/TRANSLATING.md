@@ -95,6 +95,7 @@ list yet; if a workshop in your country says something else, please tell us.
 | control module (fault codes) | 控制模块 | コントロールモジュール | 제어 모듈 |
 | live data | 实时数据 | ライブデータ | 실시간 데이터 |
 | readiness | 就绪状态 | レディネス | 준비 상태 |
+| test | 测试 | テスト | 테스트 |
 | to clear | 清除 | 消去 | 삭제 |
 | adapter | 适配器 | アダプター | 어댑터 |
 | connector | 插头 | コネクター | 커넥터 |
