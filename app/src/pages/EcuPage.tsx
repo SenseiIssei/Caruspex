@@ -331,7 +331,7 @@ export default function EcuPage() {
       {!running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
         <div className="hint wrap fade-in">
           {tr(
-            'VW, Audi, Seat und Skoda von etwa 2004 bis 2012: Viele Steuergeräte antworten dort nur über TP 2.0. Dafür das Auto über eine CAN-Schnittstelle verbinden und auf der Seite "%1" TP 2.0 wählen.',
+            'VW, Audi, Seat und Skoda von etwa 2004 bis 2012: Caruspex fragt hier auch über TP 2.0. Manche Steuergeräte hängen in diesen Autos nur an der K-Leitung. Die liest Caruspex mit einem KKL-Kabel auf der Seite "%1".',
             t("caruspex::MainWindow", "Steuergeräte über KKL"),
           )}
         </div>
@@ -471,7 +471,7 @@ export default function EcuPage() {
                   );
                 })}
               </div>
-              {current.dtcsRead && current.dtcs.length > 0 ? (
+              {current.dtcsRead && current.dtcs.length > 0 && current.bus !== "tp20" ? (
                 <div>
                   <Button variant="danger" icon="trash" className="ecu-clear" onClick={() => void clearUnit(current)}>
                     {tr("Fehler dieses Steuergeräts löschen")}

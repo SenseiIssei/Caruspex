@@ -7,9 +7,13 @@
 //!
 //! - `ATPB C0 01`, `ATSPB`: 11-bit ids, as many bytes as given (no padding),
 //!   no ISO-TP, 500 kbit/s.
-//! - Only ids 0x200 to 0x3FF come through: the answers to the channel setup
-//!   (0x200 plus the address) and the id Caruspex asks the units to send on
-//!   (0x300). At 38400 baud an adapter cannot pass on a whole busy bus.
+//! - Only two ids come through: the answer to the channel setup (0x200 plus
+//!   the address) and the id Caruspex asks the units to send on (0x300). At
+//!   38400 baud an adapter cannot pass on a whole busy bus, and a steady
+//!   stream is worse than slow: the driver of an FTDI chip hands over nothing
+//!   until 4 KB are together or the line is quiet. On an Audi A4 B7, whose
+//!   diagnostic socket carries the frames of the drivetrain (280, 288, 320,
+//!   380), every answer came half a second late.
 //! - After a frame the adapter listens for about a second (`ATSTFF`, no
 //!   adaptive timing) and then prints its prompt. A character ends the
 //!   listening early; this is how an acknowledgement gets out within the
@@ -21,6 +25,7 @@
 //! packet, which `Tp20` copes with.
 
 use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use caruspex_i18n::l;
 use caruspex_link::timing::now_ms;
@@ -295,7 +300,76 @@ impl ElmCanLink {
     }
 }
 
+/// The port of a session that goes on afterwards.
+struct Lent(Arc<Mutex<Box<dyn Transport>>>);
+
+impl Lent {
+    fn port(&self) -> MutexGuard<'_, Box<dyn Transport>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl Transport for Lent {
+    fn write(&mut self, data: &[u8]) -> bool {
+        self.port().write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        self.port().read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.port().flush_input();
+    }
+    fn name(&self) -> String {
+        self.port().name()
+    }
+    fn lost(&mut self) -> bool {
+        self.port().lost()
+    }
+}
+
+/// Lends the port of an ELM327 session for raw CAN frames: `work` gets the
+/// link, or why there is none, and gives it back by dropping it. The adapter
+/// needs a reset afterwards ([`caruspex_link::Elm327::take_up_again`]).
+/// `None` only when `work` kept the link.
+pub fn lend_for_raw_can(
+    port: Box<dyn Transport>,
+    log: Option<LogFn>,
+    work: impl FnOnce(Result<ElmCanLink, String>),
+) -> Option<Box<dyn Transport>> {
+    let port = Arc::new(Mutex::new(port));
+    work(ElmCanLink::open(Box::new(Lent(port.clone())), log));
+    Some(
+        Arc::into_inner(port)?
+            .into_inner()
+            .unwrap_or_else(|e| e.into_inner()),
+    )
+}
+
 impl CanLink for ElmCanLink {
+    fn listen_to(&mut self, ids: &[u32]) {
+        let Some((&first, more)) = ids.split_first() else {
+            return;
+        };
+        if self.stn {
+            // STFPC is the newer name of STFCP: clear all pass filters.
+            let cleared = self.ok("STFPC") || self.ok("STFCP");
+            if cleared
+                && ids.iter().all(|id| {
+                    self.ok(&format!("STFPA {id:04X},07FF"))
+                        || self.ok(&format!("STFAP {id:04X},07FF"))
+                })
+            {
+                return;
+            }
+        }
+        // An ELM327 has one filter: what the ids have in common.
+        let mask = more
+            .iter()
+            .fold(0x7FF, |mask, id| mask & !(first ^ id) & 0x7FF);
+        self.ok(&format!("ATCF{:03X}", first & mask));
+        self.ok(&format!("ATCM{mask:03X}"));
+    }
+
     fn send(&mut self, frame: &CanFrame) -> bool {
         if frame.extended || frame.id > 0x7FF || frame.data.is_empty() || frame.data.len() > 8 {
             return false;

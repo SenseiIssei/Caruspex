@@ -528,6 +528,11 @@ impl Worker {
             }
             self.emit("uds_ecu_result", json!({ "row": uds_row(ecu, bus) }));
         }
+        if bus == StnBus::HighSpeed && !self.cancelled() && self.may_speak_tp20(family) {
+            let (more, faulty) = self.scan_tp20(turn);
+            present += more;
+            with_faults += faulty;
+        }
         // A scan that lost its adapter on the way is no whole one: the garage
         // would keep it, and the next comparison miss the other units.
         let over = self.link_over();

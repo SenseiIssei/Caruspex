@@ -11,6 +11,10 @@ const OTHER = 17;
 // pending count as faults.
 export const isActive = (d: UdsDtcRow): boolean => d.testFailed || d.confirmed || d.pending;
 
+// The scan a unit comes from: the ones over TP 2.0 (VW group) belong to the
+// scan of the usual bus.
+export const scanBus = (unit: UdsEcuRow): string => (unit.bus === "tp20" ? "hs" : (unit.bus ?? "hs"));
+
 export const hasFaults = (unit: UdsEcuRow): boolean => unit.dtcs.some(isActive);
 
 // What the list says about a unit. One that kept its fault memory to itself is

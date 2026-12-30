@@ -68,6 +68,7 @@ mod silence;
 mod truck;
 mod truck_check;
 mod uds;
+mod uds_tp20;
 mod used_car;
 mod watch;
 pub(crate) mod writes;
@@ -507,6 +508,8 @@ pub struct Worker {
     /// The car was asked for its VIN on this connection. One that has none
     /// to give (older cars) is not asked again with every read of its codes.
     vin_asked: bool,
+    /// The engine unit calls itself one of a diesel (found over TP 2.0).
+    diesel_unit: bool,
     /// The VIN the car sent with the network search (ENET, DoIP), for a car
     /// that answers no OBD.
     network_vin: String,
@@ -750,6 +753,7 @@ impl Worker {
             picked_model: None,
             garage_snapshot: Vec::new(),
             vin_asked: false,
+            diesel_unit: false,
             network_vin: String::new(),
             never_over_can: false,
             left_out: Vec::new(),

@@ -16,7 +16,8 @@
 //! A control unit may answer one request with several messages, each up to
 //! P2max (50 ms) after the one before it (ISO 14230-2).
 
-use caruspex_data::vag_faults::describe_vag_fault;
+use caruspex_data::dtc::describe_dtc;
+use caruspex_data::vag_faults::{describe_vag_fault, vag_code_from_sae};
 use caruspex_i18n::l;
 use caruspex_link::ByteStream;
 use caruspex_link::guard::{may_reach_a_car, service_refused};
@@ -391,14 +392,29 @@ pub(crate) fn decode_kwp2000_fault(
 
 /// The readable text of a ReadEcuIdentification 0x9B answer (part number
 /// and description), service byte first.
+///
+/// After the part number (12 characters) and the version (4) come ten bytes
+/// with the coding and the workshop number, then the description. They are no
+/// text: an Audi A4 B7 has `03 00 00 48 01 5B 38 DE 2B 67` there, which would
+/// read as "H[8^+g".
 pub(crate) fn identification_text(reply: &[u8]) -> String {
-    reply
-        .iter()
-        .skip(1)
-        .map(|&b| b & 0x7F)
-        .filter(|&c| (0x20..0x7F).contains(&c))
-        .map(char::from)
-        .collect()
+    let text = |bytes: &[u8]| -> String {
+        bytes
+            .iter()
+            .map(|&b| b & 0x7F)
+            .filter(|&c| (0x20..0x7F).contains(&c))
+            .map(char::from)
+            .collect()
+    };
+    let is_text = |b: &u8| (0x20..0x7F).contains(b);
+    if let Some((head, rest)) = reply.split_at_checked(18)
+        && let Some((coding, description)) = rest.split_at_checked(10)
+        && !coding.iter().all(is_text)
+        && description.iter().all(is_text)
+    {
+        return format!("{} {}", text(&head[1..]), text(description));
+    }
+    text(reply.get(1..).unwrap_or_default())
 }
 
 /// Whether a ReadDTCByStatus answer has all the entries it announces.
@@ -438,6 +454,33 @@ pub(crate) fn faults_from_reply(reply: &[u8], ecu_address: u8) -> Vec<Kwp1281Fau
         }
     }
     out
+}
+
+/// The same from the answer to `18 00`, where the codes are those of SAE J2012
+/// (0x0299 is P0299). Engine units with EDC16 only know this list.
+pub(crate) fn sae_faults_from_reply(reply: &[u8]) -> Vec<Kwp1281Fault> {
+    reply
+        .get(2..)
+        .unwrap_or_default()
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .take(reply.get(1).map_or(0, |&count| usize::from(count)))
+        .filter(|entry| entry[..2] != [0, 0] && entry[..2] != [0xFF, 0xFF])
+        .map(|&[high, low, status]| {
+            let raw = u16::from_be_bytes([high, low]);
+            let mut fault = decode_kwp2000_fault(high, low, status, -1);
+            if let Some(code) = vag_code_from_sae(raw) {
+                fault.code = code;
+                fault.text = describe_vag_fault(code, -1);
+            } else {
+                let letter = ['P', 'C', 'B', 'U'][usize::from(high >> 6)];
+                let code = format!("{letter}{:04X}", raw & 0x3FFF);
+                fault.text = format!("{code} - {}", describe_dtc(&code));
+            }
+            fault
+        })
+        .collect()
 }
 
 /// The values of a ReadDataByLocalIdentifier answer: 0x61, group number,
