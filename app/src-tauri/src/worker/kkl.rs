@@ -17,7 +17,7 @@ use caruspex_protocols::{
 use serde_json::json;
 
 use super::faults::not_read;
-use super::{J2534_DEVICE_PREFIX, TP20_DEVICE, Worker};
+use super::{J2534_DEVICE_PREFIX, KKL_CONNECTION, TP20_DEVICE, Worker};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -104,7 +104,7 @@ pub(super) fn open_vag_line(
 }
 
 impl Worker {
-    fn kkl_only_reads(&self) -> bool {
+    pub(super) fn kkl_only_reads(&self) -> bool {
         only_reads(cfg!(target_os = "android"), self.kkl_on_can)
     }
 
@@ -390,6 +390,11 @@ impl Worker {
     // a few seconds because of the 5-baud wake-up address; for control units
     // that are not fitted, the time spent waiting for a reply comes on top.
     pub(super) fn scan_all_ecus(&mut self, device: &str, clear_attempts: i32) {
+        if device == KKL_CONNECTION {
+            self.scan_units_over_kkl(clear_attempts);
+            return;
+        }
+        self.kkl_units = None;
         self.close_kkl();
         self.cancel.store(false, Ordering::SeqCst);
 
@@ -438,7 +443,7 @@ impl Worker {
     ) -> (i32, i32, String) {
         let list = known_ecus();
         let total = list.len();
-        self.emit("scan_started", json!({ "total": total }));
+        self.tell_kkl_scan("scan_started", json!({ "total": total }));
         self.busy(true);
 
         let mut present = 0i32;
@@ -511,7 +516,7 @@ impl Worker {
             name: ecu_name(ecu).to_string(),
             ..EcuScanRow::default()
         };
-        self.emit(
+        self.tell_kkl_scan(
             "scan_progress",
             json!({
                 "ecuName": row.name,
@@ -537,7 +542,10 @@ impl Worker {
                     "does not respond, probably not fitted",
                 )
             };
-            self.emit("scan_ecu_result", json!({ "row": row }));
+            if probe.heard() {
+                self.keep_kkl_unit(&row, &[]);
+            }
+            self.tell_kkl_scan("scan_ecu_result", json!({ "row": row }));
             return Err(error);
         }
 
@@ -553,8 +561,10 @@ impl Worker {
             identification.join("  |  ")
         );
 
+        let mut entries = Vec::new();
         match probe.read_faults() {
             Ok(faults) => {
+                entries.clone_from(&faults);
                 row.faults = fault_rows(&faults);
                 row.faults_read = true;
                 row.note = if row.faults.is_empty() {
@@ -584,6 +594,7 @@ impl Worker {
                             attempt += 1;
                             continue;
                         }
+                        self.kkl_unit_cleared(ecu);
                         sleep_ms(400);
                         let rest = probe.read_faults();
                         cleared = rest.as_ref().is_ok_and(|rest| rest.is_empty());
@@ -594,10 +605,12 @@ impl Worker {
                     let unread = match left {
                         Some(Ok(rest)) => {
                             row.faults = fault_rows(&rest);
+                            entries = rest;
                             None
                         }
                         Some(Err(error)) => {
                             row.faults.clear();
+                            entries.clear();
                             row.faults_read = false;
                             Some(not_read(&error))
                         }
@@ -637,7 +650,8 @@ impl Worker {
         }
         probe.disconnect();
         let faulty = !row.faults.is_empty();
-        self.emit("scan_ecu_result", json!({ "row": row }));
+        self.keep_kkl_unit(&row, &entries);
+        self.tell_kkl_scan("scan_ecu_result", json!({ "row": row }));
         Ok(faulty)
     }
 

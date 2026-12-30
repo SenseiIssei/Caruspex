@@ -369,7 +369,7 @@ function SetupDialog() {
             </div>
             {kind === "kkl" ? (
               <Note icon="info" tone="var(--info)">
-                {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Steuergeräte über KKL.")}
+                {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Alle Steuergeräte.")}
               </Note>
             ) : kind === "kdcan" ? (
               <Note icon="info" tone="var(--info)">

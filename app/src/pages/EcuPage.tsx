@@ -14,14 +14,16 @@ import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
-import { noKklCable } from "../lib/platform";
+import { kklOnlyReads, noKklCable } from "../lib/platform";
 import { isActive, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
-import { cableNote } from "../state/kLine";
+import { cableNote, kkl, onlyReadsNote, useOverKkl } from "../state/kLine";
 import { addScan, scanNews, scanUnit } from "../state/scans";
-import { session, useSession } from "../state/session";
+import { session, useSession, useSettings } from "../state/session";
+import { KklBlocks } from "./ecu/KklBlocks";
 import { shortDateTime } from "./garage/shared";
+import { KKL_CONNECTION, askClearEverywhere } from "./WorkshopShared";
 import "./EcuPage.css";
 
 const tr = translator("caruspex::EcuPage");
@@ -37,6 +39,9 @@ const Kind = {
 function hexId(id: number, extended: boolean): string {
   return id.toString(16).toUpperCase().padStart(extended ? 8 : 3, "0");
 }
+
+// The K-line has one address per unit, which its name begins with.
+const unitId = (r: UdsEcuRow) => (r.bus === "kkl" ? r.request.toString(16).toUpperCase().padStart(2, "0") : hexId(r.request, r.extended29));
 
 function kindIcon(kind: number): IconName {
   switch (kind) {
@@ -99,6 +104,8 @@ function isUnit(r: UdsEcuRow, selected: string | null): boolean {
 
 export default function EcuPage() {
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
+  const settings = useSettings();
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const vin = useSession((s) => s.vin);
   const year = useSession((s) => s.identity?.year ?? 0);
@@ -119,6 +126,8 @@ export default function EcuPage() {
   const [rows, setRows] = useState<UdsEcuRow[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [infos, setInfos] = useState<Record<string, DtcInfo>>({});
+  // The lines of "clear everywhere" over a KKL cable; null without one.
+  const [clearLog, setClearLog] = useState<string[] | null>(null);
   const asked = useRef(new Set<string>());
   // The units of the scan that runs, for the garage.
   const found = useRef(new Map<string, UdsEcuRow>());
@@ -190,7 +199,10 @@ export default function EcuPage() {
     setSelected(null);
     setStatus("");
     setEmptyText("");
+    setClearLog(null);
   });
+
+  useBackendEvent("clear_progress", ({ line }) => setClearLog((log) => (log === null ? null : [...log, line])));
 
   useBackendEvent("uds_scan_started", ({ total, generic }) => {
     setRunning(true);
@@ -290,25 +302,35 @@ export default function EcuPage() {
     if (ok) void call("clear_uds_ecu", { request: r.request, response: r.response, extended29: r.extended29, name: r.name });
   };
 
+  const clearEverywhere = async () => {
+    const clearAttempts = settings.clearAttempts > 0 ? settings.clearAttempts : 1;
+    if (!(await askClearEverywhere(clearAttempts))) return;
+    setClearLog([]);
+    void call("scan_all_ecus", { device: KKL_CONNECTION, clearAttempts });
+  };
+
   return (
     <Page className="ecu-page">
       <PageHeader
         eyebrow={tr("Werkstatt")}
         title={tr("Alle Steuergeräte")}
-        subtitle={tr(
+        subtitle={overKkl ? kkl("Fragt über das KKL-Kabel jedes bekannte Steuergerät nacheinander: Motor, ABS, Airbag, Klima, Kombi und mehr. Das dauert ein bis zwei Minuten. Solange pausieren die Werte des Motors, danach laufen sie von selbst weiter.") : tr(
           "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über das KKL-Kabel.",
         ) + cableNote()}
       />
       <TermStrip ids={noKklCable ? ["ecu", "uds", "can", "elm327"] : ["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
 
       <div className="ecu-bar">
-        <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={setFamily} />
+        {overKkl ? null : <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={setFamily} />}
         <Button
           variant="primary"
           icon="search"
           disabled={!connected || running}
           busy={running}
-          onClick={() => void call("scan_uds", { family })}
+          onClick={() => {
+            setClearLog(null);
+            void call("scan_uds", { family });
+          }}
         >
           {tr("Steuergeräte suchen")}
         </Button>
@@ -317,7 +339,13 @@ export default function EcuPage() {
             {tr("Abbrechen")}
           </Button>
         ) : null}
+        {overKkl && !kklOnlyReads ? (
+          <Button variant="danger" icon="trash" disabled={running} onClick={() => void clearEverywhere()}>
+            {t("caruspex::ScanPage", "Überall löschen")}
+          </Button>
+        ) : null}
       </div>
+      {overKkl && kklOnlyReads ? <div className="hint wrap">{onlyReadsNote()}</div> : null}
       {otherBus && !running ? (
         <div className="subtle ecu-status">
           {tr(
@@ -328,7 +356,9 @@ export default function EcuPage() {
       {progress ? <Progress value={progress.total > 0 ? (100 * progress.value) / progress.total : 0} /> : null}
       {status && !(rows.length === 0 && status === emptyText) ? <div className="subtle ecu-status">{status}</div> : null}
 
-      {!running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
+      {clearLog && clearLog.length > 0 ? <div className="ws-log fade-in">{clearLog.join("\n")}</div> : null}
+
+      {!overKkl && !running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
         <div className="hint wrap fade-in">
           {tr(
             'VW, Audi, Seat und Skoda von etwa 2004 bis 2012: Viele Steuergeräte antworten dort nur über TP 2.0. Dafür das Auto über eine CAN-Schnittstelle verbinden und auf der Seite "%1" TP 2.0 wählen.',
@@ -400,7 +430,7 @@ export default function EcuPage() {
                       <span className="ecu-item-text">
                         <span className="ecu-item-name">{unitName(r)}</span>
                         <span className="ecu-item-sub">
-                          <span className="mono ltr">{hexId(r.request, r.extended29)}</span>
+                          <span className="mono ltr">{unitId(r)}</span>
                           {"  ·  "}
                           <span style={{ color: tone }}>{summary}</span>
                         </span>
@@ -417,7 +447,7 @@ export default function EcuPage() {
               <div>
                 <h2 className="page-title ecu-name">{unitName(current)}</h2>
                 <div className="hint">
-                  {tr("Anfrage %1, Antwort %2", hexId(current.request, current.extended29), hexId(current.response, current.extended29))}
+                  {current.bus === "kkl" ? null : tr("Anfrage %1, Antwort %2", hexId(current.request, current.extended29), hexId(current.response, current.extended29))}
                 </div>
               </div>
               <div className="ecu-facts">
@@ -471,12 +501,19 @@ export default function EcuPage() {
                   );
                 })}
               </div>
-              {current.dtcsRead && current.dtcs.length > 0 ? (
+              {current.bus !== "kkl" && current.dtcsRead && current.dtcs.length > 0 ? (
                 <div>
                   <Button variant="danger" icon="trash" className="ecu-clear" onClick={() => void clearUnit(current)}>
                     {tr("Fehler dieses Steuergeräts löschen")}
                   </Button>
                 </div>
+              ) : null}
+              {current.bus === "kkl" && overKkl ? (
+                <>
+                  <hr className="divider" />
+                  <h3 className="section-title">{t("caruspex::SettingsPage", "Messwerte")}</h3>
+                  <KklBlocks key={current.request} unit={current} disabled={running} />
+                </>
               ) : null}
             </Card>
           ) : null}

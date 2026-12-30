@@ -254,7 +254,7 @@ export function busForKind(kind: number): BusKind {
 // The bus of one unit: how it was read first (K-line, the MS-CAN or SW-CAN
 // of an OBDLink), then by its kind.
 export function busFor(e: EcuInput, kline: boolean): BusKind {
-  if (e.source === "kline" || (kline && e.source === "obd")) return "kline";
+  if (e.source === "kline" || e.bus === "kkl" || (kline && e.source === "obd")) return "kline";
   if (e.bus === "ms") return "mscan";
   if (e.bus === "sw") return "swcan";
   return busForKind(e.kind);

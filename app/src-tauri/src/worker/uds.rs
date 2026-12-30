@@ -278,6 +278,10 @@ impl Worker {
             finished(self, 0, 0, false, w("Erst verbinden.", "Connect first."));
             return;
         }
+        if self.kkl_obd.is_some() {
+            self.scan_units_over_kkl(0);
+            return;
+        }
         if self.elm.left_can_by_hand() {
             // That says something about the adapter, not about the car.
             finished(

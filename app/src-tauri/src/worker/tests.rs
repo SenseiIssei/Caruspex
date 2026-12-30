@@ -5221,3 +5221,80 @@ fn a_silent_engine_over_kkl_asks_for_the_ignition() {
     assert_eq!(failed[0]["help"]["items"][0]["id"], "ignition");
     assert!(Collect::named(&events, "connected").is_empty());
 }
+
+#[test]
+fn all_units_over_the_kkl_connection_come_like_those_of_a_can_scan() {
+    let (mut worker, sink) = a2_worker();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.handle(Job::ScanUds(String::new()));
+    let events = sink.take();
+    let started = Collect::named(&events, "uds_scan_started");
+    assert_eq!(started[0]["bus"], "kkl");
+    assert_eq!(started[0]["total"], 11);
+    let rows = Collect::named(&events, "uds_ecu_result");
+    assert_eq!(rows.len(), 5, "{events:?}");
+    let engine = &rows[0]["row"];
+    assert_eq!(engine["request"], 0x01);
+    assert_eq!(engine["partNumber"], "036906034AM");
+    assert_eq!(engine["bus"], "kkl");
+    // The same code as on the page of the engine faults.
+    assert_eq!(engine["dtcs"][0]["code"], "P0300");
+    let abs = rows.iter().find(|r| r["row"]["request"] == 0x03).unwrap();
+    assert_eq!(
+        abs["row"]["kind"],
+        caruspex_data::ecu_addresses::EcuKind::Brakes as i32
+    );
+    let end = Collect::named(&events, "uds_scan_finished");
+    assert_eq!(end[0]["present"], 5);
+    assert_eq!(end[0]["note"], "");
+    // The pages that listen to both kinds of scan get the units once.
+    for name in ["scan_started", "scan_ecu_result", "scan_finished"] {
+        assert!(Collect::named(&events, name).is_empty(), "{name}");
+    }
+    assert_eq!(a2_changes(), 0, "a scan only reads");
+
+    // The engine has the cable again and its values go on.
+    assert!(!worker.kkl_cable_lent());
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    assert!(!Collect::named(&events, "live_values").is_empty());
+}
+
+#[test]
+fn clearing_all_units_over_the_kkl_connection_reads_the_engine_again() {
+    let (mut worker, sink) = a2_worker();
+    sink.take();
+    // The simulated car refuses to clear, and so the engine has its fault.
+    worker.handle(Job::ScanAllEcus {
+        device: KKL_CONNECTION.into(),
+        clear_attempts: 1,
+    });
+    let events = sink.take();
+    assert!(a2_changes() > 0);
+    assert!(Collect::named(&events, "memory_cleared").is_empty());
+    assert_eq!(Collect::named(&events, "uds_scan_finished").len(), 1);
+    assert!(Collect::named(&events, "scan_finished").is_empty());
+
+    // This one clears.
+    for (address, engine) in [(0x01, 1), (0x15, 0)] {
+        let mut car = ScanCar::new(&[address], &[], false);
+        let fault = caruspex_protocols::Kwp1281Fault {
+            code: 532,
+            ..Default::default()
+        };
+        car.faults = [Ok(vec![fault]), Ok(vec![])].into();
+        worker.kkl_units = Some(Default::default());
+        worker.scan_vag_units(&mut car, 1);
+        worker.kkl_units_done("", false);
+        let events = sink.take();
+        assert_eq!(Collect::named(&events, "memory_cleared").len(), engine);
+        assert_eq!(Collect::named(&events, "faults").len(), 1, "{events:?}");
+        let end = Collect::named(&events, "uds_scan_finished");
+        assert_eq!(
+            (&end[0]["present"], &end[0]["withFaults"]),
+            (&json!(1), &json!(0))
+        );
+    }
+}

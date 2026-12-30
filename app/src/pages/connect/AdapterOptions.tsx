@@ -300,7 +300,7 @@ export function AdapterOptions({
             </div>
             <div className="hint">{tu("USB-Kabel ohne ELM327, für ältere VW, Audi, Seat und Skoda.")}</div>
             <div className="hint">
-              {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Steuergeräte über KKL.")}
+              {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Alle Steuergeräte.")}
               {cableNote()}
             </div>
           </>

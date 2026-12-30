@@ -286,5 +286,53 @@
    "hi": "इलेक्ट्रिक और हाइब्रिड कारों का बैटरी डेटा केवल OBD अडैप्टर से मिलता है, KKL केबल से नहीं।",
    "id": "Data baterai mobil listrik dan hibrida hanya tersedia lewat adaptor OBD, bukan lewat kabel KKL."
   }
+ },
+ {
+  "context": "caruspex::KklConnection",
+  "de": "Fragt über das KKL-Kabel jedes bekannte Steuergerät nacheinander: Motor, ABS, Airbag, Klima, Kombi und mehr. Das dauert ein bis zwei Minuten. Solange pausieren die Werte des Motors, danach laufen sie von selbst weiter.",
+  "en": "Asks every known control unit over the KKL cable, one after another: engine, ABS, airbag, climate, instrument cluster and more. This takes one to two minutes. The engine values pause meanwhile and go on by themselves afterwards.",
+  "tr": {
+   "es": "Pregunta a cada unidad de control conocida con el cable KKL, una tras otra: motor, ABS, airbag, climatizador, cuadro y más. Tarda de uno a dos minutos. Mientras tanto los valores del motor se detienen y luego continúan solos.",
+   "fr": "Interroge chaque calculateur connu avec le câble KKL, l'un après l'autre : moteur, ABS, airbag, climatisation, combiné et plus. Cela prend une à deux minutes. Pendant ce temps les valeurs du moteur sont en pause, puis elles reprennent toutes seules.",
+   "pt": "Consulta cada central conhecida com o cabo KKL, uma após a outra: motor, ABS, airbag, ar condicionado, painel e mais. Demora um a dois minutos. Entretanto os valores do motor param e depois continuam sozinhos.",
+   "it": "Interroga ogni centralina conosciuta con il cavo KKL, una dopo l'altra: motore, ABS, airbag, clima, quadro strumenti e altro. Richiede uno o due minuti. Nel frattempo i valori del motore sono in pausa e poi riprendono da soli.",
+   "nl": "Vraagt elke bekende regeleenheid via de KKL-kabel, een voor een: motor, ABS, airbag, airco, instrumentenpaneel en meer. Dat duurt een tot twee minuten. Intussen pauzeren de motorwaarden, daarna lopen ze vanzelf verder.",
+   "pl": "Pyta przez kabel KKL każdy znany sterownik po kolei: silnik, ABS, airbag, klimatyzacja, zegary i inne. Trwa to jedną do dwóch minut. W tym czasie wartości silnika są wstrzymane, a potem same wracają.",
+   "cs": "Ptá se přes kabel KKL každé známé řídicí jednotky postupně: motor, ABS, airbag, klimatizace, přístroje a další. Trvá to jednu až dvě minuty. Hodnoty motoru se zatím pozastaví a pak samy pokračují.",
+   "ru": "Опрашивает через кабель KKL каждый известный блок управления по очереди: двигатель, ABS, airbag, климат, приборы и другие. Это занимает одну-две минуты. На это время значения двигателя приостанавливаются, затем продолжаются сами.",
+   "uk": "Опитує через кабель KKL кожен відомий блок керування по черзі: двигун, ABS, airbag, клімат, прилади та інші. Це триває одну-дві хвилини. На цей час значення двигуна призупиняються, потім продовжуються самі.",
+   "tr": "KKL kablosuyla bilinen her kontrol ünitesine sırayla sorar: motor, ABS, airbag, klima, gösterge paneli ve daha fazlası. Bir iki dakika sürer. Bu sırada motor değerleri durur, sonra kendiliğinden devam eder.",
+   "ar": "يسأل عبر كابل KKL كل وحدة تحكم معروفة واحدة تلو الأخرى: المحرك و ABS و airbag والمكيف ولوحة العدادات وغيرها. يستغرق ذلك دقيقة إلى دقيقتين. تتوقف قيم المحرك خلال ذلك ثم تستمر تلقائيًا.",
+   "he": "פונה דרך כבל KKL לכל יחידת בקרה מוכרת, אחת אחרי השנייה: מנוע, ABS, airbag, מיזוג, לוח מחוונים ועוד. זה נמשך דקה עד שתיים. בינתיים ערכי המנוע נעצרים ואחר כך ממשיכים מעצמם.",
+   "zh": "通过 KKL 线逐个询问每个已知的控制单元：发动机、ABS、airbag、空调、仪表等。需要一到两分钟。期间发动机数值暂停，之后自动继续。",
+   "ja": "KKL ケーブルで既知のコントロールユニットに順番に問い合わせます。エンジン、ABS、airbag、エアコン、メーターなどです。1〜2 分かかります。その間エンジンの値は一時停止し、終わると自動で再開します。",
+   "ko": "KKL 케이블로 알려진 모든 제어 장치에 차례로 묻습니다. 엔진, ABS, airbag, 에어컨, 계기판 등입니다. 1~2분 걸립니다. 그동안 엔진 값은 멈췄다가 끝나면 저절로 이어집니다.",
+   "hi": "KKL केबल से हर ज्ञात कंट्रोल यूनिट से एक के बाद एक पूछता है: इंजन, ABS, airbag, एसी, मीटर और अन्य। इसमें एक से दो मिनट लगते हैं। इस दौरान इंजन के मान रुकते हैं और बाद में अपने आप चलते हैं।",
+   "id": "Bertanya ke setiap unit kontrol yang dikenal lewat kabel KKL, satu per satu: mesin, ABS, airbag, AC, panel instrumen, dan lainnya. Ini memakan waktu satu sampai dua menit. Selama itu nilai mesin berhenti, lalu berlanjut sendiri."
+  }
+ },
+ {
+  "context": "caruspex::KklConnection",
+  "de": "Liest nur. Solange dieser Block läuft, pausieren die Werte des Motors.",
+  "en": "Only reads. While this block runs, the engine values pause.",
+  "tr": {
+   "es": "Solo lee. Mientras este bloque está activo, los valores del motor se detienen.",
+   "fr": "Lecture seule. Tant que ce bloc est affiché, les valeurs du moteur sont en pause.",
+   "pt": "Apenas lê. Enquanto este bloco estiver ativo, os valores do motor param.",
+   "it": "Legge soltanto. Finché questo blocco è attivo, i valori del motore sono in pausa.",
+   "nl": "Leest alleen. Zolang dit blok loopt, pauzeren de motorwaarden.",
+   "pl": "Tylko odczytuje. Dopóki ten blok działa, wartości silnika są wstrzymane.",
+   "cs": "Pouze čte. Dokud tento blok běží, hodnoty motoru se pozastaví.",
+   "ru": "Только чтение. Пока идёт этот блок, значения двигателя приостановлены.",
+   "uk": "Лише читання. Поки працює цей блок, значення двигуна призупинені.",
+   "tr": "Yalnızca okur. Bu blok çalışırken motor değerleri durur.",
+   "ar": "يقرأ فقط. طالما تعمل هذه المجموعة تتوقف قيم المحرك مؤقتًا.",
+   "he": "קורא בלבד. כל עוד הבלוק הזה פועל, ערכי המנוע נעצרים.",
+   "zh": "仅读取。此数据块运行期间，发动机数值会暂停。",
+   "ja": "読み取りのみです。このブロックの表示中、エンジンの値は一時停止します。",
+   "ko": "읽기만 합니다. 이 블록이 실행되는 동안 엔진 값이 멈춥니다.",
+   "hi": "केवल पढ़ता है। जब तक यह ब्लॉक चलता है, इंजन के मान रुके रहते हैं।",
+   "id": "Hanya membaca. Selama blok ini berjalan, nilai mesin berhenti."
+  }
  }
 ]

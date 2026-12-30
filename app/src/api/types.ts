@@ -125,7 +125,8 @@ export interface UdsEcuRow {
   dtcs: UdsDtcRow[];
   note: string;
   // The CAN the unit answered on: "hs" (the CAN of the OBD socket), "ms"
-  // (Ford MS-CAN), "sw" (GM single wire CAN); absent from older answers.
+  // (Ford MS-CAN), "sw" (GM single wire CAN), or "kkl" (K-line, the address
+  // stands for both ids); absent from older answers.
   bus?: string;
 }
 

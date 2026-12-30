@@ -9,18 +9,20 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use caruspex_advice::connect_help::LinkKind;
+use caruspex_data::ecu_addresses::EcuKind;
+use caruspex_data::vag_faults::vag_code_to_p_code;
 #[cfg(not(target_os = "android"))]
 use caruspex_link::enumerate_ports;
 use caruspex_net::KlineElm;
 use caruspex_protocols::kwp1281::ecu_name;
-use caruspex_protocols::{Ecu, KLineLog, VagObd, VagOpener};
-use serde_json::json;
+use caruspex_protocols::{Ecu, KLineLog, Kwp1281Fault, VagObd, VagOpener};
+use serde_json::{Value, json};
 
 use super::kkl::open_vag_line;
 use super::{Job, Worker};
 #[cfg(target_os = "android")]
 use crate::android::enumerate_ports;
-use crate::rows::ConnectRoute;
+use crate::rows::{ConnectRoute, EcuScanRow, UdsDtcRow, UdsEcuRow};
 use crate::texts::{args, w};
 
 /// Without traffic the engine unit closes the session after a few seconds.
@@ -30,6 +32,74 @@ const KEEP_ALIVE_MS: u64 = 1000;
 const PROTOCOL: &str = "3";
 
 type Shared = Arc<Mutex<VagObd>>;
+
+/// What a scan of all units over the connection found so far.
+#[derive(Default)]
+pub(super) struct KklUnits {
+    rows: Vec<UdsEcuRow>,
+    /// The units that accepted a clear command.
+    cleared: Vec<Ecu>,
+}
+
+fn unit_kind(ecu: Ecu) -> EcuKind {
+    match ecu.address() {
+        0x01 => EcuKind::Engine,
+        0x02 => EcuKind::Gearbox,
+        0x03 => EcuKind::Brakes,
+        0x08 => EcuKind::Climate,
+        0x09 | 0x46 => EcuKind::Body,
+        0x15 => EcuKind::Airbag,
+        0x16 => EcuKind::Steering,
+        0x17 => EcuKind::Instruments,
+        0x19 => EcuKind::Gateway,
+        0x56 => EcuKind::Infotainment,
+        _ => EcuKind::Other,
+    }
+}
+
+/// A unit of the K-line scan as the pages know the units of a CAN scan. The
+/// address stands for both ids.
+fn unit_row(row: &EcuScanRow, faults: &[Kwp1281Fault]) -> UdsEcuRow {
+    // "[KWP1281]  1J0907379  ABS ...  |  Coding 00031 ..."
+    let told = row.identification.split_once("]  ").map_or("", |(_, t)| t);
+    let (first, more) = told.split_once("  |  ").unwrap_or((told, ""));
+    let mut words = first.split_whitespace();
+    let part_number = words.next().unwrap_or_default().to_string();
+    UdsEcuRow {
+        request: row.address as u32,
+        response: row.address as u32,
+        kind: unit_kind(Ecu::from_address(row.address as u8)) as i32,
+        name: row.name.clone(),
+        present: true,
+        dtcs_read: row.faults_read,
+        part_number,
+        system_name: words.collect::<Vec<_>>().join(" "),
+        dtcs: faults
+            .iter()
+            .map(|f| {
+                let p_code = vag_code_to_p_code(f.code);
+                UdsDtcRow {
+                    code: if p_code.is_empty() {
+                        format!("{:05}", f.code)
+                    } else {
+                        p_code
+                    },
+                    text: f.text.clone(),
+                    pending: f.sporadic,
+                    confirmed: !f.sporadic,
+                    ..UdsDtcRow::default()
+                }
+            })
+            .collect(),
+        note: if row.faults_read {
+            more.to_string()
+        } else {
+            row.note.clone()
+        },
+        bus: "kkl".into(),
+        ..UdsEcuRow::default()
+    }
+}
 
 fn locked(obd: &Shared) -> MutexGuard<'_, VagObd> {
     obd.lock().unwrap_or_else(|e| e.into_inner())
@@ -189,6 +259,100 @@ impl Worker {
                 drop(obd);
                 self.tell_kkl_unit(Some(Ecu::Engine));
             }
+        }
+    }
+
+    /// All units over the cable of the connection, one after another, for the
+    /// page of all control units. The engine values pause meanwhile.
+    pub(super) fn scan_units_over_kkl(&mut self, clear_attempts: i32) {
+        self.lend_kkl_cable();
+        self.close_kkl();
+        self.cancel.store(false, Ordering::SeqCst);
+        self.found_units.clear();
+        let device = self.route.device.clone();
+        let clear_attempts = if self.kkl_only_reads() {
+            0
+        } else {
+            clear_attempts
+        };
+        self.kkl_units = Some(KklUnits::default());
+        let (note, cancelled) = match open_vag_line(&device, None) {
+            Ok((mut probe, _)) => {
+                let (_, _, note) = self.scan_vag_units(probe.as_mut(), clear_attempts);
+                (note, self.cancelled())
+            }
+            Err(error) => (error, false),
+        };
+        self.kkl_units_done(&note, cancelled);
+    }
+
+    pub(super) fn kkl_units_done(&mut self, note: &str, cancelled: bool) {
+        let units = self.kkl_units.take().unwrap_or_default();
+        if !units.cleared.is_empty() {
+            // The pages still show what was there before.
+            self.take_back_kkl_cable();
+            if units.cleared.contains(&Ecu::Engine) {
+                self.memory_cleared();
+            } else {
+                self.watch.unit_cleared();
+            }
+            self.refresh_status_and_faults();
+        }
+        self.busy(false);
+        let with_faults = units.rows.iter().filter(|r| !r.dtcs.is_empty()).count();
+        self.emit(
+            "uds_scan_finished",
+            json!({ "present": units.rows.len(), "withFaults": with_faults, "cancelled": cancelled, "note": note }),
+        );
+    }
+
+    /// The events of the K-line scan. During a scan over the connection they
+    /// go out as those of a CAN scan, for the pages that show all units.
+    pub(super) fn tell_kkl_scan(&self, event: &'static str, payload: Value) {
+        if self.kkl_units.is_none() {
+            self.emit(event, payload);
+            return;
+        }
+        match event {
+            "scan_started" => self.emit(
+                "uds_scan_started",
+                json!({ "total": payload["total"], "generic": false, "bus": "kkl", "leftOut": [] }),
+            ),
+            "scan_progress" => {
+                let address = payload["address"].as_u64().unwrap_or_default();
+                self.emit(
+                    "uds_scan_progress",
+                    json!({
+                        "name": payload["ecuName"],
+                        "index": payload["index"].as_u64().unwrap_or(1).saturating_sub(1),
+                        "total": payload["total"],
+                        "request": address,
+                        "kind": unit_kind(Ecu::from_address(address as u8)) as i32,
+                    }),
+                );
+            }
+            // `keep_kkl_unit` has told the units that answered.
+            _ => {}
+        }
+    }
+
+    /// A unit that answered in a scan over the connection. One that was heard
+    /// but did not let itself be read counts too, with the reason.
+    pub(super) fn keep_kkl_unit(&mut self, row: &EcuScanRow, faults: &[Kwp1281Fault]) {
+        let Some(units) = &mut self.kkl_units else {
+            return;
+        };
+        let unit = unit_row(row, faults);
+        units.rows.retain(|r| r.request != unit.request);
+        units.rows.push(unit.clone());
+        self.emit("uds_ecu_result", json!({ "row": unit }));
+    }
+
+    pub(super) fn kkl_unit_cleared(&mut self, ecu: Ecu) {
+        if let Some(units) = &mut self.kkl_units
+            && !units.cleared.contains(&ecu)
+        {
+            units.cleared.push(ecu);
         }
     }
 

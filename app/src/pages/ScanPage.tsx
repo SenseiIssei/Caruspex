@@ -4,7 +4,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { EcuScanRow } from "../api";
-import { confirm } from "../components/Modal";
 import { Button, EmptyState, Page, PageHeader, Progress } from "../components/ui";
 import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
@@ -13,7 +12,7 @@ import { noteCable } from "../state/problem";
 import { useSettings } from "../state/session";
 import { kklOnlyReads } from "../lib/platform";
 import { onlyReadsNote } from "../state/kLine";
-import { PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
+import { PortChoice, TP20_DEVICE, askClearEverywhere, noWay, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ScanPage");
 const te = translator("caruspex::EcuPage");
@@ -173,25 +172,7 @@ export default function ScanPage() {
       noPort();
       return;
     }
-    const ok = await confirm({
-      title: tr("Überall löschen"),
-      icon: "alert",
-      danger: true,
-      text: (
-        <>
-          <div className="strong">{tr("In jedem gefundenen Steuergerät den Fehlerspeicher löschen?")}</div>
-          <div className="subtle" style={{ marginTop: 8 }}>
-            {tr(
-              "Jedes Steuergerät wird angefunkt, ausgelesen und gelöscht. Klappt das Löschen nicht, wird es bis zu %1-mal wiederholt und jedes Mal nachgeprüft.\n\nWas das nicht kann: einen Fehler beseitigen, dessen Ursache noch besteht. Der steht sofort wieder drin. Löschen ersetzt keine Reparatur.\n\nZündung an, Motor aus. Der Durchlauf dauert einige Minuten.",
-              clearAttempts,
-            )}
-          </div>
-        </>
-      ),
-      confirm: tr("Ja, überall löschen"),
-      cancel: tr("Abbrechen"),
-    });
-    if (!ok) return;
+    if (!(await askClearEverywhere(clearAttempts))) return;
     setClearLog([]);
     noteCable(ports.port);
     void call("scan_all_ecus", { device: ports.port, clearAttempts });

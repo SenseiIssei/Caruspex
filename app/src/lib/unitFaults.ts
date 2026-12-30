@@ -38,9 +38,10 @@ export function unreadText(names: string[]): string {
 export const unreadUnits = (units: UdsEcuRow[]): string[] => units.filter((u) => u.present && !u.dtcsRead).map(unitName);
 
 // A unit found by its address alone has no name in the lists; what it calls
-// itself says more than "Steuergerät 0x737".
+// itself says more than "Steuergerät 0x737". Over a KKL cable only units with
+// a name are asked.
 export function unitName(unit: UdsEcuRow): string {
-  return unit.kind === OTHER && unit.systemName ? unit.systemName : unit.name;
+  return unit.kind === OTHER && unit.bus !== "kkl" && unit.systemName ? unit.systemName : unit.name;
 }
 
 // The active codes of the units that the OBD fault memory does not have.

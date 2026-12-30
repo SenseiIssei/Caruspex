@@ -154,7 +154,8 @@ pub(crate) struct UdsEcuRow {
     pub note: String,
     /// The CAN the unit answered on: "hs" (the CAN of the OBD socket), "ms"
     /// (Ford MS-CAN) or "sw" (GM single wire CAN), for the bus lines of the
-    /// X-ray view.
+    /// X-ray view. "kkl" for a unit on the K-line, whose address stands for
+    /// both ids.
     pub bus: String,
 }
 
