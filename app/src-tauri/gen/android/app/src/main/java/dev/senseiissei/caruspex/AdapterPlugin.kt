@@ -1301,17 +1301,30 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
 
   private fun usbManager() = activity.getSystemService(Context.USB_SERVICE) as UsbManager
 
+  /**
+   * The OpenDIAG adapter (opendiag-firmware, usb_cdc.c). Its port 0 is the
+   * ELM327 data link and port 1 the debug console, whose shell can drive the
+   * adapter's pins. The same ids are in serial.rs.
+   */
+  private fun isOpenDiag(device: UsbDevice) =
+    device.vendorId == 0x1209 && device.productId == 0xD1A6
+
   @Command
   fun usbDevices(invoke: Invoke) {
     val list = JSArray()
     for (driver in UsbSerialProber.getDefaultProber().findAllDrivers(usbManager())) {
       val device = driver.device
+      val opendiag = isOpenDiag(device)
+      // Without the data port there is nothing to offer, and no other port
+      // of the adapter may stand in for it.
+      if (opendiag && driver.ports.none { it.portNumber == 0 }) continue
       val item = JSObject()
       item.put("device", device.deviceName)
       item.put("vid", device.vendorId)
       item.put("pid", device.productId)
       item.put("product", device.productName ?: "")
       item.put("driver", driver.javaClass.simpleName.removeSuffix("SerialDriver"))
+      if (opendiag) item.put("interface", 0)
       list.put(item)
     }
     val result = JSObject()
@@ -1358,7 +1371,12 @@ class AdapterPlugin(private val activity: Activity) : Plugin(activity) {
         ?: throw IllegalStateException("not found")
       if (!usbPermission(manager, driver.device)) throw IllegalStateException("permission")
       val connection = manager.openDevice(driver.device) ?: throw IllegalStateException("open")
-      val port = driver.ports.first()
+      val port = if (isOpenDiag(driver.device)) {
+        driver.ports.firstOrNull { it.portNumber == 0 }
+          ?: throw IllegalStateException("no data port")
+      } else {
+        driver.ports.first()
+      }
       try {
         port.open(connection)
         port.setParameters(args.baud, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)

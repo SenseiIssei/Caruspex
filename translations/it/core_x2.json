@@ -142,5 +142,6 @@
  "c3602": "errore durante la disattivazione, segnalato all'avvio",
  "c3603": "Comando del cambio (indirizzo PSA)",
  "c3604": "Numero di telaio di un'auto costruita per il Giappone. La parte prima del trattino indica il modello: %1. Non contiene l'anno modello.",
- "c3605": "Il catalogo non ha ancora il modello di questo numero di telaio."
+ "c3605": "Il catalogo non ha ancora il modello di questo numero di telaio.",
+ "c3606": "L'adattatore OpenDIAG non ha una porta dati (porta 0)."
 }

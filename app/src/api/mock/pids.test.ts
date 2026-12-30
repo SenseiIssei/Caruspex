@@ -4,7 +4,8 @@ import { setCoreLanguage } from "./core";
 import { builtinPackList } from "./pack";
 import { SUPPORTED_PIDS, keysOfPid } from "./pids";
 
-const packs = import.meta.glob<{ id: string; name: { de: string; en: string } }>("../../../../crates/caruspex-demo/packs/*.json", {
+type Name = { de: string; en: string };
+const packs = import.meta.glob<{ id: string; name: Name; variants?: Record<string, { name?: Name }> }>("../../../../crates/caruspex-demo/packs/*.json", {
   eager: true,
   import: "default",
 });
@@ -21,7 +22,12 @@ describe("values of the browser demo", () => {
     for (const code of ["de", "en"] as const) {
       await setCoreLanguage(code);
       const listed = Object.fromEntries(builtinPackList().map((p) => [p.id, p.name]));
-      expect(listed).toEqual(Object.fromEntries(Object.values(packs).map((p) => [p.id, p.name[code]])));
+      // A variant with a name of its own is an entry of its own.
+      const all = Object.values(packs).flatMap((p) => [
+        [p.id, p.name[code]],
+        ...Object.entries(p.variants ?? {}).flatMap(([key, v]) => (v.name ? [[`${p.id}-${key.replaceAll("_", "-")}`, v.name[code]]] : [])),
+      ]);
+      expect(listed).toEqual(Object.fromEntries(all));
     }
   });
 });

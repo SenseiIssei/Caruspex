@@ -233,6 +233,7 @@
 - أي **كابل KKL (VAG 409.1)**. كابلات FTDI أو CP2102 أوثق بكثير على K-Line من
   أرخص النسخ المقلّدة؛ ومع KWP1281 يوصى بشريحة FTDI FT232RL الأصلية.
   وكذلك على هاتف Android بمحوّل OTG، للقراءة فقط (جديد في 0.36 ولم يُجرَّب على سيارة بعد).
+- **محوّل OpenDIAG** المفتوح المصدر (ESP32-S3): ELM327 عبر USB وBluetooth LE، وبرنامج تشغيل J2534 الخاص به. البرنامج الثابت في [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)، واللوحة في [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). لم يُختبر بعد على سيارة.
 
 الواجهات الاحتكارية مثل Delphi DS150E وAutocom وVAS 5054A غير مدعومة، فهي لا تتحدث ELM327.
 

@@ -6,6 +6,8 @@
 
 Vgate iCar Pro BLE, vLinker, OBDLink CX, Veepeak BLE 같은 최신 어댑터는 Bluetooth Low Energy를 씁니다. 이런 어댑터는 **페어링이 필요 없습니다**. **연결** 페이지에서 **Bluetooth**를 고르고 **Bluetooth 장치 검색**을 누른 다음 목록에서 어댑터를 고르세요. Windows, Linux, macOS, Android에서 작동합니다.
 
+[OpenDIAG 어댑터](elm327-usb.md#opendiag)는 Bluetooth LE도 사용합니다. `OpenDIAG`라는 이름으로 광고하며 페어링이 필요하지 않습니다. 아직 실제 차량에서 시험하지 않았습니다.
+
 ## 클래식 Bluetooth
 
 오래된 어댑터와 저렴한 어댑터 상당수는 시리얼 프로필을 쓰는 클래식 Bluetooth를 사용합니다.

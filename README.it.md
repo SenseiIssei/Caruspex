@@ -231,6 +231,7 @@ Le auto puramente elettriche non sono tenute a fornire dati sulle emissioni OBD-
 - Qualsiasi **cavo KKL (VAG 409.1)**. I cavi basati su FTDI o CP2102 sono molto più affidabili sulla K-Line dei
   cloni più economici; per KWP1281 si consiglia un FTDI FT232RL originale.
   Anche su un telefono Android con un adattatore OTG, solo in lettura (novità della 0.36, non ancora provato su un'auto).
+- L'**adattatore OpenDIAG** open source (ESP32-S3): ELM327 via USB e Bluetooth LE, e il suo driver J2534. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), scheda in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Non ancora provato su un'auto.
 
 Le interfacce proprietarie come Delphi DS150E, Autocom o VAS 5054A non sono supportate, non parlano ELM327.
 

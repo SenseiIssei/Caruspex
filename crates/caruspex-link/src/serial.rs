@@ -24,6 +24,9 @@ pub struct PortInfo {
     pub hardware_id: String,
     pub vid: u16,
     pub pid: u16,
+    /// The USB interface of the port, when the system reports one: `MI_xx` in a
+    /// Windows hardware id, `bInterfaceNumber` on Linux, the data port on Android.
+    pub interface: Option<u8>,
     pub likely_adapter: bool,
     /// "CH340", "FTDI FT232R", ...
     pub chip_guess: String,
@@ -87,14 +90,60 @@ const CHIPS: [ChipHint; 9] = [
         name: "PL2303",
         name_en: None,
     },
-    // Only the Windows list knows this one (any product id).
+    // OpenDIAG (opendiag-firmware, usb_cdc.c). Its first port is the ELM327
+    // data link; the second is the debug console, see is_opendiag_console.
     ChipHint {
-        vid: 0x2303,
-        pid: 0x0000,
-        name: "PL2303 (Variante)",
-        name_en: Some("PL2303 (variant)"),
+        vid: OPENDIAG_VID,
+        pid: OPENDIAG_PID,
+        name: "OpenDIAG (ESP32-S3)",
+        name_en: None,
     },
 ];
+
+/// Only the Windows list knows this one (any product id). It is kept out of
+/// CHIPS so that the POSIX lookup never depends on where it sits.
+const WINDOWS_ONLY_CHIPS: [ChipHint; 1] = [ChipHint {
+    vid: 0x2303,
+    pid: 0x0000,
+    name: "PL2303 (Variante)",
+    name_en: Some("PL2303 (variant)"),
+}];
+
+const OPENDIAG_VID: u16 = 0x1209;
+const OPENDIAG_PID: u16 = 0xD1A6;
+/// The first CDC port, interface 0, is the ELM327 data link. The second,
+/// `ITF_NUM_CDC_1` (interface 2), is the debug console: its shell can change the
+/// adapter's modes and drive its connector pins, so no probe, search or send
+/// may ever go to it.
+const OPENDIAG_DATA_INTERFACE: u8 = 0;
+
+/// True for every OpenDIAG port that is not known to be the data link. An
+/// unknown interface counts as the console: a port the system does not number
+/// is never offered as the adapter, because the wrong guess would send ELM327
+/// text into the debug shell.
+fn is_opendiag_console(vid: u16, pid: u16, interface: Option<u8>) -> bool {
+    vid == OPENDIAG_VID && pid == OPENDIAG_PID && interface != Some(OPENDIAG_DATA_INTERFACE)
+}
+
+/// The USB interface number of a Windows hardware id, from its `&MI_xx` part
+/// ("USB\\VID_1209&PID_D1A6&MI_02\\...").
+fn parse_windows_interface(hardware_id: &str) -> Option<u8> {
+    let up = hardware_id.to_ascii_uppercase();
+    let at = up.find("&MI_")? + 4;
+    u8::from_str_radix(up.get(at..at + 2)?, 16).ok()
+}
+
+/// The sysfs file that holds the interface number of a Linux tty's USB interface.
+#[cfg(any(unix, test))]
+fn sysfs_interface_file(name: &str) -> String {
+    format!("/sys/class/tty/{name}/device/bInterfaceNumber")
+}
+
+/// The interface number as sysfs writes it: hex with a newline.
+#[cfg(any(unix, test))]
+fn parse_sysfs_interface(text: &str) -> Option<u8> {
+    u8::from_str_radix(text.trim(), 16).ok()
+}
 
 /// Reads up to four hex digits like `sscanf("%4x")`.
 fn scan_hex4(text: &str) -> u16 {
@@ -148,6 +197,7 @@ pub fn looks_like_adapter(text: &str) -> bool {
 pub fn chip_guess(vid: u16, pid: u16) -> String {
     CHIPS
         .iter()
+        .chain(WINDOWS_ONLY_CHIPS.iter())
         .find(|c| c.vid == vid && (c.pid == pid || c.pid == 0))
         .map(|c| match c.name_en {
             Some(en) => l(c.name, en).to_string(),
@@ -170,11 +220,17 @@ pub fn describe_windows_port(device: &str, description: &str, hardware_id: &str)
         hardware_id: hardware_id.to_string(),
         vid,
         pid,
+        interface: parse_windows_interface(hardware_id),
         likely_adapter: false,
         chip_guess: chip_guess(vid, pid),
     };
     info.likely_adapter = !info.chip_guess.is_empty()
         || looks_like_adapter(&format!("{} {}", info.description, info.hardware_id));
+    if is_opendiag_console(info.vid, info.pid, info.interface) {
+        // Not an adapter, whatever its name or chip says. finish_port_list drops it.
+        info.chip_guess.clear();
+        info.likely_adapter = false;
+    }
     info
 }
 
@@ -185,6 +241,14 @@ pub fn sort_ports(ports: &mut [PortInfo]) {
             .cmp(&a.likely_adapter)
             .then_with(|| a.device.cmp(&b.device))
     });
+}
+
+/// The list the user sees: sorted, without the OpenDIAG debug console. Every
+/// platform's enumerator ends here, so none of them can forget the console.
+pub fn finish_port_list(mut ports: Vec<PortInfo>) -> Vec<PortInfo> {
+    ports.retain(|p| !is_opendiag_console(p.vid, p.pid, p.interface));
+    sort_ports(&mut ports);
+    ports
 }
 
 /// All COM ports with description and USB ID.
@@ -205,7 +269,7 @@ mod windows_ports {
     use winreg::RegKey;
     use winreg::enums::{HKEY_LOCAL_MACHINE, KEY_READ};
 
-    use super::{PortInfo, describe_windows_port, sort_ports};
+    use super::{PortInfo, describe_windows_port, finish_port_list};
 
     /// GUID_DEVCLASS_PORTS
     const PORTS_CLASS: &str = "{4d36e978-e325-11ce-bfc1-08002be10318}";
@@ -296,8 +360,7 @@ mod windows_ports {
                 &hardware_id,
             ));
         }
-        sort_ports(&mut out);
-        out
+        finish_port_list(out)
     }
 }
 
@@ -354,17 +417,20 @@ pub fn enumerate_ports() -> Vec<PortInfo> {
         if let Some((vid, pid)) = usb_ids_of(std::path::Path::new(&device)) {
             info.vid = vid;
             info.pid = pid;
+            // The interface of a composite device, from its own sysfs directory.
+            info.interface = std::fs::read_to_string(sysfs_interface_file(&name))
+                .ok()
+                .and_then(|text| parse_sysfs_interface(&text));
             info.hardware_id = format!("USB VID_{vid:04X} PID_{pid:04X}");
             // The POSIX list matches exact product ids only.
-            if let Some(chip) = CHIPS[..8].iter().find(|c| c.vid == vid && c.pid == pid) {
+            if let Some(chip) = CHIPS.iter().find(|c| c.vid == vid && c.pid == pid) {
                 info.chip_guess = chip.name.to_string();
             }
         }
         info.likely_adapter = true; // after the name filter only suitable ports remain
         out.push(info);
     }
-    out.sort_by(|a, b| a.device.cmp(&b.device));
-    out
+    finish_port_list(out)
 }
 
 #[cfg(any(target_os = "ios", not(any(windows, unix))))]
@@ -893,6 +959,88 @@ mod tests {
             assert_eq!(usb_ids_of(&tty.join("device")), Some((0x1A86, 0x7523)));
         }
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn opendiag_console_is_never_a_candidate() {
+        let data = describe_windows_port(
+            "COM5",
+            "OpenDiag",
+            r"USB\VID_1209&PID_D1A6&MI_00\6&1F17FA39&0&0000",
+        );
+        assert_eq!(data.chip_guess, "OpenDIAG (ESP32-S3)");
+        assert!(data.likely_adapter);
+        assert_eq!((data.vid, data.pid), (OPENDIAG_VID, OPENDIAG_PID));
+        let data_if = parse_windows_interface(&data.hardware_id);
+        assert_eq!(data_if, Some(0));
+        assert!(!is_opendiag_console(data.vid, data.pid, data_if));
+
+        let console = describe_windows_port(
+            "COM6",
+            "OpenDiag",
+            r"USB\VID_1209&PID_D1A6&MI_02\6&2A1B0C&0&0002",
+        );
+        let console_if = parse_windows_interface(&console.hardware_id);
+        assert_eq!(console_if, Some(2));
+        assert!(is_opendiag_console(console.vid, console.pid, console_if));
+        assert_eq!(console.interface, Some(2));
+        assert_eq!(console.chip_guess, "");
+        assert!(!console.likely_adapter);
+    }
+
+    #[test]
+    fn the_opendiag_data_port_is_the_only_one_offered() {
+        assert!(!is_opendiag_console(0x1209, 0xD1A6, Some(0)));
+        assert!(is_opendiag_console(0x1209, 0xD1A6, Some(2)));
+        // An interface the system does not number is treated as the console.
+        assert!(is_opendiag_console(0x1209, 0xD1A6, None));
+        assert!(!is_opendiag_console(0x1A86, 0x7523, Some(2)));
+    }
+
+    #[test]
+    fn the_list_the_user_sees_drops_the_console_and_unnumbered_opendiag_ports() {
+        let data = describe_windows_port("COM5", "OpenDiag", r"USB\VID_1209&PID_D1A6&MI_00\x");
+        let console = describe_windows_port("COM6", "OpenDiag", r"USB\VID_1209&PID_D1A6&MI_02\x");
+        let unnumbered = describe_windows_port("COM7", "OpenDiag", r"USB\VID_1209&PID_D1A6");
+        let other = describe_windows_port("COM9", "USB-SERIAL CH340", r"USB\VID_1A86&PID_7523");
+
+        let devices: Vec<String> = finish_port_list(vec![other, console, unnumbered, data])
+            .into_iter()
+            .map(|p| p.device)
+            .collect();
+        assert_eq!(devices, ["COM5", "COM9"]);
+    }
+
+    #[test]
+    fn the_sysfs_interface_is_read_as_hex_from_its_own_file() {
+        assert_eq!(parse_sysfs_interface("02\n"), Some(2));
+        assert_eq!(parse_sysfs_interface("0a"), Some(10));
+        assert_eq!(parse_sysfs_interface(""), None);
+        assert_eq!(parse_sysfs_interface("zz"), None);
+        assert_eq!(
+            sysfs_interface_file("ttyACM0"),
+            "/sys/class/tty/ttyACM0/device/bInterfaceNumber"
+        );
+    }
+
+    #[test]
+    fn the_opendiag_chip_name_is_the_same_on_every_platform() {
+        assert_eq!(chip_guess(0x1209, 0xD1A6), "OpenDIAG (ESP32-S3)");
+        assert!(chip_guess(0x2303, 0x1234).starts_with("PL2303 ("));
+    }
+
+    #[test]
+    fn windows_interface_numbers_come_out_of_the_hardware_id() {
+        assert_eq!(
+            parse_windows_interface(r"USB\VID_1209&PID_D1A6&MI_02\x"),
+            Some(2)
+        );
+        assert_eq!(
+            parse_windows_interface(r"usb\vid_1209&pid_d1a6&mi_0a\x"),
+            Some(10)
+        );
+        assert_eq!(parse_windows_interface(r"USB\VID_1A86&PID_7523\x"), None);
+        assert_eq!(parse_windows_interface(r"USB\VID_1209&PID_D1A6&MI_"), None);
     }
 
     #[test]

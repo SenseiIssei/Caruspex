@@ -497,6 +497,29 @@ mod tests {
     }
 
     #[test]
+    fn the_plan_of_an_opendiag_adapter_is_its_nordic_uart_pair() {
+        let services = vec![svc(
+            "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+            &[
+                ("6e400003-b5a3-f393-e0a9-e50e24dcca9e", PROPERTY_NOTIFY),
+                (
+                    "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+                    PROPERTY_WRITE | PROPERTY_WRITE_NO_RESPONSE,
+                ),
+                (
+                    "6e400004-b5a3-f393-e0a9-e50e24dcca9e",
+                    PROPERTY_WRITE | PROPERTY_NOTIFY,
+                ),
+            ],
+        )];
+        let plan = plan_channel("OpenDIAG", false, &services).expect("an adapter");
+        assert_eq!((plan.notify, plan.write), (0, 1));
+        assert_eq!(plan.profile, "NUS");
+        // The same service on a device that only shares the name's word is refused.
+        assert!(plan_channel("OpenDIAG Lamp", false, &services).is_err());
+    }
+
+    #[test]
     fn a_label_printer_with_the_vlinker_service_is_refused() {
         let printer = vec![svc(
             "e7810a71-73ae-499d-8c15-faa9aef0c3f2",

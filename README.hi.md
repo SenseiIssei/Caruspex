@@ -231,6 +231,7 @@ OBD-II या EOBD वाला कोई भी वाहन: यूरोप �
 - कोई भी **KKL केबल (VAG 409.1)**। K-Line पर FTDI या CP2102 आधारित केबल सबसे सस्ते
   क्लोन से कहीं ज़्यादा भरोसेमंद हैं; KWP1281 के लिए असली FTDI FT232RL की सिफ़ारिश है।
   OTG एडैप्टर के साथ Android फ़ोन पर भी, केवल पढ़ने के लिए (0.36 में नया, अभी किसी कार पर आज़माया नहीं गया)।
+- ओपन-सोर्स **OpenDIAG एडाप्टर** (ESP32-S3): USB और Bluetooth LE पर ELM327, और उसका J2534 ड्राइवर। फ़र्मवेयर [opendiag-firmware](https://github.com/maximus64/opendiag-firmware) में, बोर्ड [opendiag-hardware](https://github.com/maximus64/opendiag-hardware) में है। अभी तक किसी कार पर परखा नहीं गया है।
 
 Delphi DS150E, Autocom या VAS 5054A जैसे मालिकाना इंटरफ़ेस समर्थित नहीं हैं, वे ELM327 नहीं बोलते।
 

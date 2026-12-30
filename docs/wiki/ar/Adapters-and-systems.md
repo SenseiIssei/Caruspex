@@ -18,6 +18,7 @@
 | وصلات candleLight ‏(CANable وCANtact) | نعم، دون تعريف | كـ SocketCAN | نعم، دون تعريف | لا | لا |
 | SocketCAN | لا | نعم | لا | لا | لا |
 | J2534 PassThru | نعم | لا | لا | لا | لا |
+| محوّل OpenDIAG (USB أو Bluetooth LE) | نعم | نعم | نعم | نعم، مع كابل OTG | Bluetooth LE فقط |
 | PEAK PCAN وKvaser بتعريف الشركة المصنّعة | نعم | كـ SocketCAN | لا | لا | لا |
 
 "نعم" تعني أن Caruspex يدعمه. أما ما جُرّب فعلاً على سيارة فهو في [السيارات المجرَّبة](Tested-cars.md).

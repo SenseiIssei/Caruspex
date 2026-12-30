@@ -56,6 +56,7 @@ body:
         - BMW ENET cable
         - DoIP cable
         - J2534 PassThru
+        - OpenDIAG adapter (USB, Bluetooth LE or J2534)
         - SLCAN (CANable, USBtin, CANUSB)
         - SocketCAN (Linux)
         - PEAK PCAN (Windows)

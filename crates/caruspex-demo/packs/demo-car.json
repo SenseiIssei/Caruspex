@@ -3,7 +3,7 @@
   "id": "demo-car",
   "name": {
     "en": "Demo car",
-    "de": "Demoauto"
+    "de": "Demo-Auto"
   },
   "protocol": "6",
   "buses": {
