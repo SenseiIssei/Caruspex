@@ -1320,7 +1320,6 @@ fn common_generations_know_the_exact_socket_spot() {
     assert_eq!(c3.spot.location(), SocketLocation::FuseBox);
 }
 
-// Motorcycles: Euro 5 decides whether standard OBD is to be expected.
 #[test]
 fn a_scooter_with_a_digit_at_position_7_is_not_thirty_years_old() {
     // The digit there says nothing about the year of a motorcycle, and the
@@ -1336,6 +1335,7 @@ fn a_scooter_with_a_digit_at_position_7_is_not_thirty_years_old() {
     assert_eq!(years("Y6L210740A0000001"), [2010]);
 }
 
+// Motorcycles: Euro 5 decides whether standard OBD is to be expected.
 #[test]
 fn a_motorcycle_plant_of_several_brands_names_none() {
     // vPIC: MD2 is Bajaj Auto (KTM, Husqvarna, Bajaj), VBK is KTM AG (KTM,
