@@ -7,7 +7,7 @@ import { toast } from "../components/Toast";
 import { Button, Check, Segmented } from "../components/ui";
 import { translator } from "../i18n";
 import { copyText } from "../lib/clipboard";
-import { openIssue } from "../lib/issue";
+import { sendReport } from "./sendReport";
 import { PasteNote, SecurityLink } from "./ShareRecording";
 import { closeTestReport, mailUrl, makeTestReport, type Answer, type Answers, type TestReport, type TestRun } from "../state/testReport";
 
@@ -62,10 +62,9 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
     };
   }, [run, answers]);
 
-  const copy = async (text: string, said: string, failed: string) => {
-    const copied = await copyText(text);
-    if (copied) toast(said, "success");
-    else toast(failed, "warning", 12000);
+  const copy = async (text: string) => {
+    if (await copyText(text)) toast(tp("Kopiert."), "success");
+    else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning", 12000);
   };
   const save = async (text: string) => {
     try {
@@ -80,31 +79,25 @@ export default function TestReportDialog({ run }: { run: TestRun }) {
       toast(String(e), "warning");
     }
   };
-  const open = (opening: Promise<unknown>) => void opening.catch((e: unknown) => toast(String(e), "warning"));
-  const mail = async (text: string) => {
-    const { url, whole } = mailUrl(text);
-    // The mail opens all the same, with a place to paste the report.
-    if (!whole) await copy(text, tr("Der Bericht ist kopiert. Bitte in die Mail einfügen."), tp("Das Kopieren ging nicht. Bitte drück hier auf „Text kopieren“ und füge den Bericht dort ein."));
-    open(call("open_url", { url }));
-  };
 
   return (
     <Modal
       icon="message"
+      className="writing"
       title={tr("Testbericht")}
       onClose={closeTestReport}
       footer={
         <div className="problem-foot">
-          <Button variant="ghost" disabled={!report} onClick={() => report && void copy(report.text, tp("Kopiert."), tu("Kopieren ging nicht, bitte den Text markieren."))}>
+          <Button variant="ghost" disabled={!report} onClick={() => report && void copy(report.text)}>
             {tp("Text kopieren")}
           </Button>
           <Button variant="ghost" icon="download" disabled={!report} onClick={() => report && void save(report.text)}>
             {ts("Datei speichern")}
           </Button>
-          <Button disabled={!report} onClick={() => report && void mail(report.text)}>
+          <Button disabled={!report} onClick={() => report && void sendReport("mail", (copied) => mailUrl(report.text, copied), report.text)}>
             {tr("Per E-Mail schicken")}
           </Button>
-          <Button variant="primary" disabled={!report} onClick={() => report && open(openIssue(report.form))}>
+          <Button variant="primary" disabled={!report} onClick={() => report && void sendReport("github", report.form, report.text)}>
             {tr("Auf GitHub öffnen")}
           </Button>
         </div>

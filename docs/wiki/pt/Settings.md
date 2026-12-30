@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Configurações
 
 Tudo vale na hora, menos o idioma e a aparência, que mudam na próxima vez que o programa iniciar.
@@ -28,6 +28,7 @@ Estas são para adaptadores complicados. Os padrões servem para quase todo mund
 | Sessão de diagnóstico estendida | ligada | desligue se não quiser, veja [Valores ao vivo](Live-values.md#values-of-the-maker) |
 | Tentativas para apagar de forma persistente | 5 | |
 | Perguntar antes de apagar | ligada | deixe ligada |
+| Continuar funcionando em segundo plano (só Android) | ligado | desligue se o computador de bordo e a calibração devem parar quando o app não está na tela |
 
 ## Janela e idioma
 
@@ -36,6 +37,11 @@ Estas são para adaptadores complicados. Os padrões servem para quase todo mund
   [Atualizações e verificação de downloads](Updates-and-verifying-downloads.md).
 
 - **Unidades** e **Moeda**: pela região ou escolhidas à mão, por exemplo milhas, °F, galões e mpg.
+
+## O que pertence a um só carro
+
+Combustível, tamanho do motor, tamanho do tanque, painéis e valores próprios não ficam nas configurações. O Caruspex os guarda com cada carro na
+[garagem](Garage-and-backup.md) e os troca sozinho quando você se conecta a outro carro. Eles fazem parte do backup.
 
 ## A IA acompanha
 
@@ -46,5 +52,5 @@ desligado até você ligar. O que isso significa está em [Programas de IA](AI-p
 
 - **Registro**: o log também pode ser gravado em um arquivo. Ao contrário da janela, o arquivo não esconde nada e pode conter o VIN completo.
 - **Abrir local de armazenamento** mostra a pasta com tudo o que o Caruspex guardou.
-- **Apagar todos os dados** apaga a garagem, as configurações e os relatórios neste aparelho. Não pode ser desfeito. Nada muda no
+- **Apagar todos os dados** apaga a garagem, os dados de calibração, as configurações e os relatórios neste aparelho. Não pode ser desfeito. Nada muda no
   carro. Arquivos que você mesmo salvou continuam.

@@ -496,6 +496,12 @@ export function makeHull(lengthM: number, widthM: number, heightM: number, profi
   return hull;
 }
 
+// Where the body ends at the back: the envelope also holds the spare wheel
+// on a tail door.
+function endOfBody(hull: Hull): number {
+  return hull.profile.spare ? hull.xAt(Math.max(0, hull.profile.open)) : hull.rear;
+}
+
 // Whether a point lies inside the hull with some room to spare.
 export function insideHull(hull: Hull, p: Vec3, margin = 0.02): boolean {
   const u = hull.station(p[0]);
@@ -984,6 +990,8 @@ export function buildLayout(input: XrayInput): CarLayout {
   }
   parts.push(cylinder("steering-wheel", "body", "cabin", "x", [dashX - 0.32, clear + 0.78, lhd * 0.37], 0.04, 0.38, [CarZone.Cabin]));
   anchors.cabin = [dashX, clear + 0.75, 0];
+  // The end of the body: a spare wheel on the tail door stands behind it.
+  const tailEnd = endOfBody(hull);
   // The rails run between the wheels, on a narrow car closer together.
   const frameHalf = Math.min(FRAME_HALF, Math.min(...wheels.filter((w) => w.center[2] !== 0).map((w) => Math.abs(w.center[2]))) - tyre / 2 - 0.06);
   parts.push(...bodyExtras(hull, shape, frontAxle, rearAxle, radius, clear, frameHalf));
@@ -1006,6 +1014,10 @@ export function buildLayout(input: XrayInput): CarLayout {
   // Half the length of the block, and which end the belt runs at.
   let halfBlock = 0.31;
   let freeEnd = 1;
+  // How high the coils of an engine in line stand over the middle of its head.
+  let coilUp = 0.1;
+  // The room under the bonnet or the engine cover, some way to both sides.
+  const lowestOver = (at: Vec3, reach: number) => Math.min(...[-1, 0, 1].map((q) => hull.top(hull.station(at[0] + q * reach)))) - 0.035;
   if (combustion) {
     const [long, blockH, deep] = blockOf(type);
     halfBlock = long / 2;
@@ -1040,11 +1052,27 @@ export function buildLayout(input: XrayInput): CarLayout {
     if (two) {
       // As high as the bonnet or the engine cover lets it be.
       const over = valleyOf(type) + 0.075;
-      const roof = Math.min(...[-1, 0, 1].map((q) => hull.top(hull.station(engineCenter[0] + (q * blockSize[0]) / 2)))) - 0.035;
+      const roof = lowestOver(engineCenter, blockSize[0] / 2);
       const crank = Math.max(clear + (flat ? 0.21 : 0.15), Math.min(clear + (flat ? 0.27 : 0.25), roof - over));
       engineCenter[1] = crank + CRANK * blockH;
       if (!across) gearboxCenter[1] = Math.max(clear + 0.17, crank - 0.025);
-    } else engineCenter = clampInside(hull, engineCenter, blockSize[1] / 2 + 0.03);
+    } else {
+      engineCenter = clampInside(hull, engineCenter, blockSize[1] / 2 + 0.03);
+      // Under a low bonnet the block sits lower, down to the pipe below it,
+      // then the coils deeper in the cam cover.
+      const roof = lowestOver(engineCenter, across ? 0.06 : halfBlock * 0.8);
+      const over = engineCenter[1] + blockSize[1] / 2 + 0.225 - roof;
+      // In a very narrow car its end would sink into the wheel.
+      const inner = Math.min(...wheels.map((w) => Math.abs(w.center[2]) || Infinity)) - tyre / 2;
+      const least = across && Math.abs(acrossZ) + halfBlock > inner ? 0.15 : 0.085;
+      const drop = Math.max(0, Math.min(over, engineCenter[1] - blockSize[1] / 2 - clear - least));
+      coilUp -= Math.max(0, Math.min(over - drop, 0.045));
+      // A small car with a flat bonnet has a small engine.
+      const less = Math.max(0, Math.min(over - drop - 0.045, 0.08));
+      blockSize[1] -= less;
+      engineCenter[1] -= drop + less / 2;
+      if (!across) gearboxCenter[1] = Math.max(clear + 0.17, gearboxCenter[1] - drop);
+    }
     const block: Part = { ...box("engine", "drivetrain", "engine", engineCenter, blockSize, type.air ? [CarZone.Cylinders, CarZone.Cooling] : [CarZone.Cylinders]), engine: type };
     parts.push(block);
     const wide = across;
@@ -1109,13 +1137,13 @@ export function buildLayout(input: XrayInput): CarLayout {
       const pitch = n === 4 ? 2 * halfBlock * 0.2 : 0.1;
       for (let i = 0; i < n; i++) {
         const t = (i - (n - 1) / 2) * pitch;
-        const c: Vec3 = wide ? [head[0], headY + 0.1, head[2] + t] : [head[0] + t, headY + 0.1, head[2]];
+        const c: Vec3 = wide ? [head[0], headY + coilUp, head[2] + t] : [head[0] + t, headY + coilUp, head[2]];
         parts.push(cylinder(`coil-${i}`, "drivetrain", "electric", "y", c, 0.1, 0.045, [CarZone.Ignition]));
       }
       const coilSpan = 2 * halfBlock * 0.36;
       coilLine = wide
-        ? [[head[0] - 0.09, headY + 0.13, head[2] + coilSpan], [head[0] - 0.09, headY + 0.13, head[2] - coilSpan]]
-        : [[head[0] + coilSpan, headY + 0.13, head[2] + 0.09], [head[0] - coilSpan, headY + 0.13, head[2] + 0.09]];
+        ? [[head[0] - 0.09, headY + coilUp + 0.03, head[2] + coilSpan], [head[0] - 0.09, headY + coilUp + 0.03, head[2] - coilSpan]]
+        : [[head[0] + coilSpan, headY + coilUp + 0.03, head[2] + 0.09], [head[0] - coilSpan, headY + coilUp + 0.03, head[2] + 0.09]];
       // Intake side (towards the cabin for a transverse engine) with the
       // manifold, the throttle body and the air box.
       const intakeOffset = wide ? blockSize[0] / 2 + 0.07 : blockSize[2] / 2 + 0.07;
@@ -1127,7 +1155,7 @@ export function buildLayout(input: XrayInput): CarLayout {
       parts.push(cylinder("fuel-rail", "drivetrain", "fuel", wide ? "z" : "x", rail, 2 * halfBlock * 0.75, 0.03, [CarZone.Injection]));
       throttle = wide ? [manifold[0], manifold[1] + 0.02, manifold[2] + blockSize[2] * 0.45] : [manifold[0] + blockSize[0] * 0.45, manifold[1] + 0.02, manifold[2]];
       airbox = wide ? [engineCenter[0] + 0.08, headY + 0.08, 0.38] : [engineCenter[0] + 0.1, headY + 0.08, -0.38];
-      anchors.ignition = [head[0], headY + 0.15, head[2]];
+      anchors.ignition = [head[0], headY + coilUp + 0.05, head[2]];
       anchors.engine = [engineCenter[0], headY + 0.1, engineCenter[2]];
     }
     parts.push(cylinder("throttle", "drivetrain", "metal", wide ? "z" : "x", throttle, 0.09, 0.09, [CarZone.Throttle]));
@@ -1163,8 +1191,8 @@ export function buildLayout(input: XrayInput): CarLayout {
         ? [engineCenter[0] + exhaustSide * (blockSize[0] / 2 + 0.05), engineCenter[1] + 0.08, engineCenter[2]]
         : [engineCenter[0], engineCenter[1] + 0.08, engineCenter[2] - (blockSize[2] / 2 + 0.05)];
     const underY = clear + 0.06;
-    const rearMuffler: Vec3 = [hull.rear + (frontEngine ? 0.42 : 0.22), clear + 0.13, narrowRear ? besideRear - 0.12 : -0.1];
-    const tail: Vec3 = [hull.rear + 0.08, clear + 0.12, -W * 0.3];
+    const rearMuffler: Vec3 = [tailEnd + (frontEngine ? 0.42 : 0.22), clear + 0.13, narrowRear ? besideRear - 0.12 : -0.1];
+    const tail: Vec3 = [tailEnd + 0.08, clear + 0.12, -W * 0.3];
     let exhaust: Vec3[];
     let catalyst: Vec3;
     let middle: Vec3;
@@ -1276,13 +1304,15 @@ export function buildLayout(input: XrayInput): CarLayout {
     // axles; in a unit body it sits in the middle in front of the rear axle.
     const framed = shape.frame && wheelbase > 2.3;
     const tankX = framed ? (frontAxle + rearAxle) / 2 - 0.25 : a.engine === EngineLayout.Mid || a.engine === EngineLayout.Rear ? frontAxle - (loneFront ? radius + 0.3 : 0.35) : rearAxle + (narrowRear ? radius + 0.62 : 0.38);
-    const tankZ = framed ? -(frameHalf + 0.27) : 0;
+    // Between the rail and the sill, narrower in a narrow body.
+    const tankW = framed ? Math.max(0.15, Math.min(0.4, hull.halfWidth(hull.station(tankX), clear + 0.3) - 0.1 - (frameHalf + 0.07))) : Math.min(0.92, track * 0.62);
+    const tankZ = framed ? -(frameHalf + 0.07 + tankW / 2) : 0;
     const tank = clampInside(hull, [tankX, clear + 0.17, tankZ], 0.1);
-    parts.push(box("fuel-tank", "energy", "fuel", tank, framed ? [0.8, 0.26, 0.4] : [0.5, 0.22, Math.min(0.92, track * 0.62)], [CarZone.FuelTank]));
+    parts.push(box("fuel-tank", "energy", "fuel", tank, framed ? [0.8, 0.26, tankW] : [0.5, 0.22, tankW], [CarZone.FuelTank]));
     // Up behind the rear wheel; under a bed's floor and up inside its double
     // wall ahead of the wheel.
     const fillX = p.bed ? rearAxle + radius + 0.2 : rearAxle - 0.12;
-    const fillY = p.bed ? (p.bed.floor + p.bed.rim) / 2 : clear + 0.62;
+    const fillY = p.bed ? (p.bed.floor + p.bed.rim) / 2 : Math.min(clear + 0.62, hull.beltAt(hull.station(fillX)) - 0.08);
     const filler: Vec3 = [fillX, fillY, -(hull.halfWidth(hull.station(fillX), fillY) - (p.bed ? 0.09 : 0.06))];
     const neck: Vec3[] = p.bed ? [[fillX + 0.12, p.bed.floor - 0.1, filler[2] * 0.75], [fillX, p.bed.floor - 0.06, filler[2]]] : [[rearAxle + 0.05, clear + 0.4, filler[2] * 0.8]];
     tubes.push({ id: "filler-neck", layer: "energy", points: [[tank[0] - 0.1, tank[1] + 0.05, -0.3], ...neck, filler], radius: 0.025, material: "fuel", zones: [CarZone.FuelTank] });
@@ -1398,7 +1428,7 @@ export function buildLayout(input: XrayInput): CarLayout {
   // box, down to the sill on the driver's side and along it to the rear.
   const sillZ = (x: number, y: number) => lhd * (hull.halfWidth(hull.station(x), y) - 0.12);
   // Under the floor of a bed, not through it.
-  const rearEnd = clampInside(hull, [hull.rear + 0.3, p.bed ? p.bed.floor - 0.08 : clear + 0.55, lhd * 0.5], 0.1);
+  const rearEnd = clampInside(hull, [tailEnd + 0.3, p.bed ? p.bed.floor - 0.08 : clear + 0.55, lhd * 0.5], 0.1);
   tubes.push({
     id: "harness",
     layer: "electrics",
@@ -1409,7 +1439,7 @@ export function buildLayout(input: XrayInput): CarLayout {
   });
   // The lamps: a strand to each headlight and each tail light.
   const lampAt = (end: "front" | "rear", side: number): Vec3 => {
-    const x = end === "front" ? hull.front - 0.22 : hull.rear + (p.bed ? 0.09 : 0.16);
+    const x = end === "front" ? hull.front - 0.22 : tailEnd + (p.bed ? 0.09 : 0.16);
     if (end === "rear" && p.bed) return [x, (p.bed.floor + p.bed.rim) / 2, side * (hull.width / 2 - 0.105)];
     const y = (end === "front" ? p.noseTop : p.tailTop) - 0.08;
     return clampInside(hull, [x, y, side * (hull.halfWidth(hull.station(x), y) - 0.15)], 0.06);
@@ -1418,7 +1448,7 @@ export function buildLayout(input: XrayInput): CarLayout {
   tubes.push({ id: "harness-front", layer: "electrics", points: [mainFuses, frontSplit, lampAt("front", 1)], branches: [[frontSplit, lampAt("front", -1)]], radius: 0.01, material: "electric", zones: [CarZone.Electrics] });
   // The strands to a bed's lamps rise inside its corner posts.
   const post = (side: number): Vec3[] => (p.bed ? [[hull.rear + 0.1, rearEnd[1], side * (hull.width / 2 - 0.105)]] : []);
-  const rearSplit = clampInside(hull, [hull.rear + 0.2, rearEnd[1], 0], 0.08);
+  const rearSplit = clampInside(hull, [tailEnd + 0.2, rearEnd[1], 0], 0.08);
   tubes.push({ id: "harness-rear", layer: "electrics", points: [rearEnd, ...post(1), lampAt("rear", 1)], branches: [[rearEnd, rearSplit, ...post(-1), lampAt("rear", -1)]], radius: 0.01, material: "electric", zones: [CarZone.Electrics] });
 
   // --- The OBD socket at its spot (data/obd_sockets.csv or the catalog's
@@ -1553,7 +1583,8 @@ function bodyExtras(hull: Hull, shape: Shape, frontAxle: number, rearAxle: numbe
   if (shape.frame) {
     // The rails from ahead of the front axle to the rear end, cross members
     // at the axles and between them, under the floor.
-    const from = Math.max(hull.rear + 0.15, rearAxle - (rearAxle - hull.rear) * 0.85);
+    const back = endOfBody(hull);
+    const from = Math.max(back + 0.15, rearAxle - (rearAxle - back) * 0.85);
     // Under the floor, ending behind the bumper where the nose lifts.
     // It ends behind a single front wheel too.
     const lone = shape.wheels === "one-front";
@@ -1719,7 +1750,7 @@ export function placeFinder(hull: Hull, c: PlaceContext): (place: EcuPlace) => V
         p = c.hv ? [c.hv[0] + 0.3, c.hv[1] + 0.02, 0] : [c.battery12[0], c.battery12[1] + 0.16, c.battery12[2]];
         break;
       case "rearBumper":
-        p = [hull.rear + 0.22, c.clear + 0.32, 0];
+        p = [endOfBody(hull) + 0.22, c.clear + 0.32, 0];
         break;
       case "inverter":
         p = c.motor ? [c.motor[0], c.motor[1] + 0.4, c.motor[2] - 0.25] : [c.frontAxle + 0.25, c.clear + 0.6, -0.3];

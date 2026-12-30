@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Ayarlar
 
 Bir sonraki açılışta değişen dil ve görünüm dışında her şey hemen uygulanır.
@@ -28,6 +28,7 @@ Bunlar zor adaptörler içindir. Varsayılanlar neredeyse herkese uyar.
 | Genişletilmiş teşhis oturumu | açık | istemiyorsanız kapatın, bkz. [Canlı değerler](Live-values.md#values-of-the-maker) |
 | Kalıcı silme için deneme sayısı | 5 | |
 | Silmeden önce sor | açık | açık bırakın |
+| Arka planda çalışmaya devam et (yalnızca Android) | açık | uygulama ekranda değilken yolculuk bilgisayarı ve kalibrasyon dursun istiyorsanız kapatın |
 
 ## Pencere ve dil
 
@@ -36,6 +37,11 @@ Bunlar zor adaptörler içindir. Varsayılanlar neredeyse herkese uyar.
   [Güncellemeler ve indirmeleri doğrulama](Updates-and-verifying-downloads.md).
 
 - **Birimler** ve **Para birimi**: bölgeye göre veya elle seçilir, örneğin mil, °F, galon ve mpg.
+
+## Tek bir araca ait olanlar
+
+Yakıt, motor hacmi, depo büyüklüğü, gösterge panoları ve kendi değerleriniz ayarlarda değildir. Caruspex bunları her araçla birlikte
+[garajda](Garage-and-backup.md) saklar ve başka bir araca bağlandığınızda kendisi değiştirir. Yedeğe dahildirler.
 
 ## Yapay zekâ okuyor
 
@@ -46,5 +52,5 @@ kapatana kadar. Siz açana kadar kapalıdır. Bunun ne anlama geldiği [yapay ze
 
 - **Kayıt**: günlük (log) bir dosyaya da yazılabilir. Pencerenin aksine dosya hiçbir şeyi gizlemez ve VIN'in tamamını içerebilir.
 - **Depolama konumunu aç**, Caruspex'in kaydettiği her şeyin bulunduğu klasörü gösterir.
-- **Tüm verileri sil**, bu cihazdaki garajı, ayarları ve raporları siler. Geri alınamaz. Araçta hiçbir şey değişmez.
+- **Tüm verileri sil**, bu cihazdaki garajı, kalibrasyon verilerini, ayarları ve raporları siler. Geri alınamaz. Araçta hiçbir şey değişmez.
   Kendiniz kaydettiğiniz dosyalar kalır.

@@ -8,6 +8,7 @@ Caruspex works on your device. There is no account, no cloud and no tracking.
 |---|---|
 | Settings | always |
 | Garage: VIN, checks, odometer, scans, trips, your notes | after connecting a car |
+| Calibration data: readings of the sensors you chose, without date, place and VIN | only if you switch it on for a car |
 | Recordings, CSV files, reports | only when you save them |
 | Log file | only if you switch it on |
 | Crash and problem reports | only after a crash or when you make one |

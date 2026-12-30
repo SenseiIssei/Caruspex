@@ -6,7 +6,7 @@ Per dare un'occhiata non ti serve un'auto. Nella pagina **Collega** scegli **Aut
 
 ## 2. Scegli lingua e modalità
 
-Caruspex segue la lingua del tuo sistema. Nelle **Impostazioni** puoi scegliere una delle 18 lingue e l'aspetto chiaro o scuro; entrambi cambiano al prossimo avvio.
+Caruspex segue la lingua del tuo sistema. Nelle **Impostazioni** puoi scegliere una delle 19 lingue e l'aspetto chiaro o scuro; entrambi cambiano al prossimo avvio.
 
 La **modalità principiante** mostra le pagine di tutti i giorni. La **modalità esperto** aggiunge gli strumenti d'officina: le pagine KKL, l'adattamento, i comandi diretti all'adattatore e gli indirizzi delle centraline.
 

@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex는 자동차와 오토바이를 위한 무료 진단 프로그램이에요. Windows, Linux, macOS에서 실행되고, 18개 언어를 지원하며, 사람들이 실제로 가지고 있는 어댑터로 작동해요: 저렴한 ELM327 플러그, OBDLink, 오래된 Volkswagen 그룹 차용 KKL 케이블, BMW용 ENET 케이블, 그리고 전문가용 CAN 인터페이스.
+Caruspex는 자동차와 오토바이를 위한 무료 진단 프로그램이에요. Windows, Linux, macOS, Android에서 실행되고, 19개 언어를 지원하며, 사람들이 실제로 가지고 있는 어댑터로 작동해요: 저렴한 ELM327 플러그, OBDLink, 오래된 Volkswagen 그룹 차용 KKL 케이블, BMW용 ENET 케이블, 그리고 전문가용 CAN 인터페이스.
 
 ![실시간 게이지가 있는 개요 화면](screenshot-overview.png)
 

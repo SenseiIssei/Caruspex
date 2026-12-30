@@ -5,6 +5,7 @@ import { openEdges } from "./closed";
 import { bodyInput, hullOf } from "./input";
 import { bodySkin, buildBody, packBody, P } from "./panels";
 import { carSurface } from "./surface";
+import { partDetail } from "../parts";
 import type { ShapeOverride } from "../shape";
 import catalog from "../../api/mock/data/catalog.json";
 
@@ -92,4 +93,26 @@ describe("the body out of its panels", () => {
       }
     }
   }, 60000);
+});
+
+describe("the parts under the skin", () => {
+  // Engines in line stood through low bonnets, tanks and tail pipes through
+  // the sides: the detailed parts against the function of the skin.
+  const cars = ["Volkswagen|Golf|IV", "Honda|Civic|V", "Mazda|MX-5|ND", "BMW|3er|E46", "Renault|Twingo|I", "Peugeot|205|I", "Ford|Fiesta|Mk3", "Toyota|RAV4|XA30", "Suzuki|Grand Vitara|FT"];
+  it.each(cars)("%s keeps its engine, tank and rear strands inside", (car) => {
+    const layout = layoutOf({ car });
+    const { f } = carSurface(bodyInput(layout));
+    const out: string[] = [];
+    for (const part of layout.parts.filter((q) => /^(engine|cylinder-head|coil|intake|fuel-tank|frame)/.test(q.id))) {
+      const geo = partDetail(part, layout, 0.3)!;
+      const p = geo.getAttribute("position");
+      let far = 0;
+      for (let k = 0; k < p.count; k += 3) far = Math.max(far, f(p.getX(k) + part.center[0], p.getY(k) + part.center[1], Math.abs(p.getZ(k) + part.center[2])));
+      geo.dispose();
+      if (far > 0.02) out.push(`${part.id} ${Math.round(far * 1000)} mm`);
+    }
+    // The strands to the tail lights end in the body, not at the spare wheel.
+    for (const tube of layout.tubes.filter((t) => t.id === "harness-rear")) for (const [x, y, z] of tube.points) if (f(x, y, Math.abs(z)) > 0.02) out.push(tube.id);
+    expect(out).toEqual([]);
+  });
 });

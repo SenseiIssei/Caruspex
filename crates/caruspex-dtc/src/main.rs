@@ -1,4 +1,4 @@
-//! `dtc`: look up a trouble code offline, in 18 languages.
+//! `dtc`: look up a trouble code offline, in 19 languages.
 //!
 //! ```text
 //! dtc P0420                      meaning, urgency, causes, checks, cost
