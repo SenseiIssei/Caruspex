@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::Usability",
+  "de": "Gezeichnet ist ein Auto mit dem Lenkrad links. Sitzt es rechts, ist der Fußraum auf der rechten Seite gemeint.",
+  "en": "The drawing shows a car with the steering wheel on the left. If yours is on the right, look in the footwell on the right.",
+  "tr": {
+   "es": "El dibujo muestra un coche con el volante a la izquierda. Si el tuyo lo tiene a la derecha, busca en el hueco para los pies del lado derecho.",
+   "fr": "Le dessin montre une voiture avec le volant à gauche. S'il est à droite, il s'agit du plancher du côté droit.",
+   "pt": "O desenho mostra um carro com o volante à esquerda. Se o volante ficar à direita, vale o assoalho do lado direito.",
+   "it": "Il disegno mostra un'auto con il volante a sinistra. Se il volante è a destra, si intende il vano piedi sul lato destro.",
+   "nl": "De tekening toont een auto met het stuur links. Zit het stuur rechts, dan is de voetruimte aan de rechterkant bedoeld.",
+   "pl": "Rysunek pokazuje auto z kierownicą po lewej. Jeśli kierownica jest po prawej, chodzi o przestrzeń na nogi po prawej stronie.",
+   "cs": "Na obrázku je auto s volantem vlevo. Pokud je volant vpravo, myslí se prostor pro nohy na pravé straně.",
+   "ru": "На рисунке машина с рулём слева. Если руль справа, ищите в нише для ног с правой стороны.",
+   "uk": "На малюнку авто з кермом ліворуч. Якщо кермо праворуч, шукайте в ніші для ніг з правого боку.",
+   "tr": "Çizimde direksiyonu solda olan bir araç var. Direksiyon sağdaysa sağ taraftaki ayak boşluğu kastedilir.",
+   "ar": "يُظهر الرسم سيارة مقودها على اليسار. إذا كان المقود على اليمين، فالمقصود منطقة القدمين في الجهة اليمنى.",
+   "he": "בציור מופיעה מכונית עם הגה בצד שמאל. אם ההגה בצד ימין, הכוונה למרווח הרגליים בצד ימין.",
+   "zh": "图中是方向盘在左侧的车。如果方向盘在右侧，则指右侧的脚部空间。",
+   "ja": "図は左ハンドル車です。右ハンドル車では、右側の足元を見てください。",
+   "ko": "그림은 스티어링 휠이 왼쪽에 있는 차입니다. 스티어링 휠이 오른쪽에 있으면 오른쪽 발밑을 뜻합니다.",
+   "hi": "चित्र में स्टीयरिंग व्हील बाईं ओर वाली कार है। अगर स्टीयरिंग व्हील दाईं ओर है, तो दाईं ओर का फ़ुटवेल देखें।",
+   "id": "Gambar menunjukkan mobil setir kiri. Jika setirnya di kanan, yang dimaksud adalah ruang kaki di sisi kanan."
+  }
+ }
+]
