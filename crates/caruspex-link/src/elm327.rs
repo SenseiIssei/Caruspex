@@ -947,6 +947,8 @@ pub struct Elm327 {
     /// one of them; and when the last such request went out.
     to_all: bool,
     asked_all: Option<Instant>,
+    /// See [`Elm327::one_answer_id`].
+    one_answer_id: bool,
     /// The clock for it, see [`Elm327::set_clock`].
     clock: fn() -> Instant,
     /// What the adapter does with the bytes of a request, as far as it said
@@ -1081,6 +1083,7 @@ impl Elm327 {
             can_header: false,
             to_all: true,
             asked_all: None,
+            one_answer_id: false,
             clock: Instant::now,
             frames: Frames::Formatted,
             caf0_unknown: false,
@@ -1591,6 +1594,18 @@ impl Elm327 {
     pub fn since_broadcast(&self) -> Option<Duration> {
         self.asked_all
             .map(|at| (self.clock)().saturating_duration_since(at))
+    }
+
+    /// Answers can only be awaited on one id at a time: the adapter has no
+    /// filter for a range, or the car sends messages of its own on the ids
+    /// from 700 to 7FF, where others answer diagnosis.
+    pub fn one_answer_id(&self) -> bool {
+        self.one_answer_id
+    }
+
+    /// Notes [`Elm327::one_answer_id`] until the next connection.
+    pub fn set_one_answer_id(&mut self) {
+        self.one_answer_id = true;
     }
 
     /// Waits until a unit that was silent after the last request to all units
@@ -2511,6 +2526,7 @@ impl Elm327 {
         self.obd_on_uds = false;
         self.listen_only = false;
         self.without_obd = false;
+        self.one_answer_id = false;
         self.count_hint_misses = 0;
         self.answer_counts.clear();
         self.tried_pids.clear();

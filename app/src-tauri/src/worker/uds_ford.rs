@@ -57,6 +57,10 @@ impl Worker {
                     && !list.iter().any(|k| k.request == d.request)
             });
             name_swept_units(&mut sweep, "FORD");
+            // Every unit of a Ford answers on its request id plus 8.
+            for unit in &mut sweep {
+                unit.any_answer = false;
+            }
             list.append(&mut sweep);
         }
         list.retain(|d| !self.found_units.contains(&unit_ids(d)));
@@ -100,6 +104,11 @@ impl Worker {
                 }
                 if self.cancelled() || self.elm.link_lost() {
                     return Ok(out);
+                }
+                // Where a unit has answered, nobody listens.
+                let answered = |&(_, id, wide): &(u32, u32, bool)| id == def.request && !wide;
+                if self.found_units.iter().any(answered) {
+                    continue;
                 }
                 self.emit(
                     "uds_scan_progress",
