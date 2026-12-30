@@ -41,7 +41,7 @@
    "ar": "جارٍ البحث عن محوّلات البلوتوث ...",
    "zh": "正在查找蓝牙适配器 ...",
    "ja": "Bluetooth アダプターを探しています ...",
-   "ko": "블루투스 어댑터를 찾는 중 ...",
+   "ko": "Bluetooth 어댑터를 찾는 중 ...",
    "hi": "ब्लूटूथ अडैप्टर खोजे जा रहे हैं ...",
    "id": "Mencari adaptor Bluetooth ...",
    "he": "מחפש מתאמי Bluetooth..."
@@ -65,7 +65,7 @@
    "ar": "لم يُعثر على محوّل بلوتوث. هل هو موصول والإشعال مشغّل؟",
    "zh": "未找到蓝牙适配器。它插好了吗？点火开关打开了吗？",
    "ja": "Bluetooth アダプターが見つかりません。差し込まれていて、イグニッションはオンですか？",
-   "ko": "블루투스 어댑터를 찾지 못했습니다. 꽂혀 있고 시동 키가 켜져 있나요?",
+   "ko": "Bluetooth 어댑터를 찾지 못했습니다. 꽂혀 있고 시동 스위치가 켜져 있나요?",
    "hi": "कोई ब्लूटूथ अडैप्टर नहीं मिला। क्या वह लगा है और इग्निशन चालू है?",
    "id": "Adaptor Bluetooth tidak ditemukan. Apakah sudah terpasang dan kunci kontak menyala?",
    "he": "לא נמצא מתאם Bluetooth. האם הוא מחובר לחשמל וההצתה פועלת?"
@@ -89,7 +89,7 @@
    "ar": "يبحث عن محوّلات البلوتوث ولا يرسل شيئًا إلى الأجهزة.",
    "zh": "查找蓝牙适配器，不会向设备发送任何内容。",
    "ja": "Bluetooth アダプターを探し、機器には何も送りません。",
-   "ko": "블루투스 어댑터를 찾으며 기기에는 아무것도 보내지 않습니다.",
+   "ko": "Bluetooth 어댑터를 찾으며 기기에는 아무것도 보내지 않습니다.",
    "hi": "ब्लूटूथ अडैप्टर खोजता है और डिवाइसों को कुछ नहीं भेजता।",
    "id": "Mencari adaptor Bluetooth dan tidak mengirim apa pun ke perangkat.",
    "he": "מחפש מתאמי Bluetooth ולא שולח כלום למכשירים."
@@ -113,7 +113,7 @@
    "ar": "أدخل في المقبس محوّل ELM327 يعمل عبر Bluetooth LE أو Wi-Fi.",
    "zh": "将支持低功耗蓝牙（Bluetooth LE）或 Wi-Fi 的 ELM327 适配器插入 OBD 接口。",
    "ja": "Bluetooth LE または Wi-Fi 対応の ELM327 アダプターをコネクターに差し込みます。",
-   "ko": "Bluetooth LE 또는 Wi-Fi를 지원하는 ELM327 어댑터를 소켓에 꽂으세요.",
+   "ko": "Bluetooth LE 또는 Wi-Fi를 지원하는 ELM327 어댑터를 단자에 꽂으세요.",
    "hi": "Bluetooth LE या Wi-Fi वाला ELM327 अडैप्टर सॉकेट में लगाएँ।",
    "id": "Pasang adaptor ELM327 dengan Bluetooth LE atau Wi-Fi ke soket.",
    "he": "חבר מתאם ELM327 עם Bluetooth LE או Wi-Fi לשקע."

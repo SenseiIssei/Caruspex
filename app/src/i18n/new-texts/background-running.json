@@ -37,7 +37,7 @@
    "id": "Selama kalibrasi mengumpulkan data atau komputer perjalanan berjalan, Caruspex tetap terhubung ke adaptor meskipun aplikasi tidak ada di layar. Android menampilkan notifikasi senyap untuk ini.",
    "it": "Finché la calibrazione raccoglie dati o il computer di bordo è in funzione, Caruspex resta collegato all'adattatore anche quando l'app non è sullo schermo. Android mostra una notifica silenziosa per questo.",
    "ja": "キャリブレーションがデータを収集している間、またはトリップコンピューターが動作している間、アプリが画面に表示されていなくても Caruspex はアダプターとの接続を維持します。そのために Android はサイレント通知を表示します。",
-   "ko": "보정이 데이터를 수집하거나 트립 컴퓨터가 실행되는 동안에는 앱이 화면에 없어도 Caruspex가 어댑터와 연결된 상태를 유지합니다. 이를 위해 Android는 무음 알림을 표시합니다.",
+   "ko": "캘리브레이션 데이터를 수집하거나 트립 컴퓨터가 실행되는 동안에는 앱이 화면에 없어도 Caruspex가 어댑터와 연결된 상태를 유지합니다. 이를 위해 Android는 무음 알림을 표시합니다.",
    "nl": "Zolang de kalibratie gegevens verzamelt of de tripcomputer loopt, blijft Caruspex verbonden met de adapter, ook als de app niet op het scherm staat. Android toont daarvoor een stille melding.",
    "pl": "Dopóki kalibracja zbiera dane lub działa komputer podróży, Caruspex pozostaje połączony z adapterem, nawet gdy aplikacja nie jest na ekranie. Android wyświetla w tym celu ciche powiadomienie.",
    "pt": "Enquanto a calibração coleta dados ou o computador de bordo está em funcionamento, o Caruspex permanece conectado ao adaptador mesmo quando o aplicativo não está na tela. O Android mostra uma notificação silenciosa para isso.",

@@ -41,7 +41,7 @@
    "ar": "GM: وحدات الهيكل على CAN أحادي السلك (عبر OBDLink)",
    "zh": "GM：单线 CAN 上的车身模块（通过 OBDLink）",
    "ja": "GM: シングルワイヤ CAN 上のボディモジュール (OBDLink 経由)",
-   "ko": "GM: 단선 CAN의 차체 모듈 (OBDLink 사용)",
+   "ko": "GM: 싱글 와이어 CAN(SW-CAN)의 차체 모듈 (OBDLink 사용)",
    "hi": "GM: सिंगल-वायर CAN पर बॉडी मॉड्यूल (OBDLink से)",
    "id": "GM: modul bodi di CAN kabel tunggal (lewat OBDLink)",
    "he": "GM: מודולי גוף ב-CAN עם חוט יחיד (דרך OBDLink)"
@@ -65,7 +65,7 @@
    "ar": "للبحث يتحول OBDLink إلى ناقل CAN الآخر في المقبس ثم يعود. تتوقف القيم الحية مؤقتا خلال ذلك.",
    "zh": "扫描时 OBDLink 会切换到诊断接口上的另一条 CAN 总线，之后再切回。期间实时数据暂停。",
    "ja": "検索のため OBDLink はコネクターのもう一方の CAN バスに切り替え、終わると戻します。その間ライブデータは一時停止します。",
-   "ko": "검색하는 동안 OBDLink는 소켓의 다른 CAN 버스로 전환했다가 다시 돌아옵니다. 그동안 실시간 데이터는 일시 정지됩니다.",
+   "ko": "검색하는 동안 OBDLink는 단자의 다른 CAN 버스로 전환했다가 다시 돌아옵니다. 그동안 실시간 데이터는 일시 정지됩니다.",
    "hi": "खोज के लिए OBDLink सॉकेट की दूसरी CAN बस पर स्विच करता है और फिर वापस आता है। इस दौरान लाइव मान रुके रहते हैं।",
    "id": "Untuk pencarian, OBDLink beralih ke bus CAN lain di soket lalu kembali. Selama itu nilai langsung dijeda.",
    "he": "ה-OBDLink עובר לאפיק CAN השני של השקע לסריקה ובחזרה לאחר מכן. נתונים חיים השהה בינתיים."

@@ -67,7 +67,7 @@
    "hi": "एक ही गाड़ी की दो सहेजी गई ड्राइव एक के ऊपर एक, जैसे मरम्मत से पहले और बाद में। Caruspex हर मान की तुलना वहाँ करता है जहाँ दोनों में इंजन की गति, गाड़ी की रफ़्तार या लोड बराबर था।",
    "zh": "把同一辆车的两次已保存行程叠在一起，例如维修前后。Caruspex 会在两次行程转速、车速或负荷相同的地方比较每个数值。",
    "ja": "同じ車の保存した走行を 2 つ重ねます。たとえば修理の前と後です。エンジン回転数、車速、負荷が同じところで、それぞれの値を比べます。",
-   "ko": "같은 차의 저장된 주행 두 개를 겹쳐 봐요. 예를 들면 수리 전과 후예요. 두 주행의 엔진 회전수, 속도 또는 부하가 같은 곳에서 모든 값을 비교해요.",
+   "ko": "같은 차의 저장된 주행 두 개를 겹쳐 봅니다. 예를 들면 수리 전과 후입니다. 두 주행의 엔진 회전수, 속도 또는 부하가 같은 곳에서 모든 값을 비교합니다.",
    "id": "Dua perjalanan tersimpan dari mobil yang sama ditumpuk, misalnya sebelum dan sesudah perbaikan. Caruspex membandingkan setiap nilai saat keduanya memiliki putaran mesin, kecepatan, atau beban yang sama."
   }
  },
@@ -403,7 +403,7 @@
    "hi": "कनेक्शन की रिकॉर्डिंग, लाइव मानों की CSV और caruspex_cli log की CSV, तीनों चलती हैं। गर्म इंजन के साथ एक ही रास्ते की दो ड्राइव सबसे ज़्यादा बताती हैं।",
    "zh": "可以使用连接录制文件、实时数据的 CSV 以及 caruspex_cli log 的 CSV。热车后在同一路线上的两次行程最有参考价值。",
    "ja": "接続の記録、ライブデータの CSV、caruspex_cli log の CSV が使えます。暖まったエンジンで同じ道を走った 2 回がいちばん参考になります。",
-   "ko": "연결 기록, 실시간 데이터의 CSV, caruspex_cli log의 CSV를 쓸 수 있어요. 엔진이 따뜻한 상태로 같은 길을 달린 두 주행이 가장 많은 것을 알려줘요.",
+   "ko": "연결 기록, 실시간 데이터의 CSV, caruspex_cli log의 CSV를 쓸 수 있습니다. 엔진이 따뜻한 상태로 같은 길을 달린 두 주행이 가장 많은 것을 알려 줍니다.",
    "id": "Rekaman koneksi, CSV nilai langsung, dan CSV dari caruspex_cli log bisa dipakai. Dua perjalanan di rute yang sama dengan mesin hangat paling banyak bercerita."
   }
  },
@@ -427,7 +427,7 @@
    "hi": "दोनों ड्राइव में एक ही दायरे का कोई साझा मान नहीं है।",
    "zh": "两次行程在相同范围内没有共同的数值。",
    "ja": "2 つの走行には、同じ範囲で共通する値がありません。",
-   "ko": "두 주행에 같은 범위에서 겹치는 값이 없어요.",
+   "ko": "두 주행에 같은 범위에서 겹치는 값이 없습니다.",
    "id": "Kedua perjalanan tidak memiliki nilai yang sama dalam rentang yang sama."
   }
  },
@@ -499,7 +499,7 @@
    "hi": "साफ़ का मतलब: अंतर मान के आम उतार-चढ़ाव से बड़ा है और लगभग हर जगह एक ही दिशा में है। मौसम, ईंधन और चलाने का तरीका भी अंतर लाते हैं। सिर्फ़ अंतर होना अभी ख़राबी नहीं है।",
    "zh": "“明显”是指差异大于该数值平时的波动，并且几乎处处朝同一方向。天气、燃油和驾驶方式也会带来差异。仅有差异还不算故障。",
    "ja": "「はっきり」とは、違いが値のふだんの揺れより大きく、ほぼどこでも同じ向きであることです。天気、燃料、運転のしかたでも違いは出ます。違いだけではまだ故障とは言えません。",
-   "ko": "뚜렷하다는 것은 차이가 값의 평소 흔들림보다 크고 거의 모든 곳에서 같은 방향이라는 뜻이에요. 날씨, 연료, 운전 방식도 차이를 만들어요. 차이만으로는 아직 고장이 아니에요.",
+   "ko": "뚜렷하다는 것은 차이가 값의 평소 변동보다 크고 거의 모든 곳에서 같은 방향이라는 뜻입니다. 날씨, 연료, 운전 방식도 차이를 만듭니다. 차이만으로는 아직 고장이 아닙니다.",
    "id": "Jelas berarti perbedaannya lebih besar daripada naik turun nilai yang biasa dan hampir di mana-mana searah. Cuaca, bahan bakar, dan gaya mengemudi juga membuat perbedaan. Perbedaan saja belum berarti kerusakan."
   }
  },

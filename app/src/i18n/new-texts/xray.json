@@ -546,7 +546,7 @@
    "he": "K-Line",
    "zh": "K-Line",
    "ja": "K-Line",
-   "ko": "K 라인",
+   "ko": "K-Line",
    "hi": "K-लाइन",
    "id": "K-line"
   }
@@ -858,7 +858,7 @@
    "he": "שקע OBD",
    "zh": "OBD 接口",
    "ja": "OBDコネクター",
-   "ko": "OBD 소켓",
+   "ko": "OBD 단자",
    "hi": "OBD सॉकेट",
    "id": "Soket OBD"
   }
