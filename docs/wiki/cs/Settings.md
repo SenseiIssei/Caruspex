@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Nastavení
 
 Všechno se projeví hned, kromě jazyka a vzhledu, ty se změní při dalším spuštění.
@@ -28,6 +28,7 @@ Tohle je pro problematické adaptéry. Výchozí hodnoty vyhovují téměř kaž
 | Rozšířená diagnostická relace | zapnuto | vypněte ji, když ji nechcete, viz [Živé hodnoty](Live-values.md#values-of-the-maker) |
 | Počet pokusů při vytrvalém mazání | 5 | |
 | Před smazáním se zeptat | zapnuto | nechte zapnuté |
+| Pokračovat v běhu na pozadí (jen Android) | zapnuto | vypněte, pokud se palubní počítač a kalibrace mají zastavit, když aplikace není na obrazovce |
 
 ## Okno a jazyk
 
@@ -36,6 +37,11 @@ Tohle je pro problematické adaptéry. Výchozí hodnoty vyhovují téměř kaž
   [Aktualizace a ověření stažených souborů](Updates-and-verifying-downloads.md).
 
 - **Jednotky** a **Měna**: podle regionu nebo vybrané ručně, například míle, °F, galony a mpg.
+
+## Co patří k jednomu autu
+
+Palivo, objem motoru, objem nádrže, přístrojové desky a vlastní hodnoty nejsou v nastavení. Caruspex je uchovává u každého auta v
+[garáži](Garage-and-backup.md) a sám je změní, když se připojíte k jinému autu. Jsou součástí zálohy.
 
 ## AI čte
 
@@ -46,5 +52,5 @@ dokud to nezapnete. Co to znamená, najdete na stránce [Programy s AI](AI-progr
 
 - **Protokol**: záznam komunikace lze také zapisovat do souboru. Na rozdíl od okna soubor nic neskrývá a může obsahovat celý VIN.
 - **Otevřít umístění úložiště** ukáže složku se vším, co Caruspex uložil.
-- **Smazat všechna data** smaže garáž, nastavení a zprávy v tomto zařízení. Nelze to vrátit. V autě se nic nemění.
+- **Smazat všechna data** smaže garáž, kalibrační data, nastavení a zprávy v tomto zařízení. Nelze to vrátit. V autě se nic nemění.
   Soubory, které jste si sami uložili, zůstanou.

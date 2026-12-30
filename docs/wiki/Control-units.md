@@ -16,7 +16,8 @@ complete scan is kept in the [garage](Garage-and-backup.md) and compared with th
 
 ## Good to know
 
-- **A unit that does not answer** may simply not be fitted, or it is asleep.
+- **A unit that does not answer** may simply not be fitted, or it is asleep. Some units keep quiet for about five seconds after a
+  question to all units. If one is missing that should be there, Caruspex waits and asks it once more.
 - **A unit that refuses** is shown as "not readable", never as "no faults". The result names the units that could not be read.
 - **When the connection breaks off** during a scan, the units after that are shown as "not asked", not as "not fitted".
 - **Cars without CAN** often let an ELM327 reach only the engine. Engine faults, live values and readiness still work there.

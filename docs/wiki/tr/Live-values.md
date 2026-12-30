@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Canlı değerler
 
 ## Sayfa
@@ -46,6 +46,15 @@ Böyle bir değerin yanındaki düğme onu bu araç için ayarlar: tamamen kapat
 değer olarak kullanın. Aracınız yakıt seviyesini alışılmış yoldan vermiyorsa kutuyu, panoları ve yol bilgisayarını kendi
 değeriniz doldurur. Başkalarından hesaplanan bir değer onları kendiliğinden okur.
 
+Bir formül, garajın araç hakkında bildiklerini de kullanabilir, örneğin depo büyüklüğü için `car{TankCapacity}`. Tüm adlar
+[Denklemler](../equations.md) sayfasındadır.
+
+## Bir sensör yanlış gösterdiğinde
+
+Bazı araçların yakıt göstergesi, depo yarı dolu değilken yarı dolu gösterir. Hangi okumanın hangi miktara karşılık geldiğini biliyorsanız bir
+nokta tablosu bunu düzeltir. Caruspex bu noktaları siz araç sürerken ve yakıt alırken toplayabilir. Bunu garajda
+[Kalibrasyon](Garage-and-backup.md#calibration) altında araç için açana kadar kapalıdır.
+
 ## Panolar
 
 Kendi gösterge takımlarınız, araç başına en fazla altı pano. Her değer bir sayı, yuvarlak bir gösterge, bir çubuk veya
@@ -62,7 +71,7 @@ Bir bakışta okunacak büyük değerler. 30 saniyede bir yeni arızaları izley
 
 | Sayfa | Ne yapar |
 |---|---|
-| Yolculuk bilgisayarı | mesafe, tüketim, maliyet ve sürüş tarzı; yolculuk garajda saklanır |
+| Yolculuk bilgisayarı | mesafe, tüketim, maliyet ve sürüş tarzı; yolculuk garajda saklanır. Yakıt ve motor hacmi her araç için ayrı kaydedilir |
 | Güç | 0'dan 100 km/h'ye, 80'den 120 km/h'ye, 0'dan 60 mph'ye süreler, çeyrek mil ve frenleme, yalnızca trafiğe kapalı yollarda |
 | Sürüşleri karşılaştır | kaydedilmiş bir sürüşü en düşük ve en yüksek değerleriyle gösterir veya iki sürüşü üst üste koyar, örneğin onarım öncesi ve sonrası. Tek bir sürüşte **Noktayı işaretle** ile bir ana ad verebilir, ona geri dönebilir ve çevresindeki değerleri dosya olarak kaydedebilirsiniz |
 | İstatistikler | süren ölçümün en düşük, ortalama ve en yüksek değerleri |

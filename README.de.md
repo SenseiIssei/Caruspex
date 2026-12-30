@@ -431,7 +431,7 @@ Für Bildschirmfotos und Dokumentation: `--page faults --shot bild.png --size 14
 ## Aufbau
 
 ```
-crates/caruspex-i18n/       Sprachen: Deutsch und Englisch im Code, die anderen 16 aus translations/
+crates/caruspex-i18n/       Sprachen: Deutsch und Englisch im Code, die anderen 17 aus translations/
 crates/caruspex-vehicles/   VIN-Decoder und Fahrzeugkatalog (Marken, Modelle, Generationen, Stecker, Busse)
 crates/caruspex-data/       Fehlercodes, Messwerte, Steuergeräteadressen, Zuordnung Code zu Bauteil
 crates/caruspex-link/       Wege zum Adapter (seriell, TCP, Bluetooth LE), ELM327-Treiber, Adaptertest

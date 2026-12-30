@@ -13,7 +13,11 @@ vi.mock("../api", async (original) => ({
 }));
 
 import type { ProblemInput } from "../api";
-import { carry, makeDraft } from "./reportText";
+import { carryLetter } from "./issue";
+import { makeDraft, problemIssue, problemMail, type Draft } from "./reportText";
+
+const carry = (to: "github" | "mail", draft: Draft) =>
+  carryLetter(to, (copied) => (to === "github" ? problemIssue : problemMail)(draft, copied), draft.text);
 
 const text = JSON.stringify({ kind: "connect", error: "No answer", words: "It hangs", trace: ["x".repeat(9000)] });
 const long = { text, packed: "x".repeat(40_000) };

@@ -524,7 +524,7 @@ secondo ed esce (`tools/screenshots.sh` scatta l'intero set).
 ## Struttura del progetto
 
 ```
-crates/caruspex-i18n/       Lingue: tedesco e inglese nel codice, le altre 16 da translations/
+crates/caruspex-i18n/       Lingue: tedesco e inglese nel codice, le altre 17 da translations/
 crates/caruspex-vehicles/   Decodificatore VIN e catalogo dei veicoli (marchi, modelli, generazioni, connettori, bus)
 crates/caruspex-data/       Codici errore, PID, indirizzi delle centraline, associazione codice-componente
 crates/caruspex-link/       Vie verso l'adattatore (seriale, TCP, Bluetooth LE), driver ELM327, controllo dell'adattatore

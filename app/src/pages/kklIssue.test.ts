@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import type { KklTestReport } from "../api";
 import { maskPrivate, shortVin } from "../lib/vin";
-import { issueUrl } from "./KklFirstTestPage";
+import { issueText, issueUrl } from "./KklFirstTestPage";
 
 describe("what goes to GitHub or into the QR code", () => {
   it("keeps maker, model and year of a VIN, in any spelling", () => {
@@ -33,7 +33,7 @@ describe("what goes to GitHub or into the QR code", () => {
       steps: [{ id: "unit-17", title: "17", state: "ok", summary: "WAUZZZ8Z01N000417", lines: ["WAUZZZ8Z01N000417"], log: [] }],
       wakes: [],
     } as unknown as KklTestReport;
-    const url = decodeURIComponent(issueUrl(report, "a2-14", ""));
+    const url = decodeURIComponent(issueUrl(report, "a2-14", issueText(report, "")).url);
     expect(url).not.toContain("000417");
     expect(url).toContain("vin=WAUZZZ8Z01&");
   });

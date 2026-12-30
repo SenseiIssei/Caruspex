@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Réglages
 
 Tout s'applique immédiatement, sauf la langue et l'apparence, qui changent au prochain démarrage.
@@ -28,6 +28,7 @@ Ces réglages sont pour les adaptateurs difficiles. Les valeurs par défaut conv
 | Session de diagnostic étendue | activée | désactivez-la si vous n'en voulez pas, voir [Valeurs en direct](Live-values.md#values-of-the-maker) |
 | Tentatives pour l'effacement persistant | 5 | |
 | Demander avant d'effacer | activé | laissez-le activé |
+| Continuer à fonctionner en arrière-plan (Android uniquement) | activé | désactivez-le si l'ordinateur de bord et le calibrage doivent s'arrêter quand l'application n'est pas à l'écran |
 
 ## Fenêtre et langue
 
@@ -35,6 +36,11 @@ Ces réglages sont pour les adaptateurs difficiles. Les valeurs par défaut conv
 - Rechercher une nouvelle version et **Installer les mises à jour automatiquement**, voir [Mises à jour et vérification](Updates-and-verifying-downloads.md).
 
 - **Unités** et **Devise** : selon la région ou choisies à la main, par exemple miles, °F, gallons et mpg.
+
+## Ce qui appartient à une seule voiture
+
+Le carburant, la taille du moteur, la taille du réservoir, les tableaux de bord et les valeurs personnelles ne sont pas dans les réglages. Caruspex les conserve avec chaque voiture dans le
+[garage](Garage-and-backup.md) et les change de lui-même quand vous vous connectez à une autre voiture. Ils font partie de la sauvegarde.
 
 ## L'IA lit en parallèle
 
@@ -45,4 +51,5 @@ vous fermiez Caruspex. C'est désactivé tant que vous ne l'activez pas. Ce que 
 
 - **Journal** : le journal peut aussi être écrit dans un fichier. Contrairement à la fenêtre, le fichier ne masque rien et peut contenir le VIN complet.
 - **Ouvrir l'emplacement de stockage** montre le dossier contenant tout ce que Caruspex a enregistré.
-- **Supprimer toutes les données** efface le garage, les réglages et les rapports sur cet appareil. C'est irréversible. Rien ne change dans la voiture. Les fichiers que vous avez sauvegardés vous-même restent.
+- **Supprimer toutes les données** efface le garage, les données de calibrage, les réglages et les rapports sur cet appareil. C'est irréversible. Rien ne change dans
+  la voiture. Les fichiers que vous avez sauvegardés vous-même restent.

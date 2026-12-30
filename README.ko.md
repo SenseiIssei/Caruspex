@@ -524,7 +524,7 @@ target/release/caruspex_cli health --demo --json > health.json
 ## 프로젝트 구조
 
 ```
-crates/caruspex-i18n/       언어: 독일어와 영어는 코드 안에, 나머지 16개는 translations/에서
+crates/caruspex-i18n/       언어: 독일어와 영어는 코드 안에, 나머지 17개는 translations/에서
 crates/caruspex-vehicles/   VIN 디코더와 차량 카탈로그(브랜드, 모델, 세대, 커넥터, 버스)
 crates/caruspex-data/       고장 코드, PID, 제어 장치 주소, 코드와 부품의 대응
 crates/caruspex-link/       어댑터로 가는 길(시리얼, TCP, 블루투스 LE), ELM327 드라이버, 어댑터 시험

@@ -12,7 +12,8 @@ and with lights and heating on. Choose the type of battery first if you know it.
 | Charging | about 13.8 to 14.8 V |
 
 These are common workshop values at room temperature. A cold battery reads lower, and cars with start-stop change the
-charging voltage on purpose. The measurement happens at the diagnostic socket, so it is a good hint, not a laboratory test.
+charging voltage on purpose. If the car does not tell its voltage, the start page shows the one the adapter measures and says
+so. The measurement happens at the diagnostic socket, so it is a good hint, not a laboratory test.
 
 ## The traction battery
 
