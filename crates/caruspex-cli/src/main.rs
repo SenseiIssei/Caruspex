@@ -34,6 +34,7 @@ use std::time::Instant;
 
 use caruspex_i18n::{Language, set_language};
 use caruspex_link::elm327::{PROTOCOL_ORDER_CAN_FIRST, PROTOCOL_ORDER_KLINE_FIRST};
+use caruspex_link::introduction::adapter_at_this_rate;
 use caruspex_link::{AdaptiveTiming, Elm327, SerialTransport, TcpTransport, Transport};
 use caruspex_net::{
     can_vendor_channels, discover_doip_at, discover_enet_at, j2534_devices, open_can_interface,
@@ -98,21 +99,7 @@ pub(crate) fn find_baud(device: &str) -> Option<i32> {
         if t.open(device, baud).is_err() {
             return None;
         }
-        t.flush_input();
-        t.write(b"\r");
-        std::thread::sleep(std::time::Duration::from_millis(150));
-        t.flush_input();
-        t.write(b"ATI\r");
-        let mut reply = Vec::new();
-        let start = Instant::now();
-        while start.elapsed() < std::time::Duration::from_millis(1200) {
-            reply.extend(t.read(100));
-            if reply.contains(&b'>') {
-                break;
-            }
-        }
-        let text = String::from_utf8_lossy(&reply).to_ascii_uppercase();
-        if text.contains("ELM") || text.contains("STN") || text.contains("OBD") {
+        if adapter_at_this_rate(&mut t) {
             return Some(baud as i32);
         }
     }

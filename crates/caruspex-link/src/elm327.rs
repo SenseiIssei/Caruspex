@@ -898,6 +898,9 @@ pub struct ConnectTrace {
     /// adapter itself was fine, so another way to the same adapter would
     /// end the same way.
     pub car_did_not_answer: bool,
+    /// Only what was sent came back, and no prompt: no ELM327 is there. A
+    /// KKL cable does that, its one wire carries both directions.
+    pub only_echo: bool,
 }
 
 /// The first line of a reply that is an error report of the adapter about
@@ -983,6 +986,8 @@ pub struct Elm327 {
     hold: Option<Arc<AtomicBool>>,
     /// The last command got nothing back at all, not even a prompt.
     silent: bool,
+    /// The last command was answered up to the prompt.
+    prompted: bool,
     /// The transport said that the way to the adapter is gone
     /// ([`Elm327::link_lost`]).
     lost: bool,
@@ -1090,6 +1095,7 @@ impl Elm327 {
             interrupt: None,
             hold: None,
             silent: false,
+            prompted: false,
             lost: false,
         }
     }
@@ -1693,6 +1699,7 @@ impl Elm327 {
             return result;
         }
         self.silent = buffer.is_empty();
+        self.prompted = prompt;
         if buffer.is_empty() {
             result.status = ElmStatus::AdapterError;
             result.message = format!(
@@ -2424,6 +2431,38 @@ impl Elm327 {
         ));
     }
 
+    /// An ELM327 ends every reply with its prompt. Whether something came
+    /// back to the reset without one, and to one more question as well: then
+    /// there is none, and this is what to say. A KKL cable returns what was
+    /// sent, and every command of a search through the protocols would wait
+    /// its whole time for more.
+    fn no_elm_there(&mut self, reset: &ElmResult) -> Option<String> {
+        if self.prompted {
+            return None;
+        }
+        let again = self.at("I", 2000);
+        if self.prompted {
+            return None;
+        }
+        if again.status == ElmStatus::AdapterError {
+            return Some(again.message);
+        }
+        self.trace.only_echo = reset.lines.is_empty() && again.lines.is_empty();
+        let on_a_port = self.transport.as_ref().is_some_and(|t| t.has_baud_rate());
+        let text = if self.trace.only_echo && on_a_port {
+            l(
+                "Von diesem Anschluss kommt nur zurück, was Caruspex selbst gesendet hat. Das macht ein KKL-Kabel: Darin steckt kein ELM327.",
+                "This port only returns what Caruspex sent itself. That is what a KKL cable does: there is no ELM327 in it.",
+            )
+        } else {
+            l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received.",
+            )
+        };
+        Some(text.to_string())
+    }
+
     /// Takes ownership of the transport, resets the adapter and searches the
     /// protocols in the given order ("6", "54312678", ...).
     pub fn connect(
@@ -2497,6 +2536,9 @@ impl Elm327 {
                 "The adapter answers garbled, probably the baud rate does not match.",
             )
             .to_string());
+        }
+        if let Some(why) = self.no_elm_there(&banner) {
+            return Err(why);
         }
         self.trace.adapter_answered = true;
         self.trace.adapter_id = self.version.clone();

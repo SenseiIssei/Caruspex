@@ -311,6 +311,7 @@ VW, Audi, Seat и Skoda примерно с 2004 по 2012 год использ
 | BMW i4 G26 | Сетевой кабель ENET | • блоки управления с их ошибками: 28<br>• высоковольтная батарея и пробег | значения OBD по этому кабелю | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), с журналом |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | текущие значения, готовность и ошибки по OBD (машина не сообщает VIN) | отдельные блоки управления | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | текущие значения, готовность и ошибки по OBD (машина не сообщает VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | Кабель KKL, VAG 409.1, CH340 | • ошибки прочитаны: двигатель, ABS, подушки безопасности, климат-контроль, панель приборов, система комфорта<br>• ошибки стёрты: двигатель, ABS, подушки безопасности, климат-контроль, система комфорта | • отвечает лишь иногда: подушки безопасности, климат-контроль<br>• проверено на собственной сборке автора отчёта, ещё не на выпущенной версии | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | нет, тест адаптера без автомобиля | OBDLink с чипом STN2232 | чип, прошивка и команды распознаны |  |  |
 |  | все остальные адаптеры и интерфейсы |  | ещё не проверены на настоящем автомобиле |  |
 
@@ -589,10 +590,11 @@ python tools/gen_vehicles.py
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Сообщения с реальных автомобилей и компьютеров, которые привели к исправлению: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Сообщения с реальных автомобилей и компьютеров, которые привели к исправлению: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

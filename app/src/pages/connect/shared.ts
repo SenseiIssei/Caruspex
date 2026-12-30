@@ -185,6 +185,10 @@ export function portLabel(p: SerialPortInfo): string {
   return label;
 }
 
+// A KKL cable has the same USB chips as many adapters, so a port with one may
+// be either. False without a chip that is known, unless the name says it.
+export const maybeKklCable = (p: SerialPortInfo | undefined): boolean => !!p && (!!p.chipGuess || /KKL|VAG/i.test(p.description));
+
 // Connector::None of the catalog (crates/caruspex-vehicles/src/catalog.rs).
 const NO_SOCKET = 0;
 

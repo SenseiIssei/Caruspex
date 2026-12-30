@@ -311,6 +311,7 @@ KKL केबल K-Line को कच्चा ही आगे पहुँच�
 | BMW i4 G26 | ENET नेटवर्क केबल | • 28 कंट्रोल यूनिट, उनकी खराबियों के साथ<br>• हाई वोल्टेज बैटरी और ओडोमीटर | इस केबल से OBD मान | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), लॉग के साथ |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD से लाइव मान, रेडीनेस और खराबियाँ (कार VIN नहीं बताती) | अलग-अलग कंट्रोल यूनिट | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD से लाइव मान, रेडीनेस और खराबियाँ (कार VIN नहीं बताती) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL केबल, VAG 409.1, CH340 | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, एयर कंडीशनिंग, इंस्ट्रूमेंट क्लस्टर, कम्फ़र्ट सिस्टम<br>• फ़ॉल्ट मिटाए गए: इंजन, ABS, एयरबैग, एयर कंडीशनिंग, कम्फ़र्ट सिस्टम | • कभी-कभी ही जवाब देता है: एयरबैग, एयर कंडीशनिंग<br>• रिपोर्ट करने वाले के अपने बिल्ड से आज़माया गया, जारी संस्करण से अभी नहीं | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | कोई नहीं, बिना कार के एडैप्टर टेस्ट | STN2232 चिप वाला OBDLink | चिप, फ़र्मवेयर और कमांड पहचाने गए |  |  |
 |  | बाकी सभी एडैप्टर और इंटरफ़ेस |  | अभी असली कार पर नहीं परखे गए |  |
 
@@ -589,10 +590,11 @@ OBD मोड 04 फ़ॉल्ट मेमोरी, फ़्रीज़ �
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

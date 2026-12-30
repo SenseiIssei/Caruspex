@@ -311,6 +311,7 @@ Caruspex ile şimdiye kadar gerçekten denenenler, dürüstçe listelendi. Geri 
 | BMW i4 G26 | ENET ağ kablosu | • arızalarıyla birlikte 28 kontrol ünitesi<br>• yüksek voltaj bataryası ve kilometre sayacı | bu kablo üzerinden OBD değerleri | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), günlükle |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) | tek tek kontrol üniteleri | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL kablosu, VAG 409.1, CH340 | • okunan arızalar: motor, ABS, hava yastığı, klima, gösterge paneli, konfor sistemi<br>• silinen arızalar: motor, ABS, hava yastığı, klima, konfor sistemi | • yalnızca bazen yanıt veriyor: hava yastığı, klima<br>• raporu yazanın kendi derlemesiyle denendi, yayımlanmış bir sürümle henüz denenmedi | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | yok, araçsız adaptör testi | STN2232 çipli OBDLink | çip, yazılım ve komutlar tanındı |  |  |
 |  | diğer tüm adaptörler ve arayüzler |  | henüz gerçek bir araçta test edilmedi |  |
 
@@ -589,10 +590,11 @@ Kod, veri ve çeviriler:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Gerçek araçlardan ve bilgisayarlardan gelen ve bir düzeltmeye yol açan bildirimler: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Gerçek araçlardan ve bilgisayarlardan gelen ve bir düzeltmeye yol açan bildirimler: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

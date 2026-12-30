@@ -1,0 +1,6 @@
+{
+ "c-kkl-cable-1": "E 시리즈 BMW에는 'BMW(K-Line)' 페이지가 있습니다.",
+ "c-kkl-cable-2": "KKL 케이블",
+ "c-kkl-cable-3": "이 포트에서는 Caruspex가 보낸 내용만 되돌아옵니다. KKL 케이블이 이렇게 동작하며, 안에 ELM327이 없습니다.",
+ "c-kkl-cable-4": "이 포트는 KKL 케이블처럼 보낸 내용만 되돌려줍니다. 이런 케이블은 'KKL 경유 제어 장치' 페이지에서 제어 장치와 직접 통신합니다(VW, Audi, Seat, Skoda). 이 페이지는 전문가 모드에 있습니다."
+}

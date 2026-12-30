@@ -321,6 +321,7 @@ KKL ケーブルは K-Line の信号をそのまま通すので、Caruspex 自�
 | BMW i4 G26 | ENET LAN ケーブル | • 28 個のコントロールユニットとその故障<br>• 高電圧バッテリーと走行距離 | このケーブルでの OBD の値 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、ログあり |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD でのライブデータ、レディネス、故障 (車は VIN を返さない) | 個別のコントロールユニット | 0.34.0、[#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD でのライブデータ、レディネス、故障 (車は VIN を返さない) |  | 0.34.0、[#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL ケーブル、VAG 409.1, CH340 | • 故障を読み取り: エンジン、ABS、エアバッグ、エアコン、メーターパネル、コンフォートシステム<br>• 故障を消去: エンジン、ABS、エアバッグ、エアコン、コンフォートシステム | • ときどきしか応答しない: エアバッグ、エアコン<br>• 報告者が自分でビルドした版で確認、公開版ではまだ未確認 | 0.39.0、[#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | なし、車なしでのアダプターのテスト | STN2232 チップ搭載の OBDLink | チップ、ファームウェア、コマンドを正しく認識 |  |  |
 |  | その他すべてのアダプターとインターフェース |  | まだ実車では未テスト |  |
 
@@ -599,10 +600,11 @@ OBD のモード 04 は、故障メモリー、フリーズフレーム、レデ
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-修正につながった、実際の車やパソコンからの報告: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+修正につながった、実際の車やパソコンからの報告: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

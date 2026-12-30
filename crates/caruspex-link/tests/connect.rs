@@ -789,6 +789,110 @@ fn an_adapter_that_misses_one_setting_still_connects() {
     assert!(elm.connect(Box::new(adapter), "6").is_ok());
 }
 
+// --- a KKL cable where an adapter is expected (issue 605) --------------------
+
+/// A KKL cable: whatever is sent comes back, and nothing else. `damage`
+/// changes the echo, as a line does that is too slow for the baud rate.
+struct KklCable {
+    sent: Log,
+    pending: Vec<u8>,
+    damage: fn(&mut Vec<u8>),
+}
+
+impl KklCable {
+    fn new(damage: fn(&mut Vec<u8>)) -> (Self, Log) {
+        let sent = Log::default();
+        let cable = Self {
+            sent: sent.clone(),
+            pending: Vec::new(),
+            damage,
+        };
+        (cable, sent)
+    }
+}
+
+impl Transport for KklCable {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let command = normalize(data);
+        if !command.is_empty() {
+            self.sent.lock().unwrap().push(command);
+        }
+        self.pending = data.to_vec();
+        (self.damage)(&mut self.pending);
+        true
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if self.pending.is_empty() {
+            std::thread::sleep(std::time::Duration::from_millis(timeout_ms.min(1)));
+        }
+        std::mem::take(&mut self.pending)
+    }
+    fn flush_input(&mut self) {
+        self.pending.clear();
+    }
+    fn name(&self) -> String {
+        "KKL cable".into()
+    }
+    fn has_baud_rate(&self) -> bool {
+        true
+    }
+}
+
+#[test]
+fn a_kkl_cable_that_only_echoes_is_no_adapter() {
+    let _english = language(Language::English);
+    let (cable, sent) = KklCable::new(|_| {});
+    let mut elm = Elm327::new();
+    elm.set_timeout_scale(0.01);
+    let error = elm.connect(Box::new(cable), "54312678").unwrap_err();
+    // No search through the protocols: that took minutes.
+    assert_eq!(*sent.lock().unwrap(), ["ATZ", "ATI"]);
+    assert!(error.contains("KKL cable"), "{error}");
+    let trace = elm.connect_trace();
+    assert!(trace.only_echo);
+    assert!(!trace.adapter_answered);
+    assert!(!trace.car_did_not_answer);
+}
+
+#[test]
+fn a_kkl_cable_with_a_damaged_echo_is_no_adapter_either() {
+    let (cable, sent) = KklCable::new(|echo| {
+        if let Some(first) = echo.first_mut() {
+            *first ^= 0x02;
+        }
+    });
+    let mut elm = Elm327::new();
+    elm.set_timeout_scale(0.01);
+    assert!(elm.connect(Box::new(cable), "54312678").is_err());
+    assert_eq!(*sent.lock().unwrap(), ["ATZ", "ATI"]);
+    // Not proven to be the echo, so the next baud rate gets its try.
+    assert!(!elm.connect_trace().only_echo);
+    assert!(!elm.connect_trace().adapter_answered);
+}
+
+#[test]
+fn a_truck_connection_over_a_kkl_cable_ends_as_soon() {
+    let (cable, sent) = KklCable::new(|_| {});
+    let mut elm = Elm327::new();
+    elm.set_timeout_scale(0.01);
+    assert!(elm.connect_j1939(Box::new(cable), &[250, 500]).is_err());
+    assert_eq!(*sent.lock().unwrap(), ["ATZ", "ATI"]);
+    assert!(elm.connect_trace().only_echo);
+}
+
+#[test]
+fn an_adapter_whose_reset_brings_only_the_echo_still_connects() {
+    // The banner got lost, the prompt came: that is an ELM327.
+    let rule = |c: &str| (c == "ATZ").then(|| b"ATZ\r\r>".to_vec());
+    let t = InterceptTransport::new(
+        Box::new(FakeAdapter::new(DemoAdapter::GenuineV14b, true, 0.0)),
+        rule,
+    );
+    let mut elm = Elm327::new();
+    assert!(elm.connect(Box::new(t), "6").is_ok());
+    assert!(!elm.connect_trace().only_echo);
+}
+
 // --- A Ford F-150 of 2017 behind a Bluetooth LE adapter (issue 527) ---------
 
 /// Answers a script, each answer in pieces with a pause before every one.

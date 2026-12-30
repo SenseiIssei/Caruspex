@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::ConnectPage",
+  "de": "Ist das ein KKL-Kabel (VAG 409.1)? Dann nicht hier verbinden: Darin steckt kein ELM327, es spricht auf einer eigenen Seite direkt mit den Steuergeräten.",
+  "en": "Is this a KKL cable (VAG 409.1)? Then do not connect here: it has no ELM327 and talks to the control units directly, on a page of its own.",
+  "tr": {
+   "es": "¿Es un cable KKL (VAG 409.1)? Entonces no conectes aquí: no lleva ELM327 y habla directamente con las unidades de control, en una página propia.",
+   "fr": "C'est un câble KKL (VAG 409.1) ? Alors ne pas connecter ici : il ne contient pas d'ELM327 et dialogue directement avec les calculateurs, sur sa propre page.",
+   "pt": "É um cabo KKL (VAG 409.1)? Então não conecte aqui: ele não tem ELM327 e fala diretamente com as centrais, em uma página própria.",
+   "it": "È un cavo KKL (VAG 409.1)? Allora non collegare qui: non contiene un ELM327 e parla direttamente con le centraline, in una pagina dedicata.",
+   "nl": "Is dit een KKL-kabel (VAG 409.1)? Verbind dan niet hier: er zit geen ELM327 in, de kabel praat op een eigen pagina rechtstreeks met de regeleenheden.",
+   "pl": "Czy to kabel KKL (VAG 409.1)? W takim razie nie łącz tutaj: nie ma w nim ELM327, kabel rozmawia bezpośrednio ze sterownikami na osobnej stronie.",
+   "cs": "Je to kabel KKL (VAG 409.1)? Pak se nepřipojujte zde: není v něm ELM327, s řídicími jednotkami mluví přímo na vlastní stránce.",
+   "ru": "Это KKL-кабель (VAG 409.1)? Тогда подключайтесь не здесь: в нём нет ELM327, он общается с блоками управления напрямую, на отдельной странице.",
+   "uk": "Це KKL-кабель (VAG 409.1)? Тоді підключайтеся не тут: у ньому немає ELM327, він спілкується з блоками керування безпосередньо, на окремій сторінці.",
+   "tr": "Bu bir KKL kablosu mu (VAG 409.1)? O zaman buradan bağlanma: içinde ELM327 yoktur, kontrol üniteleriyle kendi sayfasında doğrudan konuşur.",
+   "ar": "هل هذا كابل KKL (VAG 409.1)؟ إذن لا تتصل من هنا: لا يحتوي على ELM327، بل يتواصل مباشرة مع وحدات التحكم في صفحة خاصة به.",
+   "he": "האם זה כבל KKL ‏(VAG 409.1)? אם כן, לא מתחברים כאן: אין בו ELM327, והוא מדבר ישירות עם יחידות הבקרה בדף משלו.",
+   "zh": "这是 KKL 线（VAG 409.1）吗？那就不要在这里连接：它里面没有 ELM327，而是在单独的页面上直接与控制单元通信。",
+   "ja": "これは KKL ケーブル (VAG 409.1) ですか？その場合はここで接続しないでください。ELM327 は入っておらず、専用のページでコントロールユニットと直接やり取りします。",
+   "ko": "KKL 케이블(VAG 409.1)인가요? 그렇다면 여기서 연결하지 마세요. ELM327이 들어 있지 않으며, 전용 페이지에서 제어 장치와 직접 통신합니다.",
+   "hi": "क्या यह KKL केबल (VAG 409.1) है? तो यहाँ कनेक्ट न करें: इसमें ELM327 नहीं है, यह अपने अलग पेज पर सीधे कंट्रोल यूनिट से बात करती है।",
+   "id": "Apakah ini kabel KKL (VAG 409.1)? Kalau begitu jangan hubungkan di sini: kabel ini tidak berisi ELM327 dan berkomunikasi langsung dengan unit kontrol di halamannya sendiri."
+  }
+ }
+]
