@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Pengaturan
 
 Semuanya langsung berlaku, kecuali bahasa dan tampilan, yang berubah pada start berikutnya.
@@ -28,6 +28,7 @@ Ini untuk adaptor yang rewel. Nilai bawaannya cocok untuk hampir semua orang.
 | Sesi diagnostik diperluas | hidup | matikan kalau tidak kamu inginkan, lihat [Nilai langsung](Live-values.md#values-of-the-maker) |
 | Percobaan untuk hapus persisten | 5 | |
 | Tanya sebelum menghapus | hidup | biarkan menyala |
+| Tetap berjalan di latar belakang (hanya Android) | aktif | matikan jika komputer perjalanan dan kalibrasi harus berhenti saat aplikasi tidak ada di layar |
 
 ## Jendela dan bahasa
 
@@ -37,6 +38,11 @@ Ini untuk adaptor yang rewel. Nilai bawaannya cocok untuk hampir semua orang.
 
 - **Satuan** dan **Mata uang**: menurut wilayah atau dipilih sendiri, misalnya mil, °F, galon, dan mpg.
 
+## Yang menjadi milik satu mobil
+
+Bahan bakar, ukuran mesin, ukuran tangki, papan, dan nilai buatan sendiri tidak ada di pengaturan. Caruspex menyimpannya bersama tiap mobil di
+[garasi](Garage-and-backup.md) dan menggantinya sendiri saat kamu tersambung ke mobil lain. Semuanya ikut dalam cadangan.
+
 ## AI ikut membaca
 
 Program AI di komputer ini boleh memakai koneksi Caruspex, hanya untuk membaca dan hanya sampai kamu menutup Caruspex. Fitur ini mati sampai kamu menyalakannya. Artinya dijelaskan di [program AI](AI-programs.md).
@@ -45,5 +51,5 @@ Program AI di komputer ini boleh memakai koneksi Caruspex, hanya untuk membaca d
 
 - **Log**: log juga bisa ditulis ke dalam berkas. Berbeda dengan jendelanya, berkas itu tidak menyembunyikan apa pun dan bisa memuat VIN lengkap.
 - **Buka lokasi penyimpanan** menampilkan folder berisi semua yang disimpan Caruspex.
-- **Hapus semua data** menghapus garasi, pengaturan, dan laporan di perangkat ini. Tidak bisa dibatalkan. Tidak ada yang berubah di
+- **Hapus semua data** menghapus garasi, data kalibrasi, pengaturan, dan laporan di perangkat ini. Tidak bisa dibatalkan. Tidak ada yang berubah di
   mobil. Berkas yang kamu simpan sendiri tetap ada.

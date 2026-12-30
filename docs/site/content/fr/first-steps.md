@@ -6,7 +6,7 @@ Pas besoin de voiture pour faire un tour. Sur la page **Connecter**, choisissez 
 
 ## 2. Choisissez votre langue et votre mode
 
-Caruspex suit la langue de votre système. Dans les **Réglages**, vous pouvez choisir l'une des 18 langues et l'apparence claire ou sombre ; les deux changent au prochain démarrage.
+Caruspex suit la langue de votre système. Dans les **Réglages**, vous pouvez choisir l'une des 19 langues et l'apparence claire ou sombre ; les deux changent au prochain démarrage.
 
 Le **mode débutant** affiche les pages du quotidien. Le **mode expert** ajoute les outils d'atelier : les pages KKL, l'adaptation, les commandes brutes de l'adaptateur et les adresses des calculateurs.
 

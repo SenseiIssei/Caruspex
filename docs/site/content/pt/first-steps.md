@@ -6,7 +6,7 @@ Você não precisa de um carro para dar uma olhada. Na página **Conectar**, esc
 
 ## 2. Escolha o idioma e o modo
 
-O Caruspex segue o idioma do seu sistema. Em **Configurações** você pode escolher um de 18 idiomas e o visual claro ou escuro; as duas coisas mudam na próxima vez que o programa iniciar.
+O Caruspex segue o idioma do seu sistema. Em **Configurações** você pode escolher um de 19 idiomas e o visual claro ou escuro; as duas coisas mudam na próxima vez que o programa iniciar.
 
 O **modo iniciante** mostra as páginas do dia a dia. O **modo profissional** acrescenta as ferramentas de oficina: as páginas KKL, adaptação, comandos diretos ao adaptador e endereços das centrais.
 

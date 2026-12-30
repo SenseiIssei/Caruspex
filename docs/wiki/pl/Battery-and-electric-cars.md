@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Akumulator i auta elektryczne
 
 ## Test akumulatora 12 V
@@ -13,7 +13,8 @@ oraz z włączonymi światłami i ogrzewaniem. Jeśli znasz typ akumulatora, wyb
 | Ładowanie | około 13,8 do 14,8 V |
 
 To typowe wartości warsztatowe w temperaturze pokojowej. Zimny akumulator pokazuje mniej, a auta z systemem start-stop celowo zmieniają
-napięcie ładowania. Pomiar odbywa się na gnieździe diagnostycznym, więc to dobra wskazówka, a nie badanie laboratoryjne.
+napięcie ładowania. Jeśli auto nie podaje swojego napięcia, strona startowa pokazuje to, które mierzy adapter, i mówi
+o tym. Pomiar odbywa się na gnieździe diagnostycznym, więc to dobra wskazówka, a nie badanie laboratoryjne.
 
 ## Akumulator trakcyjny
 

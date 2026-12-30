@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Centrais
 
 Um carro tem muitos computadores pequenos. Um leitor simples só consulta o motor. A página **Todas as centrais** (modo
@@ -17,7 +17,8 @@ Toda busca completa é guardada na [garagem](Garage-and-backup.md) e comparada c
 
 ## Bom saber
 
-- **Uma central que não responde** pode simplesmente não estar instalada, ou está dormindo.
+- **Uma central que não responde** pode simplesmente não estar instalada, ou está dormindo. Algumas centrais ficam caladas por cerca de cinco segundos
+  depois de uma pergunta feita a todas as centrais. Se faltar uma que deveria estar lá, o Caruspex espera e pergunta a ela mais uma vez.
 - **Uma central que se recusa** aparece como "não pode ser lida", nunca como "sem falhas". O resultado cita as centrais que não puderam ser lidas.
 - **Quando a conexão cai** durante uma busca, as centrais que vinham depois aparecem como "não perguntada", e não como "não instalada".
 - Em **carros sem CAN**, um ELM327 muitas vezes só alcança o motor. Falhas do motor, valores ao vivo e prontidão continuam funcionando aí.

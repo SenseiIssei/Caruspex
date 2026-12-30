@@ -155,7 +155,7 @@ export function FuelSourceControl({ car }: { car: GarageCar }) {
           <div>{tr("Für dieses Modell wurde kein Tankstand gefunden.")}</div>
           <div>{tr("Die Suche fragt Werte anderer Modelle dieses Herstellers aus denselben Jahren. Zündung einschalten und das Auto aufschließen. Steuergeräte, die die Alarmanlage auslösen können, werden nicht gefragt.")}</div>
           <button type="button" className="btn" disabled={busy} onClick={() => void run(true)}>
-            {tr("Andere Modelle dieses Herstellers fragen")}
+            {tr("Mit Werten anderer Modelle suchen")}
           </button>
         </div>
       ) : null}

@@ -1,7 +1,8 @@
 # Phones and tablets
 
-The phone app is the same program as on the computer, with a layout for small screens. **Neither the Android nor the iPhone
-app has been confirmed with a real adapter in a real car yet**, so every report helps.
+The phone app is the same program as on the computer, with a layout for small screens. The Android app has read a few real cars
+over Bluetooth, see [Tested cars](Tested-cars.md). The iPhone app has connected to **one real car** so far, over Bluetooth LE. So
+every report helps.
 
 ## Android
 
@@ -12,7 +13,7 @@ Needs Android 7 or newer on a 64-bit ARM device. Install it as described on [Ins
 | Wi-Fi, classic Bluetooth, Bluetooth LE | CAN interfaces on the USB socket |
 | USB adapters on an OTG cable (FTDI, CH340, CP210x, PL2303) | network cables (ENET, DoIP) |
 | KKL cables on an OTG adapter, reading only (new in 0.36, not tried on a car yet) | K+DCAN cables for BMW |
-| CAN interfaces (SLCAN, GVRET) and ENET adapters that have their own Wi-Fi | measuring in the background |
+| CAN interfaces (SLCAN, GVRET) and ENET adapters that have their own Wi-Fi | measuring in the background, with two exceptions, see below |
 | demo car and recordings | |
 
 - **Permission**: Android 12 and newer ask for access to *nearby devices*. Without it no Bluetooth adapter can be reached.
@@ -20,6 +21,9 @@ Needs Android 7 or newer on a 64-bit ARM device. Install it as described on [Ins
 - **Location**: up to Android 11 the system only shows new Bluetooth devices when the app may use the location and the
   location is on. Caruspex does not read where you are. Already paired adapters work without it.
 - **Wi-Fi adapters** have no internet. If Android asks whether to stay connected, say yes.
+- **In the background**: a started [trip computer](Live-values.md#more-measuring-pages) and the
+  [calibration](Garage-and-backup.md#calibration) go on when you switch to another app or turn the screen off. A silent
+  notification shows it. All other pages stop. **Keep running in the background** in the settings switches this off.
 - **Files**: recordings and logs are in the app's own documents folder. Reports are HTML pages.
 - **Updates**: the app shows that there is a new version and opens the releases page.
 
@@ -31,7 +35,7 @@ The app is in test through [TestFlight](https://testflight.apple.com/join/R3R5av
 
 | Works | Does not work |
 |---|---|
-| Bluetooth LE adapters, for example Vgate iCar Pro BLE, vLinker with LE, OBDLink CX, Veepeak BLE | classic Bluetooth: cheap plugs with a PIN, **OBDLink LX** |
+| Bluetooth LE adapters, for example Vgate iCar Pro BLE, vLinker with LE, OBDLink CX, Veepeak BLE, Kingbolen Ediag Elite (this one confirmed in a car) | classic Bluetooth: cheap plugs with a PIN, **OBDLink LX** |
 | Wi-Fi adapters | USB, KKL and network cables, CAN interfaces on a cable |
 | CAN interfaces (SLCAN, GVRET) and ENET adapters that have their own Wi-Fi | |
 | demo car and recordings | |

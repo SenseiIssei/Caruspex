@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Soukromí
 
 Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádné sledování.
@@ -9,6 +9,7 @@ Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádn
 |---|---|
 | Nastavení | vždy |
 | Garáž: VIN, kontroly, stav tachometru, skeny, jízdy, vaše poznámky | po připojení auta |
+| Kalibrační data: údaje snímačů, které jste vybrali, bez data, místa a VIN | jen pokud to pro auto zapnete |
 | Záznamy, soubory CSV, zprávy | jen když je uložíte |
 | Soubor protokolu | jen když ho zapnete |
 | Zprávy o pádu a problému | jen po pádu nebo když je sami vytvoříte |
