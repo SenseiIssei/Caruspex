@@ -837,6 +837,9 @@ pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> R
     crate::worker::only_cars(&state.config_dir, |id| {
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
+    crate::worker::fuel_totals_only_cars(&state.config_dir, |id| {
+        cars.iter().any(|c| c.id == id || c.vin == id)
+    });
     Ok(())
 }
 
@@ -1592,12 +1595,35 @@ pub(crate) fn trip_reset(state: State<'_, AppState>, config: TripConfigArg) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.reset(&config);
     }
+    state.worker.send(crate::worker::Job::ResetFuelTotals(
+        crate::worker::FuelResetScope::Trip,
+    ));
+    if config.fuel_price_per_litre.is_finite() && config.fuel_price_per_litre > 0.0 {
+        state.worker.send(crate::worker::Job::SetFuelPrice {
+            per_litre: Some(config.fuel_price_per_litre),
+            from_now: false,
+        });
+    }
 }
 
 #[tauri::command]
 pub(crate) fn trip_price(state: State<'_, AppState>, per_litre: f64, from_now: bool) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.set_price(per_litre, from_now);
+    }
+    let valid = (per_litre.is_finite() && per_litre > 0.0).then_some(per_litre);
+    state.worker.send(crate::worker::Job::SetFuelPrice {
+        per_litre: valid,
+        from_now,
+    });
+}
+
+#[tauri::command]
+pub(crate) fn fuel_economy_reset(state: State<'_, AppState>, scope: String) {
+    if let Some(parsed) = crate::worker::FuelResetScope::from_name(&scope) {
+        state
+            .worker
+            .send(crate::worker::Job::ResetFuelTotals(parsed));
     }
 }
 

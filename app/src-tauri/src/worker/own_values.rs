@@ -681,6 +681,9 @@ impl Worker {
     /// Values over time start anew once they are not read any more.
     pub(super) fn forget_unread(&mut self, before: &[i32]) {
         let now = self.polled_with_sources();
+        for key in before.iter().filter(|k| !now.contains(k)) {
+            self.equation_state.mark_gap(*key);
+        }
         if !self.own.keep.is_empty() && before.iter().any(|k| !now.contains(k)) {
             self.put_by();
         }

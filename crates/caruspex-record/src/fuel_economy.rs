@@ -1,0 +1,801 @@
+//! Shared per-car fuel rate, integrated distance/fuel totals, fuel economy
+//! variants, and fuel cost built on `INTEGRAL(x)` with the gap rule.
+//!
+//! Totals accumulate continuously whenever speed or fuel-rate readings arrive
+//! at the worker, independent of whether a trip is defined or started.
+
+use std::collections::VecDeque;
+
+use crate::custom_pids::{
+    CarSetting, CarSettings, CustomPid, EquationState, EquationValue, EquationValues,
+    TorqueEquation,
+};
+
+/// Dedicated key range for built-in derived values, well above imported user
+/// PIDs (`USER_KEY_BASE = 0x20_0000`) and below `CAR_KEY_BASE = 0x7000_0000`.
+pub const BUILTIN_DERIVED_KEY_BASE: i32 = 0x6000_0000;
+
+/// Internal state keys inside `FuelEconomyIntegrator`'s `EquationState`.
+const DIST_STATE_KEY: i32 = 1;
+const FUEL_STATE_KEY: i32 = 2;
+
+/// Upper bound on stored recent-window segments to bound memory.
+const MAX_RECENT_SEGMENTS: usize = 1024;
+
+/// Shared economy calculation in km/l from distance (km) and fuel (l).
+///
+/// - Stopped while using fuel (`distance == 0`, `fuel > 0`): `Some(0.0)`.
+/// - Moving with zero fuel (`distance > 0`, `fuel == 0`): `Some(f64::INFINITY)`.
+/// - Both zero, negative, or non-finite: `None`.
+pub fn economy_km_per_l(distance_km: f64, fuel_litres: f64) -> Option<f64> {
+    if !distance_km.is_finite()
+        || !fuel_litres.is_finite()
+        || distance_km < 0.0
+        || fuel_litres < 0.0
+    {
+        return None;
+    }
+    if fuel_litres > 0.0 {
+        Some(distance_km / fuel_litres)
+    } else if distance_km > 0.0 {
+        Some(f64::INFINITY)
+    } else {
+        None
+    }
+}
+
+/// Instantaneous cost per km from speed (km/h), fuel rate (l/h), and price
+/// per litre.
+///
+/// - Stopped while using fuel: `Some(f64::INFINITY)`.
+/// - Moving with zero fuel: `Some(0.0)`.
+/// - Missing/invalid price, negative/non-finite input, or both zero: `None`.
+pub fn instant_cost_per_km(
+    speed_kmh: Option<f64>,
+    fuel_rate_lph: Option<f64>,
+    price_per_litre: Option<f64>,
+) -> Option<f64> {
+    let price = price_per_litre.filter(|p| p.is_finite() && *p > 0.0)?;
+    let speed = speed_kmh.filter(|v| v.is_finite() && *v >= 0.0)?;
+    let rate = fuel_rate_lph.filter(|v| v.is_finite() && *v >= 0.0)?;
+    if speed > 0.0 {
+        Some((rate / speed) * price)
+    } else if rate > 0.0 {
+        Some(f64::INFINITY)
+    } else {
+        None
+    }
+}
+
+/// Trip cost per km from accumulated trip cost and trip distance.
+pub fn trip_cost_per_km(trip_cost: Option<f64>, distance_km: Option<f64>) -> Option<f64> {
+    let cost = trip_cost.filter(|c| c.is_finite() && *c >= 0.0)?;
+    let dist = distance_km.filter(|d| d.is_finite() && *d > 0.0)?;
+    Some(cost / dist)
+}
+
+/// Which fuel-rate input produced `val{FuelRate}`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FuelRateSource {
+    /// Standard Mode 01 `[015E]` (l/h).
+    EngineFuelRate,
+    /// Standard Mode 01 `[0110]` MAF (g/s) with AFR and fuel density.
+    Maf,
+    /// Speed density from `[010B]`, `[010F]`, `[010C]`, and `car{Displacement}`.
+    SpeedDensity,
+    /// J1939 `spn{183}` (l/h).
+    J1939Spn183,
+    /// Standard Mode 01 `[019D]` (g/s) with fuel density.
+    EngineFuelMassRate,
+}
+
+/// Inputs available for computing `val{FuelRate}` in one round.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct FuelRateInputs {
+    pub pid_015e_lph: Option<f64>,
+    pub pid_0110_maf_gs: Option<f64>,
+    pub pid_0144_equiv_ratio: Option<f64>,
+    pub pid_010b_map_kpa: Option<f64>,
+    pub pid_010f_iat_c: Option<f64>,
+    pub pid_010c_rpm: Option<f64>,
+    pub spn_183_lph: Option<f64>,
+    pub pid_019d_gs: Option<f64>,
+}
+
+/// Computed fuel rate in l/h along with source and roughness metadata.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FuelRateReading {
+    pub litres_per_hour: f64,
+    pub source: FuelRateSource,
+    /// True for MAF on a diesel and speed density on any car.
+    pub rough: bool,
+}
+
+/// Computes `val{FuelRate}` in default source priority order:
+/// `[015E]`, `[0110]`, speed density, `spn{183}` / `[019D]`.
+///
+/// A fresh engine speed below 300 rpm means zero fuel use.
+pub fn compute_fuel_rate(inputs: &FuelRateInputs, car: &CarSettings) -> Option<FuelRateReading> {
+    let valid_rate = |v: Option<f64>| v.filter(|x| x.is_finite() && *x >= 0.0);
+    let is_diesel = car.engine_fuel == Some(2.0);
+    let afr = CarSetting::AirFuelRatio.value(car).unwrap_or(14.7);
+    let density = CarSetting::FuelDensity.value(car).unwrap_or(0.745);
+
+    // Determine which source is present (order: [015E], [0110], speed density, spn{183}, [019D]).
+    let reading = if let Some(lph) = valid_rate(inputs.pid_015e_lph) {
+        Some(FuelRateReading {
+            litres_per_hour: lph,
+            source: FuelRateSource::EngineFuelRate,
+            rough: false,
+        })
+    } else if let Some(maf) = valid_rate(inputs.pid_0110_maf_gs) {
+        let eq = inputs
+            .pid_0144_equiv_ratio
+            .filter(|v| v.is_finite() && *v > 0.0)
+            .unwrap_or(1.0);
+        let lph = maf * 3.6 / (afr * eq * density);
+        lph.is_finite().then_some(FuelRateReading {
+            litres_per_hour: lph.max(0.0),
+            source: FuelRateSource::Maf,
+            rough: is_diesel,
+        })
+    } else if let (Some(map), Some(iat), Some(rpm), Some(disp)) = (
+        inputs
+            .pid_010b_map_kpa
+            .filter(|v| v.is_finite() && *v > 0.0),
+        inputs
+            .pid_010f_iat_c
+            .filter(|v| v.is_finite() && *v > -200.0),
+        inputs.pid_010c_rpm.filter(|v| v.is_finite() && *v >= 0.0),
+        car.displacement_litres
+            .filter(|v| v.is_finite() && *v > 0.0),
+    ) {
+        // Ideal gas speed-density estimate (4-stroke, VE = 0.85, M_air = 28.97 g/mol, R = 8.3145).
+        let temp_k = iat + 273.15;
+        let ve = 0.85;
+        let maf_gs = (rpm / 120.0) * disp * ve * (map * 28.97) / (8.3145 * temp_k);
+        let lph = (maf_gs * 3.6 / (afr * density)).max(0.0);
+        lph.is_finite().then_some(FuelRateReading {
+            litres_per_hour: lph,
+            source: FuelRateSource::SpeedDensity,
+            rough: true,
+        })
+    } else if let Some(lph) = valid_rate(inputs.spn_183_lph) {
+        Some(FuelRateReading {
+            litres_per_hour: lph,
+            source: FuelRateSource::J1939Spn183,
+            rough: false,
+        })
+    } else if let Some(gs) = valid_rate(inputs.pid_019d_gs) {
+        let lph = (gs * 3.6 / density).max(0.0);
+        lph.is_finite().then_some(FuelRateReading {
+            litres_per_hour: lph,
+            source: FuelRateSource::EngineFuelMassRate,
+            rough: false,
+        })
+    } else {
+        None
+    }?;
+
+    // Fresh engine speed below 300 rpm means zero fuel use.
+    if inputs
+        .pid_010c_rpm
+        .is_some_and(|rpm| rpm.is_finite() && (0.0..300.0).contains(&rpm))
+    {
+        return Some(FuelRateReading {
+            litres_per_hour: 0.0,
+            ..reading
+        });
+    }
+    Some(reading)
+}
+
+/// One integrated interval stored for rolling recent windows.
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+struct RecentSegment {
+    dt_secs: f64,
+    distance_km: f64,
+    fuel_litres: f64,
+}
+
+/// Configurable recent-window spans (per car).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RecentWindowConfig {
+    /// Time window in seconds (default 30 min = 1800 s of measured time).
+    pub time_secs: f64,
+    /// Distance window in km (default 100 km).
+    pub distance_km: f64,
+    /// Fuel window multiplier of `car{TankCapacity}` (default 2.0).
+    pub tank_multiplier: f64,
+    /// Fallback distance window in km when `car{TankCapacity}` is unset (default 500 km).
+    pub fallback_distance_km: f64,
+}
+
+impl Default for RecentWindowConfig {
+    fn default() -> Self {
+        Self {
+            time_secs: 1800.0,
+            distance_km: 100.0,
+            tank_multiplier: 2.0,
+            fallback_distance_km: 500.0,
+        }
+    }
+}
+
+/// Snapshot of persisted per-car distance, fuel, and cost totals.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct FuelTotalsSnapshot {
+    pub distance_trip_km: f64,
+    pub fuel_trip_l: f64,
+    pub trip_cost_before: f64,
+    pub trip_fuel_before: f64,
+    pub distance_since_reset_km: f64,
+    pub fuel_since_reset_l: f64,
+    pub distance_all_time_km: f64,
+    pub fuel_all_time_l: f64,
+    pub counted_secs: f64,
+    pub skipped_secs: f64,
+}
+
+impl FuelTotalsSnapshot {
+    /// Validates that no field is negative or non-finite.
+    pub fn is_valid(&self) -> bool {
+        let vals = [
+            self.distance_trip_km,
+            self.fuel_trip_l,
+            self.trip_cost_before,
+            self.trip_fuel_before,
+            self.distance_since_reset_km,
+            self.fuel_since_reset_l,
+            self.distance_all_time_km,
+            self.fuel_all_time_l,
+            self.counted_secs,
+            self.skipped_secs,
+        ];
+        vals.iter().all(|v| v.is_finite() && *v >= 0.0)
+    }
+}
+
+/// Single-value adapter for evaluating `INTEGRAL(val{x})`.
+struct SingleRate(f64);
+
+impl EquationValues for SingleRate {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<EquationValue> {
+        Some(EquationValue::Number(self.0))
+    }
+    fn by_pid(&self, _pid: &str) -> Option<EquationValue> {
+        None
+    }
+}
+
+/// Shared per-car integrator built on `INTEGRAL(x)` with the gap rule.
+///
+/// Distance and fuel are two independent `INTEGRAL(x)` accumulators. Each
+/// counts only intervals between consecutive good readings of its own input
+/// and skips its own gap events (disconnect, pause, exclusive scan, failed or
+/// invalid reading, dropped from polling, explicit demo jump, backwards clock).
+/// Totals accumulate continuously independent of whether a trip is running.
+pub struct FuelEconomyIntegrator {
+    eq_integral: TorqueEquation,
+    state: EquationState,
+    last_dist_acc: f64,
+    last_fuel_acc: f64,
+    last_speed_time: Option<f64>,
+    last_fuel_time: Option<f64>,
+    speed_open: bool,
+    fuel_open: bool,
+    pub has_speed_source: bool,
+    pub has_fuel_source: bool,
+    pub last_speed_kmh: Option<f64>,
+    pub last_fuel_rate_lph: Option<f64>,
+    pub trip_running: bool,
+    pub price_per_litre: Option<f64>,
+    pub config: RecentWindowConfig,
+    totals: FuelTotalsSnapshot,
+    recent_5s: VecDeque<RecentSegment>,
+    recent: VecDeque<RecentSegment>,
+}
+
+impl Default for FuelEconomyIntegrator {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl FuelEconomyIntegrator {
+    pub fn new() -> Self {
+        Self {
+            eq_integral: TorqueEquation::new("INTEGRAL(val{x})"),
+            state: EquationState::new(),
+            last_dist_acc: 0.0,
+            last_fuel_acc: 0.0,
+            last_speed_time: None,
+            last_fuel_time: None,
+            speed_open: false,
+            fuel_open: false,
+            has_speed_source: false,
+            has_fuel_source: false,
+            last_speed_kmh: None,
+            last_fuel_rate_lph: None,
+            trip_running: false,
+            price_per_litre: None,
+            config: RecentWindowConfig::default(),
+            totals: FuelTotalsSnapshot::default(),
+            recent_5s: VecDeque::new(),
+            recent: VecDeque::new(),
+        }
+    }
+
+    pub fn restore(&mut self, snap: FuelTotalsSnapshot) -> Result<(), &'static str> {
+        if !snap.is_valid() {
+            return Err("damaged fuel economy totals");
+        }
+        self.totals = snap;
+        self.on_disconnect();
+        Ok(())
+    }
+
+    pub fn snapshot(&self) -> FuelTotalsSnapshot {
+        self.totals.clone()
+    }
+
+    /// Updates the active mixed-tank price per litre (reusing PR #578 semantics).
+    pub fn set_price(&mut self, per_litre: Option<f64>, from_now: bool) {
+        let valid = per_litre.filter(|p| p.is_finite() && *p > 0.0);
+        if from_now {
+            if let Some(cost) = self.trip_fuel_cost() {
+                self.totals.trip_cost_before = cost;
+                self.totals.trip_fuel_before = self.totals.fuel_trip_l;
+            }
+        } else {
+            self.totals.trip_cost_before = 0.0;
+            self.totals.trip_fuel_before = 0.0;
+        }
+        self.price_per_litre = valid;
+    }
+
+    pub fn start_trip(&mut self) {
+        self.trip_running = true;
+    }
+
+    pub fn pause_trip(&mut self) {
+        self.trip_running = false;
+    }
+
+    pub fn reset_trip(&mut self) {
+        self.totals.distance_trip_km = 0.0;
+        self.totals.fuel_trip_l = 0.0;
+        self.totals.trip_cost_before = 0.0;
+        self.totals.trip_fuel_before = 0.0;
+    }
+
+    pub fn reset_since_reset(&mut self) {
+        self.totals.distance_since_reset_km = 0.0;
+        self.totals.fuel_since_reset_l = 0.0;
+    }
+
+    pub fn reset_all_time(&mut self) {
+        self.totals.distance_all_time_km = 0.0;
+        self.totals.fuel_all_time_l = 0.0;
+        self.totals.counted_secs = 0.0;
+        self.totals.skipped_secs = 0.0;
+    }
+
+    pub fn reset_recent(&mut self) {
+        self.recent_5s.clear();
+        self.recent.clear();
+    }
+
+    /// Gap event affecting all inputs (disconnect, pause, exclusive scan,
+    /// explicit demo-clock jump).
+    pub fn on_gap_all(&mut self) {
+        self.state.mark_gap_all();
+        self.speed_open = false;
+        self.fuel_open = false;
+    }
+
+    pub fn on_disconnect(&mut self) {
+        self.on_gap_all();
+        self.last_speed_kmh = None;
+        self.last_fuel_rate_lph = None;
+    }
+
+    pub fn on_pause(&mut self) {
+        self.on_gap_all();
+    }
+
+    pub fn on_exclusive_scan(&mut self) {
+        self.on_gap_all();
+    }
+
+    pub fn on_demo_jump(&mut self) {
+        self.on_gap_all();
+    }
+
+    /// Gap event affecting only speed (failed/invalid reading or dropped from polling).
+    pub fn on_speed_gap(&mut self) {
+        self.state.mark_gap(DIST_STATE_KEY);
+        self.speed_open = false;
+        self.last_speed_kmh = None;
+    }
+
+    /// Gap event affecting only fuel rate (failed/invalid reading or dropped from polling).
+    pub fn on_fuel_gap(&mut self) {
+        self.state.mark_gap(FUEL_STATE_KEY);
+        self.fuel_open = false;
+        self.last_fuel_rate_lph = None;
+    }
+
+    /// Feeds one speed reading (km/h) at `now_secs`. Rejects negative,
+    /// non-finite, or implausible (> 400 km/h) speeds as a gap event.
+    pub fn feed_speed(&mut self, speed_kmh: f64, now_secs: f64) {
+        if !speed_kmh.is_finite() || !(0.0..=400.0).contains(&speed_kmh) || !now_secs.is_finite() {
+            self.on_speed_gap();
+            return;
+        }
+        self.has_speed_source = true;
+        self.last_speed_kmh = Some(speed_kmh);
+        let dt = match self.last_speed_time {
+            Some(prev) if now_secs > prev => now_secs - prev,
+            _ => 0.0,
+        };
+        if !self.speed_open && dt > 0.0 {
+            self.totals.skipped_secs += dt;
+        }
+        let rate_km_per_sec = speed_kmh / 3600.0;
+        let acc = self
+            .eq_integral
+            .value(
+                &[],
+                &SingleRate(rate_km_per_sec),
+                Some(&mut self.state),
+                DIST_STATE_KEY,
+                now_secs,
+            )
+            .ok()
+            .and_then(|v| v.number())
+            .unwrap_or(self.last_dist_acc);
+        let delta_km = (acc - self.last_dist_acc).max(0.0);
+        self.last_dist_acc = acc;
+        if self.speed_open && dt > 0.0 {
+            self.totals.counted_secs += dt;
+            self.totals.distance_since_reset_km += delta_km;
+            self.totals.distance_all_time_km += delta_km;
+            if self.trip_running {
+                self.totals.distance_trip_km += delta_km;
+            }
+            self.push_recent(RecentSegment {
+                dt_secs: dt,
+                distance_km: delta_km,
+                fuel_litres: 0.0,
+            });
+        }
+        self.last_speed_time = Some(now_secs);
+        self.speed_open = true;
+    }
+
+    /// Feeds one fuel-rate reading (l/h) at `now_secs`. Rejects negative or
+    /// non-finite rates as a gap event.
+    pub fn feed_fuel_rate(&mut self, fuel_rate_lph: f64, now_secs: f64) {
+        if !fuel_rate_lph.is_finite() || fuel_rate_lph < 0.0 || !now_secs.is_finite() {
+            self.on_fuel_gap();
+            return;
+        }
+        self.has_fuel_source = true;
+        self.last_fuel_rate_lph = Some(fuel_rate_lph);
+        let dt = match self.last_fuel_time {
+            Some(prev) if now_secs > prev => now_secs - prev,
+            _ => 0.0,
+        };
+        let rate_l_per_sec = fuel_rate_lph / 3600.0;
+        let acc = self
+            .eq_integral
+            .value(
+                &[],
+                &SingleRate(rate_l_per_sec),
+                Some(&mut self.state),
+                FUEL_STATE_KEY,
+                now_secs,
+            )
+            .ok()
+            .and_then(|v| v.number())
+            .unwrap_or(self.last_fuel_acc);
+        let delta_l = (acc - self.last_fuel_acc).max(0.0);
+        self.last_fuel_acc = acc;
+        if self.fuel_open && dt > 0.0 {
+            self.totals.fuel_since_reset_l += delta_l;
+            self.totals.fuel_all_time_l += delta_l;
+            if self.trip_running {
+                self.totals.fuel_trip_l += delta_l;
+            }
+            self.push_recent(RecentSegment {
+                dt_secs: 0.0,
+                distance_km: 0.0,
+                fuel_litres: delta_l,
+            });
+        }
+        self.last_fuel_time = Some(now_secs);
+        self.fuel_open = true;
+    }
+
+    fn push_recent(&mut self, seg: RecentSegment) {
+        self.recent_5s.push_back(seg);
+        Self::trim_by_time(&mut self.recent_5s, 5.0);
+        self.recent.push_back(seg);
+        while self.recent.len() > MAX_RECENT_SEGMENTS {
+            if let (Some(a), Some(b)) = (self.recent.pop_front(), self.recent.front_mut()) {
+                b.dt_secs += a.dt_secs;
+                b.distance_km += a.distance_km;
+                b.fuel_litres += a.fuel_litres;
+            }
+        }
+    }
+
+    fn trim_by_time(buf: &mut VecDeque<RecentSegment>, max_secs: f64) {
+        let mut total_t: f64 = buf.iter().map(|s| s.dt_secs).sum();
+        while total_t > max_secs && buf.len() > 1 {
+            let Some(front) = buf.front_mut() else {
+                break;
+            };
+            let excess = total_t - max_secs;
+            if front.dt_secs <= excess {
+                total_t -= front.dt_secs;
+                buf.pop_front();
+            } else if front.dt_secs > 0.0 {
+                let keep = (front.dt_secs - excess) / front.dt_secs;
+                front.dt_secs *= keep;
+                front.distance_km *= keep;
+                front.fuel_litres *= keep;
+                break;
+            } else {
+                buf.pop_front();
+            }
+        }
+    }
+
+    fn window_economy(&self, kind: WindowKind, limit: f64) -> Option<f64> {
+        if !self.has_speed_source || !self.has_fuel_source || limit <= 0.0 {
+            return None;
+        }
+        let mut span = 0.0;
+        let mut dist = 0.0;
+        let mut fuel = 0.0;
+        for seg in self.recent.iter().rev() {
+            let seg_span = match kind {
+                WindowKind::Time => seg.dt_secs,
+                WindowKind::Distance => seg.distance_km,
+                WindowKind::Fuel => seg.fuel_litres,
+            };
+            if span + seg_span <= limit || seg_span <= 0.0 {
+                span += seg_span;
+                dist += seg.distance_km;
+                fuel += seg.fuel_litres;
+            } else {
+                let frac = ((limit - span) / seg_span).clamp(0.0, 1.0);
+                dist += seg.distance_km * frac;
+                fuel += seg.fuel_litres * frac;
+                break;
+            }
+        }
+        economy_km_per_l(dist, fuel)
+    }
+
+    pub fn economy_instant(&self) -> Option<f64> {
+        economy_km_per_l(self.last_speed_kmh?, self.last_fuel_rate_lph?)
+    }
+
+    pub fn economy_recent_5s(&self) -> Option<f64> {
+        if !self.has_speed_source || !self.has_fuel_source {
+            return None;
+        }
+        let dist: f64 = self.recent_5s.iter().map(|s| s.distance_km).sum();
+        let fuel: f64 = self.recent_5s.iter().map(|s| s.fuel_litres).sum();
+        economy_km_per_l(dist, fuel)
+    }
+
+    pub fn economy_time_window(&self) -> Option<f64> {
+        self.window_economy(WindowKind::Time, self.config.time_secs)
+    }
+
+    pub fn economy_recent_distance(&self) -> Option<f64> {
+        self.window_economy(WindowKind::Distance, self.config.distance_km)
+    }
+
+    pub fn economy_recent_fuel(&self, tank_litres: Option<f64>) -> Option<f64> {
+        let tank = tank_litres.filter(|t| t.is_finite() && *t > 0.0)?;
+        self.window_economy(WindowKind::Fuel, tank * self.config.tank_multiplier)
+    }
+
+    /// Default recent economy: fuel-consumed window (`2 * TankCapacity`) when
+    /// tank capacity is set, falling back to `fallback_distance_km` (500 km).
+    pub fn economy_recent(&self, tank_litres: Option<f64>) -> Option<f64> {
+        if tank_litres.is_some_and(|t| t.is_finite() && t > 0.0) {
+            self.economy_recent_fuel(tank_litres)
+        } else {
+            self.window_economy(WindowKind::Distance, self.config.fallback_distance_km)
+        }
+    }
+
+    pub fn economy_trip(&self) -> Option<f64> {
+        if !self.has_speed_source || !self.has_fuel_source {
+            return None;
+        }
+        economy_km_per_l(self.totals.distance_trip_km, self.totals.fuel_trip_l)
+    }
+
+    pub fn economy_since_reset(&self) -> Option<f64> {
+        if !self.has_speed_source || !self.has_fuel_source {
+            return None;
+        }
+        economy_km_per_l(
+            self.totals.distance_since_reset_km,
+            self.totals.fuel_since_reset_l,
+        )
+    }
+
+    pub fn economy_all_time(&self) -> Option<f64> {
+        if !self.has_speed_source || !self.has_fuel_source {
+            return None;
+        }
+        economy_km_per_l(
+            self.totals.distance_all_time_km,
+            self.totals.fuel_all_time_l,
+        )
+    }
+
+    pub fn economy_fuel_log(litres_per_100km: Option<f64>) -> Option<f64> {
+        let l100 = litres_per_100km.filter(|v| v.is_finite() && *v > 0.0)?;
+        Some(100.0 / l100)
+    }
+
+    pub fn trip_fuel_cost(&self) -> Option<f64> {
+        let price = self.price_per_litre.filter(|p| p.is_finite() && *p > 0.0)?;
+        let cost = self.totals.trip_cost_before
+            + (self.totals.fuel_trip_l - self.totals.trip_fuel_before) * price;
+        cost.is_finite().then_some(cost.max(0.0))
+    }
+
+    pub fn instant_cost_per_km(&self) -> Option<f64> {
+        instant_cost_per_km(
+            self.last_speed_kmh,
+            self.last_fuel_rate_lph,
+            self.price_per_litre,
+        )
+    }
+
+    pub fn trip_cost_per_km(&self) -> Option<f64> {
+        trip_cost_per_km(self.trip_fuel_cost(), Some(self.totals.distance_trip_km))
+    }
+}
+
+#[derive(Clone, Copy)]
+enum WindowKind {
+    Time,
+    Distance,
+    Fuel,
+}
+
+/// Built-in derived value identifiers (dedicated key range `BUILTIN_DERIVED_KEY_BASE`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum BuiltInDerived {
+    FuelRate,
+    DistanceTrip,
+    DistanceSinceReset,
+    DistanceAllTime,
+    FuelUsedTrip,
+    FuelUsedSinceReset,
+    FuelUsedAllTime,
+    FuelEconomyInstantCalculated,
+    FuelEconomyRecentTime,
+    FuelEconomyTimeWindow,
+    FuelEconomyRecentDistance,
+    FuelEconomyRecentFuel,
+    FuelEconomyRecent,
+    FuelEconomyTrip,
+    FuelEconomySinceReset,
+    FuelEconomyAllTime,
+    FuelEconomyFuelLog,
+    FuelEconomyInstant,
+    FuelEconomy,
+    FuelPrice,
+    TripFuelCost,
+    FuelCostPerKmInstant,
+    TripFuelCostPerKm,
+}
+
+impl BuiltInDerived {
+    pub const ALL: [BuiltInDerived; 23] = [
+        Self::FuelRate,
+        Self::DistanceTrip,
+        Self::DistanceSinceReset,
+        Self::DistanceAllTime,
+        Self::FuelUsedTrip,
+        Self::FuelUsedSinceReset,
+        Self::FuelUsedAllTime,
+        Self::FuelEconomyInstantCalculated,
+        Self::FuelEconomyRecentTime,
+        Self::FuelEconomyTimeWindow,
+        Self::FuelEconomyRecentDistance,
+        Self::FuelEconomyRecentFuel,
+        Self::FuelEconomyRecent,
+        Self::FuelEconomyTrip,
+        Self::FuelEconomySinceReset,
+        Self::FuelEconomyAllTime,
+        Self::FuelEconomyFuelLog,
+        Self::FuelEconomyInstant,
+        Self::FuelEconomy,
+        Self::FuelPrice,
+        Self::TripFuelCost,
+        Self::FuelCostPerKmInstant,
+        Self::TripFuelCostPerKm,
+    ];
+
+    pub const fn key(self) -> i32 {
+        BUILTIN_DERIVED_KEY_BASE + self as i32
+    }
+
+    pub const fn name(self) -> &'static str {
+        match self {
+            Self::FuelRate => "FuelRate",
+            Self::DistanceTrip => "DistanceTrip",
+            Self::DistanceSinceReset => "DistanceSinceReset",
+            Self::DistanceAllTime => "DistanceAllTime",
+            Self::FuelUsedTrip => "FuelUsedTrip",
+            Self::FuelUsedSinceReset => "FuelUsedSinceReset",
+            Self::FuelUsedAllTime => "FuelUsedAllTime",
+            Self::FuelEconomyInstantCalculated => "FuelEconomyInstantCalculated",
+            Self::FuelEconomyRecentTime => "FuelEconomyRecentTime",
+            Self::FuelEconomyTimeWindow => "FuelEconomyTimeWindow",
+            Self::FuelEconomyRecentDistance => "FuelEconomyRecentDistance",
+            Self::FuelEconomyRecentFuel => "FuelEconomyRecentFuel",
+            Self::FuelEconomyRecent => "FuelEconomyRecent",
+            Self::FuelEconomyTrip => "FuelEconomyTrip",
+            Self::FuelEconomySinceReset => "FuelEconomySinceReset",
+            Self::FuelEconomyAllTime => "FuelEconomyAllTime",
+            Self::FuelEconomyFuelLog => "FuelEconomyFuelLog",
+            Self::FuelEconomyInstant => "FuelEconomyInstant",
+            Self::FuelEconomy => "FuelEconomy",
+            Self::FuelPrice => "FuelPrice",
+            Self::TripFuelCost => "TripFuelCost",
+            Self::FuelCostPerKmInstant => "FuelCostPerKmInstant",
+            Self::TripFuelCostPerKm => "TripFuelCostPerKm",
+        }
+    }
+
+    pub const fn unit(self) -> &'static str {
+        match self {
+            Self::FuelRate => "l/h",
+            Self::DistanceTrip | Self::DistanceSinceReset | Self::DistanceAllTime => "km",
+            Self::FuelUsedTrip | Self::FuelUsedSinceReset | Self::FuelUsedAllTime => "l",
+            Self::FuelPrice => "/l",
+            Self::TripFuelCost => "",
+            Self::FuelCostPerKmInstant | Self::TripFuelCostPerKm => "/km",
+            _ => "km/l",
+        }
+    }
+
+    pub fn from_name(name: &str) -> Option<Self> {
+        let wanted = name.trim();
+        Self::ALL
+            .iter()
+            .copied()
+            .find(|v| v.name().eq_ignore_ascii_case(wanted))
+    }
+
+    pub fn from_key(key: i32) -> Option<Self> {
+        Self::ALL.iter().copied().find(|v| v.key() == key)
+    }
+
+    pub fn pid(self) -> CustomPid {
+        CustomPid {
+            name: self.name().to_string(),
+            short_name: format!("val{{{}}}", self.name()),
+            unit: self.unit().to_string(),
+            key: self.key(),
+            ..CustomPid::default()
+        }
+    }
+}

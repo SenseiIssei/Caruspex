@@ -54,9 +54,11 @@ mod connect;
 mod convert;
 mod faults;
 mod fuel_detect;
+mod fuel_totals;
 mod health;
 pub(crate) mod identify;
 mod kept;
+pub(crate) use fuel_totals::FuelResetScope;
 mod kkl;
 pub(crate) mod kkl_test;
 mod link;
@@ -71,6 +73,7 @@ mod uds;
 mod used_car;
 mod watch;
 pub(crate) mod writes;
+pub(crate) use fuel_totals::only_cars as fuel_totals_only_cars;
 pub(crate) use kept::{only_cars, path as kept_values_path};
 pub(crate) use own_values::OwnValues;
 use own_values::StandIn;
@@ -271,6 +274,13 @@ pub enum Job {
     SyncCalibration,
     /// The trip computer was started (true) or stopped (false).
     SetTripRunning(bool),
+    /// Updates the active mixed-tank fuel price per litre for economy cost values.
+    SetFuelPrice {
+        per_litre: Option<f64>,
+        from_now: bool,
+    },
+    /// Resets one fuel-economy total independently (trip, since-reset, all-time, recent).
+    ResetFuelTotals(FuelResetScope),
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -371,9 +381,9 @@ pub(crate) fn spawn_with_user_pids(
     worker.writes.keep_in(writes.clone());
     worker.keep_calibration_next_to(writes);
     worker.user_pids = user_pids;
-    worker
-        .kept
-        .keep_in(user_pids_path.as_deref().and_then(std::path::Path::parent));
+    let kept_dir = user_pids_path.as_deref().and_then(std::path::Path::parent);
+    worker.kept.keep_in(kept_dir);
+    worker.fuel_totals.keep_in(kept_dir);
     worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     start(worker)
@@ -557,6 +567,8 @@ pub struct Worker {
     silence: silence::Silence,
     /// What it holds for the values the owner wants to go on.
     kept: kept::Kept,
+    /// Continuous per-car fuel economy integrator and persistence.
+    fuel_totals: fuel_totals::FuelTotalsStore,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -785,6 +797,7 @@ impl Worker {
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),
             kept: kept::Kept::default(),
+            fuel_totals: fuel_totals::FuelTotalsStore::default(),
             kwp: None,
             kkl_on_can: false,
             can_link: None,
@@ -950,6 +963,7 @@ impl Worker {
         if let Some(time) = rows.last().map(|r| r.time) {
             rows.iter_mut().for_each(|r| r.time = time);
         }
+        self.feed_fuel_economy(&rows);
         self.collect_calibration(&rows);
         for row in &rows {
             self.sink.live(row);
@@ -1144,6 +1158,9 @@ impl Worker {
         self.cal_poll_pids.clear();
         self.cal_poll_custom.clear();
         self.trip_running = false;
+        self.fuel_totals.integrator.trip_running = false;
+        self.fuel_totals.integrator.on_disconnect();
+        self.save_fuel_totals();
         self.trip_poll_pids.clear();
         self.sync_background_service();
         self.stop_live();
@@ -1340,6 +1357,8 @@ impl Worker {
             Job::StartTiming(pids) => {
                 self.watch.allowed = false;
                 self.live_timing = true;
+                self.fuel_totals.integrator.on_exclusive_scan();
+                self.equation_state.mark_gap_all();
                 self.start_live(pids);
             }
             Job::StopLive => self.stop_page_live(),
@@ -1409,7 +1428,26 @@ impl Worker {
             Job::SyncCalibration => self.sync_calibration_poll(),
             Job::SetTripRunning(on) => {
                 self.trip_running = on;
+                self.ensure_fuel_totals_loaded();
+                self.fuel_totals.integrator.trip_running = on;
                 self.sync_calibration_poll();
+            }
+            Job::SetFuelPrice {
+                per_litre,
+                from_now,
+            } => {
+                self.ensure_fuel_totals_loaded();
+                self.fuel_totals.integrator.set_price(per_litre, from_now);
+            }
+            Job::ResetFuelTotals(scope) => {
+                self.ensure_fuel_totals_loaded();
+                match scope {
+                    FuelResetScope::Trip => self.fuel_totals.integrator.reset_trip(),
+                    FuelResetScope::SinceReset => self.fuel_totals.integrator.reset_since_reset(),
+                    FuelResetScope::AllTime => self.fuel_totals.integrator.reset_all_time(),
+                    FuelResetScope::Recent => self.fuel_totals.integrator.reset_recent(),
+                }
+                self.save_fuel_totals();
             }
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),

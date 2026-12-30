@@ -97,6 +97,8 @@ impl Worker {
     /// Stops the live loop for an internal scan or check that needs the
     /// adapter to itself.
     pub(super) fn stop_live(&mut self) {
+        self.fuel_totals.integrator.on_exclusive_scan();
+        self.equation_state.mark_gap_all();
         let was_page = self.page_live;
         self.end_live();
         if was_page {
@@ -107,6 +109,8 @@ impl Worker {
     /// Stops the page measurement requested by the interface, while keeping
     /// the live loop running for active calibration curves if any.
     pub(super) fn stop_page_live(&mut self) {
+        self.fuel_totals.integrator.on_pause();
+        self.equation_state.mark_gap_all();
         let was_page = self.page_live;
         self.asked_pids.clear();
         self.custom_poll_keys.clear();
@@ -146,6 +150,8 @@ impl Worker {
         // session before the adapter does anything else.
         self.sessions.leave_all(&mut self.elm);
         self.put_by();
+        self.fuel_totals.integrator.on_disconnect();
+        self.save_fuel_totals();
         self.equation_state.reset_all();
         self.send_waiting();
         let ran = self.poll_timer.active;
@@ -286,6 +292,7 @@ impl Worker {
         self.sink.hold_lines(true);
         self.read_tick();
         self.put_by_when_due();
+        self.save_fuel_totals_when_due();
         self.sink.hold_lines(false);
         self.end_tick();
     }
@@ -355,6 +362,11 @@ impl Worker {
             let values = self.with_obd(|o| o.read_live_batch(&[pid], false));
             let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
             let answered = rows.len();
+            if answered == 0 {
+                self.fuel_totals.integrator.on_speed_gap();
+                self.fuel_totals.integrator.on_fuel_gap();
+                self.equation_state.mark_gap_all();
+            }
             self.send_polled(rows);
             self.note_car_answers(answered, true);
             return;
@@ -415,6 +427,9 @@ impl Worker {
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
         if let Some(setting) = caruspex_record::CarSetting::from_key(key) {
             return Some(setting.pid());
+        }
+        if let Some(derived) = caruspex_record::BuiltInDerived::from_key(key) {
+            return Some(derived.pid());
         }
         built_in_pid(key)
             .or_else(|| {
@@ -498,9 +513,34 @@ impl Worker {
             let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
             (readings, reader.take_direct())
         };
+        for (pid, r) in list.iter().zip(readings.iter_mut()) {
+            if let Some(derived) = caruspex_record::BuiltInDerived::from_key(pid.key) {
+                self.ensure_fuel_totals_loaded();
+                r.from_garage = true;
+                r.answered = true;
+                if let Some(val) = self.eval_built_in_derived(derived) {
+                    r.ok = true;
+                    r.missing = false;
+                    r.no_value = false;
+                    r.error.clear();
+                    r.value.value = val;
+                    r.value.text = if val.is_infinite() {
+                        "∞".to_string()
+                    } else {
+                        format!("{val:.2}")
+                    };
+                } else {
+                    r.ok = false;
+                    r.missing = true;
+                    r.value.value = 0.0;
+                }
+            }
+        }
         let answered = Self::readings_answered(&readings);
         for (r, from_garage) in readings.iter_mut().zip(from_garage) {
-            r.from_garage = from_garage;
+            if from_garage {
+                r.from_garage = true;
+            }
         }
         list.truncate(asked);
         readings.truncate(asked);
@@ -519,6 +559,11 @@ impl Worker {
             {
                 r.error = reason;
                 r.withheld = true;
+            }
+        }
+        for (pid, r) in list.iter().zip(&readings) {
+            if !r.ok {
+                self.equation_state.mark_gap(pid.key);
             }
         }
         self.note_direct(&direct, &list, &mut readings);

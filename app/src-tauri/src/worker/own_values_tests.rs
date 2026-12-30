@@ -774,3 +774,71 @@ fn settings_of_the_garage_do_not_reach_an_ai() {
         worker.measured
     );
 }
+
+#[test]
+fn fuel_economy_accumulates_continuously_persists_per_car_and_excludes_ai() {
+    use caruspex_record::BuiltInDerived;
+    let folder = Folder::new("fuel-econ-worker");
+    let (mut w, _) = worker();
+    w.fuel_totals.keep_in(Some(&folder.0));
+    w.own.car = "car-van".to_string();
+    w.car_settings.tank_litres = Some(125.0);
+
+    // Without starting a trip, feed speed (72 km/h) and fuel rate (7.2 l/h) over 100 s.
+    let row = |pid: i32, value: f64, time: f64| crate::rows::LiveRow {
+        pid,
+        value,
+        time,
+        ..Default::default()
+    };
+    w.feed_fuel_economy(&[row(0x0D, 72.0, 0.0), row(0x5E, 7.2, 0.0)]);
+    w.feed_fuel_economy(&[row(0x0D, 72.0, 100.0), row(0x5E, 7.2, 100.0)]);
+
+    let all_time = w
+        .eval_built_in_derived(BuiltInDerived::DistanceAllTime)
+        .unwrap();
+    let trip_dist = w
+        .eval_built_in_derived(BuiltInDerived::DistanceTrip)
+        .unwrap();
+    assert!((all_time - 2.0).abs() < 1e-6);
+    assert_eq!(trip_dist, 0.0);
+
+    // Start trip and set mixed-tank fuel price; feed 1000 s (20 km, 2 l at 1.50/l = 3.00).
+    w.handle(Job::SetTripRunning(true));
+    w.handle(Job::SetFuelPrice {
+        per_litre: Some(1.50),
+        from_now: false,
+    });
+    w.feed_fuel_economy(&[row(0x0D, 72.0, 1100.0), row(0x5E, 7.2, 1100.0)]);
+    assert!(
+        (w.eval_built_in_derived(BuiltInDerived::TripFuelCost)
+            .unwrap()
+            - 3.0)
+            .abs()
+            < 1e-6
+    );
+
+    // Save and restore in a fresh worker for the same car.
+    w.save_fuel_totals();
+    let (mut w2, _) = worker();
+    w2.fuel_totals.keep_in(Some(&folder.0));
+    w2.own.car = "car-van".to_string();
+    w2.ensure_fuel_totals_loaded();
+    assert!(
+        (w2.eval_built_in_derived(BuiltInDerived::DistanceAllTime)
+            .unwrap()
+            - 22.0)
+            .abs()
+            < 1e-6
+    );
+
+    // Deleting the car from the garage cleans up fuel_totals.json.
+    crate::worker::fuel_totals_only_cars(&folder.0, |_| false);
+    assert!(!crate::worker::fuel_totals::path(&folder.0).exists());
+
+    // Built-in derived PID is found by find_custom and lives in BUILTIN_DERIVED_KEY_BASE range.
+    let pid = w
+        .find_custom(BuiltInDerived::FuelEconomyAllTime.key())
+        .expect("built-in derived found");
+    assert_eq!(pid.name, "FuelEconomyAllTime");
+}

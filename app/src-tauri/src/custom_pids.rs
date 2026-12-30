@@ -14,7 +14,8 @@ use std::path::{Path, PathBuf};
 
 use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_record::{
-    CustomPid, TorqueEquation, USER_KEY_BASE, ambiguities, parse_torque_csv, write_torque_csv,
+    BUILTIN_DERIVED_KEY_BASE, CustomPid, TorqueEquation, USER_KEY_BASE, ambiguities,
+    parse_torque_csv, write_torque_csv,
 };
 
 use crate::garage::keep_damaged;
@@ -80,6 +81,7 @@ pub(crate) fn save(path: &Path, pids: &[CustomPid]) -> Result<(), String> {
 /// existing in-memory keys after removals.
 pub(crate) fn next_key(pids: &[CustomPid]) -> i32 {
     pids.iter()
+        .filter(|p| p.key < BUILTIN_DERIVED_KEY_BASE)
         .map(|p| p.key.saturating_add(1))
         .max()
         .unwrap_or(USER_KEY_BASE)

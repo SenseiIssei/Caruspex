@@ -600,6 +600,7 @@ pub fn run() {
             commands::clear_custom_pids,
             commands::trip_reset,
             commands::trip_price,
+            commands::fuel_economy_reset,
             commands::trip_start,
             commands::trip_stop,
             commands::trip_summary,

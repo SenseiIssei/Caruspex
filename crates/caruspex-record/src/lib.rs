@@ -7,6 +7,7 @@ pub mod custom_pids;
 #[rustfmt::skip]
 mod generated;
 pub mod drive_log;
+pub mod fuel_economy;
 pub mod fuel_source;
 pub mod json_writer;
 pub mod live_log;
@@ -29,6 +30,11 @@ pub use custom_pids::{
     parse_torque_csv, read_custom, single_unit, standard_pid, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
+pub use fuel_economy::{
+    BUILTIN_DERIVED_KEY_BASE, BuiltInDerived, FuelEconomyIntegrator, FuelRateInputs,
+    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, RecentWindowConfig, compute_fuel_rate,
+    economy_km_per_l, instant_cost_per_km, trip_cost_per_km,
+};
 pub use fuel_source::{
     FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,
     family_fuel_candidates, header_fits_protocol, resolve_fuel_key,
