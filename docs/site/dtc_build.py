@@ -171,8 +171,9 @@ def head(lang: Lang, title: str, desc: str, path: str, depth: str, langs: list[s
     if "en" in langs:
         alternates += f'<link rel="alternate" hreflang="x-default" href="{BASE_URL}en/{path}">'
     url = f"{BASE_URL}{lang.code}/{path}"
+    html_lang = "zh-Hans" if lang.code == "zh" else lang.code  # as in build.py
     return (
-        f'<!doctype html><html lang="{lang.code}" dir="{lang.dir}"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{html_lang}" dir="{lang.dir}"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{esc(title)}</title>"
         f'<meta name="description" content="{esc(desc)}">'

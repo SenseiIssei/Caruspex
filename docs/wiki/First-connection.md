@@ -6,7 +6,8 @@ You need the car, an [adapter](Choosing-an-adapter.md) and about five minutes. N
 ## Step by step
 
 1. **Find the socket.** It is within reach of the driver, usually under the dashboard near the steering column. The setup
-   assistant shows a drawing; for {{sockets}} model generations it knows the exact spot.
+   assistant shows a drawing; for {{sockets}} model generations it knows the exact spot. The drawing always shows a car with the
+   steering wheel on the left. If yours is on the right, look on that side.
 2. **Plug in the adapter.**
 3. **Switch the ignition on.** The engine may run but does not have to.
 4. In Caruspex open **Connect** and press **Find adapters**. Caruspex lists what it found on USB and Bluetooth.

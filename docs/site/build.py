@@ -757,7 +757,7 @@ def page_html(
     if slug == "index":
         meta += "\n" + software_ld(site, canonical, release)
     values = {
-        "lang": lang,
+        "lang": {"zh": "zh-Hans"}.get(lang, lang),  # simplified characters: the browser picks the font by it
         "dir": "rtl" if lang in RTL else "ltr",
         "title": html.escape(full_title),
         "description": html.escape(description),

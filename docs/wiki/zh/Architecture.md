@@ -17,20 +17,20 @@ flowchart TD
 ## 基本思路
 
 - **连接只归一个线程管。** 工作线程一个接一个地处理任务。界面永远不会等着车。
-- **一切都像 ELM327。** 网线、CAN 接口、演示车辆和记录，最终都表现得像一个 ELM327 那样应答。上层的协议不关心下面是什么。
-- **不需要真车。** 演示车辆和记录就是普通的传输层，所以所有测试都能在没有硬件的情况下运行。
+- **一切都像 ELM327。** 网线、CAN 接口、演示车辆和录制文件，最终都表现得像一个 ELM327 那样应答。上层的协议不关心下面是什么。
+- **不需要真车。** 演示车辆和录制文件就是普通的传输层，所以所有测试都能在没有硬件的情况下运行。
 
 ## 各个 crate
 
 | Crate | 内容 |
 |---|---|
-| `caruspex-link` | 连接适配器的方式：串口、TCP、蓝牙、K 线、ELM327 驱动 |
+| `caruspex-link` | 连接适配器的方式：串口、TCP、蓝牙、K-Line、ELM327 驱动 |
 | `caruspex-net` | ENET、DoIP 和原始 CAN 接口，带自己的传输协议 |
 | `caruspex-j2534` | J2534 驱动，以及给 32 位驱动用的辅助程序 |
-| `caruspex-protocols` | OBD-II、UDS、KWP1281、KWP2000、TP 2.0、BMW K 线、J1939 |
+| `caruspex-protocols` | OBD-II、UDS、KWP1281、KWP2000、TP 2.0、BMW K-Line、J1939 |
 | `caruspex-data` | 故障码、PID、控制单元地址 |
 | `caruspex-vehicles` | VIN、车型目录、诊断接口、尺寸、召回 |
-| `caruspex-record` | 记录、回放、厂家数值包、问题报告 |
+| `caruspex-record` | 录制、回放、厂家数值包、问题报告 |
 | `caruspex-analysis`, `caruspex-advice` | 健康检查、二手车检查、电池测试；该怎么办 |
 | `caruspex-demo` | 演示轿车和卡车 |
 | `caruspex-tune` | 调校模拟器，没有任何通向汽车的途径 |

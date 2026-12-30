@@ -5,7 +5,7 @@
 
 请**不要**发在公开的 issue 里。请使用 GitHub 上的[私密表单](https://github.com/SenseiIssei/Caruspex/security/advisories/new)。只有我能看到。德语和英语都可以。该写什么、之后会发生什么，见[安全策略](../../SECURITY.md)。
 
-汽车或适配器的弱点应由其厂家处理。
+汽车或适配器自身的漏洞，应由其厂家处理。
 
 ## 什么在保护你
 
@@ -18,11 +18,11 @@
 ## 你能做什么
 
 - 只从[发布页面](https://github.com/SenseiIssei/Caruspex/releases)下载。
-- 只打开你信任的人给的记录、数值列表和 3D 模型。
+- 只打开你信任的人给的录制文件、数值列表和 3D 模型。
 - 用完后拔掉适配器。很多适配器对附近任何人都是开放的。
 - 保持 Caruspex 为最新版。只有最新版本会得到修复。
 
-## 网络弹性法案 (Cyber Resilience Act)
+## 《网络韧性法案》（Cyber Resilience Act）
 
 Caruspex 是自由软件，不以此营利，由个人开发。按我对这部欧盟法律的理解，它因此不属于投放市场的产品，其义务也不适用。我还是遵循了其中许多要求。没有 CE 标志，也不承诺提供支持。这不是法律意见。
 

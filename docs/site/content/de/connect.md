@@ -2,7 +2,7 @@
 
 ## Wo ist die Buchse?
 
-Jedes Auto, das seit 2001 (Benziner) oder 2004 (Diesel) in Europa und seit 1996 in den USA verkauft wurde, hat eine 16-polige OBD-Buchse in Reichweite des Fahrers. Übliche Stellen:
+Jedes Auto, das seit 2001 (Benziner) oder 2004 (Diesel) in Europa, seit 1996 in den USA und seit 2008 (neue Modelle) in Japan verkauft wurde, hat eine 16-polige OBD-Buchse in Reichweite des Fahrers. Übliche Stellen:
 
 - unter dem Armaturenbrett links oder rechts der Lenksäule,
 - über den Pedalen,
@@ -11,6 +11,8 @@ Jedes Auto, das seit 2001 (Benziner) oder 2004 (Diesel) in Europa und seit 1996 
 - in der Mittelkonsole, manchmal hinter einer kleinen Klappe.
 
 Für mehr als 200 Auto-Generationen und 35 Motorräder kennt Caruspex die genaue Stelle. Der Verbindungsassistent markiert sie im Grundriss und in einer Nahansicht der Fahrerseite; bei Motorrädern zeigt er eine Seitenansicht mit dem Diagnosestecker und dem nötigen Adapterkabel.
+
+Der Grundriss zeigt immer ein Auto mit dem Lenkrad links. Ist es rechts, dann auf dieser Seite suchen.
 
 > Die Liste der Buchsen ist eine eigene Zusammenstellung und nicht an jedem Auto geprüft. Stimmt die Stelle beim eigenen Auto nicht, bitte mit einem [Testbericht](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) Bescheid geben.
 

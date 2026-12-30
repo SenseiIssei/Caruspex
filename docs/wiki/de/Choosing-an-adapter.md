@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Adapter wählen
 
 Der Adapter ist der Stecker zwischen der Diagnosebuchse des Autos und deinem Computer oder Handy. Welcher passt, hängt vom
@@ -8,7 +8,7 @@ Der Adapter ist der Stecker zwischen der Diagnosebuchse des Autos und deinem Com
 
 | Dein Auto | Was passt |
 |---|---|
-| Fast jedes Auto: in Europa Benziner ab 2001 und Diesel ab 2004, in den USA ab 1996 | ein **ELM327**-Adapter über USB, Bluetooth oder WLAN oder ein **OBDLink** |
+| Fast jedes Auto: in Europa Benziner ab 2001 und Diesel ab 2004, in den USA ab 1996, in [Japan, China und Korea](Vehicles-and-coverage.md#japan-china-and-korea) ein paar Jahre später | ein **ELM327**-Adapter über USB, Bluetooth oder WLAN oder ein **OBDLink** |
 | VW, Audi, Seat und Skoda von etwa 1990 bis 2004 | ein **KKL-Kabel** (VAG 409.1), am besten mit FTDI-Chip: Es erreicht jedes Steuergerät |
 | BMW und Mini ab der F-Baureihe (etwa 2008) | ein ELM327-Adapter oder ein **ENET-Kabel** für jedes Steuergerät |
 | BMW E-Reihe, für die Steuergeräte an der K-Leitung | ein **K+DCAN-Kabel** in K-Line-Stellung, siehe [Ältere VW und BMW](Older-VW-and-BMW-cars.md) |

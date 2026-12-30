@@ -10,7 +10,7 @@ For most people a USB ELM327 with an FTDI or CH340 chip, or an OBDLink (Bluetoot
 
 ## Will it work with my car?
 
-Any car with OBD-II or EOBD works for the engine: in Europe petrol cars from 2001 and diesels from 2004, in the US from 1996. Older VW group cars from about 1990 work over the KKL cable. The **Vehicles** page tells you which way works for a given car. Motorcycles from Euro 5 work with an adapter cable for their diagnostic plug.
+Any car with OBD-II or EOBD works for the engine: in Europe petrol cars from 2001 and diesels from 2004, in the US from 1996, in Japan new models from October 2008. Older VW group cars from about 1990 work over the KKL cable. The **Vehicles** page tells you which way works for a given car. Motorcycles from Euro 5 work with an adapter cable for their diagnostic plug.
 
 ## Has it been tested on my car?
 

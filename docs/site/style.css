@@ -52,6 +52,19 @@ body {
 }
 h1, h2, h3, .brand { font-family: "Plus Jakarta Sans", system-ui, "Segoe UI", sans-serif; font-weight: 800; line-height: 1.15; text-wrap: balance; }
 :lang(ar) :is(h1, h2, h3), :lang(hi) :is(h1, h2, h3) { line-height: 1.4; }
+/* Chinese, Japanese and Korean name their fonts: system-ui is the font of the
+   system, which on a computer in another language draws the characters in the
+   shapes of that language, and on Japanese Windows it is a narrow menu font. */
+:lang(zh) { --cjk: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Noto Sans CJK SC"; }
+:lang(ja) { --cjk: "Hiragino Sans", "Noto Sans JP", Meiryo, "Noto Sans CJK JP"; }
+:lang(ko) { --cjk: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Noto Sans CJK KR"; }
+:is(:lang(zh), :lang(ja), :lang(ko)) body { font-family: "Segoe UI", Roboto, var(--cjk), sans-serif; line-height: 1.75; }
+:is(:lang(zh), :lang(ja), :lang(ko)) :is(h1, h2, h3, .brand) { font-family: "Plus Jakarta Sans", var(--cjk), sans-serif; line-height: 1.35; }
+/* Korean breaks between words, Japanese not before small kana, its headings
+   between phrases where the browser can. */
+:lang(ko) { word-break: keep-all; overflow-wrap: break-word; }
+:lang(ja) { line-break: strict; }
+:lang(ja) :is(h1, h2, h3, .lead) { word-break: auto-phrase; }
 a { color: var(--accent); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 a:hover { text-decoration-thickness: 2px; }
 img { max-width: 100%; height: auto; }
