@@ -362,7 +362,7 @@ Python 3。Linux では、画面とアダプター接続に必要なシステム
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows には WebView2 ランタイムが必要です（Windows 10 と 11 には含まれています）。macOS は追加のものは要りません。
+Windows には Visual Studio の C++ ツール（[Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) のワークロード「C++ によるデスクトップ開発」）と WebView2 ランタイム（Windows 10 と 11 には含まれています）が必要です。macOS には Xcode のコマンドラインツール（`xcode-select --install`）が必要です。
 
 画面の依存関係を最初に一度インストールしてから、コマンドラインツールとアプリをビルドします。
 
@@ -430,7 +430,7 @@ CI（`.github/workflows/build.yml`）はまず Linux でフォーマット、生
 cargo test --workspace
 ```
 
-約 1,260 のテストが数分で実行され、すべて車なしで動きます。ELM327 の応答パーサー、故障コードの
+約 2,000 のテストが数分で実行され、すべて車なしで動きます。ELM327 の応答パーサー、故障コードの
 デコード、PID の変換、車両プロファイルと VIN デコーダー、デモカーに対する OBD-II と UDS のサービス、
 模擬コントロールユニットに対する KWP1281 と KWP2000 の完全なセッション、偽のゲートウェイに対する ENET（HSFZ）と DoIP、
 偽のドライバーに対する SLCAN と J2534 の経路、記録と再生、そして分析（状態チェック、バッテリーテスト、
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | 警告灯、レディネス、故障コード。VIN からメーカーが分かる場合は、そのメーカーでの意味つき |
 | `vin` | VIN、その内容（メーカー、国、年式、チェックディジット）、カタログの該当車 |
 | `freeze` | すべてのフリーズフレーム。記憶された故障ごとに 1 つ |
+| `lifetime` | 新車のときからの走行距離、燃料、エンジン稼働時間。EU の新車は 2021 年からこれを出力する義務があります。未確認：応答の形式は 1 台の車でしか確かめていません |
 | `health` | 状態チェック：故障、レディネス、モード 06、ライブの計測系列（`--seconds N`、既定は 15） |
 | `probe` | アダプターのテスト：ELM327 の正体、知っているコマンド、往復時間 |
 | `uds` | CAN 上の UDS：全コントロールユニットの識別情報と故障メモリー（独自のアドレスには `--ids A,B,...`） |
 | `custom` | 内蔵パック（`--pack NAME`）または Torque の CSV（`--csv FILE`）にあるメーカー値とカスタム値を、1 回 |
+| `log` | ライブ値を CSV で 1 行ずつファイルまたは標準出力へ（`--pids 0C,0D`、`--every MS`、`--seconds N`）。1 日動かしても 1 分後と同じ少ないメモリーで済みます |
+| `pids` | 車が提供するライブ値（モード 01）を CSV で、`--json` を付けると JSON で出力。CSV に VIN は入りません |
 | `live`、`info`、`clear`、`ecus`、`ports`、`kklcheck` | ライブ値、VIN と最初のフリーズフレーム、消去（いずれもコントロールユニットごと）、シリアルポート、KKL ケーブルの自己診断 |
 | `enet`、`interfaces` | ネットワーク上の BMW と Mini の車、DoIP の車を探す。このコンピューターの CAN インターフェース（J2534 ドライバー、SocketCAN）を一覧表示 |
+| `mcp` | MCP サーバー：Claude Desktop、Claude Code、VS Code、Cursor などの AI プログラムが Caruspex を通して車を読み取ります。[docs/mcp.md](docs/mcp.md) を参照 |
 | `version`、`help` | プログラムのバージョン、コマンドとオプションの完全な一覧 |
 
-`--json` は `read`、`vin`、`health`、`probe`、`freeze`、`uds`、`custom` をスクリプト向けに JSON で出力します。`--record FILE`
+`--json` は `read`、`clear`、`live`、`vin`、`health`、`probe`、`freeze`、`info`、`ecus`、`uds`、`custom` をスクリプト向けに JSON で出力します。`--record FILE`
 はアダプターとのセッション全体を `--replay` 用に保存します。`--fast-timing` はアダプターを積極的な適応
 タイミングに切り替えます。`-v` はアダプターへのコマンドをすべて記録します（`--json` と一緒のときは stderr に出力）。`caruspex_cli help` ですべて確認できます。
+`--no-can` は 2003 年または 2004 年のトヨタ 4Runner で CAN を使わないようにします（試すだけでも横滑り防止装置が乱れることがあります）。
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -529,10 +534,12 @@ crates/caruspex-vehicles/   VIN デコーダーと車両カタログ（ブラン
 crates/caruspex-data/       故障コード、PID、コントロールユニットのアドレス、コードと部品の対応
 crates/caruspex-link/       アダプターへの経路（シリアル、TCP、Bluetooth LE）、ELM327 ドライバー、アダプターのテスト
 crates/caruspex-protocols/  OBD-II、UDS、KWP2000、KWP1281（K-Line、バイト単位）
-crates/caruspex-net/        BMW ENET（HSFZ）、DoIP、SLCAN、SocketCAN、J2534 PassThru
+crates/caruspex-net/        BMW ENET（HSFZ）、DoIP、SLCAN、GVRET、candleLight、SocketCAN、J2534 PassThru
 crates/caruspex-record/     記録と再生、カスタム値（Torque CSV、PID パック）、JSON ライター
 crates/caruspex-analysis/   状態チェック、ドライブサイクルのガイド、トリップコンピューター、パフォーマンスタイマー、バッテリーテスト
 crates/caruspex-demo/       内蔵のデモカー：模擬コントロールユニットを持つ ELM327
+crates/caruspex-local/      アプリが自分の接続を caruspex_cli mcp に貸すためのローカルの通路
+crates/caruspex-mcp/        AI プログラム向けの MCP サーバー（caruspex_cli mcp）
 crates/caruspex-cli/        コマンドラインツールとゴールデンファイルのテスト
 app/src/                    画面：React 19 と TypeScript（ページ、シェル、状態、レポート、i18n）
 app/src-tauri/              Tauri アプリ：ウィンドウ、コマンド、更新チェック、コマンドラインオプション
@@ -581,10 +588,11 @@ OBD のモード 04 は、故障メモリー、フリーズフレーム、レデ
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-修正につながった、実際の車やパソコンからの報告： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+修正につながった、実際の車やパソコンからの報告： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

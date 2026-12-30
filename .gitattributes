@@ -1,2 +1,11 @@
 # A test compares this file byte for byte with what the app draws.
 /docs/vehicle-identification-flow.dot text eol=lf
+# The generators write LF on every system. Without this a checkout with CRLF
+# (the default of Git for Windows) shows every regenerated file as changed.
+/crates/*/src/generated/** text=auto eol=lf
+/app/src/api/mock/data/** text=auto eol=lf
+/README*.md text eol=lf
+/THIRD_PARTY_NOTICES.md text eol=lf
+/docs/coverage.md text eol=lf
+# Bash outside Git for Windows (WSL) stops at a CR.
+*.sh text eol=lf

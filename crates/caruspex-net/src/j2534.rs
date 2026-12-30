@@ -17,10 +17,10 @@ use std::time::{Duration, Instant};
 use caruspex_i18n::l;
 use caruspex_j2534::constants::{
     CAN_29BIT_ID, CAN_ID_BOTH, DATA_BITS, DATA_BITS_8, DATA_RATE, ERR_BRIDGE, ERR_BRIDGE_TIMEOUT,
-    ERR_DEVICE_NOT_CONNECTED, EVEN_PARITY, FIVE_BAUD_INVERTED_KEY_BYTE, FIVE_BAUD_MOD,
-    ISO9141_K_LINE_ONLY, ISO9141_NO_CHECKSUM, LOOPBACK, NO_PARITY, P3_MIN, PARITY, PASS_FILTER,
-    PROTOCOL_CAN, PROTOCOL_FD_CAN, PROTOCOL_ISO9141, PROTOCOL_ISO14230, START_OF_MESSAGE,
-    TX_MSG_TYPE,
+    ERR_BUFFER_OVERFLOW, ERR_DEVICE_NOT_CONNECTED, EVEN_PARITY, FIVE_BAUD_INVERTED_KEY_BYTE,
+    FIVE_BAUD_MOD, ISO9141_K_LINE_ONLY, ISO9141_NO_CHECKSUM, LOOPBACK, NO_PARITY, P3_MIN, PARITY,
+    PASS_FILTER, PROTOCOL_CAN, PROTOCOL_FD_CAN, PROTOCOL_ISO9141, PROTOCOL_ISO14230,
+    START_OF_MESSAGE, TX_MSG_TYPE,
 };
 use caruspex_j2534::{Bridge, Dll, Ioctl, IoctlOut, LoadError, Message, PassThru};
 use caruspex_link::timing::now_ms;
@@ -262,21 +262,35 @@ impl Driver {
     }
 
     /// The next message within `timeout_ms`, echoes and indications included.
+    /// `None` only when the time is over: the callers take it for silence.
     fn read(&mut self, timeout_ms: u64) -> Option<Message> {
-        let timeout = u32::try_from(timeout_ms).unwrap_or(u32::MAX);
+        // A driver that is asked again at once would keep a core busy.
+        const PAUSE: Duration = Duration::from_millis(2);
+        let wait = Duration::from_millis(timeout_ms);
         let started = Instant::now();
-        match self.api.read(self.channel, timeout) {
-            Ok(message) => message,
-            Err(code) => {
-                self.note_error(code);
-                if self.gone {
-                    // A dead device refuses at once; the callers read in a
-                    // loop until their deadline and would spin a core.
-                    let wait = Duration::from_millis(timeout_ms);
-                    std::thread::sleep(wait.saturating_sub(started.elapsed()));
+        let mut overflows = 0;
+        loop {
+            let left = wait.saturating_sub(started.elapsed()).as_millis();
+            let timeout = u32::try_from(left).unwrap_or(u32::MAX);
+            match self.api.read(self.channel, timeout) {
+                Ok(Some(message)) => return Some(message),
+                Ok(None) => {}
+                Err(code) => {
+                    self.note_error(code);
+                    // Said once, then the messages after the lost ones come.
+                    if code == ERR_BUFFER_OVERFLOW && overflows < 3 {
+                        overflows += 1;
+                        continue;
+                    }
                 }
-                None
             }
+            let left = wait.saturating_sub(started.elapsed());
+            if left.is_zero() {
+                return None;
+            }
+            // Nothing, though there was time left: some drivers do not wait,
+            // and a dead device refuses at once.
+            std::thread::sleep(if self.gone { left } else { left.min(PAUSE) });
         }
     }
 

@@ -306,6 +306,7 @@ Das Konsolenwerkzeug spricht Englisch. Verbunden wird mit `--demo` (das eingebau
 | `read` | Fehlerlampe, Bereitschaft (seit dem Löschen und auf dieser Fahrt) und Fehlercodes, mit der Bedeutung für die Marke, wenn die VIN sie verrät |
 | `vin` | VIN, was sie sagt (Hersteller, Land, Modelljahr, Prüfziffer), und das passende Auto aus dem Katalog |
 | `freeze` | Alle Freeze Frames, einer je gespeichertem Fehler |
+| `lifetime` | Strecke, Kraftstoff und Motorlaufzeit, seit das Auto neu war, wie sie neue Autos in der EU seit 2021 herausgeben müssen. Unbestätigt: Der Aufbau der Antwort wurde nur an einem Auto geprüft |
 | `health` | Gesundheitscheck: Fehler, Bereitschaft, Modus 06 und eine Messreihe (`--seconds N`, sonst 15) |
 | `probe` | Adaptertest: was der ELM327 wirklich ist, welche Befehle er kennt, Antwortzeiten |
 | `uds` | UDS über CAN: Kennung und Fehlerspeicher jedes Steuergeräts (`--ids A,B,...` für eigene Adressen) |
@@ -314,9 +315,10 @@ Das Konsolenwerkzeug spricht Englisch. Verbunden wird mit `--demo` (das eingebau
 | `pids` | Die Live-Werte, die das Auto anbietet (Modus 01), als CSV oder mit `--json` als JSON. In der CSV steht keine FIN |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Live-Werte, VIN und erster Freeze Frame, Löschen, alles je Steuergerät, serielle Ports, Selbsttest des KKL-Kabels |
 | `enet`, `interfaces` | Sucht BMW, Mini und DoIP-Autos im Netzwerk; listet die CAN-Schnittstellen dieses Rechners (J2534-Treiber, SocketCAN) |
+| `mcp` | MCP-Server: KI-Programme wie Claude Desktop, Claude Code, VS Code oder Cursor lesen das Auto über Caruspex, siehe [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Version des Programms, die vollständige Liste der Befehle und Optionen |
 
-Mit `--json` geben `read`, `vin`, `health`, `probe`, `freeze`, `uds` und `custom` JSON für Skripte aus, `--record DATEI` zeichnet die ganze Sitzung mit dem Adapter für `--replay` auf, `--fast-timing` schaltet den Adapter auf aggressive adaptive Taktung, `--no-can` hält einen Toyota 4Runner von 2003 oder 2004 von CAN fern (schon ein Versuch kann seine Stabilitätskontrolle verstellen), `-v` schreibt jeden Adapterbefehl mit (zusammen mit `--json` nach stderr). `caruspex_cli help` zeigt alles.
+Mit `--json` geben `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` und `custom` JSON für Skripte aus, `--record DATEI` zeichnet die ganze Sitzung mit dem Adapter für `--replay` auf, `--fast-timing` schaltet den Adapter auf aggressive adaptive Taktung, `--no-can` hält einen Toyota 4Runner von 2003 oder 2004 von CAN fern (schon ein Versuch kann seine Stabilitätskontrolle verstellen), `-v` schreibt jeden Adapterbefehl mit (zusammen mit `--json` nach stderr). `caruspex_cli help` zeigt alles.
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -338,7 +340,7 @@ Vorausgesetzt: die stabile Rust-Toolchain (Edition 2024, Rust 1.94 oder neuer), 
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows braucht die WebView2-Laufzeit (Teil von Windows 10 und 11), macOS nichts Zusätzliches.
+Windows braucht die C++-Werkzeuge von Visual Studio (Arbeitsauslastung "Desktopentwicklung mit C++" der [Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) und die WebView2-Laufzeit (Teil von Windows 10 und 11), macOS die Kommandozeilenwerkzeuge von Xcode (`xcode-select --install`).
 
 Die Abhängigkeiten der Oberfläche einmal holen, dann das Konsolenwerkzeug und die Anwendung bauen:
 
@@ -378,7 +380,7 @@ Danach einmal ab- und wieder anmelden.
 cargo test --workspace
 ```
 
-Rund 1.260 Tests laufen in wenigen Minuten, alle ohne Auto. Sie decken Antwort-Parser, Fehlercode-Dekodierung, Messwert-Umrechnung, Fahrzeugprofile und VIN-Decoder ab, die EOBD- und UDS-Dienste gegen das Demo-Auto, vollständige KWP1281- und KWP2000-Sitzungen gegen nachgebaute Steuergeräte, ENET (HSFZ) und DoIP gegen nachgebaute Gateways, SLCAN und den J2534-Weg gegen einen nachgebauten Treiber, Aufzeichnen und Abspielen sowie die Auswertung (Gesundheitscheck, Batterietest, Bordcomputer, Leistungsmessung). Die Tests des Konsolenwerkzeugs starten das gebaute `caruspex_cli` und vergleichen die Ausgabe mit den Vergleichsdateien in `crates/caruspex-cli/tests/golden/`. Die enthalten, was die frühere C++-Fassung für dieselben Befehle ausgegeben hat, jeder Unterschied zum alten Werkzeug fällt also auf.
+Rund 2.000 Tests laufen in wenigen Minuten, alle ohne Auto. Sie decken Antwort-Parser, Fehlercode-Dekodierung, Messwert-Umrechnung, Fahrzeugprofile und VIN-Decoder ab, die EOBD- und UDS-Dienste gegen das Demo-Auto, vollständige KWP1281- und KWP2000-Sitzungen gegen nachgebaute Steuergeräte, ENET (HSFZ) und DoIP gegen nachgebaute Gateways, SLCAN und den J2534-Weg gegen einen nachgebauten Treiber, Aufzeichnen und Abspielen sowie die Auswertung (Gesundheitscheck, Batterietest, Bordcomputer, Leistungsmessung). Die Tests des Konsolenwerkzeugs starten das gebaute `caruspex_cli` und vergleichen die Ausgabe mit den Vergleichsdateien in `crates/caruspex-cli/tests/golden/`. Die enthalten, was die frühere C++-Fassung für dieselben Befehle ausgegeben hat, jeder Unterschied zum alten Werkzeug fällt also auf.
 
 Was die CI außer den Tests prüft:
 
@@ -436,10 +438,12 @@ crates/caruspex-vehicles/   VIN-Decoder und Fahrzeugkatalog (Marken, Modelle, Ge
 crates/caruspex-data/       Fehlercodes, Messwerte, Steuergeräteadressen, Zuordnung Code zu Bauteil
 crates/caruspex-link/       Wege zum Adapter (seriell, TCP, Bluetooth LE), ELM327-Treiber, Adaptertest
 crates/caruspex-protocols/  EOBD, UDS, KWP2000 und KWP1281 (K-Line, Byte für Byte)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Aufzeichnen und Abspielen, eigene Werte (Torque-CSV, PID-Pakete), JSON-Schreiber
 crates/caruspex-analysis/   Gesundheitscheck, Fahrzyklus-Hilfe, Bordcomputer, Leistung, Batterietest
 crates/caruspex-demo/       Das eingebaute Demo-Auto: ein ELM327 mit simulierten Steuergeräten
+crates/caruspex-local/      Die lokale Pipe oder der Socket, über den die App ihre Verbindung an caruspex_cli mcp verleiht
+crates/caruspex-mcp/        Der MCP-Server für KI-Programme (caruspex_cli mcp)
 crates/caruspex-cli/        Das Konsolenwerkzeug, mit seinen Vergleichsdatei-Tests
 app/src/                    Die Oberfläche: React 19 und TypeScript (Seiten, Rahmen, Zustand, Bericht, i18n)
 app/src-tauri/              Die Tauri-Anwendung: Fenster, Befehle, Updater, Kommandozeilenoptionen
@@ -485,10 +489,11 @@ Code, Daten und Übersetzungen von:
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Meldungen von echten Autos und Rechnern, die zu einer Korrektur geführt haben: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Meldungen von echten Autos und Rechnern, die zu einer Korrektur geführt haben: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

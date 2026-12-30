@@ -21,6 +21,7 @@ import {
   MAX_PRICE,
   moneyNumber,
   priceFromShown,
+  priceText,
   priceToShown,
   priceUnit,
   quantity,
@@ -28,6 +29,8 @@ import {
   toShown,
   useUnits,
 } from "../lib/units";
+import { carValue, useActiveCar } from "../state/carAccess";
+import { openTripPrice, tankPrice, type TripPrice } from "../state/fuelPrice";
 import { addTrip } from "../state/garage";
 import { activeEngine, loadPrice, saveEngine, savePrice, useEngineSetup, type EngineSetup } from "../state/tripSetup";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -62,9 +65,13 @@ export default function TripPage() {
   useUnits();
   const carId = useSession((s) => s.carId || s.vin);
   // Fuel and displacement belong to the connected car (state/tripSetup.ts);
-  // the price is what the owner pays, one value for the app.
+  // the price comes from its fuel log. Without one it is the price typed here,
+  // one value for the app.
   const engine = useEngineSetup();
-  const [price, setPrice] = useState<number>(loadPrice);
+  const car = useActiveCar();
+  const [typedPrice, setTypedPrice] = useState<number>(loadPrice);
+  const logged = tankPrice(car);
+  const price = logged?.perLitre ?? typedPrice;
   // Changes without a car in the garage are kept in the fallback, which no
   // store announces; this counts them so the page reads it again.
   const [fallbackVersion, setFallbackVersion] = useState(0);
@@ -75,11 +82,17 @@ export default function TripPage() {
 
   const supported = useRef(new Set<number>());
   const wasConnected = useRef(false);
-  const setupRef = useRef({ engine, price });
-  setupRef.current = { engine, price };
+  const logOf = logged ? carId : "";
+  const tripPrice: TripPrice = { perLitre: price, logOf };
+  const setupRef = useRef({ engine, price: tripPrice });
+  setupRef.current = { engine, price: tripPrice };
 
-  const rebuildComputer = () =>
-    call("trip_reset", { config: configOf(setupRef.current.engine, setupRef.current.price) });
+  // The price the computer counts with.
+  const counted = useRef(tripPrice);
+  const rebuildComputer = () => {
+    counted.current = setupRef.current.price;
+    return call("trip_reset", { config: configOf(setupRef.current.engine, setupRef.current.price.perLitre) });
+  };
 
   const logRef = useRef<TripLog | null>(null);
   const log = (logRef.current ??= new TripLog({
@@ -190,7 +203,7 @@ export default function TripPage() {
 
   const rebuildIfIdle = () => {
     // Not under a trip that is paused or waits for the car: its kilometres
-    // would be gone. The new price counts from the next one.
+    // would be gone.
     if (!liveRunning("trip") && !log.open) void rebuildComputer();
   };
   const changeEngine = (patch: Partial<EngineSetup>) => {
@@ -200,11 +213,16 @@ export default function TripPage() {
     rebuildIfIdle();
   };
   const changePrice = (next: number) => {
-    setPrice(next);
+    setTypedPrice(next);
     savePrice(next);
-    setupRef.current = { ...setupRef.current, price: next };
-    rebuildIfIdle();
   };
+  useEffect(() => {
+    if (!liveRunning("trip") && !log.open) return rebuildIfIdle();
+    const change = openTripPrice(counted.current, tripPrice, carId);
+    if (!change) return;
+    counted.current = tripPrice;
+    void call("trip_price", { perLitre: price, ...change });
+  }, [price, logOf, carId]);
   // Another car, or a change in the garage: the computer follows, unless a
   // trip is open.
   const engineKey = `${engine.fuel}|${engine.displacement}|${fallbackVersion}`;
@@ -214,6 +232,13 @@ export default function TripPage() {
     shownEngine.current = engineKey;
     rebuildIfIdle();
   }, [engineKey]);
+
+  const priceLabel = shownUnit("l") === "gal" ? tn("Preis je Gallone") : tu("Preis je Liter");
+  const priceNote = logged?.mixed
+    ? tr("Preis aus dem Tankbuch, der Rest im Tank ist eingerechnet.")
+    : carValue("TankCapacity", car)
+      ? tr("Preis der letzten Tankfüllung aus dem Tankbuch.")
+      : tr("Preis der letzten Tankfüllung aus dem Tankbuch. Mit der Tankgröße in der Garage rechnet Caruspex auch den Rest im Tank ein.");
 
   const s = summary;
   const standing = s !== null && s.liveLitresPer100Km <= 0 && s.liveLitresPerHour > 0;
@@ -258,16 +283,22 @@ export default function TripPage() {
                 ]}
                 onChange={(fuel) => changeEngine({ fuel })}
               />
-              <NumberInput
-                label={shownUnit("l") === "gal" ? tn("Preis je Gallone") : tu("Preis je Liter")}
-                value={priceToShown(price)}
-                min={0}
-                max={MAX_PRICE}
-                step={0.01}
-                decimals={3}
-                suffix={priceUnit()}
-                onChange={(shown) => changePrice(priceFromShown(shown))}
-              />
+              {logged ? (
+                <span className="trip-price">
+                  {priceLabel} <b className="num">{priceText(price)}</b>
+                </span>
+              ) : (
+                <NumberInput
+                  label={priceLabel}
+                  value={priceToShown(typedPrice)}
+                  min={0}
+                  max={MAX_PRICE}
+                  step={0.01}
+                  decimals={3}
+                  suffix={priceUnit()}
+                  onChange={(shown) => changePrice(priceFromShown(shown))}
+                />
+              )}
               <span title={tr("Nur nötig, wenn das Auto weder Durchfluss noch Luftmasse meldet.")}>
                 <NumberInput
                   label={tu("Hubraum")}
@@ -282,6 +313,7 @@ export default function TripPage() {
                 />
               </span>
             </div>
+            {logged ? <div className="hint trip-price-note">{priceNote}</div> : null}
           </div>
           <div className="trip-eco">
             <ScoreRing
