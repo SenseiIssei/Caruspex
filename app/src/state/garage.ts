@@ -2,13 +2,14 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
 import { t, tn } from "../i18n";
 import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
 import { isShortVin } from "../lib/vin";
 import { joinLimits, withReading } from "./limitHistory";
+import { joinUsual, withUsual } from "./usualValues";
 import { carValue, connectGarage, fuelLogConsumptionOf, type CarValueName } from "./carAccess";
 
 const G = "caruspex::Garage";
@@ -440,6 +441,7 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
     joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
     if (before.scans && now.scans) joined.scans = joinScans(before.scans, now.scans);
     if (before.limits && now.limits) joined.limits = joinLimits(before.limits, now.limits);
+    if (before.usual && now.usual) joined.usual = joinUsual(before.usual, now.usual);
     if (before.repairs && now.repairs) joined.repairs = joinRepairs(before.repairs, now.repairs);
     if (before.fingerprint && now.fingerprint) joined.fingerprint = mergeFingerprint(before.fingerprint, now.fingerprint);
     cars[i] = joined;
@@ -551,6 +553,14 @@ export function addLimits(vin: string, rows: MonitorRow[], when = isoNow()): voi
   changeCar(vin, (car) => {
     const limits = withReading(car.limits, rows, when);
     return limits && { ...car, limits };
+  });
+}
+
+// The warm idle values of a health check, for what is usual for this car.
+export function addUsual(vin: string, rows: UsualRow[], when = isoNow()): void {
+  changeCar(vin, (car) => {
+    const usual = withUsual(car.usual, rows, when);
+    return usual && { ...car, usual };
   });
 }
 
@@ -1112,6 +1122,7 @@ const BACKUP_LOADING = {
   checks: "union",
   scans: "union",
   limits: "union",
+  usual: "union",
   repairs: "union",
   dedicatedAdapters: "union",
   cleared: "keep",
@@ -1732,6 +1743,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
         ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
         ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
+        ...(Array.isArray(c.usual) && c.usual.length ? { usual: joinUsual([], c.usual) } : {}),
         ...ownWords(c),
         ...restoredValues(c),
         ...clearing(c.cleared),
@@ -1790,6 +1802,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     }
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.usual) mine.usual = joinUsual(mine.usual, car.usual);
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.repairs) mine.repairs = joinRepairs(mine.repairs, car.repairs);
     restoreCarSettings(entry, raw, car, mine, report, mode);

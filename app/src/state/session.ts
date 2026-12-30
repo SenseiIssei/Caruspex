@@ -33,7 +33,7 @@ import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, unknownTitle, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, addLimits, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
+import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { carValue, connectSession } from "./carAccess";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
@@ -805,6 +805,8 @@ export function startSession(): void {
       return;
     }
     session.set({ healthFindings: row.findings });
+    const carId = activeCarId();
+    if (carId && row.usual) addUsual(carId, row.usual);
     fullCheck = { carId: activeCarId(), score: row.score, codes: codesNow(), at: Date.now() };
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");
     emitApp("dashboard:health", { score: row.score, caption: gradeCaption(row.grade as Grade), findings: row.findings });

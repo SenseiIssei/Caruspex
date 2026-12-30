@@ -568,6 +568,30 @@ fn no_em_dashes_in_health_check_texts() {
     assert!(!r.summary.de.contains(em_dash));
 }
 
+// What is usual for one car: only the warm engine standing still counts.
+#[test]
+fn warm_idle_values_leave_out_the_drive_and_the_cold_engine() {
+    use caruspex_analysis::health_check::warm_idle_values;
+    let drive = |coolant: f64| {
+        let mut input = HealthInput::default();
+        for t in times(0.0, 40.0, 1.0) {
+            let idle = t < 20.0;
+            input.add_value(0x05, coolant, t);
+            input.add_value(0x0C, if idle { 800.0 } else { 2500.0 }, t);
+            input.add_value(0x0D, if idle { 0.0 } else { 50.0 }, t);
+            input.add_value(0x07, if idle { 4.0 } else { -9.0 }, t);
+            input.add_value(0x42, if idle { 14.1 } else { 14.6 }, t);
+        }
+        input
+    };
+    assert_eq!(
+        warm_idle_values(&drive(90.0)),
+        [(0x0C, 800.0), (0x07, 4.0), (0x42, 14.1)]
+    );
+    assert!(warm_idle_values(&drive(40.0)).is_empty());
+    assert!(warm_idle_values(&HealthInput::default()).is_empty());
+}
+
 // Engine targets from the engine codes of the catalog: the warm idle speed
 // standing still, and a later "very hot" for a map-controlled thermostat.
 #[test]
