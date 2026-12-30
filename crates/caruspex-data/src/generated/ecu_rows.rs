@@ -327,7 +327,7 @@ pub(crate) static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "HYUNDAI", request: 0x733, response: 0x73B, extended29: false, extended_address: -1, kind: K::Charger, name: Text::new("Ladekommunikation (CCS)", "Charge communication (CCS)") },  // Ioniq Electric 2017 and Kona EV; canair; kona-ev-dbc
     EcuRow { family: "HYUNDAI", request: 0x796, response: 0x79E, extended29: false, extended_address: -1, kind: K::Parking, name: Text::new("Rückfahrkamera", "Rear view camera") },  // Ioniq Electric 2017 and Kona EV; canair; kona-ev-dbc
     EcuRow { family: "HYUNDAI", request: 0x725, response: 0x72D, extended29: false, extended_address: -1, kind: K::Infotainment, name: Text::new("Kabelloses Ladefach", "Wireless phone charger") },  // Ioniq Electric 2017 and Kona EV; canair; kona-ev-dbc
-    EcuRow { family: "HYUNDAI", request: 0x7B6, response: 0x7BE, extended29: false, extended_address: -1, kind: K::Gearbox, name: Text::new("Elektronischer Wählhebel", "Electronic shift module") },  // Ioniq Electric 2017; canair
+    EcuRow { family: "HYUNDAI", request: 0x7B6, response: 0x7BE, extended29: false, extended_address: -1, kind: K::Gearbox, name: Text::new("Elektronischer Wählhebel", "Electronic shift module") },  // Ioniq Electric 2017 and Kona Electric; canair; carlink
     EcuRow { family: "HYUNDAI", request: 0x7A1, response: 0x7A9, extended29: false, extended_address: -1, kind: K::Doors, name: Text::new("Fahrertür", "Driver door") },  // Ioniq Electric 2017; canair
     EcuRow { family: "HYUNDAI", request: 0x7A2, response: 0x7AA, extended29: false, extended_address: -1, kind: K::Doors, name: Text::new("Beifahrertür", "Passenger door") },  // Ioniq Electric 2017; canair
     EcuRow { family: "HYUNDAI", request: 0x7A3, response: 0x7AB, extended29: false, extended_address: -1, kind: K::Seats, name: Text::new("Sitzverstellung", "Power seat module") },  // Ioniq Electric 2017; canair
@@ -747,7 +747,6 @@ pub(crate) static NAMED_ONLY: &[(&str, u32)] = &[
     ("HYUNDAI", 0x738),
     ("HYUNDAI", 0x79C),
     ("HYUNDAI", 0x7CD),
-    ("HYUNDAI", 0x7BE),
     ("HYUNDAI", 0x7A9),
     ("HYUNDAI", 0x7AA),
     ("HYUNDAI", 0x7AB),

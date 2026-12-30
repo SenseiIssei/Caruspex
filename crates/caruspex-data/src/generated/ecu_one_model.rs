@@ -136,7 +136,6 @@ pub(crate) static ONE_MODEL: &[(&str, u32, &str)] = &[
     ("NISSAN", 0x76F, "Ariya"),
     ("HYUNDAI", 0x79C, "Soul EV"),
     ("HYUNDAI", 0x7CD, "Soul EV"),
-    ("HYUNDAI", 0x7BE, "Ioniq Electric"),
     ("HYUNDAI", 0x7A9, "Ioniq Electric"),
     ("HYUNDAI", 0x7AA, "Ioniq Electric"),
     ("HYUNDAI", 0x7AB, "Ioniq Electric"),

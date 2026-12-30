@@ -244,16 +244,26 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
 }
 
 /// Families of which only a few units have a source. Their list says where those
-/// are, but not what else the car has.
-const PARTIAL_LISTS: [&str; 14] = [
-    "SUZUKI", "SAAB", "BYD", "MAXUS", "GWM", "GAC", "DAIHATSU", "MASERATI", "AIWAYS", "CHANGAN",
-    "GEELY", "TESLA", "CHERY", "RIVIAN",
+/// are, but not what else the car has. Of a Hyundai or Kia more is known, but
+/// a Kona and an Ioniq answer at addresses that no source names.
+const PARTIAL_LISTS: [&str; 15] = [
+    "HYUNDAI", "SUZUKI", "SAAB", "BYD", "MAXUS", "GWM", "GAC", "DAIHATSU", "MASERATI", "AIWAYS",
+    "CHANGAN", "GEELY", "TESLA", "CHERY", "RIVIAN",
 ];
 
 /// Ids inside the sweep on which control units of the Saab 9-3 send
 /// themselves (openLAN93ng, sections 3.3 and 4). A request there would mix
 /// with their messages, so the sweep behind the Saab list leaves them out.
 const SAAB_OWN_IDS: [u32; 4] = [0x740, 0x741, 0x742, 0x745];
+
+/// Whether a request to `id` may reach a unit of a Hyundai, Kia or Genesis.
+/// Every known one of them (data/ecus/hyundai.csv, opendbc, OBDb, canair) is
+/// asked at an id that ends in 0 to 7 and answers at 8 above it. The other ids
+/// are where the units answer, so the sweep leaves them out and is half as
+/// long.
+fn may_be_a_hyundai_unit(id: u32) -> bool {
+    id & 8 == 0
+}
 
 /// Whether the list of a family is only a start, see [`ecu_scan_list`].
 pub fn is_partial_list(family: &str) -> bool {
@@ -269,10 +279,20 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
         let mut sweep = generic_ecu_sweep();
         sweep.retain(|d| {
             !(family == "SAAB" && SAAB_OWN_IDS.contains(&d.request))
+                && (family != "HYUNDAI" || may_be_a_hyundai_unit(d.request))
                 && !out
                     .iter()
                     .any(|k| k.request == d.request || k.response == d.request)
         });
+        if family == "HYUNDAI" {
+            name_swept_units(&mut sweep, family);
+            // The units with a name first, they are the likely ones.
+            sweep.sort_by_key(|d| d.family.is_empty());
+            // What the maker's units share holds for the others as well.
+            for unit in &mut sweep {
+                unit.family = family.to_string();
+            }
+        }
         out.append(&mut sweep);
     }
     out
@@ -881,8 +901,9 @@ mod tests {
             let known = ecu_definitions(&family);
             let scan = ecu_scan_list(&family);
             // A partial list is short, a full one has at least the main units.
+            // The one of Hyundai is long and still not the whole car.
             if is_partial_list(&family) {
-                assert!(known.len() < 12, "{family}");
+                assert!(known.len() < 12 || family == "HYUNDAI", "{family}");
             } else {
                 assert!(known.len() >= 6, "{family}");
             }
@@ -1211,6 +1232,30 @@ mod tests {
             let has = |list: &[EcuDefinition]| list.iter().any(|d| d.response == *response);
             assert!(!has(&ecu_scan_list(family)), "{family} {response:X}");
             assert!(has(&ecu_names(family)), "{family} {response:X}");
+        }
+    }
+
+    /// Behind the list of a Hyundai or Kia every other address is asked at which
+    /// a unit of theirs can be, the named ones first, never one of an answer.
+    #[test]
+    fn a_hyundai_is_asked_beyond_its_list() {
+        let _lang = english();
+        let list = ecu_definitions("HYUNDAI");
+        let scan = ecu_scan_list("HYUNDAI");
+        assert_eq!(scan[..list.len()], list[..]);
+        // All of 700 to 7F7 that end in 0 to 7.
+        assert_eq!(scan.len(), 16 * 8);
+        assert!(scan.iter().all(|d| d.request & 8 == 0));
+        assert!(scan.iter().all(|d| d.response == d.request + 8));
+        // What holds for the maker's units holds for the unknown ones too.
+        assert!(scan.iter().all(|d| d.family == "HYUNDAI"));
+        let place = |request: u32| scan.iter().position(|d| d.request == request).unwrap();
+        assert_eq!(scan[place(0x7A1)].name, "Driver door (Ioniq Electric)");
+        assert!(place(0x7A1) >= list.len() && place(0x7A1) < place(0x700));
+        assert!(place(0x7B6) < list.len());
+        // No unit of the list itself breaks the rule.
+        for unit in ecu_names("HYUNDAI") {
+            assert!(may_be_a_hyundai_unit(unit.request), "{:X}", unit.request);
         }
     }
 

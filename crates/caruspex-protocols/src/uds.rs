@@ -26,7 +26,7 @@ use caruspex_link::{
     Elm327, ElmStatus, HeaderFormat, IsoTpRequest, decode_messages, split_messages,
 };
 
-use crate::kwp2000::session_not_opened;
+use crate::kwp2000::{list_is_whole, session_not_opened};
 use crate::obd2::Obd2;
 
 /// How long an ECU may keep answering 7F xx 78 ("still working") before we
@@ -46,6 +46,8 @@ pub const DEFAULT_UDS_TIMEOUT_MS: u64 = 2000;
 /// Every status bit but "not tested since the last clear" (10) and "not
 /// tested in this cycle" (40), ISO 14229.
 const TESTED_ONLY: u8 = 0xAF;
+/// Only the stored faults, the one status bit every unit knows.
+const CONFIRMED_ONLY: u8 = 0x08;
 
 /// One fault from service 19: the two-byte SAE code plus the failure type
 /// byte (what kind of fault) and the status byte (how current it is).
@@ -215,6 +217,16 @@ pub fn units_heard(elm: &mut Elm327) -> Vec<EcuDefinition> {
     ids.iter()
         .filter_map(|id| wide_unit(u32::from_str_radix(id, 16).ok()?))
         .collect()
+}
+
+fn unreadable(error: &str) -> String {
+    format!(
+        "{}{error}",
+        l(
+            "Fehlerspeicher nicht lesbar. ",
+            "Fault memory not readable. "
+        )
+    )
 }
 
 fn link_gone() -> String {
@@ -719,6 +731,31 @@ pub fn decode_uds_dtc(b1: u8, b2: u8, b3: u8, status: u8) -> UdsDtc {
     dtc
 }
 
+/// The faults of a KWP2000 answer to 18 00 FF 00: 58, count, then per fault
+/// two bytes of code like in OBD and a status. Its bits 6 and 5 are the
+/// storage state of ISO 14230-3: 20 stored, 60 stored and there now, 40 seen
+/// but not stored yet.
+fn kwp_two_byte_faults(reply: &[u8]) -> Vec<UdsDtc> {
+    let count = reply.get(1).copied().unwrap_or(0);
+    let entries = reply.get(2..).unwrap_or_default().as_chunks::<3>().0;
+    let mut out = Vec::new();
+    for &[high, low, status] in entries.iter().take(usize::from(count)) {
+        if high == 0 && low == 0 {
+            continue;
+        }
+        let code = decode_dtc(i32::from(high), i32::from(low));
+        out.push(UdsDtc {
+            text: lookup_dtc(&code, "").text,
+            code,
+            test_failed: status & 0x60 == 0x60,
+            confirmed: status & 0x20 != 0,
+            pending: status & 0x60 == 0x40,
+            ..UdsDtc::default()
+        });
+    }
+    out
+}
+
 /// BMW stores its own codes in the three bytes, shown as six hex digits the
 /// way ISTA does ("480A10"), without an SAE meaning or failure type.
 pub(crate) fn decode_bmw_dtc(b1: u8, b2: u8, b3: u8, status: u8) -> UdsDtc {
@@ -778,6 +815,8 @@ pub struct Uds<'a> {
     headers_added: bool,
     /// The code of the last refusal, `None` after any other answer.
     refused: Option<u8>,
+    /// The last [`Uds::read_dtcs`] only got the stored faults.
+    stored_only: bool,
 }
 
 /// The unit that a request to the OBD broadcast address is meant for, by its
@@ -812,6 +851,7 @@ impl<'a> Uds<'a> {
             only_from: None,
             headers_added: false,
             refused: None,
+            stored_only: false,
         }
     }
 
@@ -1050,6 +1090,57 @@ impl<'a> Uds<'a> {
         Some(list)
     }
 
+    /// The faults of a Hyundai, Kia or Genesis unit that does not know service
+    /// 19 (7F 19 11 or 7F 19 12), over service 18 of KWP2000. On a Kona
+    /// Electric these are the vehicle control, the drive motor and the charger;
+    /// they take 18 00 FF 00 and refuse 18 02 (github.com/aarontrank/carlink at
+    /// df3c185, MIT). It only reads. `None` for every other unit, and when it
+    /// does not know this service either.
+    fn hyundai_older_faults(
+        &mut self,
+        unit: &EcuDefinition,
+    ) -> Option<Result<Vec<UdsDtc>, String>> {
+        if unit.family != "HYUNDAI" || !matches!(self.refused, Some(0x11 | 0x12)) {
+            return None;
+        }
+        let ex = self.exchange(&[0x18, 0x00, 0xFF, 0x00], DEFAULT_UDS_TIMEOUT_MS);
+        if ex.lost {
+            return Some(Err(ex.error));
+        }
+        if !ex.positive {
+            return None;
+        }
+        let mut reply = vec![0x58];
+        reply.extend(&ex.data);
+        let faults = kwp_two_byte_faults(&reply);
+        if ex.cut || ex.data.is_empty() || !list_is_whole(&reply) {
+            return Some(Err(cut_list_error(faults.iter().map(|f| f.code.as_str()))));
+        }
+        Some(Ok(faults))
+    }
+
+    /// 19 02 for a unit that refuses FF as "out of range" or does not answer
+    /// it. Some take only the status bits they have (dtc-utils at 958e51c and
+    /// carlink at df3c185, both MIT, for Hyundai and Kia). The answer to 08
+    /// names those bits, and the second question holds no other. `None` when
+    /// the unit does not answer 08 either.
+    fn dtcs_by_known_bits(&mut self) -> Option<Exchange> {
+        let stored = self.exchange(&[0x19, 0x02, CONFIRMED_ONLY], DEFAULT_UDS_TIMEOUT_MS);
+        if !stored.positive || stored.data.first() != Some(&0x02) {
+            return None;
+        }
+        let bits = stored.data.get(1)? & TESTED_ONLY;
+        if bits & !CONFIRMED_ONLY == 0 {
+            return Some(stored);
+        }
+        let all = self.exchange(&[0x19, 0x02, bits | CONFIRMED_ONLY], DEFAULT_UDS_TIMEOUT_MS);
+        if all.positive && !all.cut {
+            return Some(all);
+        }
+        self.stored_only = true;
+        Some(stored)
+    }
+
     /// Raw request/response for one service, handles 7F xx 78 (still busy).
     /// Returns the positive response without the service id byte.
     /// [`DEFAULT_UDS_TIMEOUT_MS`] is the usual `timeout_ms`.
@@ -1101,6 +1192,7 @@ impl<'a> Uds<'a> {
     /// 19 02 with the given status mask (0xFF: everything the ECU reports).
     /// `Err` also when a part of the list got lost twice.
     pub fn read_dtcs(&mut self, status_mask: u8) -> Result<Vec<UdsDtc>, String> {
+        self.stored_only = false;
         let mut ex = self.exchange(&[0x19, 0x02, status_mask], DEFAULT_UDS_TIMEOUT_MS);
         if status_mask == 0xFF && (ex.lost || ex.cut) {
             // Some units (Ford) then list hundreds of codes of which nothing
@@ -1109,6 +1201,14 @@ impl<'a> Uds<'a> {
             let short = self.exchange(&[0x19, 0x02, TESTED_ONLY], DEFAULT_UDS_TIMEOUT_MS);
             if short.positive && !short.cut {
                 ex = short;
+            }
+        }
+        let silent = !ex.answered && !ex.not_asked;
+        if status_mask == 0xFF && (ex.nrc == Some(0x31) || silent) {
+            let refused = self.refused;
+            match self.dtcs_by_known_bits() {
+                Some(list) => ex = list,
+                None => self.refused = refused,
             }
         }
         if !ex.positive {
@@ -1185,6 +1285,16 @@ impl<'a> Uds<'a> {
         info.serial = self.did(0xF18C);
         info.vin = self.did(0xF190);
         info
+    }
+
+    /// What a Hyundai, Kia or Genesis unit calls itself, in F100: the model, the
+    /// unit and its part number ("OS  MDPS C 1.00 1.03 56310/K4000"). opendbc
+    /// reads it on all their cars (values.py at 992f4c6, MIT). A unit without
+    /// service 22 is not asked again.
+    fn hyundai_name(&mut self, info: &mut UdsEcuInfo) {
+        if info.system_name.is_empty() && self.refused != Some(0x11) {
+            info.system_name = self.did(0xF100);
+        }
     }
 
     /// The identification of a control unit with GM's older protocol (Saab
@@ -1507,33 +1617,47 @@ fn scan(
             };
             let by_older_service = older.is_some();
             ecu.info = older.unwrap_or_else(|| uds.read_info());
+            if def.family == "HYUNDAI" {
+                uds.hyundai_name(&mut ecu.info);
+            }
             match uds.read_dtcs(0xFF) {
                 Ok(dtcs) => {
                     ecu.dtcs = dtcs;
                     ecu.dtcs_read = true;
+                    if uds.stored_only {
+                        ecu.note = l(
+                            "Nur die gespeicherten Fehler gelesen, die übrigen gab das Steuergerät nicht heraus.",
+                            "Only the stored faults were read, the unit did not hand out the others.",
+                        )
+                        .to_string();
+                    }
                 }
-                Err(error) => match uds.older_fault_list(def) {
+                Err(error) => match uds.hyundai_older_faults(def) {
                     Some(Ok(dtcs)) => {
                         ecu.dtcs = dtcs;
                         ecu.dtcs_read = true;
                         ecu.note = l(
-                            "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
-                            "The fault list came over GM's older service A9. Not yet checked on a car.",
+                            "Die Fehlerliste kam über den älteren Dienst 18 (KWP2000). Am Auto noch nicht geprüft.",
+                            "The fault list came over the older service 18 (KWP2000). Not yet checked on a car.",
                         )
                         .to_string();
                     }
-                    older => {
-                        let error = older.and_then(Result::err).unwrap_or(error);
-                        ecu.dtcs_read = false;
-                        ecu.note = format!(
-                            "{}{}",
-                            l(
-                                "Fehlerspeicher nicht lesbar. ",
-                                "Fault memory not readable. "
-                            ),
-                            error
-                        );
-                    }
+                    Some(Err(error)) => ecu.note = unreadable(&error),
+                    None => match uds.older_fault_list(def) {
+                        Some(Ok(dtcs)) => {
+                            ecu.dtcs = dtcs;
+                            ecu.dtcs_read = true;
+                            ecu.note = l(
+                                "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
+                                "The fault list came over GM's older service A9. Not yet checked on a car.",
+                            )
+                            .to_string();
+                        }
+                        older => {
+                            let error = older.and_then(Result::err).unwrap_or(error);
+                            ecu.note = unreadable(&error);
+                        }
+                    },
                 },
             }
             if by_older_service {
