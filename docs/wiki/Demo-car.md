@@ -119,7 +119,7 @@ pack that answers like the recorded car.
   `bytes` width and `pad`). Numeric fields take `bits` (1 to 32) or `bytes` (1 to 4), optional `scale` and `offset`
   (`raw = (value - offset) / scale`), `signed`, `endian` (`big` or `little`), and `round` (`nearest`, `floor`, `ceil`, `trunc`).
 - **Formula signals, `step_s` and `curves`**: a signal written as `{ "formula": "..." }` uses the equation language
-  (`docs/equations.md`) with pack-only `RANDOM`, `KEEP`, `SMOOTHNOISE` and `FEEDBACK`, and advances once per fixed
+  (`docs/equations.md`) with pack-only `RANDOM`, `POISSON`, `BINOMIAL`, `GAMMA`, `KEEP`, `SMOOTHNOISE` and `FEEDBACK`, and advances once per fixed
   simulation step (`step_s`, default `0.1` s, from `0.01` to `1` s) so its result does not depend on polling rate.
   Top-level `curves` defines named linear or step curves for `INTERP` and `RANDOM(curve='name')`. A formula signal that
   gives the invalid marker (`-` or `#`) answers `NO DATA`.

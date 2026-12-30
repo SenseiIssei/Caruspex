@@ -450,6 +450,413 @@ pub fn sample_random(
     Ok(limits.clamp(y))
 }
 
+// ---------------------------------------------------------------------------
+// Special functions: ln_gamma, regularized incomplete gamma P/Q,
+// regularized incomplete beta I_x(a, b), normal CDF and inverse CDF.
+// ---------------------------------------------------------------------------
+
+/// Lanczos approximation for `ln(Gamma(x))` for `x > 0`.
+fn ln_gamma(x: f64) -> f64 {
+    const COEFFS: [f64; 9] = [
+        0.999_999_999_999_809_9,
+        676.520_368_121_885_1,
+        -1_259.139_216_722_402_8,
+        771.323_428_777_653_1,
+        -176.615_029_162_140_6,
+        12.507_343_278_686_905,
+        -0.138_571_095_265_720_12,
+        9.984_369_578_019_572e-6,
+        1.505_632_735_149_311_6e-7,
+    ];
+    let z = x - 1.0;
+    let mut sum = COEFFS[0];
+    for (i, &c) in COEFFS.iter().enumerate().skip(1) {
+        sum += c / (z + i as f64);
+    }
+    let t = z + 7.5;
+    0.5 * (2.0 * std::f64::consts::PI).ln() + (z + 0.5) * t.ln() - t + sum.ln()
+}
+
+/// Regularized lower incomplete gamma `P(a, x)` for `a > 0, x >= 0`.
+fn gamma_p(a: f64, x: f64) -> f64 {
+    if x <= 0.0 {
+        return 0.0;
+    }
+    if x < a + 1.0 {
+        gamma_p_series(a, x)
+    } else {
+        (1.0 - gamma_q_cf(a, x)).clamp(0.0, 1.0)
+    }
+}
+
+/// Regularized upper incomplete gamma `Q(a, x) = 1 - P(a, x)` for `a > 0, x >= 0`.
+fn gamma_q(a: f64, x: f64) -> f64 {
+    if x <= 0.0 {
+        return 1.0;
+    }
+    if x < a + 1.0 {
+        (1.0 - gamma_p_series(a, x)).clamp(0.0, 1.0)
+    } else {
+        gamma_q_cf(a, x)
+    }
+}
+
+fn gamma_p_series(a: f64, x: f64) -> f64 {
+    const MAX_ITERS: usize = 300;
+    const EPS: f64 = 1e-14;
+    let gln = ln_gamma(a);
+    let mut ap = a;
+    let mut term = 1.0 / a;
+    let mut sum = term;
+    for _ in 0..MAX_ITERS {
+        ap += 1.0;
+        term *= x / ap;
+        sum += term;
+        if term.abs() <= sum.abs() * EPS {
+            break;
+        }
+    }
+    let log_val = a * x.ln() - x - gln;
+    (sum * log_val.exp()).clamp(0.0, 1.0)
+}
+
+fn gamma_q_cf(a: f64, x: f64) -> f64 {
+    const MAX_ITERS: usize = 300;
+    const EPS: f64 = 1e-14;
+    const TINY: f64 = 1e-300;
+    let gln = ln_gamma(a);
+    let mut b = x + 1.0 - a;
+    let mut c = 1.0 / TINY;
+    let mut d = if b.abs() < TINY { 1.0 / TINY } else { 1.0 / b };
+    let mut h = d;
+    for i in 1..=MAX_ITERS {
+        let an = -(i as f64) * (i as f64 - a);
+        b += 2.0;
+        d = an * d + b;
+        if d.abs() < TINY {
+            d = TINY;
+        }
+        c = b + an / c;
+        if c.abs() < TINY {
+            c = TINY;
+        }
+        d = 1.0 / d;
+        let del = d * c;
+        h *= del;
+        if (del - 1.0).abs() <= EPS {
+            break;
+        }
+    }
+    let log_val = a * x.ln() - x - gln;
+    (log_val.exp() * h).clamp(0.0, 1.0)
+}
+
+/// Regularized incomplete beta function `I_x(a, b)` for `a > 0, b > 0, 0 <= x <= 1`.
+fn reg_inc_beta(a: f64, b: f64, x: f64) -> f64 {
+    if x <= 0.0 {
+        return 0.0;
+    }
+    if x >= 1.0 {
+        return 1.0;
+    }
+    let log_bt = ln_gamma(a + b) - ln_gamma(a) - ln_gamma(b) + a * x.ln() + b * (1.0 - x).ln();
+    let bt = log_bt.exp();
+    if x < (a + 1.0) / (a + b + 2.0) {
+        (bt * beta_cf(a, b, x) / a).clamp(0.0, 1.0)
+    } else {
+        (1.0 - bt * beta_cf(b, a, 1.0 - x) / b).clamp(0.0, 1.0)
+    }
+}
+
+fn beta_cf(a: f64, b: f64, x: f64) -> f64 {
+    const MAX_ITERS: usize = 300;
+    const EPS: f64 = 1e-14;
+    const TINY: f64 = 1e-300;
+    let qab = a + b;
+    let qap = a + 1.0;
+    let qam = a - 1.0;
+    let mut c = 1.0;
+    let mut d = 1.0 - qab * x / qap;
+    if d.abs() < TINY {
+        d = TINY;
+    }
+    d = 1.0 / d;
+    let mut h = d;
+    for m in 1..=MAX_ITERS {
+        let mf = m as f64;
+        let m2 = 2.0 * mf;
+        let aa = mf * (b - mf) * x / ((qam + m2) * (a + m2));
+        d = 1.0 + aa * d;
+        if d.abs() < TINY {
+            d = TINY;
+        }
+        c = 1.0 + aa / c;
+        if c.abs() < TINY {
+            c = TINY;
+        }
+        d = 1.0 / d;
+        h *= d * c;
+
+        let aa = -(a + mf) * (qab + mf) * x / ((a + m2) * (qap + m2));
+        d = 1.0 + aa * d;
+        if d.abs() < TINY {
+            d = TINY;
+        }
+        c = 1.0 + aa / c;
+        if c.abs() < TINY {
+            c = TINY;
+        }
+        d = 1.0 / d;
+        let del = d * c;
+        h *= del;
+        if (del - 1.0).abs() <= EPS {
+            break;
+        }
+    }
+    h
+}
+
+fn poisson_cdf(k: u64, mean: f64) -> f64 {
+    gamma_q(k as f64 + 1.0, mean)
+}
+
+/// Sample from `POISSON(mean)` with optional output `limits`.
+pub fn sample_poisson(
+    stream: &mut DrawStream,
+    mean: f64,
+    limits: Limits,
+) -> Result<f64, SampleError> {
+    if !mean.is_finite() || !(0.0..=1_000_000.0).contains(&mean) || !limits.is_valid() {
+        return Err(SampleError::InvalidParameter);
+    }
+
+    let k_min: u64 = match limits.low {
+        None => 0,
+        Some(a) if a <= 0.0 => 0,
+        Some(a) if a.ceil() > u64::MAX as f64 => return Err(SampleError::ZeroMass),
+        Some(a) => a.ceil() as u64,
+    };
+    let k_max: Option<u64> = match limits.high {
+        None => None,
+        Some(b) if b < 0.0 => return Err(SampleError::ZeroMass),
+        Some(b) if b.floor() >= u64::MAX as f64 => None,
+        Some(b) => Some(b.floor() as u64),
+    };
+    if let Some(km) = k_max
+        && k_min > km
+    {
+        return Err(SampleError::ZeroMass);
+    }
+
+    if mean == 0.0 {
+        return if k_min == 0 {
+            Ok(0.0)
+        } else {
+            Err(SampleError::ZeroMass)
+        };
+    }
+
+    let p_low = if k_min == 0 {
+        0.0
+    } else {
+        poisson_cdf(k_min - 1, mean)
+    };
+    let p_high = match k_max {
+        None => 1.0,
+        Some(km) => poisson_cdf(km, mean),
+    };
+    let mass = p_high - p_low;
+    if !(mass > 0.0 && mass.is_finite()) {
+        return Err(SampleError::ZeroMass);
+    }
+
+    let target = (p_low + stream.next_open01() * mass).clamp(p_low, p_high);
+
+    let mut lo = k_min;
+    let mut hi = match k_max {
+        Some(km) => km,
+        None => {
+            let mut h = (mean + 10.0 * mean.sqrt() + 20.0)
+                .ceil()
+                .max(lo as f64 + 1.0) as u64;
+            while poisson_cdf(h, mean) < target && h < u64::MAX / 2 {
+                h = h.saturating_mul(2);
+            }
+            h
+        }
+    };
+
+    for _ in 0..64 {
+        if lo >= hi {
+            break;
+        }
+        let mid = lo + (hi - lo) / 2;
+        if poisson_cdf(mid, mean) < target {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(lo as f64)
+}
+
+fn binomial_cdf(k: u64, n: u64, p: f64) -> f64 {
+    if k >= n {
+        return 1.0;
+    }
+    reg_inc_beta((n - k) as f64, (k + 1) as f64, 1.0 - p)
+}
+
+/// Sample from `BINOMIAL(n, p)` with optional output `limits`.
+pub fn sample_binomial(
+    stream: &mut DrawStream,
+    n_f: f64,
+    p: f64,
+    limits: Limits,
+) -> Result<f64, SampleError> {
+    if !n_f.is_finite()
+        || n_f < 0.0
+        || n_f.fract() != 0.0
+        || n_f > 1_000_000.0
+        || !p.is_finite()
+        || !(0.0..=1.0).contains(&p)
+        || !limits.is_valid()
+    {
+        return Err(SampleError::InvalidParameter);
+    }
+    let n = n_f as u64;
+
+    let k_min: u64 = match limits.low {
+        None => 0,
+        Some(a) if a <= 0.0 => 0,
+        Some(a) if a.ceil() > n as f64 => return Err(SampleError::ZeroMass),
+        Some(a) => a.ceil() as u64,
+    };
+    let k_max: u64 = match limits.high {
+        None => n,
+        Some(b) if b < 0.0 => return Err(SampleError::ZeroMass),
+        Some(b) if b.floor() >= n as f64 => n,
+        Some(b) => b.floor() as u64,
+    };
+    if k_min > k_max {
+        return Err(SampleError::ZeroMass);
+    }
+
+    if p == 0.0 {
+        return if k_min == 0 {
+            Ok(0.0)
+        } else {
+            Err(SampleError::ZeroMass)
+        };
+    }
+    if p == 1.0 {
+        return if k_max >= n {
+            Ok(n as f64)
+        } else {
+            Err(SampleError::ZeroMass)
+        };
+    }
+
+    let p_low = if k_min == 0 {
+        0.0
+    } else {
+        binomial_cdf(k_min - 1, n, p)
+    };
+    let p_high = binomial_cdf(k_max, n, p);
+    let mass = p_high - p_low;
+    if !(mass > 0.0 && mass.is_finite()) {
+        return Err(SampleError::ZeroMass);
+    }
+
+    let target = (p_low + stream.next_open01() * mass).clamp(p_low, p_high);
+
+    let mut lo = k_min;
+    let mut hi = k_max;
+    for _ in 0..64 {
+        if lo >= hi {
+            break;
+        }
+        let mid = lo + (hi - lo) / 2;
+        if binomial_cdf(mid, n, p) < target {
+            lo = mid + 1;
+        } else {
+            hi = mid;
+        }
+    }
+    Ok(lo as f64)
+}
+
+/// Sample from `GAMMA(shape, scale)` with optional output `limits`.
+pub fn sample_gamma(
+    stream: &mut DrawStream,
+    shape: f64,
+    scale: f64,
+    limits: Limits,
+) -> Result<f64, SampleError> {
+    if !shape.is_finite()
+        || shape <= 0.0
+        || !scale.is_finite()
+        || scale <= 0.0
+        || !limits.is_valid()
+    {
+        return Err(SampleError::InvalidParameter);
+    }
+
+    let low = limits.low.unwrap_or(0.0).max(0.0);
+    if let Some(hi) = limits.high
+        && hi <= low
+    {
+        return Err(SampleError::ZeroMass);
+    }
+
+    let z_low = low / scale;
+    let p_low = if z_low <= 0.0 {
+        0.0
+    } else {
+        gamma_p(shape, z_low)
+    };
+    let p_high = match limits.high {
+        None => 1.0,
+        Some(hi) => gamma_p(shape, hi / scale),
+    };
+    let mass = p_high - p_low;
+    if !(mass > 0.0 && mass.is_finite()) {
+        return Err(SampleError::ZeroMass);
+    }
+
+    let target = (p_low + stream.next_open01() * mass).clamp(p_low, p_high);
+
+    let mut lo = z_low;
+    let mut hi = match limits.high {
+        Some(h) => h / scale,
+        None => {
+            let mut h = (shape + 10.0 * shape.sqrt() + 20.0).max(lo + 1.0);
+            for _ in 0..64 {
+                if gamma_p(shape, h) >= target {
+                    break;
+                }
+                h *= 2.0;
+            }
+            h
+        }
+    };
+
+    for _ in 0..64 {
+        let mid = 0.5 * (lo + hi);
+        if mid == lo || mid == hi {
+            break;
+        }
+        if gamma_p(shape, mid) < target {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
+    }
+
+    let x = 0.5 * (lo + hi) * scale;
+    Ok(limits.clamp(x))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -636,5 +1043,138 @@ mod tests {
             .expect("far lower tail");
             assert!((-10.0..=-9.0).contains(&lo), "lo={lo}");
         }
+    }
+
+    #[test]
+    fn poisson_moments_and_truncation() {
+        let n = 4000;
+        let mut sum = 0.0;
+        for i in 0..n {
+            let mut s = DrawStream::new(55, i, 0);
+            sum += sample_poisson(&mut s, 4.5, Limits::default()).unwrap();
+        }
+        let mean = sum / n as f64;
+        assert!((mean - 4.5).abs() < 0.15, "mean={mean}");
+
+        for i in 0..500 {
+            let mut s = DrawStream::new(55, i, 1);
+            let v = sample_poisson(
+                &mut s,
+                4.5,
+                Limits {
+                    low: Some(2.0),
+                    high: Some(6.0),
+                },
+            )
+            .unwrap();
+            assert!((2.0..=6.0).contains(&v) && v.fract() == 0.0);
+        }
+
+        let mut s = DrawStream::new(1, 0, 0);
+        assert_eq!(
+            sample_poisson(&mut s, -1.0, Limits::default()),
+            Err(SampleError::InvalidParameter)
+        );
+        assert_eq!(
+            sample_poisson(
+                &mut s,
+                0.0,
+                Limits {
+                    low: Some(1.0),
+                    high: Some(2.0),
+                },
+            ),
+            Err(SampleError::ZeroMass)
+        );
+    }
+
+    #[test]
+    fn binomial_moments_and_truncation() {
+        let n_draws = 4000;
+        let mut sum = 0.0;
+        for i in 0..n_draws {
+            let mut s = DrawStream::new(77, i, 0);
+            sum += sample_binomial(&mut s, 20.0, 0.3, Limits::default()).unwrap();
+        }
+        let mean = sum / n_draws as f64;
+        assert!((mean - 6.0).abs() < 0.15, "mean={mean}");
+
+        for i in 0..500 {
+            let mut s = DrawStream::new(77, i, 1);
+            let v = sample_binomial(
+                &mut s,
+                20.0,
+                0.3,
+                Limits {
+                    low: Some(4.0),
+                    high: Some(8.0),
+                },
+            )
+            .unwrap();
+            assert!((4.0..=8.0).contains(&v) && v.fract() == 0.0);
+        }
+
+        let mut s = DrawStream::new(1, 0, 0);
+        assert_eq!(
+            sample_binomial(&mut s, 3.5, 0.5, Limits::default()),
+            Err(SampleError::InvalidParameter)
+        );
+        assert_eq!(
+            sample_binomial(
+                &mut s,
+                5.0,
+                0.5,
+                Limits {
+                    low: Some(6.0),
+                    high: Some(10.0),
+                },
+            ),
+            Err(SampleError::ZeroMass)
+        );
+    }
+
+    #[test]
+    fn gamma_moments_and_truncation() {
+        let n_draws = 4000;
+        let mut sum = 0.0;
+        for i in 0..n_draws {
+            let mut s = DrawStream::new(88, i, 0);
+            sum += sample_gamma(&mut s, 2.5, 3.0, Limits::default()).unwrap();
+        }
+        let mean = sum / n_draws as f64;
+        assert!((mean - 7.5).abs() < 0.3, "mean={mean}");
+
+        for i in 0..500 {
+            let mut s = DrawStream::new(88, i, 1);
+            let v = sample_gamma(
+                &mut s,
+                2.5,
+                3.0,
+                Limits {
+                    low: Some(5.0),
+                    high: Some(10.0),
+                },
+            )
+            .unwrap();
+            assert!((5.0..=10.0).contains(&v));
+        }
+
+        let mut s = DrawStream::new(1, 0, 0);
+        assert_eq!(
+            sample_gamma(&mut s, 0.0, 1.0, Limits::default()),
+            Err(SampleError::InvalidParameter)
+        );
+        assert_eq!(
+            sample_gamma(
+                &mut s,
+                2.0,
+                1.0,
+                Limits {
+                    low: Some(-5.0),
+                    high: Some(-1.0),
+                },
+            ),
+            Err(SampleError::ZeroMass)
+        );
     }
 }

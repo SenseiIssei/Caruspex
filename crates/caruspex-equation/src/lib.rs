@@ -95,6 +95,9 @@ enum Op {
     Hold,
     Latch,
     Random,
+    Poisson,
+    Binomial,
+    Gamma,
     Keep,
     SmoothNoise,
     Feedback,
@@ -648,6 +651,10 @@ enum PackCallSpec {
         inline_curve: Option<(Vec<[f64; 2]>, CurveKind)>,
         inline_curve_exprs: Vec<(usize, usize)>,
         inline_curve_kind: CurveKind,
+        limits: Option<(usize, usize)>,
+        call_index: usize,
+    },
+    Dist {
         limits: Option<(usize, usize)>,
         call_index: usize,
     },
@@ -1632,6 +1639,113 @@ impl<'a> Parser<'a> {
         self.add(call)
     }
 
+    fn parse_dist(&mut self, start: usize, op: Op, param_count: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let mut args = Vec::with_capacity(param_count + 2);
+        for i in 0..param_count {
+            let a = self.expression(depth + 1)?;
+            args.push(a);
+            if i + 1 < param_count {
+                let sep = self.peek();
+                if sep != b':' && sep != b',' {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Falsche Anzahl von Argumenten",
+                        "Wrong number of arguments",
+                    ));
+                }
+                self.pos += 1;
+            }
+        }
+        // Validate constant parameters at parse time per design Validation section.
+        match op {
+            Op::Poisson => {
+                if let Some(m) = const_number(&self.nodes, args[0])
+                    && !(0.0..=1_000_000.0).contains(&m)
+                {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Parameter außerhalb des Bereichs",
+                        "Parameter out of range",
+                    ));
+                }
+            }
+            Op::Binomial => {
+                if let Some(n) = const_number(&self.nodes, args[0])
+                    && (!(0.0..=1_000_000.0).contains(&n) || n.fract() != 0.0)
+                {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Parameter außerhalb des Bereichs",
+                        "Parameter out of range",
+                    ));
+                }
+                if let Some(p) = const_number(&self.nodes, args[1])
+                    && !(0.0..=1.0).contains(&p)
+                {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Parameter außerhalb des Bereichs",
+                        "Parameter out of range",
+                    ));
+                }
+            }
+            Op::Gamma => {
+                if let Some(sh) = const_number(&self.nodes, args[0])
+                    && sh <= 0.0
+                {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Parameter außerhalb des Bereichs",
+                        "Parameter out of range",
+                    ));
+                }
+                if let Some(sc) = const_number(&self.nodes, args[1])
+                    && sc <= 0.0
+                {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Parameter außerhalb des Bereichs",
+                        "Parameter out of range",
+                    ));
+                }
+            }
+            _ => {}
+        }
+        let mut limits = None;
+        let sep = self.peek();
+        if sep == b':' || sep == b',' {
+            self.pos += 1;
+            if !self.parse_named_arg_prefix("limits") {
+                self.pos = start;
+                return self.fail(l("Unerwartetes Argument", "Unexpected argument"));
+            }
+            let (lo, hi) = self.parse_limits(depth)?;
+            args.push(lo);
+            args.push(hi);
+            limits = Some((lo, hi));
+        }
+        if self.peek() != b')' {
+            return self.fail(l(
+                "Schließende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        self.pos += 1;
+        let call_index = self.random_calls;
+        self.random_calls += 1;
+        let mut call = Node::new(op);
+        call.args = args;
+        call.pack_call = Some(Box::new(PackCallSpec::Dist { limits, call_index }));
+        self.add(call)
+    }
+
     fn parse_keep(&mut self, start: usize, depth: i32) -> Parsed {
         if depth > MAX_DEPTH {
             return self.fail(l(
@@ -1747,6 +1861,9 @@ impl<'a> Parser<'a> {
                 | Op::Min
                 | Op::Max
                 | Op::Random
+                | Op::Poisson
+                | Op::Binomial
+                | Op::Gamma
                 | Op::If
                 | Op::Equal
                 | Op::NotEqual
@@ -1976,7 +2093,7 @@ impl<'a> Parser<'a> {
             }
             if matches!(
                 name.as_str(),
-                "RANDOM" | "KEEP" | "SMOOTHNOISE" | "FEEDBACK"
+                "RANDOM" | "POISSON" | "BINOMIAL" | "GAMMA" | "KEEP" | "SMOOTHNOISE" | "FEEDBACK"
             ) {
                 if !self.pack_mode {
                     self.pos = start;
@@ -1987,6 +2104,9 @@ impl<'a> Parser<'a> {
                 }
                 return match name.as_str() {
                     "RANDOM" => self.parse_random(start, depth),
+                    "POISSON" => self.parse_dist(start, Op::Poisson, 1, depth),
+                    "BINOMIAL" => self.parse_dist(start, Op::Binomial, 2, depth),
+                    "GAMMA" => self.parse_dist(start, Op::Gamma, 2, depth),
                     "KEEP" => self.parse_keep(start, depth),
                     "SMOOTHNOISE" => self.parse_smoothnoise(start, depth),
                     "FEEDBACK" => self.parse_feedback(start, depth),
@@ -2466,6 +2586,9 @@ impl Evaluator<'_> {
             Op::Feedback => self.eval_feedback(index, node),
             Op::SmoothNoise => self.eval_smoothnoise(node).map(EquationValue::Number),
             Op::Random => self.eval_random(node).map(EquationValue::Number),
+            Op::Poisson | Op::Binomial | Op::Gamma => {
+                self.eval_dist(node).map(EquationValue::Number)
+            }
             _ => self.calculate(index, node).map(EquationValue::Number),
         }
     }
@@ -3102,6 +3225,33 @@ impl Evaluator<'_> {
             }
         } else {
             sampling::sample_random(&mut stream, *kind, None, lim)
+        };
+        result.map_err(|_| not_finite())
+    }
+
+    fn eval_dist(&mut self, node: &Node) -> Result<f64, EquationFault> {
+        let Some(PackCallSpec::Dist { limits, call_index }) = node.pack_call.as_deref() else {
+            return Err(not_finite());
+        };
+        let lim = self.eval_limits(*limits)?;
+        let mut stream =
+            sampling::DrawStream::new(self.pack.stream_seed, self.pack.counter, *call_index);
+        let result = match node.op {
+            Op::Poisson => {
+                let mean = self.number(node.args[0])?;
+                sampling::sample_poisson(&mut stream, mean, lim)
+            }
+            Op::Binomial => {
+                let n = self.number(node.args[0])?;
+                let p = self.number(node.args[1])?;
+                sampling::sample_binomial(&mut stream, n, p, lim)
+            }
+            Op::Gamma => {
+                let shape = self.number(node.args[0])?;
+                let scale = self.number(node.args[1])?;
+                sampling::sample_gamma(&mut stream, shape, scale, lim)
+            }
+            _ => unreachable!(),
         };
         result.map_err(|_| not_finite())
     }
@@ -4483,5 +4633,42 @@ mod pack_function_tests {
             .number()
             .unwrap();
         assert_eq!(v3, 10.0);
+    }
+
+    #[test]
+    fn poisson_binomial_gamma_pack_only_and_evaluate() {
+        for expr in ["POISSON(2)", "BINOMIAL(5:0.5)", "GAMMA(2:1)"] {
+            assert!(!TorqueEquation::new(expr).ok());
+            assert!(TorqueEquation::new_for_pack(expr).ok());
+        }
+        assert!(!TorqueEquation::new_for_pack("POISSON(-1)").ok());
+        assert!(!TorqueEquation::new_for_pack("BINOMIAL(2.5:0.5)").ok());
+        assert!(!TorqueEquation::new_for_pack("GAMMA(0:1)").ok());
+
+        let tables = LookupTables::new();
+        let ctx = PackEvalContext {
+            stream_seed: 100,
+            counter: 5,
+        };
+        let pv = TorqueEquation::new_for_pack("POISSON(3:limits=1~5)")
+            .value_for_pack(&NoValues, None, 1, 0.0, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert!((1.0..=5.0).contains(&pv) && pv.fract() == 0.0);
+
+        let bv = TorqueEquation::new_for_pack("BINOMIAL(10:0.4:limits=2~6)")
+            .value_for_pack(&NoValues, None, 1, 0.0, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert!((2.0..=6.0).contains(&bv) && bv.fract() == 0.0);
+
+        let gv = TorqueEquation::new_for_pack("GAMMA(2:1.5:limits=1~4)")
+            .value_for_pack(&NoValues, None, 1, 0.0, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert!((1.0..=4.0).contains(&gv));
     }
 }

@@ -447,6 +447,9 @@ The following functions are available only in vehicle pack formulas (they are re
 | Written | Result |
 | --- | --- |
 | `RANDOM([type][:curve=...][:limits=low~high])` | one deterministic draw: `'uniform'` in [0, 1) (default) or `'normal'` (mean 0, std 1), optionally mapped through a named or inline curve `('step':0=0:0.7=1:0.9=2)` and directly restricted to `limits` without clamping |
+| `POISSON(mean[:limits=low~high])` | whole-number count for `mean` in 0..1,000,000, directly truncated when `limits` is given |
+| `BINOMIAL(n:p[:limits=low~high])` | whole-number successes in `n` tries (0..1,000,000) with probability `p` (0..1) |
+| `GAMMA(shape:scale[:limits=low~high])` | positive draw for `shape > 0` and `scale > 0` |
 | `KEEP(x:s)`, `KEEP(x:'run')`, `KEEP(x:until=c)` | holds the value of `x` for each `s`-second interval, for the whole run, or until `c` next becomes non-zero |
 | `SMOOTHNOISE(x:T)` | linear interpolation between draws of `x` at the start of each `T`-second interval (`x` may contain only random draws, constants, math, and constant/named curves) |
 | `FEEDBACK(x:start)` | previous simulation step's value of `x`, or `start` on the first step (keeps the last valid value across a gap; `RESET` returns to `start`) |
