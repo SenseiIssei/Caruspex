@@ -47,6 +47,24 @@ Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy ra
 
 Po naprawie Caruspex pyta, co to było. Odpowiedź zostaje na twoim urządzeniu. Gdy naciśniesz **Udostępnij**, okno pokazuje tekst, zanim cokolwiek wyjdzie: kod usterki, rodzaj auta, część i własne zdanie. Możesz go wysłać anonimowo na podany wyżej serwer albo otworzyć GitHub w przeglądarce lub e-mail; nic nie wysyła się samo.
 
+## Administrator i twoje prawa
+
+Administratorem danych, które trafiają do projektu, jest:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex to hobbystyczny projekt osoby prywatnej, a nie firma.
+
+**Podstawa prawna:** Raporty i pliki przetwarzam za twoją zgodą (art. 6 ust. 1 lit. a RODO), którą wyrażasz, naciskając przycisk. To, że serwer krótko trzyma adres IP w pamięci, opiera się na prawnie uzasadnionym interesie, jakim jest ochrona go przed zalewem zapytań (art. 6 ust. 1 lit. f RODO). Nie musisz niczego wysyłać, Caruspex działa także bez tego.
+
+**Twoje prawa:** Możesz zażądać dostępu do swoich danych, ich sprostowania, usunięcia lub ograniczenia przetwarzania, otrzymać je w powszechnie używanym formacie i sprzeciwić się przetwarzaniu. Zgodę możesz w każdej chwili wycofać na przyszłość. W tym celu napisz na adres podany wyżej i podaj numer swojego raportu. Bez numeru anonimowego raportu nie da się nikomu przypisać.
+
+**Skarga:** Możesz złożyć skargę do organu nadzorczego ds. ochrony danych, na przykład właściwego dla twojego miejsca zamieszkania.
+
 ## Programy AI (serwer MCP)
 
 Od wersji 0.33 narzędzie wiersza poleceń `caruspex_cli` może działać jako serwer MCP dla programów AI, takich jak Claude Desktop. Działa tylko wtedy, gdy samodzielnie je tam wpiszesz. Caruspex nadal niczego nie wysyła do internetu, ale przekazuje swoje odpowiedzi programowi AI, a większość takich programów przesyła je dalej do dostawcy AI.

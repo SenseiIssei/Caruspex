@@ -47,6 +47,24 @@ Als iets niet lukt of Caruspex crasht, maakt **Probleem melden** een rapport op 
 
 Na een reparatie vraagt Caruspex wat het was. Het antwoord blijft op je apparaat. Druk je op **Delen**, dan toont het venster de tekst voordat er iets uitgaat: de foutcode, het soort auto, het onderdeel en de zin die je schreef. Je kunt hem anoniem naar de hierboven genoemde server versturen, of GitHub in je browser of een e-mail openen; er wordt niets vanzelf verstuurd.
 
+## Verantwoordelijke en je rechten
+
+Verantwoordelijk voor de gegevens die bij het project aankomen is:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex is een hobbyproject van een privépersoon, geen bedrijf.
+
+**Rechtsgrond:** Rapporten en bestanden verwerk ik met je toestemming (art. 6 lid 1 onder a AVG), die je geeft door op de knop te drukken. Dat de server het IP-adres kort in het geheugen houdt, berust op het gerechtvaardigde belang om hem te beschermen tegen een stortvloed aan verzoeken (art. 6 lid 1 onder f AVG). Je hoeft niets te versturen; Caruspex werkt ook zonder.
+
+**Je rechten:** Je kunt inzage in je gegevens vragen, ze laten corrigeren, wissen of de verwerking laten beperken, ze in een gangbaar formaat krijgen en bezwaar maken tegen de verwerking. Je toestemming kun je op elk moment voor de toekomst intrekken. Schrijf daarvoor naar het adres hierboven en noem het nummer van je rapport. Zonder het nummer is een anoniem rapport aan niemand te koppelen.
+
+**Klacht:** Je kunt een klacht indienen bij een toezichthouder voor gegevensbescherming, bijvoorbeeld die van je woonplaats.
+
 ## AI-programma's (MCP-server)
 
 Vanaf versie 0.33 kan het opdrachtregelprogramma `caruspex_cli` als MCP-server dienen voor AI-programma's zoals Claude Desktop. Die draait alleen als je hem daar zelf invult. Caruspex stuurt ook dan niets naar het internet, maar geeft zijn antwoorden aan het AI-programma, en de meeste van die programma's geven ze door aan de aanbieder van de AI.

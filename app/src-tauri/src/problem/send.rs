@@ -193,6 +193,10 @@ mod tests {
         };
         // Who runs the server, where it stands and how long things stay, in every language.
         let pages = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/site/content");
+        // The address of the responsible person, line by line as on the German page.
+        let german = read("../../docs/site/content/de/privacy.md");
+        let address: Vec<&str> = german.lines().filter(|l| l.ends_with("<br>")).collect();
+        assert_eq!(address.len(), 4);
         let mut languages = 0;
         for folder in std::fs::read_dir(pages).unwrap() {
             let file = folder.unwrap().path().join("privacy.md");
@@ -203,6 +207,8 @@ mod tests {
                     .any(|line| line.contains("IONOS SE") && line.contains(word));
                 assert!(said, "{word} is missing in {}", file.display());
             }
+            let lines: Vec<&str> = page.lines().filter(|l| l.ends_with("<br>")).collect();
+            assert_eq!(lines, address, "the address in {}", file.display());
             languages += 1;
         }
         assert_eq!(languages, 18);

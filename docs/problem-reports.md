@@ -203,7 +203,9 @@ reports and files stay in the spool folder on the server, and nobody is told tha
 3. treats it as something from a stranger: a ZIP is unpacked into an empty folder of its own, nothing in it is run;
 4. deletes the copy when the fault is fixed, after 180 days at the latest. The privacy page promises that. The server deletes
    its own after 30 days by itself;
-5. never puts a report into a public issue unread: a crash can show a vulnerability, and the user may have written anything.
+5. never puts a report into a public issue unread: a crash can show a vulnerability, and the user may have written anything;
+6. deletes a report on the server and its copy when somebody writes and names its number. The privacy page has the rights of
+   the person and where to write; that address stands only there.
 
 Before mails are switched on, the privacy page has to name the company behind the mailbox and how long mails are kept there.
 

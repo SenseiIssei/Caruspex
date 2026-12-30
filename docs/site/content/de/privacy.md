@@ -47,6 +47,24 @@ Klappt etwas nicht oder stürzt Caruspex ab, macht **Problem melden** einen Beri
 
 Nach einer Reparatur fragt Caruspex, was es war. Die Antwort bleibt auf deinem Gerät. Drückst du auf **Teilen**, zeigt das Fenster den Text, bevor etwas rausgeht: den Fehlercode, die Art des Autos, das Teil und den Satz, den du geschrieben hast. Du kannst ihn anonym an den oben genannten Server senden oder GitHub im Browser oder eine Mail öffnen, von selbst wird nichts gesendet.
 
+## Verantwortlich und deine Rechte
+
+Verantwortlich für die Daten, die beim Projekt ankommen, ist:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex ist ein Hobbyprojekt einer Privatperson, kein Unternehmen.
+
+**Rechtsgrundlage:** Berichte und Dateien verarbeite ich mit deiner Einwilligung (Art. 6 Abs. 1 Buchst. a DSGVO), die du mit dem Druck auf den Knopf gibst. Dass der Server die IP-Adresse kurz im Arbeitsspeicher hält, beruht auf dem berechtigten Interesse, ihn vor einer Flut von Anfragen zu schützen (Art. 6 Abs. 1 Buchst. f DSGVO). Du musst nichts senden, Caruspex funktioniert auch ohne.
+
+**Deine Rechte:** Du kannst Auskunft über deine Daten verlangen, sie berichtigen, löschen oder einschränken lassen, sie in einem gängigen Format bekommen und der Verarbeitung widersprechen. Deine Einwilligung kannst du jederzeit für die Zukunft widerrufen. Schreib dafür an die Adresse oben und nenne die Nummer deines Berichts. Ohne die Nummer lässt sich ein anonymer Bericht niemandem zuordnen.
+
+**Beschwerde:** Du kannst dich bei einer Datenschutz-Aufsichtsbehörde beschweren, zum Beispiel bei der an deinem Wohnort.
+
 ## KI-Programme (MCP-Server)
 
 Ab Version 0.33 kann das Kommandozeilenprogramm `caruspex_cli` als MCP-Server für KI-Programme wie Claude Desktop arbeiten. Er läuft nur, wenn man ihn dort selbst einträgt. Caruspex sendet auch dabei nichts ins Internet, gibt seine Antworten aber an das KI-Programm, und die meisten dieser Programme reichen sie an den Anbieter der KI weiter.

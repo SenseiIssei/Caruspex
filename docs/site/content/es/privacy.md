@@ -47,6 +47,24 @@ Si algo no funciona o Caruspex se cuelga, **Informar de un problema** crea un in
 
 Después de una reparación, Caruspex pregunta qué era. La respuesta queda en tu dispositivo. Si pulsas **Compartir**, la ventana muestra el texto antes de que salga nada: el código de fallo, el tipo de coche, la pieza y la frase que escribiste. Puedes enviarlo de forma anónima al servidor indicado arriba, o abrir GitHub en el navegador o un correo; nada se envía por sí solo.
 
+## Responsable y tus derechos
+
+El responsable de los datos que llegan al proyecto es:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex es un proyecto personal de un particular, no una empresa.
+
+**Base jurídica:** Trato los informes y archivos con tu consentimiento (art. 6, apdo. 1, letra a del RGPD), que das al pulsar el botón. Que el servidor mantenga la dirección IP un momento en la memoria se basa en el interés legítimo de protegerlo contra una avalancha de peticiones (art. 6, apdo. 1, letra f del RGPD). No tienes que enviar nada; Caruspex funciona también sin ello.
+
+**Tus derechos:** Puedes pedir acceso a tus datos, hacer que se rectifiquen, se borren o se limite su tratamiento, recibirlos en un formato habitual y oponerte al tratamiento. Puedes retirar tu consentimiento en cualquier momento para el futuro. Para ello, escribe a la dirección de arriba e indica el número de tu informe. Sin el número, un informe anónimo no se puede asociar a nadie.
+
+**Reclamación:** Puedes presentar una reclamación ante una autoridad de protección de datos, por ejemplo la de tu lugar de residencia.
+
 ## Programas de IA (servidor MCP)
 
 A partir de la versión 0.33, la herramienta de línea de comandos `caruspex_cli` puede servir como servidor MCP a programas de IA como Claude Desktop. Solo funciona si tú mismo la añades allí. Caruspex sigue sin enviar nada a internet, pero entrega sus respuestas al programa de IA, y la mayoría de estos programas las pasan al proveedor de la IA.

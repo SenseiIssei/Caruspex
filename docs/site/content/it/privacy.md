@@ -47,6 +47,24 @@ Se qualcosa non funziona o Caruspex si blocca, **Segnala un problema** crea un r
 
 Dopo una riparazione Caruspex chiede che cos'era. La risposta resta sul tuo dispositivo. Se premi **Condividi**, la finestra mostra il testo prima che esca qualcosa: il codice di guasto, il tipo di auto, il pezzo e la frase che hai scritto. Puoi inviarlo in forma anonima al server indicato sopra, oppure aprire GitHub nel browser o un'e-mail; nulla viene inviato da solo.
 
+## Responsabile e i tuoi diritti
+
+Titolare del trattamento dei dati che arrivano al progetto è:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex è un progetto per hobby di un privato, non un'azienda.
+
+**Base giuridica:** Tratto i rapporti e i file con il tuo consenso (art. 6, par. 1, lett. a GDPR), che dai premendo il pulsante. Il fatto che il server tenga per poco tempo l'indirizzo IP in memoria si basa sull'interesse legittimo a proteggerlo da una valanga di richieste (art. 6, par. 1, lett. f GDPR). Non sei obbligato a inviare nulla; Caruspex funziona anche senza.
+
+**I tuoi diritti:** Puoi chiedere l'accesso ai tuoi dati, farli rettificare, cancellare o farne limitare il trattamento, riceverli in un formato di uso comune e opporti al trattamento. Puoi revocare il consenso in qualsiasi momento per il futuro. Per farlo scrivi all'indirizzo qui sopra e indica il numero del tuo rapporto. Senza il numero un rapporto anonimo non può essere ricondotto a nessuno.
+
+**Reclamo:** Puoi presentare un reclamo a un'autorità di controllo per la protezione dei dati, per esempio a quella del luogo in cui vivi.
+
 ## Programmi di IA (server MCP)
 
 Dalla versione 0.33 lo strumento da riga di comando `caruspex_cli` può fare da server MCP per programmi di IA come Claude Desktop. Funziona solo se lo inserisci lì tu stesso. Caruspex continua a non inviare nulla a internet, ma consegna le sue risposte al programma di IA, e la maggior parte di questi programmi le passa al fornitore dell'IA.

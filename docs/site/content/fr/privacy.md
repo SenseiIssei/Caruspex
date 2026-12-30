@@ -47,6 +47,24 @@ Si quelque chose ne marche pas ou si Caruspex plante, **Signaler un problème** 
 
 Après une réparation, Caruspex demande ce que c'était. La réponse reste sur votre appareil. Si vous appuyez sur **Partager**, la fenêtre montre le texte avant tout envoi : le code défaut, le type de voiture, la pièce et la phrase que vous avez écrite. Vous pouvez l'envoyer anonymement au serveur indiqué ci-dessus, ou ouvrir GitHub dans votre navigateur ou un e-mail ; rien n'est envoyé tout seul.
 
+## Responsable et vos droits
+
+Le responsable des données qui arrivent au projet est :
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex est un projet de loisir d'un particulier, pas une entreprise.
+
+**Base juridique :** Je traite les rapports et les fichiers avec votre consentement (art. 6, par. 1, point a du RGPD), que vous donnez en appuyant sur le bouton. Le fait que le serveur garde brièvement l'adresse IP en mémoire repose sur l'intérêt légitime de le protéger d'un afflux de requêtes (art. 6, par. 1, point f du RGPD). Vous n'êtes pas obligé d'envoyer quoi que ce soit ; Caruspex fonctionne aussi sans cela.
+
+**Vos droits :** Vous pouvez demander l'accès à vos données, les faire rectifier, effacer ou en faire limiter le traitement, les recevoir dans un format courant et vous opposer au traitement. Vous pouvez retirer votre consentement à tout moment pour l'avenir. Pour cela, écrivez à l'adresse ci-dessus et indiquez le numéro de votre rapport. Sans ce numéro, un rapport anonyme ne peut être rattaché à personne.
+
+**Réclamation :** Vous pouvez introduire une réclamation auprès d'une autorité de protection des données, par exemple celle de votre lieu de résidence.
+
 ## Programmes d'IA (serveur MCP)
 
 À partir de la version 0.33, l'outil en ligne de commande `caruspex_cli` peut servir de serveur MCP à des programmes d'IA comme Claude Desktop. Il ne tourne que si vous l'y inscrivez vous-même. Caruspex n'envoie toujours rien sur Internet, mais il remet ses réponses au programme d'IA, et la plupart de ces programmes les transmettent au fournisseur de l'IA.

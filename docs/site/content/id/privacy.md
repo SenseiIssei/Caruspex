@@ -47,6 +47,24 @@ Kalau ada yang tidak berfungsi atau Caruspex crash, **Laporkan masalah** membuat
 
 Setelah perbaikan, Caruspex bertanya apa penyebabnya. Jawabannya tetap di perangkatmu. Jika kamu menekan **Bagikan**, jendela menampilkan teksnya sebelum ada yang dikirim: kode kerusakan, jenis mobil, komponen, dan kalimat yang kamu tulis. Kamu bisa mengirimnya secara anonim ke server yang disebut di atas, atau membuka GitHub di browser atau sebuah email; tidak ada yang terkirim dengan sendirinya.
 
+## Penanggung jawab dan hakmu
+
+Penanggung jawab atas data yang sampai ke proyek adalah:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex adalah proyek hobi milik perorangan, bukan perusahaan.
+
+**Dasar hukum:** Aku memproses laporan dan berkas dengan persetujuanmu (Pasal 6 ayat 1 huruf a GDPR), yang kamu berikan dengan menekan tombol. Bahwa server menyimpan alamat IP sebentar di memori didasarkan pada kepentingan sah untuk melindunginya dari banjir permintaan (Pasal 6 ayat 1 huruf f GDPR). Kamu tidak harus mengirim apa pun; Caruspex juga berfungsi tanpa itu.
+
+**Hakmu:** Kamu bisa meminta akses ke datamu, meminta agar data itu diperbaiki, dihapus, atau dibatasi pemrosesannya, menerimanya dalam format yang umum, dan menolak pemrosesannya. Kamu bisa menarik persetujuanmu kapan saja untuk selanjutnya. Untuk itu, tulislah ke alamat di atas dan sebutkan nomor laporanmu. Tanpa nomor itu, laporan anonim tidak bisa dikaitkan dengan siapa pun.
+
+**Keluhan:** Kamu bisa mengajukan keluhan kepada otoritas pengawas perlindungan data, misalnya yang ada di tempat tinggalmu.
+
 ## Program AI (server MCP)
 
 Mulai versi 0.33, alat baris perintah `caruspex_cli` bisa menjadi server MCP untuk program AI seperti Claude Desktop. Server ini hanya berjalan kalau kamu sendiri yang memasukkannya di sana. Caruspex tetap tidak mengirim apa pun ke internet, tetapi menyerahkan jawabannya ke program AI, dan kebanyakan program itu meneruskannya ke penyedia AI.

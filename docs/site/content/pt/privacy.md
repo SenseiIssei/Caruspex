@@ -47,6 +47,24 @@ Se algo não funcionar ou o Caruspex travar, **Comunicar um problema** cria um r
 
 Depois de um conserto, o Caruspex pergunta o que era. A resposta fica no seu dispositivo. Se você tocar em **Compartilhar**, a janela mostra o texto antes que algo saia: o código de falha, o tipo de carro, a peça e a frase que você escreveu. Você pode enviá-lo de forma anónima ao servidor indicado acima, ou abrir o GitHub no navegador ou um e-mail; nada é enviado sozinho.
 
+## Responsável e os seus direitos
+
+O responsável pelos dados que chegam ao projeto é:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+O Caruspex é um projeto de passatempo de uma pessoa singular, não uma empresa.
+
+**Base legal:** Trato os relatórios e arquivos com o seu consentimento (art. 6.º, n.º 1, alínea a do RGPD), que você dá ao tocar no botão. O facto de o servidor manter o endereço IP por pouco tempo na memória baseia-se no interesse legítimo de o proteger contra uma enxurrada de pedidos (art. 6.º, n.º 1, alínea f do RGPD). Você não tem de enviar nada; o Caruspex também funciona sem isso.
+
+**Os seus direitos:** Você pode pedir acesso aos seus dados, fazer com que sejam corrigidos, apagados ou que o seu tratamento seja limitado, recebê-los num formato comum e opor-se ao tratamento. Pode retirar o seu consentimento a qualquer momento para o futuro. Para isso, escreva para o endereço acima e indique o número do seu relatório. Sem o número, um relatório anónimo não pode ser associado a ninguém.
+
+**Reclamação:** Você pode apresentar uma reclamação a uma autoridade de proteção de dados, por exemplo à do lugar onde mora.
+
 ## Programas de IA (servidor MCP)
 
 A partir da versão 0.33, a ferramenta de linha de comando `caruspex_cli` pode servir como servidor MCP para programas de IA como o Claude Desktop. Ela só funciona se você mesmo a incluir lá. O Caruspex continua sem enviar nada para a internet, mas entrega suas respostas ao programa de IA, e a maioria desses programas as repassa ao fornecedor da IA.

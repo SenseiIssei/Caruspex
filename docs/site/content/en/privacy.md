@@ -47,6 +47,24 @@ If something does not work or Caruspex crashes, **Report a problem** makes a rep
 
 After a repair Caruspex asks what it was. The answer stays on your device. If you press **Share**, the window shows the text before anything goes out: the fault code, the kind of car, the part and the sentence you wrote. You can send it anonymously to the server named above, or open GitHub in your browser or a mail; nothing is sent by itself.
 
+## Who is responsible, and your rights
+
+Responsible for the data that reach the project is:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex is a hobby project of a private person, not a company.
+
+**Legal basis:** I process reports and files with your consent (Art. 6(1)(a) GDPR), which you give by pressing the button. That the server keeps the IP address in memory for a short time is based on the legitimate interest in protecting it against a flood of requests (Art. 6(1)(f) GDPR). You do not have to send anything; Caruspex works without it too.
+
+**Your rights:** You can ask for access to your data, have them corrected, deleted or restricted, receive them in a common format and object to the processing. You can withdraw your consent at any time for the future. To do so, write to the address above and give the number of your report. Without the number an anonymous report cannot be matched to anybody.
+
+**Complaint:** You can lodge a complaint with a data protection supervisory authority, for example the one where you live.
+
 ## AI programs (MCP server)
 
 From version 0.33 on, the command-line tool `caruspex_cli` can serve AI programs such as Claude Desktop as an MCP server. It runs only when you enter it there yourself. Caruspex still sends nothing to the internet for this, but it hands its answers to the AI program, and most of these pass them on to the maker of the AI.

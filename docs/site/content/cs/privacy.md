@@ -47,6 +47,24 @@ Když něco nefunguje nebo Caruspex spadne, **Nahlásit problém** vytvoří zpr
 
 Po opravě se Caruspex zeptá, co to bylo. Odpověď zůstává ve vašem zařízení. Když stisknete **Sdílet**, okno ukáže text dřív, než něco odejde: kód závady, typ auta, díl a větu, kterou jste napsali. Můžete ho anonymně odeslat na výše uvedený server nebo otevřít GitHub v prohlížeči či e-mail; samo se nic neodesílá.
 
+## Odpovědná osoba a vaše práva
+
+Za údaje, které dorazí do projektu, odpovídá:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex je koníček soukromé osoby, ne firma.
+
+**Právní základ:** Hlášení a soubory zpracovávám s vaším souhlasem (čl. 6 odst. 1 písm. a GDPR), který dáváte stisknutím tlačítka. To, že server krátce drží IP adresu v paměti, se opírá o oprávněný zájem chránit ho před záplavou požadavků (čl. 6 odst. 1 písm. f GDPR). Nemusíte nic odesílat, Caruspex funguje i bez toho.
+
+**Vaše práva:** Můžete požadovat přístup ke svým údajům, nechat je opravit, smazat nebo omezit jejich zpracování, dostat je v běžném formátu a vznést námitku proti zpracování. Souhlas můžete kdykoli do budoucna odvolat. Napište kvůli tomu na adresu výše a uveďte číslo svého hlášení. Bez čísla nelze anonymní hlášení nikomu přiřadit.
+
+**Stížnost:** Můžete podat stížnost u dozorového úřadu pro ochranu osobních údajů, například u toho v místě svého bydliště.
+
 ## Programy s umělou inteligencí (server MCP)
 
 Od verze 0.33 může nástroj příkazového řádku `caruspex_cli` sloužit jako server MCP pro programy s umělou inteligencí, například Claude Desktop. Běží jen tehdy, když ho tam sami zapíšete. Caruspex ani při tom nic neposílá na internet, své odpovědi ale předává programu s umělou inteligencí a většina těchto programů je posílá dál poskytovateli umělé inteligence.

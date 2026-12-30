@@ -47,6 +47,24 @@ Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınız
 
 Bir onarımdan sonra Caruspex ne olduğunu sorar. Cevap cihazınızda kalır. **Paylaş** düğmesine basarsanız pencere, bir şey gönderilmeden önce metni gösterir: arıza kodu, araç türü, parça ve yazdığınız cümle. Metni yukarıda belirtilen sunucuya anonim olarak gönderebilir ya da tarayıcınızda GitHub'ı veya bir e-posta açabilirsiniz; kendiliğinden hiçbir şey gönderilmez.
 
+## Sorumlu kişi ve haklarınız
+
+Projeye ulaşan verilerden sorumlu olan kişi:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex özel bir kişinin hobi projesidir, bir şirket değildir.
+
+**Hukuki dayanak:** Raporları ve dosyaları, düğmeye basarak verdiğiniz onayla işlerim (GDPR madde 6, fıkra 1, bent a). Sunucunun IP adresini kısa süre bellekte tutması, onu istek yağmuruna karşı korumaya yönelik meşru menfaate dayanır (GDPR madde 6, fıkra 1, bent f). Hiçbir şey göndermek zorunda değilsiniz; Caruspex bu olmadan da çalışır.
+
+**Haklarınız:** Verileriniz hakkında bilgi isteyebilir, onları düzelttirebilir, sildirebilir veya işlenmelerini kısıtlatabilir, yaygın bir biçimde alabilir ve işlenmelerine itiraz edebilirsiniz. Onayınızı istediğiniz zaman geleceğe yönelik olarak geri çekebilirsiniz. Bunun için yukarıdaki adrese yazın ve raporunuzun numarasını belirtin. Numara olmadan anonim bir rapor hiç kimseyle eşleştirilemez.
+
+**Şikâyet:** Bir veri koruma denetim makamına, örneğin yaşadığınız yerdekine şikâyette bulunabilirsiniz.
+
 ## Yapay zekâ programları (MCP sunucusu)
 
 0.33 sürümünden itibaren komut satırı aracı `caruspex_cli`, Claude Desktop gibi yapay zekâ programları için MCP sunucusu olarak çalışabilir. Yalnızca onu oraya kendiniz eklerseniz çalışır. Caruspex bu sırada da internete hiçbir şey göndermez, ancak yanıtlarını yapay zekâ programına verir ve bu programların çoğu yanıtları yapay zekânın sağlayıcısına iletir.
