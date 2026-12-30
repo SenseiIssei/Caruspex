@@ -13,6 +13,8 @@ export interface PackInfo {
 // The names as crates/caruspex-demo/packs has them: German, English for every
 // other language (VehiclePack::display_name).
 const PACK_LIST = [
+  { id: "demo-car", de: "Demoauto", en: "Demo car", protocol: "6" },
+  { id: "demo-truck", de: "Demo-Lkw", en: "Demo truck", protocol: "A" },
   { id: "j1850-pwm-no-vin", de: "J1850 PWM ohne Fahrgestellnummer", en: "J1850 PWM without VIN", protocol: "1" },
   { id: "j1850-vpw", de: "J1850 VPW", en: "J1850 VPW", protocol: "2" },
   { id: "iso9141-no-vin", de: "ISO 9141-2 ohne Fahrgestellnummer", en: "ISO 9141-2 without VIN", protocol: "3" },

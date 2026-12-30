@@ -658,6 +658,33 @@ fn a_silent_car_is_noted_as_the_car_not_answering() {
 }
 
 #[test]
+fn an_adapter_without_voltage_at_its_plug_is_probably_not_in_a_car() {
+    // What an OBDLink EX said on a table, and what others may say.
+    for (volts, expected) in [
+        ("0.0V", true),
+        ("12.4V", false),
+        ("?", false),
+        ("OK", false),
+    ] {
+        let rule = move |c: &str| match c {
+            "ATRV" => Some(format!("{volts}\r\r>").into_bytes()),
+            "0100" => Some(b"BUS INIT: FB ERROR\r\r>".to_vec()),
+            _ => None,
+        };
+        let t = InterceptTransport::new(
+            Box::new(FakeAdapter::new(DemoAdapter::GenuineV14b, true, 0.0)),
+            rule,
+        );
+        let mut elm = Elm327::new();
+        elm.set_timeout_scale(0.01);
+        let error = elm.connect(Box::new(t), "5").unwrap_err();
+        assert_eq!(error.contains("no voltage"), expected, "{volts}: {error}");
+        assert!(error.contains("No contact"), "{error}");
+        assert_eq!(elm.connect_trace().bus_error, "BUS INIT: FB ERROR");
+    }
+}
+
+#[test]
 fn an_adapter_that_never_answers_is_not_noted_as_the_car() {
     let rule = |_c: &str| Some(Vec::new());
     let t = InterceptTransport::new(

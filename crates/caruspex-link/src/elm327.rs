@@ -138,9 +138,11 @@ pub struct ElmMessage {
     pub complete: bool,
 }
 
-const ERRORS: [&str; 12] = [
+const ERRORS: [&str; 13] = [
     "UNABLE TO CONNECT",
     "BUS INIT: ERROR",
+    // An OBDLink EX on a table, with nothing on the K-line.
+    "BUS INIT: FB ERROR",
     "BUS INIT: ...ERROR",
     "BUS ERROR",
     "CAN ERROR",
@@ -2686,11 +2688,36 @@ impl Elm327 {
         // does not report a lost link or an adapter that stopped answering.
         self.link_lost();
         self.trace.car_did_not_answer = self.trace.adapter_answered && !self.lost && !self.silent;
-        Err(l(
+        let no_car = if self.trace.car_did_not_answer && self.plug_without_supply() {
+            format!(
+                "{}\n",
+                l(
+                    "Der Adapter misst am OBD-Stecker keine Spannung. Wahrscheinlich steckt er nicht im Auto.",
+                    "The adapter measures no voltage at the OBD plug. It is probably not plugged into the car.",
+                )
+            )
+        } else {
+            String::new()
+        };
+        let no_contact = l(
             "Kein Kontakt zum Steuergerät.\n  - Zündung an? (Motor darf aus sein)\n  - Stecker fest im OBD-Port?\n  - Manche Adapter brauchen einen zweiten Anlauf: abziehen, 10 s warten, neu stecken.",
             "No contact with the control unit.\n  - Ignition on? (The engine may be off)\n  - Plug firmly seated in the OBD port?\n  - Some adapters need a second attempt: unplug, wait 10 s, plug back in.",
-        )
-        .to_string())
+        );
+        Err(format!("{no_car}{no_contact}"))
+    }
+
+    /// True when the adapter says that its plug gets next to no voltage. A
+    /// socket always has the battery on it, also with the ignition off. An
+    /// adapter that does not measure it says nothing here.
+    fn plug_without_supply(&mut self) -> bool {
+        self.at("RV", DEFAULT_SEND_TIMEOUT_MS)
+            .lines
+            .iter()
+            .find_map(|line| {
+                let line = line.trim().to_ascii_uppercase();
+                line.strip_suffix('V')?.trim().parse::<f64>().ok()
+            })
+            .is_some_and(|volts| (0.0..3.0).contains(&volts))
     }
 
     /// Closes the protocol (ATPC) and drops the transport.
