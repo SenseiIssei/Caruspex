@@ -18,6 +18,7 @@ pub mod recording;
 pub mod report;
 pub mod session;
 pub mod share;
+mod single_bytes;
 mod stn;
 pub mod twins;
 

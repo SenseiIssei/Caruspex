@@ -598,3 +598,82 @@ fn notes_lose_what_the_program_knows() {
         assert!(text.contains(stays), "{text}");
     }
 }
+
+/// The blocks of a KWP1281 unit as `StnKLine` reads them, one byte per
+/// command: every byte of the unit is acknowledged with its complement, which
+/// says the same once more. Between two blocks stands the short one that asks
+/// for the next.
+fn byte_by_byte(blocks: &[Vec<u8>]) -> Vec<RecordedEvent> {
+    let mut events = Vec::new();
+    let mut say = |sent: u8, answer: u8| {
+        let t = events.len() as f64;
+        let command = format!("STPX D:{sent:02X},R:1,T:1200\r");
+        events.push(event(t, RecordedDirection::Tx, &command));
+        let answer = format!("{answer:02X} \r\r>");
+        events.push(event(t, RecordedDirection::Rx, &answer));
+    };
+    let mut counter = 1u8;
+    for (n, data) in blocks.iter().enumerate() {
+        let mut block = vec![data.len() as u8 + 3, counter, 0xF6];
+        block.extend(data);
+        block.push(0x03);
+        // The adapter has read the very first byte itself.
+        if n > 0 {
+            say(0x03, block[0]);
+        }
+        for pair in block.windows(2) {
+            say(!pair[0], pair[1]);
+        }
+        for byte in [0x03, counter.wrapping_add(1), 0x09] {
+            say(byte, !byte);
+        }
+        counter = counter.wrapping_add(2);
+    }
+    events
+}
+
+#[test]
+fn a_k_line_unit_read_byte_by_byte_keeps_nothing_private() {
+    let blocks = |id: &str, vin: &str, shop: [u8; 2]| {
+        byte_by_byte(&[
+            b"8E0920932K  ".to_vec(),
+            format!(" {}", &id[..11]).into_bytes(),
+            format!("{} {}", &id[11..], &vin[..8]).into_bytes(),
+            vin.as_bytes()[8..].to_vec(),
+            vec![0x00, 0x36, 0xC0, shop[0], shop[1]],
+        ])
+    };
+    let real = blocks("AUZ7Z0A1234567", VIN, [0x18, 0xBF]);
+    let hidden = blocks("AUZ7Z0A0000000", MASKED, [0x30, 0x30]);
+    let recording = Recording {
+        events: real,
+        ..Recording::default()
+    };
+    let shared = share_recording(&recording, &[]);
+    let file = parse_recording(&shared.file).unwrap();
+    let text = |events: &[RecordedEvent]| -> Vec<String> {
+        events
+            .iter()
+            .map(|e| String::from_utf8_lossy(&e.data).into_owned())
+            .collect()
+    };
+    let (is, should) = (text(&file.events), text(&hidden));
+    assert_eq!(is.len(), should.len());
+    for (n, (is, should)) in is.iter().zip(&should).enumerate() {
+        assert_eq!(is, should, "event {n}");
+    }
+    assert_eq!(shared.preview.vins, [MASKED]);
+}
+
+#[test]
+fn a_late_answer_on_the_k_line_is_blanked_too() {
+    // "One moment please", and then the answer without another question.
+    let (out, _) = answers_after(&[
+        ("STPX D:8261F11A98EE,T:60", "83 F1 61 7F 1A 78 E6"),
+        ("STM", "88 F1 61 5A 98 41 42 43 31 32 33 AA"),
+        ("STPX D:8261F12101F6,T:60", "83 F1 61 61 01 41 F8"),
+    ]);
+    assert_eq!(out[0], "83 F1 61 7F 1A 78 E6");
+    assert!(!out[1].contains("41 42 43"), "{out:?}");
+    assert_eq!(out[2], "83 F1 61 61 01 41 F8");
+}

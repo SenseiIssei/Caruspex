@@ -1124,3 +1124,24 @@ fn commands_of_an_stn_chip_are_not_taken_for_a_vin() {
     assert!(line.contains("hidden"), "{line}");
     assert!(!line.contains("3132"), "{line}");
 }
+
+#[test]
+fn the_k_line_through_an_obdlink_keeps_nothing_private() {
+    // "AUZ7Z0A1234567" and a VIN, as `StnKLine` writes them into the log.
+    let id = "41 55 5A 37 5A 30 41 31 32 33 34 35 36 37";
+    let vin = "57 56 57 5A 5A 5A 31 4B 5A 36 57 31 32 33 34 35 36";
+    let mut view = caruspex_record::LogView::new(String::new());
+    for line in [
+        format!("   K 8261F11A9BF0 <- 92 F1 61 5A 9B {id} 00"),
+        format!("   K <- 92 F1 61 5A 9B {id} 00"),
+        format!("   K 8261F11A90E5 <- 93 F1 61 5A 90 {vin} 00"),
+        format!("   K <- 93 F1 61 5A 90 {vin} 00"),
+    ] {
+        let shown = view.line(&line);
+        println!("{shown}");
+        assert!(!shown.contains("31 32 33"), "{shown}");
+    }
+    for line in ["   STN ATKW <- 1:6B 2:8F", "   STN STP 22 <- OK"] {
+        println!("{}", view.line(line));
+    }
+}
