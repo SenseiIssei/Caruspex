@@ -172,6 +172,7 @@ impl Worker {
             }
         };
         let ecu = Ecu::from_address(ecu_address.clamp(0, 255) as u8);
+        self.tell_kkl_unit(Some(ecu));
         if let Err(error) = kwp.connect(ecu) {
             drop(kwp);
             self.kkl_on_can = false;
@@ -521,6 +522,7 @@ impl Worker {
             }),
         );
 
+        self.tell_kkl_unit(Some(ecu));
         if let Err(error) = probe.connect(ecu) {
             row.present = false;
             // A unit that answered is fitted, and so are engine and ABS in

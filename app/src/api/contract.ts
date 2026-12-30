@@ -522,6 +522,9 @@ export interface Events {
   readiness_detail: ReadinessDetail;
   raw_reply: { reply: string };
   kkl_connected: { connected: boolean; identification: string };
+  // The unit the KKL cable of the connection talks to now; "" when a page took
+  // the cable and has not addressed one yet.
+  kkl_unit: { name: string };
   kkl_message: { message: string; isError: boolean };
   kkl_protocol: { protocolName: string; isKwp2000: boolean };
   basic_setting_values: { values: LiveRow[]; watch: boolean };

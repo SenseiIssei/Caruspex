@@ -3,6 +3,7 @@ use std::sync::Mutex;
 use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_link::timing::{now_ms, sleep_ms, use_virtual_clock, virtual_now_us};
 use caruspex_link::{IsoTpBatch, IsoTpRequest};
+use caruspex_protocols::Ecu;
 use caruspex_record::built_in_packs;
 
 use super::watch::LOOK_EVERY;
@@ -5170,6 +5171,14 @@ fn a_kkl_page_borrows_the_cable_of_the_connection() {
     let events = sink.take();
     let kkl = Collect::named(&events, "kkl_connected");
     assert_eq!(kkl.last().unwrap()["connected"], true, "{events:?}");
+    let unit = |events: &[(String, Value)]| {
+        let units = Collect::named(events, "kkl_unit");
+        units.last().expect("a unit")["name"].clone()
+    };
+    assert_eq!(
+        unit(&events),
+        caruspex_protocols::kwp1281::ecu_name(Ecu::Abs)
+    );
     assert!(worker.kkl_cable_lent());
     // Meanwhile the measurement waits and the connection stays.
     for _ in 0..5 {
@@ -5185,6 +5194,8 @@ fn a_kkl_page_borrows_the_cable_of_the_connection() {
     worker.poll_tick();
     worker.send_waiting();
     let events = sink.take();
+    let engine = caruspex_protocols::kwp1281::ecu_name(Ecu::Engine);
+    assert_eq!(unit(&events), engine);
     assert!(!Collect::named(&events, "live_values").is_empty());
 
     worker.handle(Job::ScanAllEcus {

@@ -7,9 +7,11 @@ import { call, type MonitorRow, type OxygenRow } from "../api";
 import { Icon } from "../components/Icon";
 import { LimitDrift } from "../components/LimitDrift";
 import { toast } from "../components/Toast";
+import { KklCannot } from "../components/KklInfo";
 import { Button, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { fixed, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import "./MonitorPage.css";
 
@@ -60,6 +62,7 @@ const valueText = (value: number, unit: string) => `${localeNumber(value, 3)} ${
 
 export default function MonitorPage() {
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
   const [status, setStatus] = useState(() => tr("Noch nichts ausgelesen."));
   const [identity, setIdentity] = useState<Identity | null>(null);
   // What the export writes: the last results of each kind.
@@ -182,20 +185,32 @@ export default function MonitorPage() {
 
   const empty = treeMonitors === null && treeOxygen === null;
 
+  const header = (
+    <PageHeader
+      eyebrow={t("caruspex::MainWindow", "Werkstatt")}
+      title={tr("Bauteilüberwachung")}
+      subtitle={<span className="wrap">{tr(
+        "Das Steuergerät prüft im Betrieb laufend seine eigenen Bauteile. Hier stehen " +
+          "die Ergebnisse: nicht nur bestanden oder nicht, sondern der Messwert samt " +
+          "erlaubter Unter- und Obergrenze. Damit sieht man, wie knapp ein Bauteil noch " +
+          "im Rahmen liegt, lange bevor die Fehlerlampe angeht.\n\n" +
+          "Ein Katalysator, dessen Wirkungsgrad hart an der Grenze kratzt, fällt hier " +
+          "auf. Im Fehlerspeicher steht dazu noch nichts.",
+      )}</span>}
+    />
+  );
+  if (overKkl) {
+    return (
+      <Page className="monitor-page">
+        {header}
+        <KklCannot text={kkl("Abgastests, Umgebungsdaten beim Fehler und Bauteilüberwachung")} />
+      </Page>
+    );
+  }
+
   return (
     <Page className="monitor-page">
-      <PageHeader
-        eyebrow={t("caruspex::MainWindow", "Werkstatt")}
-        title={tr("Bauteilüberwachung")}
-        subtitle={<span className="wrap">{tr(
-          "Das Steuergerät prüft im Betrieb laufend seine eigenen Bauteile. Hier stehen " +
-            "die Ergebnisse: nicht nur bestanden oder nicht, sondern der Messwert samt " +
-            "erlaubter Unter- und Obergrenze. Damit sieht man, wie knapp ein Bauteil noch " +
-            "im Rahmen liegt, lange bevor die Fehlerlampe angeht.\n\n" +
-            "Ein Katalysator, dessen Wirkungsgrad hart an der Grenze kratzt, fällt hier " +
-            "auf. Im Fehlerspeicher steht dazu noch nichts.",
-        )}</span>}
-      />
+      {header}
 
       <div className="monitor-bar">
         <Button variant="primary" icon="stethoscope" className="monitor-button" disabled={!connected} onClick={() => void call("read_monitors")}>
