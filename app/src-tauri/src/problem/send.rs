@@ -66,20 +66,47 @@ fn outcome(status: u16, answer: &str) -> Outcome {
     }
 }
 
+/// What goes out: its kind, the bytes and how many seconds it may take.
+struct Parcel<'a> {
+    kind: &'static str,
+    body: &'a [u8],
+    seconds: u64,
+}
+
+fn deliver(url: &str, parcel: &Parcel<'_>) -> Outcome {
+    post(url, parcel).map_or(Outcome::Later, |(status, answer)| outcome(status, &answer))
+}
+
 /// Sends one report. Blocks for up to 20 seconds.
 pub(crate) fn send(url: &str, body: &str) -> Outcome {
-    post(url, body).map_or(Outcome::Later, |(status, answer)| outcome(status, &answer))
+    let parcel = Parcel {
+        kind: "application/json",
+        body: body.as_bytes(),
+        seconds: 20,
+    };
+    deliver(url, &parcel)
+}
+
+/// Sends the file of a check of the whole car, a ZIP file. Over a slow
+/// connection of a phone that takes a while.
+pub(crate) fn send_file(url: &str, file: &[u8]) -> Outcome {
+    let parcel = Parcel {
+        kind: "application/zip",
+        body: file,
+        seconds: 120,
+    };
+    deliver(url, &parcel)
 }
 
 /// The status and the start of the answer, None without a connection.
 #[cfg(not(target_os = "ios"))]
-fn post(url: &str, body: &str) -> Option<(u16, String)> {
+fn post(url: &str, parcel: &Parcel<'_>) -> Option<(u16, String)> {
     use std::io::Read;
     use std::time::Duration;
 
     let response = crate::https::agent()
         .post(url)
-        .header("Content-Type", "application/json")
+        .header("Content-Type", parcel.kind)
         .header("User-Agent", "Caruspex")
         .header("Connection", "close")
         .config()
@@ -87,9 +114,9 @@ fn post(url: &str, body: &str) -> Option<(u16, String)> {
         .http_status_as_error(false)
         .max_redirects(0)
         .timeout_connect(Some(Duration::from_secs(10)))
-        .timeout_global(Some(Duration::from_secs(20)))
+        .timeout_global(Some(Duration::from_secs(parcel.seconds)))
         .build()
-        .send(body)
+        .send(parcel.body)
         .ok()?;
     let status = response.status().as_u16();
     let mut answer = Vec::new();
@@ -105,8 +132,13 @@ fn post(url: &str, body: &str) -> Option<(u16, String)> {
 /// iOS sends with the system's own URLSession, so the app brings no
 /// encryption along (docs/ios.md).
 #[cfg(target_os = "ios")]
-fn post(url: &str, body: &str) -> Option<(u16, String)> {
-    super::url_session::post(url, body, ANSWER_BYTES as usize)
+fn post(url: &str, parcel: &Parcel<'_>) -> Option<(u16, String)> {
+    let Parcel {
+        kind,
+        body,
+        seconds,
+    } = *parcel;
+    super::url_session::post(url, kind, body, seconds, ANSWER_BYTES as usize)
 }
 
 #[cfg(test)]
@@ -194,6 +226,18 @@ mod tests {
             );
         }
         assert!(head.contains("Caruspex\r\n") && !head.contains("Caruspex/"));
+    }
+
+    #[test]
+    fn a_file_goes_out_as_one() {
+        let (url, got) = once(
+            "HTTP/1.1 200 OK\r\nContent-Length: 22\r\nConnection: close\r\n\r\n{\"number\":\"K7M4-2QX9\"}",
+        );
+        let file = caruspex_record::zip(&[("a.txt", b"hello")]);
+        assert_eq!(send_file(&url, &file), Outcome::Taken("K7M4-2QX9".into()));
+        let request = got.recv().unwrap().to_ascii_lowercase();
+        assert!(request.contains("content-type: application/zip\r\n"));
+        assert!(request.contains(&format!("content-length: {}\r\n", file.len())));
     }
 
     #[test]
