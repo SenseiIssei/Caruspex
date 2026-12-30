@@ -1,4 +1,4 @@
-<!-- en: 0492ee84 -->
+<!-- en: db23fa71 -->
 # 架构
 
 Caruspex 是一个 Rust 的 Cargo 工作区，上面是 Tauri 应用。界面用 React 和 TypeScript 编写，运行在系统自带的 web view 里。完整的结构图在 [docs/ARCHITECTURE.md](../ARCHITECTURE.md)，这里是概览。
@@ -35,7 +35,7 @@ flowchart TD
 | `caruspex-demo` | 演示轿车和卡车 |
 | `caruspex-tune` | 调校模拟器，没有任何通向汽车的途径 |
 | `caruspex-pdf` | 一个小型 PDF 生成器 |
-| `caruspex-i18n` | 19 种语言 |
+| `caruspex-i18n` | 20 种语言 |
 | `caruspex-mcp`, `caruspex-local` | 供 AI 程序使用的服务器，以及它与打开的应用之间的连接 |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | 命令行工具、故障码查询、浏览器版 |
 | `app/src-tauri` | 应用本体：窗口、工作线程、设置、车库、更新器 |

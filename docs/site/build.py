@@ -864,9 +864,12 @@ def security_txt(now: datetime.datetime) -> str:
 
 def app_language_count() -> int:
     """Languages of the app: German and English in the code, the others in
-    translations/. The site itself has fewer, so its own count says nothing."""
+    translations/: a folder each, or a table such as zh-Hant.txt, from which the
+    build makes traditional Chinese. The site has fewer, so its own count says
+    nothing."""
     folder = os.path.join(ROOT, "translations")
-    return 2 + sum(name != "source" and os.path.isdir(os.path.join(folder, name)) for name in os.listdir(folder))
+    return 2 + sum(name != "source" and (name.endswith(".txt") or os.path.isdir(os.path.join(folder, name)))
+                   for name in os.listdir(folder))
 
 
 def reach_problems(where: str, text: str, languages: int, problems: Problems, systems: bool = True) -> None:

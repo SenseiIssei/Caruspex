@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex は、車とバイクのための無料の診断ソフトです。Windows、Linux、macOS、Android で動き、19 言語に対応しています。安い ELM327 アダプター、OBDLink、古い Volkswagen グループ車用の KKL ケーブル、BMW 用の ENET ケーブル、プロ向けの CAN インターフェースなど、多くの人が実際に持っているアダプターで使えます。
+Caruspex は、車とバイクのための無料の診断ソフトです。Windows、Linux、macOS、Android で動き、20 言語に対応しています。安い ELM327 アダプター、OBDLink、古い Volkswagen グループ車用の KKL ケーブル、BMW 用の ENET ケーブル、プロ向けの CAN インターフェースなど、多くの人が実際に持っているアダプターで使えます。
 
 ![ライブメーター付きの概要画面](screenshot-overview.png)
 

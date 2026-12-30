@@ -1,7 +1,7 @@
-<!-- en: 86041b7b -->
+<!-- en: 0da638ac -->
 # Terjemahan
 
-Caruspex tersedia dalam 19 bahasa: Arab, Ibrani, Mandarin, Ceko, Belanda, Inggris, Prancis, Jerman, Hindi, Indonesia, Italia, Jepang,
+Caruspex tersedia dalam 20 bahasa: Arab, Ibrani, Mandarin (aksara sederhana dan tradisional), Ceko, Belanda, Inggris, Prancis, Jerman, Hindi, Indonesia, Italia, Jepang,
 Korea, Polandia, Portugis, Rusia, Spanyol, Turki, dan Ukraina. Kalau ada teks yang terdengar aneh dalam bahasamu, tolong beri tahu saya. Kamu tidak
 harus jadi pengembang.
 
@@ -11,6 +11,9 @@ harus jadi pengembang.
 2. Teks antarmuka yang lebih baru ada di `app/src/i18n/new-texts/`, semua bahasa dari satu teks berada bersama.
 3. Ubah hanya teksnya, bukan id-nya, lalu buka pull request. Atau [buka issue](Reporting-a-problem.md) berisi teks lama dan
    teks yang lebih baik.
+
+Aksara Mandarin tradisional tidak punya folder: teksnya dibuat saat build dari teks sederhana dengan pasangan kata di
+`translations/zh-Hant.txt`. Kalau ada kata yang salah, perbaiki pasangannya di sana.
 
 ## Aturan
 

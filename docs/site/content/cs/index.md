@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex je bezplatný diagnostický program pro auta a motorky. Běží na Windows, Linuxu, macOS a Androidu, mluví 19 jazyky a funguje s adaptéry, které lidé opravdu mají: s levným ELM327, s OBDLinkem, s kabelem KKL pro starší auta koncernu Volkswagen, s kabelem ENET pro BMW a s profesionálními rozhraními CAN.
+Caruspex je bezplatný diagnostický program pro auta a motorky. Běží na Windows, Linuxu, macOS a Androidu, mluví 20 jazyky a funguje s adaptéry, které lidé opravdu mají: s levným ELM327, s OBDLinkem, s kabelem KKL pro starší auta koncernu Volkswagen, s kabelem ENET pro BMW a s profesionálními rozhraními CAN.
 
 ![Přehled s živými budíky](screenshot-overview.png)
 
