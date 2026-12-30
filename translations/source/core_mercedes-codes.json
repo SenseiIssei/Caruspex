@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-mercedes-codes-1",
+  "de": "Motordrehzahl im Start-Stopp-Betrieb",
+  "en": "Engine speed in stop-start mode"
+ },
+ {
+  "id": "c-mercedes-codes-2",
+  "de": "Motorstart abgebrochen, Neutralstellungssensor oder Kupplungspedalschalter",
+  "en": "Engine start aborted, neutral position sensor or clutch pedal switch"
+ },
+ {
+  "id": "c-mercedes-codes-3",
+  "de": "Kraftstoffpumpe",
+  "en": "Fuel pump"
+ },
+ {
+  "id": "c-mercedes-codes-4",
+  "de": "Radarsensor",
+  "en": "Radar sensor"
+ },
+ {
+  "id": "c-mercedes-codes-5",
+  "de": "Start-Stopp-Automatik hat das Abstellen des Motors verhindert",
+  "en": "Stop-start system has prevented an engine stop"
+ }
+]

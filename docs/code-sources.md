@@ -35,6 +35,7 @@ Date of the last look: 2026-12-28. This page lists every source that was looked 
 | John Sanderson's reference for the Saab 9-3: [openLAN93ng](https://github.com/jbsanderson92/openLAN93ng) (8d74b22), [openCIM](https://github.com/jbsanderson92/openCIM) (9dcd439), [openTCM](https://github.com/jbsanderson92/openTCM) (820ac2d), [openTCS](https://github.com/jbsanderson92/openTCS) (4666728), [openEHPS](https://github.com/jbsanderson92/openEHPS) (ee8c634), [openAHL](https://github.com/jbsanderson92/openAHL) (3d0bcf2), [openRDCM](https://github.com/jbsanderson92/openRDCM) (d0f16a8), [openEHU](https://github.com/jbsanderson92/openEHU) (191f850), [openICM2](https://github.com/jbsanderson92/openICM2) (f6c92da) | MIT, Copyright (c) 2026 John Sanderson. He put all 27 repositories under MIT on 2026-12-22, after we asked | Every bus and control unit of the Saab 9-3 of 2003 to 2011, from recordings and from the firmware of the units | Control units (addresses and names) and the identifiers of service 1A |
 | [EscoEvObdScanner](https://github.com/EsaHub/EscoEvObdScanner) (722f12c203): "Esco EV OBD Scanner car files by Esa Pelttari"; [x290-body-can](https://github.com/rene-o/x290-body-can) (9b29fb6694e4) | CC BY 4.0 (the car files, the map and the recording) | A Mokka-e of 2023; a Citroën Jumper of 2018 | Control units (five addresses) |
 | [mme-record](https://github.com/sillygoose/mme-record) (3bfad3763d59), [sprinter-wwh-obd](https://github.com/CzarofAK/sprinter-wwh-obd) (0973dd783121) | MIT | The control units of a Ford Mustang Mach-E; a Mercedes Sprinter W907 | Control units |
+| [nomad-dash](https://github.com/Fosinator/nomad-dash) (baff971030fa), [w246-diagnostics](https://github.com/dev1bms/w246-diagnostics) (b6fdc4c8e4ba) | Apache 2.0; MIT | A Mercedes Sprinter W906 of 2015: six units answered between 700 and 7FF, four of them one id above the request (784 on 785, 788 on 789, 792 on 793, 796 on 797), and nothing below 700 may be asked; a B-Class W246 of 2018: the fuel pump on 7EB | Control units, and the sweep that hears any answer. Facts only, no code |
 | [id3esp32obd2](https://github.com/codingABI/id3esp32obd2) | BSD-2-Clause | What a small display asks a VW ID.3 | Control units (two addresses) |
 | [model3dbc](https://github.com/joshwardell/model3dbc) | MIT | Tesla Model 3 and Y | Value pack |
 | [ssm-logger](https://github.com/kieranwood/ssm-logger) (7413739a) | MIT | Signals one Subaru Forester of 2012 sends at the OBD socket, worked out by the author on the car | Value pack for listening. Only `can/forester-2012.dbc`; the value lists of the program itself come from elsewhere and were not used |
@@ -115,7 +116,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 |---|---|---|---|---|---|---|---|
 | VAG (VW, Audi, Seat, Skoda) | 64 | 235 | 668 | 53 | 57 | 134 | 481 |
 | BMW/Mini | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Mercedes-Benz/Smart | 3 | 59 | 166 | 1 | 12 | 18 | 147 |
+| Mercedes-Benz/Smart | 3 | 59 | 166 | 1 | 12 | 17 | 148 |
 | Ford | 109 | 122 | 340 | 37 | 18 | 32 | 271 |
 | Mazda | 4 | 37 | 78 | 1 | 22 | 34 | 43 |
 | GM | 39 | 904 | 2858 | 39 | 11 | 41 | 2778 |
@@ -137,7 +138,7 @@ Manufacturer codes per family: before 2026-12-10, after the first three imports 
 | Saab | 0 | 0 | 101 | 0 | 0 | 0 | 101 |
 | Isuzu | 0 | 0 | 10 | 0 | 0 | 0 | 10 |
 | Maserati | 0 | 0 | 60 | 0 | 0 | 2 | 58 |
-| **Total** | **722** | **2412** | **6811** | **249** | **618** | **921** | **5641** |
+| **Total** | **722** | **2412** | **6811** | **249** | **618** | **920** | **5642** |
 
 Maserati is new since 2026-12-23: 60 codes from 34 bulletins about the Ghibli, Levante, Quattroporte, Grecale, GranTurismo and MC20. The codes of Chrysler, Dodge, Jeep and Ram do not count for it as a whole, because some differ: C10D0 is the control unit of the parking brake at Maserati and the switched off parking brake at Chrysler. P2A18 and P2A19 have a general meaning that the bulletins contradict; there the Maserati text comes first. B0100, B0114 and B0115 are airbag faults, where the general table only says that they may be. The three airbag codes and the two of the limited slip differential were read for the MC20 only.
 
@@ -345,7 +346,7 @@ Generic codes: 31 that only OBDex gave before are now also named by a bulletin a
 
 B0100 to B0134 on 2026-12-23: 51 texts about cameras and sensor cleaning came from OBDex alone, while Toyota, Lexus, GM and Maserati use the first of these numbers for airbags. They are out; the codes now say that the meaning depends on the maker and may concern the airbag system. Toyota and Lexus B0111 and B0116 (side airbag) are in the Toyota table.
 
-Control units: 625 addresses in 35 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 40 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT; since 2026-12-24 the packs of the Hyundai Ioniq 5, Ioniq 6, Ioniq plug-in hybrid and Elantra CN7, of the Kia EV6, EV9 and e-Soul, of doors and gear in the Kona Electric and e-Niro, of the Renault Clio V, Mercedes Sprinter W906, Ram ProMaster and Subaru XV, and two more of the Solterra; since 2026-12-28 the Nissan Rogue of 2026 and the Hyundai Santa Fe of 2012), see [Live values](#live-values).
+Control units: 646 addresses in 35 families, see [Control unit addresses](#control-unit-addresses). Value packs from `data/pids`: 40 (demo car, Hyundai Ioniq 28, Kona and Kia e-Niro, Nissan Leaf, Renault Zoe, Tesla Model 3 and Y; since 2026-12-11 also Jaguar I-PACE, MG4, MG5, two for the Maxus eDeliver 3, Mitsubishi i-MiEV with its twins, Subaru Solterra; since 2026-12-22 the Mazda 6e, Honda e:Ny1, Kia Soul EV, Fiat e-Doblò, Renault Kangoo Z.E., two for the Alfa Romeo Giulia and Stelvio, the e-CMP cars of Opel, Peugeot, Citroën and DS, the Audi e-tron GT; since 2026-12-24 the packs of the Hyundai Ioniq 5, Ioniq 6, Ioniq plug-in hybrid and Elantra CN7, of the Kia EV6, EV9 and e-Soul, of doors and gear in the Kona Electric and e-Niro, of the Renault Clio V, Mercedes Sprinter W906, Ram ProMaster and Subaru XV, and two more of the Solterra; since 2026-12-28 the Nissan Rogue of 2026 and the Hyundai Santa Fe of 2012), see [Live values](#live-values).
 
 Size of the first three imports: the command line program grows from 9.59 to 9.91 MB (9.80 MB without Porsche and Jaguar/Land Rover), its private memory in use stays at about 1 MB (demo car, `read`), because the tables are constant data that is only paged in when a code is looked up. The public site is 390 MB with the 31 new code pages per language; GitHub Pages allows 1 GB.
 
@@ -385,14 +386,23 @@ MINI, Skoda, Volvo, Toyota, Lexus, Tesla, Suzuki and Subaru.
 
 ## Control unit addresses
 
-`data/ecus` holds 645 addresses in 35 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 in 25 on 2026-12-22, 625 in 35 before 2026-12-28). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 184 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
+`data/ecus` holds 646 addresses in 35 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 in 25 on 2026-12-22, 625 in 35 before 2026-12-28). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 184 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
 
 A scan asks only the list of the car's own brand. The times are calculated for a car where no unit answers, the slowest case: 0.4 s of waiting per unit plus about 20 ms per adapter command through an ELM327; through raw CAN 16 units are asked at once. Each unit that answers adds its own reading time. Families marked "new" used the sweep over 239 addresses before, about 148 s through an ELM327 and 6 s through raw CAN.
+
+### Mercedes-Benz and smart (2026-12-30)
+
+The list of Mercedes is only a start, so the sweep over 700 to 7F7 follows it. No car was available: the numbers below are from the sources and from tests with a made-up car.
+
+- **Why units stayed silent.** The sweep listened only eight ids above the request. A Sprinter W906 answers four of six units one id above it. The sweep now hears every id from 700 to 7FF and keeps the one that answered. An adapter without a filter for a range, or a car that sends other messages there, falls back to eight above.
+- **Older units found, faults not read.** Most units of that Sprinter speak KWP2000 over CAN. They show up in the scan, but no free source says how a Mercedes lists its faults with service 18, so their fault memory stays "not readable".
+- **Only where it was seen.** 61A and 7A2 are asked on the smart 451, 743, 745, 79B and 792 as named units on the smart 453, 662 on the EQA and EQB, 624 on the EQB.
+- **K line.** Older Mercedes speak KWP2000 on the K line, and an STN adapter could do that. No free source names the addresses. Looked at and left out: ecu_diagnostics, OpenVehicleDiag and EGS52_emu (GPL-3.0), W203-canbus (MIT, but broadcast messages only), mercedes-hacking-docs, openStar and the W211 repositories (no licence), mercedes-mcp and mercedes-w212-coding (data out of the maker's Vediamo and CBF files), sim266logger (MIT; the M266 of the W169 and W245 answers on CAN at 7E0, its table of values comes from CBF files). Nothing was built.
 
 | Family | Before | Now | of these 29 bit | ELM327 | Raw CAN | Left out, because the source does not say clearly which unit it is |
 |---|---:|---:|---:|---:|---:|---|
 | Honda/Acura | new | 22 | 21 | 16 s | 0.8 s | 17, 1D, 40 and 14DA28F1 of the Acura ZDX and Honda Prologue (GM technology) |
-| Mercedes-Benz/Smart | new | 14 | 2 | 9 s | 0.4 s | 7E5 (a cooling unit on the smart electric drive, battery values on other cars), 60A (odometer only) |
+| Mercedes-Benz/Smart | new | 16 | 2 | list and sweep | list and sweep | 7E5 (a cooling unit on the smart electric drive, battery values on other cars), 60A (odometer only) |
 | Chrysler/Dodge/Jeep/Ram | new | 24 | 8 | 16 s | 0.8 s | 763 (high beam and wiper), 7AB (satellites) |
 | Volvo | new | 29 | 12 | 18 s | 0.8 s | 1DD01601, 1DD01801, 1DD01A01, 791, 793 ("CVM" in opendbc), 794, 797, 7C0 |
 | Fiat/Alfa Romeo/Lancia | new | 20 | 6 | 13 s | 0.8 s | 42, 44 and 47 of the 500e (OBDb and OVMS disagree), 11 addresses OBDb only has for the make, not for a model |

@@ -1634,6 +1634,38 @@ fn only_a_unit_of_the_last_scan_is_cleared() {
     assert!(clear(&mut worker, 0x7E0, 0x7E8));
 }
 
+/// The list of Mercedes is a start: the addresses behind it are asked as well,
+/// and a smart of 2014 on gets its units by name in front of them.
+#[test]
+fn a_mercedes_is_scanned_beyond_its_list() {
+    let (mut worker, sink) = demo_worker();
+    worker.car_family = Some("MERCEDES".into());
+    let vin = worker.car_vin.trim().to_string();
+    for (model, body) in [("", None), ("Smart|Fortwo|453", Some(0x745))] {
+        worker.picked_model = Some((vin.clone(), model.into()));
+        sink.take();
+        worker.handle(Job::ScanUds("MERCEDES".into()));
+        let events = sink.take();
+        assert_eq!(
+            Collect::named(&events, "uds_scan_started")[0]["generic"],
+            true
+        );
+        let progress = Collect::named(&events, "uds_scan_progress");
+        let of = |request: u32| -> Vec<&Value> {
+            let same = |p: &&Value| p["request"] == request;
+            progress.iter().filter(same).collect()
+        };
+        for request in [0x784, 0x788, 0x792, 0x796, 0x745] {
+            assert_eq!(of(request).len(), 1, "{model} {request:X}");
+        }
+        // The id a known unit answers on is no address.
+        assert_eq!(of(0x765).len(), usize::from(body.is_none()), "{model}");
+        let named = of(0x745)[0]["kind"] != caruspex_data::ecu_addresses::EcuKind::Other as i32;
+        assert_eq!(named, body.is_some(), "{model}");
+        assert!(of(0x61A).is_empty() && of(0x662).is_empty(), "{model}");
+    }
+}
+
 /// The unit that can set off the alarm of an MG is not asked by any scan, the
 /// page learns that it was left out, and it is asked when the user picks it.
 #[test]

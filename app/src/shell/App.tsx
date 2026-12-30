@@ -34,6 +34,7 @@ import { TitleBar } from "./TitleBar";
 import { UpdateDialog } from "./UpdateDialog";
 import { ProblemHost } from "./ProblemHost";
 import { TestReportHost } from "./TestReportHost";
+import { WholeCheckHost } from "./WholeCheckHost";
 import { VehicleIdPromptHost } from "../pages/garage/dialogs";
 
 const tu = (de: string) => t("caruspex::UpdateConsent", de);
@@ -307,6 +308,7 @@ export function App({ startPage }: { startPage: string | null }) {
       <ProblemHost />
       <AiCallsHost />
       <TestReportHost />
+      <WholeCheckHost />
       <VehicleIdPromptHost />
       <SetupAssistant />
     </div>

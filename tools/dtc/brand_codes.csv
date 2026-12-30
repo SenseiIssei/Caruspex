@@ -682,7 +682,7 @@ MERCEDES;B3A00;Refrigerant control valve of the battery cooling;;stuck open;-;me
 MERCEDES;C100B;Electric parking brake;;;-;medium;brakes;;single;11019637
 MERCEDES;C1015;Active roll stabilisation control module;;;-;medium;chassis;;single;11028692
 MERCEDES;C1016;Time synchronisation on the data bus;;;-;medium;brakes;;single;11030291
-MERCEDES;C1100;Front radar sensor;;;-;medium;brakes;;confirmed;11034188,11037729
+MERCEDES;C1100;Radar sensor;;;-;medium;brakes;;single;11037729
 MERCEDES;C1101;Side radar sensor;;;-;medium;brakes;;single;10191267
 MERCEDES;C1125;Rear wheel steering control unit;;;-;medium;steering;;single;10207196
 MERCEDES;C1140;Steering wheel angle sensor;;;-;medium;steering;;single;605159
@@ -728,11 +728,11 @@ MERCEDES;P1C9B;Active roll control module;;;-;medium;chassis;;single;10167548
 MERCEDES;P1C9C;Roll stabilisation oil pressure front axle;;too low;-;medium;chassis;;single;10167502
 MERCEDES;P1C9E;Roll stabilisation oil pressure rear axle;;too low;-;medium;chassis;;single;10167502
 MERCEDES;P1CA0;Control unit not initialised;;;-;medium;engine;;confirmed;11012806,11021800
-MERCEDES;P1CDF;Stop-start system;;;-;medium;engine;;single;10217149
-MERCEDES;P1CE2;Stop-start system;;;-;medium;engine;;single;10217149
+MERCEDES;P1CDF;Engine start aborted, neutral position sensor or clutch pedal switch;;;-;medium;engine;;single;10217149
+MERCEDES;P1CE2;Engine speed in stop-start mode;;too low;-;medium;engine;;single;10217149
 MERCEDES;P1CE5;Injector quantity adaptation - mixture too lean;;;-;medium;injection;injector_balance;single;10241534
 MERCEDES;P1CEF;Injector quantity adaptation at the upper limit;;;-;medium;injection;injector_balance;single;10241534
-MERCEDES;P1D05;Stop-start system;;;-;medium;engine;;single;10217149
+MERCEDES;P1D05;Stop-start system has prevented an engine stop;;;-;medium;engine;;single;10217149
 MERCEDES;P1D0B;DC/DC converter internal power supply;;fault;-;high;hybrid;;single;11021800
 MERCEDES;P3004;Reductant quality;;too low;-;medium;exhaust;;confirmed;11014728,11030629,11016429,11029273
 MERCEDES;P3005;Diesel particulate filter efficiency;;too low;-;medium;diesel;;single;11011228,11024929,11033165

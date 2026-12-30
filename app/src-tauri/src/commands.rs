@@ -663,6 +663,29 @@ pub(crate) async fn save_text_file(
     finish_save(&path).map(Some)
 }
 
+/// Copies a file the program made to where the user wants it, and shows it
+/// there on a computer. None if they cancelled.
+pub(crate) fn save_copy(
+    app: &AppHandle,
+    title: &str,
+    suggested: &str,
+    file: &Path,
+) -> Result<Option<String>> {
+    let filter = [FileFilter {
+        name: "ZIP".into(),
+        extensions: vec!["zip".into()],
+    }];
+    let Some(path) = ask_save_path(app, title, suggested, &filter) else {
+        return Ok(None);
+    };
+    std::fs::copy(file, &path).map_err(|e| e.to_string())?;
+    let shown = finish_save(&path)?;
+    // The file is saved, whether or not a window opens for it.
+    #[cfg(desktop)]
+    let _ = open_with::file_in_folder(app, &path);
+    Ok(Some(shown))
+}
+
 #[tauri::command]
 pub(crate) async fn save_pdf(
     app: AppHandle,
