@@ -2851,3 +2851,25 @@ fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
         assert_eq!(catalog::code_brand(g), "Volvo", "{model}");
     }
 }
+
+#[test]
+fn versions_are_found_under_their_model() {
+    // Names of data/search_names.csv: the VIN of an RS 6 says A6 as well.
+    for (query, model, generation) in [
+        ("RS6", "A6", "C5"),
+        ("audi rs 6 2009", "A6", "C6"),
+        ("golf 5 gti", "Golf", "V"),
+        ("rs4 b7", "A4", "B7"),
+        ("octavia rs 2021", "Octavia", "IV"),
+        ("beetle cabrio 2013", "Beetle", "II"),
+        ("beetle convertible 2005", "New Beetle Cabriolet", "I"),
+    ] {
+        let g = catalog::search(query, 5)[0];
+        assert_eq!((g.model, g.generation), (model, generation), "{query}");
+    }
+    let all: Vec<_> = catalog::search("rs6", 4)
+        .iter()
+        .map(|g| g.generation)
+        .collect();
+    assert_eq!(all, ["C5", "C6", "C7", "C8"]);
+}
