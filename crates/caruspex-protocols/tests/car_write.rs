@@ -131,6 +131,32 @@ fn undone_and_only_while_nobody_else_changed_it() {
     assert_eq!(rig.car.writes(), writes);
 }
 
+/// The cable comes off while an old value is put back. The next connection
+/// finds it put back, and then the first write is over as well.
+#[test]
+fn an_undo_whose_end_was_not_seen_closes_the_first_write_later() {
+    let mut rig = rig("undo-late");
+    let first = rig.write().expect("written").time;
+    let undo = prepare_undo(&mut rig.elm, &rig.folder, first).expect("can be undone");
+    rig.car.set_trouble(WriteTrouble::WritesLate);
+    let record = undo
+        .confirm(&mut rig.elm, &rig.folder, 1000, "test")
+        .expect("sent");
+    assert_eq!(record.state, WriteState::Unknown);
+    rig.car.finish_write();
+    rig.car.set_trouble(WriteTrouble::None);
+
+    rig.elm = connect(transport(&rig.car, DemoAdapter::default()));
+    let settled = settle_open(&mut rig.elm, &rig.folder);
+    assert_eq!(settled.len(), 1);
+    assert_eq!(settled[0].state, WriteState::Done);
+    assert_eq!(rig.car.value(), OLD);
+    assert_eq!(
+        rig.folder.load(first).map(|r| r.state),
+        Some(WriteState::PutBack)
+    );
+}
+
 #[test]
 fn what_has_to_be_right_before_a_write() {
     let mut rig = rig("checks");
@@ -249,6 +275,18 @@ fn a_write_that_comes_late_is_found() {
             assert!(prepare_undo(&mut rig.elm, &rig.folder, record.time).is_ok());
         }
     }
+}
+
+/// The unit refused, and the value to write was there before. That is no
+/// write that worked.
+#[test]
+fn a_refusal_does_not_count_as_written_when_the_value_was_there_before() {
+    let mut rig = rig("same");
+    rig.car.set_value(NEW);
+    rig.car.set_trouble(WriteTrouble::Refuses);
+    let record = rig.write().expect("sent");
+    assert!(record.refused.is_some());
+    assert_eq!(record.state, WriteState::NotWritten);
 }
 
 /// The unit gets to it while it is still being read.

@@ -40,7 +40,7 @@
    "tr": "Caruspex %1 adını tanımıyor. Listede yakındaki lambalar, yazıcılar ve başka cihazlar da var. Yalnızca gerçekten OBD soketindeki adaptörse bağlanın. Caruspex cihaza önce sadece ne olduğunu sorar ve adaptör gibi yanıt vermezse bağlantıyı hemen keser.",
    "ar": "لا يعرف Caruspex الاسم %1. تظهر في القائمة أيضًا مصابيح وطابعات وأجهزة أخرى قريبة. اتصل فقط إذا كان هذا فعلًا المحوّل الموصول بمقبس OBD. يسأل Caruspex الجهاز أولًا عن هويته فقط، ويقطع الاتصال فورًا إذا لم يُجب كما يجيب المحوّل.",
    "zh": "Caruspex 不认识名称 %1。列表里也有附近的灯、打印机和其他设备。只有当它确实是插在 OBD 接口上的适配器时才连接。Caruspex 会先只询问设备的身份，如果它的回答不像适配器，就立即断开。",
-   "ja": "Caruspex は %1 という名前を知りません。一覧には近くの照明やプリンターなどの機器も表示されます。本当に OBD ソケットに挿したアダプターの場合だけ接続してください。Caruspex はまず機器に何者かを尋ねるだけで、アダプターらしい応答がなければすぐに切断します。",
+   "ja": "Caruspex は %1 という名前を知りません。一覧には近くの照明やプリンターなどの機器も表示されます。本当に OBD コネクターに差したアダプターの場合だけ接続してください。Caruspex はまず機器の種類を問い合わせるだけで、アダプターらしい応答がなければすぐに切断します。",
    "ko": "Caruspex는 %1(이)라는 이름을 모릅니다. 목록에는 근처의 조명, 프린터 같은 다른 기기도 나옵니다. 정말 OBD 단자에 꽂은 어댑터일 때만 연결하세요. Caruspex는 먼저 기기에 무엇인지 묻기만 하고, 어댑터처럼 답하지 않으면 바로 연결을 끊습니다.",
    "hi": "Caruspex %1 नाम को नहीं पहचानता। सूची में आसपास के लैंप, प्रिंटर और दूसरे डिवाइस भी दिखते हैं। तभी कनेक्ट करें जब यह सचमुच OBD सॉकेट में लगा एडैप्टर हो। Caruspex पहले डिवाइस से केवल यह पूछता है कि वह क्या है, और एडैप्टर जैसा जवाब न मिलने पर तुरंत डिस्कनेक्ट हो जाता है।",
    "id": "Caruspex tidak mengenal nama %1. Daftar ini juga berisi lampu, printer, dan perangkat lain di sekitar. Hubungkan hanya jika ini benar-benar adaptor di soket OBD. Caruspex mula-mula hanya menanyakan identitas perangkat dan langsung memutuskan sambungan jika jawabannya tidak seperti adaptor.",

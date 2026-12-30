@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { BodyType, call, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
+import { halfWidth } from "../../lib/typing";
 import { currentYear, defaultSocketHint, socketGap, startYear, type SocketGap } from "./shared";
 
 const tr = translator("caruspex::ConnectPage");
@@ -87,7 +88,7 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
 
   const onVehicleEdited = (value: string) => {
     setVehicleText(value);
-    const query = value.trim();
+    const query = halfWidth(value).trim();
     const seq = ++searchSeq.current;
     if (query.length >= 2) {
       call("catalog_search", { query, limit: 15 })
@@ -112,7 +113,8 @@ export function useVehicleChoice(setTruck: (on: boolean) => void) {
   };
 
   const onVehicleKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (!suggestOpen || suggestions.length === 0) return;
+    // While an input method puts a word together the keys belong to it.
+    if (!suggestOpen || suggestions.length === 0 || e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setSuggestIndex((i) => (i + 1) % suggestions.length);
