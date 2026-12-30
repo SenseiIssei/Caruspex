@@ -92,6 +92,23 @@ fn the_warning_lamp_does_not_make_a_fault_present() {
     assert_eq!(sporadic, [false, false, true, true]);
 }
 
+/// The ESP unit of a VW Golf IV: a workshop tester showed 01542:008 and
+/// 01164:008, both intermittent. The status bytes are made up to fit that.
+#[test]
+fn the_symptom_stands_behind_the_code() {
+    let _lang = german();
+    let mut ecu = FakeEcu2000::default();
+    ecu.faults = vec![
+        0x06, 0x06, 0x28, // 01542, symptom 8, not present
+        0x04, 0x8C, 0xA8, // 01164, the same with the lamp
+        0x06, 0x06, 0x60, // no symptom given
+    ];
+    let faults = line2000(ecu).read_faults().expect("faults");
+    let codes: Vec<String> = faults.iter().map(|f| f.full_code()).collect();
+    assert_eq!(codes, ["01542-008", "01164-008", "01542"]);
+    assert!(faults[0].sporadic && faults[1].sporadic);
+}
+
 #[test]
 fn a_list_shorter_than_its_count_is_not_the_whole_one() {
     let _lang = german();

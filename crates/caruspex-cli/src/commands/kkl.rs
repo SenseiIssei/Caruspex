@@ -194,8 +194,8 @@ fn print_faults(link: &mut dyn KklLink) {
     say(&format!("  Faults: {}\n", faults.len()));
     for fault in faults {
         say(&format!(
-            "    {:05} {} {}\n",
-            fault.code,
+            "    {} {} {}\n",
+            fault.full_code(),
             if fault.sporadic {
                 "intermittent"
             } else {
@@ -545,6 +545,7 @@ mod tests {
         let mut link = MockLink::new(vec![Kwp1281Fault {
             code: 12345,
             status: 0,
+            detail: 0,
             text: "test".to_string(),
             sporadic: false,
         }]);

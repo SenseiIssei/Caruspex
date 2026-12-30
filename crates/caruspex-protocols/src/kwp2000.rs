@@ -387,6 +387,8 @@ pub(crate) fn decode_kwp2000_fault(
     Kwp1281Fault {
         code,
         status,
+        // Bits 0 to 3 are the symptom of ISO 14230-3.
+        detail: status & 0x0F,
         // Bits 5 and 6 are the storage state of ISO 14230-3, both set means
         // present right now. Bit 7 is the warning lamp, whatever the state.
         sporadic: (status & 0x60) != 0x60,
