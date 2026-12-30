@@ -1,6 +1,6 @@
 # Cybersecurity risk assessment
 
-Status: 29 December 2026, Caruspex 0.39. Structure after Article 13(2) and (3) of the Cyber Resilience Act
+Status: 30 December 2026, Caruspex 0.40. Structure after Article 13(2) and (3) of the Cyber Resilience Act
 (Regulation (EU) 2024/2847): intended purpose, reasonably foreseeable use and misuse, operational environment,
 assets, threats, measures, open gaps. Caruspex is currently outside the scope of the CRA ([scope.md](scope.md));
 this document is kept anyway and updated with every change that adds a new way to an adapter, a file format, a
