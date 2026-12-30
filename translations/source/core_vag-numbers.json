@@ -1,0 +1,57 @@
+[
+ {
+  "id": "c-vag-numbers-1",
+  "de": "Steuergerät für Zugang und Start J518: keine Verbindung",
+  "en": "Access and start control unit J518: no communication"
+ },
+ {
+  "id": "c-vag-numbers-2",
+  "de": "Schalter für Zugang und Start E415: Signal unplausibel",
+  "en": "Access and start switch E415: implausible signal"
+ },
+ {
+  "id": "c-vag-numbers-3",
+  "de": "Zündschlüssel-Abzugsperre: Unterbrechung oder Kurzschluss",
+  "en": "Ignition key removal lock: open circuit or short circuit"
+ },
+ {
+  "id": "c-vag-numbers-4",
+  "de": "Schalter für Parken und Leerlauf F322: Signal unplausibel",
+  "en": "Park and neutral switch F322: implausible signal"
+ },
+ {
+  "id": "c-vag-numbers-5",
+  "de": "Funkfernbedienung ist nicht angepasst",
+  "en": "Radio remote control is not adapted"
+ },
+ {
+  "id": "c-vag-numbers-6",
+  "de": "Funkschlüssel 1: Grundeinstellung fehlt oder ist falsch",
+  "en": "Remote key 1: basic setting missing or incorrect"
+ },
+ {
+  "id": "c-vag-numbers-7",
+  "de": "Funkschlüssel 2: Grundeinstellung fehlt oder ist falsch",
+  "en": "Remote key 2: basic setting missing or incorrect"
+ },
+ {
+  "id": "c-vag-numbers-8",
+  "de": "Geber für geschlossene Heckklappe",
+  "en": "Sensor for the closed tailgate"
+ },
+ {
+  "id": "c-vag-numbers-9",
+  "de": "Getriebesteuergerät: keine Verbindung",
+  "en": "Transmission control unit: no communication"
+ },
+ {
+  "id": "c-vag-numbers-10",
+  "de": "Geber für Geschwindigkeit im Getriebe G38",
+  "en": "Transmission speed sensor G38"
+ },
+ {
+  "id": "c-vag-numbers-11",
+  "de": "Reifendrucküberwachung im ESP",
+  "en": "Tyre pressure monitoring in the ESP"
+ }
+]
