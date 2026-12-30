@@ -120,6 +120,7 @@ const SPELLINGS: &[(&str, Unit)] = &[
     ("लीटर", Unit::Litre),
     ("リットル", Unit::Litre),
     ("리터", Unit::Litre),
+    ("公升", Unit::Litre),
     ("升", Unit::Litre),
     ("л", Unit::Litre),
     ("l", Unit::Litre),
