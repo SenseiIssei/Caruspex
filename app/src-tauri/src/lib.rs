@@ -498,6 +498,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::set_language,
+            commands::set_units,
             commands::set_zoom,
             commands::set_system_bars,
             commands::speak,

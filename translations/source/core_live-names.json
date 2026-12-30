@@ -678,5 +678,115 @@
   "id": "c-live-names-136",
   "de": "Stickoxide korrigiert Bank 2 Sensor 2",
   "en": "NOx corrected bank 2 sensor 2"
+ },
+ {
+  "id": "c-live-names-137",
+  "de": "Laufzeit Abgas-Sonderstrategien 11 bis 15",
+  "en": "Run time of AECD 11 to 15"
+ },
+ {
+  "id": "c-live-names-138",
+  "de": "Abgas-Sonderstrategie (AECD) 11, Zeit 1",
+  "en": "Emission control device (AECD) 11, timer 1"
+ },
+ {
+  "id": "c-live-names-139",
+  "de": "Abgas-Sonderstrategie (AECD) 11, Zeit 2",
+  "en": "Emission control device (AECD) 11, timer 2"
+ },
+ {
+  "id": "c-live-names-140",
+  "de": "Abgas-Sonderstrategie (AECD) 12, Zeit 1",
+  "en": "Emission control device (AECD) 12, timer 1"
+ },
+ {
+  "id": "c-live-names-141",
+  "de": "Abgas-Sonderstrategie (AECD) 12, Zeit 2",
+  "en": "Emission control device (AECD) 12, timer 2"
+ },
+ {
+  "id": "c-live-names-142",
+  "de": "Abgas-Sonderstrategie (AECD) 13, Zeit 1",
+  "en": "Emission control device (AECD) 13, timer 1"
+ },
+ {
+  "id": "c-live-names-143",
+  "de": "Abgas-Sonderstrategie (AECD) 13, Zeit 2",
+  "en": "Emission control device (AECD) 13, timer 2"
+ },
+ {
+  "id": "c-live-names-144",
+  "de": "Abgas-Sonderstrategie (AECD) 14, Zeit 1",
+  "en": "Emission control device (AECD) 14, timer 1"
+ },
+ {
+  "id": "c-live-names-145",
+  "de": "Abgas-Sonderstrategie (AECD) 14, Zeit 2",
+  "en": "Emission control device (AECD) 14, timer 2"
+ },
+ {
+  "id": "c-live-names-146",
+  "de": "Abgas-Sonderstrategie (AECD) 15, Zeit 1",
+  "en": "Emission control device (AECD) 15, timer 1"
+ },
+ {
+  "id": "c-live-names-147",
+  "de": "Abgas-Sonderstrategie (AECD) 15, Zeit 2",
+  "en": "Emission control device (AECD) 15, timer 2"
+ },
+ {
+  "id": "c-live-names-148",
+  "de": "Laufzeit Abgas-Sonderstrategien 16 bis 20",
+  "en": "Run time of AECD 16 to 20"
+ },
+ {
+  "id": "c-live-names-149",
+  "de": "Abgas-Sonderstrategie (AECD) 16, Zeit 1",
+  "en": "Emission control device (AECD) 16, timer 1"
+ },
+ {
+  "id": "c-live-names-150",
+  "de": "Abgas-Sonderstrategie (AECD) 16, Zeit 2",
+  "en": "Emission control device (AECD) 16, timer 2"
+ },
+ {
+  "id": "c-live-names-151",
+  "de": "Abgas-Sonderstrategie (AECD) 17, Zeit 1",
+  "en": "Emission control device (AECD) 17, timer 1"
+ },
+ {
+  "id": "c-live-names-152",
+  "de": "Abgas-Sonderstrategie (AECD) 17, Zeit 2",
+  "en": "Emission control device (AECD) 17, timer 2"
+ },
+ {
+  "id": "c-live-names-153",
+  "de": "Abgas-Sonderstrategie (AECD) 18, Zeit 1",
+  "en": "Emission control device (AECD) 18, timer 1"
+ },
+ {
+  "id": "c-live-names-154",
+  "de": "Abgas-Sonderstrategie (AECD) 18, Zeit 2",
+  "en": "Emission control device (AECD) 18, timer 2"
+ },
+ {
+  "id": "c-live-names-155",
+  "de": "Abgas-Sonderstrategie (AECD) 19, Zeit 1",
+  "en": "Emission control device (AECD) 19, timer 1"
+ },
+ {
+  "id": "c-live-names-156",
+  "de": "Abgas-Sonderstrategie (AECD) 19, Zeit 2",
+  "en": "Emission control device (AECD) 19, timer 2"
+ },
+ {
+  "id": "c-live-names-157",
+  "de": "Abgas-Sonderstrategie (AECD) 20, Zeit 1",
+  "en": "Emission control device (AECD) 20, timer 1"
+ },
+ {
+  "id": "c-live-names-158",
+  "de": "Abgas-Sonderstrategie (AECD) 20, Zeit 2",
+  "en": "Emission control device (AECD) 20, timer 2"
  }
 ]

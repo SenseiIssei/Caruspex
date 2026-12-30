@@ -137,6 +137,13 @@ pub(crate) fn set_language(code: String) {
     apply_language(&code);
 }
 
+/// The units the pages show (metric, us or uk), so the sentences of the checks
+/// name the same ones.
+#[tauri::command]
+pub(crate) fn set_units(system: String) {
+    caruspex_i18n::set_units(caruspex_i18n::Units::from_key(&system));
+}
+
 /// Size of everything in the window (the font size of the settings), the
 /// way the zoom of a browser does it, so charts and the X-ray view keep
 /// their mouse positions.
