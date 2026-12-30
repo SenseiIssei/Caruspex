@@ -229,7 +229,5 @@ export const priceUnit = (): string => `${currencySign()}/${shownUnit("l")}`;
 export const priceToShown = (perLitre: number): number => perLitre / toShown(1, "l");
 export const priceFromShown = (price: number): number => price * toShown(1, "l");
 export const priceText = (perLitre: number): string => leftToRight(`${localeNumber(priceToShown(perLitre), 3)} ${priceUnit()}`);
-// A usual price to start from is only known for the euro.
-export const usualPrice = (): number => (unitsStore.get().currency === "EUR" ? 1.799 : 0);
 // Rupiah and yen have large numbers for a litre.
 export const MAX_PRICE = 100_000;
