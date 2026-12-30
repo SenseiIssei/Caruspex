@@ -1229,6 +1229,102 @@ fn chains_apply_to_manufacturer_values_and_arbitrary_j1939_spns() {
     // Unchained SPN returns None (native value passes through).
     assert_eq!(w.apply_spn_chain(110, Some(85.0)), None);
 }
+
+#[test]
+fn garage_derived_values_work_in_formulas_and_stay_out_of_ai() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, sink) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-garage",
+        "derivedValues": {
+            "DistanceSavedTrips": 100.0,
+            "FuelUsedSavedTrips": 8.0,
+            "FuelCostSavedTrips": 14.0,
+            "FuelEconomySavedTrips": 12.5,
+            "FuelCostFuelLog": 72.0
+        }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    #[cfg(desktop)]
+    worker.along.on.store(true, Ordering::Relaxed);
+
+    let derived = TWICE + 500;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Double saved distance",
+        "",
+        "val{DistanceSavedTrips} * 2",
+    ));
+    let keys = [
+        BuiltInDerived::DistanceSavedTrips.key(),
+        BuiltInDerived::FuelUsedSavedTrips.key(),
+        BuiltInDerived::FuelCostSavedTrips.key(),
+        BuiltInDerived::FuelEconomySavedTrips.key(),
+        BuiltInDerived::FuelCostFuelLog.key(),
+        derived,
+    ];
+    let (_, readings, _) = worker.ask_custom(&keys);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, 100.0);
+    assert_eq!(readings[1].value.value, 8.0);
+    assert_eq!(readings[2].value.value, 14.0);
+    assert_eq!(readings[3].value.value, 12.5);
+    assert_eq!(readings[4].value.value, 72.0);
+    assert_eq!(readings[5].value.value, 200.0);
+    assert!(readings.iter().all(|r| r.from_garage), "{readings:?}");
+
+    #[cfg(desktop)]
+    {
+        worker.custom_poll_keys = vec![OIL, BuiltInDerived::DistanceSavedTrips.key(), derived];
+        let shown = rows(&mut worker, &sink, 3);
+        assert!(of(&shown, BuiltInDerived::DistanceSavedTrips.key()).is_some());
+        assert_eq!(of(&shown, derived).map(|r| r.1), Some(200.0));
+        assert!(worker.measured.iter().any(|m| m.key == OIL));
+        assert!(
+            worker.measured.iter().all(|m| m.key == OIL),
+            "{:?}",
+            worker.measured
+        );
+    }
+    let _ = sink;
+}
+
+#[test]
+fn user_own_value_overrides_garage_derived_and_warns() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-override",
+        "derivedValues": {
+            "DistanceSavedTrips": 100.0
+        }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+
+    let user_key = TWICE + 501;
+    let reader_key = TWICE + 502;
+    {
+        let mut list = worker.user_pids.lock().unwrap();
+        list.push(pid(user_key, "DistanceSavedTrips", "", "42"));
+        list.push(pid(
+            reader_key,
+            "Read distance",
+            "",
+            "val{DistanceSavedTrips}",
+        ));
+    }
+    let (_, readings, _) = worker.ask_custom(&[reader_key]);
+    assert!(readings[0].ok, "{readings:?}");
+    assert_eq!(readings[0].value.value, 42.0);
+
+    let mut pool = worker.user_pids.lock().unwrap().clone();
+    pool.extend(BuiltInDerived::all_pids());
+    let warns = caruspex_record::ambiguities("val{DistanceSavedTrips}", &pool);
+    assert_eq!(warns.len(), 1, "{warns:?}");
+}
+
 #[test]
 fn formula_sees_chained_built_in_value_and_chain_advances_once() {
     use caruspex_record::{BuiltInDerived, ChainStage, ChainTarget};
@@ -1387,4 +1483,44 @@ fn user_own_value_overrides_built_in_derived_and_warns() {
         row.unclear[0].others,
         vec![BuiltInDerived::FuelEconomy.pid().name]
     );
+}
+
+#[test]
+fn garage_totals_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-garage-off",
+        "integratorOn": false,
+        "derivedValues": {
+            "DistanceSavedTrips": 100.0,
+            "FuelUsedSavedTrips": 8.0,
+            "FuelCostSavedTrips": 14.0,
+            "FuelEconomySavedTrips": 12.5,
+            "FuelCostFuelLog": 72.0
+        }
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let formula = TWICE + 520;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Double saved distance",
+        "",
+        "val{DistanceSavedTrips} * 2",
+    ));
+    let (_, readings, _) = worker.ask_custom(&[BuiltInDerived::DistanceSavedTrips.key(), formula]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, 100.0);
+    assert_eq!(readings[1].value.value, 200.0);
+}
+
+#[test]
+fn built_in_values_of_597_stay_withheld_from_ai() {
+    use caruspex_record::BuiltInDerived;
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+    assert!(BuiltInDerived::DistanceTrip.from_garage());
+    assert!(BuiltInDerived::FuelEconomyFuelLog.from_garage());
+    assert!(BuiltInDerived::DistanceSavedTrips.from_garage());
 }

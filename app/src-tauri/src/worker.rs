@@ -566,6 +566,8 @@ pub struct Worker {
     /// Settings of the connected car in the garage, for `car{Name}` and the
     /// values that show them.
     car_settings: caruspex_record::CarSettings,
+    /// Built-in derived values sent from the Garage (saved trips, fuel log).
+    garage_derived_values: std::collections::BTreeMap<i32, f64>,
     /// Built-in derived values of the current custom-value round, after override chains.
     /// Filled once so formulas and direct reads share one evaluation.
     round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
@@ -805,6 +807,7 @@ impl Worker {
             user_pids_path: None,
             lookup_tables: caruspex_record::LookupTables::new(),
             car_settings: caruspex_record::CarSettings::default(),
+            garage_derived_values: std::collections::BTreeMap::new(),
             round_derived_values: std::collections::BTreeMap::new(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),

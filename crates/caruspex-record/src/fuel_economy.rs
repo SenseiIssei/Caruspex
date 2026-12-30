@@ -706,10 +706,15 @@ pub enum BuiltInDerived {
     TripFuelCostPerKm,
     FuelRemaining,
     DistanceToEmpty,
+    DistanceSavedTrips,
+    FuelUsedSavedTrips,
+    FuelCostSavedTrips,
+    FuelEconomySavedTrips,
+    FuelCostFuelLog,
 }
 
 impl BuiltInDerived {
-    pub const ALL: [BuiltInDerived; 25] = [
+    pub const ALL: [BuiltInDerived; 30] = [
         Self::FuelRate,
         Self::DistanceTrip,
         Self::DistanceSinceReset,
@@ -735,6 +740,11 @@ impl BuiltInDerived {
         Self::TripFuelCostPerKm,
         Self::FuelRemaining,
         Self::DistanceToEmpty,
+        Self::DistanceSavedTrips,
+        Self::FuelUsedSavedTrips,
+        Self::FuelCostSavedTrips,
+        Self::FuelEconomySavedTrips,
+        Self::FuelCostFuelLog,
     ];
 
     pub const fn key(self) -> i32 {
@@ -768,6 +778,11 @@ impl BuiltInDerived {
             Self::TripFuelCostPerKm => "TripFuelCostPerKm",
             Self::FuelRemaining => "FuelRemaining",
             Self::DistanceToEmpty => "DistanceToEmpty",
+            Self::DistanceSavedTrips => "DistanceSavedTrips",
+            Self::FuelUsedSavedTrips => "FuelUsedSavedTrips",
+            Self::FuelCostSavedTrips => "FuelCostSavedTrips",
+            Self::FuelEconomySavedTrips => "FuelEconomySavedTrips",
+            Self::FuelCostFuelLog => "FuelCostFuelLog",
         }
     }
 
@@ -777,13 +792,15 @@ impl BuiltInDerived {
             Self::DistanceTrip
             | Self::DistanceSinceReset
             | Self::DistanceAllTime
-            | Self::DistanceToEmpty => "km",
+            | Self::DistanceToEmpty
+            | Self::DistanceSavedTrips => "km",
             Self::FuelUsedTrip
             | Self::FuelUsedSinceReset
             | Self::FuelUsedAllTime
-            | Self::FuelRemaining => "l",
+            | Self::FuelRemaining
+            | Self::FuelUsedSavedTrips => "l",
             Self::FuelPrice => "/l",
-            Self::TripFuelCost => "",
+            Self::TripFuelCost | Self::FuelCostSavedTrips | Self::FuelCostFuelLog => "",
             Self::FuelCostPerKmInstant | Self::TripFuelCostPerKm => "/km",
             _ => "km/l",
         }
@@ -792,10 +809,9 @@ impl BuiltInDerived {
     /// Whether this value comes from Garage records or car settings and must
     /// therefore be withheld from the AI server.
     ///
-    /// The built-in derived values stay withheld, as direct live reads already
-    /// marked them.
+    /// The values from #597 stay withheld, as they were there. Garage saved-trip
+    /// and fuel-log totals are Garage records, so they are withheld too.
     pub const fn from_garage(self) -> bool {
-        let _ = self;
         true
     }
 
@@ -822,6 +838,16 @@ impl BuiltInDerived {
             unit: self.unit().to_string(),
             key: self.key(),
             ..CustomPid::default()
+        }
+    }
+
+    pub fn live_value(self, value: f64) -> caruspex_protocols::LiveValue {
+        caruspex_protocols::LiveValue {
+            key: self.key(),
+            name: self.name().to_string(),
+            unit: self.unit().to_string(),
+            value,
+            ..caruspex_protocols::LiveValue::default()
         }
     }
 }

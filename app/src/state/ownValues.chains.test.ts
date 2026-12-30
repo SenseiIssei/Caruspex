@@ -51,7 +51,8 @@ describe("override chains state", () => {
   });
 });
 
-import { derivedRows, FUEL_ECONOMY_TIME_WINDOW_KEY, kmPerLToLitresPer100Km } from "./derivedValues";
+import { FUEL_ECONOMY_TIME_WINDOW_KEY, kmPerLToLitresPer100Km } from "./derivedValues";
+import { derivedRows } from "./derivedCatalog";
 
 describe("FuelEconomyTimeWindow helper for TripPage", () => {
   it("matches the built-in derived key and converts km/l to l/100 km", () => {

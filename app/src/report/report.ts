@@ -3,13 +3,14 @@
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
 import { carValue } from "../state/carAccess";
+import { savedTripTotals } from "../state/garageTotals";
 import { faultCode, faultDetails } from "../lib/faultDetails";
 import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
 import { gradeOf } from "../lib/rating";
 import { consumptionText, distance, money, quantity } from "../lib/units";
-import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
+import { odometerJumps, parseIso, serviceStatus } from "../state/garage";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import {
   DEFECTS_LICENCE,
@@ -368,27 +369,20 @@ export function garageHtml(car: GarageCar): string {
   }
 
   if (carValue("Trips", car).length > 0) {
-    let driven = 0;
-    let fuel = 0;
-    let cost = 0;
-    for (const trip of carValue("Trips", car)) {
-      driven += trip.distanceKm;
-      fuel += trip.fuelLitres;
-      cost += trip.cost;
-    }
+    const totals = savedTripTotals(car);
     const summary = tr(
       "%1 Fahrten, %2, im Schnitt %3, %4",
       carValue("Trips", car).length,
-      distance(driven),
-      consumptionText(driven > 1 ? (fuel / driven) * 100 : 0, "-"),
-      money(cost),
+      distance(totals.distanceKm),
+      consumptionText(totals.economyKmPerL !== undefined ? 100 / totals.economyKmPerL : 0, "-"),
+      money(totals.cost),
     );
     h += `<h2>${esc(tr("Fahrten"))}</h2><p>${esc(summary)}</p>`;
   }
   if (carValue("FuelLog", car).length > 0) {
-    const logged = fuelLogConsumption(car);
+    const logged = carValue("FuelLogConsumption", car);
     const summary =
-      logged > 0
+      logged !== undefined && logged > 0
         ? tr("%1 Tankfüllungen, Verbrauch %2", carValue("FuelLog", car).length, consumptionText(logged))
         : tr("%1 Tankfüllungen", carValue("FuelLog", car).length);
     h += `<h2>${esc(tr("Tankbuch"))}</h2><p>${esc(summary)}</p>`;

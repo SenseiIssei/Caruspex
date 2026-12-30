@@ -60,6 +60,9 @@ pub struct OwnValues {
     /// typed trip price; none when neither is set.
     #[serde(default)]
     pub fuel_price_per_litre: Option<f64>,
+    /// Built-in derived values calculated from Garage records (saved trips, fuel log).
+    #[serde(default)]
+    pub derived_values: BTreeMap<String, f64>,
 }
 
 fn yes() -> bool {
@@ -82,6 +85,7 @@ impl Default for OwnValues {
             collect_fuel_data: false,
             integrator_on: true,
             fuel_price_per_litre: None,
+            derived_values: BTreeMap::new(),
         }
     }
 }
@@ -113,6 +117,18 @@ fn read_car_data<'de, D: serde::Deserializer<'de>>(
 impl OwnValues {
     /// The settings equations and tiles read, only for a car in the garage:
     /// without one, nothing is known about the car's settings.
+    fn garage_derived_values(&self) -> BTreeMap<i32, f64> {
+        let mut values = BTreeMap::new();
+        for (name, &value) in &self.derived_values {
+            if value.is_finite()
+                && let Some(derived) = BuiltInDerived::from_name(name)
+            {
+                values.insert(derived.key(), value);
+            }
+        }
+        values
+    }
+
     fn car_settings(&self) -> caruspex_record::CarSettings {
         if self.car.is_empty() {
             return caruspex_record::CarSettings::default();
@@ -523,6 +539,7 @@ impl Worker {
             self.lookup_tables = caruspex_record::LookupTables::from_raw(own.lookup_tables.clone());
         }
         self.car_settings = own.car_settings();
+        self.garage_derived_values = own.garage_derived_values();
         let was = std::mem::replace(&mut self.own, own);
         // The mixed-tank price of the connected car (PR #578), also while the
         // trip page is closed. A changed price during a trip counts from now.
@@ -824,7 +841,6 @@ impl Worker {
             return round;
         };
         // Built-in calculated values can be read by formulas as val{Name}.
-        // A user value with the same name keeps precedence.
         // User own values keep precedence through key ordering in references.rs.
         pool.extend(caruspex_record::BuiltInDerived::all_pids());
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());

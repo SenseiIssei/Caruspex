@@ -513,6 +513,13 @@ impl Worker {
                     .or_else(|| ig.economy_recent(tank));
                 compute_distance_to_empty(rem, econ)
             }
+            BuiltInDerived::DistanceSavedTrips
+            | BuiltInDerived::FuelUsedSavedTrips
+            | BuiltInDerived::FuelCostSavedTrips
+            | BuiltInDerived::FuelEconomySavedTrips
+            | BuiltInDerived::FuelCostFuelLog => {
+                self.garage_derived_values.get(&derived.key()).copied()
+            }
         }
     }
 

@@ -293,7 +293,7 @@ export interface Commands {
   // hold over time goes on at the next measurement of this car (its id in the
   // garage, empty for one that is not in it).
   set_own_values: Cmd<
-    { values: { off: number[]; standIns: { pid: number; key: number; pack?: string; header?: string; request?: string; name?: string; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][]>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; carData?: Record<string, number | string> } },
+    { values: { off: number[]; standIns: { pid: number; key: number; pack?: string; header?: string; request?: string; name?: string; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][]>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; carData?: Record<string, number | string>; derivedValues?: Record<string, number> } },
     void
   >;
   detect_fuel_source: Cmd<{ carId: string; brand: string; model: string; year: number; yearFrom: number; yearTo: number; family: boolean }, void>;
