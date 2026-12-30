@@ -150,10 +150,12 @@ impl Statistics {
         let from_air = || computer.fuel_rate_from_maf(1.0) / self.computer.fuel_rate_from_maf(1.0);
         before.fuel_litres *= match before.source {
             FuelSource::MassAirFlow => from_air(),
-            FuelSource::SpeedDensity => {
+            FuelSource::SpeedDensity
+                if config.displacement_litres > 0.0 && self.config.displacement_litres > 0.0 =>
+            {
                 from_air() * config.displacement_litres / self.config.displacement_litres
             }
-            FuelSource::FuelRate | FuelSource::None => 1.0,
+            _ => 1.0,
         };
         self.before = before;
         self.computer = computer;
