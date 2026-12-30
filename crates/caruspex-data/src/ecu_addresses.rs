@@ -1083,7 +1083,10 @@ mod tests {
                 "{request:X}"
             );
         }
-        assert_eq!(scanned("OPEL", 0x590), (0x58F, "Charger".to_string()));
+        assert_eq!(
+            scanned("OPEL", 0x590),
+            (0x58F, "Charger (Mokka-e)".to_string())
+        );
         assert_eq!(scanned("PSA", 0x74A), (0x64A, "Front camera".to_string()));
         assert!(scanned("PSA", 0x18DA_10F1).1.starts_with("Engine control"));
         assert!(
