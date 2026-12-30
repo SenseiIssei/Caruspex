@@ -116,7 +116,7 @@ mod tests {
             Job::ReadDetails,
             Job::CheckValues,
             Job::ReadFaults,
-            Job::ScanUds(String::new()),
+            Job::ScanUds("".into()),
         ] {
             worker.handle(job);
         }

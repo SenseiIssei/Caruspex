@@ -7,10 +7,8 @@ import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../components/ui";
 import { translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
-import { kklOnlyReads } from "../lib/platform";
-import { onlyReadsNote } from "../state/kLine";
 import { noteCable } from "../state/problem";
-import { KklMessage, KklState, PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
+import { KklMessage, KklState, PortChoice, noWay, readsOnly, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::KklToolsPage");
 
@@ -94,7 +92,7 @@ export default function KklToolsPage() {
   // The unit is fixed while connected; the driver holds the same list.
   const outputTest = ecus.find((e) => e.address === ecu)?.outputTest !== false;
 
-  const onlyReads = kklOnlyReads && ports.port !== TP20_DEVICE;
+  const onlyReads = readsOnly(ports.port);
 
   const connectOrClose = () => {
     if (connected) {
@@ -125,7 +123,7 @@ export default function KklToolsPage() {
               disabled={connected}
             />
           </label>
-          <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
+          <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} disabled={connected} />
           <Button icon="refresh" onClick={() => void ports.refresh()}>
             {tr("Suchen")}
           </Button>
@@ -164,14 +162,14 @@ export default function KklToolsPage() {
           )}
         </div>
         <div className="kkl-row">
-          <Button icon="play" disabled={!connected || !outputTest || onlyReads} onClick={() => void nextActuator()}>
+          <Button icon="play" disabled={!connected || !outputTest || onlyReads !== ""} onClick={() => void nextActuator()}>
             {tr("Nächstes Stellglied")}
           </Button>
           <span className="ws-big accent grow fade-in" key={actuator}>
             <Value text={actuator} />
           </span>
         </div>
-        {onlyReads ? <div className="hint wrap">{onlyReadsNote()}</div> : null}
+        {onlyReads ? <div className="hint wrap">{onlyReads}</div> : null}
         {outputTest ? null : <div className="hint wrap">{tr("Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09). Er schaltet echte Bauteile und ist darum bei allen anderen Steuergeräten gesperrt.")}</div>}
         {actuatorLog.length > 0 ? (
           <div className="ws-log" ref={logRef} style={{ maxHeight: 220 }}>

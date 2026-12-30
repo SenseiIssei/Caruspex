@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Renault und Dacia: alle üblichen Adressen (langsamer, findet mehr)",
+  "en": "Renault and Dacia: all usual addresses (slower, finds more)",
+  "tr": {
+   "es": "Renault y Dacia: todas las direcciones habituales (más lento, encuentra más)",
+   "fr": "Renault et Dacia : toutes les adresses habituelles (plus lent, trouve plus)",
+   "pt": "Renault e Dacia: todos os endereços habituais (mais lento, encontra mais)",
+   "it": "Renault e Dacia: tutti gli indirizzi abituali (più lento, trova di più)",
+   "nl": "Renault en Dacia: alle gebruikelijke adressen (langzamer, vindt meer)",
+   "pl": "Renault i Dacia: wszystkie typowe adresy (wolniej, znajduje więcej)",
+   "cs": "Renault a Dacia: všechny obvyklé adresy (pomaleji, najde více)",
+   "ru": "Renault и Dacia: все обычные адреса (медленнее, находит больше)",
+   "uk": "Renault і Dacia: усі звичні адреси (повільніше, знаходить більше)",
+   "tr": "Renault ve Dacia: tüm olağan adresler (daha yavaş, daha fazlasını bulur)",
+   "ar": "Renault وDacia: كل العناوين المعتادة (أبطأ، يجد المزيد)",
+   "zh": "雷诺和达契亚：全部常用地址（较慢，能找到更多控制单元）",
+   "ja": "Renault と Dacia: 通常のアドレスすべて (時間がかかりますが、より多く見つかります)",
+   "ko": "Renault와 Dacia: 일반적인 주소 모두(더 느리지만 더 많이 찾음)",
+   "hi": "Renault और Dacia: सभी सामान्य एड्रेस (धीमा, ज़्यादा ढूँढता है)",
+   "id": "Renault dan Dacia: semua alamat umum (lebih lambat, menemukan lebih banyak)",
+   "he": "Renault ו-Dacia: כל הכתובות הרגילות (איטי יותר, מוצא יותר)"
+  }
+ }
+]

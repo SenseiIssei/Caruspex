@@ -55,9 +55,9 @@ export function useXrayUnits({
     setAsking(next.asking);
     pendingPacket.current = next.asking.key;
   };
-  useBackendEvent("uds_scan_progress", ({ name, index, total, request, kind }) => {
-    const key = unitKey({ request, bus: scanBus.current });
-    nextAsk.current = { scanning: { index, total, name }, asking: { key, kind, name, source: "uds", bus: scanBus.current } };
+  useBackendEvent("uds_scan_progress", ({ name, index, total, request, kind, bus = scanBus.current }) => {
+    const key = unitKey({ request, bus });
+    nextAsk.current = { scanning: { index, total, name }, asking: { key, kind, name, source: "uds", bus } };
     askTimer.current ??= window.setTimeout(flushAsk, 150);
   });
   useBackendEvent("uds_scan_finished", () => {

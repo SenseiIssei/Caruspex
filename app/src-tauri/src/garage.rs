@@ -110,6 +110,9 @@ pub(crate) struct GarageScanUnit {
     pub texts: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub old: Vec<String>,
+    /// The rate it talks at on the K-line, 0 elsewhere.
+    #[serde(skip_serializing_if = "crate::rows::is_zero")]
+    pub baud: u32,
 }
 
 /// A finished scan of all control units; a car keeps the last ones.

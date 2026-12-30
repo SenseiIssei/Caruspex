@@ -1,0 +1,7 @@
+{
+ "c-ford30-1": "BECMB / EPM",
+ "c-ford30-2": "DACMC",
+ "c-ford30-3": "RFR",
+ "c-ford30-4": "Druhá sběrnice CAN (piny 3 a 11)",
+ "c-ford30-5": "Adaptér neumí nastavit rychlost této sběrnice CAN."
+}

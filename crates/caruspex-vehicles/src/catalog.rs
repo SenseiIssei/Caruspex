@@ -1149,6 +1149,36 @@ fn search_folded(folded: &[u8], limit: usize) -> Vec<&'static VehicleGeneration>
     out
 }
 
+/// The other name of the car that the query asks for, "" when it asks for the
+/// name the catalog shows: "tourneo" finds the Ford Transit, so the list has to
+/// say why.
+pub fn asked_name(g: &VehicleGeneration, query: &str) -> &'static str {
+    let folded = fold(&with_latin_brands(query));
+    let own = fold(&format!("{} {} {}", g.brand, g.model, g.generation));
+    let own = words(&own);
+    let asked: Vec<String> = words(&folded)
+        .into_iter()
+        .filter(|w| !own.contains(w) && !is_digits(w))
+        .collect();
+    let mut best = ("", 0);
+    for name in g.aliases.split('|') {
+        let folded = fold(name);
+        let name_words = words(&folded);
+        let hits = asked
+            .iter()
+            .filter(|w| {
+                name_words
+                    .iter()
+                    .any(|n| n == *w || (w.len() >= 3 && n.starts_with(w.as_str())))
+            })
+            .count();
+        if hits > best.1 {
+            best = (name, hits);
+        }
+    }
+    best.0
+}
+
 /// Searches the catalog; the same as [`search`].
 pub fn search_catalog(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
     search(query, limit)

@@ -178,7 +178,7 @@ se han probado hasta ahora con dispositivos simulados, no con hardware real.
 - Con un ELM327 normal, Caruspex pregunta a cada unidad de control una por una: motor, caja de cambios, ABS, airbag, cuadro de instrumentos, climatización y más, en la mayoría de los coches desde 2008 aproximadamente.
 - Memoria de averías por unidad con el tipo de fallo (cortocircuito, circuito abierto, no plausible ...), número de pieza, versión de software y de hardware.
 - Listas de direcciones para VAG, BMW y Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault y PSA; para todo lo demás, un barrido por las direcciones habituales.
-- BMW y Mini desde la serie F con el direccionamiento extendido propio de BMW sobre 6F1, además de un barrido por las 128 direcciones de diagnóstico; códigos de avería en el formato de BMW tal como los muestra ISTA (p. ej. 480A10).
+- BMW y Mini desde la serie F con el direccionamiento extendido propio de BMW sobre 6F1, además de un barrido por las 160 direcciones de diagnóstico; códigos de avería en el formato de BMW tal como los muestra ISTA (p. ej. 480A10).
 - Borrado por unidad, con una advertencia.
 
 ![Todas las unidades de control](docs/screenshot-ecus.png)

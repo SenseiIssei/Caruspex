@@ -32,6 +32,8 @@ PATTERNS = [
     re.compile(r"\bt\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,?\s*\)", re.S),
     # Fault code records of the generated tables: r("P0301", "German", "English", ...).
     re.compile(r"\br\(\s*\"[PCBU][0-3][0-9A-F]{3}\"\s*,\s*" + STR + r"\s*,\s*" + STR + r"\s*,", re.S),
+    # Fault numbers of VAG: e(955, "German", "English").
+    re.compile(r"\be\(\s*\d+\s*,\s*" + STR + r"\s*,\s*" + STR + r"\s*,?\s*\)", re.S),
     # Small local helpers that take the German and the English text.
     re.compile(r"\b(?:bi|tr|text|txt|both|de_en|bilingual|fail)\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,?\s*\)", re.S),
     # format("German {}", "English {}", &[...]): the values follow the two texts.

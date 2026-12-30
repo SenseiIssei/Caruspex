@@ -1,0 +1,79 @@
+# Names people search for that are not models of the catalog: the sporty and
+# other versions of a generation, such as RS 6 for the Audi A6. The car keeps
+# its model, because the VIN says "A6" as well. tools/gen_vehicles.py adds them
+# to the search words of the generation; the tools that match cars by name
+# (sizes, value packs) do not see them, their figures are of the usual version.
+# source: trade name in the open data of the Dutch vehicle register (RDW,
+# CC0 1.0) with the type of the approval and the years of first registration,
+# counts read on 2026-12-30. A version the register does not show is missing here.
+brand,model,generation,names,source
+Audi,80,B4,S2|RS2,"S2 B4 1993, RS2 8C 1994"
+Audi,100,C4,S4,100 Avant S4 C4 1993
+Audi,A1,8X,S1,8X 2014-2018
+Audi,A3,8L,S3,8L 2001-2002
+Audi,A3,8P,S3|RS 3,8P 2011-2013
+Audi,A3,8V,S3|RS 3,8V 2013-2020
+Audi,A3,8Y,S3|RS 3,GY 2020-2026
+Audi,A4,B5,S4|RS 4,B5 1997-2001
+Audi,A4,B6,S4,8E 2002-2003
+Audi,A4,B7,S4|RS 4,8E 2005-2008
+Audi,A4,B8,S4|RS 4|Avant,B8 2008-2015
+Audi,A4,B9,S4|RS 4|Avant,B8 2016-2025
+Audi,A5,B8,S5|RS 5,8T and B8 2008-2015
+Audi,A5,F5,S5|RS 5,B8 2017-2024
+Audi,A5,B10,S5|RS 5,F2 2024-2026
+Audi,A6,C4,S6,"A6 with S6, no type, 1995-1996"
+Audi,A6,C5,S6|RS 6,4B 1999-2004
+Audi,A6,C6,S6|RS 6,4F 2004-2010
+Audi,A6,C7,S6|RS 6|Avant,4G 2011-2019
+Audi,A6,C8,S6|RS 6|Avant,F2 2018-2025
+Audi,A6 e-tron,C9,S6 e-tron,GH 2024-2026
+Audi,A7,4G,S7|RS 7,4G 2012-2017
+Audi,A7,4K,S7|RS 7,F2 2019-2025
+Audi,A8,D2,S8,D2 1998-1999
+Audi,A8,D3,S8,4E 2006-2007
+Audi,A8,D4,S8,4H 2012-2018
+Audi,A8,D5,S8,F8 2020-2025
+Audi,TT,8J,TTS|TT RS,8J 2008-2014
+Audi,TT,FV,TTS|TT RS,8J 2015-2024
+Audi,Q2,GA,SQ2,GA 2019-2024
+Audi,Q3,8U,RS Q3,8U 2013-2017
+Audi,Q3,F3,RS Q3,F3 2019-2024
+Audi,Q5,8R,SQ5,8R 2013-2017
+Audi,Q5,FY,SQ5,FY 2017-2024
+Audi,Q7,4M,SQ7,4L 2016-2026
+Audi,Q8,4M,SQ8|RS Q8,4L 2019-2025
+Audi,e-tron,GE,SQ8 e-tron,GE 2023-2025
+Audi,Q6 e-tron,GF,SQ6 e-tron,GF 2024-2026
+Audi,e-tron GT,F8,S e-tron GT|RS e-tron GT,FW 2021-2026
+Volkswagen,Golf,I,GTI|GTD,"17 1977-1983, GTD 1981"
+Volkswagen,Golf,II,GTI|GTD,19E 1983-1991
+Volkswagen,Golf,III,GTI,1HX0 1995-1996
+Volkswagen,Golf,IV,GTI|R32,"1J 1998-2002, R32 1J 2003"
+Volkswagen,Golf,V,GTI|R32,"1K 2005-2008, R32 1K 2007"
+Volkswagen,Golf,VI,GTI|Golf R,"5K 2012-2013, R 1K 2010 and 5K 2012"
+Volkswagen,Golf,VII,GTI|GTD|Golf R,"AU 2013-2019, GTD 2013 and 2015, R AU 2016"
+Volkswagen,Golf,VIII,GTI|GTE,"GTI (Golf 8) 2021, GTE CD 2020-2024"
+Volkswagen,Polo,V,GTI,6R 2010-2015
+Volkswagen,Polo,VI,GTI,AW 2019
+Volkswagen,up!,I,GTI,up GTI 2019
+Volkswagen,Scirocco,I,GTI,531331 1976-1980
+Volkswagen,Scirocco,II,GTI|GTX,"GTI 81 kW 1981-1982, GTX K6 1986-1989"
+Volkswagen,New Beetle Cabriolet,I,Beetle Convertible,"New Beetle, body cabriolet, 1Y 2003-2011"
+Volkswagen,Beetle,II,Beetle Cabrio|Beetle Cabriolet|Beetle Convertible,"16, body cabriolet, 2012-2019"
+Volkswagen,ID.3,I,GTX,E1 2024-2026
+Volkswagen,ID.4,I,GTX,E2 2021-2026
+Volkswagen,ID.5,I,GTX,E2 2022-2025
+Volkswagen,ID.7,I,GTX,ED 2024-2026
+Volkswagen,ID. Buzz,I,GTX,EB 2024-2026
+SEAT,Ibiza,II,Ibiza Cupra,Ibiza Cupra R 2001-2002
+SEAT,Ibiza,IV,Ibiza Cupra|FR,"6J 2009-2014, FR 6J 2016"
+SEAT,Leon,I,Leon Cupra,1M 2003
+SEAT,Leon,II,Leon Cupra|FR,"1P 2007-2009, FR 1P 2006-2008"
+SEAT,Leon,III,Leon Cupra|FR,"5F 2014-2017, FR 5F 2013"
+SEAT,Arona,I,FR,Arona FR 2023
+Škoda,Octavia,III,RS,5E 2013
+Škoda,Octavia,IV,RS|Scout,"NX 2020-2026, Scout NX 2021-2022"
+Škoda,Fabia,II,RS,Fabia RS 2011-2012
+Škoda,Enyaq,I,RS,NY 2022-2026
+Škoda,Elroq,I,RS,NY 2025-2026

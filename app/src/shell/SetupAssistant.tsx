@@ -305,7 +305,7 @@ function SetupDialog() {
                       <li key={g.id}>
                         <button type="button" onClick={() => pick(g)}>
                           <span>{g.displayName}</span>
-                          <span className="faint">({g.yearsText})</span>
+                          <span className="faint">{g.askedName}</span>
                         </button>
                       </li>
                     ))}

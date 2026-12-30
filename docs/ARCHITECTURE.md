@@ -83,7 +83,7 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 | Data | Edited in | Generator | Generated into |
 |---|---|---|---|
 | Fault codes, causes, checks | `tools/dtc/*.py` | `tools/gen_dtc.py` | `crates/caruspex-data/src/generated/` |
-| Vehicle catalog, OBD socket spots | `data/vehicles/*.csv`, `data/obd_sockets.csv` | `tools/gen_vehicles.py` | `crates/caruspex-vehicles/src/generated/` |
+| Vehicle catalog, OBD socket spots | `data/vehicles/*.csv`, `data/obd_sockets.csv`, `data/search_names.csv` | `tools/gen_vehicles.py` | `crates/caruspex-vehicles/src/generated/` |
 | Control unit addresses | `data/ecus/*.csv`, `data/ecu_one_model.csv` (units known from one model only) | `tools/gen_ecus.py` | `crates/caruspex-data/src/generated/` |
 | PID packs | `data/pids/*.csv`, `data/obdb/`, `data/opendbc/` | `tools/gen_pids.py` | `crates/caruspex-record/src/generated/` |
 | Engine codes (Wikipedia, CC BY-SA) | `data/engines/` | `tools/gen_engines.py` | `crates/caruspex-vehicles/src/generated/` |

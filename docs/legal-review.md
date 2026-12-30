@@ -169,7 +169,7 @@ macOS, Android). This is a technical review against the licence texts and source
    **Manufacturer codes from NHTSA bulletins (2026-11-21).** 424 manufacturer codes in 12 families, in
    `tools/dtc/brand_codes.csv` (loader and source statement in `tools/dtc/brand_ext.py`, written into the head
    of `dtc_brands.rs`). Source: the manufacturer communications (technical service bulletins) that NHTSA
-   publishes as a data set, https://static.nhtsa.gov/odi/ffdd/tsbs/ (TSBS_RECEIVED_1995-1999 to
+   publishes as a data set, https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS_RECEIVED_2025-2026.zip (TSBS_RECEIVED_1995-1999 to
    TSBS_RECEIVED_2020-2024, retrieved 2026-11-21; data.gov labels the data set as public domain, US government
    data). From the summary of a bulletin only the fact is taken: which code it names and which part and fault
    the code stands for. The texts are composed from Caruspex's own phrases (293 new parts and 6 fault types,
@@ -409,6 +409,8 @@ macOS, Android). This is a technical review against the licence texts and source
     profiles CC BY 4.0, credit "The canair contributors", named in `data/ecus/hyundai.csv`), dtc-utils and
     kona-ev-dbc (MIT), Rosenberger and others, World Electr. Veh. J. 2025, 16, 296 (CC BY 4.0, named in
     `data/ecus/porsche.csv`), and two unit addresses GM names in its public OBD documents, taken as facts only.
+    Added 2026-12-30 for Ford: nepeat (github.com/nepeat/nepeat, MIT, commit in `data/ecus/ford.csv`): addresses and
+    names of the units of one Fusion Energi, and the fact that the second pair of the socket is a network of its own.
 18. **Recalls per model generation (2026-12-23).** `data/recalls` rests on two official sources. RDW, the Dutch vehicle
     authority: five data sets, all named as CC0 1.0 on data.overheid.nl. NHTSA: the flat files of all recalls; the
     same data is published as "Recalls Data" on data.transportation.gov with the licence "Public Domain U.S.

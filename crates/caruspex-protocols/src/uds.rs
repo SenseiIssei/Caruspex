@@ -26,7 +26,8 @@ use caruspex_link::{
     Elm327, ElmStatus, HeaderFormat, IsoTpRequest, decode_messages, split_messages,
 };
 
-use crate::kwp2000::session_not_opened;
+use crate::bmw_kline::{identification_text, kwp_faults};
+use crate::kwp2000::{list_is_whole, session_not_opened};
 use crate::obd2::Obd2;
 
 /// How long an ECU may keep answering 7F xx 78 ("still working") before we
@@ -34,6 +35,12 @@ use crate::obd2::Obd2;
 /// big fault memory can need a few of them.
 const PENDING_LIMIT_MS: u64 = 10000;
 const MAX_ROUNDS: usize = 25;
+/// The longest the adapter can wait for the next frame: 255 steps of 4 ms.
+const LONGEST_WAIT: &str = "ATSTFF";
+/// What a request may take then: two such waits, and some to spare.
+const PATIENT_TIMEOUT_MS: u64 = 3000;
+/// The answer time of the adapter that `Elm327::connect` sets.
+const USUAL_WAIT: &str = "ATST64";
 
 // Timeouts on the PC side. The adapter itself gives up after its own ATST
 // timer and prints "NO DATA", which normally comes much earlier.
@@ -46,6 +53,8 @@ pub const DEFAULT_UDS_TIMEOUT_MS: u64 = 2000;
 /// Every status bit but "not tested since the last clear" (10) and "not
 /// tested in this cycle" (40), ISO 14229.
 const TESTED_ONLY: u8 = 0xAF;
+/// Only the stored faults, the one status bit every unit knows.
+const CONFIRMED_ONLY: u8 = 0x08;
 
 /// One fault from service 19: the two-byte SAE code plus the failure type
 /// byte (what kind of fault) and the status byte (how current it is).
@@ -215,6 +224,16 @@ pub fn units_heard(elm: &mut Elm327) -> Vec<EcuDefinition> {
     ids.iter()
         .filter_map(|id| wide_unit(u32::from_str_radix(id, 16).ok()?))
         .collect()
+}
+
+fn unreadable(error: &str) -> String {
+    format!(
+        "{}{error}",
+        l(
+            "Fehlerspeicher nicht lesbar. ",
+            "Fault memory not readable. "
+        )
+    )
 }
 
 fn link_gone() -> String {
@@ -536,13 +555,15 @@ fn opens_other_session(bytes: &[u8]) -> bool {
 /// One request with all its rounds (7F xx 78 / 21 asks again). `extended`
 /// holds the target and tester bytes of extended addressing, None for normal
 /// addressing. With `only_from` (the id as the adapter prints it) the
-/// answers of other control units do not count.
+/// answers of other control units do not count. `patient` comes back true when
+/// the adapter was told to wait longer.
 fn exchange(
     elm: &mut Elm327,
     bytes: &[u8],
     timeout_ms: u64,
     extended: Option<(u8, u8)>,
     only_from: Option<&str>,
+    patient: &mut bool,
 ) -> Exchange {
     let mut ex = Exchange::default();
     if never_sent(bytes) {
@@ -578,6 +599,8 @@ fn exchange(
 
     let start = now_ms();
     let mut asked_again = false;
+    let mut waits = 0;
+    let mut timeout_ms = timeout_ms;
     for _ in 0..MAX_ROUNDS {
         let raw = elm.send(&command, timeout_ms);
         if raw.status == ElmStatus::AdapterError {
@@ -652,6 +675,16 @@ fn exchange(
                 ex.error = still_busy();
                 return ex;
             }
+            // A unit that begins anew with every request is never done when it
+            // is asked faster than it works: from the second time on the
+            // adapter listens as long as it can.
+            waits += usize::from(pending);
+            if waits == 2 {
+                *patient = true;
+                at_ok(elm, "ATAT0");
+                at_ok(elm, LONGEST_WAIT);
+                timeout_ms = timeout_ms.max(PATIENT_TIMEOUT_MS);
+            }
             sleep_ms(if busy && !pending { 100 } else { 20 });
             continue;
         }
@@ -695,6 +728,19 @@ fn gm_part_number(bytes: &[u8]) -> String {
     }
 }
 
+/// The software numbers of a Toyota unit: 16 characters each, filled up with
+/// zeros, and with several of them their count in front.
+fn toyota_numbers(bytes: &[u8]) -> String {
+    let numbers = match bytes {
+        [count, rest @ ..] if rest.len() == 16 * usize::from(*count) => rest,
+        _ => bytes,
+    };
+    let numbers: Vec<String> = (numbers.chunks(16).map(clean_ascii))
+        .filter(|n| !n.is_empty())
+        .collect();
+    numbers.join(", ")
+}
+
 fn status_bits(dtc: &mut UdsDtc, status: u8) {
     dtc.status = status;
     dtc.test_failed = (status & 0x01) != 0;
@@ -717,6 +763,31 @@ pub fn decode_uds_dtc(b1: u8, b2: u8, b3: u8, status: u8) -> UdsDtc {
     status_bits(&mut dtc, status);
     dtc.text = lookup_dtc(&dtc.code, "").text;
     dtc
+}
+
+/// The faults of a KWP2000 answer to 18 00 FF 00: 58, count, then per fault
+/// two bytes of code like in OBD and a status. Its bits 6 and 5 are the
+/// storage state of ISO 14230-3: 20 stored, 60 stored and there now, 40 seen
+/// but not stored yet.
+fn kwp_two_byte_faults(reply: &[u8]) -> Vec<UdsDtc> {
+    let count = reply.get(1).copied().unwrap_or(0);
+    let entries = reply.get(2..).unwrap_or_default().as_chunks::<3>().0;
+    let mut out = Vec::new();
+    for &[high, low, status] in entries.iter().take(usize::from(count)) {
+        if high == 0 && low == 0 {
+            continue;
+        }
+        let code = decode_dtc(i32::from(high), i32::from(low));
+        out.push(UdsDtc {
+            text: lookup_dtc(&code, "").text,
+            code,
+            test_failed: status & 0x60 == 0x60,
+            confirmed: status & 0x20 != 0,
+            pending: status & 0x60 == 0x40,
+            ..UdsDtc::default()
+        });
+    }
+    out
 }
 
 /// BMW stores its own codes in the three bytes, shown as six hex digits the
@@ -780,6 +851,10 @@ pub struct Uds<'a> {
     open: bool,
     /// The code of the last refusal, `None` after any other answer.
     refused: Option<u8>,
+    /// The answer time the adapter goes back to after a longer one.
+    wait: &'static str,
+    /// The last [`Uds::read_dtcs`] only got the stored faults.
+    stored_only: bool,
 }
 
 /// The unit that a request to the OBD broadcast address is meant for, by its
@@ -828,6 +903,8 @@ impl<'a> Uds<'a> {
             headers_added: false,
             open: false,
             refused: None,
+            wait: USUAL_WAIT,
+            stored_only: false,
         }
     }
 
@@ -1103,13 +1180,20 @@ impl<'a> Uds<'a> {
     }
 
     fn exchange(&mut self, bytes: &[u8], timeout_ms: u64) -> Exchange {
+        let mut patient = false;
         let ex = exchange(
             self.elm,
             bytes,
             timeout_ms,
             self.extended,
             self.only_from.as_deref(),
+            &mut patient,
         );
+        if patient {
+            at_ok(self.elm, self.wait);
+            let level = self.elm.adaptive_timing_level().max(1);
+            at_ok(self.elm, &format!("ATAT{level}"));
+        }
         self.refused = ex.nrc;
         ex
     }
@@ -1123,6 +1207,111 @@ impl<'a> Uds<'a> {
         let list = crate::gmlan::read_fault_list(self.elm, unit);
         at_ok(self.elm, SCAN_WAIT);
         Some(list)
+    }
+
+    /// Whether the selected unit is one of BMW's, by its addressing.
+    fn is_bmw_unit(&self) -> bool {
+        self.extended
+            .is_some_and(|(_, tester)| tester == BMW_TESTER)
+    }
+
+    /// The faults of a BMW unit that refused 19 02, over the KWP2000 service
+    /// 18: the cars before UDS carry the same requests on CAN as on the
+    /// K-line ([`crate::bmw_kline`]). It only reads. `None` for every other
+    /// unit, and when it does not know this service either.
+    fn bmw_older_faults(&mut self) -> Option<Result<Vec<UdsDtc>, String>> {
+        if !self.is_bmw_unit() || self.refused.is_none() {
+            return None;
+        }
+        let ex = self.exchange(&[0x18, 0x02, 0xFF, 0xFF], DEFAULT_UDS_TIMEOUT_MS);
+        if ex.lost {
+            return Some(Err(ex.error));
+        }
+        if !ex.positive {
+            return None;
+        }
+        let mut reply = vec![0x58];
+        reply.extend(&ex.data);
+        let faults = kwp_faults(&reply);
+        if ex.cut || !list_is_whole(&reply) {
+            return Some(Err(cut_list_error(faults.iter().map(|f| f.code.as_str()))));
+        }
+        Some(Ok(faults
+            .into_iter()
+            .map(|f| UdsDtc {
+                test_failed: f.present == Some(true),
+                confirmed: true,
+                code: f.code,
+                text: f.text,
+                ..UdsDtc::default()
+            })
+            .collect()))
+    }
+
+    /// What such a unit says about itself (1A 80), right after it refused the
+    /// last question of [`Uds::read_info`]. `None` when it knows service 22,
+    /// or not 1A either.
+    fn bmw_older_info(&mut self) -> Option<UdsEcuInfo> {
+        if !self.is_bmw_unit() || !matches!(self.refused, Some(0x10 | 0x11)) {
+            return None;
+        }
+        let reply = self.request(&[0x1A, 0x80], DEFAULT_UDS_TIMEOUT_MS).ok()?;
+        let data = reply.strip_prefix(&[0x80])?;
+        Some(UdsEcuInfo {
+            system_name: identification_text(data),
+            ..UdsEcuInfo::default()
+        })
+    }
+
+    /// The faults of a Hyundai, Kia or Genesis unit that does not know service
+    /// 19 (7F 19 11 or 7F 19 12), over service 18 of KWP2000. On a Kona
+    /// Electric these are the vehicle control, the drive motor and the charger;
+    /// they take 18 00 FF 00 and refuse 18 02 (github.com/aarontrank/carlink at
+    /// df3c185, MIT). It only reads. `None` for every other unit, and when it
+    /// does not know this service either.
+    fn hyundai_older_faults(
+        &mut self,
+        unit: &EcuDefinition,
+    ) -> Option<Result<Vec<UdsDtc>, String>> {
+        if unit.family != "HYUNDAI" || !matches!(self.refused, Some(0x11 | 0x12)) {
+            return None;
+        }
+        let ex = self.exchange(&[0x18, 0x00, 0xFF, 0x00], DEFAULT_UDS_TIMEOUT_MS);
+        if ex.lost {
+            return Some(Err(ex.error));
+        }
+        if !ex.positive {
+            return None;
+        }
+        let mut reply = vec![0x58];
+        reply.extend(&ex.data);
+        let faults = kwp_two_byte_faults(&reply);
+        if ex.cut || ex.data.is_empty() || !list_is_whole(&reply) {
+            return Some(Err(cut_list_error(faults.iter().map(|f| f.code.as_str()))));
+        }
+        Some(Ok(faults))
+    }
+
+    /// 19 02 for a unit that refuses FF as "out of range" or does not answer
+    /// it. Some take only the status bits they have (dtc-utils at 958e51c and
+    /// carlink at df3c185, both MIT, for Hyundai and Kia). The answer to 08
+    /// names those bits, and the second question holds no other. `None` when
+    /// the unit does not answer 08 either.
+    fn dtcs_by_known_bits(&mut self) -> Option<Exchange> {
+        let stored = self.exchange(&[0x19, 0x02, CONFIRMED_ONLY], DEFAULT_UDS_TIMEOUT_MS);
+        if !stored.positive || stored.data.first() != Some(&0x02) {
+            return None;
+        }
+        let bits = stored.data.get(1)? & TESTED_ONLY;
+        if bits & !CONFIRMED_ONLY == 0 {
+            return Some(stored);
+        }
+        let all = self.exchange(&[0x19, 0x02, bits | CONFIRMED_ONLY], DEFAULT_UDS_TIMEOUT_MS);
+        if all.positive && !all.cut {
+            return Some(all);
+        }
+        self.stored_only = true;
+        Some(stored)
     }
 
     /// Raw request/response for one service, handles 7F xx 78 (still busy).
@@ -1176,6 +1365,7 @@ impl<'a> Uds<'a> {
     /// 19 02 with the given status mask (0xFF: everything the ECU reports).
     /// `Err` also when a part of the list got lost twice.
     pub fn read_dtcs(&mut self, status_mask: u8) -> Result<Vec<UdsDtc>, String> {
+        self.stored_only = false;
         let mut ex = self.exchange(&[0x19, 0x02, status_mask], DEFAULT_UDS_TIMEOUT_MS);
         if status_mask == 0xFF && (ex.lost || ex.cut) {
             // Some units (Ford) then list hundreds of codes of which nothing
@@ -1184,6 +1374,14 @@ impl<'a> Uds<'a> {
             let short = self.exchange(&[0x19, 0x02, TESTED_ONLY], DEFAULT_UDS_TIMEOUT_MS);
             if short.positive && !short.cut {
                 ex = short;
+            }
+        }
+        let silent = !ex.answered && !ex.not_asked;
+        if status_mask == 0xFF && (ex.nrc == Some(0x31) || silent) {
+            let refused = self.refused;
+            match self.dtcs_by_known_bits() {
+                Some(list) => ex = list,
+                None => self.refused = refused,
             }
         }
         if !ex.positive {
@@ -1215,10 +1413,7 @@ impl<'a> Uds<'a> {
             if r[3] != 0 && r[3] & TESTED_ONLY == 0 {
                 continue;
             }
-            if self
-                .extended
-                .is_some_and(|(_, tester)| tester == BMW_TESTER)
-            {
+            if self.is_bmw_unit() {
                 out.push(decode_bmw_dtc(r[0], r[1], r[2], r[3]));
             } else {
                 out.push(decode_uds_dtc(r[0], r[1], r[2], r[3]));
@@ -1259,6 +1454,42 @@ impl<'a> Uds<'a> {
         info.system_name = self.did(0xF197);
         info.serial = self.did(0xF18C);
         info.vin = self.did(0xF190);
+        info
+    }
+
+    /// What a Hyundai, Kia or Genesis unit calls itself, in F100: the model, the
+    /// unit and its part number ("OS  MDPS C 1.00 1.03 56310/K4000"). opendbc
+    /// reads it on all their cars (values.py at 992f4c6, MIT). A unit without
+    /// service 22 is not asked again.
+    fn hyundai_name(&mut self, info: &mut UdsEcuInfo) {
+        if info.system_name.is_empty() && self.refused != Some(0x11) {
+            info.system_name = self.did(0xF100);
+        }
+    }
+
+    /// The identification of a Toyota unit. Its software numbers are under
+    /// 22 F181. The units of the older cars speak KWP2000, refuse service 22
+    /// and have them under 1A 88 01 (opendbc, toyota/values.py, MIT).
+    fn read_info_toyota(&mut self) -> UdsEcuInfo {
+        let ex = self.exchange(&[0x22, 0xF1, 0x81], SHORT_REQUEST_MS);
+        let mut software = String::new();
+        if let Some(numbers) = ex.data.strip_prefix(&[0xF1, 0x81]) {
+            software = toyota_numbers(numbers);
+        } else if ex.nrc.is_some()
+            && let Ok(data) = self.request(&[0x1A, 0x88, 0x01], SHORT_REQUEST_MS)
+            && let Some(numbers) = data.strip_prefix(&[0x88, 0x01])
+        {
+            software = toyota_numbers(numbers);
+        }
+        // A unit that does not know service 22 has none of the others either.
+        let mut info = if ex.nrc == Some(0x11) {
+            UdsEcuInfo::default()
+        } else {
+            self.read_info()
+        };
+        if info.software_version.is_empty() {
+            info.software_version = software;
+        }
         info
     }
 
@@ -1368,8 +1599,7 @@ const PARALLEL_WAIT_MS: u64 = 200;
 /// sends and hears both address widths side by side.
 fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
     if def.extended_address >= 0 {
-        // The answers of a batch begin with BMW's tester address.
-        if def.extended29 || def.extended_tester != BMW_TESTER {
+        if def.extended29 {
             return None;
         }
         return Some(IsoTpRequest {
@@ -1377,6 +1607,7 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
             response: def.response & 0x7FF,
             extended: false,
             target: Some((def.extended_address & 0xFF) as u8),
+            tester: def.extended_tester,
             data: data.to_vec(),
         });
     }
@@ -1386,15 +1617,16 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
         response: def.response & mask,
         extended: def.extended29,
         target: None,
+        tester: 0,
         data: data.to_vec(),
     })
 }
 
-/// Where units answer that do not at request + 8, as their distance from the
-/// request. All four are in the lists of `data/ecus`: 1 at Mercedes, Nissan
-/// and Mitsubishi, 20 at Renault and Nissan, 40 at GWM and Rivian, 80 at Maxus
-/// and GAC.
-const OTHER_ANSWERS: [u32; 4] = [0x01, 0x20, 0x40, 0x80];
+/// Where units answer that do not at the guessed id, as their distance from
+/// the request. All are in the lists of `data/ecus`: 1 at Mercedes, Nissan and
+/// Mitsubishi, 8 at most makes, 20 at Renault and Nissan, 40 at GWM and
+/// Rivian, 80 at Maxus and GAC.
+const OTHER_ANSWERS: [u32; 5] = [0x01, 0x08, 0x20, 0x40, 0x80];
 
 /// Whether one of `messages` is an answer to `r`: with extended addressing
 /// any, otherwise the positive one or a refusal of this service.
@@ -1415,7 +1647,7 @@ fn is_answer(r: &IsoTpRequest, messages: &[Vec<u8>]) -> bool {
 /// at once (several ISO-TP sessions side by side); `None` through an
 /// ELM327. A missing unit then costs one wait per sixteen, not two per unit.
 ///
-/// A unit with `any_answer` that is silent at request + 8 is also tried at
+/// A unit with `any_answer` that is silent at its guessed id is also tried at
 /// [`OTHER_ANSWERS`]; the id it answered on is put into the list.
 pub fn find_present_ecus(
     elm: &mut Elm327,
@@ -1439,6 +1671,10 @@ pub fn find_present_ecus(
                 continue;
             };
             if let Some(distance) = distance {
+                // The guess was asked in the first two rounds.
+                if request.response == def.request + distance {
+                    continue;
+                }
                 request.response = def.request + distance;
                 // A found unit answers on this id, so nobody listens to it.
                 let taken = (ecus.iter().zip(&present))
@@ -1564,6 +1800,9 @@ fn scan(
 
     {
         let mut uds = Uds::with_both_widths(elm);
+        if shortened {
+            uds.wait = SCAN_WAIT;
+        }
         let total = ecus.len();
         for (i, def) in ecus.iter().enumerate() {
             if cancelled.is_some_and(|c| c()) {
@@ -1629,34 +1868,63 @@ fn scan(
                 None
             };
             let by_older_service = older.is_some();
-            ecu.info = older.unwrap_or_else(|| uds.read_info());
+            ecu.info = older.unwrap_or_else(|| {
+                // The GR Supra is a BMW under its skin (6F1).
+                if def.family == "TOYOTA" && def.request != 0x6F1 {
+                    uds.read_info_toyota()
+                } else {
+                    uds.read_info()
+                }
+            });
+            if ecu.info == UdsEcuInfo::default()
+                && let Some(info) = uds.bmw_older_info()
+            {
+                ecu.info = info;
+            }
+            if def.family == "HYUNDAI" {
+                uds.hyundai_name(&mut ecu.info);
+            }
             match uds.read_dtcs(0xFF) {
                 Ok(dtcs) => {
                     ecu.dtcs = dtcs;
                     ecu.dtcs_read = true;
+                    if uds.stored_only {
+                        ecu.note = l(
+                            "Nur die gespeicherten Fehler gelesen, die übrigen gab das Steuergerät nicht heraus.",
+                            "Only the stored faults were read, the unit did not hand out the others.",
+                        )
+                        .to_string();
+                    }
                 }
-                Err(error) => match uds.older_fault_list(def) {
+                Err(error) => match uds
+                    .bmw_older_faults()
+                    .or_else(|| uds.hyundai_older_faults(def))
+                {
                     Some(Ok(dtcs)) => {
                         ecu.dtcs = dtcs;
                         ecu.dtcs_read = true;
                         ecu.note = l(
-                            "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
-                            "The fault list came over GM's older service A9. Not yet checked on a car.",
+                            "Die Fehlerliste kam über den älteren Dienst 18 (KWP2000). Am Auto noch nicht geprüft.",
+                            "The fault list came over the older service 18 (KWP2000). Not yet checked on a car.",
                         )
                         .to_string();
                     }
-                    older => {
-                        let error = older.and_then(Result::err).unwrap_or(error);
-                        ecu.dtcs_read = false;
-                        ecu.note = format!(
-                            "{}{}",
-                            l(
-                                "Fehlerspeicher nicht lesbar. ",
-                                "Fault memory not readable. "
-                            ),
-                            error
-                        );
-                    }
+                    Some(Err(error)) => ecu.note = unreadable(&error),
+                    None => match uds.older_fault_list(def) {
+                        Some(Ok(dtcs)) => {
+                            ecu.dtcs = dtcs;
+                            ecu.dtcs_read = true;
+                            ecu.note = l(
+                                "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
+                                "The fault list came over GM's older service A9. Not yet checked on a car.",
+                            )
+                            .to_string();
+                        }
+                        older => {
+                            let error = older.and_then(Result::err).unwrap_or(error);
+                            ecu.note = unreadable(&error);
+                        }
+                    },
                 },
             }
             if by_older_service {
@@ -1674,7 +1942,7 @@ fn scan(
     }
 
     if shortened {
-        at_ok(elm, "ATST64"); // the value Elm327::connect sets
+        at_ok(elm, USUAL_WAIT);
     }
     out
 }

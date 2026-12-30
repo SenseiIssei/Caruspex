@@ -66,10 +66,8 @@ export function functionRows(unit: FunctionUnit, port: string): FunctionRow[] {
 export function expectedUnits(brand: string, year: number, port: string): (FunctionUnit & { port: string })[] {
   const family = /^(VW|Volkswagen|Audi|Seat|Skoda|Cupra)$/i.test(brand) ? "VAG" : /^(BMW|Mini)$/i.test(brand) ? "BMW" : "";
   const from = [2013, 2008, 2004, 1, 0].find((y) => year >= y) ?? 0;
-  const units = (answers[`expected/${family}/${from}`] ?? "").split(",").map((part) => {
+  return (answers[`expected/${family}/${from}`] ?? "").split(",").map((part) => {
     const [way, address, engine] = part.split("/") as [FunctionWay, string, string];
-    return { way, address: address ? parseInt(address, 16) : null, engine: engine === "true" };
+    return { way, address: address ? parseInt(address, 16) : null, engine: engine === "true", port };
   });
-  const noCan = port === "obdlink" && units.some((u) => u.way === "kwp1281");
-  return units.map((u) => ({ ...u, port: noCan ? "obdlink-no-can" : port }));
 }

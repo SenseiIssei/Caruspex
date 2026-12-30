@@ -12,7 +12,11 @@ Every CSV holds the control units of one or more brand families, one per row:
     response   CAN id the control unit answers on, hex
     bits       11, 29, or ext for BMW style extended addressing: 11-bit ids,
                request 6F1 for every unit, response 6xx, and xx (the unit's
-               diagnostic address) as the first data byte of every frame
+               diagnostic address) as the first data byte of every frame;
+               sub for units that share both ids and are told apart by a
+               sub-address in front of every frame, theirs as well as ours
+               (ISO 15765-2, mixed addressing; Toyota's 750). It goes in
+               front of both ids: request 2A750, response 2A758
     name_de    display name in German
     name_en    display name in English
     note       free text for maintainers (VAG address, model range, ...),
@@ -134,12 +138,23 @@ def build_row(r: dict, cars: set[str]) -> dict:
         raise DataError(f"unknown family '{r['family']}'")
     if r["kind"] not in KINDS:
         raise DataError(f"unknown kind '{r['kind']}'")
-    if r["bits"] not in ("11", "29", "ext"):
-        raise DataError("bits must be 11, 29 or ext")
+    if r["bits"] not in ("11", "29", "ext", "sub"):
+        raise DataError("bits must be 11, 29, ext or sub")
     extended_address = -1
-    bits = 11 if r["bits"] == "ext" else int(r["bits"])
-    request = parse_id(r["request"], bits, "request")
-    response = parse_id(r["response"], bits, "response")
+    if r["bits"] == "sub":
+        # The ids stay as they are written: only so they tell the units apart.
+        bits = 11
+        request = parse_id(r["request"], 29, "request")
+        response = parse_id(r["response"], 29, "response")
+        extended_address = request >> 12
+        if not 0 < extended_address < 0xF1 or response >> 12 != extended_address:
+            raise DataError("sub needs the same sub-address from 01 to F0 in front of both ids")
+        if (request | response) & 0x800:
+            raise DataError("behind the sub-address goes an id of 11 bits")
+    else:
+        bits = 11 if r["bits"] == "ext" else int(r["bits"])
+        request = parse_id(r["request"], bits, "request")
+        response = parse_id(r["response"], bits, "response")
     if request == response:
         raise DataError("request and response must differ")
     if bits == 11 and request == 0x7DF:
@@ -201,8 +216,8 @@ def load_rows() -> list[dict]:
                 except DataError as e:
                     raise DataError(f"{where}: {e}") from None
                 keys = [("response", row["response"], row["ext"])]
-                # With extended addressing every unit shares the request id.
-                if row["xaddr"] < 0:
+                # BMW's units all share the request id.
+                if row["request"] != 0x6F1:
                     keys.insert(0, ("request", row["request"], row["ext"]))
                 for key in keys:
                     if (row["family"],) + key in seen:

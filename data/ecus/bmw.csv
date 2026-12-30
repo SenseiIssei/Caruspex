@@ -14,7 +14,7 @@
 #           0f4ca249ff10b539558fa158b4b52b1f8e5f3e1f (MIT)
 # Units that only a GPL-3.0 list or the maker's tools named (airbag, gateway,
 # lights, seats, assistance cameras, amplifier and others, 19 rows) were
-# removed in 2026-11. The full address sweep (0x00 to 0x7F) still finds every
+# removed in 2026-11. The full address sweep (0x00 to 0x9F) still finds every
 # unit that answers and shows it by its address.
 # Added 2026-12-11: 07, 14, 15, 19 and 1A, named by what their OBDb signals are:
 #   cell voltages, charge port, mains phases, front axle torque, motor. The i3 files of OVMS list
@@ -32,6 +32,12 @@
 #   there, by design.
 # Added 2026-12-22: 13, 64 and 6D, named in kit/runtime/ecus.js of
 #   github.com/sas46/idrive7_dpf_app at b3d6bb3f9e (MIT). Only named (scan no).
+# Changed 2026-12-30: 01, 10, 5E, 64 and 67 also answered on a 520d of the F10
+#   (github.com/Vladimir3261/f10-dashboard at 3e911e740f, MIT,
+#   research/reports/chassis-dynamics-scan-2026-09-11.md), so every BMW is asked
+#   for them. The same report has units at 00, 02, 17, 72 and 86, but no names
+#   for them; only the full address sweep finds those. Most of the units only the
+#   i4 is known to have are asked for on an i4.
 family,kind,request,response,bits,name_de,name_en,note,scan
 BMW,engine,6F1,612,ext,Motorsteuerung (DME),Engine control (DME),address 12; OBDb; evDash,
 BMW,gearbox,6F1,618,ext,Automatikgetriebe (EGS),Automatic gearbox (EGS),address 18; OBDb,
@@ -47,25 +53,25 @@ BMW,charger,6F1,614,ext,Ladesteuerung (LIM),Charge control (LIM),"address 14; el
 BMW,charger,6F1,615,ext,Ladegerät (KLE),Charger (KLE),address 15; i3 and Mini Cooper SE; OBDb 2015 to 2023,
 BMW,hybrid,6F1,61A,ext,Antriebsmotor (EME),Drive motor (EME),address 1A; i3 and Mini Cooper SE; OBDb 2015 to 2023,
 BMW,gearbox,6F1,619,ext,Allradsteuerung,All-wheel drive control,address 19; OBDb 2017 to 2026,
-BMW,airbag,6F1,601,ext,Airbag (ACSM5),Airbag (ACSM5),address 01; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,606,ext,ICAM4,ICAM4,address 06; i4 G26 SVT (issue 117; one car),no
+BMW,airbag,6F1,601,ext,Airbag (ACSM),Airbag (ACSM),address 01; i4 G26 SVT: ACSM5 (issue 117); F10 520d (f10-dashboard),
+BMW,other,6F1,606,ext,ICAM4,ICAM4,address 06; i4 G26 SVT (issue 117; one car),BMW|i4|G26
 BMW,other,6F1,608,ext,SRR,SRR,address 08; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,60D,ext,HKFM2,HKFM2,address 0D; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,610,ext,BDC_GW3,BDC_GW3,address 10; i4 G26 SVT (issue 117; one car); no CAFD,no
+BMW,other,6F1,60D,ext,HKFM2,HKFM2,address 0D; i4 G26 SVT (issue 117; one car),BMW|i4|G26
+BMW,gateway,6F1,610,ext,Gateway,Gateway,address 10; i4 G26 SVT: BDC_GW3 (issue 117); no CAFD; F10 520d (f10-dashboard),
 BMW,other,6F1,621,ext,MRR,MRR,address 21; i4 G26 SVT (issue 117; one car),no
 BMW,other,6F1,62A,ext,SRR,SRR,address 2A; i4 G26 SVT (issue 117; one car),no
 BMW,other,6F1,62C,ext,USS,USS,address 2C; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,637,ext,RAM,RAM,address 37; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,639,ext,DSC_VIP_IB4,DSC_VIP_IB4,address 39; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,63A,ext,CCU2,CCU2,address 3A; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,637,ext,RAM,RAM,address 37; i4 G26 SVT (issue 117; one car),BMW|i4|G26
+BMW,other,6F1,639,ext,DSC_VIP_IB4,DSC_VIP_IB4,address 39; i4 G26 SVT (issue 117; one car),BMW|i4|G26
+BMW,other,6F1,63A,ext,CCU2,CCU2,address 3A; i4 G26 SVT (issue 117; one car),BMW|i4|G26
 BMW,other,6F1,643,ext,FLM2,FLM2,address 43; i4 G26 SVT (issue 117; one car),no
 BMW,other,6F1,644,ext,FLM2,FLM2,address 44; i4 G26 SVT (issue 117; one car),no
 BMW,other,6F1,65D,ext,KAFAS4,KAFAS4,address 5D; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,65E,ext,GWS4,GWS4,address 5E; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,661,ext,WAVE,WAVE,address 61; i4 G26 SVT (issue 117; one car),no
-BMW,other,6F1,667,ext,ZBE4,ZBE4,address 67; i4 G26 SVT (issue 117; one car); no CAFD,no
-BMW,other,6F1,66F,ext,TEE2,TEE2,address 6F; i4 G26 SVT (issue 117; one car); no CAFD,no
-BMW,other,6F1,676,ext,VDP,VDP,address 76; i4 G26 SVT (issue 117; one car),no
+BMW,other,6F1,65E,ext,GWS4,GWS4,address 5E; i4 G26 SVT (issue 117); F10 520d (f10-dashboard),
+BMW,other,6F1,661,ext,WAVE,WAVE,address 61; i4 G26 SVT (issue 117; one car),BMW|i4|G26
+BMW,other,6F1,667,ext,ZBE4,ZBE4,address 67; i4 G26 SVT (issue 117); no CAFD; F10 520d (f10-dashboard),
+BMW,other,6F1,66F,ext,TEE2,TEE2,address 6F; i4 G26 SVT (issue 117; one car); no CAFD,BMW|i4|G26
+BMW,other,6F1,676,ext,VDP,VDP,address 76; i4 G26 SVT (issue 117; one car),BMW|i4|G26
 BMW,other,6F1,613,ext,Zweite Motorsteuerung (DME 2),Second engine control (DME 2),address 13; idrive7_dpf_app (MIT),no
-BMW,parking,6F1,664,ext,Einparkhilfe (PDC),Park distance control (PDC),address 64; idrive7_dpf_app (MIT),no
+BMW,parking,6F1,664,ext,Einparkhilfe (PDC),Park distance control (PDC),address 64; idrive7_dpf_app (MIT); F10 520d (f10-dashboard),
 BMW,seats,6F1,66D,ext,Sitzmodul (SM),Seat module (SM),address 6D; idrive7_dpf_app (MIT),no

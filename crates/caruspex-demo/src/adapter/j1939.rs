@@ -121,9 +121,32 @@ impl Impl {
         None
     }
 
+    /// Whether the adapter runs at the bit rate of the bus on pins 3 and 11.
+    pub(super) fn second_pair_rate_fits(&self) -> bool {
+        let car = self.options.second_pair_kbit.unwrap_or(125);
+        let adapter = match self.stn_rate {
+            0 => 125,
+            rate => rate / 1000,
+        };
+        adapter == car
+    }
+
     /// STPBR: the bit rate of the current protocol, on STN chips.
     pub(super) fn stn_rate_command(&mut self, c: &str) -> Option<Response> {
         let rate = c.strip_prefix("STPBR")?;
+        if rate == "R" {
+            let preset = match self.bus {
+                Bus::High => 500_000,
+                Bus::Medium => 125_000,
+                Bus::SingleWire => 33_333,
+            };
+            let rate = if self.stn_rate > 0 {
+                self.stn_rate
+            } else {
+                preset
+            };
+            return Some(Response::one(rate.to_string(), 2.0));
+        }
         let value: u32 = rate.parse().ok()?;
         if !(10_000..=1_000_000).contains(&value) {
             return Some(Response::new(&["?"], 2.0));

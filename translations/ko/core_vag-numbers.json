@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "출입 및 시동 제어 장치 J518: 통신 없음",
+ "c-vag-numbers-2": "출입 및 시동 스위치 E415: 신호가 타당하지 않음",
+ "c-vag-numbers-3": "점화 키 빼기 잠금: 단선 또는 단락",
+ "c-vag-numbers-4": "주차 및 중립 스위치 F322: 신호가 타당하지 않음",
+ "c-vag-numbers-5": "무선 리모컨이 적응되지 않음",
+ "c-vag-numbers-6": "리모컨 키 1: 기본 설정이 없거나 잘못됨",
+ "c-vag-numbers-7": "리모컨 키 2: 기본 설정이 없거나 잘못됨",
+ "c-vag-numbers-8": "테일게이트 닫힘 센서",
+ "c-vag-numbers-9": "변속기 제어 장치: 통신 없음",
+ "c-vag-numbers-10": "변속기 속도 센서 G38",
+ "c-vag-numbers-11": "ESP의 타이어 공기압 감시"
+}

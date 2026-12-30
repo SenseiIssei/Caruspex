@@ -170,7 +170,7 @@ candleLight, GVRET en CAN via wifi zijn tot nu toe alleen geprobeerd met gesimul
 - Met een gewone ELM327 vraagt Caruspex alle regeleenheden één voor één: motor, versnellingsbak, ABS, airbag, instrumentenpaneel, klimaat en meer, bij de meeste auto's vanaf ongeveer 2008.
 - Foutgeheugen per eenheid met het soort storing (kortsluiting, onderbreking, onwaarschijnlijk ...), onderdeelnummer, software- en hardwareversie.
 - Adreslijsten voor VAG, BMW en Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault en PSA; voor al het andere een zoektocht over de gebruikelijke adressen.
-- BMW en Mini vanaf de F-serie met de eigen uitgebreide adressering van BMW via 6F1, plus een zoektocht over alle 128 diagnoseadressen; foutcodes in het BMW-formaat zoals ISTA ze toont (bijv. 480A10).
+- BMW en Mini vanaf de F-serie met de eigen uitgebreide adressering van BMW via 6F1, plus een zoektocht over alle 160 diagnoseadressen; foutcodes in het BMW-formaat zoals ISTA ze toont (bijv. 480A10).
 - Wissen per eenheid, met een waarschuwing.
 
 ![Alle regeleenheden](docs/screenshot-ecus.png)

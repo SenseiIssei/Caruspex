@@ -29,7 +29,7 @@ Caruspex 使用检测到的品牌的地址列表。你也可以搜索所有常�
 |---|---|
 | 大约 2008 年起的大多数车 | 经 CAN 的 ELM327 或 OBDLink（UDS） |
 | 大约 2004 到 2012 年的 VW、Audi、Seat、Skoda | 经适配器或 CAN 接口的 VW TP 2.0 |
-| 大约 1990 到 2004 年的 VW、Audi、Seat、Skoda | KKL 线，见[老款 VW 和 BMW](Older-VW-and-BMW-cars.md) |
+| 大约 1990 到 2004 年的 VW、Audi、Seat、Skoda | OBDLink, KKL 线，见[老款 VW 和 BMW](Older-VW-and-BMW-cars.md) |
 | F 系列起的 BMW 和 Mini | ENET 线或 ELM327 |
 | 大约 2016 年起带 DoIP 的车 | 网线；地址列表目前还很短 |
 | 卡车和客车 | SAE J1939 |

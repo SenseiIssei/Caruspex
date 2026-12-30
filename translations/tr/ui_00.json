@@ -195,7 +195,7 @@
 "u189": "%1 kontrol ünitesi bulundu, bunların %2 tanesinde arıza var.",
 "u190": "İptal edildi.",
 "u191": "Hiçbir kontrol ünitesi yanıt vermedi. Bazı araçlar soket üzerinden yalnızca motor ünitesinin yanıt vermesine izin verir; o zaman yalnızca bir servis cihazı yardımcı olur.",
-"u192": "BMW ve Mini: tüm 128 adres (daha yavaş, her şeyi bulur)",
+"u192": "BMW ve Mini: tüm 160 adres (daha yavaş, her şeyi bulur)",
 "u193": "Ölç",
 "u194": "Elektrikli ve hibrit akü",
 "u195": "Sağlık durumu, şarj, hücreler ve sıcaklıklar doğrudan akü yönetim ünitesinden. Değerler belgelenmiş üretici listelerinden gelir; her biri kaynağını belirtir.",

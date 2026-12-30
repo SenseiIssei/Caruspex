@@ -16,7 +16,7 @@ use crate::transport::{IsoTpBatch, IsoTpRequest, LogFn, Transport};
 mod j1939;
 mod stn;
 mod write;
-pub use stn::{StnBus, split_batch_answer, stn_buses};
+pub use stn::{SECOND_PAIR_RATES, StnBus, split_batch_answer, stn_buses};
 
 /// Default wait of [`Elm327::send`] in milliseconds.
 pub const DEFAULT_SEND_TIMEOUT_MS: u64 = 5000;
@@ -928,6 +928,8 @@ pub struct Elm327 {
     stn_batching: bool,
     stn_batch: bool,
     stn_bus: StnBus,
+    /// The bit rate of this car on pins 3 and 11, 0 for that of the preset.
+    second_pair_rate: u32,
     hs_protocol_text: String,
     obd_on_uds: bool,
     listen_only: bool,
@@ -1066,6 +1068,7 @@ impl Elm327 {
             stn_batching: true,
             stn_batch: false,
             stn_bus: StnBus::HighSpeed,
+            second_pair_rate: 0,
             hs_protocol_text: String::new(),
             obd_on_uds: false,
             listen_only: false,
@@ -2518,6 +2521,7 @@ impl Elm327 {
         self.stn_id.clear();
         self.stn_batch = false;
         self.stn_bus = StnBus::HighSpeed;
+        self.second_pair_rate = 0;
         self.timing_level = 0;
         self.obd_on_uds = false;
         self.listen_only = false;
@@ -2816,6 +2820,7 @@ impl Elm327 {
         self.stn = false;
         self.stn_batch = false;
         self.stn_bus = StnBus::HighSpeed;
+        self.second_pair_rate = 0;
         self.obd_on_uds = false;
         self.listen_only = false;
         self.without_obd = false;
