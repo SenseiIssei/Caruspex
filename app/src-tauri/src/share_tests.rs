@@ -269,6 +269,23 @@ fn during_a_measurement_only_its_own_values_go_out() {
     assert!(codes.is_ok(), "{codes:?}");
 }
 
+/// The battery page measures too, but no values of the car. Then the AI must
+/// not be sent back to the tool it has just called.
+#[test]
+fn while_the_battery_is_measured_there_is_nothing_to_read() {
+    let window = Window::with_car("battery", 0.0);
+    let id = window.id();
+    window.worker.send(Job::StartVoltagePoll(200));
+    for tool in ["read_live_values", "read_fault_codes"] {
+        let why = window.ask(tool, json!({"connection": id})).unwrap_err();
+        assert!(why.contains("measuring"), "{why}");
+        assert!(!why.contains("read_live_values"), "{why}");
+    }
+    window.worker.send(Job::StopVoltagePoll);
+    let live = window.ask("read_live_values", json!({"connection": id}));
+    assert!(live.is_ok(), "{live:?}");
+}
+
 /// What the page shows beyond the standard values, too.
 #[test]
 fn during_a_measurement_the_values_of_the_maker_are_there_as_well() {
