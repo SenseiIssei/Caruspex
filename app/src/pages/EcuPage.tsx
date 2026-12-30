@@ -149,13 +149,17 @@ export default function EcuPage() {
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("ms")) {
         out.push({ value: "FORD@MS", label: tr("Ford: nur der zweite CAN-Bus, Pins 3 und 11 (über OBDLink)") });
       }
+      // An adapter that may have a switch HS/MS. Nothing tells whether it has.
+      if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("switch")) {
+        out.push({ value: "FORD@SWITCH", label: tr("Ford: zweiter CAN-Bus, Schalter am Adapter auf MS") });
+      }
       if (f.key === "GM" && brandFamily === "GM" && stnBuses.includes("sw")) {
         out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (über OBDLink)") });
       }
     }
     return out;
   }, [families, brandFamily, stnBuses]);
-  const otherBus = family === "FORD@MS" || family === "GM@SW";
+  const otherBus = family.includes("@");
 
   // setBrand(): every recognised car preselects its address list, or the
   // generic sweep when its brand has none.
@@ -339,9 +343,13 @@ export default function EcuPage() {
       </div>
       {otherBus && !running ? (
         <div className="subtle ecu-status">
-          {tr(
-            "Der OBDLink schaltet für die Suche auf den anderen CAN-Bus der Buchse um und danach zurück. Live-Werte pausieren so lange.",
-          )}
+          {family === "FORD@SWITCH"
+            ? tr(
+                "Nur für Adapter mit einem Schalter HS/MS: vor der Suche auf MS stellen, danach wieder auf HS. Caruspex kann ihn nicht selbst umlegen.",
+              )
+            : tr(
+                "Der OBDLink schaltet für die Suche auf den anderen CAN-Bus der Buchse um und danach zurück. Live-Werte pausieren so lange.",
+              )}
         </div>
       ) : null}
       {progress ? <Progress value={progress.total > 0 ? (100 * progress.value) / progress.total : 0} /> : null}

@@ -1855,10 +1855,16 @@ fn an_obdlink_ex_reaches_the_body_unit_on_the_ms_can_and_comes_back() {
     assert_eq!(finished["present"], 0);
     assert!(!finished["note"].as_str().unwrap().is_empty());
 
-    // A plain ELM327 offers no extra bus.
-    let (_plain, sink) = demo_worker();
-    let connected = &Collect::named(&sink.take(), "connected")[0];
-    assert_eq!(connected["stnBuses"], json!([]));
+    // A plain ELM327 offers none, but it may have a switch HS/MS. An OBDLink
+    // without the transceiver has no switch either.
+    for (adapter, buses) in [
+        (DemoAdapter::CloneV15, json!(["switch"])),
+        (DemoAdapter::ObdLinkStn, json!([])),
+    ] {
+        let (_plain, sink) = demo_worker_with(adapter);
+        let connected = &Collect::named(&sink.take(), "connected")[0];
+        assert_eq!(connected["stnBuses"], buses);
+    }
 }
 
 /// Cancels the scan once it reaches the sixth unit, from inside the

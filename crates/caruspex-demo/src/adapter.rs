@@ -603,6 +603,13 @@ impl Impl {
             }
             command = self.last_command.clone();
         }
+        if let Some(switch) = &self.options.hand_switch {
+            self.bus = if switch.load(std::sync::atomic::Ordering::SeqCst) {
+                Bus::Medium
+            } else {
+                Bus::High
+            };
+        }
         if command != "ATRV" {
             self.key = Key::default();
         }
