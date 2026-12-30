@@ -1301,6 +1301,62 @@ fn a_bus_error_does_not_make_a_unit_missing() {
     assert!(!ecus[0].note.contains("nicht verbaut"), "{}", ecus[0].note);
 }
 
+/// The same for a BMW, whose units are asked with raw frames.
+#[test]
+fn bmw_addressing_a_bus_error_does_not_make_a_unit_missing() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    for question in ["12023E0000000000", "120322F187000000"] {
+        let error = reply(&["CAN ERROR"], &["CAN ERROR"]);
+        script.lock().unwrap().set(question, error);
+    }
+    let ecus = scan(&mut elm, &[bmw_unit(0x12, "DME")]);
+    assert!(!ecus[0].present);
+    assert!(ecus[0].refused_by_adapter, "{}", ecus[0].note);
+    assert!(!ecus[0].note.contains("nicht verbaut"), "{}", ecus[0].note);
+}
+
+/// The scan finds a unit that only answers 22 F1 87, also when a frame of
+/// that answer never arrives.
+#[test]
+fn bmw_addressing_a_cut_answer_does_not_make_a_unit_missing() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("120322F187000000", reply(&["F1 10 14 62 F1 87 41 42"], &[]));
+        s.set("1230000000000000", reply(&["F1 21 43 44 45 46 47 48"], &[]));
+    });
+    let ecus = scan(&mut elm, &[bmw_unit(0x12, "DME")]);
+    assert!(ecus[0].present, "{}", ecus[0].note);
+    // Asked twice by the scan and twice for the part number.
+    assert_eq!(count(&script, "120322F187000000"), 4);
+}
+
+#[test]
+fn bmw_addressing_a_fault_list_with_a_lost_part_is_asked_again() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("12031902FF000000", reply(&["F1 10 0B 59 02 FF 48 0A"], &[]));
+        // The first time nothing follows the first frame.
+        s.set_all(
+            "1230000000000000",
+            vec![
+                reply(&["NO DATA"], &[]),
+                reply(&["F1 21 10 2F 11 80 01 08"], &[]),
+            ],
+        );
+    });
+    let mut uds = Uds::new(&mut elm);
+    uds.select(&bmw_unit(0x12, "DME")).expect("selected");
+    assert_eq!(uds.read_dtcs(0xFF).expect("faults").len(), 2);
+
+    let nothing = reply(&["NO DATA"], &[]);
+    script.lock().unwrap().set("1230000000000000", nothing);
+    assert_eq!(
+        uds.read_dtcs(0xFF).expect_err("incomplete"),
+        "Lange Antwort kam nicht vollständig an."
+    );
+}
+
 /// A car behind a cable that comes off after so many commands.
 struct CableOff {
     car: ScriptCar,

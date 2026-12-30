@@ -8,7 +8,7 @@ use caruspex_analysis::readiness::readiness_from_status;
 use caruspex_analysis::repair::test_of_code;
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::pids::monitor_name;
-use caruspex_i18n::l;
+use caruspex_i18n::{in_units, l};
 use caruspex_link::elm327::DEFAULT_SEND_TIMEOUT_MS;
 use caruspex_link::timing::sleep_ms;
 use caruspex_protocols::VehicleStatus;
@@ -139,7 +139,7 @@ impl Worker {
                 name: g.name.get().to_string(),
                 complete: false,
                 explanation: g.explanation.get().to_string(),
-                drive_pattern: g.drive_pattern.get().to_string(),
+                drive_pattern: in_units(g.drive_pattern.get()).into_owned(),
                 typical_time: g.typical_time.get().to_string(),
                 cold_start: g.needs_cold_start,
             })

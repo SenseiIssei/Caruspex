@@ -18,27 +18,21 @@
 # Checked on 27 December 2026 for Caruspex 0.36.
 
 [[exception]]
-id = "RUSTSEC-2026-0724"
-package = "zbus"
-reason = "Not in any package: only the Linux part of tauri-plugin-opener and tauri-plugin-single-instance needs zbus 5, and Caruspex uses both only on other systems (app/src-tauri/Cargo.toml). On Linux first_window.rs and open_with.rs do their work. Cargo.lock lists it all the same. To check: cargo tree --locked --target x86_64-unknown-linux-gnu -i zbus finds nothing, and neither for the other systems."
-expires = 2027-06-30
-
-[[exception]]
 id = "RUSTSEC-2026-0370"
 package = "zvariant"
-reason = "Not in any package, see RUSTSEC-2026-0724 above. Unmaintained as a separate crate because it moved into zbus 6."
+reason = "Not in any package: only the Linux part of tauri-plugin-opener and tauri-plugin-single-instance needs zbus 5, and Caruspex uses both only on other systems (app/src-tauri/Cargo.toml). On Linux first_window.rs and open_with.rs do their work. Cargo.lock lists it all the same. To check: cargo tree --locked --target x86_64-unknown-linux-gnu -i zbus finds nothing, and neither for the other systems. Unmaintained as a separate crate because it moved into zbus 6."
 expires = 2027-06-30
 
 [[exception]]
 id = "RUSTSEC-2026-0371"
 package = "zbus_names"
-reason = "Not in any package, see RUSTSEC-2026-0724 above. Unmaintained as a separate crate because it moved into zbus 6."
+reason = "Not in any package, see RUSTSEC-2026-0370 above. Unmaintained as a separate crate because it moved into zbus 6."
 expires = 2027-06-30
 
 [[exception]]
 id = "RUSTSEC-2026-0372"
 package = "zvariant_derive"
-reason = "Not in any package, see RUSTSEC-2026-0724 above. Unmaintained as a separate crate because it moved into zbus 6."
+reason = "Not in any package, see RUSTSEC-2026-0370 above. Unmaintained as a separate crate because it moved into zbus 6."
 expires = 2027-06-30
 
 # Checked on 23 December 2026 for Caruspex 0.31.
