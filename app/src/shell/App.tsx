@@ -26,6 +26,7 @@ import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage
 import { PAGES, isPageId, loadEveryPage, loadPage, pageLoaded, type PageId } from "./pages";
 import { AiCallsHost } from "./AiAlong";
 import { BottomBar } from "./BottomBar";
+import { PageGuard } from "./PageGuard";
 import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
@@ -49,9 +50,11 @@ const PageSlot = memo(function PageSlot({ id, active, Component }: { id: PageId;
   return (
     <div className={`page-slot${active ? " active" : ""}${kept ? " kept" : ""}`} hidden={!active} inert={!active} data-page={id}>
       <PageActiveContext.Provider value={active}>
-        <Suspense fallback={null}>
-          <Component />
-        </Suspense>
+        <PageGuard>
+          <Suspense fallback={null}>
+            <Component />
+          </Suspense>
+        </PageGuard>
       </PageActiveContext.Provider>
     </div>
   );

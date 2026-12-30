@@ -131,35 +131,64 @@ pub(crate) fn write_report(
     when: &jiff::ZonedDateTime,
 ) -> std::io::Result<PathBuf> {
     std::fs::create_dir_all(dir)?;
-    let mut path = dir.join(format!("crash-{}.txt", when.strftime("%Y%m%d-%H%M%S")));
-    let mut n = 2;
-    while path.exists() {
-        path = dir.join(format!("crash-{}-{n}.txt", when.strftime("%Y%m%d-%H%M%S")));
-        n += 1;
-    }
+    let time = format!("crash-{}", when.strftime("%Y%m%d-%H%M%S"));
+    // After the last one of this second, not into a gap: the number says
+    // which one is newer.
+    let last = crash_files(dir)
+        .iter()
+        .map(|p| time_and_number(p))
+        .filter(|(t, _)| *t == time)
+        .map(|(_, n)| n)
+        .max();
+    let path = dir.join(match last {
+        None => format!("{time}.txt"),
+        Some(n) => format!("{time}-{}.txt", n + 1),
+    });
     std::fs::write(&path, text)?;
+    let mut all = crash_files(dir);
+    all.truncate(all.len().saturating_sub(KEPT));
+    for old in all {
+        let _ = std::fs::remove_file(old);
+    }
     Ok(path)
 }
 
-/// The reports nobody has decided about, oldest first.
-fn undecided(dir: &Path) -> Vec<PathBuf> {
+/// So many reports stay on the computer, decided about or not. A thread that
+/// crashes again and again would fill the disk otherwise.
+const KEPT: usize = 20;
+
+/// Every report in the folder, oldest first.
+fn crash_files(dir: &Path) -> Vec<PathBuf> {
     let mut files: Vec<PathBuf> = std::fs::read_dir(dir)
         .into_iter()
         .flatten()
         .filter_map(|e| e.ok().map(|e| e.path()))
         .filter(|p| {
             let name = p.file_name().and_then(|n| n.to_str()).unwrap_or("");
-            name.starts_with("crash-") && name.ends_with(".txt") && !name.ends_with(".seen.txt")
+            name.starts_with("crash-") && name.ends_with(".txt")
         })
         .collect();
-    // By the name without ".txt", so crash-<time>-2 comes after crash-<time>.
-    files.sort_by_key(|p| {
-        p.file_name()
-            .and_then(|n| n.to_str())
-            .unwrap_or("")
-            .trim_end_matches(".txt")
-            .to_string()
-    });
+    files.sort_by_key(|p| time_and_number(p));
+    files
+}
+
+/// "crash-<time>-10.seen.txt" as its time and 10, so it comes after -9. The
+/// first of a second has no number.
+fn time_and_number(path: &Path) -> (String, u32) {
+    let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    let name = name.trim_end_matches(".txt").trim_end_matches(".seen");
+    let time = name.get(..CRASH_TIME).unwrap_or(name);
+    let number = name[time.len()..].trim_start_matches('-').parse();
+    (time.to_string(), number.unwrap_or(1))
+}
+
+/// "crash-20261229-235959"
+const CRASH_TIME: usize = 21;
+
+/// The reports nobody has decided about, oldest first.
+fn undecided(dir: &Path) -> Vec<PathBuf> {
+    let mut files = crash_files(dir);
+    files.retain(|p| !p.to_string_lossy().ends_with(".seen.txt"));
     files
 }
 
@@ -244,6 +273,23 @@ mod tests {
         assert!(text.contains("Where: app/src-tauri/src/worker.rs:12:5"));
         assert!(text.contains("Message: boom <VIN>"));
         assert!(text.contains("caruspex::worker::Worker::run"));
+    }
+
+    #[test]
+    fn a_thread_that_crashes_in_a_loop_does_not_fill_the_disk() {
+        let dir = std::env::temp_dir().join(format!("caruspex-crash-loop-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        let when = jiff::ZonedDateTime::now();
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("notes.txt"), "of somebody else").unwrap();
+        for n in 0..3 * KEPT {
+            write_report(&dir, &n.to_string(), &when).unwrap();
+        }
+        assert_eq!(crash_files(&dir).len(), KEPT);
+        assert!(dir.join("notes.txt").exists());
+        // The newest one is still there and is the one that is offered.
+        assert_eq!(pending(&dir).unwrap().text, (3 * KEPT - 1).to_string());
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]
