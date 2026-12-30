@@ -152,26 +152,14 @@ describe("a report the user starts", () => {
 });
 
 describe("by itself", () => {
-  it("sends only with the setting on and somebody to send to", async () => {
-    const sends = () => calls.filter((c) => c.name === "problem_send").length;
-    const auto = { ...settingsStore.get().values, autoReport: true };
-    settingsStore.set({ values: auto });
-    expect(noticeFailure({ kind: "error", error: "no receiver" })).toBeTruthy();
-    await settle();
-    expect(sends()).toBe(0);
+  it("sends nothing, whatever an old settings file says", async () => {
+    settingsStore.set({ values: { ...settingsStore.get().values, autoReport: true } });
     problemStore.set({ receiver: true });
-    expect(noticeFailure({ kind: "error", error: "with receiver" })).toBeUndefined();
+    expect(noticeFailure({ kind: "error", error: "with receiver" })).toBeTruthy();
+    fire("crash_report", { path: "x", text: "Message: boom" });
     await settle();
-    expect(sends()).toBe(1);
-    // Nobody is there to ask for a sentence: an empty report stays here.
-    draft = JSON.stringify({ kind: "scan" });
-    expect(noticeFailure({ kind: "scan", error: "" })).toBeUndefined();
-    await settle();
-    expect(sends()).toBe(1);
-    settingsStore.set({ values: { ...auto, autoReport: false } });
-    expect(noticeFailure({ kind: "error", error: "setting off" })).toBeTruthy();
-    await settle();
-    expect(sends()).toBe(1);
+    expect(problemStore.get().open?.kind).toBe("crash");
+    expect(calls.filter((c) => c.name === "problem_send")).toEqual([]);
   });
 });
 

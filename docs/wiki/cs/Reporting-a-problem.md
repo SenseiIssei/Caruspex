@@ -1,4 +1,4 @@
-<!-- en: e40ae2ac -->
+<!-- en: c2b7611d -->
 # Hlášení problému
 
 ## Jednoduchá cesta
@@ -10,8 +10,9 @@ Stiskněte **Nahlásit problém** v záhlaví okna nebo v nastavení. Caruspex v
 |---|---|
 | **Nahlásit na GitHubu** | zpráva je veřejná, se jménem vašeho účtu |
 | **Poslat e-mailem** | dostanu ji jen já, s vaší e-mailovou adresou |
+| **Odeslat anonymně** | dostanu ji jen já, bez vašeho jména; server vidí vaši IP adresu a neukládá ji |
 
-Můžete ji také zkopírovat nebo uložit. Anonymně zatím Caruspex zprávu odeslat neumí, protože na to není server. Dlouhá zpráva se přiloží zabalená, jako jedno dlouhé slovo na konci. Pokud je i tak příliš dlouhá, Caruspex ji zkopíruje a řekne, kam ji vložit.
+Můžete ji také zkopírovat nebo uložit. Pokud server není dostupný, zpráva čeká ve vašem zařízení a odejde později. Dlouhá zpráva se přiloží zabalená, jako jedno dlouhé slovo na konci. Pokud je i tak příliš dlouhá, Caruspex ji zkopíruje a řekne, kam ji vložit.
 
 | Ve zprávě je | Ve zprávě nikdy není |
 |---|---|
@@ -26,7 +27,7 @@ Můžete ji také zkopírovat nebo uložit. Anonymně zatím Caruspex zprávu od
 
 Stiskni **Zkontrolovat celé auto**. Tlačítko je vedle chyby, když se spojení nepovede, na úvodní stránce, když se řídicí jednotky nenašly, v okně pro nahlášení problému a v nastavení. Zapni zapalování, zůstaň stát a počkej pár minut. Caruspex jen čte: adaptér, auto, každou hodnotu jednou, závady a každou řídicí jednotku.
 
-Na konci je **jeden soubor** se vším, co řekly adaptér a auto, s časy. Předtím si můžeš všechno prohlédnout; co nikdy není v hlášení, není ani tam. **Uložit a otevřít e-mail** soubor uloží, ukáže ho ve složce a otevře e-mail pro mě: přetáhni do něj soubor. Nedávej ho prosím na GitHub, tam ho může číst každý.
+Na konci je **jeden soubor** se vším, co řekly adaptér a auto, s časy. Předtím si můžeš všechno prohlédnout; co nikdy není v hlášení, není ani tam. **Odeslat soubor** ho pošle na můj server a ukáže číslo, které můžeš uvést na GitHubu. Když to nejde: **Uložit a otevřít e-mail** soubor uloží, ukáže ho ve složce a otevře e-mail pro mě: přetáhni do něj soubor. Nedávej ho prosím na GitHub, tam ho může číst každý.
 
 ## Kterou cestou
 

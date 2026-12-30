@@ -13,7 +13,6 @@ import { MAIL } from "../lib/issue";
 import { makeDraft, needsWords, problemIssue, problemMail, type Draft } from "../lib/reportText";
 import { useStore } from "../lib/store";
 import { closeProblem, crashTitle, problemInput, problemStore, saysNothing, type Problem } from "../state/problem";
-import { applySettings, settingsStore, useSettings } from "../state/session";
 import { sendReport } from "./sendReport";
 import { PasteNote, SecurityLink } from "./ShareRecording";
 import { canCheck, openWholeCheck } from "../state/wholeCheckOpen";
@@ -119,7 +118,9 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
     void sendReport(to, (copied) => write(draft, copied), draft.text);
   };
 
-  if (sent && sent.state !== "refused") return <Thanks sent={sent} />;
+  if (sent?.state === "sent") return <Thanks number={sent.number} />;
+  // It goes out later by itself; until then the other ways stay open.
+  const waits = sent !== null && sent.state !== "refused";
 
   return (
     <Modal
@@ -135,7 +136,11 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
           <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => take("github"))}>
             {tc("Auf GitHub melden")}
           </Button>
-          {receiver ? (
+          {waits ? (
+            <Button variant="primary" onClick={closeProblem}>
+              {ts("Schließen")}
+            </Button>
+          ) : receiver ? (
             <Button variant="primary" disabled={!ready} onClick={whenItSays(() => void send())}>
               {sending ? <Spinner size={14} /> : null}
               {mail ? tr("Senden") : tr("Anonym senden")}
@@ -149,7 +154,11 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
         {problem.error && !problem.crash ? <Note tone="var(--bad)" icon="alert" title={problem.error} /> : null}
         {sent ? (
           <Note tone="var(--warn)" icon="alert">
-            {tr("Die Meldung wurde nicht angenommen. Du kannst sie kopieren oder auf GitHub melden.")}
+            {sent.state === "refused"
+              ? tr("Die Meldung wurde nicht angenommen. Du kannst sie kopieren oder auf GitHub melden.")
+              : sent.state === "busy"
+                ? tr("Der Server nimmt gerade keine Meldungen an. Caruspex versucht es später von selbst noch einmal.")
+                : tr("Gerade kein Internet. Caruspex sendet die Meldung, sobald es wieder geht.")}
           </Note>
         ) : null}
         {/* These need more than the last exchanges to be understood. */}
@@ -243,55 +252,23 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   );
 }
 
-function Thanks({ sent }: { sent: Sent }) {
-  const { autoReport, autoReportAsked } = useSettings();
-  // Offered once, after the first report.
-  const [offer] = useState(!autoReport && !autoReportAsked);
-  const answer = (autoReport: boolean) => {
-    void applySettings({ ...settingsStore.get().values, autoReport, autoReportAsked: true });
-    closeProblem();
-  };
+function Thanks({ number }: { number: string }) {
   return (
     <Modal
       small
       icon="check-circle"
       title={tr("Danke für deine Meldung!")}
-      onClose={() => (offer ? answer(false) : closeProblem())}
+      onClose={closeProblem}
       footer={
-        offer ? (
-          <>
-            <Button onClick={() => answer(false)}>{tr("Nein")}</Button>
-            <Button variant="primary" onClick={() => answer(true)}>
-              {tr("Einschalten")}
-            </Button>
-          </>
-        ) : (
-          <Button variant="primary" onClick={closeProblem}>
-            {ts("Schließen")}
-          </Button>
-        )
+        <Button variant="primary" onClick={closeProblem}>
+          {ts("Schließen")}
+        </Button>
       }
     >
       <div className="problem-body">
-        {sent.state === "sent" ? (
-          <p>
-            {tr("Nummer deiner Meldung:")} <strong className="mono selectable ltr">{sent.number}</strong>
-          </p>
-        ) : (
-          <p>
-            {sent.state === "busy"
-              ? tr("Der Server nimmt gerade keine Meldungen an. Caruspex versucht es später von selbst noch einmal.")
-              : tr("Gerade kein Internet. Caruspex sendet die Meldung, sobald es wieder geht.")}
-          </p>
-        )}
-        {offer ? (
-          <>
-            <h3 className="section-title">{tr("Probleme künftig von selbst anonym melden")}</h3>
-            <p className="muted">
-              {tr("Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. In den Einstellungen lässt sich das jederzeit abschalten.")}
-            </p>
-          </>
-        ) : null}
+        <p>
+          {tr("Nummer deiner Meldung:")} <strong className="mono selectable ltr">{number}</strong>
+        </p>
       </div>
     </Modal>
   );

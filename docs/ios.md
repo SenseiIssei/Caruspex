@@ -29,8 +29,8 @@ system's web view. Nothing of it has been tested with an iPhone in a car yet.
   The interface reaches behind the status bar and the home bar, in the light
   look too, and keeps its controls out of them.
 - **Updates** come from the App Store or TestFlight. The app itself never
-  looks for one. Problem reports are the only thing that could go to the
-  internet, and there is no receiver for them yet, see
+  looks for one. It goes to the internet only when the user sends a problem report
+  or the file of a whole check, with Apple's own functions, see
   [problem-reports.md](problem-reports.md).
 
 Not possible, because iOS gives apps no access to them:
@@ -73,7 +73,9 @@ Not possible, because iOS gives apps no access to them:
   what memory and CPU time it needs while nothing happens.
 - The questions for Bluetooth and the local network come in 20 languages from
   `caruspex-app_iOS/*.lproj/InfoPlist.strings`. `PrivacyInfo.xcprivacy` says
-  that the app collects nothing.
+  that the app collects crash data and other diagnostic data, not linked to the
+  user and not for tracking: the reports a user sends. The entries in App Store
+  Connect have to say the same.
 
 ## TestFlight
 

@@ -4,9 +4,9 @@
 // foreign input: a few bytes are read and only a short number is taken.
 use serde_json::Value;
 
-/// Where reports go. Empty: there is no receiver yet, and the interface
-/// does not offer to send anything.
-const RECEIVER: &str = "";
+/// Where reports go. Empty: there is no receiver, and the interface does not
+/// offer to send anything.
+const RECEIVER: &str = "https://report.senseiissei.dev/caruspex";
 
 /// For tests only: a receiver on this very computer.
 const TEST_URL_ENV: &str = "CARUSPEX_REPORT_URL";
@@ -191,10 +191,27 @@ mod tests {
         let read = |path: &str| {
             std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
         };
-        let page = read("../../docs/site/content/en/privacy.md");
-        assert!(!page.contains("cannot send reports itself yet"));
+        // Who runs the server, where it stands and how long things stay, in every language.
+        let pages = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/site/content");
+        let mut languages = 0;
+        for folder in std::fs::read_dir(pages).unwrap() {
+            let file = folder.unwrap().path().join("privacy.md");
+            let page = std::fs::read_to_string(&file).unwrap();
+            for word in ["dev@senseiissei.dev", "IONOS SE", "30", "180", "IP"] {
+                let said = page
+                    .lines()
+                    .any(|line| line.contains("IONOS SE") && line.contains(word));
+                assert!(said, "{word} is missing in {}", file.display());
+            }
+            languages += 1;
+        }
+        assert_eq!(languages, 18);
         let apple = read("gen/apple/caruspex-app_iOS/PrivacyInfo.xcprivacy");
-        assert!(apple.contains("NSPrivacyCollectedDataTypeOtherDiagnosticData"));
+        for kind in ["CrashData", "OtherDiagnosticData"] {
+            let name = format!("<string>NSPrivacyCollectedDataType{kind}</string>");
+            assert!(apple.contains(&name), "{kind} is missing");
+        }
+        assert!(!apple.contains("<true/>"), "nothing is linked or tracked");
     }
 
     #[test]

@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 6c9c4500 -->
 # Najczęstsze pytania
 
 ### Czy Caruspex coś kosztuje?
@@ -32,7 +32,7 @@ Jest w testach i nie ma jej jeszcze w App Store. Zobacz [Telefony i tablety](Pho
 
 ### Czy potrzebuję internetu?
 
-Nie. Opisy usterek, katalog i akcje serwisowe są wbudowane. Internetu używa tylko sprawdzanie aktualizacji i dopiero po twoim "tak".
+Nie. Opisy usterek, katalog i akcje serwisowe są wbudowane. Internetu używa tylko sprawdzanie aktualizacji i dopiero po twoim "tak". Zgłoszenie problemu wychodzi tylko wtedy, gdy je wyślesz.
 
 ### Czy Caruspex gdzieś wysyła moje dane?
 

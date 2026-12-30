@@ -1,4 +1,4 @@
-<!-- en: e40ae2ac -->
+<!-- en: c2b7611d -->
 # Een probleem melden
 
 ## De makkelijke manier
@@ -10,8 +10,9 @@ Druk in de titelbalk of in de instellingen op **Probleem melden**. Caruspex maak
 |---|---|
 | **Melden op GitHub** | het rapport is openbaar, met de naam van je account |
 | **Per e-mail sturen** | alleen ik krijg het, met je e-mailadres |
+| **Anoniem versturen** | alleen ik krijg het, zonder je naam; de server ziet je IP-adres en slaat het niet op |
 
-Je kunt het ook kopiëren of opslaan. Caruspex kan een rapport nog niet anoniem versturen, omdat daar geen server voor is. Een lang rapport gaat ingepakt mee, als één lang woord aan het eind. Is het zelfs daarvoor te lang, dan kopieert Caruspex het en zegt waar je het plakt.
+Je kunt het ook kopiëren of opslaan. Is de server niet bereikbaar, dan wacht het rapport op je apparaat en gaat het later weg. Een lang rapport gaat ingepakt mee, als één lang woord aan het eind. Is het zelfs daarvoor te lang, dan kopieert Caruspex het en zegt waar je het plakt.
 
 | Wel in het rapport | Nooit in het rapport |
 |---|---|
@@ -26,7 +27,7 @@ Je kunt het ook kopiëren of opslaan. Caruspex kan een rapport nog niet anoniem 
 
 Druk op **Hele auto controleren**. De knop staat naast de fout als verbinden niet lukt, op de startpagina als regeleenheden niet zijn gevonden, in het venster om een probleem te melden en in de instellingen. Contact aan, blijf stilstaan en wacht een paar minuten. Caruspex leest alleen: de adapter, de auto, elke waarde één keer, de fouten en elke regeleenheid.
 
-Aan het eind is er **één bestand** met alles wat de adapter en de auto zeiden, met tijden. Je kunt eerst alles bekijken; wat nooit in een rapport staat, staat ook daar niet in. **Opslaan en mail openen** slaat het bestand op, toont het in de map en opent een mail aan mij: sleep het bestand erin. Zet het niet op GitHub, daar kan iedereen het lezen.
+Aan het eind is er **één bestand** met alles wat de adapter en de auto zeiden, met tijden. Je kunt eerst alles bekijken; wat nooit in een rapport staat, staat ook daar niet in. **Bestand versturen** stuurt het naar mijn server en toont een nummer dat je op GitHub kunt noemen. Lukt dat niet: **Opslaan en mail openen** slaat het bestand op, toont het in de map en opent een mail aan mij: sleep het bestand erin. Zet het niet op GitHub, daar kan iedereen het lezen.
 
 ## Welke weg
 

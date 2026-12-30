@@ -1,4 +1,4 @@
-<!-- en: e40ae2ac -->
+<!-- en: c2b7611d -->
 # Sorun bildirme
 
 ## Kolay yol
@@ -10,8 +10,9 @@ herhangi bir şey olmadan önce size **metnin tamamını** gösterir. İsterseni
 |---|---|
 | **GitHub'da bildir** | rapor herkese açıktır, hesabınızın adıyla birlikte |
 | **E-posta ile gönder** | yalnızca ben alırım, e-posta adresinizle birlikte |
+| **Anonim gönder** | yalnızca ben alırım, adınız olmadan; sunucu IP adresinizi görür ve kaydetmez |
 
-Raporu kopyalayabilir veya kaydedebilirsiniz de. Bunun için bir sunucu olmadığından Caruspex raporu henüz anonim olarak gönderemez. Uzun bir rapor sıkıştırılmış olarak, sonda tek bir uzun sözcük halinde eklenir. Bu haliyle bile çok uzunsa Caruspex onu kopyalar ve nereye yapıştıracağınızı söyler.
+Raporu kopyalayabilir veya kaydedebilirsiniz de. Sunucuya ulaşılamazsa rapor cihazınızda bekler ve daha sonra gider. Uzun bir rapor sıkıştırılmış olarak, sonda tek bir uzun sözcük halinde eklenir. Bu haliyle bile çok uzunsa Caruspex onu kopyalar ve nereye yapıştıracağınızı söyler.
 
 | Raporda olan | Raporda asla olmayan |
 |---|---|
@@ -26,7 +27,7 @@ Raporu kopyalayabilir veya kaydedebilirsiniz de. Bunun için bir sunucu olmadı�
 
 **Aracın tamamını kontrol et** düğmesine bas. Düğme, bağlantı kurulamadığında hatanın yanında, kontrol üniteleri bulunamadığında başlangıç sayfasında, sorun bildirme penceresinde ve ayarlardadır. Kontağı aç, araç dursun ve birkaç dakika bekle. Caruspex yalnızca okur: adaptörü, aracı, her değeri bir kez, arızaları ve her kontrol ünitesini.
 
-Sonunda adaptörün ve aracın söylediği her şeyi süreleriyle içeren **tek bir dosya** olur. Önce hepsine bakabilirsin; bir raporda hiç olmayan orada da yoktur. **Kaydet ve e-postayı aç** dosyayı kaydeder, klasöründe gösterir ve bana bir e-posta açar: dosyayı içine sürükle. Lütfen GitHub'a koyma, orada herkes okuyabilir.
+Sonunda adaptörün ve aracın söylediği her şeyi süreleriyle içeren **tek bir dosya** olur. Önce hepsine bakabilirsin; bir raporda hiç olmayan orada da yoktur. **Dosyayı gönder** onu sunucuma gönderir ve GitHub'da belirtebileceğin bir numara gösterir. Bu olmazsa: **Kaydet ve e-postayı aç** dosyayı kaydeder, klasöründe gösterir ve bana bir e-posta açar: dosyayı içine sürükle. Lütfen GitHub'a koyma, orada herkes okuyabilir.
 
 ## Hangi yol
 

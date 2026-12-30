@@ -49,6 +49,30 @@
  },
  {
   "context": "caruspex::DeleteData",
+  "de": "Was du schon gesendet hast, erreicht das nicht: Auf dem Server von Caruspex werden Meldungen und Dateien spätestens nach 30 Tagen gelöscht, eine Kopie zum Beheben des Fehlers spätestens nach 180 Tagen.",
+  "en": "This does not reach what you have already sent: on the Caruspex server, reports and files are deleted after 30 days at the latest, a copy for fixing the fault after 180 days at the latest.",
+  "tr": {
+   "es": "Esto no alcanza a lo que ya has enviado: en el servidor de Caruspex, los informes y archivos se borran a los 30 días como máximo, y una copia para corregir el fallo a los 180 días como máximo.",
+   "fr": "Cela n'atteint pas ce que vous avez déjà envoyé : sur le serveur de Caruspex, les rapports et les fichiers sont supprimés au plus tard après 30 jours, une copie pour corriger le défaut au plus tard après 180 jours.",
+   "pt": "Isto não abrange o que já foi enviado: no servidor do Caruspex, os relatórios e ficheiros são apagados no máximo após 30 dias, e uma cópia para corrigir o erro no máximo após 180 dias.",
+   "it": "Questo non riguarda ciò che hai già inviato: sul server di Caruspex i rapporti e i file vengono eliminati al più tardi dopo 30 giorni, una copia per correggere l'errore al più tardi dopo 180 giorni.",
+   "nl": "Wat je al hebt verstuurd, valt hier niet onder: op de server van Caruspex worden rapporten en bestanden uiterlijk na 30 dagen verwijderd, een kopie om de fout op te lossen uiterlijk na 180 dagen.",
+   "pl": "Nie obejmuje to tego, co już wysłano: na serwerze Caruspex raporty i pliki są usuwane najpóźniej po 30 dniach, a kopia do naprawy błędu najpóźniej po 180 dniach.",
+   "cs": "Netýká se to toho, co jste už odeslali: na serveru Caruspexu se hlášení a soubory mažou nejpozději po 30 dnech, kopie pro opravu chyby nejpozději po 180 dnech.",
+   "ru": "Это не затрагивает то, что вы уже отправили: на сервере Caruspex отчёты и файлы удаляются не позднее чем через 30 дней, копия для исправления ошибки не позднее чем через 180 дней.",
+   "uk": "Це не стосується того, що ви вже надіслали: на сервері Caruspex звіти й файли видаляються щонайпізніше через 30 днів, копія для виправлення помилки щонайпізніше через 180 днів.",
+   "tr": "Bu, daha önce gönderdiklerinizi kapsamaz: Caruspex sunucusunda raporlar ve dosyalar en geç 30 gün sonra, hatayı gidermek için alınan bir kopya en geç 180 gün sonra silinir.",
+   "ar": "لا يشمل ذلك ما أرسلته من قبل: على خادم Caruspex تُحذف التقارير والملفات بعد 30 يومًا على الأكثر، وتُحذف نسخة إصلاح الخطأ بعد 180 يومًا على الأكثر.",
+   "hi": "जो आप पहले ही भेज चुके हैं, उस पर इसका असर नहीं होता: Caruspex के सर्वर पर रिपोर्टें और फ़ाइलें ज़्यादा से ज़्यादा 30 दिन बाद मिटा दी जाती हैं, और गड़बड़ी ठीक करने के लिए बनी कॉपी ज़्यादा से ज़्यादा 180 दिन बाद।",
+   "zh": "这不影响你已经发送的内容：在 Caruspex 的服务器上，报告和文件最迟 30 天后删除，用于修复错误的副本最迟 180 天后删除。",
+   "ja": "すでに送信したものは対象になりません。Caruspex のサーバーでは、レポートとファイルは遅くとも 30 日後に、不具合を直すためのコピーは遅くとも 180 日後に削除されます。",
+   "ko": "이미 보낸 것에는 적용되지 않습니다. Caruspex 서버에서 보고서와 파일은 늦어도 30일 뒤에, 오류를 고치기 위한 사본은 늦어도 180일 뒤에 삭제됩니다.",
+   "id": "Ini tidak mencakup yang sudah kamu kirim: di server Caruspex, laporan dan berkas dihapus paling lambat setelah 30 hari, salinan untuk memperbaiki kesalahan paling lambat setelah 180 hari.",
+   "he": "זה לא חל על מה שכבר שלחת: בשרת של Caruspex דיווחים וקבצים נמחקים לכל המאוחר אחרי 30 יום, ועותק לתיקון התקלה לכל המאוחר אחרי 180 יום."
+  }
+ },
+ {
+  "context": "caruspex::DeleteData",
   "de": "Am Auto ändert sich nichts.",
   "en": "Nothing changes in the car.",
   "tr": {

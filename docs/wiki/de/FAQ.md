@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 6c9c4500 -->
 # Häufige Fragen
 
 ### Kostet Caruspex etwas?
@@ -26,7 +26,8 @@ Lesen verändert nichts. Die wenigen Dinge, die etwas verändern, fragen vorher 
 
 ### Kann es codieren, flashen, den Kilometerstand ändern oder Schlüssel anlernen?
 
-Codieren kann diese Version nicht. Flashen, Kilometerstand und Schlüssel: nie, siehe [Was es nie tut](Safety-and-limits.md#what-it-never-does).
+Codieren kann diese Version nicht. Flashen, Kilometerstand und Schlüssel: nie, siehe [Was es nie
+tut](Safety-and-limits.md#what-it-never-does).
 
 ### Gibt es eine App für das iPhone?
 
@@ -35,7 +36,7 @@ Sie ist im Test und noch nicht im App Store. Siehe [Handys und Tablets](Phones-a
 ### Brauche ich das Internet?
 
 Nein. Fehlertexte, Katalog und Rückrufe sind eingebaut. Nur die Update-Suche nutzt das Internet, und erst, nachdem du Ja
-gesagt hast.
+gesagt hast. Ein Problembericht geht nur raus, wenn du ihn sendest.
 
 ### Schickt Caruspex meine Daten irgendwohin?
 
