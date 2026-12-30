@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::Write;
-use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, OnceLock, Weak};
 
 use caruspex_i18n::l;
@@ -18,6 +18,11 @@ use super::{
 
 struct Shared {
     inner: Mutex<Option<Box<dyn Transport>>>,
+    out: Arc<Out>,
+}
+
+/// The file of a recording. A [`RawLog`] writes several connections into it.
+struct Out {
     file: Mutex<Option<File>>,
     path: String,
     error: String,
@@ -25,18 +30,81 @@ struct Shared {
     broke_off: OnceLock<String>,
     start_ms: u64,
     exchanges: AtomicUsize,
+    /// Bytes that still fit; a recording the user started has no limit.
+    room: AtomicU64,
 }
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
     m.lock().unwrap_or_else(|e| e.into_inner())
 }
 
-impl Shared {
+impl Out {
+    fn create(path: &str, most: u64) -> Self {
+        let file = File::create(path).ok();
+        let error = match file {
+            Some(_) => String::new(),
+            None => format!(
+                "{}{path}",
+                l(
+                    "Die Aufnahme lässt sich nicht anlegen: ",
+                    "Cannot create the recording: "
+                )
+            ),
+        };
+        Self {
+            file: Mutex::new(file),
+            path: path.to_string(),
+            error,
+            broke_off: OnceLock::new(),
+            start_ms: now_ms(),
+            exchanges: AtomicUsize::new(0),
+            room: AtomicU64::new(most),
+        }
+    }
+
+    fn write_head(&self, transport: &str, network: bool, meta: &RecordingMeta) {
+        let mut header = Vec::new();
+        header.extend_from_slice(b"{\"format\":");
+        header.extend(json_string(RECORDING_FORMAT.as_bytes(), false));
+        header.extend_from_slice(format!(",\"version\":{RECORDING_VERSION}").as_bytes());
+        for (key, value) in [
+            ("created", utc_now().as_str()),
+            ("transport", transport),
+            ("adapter", &meta.adapter),
+            ("protocol", &meta.protocol),
+            ("protocolId", &meta.protocol_id),
+        ] {
+            // The first two always, as before.
+            if !value.is_empty() || matches!(key, "created" | "transport") {
+                header.extend_from_slice(format!(",\"{key}\":").as_bytes());
+                header.extend(json_string(value.as_bytes(), false));
+            }
+        }
+        if network {
+            header.extend_from_slice(format!(",\"route\":\"{}\"", super::ROUTE_NETWORK).as_bytes());
+        }
+        header.extend_from_slice(b"}\n");
+        self.write_line(&header);
+    }
+
     fn write_line(&self, line: &[u8]) {
         let mut slot = lock(&self.file);
         let Some(file) = slot.as_mut() else {
             return;
         };
+        let room = self.room.load(Ordering::Relaxed);
+        let Some(left) = room.checked_sub(line.len() as u64) else {
+            *slot = None;
+            let _ = self.broke_off.set(
+                l(
+                    "Das Rohlog ist voll und endet hier.",
+                    "The raw log is full and ends here.",
+                )
+                .to_string(),
+            );
+            return;
+        };
+        self.room.store(left, Ordering::Relaxed);
         // Written in one piece, line by line: if the program dies,
         // everything up to the last complete line is still in the file.
         let written = file.write_all(line).and_then(|()| file.flush());
@@ -67,9 +135,11 @@ impl Shared {
         line.extend_from_slice(b"}\n");
         self.write_line(&line);
     }
+}
 
+impl Shared {
     fn release(&self) -> Option<Box<dyn Transport>> {
-        *lock(&self.file) = None;
+        *lock(&self.out.file) = None;
         lock(&self.inner).take()
     }
 }
@@ -109,27 +179,28 @@ pub struct RecordingHandle {
 
 impl RecordingHandle {
     pub fn is_recording(&self) -> bool {
-        lock(&self.shared.file).is_some()
+        lock(&self.shared.out.file).is_some()
     }
     /// Why nothing is recorded, or no longer.
     pub fn error(&self) -> &str {
-        self.shared.broke_off.get().unwrap_or(&self.shared.error)
+        let out = &self.shared.out;
+        out.broke_off.get().unwrap_or(&out.error)
     }
     /// For tests: the file takes nothing any more, as on a full disk.
     #[doc(hidden)]
     pub fn fail_from_now(&self) {
-        *lock(&self.shared.file) = File::open(&self.shared.path).ok();
+        *lock(&self.shared.out.file) = File::open(&self.shared.out.path).ok();
     }
     pub fn path(&self) -> &str {
-        &self.shared.path
+        &self.shared.out.path
     }
     /// Number of commands written so far.
     pub fn exchanges(&self) -> i32 {
-        self.shared.exchanges.load(Ordering::Relaxed) as i32
+        self.shared.out.exchanges.load(Ordering::Relaxed) as i32
     }
     /// Adds a free-text line to the recording (replay ignores it).
     pub fn note(&self, text: &str) {
-        self.shared.write_event("note", text.as_bytes(), false);
+        self.shared.out.write_event("note", text.as_bytes(), false);
     }
 }
 
@@ -151,60 +222,16 @@ impl RecordingTransport {
         path: &str,
         meta: RecordingMeta,
     ) -> Box<RecordingTransport> {
-        let start_ms = now_ms();
-        let transport_name = inner.name();
-        let network = inner.reaches_units_without_obd();
-        let mut error = String::new();
-        let file = match File::create(path) {
-            Ok(file) => Some(file),
-            Err(_) => {
-                error = format!(
-                    "{}{}",
-                    l(
-                        "Die Aufnahme lässt sich nicht anlegen: ",
-                        "Cannot create the recording: "
-                    ),
-                    path
-                );
-                None
-            }
-        };
+        let out = Out::create(path, u64::MAX);
+        out.write_head(&inner.name(), inner.reaches_units_without_obd(), &meta);
+        Self::around(inner, Arc::new(out))
+    }
+
+    fn around(inner: Box<dyn Transport>, out: Arc<Out>) -> Box<RecordingTransport> {
         let shared = Arc::new(Shared {
             inner: Mutex::new(Some(inner)),
-            file: Mutex::new(file),
-            path: path.to_string(),
-            error,
-            broke_off: OnceLock::new(),
-            start_ms,
-            exchanges: AtomicUsize::new(0),
+            out,
         });
-        if lock(&shared.file).is_some() {
-            let mut header = Vec::new();
-            header.extend_from_slice(b"{\"format\":");
-            header.extend(json_string(RECORDING_FORMAT.as_bytes(), false));
-            header.extend_from_slice(format!(",\"version\":{RECORDING_VERSION}").as_bytes());
-            header.extend_from_slice(b",\"created\":");
-            header.extend(json_string(utc_now().as_bytes(), false));
-            header.extend_from_slice(b",\"transport\":");
-            header.extend(json_string(transport_name.as_bytes(), false));
-            for (key, value) in [
-                ("adapter", &meta.adapter),
-                ("protocol", &meta.protocol),
-                ("protocolId", &meta.protocol_id),
-            ] {
-                if !value.is_empty() {
-                    header.extend_from_slice(format!(",\"{key}\":").as_bytes());
-                    header.extend(json_string(value.as_bytes(), false));
-                }
-            }
-            if network {
-                header.extend_from_slice(
-                    format!(",\"route\":\"{}\"", super::ROUTE_NETWORK).as_bytes(),
-                );
-            }
-            header.extend_from_slice(b"}\n");
-            shared.write_line(&header);
-        }
         let boxed = Box::new(RecordingTransport { shared });
         registry_insert(&*boxed as *const RecordingTransport as usize, &boxed.shared);
         boxed
@@ -220,10 +247,11 @@ impl RecordingTransport {
         self.handle().is_recording()
     }
     pub fn error(&self) -> &str {
-        self.shared.broke_off.get().unwrap_or(&self.shared.error)
+        let out = &self.shared.out;
+        out.broke_off.get().unwrap_or(&out.error)
     }
     pub fn path(&self) -> &str {
-        &self.shared.path
+        &self.shared.out.path
     }
     /// Number of commands written so far.
     pub fn exchanges(&self) -> i32 {
@@ -259,9 +287,9 @@ impl Drop for RecordingTransport {
 
 impl Transport for RecordingTransport {
     fn write(&mut self, data: &[u8]) -> bool {
-        self.shared.write_event("tx", data, true);
+        self.shared.out.write_event("tx", data, true);
         if !normalize_command(data).is_empty() {
-            self.shared.exchanges.fetch_add(1, Ordering::Relaxed);
+            self.shared.out.exchanges.fetch_add(1, Ordering::Relaxed);
         }
         match lock(&self.shared.inner).as_mut() {
             Some(inner) => inner.write(data),
@@ -275,7 +303,7 @@ impl Transport for RecordingTransport {
             None => return Vec::new(),
         };
         if !chunk.is_empty() {
-            self.shared.write_event("rx", &chunk, true);
+            self.shared.out.write_event("rx", &chunk, true);
         }
         chunk
     }
@@ -329,6 +357,51 @@ pub fn active_recording(elm: &Elm327) -> Option<RecordingHandle> {
         .map(|shared| RecordingHandle { shared })
 }
 
+/// The raw log of a check of the whole car: a recording with a limit that
+/// also holds how the connection came about, every attempt of it, and what
+/// the program said meanwhile. It goes straight to the disk.
+#[derive(Clone)]
+pub struct RawLog {
+    out: Arc<Out>,
+}
+
+impl RawLog {
+    /// `network`: the way to the car reaches single units without OBD.
+    pub fn create(path: &str, most: u64, network: bool) -> Result<Self, String> {
+        let out = Out::create(path, most);
+        if !out.error.is_empty() {
+            return Err(out.error);
+        }
+        out.write_head("", network, &RecordingMeta::default());
+        Ok(Self { out: Arc::new(out) })
+    }
+
+    /// `inner` with everything that goes through it in the log.
+    pub fn around(&self, inner: Box<dyn Transport>) -> Box<dyn Transport> {
+        RecordingTransport::around(inner, self.out.clone())
+    }
+
+    /// From now on what this connection does, with how it was set up.
+    pub fn join(&self, elm: &mut Elm327) {
+        elm.wrap_transport(|inner| Some(self.around(inner)));
+        say_how_it_is_set_up(elm);
+    }
+
+    pub fn note(&self, text: &str) {
+        self.out.write_event("note", text.as_bytes(), false);
+    }
+
+    /// The file is complete; a connection that is still open goes on without.
+    pub fn end(&self) {
+        *lock(&self.out.file) = None;
+    }
+
+    /// Why it ended early, empty if it did not.
+    pub fn error(&self) -> &str {
+        self.out.broke_off.get().map_or("", String::as_str)
+    }
+}
+
 /// Starts a recording on an Elm327 that is already connected, without
 /// reconnecting. A recording started in the middle of a session lacks the
 /// connect sequence, so a few harmless commands follow at once (ATI, the
@@ -375,6 +448,13 @@ pub fn start_recording(elm: &mut Elm327, path: &str) -> Result<RecordingHandle, 
         return Err(error);
     };
 
+    started.note("recording started in a running session");
+    say_how_it_is_set_up(elm);
+    started.note("session continues");
+    Ok(started)
+}
+
+fn say_how_it_is_set_up(elm: &mut Elm327) {
     // The connect sequence is missing from this recording. These commands
     // stand in for it, in the order Elm327::connect sends them: each one
     // only reads or sets what connect has set already (the timing to the
@@ -382,7 +462,6 @@ pub fn start_recording(elm: &mut Elm327, path: &str) -> Result<RecordingHandle, 
     // at the end. With them a replay finds the identification, the format
     // settings, the timing, an answer to 0100 and the protocol, which is all
     // Elm327::connect needs.
-    started.note("recording started in a running session");
     let headers = elm.headers_on();
     elm.send("ATI", 1500);
     elm.send("ATE0", 1500);
@@ -405,8 +484,6 @@ pub fn start_recording(elm: &mut Elm327, path: &str) -> Result<RecordingHandle, 
     if headers {
         elm.set_headers(true);
     }
-    started.note("session continues");
-    Ok(started)
 }
 
 /// Ends a recording started with `start_recording` (or by wrapping the

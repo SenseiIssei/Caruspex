@@ -9,8 +9,9 @@ use caruspex_i18n::Language;
 use caruspex_link::Elm327;
 use caruspex_protocols::Obd2;
 use caruspex_record::{
-    RecordedDirection, RecordedEvent, Recording, RecordingMeta, RecordingTransport, ReplayPacing,
-    ReplayTransport, VIN_HIDDEN, find_vins, load_recording, parse_recording, share_recording,
+    Known, RecordedDirection, RecordedEvent, Recording, RecordingMeta, RecordingTransport,
+    ReplayPacing, ReplayTransport, VIN_HIDDEN, find_vins, load_recording, parse_recording,
+    share_recording, share_recording_with,
 };
 
 use common::language;
@@ -537,4 +538,63 @@ fn a_truck_message_does_not_keep_serial_number_and_adapter_name_in() {
         ]
     );
     assert_eq!(hidden, 2);
+}
+
+/// The same answers behind a request with its header, as an STN chip takes
+/// it, and in the frames of TP 2.0 and of the K-line.
+#[test]
+fn a_request_with_its_header_hides_the_same() {
+    let serial = "4142434431323334";
+    for (request, answer) in [
+        ("STPX H:7E0, D:22F18C, R:1", format!("62F18C{serial}")),
+        ("STP 33|STPX H:7E0, D:22F18C", format!("62F18C{serial}")),
+        ("STPX H:8217F1, D:1A98", format!("8AF1175A98{serial}00")),
+        ("8217F11A9800", format!("8AF1175A98{serial}00")),
+        (
+            "STPX H:740, D:1000021A98",
+            format!("3001000 0A5A98{serial}"),
+        ),
+    ] {
+        let (lines, ids) = answers_after(&[(request, &answer)]);
+        assert_eq!(ids, 1, "{request}");
+        assert!(!lines.concat().contains("4142"), "{request}: {lines:?}");
+    }
+    // The rest of the answer comes after an acknowledgement.
+    let (lines, _) = answers_after(&[
+        ("STPX H:740, D:1000021A98", "300 20 00 0A 5A 98 41 42 43"),
+        ("STPX H:740, D:B1", "300 11 44 31 32 33 34"),
+        ("STPX H:740, D:1100022101", "300 12 00 03 61 01 41"),
+    ]);
+    let all = lines.concat().replace(' ', "");
+    assert!(
+        !all.contains("414243") && !all.contains("44313233"),
+        "{all}"
+    );
+    assert!(all.contains("610141"), "{all}");
+}
+
+/// What the program wrote between the traffic is cleaned like its log, with
+/// everything it knows.
+#[test]
+fn notes_lose_what_the_program_knows() {
+    use RecordedDirection::Note;
+    let recording = Recording {
+        version: 1,
+        events: vec![
+            event(0.1, Note, "Connecting to Omas Stecker, STP 21|STPBR 10400"),
+            event(0.2, Note, "   <- 5A 90 57 56 57 5A 5A 5A 31 4B"),
+            event(0.3, Note, "   -> 82 10 F1 1A 90 2D"),
+        ],
+        ..Recording::default()
+    };
+    let known = Known {
+        names: &["Omas Stecker"],
+        ..Known::default()
+    };
+    let text = String::from_utf8(share_recording_with(&recording, &known).file).unwrap();
+    assert!(!text.contains("Omas"), "{text}");
+    assert!(!text.contains("5A 31 4B"), "{text}");
+    for stays in ["STPBR 10400", "-> to 10: 1A 90"] {
+        assert!(text.contains(stays), "{text}");
+    }
 }

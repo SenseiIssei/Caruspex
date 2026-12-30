@@ -1074,3 +1074,53 @@ fn short_numbers_of_a_device_or_a_workshop_go() {
     let sent = trace(&["  > ATI   ->   ELM327 v1.5 SN12345 | "]);
     assert_eq!(sent, ["> ATI -> ELM327 v1.5 <removed>"]);
 }
+
+/// Commands of an STN chip are no VIN written in groups, and the log says
+/// what they asked.
+#[test]
+fn commands_of_an_stn_chip_are_not_taken_for_a_vin() {
+    let text = |t: &str| clean_text(t, &Known::default());
+    for line in [
+        "STP 21|STPBR 10400|STPTO 300",
+        "STP 53 STPBR 500000 OK",
+        "STPX H:740,D:1000021A9B,R:1",
+        "Umgeschaltet mit STPX D:2101,R:1,T:55",
+    ] {
+        let clean = text(line);
+        assert!(!clean.contains("<VIN>"), "{line}: {clean}");
+        assert!(clean.contains("STP"), "{line}: {clean}");
+    }
+    // A VIN in groups still goes.
+    assert!(text("WVW ZZZ 1K Z 6W 123456").starts_with("<VIN>"));
+
+    let mut view = LogView::default();
+    for (line, shown) in [
+        (
+            "  > STP 21|STPBR 10400   ->   OK | OK | ",
+            "  > STP21 | STPBR10400 -> OK | OK",
+        ),
+        (
+            "  > STPX H:8210F1, D:1800FF00, T:300, R:1   ->   5800 | ",
+            "  > STPX H:8210F1 T:300 R:1: 18 00 FF 00 -> 5800",
+        ),
+        (
+            "  > STPX H:8217F1, D:1A9B   ->   NO DATA | ",
+            "  > STPX H:8217F1: 1A 9B -> NO DATA",
+        ),
+        (
+            "  > STPX H:7E0, D:22F190   ->   7F2278 | ",
+            "  > STPX H:7E0: 22 F1 90 -> 7F2278",
+        ),
+        ("  > ATKW   ->   1:EF 2:8F | ", "  > ATKW -> 1:EF 2:8F"),
+    ] {
+        assert_eq!(view.line(line), shown);
+    }
+    // The answer stays hidden where it names the car.
+    let vin: String = "WVWZZZ1KZ6W123456"
+        .bytes()
+        .map(|b| format!("{b:02X}"))
+        .collect();
+    let line = view.line(&format!("  > STPX H:7E0, D:22F190   ->   62F190{vin} | "));
+    assert!(line.contains("hidden"), "{line}");
+    assert!(!line.contains("3132"), "{line}");
+}
