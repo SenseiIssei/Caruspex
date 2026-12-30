@@ -17,10 +17,11 @@ import type { BoardValue } from "./values";
 const tr = translator("caruspex::BoardPage");
 
 // As many places as the value needs to be told apart, and no more: a last
-// digit that never stands still helps nobody. A count has none.
+// digit that never stands still helps nobody.
 export function placesOf(value: number, range?: readonly [number, number], unit?: string): number {
   const span = range ? range[1] - range[0] : Math.abs(value) * 4;
-  if (unit === "" && range && span > 5 && Number.isInteger(value)) return 0;
+  // A count, as the number of stored codes: "2", not "2.0".
+  if (unit === "" && span > 5 && Number.isInteger(value)) return 0;
   return span <= 5 ? 2 : span <= 30 ? 1 : 0;
 }
 

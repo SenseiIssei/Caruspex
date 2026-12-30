@@ -15,7 +15,7 @@ vi.mock("../../state/liveView", () => ({
     keys.map((k) => pick(live.get(k))),
 }));
 
-import { Tile, placesOf, type Histories } from "./Tile";
+import { placesOf, Tile, type Histories } from "./Tile";
 import type { BoardValue } from "./values";
 
 const KEY = 0x20_0100;

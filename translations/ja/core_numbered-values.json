@@ -24,9 +24,9 @@
  "c-numbered-values-23": "ターボチャージャー B タービン入口温度",
  "c-numbered-values-24": "ターボチャージャー B タービン出口温度",
  "c-numbered-values-25": "排気温度 バンク %1 センサー %2",
- "c-numbered-values-26": "粒子フィルター バンク %1、差圧",
- "c-numbered-values-27": "粒子フィルター バンク %1、入口圧力",
- "c-numbered-values-28": "粒子フィルター バンク %1、出口圧力",
+ "c-numbered-values-26": "DPF バンク %1、差圧",
+ "c-numbered-values-27": "DPF バンク %1、入口圧力",
+ "c-numbered-values-28": "DPF バンク %1、出口圧力",
  "c-numbered-values-29": "排出ガス制御装置 (AECD) %1、タイマー %2",
  "c-numbered-values-30": "窒素酸化物 (NOx) バンク %1 センサー %2",
  "c-numbered-values-31": "補正後の窒素酸化物 (NOx) バンク %1 センサー %2",
@@ -41,6 +41,6 @@
  "c-numbered-values-40": "ターボチャージャー A の温度",
  "c-numbered-values-41": "ターボチャージャー B の温度",
  "c-numbered-values-42": "排気温度 バンク %1",
- "c-numbered-values-43": "粒子フィルター バンク %1、圧力",
+ "c-numbered-values-43": "DPF バンク %1、圧力",
  "c-numbered-values-44": "AECD %1 から %2 の作動時間"
 }
