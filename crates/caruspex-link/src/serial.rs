@@ -301,6 +301,25 @@ mod windows_ports {
     }
 }
 
+/// VID and PID of the USB device a serial port of Linux belongs to. `device`
+/// is the entry of that name in /sys/class/tty/<port>, a link into the tree
+/// of the devices. For `ttyACM` it leads to the USB interface, right below
+/// the USB device; `ttyUSB` drivers (CH340, FTDI, CP210x) have a folder of
+/// their own below the interface. Not further up: the hub has ids as well.
+#[cfg(any(test, all(unix, not(target_os = "ios"))))]
+fn usb_ids_of(device: &std::path::Path) -> Option<(u16, u16)> {
+    let read_hex = |file: std::path::PathBuf| -> Option<u16> {
+        u16::from_str_radix(std::fs::read_to_string(file).ok()?.trim(), 16).ok()
+    };
+    let at = std::fs::canonicalize(device).ok()?;
+    at.ancestors().take(3).find_map(|dir| {
+        Some((
+            read_hex(dir.join("idVendor"))?,
+            read_hex(dir.join("idProduct"))?,
+        ))
+    })
+}
+
 /// All USB and Bluetooth serial ports under /dev.
 #[cfg(all(unix, not(target_os = "ios")))]
 pub fn enumerate_ports() -> Vec<PortInfo> {
@@ -316,18 +335,6 @@ pub fn enumerate_ports() -> Vec<PortInfo> {
         "cu.Bluetooth",
         "tty.usbserial",
     ];
-    // On Linux, VID and PID live in sysfs next to the device.
-    fn read_usb_ids(name: &str) -> Option<(u16, u16)> {
-        let base = format!("/sys/class/tty/{name}/device/../");
-        let read_hex = |file: &str| -> Option<u16> {
-            let text = std::fs::read_to_string(format!("{base}{file}")).ok()?;
-            let word = text.split_whitespace().next()?;
-            let digits: String = word.chars().take_while(|c| c.is_ascii_hexdigit()).collect();
-            Some(u32::from_str_radix(&digits, 16).unwrap_or(0) as u16)
-        };
-        Some((read_hex("idVendor")?, read_hex("idProduct")?))
-    }
-
     let mut out = Vec::new();
     let Ok(dir) = std::fs::read_dir("/dev") else {
         return out;
@@ -342,7 +349,9 @@ pub fn enumerate_ports() -> Vec<PortInfo> {
             description: name.clone(),
             ..PortInfo::default()
         };
-        if let Some((vid, pid)) = read_usb_ids(&name) {
+        // Only Linux has this folder.
+        let device = format!("/sys/class/tty/{name}/device");
+        if let Some((vid, pid)) = usb_ids_of(std::path::Path::new(&device)) {
             info.vid = vid;
             info.pid = pid;
             info.hardware_id = format!("USB VID_{vid:04X} PID_{pid:04X}");
@@ -850,6 +859,40 @@ mod tests {
         sort_ports(&mut list);
         let names: Vec<&str> = list.iter().map(|p| p.device.as_str()).collect();
         assert_eq!(names, ["COM5", "COM7", "COM1"]);
+    }
+
+    /// The folders of sysfs for one USB device with one interface. `ttyUSB`
+    /// drivers put the port in a folder of its own below the interface,
+    /// `ttyACM` hangs on the interface itself.
+    #[test]
+    fn linux_usb_ids_are_found_for_ttyusb_and_ttyacm() {
+        let root = std::env::temp_dir().join(format!("caruspex-sysfs-{}", std::process::id()));
+        let hub = root.join("usb1");
+        let device = hub.join("1-2");
+        let interface = device.join("1-2_1.0");
+        let port = interface.join("ttyUSB0");
+        std::fs::create_dir_all(&port).unwrap();
+        let ids = |at: &std::path::Path, vid: &str, pid: &str| {
+            std::fs::write(at.join("idVendor"), format!("{vid}\n")).unwrap();
+            std::fs::write(at.join("idProduct"), format!("{pid}\n")).unwrap();
+        };
+        // The hub has ids too, they are not those of the cable.
+        ids(&hub, "1d6b", "0002");
+        assert_eq!(usb_ids_of(&port), None);
+        ids(&device, "1a86", "7523");
+        assert_eq!(usb_ids_of(&port), Some((0x1A86, 0x7523)));
+        assert_eq!(usb_ids_of(&interface), Some((0x1A86, 0x7523)));
+        assert_eq!(usb_ids_of(&root.join("rfcomm0")), None);
+
+        // As the kernel has it: a link in the folder of the tty.
+        #[cfg(unix)]
+        {
+            let tty = root.join("tty-ttyUSB0");
+            std::fs::create_dir_all(&tty).unwrap();
+            std::os::unix::fs::symlink(&port, tty.join("device")).unwrap();
+            assert_eq!(usb_ids_of(&tty.join("device")), Some((0x1A86, 0x7523)));
+        }
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
