@@ -1665,7 +1665,7 @@ fn a_mercedes_is_scanned_beyond_its_list() {
         }
         // The id a known unit answers on is no address.
         assert_eq!(of(0x765).len(), usize::from(body.is_none()), "{model}");
-        let named = of(0x745)[0]["kind"] != caruspex_data::EcuKind::Other as i32;
+        let named = of(0x745)[0]["kind"] != caruspex_data::ecu_addresses::EcuKind::Other as i32;
         assert_eq!(named, body.is_some(), "{model}");
         assert!(of(0x61A).is_empty() && of(0x662).is_empty(), "{model}");
     }
