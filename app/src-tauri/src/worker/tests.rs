@@ -7,6 +7,7 @@ use caruspex_record::built_in_packs;
 
 use super::watch::LOOK_EVERY;
 use super::*;
+use crate::texts::{args, w};
 
 #[derive(Default)]
 pub(crate) struct Collect(pub Mutex<Vec<(String, Value)>>);
@@ -2960,6 +2961,11 @@ struct ScanCar {
     locked: Option<u8>,
     /// The cable comes off after so many wake-ups.
     cable_off: Option<usize>,
+    /// Somebody presses stop during the n-th reading or clearing of a
+    /// fault memory.
+    stop_at: Option<(usize, Arc<AtomicBool>)>,
+    memory_requests: usize,
+    clears: usize,
     /// What each reading of the fault memory brings; nothing stored after.
     faults: std::collections::VecDeque<Result<Vec<caruspex_protocols::Kwp1281Fault>, String>>,
 }
@@ -2975,7 +2981,19 @@ impl ScanCar {
             broken: None,
             locked: None,
             cable_off: None,
+            stop_at: None,
+            memory_requests: 0,
+            clears: 0,
             faults: Default::default(),
+        }
+    }
+
+    fn count_memory_request(&mut self) {
+        self.memory_requests += 1;
+        if let Some((at, cancel)) = &self.stop_at
+            && *at == self.memory_requests
+        {
+            cancel.store(true, Ordering::SeqCst);
         }
     }
 }
@@ -3015,9 +3033,12 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
         if self.locked.is_some() && self.locked == self.tries.last().copied() {
             return Err("no fault memory".into());
         }
+        self.count_memory_request();
         self.faults.pop_front().unwrap_or(Ok(Vec::new()))
     }
     fn clear_faults(&mut self) -> Result<(), String> {
+        self.count_memory_request();
+        self.clears += 1;
         Ok(())
     }
     fn read_group(&mut self, _: u8) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
@@ -4170,6 +4191,32 @@ fn the_kkl_scan_shows_what_is_left_after_clearing() {
     let unknown = row(vec![Ok(vec![532]), error()], 1);
     assert_eq!(unknown, (vec![], false));
     assert_eq!(row(vec![Ok(vec![532]), Ok(vec![])], 1), (vec![], true));
+}
+
+/// Stop is pressed while a unit is being cleared: no further clear goes out,
+/// and the row does not claim that clearing had no effect.
+#[test]
+fn a_stopped_kkl_scan_clears_no_more() {
+    // Stopped while the memory is read, and during the first clear.
+    for (stop_at, clears) in [(1, 0), (2, 1)] {
+        let (mut worker, sink) = bare_worker();
+        let mut car = ScanCar::new(&[0x15], &[], false);
+        let stored = caruspex_protocols::Kwp1281Fault {
+            code: 532,
+            ..Default::default()
+        };
+        car.faults = vec![Ok(vec![stored]); 6].into();
+        car.stop_at = Some((stop_at, worker.cancel.clone()));
+        worker.scan_vag_units(&mut car, 5);
+        assert_eq!(car.clears, clears);
+        let rows = Collect::named(&sink.take(), "scan_ecu_result");
+        let row = &rows.iter().find(|r| r["row"]["present"] == true).unwrap()["row"];
+        assert_eq!(row["faults"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            row["note"],
+            args(&w("%1 Einträge", "%1 entries"), &[&1]).as_str()
+        );
+    }
 }
 
 #[test]

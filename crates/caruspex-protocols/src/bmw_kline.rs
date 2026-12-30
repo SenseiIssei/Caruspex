@@ -50,7 +50,8 @@ use caruspex_link::{ByteStream, LineParity};
 
 use crate::kwp1281::KLineLog;
 use crate::kwp2000::{
-    kwp_frame, list_is_whole, negative_response_text, read_kwp_message, read_kwp_rest,
+    ANSWER_ROUNDS, kwp_frame, list_is_whole, negative_response_text, read_kwp_message,
+    read_kwp_rest, refusal,
 };
 use crate::uds::cut_list_error;
 
@@ -856,7 +857,7 @@ impl<S: ByteStream> BmwKLine<S> {
         self.send(&kwp_frame(address, TESTER, data))?;
         let mut wait = self.answer_ms;
         let mut pending = false;
-        for _ in 0..10 {
+        for _ in 0..ANSWER_ROUNDS {
             let Some(format) = self.stream.read_byte(wait) else {
                 // Silence right after the request is a missing unit.
                 return Err(if pending {
@@ -871,13 +872,13 @@ impl<S: ByteStream> BmwKLine<S> {
             if target != TESTER || source != address {
                 continue; // somebody else's conversation
             }
-            if reply.len() >= 3 && reply[0] == kwp::NEGATIVE {
-                if reply[2] == kwp::RESPONSE_PENDING {
+            if let Some(code) = refusal(data, &reply) {
+                if code == kwp::RESPONSE_PENDING {
                     wait = PENDING_MS;
                     pending = true;
                     continue;
                 }
-                return Err(BmwError::Failed(negative_response_text(reply[2])));
+                return Err(BmwError::Failed(negative_response_text(code)));
             }
             if reply.first() == Some(&(data[0] + 0x40)) {
                 self.unsettled = false;
