@@ -8,6 +8,8 @@
 
 use std::ops::Range;
 
+use crate::stn::is_command_word;
+
 /// What a marked place is replaced with.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Mark {
@@ -366,7 +368,7 @@ fn mark_words(text: &mut Text, words: &[Range<usize>]) {
         let hex = |s: &str| s.chars().all(|c| c.is_ascii_hexdigit());
         // "h0123456789abcdef" is how a call chain numbers a function.
         let hash = len == 17 && word.strip_prefix('h').is_some_and(hex);
-        let mark = if len == 17 && !hash && count > 0 && letters > 0 {
+        let mark = if len == 17 && !hash && count > 0 && letters > 0 && !is_command_word(&word) {
             Mark::Vin
         } else if hash || (len >= 8 && hex(&word)) {
             Mark::Hex
@@ -386,10 +388,16 @@ fn mark_words(text: &mut Text, words: &[Range<usize>]) {
     for from in 0..words.len() {
         let mut whole = String::new();
         for to in from..words.len() {
-            if to > from && words[to].start - words[to - 1].end != 1 {
+            let word = text.word(&words[to]);
+            // Nobody writes a VIN with a colon in it; a command for the
+            // adapter does: "STPX H:740,D:2101".
+            let apart = to > from
+                && (words[to].start - words[to - 1].end != 1
+                    || matches!(text.chars[words[to - 1].end], ':' | ',' | '|'));
+            if apart || is_command_word(&word) {
                 break;
             }
-            whole.push_str(&text.word(&words[to]));
+            whole.push_str(&word);
             if whole.len() >= 17 {
                 let count = digits(&whole);
                 if whole.len() == 17

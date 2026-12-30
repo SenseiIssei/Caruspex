@@ -3,6 +3,7 @@
 //! small JSON writer of the console tool.
 #![forbid(unsafe_code)]
 
+mod car_check;
 pub mod custom_pids;
 #[rustfmt::skip]
 mod generated;
@@ -17,8 +18,11 @@ pub mod recording;
 pub mod report;
 pub mod session;
 pub mod share;
+mod single_bytes;
+mod stn;
 pub mod twins;
 
+pub use car_check::{traffic_facts, zip};
 pub use custom_pids::{
     AddressBytes, Ambiguity, CAR_KEY_BASE, CarSetting, CarSettings, CarValue, CustomPid,
     CustomPidReader, CustomReading, DirectAsk, EquationFault, EquationState, EquationValue,
@@ -44,15 +48,17 @@ pub use pid_packs::{
     pack_pids, pack_title, pack_title_en, pack_values_en, packs_for_model,
 };
 pub use recording::{
-    RECORDING_VERSION, RecordedDirection, RecordedEvent, Recording, RecordingHandle, RecordingInfo,
-    RecordingMeta, RecordingTransport, ReplayPacing, ReplayTransport, active_recording,
-    describe_recording, load_recording, parse_recording, recording_summary, start_recording,
-    stop_recording, write_recording,
+    RECORDING_VERSION, RawLog, RecordedDirection, RecordedEvent, Recording, RecordingHandle,
+    RecordingInfo, RecordingMeta, RecordingTransport, ReplayPacing, ReplayTransport,
+    active_recording, describe_recording, load_recording, parse_recording, recording_summary,
+    start_recording, stop_recording, write_recording,
 };
 pub use report::{
     Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_shown, clean_text,
     holds_known, pack_report, unpack_report,
 };
 pub use session::ExtendedSessions;
-pub use share::{SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording};
+pub use share::{
+    SharePreview, SharedRecording, VIN_HIDDEN, find_vins, share_recording, share_recording_with,
+};
 pub use twins::twin_keys;

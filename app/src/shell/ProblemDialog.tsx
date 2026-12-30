@@ -16,11 +16,13 @@ import { closeProblem, crashTitle, problemInput, problemStore, saysNothing, type
 import { applySettings, settingsStore, useSettings } from "../state/session";
 import { sendReport } from "./sendReport";
 import { PasteNote, SecurityLink } from "./ShareRecording";
+import { canCheck, openWholeCheck } from "../state/wholeCheckOpen";
 
 const tr = translator("caruspex::Problem");
 const tc = translator("caruspex::Crash");
 const ts = translator("caruspex::Share");
 const tu = translator("caruspex::Usability");
+const tw = translator("caruspex::WholeCheck");
 
 // A sentence to tap stands on a line of its own; the second tap takes it out.
 export function toggleLine(words: string, line: string): string {
@@ -149,6 +151,22 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
           <Note tone="var(--warn)" icon="alert">
             {tr("Die Meldung wurde nicht angenommen. Du kannst sie kopieren oder auf GitHub melden.")}
           </Note>
+        ) : null}
+        {/* These need more than the last exchanges to be understood. */}
+        {["connect", "lost", "scan"].includes(problem.kind) && canCheck() ? (
+          <div className="problem-link-row">
+            <p className="muted small">{tw("Fehlen Steuergeräte oder klappt die Verbindung nicht, hilft die komplette Prüfung am meisten.")}</p>
+            <Button
+              small
+              icon="search"
+              onClick={() => {
+                closeProblem();
+                openWholeCheck();
+              }}
+            >
+              {tw("Auto komplett prüfen")}
+            </Button>
+          </div>
         ) : null}
         <label className="problem-field">
           <span>{alone ? tr("Was ist passiert?") : tr("Was wolltest du tun? (freiwillig)")}</span>

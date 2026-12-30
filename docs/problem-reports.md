@@ -129,6 +129,33 @@ Answers the report hides (VIN, serial numbers) are missing in the recording, and
 test shows what the adapter and the car answered, not how long it took. Never put a VIN into a test, not even a shortened one
 from an issue: make one up.
 
+## Check the whole car
+
+One press reads the whole car and ends with one ZIP file that answers what otherwise takes hours of questions: which adapter it
+really is, how long an answer takes, who stayed silent and after what time, what was refused.
+
+| Part | Where |
+|---|---|
+| The order of the steps, connecting again, the car that moves | `app/src/state/wholeCheck.ts`, with the jobs of `readAll.ts` |
+| Window and button | `app/src/shell/WholeCheckDialog.tsx`, `WholeCheckHost.tsx` |
+| Speed, every value once, the raw log around each connection | `app/src-tauri/src/worker/whole_check.rs` |
+| The files, cleaning, saving, sending | `app/src-tauri/src/problem/check.rs` |
+| The raw log with its limit, what it says in short, the ZIP | `RawLog` in `crates/caruspex-record/src/recording/recorder.rs`, `car_check.rs` |
+
+- In the ZIP: `report.txt` (what happened, then the adapter, times, key bytes, silent addresses and refusals), `report.json` (the
+  report as above) and `raw-log.jsonl`, a recording: `caruspex_cli read --replay raw-log.jsonl` plays it. Unlike the exchanges of
+  a report it has every request with its real time in milliseconds.
+- It only reads, asks for the speed before each step and stops when the car moves. A car that does not say its speed is checked.
+- The raw log goes to the disk as it comes and ends at 6 MB with a line that says so. It is written whatever the settings say, and
+  every connection made while the check runs is in it, also one that fails.
+- `check-raw.jsonl` is not cleaned and never leaves the folder. Cleaning deletes it; the rest goes with the window, at the next
+  start and with "Delete all data".
+- While `RECEIVER` is empty the window saves the file, shows it in its folder and opens a mail that asks to attach it. No program
+  can attach a file in every mail program, and the window says so. With a receiver it sends the file as `application/zip` and shows
+  the number to name in an issue. Nothing waits in the queue: without internet the file can be saved.
+- The receiver has to know such files (branch `problem-receiver`, `tools/report-receiver`) before an address goes into `RECEIVER`.
+- Cleaning reads the whole log at once: about 50 MB for a moment with a full one, given back right after.
+
 ## What it was in the end
 
 After a repair the fault page asks which part it was. The answer is kept with the car in the garage. Sharing it is a second

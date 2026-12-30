@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Sorun bildirme
 
 ## Kolay yol
@@ -21,6 +21,12 @@ Raporu kopyalayabilir veya kaydedebilirsiniz de. Bunun için bir sunucu olmadı�
 | aracın markası, modeli ve yılı | garajdaki notlarınız |
 | araca gönderilen son istekler ve yanıtları | ana klasörünüz |
 | son sayfalar ve düğmeler ile programın o sırada ne yaptığı | başka bir yere yazdıklarınız |
+
+## Kontrol üniteleri eksik ya da bağlanmıyor
+
+**Aracın tamamını kontrol et** düğmesine bas. Düğme, bağlantı kurulamadığında hatanın yanında, kontrol üniteleri bulunamadığında başlangıç sayfasında, sorun bildirme penceresinde ve ayarlardadır. Kontağı aç, araç dursun ve birkaç dakika bekle. Caruspex yalnızca okur: adaptörü, aracı, her değeri bir kez, arızaları ve her kontrol ünitesini.
+
+Sonunda adaptörün ve aracın söylediği her şeyi süreleriyle içeren **tek bir dosya** olur. Önce hepsine bakabilirsin; bir raporda hiç olmayan orada da yoktur. **Kaydet ve e-postayı aç** dosyayı kaydeder, klasöründe gösterir ve bana bir e-posta açar: dosyayı içine sürükle. Lütfen GitHub'a koyma, orada herkes okuyabilir.
 
 ## Hangi yol
 

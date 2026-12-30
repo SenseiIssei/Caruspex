@@ -1674,6 +1674,16 @@ export interface ProblemInput {
   units: number;
 }
 
+// The file of "Auto komplett prüfen" (problem/check.rs).
+export interface CheckFile {
+  name: string;
+  bytes: number;
+  // The part of it for people, word for word.
+  report: string;
+  // Lines of the raw log.
+  lines: number;
+}
+
 export interface ProblemReports {
   // Whether there is anybody to send to; without, nothing offers it.
   receiver: boolean;

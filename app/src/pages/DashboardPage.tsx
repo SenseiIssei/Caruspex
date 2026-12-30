@@ -25,6 +25,7 @@ import { WhatToDoCard } from "./dashboard/WhatToDoCard";
 import { ModelChoice } from "./dashboard/ModelChoice";
 import { LiveTiles } from "./dashboard/LiveTiles";
 import { GaugeCard } from "./dashboard/GaugeCard";
+import "../components/ReadSteps.css";
 import "./DashboardPage.css";
 
 const tr = translator("caruspex::DashboardPage");

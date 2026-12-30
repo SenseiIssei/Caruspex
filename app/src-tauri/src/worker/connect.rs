@@ -175,6 +175,11 @@ impl Worker {
         transport: Box<dyn Transport>,
         protocol_order: &str,
     ) -> Result<(), String> {
+        // A check of the whole car wants every attempt in its log.
+        let transport = match &self.raw_log {
+            Some(raw) => raw.around(transport),
+            None => transport,
+        };
         // An order without CAN is a car that must never be asked over it.
         let without_can = order_leaves_out_can(protocol_order);
         self.elm.set_can_allowed(!without_can);
