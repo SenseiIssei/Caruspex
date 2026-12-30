@@ -10,13 +10,13 @@ use crate::severity::Severity;
 
 pub(crate) static NUMBERS: &[Record] = &[
     q("01D89A", 5214, "", 4725, false, true, Severity::Medium, DtcSystem::Network, 64),
-    q("02010A", 4894, "", 5620, false, true, Severity::Low, DtcSystem::EngineControl, NO_DETAIL),
-    q("020D0A", 4894, "", 5620, false, true, Severity::Low, DtcSystem::EngineControl, NO_DETAIL),
+    q("02010A", 4894, "", 5620, false, true, Severity::Low, DtcSystem::Airbag, NO_DETAIL),
+    q("020D0A", 4894, "", 5620, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("021280", 4871, "", 5622, false, true, Severity::Medium, DtcSystem::Immobilizer, NO_DETAIL),
     q("021283", 5371, "", 5676, false, true, Severity::Low, DtcSystem::Immobilizer, NO_DETAIL),
-    q("02290A", 4896, "", 5623, false, true, Severity::Low, DtcSystem::EngineControl, NO_DETAIL),
+    q("02290A", 4896, "", 5623, false, true, Severity::Low, DtcSystem::Brakes, NO_DETAIL),
     q("023000", 5001, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Steering, NO_DETAIL),
-    q("02390A", 4896, "", 5623, false, true, Severity::Low, DtcSystem::EngineControl, NO_DETAIL),
+    q("02390A", 4896, "", 5623, false, true, Severity::Low, DtcSystem::Chassis, NO_DETAIL),
     q("025308", 5367, "", 4734, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("02530B", 5367, "", 5610, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("025908", 5368, "", 4734, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),

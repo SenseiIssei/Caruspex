@@ -1,13 +1,13 @@
 # Fault numbers of BMW control units, format and rules: see bmw_numbers.py
 # number;unit;part;args;fault;form;severity;system;detail;tier;source
 01D89A;APM;Message from the hybrid master control module;;message missing;-;medium;network;lost_comm;single;10147975
-02010A;ACSM;Coding data;;not qualified;-;low;engine;;single;11028925,11028930,11029070,11034462
-020D0A;HKFM;Coding data;;not qualified;-;low;engine;;single;11028925,11028930,11029070,11034462
+02010A;ACSM;Coding data;;not qualified;-;low;airbag;;single;11028925,11028930,11029070,11034462
+020D0A;HKFM;Coding data;;not qualified;-;low;body;;single;11028925,11028930,11029070,11034462
 021280;DME;Certificates of the engine control unit (type 1);;not ready;-;medium;security;;single;11002677
 021283;DME;Secure feature activation token check;;still running or unchecked;-;low;security;;single;11002677
-02290A;IB;Coding data signature;;not released;-;low;engine;;single;11028925,11028930,11029070,11034462
+02290A;IB;Coding data signature;;not released;-;low;brakes;;single;11028925,11028930,11029070,11034462
 023000;EPS;Energy saving mode active;;;-;low;steering;;single;10164001
-02390A;VIP;Coding data signature;;not released;-;low;engine;;single;11028925,11028930,11029070,11034462
+02390A;VIP;Coding data signature;;not released;-;low;chassis;;single;11028925,11028930,11029070,11034462
 025308;SPNMVL;Seat pneumatics module front left;;not coded;-;low;body;;single;11020931
 02530B;SPNMVL;Seat pneumatics module front left;;not coded for this vehicle;-;low;body;;single;11020931
 025908;SPNMVR;Seat pneumatics module front right;;not coded;-;low;body;;single;11020931
