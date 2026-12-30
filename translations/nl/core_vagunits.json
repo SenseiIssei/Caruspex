@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "De K-lijn van oudere VW, Audi, Seat en Skoda heeft een OBDLink of een KKL-kabel nodig.",
+ "c-vagunits-2": "Andere regeleenheden",
+ "c-vagunits-3": "ABS, airbag en de andere regeleenheden hebben een eigen foutgeheugen. Doorzoek eerst alle regeleenheden en controleer hier daarna opnieuw.",
+ "c-vagunits-4": "Ook in de andere regeleenheden geen fout",
+ "c-vagunits-5": "De zoektocht door alle regeleenheden vond geen opgeslagen fout.",
+ "c-vagunits-6": "Fouten in afzonderlijke regeleenheden: %1",
+ "c-vagunits-7": "%1. Het motorlampje laat deze fouten vaak niet zien. Sommige zijn oud, bijvoorbeeld door een zwakke accu. Na het wissen en een proefrit blijkt welke terugkomen.",
+ "c-vagunits-8": "Sinds wanneer staan er fouten in de regeleenheden, en zijn ze al eens onderzocht?"
+}

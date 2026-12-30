@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EcuScanRow, FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
-import { hasFaults, scanState, unitFaults, unitName, unitState, withoutGone } from "./unitFaults";
+import { hasFaults, isOlderVag, scanBus, scanState, unitFaults, unitName, unitState, withoutGone } from "./unitFaults";
 
 const dtc = (code: string, more: Partial<UdsDtcRow> = {}): UdsDtcRow => ({
   code,
@@ -38,6 +38,17 @@ const obd = (code: string, ecu = "Engine (7E8)"): FaultRow => ({
   stored: true,
   permanent: false,
   ecu,
+});
+
+describe("the units of an older VW or Audi", () => {
+  it("keep the name of their address and belong to the usual bus", () => {
+    // The immobilizer of an A4 B7 calls itself like the cluster it sits in.
+    const immobilizer = { ...unit(0x25, "KOMBI+WFS 4 H14", []), name: "Immobilizer", bus: "kline" };
+    expect(isOlderVag(immobilizer)).toBe(true);
+    expect(unitName(immobilizer)).toBe("Immobilizer");
+    expect(scanBus(immobilizer)).toBe("hs");
+    expect(isOlderVag(unit(0x737, "AIRBAG 8CH", []))).toBe(false);
+  });
 });
 
 describe("the faults of the single units", () => {

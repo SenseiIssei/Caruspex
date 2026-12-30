@@ -5,7 +5,7 @@
 // go out as events through a Sink. The timers of the Qt version (live loop,
 // basic settings, voltage) are deadlines checked between two jobs, so a stop
 // request always gets through before the next tick.
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashMap};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use caruspex_advice::connect_help::{ConnectFacts, LinkKind, connect_help};
+use caruspex_analysis::used_car::UnitFault;
 use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_i18n::l;
 use caruspex_link::{AdaptiveTiming, Elm327, StnBus, Transport};
@@ -531,6 +532,11 @@ pub struct Worker {
     /// Request, response and 29-bit flag of the units the last scan found; only these
     /// are cleared one by one.
     found_units: Vec<(u32, u32, bool)>,
+    /// The faults of the units the last search found, by request and
+    /// response, for the used car check. `None` until one ran to its end.
+    unit_faults: Option<HashMap<(u32, u32), Vec<UnitFault>>>,
+    /// The odometer of the instrument cluster, where the search read it.
+    cluster_km: Option<f64>,
     /// The same for the BMW page: the cable of the last scan there, and the
     /// protocol and address of every unit it found.
     bmw_found: (String, Vec<(BmwProtocol, u8, String)>),
@@ -765,6 +771,8 @@ impl Worker {
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
+            unit_faults: None,
+            cluster_km: None,
             bmw_found: (String::new(), Vec::new()),
             custom_poll_keys: Vec::new(),
             custom_turn: false,

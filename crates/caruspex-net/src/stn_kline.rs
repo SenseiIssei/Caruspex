@@ -318,9 +318,7 @@ impl ByteStream for StnKLine {
             return false;
         }
         // The unit waits for the next byte by now, so all in one line.
-        let keys = self
-            .command("ATKW", COMMAND_MS)
-            .and_then(|a| key_bytes(&a));
+        let keys = self.command("ATKW", COMMAND_MS).and_then(|a| key_bytes(&a));
         let Some((key1, key2)) = keys else {
             return false;
         };

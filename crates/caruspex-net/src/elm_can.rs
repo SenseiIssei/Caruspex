@@ -3,7 +3,8 @@
 //! adapters sends any 11-bit frame as it is and prints what comes back, so
 //! the transport protocol can be done here. That this reaches TP 2.0
 //! control units was shown on an Audi A4 B8 with a vLinker FS (issue 93);
-//! this module itself has only been tested against a simulated adapter.
+//! this module read engine, ABS and airbag of an Audi A4 B7 (2007) with an
+//! OBDLink EX.
 //!
 //! - `ATPB C0 01`, `ATSPB`: 11-bit ids, as many bytes as given (no padding),
 //!   no ISO-TP, 500 kbit/s.

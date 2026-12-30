@@ -296,7 +296,7 @@ export default function EcuPage() {
         eyebrow={tr("Werkstatt")}
         title={tr("Alle Steuergeräte")}
         subtitle={tr(
-          "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über das KKL-Kabel.",
+          "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über einen OBDLink oder das KKL-Kabel.",
         ) + cableNote()}
       />
       <TermStrip ids={noKklCable ? ["ecu", "uds", "can", "elm327"] : ["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
@@ -331,7 +331,7 @@ export default function EcuPage() {
       {!running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
         <div className="hint wrap fade-in">
           {tr(
-            'VW, Audi, Seat und Skoda von etwa 2004 bis 2012: Caruspex fragt hier auch über TP 2.0. Manche Steuergeräte hängen in diesen Autos nur an der K-Leitung. Die liest Caruspex mit einem KKL-Kabel auf der Seite "%1".',
+            'VW, Audi, Seat und Skoda bis etwa 2012: Caruspex fragt hier auch über TP 2.0. Manche Steuergeräte hängen nur an der K-Leitung. Mit einem OBDLink liest Caruspex sie gleich mit, sonst mit einem KKL-Kabel auf der Seite "%1".',
             t("caruspex::MainWindow", "Steuergeräte über KKL"),
           )}
         </div>

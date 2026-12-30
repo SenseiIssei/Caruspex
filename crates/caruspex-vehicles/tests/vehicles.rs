@@ -80,7 +80,10 @@ fn a_european_number_is_not_taken_for_a_north_american_one() {
     let v2 = decode_vin(&format!("WAUZZZ8E{digit}7A123456"), 2026);
     assert!(v2.check_digit_ok);
     for note in v.notes.iter().chain(&v2.notes) {
-        assert!(!note.contains("North America") && !note.contains("Nordamerika"), "{note}");
+        assert!(
+            !note.contains("North America") && !note.contains("Nordamerika"),
+            "{note}"
+        );
     }
 }
 

@@ -202,7 +202,10 @@ fn header_addresses_follow_the_known_exceptions() {
     assert_eq!(header_addresses(0x01, 0xEF, 0x8F), vec![0x01, 0x10]);
     // EDC15 and everything else: the wake-up address only.
     assert_eq!(header_addresses(0x01, 0x6B, 0x8F), vec![0x01]);
-    assert_eq!(header_addresses(0x17, 0x6B, 0x8F), vec![0x17]);
+    assert_eq!(header_addresses(0x46, 0x6B, 0x8F), vec![0x46]);
+    // The cluster of an Audi A4 B7 and the immobilizer in it.
+    assert_eq!(header_addresses(0x17, 0x6B, 0x8F), vec![0x17, 0x61]);
+    assert_eq!(header_addresses(0x25, 0x6B, 0x8F), vec![0x25, 0xC0]);
 }
 
 #[test]

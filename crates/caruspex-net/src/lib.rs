@@ -25,8 +25,8 @@ pub mod j1939_can;
 mod j2534;
 #[cfg(target_os = "linux")]
 mod socketcan;
-mod text;
 pub mod stn_kline;
+mod text;
 pub mod tp20;
 #[cfg(windows)]
 mod vendor_can;

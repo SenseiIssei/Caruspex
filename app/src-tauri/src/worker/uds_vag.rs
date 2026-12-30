@@ -92,6 +92,15 @@ fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<UdsDtcRow> {
     rows
 }
 
+/// The clusters whose measuring group 2 starts with the odometer, seen in an
+/// Audi A4 B7 (8E0920932K). Other clusters may keep something else there.
+const KNOWN_CLUSTER: &str = "8E09209";
+
+fn odometer(unit: &mut dyn VagDiagnosis) -> Option<f64> {
+    let first = unit.read_group(2).ok()?.into_iter().next()?;
+    (first.valid && first.unit == "km" && first.value > 0.0).then_some(first.value)
+}
+
 /// "03G906016KN 9748 R4 2,0L EDC 000SG": part number, software, name.
 fn identification(line: &str) -> (String, String, String) {
     let mut words = line.split_whitespace();
@@ -117,7 +126,11 @@ fn is_diesel(name: &str) -> bool {
 /// The blocks of a KWP1281 unit cut its text wherever 12 characters are over;
 /// the one with the coding comes as "[00 36 C0 18 BF]".
 fn whole_text(blocks: &[String]) -> String {
-    blocks.iter().filter(|b| !b.starts_with('[')).map(String::as_str).collect()
+    blocks
+        .iter()
+        .filter(|b| !b.starts_with('['))
+        .map(String::as_str)
+        .collect()
 }
 
 fn row_of(ecu: Ecu, unit: &mut dyn VagDiagnosis, bus: &str) -> UdsEcuRow {
@@ -158,7 +171,11 @@ fn empty_row(ecu: Ecu, bus: &str) -> UdsEcuRow {
 
 /// On the K-line the wake-up address itself.
 fn request_of(ecu: Ecu, bus: &str) -> u32 {
-    if bus == K_LINE { u32::from(ecu.address()) } else { SETUP_ID }
+    if bus == K_LINE {
+        u32::from(ecu.address())
+    } else {
+        SETUP_ID
+    }
 }
 
 impl Worker {
@@ -300,11 +317,14 @@ impl Worker {
             if ecu == Ecu::Engine {
                 self.diesel_unit = is_diesel(&row.system_name);
             }
+            if ecu == Ecu::InstrumentCluster && row.part_number.starts_with(KNOWN_CLUSTER) {
+                self.cluster_km = odometer(units);
+            }
             units.disconnect();
             turn.found.push(ecu);
             turn.present += 1;
             turn.with_faults += usize::from(!row.dtcs.is_empty());
-            self.emit("uds_ecu_result", json!({ "row": row }));
+            self.unit_found(&row);
         }
     }
 }
@@ -346,8 +366,16 @@ mod tests {
         assert_eq!(identification("Climatronic").2, "Climatronic");
         assert_eq!(identification("").0, "");
         // The comfort system of the same car, KWP1281.
-        let blocks = ["8E0959433CC ", "Komfortgerat", " T85    4135", "[00 36 C0 18 BF]"];
+        let blocks = [
+            "8E0959433CC ",
+            "Komfortgerat",
+            " T85    4135",
+            "[00 36 C0 18 BF]",
+        ];
         let (part, _, name) = identification(&whole_text(&blocks.map(String::from)));
-        assert_eq!((part.as_str(), name.as_str()), ("8E0959433CC", "Komfortgerat T85 4135"));
+        assert_eq!(
+            (part.as_str(), name.as_str()),
+            ("8E0959433CC", "Komfortgerat T85 4135")
+        );
     }
 }

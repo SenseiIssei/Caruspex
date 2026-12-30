@@ -18,6 +18,39 @@ fn fault(code: &str, kind: FaultKind, level: Level) -> UsedCarFault {
     }
 }
 
+#[test]
+fn the_faults_of_the_other_units_count() {
+    let mut input = demo();
+    let report = evaluate_used_car(&input);
+    assert!(
+        report
+            .not_checked
+            .iter()
+            .any(|n| n.section == Section::Faults)
+    );
+
+    input.faults.clear();
+    input.unit_faults = Some(vec![UnitFault {
+        unit: "ABS".into(),
+        code: "00493".into(),
+        text: String::new(),
+    }]);
+    let report = evaluate_used_car(&input);
+    let item = report.find("units_faults").expect("the fault of the ABS");
+    assert_eq!(item.level, Level::Warning);
+    assert!(item.explanation.text().contains("ABS: 00493"));
+
+    input.unit_faults = Some(Vec::new());
+    let report = evaluate_used_car(&input);
+    assert!(report.find("units_no_faults").is_some());
+    assert!(
+        report
+            .not_checked
+            .iter()
+            .all(|n| n.section != Section::Faults)
+    );
+}
+
 const DEMO_VIN: &str = "YCXDE15C7MC048217";
 
 /// The demo car as the worker reads it before anything was cleared:
