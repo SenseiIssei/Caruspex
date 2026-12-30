@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: 454de194 -->
 # Data a generátory
 
 Znalosti Caruspexu žijí v textových souborech. Skripty v Pythonu z nich dělají tabulky v Rustu, které se zabudují do
@@ -14,6 +14,7 @@ programu. **Nikdy neupravujte soubor ve složce `generated`**: změňte jeho zdr
 | Kódy motorů | `data/engines/` | `tools/gen_engines.py` |
 | Kódy výrobce z VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Rozměry | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| Čínské názvy aut | `data/names/` | `tools/gen_names.py` |
 | Tvary karoserie pro 3D pohled | `data/shapes/` | `tools/gen_shapes.py` |
 | Svolávací akce | úřady | `tools/gen_recalls.py` |
 | Otestovaná auta | `data/tested.json` | `tools/readme_languages.py` |

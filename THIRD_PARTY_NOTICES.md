@@ -54,6 +54,8 @@ License 1.1 at https://openfontlicense.org.
 | Exact spot of the OBD socket per model generation | own compilation; the rows marked in the file after Ford service messages in NHTSA's TSB data set (US government data) | MIT | data/obd_sockets.csv |
 | VIN codes of six model generations of the Volkswagen group (Octavia III, Superb III, Felicia, Polo II, Transporter VII, Amarok II) | the open vehicle data of Finland (Traficom, "Ajoneuvojen avoin data", 14 October 2026), https://tieto.traficom.fi/fi/tietotraficom/avoin-data, and the motor vehicle register of New Zealand (NZ Transport Agency Waka Kotahi, March 2026); compared with the Spanish register (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es; only the code per model was taken | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/vehicles/de_vag.csv |
 | Outer dimensions per model generation | Wikidata, https://www.wikidata.org, and the open data of the Dutch vehicle register (RDW, "Gekentekende voertuigen"), https://opendata.rdw.nl | CC0 1.0 | data/wikidata/, data/rdw/ |
+| Chinese names of brands and models | Wikidata, https://www.wikidata.org | CC0 1.0 | data/names/zh.csv |
+| Traditional and simplified characters of these names | Unihan database of Unicode 17.0.0, https://www.unicode.org/reports/tr38/ | Unicode License V3 | data/names/zh_characters.csv |
 | Recalls per model generation | the open data of the Dutch vehicle authority RDW, https://opendata.rdw.nl, and the recall files of NHTSA, https://static.nhtsa.gov/odi/ffdd/rcl/ (US government work); matched, shortened and compressed by tools/gen_recalls.py | CC0 1.0, public domain | data/recalls/ (README.md) |
 | Defects per model generation at the British roadworthiness test (MOT) | "Anonymised MOT tests and results" of the Driver and Vehicle Standards Agency (DVSA), tests of 2024, https://www.data.gov.uk/dataset/c63fca52-ae4c-4b75-bab5-8b4735e1a4c9/anonymised-mot-tests-and-results; only sums, by tools/gen_defects.py. Contains public sector information licensed under the Open Government Licence v3.0. | OGL-UK-3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ | data/defects/ (README.md) |
 | First registrations and model years of new model generations | RDW open data (CC0 1.0) and the fuel economy data of the US EPA, https://www.fueleconomy.gov (US government work); named per row | CC0 1.0, public domain | data/vehicles/ |
@@ -10706,4 +10708,50 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+### Text 199
+
+Used by: Unihan database (data).
+
+```text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
 ```

@@ -2452,6 +2452,66 @@ fn search_reads_every_script() {
     }
 }
 
+/// Models as they are written in China, Hong Kong and Taiwan.
+#[test]
+fn search_knows_chinese_names_of_models() {
+    let _guard = lock();
+    for (query, want) in [
+        ("高尔夫", "Volkswagen Golf"),
+        ("高爾夫", "Volkswagen Golf"),
+        ("大众高尔夫", "Volkswagen Golf"),
+        ("福斯 高爾夫 2015", "Volkswagen Golf"),
+        ("一汽大众速腾", "Volkswagen Jetta"),
+        ("2018款朗逸", "Volkswagen Lavida"),
+        ("途观L", "Volkswagen Tiguan"),
+        ("比亚迪秦", "BYD Qin"),
+        ("比亞迪 漢", "BYD Han"),
+        ("2022款 汉", "BYD Han"),
+        ("比亚迪海豚", "BYD Dolphin"),
+        ("元PLUS", "BYD Atto 3"),
+        ("汉兰达", "Toyota Highlander"),
+        ("漢蘭達", "Toyota Highlander"),
+        ("广汽丰田凯美瑞", "Toyota Camry"),
+        ("宏光MINI EV", "Wuling Hongguang Mini EV"),
+        ("五菱宏光ＭＩＮＩＥＶ", "Wuling Hongguang Mini EV"),
+        ("哈弗H6", "Great Wall Haval H6"),
+        ("长城哈弗 H6", "Great Wall Haval H6"),
+        ("奔腾B70", "FAW Bestune B70"),
+        ("理想L9", "Li Auto L9"),
+        ("问界M7", "Aito M7"),
+        ("奔驰E级", "Mercedes-Benz E-Klasse"),
+        ("宝马5系", "BMW 5er"),
+        ("福特野马", "Ford Mustang"),
+        ("华晨宝马X3", "BMW X3"),
+        ("日产逍客", "Nissan Qashqai"),
+        ("奇瑞瑞虎8", "Chery Tiggo 8"),
+        ("別克君威", "Buick Regal"),
+        ("本田雅閣", "Honda Accord"),
+        ("一汽奔腾B70", "FAW Bestune B70"),
+        ("大众捷达", "Volkswagen Jetta"),
+        // Not the BYD Sealion, which has the same name.
+        ("丰田海狮", "Toyota "),
+    ] {
+        let found = catalog::search(query, 5);
+        let first = found
+            .first()
+            .map(|g| format!("{} {}", g.brand, g.model))
+            .unwrap_or_default();
+        assert!(first.starts_with(want), "{query}: {first:?}");
+    }
+    // The generation still counts behind a Chinese name.
+    let fourth = catalog::search("golf 4", 1)[0];
+    assert!(std::ptr::eq(catalog::search("高尔夫4", 1)[0], fourth));
+    // One name, two cars: both are in the list, none twice.
+    let found = catalog::search("野马", 5);
+    for brand in ["Ford", "Yema"] {
+        assert!(found.iter().any(|g| g.brand == brand), "{brand}");
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    let twice = |g: &&&_| !seen.insert(std::ptr::from_ref(**g));
+    assert_eq!(found.iter().filter(twice).count(), 0);
+}
+
 /// The D22 pickup is called Terrano in Chile and came from Mexico there.
 #[test]
 fn the_pickup_named_terrano_is_known() {

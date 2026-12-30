@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: 454de194 -->
 # Data dan generator
 
 Pengetahuan Caruspex tersimpan dalam berkas teks. Skrip Python mengubahnya menjadi tabel Rust, yang dibangun ke dalam program.
@@ -14,6 +14,7 @@ Pengetahuan Caruspex tersimpan dalam berkas teks. Skrip Python mengubahnya menja
 | Kode mesin | `data/engines/` | `tools/gen_engines.py` |
 | Kode pabrikan dalam VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Dimensi | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| Nama mobil dalam bahasa Tionghoa | `data/names/` | `tools/gen_names.py` |
 | Bentuk bodi untuk tampilan 3D | `data/shapes/` | `tools/gen_shapes.py` |
 | Penarikan kembali (recall) | lembaga berwenang | `tools/gen_recalls.py` |
 | Mobil yang sudah diuji | `data/tested.json` | `tools/readme_languages.py` |

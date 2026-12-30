@@ -151,6 +151,16 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert_eq!(brand_family(brand_for_codes("", &gwm)), "GWM");
     let chery = brands(&["Chery", "Omoda", "Jaecoo"]);
     assert_eq!(brand_family(brand_for_codes("", &chery)), "CHERY");
+    // More maker codes of Chery (LNN, LVT, HJR) and the ones of BYD (LC0, LGX).
+    for (family, codes) in [
+        ("CHERY", &["Chery", "Omoda", "Jaecoo", "Jetour", "Luxeed"][..]),
+        ("CHERY", &["Chery", "Jetour", "Exeed"]),
+        ("CHERY", &["Jetour", "Chery"]),
+        ("BYD", &["BYD", "Denza", "Fang Cheng Bao", "Yangwang"]),
+        ("BYD", &["BYD", "Fang Cheng Bao"]),
+    ] {
+        assert_eq!(brand_family(brand_for_codes("", &brands(codes))), family);
+    }
     // GM: four brands, one table.
     let gm = brands(&["Chevrolet", "GMC", "Buick", "Cadillac"]);
     assert_eq!(brand_family(brand_for_codes("", &gm)), "GM");
