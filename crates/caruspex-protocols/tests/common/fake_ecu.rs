@@ -143,7 +143,9 @@ impl FakeEcu {
         if self.identification_index < self.identification.len() {
             let text = self.identification[self.identification_index].clone();
             self.identification_index += 1;
-            self.begin_block(block::ASCII_DATA, text.as_bytes());
+            // One character is one byte, also above 7F.
+            let bytes: Vec<u8> = text.chars().map(|c| c as u8).collect();
+            self.begin_block(block::ASCII_DATA, &bytes);
         } else {
             self.begin_block(block::ACK, &[]);
         }

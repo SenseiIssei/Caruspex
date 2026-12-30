@@ -110,6 +110,46 @@ export interface UdsDtcRow {
 // EcuKind of core/Uds.h.
 export type EcuKind = number;
 
+// The keys of caruspex_protocols::functions: how a unit is spoken to.
+export type FunctionWay = "obd" | "uds" | "tp20" | "kwp1281" | "kwp2000" | "bmw" | "j1939";
+
+// A control unit as far as that table has to know it.
+export interface FunctionUnit {
+  way: FunctionWay;
+  // The address of a VW, Audi, Seat or Skoda, null for all others.
+  address: number | null;
+  engine: boolean;
+  // EcuKind of a unit from the scan over UDS.
+  kind?: number;
+}
+
+// What one function of a unit is like through the adapter that was named.
+export interface FunctionRow {
+  function: "identify" | "faults" | "clear" | "measure" | "basic" | "output";
+  state: "now" | "not-yet" | "other-adapter";
+  why:
+    | ""
+    | "single-bytes"
+    | "needs-kkl"
+    | "needs-adapter"
+    | "no-obd"
+    | "obdlink-reads"
+    | "tp20-reads"
+    | "phone-reads"
+    | "bmw-cable"
+    | "engine-values-only"
+    | "values-unknown"
+    | "no-safe-way";
+  // The real cars it was done on (data/tested.json); empty: simulated only.
+  confirmed: { car: string; adapter: string }[];
+}
+
+export interface ExpectedUnit extends FunctionUnit {
+  // "" when it stands for all others.
+  name: string;
+  functions: FunctionRow[];
+}
+
 export interface UdsEcuRow {
   request: number;
   response: number;
@@ -129,6 +169,8 @@ export interface UdsEcuRow {
   // (Ford MS-CAN), "sw" (GM single wire CAN), and for older VW, Audi, Seat
   // and Skoda "tp20" or "kline"; absent from older answers.
   bus?: string;
+  // What it answered in; "" when it was only heard.
+  way?: FunctionWay | "";
   // The rate the unit talks at on the K-line.
   baud?: number;
 }
@@ -337,6 +379,8 @@ export interface UsedCarRow {
 
 export interface EcuScanRow {
   address: number;
+  // What it answered in; "" when it did not.
+  way?: FunctionWay | "";
   name: string;
   present: boolean;
   identification: string;

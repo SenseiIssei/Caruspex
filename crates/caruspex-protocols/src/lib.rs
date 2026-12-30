@@ -13,6 +13,7 @@
 pub mod bmw_kline;
 pub mod car_write;
 pub mod ecu_address;
+pub mod functions;
 mod gmlan;
 pub mod j1939;
 pub mod kwp1281;

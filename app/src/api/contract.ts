@@ -47,6 +47,9 @@ import type {
   J1939UnitRow,
   J1939ValueRow,
   J2534DeviceRow,
+  ExpectedUnit,
+  FunctionRow,
+  FunctionUnit,
   KklEcuInfo,
   LeftOutRow,
   KklSavedReport,
@@ -379,6 +382,11 @@ export interface Commands {
   run_actuator_test: Cmd<None, void>;
   // Control units the K-line pages offer (knownEcus() with ecuName()).
   kkl_ecus: Cmd<None, KklEcuInfo[]>;
+  // What the units can do through an adapter ("port" of the connected event,
+  // "kkl", "kkl-phone" or "kdcan"), one list per unit. The second one is for a
+  // make and model year (0 = unknown), before a search.
+  unit_functions: Cmd<{ port: string; units: FunctionUnit[] }, FunctionRow[][]>;
+  expected_functions: Cmd<{ brand: string; year: number; port: string }, ExpectedUnit[]>;
   // The first test of a KKL cable (worker/kkl_test.rs), both read only and
   // only on the port given: the cable test on USB only, and the guided test
   // on the car. "sim:a2" and "sim:a2:<fault>" are the simulated A2. Steps
@@ -466,6 +474,9 @@ export interface Events {
     // The pages for older VW, Audi, Seat and Skoda can go through this
     // adapter: TP 2.0, and the K-line with an OBDLink.
     olderVag?: boolean;
+    // What it goes through, for unit_functions: "elm327", "obdlink",
+    // "obdlink-no-can", "can", "network" or "network-no-obd".
+    port?: string;
     stnBuses?: string[];
     route?: ConnectRoute;
     j1939?: boolean;
@@ -529,7 +540,8 @@ export interface Events {
   kkl_message: { message: string; isError: boolean };
   kkl_protocol: { protocolName: string; isKwp2000: boolean };
   basic_setting_values: { values: LiveRow[]; watch: boolean };
-  scan_started: { total: number };
+  // adapter: through the adapter of the connection, not a cable of its own.
+  scan_started: { total: number; adapter?: boolean };
   // address: the K-line address of the unit being asked (the X-ray view
   // sends a packet to it).
   // again: the second try of a silent engine or ABS at the end of the scan;

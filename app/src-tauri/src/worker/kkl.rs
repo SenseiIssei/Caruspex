@@ -9,6 +9,9 @@ use caruspex_i18n::l;
 use caruspex_link::KLineStream;
 use caruspex_link::timing::sleep_ms;
 use caruspex_net::{KLineKind, Tp20, open_j2534_kline};
+use caruspex_protocols::functions::{
+    FunctionState, Port, UnitAt, UnitFunction, Way, does, function_state,
+};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{
     Ecu, KLineProtocol, Kwp1281Fault, MeasuringValue, VagDiagnosis, VagKLine, VagTp20,
@@ -47,8 +50,17 @@ fn measured_rows(values: &[MeasuringValue]) -> Vec<LiveRow> {
 
 /// A KKL cable on a phone only reads until somebody has tried it on a car:
 /// no clearing, no output test, no basic settings. TP 2.0 is not touched.
-fn only_reads(android: bool, on_can: bool) -> bool {
-    android && !on_can
+fn only_reads(android: bool, on_can: bool, function: UnitFunction) -> bool {
+    let (way, port) = match (on_can, android) {
+        (true, _) => (Way::Tp20, Port::CanInterface),
+        (_, true) => (Way::Kwp1281, Port::KklOnPhone),
+        _ => (Way::Kwp1281, Port::KklCable),
+    };
+    let engine = UnitAt::vag(way, Ecu::Engine.address());
+    matches!(
+        function_state(engine, function, port),
+        Some(FunctionState::OtherAdapter(_))
+    )
 }
 
 fn only_reads_text() -> String {
@@ -94,8 +106,12 @@ pub(super) fn cable_gone() -> String {
 }
 
 impl Worker {
-    fn kkl_only_reads(&self) -> bool {
-        self.lent.is_some() || only_reads(cfg!(target_os = "android"), self.kkl_on_can)
+    /// Whether this way to the car leaves the function out although another
+    /// one has it, from the table of functions. What a single unit does not
+    /// do, its driver refuses. The adapter of the connection never does more
+    /// than read here.
+    fn kkl_only_reads(&self, function: UnitFunction) -> bool {
+        self.lent.is_some() || only_reads(cfg!(target_os = "android"), self.kkl_on_can, function)
     }
 
     fn why_only_reads(&self) -> String {
@@ -329,7 +345,7 @@ impl Worker {
             );
             return;
         }
-        if self.kkl_only_reads() {
+        if self.kkl_only_reads(UnitFunction::BasicSetting) {
             self.kkl_message(self.why_only_reads(), true);
             return;
         }
@@ -337,7 +353,11 @@ impl Worker {
         if self
             .kwp
             .as_ref()
-            .is_some_and(|k| k.protocol() == KLineProtocol::Kwp2000)
+            .and_then(|k| Way::on_k_line(k.protocol()))
+            .is_some_and(|way| {
+                let engine = UnitAt::vag(way, Ecu::Engine.address());
+                !does(engine, UnitFunction::BasicSetting)
+            })
         {
             self.kkl_message(no_basic_setting(), true);
             return;
@@ -449,7 +469,7 @@ impl Worker {
             }
         };
         // The page has no such button there; this is the lock behind it.
-        let clear_attempts = if self.kkl_only_reads() {
+        let clear_attempts = if self.kkl_only_reads(UnitFunction::ClearFaults) {
             0
         } else {
             clear_attempts
@@ -602,6 +622,11 @@ impl Worker {
         }
 
         row.present = true;
+        row.way = if self.kkl_on_can {
+            Way::Tp20.key()
+        } else {
+            Way::on_k_line(probe.protocol()).map_or("", Way::key)
+        };
         let identification: Vec<String> = probe
             .identification()
             .iter()
@@ -754,7 +779,7 @@ impl Worker {
             );
             return;
         }
-        if self.kkl_only_reads() {
+        if self.kkl_only_reads(UnitFunction::OutputTest) {
             self.kkl_message(self.why_only_reads(), true);
             return;
         }
@@ -795,12 +820,25 @@ fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<FaultRow> {
 
 #[cfg(test)]
 mod tests {
-    use super::only_reads;
+    use super::{UnitFunction, only_reads};
 
     #[test]
     fn a_cable_on_a_phone_only_reads() {
-        assert!(only_reads(true, false));
-        assert!(!only_reads(true, true), "TP 2.0 over Wi-Fi stays as it was");
-        assert!(!only_reads(false, false), "nothing changes on a computer");
+        for function in [
+            UnitFunction::ClearFaults,
+            UnitFunction::BasicSetting,
+            UnitFunction::OutputTest,
+        ] {
+            assert!(only_reads(true, false, function));
+            assert!(
+                !only_reads(true, true, function),
+                "TP 2.0 over Wi-Fi stays as it was"
+            );
+            assert!(
+                !only_reads(false, false, function),
+                "nothing changes on a computer"
+            );
+        }
+        assert!(!only_reads(true, false, UnitFunction::ReadFaults));
     }
 }

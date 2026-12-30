@@ -1,0 +1,39 @@
+/* What each control unit can do: one card per unit that folds, a row per
+   function with its state, the reason and the page that does it. */
+
+.card.fn-top { display: flex; flex-flow: row wrap; align-items: center; gap: 12px; }
+.fn-top .grow { flex: 1 1 220px; }
+
+.card.fn-unit { display: block; padding: 0; }
+.fn-unit > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 12px 18px;
+  cursor: pointer;
+  list-style: none;
+}
+.fn-unit > summary::-webkit-details-marker { display: none; }
+.fn-unit > .fn-rows { padding: 0 18px 10px; }
+.fn-unit-name { font-weight: 600; overflow-wrap: anywhere; }
+.fn-arrow { flex: none; color: var(--text-muted); transition: rotate 160ms var(--ease); }
+[dir="rtl"] .fn-arrow { rotate: 180deg; }
+.fn-unit[open] .fn-arrow { rotate: 90deg; }
+[dir="rtl"] .fn-open .icon { transform: scaleX(-1); }
+
+.fn-rows { list-style: none; margin: 0; padding: 0; }
+.fn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 0; }
+.fn-row + .fn-row { border-top: 1px solid var(--row-line); }
+.fn-icon { flex: none; align-self: flex-start; margin-top: 3px; color: var(--text-muted); }
+.fn-text { flex: 1 1 220px; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.fn-name { font-weight: 600; }
+.fn-why { font-size: var(--text-note); }
+.fn-proof { display: flex; gap: 6px; align-items: flex-start; font-size: var(--text-note); color: var(--text-muted); }
+.fn-proof svg { flex: none; margin-top: 2px; color: var(--good); }
+@media (max-width: 640px) {
+  /* The button goes below the text, under it and not under the icon. */
+  .fn-open { margin-inline-start: 30px; }
+}

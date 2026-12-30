@@ -510,6 +510,8 @@ fn the_search_of_the_k_line_page_goes_through_the_adapter() {
         // The page has no such button there, and this is the lock behind it.
         clear_attempts: 3,
     });
+    // The page "Functions" takes the units as found through this adapter.
+    assert_eq!(Collect::named(&events, "scan_started")[0]["adapter"], true);
     let rows = Collect::named(&events, "scan_ecu_result");
     let there: Vec<&Value> = rows
         .iter()

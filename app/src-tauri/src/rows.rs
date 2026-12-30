@@ -156,6 +156,8 @@ pub(crate) struct UdsEcuRow {
     /// (Ford MS-CAN) or "sw" (GM single wire CAN), for the bus lines of the
     /// X-ray view. Older VAG units say "tp20" or "kline".
     pub bus: String,
+    /// The key of `functions::Way`; empty when the unit was only heard.
+    pub way: &'static str,
     /// The rate the unit talks at on the K-line.
     #[serde(skip_serializing_if = "is_zero")]
     pub baud: u32,
@@ -383,6 +385,8 @@ impl Default for HealthRow {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EcuScanRow {
     pub address: i32,
+    /// The key of `functions::Way`; empty when the unit did not answer.
+    pub way: &'static str,
     pub name: String,
     pub present: bool,
     pub identification: String,

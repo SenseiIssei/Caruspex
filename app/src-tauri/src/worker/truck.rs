@@ -134,6 +134,7 @@ impl Worker {
                 "transport": transport,
                 "protocol": protocol,
                 "rawCan": self.can_link.is_some(),
+                "port": self.port().key(),
                 "stnBuses": Vec::<String>::new(),
                 "route": route,
                 "j1939": true,

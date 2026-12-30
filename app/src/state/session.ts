@@ -8,6 +8,7 @@ import type {
   ConnectRoute,
   FaultRow,
   FreezeFrameRow,
+  FunctionUnit,
   HealthFindingRow,
   J1939IdRow,
   J1939UnitRow,
@@ -28,6 +29,7 @@ import { toast } from "../components/Toast";
 import { t, tn } from "../i18n";
 import { paced } from "../lib/clock";
 import { FrameNotifier } from "../lib/frames";
+import { kklOnlyReads } from "../lib/platform";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
 import { scanBus, withoutGone } from "../lib/unitFaults";
@@ -143,6 +145,15 @@ export interface SessionState {
   // Units the last scan did not ask because that can set off the alarm, and
   // that the user has not asked since.
   udsLeftOut: LeftOutRow[];
+  // What the connection goes through ("elm327", "obdlink" ...), and the units
+  // the pages of the K-line found over a cable of their own.
+  port: string;
+  lineUnits: LineUnit[];
+}
+
+export interface LineUnit extends FunctionUnit {
+  name: string;
+  port: string;
 }
 
 const initial: SessionState = {
@@ -193,6 +204,8 @@ const initial: SessionState = {
   udsEcus: [],
   udsOtherBuses: [],
   udsLeftOut: [],
+  port: "elm327",
+  lineUnits: [],
 };
 
 export const session = createStore<SessionState>(initial);
@@ -424,6 +437,8 @@ function resetVehicle(): Partial<SessionState> {
     udsEcus: [],
     udsOtherBuses: [],
     udsLeftOut: [],
+    port: "elm327",
+    lineUnits: [],
   };
 }
 
@@ -595,7 +610,7 @@ export function startSession(): void {
   on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));
 
-  on("connected", ({ adapter, transport, protocol, rawCan, olderVag, stnBuses, route, j1939, again }) => {
+  on("connected", ({ adapter, transport, protocol, rawCan, olderVag, port, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
     if (!again) carBefore = null;
     session.set({
@@ -609,6 +624,7 @@ export function startSession(): void {
       rawCan: rawCan === true,
       olderVag: olderVag === true,
       j1939: j1939 === true,
+      port: port ?? "elm327",
       stnBuses: stnBuses ?? [],
       route: route ?? null,
       connectedAt: isoNow(),
@@ -761,6 +777,24 @@ export function startSession(): void {
       return { udsEcus: [...list, row] };
     }),
   );
+  // The K-line pages: a scan starts its own list over, not the other one.
+  const lineUnit = (unit: LineUnit) =>
+    session.set((s) => ({
+      lineUnits: [...s.lineUnits.filter((u) => !(u.port === unit.port && u.address === unit.address)), unit],
+    }));
+  const forgetLine = (bmw: boolean) => session.set((s) => ({ lineUnits: s.lineUnits.filter((u) => (u.way === "bmw") !== bmw) }));
+  let overAdapter = false;
+  on("scan_started", ({ adapter }) => {
+    overAdapter = adapter === true;
+    forgetLine(false);
+  });
+  on("scan_ecu_result", ({ row }) => {
+    if (!row.present || !row.way) return;
+    const port = overAdapter ? session.get().port : row.way === "tp20" ? "can" : kklOnlyReads ? "kkl-phone" : "kkl";
+    lineUnit({ way: row.way, address: row.address, engine: row.address === 1, name: row.name, port });
+  });
+  on("bmw_scan_started", () => forgetLine(true));
+  on("bmw_unit", ({ row }) => lineUnit({ way: "bmw", address: row.address, engine: false, name: row.name, port: "kdcan" }));
   on("unit_vin", (told) => void import("./unitVin").then((m) => m.takeUnitVin(told)));
   on("uds_left_out_result", ({ request }) =>
     session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),

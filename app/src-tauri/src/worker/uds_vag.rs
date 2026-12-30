@@ -9,13 +9,16 @@ use caruspex_data::ecu_addresses::EcuKind;
 use caruspex_link::Transport;
 use caruspex_net::elm_can::lend_port;
 use caruspex_net::{CanLink, ElmCanLink, StnKLine, Tp20};
+use caruspex_protocols::functions::{
+    FunctionState, OLDER_VAG_UNTIL, TP20_FROM, UnitAt, UnitFunction, Way, function_state,
+};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{Ecu, KLineLog, Kwp1281Fault, VagDiagnosis, VagKLine, VagTp20};
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
 use super::Worker;
-use super::lent::{OlderUnit, Way};
+use super::lent::{OlderUnit, Way as LentWay};
 use crate::rows::*;
 
 /// How a unit of this search is told apart from those of UDS. Nothing is
@@ -169,11 +172,11 @@ fn is_diesel(name: &str) -> bool {
 }
 
 /// The blocks of a KWP1281 unit cut its text wherever 12 characters are over;
-/// the one with the coding comes as "[00 36 C0 18 BF]".
+/// the one with the coding comes as "Coding 07008 [00 36 C0 18 BF]".
 fn whole_text(blocks: &[String]) -> String {
     blocks
         .iter()
-        .filter(|b| !b.starts_with('['))
+        .filter(|b| !(b.contains('[') && b.ends_with(']')))
         .map(String::as_str)
         .collect()
 }
@@ -189,6 +192,11 @@ fn row_of(ecu: Ecu, unit: &mut dyn VagDiagnosis, bus: &str) -> UdsEcuRow {
         system_name,
         dtcs: faults.as_deref().map(fault_rows).unwrap_or_default(),
         note: faults.err().unwrap_or_default(),
+        way: if bus == TP20 {
+            Way::Tp20.key()
+        } else {
+            Way::on_k_line(unit.protocol()).map_or("", Way::key)
+        },
         ..empty_row(ecu, bus)
     }
 }
@@ -212,6 +220,7 @@ fn empty_row(ecu: Ecu, bus: &str) -> UdsEcuRow {
         note: String::new(),
         bus: bus.to_string(),
         baud: 0,
+        way: "",
     }
 }
 
@@ -231,7 +240,7 @@ impl Worker {
         let own = self.car_family.as_deref().filter(|f| !f.is_empty());
         own.unwrap_or(family) == "VAG"
             && !self.built_by_another
-            && self.model_year() <= 2012
+            && self.model_year() <= OLDER_VAG_UNTIL
             && self.can_lend()
     }
 
@@ -254,7 +263,7 @@ impl Worker {
     /// TP 2.0 came with the diagnostic CAN, about 2004.
     pub(super) fn may_speak_tp20(&self) -> bool {
         let year = self.model_year();
-        (year == 0 || year >= 2004) && self.elm.protocol_id() == '6'
+        (year == 0 || year >= TP20_FROM) && self.elm.protocol_id() == '6'
     }
 
     /// Asks the older units over TP 2.0 and those that stay silent there on
@@ -281,7 +290,9 @@ impl Worker {
         if !self.may_speak_tp20() {
             tp20.clear();
         }
-        if self.can_link.is_some() || !self.elm.is_stn() {
+        let reads = UnitFunction::ReadFaults;
+        let engine = UnitAt::vag(Way::Kwp1281, Ecu::Engine.address());
+        if function_state(engine, reads, self.port()) != Some(FunctionState::Now) {
             k_line.clear();
         }
         let mut turn = Turn {
@@ -310,10 +321,9 @@ impl Worker {
             present: turn.present,
             with_faults: turn.with_faults,
             asked: turn.index - asked,
-            engine: self
-                .older_units
-                .iter()
-                .any(|u| u.ecu == Ecu::Engine && u.way == Way::Tp20 && turn.found.contains(&u.ecu)),
+            engine: self.older_units.iter().any(|u| {
+                u.ecu == Ecu::Engine && u.way == LentWay::Tp20 && turn.found.contains(&u.ecu)
+            }),
             known_only,
         }
     }
@@ -410,7 +420,11 @@ impl Worker {
             }
             units.disconnect();
             row.baud = units.baud_of(ecu).unwrap_or(0);
-            let way = if bus == K_LINE { Way::KLine } else { Way::Tp20 };
+            let way = if bus == K_LINE {
+                LentWay::KLine
+            } else {
+                LentWay::Tp20
+            };
             self.unit_answered(OlderUnit {
                 ecu,
                 way,
@@ -467,7 +481,7 @@ mod tests {
             "8E0959433CC ",
             "Komfortgerat",
             " T85    4135",
-            "[00 36 C0 18 BF]",
+            "Codierung 07008 [00 36 C0 18 BF]",
         ];
         let (part, _, name) = identification(&whole_text(&blocks.map(String::from)));
         assert_eq!(

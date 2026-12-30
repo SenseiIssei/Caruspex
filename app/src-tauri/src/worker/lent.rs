@@ -199,7 +199,7 @@ impl Worker {
         let ways = self.borrow_adapter()?;
         let list = known_ecus();
         let total = list.len() * ways.len();
-        self.emit("scan_started", json!({ "total": total }));
+        self.emit("scan_started", json!({ "total": total, "adapter": true }));
         self.busy(true);
         let mut found: Vec<Ecu> = Vec::new();
         let mut with_faults = 0;
