@@ -134,7 +134,7 @@
  "c-truck24-133": "Ciśnienie oleju na biegu jałowym za niskie: %1 kPa",
  "c-truck24-134": "Temperatura oleju %1 °C",
  "c-truck24-135": "Olej za gorący: %1 °C",
- "c-truck24-136": "Średnio %1 km na motogodzinę, łącznie z postojami i biegiem jałowym. W transporcie dalekobieżnym to zwykle 45 do 60, w dystrybucji 25 do 40, w autobusach miejskich 15 do 20.",
+ "c-truck24-136": "Średnio %1 km na motogodzinę, łącznie z postojami i biegiem jałowym. W transporcie dalekobieżnym to zwykle 45 do 60 km, w dystrybucji 25 do 40 km, w autobusach miejskich 15 do 20 km.",
  "c-truck24-137": "Średnio %1 km na motogodzinę. Żadna ciężarówka tego nie osiąga, licząc postoje i bieg jałowy; typowo 20 do 60 km/h. Prawdopodobnie wymieniono sterownik silnika albo silnik.",
  "c-truck24-138": "Średnio tylko %1 km na motogodzinę. To pasuje do pracy na postoju, np. z żurawiem, pompą czy zabudową śmieciarki, ale też do cofniętego licznika.",
  "c-truck24-139": "Tylko %1 zapisuje numer VIN; porównanie między sterownikami nie jest możliwe.",

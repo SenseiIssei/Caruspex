@@ -134,7 +134,7 @@
  "c-truck24-133": "Presión de aceite al ralentí demasiado baja: %1 kPa",
  "c-truck24-134": "Temperatura del aceite %1 °C",
  "c-truck24-135": "Aceite demasiado caliente: %1 °C",
- "c-truck24-136": "De media, %1 km por hora de motor, con paradas y ralentí incluidos. En larga distancia suele ser de 45 a 60, en reparto de 25 a 40 y en autobuses urbanos de 15 a 20.",
+ "c-truck24-136": "De media, %1 km por hora de motor, con paradas y ralentí incluidos. En larga distancia suele ser de 45 a 60 km, en reparto de 25 a 40 km y en autobuses urbanos de 15 a 20 km.",
  "c-truck24-137": "De media, %1 km por hora de motor. Ningún camión llega a eso contando paradas y ralentí; lo normal son 20 a 60 km/h. Probablemente se cambió la unidad de control del motor o el motor.",
  "c-truck24-138": "De media, solo %1 km por hora de motor. Eso encaja con trabajo en parado, por ejemplo con grúa, bomba o equipo de recogida de basura, pero también con un cuentakilómetros atrasado.",
  "c-truck24-139": "Solo %1 guarda un VIN; no se puede comparar entre unidades de control.",
