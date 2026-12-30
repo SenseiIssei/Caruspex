@@ -34,6 +34,12 @@ use crate::obd2::Obd2;
 /// big fault memory can need a few of them.
 const PENDING_LIMIT_MS: u64 = 10000;
 const MAX_ROUNDS: usize = 25;
+/// The longest the adapter can wait for the next frame: 255 steps of 4 ms.
+const LONGEST_WAIT: &str = "ATSTFF";
+/// What a request may take then: two such waits, and some to spare.
+const PATIENT_TIMEOUT_MS: u64 = 3000;
+/// The answer time of the adapter that `Elm327::connect` sets.
+const USUAL_WAIT: &str = "ATST64";
 
 // Timeouts on the PC side. The adapter itself gives up after its own ATST
 // timer and prints "NO DATA", which normally comes much earlier.
@@ -536,13 +542,15 @@ fn opens_other_session(bytes: &[u8]) -> bool {
 /// One request with all its rounds (7F xx 78 / 21 asks again). `extended`
 /// holds the target and tester bytes of extended addressing, None for normal
 /// addressing. With `only_from` (the id as the adapter prints it) the
-/// answers of other control units do not count.
+/// answers of other control units do not count. `patient` comes back true when
+/// the adapter was told to wait longer.
 fn exchange(
     elm: &mut Elm327,
     bytes: &[u8],
     timeout_ms: u64,
     extended: Option<(u8, u8)>,
     only_from: Option<&str>,
+    patient: &mut bool,
 ) -> Exchange {
     let mut ex = Exchange::default();
     if never_sent(bytes) {
@@ -578,6 +586,8 @@ fn exchange(
 
     let start = now_ms();
     let mut asked_again = false;
+    let mut waits = 0;
+    let mut timeout_ms = timeout_ms;
     for _ in 0..MAX_ROUNDS {
         let raw = elm.send(&command, timeout_ms);
         if raw.status == ElmStatus::AdapterError {
@@ -651,6 +661,16 @@ fn exchange(
             if now_ms() - start > PENDING_LIMIT_MS {
                 ex.error = still_busy();
                 return ex;
+            }
+            // A unit that begins anew with every request is never done when it
+            // is asked faster than it works: from the second time on the
+            // adapter listens as long as it can.
+            waits += usize::from(pending);
+            if waits == 2 {
+                *patient = true;
+                at_ok(elm, "ATAT0");
+                at_ok(elm, LONGEST_WAIT);
+                timeout_ms = timeout_ms.max(PATIENT_TIMEOUT_MS);
             }
             sleep_ms(if busy && !pending { 100 } else { 20 });
             continue;
@@ -778,6 +798,8 @@ pub struct Uds<'a> {
     headers_added: bool,
     /// The code of the last refusal, `None` after any other answer.
     refused: Option<u8>,
+    /// The answer time the adapter goes back to after a longer one.
+    wait: &'static str,
 }
 
 /// The unit that a request to the OBD broadcast address is meant for, by its
@@ -812,6 +834,7 @@ impl<'a> Uds<'a> {
             only_from: None,
             headers_added: false,
             refused: None,
+            wait: USUAL_WAIT,
         }
     }
 
@@ -1028,13 +1051,20 @@ impl<'a> Uds<'a> {
     }
 
     fn exchange(&mut self, bytes: &[u8], timeout_ms: u64) -> Exchange {
+        let mut patient = false;
         let ex = exchange(
             self.elm,
             bytes,
             timeout_ms,
             self.extended,
             self.only_from.as_deref(),
+            &mut patient,
         );
+        if patient {
+            at_ok(self.elm, self.wait);
+            let level = self.elm.adaptive_timing_level().max(1);
+            at_ok(self.elm, &format!("ATAT{level}"));
+        }
         self.refused = ex.nrc;
         ex
     }
@@ -1089,6 +1119,45 @@ impl<'a> Uds<'a> {
                 message: ex.error,
             })
         }
+    }
+
+    /// Opens the receive filter for every id from 700 to 7FF and shows who
+    /// answers. False when the adapter does not take that.
+    fn listen_to_all(&mut self) -> bool {
+        if !self.elm.headers_on() {
+            if !self.elm.set_headers(true) {
+                return false;
+            }
+            self.headers_added = true;
+        }
+        at_ok(self.elm, "ATCF700")
+            && at_ok(self.elm, "ATCM700")
+            // An STN chip drops frames that match no pass filter.
+            && (!self.elm.is_stn()
+                || at_ok(self.elm, "STFPA 0700,0700")
+                || at_ok(self.elm, "STFAP 0700,0700"))
+    }
+
+    /// The id on which the unit at the selected address answers 3E 00, `None`
+    /// when nobody does. `Err` when the adapter cannot listen to all ids; the
+    /// filter of the selected unit is gone in every case.
+    fn answer_id(&mut self) -> Result<Option<u32>, ()> {
+        let ready = self.listen_to_all();
+        let raw = ready.then(|| self.elm.send("3E00", SHORT_REQUEST_MS));
+        if self.elm.is_stn() {
+            at_ok(self.elm, "ATAR");
+        }
+        let raw = raw.ok_or(())?;
+        if raw.status == ElmStatus::AdapterError {
+            return Err(());
+        }
+        // Whatever else is said on these ids is no answer to this request.
+        let answers = |b: &[u8]| matches!(b, [0x7E] | [0x7E, _] | [0x7F, 0x3E, _, ..]);
+        Ok(split_messages(&raw.lines, self.elm.header_format())
+            .iter()
+            .filter(|m| answers(&m.bytes))
+            .find_map(|m| u32::from_str_radix(&m.source, 16).ok())
+            .filter(|id| (0x700..=0x7FF).contains(id)))
     }
 
     /// 3E 00. True if the selected ECU answered.
@@ -1452,6 +1521,10 @@ fn scan(
 
     {
         let mut uds = Uds::with_both_widths(elm);
+        if shortened {
+            uds.wait = SCAN_WAIT;
+        }
+        let mut hears_all = presence.is_none();
         let total = ecus.len();
         for (i, def) in ecus.iter().enumerate() {
             if cancelled.is_some_and(|c| c()) {
@@ -1471,10 +1544,29 @@ fn scan(
                 out.push(ecu);
                 continue;
             }
+            // Where the answer comes is not known: the unit itself says it.
+            let mut answered = None;
+            if def.any_answer && hears_all {
+                let id = uds.answer_id();
+                hears_all = id.is_ok();
+                answered = id.ok().map(|id| id.is_some());
+                if let Ok(Some(id)) = id {
+                    ecu.definition.response = id;
+                }
+                if answered != Some(false)
+                    && let Err(error) = uds.select(&ecu.definition)
+                {
+                    ecu.note = error;
+                    ecu.refused_by_adapter = true;
+                    out.push(ecu);
+                    continue;
+                }
+            }
             let heard =
                 u8::try_from(def.extended_address).is_ok_and(|address| surveyed.contains(&address));
             ecu.present = match &presence {
                 Some(found) => found[i],
+                None if answered.is_some() => answered == Some(true),
                 None if heard => true,
                 // Some ECUs ignore 3E outside an extended session but do
                 // answer the identification.
@@ -1551,7 +1643,7 @@ fn scan(
     }
 
     if shortened {
-        at_ok(elm, "ATST64"); // the value Elm327::connect sets
+        at_ok(elm, USUAL_WAIT);
     }
     out
 }

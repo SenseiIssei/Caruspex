@@ -1706,6 +1706,41 @@ fn a_scan_leaves_out_what_can_set_off_the_alarm() {
     );
 }
 
+/// The units of a Renault answer at request + 0x20. The search over all usual
+/// addresses listens there when the car is one, or when the user says so for
+/// a car that tells no VIN.
+#[test]
+fn the_search_over_all_addresses_listens_where_a_renault_answers() {
+    let (mut worker, sink) = demo_worker();
+    let mut scan = |own: &str, family: &str| {
+        sink.take();
+        worker.car_family = Some(own.into());
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let started = &Collect::named(&events, "uds_scan_started")[0];
+        assert_eq!(started["generic"], true, "{own} {family}");
+        let asked: Vec<u64> = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .map(|p| p["request"].as_u64().unwrap())
+            .collect();
+        assert_eq!(started["total"], asked.len(), "{own} {family}");
+        asked
+    };
+    let renault = scan("RENAULT", "");
+    assert_eq!(scan("", "RENAULT*"), renault);
+    // The known units first, the pair of the charger among them, then the
+    // unknown ones. Never where a unit answers.
+    assert_eq!(renault[0], 0x7E0);
+    for request in [0x752, 0x792, 0x7AA, 0x701, 0x79F] {
+        assert!(renault.contains(&request), "{request:X}");
+    }
+    for answer in [0x734, 0x760, 0x793, 0x7BB] {
+        assert!(!renault.contains(&answer), "{answer:X}");
+    }
+    // Every other car as before.
+    assert!(scan("FORD", "").contains(&0x760));
+}
+
 /// The values of the app that ask the body control unit of an MG are marked,
 /// so the pages do not read them by themselves; nothing else is marked.
 #[test]

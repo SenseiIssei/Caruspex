@@ -7,7 +7,8 @@ use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
-    name_swept_units, units_of_model, wide_ecu_sweep, wide_unit,
+    name_swept_units, renault_address_sweep, units_of_model, usual_ecu_sweep, wide_ecu_sweep,
+    wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -322,9 +323,15 @@ impl Worker {
         self.uds_bus = bus;
         self.found_units.clear();
 
-        // "BMW*" is the full sweep of the BMW diagnostic addresses.
+        // "BMW*" is the full sweep of the BMW diagnostic addresses, "RENAULT*"
+        // the one of Renault and Dacia.
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
-            generic_ecu_sweep()
+            if self.car_family.is_none() {
+                self.read_car_vin();
+            }
+            usual_ecu_sweep(self.car_family.as_deref().unwrap_or_default())
+        } else if family == "RENAULT*" {
+            renault_address_sweep()
         } else if family == "BMW*" {
             bmw_address_sweep()
         } else if bus == StnBus::MediumSpeed {
@@ -334,7 +341,8 @@ impl Worker {
         } else {
             ecu_scan_list(family)
         };
-        let generic = family.is_empty() || list.is_empty() || is_partial_list(family);
+        let generic =
+            matches!(family, "" | "RENAULT*") || list.is_empty() || is_partial_list(family);
         if list.is_empty() {
             list = generic_ecu_sweep();
         }

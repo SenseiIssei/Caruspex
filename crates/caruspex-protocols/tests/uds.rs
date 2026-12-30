@@ -480,6 +480,111 @@ fn response_pending_in_the_same_answer_and_after_asking_again() {
     }
 }
 
+/// A unit whose answer id is not known: the scan listens to all ids from 700
+/// to 7FF and reads the unit where it answered. Pairs as on a Renault 5 E-Tech
+/// (7D8 answers on 7C8, busy at first).
+#[test]
+fn a_unit_with_an_open_answer_id_is_found_where_it_answers() {
+    let _lang = german();
+    let open = |request: u32, guess: u32| EcuDefinition {
+        any_answer: true,
+        ..ecu(request, guess, "Nobody knows")
+    };
+    let list = [
+        open(0x7D8, 0x7E0),
+        open(0x700, 0x720),
+        ecu(0x760, 0x768, "ABS"),
+    ];
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().set_all(
+        "3E00",
+        vec![
+            // Somebody else on these ids first, then the unit.
+            reply(
+                &[],
+                &["7C1 02 10 03 00 00 00 00 00", "7C8 03 7F 3E 21 00 00 00 00"],
+            ),
+            reply(&["NO DATA"], &["NO DATA"]),
+            reply(&["7E 00"], &["768 02 7E 00 00 00 00 00 00"]),
+        ],
+    );
+    script.lock().unwrap().set(
+        "1902FF",
+        reply(&["59 02 FF 40 35 1C AF"], &["7C8 07 59 02 FF 40 35 1C AF"]),
+    );
+    clear_sent(&script);
+    let found = scan(&mut elm, &list);
+    let unit = find_ecu(&found, 0x7D8);
+    assert!(unit.present && unit.dtcs_read, "{}", unit.note);
+    assert_eq!(unit.definition.response, 0x7C8);
+    // Silent: asked once, and the guess stays in the list.
+    let silent = find_ecu(&found, 0x700);
+    assert!(!silent.present && !silent.refused_by_adapter);
+    assert_eq!(silent.definition.response, 0x720);
+    // The next unit has its own filter again.
+    assert!(find_ecu(&found, 0x760).present);
+    let commands = sent(&script);
+    let at = |c: &str| commands.iter().position(|s| s == c).unwrap();
+    assert!(at("ATCM700") < at("ATCRA7C8") && at("ATCRA7C8") < at("1902FF"));
+    assert_eq!(count(&script, "3E00"), 3);
+    // Headers that were only needed here are off again.
+    assert!(!elm.headers_on());
+
+    // An adapter without these filters: the guess counts, asked as usual, and
+    // the filters are tried only once.
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().refused.insert("ATCF700".into());
+    script
+        .lock()
+        .unwrap()
+        .set("3E00", reply(&["7E 00"], &["720 02 7E 00 00 00 00 00 00"]));
+    let found = scan(&mut elm, &[open(0x700, 0x720), open(0x701, 0x721)]);
+    assert!(find_ecu(&found, 0x700).present);
+    assert_eq!(find_ecu(&found, 0x700).definition.response, 0x720);
+    assert_eq!(count(&script, "ATCF700"), 1);
+}
+
+/// A unit that starts anew with every request and needs longer than the
+/// adapter listens: asked
+/// again and again it would never be done. From the second "please wait" on
+/// the adapter listens longer, and goes back to its usual time afterwards.
+#[test]
+fn a_unit_that_stays_busy_gets_more_time_and_the_next_one_the_usual() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    let pending = || reply(&["7F 19 78"], &["768 03 7F 19 78 AA AA AA AA"]);
+    {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["768 01 7E AA AA AA AA AA AA"]));
+        s.set_all(
+            "1902FF",
+            vec![
+                pending(),
+                pending(),
+                // Within the longer time: the wait and the answer.
+                reply(
+                    &["7F 19 78", "59 02 FF 40 35 1C AF"],
+                    &["768 03 7F 19 78 AA AA AA AA", "768 07 59 02 FF 40 35 1C AF"],
+                ),
+            ],
+        );
+    }
+    clear_sent(&script);
+    let found = scan(&mut elm, &[ecu(0x760, 0x768, "ABS")]);
+    let unit = find_ecu(&found, 0x760);
+    assert!(unit.dtcs_read, "{}", unit.note);
+    assert_eq!(unit.dtcs[0].code, "C0035");
+
+    let timing: Vec<String> = sent(&script)
+        .into_iter()
+        .filter(|c| c.starts_with("ATST") || c.starts_with("ATAT") || c == "1902FF")
+        .collect();
+    let expected = [
+        "ATST32", "1902FF", "1902FF", "ATAT0", "ATSTFF", "1902FF", "ATST32", "ATAT1", "ATST64",
+    ];
+    assert_eq!(timing, expected);
+}
+
 #[test]
 fn negative_responses_give_readable_errors() {
     let _lang = german();

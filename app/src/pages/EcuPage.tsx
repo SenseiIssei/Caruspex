@@ -132,6 +132,9 @@ export default function EcuPage() {
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
       if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 128 Adressen (langsamer, findet alles)") });
+      // Their units answer where the usual sweep does not listen. The sweep
+      // knows that by itself once the VIN is read; an older car may tell none.
+      if (f.key === "RENAULT") out.push({ value: "RENAULT*", label: tr("Renault und Dacia: alle üblichen Adressen (langsamer, findet mehr)") });
       // The body buses of Ford and GM, only with an OBDLink that has the
       // transceiver and only for a car of that brand.
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("ms")) {
