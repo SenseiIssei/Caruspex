@@ -65,6 +65,7 @@
 		70969F07BB7A0384AC159CED /* caruspex-app_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "caruspex-app_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		74B7166667BAD1F21100D57A /* used_car.rs */ = {isa = PBXFileReference; path = used_car.rs; sourceTree = "<group>"; };
 		76B9F9E8498A1A39438C3FB5 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		7B3E9A51C6D04F18A2E5D07C /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7FF60D5C985D29CC010DCC5A /* webview_gtk.rs */ = {isa = PBXFileReference; path = webview_gtk.rs; sourceTree = "<group>"; };
 		812ACA21C9E5C7EB1254BF2E /* pdf.rs */ = {isa = PBXFileReference; path = pdf.rs; sourceTree = "<group>"; };
 		8185B2D887F85FAA1C83B09C /* reconnect_tests.rs */ = {isa = PBXFileReference; path = reconnect_tests.rs; sourceTree = "<group>"; };
@@ -309,6 +310,7 @@
 				en,
 				es,
 				fr,
+				he,
 				hi,
 				id,
 				it,
@@ -395,6 +397,7 @@
 				9CC4F43D416A005F481705CE /* en */,
 				DAFB32007C23916A371FFAE0 /* es */,
 				C6C22C49ADEDD569BFE07854 /* fr */,
+				7B3E9A51C6D04F18A2E5D07C /* he */,
 				22A8BDDDF4860FAA1C4A868F /* hi */,
 				59B9D14D6EB3A6D9CE36C338 /* id */,
 				630D1DA35955012BE668C45B /* it */,

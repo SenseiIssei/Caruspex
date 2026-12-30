@@ -101,7 +101,7 @@ jobs:
             /usr/libexec/PlistBuddy -c "Print :$key" "$app/Info.plist"
           done
           languages=$(find "$app" -maxdepth 2 -name InfoPlist.strings | wc -l | tr -d ' ')
-          [ "$languages" = 19 ] || { echo "::error::Permission texts in $languages instead of 19 languages." >&2; exit 1; }
+          [ "$languages" = 20 ] || { echo "::error::Permission texts in $languages instead of 20 languages." >&2; exit 1; }
           test -f "$app/PrivacyInfo.xcprivacy" || { echo "::error::The privacy manifest is missing." >&2; exit 1; }
 
       # A tar, because the artifact alone would lose the right to run.
