@@ -245,6 +245,7 @@ impl Worker {
         self.left_out.clear();
         self.silence.forget();
         self.found_units.clear();
+        self.other_bus_units.clear();
         self.unit_faults = None;
         self.cluster_km = None;
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the

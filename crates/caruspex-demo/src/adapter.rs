@@ -100,7 +100,7 @@ struct Reply {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Bus {
     High,       // pins 6 and 14
-    Medium,     // pins 3 and 11, 125 kbit
+    Medium,     // pins 3 and 11, 125 kbit or DemoOptions::second_pair_kbit
     SingleWire, // pin 1, 33.3 kbit
 }
 

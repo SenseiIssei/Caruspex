@@ -148,8 +148,8 @@ async function readUnits(): Promise<StepState> {
   for (const stop of off) stop();
   // Given up on, and it may still wait for its turn.
   if (!end && session.get().connected) void call("cancel_scan");
-  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false } = end?.payload ?? {};
-  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : "") });
+  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false, otherBus = "" } = end?.payload ?? {};
+  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : present ? otherBus : "") });
   if (cancelled) return "stopped";
   if (impossible) return "impossible";
   return present > 0 ? "done" : "failed";
