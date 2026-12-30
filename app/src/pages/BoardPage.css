@@ -61,6 +61,7 @@ button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px va
   font-weight: 600;
   line-height: 1.25;
   overflow-wrap: break-word;
+  hyphens: auto;
 }
 .board-missing { margin-block: auto; color: var(--text-faint); font-size: var(--text-small); }
 .board-number {
@@ -74,6 +75,8 @@ button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px va
   font-weight: 800;
   line-height: 1.05;
 }
+/* Seven characters and more, as a mileage has. */
+.board-number.long { font-size: min(34cqh, 17cqw); }
 .board-number small { color: var(--text-muted); font-family: var(--font-sans); font-size: max(12px, 0.38em); font-weight: 600; }
 .board-number.warn { color: var(--warn); }
 .board-number.text { font-size: min(18cqh, 10cqw); font-weight: 700; overflow-wrap: anywhere; }
@@ -146,6 +149,8 @@ button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px va
 .values-page section { display: flex; flex-direction: column; gap: 10px; }
 .values-page.board-full .board-grid { flex: none; grid-auto-rows: 148px; }
 .values-page .board-tile { content-visibility: auto; }
+/* The end of the name tells two sensors apart. */
+.values-page .board-name { -webkit-line-clamp: 3; }
 @container (max-width: 620px) {
   .values-page.board-full .board-grid { grid-auto-rows: 124px; }
 }
