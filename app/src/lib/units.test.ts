@@ -110,6 +110,15 @@ describe("units", () => {
     await setLanguage("de");
   });
 
+  it("says rpm where scan tools do", async () => {
+    expect(shownUnit("1/min")).toBe("1/min");
+    for (const code of ["zh", "ja", "ko"]) {
+      await setLanguage(code);
+      expect(quantity(850, "1/min")).toBe("850 rpm");
+    }
+    await setLanguage("de");
+  });
+
   it("writes money without converting it", () => {
     expect(money(12.5)).toContain("€");
     expect(usualPrice()).toBe(1.799);

@@ -111,6 +111,8 @@ export const appHandlers: PartialHandlers = {
   set_language: async ({ code }) => {
     await setCoreLanguage(code);
   },
+  // The sentences of the mock stay metric.
+  set_units: () => undefined,
   // The browser has no window zoom to set; CSS zoom on the root does the same.
   set_zoom: ({ scale }) => {
     const root = document.getElementById("root");

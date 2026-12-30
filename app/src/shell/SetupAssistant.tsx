@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { call, type VehicleGenerationInfo } from "../api";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
-import { AdapterArt, IgnitionArt, MotoSketch, SocketCloseup, SocketSketch, type AdapterKind } from "../components/SetupArt";
+import { AdapterArt, IgnitionArt, MotoSketch, SocketCloseup, SocketSketch, inDriverFootwell, type AdapterKind } from "../components/SetupArt";
 import { Button, Note, cx, useTypedNumber } from "../components/ui";
 import { t, translator } from "../i18n";
 import { ACCESS } from "../lib/access";
@@ -327,7 +327,6 @@ function SetupDialog() {
               <Note icon="map-pin" tone="var(--accent)" title={generation ? generation.displayName : tu("Die üblichen Stellen")}>
                 {locationText}
               </Note>
-              <div className="hint">{tu("Bei Autos mit dem Lenkrad rechts sitzt die Buchse meist spiegelbildlich.")}</div>
             </div>
             {spot.motorcycle ? (
               <MotoSketch label={locationText} />
@@ -335,6 +334,9 @@ function SetupDialog() {
               <div className="setup-sketches">
                 <SocketSketch location={location} spot={spot.spot} label={locationText} />
                 <SocketCloseup spot={spot.spot} cover={spot.cover} label={locationText} />
+                {inDriverFootwell(location, spot.spot) ? (
+                  <div className="hint">{tu("Gezeichnet ist ein Auto mit dem Lenkrad links. Sitzt es rechts, ist der Fußraum auf der rechten Seite gemeint.")}</div>
+                ) : null}
               </div>
             )}
           </div>

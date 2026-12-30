@@ -603,6 +603,50 @@ fn items(row: &Value) -> Vec<String> {
         .collect()
 }
 
+/// The sentences of the checks name the units of the pages, and nothing
+/// metric stays between them.
+#[test]
+fn the_checks_speak_in_miles() {
+    use caruspex_i18n::{Language, Units, with_language, with_units};
+    fn sentences(value: &Value, out: &mut Vec<String>) {
+        match value {
+            Value::String(s) => out.push(s.clone()),
+            Value::Array(list) => list.iter().for_each(|v| sentences(v, out)),
+            Value::Object(map) => map.values().for_each(|v| sentences(v, out)),
+            _ => {}
+        }
+    }
+    let read = |units| {
+        with_language(Language::English, || {
+            with_units(units, || {
+                let (mut worker, sink) = demo_worker();
+                worker.used_car_live_seconds = 1;
+                sink.take();
+                worker.handle(Job::HealthCheck(1));
+                worker.handle(Job::UsedCarCheck(String::new()));
+                let events = sink.take();
+                let mut out = Vec::new();
+                for event in ["health_result", "used_car_result"] {
+                    sentences(&Collect::named(&events, event)[0]["row"], &mut out);
+                }
+                out
+            })
+        })
+    };
+    let named = |texts: &[String], unit: &str| texts.iter().any(|t| t.contains(unit));
+    let metric = read(Units::Metric);
+    assert!(
+        named(&metric, " km,") && !named(&metric, " mi,"),
+        "{metric:?}"
+    );
+    let us = read(Units::Us);
+    assert!(named(&us, " mi,") && named(&us, " mph "), "{us:?}");
+    // The drive patterns name both: "50 to 90 km/h (30 to 55 mph)".
+    for text in us.iter().filter(|t| !t.contains(" mph)")) {
+        assert!(!text.contains(" km"), "{text}");
+    }
+}
+
 #[test]
 fn used_car_check_on_the_demo_car() {
     let (mut worker, sink) = demo_worker();
@@ -2238,6 +2282,32 @@ fn the_bmw_page_needs_a_serial_cable() {
     });
     let events = sink.take();
     assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
+}
+
+/// The cable went to another car of the same make after the scan: the same
+/// address and protocol, but another unit answers there.
+#[test]
+fn a_bmw_unit_of_another_car_is_not_cleared() {
+    let (mut worker, sink) = bare_worker();
+    let scan = Job::ScanBmw {
+        device: "sim:e46".into(),
+        clear: false,
+    };
+    worker.handle(scan);
+    for (_, address, identification) in &mut worker.bmw_found.1 {
+        if *address == 0xA4 {
+            identification.push('X');
+        }
+    }
+    sink.take();
+    worker.handle(Job::ClearBmwUnit {
+        device: "sim:e46".into(),
+        address: 0xA4,
+        protocol: "ds2".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
+    assert_eq!(worker.bmw_sims[0].1.clear_count(0xA4), 0);
 }
 
 #[test]
@@ -4652,6 +4722,26 @@ fn background_service_stays_while_any_reason_is_active() {
     assert!(!worker.background_service_wanted());
 
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A timed run reads the speed and nothing else. One that a check or a lost
+/// link ended must not keep the values of the background out for good.
+#[test]
+fn background_values_are_read_again_after_an_interrupted_timed_run() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::SetTripRunning(true));
+    let all = worker.poll_pids.clone();
+    assert!(all.contains(&0x0C) && all.contains(&0x0D), "{all:?}");
+
+    worker.handle(Job::StartTiming(vec![0x0D]));
+    assert_eq!(worker.poll_pids, [0x0D]);
+    worker.handle(Job::HealthCheck(0));
+    assert!(worker.poll_timer.active);
+    assert_eq!(worker.poll_pids, all, "after a check");
+
+    worker.handle(Job::StartTiming(vec![0x0D]));
+    worker.lose_link("out of range");
+    assert!(!worker.live_timing, "after a lost link");
 }
 
 #[test]

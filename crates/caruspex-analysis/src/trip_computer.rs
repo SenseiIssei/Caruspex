@@ -167,6 +167,9 @@ pub struct TripComputer {
 
     distance_km: f64,
     fuel_litres: f64,
+    /// What the fuel used under an earlier price cost, and how much it was.
+    cost_before: f64,
+    fuel_before: f64,
     driving_seconds: f64,
     moving_seconds: f64,
     idle_seconds: f64,
@@ -219,6 +222,8 @@ impl TripComputer {
             started: false,
             distance_km: 0.0,
             fuel_litres: 0.0,
+            cost_before: 0.0,
+            fuel_before: 0.0,
             driving_seconds: 0.0,
             moving_seconds: 0.0,
             idle_seconds: 0.0,
@@ -301,6 +306,18 @@ impl TripComputer {
         self.pending_jump_valid = false;
         self.in_harsh_accel = false;
         self.in_harsh_brake = false;
+    }
+
+    /// Another price for a litre. `from_now` after filling up on the way: what
+    /// was used so far keeps its price. Otherwise the price was wrong all along
+    /// and counts for the whole trip.
+    pub fn set_price(&mut self, per_litre: f64, from_now: bool) {
+        (self.cost_before, self.fuel_before) = if from_now {
+            (self.summary().cost, self.fuel_litres)
+        } else {
+            (0.0, 0.0)
+        };
+        self.config.fuel_price_per_litre = per_litre;
     }
 
     /// Forgets everything but the configuration.
@@ -570,7 +587,8 @@ impl TripComputer {
         let co2 = Self::co2_kg_per_litre(self.config.fuel);
         s.co2_kg = self.fuel_litres * co2;
         s.co2_grams_per_km = s.average_litres_per_100_km * co2 * 10.0;
-        s.cost = self.fuel_litres * self.config.fuel_price_per_litre;
+        s.cost = self.cost_before
+            + (self.fuel_litres - self.fuel_before) * self.config.fuel_price_per_litre;
 
         if self.driving_seconds > 0.0 {
             s.average_speed_kmh = self.distance_km / (self.driving_seconds / 3600.0);

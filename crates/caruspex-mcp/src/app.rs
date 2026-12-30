@@ -445,6 +445,11 @@ impl Loan {
                     "note": "The app is measuring right now. These are the values it reads itself; others are not possible until the person stops the measurement. Those without a pid are values of the maker or written by the person.",
                 }));
             }
+            // The battery page measures no values of the car, and a
+            // measurement that has just begun has none yet.
+            if values.is_empty() {
+                return Err("The app is measuring or recording right now, and that comes first. It has no live values to pass on at the moment; everything works once the person has stopped it.".into());
+            }
             return Err("The app is measuring or recording right now, and that comes first. read_live_values shows the values it reads itself; everything else works once the person has stopped it.".into());
         }
         if ask.tool == "scan_control_units"

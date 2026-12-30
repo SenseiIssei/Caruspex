@@ -307,7 +307,7 @@ pub struct ExtendedReply {
     /// Reassembled ISO-TP payload, service byte first.
     pub payload: Vec<u8>,
     pub error: String,
-    /// The adapter failed, so silence says nothing about the unit.
+    /// The adapter or the bus failed, so silence says nothing about the unit.
     pub adapter_failed: bool,
 }
 
@@ -405,6 +405,16 @@ pub fn extended_request(
         answered: false,
     };
     r.take(&raw.lines);
+    if !r.answered {
+        // The frames are raw here, only the lines of the adapter count.
+        let sid = bytes[0];
+        let status = decode_messages(&raw.lines, sid, elm.header_format());
+        if status.status == ElmStatus::BusError {
+            reply.error = status.message;
+            reply.adapter_failed = true;
+            return reply;
+        }
+    }
 
     if r.first_frame_seen {
         // Flow control from the tester: send everything, no pause. The
@@ -447,11 +457,23 @@ fn exchange_extended(
     let mut ex = Exchange::default();
     let sid = bytes.first().copied().unwrap_or(0);
     let start = now_ms();
+    let mut asked_again = false;
     for _ in 0..MAX_ROUNDS {
         let r = extended_request(elm, target, tester, bytes, timeout_ms);
-        if !r.answered || r.payload.is_empty() {
+        if !r.answered {
             ex.error = r.error;
-            ex.not_asked = r.adapter_failed;
+            ex.not_asked = r.adapter_failed && !ex.answered;
+            return ex;
+        }
+        if r.payload.is_empty() {
+            // The unit is there, only its answer is not whole.
+            ex.answered = true;
+            if !asked_again {
+                asked_again = true;
+                continue;
+            }
+            ex.lost = true;
+            ex.error = r.error;
             return ex;
         }
         let b = &r.payload;

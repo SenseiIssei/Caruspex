@@ -7,6 +7,7 @@ import { useState, type RefObject } from "react";
 import { call, type ConnectHelp, type ConnectRoute } from "../../api";
 import { t, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
+import { halfWidth } from "../../lib/typing";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
 import { applySettings, markConnecting, setProMode, settingsStore, useSession } from "../../state/session";
@@ -134,7 +135,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         break;
       case "can": {
         const chosen = override?.canSpec ?? s.canDevices[s.canIndex]?.spec ?? "";
-        const device = chosen === CAN_WIFI ? CAN_WIFI + s.canAddress.trim() : chosen;
+        const device = chosen === CAN_WIFI ? CAN_WIFI + halfWidth(s.canAddress).trim() : chosen;
         if (!device) {
           showError(tr("Kein CAN-Interface gefunden. Treiber installiert und Gerät eingesteckt?"));
           return;
@@ -151,7 +152,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         break;
       }
       case "enet": {
-        const host = s.enetHost.trim();
+        const host = halfWidth(s.enetHost).trim();
         // iOS lets an app search a network only with a permission of Apple's.
         if (isIos && !host) {
           showError(tr("Am iPhone kann Caruspex das Auto nicht selbst suchen. Bitte die Adresse des Autos eingeben."));

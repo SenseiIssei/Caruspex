@@ -7,6 +7,7 @@ import { Card, EmptyState, Page, PageHeader, TextInput, cx } from "../components
 import { language, locale, translator } from "../i18n";
 import { GLOSSARY, type TermId } from "../lib/glossary";
 import { useAppEvent } from "../lib/hooks";
+import { halfWidth } from "../lib/typing";
 import "./GlossaryPage.css";
 
 const tu = translator("caruspex::Usability");
@@ -35,11 +36,11 @@ export default function GlossaryPage() {
     const collator = new Intl.Collator(locale());
     return GLOSSARY.map((e) => {
       const entry = { id: e.id, term: e.term(), short: e.short(), long: e.long() };
-      return { ...entry, haystack: `${entry.term} ${entry.short} ${entry.long}`.toLocaleLowerCase() };
+      return { ...entry, haystack: halfWidth(`${entry.term} ${entry.short} ${entry.long}`).toLocaleLowerCase() };
     }).sort((a, b) => collator.compare(a.term, b.term));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lang]);
-  const needle = query.trim().toLocaleLowerCase();
+  const needle = halfWidth(query).trim().toLocaleLowerCase();
   const entries = needle ? all.filter((e) => e.haystack.includes(needle)) : all;
 
   return (

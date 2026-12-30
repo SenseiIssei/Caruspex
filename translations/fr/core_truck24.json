@@ -134,7 +134,7 @@
  "c-truck24-133": "Pression d'huile au ralenti trop basse : %1 kPa",
  "c-truck24-134": "Température d'huile %1 °C",
  "c-truck24-135": "Huile trop chaude : %1 °C",
- "c-truck24-136": "En moyenne %1 km par heure moteur, arrêts et ralenti compris. En longue distance, c'est le plus souvent 45 à 60, en distribution 25 à 40, pour les bus urbains 15 à 20.",
+ "c-truck24-136": "En moyenne %1 km par heure moteur, arrêts et ralenti compris. En longue distance, c'est le plus souvent 45 à 60 km, en distribution 25 à 40 km, pour les bus urbains 15 à 20 km.",
  "c-truck24-137": "En moyenne %1 km par heure moteur. Aucun camion n'y arrive en comptant les arrêts et le ralenti ; 20 à 60 km/h, c'est l'habituel. Le calculateur moteur ou le moteur a probablement été remplacé.",
  "c-truck24-138": "En moyenne seulement %1 km par heure moteur. Cela correspond à du travail à l'arrêt, par exemple avec une grue, une pompe ou une benne à ordures, mais aussi à un compteur kilométrique remis en arrière.",
  "c-truck24-139": "Seul %1 enregistre un VIN ; une comparaison entre calculateurs n'est pas possible.",

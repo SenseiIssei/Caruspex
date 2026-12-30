@@ -77,7 +77,7 @@ body:
     id: system
     attributes:
       label: Caruspex version and system
-      placeholder: "0.14.0 on Windows 11"
+      placeholder: "0.39.0 on Windows 11"
     validations:
       required: true
   - type: checkboxes

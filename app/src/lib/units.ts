@@ -4,6 +4,7 @@
 //
 // "auto" goes by the time zone, not by the language: an English window on a
 // German desk is common, and so is a Spanish one in Texas.
+import { call } from "../api";
 import { leftToRight, locale, localeNumber } from "../i18n";
 import { createStore, useStore } from "./store";
 
@@ -113,7 +114,13 @@ export function resolveUnits(settings: { units?: string; currency?: string }, zo
   };
 }
 
-export const setUnits = (settings: { units?: string; currency?: string }): void => unitsStore.set(resolveUnits(settings));
+export function setUnits(settings: { units?: string; currency?: string }): void {
+  const units = resolveUnits(settings);
+  unitsStore.set(units);
+  // The core writes whole sentences ("The coolant reached 212 °F") and has to
+  // know as well.
+  void call("set_units", { system: units.system }).catch(() => undefined);
+}
 
 // --- Values ---------------------------------------------------------------------
 
@@ -127,7 +134,11 @@ function conversion(unit: string, name?: string): Conversion | undefined {
   return found?.[2] !== undefined && name && DIFFERENCE.test(name) ? [found[0], found[1]] : found;
 }
 
-export const shownUnit = (unit: string, name?: string): string => conversion(unit, name)?.[0] ?? unit;
+// Scan tools and instrument clusters in China, Japan and Korea say rpm.
+const SAYS_RPM = ["zh", "ja", "ko"];
+
+export const shownUnit = (unit: string, name?: string): string =>
+  conversion(unit, name)?.[0] ?? (unit === "1/min" && SAYS_RPM.includes(locale()) ? "rpm" : unit);
 
 export function toShown(value: number, unit: string, name?: string): number {
   const c = conversion(unit, name);
