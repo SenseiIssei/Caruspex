@@ -1,7 +1,6 @@
 // The Tauri commands of app/src/api/contract.ts. Commands that talk to the
 // car put a job into the worker's channel and return at once; the answer
 // comes as events. Lookups answer directly.
-use std::fs::OpenOptions;
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::Ordering;
@@ -18,6 +17,7 @@ use crate::AppState;
 use crate::advice::{self, AdviceInputArg};
 use crate::compare;
 use crate::garage::{self, GarageCar};
+use crate::log_file::LogFile;
 use crate::measure::{BatteryInputArg, SpeedSampleArg, TripConfigArg};
 use crate::rows::ConnectRoute;
 use crate::settings::{self, AppSettings};
@@ -405,25 +405,13 @@ pub(crate) fn open_log_file(app: &AppHandle, values: &AppSettings) {
     };
     let want = values.log_to_file && !values.log_path.is_empty();
     let path = PathBuf::from(&values.log_path);
-    let changed = slot.as_ref().is_some_and(|(open, _)| *open != path);
+    let changed = slot.as_ref().is_some_and(|open| open.path() != path);
     if slot.is_some() && (!want || changed) {
         *slot = None;
     }
     if want && slot.is_none() {
-        match OpenOptions::new().create(true).append(true).open(&path) {
-            Ok(mut file) => {
-                // Everything as the car said it, so nobody posts it unawares.
-                let header = format!(
-                    "\n=== Caruspex, {} ===\n{}\n",
-                    jiff::ZonedDateTime::now().strftime("%d.%m.%Y %H:%M"),
-                    mw(
-                        "Diese Datei ist nur für dich: Sie enthält alles, auch die Fahrgestellnummer. Zum Weitergeben nimm \"Problem melden\" in der App.",
-                        "This file is for you only: it holds everything, also the VIN. To pass something on, use \"Report a problem\" in the app.",
-                    )
-                );
-                let _ = file.write_all(header.as_bytes());
-                *slot = Some((path, file));
-            }
+        match LogFile::open(path) {
+            Ok(file) => *slot = Some(file),
             Err(_) => {
                 // Swallowing this silently would be the worst option: the
                 // user would otherwise believe the log is being written.
@@ -941,6 +929,9 @@ pub(crate) fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Res
     }
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
+    }
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
     }
     if let Ok(mut pids) = state.user_pids.lock() {
         pids.clear();
@@ -1638,6 +1629,29 @@ pub(crate) fn trip_summary(state: State<'_, AppState>) -> Value {
         .trip
         .lock()
         .map(|t| t.summary())
+        .unwrap_or(Value::Null)
+}
+
+#[tauri::command]
+pub(crate) fn stats_engine(state: State<'_, AppState>, engine: measure::EngineArg) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.set_engine(engine);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_reset(state: State<'_, AppState>) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_summary(state: State<'_, AppState>) -> Value {
+    state
+        .statistics
+        .lock()
+        .map(|s| s.summary())
         .unwrap_or(Value::Null)
 }
 

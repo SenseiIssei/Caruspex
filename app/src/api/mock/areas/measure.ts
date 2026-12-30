@@ -58,7 +58,7 @@ interface Held {
 }
 
 class TripComputer {
-  private readonly config: TripConfig;
+  readonly config: TripConfig;
   private held = new Map<number, Held>();
   private lastTick = 0;
   private started = false;
@@ -474,9 +474,13 @@ const trip = { computer: new TripComputer(DEFAULT_TRIP), running: false };
 
 // The backend feeds the trip computer from its live loop; here that loop is
 // the live_values event of the demo.
+// The statistics have one of their own that always runs.
+let statistics = new TripComputer(DEFAULT_TRIP);
 subscribe("live_values", ({ rows }) => {
-  if (!trip.running) return;
-  for (const row of rows) trip.computer.addSample(row.pid, row.value, row.time);
+  for (const row of rows) {
+    statistics.addSample(row.pid, row.value, row.time);
+    if (trip.running) trip.computer.addSample(row.pid, row.value, row.time);
+  }
 });
 subscribe("closed", () => {
   trip.running = false;
@@ -1452,6 +1456,21 @@ export const measureHandlers: PartialHandlers = {
     return trip.computer.summary();
   },
   trip_summary: () => trip.computer.summary(),
+
+  // The app keeps what was counted when the engine changes, the demo starts
+  // again.
+  stats_engine: ({ engine }) => {
+    const { fuel, displacementLitres } = statistics.config;
+    if (engine.fuel === fuel && engine.displacementLitres === displacementLitres) return;
+    statistics = new TripComputer({ ...DEFAULT_TRIP, ...engine });
+  },
+  stats_reset: () => {
+    statistics = new TripComputer(statistics.config);
+  },
+  stats_summary: () => {
+    const { distanceKm, fuelLitres, averageLitresPer100Km, drivingSeconds } = statistics.summary();
+    return { distanceKm, fuelLitres, averageLitresPer100Km, litresPerHour: drivingSeconds > 0 ? (fuelLitres / drivingSeconds) * 3600 : 0 };
+  },
 
   analyze_performance: ({ samples }) => analyzePerformance(samples),
 
