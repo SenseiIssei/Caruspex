@@ -438,10 +438,14 @@ fn own_name(car: &crate::garage::GarageCar) -> Option<&str> {
             .collect()
     };
     let catalogue = words(&format!("{} {}", car.description, car.model));
-    words(&car.name)
-        .iter()
-        .any(|w| !catalogue.contains(w))
-        .then_some(car.name.as_str())
+    let name = car.name.as_str();
+    // "Audi A4 B7 (2004 to 2008)", as a car that was recognised is called.
+    let ours = || {
+        caruspex_vehicles::catalog::all().iter().any(|g| {
+            name.starts_with(g.brand) && caruspex_vehicles::catalog::display_name(g) == name
+        })
+    };
+    (words(name).iter().any(|w| !catalogue.contains(w)) && !ours()).then_some(name)
 }
 
 /// The names this computer knows that must not get into a report.
@@ -705,6 +709,14 @@ mod tests {
             serde_json::from_value(json!({ "name": name, "description": description })).unwrap()
         };
         assert_eq!(names_in(&[car("VW Golf VI")], "COM5", &[]), [""; 0]);
+        // What the garage calls a car by itself; its description has only
+        // the years, the engine and the body.
+        let found = caruspex_vehicles::catalog::find_generation("Audi", "A4", 2007).unwrap();
+        let mut named = car(&caruspex_vehicles::catalog::display_name(found));
+        named.description = "Baujahr 2007, Limousine".into();
+        assert_eq!(names_in(&[named.clone()], "COM5", &[]), [""; 0]);
+        named.name.push_str(" Oma");
+        assert_eq!(names_in(&[named], "COM5", &[]).len(), 1);
         let port = "/dev/cu.usbserial-A50285BI";
         assert_eq!(
             names_in(&[car("Omas Golf")], port, &[]),
