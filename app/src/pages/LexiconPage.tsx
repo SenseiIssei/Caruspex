@@ -11,6 +11,7 @@ import { Button, Card, Page, PageHeader, Pill, Select, cx } from "../components/
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { t, translator } from "../i18n";
 import { usePageActive } from "../lib/hooks";
+import { halfWidth } from "../lib/typing";
 import { BodyStyles } from "../lib/vehicleIdentity";
 import "./LexiconPage.css";
 
@@ -26,7 +27,7 @@ const ALL = "*";
 // What the search looks for: the code alone when it was typed with a failure
 // type byte ("P1B0F-00") or, for BMW's numbers, with 0x in front.
 export function searchText(query: string): string {
-  const q = query.trim().toLocaleLowerCase();
+  const q = halfWidth(query).trim().toLocaleLowerCase();
   return q.replace(/^0x(?=[0-9a-f]+$)/, "").replace(/^([pcbu][0-3][0-9a-f]{3})[-: ]?[0-9a-f]{2}$/, "$1");
 }
 

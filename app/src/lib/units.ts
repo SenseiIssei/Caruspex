@@ -134,7 +134,11 @@ function conversion(unit: string, name?: string): Conversion | undefined {
   return found?.[2] !== undefined && name && DIFFERENCE.test(name) ? [found[0], found[1]] : found;
 }
 
-export const shownUnit = (unit: string, name?: string): string => conversion(unit, name)?.[0] ?? unit;
+// Scan tools and instrument clusters in China, Japan and Korea say rpm.
+const SAYS_RPM = ["zh", "ja", "ko"];
+
+export const shownUnit = (unit: string, name?: string): string =>
+  conversion(unit, name)?.[0] ?? (unit === "1/min" && SAYS_RPM.includes(locale()) ? "rpm" : unit);
 
 export function toShown(value: number, unit: string, name?: string): number {
   const c = conversion(unit, name);

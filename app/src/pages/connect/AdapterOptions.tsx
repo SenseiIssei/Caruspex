@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isAndroid, isIos, isMobileApp, noKLineCable } from "../../lib/platform";
+import { endsTyping } from "../../lib/typing";
 import { BluetoothPermission, ModeChip, ObdlinkMxNote, RefreshButton } from "./parts";
 import { CAN_RATES, CAN_WIFI, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
@@ -179,7 +180,7 @@ export function AdapterOptions({
 
         {mode === "wifi" ? (
           <>
-            <TextInput className="connect-field ltr" aria-label={tu("Adresse und Port")} value={address} onChange={setAddress} onKeyDown={(e) => e.key === "Enter" && startConnect()} />
+            <TextInput className="connect-field ltr" aria-label={tu("Adresse und Port")} value={address} onChange={setAddress} onKeyDown={(e) => endsTyping(e) && startConnect()} />
             <div className="hint">
               {tr(
                 "Erst mit dem WLAN des Adapters verbinden. Die meisten nutzen 192.168.0.10, Port 35000. Bleibt das stehen, probiert Caruspex auch andere bekannte Adressen.",
@@ -260,7 +261,7 @@ export function AdapterOptions({
               placeholder={
                 isIos ? tr("Adresse des Autos, zum Beispiel 169.254.1.1") : tr("Automatisch suchen, oder die Adresse des Autos (169.254.x.x)")
               }
-              onKeyDown={(e) => e.key === "Enter" && startConnect()}
+              onKeyDown={(e) => endsTyping(e) && startConnect()}
             />
             <div className="hint">
               {isMobileApp
@@ -307,7 +308,7 @@ export function AdapterOptions({
                   className="connect-field ltr"
                   value={canAddress}
                   onChange={setCanAddress}
-                  onKeyDown={(e) => e.key === "Enter" && startConnect()}
+                  onKeyDown={(e) => endsTyping(e) && startConnect()}
                 />
                 <div className="hint">
                   {tr(

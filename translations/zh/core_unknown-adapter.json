@@ -1,5 +1,5 @@
 {
  "c-unknown-adapter-1": "设备自称是 %1。",
- "c-unknown-adapter-2": "该设备的回答不像 OBD 适配器。Caruspex 只询问了它的身份，随后立即断开了连接。列表中选对了吗？",
- "c-unknown-adapter-3": "该设备无法通过蓝牙 LE 接收 OBD 适配器所需的命令。Caruspex 没有向它发送任何内容。它确实是 OBD 适配器吗？"
+ "c-unknown-adapter-2": "该设备的应答不像 OBD 适配器。Caruspex 只询问了它的身份，随后立即断开了连接。列表中选对了吗？",
+ "c-unknown-adapter-3": "该设备不能像 OBD 适配器那样通过低功耗蓝牙接收命令。Caruspex 没有向它发送任何内容。它确实是 OBD 适配器吗？"
 }
