@@ -1,13 +1,13 @@
 {
  "c-forester12-1": "Subaru Forester 2.5（2012），自动变速箱（监听 CAN 总线）",
- "c-forester12-2": "当前挡位",
- "c-forester12-3": "换挡杆位置",
- "c-forester12-4": "换挡杆",
+ "c-forester12-2": "当前档位",
+ "c-forester12-3": "换档杆位置",
+ "c-forester12-4": "换档杆",
  "c-forester12-5": "空调压缩机开启",
  "c-forester12-6": "空调",
  "c-forester12-7": "后窗加热开启",
- "c-forester12-8": "后窗",
+ "c-forester12-8": "后窗加热",
  "c-forester12-9": "车内鼓风机开启",
  "c-forester12-10": "鼓风机",
- "c-forester12-11": "这些数值由车辆自行发送，Caruspex 只负责监听。它们是在一辆车的 OBD 接口上记录的；如果一直为空，说明您的车不发送这些数值。"
+ "c-forester12-11": "这些数值由车辆自行发送，Caruspex 只负责监听。它们是在一辆车的 OBD 接口上记录的；如果一直为空，说明你的车不发送这些数值。"
 }

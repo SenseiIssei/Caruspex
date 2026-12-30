@@ -1,6 +1,6 @@
 {
  "c-ecmp-1": "Audi e-tron GT（2021年起），电池和悬架",
- "c-ecmp-2": "Opel Mokka-e和Corsa-e, Peugeot e-208和e-2008, Citroën ë-C4, DS 3 E-Tense",
+ "c-ecmp-2": "Opel Mokka-e 和 Corsa-e、Peugeot e-208 和 e-2008、Citroën ë-C4、DS 3 E-Tense",
  "c-ecmp-3": "充电机处的12 V电压",
  "c-ecmp-4": "电池冷却液温度，入口",
  "c-ecmp-5": "电池冷却液温度，出口",
@@ -17,7 +17,7 @@
  "c-ecmp-16": "电量（整车控制单元）",
  "c-ecmp-17": "悬架高度与标准之差，车轮{n}",
  "c-ecmp-18": "12V 充电机",
- "c-ecmp-19": "传感器{n}",
+ "c-ecmp-19": "电池 T{n}",
  "c-ecmp-20": "冷却 入口",
  "c-ecmp-21": "冷却 出口",
  "c-ecmp-22": "充入能量",
