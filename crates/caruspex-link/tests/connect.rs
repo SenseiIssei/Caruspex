@@ -677,7 +677,9 @@ fn an_adapter_without_voltage_at_its_plug_is_probably_not_in_a_car() {
         );
         let mut elm = Elm327::new();
         elm.set_timeout_scale(0.01);
-        let error = elm.connect(Box::new(t), "5").unwrap_err();
+        let error = caruspex_i18n::with_language(caruspex_i18n::Language::English, || {
+            elm.connect(Box::new(t), "5").unwrap_err()
+        });
         assert_eq!(error.contains("no voltage"), expected, "{volts}: {error}");
         assert!(error.contains("No contact"), "{error}");
         assert_eq!(elm.connect_trace().bus_error, "BUS INIT: FB ERROR");
