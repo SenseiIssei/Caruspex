@@ -79,7 +79,7 @@ fn is_han(c: char) -> bool {
 
 /// Signs that are not part of a name: "阿尔法·罗密欧", "五菱 宏光".
 fn is_gap(c: char) -> bool {
-    c.is_whitespace() || "·・•･.-–_\"'“”「」".contains(c)
+    c.is_whitespace() || "·・•･.-\u{2013}_\"'“”「」".contains(c)
 }
 
 /// The query with simplified characters in lower case, without the words for a

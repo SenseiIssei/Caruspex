@@ -153,7 +153,10 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert_eq!(brand_family(brand_for_codes("", &chery)), "CHERY");
     // More maker codes of Chery (LNN, LVT, HJR) and the ones of BYD (LC0, LGX).
     for (family, codes) in [
-        ("CHERY", &["Chery", "Omoda", "Jaecoo", "Jetour", "Luxeed"][..]),
+        (
+            "CHERY",
+            &["Chery", "Omoda", "Jaecoo", "Jetour", "Luxeed"][..],
+        ),
         ("CHERY", &["Chery", "Jetour", "Exeed"]),
         ("CHERY", &["Jetour", "Chery"]),
         ("BYD", &["BYD", "Denza", "Fang Cheng Bao", "Yangwang"]),
