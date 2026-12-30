@@ -3806,6 +3806,7 @@ const EVENT_KEYS: &[&str] = &[
     "max_times",
     "after_s",
     "before_s",
+    "when",
     "disconnect",
     "cable_off",
     "dtc",
@@ -3846,6 +3847,39 @@ fn event_unit(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<
     req_string(map, "unit", path, p)
 }
 
+fn parse_pack_formula_str(
+    text: &str,
+    path: &str,
+    p: &mut Problems,
+) -> Option<caruspex_equation::TorqueEquation> {
+    let eq = caruspex_equation::TorqueEquation::new_for_pack(text);
+    if !eq.ok() {
+        p.fatal(path, format!("invalid formula: {}", eq.error()));
+        return None;
+    }
+    if eq.has_disallowed_pack_refs() {
+        p.fatal(
+            path,
+            "pack formulas cannot read vehicle bytes, [pid], BARO() or car{...}",
+        );
+        return None;
+    }
+    Some(eq)
+}
+
+fn parse_event_seconds_or_formula(
+    map: &Map<String, Value>,
+    key: &str,
+    path: &str,
+    p: &mut Problems,
+) -> Option<ValueOrFormula> {
+    let fpath = format!("{path}.{key}");
+    if let Some(Value::String(text)) = map.get(key) {
+        return parse_pack_formula_str(text, &fpath, p).map(ValueOrFormula::Formula);
+    }
+    event_seconds(map, key, path, p).map(ValueOrFormula::Fixed)
+}
+
 fn parse_event(v: &Value, index: usize, p: &mut Problems) -> Option<Event> {
     let path = format!("events[{index}]");
     let before = p.list.len();
@@ -3865,19 +3899,25 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
     known_keys(map, EVENT_KEYS, path, p);
     let mut triggers = Vec::new();
     if let Some(v) = map.get("at_s") {
-        match number(v, &format!("{path}.at_s"), p) {
-            Some(t) if t < 0.0 => {
-                p.repairable(
-                    &format!("{path}.at_s"),
-                    format!("at_s must not be negative, found {t}"),
-                    "fire the event at the start",
-                );
-                triggers.push(Trigger::AtS(0.0));
-            }
-            Some(t) => triggers.push(Trigger::AtS(t)),
-            None => {
-                p.soften_last("drop the event");
-                return None;
+        let ap = format!("{path}.at_s");
+        if let Some(text) = v.as_str() {
+            let eq = parse_pack_formula_str(text, &ap, p)?;
+            triggers.push(Trigger::AtS(ValueOrFormula::Formula(eq)));
+        } else {
+            match number(v, &ap, p) {
+                Some(t) if t < 0.0 => {
+                    p.repairable(
+                        &ap,
+                        format!("at_s must not be negative, found {t}"),
+                        "fire the event at the start",
+                    );
+                    triggers.push(Trigger::AtS(ValueOrFormula::Fixed(0.0)));
+                }
+                Some(t) => triggers.push(Trigger::AtS(ValueOrFormula::Fixed(t))),
+                None => {
+                    p.soften_last("drop the event");
+                    return None;
+                }
             }
         }
     }
@@ -4029,6 +4069,21 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
         (cooldown_s, max_times, after_s, before_s)
     };
 
+    let when = match map.get("when") {
+        None => None,
+        Some(v) => {
+            let wpath = format!("{path}.when");
+            let Some(text) = v.as_str() else {
+                p.fatal(
+                    &wpath,
+                    format!("when must be a formula string, found {}", kind(v)),
+                );
+                return None;
+            };
+            Some(parse_pack_formula_str(text, &wpath, p)?)
+        }
+    };
+
     let actions: Vec<&str> = EVENT_ACTIONS
         .iter()
         .copied()
@@ -4053,7 +4108,7 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
             let dm = object(value, &apath, p)?;
             known_keys(dm, &["seconds"], &apath, p);
             Action::Disconnect {
-                seconds: event_seconds(dm, "seconds", &apath, p)?,
+                seconds: parse_event_seconds_or_formula(dm, "seconds", &apath, p)?,
             }
         }
         "cable_off" => {
@@ -4099,37 +4154,47 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
             known_keys(sm, &["unit", "seconds"], &apath, p);
             Action::Silence {
                 unit: event_unit(sm, &apath, p)?,
-                seconds: event_seconds(sm, "seconds", &apath, p)?,
+                seconds: parse_event_seconds_or_formula(sm, "seconds", &apath, p)?,
             }
         }
         "delay" => {
             let dm = object(value, &apath, p)?;
             known_keys(dm, &["unit", "ms"], &apath, p);
             let unit = event_unit(dm, &apath, p)?;
-            let mut ms = req_number(dm, "ms", &apath, p)?;
-            if ms < 0.0 {
-                p.repairable(
-                    &format!("{apath}.ms"),
-                    format!("ms must not be negative, found {ms}"),
-                    "use 0",
-                );
-                ms = 0.0;
-            } else if ms > MAX_DELAY_MS {
-                p.repairable(
-                    &format!("{apath}.ms"),
-                    format!("ms must not be greater than {MAX_DELAY_MS}, found {ms}"),
-                    format!("use {MAX_DELAY_MS}"),
-                );
-                ms = MAX_DELAY_MS;
-            }
+            let ms = if let Some(Value::String(text)) = dm.get("ms") {
+                ValueOrFormula::Formula(parse_pack_formula_str(text, &format!("{apath}.ms"), p)?)
+            } else {
+                let mut v = req_number(dm, "ms", &apath, p)?;
+                if v < 0.0 {
+                    p.repairable(
+                        &format!("{apath}.ms"),
+                        format!("ms must not be negative, found {v}"),
+                        "use 0",
+                    );
+                    v = 0.0;
+                } else if v > MAX_DELAY_MS {
+                    p.repairable(
+                        &format!("{apath}.ms"),
+                        format!("ms must not be greater than {MAX_DELAY_MS}, found {v}"),
+                        format!("use {MAX_DELAY_MS}"),
+                    );
+                    v = MAX_DELAY_MS;
+                }
+                ValueOrFormula::Fixed(v)
+            };
             Action::Delay { unit, ms }
         }
         "set_signal" => {
             let sm = object(value, &apath, p)?;
             known_keys(sm, &["signal", "value"], &apath, p);
+            let val = if let Some(Value::String(text)) = sm.get("value") {
+                ValueOrFormula::Formula(parse_pack_formula_str(text, &format!("{apath}.value"), p)?)
+            } else {
+                ValueOrFormula::Fixed(req_number(sm, "value", &apath, p)?)
+            };
             Action::SetSignal {
                 signal: req_string(sm, "signal", &apath, p)?,
-                value: req_number(sm, "value", &apath, p)?,
+                value: val,
             }
         }
         _ => {
@@ -4145,6 +4210,7 @@ fn parse_event_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Event> {
     };
     Some(Event {
         trigger,
+        when,
         action,
         cooldown_s,
         max_times,
@@ -5334,6 +5400,45 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             p.fatal("signals", format!("unknown signal \"{name}\""));
         }
     }
+    // Validate signal references inside event "when" and formula fields.
+    for (ei, ev) in events.iter().enumerate() {
+        let mut check_eq = |eq: &caruspex_equation::TorqueEquation, field: &str| {
+            let (cur, fb) = eq.pack_signal_refs();
+            for r in cur.into_iter().chain(fb) {
+                if !signals.contains_key(&r) {
+                    p.fatal(
+                        &format!("events[{ei}].{field}"),
+                        format!("unknown signal \"{r}\""),
+                    );
+                }
+            }
+        };
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &ev.trigger {
+            check_eq(eq, "at_s");
+        }
+        if let Some(eq) = &ev.when {
+            check_eq(eq, "when");
+        }
+        match &ev.action {
+            Action::Disconnect {
+                seconds: ValueOrFormula::Formula(eq),
+            } => check_eq(eq, "disconnect.seconds"),
+            Action::Silence {
+                seconds: ValueOrFormula::Formula(eq),
+                ..
+            } => check_eq(eq, "silence.seconds"),
+            Action::Delay {
+                ms: ValueOrFormula::Formula(eq),
+                ..
+            } => check_eq(eq, "delay.ms"),
+            Action::SetSignal {
+                value: ValueOrFormula::Formula(eq),
+                ..
+            } => check_eq(eq, "set_signal.value"),
+            _ => {}
+        }
+    }
+
     // Validate FEEDBACK signal references exist (FEEDBACK edges are excluded from
     // collect_signal_refs so self-reference and previous-step loops are allowed).
     for (sig_name, signal) in &signals {
@@ -5393,6 +5498,65 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                     curves.insert_with_kind(cname.clone(), pairs, kind);
                 }
             }
+        }
+    }
+
+    // Validate curve names referenced by formula signals and event formulas.
+    for (sig_name, signal) in &signals {
+        fn check_curves(
+            s: &Signal,
+            curves: &caruspex_equation::LookupTables,
+            path: &str,
+            p: &mut Problems,
+        ) {
+            match s {
+                Signal::Formula(eq) => {
+                    for cname in eq.referenced_curves() {
+                        if curves.points(&cname).is_none() {
+                            p.fatal(path, format!("unknown curve \"{cname}\""));
+                        }
+                    }
+                }
+                Signal::Chain { base, .. } => check_curves(base, curves, path, p),
+                _ => {}
+            }
+        }
+        check_curves(signal, &curves, &format!("signals.{sig_name}"), &mut p);
+    }
+    for (ei, ev) in events.iter().enumerate() {
+        let mut check_ev_curves = |eq: &caruspex_equation::TorqueEquation, field: &str| {
+            for cname in eq.referenced_curves() {
+                if curves.points(&cname).is_none() {
+                    p.fatal(
+                        &format!("events[{ei}].{field}"),
+                        format!("unknown curve \"{cname}\""),
+                    );
+                }
+            }
+        };
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &ev.trigger {
+            check_ev_curves(eq, "at_s");
+        }
+        if let Some(eq) = &ev.when {
+            check_ev_curves(eq, "when");
+        }
+        match &ev.action {
+            Action::Disconnect {
+                seconds: ValueOrFormula::Formula(eq),
+            } => check_ev_curves(eq, "disconnect.seconds"),
+            Action::Silence {
+                seconds: ValueOrFormula::Formula(eq),
+                ..
+            } => check_ev_curves(eq, "silence.seconds"),
+            Action::Delay {
+                ms: ValueOrFormula::Formula(eq),
+                ..
+            } => check_ev_curves(eq, "delay.ms"),
+            Action::SetSignal {
+                value: ValueOrFormula::Formula(eq),
+                ..
+            } => check_ev_curves(eq, "set_signal.value"),
+            _ => {}
         }
     }
 
@@ -5942,5 +6106,12 @@ mod formula_loader_tests {
             "units": []
         }"#;
         assert!(parse_pack(unknown_fb).is_err());
+
+        let unknown_curve = r#"{
+            "format": 1, "id": "e", "protocol": 6,
+            "signals": { "s": { "formula": "RANDOM(curve='nope')" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(unknown_curve).is_err());
     }
 }

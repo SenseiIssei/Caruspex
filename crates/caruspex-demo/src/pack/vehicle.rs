@@ -66,6 +66,11 @@ struct EventState {
     done: bool,
     draws: u64,
     seed: u64,
+    when_occurrences: u64,
+    when_seed: u64,
+    action_seed: u64,
+    at_s: Option<f64>,
+    reported_invalid: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -94,6 +99,7 @@ pub struct PackRuntime {
     /// the reconnect.
     pub ended_by_pack_disconnect: bool,
     pub pending_raw: Vec<String>,
+    pub runtime_problems: Vec<String>,
     pub opened_protocol: Option<Protocol>,
     pub bus_init_sent: bool,
     held_extended: Vec<[u8; 8]>,
@@ -133,16 +139,55 @@ impl PackRuntime {
                     .unwrap_or_default(),
             })
             .collect();
+        let mut runtime_problems = Vec::new();
         let events = pack
             .events
             .iter()
             .enumerate()
-            .map(|(i, _)| EventState {
-                fired: 0,
-                last_fire: f64::NEG_INFINITY,
-                done: false,
-                draws: 0,
-                seed: derive(seed, "event", &pack.id, i),
+            .map(|(i, ev)| {
+                let at_s = match &ev.trigger {
+                    Trigger::AtS(ValueOrFormula::Fixed(t)) => Some(*t),
+                    Trigger::AtS(ValueOrFormula::Formula(eq)) => {
+                        let at_seed = derive(seed, "event_at_s", &pack.id, i);
+                        let res = eq.value_for_pack(
+                            &caruspex_equation::NoValues,
+                            None,
+                            0,
+                            0.0,
+                            &pack.curves,
+                            caruspex_equation::PackEvalContext {
+                                stream_seed: at_seed,
+                                counter: 0,
+                            },
+                        );
+                        match res
+                            .ok()
+                            .and_then(|v| v.number())
+                            .filter(|n| n.is_finite() && *n >= 0.0)
+                        {
+                            Some(t) => Some(t),
+                            None => {
+                                runtime_problems.push(format!(
+                                    "events[{i}].at_s: formula produced no valid time"
+                                ));
+                                None
+                            }
+                        }
+                    }
+                    _ => None,
+                };
+                EventState {
+                    fired: 0,
+                    last_fire: f64::NEG_INFINITY,
+                    done: false,
+                    draws: 0,
+                    seed: derive(seed, "event", &pack.id, i),
+                    when_occurrences: 0,
+                    when_seed: derive(seed, "event_when", &pack.id, i),
+                    action_seed: derive(seed, "event_action", &pack.id, i),
+                    at_s,
+                    reported_invalid: at_s.is_none() && matches!(ev.trigger, Trigger::AtS(_)),
+                }
             })
             .collect();
         let schedule = pack.fuel_schedule.as_ref().map(|cfg| {
@@ -182,6 +227,7 @@ impl PackRuntime {
             cable_off: false,
             ended_by_pack_disconnect: false,
             pending_raw: Vec::new(),
+            runtime_problems,
             opened_protocol: None,
             bus_init_sent: false,
             held_extended: Vec::new(),
@@ -489,11 +535,94 @@ impl PackRuntime {
         self.pack.units.iter().position(|u| u.name == name)
     }
 
+    fn eval_event_formula(
+        &self,
+        eq: &caruspex_equation::TorqueEquation,
+        stream_seed: u64,
+        counter: u64,
+        t: f64,
+    ) -> Option<f64> {
+        let adapter = PackEquationValues {
+            runtime: self,
+            cur_t: t,
+            prev_t: t,
+            has_prev: false,
+        };
+        eq.value_for_pack(
+            &adapter,
+            None,
+            0,
+            t,
+            &self.pack.curves,
+            caruspex_equation::PackEvalContext {
+                stream_seed,
+                counter,
+            },
+        )
+        .ok()
+        .and_then(|v| v.number())
+        .filter(|n| n.is_finite())
+    }
+
+    fn report_event_problem_once(&mut self, index: usize, field: &str) {
+        if !self.events[index].reported_invalid {
+            self.events[index].reported_invalid = true;
+            self.runtime_problems.push(format!(
+                "events[{index}].{field}: formula produced no valid result"
+            ));
+        }
+    }
+
+    /// Check optional "when" condition for a trigger occurrence. Always increments
+    /// the occurrence counter (including skipped occurrences and cooldowns).
+    fn check_when(&mut self, index: usize, t: f64) -> bool {
+        let occ = self.events[index].when_occurrences;
+        self.events[index].when_occurrences += 1;
+        let Some(eq) = self.pack.events[index].when.clone() else {
+            return true;
+        };
+        let seed = self.events[index].when_seed;
+        match self.eval_event_formula(&eq, seed, occ, t) {
+            Some(v) => v != 0.0,
+            None => {
+                self.report_event_problem_once(index, "when");
+                false
+            }
+        }
+    }
+
+    fn resolve_action_value(
+        &mut self,
+        index: usize,
+        field: &str,
+        vof: &ValueOrFormula,
+        t: f64,
+    ) -> Option<f64> {
+        match vof {
+            ValueOrFormula::Fixed(v) => Some(*v),
+            ValueOrFormula::Formula(eq) => {
+                let seed = self.events[index].action_seed;
+                let counter = self.events[index].fired as u64;
+                match self.eval_event_formula(eq, seed, counter, t) {
+                    Some(v) => Some(v),
+                    None => {
+                        self.report_event_problem_once(index, field);
+                        None
+                    }
+                }
+            }
+        }
+    }
+
     fn apply(&mut self, index: usize, t: f64) {
         let action = self.pack.events[index].action.clone();
         match action {
             Action::Disconnect { seconds } => {
-                self.disconnected_until = t + seconds;
+                let Some(s) = self.resolve_action_value(index, "disconnect.seconds", &seconds, t)
+                else {
+                    return;
+                };
+                self.disconnected_until = t + s.max(0.0);
             }
             Action::CableOff => self.cable_off = true,
             Action::Dtc {
@@ -524,17 +653,28 @@ impl PackRuntime {
                 }
             }
             Action::Silence { unit, seconds } => {
+                let Some(s) = self.resolve_action_value(index, "silence.seconds", &seconds, t)
+                else {
+                    return;
+                };
                 if let Some(i) = self.unit_index(&unit) {
-                    self.units[i].silent_until = t + seconds;
+                    self.units[i].silent_until = t + s.max(0.0);
                 }
             }
             Action::Delay { unit, ms } => {
+                let Some(m) = self.resolve_action_value(index, "delay.ms", &ms, t) else {
+                    return;
+                };
                 if let Some(i) = self.unit_index(&unit) {
-                    self.units[i].delay_ms = ms;
+                    self.units[i].delay_ms = m.clamp(0.0, 60_000.0);
                 }
             }
             Action::SetSignal { signal, value } => {
-                self.overrides.insert(signal, value);
+                let Some(v) = self.resolve_action_value(index, "set_signal.value", &value, t)
+                else {
+                    return;
+                };
+                self.overrides.insert(signal, v);
             }
             Action::RawLine(line) => self.pending_raw.push(line),
         }
@@ -577,18 +717,57 @@ impl PackRuntime {
         while self.processed_second < target {
             self.processed_second += 1;
             let tick_t = self.processed_second as f64;
-            self.fire_deterministic_time(tick_t);
+            // Fire strictly earlier AtS events first.
+            self.fire_deterministic_time_before(tick_t);
+            // At tick_t, process AtS(at == tick_t) and RatePerMinute in pack order.
             for i in 0..self.pack.events.len() {
-                if let Trigger::RatePerMinute(rate) = self.pack.events[i].trigger {
-                    let p = 1.0 - (-rate / 60.0).exp();
-                    let roll = self.draw(i);
-                    if roll < p && self.eligible(i, tick_t) {
-                        self.apply(i, tick_t);
+                match self.pack.events[i].trigger {
+                    Trigger::AtS(_) => {
+                        if !self.events[i].done
+                            && let Some(at) = self.events[i].at_s
+                            && at <= tick_t
+                        {
+                            self.events[i].done = true;
+                            if self.check_when(i, at) {
+                                self.apply(i, at);
+                            }
+                        }
                     }
+                    Trigger::RatePerMinute(rate) => {
+                        let p = 1.0 - (-rate / 60.0).exp();
+                        let roll = self.draw(i);
+                        if roll < p {
+                            let ok = self.check_when(i, tick_t);
+                            if ok && self.eligible(i, tick_t) {
+                                self.apply(i, tick_t);
+                            }
+                        }
+                    }
+                    _ => {}
                 }
             }
         }
         self.fire_deterministic_time(t);
+    }
+
+    fn fire_deterministic_time_before(&mut self, limit_t: f64) {
+        let mut due: Vec<(f64, usize)> = Vec::new();
+        for i in 0..self.pack.events.len() {
+            if matches!(self.pack.events[i].trigger, Trigger::AtS(_))
+                && !self.events[i].done
+                && let Some(at) = self.events[i].at_s
+                && at < limit_t
+            {
+                due.push((at, i));
+            }
+        }
+        due.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        for (at, i) in due {
+            self.events[i].done = true;
+            if self.check_when(i, at) {
+                self.apply(i, at);
+            }
+        }
     }
 
     /// Evaluate every formula signal for simulation step k at step_t = k * step_s.
@@ -679,13 +858,21 @@ impl PackRuntime {
     }
 
     fn fire_deterministic_time(&mut self, t: f64) {
+        let mut due: Vec<(f64, usize)> = Vec::new();
         for i in 0..self.pack.events.len() {
-            if let Trigger::AtS(at) = self.pack.events[i].trigger
+            if matches!(self.pack.events[i].trigger, Trigger::AtS(_))
                 && !self.events[i].done
+                && let Some(at) = self.events[i].at_s
                 && t >= at
             {
-                self.apply(i, t);
-                self.events[i].done = true;
+                due.push((at, i));
+            }
+        }
+        due.sort_by(|a, b| a.0.total_cmp(&b.0).then_with(|| a.1.cmp(&b.1)));
+        for (at, i) in due {
+            self.events[i].done = true;
+            if self.check_when(i, at) {
+                self.apply(i, at);
             }
         }
     }
@@ -699,8 +886,10 @@ impl PackRuntime {
                 && !self.events[i].done
                 && count >= at
             {
-                self.apply(i, t);
                 self.events[i].done = true;
+                if self.check_when(i, t) {
+                    self.apply(i, t);
+                }
             }
         }
         for i in 0..self.pack.events.len() {
@@ -708,8 +897,11 @@ impl PackRuntime {
                 && !self.events[i].done
             {
                 let roll = self.draw(i);
-                if roll < p && self.eligible(i, t) {
-                    self.apply(i, t);
+                if roll < p {
+                    let ok = self.check_when(i, t);
+                    if ok && self.eligible(i, t) {
+                        self.apply(i, t);
+                    }
                 }
             }
         }
@@ -1997,5 +2189,149 @@ mod formula_runtime_tests {
         assert_eq!(rt.signal("a_leaf", 0.1), 3.0);
         assert_eq!(rt.signal("z_first", 0.1), 14.0);
         assert_eq!(rt.signal("fb_const", 0.1), 5.0);
+    }
+}
+
+#[cfg(test)]
+mod event_formula_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn event_when_skips_without_consuming_max_times_and_formula_action_evaluates() {
+        let json = r#"{
+            "format": 1,
+            "id": "ev-when",
+            "protocol": 6,
+            "signals": {
+                "gate": 0,
+                "out": 0
+            },
+            "events": [
+                {
+                    "chance_per_request": 1.0,
+                    "when": "val{gate} > 0",
+                    "max_times": 1,
+                    "set_signal": { "signal": "out", "value": "10 + RANDOM()" }
+                },
+                {
+                    "at_s": "0.5 + 0.5",
+                    "set_signal": { "signal": "gate", "value": 1 }
+                }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 123, 0.0);
+
+        // Request at t=0.2: gate=0, so when is false; skipped and max_times not consumed.
+        rt.on_request(0.2);
+        assert_eq!(rt.signal("out", 0.2), 0.0);
+
+        // Request at t=1.2: at_s="0.5 + 0.5" fired at 1.0 -> gate=1 -> when is true -> out in [10, 11).
+        rt.on_request(1.2);
+        let v = rt.signal("out", 1.2);
+        assert!((10.0..11.0).contains(&v), "out={v}");
+        assert!(rt.runtime_problems.is_empty());
+    }
+
+    #[test]
+    fn invalid_event_formula_skips_action_and_reports_once() {
+        let json = r#"{
+            "format": 1,
+            "id": "ev-invalid",
+            "protocol": 6,
+            "signals": { "out": 5 },
+            "events": [
+                {
+                    "chance_per_request": 1.0,
+                    "set_signal": { "signal": "out", "value": "LN(-1)" }
+                }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.on_request(0.1);
+        rt.on_request(0.2);
+        assert_eq!(rt.signal("out", 0.2), 5.0);
+        assert_eq!(rt.runtime_problems.len(), 1);
+    }
+
+    #[test]
+    fn at_s_events_fire_in_scheduled_time_order_and_keep_pack_order_on_ties() {
+        let json = r#"{
+            "format": 1,
+            "id": "at-order",
+            "protocol": 6,
+            "step_s": 0.5,
+            "signals": { "x": 0 },
+            "events": [
+                { "at_s": 0.3, "set_signal": { "signal": "x", "value": 2 } },
+                { "at_s": 0.1, "set_signal": { "signal": "x", "value": 1 } }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.5);
+        assert_eq!(rt.signal("x", 0.5), 2.0);
+    }
+
+    #[test]
+    fn two_random_calls_in_same_formula_have_independent_streams_and_keep_until_works() {
+        let json = r#"{
+            "format": 1,
+            "id": "streams-keep",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "trig": 0,
+                "diff": { "formula": "RANDOM() - RANDOM()" },
+                "held": { "formula": "KEEP(RANDOM():until=val{trig})" }
+            },
+            "events": [
+                { "at_s": 0.25, "set_signal": { "signal": "trig", "value": 1 } }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 99, 0.0);
+        rt.advance_time(0.1);
+        assert_ne!(rt.signal("diff", 0.1), 0.0);
+        let h1 = rt.signal("held", 0.1);
+        rt.advance_time(0.2);
+        assert_eq!(rt.signal("held", 0.2), h1);
+        rt.advance_time(0.3);
+        let h3 = rt.signal("held", 0.3);
+        assert_ne!(h3, h1);
+    }
+
+    #[test]
+    fn rate_per_minute_with_when_and_disconnect_continuation() {
+        let json = r#"{
+            "format": 1,
+            "id": "rpm-when",
+            "protocol": 6,
+            "step_s": 0.5,
+            "signals": {
+                "allow": 1,
+                "walk": { "formula": "FEEDBACK(val{walk}:0) + 1" }
+            },
+            "events": [
+                {
+                    "rate_per_minute": 6000,
+                    "when": "val{allow} > 0",
+                    "max_times": 1,
+                    "disconnect": { "seconds": "2 + RANDOM()" }
+                }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 7, 0.0);
+        assert!(rt.lost(1.0));
+        assert!(!rt.lost(5.0));
+        assert_eq!(rt.signal("walk", 5.0), 11.0);
     }
 }

@@ -624,9 +624,16 @@ pub enum Modifier {
     Modulo(f64),
 }
 
+/// An event field that is either a fixed number or a pack formula string.
+#[derive(Clone, Debug)]
+pub enum ValueOrFormula {
+    Fixed(f64),
+    Formula(caruspex_equation::TorqueEquation),
+}
+
 #[derive(Clone, Debug)]
 pub enum Trigger {
-    AtS(f64),
+    AtS(ValueOrFormula),
     AtRequest(u64),
     ChancePerRequest(f64),
     RatePerMinute(f64),
@@ -635,7 +642,7 @@ pub enum Trigger {
 #[derive(Clone, Debug)]
 pub enum Action {
     Disconnect {
-        seconds: f64,
+        seconds: ValueOrFormula,
     },
     CableOff,
     Dtc {
@@ -646,15 +653,15 @@ pub enum Action {
     },
     Silence {
         unit: String,
-        seconds: f64,
+        seconds: ValueOrFormula,
     },
     Delay {
         unit: String,
-        ms: f64,
+        ms: ValueOrFormula,
     },
     SetSignal {
         signal: String,
-        value: f64,
+        value: ValueOrFormula,
     },
     RawLine(String),
 }
@@ -662,6 +669,7 @@ pub enum Action {
 #[derive(Clone, Debug)]
 pub struct Event {
     pub trigger: Trigger,
+    pub when: Option<caruspex_equation::TorqueEquation>,
     pub action: Action,
     pub cooldown_s: f64,
     pub max_times: Option<u32>,
