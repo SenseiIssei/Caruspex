@@ -1163,8 +1163,8 @@ pub fn vin_check_digit(vin: &str) -> char {
 /// Maker codes that stand for motorcycles only.
 const MOTORCYCLE_MAKERS: &[&str] = &[
     "1HD", "5HD", "1HF", "JH2", "MLH", "RLH", "VTT", "JS1", "JYA", "LPR", "MH3", "RKR", "JKA",
-    "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3", "WB4",
-    "ZKH", "ME3", "X8J", "ZD4", "ZGU", "KM4",
+    "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3", "WB4", "ZKH", "ME3",
+    "X8J", "ZD4", "ZGU", "KM4",
 ];
 
 /// Maker codes of heavy trucks, buses and chassis.
