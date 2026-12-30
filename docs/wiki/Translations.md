@@ -1,6 +1,6 @@
 # Translations
 
-Caruspex speaks 19 languages: Arabic, Hebrew, Chinese, Czech, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese,
+Caruspex speaks 20 languages: Arabic, Hebrew, Chinese (simplified and traditional), Czech, Dutch, English, French, German, Hindi, Indonesian, Italian, Japanese,
 Korean, Polish, Portuguese, Russian, Spanish, Turkish and Ukrainian. If a text sounds wrong in yours, please tell me. You do
 not have to be a developer.
 
@@ -10,6 +10,9 @@ not have to be a developer.
 2. Newer texts of the interface are in `app/src/i18n/new-texts/`, all languages of a text together.
 3. Change only the text, not the id, and open a pull request. Or [open an issue](Reporting-a-problem.md) with the old and the
    better text.
+
+Traditional Chinese has no folder: the build makes it from the simplified texts with the word pairs in
+`translations/zh-Hant.txt`. If a word is wrong there, correct the pair.
 
 ## Rules
 

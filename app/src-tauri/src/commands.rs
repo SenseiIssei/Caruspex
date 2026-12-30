@@ -794,6 +794,16 @@ pub(crate) async fn pick_open_path(
     Ok(ask_open_path(&app, &title, &filters).map(|p| p.display().to_string()))
 }
 
+/// Windows only: a path past the usual rules (`\\?\`, `\\.\`, `\??\`), which
+/// can lead to a device or another computer. No file dialog gives one.
+fn is_device_path(path: &Path) -> bool {
+    let text = path.to_string_lossy().replace('/', "\\");
+    cfg!(windows)
+        && [r"\\?\", r"\\.\", r"\??\"]
+            .iter()
+            .any(|start| text.starts_with(start))
+}
+
 /// The bytes of a 3D model the user picked for the X-ray view (a .glb, or a
 /// .gltf with the buffers and pictures it names next to it). Only these file
 /// types, and not more than a large model needs.
@@ -809,6 +819,9 @@ pub(crate) async fn read_model_file(path: String) -> Result<tauri::ipc::Response
         .unwrap_or_default();
     if !TYPES.contains(&ext.as_str()) {
         return Err(format!("{}: not a glTF model", path.display()));
+    }
+    if is_device_path(&path) {
+        return Err(format!("{}: not a file on this device", path.display()));
     }
     let size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
     if size > LIMIT {
@@ -835,6 +848,13 @@ pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> R
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
     Ok(())
+}
+
+/// Whether the file could take these cars, before a backup is loaded into the
+/// garage: an error when a value is of the wrong kind.
+#[tauri::command]
+pub(crate) async fn garage_check(cars: Vec<GarageCar>) {
+    drop(cars);
 }
 
 /// The copy of a garage that was damaged when it was loaded, until the user
@@ -2486,6 +2506,30 @@ mod write_report_auth_tests {
             Some("/var/out/report.pdf"),
             "/var/out/report.pdf"
         ));
+    }
+}
+
+#[cfg(test)]
+mod model_path_tests {
+    use super::*;
+
+    #[test]
+    fn a_model_is_not_read_through_a_device_path() {
+        for path in [
+            r"\\?\UNC\host\share\car.glb",
+            r"\\.\UNC\host\share\car.glb",
+            r"\??\UNC\host\share\car.glb",
+            r"//?/C:/car.glb",
+        ] {
+            assert_eq!(is_device_path(Path::new(path)), cfg!(windows), "{path}");
+        }
+        for path in [
+            r"C:\models\car.glb",
+            "/home/me/car.glb",
+            r"\\nas\models\car.glb",
+        ] {
+            assert!(!is_device_path(Path::new(path)), "{path}");
+        }
     }
 }
 

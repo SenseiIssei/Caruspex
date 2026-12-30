@@ -525,6 +525,7 @@ pub fn run() {
             commands::read_model_file,
             commands::garage_load,
             commands::garage_save,
+            commands::garage_check,
             commands::garage_damaged,
             commands::garage_damaged_seen,
             commands::calibration_list_curves,

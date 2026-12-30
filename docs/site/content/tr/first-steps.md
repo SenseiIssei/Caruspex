@@ -6,7 +6,7 @@ Etrafa bakmak için araca ihtiyacınız yok. **Bağlan** sayfasında **Demo ara�
 
 ## 2. Dilinizi ve modunuzu seçin
 
-Caruspex sisteminizin dilini kullanır. **Ayarlar** içinde 19 dilden birini ve açık ya da koyu görünümü seçebilirsiniz; ikisi de bir sonraki açılışta değişir.
+Caruspex sisteminizin dilini kullanır. **Ayarlar** içinde 20 dilden birini ve açık ya da koyu görünümü seçebilirsiniz; ikisi de bir sonraki açılışta değişir.
 
 **Başlangıç modu** günlük kullanım sayfalarını gösterir. **Profesyonel mod** servis araçlarını ekler: KKL sayfaları, adaptasyon, ham adaptör komutları ve kontrol ünitesi adresleri.
 

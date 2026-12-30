@@ -6,7 +6,6 @@
 // fuel price). That pair is copied once into every car of the garage, and
 // stays the fallback while no car of the garage is connected.
 import type { FuelType, GarageCar } from "../api";
-import { usualPrice } from "../lib/units";
 import { activeCar, carValue, useActiveCar } from "./carAccess";
 import { carKey, findCar, garageClosed, garageStore, saveGarageNow, setEngine } from "./garage";
 
@@ -43,10 +42,11 @@ const validDisplacement = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 8;
 
 // The price typed on the trip page is one value for the app. It counts for
-// cars without a price in their fuel log (state/fuelPrice.ts).
+// cars without a price in their fuel log (state/fuelPrice.ts). 0 is no price:
+// a cost is never worked out from one nobody typed.
 export function loadPrice(): number {
   const price = readOld().price;
-  return typeof price === "number" && Number.isFinite(price) && price >= 0 ? price : usualPrice();
+  return typeof price === "number" && Number.isFinite(price) && price >= 0 ? price : 0;
 }
 
 export function savePrice(price: number): void {

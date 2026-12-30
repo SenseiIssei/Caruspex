@@ -50,6 +50,12 @@ describe("the stored component tests", () => {
     expect(limits()!.times).toEqual([day(1)]);
   });
 
+  it("leave out constants and a monitor that sent only zeros", () => {
+    const zeros = [row("81:D1", 0, { maximum: 1.29 }), row("81:D3", 0, { minimum: 0.71, maximum: 1.999, passed: false })];
+    addLimits(VIN, [row("02:03", 0.3, { minimum: 0.3, maximum: 0.3 }), ...zeros, row("21:80", 0)], day(1));
+    expect(limits()!.tests.map((x) => x.id)).toEqual(["21:80"]);
+  });
+
   it("lose nothing old to readings that brought only some of the tests", () => {
     const both = [row("21:80", 0.2), row("01:05", 0.3)];
     addLimits(VIN, both, day(1));

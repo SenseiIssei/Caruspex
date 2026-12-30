@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex ist ein freies Diagnoseprogramm für Autos und Motorräder. Es läuft unter Windows, Linux, macOS und Android, spricht 19 Sprachen und arbeitet mit den Adaptern, die man wirklich hat: dem billigen ELM327-Stecker, einem OBDLink, einem KKL-Kabel für ältere Autos aus dem VW-Konzern, einem ENET-Kabel für BMW und professionellen CAN-Interfaces.
+Caruspex ist ein freies Diagnoseprogramm für Autos und Motorräder. Es läuft unter Windows, Linux, macOS und Android, spricht 20 Sprachen und arbeitet mit den Adaptern, die man wirklich hat: dem billigen ELM327-Stecker, einem OBDLink, einem KKL-Kabel für ältere Autos aus dem VW-Konzern, einem ENET-Kabel für BMW und professionellen CAN-Interfaces.
 
 ![Die Übersicht mit Live-Anzeigen](screenshot-overview.png)
 

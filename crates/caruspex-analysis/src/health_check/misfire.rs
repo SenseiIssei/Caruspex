@@ -19,10 +19,20 @@ fn with_unit(value: f64, unit: &str) -> Phrase {
     }
 }
 
-/// Value and limits are all zero bytes. On a scale that starts below zero
-/// (temperatures at -40 °C) those are its lowest number.
-fn not_run_yet(r: &MonitorResult) -> bool {
-    r.value <= 0.0 && r.minimum == r.value && r.maximum == r.value
+/// Both limits are the value itself. Zero bytes throughout mean that the test
+/// has not run; on a scale that starts below zero (temperatures at -40 °C)
+/// those are its lowest number. Any other value is a constant the unit works
+/// with, such as the voltages between which an oxygen sensor is timed.
+fn has_no_result(r: &MonitorResult) -> bool {
+    r.has_minimum && r.has_maximum && r.minimum == r.value && r.maximum == r.value
+}
+
+/// Some units keep the limits of a monitor that has not run since clearing
+/// and send zero for each of its values (Changan, issue 463). Below a lower
+/// limit that looks failed. One single test at zero stays a finding.
+fn all_zero(r: &MonitorResult, all: &[MonitorResult]) -> bool {
+    let mut same = all.iter().filter(|o| o.component_id == r.component_id);
+    r.value == 0.0 && same.clone().count() > 1 && same.all(|o| o.value == 0.0)
 }
 
 fn test_name(r: &MonitorResult) -> Phrase {
@@ -72,7 +82,7 @@ pub(super) fn check_mode06(c: &mut Ctx) {
     let mut evaluated = 0;
     let mut problems = 0;
     for r in &input.monitor_results {
-        if is_misfire_component(r) || not_run_yet(r) {
+        if is_misfire_component(r) || has_no_result(r) || all_zero(r, &input.monitor_results) {
             continue;
         }
         evaluated += 1;

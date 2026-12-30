@@ -19,7 +19,7 @@ Plug an adapter into the diagnostic socket of your car, switch the ignition on, 
 No adapter yet? The demo car in the app shows everything without one.
 
 <b>Free, without an account</b>
-No ads, no tracking, no account. Your data stays on the phone. The internet is only used for what you start yourself. 19 languages, all of them offline.
+No ads, no tracking, no account. Your data stays on the phone. The internet is only used for what you start yourself. 20 languages, all of them offline.
 
 <b>Good to know</b>
 Only a few real cars have been tried so far. If something does not work with yours, please report it, also when everything just works. Do not use the app while you are driving.

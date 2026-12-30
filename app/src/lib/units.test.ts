@@ -18,7 +18,6 @@ import {
   shownRange,
   shownUnit,
   toShown,
-  usualPrice,
 } from "./units";
 
 afterEach(() => setUnits({ units: "metric", currency: "EUR" }));
@@ -121,11 +120,9 @@ describe("units", () => {
 
   it("writes money without converting it", () => {
     expect(money(12.5)).toContain("€");
-    expect(usualPrice()).toBe(1.799);
     setUnits({ units: "us", currency: "USD" });
     expect(currencySign()).toBe("$");
     expect(money(12.5)).toMatch(/12.50/);
-    expect(usualPrice()).toBe(0);
     expect(priceToShown(1)).toBeCloseTo(3.785, 3);
     expect(priceFromShown(priceToShown(0.95))).toBeCloseTo(0.95);
     setUnits({ units: "metric", currency: "JPY" });
