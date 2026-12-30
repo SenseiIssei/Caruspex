@@ -2,11 +2,12 @@
 // remembered Bluetooth adapter and a few small helpers.
 import { call, type GarageCar, type SerialPortInfo, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
+import { halfWidth } from "../../lib/typing";
 
 const tr = translator("caruspex::ConnectPage");
 
 export function wifiAddress(address: string): { host: string; port: number } | null {
-  const match = /^([^\s:]+)(?::(\d+))?$/.exec(address.trim());
+  const match = /^([^\s:]+)(?::(\d+))?$/.exec(halfWidth(address).trim());
   if (!match) return null;
   const port = Number(match[2] ?? 35000);
   return port >= 1 && port <= 65535 ? { host: match[1], port } : null;

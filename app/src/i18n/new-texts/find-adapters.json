@@ -89,7 +89,7 @@
    "ar": "البلوتوث",
    "zh": "蓝牙",
    "ja": "Bluetooth",
-   "ko": "블루투스",
+   "ko": "Bluetooth",
    "hi": "ब्लूटूथ",
    "id": "Bluetooth",
    "he": "Bluetooth"
@@ -113,7 +113,7 @@
    "ar": "بلوتوث، مقترن",
    "zh": "蓝牙，已配对",
    "ja": "Bluetooth、ペアリング済み",
-   "ko": "블루투스, 페어링됨",
+   "ko": "Bluetooth, 페어링됨",
    "hi": "ब्लूटूथ, युग्मित",
    "id": "Bluetooth, sudah dipasangkan",
    "he": "Bluetooth, מצומד"
@@ -185,7 +185,7 @@
    "ar": "جارٍ البحث عن محوّلات USB والبلوتوث ...",
    "zh": "正在查找 USB 和蓝牙适配器 ...",
    "ja": "USB と Bluetooth のアダプターを探しています ...",
-   "ko": "USB 및 블루투스 어댑터를 찾는 중 ...",
+   "ko": "USB 및 Bluetooth 어댑터를 찾는 중 ...",
    "hi": "USB और ब्लूटूथ अडैप्टर खोजे जा रहे हैं ...",
    "id": "Mencari adaptor USB dan Bluetooth ...",
    "he": "מחפש מתאמי USB ו-Bluetooth..."
@@ -233,7 +233,7 @@
    "ar": "لم يُعثر على محوّل USB أو بلوتوث. هل هو موصول والإشعال مشغّل؟",
    "zh": "未找到 USB 或蓝牙适配器。它插好了吗？点火开关打开了吗？",
    "ja": "USB または Bluetooth のアダプターが見つかりません。差し込まれていて、イグニッションはオンですか？",
-   "ko": "USB 또는 블루투스 어댑터를 찾지 못했습니다. 꽂혀 있고 시동 키가 켜져 있나요?",
+   "ko": "USB 또는 Bluetooth 어댑터를 찾지 못했습니다. 꽂혀 있고 시동 스위치가 켜져 있나요?",
    "hi": "कोई USB या ब्लूटूथ अडैप्टर नहीं मिला। क्या वह लगा है और इग्निशन चालू है?",
    "id": "Adaptor USB atau Bluetooth tidak ditemukan. Apakah sudah terpasang dan kunci kontak menyala?",
    "he": "לא נמצא מתאם USB או Bluetooth. האם הוא מחובר לחשמל וההצתה פועלת?"
@@ -255,9 +255,9 @@
    "uk": "Інші пристрої Bluetooth поблизу: %1. Якщо адаптер серед них, виберіть його поруч, у розділі Bluetooth.",
    "tr": "Yakındaki diğer Bluetooth cihazları: %1. Adaptör bunların arasındaysa yandaki Bluetooth bölümünden seçin.",
    "ar": "أجهزة بلوتوث أخرى قريبة: %1. إذا كان المحوّل بينها فاختره بجانب هذا ضمن البلوتوث.",
-   "zh": "附近的其他蓝牙设备：%1。如果适配器在其中，请在旁边的蓝牙中选择。",
-   "ja": "近くのほかの Bluetooth 機器：%1。アダプターが含まれる場合は、隣の Bluetooth から選んでください。",
-   "ko": "근처의 다른 블루투스 기기: %1. 어댑터가 그중에 있으면 옆의 블루투스에서 선택하세요.",
+   "zh": "附近的其他蓝牙设备：%1。如果适配器在其中，请在旁边的“蓝牙”中选择。",
+   "ja": "近くのほかの Bluetooth 機器: %1。アダプターが含まれる場合は、隣の Bluetooth から選んでください。",
+   "ko": "근처의 다른 Bluetooth 기기: %1. 어댑터가 그중에 있으면 옆의 Bluetooth에서 선택하세요.",
    "hi": "आस-पास अन्य ब्लूटूथ डिवाइस: %1। अडैप्टर उनमें हो तो बगल में ब्लूटूथ के अंतर्गत चुनें।",
    "id": "Perangkat Bluetooth lain di sekitar: %1. Jika adaptor termasuk di antaranya, pilih di sebelah pada Bluetooth.",
    "he": "מכשירי Bluetooth אחרים בקרבת מקום: %1 . אם המתאם הוא אחד מהם, בחר אותו לצד זה תחת Bluetooth."
@@ -281,7 +281,7 @@
    "ar": "يبحث عن محوّلات USB والبلوتوث دفعة واحدة ولا يرسل شيئًا إلى الأجهزة.",
    "zh": "同时查找 USB 和蓝牙适配器，不会向设备发送任何内容。",
    "ja": "USB と Bluetooth のアダプターを同時に探し、機器には何も送りません。",
-   "ko": "USB와 블루투스 어댑터를 한 번에 찾으며 기기에는 아무것도 보내지 않습니다.",
+   "ko": "USB와 Bluetooth 어댑터를 한 번에 찾으며 기기에는 아무것도 보내지 않습니다.",
    "hi": "USB और ब्लूटूथ अडैप्टर एक साथ खोजता है और डिवाइसों को कुछ नहीं भेजता।",
    "id": "Mencari adaptor USB dan Bluetooth sekaligus dan tidak mengirim apa pun ke perangkat.",
    "he": "מחפש מתאמי USB ו-Bluetooth בבת אחת ולא שולח כלום למכשירים."

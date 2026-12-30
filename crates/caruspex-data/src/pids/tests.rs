@@ -501,6 +501,18 @@ fn the_monitors_have_a_name_in_every_language() {
     assert_eq!(monitor_key("anything else"), "anything else");
 }
 
+/// Names put together from pieces are easily missed: the oxygen sensors stood
+/// there in English in all other languages.
+#[test]
+fn every_value_has_a_japanese_name() {
+    let known: Vec<&str> = english_pid_table()
+        .iter()
+        .flat_map(|s| s.values.iter().map(|v| v.name).chain([s.title]))
+        .filter(|en| translate_core_owned(Language::Japanese, en) == **en)
+        .collect();
+    assert_eq!(known, Vec::<&str>::new());
+}
+
 #[test]
 fn readiness_monitors_and_defaults() {
     {

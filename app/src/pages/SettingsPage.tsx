@@ -13,6 +13,7 @@ import { LANGUAGES, locale, t, translator } from "../i18n";
 import { FONT_SCALES, setFontScale, setHighContrast } from "../lib/access";
 import { isAndroid, isIos, isMobileApp, noKLineCable, noKklCable } from "../lib/platform";
 import { setAppearance, type Appearance } from "../lib/theme";
+import { endsTyping } from "../lib/typing";
 import { CURRENCIES, setUnits } from "../lib/units";
 import { aiStore, showAiCalls, switchAi } from "../state/aiAlong";
 import { deleteAllData, restart } from "../state/deleteData";
@@ -557,7 +558,7 @@ export default function SettingsPage() {
               value={logPath}
               onChange={setLogPath}
               onBlur={() => logPath.trim() !== values.logPath && change({ logPath: logPath.trim() })}
-              onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
+              onKeyDown={(e) => endsTyping(e) && (e.target as HTMLInputElement).blur()}
               placeholder={tr("noch keine Datei gewählt")}
               disabled={!logsToFile}
               spellCheck={false}

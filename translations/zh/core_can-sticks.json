@@ -4,7 +4,7 @@
  "c-can-sticks-3": "找到 CAN 适配器：%1",
  "c-can-sticks-4": "找到 CAN 适配器，但它无法只监听。在不知道波特率时 Caruspex 不发送任何内容。请在“CAN 接口”下自行选择适配器和波特率（几乎所有汽车：500 kbit/s）。",
  "c-can-sticks-5": "找到 CAN 适配器，但总线上听不到任何内容。在不知道波特率时 Caruspex 不发送任何内容。请打开点火开关，或在“CAN 接口”下自行选择适配器和波特率（几乎所有汽车：500 kbit/s）。",
- "c-can-sticks-6": "此地址没有 CAN 接口（GVRET 或 SLCAN）应答。ELM327 适配器请在“WLAN”下选择。",
+ "c-can-sticks-6": "此地址没有 CAN 接口（GVRET 或 SLCAN）应答。ELM327 适配器请在“Wi-Fi”下选择。",
  "c-can-sticks-7": "此端口没有 CAN 适配器（SLCAN 或 GVRET）应答。端口选对了吗？带 candleLight 固件的 CANable 在列表中以自己的名称显示。",
  "c-can-sticks-8": "USB 上未找到带 candleLight 固件的 CAN 适配器（CANable、CANtact）。",
  "c-can-sticks-9": "在 Linux 上，内核自带 candleLight 适配器的驱动：它们显示为 SocketCAN 接口（can0）。",
