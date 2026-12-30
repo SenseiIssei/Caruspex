@@ -628,6 +628,7 @@ fn can_front_end_gives_up_on_a_unit_that_stays_busy() {
             response: 0x7E8,
             extended: false,
             target: None,
+            tester: 0,
             data: vec![0x22, 0xF1, 0x90],
         };
         let out = elm.exchange_all(&[request], 500);
@@ -675,6 +676,7 @@ fn can_front_end_waits_for_each_consecutive_frame_not_the_whole_answer() {
         response: 0x7E8,
         extended: false,
         target: None,
+        tester: 0,
         data: vec![0x22, 0xF1, 0x90],
     };
     let out = elm.exchange_all(&[request], 500);
@@ -843,6 +845,7 @@ fn can_front_end_refuses_an_answer_that_announces_too_much() {
         response: 0x7E8,
         extended: false,
         target: None,
+        tester: 0,
         data: vec![0x22, 0xF1, 0x90],
     };
     assert!(elm.exchange_all(&[request], 500)[0].is_empty());
