@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Kesalahan dan apa yang harus dilakukan
 
 ## Memori kesalahan
@@ -19,6 +19,9 @@ Untuk setiap kode kamu melihat:
 | Tertunda | Pernah terlihat sekali, belum dipastikan. Lampu peringatan masih mati. |
 | Tersimpan | Sudah dipastikan. Lampu mesin biasanya menyala. |
 | Permanen | Tidak bisa dihapus secara manual. Mobil menghapusnya setelah melihat sendiri bahwa kesalahannya sudah hilang. |
+
+Sebagian mobil, misalnya Ford, juga mencantumkan setiap kode yang pengujiannya hanya belum dijalankan. Itu bukan kerusakan, jadi Caruspex
+tidak menampilkannya.
 
 Untuk rem, kemudi, airbag, dan ABS, Caruspex tidak menjanjikan bahwa kamu masih boleh berkendara. Kode kerusakan tidak bisa mengetahui hal itu.
 

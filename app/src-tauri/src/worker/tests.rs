@@ -843,7 +843,8 @@ fn to_all_units(header: &str) -> bool {
 const QUIET_ENGINE: u32 = 0x18DA_10F1;
 const QUIET_BODY: u32 = 0x18DA_40F1;
 /// The longest quiet time measured on the Doblo.
-const MEASURED_MS: u64 = 5200;
+const MEASURED_MS: u64 = 5600;
+const WINDOW_MS: u64 = caruspex_link::QUIET_UNITS.as_millis() as u64;
 
 /// A car whose engine answers OBD, but ignores what is sent to it alone
 /// until `quiet_ms` after the last request to all units, as measured on a
@@ -1138,10 +1139,10 @@ fn a_scan_waits_once_and_asks_nothing_of_all_units_after_its_first_round() {
             assert!(pauses.len() <= 1, "{which}: {pauses:?}");
             if car.raw_can {
                 assert_eq!(pauses.len(), 1, "{which}");
-                assert!(pauses[0].1 <= 5500, "{which}: {pauses:?}");
+                assert!(pauses[0].1 <= WINDOW_MS, "{which}: {pauses:?}");
             }
             let last = *scan.asked("DA10F1").last().unwrap();
-            assert!(last >= scan.last_to_all() + 5500, "{which}");
+            assert!(last >= scan.last_to_all() + WINDOW_MS, "{which}");
             let first = scan.asked.iter().position(|(_, h, _)| !to_all_units(h));
             let after = &scan.asked[first.unwrap()..];
             assert!(after.iter().all(|(_, h, _)| !to_all_units(h)), "{which}");
@@ -1156,7 +1157,7 @@ fn a_second_round_asks_only_the_units_that_may_have_been_quiet() {
     for (car, family) in quiet_scans(MEASURED_MS) {
         let which = format!("{family:?} raw CAN {}", car.raw_can);
         let scan = QuietScan::run(&car, family);
-        let awake = scan.last_to_all() + 5500;
+        let awake = scan.last_to_all() + WINDOW_MS;
         let mut addresses: Vec<&str> = scan.asked.iter().map(|(_, h, _)| h.as_str()).collect();
         addresses.sort_unstable();
         addresses.dedup();
@@ -1220,7 +1221,7 @@ fn an_engine_asked_late_that_lets_questions_pass_is_found() {
     car.misses = 4;
     let scan = QuietScan::run(&car, "RENAULT");
     let engine = scan.asked("DA10F1");
-    assert!(engine[0] > scan.last_to_all() + 5500, "{engine:?}");
+    assert!(engine[0] > scan.last_to_all() + WINDOW_MS, "{engine:?}");
     assert!(scan.found().contains(&u64::from(QUIET_ENGINE)));
 }
 
@@ -4765,6 +4766,45 @@ fn watching_a_curve_in_the_tab_is_no_background_reason() {
     worker.handle(Job::SyncCalibration);
     assert!(worker.background_reasons().is_empty());
     assert!(!worker.background_service_wanted());
+
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn the_worker_finds_the_curves_where_the_calibration_tab_stores_them() {
+    use crate::calibration::store::{CollectorModes, CurveConfig, SensorRef, folder, save_curve};
+
+    let dir = std::env::temp_dir().join(format!("caruspex-cal-folder-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let garage = dir.join("garage.json");
+    let config = CurveConfig {
+        name: "fuel".into(),
+        x: SensorRef {
+            request: "012F".into(),
+            name: "Fuel".into(),
+            unit: "%".into(),
+            ..SensorRef::default()
+        },
+        output_unit: "gal".into(),
+        monotonic: "increasing".into(),
+        collectors: CollectorModes {
+            integrated_rate: true,
+            ..CollectorModes::default()
+        },
+        collect: true,
+        ..CurveConfig::default()
+    };
+    save_curve(&folder(&garage), "car-1", config).unwrap();
+
+    let (mut worker, _sink) = demo_worker();
+    // As in lib.rs: both folders are next to the garage.
+    worker.keep_calibration_next_to(Some(super::writes::folder(&garage)));
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-1".into(),
+        ..Default::default()
+    }));
+    assert!(worker.background_service_wanted());
 
     let _ = std::fs::remove_dir_all(&dir);
 }

@@ -21,13 +21,13 @@ export const PRIVATE_PAGE = "https://github.com/SenseiIssei/Caruspex/security/ad
 // the private page.
 export function SecurityLink() {
   return (
-    <button type="button" className="problem-link" onClick={() => void call("open_url", { url: PRIVATE_PAGE })}>
+    <button type="button" className="problem-link" onClick={() => void call("open_url", { url: PRIVATE_PAGE }).catch((e: unknown) => toast(String(e), "warning"))}>
       {translator("caruspex::Problem")("Sicherheitslücke gefunden? Bitte hier privat melden.")}
     </button>
   );
 }
 
-// Wherever openIssue is called: what a phone does besides.
+// Wherever a report goes to GitHub: what a phone does besides.
 export function PasteNote() {
   return isMobileApp ? <p className="muted small">{tr("Der Text wird beim Öffnen auch kopiert. Fehlt er auf GitHub, lässt er sich dort einfügen.")}</p> : null;
 }
@@ -93,13 +93,17 @@ export function ShareDialog({
   const carTitle = session.get().identity?.title ?? "";
 
   const save = async () => {
-    const where = await call("save_text_file", {
-      title: tr("Mitschnitt zum Teilen speichern"),
-      suggestedName: name,
-      filters: [{ name: tr("Caruspex-Aufnahme (*.jsonl)"), extensions: ["jsonl"] }],
-      content: shared.file,
-    });
-    if (where) toast(tr("Gespeichert: %1", where), "success");
+    try {
+      const where = await call("save_text_file", {
+        title: tr("Mitschnitt zum Teilen speichern"),
+        suggestedName: name,
+        filters: [{ name: tr("Caruspex-Aufnahme (*.jsonl)"), extensions: ["jsonl"] }],
+        content: shared.file,
+      });
+      if (where) toast(tr("Gespeichert: %1", where), "success");
+    } catch (e) {
+      toast(String(e), "warning");
+    }
   };
 
   const open = () => void openIssue(issueUrl(shared, carTitle, name, version)).catch((e: unknown) => toast(String(e), "warning"));

@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Falhas e o que fazer
 
 ## A memória de falhas
@@ -19,6 +19,9 @@ Para cada código você vê:
 | Pendente | Visto uma vez, ainda não confirmado. A luz de advertência continua apagada. |
 | Armazenado | Confirmado. A luz do motor geralmente está acesa. |
 | Permanente | Não pode ser apagado manualmente. O carro o remove depois de ver por conta própria que a falha sumiu. |
+
+Alguns carros, por exemplo da Ford, também listam todo código cujo teste só ainda não foi executado. Esses não são falhas, então o Caruspex
+os deixa de fora.
 
 Em freios, direção, airbag e ABS, o Caruspex não promete que você pode continuar dirigindo. Um código de falha não tem como saber isso.
 

@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Závady a co dělat
 
 ## Paměť závad
@@ -19,6 +19,9 @@ U každého kódu vidíte:
 | Předběžná | Zaznamenaná jednou, zatím nepotvrzená. Kontrolka ještě nesvítí. |
 | Uloženo | Potvrzená. Kontrolka motoru obvykle svítí. |
 | Trvalá | Nelze ji smazat ručně. Auto ji odstraní samo, až si ověří, že závada zmizela. |
+
+Některá auta, například od Fordu, vypisují i každý kód, jehož test jen ještě neproběhl. To nejsou závady, takže je Caruspex
+vynechává.
 
 U brzd, řízení, airbagu a ABS vám Caruspex neslibuje, že můžete jet dál. To chybový kód vědět nemůže.
 

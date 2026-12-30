@@ -1,8 +1,8 @@
 {
  "c-silent-adapter-1": "'. Hâlâ sıkıca takılı mı, yoksa başka bir uygulama mı kullanıyor?",
- "c-silent-adapter-2": "Torque veya Car Scanner gibi başka bir OBD uygulaması, arka planda bile olsa adaptörü hâlâ açık tutuyor olabilir. Çoğu adaptör yalnızca bir uygulamaya yanıt verir. Diğerini tamamen kapat ve yeniden bağlan.",
+ "c-silent-adapter-2": "Torque veya Car Scanner gibi başka bir OBD uygulaması, arka planda bile olsa adaptörü hâlâ açık tutuyor olabilir. Çoğu adaptör yalnızca bir uygulamaya yanıt verir. Diğerini tamamen kapatın ve yeniden bağlanın.",
  "c-silent-adapter-3": "Klasik Bluetooth",
- "c-silent-adapter-4": "Bazı adaptörler Bluetooth LE üzerinden görünür ama yalnızca klasik Bluetooth üzerinden yanıt verir. Seninki listede \"klasik\" notuyla bir kez daha varsa o satırı seç. Yoksa adaptörü cihazın Bluetooth ayarlarında eşleştir (PIN genellikle 1234 veya 0000) ve yeniden ara.",
+ "c-silent-adapter-4": "Bazı adaptörler Bluetooth LE üzerinden görünür ama yalnızca klasik Bluetooth üzerinden yanıt verir. Sizinki listede \"klasik\" notuyla bir kez daha varsa o satırı seçin. Yoksa adaptörü cihazın Bluetooth ayarlarında eşleştirin (PIN genellikle 1234 veya 0000) ve yeniden arayın.",
  "c-silent-adapter-5": "Yeniden eşleştir",
- "c-silent-adapter-6": "Android'in Bluetooth ayarlarında, varsa adaptörle olan eşleştirmeyi kaldır. Adaptörü çıkar, birkaç saniye sonra yeniden tak, tekrar eşleştir (PIN genellikle 1234 veya 0000) ve bir kez daha bağlan. Bu, bağlı olan ama yanıt vermeyen bir adaptörde işe yaradı."
+ "c-silent-adapter-6": "Android'in Bluetooth ayarlarında, varsa adaptörle olan eşleştirmeyi kaldırın. Adaptörü çıkarın, birkaç saniye sonra yeniden takın, tekrar eşleştirin (PIN genellikle 1234 veya 0000) ve bir kez daha bağlanın. Bu, bağlı olan ama yanıt vermeyen bir adaptörde işe yaradı."
 }
