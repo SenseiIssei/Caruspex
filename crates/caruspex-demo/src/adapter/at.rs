@@ -322,9 +322,13 @@ impl Impl {
             return Response::new(&["OK"], 2.0);
         }
         if c == "RV" {
-            let Some(volts) = self.pack_battery() else {
+            let Some(mut volts) = self.pack_battery() else {
                 return Response::new(&["?"], 2.0);
             };
+            if let Some(since) = self.key.asked(self.now()) {
+                let condition = self.pack.as_ref().map(|p| p.condition());
+                volts = crate::sim::volts_of_a_start(volts, since, condition.unwrap_or_default());
+            }
             return Response::one(format!("{volts:.1}V"), 3.0);
         }
         if c == "IGN" {

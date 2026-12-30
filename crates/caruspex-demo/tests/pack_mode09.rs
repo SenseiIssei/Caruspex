@@ -100,6 +100,7 @@ fn golden_parity_car_obd_mode09_section() {
       "format": 1,
       "id": "car-mode09-parity",
       "protocol": "6",
+      "condition": ["vacuum_leak", "misfire", "worn_catalyst"],
       "signals": {
         "distance_km": { "builtin": "distance_km" },
         "odometer": { "builtin": "odometer" },
