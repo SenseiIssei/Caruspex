@@ -64,8 +64,9 @@ pub struct EcuDefinition {
     /// refuses the one of UDS, see [`mark_saab_fault_lists`].
     pub gm_fault_list: bool,
     /// Nobody knows on which id this unit answers, `response` is only the
-    /// usual guess (request + 8, at Renault + 0x20). The scan takes an answer on any id from 700
-    /// to 7FF and then puts the right one here.
+    /// usual guess (request + 8, at Renault + 0x20, at PSA mostly - 0x100).
+    /// The scan takes an answer on any id from [`Self::answers_from`] to 7FF
+    /// and then puts the right one here.
     pub any_answer: bool,
 }
 
@@ -98,7 +99,21 @@ impl EcuDefinition {
         };
         (sub | self.request, sub | self.response)
     }
+
+    /// The lowest id on which a unit with `any_answer` may answer. Those of
+    /// Peugeot, Citroën and DS answer below 700 for the most part.
+    pub fn answers_from(&self) -> u32 {
+        if self.family == "PSA" { 0x600 } else { 0x700 }
+    }
 }
+
+/// The requests of the PSA list whose answer id no source names
+/// (data/ecus/psa.csv). The rows hold a guess, the scan listens on every id.
+/// 782 answers on 783 in the iOn, in the cars of PSA's own making nobody knows.
+const PSA_OPEN_ANSWERS: [u32; 17] = [
+    0x700, 0x701, 0x720, 0x730, 0x740, 0x742, 0x743, 0x744, 0x746, 0x74F, 0x750, 0x753, 0x757,
+    0x760, 0x764, 0x782, 0x787,
+];
 
 /// One row of the generated table (tools/gen_ecus.py), with the ids as
 /// [`EcuDefinition::ids`] gives them.
@@ -133,6 +148,7 @@ fn from_row(row: &EcuRow) -> EcuDefinition {
     EcuDefinition {
         kind: row.kind,
         family: row.family.to_string(),
+        any_answer: row.family == "PSA" && PSA_OPEN_ANSWERS.contains(&row.request),
         ..ecu_from_ids(
             row.request,
             row.response,
@@ -274,6 +290,21 @@ const PARTIAL_LISTS: [&str; 16] = [
 /// with their messages, so the sweep behind the Saab list leaves them out.
 const SAAB_OWN_IDS: [u32; 4] = [0x740, 0x741, 0x742, 0x745];
 
+/// The same for Peugeot, Citroën and DS: the fault log of the body computer and
+/// its receipt, and the messages of the engine and the front radar about their
+/// own supervision (opendbc, psa_aee2010_r3.dbc: BSI_FaultLog, FaultLog_Ack,
+/// Supv_CMM, HS2_SUPV_ARTIV_796). 7A1 is an answer there.
+const PSA_OWN_IDS: [u32; 5] = [0x768, 0x772, 0x788, 0x796, 0x7A1];
+
+/// The ids inside the sweep on which the units of this family send themselves.
+fn own_ids(family: &str) -> &'static [u32] {
+    match family {
+        "SAAB" => &SAAB_OWN_IDS,
+        "PSA" => &PSA_OWN_IDS,
+        _ => &[],
+    }
+}
+
 /// Whether a request to `id` may reach a unit of a Hyundai, Kia or Genesis.
 /// Every known one of them (data/ecus/hyundai.csv, opendbc, OBDb, canair) is
 /// asked at an id that ends in 0 to 7 and answers at 8 above it. The other ids
@@ -296,7 +327,7 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
     if is_partial_list(family) {
         let mut sweep = generic_ecu_sweep();
         sweep.retain(|d| {
-            !(family == "SAAB" && SAAB_OWN_IDS.contains(&d.request))
+            !own_ids(family).contains(&d.request)
                 && (family != "HYUNDAI" || may_be_a_hyundai_unit(d.request))
                 && !out
                     .iter()
@@ -319,12 +350,12 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
 }
 
 /// Gives the entries of the generic sweep the names of the car's family, the
-/// units that are only named included. The order stays; only at a Saab the
-/// ids are left out on which its own control units send.
+/// units that are only named included. The order stays; only at a Saab, a
+/// Peugeot, a Citroën and a DS the ids are left out on which its own control
+/// units send.
 pub fn name_swept_units(list: &mut Vec<EcuDefinition>, family: &str) {
-    if family == "SAAB" {
-        list.retain(|d| !SAAB_OWN_IDS.contains(&d.request));
-    }
+    let own = own_ids(family);
+    list.retain(|d| !own.contains(&d.request));
     let known = ecu_names(family);
     for unit in list.iter_mut().filter(|d| d.family.is_empty()) {
         if let Some(named) =
@@ -531,13 +562,42 @@ pub fn renault_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// Peugeot, Citroën and DS: every unit known by name, then the other 11-bit
+/// addresses. Their units answer below the request: from 6A0 to 6BF, which the
+/// generic sweep does not ask at all, at - 0x20, further up mostly at - 0x100.
+/// Nothing is sent where a known unit answers or where the units send by
+/// themselves ([`PSA_OWN_IDS`]). 710 to 71F stay out because 712 and 717 are
+/// answers.
+pub fn psa_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_names("PSA");
+    let known: Vec<(u32, u32)> = out.iter().map(|d| (d.request, d.response)).collect();
+    let obd = (0x7E0..=0x7E7u32).map(|id| (id, id + 8));
+    let low = (0x6A0..=0x6BF).map(|id| (id, id - 0x20));
+    let body = (0x700..=0x70F)
+        .chain(0x720..=0x79F)
+        .map(|id| (id, id - 0x100));
+    let rest = (0x7A0..=0x7DE).chain(0x7F0..=0x7F7).map(|id| (id, id + 8));
+    for (request, response) in obd.chain(low).chain(body).chain(rest) {
+        let taken = known.iter().any(|&(q, a)| q == request || a == request);
+        if taken || PSA_OWN_IDS.contains(&request) {
+            continue;
+        }
+        let mut unit = sweep_entry(request, EcuKind::Other);
+        unit.response = response;
+        unit.any_answer = request >= 0x700 && !(0x7E0..=0x7E7).contains(&request);
+        unit.family = "PSA".to_string();
+        out.push(unit);
+    }
+    out
+}
+
 /// The sweep over all usual addresses for a car of this family: the generic
 /// one, or the family's own where its units answer elsewhere.
 pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
-    if family == "RENAULT" {
-        renault_address_sweep()
-    } else {
-        generic_ecu_sweep()
+    match family {
+        "RENAULT" => renault_address_sweep(),
+        "PSA" => psa_address_sweep(),
+        _ => generic_ecu_sweep(),
     }
 }
 
@@ -769,6 +829,66 @@ mod tests {
         let mut list = plain.clone();
         name_swept_units(&mut list, "");
         assert_eq!(list, plain);
+    }
+
+    /// The units of Peugeot, Citroën and DS answer below the request, most of
+    /// them below 700. The sweep for these cars asks all of 6A0 to 6BF, listens
+    /// from 600 on where nobody knows the answer, and sends nothing on the ids
+    /// the car itself uses.
+    #[test]
+    fn the_psa_sweep_listens_below_700_and_keeps_off_the_ids_of_the_car() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("PSA");
+        assert_eq!(sweep, psa_address_sweep());
+        let named = ecu_names("PSA");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        // Every unit is in the list that an ordinary scan asks.
+        assert_eq!(ecu_scan_list("PSA"), named);
+        let mut requests = HashSet::new();
+        assert!(sweep.iter().all(|d| requests.insert(d.request)));
+        let at = |request: u32| {
+            let unit = sweep.iter().find(|d| d.request == request)?;
+            Some((unit.response, unit.any_answer))
+        };
+        // Both ids known, or the scheme of all units around it.
+        for (request, response) in [
+            (0x752, 0x652),
+            (0x590, 0x58F),
+            (0x732, 0x712),
+            (0x737, 0x717),
+            (0x6A1, 0x681),
+            (0x6A0, 0x680),
+            (0x6BF, 0x69F),
+            (0x7E2, 0x7EA),
+        ] {
+            assert_eq!(at(request), Some((response, false)), "{request:X}");
+        }
+        // Only the request is known, or not even that.
+        for (request, guess) in [
+            (0x744, 0x644),
+            (0x760, 0x660),
+            (0x730, 0x710),
+            (0x782, 0x783),
+            (0x755, 0x655),
+            (0x7D0, 0x7D8),
+        ] {
+            assert_eq!(at(request), Some((guess, true)), "{request:X}");
+        }
+        for request in PSA_OPEN_ANSWERS {
+            assert!(named.iter().any(|d| d.request == request && d.any_answer));
+        }
+        assert!(sweep.iter().all(|d| d.answers_from() == 0x600));
+        assert_eq!(ecu_definitions("RENAULT")[0].answers_from(), 0x700);
+        // The car's own messages, the answers of known units, OBD's own ids.
+        for never in [
+            0x768, 0x772, 0x788, 0x796, 0x7A1, 0x712, 0x717, 0x762, 0x783, 0x7B8, 0x7DF, 0x7E8,
+        ] {
+            assert_eq!(at(never), None, "{never:X}");
+        }
+        // Nor does the usual sweep, once the car is known.
+        let mut usual = generic_ecu_sweep();
+        name_swept_units(&mut usual, "PSA");
+        assert!(!usual.iter().any(|d| PSA_OWN_IDS.contains(&d.request)));
     }
 
     /// The units of Renault answer at request + 0x20. The sweep for these cars
@@ -1133,6 +1253,7 @@ mod tests {
         assert_eq!(find("JLR", 0x726).kind, EcuKind::Body);
         assert_eq!(find("NISSAN", 0x7DC).response, 0x7DD);
         assert_eq!(find("PSA", 0x6AD).response, 0x68D);
+        assert_eq!(find("PSA", 0x744).kind, EcuKind::Airbag);
         assert_eq!(find("GM", 0x14DA_11F1).response, 0x142A_F111);
         assert_eq!(find("VAG", 0x17FC_007B).response, 0x17FE_007B);
         assert_eq!(find("PORSCHE", 0x767).response, 0x7D1);

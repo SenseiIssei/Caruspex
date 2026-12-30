@@ -219,6 +219,9 @@ const ECU_TABLE: EcuTableRow[] = [
   ["PSA", 0x590, 0x58F, 0, -1, 15, "Ladegerät", "Charger"],
   ["PSA", 0x6A2, 0x682, 0, -1, 16, "Fahrzeugsteuerung (VCU)", "Vehicle control (VCU)"],
   ["PSA", 0x6A6, 0x686, 0, -1, 16, "Antriebsmotor", "Drive motor"],
+  ["PSA", 0x744, 0x644, 0, -1, 3, "Airbag", "Airbag"],
+  ["PSA", 0x760, 0x660, 0, -1, 13, "Radio", "Radio"],
+  ["PSA", 0x764, 0x664, 0, -1, 13, "Telematik", "Telematics"],
   ["FIAT", 0x18DA10F1, 0x18DAF110, 1, -1, 0, "Motorsteuerung", "Engine control"],
   ["FIAT", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["FIAT", 0x18DA18F1, 0x18DAF118, 1, -1, 1, "Getriebesteuerung", "Transmission control"],
@@ -485,6 +488,26 @@ function renaultAddressSweep(): EcuDefinition[] {
   return out;
 }
 
+// Peugeot, Citroën and DS answer below the request, as in psa_address_sweep().
+function psaAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("PSA");
+  const out = [...known];
+  const own = [0x768, 0x772, 0x788, 0x796, 0x7a1];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (own.includes(id) || known.some((d) => d.request === id || d.response === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x6a0, 0x6bf, -0x20);
+  add(0x700, 0x70f, -0x100);
+  add(0x720, 0x79f, -0x100);
+  add(0x7a0, 0x7de, 8);
+  add(0x7f0, 0x7f7, 8);
+  return out;
+}
+
 function bmwAddressSweep(): EcuDefinition[] {
   const known = ecuDefinitions("BMW");
   const out = [...known];
@@ -675,8 +698,10 @@ async function scanUds(family: string): Promise<void> {
         ? bmwAddressSweep()
         : family === "RENAULT*"
           ? renaultAddressSweep()
-          : ecuDefinitions(family);
-  const generic = family === "" || family === "RENAULT*" || list.length === 0;
+          : family === "PSA*"
+            ? psaAddressSweep()
+            : ecuDefinitions(family);
+  const generic = ["", "RENAULT*", "PSA*"].includes(family) || list.length === 0;
   if (list.length === 0) list = genericEcuSweep();
   const alarms = (d: EcuDefinition) => ALARM_UNITS.some(([f, request]) => f === family && request === d.request);
   leftOut = list.filter(alarms);

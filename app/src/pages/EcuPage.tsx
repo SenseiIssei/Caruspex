@@ -143,6 +143,7 @@ export default function EcuPage() {
       // usual sweep does so by itself once the VIN is read; an older car may
       // tell none.
       if (f.key === "RENAULT") out.push({ value: "RENAULT*", label: tr("Renault und Dacia: alle üblichen Adressen (langsamer, findet mehr)") });
+      if (f.key === "PSA") out.push({ value: "PSA*", label: tr("Peugeot, Citroën und DS: alle üblichen Adressen (langsamer, findet mehr)") });
       // The other buses of Ford and GM alone, only with an OBDLink that has the
       // transceiver and only for a car of that brand. The scan of a Ford goes
       // on there by itself.

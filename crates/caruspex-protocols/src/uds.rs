@@ -1024,7 +1024,7 @@ impl<'a> Uds<'a> {
             )
         } else {
             at_ok(self.elm, &format!("ATSH{}", hex_id(ecu.request & 0x7FF, 3))) && {
-                self.open = ecu.any_answer && self.hear_every_answer();
+                self.open = ecu.any_answer && self.hear_every_answer(ecu.answers_from());
                 filtered = self.open
                     || at_ok(
                         self.elm,
@@ -1078,13 +1078,16 @@ impl<'a> Uds<'a> {
         Ok(())
     }
 
-    /// Lets every answer from 700 to 7FF through, with its id. False on an
-    /// adapter that cannot, and on a car that sends other things there.
-    fn hear_every_answer(&mut self) -> bool {
+    /// Lets every answer from `lowest` (600 or 700) to 7FF through, with its
+    /// id. False on an adapter that cannot, and on a car that sends other
+    /// things there.
+    fn hear_every_answer(&mut self, lowest: u32) -> bool {
         if self.elm.one_answer_id() {
             return false;
         }
-        if !at_ok(self.elm, "ATCF700") || !at_ok(self.elm, "ATCM700") {
+        // The bits of 600 are set in 600 to 7FF, those of 700 in 700 to 7FF.
+        let ids = hex_id(lowest, 3);
+        if !at_ok(self.elm, &format!("ATCF{ids}")) || !at_ok(self.elm, &format!("ATCM{ids}")) {
             // Half a filter must not stay.
             at_ok(self.elm, "ATAR");
             self.elm.set_one_answer_id();
@@ -1121,7 +1124,7 @@ impl<'a> Uds<'a> {
                     [first, ..] => first == sid + 0x40,
                     [] => false,
                 };
-                if answers && id != ecu.request && (0x700..=0x7FF).contains(&id) {
+                if answers && id != ecu.request && (ecu.answers_from()..=0x7FF).contains(&id) {
                     return Heard::At(id);
                 }
                 others += 1;
@@ -1626,7 +1629,10 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
 /// the request. All are in the lists of `data/ecus`: 1 at Mercedes, Nissan and
 /// Mitsubishi, 8 at most makes, 20 at Renault and Nissan, 40 at GWM and
 /// Rivian, 80 at Maxus and GAC.
-const OTHER_ANSWERS: [u32; 5] = [0x01, 0x08, 0x20, 0x40, 0x80];
+const OTHER_ANSWERS: [i32; 5] = [0x01, 0x08, 0x20, 0x40, 0x80];
+
+/// The same below the request, at Peugeot, Citroën and DS only.
+const ANSWERS_BELOW: [i32; 2] = [-0x20, -0x100];
 
 /// Whether one of `messages` is an answer to `r`: with extended addressing
 /// any, otherwise the positive one or a refusal of this service.
@@ -1663,7 +1669,11 @@ pub fn find_present_ecus(
     let mut present = vec![false; ecus.len()];
     let questions: [&[u8]; 2] = [&[0x3E, 0x00], &[0x22, 0xF1, 0x87]];
     let usual = questions.map(|question| (question, None));
-    let others = OTHER_ANSWERS.map(|distance| (questions[0], Some(distance)));
+    let below = ecus
+        .iter()
+        .any(|d| d.any_answer && d.answers_from() < 0x700);
+    let below: &[i32] = if below { &ANSWERS_BELOW } else { &[] };
+    let others = (OTHER_ANSWERS.iter().chain(below)).map(|&d| (questions[0], Some(d)));
     for (question, distance) in usual.into_iter().chain(others) {
         let mut ask: Vec<(usize, IsoTpRequest)> = Vec::new();
         for (i, def) in ecus.iter().enumerate().filter(|(i, _)| !present[*i]) {
@@ -1671,15 +1681,19 @@ pub fn find_present_ecus(
                 continue;
             };
             if let Some(distance) = distance {
+                let Some(response) = def.request.checked_add_signed(distance) else {
+                    continue;
+                };
                 // The guess was asked in the first two rounds.
-                if request.response == def.request + distance {
+                if request.response == response {
                     continue;
                 }
-                request.response = def.request + distance;
+                request.response = response;
                 // A found unit answers on this id, so nobody listens to it.
                 let taken = (ecus.iter().zip(&present))
                     .any(|(d, there)| *there && !d.extended29 && d.response == def.request);
-                if !def.any_answer || taken || request.response > 0x7FF {
+                let heard = (def.answers_from()..=0x7FF).contains(&response);
+                if !def.any_answer || taken || !heard {
                     continue;
                 }
             }

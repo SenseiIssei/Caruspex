@@ -383,6 +383,31 @@ fn without_an_open_ear_the_sweep_listens_at_the_usual_id() {
     assert_eq!(count(&script, "ATCRA790"), 1);
 }
 
+/// Peugeot, Citroën and DS answer below 700 as well: there the scan listens
+/// from 600 on, for every other make as before.
+#[test]
+fn a_unit_of_psa_is_heard_below_700() {
+    let _lang = german();
+    let answer = reply(&["7E 00"], &["64C 02 7E 00"]);
+    for (family, heard) in [("PSA", true), ("", false)] {
+        let (mut elm, script) = script_rig_with("6", |s| s.set("3E00", answer.clone()));
+        let unit = EcuDefinition {
+            response: 0x644,
+            family: family.to_string(),
+            ..swept(0x744)
+        };
+        let found = scan(&mut elm, &[unit]);
+        assert_eq!(found[0].present, heard, "{family}");
+        let filter = if heard { "ATCF600" } else { "ATCF700" };
+        assert_eq!(count(&script, filter), 1, "{family}");
+        assert_eq!(count(&script, &filter.replace("CF", "CM")), 1, "{family}");
+        if heard {
+            assert_eq!(found[0].definition.response, 0x64C);
+            assert!(count(&script, "ATCRA64C") >= 1);
+        }
+    }
+}
+
 /// The guess of the list counts there, not request + 8: a Renault answers at
 /// request + 20 (hex).
 #[test]

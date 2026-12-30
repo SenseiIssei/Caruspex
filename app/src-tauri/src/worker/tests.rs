@@ -1772,6 +1772,16 @@ fn the_search_over_all_addresses_knows_the_units_of_a_renault() {
     for answer in [0x734, 0x760, 0x793, 0x7BB] {
         assert!(!renault.contains(&answer), "{answer:X}");
     }
+    // A Peugeot, a Citroën or a DS has its own as well, and nothing is sent
+    // where the car sends its fault log.
+    let psa = scan("PSA", "");
+    assert_eq!(scan("", "PSA*"), psa);
+    for request in [0x6A8, 0x6A0, 0x744, 0x752, 0x760, 0x755] {
+        assert!(psa.contains(&request), "{request:X}");
+    }
+    for own in [0x652, 0x712, 0x768, 0x772, 0x788, 0x796] {
+        assert!(!psa.contains(&own), "{own:X}");
+    }
     // Every other car as before.
     assert!(scan("FORD", "").contains(&0x760));
 }

@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "控制单元 AVM / AVE",
+ "c-psa-units-2": "控制单元 BAAST",
+ "c-psa-units-3": "控制单元 BDMAR / DCU",
+ "c-psa-units-4": "控制单元 BMF",
+ "c-psa-units-5": "控制单元 BSP",
+ "c-psa-units-6": "控制单元 CONV_PUIS",
+ "c-psa-units-7": "控制单元 CORPRO",
+ "c-psa-units-8": "控制单元 CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "控制单元 CTPA",
+ "c-psa-units-10": "控制单元 HDC",
+ "c-psa-units-11": "控制单元 IDB",
+ "c-psa-units-12": "控制单元 PDSP / DCU",
+ "c-psa-units-13": "控制单元 RETRO_INT",
+ "c-psa-units-14": "控制单元 RHF",
+ "c-psa-units-15": "控制单元 TRANSMISSION"
+}
