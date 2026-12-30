@@ -314,13 +314,17 @@ pub fn oxygen_test_name(test_id: i32) -> String {
             "Spannungsschwelle fett nach mager",
             "Rich-to-lean threshold voltage",
         ),
+        // Settings of the control unit, not readings: the switch times of 05
+        // and 06 are taken between these two voltages (GM's description of
+        // its Mode 06 data). A Changan sends the same number for the value
+        // and both limits (issue 463).
         0x03 => l(
-            "tiefste Spannung im Regelbetrieb",
-            "Minimum voltage in closed loop",
+            "untere Spannung für die Messung der Umschaltzeit",
+            "Lower voltage for timing the switch",
         ),
         0x04 => l(
-            "höchste Spannung im Regelbetrieb",
-            "Maximum voltage in closed loop",
+            "obere Spannung für die Messung der Umschaltzeit",
+            "Upper voltage for timing the switch",
         ),
         0x05 => l("Umschaltzeit mager nach fett", "Lean-to-rich switch time"),
         0x06 => l("Umschaltzeit fett nach mager", "Rich-to-lean switch time"),
@@ -412,6 +416,8 @@ mod tests {
         assert!(approx(value, 1.0));
         assert_eq!(unit, "s");
         assert!(oxygen_test_name(0x01).contains("mager nach fett"));
+        assert!(oxygen_test_name(0x03).contains("Umschaltzeit"));
+        assert!(oxygen_test_name(0x04).contains("Umschaltzeit"));
         assert!(!oxygen_test_name(0x7F).is_empty());
     }
 

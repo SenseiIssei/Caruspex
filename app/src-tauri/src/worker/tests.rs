@@ -1844,6 +1844,8 @@ fn adapter_probe_and_raw_command() {
     let report = &Collect::named(&events, "adapter_report")[0]["row"];
     assert_eq!(report["reachable"], true);
     assert!(!report["verdict"].as_str().unwrap().is_empty());
+    // Connecting leaves the headers on; the answers still count.
+    assert!(report["roundTripMs"].as_f64().unwrap() > 0.0, "{report}");
     let reply = &Collect::named(&events, "raw_reply")[0]["reply"];
     assert!(reply.as_str().unwrap().contains("ELM327"), "{reply}");
 }

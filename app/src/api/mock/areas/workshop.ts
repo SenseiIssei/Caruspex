@@ -758,10 +758,15 @@ function parseVersionLevel(text: string): number {
   return Number(m[1]) * 100 + Number(m[2]) * 10 + (m[3] ? m[3].toLowerCase().charCodeAt(0) - 96 : 0);
 }
 
-// "14.2" for English, "14,2" for German, like number() in AdapterProbe.cpp.
-function number(value: number, decimals: number): { de: string; en: string } {
-  const en = value.toFixed(decimals);
-  return { de: en.replace(".", ","), en };
+// BilingualText of adapter_probe.rs: the catalogs know the pattern with %1 to
+// %9, the values go in afterwards. Numbers have a decimal comma in German.
+function filled(de: string, en: string, ...values: string[]): string {
+  return L(de, en).replace(/%([1-9])/g, (all, d: string) => values[Number(d) - 1] ?? all);
+}
+
+function number(value: number, decimals: number): string {
+  const text = value.toFixed(decimals);
+  return L(text.replace(".", ","), text);
 }
 
 async function probeAdapter(): Promise<void> {
@@ -772,12 +777,12 @@ async function probeAdapter(): Promise<void> {
   if (link.liveTimer) void sessionHandlers.stop_live?.({});
   emit("busy", { active: true });
   const facts: string[] = [];
-  const fact = (de: string, en: string) => facts.push(L(de, en));
+  const fact = (de: string, en: string, ...values: string[]) => facts.push(filled(de, en, ...values));
   const version = ADAPTER_VERSION;
   const claimed = parseVersionLevel(version);
   await wait(300);
-  fact(`ATI meldet: ${version}`, `ATI reports: ${version}`);
-  fact(`AT@1 meldet: ${ADAPTER_DESCRIPTION}`, `AT@1 reports: ${ADAPTER_DESCRIPTION}`);
+  fact("ATI meldet: %1", "ATI reports: %1", version);
+  fact("AT@1 meldet: %1", "AT@1 reports: %1", ADAPTER_DESCRIPTION);
   if (claimed === 150) {
     fact(
       "Die Version v1.5 hat ELM Electronics nie veröffentlicht. Sie steht fast nur auf Nachbauten.",
@@ -787,8 +792,7 @@ async function probeAdapter(): Promise<void> {
   // ATQX answers "?" and STI is unknown: an honest clone, no STN chip.
   await wait(400);
   const voltage = Math.round((simulate(car.now()).battery - 0.05) * 10) / 10;
-  const volts = number(voltage, 1);
-  fact(`Spannung an der OBD-Buchse: ${volts.de} V`, `Voltage at the OBD socket: ${volts.en} V`);
+  fact("Spannung an der OBD-Buchse: %1 V", "Voltage at the OBD socket: %1 V", number(voltage, 1));
 
   const checks: AdapterCheckRow[] = [];
   for (const spec of CHECKS) {
@@ -813,7 +817,12 @@ async function probeAdapter(): Promise<void> {
   if (missing === "") {
     fact("Alle geprüften Befehle bis v2.0 werden wie beim Original beantwortet.", "Every tested command up to v2.0 is answered like the original.");
   } else {
-    fact(`Befehlssatz wie ${behaves}. Nicht wie beim Original beantwortet: ${missing}.`, `Command set like ${behaves}. Not answered like the original: ${missing}.`);
+    fact(
+      "Befehlssatz wie %1. Nicht wie beim Original beantwortet: %2.",
+      "Command set like %1. Not answered like the original: %2.",
+      behaves,
+      missing,
+    );
   }
 
   // Round trip: engine and gearbox both answer 0100, and without an answer
@@ -823,16 +832,18 @@ async function probeAdapter(): Promise<void> {
   const roundTrip = 21;
   const withHint = 8;
   const ms = number(roundTrip, 0);
-  fact(`Antwortzeit auf 0100: im Schnitt ${ms.de} ms (5 Versuche)`, `Round trip of 0100: ${ms.en} ms on average (5 tries)`);
+  fact("Antwortzeit auf 0100: im Schnitt %1 ms (%2 Versuche)", "Round trip of 0100: %1 ms on average (%2 tries)", ms, "5");
   const hms = number(withHint, 0);
-  fact(`Mit Antwortzahl (0100 1): im Schnitt ${hms.de} ms`, `With an answer count (0100 1): ${hms.en} ms on average`);
+  fact("Mit Antwortzahl (0100 1): im Schnitt %1 ms", "With an answer count (0100 1): %1 ms on average", hms);
 
   const speedTips: string[] = [];
   if (withHint + 2 < roundTrip) {
     speedTips.push(
-      L(
-        `Die Zahl der erwarteten Antworten an die Anfrage hängen (etwa 0100 1). Dann wartet der Adapter nicht auf weitere Steuergeräte: hier ${hms.de} statt ${ms.de} ms.`,
-        `Append the number of expected answers to a request (such as 0100 1). The adapter then stops waiting for further control units: ${hms.en} instead of ${ms.en} ms here.`,
+      filled(
+        "Die Zahl der erwarteten Antworten an die Anfrage hängen (etwa 0100 1). Dann wartet der Adapter nicht auf weitere Steuergeräte: hier %1 statt %2 ms.",
+        "Append the number of expected answers to a request (such as 0100 1). The adapter then stops waiting for further control units: %1 instead of %2 ms here.",
+        hms,
+        ms,
       ),
     );
   }
@@ -845,9 +856,10 @@ async function probeAdapter(): Promise<void> {
     );
   }
 
-  const verdict = L(
-    `Wahrscheinlich ein Nachbau: Er meldet v1.5, eine Version, die es vom Original nie gab, und verhält sich wie ein ELM327 ${behaves}.`,
-    `Probably a clone: it reports v1.5, a version the original never had, and behaves like an ELM327 ${behaves}.`,
+  const verdict = filled(
+    "Wahrscheinlich ein Nachbau: Er meldet v1.5, eine Version, die es vom Original nie gab, und verhält sich wie ein ELM327 %1.",
+    "Probably a clone: it reports v1.5, a version the original never had, and behaves like an ELM327 %1.",
+    behaves,
   );
   const row: AdapterRow = {
     reachable: true,

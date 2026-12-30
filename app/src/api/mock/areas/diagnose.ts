@@ -102,8 +102,8 @@ function oxygenTestName(testId: number): string {
   switch (testId) {
     case 0x01: return L("Spannungsschwelle mager nach fett", "Lean-to-rich threshold voltage");
     case 0x02: return L("Spannungsschwelle fett nach mager", "Rich-to-lean threshold voltage");
-    case 0x03: return L("tiefste Spannung im Regelbetrieb", "Minimum voltage in closed loop");
-    case 0x04: return L("höchste Spannung im Regelbetrieb", "Maximum voltage in closed loop");
+    case 0x03: return L("untere Spannung für die Messung der Umschaltzeit", "Lower voltage for timing the switch");
+    case 0x04: return L("obere Spannung für die Messung der Umschaltzeit", "Upper voltage for timing the switch");
     case 0x05: return L("Umschaltzeit mager nach fett", "Lean-to-rich switch time");
     case 0x06: return L("Umschaltzeit fett nach mager", "Rich-to-lean switch time");
     case 0x07: return L("tiefste Sondenspannung", "Minimum sensor voltage");

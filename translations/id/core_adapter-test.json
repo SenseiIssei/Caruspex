@@ -1,0 +1,23 @@
+{
+ "c-adapter-test-1": "AT@1 melaporkan: %1",
+ "c-adapter-test-2": "ATI melaporkan: %1",
+ "c-adapter-test-3": "Tambahkan jumlah jawaban yang diharapkan pada permintaan (misalnya 0100 1). Adaptor lalu tidak menunggu unit kontrol lain: di sini %1, bukan %2 ms.",
+ "c-adapter-test-4": "Set perintah seperti %1. Tidak dijawab seperti aslinya: %2.",
+ "c-adapter-test-5": "ELM Electronics tidak pernah merilis v1.5. Versi ini hampir hanya muncul pada tiruan.",
+ "c-adapter-test-6": "Semua perintah yang diuji hingga v2.0 dijawab seperti aslinya.",
+ "c-adapter-test-7": "Kemungkinan tiruan yang mengaku %1 tetapi berperilaku seperti %2: perintah mulai %3 tidak ada atau dijawab berbeda.",
+ "c-adapter-test-8": "Kemungkinan tiruan: melaporkan v1.5, versi yang tidak pernah ada pada aslinya, dan berperilaku seperti ELM327 %1.",
+ "c-adapter-test-9": "Waktu respons 0100: rata-rata %1 ms (%2 percobaan)",
+ "c-adapter-test-10": "STDI melaporkan: %1",
+ "c-adapter-test-11": "STI melaporkan: %1",
+ "c-adapter-test-12": "Chip STN (%1): bukan ELM327 dan bukan pula tiruan, melainkan chip kompatibel tersendiri dari ScanTool.net. Chip ini menjawab perintah ELM327 seperti %2.",
+ "c-adapter-test-13": "Adaptor menjawab perintah karangan ATQX dengan OK, bukan ?.",
+ "c-adapter-test-14": "Adaptor menyebut dirinya %1, tetapi juga mengonfirmasi perintah yang tidak ada. Karena itu, fungsi yang benar-benar dimilikinya tidak dapat diuji dengan andal. Ini khas tiruan sederhana.",
+ "c-adapter-test-15": "Adaptor ini bisa lebih dari yang disiratkan versi yang disebutnya, %1 (seperti %2). Aslinya tidak demikian; kemungkinan besar firmware yang berbeda.",
+ "c-adapter-test-16": "Adaptor tidak melaporkan versi ELM327 yang dapat dikenali. Perintah dijawab seperti ELM327 %1.",
+ "c-adapter-test-17": "Perilakunya cocok dengan ELM327 %1 asli (perintah hingga v2.0 telah diuji). Namun, tiruan yang dibuat dengan baik tidak dapat dibedakan dengan pasti dari luar.",
+ "c-adapter-test-18": "Perilakunya cocok dengan ELM327 %1 asli. Namun, tiruan yang dibuat dengan baik tidak dapat dibedakan dengan pasti dari luar.",
+ "c-adapter-test-19": "Versi yang dilaporkan, %1, tidak termasuk versi asli yang dikenal Caruspex.",
+ "c-adapter-test-20": "Tegangan di soket OBD: %1 V",
+ "c-adapter-test-21": "Dengan jumlah jawaban (0100 1): rata-rata %1 ms"
+}
