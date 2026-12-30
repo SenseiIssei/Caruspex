@@ -91,16 +91,37 @@ pub fn known_ecus() -> &'static [Ecu] {
     &LIST
 }
 
+/// The coding in the binary identification block: a zero, then the coding
+/// times two and the workshop number in two bytes each (kw1281test, MIT,
+/// CodingWscBlock.cs). The lowest bit of the coding belongs to workshop
+/// numbers above 65535. The Marelli 4MV engine unit of a VW Golf IV leaves
+/// the zero in front out: its last two bytes are the workshop number that
+/// other units of the same car give in the long form.
+fn coding_of(payload: &[u8]) -> Option<u16> {
+    match *payload {
+        [0x00, high, low, _, _] | [high @ 0x00, low, _, _] => {
+            Some(u16::from_be_bytes([high, low]) >> 1)
+        }
+        _ => None,
+    }
+}
+
 /// One identification block as text. The block with the coding and the
 /// workshop number is binary (`00 00 50 04 D4`): it is written as hex, so no
-/// control characters get into reports and logs (issue 69).
+/// control characters get into reports and logs (issue 69). The coding
+/// stands in front of it as workshop testers show it; the workshop number
+/// says who coded the unit and is not spelled out.
 fn identification_line(payload: &[u8]) -> String {
     let printable = |b: &u8| (0x20..0x7F).contains(&(b & 0x7F));
     if payload.iter().all(printable) {
         return payload.iter().map(|&b| char::from(b & 0x7F)).collect();
     }
     let hex: Vec<String> = payload.iter().map(|b| format!("{b:02X}")).collect();
-    format!("[{}]", hex.join(" "))
+    let hex = format!("[{}]", hex.join(" "));
+    match coding_of(payload) {
+        Some(coding) => format!("{} {coding:05} {hex}", l("Codierung", "Coding")),
+        None => hex,
+    }
 }
 
 /// Block titles of the protocol.
