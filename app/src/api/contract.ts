@@ -9,6 +9,7 @@
 // command itself returns at once. Commands below "Knowledge" are plain
 // lookups into the core data and return their result directly.
 
+import type { CalibrationChangeRef, CalibrationTableApproval, CalibrationTableChange } from "./types";
 import type {
   CarWrites,
   AdapterRow,
@@ -32,8 +33,10 @@ import type {
   FaultRow,
   FileFilter,
   FreezeFrameRow,
+  CalibrationCar,
   CalibrationCurveConfig,
   CalibrationCurveList,
+  CalibrationFitStatus,
   CalibrationLiveStatus,
   CalibrationObservation,
   CalibrationObservationList,
@@ -175,7 +178,7 @@ export interface Commands {
   // The interface keeps the logic (Garage.cpp); the backend stores the JSON
   // in the user's data folder, same format as the Qt version.
   garage_load: Cmd<None, GarageCar[]>;
-  garage_save: Cmd<{ cars: GarageCar[] }, void>;
+  garage_save: Cmd<{ cars: GarageCar[]; calibrationChange?: CalibrationChangeRef }, void>;
   // The copy of a garage file that was damaged when it was loaded; null when
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;
@@ -183,7 +186,7 @@ export interface Commands {
   // Per-car, per-curve calibration data collection.
   calibration_list_curves: Cmd<{ carId: string }, CalibrationCurveList>;
   calibration_save_curve: Cmd<{ carId: string; config: CalibrationCurveConfig }, CalibrationCurveConfig>;
-  calibration_delete_curve: Cmd<{ carId: string; curveName: string }, void>;
+  calibration_delete_curve: Cmd<{ carId: string; car?: CalibrationCar; curveName: string; approved?: CalibrationTableApproval | null }, CalibrationTableChange>;
   calibration_set_switches: Cmd<{ carId: string; curveName: string; collect: boolean; rawCapture: boolean }, CalibrationCurveConfig>;
   calibration_list_observations: Cmd<{ carId: string; curveName: string }, CalibrationObservationList>;
   calibration_set_observation_excluded: Cmd<{ carId: string; curveName: string; id: string; excluded: boolean }, boolean>;
@@ -196,6 +199,16 @@ export interface Commands {
   calibration_step_record: Cmd<{ carId: string; curveName: string; deltaObs: number; deltaUnit: string }, CalibrationStepRecordResult>;
   calibration_step_finish: Cmd<None, void>;
   calibration_record_anchor: Cmd<{ carId: string; curveName: string; yObs: number }, CalibrationObservation>;
+  calibration_set_fit: Cmd<{ carId: string; curveName: string; fit: boolean }, CalibrationCurveConfig>;
+  calibration_fit_state: Cmd<{ carId: string; car?: CalibrationCar; curveName: string }, CalibrationFitStatus>;
+  calibration_calculate_now: Cmd<{ carId: string; car?: CalibrationCar; curveName: string; method?: string | null }, CalibrationFitStatus>;
+  // These do not write the garage: the interface saves the table it gets with
+  // garage_save, so a change of the garage that is not saved yet stays. The
+  // curve changes its state only when that save succeeded.
+  calibration_apply_proposal: Cmd<{ carId: string; car: CalibrationCar; curveName: string; approved?: CalibrationTableApproval | null }, CalibrationTableChange>;
+  calibration_discard_proposal: Cmd<{ carId: string; car?: CalibrationCar; curveName: string }, CalibrationFitStatus>;
+  calibration_rollback_table: Cmd<{ carId: string; car: CalibrationCar; curveName: string; approved?: CalibrationTableApproval | null }, CalibrationTableChange>;
+  calibration_cancel_table_change: Cmd<{ change: CalibrationChangeRef }, void>;
   // The same for the settings file, which the defaults have replaced.
   settings_damaged: Cmd<None, string | null>;
   settings_damaged_seen: Cmd<None, void>;

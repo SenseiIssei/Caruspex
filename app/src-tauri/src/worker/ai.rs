@@ -40,6 +40,7 @@ impl Job {
             // What the window tells by itself, and what is only noted down or
             // ends something that does not run while the AI reads.
             Job::SetForeground(_)
+            | Job::RefreshAppliedCurve
             | Job::GarageSnapshot { .. }
             | Job::PickedModel { .. }
             | Job::ApplySettings(_)

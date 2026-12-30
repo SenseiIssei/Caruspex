@@ -65,6 +65,7 @@ mod missed;
 mod own_values;
 mod reconnect;
 mod silence;
+pub(crate) mod triggers;
 mod truck;
 mod truck_check;
 mod uds;
@@ -269,6 +270,9 @@ pub enum Job {
     SetTruck(Option<u32>),
     /// Reloads active calibration curves and updates background polling.
     SyncCalibration,
+    /// A calibration curve was applied or rolled back: read again whether an
+    /// applied fuel curve feeds 012F, and the lookup tables of the car.
+    RefreshAppliedCurve,
     /// The trip computer was started (true) or stopped (false).
     SetTripRunning(bool),
     /// An AI reads along (worker/ai.rs).
@@ -478,6 +482,9 @@ pub struct Worker {
     standing: Vec<StandIn>,
     /// What the owner set for the own and manufacturer values of this car.
     own: OwnValues,
+    /// The same as the interface sent it, before an applied fuel curve put
+    /// its own stand-in for 012F in place (worker/own_values.rs).
+    own_from_interface: OwnValues,
     /// The standard PIDs the car says it has, empty while unknown.
     supported: BTreeSet<i32>,
     poll_index: usize,
@@ -519,6 +526,16 @@ pub struct Worker {
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
     /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
     uncalibrated: std::collections::HashMap<i32, f64>,
+    /// The applied fuel curve that 012F is read through, with the key of the
+    /// value that reads its sensor (calibration/fit_store.rs).
+    calibrated_fuel: Option<own_values::CalibratedFuel>,
+    /// The applied fuel curve of the car last checked, and why 012F is not
+    /// read through it (an empty reason while it is).
+    fuel_curve_check: Option<(
+        String,
+        String,
+        crate::calibration::fit_store::FuelCurveNotInEffect,
+    )>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -537,6 +554,17 @@ pub struct Worker {
     user_pids_path: Option<PathBuf>,
     /// Checked and sorted named lookup tables of the connected car.
     lookup_tables: caruspex_record::LookupTables,
+    /// Lifecycle events raised for the trigger actions.
+    triggers: triggers::Triggers,
+    /// Trips derived from the lifecycle events.
+    trips: triggers::Trips,
+    /// What is to be done when a trip has ended.
+    runner: triggers::Runner,
+    /// TripEnded events already handed to the runner, for the tests.
+    #[cfg(test)]
+    ended_for_test: Vec<triggers::TripEnded>,
+    /// The quiet-car stop is closing the connection (told apart from a close by hand).
+    quiet_closing: bool,
     /// Settings of the connected car in the garage, for `car{Name}` and the
     /// values that show them.
     car_settings: caruspex_record::CarSettings,
@@ -736,6 +764,7 @@ impl Worker {
             poll_pids: Vec::new(),
             standing: Vec::new(),
             own: OwnValues::default(),
+            own_from_interface: OwnValues::default(),
             supported: BTreeSet::new(),
             poll_index: 0,
             live_waiting: Vec::new(),
@@ -758,6 +787,8 @@ impl Worker {
                 crate::calibration::collector::Collector::default(),
             ),
             uncalibrated: std::collections::HashMap::new(),
+            calibrated_fuel: None,
+            fuel_curve_check: None,
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -767,6 +798,12 @@ impl Worker {
             user_pids: Arc::new(Mutex::new(Vec::new())),
             user_pids_path: None,
             lookup_tables: caruspex_record::LookupTables::new(),
+            triggers: triggers::Triggers::default(),
+            trips: triggers::Trips::default(),
+            runner: triggers::Runner::default(),
+            #[cfg(test)]
+            ended_for_test: Vec::new(),
+            quiet_closing: false,
             car_settings: caruspex_record::CarSettings::default(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
@@ -893,6 +930,8 @@ impl Worker {
         // The same folder the commands of the calibration tab use.
         let dir = writes.as_deref().map(crate::calibration::store::folder);
         self.calibration.borrow_mut().keep_in(dir);
+        let dir = self.calibration.borrow().folder().map(PathBuf::from);
+        self.runner.keep_in(dir);
     }
 
     /// Passes live readings (using pre-INTERP raw values when available) to
@@ -1009,10 +1048,13 @@ impl Worker {
         .iter()
         .filter(|t| t.active)
         .filter_map(|t| t.next)
+        .chain(self.trip_grace_deadline())
         .min()
     }
 
     pub fn run(mut self, rx: Receiver<Job>) {
+        self.raise_trigger(triggers::Kind::AppStart);
+        self.derive_trips();
         loop {
             let job = match self.next_deadline() {
                 None => match rx.recv() {
@@ -1050,10 +1092,13 @@ impl Worker {
                     self.guarded(Self::run_due_timers);
                 }
             }
+            self.sync_triggers();
+            self.derive_trips();
             #[cfg(mobile)]
             self.keep_screen_on(self.measuring());
         }
         self.shutdown();
+        self.end_trip_at_exit();
     }
 
     /// Values come in one after another: live values, driving mode, own
@@ -1171,6 +1216,7 @@ impl Worker {
             self.reconnect_tick();
         }
         self.check_link();
+        self.trips.on_time(Self::trigger_now());
     }
 
     pub fn handle(&mut self, job: Job) {
@@ -1196,6 +1242,8 @@ impl Worker {
         if !ran && let Some((event, payload)) = finished {
             self.sink.emit(event, payload);
         }
+        self.sync_triggers();
+        self.derive_trips();
     }
 
     /// Runs one job or timer round. A panic in it (a decoder that trips
@@ -1207,6 +1255,7 @@ impl Worker {
         let run = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(self)));
         if run.is_err() {
             self.recover_from_panic();
+            self.raise_close(triggers::Kind::PanicRecovery);
         }
         run.is_ok()
     }
@@ -1394,6 +1443,7 @@ impl Worker {
             Job::ApplySettings(values) => self.apply_settings(values),
             Job::SetTruck(rate) => self.truck_request = rate,
             Job::SyncCalibration => self.sync_calibration_poll(),
+            Job::RefreshAppliedCurve => self.refresh_applied_curve(),
             Job::SetTripRunning(on) => {
                 self.trip_running = on;
                 self.sync_calibration_poll();
@@ -1408,6 +1458,8 @@ impl Worker {
     /// takes effect during a running measurement.
     pub fn apply_settings(&mut self, values: AppSettings) {
         self.settings = values;
+        self.trips
+            .set_grace_ms(self.settings.trip_grace_seconds.max(0) as u64 * 1000);
         if !self.settings.watch_faults {
             let unread = self.watch.switched_off();
             if unread {

@@ -194,6 +194,7 @@ mod tests {
         }
         write(&writes.join("write-1798034400.txt"));
         write(&writes.join("write-1798034401.tmp"));
+        write(&data.join("calibration/triggers-pending.json"));
         write(&data.join("calibration/golf/fuel_level/curve.json"));
         write(&data.join("calibration/golf/fuel_level/observations.jsonl"));
         write(&data.join("calibration/golf/fuel_level/raw/drive-0001.jsonl"));

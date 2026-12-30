@@ -413,6 +413,14 @@ impl Worker {
     // --- Manufacturer and user values (CustomPids) ------------------------------
 
     pub(super) fn find_custom(&self, key: i32) -> Option<CustomPid> {
+        if let Some(reader) = self
+            .calibrated_fuel
+            .as_ref()
+            .and_then(|c| c.reader.as_ref())
+            .filter(|r| r.key == key)
+        {
+            return Some(reader.clone());
+        }
         if let Some(setting) = caruspex_record::CarSetting::from_key(key) {
             return Some(setting.pid());
         }

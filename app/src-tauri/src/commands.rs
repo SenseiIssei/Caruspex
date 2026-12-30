@@ -828,15 +828,35 @@ pub(crate) async fn read_model_file(path: String) -> Result<tauri::ipc::Response
 
 #[tauri::command]
 pub(crate) fn garage_load(state: State<'_, AppState>) -> Result<Vec<GarageCar>> {
-    garage::load(&state.garage_path)
+    let cars = garage::load(&state.garage_path)?;
+    if let Err(e) = crate::calibration::table_change::recover(&state.garage_path) {
+        eprintln!("Calibration: {e}");
+    }
+    Ok(cars)
 }
 
 #[tauri::command]
-pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> Result<()> {
-    garage::save(&state.garage_path, &cars)?;
+pub(crate) fn garage_save(
+    state: State<'_, AppState>,
+    cars: Vec<GarageCar>,
+    calibration_change: Option<crate::calibration::table_change::ChangeRef>,
+) -> Result<()> {
+    crate::calibration::table_change::save_garage(
+        &state.garage_path,
+        &cars,
+        calibration_change.as_ref(),
+    )?;
     crate::worker::only_cars(&state.config_dir, |id| {
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
+    if calibration_change.is_some() {
+        state.worker.calibration().bump_config();
+        state.worker.send(Job::SyncCalibration);
+        state.worker.send(Job::RefreshAppliedCurve);
+    } else if crate::calibration::store::folder(&state.garage_path).is_dir() {
+        // An applied fuel curve depends on the stand-ins in the saved garage.
+        state.worker.send(Job::RefreshAppliedCurve);
+    }
     Ok(())
 }
 
@@ -2570,13 +2590,23 @@ pub(crate) fn calibration_save_curve(
 pub(crate) fn calibration_delete_curve(
     state: State<'_, AppState>,
     car_id: String,
+    car: Option<GarageCar>,
     curve_name: String,
-) -> Result<()> {
-    let base = crate::calibration::store::folder(&state.garage_path);
-    crate::calibration::store::delete_curve(&base, &car_id, &curve_name)?;
-    state.worker.calibration().bump_config();
-    state.worker.send(crate::worker::Job::SyncCalibration);
-    Ok(())
+    approved: Option<crate::calibration::table_change::Approval>,
+) -> Result<crate::calibration::table_change::Prepared> {
+    let prepared = crate::calibration::table_change::prepare(
+        &state.garage_path,
+        &car_id,
+        car.as_ref(),
+        &curve_name,
+        crate::calibration::table_change::Action::Delete,
+        approved.as_ref(),
+    )?;
+    if prepared.id.is_none() && !prepared.conflict {
+        state.worker.calibration().bump_config();
+        state.worker.send(crate::worker::Job::SyncCalibration);
+    }
+    Ok(prepared)
 }
 
 #[tauri::command]
@@ -2746,4 +2776,133 @@ pub(crate) fn calibration_record_anchor(
         .worker
         .calibration()
         .record_anchor(&base, &car_id, &curve_name, y_obs, key)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_set_fit(
+    state: State<'_, AppState>,
+    car_id: String,
+    curve_name: String,
+    fit: bool,
+) -> Result<crate::calibration::store::CurveConfig> {
+    let base = crate::calibration::store::folder(&state.garage_path);
+    let (cfg_opt, _) = crate::calibration::store::read_curve(&base, &car_id, &curve_name);
+    let mut cfg = cfg_opt.ok_or_else(|| format!("Curve '{curve_name}' not found."))?;
+    cfg.fit = fit;
+    let saved = crate::calibration::store::save_curve(&base, &car_id, cfg)?;
+    state.worker.calibration().bump_config();
+    Ok(saved)
+}
+
+#[tauri::command]
+pub(crate) fn calibration_fit_state(
+    state: State<'_, AppState>,
+    car_id: String,
+    car: Option<GarageCar>,
+    curve_name: String,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    let mut status = crate::calibration::fit_store::fit_state(
+        &state.garage_path,
+        &car_id,
+        car.as_ref(),
+        &curve_name,
+    )?;
+    // Reasons that only the worker knows, such as a sensor it cannot read.
+    if status.not_in_effect.is_none()
+        && crate::calibration::fit_store::is_applied_fuel_curve(
+            &crate::calibration::store::folder(&state.garage_path),
+            &car_id,
+            car.as_ref(),
+            &curve_name,
+        )
+        && let Some(why) = state
+            .worker
+            .calibration()
+            .fuel_curve_not_in_effect(&car_id, &curve_name)
+    {
+        status.not_in_effect = Some(why);
+    }
+    Ok(status)
+}
+
+#[tauri::command]
+pub(crate) async fn calibration_calculate_now(
+    state: State<'_, AppState>,
+    car_id: String,
+    car: Option<GarageCar>,
+    curve_name: String,
+    method: Option<String>,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    let garage_path = state.garage_path.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        crate::calibration::fit_store::calculate_now(
+            &garage_path,
+            &car_id,
+            car.as_ref(),
+            &curve_name,
+            method.as_deref(),
+        )
+    })
+    .await
+    .map_err(|e| format!("Calibration calculation failed: {e}"))?
+}
+
+#[tauri::command]
+pub(crate) fn calibration_apply_proposal(
+    state: State<'_, AppState>,
+    car_id: String,
+    car: GarageCar,
+    curve_name: String,
+    approved: Option<crate::calibration::table_change::Approval>,
+) -> Result<crate::calibration::table_change::Prepared> {
+    crate::calibration::table_change::prepare(
+        &state.garage_path,
+        &car_id,
+        Some(&car),
+        &curve_name,
+        crate::calibration::table_change::Action::Apply,
+        approved.as_ref(),
+    )
+}
+
+#[tauri::command]
+pub(crate) fn calibration_discard_proposal(
+    state: State<'_, AppState>,
+    car_id: String,
+    car: Option<GarageCar>,
+    curve_name: String,
+) -> Result<crate::calibration::fit_store::CurveFitStatus> {
+    crate::calibration::fit_store::discard_proposal(
+        &state.garage_path,
+        &car_id,
+        car.as_ref(),
+        &curve_name,
+    )
+}
+
+#[tauri::command]
+pub(crate) fn calibration_rollback_table(
+    state: State<'_, AppState>,
+    car_id: String,
+    car: GarageCar,
+    curve_name: String,
+    approved: Option<crate::calibration::table_change::Approval>,
+) -> Result<crate::calibration::table_change::Prepared> {
+    crate::calibration::table_change::prepare(
+        &state.garage_path,
+        &car_id,
+        Some(&car),
+        &curve_name,
+        crate::calibration::table_change::Action::Restore,
+        approved.as_ref(),
+    )
+}
+
+/// The interface could not take the change into its garage, or saving failed.
+#[tauri::command]
+pub(crate) fn calibration_cancel_table_change(
+    state: State<'_, AppState>,
+    change: crate::calibration::table_change::ChangeRef,
+) -> Result<()> {
+    crate::calibration::table_change::cancel(&state.garage_path, &change)
 }

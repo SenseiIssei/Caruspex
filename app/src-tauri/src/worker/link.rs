@@ -1,3 +1,4 @@
+use super::triggers;
 // The state of the way to the adapter: noticing that it is gone (cable
 // pulled, Wi-Fi out of range, adapter hung) and giving up connecting when
 // the user cancels.
@@ -214,6 +215,9 @@ impl Worker {
             "closed",
             json!({ "lost": reason, "reconnecting": way_back.is_some() }),
         );
+        self.raise_close(triggers::Kind::LostLink {
+            reconnect_planned: way_back.is_some(),
+        });
         if let Some(plan) = way_back {
             self.plan_reconnect(plan);
         }

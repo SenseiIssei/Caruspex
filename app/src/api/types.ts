@@ -1950,6 +1950,7 @@ export interface CalibrationCurveConfig {
   monotonic: "increasing" | "decreasing" | "none" | string;
   collect: boolean;
   rawCapture: boolean;
+  fit?: boolean;
 }
 
 export interface CalibrationCurveSummary {
@@ -2069,4 +2070,85 @@ export interface CalibrationLiveStatus {
 export interface CalibrationStepRecordResult {
   observation: CalibrationObservation;
   session: CalibrationStepSession;
+}
+
+export interface CalibrationCurvePoint {
+  x: number;
+  y: number;
+  sdY: number;
+  visited: boolean;
+}
+
+export interface CalibrationReliability {
+  score: number;
+  coverageFactor: number;
+  precisionFactor: number;
+  repeatFactor: number;
+  visitedFraction: number;
+  bottomGap: number;
+  topGap: number;
+  largestInteriorGap: number;
+  uncertainty: number;
+  repeatedFraction: number;
+  fillChains: number;
+}
+
+export interface CalibrationProposal {
+  methodUsed: string;
+  table: [number, number][];
+  curvePoints: CalibrationCurvePoint[];
+  reliability: CalibrationReliability;
+  estimatedCapacity?: number | null;
+  capacitySd?: number | null;
+  capacityDisagreement?: string | null;
+  chi2PerDof?: number | null;
+  rms?: number | null;
+  visited: [number, number][];
+  trustedRange?: [number, number] | null;
+  sameUnit: boolean;
+  warnings: string[];
+  observationCount: number;
+}
+
+/** What the calibration needs to know of a car in the garage. */
+export type CalibrationCar = Pick<GarageCar, "id" | "vin" | "tankLitres" | "fuelSource" | "lookupTables" | "ownValues">;
+
+/** The hand-edited table the user agreed to replace. */
+export interface CalibrationTableApproval {
+  table: [number, number][] | null;
+}
+
+/** A calibration change that waits for the interface to save the garage. */
+export interface CalibrationTableChange {
+  /** null: a conflict, or a delete that needed no change of the garage. */
+  id: string | null;
+  /** The table was edited by hand; nothing was written. */
+  conflict: boolean;
+  before: [number, number][] | null;
+  after: [number, number][] | null;
+  /** Hand-edited tables kept under other names. */
+  copies: Record<string, [number, number][]>;
+}
+
+export interface CalibrationChangeRef {
+  carId: string;
+  curveName: string;
+  id: string;
+}
+
+export interface CalibrationFitStatus {
+  fit: boolean;
+  availableMethods: string[];
+  activeTable?: [number, number][] | null;
+  hasPreviousTable: boolean;
+  previousHadTable: boolean;
+  proposal?: CalibrationProposal | null;
+  lastError?: string | null;
+  /** Why an applied fuel curve is not used for the fuel level 012F. */
+  notInEffect?: CalibrationCurveNotInEffect | null;
+}
+
+export interface CalibrationCurveNotInEffect {
+  reason: "standIn" | "otherCurve" | "noTable" | "sensor" | "off" | "unavailable" | string;
+  detail: string;
 }

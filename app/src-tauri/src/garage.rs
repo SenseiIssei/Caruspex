@@ -938,7 +938,12 @@ pub(crate) fn parse(data: &str) -> (Vec<GarageCar>, bool) {
     (cars, lost)
 }
 
+#[cfg(test)]
 pub(crate) fn serialise(cars: &[GarageCar]) -> String {
+    serialise_with_receipts(cars, &[])
+}
+
+fn serialise_with_receipts(cars: &[GarageCar], receipts: &[String]) -> String {
     // Every car keeps its own id on disk. The VIN stays a separate field.
     let on_disk: Vec<GarageCar> = cars
         .iter()
@@ -953,7 +958,10 @@ pub(crate) fn serialise(cars: &[GarageCar]) -> String {
             c
         })
         .collect();
-    let file = serde_json::json!({ "version": 2, "cars": on_disk });
+    let mut file = serde_json::json!({ "version": 2, "cars": on_disk });
+    if !receipts.is_empty() {
+        file["calibrationChanges"] = serde_json::json!(receipts);
+    }
     // QJsonDocument::Indented: four spaces.
     let mut out = Vec::new();
     let formatter = serde_json::ser::PrettyFormatter::with_indent(b"    ");
@@ -1107,10 +1115,40 @@ pub(crate) fn damaged_seen(path: &Path) -> Result<(), String> {
 }
 
 pub(crate) fn save(path: &Path, cars: &[GarageCar]) -> Result<(), String> {
+    save_with_receipts(path, cars, &[])
+}
+
+/// Writes the garage together with the calibration changes it carries out:
+/// one write decides whether such a change happened.
+pub(crate) fn save_with_receipts(
+    path: &Path,
+    cars: &[GarageCar],
+    receipts: &[String],
+) -> Result<(), String> {
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
-    write_atomically(path, serialise(cars).as_bytes())
+    let text = serialise_with_receipts(cars, receipts);
+    if text.is_empty() {
+        return Err("Cannot write the garage: it could not be converted to JSON.".to_string());
+    }
+    write_atomically(path, text.as_bytes())
+}
+
+/// The calibration changes recorded in the saved garage.
+pub(crate) fn receipts(path: &Path) -> Result<Vec<String>, String> {
+    #[derive(Deserialize)]
+    struct Receipts {
+        #[serde(default, rename = "calibrationChanges")]
+        changes: Vec<String>,
+    }
+    match std::fs::read(path) {
+        Ok(bytes) => serde_json::from_slice::<Receipts>(&bytes)
+            .map(|r| r.changes)
+            .map_err(|e| format!("Cannot read {}: {e}", path.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(Vec::new()),
+        Err(e) => Err(format!("Cannot read {}: {e}", path.display())),
+    }
 }
 
 #[cfg(test)]

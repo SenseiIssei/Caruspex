@@ -3,6 +3,7 @@
 
 use std::collections::BTreeSet;
 use std::fs;
+use std::hash::{BuildHasher, RandomState};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -24,7 +25,7 @@ static NEXT_OBS_SEQ: AtomicU64 = AtomicU64::new(1);
 
 /// The worker stores drives while the interface excludes and deletes: one
 /// change of the files at a time.
-fn changing() -> MutexGuard<'static, ()> {
+pub(super) fn changing() -> MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -188,6 +189,8 @@ pub(crate) struct CurveConfig {
     /// Opt-in raw drive sample capture (off by default; only active when
     /// `collect` is true).
     pub raw_capture: bool,
+    /// Opt-in automatic curve calculation at the end of each trip (off by default).
+    pub fit: bool,
 }
 
 impl CurveConfig {
@@ -408,12 +411,11 @@ pub(crate) struct Observation {
 impl Observation {
     pub(crate) fn new(prefix: &str, kind: ObservationKind) -> Self {
         let seq = NEXT_OBS_SEQ.fetch_add(1, Ordering::Relaxed);
-        let now_ms = std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map(|d| d.as_millis())
-            .unwrap_or(0);
+        // Random and not the time: the collected data says nothing about when
+        // somebody drove.
+        let random = RandomState::new().hash_one(seq);
         Self {
-            id: format!("{prefix}-{now_ms:x}-{seq}"),
+            id: format!("{prefix}-{random:x}-{seq}"),
             excluded: false,
             kind,
         }
@@ -513,6 +515,26 @@ pub(crate) fn read_curve_from_dir(dir: &Path) -> (Option<CurveConfig>, Vec<Strin
     }
 }
 
+/// Whether anything was ever stored for this car.
+pub(crate) fn has_curves(base: &Path, car: &str) -> bool {
+    !car.is_empty() && base.join(car_folder(car)).is_dir()
+}
+
+/// The settings of all curves of a car, without their observations. Those can
+/// be megabytes, and the worker asks for this with every change of the values
+/// of a car.
+pub(crate) fn curve_configs(base: &Path, car: &str) -> Vec<CurveConfig> {
+    let Ok(entries) = fs::read_dir(base.join(car_folder(car))) else {
+        return Vec::new();
+    };
+    entries
+        .flatten()
+        .map(|entry| entry.path())
+        .filter(|path| path.is_dir() && !super::table_change::is_deleted_dir(path))
+        .filter_map(|path| read_curve_from_dir(&path).0)
+        .collect()
+}
+
 /// Reads all valid curves of a car, returning summaries and any folder-level
 /// warnings for damaged `curve.json` files.
 pub(crate) fn list_curves(base: &Path, car: &str) -> (Vec<CurveSummary>, Vec<String>) {
@@ -526,7 +548,7 @@ pub(crate) fn list_curves(base: &Path, car: &str) -> (Vec<CurveSummary>, Vec<Str
     let mut top_warnings = Vec::new();
     for entry in entries.flatten() {
         let p = entry.path();
-        if !p.is_dir() {
+        if !p.is_dir() || super::table_change::is_deleted_dir(&p) {
             continue;
         }
         let (cfg_opt, warns) = read_curve_from_dir(&p);
@@ -597,15 +619,23 @@ pub(crate) fn save_curve(
     Ok(config)
 }
 
-/// Deletes a curve's calibration folder (config, observations and raw captures),
-/// leaving the car's Garage `lookupTables` untouched.
+/// Deletes a curve's calibration folder (config, observations and raw captures).
+/// A curve that is in use is deleted through table_change, which puts its
+/// previous table back into the Garage.
+#[cfg(test)]
 pub(crate) fn delete_curve(base: &Path, car: &str, name: &str) -> Result<(), String> {
     let _changing = changing();
     let dir = curve_dir(base, car, name);
-    if dir.exists() {
-        fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
+    // The folder holds the only copy of the table from before the curve was
+    // applied: table_change puts that table back first.
+    if super::table_change::exists(&dir.join("previous_table.json"))?
+        || super::table_change::exists(&dir.join(super::table_change::JOURNAL))?
+    {
+        return Err(format!(
+            "Curve '{name}' is in use. Go back to the previous table before deleting it."
+        ));
     }
-    Ok(())
+    super::table_change::remove_curve_dir(&dir)
 }
 
 /// Whether the curve is still there.
@@ -979,6 +1009,7 @@ mod tests {
             monotonic: "increasing".to_string(),
             collect: false,
             raw_capture: false,
+            fit: false,
         }
     }
 

@@ -127,3 +127,5 @@ Options of mcp (what the tools return goes to the AI you chose):
                       (can be repeated); left out, none
   --full-ids          VIN in full instead of shortened, and serial numbers
   --no-can            as above, whatever the AI asks for
+
+  calibrate <file>          Fit a calibration curve from exported JSON/JSONL (--help)
