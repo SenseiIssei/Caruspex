@@ -17,6 +17,8 @@ use caruspex_i18n::l;
 use caruspex_link::ByteStream;
 use caruspex_link::timing::sleep_ms;
 
+use crate::functions::{UnitAt, UnitFunction, Way, does};
+
 /// Log callback of the K-line protocols, one finished line per call. Shared,
 /// because `VagKLine` hands the same one to whichever protocol it starts.
 pub type KLineLog = Arc<dyn Fn(&str) + Send + Sync>;
@@ -221,16 +223,13 @@ const GROUP_HEADERS_KEPT: usize = 8;
 /// port and direct injection.
 const THROTTLE_GROUPS: [u8; 2] = [60, 98];
 
-/// The units whose output test may run. It moves real parts, so this is a
-/// list of what is allowed: brakes, steering, airbag, immobiliser and every
-/// address nobody has looked at stay out. So do the instrument cluster (17),
-/// which holds the immobiliser in many of these cars, and the comfort system
-/// (46), which can move windows and locks.
-const OUTPUT_TEST_UNITS: [Ecu; 3] = [Ecu::Engine, Ecu::AirConditioning, Ecu::CentralElectrics];
-
-/// Whether the output test may run at this control unit.
+/// Whether the output test may run at this control unit, see
+/// [`crate::functions`].
 pub fn output_test_allowed(ecu: Ecu) -> bool {
-    OUTPUT_TEST_UNITS.contains(&ecu)
+    does(
+        UnitAt::vag(Way::Kwp1281, ecu.address()),
+        UnitFunction::OutputTest,
+    )
 }
 
 impl<S: ByteStream> Kwp1281<S> {
@@ -755,7 +754,8 @@ impl<S: ByteStream> Kwp1281<S> {
         if !self.connected {
             return Err(not_connected());
         }
-        if self.ecu != Ecu::Engine || !THROTTLE_GROUPS.contains(&group) {
+        let unit = UnitAt::vag(Way::Kwp1281, self.ecu.address());
+        if !does(unit, UnitFunction::BasicSetting) || !THROTTLE_GROUPS.contains(&group) {
             return Err(l(
                 "Nicht gesendet: Die Grundeinstellung gibt es nur beim Motorsteuergerät und nur mit den Messwertblöcken 060 und 098.",
                 "Not sent: basic settings are only available for the engine control unit and only with the measuring blocks 060 and 098.",

@@ -18,6 +18,7 @@ mod custom_pids;
 mod demo_choice;
 #[cfg(target_os = "linux")]
 mod first_window;
+mod functions;
 mod garage;
 #[cfg(not(target_os = "ios"))]
 mod https;
@@ -644,6 +645,8 @@ pub fn run() {
             commands::read_adaptation_channel,
             commands::run_actuator_test,
             commands::kkl_ecus,
+            commands::unit_functions,
+            commands::expected_functions,
             commands::kkl_cable_check,
             commands::kkl_first_test,
             commands::kkl_test_save_report,

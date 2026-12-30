@@ -423,7 +423,9 @@ macOS, Android). This is a technical review against the licence texts and source
     `kwp2000.rs`: header addresses, waiting times, blocks that VAG units send. Only facts of the protocol are used.
     It was missing from this list. Read again at commit f7efeb42455a for issue 69: its
     block reader does not know the repeated block start of the Climatronic, so that part rests on the bytes users
-    reported in issues 69 and 136 alone.
+    reported in issues 69 and 136 alone. Read again at commit b8e6c171 on 2026-12-30 for phase 28 of `docs/PLAN.md`
+    (basic setting and output test over KWP2000): so far only a plan, no code. Its names of outputs, which it says
+    come from firmware and makers' files, are not used.
 20. **CAN sticks without a maker's driver (2026-12-24).** One new crate, `nusb` 0.2.10 (Apache-2.0 OR MIT), only in the
     programs for Windows and macOS; it brings second versions of io-kit-sys and mach2 (MIT, BSD or Apache-2.0). The
     protocols of candleLight and GVRET were read in firmware under the MIT licence, the listen-only command of SLCAN
