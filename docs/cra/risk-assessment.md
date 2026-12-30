@@ -77,7 +77,7 @@ assessed again.
   is left to the operating system (disk encryption). The only data in transit over the internet (update check
   and download) uses HTTPS.
 - **(l) recording of internal activity**: there is no security-relevant internal activity beyond the update; the
-  optional log file records the adapter traffic when the user switches it on. Every write to the car has a record of its
-  own on the device (time, car, unit, old and new value, result), see "Writing to the car".
+  optional log file records the adapter traffic when the user switches it on, at most 40 MB of it. Every write to
+  the car has a record of its own on the device (time, car, unit, old and new value, result), see "Writing to the car".
 
 The full mapping is in [requirements.md](requirements.md).

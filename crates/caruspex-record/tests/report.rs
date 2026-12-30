@@ -1000,3 +1000,77 @@ fn a_report_that_is_too_long_keeps_how_it_began() {
         .unwrap();
     assert_eq!(left_out + trace.len() - 1, 2_000);
 }
+
+/// A folder is often called like a customer or its owner, and not only the
+/// one of the user.
+#[test]
+fn folders_outside_the_home_folder_go() {
+    for (text, clean) in [
+        (
+            r"D:\Cars\Smith Ltd\golf.rec: damaged",
+            r"D:\<removed>.rec: damaged",
+        ),
+        (
+            r"Saved: D:\Smith\my log.txt now",
+            r"Saved: D:\<removed>.txt now",
+        ),
+        ("E:/Smith/golf.rec", "E:/<removed>.rec"),
+        (r"D:\golf of smith", r"D:\<removed>"),
+        (
+            r"\\NAS-Smith\cars\golf.glb: not found",
+            r"\\<removed>.glb: not found",
+        ),
+        (
+            r"\\?\D:\Smith\golf.glb: not found",
+            r"\\?\D:\<removed>.glb: not found",
+        ),
+        (
+            "/media/smith/STICK/golf.rec: damaged",
+            "/media/<removed>.rec: damaged",
+        ),
+        ("/run/media/smith/a.rec", "/run/media/<removed>.rec"),
+        (
+            "/Volumes/Smith's disk/golf.rec: damaged",
+            "/Volumes/<removed>.rec: damaged",
+        ),
+    ] {
+        assert_eq!(plain(text), clean, "{text}");
+        assert_eq!(plain(clean), clean, "twice: {text}");
+    }
+    // What a call chain says about the program stays.
+    for text in [
+        r"at D:\a\Caruspex\Caruspex\crates\caruspex-link\src\elm327.rs:12:5",
+        r"at C:\Program Files\Caruspex\caruspex.exe",
+        r"at C:\Windows\System32\ntdll.dll",
+        r"C:\\Program Files (x86)\\Caruspex\\caruspex.exe",
+        "at /rustc/library/core/src/option.rs:1:2",
+        "app/src/media/player.ts:3",
+        "engine/mnt/other",
+        "Baud: 38400, A:B",
+    ] {
+        assert_eq!(plain(text), text);
+    }
+}
+
+/// Five digits are too few to stand out, but the word before them tells.
+#[test]
+fn short_numbers_of_a_device_or_a_workshop_go() {
+    for (text, clean) in [
+        ("ELM327 v1.5 SN12345", "ELM327 v1.5 <removed>"),
+        ("OpenPort 2.0 SN TA12345", "OpenPort 2.0 SN <removed>"),
+        ("Coding 00141 WSC 06325", "Coding 00141 WSC <removed>"),
+        ("Seriennummer: 4711", "Seriennummer: <removed>"),
+    ] {
+        assert_eq!(plain(text), clean);
+        assert_eq!(plain(clean), clean);
+    }
+    for text in [
+        "connect (serial) 38400",
+        "serial, 9600 baud",
+        "STN1110 v4.2",
+    ] {
+        assert_eq!(plain(text), text);
+    }
+    let sent = trace(&["  > ATI   ->   ELM327 v1.5 SN12345 | "]);
+    assert_eq!(sent, ["> ATI -> ELM327 v1.5 <removed>"]);
+}

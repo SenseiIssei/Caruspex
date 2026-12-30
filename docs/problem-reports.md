@@ -58,7 +58,10 @@ Rules that must stay true:
 - The log window is copied and posted too (issue 485), so its lines are cleaned on their way there with the same rules
   (`LogView` in `crates/caruspex-record/src/report/trace.rs`). Only the names of adapters stay on the screen; a copy
   loses them too (`clean_shown`). The log file and the reply to a command typed by hand hold everything, and the file
-  says so in its first line.
+  says so in its first line. A log file that reaches 20 MB goes on in a new one and stays as "name.previous.log", the one
+  before that is deleted (`log_file.rs`). Of the crash reports the newest 20 stay.
+- A folder outside the home folder is often called like a customer or its owner. Of such a path only the drive and the
+  kind of file stay.
 - Of a VIN the first ten characters may stay where the user sees them: maker, model and year (`VIN_KEEP`). A shared
   recording (`share.rs`) also loses serial numbers, workshop codes, fingerprints and the numbers of the immobiliser and
   the adapter. `crates/caruspex-record/tests/private.rs` sends made-up cars through every way out.
@@ -101,8 +104,9 @@ Every line of `trace` begins with the seconds since the start of the program:
 ```
 
 `=` is a step: a page, a button (with its German text from the code, whatever the language), a job of the worker and how
-long it took. `#` is a message of the program, `~` says that the lines before came again or that some are left out. The
-rest are exchanges. A button that shows a name of the user is only "a button with other text".
+long it took. `= interface error:` is an error in the interface itself, with the file and the column in it; each comes
+once, and at most 20 of them. `#` is a message of the program, `~` says that the lines before came again or that some
+are left out. The rest are exchanges. A button that shows a name of the user is only "a button with other text".
 
 Start with `running` and `waits`: when something hangs, they say where. "read all gives up on this step" in the history
 means that no answer came at all, a step that ends as "failed" without it got one and had nothing to show. Then look at

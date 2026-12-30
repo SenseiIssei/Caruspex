@@ -1222,5 +1222,77 @@
    "id": "Program email tidak dapat dibuka. Laporan sudah disalin, silakan kirim ke %1.",
    "he": "לא ניתן היה לפתוח תוכנת דואר. הדוח הועתק, נא לשלוח אותו אל %1."
   }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Diese Seite hat einen Fehler",
+  "en": "This page has an error",
+  "tr": {
+   "es": "Esta página tiene un error",
+   "fr": "Cette page a une erreur",
+   "pt": "Esta página tem um erro",
+   "it": "Questa pagina ha un errore",
+   "nl": "Deze pagina heeft een fout",
+   "pl": "Na tej stronie wystąpił błąd",
+   "cs": "Na této stránce je chyba",
+   "ru": "На этой странице ошибка",
+   "uk": "На цій сторінці помилка",
+   "tr": "Bu sayfada bir hata var",
+   "ar": "حدث خطأ في هذه الصفحة",
+   "zh": "此页面出现错误",
+   "ja": "このページでエラーが発生しました",
+   "ko": "이 페이지에 오류가 있습니다",
+   "hi": "इस पेज पर त्रुटि है",
+   "id": "Halaman ini mengalami kesalahan",
+   "he": "יש שגיאה בדף הזה"
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Alles andere geht weiter, auch die Verbindung zum Auto.",
+  "en": "Everything else goes on, the connection to the car too.",
+  "tr": {
+   "es": "Todo lo demás sigue funcionando, también la conexión con el coche.",
+   "fr": "Tout le reste continue, y compris la connexion à la voiture.",
+   "pt": "Tudo o resto continua, incluindo a ligação ao carro.",
+   "it": "Tutto il resto continua, anche il collegamento con l'auto.",
+   "nl": "Al het andere gaat door, ook de verbinding met de auto.",
+   "pl": "Wszystko inne działa dalej, także połączenie z samochodem.",
+   "cs": "Vše ostatní běží dál, i spojení s autem.",
+   "ru": "Всё остальное продолжает работать, связь с автомобилем тоже.",
+   "uk": "Усе інше працює далі, зв'язок з автомобілем також.",
+   "tr": "Geri kalan her şey çalışmaya devam ediyor, araçla bağlantı da.",
+   "ar": "كل ما عدا ذلك يستمر في العمل، بما في ذلك الاتصال بالسيارة.",
+   "zh": "其他一切照常运行，与车辆的连接也是。",
+   "ja": "それ以外は動き続けています。車との接続も続いています。",
+   "ko": "다른 모든 것은 계속 작동하며 차량 연결도 유지됩니다.",
+   "hi": "बाकी सब चलता रहता है, कार से कनेक्शन भी।",
+   "id": "Yang lainnya tetap berjalan, termasuk koneksi ke mobil.",
+   "he": "כל השאר ממשיך לעבוד, גם החיבור לרכב."
+  }
+ },
+ {
+  "context": "caruspex::Problem",
+  "de": "Seite neu laden",
+  "en": "Load page again",
+  "tr": {
+   "es": "Volver a cargar la página",
+   "fr": "Recharger la page",
+   "pt": "Recarregar a página",
+   "it": "Ricarica la pagina",
+   "nl": "Pagina opnieuw laden",
+   "pl": "Wczytaj stronę ponownie",
+   "cs": "Načíst stránku znovu",
+   "ru": "Загрузить страницу заново",
+   "uk": "Завантажити сторінку знову",
+   "tr": "Sayfayı yeniden yükle",
+   "ar": "إعادة تحميل الصفحة",
+   "zh": "重新加载页面",
+   "ja": "ページを再読み込み",
+   "ko": "페이지 다시 불러오기",
+   "hi": "पेज फिर से लोड करें",
+   "id": "Muat ulang halaman",
+   "he": "לטעון את הדף מחדש"
+  }
  }
 ]
