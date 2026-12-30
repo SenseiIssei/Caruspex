@@ -32,7 +32,12 @@ impl Words {
     }
 
     /// The longest entry wins at every place, so a word beats its characters.
+    /// An entry "=..." is for a text that has nothing else in it.
     pub fn convert(&self, text: &str) -> String {
+        let whole = format!("={text}");
+        if let Ok(at) = self.0.binary_search_by(|(from, _)| from.cmp(&whole)) {
+            return self.0[at].1.clone();
+        }
         let mut out = String::with_capacity(text.len());
         let mut rest = text;
         while let Some(first) = rest.chars().next() {

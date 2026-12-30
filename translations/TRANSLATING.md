@@ -135,7 +135,8 @@ simplified texts in `translations/zh/` with the pairs of
 
 - One pair a line: simplified, a tab, traditional. The longest one wins, so
   `发动机` → `引擎` beats its single characters, and a longer pair makes the
-  exception: `通过` → `透過`, but `未通过` → `未通過`.
+  exception: `通过` → `透過`, but `未通过` → `未通過`. A pair
+  that starts with `=` is only for a text that has nothing else in it.
 - Something reads wrong? Correct or add a pair there, not the text. The words
   are those of Taiwan, chosen so that Hong Kong understands them. No native
   speaker has read them yet; corrections are very welcome.

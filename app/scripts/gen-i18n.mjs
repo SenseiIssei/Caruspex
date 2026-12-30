@@ -107,9 +107,10 @@ for (const line of readFileSync(join(root, "zh-Hant.txt"), "utf8").split(/\r?\n/
   }
   words.set(from, to);
 }
-// The longest entry wins at every place, so a word beats its characters.
+// The longest entry wins at every place, so a word beats its characters. An
+// entry "=..." is for a text that has nothing else in it.
 const anyWord = new RegExp([...words.keys()].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
-const traditional = (text) => (Array.isArray(text) ? text.map(traditional) : (text?.replace(anyWord, (w) => words.get(w)) ?? null));
+const traditional = (text) => (Array.isArray(text) ? text.map(traditional) : (text && (words.get(`=${text}`) ?? text.replace(anyWord, (w) => words.get(w)))));
 
 let summary = `en ${Object.keys(english).length}`;
 let totalMissing = 0;
