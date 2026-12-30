@@ -255,6 +255,8 @@ pub enum Job {
     ScanBmw {
         device: String,
         clear: bool,
+        /// Every address, not only the known ones.
+        all: bool,
     },
     /// Clears one BMW unit found by the scan ("ds2", "kwp2000",
     /// "bmw-fast").
@@ -1385,7 +1387,7 @@ impl Worker {
             Job::ActuatorTest => self.run_actuator_test(),
             Job::KklCableCheck(device) => self.kkl_cable_check(&device),
             Job::KklFirstTest(device) => self.kkl_first_test(&device),
-            Job::ScanBmw { device, clear } => self.scan_bmw(&device, clear),
+            Job::ScanBmw { device, clear, all } => self.scan_bmw(&device, clear, all),
             Job::ClearBmwUnit {
                 device,
                 address,

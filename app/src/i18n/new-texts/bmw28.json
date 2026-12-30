@@ -49,26 +49,26 @@
  },
  {
   "context": "caruspex::BmwPage",
-  "de": "Liest bei BMW von etwa 1995 bis 2007 jedes Steuergerät über die K-Line: die älteren Modelle sprechen DS2, die E60-Generation KWP2000. Dafür braucht es ein K+DCAN-Kabel im K-Line-Modus oder ein KKL-Kabel; ein ELM327 kommt an diese Steuergeräte nicht heran.",
-  "en": "Reads every control unit of BMWs from about 1995 to 2007 over the K-line: the older models speak DS2, the E60 generation KWP2000. It takes a K+DCAN cable in K-line mode or a KKL cable; an ELM327 cannot reach these control units.",
+  "de": "Liest bei BMW von etwa 1995 bis 2007 jedes Steuergerät über die K-Line: die älteren Modelle sprechen DS2, die E60-Generation KWP2000. Dafür braucht es ein K+DCAN-Kabel im K-Line-Modus, ein KKL-Kabel oder einen OBDLink; ein ELM327 kommt an diese Steuergeräte nicht heran.",
+  "en": "Reads every control unit of BMWs from about 1995 to 2007 over the K-line: the older models speak DS2, the E60 generation KWP2000. It takes a K+DCAN cable in K-line mode, a KKL cable or an OBDLink; an ELM327 cannot reach these control units.",
   "tr": {
-   "es": "Lee todas las centralitas de los BMW de 1995 a 2007 aproximadamente por la K-Line: los modelos antiguos hablan DS2, la generación E60 KWP2000. Hace falta un cable K+DCAN en modo K-Line o un cable KKL; un ELM327 no llega a estas centralitas.",
-   "fr": "Lit chaque calculateur des BMW d'environ 1995 à 2007 par la K-Line : les modèles anciens parlent DS2, la génération E60 KWP2000. Il faut un câble K+DCAN en mode K-Line ou un câble KKL ; un ELM327 n'atteint pas ces calculateurs.",
-   "pt": "Lê todas as centralinas dos BMW de cerca de 1995 a 2007 pela K-Line: os modelos mais antigos falam DS2, a geração E60 KWP2000. É preciso um cabo K+DCAN no modo K-Line ou um cabo KKL; um ELM327 não chega a estas centralinas.",
-   "it": "Legge ogni centralina delle BMW dal 1995 circa al 2007 tramite la K-Line: i modelli più vecchi parlano DS2, la generazione E60 KWP2000. Serve un cavo K+DCAN in modalità K-Line o un cavo KKL; un ELM327 non arriva a queste centraline.",
-   "nl": "Leest elke regeleenheid van BMW's van ongeveer 1995 tot 2007 via de K-Line: de oudere modellen spreken DS2, de E60-generatie KWP2000. Daarvoor is een K+DCAN-kabel in K-Line-modus of een KKL-kabel nodig; een ELM327 komt niet bij deze regeleenheden.",
-   "pl": "Odczytuje każdy sterownik BMW z lat ok. 1995 do 2007 przez K-Line: starsze modele mówią DS2, generacja E60 KWP2000. Potrzebny jest kabel K+DCAN w trybie K-Line albo kabel KKL; ELM327 nie dociera do tych sterowników.",
-   "cs": "Čte každou řídicí jednotku BMW zhruba z let 1995 až 2007 přes K-Line: starší modely mluví DS2, generace E60 KWP2000. Je potřeba kabel K+DCAN v režimu K-Line nebo kabel KKL; ELM327 se k těmto jednotkám nedostane.",
-   "ru": "Читает каждый блок управления BMW примерно с 1995 по 2007 год по K-Line: старые модели говорят на DS2, поколение E60 на KWP2000. Нужен кабель K+DCAN в режиме K-Line или кабель KKL; ELM327 до этих блоков не достаёт.",
-   "uk": "Читає кожен блок керування BMW приблизно з 1995 по 2007 рік через K-Line: старші моделі говорять DS2, покоління E60 KWP2000. Потрібен кабель K+DCAN у режимі K-Line або кабель KKL; ELM327 до цих блоків не дістається.",
-   "tr": "Yaklaşık 1995 ile 2007 arası BMW'lerde her kontrol ünitesini K-Line üzerinden okur: eski modeller DS2, E60 kuşağı KWP2000 konuşur. K-Line modunda bir K+DCAN kablosu veya bir KKL kablosu gerekir; ELM327 bu ünitelere ulaşamaz.",
-   "ar": "يقرأ كل وحدات التحكم في سيارات BMW من نحو 1995 إلى 2007 عبر K-Line: الطرازات الأقدم تتحدث DS2 وجيل E60 يتحدث KWP2000. يلزم كابل K+DCAN في وضع K-Line أو كابل KKL؛ لا يصل ELM327 إلى هذه الوحدات.",
-   "zh": "通过 K-Line 读取约 1995 至 2007 年 BMW 的每个控制单元：较老车型使用 DS2，E60 一代使用 KWP2000。需要切换到 K-Line 模式的 K+DCAN 线或 KKL 线；ELM327 无法访问这些控制单元。",
-   "ja": "1995 年ごろから 2007 年ごろまでの BMW のコントロールユニットを K-Line ですべて読み取ります。古いモデルは DS2、E60 世代は KWP2000 で通信します。K-Line モードの K+DCAN ケーブルか KKL ケーブルが必要です。ELM327 ではこれらのコントロールユニットと通信できません。",
-   "ko": "약 1995년부터 2007년까지의 BMW 제어 장치를 K-Line으로 모두 읽습니다. 오래된 모델은 DS2, E60 세대는 KWP2000을 씁니다. K-Line 모드의 K+DCAN 케이블이나 KKL 케이블이 필요하며, ELM327로는 이 제어 장치에 닿지 않습니다.",
-   "hi": "लगभग 1995 से 2007 तक की BMW की हर कंट्रोल यूनिट K-Line से पढ़ता है: पुराने मॉडल DS2 बोलते हैं, E60 पीढ़ी KWP2000। इसके लिए K-Line मोड वाली K+DCAN केबल या KKL केबल चाहिए; ELM327 इन यूनिटों तक नहीं पहुँचता।",
-   "id": "Membaca setiap unit kontrol BMW dari sekitar 1995 hingga 2007 lewat K-Line: model lama memakai DS2, generasi E60 memakai KWP2000. Perlu kabel K+DCAN dalam mode K-Line atau kabel KKL; ELM327 tidak bisa menjangkau unit kontrol ini.",
-   "he": "קורא כל יחידת בקרה של ב.מ.וו משנת 1995 עד 2007 בערך על קו ה-K: הדגמים הישנים מדברים DS2, דור E60 KWP2000. זה לוקח כבל K+DCAN במצב K-line או כבל KKL; ELM327 לא יכול להגיע ליחידת הבקרה אלה."
+   "es": "Lee todas las centralitas de los BMW de 1995 a 2007 aproximadamente por la K-Line: los modelos antiguos hablan DS2, la generación E60 KWP2000. Hace falta un cable K+DCAN en modo K-Line, un cable KKL o un OBDLink; un ELM327 no llega a estas centralitas.",
+   "fr": "Lit chaque calculateur des BMW d'environ 1995 à 2007 par la K-Line : les modèles anciens parlent DS2, la génération E60 KWP2000. Il faut un câble K+DCAN en mode K-Line, un câble KKL ou un OBDLink ; un ELM327 n'atteint pas ces calculateurs.",
+   "pt": "Lê todas as centralinas dos BMW de cerca de 1995 a 2007 pela K-Line: os modelos mais antigos falam DS2, a geração E60 KWP2000. É preciso um cabo K+DCAN no modo K-Line, um cabo KKL ou um OBDLink; um ELM327 não chega a estas centralinas.",
+   "it": "Legge ogni centralina delle BMW dal 1995 circa al 2007 tramite la K-Line: i modelli più vecchi parlano DS2, la generazione E60 KWP2000. Serve un cavo K+DCAN in modalità K-Line, un cavo KKL o un OBDLink; un ELM327 non arriva a queste centraline.",
+   "nl": "Leest elke regeleenheid van BMW's van ongeveer 1995 tot 2007 via de K-Line: de oudere modellen spreken DS2, de E60-generatie KWP2000. Daarvoor is een K+DCAN-kabel in K-Line-modus, een KKL-kabel of een OBDLink nodig; een ELM327 komt niet bij deze regeleenheden.",
+   "pl": "Odczytuje każdy sterownik BMW z lat ok. 1995 do 2007 przez K-Line: starsze modele mówią DS2, generacja E60 KWP2000. Potrzebny jest kabel K+DCAN w trybie K-Line, kabel KKL albo OBDLink; ELM327 nie dociera do tych sterowników.",
+   "cs": "Čte každou řídicí jednotku BMW zhruba z let 1995 až 2007 přes K-Line: starší modely mluví DS2, generace E60 KWP2000. Je potřeba kabel K+DCAN v režimu K-Line, kabel KKL nebo OBDLink; ELM327 se k těmto jednotkám nedostane.",
+   "ru": "Читает каждый блок управления BMW примерно с 1995 по 2007 год по K-Line: старые модели говорят на DS2, поколение E60 на KWP2000. Нужен кабель K+DCAN в режиме K-Line, кабель KKL или OBDLink; ELM327 до этих блоков не достаёт.",
+   "uk": "Читає кожен блок керування BMW приблизно з 1995 по 2007 рік через K-Line: старші моделі говорять DS2, покоління E60 KWP2000. Потрібен кабель K+DCAN у режимі K-Line, кабель KKL або OBDLink; ELM327 до цих блоків не дістається.",
+   "tr": "Yaklaşık 1995 ile 2007 arası BMW'lerde her kontrol ünitesini K-Line üzerinden okur: eski modeller DS2, E60 kuşağı KWP2000 konuşur. K-Line modunda bir K+DCAN kablosu, bir KKL kablosu veya bir OBDLink gerekir; ELM327 bu ünitelere ulaşamaz.",
+   "ar": "يقرأ كل وحدات التحكم في سيارات BMW من نحو 1995 إلى 2007 عبر K-Line: الطرازات الأقدم تتحدث DS2 وجيل E60 يتحدث KWP2000. يلزم كابل K+DCAN في وضع K-Line أو كابل KKL أو OBDLink؛ لا يصل ELM327 إلى هذه الوحدات.",
+   "zh": "通过 K-Line 读取约 1995 至 2007 年 BMW 的每个控制单元：较老车型使用 DS2，E60 一代使用 KWP2000。需要切换到 K-Line 模式的 K+DCAN 线、KKL 线或 OBDLink；ELM327 无法访问这些控制单元。",
+   "ja": "1995 年ごろから 2007 年ごろまでの BMW のコントロールユニットを K-Line ですべて読み取ります。古いモデルは DS2、E60 世代は KWP2000 で通信します。K-Line モードの K+DCAN ケーブル、KKL ケーブル、または OBDLink が必要です。ELM327 ではこれらのコントロールユニットと通信できません。",
+   "ko": "약 1995년부터 2007년까지의 BMW 제어 장치를 K-Line으로 모두 읽습니다. 오래된 모델은 DS2, E60 세대는 KWP2000을 씁니다. K-Line 모드의 K+DCAN 케이블, KKL 케이블 또는 OBDLink가 필요하며, ELM327로는 이 제어 장치에 닿지 않습니다.",
+   "hi": "लगभग 1995 से 2007 तक की BMW की हर कंट्रोल यूनिट K-Line से पढ़ता है: पुराने मॉडल DS2 बोलते हैं, E60 पीढ़ी KWP2000। इसके लिए K-Line मोड वाली K+DCAN केबल, KKL केबल या OBDLink चाहिए; ELM327 इन यूनिटों तक नहीं पहुँचता।",
+   "id": "Membaca setiap unit kontrol BMW dari sekitar 1995 hingga 2007 lewat K-Line: model lama memakai DS2, generasi E60 memakai KWP2000. Perlu kabel K+DCAN dalam mode K-Line, kabel KKL, atau OBDLink; ELM327 tidak bisa menjangkau unit kontrol ini.",
+   "he": "קורא כל יחידת בקרה של ב.מ.וו משנת 1995 עד 2007 בערך על קו ה-K: הדגמים הישנים מדברים DS2, דור E60 KWP2000. זה לוקח כבל K+DCAN במצב K-line, כבל KKL או OBDLink; ELM327 לא יכול להגיע ליחידת הבקרה אלה."
   }
  },
  {
@@ -669,6 +669,54 @@
    "hi": "केबल का स्विच K-Line पर रखें। तब केबल 'K-Line से BMW' पेज पर कंट्रोल यूनिटों से सीधे बात करती है; यह पेज प्रो मोड के साथ आता है, जिसे इसके लिए चालू कर दिया जाता है। 03/2007 से आगे की BMW और F व G सीरीज़ इसके बजाय D-CAN या ENET से चलती हैं।",
    "id": "Setel sakelar pada kabel ke K-Line. Kabel lalu berbicara langsung dengan unit kontrol di halaman BMW lewat K-Line; halaman itu bagian dari mode Pro, yang akan dinyalakan untuk itu. BMW sejak 03/2007 serta seri F dan G memakai D-CAN atau ENET sebagai gantinya.",
    "he": "הגדר את המתג בכבל ל-K-line. לאחר מכן הכבל מדבר אל יחידת הבקרה ישירות בעמוד BMW דרך K-line; זה מגיע עם מצב Pro, שמופעל עבורו. מכוניות BMW מ-03/2007 וסדרות F ו-G עוברות במקום זאת על D-CAN או ENET."
+  }
+ },
+ {
+  "context": "caruspex::BmwPage",
+  "de": "Ein OBDLink liest die Steuergeräte an Pin 7 selbst, ohne dieses Kabel: erst die Verbindung zum Auto trennen, dann in der Liste den Anschluss mit dem Zusatz OBDLink wählen. Am Auto noch nicht geprüft.",
+  "en": "An OBDLink reads the control units on pin 7 itself, without this cable: disconnect from the car first, then choose the port marked OBDLink in the list. Not yet checked on a car.",
+  "tr": {
+   "es": "Un OBDLink lee por sí mismo las centralitas del pin 7, sin este cable: primero desconecta el coche y luego elige en la lista el puerto marcado como OBDLink. Aún sin comprobar en un coche.",
+   "fr": "Un OBDLink lit lui-même les calculateurs sur la broche 7, sans ce câble : coupez d'abord la connexion à la voiture, puis choisissez dans la liste le port marqué OBDLink. Pas encore vérifié sur une voiture.",
+   "pt": "Um OBDLink lê sozinho as centralinas no pino 7, sem este cabo: primeiro desligue a ligação ao carro e depois escolha na lista a porta marcada com OBDLink. Ainda não verificado num carro.",
+   "it": "Un OBDLink legge da solo le centraline sul pin 7, senza questo cavo: prima scollegati dall'auto, poi scegli nell'elenco la porta contrassegnata con OBDLink. Non ancora verificato su un'auto.",
+   "nl": "Een OBDLink leest de regeleenheden op pin 7 zelf, zonder deze kabel: verbreek eerst de verbinding met de auto en kies dan in de lijst de poort met de toevoeging OBDLink. Nog niet op een auto gecontroleerd.",
+   "pl": "OBDLink sam odczytuje sterowniki na pinie 7, bez tego kabla: najpierw rozłącz się z autem, potem wybierz z listy port oznaczony OBDLink. Jeszcze niesprawdzone na aucie.",
+   "cs": "OBDLink přečte řídicí jednotky na pinu 7 sám, bez tohoto kabelu: nejdřív se odpojte od auta, potom v seznamu vyberte port označený OBDLink. Na autě zatím neověřeno.",
+   "ru": "OBDLink сам читает блоки управления на контакте 7, без этого кабеля: сначала отключитесь от автомобиля, затем выберите в списке порт с пометкой OBDLink. На автомобиле ещё не проверено.",
+   "uk": "OBDLink сам читає блоки керування на контакті 7, без цього кабелю: спершу відключіться від авто, потім виберіть у списку порт із позначкою OBDLink. На авто ще не перевірено.",
+   "tr": "OBDLink, pin 7'deki kontrol ünitelerini bu kablo olmadan kendisi okur: önce araçla bağlantıyı kesin, sonra listeden OBDLink işaretli bağlantı noktasını seçin. Henüz bir araçta denenmedi.",
+   "ar": "يقرأ OBDLink وحدات التحكم على الطرف 7 بنفسه دون هذا الكابل: افصل الاتصال بالسيارة أولاً، ثم اختر من القائمة المنفذ الذي يحمل علامة OBDLink. لم يُختبر بعد على سيارة.",
+   "zh": "OBDLink 无需这种线即可自行读取 7 号针脚上的控制单元：先断开与车辆的连接，然后在列表中选择标有 OBDLink 的端口。尚未在实车上验证。",
+   "ja": "OBDLink はこのケーブルなしで 7 番ピンのコントロールユニットを読み取れます。まず車との接続を切り、一覧で OBDLink と表示されたポートを選んでください。実車ではまだ確認していません。",
+   "ko": "OBDLink는 이 케이블 없이 7번 핀의 제어 장치를 직접 읽습니다. 먼저 자동차와의 연결을 끊은 다음 목록에서 OBDLink로 표시된 포트를 선택하세요. 아직 실제 차에서 확인하지 않았습니다.",
+   "hi": "OBDLink इस केबल के बिना पिन 7 की कंट्रोल यूनिट खुद पढ़ता है: पहले कार से कनेक्शन काटें, फिर सूची में OBDLink लिखा हुआ पोर्ट चुनें। अभी किसी कार पर जाँचा नहीं गया है।",
+   "id": "OBDLink membaca sendiri unit kontrol di pin 7 tanpa kabel ini: putuskan dulu sambungan ke mobil, lalu pilih port bertanda OBDLink dalam daftar. Belum diperiksa pada mobil.",
+   "he": "OBDLink קורא בעצמו את יחידות הבקרה בפין 7, בלי הכבל הזה: קודם נתקו את החיבור לרכב, ואז בחרו ברשימה את היציאה המסומנת OBDLink. עדיין לא נבדק ברכב."
+  }
+ },
+ {
+  "context": "caruspex::BmwPage",
+  "de": "Jede Adresse fragen, nicht nur die bekannten (dauert einige Minuten)",
+  "en": "Ask every address, not only the known ones (takes a few minutes)",
+  "tr": {
+   "es": "Preguntar en todas las direcciones, no solo en las conocidas (tarda unos minutos)",
+   "fr": "Interroger toutes les adresses, pas seulement celles connues (prend quelques minutes)",
+   "pt": "Perguntar em todos os endereços, não só nos conhecidos (demora alguns minutos)",
+   "it": "Interroga tutti gli indirizzi, non solo quelli noti (richiede alcuni minuti)",
+   "nl": "Elk adres vragen, niet alleen de bekende (duurt enkele minuten)",
+   "pl": "Pytaj każdy adres, nie tylko znane (trwa kilka minut)",
+   "cs": "Dotázat se na každou adresu, nejen na známé (trvá několik minut)",
+   "ru": "Опрашивать каждый адрес, а не только известные (займёт несколько минут)",
+   "uk": "Опитувати кожну адресу, а не лише відомі (триває кілька хвилин)",
+   "tr": "Yalnızca bilinenleri değil, her adresi sor (birkaç dakika sürer)",
+   "ar": "سؤال كل العناوين وليس المعروفة فقط (يستغرق بضع دقائق)",
+   "zh": "询问每个地址，而不仅是已知地址（需要几分钟）",
+   "ja": "既知のアドレスだけでなく、すべてのアドレスに問い合わせる (数分かかります)",
+   "ko": "알려진 주소뿐 아니라 모든 주소에 묻기(몇 분 걸림)",
+   "hi": "सिर्फ़ ज्ञात नहीं, हर एड्रेस से पूछें (कुछ मिनट लगते हैं)",
+   "id": "Tanyai setiap alamat, bukan hanya yang dikenal (butuh beberapa menit)",
+   "he": "לשאול כל כתובת, לא רק את המוכרות (לוקח כמה דקות)"
   }
  }
 ]

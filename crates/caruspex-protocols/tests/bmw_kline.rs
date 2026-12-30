@@ -6,7 +6,7 @@ use std::collections::VecDeque;
 use caruspex_demo::bmw::{BmwCar, BmwSimLine};
 use caruspex_link::{ByteStream, LineParity};
 use caruspex_protocols::bmw_kline::{
-    BmwError, ScanEvent, kwp, no_echo_text, request_allowed, scan_plan,
+    BmwError, ScanEvent, every_address_plan, kwp, no_echo_text, request_allowed, scan_plan,
 };
 use caruspex_protocols::{BmwKLine, BmwProtocol};
 
@@ -421,4 +421,20 @@ impl ByteStream for Fast {
     fn set_line(&mut self, _baud: u32, _parity: LineParity) -> bool {
         true
     }
+}
+
+/// The known addresses come first and in their order, then each other one
+/// once per protocol. Nothing goes to the tester or to all units at once.
+#[test]
+fn every_address_is_asked_after_the_known_ones() {
+    let known = scan_plan();
+    let every = every_address_plan();
+    assert_eq!(every[..known.len()], known[..]);
+    let mut seen = every.clone();
+    seen.sort_by_key(|&(p, address)| (p.key(), address));
+    seen.dedup();
+    assert_eq!(seen.len(), every.len());
+    // The late engine units with KWP2000: the DS2 addresses A4 and D0 too.
+    assert_eq!(every.len(), 0xF0 + 0xA0 + 0xA0 + 2);
+    assert!(every.iter().all(|&(_, address)| address < 0xF0));
 }

@@ -1352,8 +1352,8 @@
  {
   "id": "u192",
   "context": "caruspex::EcuPage",
-  "de": "BMW und Mini: alle 128 Adressen (langsamer, findet alles)",
-  "en": "BMW and Mini: all 128 addresses (slower, finds everything)",
+  "de": "BMW und Mini: alle 160 Adressen (langsamer, findet alles)",
+  "en": "BMW and Mini: all 160 addresses (slower, finds everything)",
   "plural": false
  },
  {

@@ -25,6 +25,7 @@ pub mod j1939_can;
 mod j2534;
 #[cfg(target_os = "linux")]
 mod socketcan;
+pub mod stn_bmw;
 mod text;
 pub mod tp20;
 #[cfg(windows)]
@@ -47,4 +48,5 @@ pub use enet::{
     discover_doip, discover_doip_at, discover_enet, discover_enet_at, open_enet, open_network_car,
 };
 pub use j1939_can::J1939Can;
+pub use stn_bmw::StnBmwLine;
 pub use tp20::Tp20;

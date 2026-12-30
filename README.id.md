@@ -170,7 +170,7 @@ candleLight, GVRET, dan CAN lewat Wi-Fi sejauh ini baru dicoba dengan perangkat 
 - Dengan ELM327 biasa pun, Caruspex menanyai setiap unit kontrol satu per satu: mesin, transmisi, ABS, airbag, panel instrumen, AC, dan lainnya, pada sebagian besar mobil sejak sekitar 2008.
 - Memori kesalahan per unit beserta jenis kegagalan (korsleting, sirkuit terbuka, tidak masuk akal ...), nomor komponen, versi perangkat lunak dan perangkat keras.
 - Daftar alamat untuk VAG, BMW dan Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault, dan PSA; untuk yang lain, penyisiran alamat yang lazim.
-- BMW dan Mini dari seri F ke atas dengan pengalamatan diperluas milik BMW lewat 6F1, ditambah penyisiran semua 128 alamat diagnostik; kode kesalahan dalam format BMW seperti yang ditampilkan ISTA (misalnya 480A10).
+- BMW dan Mini dari seri F ke atas dengan pengalamatan diperluas milik BMW lewat 6F1, ditambah penyisiran semua 160 alamat diagnostik; kode kesalahan dalam format BMW seperti yang ditampilkan ISTA (misalnya 480A10).
 - Penghapusan per unit, dengan peringatan.
 
 ![Semua unit kontrol](docs/screenshot-ecus.png)

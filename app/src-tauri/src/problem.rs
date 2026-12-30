@@ -404,10 +404,12 @@ fn names_of(job: &Job) -> Vec<String> {
         Job::OpenSerial { device, .. }
         | Job::OpenKkl { device, .. }
         | Job::ScanAllEcus { device, .. }
-        | Job::ScanBmw { device, .. }
-        | Job::ClearBmwUnit { device, .. }
         | Job::KklCableCheck(device)
         | Job::KklFirstTest(device) => vec![device.clone()],
+        // "stn:COM3"
+        Job::ScanBmw { device, .. } | Job::ClearBmwUnit { device, .. } => {
+            vec![device.trim_start_matches("stn:").to_string()]
+        }
         // In one piece: a folder called "CAN" is no reason to cut that word
         // out of the whole report.
         Job::OpenReplay { path, .. } | Job::StartRecording(path) | Job::ImportCustomCsv(path) => {

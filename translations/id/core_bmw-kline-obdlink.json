@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "K-line BMW memerlukan kabel K+DCAN yang dialihkan ke K-line, kabel KKL, atau OBDLink di port COM.",
+ "c-bmw-kline-obdlink-2": "K-line BMW lama memerlukan OBDLink, atau kabel K+DCAN atau KKL.",
+ "c-bmw-kline-obdlink-3": "OBDLink masih tersambung ke mobil. Putuskan dulu sambungannya.",
+ "c-bmw-kline-obdlink-4": "Daftar kesalahan dibaca lewat layanan 18 (KWP2000) yang lebih lama. Belum diperiksa pada mobil."
+}

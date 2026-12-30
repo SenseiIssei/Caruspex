@@ -469,7 +469,7 @@ function genericEcuSweep(): EcuDefinition[] {
 function bmwAddressSweep(): EcuDefinition[] {
   const known = ecuDefinitions("BMW");
   const out = [...known];
-  for (let address = 0x00; address <= 0x7f; address++) {
+  for (let address = 0x00; address <= 0x9f; address++) {
     if (known.some((d) => d.extendedAddress === address)) continue;
     out.push({
       request: 0x6f1,

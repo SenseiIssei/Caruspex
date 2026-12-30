@@ -391,7 +391,7 @@ export interface Commands {
   // --- BMW E series on the K-line (DS2, KWP2000, BMW-FAST) ----------------------
   // device: a serial port with a K+DCAN or KKL cable, or "sim:e46" /
   // "sim:e60". clear: clear every unit with entries (only after asking).
-  scan_bmw: Cmd<{ device: string; clear: boolean }, void>;
+  scan_bmw: Cmd<{ device: string; clear: boolean; all: boolean }, void>;
   // protocol: the key of the unit's row ("ds2", "kwp2000", "bmw-fast").
   clear_bmw_unit: Cmd<{ device: string; address: number; protocol: string }, void>;
 

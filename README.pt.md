@@ -170,7 +170,7 @@ candleLight, GVRET e CAN por Wi-Fi só foram testados até agora com dispositivo
 - Com um ELM327 comum, o Caruspex pergunta a cada central, uma por uma: motor, caixa de câmbio, ABS, airbag, painel de instrumentos, climatização e mais, na maioria dos carros a partir de 2008 aproximadamente.
 - Memória de falhas por central com o tipo de defeito (curto-circuito, circuito aberto, implausível ...), número da peça, versão de software e de hardware.
 - Listas de endereços para VAG, BMW e Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault e PSA; para todo o resto, uma varredura pelos endereços usuais.
-- BMW e Mini a partir da série F com o endereçamento estendido próprio da BMW sobre 6F1, além de uma varredura por todos os 128 endereços de diagnóstico; códigos de falha no formato da BMW como o ISTA os mostra (p. ex. 480A10).
+- BMW e Mini a partir da série F com o endereçamento estendido próprio da BMW sobre 6F1, além de uma varredura por todos os 160 endereços de diagnóstico; códigos de falha no formato da BMW como o ISTA os mostra (p. ex. 480A10).
 - Apagamento por central, com um aviso.
 
 ![Todas as centrais](docs/screenshot-ecus.png)

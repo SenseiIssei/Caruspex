@@ -1782,6 +1782,10 @@ fn one_table_names_the_models_of_all_makers() {
     for (vin, want) in [
         ("WBA11DW0509A00001", "BMW 5er G30"),
         ("WBA41HD0X0FA00001", "BMW i4 G26"),
+        // The register has 11AV under the type approval of the Gran Coupe and
+        // 11AT under that of coupe and convertible.
+        ("WBA11AV0X0FA00001", "BMW 4er Gran Coupé G26"),
+        ("WBA11AT0X0FA00001", "BMW 4er G22"),
         ("WMW21BS0X02A00001", "Mini Countryman F60"),
         // Built in China: an iX3 of its own, no X3.
         ("WBY7X4100N0000001", "BMW iX3 G08"),

@@ -26,7 +26,8 @@ use caruspex_link::{
     Elm327, ElmStatus, HeaderFormat, IsoTpRequest, decode_messages, split_messages,
 };
 
-use crate::kwp2000::session_not_opened;
+use crate::bmw_kline::{identification_text, kwp_faults};
+use crate::kwp2000::{list_is_whole, session_not_opened};
 use crate::obd2::Obd2;
 
 /// How long an ECU may keep answering 7F xx 78 ("still working") before we
@@ -215,6 +216,16 @@ pub fn units_heard(elm: &mut Elm327) -> Vec<EcuDefinition> {
     ids.iter()
         .filter_map(|id| wide_unit(u32::from_str_radix(id, 16).ok()?))
         .collect()
+}
+
+fn unreadable(error: &str) -> String {
+    format!(
+        "{}{error}",
+        l(
+            "Fehlerspeicher nicht lesbar. ",
+            "Fault memory not readable. "
+        )
+    )
 }
 
 fn link_gone() -> String {
@@ -1050,6 +1061,60 @@ impl<'a> Uds<'a> {
         Some(list)
     }
 
+    /// Whether the selected unit is one of BMW's, by its addressing.
+    fn is_bmw_unit(&self) -> bool {
+        self.extended
+            .is_some_and(|(_, tester)| tester == BMW_TESTER)
+    }
+
+    /// The faults of a BMW unit that refused 19 02, over the KWP2000 service
+    /// 18: the cars before UDS carry the same requests on CAN as on the
+    /// K-line ([`crate::bmw_kline`]). It only reads. `None` for every other
+    /// unit, and when it does not know this service either.
+    fn bmw_older_faults(&mut self) -> Option<Result<Vec<UdsDtc>, String>> {
+        if !self.is_bmw_unit() || self.refused.is_none() {
+            return None;
+        }
+        let ex = self.exchange(&[0x18, 0x02, 0xFF, 0xFF], DEFAULT_UDS_TIMEOUT_MS);
+        if ex.lost {
+            return Some(Err(ex.error));
+        }
+        if !ex.positive {
+            return None;
+        }
+        let mut reply = vec![0x58];
+        reply.extend(&ex.data);
+        let faults = kwp_faults(&reply);
+        if ex.cut || !list_is_whole(&reply) {
+            return Some(Err(cut_list_error(faults.iter().map(|f| f.code.as_str()))));
+        }
+        Some(Ok(faults
+            .into_iter()
+            .map(|f| UdsDtc {
+                test_failed: f.present == Some(true),
+                confirmed: true,
+                code: f.code,
+                text: f.text,
+                ..UdsDtc::default()
+            })
+            .collect()))
+    }
+
+    /// What such a unit says about itself (1A 80), right after it refused the
+    /// last question of [`Uds::read_info`]. `None` when it knows service 22,
+    /// or not 1A either.
+    fn bmw_older_info(&mut self) -> Option<UdsEcuInfo> {
+        if !self.is_bmw_unit() || !matches!(self.refused, Some(0x10 | 0x11)) {
+            return None;
+        }
+        let reply = self.request(&[0x1A, 0x80], DEFAULT_UDS_TIMEOUT_MS).ok()?;
+        let data = reply.strip_prefix(&[0x80])?;
+        Some(UdsEcuInfo {
+            system_name: identification_text(data),
+            ..UdsEcuInfo::default()
+        })
+    }
+
     /// Raw request/response for one service, handles 7F xx 78 (still busy).
     /// Returns the positive response without the service id byte.
     /// [`DEFAULT_UDS_TIMEOUT_MS`] is the usual `timeout_ms`.
@@ -1140,10 +1205,7 @@ impl<'a> Uds<'a> {
             if r[3] != 0 && r[3] & TESTED_ONLY == 0 {
                 continue;
             }
-            if self
-                .extended
-                .is_some_and(|(_, tester)| tester == BMW_TESTER)
-            {
+            if self.is_bmw_unit() {
                 out.push(decode_bmw_dtc(r[0], r[1], r[2], r[3]));
             } else {
                 out.push(decode_uds_dtc(r[0], r[1], r[2], r[3]));
@@ -1507,33 +1569,42 @@ fn scan(
             };
             let by_older_service = older.is_some();
             ecu.info = older.unwrap_or_else(|| uds.read_info());
+            if ecu.info == UdsEcuInfo::default()
+                && let Some(info) = uds.bmw_older_info()
+            {
+                ecu.info = info;
+            }
             match uds.read_dtcs(0xFF) {
                 Ok(dtcs) => {
                     ecu.dtcs = dtcs;
                     ecu.dtcs_read = true;
                 }
-                Err(error) => match uds.older_fault_list(def) {
+                Err(error) => match uds.bmw_older_faults() {
                     Some(Ok(dtcs)) => {
                         ecu.dtcs = dtcs;
                         ecu.dtcs_read = true;
                         ecu.note = l(
-                            "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
-                            "The fault list came over GM's older service A9. Not yet checked on a car.",
+                            "Die Fehlerliste kam über den älteren Dienst 18 (KWP2000). Am Auto noch nicht geprüft.",
+                            "The fault list came over the older service 18 (KWP2000). Not yet checked on a car.",
                         )
                         .to_string();
                     }
-                    older => {
-                        let error = older.and_then(Result::err).unwrap_or(error);
-                        ecu.dtcs_read = false;
-                        ecu.note = format!(
-                            "{}{}",
-                            l(
-                                "Fehlerspeicher nicht lesbar. ",
-                                "Fault memory not readable. "
-                            ),
-                            error
-                        );
-                    }
+                    Some(Err(error)) => ecu.note = unreadable(&error),
+                    None => match uds.older_fault_list(def) {
+                        Some(Ok(dtcs)) => {
+                            ecu.dtcs = dtcs;
+                            ecu.dtcs_read = true;
+                            ecu.note = l(
+                                "Die Fehlerliste kam über den älteren GM-Dienst A9. Am Auto noch nicht geprüft.",
+                                "The fault list came over GM's older service A9. Not yet checked on a car.",
+                            )
+                            .to_string();
+                        }
+                        older => {
+                            let error = older.and_then(Result::err).unwrap_or(error);
+                            ecu.note = unreadable(&error);
+                        }
+                    },
                 },
             }
             if by_older_service {
