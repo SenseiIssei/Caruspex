@@ -311,6 +311,7 @@ O que realmente foi experimentado com o Caruspex até agora, listado com honesti
 | BMW i4 G26 | Cabo de rede ENET | • 28 centrais com suas falhas<br>• bateria de alta tensão e hodômetro | valores OBD por este cabo | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), com registro |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | valores ao vivo, prontidão e falhas por OBD (o carro não informa o VIN) | centrais individuais | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | valores ao vivo, prontidão e falhas por OBD (o carro não informa o VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | Cabo KKL, VAG 409.1, CH340 | • falhas lidas: motor, ABS, airbag, ar-condicionado, painel de instrumentos, sistema de conforto<br>• falhas apagadas: motor, ABS, airbag, ar-condicionado, sistema de conforto | • só responde às vezes: airbag, ar-condicionado<br>• testado com uma compilação própria do autor do relatório, ainda não com uma versão publicada | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | nenhum, teste do adaptador sem carro | OBDLink com o chip STN2232 | chip, firmware e comandos reconhecidos |  |  |
 |  | todos os outros adaptadores e interfaces |  | ainda não testados num carro real |  |
 

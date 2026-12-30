@@ -311,6 +311,7 @@ Co se s Caruspexem zatím opravdu vyzkoušelo, poctivě vypsáno. Vše ostatní 
 | BMW i4 G26 | Síťový kabel ENET | • řídicí jednotky s jejich závadami: 28<br>• vysokonapěťová baterie a stav kilometrů | hodnoty OBD přes tento kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), se záznamem |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | živé hodnoty, připravenost a závady přes OBD (auto nehlásí VIN) | jednotlivé řídicí jednotky | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | živé hodnoty, připravenost a závady přes OBD (auto nehlásí VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | Kabel KKL, VAG 409.1, CH340 | • přečtené závady: motor, ABS, airbag, klimatizace, přístrojová deska, komfortní systém<br>• závady smazány: motor, ABS, airbag, klimatizace, komfortní systém | • odpovídá jen někdy: airbag, klimatizace<br>• vyzkoušeno s vlastním sestavením autora zprávy, zatím ne s vydanou verzí | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | žádné, test adaptéru bez auta | OBDLink s čipem STN2232 | čip, firmware a příkazy rozpoznány |  |  |
 |  | všechny ostatní adaptéry a rozhraní |  | zatím nevyzkoušeno na skutečném autě |  |
 

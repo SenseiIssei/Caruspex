@@ -32,11 +32,11 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE = os.path.join(ROOT, "data", "tested.json")
 REPO = "https://github.com/SenseiIssei/Caruspex"
-UNITS = {"engine", "abs", "airbag", "cluster", "immobilizer", "climate"}
-WITH_UNITS = {"faults", "answers", "not_found", "sometimes"}
+UNITS = {"engine", "abs", "airbag", "cluster", "immobilizer", "climate", "comfort"}
+WITH_UNITS = {"faults", "cleared", "answers", "not_found", "sometimes"}
 WITH_VALUE = {"count": r"\d+", "fixed": r"\d+\.\d+\.\d+"}
-WORKS = {"faults", "answers", "count", "groups", "battery", "obd", "obd_no_vin"}
-OPEN = {"not_found", "sometimes", "fixed", "single", "no_obd"}
+WORKS = {"faults", "cleared", "answers", "count", "groups", "battery", "obd", "obd_no_vin"}
+OPEN = {"not_found", "sometimes", "fixed", "single", "no_obd", "own_build"}
 FIELDS = {"car", "interface", "adapter", "version", "commit", "date", "works", "open", "issues", "log", "note"}
 
 

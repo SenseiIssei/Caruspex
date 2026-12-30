@@ -249,6 +249,7 @@ Was mit Caruspex bisher wirklich ausprobiert wurde, ehrlich aufgelistet. Alles a
 | BMW i4 G26 | ENET-Netzwerkkabel | • 28 Steuergeräte mit ihren Fehlern<br>• Hochvoltbatterie und Kilometerstand | OBD-Werte über dieses Kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), mit Protokoll |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | Live-Werte, Prüfbereitschaft und Fehler über OBD (das Auto meldet keine Fahrgestellnummer) | einzelne Steuergeräte | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | Live-Werte, Prüfbereitschaft und Fehler über OBD (das Auto meldet keine Fahrgestellnummer) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL-Kabel, VAG 409.1, CH340 | • Fehler gelesen: Motor, ABS, Airbag, Klimaanlage, Kombiinstrument, Komfortsystem<br>• Fehler gelöscht: Motor, ABS, Airbag, Klimaanlage, Komfortsystem | • antwortet nur manchmal: Airbag, Klimaanlage<br>• mit einem eigenen Build des Melders probiert, noch nicht mit einer Veröffentlichung | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | keins, Adaptertest ohne Auto | OBDLink mit dem Chip STN2232 | Chip, Firmware und Befehle erkannt |  |  |
 |  | alle anderen Adapter und Schnittstellen |  | noch nicht am echten Auto getestet |  |
 
