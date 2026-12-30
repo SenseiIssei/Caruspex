@@ -61,11 +61,16 @@ use caruspex_i18n::l;
 use caruspex_link::guard::only_reads;
 
 // The equations, the Torque CSV format and the reading from the car.
+mod chains;
 mod csv;
 mod equation;
 mod reader;
 mod references;
 
+pub use chains::{
+    ChainStage, ChainTarget, CycleError, ExclusiveHelperMap, LegacySelfRef, LocalHelper,
+    OutsideConsumer, StageValues, check_cycles, detect_legacy_self_refs, exclusive_helpers,
+};
 pub use csv::{legacy_header_allowed, parse_request_hex, parse_torque_csv, write_torque_csv};
 pub use equation::{
     CAR_KEY_BASE, CarSetting, CarSettings, CarValue, EquationFault, EquationState, EquationValue,
@@ -74,7 +79,7 @@ pub use equation::{
 pub use reader::{
     CustomPidReader, CustomReading, DirectAsk, UnitAnswer, read_custom, single_unit, values_by_unit,
 };
-pub use references::{Ambiguity, Sources, ambiguities, equation_sources};
+pub use references::{Ambiguity, Sources, ambiguities, equation_sources, standard_pid};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
 /// and stay far below these ranges, so both can share one series map.

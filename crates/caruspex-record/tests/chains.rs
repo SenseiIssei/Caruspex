@@ -1,0 +1,257 @@
+use std::collections::{BTreeMap, HashMap};
+
+use caruspex_record::{
+    ChainStage, ChainTarget, CustomPid, EquationState, EquationValue, EquationValues, LocalHelper,
+    OutsideConsumer, StageValues, TorqueEquation, USER_KEY_BASE, check_cycles,
+    detect_legacy_self_refs,
+};
+
+#[derive(Default)]
+struct TestValues {
+    pids: HashMap<String, f64>,
+    raw_pids: HashMap<String, f64>,
+    spns: HashMap<u32, f64>,
+    raw_spns: HashMap<u32, f64>,
+    named: HashMap<String, f64>,
+    raw_named: HashMap<String, f64>,
+}
+
+impl EquationValues for TestValues {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, name: &str) -> Option<EquationValue> {
+        self.named.get(name).copied().map(EquationValue::Number)
+    }
+    fn by_pid(&self, pid: &str) -> Option<EquationValue> {
+        self.pids
+            .get(&pid.to_ascii_uppercase())
+            .copied()
+            .map(EquationValue::Number)
+    }
+    fn spn(&self, spn: u32) -> Option<EquationValue> {
+        self.spns.get(&spn).copied().map(EquationValue::Number)
+    }
+    fn raw_pid(&self, pid: &str) -> Option<EquationValue> {
+        self.raw_pids
+            .get(&pid.to_ascii_uppercase())
+            .copied()
+            .map(EquationValue::Number)
+    }
+    fn raw_spn(&self, spn: u32) -> Option<EquationValue> {
+        self.raw_spns.get(&spn).copied().map(EquationValue::Number)
+    }
+    fn raw_named(&self, name: &str) -> Option<EquationValue> {
+        self.raw_named.get(name).copied().map(EquationValue::Number)
+    }
+}
+
+fn custom(key: i32, name: &str, equation: &str) -> CustomPid {
+    CustomPid {
+        key,
+        name: name.to_string(),
+        short_name: name.to_string(),
+        equation: equation.to_string(),
+        ..CustomPid::default()
+    }
+}
+
+#[test]
+fn input_raw_and_spn_parse_and_evaluate() {
+    let mut vals = TestValues::default();
+    vals.raw_pids.insert("012F".into(), 42.0);
+    vals.spns.insert(185, 8.5);
+    vals.raw_spns.insert(185, 7.25);
+    vals.raw_named.insert("Fuel level".into(), 39.0);
+
+    let target = ChainTarget::StandardPid(0x2F);
+    let helpers = HashMap::new();
+    let stage_vals = StageValues::new(&vals, &target, Some(EquationValue::Number(50.0)), &helpers);
+
+    let eq_input = TorqueEquation::new("INPUT() + 5");
+    assert!(eq_input.ok());
+    assert!(eq_input.uses_input());
+    assert_eq!(eq_input.evaluate_with(&[], &stage_vals).unwrap(), 55.0);
+    assert!(!stage_vals.substituted());
+
+    let eq_raw_pid = TorqueEquation::new("RAW(012F) + RAW([012F])");
+    assert!(eq_raw_pid.ok());
+    assert_eq!(eq_raw_pid.raw_pid_refs(), vec!["012F".to_string()]);
+    assert_eq!(eq_raw_pid.evaluate_with(&[], &stage_vals).unwrap(), 84.0);
+
+    let eq_spn = TorqueEquation::new("spn{185} - RAW(spn{185})");
+    assert!(eq_spn.ok());
+    assert_eq!(eq_spn.spn_refs(), vec![185]);
+    assert_eq!(eq_spn.raw_spn_refs(), vec![185]);
+    assert!((eq_spn.evaluate_with(&[], &stage_vals).unwrap() - 1.25).abs() < 1e-9);
+
+    let eq_raw_named = TorqueEquation::new("RAW(val{Fuel level})");
+    assert!(eq_raw_named.ok());
+    assert_eq!(eq_raw_named.evaluate_with(&[], &stage_vals).unwrap(), 39.0);
+}
+
+#[test]
+fn legacy_self_ref_substitutes_input_without_touching_quotes_or_raw() {
+    let mut vals = TestValues::default();
+    vals.raw_pids.insert("012F".into(), 10.0);
+    let target = ChainTarget::StandardPid(0x2F);
+    let helpers = HashMap::new();
+    let stage_vals = StageValues::new(&vals, &target, Some(EquationValue::Number(60.0)), &helpers);
+
+    let eq = TorqueEquation::new("[012F] - RAW(012F)");
+    assert_eq!(eq.evaluate_with(&[], &stage_vals).unwrap(), 50.0);
+    assert!(stage_vals.substituted());
+
+    let stage_quoted = ChainStage {
+        id: "s1".into(),
+        formula: "if(INPUT() gt 0, INPUT(), 0)".into(),
+        ..ChainStage::default()
+    };
+    assert!(detect_legacy_self_refs(&target, &stage_quoted, &Default::default(), &[]).is_empty());
+
+    let stage_text = ChainStage {
+        id: "s2".into(),
+        formula: "if(HAS(RAW(012F)), RAW(012F), 0)".into(),
+        ..ChainStage::default()
+    };
+    assert!(detect_legacy_self_refs(&target, &stage_text, &Default::default(), &[]).is_empty());
+
+    let stage_legacy = ChainStage {
+        id: "s3".into(),
+        formula: "SLEW(0.05:[2F])".into(),
+        ..ChainStage::default()
+    };
+    let refs = detect_legacy_self_refs(&target, &stage_legacy, &Default::default(), &[]);
+    assert_eq!(refs.len(), 1);
+}
+
+#[test]
+fn exclusive_helper_allowed_but_outside_consumer_triggers_cycle() {
+    let target = ChainTarget::StandardPid(0x2F);
+    let helper = custom(USER_KEY_BASE, "FuelReference", "TMED(120:[012F])");
+    let stage = ChainStage {
+        id: "smooth".into(),
+        formula: "INPUT() - val{FuelReference}".into(),
+        ..ChainStage::default()
+    };
+    let mut chains = BTreeMap::new();
+    chains.insert(target.clone(), vec![stage]);
+
+    // Exclusive helper: no cycle, helper is in exclusive closure.
+    let excl = check_cycles(&chains, std::slice::from_ref(&helper), &[]).unwrap();
+    assert!(excl[&(target.key(), "smooth".into())].contains(&helper.key));
+
+    // Outside consumer uses the helper: rejected as a cycle naming the outside user.
+    let outside = vec![OutsideConsumer {
+        key: helper.key,
+        label: "Board tile".into(),
+    }];
+    let err = check_cycles(&chains, &[helper], &outside).unwrap_err();
+    assert_eq!(err.outside_user.as_deref(), Some("Board tile"));
+    assert!(err.path.iter().any(|p| p.contains("[012F]")));
+    assert!(err.path.iter().any(|p| p.contains("FuelReference")));
+}
+
+#[test]
+fn cross_pid_cycle_rejected_with_full_path_and_raw_does_not_cycle() {
+    let mut chains = BTreeMap::new();
+    chains.insert(
+        ChainTarget::StandardPid(0x2F),
+        vec![ChainStage {
+            id: "a".into(),
+            formula: "val{FuelRemaining} * 2".into(),
+            ..ChainStage::default()
+        }],
+    );
+    chains.insert(
+        ChainTarget::Named("FuelRemaining".into()),
+        vec![ChainStage {
+            id: "b".into(),
+            formula: "[012F] * 0.5".into(),
+            ..ChainStage::default()
+        }],
+    );
+    let err = check_cycles(&chains, &[], &[]).unwrap_err();
+    assert!(err.path.len() >= 3);
+    assert!(err.path.iter().any(|p| p.contains("[012F]")));
+    assert!(err.path.iter().any(|p| p.contains("FuelRemaining")));
+
+    // Using RAW(012F) breaks the cycle.
+    chains.insert(
+        ChainTarget::Named("FuelRemaining".into()),
+        vec![ChainStage {
+            id: "b".into(),
+            formula: "RAW(012F) * 0.5".into(),
+            ..ChainStage::default()
+        }],
+    );
+    assert!(check_cycles(&chains, &[], &[]).is_ok());
+}
+
+#[test]
+fn rewritten_smoothing_example_with_local_helpers_follows_fill() {
+    let target = ChainTarget::StandardPid(0x2F);
+    let stage = ChainStage {
+        id: "smooth".into(),
+        formula: "RESET(SLEW(0.05:INPUT()):val{FuelFillTime} gt 10)".into(),
+        helpers: vec![
+            LocalHelper {
+                name: "FuelReference".into(),
+                equation: "TMED(120:INPUT())".into(),
+                keep_state: false,
+            },
+            LocalHelper {
+                name: "FuelFillTime".into(),
+                equation: "RESET(TOT(0:1):if HAS(INPUT()) then (if INPUT() - val{FuelReference} gt 25 then 0 else 1) else 1)".into(),
+                keep_state: false,
+            },
+        ],
+        ..ChainStage::default()
+    };
+    assert!(detect_legacy_self_refs(&target, &stage, &Default::default(), &[]).is_empty());
+
+    let eq_ref = TorqueEquation::new(&stage.helpers[0].equation);
+    let eq_fill = TorqueEquation::new(&stage.helpers[1].equation);
+    let eq_smooth = TorqueEquation::new(&stage.formula);
+    assert!(eq_ref.ok() && eq_fill.ok() && eq_smooth.ok());
+
+    let empty = TestValues::default();
+    let mut state = EquationState::new();
+    let mut last_smooth = 0.0;
+    // Steady at 20% for 30 seconds, then jump to 80% (fill) for 15 seconds.
+    for sec in 0..=45 {
+        let input = if sec < 30 { 20.0 } else { 80.0 };
+        let mut locals = HashMap::new();
+        let r = {
+            let sv0 =
+                StageValues::new(&empty, &target, Some(EquationValue::Number(input)), &locals);
+            let v = eq_ref
+                .value(&[], &sv0, Some(&mut state), 1001, sec as f64)
+                .unwrap();
+            assert!(!sv0.substituted());
+            v
+        };
+        locals.insert("fuelreference".into(), r);
+        let f = {
+            let sv1 =
+                StageValues::new(&empty, &target, Some(EquationValue::Number(input)), &locals);
+            let v = eq_fill
+                .value(&[], &sv1, Some(&mut state), 1002, sec as f64)
+                .unwrap();
+            assert!(!sv1.substituted());
+            v
+        };
+        locals.insert("fuelfilltime".into(), f);
+        let s = {
+            let sv2 =
+                StageValues::new(&empty, &target, Some(EquationValue::Number(input)), &locals);
+            let v = eq_smooth
+                .value(&[], &sv2, Some(&mut state), 1003, sec as f64)
+                .unwrap();
+            assert!(!sv2.substituted());
+            v
+        };
+        last_smooth = s.number().unwrap();
+    }
+    assert!((last_smooth - 80.0).abs() < 1e-6, "got {last_smooth}");
+}

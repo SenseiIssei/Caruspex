@@ -19,10 +19,14 @@ use crate::pid_packs::english_names;
 /// The other values an equation names.
 #[derive(Default)]
 pub(super) struct References {
-    /// From [..], upper case.
+    /// From [..], upper case (excluding RAW(...)).
     pub pids: Vec<String>,
-    /// From val{...}.
+    /// From val{...} (excluding RAW(...)).
     pub names: Vec<String>,
+    /// From spn{...} (excluding RAW(...)).
+    pub spns: Vec<u32>,
+    /// From RAW(val{...}).
+    pub raw_names: Vec<String>,
     /// It reads car{...}, a setting of the car in the garage.
     pub car: bool,
 }
@@ -34,6 +38,40 @@ pub(super) fn references(equation: &str) -> References {
     let mut i = 0;
     while i < bytes.len() {
         let rest = &equation[i..];
+        if bytes[i..]
+            .get(..4)
+            .is_some_and(|b| b.eq_ignore_ascii_case(b"raw("))
+            && (i == 0 || !bytes[i - 1].is_ascii_alphanumeric())
+        {
+            if let Some(end) = rest[4..].find(')') {
+                let inner = rest[4..4 + end].trim();
+                if inner.len() > 5
+                    && inner.as_bytes()[..4].eq_ignore_ascii_case(b"val{")
+                    && inner.ends_with('}')
+                {
+                    let name = inner[4..inner.len() - 1].trim();
+                    if !name.is_empty() {
+                        out.raw_names.push(name.to_string());
+                    }
+                }
+                i += 4 + end + 1;
+                continue;
+            }
+            break;
+        }
+        if bytes[i..]
+            .get(..4)
+            .is_some_and(|b| b.eq_ignore_ascii_case(b"spn{"))
+        {
+            if let Some(end) = rest[4..].find('}') {
+                if let Ok(spn) = rest[4..4 + end].trim().parse::<u32>() {
+                    out.spns.push(spn);
+                }
+                i += 4 + end + 1;
+                continue;
+            }
+            break;
+        }
         let (open, close) = match bytes[i] {
             b'\'' => (1, '\''),
             b'[' => (1, ']'),
@@ -71,7 +109,7 @@ pub(super) fn references(equation: &str) -> References {
 }
 
 /// The standard Mode 01 PID a reference such as [33], [0D] or [010C] names.
-pub(super) fn standard_pid(reference: &str) -> Option<u8> {
+pub fn standard_pid(reference: &str) -> Option<u8> {
     if reference.len() <= 2 {
         u8::from_str_radix(reference, 16).ok()
     } else if reference.len() == 4 && reference.starts_with("01") {
@@ -160,7 +198,7 @@ impl Sources {
                 out.push(&pool[i]);
             }
         }
-        for name in &found.names {
+        for name in found.names.iter().chain(&found.raw_names) {
             if let Some(i) = first_by_name(pool, name) {
                 self.names.insert(name.to_ascii_lowercase(), pool[i].key);
                 out.push(&pool[i]);
