@@ -13,6 +13,7 @@ use super::model::*;
 use super::schedule::{
     DriveClassSpec, DrivingProfile, FillProfile, FuelScheduleConfig, NoiseKnobs, VehicleFuelProfile,
 };
+use crate::sim::Condition;
 
 pub(super) const MAX_PACK_BYTES: usize = 1024 * 1024;
 
@@ -3234,12 +3235,13 @@ fn parse_j1939_tools(v: &Value, tpath: &str, p: &mut Problems, tools: &mut Vec<J
 fn parse_variants(
     v: &Value,
     units: &[Unit],
+    unit_list: Option<&Value>,
     has_j1939: bool,
     has_schedule: bool,
     base_signals: &BTreeMap<String, Signal>,
-    path: &str,
     p: &mut Problems,
 ) -> BTreeMap<String, PackVariant> {
+    let path = "variants";
     let mut out = BTreeMap::new();
     let Some(vm) = object(v, path, p) else {
         return out;
@@ -3251,11 +3253,70 @@ fn parse_variants(
         };
         known_keys(
             entry,
-            &["remove_units", "refuse_sessions", "signals", "j1939_tools"],
+            &[
+                "name",
+                "condition",
+                "diagnostics",
+                "clear_faults",
+                "remove_units",
+                "refuse_sessions",
+                "signals",
+                "j1939_tools",
+            ],
             &vpath,
             p,
         );
-        let mut variant = PackVariant::default();
+        let mut variant = PackVariant {
+            name: parse_name(entry, &vpath, p),
+            condition: entry
+                .get("condition")
+                .map(|v| parse_condition(v, &format!("{vpath}.condition"), p)),
+            ..PackVariant::default()
+        };
+        if let Some(cv) = entry.get("clear_faults") {
+            let cpath = format!("{vpath}.clear_faults");
+            let names: Option<Vec<&str>> = cv
+                .as_array()
+                .and_then(|a| a.iter().map(Value::as_str).collect());
+            match names {
+                Some(names) => {
+                    for name in names {
+                        if units.iter().any(|u| u.name == name) {
+                            variant.clear_faults.push(name.to_string());
+                        } else {
+                            p.fatal(&cpath, format!("unknown unit \"{name}\""));
+                        }
+                    }
+                }
+                None => p.fatal(&cpath, "expected an array of unit names"),
+            }
+        }
+        if let Some(dv) = entry.get("diagnostics") {
+            let dpath = format!("{vpath}.diagnostics");
+            for (uname, changes) in object(dv, &dpath, p).into_iter().flatten() {
+                let upath = format!("{dpath}.{uname}");
+                // What the variant names replaces that part of the unit, the
+                // other parts stay as the pack has them.
+                let base = unit_list.and_then(Value::as_array).and_then(|list| {
+                    list.iter()
+                        .find(|u| u.get("name").and_then(Value::as_str) == Some(uname))?
+                        .get("diagnostics")?
+                        .as_object()
+                });
+                let Some(base) = base else {
+                    p.fatal(&upath, format!("unit \"{uname}\" has no diagnostics"));
+                    continue;
+                };
+                let Some(changes) = object(changes, &upath, p) else {
+                    continue;
+                };
+                let mut merged = base.clone();
+                merged.extend(changes.iter().map(|(k, v)| (k.clone(), v.clone())));
+                if let Some(diag) = parse_diagnostics(&Value::Object(merged), &upath, p) {
+                    variant.diagnostics.insert(uname.clone(), diag);
+                }
+            }
+        }
         if let Some(rv) = entry.get("remove_units") {
             let rpath = format!("{vpath}.remove_units");
             match rv.as_array() {
@@ -3344,6 +3405,18 @@ fn parse_variants(
                 if let Some(problem) = signal_graph_problem(&merged, units) {
                     p.fatal(&spath, problem);
                 }
+            }
+        }
+        let mut read = Vec::new();
+        for diag in variant.diagnostics.values() {
+            collect_diagnostics_refs(diag, &mut read);
+        }
+        for name in read {
+            if !base_signals.contains_key(&name) && !variant.signals.contains_key(&name) {
+                p.fatal(
+                    &format!("{vpath}.diagnostics"),
+                    format!("unknown signal \"{name}\""),
+                );
             }
         }
         if let Some(tv) = entry.get("j1939_tools") {
@@ -3626,6 +3699,18 @@ const SCHEDULE_BUILTINS: &[&str] = &[
 
 const BUILTINS: &[&str] = &[
     "time",
+    "elapsed",
+    "starts",
+    "height",
+    "load_abs",
+    "pedal_rel",
+    "baro",
+    "ambient",
+    "radiator",
+    "purge",
+    "fuel_mass",
+    "exhaust_flow",
+    "torque_friction",
     "phase",
     "running",
     "run_time",
@@ -3670,6 +3755,18 @@ const BUILTINS: &[&str] = &[
     "truck.braking",
     "truck.gear",
     "truck.coolant",
+    "truck.brake",
+    "truck.torque",
+    "truck.load",
+    "truck.pedal",
+    "truck.fuel_rate",
+    "truck.boost",
+    "truck.oil",
+    "truck.gearbox",
+    "truck.exhaust",
+    "truck.volts",
+    "truck.distance_km",
+    "truck.revolutions",
 ];
 
 const EVENT_KEYS: &[&str] = &[
@@ -4751,6 +4848,77 @@ fn parse_fuel_schedule(v: &Value, path: &str, p: &mut Problems) -> Option<FuelSc
     })
 }
 
+/// The `name` of a pack or a variant, by language.
+fn parse_name(map: &Map<String, Value>, path: &str, p: &mut Problems) -> BTreeMap<String, String> {
+    let mut name = BTreeMap::new();
+    match map.get("name") {
+        None => {}
+        Some(Value::Object(nm)) => {
+            for (k, v) in nm {
+                match v.as_str() {
+                    Some(s) => {
+                        name.insert(k.clone(), s.to_string());
+                    }
+                    None => p.repairable(
+                        &format!("{path}.name.{k}"),
+                        format!("expected a string, found {}", kind(v)),
+                        "ignore the name",
+                    ),
+                }
+            }
+        }
+        Some(n) => p.repairable(
+            &format!("{path}.name"),
+            format!("expected an object, found {}", kind(n)),
+            "ignore the name",
+        ),
+    }
+    name
+}
+
+/// What is wrong with the car: a list of names, empty for a healthy one.
+fn parse_condition(v: &Value, path: &str, p: &mut Problems) -> Condition {
+    let mut condition = Condition::default();
+    let Some(list) = v.as_array() else {
+        p.fatal(path, format!("expected an array, found {}", kind(v)));
+        return condition;
+    };
+    for (i, item) in list.iter().enumerate() {
+        let known = Condition::NAMES
+            .iter()
+            .find(|(name, _)| item.as_str() == Some(name));
+        match known {
+            Some((_, part)) => condition = condition.with(*part),
+            None => p.fatal(
+                &format!("{path}[{i}]"),
+                format!(
+                    "unknown condition {item}, known are {}",
+                    Condition::NAMES.map(|(name, _)| name).join(", ")
+                ),
+            ),
+        }
+    }
+    condition
+}
+
+/// The signals the diagnostics of a unit read.
+fn collect_diagnostics_refs(diag: &UnitDiagnostics, refs: &mut Vec<String>) {
+    let named = [
+        &diag.clock,
+        &diag.distance_signal,
+        &diag.fuel_signal,
+        &diag.phase_signal,
+    ];
+    refs.extend(named.into_iter().flatten().cloned());
+    for record in diag.mode06.iter().flat_map(|mid| &mid.records) {
+        match &record.value {
+            Mode06Value::Const(_) => {}
+            Mode06Value::Signal(s) => refs.push(s.clone()),
+            Mode06Value::Sum(list) => refs.extend(list.iter().cloned()),
+        }
+    }
+}
+
 /// Loads a pack from JSON text. Problems are collected; the pack is
 /// returned only when there are none, or when accept_problems is set and
 /// every problem has a repair.
@@ -4795,6 +4963,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "events",
             "fuel_schedule",
             "variants",
+            "condition",
         ],
         "pack",
         &mut p,
@@ -4805,30 +4974,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         None => p.fatal("pack", "missing \"format\""),
     }
     let id = req_string(map, "id", "pack", &mut p).unwrap_or_default();
-    let mut name = BTreeMap::new();
-    if let Some(n) = map.get("name") {
-        match n.as_object() {
-            Some(nm) => {
-                for (k, v) in nm {
-                    match v.as_str() {
-                        Some(s) => {
-                            name.insert(k.clone(), s.to_string());
-                        }
-                        None => p.repairable(
-                            &format!("pack.name.{k}"),
-                            format!("expected a string, found {}", kind(v)),
-                            "ignore the name",
-                        ),
-                    }
-                }
-            }
-            None => p.repairable(
-                "pack.name",
-                format!("expected an object, found {}", kind(n)),
-                "ignore the name",
-            ),
-        }
-    }
+    let name = parse_name(map, "pack", &mut p);
     let seed = match map.get("seed") {
         None => None,
         Some(v) => parse_seed(v, "pack.seed", &mut p),
@@ -5056,26 +5202,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             }
         }
         if let Some(diag) = &unit.diagnostics {
-            for opt in [
-                &diag.clock,
-                &diag.distance_signal,
-                &diag.fuel_signal,
-                &diag.phase_signal,
-            ]
-            .into_iter()
-            .flatten()
-            {
-                refs.push(opt.clone());
-            }
-            for mid in &diag.mode06 {
-                for rec in &mid.records {
-                    match &rec.value {
-                        Mode06Value::Const(_) => {}
-                        Mode06Value::Signal(s) => refs.push(s.clone()),
-                        Mode06Value::Sum(list) => refs.extend(list.iter().cloned()),
-                    }
-                }
-            }
+            collect_diagnostics_refs(diag, &mut refs);
         }
         if let Some(uds) = &unit.uds {
             for did in uds.dids.values() {
@@ -5161,16 +5288,20 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         p.fatal("signals", problem);
     }
 
+    let condition = map
+        .get("condition")
+        .map(|v| parse_condition(v, "pack.condition", &mut p))
+        .unwrap_or_default();
     let variants = map
         .get("variants")
         .map(|v| {
             parse_variants(
                 v,
                 &units,
+                map.get("units"),
                 j1939.is_some(),
                 fuel_schedule.is_some(),
                 &signals,
-                "variants",
                 &mut p,
             )
         })
@@ -5199,6 +5330,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             events,
             fuel_schedule,
             variants,
+            condition,
         },
         problems: p.list,
     })

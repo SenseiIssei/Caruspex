@@ -55,7 +55,7 @@ fn truck_builtins_and_dynamic_battery_volts_work() {
         "crank_v={crank_v}"
     );
 
-    rig.clock.set(60.0);
+    rig.clock.set(100.0); // cruising at 80 km/h
     assert_eq!(rig.ask("010D"), "41 0D 50 \r\r>");
     let chg_v = rig.ask("ATRV");
     assert!(chg_v.starts_with("14."), "chg_v={chg_v}");
@@ -74,10 +74,14 @@ fn expanded_signals_match_builtin_car_golden_pids_and_atrv_across_all_phases() {
       "format": 1,
       "id": "car-signals-parity",
       "protocol": "6",
+      "condition": ["vacuum_leak", "misfire", "worn_catalyst"],
       "battery_volts": { "signal": "battery", "offset": -0.05 },
       "signals": {
         "fuel_status": { "builtin": "fuel_status" },
         "load": { "builtin": "load" },
+        "load_abs": { "builtin": "load_abs" },
+        "baro": { "builtin": "baro" },
+        "ambient": { "builtin": "ambient" },
         "coolant": { "builtin": "coolant" },
         "stft": { "builtin": "stft" },
         "ltft": { "builtin": "ltft" },
@@ -90,6 +94,7 @@ fn expanded_signals_match_builtin_car_golden_pids_and_atrv_across_all_phases() {
         "throttle": { "builtin": "throttle_abs" },
         "o2down": { "builtin": "o2down" },
         "run_time": { "builtin": "run_time" },
+        "elapsed": { "builtin": "elapsed" },
         "rail": { "builtin": "rail" },
         "fuel_level": { "builtin": "fuel_level" },
         "cat_temp": { "builtin": "cat_temp" },
@@ -138,13 +143,13 @@ fn expanded_signals_match_builtin_car_golden_pids_and_atrv_across_all_phases() {
               "1F": { "fields": [{ "bytes": 2, "signal": "run_time" }] },
               "23": { "fields": [{ "bytes": 2, "signal": "rail", "scale": 10 }] },
               "2F": { "fields": [{ "bytes": 1, "signal": "fuel_level", "scale": 0.39215686274509803 }] },
-              "33": { "fields": [{ "bytes": 1, "const": 99 }] },
+              "33": { "fields": [{ "bytes": 1, "signal": "baro" }] },
               "3C": { "fields": [{ "bytes": 2, "signal": "cat_temp", "scale": 0.1, "offset": -40 }] },
               "42": { "fields": [{ "bytes": 2, "signal": "battery", "scale": 0.001, "offset": 0.25 }] },
-              "43": { "fields": [{ "bytes": 2, "signal": "load", "scale": 0.412796697626419 }] },
+              "43": { "fields": [{ "bytes": 2, "signal": "load_abs", "scale": 0.39215686274509803 }] },
               "44": { "fields": [{ "bytes": 2, "signal": "lambda", "scale": 0.000030517578125 }] },
               "45": { "fields": [{ "bytes": 1, "signal": "throttle_rel", "scale": 0.39215686274509803 }] },
-              "46": { "fields": [{ "bytes": 1, "const": 12, "offset": -40 }] },
+              "46": { "fields": [{ "bytes": 1, "signal": "ambient", "offset": -40 }] },
               "47": { "fields": [{ "bytes": 1, "signal": "throttle", "scale": 0.39215686274509803, "offset": -1.2 }] },
               "49": { "fields": [{ "bytes": 1, "signal": "pedal_d", "scale": 0.39215686274509803 }] },
               "4A": { "fields": [{ "bytes": 1, "signal": "pedal_e", "scale": 0.39215686274509803 }] },
@@ -154,10 +159,10 @@ fn expanded_signals_match_builtin_car_golden_pids_and_atrv_across_all_phases() {
               "5E": { "fields": [{ "bytes": 2, "signal": "fuel_rate", "scale": 0.05 }] },
               "61": { "fields": [{ "bytes": 1, "signal": "torque_demand", "offset": -125 }] },
               "62": { "fields": [{ "bytes": 1, "signal": "torque_actual", "offset": -125 }] },
-              "63": { "fields": [{ "bytes": 2, "const": 240 }] },
+              "63": { "fields": [{ "bytes": 2, "const": 150 }] },
               "7F": { "fields": [
                 { "bytes": "03" },
-                { "bytes": 4, "signal": "run_time", "offset": -4132800 },
+                { "bytes": 4, "signal": "elapsed", "offset": -4132800 },
                 { "bytes": 4, "const": 826500 },
                 { "bytes": 4, "const": 0 }
               ]},
@@ -174,7 +179,7 @@ fn expanded_signals_match_builtin_car_golden_pids_and_atrv_across_all_phases() {
             "supported": ["A4"],
             "values": {
               "A4": { "fields": [
-                { "bytes": "02" },
+                { "bytes": "03" },
                 { "bits": 4, "signal": "gear" },
                 { "bits": 4, "const": 0 },
                 { "bytes": 2, "signal": "gear_ratio", "scale": 0.001 }
@@ -260,5 +265,5 @@ fn expanded_signals_match_builtin_car_golden_pids_and_atrv_across_all_phases() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 287);
+    assert_eq!(checked, 41 * 9);
 }

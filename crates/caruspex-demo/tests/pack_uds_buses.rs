@@ -54,13 +54,14 @@ fn golden_parity_car_uds_all_103_steps() {
       "format": 1,
       "id": "car-uds-parity",
       "protocol": "6",
+      "condition": ["vacuum_leak", "misfire", "worn_catalyst"],
       "buses": {
         "high": { "protocol": "can11", "stp": [33], "response_ms": 8, "frame_ms": 1 },
         "medium": { "protocol": "can11", "stp": [53], "response_ms": 18, "frame_ms": 2 },
         "single": { "protocol": "can11", "stp": [63], "response_ms": 30, "frame_ms": 3 }
       },
       "signals": {
-        "run_time": { "builtin": "run_time" },
+        "elapsed": { "builtin": "elapsed" },
         "running": { "builtin": "running" },
         "oil": { "builtin": "oil" },
         "oil_level": { "builtin": "oil_level" },
@@ -68,7 +69,7 @@ fn golden_parity_car_uds_all_103_steps() {
         "speed": { "builtin": "speed" },
         "odometer": { "builtin": "odometer" },
         "starts": { "base": 1834, "steps": [{ "at_s": 2.0, "value": 1835 }] },
-        "soot": { "builtin": "run_time", "then": [{ "curve": { "points": [[0, 9.0], [3600, 15.0]] } }] },
+        "soot": { "builtin": "elapsed", "then": [{ "curve": { "points": [[0, 9.0], [3600, 15.0]] } }] },
         "regen_km": { "builtin": "odometer", "then": [{ "modulo": 412.0 }] }
       },
       "units": [
@@ -79,7 +80,7 @@ fn golden_parity_car_uds_all_103_steps() {
           "response_header": "7E8",
           "functional": true,
           "diagnostics": {
-            "clock": "run_time",
+            "clock": "elapsed",
             "faults": [
               { "code": "P0300", "before_clear": "pending", "pending_after_s": 180 },
               { "code": "P0171", "before_clear": "stored", "pending_after_s": 240, "stored_after_s": 600, "permanent": true },
@@ -103,7 +104,7 @@ fn golden_parity_car_uds_all_103_steps() {
               "1004": { "fields": [{ "bytes": 1, "signal": "running" }] },
               "1010": {
                 "fields": [
-                  { "bytes": 4, "signal": "run_time", "offset": -2456000, "round": "trunc" },
+                  { "bytes": 4, "signal": "elapsed", "offset": -2456000, "round": "trunc" },
                   { "bytes": "00000000" },
                   { "bytes": 2, "signal": "battery", "scale": 0.001 },
                   { "bytes": "000000000000" }

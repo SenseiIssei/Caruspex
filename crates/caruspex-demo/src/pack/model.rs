@@ -2,6 +2,8 @@
 
 use std::collections::BTreeMap;
 
+use crate::sim::Condition;
+
 /// ELM327 protocol numbers a pack can speak.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Protocol {
@@ -674,6 +676,14 @@ pub enum BatteryVolts {
 /// A named pack variant that modifies units, sessions, signals, or J1939 tools.
 #[derive(Clone, Debug, Default)]
 pub struct PackVariant {
+    /// Replaces the name of the pack.
+    pub name: BTreeMap<String, String>,
+    /// Replaces what is wrong with the car.
+    pub(crate) condition: Option<Condition>,
+    /// Units whose diagnostics are replaced.
+    pub diagnostics: BTreeMap<String, UnitDiagnostics>,
+    /// Units that start without fault codes.
+    pub clear_faults: Vec<String>,
     pub remove_units: Vec<String>,
     pub refuse_sessions: BTreeMap<String, Vec<u8>>,
     pub signals: BTreeMap<String, Signal>,
@@ -696,6 +706,8 @@ pub struct VehiclePack {
     pub events: Vec<Event>,
     pub fuel_schedule: Option<super::schedule::FuelScheduleConfig>,
     pub variants: BTreeMap<String, PackVariant>,
+    /// What is wrong with the simulated car behind the built-in signals.
+    pub(crate) condition: Condition,
 }
 
 impl VehiclePack {
@@ -735,6 +747,23 @@ impl VehiclePack {
             if !v.remove_units.is_empty() {
                 out.units
                     .retain(|u| !v.remove_units.iter().any(|r| r == &u.name));
+            }
+            if !v.name.is_empty() {
+                out.name = v.name.clone();
+            }
+            if let Some(condition) = v.condition {
+                out.condition = condition;
+            }
+            for unit in &mut out.units {
+                if let Some(diag) = v.diagnostics.get(&unit.name) {
+                    unit.diagnostics = Some(diag.clone());
+                }
+                if v.clear_faults.contains(&unit.name) {
+                    unit.dtcs = Dtcs::default();
+                    if let Some(uds) = &mut unit.uds {
+                        uds.faults.clear();
+                    }
+                }
             }
             for (unit_name, sessions) in &v.refuse_sessions {
                 if let Some(unit) = out.units.iter_mut().find(|u| &u.name == unit_name)

@@ -152,3 +152,10 @@ fn nobody_answers_a_long_id_on_an_eleven_bit_bus() {
     let accepted = send("ATSH18DAF110").contains("OK");
     assert!(!accepted || send("22F190").contains("NO DATA"));
 }
+
+#[test]
+fn a_pack_names_what_is_wrong_with_the_car() {
+    assert!(VehiclePack::from_json(&unit("", "", r#","condition":["vacuum_leak"]"#)).is_ok());
+    let error = refused(&unit("", "", r#","condition":["flat_tyre"]"#));
+    assert!(error.contains("known are vacuum_leak"), "{error}");
+}

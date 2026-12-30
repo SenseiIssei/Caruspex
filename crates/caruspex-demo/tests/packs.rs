@@ -79,6 +79,12 @@ fn builtin_packs_are_the_shipped_profiles() {
         ids,
         [
             "demo-car",
+            "demo-car-healthy",
+            "demo-car-vacuum-leak",
+            "demo-car-misfire",
+            "demo-car-worn-catalyst",
+            "demo-car-weak-battery",
+            "demo-car-stuck-thermostat",
             "demo-truck",
             "j1850-pwm-no-vin",
             "j1850-vpw",

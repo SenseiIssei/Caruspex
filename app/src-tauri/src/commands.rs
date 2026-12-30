@@ -1151,8 +1151,8 @@ pub(crate) fn list_demo_packs(language: String) -> Result<Vec<DemoPackInfo>> {
     caruspex_demo::builtin_packs()
         .iter()
         .map(|item| {
-            let pack = caruspex_demo::VehiclePack::from_json(item.json)
-                .map_err(|e| format!("built-in pack {}: {e}", item.id))?;
+            let pack = caruspex_demo::pack::builtin_checked(item.id)
+                .ok_or_else(|| format!("built-in pack {} is missing", item.id))??;
             Ok(DemoPackInfo {
                 id: item.id.to_string(),
                 name: pack.display_name(&language),

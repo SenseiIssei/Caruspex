@@ -10,7 +10,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use crate::sim::{Sample, simulate};
+use crate::sim::{Condition, Sample, simulate};
 
 /// The request id of the unit, its answers come on `REQUEST + 8`.
 pub const REQUEST: u32 = 0x690;
@@ -121,16 +121,25 @@ impl DemoService {
     }
 
     /// The car at the time `t`, with the engine off if it was switched off.
-    pub(crate) fn sample(&self, t: f64, start: f64) -> Sample {
+    pub(crate) fn sample(&self, t: f64, start: f64, condition: Condition) -> Sample {
         let (engine_off, volts) = self.with(|s| (s.engine_off, s.volts));
-        let mut sample = simulate(t, start);
+        let mut sample = simulate(t, start, condition);
         if engine_off {
             // What a warm car keeps when it is switched off.
             sample = Sample {
+                elapsed: sample.elapsed,
+                starts: sample.starts,
+                baro: sample.baro,
+                ambient: sample.ambient,
+                map: sample.baro,
                 coolant: sample.coolant,
+                radiator: sample.radiator,
                 oil: sample.oil,
                 iat: sample.iat,
+                cat_temp: sample.cat_temp,
+                ltft: sample.ltft,
                 fuel_level: sample.fuel_level,
+                litres_used: sample.litres_used,
                 odometer: sample.odometer,
                 distance_km: sample.distance_km,
                 ..Sample::default()

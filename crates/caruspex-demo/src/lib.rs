@@ -10,8 +10,10 @@
 //! Behind the adapter sits a fictional modern petrol car on CAN (11 bit,
 //! 500 kbaud) with two control units: engine (answers on 7E8) and automatic
 //! transmission (7E9). Its state is a pure function of the elapsed time since
-//! "ignition on": the engine starts after a few seconds, warms up at idle and
-//! then repeats a drive cycle (accelerate, cruise, brake, stand). Fault codes,
+//! "ignition on": the engine starts cold after a few seconds, the car drives a
+//! round through town, country road, motorway and a traffic jam, is parked for
+//! a moment and starts again. A pack says what is wrong with the car
+//! (`condition`), and the measured values follow it. Fault codes,
 //! freeze frame, readiness, on-board monitoring and identification behave
 //! consistently, including clearing with mode 04.
 //!
@@ -60,6 +62,7 @@ mod adapter;
 pub mod bmw;
 mod codec;
 pub mod pack;
+mod route;
 mod serial_sim;
 pub mod service;
 mod session;

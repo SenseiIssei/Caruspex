@@ -21,52 +21,97 @@ pub use vehicle::{BusReply, PackRuntime, Source};
 pub struct BuiltinPack {
     pub id: &'static str,
     pub json: &'static str,
+    /// The variant of the pack that is meant, for packs that share a file.
+    pub variant: Option<&'static str>,
 }
+
+const DEMO_CAR: &str = include_str!("../../packs/demo-car.json");
 
 const BUILTIN: &[BuiltinPack] = &[
     BuiltinPack {
         id: "demo-car",
-        json: include_str!("../../packs/demo-car.json"),
+        json: DEMO_CAR,
+        variant: None,
+    },
+    BuiltinPack {
+        id: "demo-car-healthy",
+        json: DEMO_CAR,
+        variant: Some("healthy"),
+    },
+    BuiltinPack {
+        id: "demo-car-vacuum-leak",
+        json: DEMO_CAR,
+        variant: Some("vacuum_leak"),
+    },
+    BuiltinPack {
+        id: "demo-car-misfire",
+        json: DEMO_CAR,
+        variant: Some("misfire"),
+    },
+    BuiltinPack {
+        id: "demo-car-worn-catalyst",
+        json: DEMO_CAR,
+        variant: Some("worn_catalyst"),
+    },
+    BuiltinPack {
+        id: "demo-car-weak-battery",
+        json: DEMO_CAR,
+        variant: Some("weak_battery"),
+    },
+    BuiltinPack {
+        id: "demo-car-stuck-thermostat",
+        json: DEMO_CAR,
+        variant: Some("stuck_thermostat"),
     },
     BuiltinPack {
         id: "demo-truck",
         json: include_str!("../../packs/demo-truck.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "j1850-pwm-no-vin",
         json: include_str!("../../packs/j1850-pwm-no-vin.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "j1850-vpw",
         json: include_str!("../../packs/j1850-vpw.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "iso9141-no-vin",
         json: include_str!("../../packs/iso9141-no-vin.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "kwp-fast",
         json: include_str!("../../packs/kwp-fast.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "can29-two-units",
         json: include_str!("../../packs/can29-two-units.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "multi-ecu-legacy",
         json: include_str!("../../packs/multi-ecu-legacy.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "refuel-and-disconnect",
         json: include_str!("../../packs/refuel-and-disconnect.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "intermittent-faults",
         json: include_str!("../../packs/intermittent-faults.json"),
+        variant: None,
     },
     BuiltinPack {
         id: "wrong-fuel-sender",
         json: include_str!("../../packs/wrong-fuel-sender.json"),
+        variant: None,
     },
 ];
 
@@ -196,6 +241,16 @@ pub fn builtin_checked(id: &str) -> Option<Result<Arc<VehiclePack>, String>> {
     let found = BUILTIN.iter().find(|p| p.id == id)?;
     Some(
         VehiclePack::from_json(found.json)
+            .and_then(|mut pack| {
+                if let Some(variant) = found.variant {
+                    pack = pack.with_variant(variant)?;
+                    pack.id = id.to_string();
+                }
+                // The variants with a name are entries of their own in the
+                // list, so nobody has to keep them all in memory.
+                pack.variants.retain(|_, v| v.name.is_empty());
+                Ok(pack)
+            })
             .map(Arc::new)
             .map_err(|e| format!("built-in pack {id}: {e}")),
     )

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::FuelScheduleRuntime;
-use crate::sim::{CRANK_SECONDS, FUEL_START, Phase, TANK_LITRES, simulate, warm_up_run_time};
+use crate::sim::{CRANK_SECONDS, Condition, Phase, simulate, warm_up_run_time};
 
 #[derive(Clone, Copy, Debug, Default)]
 pub(super) struct DiagClearState {
@@ -29,6 +29,7 @@ pub(super) struct SignalCtx<'a> {
     pub diag_clear: &'a [DiagClearState],
     pub j1939: Option<&'a super::j1939::J1939Runtime>,
     pub service: Option<&'a crate::DemoService>,
+    pub condition: Condition,
 }
 
 fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
@@ -49,38 +50,39 @@ fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
     }
 }
 
-fn builtin(name: &str, t: f64, engine_start: f64, service: Option<&crate::DemoService>) -> f64 {
+fn builtin(name: &str, ctx: &SignalCtx) -> f64 {
+    let t = ctx.t;
     if name == "time" {
         return t;
     }
     if let Some(truck_key) = name.strip_prefix("truck.") {
         let ts = crate::truck::state_at(t, 2.0);
         return match truck_key {
-            "running" => {
-                if ts.running {
-                    1.0
-                } else {
-                    0.0
-                }
-            }
+            "running" => f64::from(u8::from(ts.running)),
             "run_time" => ts.run_time,
             "speed" => ts.speed,
             "rpm" => ts.rpm,
-            "braking" => {
-                if ts.braking {
-                    1.0
-                } else {
-                    0.0
-                }
-            }
+            "braking" => f64::from(u8::from(ts.braking)),
+            "brake" => ts.brake,
             "gear" => ts.gear,
+            "torque" => ts.torque,
+            "load" => ts.load,
+            "pedal" => ts.pedal,
+            "fuel_rate" => ts.fuel_rate,
+            "boost" => ts.boost,
             "coolant" => ts.coolant,
+            "oil" => ts.oil,
+            "gearbox" => ts.gearbox,
+            "exhaust" => ts.exhaust,
+            "volts" => ts.volts,
+            "distance_km" => ts.distance_km,
+            "revolutions" => ts.revolutions,
             _ => 0.0,
         };
     }
-    let s = match service {
-        Some(svc) => svc.sample(t, engine_start),
-        None => simulate(t, engine_start),
+    let s = match ctx.service {
+        Some(svc) => svc.sample(t, ctx.engine_start, ctx.condition),
+        None => simulate(t, ctx.engine_start, ctx.condition),
     };
     let key = name.strip_prefix("drive_cycle.").unwrap_or(name);
     match key {
@@ -92,34 +94,38 @@ fn builtin(name: &str, t: f64, engine_start: f64, service: Option<&crate::DemoSe
             Phase::Cruise => 4.0,
             Phase::Brake => 5.0,
         },
-        "running" => {
-            if s.run_time > 0.0 {
-                1.0
-            } else {
-                0.0
-            }
-        }
+        "running" => f64::from(u8::from(s.engine_on)),
         "run_time" => s.run_time,
+        "elapsed" => s.elapsed,
+        "starts" => s.starts,
         "rpm" => s.rpm,
         "speed" => s.speed,
         "distance_km" => s.distance_km,
         "gear" => f64::from(s.gear),
         "gear_ratio" => s.gear_ratio,
         "load" => s.load,
+        "load_abs" => s.load_abs,
+        "height" => s.height,
         "throttle" | "throttle_abs" => s.throttle_abs,
         "throttle_rel" => s.throttle_rel,
         "throttle_cmd" => s.throttle_cmd,
         "pedal_d" => s.pedal_d,
         "pedal_e" => s.pedal_e,
+        "pedal_rel" => s.pedal_rel,
         "map" => s.map,
+        "baro" => s.baro,
         "maf" => s.maf,
         "fuel_rate" => s.fuel_rate,
+        "fuel_mass" => s.fuel_mass,
+        "exhaust_flow" => s.exhaust_flow,
         "timing" => s.timing,
+        "ambient" => s.ambient,
         "iat" => s.iat,
         "coolant" => s.coolant,
+        "radiator" => s.radiator,
         "oil" => s.oil,
         "oil_level" => {
-            if s.run_time > 0.0 {
+            if s.engine_on {
                 66.0 + 2.0 * (t * 0.3).sin()
             } else {
                 74.0
@@ -127,6 +133,7 @@ fn builtin(name: &str, t: f64, engine_start: f64, service: Option<&crate::DemoSe
         }
         "cat_temp" => s.cat_temp,
         "rail" => s.rail,
+        "purge" => s.purge,
         "stft" => s.stft,
         "ltft" => s.ltft,
         "o2up" => s.o2up,
@@ -135,10 +142,11 @@ fn builtin(name: &str, t: f64, engine_start: f64, service: Option<&crate::DemoSe
         "fuel_status" => f64::from(s.fuel_status),
         "battery" => s.battery,
         "fuel_level" => s.fuel_level,
-        "litres_used" => ((FUEL_START - s.fuel_level) * TANK_LITRES / 100.0).max(0.0),
+        "litres_used" => s.litres_used,
         "odometer" => s.odometer,
         "torque_demand" => s.torque_demand,
         "torque_actual" => s.torque_actual,
+        "torque_friction" => s.torque_friction,
         _ => 0.0,
     }
 }
@@ -252,7 +260,7 @@ fn eval_diag(
             }
         }
         DiagMetric::WarmupsSinceClear => {
-            let warm_at = warmup_s.unwrap_or_else(warm_up_run_time);
+            let warm_at = warmup_s.unwrap_or_else(|| warm_up_run_time(ctx.condition));
             let warmed_now = clock_now >= warm_at;
             let mut count = if clear.cleared {
                 0.0
@@ -378,7 +386,7 @@ pub(super) fn eval_signal(
             if let Some(key) = b.strip_prefix("schedule.") {
                 eval_schedule_builtin(key, ctx)
             } else {
-                builtin(b, ctx.t, ctx.engine_start, ctx.service)
+                builtin(b, ctx)
             }
         }
         Signal::Ramp {
@@ -793,6 +801,7 @@ mod tests {
                 diag_clear: &[],
                 j1939: None,
                 service: None,
+                condition: pack.condition,
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
         }

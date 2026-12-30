@@ -1,10 +1,13 @@
 //! Full pack versions of the built-in demo car and truck
 //! (`packs/demo-car.json`, `packs/demo-truck.json`), checked byte for byte
-//! against transcripts recorded from the former hard-coded built-in adapters:
+//! against the recorded transcripts:
 //! the committed golden transcripts, and recorded runs for the test-hook
 //! variants (no gearbox, refused extended session, odometer mismatch, tool on
 //! F9), the writable service unit and the adapter commands. Both the default
 //! demo transport and the explicitly chosen pack are checked.
+//!
+//! Run with `UPDATE_GOLDEN=1 cargo test -p caruspex-demo --test
+//! pack_full_parity` to record the runs anew after an intentional change.
 
 mod common;
 
@@ -23,8 +26,7 @@ fn builtin_pack(id: &str) -> Arc<VehiclePack> {
     Arc::new(VehiclePack::from_json(item.json).unwrap_or_else(|e| panic!("{id}: {e}")))
 }
 
-/// Test case, command or checked state, and exact response recorded from the
-/// hard-coded built-in adapter before it was removed.
+/// Test case, command or checked state, and the recorded response.
 type Observation = (String, String, String);
 
 thread_local! {
@@ -39,15 +41,49 @@ struct Recorder {
 
 struct RecordScope;
 
+const RECORDED_FILE: &str = "default-variants-and-adapter.json";
+
+type Recordings = std::collections::BTreeMap<String, Vec<Observation>>;
+
+fn update_mode() -> bool {
+    std::env::var("UPDATE_GOLDEN").is_ok_and(|v| v == "1")
+}
+
+/// The tests of this file run side by side and share the recordings.
+static FILE: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+/// One line per observation, so a change shows up in a diff.
+fn save_recording(scope: &str, entries: Vec<Observation>) {
+    let _one_at_a_time = FILE.lock().unwrap_or_else(|e| e.into_inner());
+    let path = common::golden_path(RECORDED_FILE);
+    let text = std::fs::read_to_string(&path).expect("read the recordings");
+    let mut all: Recordings = serde_json::from_str(&text).expect("parse the recordings");
+    all.insert(scope.to_string(), entries);
+    let scopes: Vec<String> = all
+        .iter()
+        .map(|(name, entries)| {
+            let lines: Vec<String> = entries
+                .iter()
+                .map(|(a, b, c)| {
+                    let quote = |s: &String| serde_json::to_string(s).expect("text");
+                    format!("    [{}, {}, {}]", quote(a), quote(b), quote(c))
+                })
+                .collect();
+            format!("  {name:?}: [\n{}\n  ]", lines.join(",\n"))
+        })
+        .collect();
+    std::fs::write(&path, format!("{{\n{}\n}}\n", scopes.join(",\n"))).expect("write");
+}
+
 impl RecordScope {
     fn new(scope: &str) -> Self {
         let entries = {
-            let path = common::golden_path("default-variants-and-adapter.json");
+            let _one_at_a_time = FILE.lock().unwrap_or_else(|e| e.into_inner());
+            let path = common::golden_path(RECORDED_FILE);
             let text = std::fs::read_to_string(&path)
                 .unwrap_or_else(|e| panic!("failed to read {}: {e}", path.display()));
-            let mut map: std::collections::BTreeMap<String, Vec<Observation>> =
-                serde_json::from_str(&text)
-                    .unwrap_or_else(|e| panic!("failed to parse {}: {e}", path.display()));
+            let mut map: Recordings = serde_json::from_str(&text)
+                .unwrap_or_else(|e| panic!("failed to parse {}: {e}", path.display()));
             map.remove(scope)
                 .unwrap_or_else(|| panic!("recorded transcript {scope} is missing"))
         };
@@ -76,15 +112,23 @@ impl Drop for RecordScope {
             "{}: not every recorded observation was checked",
             rec.scope
         );
+        if update_mode() {
+            save_recording(&rec.scope, rec.entries);
+        }
     }
 }
 
-/// Checks both transports against the transcript recorded from the
-/// hard-coded built-in adapter.
+/// Checks both transports against the recorded transcript.
 fn check_recorded(label: &str, send: &str, a: String, b: String) {
     RECORDED.with(|r| {
         let mut r = r.borrow_mut();
         let rec = r.as_mut().expect("recording scope");
+        if update_mode() {
+            // Commands may have been added or left out.
+            rec.entries.truncate(rec.index);
+            rec.entries
+                .push((label.to_string(), send.to_string(), a.clone()));
+        }
         let expected = rec.entries.get(rec.index).unwrap_or_else(|| {
             panic!("{}: no recorded observation for {label} {send}", rec.scope)
         });
@@ -116,7 +160,7 @@ fn check_recorded(label: &str, send: &str, a: String, b: String) {
 }
 
 /// Runs two rigs and asserts byte-exact equality of every answer with the
-/// transcript recorded from the built-in adapter.
+/// recorded transcript.
 fn assert_same_wire(
     label: &str,
     builtin: &mut GoldenRig,

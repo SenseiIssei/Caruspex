@@ -193,6 +193,7 @@ impl PackRuntime {
             diag_clear: &self.diag_clear,
             j1939: self.j1939.as_ref(),
             service: self.service.as_ref(),
+            condition: self.pack.condition,
         }
     }
 
@@ -267,6 +268,7 @@ impl PackRuntime {
                         diag_clear,
                         j1939: Some(&dm_snap),
                         service,
+                        condition: pack.condition,
                     };
                     eval_named(name, &ctx, 0)
                 };
@@ -412,6 +414,10 @@ impl PackRuntime {
                 (self.signal(signal, t) + offset).clamp(0.0, 100.0)
             }
         }
+    }
+
+    pub(crate) fn condition(&self) -> crate::sim::Condition {
+        self.pack.condition
     }
 
     pub fn signal(&self, name: &str, t: f64) -> f64 {
@@ -620,6 +626,7 @@ impl PackRuntime {
                     diag_clear: &this.diag_clear,
                     j1939: this.j1939.as_ref(),
                     service: this.service.as_ref(),
+                    condition: this.pack.condition,
                 };
                 eval_named(name, &ctx, 0)
             } else {

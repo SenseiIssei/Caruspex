@@ -153,8 +153,12 @@ fn fields_match_builtin_car_golden_mode01_pids_across_all_phases() {
       "format": 1,
       "id": "car-mode01-fields-parity",
       "protocol": "6",
+      "condition": ["vacuum_leak", "misfire", "worn_catalyst"],
       "signals": {
         "load": { "builtin": "load" },
+        "load_abs": { "builtin": "load_abs" },
+        "baro": { "builtin": "baro" },
+        "ambient": { "builtin": "ambient" },
         "coolant": { "builtin": "coolant" },
         "map": { "builtin": "map" },
         "rpm": { "builtin": "rpm" },
@@ -188,15 +192,15 @@ fn fields_match_builtin_car_golden_mode01_pids_across_all_phases() {
               "13": { "fields": [{ "bytes": "03" }] },
               "1C": { "fields": [{ "bytes": "06" }] },
               "2F": { "fields": [{ "bytes": 1, "signal": "fuel_level", "scale": 0.39215686274509803 }] },
-              "33": { "fields": [{ "bytes": 1, "const": 99 }] },
+              "33": { "fields": [{ "bytes": 1, "signal": "baro" }] },
               "42": { "fields": [{ "bytes": 2, "signal": "battery", "scale": 0.001, "offset": 0.25 }] },
-              "43": { "fields": [{ "bytes": 2, "signal": "load", "scale": 0.412796697626419 }] },
-              "46": { "fields": [{ "bytes": 1, "const": 12, "offset": -40 }] },
+              "43": { "fields": [{ "bytes": 2, "signal": "load_abs", "scale": 0.39215686274509803 }] },
+              "46": { "fields": [{ "bytes": 1, "signal": "ambient", "offset": -40 }] },
               "47": { "fields": [{ "bytes": 1, "signal": "throttle", "scale": 0.39215686274509803, "offset": -1.2 }] },
               "51": { "fields": [{ "bytes": "01" }] },
               "5C": { "fields": [{ "bytes": 1, "signal": "oil", "offset": -40 }] },
               "5E": { "fields": [{ "bytes": 2, "signal": "fuel_rate", "scale": 0.05 }] },
-              "63": { "fields": [{ "bytes": 2, "const": 240 }] },
+              "63": { "fields": [{ "bytes": 2, "const": 150 }] },
               "A6": { "fields": [{ "bytes": 4, "signal": "odometer", "scale": 0.1 }] }
             }
           }
@@ -263,5 +267,5 @@ fn fields_match_builtin_car_golden_mode01_pids_across_all_phases() {
             checked += 1;
         }
     }
-    assert_eq!(checked, 161);
+    assert_eq!(checked, 23 * 9);
 }

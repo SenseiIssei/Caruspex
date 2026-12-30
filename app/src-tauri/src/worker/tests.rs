@@ -541,7 +541,8 @@ fn without_the_self_tests_nothing_is_said_about_a_repair() {
 /// What the garage keeps to see later what is not as usual.
 #[test]
 fn a_health_check_tells_the_values_of_the_warm_idling_engine() {
-    let clock = caruspex_demo::DemoClock::new(1355.0);
+    // At a traffic light in the second round.
+    let clock = caruspex_demo::DemoClock::new(1311.0);
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
     worker.apply_settings(AppSettings::default());
@@ -565,7 +566,7 @@ fn a_health_check_tells_the_values_of_the_warm_idling_engine() {
     assert_eq!(of(0x42)["unit"], "V");
     assert!(!of(0x07)["name"].as_str().unwrap().is_empty());
     // On the road at 50 km/h.
-    clock.set(1355.0 - 85.0);
+    clock.set(1006.0);
     assert!(usual().is_empty());
 }
 
