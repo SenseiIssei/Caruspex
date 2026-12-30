@@ -31,7 +31,7 @@ impl Collect {
     }
     /// The rows of every `live_values` event.
     pub(super) fn live_rows(events: &[(String, Value)]) -> Vec<Value> {
-        Self::named(events, "values")
+        Self::named(events, "live_values")
             .iter()
             .flat_map(|v| v["rows"].as_array().cloned().unwrap_or_default())
             .collect()
@@ -251,7 +251,7 @@ fn live_loop_reads_values_and_stops() {
     assert!(!worker.live_running());
     let events = sink.take();
     // Whole ticks with all their values, not one event per value.
-    let ticks = Collect::named(&events, "values");
+    let ticks = Collect::named(&events, "live_values");
     assert!((1..=3).contains(&ticks.len()), "{ticks:?}");
     assert!(
         ticks
@@ -278,7 +278,7 @@ fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
             std::thread::sleep(Duration::from_millis(5));
             worker.poll_tick();
         }
-        let sent = Collect::named(&sink.take(), "values").len();
+        let sent = Collect::named(&sink.take(), "live_values").len();
         worker.handle(Job::StopLive);
         (sent, sink.take())
     };
@@ -296,7 +296,7 @@ fn the_live_loop_sends_ten_events_a_second_and_loses_nothing() {
     assert!(time(0) == time(1) && time(1) < time(2) && time(2) == time(3));
     // The values come before the word that the loop has ended.
     let at = |name: &str| events.iter().position(|(e, _)| e == name).unwrap();
-    assert!(at("values") < at("live_state"));
+    assert!(at("live_values") < at("live_state"));
 
     // An acceleration is timed with every value at once.
     let (sent, _) = ticks(&mut worker, Job::StartTiming(vec![0x0D]));
@@ -2425,7 +2425,7 @@ fn disconnect_on_a_silent_adapter_does_not_wait_for_the_live_round() {
         mute: mute.clone(),
     }));
     handle.send(Job::StartLive(vec![0x0C, 0x0D, 0x05, 0x11, 0x04, 0x0F]));
-    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
     // The adapter falls silent: the live request in flight waits for its
     // four seconds, and the next ones would wait as long.
     mute.store(true, Ordering::SeqCst);
@@ -2449,7 +2449,7 @@ fn disconnect_on_a_silent_adapter_does_not_wait_for_the_live_round() {
     });
     assert!(wait_for(&sink, "connected", 1, Duration::from_secs(10)));
     handle.send(Job::StartLive(vec![0x0C, 0x0D]));
-    assert!(wait_for(&sink, "values", 4, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "live_values", 4, Duration::from_secs(10)));
     assert!(handle.shutdown(Duration::from_secs(5)));
 }
 
@@ -2457,7 +2457,7 @@ fn disconnect_on_a_silent_adapter_does_not_wait_for_the_live_round() {
 fn ending_the_program_during_a_health_check_frees_the_worker() {
     let (handle, sink) = spawned_demo(quick_demo());
     handle.send(Job::HealthCheck(60));
-    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
     let started = Instant::now();
     assert!(handle.shutdown(Duration::from_secs(5)), "the worker ended");
     let took = started.elapsed();
@@ -2648,7 +2648,7 @@ fn a_pulled_cable_is_noticed_at_once_while_values_are_read() {
     let (cable, gone) = pulled_demo();
     let (handle, sink) = spawned_demo(Box::new(cable));
     handle.send(Job::StartLive(vec![0x0C, 0x0D, 0x05, 0x11, 0x04, 0x0F]));
-    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
     gone.store(true, Ordering::SeqCst);
     let started = Instant::now();
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
@@ -2680,7 +2680,7 @@ fn an_adapter_that_fell_silent_is_noticed() {
     });
     assert!(wait_for(&sink, "connected", 1, Duration::from_secs(10)));
     handle.send(Job::StartLive(vec![0x0C, 0x0D]));
-    assert!(wait_for(&sink, "values", 2, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "live_values", 2, Duration::from_secs(10)));
     mute.store(true, Ordering::SeqCst);
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
     assert!(!lost_reason(&sink).is_empty());
@@ -2733,7 +2733,7 @@ fn a_link_lost_in_a_check_gives_no_result() {
     let (cable, gone) = pulled_demo();
     let (handle, sink) = spawned_demo(Box::new(cable));
     handle.send(Job::HealthCheck(60));
-    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
     gone.store(true, Ordering::SeqCst);
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
     assert!(!lost_reason(&sink).is_empty());
@@ -2754,7 +2754,7 @@ fn a_recording_that_ends_with_the_link_is_kept() {
         std::env::temp_dir().join(format!("caruspex-link-lost-{}.jsonl", std::process::id()));
     handle.send(Job::StartRecording(path.to_string_lossy().into_owned()));
     handle.send(Job::StartLive(vec![0x0C]));
-    assert!(wait_for(&sink, "values", 3, Duration::from_secs(10)));
+    assert!(wait_for(&sink, "live_values", 3, Duration::from_secs(10)));
     gone.store(true, Ordering::SeqCst);
     assert!(wait_for(&sink, "closed", 1, Duration::from_secs(10)));
     let states = Collect::named(&sink.take(), "recording_state");
