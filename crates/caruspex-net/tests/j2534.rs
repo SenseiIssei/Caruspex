@@ -25,6 +25,13 @@ fn j2534_a_passthru_driver_dll_carries_obd_on_can() {
         Some("12.5V")
     );
 
+    // The driver reports an overflow, then an empty buffer, before the time
+    // is over. The answer behind them counts.
+    assert_eq!(
+        elm.send("010D", 1000).first().map(String::as_str),
+        Some("410D32")
+    );
+
     // Extended addressing as BMW uses it: the address byte in front of every
     // frame passes the driver, the flow control comes from Caruspex.
     assert!(elm.address_extended(0x6F1, 0x607));

@@ -195,3 +195,35 @@ fn eco_score_counts_hard_accelerations() {
     assert!(s.eco.total < 100);
     assert!(s.eco.explanation.de.contains("3 starke Beschleunigungen"));
 }
+
+#[test]
+fn filling_up_on_the_way_leaves_the_cost_so_far() {
+    let mut trip = TripComputer::new(TripConfig {
+        fuel: FuelType::Petrol,
+        fuel_price_per_litre: 1.0,
+        ..Default::default()
+    });
+    let hour = |trip: &mut TripComputer, from: i32| {
+        for t in from..=from + 3600 {
+            let t = f64::from(t);
+            trip.add_sample(0x0D, 100.0, t);
+            trip.add_sample(0x0C, 2200.0, t);
+            trip.add_sample(0x5E, 6.0, t);
+        }
+    };
+    hour(&mut trip, 0);
+    trip.set_price(2.0, true);
+    assert!(near(trip.summary().cost, 6.0, 0.01));
+    hour(&mut trip, 3600);
+    assert!(near(trip.summary().cost, 6.0 + 12.0, 0.02));
+    // A third price adds to both before it.
+    trip.set_price(3.0, true);
+    hour(&mut trip, 7200);
+    assert!(near(trip.summary().cost, 6.0 + 12.0 + 18.0, 0.03));
+    // A price that was typed wrong is put right for the whole trip.
+    trip.set_price(1.5, false);
+    assert!(near(trip.summary().cost, 27.0, 0.03));
+    // Without a price there is no cost, also not from before.
+    trip.set_price(0.0, false);
+    assert!(near(trip.summary().cost, 0.0, 1e-9));
+}

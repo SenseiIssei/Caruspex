@@ -362,7 +362,7 @@ i generatori e i controlli delle traduzioni. Su Linux i pacchetti di sistema di 
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows richiede il runtime WebView2 (incluso in Windows 10 e 11), macOS non richiede nulla di più.
+Windows richiede gli strumenti C++ di Visual Studio (carico di lavoro "Sviluppo di applicazioni desktop con C++" dei [Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) e il runtime WebView2 (incluso in Windows 10 e 11), macOS gli strumenti a riga di comando di Xcode (`xcode-select --install`).
 
 Installa una volta le dipendenze dell'interfaccia, poi compila lo strumento da riga di comando e l'applicazione:
 
@@ -430,7 +430,7 @@ a monte e apre una issue con le novità.
 cargo test --workspace
 ```
 
-Circa 1.260 test girano in pochi minuti, tutti senza auto. Coprono il parser delle risposte ELM327, la decodifica
+Circa 2.000 test girano in pochi minuti, tutti senza auto. Coprono il parser delle risposte ELM327, la decodifica
 dei codici errore, la conversione dei PID, i profili dei veicoli e il decodificatore VIN, i servizi OBD-II e UDS contro l'auto demo,
 sessioni complete KWP1281 e KWP2000 contro centraline simulate, ENET (HSFZ) e DoIP contro gateway finti,
 SLCAN e il percorso J2534 contro un driver finto, registrazioni e riproduzione, e l'analisi (controllo della salute, test della batteria,
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Spia di avaria, prontezza e codici errore, con il significato per la marca quando il VIN la rivela |
 | `vin` | VIN, che cosa dice (costruttore, paese, anno del modello, cifra di controllo) e l'auto corrispondente del catalogo |
 | `freeze` | Tutti i fotogrammi congelati, uno per ogni errore memorizzato |
+| `lifetime` | Distanza, carburante e tempo di funzionamento del motore da quando l'auto era nuova, come le auto nuove nell'UE devono fornire dal 2021. Non confermato: il formato della risposta è stato verificato su una sola auto |
 | `health` | Controllo della salute: errori, prontezza, modo 06 e una serie live (`--seconds N`, 15 per impostazione predefinita) |
 | `probe` | Test dell'adattatore: che cos'è davvero l'ELM327, quali comandi conosce, tempi di andata e ritorno |
 | `uds` | UDS su CAN: identificazione e memoria errori di ogni centralina (`--ids A,B,...` per i tuoi indirizzi) |
 | `custom` | Valori del costruttore e personalizzati di un pacchetto integrato (`--pack NAME`) o di un CSV di Torque (`--csv FILE`), una volta |
+| `log` | Valori in tempo reale in CSV, riga per riga in un file o sull'uscita standard (`--pids 0C,0D`, `--every MS`, `--seconds N`), con la stessa poca memoria dopo un minuto e dopo un giorno |
+| `pids` | I valori in tempo reale che l'auto offre (modo 01) in CSV, o in JSON con `--json`. Nel CSV non c'è il VIN |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Valori live, VIN e primo fotogramma congelato, cancellazione, tutto per centralina, porte seriali, autotest del cavo KKL |
 | `enet`, `interfaces` | Cerca nella rete auto BMW e Mini e auto DoIP; elenca le interfacce CAN di questo computer (driver J2534, SocketCAN) |
+| `mcp` | Server MCP: programmi di IA come Claude Desktop, Claude Code, VS Code o Cursor leggono l'auto tramite Caruspex, vedi [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Versione del programma, l'elenco completo di comandi e opzioni |
 
-`--json` stampa `read`, `vin`, `health`, `probe`, `freeze`, `uds` e `custom` come JSON per gli script, `--record FILE`
+`--json` stampa `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` e `custom` come JSON per gli script, `--record FILE`
 salva l'intera sessione con l'adattatore per `--replay`, `--fast-timing` porta l'adattatore in una
 temporizzazione adattiva aggressiva, `-v` registra ogni comando dell'adattatore (su stderr insieme a `--json`). `caruspex_cli help` elenca tutto.
+`--no-can` tiene una Toyota 4Runner del 2003 o 2004 lontana dal CAN (anche solo un tentativo può alterare il controllo di stabilità).
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -529,10 +534,12 @@ crates/caruspex-vehicles/   Decodificatore VIN e catalogo dei veicoli (marchi, m
 crates/caruspex-data/       Codici errore, PID, indirizzi delle centraline, associazione codice-componente
 crates/caruspex-link/       Vie verso l'adattatore (seriale, TCP, Bluetooth LE), driver ELM327, controllo dell'adattatore
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 e KWP1281 (K-Line, byte per byte)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Registrazioni e riproduzione, valori personalizzati (CSV di Torque, pacchetti PID), scrittore JSON
 crates/caruspex-analysis/   Controllo della salute, guida al ciclo di guida, computer di viaggio, cronometro delle prestazioni, test della batteria
 crates/caruspex-demo/       L'auto demo integrata: un ELM327 con centraline simulate
+crates/caruspex-local/      Il canale locale con cui l'app presta la sua connessione a caruspex_cli mcp
+crates/caruspex-mcp/        Il server MCP per i programmi di IA (caruspex_cli mcp)
 crates/caruspex-cli/        Lo strumento da riga di comando, con i suoi test su file di riferimento
 app/src/                    L'interfaccia: React 19 e TypeScript (pagine, struttura, stato, rapporto, i18n)
 app/src-tauri/              L'applicazione Tauri: finestra, comandi, controllo degli aggiornamenti, opzioni da riga di comando
@@ -581,10 +588,11 @@ Codice, dati e traduzioni di:
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Segnalazioni da auto e computer reali che hanno portato a una correzione: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Segnalazioni da auto e computer reali che hanno portato a una correzione: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

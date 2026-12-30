@@ -6,7 +6,8 @@ import { Modal } from "../../components/Modal";
 import { Button, Check, FieldLabel, Note, NumberInput, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { fromShown, MAX_PRICE, priceFromShown, priceToShown, priceUnit, shownUnit, toShown, usualPrice } from "../../lib/units";
-import { addFuel, cannotConfirmAutomatically, carKey, createManualCar, isoDate, markServiceDone, serviceTemplates, setDedicatedAdapter, setService, updateCarFingerprint, useGarage } from "../../state/garage";
+import { addFuel, cannotConfirmAutomatically, carKey, createManualCar, findCar, isoDate, markServiceDone, serviceTemplates, setDedicatedAdapter, setService, updateCarFingerprint, useGarage } from "../../state/garage";
+import { lastFillPrice } from "../../state/fuelPrice";
 import { dismissIdPrompt, selectGarageCar, useSession } from "../../state/session";
 import { cancelText } from "./shared";
 
@@ -165,7 +166,7 @@ export function FuelDialog({ vin, odometer, onClose }: { vin: string; odometer: 
   const [date, setDate] = useState(isoDate());
   const [km, setKm] = useState(odometer > 0 ? Math.round(odometer) : 0);
   const [litres, setLitres] = useState(0);
-  const [price, setPrice] = useState(usualPrice);
+  const [price, setPrice] = useState(() => lastFillPrice(findCar(vin)) ?? usualPrice());
   const [full, setFull] = useState(true);
   const accept = () => {
     if (litres > 0) {

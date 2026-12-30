@@ -61,9 +61,9 @@ larger change saves you work.
 
 - **Rust**: the stable toolchain, at least the `rust-version` in the root `Cargo.toml` (1.94 at the moment),
   with `rustfmt` and `clippy` (`rustup component add rustfmt clippy`).
-- **Node**: Node 26 (the LTS line the CI uses) with npm.
+- **Node**: Node 26 (the LTS line the CI uses) with npm. The interface also builds and passes its tests with Node 24.
 - **Python 3** (the CI uses 3.12) for the generators and checks in `tools/`. Only the standard library is
-  needed for the checks. The examples below say `python`; on Windows use `py -I`.
+  needed for the checks. The examples below say `python`; on Windows use `py -I`, on Linux and macOS often `python3`.
 - **Linux**: the system packages of the interface and the adapter links (Debian and Ubuntu names):
 
   ```bash
@@ -106,7 +106,7 @@ The command-line tool on the same core: `cargo run -p caruspex-cli -- read --dem
 |---|---|
 | `npm --prefix app run dev:app` | The app with live reload: the Tauri window loads the Vite dev server (`localhost:5287`) instead of the built-in interface. Pick the demo car on the Connect page. |
 | `npm --prefix app run dev` | The interface alone in a normal browser, with a simulated backend (`app/src/api/mock/`) instead of Rust. Open `http://localhost:5287/?demo`. |
-| `npm --prefix app run build:demo` | The same as a release build in `app/dist-demo/` (`npx --prefix app vite preview --outDir dist-demo`). `npm --prefix app run build` leaves the simulated backend out, so its `app/dist/` only works inside the app. |
+| `npm --prefix app run build:demo` | The same as a release build in `app/dist-demo/` (`npm --prefix app run preview -- --outDir dist-demo`). `npm --prefix app run build` leaves the simulated backend out, so its `app/dist/` only works inside the app. |
 | `cargo run -p caruspex-app -- --demo` | The app as users get it, connected to the built-in demo car. |
 | `python tools/mock_elm327.py --can` | A simulated ELM327 on `127.0.0.1:35000` (without `--can`: an Audi A2 engine on the K-line). Connect with `--tcp 127.0.0.1:35000`. |
 
@@ -150,7 +150,8 @@ These help most while developing:
 | `--tcp`, `--port`, `--bluetooth`, `--enet`, `--can` | Connect to a real adapter at start, see `caruspex --help`. |
 
 Environment variables for tests: `CARUSPEX_DEMO_UNPLUG=<seconds>` pulls the demo car's cable after that time, to
-see what a lost connection looks like. `CARUSPEX_GARAGE=<file.json>` uses a throwaway garage instead of yours (the
+see what a lost connection looks like. `CARUSPEX_PROFILE_DIR=<folder>` keeps settings,
+garage and crash reports of a test run apart from your own. `CARUSPEX_GARAGE=<file.json>` uses a throwaway garage instead of yours (the
 screenshot and smoke test scripts do that), `CARUSPEX_CRASH_DIR` moves the crash reports.
 
 Example: `cargo run -p caruspex-app -- --demo --mode pro --language en --page faults --shot faults.png --size 1440x920`.
@@ -182,7 +183,12 @@ python tools/gen_wmi.py
 python tools/gen_obdb.py --fixtures
 python tools/gen_dimensions.py
 python tools/gen_dimensions.py --fixtures
+python tools/gen_shapes.py --selftest
 python tools/gen_shapes.py
+python tools/gen_rdw.py --selftest
+python tools/coverage.py --selftest
+python tools/gen_recalls.py --selftest
+python tools/gen_defects.py --selftest
 python app/scripts/extract-catalog.py
 git status    # nothing may have changed under crates/*/src/generated, the test fixtures or app/src/api/mock/data
 

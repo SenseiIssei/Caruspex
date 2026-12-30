@@ -34,7 +34,7 @@ history and in the v0.8.0 release.
 
 - Errors are `Result<T, String>`; the text is the user-facing message.
 - Texts: `caruspex_i18n::l("de", "en")` or `Text::new("de", "en")`. The other
-  16 languages are looked up by the English text, so a changed English text
+  17 languages are looked up by the English text, so a changed English text
   loses its translations until `tools/i18n_rust.py` lists it again and it is
   translated (see `translations/TRANSLATING.md`).
 - Bytes on the wire are `Vec<u8>` / `&[u8]`.
