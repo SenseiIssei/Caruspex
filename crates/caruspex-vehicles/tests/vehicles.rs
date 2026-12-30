@@ -606,11 +606,8 @@ fn a_hit_says_which_other_name_the_search_asked_for() {
         ("ford transit custom", ""),
         ("golf 4", ""),
     ] {
-        let hit = search(query, 1)[0];
+        let hit = search_catalog(query, 1)[0];
         assert_eq!(asked_name(hit, query), want, "{query}: {}", hit.model);
-    }
-    for hit in search("tourneo", 20) {
-        eprintln!("{} | {}", display_name(hit), asked_name(hit, "tourneo"));
     }
 }
 
@@ -630,10 +627,7 @@ fn common_cars_are_found_under_their_usual_names() {
         ),
         ("ford tourneo 2008", "Ford Transit Mk7 (2006 to 2014)"),
         ("ford tourneo 1997", "Ford Transit Mk3 (1986 to 2000)"),
-        (
-            "police interceptor sedan",
-            "Ford Taurus VI (2010 to 2019)",
-        ),
+        ("police interceptor sedan", "Ford Taurus VI (2010 to 2019)"),
         (
             "police interceptor utility 2022",
             "Ford Explorer VI (since 2020)",

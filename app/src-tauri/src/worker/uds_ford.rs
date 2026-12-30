@@ -18,7 +18,7 @@ use caruspex_protocols::scan_ecus;
 use serde_json::json;
 
 use super::Worker;
-use super::uds::{unit_ids, unit_vin, uds_row};
+use super::uds::{uds_row, unit_ids, unit_vin};
 use crate::texts::{args, w};
 
 /// What the pass over the second pair found.
@@ -53,7 +53,8 @@ impl Worker {
         if all {
             let mut sweep = generic_ecu_sweep();
             sweep.retain(|d| {
-                !(0x7E0..=0x7E7).contains(&d.request) && !list.iter().any(|k| k.request == d.request)
+                !(0x7E0..=0x7E7).contains(&d.request)
+                    && !list.iter().any(|k| k.request == d.request)
             });
             name_swept_units(&mut sweep, "FORD");
             list.append(&mut sweep);

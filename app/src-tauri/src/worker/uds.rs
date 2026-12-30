@@ -6,8 +6,8 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
-    name_swept_units, units_of_model, wide_ecu_sweep, wide_unit,
+    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, name_swept_units, units_of_model,
+    wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -688,7 +688,10 @@ impl Worker {
         let mut def = ecu_from_ids(request, response, extended29, name);
         ecu_addresses::mark_saab_fault_lists(std::slice::from_mut(&mut def), &self.car_vin);
         // A unit found on another bus of the socket is cleared there.
-        let bus = if self.other_bus_units.contains(&(request, response, extended29)) {
+        let bus = if self
+            .other_bus_units
+            .contains(&(request, response, extended29))
+        {
             self.uds_bus
         } else {
             StnBus::HighSpeed
