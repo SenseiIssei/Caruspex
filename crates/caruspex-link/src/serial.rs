@@ -556,6 +556,51 @@ fn hand_over_at_prompt(handle: usize) -> bool {
     unsafe { SetCommState(handle, &dcb) != 0 && SetCommMask(handle, EV_RXFLAG) != 0 }
 }
 
+/// `struct serial_struct` of linux/serial.h.
+#[cfg(target_os = "linux")]
+#[repr(C)]
+struct SerialStruct {
+    kind: libc::c_int,
+    line: libc::c_int,
+    port: libc::c_uint,
+    irq: libc::c_int,
+    flags: libc::c_int,
+    xmit_fifo_size: libc::c_int,
+    custom_divisor: libc::c_int,
+    baud_base: libc::c_int,
+    close_delay: libc::c_ushort,
+    io_type: libc::c_char,
+    reserved: [libc::c_char; 1],
+    hub6: libc::c_int,
+    closing_wait: libc::c_ushort,
+    closing_wait2: libc::c_ushort,
+    iomem_base: *mut libc::c_uchar,
+    iomem_reg_shift: libc::c_ushort,
+    port_high: libc::c_uint,
+    iomap_base: libc::c_ulong,
+}
+
+/// The same on Linux: `setserial low_latency` sets the latency timer of an
+/// FTDI chip to 1 ms, also for the single bytes of a KKL cable. No root is
+/// needed for this flag, and a driver without the timer ignores or refuses it.
+/// Not measured yet.
+#[cfg(target_os = "linux")]
+#[allow(unsafe_code)]
+fn low_latency(fd: std::os::fd::RawFd) -> bool {
+    const ASYNC_LOW_LATENCY: libc::c_int = 1 << 13;
+    // SAFETY: the struct is laid out like that of the kernel header, plain
+    // numbers and a pointer that may be null. The kernel fills it in and
+    // reads it back.
+    unsafe {
+        let mut line: SerialStruct = std::mem::zeroed();
+        if libc::ioctl(fd, libc::TIOCGSERIAL as _, &raw mut line) != 0 {
+            return false;
+        }
+        line.flags |= ASYNC_LOW_LATENCY;
+        libc::ioctl(fd, libc::TIOCSSERIAL as _, &raw const line) == 0
+    }
+}
+
 impl Serial {
     pub fn new() -> Self {
         Self::default()
@@ -590,7 +635,12 @@ impl Serial {
             let handle = port.as_raw_handle() as usize;
             (Box::new(port) as Box<dyn SerialPort>, handle)
         });
-        #[cfg(not(windows))]
+        #[cfg(target_os = "linux")]
+        let opened = builder.open_native().map(|port| {
+            let _ = low_latency(std::os::fd::AsRawFd::as_raw_fd(&port));
+            (Box::new(port) as Box<dyn SerialPort>, 0)
+        });
+        #[cfg(not(any(windows, target_os = "linux")))]
         let opened = builder.open().map(|port| (port, 0));
         let (mut port, _line_handle) = match opened {
             Ok(opened) => opened,

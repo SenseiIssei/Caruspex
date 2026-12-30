@@ -103,6 +103,7 @@ fn demo() -> UsedCarInput {
             fault("P0300", FaultKind::Pending, Level::Info),
         ],
         faults_read: true,
+        unit_faults: None,
         health: Some(HealthSummary {
             score: Some(58),
             grade: Some(TrafficLight::Yellow),
@@ -146,8 +147,8 @@ fn the_demo_car_needs_questions_but_nothing_is_hidden() {
     assert!(report.find("cleared_recently").is_none());
     // A petrol car: no battery section.
     assert!(report.items.iter().all(|i| i.section != Section::Battery));
-    // The papers were not entered: listed as not checked.
-    assert_eq!(report.not_checked.len(), 1);
+    // The papers were not entered, and the other units were not searched.
+    assert_eq!(report.not_checked.len(), 2);
     assert_eq!(report.not_checked[0].section, Section::Identity);
     // Three readings, engine first.
     assert_eq!(report.mileage.len(), 3);
@@ -304,6 +305,7 @@ fn mileage_per_year_and_missing_sources() {
 fn vin_against_the_papers() {
     let mut same = demo();
     same.papers_vin = "ycx de15c7 mc048217".into();
+    same.unit_faults = Some(Vec::new());
     let report = evaluate_used_car(&same);
     assert_eq!(
         report.find("vin_matches_papers").unwrap().level,

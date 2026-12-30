@@ -81,7 +81,12 @@ fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<UdsDtcRow> {
         }
         rows.push(UdsDtcRow {
             code,
-            failure_text: String::new(),
+            // How the part failed, as a number: there is no text for it.
+            failure_text: if fault.detail == 0 {
+                String::new()
+            } else {
+                fault.full_code()
+            },
             text,
             test_failed: !fault.sporadic,
             pending: false,
@@ -105,7 +110,11 @@ fn odometer(unit: &mut dyn VagDiagnosis) -> Option<f64> {
 fn identification(line: &str) -> (String, String, String) {
     let mut words = line.split_whitespace();
     let part = words.next().unwrap_or_default();
-    if part.len() < 9 || !part.bytes().all(|b| b.is_ascii_alphanumeric()) {
+    // Every part number has digits, "Climatronic" has none.
+    if part.len() < 9
+        || !part.bytes().all(|b| b.is_ascii_alphanumeric())
+        || !part.bytes().any(|b| b.is_ascii_digit())
+    {
         return (String::new(), String::new(), line.trim().to_string());
     }
     let mut rest: Vec<&str> = words.collect();
@@ -337,6 +346,7 @@ mod tests {
         Kwp1281Fault {
             code,
             status: 0,
+            detail: 7,
             text: text.to_string(),
             sporadic,
         }
@@ -352,6 +362,7 @@ mod tests {
         let codes: Vec<&str> = rows.iter().map(|r| r.code.as_str()).collect();
         assert_eq!(codes, ["P3101", "00532"]);
         assert_eq!(rows[0].text, "Text");
+        assert_eq!(rows[1].failure_text, "00532-007");
         assert!(rows[0].test_failed && !rows[1].test_failed);
         assert!(rows.iter().all(|r| r.confirmed));
     }

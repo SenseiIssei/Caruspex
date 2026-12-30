@@ -378,9 +378,10 @@ export default function EcuPage() {
                 const count = r.dtcs.length;
                 // A BMW keeps hundreds of old entries: only codes failing
                 // now, confirmed or pending count as faults.
-                const active = r.dtcs.filter(isActive).length;
+                // An older VW or Audi says itself which ones are there now.
+                const active = r.dtcs.filter(isOlderVag(r) ? (d) => d.testFailed : isActive).length;
                 const { tone, summary } = {
-                  active: { tone: "var(--bad)", summary: tr("%1 aktiv, %2 im Verlauf", active, count - active) },
+                  active: { tone: active > 0 ? "var(--bad)" : "var(--warn)", summary: active === 0 ? tr("nur Verlauf: %1", count) : tr("%1 aktiv, %2 im Verlauf", active, count - active) },
                   history: { tone: "var(--warn)", summary: tr("nur Verlauf: %1", count) },
                   clean: { tone: "var(--good)", summary: tr("in Ordnung") },
                   unread: { tone: "var(--text-muted)", summary: t("caruspex::DashboardPage", "Fehler nicht lesbar") },
