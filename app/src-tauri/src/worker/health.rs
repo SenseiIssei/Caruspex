@@ -201,6 +201,11 @@ impl Worker {
             18,
         );
         let monitors = self.with_obd(|o| o.read_monitor_results());
+        if self.link_over() {
+            // Nothing of what follows would get an answer either.
+            self.busy(false);
+            return;
+        }
         // An error is not "all tests passed".
         input.monitor_results_read = monitors.is_ok();
         let results = monitors.unwrap_or_default();
@@ -264,6 +269,9 @@ impl Worker {
             );
             if values.is_empty() {
                 // Nothing answers (adapter gone): do not spin.
+                if self.link_over() {
+                    break;
+                }
                 sleep_ms(100);
             }
             pace(round, health_check::SNAPSHOT_EVERY_MS);

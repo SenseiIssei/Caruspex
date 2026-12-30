@@ -521,6 +521,11 @@ impl Worker {
             42,
         );
         let monitors = self.with_obd(|o| o.read_monitor_results());
+        if self.link_over() {
+            // Nothing of what follows would get an answer either.
+            self.busy(false);
+            return;
+        }
         // An error is not "all tests passed".
         health.monitor_results_read = monitors.is_ok();
         health.monitor_results = monitors
@@ -568,6 +573,9 @@ impl Worker {
                 (48 + (47.0 * elapsed / seconds) as i32).min(95),
             );
             if values.is_empty() {
+                if self.link_over() {
+                    break;
+                }
                 sleep_ms(100);
             }
             pace(round, health_check::SNAPSHOT_EVERY_MS);

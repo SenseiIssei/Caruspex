@@ -501,12 +501,15 @@ impl Worker {
                 Some(&is_cancelled),
             );
             let Some(ecu) = result.first().filter(|e| e.present) else {
+                // Not even a prompt: the adapter is gone, not the unit. First of
+                // all, a silent adapter also counts as one that refuses the
+                // address.
+                if self.elm.silent() && self.link_over() {
+                    break;
+                }
                 if let Some(ecu) = result.first().filter(|e| e.refused_by_adapter) {
                     not_asked += 1;
                     refusal.clone_from(&ecu.note);
-                } else if self.elm.silent() && self.link_over() {
-                    // Not even a prompt: the adapter is gone, not the unit.
-                    break;
                 } else if once_more && (certain || soon) {
                     silent.push(index);
                 }
