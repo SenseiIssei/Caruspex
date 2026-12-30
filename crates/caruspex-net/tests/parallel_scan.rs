@@ -11,7 +11,7 @@ use std::time::Instant;
 
 use caruspex_data::ecu_addresses::EcuDefinition;
 use caruspex_link::timing::{now_ms, sleep_ms};
-use caruspex_link::{Elm327, IsoTpRequest, Transport};
+use caruspex_link::{Elm327, IsoTpBatch, IsoTpRequest, Transport};
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink};
 use caruspex_protocols::uds::{UdsEcu, find_present_ecus, scan_ecus};
 
@@ -36,6 +36,10 @@ struct Bus {
     queue: VecDeque<(u64, CanFrame)>,
     /// Consecutive frames held back until flow control, per answer id.
     held: Vec<(u32, Vec<CanFrame>)>,
+    /// The number of a consecutive frame that never arrives, and of one that
+    /// arrives twice.
+    lost: Option<u8>,
+    twice: Option<u8>,
 }
 
 /// The id a unit of this bus answers on: request + 8, except for the ones
@@ -61,6 +65,8 @@ impl Bus {
             ],
             queue: VecDeque::new(),
             held: Vec::new(),
+            lost: None,
+            twice: None,
         }
     }
 
@@ -124,6 +130,13 @@ impl Bus {
             if let Some(p) = self.held.iter().position(|(id, _)| *id == response) {
                 let (_, frames) = self.held.remove(p);
                 for (n, cf) in frames.into_iter().enumerate() {
+                    let number = Some(cf.data[0] & 0x0F);
+                    if number == self.lost {
+                        continue;
+                    }
+                    if number == self.twice {
+                        self.later(1 + n as u64, response, cf.data.clone());
+                    }
                     self.later(1 + n as u64, response, cf.data);
                 }
             }
@@ -261,6 +274,35 @@ fn many_sessions_at_once_answer_with_flow_control_and_pending() {
     assert_eq!(replies[24], vec![part]);
     // Two rounds of 200 ms at most, not 25 waits one after the other.
     assert!(took < 1000, "{took} ms");
+}
+
+#[test]
+fn a_lost_frame_does_not_make_a_unit_missing() {
+    // The gearbox only answers 22 F187, in a first and three consecutive
+    // frames. Whichever of them gets lost, somebody answered.
+    let part = b"\x62\xF1\x878E0907115AB  ZZZZZ";
+    for (lost, twice, arrives) in [
+        (Some(1), None, 6),
+        (Some(2), None, 13),
+        (None, Some(1), part.len()),
+    ] {
+        let bus = || {
+            let mut bus = Bus::new();
+            (bus.lost, bus.twice) = (lost, twice);
+            Box::new(CanElm::new(Box::new(bus), "bus", 500000))
+        };
+        let request = IsoTpRequest {
+            request: 0x7E1,
+            response: 0x7E9,
+            data: vec![0x22, 0xF1, 0x87],
+            ..IsoTpRequest::default()
+        };
+        let replies = bus().exchange_all(&[request], 200);
+        assert_eq!(replies[0], [&part[..arrives]], "{lost:?} {twice:?}");
+
+        let found = find_present_ecus(&mut connect(bus()), &units(), None);
+        assert_eq!(found, Some(vec![true; 4]), "{lost:?} {twice:?}");
+    }
 }
 
 #[test]
