@@ -364,6 +364,7 @@ impl Worker {
         self.voltage_timer.stop();
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);
+        self.switch_rate = None;
         if bus != StnBus::HighSpeed
             && let Err(error) = self.elm.switch_stn_bus(bus)
         {
@@ -373,6 +374,11 @@ impl Worker {
         }
         if bus == StnBus::MediumSpeed {
             self.scan_only_second_pair();
+            return;
+        }
+        // With an adapter whose switch the user turns.
+        if family == "FORD@SWITCH" {
+            self.scan_behind_switch();
             return;
         }
         self.uds_bus = bus;
@@ -670,6 +676,13 @@ impl Worker {
         } else {
             String::new()
         };
+        if !other_bus.is_empty() && self.may_have_switch() {
+            other_bus += " ";
+            other_bus += &w(
+                "Hat er einen Schalter HS/MS, stell ihn auf MS und wähle auf der Seite Alle Steuergeräte den Eintrag für den Schalter.",
+                "If it has a switch HS/MS, turn it to MS and choose the entry for the switch on the page All control units.",
+            );
+        }
         if ford && other_bus.is_empty() && !self.cancelled() && !self.elm.link_lost() {
             let list = self.second_pair_list(family.is_empty());
             match self.scan_second_pair(&list, turn) {
@@ -765,6 +778,9 @@ impl Worker {
     /// After work on the MS-CAN or SW-CAN of an OBDLink: back to the bus of
     /// the OBD services, so live values and fault codes work again.
     pub(super) fn back_to_high_speed(&mut self) {
+        if let Err(error) = self.elm.leave_slow_pair() {
+            self.log(error);
+        }
         if self.elm.stn_bus() == StnBus::HighSpeed {
             return;
         }
@@ -810,9 +826,14 @@ impl Worker {
         } else {
             StnBus::HighSpeed
         };
-        if bus != StnBus::HighSpeed
-            && let Err(error) = self.elm.switch_stn_bus(bus)
-        {
+        let there = if bus == StnBus::HighSpeed {
+            Ok(())
+        } else if self.switch_rate.is_some() {
+            self.switch_still_there()
+        } else {
+            self.elm.switch_stn_bus(bus)
+        };
+        if let Err(error) = there {
             self.emit(
                 "uds_clear_result",
                 json!({ "name": name, "ok": false, "message": error }),

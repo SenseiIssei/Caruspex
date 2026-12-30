@@ -155,7 +155,7 @@ pub fn stn_buses(stn_id: &str) -> Vec<StnBus> {
 /// wrong bit rate the chip marks what it hears with `<RX ERROR`; `<DATA ERROR`
 /// only says that a message is not in the format of diagnosis, which those
 /// that units send by themselves are not.
-fn is_message(line: &str) -> bool {
+pub(super) fn is_message(line: &str) -> bool {
     let line = line.split("<DATA ERROR").next().unwrap_or_default();
     let mut digits = line.bytes().filter(|b| !b.is_ascii_whitespace());
     digits.clone().count() >= 2 && digits.all(|b| b.is_ascii_hexdigit())

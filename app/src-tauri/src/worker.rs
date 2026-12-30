@@ -512,6 +512,9 @@ pub struct Worker {
     /// The bus of the last control unit scan, so clearing a unit found on
     /// the MS-CAN or SW-CAN of an OBDLink goes to the same bus.
     uds_bus: StnBus,
+    /// The bit rate at which `other_bus_units` answered to an adapter whose
+    /// switch HS/MS the user had turned (uds_ford.rs).
+    switch_rate: Option<u32>,
     /// The brand family of the connected car once its VIN was read, and what
     /// the last scan did not ask because it can set off that car's alarm.
     car_family: Option<String>,
@@ -781,6 +784,7 @@ impl Worker {
             live_run: 0,
             watch: watch::FaultWatch::default(),
             uds_bus: StnBus::HighSpeed,
+            switch_rate: None,
             car_family: None,
             built_by_another: false,
             car_vin: String::new(),

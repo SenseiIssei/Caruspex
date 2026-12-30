@@ -7,13 +7,17 @@
 //! scan goes on there with an OBDLink EX or MX+ and says with every other
 //! adapter what it could not ask.
 //!
+//! Some ELM327 adapters have a switch HS/MS that puts them on that pair by
+//! hand. Caruspex cannot turn it, so this is a choice of its own
+//! ("FORD@SWITCH") that first finds out where the switch stands.
+//!
 //! At which bit rate the pair runs is found by listening. Only a pair on which
 //! nobody speaks is tried at both, with a few units first.
 
 use caruspex_data::ecu_addresses::{
     EcuDefinition, FORD_SECOND_PAIR_FIRST, ford_ms_can_ecus, generic_ecu_sweep, name_swept_units,
 };
-use caruspex_link::{SECOND_PAIR_RATES, StnBus};
+use caruspex_link::{HandSwitch, SECOND_PAIR_RATES, StnBus};
 use caruspex_protocols::scan_ecus;
 use serde_json::json;
 
@@ -44,6 +48,12 @@ impl Worker {
     /// Whether this adapter gets to pins 3 and 11.
     pub(super) fn reaches_second_pair(&self) -> bool {
         self.elm.stn_extra_buses().contains(&StnBus::MediumSpeed)
+    }
+
+    /// Whether the adapter may have a switch HS/MS. Nothing tells whether it
+    /// does, only that it could.
+    pub(super) fn may_have_switch(&self) -> bool {
+        self.can_link.is_none() && self.elm.may_have_hand_switch()
     }
 
     /// The units to ask there: the known ones, or with `all` every usual
@@ -77,6 +87,20 @@ impl Worker {
         let mut out = SecondPair::default();
         self.uds_bus = StnBus::MediumSpeed;
         let heard = self.elm.find_second_pair_rate()?;
+        self.log_second_pair(heard);
+        let rates = heard.map_or(SECOND_PAIR_RATES.to_vec(), |rate| vec![rate]);
+        for rate in rates {
+            if heard.is_none() {
+                self.elm.use_second_pair_rate(rate)?;
+            }
+            if !self.ask_second_pair(list, asked, heard.is_some(), &mut out) || out.present > 0 {
+                break;
+            }
+        }
+        Ok(out)
+    }
+
+    fn log_second_pair(&self, heard: Option<u32>) {
         self.log(match heard {
             Some(rate) => args(
                 &w(
@@ -90,64 +114,140 @@ impl Worker {
                 "  Second CAN bus (pins 3 and 11): nothing is heard there.",
             ),
         });
-        let rates = heard.map_or(SECOND_PAIR_RATES.to_vec(), |rate| vec![rate]);
+    }
+
+    /// Asks `list` at the bit rate that is set. Where nobody was heard, the
+    /// rest is only asked when one of the likely units answers. False when the
+    /// scan is over.
+    fn ask_second_pair(
+        &mut self,
+        list: &[EcuDefinition],
+        asked: usize,
+        heard: bool,
+        out: &mut SecondPair,
+    ) -> bool {
         let cancel = self.cancel.clone();
         let is_cancelled = move || cancel.load(std::sync::atomic::Ordering::SeqCst);
-        for rate in rates {
-            if heard.is_none() {
-                self.elm.use_second_pair_rate(rate)?;
+        for (i, def) in list.iter().enumerate() {
+            let first = FORD_SECOND_PAIR_FIRST.contains(&def.request);
+            if !heard && !first && out.present == 0 {
+                break; // none of the likely ones is there
             }
-            for (i, def) in list.iter().enumerate() {
-                let first = FORD_SECOND_PAIR_FIRST.contains(&def.request);
-                if heard.is_none() && !first && out.present == 0 {
-                    break; // none of the likely ones is there
+            if self.cancelled() || self.elm.link_lost() {
+                return false;
+            }
+            // Where a unit has answered, nobody listens.
+            let answered = |&(_, id, wide): &(u32, u32, bool)| id == def.request && !wide;
+            if self.found_units.iter().any(answered) {
+                continue;
+            }
+            self.emit(
+                "uds_scan_progress",
+                json!({
+                    "name": def.name,
+                    "index": asked + i,
+                    "total": asked + list.len(),
+                    "request": def.request,
+                    "kind": def.kind as i32,
+                    "bus": StnBus::MediumSpeed.key(),
+                }),
+            );
+            let one = std::slice::from_ref(def);
+            let result = scan_ecus(&mut self.elm, one, None, Some(&is_cancelled));
+            let Some(ecu) = result.first().filter(|e| e.present) else {
+                if self.elm.silent() && self.link_over() {
+                    return false;
                 }
-                if self.cancelled() || self.elm.link_lost() {
-                    return Ok(out);
+                continue;
+            };
+            out.present += 1;
+            let ids = unit_ids(&ecu.definition);
+            self.found_units.push(ids);
+            self.other_bus_units.push(ids);
+            out.told.extend(unit_vin(ecu));
+            if ecu
+                .dtcs
+                .iter()
+                .any(|d| d.test_failed || d.confirmed || d.pending)
+            {
+                out.with_faults += 1;
+            }
+            self.unit_found(&uds_row(ecu, StnBus::MediumSpeed));
+        }
+        true
+    }
+
+    /// The scan with an adapter whose switch HS/MS the user has turned to MS,
+    /// the choice "FORD@SWITCH".
+    pub(super) fn scan_behind_switch(&mut self) {
+        self.found_units.clear();
+        self.other_bus_units.clear();
+        self.uds_bus = StnBus::MediumSpeed;
+        let list = self.second_pair_list(false);
+        self.emit(
+            "uds_scan_started",
+            json!({ "total": list.len(), "generic": false, "bus": StnBus::MediumSpeed.key(), "leftOut": [] }),
+        );
+        let mut found = SecondPair::default();
+        let mut note = String::new();
+        match self.elm.read_hand_switch() {
+            Ok(HandSwitch::SecondPair { rate, heard }) => {
+                self.log_second_pair(heard.then_some(rate));
+                self.switch_rate = Some(rate);
+                self.ask_second_pair(&list, 0, heard, &mut found);
+                if found.present == 0 {
+                    note = w(
+                        "Am zweiten CAN-Bus hat kein Steuergerät geantwortet. Steht der Schalter am Adapter auf MS und ist die Zündung an? Nicht jeder Ford hat dort Geräte. Danach den Schalter wieder auf HS stellen.",
+                        "No control unit answered on the second CAN bus. Is the switch of the adapter on MS and the ignition on? Not every Ford has units there. Turn the switch back to HS afterwards.",
+                    );
                 }
-                // Where a unit has answered, nobody listens.
-                let answered = |&(_, id, wide): &(u32, u32, bool)| id == def.request && !wide;
-                if self.found_units.iter().any(answered) {
-                    continue;
-                }
-                self.emit(
-                    "uds_scan_progress",
-                    json!({
-                        "name": def.name,
-                        "index": asked + i,
-                        "total": asked + list.len(),
-                        "request": def.request,
-                        "kind": def.kind as i32,
-                        "bus": StnBus::MediumSpeed.key(),
-                    }),
+            }
+            Ok(HandSwitch::FirstPair) => {
+                note = w(
+                    "Der Motor antwortet noch, der Schalter am Adapter steht also wohl auf HS. Bitte auf MS stellen und noch einmal suchen.",
+                    "The engine still answers, so the switch of the adapter seems to be on HS. Please turn it to MS and scan again.",
                 );
-                let one = std::slice::from_ref(def);
-                let result = scan_ecus(&mut self.elm, one, None, Some(&is_cancelled));
-                let Some(ecu) = result.first().filter(|e| e.present) else {
-                    if self.elm.silent() && self.link_over() {
-                        return Ok(out);
-                    }
-                    continue;
-                };
-                out.present += 1;
-                let ids = unit_ids(&ecu.definition);
-                self.found_units.push(ids);
-                self.other_bus_units.push(ids);
-                out.told.extend(unit_vin(ecu));
-                if ecu
-                    .dtcs
-                    .iter()
-                    .any(|d| d.test_failed || d.confirmed || d.pending)
-                {
-                    out.with_faults += 1;
-                }
-                self.unit_found(&uds_row(ecu, StnBus::MediumSpeed));
             }
-            if out.present > 0 {
-                break;
+            Err(error) => note = error,
+        }
+        let over = self.link_over();
+        let cancelled = over || self.cancelled();
+        if !over {
+            self.back_to_high_speed();
+            self.take_unit_vin(&found.told);
+        }
+        if cancelled {
+            note.clear();
+        }
+        self.emit(
+            "uds_scan_finished",
+            json!({
+                "present": found.present,
+                "withFaults": found.with_faults,
+                "cancelled": cancelled,
+                "note": note,
+                "otherBus": w(
+                    "Stell den Schalter am Adapter jetzt wieder auf HS, sonst antwortet der Motor nicht.",
+                    "Turn the switch of the adapter back to HS now, or the engine will not answer.",
+                ),
+            }),
+        );
+        self.busy(false);
+    }
+
+    /// Whether the switch still stands where the last scan found its units,
+    /// at the same bit rate. Leaves the adapter there.
+    pub(super) fn switch_still_there(&mut self) -> Result<(), String> {
+        match self.elm.read_hand_switch()? {
+            HandSwitch::SecondPair { rate, .. } if self.switch_rate == Some(rate) => Ok(()),
+            _ => {
+                self.back_to_high_speed();
+                Err(w(
+                    "Nicht gesendet: Dieses Steuergerät hängt am zweiten CAN-Bus. Bitte die Zündung einschalten, den Schalter am Adapter auf MS stellen und noch einmal löschen.",
+                    "Not sent: this control unit is on the second CAN bus. Please switch the ignition on, turn the switch of the adapter to MS and clear again.",
+                ))
             }
         }
-        Ok(out)
     }
 
     /// The scan of the second pair alone, the choice "FORD@MS".

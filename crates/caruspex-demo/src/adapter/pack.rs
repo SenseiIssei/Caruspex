@@ -143,7 +143,7 @@ impl Impl {
             i += 2;
         }
 
-        if self.bus == Bus::Medium && !self.second_pair_rate_fits() {
+        if !self.rate_fits() {
             return Response::new(&["CAN ERROR"], 60.0);
         }
         let protocols = self
@@ -159,7 +159,7 @@ impl Impl {
                     runtime.opened_protocol = Some(protocols[0]);
                 }
                 self.active = true;
-            } else if let Some(wanted) = Protocol::from_number(self.protocol)
+            } else if let Some(wanted) = Protocol::from_number(self.request_protocol())
                 && protocols.contains(&wanted)
             {
                 if let Some(runtime) = &mut self.pack {

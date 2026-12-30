@@ -13,9 +13,11 @@ use crate::guard::{
 use crate::timing::{now_ms, sleep_ms};
 use crate::transport::{IsoTpBatch, IsoTpRequest, LogFn, Transport};
 
+mod hand_switch;
 mod j1939;
 mod stn;
 mod write;
+pub use hand_switch::HandSwitch;
 pub use stn::{SECOND_PAIR_RATES, StnBus, split_batch_answer, stn_buses};
 
 /// Default wait of [`Elm327::send`] in milliseconds.
@@ -930,6 +932,8 @@ pub struct Elm327 {
     stn_bus: StnBus,
     /// The bit rate of this car on pins 3 and 11, 0 for that of the preset.
     second_pair_rate: u32,
+    /// At 125 kbit for the switch of the adapter (elm327/hand_switch.rs).
+    on_slow_pair: bool,
     hs_protocol_text: String,
     obd_on_uds: bool,
     listen_only: bool,
@@ -1069,6 +1073,7 @@ impl Elm327 {
             stn_batch: false,
             stn_bus: StnBus::HighSpeed,
             second_pair_rate: 0,
+            on_slow_pair: false,
             hs_protocol_text: String::new(),
             obd_on_uds: false,
             listen_only: false,
@@ -2522,6 +2527,7 @@ impl Elm327 {
         self.stn_batch = false;
         self.stn_bus = StnBus::HighSpeed;
         self.second_pair_rate = 0;
+        self.on_slow_pair = false;
         self.timing_level = 0;
         self.obd_on_uds = false;
         self.listen_only = false;
@@ -2821,6 +2827,7 @@ impl Elm327 {
         self.stn_batch = false;
         self.stn_bus = StnBus::HighSpeed;
         self.second_pair_rate = 0;
+        self.on_slow_pair = false;
         self.obd_on_uds = false;
         self.listen_only = false;
         self.without_obd = false;

@@ -479,7 +479,8 @@ export interface Events {
   update_progress: { received: number; total: number };
   // rawCan: the connection runs over a raw CAN interface (J2534, SLCAN,
   // SocketCAN), so the KKL pages can use VAG TP 2.0 on it.
-  // stnBuses: the extra CAN buses an OBDLink can switch to ("ms", "sw").
+  // stnBuses: the extra CAN buses an OBDLink can switch to ("ms", "sw"),
+  // "switch" for an adapter that may have a switch HS/MS for the user to turn.
   // route: the way the connection went, for the garage.
   // j1939: connected to a truck over SAE J1939 (faults come from DM1 and
   // DM2, values by listening).
@@ -614,7 +615,7 @@ export interface Events {
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
   // otherBus: what this adapter does not reach at this car (a Ford has units on
-  // pins 3 and 11), "" when there is nothing to say.
+  // pins 3 and 11) or what to do afterwards, "" when there is nothing to say.
   // left: "uds" when the engine answered over TP 2.0 only and the UDS
   // addresses were left out, "known" when only the units of earlier searches
   // were asked. A full search leaves nothing out.

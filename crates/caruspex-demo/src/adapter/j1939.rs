@@ -121,14 +121,40 @@ impl Impl {
         None
     }
 
-    /// Whether the adapter runs at the bit rate of the bus on pins 3 and 11.
-    pub(super) fn second_pair_rate_fits(&self) -> bool {
-        let car = self.options.second_pair_kbit.unwrap_or(125);
+    /// Protocol B with 11 bit ids and the format of ISO 15765-4 (`ATPB 81`).
+    fn user_iso_protocol(&self) -> bool {
+        self.protocol == 11 && self.pb.0 & 0x87 == 0x81
+    }
+
+    /// The number of the CAN protocol a request goes out in: protocol B works
+    /// like 6 then, at a bit rate of its own.
+    pub(super) fn request_protocol(&self) -> i32 {
+        if self.user_iso_protocol() {
+            6
+        } else {
+            self.protocol
+        }
+    }
+
+    /// Whether the adapter runs at the bit rate of the bus it is on.
+    pub(super) fn rate_fits(&self) -> bool {
+        let second = self.options.second_pair_kbit.unwrap_or(125);
+        if self.options.hand_switch.is_some() {
+            let car = if self.bus == Bus::Medium { second } else { 500 };
+            let adapter = match self.pb.1 {
+                divisor if self.user_iso_protocol() && divisor > 0 => 500 / divisor as u32,
+                _ => 500,
+            };
+            return adapter == car;
+        }
+        if self.bus != Bus::Medium {
+            return true;
+        }
         let adapter = match self.stn_rate {
             0 => 125,
             rate => rate / 1000,
         };
-        adapter == car
+        adapter == second
     }
 
     /// STPBR: the bit rate of the current protocol, on STN chips.
