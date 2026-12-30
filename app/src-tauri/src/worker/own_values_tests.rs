@@ -6,7 +6,7 @@ use std::sync::atomic::AtomicBool;
 use caruspex_demo::{DemoOptions, DemoTransport};
 use caruspex_record::{CustomPid, USER_KEY_BASE};
 
-use super::own_values::{OwnValues, StandIn};
+use super::own_values::{OwnValues, StandIn, WorkerChainStage};
 use super::tests::Collect;
 use super::*;
 
@@ -164,7 +164,7 @@ fn an_own_value_stands_in_for_a_missing_standard_pid() {
 }
 
 #[test]
-fn always_falls_back_to_the_car_and_converts_the_unit() {
+fn enabled_override_does_not_fall_back_to_car_and_converts_the_unit() {
     let (mut worker, sink) = worker();
     let mut warm = stand_in(0x0F, OIL, true);
     warm.factor = 0.0;
@@ -176,8 +176,112 @@ fn always_falls_back_to_the_car_and_converts_the_unit() {
     worker.handle(Job::StartLive(vec![0x0C, 0x0F]));
     let seen = rows(&mut worker, &sink, 1);
     assert_eq!(of(&seen, 0x0F).unwrap().1, 21.5);
-    // The value did not answer, the car has the PID.
-    assert!(of(&seen, 0x0C).unwrap().1 > 100.0, "{seen:?}");
+    // An enabled override that produces no value must NOT silently fall back
+    // to the car's native PID.
+    assert!(of(&seen, 0x0C).is_none(), "{seen:?}");
+}
+
+#[test]
+fn ordered_chain_evaluates_reorders_bypasses_and_feeds_formulas() {
+    let (mut worker, sink) = worker();
+    worker.supported.remove(&0x2F);
+    let mut chains = std::collections::BTreeMap::new();
+    chains.insert(
+        "pid:012F".to_string(),
+        vec![
+            WorkerChainStage {
+                id: "src".into(),
+                owner: "fuel_detect".into(),
+                key: OIL,
+                factor: 1.0,
+                offset: 0.0,
+                enabled: true,
+                ..WorkerChainStage::default()
+            },
+            WorkerChainStage {
+                id: "add10".into(),
+                owner: "user".into(),
+                formula: "INPUT() + 10".into(),
+                enabled: true,
+                ..WorkerChainStage::default()
+            },
+            WorkerChainStage {
+                id: "double".into(),
+                owner: "user".into(),
+                formula: "INPUT() * 2".into(),
+                enabled: true,
+                ..WorkerChainStage::default()
+            },
+        ],
+    );
+    worker.handle(Job::SetOwnValues(OwnValues {
+        chains: chains.clone(),
+        ..OwnValues::default()
+    }));
+    worker.handle(Job::StartLive(vec![0x2F]));
+    let seen = rows(&mut worker, &sink, 1);
+    let first_val = of(&seen, 0x2F).expect("chain delivered [012F]").1;
+
+    // Reorder: double BEFORE add10 changes (x + 10) * 2 to (x * 2) + 10 (diff = 10).
+    let stages = chains.get_mut("pid:012F").unwrap();
+    stages.swap(1, 2);
+    worker.handle(Job::SetOwnValues(OwnValues {
+        chains: chains.clone(),
+        ..OwnValues::default()
+    }));
+    let seen2 = rows(&mut worker, &sink, 1);
+    let swapped_val = of(&seen2, 0x2F)
+        .expect("reordered chain delivered [012F]")
+        .1;
+    assert!(
+        ((first_val - swapped_val) - 10.0).abs() < 1e-6,
+        "first={first_val} swapped={swapped_val}"
+    );
+
+    // Disabling the middle stage (double) bypasses it, leaving x + 10.
+    chains.get_mut("pid:012F").unwrap()[1].enabled = false;
+    worker.handle(Job::SetOwnValues(OwnValues {
+        chains,
+        ..OwnValues::default()
+    }));
+    let seen3 = rows(&mut worker, &sink, 1);
+    let bypassed_val = of(&seen3, 0x2F).expect("bypassed chain delivered [012F]").1;
+    assert!(
+        ((bypassed_val * 2.0) - first_val).abs() < 1e-6,
+        "bypassed={bypassed_val} first={first_val}"
+    );
+}
+
+#[test]
+fn chain_cycle_emits_warning_and_blocks_target() {
+    let (mut worker, sink) = worker();
+    let mut chains = std::collections::BTreeMap::new();
+    chains.insert(
+        "pid:012F".to_string(),
+        vec![WorkerChainStage {
+            id: "a".into(),
+            formula: "val{FuelRemaining}".into(),
+            enabled: true,
+            ..WorkerChainStage::default()
+        }],
+    );
+    chains.insert(
+        "val:FuelRemaining".to_string(),
+        vec![WorkerChainStage {
+            id: "b".into(),
+            formula: "[012F]".into(),
+            enabled: true,
+            ..WorkerChainStage::default()
+        }],
+    );
+    worker.handle(Job::SetOwnValues(OwnValues {
+        chains,
+        ..OwnValues::default()
+    }));
+    let events = sink.take();
+    let warnings = Collect::named(&events, "chain_warning");
+    assert_eq!(warnings.len(), 1, "{events:?}");
+    assert_eq!(warnings[0]["kind"], "cycle");
 }
 
 const STATUS: i32 = USER_KEY_BASE + 4;

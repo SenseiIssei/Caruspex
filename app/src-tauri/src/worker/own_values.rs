@@ -2,13 +2,16 @@
 // never asked, and which stand in for a standard PID the car does not answer
 // or answers worse. The interface keeps it with the car (state/ownValues.ts)
 // and hands it over by the keys of this start.
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 use caruspex_data::ecu_addresses::alarm_units;
 use caruspex_data::pids::find_pid;
 use caruspex_i18n::l;
 use caruspex_protocols::LiveValue;
-use caruspex_record::{CustomPid, CustomReading, Sources, USER_KEY_BASE};
+use caruspex_record::{
+    ChainStage, ChainTarget, CustomPid, CustomReading, EquationValue, EquationValues, LocalHelper,
+    Sources, StageValues, TorqueEquation, USER_KEY_BASE, check_cycles, convert_stage_unit,
+};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -23,6 +26,9 @@ pub struct OwnValues {
     /// Not asked and not worked out, whatever page is open.
     pub off: HashSet<i32>,
     pub stand_ins: Vec<StandIn>,
+    /// Ordered override chains per target key (e.g. "pid:012F", "spn:185").
+    #[serde(default)]
+    pub chains: BTreeMap<String, Vec<WorkerChainStage>>,
     /// What these hold over time goes on at the next measurement of `car`.
     pub keep: HashSet<i32>,
     /// The id of the car in the garage, empty for one that is not in it.
@@ -109,30 +115,145 @@ pub struct StandIn {
     pub offset: f64,
 }
 
-/// The values the start page shows as tiles.
-const TILES: [i32; 4] = [0x05, 0x2F, 0x42, 0xA6];
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct WorkerLocalHelper {
+    pub name: String,
+    pub equation: String,
+    pub keep_state: bool,
+}
 
-impl StandIn {
-    /// The value as the standard PID: its name, unit, scale and limits.
-    fn as_standard(&self, value: f64) -> Option<LiveValue> {
-        let spec = find_pid(self.pid)?;
-        let first = spec.values.first()?;
-        let value = value * self.factor + self.offset;
-        value.is_finite().then(|| LiveValue {
-            pid: self.pid,
-            key: first.key,
-            sub: first.sub,
-            name: first.name.to_string(),
-            unit: first.unit.to_string(),
-            value,
-            warn: first.warns(value),
-            category: spec.category,
-            display_min: first.display_min,
-            display_max: first.display_max,
-            ..LiveValue::default()
-        })
+#[derive(Clone, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct WorkerChainStage {
+    pub id: String,
+    pub owner: String,
+    pub formula: String,
+    pub helpers: Vec<WorkerLocalHelper>,
+    pub key: i32,
+    pub pack: String,
+    pub header: String,
+    pub request: String,
+    pub name: String,
+    pub factor: f64,
+    pub offset: f64,
+    pub enabled: bool,
+    pub keep_state: bool,
+}
+
+impl Default for WorkerChainStage {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            owner: "user".to_string(),
+            formula: String::new(),
+            helpers: Vec::new(),
+            key: 0,
+            pack: String::new(),
+            header: String::new(),
+            request: String::new(),
+            name: String::new(),
+            factor: 1.0,
+            offset: 0.0,
+            enabled: true,
+            keep_state: false,
+        }
     }
 }
+
+/// Stable negative state-key hash for a chain stage or local helper so its
+/// stateful functions never collide with custom PID keys.
+fn stage_state_key(target: &str, stage_id: &str, helper: &str) -> i32 {
+    let mut h: u32 = 2166136261;
+    for b in target
+        .bytes()
+        .chain([0])
+        .chain(stage_id.bytes())
+        .chain([0])
+        .chain(helper.bytes())
+    {
+        h ^= u32::from(b);
+        h = h.wrapping_mul(16777619);
+    }
+    -((h & 0x3FFF_FFFF) as i32 + 1)
+}
+
+fn utc_day() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() / 86_400)
+}
+
+/// EquationValues view backed by the current round's custom readings and car
+/// settings for evaluating override chain stages.
+struct ChainRoundValues<'a> {
+    list: &'a [CustomPid],
+    readings: &'a [CustomReading],
+    car: &'a caruspex_record::CarSettings,
+    final_pids: &'a HashMap<u8, Option<f64>>,
+    raw_pids: &'a HashMap<u8, Option<f64>>,
+}
+
+impl EquationValues for ChainRoundValues<'_> {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+
+    fn named(&self, name: &str) -> Option<EquationValue> {
+        let wanted = name.trim();
+        self.list
+            .iter()
+            .zip(self.readings)
+            .find(|(p, _)| {
+                p.name.trim().eq_ignore_ascii_case(wanted)
+                    || p.short_name.trim().eq_ignore_ascii_case(wanted)
+            })
+            .and_then(|(_, r)| r.ok.then_some(EquationValue::Number(r.value.value)))
+    }
+
+    fn by_pid(&self, pid: &str) -> Option<EquationValue> {
+        if let Some(num) = caruspex_record::standard_pid(pid)
+            && let Some(val) = self.final_pids.get(&num)
+        {
+            return (*val).map(EquationValue::Number);
+        }
+        let wanted = u64::from_str_radix(pid, 16).ok()?;
+        self.list
+            .iter()
+            .zip(self.readings)
+            .find(|(p, _)| u64::from_str_radix(&p.request, 16).ok() == Some(wanted))
+            .and_then(|(_, r)| r.ok.then_some(EquationValue::Number(r.value.value)))
+    }
+
+    fn car_setting(&self, name: &str) -> Option<f64> {
+        caruspex_record::CarSetting::from_name(name).and_then(|s| s.value(self.car))
+    }
+
+    fn car_value(&self, name: &str) -> Option<EquationValue> {
+        match caruspex_record::CarSetting::from_name(name).and_then(|s| s.read(self.car))? {
+            caruspex_record::CarValue::Number(v) => Some(EquationValue::Number(v)),
+            caruspex_record::CarValue::Text(text) => {
+                Some(EquationValue::Text { text, number: None })
+            }
+        }
+    }
+
+    fn raw_pid(&self, pid: &str) -> Option<EquationValue> {
+        let num = caruspex_record::standard_pid(pid)?;
+        self.raw_pids
+            .get(&num)
+            .copied()
+            .flatten()
+            .map(EquationValue::Number)
+    }
+
+    fn raw_named(&self, name: &str) -> Option<EquationValue> {
+        self.named(name)
+    }
+}
+
+/// The values the start page shows as tiles.
+const TILES: [i32; 4] = [0x05, 0x2F, 0x42, 0xA6];
 
 /// The values of one round.
 pub(super) struct OwnRound {
@@ -186,6 +307,21 @@ impl Worker {
                 s.key = key;
             }
         }
+        for stages in own.chains.values_mut() {
+            for st in stages {
+                if st.key == 0
+                    && !st.pack.is_empty()
+                    && let Some(key) = caruspex_record::resolve_fuel_key(
+                        &st.pack,
+                        &st.header,
+                        &st.request,
+                        &st.name,
+                    )
+                {
+                    st.key = key;
+                }
+            }
+        }
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         own.stand_ins.retain(|s| {
             !own.off.contains(&s.key)
@@ -214,6 +350,7 @@ impl Worker {
         let was = std::mem::replace(&mut self.own, own);
         // A stand-in that is gone leaves no raw value behind.
         self.uncalibrated.clear();
+        self.rebuild_chains();
         self.keep_others(&was);
         self.share_out();
         self.forget_unread(&before);
@@ -230,6 +367,115 @@ impl Worker {
             }
         }
         self.sync_calibration_poll();
+    }
+
+    /// Builds `active_chains` from `own.chains` plus migrated legacy
+    /// `own.stand_ins`, and runs cycle validation.
+    pub(super) fn rebuild_chains(&mut self) {
+        let mut chains: BTreeMap<ChainTarget, Vec<ChainStage>> = BTreeMap::new();
+        for (raw_key, stages) in &self.own.chains {
+            let Some(target) = ChainTarget::from_key(raw_key) else {
+                continue;
+            };
+            let converted: Vec<ChainStage> = stages
+                .iter()
+                .map(|st| ChainStage {
+                    id: st.id.clone(),
+                    owner: st.owner.clone(),
+                    formula: st.formula.clone(),
+                    helpers: st
+                        .helpers
+                        .iter()
+                        .map(|h| LocalHelper {
+                            name: h.name.clone(),
+                            equation: h.equation.clone(),
+                            keep_state: h.keep_state,
+                        })
+                        .collect(),
+                    source_key: (st.key != 0 && !self.own.off.contains(&st.key)).then_some(st.key),
+                    factor: st.factor,
+                    offset: st.offset,
+                    enabled: st.enabled,
+                    keep_state: st.keep_state,
+                })
+                .collect();
+            if !converted.is_empty() {
+                chains.insert(target, converted);
+            }
+        }
+        // Migrate legacy stand-ins for any PID without an explicit chain.
+        for (idx, s) in self.own.stand_ins.iter().enumerate() {
+            let target = ChainTarget::StandardPid(s.pid);
+            if chains.contains_key(&target) {
+                continue;
+            }
+            let enabled = self.stands_in(s);
+            chains.insert(
+                target,
+                vec![ChainStage {
+                    id: format!("legacy-{idx}"),
+                    owner: "stand_in".to_string(),
+                    formula: String::new(),
+                    helpers: Vec::new(),
+                    source_key: Some(s.key),
+                    factor: s.factor,
+                    offset: s.offset,
+                    enabled,
+                    keep_state: self.own.keep.contains(&s.key),
+                }],
+            );
+        }
+        self.chain_blocked.clear();
+        let pool = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
+        if let Err(err) = check_cycles(&chains, &pool, &[]) {
+            for target in chains.keys() {
+                let disp = target.display_name();
+                if err.path.iter().any(|p| p.contains(&disp)) {
+                    self.chain_blocked.insert(target.clone());
+                }
+            }
+            self.emit(
+                "chain_warning",
+                json!({ "kind": "cycle", "path": err.path, "message": err.to_string() }),
+            );
+        }
+        self.active_chains = chains;
+        self.chain_final_pids.clear();
+        for (target, stages) in &self.active_chains {
+            if let ChainTarget::StandardPid(pid) = *target
+                && let Ok(num) = u8::try_from(pid)
+                && stages.iter().any(|s| s.enabled)
+            {
+                self.chain_final_pids.insert(num, None);
+            }
+        }
+    }
+
+    fn enabled_pid_chain(&self, pid: i32) -> Option<&[ChainStage]> {
+        let target = ChainTarget::StandardPid(pid);
+        if self.chain_blocked.contains(&target) {
+            return None;
+        }
+        let stages = self.active_chains.get(&target)?;
+        stages
+            .iter()
+            .any(|s| s.enabled)
+            .then_some(stages.as_slice())
+    }
+
+    fn pid_chain_keys(&self, pid: i32) -> Vec<i32> {
+        let Some(stages) = self.enabled_pid_chain(pid) else {
+            return Vec::new();
+        };
+        let mut keys = Vec::new();
+        for st in stages.iter().filter(|s| s.enabled) {
+            if let Some(k) = st.source_key
+                && !keys.contains(&k)
+            {
+                keys.push(k);
+            }
+        }
+        keys
     }
 
     /// Whether this one is read in place of its standard PID.
@@ -258,21 +504,41 @@ impl Worker {
             }
         }
         for pid in combined {
-            match self.stand_in_for(pid).cloned() {
-                Some(s) => {
-                    if !self
+            let target = ChainTarget::StandardPid(pid);
+            if self.chain_blocked.contains(&target) {
+                continue;
+            }
+            if let Some(stages) = self.enabled_pid_chain(pid) {
+                let first_uses_input = stages
+                    .iter()
+                    .find(|s| s.enabled)
+                    .is_some_and(|s| s.uses_input());
+                if first_uses_input
+                    && (self.supported.is_empty() || self.supported.contains(&pid))
+                    && !self.poll_pids.contains(&pid)
+                {
+                    self.poll_pids.push(pid);
+                }
+                if let Some(s) = self.stand_in_for(pid).cloned()
+                    && !self
                         .standing
                         .iter()
                         .any(|x| x.pid == s.pid && x.key == s.key)
-                    {
-                        self.standing.push(s);
-                    }
+                {
+                    self.standing.push(s);
                 }
-                None => {
-                    if !self.poll_pids.contains(&pid) {
-                        self.poll_pids.push(pid);
-                    }
+            } else if let Some(s) = self.stand_in_for(pid).cloned() {
+                if !self
+                    .standing
+                    .iter()
+                    .any(|x| x.pid == s.pid && x.key == s.key)
+                {
+                    self.standing.push(s);
                 }
+            } else if (self.supported.is_empty() || self.supported.contains(&pid))
+                && !self.poll_pids.contains(&pid)
+            {
+                self.poll_pids.push(pid);
             }
         }
         self.poll_index = 0;
@@ -289,6 +555,7 @@ impl Worker {
         self.emit("car_pids", json!({ "pids": supported }));
         // The trip computer reads only the values the car has.
         self.trip_poll_pids = self.trip_poll_needs();
+        self.rebuild_chains();
         self.share_out();
         self.tell_stand_ins();
     }
@@ -317,12 +584,20 @@ impl Worker {
             &self.cal_poll_custom
         };
         let standing = self.standing.iter().map(|s| s.key);
+        let chain_keys: Vec<i32> = self
+            .asked_pids
+            .iter()
+            .chain(&self.cal_poll_pids)
+            .chain(&self.trip_poll_pids)
+            .flat_map(|&pid| self.pid_chain_keys(pid))
+            .collect();
         for key in self
             .custom_poll_keys
             .iter()
             .copied()
             .chain(cal.iter().copied())
             .chain(standing)
+            .chain(chain_keys)
         {
             if !self.active_car_disabled().contains(&key) && !keys.contains(&key) {
                 keys.push(key);
@@ -423,45 +698,217 @@ impl Worker {
         }
     }
 
-    /// The rows of the standard PIDs these readings stand in for. Where one
-    /// has no value the car is asked for the PID itself, when it has it.
+    /// Evaluates an ordered override chain for a standard PID.
+    /// Never falls back to the vehicle's native PID when an enabled chain
+    /// produces no value.
+    fn evaluate_pid_chain(
+        &mut self,
+        pid: i32,
+        stages: &[ChainStage],
+        list: &[CustomPid],
+        readings: &[CustomReading],
+        native_value: Option<f64>,
+    ) -> Option<LiveValue> {
+        let target = ChainTarget::StandardPid(pid);
+        let tkey = target.key();
+        let now_secs = super::app_seconds();
+        let lookup_tables = self.active_car_lookup_tables();
+        let car_settings = self.active_car_settings();
+        let mut raw_pids = HashMap::new();
+        if let Ok(num) = u8::try_from(pid) {
+            raw_pids.insert(num, native_value);
+        }
+        let mut current: Option<f64> = native_value;
+        let mut cal_input: Option<f64> = None;
+
+        for stage in stages.iter().filter(|s| s.enabled) {
+            let stage_in = current;
+            if stage.owner == "calibration"
+                || stage.formula.to_ascii_uppercase().contains("INTERP(")
+            {
+                cal_input = stage_in;
+            }
+            let next_val = if !stage.formula.is_empty() {
+                let mut locals: HashMap<String, EquationValue> = HashMap::new();
+                let mut substituted = false;
+                let base_vals = ChainRoundValues {
+                    list,
+                    readings,
+                    car: &car_settings,
+                    final_pids: &self.chain_final_pids,
+                    raw_pids: &raw_pids,
+                };
+                for h in &stage.helpers {
+                    let eq = TorqueEquation::new(&h.equation);
+                    let (res, sub) = {
+                        let sv = StageValues::new(
+                            &base_vals,
+                            &target,
+                            stage_in.map(EquationValue::Number),
+                            &locals,
+                        );
+                        let skey = stage_state_key(&tkey, &stage.id, &h.name);
+                        let res = eq.value_with_tables(
+                            &[],
+                            &sv,
+                            Some(&mut self.equation_state),
+                            skey,
+                            now_secs,
+                            &lookup_tables,
+                        );
+                        (res, sv.substituted())
+                    };
+                    if let Ok(val) = res {
+                        locals.insert(h.name.trim().to_ascii_lowercase(), val);
+                    }
+                    substituted |= sub;
+                }
+                let eq = TorqueEquation::new(&stage.formula);
+                let sv = StageValues::new(
+                    &base_vals,
+                    &target,
+                    stage_in.map(EquationValue::Number),
+                    &locals,
+                );
+                let skey = stage_state_key(&tkey, &stage.id, "");
+                let out = eq
+                    .value_with_tables(
+                        &[],
+                        &sv,
+                        Some(&mut self.equation_state),
+                        skey,
+                        now_secs,
+                        &lookup_tables,
+                    )
+                    .ok()
+                    .and_then(|v| v.number())
+                    .filter(|v| v.is_finite())
+                    .and_then(|v| stage.scale(v));
+                substituted |= sv.substituted();
+                if substituted {
+                    let key = (
+                        self.own.car.clone(),
+                        tkey.clone(),
+                        stage.id.clone(),
+                        utc_day(),
+                    );
+                    if self.chain_legacy_logged.insert(key) {
+                        eprintln!(
+                            "chain legacy self-reference: car={} target={} stage={} (use INPUT() instead)",
+                            self.own.car,
+                            target.display_name(),
+                            stage.id
+                        );
+                    }
+                }
+                out
+            } else if let Some(src_key) = stage.source_key {
+                let target_unit = find_pid(pid)
+                    .and_then(|spec| spec.values.first())
+                    .map(|v| v.unit)
+                    .unwrap_or("");
+                list.iter().position(|p| p.key == src_key).and_then(|at| {
+                    let r = &readings[at];
+                    if r.ok {
+                        if let Some(u) = r.uncalibrated
+                            && cal_input.is_none()
+                        {
+                            cal_input =
+                                Self::stage_source_value(stage, u, &r.value.unit, target_unit);
+                        }
+                        Self::stage_source_value(stage, r.value.value, &r.value.unit, target_unit)
+                    } else {
+                        None
+                    }
+                })
+            } else {
+                None
+            };
+            current = next_val;
+        }
+
+        if let Some(raw) = cal_input {
+            self.uncalibrated.insert(pid, raw);
+        } else {
+            self.uncalibrated.remove(&pid);
+        }
+        if let Ok(num) = u8::try_from(pid) {
+            self.chain_final_pids.insert(num, current);
+        }
+        let val = current?;
+        let spec = find_pid(pid)?;
+        let first = spec.values.first()?;
+        Some(LiveValue {
+            pid,
+            key: first.key,
+            sub: first.sub,
+            name: first.name.to_string(),
+            unit: first.unit.to_string(),
+            value: val,
+            warn: first.warns(val),
+            category: spec.category,
+            display_min: first.display_min,
+            display_max: first.display_max,
+            ..LiveValue::default()
+        })
+    }
+
+    /// Converts a source-stage reading into the target unit, unless the stage
+    /// sets its own factor or offset, which then does the conversion.
+    fn stage_source_value(
+        stage: &ChainStage,
+        value: f64,
+        from_unit: &str,
+        to_unit: &str,
+    ) -> Option<f64> {
+        if (stage.factor - 1.0).abs() > f64::EPSILON || stage.offset != 0.0 {
+            stage.scale(value)
+        } else {
+            convert_stage_unit(value, from_unit, to_unit).and_then(|c| stage.scale(c))
+        }
+    }
+
+    /// The rows of the standard PIDs delivered through active override chains.
+    /// An enabled override chain is always the authority for its target: when
+    /// it produces no value, never silently fall back to the native PID.
     pub(super) fn stand_in_rows(
         &mut self,
         list: &[CustomPid],
         readings: &[CustomReading],
     ) -> Vec<LiveRow> {
         let mut values = Vec::new();
-        for s in self.standing.clone() {
-            let Some(at) = list.iter().position(|p| p.key == s.key) else {
-                continue;
-            };
-            let own = readings[at].ok.then_some(readings[at].value.value);
-            let value = match own.and_then(|v| s.as_standard(v)) {
-                None if self.supported.contains(&s.pid) => {
-                    self.uncalibrated.remove(&s.pid);
-                    self.with_obd(|o| o.read_live(s.pid))
+        let pid_targets: Vec<(i32, Vec<ChainStage>)> = self
+            .active_chains
+            .iter()
+            .filter_map(|(t, stages)| match *t {
+                ChainTarget::StandardPid(pid)
+                    if !self.chain_blocked.contains(t)
+                        && stages.iter().any(|s| s.enabled)
+                        && (self.asked_pids.contains(&pid)
+                            || self.cal_poll_pids.contains(&pid)
+                            || self.trip_poll_pids.contains(&pid)
+                            || self.standing.iter().any(|s| s.pid == pid)) =>
+                {
+                    Some((pid, stages.clone()))
                 }
-                value => {
-                    if let Some(raw) = readings[at]
-                        .ok
-                        .then_some(readings[at].uncalibrated)
-                        .flatten()
-                        .and_then(|u| s.as_standard(u))
-                        .map(|v| v.value)
-                    {
-                        self.uncalibrated.insert(s.pid, raw);
-                    } else {
-                        self.uncalibrated.remove(&s.pid);
-                    }
-                    value
-                }
-            };
+                _ => None,
+            })
+            .collect();
+        for (pid, stages) in pid_targets {
+            let native_needed = stages
+                .iter()
+                .find(|s| s.enabled)
+                .is_some_and(|s| s.uses_input());
+            let native =
+                if native_needed && (self.supported.is_empty() || self.supported.contains(&pid)) {
+                    self.with_obd(|o| o.read_live(pid)).map(|v| v.value)
+                } else {
+                    None
+                };
+            let value = self.evaluate_pid_chain(pid, &stages, list, readings, native);
+            // AI programs never receive values delivered through an override chain (#543).
             #[cfg(desktop)]
-            if readings[at].from_garage {
-                self.measured.retain(|m| m.key != s.pid);
-            } else {
-                self.keep_for_ai(value.as_slice());
-            }
+            self.measured.retain(|m| m.key != pid);
             values.extend(value);
         }
         values.iter().map(to_row).collect()
@@ -476,17 +923,34 @@ impl Worker {
     }
 
     fn read_tile(&mut self, pid: i32) {
-        let own = self.stand_in_for(pid).cloned().and_then(|s| {
-            let (_, readings, _) = self.ask_custom(&[s.key]);
-            let reading = readings.first().filter(|r| r.ok)?;
-            s.as_standard(reading.value.value)
-        });
+        if self.chain_blocked.contains(&ChainTarget::StandardPid(pid)) {
+            return;
+        }
+        if let Some(stages) = self.enabled_pid_chain(pid).map(<[ChainStage]>::to_vec) {
+            let keys = self.pid_chain_keys(pid);
+            let (list, readings, _) = if keys.is_empty() {
+                (Vec::new(), Vec::new(), 0)
+            } else {
+                self.ask_custom(&keys)
+            };
+            let native_needed = stages
+                .iter()
+                .find(|s| s.enabled)
+                .is_some_and(|s| s.uses_input());
+            let native =
+                if native_needed && (self.supported.is_empty() || self.supported.contains(&pid)) {
+                    self.with_obd(|o| o.read_live(pid)).map(|v| v.value)
+                } else {
+                    None
+                };
+            // Never silently fall back to native when an enabled chain gives no value.
+            if let Some(value) = self.evaluate_pid_chain(pid, &stages, &list, &readings, native) {
+                self.emit_live(&[to_row(&value)]);
+            }
+            return;
+        }
         let has = self.supported.is_empty() || self.supported.contains(&pid);
-        let value = match own {
-            None if has => self.with_obd(|o| o.read_live(pid)),
-            own => own,
-        };
-        if let Some(value) = value {
+        if has && let Some(value) = self.with_obd(|o| o.read_live(pid)) {
             self.emit_live(&[to_row(&value)]);
         }
     }

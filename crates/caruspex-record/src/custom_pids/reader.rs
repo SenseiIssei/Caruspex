@@ -1,7 +1,7 @@
 //! Reading custom values from the car: sessions, headers and the answers of
 //! service 21 and 22, and the values that are listened for.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Duration;
 
 use super::csv::parse_request_hex;
@@ -346,6 +346,17 @@ pub struct CustomPidReader<'a> {
     sources: Sources,
     /// The settings of the connected car, for `car{Name}`.
     car_settings: CarSettings,
+    /// Standard Mode 01 PIDs the connected car supports (empty when unknown).
+    supported_pids: BTreeSet<u8>,
+    /// Final outputs of active override chains for standard PIDs, keyed by PID.
+    /// Presence in this map means an enabled chain owns the PID, even if None.
+    chain_overrides: HashMap<u8, Option<f64>>,
+    /// Delivered J1939 SPN values (after any override chains).
+    spn_values: HashMap<u32, f64>,
+    /// Raw J1939 SPN values (before override chains), for RAW(spn{N}).
+    raw_spn_values: HashMap<u32, f64>,
+    /// Raw named values (before override chains), for RAW(val{Name}).
+    raw_named_values: HashMap<String, f64>,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
     /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
@@ -420,6 +431,11 @@ impl<'a> CustomPidReader<'a> {
             lookup_tables: LookupTables::new(),
             sources: Sources::default(),
             car_settings: CarSettings::default(),
+            supported_pids: BTreeSet::new(),
+            chain_overrides: HashMap::new(),
+            spn_values: HashMap::new(),
+            raw_spn_values: HashMap::new(),
+            raw_named_values: HashMap::new(),
             unit: None,
             direct: Vec::new(),
         }
@@ -446,6 +462,28 @@ impl<'a> CustomPidReader<'a> {
     /// reads and which the values of [`CarSetting`] show.
     pub fn set_car_settings(&mut self, settings: CarSettings) {
         self.car_settings = settings;
+    }
+
+    /// Standard Mode 01 PIDs supported by the connected car. When non-empty,
+    /// unsupported standard PIDs are never queried.
+    pub fn set_supported_pids(&mut self, supported: BTreeSet<u8>) {
+        self.supported_pids = supported;
+    }
+
+    /// Final chain outputs for overridden standard Mode 01 PIDs.
+    pub fn set_chain_overrides(&mut self, overrides: HashMap<u8, Option<f64>>) {
+        self.chain_overrides = overrides;
+    }
+
+    /// Current J1939 SPN values (final and raw) for `spn{N}` and `RAW(spn{N})`.
+    pub fn set_spn_values(&mut self, final_spns: HashMap<u32, f64>, raw_spns: HashMap<u32, f64>) {
+        self.spn_values = final_spns;
+        self.raw_spn_values = raw_spns;
+    }
+
+    /// Raw decoded named values for `RAW(val{Name})`.
+    pub fn set_raw_named_values(&mut self, raw_named: HashMap<String, f64>) {
+        self.raw_named_values = raw_named;
     }
 
     /// Tells the reader the brand family of the car, empty when it is not
@@ -1159,9 +1197,15 @@ struct RoundValues<'a> {
     round: Round<'a>,
     out: &'a [CustomReading],
     baro: Option<f64>,
-    /// Standard Mode 01 PIDs asked for [pid] references that no value of the
-    /// round has, by PID number, with the raw first data byte.
+    /// Final standard Mode 01 PID values (honoring active override chains).
     standard: &'a HashMap<u8, Option<f64>>,
+    /// Raw decoded standard Mode 01 PID values from the vehicle, for RAW(pid).
+    raw_standard: &'a HashMap<u8, Option<f64>>,
+    /// Final and raw J1939 SPN values.
+    spn_values: &'a HashMap<u32, f64>,
+    raw_spn_values: &'a HashMap<u32, f64>,
+    /// Raw named values before override stages.
+    raw_named_values: &'a HashMap<String, f64>,
     /// The settings of the connected car, for car{Name}.
     car: &'a CarSettings,
 }
@@ -1176,12 +1220,48 @@ impl EquationValues for RoundValues<'_> {
     }
 
     fn by_pid(&self, pid: &str) -> Option<EquationValue> {
+        if let Some(number) = standard_pid(pid)
+            && let Some(val) = self.standard.get(&number)
+        {
+            return (*val).map(EquationValue::Number);
+        }
         if let Some(i) = self.round.by_request(pid) {
             return value_of(i, self.out);
         }
         let number = standard_pid(pid)?;
         let value = self.standard.get(&number).copied().flatten();
         value.map(EquationValue::Number)
+    }
+
+    fn spn(&self, spn: u32) -> Option<EquationValue> {
+        self.spn_values
+            .get(&spn)
+            .copied()
+            .map(EquationValue::Number)
+    }
+
+    fn raw_pid(&self, pid: &str) -> Option<EquationValue> {
+        let number = standard_pid(pid)?;
+        self.raw_standard
+            .get(&number)
+            .copied()
+            .flatten()
+            .map(EquationValue::Number)
+    }
+
+    fn raw_spn(&self, spn: u32) -> Option<EquationValue> {
+        self.raw_spn_values
+            .get(&spn)
+            .copied()
+            .map(EquationValue::Number)
+    }
+
+    fn raw_named(&self, name: &str) -> Option<EquationValue> {
+        let key = name.trim().to_ascii_lowercase();
+        if let Some(&v) = self.raw_named_values.get(&key) {
+            return Some(EquationValue::Number(v));
+        }
+        self.round.by_name(name).and_then(|i| value_of(i, self.out))
     }
 
     fn knows(&self, reference: &str) -> bool {
@@ -1218,15 +1298,17 @@ impl CustomPidReader<'_> {
     fn barometric_psi(&mut self) -> f64 {
         if !self.baro_asked {
             self.baro_asked = true;
-            let baro = CustomPid {
-                request: "0133".to_string(),
-                ..CustomPid::default()
-            };
-            if let Ok(data) = self.ask(&baro)
-                && let Some(&kpa) = data.first()
-                && kpa > 0
-            {
-                self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
+            if self.supported_pids.is_empty() || self.supported_pids.contains(&0x33) {
+                let baro = CustomPid {
+                    request: "0133".to_string(),
+                    ..CustomPid::default()
+                };
+                if let Ok(data) = self.ask(&baro)
+                    && let Some(&kpa) = data.first()
+                    && kpa > 0
+                {
+                    self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
+                }
             }
         }
         self.baro_psi.unwrap_or(SEA_LEVEL_PSI)
@@ -1256,32 +1338,68 @@ impl CustomPidReader<'_> {
             None
         };
 
-        // Standard PIDs named by [pid] that no value of this round reads.
-        let mut standard: HashMap<u8, Option<f64>> = HashMap::new();
+        // Standard PIDs named by [pid] or RAW(pid): separate final vs raw
+        // caches per round, never querying unsupported PIDs or native PIDs
+        // already owned by an active override chain.
+        let mut standard: HashMap<u8, Option<f64>> = self.chain_overrides.clone();
+        let mut raw_standard: HashMap<u8, Option<f64>> = HashMap::new();
         for (i, l) in later.iter().enumerate() {
             if l.is_none() {
                 continue;
             }
-            for reference in references(&pids[i].equation).pids {
+            let eq = self.equation(&pids[i].equation);
+            for reference in eq.raw_pid_refs() {
                 let Some(number) = standard_pid(&reference) else {
                     continue;
                 };
-                if round.by_request(&reference).is_some() || standard.contains_key(&number) {
+                if raw_standard.contains_key(&number) {
                     continue;
                 }
-                let request = CustomPid {
-                    request: format!("01{number:02X}"),
-                    ..CustomPid::default()
+                let value =
+                    if !self.supported_pids.is_empty() && !self.supported_pids.contains(&number) {
+                        None
+                    } else {
+                        let request = CustomPid {
+                            request: format!("01{number:02X}"),
+                            ..CustomPid::default()
+                        };
+                        self.ask(&request).ok().and_then(|data| {
+                            let spec = caruspex_data::pids::find_pid(i32::from(number))?;
+                            let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
+                            caruspex_data::pids::decode_pid(spec, &data)
+                                .first()
+                                .map(|r| r.value)
+                        })
+                    };
+                raw_standard.insert(number, value);
+            }
+            for reference in eq.pid_refs() {
+                let Some(number) = standard_pid(&reference) else {
+                    continue;
                 };
-                // Decoded as the standard PID, so [0C] is the RPM and not
-                // the first byte.
-                let value = self.ask(&request).ok().and_then(|data| {
-                    let spec = caruspex_data::pids::find_pid(i32::from(number))?;
-                    let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
-                    caruspex_data::pids::decode_pid(spec, &data)
-                        .first()
-                        .map(|r| r.value)
-                });
+                if standard.contains_key(&number) || round.by_request(&reference).is_some() {
+                    continue;
+                }
+                let value = if let Some(&cached) = raw_standard.get(&number) {
+                    cached
+                } else if !self.supported_pids.is_empty() && !self.supported_pids.contains(&number)
+                {
+                    None
+                } else {
+                    let request = CustomPid {
+                        request: format!("01{number:02X}"),
+                        ..CustomPid::default()
+                    };
+                    let decoded = self.ask(&request).ok().and_then(|data| {
+                        let spec = caruspex_data::pids::find_pid(i32::from(number))?;
+                        let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
+                        caruspex_data::pids::decode_pid(spec, &data)
+                            .first()
+                            .map(|r| r.value)
+                    });
+                    raw_standard.insert(number, decoded);
+                    decoded
+                };
                 standard.insert(number, value);
             }
         }
@@ -1290,6 +1408,9 @@ impl CustomPidReader<'_> {
         // computed later in the list. Each pass computes at least one value,
         // otherwise the rest refer to each other or to missing values.
         let car_settings = self.car_settings.clone();
+        let spn_values = self.spn_values.clone();
+        let raw_spn_values = self.raw_spn_values.clone();
+        let raw_named_values = self.raw_named_values.clone();
         let mut progress = true;
         while progress {
             progress = false;
@@ -1309,6 +1430,10 @@ impl CustomPidReader<'_> {
                     out,
                     baro,
                     standard: &standard,
+                    raw_standard: &raw_standard,
+                    spn_values: &spn_values,
+                    raw_spn_values: &raw_spn_values,
+                    raw_named_values: &raw_named_values,
                     car: &car_settings,
                 };
                 // Decode into a value of its own: `values` reads `out`.

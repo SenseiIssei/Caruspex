@@ -620,11 +620,12 @@ fn one_value_the_car_never_supports_does_not_make_it_quiet() {
         seen.extend(sink.take());
         std::thread::sleep(Duration::from_millis(20));
     }
-    assert!(
-        logged(&seen, "> 0122   ->   NO DATA") > 0,
-        "{:?}",
-        log_texts(&seen)
-    );
+    // A value the car does not support is never asked (override chains
+    // resolve requests only to supported PIDs), so it cannot make the car
+    // look quiet.
+    let asked = requests(&seen);
+    assert!(!asked.is_empty(), "{:?}", log_texts(&seen));
+    assert!(!asked.iter().any(|r| r.contains("22")), "{asked:?}");
     assert_eq!(logged(&seen, CAR_QUIET), 0, "{:?}", log_texts(&seen));
     assert!(Collect::named(&seen, "live_values").len() > 3);
     assert!(handle.shutdown(Duration::from_secs(5)));

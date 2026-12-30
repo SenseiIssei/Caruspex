@@ -255,3 +255,30 @@ fn rewritten_smoothing_example_with_local_helpers_follows_fill() {
     }
     assert!((last_smooth - 80.0).abs() < 1e-6, "got {last_smooth}");
 }
+
+#[test]
+fn source_stage_unit_conversion_handles_volume_distance_temp_economy_and_rejects_mismatch() {
+    use caruspex_record::convert_stage_unit;
+
+    let litres = convert_stage_unit(10.0, "gal", "l").unwrap();
+    assert!((litres - 37.854_117_84).abs() < 1e-6);
+
+    let km = convert_stage_unit(100.0, "mi", "km").unwrap();
+    assert!((km - 160.9344).abs() < 1e-6);
+
+    let celsius = convert_stage_unit(212.0, "°F", "°C").unwrap();
+    assert!((celsius - 100.0).abs() < 1e-6);
+
+    let kml = convert_stage_unit(10.0, "l/100 km", "km/l").unwrap();
+    assert!((kml - 10.0).abs() < 1e-6);
+
+    let kml_mpg = convert_stage_unit(23.521_458, "mpg", "km/l").unwrap();
+    assert!((kml_mpg - 10.0).abs() < 1e-3);
+
+    // Same or empty unit passes through unchanged.
+    assert_eq!(convert_stage_unit(42.0, "", "l"), Some(42.0));
+    assert_eq!(convert_stage_unit(42.0, "km", "km"), Some(42.0));
+
+    // Incompatible units return None.
+    assert_eq!(convert_stage_unit(10.0, "°C", "km"), None);
+}

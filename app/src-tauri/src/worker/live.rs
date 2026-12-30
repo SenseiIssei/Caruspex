@@ -480,6 +480,12 @@ impl Worker {
             // between ticks.
             let lookup_tables = self.active_car_lookup_tables();
             let active_settings = self.active_car_settings();
+            let supported_u8: std::collections::BTreeSet<u8> = self
+                .supported
+                .iter()
+                .filter_map(|&p| u8::try_from(p).ok())
+                .collect();
+            let chain_overrides = self.chain_final_pids.clone();
             let sessions = &mut self.sessions;
             let equation_state = &mut self.equation_state;
             let mut reader = CustomPidReader::new(&mut self.elm);
@@ -487,6 +493,8 @@ impl Worker {
             reader.set_lookup_tables(lookup_tables);
             reader.set_sources(sources);
             reader.set_car_settings(active_settings);
+            reader.set_supported_pids(supported_u8);
+            reader.set_chain_overrides(chain_overrides);
             let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
             (readings, reader.take_direct())
         };

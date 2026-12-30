@@ -141,6 +141,116 @@ impl ChainStage {
     }
 }
 
+fn plain_unit(unit: &str) -> String {
+    let text = unit
+        .trim()
+        .to_ascii_lowercase()
+        .replace('\u{00ba}', "\u{00b0}");
+    match text.as_str() {
+        "c" | "degc" | "deg c" | "celsius" => "\u{00b0}c".into(),
+        "f" | "degf" | "deg f" | "fahrenheit" => "\u{00b0}f".into(),
+        "kph" | "kmh" => "km/h".into(),
+        "miles" | "mile" => "mi".into(),
+        "kilometers" | "kilometer" | "kilometres" | "kilometre" => "km".into(),
+        "litre" | "litres" | "liter" | "liters" => "l".into(),
+        "us gal" | "gallon" | "gallons" => "gal".into(),
+        "uk gal" => "imp gal".into(),
+        "percent" => "%".into(),
+        "volt" | "volts" => "v".into(),
+        "amps" => "a".into(),
+        "ft-lb" | "ft\u{00b7}lb" | "lb-ft" => "lb\u{00b7}ft".into(),
+        "sec" | "seconds" => "s".into(),
+        "gph" => "gal/h".into(),
+        "lph" => "l/h".into(),
+        "1/min" | "u/min" | "min\u{207b}\u{00b9}" => "rpm".into(),
+        "us mpg" => "mpg".into(),
+        "uk mpg" => "imp mpg".into(),
+        _ => text,
+    }
+}
+
+fn unit_spec(unit: &str) -> Option<(&'static str, f64, f64)> {
+    match unit {
+        "\u{00b0}c" => Some(("temperature", 1.0, 0.0)),
+        "\u{00b0}f" => Some(("temperature", 5.0 / 9.0, -160.0 / 9.0)),
+        "k" => Some(("temperature", 1.0, -273.15)),
+        "kpa" => Some(("pressure", 1.0, 0.0)),
+        "bar" => Some(("pressure", 100.0, 0.0)),
+        "mbar" | "hpa" => Some(("pressure", 0.1, 0.0)),
+        "mpa" => Some(("pressure", 1000.0, 0.0)),
+        "psi" => Some(("pressure", 6.894_757_293, 0.0)),
+        "inhg" => Some(("pressure", 3.386_389, 0.0)),
+        "km/h" => Some(("speed", 1.0, 0.0)),
+        "mph" => Some(("speed", 1.609_344, 0.0)),
+        "m/s" => Some(("speed", 3.6, 0.0)),
+        "km" => Some(("distance", 1.0, 0.0)),
+        "mi" => Some(("distance", 1.609_344, 0.0)),
+        "m" => Some(("distance", 0.001, 0.0)),
+        "l" => Some(("volume", 1.0, 0.0)),
+        "ml" => Some(("volume", 0.001, 0.0)),
+        "gal" => Some(("volume", 3.785_411_784, 0.0)),
+        "imp gal" => Some(("volume", 4.546_09, 0.0)),
+        "v" => Some(("voltage", 1.0, 0.0)),
+        "mv" => Some(("voltage", 0.001, 0.0)),
+        "a" => Some(("current", 1.0, 0.0)),
+        "ma" => Some(("current", 0.001, 0.0)),
+        "g/s" => Some(("mass flow", 1.0, 0.0)),
+        "kg/h" => Some(("mass flow", 1.0 / 3.6, 0.0)),
+        "lb/min" => Some(("mass flow", 7.559_872_83, 0.0)),
+        "l/h" => Some(("volume flow", 1.0, 0.0)),
+        "gal/h" => Some(("volume flow", 3.785_411_784, 0.0)),
+        "imp gal/h" => Some(("volume flow", 4.546_09, 0.0)),
+        "km/l" => Some(("economy", 1.0, 0.0)),
+        "mpg" => Some(("economy", 1.609_344 / 3.785_411_784, 0.0)),
+        "imp mpg" => Some(("economy", 1.609_344 / 4.546_09, 0.0)),
+        "s" => Some(("time", 1.0, 0.0)),
+        "ms" => Some(("time", 0.001, 0.0)),
+        "min" => Some(("time", 60.0, 0.0)),
+        "h" => Some(("time", 3600.0, 0.0)),
+        "nm" => Some(("torque", 1.0, 0.0)),
+        "lb\u{00b7}ft" => Some(("torque", 1.355_817_948_3, 0.0)),
+        _ => None,
+    }
+}
+
+/// Converts a source-stage reading from its own unit into the target's unit.
+/// Returns the value unchanged when either unit is empty or both match; returns
+/// None when the units are incompatible or produce a non-finite number.
+pub fn convert_stage_unit(value: f64, from_unit: &str, to_unit: &str) -> Option<f64> {
+    if !value.is_finite() {
+        return None;
+    }
+    let a = plain_unit(from_unit);
+    let b = plain_unit(to_unit);
+    if a.is_empty() || b.is_empty() || a == b {
+        return Some(value);
+    }
+    if a == "l/100km" || a == "l/100 km" {
+        if b == "km/l" {
+            return (value > 0.0)
+                .then_some(100.0 / value)
+                .filter(|v| v.is_finite());
+        }
+        return None;
+    }
+    if b == "l/100km" || b == "l/100 km" {
+        if a == "km/l" {
+            return (value > 0.0)
+                .then_some(100.0 / value)
+                .filter(|v| v.is_finite());
+        }
+        return None;
+    }
+    let (ka, fa, oa) = unit_spec(&a)?;
+    let (kb, fb, ob) = unit_spec(&b)?;
+    if ka != kb {
+        return None;
+    }
+    let base = value * fa + oa;
+    let out = (base - ob) / fb;
+    out.is_finite().then_some(out)
+}
+
 /// A consumer outside override chains (tile, board, logger, alarm, standalone
 /// formula) that uses a custom value key.
 #[derive(Clone, Debug, PartialEq, Eq)]

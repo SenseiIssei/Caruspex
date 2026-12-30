@@ -476,6 +476,15 @@ pub struct Worker {
     background_service: bool,
     poll_pids: Vec<i32>,
     standing: Vec<StandIn>,
+    /// Resolved override chains for the connected car, keyed by target.
+    active_chains:
+        std::collections::BTreeMap<caruspex_record::ChainTarget, Vec<caruspex_record::ChainStage>>,
+    /// Targets whose saved chains contained a cycle and are held unavailable.
+    chain_blocked: BTreeSet<caruspex_record::ChainTarget>,
+    /// Latest final output of each overridden standard Mode 01 PID.
+    chain_final_pids: std::collections::HashMap<u8, Option<f64>>,
+    /// Once-per-day legacy self-reference log guard: (car, target, stage, utc_day).
+    chain_legacy_logged: std::collections::HashSet<(String, String, String, u64)>,
     /// What the owner set for the own and manufacturer values of this car.
     own: OwnValues,
     /// The standard PIDs the car says it has, empty while unknown.
@@ -735,6 +744,10 @@ impl Worker {
             background_service: false,
             poll_pids: Vec::new(),
             standing: Vec::new(),
+            active_chains: std::collections::BTreeMap::new(),
+            chain_blocked: BTreeSet::new(),
+            chain_final_pids: std::collections::HashMap::new(),
+            chain_legacy_logged: std::collections::HashSet::new(),
             own: OwnValues::default(),
             supported: BTreeSet::new(),
             poll_index: 0,
