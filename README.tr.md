@@ -58,8 +58,8 @@ Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları sil
 
 Ad, bağırsaklardan alametler okuyan Romalı kâhin *haruspex*'ten geliyor. Caruspex ise arabanınkini okur.
 
-Uygulama 19 dilde konuşur; arayüz de her arıza kodu metni de bunlara dahildir: İngilizce, Almanca, İspanyolca,
-Fransızca, Portekizce, İtalyanca, Felemenkçe, Lehçe, Çekçe, Rusça, Ukraynaca, Türkçe, Arapça (sağdan sola), İbranice, Çince,
+Uygulama 20 dilde konuşur; arayüz de her arıza kodu metni de bunlara dahildir: İngilizce, Almanca, İspanyolca,
+Fransızca, Portekizce, İtalyanca, Felemenkçe, Lehçe, Çekçe, Rusça, Ukraynaca, Türkçe, Arapça (sağdan sola), İbranice, Çince (basitleştirilmiş ve geleneksel),
 Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değiştirilebilir ya da
 çalıştırma başına `--language fr` gibi bir seçenekle zorlanabilir. Çevirilerin nasıl yapıldığı ve denetlendiği
 [translations/TRANSLATING.md](translations/TRANSLATING.md) dosyasında anlatılıyor.
@@ -198,7 +198,7 @@ candleLight, GVRET ve Wi-Fi üzerinden CAN şimdiye kadar yalnızca simüle edil
 - Odysync tarzında yeni bir arayüz: sakin, koyu, yumuşak geçişlerle.
 - Tüm portlarda otomatik aramayla adım adım bağlanma; başarısız olursa bu bağlantı türü için kısa bir kontrol listesi (sürücü, eşleştirme, kontak, bit hızı, klon adaptörler) ve Caruspex'in zaten öğrendikleri.
 - Başlangıç ve Profesyonel modu: yeni başlayanlar günlük sayfaları görür, servis araçları (KKL, adaptasyon, ham komutlar, adresler) Profesyonel modda belirir.
-- 19 dil; ayarlar hemen uygulanır.
+- 20 dil; ayarlar hemen uygulanır.
 - Yeni sürüm çıktığında haber verir: başlangıçta GitHub'dan en yeni sürümü sorar ve başka hiçbir şey sormaz (sizinle ya da
   arabayla ilgili hiçbir veri gitmez); ayarlardan kapatılabilir.
 
@@ -276,7 +276,7 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
   bayt bayt el sıkışma yeniden üretilir, sahte ağ geçitleri ENET ve DoIP'in yerini tutar, sahte bir J2534 sürücüsü PassThru yolunu kapsar
   ve Python ile yazılmış bir ELM327 simülatörü uygulamanın baştan sona çalıştırılmasına olanak tanır.
 - **Tek bir çeviri takımı**: çekirdek ve arayüz `translations/<code>/` içindeki aynı çeviri dosyalarını
-  paylaşır, 19 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
+  paylaşır, 20 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
   kataloglarını aynı dosyalardan oluşturur.
 - **Her arabayı tanır**: 1.280 üretici kodlu bir VIN çözücü ve 1980'den beri 8.800'den fazla
   model neslinin kataloğu, hangi aracın bağlı olduğunu ve onunla neyin çalıştığını söyler.
@@ -292,7 +292,7 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
 | Dil | Rust (edition 2024) |
 | Arayüz | React 19 ve TypeScript'li Tauri 2, Vite ile derlenir |
 | Kitaplıklar | `serialport` (seri portlar), `btleplug` (Bluetooth LE), `libloading` (J2534 sürücüleri) |
-| Yerelleştirme | Çekirdek ve arayüz için `translations/` içinde tek bir JSON dosya takımı, 19 dil |
+| Yerelleştirme | Çekirdek ve arayüz için `translations/` içinde tek bir JSON dosya takımı, 20 dil |
 | Derleme | Cargo çalışma alanı, arayüz için npm |
 | Testler | Simüle edilmiş ünitelere, sahte ağ geçitlerine ve sahte bir J2534 sürücüsüne karşı `cargo test` |
 | Araçlar | Python 3 (kod ve tablo üreticileri, çeviri denetimleri, ELM327 simülatörü) |
@@ -330,9 +330,9 @@ Caruspex, boş zamanlarımda üzerinde çalıştığım bir hobi projesi. Bazı 
   - elektrikli araçlar, özellikle Tesla Model S ve X, BYD, Xpeng ve NIO.
 - **Bir kaydı paylaşın.** Uygulamada bir oturum kaydedin ve **Kaydı paylaş** seçeneğini kullanın: kişisel verileri kaldırır ve bilgisayarınızdan herhangi bir şey çıkmadan önce neyin kalacağını size gösterir. Kayıtlar bir aracın tam olarak nasıl yanıt verdiğini gösterir ve araç elimde olmadan onu desteklememi sağlar.
 - **Bana serbest kaynaklar gösterin.** Üreticiye özgü arıza kodları (örneğin BMW, Opel, Renault, PSA ve Volvo), OBD soketinin tam yeri ve daha fazla araç için sinyaller yalnızca serbestçe kullanılabilen kaynaklardan eklenir (CC0, CC BY, CC BY-SA, MIT veya kamu malı). Böyle bir kaynak biliyorsanız bağlantısıyla birlikte bir issue açın. Kendi aracınızda soketin nerede olduğunu bana söylemeniz de yardımcı olur.
-- **Bir çeviriyi iyileştirin.** Caruspex 19 dil konuşuyor ve çoğu henüz hiçbir anadil konuşucusu tarafından kontrol edilmedi. Kendi dilinizde bir şey tuhaf okunuyorsa [translations/TRANSLATING.md](translations/TRANSLATING.md) nasıl düzelteceğinizi gösterir.
+- **Bir çeviriyi iyileştirin.** Caruspex 20 dil konuşuyor ve çoğu henüz hiçbir anadil konuşucusu tarafından kontrol edilmedi. Kendi dilinizde bir şey tuhaf okunuyorsa [translations/TRANSLATING.md](translations/TRANSLATING.md) nasıl düzelteceğinizi gösterir.
 - **Kod.** Pull request'ler memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Bana bir kahve ısmarlayın.** Caruspex ücretsizdir ve öyle kalacak. Sizi bir servis ziyaretinden kurtardıysa [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) veya [Ko-fi](https://ko-fi.com/senseiissei) üzerinden destek olabilirsiniz.
+- **Bana bir kahve ısmarlayın.** Caruspex ücretsizdir ve öyle kalacak. Sizi bir servis ziyaretinden kurtardıysa [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) veya [Ko-fi](https://ko-fi.com/senseiissei) üzerinden destek olabilirsiniz.
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -458,7 +458,7 @@ npm --prefix app run build
 ```
 
 İlk ikisi biçimlendirme ve lint denetimidir. `tools/i18n_rust.py --strict`, çekirdekteki bir metin çeviri dosyalarında yoksa
-ya da bir çeviri 19 dilden birinde eksikse başarısız olur; `I18N_STRICT=1` ayarlıyken arayüz derlemesi kendi
+ya da bir çeviri 20 dilden birinde eksikse başarısız olur; `I18N_STRICT=1` ayarlıyken arayüz derlemesi kendi
 metinlerini aynı şekilde denetler. Üretilen tabloları yenilemek için `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` ve
 `gen_pids.py` çalıştırın; depodakinden farklılarsa CI başarısız olur.
 
@@ -544,7 +544,7 @@ crates/caruspex-mcp/        Yapay zekâ programları için MCP sunucusu (caruspe
 crates/caruspex-cli/        Komut satırı aracı, referans dosya testleriyle birlikte
 app/src/                    Arayüz: React 19 ve TypeScript (sayfalar, kabuk, durum, rapor, i18n)
 app/src-tauri/              Tauri uygulaması: pencere, komutlar, güncelleme denetimi, komut satırı seçenekleri
-translations/               Çekirdek ve arayüz için ortak çeviri dosyaları, 19 dil
+translations/               Çekirdek ve arayüz için ortak çeviri dosyaları, 20 dil
 data/                       Elle bakımı yapılan CSV olarak araç kataloğu, kontrol ünitesi ve PID kaynakları
 tools/                      Üreticiler, çeviri denetimleri, paketleme, sürüm ve ekran görüntüsü betikleri, ELM327 simülatörü
 docs/                       README ekran görüntüleri

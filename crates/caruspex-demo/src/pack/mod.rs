@@ -1,6 +1,7 @@
 //! Vehicle packs: JSON descriptions of a vehicle behind the simulated ELM327.
 
 mod distill;
+mod j1939;
 mod load;
 mod model;
 pub mod random;
@@ -23,6 +24,14 @@ pub struct BuiltinPack {
 }
 
 const BUILTIN: &[BuiltinPack] = &[
+    BuiltinPack {
+        id: "demo-car",
+        json: include_str!("../../packs/demo-car.json"),
+    },
+    BuiltinPack {
+        id: "demo-truck",
+        json: include_str!("../../packs/demo-truck.json"),
+    },
     BuiltinPack {
         id: "j1850-pwm-no-vin",
         json: include_str!("../../packs/j1850-pwm-no-vin.json"),

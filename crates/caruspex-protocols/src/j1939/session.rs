@@ -12,6 +12,7 @@
 //! gives way to any unit with a lower NAME, as the address claim wants.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::time::{Duration, Instant};
 
 use caruspex_i18n::l;
 use caruspex_link::{BusFrame, FrameLink, LogFn};
@@ -19,7 +20,7 @@ use caruspex_link::{BusFrame, FrameLink, LogFn};
 use crate::uds::cut_list_error;
 
 use super::dtc::{J1939Dtc, Lamps, SpnConversion, decode_dm};
-use super::params::{J1939Value, decode_params, has_params};
+use super::params::{DPF_SERVICE, J1939Value, decode_params, has_params};
 use super::tp::{TpCm, TpCollector, TpEvent};
 use super::{
     GLOBAL, J1939Id, NULL_ADDRESS, PGN_ACK, PGN_ADDRESS_CLAIM, PGN_COMPONENT_ID, PGN_DM1, PGN_DM2,
@@ -155,6 +156,28 @@ enum Event {
     },
 }
 
+/// The newest data of a parameter group and when it came.
+struct Latest {
+    at: Instant,
+    data: Vec<u8>,
+}
+
+/// Units repeat what they measure every few seconds at the latest. A value
+/// older than this is no longer true: ignition off, or the unit gone.
+const FRESH: Duration = Duration::from_secs(10);
+
+/// Counters and levels that change slowly, which many units send only when
+/// asked: they hold until a newer one comes.
+const HOLDS: [u32; 7] = [
+    PGN_ENGINE_HOURS,
+    PGN_FUEL_CONSUMPTION,
+    PGN_IDLE_OPERATION,
+    PGN_VEHICLE_DISTANCE,
+    PGN_VEHICLE_DISTANCE_HR,
+    PGN_DM21,
+    DPF_SERVICE,
+];
+
 pub struct J1939Session {
     address: u8,
     claimed: bool,
@@ -167,7 +190,7 @@ pub struct J1939Session {
     /// Newest data per sender and parameter group, only of the groups
     /// [`J1939Session::values`] decodes: a bus carries far more of them, and
     /// a session that listens for hours would keep every one.
-    latest: BTreeMap<(u8, u32), Vec<u8>>,
+    latest: BTreeMap<(u8, u32), Latest>,
     /// Newest DM1 per sender.
     dm1: BTreeMap<u8, Vec<u8>>,
     tp: TpCollector,
@@ -179,6 +202,7 @@ pub struct J1939Session {
     log: Option<LogFn>,
     request_wait_ms: u64,
     dm1_wait_ms: u64,
+    fresh_for: Duration,
 }
 
 impl Default for J1939Session {
@@ -256,6 +280,7 @@ impl J1939Session {
             log: None,
             request_wait_ms: REQUEST_WAIT_MS,
             dm1_wait_ms: DM1_WAIT_MS,
+            fresh_for: FRESH,
         }
     }
 
@@ -275,6 +300,11 @@ impl J1939Session {
     pub fn set_waits(&mut self, request_ms: u64, dm1_ms: u64) {
         self.request_wait_ms = request_ms;
         self.dm1_wait_ms = dm1_ms;
+    }
+
+    /// How long a measured value counts as current; shorter in tests.
+    pub fn set_fresh_for(&mut self, time: Duration) {
+        self.fresh_for = time;
     }
 
     /// The tester's address, and whether it has been claimed yet.
@@ -363,7 +393,13 @@ impl J1939Session {
             keep(self.dm1.entry(source).or_default(), data);
         }
         if has_params(pgn) {
-            keep(self.latest.entry((source, pgn)).or_default(), data);
+            let at = Instant::now();
+            let place = self.latest.entry((source, pgn)).or_insert(Latest {
+                at,
+                data: Vec::new(),
+            });
+            place.at = at;
+            keep(&mut place.data, data);
         }
     }
 
@@ -401,10 +437,21 @@ impl J1939Session {
     /// The values of the table, decoded from the newest frame of each group
     /// and sender, sorted by SPN and sender.
     pub fn values(&self) -> Vec<J1939Value> {
+        self.values_where(|_, _| true)
+    }
+
+    /// The same without what is no longer true: a unit that stopped sending
+    /// would keep its last engine speed for ever.
+    pub fn fresh_values(&self) -> Vec<J1939Value> {
+        self.values_where(|pgn, at| HOLDS.contains(&pgn) || at.elapsed() < self.fresh_for)
+    }
+
+    fn values_where(&self, wanted: impl Fn(u32, Instant) -> bool) -> Vec<J1939Value> {
         let mut out: Vec<J1939Value> = self
             .latest
             .iter()
-            .flat_map(|((source, pgn), data)| decode_params(*pgn, *source, data))
+            .filter(|((_, pgn), latest)| wanted(*pgn, latest.at))
+            .flat_map(|((source, pgn), latest)| decode_params(*pgn, *source, &latest.data))
             .collect();
         out.sort_by_key(|v| (v.spn, v.source));
         out
@@ -869,6 +916,31 @@ mod tests {
             vec!["MAKE", "MODEL", "SN1", "U7"]
         );
         assert_eq!(text_fields(b"NOSTAR"), vec!["NOSTAR"]);
+    }
+
+    #[test]
+    fn a_unit_that_stopped_sending_has_no_engine_speed_any_more() {
+        let mut session = J1939Session::new();
+        session.set_fresh_for(Duration::from_millis(200));
+        let send = |session: &mut J1939Session, pgn, data: [u8; 8]| {
+            session.take(&BusFrame {
+                id: J1939Id::raw(3, pgn, GLOBAL, 0x00),
+                data: data.to_vec(),
+            });
+        };
+        let speed = [0xF0, 0x7D, 0x96, 0x40, 0x1A, 0x00, 0xFF, 0xFF];
+        let hours = [0x10, 0x27, 0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF];
+        let has = |values: Vec<J1939Value>, spn| values.iter().any(|v| v.spn == spn);
+        send(&mut session, 61444, speed);
+        send(&mut session, PGN_ENGINE_HOURS, hours);
+        assert!(has(session.fresh_values(), 190));
+        std::thread::sleep(Duration::from_millis(250));
+        assert!(!has(session.fresh_values(), 190));
+        assert!(has(session.values(), 190), "still the newest one heard");
+        // Sent once on request, and still true.
+        assert!(has(session.fresh_values(), 247));
+        send(&mut session, 61444, speed);
+        assert!(has(session.fresh_values(), 190));
     }
 
     #[test]

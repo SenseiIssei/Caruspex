@@ -1,7 +1,7 @@
-<!-- en: 86041b7b -->
+<!-- en: 0da638ac -->
 # Übersetzungen
 
-Caruspex spricht 19 Sprachen: Arabisch, Hebräisch, Chinesisch, Tschechisch, Niederländisch, Englisch, Französisch, Deutsch, Hindi,
+Caruspex spricht 20 Sprachen: Arabisch, Hebräisch, Chinesisch (vereinfacht und traditionell), Tschechisch, Niederländisch, Englisch, Französisch, Deutsch, Hindi,
 Indonesisch, Italienisch, Japanisch, Koreanisch, Polnisch, Portugiesisch, Russisch, Spanisch, Türkisch und Ukrainisch. Wenn
 ein Text in deiner Sprache falsch klingt, sag es mir bitte. Du musst kein Entwickler sein.
 
@@ -11,6 +11,9 @@ ein Text in deiner Sprache falsch klingt, sag es mir bitte. Du musst kein Entwic
 2. Neuere Texte der Oberfläche stehen in `app/src/i18n/new-texts/`, alle Sprachen eines Textes zusammen.
 3. Ändere nur den Text, nicht die ID, und eröffne einen Pull Request. Oder [eröffne ein Issue](Reporting-a-problem.md) mit
    dem alten und dem besseren Text.
+
+Traditionelles Chinesisch hat keinen Ordner: Es entsteht beim Bauen aus den vereinfachten Texten mit den Wortpaaren in
+`translations/zh-Hant.txt`. Ist dort ein Wort falsch, korrigiere das Paar.
 
 ## Regeln
 

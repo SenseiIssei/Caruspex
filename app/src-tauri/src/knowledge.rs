@@ -97,7 +97,7 @@ fn localized(
 
 /// A J1939 fault ("SPN 110 FMI 0") in the shape of the OBD lookup: what
 /// the SPN and the FMI say; the lamps of the unit tell how urgent it is.
-fn j1939_dtc(code: &str) -> Option<caruspex_data::dtc::DtcInfo> {
+pub(crate) fn j1939_dtc(code: &str) -> Option<caruspex_data::dtc::DtcInfo> {
     use caruspex_data::severity::Severity;
     use caruspex_protocols::j1939::{describe, find_param, fmi_weight, parse_code};
     let (spn, fmi) = parse_code(code)?;

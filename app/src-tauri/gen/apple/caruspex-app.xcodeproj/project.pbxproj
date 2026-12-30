@@ -52,6 +52,7 @@
 		59B9D14D6EB3A6D9CE36C338 /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		5A85F7883CAC0F610F24FED7 /* webview_mac.rs */ = {isa = PBXFileReference; path = webview_mac.rs; sourceTree = "<group>"; };
 		5ADAEB154DCE7F0C0EC928C0 /* reconnect.rs */ = {isa = PBXFileReference; path = reconnect.rs; sourceTree = "<group>"; };
+		5C1E0B7A94D34F2E8A6B13D7 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		5C6B8B6A3204277954E6EC15 /* link.rs */ = {isa = PBXFileReference; path = link.rs; sourceTree = "<group>"; };
 		5E687C2C2F287BD2795470C2 /* convert.rs */ = {isa = PBXFileReference; path = convert.rs; sourceTree = "<group>"; };
 		625D4FDFE806AC8B41BB36E2 /* crash.rs */ = {isa = PBXFileReference; path = crash.rs; sourceTree = "<group>"; };
@@ -64,6 +65,7 @@
 		70969F07BB7A0384AC159CED /* caruspex-app_iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "caruspex-app_iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		74B7166667BAD1F21100D57A /* used_car.rs */ = {isa = PBXFileReference; path = used_car.rs; sourceTree = "<group>"; };
 		76B9F9E8498A1A39438C3FB5 /* Security.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Security.framework; path = System/Library/Frameworks/Security.framework; sourceTree = SDKROOT; };
+		7B3E9A51C6D04F18A2E5D07C /* he */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = he; path = he.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		7FF60D5C985D29CC010DCC5A /* webview_gtk.rs */ = {isa = PBXFileReference; path = webview_gtk.rs; sourceTree = "<group>"; };
 		812ACA21C9E5C7EB1254BF2E /* pdf.rs */ = {isa = PBXFileReference; path = pdf.rs; sourceTree = "<group>"; };
 		8185B2D887F85FAA1C83B09C /* reconnect_tests.rs */ = {isa = PBXFileReference; path = reconnect_tests.rs; sourceTree = "<group>"; };
@@ -308,6 +310,7 @@
 				en,
 				es,
 				fr,
+				he,
 				hi,
 				id,
 				it,
@@ -320,6 +323,7 @@
 				tr,
 				uk,
 				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = EC74C113CA9FE9EFB66E6E28;
 			minimizedProjectReferenceProxies = 1;
@@ -393,6 +397,7 @@
 				9CC4F43D416A005F481705CE /* en */,
 				DAFB32007C23916A371FFAE0 /* es */,
 				C6C22C49ADEDD569BFE07854 /* fr */,
+				7B3E9A51C6D04F18A2E5D07C /* he */,
 				22A8BDDDF4860FAA1C4A868F /* hi */,
 				59B9D14D6EB3A6D9CE36C338 /* id */,
 				630D1DA35955012BE668C45B /* it */,
@@ -405,6 +410,7 @@
 				EF9ECD38612573F6E01FD6C4 /* tr */,
 				6EF54FE0DCBE85484FD388EB /* uk */,
 				04A23487DECD5C7C1B86E7A0 /* zh-Hans */,
+				5C1E0B7A94D34F2E8A6B13D7 /* zh-Hant */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

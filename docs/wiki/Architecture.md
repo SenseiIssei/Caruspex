@@ -36,7 +36,7 @@ flowchart TD
 | `caruspex-demo` | the demo car and truck |
 | `caruspex-tune` | the tuning simulator, without any way to a car |
 | `caruspex-pdf` | a small PDF writer |
-| `caruspex-i18n` | the 19 languages |
+| `caruspex-i18n` | the 20 languages |
 | `caruspex-mcp`, `caruspex-local` | the server for AI programs, and the connection between it and the open app |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | command line tool, code lookup, browser version |
 | `app/src-tauri` | the app: window, worker, settings, garage, updater |

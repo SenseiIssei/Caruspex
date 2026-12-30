@@ -30,7 +30,7 @@ A real session can be played back in the same way, see [recordings](Reports-and-
 
 ## Vehicle packs
 
-Instead of the built-in car the demo can load a vehicle pack. That is a JSON file that describes a car: protocol, control
+The demo always runs a vehicle pack: `demo-car` for the demo car and `demo-truck` for the demo truck, unless another pack is chosen. A pack is a JSON file that describes a car: protocol, control
 units, values, VIN and faults. It is meant for people who test Caruspex or build on it.
 
 On the **Connect** page choose the demo car, then the pack in the list below it. The field **Seed** takes a number or `random`.
@@ -38,6 +38,8 @@ The same seed repeats a run.
 
 | Built-in pack | What it is |
 |---|---|
+| `demo-car` | the built-in demo car as a pack, with its test variants and the writable service unit |
+| `demo-truck` | the built-in demo truck (SAE J1939) as a pack, with its odometer and tool-on-F9 variants |
 | `j1850-pwm-no-vin` | J1850 PWM, no VIN, fuel level only from the maker's own request |
 | `j1850-vpw` | J1850 VPW with VIN and fuel level |
 | `iso9141-no-vin` | ISO 9141-2, no VIN, only a few values |
@@ -67,8 +69,42 @@ pack that answers like the recorded car.
 
 ### Writing a pack
 
-- **Values** can be fixed, follow the built-in drive, or be a ramp, a curve, steps, a sequence or noise. A `sequence` moves on
-  each time it is read; with `repeat` false it stays at its last value.
+- **Values** can be fixed, follow the built-in car or truck drive (`builtin`, including `phase`, `run_time`, `gear`, `gear_ratio`,
+  fuel trims, O2 sensors, torque, `time`, and `truck.*` fields), or be a ramp, a curve, steps, a sequence, noise, conditional (`if`), arithmetic (`math`), or J1939 fault state (`j1939_dm`). A `sequence` moves on
+  each time it is read; with `repeat` false it stays at its last value. `battery_volts` accepts either a fixed number or
+  `{ "signal": "<name>", "offset": <number> }` so `ATRV` follows cranking and charging.
+- **SAE J1939 (`j1939`)**: a pack speaking protocol `A` can define `bitrate_kbit` (250 or 500), `nodes` (address, 64-bit
+  hex `identity`, per-PGN `pgns` replies, and `dm` active/previous faults), periodic `broadcasts` (`node`, `pgn`,
+  `period_ms`, `priority`, optional `phase_ms` and `reply`), and competing `tools` (address claims). Supports `ATMA`,
+  global/direct Request PGN, BAM and RTS/CTS multi-packet transport, and DM11/DM3 clears.
+- **Named buses (`buses`)**: a pack can define named buses (`high`, `medium`, `single`, ...) with `protocol`, `stp` preset
+  numbers, `response_ms`, and `frame_ms`. Each unit can name its `bus`, and only units on the bus selected with `STP` answer.
+- **Per-unit UDS (`uds`) and extended addressing (`extended_address`)**: each unit can define UDS `sessions` (with `s3_seconds`,
+  `p2_ms`, `p2_star_10ms`, and optional `refuse_sessions`), `dids` (with optional `session` gating, `text` shorthand, or any reply),
+  `faults` or `faults_from_diagnostics` for `19 02` / `14 FF FF FF`, and `pending_first` delays for `7F <sid> 78` replies.
+  A unit with `uds` and no `mode01` supported values, `mode09` or `diagnostics` answers unknown physical requests with `7F <service> 11` (service not supported).
+  `writes` lists writable DIDs (`bytes`, and `initial` as hex) that answer `22` and can be written with `2E`.
+  Units with `extended_address` (`target`, `tester`, optional `pad`) answer raw `ATCAF0` extended ISO-TP frames including
+  multi-frame flow control.
+- **Named variants (`variants`)**: a pack can declare named variants that apply `remove_units`, `refuse_sessions`, `signals`
+  overrides, or `j1939_tools` when selected (via `VehiclePack::with_variant` or `DemoOptions::variants`). A pack that defines
+  the variants `no_gearbox`, `refuse_extended`, or `odometer_mismatch` also applies them when `transmission_ecu` is false,
+  `refuse_extended_session` is true, or `truck_odometer_mismatch` is true.
+- **Service hook (`service_hook`)**: physical requests to a unit with `service_hook: true` are answered by the
+  `DemoService` in `DemoOptions::service`, the writable test unit of the built-in car. The same handle's engine-off and
+  fixed-voltage switches apply to the pack's built-in car signals and `battery_volts`.
+- **Per-unit diagnostics (`diagnostics`)**: each unit can define a diagnostic lifecycle over a chosen `clock` signal:
+  `faults` (pre-clear state, post-clear pending/stored return times, `permanent`), `readiness` (supported mask, pre-clear incomplete
+  mask, per-monitor completion times, `never_complete`, generating `[0101]` and `[0141]`), `freeze_frames` (Mode 02 snapshots
+  reusing the unit's Mode 01 encodings with optional signal overrides), and `mode06` monitor records tied to readiness. Clear-relative
+  counters (`time_since_clear`, `time_mil_on`, `distance_since_clear`, `distance_mil_on`, `fuel_since_clear`,
+  `warmups_since_clear`, `misfire_current`, `misfire_average`) are readable through `{ "diag": { "unit": "...", "metric": "..." } }` signals.
+- **Per-unit Mode 09 (`mode09`)**: each unit can define a `mode09` map from hex info type (such as `02`, `04`, `06`, `08`, `0A`, `17`)
+  to an object with an optional `count` byte plus either `text` (with optional `pad` byte width and `pad_byte`) or any standard
+  reply (`bytes`, `fields`, `signal` + `encode`, `sequence`). Support masks (`0900`, `0920`, ...) are generated automatically.
+- **Reply layouts (`fields`)**: a reply can pack a list of fields (signal, `const`, literal hex `bytes`, or `text` with optional
+  `bytes` width and `pad`). Numeric fields take `bits` (1 to 32) or `bytes` (1 to 4), optional `scale` and `offset`
+  (`raw = (value - offset) / scale`), `signed`, `endian` (`big` or `little`), and `round` (`nearest`, `floor`, `ceil`, `trunc`).
 - **Events** come at a fixed time (`at_s`), after a number of requests (`at_request`) or by chance (`chance_per_request`,
   `rate_per_minute`, limited by `cooldown_s`, `max_times`, `after_s` and `before_s`). They break the connection, silence a
   unit or change its faults.

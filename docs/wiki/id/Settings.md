@@ -1,4 +1,4 @@
-<!-- en: 35714a71 -->
+<!-- en: 8199679d -->
 # Pengaturan
 
 Semuanya langsung berlaku, kecuali bahasa dan tampilan, yang berubah pada start berikutnya.
@@ -32,7 +32,7 @@ Ini untuk adaptor yang rewel. Nilai bawaannya cocok untuk hampir semua orang.
 
 ## Jendela dan bahasa
 
-- **Bahasa**: 19 bahasa, atau bahasa sistemmu. **Tampilan**: gelap, terang, atau mengikuti sistem.
+- **Bahasa**: 20 bahasa, atau bahasa sistemmu. **Tampilan**: gelap, terang, atau mengikuti sistem.
 - Periksa versi baru dan **Pasang pembaruan secara otomatis**, lihat
   [Pembaruan dan verifikasi unduhan](Updates-and-verifying-downloads.md).
 

@@ -12,6 +12,7 @@ import { FindingRow } from "../components/Tiles";
 import { Button, Card, Check, Page, PageHeader, Progress, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
+import { batteriesInRow } from "../lib/voltage";
 import { useSession } from "../state/session";
 import "./BatteryPage.css";
 
@@ -206,7 +207,7 @@ export default function BatteryPage() {
 
   // A truck has two batteries in a row (24 V); battery_test.rs draws the same
   // line. By the highest value seen: cranking pulls 24 V below it.
-  const batteries = Math.max(volts ?? 0, ...history) > 19 ? 2 : 1;
+  const batteries = batteriesInRow(Math.max(volts ?? 0, ...history));
 
   let summary = tr("Nach der ersten Messung steht hier, wie es um Batterie und Lichtmaschine steht.");
   if (report) {

@@ -8,7 +8,7 @@ import { codesOf, recordCheck, session, type SessionState } from "../../state/se
 import { faultUrgency } from "../../state/advice";
 import { describeFault, severityColor, severityTone } from "../FaultsPage";
 import { tierTitle } from "../WhatToDoPage";
-import { finding, levelIcon, levelTone, stepLabel, type Shown, type ShownFinding } from "./findings";
+import { finding, levelIcon, levelTone, mostUrgentFirst, stepLabel, type Shown, type ShownFinding } from "./findings";
 
 const tr = translator("caruspex::DashboardPage");
 
@@ -122,11 +122,13 @@ export function useHealthRating({
       // Faults, lamp and open readiness tests count as much as in the health
       // check, which only looks at more.
       const levels: Level[] = [];
+      const severities: number[] = [];
       const list: ShownFinding[] = [];
       faults.forEach((f, i) => {
         const { info, where } = described[i]!;
         const urgency = faultUrgency(info.severity, f);
         levels.push((3 - urgency) as Level);
+        severities.push(info.severity);
         list.push(
           finding(
             "alert",
@@ -169,8 +171,8 @@ export function useHealthRating({
       }
       const { score, grade } = rate(levels);
       // The most urgent first; without a finding there is only the good line.
-      const order = list.map((_, i) => i).sort((a, b) => (levels[b] ?? 0) - (levels[a] ?? 0));
-      showRef.current({ score, caption: gradeCaption(grade), subcaption: tr("Gesundheit"), findings: order.map((i) => list[i]!), clickableFaults: true });
+      const findings = mostUrgentFirst(list, levels, severities);
+      showRef.current({ score, caption: gradeCaption(grade), subcaption: tr("Gesundheit"), findings, clickableFaults: true });
     });
     return () => {
       cancelled = true;

@@ -35,8 +35,8 @@ PSA,gearbox,74D,64D,11,Elektronischer Wählhebel,Electronic shift module,308; OB
 PSA,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),308; OBDb 2022 to 2024
 PSA,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,evDash; OBDb 2020 to 2024
 PSA,charger,590,58F,11,Ladegerät,Charger,with DC/DC converter; e-208; evDash
-PSA,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),e-208; evDash; OBDb 2020 to 2022
-PSA,hybrid,6A6,686,11,Antriebsmotor,Drive motor,e-208; OBDb 2020 to 2022
+PSA,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),e-208 2020 to 2022; DS 7 and Corsa-e 2020; Mokka 2023; evDash; OBDb
+PSA,hybrid,6A6,686,11,Antriebsmotor,Drive motor,e-208 2020 to 2022; DS 7 2020; Mokka 2023; OBDb
 PSA,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,opendbc
 PSA,other,6B6,696,11,Frontradar,Front radar,opendbc
 PSA,brakes,7B0,7B8,11,Bremsen und ABS (Toyota-Technik),Brakes and ABS (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"

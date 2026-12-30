@@ -954,6 +954,45 @@ fn newer_nissan_and_the_renault_battery_ask_the_right_unit() {
     assert!(!packs.iter().any(|p| p.repo == "Suzuki-XL7"));
 }
 
+// name_volkswagen_unit and COMMAND_FIXES in tools/gen_obdb.py. OBDb recorded the
+// answers of a Formentor (17FE0076056210100000), an ID.4 and an Atlas from the
+// unit that the request has to name.
+#[test]
+fn every_value_asks_the_unit_whose_answer_it_waits_for() {
+    let mut volkswagen = 0;
+    for pack in obdb_packs() {
+        for p in obdb_pack_pids(&pack.id) {
+            if let Some(unit) = p.header.strip_prefix("17FC00") {
+                assert_eq!(
+                    p.response,
+                    format!("17FE00{unit}"),
+                    "{} {}",
+                    pack.repo,
+                    p.request
+                );
+                volkswagen += 1;
+            }
+            assert!(
+                !p.header.starts_with("18FC") && !p.header.ends_with("FC00F1"),
+                "{} {} {}",
+                pack.repo,
+                p.header,
+                p.request
+            );
+            // 7D8 is the radar of a Kia and 7DA the hybrid control of a Toyota.
+            assert!(
+                !(p.header == "7E0" && p.response == "7D8"
+                    || p.header == "7D0" && p.response == "7DA"),
+                "{} {} {}",
+                pack.repo,
+                p.header,
+                p.request
+            );
+        }
+    }
+    assert!(volkswagen > 1000, "{volkswagen}");
+}
+
 // Recorded by OBDb on an EX30 of 2024 (FALLBACK in tools/gen_obdb.py).
 #[test]
 fn the_volvo_ex30_has_its_state_of_charge() {

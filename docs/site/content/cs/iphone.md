@@ -22,8 +22,8 @@ Nové verze přicházejí přes TestFlight. Každá testovací verze funguje 90 
 
 iOS se jednou zeptá na Bluetooth a jednou na místní síť. Podle adaptéru Caruspex potřebuje jedno z toho.
 
-Nepárujte adaptér v nastavení iOS, Caruspex ho najde sám. O spárování žádá jen OBDLink CX.
+Nepárujte adaptér v nastavení iOS, Caruspex ho najde sám. O spárování žádají jen OBDLink CX a WiCAN.
 
 Výjimkou je **OBDLink MX+**: nejdřív ho spárujte v nastavení iPhonu v části Bluetooth a potom ho vyhledejte v Caruspexu. Verze z TestFlightu ho umí použít, se skutečným MX+ to ale zatím nikdo nevyzkoušel. Forky a vlastní sestavení ho použít nemohou, o to byste museli požádat OBDLink sami.
 
-Aplikace zatím nebyla vyzkoušena s iPhonem v autě. [Zpráva z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem, i když něco nefunguje.
+Zatím se aplikace z iPhonu připojila k jednomu skutečnému autu, přes Bluetooth LE. [Zpráva z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) pomůže všem, i když něco nefunguje.

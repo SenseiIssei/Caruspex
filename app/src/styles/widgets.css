@@ -115,10 +115,11 @@
   place-items: center;
   color: var(--tint);
 }
-.finding-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.finding-title { font-weight: 600; }
+.finding-texts { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.finding-title { font-weight: 600; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 14; }
 .finding-text { color: var(--text-muted); font-size: var(--text-note); overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 14; }
-.finding-meta { color: var(--text-faint); font-size: var(--text-small); align-self: center; white-space: nowrap; }
+/* A whole sentence here leaves the text beside it more than half of the row. */
+.finding-meta { flex: none; max-width: 45%; color: var(--text-faint); font-size: var(--text-small); align-self: center; text-align: end; }
 
 /* --- Fold: what few people need, behind one line (a <details>) ------------------ */
 

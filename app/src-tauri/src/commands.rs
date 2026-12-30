@@ -74,12 +74,9 @@ pub(crate) fn effective_language(code: &str) -> String {
     let system = std::env::var("LC_ALL")
         .or_else(|_| std::env::var("LANG"))
         .unwrap_or_default();
-    let guess = caruspex_i18n::language_info(caruspex_i18n::language_from_code(&system)).code;
-    if system.starts_with(guess) {
-        guess.to_string()
-    } else {
-        "en".to_string()
-    }
+    caruspex_i18n::language_info(caruspex_i18n::language_from_code(&system))
+        .code
+        .to_string()
 }
 
 pub(crate) fn apply_language(code: &str) {
@@ -797,6 +794,16 @@ pub(crate) async fn pick_open_path(
     Ok(ask_open_path(&app, &title, &filters).map(|p| p.display().to_string()))
 }
 
+/// Windows only: a path past the usual rules (`\\?\`, `\\.\`, `\??\`), which
+/// can lead to a device or another computer. No file dialog gives one.
+fn is_device_path(path: &Path) -> bool {
+    let text = path.to_string_lossy().replace('/', "\\");
+    cfg!(windows)
+        && [r"\\?\", r"\\.\", r"\??\"]
+            .iter()
+            .any(|start| text.starts_with(start))
+}
+
 /// The bytes of a 3D model the user picked for the X-ray view (a .glb, or a
 /// .gltf with the buffers and pictures it names next to it). Only these file
 /// types, and not more than a large model needs.
@@ -812,6 +819,9 @@ pub(crate) async fn read_model_file(path: String) -> Result<tauri::ipc::Response
         .unwrap_or_default();
     if !TYPES.contains(&ext.as_str()) {
         return Err(format!("{}: not a glTF model", path.display()));
+    }
+    if is_device_path(&path) {
+        return Err(format!("{}: not a file on this device", path.display()));
     }
     let size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
     if size > LIMIT {
@@ -838,6 +848,13 @@ pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> R
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
     Ok(())
+}
+
+/// Whether the file could take these cars, before a backup is loaded into the
+/// garage: an error when a value is of the wrong kind.
+#[tauri::command]
+pub(crate) async fn garage_check(cars: Vec<GarageCar>) {
+    drop(cars);
 }
 
 /// The copy of a garage that was damaged when it was loaded, until the user
@@ -929,6 +946,9 @@ pub(crate) fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Res
     }
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
+    }
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
     }
     if let Ok(mut pids) = state.user_pids.lock() {
         pids.clear();
@@ -1626,6 +1646,29 @@ pub(crate) fn trip_summary(state: State<'_, AppState>) -> Value {
         .trip
         .lock()
         .map(|t| t.summary())
+        .unwrap_or(Value::Null)
+}
+
+#[tauri::command]
+pub(crate) fn stats_engine(state: State<'_, AppState>, engine: measure::EngineArg) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.set_engine(engine);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_reset(state: State<'_, AppState>) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_summary(state: State<'_, AppState>) -> Value {
+    state
+        .statistics
+        .lock()
+        .map(|s| s.summary())
         .unwrap_or(Value::Null)
 }
 
@@ -2463,6 +2506,30 @@ mod write_report_auth_tests {
             Some("/var/out/report.pdf"),
             "/var/out/report.pdf"
         ));
+    }
+}
+
+#[cfg(test)]
+mod model_path_tests {
+    use super::*;
+
+    #[test]
+    fn a_model_is_not_read_through_a_device_path() {
+        for path in [
+            r"\\?\UNC\host\share\car.glb",
+            r"\\.\UNC\host\share\car.glb",
+            r"\??\UNC\host\share\car.glb",
+            r"//?/C:/car.glb",
+        ] {
+            assert_eq!(is_device_path(Path::new(path)), cfg!(windows), "{path}");
+        }
+        for path in [
+            r"C:\models\car.glb",
+            "/home/me/car.glb",
+            r"\\nas\models\car.glb",
+        ] {
+            assert!(!is_device_path(Path::new(path)), "{path}");
+        }
     }
 }
 

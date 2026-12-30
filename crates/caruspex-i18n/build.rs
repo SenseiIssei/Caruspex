@@ -15,9 +15,11 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const CODES: [&str; 17] = [
-    "es", "fr", "pt", "it", "nl", "pl", "cs", "ru", "uk", "tr", "ar", "zh", "ja", "ko", "hi", "id",
-    "he",
+mod traditional;
+
+const CODES: [&str; 18] = [
+    "es", "fr", "pt", "it", "nl", "pl", "cs", "ru", "uk", "tr", "ar", "zh", "zh-Hant", "ja", "ko",
+    "hi", "id", "he",
 ];
 
 fn json_files(dir: &Path, prefix: &str) -> Vec<PathBuf> {
@@ -121,9 +123,12 @@ fn main() {
         pack(&out_dir, "en", english.iter().copied()),
         CODES.len()
     );
+    let words = traditional::Words::read(&root);
     for code in CODES {
+        // Traditional Chinese has no files of its own.
+        let folder = if code == "zh-Hant" { "zh" } else { code };
         let mut map: BTreeMap<&str, String> = BTreeMap::new();
-        for file in json_files(&root.join(code), "core_") {
+        for file in json_files(&root.join(folder), "core_") {
             let texts: serde_json::Value =
                 serde_json::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
             for (id, text) in texts.as_object().expect("language file is an object") {
@@ -132,6 +137,7 @@ fn main() {
                 {
                     let text = match code {
                         "ar" | "he" => degrees_in_order(text),
+                        "zh-Hant" => words.convert(text),
                         _ => text.to_string(),
                     };
                     map.insert(en.as_str(), text);

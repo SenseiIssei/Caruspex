@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { whatToDo } from "../api/mock/advice";
 import { drivingAdvice, lookupDtc } from "../api/mock/dtc";
-import { NO_OBSERVATIONS, faultUrgency } from "./advice";
+import { NO_OBSERVATIONS, faultUrgency, isUnconfirmed } from "./advice";
 
 const CODES = ["P0171", "P0300", "P0420", "P0442", "P0128", "P0217", "P0524", "C0035", "B0001", "U0100", "P1234"];
 const KINDS = [
@@ -49,6 +49,19 @@ describe("the urgency of a fault", () => {
       ...NO_OBSERVATIONS,
     });
     expect(report.items).toHaveLength(1);
+  });
+
+  it("does not call a fault of a truck that was active before unconfirmed", () => {
+    const before = { stored: false, permanent: false };
+    expect(isUnconfirmed({ code: "SPN 1761 FMI 18", ...before })).toBe(false);
+    expect(isUnconfirmed({ code: "P0171", ...before })).toBe(true);
+  });
+
+  it("does not take the 24 V of a truck for an overcharged battery", () => {
+    const live = (volts: number) => ({ live: [{ pid: 0x0c, value: 600 }, { pid: 0x42, value: volts }] });
+    const input = { brand: "", faultsRead: true, faults: [], milOn: null, readiness: [], findings: [], ...NO_OBSERVATIONS };
+    expect(whatToDo({ ...input, ...live(27.8) }).items).toEqual([]);
+    expect(whatToDo({ ...input, ...live(15.9) }).items).toHaveLength(1);
   });
 
   it("does not call an unread fault memory an empty one", () => {

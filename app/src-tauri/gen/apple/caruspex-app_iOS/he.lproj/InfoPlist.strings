@@ -1,0 +1,3 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex מתקשר עם מתאמי Bluetooth LE בשקע האבחון של הרכב. הוא מתחבר רק למתאם שבחרת.";
+"NSLocalNetworkUsageDescription" = "Caruspex מתקשר עם מתאמי Wi-Fi בשקע האבחון של הרכב.";
+"NSPhotoLibraryUsageDescription" = "Caruspex מקבל רק תמונה שבחרת בעצמך. הוא אף פעם לא עובר על התמונות שלך.";

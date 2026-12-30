@@ -11,6 +11,7 @@ import type {
   OpenedTextFile,
   ProblemReports,
 } from "../types";
+import app from "../../../package.json";
 import { DEFAULT_SETTINGS } from "../types";
 import { setCoreLanguage } from "./core";
 import { applyPollInterval } from "./session";
@@ -107,7 +108,11 @@ let calSeq = 1;
 const calKey = (carId: string, name: string) => carId + "::" + name;
 
 export const appHandlers: PartialHandlers = {
-  app_info: () => ({ version: "0.9.0", hasBle: true, accessories: false, platform: "browser", documentsDir: "~/Dokumente" }),
+  // Nothing runs in the background here, and a browser has no command line.
+  set_foreground: () => undefined,
+  write_report: () => false,
+  cli_report_failed: () => undefined,
+  app_info: () => ({ version: app.version, hasBle: true, accessories: false, platform: "browser", documentsDir: "~/Dokumente" }),
   set_language: async ({ code }) => {
     await setCoreLanguage(code);
   },
@@ -157,7 +162,7 @@ export const appHandlers: PartialHandlers = {
     const report = {
       format: "caruspex-report",
       version: 2,
-      app: "0.9.0",
+      app: app.version,
       system: "browser",
       ...Object.fromEntries(known),
       ...(details ? { details: details.split("\n") } : {}),
@@ -243,6 +248,7 @@ export const appHandlers: PartialHandlers = {
   },
   garage_load: () => readJson<GarageCar[]>(GARAGE_KEY, []),
   garage_save: ({ cars }) => writeJson(GARAGE_KEY, cars),
+  garage_check: () => undefined,
   garage_snapshot: () => undefined,
   // ?damaged in the address shows the notice on the garage page.
   garage_damaged: () => (new URLSearchParams(window.location.search).has("damaged") ? "Caruspex/garage.json.damaged" : null),

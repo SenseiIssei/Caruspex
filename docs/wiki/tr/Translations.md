@@ -1,7 +1,7 @@
-<!-- en: 86041b7b -->
+<!-- en: 0da638ac -->
 # Çeviriler
 
-Caruspex 19 dil konuşur: Arapça, İbranice, Çince, Çekçe, Felemenkçe, İngilizce, Fransızca, Almanca, Hintçe, Endonezce, İtalyanca,
+Caruspex 20 dil konuşur: Arapça, İbranice, Çince (basitleştirilmiş ve geleneksel), Çekçe, Felemenkçe, İngilizce, Fransızca, Almanca, Hintçe, Endonezce, İtalyanca,
 Japonca, Korece, Lehçe, Portekizce, Rusça, İspanyolca, Türkçe ve Ukraynaca. Dilinizde kulağa yanlış gelen bir metin varsa
 lütfen bana söyleyin. Geliştirici olmanız gerekmez.
 
@@ -11,6 +11,9 @@ lütfen bana söyleyin. Geliştirici olmanız gerekmez.
 2. Arayüzün yeni metinleri `app/src/i18n/new-texts/` içindedir; bir metnin tüm dilleri bir aradadır.
 3. Kimliği değil yalnızca metni değiştirin ve bir pull request açın. Ya da eski ve daha iyi metinle
    [bir konu açın](Reporting-a-problem.md).
+
+Geleneksel Çincenin klasörü yoktur: derleme sırasında basitleştirilmiş metinlerden, `translations/zh-Hant.txt` içindeki kelime
+çiftleriyle oluşturulur. Bir kelime yanlışsa çifti orada düzeltin.
 
 ## Kurallar
 

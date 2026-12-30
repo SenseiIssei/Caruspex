@@ -2,7 +2,7 @@
 
 ## Dov'è la presa?
 
-Ogni auto venduta in Europa dal 2001 (benzina) o dal 2004 (diesel), e negli USA dal 1996, ha una presa OBD a 16 poli a portata del conducente. I posti più comuni:
+Ogni auto venduta in Europa dal 2001 (benzina) o dal 2004 (diesel), negli USA dal 1996 e in Giappone dal 2008 (nuovi modelli), ha una presa OBD a 16 poli a portata del conducente. I posti più comuni:
 
 - sotto il cruscotto, a sinistra o a destra del piantone dello sterzo,
 - sopra i pedali,
@@ -11,6 +11,8 @@ Ogni auto venduta in Europa dal 2001 (benzina) o dal 2004 (diesel), e negli USA 
 - nella console centrale, a volte dietro un piccolo sportellino.
 
 Per più di 200 generazioni di auto e 35 moto Caruspex conosce il punto esatto. L'assistente di collegamento lo segna su una pianta dell'abitacolo e in un primo piano del lato guida; per le moto mostra una vista laterale con la presa diagnostica e il cavo adattatore che serve.
+
+La pianta mostra sempre un'auto con il volante a sinistra. Se il tuo è a destra, guarda da quel lato.
 
 > L'elenco delle posizioni della presa è una nostra raccolta e non è stato verificato su ogni auto. Se sulla tua il punto è sbagliato, faccelo sapere con un [rapporto di prova](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

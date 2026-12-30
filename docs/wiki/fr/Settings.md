@@ -1,4 +1,4 @@
-<!-- en: 35714a71 -->
+<!-- en: 8199679d -->
 # Réglages
 
 Tout s'applique immédiatement, sauf la langue et l'apparence, qui changent au prochain démarrage.
@@ -32,7 +32,7 @@ Ces réglages sont pour les adaptateurs difficiles. Les valeurs par défaut conv
 
 ## Fenêtre et langue
 
-- **Langue** : 19 langues, ou celle de votre système. **Apparence** : sombre, claire ou comme le système.
+- **Langue** : 20 langues, ou celle de votre système. **Apparence** : sombre, claire ou comme le système.
 - Rechercher une nouvelle version et **Installer les mises à jour automatiquement**, voir [Mises à jour et vérification](Updates-and-verifying-downloads.md).
 
 - **Unités** et **Devise** : selon la région ou choisies à la main, par exemple miles, °F, gallons et mpg.

@@ -26,7 +26,7 @@ import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { unreadText, unreadUnits } from "../lib/unitFaults";
 import { usePhoneLayout } from "../lib/platform";
 import { useAllFaults } from "../state/allFaults";
-import { faultUrgency, isPending } from "../state/advice";
+import { faultUrgency, isUnconfirmed } from "../state/advice";
 import type { DashboardFinding } from "../state/session";
 import { useProMode, useSession, useSettings } from "../state/session";
 import { ClearCard } from "./faults/ClearCard";
@@ -390,7 +390,7 @@ export default function FaultsPage() {
                 const tone = severityColor(e.info.severity);
                 const meta: string[] = [];
                 if (pro) meta.push(e.fault.kind);
-                else if (isPending(e.fault)) meta.push(tr("noch nicht bestätigt"));
+                else if (isUnconfirmed(e.fault)) meta.push(tr("noch nicht bestätigt"));
                 if (e.fault.ecu) meta.push(e.fault.ecu);
                 if (pro && e.info.systemName) meta.push(e.info.systemName);
                 return (
@@ -512,7 +512,7 @@ function FaultDetail({
         <div className="faults-advice">
           <div className="strong">{tr("Darf ich weiterfahren?")}</div>
           <div>{info.advice}</div>
-          {isPending(fault) ? (
+          {isUnconfirmed(fault) ? (
             <div className="subtle">
               {tr("Noch nicht bestätigt: das Steuergerät hat den Fehler einmal bemerkt und prüft bei den nächsten Fahrten weiter.")}
             </div>

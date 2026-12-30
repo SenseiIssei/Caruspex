@@ -16,7 +16,7 @@ import { knowledgeHandlers as catalogHandlers } from "./areas/knowledge";
 import { xrayHandlers } from "./areas/xray";
 import { tuneHandlers } from "./areas/tune";
 
-const handlers: PartialHandlers = {
+export const handlers: PartialHandlers = {
   ...appHandlers,
   ...knowledgeHandlers,
   ...sessionHandlers,

@@ -1,4 +1,4 @@
-//! Built-in demo vehicle: a simulated ELM327 with a simulated car behind it.
+//! Demo vehicle: a simulated ELM327 with a simulated car behind it.
 //!
 //! [`DemoTransport`] plugs into the ELM327 driver like a serial port or a
 //! Wi-Fi dongle, but everything happens in-process. It plays the adapter
@@ -178,7 +178,7 @@ pub struct DemoOptions {
     pub vehicle: DemoVehicle,
 
     /// The truck's dashboard shows 200 000 km less than engine and
-    /// tachograph (see [`truck::TruckSim::with_odometer_mismatch`]).
+    /// tachograph (see the `odometer_mismatch` variant of the demo truck pack).
     pub truck_odometer_mismatch: bool,
 
     /// The engine control unit refuses the extended diagnostic session
@@ -191,8 +191,12 @@ pub struct DemoOptions {
     /// after a new connection.
     pub service: DemoService,
 
-    /// A vehicle pack instead of the built-in car. `None`: built-in car.
+    /// The vehicle pack behind the adapter. `None`: the shipped pack of the chosen vehicle
+    /// (demo-car or demo-truck).
     pub pack: Option<std::sync::Arc<VehiclePack>>,
+
+    /// Named pack variants to apply when loading `pack`.
+    pub variants: Vec<String>,
 
     /// Overrides the pack seed. `None`: the pack setting or its default.
     pub seed: Option<DemoSeed>,
@@ -216,6 +220,7 @@ impl Default for DemoOptions {
             refuse_extended_session: false,
             service: DemoService::default(),
             pack: None,
+            variants: Vec::new(),
             seed: None,
             session: None,
         }
@@ -294,6 +299,12 @@ impl DemoTransport {
         self.d.resolved_seed()
     }
 
+    /// Whether the caller chose a vehicle pack (`DemoOptions::pack`).
+    /// Without one the demo runs the shipped pack of the demo car or truck.
+    pub fn pack_chosen(&self) -> bool {
+        self.d.pack_chosen()
+    }
+
     /// Why the seed could not be resolved, when CARUSPEX_DEMO_SEED is invalid.
     /// A caller that starts a demo session reports this and does not use the
     /// transport.
@@ -311,6 +322,14 @@ impl DemoTransport {
     /// loaded pack has a fuel schedule.
     pub fn next_drive_start_after(&self, t: f64) -> Option<f64> {
         self.d.pack.as_ref()?.next_drive_start_after(t)
+    }
+
+    /// Why the pack could not be set up: a name in
+    /// [`DemoOptions::variants`] that the pack does not define, or an invalid
+    /// CARUSPEX_DEMO_SEED (see [`DemoTransport::seed_error`]). A caller that
+    /// starts a demo session reports this and does not use the transport.
+    pub fn pack_error(&self) -> Option<&str> {
+        self.d.pack_error()
     }
 }
 

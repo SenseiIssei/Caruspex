@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Výběr adaptéru
 
 Adaptér je zástrčka mezi diagnostickou zásuvkou auta a vaším počítačem nebo telefonem. Který se hodí, záleží na
@@ -8,7 +8,7 @@ Adaptér je zástrčka mezi diagnostickou zásuvkou auta a vaším počítačem 
 
 | Vaše auto | Co se hodí |
 |---|---|
-| Téměř každé auto: v Evropě benzín od roku 2001 a diesel od roku 2004, v USA od roku 1996 | adaptér **ELM327** přes USB, Bluetooth nebo Wi-Fi, nebo **OBDLink** |
+| Téměř každé auto: v Evropě benzín od roku 2001 a diesel od roku 2004, v USA od roku 1996, [Japonsko, Čína a Korea](Vehicles-and-coverage.md#japan-china-and-korea) o několik let později | adaptér **ELM327** přes USB, Bluetooth nebo Wi-Fi, nebo **OBDLink** |
 | VW, Audi, Seat a Škoda přibližně od roku 1990 do 2004 | **kabel KKL** (VAG 409.1), nejlépe s čipem FTDI: dosáhne na každou řídicí jednotku |
 | BMW a Mini od řady F (přibližně od roku 2008) | adaptér ELM327, nebo **kabel ENET** pro všechny řídicí jednotky |
 | BMW řady E, pro řídicí jednotky přes K-linku | **kabel K+DCAN** v poloze K-linka, viz [Starší vozy VW a BMW](Older-VW-and-BMW-cars.md) |

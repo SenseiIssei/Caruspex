@@ -8,6 +8,7 @@ import { Button, Card } from "../../components/ui";
 import { translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
+import { batteriesInRow } from "../../lib/voltage";
 import { navigate } from "../../shell/nav";
 import { changeLive, startLive, stopLive, useLiveRun } from "../../state/liveRun";
 import { useLiveValues } from "../../state/liveView";
@@ -170,9 +171,10 @@ export function GaugeCard({ connected }: { connected: boolean }) {
 function LiveGauge({ spec }: { spec: PidInfo }) {
   useUnits();
   const value = useLiveValues([spec.key])[0];
+  const times = spec.key === 0x42 ? batteriesInRow(value ?? 0) : 1;
   const shown = (v: number) => toShown(v, spec.unit, spec.name);
 
-  let [low, high] = shownRange(spec.displayMin, spec.displayMax, spec.unit, spec.name);
+  let [low, high] = shownRange(spec.displayMin * times, spec.displayMax * times, spec.unit, spec.name);
   if (high <= low) {
     low = 0;
     high = 100;
@@ -188,8 +190,8 @@ function LiveGauge({ spec }: { spec: PidInfo }) {
         max={high}
         value={value === undefined ? null : shown(value)}
         decimals={decimals}
-        warnFrom={warn ? shown(spec.warnLow) : undefined}
-        warnTo={warn ? shown(spec.warnHigh) : undefined}
+        warnFrom={warn ? shown(spec.warnLow * times) : undefined}
+        warnTo={warn ? shown(spec.warnHigh * times) : undefined}
         size={170}
       />
     </div>
