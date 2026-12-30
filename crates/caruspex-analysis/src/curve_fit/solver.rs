@@ -8,6 +8,9 @@
 //! solver, reducing each linear step to an M x M system (M <= 19), and computes the exact
 //! posterior covariance Sigma_q = S^-1 to propagate +-1 sigma uncertainty bands.
 
+// The loops run over rows and columns of several arrays at once, as the formulas do.
+#![allow(clippy::needless_range_loop)]
+
 use std::f64;
 
 pub const SCALE_INT16: f64 = 655.35; // 65535 / 100
