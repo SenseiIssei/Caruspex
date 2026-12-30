@@ -2,7 +2,7 @@
 
 ## Soket nerede?
 
-Avrupa'da 2001'den (benzinli) veya 2004'ten (dizel), ABD'de ise 1996'dan beri satılan her aracın, sürücünün uzanabileceği yerde 16 pinli bir OBD soketi vardır. Alışılmış yerler:
+Avrupa'da 2001'den (benzinli) veya 2004'ten (dizel), ABD'de 1996'dan, Japonya'da ise 2008'den (yeni modeller) beri satılan her aracın, sürücünün uzanabileceği yerde 16 pinli bir OBD soketi vardır. Alışılmış yerler:
 
 - torpido altında, direksiyon kolonunun solunda veya sağında,
 - pedalların üstünde,
@@ -11,6 +11,8 @@ Avrupa'da 2001'den (benzinli) veya 2004'ten (dizel), ABD'de ise 1996'dan beri sa
 - orta konsolda, bazen küçük bir kapağın arkasında.
 
 Caruspex, 200'den fazla araç kuşağı ve 35 motosiklet için tam yeri bilir. Bağlantı yardımcısı bu yeri bir yerleşim planında ve sürücü tarafının yakın görünümünde işaretler; motosikletler için teşhis soketini ve gereken adaptör kablosunu içeren bir yan görünüm gösterir.
+
+Yerleşim planı her zaman direksiyonu solda olan bir araç gösterir. Sizinki sağdaysa o tarafa bakın.
 
 > Soket yerleri listesi kendi derlememizdir ve her araçta kontrol edilmemiştir. Yer sizin aracınız için yanlışsa lütfen bir [test raporu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) ile bize bildirin.
 

@@ -10,7 +10,7 @@ Voor de meeste mensen is een USB-ELM327 met een FTDI- of CH340-chip, of een OBDL
 
 ## Werkt het met mijn auto?
 
-Elke auto met OBD-II of EOBD werkt voor de motor: in Europa benzineauto's vanaf 2001 en diesels vanaf 2004, in de VS vanaf 1996. Oudere auto's van de VW-groep vanaf ongeveer 1990 werken via de KKL-kabel. De pagina **Voertuigen** zegt welke weg werkt voor een bepaalde auto. Motoren vanaf Euro 5 werken met een adapterkabel voor hun diagnosestekker.
+Elke auto met OBD-II of EOBD werkt voor de motor: in Europa benzineauto's vanaf 2001 en diesels vanaf 2004, in de VS vanaf 1996, in Japan nieuwe modellen vanaf oktober 2008. Oudere auto's van de VW-groep vanaf ongeveer 1990 werken via de KKL-kabel. De pagina **Voertuigen** zegt welke weg werkt voor een bepaalde auto. Motoren vanaf Euro 5 werken met een adapterkabel voor hun diagnosestekker.
 
 ## Is het op mijn auto getest?
 

@@ -13,7 +13,7 @@ caruspex_cli read --demo
 caruspex_cli ports
 caruspex_cli read --port COM5
 
-# WLAN 适配器，以及用网线连接的 BMW
+# Wi-Fi 适配器，以及用网线连接的 BMW
 caruspex_cli read --tcp 192.168.0.10
 caruspex_cli ecus --enet auto
 
@@ -40,11 +40,11 @@ caruspex_cli kkl --port COM3 --address 01 --groups 1,2,3
 # 某款车型的厂家数值
 caruspex_cli custom --pack "obdb:toyota prius 2018"
 
-# 记录一次会话，以后回放
+# 录制一次会话，以后回放
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
-# 把记录变成演示用的车
+# 把录制文件变成演示用的车
 caruspex_cli pack-from-recording session.jsonl -o mycar.json
 caruspex_cli read --demo-pack mycar.json
 
@@ -93,7 +93,7 @@ caruspex_cli j1939 --port COM5
 |---|---|
 | `--demo` | 连接演示车辆 |
 | `--port <port\|auto>`, `--tcp <host:port>`, `--bluetooth <address\|auto>`, `--enet <address\|auto>`, `--can <spec>` | 启动时连接 |
-| `--replay <file.jsonl>` | 回放一段记录 |
+| `--replay <file.jsonl>` | 回放一段录制 |
 | `--report <file>` | 连接后生成报告，然后退出 |
 | `--page <name>` | 打开指定页面，例如 `faults` 或 `live` |
 | `--mode <beginner\|pro>`, `--language <code>`, `--theme <dark\|light>` | 仅对本次运行生效 |

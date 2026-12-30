@@ -10,7 +10,7 @@ Hayır. Caruspex, MIT lisansı altında özgür bir yazılımdır; reklam, hesap
 
 ## Aracımla çalışır mı?
 
-OBD-II veya EOBD'li her araç motor için çalışır: Avrupa'da 2001'den itibaren benzinliler ve 2004'ten itibaren dizeller, ABD'de 1996'dan itibaren. Yaklaşık 1990'dan sonraki eski VW grubu araçlar KKL kablosuyla çalışır. **Araçlar** sayfası belirli bir araç için hangi yolun işe yaradığını söyler. Euro 5'ten itibaren motosikletler, teşhis soketleri için bir adaptör kablosuyla çalışır.
+OBD-II veya EOBD'li her araç motor için çalışır: Avrupa'da 2001'den itibaren benzinliler ve 2004'ten itibaren dizeller, ABD'de 1996'dan itibaren, Japonya'da Ekim 2008'den itibaren yeni modeller. Yaklaşık 1990'dan sonraki eski VW grubu araçlar KKL kablosuyla çalışır. **Araçlar** sayfası belirli bir araç için hangi yolun işe yaradığını söyler. Euro 5'ten itibaren motosikletler, teşhis soketleri için bir adaptör kablosuyla çalışır.
 
 ## Benim aracımda test edildi mi?
 
