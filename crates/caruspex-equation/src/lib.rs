@@ -26,6 +26,7 @@ fn parse_number(text: &str) -> Option<f64> {
 }
 
 mod kept;
+pub mod sampling;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Op {
@@ -2688,7 +2689,7 @@ fn prepare_table_with_kind(points: Vec<[f64; 2]>, kind: CurveKind) -> PreparedTa
 /// The value of a pre-validated, x-sorted table at `x`: linear between the
 /// two points around `x`, the `y` of the nearest end outside them. No points
 /// pass `x` through.
-fn evaluate_curve(x: f64, sorted: &[[f64; 2]], kind: CurveKind) -> f64 {
+pub(crate) fn evaluate_curve(x: f64, sorted: &[[f64; 2]], kind: CurveKind) -> f64 {
     if sorted.is_empty() {
         return x;
     }
