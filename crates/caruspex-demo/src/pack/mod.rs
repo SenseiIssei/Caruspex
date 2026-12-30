@@ -9,6 +9,7 @@ pub mod schedule;
 mod signal;
 mod vehicle;
 
+use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::Arc;
 
@@ -23,6 +24,35 @@ pub struct BuiltinPack {
     pub json: &'static str,
     /// The variant of the pack that is meant, for packs that share a file.
     pub variant: Option<&'static str>,
+}
+
+impl BuiltinPack {
+    /// The name in a language and the protocol number, for a list of packs.
+    /// Reads past the rest, loading every pack for that would be a waste.
+    pub fn title(&self, lang: &str) -> Result<(String, i32), String> {
+        #[derive(serde::Deserialize)]
+        struct Head {
+            #[serde(default)]
+            name: BTreeMap<String, String>,
+            protocol: String,
+            #[serde(default)]
+            variants: BTreeMap<String, VariantHead>,
+        }
+        #[derive(serde::Deserialize)]
+        struct VariantHead {
+            #[serde(default)]
+            name: BTreeMap<String, String>,
+        }
+
+        let wrong = |e: String| format!("built-in pack {}: {e}", self.id);
+        let mut head: Head = serde_json::from_str(self.json).map_err(|e| wrong(e.to_string()))?;
+        let protocol = i32::from_str_radix(&head.protocol, 16).map_err(|e| wrong(e.to_string()))?;
+        if let Some(variant) = self.variant.and_then(|v| head.variants.remove(v)) {
+            head.name = variant.name;
+        }
+        let name = head.name.remove(lang).or_else(|| head.name.remove("en"));
+        Ok((name.unwrap_or_else(|| self.id.to_string()), protocol))
+    }
 }
 
 const DEMO_CAR: &str = include_str!("../../packs/demo-car.json");

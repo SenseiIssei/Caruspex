@@ -16,8 +16,13 @@ use crate::truck::TimedFrame;
 const SPAN_MS: u64 = 5000;
 
 impl Impl {
+    /// The pack decides, since any pack can be chosen for either vehicle.
     pub(crate) fn is_truck(&self) -> bool {
-        self.options.vehicle == DemoVehicle::Truck
+        if self.pack.is_some() {
+            self.has_j1939()
+        } else {
+            self.options.vehicle == DemoVehicle::Truck
+        }
     }
 
     fn j1939_target_kbit(&self) -> Option<u32> {

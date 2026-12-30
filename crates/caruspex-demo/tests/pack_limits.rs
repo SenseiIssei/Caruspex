@@ -159,3 +159,44 @@ fn a_pack_names_what_is_wrong_with_the_car() {
     let error = refused(&unit("", "", r#","condition":["flat_tyre"]"#));
     assert!(error.contains("known are vacuum_leak"), "{error}");
 }
+
+#[test]
+fn freeze_frames_name_known_signals_and_a_time() {
+    let frame = |before: &str| {
+        unit(
+            &format!(
+                r#","diagnostics":{{"freeze_frames":{{"pids":["02"],"frames":[{{"frame":0,"before_clear":{before}}}]}}}}"#
+            ),
+            r#""rpm":{"const":800}"#,
+            "",
+        )
+    };
+    let good = r#"{"at_run_s":1,"code":"P0171","set":{"rpm":900}}"#;
+    assert!(VehiclePack::from_json(&frame(good)).is_ok());
+    let error = refused(&frame(r#"{"at_run_s":1,"code":"P0171","set":{"rmp":900}}"#));
+    assert!(error.contains("unknown signal \"rmp\""), "{error}");
+    let error = refused(&frame(r#"{"code":"P0171"}"#));
+    assert!(error.contains("before_clear needs at_run_s"), "{error}");
+}
+
+#[test]
+fn an_event_also_removes_a_fault_of_the_diagnostics() {
+    let diagnostics = r#","mode01":{"supported":["01"],"values":{"01":{"bytes":"00070000"}}},"diagnostics":{
+        "faults":[{"code":"P0171","before_clear":"stored"},{"code":"P0300","before_clear":"stored"}],
+        "freeze_frames":{"pids":["02"],"frames":[{"frame":0,"before_clear":{"at_run_s":1,"code":"P0171"}}]}}"#;
+    let answers = |events: &str| {
+        let text = unit(diagnostics, "", &format!(r#","events":[{events}]"#));
+        ask(
+            VehiclePack::from_json(&text).expect("pack"),
+            &["ATE0", "ATS0", "ATSP6", "03", "0101", "020200"],
+        )
+    };
+    let all = answers("");
+    assert!(all.contains("430201710300"), "{all}");
+    assert!(all.contains("410182"), "{all}");
+    assert!(all.contains("4202000171"), "{all}");
+    let fewer = answers(r#"{"at_s":1,"dtc":{"unit":"E","remove":"P0171"}}"#);
+    assert!(fewer.contains("43010300"), "{fewer}");
+    assert!(fewer.contains("410181"), "{fewer}");
+    assert!(fewer.contains("4202000000"), "{fewer}");
+}

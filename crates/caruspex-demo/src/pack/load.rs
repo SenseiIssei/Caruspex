@@ -2677,6 +2677,9 @@ fn parse_diagnostics(v: &Value, path: &str, p: &mut Problems) -> Option<UnitDiag
                     let bpath = format!("{ipath}.before_clear");
                     let bm = object(bv, &bpath, p)?;
                     known_keys(bm, &["at_run_s", "code", "set"], &bpath, p);
+                    if !bm.contains_key("at_run_s") {
+                        p.repairable(&bpath, "before_clear needs at_run_s", "drop the snapshot");
+                    }
                     let at_run_s = opt_number(bm, "at_run_s", &bpath, p)?;
                     let code = req_dtc_code(bm, &bpath, p)?;
                     let set = parse_set(bm, &format!("{bpath}.set"), p);
@@ -4916,6 +4919,16 @@ fn collect_diagnostics_refs(diag: &UnitDiagnostics, refs: &mut Vec<String>) {
             Mode06Value::Signal(s) => refs.push(s.clone()),
             Mode06Value::Sum(list) => refs.extend(list.iter().cloned()),
         }
+    }
+    // A freeze frame sets signals to a value, so a misspelt one does nothing.
+    for frame in diag.freeze_frames.iter().flat_map(|f| &f.frames) {
+        refs.extend(
+            frame
+                .before_clear
+                .iter()
+                .flat_map(|b| b.set.keys().cloned()),
+        );
+        refs.extend(frame.after_clear.iter().flat_map(|a| a.set.keys().cloned()));
     }
 }
 

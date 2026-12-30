@@ -1151,12 +1151,11 @@ pub(crate) fn list_demo_packs(language: String) -> Result<Vec<DemoPackInfo>> {
     caruspex_demo::builtin_packs()
         .iter()
         .map(|item| {
-            let pack = caruspex_demo::pack::builtin_checked(item.id)
-                .ok_or_else(|| format!("built-in pack {} is missing", item.id))??;
+            let (name, protocol) = item.title(&language)?;
             Ok(DemoPackInfo {
                 id: item.id.to_string(),
-                name: pack.display_name(&language),
-                protocol: pack.protocol().number().to_string(),
+                name,
+                protocol: protocol.to_string(),
             })
         })
         .collect()
