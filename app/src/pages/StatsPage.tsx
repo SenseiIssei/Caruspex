@@ -170,6 +170,7 @@ export default function StatsPage() {
     }
   };
 
+  const choose = (pid: number) => setSelected(selected === pid ? null : pid);
   const chosen = selected !== null ? series.current.get(selected) : undefined;
   const fmt = (v: number) => localeNumber(chosen ? toShown(v, chosen.unit, chosen.name) : v, 2);
 
@@ -222,7 +223,15 @@ export default function StatsPage() {
                   <tr
                     key={s.pid}
                     className={cx("fade-in", "stats-row", selected === s.pid && "selected")}
-                    onClick={() => setSelected(selected === s.pid ? null : s.pid)}
+                    onClick={() => choose(s.pid)}
+                    tabIndex={0}
+                    aria-selected={selected === s.pid}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        choose(s.pid);
+                      }
+                    }}
                   >
                     <td>{s.name}</td>
                     <td className="stats-trend">

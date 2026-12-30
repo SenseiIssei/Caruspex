@@ -97,6 +97,19 @@ describe("Tile", () => {
     const barHtml = renderTile("bar", emptyText);
     expect(barHtml).toContain("<span>#</span>");
   });
+
+  it("makes a long number smaller, so that a mileage fits", () => {
+    expect(renderTile("number", row({ value: 48213 }))).not.toContain(" long");
+    expect(renderTile("number", row({ value: 148213 }))).toContain("board-number num long");
+  });
+
+  it("shows a count without decimals and a measured value with them", () => {
+    expect(placesOf(2, [0, 20], "")).toBe(0);
+    expect(placesOf(2, [0, 20], "V")).toBe(1);
+    expect(placesOf(14.7, [10, 20], "")).toBe(1);
+    // Lambda has no unit either.
+    expect(placesOf(1, [0, 2], "")).toBe(2);
+  });
 });
 
 it("shows a count without decimals and a ratio with them", () => {

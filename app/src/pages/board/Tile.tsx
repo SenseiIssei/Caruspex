@@ -111,6 +111,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
   const number = read ? Number(picture.slice(2)) : null;
   const unit = shownUnit(value.unit, value.name);
   const warn = value.warn?.map((v) => toShown(v, value.unit, value.name));
+  const figures = number === null ? "--" : localeNumber(number, places);
   const form = tile.form === "round" || tile.form === "bar" ? (range ? tile.form : "number") : tile.form;
 
   if (form === "round" && text === null) {
@@ -126,8 +127,8 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
   return (
     <>
       <div className="board-name">{name}</div>
-      <div className={`board-number num${text !== null ? " text" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
-        <span>{text ?? (number === null ? "--" : localeNumber(number, places))}</span>
+      <div className={`board-number num${text !== null ? " text" : figures.length > 6 ? " long" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
+        <span>{text ?? figures}</span>
         {text === null ? <small className="ltr">{unit}</small> : null}
       </div>
       {form === "bar" && range ? (
