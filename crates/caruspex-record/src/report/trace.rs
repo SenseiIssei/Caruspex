@@ -13,6 +13,7 @@ use std::collections::VecDeque;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 use super::text::{Known, clean_text, holds_known};
+use crate::stn;
 
 /// The lines kept, and their bytes in all.
 const KEPT_LINES: usize = 300;
@@ -670,6 +671,10 @@ fn state(line: &str) -> Option<&'static str> {
 /// are not asked for by the program, and typed in by hand they are hidden.
 fn adapter_command(command: &str) -> String {
     let command = compact(command);
+    if command.contains('|') {
+        let all: Vec<String> = command.split('|').map(adapter_command).collect();
+        return all.join(" | ");
+    }
     let plain = command.bytes().all(|b| b.is_ascii_alphanumeric());
     if (plain && command.len() <= 14 && !command.starts_with("STSN")) || command == "AT@1" {
         command
@@ -683,6 +688,26 @@ fn is_adapter_command(command: &str) -> bool {
     c.starts_with("AT") || c.starts_with("ST")
 }
 
+/// An STPX: its settings, and the digits it sends to the car. Behind other
+/// commands of the same line it is the one that is answered.
+fn sent_with_header(command: &str) -> Option<(String, String)> {
+    let command = compact(command);
+    let (before, last) = match command.rsplit_once('|') {
+        Some((before, last)) => (format!("{} | ", adapter_command(before)), last),
+        None => (String::new(), command.as_str()),
+    };
+    let parameters = stn::stpx(last)?;
+    let mut shown = format!("{before}STPX");
+    for (name, value) in parameters.iter().filter(|(name, _)| *name != 'D') {
+        // A header has at most eight digits; more would be something else.
+        if value.len() > 8 {
+            return None;
+        }
+        shown.push_str(&format!(" {name}:{value}"));
+    }
+    Some((shown, stn::sent(last)))
+}
+
 /// The answer to a setting: what the adapter calls itself, its voltage and
 /// protocol, or a state.
 fn adapter_answer(command: &str, line: &str) -> String {
@@ -694,6 +719,15 @@ fn adapter_answer(command: &str, line: &str) -> String {
         "ATZ" | "ATI" | "ATWS" | "ATD" | "AT@1" | "ATRV" | "ATDP" | "ATDPN" | "STI" | "STDI"
     );
     let printable = line.bytes().all(|b| (0x20..0x7F).contains(&b));
+    // The key bytes of a K-line, "1:EF 2:8F": which protocol the unit has.
+    let key_bytes = compact(command) == "ATKW"
+        && line.len() <= 12
+        && line
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() || matches!(b, b':' | b' '));
+    if key_bytes {
+        return line.trim().to_string();
+    }
     if says_itself && printable && line.len() <= 48 {
         clean_text(line, &Known::default())
     } else {
@@ -858,11 +892,15 @@ impl Reader<'_> {
 
 /// One request through the adapter and the lines that came back.
 fn exchange(command: &str, answers: &[&str], cut: bool) -> String {
-    if is_adapter_command(command) {
+    let with_header = sent_with_header(command);
+    if with_header.is_none() && is_adapter_command(command) {
         let all: Vec<String> = answers.iter().map(|l| adapter_answer(command, l)).collect();
         return format!("{} -> {}", adapter_command(command), all.join(" | "));
     }
-    let digits = compact(command);
+    let (shown, digits) = match with_header {
+        Some((shown, digits)) => (format!("{shown}: "), digits),
+        None => (String::new(), compact(command)),
+    };
     let request = is_hex(&digits)
         .then(|| Request::of(&to_bytes(&digits)))
         .flatten();
@@ -938,7 +976,7 @@ fn exchange(command: &str, answers: &[&str], cut: bool) -> String {
     if cut {
         out.push("...".to_string());
     }
-    format!("{} -> {}", request.text(), out.join(" | "))
+    format!("{shown}{} -> {}", request.text(), out.join(" | "))
 }
 
 // --- K-line and TP 2.0 ------------------------------------------------------

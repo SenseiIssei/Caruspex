@@ -803,7 +803,7 @@
 ["Smart","Fortwo","450",1998,2007,9,3,1,1,0,0,"5436789",0,"","","450","City-Coupé|Crossblade|Smart K",false,0,false,0,false],
 ["Smart","Roadster","452",2003,2005,10,1,1,1,0,4,"6543789",0,"","","452","Roadster Coupé",false,0,false,0,false],
 ["Smart","Forfour","454",2004,2006,0,3,1,1,0,4,"6543789",0,"Technik vom Mitsubishi Colt.","Mitsubishi Colt technology.","454","",false,0,false,0,false],
-["Smart","Fortwo","451",2007,2014,9,19,1,1,0,4,"6543789",1,"","","451","electric drive",false,0,false,0,false],
+["Smart","Fortwo","451",2007,2015,9,19,1,1,0,4,"6543789",1,"","","451","electric drive",false,0,false,0,false],
 ["Smart","Fortwo","453",2014,2024,9,17,1,1,0,1,"6789543",1,"","","453","EQ fortwo",false,0,false,0,false],
 ["Smart","Forfour","453",2014,2021,0,17,1,1,0,1,"6789543",1,"Technik vom Renault Twingo III.","Renault Twingo III technology.","453","EQ forfour",false,0,false,0,false],
 ["Smart","#1","HX11",2022,0,3,16,1,1,0,1,"6789543",1,"","","","1",false,0,false,0,false],

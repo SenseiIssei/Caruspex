@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Informar de un problema
 
 ## La forma fácil
@@ -21,6 +21,12 @@ También puedes copiarlo o guardarlo. Caruspex todavía no puede enviar un infor
 | marca, modelo y año del coche | tus notas del garaje |
 | las últimas peticiones al coche con sus respuestas | tu carpeta personal |
 | las últimas páginas y botones, y lo que hacía el programa | lo que escribiste en cualquier otro sitio |
+
+## Faltan centralitas o no se conecta
+
+Pulsa **Revisar todo el coche**. El botón está junto al error cuando falla la conexión, en la página de inicio cuando no se encontraron centralitas, en la ventana para informar de un problema y en los ajustes. Pon el contacto, quédate parado y espera unos minutos. Caruspex solo lee: el adaptador, el coche, cada valor una vez, las averías y cada centralita.
+
+Al final hay **un archivo** con todo lo que dijeron el adaptador y el coche, con tiempos. Antes puedes verlo todo; lo que nunca está en un informe tampoco está ahí. **Guardar y abrir el correo** guarda el archivo, lo muestra en su carpeta y abre un correo para mí: arrastra el archivo dentro. No lo publiques en GitHub, donde cualquiera puede leerlo.
 
 ## Qué camino
 

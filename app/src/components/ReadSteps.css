@@ -1,0 +1,7 @@
+/* The steps of "Alles auslesen" and of "Auto komplett prüfen". */
+.read-all-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.read-all-step { display: flex; align-items: flex-start; gap: 12px; }
+.read-all-mark { flex: none; width: 20px; height: 22px; display: grid; place-items: center; }
+.read-all-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.read-all-texts > .subtle:empty { display: none; }
+.read-all-title { font-weight: 600; }

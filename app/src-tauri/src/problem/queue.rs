@@ -52,7 +52,7 @@ fn when_of(name: &str) -> Option<u64> {
 
 /// Whether a file of this name in the folder is one of the queue.
 pub(crate) fn is_ours(name: &str) -> bool {
-    when_of(name).is_some() || name == SENT_FILE || name == PART
+    when_of(name).is_some() || name == SENT_FILE || name == PART || super::check::is_ours(name)
 }
 
 impl Queue {

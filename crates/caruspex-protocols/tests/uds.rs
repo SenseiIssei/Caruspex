@@ -308,6 +308,101 @@ fn engine_and_gearbox_without_a_receive_filter() {
     assert!(!elm.headers_on());
 }
 
+fn swept(request: u32) -> EcuDefinition {
+    EcuDefinition {
+        any_answer: true,
+        ..ecu(request, request + 8, "swept")
+    }
+}
+
+/// A Mercedes Sprinter W906 answers 784 on 785. The scan hears it there and
+/// reads it on that id alone.
+#[test]
+fn a_unit_is_found_on_whatever_id_it_answers() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("3E00", reply(&["7F 3E 12"], &["785 03 7F 3E 12"]));
+        s.set("1902FF", reply(&["7F 19 11"], &["785 03 7F 19 11"]));
+    });
+    clear_sent(&script);
+    let found = scan(&mut elm, &[swept(0x784)]);
+    assert!(found[0].present && !found[0].dtcs_read);
+    let unit = &found[0].definition;
+    assert_eq!((unit.request, unit.response), (0x784, 0x785));
+    assert!(!unit.any_answer);
+    let commands = sent(&script);
+    let at = |c: &str| commands.iter().position(|s| s == c).expect("sent");
+    assert!(at("ATSH784") < at("ATCF700") && at("ATCF700") < at("ATCM700"));
+    assert!(at("ATCM700") < at("ATH1") && at("ATH1") < at("3E00"));
+    assert!(at("3E00") < at("ATCRA785") && at("ATCRA785") < at("1902FF"));
+    assert_eq!(count(&script, "ATCRA78C"), 0);
+    assert!(!elm.headers_on());
+}
+
+/// Nobody there: the two questions of every scan, and no more.
+#[test]
+fn a_missing_unit_of_the_sweep_costs_two_questions() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().obd_sent.clear();
+    let found = scan(&mut elm, &[swept(0x784), swept(0x788)]);
+    assert!(found.iter().all(|e| !e.present && !e.refused_by_adapter));
+    let asked = script.lock().unwrap().obd_sent.clone();
+    assert_eq!(asked, ["3E00", "22F187", "3E00", "22F187"]);
+}
+
+/// An adapter without the filter for a range, and a car that uses the range
+/// for messages of its own, are asked at request + 8 as before.
+#[test]
+fn without_an_open_ear_the_sweep_listens_at_the_usual_id() {
+    let _lang = german();
+    let plain = reply(&["7E 00"], &["78C 02 7E 00"]);
+    let (mut elm, script) = script_rig_with("6", |s| s.set("3E00", plain.clone()));
+    script.lock().unwrap().refused = BTreeSet::from(["ATCM700".into()]);
+    let found = scan(&mut elm, &[swept(0x784)]);
+    assert!(found[0].present);
+    assert_eq!(found[0].definition.response, 0x78C);
+    assert!(count(&script, "ATCRA78C") >= 1);
+    // It is not tried again at the next address.
+    scan(&mut elm, &[swept(0x788)]);
+    assert_eq!(count(&script, "ATCF700"), 1);
+
+    let traffic = [
+        "75D 08 01 02 03 04 05 06",
+        "7FF 01 00 00 00 00 00 00",
+        "72A 02 11 22",
+    ];
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set_all("3E00", vec![reply(&[], &traffic), plain]);
+    });
+    let found = scan(&mut elm, &[swept(0x784), swept(0x788)]);
+    assert!(elm.one_answer_id());
+    assert!(found[0].present && found[0].definition.response == 0x78C);
+    // The range is not opened a second time.
+    assert_eq!(count(&script, "ATCF700"), 1);
+    assert_eq!(count(&script, "ATCRA790"), 1);
+}
+
+/// The guess of the list counts there, not request + 8: a Renault answers at
+/// request + 20 (hex).
+#[test]
+fn without_an_open_ear_a_renault_is_heard_at_its_own_guess() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("3E00", reply(&["7E 00"], &["720 02 7E 00"]));
+    });
+    script.lock().unwrap().refused = BTreeSet::from(["ATCM700".into()]);
+    let unit = EcuDefinition {
+        response: 0x720,
+        ..swept(0x700)
+    };
+    let found = scan(&mut elm, &[unit]);
+    assert!(found[0].present);
+    assert_eq!(found[0].definition.response, 0x720);
+    assert!(count(&script, "ATCRA720") >= 1);
+    assert_eq!(count(&script, "ATCRA708"), 0);
+}
+
 #[test]
 fn uds_answers_in_single_and_multi_frames_with_and_without_headers() {
     let _lang = german();
@@ -478,70 +573,6 @@ fn response_pending_in_the_same_answer_and_after_asking_again() {
         assert_eq!(dtcs.len(), 1);
         assert_eq!(count(&script, "1902FF"), 3);
     }
-}
-
-/// A unit whose answer id is not known: the scan listens to all ids from 700
-/// to 7FF and reads the unit where it answered. Pairs as on a Renault 5 E-Tech
-/// (7D8 answers on 7C8, busy at first).
-#[test]
-fn a_unit_with_an_open_answer_id_is_found_where_it_answers() {
-    let _lang = german();
-    let open = |request: u32, guess: u32| EcuDefinition {
-        any_answer: true,
-        ..ecu(request, guess, "Nobody knows")
-    };
-    let list = [
-        open(0x7D8, 0x7E0),
-        open(0x700, 0x720),
-        ecu(0x760, 0x768, "ABS"),
-    ];
-    let (mut elm, script) = script_rig("6");
-    script.lock().unwrap().set_all(
-        "3E00",
-        vec![
-            // Somebody else on these ids first, then the unit.
-            reply(
-                &[],
-                &["7C1 02 10 03 00 00 00 00 00", "7C8 03 7F 3E 21 00 00 00 00"],
-            ),
-            reply(&["NO DATA"], &["NO DATA"]),
-            reply(&["7E 00"], &["768 02 7E 00 00 00 00 00 00"]),
-        ],
-    );
-    script.lock().unwrap().set(
-        "1902FF",
-        reply(&["59 02 FF 40 35 1C AF"], &["7C8 07 59 02 FF 40 35 1C AF"]),
-    );
-    clear_sent(&script);
-    let found = scan(&mut elm, &list);
-    let unit = find_ecu(&found, 0x7D8);
-    assert!(unit.present && unit.dtcs_read, "{}", unit.note);
-    assert_eq!(unit.definition.response, 0x7C8);
-    // Silent: asked once, and the guess stays in the list.
-    let silent = find_ecu(&found, 0x700);
-    assert!(!silent.present && !silent.refused_by_adapter);
-    assert_eq!(silent.definition.response, 0x720);
-    // The next unit has its own filter again.
-    assert!(find_ecu(&found, 0x760).present);
-    let commands = sent(&script);
-    let at = |c: &str| commands.iter().position(|s| s == c).unwrap();
-    assert!(at("ATCM700") < at("ATCRA7C8") && at("ATCRA7C8") < at("1902FF"));
-    assert_eq!(count(&script, "3E00"), 3);
-    // Headers that were only needed here are off again.
-    assert!(!elm.headers_on());
-
-    // An adapter without these filters: the guess counts, asked as usual, and
-    // the filters are tried only once.
-    let (mut elm, script) = script_rig("6");
-    script.lock().unwrap().refused.insert("ATCF700".into());
-    script
-        .lock()
-        .unwrap()
-        .set("3E00", reply(&["7E 00"], &["720 02 7E 00 00 00 00 00 00"]));
-    let found = scan(&mut elm, &[open(0x700, 0x720), open(0x701, 0x721)]);
-    assert!(find_ecu(&found, 0x700).present);
-    assert_eq!(find_ecu(&found, 0x700).definition.response, 0x720);
-    assert_eq!(count(&script, "ATCF700"), 1);
 }
 
 /// A unit that starts anew with every request and needs longer than the

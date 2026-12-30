@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Melaporkan masalah
 
 ## Cara mudah
@@ -21,6 +21,12 @@ Kamu juga bisa menyalin atau menyimpannya. Caruspex belum bisa mengirim laporan 
 | merek, model, dan tahun mobil | catatanmu di garasi |
 | permintaan terakhir ke mobil beserta jawabannya | folder pribadimu |
 | halaman dan tombol terakhir, dan apa yang sedang dilakukan program | yang kamu ketik di tempat lain |
+
+## Unit kontrol tidak ditemukan, atau gagal tersambung
+
+Tekan **Periksa seluruh mobil**. Tombolnya ada di samping kesalahan saat gagal tersambung, di halaman awal saat unit kontrol tidak ditemukan, di jendela untuk melaporkan masalah, dan di pengaturan. Nyalakan kunci kontak, tetap berhenti, dan tunggu beberapa menit. Caruspex hanya membaca: adaptor, mobil, setiap nilai satu kali, kesalahan, dan setiap unit kontrol.
+
+Di akhir ada **satu berkas** dengan semua yang dikatakan adaptor dan mobil, beserta waktunya. Kamu bisa melihat semuanya dulu; yang tidak pernah ada dalam laporan juga tidak ada di sana. **Simpan dan buka email** menyimpan berkas, menampilkannya di foldernya, dan membuka email untukku: seret berkas ke dalamnya. Jangan unggah ke GitHub, di sana semua orang bisa membacanya.
 
 ## Lewat mana
 
