@@ -24,6 +24,7 @@ import { DEFAULT_SETTINGS } from "../../types";
 import { ADAPTER_DESCRIPTION, ADAPTER_VERSION, DEMO_VIN, simulate } from "../car";
 import { L } from "../core";
 import { describeDtc } from "../dtc";
+import { expectedUnits, functionRows } from "../functions";
 import { appSeconds, car, emit, link, log, subscribe, wait, type PartialHandlers } from "../runtime";
 import { sessionHandlers } from "../session";
 
@@ -592,6 +593,7 @@ async function scanOne(def: EcuDefinition): Promise<UdsEcuRow> {
     extended29: def.extended29,
     kind: def.kind,
     name: def.name,
+    way: "uds",
     present: false,
     dtcsRead: false,
     partNumber: "",
@@ -1323,6 +1325,7 @@ async function scanAllEcus(device: string, clearAttempts: number): Promise<void>
     }
     await wait(900);
     row.present = true;
+    row.way = unit.kwp2000 ? "kwp2000" : "kwp1281";
     ++present;
     row.identification = `[${protocolName(unit.kwp2000)}]  ${unit.identification.map((l) => l.trim()).join("  |  ")}`;
     const toFault = (f: KlineFault): FaultRow => ({
@@ -1546,6 +1549,13 @@ export const workshopHandlers: PartialHandlers = {
       : [...base, { device: KKL_PORT, description: "FTDI FT232R USB UART (KKL 409.1)", likelyAdapter: true }];
   },
   kkl_ecus: (): KklEcuInfo[] => KKL_ECUS.map(([address]) => ({ address, name: kklEcuName(address), outputTest: [0x01, 0x08, 0x09].includes(address) })),
+  unit_functions: ({ port, units }) => units.map((unit) => functionRows(unit, port)),
+  expected_functions: ({ brand, year, port }) =>
+    expectedUnits(brand, year, port).map(({ port: at, ...unit }) => ({
+      ...unit,
+      name: unit.address === null ? "" : kklEcuName(unit.address),
+      functions: functionRows(unit, at),
+    })),
   open_kkl: ({ device, ecuAddress }) => {
     void openKkl(device, ecuAddress);
   },

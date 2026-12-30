@@ -10,6 +10,9 @@ use caruspex_link::Transport;
 use caruspex_link::timing::sleep_ms;
 use caruspex_net::elm_can::lend_port;
 use caruspex_net::{CanLink, ElmCanLink, StnKLine, Tp20};
+use caruspex_protocols::functions::{
+    FunctionState, OLDER_VAG_UNTIL, TP20_FROM, UnitAt, UnitFunction, Way, function_state,
+};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{Ecu, KLineLog, Kwp1281Fault, VagDiagnosis, VagKLine, VagTp20};
 use caruspex_vehicles::vin::decode_vin;
@@ -153,6 +156,11 @@ fn row_of(ecu: Ecu, unit: &mut dyn VagDiagnosis, bus: &str) -> UdsEcuRow {
         system_name,
         dtcs: faults.as_deref().map(fault_rows).unwrap_or_default(),
         note: faults.err().unwrap_or_default(),
+        way: if bus == TP20 {
+            Way::Tp20.key()
+        } else {
+            Way::on_k_line(unit.protocol()).map_or("", Way::key)
+        },
         ..empty_row(ecu, bus)
     }
 }
@@ -175,6 +183,7 @@ fn empty_row(ecu: Ecu, bus: &str) -> UdsEcuRow {
         dtcs: Vec::new(),
         note: String::new(),
         bus: bus.to_string(),
+        way: "",
     }
 }
 
@@ -199,7 +208,7 @@ impl Worker {
             .is_some_and(|t| t.count_hint_allowed() && !t.is_demo_car());
         own.unwrap_or(family) == "VAG"
             && !self.built_by_another
-            && self.model_year() <= 2012
+            && self.model_year() <= OLDER_VAG_UNTIL
             && real
             && !self.elm.network_car()
             && !self.elm.listen_only()
@@ -210,10 +219,9 @@ impl Worker {
         decode_vin(&self.car_vin, 0).model_year
     }
 
-    /// TP 2.0 came with the diagnostic CAN, about 2004.
     fn may_speak_tp20(&self) -> bool {
         let year = self.model_year();
-        (year == 0 || year >= 2004) && self.elm.protocol_id() == '6'
+        (year == 0 || year >= TP20_FROM) && self.elm.protocol_id() == '6'
     }
 
     /// Asks the known units over TP 2.0 and those that stay silent there on
@@ -236,7 +244,12 @@ impl Worker {
             self.ask_over_tp20(Box::new(shared), &tp20, &mut turn);
             return (turn.present, turn.with_faults);
         }
-        let k_line = if self.elm.is_stn() { known_ecus() } else { &[] };
+        let reads = UnitFunction::ReadFaults;
+        let engine = UnitAt::vag(Way::Kwp1281, Ecu::Engine.address());
+        let k_line = match function_state(engine, reads, self.port()) {
+            Some(FunctionState::Now) => known_ecus(),
+            _ => &[],
+        };
         turn.total += k_line.len();
         if turn.total == asked {
             return (0, 0);
