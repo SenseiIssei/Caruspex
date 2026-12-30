@@ -38,3 +38,9 @@ it("names TP 2.0 for a VW group car of those years only", () => {
   expect(speaksTp20("BMW", 2010)).toBe(false);
   expect(speaksTp20(null, 2010)).toBe(false);
 });
+
+it("shows the number behind the code of an older VAG unit", () => {
+  const fault = { code: "01542", kind: "sporadisch", text: "", throttleRelated: false, stored: false, permanent: false, ecu: "" };
+  expect(shown({ faults: [{ ...fault, fullCode: "01542-008" }] })).toContain("01542-008");
+  expect(shown({ faults: [fault] })).toContain(">01542<");
+});
