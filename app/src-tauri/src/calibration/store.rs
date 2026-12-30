@@ -25,7 +25,7 @@ static NEXT_OBS_SEQ: AtomicU64 = AtomicU64::new(1);
 
 /// The worker stores drives while the interface excludes and deletes: one
 /// change of the files at a time.
-fn changing() -> MutexGuard<'static, ()> {
+pub(super) fn changing() -> MutexGuard<'static, ()> {
     static LOCK: Mutex<()> = Mutex::new(());
     LOCK.lock().unwrap_or_else(|e| e.into_inner())
 }
@@ -530,7 +530,7 @@ pub(crate) fn curve_configs(base: &Path, car: &str) -> Vec<CurveConfig> {
     entries
         .flatten()
         .map(|entry| entry.path())
-        .filter(|path| path.is_dir())
+        .filter(|path| path.is_dir() && !super::table_change::is_deleted_dir(path))
         .filter_map(|path| read_curve_from_dir(&path).0)
         .collect()
 }
@@ -548,7 +548,7 @@ pub(crate) fn list_curves(base: &Path, car: &str) -> (Vec<CurveSummary>, Vec<Str
     let mut top_warnings = Vec::new();
     for entry in entries.flatten() {
         let p = entry.path();
-        if !p.is_dir() {
+        if !p.is_dir() || super::table_change::is_deleted_dir(&p) {
             continue;
         }
         let (cfg_opt, warns) = read_curve_from_dir(&p);
@@ -619,15 +619,23 @@ pub(crate) fn save_curve(
     Ok(config)
 }
 
-/// Deletes a curve's calibration folder (config, observations and raw captures),
-/// leaving the car's Garage `lookupTables` untouched.
+/// Deletes a curve's calibration folder (config, observations and raw captures).
+/// A curve that is in use is deleted through table_change, which puts its
+/// previous table back into the Garage.
+#[cfg(test)]
 pub(crate) fn delete_curve(base: &Path, car: &str, name: &str) -> Result<(), String> {
     let _changing = changing();
     let dir = curve_dir(base, car, name);
-    if dir.exists() {
-        fs::remove_dir_all(&dir).map_err(|e| e.to_string())?;
+    // The folder holds the only copy of the table from before the curve was
+    // applied: table_change puts that table back first.
+    if super::table_change::exists(&dir.join("previous_table.json"))?
+        || super::table_change::exists(&dir.join(super::table_change::JOURNAL))?
+    {
+        return Err(format!(
+            "Curve '{name}' is in use. Go back to the previous table before deleting it."
+        ));
     }
-    Ok(())
+    super::table_change::remove_curve_dir(&dir)
 }
 
 /// Whether the curve is still there.

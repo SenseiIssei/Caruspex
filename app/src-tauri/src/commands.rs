@@ -833,17 +833,33 @@ pub(crate) async fn read_model_file(path: String) -> Result<tauri::ipc::Response
 
 #[tauri::command]
 pub(crate) fn garage_load(state: State<'_, AppState>) -> Result<Vec<GarageCar>> {
-    garage::load(&state.garage_path)
+    let cars = garage::load(&state.garage_path)?;
+    if let Err(e) = crate::calibration::table_change::recover(&state.garage_path) {
+        eprintln!("Calibration: {e}");
+    }
+    Ok(cars)
 }
 
 #[tauri::command]
-pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> Result<()> {
-    garage::save(&state.garage_path, &cars)?;
+pub(crate) fn garage_save(
+    state: State<'_, AppState>,
+    cars: Vec<GarageCar>,
+    calibration_change: Option<crate::calibration::table_change::ChangeRef>,
+) -> Result<()> {
+    crate::calibration::table_change::save_garage(
+        &state.garage_path,
+        &cars,
+        calibration_change.as_ref(),
+    )?;
     crate::worker::only_cars(&state.config_dir, |id| {
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
-    // An applied fuel curve depends on the stand-ins in the saved garage.
-    if crate::calibration::store::folder(&state.garage_path).is_dir() {
+    if calibration_change.is_some() {
+        state.worker.calibration().bump_config();
+        state.worker.send(Job::SyncCalibration);
+        state.worker.send(Job::RefreshAppliedCurve);
+    } else if crate::calibration::store::folder(&state.garage_path).is_dir() {
+        // An applied fuel curve depends on the stand-ins in the saved garage.
         state.worker.send(Job::RefreshAppliedCurve);
     }
     Ok(())
@@ -2572,13 +2588,23 @@ pub(crate) fn calibration_save_curve(
 pub(crate) fn calibration_delete_curve(
     state: State<'_, AppState>,
     car_id: String,
+    car: Option<GarageCar>,
     curve_name: String,
-) -> Result<()> {
-    let base = crate::calibration::store::folder(&state.garage_path);
-    crate::calibration::store::delete_curve(&base, &car_id, &curve_name)?;
-    state.worker.calibration().bump_config();
-    state.worker.send(crate::worker::Job::SyncCalibration);
-    Ok(())
+    approved: Option<crate::calibration::table_change::Approval>,
+) -> Result<crate::calibration::table_change::Prepared> {
+    let prepared = crate::calibration::table_change::prepare(
+        &state.garage_path,
+        &car_id,
+        car.as_ref(),
+        &curve_name,
+        crate::calibration::table_change::Action::Delete,
+        approved.as_ref(),
+    )?;
+    if prepared.id.is_none() && !prepared.conflict {
+        state.worker.calibration().bump_config();
+        state.worker.send(crate::worker::Job::SyncCalibration);
+    }
+    Ok(prepared)
 }
 
 #[tauri::command]
@@ -2823,19 +2849,18 @@ pub(crate) async fn calibration_calculate_now(
 pub(crate) fn calibration_apply_proposal(
     state: State<'_, AppState>,
     car_id: String,
-    mut car: GarageCar,
+    car: GarageCar,
     curve_name: String,
-) -> Result<crate::calibration::fit_store::CurveFitStatus> {
-    let status = crate::calibration::fit_store::apply_proposal(
+    approved: Option<crate::calibration::table_change::Approval>,
+) -> Result<crate::calibration::table_change::Prepared> {
+    crate::calibration::table_change::prepare(
         &state.garage_path,
         &car_id,
-        &mut car,
+        Some(&car),
         &curve_name,
-    )?;
-    // The interface sends the own values again only when they changed, which
-    // an apply or rollback that leaves the lookup tables as they were does not.
-    state.worker.send(crate::worker::Job::RefreshAppliedCurve);
-    Ok(status)
+        crate::calibration::table_change::Action::Apply,
+        approved.as_ref(),
+    )
 }
 
 #[tauri::command]
@@ -2857,17 +2882,25 @@ pub(crate) fn calibration_discard_proposal(
 pub(crate) fn calibration_rollback_table(
     state: State<'_, AppState>,
     car_id: String,
-    mut car: GarageCar,
+    car: GarageCar,
     curve_name: String,
-) -> Result<crate::calibration::fit_store::CurveFitStatus> {
-    let status = crate::calibration::fit_store::rollback_table(
+    approved: Option<crate::calibration::table_change::Approval>,
+) -> Result<crate::calibration::table_change::Prepared> {
+    crate::calibration::table_change::prepare(
         &state.garage_path,
         &car_id,
-        &mut car,
+        Some(&car),
         &curve_name,
-    )?;
-    // The interface sends the own values again only when they changed, which
-    // an apply or rollback that leaves the lookup tables as they were does not.
-    state.worker.send(crate::worker::Job::RefreshAppliedCurve);
-    Ok(status)
+        crate::calibration::table_change::Action::Restore,
+        approved.as_ref(),
+    )
+}
+
+/// The interface could not take the change into its garage, or saving failed.
+#[tauri::command]
+pub(crate) fn calibration_cancel_table_change(
+    state: State<'_, AppState>,
+    change: crate::calibration::table_change::ChangeRef,
+) -> Result<()> {
+    crate::calibration::table_change::cancel(&state.garage_path, &change)
 }

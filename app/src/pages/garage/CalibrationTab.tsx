@@ -16,6 +16,7 @@ import { translator } from "../../i18n";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
 import { carValue } from "../../state/carAccess";
 import { carKey, isoDate } from "../../state/garage";
+import { changeCalibrationTable } from "./calibrationTableChange";
 import { engineOfCar } from "../../state/tripSetup";
 import { useSession } from "../../state/session";
 import {
@@ -171,7 +172,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
     const ok = await confirm({
       title: tr("Kurve löschen"),
       text: tr(
-        "Die Kalibrierdaten der Kurve \"%1\" löschen? Die Tabelle in der Garage bleibt unverändert.",
+        'Die Kalibrierdaten der Kurve "%1" löschen? Wenn die Kurve verwendet wird, bekommt die Garage die Tabelle von vor der Kurve zurück oder keine Tabelle, wenn es vorher keine gab. Sonst bleibt die Tabelle in der Garage unverändert.',
         name,
       ),
       confirm: tr("Löschen"),
@@ -180,7 +181,8 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
     });
     if (!ok) return;
     try {
-      await call("calibration_delete_curve", { carId: id, curveName: name });
+      const changed = await changeCalibrationTable("delete", id, name);
+      if (!changed) return;
       setSelectedName("");
       await refreshCurves();
       toast(tr("Kurve gelöscht: %1", name), "success");

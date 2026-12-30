@@ -3,8 +3,10 @@
 import type {
   AiState,
   AppSettings,
+  CalibrationCar,
   CalibrationCurveConfig,
   CalibrationObservation,
+  CalibrationTableChange,
   CalibrationStepSession,
   FileFilter,
   GarageCar,
@@ -107,6 +109,62 @@ const calObs = new Map<string, CalibrationObservation[]>();
 let calStepSession: CalibrationStepSession | null = null;
 let calSeq = 1;
 const calKey = (carId: string, name: string) => carId + "::" + name;
+
+type CalTable = [number, number][];
+const calApplied = new Map<string, CalTable>();
+let calChangeSeq = 0;
+const calPending = new Map<string, { finish: () => void }>();
+
+function calPrepare(
+  action: "apply" | "restore" | "delete",
+  args: { carId: string; car?: CalibrationCar; curveName: string; approved?: { table: CalTable | null } | null },
+): CalibrationTableChange {
+  const { carId, car, curveName, approved } = args;
+  const key = carId + "|" + curveName;
+  const before = car?.lookupTables?.[curveName] ?? null;
+  const result: CalibrationTableChange = { id: null, conflict: false, before, after: before, copies: {} };
+  if (action === "delete" && !calBackups.has(key)) {
+    calCurves.get(carId)?.delete(curveName);
+    calObs.delete(calKey(carId, curveName));
+    return result;
+  }
+  const after: CalTable | null =
+    action === "apply" ? [[0, 0], [50, 35], [95, 95], [100, 100]] : (calBackups.get(key) ?? null);
+  result.after = after;
+  const edited =
+    calBackups.has(key) &&
+    before !== null &&
+    JSON.stringify(before) !== JSON.stringify(after) &&
+    JSON.stringify(before) !== JSON.stringify(calApplied.get(key));
+  if (edited) {
+    if (!approved || JSON.stringify(approved.table) !== JSON.stringify(before)) {
+      result.conflict = true;
+      return result;
+    }
+    let n = 1;
+    while (car?.lookupTables?.[curveName + "_saved_" + String(n)]) n += 1;
+    result.copies[curveName + "_saved_" + String(n)] = before;
+  }
+  calChangeSeq += 1;
+  const id = "cal-" + String(calChangeSeq);
+  result.id = id;
+  calPending.set(id, {
+    finish: () => {
+      if (action === "apply") {
+        if (!calBackups.has(key)) calBackups.set(key, before);
+        calApplied.set(key, after ?? []);
+      } else {
+        calBackups.delete(key);
+        calApplied.delete(key);
+        if (action === "delete") {
+          calCurves.get(carId)?.delete(curveName);
+          calObs.delete(calKey(carId, curveName));
+        }
+      }
+    },
+  });
+  return result;
+}
 
 export const appHandlers: PartialHandlers = {
   app_info: () => ({ version: "0.9.0", hasBle: true, accessories: false, platform: "browser", documentsDir: "~/Dokumente" }),
@@ -242,7 +300,17 @@ export const appHandlers: PartialHandlers = {
     return response.arrayBuffer();
   },
   garage_load: () => readJson<GarageCar[]>(GARAGE_KEY, []),
-  garage_save: ({ cars }) => writeJson(GARAGE_KEY, cars),
+  garage_save: ({ cars, calibrationChange }) => {
+    if (!calibrationChange) {
+      writeJson(GARAGE_KEY, cars);
+      return;
+    }
+    const pending = calPending.get(calibrationChange.id);
+    if (!pending) throw new Error("This calibration change is no longer waiting.");
+    writeJson(GARAGE_KEY, cars);
+    pending.finish();
+    calPending.delete(calibrationChange.id);
+  },
   garage_snapshot: () => undefined,
   // ?damaged in the address shows the notice on the garage page.
   garage_damaged: () => (new URLSearchParams(window.location.search).has("damaged") ? "Caruspex/garage.json.damaged" : null),
@@ -285,10 +353,7 @@ export const appHandlers: PartialHandlers = {
     map.set(clean.name, clean);
     return clean;
   },
-  calibration_delete_curve: ({ carId, curveName }) => {
-    calCurves.get(carId)?.delete(curveName);
-    calObs.delete(calKey(carId, curveName));
-  },
+  calibration_delete_curve: (args) => calPrepare("delete", args),
   calibration_set_switches: ({ carId, curveName, collect, rawCapture }) => {
     const cfg = calCurves.get(carId)?.get(curveName);
     if (!cfg) throw new Error("Curve not found.");
@@ -430,19 +495,7 @@ export const appHandlers: PartialHandlers = {
       lastError: null,
     };
   },
-  calibration_apply_proposal: ({ carId, car, curveName }) => {
-    const before = car.lookupTables?.[curveName] ?? null;
-    calBackups.set(carId + "|" + curveName, before);
-    return {
-      fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
-      availableMethods: ["integrated_rate"],
-      activeTable: [[0, 0], [50, 35], [95, 95], [100, 100]],
-      hasPreviousTable: true,
-      previousHadTable: Boolean(before),
-      proposal: null,
-      lastError: null,
-    };
-  },
+  calibration_apply_proposal: (args) => calPrepare("apply", args),
   calibration_discard_proposal: ({ carId, car, curveName }) => ({
     fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
     availableMethods: ["integrated_rate"],
@@ -452,18 +505,9 @@ export const appHandlers: PartialHandlers = {
     proposal: null,
     lastError: null,
   }),
-  calibration_rollback_table: ({ carId, curveName }) => {
-    const before = calBackups.get(carId + "|" + curveName) ?? null;
-    calBackups.delete(carId + "|" + curveName);
-    return {
-      fit: Boolean(calCurves.get(carId)?.get(curveName)?.fit),
-      availableMethods: ["integrated_rate"],
-      activeTable: before,
-      hasPreviousTable: false,
-      previousHadTable: false,
-      proposal: null,
-      lastError: null,
-    };
+  calibration_rollback_table: (args) => calPrepare("restore", args),
+  calibration_cancel_table_change: ({ change }) => {
+    calPending.delete(change.id);
   },
   calibration_record_anchor: ({ carId, curveName, yObs }) => {
     const obs: CalibrationObservation = {

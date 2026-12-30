@@ -418,11 +418,15 @@ pub(crate) fn calculate_now(
     let fitted = solve_curve(&input)?;
     let proposal = to_stored_proposal(&fitted, active_obs);
 
-    let dir = curve_dir(&base, car_id, curve_name);
-    fs::create_dir_all(&dir).map_err(|e| format!("Cannot create curve directory: {e}"))?;
+    let changing = crate::calibration::store::changing();
+    // Deleted while the curve was calculated: nothing of it comes back.
+    if !crate::calibration::store::has_curve(&base, car_id, curve_name) {
+        return Err(format!("Curve '{curve_name}' not found."));
+    }
     let json = serde_json::to_string_pretty(&proposal)
         .map_err(|e| format!("Cannot serialize proposal: {e}"))?;
     write_atomically(&proposal_path(&base, car_id, curve_name), json.as_bytes())?;
+    drop(changing);
 
     fit_state(garage_path, car_id, car, curve_name)
 }
@@ -547,7 +551,12 @@ pub(crate) fn conflicting_user_stand_in(
 }
 
 /// Why applying `curve_name` to this car is refused, if it is.
-fn apply_refusal(base: &Path, car_id: &str, car: &GarageCar, curve_name: &str) -> Option<String> {
+pub(super) fn apply_refusal(
+    base: &Path,
+    car_id: &str,
+    car: &GarageCar,
+    curve_name: &str,
+) -> Option<String> {
     let cfg = read_curve(base, car_id, curve_name).0?;
     if !is_fuel_curve(&cfg, Some(car)) {
         return None;
@@ -588,49 +597,62 @@ pub(crate) fn interpolate(points: &[[f64; 2]], x: f64) -> f64 {
     y0 + (x - x0) * (y1 - y0) / (x1 - x0)
 }
 
-/// Makes the current proposal the table of the car
-/// (`lookupTables[curve_name]`), with a backup of any existing table for
-/// rollback. The interface takes the table over from `activeTable`.
+/// What the interface gets ready: the change waits for the garage to be saved.
+#[cfg(test)]
 pub(crate) fn apply_proposal(
     garage_path: &Path,
     car_id: &str,
     car: &mut GarageCar,
     curve_name: &str,
 ) -> Result<CurveFitStatus, String> {
-    let base = folder(garage_path);
-    let proposal = read_proposal(&base, car_id, curve_name)
-        .ok_or_else(|| "No proposed curve to apply. Calculate a curve first.".to_string())?;
-    if let Some(why) = apply_refusal(&base, car_id, car, curve_name) {
-        return Err(why);
+    take_prepared(
+        garage_path,
+        car_id,
+        car,
+        curve_name,
+        super::table_change::Action::Apply,
+    )
+}
+
+#[cfg(test)]
+fn take_prepared(
+    garage_path: &Path,
+    car_id: &str,
+    car: &mut GarageCar,
+    curve_name: &str,
+    action: super::table_change::Action,
+) -> Result<CurveFitStatus, String> {
+    let p = super::table_change::prepare(garage_path, car_id, Some(car), curve_name, action, None)?;
+    if p.conflict {
+        return Err(format!("The table '{curve_name}' was edited by hand."));
     }
-
-    let existing = car.lookup_tables.get(curve_name).cloned();
-    // Keep the copy of the table from before the first apply, unless the table
-    // in use was edited by hand since calibration wrote it.
-    let kept = read_previous_backup(&base, car_id, curve_name).filter(|b| {
-        b.applied
-            .as_ref()
-            .is_some_and(|applied| existing.as_ref() == Some(applied))
-    });
-    let backup = PreviousTableBackup {
-        had_table: kept.as_ref().map_or(existing.is_some(), |b| b.had_table),
-        points: kept.map_or_else(|| existing.clone().unwrap_or_default(), |b| b.points),
-        applied: Some(proposal.table.clone()),
-    };
-    let dir = curve_dir(&base, car_id, curve_name);
-    fs::create_dir_all(&dir).map_err(|e| format!("Cannot create curve directory: {e}"))?;
-    let backup_json = serde_json::to_string_pretty(&backup)
-        .map_err(|e| format!("Cannot serialize table backup: {e}"))?;
-    write_atomically(
-        &previous_table_path(&base, car_id, curve_name),
-        backup_json.as_bytes(),
-    )?;
-
-    car.lookup_tables
-        .insert(curve_name.to_string(), proposal.table);
-    let _ = fs::remove_file(proposal_path(&base, car_id, curve_name));
-
+    match p.after {
+        Some(table) => {
+            car.lookup_tables.insert(curve_name.to_string(), table);
+        }
+        None => {
+            car.lookup_tables.remove(curve_name);
+        }
+    }
+    car.lookup_tables.extend(p.copies);
     fit_state(garage_path, car_id, Some(car), curve_name)
+}
+
+/// The interface saves the garage with the prepared change of this curve.
+#[cfg(test)]
+pub(crate) fn save_prepared(
+    garage_path: &Path,
+    cars: &[GarageCar],
+    car_id: &str,
+    curve_name: &str,
+) -> Result<(), String> {
+    let dir = curve_dir(&folder(garage_path), car_id, curve_name);
+    let text =
+        fs::read_to_string(dir.join(super::table_change::JOURNAL)).map_err(|e| e.to_string())?;
+    let value: serde_json::Value = serde_json::from_str(&text).map_err(|e| e.to_string())?;
+    let change: super::table_change::ChangeRef =
+        serde_json::from_value(value["change"].clone()).map_err(|e| e.to_string())?;
+    super::table_change::save_garage(garage_path, cars, Some(&change))
 }
 
 /// Discard the pending proposal without touching the tables of the car.
@@ -642,32 +664,29 @@ pub(crate) fn discard_proposal(
 ) -> Result<CurveFitStatus, String> {
     let base = folder(garage_path);
     let path = proposal_path(&base, car_id, curve_name);
+    let changing = crate::calibration::store::changing();
     if path.exists() {
         fs::remove_file(&path).map_err(|e| format!("Cannot remove proposal: {e}"))?;
     }
+    drop(changing);
     fit_state(garage_path, car_id, car, curve_name)
 }
 
-/// Restore the table backed up before the last apply (or remove it if none
-/// existed previously). The interface takes it over from `activeTable`.
+/// Restore the table backed up before the last apply.
+#[cfg(test)]
 pub(crate) fn rollback_table(
     garage_path: &Path,
     car_id: &str,
     car: &mut GarageCar,
     curve_name: &str,
 ) -> Result<CurveFitStatus, String> {
-    let base = folder(garage_path);
-    let backup = read_previous_backup(&base, car_id, curve_name)
-        .ok_or_else(|| "No previous table backup to restore.".to_string())?;
-    if backup.had_table {
-        car.lookup_tables
-            .insert(curve_name.to_string(), backup.points);
-    } else {
-        car.lookup_tables.remove(curve_name);
-    }
-    let _ = fs::remove_file(previous_table_path(&base, car_id, curve_name));
-
-    fit_state(garage_path, car_id, Some(car), curve_name)
+    take_prepared(
+        garage_path,
+        car_id,
+        car,
+        curve_name,
+        super::table_change::Action::Restore,
+    )
 }
 
 /// Whether a trip has a curve to calculate at its end: one of a real car in
@@ -758,32 +777,43 @@ mod tests {
         let _ = fs::remove_dir_all(&dir);
     }
 
-    /// What the interface does with a new table: it takes it into its garage,
-    /// which is saved a moment later.
+    /// What the interface does with a new table: it takes it into its garage
+    /// and saves the garage.
     fn changed(
         gpath: &Path,
         car_id: &str,
-        change: impl FnOnce(&mut GarageCar) -> Result<CurveFitStatus, String>,
+        action: crate::calibration::table_change::Action,
+        curve: &str,
     ) -> Result<CurveFitStatus, String> {
         let mut cars = garage::load(gpath)?;
         let at = cars.iter().position(|c| c.id == car_id).expect("car");
         let before = cars[at].lookup_tables.clone();
-        let status = change(&mut cars[at])?;
+        take_prepared(gpath, car_id, &mut cars[at], curve, action)?;
         assert_eq!(
             garage::load(gpath)?[at].lookup_tables,
             before,
             "only the interface writes garage.json"
         );
-        garage::save(gpath, &cars)?;
-        Ok(status)
+        save_prepared(gpath, &cars, car_id, curve)?;
+        fit_state(gpath, car_id, Some(&cars[at]), curve)
     }
 
     fn apply(gpath: &Path, car: &str, curve: &str) -> Result<CurveFitStatus, String> {
-        changed(gpath, car, |c| apply_proposal(gpath, car, c, curve))
+        changed(
+            gpath,
+            car,
+            crate::calibration::table_change::Action::Apply,
+            curve,
+        )
     }
 
     fn rollback(gpath: &Path, car: &str, curve: &str) -> Result<CurveFitStatus, String> {
-        changed(gpath, car, |c| rollback_table(gpath, car, c, curve))
+        changed(
+            gpath,
+            car,
+            crate::calibration::table_change::Action::Restore,
+            curve,
+        )
     }
 
     fn state(gpath: &Path, car: &str, curve: &str) -> CurveFitStatus {
@@ -1181,5 +1211,334 @@ mod tests {
         let endpoints = build_fit_input(&cfg, &obs, None, FitMethod::Auto);
         let res = solve_curve(&endpoints).unwrap();
         assert_eq!(res.table, vec![(12.0, 0.0), (12.6, 100.0)]);
+    }
+
+    struct Fixture {
+        dir: PathBuf,
+        gpath: PathBuf,
+        car: String,
+    }
+
+    impl Fixture {
+        fn new(tag: &str) -> Self {
+            let dir = temp_dir(tag);
+            let gpath = dir.join("garage.json");
+            let (cars, _) = garage::parse(
+                r#"{"cars":[{"id":"VAN1","name":"Van","lookupTables":{"fuel_level":[[0,0],[100,100]]}}]}"#,
+            );
+            garage::save(&gpath, &cars).unwrap();
+            let car = cars[0].id.clone();
+            save_curve(
+                &folder(&gpath),
+                &car,
+                fuel_curve("fuel_level", "", "012F", ""),
+            )
+            .unwrap();
+            let f = Self { dir, gpath, car };
+            f.propose();
+            f
+        }
+
+        fn cdir(&self) -> PathBuf {
+            curve_dir(&folder(&self.gpath), &self.car, "fuel_level")
+        }
+
+        fn propose(&self) {
+            write_proposal(&folder(&self.gpath), &self.car, "fuel_level");
+        }
+
+        fn car(&self) -> GarageCar {
+            stored_car(&self.gpath, &self.car).unwrap()
+        }
+
+        fn table(&self) -> Option<Vec<[f64; 2]>> {
+            self.car().lookup_tables.get("fuel_level").cloned()
+        }
+
+        fn set_table(&self, table: Option<Vec<[f64; 2]>>) {
+            let mut cars = garage::load(&self.gpath).unwrap();
+            match table {
+                Some(t) => {
+                    cars[0].lookup_tables.insert("fuel_level".into(), t);
+                }
+                None => {
+                    cars[0].lookup_tables.remove("fuel_level");
+                }
+            }
+            garage::save(&self.gpath, &cars).unwrap();
+        }
+
+        fn begin(
+            &self,
+            action: crate::calibration::table_change::Action,
+            approved: Option<&crate::calibration::table_change::Approval>,
+        ) -> Result<crate::calibration::table_change::Prepared, String> {
+            crate::calibration::table_change::prepare(
+                &self.gpath,
+                &self.car,
+                Some(&self.car()),
+                "fuel_level",
+                action,
+                approved,
+            )
+        }
+
+        fn reference(
+            &self,
+            p: &crate::calibration::table_change::Prepared,
+        ) -> crate::calibration::table_change::ChangeRef {
+            crate::calibration::table_change::ChangeRef {
+                car_id: self.car.clone(),
+                curve_name: "fuel_level".into(),
+                id: p.id.clone().unwrap(),
+            }
+        }
+
+        fn with(&self, p: &crate::calibration::table_change::Prepared) -> Vec<GarageCar> {
+            let mut cars = garage::load(&self.gpath).unwrap();
+            match &p.after {
+                Some(t) => {
+                    cars[0].lookup_tables.insert("fuel_level".into(), t.clone());
+                }
+                None => {
+                    cars[0].lookup_tables.remove("fuel_level");
+                }
+            }
+            cars[0].lookup_tables.extend(p.copies.clone());
+            cars
+        }
+
+        fn cancel(&self, p: &crate::calibration::table_change::Prepared) {
+            crate::calibration::table_change::cancel(&self.gpath, &self.reference(p)).unwrap();
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.dir);
+        }
+    }
+
+    const ACTIONS: [crate::calibration::table_change::Action; 3] = [
+        crate::calibration::table_change::Action::Apply,
+        crate::calibration::table_change::Action::Restore,
+        crate::calibration::table_change::Action::Delete,
+    ];
+
+    #[test]
+    fn a_table_edited_by_hand_is_replaced_only_with_approval_and_kept_as_a_copy() {
+        use crate::calibration::table_change::{self, Action, Approval};
+        let hand = vec![[0.0, 5.0], [100.0, 90.0]];
+        for (i, action) in ACTIONS.into_iter().enumerate() {
+            let f = Fixture::new(&format!("hand-edit-{i}"));
+            apply(&f.gpath, &f.car, "fuel_level").unwrap();
+            f.propose();
+            f.set_table(Some(hand.clone()));
+            let backup = fs::read(f.cdir().join("previous_table.json")).unwrap();
+
+            let refused = f.begin(action, None).unwrap();
+            assert!(refused.conflict && refused.id.is_none());
+            // An approval of another table does not count.
+            let stale = Approval {
+                table: Some(vec![[0.0, 1.0], [100.0, 2.0]]),
+            };
+            assert!(f.begin(action, Some(&stale)).unwrap().conflict);
+            assert!(!f.cdir().join(table_change::JOURNAL).exists());
+            assert_eq!(f.table(), Some(hand.clone()));
+            assert_eq!(
+                fs::read(f.cdir().join("previous_table.json")).unwrap(),
+                backup
+            );
+
+            let ok = Approval {
+                table: Some(hand.clone()),
+            };
+            let p = f.begin(action, Some(&ok)).unwrap();
+            assert!(!p.conflict);
+            table_change::save_garage(&f.gpath, &f.with(&p), Some(&f.reference(&p))).unwrap();
+            assert_eq!(f.car().lookup_tables.get("fuel_level_saved_1"), Some(&hand));
+            if action == Action::Apply {
+                // The table from before the first apply is still there too.
+                let b = read_previous_backup(&folder(&f.gpath), &f.car, "fuel_level").unwrap();
+                assert_eq!(b.points, vec![[0.0, 0.0], [100.0, 100.0]]);
+            } else {
+                assert_eq!(f.table(), Some(vec![[0.0, 0.0], [100.0, 100.0]]));
+            }
+        }
+
+        // An older backup that does not say what was applied asks as well.
+        let f = Fixture::new("hand-edit-legacy");
+        apply(&f.gpath, &f.car, "fuel_level").unwrap();
+        fs::write(
+            f.cdir().join("previous_table.json"),
+            r#"{"hadTable":true,"points":[[0,0],[100,100]]}"#,
+        )
+        .unwrap();
+        assert!(f.begin(Action::Restore, None).unwrap().conflict);
+    }
+
+    #[test]
+    fn deleting_an_applied_curve_restores_the_previous_table_first() {
+        use crate::calibration::store::{delete_curve, has_curve};
+        use crate::calibration::table_change::{self, Action};
+        let f = Fixture::new("delete-applied");
+        apply(&f.gpath, &f.car, "fuel_level").unwrap();
+        let base = folder(&f.gpath);
+
+        assert!(delete_curve(&base, &f.car, "fuel_level").is_err());
+        assert!(
+            table_change::prepare(&f.gpath, &f.car, None, "fuel_level", Action::Delete, None)
+                .is_err()
+        );
+        assert!(has_curve(&base, &f.car, "fuel_level"));
+
+        let p = f.begin(Action::Delete, None).unwrap();
+        assert!(has_curve(&base, &f.car, "fuel_level"));
+        table_change::save_garage(&f.gpath, &f.with(&p), Some(&f.reference(&p))).unwrap();
+        assert!(!f.cdir().exists());
+        assert_eq!(f.table(), Some(vec![[0.0, 0.0], [100.0, 100.0]]));
+
+        // No table before the curve: the table goes with it.
+        f.set_table(None);
+        save_curve(&base, &f.car, fuel_curve("fuel_level", "", "012F", "")).unwrap();
+        f.propose();
+        apply(&f.gpath, &f.car, "fuel_level").unwrap();
+        let p = f.begin(Action::Delete, None).unwrap();
+        table_change::save_garage(&f.gpath, &f.with(&p), Some(&f.reference(&p))).unwrap();
+        assert_eq!(f.table(), None);
+
+        // Not applied: the garage is not touched.
+        f.set_table(Some(vec![[0.0, 3.0], [100.0, 97.0]]));
+        save_curve(&base, &f.car, fuel_curve("fuel_level", "", "012F", "")).unwrap();
+        let p = f.begin(Action::Delete, None).unwrap();
+        assert!(p.id.is_none());
+        assert!(!f.cdir().exists());
+        assert_eq!(f.table(), Some(vec![[0.0, 3.0], [100.0, 97.0]]));
+    }
+
+    #[test]
+    fn a_damaged_backup_is_never_written_over_or_deleted() {
+        let f = Fixture::new("damaged-backup");
+        let path = f.cdir().join("previous_table.json");
+        fs::write(&path, "{}").unwrap();
+        for action in ACTIONS {
+            assert!(f.begin(action, None).is_err());
+            assert_eq!(fs::read_to_string(&path).unwrap(), "{}");
+        }
+        assert_eq!(f.table(), Some(vec![[0.0, 0.0], [100.0, 100.0]]));
+    }
+
+    #[test]
+    fn a_change_counts_only_after_the_garage_is_saved_and_a_failed_save_changes_nothing() {
+        use crate::calibration::table_change::{self, Action};
+        for (i, action) in ACTIONS.into_iter().enumerate() {
+            let f = Fixture::new(&format!("failed-save-{i}"));
+            if action != Action::Apply {
+                apply(&f.gpath, &f.car, "fuel_level").unwrap();
+                f.propose();
+            }
+            let before_table = f.table();
+            let before_backup = fs::read(f.cdir().join("previous_table.json")).ok();
+            let before_garage = fs::read(&f.gpath).unwrap();
+
+            let p = f.begin(action, None).unwrap();
+            assert_eq!(
+                fs::read(f.cdir().join("previous_table.json")).ok(),
+                before_backup
+            );
+            // A second change waits for the first.
+            assert!(f.begin(action, None).is_err());
+
+            // Saving a garage without the new table is refused.
+            let unchanged = garage::load(&f.gpath).unwrap();
+            assert!(
+                table_change::save_garage(&f.gpath, &unchanged, Some(&f.reference(&p))).is_err()
+            );
+
+            let blocked = f.gpath.with_extension("tmp");
+            fs::create_dir(&blocked).unwrap();
+            let failed = table_change::save_garage(&f.gpath, &f.with(&p), Some(&f.reference(&p)));
+            fs::remove_dir(&blocked).unwrap();
+            assert!(failed.is_err());
+            f.cancel(&p);
+
+            assert_eq!(f.table(), before_table);
+            assert_eq!(fs::read(&f.gpath).unwrap(), before_garage);
+            assert_eq!(
+                fs::read(f.cdir().join("previous_table.json")).ok(),
+                before_backup
+            );
+            assert!(f.cdir().join("proposal.json").is_file());
+            assert!(!f.cdir().join(table_change::JOURNAL).exists());
+
+            // Trying again works.
+            let p = f.begin(action, None).unwrap();
+            table_change::save_garage(&f.gpath, &f.with(&p), Some(&f.reference(&p))).unwrap();
+            assert_eq!(f.table(), p.after);
+            assert!(!f.cdir().join(table_change::JOURNAL).exists());
+            assert_eq!(
+                f.cdir().join("previous_table.json").exists(),
+                action == Action::Apply
+            );
+        }
+    }
+
+    #[test]
+    fn when_the_curve_cannot_be_marked_the_saved_garage_is_put_back() {
+        use crate::calibration::table_change::{self, Action};
+        let f = Fixture::new("failed-mark");
+        let before_garage = fs::read(&f.gpath).unwrap();
+        let p = f.begin(Action::Apply, None).unwrap();
+        let blocked = f.cdir().join("previous_table.tmp");
+        fs::create_dir(&blocked).unwrap();
+        let result = table_change::save_garage(&f.gpath, &f.with(&p), Some(&f.reference(&p)));
+        fs::remove_dir(&blocked).unwrap();
+        assert!(result.is_err());
+        assert_eq!(fs::read(&f.gpath).unwrap(), before_garage);
+        assert!(applied(&f.gpath, &f.car).is_none());
+        assert!(f.cdir().join("proposal.json").is_file());
+        assert!(!f.cdir().join(table_change::JOURNAL).exists());
+    }
+
+    #[test]
+    fn after_a_restart_an_interrupted_change_is_finished_only_if_the_garage_holds_it() {
+        use crate::calibration::table_change::{self, Action};
+        for (i, action) in ACTIONS.into_iter().enumerate() {
+            for saved in [false, true] {
+                let f = Fixture::new(&format!("restart-{i}-{saved}"));
+                if action != Action::Apply {
+                    apply(&f.gpath, &f.car, "fuel_level").unwrap();
+                    f.propose();
+                }
+                let before_backup = fs::read(f.cdir().join("previous_table.json")).ok();
+                let p = f.begin(action, None).unwrap();
+                if saved {
+                    garage::save_with_receipts(&f.gpath, &f.with(&p), &[p.id.clone().unwrap()])
+                        .unwrap();
+                    // An ordinary save in between keeps the receipt.
+                    let cars = garage::load(&f.gpath).unwrap();
+                    table_change::save_garage(&f.gpath, &cars, None).unwrap();
+                    assert_eq!(
+                        garage::receipts(&f.gpath).unwrap(),
+                        vec![p.id.clone().unwrap()]
+                    );
+                }
+                table_change::recover(&f.gpath).unwrap();
+                assert!(!f.cdir().join(table_change::JOURNAL).exists());
+                if saved {
+                    assert_eq!(f.table(), p.after);
+                    assert_eq!(
+                        f.cdir().join("previous_table.json").exists(),
+                        action == Action::Apply
+                    );
+                    assert_eq!(f.cdir().exists(), action != Action::Delete);
+                } else {
+                    assert_eq!(
+                        fs::read(f.cdir().join("previous_table.json")).ok(),
+                        before_backup
+                    );
+                }
+            }
+        }
     }
 }

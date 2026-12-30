@@ -2113,6 +2113,29 @@ export interface CalibrationProposal {
 /** What the calibration needs to know of a car in the garage. */
 export type CalibrationCar = Pick<GarageCar, "id" | "vin" | "tankLitres" | "fuelSource" | "lookupTables" | "ownValues">;
 
+/** The hand-edited table the user agreed to replace. */
+export interface CalibrationTableApproval {
+  table: [number, number][] | null;
+}
+
+/** A calibration change that waits for the interface to save the garage. */
+export interface CalibrationTableChange {
+  /** null: a conflict, or a delete that needed no change of the garage. */
+  id: string | null;
+  /** The table was edited by hand; nothing was written. */
+  conflict: boolean;
+  before: [number, number][] | null;
+  after: [number, number][] | null;
+  /** Hand-edited tables kept under other names. */
+  copies: Record<string, [number, number][]>;
+}
+
+export interface CalibrationChangeRef {
+  carId: string;
+  curveName: string;
+  id: string;
+}
+
 export interface CalibrationFitStatus {
   fit: boolean;
   availableMethods: string[];

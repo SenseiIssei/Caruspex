@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CalibrationCar, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CalibrationCar, CalibrationChangeRef, CalibrationTableChange, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
 import { t, tn } from "../i18n";
 import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
@@ -328,11 +328,30 @@ export function saveGarageNow(saved: () => void): void {
   save();
 }
 
+const writesInFlight = new Set<Promise<unknown>>();
+let calibrationSaving = false;
+let saveDeferred = false;
+
+function trackWrite<T>(write: Promise<T>): Promise<T> {
+  writesInFlight.add(write);
+  const done = () => {
+    writesInFlight.delete(write);
+  };
+  void write.then(done, done);
+  return write;
+}
+
 function save(): void {
+  // One write at a time while a calibration change is saved: an older or
+  // newer list must not come between it and its end.
+  if (calibrationSaving) {
+    saveDeferred = true;
+    return;
+  }
   if (saveRetry) clearTimeout(saveRetry);
   saveRetry = null;
   const sequence = ++saveSequence;
-  Promise.resolve(call("garage_save", { cars: garageStore.get().cars })).then(
+  trackWrite(Promise.resolve(call("garage_save", { cars: garageStore.get().cars }))).then(
     () => {
       saveFailures = 0;
       const done = saveWaiters.filter((w) => w.sequence <= sequence);
@@ -588,6 +607,104 @@ export function setLookupTable(id: string, name: string, points: [number, number
     const tables = points ? { ...others, [name]: points } : others;
     return Object.keys(tables).length > 0 ? { ...rest, lookupTables: tables } : rest;
   });
+}
+
+type TablePoints = [number, number][];
+
+function sameTable(a: TablePoints | null | undefined, b: TablePoints | null | undefined): boolean {
+  if (!a || !b) return !a && !b;
+  return a.length === b.length && a.every((p, i) => p[0] === b[i]![0] && p[1] === b[i]![1]);
+}
+
+function ownTable(tables: Record<string, TablePoints> | undefined, name: string): TablePoints | null {
+  return tables && Object.prototype.hasOwnProperty.call(tables, name) ? (tables[name] ?? null) : null;
+}
+
+function putTables(id: string, set: [string, TablePoints | null][]): void {
+  changeCar(id, (car) => {
+    const names = new Set(set.map(([name]) => name));
+    const kept = Object.entries(car.lookupTables ?? {}).filter(([name]) => !names.has(name));
+    const added = set.filter((entry): entry is [string, TablePoints] => entry[1] !== null);
+    const entries = [...kept, ...added];
+    const { lookupTables: _old, ...rest } = car;
+    return entries.length > 0 ? { ...rest, lookupTables: Object.fromEntries(entries) } : rest;
+  });
+}
+
+export class CalibrationTableChanged extends Error {
+  constructor() {
+    super("The table changed in the Garage meanwhile.");
+  }
+}
+
+// Saves a prepared calibration change with the whole garage. The backend
+// marks the curve only after this save. On failure the garage in memory goes
+// back to the tables from before, and every other change stays.
+export async function saveCalibrationTable(
+  id: string,
+  name: string,
+  change: CalibrationTableChange,
+  ref: CalibrationChangeRef,
+): Promise<void> {
+  if (calibrationSaving) throw new Error("Another calibration change is being saved.");
+  calibrationSaving = true;
+  let applied = false;
+  const copies = Object.entries(change.copies);
+  try {
+    await Promise.allSettled([...writesInFlight]);
+    const state = garageStore.get();
+    const car = findCar(id);
+    if (closed) throw new Error("The Garage is closed.");
+    if (state.locked) throw new Error("The Garage cannot be saved because its file could not be opened.");
+    if (!car) throw new CalibrationTableChanged();
+    if (
+      !sameTable(ownTable(car.lookupTables, name), change.before) ||
+      copies.some(([copy]) => ownTable(car.lookupTables, copy) !== null)
+    ) {
+      throw new CalibrationTableChanged();
+    }
+    putTables(id, [[name, change.after ?? null], ...copies]);
+    applied = true;
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = null;
+    saveDeferred = false;
+    const sequence = ++saveSequence;
+    await trackWrite(Promise.resolve(call("garage_save", { cars: garageStore.get().cars, calibrationChange: ref })));
+    saveFailures = 0;
+    if (saveRetry) clearTimeout(saveRetry);
+    saveRetry = null;
+    const done = saveWaiters.filter((w) => w.sequence <= sequence);
+    saveWaiters = saveWaiters.filter((w) => w.sequence > sequence);
+    for (const w of done) w.saved();
+  } catch (error) {
+    let failure: unknown = error;
+    if (applied) {
+      const car = findCar(id);
+      if (car) {
+        const undo: [string, TablePoints | null][] = [];
+        if (sameTable(ownTable(car.lookupTables, name), change.after)) {
+          undo.push([name, change.before ?? null]);
+        }
+        for (const [copy, table] of copies) {
+          if (sameTable(ownTable(car.lookupTables, copy), table)) undo.push([copy, null]);
+        }
+        if (undo.length > 0) putTables(id, undo);
+      }
+    }
+    try {
+      await call("calibration_cancel_table_change", { change: ref });
+    } catch (second) {
+      failure = new Error(String(error) + " " + String(second));
+    }
+    throw failure;
+  } finally {
+    calibrationSaving = false;
+    if (saveDeferred && !closed) {
+      saveDeferred = false;
+      save();
+    }
+    saveDeferred = false;
+  }
 }
 
 // What the calibration needs to know of a car, as the garage has it now. The

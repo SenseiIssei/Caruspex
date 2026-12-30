@@ -11,8 +11,9 @@ import { confirm } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { Button, Card, Check, Note, Pill, Select, StatusLine } from "../../components/ui";
 import { translator } from "../../i18n";
-import { calibrationCar, setLookupTable, useGarage } from "../../state/garage";
+import { calibrationCar, useGarage } from "../../state/garage";
 import { CalibrationCharts } from "./CalibrationCharts";
+import { changeCalibrationTable } from "./calibrationTableChange";
 import { formatNum } from "./calibrationPresets";
 import { cancelText } from "./shared";
 
@@ -74,6 +75,8 @@ export function CalibrationFitCard({
   const [method, setMethod] = useState<string>("auto");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>("");
+  // Stays when reading the state again after the garage went back.
+  const [actionError, setActionError] = useState<string>("");
   // A stand-in for 012F added or removed elsewhere changes whether an applied
   // fuel curve is used, so the state is read again when the Garage changes.
   const cars = useGarage((g) => g.cars);
@@ -100,6 +103,7 @@ export function CalibrationFitCard({
     setMethod("auto");
     setBusy(false);
     setError("");
+    setActionError("");
   }, [curveKey]);
 
   const isCurrent = useCallback(
@@ -181,18 +185,22 @@ export function CalibrationFitCard({
     if (!ok || !car || !mountedRef.current || activeKeyRef.current !== key) return;
     const seq = ++seqRef.current;
     setBusy(true);
+    setActionError("");
     try {
-      const st = await call("calibration_apply_proposal", { carId, car, curveName: curve.name });
-      // Into the garage in any case: the curve counts as applied from here
-      // on, also when another card is shown by now.
-      setLookupTable(carId, curve.name, st.activeTable);
+      // Saved into the garage in any case, also when another card is shown
+      // by now. The curve counts as applied only after that save.
+      const changed = await changeCalibrationTable("apply", carId, curve.name);
       if (!isCurrent(key, seq)) return;
-      setStatus(st);
+      await refresh();
+      if (!changed || !isCurrent(key, seq)) return;
       toast(tr("Kurve übernommen"));
       onTableChanged?.();
     } catch (e) {
-      if (!isCurrent(key, seq)) return;
-      setError(String(e));
+      if (!isCurrent(key, seq)) {
+        toast(String(e), "error");
+        return;
+      }
+      setActionError(String(e));
     } finally {
       if (isCurrent(key, seq)) setBusy(false);
     }
@@ -220,16 +228,20 @@ export function CalibrationFitCard({
     const key = curveKey;
     const seq = ++seqRef.current;
     setBusy(true);
+    setActionError("");
     try {
-      const st = await call("calibration_rollback_table", { carId, car, curveName: curve.name });
-      setLookupTable(carId, curve.name, st.activeTable);
+      const changed = await changeCalibrationTable("restore", carId, curve.name);
       if (!isCurrent(key, seq)) return;
-      setStatus(st);
+      await refresh();
+      if (!changed || !isCurrent(key, seq)) return;
       toast(tr("Vorheriger Zustand wiederhergestellt"));
       onTableChanged?.();
     } catch (e) {
-      if (!isCurrent(key, seq)) return;
-      setError(String(e));
+      if (!isCurrent(key, seq)) {
+        toast(String(e), "error");
+        return;
+      }
+      setActionError(String(e));
     } finally {
       if (isCurrent(key, seq)) setBusy(false);
     }
@@ -318,6 +330,7 @@ export function CalibrationFitCard({
         ) : null}
 
         {error ? <StatusLine tone="var(--bad)" text={error} /> : null}
+        {actionError ? <StatusLine tone="var(--bad)" text={actionError} /> : null}
       </div>
     </Card>
   );

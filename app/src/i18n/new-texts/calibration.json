@@ -3862,5 +3862,125 @@
    "id": "Kurva bahan bakar yang digunakan tidak dipakai untuk level bahan bakar (012F), karena sensornya tidak dibaca.",
    "he": "עקומת הדלק שבשימוש אינה משמשת למפלס הדלק (012F), כי החיישן שלה לא נקרא."
   }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Von Hand geänderte Tabelle ersetzen?",
+  "en": "Replace the table edited by hand?",
+  "tr": {
+   "es": "¿Reemplazar la tabla editada manualmente?",
+   "fr": "Remplacer la table modifiée manuellement ?",
+   "pt": "Substituir a tabela editada manualmente?",
+   "it": "Sostituire la tabella modificata manualmente?",
+   "nl": "De handmatig bewerkte tabel vervangen?",
+   "pl": "Zastąpić tabelę edytowaną ręcznie?",
+   "cs": "Nahradit ručně upravenou tabulku?",
+   "ru": "Заменить таблицу, изменённую вручную?",
+   "uk": "Замінити таблицю, змінену вручну?",
+   "tr": "Elle düzenlenen tablo değiştirilsin mi?",
+   "ar": "هل تريد استبدال الجدول المعدّل يدويًا؟",
+   "zh": "要替换手动编辑的表格吗？",
+   "ja": "手動で編集したテーブルを置き換えますか？",
+   "ko": "직접 수정한 테이블을 바꿀까요?",
+   "hi": "हाथ से संपादित तालिका को बदलें?",
+   "id": "Ganti tabel yang diedit secara manual?",
+   "he": "להחליף את הטבלה שנערכה ידנית?"
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Die Tabelle \"%1\" wurde von Hand geändert, nachdem diese Kurve verwendet wurde. Wenn du fortfährst, wird sie ersetzt. Deine geänderte Tabelle bleibt unter einem eigenen Namen in der Garage erhalten.",
+  "en": "The table \"%1\" was edited by hand after this curve was applied. If you continue, it will be replaced. Your edited table will be kept in the Garage under a separate name.",
+  "tr": {
+   "es": "La tabla \"%1\" se editó manualmente después de aplicar esta curva. Si continúas, se reemplazará. Tu tabla editada se conservará en el Garaje con otro nombre.",
+   "fr": "La table \"%1\" a été modifiée manuellement après l’application de cette courbe. Si vous continuez, elle sera remplacée. Votre table modifiée sera conservée dans le Garage sous un autre nom.",
+   "pt": "A tabela \"%1\" foi editada manualmente depois que esta curva foi aplicada. Se continuar, ela será substituída. Sua tabela editada será mantida na Garagem com outro nome.",
+   "it": "La tabella \"%1\" è stata modificata manualmente dopo l’applicazione di questa curva. Se continui, verrà sostituita. La tabella modificata verrà conservata nel Garage con un altro nome.",
+   "nl": "De tabel \"%1\" is handmatig bewerkt nadat deze curve is toegepast. Als je doorgaat, wordt deze vervangen. Je bewerkte tabel blijft onder een eigen naam in de Garage bewaard.",
+   "pl": "Tabela \"%1\" została edytowana ręcznie po zastosowaniu tej krzywej. Jeśli kontynuujesz, zostanie zastąpiona. Twoja edytowana tabela zostanie zachowana w Garażu pod osobną nazwą.",
+   "cs": "Tabulka \"%1\" byla po použití této křivky upravena ručně. Pokud budete pokračovat, bude nahrazena. Vaše upravená tabulka zůstane v Garáži uložena pod samostatným názvem.",
+   "ru": "Таблица \"%1\" была изменена вручную после применения этой кривой. Если продолжить, она будет заменена. Изменённая вами таблица сохранится в Гараже под отдельным именем.",
+   "uk": "Таблицю \"%1\" було змінено вручну після застосування цієї кривої. Якщо продовжити, її буде замінено. Змінена вами таблиця збережеться в Гаражі під окремим ім’ям.",
+   "tr": "\"%1\" tablosu, bu eğri uygulandıktan sonra elle düzenlendi. Devam ederseniz tablo değiştirilecek. Düzenlediğiniz tablo Garaj'da ayrı bir adla saklanacak.",
+   "ar": "تم تعديل الجدول \"%1\" يدويًا بعد تطبيق هذا المنحنى. إذا تابعت، فسيتم استبداله. سيُحتفظ بالجدول الذي عدّلته في المرآب باسم منفصل.",
+   "zh": "表格 \"%1\" 在应用此曲线后被手动编辑过。如果继续，该表格将被替换。您编辑的表格将以另一个名称保留在车库中。",
+   "ja": "テーブル \"%1\" は、この曲線を適用した後に手動で編集されました。続行すると置き換えられます。編集したテーブルは、別の名前でガレージに保存されます。",
+   "ko": "이 곡선을 적용한 후 \"%1\" 테이블이 직접 수정되었습니다. 계속하면 이 테이블이 바뀝니다. 수정한 테이블은 차고에 별도의 이름으로 보관됩니다.",
+   "hi": "इस वक्र को लागू करने के बाद तालिका \"%1\" को हाथ से संपादित किया गया था। जारी रखने पर इसे बदल दिया जाएगा। आपकी संपादित तालिका गैराज में एक अलग नाम से रखी जाएगी।",
+   "id": "Tabel \"%1\" diedit secara manual setelah kurva ini diterapkan. Jika Anda melanjutkan, tabel tersebut akan diganti. Tabel yang Anda edit akan disimpan di Garasi dengan nama terpisah.",
+   "he": "הטבלה \"%1\" נערכה ידנית לאחר החלת עקומה זו. אם תמשיך, היא תוחלף. הטבלה שערכת תישמר במוסך בשם נפרד."
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Ersetzen und Kopie behalten",
+  "en": "Replace and keep a copy",
+  "tr": {
+   "es": "Reemplazar y conservar una copia",
+   "fr": "Remplacer et conserver une copie",
+   "pt": "Substituir e manter uma cópia",
+   "it": "Sostituisci e conserva una copia",
+   "nl": "Vervangen en een kopie bewaren",
+   "pl": "Zastąp i zachowaj kopię",
+   "cs": "Nahradit a zachovat kopii",
+   "ru": "Заменить и сохранить копию",
+   "uk": "Замінити й зберегти копію",
+   "tr": "Değiştir ve kopyasını sakla",
+   "ar": "استبدال والاحتفاظ بنسخة",
+   "zh": "替换并保留副本",
+   "ja": "置き換えてコピーを残す",
+   "ko": "바꾸고 사본 보관",
+   "hi": "बदलें और एक प्रति रखें",
+   "id": "Ganti dan simpan salinan",
+   "he": "להחליף ולשמור עותק"
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Die Tabelle \"%1\" wurde inzwischen geändert. Es wurde nichts ersetzt. Versuche es erneut.",
+  "en": "The table \"%1\" changed in the meantime. Nothing was replaced. Try again.",
+  "tr": {
+   "es": "La tabla \"%1\" cambió mientras tanto. No se reemplazó nada. Inténtalo de nuevo.",
+   "fr": "La table \"%1\" a changé entre-temps. Rien n’a été remplacé. Réessayez.",
+   "pt": "A tabela \"%1\" mudou nesse meio-tempo. Nada foi substituído. Tente novamente.",
+   "it": "La tabella \"%1\" è cambiata nel frattempo. Non è stato sostituito nulla. Riprova.",
+   "nl": "De tabel \"%1\" is intussen gewijzigd. Er is niets vervangen. Probeer het opnieuw.",
+   "pl": "Tabela \"%1\" zmieniła się w międzyczasie. Nic nie zostało zastąpione. Spróbuj ponownie.",
+   "cs": "Tabulka \"%1\" se mezitím změnila. Nic nebylo nahrazeno. Zkuste to znovu.",
+   "ru": "Таблица \"%1\" тем временем изменилась. Ничего не было заменено. Повторите попытку.",
+   "uk": "Таблиця \"%1\" тим часом змінилася. Нічого не було замінено. Спробуйте ще раз.",
+   "tr": "\"%1\" tablosu bu arada değişti. Hiçbir şey değiştirilmedi. Tekrar deneyin.",
+   "ar": "تغيّر الجدول \"%1\" في هذه الأثناء. لم يتم استبدال أي شيء. حاول مرة أخرى.",
+   "zh": "表格 \"%1\" 在此期间发生了更改。没有替换任何内容。请重试。",
+   "ja": "テーブル \"%1\" はその間に変更されました。何も置き換えられていません。もう一度お試しください。",
+   "ko": "그사이 \"%1\" 테이블이 변경되었습니다. 아무것도 바뀌지 않았습니다. 다시 시도하세요.",
+   "hi": "इस बीच तालिका \"%1\" बदल गई। कुछ भी नहीं बदला गया। फिर से प्रयास करें।",
+   "id": "Tabel \"%1\" berubah sementara itu. Tidak ada yang diganti. Coba lagi.",
+   "he": "הטבלה \"%1\" השתנתה בינתיים. שום דבר לא הוחלף. נסה שוב."
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Die Kalibrierdaten der Kurve \"%1\" löschen? Wenn die Kurve verwendet wird, bekommt die Garage die Tabelle von vor der Kurve zurück oder keine Tabelle, wenn es vorher keine gab. Sonst bleibt die Tabelle in der Garage unverändert.",
+  "en": "Delete the calibration data of the curve \"%1\"? If the curve is in use, the Garage gets back the table from before the curve, or no table if there was none before. Otherwise the table in the Garage stays unchanged.",
+  "tr": {
+   "es": "¿Eliminar los datos de calibración de la curva \"%1\"? Si la curva está en uso, el Garaje recupera la tabla anterior a la curva, o ninguna tabla si antes no había ninguna. De lo contrario, la tabla del Garaje no cambia.",
+   "fr": "Supprimer les données de calibrage de la courbe \"%1\" ? Si la courbe est utilisée, le Garage retrouve la table qui existait avant la courbe, ou aucune table s’il n’y en avait pas. Sinon, la table du Garage reste inchangée.",
+   "pt": "Excluir os dados de calibração da curva \"%1\"? Se a curva estiver em uso, a Garagem recebe de volta a tabela anterior à curva, ou nenhuma tabela se não havia uma antes. Caso contrário, a tabela na Garagem permanece inalterada.",
+   "it": "Eliminare i dati di calibrazione della curva \"%1\"? Se la curva è in uso, il Garage ripristina la tabella precedente alla curva, oppure nessuna tabella se prima non ce n’era una. Altrimenti la tabella nel Garage rimane invariata.",
+   "nl": "De kalibratiegegevens van de curve \"%1\" verwijderen? Als de curve in gebruik is, krijgt de Garage de tabel van vóór de curve terug, of geen tabel als er eerder geen was. Anders blijft de tabel in de Garage ongewijzigd.",
+   "pl": "Usunąć dane kalibracji krzywej \"%1\"? Jeśli krzywa jest używana, Garaż odzyska tabelę sprzed zastosowania krzywej lub nie będzie miał tabeli, jeśli wcześniej jej nie było. W przeciwnym razie tabela w Garażu pozostanie bez zmian.",
+   "cs": "Smazat kalibrační data křivky \"%1\"? Pokud se křivka používá, Garáž dostane zpět tabulku z doby před použitím křivky, nebo žádnou tabulku, pokud předtím žádná nebyla. Jinak zůstane tabulka v Garáži beze změny.",
+   "ru": "Удалить данные калибровки кривой \"%1\"? Если кривая используется, в Гараже будет восстановлена таблица, которая была до применения кривой, или таблицы не будет, если её не было раньше. В противном случае таблица в Гараже останется без изменений.",
+   "uk": "Видалити дані калібрування кривої \"%1\"? Якщо крива використовується, у Гаражі буде відновлено таблицю, яка була до застосування кривої, або таблиці не буде, якщо її раніше не було. В іншому разі таблиця в Гаражі залишиться без змін.",
+   "tr": "\"%1\" eğrisinin kalibrasyon verileri silinsin mi? Eğri kullanımdaysa Garaj, eğriden önceki tabloyu geri alır; önceden tablo yoksa tablo kalmaz. Aksi takdirde Garaj'daki tablo değişmeden kalır.",
+   "ar": "هل تريد حذف بيانات معايرة المنحنى \"%1\"؟ إذا كان المنحنى قيد الاستخدام، فسيستعيد المرآب الجدول الذي كان موجودًا قبل المنحنى، أو لن يكون هناك جدول إذا لم يكن موجودًا من قبل. وإلا فسيبقى الجدول في المرآب دون تغيير.",
+   "zh": "要删除曲线 \"%1\" 的标定数据吗？如果此曲线正在使用，车库将恢复使用此曲线之前的表格；如果之前没有表格，则不保留表格。否则，车库中的表格保持不变。",
+   "ja": "曲線 \"%1\" のキャリブレーションデータを削除しますか？曲線が使用中の場合、ガレージには曲線を適用する前のテーブルが復元されます。以前テーブルがなかった場合は、テーブルがなくなります。使用中でない場合、ガレージのテーブルは変更されません。",
+   "ko": "\"%1\" 곡선의 캘리브레이션 데이터를 삭제할까요? 이 곡선을 사용 중이면 차고에 곡선 적용 전의 테이블이 복원되며, 이전에 테이블이 없었다면 테이블이 없어집니다. 그 밖의 경우에는 차고의 테이블이 변경되지 않습니다.",
+   "hi": "वक्र \"%1\" का कैलिब्रेशन डेटा हटाएँ? यदि वक्र उपयोग में है, तो गैराज में वक्र से पहले वाली तालिका वापस आ जाएगी, या यदि पहले कोई तालिका नहीं थी तो कोई तालिका नहीं रहेगी। अन्यथा गैराज की तालिका अपरिवर्तित रहेगी।",
+   "id": "Hapus data kalibrasi kurva \"%1\"? Jika kurva sedang digunakan, Garasi mendapatkan kembali tabel sebelum kurva diterapkan, atau tidak ada tabel jika sebelumnya tidak ada. Jika tidak, tabel di Garasi tetap tidak berubah.",
+   "he": "למחוק את נתוני הכיול של העקומה \"%1\"? אם העקומה נמצאת בשימוש, המוסך יקבל בחזרה את הטבלה שהייתה לפני העקומה, או שלא תהיה טבלה אם לא הייתה כזו קודם. אחרת, הטבלה במוסך תישאר ללא שינוי."
+  }
  }
 ]

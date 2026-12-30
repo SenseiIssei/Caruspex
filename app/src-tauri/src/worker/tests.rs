@@ -4543,7 +4543,7 @@ fn change_table(
     let mut cars = crate::garage::load(gpath).unwrap();
     let stored = cars.iter_mut().find(|c| c.id == car).unwrap();
     change(gpath, car, stored, "fuel_level").unwrap();
-    crate::garage::save(gpath, &cars).unwrap();
+    crate::calibration::fit_store::save_prepared(gpath, &cars, car, "fuel_level").unwrap();
 }
 
 #[test]
@@ -4831,9 +4831,17 @@ fn a_sensor_with_a_table_of_its_own_is_not_corrected_twice() {
         r#"{"methodUsed":"reference_line","table":[[0,0],[100,50]],"curvePoints":[],"reliability":{},"visited":[],"sameUnit":true,"warnings":[],"observationCount":2}"#,
     )
     .unwrap();
-    // The table reaches the worker before the garage is saved.
+    // The applied table reaches the worker from the interface.
     let mut held = cars[0].clone();
     crate::calibration::fit_store::apply_proposal(&gpath, &car, &mut held, "fuel_level").unwrap();
+    let mut saved = crate::garage::load(&gpath).unwrap();
+    saved
+        .iter_mut()
+        .find(|c| c.id == car)
+        .unwrap()
+        .lookup_tables
+        .clone_from(&held.lookup_tables);
+    crate::calibration::fit_store::save_prepared(&gpath, &saved, &car, "fuel_level").unwrap();
     worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
         car: car.clone(),
         lookup_tables: held.lookup_tables,

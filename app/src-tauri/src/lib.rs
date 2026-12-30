@@ -395,6 +395,11 @@ pub fn run() {
             });
             let user_pids_path = custom_pids::path(&config_dir);
             let user_pids = Arc::new(Mutex::new(custom_pids::load(&user_pids_path)));
+            if let Err(e) =
+                calibration::table_change::recover(&garage::garage_path(&data_dir))
+            {
+                eprintln!("Calibration: {e}");
+            }
             let worker = worker::spawn_with_user_pids(
                 sink,
                 values.clone(),
@@ -544,6 +549,7 @@ pub fn run() {
             commands::calibration_apply_proposal,
             commands::calibration_discard_proposal,
             commands::calibration_rollback_table,
+            commands::calibration_cancel_table_change,
             commands::settings_damaged,
             commands::settings_damaged_seen,
             commands::delete_all_data,
