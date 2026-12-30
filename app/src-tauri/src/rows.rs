@@ -63,7 +63,7 @@ pub(crate) struct FaultRow {
     /// A permanent code (service 0A): only the car itself clears it.
     pub permanent: bool,
     pub ecu: String,
-    /// "P2002-64", only with a failure type.
+    /// "P2002-64", only with a failure type, or "01542-008" of a VAG unit.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub full_code: String,
     /// The failure type in words.

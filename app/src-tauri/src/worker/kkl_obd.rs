@@ -9,8 +9,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard};
 
 use caruspex_advice::connect_help::LinkKind;
-use caruspex_data::ecu_addresses::EcuKind;
-use caruspex_data::vag_faults::vag_code_to_p_code;
 #[cfg(not(target_os = "android"))]
 use caruspex_link::enumerate_ports;
 use caruspex_net::KlineElm;
@@ -19,10 +17,11 @@ use caruspex_protocols::{Ecu, KLineLog, Kwp1281Fault, VagObd, VagOpener};
 use serde_json::{Value, json};
 
 use super::kkl::open_vag_line;
+use super::uds_vag::{fault_rows, kind_of};
 use super::{Job, Worker};
 #[cfg(target_os = "android")]
 use crate::android::enumerate_ports;
-use crate::rows::{ConnectRoute, EcuScanRow, UdsDtcRow, UdsEcuRow};
+use crate::rows::{ConnectRoute, EcuScanRow, UdsEcuRow};
 use crate::texts::{args, w};
 
 /// Without traffic the engine unit closes the session after a few seconds.
@@ -41,22 +40,6 @@ pub(super) struct KklUnits {
     cleared: Vec<Ecu>,
 }
 
-fn unit_kind(ecu: Ecu) -> EcuKind {
-    match ecu.address() {
-        0x01 => EcuKind::Engine,
-        0x02 => EcuKind::Gearbox,
-        0x03 => EcuKind::Brakes,
-        0x08 => EcuKind::Climate,
-        0x09 | 0x46 => EcuKind::Body,
-        0x15 => EcuKind::Airbag,
-        0x16 => EcuKind::Steering,
-        0x17 => EcuKind::Instruments,
-        0x19 => EcuKind::Gateway,
-        0x56 => EcuKind::Infotainment,
-        _ => EcuKind::Other,
-    }
-}
-
 /// A unit of the K-line scan as the pages know the units of a CAN scan. The
 /// address stands for both ids.
 fn unit_row(row: &EcuScanRow, faults: &[Kwp1281Fault]) -> UdsEcuRow {
@@ -68,29 +51,13 @@ fn unit_row(row: &EcuScanRow, faults: &[Kwp1281Fault]) -> UdsEcuRow {
     UdsEcuRow {
         request: row.address as u32,
         response: row.address as u32,
-        kind: unit_kind(Ecu::from_address(row.address as u8)) as i32,
+        kind: kind_of(Ecu::from_address(row.address as u8)) as i32,
         name: row.name.clone(),
         present: true,
         dtcs_read: row.faults_read,
         part_number,
         system_name: words.collect::<Vec<_>>().join(" "),
-        dtcs: faults
-            .iter()
-            .map(|f| {
-                let p_code = vag_code_to_p_code(f.code);
-                UdsDtcRow {
-                    code: if p_code.is_empty() {
-                        format!("{:05}", f.code)
-                    } else {
-                        p_code
-                    },
-                    text: f.text.clone(),
-                    pending: f.sporadic,
-                    confirmed: !f.sporadic,
-                    ..UdsDtcRow::default()
-                }
-            })
-            .collect(),
+        dtcs: fault_rows(faults),
         note: if row.faults_read {
             more.to_string()
         } else {
@@ -269,6 +236,7 @@ impl Worker {
         self.close_kkl();
         self.cancel.store(false, Ordering::SeqCst);
         self.found_units.clear();
+        self.unit_faults = None;
         let device = self.route.device.clone();
         let clear_attempts = if self.kkl_only_reads() {
             0
@@ -327,7 +295,7 @@ impl Worker {
                         "index": payload["index"].as_u64().unwrap_or(1).saturating_sub(1),
                         "total": payload["total"],
                         "request": address,
-                        "kind": unit_kind(Ecu::from_address(address as u8)) as i32,
+                        "kind": kind_of(Ecu::from_address(address as u8)) as i32,
                     }),
                 );
             }
@@ -345,7 +313,7 @@ impl Worker {
         let unit = unit_row(row, faults);
         units.rows.retain(|r| r.request != unit.request);
         units.rows.push(unit.clone());
-        self.emit("uds_ecu_result", json!({ "row": unit }));
+        self.unit_found(&unit);
     }
 
     pub(super) fn kkl_unit_cleared(&mut self, ecu: Ecu) {

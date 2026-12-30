@@ -26,6 +26,7 @@ mod j2534;
 pub mod kline_elm;
 #[cfg(target_os = "linux")]
 mod socketcan;
+pub mod stn_kline;
 mod text;
 pub mod tp20;
 #[cfg(windows)]
@@ -49,4 +50,5 @@ pub use enet::{
 };
 pub use j1939_can::J1939Can;
 pub use kline_elm::KlineElm;
+pub use stn_kline::StnKLine;
 pub use tp20::Tp20;

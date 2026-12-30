@@ -31,7 +31,7 @@ mod mileage;
 mod tests;
 
 use battery::check_battery;
-use faults::{check_faults, check_health};
+use faults::{check_faults, check_health, check_unit_faults};
 use history::{check_clearing, check_readiness};
 use identity::check_identity;
 use mileage::{check_lifetime, check_mileage};
@@ -145,6 +145,15 @@ pub struct HealthSummary {
     pub summary: String,
 }
 
+/// A fault out of the search over all control units.
+#[derive(Clone, Debug, PartialEq, Eq, Default)]
+pub struct UnitFault {
+    /// The name of the unit, in the active language.
+    pub unit: String,
+    pub code: String,
+    pub text: String,
+}
+
 #[derive(Clone, Debug, PartialEq, Default)]
 pub struct UsedCarInput {
     /// The VIN of the engine control unit (mode 09); `None` if it gave none.
@@ -172,6 +181,8 @@ pub struct UsedCarInput {
     pub readiness_read: bool,
     pub faults: Vec<UsedCarFault>,
     pub faults_read: bool,
+    /// What the search over all control units found. `None`: not run yet.
+    pub unit_faults: Option<Vec<UnitFault>>,
     pub health: Option<HealthSummary>,
     pub drive: Drive,
     /// `None`: no documented pack for this model.
@@ -407,6 +418,7 @@ pub fn evaluate_used_car(input: &UsedCarInput) -> UsedCarReport {
     check_clearing(&mut c, input);
     check_readiness(&mut c, input);
     check_faults(&mut c, input);
+    check_unit_faults(&mut c, input);
     check_health(&mut c, input);
     check_battery(&mut c, input);
     // Stable: the rules add in section order already, this keeps it so.

@@ -143,6 +143,69 @@ pub(super) fn check_faults(c: &mut Ctx, input: &UsedCarInput) {
     }
 }
 
+/// The fault memories of the single units (ABS, airbag, instrument cluster):
+/// OBD only has the one of the engine.
+pub(super) fn check_unit_faults(c: &mut Ctx, input: &UsedCarInput) {
+    let Some(found) = &input.unit_faults else {
+        c.skip(
+            Section::Faults,
+            text("Weitere Steuergeräte", "Other control units"),
+            text(
+                "ABS, Airbag und die anderen Steuergeräte haben eigene Fehlerspeicher. Erst alle Steuergeräte durchsuchen, dann hier noch einmal prüfen.",
+                "ABS, airbag and the other control units have fault memories of their own. Search all control units first, then check here again.",
+            ),
+        );
+        return;
+    };
+    if found.is_empty() {
+        c.add(
+            "units_no_faults",
+            Section::Faults,
+            Level::Good,
+            text(
+                "Auch in den anderen Steuergeräten kein Fehler",
+                "No fault in the other control units either",
+            ),
+            text(
+                "Die Suche über alle Steuergeräte hat keinen gespeicherten Fehler gefunden.",
+                "The search over all control units found no stored fault.",
+            ),
+            none(),
+        );
+        return;
+    }
+    let list = found
+        .iter()
+        .map(|f| {
+            let what = if f.text.is_empty() {
+                f.code.clone()
+            } else {
+                format!("{} ({})", f.code, f.text)
+            };
+            text("%1: %2", "%1: %2").plain(f.unit.clone()).plain(what)
+        })
+        .collect();
+    c.add(
+        "units_faults",
+        Section::Faults,
+        Level::Warning,
+        text(
+            "Fehler in einzelnen Steuergeräten: %1",
+            "Faults in single control units: %1",
+        )
+        .num(found.len() as f64, 0),
+        text(
+            "%1. Die Motorkontrollleuchte zeigt diese Fehler oft nicht an. Manche sind alt, zum Beispiel von einer schwachen Batterie. Nach dem Löschen und einer Probefahrt zeigt sich, welche wiederkommen.",
+            "%1. The check engine light often does not show these faults. Some are old, for example from a weak battery. After clearing them and a test drive you see which ones come back.",
+        )
+        .list(list),
+        text(
+            "Seit wann stehen Fehler in den Steuergeräten, und wurden sie schon einmal untersucht?",
+            "Since when have there been faults in the control units, and have they been looked into?",
+        ),
+    );
+}
+
 pub(super) fn check_health(c: &mut Ctx, input: &UsedCarInput) {
     let Some(health) = &input.health else {
         return;

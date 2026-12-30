@@ -4,6 +4,7 @@
 //!   caruspex_cli kklcheck --port COM3
 //!   caruspex_cli kkl --port /dev/ttyUSB0 --scan
 //!   caruspex_cli kkl --port /dev/ttyUSB0 --address 03 --groups 1,4
+//!   caruspex_cli kline --port COM3 --baud 115200 --scan   (the same K-line through an OBDLink)
 //!   caruspex_cli tp20 --port /dev/ttyUSB0 --address 19   (VAG TP 2.0 through an ELM327)
 //!   caruspex_cli read --tcp 127.0.0.1:35000
 //!   caruspex_cli read --port COM5 --baud 38400
@@ -264,6 +265,7 @@ fn run(argv: &[String]) -> i32 {
         "kklcheck" => return commands::kkl_check(&opt.port),
         "kkl" => return commands::kkl(&opt),
         "tp20" => return commands::tp20(&opt),
+        "kline" => return commands::kline(&opt),
         "j1939" => return j1939::command(&opt),
         "pack-from-recording" => return pack_from_recording(&opt),
         "read-report" => return read_report(&opt),

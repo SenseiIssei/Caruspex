@@ -30,7 +30,7 @@ import { paced } from "../lib/clock";
 import { FrameNotifier } from "../lib/frames";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
-import { withoutGone } from "../lib/unitFaults";
+import { scanBus, withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, unknownTitle, type IdentifiedVehicle } from "../lib/vehicleIdentity";
 import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
@@ -750,7 +750,7 @@ export function startSession(): void {
   on("uds_scan_started", ({ bus, leftOut }) =>
     session.set((s) => {
       const scanned = bus ?? "hs";
-      const kept = [...s.udsOtherBuses, ...s.udsEcus].filter((e) => (e.bus ?? "hs") !== scanned);
+      const kept = [...s.udsOtherBuses, ...s.udsEcus].filter((e) => scanBus(e) !== scanned);
       return { udsEcus: [], udsOtherBuses: kept, udsLeftOut: leftOut ?? [] };
     }),
   );

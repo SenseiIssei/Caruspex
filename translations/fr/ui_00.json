@@ -159,7 +159,7 @@
 "u157": "Mettre le direct en pause",
 "u158": "Atelier",
 "u159": "Tous les calculateurs",
-"u160": "Interroge chaque calculateur un par un via CAN : moteur, boîte de vitesses, ABS, airbag, combiné d'instruments, climatisation et plus. Avec un simple ELM327, sur la plupart des voitures à partir de 2008 environ. Les anciennes VW et Audi passent par le câble KKL.",
+"u160": "Interroge chaque calculateur un par un via CAN : moteur, boîte de vitesses, ABS, airbag, combiné d'instruments, climatisation et plus. Avec un simple ELM327, sur la plupart des voitures à partir de 2008 environ. Les anciennes VW et Audi passent par un OBDLink ou le câble KKL.",
 "u161": "Chercher toutes les adresses usuelles (plus lent)",
 "u162": "Liste d'adresses %1",
 "u163": "Trouver les calculateurs",

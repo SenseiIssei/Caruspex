@@ -6,6 +6,7 @@ import { call } from "../api";
 import type { EcuScanRow } from "../api";
 import { Button, EmptyState, Page, PageHeader, Progress } from "../components/ui";
 import { translator } from "../i18n";
+import { faultCode } from "../lib/faultDetails";
 import { useBackendEvent } from "../lib/hooks";
 import { unreadText } from "../lib/unitFaults";
 import { noteCable } from "../state/problem";
@@ -48,7 +49,7 @@ export function ScanRows({ rows }: { rows: EcuScanRow[] }) {
             </tr>
             {row.faults.map((fault, i) => (
               <tr key={`${row.address}-${fault.code}-${i}`} className="fault fade-in">
-                <td className="ltr">{fault.code}</td>
+                <td className="ltr">{faultCode(fault)}</td>
                 <td className="state">{fault.kind}</td>
                 <td>{fault.text}</td>
               </tr>
@@ -207,7 +208,7 @@ export default function ScanPage() {
         lines.push(`   ${row.note || (row.faultsRead ? tr("kein Eintrag im Fehlerspeicher") : te("Fehlerspeicher nicht lesbar"))}`);
       } else {
         for (const fault of row.faults) {
-          lines.push(`   ${fault.code}  [${fault.kind}]  ${fault.text}`);
+          lines.push(`   ${faultCode(fault)}  [${fault.kind}]  ${fault.text}`);
           ++totalFaults;
         }
       }

@@ -11,6 +11,14 @@ const OTHER = 17;
 // pending count as faults.
 export const isActive = (d: UdsDtcRow): boolean => d.testFailed || d.confirmed || d.pending;
 
+// Units of an older VW, Audi, Seat or Skoda, found over TP 2.0 or on the
+// K-line, there by an OBDLink ("kline") or a KKL cable ("kkl").
+export const isOlderVag = (unit: UdsEcuRow): boolean => unit.bus === "tp20" || unit.bus === "kline" || unit.bus === "kkl";
+
+// Those found through an adapter belong to the search over the usual bus. A
+// KKL cable has only its own.
+export const scanBus = (unit: UdsEcuRow): string => (unit.bus !== "kkl" && isOlderVag(unit) ? "hs" : (unit.bus ?? "hs"));
+
 export const hasFaults = (unit: UdsEcuRow): boolean => unit.dtcs.some(isActive);
 
 // What the list says about a unit. One that kept its fault memory to itself is
@@ -38,10 +46,9 @@ export function unreadText(names: string[]): string {
 export const unreadUnits = (units: UdsEcuRow[]): string[] => units.filter((u) => u.present && !u.dtcsRead).map(unitName);
 
 // A unit found by its address alone has no name in the lists; what it calls
-// itself says more than "Steuergerät 0x737". Over a KKL cable only units with
-// a name are asked.
+// itself says more than "Steuergerät 0x737".
 export function unitName(unit: UdsEcuRow): string {
-  return unit.kind === OTHER && unit.bus !== "kkl" && unit.systemName ? unit.systemName : unit.name;
+  return unit.kind === OTHER && unit.systemName && !isOlderVag(unit) ? unit.systemName : unit.name;
 }
 
 // The active codes of the units that the OBD fault memory does not have.

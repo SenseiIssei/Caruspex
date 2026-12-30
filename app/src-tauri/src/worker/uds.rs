@@ -23,6 +23,7 @@ use serde_json::json;
 use super::{Worker, silence};
 use crate::rows::*;
 use crate::texts::{args, w};
+use caruspex_analysis::used_car::UnitFault;
 
 /// What a control unit is told apart by.
 fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
@@ -325,6 +326,10 @@ impl Worker {
         }
         self.uds_bus = bus;
         self.found_units.clear();
+        // The other bus of an OBDLink adds to what the first one gave.
+        if bus == StnBus::HighSpeed {
+            self.unit_faults = None;
+        }
 
         // "BMW*" is the full sweep of the BMW diagnostic addresses.
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
@@ -530,7 +535,12 @@ impl Worker {
             {
                 with_faults += 1;
             }
-            self.emit("uds_ecu_result", json!({ "row": uds_row(ecu, bus) }));
+            self.unit_found(&uds_row(ecu, bus));
+        }
+        if bus == StnBus::HighSpeed && !self.cancelled() && self.older_vag(family) {
+            let (more, faulty) = self.scan_older_vag(turn);
+            present += more;
+            with_faults += faulty;
         }
         // A scan that lost its adapter on the way is no whole one: the garage
         // would keep it, and the next comparison miss the other units.
@@ -561,6 +571,24 @@ impl Worker {
         self.busy(false);
     }
 
+    /// Shows a unit and keeps its faults for the used car check.
+    pub(super) fn unit_found(&mut self, row: &UdsEcuRow) {
+        let faults = row
+            .dtcs
+            .iter()
+            .filter(|d| d.test_failed || d.confirmed || d.pending)
+            .map(|d| UnitFault {
+                unit: row.name.clone(),
+                code: d.code.clone(),
+                text: d.text.clone(),
+            })
+            .collect();
+        self.unit_faults
+            .get_or_insert_default()
+            .insert((row.request, row.response), faults);
+        self.emit("uds_ecu_result", json!({ "row": row }));
+    }
+
     /// The user picked a unit the last scan left out: asks this one alone and
     /// adds it to what the scan found. Only units of that list are asked.
     pub(super) fn ask_left_out_unit(&mut self, request: u32) {
@@ -584,10 +612,7 @@ impl Worker {
         let found = result.first().filter(|e| e.present);
         if let Some(ecu) = found {
             self.found_units.push(unit_ids(&ecu.definition));
-            self.emit(
-                "uds_ecu_result",
-                json!({ "row": uds_row(ecu, StnBus::HighSpeed) }),
-            );
+            self.unit_found(&uds_row(ecu, StnBus::HighSpeed));
         }
         self.emit(
             "uds_left_out_result",
@@ -684,7 +709,7 @@ impl Worker {
         if let Some(ecu) = again.first().filter(|e| e.present) {
             let mut row = uds_row(ecu, self.uds_bus);
             row.name = name.to_string();
-            self.emit("uds_ecu_result", json!({ "row": row }));
+            self.unit_found(&row);
         }
         self.back_to_high_speed();
         self.busy(false);

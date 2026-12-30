@@ -647,6 +647,19 @@ pub fn vag_code_to_p_code(vag_code: i32) -> String {
     format!("P{first}{rest:03}")
 }
 
+/// A code in the two bytes of SAE J2012 (0x0299 for P0299) as VAG number, so
+/// that both kinds of list end up as the same number: the opposite of
+/// [`vag_code_to_p_code`]. `None` for codes that have none, C, B and U codes
+/// and those with a letter in the last three digits.
+pub fn vag_code_from_sae(raw: u16) -> Option<i32> {
+    let digit = |shift: u16| i32::from(raw >> shift & 0xF);
+    let (first, hundreds, tens, ones) = (digit(12), digit(8), digit(4), digit(0));
+    if first > 3 || hundreds > 9 || tens > 9 || ones > 9 {
+        return None;
+    }
+    Some(P_CODE_OFFSET + first * 1024 + hundreds * 100 + tens * 10 + ones)
+}
+
 /// Plain text for a VAG fault number. `ecu_address` is the address of the
 /// control unit that reported the fault; -1 if unknown.
 pub fn describe_vag_fault(vag_code: i32, ecu_address: i32) -> String {
@@ -701,6 +714,18 @@ pub(crate) fn vag_fault_count() -> usize {
 mod tests {
     use super::*;
     use crate::test_support::{english, german};
+
+    #[test]
+    fn sae_codes_become_the_same_numbers() {
+        for (raw, code) in [(0x0102, "P0102"), (0x1339, "P1339"), (0x2015, "P2015")] {
+            let number = vag_code_from_sae(raw).unwrap();
+            assert_eq!(vag_code_to_p_code(number), code);
+        }
+        // P2A00, C0035, B1000, U0100
+        for raw in [0x2A00, 0x4035, 0x9000, 0xC100] {
+            assert_eq!(vag_code_from_sae(raw), None, "{raw:04X}");
+        }
+    }
 
     #[test]
     fn vag_numbers_are_translated_into_p_codes() {

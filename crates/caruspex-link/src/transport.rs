@@ -156,6 +156,11 @@ pub trait ByteStream: Send {
     fn echoes_own_bytes(&self) -> bool {
         true
     }
+    /// Whether a unit that answers at another baud rate shows up as a garbled
+    /// byte. If not, silence may also mean a wrong rate.
+    fn tells_wrong_rate(&self) -> bool {
+        self.echoes_own_bytes()
+    }
     /// ISO 14230 fast init (25 ms low, 25 ms high) followed by the
     /// StartCommunication request `start` (a whole message with checksum).
     /// The control unit's answer, or `None` if the line cannot do it.
@@ -257,6 +262,9 @@ impl<T: ByteStream + ?Sized> ByteStream for Box<T> {
     }
     fn echoes_own_bytes(&self) -> bool {
         (**self).echoes_own_bytes()
+    }
+    fn tells_wrong_rate(&self) -> bool {
+        (**self).tells_wrong_rate()
     }
     fn fast_init(&mut self, start: &[u8]) -> Option<Vec<u8>> {
         (**self).fast_init(start)

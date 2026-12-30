@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "La ligne K des anciennes VW, Audi, Seat et Skoda demande un OBDLink ou un câble KKL.",
+ "c-vagunits-2": "Autres calculateurs",
+ "c-vagunits-3": "L'ABS, l'airbag et les autres calculateurs ont leur propre mémoire de défauts. Cherchez d'abord dans tous les calculateurs, puis vérifiez ici à nouveau.",
+ "c-vagunits-4": "Aucun défaut dans les autres calculateurs non plus",
+ "c-vagunits-5": "La recherche dans tous les calculateurs n'a trouvé aucun défaut enregistré.",
+ "c-vagunits-6": "Défauts dans certains calculateurs : %1",
+ "c-vagunits-7": "%1. Souvent, le voyant moteur ne signale pas ces défauts. Certains sont anciens, par exemple à cause d'une batterie faible. Après effacement et un essai routier, on voit lesquels reviennent.",
+ "c-vagunits-8": "Depuis quand y a-t-il des défauts dans les calculateurs, et ont-ils déjà été examinés ?"
+}

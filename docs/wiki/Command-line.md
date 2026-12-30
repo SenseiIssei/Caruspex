@@ -37,6 +37,9 @@ caruspex_cli kklcheck --port COM3
 caruspex_cli kkl --port COM3
 caruspex_cli kkl --port COM3 --address 01 --groups 1,2,3
 
+# The same K-line through an OBDLink instead of a KKL cable
+caruspex_cli kline --port COM3 --baud 115200 --scan
+
 # Maker values for a model
 caruspex_cli custom --pack "obdb:toyota prius 2018"
 
