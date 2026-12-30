@@ -73,6 +73,23 @@ fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
     }
 }
 
+/// Puts the units of the model into the list, in front of the sweep. That
+/// leaves out both their ids: they are known by name, and the id a known unit
+/// answers on is no address. BMW's units all share the request id 6F1, so that
+/// alone does not tell them apart.
+fn add_missing(list: &mut Vec<EcuDefinition>, units: Vec<EcuDefinition>) {
+    for unit in units {
+        let swept = |d: &EcuDefinition| {
+            d.any_answer && (d.request == unit.request || d.request == unit.response)
+        };
+        list.retain(|d| !swept(d));
+        if !list.iter().any(|d| unit_ids(d) == unit_ids(&unit)) {
+            let at = list.iter().position(|d| d.any_answer);
+            list.insert(at.unwrap_or(list.len()), unit);
+        }
+    }
+}
+
 /// The catalog entry of "brand|model|generation".
 pub(super) fn model_of(picked: &str) -> Option<&'static VehicleGeneration> {
     catalog::all()
@@ -217,8 +234,8 @@ impl Worker {
                     .eq_ignore_ascii_case("mini") =>
             {
                 w(
-                    "Bei BMW geht das mit einem K+DCAN-Kabel.",
-                    "On BMW that works with a K+DCAN cable.",
+                    "Bei BMW geht das mit einem K+DCAN-Kabel oder einem OBDLink.",
+                    "On BMW that works with a K+DCAN cable or an OBDLink.",
                 )
             }
             _ => return text,
@@ -362,17 +379,7 @@ impl Worker {
             // A list of the brand begins with its own units.
             let at = if family.is_empty() { 0 } else { list.len() };
             list.splice(at..at, first);
-            for unit in self.units_of_this_model(family) {
-                // Known by name and answer now: the sweep leaves both alone.
-                let swept = |d: &EcuDefinition| {
-                    d.any_answer && (d.request == unit.request || d.request == unit.response)
-                };
-                list.retain(|d| !swept(d));
-                if !list.iter().any(|d| d.request == unit.request) {
-                    let at = list.iter().position(|d| d.any_answer);
-                    list.insert(at.unwrap_or(list.len()), unit);
-                }
-            }
+            add_missing(&mut list, self.units_of_this_model(family));
             self.leave_out(&mut list, family);
             if let Some(own) = self.car_family.as_deref() {
                 name_swept_units(&mut list, own);
@@ -722,5 +729,22 @@ impl Worker {
         }
         self.back_to_high_speed();
         self.busy(false);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_units_only_an_i4_has_come_behind_the_list_of_bmw() {
+        let mut list = ecu_scan_list("BMW");
+        let before = list.len();
+        let own = units_of_model("BMW", "BMW", "i4", "G26");
+        assert!(own.len() > 5);
+        add_missing(&mut list, own.clone());
+        assert_eq!(list.len(), before + own.len());
+        add_missing(&mut list, own.clone());
+        assert_eq!(list.len(), before + own.len());
     }
 }

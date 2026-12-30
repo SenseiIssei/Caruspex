@@ -170,7 +170,7 @@ candleLight, GVRET ve Wi-Fi üzerinden CAN şimdiye kadar yalnızca simüle edil
 - Sıradan bir ELM327 ile Caruspex her kontrol ünitesine tek tek sorar: motor, şanzıman, ABS, hava yastığı, gösterge paneli, klima ve daha fazlası, yaklaşık 2008'den itibaren çoğu arabada.
 - Ünite başına arıza belleği; arıza türü (kısa devre, açık devre, mantıksız ...), parça numarası, yazılım ve donanım sürümüyle birlikte.
 - VAG, BMW ve Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault ve PSA için adres listeleri; diğer her şey için olağan adresler üzerinde tarama.
-- F serisinden itibaren BMW ve Mini için 6F1 üzerinden BMW'nin kendi genişletilmiş adreslemesi, ayrıca tüm 128 teşhis adresi üzerinde tarama; arıza kodları ISTA'nın gösterdiği gibi BMW biçiminde (örn. 480A10).
+- F serisinden itibaren BMW ve Mini için 6F1 üzerinden BMW'nin kendi genişletilmiş adreslemesi, ayrıca tüm 160 teşhis adresi üzerinde tarama; arıza kodları ISTA'nın gösterdiği gibi BMW biçiminde (örn. 480A10).
 - Ünite başına silme, uyarıyla birlikte.
 
 ![Tüm kontrol üniteleri](docs/screenshot-ecus.png)

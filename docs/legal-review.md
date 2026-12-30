@@ -169,7 +169,7 @@ macOS, Android). This is a technical review against the licence texts and source
    **Manufacturer codes from NHTSA bulletins (2026-11-21).** 424 manufacturer codes in 12 families, in
    `tools/dtc/brand_codes.csv` (loader and source statement in `tools/dtc/brand_ext.py`, written into the head
    of `dtc_brands.rs`). Source: the manufacturer communications (technical service bulletins) that NHTSA
-   publishes as a data set, https://static.nhtsa.gov/odi/ffdd/tsbs/ (TSBS_RECEIVED_1995-1999 to
+   publishes as a data set, https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS_RECEIVED_2025-2026.zip (TSBS_RECEIVED_1995-1999 to
    TSBS_RECEIVED_2020-2024, retrieved 2026-11-21; data.gov labels the data set as public domain, US government
    data). From the summary of a bulletin only the fact is taken: which code it names and which part and fault
    the code stands for. The texts are composed from Caruspex's own phrases (293 new parts and 6 fault types,

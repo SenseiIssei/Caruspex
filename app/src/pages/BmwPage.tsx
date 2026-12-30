@@ -9,7 +9,7 @@ import { call } from "../api";
 import type { BmwUnitRow } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
-import { Button, EmptyState, Note, Page, PageHeader, Progress, type Option } from "../components/ui";
+import { Button, Check, EmptyState, Note, Page, PageHeader, Progress, type Option } from "../components/ui";
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { unreadText } from "../lib/unitFaults";
@@ -28,6 +28,9 @@ const tw = translator("caruspex::Worker");
 export const BMW_SIM_E46 = "sim:e46";
 export const BMW_SIM_E60 = "sim:e60";
 
+// worker/bmw.rs: the port of an OBDLink instead of a cable.
+const STN_PREFIX = "stn:";
+
 function unitKey(row: { address: number; protocol: string }): string {
   return `${row.protocol}-${row.address}`;
 }
@@ -41,6 +44,7 @@ export default function BmwPage() {
   const [messageBox, showMessage] = useMessageBox();
   const [options, setOptions] = useState<Option<string>[]>([]);
   const [port, setPort] = useState(BMW_SIM_E46);
+  const [everyAddress, setEveryAddress] = useState(false);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<{ value: number; total: number } | null>(null);
   const [status, setStatus] = useState(() => ts("Noch nicht durchsucht."));
@@ -54,7 +58,12 @@ export default function BmwPage() {
     try {
       const ports = await call("list_serial_ports");
       noteChips(ports);
-      list = ports.map((p) => ({ value: p.device, label: p.description ? `${p.device}  [${p.description}]` : p.device }));
+      // An OBDLink has no name of its own over Bluetooth, so every port can be one.
+      const adapters = ports.map((p) => ({ value: STN_PREFIX + p.device, label: `${p.device}  [OBDLink]` }));
+      const cables = ports
+        .filter((p) => !/obdlink/i.test(p.description))
+        .map((p) => ({ value: p.device, label: p.description ? `${p.device}  [${p.description}]` : p.device }));
+      list = [...cables, ...adapters];
     } catch {
       // No ports is the same as no answer.
     }
@@ -74,7 +83,7 @@ export default function BmwPage() {
     setStatusError(false);
     setStatus(tb("Öffne die K-Line ..."));
     noteCable(device);
-    void call("scan_bmw", { device, clear });
+    void call("scan_bmw", { device, clear, all: everyAddress });
   };
 
   // --page bmw-ds2 and bmw-e60: the simulated car, scanned right away.
@@ -211,7 +220,7 @@ export default function BmwPage() {
         eyebrow={ts("Werkstatt")}
         title={tb("BMW E-Reihe über K-Line")}
         subtitle={tb(
-          "Liest bei BMW von etwa 1995 bis 2007 jedes Steuergerät über die K-Line: die älteren Modelle sprechen DS2, die E60-Generation KWP2000. Dafür braucht es ein K+DCAN-Kabel im K-Line-Modus oder ein KKL-Kabel; ein ELM327 kommt an diese Steuergeräte nicht heran.",
+          "Liest bei BMW von etwa 1995 bis 2007 jedes Steuergerät über die K-Line: die älteren Modelle sprechen DS2, die E60-Generation KWP2000. Dafür braucht es ein K+DCAN-Kabel im K-Line-Modus, ein KKL-Kabel oder einen OBDLink; ein ELM327 kommt an diese Steuergeräte nicht heran.",
         )}
       />
 
@@ -225,6 +234,11 @@ export default function BmwPage() {
           <li>
             {tb(
               "Kabel ohne Schalter oder KKL-Kabel: sie erreichen sicher die Steuergeräte an Pin 7 (meist Motor, Getriebe und ABS). Für Airbag, Kombi und Karosserie der älteren Modelle müssen Pin 7 und 8 verbunden sein, das steht in der Beschreibung des Kabels.",
+            )}
+          </li>
+          <li>
+            {tb(
+              "Ein OBDLink liest die Steuergeräte an Pin 7 selbst, ohne dieses Kabel: erst die Verbindung zum Auto trennen, dann in der Liste den Anschluss mit dem Zusatz OBDLink wählen. Am Auto noch nicht geprüft.",
             )}
           </li>
           <li>
@@ -252,6 +266,10 @@ export default function BmwPage() {
           {ts("Überall löschen")}
         </Button>
       </div>
+
+      <Check checked={everyAddress} onChange={setEveryAddress} disabled={running}>
+        {tb("Jede Adresse fragen, nicht nur die bekannten (dauert einige Minuten)")}
+      </Check>
 
       {progress ? <Progress value={progress.total > 0 ? (100 * Math.max(0, progress.value)) / progress.total : 0} /> : null}
       <div className={statusError ? "ws-message error wrap" : "subtle wrap"}>{status}</div>

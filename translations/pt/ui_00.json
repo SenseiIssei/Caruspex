@@ -191,7 +191,7 @@
 "u189": "%1 centrais encontradas, %2 delas com falhas.",
 "u190": "Cancelado.",
 "u191": "Nenhuma central respondeu. Alguns carros só deixam a central do motor responder pela tomada; nesse caso só uma ferramenta de oficina ajuda.",
-"u192": "BMW e Mini: todos os 128 endereços (mais lento, encontra tudo)",
+"u192": "BMW e Mini: todos os 160 endereços (mais lento, encontra tudo)",
 "u193": "Medir",
 "u194": "Bateria elétrica e híbrida",
 "u195": "Estado de saúde, carga, células e temperaturas direto da central de gerenciamento da bateria. Os valores vêm de listas documentadas dos fabricantes; cada um indica sua fonte.",

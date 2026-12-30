@@ -707,11 +707,12 @@ mod tests {
         assert_eq!(add_surveyed(&mut list, &left_out, &[0x22, 0x30]), 0);
         // A unit that is only named (from the i4 of issue 117) joins with
         // its name and its kind.
-        assert_eq!(add_surveyed(&mut list, &[], &[0x01, 0x21]), 2);
-        let airbag = &list[list.len() - 2];
-        assert_eq!((airbag.response, airbag.kind), (0x601, EcuKind::Airbag));
-        assert!(airbag.name.contains("ACSM5"), "{}", airbag.name);
+        assert_eq!(add_surveyed(&mut list, &[], &[0x01, 0x21]), 1);
         assert_eq!(list[list.len() - 1].name, "MRR (i4)");
+        // The airbag unit is in the list of every BMW.
+        let airbag = list.iter().find(|d| d.response == 0x601).expect("asked");
+        assert_eq!(airbag.kind, EcuKind::Airbag);
+        assert!(airbag.name.contains("ACSM"), "{}", airbag.name);
     }
 
     /// Issue 117: "1273 DTC" said nothing; failing, confirmed, pending and

@@ -959,6 +959,60 @@ fn bmw_addressing_fault_codes_in_bmws_own_format() {
     assert!(dtcs[1].confirmed);
 }
 
+/// A BMW from before UDS on CAN: it refuses 22 and 19 and knows the services
+/// of KWP2000, as on the K-line. A unit with UDS is not asked for them.
+#[test]
+fn bmw_addressing_a_unit_without_uds_is_read_with_kwp2000() {
+    let _lang = german();
+    let refused = |service: &str| {
+        let frame = format!("F1 03 7F {service} 11 00 00 00");
+        reply(&[&frame], &[&dme(&frame)])
+    };
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("12023E0000000000", refused("3E"));
+        for did in [
+            "F187", "F189", "F195", "F191", "F193", "F197", "F18C", "F190",
+        ] {
+            s.set(&format!("120322{did}000000"), refused("22"));
+        }
+        s.set("12031902FF000000", refused("19"));
+        let frame = "F1 06 5A 80 37 35 34 31";
+        s.set("12021A8000000000", reply(&[frame], &[&dme(frame)]));
+        // Two faults, the first one active.
+        let first = "F1 10 08 58 02 2A 82 E0";
+        s.set("12041802FFFF0000", reply(&[first], &[&dme(first)]));
+        let rest = "F1 21 30 FF 20 00 00 00";
+        s.set("1230000000000000", reply(&[rest], &[&dme(rest)]));
+    });
+    let units = scan_ecus(&mut elm, &[bmw_unit(0x12, "DME")], None, None);
+    let unit = &units[0];
+    assert!(unit.present && unit.dtcs_read, "{unit:?}");
+    assert_eq!(unit.info.system_name, "7541");
+    let codes: Vec<(&str, bool)> = unit
+        .dtcs
+        .iter()
+        .map(|d| (d.code.as_str(), d.test_failed))
+        .collect();
+    assert_eq!(codes, [("0x2A82", true), ("0x30FF", false)]);
+    assert!(unit.dtcs.iter().all(|d| d.confirmed));
+    assert!(unit.note.contains("KWP2000"), "{}", unit.note);
+    assert_eq!(count(&script, "12041802FFFF0000"), 1);
+}
+
+/// Refuses both: the first refusal is what the user reads.
+#[test]
+fn bmw_addressing_a_unit_that_refuses_both_fault_lists_says_so() {
+    let _lang = german();
+    let (mut elm, _script) = script_rig_with("6", |s| {
+        s.set("12023E0000000000", reply(&["F1 02 7E 00 00 00 00 00"], &[]));
+        s.set("12031902FF000000", reply(&["F1 03 7F 19 22 00 00 00"], &[]));
+        s.set("12041802FFFF0000", reply(&["F1 03 7F 18 11 00 00 00"], &[]));
+    });
+    let units = scan_ecus(&mut elm, &[bmw_unit(0x12, "DME")], None, None);
+    assert!(units[0].present && !units[0].dtcs_read);
+    assert!(units[0].note.contains("nicht lesbar"), "{}", units[0].note);
+}
+
 #[test]
 fn bmw_addressing_busy_refusals_and_foreign_frames() {
     let _lang = german();

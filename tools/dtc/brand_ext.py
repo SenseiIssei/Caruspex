@@ -63,7 +63,7 @@ CSV_PATH = os.path.join(HERE, "brand_codes.csv")
 SOURCES = [
     "Composed manufacturer codes (tools/dtc/brand_codes.csv): code numbers and meanings as facts,",
     "texts in Caruspex's own words from the phrase table. Sources: the manufacturer communications",
-    "(technical service bulletins) in NHTSA's public data set, https://static.nhtsa.gov/odi/ffdd/tsbs/",
+    "(technical service bulletins) in NHTSA's public data set, https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS_RECEIVED_2025-2026.zip",
     "(TSBS_RECEIVED_1995-1999 to TSBS_RECEIVED_2025-2026, US government data, public domain) and the",
     "full bulletins it links to (https://static.nhtsa.gov/odi/tsbs/), retrieved 2026-11-21 and",
     "2026-12-10; GM's public OBD documents (https://gsi.ext.gm.com/gmspo/mode6/), retrieved",

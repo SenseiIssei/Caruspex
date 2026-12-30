@@ -423,9 +423,13 @@ pub fn wide_ecu_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// The last address of [`bmw_address_sweep`]. Of all 256 a 520d of the F10
+/// (f10-dashboard, see data/ecus/bmw.csv) answered at 19, the highest was 86.
+const BMW_LAST_ADDRESS: i32 = 0x9F;
+
 /// BMW and Mini from the F series on (about 2007): every diagnostic address
-/// 0x00 to 0x7F over the gateway, with the names of the known units. Slower
-/// than the list, finds units the list does not know.
+/// from 0x00 to 0x9F over the gateway, with the names of the known units.
+/// Slower than the list, finds units the list does not know.
 pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     let known = ecu_definitions("BMW");
     let named = ecu_names("BMW");
@@ -433,7 +437,7 @@ pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     // Known units first, in their scan order, then every other address,
     // by its name where one is known.
     out.extend(known.iter().cloned());
-    for address in 0x00..=0x7Fi32 {
+    for address in 0x00..=BMW_LAST_ADDRESS {
         if known.iter().any(|d| d.extended_address == address) {
             continue;
         }
@@ -578,8 +582,8 @@ mod tests {
         let address = |d: &EcuDefinition| d.extended_address;
         let asked: Vec<i32> = ecu_definitions("BMW").iter().map(address).collect();
         let named: Vec<i32> = ecu_names("BMW").iter().map(address).collect();
-        assert_eq!(named.len(), asked.len() + 22);
-        for only_named in [0x01, 0x06, 0x10, 0x21, 0x67, 0x6F, 0x76] {
+        assert_eq!(named.len(), asked.len() + 17);
+        for only_named in [0x06, 0x13, 0x21, 0x6D, 0x6F, 0x76] {
             assert!(!asked.contains(&only_named), "{only_named:02X} asked");
             assert!(named.contains(&only_named), "{only_named:02X} not named");
         }
@@ -588,13 +592,24 @@ mod tests {
         // The sweep: the asked units first, then every other address, the
         // named ones with their kind.
         let sweep = bmw_address_sweep();
-        assert_eq!(sweep.len(), 0x80);
+        assert_eq!(sweep.len(), 0xA0);
         assert_eq!(
             &sweep.iter().map(address).collect::<Vec<_>>()[..asked.len()],
             &asked[..]
         );
         let airbag = sweep.iter().find(|d| d.extended_address == 0x01).unwrap();
         assert_eq!(airbag.kind, EcuKind::Airbag);
+        // Two cars have these, so every BMW is asked for them. An i4 is also
+        // asked for the units only it is known to have.
+        for both in [0x01, 0x10, 0x5E, 0x64, 0x67] {
+            assert!(asked.contains(&both), "{both:02X} not asked");
+        }
+        let of_the_i4: Vec<i32> = units_of_model("BMW", "BMW", "i4", "G26")
+            .iter()
+            .map(address)
+            .collect();
+        assert!(of_the_i4.contains(&0x06) && of_the_i4.contains(&0x6F));
+        assert!(units_of_model("BMW", "BMW", "5er", "F10").is_empty());
         // Only these families have such units so far.
         for family in ecu_families() {
             if !matches!(
@@ -1314,12 +1329,12 @@ mod tests {
             assert!(!d.extended29);
         }
         let sweep = bmw_address_sweep();
-        assert_eq!(sweep.len(), 128);
+        assert_eq!(sweep.len(), 160);
         let addresses: std::collections::BTreeSet<i32> =
             sweep.iter().map(|d| d.extended_address).collect();
-        assert_eq!(addresses.len(), 128);
+        assert_eq!(addresses.len(), 160);
         assert_eq!(*addresses.first().unwrap(), 0x00);
-        assert_eq!(*addresses.last().unwrap(), 0x7F);
+        assert_eq!(*addresses.last().unwrap(), 0x9F);
         // The known units keep their names and come first.
         assert_eq!(sweep[0].extended_address, 0x12);
         assert_eq!(sweep[0].name, list[0].name);

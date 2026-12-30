@@ -242,3 +242,20 @@ fn a_model_sold_beside_its_successor_keeps_its_recalls() {
         assert!(numbers(&recalls_for(g, 2019)).contains("18V332000"));
     }
 }
+
+/// The registers call a Gran Coupe 420i like the coupe, so the recalls of
+/// both are filed under the 4er. Those from before its time stay out.
+#[test]
+fn a_gran_coupe_has_the_recalls_of_the_coupe_with_the_same_name() {
+    for (gran_coupe, coupe, year) in [("G26", "G22", 2023), ("F36", "F32", 2016)] {
+        let gran_coupe = generation("BMW", "4er Gran Coupé", gran_coupe);
+        let coupe = generation("BMW", "4er", coupe);
+        let of_the_coupe = recalls_for(coupe, year);
+        assert!(of_the_coupe.len() > 3);
+        assert_eq!(recalls_for(gran_coupe, year), of_the_coupe);
+    }
+    let coupe = recalls_for(generation("BMW", "4er", "G22"), 0);
+    let gran_coupe = recalls_for(generation("BMW", "4er Gran Coupé", "G26"), 0);
+    assert!(numbers(&coupe).contains("MGP250362"));
+    assert!(!numbers(&gran_coupe).contains("MGP250362"));
+}

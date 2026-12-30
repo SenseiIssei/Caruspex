@@ -2351,6 +2351,7 @@ fn the_bmw_scan_runs_on_the_simulated_e46_and_clears_only_when_asked() {
     worker.handle(Job::ScanBmw {
         device: "sim:e46".into(),
         clear: false,
+        all: false,
     });
     let events = sink.take();
     let finished = &Collect::named(&events, "bmw_scan_finished")[0];
@@ -2387,6 +2388,7 @@ fn the_bmw_scan_runs_on_the_simulated_e46_and_clears_only_when_asked() {
     worker.handle(Job::ScanBmw {
         device: "sim:e46".into(),
         clear: false,
+        all: false,
     });
     let events = sink.take();
     assert_eq!(
@@ -2401,6 +2403,7 @@ fn the_bmw_scan_with_clearing_leaves_only_faults_with_a_cause() {
     worker.handle(Job::ScanBmw {
         device: "sim:e60".into(),
         clear: true,
+        all: false,
     });
     let events = sink.take();
     let finished = &Collect::named(&events, "bmw_scan_finished")[0];
@@ -2413,12 +2416,46 @@ fn the_bmw_scan_with_clearing_leaves_only_faults_with_a_cause() {
     assert!(clears.iter().any(|c| c["remaining"] == 1));
 }
 
+/// Every address instead of the known ones: the same car, nothing twice.
+#[test]
+fn the_bmw_scan_of_every_address_finds_the_same_units() {
+    let (mut worker, sink) = bare_worker();
+    worker.handle(Job::ScanBmw {
+        device: "sim:e46".into(),
+        clear: false,
+        all: true,
+    });
+    let events = sink.take();
+    let finished = &Collect::named(&events, "bmw_scan_finished")[0];
+    assert_eq!(finished["present"], 9, "{events:?}");
+    let started = &Collect::named(&events, "bmw_scan_started")[0];
+    assert!(started["total"].as_u64().unwrap() > 500, "{started}");
+}
+
+/// "stn:" is the OBDLink on a serial port: one that is not there says so,
+/// and no cable is looked for under that name.
+#[test]
+fn the_bmw_page_takes_an_obdlink_on_a_serial_port() {
+    let (mut worker, sink) = bare_worker();
+    worker.handle(Job::ScanBmw {
+        device: "stn:caruspex-no-such-port".into(),
+        clear: false,
+        all: false,
+    });
+    let events = sink.take();
+    let finished = &Collect::named(&events, "bmw_scan_finished")[0];
+    let error = finished["error"].as_str().unwrap();
+    assert!(error.contains("caruspex-no-such-port"), "{error}");
+    assert!(!error.contains("stn:"), "{error}");
+}
+
 #[test]
 fn the_bmw_page_needs_a_serial_cable() {
     let (mut worker, sink) = bare_worker();
     worker.handle(Job::ScanBmw {
         device: TP20_DEVICE.into(),
         clear: false,
+        all: false,
     });
     let events = sink.take();
     let finished = &Collect::named(&events, "bmw_scan_finished")[0];
@@ -2441,6 +2478,7 @@ fn a_bmw_unit_of_another_car_is_not_cleared() {
     let scan = Job::ScanBmw {
         device: "sim:e46".into(),
         clear: false,
+        all: false,
     };
     worker.handle(scan);
     for (_, address, identification) in &mut worker.bmw_found.1 {
@@ -2480,6 +2518,7 @@ fn a_bmw_unit_is_only_cleared_when_the_last_scan_found_it() {
         worker.handle(Job::ScanBmw {
             device: device.into(),
             clear: false,
+            all: false,
         });
         sink.take();
     };

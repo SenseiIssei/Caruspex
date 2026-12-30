@@ -71,11 +71,11 @@ pub(crate) static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "BMW", request: 0x6F1, response: 0x615, extended29: false, extended_address: 0x15, kind: K::Charger, name: Text::new("Ladegerät (KLE)", "Charger (KLE)") },  // address 15; i3 and Mini Cooper SE; OBDb 2015 to 2023
     EcuRow { family: "BMW", request: 0x6F1, response: 0x61A, extended29: false, extended_address: 0x1a, kind: K::Hybrid, name: Text::new("Antriebsmotor (EME)", "Drive motor (EME)") },  // address 1A; i3 and Mini Cooper SE; OBDb 2015 to 2023
     EcuRow { family: "BMW", request: 0x6F1, response: 0x619, extended29: false, extended_address: 0x19, kind: K::Gearbox, name: Text::new("Allradsteuerung", "All-wheel drive control") },  // address 19; OBDb 2017 to 2026
-    EcuRow { family: "BMW", request: 0x6F1, response: 0x601, extended29: false, extended_address: 0x1, kind: K::Airbag, name: Text::new("Airbag (ACSM5)", "Airbag (ACSM5)") },  // address 01; i4 G26 SVT (issue 117; one car)
+    EcuRow { family: "BMW", request: 0x6F1, response: 0x601, extended29: false, extended_address: 0x1, kind: K::Airbag, name: Text::new("Airbag (ACSM)", "Airbag (ACSM)") },  // address 01; i4 G26 SVT: ACSM5 (issue 117); F10 520d (f10-dashboard)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x606, extended29: false, extended_address: 0x6, kind: K::Other, name: Text::new("ICAM4", "ICAM4") },  // address 06; i4 G26 SVT (issue 117; one car)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x608, extended29: false, extended_address: 0x8, kind: K::Other, name: Text::new("SRR", "SRR") },  // address 08; i4 G26 SVT (issue 117; one car)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x60D, extended29: false, extended_address: 0xd, kind: K::Other, name: Text::new("HKFM2", "HKFM2") },  // address 0D; i4 G26 SVT (issue 117; one car)
-    EcuRow { family: "BMW", request: 0x6F1, response: 0x610, extended29: false, extended_address: 0x10, kind: K::Other, name: Text::new("BDC_GW3", "BDC_GW3") },  // address 10; i4 G26 SVT (issue 117; one car); no CAFD
+    EcuRow { family: "BMW", request: 0x6F1, response: 0x610, extended29: false, extended_address: 0x10, kind: K::Gateway, name: Text::new("Gateway", "Gateway") },  // address 10; i4 G26 SVT: BDC_GW3 (issue 117); no CAFD; F10 520d (f10-dashboard)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x621, extended29: false, extended_address: 0x21, kind: K::Other, name: Text::new("MRR", "MRR") },  // address 21; i4 G26 SVT (issue 117; one car)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x62A, extended29: false, extended_address: 0x2a, kind: K::Other, name: Text::new("SRR", "SRR") },  // address 2A; i4 G26 SVT (issue 117; one car)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x62C, extended29: false, extended_address: 0x2c, kind: K::Other, name: Text::new("USS", "USS") },  // address 2C; i4 G26 SVT (issue 117; one car)
@@ -85,13 +85,13 @@ pub(crate) static ECU_ROWS: &[EcuRow] = &[
     EcuRow { family: "BMW", request: 0x6F1, response: 0x643, extended29: false, extended_address: 0x43, kind: K::Other, name: Text::new("FLM2", "FLM2") },  // address 43; i4 G26 SVT (issue 117; one car)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x644, extended29: false, extended_address: 0x44, kind: K::Other, name: Text::new("FLM2", "FLM2") },  // address 44; i4 G26 SVT (issue 117; one car)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x65D, extended29: false, extended_address: 0x5d, kind: K::Other, name: Text::new("KAFAS4", "KAFAS4") },  // address 5D; i4 G26 SVT (issue 117; one car)
-    EcuRow { family: "BMW", request: 0x6F1, response: 0x65E, extended29: false, extended_address: 0x5e, kind: K::Other, name: Text::new("GWS4", "GWS4") },  // address 5E; i4 G26 SVT (issue 117; one car)
+    EcuRow { family: "BMW", request: 0x6F1, response: 0x65E, extended29: false, extended_address: 0x5e, kind: K::Other, name: Text::new("GWS4", "GWS4") },  // address 5E; i4 G26 SVT (issue 117); F10 520d (f10-dashboard)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x661, extended29: false, extended_address: 0x61, kind: K::Other, name: Text::new("WAVE", "WAVE") },  // address 61; i4 G26 SVT (issue 117; one car)
-    EcuRow { family: "BMW", request: 0x6F1, response: 0x667, extended29: false, extended_address: 0x67, kind: K::Other, name: Text::new("ZBE4", "ZBE4") },  // address 67; i4 G26 SVT (issue 117; one car); no CAFD
+    EcuRow { family: "BMW", request: 0x6F1, response: 0x667, extended29: false, extended_address: 0x67, kind: K::Other, name: Text::new("ZBE4", "ZBE4") },  // address 67; i4 G26 SVT (issue 117); no CAFD; F10 520d (f10-dashboard)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x66F, extended29: false, extended_address: 0x6f, kind: K::Other, name: Text::new("TEE2", "TEE2") },  // address 6F; i4 G26 SVT (issue 117; one car); no CAFD
     EcuRow { family: "BMW", request: 0x6F1, response: 0x676, extended29: false, extended_address: 0x76, kind: K::Other, name: Text::new("VDP", "VDP") },  // address 76; i4 G26 SVT (issue 117; one car)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x613, extended29: false, extended_address: 0x13, kind: K::Other, name: Text::new("Zweite Motorsteuerung (DME 2)", "Second engine control (DME 2)") },  // address 13; idrive7_dpf_app (MIT)
-    EcuRow { family: "BMW", request: 0x6F1, response: 0x664, extended29: false, extended_address: 0x64, kind: K::Parking, name: Text::new("Einparkhilfe (PDC)", "Park distance control (PDC)") },  // address 64; idrive7_dpf_app (MIT)
+    EcuRow { family: "BMW", request: 0x6F1, response: 0x664, extended29: false, extended_address: 0x64, kind: K::Parking, name: Text::new("Einparkhilfe (PDC)", "Park distance control (PDC)") },  // address 64; idrive7_dpf_app (MIT); F10 520d (f10-dashboard)
     EcuRow { family: "BMW", request: 0x6F1, response: 0x66D, extended29: false, extended_address: 0x6d, kind: K::Seats, name: Text::new("Sitzmodul (SM)", "Seat module (SM)") },  // address 6D; idrive7_dpf_app (MIT)
     EcuRow { family: "MERCEDES", request: 0x7E0, response: 0x7E8, extended29: false, extended_address: -1, kind: K::Engine, name: Text::new("Motorsteuerung", "Engine control") },  // ISO; OBDb 2002 to 2022
     EcuRow { family: "MERCEDES", request: 0x7E1, response: 0x7E9, extended29: false, extended_address: -1, kind: K::Gearbox, name: Text::new("Getriebesteuerung", "Transmission control") },  // OBDb 2012 to 2022
@@ -684,27 +684,14 @@ pub(crate) static NAMED_ONLY: &[(&str, u32)] = &[
     ("VAG", 0x17FE00BA),
     ("VAG", 0x17FE00C7),
     ("VAG", 0x788),
-    ("BMW", 0x601),
-    ("BMW", 0x606),
     ("BMW", 0x608),
-    ("BMW", 0x60D),
-    ("BMW", 0x610),
     ("BMW", 0x621),
     ("BMW", 0x62A),
     ("BMW", 0x62C),
-    ("BMW", 0x637),
-    ("BMW", 0x639),
-    ("BMW", 0x63A),
     ("BMW", 0x643),
     ("BMW", 0x644),
     ("BMW", 0x65D),
-    ("BMW", 0x65E),
-    ("BMW", 0x661),
-    ("BMW", 0x667),
-    ("BMW", 0x66F),
-    ("BMW", 0x676),
     ("BMW", 0x613),
-    ("BMW", 0x664),
     ("BMW", 0x66D),
     ("MERCEDES", 0x7EB),
     ("FORD", 0x71E),
@@ -782,6 +769,14 @@ pub(crate) static NAMED_ONLY: &[(&str, u32)] = &[
 /// The units whose `scan` column names a car, which is the only one a scan asks
 /// them at: family, response id and brand|model or brand|model|generation.
 pub(crate) static ASKED_AT: &[(&str, u32, &str)] = &[
+    ("BMW", 0x606, "BMW|i4|G26"),
+    ("BMW", 0x60D, "BMW|i4|G26"),
+    ("BMW", 0x637, "BMW|i4|G26"),
+    ("BMW", 0x639, "BMW|i4|G26"),
+    ("BMW", 0x63A, "BMW|i4|G26"),
+    ("BMW", 0x661, "BMW|i4|G26"),
+    ("BMW", 0x66F, "BMW|i4|G26"),
+    ("BMW", 0x676, "BMW|i4|G26"),
     ("MERCEDES", 0x763, "Smart|Fortwo|453"),
     ("MERCEDES", 0x763, "Smart|Forfour|453"),
     ("MERCEDES", 0x765, "Smart|Fortwo|453"),

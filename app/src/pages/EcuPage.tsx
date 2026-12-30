@@ -131,7 +131,7 @@ export default function EcuPage() {
     const out: Option<string>[] = [{ value: "", label: tr("Alle üblichen Adressen durchsuchen (langsamer)") }];
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
-      if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 128 Adressen (langsamer, findet alles)") });
+      if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 160 Adressen (langsamer, findet alles)") });
       // The body buses of Ford and GM, only with an OBDLink that has the
       // transceiver and only for a car of that brand.
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("ms")) {

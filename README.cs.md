@@ -170,7 +170,7 @@ candleLight, GVRET a CAN přes Wi-Fi byly zatím vyzkoušeny jen se simulovaným
 - S obyčejným ELM327 se Caruspex ptá každé řídicí jednotky postupně: motor, převodovka, ABS, airbag, přístrojový panel, klimatizace a další, u většiny aut od zhruba 2008.
 - Paměť závad pro každou jednotku s druhem poruchy (zkrat, přerušení, nevěrohodná hodnota ...), číslem dílu, verzí softwaru a hardwaru.
 - Seznamy adres pro VAG, BMW a Mini, Ford, Mazdu, GM, Toyotu, Nissan, Hyundai/Kii, Renault a PSA; pro vše ostatní prohledání obvyklých adres.
-- BMW a Mini od řady F s vlastním rozšířeným adresováním BMW přes 6F1 a prohledáním všech 128 diagnostických adres; chybové kódy ve formátu BMW tak, jak je ukazuje ISTA (např. 480A10).
+- BMW a Mini od řady F s vlastním rozšířeným adresováním BMW přes 6F1 a prohledáním všech 160 diagnostických adres; chybové kódy ve formátu BMW tak, jak je ukazuje ISTA (např. 480A10).
 - Mazání po jednotkách, s varováním.
 
 ![Všechny řídicí jednotky](docs/screenshot-ecus.png)

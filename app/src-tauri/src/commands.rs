@@ -1884,8 +1884,8 @@ pub(crate) fn kkl_test_reveal(
 
 /// BMW E series on the K-line. `clear` only after the page asked.
 #[tauri::command]
-pub(crate) fn scan_bmw(state: State<'_, AppState>, device: String, clear: bool) {
-    job(&state, Job::ScanBmw { device, clear });
+pub(crate) fn scan_bmw(state: State<'_, AppState>, device: String, clear: bool, all: bool) {
+    job(&state, Job::ScanBmw { device, clear, all });
 }
 
 #[tauri::command]

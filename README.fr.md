@@ -170,7 +170,7 @@ candleLight, GVRET et le CAN par Wi-Fi n'ont été essayés jusqu'ici qu'avec de
 - Avec un ELM327 ordinaire, Caruspex interroge chaque calculateur l'un après l'autre : moteur, boîte de vitesses, ABS, airbag, combiné d'instruments, climatisation et plus, sur la plupart des voitures à partir de 2008 environ.
 - Mémoire de défauts par calculateur avec le type de panne (court-circuit, circuit ouvert, non plausible ...), référence de la pièce, version logicielle et matérielle.
 - Listes d'adresses pour VAG, BMW et Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault et PSA ; pour tout le reste, un balayage des adresses usuelles.
-- BMW et Mini à partir de la série F avec l'adressage étendu propre à BMW sur 6F1, plus un balayage des 128 adresses de diagnostic ; codes défaut au format BMW tels qu'ISTA les affiche (p. ex. 480A10).
+- BMW et Mini à partir de la série F avec l'adressage étendu propre à BMW sur 6F1, plus un balayage des 160 adresses de diagnostic ; codes défaut au format BMW tels qu'ISTA les affiche (p. ex. 480A10).
 - Effacement par calculateur, avec un avertissement.
 
 ![Tous les calculateurs](docs/screenshot-ecus.png)
