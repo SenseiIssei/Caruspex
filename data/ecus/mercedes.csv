@@ -14,6 +14,15 @@
 #           vehicle_smarted (fortwo electric drive, until 2015) and
 #           vehicle_smarteq (EQ fortwo and forfour) at commit
 #           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT): the poll lists
+# Added 2026-12-30: 7E3 of a B 200 d (W246, 2018), named with its fault B210D in docs/powertrain.md of
+#   github.com/dev1bms/w246-diagnostics at b6fdc4c8e4ba (MIT).
+# Since 2026-12-30 the list counts as a start only (PARTIAL_LISTS in ecu_addresses.rs) and the
+#   sweep over 700 to 7F7 follows it. On a Sprinter W906 of 2015 six units answered such a sweep:
+#   7E0, 7E1, 784 on 785, 788 on 789, 792 on 793 and 796 on 797 (docs/sprinter-w906.md of
+#   github.com/Fosinator/nomad-dash at baff971030fa, Apache-2.0). What the last four are is not
+#   known for certain there, so they have no row. The same page advises against requests below
+#   700, where control units talk to each other: 61A, 624 and 662 are asked only at the models
+#   they were read on. So are the addresses of the smart EQ, which are other units elsewhere.
 # Left out, because the source does not say clearly which unit it is:
 # 7E5 (terminals, coolant pumps, radiator grill, on electric cars battery values)
 # and 60A (odometer only).
@@ -26,16 +35,17 @@
 family,kind,request,response,bits,name_de,name_en,note,scan
 MERCEDES,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2002 to 2022,
 MERCEDES,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2012 to 2022,
+MERCEDES,other,7E3,7EB,11,Kraftstoffpumpe,Fuel pump,B 200 d W246 (2018); w246-diagnostics,no
 MERCEDES,brakes,7E2,7EA,11,Bremsen und ABS,Brakes and ABS,yaw rate and brake pressure; OBDb 2002 to 2026,
-MERCEDES,instruments,743,763,11,Kombiinstrument,Instrument cluster,smart EQ; OVMS; OBDb,
-MERCEDES,body,745,765,11,Zentralelektronik,Central electronics,door locks and tyre pressure; smart EQ; OVMS; OBDb,
-MERCEDES,battery,79B,7BB,11,Hochvoltbatterie,High voltage battery,smart EQ; OVMS; OBDb,
+MERCEDES,instruments,743,763,11,Kombiinstrument,Instrument cluster,smart EQ; OVMS; OBDb,Smart|Fortwo|453;Smart|Forfour|453
+MERCEDES,body,745,765,11,Zentralelektronik,Central electronics,door locks and tyre pressure; smart EQ; OVMS; OBDb,Smart|Fortwo|453;Smart|Forfour|453
+MERCEDES,battery,79B,7BB,11,Hochvoltbatterie,High voltage battery,smart EQ; OVMS; OBDb,Smart|Fortwo|453;Smart|Forfour|453
 MERCEDES,battery,7E7,7EF,11,Hochvoltbatterie,High voltage battery,smart electric drive; OVMS; OBDb,
-MERCEDES,charger,792,793,11,Ladegerät,Charger,smart EQ; OVMS; OBDb,
-MERCEDES,charger,61A,483,11,Ladegerät,Charger,smart electric drive; OVMS; OBDb,
+MERCEDES,charger,792,793,11,Ladegerät,Charger,smart EQ; OVMS; OBDb,Smart|Fortwo|453;Smart|Forfour|453
+MERCEDES,charger,61A,483,11,Ladegerät,Charger,smart electric drive; OVMS; OBDb,Smart|Fortwo|451
 MERCEDES,hybrid,7E4,7EC,11,Fahrzeugsteuerung (EVC),Vehicle control (EVC),smart EQ; OVMS; OBDb,
-MERCEDES,hybrid,662,5E2,11,Antriebsmotor 1,Drive motor 1,N129/1; EQA and EQB; OBDb,
-MERCEDES,hybrid,624,5A4,11,Antriebsmotor 2,Drive motor 2,EQB; OBDb,
+MERCEDES,hybrid,662,5E2,11,Antriebsmotor 1,Drive motor 1,N129/1; EQA and EQB; OBDb,Mercedes-Benz|EQA;Mercedes-Benz|EQB
+MERCEDES,hybrid,624,5A4,11,Antriebsmotor 2,Drive motor 2,EQB; OBDb,Mercedes-Benz|EQB
 MERCEDES,engine,18DA58F1,18DAF158,29,Motorsteuerung,Engine control,Sprinter W907 EU diesel; sprinter-wwh-obd,
 MERCEDES,other,18DA5DF1,18DAF15D,29,AdBlue-Steuerung (SCR),AdBlue control (SCR),Sprinter W907 EU diesel; sprinter-wwh-obd,
-MERCEDES,climate,7A2,7A3,11,Klimaanlage,Climate control,smart electric drive; cabin temperature; OVMS,no
+MERCEDES,climate,7A2,7A3,11,Klimaanlage,Climate control,smart electric drive; cabin temperature; OVMS,Smart|Fortwo|451

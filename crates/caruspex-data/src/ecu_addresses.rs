@@ -62,6 +62,10 @@ pub struct EcuDefinition {
     /// The unit may be asked for its faults with GM's service A9 81 when it
     /// refuses the one of UDS, see [`mark_saab_fault_lists`].
     pub gm_fault_list: bool,
+    /// Nobody knows on which id this unit answers, `response` is only the
+    /// usual guess (request + 8). The scan takes an answer on any id from 700
+    /// to 7FF and then puts the right one here.
+    pub any_answer: bool,
 }
 
 impl Default for EcuDefinition {
@@ -77,6 +81,7 @@ impl Default for EcuDefinition {
             name: String::new(),
             family: String::new(),
             gm_fault_list: false,
+            any_answer: false,
         }
     }
 }
@@ -120,6 +125,7 @@ fn from_row(row: &EcuRow) -> EcuDefinition {
         name: name_with_model(row),
         family: row.family.to_string(),
         gm_fault_list: false,
+        any_answer: false,
     }
 }
 
@@ -246,9 +252,9 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
 /// Families of which only a few units have a source. Their list says where those
 /// are, but not what else the car has. Of a Hyundai or Kia more is known, but
 /// a Kona and an Ioniq answer at addresses that no source names.
-const PARTIAL_LISTS: [&str; 15] = [
-    "HYUNDAI", "SUZUKI", "SAAB", "BYD", "MAXUS", "GWM", "GAC", "DAIHATSU", "MASERATI", "AIWAYS",
-    "CHANGAN", "GEELY", "TESLA", "CHERY", "RIVIAN",
+const PARTIAL_LISTS: [&str; 16] = [
+    "MERCEDES", "HYUNDAI", "SUZUKI", "SAAB", "BYD", "MAXUS", "GWM", "GAC", "DAIHATSU", "MASERATI",
+    "AIWAYS", "CHANGAN", "GEELY", "TESLA", "CHERY", "RIVIAN",
 ];
 
 /// Ids inside the sweep on which control units of the Saab 9-3 send
@@ -291,6 +297,8 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
             // What the maker's units share holds for the others as well.
             for unit in &mut sweep {
                 unit.family = family.to_string();
+                // They all answer at request + 8.
+                unit.any_answer = false;
             }
         }
         out.append(&mut sweep);
@@ -363,9 +371,10 @@ pub fn ecu_families() -> Vec<String> {
     out
 }
 
-/// The generic sweep: the OBD engine and gearbox addresses plus 0x700 to 0x7F7
-/// with the response at request + 8, which many makers use. Slower, and some
-/// ECUs will not show up, but it works without knowing the car.
+/// The generic sweep: the OBD engine and gearbox addresses plus 0x700 to
+/// 0x7F7. The OBD ones answer at request + 8, the others as their maker likes
+/// (`any_answer`): 784 on 785 in a Mercedes Sprinter W906, 743 on 763 in a
+/// Renault. Slower than a list, but it works without knowing the car.
 pub fn generic_ecu_sweep() -> Vec<EcuDefinition> {
     let mut out = Vec::new();
     // The OBD addresses first: by ISO 15765-4 convention 7E0 is the engine
@@ -390,7 +399,10 @@ pub fn generic_ecu_sweep() -> Vec<EcuDefinition> {
         if id == 0x7DF {
             continue;
         }
-        out.push(sweep_entry(id, EcuKind::Other));
+        out.push(EcuDefinition {
+            any_answer: true,
+            ..sweep_entry(id, EcuKind::Other)
+        });
     }
     out
 }
@@ -1229,7 +1241,11 @@ mod tests {
         assert!(units_of_model("VAG", "Nissan", "Ariya", "FE0").is_empty());
 
         for (family, response, _) in ASKED_AT {
-            let has = |list: &[EcuDefinition]| list.iter().any(|d| d.response == *response);
+            // The answers of the sweep are guesses, not units of the list.
+            let has = |list: &[EcuDefinition]| {
+                let known = |d: &EcuDefinition| !d.any_answer && d.response == *response;
+                list.iter().any(known)
+            };
             assert!(!has(&ecu_scan_list(family)), "{family} {response:X}");
             assert!(has(&ecu_names(family)), "{family} {response:X}");
         }
@@ -1246,7 +1262,10 @@ mod tests {
         // All of 700 to 7F7 that end in 0 to 7.
         assert_eq!(scan.len(), 16 * 8);
         assert!(scan.iter().all(|d| d.request & 8 == 0));
-        assert!(scan.iter().all(|d| d.response == d.request + 8));
+        assert!(
+            scan.iter()
+                .all(|d| d.response == d.request + 8 && !d.any_answer)
+        );
         // What holds for the maker's units holds for the unknown ones too.
         assert!(scan.iter().all(|d| d.family == "HYUNDAI"));
         let place = |request: u32| scan.iter().position(|d| d.request == request).unwrap();
@@ -1257,6 +1276,34 @@ mod tests {
         for unit in ecu_names("HYUNDAI") {
             assert!(may_be_a_hyundai_unit(unit.request), "{:X}", unit.request);
         }
+    }
+
+    /// Of a Mercedes only a few units are known: the sweep follows them, and
+    /// what was read on one model below 700 is asked at that model alone.
+    #[test]
+    fn a_mercedes_is_asked_beyond_its_list() {
+        let _lang = english();
+        let scan = ecu_scan_list("MERCEDES");
+        assert_eq!((scan[0].request, scan[0].response), (0x7E0, 0x7E8));
+        // The six units a Sprinter W906 has.
+        for request in [0x7E0, 0x7E1, 0x784, 0x788, 0x792, 0x796] {
+            assert!(scan.iter().any(|d| d.request == request), "{request:X}");
+        }
+        let open = |d: &&EcuDefinition| d.any_answer;
+        assert!(scan.iter().filter(open).all(|d| d.request >= 0x700));
+        assert!(scan.iter().all(|d| d.request >= 0x700));
+
+        let of = |brand, model, generation| -> Vec<u32> {
+            units_of_model("MERCEDES", brand, model, generation)
+                .iter()
+                .map(|d| d.request)
+                .collect()
+        };
+        assert_eq!(of("Smart", "Fortwo", "451"), [0x7A2, 0x61A]);
+        assert_eq!(of("Smart", "Forfour", "453"), [0x743, 0x745, 0x79B, 0x792]);
+        assert_eq!(of("Mercedes-Benz", "EQA", "H243"), [0x662]);
+        assert_eq!(of("Mercedes-Benz", "EQB", "X243"), [0x662, 0x624]);
+        assert!(of("Mercedes-Benz", "Sprinter", "W906").is_empty());
     }
 
     #[test]
