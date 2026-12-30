@@ -110,6 +110,7 @@ fn write_slot(out: &mut String, slot: &SlotState, now: f64) {
             let _ = write!(out, "L x{}", hex(text));
             numbers(out, *number);
         }
+        SlotState::PackKeep { .. } | SlotState::PackFeedback { .. } => {}
     }
 }
 

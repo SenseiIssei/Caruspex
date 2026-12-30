@@ -94,6 +94,10 @@ enum Op {
     Reset,
     Hold,
     Latch,
+    Random,
+    Keep,
+    SmoothNoise,
+    Feedback,
     /// A text in single quotes.
     Text,
     /// if, then, else: two or three children.
@@ -203,6 +207,11 @@ impl EquationFault {
 pub trait EquationValues {
     fn baro_psi(&self) -> Option<f64>;
     fn named(&self, name: &str) -> Option<EquationValue>;
+    /// Previous simulation step's value for `FEEDBACK(x:start)`. Defaults to
+    /// `named`.
+    fn previous_named(&self, name: &str) -> Option<EquationValue> {
+        self.named(name)
+    }
     fn by_pid(&self, pid: &str) -> Option<EquationValue>;
     /// Whether a value of this name or ModeAndPID exists at all, for the
     /// message when it has nothing in this round.
@@ -471,12 +480,22 @@ enum SlotState {
     Tmed(VecDeque<(f64, f64)>),
     /// The last output of HOLD, or what LATCH captured.
     Kept(EquationValue),
+    /// Held value of pack-only KEEP(x:...).
+    PackKeep {
+        value: EquationValue,
+        last_interval: Option<i64>,
+        last_cond: bool,
+    },
+    /// Previous valid value of pack-only FEEDBACK(x:start).
+    PackFeedback {
+        last_valid: Option<EquationValue>,
+    },
 }
 
 /// Cross-round state for stateful equation functions (`AVG`, `RAVG`, `TAVG`,
 /// `EWMAF`, `RDLY`, `TDLY`, `TOT`, `INTEGRAL`, `RATE`, `RMIN`, `RMAX`,
 /// `SLEW`, `TMED`, `HOLD`, `LATCH`), keyed by `(pid_key, node_index)`.
-#[derive(Debug)]
+#[derive(Clone, Debug)]
 pub struct EquationState {
     origin: Instant,
     slots: HashMap<(i32, usize), SlotState>,
@@ -599,6 +618,42 @@ pub enum CurveKind {
     Step,
 }
 
+/// Context for evaluating pack formulas (`RANDOM`, `POISSON`, `BINOMIAL`,
+/// `GAMMA`, `SMOOTHNOISE`, `FEEDBACK`, `KEEP`).
+#[derive(Clone, Copy, Debug, Default)]
+pub struct PackEvalContext {
+    pub stream_seed: u64,
+    pub counter: u64,
+}
+
+#[derive(Clone, Copy, Debug)]
+enum KeepMode {
+    Interval(usize),
+    Run,
+    Until(usize),
+}
+
+#[derive(Debug)]
+struct ParsedInlineCurve {
+    kind: CurveKind,
+    exprs: Vec<(usize, usize)>,
+    const_points: Option<Vec<[f64; 2]>>,
+}
+
+#[derive(Debug)]
+enum PackCallSpec {
+    Random {
+        kind: sampling::RandomKind,
+        curve_name: Option<String>,
+        inline_curve: Option<(Vec<[f64; 2]>, CurveKind)>,
+        inline_curve_exprs: Vec<(usize, usize)>,
+        inline_curve_kind: CurveKind,
+        limits: Option<(usize, usize)>,
+        call_index: usize,
+    },
+    Keep(KeepMode),
+}
+
 #[derive(Debug)]
 struct Node {
     op: Op,
@@ -617,6 +672,7 @@ struct Node {
     /// Interp: constant inline points validated and sorted once at parse time.
     interp_const: Option<Vec<[f64; 2]>>,
     curve_kind: CurveKind,
+    pack_call: Option<Box<PackCallSpec>>,
     /// Named, PidRef: the name or the ModeAndPID, as written. Text: the text.
     text: String,
 }
@@ -633,6 +689,7 @@ impl Node {
             interp: Vec::new(),
             interp_const: None,
             curve_kind: CurveKind::Linear,
+            pack_call: None,
             text: String::new(),
         }
     }
@@ -693,12 +750,14 @@ struct Parser<'a> {
     /// The `if` at this level whose `then` is still to come.
     open_ifs: usize,
     error: String,
+    pack_mode: bool,
+    random_calls: usize,
 }
 
 type Parsed = Option<usize>;
 
 impl<'a> Parser<'a> {
-    fn new(text: &'a str) -> Self {
+    fn with_mode(text: &'a str, pack_mode: bool) -> Self {
         Self {
             s: text.as_bytes(),
             nodes: Vec::new(),
@@ -706,6 +765,8 @@ impl<'a> Parser<'a> {
             bytes_needed: 0,
             open_ifs: 0,
             error: String::new(),
+            pack_mode,
+            random_calls: 0,
         }
     }
 
@@ -1336,6 +1397,413 @@ impl<'a> Parser<'a> {
         self.add(node)
     }
 
+    fn parse_limits(&mut self, depth: i32) -> Option<(usize, usize)> {
+        let low = self.expression(depth + 1)?;
+        if self.peek() != b'~' {
+            self.fail(l("Bereich mit '~' erwartet", "Range with '~' expected"));
+            return None;
+        }
+        self.pos += 1;
+        let high = self.expression(depth + 1)?;
+        if let (Some(a), Some(b)) = (
+            const_number(&self.nodes, low),
+            const_number(&self.nodes, high),
+        ) && a > b
+        {
+            self.fail(l(
+                "Untergrenze größer als Obergrenze",
+                "Lower limit is greater than upper limit",
+            ));
+            return None;
+        }
+        Some((low, high))
+    }
+
+    fn parse_named_arg_prefix(&mut self, name: &str) -> bool {
+        let saved = self.pos;
+        self.skip_space();
+        let id = self.identifier().to_ascii_lowercase();
+        if id == name && self.peek() == b'=' {
+            self.pos += 1;
+            true
+        } else {
+            self.pos = saved;
+            false
+        }
+    }
+
+    fn parse_inline_curve(&mut self, start: usize, depth: i32) -> Option<ParsedInlineCurve> {
+        if self.peek() != b'(' {
+            self.fail(l(
+                "Öffnende Klammer erwartet",
+                "Opening parenthesis expected",
+            ));
+            return None;
+        }
+        self.pos += 1;
+        let mut kind = CurveKind::Linear;
+        if self.peek() == b'\'' {
+            let quoted = self.quoted()?;
+            let word = self.nodes[quoted].text.trim().to_ascii_lowercase();
+            kind = match word.as_str() {
+                "linear" => CurveKind::Linear,
+                "step" => CurveKind::Step,
+                _ => {
+                    self.pos = start;
+                    self.fail(l("Unbekannter Kurventyp", "Unknown curve type"));
+                    return None;
+                }
+            };
+            if self.peek() != b':' {
+                self.pos = start;
+                self.fail(l("Doppelpunkt erwartet", "Colon expected"));
+                return None;
+            }
+            self.pos += 1;
+        }
+        let mut pairs = Vec::new();
+        loop {
+            let x = self.expression(depth + 1)?;
+            if self.peek() != b'=' {
+                self.fail(l("Unerwartetes Zeichen", "Unexpected character"));
+                return None;
+            }
+            self.pos += 1;
+            let y = self.expression(depth + 1)?;
+            pairs.push((x, y));
+            let sep = self.peek();
+            if sep == b')' {
+                self.pos += 1;
+                break;
+            }
+            if sep != b':' {
+                self.fail(l(
+                    "Schliessende Klammer fehlt",
+                    "Missing closing parenthesis",
+                ));
+                return None;
+            }
+            self.pos += 1;
+            if self.peek() == b')' {
+                self.pos += 1;
+                break;
+            }
+        }
+        let const_pts = pairs
+            .iter()
+            .map(|&(px, py)| {
+                Some([
+                    const_number(&self.nodes, px)?,
+                    const_number(&self.nodes, py)?,
+                ])
+            })
+            .collect::<Option<Vec<[f64; 2]>>>();
+        let sorted = match const_pts {
+            Some(pts) => match prepare_points(pts) {
+                Ok(s) => {
+                    pairs.clear();
+                    Some(s)
+                }
+                Err((de, en)) => {
+                    self.pos = start;
+                    self.fail(l(de, en));
+                    return None;
+                }
+            },
+            None => None,
+        };
+        Some(ParsedInlineCurve {
+            kind,
+            exprs: pairs,
+            const_points: sorted,
+        })
+    }
+
+    fn parse_random(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let mut kind = sampling::RandomKind::Uniform;
+        let mut kind_set = false;
+        let mut curve_name: Option<String> = None;
+        let mut inline_curve: Option<(Vec<[f64; 2]>, CurveKind)> = None;
+        let mut inline_curve_exprs: Vec<(usize, usize)> = Vec::new();
+        let mut inline_curve_kind = CurveKind::Linear;
+        let mut has_curve = false;
+        let mut limits: Option<(usize, usize)> = None;
+        let mut args = Vec::new();
+
+        if self.peek() == b')' {
+            self.pos += 1;
+        } else {
+            let mut first = true;
+            loop {
+                if self.parse_named_arg_prefix("curve") {
+                    if has_curve {
+                        self.pos = start;
+                        return self.fail(l("Doppeltes Argument", "Duplicate argument"));
+                    }
+                    has_curve = true;
+                    if self.peek() == b'\'' {
+                        let q = self.quoted()?;
+                        let name = self.nodes[q].text.trim().to_string();
+                        if name.is_empty() {
+                            self.pos = start;
+                            return self.fail(l("Unbekannter Name", "Unknown name"));
+                        }
+                        curve_name = Some(name);
+                    } else if self.peek() == b'(' {
+                        let ParsedInlineCurve {
+                            kind: ck,
+                            exprs,
+                            const_points: const_pts,
+                        } = self.parse_inline_curve(start, depth)?;
+                        inline_curve_kind = ck;
+                        for &(px, py) in &exprs {
+                            args.push(px);
+                            args.push(py);
+                        }
+                        inline_curve_exprs = exprs;
+                        if let Some(pts) = const_pts {
+                            inline_curve = Some((pts, ck));
+                        }
+                    } else {
+                        self.pos = start;
+                        return self.fail(l("Kurve erwartet", "Curve expected"));
+                    }
+                } else if self.parse_named_arg_prefix("limits") {
+                    if limits.is_some() {
+                        self.pos = start;
+                        return self.fail(l("Doppeltes Argument", "Duplicate argument"));
+                    }
+                    let (lo, hi) = self.parse_limits(depth)?;
+                    args.push(lo);
+                    args.push(hi);
+                    limits = Some((lo, hi));
+                } else if first && !kind_set && self.peek() == b'\'' {
+                    let q = self.quoted()?;
+                    let word = self.nodes[q].text.trim().to_ascii_lowercase();
+                    kind = match word.as_str() {
+                        "uniform" => sampling::RandomKind::Uniform,
+                        "normal" => sampling::RandomKind::Normal,
+                        _ => {
+                            self.pos = start;
+                            return self.fail(l("Unbekannter Zufallstyp", "Unknown random type"));
+                        }
+                    };
+                    kind_set = true;
+                } else {
+                    self.pos = start;
+                    return self.fail(l("Unerwartetes Argument", "Unexpected argument"));
+                }
+                first = false;
+                let sep = self.peek();
+                if sep == b')' {
+                    self.pos += 1;
+                    break;
+                }
+                if sep == b':' || sep == b',' {
+                    self.pos += 1;
+                    continue;
+                }
+                return self.fail(l(
+                    "Schließende Klammer fehlt",
+                    "Missing closing parenthesis",
+                ));
+            }
+        }
+        let call_index = self.random_calls;
+        self.random_calls += 1;
+        let mut call = Node::new(Op::Random);
+        call.args = args;
+        call.pack_call = Some(Box::new(PackCallSpec::Random {
+            kind,
+            curve_name,
+            inline_curve,
+            inline_curve_exprs,
+            inline_curve_kind,
+            limits,
+            call_index,
+        }));
+        self.add(call)
+    }
+
+    fn parse_keep(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let x = self.expression(depth + 1)?;
+        let sep = self.peek();
+        if sep != b':' && sep != b',' {
+            self.pos = start;
+            return self.fail(l(
+                "Falsche Anzahl von Argumenten",
+                "Wrong number of arguments",
+            ));
+        }
+        self.pos += 1;
+        let mut args = vec![x];
+        let mode = if self.parse_named_arg_prefix("until") {
+            let cond = self.expression(depth + 1)?;
+            args.push(cond);
+            KeepMode::Until(cond)
+        } else if self.peek() == b'\'' {
+            let q = self.quoted()?;
+            if self.nodes[q].text.trim().eq_ignore_ascii_case("run") {
+                KeepMode::Run
+            } else {
+                self.pos = start;
+                return self.fail(l("Unbekannter KEEP-Modus", "Unknown KEEP mode"));
+            }
+        } else {
+            let period = self.expression(depth + 1)?;
+            if let Some(v) = const_number(&self.nodes, period)
+                && v <= 0.0
+            {
+                self.pos = start;
+                return self.fail(l(
+                    "Zeitraum muss größer als 0 sein",
+                    "Period must be greater than 0",
+                ));
+            }
+            args.push(period);
+            KeepMode::Interval(period)
+        };
+        if self.peek() != b')' {
+            return self.fail(l(
+                "Schließende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        self.pos += 1;
+        let mut call = Node::new(Op::Keep);
+        call.args = args;
+        call.pack_call = Some(Box::new(PackCallSpec::Keep(mode)));
+        self.add(call)
+    }
+
+    fn parse_smoothnoise(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let expr_start = self.nodes.len();
+        let x = self.expression(depth + 1)?;
+        let expr_end = self.nodes.len();
+        let sep = self.peek();
+        if sep != b':' && sep != b',' {
+            self.pos = start;
+            return self.fail(l(
+                "Falsche Anzahl von Argumenten",
+                "Wrong number of arguments",
+            ));
+        }
+        self.pos += 1;
+        let period = self.expression(depth + 1)?;
+        if let Some(v) = const_number(&self.nodes, period)
+            && v <= 0.0
+        {
+            self.pos = start;
+            return self.fail(l(
+                "Zeitraum muss größer als 0 sein",
+                "Period must be greater than 0",
+            ));
+        }
+        if self.peek() != b')' {
+            return self.fail(l(
+                "Schließende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        self.pos += 1;
+        // Validate that x only uses random draws, constants, math, and constant/named curves.
+        for n in &self.nodes[expr_start..expr_end] {
+            let allowed = match n.op {
+                Op::Number
+                | Op::Text
+                | Op::Negate
+                | Op::Add
+                | Op::Subtract
+                | Op::Multiply
+                | Op::Divide
+                | Op::Power
+                | Op::Abs
+                | Op::Int
+                | Op::Exp
+                | Op::Ln
+                | Op::Sqrt
+                | Op::Sin
+                | Op::Min
+                | Op::Max
+                | Op::Random
+                | Op::If
+                | Op::Equal
+                | Op::NotEqual
+                | Op::Less
+                | Op::LessEqual
+                | Op::Greater
+                | Op::GreaterEqual
+                | Op::And
+                | Op::Or
+                | Op::Not => true,
+                Op::Interp => n.interp.is_empty(),
+                _ => false,
+            };
+            if !allowed {
+                self.pos = start;
+                return self.fail(l(
+                    "SMOOTHNOISE erlaubt nur Zufallszahlen, Konstanten, Mathematik und feste Kurven",
+                    "SMOOTHNOISE allows only random draws, constants, math, and constant curves",
+                ));
+            }
+        }
+        let mut call = Node::new(Op::SmoothNoise);
+        call.args = vec![x, period];
+        self.add(call)
+    }
+
+    fn parse_feedback(&mut self, start: usize, depth: i32) -> Parsed {
+        if depth > MAX_DEPTH {
+            return self.fail(l(
+                "Gleichung zu tief verschachtelt",
+                "Equation nested too deeply",
+            ));
+        }
+        self.pos += 1; // '('
+        let x = self.expression(depth + 1)?;
+        let sep = self.peek();
+        if sep != b':' && sep != b',' {
+            self.pos = start;
+            return self.fail(l(
+                "Falsche Anzahl von Argumenten",
+                "Wrong number of arguments",
+            ));
+        }
+        self.pos += 1;
+        let initial = self.expression(depth + 1)?;
+        if self.peek() != b')' {
+            return self.fail(l(
+                "Schließende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        self.pos += 1;
+        let mut call = Node::new(Op::Feedback);
+        call.args = vec![x, initial];
+        self.add(call)
+    }
+
     fn identifier(&mut self) -> String {
         let start = self.pos;
         while self.pos < self.s.len() && self.s[self.pos].is_ascii_alphanumeric() {
@@ -1506,6 +1974,25 @@ impl<'a> Parser<'a> {
             if name == "INTERP" {
                 return self.interp(start, depth);
             }
+            if matches!(
+                name.as_str(),
+                "RANDOM" | "KEEP" | "SMOOTHNOISE" | "FEEDBACK"
+            ) {
+                if !self.pack_mode {
+                    self.pos = start;
+                    return self.fail(l(
+                        "Funktion nur in Fahrzeugpaketen verfügbar",
+                        "Function is only available in vehicle packs",
+                    ));
+                }
+                return match name.as_str() {
+                    "RANDOM" => self.parse_random(start, depth),
+                    "KEEP" => self.parse_keep(start, depth),
+                    "SMOOTHNOISE" => self.parse_smoothnoise(start, depth),
+                    "FEEDBACK" => self.parse_feedback(start, depth),
+                    _ => unreachable!(),
+                };
+            }
             if name == "BARO" || name == "INPUT" {
                 self.pos += 1; // '('
                 if self.peek() != b')' {
@@ -1577,6 +2064,8 @@ struct Evaluator<'a> {
     now_secs: f64,
     /// The named tables of the car, for `INTERP(expr:'name')`.
     tables: &'a BTreeMap<String, PreparedTable>,
+    pack: PackEvalContext,
+    in_feedback: bool,
 }
 
 /// A named table checked and sorted once when stored.
@@ -1860,7 +2349,11 @@ impl Evaluator<'_> {
             }),
             Op::Named | Op::PidRef => {
                 let found = if node.op == Op::Named {
-                    self.values.named(&node.text)
+                    if self.in_feedback {
+                        self.values.previous_named(&node.text)
+                    } else {
+                        self.values.named(&node.text)
+                    }
                 } else {
                     self.values.by_pid(&node.text)
                 };
@@ -1969,6 +2462,10 @@ impl Evaluator<'_> {
                 self.eval(node.args[0])
             }
             Op::Hold | Op::Latch => self.keep(index, node),
+            Op::Keep => self.eval_pack_keep(index, node),
+            Op::Feedback => self.eval_feedback(index, node),
+            Op::SmoothNoise => self.eval_smoothnoise(node).map(EquationValue::Number),
+            Op::Random => self.eval_random(node).map(EquationValue::Number),
             _ => self.calculate(index, node).map(EquationValue::Number),
         }
     }
@@ -2537,6 +3034,247 @@ impl Evaluator<'_> {
     /// table of the car, interpolated between the points and held at the
     /// `y` of the nearest end outside them. A named table without points
     /// passes the input through.
+    fn eval_limits(
+        &mut self,
+        limits: Option<(usize, usize)>,
+    ) -> Result<sampling::Limits, EquationFault> {
+        let Some((lo, hi)) = limits else {
+            return Ok(sampling::Limits::default());
+        };
+        let low = self.number(lo)?;
+        let high = self.number(hi)?;
+        Ok(sampling::Limits {
+            low: Some(low),
+            high: Some(high),
+        })
+    }
+
+    fn eval_random(&mut self, node: &Node) -> Result<f64, EquationFault> {
+        let Some(spec) = node.pack_call.as_deref() else {
+            return Err(not_finite());
+        };
+        let PackCallSpec::Random {
+            kind,
+            curve_name,
+            inline_curve,
+            inline_curve_exprs,
+            inline_curve_kind,
+            limits,
+            call_index,
+        } = spec
+        else {
+            return Err(not_finite());
+        };
+        let lim = self.eval_limits(*limits)?;
+        let mut stream =
+            sampling::DrawStream::new(self.pack.stream_seed, self.pack.counter, *call_index);
+        let result = if let Some(name) = curve_name {
+            match self.tables.get(name) {
+                None => {
+                    return Err(EquationFault::Missing(format!(
+                        "{}: {}",
+                        l("Unbekannte Kurve", "Unknown curve"),
+                        name
+                    )));
+                }
+                Some(PreparedTable::Invalid(de, en)) => {
+                    return Err(EquationFault::Invalid(l(de, en).to_string()));
+                }
+                Some(PreparedTable::Sorted { points, kind: ck }) => {
+                    sampling::sample_random(&mut stream, *kind, Some((points, *ck)), lim)
+                }
+            }
+        } else if let Some((pts, ck)) = inline_curve {
+            sampling::sample_random(&mut stream, *kind, Some((pts, *ck)), lim)
+        } else if !inline_curve_exprs.is_empty() {
+            let mut pts = Vec::with_capacity(inline_curve_exprs.len());
+            for &(px, py) in inline_curve_exprs {
+                pts.push([self.number(px)?, self.number(py)?]);
+            }
+            match prepare_points(pts) {
+                Ok(sorted) => sampling::sample_random(
+                    &mut stream,
+                    *kind,
+                    Some((&sorted, *inline_curve_kind)),
+                    lim,
+                ),
+                Err((de, en)) => return Err(EquationFault::Invalid(l(de, en).to_string())),
+            }
+        } else {
+            sampling::sample_random(&mut stream, *kind, None, lim)
+        };
+        result.map_err(|_| not_finite())
+    }
+
+    fn eval_pack_keep(&mut self, index: usize, node: &Node) -> Evaluated {
+        let Some(PackCallSpec::Keep(mode)) = node.pack_call.as_deref() else {
+            return Err(not_finite());
+        };
+        let mode = *mode;
+        let key = (self.pid_key, index);
+        match mode {
+            KeepMode::Run => {
+                if let Some(SlotState::PackKeep { value, .. }) =
+                    self.state.as_deref().and_then(|s| s.slots.get(&key))
+                {
+                    return Ok(value.clone());
+                }
+                let val = self.eval(node.args[0])?;
+                if let Some(state) = self.state.as_deref_mut() {
+                    state.slots.insert(
+                        key,
+                        SlotState::PackKeep {
+                            value: val.clone(),
+                            last_interval: None,
+                            last_cond: false,
+                        },
+                    );
+                }
+                Ok(val)
+            }
+            KeepMode::Interval(period_node) => {
+                let period = self.number(period_node)?;
+                if !(period > 0.0 && period.is_finite()) {
+                    return Err(not_finite());
+                }
+                let interval = ((self.now_secs / period) + 1e-9).floor() as i64;
+                if let Some(SlotState::PackKeep {
+                    value,
+                    last_interval: Some(prev),
+                    ..
+                }) = self.state.as_deref().and_then(|s| s.slots.get(&key))
+                    && *prev == interval
+                {
+                    return Ok(value.clone());
+                }
+                let val = self.eval(node.args[0])?;
+                if let Some(state) = self.state.as_deref_mut() {
+                    state.slots.insert(
+                        key,
+                        SlotState::PackKeep {
+                            value: val.clone(),
+                            last_interval: Some(interval),
+                            last_cond: false,
+                        },
+                    );
+                }
+                Ok(val)
+            }
+            KeepMode::Until(cond_node) => {
+                let cond_now = self.is_known_true(cond_node)?;
+                let existing = self.state.as_deref().and_then(|s| match s.slots.get(&key) {
+                    Some(SlotState::PackKeep {
+                        value, last_cond, ..
+                    }) => Some((value.clone(), *last_cond)),
+                    _ => None,
+                });
+                match existing {
+                    Some((prev_val, prev_cond)) => {
+                        let refresh = cond_now && !prev_cond;
+                        let val = if refresh {
+                            self.eval(node.args[0])?
+                        } else {
+                            prev_val
+                        };
+                        if let Some(state) = self.state.as_deref_mut() {
+                            state.slots.insert(
+                                key,
+                                SlotState::PackKeep {
+                                    value: val.clone(),
+                                    last_interval: None,
+                                    last_cond: cond_now,
+                                },
+                            );
+                        }
+                        Ok(val)
+                    }
+                    None => {
+                        let val = self.eval(node.args[0])?;
+                        if let Some(state) = self.state.as_deref_mut() {
+                            state.slots.insert(
+                                key,
+                                SlotState::PackKeep {
+                                    value: val.clone(),
+                                    last_interval: None,
+                                    last_cond: cond_now,
+                                },
+                            );
+                        }
+                        Ok(val)
+                    }
+                }
+            }
+        }
+    }
+
+    fn eval_smoothnoise(&mut self, node: &Node) -> Result<f64, EquationFault> {
+        let period = self.number(node.args[1])?;
+        if !(period > 0.0 && period.is_finite()) {
+            return Err(not_finite());
+        }
+        let pos = self.now_secs / period;
+        let idx = (pos + 1e-9).floor();
+        let frac = (pos - idx).clamp(0.0, 1.0);
+        let c0 = idx as i64 as u64;
+        let c1 = (idx as i64).wrapping_add(1) as u64;
+        let saved_counter = self.pack.counter;
+        self.pack.counter = c0;
+        let v0 = self.number(node.args[0]);
+        self.pack.counter = c1;
+        let v1 = self.number(node.args[0]);
+        self.pack.counter = saved_counter;
+        let v0 = v0?;
+        let v1 = v1?;
+        let out = v0 + frac * (v1 - v0);
+        if out.is_finite() {
+            Ok(out)
+        } else {
+            Err(not_finite())
+        }
+    }
+
+    fn eval_feedback(&mut self, index: usize, node: &Node) -> Evaluated {
+        let key = (self.pid_key, index);
+        let existing = self.state.as_deref().and_then(|s| match s.slots.get(&key) {
+            Some(SlotState::PackFeedback { last_valid }) => Some(last_valid.clone()),
+            _ => None,
+        });
+        match existing {
+            None => {
+                // First step (or right after RESET): mark initialized and return start.
+                if let Some(state) = self.state.as_deref_mut() {
+                    state
+                        .slots
+                        .insert(key, SlotState::PackFeedback { last_valid: None });
+                }
+                self.eval(node.args[1])
+            }
+            Some(last_valid) => {
+                let saved = self.in_feedback;
+                self.in_feedback = true;
+                let prev = self.eval(node.args[0]);
+                self.in_feedback = saved;
+                match prev {
+                    Ok(v) => {
+                        if let Some(state) = self.state.as_deref_mut() {
+                            state.slots.insert(
+                                key,
+                                SlotState::PackFeedback {
+                                    last_valid: Some(v.clone()),
+                                },
+                            );
+                        }
+                        Ok(v)
+                    }
+                    Err(_) => match last_valid {
+                        Some(kept) => Ok(kept),
+                        None => self.eval(node.args[1]),
+                    },
+                }
+            }
+        }
+    }
+
     fn interp(&mut self, node: &Node) -> Evaluated {
         let input = self.eval(node.args[0])?;
         let x = as_number(&input)?;
@@ -2736,6 +3474,16 @@ pub struct TorqueEquation {
 
 impl TorqueEquation {
     pub fn new(text: &str) -> Self {
+        Self::parse_with_mode(text, false)
+    }
+
+    /// Parse a formula for a demo vehicle pack, enabling `RANDOM`, `POISSON`,
+    /// `BINOMIAL`, `GAMMA`, `KEEP`, `SMOOTHNOISE`, and `FEEDBACK`.
+    pub fn new_for_pack(text: &str) -> Self {
+        Self::parse_with_mode(text, true)
+    }
+
+    fn parse_with_mode(text: &str, pack_mode: bool) -> Self {
         let mut eq = Self {
             text: text.to_string(),
             ..Self::default()
@@ -2745,7 +3493,7 @@ impl TorqueEquation {
             eq.error = l("Leere Gleichung", "Empty equation").to_string();
             return eq;
         }
-        match Parser::new(trimmed).parse() {
+        match Parser::with_mode(trimmed, pack_mode).parse() {
             Ok((program, bytes_needed)) => {
                 eq.program = Some(Arc::new(program));
                 eq.bytes_needed = bytes_needed;
@@ -2753,6 +3501,81 @@ impl TorqueEquation {
             Err(error) => eq.error = error,
         }
         eq
+    }
+
+    /// Whether the equation contains vehicle-only references (`[...]`, `A`..`ZZ`,
+    /// `BARO()`, `car{...}`) that have no meaning in a demo pack.
+    /// Named curves referenced by INTERP(x:'name') or RANDOM(curve='name').
+    pub fn referenced_curves(&self) -> Vec<String> {
+        let Some(program) = &self.program else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for n in &program.nodes {
+            if n.op == Op::Interp && !n.text.is_empty() {
+                out.push(n.text.clone());
+            } else if n.op == Op::Random
+                && let Some(PackCallSpec::Random {
+                    curve_name: Some(name),
+                    ..
+                }) = n.pack_call.as_deref()
+            {
+                out.push(name.clone());
+            }
+        }
+        out
+    }
+
+    pub fn has_disallowed_pack_refs(&self) -> bool {
+        self.uses(|op| matches!(op, Op::Byte | Op::PidRef | Op::Baro | Op::Car))
+    }
+
+    /// Signal names referenced via `val{name}` outside `FEEDBACK`'s first argument
+    /// (current-step dependencies) and inside `FEEDBACK`'s first argument
+    /// (previous-step dependencies).
+    pub fn pack_signal_refs(&self) -> (Vec<String>, Vec<String>) {
+        let Some(program) = &self.program else {
+            return (Vec::new(), Vec::new());
+        };
+        let mut current = Vec::new();
+        let mut feedback = Vec::new();
+        fn walk(
+            nodes: &[Node],
+            idx: usize,
+            in_fb: bool,
+            current: &mut Vec<String>,
+            feedback: &mut Vec<String>,
+        ) {
+            let n = &nodes[idx];
+            if n.op == Op::Named {
+                if in_fb {
+                    feedback.push(n.text.clone());
+                } else {
+                    current.push(n.text.clone());
+                }
+                return;
+            }
+            if n.op == Op::Feedback {
+                walk(nodes, n.args[0], true, current, feedback);
+                walk(nodes, n.args[1], in_fb, current, feedback);
+                return;
+            }
+            for &a in &n.args {
+                walk(nodes, a, in_fb, current, feedback);
+            }
+            for &(px, py) in &n.interp {
+                walk(nodes, px, in_fb, current, feedback);
+                walk(nodes, py, in_fb, current, feedback);
+            }
+        }
+        walk(
+            &program.nodes,
+            program.root,
+            false,
+            &mut current,
+            &mut feedback,
+        );
+        (current, feedback)
     }
 
     pub fn ok(&self) -> bool {
@@ -2827,6 +3650,27 @@ impl TorqueEquation {
         self.evaluate_with_tables(data, values, state, pid_key, now_secs, &tables.tables)
     }
 
+    /// Evaluate a pack formula with its deterministic draw context and named curves.
+    pub fn value_for_pack(
+        &self,
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+        tables: &LookupTables,
+        pack: PackEvalContext,
+    ) -> Result<EquationValue, EquationFault> {
+        self.evaluate_with_tables_and_pack(
+            &[],
+            values,
+            state,
+            pid_key,
+            now_secs,
+            &tables.tables,
+            pack,
+        )
+    }
+
     fn evaluate_with_tables(
         &self,
         data: &[u8],
@@ -2835,6 +3679,28 @@ impl TorqueEquation {
         pid_key: i32,
         now_secs: f64,
         tables: &BTreeMap<String, PreparedTable>,
+    ) -> Result<EquationValue, EquationFault> {
+        self.evaluate_with_tables_and_pack(
+            data,
+            values,
+            state,
+            pid_key,
+            now_secs,
+            tables,
+            PackEvalContext::default(),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn evaluate_with_tables_and_pack(
+        &self,
+        data: &[u8],
+        values: &dyn EquationValues,
+        state: Option<&mut EquationState>,
+        pid_key: i32,
+        now_secs: f64,
+        tables: &BTreeMap<String, PreparedTable>,
+        pack: PackEvalContext,
     ) -> Result<EquationValue, EquationFault> {
         let Some(program) = &self.program else {
             return Err(EquationFault::Invalid(self.error.clone()));
@@ -2847,6 +3713,8 @@ impl TorqueEquation {
             pid_key,
             now_secs,
             tables,
+            pack,
+            in_feedback: false,
         };
         let result = ev.eval(program.root)?;
         if result.number().is_some_and(|n| !n.is_finite()) {
@@ -3198,5 +4066,422 @@ mod math_and_curve_tests {
                 .number(),
             Some(3.0)
         );
+    }
+}
+
+#[cfg(test)]
+mod pack_function_tests {
+    use super::*;
+
+    struct MapValues {
+        cur: BTreeMap<String, EquationValue>,
+        prev: BTreeMap<String, EquationValue>,
+    }
+
+    impl EquationValues for MapValues {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, name: &str) -> Option<EquationValue> {
+            self.cur.get(name).cloned()
+        }
+        fn previous_named(&self, name: &str) -> Option<EquationValue> {
+            self.prev.get(name).cloned()
+        }
+        fn by_pid(&self, _pid: &str) -> Option<EquationValue> {
+            None
+        }
+        fn knows(&self, name: &str) -> bool {
+            self.cur.contains_key(name) || self.prev.contains_key(name)
+        }
+    }
+
+    #[test]
+    fn pack_only_functions_rejected_in_own_value_mode() {
+        for expr in [
+            "RANDOM()",
+            "KEEP(1:5)",
+            "SMOOTHNOISE(RANDOM():1)",
+            "FEEDBACK(1:0)",
+        ] {
+            assert!(
+                !TorqueEquation::new(expr).ok(),
+                "{expr} should fail in own-value mode"
+            );
+            assert!(
+                TorqueEquation::new_for_pack(expr).ok(),
+                "{expr} should parse in pack mode: {}",
+                TorqueEquation::new_for_pack(expr).error()
+            );
+        }
+    }
+
+    #[test]
+    fn random_inline_and_named_curves_and_limits() {
+        let mut tables = LookupTables::new();
+        tables.insert_with_kind(
+            "fault_kind".to_string(),
+            vec![[0.0, 1.0], [0.7, 2.0], [0.9, 3.0]],
+            CurveKind::Step,
+        );
+        let eq_named = TorqueEquation::new_for_pack("RANDOM(curve='fault_kind':limits=2~3)");
+        assert!(eq_named.ok(), "{}", eq_named.error());
+        for c in 0..200 {
+            let v = eq_named
+                .value_for_pack(
+                    &NoValues,
+                    None,
+                    1,
+                    0.0,
+                    &tables,
+                    PackEvalContext {
+                        stream_seed: 42,
+                        counter: c,
+                    },
+                )
+                .unwrap()
+                .number()
+                .unwrap();
+            assert!(v == 2.0 || v == 3.0, "unexpected {v}");
+        }
+
+        let eq_inline = TorqueEquation::new_for_pack(
+            "RANDOM('uniform':curve=('step':0=0:0.7=1:0.9=2):limits=1~2)",
+        );
+        assert!(eq_inline.ok(), "{}", eq_inline.error());
+        let v = eq_inline
+            .value_for_pack(
+                &NoValues,
+                None,
+                1,
+                0.0,
+                &tables,
+                PackEvalContext {
+                    stream_seed: 42,
+                    counter: 7,
+                },
+            )
+            .unwrap()
+            .number()
+            .unwrap();
+        assert!(v == 1.0 || v == 2.0);
+    }
+
+    #[test]
+    fn constant_bad_limits_and_periods_fail_parse() {
+        assert!(!TorqueEquation::new_for_pack("RANDOM(limits=2~1)").ok());
+        assert!(!TorqueEquation::new_for_pack("KEEP(RANDOM():0)").ok());
+        assert!(!TorqueEquation::new_for_pack("KEEP(RANDOM():-1)").ok());
+        assert!(!TorqueEquation::new_for_pack("SMOOTHNOISE(RANDOM():0)").ok());
+        let eq = TorqueEquation::new_for_pack("RANDOM(curve='c1') + INTERP(0.5:'c2')");
+        assert!(eq.ok(), "{}", eq.error());
+        assert_eq!(
+            eq.referenced_curves(),
+            vec!["c1".to_string(), "c2".to_string()]
+        );
+    }
+
+    fn eval_pack(
+        eq: &TorqueEquation,
+        state: &mut EquationState,
+        values: &MapValues,
+        now: f64,
+    ) -> f64 {
+        eq.value_for_pack(
+            values,
+            Some(state),
+            7,
+            now,
+            &LookupTables::new(),
+            PackEvalContext {
+                stream_seed: 1,
+                counter: 0,
+            },
+        )
+        .unwrap()
+        .number()
+        .unwrap()
+    }
+
+    fn vals(pairs: &[(&str, f64)]) -> MapValues {
+        MapValues {
+            cur: pairs
+                .iter()
+                .map(|(k, v)| ((*k).to_string(), EquationValue::Number(*v)))
+                .collect(),
+            prev: BTreeMap::new(),
+        }
+    }
+
+    #[test]
+    fn keep_until_misses_an_edge_when_if_and_or_skip_it() {
+        // Direct KEEP sees the condition fall, so the next rise is a new edge.
+        let direct = TorqueEquation::new_for_pack("KEEP(val{x}:until=val{c})");
+        assert!(direct.ok(), "{}", direct.error());
+        let mut state = EquationState::new();
+        let a = eval_pack(&direct, &mut state, &vals(&[("x", 10.0), ("c", 1.0)]), 0.0);
+        let b = eval_pack(&direct, &mut state, &vals(&[("x", 20.0), ("c", 0.0)]), 0.1);
+        let c = eval_pack(&direct, &mut state, &vals(&[("x", 30.0), ("c", 1.0)]), 0.2);
+        assert_eq!((a, b, c), (10.0, 10.0, 30.0));
+
+        // The same KEEP inside a branch that if skips does not see the fall.
+        let skipped_if =
+            TorqueEquation::new_for_pack("if val{take} then KEEP(val{x}:until=val{c}) else 0");
+        assert!(skipped_if.ok(), "{}", skipped_if.error());
+        let mut state = EquationState::new();
+        let a = eval_pack(
+            &skipped_if,
+            &mut state,
+            &vals(&[("x", 10.0), ("c", 1.0), ("take", 1.0)]),
+            0.0,
+        );
+        let b = eval_pack(
+            &skipped_if,
+            &mut state,
+            &vals(&[("x", 20.0), ("c", 0.0), ("take", 0.0)]),
+            0.1,
+        );
+        let c = eval_pack(
+            &skipped_if,
+            &mut state,
+            &vals(&[("x", 30.0), ("c", 1.0), ("take", 1.0)]),
+            0.2,
+        );
+        assert_eq!(a, 10.0);
+        assert_eq!(b, 0.0);
+        assert_eq!(c, 10.0, "skipped fall leaves the held value unchanged");
+
+        let skipped_and = TorqueEquation::new_for_pack("val{take} and KEEP(val{x}:until=val{c})");
+        assert!(skipped_and.ok(), "{}", skipped_and.error());
+        let mut state = EquationState::new();
+        let a = eval_pack(
+            &skipped_and,
+            &mut state,
+            &vals(&[("x", 10.0), ("c", 1.0), ("take", 1.0)]),
+            0.0,
+        );
+        let _ = eval_pack(
+            &skipped_and,
+            &mut state,
+            &vals(&[("x", 20.0), ("c", 0.0), ("take", 0.0)]),
+            0.1,
+        );
+        let c = eval_pack(
+            &skipped_and,
+            &mut state,
+            &vals(&[("x", 30.0), ("c", 1.0), ("take", 1.0)]),
+            0.2,
+        );
+        assert_eq!(a, 1.0);
+        let held = state.slots.values().find_map(|slot| match slot {
+            SlotState::PackKeep { value, .. } => value.number(),
+            _ => None,
+        });
+        assert_eq!(
+            held,
+            Some(10.0),
+            "and skips the right side when the left is false"
+        );
+        let _ = c;
+
+        let skipped_or = TorqueEquation::new_for_pack("val{take} or KEEP(val{x}:until=val{c})");
+        assert!(skipped_or.ok(), "{}", skipped_or.error());
+        let mut state = EquationState::new();
+        let a = eval_pack(
+            &skipped_or,
+            &mut state,
+            &vals(&[("x", 10.0), ("c", 1.0), ("take", 0.0)]),
+            0.0,
+        );
+        let _ = eval_pack(
+            &skipped_or,
+            &mut state,
+            &vals(&[("x", 20.0), ("c", 0.0), ("take", 1.0)]),
+            0.1,
+        );
+        let c = eval_pack(
+            &skipped_or,
+            &mut state,
+            &vals(&[("x", 30.0), ("c", 1.0), ("take", 0.0)]),
+            0.2,
+        );
+        assert_eq!(a, 1.0);
+        let held = state.slots.values().find_map(|slot| match slot {
+            SlotState::PackKeep { value, .. } => value.number(),
+            _ => None,
+        });
+        assert_eq!(
+            held,
+            Some(10.0),
+            "or skips the right side when the left is true"
+        );
+        let _ = c;
+    }
+
+    #[test]
+    fn keep_interval_run_and_until_modes() {
+        let tables = LookupTables::new();
+        let mut state = EquationState::new();
+        let eq_int = TorqueEquation::new_for_pack("KEEP(RANDOM():2)");
+        let v0 = eq_int
+            .value_for_pack(
+                &NoValues,
+                Some(&mut state),
+                1,
+                0.0,
+                &tables,
+                PackEvalContext {
+                    stream_seed: 9,
+                    counter: 0,
+                },
+            )
+            .unwrap()
+            .number()
+            .unwrap();
+        let v1 = eq_int
+            .value_for_pack(
+                &NoValues,
+                Some(&mut state),
+                1,
+                1.5,
+                &tables,
+                PackEvalContext {
+                    stream_seed: 9,
+                    counter: 15,
+                },
+            )
+            .unwrap()
+            .number()
+            .unwrap();
+        let v2 = eq_int
+            .value_for_pack(
+                &NoValues,
+                Some(&mut state),
+                1,
+                2.1,
+                &tables,
+                PackEvalContext {
+                    stream_seed: 9,
+                    counter: 21,
+                },
+            )
+            .unwrap()
+            .number()
+            .unwrap();
+        assert_eq!(v0, v1);
+        assert_ne!(v0, v2);
+
+        let eq_run = TorqueEquation::new_for_pack("KEEP(RANDOM():'run')");
+        let r0 = eq_run
+            .value_for_pack(
+                &NoValues,
+                Some(&mut state),
+                2,
+                0.0,
+                &tables,
+                PackEvalContext {
+                    stream_seed: 9,
+                    counter: 0,
+                },
+            )
+            .unwrap()
+            .number()
+            .unwrap();
+        let r1 = eq_run
+            .value_for_pack(
+                &NoValues,
+                Some(&mut state),
+                2,
+                100.0,
+                &tables,
+                PackEvalContext {
+                    stream_seed: 9,
+                    counter: 999,
+                },
+            )
+            .unwrap()
+            .number()
+            .unwrap();
+        assert_eq!(r0, r1);
+    }
+
+    #[test]
+    fn smoothnoise_interpolates_and_rejects_signal_refs() {
+        assert!(!TorqueEquation::new_for_pack("SMOOTHNOISE(val{rpm}:2)").ok());
+        let eq = TorqueEquation::new_for_pack("SMOOTHNOISE(RANDOM():2)");
+        assert!(eq.ok(), "{}", eq.error());
+        let tables = LookupTables::new();
+        let ctx = PackEvalContext {
+            stream_seed: 11,
+            counter: 999, // ignored by SMOOTHNOISE
+        };
+        let v0 = eq
+            .value_for_pack(&NoValues, None, 1, 0.0, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        let v_mid = eq
+            .value_for_pack(&NoValues, None, 1, 1.0, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        let v1 = eq
+            .value_for_pack(&NoValues, None, 1, 2.0, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert!((v_mid - 0.5 * (v0 + v1)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn feedback_starts_at_start_keeps_across_gap_and_resets() {
+        let eq = TorqueEquation::new_for_pack("RESET(FEEDBACK(val{s}:10):val{rst})");
+        assert!(eq.ok(), "{}", eq.error());
+        let (cur_refs, fb_refs) = eq.pack_signal_refs();
+        assert_eq!(cur_refs, vec!["rst".to_string()]);
+        assert_eq!(fb_refs, vec!["s".to_string()]);
+
+        let tables = LookupTables::new();
+        let mut state = EquationState::new();
+        let ctx = PackEvalContext::default();
+
+        // Step 0: returns start (10)
+        let mut mv = MapValues {
+            cur: BTreeMap::from([("rst".to_string(), EquationValue::Number(0.0))]),
+            prev: BTreeMap::new(),
+        };
+        let v0 = eq
+            .value_for_pack(&mv, Some(&mut state), 1, 0.0, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert_eq!(v0, 10.0);
+
+        // Step 1: prev s = 15 -> returns 15
+        mv.prev.insert("s".to_string(), EquationValue::Number(15.0));
+        let v1 = eq
+            .value_for_pack(&mv, Some(&mut state), 1, 0.1, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert_eq!(v1, 15.0);
+
+        // Step 2: gap (prev s missing) -> keeps last valid (15)
+        mv.prev.remove("s");
+        let v2 = eq
+            .value_for_pack(&mv, Some(&mut state), 1, 0.2, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert_eq!(v2, 15.0);
+
+        // Step 3: RESET triggered -> back to start (10)
+        mv.cur.insert("rst".to_string(), EquationValue::Number(1.0));
+        let v3 = eq
+            .value_for_pack(&mv, Some(&mut state), 1, 0.3, &tables, ctx)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert_eq!(v3, 10.0);
     }
 }
