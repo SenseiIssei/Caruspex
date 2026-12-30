@@ -1064,6 +1064,15 @@ export interface TripSummary {
   eco: EcoScore;
 }
 
+// 0 where nothing is known yet. litresPerHour is over the time with the engine
+// running.
+export interface StatsSummary {
+  distanceKm: number;
+  fuelLitres: number;
+  averageLitresPer100Km: number;
+  litresPerHour: number;
+}
+
 // analysis/PerformanceTimer.h
 export interface SpeedSample {
   t: number;
