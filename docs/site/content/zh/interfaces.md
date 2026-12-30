@@ -12,6 +12,7 @@ Caruspex 会自己判断插的是什么、车辆用的是什么协议。不管�
 | K+DCAN 线 | 带开关的 BMW 诊断线 | [K+DCAN 线](kdcan.md) |
 | ENET 线 | F 系列起的 BMW 和 Mini | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0、Mongoose、VCX Nano、Scanmatik | [J2534](j2534.md) |
+| OpenDIAG 适配器 | ESP32-S3 开源板：经 USB 和低功耗蓝牙的 ELM327，以及 J2534 | [OpenDIAG](elm327-usb.md#opendiag) |
 | SLCAN / Lawicel | CANable、USBtin、CANUSB | [SLCAN](slcan.md) |
 | candleLight (Windows, macOS) | CANable、CANtact | [candleLight](slcan.md) |
 | GVRET | Macchina M2、Macchina A0、ESP32RET | [GVRET](slcan.md) |

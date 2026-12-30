@@ -142,5 +142,6 @@
  "c3602": "fout bij het uitschakelen, gemeld bij het opstarten",
  "c3603": "Transmissieregeling (PSA-adres)",
  "c3604": "Framenummer van een auto die voor Japan is gebouwd. Het deel vóór het streepje noemt het model: %1. Er staat geen modeljaar in.",
- "c3605": "De catalogus heeft het model bij dit framenummer nog niet."
+ "c3605": "De catalogus heeft het model bij dit framenummer nog niet.",
+ "c3606": "De OpenDIAG-adapter heeft geen dataport (poort 0)."
 }

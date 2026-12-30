@@ -12,6 +12,7 @@ Caruspex は、何がつながっているか、車が何を話すかを自分�
 | K+DCAN ケーブル | スイッチ付きの BMW 用ケーブル | [K+DCAN ケーブル](kdcan.md) |
 | ENET ケーブル | F シリーズ以降の BMW と Mini | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0、Mongoose、VCX Nano、Scanmatik | [J2534](j2534.md) |
+| OpenDIAG アダプター | ESP32-S3 のオープンソース基板：USB と Bluetooth LE の ELM327、J2534 | [OpenDIAG](elm327-usb.md#opendiag) |
 | SLCAN / Lawicel | CANable、USBtin、CANUSB | [SLCAN](slcan.md) |
 | candleLight (Windows, macOS) | CANable、CANtact | [candleLight](slcan.md) |
 | GVRET | Macchina M2、Macchina A0、ESP32RET | [GVRET](slcan.md) |

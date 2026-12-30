@@ -18,6 +18,7 @@
 | candleLight-Sticks (CANable, CANtact) | ja, ohne Treiber | als SocketCAN | ja, ohne Treiber | nein | nein |
 | SocketCAN | nein | ja | nein | nein | nein |
 | J2534 PassThru | ja | nein | nein | nein | nein |
+| OpenDIAG-Adapter (USB oder Bluetooth LE) | ja | ja | ja | ja, mit OTG-Kabel | nur Bluetooth LE |
 | PEAK PCAN, Kvaser mit dem Treiber des Herstellers | ja | als SocketCAN | nein | nein | nein |
 
 „Ja“ heißt, dass Caruspex es unterstützt. Was wirklich mit einem Auto ausprobiert wurde, steht unter

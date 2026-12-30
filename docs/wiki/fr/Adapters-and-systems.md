@@ -18,6 +18,7 @@
 | Clés candleLight (CANable, CANtact) | oui, sans pilote | en tant que SocketCAN | oui, sans pilote | non | non |
 | SocketCAN | non | oui | non | non | non |
 | J2534 PassThru | oui | non | non | non | non |
+| Adaptateur OpenDIAG (USB ou Bluetooth LE) | oui | oui | oui | oui, avec câble OTG | Bluetooth LE seulement |
 | PEAK PCAN, Kvaser avec le pilote du fabricant | oui | comme SocketCAN | non | non | non |
 
 « Oui » signifie que Caruspex le prend en charge. Ce qui a vraiment été essayé sur une voiture se trouve dans [Voitures testées](Tested-cars.md).

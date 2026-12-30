@@ -231,6 +231,7 @@ Les voitures purement électriques ne sont pas tenues de fournir les données d'
 - Tout **câble KKL (VAG 409.1)**. Les câbles à base de FTDI ou de CP2102 sont bien plus fiables sur la K-Line que les
   clones les moins chers ; pour KWP1281, un FTDI FT232RL d'origine est recommandé.
   Aussi sur un téléphone Android avec un adaptateur OTG, en lecture seule (nouveau dans la 0.36, pas encore essayé sur une voiture).
+- L'**adaptateur OpenDIAG** libre (ESP32-S3) : ELM327 par USB et Bluetooth LE, et son pilote J2534. Firmware dans [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), carte dans [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Pas encore testé sur une voiture.
 
 Les interfaces propriétaires comme Delphi DS150E, Autocom ou VAS 5054A ne sont pas prises en charge, elles ne parlent pas ELM327.
 

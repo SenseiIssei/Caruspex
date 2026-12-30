@@ -142,5 +142,6 @@
  "c3602": "erreur lors de la coupure, signalée au démarrage",
  "c3603": "Commande de la boîte de vitesses (adresse PSA)",
  "c3604": "Numéro de châssis d'une voiture construite pour le Japon. La partie avant le tiret indique le modèle : %1. Il ne contient pas l'année modèle.",
- "c3605": "Le catalogue n'a pas encore le modèle de ce numéro de châssis."
+ "c3605": "Le catalogue n'a pas encore le modèle de ce numéro de châssis.",
+ "c3606": "L'adaptateur OpenDIAG n'a pas de port de données (port 0)."
 }

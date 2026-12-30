@@ -187,6 +187,11 @@ newer ones yet), Node and the Rust targets:
 The APK lands in
 `app/src-tauri/gen/android/app/build/outputs/apk/<arch>/<debug|release>/`.
 
+The Gradle project compiles against platform 37.1 (`compileSdk` in
+`app/src-tauri/gen/android/app/build.gradle.kts`), because the SDK repository
+has no bare platform 37. `npx tauri android init` writes `compileSdk = 37`
+back, so after running it, restore that block.
+
 On Windows the Tauri CLI links the built library into `jniLibs` with a
 symbolic link, which Windows only allows in developer mode. Without it, copy
 `target/aarch64-linux-android/debug/libcaruspex_app_lib.so` to

@@ -231,6 +231,7 @@ Mobil listrik murni tidak wajib menyediakan data emisi OBD-II. Sebagian tetap me
 - Kabel **KKL (VAG 409.1)** apa pun. Kabel berbasis FTDI atau CP2102 jauh lebih andal di K-Line daripada
   tiruan termurah; untuk KWP1281 disarankan FTDI FT232RL asli.
   Juga di ponsel Android dengan adaptor OTG, hanya untuk membaca (baru di 0.36, belum dicoba di mobil).
+- **Adaptor OpenDIAG** open source (ESP32-S3): ELM327 lewat USB dan Bluetooth LE, serta driver J2534-nya. Firmware di [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), papan di [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Belum diuji pada mobil.
 
 Antarmuka berhak milik seperti Delphi DS150E, Autocom, atau VAS 5054A tidak didukung, karena tidak berbicara ELM327.
 

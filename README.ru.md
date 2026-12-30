@@ -231,6 +231,7 @@ candleLight, GVRET и CAN по Wi-Fi пока проверены только н
 - Любой **кабель KKL (VAG 409.1)**. Кабели на FTDI или CP2102 намного надёжнее на K-Line, чем
   самые дешёвые клоны; для KWP1281 рекомендуется настоящий FTDI FT232RL.
   Также на телефоне с Android через OTG-переходник, только для чтения (новое в 0.36, на машине ещё не проверено).
+- Открытый **адаптер OpenDIAG** (ESP32-S3): ELM327 по USB и Bluetooth LE, а также его драйвер J2534. Прошивка в [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), плата в [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Пока не проверялось на автомобиле.
 
 Фирменные интерфейсы вроде Delphi DS150E, Autocom или VAS 5054A не поддерживаются, они не говорят на ELM327.
 

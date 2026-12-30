@@ -231,6 +231,7 @@ Každé vozidlo s OBD-II nebo EOBD: v Evropě benzinová auta od roku 2001 a die
 - Jakýkoli **kabel KKL (VAG 409.1)**. Kabely založené na FTDI nebo CP2102 jsou na K-Line mnohem spolehlivější než
   nejlevnější klony; pro KWP1281 se doporučuje originální FTDI FT232RL.
   Také na telefonu s Androidem přes OTG adaptér, jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě).
+- Open-source **adaptér OpenDIAG** (ESP32-S3): ELM327 přes USB a Bluetooth LE a jeho ovladač J2534. Firmware v [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), deska v [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Zatím netestováno na autě.
 
 Proprietární rozhraní jako Delphi DS150E, Autocom nebo VAS 5054A nejsou podporována, nemluví ELM327.
 

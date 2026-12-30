@@ -231,6 +231,7 @@ OBD-II または EOBD を備えたすべての車両：ヨーロッパでは 200
 - **KKL ケーブル（VAG 409.1）** なら何でも。FTDI または CP2102 ベースのケーブルは、K-Line 上では最安の
   互換品よりずっと信頼できます。KWP1281 には本物の FTDI FT232RL をおすすめします。
   OTG アダプターを付けた Android スマートフォンでも使えます。読み取りのみです（0.36 の新機能、実車では未確認）。
+- オープンソースの **OpenDIAG アダプター**（ESP32-S3）：USB と Bluetooth LE の ELM327、および J2534 ドライバー。ファームウェアは [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)、基板は [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)。まだ実車では試していません。
 
 Delphi DS150E、Autocom、VAS 5054A などの独自仕様のインターフェースは、ELM327 で話さないため対応していません。
 

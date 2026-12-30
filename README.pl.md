@@ -231,6 +231,7 @@ Samochody czysto elektryczne nie muszą udostępniać danych emisyjnych OBD-II. 
 - Dowolny **kabel KKL (VAG 409.1)**. Kable oparte na FTDI lub CP2102 są znacznie pewniejsze na K-Line niż
   najtańsze klony; dla KWP1281 zaleca się oryginalny FTDI FT232RL.
   Także na telefonie z Androidem z adapterem OTG, tylko do odczytu (nowość w 0.36, jeszcze niesprawdzone w aucie).
+- Otwartoźródłowy **adapter OpenDIAG** (ESP32-S3): ELM327 przez USB i Bluetooth LE oraz jego sterownik J2534. Firmware w [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), płytka w [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Jeszcze nieprzetestowane na samochodzie.
 
 Interfejsy własnościowe, takie jak Delphi DS150E, Autocom czy VAS 5054A, nie są obsługiwane, bo nie mówią ELM327.
 

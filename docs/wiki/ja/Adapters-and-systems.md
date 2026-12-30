@@ -18,6 +18,7 @@
 | candleLight スティック (CANable、CANtact) | 可、ドライバー不要 | SocketCAN として | 可、ドライバー不要 | 不可 | 不可 |
 | SocketCAN | 不可 | 可 | 不可 | 不可 | 不可 |
 | J2534 PassThru | 可 | 不可 | 不可 | 不可 | 不可 |
+| OpenDIAG アダプター（USB または Bluetooth LE） | 可 | 可 | 可 | 可（OTG ケーブル使用） | Bluetooth LE のみ |
 | PEAK PCAN、Kvaser（メーカーのドライバー使用） | 可 | SocketCAN として | 不可 | 不可 | 不可 |
 
 「可」は Caruspex が対応していることを意味します。実車で実際に試した内容は[テスト済みの車](Tested-cars.md)にあります。

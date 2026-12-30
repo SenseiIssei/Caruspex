@@ -12,6 +12,7 @@ Caruspex ख़ुद पता लगाता है कि क्या ल�
 | K+DCAN केबल | स्विच वाली BMW केबल | [K+DCAN केबल](kdcan.md) |
 | ENET केबल | F सीरीज़ से BMW और Mini | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik | [J2534](j2534.md) |
+| OpenDIAG एडाप्टर | ESP32-S3 वाला ओपन-सोर्स बोर्ड: USB और Bluetooth LE पर ELM327, J2534 | [OpenDIAG](elm327-usb.md#opendiag) |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | [SLCAN](slcan.md) |
 | candleLight (Windows, macOS) | CANable, CANtact | [candleLight](slcan.md) |
 | GVRET | Macchina M2, Macchina A0, ESP32RET | [GVRET](slcan.md) |

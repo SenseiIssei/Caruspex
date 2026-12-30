@@ -18,6 +18,7 @@
 | candleLight 스틱 (CANable, CANtact) | 예, 드라이버 없이 | SocketCAN으로 | 예, 드라이버 없이 | 아니요 | 아니요 |
 | SocketCAN | 아니요 | 예 | 아니요 | 아니요 | 아니요 |
 | J2534 PassThru | 예 | 아니요 | 아니요 | 아니요 | 아니요 |
+| OpenDIAG 어댑터(USB 또는 Bluetooth LE) | 예 | 예 | 예 | 예, OTG 케이블 사용 | Bluetooth LE만 |
 | 제조사 드라이버를 쓰는 PEAK PCAN, Kvaser | 예 | SocketCAN으로 | 아니요 | 아니요 | 아니요 |
 
 "예"는 Caruspex가 지원한다는 뜻이에요. 실제 차에서 시험해 본 것은 [테스트한 차량](Tested-cars.md)에 있어요.

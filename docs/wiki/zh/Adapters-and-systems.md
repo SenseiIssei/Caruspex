@@ -18,6 +18,7 @@
 | candleLight 适配棒 (CANable、CANtact) | 是，无需驱动 | 作为 SocketCAN | 是，无需驱动 | 否 | 否 |
 | SocketCAN | 否 | 是 | 否 | 否 | 否 |
 | J2534 PassThru | 是 | 否 | 否 | 否 | 否 |
+| OpenDIAG 适配器（USB 或低功耗蓝牙） | 是 | 是 | 是 | 是，使用 OTG 线 | 仅低功耗蓝牙 |
 | PEAK PCAN、Kvaser，使用厂家驱动 | 是 | 作为 SocketCAN | 否 | 否 | 否 |
 
 “是”表示 Caruspex 支持它。哪些真正在车上试过，见[已测试车辆](Tested-cars.md)。
