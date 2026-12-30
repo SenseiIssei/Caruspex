@@ -789,6 +789,8 @@ pub struct Uds<'a> {
     only_from: Option<String>,
     /// Headers were switched on for that and go off again.
     headers_added: bool,
+    /// The answers from 700 to 7FF all come through, see [`Uds::find_answer`].
+    open: bool,
     /// The code of the last refusal, `None` after any other answer.
     refused: Option<u8>,
 }
@@ -805,6 +807,19 @@ fn broadcast_unit(ecu: &EcuDefinition) -> Option<(u32, String)> {
     }
     (ecu.request == 0x7DF && (0x7E8..=0x7EF).contains(&ecu.response))
         .then(|| (ecu.response - 8, hex_id(ecu.response, 3)))
+}
+
+/// So many messages to one question that are no answer to it: the car uses
+/// ids from 700 on for something else. A single one may be a late answer.
+const OTHER_TRAFFIC: usize = 3;
+
+/// What [`Uds::find_answer`] heard.
+enum Heard {
+    /// A unit, on this id.
+    At(u32),
+    Nobody,
+    /// The adapter or the car does not allow it: ask at the usual id.
+    CannotTell,
 }
 
 /// Whether an adapter hears this unit without a receive filter: the answers
@@ -824,6 +839,7 @@ impl<'a> Uds<'a> {
             home_29bit: None,
             only_from: None,
             headers_added: false,
+            open: false,
             refused: None,
         }
     }
@@ -901,6 +917,7 @@ impl<'a> Uds<'a> {
         self.addressed = true;
         self.extended = None;
         self.only_from = None;
+        self.open = false;
         if ecu.extended_address >= 0 {
             if ecu.extended29 {
                 self.restore_default();
@@ -943,10 +960,12 @@ impl<'a> Uds<'a> {
             )
         } else {
             at_ok(self.elm, &format!("ATSH{}", hex_id(ecu.request & 0x7FF, 3))) && {
-                filtered = at_ok(
-                    self.elm,
-                    &format!("ATCRA{}", hex_id(ecu.response & 0x7FF, 3)),
-                );
+                self.open = ecu.any_answer && self.hear_every_answer();
+                filtered = self.open
+                    || at_ok(
+                        self.elm,
+                        &format!("ATCRA{}", hex_id(ecu.response & 0x7FF, 3)),
+                    );
                 // An OBD-Diag AGV4000B has no receive filter (issue 137).
                 filtered || heard_without_filter(ecu)
             }
@@ -993,6 +1012,62 @@ impl<'a> Uds<'a> {
         // default, and the ISO-TP parsing relies on it.
         at_ok(self.elm, "ATCAF1");
         Ok(())
+    }
+
+    /// Lets every answer from 700 to 7FF through, with its id. False on an
+    /// adapter that cannot, and on a car that sends other things there.
+    fn hear_every_answer(&mut self) -> bool {
+        if self.elm.one_answer_id() {
+            return false;
+        }
+        if !at_ok(self.elm, "ATCF700") || !at_ok(self.elm, "ATCM700") {
+            // Half a filter must not stay.
+            at_ok(self.elm, "ATAR");
+            self.elm.set_one_answer_id();
+            return false;
+        }
+        if !self.elm.headers_on() {
+            if !self.elm.set_headers(true) {
+                return false;
+            }
+            self.headers_added = true;
+        }
+        true
+    }
+
+    /// Asks a unit whose answer id nobody knows (`any_answer`) whether it is
+    /// there, with the two questions of the scan, and says on which id it
+    /// answered. The way was tried on a Mercedes Sprinter W906 with an
+    /// OBDLink MX+ (github.com/Fosinator/nomad-dash, Apache-2.0): four of its
+    /// six units answer at request + 1.
+    fn find_answer(&mut self, ecu: &EcuDefinition) -> Heard {
+        if self.elm.one_answer_id() || self.select(ecu).is_err() || !self.open {
+            return Heard::CannotTell;
+        }
+        for (sid, question) in [(0x3E, "3E00"), (0x22, "22F187")] {
+            let raw = self.elm.send(question, SHORT_REQUEST_MS);
+            if raw.status == ElmStatus::AdapterError {
+                return Heard::CannotTell;
+            }
+            let mut others = 0;
+            for msg in split_messages(&raw.lines, self.elm.header_format()) {
+                let id = u32::from_str_radix(&msg.source, 16).unwrap_or(0);
+                let answers = match msg.bytes[..] {
+                    [0x7F, service, _, ..] => service == sid,
+                    [first, ..] => first == sid + 0x40,
+                    [] => false,
+                };
+                if answers && id != ecu.request && (0x700..=0x7FF).contains(&id) {
+                    return Heard::At(id);
+                }
+                others += 1;
+            }
+            if others >= OTHER_TRAFFIC {
+                self.elm.set_one_answer_id();
+                return Heard::CannotTell;
+            }
+        }
+        Heard::Nobody
     }
 
     /// Why the adapter could not be set up: a lost connection is not the
@@ -1355,15 +1430,36 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
     })
 }
 
+/// Where units answer that do not at request + 8, as their distance from the
+/// request. All four are in the lists of `data/ecus`: 1 at Mercedes, Nissan
+/// and Mitsubishi, 20 at Renault and Nissan, 40 at GWM and Rivian, 80 at Maxus
+/// and GAC.
+const OTHER_ANSWERS: [u32; 4] = [0x01, 0x20, 0x40, 0x80];
+
+/// Whether one of `messages` is an answer to `r`: with extended addressing
+/// any, otherwise the positive one or a refusal of this service.
+fn is_answer(r: &IsoTpRequest, messages: &[Vec<u8>]) -> bool {
+    let sid = r.data[0];
+    messages.iter().any(|m| {
+        !m.is_empty()
+            && (r.target.is_some()
+                || m[0] == sid.wrapping_add(0x40)
+                || (m[0] == 0x7F && m.len() >= 3 && m[1] == sid))
+    })
+}
+
 /// Which ECUs of the list answer at all, asked many at a time: "3E 00",
 /// and "22 F1 87" for those that stay silent (some ignore 3E outside an
 /// extended session), the same questions and the same verdict as the scan
 /// one by one. Only over raw CAN interfaces, which can listen to many units
 /// at once (several ISO-TP sessions side by side); `None` through an
 /// ELM327. A missing unit then costs one wait per sixteen, not two per unit.
+///
+/// A unit with `any_answer` that is silent at request + 8 is also tried at
+/// [`OTHER_ANSWERS`]; the id it answered on is put into the list.
 pub fn find_present_ecus(
     elm: &mut Elm327,
-    ecus: &[EcuDefinition],
+    ecus: &mut [EcuDefinition],
     cancelled: Option<&dyn Fn() -> bool>,
 ) -> Option<Vec<bool>> {
     if !elm.connected() || !elm.is_can() {
@@ -1374,14 +1470,25 @@ pub fn find_present_ecus(
     }
     let mut present = vec![false; ecus.len()];
     let questions: [&[u8]; 2] = [&[0x3E, 0x00], &[0x22, 0xF1, 0x87]];
-    for question in questions {
-        let sid = question[0];
-        let ask: Vec<(usize, IsoTpRequest)> = ecus
-            .iter()
-            .enumerate()
-            .filter(|(i, _)| !present[*i])
-            .filter_map(|(i, def)| batch_request(def, question).map(|r| (i, r)))
-            .collect();
+    let usual = questions.map(|question| (question, None));
+    let others = OTHER_ANSWERS.map(|distance| (questions[0], Some(distance)));
+    for (question, distance) in usual.into_iter().chain(others) {
+        let mut ask: Vec<(usize, IsoTpRequest)> = Vec::new();
+        for (i, def) in ecus.iter().enumerate().filter(|(i, _)| !present[*i]) {
+            let Some(mut request) = batch_request(def, question) else {
+                continue;
+            };
+            if let Some(distance) = distance {
+                request.response = def.request + distance;
+                // A found unit answers on this id, so nobody listens to it.
+                let taken = (ecus.iter().zip(&present))
+                    .any(|(d, there)| *there && !d.extended29 && d.response == def.request);
+                if !def.any_answer || taken || request.response > 0x7FF {
+                    continue;
+                }
+            }
+            ask.push((i, request));
+        }
         for chunk in ask.chunks(PARALLEL_SESSIONS) {
             if cancelled.is_some_and(|c| c()) {
                 return Some(present);
@@ -1389,14 +1496,18 @@ pub fn find_present_ecus(
             let requests: Vec<IsoTpRequest> = chunk.iter().map(|(_, r)| r.clone()).collect();
             let replies = elm.exchange_iso_tp(&requests, PARALLEL_WAIT_MS)?;
             for ((i, r), messages) in chunk.iter().zip(replies) {
-                // As one by one: with extended addressing any answer counts,
-                // otherwise the positive one or a refusal of this service.
-                present[*i] = messages.iter().any(|m| {
-                    !m.is_empty()
-                        && (r.target.is_some()
-                            || m[0] == sid.wrapping_add(0x40)
-                            || (m[0] == 0x7F && m.len() >= 3 && m[1] == sid))
-                });
+                let mut there = is_answer(r, &messages);
+                if there && ecus[*i].any_answer {
+                    // Another unit asked at the same time may use this id.
+                    let alone = std::slice::from_ref(r);
+                    let again = elm.exchange_iso_tp(alone, PARALLEL_WAIT_MS)?;
+                    there = again.iter().any(|m| is_answer(r, m));
+                    if there {
+                        ecus[*i].response = r.response;
+                        ecus[*i].any_answer = false;
+                    }
+                }
+                present[*i] = there;
             }
             // The rest would look like units that are not fitted. From here
             // on every question says that the way to the car is gone.
@@ -1478,8 +1589,9 @@ fn scan(
 
     // Over a raw CAN interface the missing units are found first, all at
     // once; then only the present ones are read one by one.
-    let presence = if ecus.len() > 1 {
-        find_present_ecus(elm, ecus, cancelled)
+    let mut ecus = std::borrow::Cow::Borrowed(ecus);
+    let presence = if ecus.len() > 1 && elm.has_iso_tp_batch() {
+        find_present_ecus(elm, ecus.to_mut(), cancelled)
     } else {
         None
     };
@@ -1505,7 +1617,17 @@ fn scan(
                 definition: def.clone(),
                 ..UdsEcu::default()
             };
-            if let Err(error) = uds.select(def) {
+            let mut nobody = false;
+            if def.any_answer && presence.is_none() {
+                match uds.find_answer(def) {
+                    Heard::At(id) => ecu.definition.response = id,
+                    Heard::Nobody => nobody = true,
+                    Heard::CannotTell => {}
+                }
+            }
+            // From here on only the id is heard on which the unit answered.
+            ecu.definition.any_answer = false;
+            if !nobody && let Err(error) = uds.select(&ecu.definition) {
                 ecu.note = error;
                 ecu.refused_by_adapter = true;
                 out.push(ecu);
@@ -1515,6 +1637,7 @@ fn scan(
                 u8::try_from(def.extended_address).is_ok_and(|address| surveyed.contains(&address));
             ecu.present = match &presence {
                 Some(found) => found[i],
+                None if nobody => false,
                 None if heard => true,
                 // Some ECUs ignore 3E outside an extended session but do
                 // answer the identification.
