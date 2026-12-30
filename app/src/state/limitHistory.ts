@@ -13,10 +13,14 @@ type Reading = Omit<GarageLimitTest, "values"> & { value: number | null };
 // Misfire counters have a judgement of their own in the health check, and a
 // test that has not run since clearing reports nothing but zeros. On a scale
 // that starts below zero (temperatures at -40 °C) those are its lowest number.
-function toReading(row: MonitorRow): Reading | null {
+// Limits equal to the value also mark a constant, which never moves. Some
+// units keep the limits and send zero for every value of the monitor.
+function toReading(row: MonitorRow, _: number, rows: MonitorRow[]): Reading | null {
   const component = Number.parseInt(row.id, 16);
   if (component >= 0xa1 && component <= 0xad) return null;
-  if (row.value <= 0 && row.minimum === row.value && row.maximum === row.value) return null;
+  if (row.hasMinimum && row.hasMaximum && row.minimum === row.value && row.maximum === row.value) return null;
+  const part = rows.filter((x) => Number.parseInt(x.id, 16) === component);
+  if (part.length > 1 && part.every((x) => x.value === 0)) return null;
   return {
     id: row.id,
     component: row.component,
