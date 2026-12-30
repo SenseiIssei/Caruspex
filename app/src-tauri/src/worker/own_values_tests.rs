@@ -1719,3 +1719,205 @@ fn lifetime_and_truck_values_work_when_the_integrator_is_off() {
     assert_eq!(readings[4].value.value, 3.125);
     assert_eq!(readings[5].value.value, 8.0);
 }
+
+fn battery_round(
+    pack: &str,
+    values: &[(&str, f64)],
+) -> (Vec<CustomPid>, Vec<caruspex_record::CustomReading>) {
+    let named = caruspex_record::pack_values_en(pack);
+    let mut list = Vec::new();
+    let mut readings = Vec::new();
+    for (name, value) in values {
+        let pid = named
+            .iter()
+            .find(|v| v.short_en == *name)
+            .unwrap_or_else(|| panic!("{pack} has no {name}"))
+            .pid
+            .clone();
+        let mut reading = caruspex_record::CustomReading {
+            ok: true,
+            answered: true,
+            ..Default::default()
+        };
+        reading.value.key = pid.key;
+        reading.value.value = *value;
+        list.push(pid);
+        readings.push(reading);
+    }
+    (list, readings)
+}
+
+#[test]
+fn battery_app_values_follow_the_pack_readings_and_work_in_formulas() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let keys: Vec<i32> = [
+        BuiltInDerived::BatteryHealth,
+        BuiltInDerived::BatteryPower,
+        BuiltInDerived::BatteryCellSpread,
+        BuiltInDerived::BatteryCharge,
+        BuiltInDerived::BatteryTemperature,
+    ]
+    .iter()
+    .map(|v| v.key())
+    .collect();
+    let derived = TWICE + 440;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Spread in mV",
+        "",
+        "val{BatteryCellSpread} * 1000",
+    ));
+
+    // Nothing read from a battery pack yet.
+    let (_, before, _) = worker.ask_custom(&keys);
+    assert!(before.iter().all(|r| !r.ok));
+
+    let pack = "hyundai-kona-niro-ev";
+    let (list, readings) = battery_round(
+        pack,
+        &[
+            ("SOH", 88.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 3.72),
+            ("Cell V min", 3.70),
+            ("SOC display", 64.0),
+            ("Batt T max", 25.0),
+        ],
+    );
+    let rows = worker.battery_rows_after(&list, &readings);
+    assert_eq!(rows.len(), 5);
+    let (_, after, _) = worker.ask_custom(&[keys[0], keys[1], keys[2], keys[3], keys[4], derived]);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    assert_eq!(after[0].value.value, 88.0);
+    assert_eq!(after[1].value.value, -18.0);
+    assert!((after[2].value.value - 0.02).abs() < 1e-9);
+    assert_eq!(after[3].value.value, 64.0);
+    assert_eq!(after[4].value.value, 25.0);
+    assert!((after[5].value.value - 20.0).abs() < 1e-6);
+
+    // A round of other values leaves them as they are.
+    let (oil, oil_readings, _) = worker.ask_custom(&[OIL]);
+    assert!(worker.battery_rows_after(&oil, &oil_readings).is_empty());
+    let (_, still, _) = worker.ask_custom(&keys);
+    assert!(still.iter().all(|r| r.ok));
+}
+
+#[test]
+fn battery_values_stay_available_to_ai_unless_a_chain_governs_them() {
+    use caruspex_record::{BuiltInDerived, ChainStage, ChainTarget};
+    for derived in [
+        BuiltInDerived::BatteryHealth,
+        BuiltInDerived::BatteryPower,
+        BuiltInDerived::BatteryCellSpread,
+        BuiltInDerived::BatteryCharge,
+        BuiltInDerived::BatteryTemperature,
+    ] {
+        assert!(!derived.from_garage(), "{derived:?}");
+    }
+    assert!(!BuiltInDerived::VehicleLifetimeEconomy.from_garage());
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+
+    let (mut worker, _) = worker();
+    let (list, readings) = battery_round(
+        "hyundai-kona-niro-ev",
+        &[
+            ("SOH", 88.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 3.72),
+            ("Cell V min", 3.70),
+            ("SOC display", 64.0),
+            ("Batt T max", 25.0),
+        ],
+    );
+    worker.battery_rows_after(&list, &readings);
+    let formula = TWICE + 540;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Reads battery health",
+        "",
+        "val{BatteryHealth}",
+    ));
+    let health = BuiltInDerived::BatteryHealth.key();
+    let (_, plain, _) = worker.ask_custom(&[health, formula]);
+    assert!(plain.iter().all(|r| r.ok), "{plain:?}");
+    assert_eq!(plain[0].value.value, plain[1].value.value);
+    assert!(
+        plain.iter().all(|r| !r.from_garage),
+        "unchained battery readings are vehicle data: {plain:?}"
+    );
+
+    worker.active_chains.insert(
+        ChainTarget::Named("BatteryHealth".to_string()),
+        vec![ChainStage {
+            id: "batt".into(),
+            owner: "user".into(),
+            formula: "INPUT() * 2".into(),
+            helpers: vec![],
+            source_key: None,
+            factor: 1.0,
+            offset: 0.0,
+            enabled: true,
+            keep_state: false,
+        }],
+    );
+    let (_, chained, _) = worker.ask_custom(&[health, formula]);
+    assert!(chained.iter().all(|r| r.ok), "{chained:?}");
+    assert_eq!(chained[0].value.value, chained[1].value.value);
+    assert_eq!(chained[0].value.value, 176.0);
+    assert!(chained[0].from_garage, "{chained:?}");
+    assert!(
+        chained[1].from_garage,
+        "formula reading a chained battery value must be withheld: {chained:?}"
+    );
+}
+
+#[test]
+fn battery_values_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-battery-off",
+        "integratorOn": false
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let (list, readings) = battery_round(
+        "hyundai-kona-niro-ev",
+        &[
+            ("SOH", 88.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 3.72),
+            ("Cell V min", 3.70),
+            ("SOC display", 64.0),
+            ("Batt T max", 25.0),
+        ],
+    );
+    worker.battery_rows_after(&list, &readings);
+    let formula = TWICE + 541;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Spread in mV off",
+        "",
+        "val{BatteryCellSpread} * 1000",
+    ));
+    let (_, after, _) = worker.ask_custom(&[
+        BuiltInDerived::BatteryHealth.key(),
+        BuiltInDerived::BatteryPower.key(),
+        BuiltInDerived::BatteryCellSpread.key(),
+        BuiltInDerived::BatteryCharge.key(),
+        BuiltInDerived::BatteryTemperature.key(),
+        formula,
+    ]);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    assert_eq!(after[0].value.value, 88.0);
+    assert_eq!(after[1].value.value, -18.0);
+    assert!((after[2].value.value - 0.02).abs() < 1e-9);
+    assert_eq!(after[3].value.value, 64.0);
+    assert_eq!(after[4].value.value, 25.0);
+    assert!((after[5].value.value - 20.0).abs() < 1e-6);
+}

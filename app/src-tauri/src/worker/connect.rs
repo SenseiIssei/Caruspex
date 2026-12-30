@@ -221,6 +221,7 @@ impl Worker {
         self.found_units.clear();
         if !self.coming_back {
             self.runtime_derived_values.clear();
+            self.forget_battery_values();
         }
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
         // control unit page.

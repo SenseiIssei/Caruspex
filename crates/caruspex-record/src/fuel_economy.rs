@@ -721,10 +721,20 @@ pub enum BuiltInDerived {
     VehicleRecentEconomy,
     /// Average fuel economy from the used-truck check (km/l), published after used_truck_check.
     TruckFuelEconomy,
+    /// Traction battery state of health (%), worked out from battery pack readings.
+    BatteryHealth,
+    /// Traction battery power (kW), worked out from battery pack readings.
+    BatteryPower,
+    /// Difference between highest and lowest cell voltage (V), worked out from battery pack readings.
+    BatteryCellSpread,
+    /// Traction battery state of charge (%), worked out from battery pack readings.
+    BatteryCharge,
+    /// Traction battery temperature (°C), worked out from battery pack readings.
+    BatteryTemperature,
 }
 
 impl BuiltInDerived {
-    pub const ALL: [BuiltInDerived; 35] = [
+    pub const ALL: [BuiltInDerived; 40] = [
         Self::FuelRate,
         Self::DistanceTrip,
         Self::DistanceSinceReset,
@@ -760,6 +770,11 @@ impl BuiltInDerived {
         Self::VehicleLifetimeEconomy,
         Self::VehicleRecentEconomy,
         Self::TruckFuelEconomy,
+        Self::BatteryHealth,
+        Self::BatteryPower,
+        Self::BatteryCellSpread,
+        Self::BatteryCharge,
+        Self::BatteryTemperature,
     ];
 
     pub const fn key(self) -> i32 {
@@ -803,6 +818,11 @@ impl BuiltInDerived {
             Self::VehicleLifetimeEconomy => "VehicleLifetimeEconomy",
             Self::VehicleRecentEconomy => "VehicleRecentEconomy",
             Self::TruckFuelEconomy => "TruckFuelEconomy",
+            Self::BatteryHealth => "BatteryHealth",
+            Self::BatteryPower => "BatteryPower",
+            Self::BatteryCellSpread => "BatteryCellSpread",
+            Self::BatteryCharge => "BatteryCharge",
+            Self::BatteryTemperature => "BatteryTemperature",
         }
     }
 
@@ -833,6 +853,7 @@ impl BuiltInDerived {
     /// and fuel-log totals are Garage records, so they are withheld too.
     /// Lifetime counters and the truck check economy are vehicle readings, so
     /// they stay available to the AI server unless an override chain governs them.
+    /// Battery values are vehicle readings, so they stay available too.
     pub const fn from_garage(self) -> bool {
         !matches!(
             self,
@@ -841,6 +862,11 @@ impl BuiltInDerived {
                 | Self::VehicleLifetimeEconomy
                 | Self::VehicleRecentEconomy
                 | Self::TruckFuelEconomy
+                | Self::BatteryHealth
+                | Self::BatteryPower
+                | Self::BatteryCellSpread
+                | Self::BatteryCharge
+                | Self::BatteryTemperature
         )
     }
 
@@ -939,5 +965,80 @@ pub fn normalize_distance_km(value: f64, unit: &str) -> Option<f64> {
         "km" | "kilometer" | "kilometers" | "kilometre" | "kilometres" => Some(value),
         "mi" | "mile" | "miles" => Some(value * 1.609_344),
         _ => None,
+    }
+}
+
+/// Works out the five traction battery values (`BatteryHealth`, `BatteryPower`,
+/// `BatteryCellSpread`, `BatteryCharge`, `BatteryTemperature`) from pack
+/// readings in the order of `app/src/pages/ev/battery.ts`. Cell voltages are
+/// expected in volts.
+pub fn battery_values(get: impl Fn(&str) -> Option<f64>) -> [Option<f64>; 5] {
+    let first = |names: &[&str]| names.iter().find_map(|name| get(name));
+    let health = first(&["SOH", "SOH LBC"]).or_else(|| {
+        let full = get("Full kWh")?;
+        let bol = get("BOL kWh")?;
+        (bol > 1.0).then_some(full / bol * 100.0)
+    });
+    let power = get("Batt kW").or_else(|| Some(get("Batt V")? * get("Batt A")? / 1000.0));
+    let spread = get("Cell V diff").or_else(|| Some(get("Cell V max")? - get("Cell V min")?));
+    let charge = first(&["SOC display", "SOC", "SOC BMS", "SOC LBC"]);
+    let temperature = first(&["Batt T max", "Batt T", "Batt T avg"]);
+    [health, power, spread, charge, temperature]
+}
+
+#[cfg(test)]
+mod battery_values_tests {
+    use super::*;
+
+    fn of<'a>(values: &'a [(&'a str, f64)]) -> impl Fn(&str) -> Option<f64> + 'a {
+        move |name| values.iter().find(|(n, _)| *n == name).map(|(_, v)| *v)
+    }
+
+    #[test]
+    fn battery_values_follow_the_order_of_the_battery_page() {
+        let v = battery_values(of(&[
+            ("SOH LBC", 88.0),
+            ("Full kWh", 30.0),
+            ("BOL kWh", 40.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V diff", 0.02),
+            ("SOC LBC", 64.0),
+            ("Batt T avg", 21.0),
+        ]));
+        assert_eq!(
+            v,
+            [Some(88.0), Some(-18.0), Some(0.02), Some(64.0), Some(21.0)]
+        );
+
+        let v = battery_values(of(&[
+            ("SOH", 91.0),
+            ("SOH LBC", 88.0),
+            ("Batt kW", 12.0),
+            ("Batt V", 360.0),
+            ("Batt A", -50.0),
+            ("Cell V max", 4.0),
+            ("Cell V min", 3.5),
+            ("SOC display", 0.0),
+            ("SOC", 5.0),
+            ("Batt T max", 30.0),
+            ("Batt T", 25.0),
+        ]));
+        assert_eq!(
+            v,
+            [Some(91.0), Some(12.0), Some(0.5), Some(0.0), Some(30.0)]
+        );
+
+        let v = battery_values(of(&[
+            ("Full kWh", 30.0),
+            ("BOL kWh", 40.0),
+            ("Cell V max", 4.0),
+        ]));
+        assert_eq!(v, [Some(75.0), None, None, None, None]);
+        assert_eq!(
+            battery_values(of(&[("Full kWh", 30.0), ("BOL kWh", 0.5)])),
+            [None; 5]
+        );
+        assert_eq!(battery_values(of(&[])), [None; 5]);
     }
 }

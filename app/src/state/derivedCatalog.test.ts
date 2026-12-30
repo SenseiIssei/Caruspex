@@ -22,3 +22,18 @@ describe("lifetime and truck derived catalog entries", () => {
     );
   });
 });
+
+describe("EV battery derived catalog entries", () => {
+  it("lists the 5 battery values at keys +35..+39", () => {
+    const rows = derivedRows().slice(35, 40);
+    expect(rows.map((r) => r.name)).toEqual([
+      "BatteryHealth",
+      "BatteryPower",
+      "BatteryCellSpread",
+      "BatteryCharge",
+      "BatteryTemperature",
+    ]);
+    expect(rows.map((r) => r.key)).toEqual([35, 36, 37, 38, 39].map((i) => BUILTIN_DERIVED_KEY_BASE + i));
+    for (const r of rows) expect(isDerivedKey(r.key)).toBe(true);
+  });
+});

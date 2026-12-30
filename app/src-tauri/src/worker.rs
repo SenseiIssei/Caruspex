@@ -43,6 +43,7 @@ pub(super) const TRIP_PIDS: [i32; 8] = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04
 mod adapter;
 #[cfg(desktop)]
 mod ai;
+mod battery_values;
 /// Bluetooth LE and classic Bluetooth through caruspex-link, as the worker
 /// needs it (android.rs has the same functions for the phone).
 #[cfg(not(target_os = "android"))]
@@ -573,6 +574,10 @@ pub struct Worker {
     round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
     /// Built-in derived values published from explicit vehicle reads (lifetime counters, truck check).
     runtime_derived_values: std::collections::BTreeMap<i32, f64>,
+    /// Pack id of the battery readings held in `battery_inputs`.
+    battery_pack: String,
+    /// Last battery pack readings (English short name -> value in volts for cells).
+    battery_inputs: std::collections::HashMap<String, f64>,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -812,6 +817,8 @@ impl Worker {
             garage_derived_values: std::collections::BTreeMap::new(),
             round_derived_values: std::collections::BTreeMap::new(),
             runtime_derived_values: std::collections::BTreeMap::new(),
+            battery_pack: String::new(),
+            battery_inputs: std::collections::HashMap::new(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),

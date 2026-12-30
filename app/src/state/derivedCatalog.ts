@@ -44,6 +44,11 @@ export function derivedRows(): DerivedRow[] {
     ["VehicleLifetimeEconomy", t("caruspex::LivePage", "Verbrauch seit Neuwagen"), "km/l", unconfirmed],
     ["VehicleRecentEconomy", t("caruspex::LivePage", "Verbrauch zuletzt (Fahrzeug)"), "km/l", unconfirmed],
     ["TruckFuelEconomy", t("caruspex::LivePage", "Verbrauch (Lkw-Check)"), "km/l"],
+    ["BatteryHealth", t("caruspex::EvPage", "Akkugesundheit"), "%"],
+    ["BatteryPower", t("caruspex::LivePage", "Akkuleistung"), "kW"],
+    ["BatteryCellSpread", t("caruspex::EvPage", "Zellspreizung"), "V"],
+    ["BatteryCharge", t("caruspex::LivePage", "Ladestand des Akkus"), "%"],
+    ["BatteryTemperature", t("caruspex::EvPage", "Akkutemperatur"), "°C"],
   ];
   return rows.map(([name, label, unit, note], i) => ({ key: BUILTIN_DERIVED_KEY_BASE + i, name, label, unit, note }));
 }

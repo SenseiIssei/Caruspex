@@ -524,7 +524,12 @@ impl Worker {
             | BuiltInDerived::VehicleLifetimeFuel
             | BuiltInDerived::VehicleLifetimeEconomy
             | BuiltInDerived::VehicleRecentEconomy
-            | BuiltInDerived::TruckFuelEconomy => {
+            | BuiltInDerived::TruckFuelEconomy
+            | BuiltInDerived::BatteryHealth
+            | BuiltInDerived::BatteryPower
+            | BuiltInDerived::BatteryCellSpread
+            | BuiltInDerived::BatteryCharge
+            | BuiltInDerived::BatteryTemperature => {
                 self.runtime_derived_values.get(&derived.key()).copied()
             }
         }

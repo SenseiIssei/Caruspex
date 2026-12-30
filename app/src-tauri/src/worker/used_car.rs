@@ -596,6 +596,7 @@ impl Worker {
             return;
         }
         let report = evaluate_used_car(&input);
+        self.publish_checked_battery(input.battery.as_ref());
         let lifetime_row = LifetimeRow::of(&lifetime);
         self.publish_lifetime_values(lifetime_row.as_ref());
         let row = used_car_row(&input, &report, lifetime_row);
@@ -672,6 +673,10 @@ impl Worker {
             }
         }
         facts.read = !got.is_empty();
+        // The check knows these values by its own names, also in OBDb packs
+        // whose short names differ.
+        let battery_rows = self.battery_rows_named(&facts.pack, &got);
+        self.emit_live(&battery_rows);
         let get = |key: &str| got.get(key).copied();
         facts.soh = get("SOH").or_else(|| get("SOH LBC")).or_else(|| {
             match (get("Full kWh"), get("BOL kWh")) {
