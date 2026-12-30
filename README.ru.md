@@ -331,7 +331,7 @@ Caruspex создаётся как хобби-проект: я работаю н
 - **Подскажите свободные источники.** Фирменные коды неисправностей (например, BMW, Opel, Renault, PSA и Volvo), точное расположение разъёма OBD и сигналы для других автомобилей попадают в проект только из источников, которые можно свободно использовать (CC0, CC BY, CC BY-SA, MIT или общественное достояние). Если знаете такой, откройте issue со ссылкой. Помогает и подсказка, где находится разъём в вашем собственном автомобиле.
 - **Улучшите перевод.** Caruspex говорит на 19 языках, и большинство из них ещё не проверил ни один носитель языка. Если что-то звучит странно на вашем языке, в [translations/TRANSLATING.md](translations/TRANSLATING.md) описано, как это исправить.
 - **Код.** Пул-реквесты приветствуются, см. [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Угостите меня кофе.** Caruspex бесплатен и останется бесплатным. Если он избавил вас от поездки в сервис, поддержать его можно на [PayPal](https://paypal.me/DevMercySF), [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) или [Ko-fi](https://ko-fi.com/senseiissei).
+- **Угостите меня кофе.** Caruspex бесплатен и останется бесплатным. Если он избавил вас от поездки в сервис, поддержать его можно на [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) или [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->

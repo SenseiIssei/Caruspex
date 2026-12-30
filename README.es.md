@@ -341,7 +341,7 @@ Caruspex es un proyecto personal en el que trabajo en mi tiempo libre. Hay cosas
 - **Indícame fuentes libres.** Los códigos de avería de fabricante (por ejemplo de BMW, Opel, Renault, PSA y Volvo), la ubicación exacta de la toma OBD y las señales de más coches solo entran desde fuentes que se pueden usar libremente (CC0, CC BY, CC BY-SA, MIT o dominio público). Si conoces alguna, abre un issue con el enlace. También ayuda que me digas dónde está la toma en tu propio coche.
 - **Mejora una traducción.** Caruspex habla 19 idiomas, y ningún hablante nativo ha revisado todavía la mayoría de ellos. Si algo suena raro en tu idioma, [translations/TRANSLATING.md](translations/TRANSLATING.md) explica cómo corregirlo.
 - **Código.** Los pull requests son bienvenidos, consulta [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Invítame a un café.** Caruspex es gratis y lo seguirá siendo. Si te ahorró una visita al taller, puedes apoyarlo en [PayPal](https://paypal.me/DevMercySF), [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) o [Ko-fi](https://ko-fi.com/senseiissei).
+- **Invítame a un café.** Caruspex es gratis y lo seguirá siendo. Si te ahorró una visita al taller, puedes apoyarlo en [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) o [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
