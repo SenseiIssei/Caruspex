@@ -10,7 +10,7 @@ Pro většinu lidí je nejlepší začátek ELM327 na USB s čipem FTDI nebo CH3
 
 ## Bude to fungovat s mým autem?
 
-Každé auto s OBD-II nebo EOBD funguje pro motor: v Evropě benzínová auta od roku 2001 a diesely od roku 2004, v USA od roku 1996. Starší auta koncernu VW zhruba od roku 1990 fungují přes kabel KKL. Stránka **Vozidla** vám řekne, která cesta funguje u konkrétního auta. Motorky od Euro 5 fungují s kabelem adaptéru pro jejich diagnostickou zásuvku.
+Každé auto s OBD-II nebo EOBD funguje pro motor: v Evropě benzínová auta od roku 2001 a diesely od roku 2004, v USA od roku 1996, v Japonsku nové modely od října 2008. Starší auta koncernu VW zhruba od roku 1990 fungují přes kabel KKL. Stránka **Vozidla** vám řekne, která cesta funguje u konkrétního auta. Motorky od Euro 5 fungují s kabelem adaptéru pro jejich diagnostickou zásuvku.
 
 ## Bylo to testované na mém autě?
 

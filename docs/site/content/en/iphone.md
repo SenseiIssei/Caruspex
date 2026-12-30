@@ -22,8 +22,8 @@ New versions come through TestFlight. Each test version runs for 90 days.
 
 iOS asks once for Bluetooth and once for the local network. Depending on the adapter, Caruspex needs one of them.
 
-Do not pair the adapter in the iOS settings, Caruspex finds it by itself. Only the OBDLink CX asks for pairing.
+Do not pair the adapter in the iOS settings, Caruspex finds it by itself. Only the OBDLink CX and the WiCAN ask for pairing.
 
 The exception is the **OBDLink MX+**: pair it in the iPhone settings under Bluetooth first, then search in Caruspex. The version from TestFlight can use it, but nobody has tried it with a real MX+ yet. Forks and versions you build yourself cannot use it, for those you would have to ask OBDLink yourself.
 
-The app has not been tried with an iPhone in a car yet. A [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helps everyone, even when something does not work.
+So far the app has connected to one real car on an iPhone, over Bluetooth LE. A [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) helps everyone, even when something does not work.

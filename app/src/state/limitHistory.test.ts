@@ -33,7 +33,7 @@ beforeEach(() => {
 describe("the stored component tests", () => {
   it("keep one value per reading and a gap where a test had no result", () => {
     addLimits(VIN, [row("21:80", 0.2), row("01:05", 0.3)], day(1));
-    addLimits(VIN, [row("21:80", 0.25), row("01:05", 0, { maximum: 0 })], day(2));
+    addLimits(VIN, [row("21:80", 0.25), row("01:05", 0, { maximum: 0 }), row("31:87", -40, { minimum: -40, maximum: -40, unit: "°C" })], day(2));
     addLimits(VIN, [row("21:80", 0.25), row("41:80", 0.5)], day(3));
     expect(limits()!.times).toEqual([day(1), day(2), day(3)]);
     expect(limits()!.tests.map((x) => [x.id, x.values])).toEqual([
@@ -47,6 +47,16 @@ describe("the stored component tests", () => {
     addLimits(VIN, [row("A2:0C", 12, { maximum: 65535 }), row("3C:80", 0, { maximum: 0 })], day(1));
     expect(limits()).toBeUndefined();
     days(0.2, 0.2, 0.2);
+    expect(limits()!.times).toEqual([day(1)]);
+  });
+
+  it("lose nothing old to readings that brought only some of the tests", () => {
+    const both = [row("21:80", 0.2), row("01:05", 0.3)];
+    addLimits(VIN, both, day(1));
+    for (let n = 2; n < 28; n += 2) {
+      addLimits(VIN, [both[0]!], day(n));
+      addLimits(VIN, both, day(n + 1));
+    }
     expect(limits()!.times).toEqual([day(1)]);
   });
 

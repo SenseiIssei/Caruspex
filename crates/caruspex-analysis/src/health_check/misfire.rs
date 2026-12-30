@@ -10,8 +10,10 @@ fn is_misfire_component(r: &MonitorResult) -> bool {
     r.component_id >= 0xA1 && r.component_id <= 0xAD
 }
 
+/// Value and limits are all zero bytes. On a scale that starts below zero
+/// (temperatures at -40 °C) those are its lowest number.
 fn not_run_yet(r: &MonitorResult) -> bool {
-    r.value == 0.0 && r.minimum == 0.0 && r.maximum == 0.0
+    r.value <= 0.0 && r.minimum == r.value && r.maximum == r.value
 }
 
 fn test_name(r: &MonitorResult) -> Phrase {

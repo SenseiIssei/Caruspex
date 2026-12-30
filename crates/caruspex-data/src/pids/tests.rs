@@ -332,12 +332,27 @@ fn turbocharger_and_exhaust_values() {
     let _lang = german();
     // 0x70: commanded 0x0C80/32 = 100 kPa, actual 0x0C00/32 = 96 kPa,
     // control loop A closed (2).
-    let boost = decode(0x70, &[0x13, 0x0C, 0x80, 0x0C, 0x00, 0, 0, 0, 0, 0x02]);
-    assert_eq!(boost.len(), 3);
+    // The three bits of turbocharger A come first, then the three of B, so an
+    // engine with one turbocharger announces 07.
+    let boost = decode(0x70, &[0x07, 0x0C, 0x80, 0x0C, 0x00, 0, 0, 0, 0, 0x02]);
+    assert_eq!(boost.keys().copied().collect::<Vec<_>>(), [0, 1, 4]);
     assert_approx!(boost[&0], 100.0);
     assert_approx!(boost[&1], 96.0);
     assert_eq!(boost[&4], 2.0);
     assert!(text_of(live_key(0x70, 4), 2.0).contains("geregelt"));
+    // Turbocharger B alone: 0x38.
+    let boost = decode(0x70, &[0x38, 0, 0, 0, 0, 0x0C, 0x80, 0x0C, 0x00, 0x08]);
+    assert_eq!(boost.keys().copied().collect::<Vec<_>>(), [2, 3, 5]);
+    assert_approx!(boost[&2], 100.0);
+    assert_approx!(boost[&3], 96.0);
+    assert_eq!(boost[&5], 2.0);
+
+    // 0x71 announces its values in the same order.
+    let vanes = decode(0x71, &[0x07, 0x80, 0x7F, 0, 0, 0x02]);
+    assert_eq!(vanes.keys().copied().collect::<Vec<_>>(), [0, 1, 4]);
+    assert_eq!(vanes[&4], 2.0);
+    let vanes = decode(0x71, &[0x38, 0, 0, 0x80, 0x7F, 0x08]);
+    assert_eq!(vanes.keys().copied().collect::<Vec<_>>(), [2, 3, 5]);
 
     // 0x73: 0.01 kPa per bit. 0x74: 10 rpm per bit.
     assert_approx!(decode(0x73, &[0x01, 0x27, 0x10, 0, 0])[&0], 100.0);
@@ -393,6 +408,17 @@ fn run_time_emissions_and_vehicle_values() {
         decode(0x83, &[0x01, 0x01, 0xF4, 0, 0, 0, 0, 0, 0])[&0],
         500.0
     );
+    // A cold NOx sensor has no value yet and answers FFFF, not 65535 ppm.
+    for pid in [0x83, 0xA1] {
+        let nox = decode(pid, &[0x03, 0xFF, 0xFF, 0x00, 0x64, 0, 0, 0, 0]);
+        assert_eq!(nox.keys().copied().collect::<Vec<_>>(), [1]);
+        assert_eq!(nox[&1], 100.0);
+    }
+
+    // 0x9B: the level counts only if the sensor announces it (bit 3). Without
+    // that it is not an empty tank.
+    assert!(decode(0x9B, &[0x04, 0, 0x3C, 0]).is_empty());
+    assert_eq!(decode(0x9B, &[0x0C, 0, 0x3C, 0xFF])[&0], 100.0);
 
     // 0x85: 200 * 0.005 = 1 l/h, 100 * 0.005 = 0.5 l/h, tank 0x80, 3600 s.
     let def = decode(

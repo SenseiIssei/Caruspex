@@ -1,7 +1,7 @@
 <!-- en: cfdd6d38 -->
 # コマンドライン
 
-`caruspex_cli` は、アプリがウィンドウでできることをウィンドウなしで行います。スクリプトやサーバー、ターミナル派の人向けです。Windows インストーラーに同梱され、Windows、Linux、macOS 向けの単体アーカイブもあります。
+`caruspex_cli` を使うと、アプリの機能をウィンドウなしで使えます。スクリプトやサーバー、ターミナルを好む方に向いています。Windows インストーラーに同梱され、Windows、Linux、macOS 向けの単体アーカイブもあります。
 
 ## 最初の例
 
@@ -26,7 +26,7 @@ caruspex_cli report --port COM5 --lang de report.pdf
 ## ほかの例
 
 ```bash
-# ライブ値を CSV に：エンジン回転数、車速、冷却水温を 1 秒に 2 回、1 分間
+# ライブデータを CSV に: エンジン回転数、車速、冷却水温を 1 秒に 2 回、1 分間
 caruspex_cli log --port COM5 --pids 0C,0D,05 --every 500 --seconds 60 drive.csv
 
 # ほかのプログラム向け
@@ -66,8 +66,8 @@ caruspex_cli j1939 --port COM5
 
 ## 知っておくこと
 
-- `clear` と `j1939 --clear` は、**確認せずに** 故障メモリーを消去します。コマンドそのものが決定だからです。先に[消去で何が起こるか](Faults-and-what-to-do.md#clearing-faults)を読んでください。ほかのコマンドは読み取りだけです。`mcp` では、消去は事前に許可しておく必要があります。
-- `caruspex_cli mcp` は [AI プログラム](AI-programs.md)向けです。ターミナルでは待つだけです。
+- `clear` と `j1939 --clear` は、**確認せずに** 故障メモリーを消去します。コマンドの入力自体を意思表示とみなすためです。先に[消去で何が起こるか](Faults-and-what-to-do.md#clearing-faults)を読んでください。ほかのコマンドは読み取りだけです。`mcp` では、消去は事前に許可しておく必要があります。
+- `caruspex_cli mcp` は [AI プログラム](AI-programs.md)向けです。ターミナルで実行しても、待機するだけです。
 - `status` と `misfires` が読み取れなかった場合、`ecus --json` はそれらに `null` と理由を返します。
 - `-v` は VIN、シリアル番号、アドレスを隠すので、出力された行はそのまま投稿できます。`--include-vin` を付けるとすべて表示します。
 - `log` は既存のファイルを上書きしません。
@@ -95,6 +95,6 @@ caruspex_cli j1939 --port COM5
 | `--port <port\|auto>`, `--tcp <host:port>`, `--bluetooth <address\|auto>`, `--enet <address\|auto>`, `--can <spec>` | 起動時に接続 |
 | `--replay <file.jsonl>` | 記録を再生 |
 | `--report <file>` | 接続後にレポートを書いて終了 |
-| `--page <name>` | このページを開く（例：`faults` や `live`） |
-| `--mode <beginner\|pro>`, `--language <code>`, `--theme <dark\|light>` | 今回の実行だけ有効 |
+| `--page <name>` | このページを開く (例: `faults` や `live`) |
+| `--mode <beginner\|pro>`, `--language <code>`, `--theme <dark\|light>` | 今回の起動だけ有効 |
 | `--shot <file.png>`, `--size <WxH>` | ウィンドウの画像を保存して終了 |

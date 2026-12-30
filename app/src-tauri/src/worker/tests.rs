@@ -7,6 +7,7 @@ use caruspex_record::built_in_packs;
 
 use super::watch::LOOK_EVERY;
 use super::*;
+use crate::texts::{args, w};
 
 #[derive(Default)]
 pub(crate) struct Collect(pub Mutex<Vec<(String, Value)>>);
@@ -462,6 +463,82 @@ fn after_clearing_the_car_tells_what_it_has_tested() {
     assert_eq!(tests[0]["code"], "P0420");
     assert_eq!(tests[0]["complete"], false);
     assert!(row["distanceKm"].as_f64().unwrap() < 5.0, "{row}");
+}
+
+/// The demo car, only its answer about the self tests gets lost.
+struct NoStatus(DemoTransport, bool);
+
+impl Transport for NoStatus {
+    fn write(&mut self, data: &[u8]) -> bool {
+        self.1 = data.starts_with(b"0101");
+        self.1 || self.0.write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        if std::mem::take(&mut self.1) {
+            return b"NO DATA\r\r>".to_vec();
+        }
+        self.0.read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.0.flush_input();
+    }
+    fn name(&self) -> String {
+        "no status".into()
+    }
+}
+
+/// A code with a self test of its own would pass for one that is watched all
+/// the time, and the garage would note the repair as confirmed.
+#[test]
+fn without_the_self_tests_nothing_is_said_about_a_repair() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    let demo = DemoTransport::new(DemoOptions {
+        latency_scale: 0.0,
+        ..DemoOptions::default()
+    });
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(NoStatus(demo, false)),
+        protocol_order: "6".into(),
+    });
+    sink.take();
+    worker.handle(Job::CheckRepairs(vec!["P0420".into()]));
+    let events = sink.take();
+    let checks = Collect::named(&events, "repair_check");
+    assert!(checks.is_empty(), "{checks:?}");
+    let busy = Collect::named(&events, "busy");
+    assert_eq!(busy.last().unwrap()["active"], false);
+}
+
+/// What the garage keeps to see later what is not as usual.
+#[test]
+fn a_health_check_tells_the_values_of_the_warm_idling_engine() {
+    let clock = caruspex_demo::DemoClock::new(1355.0);
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(DemoTransport::new(DemoOptions {
+            engine_start_seconds: 0.0,
+            ..DemoOptions::with_clock(&clock)
+        })),
+        protocol_order: "6".into(),
+    });
+    let mut usual = || {
+        sink.take();
+        worker.handle(Job::HealthCheck(2));
+        let row = &Collect::named(&sink.take(), "health_result")[0]["row"];
+        row["usual"].as_array().unwrap().clone()
+    };
+    let warm = usual();
+    let of = |pid: i32| warm.iter().find(|r| r["pid"] == pid).unwrap();
+    assert!((600.0..1000.0).contains(&of(0x0C)["value"].as_f64().unwrap()));
+    assert!((13.0..15.0).contains(&of(0x42)["value"].as_f64().unwrap()));
+    assert_eq!(of(0x42)["unit"], "V");
+    assert!(!of(0x07)["name"].as_str().unwrap().is_empty());
+    // On the road at 50 km/h.
+    clock.set(1355.0 - 85.0);
+    assert!(usual().is_empty());
 }
 
 #[test]
@@ -2284,6 +2361,32 @@ fn the_bmw_page_needs_a_serial_cable() {
     assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
 }
 
+/// The cable went to another car of the same make after the scan: the same
+/// address and protocol, but another unit answers there.
+#[test]
+fn a_bmw_unit_of_another_car_is_not_cleared() {
+    let (mut worker, sink) = bare_worker();
+    let scan = Job::ScanBmw {
+        device: "sim:e46".into(),
+        clear: false,
+    };
+    worker.handle(scan);
+    for (_, address, identification) in &mut worker.bmw_found.1 {
+        if *address == 0xA4 {
+            identification.push('X');
+        }
+    }
+    sink.take();
+    worker.handle(Job::ClearBmwUnit {
+        device: "sim:e46".into(),
+        address: 0xA4,
+        protocol: "ds2".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
+    assert_eq!(worker.bmw_sims[0].1.clear_count(0xA4), 0);
+}
+
 #[test]
 fn a_bmw_unit_is_only_cleared_when_the_last_scan_found_it() {
     let (mut worker, sink) = bare_worker();
@@ -2719,6 +2822,97 @@ fn a_link_lost_in_a_check_gives_no_result() {
     assert!(handle.shutdown(Duration::from_secs(5)));
 }
 
+/// Mutes the adapter in the middle of a job: at the first event the check
+/// picks. Nothing on the way says that the adapter is gone.
+struct MuteAt {
+    events: Collect,
+    mute: Arc<AtomicBool>,
+    at: fn(&str, &Value) -> bool,
+}
+
+impl Sink for MuteAt {
+    fn emit(&self, event: &str, payload: Value) {
+        if (self.at)(event, &payload) {
+            self.mute.store(true, Ordering::SeqCst);
+        }
+        self.events.emit(event, payload);
+    }
+}
+
+fn muted_during(
+    job: Job,
+    vehicle: caruspex_demo::DemoVehicle,
+    at: fn(&str, &Value) -> bool,
+) -> Vec<(String, Value)> {
+    let mute = Arc::new(AtomicBool::new(false));
+    let sink = Arc::new(MuteAt {
+        events: Collect::default(),
+        mute: mute.clone(),
+        at,
+    });
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings {
+        timeout_percent: 10,
+        ..AppSettings::default()
+    });
+    worker.used_car_live_seconds = 1;
+    if vehicle == caruspex_demo::DemoVehicle::Truck {
+        worker.handle(Job::SetTruck(Some(0)));
+    }
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Muted {
+            inner: DemoTransport::new(DemoOptions {
+                latency_scale: 0.0,
+                vehicle,
+                ..DemoOptions::default()
+            }),
+            mute,
+        }),
+        protocol_order: "6".into(),
+    });
+    worker.truck_session.set_waits(300, 700);
+    sink.events.take();
+    worker.handle(job);
+    let events = sink.events.take();
+    assert_eq!(Collect::named(&events, "closed").len(), 1, "{events:?}");
+    let busy = Collect::named(&events, "busy");
+    assert_eq!(busy.last().unwrap()["active"], false);
+    events
+}
+
+/// The garage keeps every scan that was not cancelled, and compares the next
+/// one with it.
+#[test]
+fn a_scan_whose_adapter_fell_silent_is_no_whole_one() {
+    let events = muted_during(
+        Job::ScanUds("".into()),
+        caruspex_demo::DemoVehicle::Car,
+        |event, payload| event == "uds_scan_progress" && payload["index"] == 3,
+    );
+    assert!(!Collect::named(&events, "uds_ecu_result").is_empty());
+    let finished = &Collect::named(&events, "uds_scan_finished")[0];
+    assert_eq!(finished["cancelled"], true, "{finished}");
+    // The other addresses are not waited for one by one.
+    assert_eq!(Collect::named(&events, "uds_scan_progress").len(), 4);
+}
+
+#[test]
+fn a_check_whose_adapter_fell_silent_gives_no_result() {
+    use caruspex_demo::DemoVehicle::{Car, Truck};
+    for vehicle in [Car, Truck] {
+        let events = muted_during(Job::UsedCarCheck(String::new()), vehicle, |event, p| {
+            event == "used_car_progress" && p["percent"].as_i64() >= Some(42)
+        });
+        let results = Collect::named(&events, "used_car_result");
+        assert!(results.is_empty(), "{results:?}");
+        let events = muted_during(Job::HealthCheck(1), vehicle, |event, p| {
+            event == "health_progress" && p["percent"].as_i64() >= Some(15)
+        });
+        let results = Collect::named(&events, "health_result");
+        assert!(results.is_empty(), "{results:?}");
+    }
+}
+
 #[test]
 fn a_recording_that_ends_with_the_link_is_kept() {
     let (cable, gone) = pulled_demo();
@@ -3005,6 +3199,11 @@ struct ScanCar {
     locked: Option<u8>,
     /// The cable comes off after so many wake-ups.
     cable_off: Option<usize>,
+    /// Somebody presses stop during the n-th reading or clearing of a
+    /// fault memory.
+    stop_at: Option<(usize, Arc<AtomicBool>)>,
+    memory_requests: usize,
+    clears: usize,
     /// What each reading of the fault memory brings; nothing stored after.
     faults: std::collections::VecDeque<Result<Vec<caruspex_protocols::Kwp1281Fault>, String>>,
 }
@@ -3020,7 +3219,19 @@ impl ScanCar {
             broken: None,
             locked: None,
             cable_off: None,
+            stop_at: None,
+            memory_requests: 0,
+            clears: 0,
             faults: Default::default(),
+        }
+    }
+
+    fn count_memory_request(&mut self) {
+        self.memory_requests += 1;
+        if let Some((at, cancel)) = &self.stop_at
+            && *at == self.memory_requests
+        {
+            cancel.store(true, Ordering::SeqCst);
         }
     }
 }
@@ -3060,9 +3271,12 @@ impl caruspex_protocols::VagDiagnosis for ScanCar {
         if self.locked.is_some() && self.locked == self.tries.last().copied() {
             return Err("no fault memory".into());
         }
+        self.count_memory_request();
         self.faults.pop_front().unwrap_or(Ok(Vec::new()))
     }
     fn clear_faults(&mut self) -> Result<(), String> {
+        self.count_memory_request();
+        self.clears += 1;
         Ok(())
     }
     fn read_group(&mut self, _: u8) -> Result<Vec<caruspex_protocols::MeasuringValue>, String> {
@@ -4217,6 +4431,32 @@ fn the_kkl_scan_shows_what_is_left_after_clearing() {
     assert_eq!(row(vec![Ok(vec![532]), Ok(vec![])], 1), (vec![], true));
 }
 
+/// Stop is pressed while a unit is being cleared: no further clear goes out,
+/// and the row does not claim that clearing had no effect.
+#[test]
+fn a_stopped_kkl_scan_clears_no_more() {
+    // Stopped while the memory is read, and during the first clear.
+    for (stop_at, clears) in [(1, 0), (2, 1)] {
+        let (mut worker, sink) = bare_worker();
+        let mut car = ScanCar::new(&[0x15], &[], false);
+        let stored = caruspex_protocols::Kwp1281Fault {
+            code: 532,
+            ..Default::default()
+        };
+        car.faults = vec![Ok(vec![stored]); 6].into();
+        car.stop_at = Some((stop_at, worker.cancel.clone()));
+        worker.scan_vag_units(&mut car, 5);
+        assert_eq!(car.clears, clears);
+        let rows = Collect::named(&sink.take(), "scan_ecu_result");
+        let row = &rows.iter().find(|r| r["row"]["present"] == true).unwrap()["row"];
+        assert_eq!(row["faults"].as_array().unwrap().len(), 1);
+        assert_eq!(
+            row["note"],
+            args(&w("%1 Einträge", "%1 entries"), &[&1]).as_str()
+        );
+    }
+}
+
 #[test]
 fn calibration_polls_without_a_page_and_keeps_live_state_false() {
     use crate::calibration::store::{
@@ -4696,6 +4936,26 @@ fn background_service_stays_while_any_reason_is_active() {
     assert!(!worker.background_service_wanted());
 
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// A timed run reads the speed and nothing else. One that a check or a lost
+/// link ended must not keep the values of the background out for good.
+#[test]
+fn background_values_are_read_again_after_an_interrupted_timed_run() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::SetTripRunning(true));
+    let all = worker.poll_pids.clone();
+    assert!(all.contains(&0x0C) && all.contains(&0x0D), "{all:?}");
+
+    worker.handle(Job::StartTiming(vec![0x0D]));
+    assert_eq!(worker.poll_pids, [0x0D]);
+    worker.handle(Job::HealthCheck(0));
+    assert!(worker.poll_timer.active);
+    assert_eq!(worker.poll_pids, all, "after a check");
+
+    worker.handle(Job::StartTiming(vec![0x0D]));
+    worker.lose_link("out of range");
+    assert!(!worker.live_timing, "after a lost link");
 }
 
 #[test]

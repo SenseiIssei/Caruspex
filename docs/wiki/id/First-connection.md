@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # Koneksi pertama
 
 Kamu memerlukan mobil, sebuah [adaptor](Choosing-an-adapter.md), dan sekitar lima menit. Tidak ada mobil? Pakai
@@ -7,7 +7,8 @@ Kamu memerlukan mobil, sebuah [adaptor](Choosing-an-adapter.md), dan sekitar lim
 ## Langkah demi langkah
 
 1. **Temukan soketnya.** Letaknya dalam jangkauan pengemudi, biasanya di bawah dasbor dekat kolom setir. Asisten
-   penyiapan menampilkan gambar; untuk {{sockets}} generasi model ia tahu letak persisnya.
+   penyiapan menampilkan gambar; untuk {{sockets}} generasi model ia tahu letak persisnya. Gambarnya selalu menampilkan mobil dengan setir di
+   kiri. Kalau setir mobilmu di kanan, cari di sisi itu.
 2. **Colokkan adaptornya.**
 3. **Nyalakan kontak.** Mesin boleh hidup, tapi tidak harus.
 4. Di Caruspex buka **Hubungkan** dan tekan **Cari adaptor**. Caruspex mendaftar apa yang ditemukannya di USB dan Bluetooth.

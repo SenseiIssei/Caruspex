@@ -28,7 +28,6 @@ Wheel speed rear left,Wheel RL,CAN1D0,"DBC:25|15@0+(0.01,0)",0,250,km/h,,,Raddre
 Wheel speed rear right,Wheel RR,CAN1D0,"DBC:42|15@0+(0.01,0)",0,250,km/h,,,Raddrehzahl hinten rechts,Rad HR
 Engine speed,RPM,CAN17C,"DBC:23|16@0+(1,0)",0,8000,rpm,,,Motordrehzahl,Drehzahl
 Brake pedal pressed,Brake,CAN17C,"DBC:53|1@0+(1,0)",0,1,,,,Bremspedal getreten,Bremse
-Lateral acceleration,Lat acc,CAN094,"DBC:7|10@0+(0.02,-512)",-15,15,m/s²,,,Querbeschleunigung,Quer
 Longitudinal acceleration,Long acc,CAN094,"DBC:24|9@0-(-0.02,0)",-15,15,m/s²,,,Längsbeschleunigung,Längs
 Driver door open,Door,CAN405,"DBC:37|1@0+(1,0)",0,1,,,,Fahrertür offen,Tür
 Driver seat belt open,Belt,CAN305,"DBC:12|1@0+(1,0)",0,1,,,,Fahrergurt offen,Gurt

@@ -37,7 +37,7 @@ VOLVO,instruments,720,728,11,Kombiinstrument,Instrument cluster,OBDb 2015
 VOLVO,body,726,72E,11,Zentralelektronik,Central electronics,CEM; OBDb 2015
 VOLVO,climate,733,73B,11,Klimaanlage,Climate control,V40 and XC60; OBDb; plus 8 by the scheme
 VOLVO,climate,1DD01A11,1F422E80,29,Klimaanlage,Climate control,newer platforms; OBDb 2016 to 2026
-VOLVO,climate,1DD01602,1EC04E80,29,Klimakompressor,A/C compressor,Polestar 2; OBDb 2022 to 2024
+VOLVO,climate,1DD01602,1EC04E80,29,Klimakompressor,A/C compressor,Polestar 2 2021 to 2024; S60 2022; XC60 2022 to 2026; OBDb
 VOLVO,climate,7E3,7EB,11,Standheizung,Parking heater,XC60; OBDb; plus 8 by the scheme
 VOLVO,parking,736,73E,11,Einparkhilfe,Parking aid,OBDb 2015
 VOLVO,doors,740,748,11,Fahrertür,Driver door,V40 and XC60; OBDb; plus 8 by the scheme

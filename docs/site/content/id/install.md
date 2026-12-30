@@ -2,6 +2,8 @@
 
 Setiap rilis ada di [halaman rilis di GitHub](https://github.com/SenseiIssei/Caruspex/releases/latest). Paketnya belum ditandatangani, jadi Windows dan macOS akan bertanya sekali sebelum pertama kali dijalankan.
 
+GitHub tidak selalu bisa diakses dari Tiongkok daratan. Kalau unduhan terputus, coba lagi nanti atau lewat jaringan lain. Tidak ada salinan resmi di tempat lain.
+
 ## Windows 10 dan 11
 
 | File | Isinya |

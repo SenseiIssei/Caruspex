@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # Eerste verbinding
 
 Je hebt de auto, een [adapter](Choosing-an-adapter.md) en ongeveer vijf minuten nodig. Geen auto bij de hand? Neem de
@@ -7,7 +7,8 @@ Je hebt de auto, een [adapter](Choosing-an-adapter.md) en ongeveer vijf minuten 
 ## Stap voor stap
 
 1. **Zoek de aansluiting.** Die zit binnen handbereik van de bestuurder, meestal onder het dashboard bij de stuurkolom. De
-   installatie-assistent toont een tekening; van {{sockets}} modelgeneraties kent hij de exacte plek.
+   installatie-assistent toont een tekening; van {{sockets}} modelgeneraties kent hij de exacte plek. De tekening toont altijd een auto met het
+   stuur links. Zit het bij jou rechts, kijk dan aan die kant.
 2. **Steek de adapter erin.**
 3. **Zet het contact aan.** De motor mag draaien, maar dat hoeft niet.
 4. Open in Caruspex **Verbinden** en druk op **Adapters zoeken**. Caruspex zet op een rij wat het via USB en Bluetooth heeft

@@ -23,6 +23,7 @@ import { startOwnValues } from "./state/ownValues";
 import { startTripSetupMigration } from "./state/tripSetup";
 import { startReadAll } from "./state/readAll";
 import { session, settingsStore, startSession } from "./state/session";
+import { rootOptions, startUiErrors } from "./state/uiErrors";
 import "./styles/theme.css";
 import "./styles/base.css";
 import "./styles/shell.css";
@@ -58,7 +59,7 @@ async function boot(): Promise<void> {
 
   const root = document.getElementById("root");
   if (!root) return;
-  createRoot(root).render(
+  createRoot(root, rootOptions).render(
     <StrictMode>
       <App startPage={params.get("page")} />
     </StrictMode>,
@@ -74,4 +75,5 @@ async function boot(): Promise<void> {
   }
 }
 
+startUiErrors();
 void boot();

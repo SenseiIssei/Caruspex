@@ -10,8 +10,9 @@ use caruspex_link::MessageLink;
 
 use crate::kwp1281::{Ecu, KLineLog, Kwp1281Fault, MeasuringValue, ecu_name};
 use crate::kwp2000::{
-    KLineProtocol, answers, check_request, cut_kwp_list, faults_from_reply, identification_text,
-    list_is_whole, negative_response_text, no_basic_setting, service, session, values_from_reply,
+    ANSWER_ROUNDS, KLineProtocol, answers, check_request, cut_kwp_list, faults_from_reply,
+    identification_text, list_is_whole, negative_response_text, no_basic_setting, refusal, service,
+    session, values_from_reply,
 };
 use crate::vag_kline::VagDiagnosis;
 
@@ -83,20 +84,18 @@ impl<L: MessageLink> VagTp20<L> {
         }
         self.link.send_message(payload)?;
         let mut timeout = ANSWER_MS;
-        for _ in 0..10 {
+        for _ in 0..ANSWER_ROUNDS {
             let reply = self.link.receive_message(timeout)?;
             if self.log.is_some() {
                 let text: String = reply.iter().map(|&b| hex2(b) + " ").collect();
                 self.log(&format!("   <- {text}"));
             }
-            // A refusal names the service it refuses: one of another
-            // service is left over from a request that timed out.
-            if reply.len() >= 3 && reply[0] == service::NEGATIVE && reply[1] == payload[0] {
-                if reply[2] == 0x78 {
+            if let Some(code) = refusal(payload, &reply) {
+                if code == 0x78 {
                     timeout = PENDING_MS; // control unit still working
                     continue;
                 }
-                return Err(negative_response_text(reply[2]));
+                return Err(negative_response_text(code));
             }
             // A measuring group names its number, so a late answer of
             // another group is told apart, as on the K-line.

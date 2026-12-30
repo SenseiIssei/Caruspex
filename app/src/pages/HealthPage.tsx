@@ -11,6 +11,7 @@ import { LimitDrift } from "../components/LimitDrift";
 import { ScoreRing } from "../components/ScoreRing";
 import { Term, TermStrip } from "../components/Term";
 import { FindingRow } from "../components/Tiles";
+import { UsualValues } from "../components/UsualValues";
 import { Button, Card, Page, PageHeader, Progress, Select } from "../components/ui";
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
@@ -222,6 +223,7 @@ export default function HealthPage() {
       </Card>
 
       {result && !truck ? <LimitDrift /> : null}
+      {result?.usual ? <UsualValues rows={result.usual} /> : null}
 
       {result || truck ? (
         <div className="health-columns">

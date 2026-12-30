@@ -71,7 +71,7 @@ Not possible, because iOS gives apps no access to them:
   `crate-type = ["staticlib", "rlib"]`, then `npx tauri ios dev` in `app`.
 - The workflow builds the app for the simulator, starts it there and prints
   what memory and CPU time it needs while nothing happens.
-- The questions for Bluetooth and the local network come in 18 languages from
+- The questions for Bluetooth and the local network come in 19 languages from
   `caruspex-app_iOS/*.lproj/InfoPlist.strings`. `PrivacyInfo.xcprivacy` says
   that the app collects nothing.
 
