@@ -443,17 +443,25 @@ pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
-/// What to ask on Ford's medium speed CAN (pins 3 and 11), reachable with an
-/// adapter that switches buses: the Ford list without the OBD addresses 7E0
-/// to 7E7 (engine, gearbox, high voltage units), which sit on the high speed
-/// CAN. Units of the list that are on the high
-/// speed CAN in a given model simply do not answer here.
+/// What to ask of a Ford on pins 3 and 11, reachable with an adapter that
+/// switches buses: the Ford list without the OBD addresses 7E0 to 7E7
+/// (engine, gearbox, high voltage units), which sit on pins 6 and 14. The
+/// first ones are those a Ford most likely has there, on the MS-CAN or on the
+/// second fast CAN of newer ones. Units that are on the other pair in a given
+/// model simply do not answer here.
 pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
-    ecu_definitions("FORD")
-        .into_iter()
-        .filter(|d| !(0x7E0..=0x7E7).contains(&d.request))
-        .collect()
+    let mut out = ecu_definitions("FORD");
+    out.retain(|d| !(0x7E0..=0x7E7).contains(&d.request));
+    out.sort_by_key(|d| {
+        let first = FORD_SECOND_PAIR_FIRST.iter().position(|r| *r == d.request);
+        first.unwrap_or(FORD_SECOND_PAIR_FIRST.len())
+    });
+    out
 }
+
+/// Gateway, body, brakes, airbag, instruments and climate: when none of them
+/// answers, nothing of a Ford is on that pair of the socket.
+pub const FORD_SECOND_PAIR_FIRST: [u32; 6] = [0x716, 0x726, 0x760, 0x737, 0x720, 0x733];
 
 /// What to ask on GM's single wire CAN (pin 1, GMLAN low speed): the body
 /// range of the GM list, request 0x240 to 0x24F with the answer on 0x640 to
@@ -630,8 +638,8 @@ mod tests {
             let unit = list.iter().find(|d| d.request == request).unwrap();
             (unit.kind, unit.name.as_str())
         };
+        assert_eq!(name(0x716), (EcuKind::Gateway, "Gateway"));
         // Known from one model only, so the name says which.
-        assert_eq!(name(0x716), (EcuKind::Gateway, "Gateway (Mustang Mach-E)"));
         assert_eq!(name(0x7C4), (EcuKind::Other, "SODL (Mustang Mach-E)"));
         assert_eq!(name(0x701), (EcuKind::Other, "Control unit 0x701"));
         // At VAG the answer comes on another id than the sweep listens to:
@@ -1101,7 +1109,14 @@ mod tests {
             "AdBlue control (SCR, Sprinter W907)"
         );
         assert_eq!(scanned("MAZDA", 0x733).1, "Climate control");
-        assert_eq!(scanned("FORD", 0x716), (0, String::new()));
+        // Two models have the airbag there, one the climate control.
+        assert_eq!(scanned("FORD", 0x716).1, "Gateway");
+        assert_eq!(scanned("FORD", 0x737).1, "Airbag (RCM)");
+        assert_eq!(scanned("FORD", 0x733).1, "Climate control (Mustang Mach-E)");
+        // Only an old Escape and the Mach-E are asked for these.
+        for request in [0x745, 0x6F0, 0x6F2, 0x6F3] {
+            assert_eq!(scanned("FORD", request), (0, String::new()));
+        }
         // Read on one car only: named, but the scan of the brand does not ask them.
         for (family, request, response, name) in [
             (
@@ -1292,6 +1307,12 @@ mod tests {
                 .any(|d| d.request == 0x726 && d.response == 0x72E)
         );
         assert!(ford.iter().all(|d| !(0x7E0..=0x7E7).contains(&d.request)));
+        let first: Vec<u32> = ford.iter().take(6).map(|d| d.request).collect();
+        assert_eq!(first, FORD_SECOND_PAIR_FIRST);
+        // What sits there in a Fusion Energi of 2018 (data/ecus/ford.csv).
+        for request in [0x716, 0x730, 0x737, 0x760] {
+            assert!(ford.iter().any(|d| d.request == request), "{request:X}");
+        }
 
         let gm = gm_single_wire_ecus();
         assert_eq!(gm.len(), 16);

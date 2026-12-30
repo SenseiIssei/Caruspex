@@ -1228,6 +1228,8 @@ export interface VehicleGenerationInfo {
   powertrains: number;
   powertrainText: string;
   displayName: string;
+  // The other name a search asked for ("Tourneo"), "" or left out for none.
+  askedName?: string;
   yearsText: string;
   protocolOrder: string;
   // Up to this year the car must never be asked over CAN, 0 = no limit.

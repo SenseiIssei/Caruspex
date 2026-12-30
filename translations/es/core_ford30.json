@@ -1,0 +1,7 @@
+{
+ "c-ford30-1": "BECMB / EPM",
+ "c-ford30-2": "DACMC",
+ "c-ford30-3": "RFR",
+ "c-ford30-4": "Segundo bus CAN (pines 3 y 11)",
+ "c-ford30-5": "El adaptador no puede ajustar la velocidad de este bus CAN."
+}

@@ -409,6 +409,8 @@ macOS, Android). This is a technical review against the licence texts and source
     profiles CC BY 4.0, credit "The canair contributors", named in `data/ecus/hyundai.csv`), dtc-utils and
     kona-ev-dbc (MIT), Rosenberger and others, World Electr. Veh. J. 2025, 16, 296 (CC BY 4.0, named in
     `data/ecus/porsche.csv`), and two unit addresses GM names in its public OBD documents, taken as facts only.
+    Added 2026-12-30 for Ford: nepeat (github.com/nepeat/nepeat, MIT, commit in `data/ecus/ford.csv`): addresses and
+    names of the units of one Fusion Energi, and the fact that the second pair of the socket is a network of its own.
 18. **Recalls per model generation (2026-12-23).** `data/recalls` rests on two official sources. RDW, the Dutch vehicle
     authority: five data sets, all named as CC0 1.0 on data.overheid.nl. NHTSA: the flat files of all recalls; the
     same data is published as "Recalls Data" on data.transportation.gov with the licence "Public Domain U.S.

@@ -579,11 +579,13 @@ export interface Events {
   uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };
   uds_left_out_result: { request: number; name: string; present: boolean };
   // request and kind of the unit being asked right now.
-  uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
+  uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind; bus?: string };
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean };
+  // otherBus: what this adapter does not reach at this car (a Ford has units on
+  // pins 3 and 11), "" when there is nothing to say.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean; otherBus?: string };
   // Before uds_scan_finished, when the car itself told no VIN: the one its
   // control units tell and the unit it comes from. Two different ones are a
   // conflict, then vin is empty.

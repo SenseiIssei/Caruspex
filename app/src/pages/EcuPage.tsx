@@ -132,10 +132,11 @@ export default function EcuPage() {
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
       if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 128 Adressen (langsamer, findet alles)") });
-      // The body buses of Ford and GM, only with an OBDLink that has the
-      // transceiver and only for a car of that brand.
+      // The other buses of Ford and GM alone, only with an OBDLink that has the
+      // transceiver and only for a car of that brand. The scan of a Ford goes
+      // on there by itself.
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("ms")) {
-        out.push({ value: "FORD@MS", label: tr("Ford: Karosseriegeräte am MS-CAN (über OBDLink)") });
+        out.push({ value: "FORD@MS", label: tr("Ford: nur der zweite CAN-Bus, Pins 3 und 11 (über OBDLink)") });
       }
       if (f.key === "GM" && brandFamily === "GM" && stnBuses.includes("sw")) {
         out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (über OBDLink)") });
@@ -220,7 +221,7 @@ export default function EcuPage() {
     setSelected((current) => (current === null ? unitKey(row) : current));
   });
 
-  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason }) => {
+  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason, otherBus: rest }) => {
     setRunning(false);
     setProgress(null);
     if (note) {
@@ -251,7 +252,7 @@ export default function EcuPage() {
       addScan(carId, units);
     }
     found.current.clear();
-    setStatus(text);
+    setStatus(rest ? `${text} ${rest}` : text);
     toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
   });
 

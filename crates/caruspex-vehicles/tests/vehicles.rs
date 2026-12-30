@@ -591,6 +591,29 @@ fn the_search_is_tolerant() {
     assert_eq!(first("golf 4"), "Volkswagen Golf IV (1997 bis 2006)");
 }
 
+// The list shows the catalog's name, so it also says which other name was meant.
+#[test]
+fn a_hit_says_which_other_name_the_search_asked_for() {
+    use caruspex_vehicles::catalog::asked_name;
+    let _g = lock();
+    for (query, want) in [
+        ("tourneo", "Tourneo"),
+        ("Ford Tourneo Custom", "Tourneo Custom"),
+        ("tourneo connect 2015", "Tourneo Connect"),
+        ("police interceptor sedan", "Police Interceptor Sedan"),
+        ("Police Interceptor 2005", "Police Interceptor"),
+        // Found under the name the list shows.
+        ("ford transit custom", ""),
+        ("golf 4", ""),
+    ] {
+        let hit = search(query, 1)[0];
+        assert_eq!(asked_name(hit, query), want, "{query}: {}", hit.model);
+    }
+    for hit in search("tourneo", 20) {
+        eprintln!("{} | {}", display_name(hit), asked_name(hit, "tourneo"));
+    }
+}
+
 // Common cars under the names their owners and the registers use
 // (data/popularity.csv counts them, tools/coverage.py --selftest checks the counting).
 #[test]
@@ -606,6 +629,15 @@ fn common_cars_are_found_under_their_usual_names() {
             "Ford Transit Custom I (2012 to 2023)",
         ),
         ("ford tourneo 2008", "Ford Transit Mk7 (2006 to 2014)"),
+        ("ford tourneo 1997", "Ford Transit Mk3 (1986 to 2000)"),
+        (
+            "police interceptor sedan",
+            "Ford Taurus VI (2010 to 2019)",
+        ),
+        (
+            "police interceptor utility 2022",
+            "Ford Explorer VI (since 2020)",
+        ),
         ("hyundai i800", "Hyundai H-1 TQ (2007 to 2021)"),
         ("isuzu grafter", "Isuzu Grafter N35 (since 2009)"),
         ("fuso canter 2020", "Mitsubishi Canter III (since 2012)"),

@@ -5,8 +5,8 @@ use std::sync::atomic::Ordering;
 use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
-    generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
+    EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
+    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
     name_swept_units, units_of_model, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
@@ -27,20 +27,20 @@ use crate::texts::{args, w};
 use caruspex_analysis::used_car::UnitFault;
 
 /// What a control unit is told apart by.
-fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
+pub(super) fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
     (def.request, def.response, def.extended29)
 }
 
 /// The VIN a unit tells and its name. Only one of a known maker: an unwritten
 /// unit fills the field with zeros or other characters a VIN may have.
-fn unit_vin(ecu: &UdsEcu) -> Option<(String, String)> {
+pub(super) fn unit_vin(ecu: &UdsEcu) -> Option<(String, String)> {
     let info = decode_vin(&ecu.info.vin, 0);
     let wrong_digit = info.check_digit_applies && !info.check_digit_ok;
     (info.valid && !info.frame && !info.manufacturer.is_empty() && !wrong_digit)
         .then(|| (info.vin, ecu.definition.name.clone()))
 }
 
-fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
+pub(super) fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
     UdsEcuRow {
         way: Way::Uds.key(),
         request: ecu.definition.request,
@@ -126,7 +126,7 @@ impl Worker {
     /// The car itself told no VIN: the one its control units agree on, with
     /// the unit it comes from (issue 427). It never becomes `car_vin`, for a
     /// unit can come from another car and prove nothing about this one.
-    fn take_unit_vin(&mut self, told: &[(String, String)]) {
+    pub(super) fn take_unit_vin(&mut self, told: &[(String, String)]) {
         let Some((vin, unit)) = told.first() else {
             return;
         };
@@ -304,8 +304,8 @@ impl Worker {
             );
             return;
         }
-        // "FORD@MS" and "GM@SW": the body units on the medium speed or the
-        // single wire CAN, through an OBDLink that switches buses.
+        // "FORD@MS" and "GM@SW": the units on the second pair of the socket or
+        // on the single wire CAN, through an OBDLink that switches buses.
         let bus = match family {
             "FORD@MS" => StnBus::MediumSpeed,
             "GM@SW" => StnBus::SingleWire,
@@ -322,8 +322,13 @@ impl Worker {
             self.busy(false);
             return;
         }
+        if bus == StnBus::MediumSpeed {
+            self.scan_only_second_pair();
+            return;
+        }
         self.uds_bus = bus;
         self.found_units.clear();
+        self.other_bus_units.clear();
         // The other bus of an OBDLink adds to what the first one gave.
         if bus == StnBus::HighSpeed {
             self.unit_faults = None;
@@ -334,8 +339,6 @@ impl Worker {
             generic_ecu_sweep()
         } else if family == "BMW*" {
             bmw_address_sweep()
-        } else if bus == StnBus::MediumSpeed {
-            ford_ms_can_ecus()
         } else if bus == StnBus::SingleWire {
             gm_single_wire_ecus()
         } else {
@@ -524,6 +527,9 @@ impl Worker {
             };
             present += 1;
             self.found_units.push(unit_ids(&ecu.definition));
+            if bus != StnBus::HighSpeed {
+                self.other_bus_units.push(unit_ids(&ecu.definition));
+            }
             told.extend(unit_vin(ecu));
             // Old entries alone (a BMW keeps hundreds) are no fault.
             if ecu
@@ -540,6 +546,28 @@ impl Worker {
             present += more;
             with_faults += faulty;
         }
+        // A Ford has units on the second pair of the socket that do not hear
+        // what is asked on the first.
+        let ford = bus == StnBus::HighSpeed && self.scans_a_ford(family);
+        let mut other_bus = if ford && !self.reaches_second_pair() {
+            w(
+                "Nur der erste CAN-Bus der Buchse wurde gefragt. Bei vielen Ford hängen Airbag, Bremsen, Klimaanlage oder Türen am zweiten (Pins 3 und 11). Dieser Adapter kommt dort nicht hin, ein OBDLink EX oder MX+ schon.",
+                "Only the first CAN bus of the socket was asked. On many Fords the airbag, brakes, climate control or doors are on the second one (pins 3 and 11). This adapter does not get there, an OBDLink EX or MX+ does.",
+            )
+        } else {
+            String::new()
+        };
+        if ford && other_bus.is_empty() && !self.cancelled() && !self.elm.link_lost() {
+            let list = self.second_pair_list(family.is_empty());
+            match self.scan_second_pair(&list, turn) {
+                Ok(found) => {
+                    present += found.present;
+                    with_faults += found.with_faults;
+                    told.extend(found.told);
+                }
+                Err(error) => other_bus = error,
+            }
+        }
         // A scan that lost its adapter on the way is no whole one: the garage
         // would keep it, and the next comparison miss the other units.
         let over = self.link_over();
@@ -550,7 +578,7 @@ impl Worker {
         }
         // Nothing found and the adapter to blame: "no unit answered" would
         // put it on the car (issue 137).
-        if present == 0 {
+        if present == 0 && !refusal.is_empty() {
             finished(self, 0, 0, cancelled, refusal);
         } else {
             // The count alone would read as if every unit had been asked.
@@ -563,6 +591,7 @@ impl Worker {
                     "note": "",
                     "notAsked": not_asked,
                     "reason": refusal,
+                    "otherBus": other_bus,
                 }),
             );
         }
@@ -621,7 +650,7 @@ impl Worker {
 
     /// After work on the MS-CAN or SW-CAN of an OBDLink: back to the bus of
     /// the OBD services, so live values and fault codes work again.
-    fn back_to_high_speed(&mut self) {
+    pub(super) fn back_to_high_speed(&mut self) {
         if self.elm.stn_bus() == StnBus::HighSpeed {
             return;
         }
@@ -658,9 +687,14 @@ impl Worker {
         self.busy(true);
         let mut def = ecu_from_ids(request, response, extended29, name);
         ecu_addresses::mark_saab_fault_lists(std::slice::from_mut(&mut def), &self.car_vin);
-        // A unit found on the MS-CAN or SW-CAN is cleared there.
-        if self.uds_bus != StnBus::HighSpeed
-            && let Err(error) = self.elm.switch_stn_bus(self.uds_bus)
+        // A unit found on another bus of the socket is cleared there.
+        let bus = if self.other_bus_units.contains(&(request, response, extended29)) {
+            self.uds_bus
+        } else {
+            StnBus::HighSpeed
+        };
+        if bus != StnBus::HighSpeed
+            && let Err(error) = self.elm.switch_stn_bus(bus)
         {
             self.emit(
                 "uds_clear_result",
@@ -705,7 +739,7 @@ impl Worker {
             Some(&never),
         );
         if let Some(ecu) = again.first().filter(|e| e.present) {
-            let mut row = uds_row(ecu, self.uds_bus);
+            let mut row = uds_row(ecu, bus);
             row.name = name.to_string();
             self.unit_found(&row);
         }

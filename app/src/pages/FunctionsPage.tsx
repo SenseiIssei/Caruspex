@@ -236,10 +236,11 @@ export default function FunctionsPage() {
     setProgress({ value: 0, total, name: "" });
   });
   useBackendEvent("uds_scan_progress", ({ name, index, total }) => setProgress({ value: index, total, name }));
-  useBackendEvent("uds_scan_finished", ({ present, cancelled, note: why }) => {
+  useBackendEvent("uds_scan_finished", ({ present, cancelled, note: why, otherBus }) => {
     setProgress(null);
     if (why) setNote(why);
     else if (present === 0 && !cancelled) setNote(te("Kein Steuergerät hat geantwortet. Manche Autos lassen über die Buchse nur das Motorsteuergerät antworten, dann hilft nur die Werkstatt."));
+    else if (otherBus) setNote(otherBus);
   });
   useEffect(() => {
     if (!connected) setProgress(null);
