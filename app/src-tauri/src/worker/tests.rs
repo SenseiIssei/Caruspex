@@ -5285,6 +5285,9 @@ fn clearing_all_units_over_the_kkl_connection_reads_the_engine_again() {
     assert!(Collect::named(&events, "memory_cleared").is_empty());
     assert_eq!(Collect::named(&events, "uds_scan_finished").len(), 1);
     assert!(Collect::named(&events, "scan_finished").is_empty());
+    // The used car check counts them, like those an adapter finds.
+    let units = worker.unit_faults.as_ref().expect("a search ran");
+    assert!(units.values().any(|faults| !faults.is_empty()));
 
     // This one clears.
     for (address, engine) in [(0x01, 1), (0x15, 0)] {

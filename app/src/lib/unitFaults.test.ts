@@ -47,6 +47,9 @@ describe("the units of an older VW or Audi", () => {
     expect(isOlderVag(immobilizer)).toBe(true);
     expect(unitName(immobilizer)).toBe("Immobilizer");
     expect(scanBus(immobilizer)).toBe("hs");
+    // Over a KKL cable the same unit, but a search of its own.
+    expect(unitName({ ...immobilizer, bus: "kkl" })).toBe("Immobilizer");
+    expect(scanBus({ ...immobilizer, bus: "kkl" })).toBe("kkl");
     expect(isOlderVag(unit(0x737, "AIRBAG 8CH", []))).toBe(false);
   });
 });
