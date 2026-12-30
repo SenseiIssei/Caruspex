@@ -32,7 +32,7 @@ pub(crate) use custom::{
 pub(crate) use did::{parse_dids, uds_did};
 pub(crate) use health::health;
 pub(crate) use health::{HealthRun, fault_level, run_health};
-pub(crate) use kkl::{kkl, kkl_check, tp20};
+pub(crate) use kkl::{kkl, kkl_check, kline, tp20};
 pub(crate) use lifetime::lifetime;
 pub(crate) use live::{clear, live};
 pub(crate) use log::{LogPids, log, parse_log_pids};

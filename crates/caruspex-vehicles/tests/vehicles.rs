@@ -71,6 +71,23 @@ fn a_wrong_check_digit_is_reported() {
 }
 
 #[test]
+fn a_european_number_is_not_taken_for_a_north_american_one() {
+    // One European number in eleven has a matching digit at position 9 by
+    // chance. "ZZZ" says that the place is only filled up.
+    let _g = lock();
+    let v = decode_vin("WAUZZZ8E17A123456", 2026);
+    let digit = vin_check_digit("WAUZZZ8E07A123456");
+    let v2 = decode_vin(&format!("WAUZZZ8E{digit}7A123456"), 2026);
+    assert!(v2.check_digit_ok);
+    for note in v.notes.iter().chain(&v2.notes) {
+        assert!(
+            !note.contains("North America") && !note.contains("Nordamerika"),
+            "{note}"
+        );
+    }
+}
+
+#[test]
 fn input_is_normalised_and_checked() {
     let _g = lock();
     let spaced = decode_vin(" wvw zzz-1jz2w123456 ", 2026);

@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "Linka K starších VW, Audi, Seat a Škoda potřebuje OBDLink nebo kabel KKL.",
+ "c-vagunits-2": "Další řídicí jednotky",
+ "c-vagunits-3": "ABS, airbag a ostatní řídicí jednotky mají vlastní paměť závad. Nejdřív prohledejte všechny řídicí jednotky, pak zde zkontrolujte znovu.",
+ "c-vagunits-4": "Ani v ostatních řídicích jednotkách žádná závada",
+ "c-vagunits-5": "Hledání ve všech řídicích jednotkách nenašlo žádnou uloženou závadu.",
+ "c-vagunits-6": "Závady v jednotlivých řídicích jednotkách: %1",
+ "c-vagunits-7": "%1. Kontrolka motoru tyto závady často neukazuje. Některé jsou staré, třeba od slabé baterie. Po smazání a zkušební jízdě se ukáže, které se vrátí.",
+ "c-vagunits-8": "Odkdy jsou v řídicích jednotkách závady a zkoumal je už někdo?"
+}

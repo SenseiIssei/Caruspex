@@ -1344,6 +1344,27 @@ impl Elm327 {
         }
     }
 
+    /// Hands out the transport, for raw frames in the middle of a session.
+    /// Nothing can be asked until [`Self::take_up_again`] gets it back.
+    pub fn lend_transport(&mut self) -> Option<Box<dyn Transport>> {
+        self.transport.take()
+    }
+
+    /// Goes on after [`Self::lend_transport`]: resets the adapter and goes
+    /// back to the protocol of this session. What was learned about the car
+    /// stays.
+    pub fn take_up_again(&mut self, transport: Box<dyn Transport>) -> Result<(), String> {
+        let protocol = self.protocol_id.to_string();
+        let (groups, tried, headers) = (self.groups, self.tried_pids.clone(), self.headers);
+        self.connect(transport, &protocol)?;
+        self.groups = groups;
+        self.tried_pids = tried;
+        if headers {
+            self.set_headers(true);
+        }
+        Ok(())
+    }
+
     /// The adaptive timing actually in effect after connect: 1 (ATAT1) or 2
     /// (ATAT2). 0 before connect, or if the adapter refused both.
     pub fn adaptive_timing_level(&self) -> u8 {

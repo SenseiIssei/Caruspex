@@ -23,6 +23,8 @@ use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
 
+const PID_VOLTAGE: i32 = 0x42;
+
 pub(super) fn analysis_fault(f: &Fault) -> ai::Fault {
     ai::Fault {
         code: f.code.clone(),
@@ -222,6 +224,10 @@ impl Worker {
         if let Some(fuel) = self.with_obd(|o| o.read_live(0x51)) {
             input.fuel = health_check::fuel_type_from_obd(fuel.value as i32);
         }
+        // A unit that does not tell its fuel and calls itself a diesel.
+        if input.fuel == FuelType::Unknown && self.diesel_unit {
+            input.fuel = FuelType::Diesel;
+        }
         // Target values of the engine, when the catalog knows its codes.
         let vin = self.read_car_vin();
         input.engine = engine_limits(&vin, self.picked_for(&vin), input.fuel);
@@ -233,6 +239,8 @@ impl Worker {
             .copied()
             .filter(|p| supported.is_empty() || supported.contains(p))
             .collect();
+        // Many cars do not tell their voltage. The adapter measures it.
+        let by_adapter = !pids.contains(&PID_VOLTAGE);
         // What the values are called, for the ones the garage keeps.
         let mut named: Vec<LiveRow> = Vec::new();
         let start = app_seconds();
@@ -241,13 +249,19 @@ impl Worker {
             let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
             let t = app_seconds() - start;
-            let snapshot: Vec<ai::LiveValue> = values
+            let mut snapshot: Vec<ai::LiveValue> = values
                 .iter()
                 .map(|v| ai::LiveValue {
                     pid: v.pid,
                     value: v.value,
                 })
                 .collect();
+            if by_adapter && let Some(volts) = self.adapter_volts() {
+                snapshot.push(ai::LiveValue {
+                    pid: PID_VOLTAGE,
+                    value: volts,
+                });
+            }
             input.add_snapshot(&snapshot, t);
             let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
             self.emit_live(&rows);

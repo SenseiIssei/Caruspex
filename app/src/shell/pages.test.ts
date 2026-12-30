@@ -12,6 +12,7 @@ const OWN = {
   health: ["health_progress", "health_result"],
   "used-car": ["used_car_progress", "used_car_result", "failed"],
   battery: ["adapter_voltage"],
+  drive: ["adapter_voltage"],
   performance: ["live_values"],
   ev: ["live_values", "custom_read"],
   "first-test": ["kkl_test_step", "kkl_test_finished"],

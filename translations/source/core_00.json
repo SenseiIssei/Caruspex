@@ -101,8 +101,8 @@
  },
  {
   "id": "c20",
-  "de": " Die übrigen Steuergeräte erreicht Caruspex mit einem KKL-Kabel.",
-  "en": " Caruspex reaches the other control units with a KKL cable."
+  "de": " Die übrigen Steuergeräte erreicht Caruspex mit einem OBDLink oder einem KKL-Kabel.",
+  "en": " Caruspex reaches the other control units with an OBDLink or a KKL cable."
  },
  {
   "id": "c21",

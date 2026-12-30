@@ -59,7 +59,7 @@ objc2-foundation = { version = "0.3.2", default-features = false, features = [
 ], optional = true }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-libc = { version = "0.2.191", optional = true }
+libc = "0.2.191"
 
 [features]
 default = ["ble", "bt-classic"]
@@ -76,7 +76,6 @@ ble = [
 # framework for accessories.
 bt-classic = [
     "windows-sys/Win32_Devices_Bluetooth",
-    "dep:libc",
     "dep:objc2",
     "dep:objc2-core-foundation",
     "dep:objc2-external-accessory",

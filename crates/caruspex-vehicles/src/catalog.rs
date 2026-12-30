@@ -1729,8 +1729,8 @@ pub fn diagnosis_text(g: &VehicleGeneration, year: i32) -> String {
             }
             if kkl {
                 out.push_str(l(
-                    " Die übrigen Steuergeräte erreicht Caruspex mit einem KKL-Kabel.",
-                    " Caruspex reaches the other control units with a KKL cable.",
+                    " Die übrigen Steuergeräte erreicht Caruspex mit einem OBDLink oder einem KKL-Kabel.",
+                    " Caruspex reaches the other control units with an OBDLink or a KKL cable.",
                 ));
             }
             if bmw_kline {
