@@ -1424,13 +1424,6 @@
   "plural": false
  },
  {
-  "id": "u953",
-  "context": "caruspex::Worker",
-  "de": "KWP1281 verbunden: %1",
-  "en": "KWP1281 connected: %1",
-  "plural": false
- },
- {
   "id": "u954",
   "context": "caruspex::Worker",
   "de": "Erst das KKL-Kabel verbinden.",

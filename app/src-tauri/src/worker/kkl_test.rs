@@ -26,6 +26,7 @@ use caruspex_link::{
     PortInfo, RawKLine, SerialLine, TimedKLine, WakeStrategy, WakeTrace, WakeVerdict,
 };
 use caruspex_protocols::kwp1281::ecu_name;
+use caruspex_protocols::vag_kline::{first_baud, rate_after_garbled};
 use caruspex_protocols::{Ecu, KLineLog, MeasuringValue, VagKLine};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
@@ -218,6 +219,10 @@ fn cable_row(device: &str) -> KklCableRow {
 }
 
 fn open_line(device: &str) -> Result<Box<dyn RawKLine>, String> {
+    #[cfg(test)]
+    if device == tests::ENGINE_AT_10400 {
+        return Ok(Box::new(tests::TwoRates::new()));
+    }
     if let Some(fault) = A2Fault::from_device(device) {
         let line = A2Line::new(fault);
         #[cfg(test)]
@@ -634,7 +639,9 @@ impl Worker {
     }
 
     /// Wakes `ecu`, up to `attempts` times with the strategy adapted to
-    /// what the last attempt measured.
+    /// what the last attempt measured. Starts at the baud rate that is
+    /// usual for the unit; a garbled sync byte gets one more attempt at the
+    /// rate it points to, whatever `attempts` says.
     fn kkl_test_wake(
         &mut self,
         vag: &mut VagKLine<TestLine>,
@@ -645,8 +652,9 @@ impl Worker {
     ) -> (WakeVerdict, Vec<String>) {
         let mut lines = Vec::new();
         let mut verdict = WakeVerdict::NoAnswer;
-        let mut tried_10400 = false;
-        for attempt in 1..=attempts {
+        let mut rate_changed = false;
+        vag.stream_mut().set_baud_after_init(first_baud(ecu));
+        for attempt in 1.. {
             if self.cancelled() {
                 break;
             }
@@ -667,19 +675,24 @@ impl Worker {
                 lines.extend(warnings(&findings, latency));
             }
             rows.push(row);
-            if verdict == WakeVerdict::Connected || attempt == attempts {
+            let other_rate = findings
+                .first_byte
+                .filter(|_| verdict == WakeVerdict::WrongSync && !rate_changed)
+                .map(|sync| rate_after_garbled(trace.baud, sync));
+            if verdict == WakeVerdict::Connected || (attempt >= attempts && other_rate.is_none()) {
                 break;
             }
             let stream = vag.stream_mut();
+            if let Some(baud) = other_rate {
+                rate_changed = true;
+                stream.set_baud_after_init(baud);
+            }
             match verdict {
                 WakeVerdict::TimingUnstable => stream.set_strategy(WakeStrategy::Compensated {
                     on_lead_us: findings.mean_on_call_us,
                     off_lead_us: findings.mean_off_call_us,
                 }),
-                WakeVerdict::WrongSync if !tried_10400 => {
-                    tried_10400 = true;
-                    stream.set_baud_after_init(10400);
-                }
+                WakeVerdict::WrongSync if other_rate.is_some() => {}
                 // Worth the same once more: the unit may just not have been
                 // ready.
                 WakeVerdict::NoAnswer
@@ -942,7 +955,6 @@ impl Worker {
                 end!(s);
             }
             vag.stream_mut().set_strategy(WakeStrategy::Standard);
-            vag.stream_mut().set_baud_after_init(9600);
         }
 
         // 6. The other units: identification and fault memory.
@@ -1082,6 +1094,93 @@ mod tests {
             const { RefCell::new(Vec::new()) };
     }
 
+    /// The simulated A2 with an engine that talks at 10400 baud, like the ME7
+    /// of the Audi TT 8N and A6 C5 (issues 69 and 72), the rest at 9600.
+    pub(super) const ENGINE_AT_10400: &str = "engine-at-10400";
+
+    pub(super) struct TwoRates {
+        car: A2Line,
+        baud: u32,
+        /// When the break line was switched, and whether to low.
+        edges: Vec<(u64, bool)>,
+    }
+
+    impl TwoRates {
+        pub(super) fn new() -> Self {
+            Self {
+                car: A2Line::new(A2Fault::None),
+                baud: 9600,
+                edges: Vec::new(),
+            }
+        }
+        /// The seven data bits of the 5-baud address on the break line.
+        fn address(&self) -> u8 {
+            let start = self.edges.iter().find(|e| e.1).map_or(0, |e| e.0);
+            (0..7).fold(0, |address, bit| {
+                let middle = start + 300_000 + bit * 200_000;
+                let low = self.edges.iter().rev().find(|e| e.0 <= middle);
+                address | (u8::from(!low.is_some_and(|e| e.1)) << bit)
+            })
+        }
+    }
+
+    impl RawKLine for TwoRates {
+        fn now_us(&self) -> u64 {
+            self.car.now_us()
+        }
+        fn sleep_until_us(&mut self, deadline_us: u64) {
+            self.car.sleep_until_us(deadline_us);
+        }
+        fn set_break(&mut self, active: bool) -> bool {
+            let done = self.car.set_break(active);
+            self.edges.push((self.car.now_us(), active));
+            done
+        }
+        fn flush_input(&mut self) {
+            self.car.flush_input();
+        }
+        fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+            self.car.read(timeout_ms)
+        }
+        fn write(&mut self, data: &[u8]) -> bool {
+            self.car.write(data)
+        }
+        fn set_baud(&mut self, baud: u32) -> bool {
+            // Comes right after an address. The simulated units answer
+            // clearly at 9600 only.
+            let rate = if self.address() == 0x01 { 10400 } else { 9600 };
+            self.edges.clear();
+            self.baud = baud;
+            self.car.set_baud(if baud == rate { 9600 } else { 10400 })
+        }
+        fn baud(&self) -> u32 {
+            self.baud
+        }
+    }
+
+    #[test]
+    fn an_engine_at_10400_baud_does_not_hide_the_other_units() {
+        let (report, _) = run(Job::KklFirstTest(ENGINE_AT_10400.into()));
+        // 09 is not fitted in the simulated car.
+        for step in report.steps.iter().filter(|s| s.id != "unit-09") {
+            assert_eq!(step.state, "ok", "{step:#?}");
+        }
+        let bauds: Vec<(u8, u32)> = report
+            .wakes
+            .iter()
+            .filter(|w| w.verdict == "connected")
+            .map(|w| (w.address, w.baud))
+            .collect();
+        let expected = [
+            (0x01, 10400),
+            (0x17, 9600),
+            (0x03, 9600),
+            (0x15, 9600),
+            (0x46, 9600),
+        ];
+        assert_eq!(bauds, expected);
+    }
+
     #[test]
     fn the_first_test_reads_the_whole_a2_and_writes_nothing() {
         let (report, log) = first_test(A2Fault::None);
@@ -1112,8 +1211,10 @@ mod tests {
         assert_eq!(state(&report, "unit-09"), "warn");
         let cluster = report.steps.iter().find(|s| s.id == "unit-17").unwrap();
         assert!(cluster.lines.iter().any(|l| l == "WAUZZZ8Z01N000417"));
-        // Every unit got one attempt with the standard timing.
-        assert_eq!(report.wakes.len(), 6);
+        // Every unit got one attempt with the standard timing, the ABS a
+        // second one: it is woken at 10400 baud first and talks at 9600 here.
+        assert_eq!(report.wakes.len(), 7);
+        assert_eq!(report.wakes.iter().filter(|w| w.address == 3).count(), 2);
         assert!(report.wakes.iter().all(|w| w.strategy == "standard"));
         assert!(report.wakes[0].worst_error_ms < 5.0);
         assert!(

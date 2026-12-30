@@ -11,7 +11,7 @@ use caruspex_i18n::Language;
 use caruspex_link::Elm327;
 use caruspex_net::{decode_can_signal, parse_can_signals};
 use caruspex_protocols::Obd2;
-use caruspex_record::{CustomPidReader, USER_KEY_BASE, pack_pids, parse_torque_csv};
+use caruspex_record::{CustomPidReader, USER_KEY_BASE, pack_names, pack_pids, parse_torque_csv};
 
 use common::{language, near, tesla};
 
@@ -139,4 +139,36 @@ fn tesla_energies_in_every_layout_of_message_352() {
         assert_eq!(read("Full kWh", frame), None, "{frame}");
         assert_eq!(read("Energy kWh", frame), None, "{frame}");
     }
+}
+
+#[test]
+fn every_listened_value_can_reach_its_range() {
+    // A wrong offset in the source puts every answer outside the range, and
+    // the value would never be shown.
+    let mut seen = 0;
+    for pack in pack_names() {
+        for pid in pack_pids(pack) {
+            if !pid.equation.starts_with("DBC:") {
+                continue;
+            }
+            for s in parse_can_signals(&pid.equation).unwrap() {
+                let top = 2f64.powi(s.length);
+                let (low, high) = if s.is_signed {
+                    (-top / 2.0, top / 2.0 - 1.0)
+                } else {
+                    (0.0, top - 1.0)
+                };
+                let ends = [low * s.factor + s.offset, high * s.factor + s.offset];
+                assert!(
+                    ends[0].min(ends[1]) <= pid.max_value && ends[0].max(ends[1]) >= pid.min_value,
+                    "{pack}: {} gives {ends:?}, never {} to {}",
+                    pid.name,
+                    pid.min_value,
+                    pid.max_value
+                );
+                seen += 1;
+            }
+        }
+    }
+    assert!(seen > 100, "{seen}");
 }

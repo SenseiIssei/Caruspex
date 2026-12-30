@@ -530,7 +530,7 @@ pub struct Worker {
     found_units: Vec<(u32, u32, bool)>,
     /// The same for the BMW page: the cable of the last scan there, and the
     /// protocol and address of every unit it found.
-    bmw_found: (String, Vec<(BmwProtocol, u8)>),
+    bmw_found: (String, Vec<(BmwProtocol, u8, String)>),
     custom_poll_keys: Vec<i32>,
     custom_turn: bool,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,

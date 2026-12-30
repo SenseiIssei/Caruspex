@@ -137,6 +137,9 @@ impl Worker {
     /// that they know which values go on when it comes back.
     pub(super) fn end_live(&mut self) -> bool {
         self.page_live = false;
+        // A timed run does not go on by itself, and as long as one counts as
+        // running, nothing is read in the background.
+        self.live_timing = false;
         self.asked_pids.clear();
         self.custom_poll_keys.clear();
         // Nothing reads the session values any more: back to the default
