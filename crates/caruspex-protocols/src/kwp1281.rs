@@ -1008,6 +1008,8 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
     let db = f64::from(b);
     // Only one free source has the formula, and no car has confirmed it.
     let unconfirmed = |label: &str| format!("{label} ({})", l("unbestätigt", "unconfirmed"));
+    // The ESP sensors swing around zero: one signed number, high byte first.
+    let signed = f64::from(i16::from_be_bytes([a, b]));
     let (value, unit, label): (f64, &str, String) = match formula {
         0x00 => {
             return MeasuringValue {
@@ -1139,6 +1141,18 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
         ),
         0x36 => (da * 256.0 + db, "", l("Zähler", "Counter").into()),
         0x37 => (da * db / 200.0, "s", l("Zeit", "Time").into()),
+        // Groups 004 and 005 of the MK60 ESP in a VW Golf IV (1C0907379E):
+        // signed raw numbers. No free source for the scales is known, so
+        // there is no factor and no unit. Turning the steering wheel moved
+        // 0x51, pressing the brake pedal 0x53; 0x52 and 0x55 stay without a
+        // name until a car shows what moves them.
+        0x51 => (signed, "", unconfirmed(l("Lenkung", "Steering"))),
+        0x53 => (signed, "", unconfirmed(l("Bremse", "Brake"))),
+        0x52 | 0x55 => (
+            signed,
+            "",
+            format!("{}{}", l("Formel ", "Formula "), hex(formula)),
+        ),
         _ => (
             da * 256.0 + db,
             "",

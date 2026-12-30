@@ -27,6 +27,12 @@ OBD コネクターに差し、ケーブルで USB ポートにつなぐアダ�
 
 Linux ではアダプターは `/dev/ttyUSB0` か `/dev/ttyACM0` として表示されます。ユーザーが `dialout` グループに入っている必要があります ([インストール](install.md)を参照)。macOS では `/dev/cu.usbserial-...` か `/dev/cu.wchusbserial...` として表示されます。
 
+## OpenDIAG アダプター {#opendiag}
+
+[OpenDIAG アダプター](https://github.com/maximus64/opendiag-firmware) は、USB で ELM327 を話す ESP32-S3 のオープンソース基板です。Caruspex は最初の USB ポート、つまり ELM327 のデータ接続を使います。2 番目のポートはアダプターのデバッグコンソールです。そのシェルはアダプターのモードを変えたりピンを操作したりできるため、Caruspex は一覧にも表示にも開きもしません。基板の設計は [opendiag-hardware](https://github.com/maximus64/opendiag-hardware) にあります。
+
+> まだ実車では試していません。USB 接続は試験台のアダプターでのみ確認しています。
+
 ## よくあるトラブル
 
 - **ポートが表示されない**: ドライバーがないか、ケーブルが充電専用です。

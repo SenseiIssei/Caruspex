@@ -160,6 +160,7 @@ impl Worker {
             self.facts.protocols_tried = trace.protocols_tried;
             self.facts.bus_error = trace.bus_error;
         }
+        self.facts.only_echo |= trace.only_echo;
         if let Err(error) = result {
             self.elm.disconnect();
             return Err(error);

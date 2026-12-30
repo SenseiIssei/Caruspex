@@ -27,7 +27,7 @@ use serde_json::json;
 
 #[cfg(not(target_os = "android"))]
 use super::ble;
-use super::link::{abandonable, exclusive, open_serial_port, open_serial_transport};
+use super::link::{PortOpener, abandonable, exclusive, open_serial_port, open_serial_transport};
 use super::{Job, Worker};
 // Android: USB adapters and classic Bluetooth through the Java side.
 #[cfg(target_os = "android")]
@@ -45,6 +45,17 @@ fn protocol_order_of(job: &Job) -> String {
         | Job::OpenReplay { protocol_order, .. } => protocol_order.clone(),
         _ => "54312678".to_string(),
     }
+}
+
+/// How the baud rates of one serial port went.
+enum PortEnd {
+    Connected,
+    /// Disconnect was asked for.
+    Stopped,
+    /// The port did not open.
+    Closed(String),
+    /// It opened, but there is no connection to a car.
+    NoCar(String),
 }
 
 /// "COM7, 38400 baud, protocol 6" for the log.
@@ -188,6 +199,7 @@ impl Worker {
             self.facts.protocols_tried = trace.protocols_tried;
             self.facts.bus_error = trace.bus_error;
         }
+        self.facts.only_echo |= trace.only_echo;
         if let Err(error) = result {
             // Let go of the port, so the next baud rate (or the SLCAN probe)
             // can open it again.
@@ -380,79 +392,54 @@ impl Worker {
         let mut error = String::new();
         // A CAN stick was there, but it could not be used.
         let mut stick_error: Option<String> = None;
+        // A KKL cable was on one of the ports.
+        let mut echo_error: Option<String> = None;
         let mut any_opened = false;
         for candidate_device in &devices {
-            // Only a port that opened can hold a CAN stick.
-            let mut opened_here = false;
             if searching {
                 self.log(args(
                     &w("Probiere %1 ...", "Trying %1 ..."),
                     &[candidate_device],
                 ));
             }
-            for (i, &b) in bauds.iter().enumerate() {
-                let opened = open_serial_port(&self.interrupt, candidate_device, b);
-                if self.stop_connecting() {
+            let (opened_here, only_echo) = match self.try_port(
+                candidate_device,
+                &bauds,
+                searching,
+                protocol_order,
+                open_serial_transport,
+            ) {
+                PortEnd::Connected => {
+                    if searching {
+                        self.emit("adapter_found", json!({ "device": candidate_device }));
+                    }
+                    self.busy(false);
+                    self.refresh_status_and_faults();
                     return;
                 }
-                let candidate = match opened {
-                    Some(Ok(port)) => port,
-                    Some(Err(e)) => {
-                        // While searching, ports that do not open (paired
-                        // Bluetooth ports out of reach) say nothing about the
-                        // adapter; one that opened before counts.
-                        if !(searching && any_opened) {
-                            self.port_failed(&e);
-                        }
-                        error = e;
-                        break;
+                PortEnd::Stopped => return,
+                PortEnd::Closed(e) => {
+                    // While searching, ports that do not open (paired
+                    // Bluetooth ports out of reach) say nothing about the
+                    // adapter; one that opened before counts.
+                    if !(searching && any_opened) {
+                        self.port_failed(&e);
                     }
-                    None => return,
-                };
-                any_opened = true;
-                opened_here = true;
-                if !self.facts.bauds_tried.contains(&b) {
-                    self.facts.bauds_tried.push(b);
+                    error = e;
+                    (false, false)
                 }
-                self.log(args(
-                    &w("Anschluss %1 offen bei %2 Baud", "Port %1 open at %2 baud"),
-                    &[candidate_device, &b],
-                ));
-                self.route = ConnectRoute {
-                    kind: "serial".into(),
-                    device: candidate_device.clone(),
-                    baud: b,
-                    ..ConnectRoute::default()
-                };
-                match self.try_connect(Box::new(candidate), protocol_order) {
-                    Ok(()) => {
-                        if searching {
-                            self.emit("adapter_found", json!({ "device": candidate_device }));
-                        }
-                        self.busy(false);
-                        self.refresh_status_and_faults();
-                        return;
-                    }
-                    Err(_) if self.stop_connecting() => return,
-                    Err(e) => {
-                        // The adapter understood this rate, the car is the
-                        // problem: other rates will not help. While
-                        // searching, the next port is tried.
-                        let stop = searching || self.elm.connect_trace().adapter_answered;
-                        // The last error of a chosen port goes out with the
-                        // failure, the others only into the log.
-                        if searching || (!stop && i + 1 < bauds.len()) {
-                            self.log(e.clone());
-                        }
-                        error = e;
-                        if stop {
-                            break;
-                        }
-                    }
+                PortEnd::NoCar(e) => {
+                    error = e;
+                    (true, self.elm.connect_trace().only_echo)
                 }
+            };
+            any_opened |= opened_here;
+            if only_echo {
+                echo_error = Some(error.clone());
             }
-            // A CAN stick leads to CAN, so not for a car kept off it.
-            if searching && opened_here && !order_leaves_out_can(protocol_order) {
+            // Only a port that opened can hold a CAN stick. It leads to CAN, so
+            // not for a car kept off it, and it does not echo.
+            if searching && opened_here && !only_echo && !order_leaves_out_can(protocol_order) {
                 // No ELM327 here; perhaps a stick that hands over raw frames.
                 let port = candidate_device.clone();
                 let key = format!("serial:{port}");
@@ -492,7 +479,12 @@ impl Worker {
             }
         }
         self.busy(false);
-        self.connect_failed(if let Some(error) = stick_error {
+        // An adapter without an answer from the car says more than the cable.
+        if self.facts.adapter_answered == Some(true) {
+            self.facts.only_echo = false;
+            echo_error = None;
+        }
+        self.connect_failed(if let Some(error) = stick_error.or(echo_error) {
             error
         } else if searching {
             w(
@@ -502,6 +494,70 @@ impl Worker {
         } else {
             error
         });
+    }
+
+    /// Tries the baud rates on one port. `searching`: nobody chose this port,
+    /// so after the first rate a short question has to find the adapter
+    /// before the whole connecting starts.
+    fn try_port(
+        &mut self,
+        device: &str,
+        bauds: &[u32],
+        searching: bool,
+        protocol_order: &str,
+        open: PortOpener,
+    ) -> PortEnd {
+        let mut end = PortEnd::Closed(String::new());
+        for (i, &b) in bauds.iter().enumerate() {
+            let ask = searching && i > 0;
+            let opened = open_serial_port(&self.interrupt, open, device, b, ask);
+            if self.stop_connecting() {
+                return PortEnd::Stopped;
+            }
+            let port = match opened {
+                Some(Ok(port)) => port,
+                // It opened at another rate: what that one said counts more.
+                Some(Err(_)) if searching && i > 0 => return end,
+                Some(Err(e)) => return PortEnd::Closed(e),
+                None => return PortEnd::Stopped,
+            };
+            if !self.facts.bauds_tried.contains(&b) {
+                self.facts.bauds_tried.push(b);
+            }
+            self.log(args(
+                &w("Anschluss %1 offen bei %2 Baud", "Port %1 open at %2 baud"),
+                &[&device, &b],
+            ));
+            let Some(port) = port else {
+                continue;
+            };
+            self.route = ConnectRoute {
+                kind: "serial".into(),
+                device: device.to_string(),
+                baud: b,
+                ..ConnectRoute::default()
+            };
+            let error = match self.try_connect(port, protocol_order) {
+                Ok(()) => return PortEnd::Connected,
+                Err(_) if self.stop_connecting() => return PortEnd::Stopped,
+                Err(e) => e,
+            };
+            // The adapter understood this rate, the car is the problem:
+            // other rates will not help. A cable that only echoes does so at
+            // every rate.
+            let trace = self.elm.connect_trace();
+            let stop = trace.adapter_answered || trace.only_echo;
+            // The last error of a chosen port goes out with the failure, the
+            // others only into the log.
+            if searching || (!stop && i + 1 < bauds.len()) {
+                self.log(error.clone());
+            }
+            end = PortEnd::NoCar(error);
+            if stop {
+                break;
+            }
+        }
+        end
     }
 
     /// The search for candleLight sticks, which are no serial port. `None`:
@@ -1151,7 +1207,7 @@ impl Worker {
             session: Some(self.demo_session.clone()),
             ..caruspex_demo::DemoOptions::default()
         });
-        if let Some(error) = demo.seed_error() {
+        if let Some(error) = demo.pack_error() {
             self.busy(false);
             self.connect_failed(error.to_string());
             return;
@@ -1162,7 +1218,9 @@ impl Worker {
             self.demo_session.reset();
         }
         crate::demo_choice::set_resolved(demo.resolved_seed());
-        if let Some(seed) = demo.resolved_seed() {
+        if demo.pack_chosen()
+            && let Some(seed) = demo.resolved_seed()
+        {
             eprintln!("demo pack seed {seed}");
         }
         // CARUSPEX_DEMO_UNPLUG=<seconds> pulls the demo car's cable after that
@@ -1425,6 +1483,70 @@ mod bluetooth_fallback_tests {
         let out = bluetooth_connect_order(false, true, Failed, Failed, Ok, Ok);
         assert_eq!(out.connected, Some(BtLink::Classic));
         assert!(!out.ble_tried && out.classic_tried);
+    }
+}
+
+#[cfg(test)]
+mod baud_rate_tests {
+    use std::sync::Arc;
+
+    use caruspex_link::transport::Transport;
+
+    use super::super::tests::{Collect, quick_demo};
+    use super::*;
+
+    const RATES: [u32; 3] = [38400, 115200, 9600];
+
+    /// A port whose other end cannot read what it gets at this rate.
+    struct Deaf;
+
+    impl Transport for Deaf {
+        fn write(&mut self, _: &[u8]) -> bool {
+            true
+        }
+        fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+            std::thread::sleep(std::time::Duration::from_millis(timeout_ms));
+            Vec::new()
+        }
+        fn flush_input(&mut self) {}
+        fn name(&self) -> String {
+            String::new()
+        }
+    }
+
+    /// "adapter@115200": the demo car behind an adapter at that rate.
+    fn open(device: &str, baud: u32) -> Result<Box<dyn Transport>, String> {
+        let at = device.split('@').nth(1).and_then(|b| b.parse().ok());
+        Ok(if at == Some(baud) {
+            quick_demo()
+        } else {
+            Box::new(Deaf)
+        })
+    }
+
+    fn search(device: &str) -> (PortEnd, Worker) {
+        let sink = Arc::new(Collect::default());
+        let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+        let end = worker.try_port(device, &RATES, true, "6", open);
+        (end, worker)
+    }
+
+    #[test]
+    fn the_search_finds_an_adapter_at_another_rate() {
+        let (end, worker) = search("adapter@115200");
+        assert!(matches!(end, PortEnd::Connected));
+        assert_eq!(worker.route.baud, 115200);
+        assert_eq!(worker.facts.bauds_tried, [38400, 115200]);
+    }
+
+    #[test]
+    fn a_silent_port_is_asked_at_every_rate_but_waited_for_once() {
+        let start = std::time::Instant::now();
+        let (end, worker) = search("silent");
+        assert!(matches!(end, PortEnd::NoCar(_)));
+        assert_eq!(worker.facts.bauds_tried, RATES);
+        // Three whole attempts would wait 18 seconds for the resets alone.
+        assert!(start.elapsed().as_secs() < 14, "{:?}", start.elapsed());
     }
 }
 

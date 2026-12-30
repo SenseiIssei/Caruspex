@@ -6,6 +6,8 @@ Kablosuz küçük soketler. İki tür Bluetooth vardır ve Caruspex ikisini de k
 
 Vgate iCar Pro BLE, vLinker, OBDLink CX ve Veepeak BLE gibi yeni adaptörler Bluetooth Low Energy kullanır. **Eşleştirme gerekmez**: **Bağlan** sayfasında **Bluetooth** seçin, **Bluetooth cihazlarını ara** düğmesine tıklayın ve listeden adaptörü seçin. Bu Windows, Linux, macOS ve Android'de çalışır.
 
+[OpenDIAG adaptörü](elm327-usb.md#opendiag) Bluetooth LE de kullanır. `OpenDIAG` adıyla yayın yapar ve eşleştirme gerektirmez. Henüz bir araçta test edilmedi.
+
 ## Klasik Bluetooth
 
 Eski ve birçok ucuz adaptör, seri profilli klasik Bluetooth kullanır.

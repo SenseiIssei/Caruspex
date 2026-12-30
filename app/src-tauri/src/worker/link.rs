@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use caruspex_i18n::l;
 use caruspex_link::Transport;
+use caruspex_link::introduction::adapter_at_this_rate;
 use caruspex_net::CanLink;
 use serde_json::json;
 
@@ -98,21 +99,27 @@ pub(super) fn exclusive<T: Send + 'static>(
     }
 }
 
+/// Opens the port `device` at a baud rate.
+pub(super) type PortOpener = fn(&str, u32) -> Result<Box<dyn Transport>, String>;
+
 /// Opens a serial port, unless Disconnect comes first. Opening the COM port
-/// of a Bluetooth adapter out of range takes Windows many seconds.
+/// of a Bluetooth adapter out of range takes Windows many seconds. With
+/// `ask`, only a port where an adapter answers at this rate comes back.
 pub(super) fn open_serial_port(
     stop: &AtomicBool,
+    open: PortOpener,
     device: &str,
     baud: u32,
-) -> Option<Result<SerialTransport, String>> {
+    ask: bool,
+) -> Option<Result<Option<Box<dyn Transport>>, String>> {
     let device = device.to_string();
     exclusive(stop, &format!("serial:{device}"), move || {
-        let mut port = SerialTransport::new();
-        port.open(&device, baud).map(|()| port)
+        let mut port = open(&device, baud)?;
+        Ok((!ask || adapter_at_this_rate(port.as_mut())).then_some(port))
     })
 }
 
-/// Opens a serial port for a CAN stick; the bit rate of the bus is not
+/// Opens a serial port. For a CAN stick the bit rate of the bus is not
 /// decided here.
 pub(super) fn open_serial_transport(device: &str, baud: u32) -> Result<Box<dyn Transport>, String> {
     let mut port = SerialTransport::new();
@@ -388,7 +395,14 @@ mod tests {
     #[test]
     fn a_port_that_does_not_exist_is_an_error_as_before() {
         let stop = AtomicBool::new(false);
-        let result = open_serial_port(&stop, "caruspex-no-such-port", 38400).unwrap();
+        let result = open_serial_port(
+            &stop,
+            open_serial_transport,
+            "caruspex-no-such-port",
+            38400,
+            false,
+        )
+        .unwrap();
         assert!(result.is_err());
     }
 }

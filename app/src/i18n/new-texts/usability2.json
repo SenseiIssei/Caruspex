@@ -2881,6 +2881,30 @@
  },
  {
   "context": "caruspex::Usability",
+  "de": "Zur KKL-Seite",
+  "en": "To the KKL page",
+  "tr": {
+   "es": "A la página KKL",
+   "fr": "Vers la page KKL",
+   "pt": "Ir para a página KKL",
+   "it": "Alla pagina KKL",
+   "nl": "Naar de KKL-pagina",
+   "pl": "Do strony KKL",
+   "cs": "Na stránku KKL",
+   "ru": "К странице KKL",
+   "uk": "До сторінки KKL",
+   "tr": "KKL sayfasına git",
+   "ar": "إلى صفحة KKL",
+   "he": "לדף KKL",
+   "zh": "前往 KKL 页面",
+   "ja": "KKL ページへ",
+   "ko": "KKL 페이지로",
+   "hi": "KKL पेज पर जाएँ",
+   "id": "Ke halaman KKL"
+  }
+ },
+ {
+  "context": "caruspex::Usability",
   "de": "Jetzt verbinden",
   "en": "Connect now",
   "tr": {

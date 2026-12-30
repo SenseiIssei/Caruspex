@@ -27,6 +27,12 @@
 
 在 Linux 上，适配器显示为 `/dev/ttyUSB0` 或 `/dev/ttyACM0`。你的用户需要在 `dialout` 组里（见[安装](install.md)）。在 macOS 上，它显示为 `/dev/cu.usbserial-...` 或 `/dev/cu.wchusbserial...`。
 
+## OpenDIAG 适配器 {#opendiag}
+
+[OpenDIAG 适配器](https://github.com/maximus64/opendiag-firmware)是一块开源的 ESP32-S3 板，经 USB 使用 ELM327 协议。Caruspex 使用它的第一个 USB 端口，即 ELM327 数据链路。第二个端口是适配器的调试控制台。Caruspex 从不列出或打开它，因为该控制台的 shell 可以改变适配器的模式并驱动其引脚。板子设计见 [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)。
+
+> 尚未在汽车上测试。USB 连接只在台架适配器上检查过。
+
 ## 常见问题
 
 - **没有出现端口**：缺少驱动，或者这根线只能充电。

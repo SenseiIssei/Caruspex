@@ -18,6 +18,7 @@
 | candleLight çubukları (CANable, CANtact) | evet, sürücü gerekmeden | SocketCAN olarak | evet, sürücü gerekmeden | hayır | hayır |
 | SocketCAN | hayır | evet | hayır | hayır | hayır |
 | J2534 PassThru | evet | hayır | hayır | hayır | hayır |
+| OpenDIAG adaptörü (USB veya Bluetooth LE) | evet | evet | evet | evet, OTG kablosuyla | yalnızca Bluetooth LE |
 | Üreticinin sürücüsüyle PEAK PCAN, Kvaser | evet | SocketCAN olarak | hayır | hayır | hayır |
 
 "Evet", Caruspex'in desteklediği anlamına gelir. Bir araçla gerçekte neyin denendiği

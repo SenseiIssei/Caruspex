@@ -231,6 +231,7 @@ Samochody czysto elektryczne nie muszą udostępniać danych emisyjnych OBD-II. 
 - Dowolny **kabel KKL (VAG 409.1)**. Kable oparte na FTDI lub CP2102 są znacznie pewniejsze na K-Line niż
   najtańsze klony; dla KWP1281 zaleca się oryginalny FTDI FT232RL.
   Także na telefonie z Androidem z adapterem OTG, tylko do odczytu (nowość w 0.36, jeszcze niesprawdzone w aucie).
+- Otwartoźródłowy **adapter OpenDIAG** (ESP32-S3): ELM327 przez USB i Bluetooth LE oraz jego sterownik J2534. Firmware w [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), płytka w [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Jeszcze nieprzetestowane na samochodzie.
 
 Interfejsy własnościowe, takie jak Delphi DS150E, Autocom czy VAS 5054A, nie są obsługiwane, bo nie mówią ELM327.
 
@@ -311,6 +312,7 @@ To, co naprawdę wypróbowano dotąd z Caruspex, uczciwie wypisane. Wszystko inn
 | BMW i4 G26 | Kabel sieciowy ENET | • sterowniki z ich błędami: 28<br>• akumulator wysokiego napięcia i licznik przebiegu | wartości OBD przez ten kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), z logiem |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | wartości na żywo, gotowość i błędy przez OBD (auto nie podaje VIN) | pojedyncze sterowniki | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | wartości na żywo, gotowość i błędy przez OBD (auto nie podaje VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | Kabel KKL, VAG 409.1, CH340 | • odczytane błędy: silnik, ABS, poduszki powietrzne, klimatyzacja, zestaw wskaźników, układ komfortu<br>• usterki skasowane: silnik, ABS, poduszki powietrzne, klimatyzacja, układ komfortu | • odpowiada tylko czasami: poduszki powietrzne, klimatyzacja<br>• sprawdzono z własną kompilacją zgłaszającego, jeszcze nie z wydaną wersją | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | brak, test adaptera bez samochodu | OBDLink z układem STN2232 | układ, firmware i polecenia rozpoznane |  |  |
 |  | wszystkie inne adaptery i interfejsy |  | jeszcze nie testowane w prawdziwym samochodzie |  |
 
@@ -589,10 +591,11 @@ Kod, dane i tłumaczenia:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Zgłoszenia z prawdziwych aut i komputerów, które doprowadziły do poprawki: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Zgłoszenia z prawdziwych aut i komputerów, które doprowadziły do poprawki: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

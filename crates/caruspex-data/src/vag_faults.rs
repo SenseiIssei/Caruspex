@@ -668,8 +668,10 @@ pub fn describe_vag_fault(vag_code: i32, ecu_address: i32) -> String {
     }
 
     // Address unknown: search all areas and name the match, so it stays clear
-    // that the assignment is only probable.
-    if area == FaultArea::Unknown {
+    // that the assignment is only probable. A unit that is known but has no
+    // table of its own gets no guess: the Climatronic of a VW Golf IV had its
+    // 01206 named after an outlet valve of the ABS.
+    if ecu_address < 0 {
         for entry in &AREA_TABLES {
             if let Some(text) = find(entry.table, vag_code) {
                 return format!(
@@ -773,6 +775,11 @@ mod tests {
         // Engine codes still stay unambiguous without an address because the
         // engine area is searched first.
         assert!(describe_vag_fault(1249, -1).contains("vermutlich"));
+
+        // The Climatronic (08) has no table: no valve of the ABS for it.
+        assert_eq!(describe_vag_fault(1206, 0x08), "kein Klartext hinterlegt");
+        assert!(describe_vag_fault(1206, 0x03).contains("N100"));
+        assert!(describe_vag_fault(532, 0x08).contains("Klemme 30"));
     }
 
     #[test]

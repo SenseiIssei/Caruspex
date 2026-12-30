@@ -259,22 +259,26 @@ fn demo_live_values_follow_the_injected_clock() {
     assert!(live(&mut obd, 0x42) > 13.0);
     assert_eq!(pid_bytes(obd.elm(), "0103")[0], 0x01); // open loop, cold
 
-    // Driving starts 50 s after ignition on, the cycle lasts 120 s.
-    // 70 s into a cycle the car cruises at 100 km/h in sixth gear.
-    clock.set(50.0 + 3.0 * 120.0 + 70.0);
+    // Driving starts 50 s after ignition on. After seven minutes the engine is
+    // warm and the car is on the country road at 100 km/h in sixth gear.
+    clock.set(410.0);
     assert!(live(&mut obd, 0x05) > cold_coolant + 30.0);
     let speed = live(&mut obd, 0x0D);
     let rpm = live(&mut obd, 0x0C);
+    assert_eq!(live(&mut obd, 0xA4), 6.0); // the gear, not only the ratio
     assert!(near(speed, 100.0, 2.0));
     let gear = pid_bytes(obd.elm(), "01A4");
     assert_eq!(gear.len(), 4);
+    assert_eq!(gear[0], 0x03); // gear and ratio are both there
     assert_eq!(gear[1] >> 4, 6);
     let ratio = f64::from((u16::from(gear[2]) << 8) | u16::from(gear[3])) / 1000.0;
     assert!(approx(ratio, 0.82));
     // rpm from speed, gear ratio, final drive 3.2 and 1.94 m tyre circumference.
     assert!(near(rpm, speed / 3.6 / 1.94 * 60.0 * ratio * 3.2, 40.0));
     assert_eq!(pid_bytes(obd.elm(), "0103")[0], 0x02); // closed loop
-    assert!(near(live(&mut obd, 0x07), 17.2, 0.8));
+    // The leak behind the air mass meter hardly counts at this air flow.
+    let trim_on_the_road = live(&mut obd, 0x07);
+    assert!((2.0..9.0).contains(&trim_on_the_road));
     assert!(live(&mut obd, 0x10) > 5.0);
     assert!(live(&mut obd, 0x5E) > 2.0);
 
@@ -301,8 +305,13 @@ fn demo_live_values_follow_the_injected_clock() {
     assert!(low < 0.2);
     assert!(high > 0.7);
 
-    // Braking: fuel cut.
-    clock.set(50.0 + 3.0 * 120.0 + 90.0);
+    // Standing in the traffic jam the same leak needs a lot more fuel.
+    clock.set(828.0);
+    assert_eq!(live(&mut obd, 0x0D), 0.0);
+    assert!(live(&mut obd, 0x07) > trim_on_the_road + 6.0);
+
+    // Braking on the country road: fuel cut.
+    clock.set(450.0);
     assert_eq!(pid_bytes(obd.elm(), "0103")[0], 0x04);
     assert_eq!(live(&mut obd, 0x5E), 0.0);
 
@@ -316,13 +325,15 @@ fn demo_live_values_follow_the_injected_clock() {
     };
     let odometer_before = odometer(&mut obd);
     let fuel_before = live(&mut obd, 0x2F);
-    let run_before = live(&mut obd, 0x1F);
+    assert!(near(live(&mut obd, 0x1F), 445.0, 1.0));
     assert!(odometer_before > 48213.0);
     clock.advance(1200.0);
     let odometer_after = odometer(&mut obd);
-    assert!(near(odometer_after - odometer_before, 18.3, 0.5)); // 54.8 km/h
+    assert!(near(odometer_after - odometer_before, 21.1, 0.4)); // 63 km/h
     assert!(live(&mut obd, 0x2F) < fuel_before);
-    assert!(near(live(&mut obd, 0x1F), run_before + 1200.0, 1.0));
+    // In between the car was parked and started again, 1089 s after ignition
+    // on.
+    assert!(near(live(&mut obd, 0x1F), 1650.0 - 1089.0, 1.0));
 }
 
 #[test]
@@ -435,4 +446,17 @@ fn demo_mode_06_reports_misfire_counters_per_cylinder() {
     let results = Obd2::new(elm).read_monitor_results().expect("results");
     let misfires = caruspex_protocols::misfire_counts(&results);
     assert!(misfires.iter().any(|m| m.cylinder == 3 && m.has_current));
+}
+
+#[test]
+fn the_faults_of_both_units_on_j1850_are_read() {
+    let clock = DemoClock::new(300.0);
+    let mut options = DemoOptions::with_clock(&clock);
+    options.pack = caruspex_demo::pack::builtin("multi-ecu-legacy");
+    let mut elm = Elm327::new();
+    elm.connect(Box::new(DemoTransport::new(options)), "2")
+        .expect("connects");
+    let faults = Obd2::new(&mut elm).read_faults().expect("fault list");
+    let codes: Vec<&str> = faults.iter().map(|f| f.code.as_str()).collect();
+    assert_eq!(codes, ["P0715"]);
 }

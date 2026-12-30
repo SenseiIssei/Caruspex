@@ -1156,11 +1156,9 @@ fn the_probe_does_not_take_the_network_front_end_for_a_clone() {
     let report = caruspex_link::probe_adapter(&mut elm);
     assert!(report.reachable);
     assert!(report.checks.is_empty(), "no command checks");
-    assert!(
-        report.verdict.en.starts_with("No adapter"),
-        "{}",
-        report.verdict.en
-    );
+    let verdict =
+        caruspex_i18n::with_language(caruspex_i18n::Language::English, || report.verdict.get());
+    assert!(verdict.starts_with("No adapter"), "{}", verdict);
 }
 
 // ---------------------------------------------------------------------------

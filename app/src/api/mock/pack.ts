@@ -13,6 +13,14 @@ export interface PackInfo {
 // The names as crates/caruspex-demo/packs has them: German, English for every
 // other language (VehiclePack::display_name).
 const PACK_LIST = [
+  { id: "demo-car", de: "Demo-Auto", en: "Demo car", protocol: "6" },
+  { id: "demo-car-healthy", de: "Demo-Auto, gesund", en: "Demo car, healthy", protocol: "6" },
+  { id: "demo-car-vacuum-leak", de: "Demo-Auto, Falschluft (P0171)", en: "Demo car, vacuum leak (P0171)", protocol: "6" },
+  { id: "demo-car-misfire", de: "Demo-Auto, Aussetzer Zylinder 3 (P0303)", en: "Demo car, misfire on cylinder 3 (P0303)", protocol: "6" },
+  { id: "demo-car-worn-catalyst", de: "Demo-Auto, müder Kat (P0420)", en: "Demo car, worn catalyst (P0420)", protocol: "6" },
+  { id: "demo-car-weak-battery", de: "Demo-Auto, schwache Batterie (P0562)", en: "Demo car, weak battery (P0562)", protocol: "6" },
+  { id: "demo-car-stuck-thermostat", de: "Demo-Auto, hängendes Thermostat (P0128)", en: "Demo car, thermostat stuck open (P0128)", protocol: "6" },
+  { id: "demo-truck", de: "Demo-Lkw", en: "Demo truck", protocol: "A" },
   { id: "j1850-pwm-no-vin", de: "J1850 PWM ohne Fahrgestellnummer", en: "J1850 PWM without VIN", protocol: "1" },
   { id: "j1850-vpw", de: "J1850 VPW", en: "J1850 VPW", protocol: "2" },
   { id: "iso9141-no-vin", de: "ISO 9141-2 ohne Fahrgestellnummer", en: "ISO 9141-2 without VIN", protocol: "3" },

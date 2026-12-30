@@ -59,6 +59,8 @@ pub struct ConnectFacts {
     pub classic_tried: bool,
     /// The adapter answered the reset (ATZ).
     pub adapter_answered: Option<bool>,
+    /// The port only returned what was sent: a KKL cable, not an adapter.
+    pub only_echo: bool,
     /// Its name, e.g. "ELM327 v1.5".
     pub adapter_id: String,
     /// Protocol numbers the adapter tried, as the ELM327 counts them.
@@ -435,6 +437,28 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
         LinkKind::Replay => return ConnectHelp::default(),
         LinkKind::Usb => {
             let no_port = f.ports_found == Some(0);
+            // First, and instead of the points about an adapter: it has none.
+            if f.only_echo {
+                let mut text = l(
+                        "Dieser Anschluss gibt nur das Gesendete zurück, wie es ein KKL-Kabel tut. So ein Kabel spricht direkt mit den Steuergeräten, auf der Seite Steuergeräte über KKL (VW, Audi, Seat, Skoda). Die Seite kommt mit dem Profimodus.",
+                        "This port only returns what was sent, as a KKL cable does. Such a cable talks to the control units directly, on the page Control units via KKL (VW, Audi, Seat, Skoda). That page comes with pro mode.",
+                    )
+                    .to_string();
+                // No page for it on a phone.
+                if !f.phone {
+                    text.push(' ');
+                    text.push_str(l(
+                        "Für BMW der E-Reihe gibt es die Seite BMW über K-Line.",
+                        "For BMW's E series there is the page BMW via K-line.",
+                    ));
+                }
+                items.push(check(
+                    "kkl",
+                    CheckState::Problem,
+                    l("KKL-Kabel", "KKL cable"),
+                    text,
+                ));
+            }
             let seen = if no_port {
                 CheckState::Problem
             } else if opened || f.ports_found.is_some() {
@@ -502,7 +526,7 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                         "Without the ignition no control unit answers. Switch the ignition on, the engine may stay off.",
                     ),
                 ));
-            } else if opened {
+            } else if opened && !f.only_echo {
                 let bauds: Vec<String> = f.bauds_tried.iter().map(u32::to_string).collect();
                 items.push(check(
                     "baud",
@@ -521,7 +545,7 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     ),
                 ));
             }
-            if !f.kkl && (opened || f.port_opened.is_none()) {
+            if !f.kkl && !f.only_echo && (opened || f.port_opened.is_none()) {
                 adapter_and_car(f, &mut items);
             }
         }
@@ -871,6 +895,30 @@ mod tests {
         assert_eq!(baud.state, CheckState::Check);
         assert!(baud.text.contains("38400, 9600"));
         assert!(ids(&help, CheckState::Fine).contains(&"port"));
+    }
+
+    #[test]
+    fn a_kkl_cable_is_named_instead_of_the_adapter_checks() {
+        let _lang = german();
+        let facts = ConnectFacts {
+            kind: LinkKind::Usb,
+            port_opened: Some(true),
+            adapter_answered: Some(false),
+            only_echo: true,
+            bauds_tried: vec![38400],
+            ..ConnectFacts::default()
+        };
+        let help = connect_help(&facts);
+        assert_eq!(ids(&help, CheckState::Problem), ["kkl"]);
+        assert!(ids(&help, CheckState::Check).is_empty());
+        assert!(help.items[0].text.contains("Steuergeräte über KKL"));
+        assert!(help.items[0].text.contains("BMW"));
+        // The BMW page is missing on a phone.
+        let phone = connect_help(&ConnectFacts {
+            phone: true,
+            ..facts
+        });
+        assert!(!phone.items[0].text.contains("BMW"));
     }
 
     #[test]

@@ -1,0 +1,23 @@
+{
+ "c-adapter-test-1": "AT@1 meldt: %1",
+ "c-adapter-test-2": "ATI meldt: %1",
+ "c-adapter-test-3": "Zet het aantal verwachte antwoorden achter het verzoek (bijvoorbeeld 0100 1). De adapter wacht dan niet op andere regeleenheden: hier %1 in plaats van %2 ms.",
+ "c-adapter-test-4": "Commandoset zoals %1. Niet beantwoord zoals het origineel: %2.",
+ "c-adapter-test-5": "ELM Electronics heeft nooit een v1.5 uitgebracht. Die staat bijna alleen op klonen.",
+ "c-adapter-test-6": "Alle geteste commando's tot v2.0 worden beantwoord zoals bij het origineel.",
+ "c-adapter-test-7": "Waarschijnlijk een kloon die zich uitgeeft voor %1 maar zich gedraagt als %2: commando's vanaf %3 ontbreken of worden anders beantwoord.",
+ "c-adapter-test-8": "Waarschijnlijk een kloon: hij meldt v1.5, een versie die het origineel nooit had, en gedraagt zich als een ELM327 %1.",
+ "c-adapter-test-9": "Antwoordtijd op 0100: gemiddeld %1 ms (%2 pogingen)",
+ "c-adapter-test-10": "STDI meldt: %1",
+ "c-adapter-test-11": "STI meldt: %1",
+ "c-adapter-test-12": "STN-chip (%1): geen ELM327 en ook geen kloon, maar een eigen, compatibele chip van ScanTool.net. Hij beantwoordt de ELM327-commando's zoals %2.",
+ "c-adapter-test-13": "Op het verzonnen commando ATQX antwoordt de adapter met OK in plaats van ?.",
+ "c-adapter-test-14": "De adapter noemt zich %1, maar bevestigt ook commando's die niet bestaan. Welke functies hij echt heeft, is daarom niet betrouwbaar te testen. Dat is typisch voor eenvoudige klonen.",
+ "c-adapter-test-15": "De adapter kan meer dan de opgegeven versie %1 doet verwachten (zoals %2). Het origineel zou dat niet kunnen; waarschijnlijk is het andere firmware.",
+ "c-adapter-test-16": "De adapter meldt geen herkenbare ELM327-versie. Hij beantwoordt de commando's als een ELM327 %1.",
+ "c-adapter-test-17": "Het gedrag past bij een echte ELM327 %1 (commando's tot v2.0 zijn getest). Een goed gemaakte kloon is van buitenaf alleen niet met zekerheid te onderscheiden.",
+ "c-adapter-test-18": "Het gedrag past bij een echte ELM327 %1. Een goed gemaakte kloon is van buitenaf alleen niet met zekerheid te onderscheiden.",
+ "c-adapter-test-19": "De gemelde versie %1 hoort niet bij de versies van het origineel die Caruspex kent.",
+ "c-adapter-test-20": "Spanning op de OBD-aansluiting: %1 V",
+ "c-adapter-test-21": "Met aantal antwoorden (0100 1): gemiddeld %1 ms"
+}

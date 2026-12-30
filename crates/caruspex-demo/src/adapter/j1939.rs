@@ -16,8 +16,35 @@ use crate::truck::TimedFrame;
 const SPAN_MS: u64 = 5000;
 
 impl Impl {
+    /// The pack decides, since any pack can be chosen for either vehicle.
     pub(crate) fn is_truck(&self) -> bool {
-        self.truck.is_some()
+        if self.pack.is_some() {
+            self.has_j1939()
+        } else {
+            self.options.vehicle == DemoVehicle::Truck
+        }
+    }
+
+    fn j1939_target_kbit(&self) -> Option<u32> {
+        self.pack.as_ref().and_then(|p| p.j1939_bitrate())
+    }
+
+    fn has_j1939(&self) -> bool {
+        self.j1939_target_kbit().is_some()
+    }
+
+    fn j1939_broadcasts(&self, from_ms: u64, to_ms: u64) -> Vec<TimedFrame> {
+        match &self.pack {
+            Some(p) => p.j1939_broadcasts(from_ms, to_ms),
+            None => Vec::new(),
+        }
+    }
+
+    fn j1939_on_frame(&mut self, id: u32, data: &[u8], at_ms: u64) -> Vec<TimedFrame> {
+        match self.pack.as_mut() {
+            Some(p) => p.j1939_on_frame(id, data, at_ms),
+            None => Vec::new(),
+        }
     }
 
     fn j1939_protocol(&self) -> bool {
@@ -59,13 +86,10 @@ impl Impl {
                     self.unknown()
                 });
             }
-            "MA" if self.is_truck() && self.j1939_protocol() => {
+            "MA" if self.has_j1939() && self.j1939_protocol() => {
                 let start = self.truck_ms();
-                let frames = if self.j1939_kbit() == 250 {
-                    self.truck
-                        .as_ref()
-                        .map(|t| t.broadcasts(start, start + SPAN_MS))
-                        .unwrap_or_default()
+                let frames = if self.j1939_target_kbit() == Some(self.j1939_kbit()) {
+                    self.j1939_broadcasts(start, start + SPAN_MS)
                 } else {
                     Vec::new()
                 };
@@ -129,16 +153,15 @@ impl Impl {
         if self.auto_format && !self.js && data.len() == 3 {
             data.reverse();
         }
-        if self.truck.is_none() || self.j1939_kbit() != 250 {
-            // No truck, or the wrong bit rate: nobody acknowledges the frame.
+        if self.j1939_target_kbit() != Some(self.j1939_kbit()) {
+            // No J1939 vehicle, or the wrong bit rate: nobody acknowledges the frame.
             return Some(Response::new(&["CAN ERROR"], 60.0));
         }
         let id = ((self.cp as u32 & 0x1F) << 24) | (self.header24 as u32 & 0x00FF_FFFF);
         self.last_frame = data.clone();
         let start = self.truck_ms();
-        let truck = self.truck.as_mut()?;
-        let mut frames = truck.on_frame(id, &data, start);
-        frames.extend(truck.broadcasts(start, start + SPAN_MS));
+        let mut frames = self.j1939_on_frame(id, &data, start);
+        frames.extend(self.j1939_broadcasts(start, start + SPAN_MS));
         frames.sort_by_key(|f| f.at_ms);
         self.print_frames(frames, start);
         let mut r = Response::empty();

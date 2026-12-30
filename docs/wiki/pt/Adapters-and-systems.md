@@ -18,6 +18,7 @@
 | Adaptadores USB candleLight (CANable, CANtact) | sim, sem driver | como SocketCAN | sim, sem driver | não | não |
 | SocketCAN | não | sim | não | não | não |
 | J2534 PassThru | sim | não | não | não | não |
+| Adaptador OpenDIAG (USB ou Bluetooth LE) | sim | sim | sim | sim, com cabo OTG | só Bluetooth LE |
 | PEAK PCAN, Kvaser com o driver do fabricante | sim | como SocketCAN | não | não | não |
 
 "Sim" significa que o Caruspex dá suporte. O que foi realmente testado com um carro está em [Carros testados](Tested-cars.md).
