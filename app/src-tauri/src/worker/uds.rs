@@ -356,8 +356,14 @@ impl Worker {
             let at = if family.is_empty() { 0 } else { list.len() };
             list.splice(at..at, first);
             for unit in self.units_of_this_model(family) {
+                // Known by name and answer now: the sweep leaves both alone.
+                let swept = |d: &EcuDefinition| {
+                    d.any_answer && (d.request == unit.request || d.request == unit.response)
+                };
+                list.retain(|d| !swept(d));
                 if !list.iter().any(|d| d.request == unit.request) {
-                    list.push(unit);
+                    let at = list.iter().position(|d| d.any_answer);
+                    list.insert(at.unwrap_or(list.len()), unit);
                 }
             }
             self.leave_out(&mut list, family);
@@ -418,7 +424,7 @@ impl Worker {
         let cancel = self.cancel.clone();
         let is_cancelled = move || cancel.load(Ordering::SeqCst);
         let mut soon = self.soon_after_all();
-        let mut presence = find_present_ecus(&mut self.elm, &list, Some(&is_cancelled));
+        let mut presence = find_present_ecus(&mut self.elm, &mut list, Some(&is_cancelled));
 
         // One unit at a time, so every answer reaches the page right away.
         let mut present = 0;
@@ -444,9 +450,9 @@ impl Worker {
                     break;
                 }
                 if presence.is_some() {
-                    let again: Vec<EcuDefinition> =
+                    let mut again: Vec<EcuDefinition> =
                         silent.iter().map(|&i| list[i].clone()).collect();
-                    let found = find_present_ecus(&mut self.elm, &again, Some(&is_cancelled));
+                    let found = find_present_ecus(&mut self.elm, &mut again, Some(&is_cancelled));
                     presence = found.map(|found| {
                         let mut all = vec![false; total];
                         for (&i, there) in silent.iter().zip(found) {
@@ -477,6 +483,11 @@ impl Worker {
                 }),
             );
             turn += 1;
+            // Where a unit has answered, nobody listens.
+            let answered = |&(_, id, wide): &(u32, u32, bool)| id == def.request && !wide;
+            if def.any_answer && self.found_units.iter().any(answered) {
+                continue;
+            }
             // This one has answered OBD, so it is there. Some let the first
             // question of a diagnostic session pass: they get the second round
             // as well.
