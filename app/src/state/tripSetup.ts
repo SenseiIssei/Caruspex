@@ -42,7 +42,8 @@ const validFuel = (v: unknown): v is 1 | 2 => v === 1 || v === 2;
 const validDisplacement = (v: unknown): v is number =>
   typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 8;
 
-// The fuel price stays one value for the app: it is what the owner pays.
+// The price typed on the trip page is one value for the app. It counts for
+// cars without a price in their fuel log (state/fuelPrice.ts).
 export function loadPrice(): number {
   const price = readOld().price;
   return typeof price === "number" && Number.isFinite(price) && price >= 0 ? price : usualPrice();

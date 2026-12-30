@@ -362,7 +362,7 @@ Gereksinimler: kararlı Rust araç zinciri (edition 2024, Rust 1.94 veya daha ye
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows için WebView2 çalışma zamanı gerekir (Windows 10 ve 11'in parçasıdır), macOS için ekstra bir şey gerekmez.
+Windows için Visual Studio'nun C++ araçları ([Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) içindeki "Desktop development with C++" iş yükü) ve WebView2 çalışma zamanı (Windows 10 ve 11'in parçasıdır), macOS için Xcode'un komut satırı araçları (`xcode-select --install`) gerekir.
 
 Arayüz bağımlılıklarını bir kez kurun, sonra komut satırı aracını ve uygulamayı derleyin:
 
@@ -430,7 +430,7 @@ ve yenilerle bir issue açar.
 cargo test --workspace
 ```
 
-Yaklaşık 1.260 test birkaç dakikada çalışır, hepsi araba olmadan. ELM327 yanıt ayrıştırıcısını, arıza kodu çözmeyi,
+Yaklaşık 2.000 test birkaç dakikada çalışır, hepsi araba olmadan. ELM327 yanıt ayrıştırıcısını, arıza kodu çözmeyi,
 PID dönüşümünü, araç profillerini ve VIN çözücüyü, demo araca karşı OBD-II ve UDS hizmetlerini,
 simüle edilmiş kontrol ünitelerine karşı tam KWP1281 ve KWP2000 oturumlarını, sahte ağ geçitlerine karşı ENET (HSFZ) ve DoIP'i,
 sahte bir sürücüye karşı SLCAN ve J2534 yolunu, kayıtları ve tekrar oynatmayı ve analizi (sağlık kontrolü, akü testi,
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Uyarı lambası, hazır olma ve arıza kodları; VIN ele veriyorsa marka için anlamıyla birlikte |
 | `vin` | VIN, ne söylediği (üretici, ülke, model yılı, kontrol hanesi) ve kataloktan eşleşen araba |
 | `freeze` | Her dondurulmuş kare, kayıtlı arıza başına bir tane |
+| `lifetime` | Araba yeniyken başlayan toplam mesafe, yakıt ve motor çalışma süresi; AB'deki yeni arabalar bunları 2021'den beri vermek zorundadır. Doğrulanmadı: yanıtın yapısı yalnızca bir arabada kontrol edildi |
 | `health` | Sağlık kontrolü: arızalar, hazır olma, mod 06 ve canlı bir seri (`--seconds N`, varsayılan 15) |
 | `probe` | Adaptör testi: ELM327'nin gerçekte ne olduğu, hangi komutları bildiği, gidiş dönüş süreleri |
 | `uds` | CAN üzerinde UDS: her kontrol ünitesinin kimliği ve arıza belleği (kendi adresleriniz için `--ids A,B,...`) |
 | `custom` | Yerleşik bir paketten (`--pack NAME`) veya bir Torque CSV'den (`--csv FILE`) üretici ve özel değerler, bir kez |
+| `log` | Canlı değerler CSV olarak, satır satır bir dosyaya veya standart çıktıya (`--pids 0C,0D`, `--every MS`, `--seconds N`); bir gün sonra da bir dakika sonraki kadar az bellek kullanır |
+| `pids` | Arabanın sunduğu canlı değerler (mod 01) CSV olarak veya `--json` ile JSON olarak. CSV'de VIN yoktur |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Canlı değerler, VIN ve ilk dondurulmuş kare, silme, hepsi kontrol ünitesi başına, seri portlar, KKL kablosu öz testi |
 | `enet`, `interfaces` | Ağda BMW ve Mini arabalarını ve DoIP'li arabaları arar; bu bilgisayarın CAN arayüzlerini listeler (J2534 sürücüleri, SocketCAN) |
+| `mcp` | MCP sunucusu: Claude Desktop, Claude Code, VS Code veya Cursor gibi yapay zekâ programları arabayı Caruspex üzerinden okur, bkz. [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Programın sürümü, komut ve seçeneklerin tam listesi |
 
-`--json`, `read`, `vin`, `health`, `probe`, `freeze`, `uds` ve `custom` çıktısını betikler için JSON olarak yazdırır, `--record FILE`
+`--json`, `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds` ve `custom` çıktısını betikler için JSON olarak yazdırır, `--record FILE`
 adaptörle yapılan tüm oturumu `--replay` için kaydeder, `--fast-timing` adaptörü agresif uyarlamalı
 zamanlamaya geçirir, `-v` her adaptör komutunu günlüğe yazar (`--json` ile birlikte stderr'e). `caruspex_cli help` her şeyi listeler.
+`--no-can`, 2003 veya 2004 model bir Toyota 4Runner'ı CAN'den uzak tutar (tek bir deneme bile denge kontrolünü bozabilir).
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -529,10 +534,12 @@ crates/caruspex-vehicles/   VIN çözücü ve araç kataloğu (markalar, modelle
 crates/caruspex-data/       Arıza kodları, PID'ler, kontrol ünitesi adresleri, koddan bileşene eşleme
 crates/caruspex-link/       Adaptöre giden yollar (seri, TCP, Bluetooth LE), ELM327 sürücüsü, adaptör testi
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 ve KWP1281 (K-Line, bayt bayt)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Kayıtlar ve tekrar oynatma, özel değerler (Torque CSV, PID paketleri), JSON yazıcı
 crates/caruspex-analysis/   Sağlık kontrolü, sürüş döngüsü rehberi, yolculuk bilgisayarı, performans zamanlayıcısı, akü testi
 crates/caruspex-demo/       Yerleşik demo araç: simüle edilmiş kontrol üniteli bir ELM327
+crates/caruspex-local/      Uygulamanın bağlantısını caruspex_cli mcp komutuna ödünç verdiği yerel kanal
+crates/caruspex-mcp/        Yapay zekâ programları için MCP sunucusu (caruspex_cli mcp)
 crates/caruspex-cli/        Komut satırı aracı, referans dosya testleriyle birlikte
 app/src/                    Arayüz: React 19 ve TypeScript (sayfalar, kabuk, durum, rapor, i18n)
 app/src-tauri/              Tauri uygulaması: pencere, komutlar, güncelleme denetimi, komut satırı seçenekleri
@@ -581,10 +588,11 @@ Kod, veri ve çeviriler:
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Gerçek araçlardan ve bilgisayarlardan gelen ve bir düzeltmeye yol açan bildirimler: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Gerçek araçlardan ve bilgisayarlardan gelen ve bir düzeltmeye yol açan bildirimler: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->
