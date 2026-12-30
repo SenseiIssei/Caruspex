@@ -1,0 +1,23 @@
+{
+ "c-adapter-test-1": "AT@1 bildiriyor: %1",
+ "c-adapter-test-2": "ATI bildiriyor: %1",
+ "c-adapter-test-3": "İsteğin sonuna beklenen yanıt sayısını ekleyin (örneğin 0100 1). Adaptör o zaman başka kontrol ünitelerini beklemez: burada %2 yerine %1 ms.",
+ "c-adapter-test-4": "Komut kümesi %1 gibi. Orijinal gibi yanıtlanmayanlar: %2.",
+ "c-adapter-test-5": "ELM Electronics hiçbir zaman v1.5 yayımlamadı. Bu sürüm neredeyse yalnızca klonlarda görülür.",
+ "c-adapter-test-6": "v2.0 sürümüne kadar denenen tüm komutlar orijinaldeki gibi yanıtlanıyor.",
+ "c-adapter-test-7": "Muhtemelen kendini %1 olarak tanıtan ama %2 gibi davranan bir klon: %3 ve sonrasının komutları eksik ya da farklı yanıtlanıyor.",
+ "c-adapter-test-8": "Muhtemelen bir klon: orijinalde hiç olmayan v1.5 sürümünü bildiriyor ve ELM327 %1 gibi davranıyor.",
+ "c-adapter-test-9": "0100 için yanıt süresi: ortalama %1 ms (%2 deneme)",
+ "c-adapter-test-10": "STDI bildiriyor: %1",
+ "c-adapter-test-11": "STI bildiriyor: %1",
+ "c-adapter-test-12": "STN çipi (%1): ELM327 değil, klon da değil; ScanTool.net'in kendi uyumlu çipi. ELM327 komutlarını %2 gibi yanıtlıyor.",
+ "c-adapter-test-13": "Adaptör, uydurma ATQX komutuna ? yerine OK ile yanıt veriyor.",
+ "c-adapter-test-14": "Adaptör kendini %1 olarak tanıtıyor ama var olmayan komutları da onaylıyor. Bu yüzden gerçekte hangi işlevlere sahip olduğu güvenilir biçimde sınanamaz. Bu, basit klonlar için tipiktir.",
+ "c-adapter-test-15": "Adaptör, bildirdiği %1 sürümünden beklenenden fazlasını yapabiliyor (%2 gibi). Orijinali bunu yapmazdı; büyük olasılıkla farklı bir aygıt yazılımı.",
+ "c-adapter-test-16": "Adaptör tanınabilir bir ELM327 sürümü bildirmiyor. Komutları ELM327 %1 gibi yanıtlıyor.",
+ "c-adapter-test-17": "Davranışı gerçek bir ELM327 %1 ile uyuşuyor (v2.0 sürümüne kadar komutlar denendi). Yine de iyi yapılmış bir klon dışarıdan kesin olarak ayırt edilemez.",
+ "c-adapter-test-18": "Davranışı gerçek bir ELM327 %1 ile uyuşuyor. Yine de iyi yapılmış bir klon dışarıdan kesin olarak ayırt edilemez.",
+ "c-adapter-test-19": "Bildirilen %1 sürümü, Caruspex'in bildiği orijinal sürümler arasında yok.",
+ "c-adapter-test-20": "OBD soketindeki gerilim: %1 V",
+ "c-adapter-test-21": "Yanıt sayısı ile (0100 1): ortalama %1 ms"
+}

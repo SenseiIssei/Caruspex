@@ -818,14 +818,26 @@ pub(crate) async fn read_model_file(path: String) -> Result<tauri::ipc::Response
         .map(str::to_ascii_lowercase)
         .unwrap_or_default();
     if !TYPES.contains(&ext.as_str()) {
-        return Err(format!("{}: not a glTF model", path.display()));
+        return Err(args(
+            caruspex_i18n::l("%1: kein glTF-Modell", "%1: not a glTF model"),
+            &[&path.display()],
+        ));
     }
     if is_device_path(&path) {
-        return Err(format!("{}: not a file on this device", path.display()));
+        return Err(args(
+            caruspex_i18n::l(
+                "%1: keine Datei auf diesem Gerät",
+                "%1: not a file on this device",
+            ),
+            &[&path.display()],
+        ));
     }
     let size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
     if size > LIMIT {
-        return Err(format!("{}: larger than 512 MB", path.display()));
+        return Err(args(
+            caruspex_i18n::l("%1: größer als 512 MB", "%1: larger than 512 MB"),
+            &[&path.display()],
+        ));
     }
     tauri::async_runtime::spawn_blocking(move || std::fs::read(&path))
         .await
@@ -2656,7 +2668,7 @@ pub(crate) fn calibration_set_switches(
 ) -> Result<crate::calibration::store::CurveConfig> {
     let base = crate::calibration::store::folder(&state.garage_path);
     let (cfg_opt, _) = crate::calibration::store::read_curve(&base, &car_id, &curve_name);
-    let mut cfg = cfg_opt.ok_or_else(|| format!("Curve '{curve_name}' not found."))?;
+    let mut cfg = cfg_opt.ok_or_else(|| crate::calibration::store::no_curve(&curve_name))?;
     cfg.collect = collect;
     cfg.raw_capture = collect && raw_capture;
     let saved = crate::calibration::store::save_curve(&base, &car_id, cfg)?;
