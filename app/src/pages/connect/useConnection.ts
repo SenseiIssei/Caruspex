@@ -103,6 +103,12 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
       return route && fits(route) ? route : undefined;
     };
     switch (override?.mode ?? s.mode) {
+      case "kkl":
+        // There is no ELM327 in the cable that could answer the search of this
+        // page; the KKL page speaks the protocols of the control units itself.
+        setProMode(true);
+        navigate("scan");
+        return;
       case "bmw":
         // The K+DCAN and KKL cable talk to the units on the BMW page.
         setProMode(true);

@@ -61,8 +61,9 @@ export function protocolOrderFor(
   return setting === "can" ? ORDER_CAN_FIRST : ORDER_KLINE_FIRST;
 }
 
-// "bmw": BMW's E series on the K-line, which goes to its own page.
-export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "bmw";
+// "kkl" and "bmw": cables without an ELM327, which talk to the control units
+// on their own pages (the KKL scan, BMW's E series on the K-line).
+export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "kkl" | "bmw";
 
 export interface BleChoice {
   id: string;

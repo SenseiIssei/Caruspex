@@ -3,8 +3,9 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
-import { isAndroid, isIos, isMobileApp, noKLineCable } from "../../lib/platform";
+import { isAndroid, isIos, isMobileApp, noKklCable, noKLineCable } from "../../lib/platform";
 import { endsTyping } from "../../lib/typing";
+import { cableNote } from "../../state/kLine";
 import { BluetoothPermission, ModeChip, ObdlinkMxNote, RefreshButton } from "./parts";
 import { CAN_RATES, CAN_WIFI, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
@@ -88,7 +89,7 @@ export function AdapterOptions({
   useEffect(() => {
     if (inUse) setMore(true);
   }, [inUse]);
-  const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
+  const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "kkl" && mode !== "bmw";
   const rareChips = (
     <>
       {/* On a phone: the network of the car and the CAN interfaces that come over Wi-Fi. */}
@@ -141,6 +142,7 @@ export function AdapterOptions({
         )}
         {isMobileApp ? null : bleChip}
         <ModeChip mode="wifi" current={mode} icon="wifi" label={tr("WLAN")} onPick={setMode} />
+        {noKklCable ? null : <ModeChip mode="kkl" current={mode} icon="cable" label={tu("KKL-Kabel")} onPick={setMode} />}
         <ModeChip mode="demo" current={mode} icon="sparkles" label={tr("Demo-Auto")} onPick={setMode} />
         {pro ? rareChips : null}
       </div>
@@ -276,6 +278,16 @@ export function AdapterOptions({
                       "automatische Adresse. Caruspex liest nur, Codieren und Flashen gehören " +
                       "in die Werkstattsoftware.",
                   )}
+            </div>
+          </>
+        ) : null}
+
+        {mode === "kkl" ? (
+          <>
+            <div className="hint">{tu("USB-Kabel ohne ELM327, für ältere VW, Audi, Seat und Skoda.")}</div>
+            <div className="hint">
+              {tu("Das KKL-Kabel spricht direkt mit den Steuergeräten. Das geht auf der Seite Steuergeräte über KKL, die mit dem Profimodus kommt; der wird dafür eingeschaltet.")}
+              {cableNote()}
             </div>
           </>
         ) : null}

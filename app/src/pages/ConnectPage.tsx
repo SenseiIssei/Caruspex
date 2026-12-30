@@ -30,6 +30,7 @@ import "../components/J1939.css";
 const tr = translator("caruspex::ConnectPage");
 const tbmw = translator("caruspex::BmwPage");
 const tf = translator("caruspex::FindAdapters");
+const tu = translator("caruspex::Usability");
 
 export default function ConnectPage() {
   const pro = useProMode();
@@ -102,7 +103,7 @@ export default function ConnectPage() {
             className="connect-button"
             onClick={() => startConnect()}
           >
-            {connected ? tr("Trennen") : mode === "bmw" ? tbmw("Zur BMW-Seite") : anyway ? tr("Trotzdem verbinden") : tr("Verbinden")}
+            {connected ? tr("Trennen") : mode === "kkl" ? tu("Zur KKL-Seite") : mode === "bmw" ? tbmw("Zur BMW-Seite") : anyway ? tr("Trotzdem verbinden") : tr("Verbinden")}
           </Button>
           {!connected && reconnecting ? (
             <Button variant="danger" icon="x" className="connect-button" onClick={stopReconnect}>
