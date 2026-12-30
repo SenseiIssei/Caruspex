@@ -224,11 +224,12 @@ impl Elm327 {
     /// protocols, because requests for a car could not be checked there. For
     /// a truck only the frames of [`truck_frame_may_leave`] go out.
     fn select_j1939_rate(&mut self, kbit: u32) -> bool {
-        let mut ok = |command| answered_ok(&self.send_line(command, DEFAULT_SEND_TIMEOUT_MS));
+        let stn = self.stn;
+        let mut ok = |command: &str| answered_ok(&self.send_line(command, DEFAULT_SEND_TIMEOUT_MS));
         if kbit != 500 {
             return ok("ATSPA");
         }
-        if self.stn && ok("ATSPA") && ok("STPBR 500000") {
+        if stn && ok("ATSPA") && ok("STPBR 500000") {
             return true;
         }
         ok("ATPB4201") && ok("ATSPB")

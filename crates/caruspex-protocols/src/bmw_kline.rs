@@ -925,11 +925,15 @@ impl<S: ByteStream> BmwKLine<S> {
         address: u8,
         identification: &str,
     ) -> Result<bool, String> {
-        match self.identify(protocol, address, false) {
+        let same = match self.identify(protocol, address, false) {
             Ok(text) => Ok(text == identification),
             Err(BmwError::Failed(_)) => Ok(identification.is_empty()),
             Err(error) => Err(error.message()),
+        };
+        if same != Ok(true) {
+            self.stop_session();
         }
+        same
     }
 
     pub fn read_faults(
