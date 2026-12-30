@@ -1217,10 +1217,10 @@ impl<'a> Uds<'a> {
         ex
     }
 
-    /// The faults of a Saab 9-3 unit after it refused 19 02, over the older
-    /// service A9 81. `None` for every other unit and every other answer.
+    /// The faults of a GM or Saab 9-3 unit after it refused 19 02, over the
+    /// older service A9 81. `None` for every other unit and every other answer.
     fn older_fault_list(&mut self, unit: &EcuDefinition) -> Option<Result<Vec<UdsDtc>, String>> {
-        if !unit.gm_fault_list || self.refused != Some(0x11) {
+        if unit.gm_fault_mask == 0 || self.refused != Some(0x11) {
             return None;
         }
         let list = crate::gmlan::read_fault_list(self.elm, unit);
@@ -1555,22 +1555,35 @@ impl<'a> Uds<'a> {
         info
     }
 
-    /// The identification of a control unit with GM's older protocol (Saab
-    /// 9-3): it refuses service 22 with 7F 22 11 and names itself on service
-    /// 1A, which only reads. `None` when the unit knows 22, or not 1A either.
-    fn read_info_gm(&mut self) -> Option<UdsEcuInfo> {
+    /// The identification of a control unit with GM's older protocol: it
+    /// refuses service 22 and names itself on service 1A, which only reads.
+    /// `None` when the unit knows 22, or not 1A either.
+    ///
+    /// A Saab 9-3 has no service 22 (7F 22 11). A GM has it and may not know
+    /// this number only (7F 22 31). Its first software number is under C1 and
+    /// its part number under CB (opendbc, gm/values.py at 992f4c6, MIT, and
+    /// `OBDScanner` at af1ca44, MIT); the source for the Saab reads C1 as the
+    /// hardware.
+    fn read_info_gm(&mut self, saab: bool) -> Option<UdsEcuInfo> {
         let ex = self.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS);
-        if ex.nrc != Some(0x11) {
-            return None;
+        match ex.nrc {
+            Some(0x11) => {}
+            Some(0x12 | 0x31) if !saab => {}
+            _ => return None,
         }
-        let info = UdsEcuInfo {
+        let mut info = UdsEcuInfo {
             vin: clean_ascii(&self.gm_did(0x90)),
             system_name: clean_ascii(&self.gm_did(0x97)),
             part_number: gm_part_number(&self.gm_did(0xCB)),
-            hardware_version: gm_part_number(&self.gm_did(0xC1)),
-            software_version: gm_part_number(&self.gm_did(0xC2)),
             ..UdsEcuInfo::default()
         };
+        let first = gm_part_number(&self.gm_did(0xC1));
+        if saab {
+            info.hardware_version = first;
+            info.software_version = gm_part_number(&self.gm_did(0xC2));
+        } else {
+            info.software_version = first;
+        }
         (info != UdsEcuInfo::default()).then_some(info)
     }
 
@@ -1923,13 +1936,15 @@ fn scan(
                 out.push(ecu);
                 continue;
             }
-            // Only the units of the Saab list are asked with 1A.
-            let older = if def.family == "SAAB" {
-                uds.read_info_gm()
+            // Only the units of a Saab or a GM are asked with 1A.
+            let saab = def.family == "SAAB";
+            let older = if saab || def.family == "GM" && !def.extended29 {
+                uds.read_info_gm(saab)
             } else {
                 None
             };
-            let by_older_service = older.is_some();
+            // What the numbers of a GM mean, two sources say.
+            let by_older_service = saab && older.is_some();
             ecu.info = older.unwrap_or_else(|| {
                 // The GR Supra is a BMW under its skin (6F1).
                 if def.family == "TOYOTA" && def.request != 0x6F1 {

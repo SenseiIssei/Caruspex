@@ -6,7 +6,7 @@ use std::time::Instant;
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, ecu_definitions, ecu_from_ids, ecu_names, is_partial_list,
-    leave_out_alarm_units, mark_saab_fault_lists, name_swept_units, units_of_model, wide_ecu_sweep,
+    leave_out_alarm_units, mark_gm_fault_lists, name_swept_units, units_of_model, wide_ecu_sweep,
     wide_unit,
 };
 use caruspex_protocols::{
@@ -180,7 +180,7 @@ fn plan(car: &Car) -> Plan {
         }
     }
     let left_out = leave_out_alarm_units(&mut list, &badge);
-    mark_saab_fault_lists(&mut list, &car.vin);
+    mark_gm_fault_lists(&mut list, &car.vin, family == "GM");
     Plan {
         family,
         list,
