@@ -588,6 +588,24 @@ fn values_an_audi_a6_showed_as_raw_formulas() {
 }
 
 #[test]
+fn the_values_of_the_esp_keep_their_sign() {
+    // Until now a number just below zero was one just below 65536.
+    let _lang = german();
+    for (formula, a, b, value, label) in [
+        (0x51, 0xFF, 0xFF, -1.0, "Lenkung (unbestätigt)"),
+        (0x51, 0x80, 0x00, -32768.0, "Lenkung (unbestätigt)"),
+        (0x52, 0xFF, 0x9C, -100.0, "Formel 52"),
+        (0x53, 0xFF, 0xF6, -10.0, "Bremse (unbestätigt)"),
+        (0x55, 0x03, 0xE8, 1000.0, "Formel 55"),
+    ] {
+        let v = decode_measurement(formula, a, b);
+        assert!(v.valid && approx(v.value, value), "{formula:02X}: {v:?}");
+        assert_eq!(v.unit, "", "{formula:02X}");
+        assert_eq!(v.label, label);
+    }
+}
+
+#[test]
 fn a_measuring_value_marked_valid_is_a_number() {
     for formula in 0..=255u8 {
         for a in [0u8, 1, 127, 128, 255] {
