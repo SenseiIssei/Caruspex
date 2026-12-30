@@ -1,8 +1,8 @@
 // What the browser demo has to share with the simulated car of the app.
 import { afterAll, describe, expect, it } from "vitest";
-import { L, setCoreLanguage } from "./core";
+import { setCoreLanguage } from "./core";
 import { builtinPackList } from "./pack";
-import { SUPPORTED_PIDS, keysOfPid, pidTable } from "./pids";
+import { SUPPORTED_PIDS, keysOfPid } from "./pids";
 
 const packs = import.meta.glob<{ id: string; name: { de: string; en: string } }>("../../../../crates/caruspex-demo/packs/*.json", {
   eager: true,
