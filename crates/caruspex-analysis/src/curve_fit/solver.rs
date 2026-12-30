@@ -111,45 +111,6 @@ impl CurveEval {
         self.knots[self.dens.len()]
     }
 
-    /// Volume G(L) continued past the trusted range with the density of the
-    /// nearest end interval. Below the first knot the result is negative: the
-    /// volume between L and the first knot.
-    pub fn eval_g_extrapolated(&self, l: f64) -> f64 {
-        let m = self.dens.len();
-        if m == 0 {
-            return 0.0;
-        }
-        let x_min = self.knots[0];
-        let x_max = self.knots[m];
-        if l < x_min {
-            return (l - x_min) * self.dens[0];
-        }
-        if l > x_max {
-            return self.g_knots[m] + (l - x_max) * self.dens[m - 1];
-        }
-        self.eval_g(l)
-    }
-
-    /// Share of the full capacity in percent at sensor reading `l`, where the
-    /// full capacity is the volume from `s_min` (empty, 0 %) to `s_max`
-    /// (full, 100 %), continued past the trusted range with the end densities.
-    /// So the result is 0 at `s_min` and 100 at `s_max`, whatever the trusted
-    /// range is. `None` when that volume is not positive.
-    pub fn eval_share_of_full(&self, l: f64, s_min: f64, s_max: f64) -> Option<f64> {
-        let g_empty = self.eval_g_extrapolated(s_min);
-        let full = self.eval_g_extrapolated(s_max) - g_empty;
-        if full <= 0.0 || !full.is_finite() {
-            return None;
-        }
-        let l = l.clamp(s_min.min(s_max), s_min.max(s_max));
-        Some(100.0 * (self.eval_g_extrapolated(l) - g_empty) / full)
-    }
-
-    /// Volume from `s_min` to `s_max`, continued past the trusted range.
-    pub fn full_capacity(&self, s_min: f64, s_max: f64) -> f64 {
-        self.eval_g_extrapolated(s_max) - self.eval_g_extrapolated(s_min)
-    }
-
     pub fn eval_g(&self, l: f64) -> f64 {
         let m = self.dens.len();
         let x_min = self.knots[0];
@@ -1077,6 +1038,8 @@ pub struct DriveFitResult {
     pub rms: f64,
     pub lm_iters: usize,
     pub visited: Vec<(f64, f64)>,
+    /// Exact lowest and highest readings used by the fit, if any.
+    pub observed: Option<(f64, f64)>,
     pub grid_corr: Vec<f64>,    // len 101 (L = 0..=100)
     pub grid_dev: Vec<f64>,     // len 101
     pub grid_corr_sd: Vec<f64>, // len 101
@@ -1388,6 +1351,15 @@ impl AdaptiveSolver {
         }
 
         let u_cap = eval_uncertainty_at_l(&curve, &cov_q, self.cfg.trusted_max);
+        let mut observed: Option<(f64, f64)> = None;
+        for seg in &self.segs {
+            for pt in &seg.points {
+                observed = Some(match observed {
+                    Some((lo, hi)) => (lo.min(pt.l), hi.max(pt.l)),
+                    None => (pt.l, pt.l),
+                });
+            }
+        }
         let g100 = curve.g_knots[curve.dens.len()];
         let rms = self.compute_data_rms(&curve);
         let reliability = self.compute_reliability(&curve, &cov_q, u_cap.g, u_cap.g_sd);
@@ -1405,6 +1377,7 @@ impl AdaptiveSolver {
             rms,
             lm_iters,
             visited: self.visited.clone(),
+            observed,
             grid_corr,
             grid_dev,
             grid_corr_sd,

@@ -327,6 +327,9 @@ pub fn solve_curve_progressive(input: &FitInput) -> Result<Vec<ProgressiveFrame>
             seg.id.clone()
         };
         let drive_res = solver.add_segment_and_fit(seg);
+        if drive_res.observed.is_none() {
+            continue;
+        }
         let fit = drive_result_to_fit(
             &drive_res,
             input,
@@ -697,29 +700,16 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
     let mut estimated_capacity = None;
     let mut capacity_disagreement = None;
 
+    let cumulative = |x: f64| eval_piecewise(&dedup, x.clamp(x_lo, x_hi));
+    let native = |x: f64| native_corrected(x, x_lo, x_hi, &cumulative);
+    let trusted = input.trusted_range;
+
     let mut table: Vec<(f64, f64)> = if is_capacity_share(input) {
-        // Share of the full capacity: the chained step amounts give the volume
-        // between the step readings. Continued to the sensor limits with the
-        // density of the nearest end step, the volume from empty to full is the
-        // full capacity, and the output is that volume in percent of it.
+        // The measured change over the observed readings, scaled to the full
+        // sensor range with the average quantity per native unit over those
+        // readings. Outside the observed readings the correction is zero.
         let (s_min, s_max) = input.sensor_limits.unwrap_or((0.0, 100.0));
-        let cum_at = |x: f64| -> f64 {
-            let first = dedup[0];
-            let last = dedup[dedup.len() - 1];
-            if x < first.0 {
-                let next = dedup[1];
-                let d = (next.1 - first.1) / (next.0 - first.0).max(1e-9);
-                return first.1 + (x - first.0) * d;
-            }
-            if x > last.0 {
-                let prev = dedup[dedup.len() - 2];
-                let d = (last.1 - prev.1) / (last.0 - prev.0).max(1e-9);
-                return last.1 + (x - last.0) * d;
-            }
-            eval_piecewise(&dedup, x)
-        };
-        let v_empty = cum_at(s_min);
-        let full_volume = cum_at(s_max) - v_empty;
+        let full_volume = (dedup[n - 1].1 - dedup[0].1) * (s_max - s_min) / (x_hi - x_lo);
         if full_volume <= 0.0 || !full_volume.is_finite() {
             return Err("Measured steps do not give a positive full capacity.".to_string());
         }
@@ -738,55 +728,31 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         } else {
             estimated_capacity = Some(full_volume);
         }
-        let share = |x: f64| 100.0 * (cum_at(x) - v_empty) / full_volume;
-        // A reference point gives the absolute level; otherwise the level
-        // follows from empty at the lowest sensor reading.
+        let base: Vec<(f64, f64)> = dedup.iter().map(|&(x, _)| (x, native(x))).collect();
+        let base_full = finish_table(base.clone(), input, trusted);
+        // A reference point gives the absolute level. Outside the observed
+        // data it is compared with the line to the identity endpoint.
         let shift = input
             .anchors
             .first()
-            .map(|a| a.y_obs - share(a.x))
+            .map(|a| a.y_obs - eval_piecewise(&base_full, a.x))
             .unwrap_or(0.0);
-        let mut xs: Vec<f64> = dedup.iter().map(|p| p.0).collect();
-        if let Some(tr) = input.trusted_range {
-            if xs[0] > tr.min + 1e-6 {
-                xs.insert(0, tr.min);
-            }
-            if *xs.last().unwrap() < tr.max - 1e-6 {
-                xs.push(tr.max);
-            }
-        }
-        let mut pts: Vec<(f64, f64)> = xs
+        let mut pts: Vec<(f64, f64)> = base
             .iter()
-            .map(|&x| (round3(x), round3((share(x) + shift).clamp(0.0, 100.0))))
+            .map(|&(x, y)| (round3(x), round3((y + shift).clamp(0.0, 100.0))))
             .collect();
         enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
-        with_outer_full_scale(pts, input.sensor_limits)
+        finish_table(pts, input, trusted)
     } else if is_diff_unit_percent(input) {
         if let Some((lo, hi)) = percent_endpoints(input)? {
             // Configured native empty and full readings define the percentage;
-            // the integrated amount determines the shape between them.
-            let cumulative = |x: f64| -> f64 {
-                if x < dedup[0].0 {
-                    let (p0, p1) = (dedup[0], dedup[1]);
-                    return p0.1 + (x - p0.0) * (p1.1 - p0.1) / (p1.0 - p0.0);
-                }
-                let n = dedup.len();
-                if x > dedup[n - 1].0 {
-                    let (p0, p1) = (dedup[n - 2], dedup[n - 1]);
-                    return p1.1 + (x - p1.0) * (p1.1 - p0.1) / (p1.0 - p0.0);
-                }
-                eval_piecewise(&dedup, x)
-            };
-            let mapping = EndpointPercent::new(input, lo, hi, &cumulative)?;
-            let mut xs: Vec<f64> = dedup.iter().map(|p| p.0).collect();
-            xs.push(lo);
-            xs.push(hi);
-            xs.sort_by(f64::total_cmp);
-            let mut pts: Vec<(f64, f64)> = xs
+            // the integrated amount determines the shape over the observed data.
+            let mapping = EndpointPercent::new(input, lo, hi, &native)?;
+            let mut pts: Vec<(f64, f64)> = dedup
                 .iter()
-                .map(|&x| (round3(x), round3(mapping.eval(&cumulative, x))))
+                .map(|&(x, _)| (round3(x), round3(mapping.eval(&native, x))))
                 .collect();
-            pts.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
+            pts = mapping.add_endpoints(pts);
             enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
             mapping.warn(input, &[(x_lo, x_hi)], &mut warnings);
             pts
@@ -800,7 +766,8 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
             )?;
             let pct_at = |c: f64| 100.0 * c / scale;
             let a = input.anchors.first().ok_or(PERCENT_NEEDS_REFERENCE)?;
-            let shift = a.y_obs - pct_at(eval_piecewise(&dedup, a.x));
+            warn_outside_reference(input, a.x, x_lo, x_hi, &mut warnings);
+            let shift = a.y_obs - pct_at(cumulative(a.x));
             let mut pts: Vec<(f64, f64)> = dedup
                 .iter()
                 .map(|&(x, c)| (round3(x), round3((pct_at(c) + shift).clamp(0.0, 100.0))))
@@ -812,10 +779,11 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
         let (tmin, tmax) = input
             .trusted_range
             .map(|r| (r.min, r.max))
+            .or(input.sensor_limits)
             .unwrap_or((x_lo, x_hi));
         let span = (tmax - tmin).max(1e-6);
+        let implied = total_delta / ((x_hi - x_lo).max(1e-6) / span);
         let scale = if let Some(cap) = input.capacity.filter(|c| *c > 0.0) {
-            let implied = total_delta / ((x_hi - x_lo).max(1e-6) / span);
             if input.capacity_fixed {
                 let rel = ((implied - cap) / cap).abs();
                 if rel > 0.15 {
@@ -829,52 +797,41 @@ fn solve_measured_steps(input: &FitInput) -> Result<FitResult, String> {
             }
             cap
         } else {
-            let implied = total_delta / ((x_hi - x_lo).max(1e-6) / span);
             estimated_capacity = Some(implied);
             implied
         };
 
-        // Anchor to a reference point if one is provided, else anchor the low
-        // end to x_lo (or tmin if x_lo is close to tmin).
-        let (anchor_x, anchor_y) = input
+        // Without a reference point, anchor the low end to its own reading.
+        let base_y = |c: f64| x_lo.clamp(tmin, tmax) + ((c - dedup[0].1) / scale) * span;
+        let base: Vec<(f64, f64)> = dedup.iter().map(|&(x, c)| (x, base_y(c))).collect();
+        let clamped: Vec<(f64, f64)> = base
+            .iter()
+            .map(|&(x, y)| (x, y.clamp(tmin, tmax)))
+            .collect();
+        let base_full = finish_table(clamped, input, trusted);
+        let shift = input
             .anchors
             .first()
-            .map(|a| (a.x, a.y_obs))
-            .unwrap_or((x_lo, x_lo.clamp(tmin, tmax)));
-        let anchor_cum = eval_piecewise(&dedup, anchor_x);
-
-        let mut pts: Vec<(f64, f64)> = dedup
+            .map(|a| a.y_obs - eval_piecewise(&base_full, a.x))
+            .unwrap_or(0.0);
+        let mut pts: Vec<(f64, f64)> = base
             .iter()
-            .map(|&(x, c)| {
-                let y = anchor_y + ((c - anchor_cum) / scale) * span;
-                (round3(x), round3(y.clamp(tmin, tmax)))
-            })
+            .map(|&(x, y)| (round3(x), round3((y + shift).clamp(tmin, tmax))))
             .collect();
-
-        // Ensure endpoints at tmin/tmax keep their own values when trusted range is set.
-        if let Some(tr) = input.trusted_range {
-            if pts.first().unwrap().0 > tr.min + 1e-6 {
-                pts.insert(0, (round3(tr.min), round3(tr.min)));
-            } else {
-                pts[0] = (round3(tr.min), round3(tr.min));
-            }
-            if pts.last().unwrap().0 < tr.max - 1e-6 {
-                pts.push((round3(tr.max), round3(tr.max)));
-            } else {
-                let last = pts.len() - 1;
-                pts[last] = (round3(tr.max), round3(tr.max));
-            }
-        }
         enforce_monotonicity(&mut pts, input.monotonic, &mut warnings);
-        with_outer_passthrough(pts, input.trusted_range, input.sensor_limits)
+        finish_table(pts, input, trusted)
     } else {
-        // Different output unit: anchor at first reference point or 0.
+        // Different output unit: anchor at first reference point or at the
+        // lowest observed reading.
         let (anchor_x, anchor_y) = input
             .anchors
             .first()
             .map(|a| (a.x, a.y_obs))
             .unwrap_or((x_lo, 0.0));
-        let anchor_cum = eval_piecewise(&dedup, anchor_x);
+        if !input.anchors.is_empty() {
+            warn_outside_reference(input, anchor_x, x_lo, x_hi, &mut warnings);
+        }
+        let anchor_cum = cumulative(anchor_x);
         let mut pts: Vec<(f64, f64)> = dedup
             .iter()
             .map(|&(x, c)| (round3(x), round3(anchor_y + (c - anchor_cum))))
@@ -1252,8 +1209,13 @@ fn drive_result_to_fit(
     let (s_min, s_max) = input
         .sensor_limits
         .unwrap_or((cfg.trusted_min, cfg.trusted_max));
-    let share_at = |x: f64| curve.eval_share_of_full(x, s_min, s_max);
-    let g_tmax = drive_res.g98; // Solver stores G(trusted_max) in g98.
+    let Some((obs_lo, obs_hi)) = drive_res.observed else {
+        return Err("No driving readings fell inside the trusted range.".to_string());
+    };
+    let cumulative = |x: f64| curve.eval_g(x.clamp(obs_lo, obs_hi));
+    let native = |x: f64| native_corrected(x, obs_lo, obs_hi, &cumulative);
+    let g_lo = cumulative(obs_lo);
+    let g_observed = cumulative(obs_hi) - g_lo;
 
     require_percent_basis(input)?;
     let mut warnings = Vec::new();
@@ -1261,18 +1223,24 @@ fn drive_result_to_fit(
     let mut capacity_disagreement = None;
 
     let endpoint_pct = match percent_endpoints(input)? {
-        Some((lo, hi)) => Some(EndpointPercent::new(input, lo, hi, &|x| {
-            curve.eval_g_extrapolated(x)
-        })?),
+        Some((lo, hi)) => {
+            if g_observed.abs() < 1e-9 || !g_observed.is_finite() {
+                return Err(
+                    "The data do not show a change between the configured empty and full sensor readings."
+                        .to_string(),
+                );
+            }
+            Some(EndpointPercent::new(input, lo, hi, &native)?)
+        }
         None => None,
     };
     if let Some(mapping) = &endpoint_pct {
         mapping.warn(input, &drive_res.visited, &mut warnings);
     }
-    let diff_pct_scale = if diff_pct && endpoint_pct.is_none() && g_tmax > 0.0 {
+    let diff_pct_scale = if diff_pct && endpoint_pct.is_none() && g_observed > 0.0 {
         Some(resolve_percent_capacity(
             input,
-            g_tmax,
+            g_observed,
             &mut diff_pct_est_cap,
             &mut capacity_disagreement,
         )?)
@@ -1280,54 +1248,81 @@ fn drive_result_to_fit(
         None
     };
     let diff_pct_shift = if let (Some(scale), Some(a)) = (diff_pct_scale, input.anchors.first()) {
-        a.y_obs - 100.0 * curve.eval_g_extrapolated(a.x) / scale
+        a.y_obs - 100.0 * cumulative(a.x) / scale
     } else {
         0.0
     };
     let diff_phys_anchor = if !share && !diff_pct && !input.same_unit {
-        let (ax, ay) = input
-            .anchors
-            .first()
-            .map(|a| (a.x, a.y_obs))
-            .unwrap_or((cfg.trusted_min, 0.0));
-        if input.anchors.is_empty() {
+        if let Some(a) = input.anchors.first() {
+            Some((cumulative(a.x), a.y_obs))
+        } else {
             warnings.push(RELATIVE_PHYSICAL_WARNING.to_string());
+            Some((g_lo, 0.0))
         }
-        Some((curve.eval_g_extrapolated(ax), ay))
     } else {
         None
     };
 
-    let eval_y = |x: f64, knot_fallback: Option<f64>| -> f64 {
-        if share {
-            share_at(x)
-                .or(knot_fallback)
-                .unwrap_or_else(|| curve.eval_corrected_pct(x))
-        } else if let Some(mapping) = &endpoint_pct {
-            mapping.eval(&|v| curve.eval_g_extrapolated(v), x)
-        } else if let Some(scale) = diff_pct_scale {
-            (100.0 * curve.eval_g_extrapolated(x) / scale + diff_pct_shift).clamp(0.0, 100.0)
-        } else if let Some((g_anchor, y_anchor)) = diff_phys_anchor {
-            y_anchor + (curve.eval_g_extrapolated(x) - g_anchor)
-        } else if x >= cfg.trusted_min && x <= cfg.trusted_max {
-            knot_fallback.unwrap_or_else(|| curve.eval_corrected_pct(x))
+    let anchored =
+        method_used == FitMethod::Mixed && !input.anchors.is_empty() && endpoint_pct.is_none();
+    if !input.same_unit && endpoint_pct.is_none() {
+        let used = if anchored {
+            &input.anchors[..]
         } else {
-            x
+            &input.anchors[..input.anchors.len().min(1)]
+        };
+        for a in used {
+            if a.x.is_finite() && a.y_obs.is_finite() && a.sigma.is_finite() {
+                warn_outside_reference(input, a.x, obs_lo, obs_hi, &mut warnings);
+            }
+        }
+    }
+
+    let eval_y = |x: f64| -> f64 {
+        if input.same_unit {
+            native(x)
+        } else if let Some(mapping) = &endpoint_pct {
+            mapping.eval(&native, x)
+        } else if let Some(scale) = diff_pct_scale {
+            (100.0 * cumulative(x) / scale + diff_pct_shift).clamp(0.0, 100.0)
+        } else if let Some((g_anchor, y_anchor)) = diff_phys_anchor {
+            y_anchor + (cumulative(x) - g_anchor)
+        } else {
+            cumulative(x) - g_lo
         }
     };
 
-    let mut table: Vec<(f64, f64)> = drive_res
-        .knots
-        .iter()
-        .enumerate()
-        .map(|(i, &k)| (round3(k), round3(eval_y(k, Some(drive_res.knot_corr[i])))))
-        .collect();
+    let mut xs = vec![obs_lo];
+    xs.extend(
+        drive_res
+            .knots
+            .iter()
+            .copied()
+            .filter(|&k| k > obs_lo && k < obs_hi),
+    );
+    if obs_hi > obs_lo {
+        xs.push(obs_hi);
+    }
+    let mut table: Vec<(f64, f64)> = xs.iter().map(|&k| (round3(k), round3(eval_y(k)))).collect();
+    if table.len() > 2 {
+        // Retain both observed ends if a nearby knot rounds to the same reading.
+        let last = table.pop().unwrap();
+        let first = table[0];
+        table.retain(|p| (p.0 - first.0).abs() >= 1e-9 && (p.0 - last.0).abs() >= 1e-9);
+        table.insert(0, first);
+        table.push(last);
+        table.dedup_by(|later, earlier| (later.0 - earlier.0).abs() < 1e-9);
+    }
 
-    let anchored =
-        method_used == FitMethod::Mixed && !input.anchors.is_empty() && endpoint_pct.is_none();
+    let trusted = Some(TrustedRange {
+        min: cfg.trusted_min,
+        max: cfg.trusted_max,
+    });
     if anchored {
+        let before = finish_table(table.clone(), input, trusted);
         align_table_to_anchors(
             &mut table,
+            &before,
             &input.anchors,
             share || diff_pct,
             input.monotonic,
@@ -1335,29 +1330,9 @@ fn drive_result_to_fit(
         );
     }
     if let Some(mapping) = &endpoint_pct {
-        for x in [mapping.lo, mapping.hi] {
-            let xr = round3(x);
-            let y = round3(mapping.eval(&|v| curve.eval_g_extrapolated(v), x));
-            if let Some(pt) = table.iter_mut().find(|pt| (pt.0 - xr).abs() < 1e-9) {
-                pt.1 = y;
-            } else {
-                table.push((xr, y));
-            }
-        }
-        table.sort_by(|a, b| a.0.total_cmp(&b.0));
+        table = mapping.add_endpoints(table);
     }
-    if share {
-        table = with_outer_full_scale(table, input.sensor_limits);
-    } else if input.same_unit {
-        table = with_outer_passthrough(
-            table,
-            Some(TrustedRange {
-                min: cfg.trusted_min,
-                max: cfg.trusted_max,
-            }),
-            input.sensor_limits,
-        );
-    }
+    let table = finish_table(table, input, trusted);
 
     let (grid_lo, grid_hi) = input
         .sensor_limits
@@ -1366,7 +1341,7 @@ fn drive_result_to_fit(
     let steps = 100usize;
     for i in 0..=steps {
         let x = grid_lo + (grid_hi - grid_lo) * (i as f64 / steps as f64);
-        let y = eval_y(x, None);
+        let y = eval_piecewise(&table, x);
         let sd_y = if (0.0..=100.0).contains(&x)
             && (grid_lo - 0.0).abs() < 1e-6
             && (grid_hi - 100.0).abs() < 1e-6
@@ -1385,36 +1360,28 @@ fn drive_result_to_fit(
         });
     }
 
-    // Full-scale capacity. For a capacity share it is the volume from empty to
-    // full sensor reading, continued past the trusted range with the end
-    // densities, the same volume the table is scaled by. Other curves scale
-    // G(tmax) from the trusted span to the full sensor span.
-    let trusted_span = (cfg.trusted_max - cfg.trusted_min).max(1e-6);
-    let full_span = input
-        .sensor_limits
-        .map(|(lo, hi)| (hi - lo).max(1e-6))
-        .unwrap_or(trusted_span);
-    let full_volume = if share {
-        curve.full_capacity(s_min, s_max)
-    } else {
-        g_tmax * (full_span / trusted_span)
-    };
+    // Full-scale capacity from the average quantity per native unit over the
+    // observed readings. This is the same scale as the identity outside the
+    // observed data; the slope of an end segment is never continued.
+    let observed_span = (obs_hi - obs_lo).max(1e-6);
+    let full_span = (s_max - s_min).max(1e-6);
+    let full_volume = g_observed * (full_span / observed_span);
     let est_cap = if share {
         (full_volume > 0.0).then_some(full_volume)
     } else if diff_pct {
         diff_pct_est_cap
-    } else if g_tmax > 0.0 {
-        Some(g_tmax * (full_span / trusted_span))
+    } else if g_observed > 0.0 {
+        Some(full_volume)
     } else {
         None
     };
     let cap_sd = if drive_res.sd98 > 0.0 {
-        if share && g_tmax > 0.0 {
-            Some(drive_res.sd98 * (full_volume / g_tmax))
+        if share && g_observed > 0.0 {
+            Some(drive_res.sd98 * (full_volume / g_observed))
         } else if diff_pct {
             diff_pct_est_cap.map(|_| drive_res.sd98)
         } else {
-            Some(drive_res.sd98 * (full_span / trusted_span))
+            Some(drive_res.sd98 * (full_span / observed_span))
         }
     } else {
         None
@@ -1434,17 +1401,6 @@ fn drive_result_to_fit(
         }
     }
 
-    let curve_points: Vec<CurvePoint> = if anchored {
-        curve_points
-            .into_iter()
-            .map(|mut cp| {
-                cp.y = round3(eval_piecewise(&table, cp.x));
-                cp
-            })
-            .collect()
-    } else {
-        curve_points
-    };
     Ok(FitResult {
         method_used,
         table,
@@ -1567,6 +1523,26 @@ impl EndpointPercent {
         }
     }
 
+    /// Connect the recorded data to the configured empty and full percentages.
+    /// These endpoints come from the configuration, not from the fitted slope.
+    fn add_endpoints(&self, mut table: Vec<(f64, f64)>) -> Vec<(f64, f64)> {
+        let (low, high) = if self.decreasing {
+            (100.0, 0.0)
+        } else {
+            (0.0, 100.0)
+        };
+        for (x, y) in [(self.lo, low), (self.hi, high)] {
+            let xr = round3(x);
+            if let Some(pt) = table.iter_mut().find(|pt| (pt.0 - xr).abs() < 1e-9) {
+                pt.1 = y;
+            } else {
+                table.push((xr, y));
+            }
+        }
+        table.sort_by(|a, b| a.0.total_cmp(&b.0));
+        table
+    }
+
     fn warn(&self, input: &FitInput, visited: &[(f64, f64)], warnings: &mut Vec<String>) {
         let low = visited.iter().map(|v| v.0).fold(f64::INFINITY, f64::min);
         let high = visited
@@ -1575,7 +1551,7 @@ impl EndpointPercent {
             .fold(f64::NEG_INFINITY, f64::max);
         if low > self.lo + 1e-6 || high < self.hi - 1e-6 {
             warnings.push(format!(
-                "The recorded data do not reach both configured endpoints ({}, {}). The curve was continued with the slope of the nearest recorded range.",
+                "The recorded data do not reach both configured endpoints ({}, {}). The configured empty and full readings are used as uncorrected endpoints, connected by straight lines to the recorded data.",
                 self.lo, self.hi
             ));
         }
@@ -1649,40 +1625,80 @@ fn with_outer_full_scale(
     table
 }
 
-/// Add outer identity pass-through endpoints `(sensor_min, sensor_min)` and
-/// `(sensor_max, sensor_max)` when a same-unit curve's trusted range sits
-/// inside the sensor limits, without duplicating existing endpoints.
+/// Connect a same-unit table directly from its first and last points to the
+/// identity at the ends of the defined range. With a trusted range, the
+/// correction ends at the trusted ends and the reading passes through
+/// unchanged from there to the sensor limits. Without one, the sensor limits
+/// are the ends. The table passed in must start and end at observed readings.
 pub fn with_outer_passthrough(
     mut table: Vec<(f64, f64)>,
     trusted: Option<TrustedRange>,
     sensor_limits: Option<(f64, f64)>,
 ) -> Vec<(f64, f64)> {
     table.sort_by(|a, b| a.0.total_cmp(&b.0));
-    let Some((s_min, s_max)) = sensor_limits else {
+    if table.is_empty() {
         return table;
-    };
-    let Some(tr) = trusted else {
-        return table;
-    };
-    if s_min < tr.min - 1e-6 {
-        let needs_lo = table
-            .first()
-            .map(|p| (p.0 - s_min).abs() > 1e-6)
-            .unwrap_or(true);
-        if needs_lo {
-            table.insert(0, (round3(s_min), round3(s_min)));
-        }
     }
-    if s_max > tr.max + 1e-6 {
-        let needs_hi = table
-            .last()
-            .map(|p| (p.0 - s_max).abs() > 1e-6)
-            .unwrap_or(true);
-        if needs_hi {
-            table.push((round3(s_max), round3(s_max)));
+    let mut ranges = Vec::new();
+    if let Some(tr) = trusted {
+        ranges.push((tr.min, tr.max));
+    }
+    if let Some(limits) = sensor_limits {
+        ranges.push(limits);
+    }
+    for (lo, hi) in ranges {
+        if !lo.is_finite() || !hi.is_finite() || lo >= hi {
+            continue;
+        }
+        if table.first().is_some_and(|p| p.0 > lo + 1e-6) {
+            table.insert(0, (round3(lo), round3(lo)));
+        }
+        if table.last().is_some_and(|p| p.0 < hi - 1e-6) {
+            table.push((round3(hi), round3(hi)));
         }
     }
     table
+}
+
+fn finish_table(
+    mut table: Vec<(f64, f64)>,
+    input: &FitInput,
+    trusted: Option<TrustedRange>,
+) -> Vec<(f64, f64)> {
+    table.dedup_by(|a, b| (a.0 - b.0).abs() < 1e-9);
+    if is_capacity_share(input) {
+        with_outer_full_scale(table, input.sensor_limits)
+    } else if input.same_unit {
+        with_outer_passthrough(table, trusted, input.sensor_limits)
+    } else {
+        table
+    }
+}
+
+/// Corrected reading in the sensor's native units. Inside the observed range
+/// the fitted cumulative quantity is scaled so that the two observed ends
+/// keep their own readings. Outside it the reading is unchanged.
+fn native_corrected(x: f64, lo: f64, hi: f64, cumulative: &dyn Fn(f64) -> f64) -> f64 {
+    if x <= lo || x >= hi {
+        return x;
+    }
+    let g_lo = cumulative(lo);
+    let delta = cumulative(hi) - g_lo;
+    if delta.abs() < 1e-12 || !delta.is_finite() {
+        return x;
+    }
+    lo + (hi - lo) * (cumulative(x) - g_lo) / delta
+}
+
+fn warn_outside_reference(input: &FitInput, x: f64, lo: f64, hi: f64, warnings: &mut Vec<String>) {
+    if !input.same_unit && (x < lo - 1e-9 || x > hi + 1e-9) {
+        warnings.push(format!(
+            "The reference point at {} is outside the recorded data [{}, {}]. The curve was aligned using the nearest end of the recorded data.",
+            round3(x),
+            round3(lo),
+            round3(hi)
+        ));
+    }
 }
 
 fn enforce_monotonicity(pts: &mut [(f64, f64)], mono: Monotonic, warnings: &mut Vec<String>) {
@@ -1798,6 +1814,7 @@ fn reference_reliability(
 
 fn align_table_to_anchors(
     table: &mut Vec<(f64, f64)>,
+    evaluation: &[(f64, f64)],
     anchors: &[AnchorObs],
     clamp_pct: bool,
     mono: Monotonic,
@@ -1815,7 +1832,7 @@ fn align_table_to_anchors(
             } else {
                 1.0
             };
-            (eval_piecewise(table, a.x), a.y_obs, w)
+            (eval_piecewise(evaluation, a.x), a.y_obs, w)
         })
         .collect();
     if valid.is_empty() {
@@ -2195,14 +2212,17 @@ mod tests {
         assert_eq!(res.table.first(), Some(&(0.0, 0.0)));
         assert_eq!(res.table.last(), Some(&(100.0, 100.0)));
         // Steps: 10..50 takes 30 L (0.75 L per %), 50..90 takes 50 L (1.25 L per %).
-        // Continued to the sensor limits, empty to full is 7.5 + 80 + 12.5 = 100 L.
+        // Outside the observed readings 10 and 90 the curve returns to identity.
+        // The full capacity uses the average over all observed data: 80 L / 80 %.
+        assert_eq!(res.table[1], (10.0, 10.0));
+        assert_eq!(res.table[3], (90.0, 90.0));
         assert!(
-            (res.eval(2.0) - 1.5).abs() < 1e-6,
+            (res.eval(2.0) - 2.0).abs() < 1e-6,
             "eval(2)={}",
             res.eval(2.0)
         );
         assert!(
-            (res.eval(98.0) - 97.5).abs() < 1e-6,
+            (res.eval(98.0) - 98.0).abs() < 1e-6,
             "eval(98)={}",
             res.eval(98.0)
         );
@@ -2234,9 +2254,8 @@ mod tests {
             });
         }
 
-        // Default [0, 95] trusted range: the output is the share of the full
-        // capacity, so 95 % sensor is below 95 % of the tank for this sender,
-        // and the table ends at (100, 100).
+        // Default [0, 95] trusted range; recorded data end at 92 %. Above
+        // that the curve follows the identity out to (100, 100).
         let res95 = solve_curve(&FitInput {
             trusted_range: Some(TrustedRange {
                 min: 0.0,
@@ -2251,16 +2270,15 @@ mod tests {
         .unwrap();
         assert_eq!(res95.table.first(), Some(&(0.0, 0.0)));
         assert_eq!(res95.table.last(), Some(&(100.0, 100.0)));
-        let truth95 = true_pct(95.0);
         assert!(
-            (res95.eval(95.0) - truth95).abs() < 3.0,
-            "eval(95)={} truth={truth95}",
+            (res95.eval(95.0) - 95.0).abs() < 1e-6,
+            "eval(95)={}",
             res95.eval(95.0)
         );
         assert!(
-            res95.eval(95.0) < 94.0,
-            "eval(95)={} is pinned",
-            res95.eval(95.0)
+            res95.eval(50.0) < 48.0,
+            "eval(50)={} does not follow the fitted curve",
+            res95.eval(50.0)
         );
         assert!(res95.eval(98.0) > res95.eval(95.0));
         assert!(res95.eval(98.0) < 100.0);
@@ -2994,6 +3012,283 @@ mod tests {
                 max: 12.0,
             });
             assert!(solve_curve(&input).is_err());
+        }
+    }
+
+    fn middle_range_input(method: FitMethod) -> FitInput {
+        let mut input = FitInput {
+            trusted_range: Some(TrustedRange {
+                min: 10.0,
+                max: 90.0,
+            }),
+            sensor_limits: None,
+            same_unit: true,
+            output_is_percent: false,
+            method,
+            ..Default::default()
+        };
+        if method == FitMethod::MeasuredSteps {
+            input.steps = vec![
+                StepObs {
+                    x_start: 20.0,
+                    x_end: 50.0,
+                    delta_obs: 10.0,
+                    sigma: 0.5,
+                },
+                StepObs {
+                    x_start: 50.0,
+                    x_end: 80.0,
+                    delta_obs: 50.0,
+                    sigma: 0.5,
+                },
+            ];
+        } else {
+            let mut points = Vec::new();
+            for k in 0..=12 {
+                let l = 80.0 - 5.0 * k as f64;
+                let level = if l <= 50.0 {
+                    (l - 20.0) / 3.0
+                } else {
+                    10.0 + (l - 50.0) * 5.0 / 3.0
+                };
+                points.push(Point {
+                    l,
+                    f: 60.0 - level,
+                    sd: 0.2,
+                });
+            }
+            input.drives = vec![DrivingObs {
+                id: "middle".into(),
+                starts_after_jump: true,
+                gap: 0.0,
+                points,
+            }];
+        }
+        input
+    }
+
+    fn assert_close(actual: f64, expected: f64, tolerance: f64, res: &FitResult) {
+        assert!(
+            (actual - expected).abs() <= tolerance,
+            "actual={actual}, expected={expected}, table={:?}",
+            res.table
+        );
+    }
+
+    #[test]
+    fn same_unit_fit_keeps_observed_shape_and_anchors_to_defined_range() {
+        for method in [
+            FitMethod::MeasuredSteps,
+            FitMethod::IntegratedRate,
+            FitMethod::Mixed,
+        ] {
+            // Only a trusted range: its ends bound the corrected curve.
+            let input = middle_range_input(method);
+            let res = solve_curve(&input).unwrap();
+            assert_eq!(res.table.first(), Some(&(10.0, 10.0)), "{method:?}");
+            assert_eq!(res.table.last(), Some(&(90.0, 90.0)), "{method:?}");
+            assert_eq!(res.table[1].0, 20.0, "{method:?}: {:?}", res.table);
+            assert_eq!(
+                res.table[res.table.len() - 2].0,
+                80.0,
+                "{method:?}: {:?}",
+                res.table
+            );
+            assert_close(res.eval(20.0), 20.0, 0.01, &res);
+            assert_close(res.eval(80.0), 80.0, 0.01, &res);
+            assert!(
+                res.eval(50.0) < 45.0,
+                "{method:?}: fitted middle is missing: {:?}",
+                res.table
+            );
+            assert_close(res.eval(15.0), (10.0 + res.eval(20.0)) / 2.0, 0.01, &res);
+            assert_close(res.eval(85.0), (90.0 + res.eval(80.0)) / 2.0, 0.01, &res);
+
+            // Capacity-share percentage: outer ends are the sensor limits.
+            let share = FitInput {
+                sensor_limits: Some((0.0, 100.0)),
+                output_is_percent: true,
+                ..input.clone()
+            };
+            let shared = solve_curve(&share).unwrap();
+            assert_eq!(shared.table.first(), Some(&(0.0, 0.0)));
+            assert_eq!(shared.table.last(), Some(&(100.0, 100.0)));
+            assert!(!shared.table.iter().any(|p| p.0 == 10.0 || p.0 == 90.0));
+            for cp in &shared.curve_points {
+                assert_close(cp.y, shared.eval(cp.x), 0.01, &shared);
+            }
+
+            // A different trusted range outside the same data must not change
+            // the fitted values inside the data.
+            let wider = solve_curve(&FitInput {
+                trusted_range: Some(TrustedRange {
+                    min: 0.0,
+                    max: 100.0,
+                }),
+                ..share.clone()
+            })
+            .unwrap();
+            for x in [20.0, 35.0, 50.0, 65.0, 80.0] {
+                assert_close(wider.eval(x), shared.eval(x), 1.0, &wider);
+            }
+        }
+
+        // Reference-only fits keep their own values and run straight from the
+        // outer references to identity, with either kind of defined range.
+        for method in [FitMethod::ReferenceLine, FitMethod::ReferencePoints] {
+            for (trusted, limits, lo, hi) in [
+                (
+                    Some(TrustedRange {
+                        min: 10.0,
+                        max: 90.0,
+                    }),
+                    None,
+                    10.0,
+                    90.0,
+                ),
+                (None, Some((0.0, 100.0)), 0.0, 100.0),
+            ] {
+                let input = FitInput {
+                    trusted_range: trusted,
+                    sensor_limits: limits,
+                    same_unit: true,
+                    output_is_percent: false,
+                    method,
+                    anchors: vec![
+                        AnchorObs {
+                            x: 20.0,
+                            y_obs: 30.0,
+                            sigma: 0.5,
+                        },
+                        AnchorObs {
+                            x: 80.0,
+                            y_obs: 60.0,
+                            sigma: 0.5,
+                        },
+                    ],
+                    ..Default::default()
+                };
+                let res = solve_curve(&input).unwrap();
+                assert_eq!(
+                    res.table,
+                    vec![(lo, lo), (20.0, 30.0), (80.0, 60.0), (hi, hi)],
+                    "{method:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn reference_points_outside_observed_data_use_lines_to_identity_endpoints() {
+        for method in [FitMethod::MeasuredSteps, FitMethod::Mixed] {
+            let base = middle_range_input(method);
+            let unanchored = solve_curve(&base).unwrap();
+            assert_close(unanchored.eval(15.0), 15.0, 0.01, &unanchored);
+
+            for (x, y) in [(15.0, 18.0), (85.0, 80.0)] {
+                let input = FitInput {
+                    anchors: vec![AnchorObs {
+                        x,
+                        y_obs: y,
+                        sigma: 0.5,
+                    }],
+                    ..base.clone()
+                };
+                let res = solve_curve(&input).unwrap();
+                let shift = y - unanchored.eval(x);
+                for inside in [20.0, 50.0, 80.0] {
+                    assert_close(
+                        res.eval(inside),
+                        unanchored.eval(inside) + shift,
+                        0.01,
+                        &res,
+                    );
+                }
+                assert_eq!(res.table.first(), Some(&(10.0, 10.0)));
+                assert_eq!(res.table.last(), Some(&(90.0, 90.0)));
+                assert!(!res.table.iter().any(|p| p.0 == x), "{:?}", res.table);
+                let low = res.eval(20.0);
+                let high = res.eval(80.0);
+                let expected = if x < 20.0 {
+                    10.0 + (low - 10.0) * (x - 10.0) / 10.0
+                } else {
+                    high + (90.0 - high) * (x - 80.0) / 10.0
+                };
+                assert_close(res.eval(x), expected, 0.01, &res);
+
+                let share = FitInput {
+                    sensor_limits: Some((0.0, 100.0)),
+                    output_is_percent: true,
+                    ..input
+                };
+                let shared = solve_curve(&share).unwrap();
+                let shared_base = solve_curve(&FitInput {
+                    anchors: Vec::new(),
+                    ..share.clone()
+                })
+                .unwrap();
+                let shared_shift = y - shared_base.eval(x);
+                assert_close(
+                    shared.eval(50.0),
+                    shared_base.eval(50.0) + shared_shift,
+                    0.01,
+                    &shared,
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn different_unit_table_covers_only_observed_data() {
+        for mut input in battery_unit_inputs() {
+            input.trusted_range = Some(TrustedRange {
+                min: 11.0,
+                max: 14.0,
+            });
+            input.sensor_limits = Some((10.0, 16.0));
+            let res = solve_curve(&input).unwrap();
+            let method = input.method;
+            assert_eq!(res.table.first().unwrap().0, 12.0, "{method:?}");
+            assert_eq!(res.table.last().unwrap().0, 12.6, "{method:?}");
+            assert_close(res.eval(12.0), 0.0, 0.01, &res);
+            assert_close(res.eval(12.6), 120.0, 3.0, &res);
+
+            let outside = FitInput {
+                anchors: vec![AnchorObs {
+                    x: 13.5,
+                    y_obs: 200.0,
+                    sigma: 0.5,
+                }],
+                ..input.clone()
+            };
+            let anchored = solve_curve(&outside).unwrap();
+            assert_eq!(anchored.table.first().unwrap().0, 12.0, "{method:?}");
+            assert_eq!(anchored.table.last().unwrap().0, 12.6, "{method:?}");
+            assert_close(anchored.eval(12.6), 200.0, 0.01, &anchored);
+            assert!(
+                anchored
+                    .warnings
+                    .iter()
+                    .any(|w| w.contains("outside the recorded data")),
+                "{method:?}: {:?}",
+                anchored.warnings
+            );
+
+            let percent = solve_curve(&FitInput {
+                output_is_percent: true,
+                capacity: Some(300.0),
+                ..outside
+            })
+            .unwrap();
+            assert_eq!(percent.table.first().unwrap().0, 12.0, "{method:?}");
+            assert_eq!(percent.table.last().unwrap().0, 12.6, "{method:?}");
+
+            if method == FitMethod::Mixed {
+                let frames = solve_curve_progressive(&input).unwrap();
+                for frame in frames {
+                    assert_eq!(frame.result.table, res.table);
+                }
+            }
         }
     }
 }

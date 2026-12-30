@@ -921,9 +921,8 @@ mod tests {
         lt.insert("fuel_level".to_string(), active);
         let eq = TorqueEquation::new("INTERP(A:'fuel_level')");
         assert!(eq.ok(), "{}", eq.error());
-        // The fuel curve is a share of the full tank: above the trusted range
-        // [0, 95] the table continues to (100, 100), so 98 lies between the
-        // value at 95 and 100 instead of passing through unchanged.
+        // The recorded data end at 92. Above them the fuel curve is the
+        // identity up to (100, 100); inside the recorded data it is corrected.
         let v98 = eq
             .value_with_tables(&[98], &EmptyVals, None, 0, 0.0, &lt)
             .unwrap()
@@ -941,9 +940,15 @@ mod tests {
             .unwrap();
         assert!(v95 < v98 && v98 < 100.0, "v95={v95} v98={v98}");
         assert!(
-            (v98 - 98.0).abs() > 0.5,
-            "v98={v98} passes through unchanged"
+            (v98 - 98.0).abs() < 1e-3,
+            "v98={v98} is outside the recorded data"
         );
+        let v50 = eq
+            .value_with_tables(&[50], &EmptyVals, None, 0, 0.0, &lt)
+            .unwrap()
+            .number()
+            .unwrap();
+        assert!(v50 < 48.0, "v50={v50} is not corrected");
         assert!((v100 - 100.0).abs() < 1e-3, "v100={v100}");
 
         // Applying a second proposal keeps the copy of the hand-entered table
