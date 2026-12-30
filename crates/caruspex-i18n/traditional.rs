@@ -6,10 +6,10 @@
 use std::path::Path;
 
 /// The pairs of translations/zh-Hant.txt, sorted by the simplified side.
-pub struct Words(Vec<(String, String)>);
+pub(crate) struct Words(Vec<(String, String)>);
 
 impl Words {
-    pub fn read(translations: &Path) -> Self {
+    pub(crate) fn read(translations: &Path) -> Self {
         let file = translations.join("zh-Hant.txt");
         let text =
             std::fs::read_to_string(&file).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
@@ -33,7 +33,7 @@ impl Words {
 
     /// The longest entry wins at every place, so a word beats its characters.
     /// An entry "=..." is for a text that has nothing else in it.
-    pub fn convert(&self, text: &str) -> String {
+    pub(crate) fn convert(&self, text: &str) -> String {
         let whole = format!("={text}");
         if let Ok(at) = self.0.binary_search_by(|(from, _)| from.cmp(&whole)) {
             return self.0[at].1.clone();

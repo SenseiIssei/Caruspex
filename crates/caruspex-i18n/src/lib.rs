@@ -430,9 +430,12 @@ mod tests {
             let text = |language| translate_core(language, en);
             (text(Language::Chinese), text(Language::TraditionalChinese))
         };
-        // A character, and a word that is another one in Taiwan.
-        assert_eq!(both("Spark plugs"), ("火花塞", "火星塞"));
+        // Characters, and words that are others in Taiwan.
         assert_eq!(both("Engine"), ("发动机", "引擎"));
+        assert_eq!(
+            both("Ignition coils and spark plugs"),
+            ("点火线圈与火花塞", "點火線圈與火星塞")
+        );
     }
 
     #[test]
