@@ -465,6 +465,15 @@ impl Worker {
             .any(|t| self.is_chain_blocked(t) || self.enabled_named_chain(t).is_some())
     }
 
+    /// The trip computer results, from a trip computer attached for a test or
+    /// from the one the sink feeds.
+    pub(super) fn trip_metrics(&self) -> Option<[f64; 8]> {
+        if let Some(trip) = &self.trip {
+            return trip.lock().ok().map(|trip| trip.metrics());
+        }
+        self.sink.trip_metrics()
+    }
+
     /// Stores and emits a set of built-in derived values when their source read finishes.
     pub(super) fn publish_derived_values(
         &mut self,

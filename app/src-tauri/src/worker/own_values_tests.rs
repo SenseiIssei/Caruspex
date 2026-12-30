@@ -1921,3 +1921,250 @@ fn battery_values_work_when_the_integrator_is_off() {
     assert_eq!(after[4].value.value, 25.0);
     assert!((after[5].value.value - 20.0).abs() < 1e-6);
 }
+
+#[test]
+fn trip_derived_values_follow_the_trip_computer_and_work_in_formulas() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let keys: Vec<i32> = [
+        BuiltInDerived::TripIdleTime,
+        BuiltInDerived::TripIdleFuel,
+        BuiltInDerived::TripIdleFuelRate,
+        BuiltInDerived::TripCO2,
+        BuiltInDerived::TripCO2PerKm,
+        BuiltInDerived::TripAvgSpeed,
+        BuiltInDerived::TripMovingAvgSpeed,
+        BuiltInDerived::TripMaxSpeed,
+    ]
+    .iter()
+    .map(|v| v.key())
+    .collect();
+    let derived = TWICE + 440;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Idle fuel in ml",
+        "",
+        "val{TripIdleFuel} * 1000",
+    ));
+
+    // No trip computer attached: the trip values have no data.
+    let (_, before, _) = worker.ask_custom(&keys);
+    assert!(before.iter().all(|r| !r.ok), "{before:?}");
+
+    let trip = std::sync::Arc::new(std::sync::Mutex::new(crate::measure::Trip::default()));
+    {
+        let mut trip = trip.lock().unwrap();
+        trip.start();
+        for t in 0..=600 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 0.0), (0x0C, 800.0), (0x5E, 0.8)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+        for t in 601..=1200 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 100.0), (0x0C, 2200.0), (0x5E, 6.0)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    let expected = trip.lock().unwrap().metrics();
+    worker.trip = Some(trip);
+
+    let mut asked = keys.clone();
+    asked.push(derived);
+    let (_, after, _) = worker.ask_custom(&asked);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    for (reading, value) in after.iter().zip(expected) {
+        assert!(
+            (reading.value.value - value).abs() < 1e-6,
+            "{reading:?} {value}"
+        );
+    }
+    assert!(expected[0] > 500.0, "{expected:?}");
+    assert!(expected[1] > 0.1, "{expected:?}");
+    assert!((expected[2] - 0.8).abs() < 0.05, "{expected:?}");
+    assert!(expected[7] >= 100.0, "{expected:?}");
+    assert!((after[8].value.value - expected[1] * 1000.0).abs() < 1e-3);
+}
+
+#[test]
+fn trip_values_follow_the_original_garage_classification() {
+    use caruspex_record::{BuiltInDerived, ChainStage, ChainTarget};
+    for derived in [
+        BuiltInDerived::TripIdleFuel,
+        BuiltInDerived::TripIdleFuelRate,
+        BuiltInDerived::TripCO2,
+        BuiltInDerived::TripCO2PerKm,
+    ] {
+        assert!(derived.from_garage(), "{derived:?}");
+    }
+    for derived in [
+        BuiltInDerived::TripIdleTime,
+        BuiltInDerived::TripAvgSpeed,
+        BuiltInDerived::TripMovingAvgSpeed,
+        BuiltInDerived::TripMaxSpeed,
+    ] {
+        assert!(!derived.from_garage(), "{derived:?}");
+    }
+    assert!(!BuiltInDerived::BatteryHealth.from_garage());
+    assert!(!BuiltInDerived::TruckFuelEconomy.from_garage());
+    assert!(BuiltInDerived::DistanceSavedTrips.from_garage());
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+
+    let (mut worker, _) = worker();
+    let trip = std::sync::Arc::new(std::sync::Mutex::new(crate::measure::Trip::default()));
+    {
+        let mut trip = trip.lock().unwrap();
+        trip.start();
+        for t in 0..=600 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 0.0), (0x0C, 800.0), (0x5E, 0.8)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+        for t in 601..=1200 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 100.0), (0x0C, 2200.0), (0x5E, 6.0)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    worker.trip = Some(trip);
+    let idle_formula = TWICE + 550;
+    let speed_formula = TWICE + 551;
+    worker.user_pids.lock().unwrap().extend([
+        pid(idle_formula, "Reads idle fuel", "", "val{TripIdleFuel}"),
+        pid(
+            speed_formula,
+            "Reads average speed",
+            "",
+            "val{TripAvgSpeed}",
+        ),
+    ]);
+    let idle = BuiltInDerived::TripIdleFuel.key();
+    let speed = BuiltInDerived::TripAvgSpeed.key();
+    let (_, readings, _) = worker.ask_custom(&[
+        idle,
+        idle_formula,
+        speed,
+        speed_formula,
+        BuiltInDerived::TripIdleTime.key(),
+    ]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, readings[1].value.value);
+    assert_eq!(readings[2].value.value, readings[3].value.value);
+    assert!(readings[0].from_garage, "{readings:?}");
+    assert!(
+        readings[1].from_garage,
+        "formula reading withheld trip fuel must be withheld: {readings:?}"
+    );
+    assert!(!readings[2].from_garage, "{readings:?}");
+    assert!(!readings[3].from_garage, "{readings:?}");
+    assert!(!readings[4].from_garage, "{readings:?}");
+
+    worker.active_chains.insert(
+        ChainTarget::Named("TripAvgSpeed".to_string()),
+        vec![ChainStage {
+            id: "spd".into(),
+            owner: "user".into(),
+            formula: "INPUT() * 2".into(),
+            helpers: vec![],
+            source_key: None,
+            factor: 1.0,
+            offset: 0.0,
+            enabled: true,
+            keep_state: false,
+        }],
+    );
+    let (_, chained, _) = worker.ask_custom(&[speed, speed_formula]);
+    assert!(chained.iter().all(|r| r.ok), "{chained:?}");
+    assert_eq!(chained[0].value.value, chained[1].value.value);
+    assert!(chained[0].from_garage, "{chained:?}");
+    assert!(
+        chained[1].from_garage,
+        "formula reading a chained trip speed must be withheld: {chained:?}"
+    );
+}
+
+#[test]
+fn trip_values_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-trip-off",
+        "integratorOn": false
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let trip = std::sync::Arc::new(std::sync::Mutex::new(crate::measure::Trip::default()));
+    {
+        let mut trip = trip.lock().unwrap();
+        trip.start();
+        for t in 0..=600 {
+            let t = f64::from(t);
+            for (pid, value) in [(0x0D, 0.0), (0x0C, 800.0), (0x5E, 0.8)] {
+                trip.feed(&crate::rows::LiveRow {
+                    pid,
+                    value,
+                    time: t,
+                    ..Default::default()
+                });
+            }
+        }
+    }
+    let expected = trip.lock().unwrap().metrics();
+    worker.trip = Some(trip);
+    let formula = TWICE + 552;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Idle fuel in ml off",
+        "",
+        "val{TripIdleFuel} * 1000",
+    ));
+    let keys: Vec<i32> = [
+        BuiltInDerived::TripIdleTime,
+        BuiltInDerived::TripIdleFuel,
+        BuiltInDerived::TripIdleFuelRate,
+        BuiltInDerived::TripCO2,
+        BuiltInDerived::TripCO2PerKm,
+        BuiltInDerived::TripAvgSpeed,
+        BuiltInDerived::TripMovingAvgSpeed,
+        BuiltInDerived::TripMaxSpeed,
+    ]
+    .iter()
+    .map(|v| v.key())
+    .collect();
+    let mut asked = keys.clone();
+    asked.push(formula);
+    let (_, after, _) = worker.ask_custom(&asked);
+    assert!(after.iter().all(|r| r.ok), "{after:?}");
+    for (reading, value) in after.iter().zip(expected) {
+        assert!(
+            (reading.value.value - value).abs() < 1e-6,
+            "{reading:?} {value}"
+        );
+    }
+    assert!((after[8].value.value - expected[1] * 1000.0).abs() < 1e-3);
+}

@@ -49,6 +49,14 @@ export function derivedRows(): DerivedRow[] {
     ["BatteryCellSpread", t("caruspex::EvPage", "Zellspreizung"), "V"],
     ["BatteryCharge", t("caruspex::LivePage", "Ladestand des Akkus"), "%"],
     ["BatteryTemperature", t("caruspex::EvPage", "Akkutemperatur"), "°C"],
+    ["TripIdleTime", t("caruspex::LivePage", "Leerlaufzeit der Fahrt"), "s"],
+    ["TripIdleFuel", t("caruspex::LivePage", "Kraftstoff im Leerlauf"), "l"],
+    ["TripIdleFuelRate", t("caruspex::LivePage", "Verbrauch im Leerlauf"), "l/h"],
+    ["TripCO2", t("caruspex::LivePage", "CO₂ der Fahrt"), "kg"],
+    ["TripCO2PerKm", t("caruspex::LivePage", "CO₂ der Fahrt je km"), "g/km"],
+    ["TripAvgSpeed", t("caruspex::TripPage", "Tempo im Schnitt"), "km/h"],
+    ["TripMovingAvgSpeed", t("caruspex::LivePage", "Tempo im Schnitt in Fahrt"), "km/h"],
+    ["TripMaxSpeed", t("caruspex::TripPage", "Höchsttempo"), "km/h"],
   ];
   return rows.map(([name, label, unit, note], i) => ({ key: BUILTIN_DERIVED_KEY_BASE + i, name, label, unit, note }));
 }

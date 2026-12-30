@@ -532,6 +532,14 @@ impl Worker {
             | BuiltInDerived::BatteryTemperature => {
                 self.runtime_derived_values.get(&derived.key()).copied()
             }
+            BuiltInDerived::TripIdleTime => self.trip_metrics().map(|m| m[0]),
+            BuiltInDerived::TripIdleFuel => self.trip_metrics().map(|m| m[1]),
+            BuiltInDerived::TripIdleFuelRate => self.trip_metrics().map(|m| m[2]),
+            BuiltInDerived::TripCO2 => self.trip_metrics().map(|m| m[3]),
+            BuiltInDerived::TripCO2PerKm => self.trip_metrics().map(|m| m[4]),
+            BuiltInDerived::TripAvgSpeed => self.trip_metrics().map(|m| m[5]),
+            BuiltInDerived::TripMovingAvgSpeed => self.trip_metrics().map(|m| m[6]),
+            BuiltInDerived::TripMaxSpeed => self.trip_metrics().map(|m| m[7]),
         }
     }
 

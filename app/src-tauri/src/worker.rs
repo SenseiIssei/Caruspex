@@ -117,6 +117,10 @@ pub trait Sink: Send + Sync + 'static {
     /// A job begins or is done, for the problem report: when something
     /// hangs, it says what and for how long.
     fn work(&self, _name: &'static str, _begins: bool) {}
+    /// Idle, CO2 and speed results of the trip computer, when this sink has one.
+    fn trip_metrics(&self) -> Option<[f64; 8]> {
+        None
+    }
 }
 
 pub enum Job {
@@ -578,6 +582,8 @@ pub struct Worker {
     battery_pack: String,
     /// Last battery pack readings (English short name -> value in volts for cells).
     battery_inputs: std::collections::HashMap<String, f64>,
+    /// The trip computer of the trip page, shared with the sink that feeds it.
+    trip: Option<std::sync::Arc<crate::measure::TripState>>,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -819,6 +825,7 @@ impl Worker {
             runtime_derived_values: std::collections::BTreeMap::new(),
             battery_pack: String::new(),
             battery_inputs: std::collections::HashMap::new(),
+            trip: None,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),

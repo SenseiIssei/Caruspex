@@ -731,10 +731,26 @@ pub enum BuiltInDerived {
     BatteryCharge,
     /// Traction battery temperature (°C), worked out from battery pack readings.
     BatteryTemperature,
+    /// Time spent idling during the current trip (s).
+    TripIdleTime,
+    /// Fuel used while idling during the current trip (l).
+    TripIdleFuel,
+    /// Average fuel rate while idling during the current trip (l/h).
+    TripIdleFuelRate,
+    /// Total CO2 emitted during the current trip (kg).
+    TripCO2,
+    /// Average CO2 emitted per kilometre during the current trip (g/km).
+    TripCO2PerKm,
+    /// Average speed over the current trip (km/h).
+    TripAvgSpeed,
+    /// Average speed while moving during the current trip (km/h).
+    TripMovingAvgSpeed,
+    /// Maximum speed reached during the current trip (km/h).
+    TripMaxSpeed,
 }
 
 impl BuiltInDerived {
-    pub const ALL: [BuiltInDerived; 40] = [
+    pub const ALL: [BuiltInDerived; 48] = [
         Self::FuelRate,
         Self::DistanceTrip,
         Self::DistanceSinceReset,
@@ -775,6 +791,14 @@ impl BuiltInDerived {
         Self::BatteryCellSpread,
         Self::BatteryCharge,
         Self::BatteryTemperature,
+        Self::TripIdleTime,
+        Self::TripIdleFuel,
+        Self::TripIdleFuelRate,
+        Self::TripCO2,
+        Self::TripCO2PerKm,
+        Self::TripAvgSpeed,
+        Self::TripMovingAvgSpeed,
+        Self::TripMaxSpeed,
     ];
 
     pub const fn key(self) -> i32 {
@@ -823,12 +847,20 @@ impl BuiltInDerived {
             Self::BatteryCellSpread => "BatteryCellSpread",
             Self::BatteryCharge => "BatteryCharge",
             Self::BatteryTemperature => "BatteryTemperature",
+            Self::TripIdleTime => "TripIdleTime",
+            Self::TripIdleFuel => "TripIdleFuel",
+            Self::TripIdleFuelRate => "TripIdleFuelRate",
+            Self::TripCO2 => "TripCO2",
+            Self::TripCO2PerKm => "TripCO2PerKm",
+            Self::TripAvgSpeed => "TripAvgSpeed",
+            Self::TripMovingAvgSpeed => "TripMovingAvgSpeed",
+            Self::TripMaxSpeed => "TripMaxSpeed",
         }
     }
 
     pub const fn unit(self) -> &'static str {
         match self {
-            Self::FuelRate => "l/h",
+            Self::FuelRate | Self::TripIdleFuelRate => "l/h",
             Self::DistanceTrip
             | Self::DistanceSinceReset
             | Self::DistanceAllTime
@@ -854,6 +886,8 @@ impl BuiltInDerived {
     /// Lifetime counters and the truck check economy are vehicle readings, so
     /// they stay available to the AI server unless an override chain governs them.
     /// Battery values are vehicle readings, so they stay available too.
+    /// Trip idle fuel, idle fuel rate, CO2 and CO2 per km depend on fuel settings,
+    /// so they are withheld. Trip idle time and the trip speeds are not.
     pub const fn from_garage(self) -> bool {
         !matches!(
             self,
@@ -867,6 +901,10 @@ impl BuiltInDerived {
                 | Self::BatteryCellSpread
                 | Self::BatteryCharge
                 | Self::BatteryTemperature
+                | Self::TripIdleTime
+                | Self::TripAvgSpeed
+                | Self::TripMovingAvgSpeed
+                | Self::TripMaxSpeed
         )
     }
 
