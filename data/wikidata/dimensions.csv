@@ -350,7 +350,7 @@ Bufori,Geneva,I,5540,1910,1520,,,2450,Q25384971,Bufori Geneva
 Bugatti,Chiron,I,4544,2038,1212,2711,,1995,Q19947779,Bugatti Chiron
 Bugatti,Divo,I,4640,2038,1212,2711,,2035,Q56248862,Bugatti Divo
 Bugatti,EB110,I,4400,1940,1114,2550,,1620,Q731408,Bugatti EB110
-Bugatti,Type 101,I,,1349,,3300,,1700,Q263618,Bugatti type 101
+Bugatti,Type 101,I,,,,3300,,1700,Q263618,Bugatti type 101
 Bugatti,Type 49,I,4200,,,,,,Q2927705,Bugatti Type 49
 Bugatti,Veyron,I,4469,1998,1204,2710,,1888,Q172610,Bugatti Veyron
 Buick,Electra L7,I,5032,1952,1500,3000,,,Q135532758,Buick Electra L7
@@ -1868,7 +1868,7 @@ Peugeot,605,I,4720,1800,,2800,,,Q825790,Peugeot 605
 Peugeot,607,I,4902,1835,1442,2800,,,Q504138,Peugeot 607
 Peugeot,Bipper,I,,1704,1721,2513,,,Q8295564,Peugeot Bipper
 Peugeot,D3,I,4430,1840,2110,,,,Q1115271,Peugeot D3 and D4
-Peugeot,DMA,I,4680,2000,,,,,Q3901171,Peugeot DMA
+Peugeot,DMA,I,,2000,,,,,Q3901171,Peugeot DMA
 Peugeot,J7,I,4740,2000,2350,2500,,,Q1114672,Peugeot J7
 Peugeot,J9,I,4732,2034,2300,2270,,,Q3206212,Peugeot J9
 Peugeot,Landtrek,I,5330,1925,1819,3180,,,Q85793017,Peugeot Landtrek
@@ -1876,7 +1876,6 @@ Peugeot,P4,I,,1700,,,,,Q1887944,Peugeot P4
 Peugeot,Pars,I,4408,1700,1400,2669,,,Q3377780,Peugeot Pars
 Peugeot,Partner,I,4137,,,,,,Q18589881,Peugeot Partner I
 Peugeot,Partner,II,4380,,,,,,Q18589880,Peugeot Partner II
-Peugeot,Q3A,I,4800,,,,,,Q3377775,Peugeot Q3A
 Peugeot,RCZ,I,4287,1845,1362,2596,,,Q1357550,Peugeot RCZ
 Peugeot,Roa,I,4408,,,2671,,1090,Q3333392,Peugeot ROA
 Piaggio,Porter,I,4705,1740,1840,2950,,,Q1361154,Piaggio Porter
@@ -2359,7 +2358,7 @@ Triumph,Vitesse,I,3886,1524,1334,2324,,,Q547370,Triumph Vitesse
 Tucker,48,I,5563,2007,1524,3302,,1921,Q1364665,Tucker ’48
 UAZ,469,I,4025,1785,2015,2380,,1540,Q372081,UAZ-469
 UAZ,Patriot,I,4647,,1910,,,2125,Q2470440,UAZ Patriot
-Vauxhall,10-4,H,,1549,1914,,,913,Q1563623,Vauxhall 10-4
+Vauxhall,10-4,H,,1549,,,,913,Q1563623,Vauxhall 10-4
 Vauxhall,14-6,J,4281,1596,,2667,,1080,Q16970645,Vauxhall 14-6
 Vauxhall,Cadet,VY,4089,1689,,2718,,1270,Q7917458,Vauxhall Cadet
 Vauxhall,Firenza,HC,4140,1650,1330,2460,,,Q390782,Vauxhall Firenza
