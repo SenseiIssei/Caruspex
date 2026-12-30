@@ -6,8 +6,7 @@
 import { call } from "../api";
 import type { ProblemInput } from "../api";
 import { saysNothing } from "../state/problem";
-import { copyText } from "./clipboard";
-import { ISSUE_LIMIT, ISSUE_PAGE, MAIL, MAIL_LIMIT, openIssue } from "./issue";
+import { ISSUE_LIMIT, ISSUE_PAGE, MAIL, MAIL_LIMIT, pasteHere, type Letter } from "./issue";
 
 interface Report {
   kind?: string;
@@ -28,12 +27,6 @@ export async function makeDraft(input: ProblemInput): Promise<Draft> {
   const text = await call("problem_draft", { input });
   // Without the packed text it is too long sooner, and then it is copied.
   return { text, packed: await call("problem_packed", { text }).catch(() => text) };
-}
-
-export interface Letter {
-  url: string;
-  // Whether the whole report is in it.
-  whole: boolean;
 }
 
 // The title comes from the cleaned report too: the error on screen may name a
@@ -69,7 +62,7 @@ function letter({ text, packed }: Draft, limit: number, copied: boolean, address
   while (last > 0 && !fits(make(...summary(last)))) last--;
   // The words are in the packed report as well.
   for (const url of [make(...summary(last)), make(words, whole), make(whole)]) if (fits(url)) return { url, whole: true };
-  const paste = copied ? "[Please paste the report here, it is copied already]\n" : '[Please press "Copy text" in Caruspex and paste the report here]\n';
+  const paste = pasteHere(copied);
   const withWords = make(words, paste);
   return { url: fits(withWords) ? withWords : make(paste), whole: false };
 }
@@ -80,15 +73,4 @@ export function problemIssue(draft: Draft, copied = true, limit = ISSUE_LIMIT): 
 
 export function problemMail(draft: Draft, copied = true, limit = MAIL_LIMIT): Letter {
   return letter(draft, limit, copied, (title, body) => `mailto:${MAIL}?subject=${encodeURIComponent(`Caruspex: ${title}`)}&body=${encodeURIComponent(body.replace(/\n/g, "\r\n"))}`);
-}
-
-// Opens the issue or the mail with the whole report. What is too long is
-// copied first; the way opens without that too, and asks for "Copy text".
-export async function carry(to: "github" | "mail", draft: Draft): Promise<"whole" | "copied" | "not copied"> {
-  const write = to === "github" ? problemIssue : problemMail;
-  const { url, whole } = write(draft);
-  const copied = !whole && (await copyText(draft.text));
-  const address = whole || copied ? url : write(draft, false).url;
-  await (to === "github" ? openIssue(address, !whole) : call("open_url", { url: address }));
-  return whole ? "whole" : copied ? "copied" : "not copied";
 }

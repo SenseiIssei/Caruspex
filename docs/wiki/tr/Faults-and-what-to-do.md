@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Arızalar ve yapılacaklar
 
 ## Arıza belleği
@@ -19,6 +19,9 @@ Her kod için şunları görürsünüz:
 | Bekleyen | Bir kez görüldü, henüz doğrulanmadı. Uyarı lambası hâlâ sönük. |
 | Kayıtlı | Doğrulandı. Motor arıza lambası genellikle yanar. |
 | Kalıcı | Elle silinemez. Araç, arızanın giderildiğini kendisi gördükten sonra kaldırır. |
+
+Bazı araçlar, örneğin Ford'unkiler, testi yalnızca henüz çalışmamış olan her kodu da listeler. Bunlar arıza değildir, bu yüzden Caruspex
+onları göstermez.
 
 Frenler, direksiyon, hava yastığı ve ABS için Caruspex yola devam edebileceğinizi vaat etmez. Bunu bir arıza kodu bilemez.
 

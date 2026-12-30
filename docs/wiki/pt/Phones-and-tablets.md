@@ -1,8 +1,9 @@
-<!-- en: 393a8a78 -->
+<!-- en: caf98ef4 -->
 # Celulares e tablets
 
-O app de celular é o mesmo programa do computador, com um layout para telas pequenas. **Nem o app para Android nem o para iPhone
-foi confirmado ainda com um adaptador de verdade em um carro de verdade**, então todo relatório ajuda.
+O app de celular é o mesmo programa do computador, com um layout para telas pequenas. O app para Android já leu alguns carros de verdade
+por Bluetooth, veja [Carros testados](Tested-cars.md). O app para iPhone se conectou até agora a **um único carro de verdade**, por Bluetooth LE. Então
+todo relatório ajuda.
 
 ## Android
 
@@ -13,7 +14,7 @@ Precisa de Android 7 ou mais novo em um aparelho ARM de 64 bits. Instale como de
 | Wi-Fi, Bluetooth clássico, Bluetooth LE | interfaces CAN na entrada USB |
 | adaptadores USB com cabo OTG (FTDI, CH340, CP210x, PL2303) | cabos de rede (ENET, DoIP) |
 | cabos KKL com adaptador OTG, só para leitura (novo na 0.36, ainda não testado num carro) | cabos K+DCAN para BMW |
-| interfaces CAN (SLCAN, GVRET) e adaptadores ENET com Wi-Fi próprio | medição em segundo plano |
+| interfaces CAN (SLCAN, GVRET) e adaptadores ENET com Wi-Fi próprio | medição em segundo plano, com duas exceções, veja abaixo |
 | carro de demonstração e gravações | |
 
 - **Permissão**: o Android 12 e mais novos pedem acesso a *dispositivos por perto*. Sem isso, nenhum adaptador Bluetooth pode ser
@@ -21,6 +22,9 @@ Precisa de Android 7 ou mais novo em um aparelho ARM de 64 bits. Instale como de
 - **Localização**: até o Android 11, o sistema só mostra novos dispositivos Bluetooth quando o app pode usar a localização e ela
   está ligada. O Caruspex não lê onde você está. Adaptadores já pareados funcionam sem isso.
 - **Adaptadores Wi-Fi** não têm internet. Se o Android perguntar se deve continuar conectado, responda sim.
+- **Em segundo plano**: um [computador de bordo](Live-values.md#more-measuring-pages) iniciado e a
+  [calibração](Garage-and-backup.md#calibration) continuam quando você troca para outro app ou desliga a tela. Uma notificação
+  silenciosa mostra isso. Todas as outras páginas param. **Continuar funcionando em segundo plano** nas configurações desliga isso.
 - **Arquivos**: gravações e registros ficam na pasta de documentos do próprio app. Os relatórios são páginas HTML.
 - **Atualizações**: o app mostra que há uma nova versão e abre a página de releases.
 
@@ -32,7 +36,7 @@ O app está em teste pelo [TestFlight](https://testflight.apple.com/join/R3R5avF
 
 | Funciona | Não funciona |
 |---|---|
-| adaptadores Bluetooth LE, por exemplo Vgate iCar Pro BLE, vLinker com LE, OBDLink CX, Veepeak BLE | Bluetooth clássico: plugues baratos com PIN, **OBDLink LX** |
+| adaptadores Bluetooth LE, por exemplo Vgate iCar Pro BLE, vLinker com LE, OBDLink CX, Veepeak BLE, Kingbolen Ediag Elite (este confirmado em um carro) | Bluetooth clássico: plugues baratos com PIN, **OBDLink LX** |
 | adaptadores Wi-Fi | cabos USB, KKL e de rede, interfaces CAN com cabo |
 | interfaces CAN (SLCAN, GVRET) e adaptadores ENET com Wi-Fi próprio | |
 | carro de demonstração e gravações | |

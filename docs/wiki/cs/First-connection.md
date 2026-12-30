@@ -1,4 +1,4 @@
-<!-- en: a5026384 -->
+<!-- en: a5958fdc -->
 # První připojení
 
 Potřebujete auto, [adaptér](Choosing-an-adapter.md) a asi pět minut. Nemáte po ruce auto? Vezměte si
@@ -24,7 +24,7 @@ otevřít v nastavení a na stránce Připojit.
 |---|---|
 | USB | Zapojte ho do počítače; port nechte na automatickém výběru. |
 | Bluetooth LE | Vyhledejte ho a vyberte. Bez párování, se dvěma výjimkami: OBDLink CX přijme nové zařízení jen v prvních pěti minutách po zasunutí a [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) se ptá na šest číslic. |
-| Klasický Bluetooth | Na počítači ho nejdřív spárujte v nastavení systému, PIN bývá `1234` nebo `0000`. |
+| Klasický Bluetooth | Na počítači ho nejdřív spárujte v nastavení systému, PIN bývá `1234` nebo `0000`. Na iPhonu to funguje jen s OBDLink MX+, viz [Telefony a tablety](Phones-and-tablets.md#iphone-and-ipad). |
 | Wi-Fi | Nejdřív se připojte k síti adaptéru. Většina používá adresu `192.168.0.10` a port `35000`, obojí je přednastavené. Nechte to tak, jak to je, a Caruspex zkusí i další známé adresy v této síti. |
 | ENET nebo DoIP | Zapojte kabel, počkejte až minutu na automatickou adresu, zvolte **Síťový kabel** a pole nechte prázdné. |
 | ENET s vlastní Wi-Fi | Připojte se k jeho síti. V telefonu zvolte **ENET přes Wi-Fi**, na počítači **Síťový kabel**. Na iPhonu zadejte adresu auta. |

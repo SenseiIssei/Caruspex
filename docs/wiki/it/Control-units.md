@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Centraline
 
 Un'auto ha molti piccoli computer. Un lettore semplice interroga solo il motore. La pagina **Tutte le centraline** (modalità
@@ -18,7 +18,8 @@ di più. Ogni scansione completa viene conservata nel [garage](Garage-and-backup
 
 ## Da sapere
 
-- **Una centralina che non risponde** può semplicemente non essere montata, oppure è in riposo.
+- **Una centralina che non risponde** può semplicemente non essere montata, oppure è in riposo. Alcune centraline restano zitte per circa cinque secondi
+  dopo una domanda rivolta a tutte le centraline. Se ne manca una che dovrebbe esserci, Caruspex aspetta e la interroga ancora una volta.
 - **Una centralina che rifiuta** viene mostrata come "non leggibile", mai come "nessun errore". Il risultato elenca le centraline che non è stato possibile leggere.
 - **Quando il collegamento si interrompe** durante una scansione, le centraline successive vengono mostrate come "non interrogata", non come "non montata".
 - Nelle **auto senza CAN** un ELM327 spesso arriva solo al motore. Gli errori del motore, i valori in tempo reale e la prontezza lì funzionano comunque.

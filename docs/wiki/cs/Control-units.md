@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Řídicí jednotky
 
 V autě je mnoho malých počítačů. Jednoduchá čtečka se ptá jen motoru. Stránka **Všechny řídicí jednotky** (režim
@@ -17,7 +17,8 @@ Caruspex použije seznam adres rozpoznané značky. Můžete také prohledat vš
 
 ## Dobré vědět
 
-- **Jednotka, která neodpovídá**, možná prostě není v autě namontovaná, nebo spí.
+- **Jednotka, která neodpovídá**, možná prostě není v autě namontovaná, nebo spí. Některé jednotky po dotazu na všechny jednotky
+  zhruba pět sekund mlčí. Pokud nějaká, která by tam měla být, chybí, Caruspex počká a zeptá se jí ještě jednou.
 - **Jednotka, která odmítne**, se zobrazí jako "nelze přečíst", nikdy jako "žádné závady". Výsledek vyjmenuje jednotky, které se nepodařilo přečíst.
 - **Když se během skenu přeruší spojení**, jednotky po tomto místě se zobrazí jako "nedotázáno", ne jako "nenamontováno".
 - **Auta bez CAN** často dovolí adaptéru ELM327 dosáhnout jen k motoru. Závady motoru, živé hodnoty a připravenost tam fungují i tak.

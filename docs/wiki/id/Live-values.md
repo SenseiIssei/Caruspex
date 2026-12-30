@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Nilai langsung
 
 ## Halamannya
@@ -44,6 +44,15 @@ gunakan sebagai nilai standar. Jika mobilmu tidak memberikan level bahan bakar d
 mengisi ubin, papan, dan komputer perjalanan. Nilai yang dihitung dari nilai lain membaca nilai-nilai itu dengan
 sendirinya.
 
+Rumus juga bisa memakai apa yang diketahui garasi tentang mobil, misalnya `car{TankCapacity}` untuk ukuran tangki. Semua nama
+ada di [Rumus](../equations.md).
+
+## Kalau sensor membaca salah
+
+Meteran bahan bakar di sebagian mobil menunjukkan setengah penuh padahal tidak. Kalau kamu tahu pembacaan mana yang sesuai dengan jumlah berapa, sebuah tabel
+titik bisa membetulkannya. Caruspex bisa mengumpulkan titik-titik seperti itu selagi kamu berkendara dan mengisi bahan bakar. Ini mati sampai kamu menyalakannya untuk
+mobil itu, di bawah [Kalibrasi](Garage-and-backup.md#calibration) di garasi.
+
 ## Papan
 
 Instrumen buatanmu sendiri, sampai enam papan per mobil. Tiap nilai bisa berupa angka, meter bulat, batang, atau garis riwayatnya.
@@ -60,7 +69,7 @@ perangkat. Tampilan kaca depan mencerminkan gambarnya, untuk ponsel yang diletak
 
 | Halaman | Fungsinya |
 |---|---|
-| Komputer perjalanan | jarak, konsumsi, biaya, dan gaya mengemudi; perjalanannya disimpan di garasi |
+| Komputer perjalanan | jarak, konsumsi, biaya, dan gaya mengemudi; perjalanannya disimpan di garasi. Bahan bakar dan ukuran mesin disimpan untuk tiap mobil |
 | Tenaga | waktu untuk 0 sampai 100 km/h, 80 sampai 120 km/h, 0 sampai 60 mph, seperempat mil, dan pengereman, hanya di jalan tertutup |
 | Bandingkan perjalanan | menampilkan satu perjalanan tersimpan dengan nilai terendah dan tertingginya, atau menumpuk dua perjalanan, misalnya sebelum dan sesudah perbaikan. Dalam satu perjalanan kamu bisa memberi nama pada suatu momen dengan **Tandai titik**, melompat kembali ke sana, dan menyimpan nilai di sekitarnya sebagai berkas |
 | Statistik | minimum, rata-rata, dan maksimum dari pengukuran yang sedang berjalan |

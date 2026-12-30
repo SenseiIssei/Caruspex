@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Impostazioni
 
 Tutto si applica subito, tranne lingua e aspetto, che cambiano al prossimo avvio.
@@ -28,6 +28,7 @@ Sono per gli adattatori difficili. I valori predefiniti vanno bene quasi a tutti
 | Sessione diagnostica estesa | attiva | disattivala se non la vuoi, vedi [Valori in tempo reale](Live-values.md#values-of-the-maker) |
 | Tentativi per la cancellazione persistente | 5 | |
 | Chiedi prima di cancellare | attivo | lascialo attivo |
+| Continua a funzionare in background (solo Android) | attivo | disattivalo se il computer di viaggio e la calibrazione devono fermarsi quando l'app non è sullo schermo |
 
 ## Finestra e lingua
 
@@ -36,6 +37,11 @@ Sono per gli adattatori difficili. I valori predefiniti vanno bene quasi a tutti
   [Aggiornamenti e verifica dei download](Updates-and-verifying-downloads.md).
 
 - **Unità di misura** e **Valuta**: secondo la regione o scelte a mano, per esempio miglia, °F, galloni e mpg.
+
+## Ciò che appartiene a una sola auto
+
+Carburante, cilindrata, capacità del serbatoio, plance e valori propri non sono nelle impostazioni. Caruspex li conserva con ogni auto nel
+[garage](Garage-and-backup.md) e li cambia da solo quando ti colleghi a un'altra auto. Fanno parte del backup.
 
 ## L'IA legge
 
@@ -46,5 +52,5 @@ Caruspex. È spento finché non lo accendi. Che cosa significa è spiegato in [P
 
 - **Registro**: il registro si può anche scrivere in un file. A differenza della finestra, il file non nasconde nulla e può contenere il VIN completo.
 - **Apri la cartella di salvataggio** mostra la cartella con tutto quello che Caruspex ha salvato.
-- **Elimina tutti i dati** cancella garage, impostazioni e rapporti su questo dispositivo. Non si può annullare. Nell'auto non
+- **Elimina tutti i dati** cancella garage, dati di calibrazione, impostazioni e rapporti su questo dispositivo. Non si può annullare. Nell'auto non
   cambia nulla. I file che hai salvato tu restano.

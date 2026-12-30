@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Instellingen
 
 Alles werkt meteen, behalve taal en uiterlijk, die veranderen bij de volgende start.
@@ -28,6 +28,7 @@ Deze zijn voor lastige adapters. De standaardwaarden passen bij bijna iedereen.
 | Uitgebreide diagnosesessie | aan | zet uit als je dat niet wilt, zie [Live-waarden](Live-values.md#values-of-the-maker) |
 | Pogingen voor hardnekkig wissen | 5 | |
 | Vragen voor het wissen | aan | laat aan staan |
+| Op de achtergrond blijven werken (alleen Android) | aan | zet het uit als de boordcomputer en de kalibratie moeten stoppen wanneer de app niet op het scherm staat |
 
 ## Venster en taal
 
@@ -36,6 +37,11 @@ Deze zijn voor lastige adapters. De standaardwaarden passen bij bijna iedereen.
   [Updates en downloads controleren](Updates-and-verifying-downloads.md).
 
 - **Eenheden** en **Valuta**: volgens de regio of met de hand gekozen, bijvoorbeeld mijlen, °F, gallons en mpg.
+
+## Wat bij één auto hoort
+
+Brandstof, motorinhoud, tankinhoud, dashboards en eigen waarden staan niet in de instellingen. Caruspex bewaart ze bij elke auto in de
+[garage](Garage-and-backup.md) en wisselt ze vanzelf wanneer je verbinding maakt met een andere auto. Ze horen bij de back-up.
 
 ## AI leest mee
 
@@ -46,5 +52,5 @@ Het staat uit tot je het aanzet. Wat dat betekent, staat bij [AI-programma's](AI
 
 - **Logboek**: het logboek kan ook naar een bestand geschreven worden. Anders dan het venster verbergt het bestand niets, en het volledige VIN kan erin staan.
 - **Opslaglocatie openen** toont de map met alles wat Caruspex heeft opgeslagen.
-- **Alle gegevens verwijderen** wist de garage, de instellingen en de rapporten op dit apparaat. Dat kan niet ongedaan worden
+- **Alle gegevens verwijderen** wist de garage, de kalibratiegegevens, de instellingen en de rapporten op dit apparaat. Dat kan niet ongedaan worden
   gemaakt. In de auto verandert niets. Bestanden die je zelf hebt opgeslagen, blijven.
