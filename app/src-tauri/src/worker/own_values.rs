@@ -9,8 +9,9 @@ use caruspex_data::pids::find_pid;
 use caruspex_i18n::l;
 use caruspex_protocols::LiveValue;
 use caruspex_record::{
-    ChainStage, ChainTarget, CustomPid, CustomReading, EquationValue, EquationValues, LocalHelper,
-    Sources, StageValues, TorqueEquation, USER_KEY_BASE, check_cycles, convert_stage_unit,
+    BuiltInDerived, ChainStage, ChainTarget, CustomPid, CustomReading, EquationValue,
+    EquationValues, LocalHelper, Sources, StageValues, TorqueEquation, USER_KEY_BASE, check_cycles,
+    convert_stage_unit,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -20,7 +21,7 @@ use super::convert::to_row;
 use crate::rows::LiveRow;
 use crate::texts::args;
 
-#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct OwnValues {
     /// Not asked and not worked out, whatever page is open.
@@ -48,6 +49,41 @@ pub struct OwnValues {
     /// The other values of the active vehicle, read through carValue.
     #[serde(default, deserialize_with = "read_car_data")]
     pub car_data: BTreeMap<String, caruspex_record::CarValue>,
+    /// Per car: poll the supported common inputs (speed, fuel rate, fuel
+    /// level) in the background even when no page shows them.
+    #[serde(default)]
+    pub collect_fuel_data: bool,
+    /// Per car: the shared fuel and distance integrator. On unless switched off.
+    #[serde(default = "yes")]
+    pub integrator_on: bool,
+    /// Mixed-tank price per litre of the connected car (PR #578), or the
+    /// typed trip price; none when neither is set.
+    #[serde(default)]
+    pub fuel_price_per_litre: Option<f64>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+impl Default for OwnValues {
+    fn default() -> Self {
+        Self {
+            off: Default::default(),
+            stand_ins: Default::default(),
+            chains: Default::default(),
+            keep: Default::default(),
+            car: Default::default(),
+            lookup_tables: Default::default(),
+            tank_litres: None,
+            engine_fuel: None,
+            displacement_litres: None,
+            car_data: Default::default(),
+            collect_fuel_data: false,
+            integrator_on: true,
+            fuel_price_per_litre: None,
+        }
+    }
 }
 
 // caruspex-record does not use serde, so the worker reads the numbers and
@@ -273,6 +309,146 @@ impl Worker {
         self.car_settings.clone()
     }
 
+    /// Built-in derived values of this round, with override chains applied once.
+    /// Only values that are in the round are evaluated, so a chain of a value
+    /// nobody asked for is not advanced.
+    pub(super) fn chained_derived_for_round(
+        &mut self,
+        list: &[CustomPid],
+        readings: &[CustomReading],
+        state: Option<&mut caruspex_record::EquationState>,
+    ) -> BTreeMap<i32, Option<f64>> {
+        self.ensure_fuel_totals_loaded();
+        if let Some(state) = state {
+            std::mem::swap(&mut self.equation_state, state);
+            self.fill_round_derived(list, readings);
+            std::mem::swap(&mut self.equation_state, state);
+        } else {
+            self.fill_round_derived(list, readings);
+        }
+        self.round_derived_values.clone()
+    }
+
+    fn fill_round_derived(&mut self, list: &[CustomPid], readings: &[CustomReading]) {
+        self.round_derived_values.clear();
+        let derived: Vec<BuiltInDerived> = list
+            .iter()
+            .filter_map(|p| BuiltInDerived::from_key(p.key))
+            .collect();
+        for derived in derived {
+            self.derived_with_chains_once(derived, list, readings);
+        }
+    }
+
+    /// Evaluates one built-in derived value with its override chains, at most
+    /// once per round. Distance to empty reuses the chained fuel remaining and
+    /// fuel economy of the same round instead of running those chains again.
+    pub(super) fn derived_with_chains_once(
+        &mut self,
+        derived: BuiltInDerived,
+        list: &[CustomPid],
+        readings: &[CustomReading],
+    ) -> Option<f64> {
+        if let Some(cached) = self.round_derived_values.get(&derived.key()) {
+            return *cached;
+        }
+        let value = if derived == BuiltInDerived::DistanceToEmpty {
+            let rem = self.derived_with_chains_once(BuiltInDerived::FuelRemaining, list, readings);
+            let econ = self.derived_with_chains_once(BuiltInDerived::FuelEconomy, list, readings);
+            let mut value = caruspex_record::compute_distance_to_empty(rem, econ);
+            for target in Self::built_in_chain_targets(derived) {
+                if self.is_chain_blocked(&target) {
+                    value = None;
+                    break;
+                }
+                if let Some(stages) = self.enabled_named_chain(&target) {
+                    value = self.evaluate_named_chain(&target, &stages, value, list, readings);
+                }
+            }
+            value
+        } else {
+            self.eval_built_in_derived_with_chains(derived, list, readings)
+        };
+        self.round_derived_values.insert(derived.key(), value);
+        value
+    }
+
+    /// Adds built-in derived values that equations of this list read by name,
+    /// and the source stages of chains on those values, so a reader path that
+    /// does not go through with_sources still evaluates formulas against them.
+    pub(super) fn append_derived_sources(&self, list: &mut Vec<CustomPid>) {
+        let users = self
+            .user_pids
+            .lock()
+            .ok()
+            .map(|g| g.clone())
+            .unwrap_or_default();
+        let mut i = 0;
+        while i < list.len() {
+            let equation = list[i].equation.clone();
+            i += 1;
+            for derived in BuiltInDerived::ALL {
+                let name = derived.name();
+                let needle = format!("val{{{name}}}");
+                if !equation
+                    .to_ascii_lowercase()
+                    .contains(&needle.to_ascii_lowercase())
+                {
+                    continue;
+                }
+                if users
+                    .iter()
+                    .any(|p| p.name.trim().eq_ignore_ascii_case(name))
+                {
+                    continue;
+                }
+                if !list.iter().any(|p| p.key == derived.key()) {
+                    list.push(derived.pid());
+                }
+            }
+        }
+        let mut extra = Vec::new();
+        for pid in list.iter() {
+            let Some(derived) = BuiltInDerived::from_key(pid.key) else {
+                continue;
+            };
+            let mut targets = Self::built_in_chain_targets(derived);
+            if derived == BuiltInDerived::DistanceToEmpty {
+                targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelRemaining));
+                targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelEconomy));
+            }
+            for target in targets {
+                if let Some(stages) = self.enabled_named_chain(&target) {
+                    for st in stages.iter().filter(|s| s.enabled) {
+                        if let Some(k) = st.source_key
+                            && !list.iter().any(|p| p.key == k)
+                            && !extra.contains(&k)
+                        {
+                            extra.push(k);
+                        }
+                    }
+                }
+            }
+        }
+        for k in extra {
+            if let Some(p) = self.find_custom(k) {
+                list.push(p);
+            }
+        }
+    }
+
+    /// Whether an override chain, or a blocked chain, governs this built-in value.
+    pub(super) fn derived_chain_governs(&self, derived: BuiltInDerived) -> bool {
+        let mut targets = Self::built_in_chain_targets(derived);
+        if derived == BuiltInDerived::DistanceToEmpty {
+            targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelRemaining));
+            targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelEconomy));
+        }
+        targets
+            .iter()
+            .any(|t| self.is_chain_blocked(t) || self.enabled_named_chain(t).is_some())
+    }
+
     /// One value of the active vehicle, the same as car{Name} in an equation.
     #[cfg(test)]
     pub(super) fn active_car_value(
@@ -348,6 +524,19 @@ impl Worker {
         }
         self.car_settings = own.car_settings();
         let was = std::mem::replace(&mut self.own, own);
+        // The mixed-tank price of the connected car (PR #578), also while the
+        // trip page is closed. A changed price during a trip counts from now.
+        self.ensure_fuel_totals_loaded();
+        let price = self.own.fuel_price_per_litre;
+        if price != self.fuel_totals.integrator.price_per_litre {
+            let from_now =
+                self.trip_running && self.fuel_totals.integrator.price_per_litre.is_some();
+            self.fuel_totals.integrator.set_price(price, from_now);
+        }
+        self.fuel_totals.fuel_log_l_per_100km = match self.own.car_data.get("FuelLogConsumption") {
+            Some(caruspex_record::CarValue::Number(v)) => Some(*v),
+            _ => None,
+        };
         // A stand-in that is gone leaves no raw value behind.
         self.uncalibrated.clear();
         self.rebuild_chains();
@@ -451,7 +640,7 @@ impl Worker {
         }
     }
 
-    fn enabled_pid_chain(&self, pid: i32) -> Option<&[ChainStage]> {
+    pub(super) fn enabled_pid_chain(&self, pid: i32) -> Option<&[ChainStage]> {
         let target = ChainTarget::StandardPid(pid);
         if self.chain_blocked.contains(&target) {
             return None;
@@ -497,7 +686,12 @@ impl Worker {
         self.standing = Vec::new();
         let mut combined = self.asked_pids.clone();
         if !self.live_timing {
-            for &pid in self.cal_poll_pids.iter().chain(&self.trip_poll_pids) {
+            for &pid in self
+                .cal_poll_pids
+                .iter()
+                .chain(&self.trip_poll_pids)
+                .chain(&self.fuel_poll_pids)
+            {
                 if !combined.contains(&pid) {
                     combined.push(pid);
                 }
@@ -589,6 +783,7 @@ impl Worker {
             .iter()
             .chain(&self.cal_poll_pids)
             .chain(&self.trip_poll_pids)
+            .chain(&self.fuel_poll_pids)
             .flat_map(|&pid| self.pid_chain_keys(pid))
             .collect();
         for key in self
@@ -625,9 +820,13 @@ impl Worker {
         if !round.list.iter().any(refers) {
             return round;
         }
-        let Ok(pool) = self.user_pids.lock() else {
+        let Ok(mut pool) = self.user_pids.lock().map(|g| g.clone()) else {
             return round;
         };
+        // Built-in calculated values can be read by formulas as val{Name}.
+        // A user value with the same name keeps precedence.
+        // User own values keep precedence through key ordering in references.rs.
+        pool.extend(caruspex_record::BuiltInDerived::all_pids());
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         for i in 0..round.asked {
             if !refers(&round.list[i]) {
@@ -724,6 +923,7 @@ impl Worker {
         let mut current: Option<f64> = native_value;
         let mut cal_input: Option<f64> = None;
 
+        let mut trace: Vec<serde_json::Value> = Vec::new();
         for stage in stages.iter().filter(|s| s.enabled) {
             let stage_in = current;
             if stage.owner == "calibration"
@@ -828,7 +1028,9 @@ impl Worker {
                 None
             };
             current = next_val;
+            trace.push(serde_json::json!({ "id": stage.id, "input": stage_in, "output": current }));
         }
+        self.note_chain_trace(&tkey, trace);
 
         if let Some(raw) = cal_input {
             self.uncalibrated.insert(pid, raw);
@@ -856,8 +1058,6 @@ impl Worker {
         })
     }
 
-    /// Converts a source-stage reading into the target unit, unless the stage
-    /// sets its own factor or offset, which then does the conversion.
     fn stage_source_value(
         stage: &ChainStage,
         value: f64,
@@ -869,6 +1069,195 @@ impl Worker {
         } else {
             convert_stage_unit(value, from_unit, to_unit).and_then(|c| stage.scale(c))
         }
+    }
+
+    fn target_unit(&self, target: &ChainTarget, list: &[CustomPid]) -> String {
+        match target {
+            ChainTarget::StandardPid(pid) => find_pid(*pid)
+                .and_then(|spec| spec.values.first())
+                .map(|v| v.unit.to_string())
+                .unwrap_or_default(),
+            ChainTarget::J1939Spn(spn) => caruspex_protocols::j1939::params::find_param(*spn)
+                .map(|p| p.unit.to_string())
+                .unwrap_or_default(),
+            ChainTarget::Named(name) => {
+                if let Some(d) = BuiltInDerived::ALL
+                    .iter()
+                    .find(|d| d.name().eq_ignore_ascii_case(name))
+                {
+                    return d.pid().unit;
+                }
+                list.iter()
+                    .find(|p| p.name.trim().eq_ignore_ascii_case(name.trim()))
+                    .map(|p| p.unit.clone())
+                    .unwrap_or_default()
+            }
+        }
+    }
+
+    /// Whether a chain target is blocked due to a cycle.
+    pub(super) fn is_chain_blocked(&self, target: &ChainTarget) -> bool {
+        if self.chain_blocked.contains(target) {
+            return true;
+        }
+        if let ChainTarget::Named(name) = target {
+            return self.chain_blocked.iter().any(
+                |t| matches!(t, ChainTarget::Named(other) if other.eq_ignore_ascii_case(name)),
+            );
+        }
+        false
+    }
+
+    /// The enabled chain of a built-in calculated value, manufacturer/user
+    /// value, or J1939 SPN, if any.
+    pub(super) fn enabled_named_chain(&self, target: &ChainTarget) -> Option<Vec<ChainStage>> {
+        if self.is_chain_blocked(target) {
+            return None;
+        }
+        let stages = self.active_chains.get(target).or_else(|| {
+            if let ChainTarget::Named(name) = target {
+                self.active_chains
+                    .iter()
+                    .find(|(k, _)| matches!(k, ChainTarget::Named(other) if other.eq_ignore_ascii_case(name)))
+                    .map(|(_, v)| v)
+            } else {
+                None
+            }
+        })?;
+        stages.iter().any(|s| s.enabled).then(|| stages.clone())
+    }
+
+    /// Applies any active override chain on a J1939 SPN (any SPN, not only
+    /// 184/185). Returns Some(result) when an enabled or blocked chain
+    /// governs this SPN (never falling back to native when the chain yields
+    /// None), or None when no chain is active for this SPN.
+    pub(super) fn apply_spn_chain(&mut self, spn: u32, native: Option<f64>) -> Option<Option<f64>> {
+        let target = ChainTarget::J1939Spn(spn);
+        if self.is_chain_blocked(&target) {
+            return Some(None);
+        }
+        let stages = self.enabled_named_chain(&target)?;
+        Some(self.evaluate_named_chain(&target, &stages, native, &[], &[]))
+    }
+
+    /// Applies any active override chain on a manufacturer or user value.
+    /// Returns Some(result) when a chain governs this value, or None when
+    /// no chain is configured for it.
+    pub(super) fn apply_custom_value_chain(
+        &mut self,
+        pid: &CustomPid,
+        native: Option<f64>,
+        list: &[CustomPid],
+        round_readings: &[CustomReading],
+    ) -> Option<Option<f64>> {
+        let target = ChainTarget::Named(pid.name.trim().to_string());
+        if self.is_chain_blocked(&target) {
+            return Some(None);
+        }
+        let stages = self.enabled_named_chain(&target)?;
+        Some(self.evaluate_named_chain(&target, &stages, native, list, round_readings))
+    }
+
+    /// Runs the chain of a built-in calculated value or SPN. The base value is
+    /// the built-in calculation (or the vehicle broadcast). An enabled chain is
+    /// the authority: when it gives no value, the result is no value.
+    pub(super) fn evaluate_named_chain(
+        &mut self,
+        target: &ChainTarget,
+        stages: &[ChainStage],
+        base: Option<f64>,
+        list: &[CustomPid],
+        readings: &[CustomReading],
+    ) -> Option<f64> {
+        let tkey = target.key();
+        let now_secs = super::app_seconds();
+        let lookup_tables = self.active_car_lookup_tables();
+        let car_settings = self.active_car_settings();
+        let raw_pids = HashMap::new();
+        let mut current = base;
+        let mut trace: Vec<serde_json::Value> = Vec::new();
+        for stage in stages.iter().filter(|s| s.enabled) {
+            let stage_in = current;
+            current = if !stage.formula.is_empty() {
+                let mut locals: HashMap<String, EquationValue> = HashMap::new();
+                let base_vals = ChainRoundValues {
+                    list,
+                    readings,
+                    car: &car_settings,
+                    final_pids: &self.chain_final_pids,
+                    raw_pids: &raw_pids,
+                };
+                for h in &stage.helpers {
+                    let eq = TorqueEquation::new(&h.equation);
+                    let sv = StageValues::new(
+                        &base_vals,
+                        target,
+                        stage_in.map(EquationValue::Number),
+                        &locals,
+                    );
+                    let skey = stage_state_key(&tkey, &stage.id, &h.name);
+                    if let Ok(val) = eq.value_with_tables(
+                        &[],
+                        &sv,
+                        Some(&mut self.equation_state),
+                        skey,
+                        now_secs,
+                        &lookup_tables,
+                    ) {
+                        locals.insert(h.name.trim().to_ascii_lowercase(), val);
+                    }
+                }
+                let eq = TorqueEquation::new(&stage.formula);
+                let sv = StageValues::new(
+                    &base_vals,
+                    target,
+                    stage_in.map(EquationValue::Number),
+                    &locals,
+                );
+                let skey = stage_state_key(&tkey, &stage.id, "");
+                eq.value_with_tables(
+                    &[],
+                    &sv,
+                    Some(&mut self.equation_state),
+                    skey,
+                    now_secs,
+                    &lookup_tables,
+                )
+                .ok()
+                .and_then(|v| v.number())
+                .filter(|v| v.is_finite())
+                .and_then(|v| stage.scale(v))
+            } else if let Some(src_key) = stage.source_key {
+                let target_unit = self.target_unit(target, list);
+                list.iter().position(|p| p.key == src_key).and_then(|at| {
+                    let r = &readings[at];
+                    if r.ok {
+                        Self::stage_source_value(stage, r.value.value, &r.value.unit, &target_unit)
+                    } else {
+                        None
+                    }
+                })
+            } else {
+                None
+            };
+            trace.push(serde_json::json!({ "id": stage.id, "input": stage_in, "output": current }));
+        }
+        self.note_chain_trace(&tkey, trace);
+        current
+    }
+
+    /// Remembers the input and output of each enabled stage and tells the
+    /// interface when they changed, so the Garage chain view can show them
+    /// without sending requests.
+    fn note_chain_trace(&mut self, tkey: &str, trace: Vec<serde_json::Value>) {
+        if self.chain_traces.get(tkey) == Some(&trace) {
+            return;
+        }
+        self.chain_traces.insert(tkey.to_string(), trace.clone());
+        self.emit(
+            "chain_stages",
+            serde_json::json!({ "target": tkey, "stages": trace }),
+        );
     }
 
     /// The rows of the standard PIDs delivered through active override chains.
@@ -890,6 +1279,7 @@ impl Worker {
                         && (self.asked_pids.contains(&pid)
                             || self.cal_poll_pids.contains(&pid)
                             || self.trip_poll_pids.contains(&pid)
+                            || self.fuel_poll_pids.contains(&pid)
                             || self.standing.iter().any(|s| s.pid == pid)) =>
                 {
                     Some((pid, stages.clone()))
@@ -909,6 +1299,19 @@ impl Worker {
                     None
                 };
             let value = self.evaluate_pid_chain(pid, &stages, list, readings, native);
+            if pid == 0x2F && value.is_none() {
+                // The delivered fuel level has no value: not the last one.
+                self.fuel_totals.last_fuel_level_pct = None;
+            }
+            if value.is_none() && self.own.integrator_on {
+                // An enabled chain that delivers no value is a failed reading
+                // of that input: a gap event of its integral.
+                if pid == 0x0D {
+                    self.fuel_totals.integrator.on_speed_gap();
+                } else if Worker::fuel_input(pid) {
+                    self.fuel_totals.integrator.on_fuel_gap();
+                }
+            }
             // AI programs never receive values delivered through an override chain (#543).
             #[cfg(desktop)]
             self.measured.retain(|m| m.key != pid);

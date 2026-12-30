@@ -32,8 +32,9 @@ pub use custom_pids::{
 pub use drive_log::read_drive;
 pub use fuel_economy::{
     BUILTIN_DERIVED_KEY_BASE, BuiltInDerived, FuelEconomyIntegrator, FuelRateInputs,
-    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, RecentWindowConfig, compute_fuel_rate,
-    economy_km_per_l, instant_cost_per_km, trip_cost_per_km,
+    FuelRateReading, FuelRateSource, FuelTotalsSnapshot, RecentWindowConfig,
+    compute_distance_to_empty, compute_fuel_rate, compute_fuel_remaining, economy_km_per_l,
+    instant_cost_per_km, normalize_distance_km, normalize_fuel_remaining_litres, trip_cost_per_km,
 };
 pub use fuel_source::{
     FuelHit, FuelSearch, car_known, decide_fuel_answers, exact_fuel_candidates,

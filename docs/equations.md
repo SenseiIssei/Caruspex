@@ -321,3 +321,61 @@ FuelPercent = (val{TankMain} * 60 + val{TankAux} * 40) / (60 + 40)
 
 If one of the tank readings is missing, a sum that needs it is missing as well, and so is a value worked out from that
 sum. The result does not drop to the reading of the other tank, which would look like half a tank.
+
+## INTEGRAL(x) gap rule
+
+`INTEGRAL(x)` accumulates `x * dt` only across intervals between consecutive
+valid readings of its input. Any gap event closes the open interval and adds
+nothing, regardless of how short the gap is:
+
+- adapter disconnect or car switch;
+- measurement paused or stopped;
+- an exclusive scan or check taking the adapter;
+- a failed, missing, or invalid reading of the input;
+- the input being dropped from polling;
+- an explicit demo-clock jump;
+- a backwards clock step.
+
+There is no time-based gap limit and no silent-stall detection; a silent polling
+stall or a long single-input outage remains a known weakness.
+
+## Derived fuel car settings
+
+When `car{FuelType}` is set in the garage, three read-only fuel constants are
+derived automatically:
+
+- `car{AirFuelRatio}` (petrol: 14.7, diesel: 14.5, E85: 9.8, LPG: 15.5, CNG: 17.2)
+- `car{FuelDensity}` in kg/l (petrol: 0.745, diesel: 0.832, E85: 0.785, LPG: 0.54, CNG: 0.72)
+- `car{FuelCO2}` in kg CO2/l (petrol: 2.31, diesel: 2.65, E85: 1.61, LPG: 1.51, CNG: 1.98)
+
+## Built-in fuel economy, remaining fuel, and distance to empty values
+
+Distance and fuel totals are built on `INTEGRAL(x)` with the gap rule and
+accumulate continuously in the worker whenever the needed readings are being
+fetched, independent of whether a trip is defined or started. Totals are saved
+per car and excluded from the AI assistant.
+
+- `val{FuelRate}` (l/h): computed in priority order from `[015E]`, `[0110]`
+  with `car{AirFuelRatio}` and `car{FuelDensity}`, speed density
+  (`[010B]`, `[010F]`, `[010C]`, `car{Displacement}`), `spn{183}`, or
+  `[019D]`. Fresh `[010C]` below 300 rpm reports 0 l/h.
+- Distance and fuel totals: `val{DistanceTrip}`, `val{DistanceSinceReset}`,
+  `val{DistanceAllTime}`, `val{FuelUsedTrip}`, `val{FuelUsedSinceReset}`,
+  `val{FuelUsedAllTime}`.
+- Economy variants (km/l): `val{FuelEconomyInstantCalculated}`,
+  `val{FuelEconomyRecentTime}` (5 s), `val{FuelEconomyTimeWindow}` (30 min
+  measured time), `val{FuelEconomyRecentDistance}` (100 km),
+  `val{FuelEconomyRecentFuel}` (2x `car{TankCapacity}`),
+  `val{FuelEconomyRecent}` (fuel window when `car{TankCapacity}` is set,
+  falling back to 500 km), `val{FuelEconomyTrip}`,
+  `val{FuelEconomySinceReset}`, `val{FuelEconomyAllTime}`,
+  `val{FuelEconomyFuelLog}`, and `spn{185}` (J1939 PGN 65266, bytes 4..5,
+  1/512 km/l).
+- Fuel cost (reusing the mixed-tank fuel price from the car's fuel log):
+  `val{FuelPrice}`, `val{TripFuelCost}`, `val{FuelCostPerKmInstant}`,
+  `val{TripFuelCostPerKm}`.
+- Remaining fuel and distance to empty: `val{FuelRemaining}`
+  (`[012F] * car{TankCapacity} / 100`, rejecting `[012F]` outside 0..100
+  without clamping) and `val{DistanceToEmpty}`
+  (`val{FuelRemaining} * spn{185}`, reporting 0 km when fuel is 0 and
+  unavailable when fuel > 0 with infinite economy).

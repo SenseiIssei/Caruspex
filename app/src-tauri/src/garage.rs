@@ -212,6 +212,12 @@ pub(crate) struct GarageOwnValues {
     /// What they hold over time goes on at the next measurement.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub keep: Vec<String>,
+    /// Background polling of speed and fuel-rate inputs for fuel totals.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub collect_fuel_data: bool,
+    /// When true, the continuous fuel and distance integrator is switched off.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub integrator_off: bool,
 }
 
 /// One local helper expression stored inside a chain stage.
@@ -1298,6 +1304,18 @@ mod tests {
         });
         let text = serialise(&with_model);
         assert!(text.contains("\"standIns\""));
+        assert!(!text.contains("\"collectFuelData\""));
+        assert!(!text.contains("\"integratorOff\""));
+        assert_eq!(parse(&text).0, with_model);
+        // Fuel-data switches survive a round trip and are omitted when false.
+        with_model[0].own_values = Some(GarageOwnValues {
+            collect_fuel_data: true,
+            integrator_off: true,
+            ..GarageOwnValues::default()
+        });
+        let text = serialise(&with_model);
+        assert!(text.contains("\"collectFuelData\": true"));
+        assert!(text.contains("\"integratorOff\": true"));
         assert_eq!(parse(&text).0, with_model);
     }
 

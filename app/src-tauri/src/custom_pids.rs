@@ -132,8 +132,10 @@ pub(crate) fn remove(pids: &mut Vec<CustomPid>, key: i32) -> bool {
 }
 
 fn unclear(equation: &str, all: &[CustomPid]) -> Vec<UnclearRow> {
-    let name = |i: usize| all[i].name.clone();
-    ambiguities(equation, all)
+    let mut pool = all.to_vec();
+    pool.extend(caruspex_record::BuiltInDerived::all_pids());
+    let name = |i: usize| pool[i].name.clone();
+    ambiguities(equation, &pool)
         .into_iter()
         .map(|a| UnclearRow {
             reference: a.reference,

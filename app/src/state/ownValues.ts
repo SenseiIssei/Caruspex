@@ -34,6 +34,10 @@ export interface OwnValues {
   chains: Record<string, ChainStage[]>;
   // Goes on with its total or mean at the next measurement.
   keep: string[];
+  // Collect fuel and distance data in the background for this car.
+  collectFuelData?: boolean;
+  // The shared fuel and distance integrator is switched off for this car.
+  integratorOff?: boolean;
 }
 
 const NONE: OwnValues = { off: [], along: [], standIns: [], chains: {}, keep: [] };
@@ -93,6 +97,8 @@ export function cleanOwnValues(raw: unknown): OwnValues {
       pids.add(s.pid);
       return [{ pid: s.pid, value: s.value, always: s.always === true }];
     }),
+    ...(from.collectFuelData === true ? { collectFuelData: true } : {}),
+    ...(from.integratorOff === true ? { integratorOff: true } : {}),
   };
 }
 
@@ -195,6 +201,10 @@ let table: Promise<PidInfo[]> | null = null;
 let packs: { car: string; rows: Promise<CustomRow[]> } | null = null;
 
 // The values of the packs, only fetched when something is set for one.
+export function loadPackSources(): Promise<CustomRow[]> {
+  return packRows();
+}
+
 function packRows(): Promise<CustomRow[]> {
   const { identity } = session.get();
   const generationId = identity?.generation?.id ?? null;
@@ -281,7 +291,25 @@ async function tellBackend(): Promise<void> {
       };
     });
   }
-  const payload = { off, standIns, chains, keep, car: car ? carKey(car) : "", lookupTables, ...settings, carData: car ? carFormulaData(car) : {} };
+  // Fuel and distance data of this car: background collection, the shared
+  // integrator, and the mixed-tank price (or the typed trip price).
+  const logged = (await import("./fuelPrice")).tankPrice(car);
+  const typed = (await import("./tripSetup")).loadPrice();
+  const fuelPrice = logged?.perLitre ?? (typed > 0 ? typed : null);
+  if (mine !== turn) return;
+  const payload = {
+    off,
+    standIns,
+    chains,
+    keep,
+    car: car ? carKey(car) : "",
+    lookupTables,
+    ...settings,
+    carData: car ? carFormulaData(car) : {},
+    collectFuelData: values.collectFuelData === true,
+    integratorOn: values.integratorOff !== true,
+    fuelPricePerLitre: fuelPrice,
+  };
   const text = JSON.stringify(payload);
   if (text === sent) return;
   sent = text;

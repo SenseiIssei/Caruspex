@@ -671,6 +671,10 @@ export interface GarageOwnValues {
   chains?: Record<string, GarageChainStage[]>;
   // What they hold over time goes on at the next measurement.
   keep?: string[];
+  // Collect fuel and distance data in the background for this car.
+  collectFuelData?: boolean;
+  // The shared fuel and distance integrator is switched off for this car.
+  integratorOff?: boolean;
 }
 
 // The codes of the last clearing. back: when a code came back, absent while

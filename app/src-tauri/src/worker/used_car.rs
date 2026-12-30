@@ -465,10 +465,20 @@ impl Worker {
             let readings = {
                 let lookup_tables = self.active_car_lookup_tables();
                 let active_settings = self.active_car_settings();
-                let mut reader = CustomPidReader::new(&mut self.elm);
-                reader.set_lookup_tables(lookup_tables);
-                reader.set_car_settings(active_settings);
-                reader.read_all(&odometers)
+                let mut odometers = odometers.clone();
+                self.append_derived_sources(&mut odometers);
+                let mut elm = std::mem::take(&mut self.elm);
+                let readings = {
+                    let mut reader = CustomPidReader::new(&mut elm);
+                    reader.set_lookup_tables(lookup_tables);
+                    reader.set_car_settings(active_settings);
+                    reader.set_before_formulas(Box::new(|list, readings, state| {
+                        self.chained_derived_for_round(list, readings, state)
+                    }));
+                    reader.read_all(&odometers)
+                };
+                self.elm = elm;
+                readings
             };
             for (pid, reading) in odometers.iter().zip(readings) {
                 if reading.ok {
@@ -612,10 +622,20 @@ impl Worker {
         let readings = {
             let lookup_tables = self.active_car_lookup_tables();
             let active_settings = self.active_car_settings();
-            let mut reader = CustomPidReader::new(&mut self.elm);
-            reader.set_lookup_tables(lookup_tables);
-            reader.set_car_settings(active_settings);
-            reader.read_all(&pids)
+            let mut pids = pids;
+            self.append_derived_sources(&mut pids);
+            let mut elm = std::mem::take(&mut self.elm);
+            let readings = {
+                let mut reader = CustomPidReader::new(&mut elm);
+                reader.set_lookup_tables(lookup_tables);
+                reader.set_car_settings(active_settings);
+                reader.set_before_formulas(Box::new(|list, readings, state| {
+                    self.chained_derived_for_round(list, readings, state)
+                }));
+                reader.read_all(&pids)
+            };
+            self.elm = elm;
+            readings
         };
         let mut facts = BatteryFacts {
             pack,

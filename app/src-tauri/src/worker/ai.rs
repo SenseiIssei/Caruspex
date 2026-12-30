@@ -105,7 +105,7 @@ impl Job {
             | Job::SyncCalibration
             | Job::SetTripRunning(_)
             | Job::SetFuelPrice { .. }
-            | Job::ResetFuelTotals(_)
+            | Job::ResetFuelTotals { .. }
             | Job::Shutdown => true,
         }
     }

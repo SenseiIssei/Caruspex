@@ -704,10 +704,12 @@ pub enum BuiltInDerived {
     TripFuelCost,
     FuelCostPerKmInstant,
     TripFuelCostPerKm,
+    FuelRemaining,
+    DistanceToEmpty,
 }
 
 impl BuiltInDerived {
-    pub const ALL: [BuiltInDerived; 23] = [
+    pub const ALL: [BuiltInDerived; 25] = [
         Self::FuelRate,
         Self::DistanceTrip,
         Self::DistanceSinceReset,
@@ -731,6 +733,8 @@ impl BuiltInDerived {
         Self::TripFuelCost,
         Self::FuelCostPerKmInstant,
         Self::TripFuelCostPerKm,
+        Self::FuelRemaining,
+        Self::DistanceToEmpty,
     ];
 
     pub const fn key(self) -> i32 {
@@ -762,19 +766,41 @@ impl BuiltInDerived {
             Self::TripFuelCost => "TripFuelCost",
             Self::FuelCostPerKmInstant => "FuelCostPerKmInstant",
             Self::TripFuelCostPerKm => "TripFuelCostPerKm",
+            Self::FuelRemaining => "FuelRemaining",
+            Self::DistanceToEmpty => "DistanceToEmpty",
         }
     }
 
     pub const fn unit(self) -> &'static str {
         match self {
             Self::FuelRate => "l/h",
-            Self::DistanceTrip | Self::DistanceSinceReset | Self::DistanceAllTime => "km",
-            Self::FuelUsedTrip | Self::FuelUsedSinceReset | Self::FuelUsedAllTime => "l",
+            Self::DistanceTrip
+            | Self::DistanceSinceReset
+            | Self::DistanceAllTime
+            | Self::DistanceToEmpty => "km",
+            Self::FuelUsedTrip
+            | Self::FuelUsedSinceReset
+            | Self::FuelUsedAllTime
+            | Self::FuelRemaining => "l",
             Self::FuelPrice => "/l",
             Self::TripFuelCost => "",
             Self::FuelCostPerKmInstant | Self::TripFuelCostPerKm => "/km",
             _ => "km/l",
         }
+    }
+
+    /// Whether this value comes from Garage records or car settings and must
+    /// therefore be withheld from the AI server.
+    ///
+    /// The built-in derived values stay withheld, as direct live reads already
+    /// marked them.
+    pub const fn from_garage(self) -> bool {
+        let _ = self;
+        true
+    }
+
+    pub fn all_pids() -> Vec<CustomPid> {
+        Self::ALL.iter().map(|v| v.pid()).collect()
     }
 
     pub fn from_name(name: &str) -> Option<Self> {
@@ -797,5 +823,66 @@ impl BuiltInDerived {
             key: self.key(),
             ..CustomPid::default()
         }
+    }
+}
+
+/// Remaining fuel in litres from `[012F]` (%) and `car{TankCapacity}` (l).
+///
+/// Never clamps out-of-range `[012F]` readings: anything outside `0.0..=100.0`
+/// or non-finite returns `None`. Requires a positive finite tank capacity.
+pub fn compute_fuel_remaining(
+    fuel_level_pct: Option<f64>,
+    tank_capacity_l: Option<f64>,
+) -> Option<f64> {
+    let pct = fuel_level_pct.filter(|v| v.is_finite() && (0.0..=100.0).contains(v))?;
+    let tank = tank_capacity_l.filter(|t| t.is_finite() && *t > 0.0)?;
+    Some(pct * tank / 100.0)
+}
+
+/// Distance to empty in km from remaining fuel (l) and economy (km/l).
+///
+/// - Empty tank (`fuel == 0`) with valid economy (`> 0` or `+inf`): `Some(0.0)`.
+/// - Positive fuel with infinite economy (coasting): `None`.
+/// - Missing, negative, NaN, or zero economy with positive fuel: `None`.
+pub fn compute_distance_to_empty(
+    fuel_remaining_l: Option<f64>,
+    economy_km_per_l: Option<f64>,
+) -> Option<f64> {
+    let fuel = fuel_remaining_l.filter(|f| f.is_finite() && *f >= 0.0)?;
+    let econ = economy_km_per_l.filter(|e| !e.is_nan() && *e > 0.0)?;
+    if fuel == 0.0 {
+        return Some(0.0);
+    }
+    if econ.is_infinite() {
+        return None;
+    }
+    let dte = fuel * econ;
+    dte.is_finite().then_some(dte)
+}
+
+/// Normalizes a manufacturer remaining-fuel reading into litres (`l`, `gal`,
+/// `imp gal`). Rejects negative, non-finite, or unknown units.
+pub fn normalize_fuel_remaining_litres(value: f64, unit: &str) -> Option<f64> {
+    if !value.is_finite() || value < 0.0 {
+        return None;
+    }
+    match unit.trim().to_ascii_lowercase().as_str() {
+        "l" | "litre" | "litres" | "liter" | "liters" => Some(value),
+        "gal" | "us gal" | "gallon" | "gallons" => Some(value * 3.785_411_784),
+        "imp gal" | "uk gal" => Some(value * 4.546_09),
+        _ => None,
+    }
+}
+
+/// Normalizes a manufacturer distance-to-empty reading into km (`km`, `mi`).
+/// Rejects negative, non-finite, or unknown units.
+pub fn normalize_distance_km(value: f64, unit: &str) -> Option<f64> {
+    if !value.is_finite() || value < 0.0 {
+        return None;
+    }
+    match unit.trim().to_ascii_lowercase().as_str() {
+        "km" | "kilometer" | "kilometers" | "kilometre" | "kilometres" => Some(value),
+        "mi" | "mile" | "miles" => Some(value * 1.609_344),
+        _ => None,
     }
 }

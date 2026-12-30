@@ -607,7 +607,20 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
 export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
-    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 ? { ...rest, ownValues: values } : rest;
+    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
+  });
+}
+
+// Per car: background collection of fuel and distance data, and whether the
+// shared integrator runs. Kept with the car's own values.
+export function setFuelData(vin: string, change: { collectFuelData?: boolean; integratorOff?: boolean }): void {
+  changeCar(vin, (car) => {
+    const { ownValues, ...rest } = car;
+    const next: GarageOwnValues = { off: [], along: [], standIns: [], ...(ownValues ?? {}), ...change };
+    if (!next.collectFuelData) delete next.collectFuelData;
+    if (!next.integratorOff) delete next.integratorOff;
+    const empty = next.off.length + next.along.length + next.standIns.length + (next.keep?.length ?? 0) === 0 && Object.keys(next.chains ?? {}).length === 0 && !next.collectFuelData && !next.integratorOff;
+    return empty ? rest : { ...rest, ownValues: next };
   });
 }
 
@@ -1061,6 +1074,11 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
     standIns: (Array.isArray(v.standIns) ? v.standIns : [])
       .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
       .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true })),
+    // Override chains and the fuel data settings are kept as stored; the
+    // interface checks them when it reads them.
+    ...(v.chains && typeof v.chains === "object" ? { chains: v.chains } : {}),
+    ...(v.collectFuelData === true ? { collectFuelData: true } : {}),
+    ...(v.integratorOff === true ? { integratorOff: true } : {}),
   };
 }
 

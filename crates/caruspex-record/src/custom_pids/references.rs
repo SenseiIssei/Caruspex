@@ -13,6 +13,7 @@ use caruspex_net::can_signals::parse_monitor_request;
 
 use super::csv::default_response;
 use super::{CustomPid, USER_KEY_BASE};
+use crate::fuel_economy::{BUILTIN_DERIVED_KEY_BASE, BuiltInDerived};
 use crate::obdb::obdb_english_name;
 use crate::pid_packs::english_names;
 
@@ -157,8 +158,12 @@ fn name_rank(pid: &CustomPid, wanted: &str) -> Option<u8> {
 /// Imported values before built-in ones, then in the order of the list, which
 /// is the one of the keys. Not the place in a round: what was ticked first
 /// must not matter.
+fn is_user_key(key: i32) -> bool {
+    (USER_KEY_BASE..BUILTIN_DERIVED_KEY_BASE).contains(&key)
+}
+
 fn order(pid: &CustomPid) -> (Reverse<bool>, i32) {
-    (Reverse(pid.key >= USER_KEY_BASE), pid.key)
+    (Reverse(is_user_key(pid.key)), pid.key)
 }
 
 fn first_by_request(pids: &[CustomPid], reference: &str) -> Option<usize> {
@@ -213,7 +218,13 @@ impl Sources {
     /// car or work with one, also through other values of the list.
     pub fn from_garage(&self, pids: &[CustomPid]) -> Vec<bool> {
         let found: Vec<References> = pids.iter().map(|p| references(&p.equation)).collect();
-        let mut out: Vec<bool> = found.iter().map(|r| r.car).collect();
+        let mut out: Vec<bool> = pids
+            .iter()
+            .zip(&found)
+            .map(|(p, r)| {
+                r.car || BuiltInDerived::from_key(p.key).is_some_and(BuiltInDerived::from_garage)
+            })
+            .collect();
         if !out.contains(&true) {
             return out;
         }
@@ -237,6 +248,33 @@ impl Sources {
             }
         }
         out
+    }
+
+    /// Continues [`Self::from_garage`] after more values were marked as coming
+    /// from the garage, so formulas that read those values are marked too.
+    pub fn propagate_from_garage(&self, pids: &[CustomPid], out: &mut [bool]) {
+        if !out.contains(&true) {
+            return;
+        }
+        let found: Vec<References> = pids.iter().map(|p| references(&p.equation)).collect();
+        let round = Round {
+            pids,
+            sources: self,
+        };
+        for _ in 0..pids.len() {
+            let mut more = false;
+            for (i, found) in found.iter().enumerate() {
+                if !out[i] {
+                    let by_request = found.pids.iter().filter_map(|r| round.by_request(r));
+                    let by_name = found.names.iter().filter_map(|n| round.by_name(n));
+                    out[i] = by_request.chain(by_name).any(|source| out[source]);
+                    more |= out[i];
+                }
+            }
+            if !more {
+                break;
+            }
+        }
     }
 }
 

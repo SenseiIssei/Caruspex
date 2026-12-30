@@ -4,6 +4,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Duration;
 
+use crate::fuel_economy::BuiltInDerived;
+
 use super::csv::parse_request_hex;
 use super::equation::{
     CarSetting, CarSettings, EquationFault, EquationState, EquationValue, EquationValues,
@@ -323,6 +325,16 @@ fn at_ok(elm: &mut Elm327, command: &str) -> bool {
         .any(|line| line.to_ascii_uppercase().contains("OK"))
 }
 
+/// Updates built-in derived readings after sources are read and before formulas.
+pub(crate) type BeforeFormulas<'a> = Box<
+    dyn FnMut(
+            &[CustomPid],
+            &mut [CustomReading],
+            Option<&mut EquationState>,
+        ) -> BTreeMap<i32, Option<f64>>
+        + 'a,
+>;
+
 pub struct CustomPidReader<'a> {
     uds: Uds<'a>,
     addressed: bool,
@@ -357,6 +369,9 @@ pub struct CustomPidReader<'a> {
     raw_spn_values: HashMap<u32, f64>,
     /// Raw named values (before override chains), for RAW(val{Name}).
     raw_named_values: HashMap<String, f64>,
+    /// Called once after the answers of the round are in and before formulas
+    /// are evaluated, so built-in derived values can include override chains.
+    before_formulas: Option<BeforeFormulas<'a>>,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
     /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
@@ -436,6 +451,7 @@ impl<'a> CustomPidReader<'a> {
             spn_values: HashMap::new(),
             raw_spn_values: HashMap::new(),
             raw_named_values: HashMap::new(),
+            before_formulas: None,
             unit: None,
             direct: Vec::new(),
         }
@@ -462,6 +478,57 @@ impl<'a> CustomPidReader<'a> {
     /// reads and which the values of [`CarSetting`] show.
     pub fn set_car_settings(&mut self, settings: CarSettings) {
         self.car_settings = settings;
+    }
+
+    /// Runs hook once after this round's answers are in and before formulas
+    /// that refer to other values are evaluated. The hook returns the built-in
+    /// derived values, including override chains, keyed by their keys.
+    pub fn set_before_formulas(&mut self, hook: BeforeFormulas<'a>) {
+        self.before_formulas = Some(hook);
+    }
+
+    fn apply_before_formulas(
+        &mut self,
+        pids: &[CustomPid],
+        out: &mut [CustomReading],
+        state: Option<&mut EquationState>,
+    ) {
+        let Some(mut hook) = self.before_formulas.take() else {
+            return;
+        };
+        let values = hook(pids, out, state);
+        self.before_formulas = Some(hook);
+        for (pid, reading) in pids.iter().zip(out.iter_mut()) {
+            if BuiltInDerived::from_key(pid.key).is_none() {
+                continue;
+            }
+            reading.value = Self::base_value(pid);
+            match values.get(&pid.key).copied().flatten() {
+                Some(v) if v.is_finite() => {
+                    reading.value.value = v;
+                    reading.ok = true;
+                    reading.answered = true;
+                    reading.missing = false;
+                    reading.no_value = false;
+                    reading.error.clear();
+                }
+                Some(v) if v.is_infinite() => {
+                    reading.value.value = v;
+                    reading.value.text = "∞".to_string();
+                    reading.ok = true;
+                    reading.answered = true;
+                    reading.missing = false;
+                    reading.no_value = false;
+                    reading.error.clear();
+                }
+                _ => {
+                    reading.ok = false;
+                    reading.missing = true;
+                    reading.no_value = false;
+                    reading.value.value = 0.0;
+                }
+            }
+        }
     }
 
     /// Standard Mode 01 PIDs supported by the connected car. When non-empty,
@@ -1145,6 +1212,7 @@ impl<'a> CustomPidReader<'a> {
                 reading.settle(result);
             }
         }
+        self.apply_before_formulas(pids, &mut out, state.as_deref_mut());
         if later.iter().any(Option::is_some) {
             self.finish_later(pids, &mut out, later, state, now_secs);
         }

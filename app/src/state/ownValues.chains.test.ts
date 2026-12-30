@@ -50,3 +50,59 @@ describe("override chains state", () => {
     expect(detectLegacySelfRefInFormula("val:FuelRemaining", "val{FuelRemaining} + 1")).toBe(true);
   });
 });
+
+import { derivedRows, FUEL_ECONOMY_TIME_WINDOW_KEY, kmPerLToLitresPer100Km } from "./derivedValues";
+
+describe("FuelEconomyTimeWindow helper for TripPage", () => {
+  it("matches the built-in derived key and converts km/l to l/100 km", () => {
+    const row = derivedRows().find((r) => r.name === "FuelEconomyTimeWindow");
+    expect(row?.key).toBe(FUEL_ECONOMY_TIME_WINDOW_KEY);
+    expect(kmPerLToLitresPer100Km(10)).toBeCloseTo(10, 6);
+    expect(kmPerLToLitresPer100Km(20)).toBeCloseTo(5, 6);
+    expect(kmPerLToLitresPer100Km(0)).toBeNull();
+    expect(kmPerLToLitresPer100Km(-5)).toBeNull();
+    expect(kmPerLToLitresPer100Km(null)).toBeNull();
+  });
+});
+
+describe("chain stage editor fields for documented smoothing example", () => {
+  it("preserves pack source, local helpers, factor, offset, and keepState through cleanOwnValues and upsertChainStage", () => {
+    const empty = cleanOwnValues(undefined);
+    const withPack = upsertChainStage(
+      empty,
+      "pid:012F",
+      {
+        id: "pack-src",
+        owner: "user",
+        source: "pack|ford|C410F1|2216C1|Fuel level",
+        factor: 1.05,
+        offset: -2.5,
+        enabled: true,
+      },
+      "start",
+    );
+    const withSmooth = upsertChainStage(
+      withPack,
+      "pid:012F",
+      {
+        id: "smooth-1",
+        owner: "user",
+        formula: "IF(ABS(INPUT()-val{smoothed})>15:INPUT():val{smoothed})",
+        helpers: [{ name: "smoothed", equation: "EWMAF(0.05:INPUT())", keepState: true }],
+        factor: 1,
+        offset: 0,
+        enabled: true,
+        keepState: true,
+      },
+      "end",
+    );
+    const cleaned = cleanOwnValues(withSmooth);
+    const stages = cleaned.chains["pid:012F"]!;
+    expect(stages).toHaveLength(2);
+    expect(stages[0]!.source).toBe("pack|ford|C410F1|2216C1|Fuel level");
+    expect(stages[0]!.factor).toBeCloseTo(1.05);
+    expect(stages[0]!.offset).toBeCloseTo(-2.5);
+    expect(stages[1]!.keepState).toBe(true);
+    expect(stages[1]!.helpers).toEqual([{ name: "smoothed", equation: "EWMAF(0.05:INPUT())", keepState: true }]);
+  });
+});

@@ -169,7 +169,43 @@ impl Worker {
     /// Whether the worker reads values of its own, for active calibration
     /// curves or a started trip computer, whichever page is open.
     pub(super) fn has_background_poll(&self) -> bool {
-        self.has_cal_poll() || !self.trip_poll_pids.is_empty()
+        self.has_cal_poll() || !self.trip_poll_pids.is_empty() || !self.fuel_poll_pids.is_empty()
+    }
+
+    /// The standard PIDs "Collect fuel and distance data" polls in the
+    /// background: speed, the first supported fuel-rate source in the default
+    /// order ([015E], [0110], speed density), and fuel level when the car
+    /// supports it or a configured chain supplies it. Never an unsupported PID.
+    pub(super) fn fuel_poll_needs(&self) -> Vec<i32> {
+        if !self.own.collect_fuel_data
+            || !self.own.integrator_on
+            || !self.obd_ready
+            || self.truck_connected()
+        {
+            return Vec::new();
+        }
+        let has = |pid: i32| self.supported.is_empty() || self.supported.contains(&pid);
+        let mut out = Vec::new();
+        if has(0x0D) {
+            out.push(0x0D);
+        }
+        if has(0x5E) {
+            out.push(0x5E);
+        } else if has(0x10) {
+            out.push(0x10);
+        } else if has(0x0B)
+            && has(0x0F)
+            && has(0x0C)
+            && self.car_settings.displacement_litres.is_some()
+        {
+            out.extend([0x0B, 0x0F, 0x0C]);
+        } else if has(0x9D) {
+            out.push(0x9D);
+        }
+        if has(0x2F) || self.enabled_pid_chain(0x2F).is_some() {
+            out.push(0x2F);
+        }
+        out
     }
 
     /// The standard PIDs a started trip computer needs: those of TRIP_PIDS
@@ -224,9 +260,11 @@ impl Worker {
             (Vec::new(), Vec::new())
         };
         let trip = self.trip_poll_needs();
+        let fuel = self.fuel_poll_needs();
         let changed = pids != self.cal_poll_pids
             || custom != self.cal_poll_custom
-            || trip != self.trip_poll_pids;
+            || trip != self.trip_poll_pids
+            || fuel != self.fuel_poll_pids;
         let before = if changed {
             Some(self.polled_with_sources())
         } else {
@@ -235,6 +273,7 @@ impl Worker {
         self.cal_poll_pids = pids;
         self.cal_poll_custom = custom;
         self.trip_poll_pids = trip;
+        self.fuel_poll_pids = fuel;
         if changed {
             self.share_out();
             if let Some(before) = before {
@@ -291,6 +330,7 @@ impl Worker {
         }
         self.sink.hold_lines(true);
         self.read_tick();
+        self.note_fuel_economy_plan();
         self.put_by_when_due();
         self.save_fuel_totals_when_due();
         self.sink.hold_lines(false);
@@ -338,6 +378,14 @@ impl Worker {
         self.keep_for_ai(&values);
         let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
         let answered = rows.len();
+        // An input that was asked in this slice and did not come back is a
+        // failed reading: a gap event of that input.
+        let missing: Vec<i32> = slice
+            .iter()
+            .copied()
+            .filter(|pid| !values.iter().any(|v| v.pid == *pid))
+            .collect();
+        self.note_fuel_economy_gaps(&rows, &missing);
         self.send_polled(rows);
         self.note_car_answers(answered, true);
         let asked: Vec<_> = slice
@@ -362,6 +410,8 @@ impl Worker {
             let values = self.with_obd(|o| o.read_live_batch(&[pid], false));
             let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
             let answered = rows.len();
+            let missing: Vec<i32> = if answered == 0 { vec![pid] } else { Vec::new() };
+            self.note_fuel_economy_gaps(&rows, &missing);
             if answered == 0 {
                 self.fuel_totals.integrator.on_speed_gap();
                 self.fuel_totals.integrator.on_fuel_gap();
@@ -487,7 +537,55 @@ impl Worker {
             sources,
             held,
         } = self.with_sources(keys);
-        let from_garage = sources.from_garage(&list);
+        // Source stages of chains on built-in values in this round are read
+        // along, so the chain can deliver them.
+        let mut chain_sources: Vec<i32> = Vec::new();
+        for pid in list.iter() {
+            let targets = if let Some(derived) = caruspex_record::BuiltInDerived::from_key(pid.key)
+            {
+                let mut t = Self::built_in_chain_targets(derived);
+                if derived == caruspex_record::BuiltInDerived::DistanceToEmpty {
+                    t.extend(Self::built_in_chain_targets(
+                        caruspex_record::BuiltInDerived::FuelRemaining,
+                    ));
+                    t.extend(Self::built_in_chain_targets(
+                        caruspex_record::BuiltInDerived::FuelEconomy,
+                    ));
+                }
+                t
+            } else {
+                vec![caruspex_record::ChainTarget::Named(
+                    pid.name.trim().to_string(),
+                )]
+            };
+            for target in targets {
+                if let Some(stages) = self.enabled_named_chain(&target) {
+                    for st in stages.iter().filter(|s| s.enabled) {
+                        if let Some(k) = st.source_key
+                            && !chain_sources.contains(&k)
+                        {
+                            chain_sources.push(k);
+                        }
+                    }
+                }
+            }
+        }
+        for k in chain_sources {
+            if !list.iter().any(|p| p.key == k)
+                && let Some(p) = self.find_custom(k)
+            {
+                list.push(p);
+            }
+        }
+        let mut from_garage = sources.from_garage(&list);
+        for (i, pid) in list.iter().enumerate() {
+            if let Some(derived) = caruspex_record::BuiltInDerived::from_key(pid.key)
+                && self.derived_chain_governs(derived)
+            {
+                from_garage[i] = true;
+            }
+        }
+        sources.propagate_from_garage(&list, &mut from_garage);
         let (mut readings, direct) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
@@ -501,24 +599,68 @@ impl Worker {
                 .filter_map(|&p| u8::try_from(p).ok())
                 .collect();
             let chain_overrides = self.chain_final_pids.clone();
-            let sessions = &mut self.sessions;
-            let equation_state = &mut self.equation_state;
-            let mut reader = CustomPidReader::new(&mut self.elm);
+            let mut elm = std::mem::take(&mut self.elm);
+            let mut sessions = std::mem::take(&mut self.sessions);
+            let mut equation_state = std::mem::take(&mut self.equation_state);
+            let mut reader = CustomPidReader::new(&mut elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
             reader.set_sources(sources);
             reader.set_car_settings(active_settings);
+            reader.set_before_formulas(Box::new(|list, readings, state| {
+                self.chained_derived_for_round(list, readings, state)
+            }));
             reader.set_supported_pids(supported_u8);
             reader.set_chain_overrides(chain_overrides);
-            let readings = reader.read_all_with_state(&list, Some(sessions), Some(equation_state));
-            (readings, reader.take_direct())
+            let readings =
+                reader.read_all_with_state(&list, Some(&mut sessions), Some(&mut equation_state));
+            let direct = reader.take_direct();
+            drop(reader);
+            self.elm = elm;
+            self.sessions = sessions;
+            self.equation_state = equation_state;
+            (readings, direct)
         };
+        // Chains of built-in values read the round's readings, so they see a
+        // copy while the readings themselves are updated.
+        let round_readings = readings.clone();
         for (pid, r) in list.iter().zip(readings.iter_mut()) {
             if let Some(derived) = caruspex_record::BuiltInDerived::from_key(pid.key) {
                 self.ensure_fuel_totals_loaded();
-                r.from_garage = true;
+                r.from_garage = derived.from_garage() || self.derived_chain_governs(derived);
                 r.answered = true;
-                if let Some(val) = self.eval_built_in_derived(derived) {
+                let value = if self.round_derived_values.contains_key(&derived.key()) {
+                    self.round_derived_values
+                        .get(&derived.key())
+                        .copied()
+                        .flatten()
+                } else {
+                    self.derived_with_chains_once(derived, &list, &round_readings)
+                };
+                if let Some(val) = value {
+                    r.ok = true;
+                    r.missing = false;
+                    r.no_value = false;
+                    r.error.clear();
+                    r.value.value = val;
+                    r.value.text = if val.is_infinite() {
+                        "∞".to_string()
+                    } else {
+                        format!("{val:.2}")
+                    };
+                } else {
+                    r.ok = false;
+                    r.missing = true;
+                    r.value.value = 0.0;
+                }
+            } else if let Some(chained) = self.apply_custom_value_chain(
+                pid,
+                r.ok.then_some(r.value.value),
+                &list,
+                &round_readings,
+            ) {
+                r.from_garage = true;
+                if let Some(val) = chained {
                     r.ok = true;
                     r.missing = false;
                     r.no_value = false;

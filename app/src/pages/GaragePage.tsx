@@ -22,6 +22,8 @@ import { loadGarageBackup } from "./garage/loadBackup";
 import { LimitsTab } from "./garage/LimitsTab";
 const NoteTab = lazy(() => import("./garage/NoteTab").then((m) => ({ default: m.NoteTab })));
 const CalibrationTab = lazy(() => import("./garage/CalibrationTab").then((m) => ({ default: m.CalibrationTab })));
+const ChainsTab = lazy(() => import("./garage/ChainsTab").then((m) => ({ default: m.ChainsTab })));
+const FuelDataSettings = lazy(() => import("./garage/ChainsTab").then((m) => ({ default: m.FuelDataSettings })));
 import { ScansTab } from "./garage/ScansTab";
 import { ServicesTab } from "./garage/ServicesTab";
 import { TripsTab } from "./garage/TripsTab";
@@ -293,6 +295,7 @@ export default function GaragePage() {
                 { value: 6, label: tr("Bauteilprüfungen") },
                 { value: 4, label: tr("Notiz") },
                 { value: 7, label: tr("Kalibrierung") },
+                { value: 8, label: tr("Override-Ketten") },
               ]}
             />
             {tab === 0 ? <HistoryTab car={car} /> : null}
@@ -303,6 +306,12 @@ export default function GaragePage() {
             {tab === 5 ? <ScansTab key={selectedKey} car={car} /> : null}
             {tab === 6 ? <LimitsTab car={car} /> : null}
             {tab === 7 ? <CalibrationTab key={selectedKey} car={car} /> : null}
+            {tab === 8 ? (
+              <>
+                <ChainsTab car={car} />
+                <FuelDataSettings car={car} />
+              </>
+            ) : null}
           </Card>
         </div>
       ) : (

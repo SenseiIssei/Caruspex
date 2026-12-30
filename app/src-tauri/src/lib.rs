@@ -594,6 +594,7 @@ pub fn run() {
             commands::start_custom_poll,
             commands::import_custom_csv,
             commands::set_own_values,
+            commands::check_override_chains,
             commands::detect_fuel_source,
             commands::user_custom_pids,
             commands::remove_custom_pid,

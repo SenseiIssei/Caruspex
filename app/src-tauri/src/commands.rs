@@ -1523,6 +1523,58 @@ pub(crate) fn set_own_values(state: State<'_, AppState>, values: crate::worker::
     job(&state, Job::SetOwnValues(values));
 }
 
+/// Checks override chains before they are saved. Answers with the full cycle
+/// path when the chains would create a cycle, otherwise with nothing.
+#[tauri::command]
+pub(crate) fn check_override_chains(
+    state: State<'_, AppState>,
+    chains: std::collections::BTreeMap<String, Vec<crate::worker::own_values::WorkerChainStage>>,
+) -> Option<String> {
+    use caruspex_record::{ChainStage, ChainTarget, LocalHelper, check_cycles};
+    let mut built = std::collections::BTreeMap::new();
+    for (raw_key, stages) in &chains {
+        let Some(target) = ChainTarget::from_key(raw_key) else {
+            continue;
+        };
+        built.insert(
+            target,
+            stages
+                .iter()
+                .map(|st| ChainStage {
+                    id: st.id.clone(),
+                    owner: st.owner.clone(),
+                    formula: st.formula.clone(),
+                    helpers: st
+                        .helpers
+                        .iter()
+                        .map(|h| LocalHelper {
+                            name: h.name.clone(),
+                            equation: h.equation.clone(),
+                            keep_state: h.keep_state,
+                        })
+                        .collect(),
+                    source_key: (st.key != 0).then_some(st.key),
+                    factor: st.factor,
+                    offset: st.offset,
+                    enabled: st.enabled,
+                    keep_state: st.keep_state,
+                })
+                .collect::<Vec<_>>(),
+        );
+    }
+    let mut pool = state
+        .user_pids
+        .lock()
+        .map(|g| g.clone())
+        .unwrap_or_default();
+    for derived in caruspex_record::BuiltInDerived::ALL {
+        pool.push(derived.pid());
+    }
+    check_cycles(&built, &pool, &[])
+        .err()
+        .map(|e| e.to_string())
+}
+
 /// Searches pack fuel level values for the connected Garage car.
 #[tauri::command]
 #[allow(clippy::too_many_arguments)]
@@ -1595,9 +1647,10 @@ pub(crate) fn trip_reset(state: State<'_, AppState>, config: TripConfigArg) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.reset(&config);
     }
-    state.worker.send(crate::worker::Job::ResetFuelTotals(
-        crate::worker::FuelResetScope::Trip,
-    ));
+    state.worker.send(crate::worker::Job::ResetFuelTotals {
+        scope: crate::worker::FuelResetScope::Trip,
+        car: None,
+    });
     if config.fuel_price_per_litre.is_finite() && config.fuel_price_per_litre > 0.0 {
         state.worker.send(crate::worker::Job::SetFuelPrice {
             per_litre: Some(config.fuel_price_per_litre),
@@ -1619,11 +1672,11 @@ pub(crate) fn trip_price(state: State<'_, AppState>, per_litre: f64, from_now: b
 }
 
 #[tauri::command]
-pub(crate) fn fuel_economy_reset(state: State<'_, AppState>, scope: String) {
+pub(crate) fn fuel_economy_reset(state: State<'_, AppState>, scope: String, car: Option<String>) {
     if let Some(parsed) = crate::worker::FuelResetScope::from_name(&scope) {
         state
             .worker
-            .send(crate::worker::Job::ResetFuelTotals(parsed));
+            .send(crate::worker::Job::ResetFuelTotals { scope: parsed, car });
     }
 }
 

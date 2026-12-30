@@ -64,7 +64,7 @@ pub(crate) mod kkl_test;
 mod link;
 mod live;
 mod missed;
-mod own_values;
+pub(crate) mod own_values;
 mod reconnect;
 mod silence;
 mod truck;
@@ -280,7 +280,10 @@ pub enum Job {
         from_now: bool,
     },
     /// Resets one fuel-economy total independently (trip, since-reset, all-time, recent).
-    ResetFuelTotals(FuelResetScope),
+    ResetFuelTotals {
+        scope: FuelResetScope,
+        car: Option<String>,
+    },
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -481,6 +484,8 @@ pub struct Worker {
     /// Standard PIDs the running trip computer needs, read by the worker
     /// itself like the values of active calibration curves.
     trip_poll_pids: Vec<i32>,
+    /// Standard PIDs polled in the background by "Collect fuel and distance data".
+    fuel_poll_pids: Vec<i32>,
     /// True while the Android background collection foreground service is running.
     #[cfg(target_os = "android")]
     background_service: bool,
@@ -491,6 +496,8 @@ pub struct Worker {
         std::collections::BTreeMap<caruspex_record::ChainTarget, Vec<caruspex_record::ChainStage>>,
     /// Targets whose saved chains contained a cycle and are held unavailable.
     chain_blocked: BTreeSet<caruspex_record::ChainTarget>,
+    /// Last input and output of each enabled chain stage, by target key.
+    chain_traces: std::collections::BTreeMap<String, Vec<serde_json::Value>>,
     /// Latest final output of each overridden standard Mode 01 PID.
     chain_final_pids: std::collections::HashMap<u8, Option<f64>>,
     /// Once-per-day legacy self-reference log guard: (car, target, stage, utc_day).
@@ -559,6 +566,9 @@ pub struct Worker {
     /// Settings of the connected car in the garage, for `car{Name}` and the
     /// values that show them.
     car_settings: caruspex_record::CarSettings,
+    /// Built-in derived values of the current custom-value round, after override chains.
+    /// Filled once so formulas and direct reads share one evaluation.
+    round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -752,12 +762,14 @@ impl Worker {
             cal_poll_custom: Vec::new(),
             trip_running: false,
             trip_poll_pids: Vec::new(),
+            fuel_poll_pids: Vec::new(),
             #[cfg(target_os = "android")]
             background_service: false,
             poll_pids: Vec::new(),
             standing: Vec::new(),
             active_chains: std::collections::BTreeMap::new(),
             chain_blocked: BTreeSet::new(),
+            chain_traces: std::collections::BTreeMap::new(),
             chain_final_pids: std::collections::HashMap::new(),
             chain_legacy_logged: std::collections::HashSet::new(),
             own: OwnValues::default(),
@@ -793,6 +805,7 @@ impl Worker {
             user_pids_path: None,
             lookup_tables: caruspex_record::LookupTables::new(),
             car_settings: caruspex_record::CarSettings::default(),
+            round_derived_values: std::collections::BTreeMap::new(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),
@@ -1439,15 +1452,8 @@ impl Worker {
                 self.ensure_fuel_totals_loaded();
                 self.fuel_totals.integrator.set_price(per_litre, from_now);
             }
-            Job::ResetFuelTotals(scope) => {
-                self.ensure_fuel_totals_loaded();
-                match scope {
-                    FuelResetScope::Trip => self.fuel_totals.integrator.reset_trip(),
-                    FuelResetScope::SinceReset => self.fuel_totals.integrator.reset_since_reset(),
-                    FuelResetScope::AllTime => self.fuel_totals.integrator.reset_all_time(),
-                    FuelResetScope::Recent => self.fuel_totals.integrator.reset_recent(),
-                }
-                self.save_fuel_totals();
+            Job::ResetFuelTotals { scope, car } => {
+                self.reset_fuel_totals(scope, car.as_deref());
             }
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),

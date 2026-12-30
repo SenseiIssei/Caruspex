@@ -308,6 +308,11 @@ export interface Commands {
   // Another price during a trip. fromNow after filling up on the way: what was
   // used before keeps its price. Otherwise it counts for the whole trip.
   trip_price: Cmd<{ perLitre: number; fromNow: boolean }, void>;
+  // Resets one period of the shared fuel and distance totals: "since_reset",
+  // "all_time", "recent" or "trip".
+  fuel_economy_reset: Cmd<{ scope: string; car?: string }, void>;
+  // Checks override chains before saving; the cycle path, or null.
+  check_override_chains: Cmd<{ chains: Record<string, unknown[]> }, string | null>;
   trip_start: Cmd<None, void>;
   // Stops feeding and answers with the summary at that moment.
   trip_stop: Cmd<None, TripSummary>;
@@ -435,6 +440,8 @@ export interface Commands {
 }
 
 export interface Events {
+  // Input and output of each enabled stage of one override chain, after a change.
+  chain_stages: { target: string; stages: { id: string; input: number | null; output: number | null }[] };
   log_line: { line: string };
   // The lines of the worker; those of the live loop come together.
   log_lines: { lines: string[] };
