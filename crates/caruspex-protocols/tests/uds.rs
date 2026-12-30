@@ -308,6 +308,81 @@ fn engine_and_gearbox_without_a_receive_filter() {
     assert!(!elm.headers_on());
 }
 
+fn swept(request: u32) -> EcuDefinition {
+    EcuDefinition {
+        any_answer: true,
+        ..ecu(request, request + 8, "swept")
+    }
+}
+
+/// A Mercedes Sprinter W906 answers 784 on 785. The scan hears it there and
+/// reads it on that id alone.
+#[test]
+fn a_unit_is_found_on_whatever_id_it_answers() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("3E00", reply(&["7F 3E 12"], &["785 03 7F 3E 12"]));
+        s.set("1902FF", reply(&["7F 19 11"], &["785 03 7F 19 11"]));
+    });
+    clear_sent(&script);
+    let found = scan(&mut elm, &[swept(0x784)]);
+    assert!(found[0].present && !found[0].dtcs_read);
+    let unit = &found[0].definition;
+    assert_eq!((unit.request, unit.response), (0x784, 0x785));
+    assert!(!unit.any_answer);
+    let commands = sent(&script);
+    let at = |c: &str| commands.iter().position(|s| s == c).expect("sent");
+    assert!(at("ATSH784") < at("ATCF700") && at("ATCF700") < at("ATCM700"));
+    assert!(at("ATCM700") < at("ATH1") && at("ATH1") < at("3E00"));
+    assert!(at("3E00") < at("ATCRA785") && at("ATCRA785") < at("1902FF"));
+    assert_eq!(count(&script, "ATCRA78C"), 0);
+    assert!(!elm.headers_on());
+}
+
+/// Nobody there: the two questions of every scan, and no more.
+#[test]
+fn a_missing_unit_of_the_sweep_costs_two_questions() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().obd_sent.clear();
+    let found = scan(&mut elm, &[swept(0x784), swept(0x788)]);
+    assert!(found.iter().all(|e| !e.present && !e.refused_by_adapter));
+    let asked = script.lock().unwrap().obd_sent.clone();
+    assert_eq!(asked, ["3E00", "22F187", "3E00", "22F187"]);
+}
+
+/// An adapter without the filter for a range, and a car that uses the range
+/// for messages of its own, are asked at request + 8 as before.
+#[test]
+fn without_an_open_ear_the_sweep_listens_at_the_usual_id() {
+    let _lang = german();
+    let plain = reply(&["7E 00"], &["78C 02 7E 00"]);
+    let (mut elm, script) = script_rig_with("6", |s| s.set("3E00", plain.clone()));
+    script.lock().unwrap().refused = BTreeSet::from(["ATCM700".into()]);
+    let found = scan(&mut elm, &[swept(0x784)]);
+    assert!(found[0].present);
+    assert_eq!(found[0].definition.response, 0x78C);
+    assert!(count(&script, "ATCRA78C") >= 1);
+    // It is not tried again at the next address.
+    scan(&mut elm, &[swept(0x788)]);
+    assert_eq!(count(&script, "ATCF700"), 1);
+
+    let traffic = [
+        "75D 08 01 02 03 04 05 06",
+        "7FF 01 00 00 00 00 00 00",
+        "72A 02 11 22",
+    ];
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set_all("3E00", vec![reply(&[], &traffic), plain]);
+    });
+    let found = scan(&mut elm, &[swept(0x784), swept(0x788)]);
+    assert!(elm.one_answer_id());
+    assert!(found[0].present && found[0].definition.response == 0x78C);
+    // The range is not opened a second time.
+    assert_eq!(count(&script, "ATCF700"), 1);
+    assert_eq!(count(&script, "ATCRA790"), 1);
+}
+
 #[test]
 fn uds_answers_in_single_and_multi_frames_with_and_without_headers() {
     let _lang = german();
