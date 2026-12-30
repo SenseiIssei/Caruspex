@@ -185,6 +185,9 @@ async function tellBackend(): Promise<void> {
   const refs = [...values.off, ...values.along, ...values.keep, ...values.standIns.map((s) => s.value)];
   const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) || activeFuel ? await packRows() : [])];
   const pids = values.standIns.length > 0 ? await (table ??= call("pid_table")) : [];
+  const fuelStandIn = activeFuel ? (await import("./fuelSourceState")).fuelStandIn : undefined;
+  // Nothing below may wait: a later turn would then speak first, and the
+  // backend would keep the car from before.
   if (mine !== turn) return;
   const byRef = new Map(rows.map((r) => [refOf(r), r]));
   const free = (ref: string) => {
@@ -200,7 +203,7 @@ async function tellBackend(): Promise<void> {
   });
   readAlong(values.along.flatMap((ref) => free(ref)?.key ?? []));
   const keep = car ? values.keep.flatMap((ref) => byRef.get(ref)?.key ?? []) : [];
-  if (activeFuel && fuel) {
+  if (fuelStandIn && fuel) {
     const fuelRow = rows.find(
       (r) =>
         r.pack === fuel.pack &&
@@ -208,7 +211,7 @@ async function tellBackend(): Promise<void> {
         (!fuel.header || r.header.toUpperCase() === fuel.header.toUpperCase()) &&
         (!fuel.name || r.name === fuel.name || (r.shortNameEn ?? r.shortName) === fuel.name),
     );
-    const standIn = (await import("./fuelSourceState")).fuelStandIn(fuel, carValue("TankCapacity", car), fuelRow?.key ?? 0);
+    const standIn = fuelStandIn(fuel, carValue("TankCapacity", car), fuelRow?.key ?? 0);
     if (standIn && !standIns.some((s) => s.pid === 0x2f)) standIns.push(standIn);
   }
   const lookupTables = carValue("LookupTables", car) ?? {};
