@@ -133,11 +133,11 @@ fn is_diesel(name: &str) -> bool {
 }
 
 /// The blocks of a KWP1281 unit cut its text wherever 12 characters are over;
-/// the one with the coding comes as "[00 36 C0 18 BF]".
+/// the one with the coding comes as "Coding 07008 [00 36 C0 18 BF]".
 fn whole_text(blocks: &[String]) -> String {
     blocks
         .iter()
-        .filter(|b| !b.starts_with('['))
+        .filter(|b| !(b.contains('[') && b.ends_with(']')))
         .map(String::as_str)
         .collect()
 }
@@ -381,7 +381,7 @@ mod tests {
             "8E0959433CC ",
             "Komfortgerat",
             " T85    4135",
-            "[00 36 C0 18 BF]",
+            "Codierung 07008 [00 36 C0 18 BF]",
         ];
         let (part, _, name) = identification(&whole_text(&blocks.map(String::from)));
         assert_eq!(
