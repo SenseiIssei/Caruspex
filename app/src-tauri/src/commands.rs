@@ -1600,6 +1600,13 @@ pub(crate) fn trip_reset(state: State<'_, AppState>, config: TripConfigArg) {
 }
 
 #[tauri::command]
+pub(crate) fn trip_price(state: State<'_, AppState>, per_litre: f64, from_now: bool) {
+    if let Ok(mut trip) = state.trip.lock() {
+        trip.set_price(per_litre, from_now);
+    }
+}
+
+#[tauri::command]
 pub(crate) fn trip_start(state: State<'_, AppState>) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.start();

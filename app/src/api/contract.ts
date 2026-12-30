@@ -303,6 +303,9 @@ export interface Commands {
   // the config (totals start from zero); while started, the backend feeds it
   // every live value the loop reads, like TripPage::onLiveValue did.
   trip_reset: Cmd<{ config: TripConfig }, void>;
+  // Another price during a trip. fromNow after filling up on the way: what was
+  // used before keeps its price. Otherwise it counts for the whole trip.
+  trip_price: Cmd<{ perLitre: number; fromNow: boolean }, void>;
   trip_start: Cmd<None, void>;
   // Stops feeding and answers with the summary at that moment.
   trip_stop: Cmd<None, TripSummary>;

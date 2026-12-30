@@ -603,6 +603,7 @@ pub fn run() {
             commands::remove_custom_pid,
             commands::clear_custom_pids,
             commands::trip_reset,
+            commands::trip_price,
             commands::trip_start,
             commands::trip_stop,
             commands::trip_summary,
