@@ -17,7 +17,7 @@
    "ar": "على هاتف Android يقرأ Caruspex فقط عبر كابل KKL مع محول OTG، ولم يُجرَّب ذلك على أي سيارة بعد. المسح يعمل على كمبيوتر أو Mac، وكابلات K+DCAN لسيارات BMW لا تعمل إلا هناك.",
    "zh": "在 Android 手机上，Caruspex 通过 KKL 线缆加 OTG 转接头只能读取，而且还没有在任何车上试过。清除需要在 PC 或 Mac 上进行，BMW 用的 K+DCAN 线缆也只能在那里使用。",
    "ja": "Android スマートフォンでは、Caruspex は OTG アダプター付きの KKL ケーブルで読み取りだけを行います。実車ではまだ試されていません。消去は PC または Mac で行えます。BMW 用の K+DCAN ケーブルもそこでのみ使えます。",
-   "ko": "Android 휴대폰에서 Caruspex는 OTG 어댑터를 연결한 KKL 케이블로 읽기만 하며, 아직 실제 차량에서 시험되지 않았습니다. 삭제는 PC나 Mac에서 가능하고, BMW용 K+DCAN 케이블도 그곳에서만 작동합니다.",
+   "ko": "Android 휴대폰에서 Caruspex는 OTG 어댑터를 연결한 KKL 케이블로 읽기만 하며, 아직 실제 차량에서 테스트되지 않았습니다. 삭제는 PC나 Mac에서 가능하고, BMW용 K+DCAN 케이블도 그곳에서만 작동합니다.",
    "hi": "Android फ़ोन पर Caruspex OTG अडैप्टर वाली KKL केबल से सिर्फ़ पढ़ता है, और इसे अभी किसी कार पर आज़माया नहीं गया है। मिटाना PC या Mac पर होता है, और BMW के लिए K+DCAN केबल सिर्फ़ वहीं चलते हैं।",
    "id": "Di ponsel Android, Caruspex hanya membaca lewat kabel KKL dengan adaptor OTG, dan ini belum pernah dicoba di mobil. Menghapus bisa di PC atau Mac, dan kabel K+DCAN untuk BMW hanya berfungsi di sana.",
    "he": "בטלפון Android ‏Caruspex רק קורא דרך כבל KKL עם מתאם OTG, וזה עדיין לא נוסה על שום רכב. מחיקה אפשרית ב-PC או ב-Mac, וכבלי K+DCAN ל-BMW פועלים רק שם."
@@ -111,7 +111,7 @@
    "uk": "Надішліть мені результат через форму на GitHub, це допомагає найбільше. VIN і номер іммобілайзера скорочені.",
    "tr": "Sonucu GitHub'daki formla bana gönderin, en çok bu yardımcı olur. VIN ve immobilizer numarası kısaltılır.",
    "ar": "أرسل لي النتيجة عبر النموذج على GitHub، فهذا أكثر ما يساعد. يُختصر فيه رقم VIN ورقم مانع التشغيل.",
-   "zh": "请通过 GitHub 上的表单把结果发给我，这样帮助最大。其中的 VIN 和防盗器编号会被缩短。",
+   "zh": "请通过 GitHub 上的表单把结果发给我，这样帮助最大。其中的 VIN 和防盗锁止系统编号会被截短。",
    "ja": "結果を GitHub のフォームで送ってください。それが一番助かります。VIN とイモビライザー番号は短縮されます。",
    "ko": "GitHub의 양식으로 결과를 보내 주세요. 그것이 가장 큰 도움이 됩니다. VIN과 이모빌라이저 번호는 줄여서 표시됩니다.",
    "hi": "नतीजा मुझे GitHub के फ़ॉर्म से भेजें, इससे सबसे ज़्यादा मदद मिलती है। VIN और इमोबिलाइज़र नंबर छोटे कर दिए जाते हैं।",
