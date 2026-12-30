@@ -74,12 +74,9 @@ pub(crate) fn effective_language(code: &str) -> String {
     let system = std::env::var("LC_ALL")
         .or_else(|_| std::env::var("LANG"))
         .unwrap_or_default();
-    let guess = caruspex_i18n::language_info(caruspex_i18n::language_from_code(&system)).code;
-    if system.starts_with(guess) {
-        guess.to_string()
-    } else {
-        "en".to_string()
-    }
+    caruspex_i18n::language_info(caruspex_i18n::language_from_code(&system))
+        .code
+        .to_string()
 }
 
 pub(crate) fn apply_language(code: &str) {

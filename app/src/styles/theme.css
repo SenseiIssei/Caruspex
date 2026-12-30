@@ -202,6 +202,7 @@
 
 /* One fixed font per script, the lists of Theme.cpp. */
 :root[lang="zh"] { --script: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC"; }
+:root[lang="zh-Hant"] { --script: "Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC"; }
 :root[lang="ja"] { --script: "Yu Gothic UI", "Meiryo UI", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP"; }
 :root[lang="ko"] { --script: "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"; }
 :root[lang="hi"] { --script: "Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari"; }
@@ -209,7 +210,7 @@
 :root[lang="he"] { --script: "Noto Sans Hebrew", "Arial Hebrew", "Noto Sans Hebrew", sans-serif; }
 /* For CJK, the script font comes first, so Latin letters inside a Chinese
    sentence do not switch to Inter mid-line. */
-:root[lang="zh"], :root[lang="ja"], :root[lang="ko"] {
+:root[lang="zh"], :root[lang="zh-Hant"], :root[lang="ja"], :root[lang="ko"] {
   --font-sans: var(--script), "Inter", sans-serif;
   --font-display: var(--script), "Plus Jakarta Sans", sans-serif;
 }
@@ -219,7 +220,7 @@
 :root[lang="ko"] body { word-break: keep-all; overflow-wrap: break-word; }
 :root[lang="ja"] body { line-break: strict; }
 /* Four characters without a space between them would break in the middle. */
-:root:is([lang="zh"], [lang="ja"]) .live-clear { white-space: nowrap; }
+:root:is([lang="zh"], [lang="zh-Hant"], [lang="ja"]) .live-clear { white-space: nowrap; }
 :root[lang="ja"] :is(h1, h2, h3, .page-title, .headline, .btn) { word-break: auto-phrase; }
 /* Inter lacks letters of Polish, Czech and Turkish: the whole text in the
    system font, not single letters in a word. */
