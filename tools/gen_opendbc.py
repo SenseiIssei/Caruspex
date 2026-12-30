@@ -151,7 +151,9 @@ PACKS = [
             ("speed", "CAR_SPEED", "CAR_SPEED"), ("wheel_fl", "WHEEL_SPEEDS", "WHEEL_SPEED_FL"),
             ("wheel_fr", "WHEEL_SPEEDS", "WHEEL_SPEED_FR"), ("wheel_rl", "WHEEL_SPEEDS", "WHEEL_SPEED_RL"),
             ("wheel_rr", "WHEEL_SPEEDS", "WHEEL_SPEED_RR"), ("rpm", "POWERTRAIN_DATA", "ENGINE_RPM"),
-            ("brake", "POWERTRAIN_DATA", "BRAKE_PRESSED"), ("lat_accel", "KINEMATICS", "LAT_ACCEL"),
+            # KINEMATICS.LAT_ACCEL stays out: its offset of -512 m/s² in
+            # opendbc puts every answer far outside the car's range.
+            ("brake", "POWERTRAIN_DATA", "BRAKE_PRESSED"),
             ("long_accel", "KINEMATICS", "LONG_ACCEL"), ("door_driver", "DOORS_STATUS", "DOOR_OPEN_FL"),
             ("belt_driver", "SEATBELT_STATUS", "SEATBELT_DRIVER_UNLATCHED"),
         ],
@@ -467,6 +469,14 @@ def equation(sig: dict, scale: float) -> str:
             f"({number(sig['factor'] * scale)},{number(sig['offset'] * scale)})")
 
 
+def reach(sig: dict, scale: float) -> tuple[float, float]:
+    """The smallest and the largest value the signal can give."""
+    top = 2 ** sig["length"]
+    raw = (-top // 2, top // 2 - 1) if sig["sign"] == "-" else (0, top - 1)
+    ends = [(r * sig["factor"] + sig["offset"]) * scale for r in raw]
+    return min(ends), max(ends)
+
+
 # ---------------------------------------------------------------------------
 # Cars from values.py, matched to the catalog
 # ---------------------------------------------------------------------------
@@ -640,6 +650,10 @@ def convert() -> int:
                     raise DataError(f"{pack['id']}: {msg}.{sig_name} changed in opendbc, check CORRECTIONS")
                 sig = {**sig, "factor": fix[1], "length": fix[2]}
             en, de, short_en, short_de, unit, low, high = KINDS[kind]
+            least, most = reach(sig, scale)
+            if most < low or least > high:
+                raise DataError(f"{pack['id']}: {msg}.{sig_name} gives {least:g} to {most:g} {unit}, "
+                                f"never a value from {low} to {high}")
             rows.append([en, short_en, f"CAN{ident:03X}", equation(sig, scale), str(low), str(high), unit,
                          "", "", de, short_de])
         names = platform_cars(pack["cars"]) if pack["cars"] else []

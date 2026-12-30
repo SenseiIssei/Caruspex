@@ -1324,6 +1324,21 @@ fn common_generations_know_the_exact_socket_spot() {
     assert_eq!(c3.spot.location(), SocketLocation::FuseBox);
 }
 
+#[test]
+fn a_scooter_with_a_digit_at_position_7_is_not_thirty_years_old() {
+    // The digit there says nothing about the year of a motorcycle, and the
+    // registers have only the later one of the two.
+    let years = |vin: &str| decode_vin(vin, 2026).model_years;
+    assert_eq!(years("ZKH0H11C6DV000002"), [2013, 1983]);
+    assert_eq!(years("ZAPC446B1A4000003"), [2010, 1980]);
+    assert_eq!(years("ME3FAP200NV000001"), [2022, 1992]);
+    assert_eq!(years("X8JMH0365FU000001"), [2015, 1985]);
+    assert_eq!(years("ZD4KPA000J0000001"), [2018, 1988]);
+    assert_eq!(years("ZGUKYB010R0000001"), [2024, 1994]);
+    // A Lada from Ukraine: the plant started in 2000.
+    assert_eq!(years("Y6L210740A0000001"), [2010]);
+}
+
 // Motorcycles: Euro 5 decides whether standard OBD is to be expected.
 #[test]
 fn a_motorcycle_plant_of_several_brands_names_none() {
