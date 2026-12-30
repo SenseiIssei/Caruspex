@@ -183,24 +183,25 @@ to show a fill: at 0.05 percentage points per second, going from 20 % to 80 % ta
 can detect a fill and start the smoothing again, so that the value follows the level up and then goes on smoothing from
 there.
 
-`[012F]` (or `[2F]`) is the fuel tank level in percent, from 0 to 100. The example uses two helper values,
-`FuelReference` and `FuelFillTime`. All three are derived values, with an empty ModeAndPID column.
+Add this smoothing formula as a stage in the car's `[012F]` override chain. Inside a chain stage, `INPUT()` is the value
+coming into this stage, whether from the vehicle or from another fuel source. `FuelReference` and `FuelFillTime` are
+local helpers belonging to this stage, and `FuelSmooth` is the result that the stage passes on.
 
 ```text
-FuelReference = TMED(120:[012F])
-FuelFillTime  = RESET(TOT(0:1):if HAS([012F]) then (if [012F] - val{FuelReference} gt 25 then 0 else 1) else 1)
-FuelSmooth    = RESET(SLEW(0.05:[012F]):val{FuelFillTime} gt 10)
+FuelReference = TMED(120:INPUT())
+FuelFillTime  = RESET(TOT(0:1):if HAS(INPUT()) then (if INPUT() - val{FuelReference} gt 25 then 0 else 1) else 1)
+FuelSmooth    = RESET(SLEW(0.05:INPUT()):val{FuelFillTime} gt 10)
 ```
 
-- `FuelSmooth` is the smoothed level. It follows `[012F]` by at most 0.05 percentage points per second, unless it is
+- `FuelSmooth` is the smoothed level. It follows `INPUT()` by at most 0.05 percentage points per second, unless it is
   started again.
-- `FuelReference` is the median of `[012F]` over the last 120 seconds. While the level rises during a fill, the median
-  still holds the readings from before, so `[012F]` gets ahead of it. When the level stays at the new value, the median
-  moves to it once more than half of its window has the new value, about a minute later. A value cannot refer to itself,
-  so the reference is a median of `[012F]` and not `FuelSmooth`.
-- `FuelFillTime` counts the seconds in which `[012F]` is more than 25 percentage points above `FuelReference`. As soon as
+- `FuelReference` is the median of `INPUT()` over the last 120 seconds. While the level rises during a fill, the median
+  still holds the readings from before, so `INPUT()` gets ahead of it. When the level stays at the new value, the median
+  moves to it once more than half of its window has the new value, about a minute later. The stage cannot refer to its own
+  output, so the reference is a median of `INPUT()` and not `FuelSmooth`.
+- `FuelFillTime` counts the seconds in which `INPUT()` is more than 25 percentage points above `FuelReference`. As soon as
   the difference is 25 or less, or the reading is missing, its `RESET` sets the count back to 0.
-- While `FuelFillTime` is above 10 seconds, `FuelSmooth` starts again with every reading and follows `[012F]` through the
+- While `FuelFillTime` is above 10 seconds, `FuelSmooth` starts again with every reading and follows `INPUT()` through the
   fill. When `FuelReference` catches up after the fill, `FuelFillTime` goes back to 0, and `FuelSmooth` goes on smoothing
   from the new level.
 - A spike of a few seconds, from a bump, a corner or braking, does not last the 10 seconds, so `FuelSmooth` is not
@@ -208,8 +209,8 @@ FuelSmooth    = RESET(SLEW(0.05:[012F]):val{FuelFillTime} gt 10)
 - A fill that is slower than about 25 percentage points per minute does not get 25 points ahead of the median, and is
   not detected. A fill of less than 25 percentage points is not detected either. `FuelSmooth` then moves to the new level
   at its usual pace.
-- The numbers can be tuned in the CSV for your vehicle: `120` (the window of the median), `25` (the difference), `10`
-  (the seconds) and `0.05` (the pace of the smoothing). A longer window finds slower fills, but keeps the old readings
+- The numbers can be tuned in the smoothing stage for your vehicle: `120` (the window of the median), `25` (the difference),
+  `10` (the seconds) and `0.05` (the pace of the smoothing). A longer window finds slower fills, but keeps the old readings
   longer.
 
 Filling up with the ignition off is the usual case, and then nothing is read during the fill. Leave **Go on from here
@@ -224,8 +225,8 @@ readings are not kept, or have dropped out of their window during the stop. The 
 separate value that `expr` refers to with `val{...}` or `[...]`, and it does not start again functions over time in
 `cond`.
 
-- In the example above, the `RESET` in `FuelSmooth` starts again only the `SLEW` inside `FuelSmooth`. It does not start
-  again the `TOT` in `FuelFillTime` or the `TMED` in `FuelReference`.
+- In the example above, the `RESET` in `FuelSmooth` starts again only the `SLEW` written inside its own expression, not
+  the separate local helpers `FuelFillTime` or `FuelReference`.
 - The `RESET` in `FuelFillTime` starts again only its own `TOT`.
 - If the smoothed input is a separate value, as in `FuelMedian = TMED(30:[012F])` and
   `FuelSmooth = RESET(SLEW(0.05:val{FuelMedian}):...)`, starting `FuelSmooth` again starts again only `SLEW`, which then

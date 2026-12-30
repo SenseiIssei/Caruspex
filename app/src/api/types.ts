@@ -645,10 +645,30 @@ export interface GarageBoard {
 
 // state/ownValues.ts: which of the imported and pack values are off, which are
 // read along with every measurement, and which stand in for a standard PID.
+export interface GarageLocalHelper {
+  name: string;
+  equation: string;
+  keepState?: boolean;
+}
+
+export interface GarageChainStage {
+  id: string;
+  owner: string;
+  formula?: string;
+  helpers?: GarageLocalHelper[];
+  source?: string;
+  factor: number;
+  offset: number;
+  enabled: boolean;
+  keepState?: boolean;
+}
+
 export interface GarageOwnValues {
   off: string[];
   along: string[];
   standIns: { pid: number; value: string; always: boolean }[];
+  // Ordered override chains per target key (e.g. "pid:012F", "spn:185").
+  chains?: Record<string, GarageChainStage[]>;
   // What they hold over time goes on at the next measurement.
   keep?: string[];
 }

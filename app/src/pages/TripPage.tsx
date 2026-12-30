@@ -176,9 +176,10 @@ export default function TripPage() {
   useInterval(() => void refresh(), running ? 500 : null);
 
   const run = async () => {
-    const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));
+    // Pass TRIP_PIDS through the worker's resolver, which keeps overridden
+    // PIDs (e.g. a Mode 22 [012F] chain) and skips unsupported native PIDs.
     await call("trip_start");
-    await startLive("trip", pids);
+    await startLive("trip", [...TRIP_PIDS]);
     setLabel("pause");
     setLocked(true);
   };
