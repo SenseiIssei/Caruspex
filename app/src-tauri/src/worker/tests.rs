@@ -5210,6 +5210,8 @@ fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
         sink.take();
         worker.handle(Job::ScanUds(family.into()));
         let events = sink.take();
+        let progress = Collect::named(&events, "uds_scan_progress");
+        assert!(progress.iter().all(|p| p["request"] != 0x758), "{family:?}");
         let mut rows: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
             .iter()
             .map(|r| &r["row"])

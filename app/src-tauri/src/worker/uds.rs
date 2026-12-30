@@ -382,7 +382,10 @@ impl Worker {
             if let Some(own) = self.car_family.as_deref() {
                 name_swept_units(&mut list, own);
                 if family.is_empty() {
-                    list.append(&mut units_with_sub_address(own));
+                    let mut units = units_with_sub_address(own);
+                    // They answer on 758: the sweep does not send there.
+                    list.retain(|d| !units.iter().any(|unit| d.request == unit.response));
+                    list.append(&mut units);
                 }
             }
         }
