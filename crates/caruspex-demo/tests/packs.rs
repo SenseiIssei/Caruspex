@@ -78,6 +78,8 @@ fn builtin_packs_are_the_shipped_profiles() {
     assert_eq!(
         ids,
         [
+            "demo-car",
+            "demo-truck",
             "j1850-pwm-no-vin",
             "j1850-vpw",
             "iso9141-no-vin",

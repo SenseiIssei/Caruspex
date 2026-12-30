@@ -5,7 +5,15 @@ use std::collections::BTreeMap;
 use super::model::*;
 use super::random::{derive, unit_at};
 use super::schedule::FuelScheduleRuntime;
-use crate::sim::simulate;
+use crate::sim::{CRANK_SECONDS, FUEL_START, Phase, TANK_LITRES, simulate, warm_up_run_time};
+
+#[derive(Clone, Copy, Debug, Default)]
+pub(super) struct DiagClearState {
+    pub cleared: bool,
+    pub clear_clock: f64,
+    pub clear_distance: f64,
+    pub clear_fuel: f64,
+}
 
 pub(super) struct SignalCtx<'a> {
     pub t: f64,
@@ -17,6 +25,10 @@ pub(super) struct SignalCtx<'a> {
     /// How often each sequence signal was read, by signal name.
     pub signal_sequences: &'a std::cell::RefCell<BTreeMap<String, usize>>,
     pub schedule: Option<&'a std::cell::RefCell<FuelScheduleRuntime>>,
+    pub units: &'a [Unit],
+    pub diag_clear: &'a [DiagClearState],
+    pub j1939: Option<&'a super::j1939::J1939Runtime>,
+    pub service: Option<&'a crate::DemoService>,
 }
 
 fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
@@ -37,25 +49,241 @@ fn eval_schedule_builtin(key: &str, ctx: &SignalCtx) -> f64 {
     }
 }
 
-fn builtin(name: &str, t: f64, engine_start: f64) -> f64 {
-    let s = simulate(t, engine_start);
+fn builtin(name: &str, t: f64, engine_start: f64, service: Option<&crate::DemoService>) -> f64 {
+    if name == "time" {
+        return t;
+    }
+    if let Some(truck_key) = name.strip_prefix("truck.") {
+        let ts = crate::truck::state_at(t, 2.0);
+        return match truck_key {
+            "running" => {
+                if ts.running {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
+            "run_time" => ts.run_time,
+            "speed" => ts.speed,
+            "rpm" => ts.rpm,
+            "braking" => {
+                if ts.braking {
+                    1.0
+                } else {
+                    0.0
+                }
+            }
+            "gear" => ts.gear,
+            "coolant" => ts.coolant,
+            _ => 0.0,
+        };
+    }
+    let s = match service {
+        Some(svc) => svc.sample(t, engine_start),
+        None => simulate(t, engine_start),
+    };
     let key = name.strip_prefix("drive_cycle.").unwrap_or(name);
     match key {
+        "phase" => match s.phase {
+            Phase::Off => 0.0,
+            Phase::Crank => 1.0,
+            Phase::Idle => 2.0,
+            Phase::Accelerate => 3.0,
+            Phase::Cruise => 4.0,
+            Phase::Brake => 5.0,
+        },
+        "running" => {
+            if s.run_time > 0.0 {
+                1.0
+            } else {
+                0.0
+            }
+        }
+        "run_time" => s.run_time,
         "rpm" => s.rpm,
         "speed" => s.speed,
-        "coolant" => s.coolant,
-        "fuel_level" => s.fuel_level,
-        "load" => s.load,
-        "throttle" => s.throttle_abs,
-        "iat" => s.iat,
-        "maf" => s.maf,
-        "map" => s.map,
-        "oil" => s.oil,
-        "battery" => s.battery,
-        "fuel_rate" => s.fuel_rate,
-        "odometer" => s.odometer,
         "distance_km" => s.distance_km,
+        "gear" => f64::from(s.gear),
+        "gear_ratio" => s.gear_ratio,
+        "load" => s.load,
+        "throttle" | "throttle_abs" => s.throttle_abs,
+        "throttle_rel" => s.throttle_rel,
+        "throttle_cmd" => s.throttle_cmd,
+        "pedal_d" => s.pedal_d,
+        "pedal_e" => s.pedal_e,
+        "map" => s.map,
+        "maf" => s.maf,
+        "fuel_rate" => s.fuel_rate,
+        "timing" => s.timing,
+        "iat" => s.iat,
+        "coolant" => s.coolant,
+        "oil" => s.oil,
+        "oil_level" => {
+            if s.run_time > 0.0 {
+                66.0 + 2.0 * (t * 0.3).sin()
+            } else {
+                74.0
+            }
+        }
+        "cat_temp" => s.cat_temp,
+        "rail" => s.rail,
+        "stft" => s.stft,
+        "ltft" => s.ltft,
+        "o2up" => s.o2up,
+        "o2down" => s.o2down,
+        "lambda" => s.lambda,
+        "fuel_status" => f64::from(s.fuel_status),
+        "battery" => s.battery,
+        "fuel_level" => s.fuel_level,
+        "litres_used" => ((FUEL_START - s.fuel_level) * TANK_LITRES / 100.0).max(0.0),
+        "odometer" => s.odometer,
+        "torque_demand" => s.torque_demand,
+        "torque_actual" => s.torque_actual,
         _ => 0.0,
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn eval_diag(
+    unit_name: &str,
+    metric: DiagMetric,
+    before_clear_offset: f64,
+    warmup_s: Option<f64>,
+    rate: f64,
+    divisor: f64,
+    max: Option<f64>,
+    ctx: &SignalCtx,
+    depth: usize,
+) -> f64 {
+    let Some(idx) = ctx.units.iter().position(|u| u.name == unit_name) else {
+        return 0.0;
+    };
+    let Some(diag) = ctx.units[idx].diagnostics.as_ref() else {
+        return 0.0;
+    };
+    let clear = ctx.diag_clear.get(idx).copied().unwrap_or_default();
+    let clock_now = match &diag.clock {
+        Some(sig) => eval_named(sig, ctx, depth),
+        None => ctx.t,
+    };
+    let run_since_clear = if clear.cleared {
+        (clock_now - clear.clear_clock).max(0.0)
+    } else {
+        1e18
+    };
+    let first_stored_after = diag
+        .faults
+        .iter()
+        .filter_map(|f| f.stored_after_s)
+        .reduce(f64::min);
+    let mil_before_clear = diag
+        .faults
+        .iter()
+        .any(|f| f.before_clear == FaultBeforeClear::Stored);
+
+    match metric {
+        DiagMetric::TimeSinceClear => {
+            if clear.cleared {
+                run_since_clear
+            } else {
+                before_clear_offset + clock_now
+            }
+        }
+        DiagMetric::TimeMilOn => {
+            if !clear.cleared {
+                if mil_before_clear {
+                    before_clear_offset + clock_now
+                } else {
+                    0.0
+                }
+            } else if let Some(at) = first_stored_after
+                && run_since_clear >= at
+            {
+                run_since_clear - at
+            } else {
+                0.0
+            }
+        }
+        DiagMetric::DistanceSinceClear => {
+            let dist_now = match &diag.distance_signal {
+                Some(sig) => eval_named(sig, ctx, depth),
+                None => 0.0,
+            };
+            if clear.cleared {
+                (dist_now - clear.clear_distance).max(0.0)
+            } else {
+                before_clear_offset + dist_now
+            }
+        }
+        DiagMetric::DistanceMilOn => {
+            let dist_now = match &diag.distance_signal {
+                Some(sig) => eval_named(sig, ctx, depth),
+                None => 0.0,
+            };
+            if !clear.cleared {
+                if mil_before_clear {
+                    before_clear_offset + dist_now
+                } else {
+                    0.0
+                }
+            } else if let Some(at) = first_stored_after
+                && run_since_clear >= at
+            {
+                let t_on = ctx.engine_start + CRANK_SECONDS + clear.clear_clock + at;
+                let on_ctx = SignalCtx { t: t_on, ..*ctx };
+                let dist_on = match &diag.distance_signal {
+                    Some(sig) => eval_named(sig, &on_ctx, depth),
+                    None => 0.0,
+                };
+                (dist_now - dist_on).max(0.0)
+            } else {
+                0.0
+            }
+        }
+        DiagMetric::FuelSinceClear => {
+            let fuel_now = match &diag.fuel_signal {
+                Some(sig) => eval_named(sig, ctx, depth),
+                None => 0.0,
+            };
+            if clear.cleared {
+                (fuel_now - clear.clear_fuel).max(0.0)
+            } else {
+                before_clear_offset + fuel_now
+            }
+        }
+        DiagMetric::WarmupsSinceClear => {
+            let warm_at = warmup_s.unwrap_or_else(warm_up_run_time);
+            let warmed_now = clock_now >= warm_at;
+            let mut count = if clear.cleared {
+                0.0
+            } else {
+                before_clear_offset
+            };
+            if warmed_now && (!clear.cleared || clear.clear_clock < warm_at) {
+                count += 1.0;
+            }
+            count
+        }
+        DiagMetric::CycleRun => clock_now.min(run_since_clear),
+        DiagMetric::MisfireCurrent => {
+            let cycle_run = clock_now.min(run_since_clear);
+            let v = ((cycle_run * rate) / divisor).floor();
+            match max {
+                Some(m) => v.min(m),
+                None => v,
+            }
+        }
+        DiagMetric::MisfireAverage => {
+            if !clear.cleared {
+                before_clear_offset
+            } else {
+                let v = ((run_since_clear * rate) / divisor).floor();
+                match max {
+                    Some(m) => v.min(m),
+                    None => v,
+                }
+            }
+        }
     }
 }
 
@@ -150,7 +378,7 @@ pub(super) fn eval_signal(
             if let Some(key) = b.strip_prefix("schedule.") {
                 eval_schedule_builtin(key, ctx)
             } else {
-                builtin(b, ctx.t, ctx.engine_start)
+                builtin(b, ctx.t, ctx.engine_start, ctx.service)
             }
         }
         Signal::Ramp {
@@ -247,17 +475,86 @@ pub(super) fn eval_signal(
         Signal::Hold { signal, seconds } => {
             let period = if *seconds <= 0.0 { 1.0 } else { *seconds };
             let held_t = (ctx.t / period).floor() * period;
-            let held = SignalCtx {
-                t: held_t,
-                request_count: ctx.request_count,
-                seed: ctx.seed,
-                engine_start: ctx.engine_start,
-                overrides: ctx.overrides,
-                signals: ctx.signals,
-                signal_sequences: ctx.signal_sequences,
-                schedule: ctx.schedule,
-            };
+            let held = SignalCtx { t: held_t, ..*ctx };
             eval_named(signal, &held, depth)
+        }
+        Signal::Diag {
+            unit,
+            metric,
+            before_clear_offset,
+            warmup_s,
+            rate,
+            divisor,
+            max,
+        } => eval_diag(
+            unit,
+            *metric,
+            *before_clear_offset,
+            *warmup_s,
+            *rate,
+            *divisor,
+            *max,
+            ctx,
+            depth,
+        ),
+        Signal::If {
+            signal,
+            op,
+            value,
+            then,
+            otherwise,
+        } => {
+            let lhs = eval_named(signal, ctx, depth);
+            let cond = match op {
+                CmpOp::Eq => (lhs - *value).abs() < 1e-12,
+                CmpOp::Ne => (lhs - *value).abs() >= 1e-12,
+                CmpOp::Lt => lhs < *value,
+                CmpOp::Lte => lhs <= *value,
+                CmpOp::Gt => lhs > *value,
+                CmpOp::Gte => lhs >= *value,
+            };
+            let branch = if cond { then } else { otherwise };
+            match branch.as_ref() {
+                SignalOrName::Name(n) => eval_named(n, ctx, depth),
+                SignalOrName::Signal(s) => eval_signal(s, name, position + 1, ctx, depth),
+            }
+        }
+        Signal::Math { op, args } => {
+            if args.is_empty() {
+                return 0.0;
+            }
+            let eval_arg = |arg: &SignalOrName, i: usize| -> f64 {
+                match arg {
+                    SignalOrName::Name(n) => eval_named(n, ctx, depth),
+                    SignalOrName::Signal(s) => eval_signal(s, name, position + i + 1, ctx, depth),
+                }
+            };
+            let mut acc = eval_arg(&args[0], 0);
+            for (i, arg) in args.iter().enumerate().skip(1) {
+                let rhs = eval_arg(arg, i);
+                acc = match op {
+                    MathOp::Add => acc + rhs,
+                    MathOp::Sub => acc - rhs,
+                    MathOp::Mul => acc * rhs,
+                    MathOp::Div => {
+                        if rhs.abs() < 1e-15 {
+                            0.0
+                        } else {
+                            acc / rhs
+                        }
+                    }
+                    MathOp::Min => acc.min(rhs),
+                    MathOp::Max => acc.max(rhs),
+                };
+            }
+            finite(acc)
+        }
+        Signal::J1939Dm { node, metric } => {
+            if ctx.j1939.is_some_and(|j| j.dm_flag(node, *metric)) {
+                1.0
+            } else {
+                0.0
+            }
         }
         Signal::Chain {
             base,
@@ -331,6 +628,13 @@ fn apply_modifier(
                 value
             }
         }
+        Modifier::Modulo(m) => {
+            if *m > 0.0 {
+                finite(value.rem_euclid(*m))
+            } else {
+                value
+            }
+        }
     }
 }
 
@@ -363,6 +667,84 @@ pub(super) fn encode_value(value: f64, encode: Encode) -> Vec<u8> {
         }
         Encode::Ascii => round(value).to_string().into_bytes(),
     }
+}
+
+/// Encodes a sequence of bit/byte fields into a byte vector.
+/// Numeric fields follow `raw = (value - offset) / scale` (matching DBC / OBD / J1939).
+pub(super) fn encode_fields(fields: &[Field], mut eval_signal: impl FnMut(&str) -> f64) -> Vec<u8> {
+    let total_bits: usize = fields.iter().map(Field::bit_len).sum();
+    let mut out = vec![0u8; total_bits.div_ceil(8)];
+    let mut bit_pos: usize = 0;
+
+    for field in fields {
+        match &field.source {
+            FieldSource::Bytes(bytes) => {
+                let byte_pos = bit_pos / 8;
+                out[byte_pos..byte_pos + bytes.len()].copy_from_slice(bytes);
+                bit_pos += bytes.len() * 8;
+            }
+            FieldSource::Text { text, pad } => {
+                let byte_pos = bit_pos / 8;
+                let width = field.bit_len() / 8;
+                let src = text.as_bytes();
+                let copy_len = src.len().min(width);
+                out[byte_pos..byte_pos + copy_len].copy_from_slice(&src[..copy_len]);
+                for b in &mut out[byte_pos + copy_len..byte_pos + width] {
+                    *b = *pad;
+                }
+                bit_pos += width * 8;
+            }
+            FieldSource::Signal(_) | FieldSource::Const(_) => {
+                let value = match &field.source {
+                    FieldSource::Signal(name) => eval_signal(name),
+                    FieldSource::Const(v) => *v,
+                    _ => unreachable!(),
+                };
+                let bits = usize::from(field.bits);
+                let raw = finite((finite(value) - field.offset) / field.scale);
+                let rounded = finite(match field.round {
+                    Round::Nearest => raw.round(),
+                    Round::Floor => raw.floor(),
+                    Round::Ceil => raw.ceil(),
+                    Round::Trunc => raw.trunc(),
+                });
+                let encoded: u64 = if field.signed {
+                    let min = -(1i64 << (bits - 1));
+                    let max = (1i64 << (bits - 1)) - 1;
+                    let clamped = rounded.clamp(min as f64, max as f64) as i64;
+                    let mask = if bits == 64 {
+                        u64::MAX
+                    } else {
+                        (1u64 << bits) - 1
+                    };
+                    (clamped as u64) & mask
+                } else {
+                    let max = (1u64 << bits) - 1;
+                    rounded.clamp(0.0, max as f64) as u64
+                };
+                match field.endian {
+                    Endian::Little => {
+                        let byte_pos = bit_pos / 8;
+                        let nbytes = bits / 8;
+                        for i in 0..nbytes {
+                            out[byte_pos + i] = ((encoded >> (8 * i)) & 0xFF) as u8;
+                        }
+                        bit_pos += bits;
+                    }
+                    Endian::Big => {
+                        for i in (0..bits).rev() {
+                            let bit = ((encoded >> i) & 1) as u8;
+                            if bit != 0 {
+                                out[bit_pos / 8] |= 1 << (7 - (bit_pos % 8));
+                            }
+                            bit_pos += 1;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
 }
 
 #[cfg(test)]
@@ -407,6 +789,10 @@ mod tests {
                 signals: &pack.signals,
                 signal_sequences: &sequences,
                 schedule: None,
+                units: &pack.units,
+                diag_clear: &[],
+                j1939: None,
+                service: None,
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
         }

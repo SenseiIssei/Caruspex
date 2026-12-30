@@ -1150,7 +1150,7 @@ impl Worker {
             session: Some(self.demo_session.clone()),
             ..caruspex_demo::DemoOptions::default()
         });
-        if let Some(error) = demo.seed_error() {
+        if let Some(error) = demo.pack_error() {
             self.busy(false);
             self.connect_failed(error.to_string());
             return;
@@ -1161,7 +1161,9 @@ impl Worker {
             self.demo_session.reset();
         }
         crate::demo_choice::set_resolved(demo.resolved_seed());
-        if let Some(seed) = demo.resolved_seed() {
+        if demo.pack_chosen()
+            && let Some(seed) = demo.resolved_seed()
+        {
             eprintln!("demo pack seed {seed}");
         }
         // CARUSPEX_DEMO_UNPLUG=<seconds> pulls the demo car's cable after that

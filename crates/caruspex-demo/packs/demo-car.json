@@ -1,0 +1,1649 @@
+{
+  "format": 1,
+  "id": "demo-car",
+  "name": {
+    "en": "Demo car"
+  },
+  "protocol": "6",
+  "buses": {
+    "high": {
+      "protocol": "can11",
+      "stp": [
+        33
+      ],
+      "response_ms": 8,
+      "frame_ms": 1
+    },
+    "medium": {
+      "protocol": "can11",
+      "stp": [
+        53
+      ],
+      "response_ms": 18,
+      "frame_ms": 2
+    },
+    "single": {
+      "protocol": "can11",
+      "stp": [
+        63
+      ],
+      "response_ms": 30,
+      "frame_ms": 3
+    }
+  },
+  "battery_volts": {
+    "signal": "battery",
+    "offset": -0.05
+  },
+  "signals": {
+    "fuel_status": {
+      "builtin": "fuel_status"
+    },
+    "load": {
+      "builtin": "load"
+    },
+    "coolant": {
+      "builtin": "coolant"
+    },
+    "stft": {
+      "builtin": "stft"
+    },
+    "ltft": {
+      "builtin": "ltft"
+    },
+    "map": {
+      "builtin": "map"
+    },
+    "rpm": {
+      "builtin": "rpm"
+    },
+    "speed": {
+      "builtin": "speed"
+    },
+    "timing": {
+      "builtin": "timing"
+    },
+    "iat": {
+      "builtin": "iat"
+    },
+    "maf": {
+      "builtin": "maf"
+    },
+    "throttle": {
+      "builtin": "throttle_abs"
+    },
+    "o2down": {
+      "builtin": "o2down"
+    },
+    "run_time": {
+      "builtin": "run_time"
+    },
+    "rail": {
+      "builtin": "rail"
+    },
+    "fuel_level": {
+      "builtin": "fuel_level"
+    },
+    "cat_temp": {
+      "builtin": "cat_temp"
+    },
+    "battery": {
+      "builtin": "battery"
+    },
+    "lambda": {
+      "builtin": "lambda"
+    },
+    "throttle_rel": {
+      "builtin": "throttle_rel"
+    },
+    "pedal_d": {
+      "builtin": "pedal_d"
+    },
+    "pedal_e": {
+      "builtin": "pedal_e"
+    },
+    "throttle_cmd": {
+      "builtin": "throttle_cmd"
+    },
+    "oil": {
+      "builtin": "oil"
+    },
+    "fuel_rate": {
+      "builtin": "fuel_rate"
+    },
+    "torque_demand": {
+      "builtin": "torque_demand"
+    },
+    "torque_actual": {
+      "builtin": "torque_actual"
+    },
+    "odometer": {
+      "builtin": "odometer"
+    },
+    "gear": {
+      "builtin": "gear"
+    },
+    "gear_ratio": {
+      "builtin": "gear_ratio"
+    },
+    "phase": {
+      "builtin": "phase"
+    },
+    "distance_km": {
+      "builtin": "distance_km"
+    },
+    "litres_used": {
+      "builtin": "litres_used"
+    },
+    "dist_mil_on": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "distance_mil_on",
+        "before_clear_offset": 312.0
+      }
+    },
+    "warmups": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "warmups_since_clear",
+        "before_clear": 36
+      }
+    },
+    "dist_since_clear": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "distance_since_clear",
+        "before_clear_offset": 1842.0
+      }
+    },
+    "time_mil_on": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "time_mil_on",
+        "before_clear_offset": 76200.0
+      }
+    },
+    "time_since_clear": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "time_since_clear",
+        "before_clear_offset": 154800.0
+      }
+    },
+    "fuel_since_clear": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "fuel_since_clear",
+        "before_clear_offset": 125.3
+      }
+    },
+    "mf_cur_1": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "misfire_current",
+        "rate": 0.002
+      }
+    },
+    "mf_cur_2": {
+      "const": 0
+    },
+    "mf_cur_3": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "misfire_current",
+        "rate": 0.06
+      }
+    },
+    "mf_cur_4": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "misfire_current",
+        "rate": 0.004
+      }
+    },
+    "mf_avg_1": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "misfire_average",
+        "before_clear": 1,
+        "divisor": 300.0,
+        "max": 1
+      }
+    },
+    "mf_avg_2": {
+      "const": 0
+    },
+    "mf_avg_3": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "misfire_average",
+        "before_clear": 41,
+        "divisor": 15.0,
+        "max": 41
+      }
+    },
+    "mf_avg_4": {
+      "diag": {
+        "unit": "ECM",
+        "metric": "misfire_average",
+        "before_clear": 2,
+        "divisor": 200.0,
+        "max": 2
+      }
+    },
+    "running": {
+      "builtin": "running"
+    },
+    "oil_level": {
+      "builtin": "oil_level"
+    },
+    "starts": {
+      "base": 1834,
+      "steps": [
+        {
+          "at_s": 2.0,
+          "value": 1835
+        }
+      ]
+    },
+    "soot": {
+      "builtin": "run_time",
+      "then": [
+        {
+          "curve": {
+            "points": [
+              [
+                0,
+                9.0
+              ],
+              [
+                3600,
+                15.0
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "regen_km": {
+      "builtin": "odometer",
+      "then": [
+        {
+          "modulo": 412.0
+        }
+      ]
+    },
+    "o2up": {
+      "builtin": "o2up"
+    },
+    "o2_trim": {
+      "if": {
+        "signal": "fuel_status",
+        "eq": 2,
+        "then": "stft",
+        "else": 99.21875
+      }
+    }
+  },
+  "units": [
+    {
+      "name": "ECM",
+      "request_header": "7E0",
+      "response_header": "7E8",
+      "functional": true,
+      "mode01": {
+        "supported": [
+          "01",
+          "03",
+          "04",
+          "05",
+          "06",
+          "07",
+          "0B",
+          "0C",
+          "0D",
+          "0E",
+          "0F",
+          "10",
+          "11",
+          "13",
+          "14",
+          "15",
+          "1C",
+          "1F",
+          "21",
+          "23",
+          "2F",
+          "30",
+          "31",
+          "33",
+          "3C",
+          "41",
+          "42",
+          "43",
+          "44",
+          "45",
+          "46",
+          "47",
+          "49",
+          "4A",
+          "4C",
+          "4D",
+          "4E",
+          "51",
+          "5C",
+          "5E",
+          "61",
+          "62",
+          "63",
+          "7F",
+          "A6"
+        ],
+        "values": {
+          "03": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "fuel_status"
+              },
+              {
+                "bytes": "00"
+              }
+            ]
+          },
+          "04": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "load",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "05": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "coolant",
+                "offset": -40
+              }
+            ]
+          },
+          "06": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "stft",
+                "scale": 0.78125,
+                "offset": -100
+              }
+            ]
+          },
+          "07": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "ltft",
+                "scale": 0.78125,
+                "offset": -100
+              }
+            ]
+          },
+          "0B": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "map"
+              }
+            ]
+          },
+          "0C": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "rpm",
+                "scale": 0.25
+              }
+            ]
+          },
+          "0D": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "speed"
+              }
+            ]
+          },
+          "0E": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "timing",
+                "scale": 0.5,
+                "offset": -64
+              }
+            ]
+          },
+          "0F": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "iat",
+                "offset": -40
+              }
+            ]
+          },
+          "10": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "maf",
+                "scale": 0.01
+              }
+            ]
+          },
+          "11": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "throttle",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "21": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "dist_mil_on"
+              }
+            ]
+          },
+          "30": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "warmups"
+              }
+            ]
+          },
+          "31": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "dist_since_clear"
+              }
+            ]
+          },
+          "4D": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "time_mil_on",
+                "scale": 60,
+                "round": "floor"
+              }
+            ]
+          },
+          "4E": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "time_since_clear",
+                "scale": 60,
+                "round": "floor"
+              }
+            ]
+          },
+          "13": {
+            "fields": [
+              {
+                "bytes": "03"
+              }
+            ]
+          },
+          "15": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "o2down",
+                "scale": 0.005
+              },
+              {
+                "bytes": "FF"
+              }
+            ]
+          },
+          "1C": {
+            "fields": [
+              {
+                "bytes": "06"
+              }
+            ]
+          },
+          "1F": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "run_time"
+              }
+            ]
+          },
+          "23": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "rail",
+                "scale": 10
+              }
+            ]
+          },
+          "2F": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "fuel_level",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "33": {
+            "fields": [
+              {
+                "bytes": 1,
+                "const": 99
+              }
+            ]
+          },
+          "3C": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "cat_temp",
+                "scale": 0.1,
+                "offset": -40
+              }
+            ]
+          },
+          "42": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "battery",
+                "scale": 0.001,
+                "offset": 0.25
+              }
+            ]
+          },
+          "43": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "load",
+                "scale": 0.412796697626419
+              }
+            ]
+          },
+          "44": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "lambda",
+                "scale": 3.0517578125e-05
+              }
+            ]
+          },
+          "45": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "throttle_rel",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "46": {
+            "fields": [
+              {
+                "bytes": 1,
+                "const": 12,
+                "offset": -40
+              }
+            ]
+          },
+          "47": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "throttle",
+                "scale": 0.39215686274509803,
+                "offset": -1.2
+              }
+            ]
+          },
+          "49": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "pedal_d",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "4A": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "pedal_e",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "4C": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "throttle_cmd",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "51": {
+            "fields": [
+              {
+                "bytes": "01"
+              }
+            ]
+          },
+          "5C": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "oil",
+                "offset": -40
+              }
+            ]
+          },
+          "5E": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "fuel_rate",
+                "scale": 0.05
+              }
+            ]
+          },
+          "61": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "torque_demand",
+                "offset": -125
+              }
+            ]
+          },
+          "62": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "torque_actual",
+                "offset": -125
+              }
+            ]
+          },
+          "63": {
+            "fields": [
+              {
+                "bytes": 2,
+                "const": 240
+              }
+            ]
+          },
+          "7F": {
+            "fields": [
+              {
+                "bytes": "03"
+              },
+              {
+                "bytes": 4,
+                "signal": "run_time",
+                "offset": -4132800
+              },
+              {
+                "bytes": 4,
+                "const": 826500
+              },
+              {
+                "bytes": 4,
+                "const": 0
+              }
+            ]
+          },
+          "A6": {
+            "fields": [
+              {
+                "bytes": 4,
+                "signal": "odometer",
+                "scale": 0.1
+              }
+            ]
+          },
+          "14": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "o2up",
+                "scale": 0.005
+              },
+              {
+                "bytes": 1,
+                "signal": "o2_trim",
+                "scale": 0.78125,
+                "offset": -100
+              }
+            ]
+          }
+        }
+      },
+      "mode09": {
+        "17": {
+          "count": 1,
+          "fields": [
+            {
+              "bytes": 4,
+              "signal": "dist_since_clear",
+              "scale": 0.1
+            },
+            {
+              "bytes": 4,
+              "signal": "odometer",
+              "offset": 6.0,
+              "scale": 0.1
+            },
+            {
+              "bytes": 4,
+              "signal": "fuel_since_clear",
+              "scale": 0.01
+            },
+            {
+              "bytes": 4,
+              "signal": "litres_used",
+              "offset": -3485.6,
+              "scale": 0.01
+            }
+          ]
+        },
+        "02": {
+          "count": 1,
+          "text": "YCXDE15C7MC048217",
+          "pad": 17
+        },
+        "04": {
+          "count": 1,
+          "text": "CX5EM21A0417",
+          "pad": 16
+        },
+        "06": {
+          "count": 1,
+          "bytes": "5E710C93"
+        },
+        "08": {
+          "count": 16,
+          "fields": [
+            {
+              "bytes": 2,
+              "const": 214
+            },
+            {
+              "bytes": 2,
+              "const": 612
+            },
+            {
+              "bytes": 2,
+              "const": 41
+            },
+            {
+              "bytes": 2,
+              "const": 198
+            },
+            {
+              "bytes": 2,
+              "const": 0
+            },
+            {
+              "bytes": 2,
+              "const": 0
+            },
+            {
+              "bytes": 2,
+              "const": 77
+            },
+            {
+              "bytes": 2,
+              "const": 198
+            },
+            {
+              "bytes": 2,
+              "const": 0
+            },
+            {
+              "bytes": 2,
+              "const": 0
+            },
+            {
+              "bytes": 2,
+              "const": 35
+            },
+            {
+              "bytes": 2,
+              "const": 198
+            },
+            {
+              "bytes": 2,
+              "const": 0
+            },
+            {
+              "bytes": 2,
+              "const": 0
+            },
+            {
+              "bytes": 2,
+              "const": 9
+            },
+            {
+              "bytes": 2,
+              "const": 198
+            }
+          ]
+        },
+        "0A": {
+          "count": 1,
+          "text": "ECM\u0000-EngineControl",
+          "pad": 20
+        }
+      },
+      "diagnostics": {
+        "clock": "run_time",
+        "distance_signal": "distance_km",
+        "fuel_signal": "litres_used",
+        "phase_signal": "phase",
+        "faults": [
+          {
+            "code": "P0300",
+            "before_clear": "pending",
+            "pending_after_s": 180
+          },
+          {
+            "code": "P0171",
+            "before_clear": "stored",
+            "pending_after_s": 240,
+            "stored_after_s": 600,
+            "permanent": true
+          },
+          {
+            "code": "P0420",
+            "before_clear": "stored",
+            "pending_after_s": 420,
+            "stored_after_s": 900,
+            "permanent": true
+          }
+        ],
+        "readiness": {
+          "supported": "07E5",
+          "incomplete_before_clear": "84",
+          "complete_after_s": {
+            "catalyst": 420,
+            "oxygen": 300,
+            "heater": 90,
+            "egr": 540
+          },
+          "never_complete": [
+            "evap"
+          ]
+        },
+        "freeze_frames": {
+          "pids": [
+            "02",
+            "03",
+            "04",
+            "05",
+            "06",
+            "07",
+            "0B",
+            "0C",
+            "0D",
+            "0E",
+            "0F",
+            "10",
+            "11"
+          ],
+          "frames": [
+            {
+              "frame": 0,
+              "before_clear": {
+                "at_run_s": 1300,
+                "code": "P0171",
+                "set": {
+                  "stft": 7.0
+                }
+              },
+              "after_clear": {
+                "when_fault": "P0300",
+                "code": "P0300"
+              }
+            },
+            {
+              "frame": 1,
+              "before_clear": {
+                "at_run_s": 1520,
+                "code": "P0300"
+              },
+              "after_clear": {
+                "when_fault": "P0171",
+                "code": "P0171",
+                "set": {
+                  "stft": 7.0
+                }
+              }
+            }
+          ]
+        },
+        "mode06": [
+          {
+            "mid": "01",
+            "monitor": "oxygen",
+            "records": [
+              {
+                "tid": "05",
+                "uas": "10",
+                "value": 68,
+                "min": 0,
+                "max": 150
+              },
+              {
+                "tid": "06",
+                "uas": "10",
+                "value": 74,
+                "min": 0,
+                "max": 150
+              }
+            ]
+          },
+          {
+            "mid": "02",
+            "monitor": "oxygen",
+            "records": [
+              {
+                "tid": "07",
+                "uas": "0B",
+                "value": 84,
+                "min": 0,
+                "max": 400
+              },
+              {
+                "tid": "08",
+                "uas": "0B",
+                "value": 812,
+                "min": 600,
+                "max": 1100
+              }
+            ]
+          },
+          {
+            "mid": "21",
+            "monitor": "catalyst",
+            "records": [
+              {
+                "tid": "80",
+                "uas": "20",
+                "value": 210,
+                "min": 0,
+                "max": 154
+              }
+            ]
+          },
+          {
+            "mid": "3C",
+            "monitor": "evap",
+            "records": [
+              {
+                "tid": "80",
+                "uas": "01",
+                "value": 0,
+                "min": 0,
+                "max": 0
+              }
+            ]
+          },
+          {
+            "mid": "41",
+            "monitor": "heater",
+            "records": [
+              {
+                "tid": "80",
+                "uas": "10",
+                "value": 14200,
+                "min": 0,
+                "max": 40000
+              }
+            ]
+          },
+          {
+            "mid": "A1",
+            "records": [
+              {
+                "tid": "0B",
+                "uas": "24",
+                "value": [
+                  "mf_avg_1",
+                  "mf_avg_2",
+                  "mf_avg_3",
+                  "mf_avg_4"
+                ],
+                "min": 0,
+                "max": 65535
+              },
+              {
+                "tid": "0C",
+                "uas": "24",
+                "value": [
+                  "mf_cur_1",
+                  "mf_cur_2",
+                  "mf_cur_3",
+                  "mf_cur_4"
+                ],
+                "min": 0,
+                "max": 65535
+              }
+            ]
+          },
+          {
+            "mid": "A2",
+            "records": [
+              {
+                "tid": "0B",
+                "uas": "24",
+                "value": "mf_avg_1",
+                "min": 0,
+                "max": 65535
+              },
+              {
+                "tid": "0C",
+                "uas": "24",
+                "value": "mf_cur_1",
+                "min": 0,
+                "max": 65535
+              }
+            ]
+          },
+          {
+            "mid": "A3",
+            "records": [
+              {
+                "tid": "0B",
+                "uas": "24",
+                "value": "mf_avg_2",
+                "min": 0,
+                "max": 65535
+              },
+              {
+                "tid": "0C",
+                "uas": "24",
+                "value": "mf_cur_2",
+                "min": 0,
+                "max": 65535
+              }
+            ]
+          },
+          {
+            "mid": "A4",
+            "records": [
+              {
+                "tid": "0B",
+                "uas": "24",
+                "value": "mf_avg_3",
+                "min": 0,
+                "max": 65535
+              },
+              {
+                "tid": "0C",
+                "uas": "24",
+                "value": "mf_cur_3",
+                "min": 0,
+                "max": 65535
+              }
+            ]
+          },
+          {
+            "mid": "A5",
+            "records": [
+              {
+                "tid": "0B",
+                "uas": "24",
+                "value": "mf_avg_4",
+                "min": 0,
+                "max": 65535
+              },
+              {
+                "tid": "0C",
+                "uas": "24",
+                "value": "mf_cur_4",
+                "min": 0,
+                "max": 65535
+              }
+            ]
+          }
+        ]
+      },
+      "bus": "high",
+      "uds": {
+        "sessions": [
+          "01",
+          "03"
+        ],
+        "s3_seconds": 5.0,
+        "faults_from_diagnostics": true,
+        "dids": {
+          "F187": {
+            "text": "CX5 906 018 B"
+          },
+          "F189": {
+            "text": "0417"
+          },
+          "F191": {
+            "text": "H05"
+          },
+          "F197": {
+            "text": "ECM 1.4 MPI   "
+          },
+          "F18C": {
+            "text": "EM21A0048217"
+          },
+          "F190": {
+            "text": "YCXDE15C7MC048217"
+          },
+          "1001": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "oil_level"
+              }
+            ]
+          },
+          "1002": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signed": true,
+                "signal": "oil",
+                "scale": 0.1
+              }
+            ]
+          },
+          "1003": {
+            "fields": [
+              {
+                "bytes": 4,
+                "signal": "starts"
+              }
+            ]
+          },
+          "1004": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "running"
+              }
+            ]
+          },
+          "1010": {
+            "fields": [
+              {
+                "bytes": 4,
+                "signal": "run_time",
+                "offset": -2456000,
+                "round": "trunc"
+              },
+              {
+                "bytes": "00000000"
+              },
+              {
+                "bytes": 2,
+                "signal": "battery",
+                "scale": 0.001
+              },
+              {
+                "bytes": "000000000000"
+              }
+            ]
+          },
+          "114E": {
+            "session": "03",
+            "fields": [
+              {
+                "bytes": 2,
+                "signed": true,
+                "signal": "soot",
+                "scale": 0.01
+              }
+            ]
+          },
+          "1156": {
+            "session": "03",
+            "fields": [
+              {
+                "bytes": 4,
+                "signal": "regen_km",
+                "scale": 0.001
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "gearbox",
+      "request_header": "7E1",
+      "response_header": "7E9",
+      "functional": true,
+      "mode01": {
+        "supported": [
+          "01",
+          "A4"
+        ],
+        "values": {
+          "01": {
+            "bytes": "00040000"
+          },
+          "A4": {
+            "fields": [
+              {
+                "bytes": "02"
+              },
+              {
+                "bits": 4,
+                "signal": "gear"
+              },
+              {
+                "bits": 4,
+                "const": 0
+              },
+              {
+                "bytes": 2,
+                "signal": "gear_ratio",
+                "scale": 0.001
+              }
+            ]
+          }
+        }
+      },
+      "bus": "high",
+      "uds": {
+        "dids": {
+          "F187": {
+            "text": "CX6 927 156 A"
+          },
+          "F189": {
+            "text": "0203"
+          },
+          "F191": {
+            "text": "H03"
+          },
+          "F197": {
+            "text": "TCM AT6"
+          },
+          "F18C": {
+            "text": "TA21B0009144"
+          }
+        }
+      },
+      "mode09": {
+        "04": {
+          "count": 1,
+          "text": "CX6AT21B0203",
+          "pad": 16
+        },
+        "06": {
+          "count": 1,
+          "bytes": "2B9047D1"
+        },
+        "0A": {
+          "count": 1,
+          "text": "TCM\u0000-TransmissionCtl",
+          "pad": 20
+        }
+      }
+    },
+    {
+      "name": "ABS",
+      "bus": "high",
+      "request_header": "760",
+      "response_header": "768",
+      "uds": {
+        "dids": {
+          "F187": {
+            "text": "CX1 614 517 C"
+          },
+          "F189": {
+            "text": "0122"
+          },
+          "F191": {
+            "text": "H11"
+          },
+          "F197": {
+            "text": "ABS/ESP 9.3"
+          },
+          "F18C": {
+            "text": "AB21C0031877"
+          },
+          "F190": {
+            "text": "YCXDE15C7MC048217"
+          },
+          "1011": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "odometer",
+                "scale": 10.0,
+                "round": "floor"
+              }
+            ]
+          }
+        },
+        "faults": [
+          {
+            "code": "C0035",
+            "failure_type": "1C",
+            "status": "AF"
+          }
+        ],
+        "pending_first": {
+          "19": 60
+        }
+      }
+    },
+    {
+      "name": "Airbag",
+      "bus": "high",
+      "request_header": "737",
+      "response_header": "73F",
+      "uds": {
+        "dids": {
+          "F187": {
+            "text": "CX0 959 655 F"
+          },
+          "F189": {
+            "text": "0310"
+          },
+          "F191": {
+            "text": "H07"
+          },
+          "F197": {
+            "text": "AIRBAG 8CH"
+          },
+          "F18C": {
+            "text": "SR21D0007730"
+          },
+          "F190": {
+            "text": "YCXDE15C7MC048217"
+          }
+        },
+        "faults": [
+          {
+            "code": "B0001",
+            "failure_type": "1A",
+            "status": "24"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Cluster",
+      "bus": "high",
+      "request_header": "720",
+      "response_header": "728",
+      "uds": {
+        "dids": {
+          "F187": {
+            "text": "CX2 920 870 D"
+          },
+          "F189": {
+            "text": "0805"
+          },
+          "F191": {
+            "text": "H22"
+          },
+          "F197": {
+            "text": "INSTRUMENTS"
+          },
+          "F18C": {
+            "text": "IC21A0102265"
+          },
+          "F190": {
+            "text": "YCXDE15C7MC048217"
+          },
+          "1011": {
+            "fields": [
+              {
+                "bytes": 4,
+                "signal": "odometer",
+                "round": "floor"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "Climate",
+      "bus": "high",
+      "request_header": "744",
+      "response_header": "74C",
+      "uds": {
+        "dids": {
+          "F187": {
+            "text": "CX8 907 044 A"
+          },
+          "F195": {
+            "text": "0109"
+          },
+          "F193": {
+            "text": "H04"
+          },
+          "F197": {
+            "text": "CLIMATE 2Z"
+          },
+          "F18C": {
+            "text": "HV21B0055102"
+          },
+          "F190": {
+            "text": "YCXDE15C7MC048217"
+          }
+        },
+        "faults": [
+          {
+            "code": "U0100",
+            "failure_type": "00",
+            "status": "28"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BCM_MS",
+      "bus": "medium",
+      "request_header": "726",
+      "response_header": "72E",
+      "uds": {
+        "dids": {
+          "F187": {
+            "text": "CX7 937 090 B"
+          },
+          "F189": {
+            "text": "0214"
+          },
+          "F191": {
+            "text": "H09"
+          },
+          "F197": {
+            "text": "BODY CTRL MS"
+          },
+          "F18C": {
+            "text": "BC21A0077410"
+          },
+          "F190": {
+            "text": "YCXDE15C7MC048217"
+          }
+        },
+        "faults": [
+          {
+            "code": "B1342",
+            "failure_type": "13",
+            "status": "28"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BCM_SW",
+      "bus": "single",
+      "request_header": "241",
+      "response_header": "641",
+      "uds": {
+        "dids": {
+          "F187": {
+            "text": "CX7 937 091 A"
+          },
+          "F189": {
+            "text": "0104"
+          },
+          "F191": {
+            "text": "H02"
+          },
+          "F197": {
+            "text": "BODY CTRL SW"
+          },
+          "F18C": {
+            "text": "SW21A0019204"
+          },
+          "F190": {
+            "text": "YCXDE15C7MC048217"
+          }
+        }
+      }
+    },
+    {
+      "name": "BMW_DME",
+      "bus": "high",
+      "request_header": "6F1",
+      "response_header": "612",
+      "extended_address": {
+        "target": "12",
+        "tester": "F1"
+      },
+      "requests": [
+        {
+          "request": "224402",
+          "reply": {
+            "prefix": "62440200",
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "oil",
+                "scale": 0.5
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "BMW_KOMBI",
+      "bus": "high",
+      "request_header": "6F1",
+      "response_header": "660",
+      "extended_address": {
+        "target": "60",
+        "tester": "F1"
+      },
+      "requests": [
+        {
+          "request": "22D107",
+          "reply": {
+            "prefix": "62D107",
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "speed",
+                "scale": 0.1
+              }
+            ]
+          }
+        },
+        {
+          "request": "22D10D",
+          "reply": {
+            "prefix": "62D10D",
+            "fields": [
+              {
+                "bytes": 4,
+                "signal": "odometer",
+                "round": "trunc"
+              },
+              {
+                "bytes": 4,
+                "signal": "odometer",
+                "round": "trunc"
+              }
+            ]
+          }
+        },
+        {
+          "request": "22D112",
+          "reply": {
+            "bytes": "62D11274"
+          }
+        }
+      ]
+    },
+    {
+      "name": "TOYOTA_TPMS",
+      "bus": "high",
+      "request_header": "750",
+      "response_header": "758",
+      "extended_address": {
+        "target": "2A",
+        "tester": "2A"
+      },
+      "requests": [
+        {
+          "request": "2130",
+          "reply": {
+            "bytes": "6130A8A8A2A200"
+          }
+        }
+      ]
+    },
+    {
+      "name": "SERVICE",
+      "bus": "high",
+      "request_header": "690",
+      "response_header": "698",
+      "service_hook": true
+    }
+  ],
+  "variants": {
+    "no_gearbox": {
+      "remove_units": [
+        "gearbox"
+      ]
+    },
+    "refuse_extended": {
+      "refuse_sessions": {
+        "ECM": [
+          "03"
+        ]
+      }
+    }
+  }
+}
