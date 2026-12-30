@@ -2470,6 +2470,21 @@ fn the_dongfeng_007_is_listed_once() {
     }
 }
 
+/// Morris and AC are brands of their own: their names lead to their cars and
+/// not to the Austin and the Shelby as well.
+#[test]
+fn names_of_british_brands_lead_to_their_own_cars() {
+    let _guard = lock();
+    for (query, brand) in [("morris marina", "Morris"), ("ac cobra", "AC")] {
+        let found = catalog::search(query, 5);
+        assert_eq!(found.len(), 1, "{query}");
+        assert_eq!(found[0].brand, brand, "{query}");
+    }
+    for (query, brand) in [("austin marina", "Austin"), ("shelby cobra", "Shelby")] {
+        assert_eq!(catalog::search(query, 5)[0].brand, brand, "{query}");
+    }
+}
+
 /// Cars sold outside Europe and North America (data/vehicles/world_*.csv):
 /// found by name, but never before the car of the same name sold here.
 #[test]
