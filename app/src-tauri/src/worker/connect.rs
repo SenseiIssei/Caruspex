@@ -128,6 +128,13 @@ fn classic_follows_failed_ble(classic: bool, cancelled: bool, car_did_not_answer
     classic && !cancelled && !car_did_not_answer
 }
 
+/// A remembered port. On Windows its name has no slash of any kind; one with
+/// them would lead to a device or a pipe somewhere else.
+fn is_port_name(device: &str) -> bool {
+    let name = device.strip_prefix(r"\\.\").unwrap_or(device);
+    !name.is_empty() && !(cfg!(windows) && name.contains(['/', '\\']))
+}
+
 impl Worker {
     /// Hands a ready transport to the ELM327 driver and reports the result.
     pub(super) fn finish_connect(
@@ -296,7 +303,7 @@ impl Worker {
         // The usual rates when the remembered one is unknown.
         let baud = i32::try_from(route.baud).unwrap_or(0);
         match route.kind.as_str() {
-            "serial" if !route.device.is_empty() => {
+            "serial" if is_port_name(&route.device) => {
                 self.open_serial(&route.device, baud, protocol_order)
             }
             "tcp" => {
@@ -1496,5 +1503,22 @@ mod introduction_tests {
         let (met, sent, remembered) = meet("lamp 7\r\n");
         assert!(!met);
         assert_eq!((sent.as_slice(), remembered), (&b"ATI\r"[..], 0));
+    }
+}
+
+#[cfg(test)]
+mod port_name_tests {
+    use super::is_port_name;
+
+    #[test]
+    fn a_remembered_port_is_no_path_on_windows() {
+        assert!(is_port_name("COM12"));
+        assert!(is_port_name("CNCA0"));
+        assert!(is_port_name(r"\\.\COM12"));
+        assert!(!is_port_name(""));
+        for device in [r"\\host\pipe\a", r"\\.\UNC\host\pipe\a", "UNC/host/pipe/a"] {
+            assert_eq!(is_port_name(device), !cfg!(windows), "{device}");
+        }
+        assert_eq!(is_port_name("/dev/ttyUSB0"), !cfg!(windows));
     }
 }

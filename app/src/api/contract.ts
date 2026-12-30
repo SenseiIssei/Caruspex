@@ -83,7 +83,7 @@ import type {
   ZoneInfo,
 } from "./types";
 // Types of the measure pages (trip computer, performance, battery test).
-import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, TripConfig, TripSummary } from "./types";
+import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, StatsSummary, TripConfig, TripSummary } from "./types";
 import type { DriveAxis, DriveComparison, DriveView, TuneComparison, TuneInput, TuneResult } from "./types";
 
 type Cmd<A, R> = { args: A; result: R };
@@ -176,6 +176,7 @@ export interface Commands {
   // in the user's data folder, same format as the Qt version.
   garage_load: Cmd<None, GarageCar[]>;
   garage_save: Cmd<{ cars: GarageCar[] }, void>;
+  garage_check: Cmd<{ cars: GarageCar[] }, void>;
   // The copy of a garage file that was damaged when it was loaded; null when
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;
@@ -316,6 +317,12 @@ export interface Commands {
   trip_stop: Cmd<None, TripSummary>;
   // Polled by the trip page every half second; also works after closing.
   trip_summary: Cmd<None, TripSummary>;
+  // Fuel and distance of the statistics page, by the same calculation. Every
+  // live value counts, from stats_reset on; the engine set last counts for
+  // all of them.
+  stats_engine: Cmd<{ engine: Pick<TripConfig, "fuel" | "displacementLitres"> }, void>;
+  stats_reset: Cmd<None, void>;
+  stats_summary: Cmd<None, StatsSummary>;
   // analysis::analyzePerformance on raw speed samples (PID 0D).
   analyze_performance: Cmd<{ samples: SpeedSample[] }, PerformanceReport>;
   // analysis::evaluateBattery and the step instructions of the guided test.

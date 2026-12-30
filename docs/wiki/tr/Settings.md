@@ -1,4 +1,4 @@
-<!-- en: 35714a71 -->
+<!-- en: 8199679d -->
 # Ayarlar
 
 Bir sonraki açılışta değişen dil ve görünüm dışında her şey hemen uygulanır.
@@ -32,7 +32,7 @@ Bunlar zor adaptörler içindir. Varsayılanlar neredeyse herkese uyar.
 
 ## Pencere ve dil
 
-- **Dil**: 19 dil veya sisteminizin dili. **Görünüm**: koyu, açık veya sistemdeki gibi.
+- **Dil**: 20 dil veya sisteminizin dili. **Görünüm**: koyu, açık veya sistemdeki gibi.
 - Yeni sürüm kontrolü ve **Güncellemeleri otomatik kur**, bkz.
   [Güncellemeler ve indirmeleri doğrulama](Updates-and-verifying-downloads.md).
 

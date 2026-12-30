@@ -9,6 +9,7 @@ fn fault(code: &str, stored: bool) -> FaultInput {
         pending: false,
         ecu: "Motor (7E8)".into(),
         text: String::new(),
+        info: None,
     }
 }
 
@@ -316,6 +317,13 @@ fn live_values_overheating_and_charging() {
     // With the engine off a low voltage says nothing about charging.
     let report = what_to_do(&AdviceInput {
         live: vec![(0x42, 12.1)],
+        ..AdviceInput::default()
+    });
+    assert!(report.items.is_empty());
+
+    // The 24 V of a truck are no overcharged 12 V battery.
+    let report = what_to_do(&AdviceInput {
+        live: vec![(0x0C, 600.0), (0x42, 27.8)],
         ..AdviceInput::default()
     });
     assert!(report.items.is_empty());

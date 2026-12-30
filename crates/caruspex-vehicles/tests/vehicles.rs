@@ -1145,6 +1145,10 @@ fn names_people_type_are_found() {
     let first = |q: &str| search_catalog(q, 5)[0];
     assert_eq!(first("vauxhall astra").brand, "Opel");
     assert_eq!(first("vauxhall corsa 2015").model, "Corsa");
+    // Nobody types the whole name of these.
+    assert_eq!(first("vw golf 7").generation, "VII");
+    assert_eq!(first("VW Polo 2005").model, "Polo");
+    assert_eq!(first("chevy tahoe").model, "Tahoe");
     let e = first("corsa-e");
     assert!(
         e.aliases.contains("Corsa-e") || e.generation == "F",
@@ -2382,6 +2386,103 @@ fn trucks_of_volvo_and_daf_name_their_model() {
         models_of("XLRTEF5300G000001"),
         ("XF|XG|XD".to_string(), true)
     );
+}
+
+/// Names are found however they are typed: without the accents they have in
+/// the catalog, with accents as characters of their own, in wide letters, and
+/// in the scripts of the languages the app speaks.
+#[test]
+fn search_reads_every_script() {
+    let _guard = lock();
+    for (query, want) in [
+        ("tofas sahin", "Tofaş Şahin"),
+        ("TOFAŞ DOĞAN", "Tofaş Doğan"),
+        ("fiat doblo", "Fiat Dobl\u{f2}"),
+        ("zuk", "Żuk "),
+        ("s\u{30c}koda octavia", "Škoda Octavia"),
+        ("İVECO DAİLY", "Iveco Daily"),
+        ("ＢＭＷ　Ｘ５", "BMW X5"),
+        ("Лада Нива", "Lada Niva"),
+        ("ВАЗ 2107", "Lada 2107"),
+        ("УАЗ Патриот", "UAZ Patriot"),
+        ("Москвич 412", "Moskvich 412"),
+        ("БМВ Х5", "BMW X5"),
+        ("Ситроен С4", "Citroën C4"),
+        ("ЗАЗ Таврия", "ZAZ 1102 Tavria"),
+        ("газель", "GAZ Gazelle"),
+        ("Тойота Королла", "Toyota Corolla"),
+        ("Шкода Октавия", "Škoda Octavia"),
+        ("Фольксваген Гольф", "Volkswagen Golf"),
+        ("мерседес-бенц w203", "Mercedes-Benz C-Klasse"),
+        ("宝马X5", "BMW X5"),
+        ("大众汽车 golf", "Volkswagen Golf"),
+        ("トヨタ プリウス", "Toyota "),
+        ("현대 i30", "Hyundai i30"),
+        ("مرسيدس w203", "Mercedes-Benz C-Klasse"),
+        ("بي إم دبليو x٥", "BMW X5"),
+        ("टोयोटा corolla", "Toyota Corolla"),
+    ] {
+        let found = catalog::search(query, 5);
+        let first = found
+            .first()
+            .map(|g| format!("{} {}", g.brand, g.model))
+            .unwrap_or_default();
+        assert!(first.starts_with(want), "{query}: {first:?}");
+    }
+    // Nothing but signs nobody knows is no car.
+    for query in ["…", "汽车", "½", "\u{301}"] {
+        assert!(catalog::search(query, 5).is_empty(), "{query}");
+    }
+}
+
+/// The D22 pickup is called Terrano in Chile and came from Mexico there.
+#[test]
+fn the_pickup_named_terrano_is_known() {
+    let _guard = lock();
+    let found = catalog::search("nissan terrano pickup", 5)[0];
+    assert_eq!(
+        (
+            found.model,
+            found.generation,
+            found.year_from,
+            found.year_to
+        ),
+        ("Terrano Pickup", "D22", 1998, 2014)
+    );
+    for vin in ["3N6DD23T0CK000001", "3N6PD23Y0DK000001"] {
+        assert_eq!(models_of(vin).0, "Nissan Terrano Pickup D22", "{vin}");
+    }
+    // The SUV of that name keeps its place.
+    assert_eq!(
+        catalog::search("nissan terrano 2000", 5)[0].generation,
+        "R20"
+    );
+}
+
+/// The Dongfeng 007 is the eπ 007 for export, one car and not two.
+#[test]
+fn the_dongfeng_007_is_listed_once() {
+    let _guard = lock();
+    for query in ["dongfeng 007", "dongfeng eπ 007", "dongfeng epi 007"] {
+        let found = catalog::search(query, 5);
+        assert_eq!(found.len(), 1, "{query}");
+        assert_eq!(found[0].model, "007");
+    }
+}
+
+/// Morris and AC are brands of their own: their names lead to their cars and
+/// not to the Austin and the Shelby as well.
+#[test]
+fn names_of_british_brands_lead_to_their_own_cars() {
+    let _guard = lock();
+    for (query, brand) in [("morris marina", "Morris"), ("ac cobra", "AC")] {
+        let found = catalog::search(query, 5);
+        assert_eq!(found.len(), 1, "{query}");
+        assert_eq!(found[0].brand, brand, "{query}");
+    }
+    for (query, brand) in [("austin marina", "Austin"), ("shelby cobra", "Shelby")] {
+        assert_eq!(catalog::search(query, 5)[0].brand, brand, "{query}");
+    }
 }
 
 /// Cars sold outside Europe and North America (data/vehicles/world_*.csv):

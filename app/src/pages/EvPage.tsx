@@ -21,6 +21,9 @@ import "./EvPage.css";
 
 const tr = translator("caruspex::EvPage");
 
+// The error is a sentence of its own; here it stands inside another one.
+export const withoutStop = (sentence: string): string => sentence.trim().replace(/[.。।]$/, "");
+
 // PidCategory::HybridEv
 const HYBRID_EV = 8;
 
@@ -181,7 +184,7 @@ export default function EvPage() {
 
   useBackendEvent("custom_read", ({ ok, failed, firstError }) => {
     if (ok === 0 && failed > 0) {
-      setStatus(tr("Keine Antwort vom Batteriesteuergerät: %1. Passt das Paket zum Auto, und ist die Zündung an?", firstError));
+      setStatus(tr("Keine Antwort vom Batteriesteuergerät: %1. Passt das Paket zum Auto, und ist die Zündung an?", withoutStop(firstError)));
     } else if (failed > 0) {
       setStatus(tr("%1 Werte gelesen, %2 ohne Antwort.", ok, failed));
     } else {

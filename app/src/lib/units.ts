@@ -135,7 +135,7 @@ function conversion(unit: string, name?: string): Conversion | undefined {
 }
 
 // Scan tools and instrument clusters in China, Japan and Korea say rpm.
-const SAYS_RPM = ["zh", "ja", "ko"];
+const SAYS_RPM = ["zh", "zh-Hant", "ja", "ko"];
 
 export const shownUnit = (unit: string, name?: string): string =>
   conversion(unit, name)?.[0] ?? (unit === "1/min" && SAYS_RPM.includes(locale()) ? "rpm" : unit);
@@ -229,7 +229,5 @@ export const priceUnit = (): string => `${currencySign()}/${shownUnit("l")}`;
 export const priceToShown = (perLitre: number): number => perLitre / toShown(1, "l");
 export const priceFromShown = (price: number): number => price * toShown(1, "l");
 export const priceText = (perLitre: number): string => leftToRight(`${localeNumber(priceToShown(perLitre), 3)} ${priceUnit()}`);
-// A usual price to start from is only known for the euro.
-export const usualPrice = (): number => (unitsStore.get().currency === "EUR" ? 1.799 : 0);
 // Rupiah and yen have large numbers for a litre.
 export const MAX_PRICE = 100_000;

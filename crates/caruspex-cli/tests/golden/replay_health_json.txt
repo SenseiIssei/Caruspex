@@ -73,7 +73,7 @@
       "level": "warning",
       "area": "monitoring",
       "title": "Value outside its limits: Catalyst bank 1",
-      "explanation": "The control unit measured this value outside its limits. A fault code usually follows soon. Catalyst bank 1: Test 0x80 (manufacturer-specific): measured 0.820 , allowed 0.000 to 0.602.",
+      "explanation": "The control unit measured this value outside its limits. A fault code usually follows soon. Catalyst bank 1: Test 0x80 (manufacturer-specific): measured 0.820, allowed 0.000 to 0.602.",
       "advice": "Have the component checked before the warning lamp comes on."
     },
     {

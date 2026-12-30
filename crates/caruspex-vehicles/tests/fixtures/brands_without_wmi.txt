@@ -1,3 +1,4 @@
+AC
 ACMAT
 Acadian
 Adam
@@ -8,6 +9,7 @@ Alkè
 Amphicar
 Anadol
 Apollo
+Ariel
 Arola
 Artega
 Aspark
@@ -27,10 +29,12 @@ Bisu
 Bizzarrini
 Bolloré
 Bolwell
+Bond
 Brabham
 Brabus
 Brasinca
 Bricklin
+Bristol
 Buddy
 Bufori
 Burton
@@ -50,6 +54,7 @@ Corbin
 Covini
 Cowin
 Czinger
+Daimler
 DKW
 Dacon
 Dallara
@@ -127,6 +132,7 @@ Intermeccanica
 Isdera
 Iso
 Italdesign
+Jensen
 JPX
 Ji Yue
 Joylong
@@ -148,6 +154,7 @@ Lloyd
 Lobini
 Local Motors
 M-Hero
+Morris
 MP Lafer
 Maextro
 Maico
@@ -196,6 +203,8 @@ Protea
 Purvis
 Rambler
 Rastrojero
+Reliant
+Riley
 Rimac
 Robur
 Roding
@@ -222,6 +231,7 @@ Singer
 Sinogold
 Sportequipe
 Spyker
+Standard
 Stint
 Studebaker
 Stutz
@@ -243,6 +253,7 @@ Trekka
 Tucker
 Unilli
 VAM
+Vanden Plas
 VUHL
 Vector
 Vemag
@@ -250,9 +261,11 @@ Vencer
 Vespa
 W Motors
 Wallyscar
+Westfield
 Wheego
 Wiesmann
 Willys
+Wolseley
 YES!
 Yema
 Yuanhang

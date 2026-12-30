@@ -127,6 +127,20 @@ list yet; if a workshop in your country says something else, please tell us.
 - Korean: 합니다 in sentences, requests with -하세요, titles and buttons as
   nouns, never 해요.
 
+## Traditional Chinese for Taiwan and Hong Kong
+
+`zh-Hant` has no folder and nobody translates it: the build makes it from the
+simplified texts in `translations/zh/` with the pairs of
+[`zh-Hant.txt`](zh-Hant.txt). A new Chinese text is there in both.
+
+- One pair a line: simplified, a tab, traditional. The longest one wins, so
+  `发动机` → `引擎` beats its single characters, and a longer pair makes the
+  exception: `通过` → `透過`, but `未通过` → `未通過`. A pair
+  that starts with `=` is only for a text that has nothing else in it.
+- Something reads wrong? Correct or add a pair there, not the text. The words
+  are those of Taiwan, chosen so that Hong Kong understands them. No native
+  speaker has read them yet; corrections are very welcome.
+
 ## Before you hand in
 
 Before you hand in a language, run `py -I tools/i18n_rust.py --strict` for the

@@ -7,7 +7,7 @@ The adapter is the plug between the diagnostic socket of the car and your comput
 
 | Your car | What fits |
 |---|---|
-| Almost any car: petrol from 2001 and diesel from 2004 in Europe, from 1996 in the US | an **ELM327** adapter over USB, Bluetooth or Wi-Fi, or an **OBDLink** |
+| Almost any car: petrol from 2001 and diesel from 2004 in Europe, from 1996 in the US, [Japan, China and Korea](Vehicles-and-coverage.md#japan-china-and-korea) a few years later | an **ELM327** adapter over USB, Bluetooth or Wi-Fi, or an **OBDLink** |
 | VW, Audi, Seat and Skoda from about 1990 to 2004 | a **KKL cable** (VAG 409.1), best with an FTDI chip: it reaches every control unit |
 | BMW and Mini from the F series on (about 2008) | an ELM327 adapter, or an **ENET cable** for every control unit |
 | BMW E series, for the control units over the K-line | a **K+DCAN cable** in K-line position, see [Older VW and BMW cars](Older-VW-and-BMW-cars.md) |

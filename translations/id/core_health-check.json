@@ -47,7 +47,7 @@
  "c-health-check-51": "Unit kontrol melaporkan lampu sebagai mati.",
  "c-health-check-52": "Tes komponen (mode 06)",
  "c-health-check-53": "Hasil tes komponen tidak terbaca.",
- "c-health-check-54": "{}: terukur {} {}, diizinkan {} hingga {}.",
+ "c-health-check-54": "{}: terukur {}, diizinkan {} hingga {}.",
  "c-health-check-55": "Nilai di luar batas: {}",
  "c-health-check-56": "Unit kontrol mengukur nilai ini di luar batasnya. Kode kerusakan biasanya segera menyusul.",
  "c-health-check-57": "Periksakan komponen sebelum lampu menyala.",

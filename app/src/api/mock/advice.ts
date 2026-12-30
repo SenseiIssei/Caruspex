@@ -4,6 +4,7 @@
 // core catalogs translate both.
 import type { AdviceCost, AdviceInput, AdviceItem, AdviceReport, ConnectCheck, ConnectHelp, Level, Urgency } from "../types";
 import { CarZone } from "../types";
+import { batteriesInRow } from "../../lib/voltage";
 import { L } from "./core";
 import { brakeStopSigns, isBrakesOrSteering, isMisfire, locateDtc, lookupDtc, safetyAdvice } from "./dtc";
 
@@ -192,7 +193,8 @@ function liveItems(input: AdviceInput): Draft[] {
   }
   const rpm = value(0x0c);
   const volts = value(0x42);
-  if (volts !== undefined && rpm !== undefined && rpm >= 500) {
+  // Not for the 24 V of a truck: these limits are for 12 V.
+  if (volts !== undefined && batteriesInRow(volts) === 1 && rpm !== undefined && rpm >= 500) {
     const shown = number(volts, 1);
     let pair: [string, string] | null = null;
     if (volts < CHARGING_NONE) {

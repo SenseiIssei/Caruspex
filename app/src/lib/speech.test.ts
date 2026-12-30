@@ -22,4 +22,7 @@ test("Chinese is read by a Mandarin voice", () => {
   const cn = voice("zh-CN");
   expect(pickVoice([hk, cn], "zh", "zh-HK")).toBe(cn);
   expect(pickVoice([hk], "zh", "zh-HK")).toBeUndefined();
+  const tw = voice("zh-TW");
+  expect(pickVoice([hk, cn, tw], "zh-Hant", "zh-HK")).toBe(tw);
+  expect(pickVoice([hk, cn], "zh-Hant", "zh-TW")).toBe(cn);
 });

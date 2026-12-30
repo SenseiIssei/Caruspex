@@ -1,4 +1,4 @@
-<!-- en: 35714a71 -->
+<!-- en: 8199679d -->
 # Ustawienia
 
 Wszystko działa od razu, oprócz języka i wyglądu, które zmieniają się przy następnym uruchomieniu.
@@ -32,7 +32,7 @@ To ustawienia dla kłopotliwych adapterów. Domyślne pasują prawie wszystkim.
 
 ## Okno i język
 
-- **Język**: 19 języków albo język systemu. **Wygląd**: ciemny, jasny lub jak w systemie.
+- **Język**: 20 języków albo język systemu. **Wygląd**: ciemny, jasny lub jak w systemie.
 - Sprawdzanie nowej wersji i **Instaluj aktualizacje automatycznie**, zobacz
   [Aktualizacje i sprawdzanie pobranych plików](Updates-and-verifying-downloads.md).
 

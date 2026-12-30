@@ -6,7 +6,7 @@ You do not need a car to look around. On the **Connect** page pick **Demo car**:
 
 ## 2. Choose your language and mode
 
-Caruspex follows the language of your system. In the **Settings** you can pick one of 19 languages and the light or dark look; both change at the next start.
+Caruspex follows the language of your system. In the **Settings** you can pick one of 20 languages and the light or dark look; both change at the next start.
 
 The **beginner mode** shows the everyday pages. The **pro mode** adds the workshop tools: the KKL pages, adaptation, raw adapter commands and control unit addresses.
 

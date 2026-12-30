@@ -15,10 +15,11 @@ import type {
   MonitorGuideRow,
   MonitorRow,
   SerialPortInfo,
+  UsualRow,
 } from "../../types";
 import { rate } from "../../../lib/rating";
 import { faultLevel } from "../advice";
-import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, simulate } from "../car";
+import { DEMO_VIN, ENGINE_CALIBRATION, ENGINE_CVN, GEARBOX_CALIBRATION, GEARBOX_CVN, simulate } from "../car";
 import { L } from "../core";
 import { format, join, number, plus, same, signedNumber, text, type Phrase } from "../phrase";
 import { drivingAdvice, lookupDtc } from "../dtc";
@@ -1229,8 +1230,8 @@ function checkCooling(c: Ctx): void {
       thermoTitle,
       runTime !== null
         ? format(
-            "Der Motor lief erst {} Minuten. Für eine Aussage braucht es etwa 15 Minuten Fahrt.",
-            "The engine had only run for {} minutes. A verdict needs about 15 minutes of driving.",
+            "Der Motor lief erst {} min. Für eine Aussage braucht es etwa 15 Minuten Fahrt.",
+            "The engine had only run for {} min. A verdict needs about 15 minutes of driving.",
             [number(runTime / 60, 0)],
           )
         : format(
@@ -1300,10 +1301,9 @@ function checkMode06(c: Ctx): void {
     const id = `mode06:${hex2(r.componentId)}:${hex2(r.testId)}`;
     const name = same(r.component ? (r.name ? `${r.component}: ${r.name}` : r.component) : r.name);
     const part = r.component ? same(r.component) : name;
-    const measured = format("{}: gemessen {} {}, erlaubt {} bis {}.", "{}: measured {} {}, allowed {} to {}.", [
+    const measured = format("{}: gemessen {}, erlaubt {} bis {}.", "{}: measured {}, allowed {} to {}.", [
       name,
-      number(r.value, 3),
-      same(r.unit),
+      r.unit ? format("{} {}", "{} {}", [number(r.value, 3), same(r.unit)]) : number(r.value, 3),
       number(r.minimum, 3),
       number(r.maximum, 3),
     ]);
@@ -1619,6 +1619,16 @@ async function healthCheck(seconds: number): Promise<void> {
     emit("health_progress", { step: t(W, "Messwerte sammeln, noch %1 s", left), percent: Math.min(95, percent) });
   }
 
+  // warm_idle_values: standing still, warm and below 1500 1/min.
+  const idle = (live.get(0x0c) ?? []).flatMap(({ value }, i) =>
+    value >= 400 && value <= 1500 && (live.get(0x0d)?.[i]?.value ?? 1) < 0.5 && (live.get(0x05)?.[i]?.value ?? 0) >= 80 ? [i] : [],
+  );
+  const usual: UsualRow[] = [];
+  for (const pid of idle.length < 5 ? [] : [0x0c, 0x07, 0x09, 0x10, 0x42]) {
+    const series = live.get(pid);
+    const named = series && liveRow(pid, simulate(car.now()), car, car.now(), appSeconds());
+    if (named) usual.push({ pid, name: named.name, unit: named.unit, value: median(idle.flatMap((i) => series[i]?.value ?? [])) });
+  }
   const row = runAnalysis({
     milOn: status.mil,
     readiness: readinessStates(),
@@ -1629,7 +1639,7 @@ async function healthCheck(seconds: number): Promise<void> {
     live,
   });
   emit("health_progress", { step: t(W, "Fertig"), percent: 100 });
-  emit("health_result", { row });
+  emit("health_result", { row: { ...row, usual } });
   emit("busy", { active: false });
 }
 
@@ -1642,7 +1652,12 @@ async function readMonitors(): Promise<void> {
   await wait(500);
   // Mode 09: the ECU name is "ECM", a zero byte and "-EngineControl";
   // infoText drops the zero byte.
-  emit("identity", { vin: DEMO_VIN, calibration: ENGINE_CALIBRATION, checksum: ENGINE_CVN, ecuName: "ECM-EngineControl" });
+  emit("identity", {
+    vin: DEMO_VIN,
+    calibration: `${ENGINE_CALIBRATION}, ${GEARBOX_CALIBRATION}`,
+    checksum: `${ENGINE_CVN}, ${GEARBOX_CVN}`,
+    ecuName: "ECM-EngineControl",
+  });
   await wait(700);
   const rows = monitorRecords().map(toMonitorRow);
   emit("monitor_results", { rows, note: "" });

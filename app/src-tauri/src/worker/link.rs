@@ -170,6 +170,18 @@ impl Worker {
         }
     }
 
+    /// In the middle of a long job: whether the connection is over. An
+    /// adapter that only fell silent is asked whether it is still there, and
+    /// without an answer the connection is closed right here, with its reason:
+    /// what a check found until then is half of it and says nothing.
+    pub(super) fn link_over(&mut self) -> bool {
+        if self.link_gone() {
+            self.elm.give_up();
+        }
+        self.check_link();
+        !self.elm.connected() && !self.truck_connected()
+    }
+
     /// Connected: from now on the link is watched.
     pub(super) fn watch_link(&mut self) {
         self.link_timer.set_interval(LINK_CHECK_MS);

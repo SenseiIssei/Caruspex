@@ -9,6 +9,7 @@ import { localeNumber, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { useSession } from "../state/session";
+import { answerTime } from "./adapter/answerTime";
 import "./AdapterPage.css";
 
 const tr = translator("caruspex::AdapterPage");
@@ -48,11 +49,13 @@ export default function AdapterPage() {
   });
 
   const speedTone = report
-    ? report.roundTripMs < 60
-      ? "var(--good)"
-      : report.roundTripMs < 150
-        ? "var(--warn)"
-        : "var(--bad)"
+    ? report.roundTripMs <= 0
+      ? undefined
+      : report.roundTripMs < 60
+        ? "var(--good)"
+        : report.roundTripMs < 150
+          ? "var(--warn)"
+          : "var(--bad)"
     : undefined;
 
   return (
@@ -95,12 +98,12 @@ export default function AdapterPage() {
             <StatTile
               icon="timer"
               caption={tr("Antwortzeit")}
-              value={localeNumber(report.roundTripMs, 0)}
-              unit="ms"
+              value={answerTime(report.roundTripMs)}
+              unit={report.roundTripMs > 0 ? "ms" : undefined}
               state={speedTone}
               note={
                 report.roundTripWithHintMs > 0
-                  ? tr("mit Antwortzahl %1 ms", localeNumber(report.roundTripWithHintMs, 0))
+                  ? tr("mit Antwortzahl %1 ms", answerTime(report.roundTripWithHintMs) ?? "")
                   : undefined
               }
             />

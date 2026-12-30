@@ -241,7 +241,7 @@ export default function MonitorPage() {
                       <td className="num ltr">{valueText(r.value, r.unit)}</td>
                       <td className="num ltr">{r.hasMinimum ? localeNumber(r.minimum, 3) : "-"}</td>
                       <td className="num ltr">{r.hasMaximum ? localeNumber(r.maximum, 3) : "-"}</td>
-                      <td className={cx("monitor-verdict", r.passed ? "good" : "bad")}>{r.passed ? tr("im Rahmen") : tr("ausserhalb")}</td>
+                      <td className={cx("monitor-verdict", r.passed ? "good" : "bad")}>{r.passed ? tr("im Rahmen") : tr("außerhalb")}</td>
                     </tr>
                   ))
                 : null}

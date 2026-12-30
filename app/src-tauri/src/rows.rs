@@ -291,6 +291,15 @@ pub(crate) struct AdapterRow {
     pub checks: Vec<AdapterCheckRow>,
 }
 
+/// The middle of one value while the engine idled warm.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub(crate) struct UsualRow {
+    pub pid: i32,
+    pub name: String,
+    pub unit: String,
+    pub value: f64,
+}
+
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct HealthRow {
@@ -303,6 +312,9 @@ pub(crate) struct HealthRow {
     pub monitors: Vec<MonitorGuideRow>,
     pub checks_run: i32,
     pub diesel: bool,
+    /// The warm engine at idle, for what is usual for this car; empty
+    /// without one.
+    pub usual: Vec<UsualRow>,
     /// The check ran on a truck over SAE J1939.
     pub truck: bool,
     /// 12 or 24 on a truck, from its battery voltage; 0 if unknown.
@@ -320,6 +332,7 @@ impl Default for HealthRow {
             monitors: Vec::new(),
             checks_run: 0,
             diesel: false,
+            usual: Vec::new(),
             truck: false,
             system_volts: 0,
         }

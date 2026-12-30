@@ -1,6 +1,6 @@
 # Cyber Resilience Act: scope assessment
 
-Status: 29 December 2026, Caruspex 0.39. This is the project's own reading of the law, not legal advice. Sources, read on
+Status: 30 December 2026, Caruspex 0.40. This is the project's own reading of the law, not legal advice. Sources, read on
 23 December 2026:
 
 - Regulation (EU) 2024/2847 (Cyber Resilience Act, "CRA"), OJ L, 20.11.2024,
@@ -58,7 +58,7 @@ handling, signed updates, user information), so that a company integrating Carus
      automatic network request is the update check, which sends nothing about the user or the car and can be
      switched off ([privacy page](../site/content/en/privacy.md), `app/src-tauri/src/update.rs`,
      guidance point 54, example 16);
-   - donations are voluntary. The app, the README, the website and GitHub link to GitHub Sponsors and a Ko-fi page, without
+   - donations are voluntary. The app, the README, the website and GitHub link to PayPal, GitHub Sponsors and a Ko-fi page, without
      tiers that give anything in return; the website thanks public sponsors by name. A link to a donation platform is not
      an intention to make a profit, even when more comes in than the costs (guidance point 61); an individual
      developer with a donation link has no obligations under the CRA (guidance example 27). The limit is point

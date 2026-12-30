@@ -7,7 +7,7 @@
 
 ### 我该买哪个适配器？
 
-对大多数人来说，带 FTDI 或 CH340 芯片的 USB ELM327，或者一个 OBDLink。用 iPhone 的话必须是低功耗蓝牙、WLAN 或 OBDLink MX+。见[选择适配器](Choosing-an-adapter.md)。
+对大多数人来说，带 FTDI 或 CH340 芯片的 USB ELM327，或者一个 OBDLink。用 iPhone 的话必须是低功耗蓝牙、Wi-Fi 或 OBDLink MX+。见[选择适配器](Choosing-an-adapter.md)。
 
 ### 我的车能用吗？
 
@@ -15,7 +15,7 @@
 
 ### 在我的车上测试过吗？
 
-很可能还没有。如实的清单见[已测试车辆](Tested-cars.md)。
+很可能还没有。真正试过的车都列在[已测试车辆](Tested-cars.md)里。
 
 ### Caruspex 会弄坏我的车吗？
 
@@ -51,13 +51,13 @@
 
 ### 适配器可以一直插着吗？
 
-最好不要。很多适配器一直在耗电，可能把 12 V 电池耗光，而且开放的蓝牙或 WLAN 适配器可能被附近的人使用。
+最好不要。很多适配器一直在耗电，可能把 12 V 蓄电池耗光，而且开放的蓝牙或 Wi-Fi 适配器可能被附近的人使用。
 
 ### 有浏览器版吗？
 
 [Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html) 是适用于 Chrome 和 Edge 的原型版，可以读取和清除故障码。
 
-### 我能在我的维修厂或自己的程序里使用 Caruspex 吗？
+### 我能在我的修理厂或自己的程序里使用 Caruspex 吗？
 
 可以，MIT 许可证允许。部分数据有自己的许可证，见[数据来源与许可证](Data-sources-and-licences.md)。
 

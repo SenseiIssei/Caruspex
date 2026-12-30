@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Een adapter kiezen
 
 De adapter is de stekker tussen de diagnoseaansluiting van de auto en je computer of telefoon. Welke past, hangt af van de
@@ -8,7 +8,7 @@ De adapter is de stekker tussen de diagnoseaansluiting van de auto en je compute
 
 | Jouw auto | Wat past |
 |---|---|
-| Bijna elke auto: benzine vanaf 2001 en diesel vanaf 2004 in Europa, vanaf 1996 in de VS | een **ELM327**-adapter via USB, Bluetooth of wifi, of een **OBDLink** |
+| Bijna elke auto: benzine vanaf 2001 en diesel vanaf 2004 in Europa, vanaf 1996 in de VS, [Japan, China en Korea](Vehicles-and-coverage.md#japan-china-and-korea) een paar jaar later | een **ELM327**-adapter via USB, Bluetooth of wifi, of een **OBDLink** |
 | VW, Audi, Seat en Skoda van ongeveer 1990 tot 2004 | een **KKL-kabel** (VAG 409.1), het liefst met een FTDI-chip: die bereikt elke regeleenheid |
 | BMW en Mini vanaf de F-serie (ongeveer 2008) | een ELM327-adapter, of een **ENET-kabel** voor elke regeleenheid |
 | BMW E-serie, voor de regeleenheden op de K-lijn | een **K+DCAN-kabel** in de K-lijnstand, zie [Oudere VW's en BMW's](Older-VW-and-BMW-cars.md) |

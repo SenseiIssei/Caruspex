@@ -139,11 +139,13 @@ SITE_KEYS = [
     "next",
     "improve",
     "footer",
+    "paypal",
     "sponsors",
     "kofi",
 ]
 
 # Quiet links in the footer; the start page thanks the public sponsors.
+PAYPAL_URL = "https://paypal.me/DevMercySF"
 KOFI_URL = "https://ko-fi.com/senseiissei"
 
 LONG_DASHES = (chr(0x2014), chr(0x2013))
@@ -755,7 +757,7 @@ def page_html(
     if slug == "index":
         meta += "\n" + software_ld(site, canonical, release)
     values = {
-        "lang": lang,
+        "lang": {"zh": "zh-Hans"}.get(lang, lang),  # simplified characters: the browser picks the font by it
         "dir": "rtl" if lang in RTL else "ltr",
         "title": html.escape(full_title),
         "description": html.escape(description),
@@ -778,6 +780,8 @@ def page_html(
         "source": html.escape(site["source"]),
         "repo": REPO,
         "footer": html.escape(site["footer"]),
+        "paypal": html.escape(site["paypal"]),
+        "paypal_url": PAYPAL_URL,
         "sponsors": html.escape(site["sponsors"]),
         "sponsors_url": sponsors.URL,
         "kofi": html.escape(site["kofi"]),
@@ -860,9 +864,12 @@ def security_txt(now: datetime.datetime) -> str:
 
 def app_language_count() -> int:
     """Languages of the app: German and English in the code, the others in
-    translations/. The site itself has fewer, so its own count says nothing."""
+    translations/: a folder each, or a table such as zh-Hant.txt, from which the
+    build makes traditional Chinese. The site has fewer, so its own count says
+    nothing."""
     folder = os.path.join(ROOT, "translations")
-    return 2 + sum(name != "source" and os.path.isdir(os.path.join(folder, name)) for name in os.listdir(folder))
+    return 2 + sum(name != "source" and (name.endswith(".txt") or os.path.isdir(os.path.join(folder, name)))
+                   for name in os.listdir(folder))
 
 
 def reach_problems(where: str, text: str, languages: int, problems: Problems, systems: bool = True) -> None:

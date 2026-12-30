@@ -241,8 +241,8 @@
  },
  {
   "id": "c-health-check-54",
-  "de": "{}: gemessen {} {}, erlaubt {} bis {}.",
-  "en": "{}: measured {} {}, allowed {} to {}."
+  "de": "{}: gemessen {}, erlaubt {} bis {}.",
+  "en": "{}: measured {}, allowed {} to {}."
  },
  {
   "id": "c-health-check-55",
@@ -686,8 +686,8 @@
  },
  {
   "id": "c-health-check-143",
-  "de": "Der Motor lief erst {} Minuten. Für eine Aussage braucht es etwa 15 Minuten Fahrt.",
-  "en": "The engine had only run for {} minutes. A verdict needs about 15 minutes of driving."
+  "de": "Der Motor lief erst {} min. Für eine Aussage braucht es etwa 15 Minuten Fahrt.",
+  "en": "The engine had only run for {} min. A verdict needs about 15 minutes of driving."
  },
  {
   "id": "c-health-check-144",

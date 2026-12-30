@@ -667,14 +667,13 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
         if let Some(rule) = rule {
             info.severity = rule.severity;
             info.system = rule.system;
+            // Only a code without a description borrows the help of its range
+            // (airbags, lost communication and the like). A described code
+            // without help has none on purpose: the main relay does not
+            // explain a wrong VIN.
+            detail = rule.detail;
         }
     }
-    // A code without help of its own borrows the help of its range, where
-    // the range has one (airbags, lost communication and the like).
-    if detail == NO_DETAIL {
-        detail = rule.map_or(NO_DETAIL, |r| r.detail);
-    }
-
     add_help(&mut info, detail);
     info
 }

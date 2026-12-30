@@ -29,9 +29,9 @@
  "c-bmwgen5-28": "נתיך פירוטכני 2 (3 = שלם)",
  "c-bmwgen5-29": "נתיך פירוטכני 3 (3 = שלם)",
  "c-bmwgen5-30": "אנרגיית SoC",
- "c-bmwgen5-31": "SoH avg",
- "c-bmwgen5-32": "SoH max",
- "c-bmwgen5-33": "SoH min",
+ "c-bmwgen5-31": "SoH ממוצע",
+ "c-bmwgen5-32": "SoH מרבי",
+ "c-bmwgen5-33": "SoH מזערי",
  "c-bmwgen5-34": "מצב מטען על ידי אנרגיה",
  "c-bmwgen5-35": "קיבולת סוללה שמישה",
  "c-bmwgen5-36": "קיבולת שמישה"

@@ -155,6 +155,7 @@ pub(crate) fn health(on: &mut Reading, call: &mut Call) -> Result<Value, String>
                 pending: !confirmed(&f.kind),
                 ecu: f.ecu.clone(),
                 text: f.text.clone(),
+                info: None,
             })
             .collect(),
         mil_on: status.valid.then_some(status.mil_on),

@@ -58,8 +58,8 @@ Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže 
 
 Jméno pochází od *haruspika*, římského věštce, který četl znamení z vnitřností. Caruspex čte ta z auta.
 
-Aplikace mluví 19 jazyky, rozhraní i každý text chybového kódu: anglicky, německy, španělsky,
-francouzsky, portugalsky, italsky, nizozemsky, polsky, česky, rusky, ukrajinsky, turecky, arabsky (zprava doleva), hebrejsky, čínsky,
+Aplikace mluví 20 jazyky, rozhraní i každý text chybového kódu: anglicky, německy, španělsky,
+francouzsky, portugalsky, italsky, nizozemsky, polsky, česky, rusky, ukrajinsky, turecky, arabsky (zprava doleva), hebrejsky, čínsky (zjednodušené i tradiční znaky),
 japonsky, korejsky, hindsky a indonésky. Řídí se jazykem systému, v nastavení ho lze přepnout nebo
 vynutit pro jedno spuštění přes `--language fr` a podobně. Jak se překlady vytvářejí a kontrolují, popisuje
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -198,7 +198,7 @@ candleLight, GVRET a CAN přes Wi-Fi byly zatím vyzkoušeny jen se simulovaným
 - Nové rozhraní ve stylu Odysync: klidné, tmavé, s plynulými přechody.
 - Připojení krok za krokem s automatickým hledáním na všech portech a při nezdaru krátký kontrolní seznam pro daný druh připojení (ovladač, párování, zapalování, přenosová rychlost, klony adaptérů) s tím, co už Caruspex zjistil.
 - Režim pro začátečníky a profesionály: začátečníci vidí stránky pro každý den, dílenské nástroje (KKL, adaptace, surové příkazy, adresy) se objeví v profesionálním režimu.
-- 19 jazyků; nastavení se projeví hned.
+- 20 jazyků; nastavení se projeví hned.
 - Řekne vám, že je venku nová verze: při startu se zeptá GitHubu na nejnovější vydání a na nic jiného (žádná data
   o vás ani o autu); v nastavení lze vypnout.
 
@@ -275,7 +275,7 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
   navazování spojení bajt po bajtu, falešné brány zastupují ENET a DoIP, falešný ovladač J2534 pokrývá cestu PassThru
   a simulátor ELM327 v Pythonu umožňuje spuštění aplikace od začátku do konce.
 - **Jedna sada překladů**: jádro a rozhraní sdílejí stejné soubory překladů v
-  `translations/<code>/`, v 19 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
+  `translations/<code>/`, v 20 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
   sestavuje své katalogy.
 - **Pozná každé auto**: dekodér VIN s 1 280 kódy výrobců a katalog více než 8 800
   generací modelů od roku 1980 ukazují, které auto je připojeno a co s ním funguje.
@@ -291,7 +291,7 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
 | Jazyk | Rust (edice 2024) |
 | Rozhraní | Tauri 2 s React 19 a TypeScript, sestavováno přes Vite |
 | Knihovny | `serialport` (sériové porty), `btleplug` (Bluetooth LE), `libloading` (ovladače J2534) |
-| Lokalizace | Jedna sada souborů JSON v `translations/` pro jádro i rozhraní, 19 jazyků |
+| Lokalizace | Jedna sada souborů JSON v `translations/` pro jádro i rozhraní, 20 jazyků |
 | Sestavení | Workspace Cargo, npm pro rozhraní |
 | Testy | `cargo test` proti simulovaným jednotkám, falešným bránám a falešnému ovladači J2534 |
 | Nástroje | Python 3 (generátory kódu a tabulek, kontroly překladů, simulátor ELM327) |
@@ -329,9 +329,9 @@ Caruspex je hobby projekt, na kterém pracuji ve volném čase. Některé věci 
   - elektromobily, především Tesla Model S a X, BYD, Xpeng a NIO.
 - **Sdílejte záznam.** Zaznamenejte v aplikaci relaci a použijte **Sdílet záznam**: odstraní osobní údaje a ukáže vám, co zůstane, dřív než cokoli opustí váš počítač. Záznamy přesně ukazují, jak auto odpovídá, a díky nim ho mohu podporovat, aniž bych ho tu měl.
 - **Upozorněte mě na volné zdroje.** Chybové kódy výrobců (například BMW, Opel, Renault, PSA a Volvo), přesné umístění zásuvky OBD a signály pro další auta se do projektu dostanou jen ze zdrojů, které se smějí volně používat (CC0, CC BY, CC BY-SA, MIT nebo volné dílo). Pokud nějaký znáte, založte issue s odkazem. Pomůže i informace, kde je zásuvka ve vašem autě.
-- **Vylepšete překlad.** Caruspex mluví 19 jazyky a většinu z nich zatím nezkontroloval žádný rodilý mluvčí. Pokud něco ve vašem jazyce zní divně, [translations/TRANSLATING.md](translations/TRANSLATING.md) ukazuje, jak to opravit.
+- **Vylepšete překlad.** Caruspex mluví 20 jazyky a většinu z nich zatím nezkontroloval žádný rodilý mluvčí. Pokud něco ve vašem jazyce zní divně, [translations/TRANSLATING.md](translations/TRANSLATING.md) ukazuje, jak to opravit.
 - **Kód.** Pull requesty jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Kupte mi kávu.** Caruspex je zdarma a zdarma zůstane. Pokud vám ušetřil cestu do servisu, můžete ho podpořit na [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) nebo [Ko-fi](https://ko-fi.com/senseiissei).
+- **Kupte mi kávu.** Caruspex je zdarma a zdarma zůstane. Pokud vám ušetřil cestu do servisu, můžete ho podpořit na [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) nebo [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -457,7 +457,7 @@ npm --prefix app run build
 ```
 
 První dvě jsou formátování a lintování. `tools/i18n_rust.py --strict` selže, když text v jádru chybí v
-souborech překladů nebo když chybí překlad v některém z 19 jazyků; sestavení rozhraní kontroluje své vlastní
+souborech překladů nebo když chybí překlad v některém z 20 jazyků; sestavení rozhraní kontroluje své vlastní
 texty stejně, když je nastaveno `I18N_STRICT=1`. Spusťte `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` a
 `gen_pids.py` pro obnovení generovaných tabulek; CI selže, pokud se liší od toho, co je v repozitáři.
 
@@ -543,7 +543,7 @@ crates/caruspex-mcp/        Server MCP pro programy s AI (caruspex_cli mcp)
 crates/caruspex-cli/        Nástroj příkazového řádku, s testy podle vzorových souborů
 app/src/                    Rozhraní: React 19 a TypeScript (stránky, shell, stav, zpráva, i18n)
 app/src-tauri/              Aplikace Tauri: okno, příkazy, kontrola aktualizací, volby příkazového řádku
-translations/               Společné soubory překladů pro jádro a rozhraní, 19 jazyků
+translations/               Společné soubory překladů pro jádro a rozhraní, 20 jazyků
 data/                       Katalog vozidel jako ručně udržované CSV, zdroje řídicích jednotek a PID
 tools/                      Generátory, kontroly překladů, skripty balení, vydání a snímků obrazovky, simulátor ELM327
 docs/                       Snímky obrazovky pro README
