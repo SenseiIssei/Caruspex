@@ -1078,6 +1078,15 @@ fn search_folded(folded: &[u8], limit: usize) -> Vec<&'static VehicleGeneration>
             // The name of a car that was never sold here is less likely than
             // another name of one that was: "Samurai" is the Suzuki.
             score -= 4;
+            // Another spelling of its own model stays above a car whose name
+            // only starts like that: "Gazel" is the GAZ, not the Singer
+            // Gazelle.
+            if let [w] = &tokens[..]
+                && has_word(k.alias, w.word)
+                && prefix_of(k.model, w.word)
+            {
+                score = score.max(3);
+            }
         } else if whole
             .as_deref()
             .is_some_and(|n| is_name(&k, n) || (!covered && has_word(k.alias, n)))
