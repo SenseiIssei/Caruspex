@@ -15,6 +15,7 @@ use std::time::{Duration, Instant};
 use caruspex_analysis::curve_fit::observe::{
     self, DriveSample, SteadyStatus, TrustedRange, check_steady,
 };
+use caruspex_i18n::l;
 use caruspex_record::CustomPid;
 use serde::Serialize;
 
@@ -22,6 +23,7 @@ use crate::calibration::store::{
     self, CurveConfig, Observation, ObservationKind, SensorRef, StoredBlockPoint, StoredSlosh,
 };
 use crate::rows::LiveRow;
+use crate::texts::args;
 
 const PID_SPEED: i32 = 0x0D;
 /// A pause this long between readings ends a driving collection session, seconds.
@@ -44,6 +46,69 @@ const SAMPLE_GAP_S: f64 = 0.9;
 const DRIVE_SAMPLES_MAX: usize = 7200;
 /// So long after the tab last asked, its sensor is still read.
 const WATCH_HOLDS: Duration = Duration::from_secs(5);
+
+// What several of the manual recordings answer when they cannot go on. The
+// page shows these texts as they are.
+
+fn broken_inside() -> String {
+    l(
+        "Interner Fehler bei der Kalibrierung. Starte Caruspex neu.",
+        "Internal error in the calibration. Restart Caruspex.",
+    )
+    .to_string()
+}
+
+fn simulated() -> String {
+    l(
+        "Demo- und Wiedergabe-Verbindungen schreiben keine Kalibrierdaten.",
+        "Demo and replay connections cannot write calibration data.",
+    )
+    .to_string()
+}
+
+fn real_car_needed() -> String {
+    l(
+        "Dafür muss das echte Fahrzeug verbunden sein.",
+        "Real vehicle connection required.",
+    )
+    .to_string()
+}
+
+fn not_steady(status: &SteadyStatus) -> String {
+    args(
+        l(
+            "Der Wert ist noch nicht ruhig (noch %1 s warten).",
+            "Reading is not steady yet (wait %1 s).",
+        ),
+        &[&format_args!("{:.0}", status.remaining_s.ceil())],
+    )
+}
+
+fn no_reading() -> String {
+    l(
+        "Vom Sensor kommt gerade kein Messwert.",
+        "No live reading available.",
+    )
+    .to_string()
+}
+
+fn outside_range(x: f64, lo: f64, hi: f64) -> String {
+    args(
+        l(
+            "Der Wert (%1) liegt außerhalb des Vertrauensbereichs [%2, %3].",
+            "Reading (%1) is outside the trusted range [%2, %3].",
+        ),
+        &[&format_args!("{x:.2}"), &lo, &hi],
+    )
+}
+
+fn no_step_session() -> String {
+    l(
+        "Es läuft keine Aufzeichnung gemessener Schritte.",
+        "No active measured-steps session.",
+    )
+    .to_string()
+}
 
 /// Resolves a `SensorRef` to the runtime `LiveRow.pid` / `CustomPid.key`.
 pub(crate) fn resolve_sensor_key(sensor: &SensorRef, custom_pids: &[CustomPid]) -> Option<i32> {
@@ -356,19 +421,27 @@ impl SharedCalibration {
     ) -> Result<StepSessionState, String> {
         let (cfg_opt, _) = store::read_curve(base, car, curve_name);
         let Some(cfg) = cfg_opt else {
-            return Err(format!("Curve '{curve_name}' not found."));
+            return Err(store::no_curve(curve_name));
         };
         if !cfg.collectors.measured_steps {
-            return Err(format!(
-                "Measured steps mode is not enabled on curve '{curve_name}'."
+            return Err(args(
+                l(
+                    "Für die Kurve \"%1\" sind gemessene Schritte nicht eingeschaltet.",
+                    "Measured steps mode is not enabled on curve '%1'.",
+                ),
+                &[&curve_name],
             ));
         }
-        let mut g = self.live.lock().map_err(|_| "Lock poisoned".to_string())?;
+        let mut g = self.live.lock().map_err(|_| broken_inside())?;
         if g.connected_car != car {
-            return Err("Connect to this vehicle to record measured steps.".to_string());
+            return Err(l(
+                "Verbinde dich mit diesem Fahrzeug, um gemessene Schritte aufzuzeichnen.",
+                "Connect to this vehicle to record measured steps.",
+            )
+            .to_string());
         }
         if g.simulated {
-            return Err("Demo and replay connections cannot write calibration data.".to_string());
+            return Err(simulated());
         }
         let session = StepSessionState {
             car: car.to_string(),
@@ -391,34 +464,27 @@ impl SharedCalibration {
     ) -> Result<StepSessionState, String> {
         let (cfg_opt, _) = store::read_curve(base, car, curve_name);
         let Some(cfg) = cfg_opt else {
-            return Err(format!("Curve '{curve_name}' not found."));
+            return Err(store::no_curve(curve_name));
         };
-        let mut g = self.live.lock().map_err(|_| "Lock poisoned".to_string())?;
+        let mut g = self.live.lock().map_err(|_| broken_inside())?;
         if g.connected_car != car || g.simulated {
-            return Err("Real vehicle connection required.".to_string());
+            return Err(real_car_needed());
         }
         let (_, st) = Self::steady_for_key(&g, key, &cfg);
         if !st.steady {
-            return Err(format!(
-                "Reading is not steady yet (wait {:.0} s).",
-                st.remaining_s.ceil()
-            ));
+            return Err(not_steady(&st));
         }
-        let x = st
-            .median_x
-            .ok_or_else(|| "No live reading available.".to_string())?;
+        let x = st.median_x.ok_or_else(no_reading)?;
         if let Some([lo, hi]) = cfg.trusted_range
             && (x < lo || x > hi)
         {
-            return Err(format!(
-                "Reading ({x:.2}) is outside the trusted range [{lo}, {hi}]."
-            ));
+            return Err(outside_range(x, lo, hi));
         }
         let session = g
             .step_session
             .as_mut()
             .filter(|s| s.car == car && s.curve_name == curve_name)
-            .ok_or_else(|| "No active measured-steps session.".to_string())?;
+            .ok_or_else(no_step_session)?;
         session.x_start = Some(x);
         session.x_start_sigma = st.sd_x;
         Ok(session.clone())
@@ -436,41 +502,42 @@ impl SharedCalibration {
         key: Option<i32>,
     ) -> Result<StepRecordResult, String> {
         if !delta_obs.is_finite() || delta_obs == 0.0 {
-            return Err("Measured amount must be a non-zero finite number.".to_string());
+            return Err(l(
+                "Die zugegebene Menge muss eine Zahl ungleich 0 sein.",
+                "Measured amount must be a non-zero finite number.",
+            )
+            .to_string());
         }
         let (cfg_opt, _) = store::read_curve(base, car, curve_name);
         let Some(cfg) = cfg_opt else {
-            return Err(format!("Curve '{curve_name}' not found."));
+            return Err(store::no_curve(curve_name));
         };
-        let mut g = self.live.lock().map_err(|_| "Lock poisoned".to_string())?;
+        let mut g = self.live.lock().map_err(|_| broken_inside())?;
         if g.connected_car != car || g.simulated {
-            return Err("Real vehicle connection required.".to_string());
+            return Err(real_car_needed());
         }
         let (_, st) = Self::steady_for_key(&g, key, &cfg);
         if !st.steady {
-            return Err(format!(
-                "Reading is not steady yet (wait {:.0} s).",
-                st.remaining_s.ceil()
-            ));
+            return Err(not_steady(&st));
         }
-        let x_end = st
-            .median_x
-            .ok_or_else(|| "No live reading available.".to_string())?;
+        let x_end = st.median_x.ok_or_else(no_reading)?;
         if let Some([lo, hi]) = cfg.trusted_range
             && (x_end < lo || x_end > hi)
         {
-            return Err(format!(
-                "Reading ({x_end:.2}) is outside the trusted range [{lo}, {hi}]."
-            ));
+            return Err(outside_range(x_end, lo, hi));
         }
         let session = g
             .step_session
             .as_mut()
             .filter(|s| s.car == car && s.curve_name == curve_name)
-            .ok_or_else(|| "No active measured-steps session.".to_string())?;
-        let x_start = session
-            .x_start
-            .ok_or_else(|| "Record the starting steady reading first.".to_string())?;
+            .ok_or_else(no_step_session)?;
+        let x_start = session.x_start.ok_or_else(|| {
+            l(
+                "Übernimm zuerst den Startwert.",
+                "Record the starting steady reading first.",
+            )
+            .to_string()
+        })?;
         let s1 = session.x_start_sigma.unwrap_or(0.1);
         let s2 = st.sd_x.unwrap_or(0.1);
         let sigma = (s1 * s1 + s2 * s2).sqrt();
@@ -522,40 +589,45 @@ impl SharedCalibration {
         key: Option<i32>,
     ) -> Result<Observation, String> {
         if !y_obs.is_finite() {
-            return Err("Reference value must be a finite number.".to_string());
+            return Err(l(
+                "Der wahre Wert muss eine Zahl sein.",
+                "Reference value must be a finite number.",
+            )
+            .to_string());
         }
         let (cfg_opt, _) = store::read_curve(base, car, curve_name);
         let Some(cfg) = cfg_opt else {
-            return Err(format!("Curve '{curve_name}' not found."));
+            return Err(store::no_curve(curve_name));
         };
         if !cfg.collectors.reference_points {
-            return Err(format!(
-                "Reference points mode is not enabled on curve '{curve_name}'."
+            return Err(args(
+                l(
+                    "Für die Kurve \"%1\" sind Referenzpunkte nicht eingeschaltet.",
+                    "Reference points mode is not enabled on curve '%1'.",
+                ),
+                &[&curve_name],
             ));
         }
-        let g = self.live.lock().map_err(|_| "Lock poisoned".to_string())?;
+        let g = self.live.lock().map_err(|_| broken_inside())?;
         if g.connected_car != car {
-            return Err("Connect to this vehicle to record a reference point.".to_string());
+            return Err(l(
+                "Verbinde dich mit diesem Fahrzeug, um einen Referenzpunkt aufzuzeichnen.",
+                "Connect to this vehicle to record a reference point.",
+            )
+            .to_string());
         }
         if g.simulated {
-            return Err("Demo and replay connections cannot write calibration data.".to_string());
+            return Err(simulated());
         }
         let (_, st) = Self::steady_for_key(&g, key, &cfg);
         if !st.steady {
-            return Err(format!(
-                "Reading is not steady yet (wait {:.0} s).",
-                st.remaining_s.ceil()
-            ));
+            return Err(not_steady(&st));
         }
-        let x = st
-            .median_x
-            .ok_or_else(|| "No live reading available.".to_string())?;
+        let x = st.median_x.ok_or_else(no_reading)?;
         if let Some([lo, hi]) = cfg.trusted_range
             && (x < lo || x > hi)
         {
-            return Err(format!(
-                "Reading ({x:.2}) is outside the trusted range [{lo}, {hi}]."
-            ));
+            return Err(outside_range(x, lo, hi));
         }
         let sigma = st.sd_x.unwrap_or(0.1);
         let obs = Observation::new(
@@ -1138,6 +1210,58 @@ mod tests {
             obs.iter()
                 .any(|o| matches!(o.kind, ObservationKind::Anchor { .. }))
         );
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn refusals_come_in_the_language_of_the_interface() {
+        use caruspex_i18n::{Language, languages, with_language};
+
+        let base = temp_base("language");
+        store::save_curve(&base, "van", fuel_cfg(false, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        let shared = col.shared();
+        let start = |curve: &str| shared.step_start(&base, "van", curve).unwrap_err();
+        let anchor = || {
+            shared
+                .record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F))
+                .unwrap_err()
+        };
+
+        with_language(Language::French, || {
+            assert_eq!(start("boost"), "La courbe \"boost\" n'existe pas.");
+            assert_eq!(
+                start("fuel_level"),
+                "Connectez-vous à ce véhicule pour enregistrer des étapes mesurées."
+            );
+        });
+        // No language is left with the English text.
+        let english = with_language(Language::English, || start("fuel_level"));
+        assert_eq!(english, "Connect to this vehicle to record measured steps.");
+        for info in languages().iter().filter(|i| i.id != Language::English) {
+            let text = with_language(info.id, || start("fuel_level"));
+            assert_ne!(text, english, "{}", info.code);
+        }
+
+        // Connected, one reading: the seconds stand in the sentence.
+        col.feed(&row(0x2F, 25.0, 0.0), 25.0, "van", false, &[]);
+        with_language(Language::French, || {
+            assert_eq!(
+                anchor(),
+                "La valeur n'est pas encore stable (attendez encore 5 s)."
+            );
+        });
+        // Steady, but above the trusted range that ends at 95.
+        for s in 1..30 {
+            col.feed(&row(0x2F, 97.0, f64::from(s)), 97.0, "van", false, &[]);
+        }
+        with_language(Language::French, || {
+            assert_eq!(
+                anchor(),
+                "La valeur (97.00) est en dehors de la plage fiable [0, 95]."
+            );
+        });
         let _ = std::fs::remove_dir_all(&base);
     }
 
