@@ -764,7 +764,7 @@ function decodeVin(data: CatalogData, input: string, currentYearArg = 0): VinInf
   if (info.checkDigitApplies && !info.checkDigitOk && info.valid) {
     info.problems.push(L("Die Prüfziffer an Stelle 9 stimmt nicht. Wahrscheinlich ist ein Zeichen falsch abgeschrieben.",
       "The check digit at position 9 does not match. Probably a character was copied wrongly."));
-  } else if (!info.checkDigitApplies && info.valid) {
+  } else if (!info.checkDigitApplies && info.valid && !(info.checkDigitOk && vin.slice(3, 6) === "ZZZ")) {
     info.notes.push(
       info.checkDigitOk
         ? L("Die Prüfziffer an Stelle 9 stimmt. Das spricht für ein Fahrzeug, das für Nordamerika gebaut wurde.",

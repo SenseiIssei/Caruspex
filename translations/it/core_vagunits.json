@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "La linea K delle VW, Audi, Seat e Skoda più vecchie richiede un OBDLink o un cavo KKL.",
+ "c-vagunits-2": "Altre centraline",
+ "c-vagunits-3": "ABS, airbag e le altre centraline hanno una memoria guasti propria. Cerca prima in tutte le centraline, poi ricontrolla qui.",
+ "c-vagunits-4": "Nessun guasto neanche nelle altre centraline",
+ "c-vagunits-5": "La ricerca in tutte le centraline non ha trovato guasti memorizzati.",
+ "c-vagunits-6": "Guasti in singole centraline: %1",
+ "c-vagunits-7": "%1. Spesso la spia motore non segnala questi guasti. Alcuni sono vecchi, per esempio dovuti a una batteria debole. Dopo la cancellazione e un giro di prova si vede quali ritornano.",
+ "c-vagunits-8": "Da quando ci sono guasti nelle centraline, e sono già stati controllati?"
+}

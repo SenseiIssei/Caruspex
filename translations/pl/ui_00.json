@@ -163,7 +163,7 @@
 "u157": "Wstrzymaj na żywo",
 "u158": "Warsztat",
 "u159": "Wszystkie sterowniki",
-"u160": "Pyta po kolei każdy sterownik przez CAN: silnik, skrzynię biegów, ABS, poduszki powietrzne, zegary, klimatyzację i więcej. Ze zwykłym ELM327 w większości samochodów od około 2008 roku. Starsze VW i Audi obsługuje się przez kabel KKL.",
+"u160": "Pyta po kolei każdy sterownik przez CAN: silnik, skrzynię biegów, ABS, poduszki powietrzne, zegary, klimatyzację i więcej. Ze zwykłym ELM327 w większości samochodów od około 2008 roku. Starsze VW i Audi obsługuje się przez OBDLink albo kabel KKL.",
 "u161": "Szukaj wszystkich zwykłych adresów (wolniej)",
 "u162": "Lista adresów %1",
 "u163": "Znajdź sterowniki",

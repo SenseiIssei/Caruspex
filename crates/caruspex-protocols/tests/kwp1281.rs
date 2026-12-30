@@ -123,6 +123,9 @@ fn read_and_clear_the_fault_memory() {
     // Bit 7 in the status byte means intermittent.
     assert!(faults[1].sporadic);
     assert!(!faults[0].sporadic);
+    // The rest of it is the number behind the code, the same for both.
+    assert_eq!(faults[0].full_code(), "04379-036");
+    assert_eq!(faults[1].full_code(), "04380-036");
 
     protocol.clear_faults().expect("cleared");
     assert!(protocol.stream().clear_was_called);

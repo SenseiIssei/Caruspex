@@ -190,6 +190,7 @@ impl Worker {
     /// whether they come back.
     fn memory_cleared(&mut self) {
         self.watch.cleared();
+        self.unit_faults = None;
         self.emit("memory_cleared", json!({}));
     }
 

@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "La línea K de los VW, Audi, Seat y Skoda antiguos necesita un OBDLink o un cable KKL.",
+ "c-vagunits-2": "Otras unidades de control",
+ "c-vagunits-3": "El ABS, el airbag y las demás unidades de control tienen su propia memoria de averías. Busca primero en todas las unidades de control y vuelve a comprobar aquí.",
+ "c-vagunits-4": "Tampoco hay averías en las demás unidades de control",
+ "c-vagunits-5": "La búsqueda en todas las unidades de control no encontró ninguna avería guardada.",
+ "c-vagunits-6": "Averías en unidades de control concretas: %1",
+ "c-vagunits-7": "%1. El testigo del motor a menudo no muestra estas averías. Algunas son antiguas, por ejemplo de una batería débil. Tras borrarlas y dar una vuelta de prueba se ve cuáles vuelven.",
+ "c-vagunits-8": "¿Desde cuándo hay averías en las unidades de control? ¿Se han revisado alguna vez?"
+}

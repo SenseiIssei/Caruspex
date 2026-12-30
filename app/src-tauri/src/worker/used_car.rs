@@ -280,7 +280,8 @@ fn used_car_row(
         } else {
             -1
         },
-        stored_faults: count(FaultKind::Stored),
+        stored_faults: count(FaultKind::Stored)
+            + input.unit_faults.as_ref().map_or(0, Vec::len) as i32,
         pending_faults: count(FaultKind::Pending),
         permanent_faults: count(FaultKind::Permanent),
         health_score: input.health.as_ref().and_then(|h| h.score).unwrap_or(-1),
@@ -410,6 +411,17 @@ impl Worker {
             })
             .collect();
 
+        // Said by the search over all units, without what OBD has already.
+        input.unit_faults = self.unit_faults.as_ref().map(|units| {
+            let mut keys: Vec<_> = units.keys().collect();
+            keys.sort_unstable();
+            keys.iter()
+                .flat_map(|key| &units[key])
+                .filter(|f| !input.faults.iter().any(|known| known.code == f.code))
+                .cloned()
+                .collect()
+        });
+
         progress(
             self,
             l(
@@ -480,6 +492,13 @@ impl Worker {
                     });
                 }
             }
+        }
+
+        if let Some(km) = self.cluster_km {
+            input.other_mileage.push(MileageReading {
+                source: l("Kombiinstrument", "Instrument cluster").to_string(),
+                km,
+            });
         }
 
         // The traction battery, pack by pack until one gives its health: a
