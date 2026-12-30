@@ -227,7 +227,7 @@ def write_lines(path, tables):
             parts.append(f"{dump(name)}:{{\n" + ",\n".join(f"{dump(k)}:{dump(v)}" for k, v in rows.items()) + "\n}")
         else:
             parts.append(f"{dump(name)}:[\n" + ",\n".join(dump(r) for r in rows) + "\n]")
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write("{\n" + ",\n".join(parts) + "\n}\n")
 
 
@@ -262,7 +262,7 @@ def main():
                 {"brands": brands, "generations": gens, "wmi": wmi, "countries": countries, "measured": dims,
                  "shapeFields": fields, "shapes": rows})
     families = brand_dtcs()
-    with open(OUT / "dtc-brands.json", "w", encoding="utf-8") as f:
+    with open(OUT / "dtc-brands.json", "w", encoding="utf-8", newline="\n") as f:
         json.dump({"families": families}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"{len(brands)} brands, {len(gens)} generations, {len(wmi)} WMI entries, {len(countries)} country ranges, "
           f"{sum(len(x[4]) for x in families)} brand codes in {len(families)} families")

@@ -362,7 +362,7 @@ Caruspex 是我利用业余时间开发的个人爱好项目。有些事情我�
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows 需要 WebView2 运行时（Windows 10 和 11 已自带），macOS 不需要额外的东西。
+Windows 需要 Visual Studio 的 C++ 工具（[Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) 中的“使用 C++ 的桌面开发”工作负载）和 WebView2 运行时（Windows 10 和 11 已自带），macOS 需要 Xcode 命令行工具（`xcode-select --install`）。
 
 先安装一次界面依赖，然后构建命令行工具和应用：
 
@@ -430,7 +430,7 @@ CI（`.github/workflows/build.yml`）先在 Linux 上运行格式检查、生成
 cargo test --workspace
 ```
 
-大约 1,260 个测试在几分钟内跑完，全都不需要车。它们覆盖 ELM327 响应解析器、故障码
+大约 2,000 个测试在几分钟内跑完，全都不需要车。它们覆盖 ELM327 响应解析器、故障码
 解码、PID 转换、车辆档案和 VIN 解码器、针对演示车辆的 OBD-II 和 UDS 服务、
 针对模拟控制单元的完整 KWP1281 和 KWP2000 会话、针对假网关的 ENET（HSFZ）和 DoIP、
 针对假驱动的 SLCAN 和 J2534 路径、记录和回放，以及分析（健康检查、蓄电池测试、
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | 故障灯、就绪状态和故障码，当 VIN 能确定品牌时附带该品牌下的含义 |
 | `vin` | VIN、它所表达的信息（厂家、国家、年款、校验位）以及目录中匹配的车 |
 | `freeze` | 所有冻结帧，每个已存储的故障一个 |
+| `lifetime` | 车辆从新车开始累计的里程、燃油和发动机运行时间，欧盟的新车自 2021 年起必须提供这些数据。尚未确认：应答的格式只在一辆车上核对过 |
 | `health` | 健康检查：故障、就绪状态、模式 06 和一段实时序列（`--seconds N`，默认 15） |
 | `probe` | 适配器测试：ELM327 究竟是什么、它认得哪些指令、往返时间 |
 | `uds` | CAN 上的 UDS：每个控制单元的标识和故障存储器（`--ids A,B,...` 用于你自己的地址） |
 | `custom` | 内置数据包（`--pack NAME`）或 Torque CSV（`--csv FILE`）中的厂家和自定义数值，一次 |
+| `log` | 以 CSV 输出实时数值，逐行写入文件或标准输出（`--pids 0C,0D`、`--every MS`、`--seconds N`），运行一天后占用的内存和一分钟后一样少 |
+| `pids` | 车辆提供的实时数值（模式 01），以 CSV 输出，加 `--json` 则为 JSON。CSV 中没有 VIN |
 | `live`、`info`、`clear`、`ecus`、`ports`、`kklcheck` | 实时数值、VIN 和第一个冻结帧、清除、全部按控制单元、串口、KKL 线缆自检 |
 | `enet`、`interfaces` | 在网络上查找宝马和 Mini 车辆以及 DoIP 车辆；列出这台电脑的 CAN 接口（J2534 驱动、SocketCAN） |
+| `mcp` | MCP 服务器：Claude Desktop、Claude Code、VS Code 或 Cursor 等 AI 程序通过 Caruspex 读取车辆，见 [docs/mcp.md](docs/mcp.md) |
 | `version`、`help` | 程序版本，完整的命令和选项列表 |
 
-`--json` 会把 `read`、`vin`、`health`、`probe`、`freeze`、`uds` 和 `custom` 以 JSON 输出，便于脚本使用，`--record FILE`
+`--json` 会把 `read`、`clear`、`live`、`vin`、`health`、`probe`、`freeze`、`info`、`ecus`、`uds` 和 `custom` 以 JSON 输出，便于脚本使用，`--record FILE`
 会把与适配器的整个会话保存下来供 `--replay` 使用，`--fast-timing` 会把适配器切换到激进的自适应
 计时，`-v` 会记录每条适配器指令（与 `--json` 同时使用时输出到 stderr）。`caruspex_cli help` 会列出所有内容。
+`--no-can` 让 2003 或 2004 年的丰田 4Runner 不使用 CAN（即使只是尝试，也可能扰乱它的稳定控制系统）。
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -529,10 +534,12 @@ crates/caruspex-vehicles/   VIN 解码器和车辆目录（品牌、车型、世
 crates/caruspex-data/       故障码、PID、控制单元地址、故障码到部件的映射
 crates/caruspex-link/       通往适配器的途径（串口、TCP、蓝牙 LE）、ELM327 驱动、适配器测试
 crates/caruspex-protocols/  OBD-II、UDS、KWP2000 和 KWP1281（K-Line，逐字节）
-crates/caruspex-net/        宝马 ENET（HSFZ）、DoIP、SLCAN、SocketCAN、J2534 PassThru
+crates/caruspex-net/        宝马 ENET（HSFZ）、DoIP、SLCAN、GVRET、candleLight、SocketCAN、J2534 PassThru
 crates/caruspex-record/     记录和回放、自定义数值（Torque CSV、PID 数据包）、JSON 写入器
 crates/caruspex-analysis/   健康检查、行驶循环指南、行车电脑、性能计时器、蓄电池测试
 crates/caruspex-demo/       内置演示车辆：带模拟控制单元的 ELM327
+crates/caruspex-local/      本地通道，应用通过它把自己的连接借给 caruspex_cli mcp
+crates/caruspex-mcp/        面向 AI 程序的 MCP 服务器（caruspex_cli mcp）
 crates/caruspex-cli/        命令行工具及其黄金文件测试
 app/src/                    界面：React 19 和 TypeScript（页面、外壳、状态、报告、i18n）
 app/src-tauri/              Tauri 应用：窗口、命令、更新检查、命令行选项
@@ -581,10 +588,11 @@ OBD 模式 04 会清除故障存储器、冻结帧和准备就绪监测项。紧
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-来自真实车辆和电脑、并促成修复的反馈： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+来自真实车辆和电脑、并促成修复的反馈： [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

@@ -362,7 +362,7 @@ Python 3. Linux에서는 화면과 어댑터 연결에 필요한 시스템 패�
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows에는 WebView2 런타임이 필요하고(Windows 10과 11에 포함), macOS는 따로 필요한 것이 없습니다.
+Windows에는 Visual Studio의 C++ 도구([Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)의 "C++를 사용한 데스크톱 개발" 워크로드)와 WebView2 런타임(Windows 10과 11에 포함)이 필요하고, macOS에는 Xcode 명령줄 도구(`xcode-select --install`)가 필요합니다.
 
 화면의 의존성을 한 번 설치한 다음 명령줄 도구와 앱을 빌드합니다.
 
@@ -430,7 +430,7 @@ CI(`.github/workflows/build.yml`)는 먼저 Linux에서 포맷 검사, 생성된
 cargo test --workspace
 ```
 
-약 1,260개의 테스트가 몇 분 만에 실행되며, 모두 차 없이 돌아갑니다. ELM327 응답 파서, 고장 코드
+약 2,000개의 테스트가 몇 분 만에 실행되며, 모두 차 없이 돌아갑니다. ELM327 응답 파서, 고장 코드
 디코딩, PID 변환, 차량 프로필과 VIN 디코더, 데모 차량을 대상으로 한 OBD-II와 UDS 서비스,
 모의 제어 장치를 대상으로 한 KWP1281과 KWP2000 전체 세션, 가짜 게이트웨이를 대상으로 한 ENET(HSFZ)과 DoIP,
 가짜 드라이버를 대상으로 한 SLCAN과 J2534 경로, 녹화와 재생, 그리고 분석(상태 점검, 배터리 시험,
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | 경고등, 준비 상태, 고장 코드. VIN으로 브랜드를 알 수 있으면 그 브랜드에서의 의미도 함께 |
 | `vin` | VIN, 그것이 말해 주는 내용(제조사, 국가, 연식, 체크 디지트), 카탈로그에서 일치하는 차 |
 | `freeze` | 모든 프리즈 프레임, 저장된 고장마다 하나씩 |
+| `lifetime` | 새 차였을 때부터의 주행 거리, 연료, 엔진 작동 시간. EU의 새 차는 2021년부터 이 값을 제공해야 합니다. 미확인: 응답 형식은 차 한 대에서만 확인했습니다 |
 | `health` | 상태 점검: 고장, 준비 상태, 모드 06, 실시간 측정 계열(`--seconds N`, 기본값 15) |
 | `probe` | 어댑터 시험: ELM327의 정체, 아는 명령, 왕복 시간 |
 | `uds` | CAN 위의 UDS: 모든 제어 장치의 식별 정보와 고장 메모리(자신의 주소는 `--ids A,B,...`) |
 | `custom` | 내장 팩(`--pack NAME`) 또는 Torque CSV(`--csv FILE`)의 제조사 값과 사용자 지정 값, 한 번 |
+| `log` | 라이브 값을 CSV로 한 줄씩 파일이나 표준 출력에 기록(`--pids 0C,0D`, `--every MS`, `--seconds N`). 하루가 지나도 1분 뒤와 똑같이 적은 메모리만 씁니다 |
+| `pids` | 차가 제공하는 라이브 값(모드 01)을 CSV로, `--json`을 쓰면 JSON으로 출력. CSV에는 VIN이 없습니다 |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | 실시간 값, VIN과 첫 번째 프리즈 프레임, 지우기(모두 제어 장치별), 시리얼 포트, KKL 케이블 자가 시험 |
 | `enet`, `interfaces` | 네트워크에서 BMW와 Mini 차량 및 DoIP 차량을 찾고, 이 컴퓨터의 CAN 인터페이스(J2534 드라이버, SocketCAN)를 나열 |
+| `mcp` | MCP 서버: Claude Desktop, Claude Code, VS Code, Cursor 같은 AI 프로그램이 Caruspex를 통해 차를 읽습니다. [docs/mcp.md](docs/mcp.md) 참고 |
 | `version`, `help` | 프로그램 버전, 전체 명령과 옵션 목록 |
 
-`--json`은 `read`, `vin`, `health`, `probe`, `freeze`, `uds`, `custom`을 스크립트용 JSON으로 출력하고, `--record FILE`은
+`--json`은 `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds`, `custom`을 스크립트용 JSON으로 출력하고, `--record FILE`은
 어댑터와의 세션 전체를 `--replay`용으로 저장하며, `--fast-timing`은 어댑터를 공격적인 적응형
 타이밍으로 바꾸고, `-v`는 어댑터 명령을 모두 기록합니다(`--json`과 함께 쓰면 stderr로). `caruspex_cli help`에서 전부 볼 수 있습니다.
+`--no-can`은 2003년이나 2004년식 토요타 4Runner에서 CAN을 쓰지 않게 합니다(시도만 해도 차체 자세 제어가 흐트러질 수 있습니다).
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -529,10 +534,12 @@ crates/caruspex-vehicles/   VIN 디코더와 차량 카탈로그(브랜드, 모�
 crates/caruspex-data/       고장 코드, PID, 제어 장치 주소, 코드와 부품의 대응
 crates/caruspex-link/       어댑터로 가는 길(시리얼, TCP, 블루투스 LE), ELM327 드라이버, 어댑터 시험
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000, KWP1281(K-Line, 바이트 단위)
-crates/caruspex-net/        BMW ENET(HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET(HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     녹화와 재생, 사용자 지정 값(Torque CSV, PID 팩), JSON 작성기
 crates/caruspex-analysis/   상태 점검, 주행 사이클 안내, 트립 컴퓨터, 성능 타이머, 배터리 시험
 crates/caruspex-demo/       내장 데모 차량: 모의 제어 장치가 있는 ELM327
+crates/caruspex-local/      앱이 자신의 연결을 caruspex_cli mcp에 빌려주는 로컬 통로
+crates/caruspex-mcp/        AI 프로그램용 MCP 서버(caruspex_cli mcp)
 crates/caruspex-cli/        명령줄 도구와 골든 파일 테스트
 app/src/                    화면: React 19와 TypeScript(페이지, 셸, 상태, 보고서, i18n)
 app/src-tauri/              Tauri 앱: 창, 명령, 업데이트 확인, 명령줄 옵션
@@ -581,10 +588,11 @@ OBD 모드 04는 고장 메모리, 프리즈 프레임, 준비 상태 모니터�
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->
