@@ -19,6 +19,10 @@
 #   uses).
 # Left out, because the source does not say clearly which unit it is:
 # 42, 44 and 47 of the first Fiat 500e, which OBDb and OVMS name differently.
+# 7B0 (brakes) and 7D0 (parking brake) of the make set Fiat: the same requests
+# with the same formulas stand in the sets Toyota and Daihatsu, where they
+# belong; every one is marked unconfirmed at Fiat and no Fiat has answered.
+# Taken out on 2026-12-30.
 # Caruspex has not tried any of these on a car.
 # Added 2026-12-23: 18DA60F1 from github.com/dixtone/GiuliaAndStelvioDPFMonitor at 2214237a (MIT).
 # Added 2026-12-28: 18DA17F1, the second engine control unit of the Alfa Romeo Giulia Quadrifoglio.
@@ -45,7 +49,5 @@ FIAT,hybrid,6A6,686,11,Antriebsmotor,Drive motor,OBDb make set Fiat; no model; m
 FIAT,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),OBDb make set Fiat; no model; the address PSA uses,
 FIAT,other,74D,64D,11,Wählhebel,Gear selector,OBDb make set Fiat; no model,
 FIAT,body,752,652,11,Bordnetzsteuergerät (BCM),Body control (BCM),OBDb make set Fiat; no model; the address PSA uses,
-FIAT,brakes,7B0,7B8,11,Bremsen und ABS,Brakes and ABS,OBDb make set Fiat; no model; wheel speeds and deceleration,
-FIAT,brakes,7D0,7D8,11,Feststellbremse,Parking brake,OBDb make set Fiat; no model,
 FIAT,instruments,18DA60F1,18DAF160,29,Kombiinstrument,Instrument cluster,Giulia and Stelvio; GiuliaAndStelvioDPFMonitor,
 FIAT,engine,18DA17F1,18DAF117,29,Motorsteuerung 2 (Zylinderbank 2),Engine control 2 (cylinder bank 2),Giulia Quadrifoglio; ObdGraphsGiulia; OBDb 2018,no

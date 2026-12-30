@@ -369,7 +369,7 @@ MINI, Skoda, Volvo, Toyota, Lexus, Tesla, Suzuki and Subaru.
 
 ## Control unit addresses
 
-`data/ecus` holds 647 addresses in 35 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 in 25 on 2026-12-22, 625 in 35 before 2026-12-28). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 186 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
+`data/ecus` holds 645 addresses in 35 families (74 in 10 before 2026-12-10, 303 and then 396 in 21 on 2026-12-11, 496 in 25 on 2026-12-22, 625 in 35 before 2026-12-28). An address is only taken when the source says which unit it is: by its name in opendbc, OVMS, evDash, open-ariya, etnga-obd or id3esp32obd2, or by signals in OBDb that belong to one unit only. 184 rows rest on OBDb alone. Nothing here was tried on a real car by Caruspex. The sources with commit and date are in the head of every file, the source of each row in its `note` column, with the models and years it was seen on.
 
 A scan asks only the list of the car's own brand. The times are calculated for a car where no unit answers, the slowest case: 0.4 s of waiting per unit plus about 20 ms per adapter command through an ELM327; through raw CAN 16 units are asked at once. Each unit that answers adds its own reading time. Families marked "new" used the sweep over 239 addresses before, about 148 s through an ELM327 and 6 s through raw CAN.
 
