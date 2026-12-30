@@ -49,6 +49,10 @@ enum Op {
     Max,
     Abs,
     Int,
+    Exp,
+    Ln,
+    Sqrt,
+    Sin,
     Bit,
     BitAnd,
     BitOr,
@@ -292,6 +296,10 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::fixed("MAX", Op::Max, 2),
     FunctionSpec::fixed("ABS", Op::Abs, 1),
     FunctionSpec::fixed("INT", Op::Int, 1),
+    FunctionSpec::fixed("EXP", Op::Exp, 1),
+    FunctionSpec::fixed("LN", Op::Ln, 1),
+    FunctionSpec::fixed("SQRT", Op::Sqrt, 1),
+    FunctionSpec::fixed("SIN", Op::Sin, 1),
     FunctionSpec::fixed("BIT", Op::Bit, 2),
     FunctionSpec::fixed("AVG", Op::Avg, 2),
     FunctionSpec::fixed("RAVG", Op::Ravg, 1),
@@ -582,6 +590,14 @@ struct LookupTable {
     entries: Vec<LookupEntry>,
 }
 
+/// How a curve maps an input between consecutive points.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum CurveKind {
+    #[default]
+    Linear,
+    Step,
+}
+
 #[derive(Debug)]
 struct Node {
     op: Op,
@@ -599,6 +615,7 @@ struct Node {
     interp: Vec<(usize, usize)>,
     /// Interp: constant inline points validated and sorted once at parse time.
     interp_const: Option<Vec<[f64; 2]>>,
+    curve_kind: CurveKind,
     /// Named, PidRef: the name or the ModeAndPID, as written. Text: the text.
     text: String,
 }
@@ -614,6 +631,7 @@ impl Node {
             lookup: None,
             interp: Vec::new(),
             interp_const: None,
+            curve_kind: CurveKind::Linear,
             text: String::new(),
         }
     }
@@ -1158,15 +1176,32 @@ impl<'a> Parser<'a> {
         self.pos += 1;
         let mut call = Node::new(Op::Interp);
         call.args = vec![input];
+        let mut inline = true;
         if self.peek() == b'\'' {
-            // A table stored for the car, by its name.
             let quoted = self.quoted()?;
-            call.text = self.nodes[quoted].text.trim().to_string();
-            if call.text.is_empty() {
-                self.pos = start;
-                return self.fail(l("Unbekannter Name", "Unknown name"));
+            let word = self.nodes[quoted].text.trim().to_string();
+            if self.peek() == b':' {
+                // A curve type marker before inline points, e.g. INTERP(a:'step':0=1:1=2).
+                call.curve_kind = match word.to_ascii_lowercase().as_str() {
+                    "linear" => CurveKind::Linear,
+                    "step" => CurveKind::Step,
+                    _ => {
+                        self.pos = start;
+                        return self.fail(l("Unbekannter Kurventyp", "Unknown curve type"));
+                    }
+                };
+                self.pos += 1;
+            } else {
+                // A table stored by name, e.g. INTERP(a:'step').
+                if word.is_empty() {
+                    self.pos = start;
+                    return self.fail(l("Unbekannter Name", "Unknown name"));
+                }
+                call.text = word;
+                inline = false;
             }
-        } else {
+        }
+        if inline {
             loop {
                 let x = self.expression(depth + 1)?;
                 if self.peek() != b'=' {
@@ -1546,7 +1581,10 @@ struct Evaluator<'a> {
 /// A named table checked and sorted once when stored.
 #[derive(Clone, Debug, PartialEq)]
 enum PreparedTable {
-    Sorted(Vec<[f64; 2]>),
+    Sorted {
+        points: Vec<[f64; 2]>,
+        kind: CurveKind,
+    },
     Invalid(&'static str, &'static str),
 }
 
@@ -1576,7 +1614,11 @@ impl LookupTables {
     }
 
     pub fn insert(&mut self, name: String, points: Vec<[f64; 2]>) {
-        Arc::make_mut(&mut self.tables).insert(name, prepare_table(points));
+        self.insert_with_kind(name, points, CurveKind::Linear);
+    }
+
+    pub fn insert_with_kind(&mut self, name: String, points: Vec<[f64; 2]>, kind: CurveKind) {
+        Arc::make_mut(&mut self.tables).insert(name, prepare_table_with_kind(points, kind));
     }
 
     pub fn is_empty(&self) -> bool {
@@ -1590,7 +1632,15 @@ impl LookupTables {
         let tables = self
             .tables
             .keys()
-            .map(|name| (name.clone(), PreparedTable::Sorted(Vec::new())))
+            .map(|name| {
+                (
+                    name.clone(),
+                    PreparedTable::Sorted {
+                        points: Vec::new(),
+                        kind: CurveKind::Linear,
+                    },
+                )
+            })
             .collect();
         Self {
             tables: Arc::new(tables),
@@ -1600,8 +1650,14 @@ impl LookupTables {
     /// The validated, x-sorted points of a named table, or `None` when
     /// absent or invalid.
     pub fn points(&self, name: &str) -> Option<&[[f64; 2]]> {
+        self.curve(name).map(|(points, _)| points)
+    }
+
+    /// The validated, x-sorted points and curve kind of a named table, or
+    /// None when absent or invalid.
+    pub fn curve(&self, name: &str) -> Option<(&[[f64; 2]], CurveKind)> {
         match self.tables.get(name) {
-            Some(PreparedTable::Sorted(points)) => Some(points),
+            Some(PreparedTable::Sorted { points, kind }) => Some((points, *kind)),
             _ => None,
         }
     }
@@ -1983,6 +2039,38 @@ impl Evaluator<'_> {
             Op::Int16 | Op::Int24 | Op::Int32 => return self.join_bytes(node),
             Op::Abs => return Ok(self.number(node.args[0])?.abs()),
             Op::Int => return Ok(self.number(node.args[0])?.trunc()),
+            Op::Exp => {
+                let r = self.number(node.args[0])?.exp();
+                return if r.is_finite() {
+                    Ok(r)
+                } else {
+                    Err(not_finite())
+                };
+            }
+            Op::Ln => {
+                let v = self.number(node.args[0])?;
+                return if v > 0.0 && v.is_finite() {
+                    Ok(v.ln())
+                } else {
+                    Err(not_finite())
+                };
+            }
+            Op::Sqrt => {
+                let v = self.number(node.args[0])?;
+                return if v >= 0.0 && v.is_finite() {
+                    Ok(v.sqrt())
+                } else {
+                    Err(not_finite())
+                };
+            }
+            Op::Sin => {
+                let v = self.number(node.args[0])?;
+                return if v.is_finite() {
+                    Ok(v.sin())
+                } else {
+                    Err(not_finite())
+                };
+            }
             op if op.is_stateful() => return self.eval_stateful(index, node),
             _ => {}
         }
@@ -2468,20 +2556,28 @@ impl Evaluator<'_> {
                     l(de, en),
                     node.text
                 ))),
-                Some(PreparedTable::Sorted(points)) => {
-                    Ok(EquationValue::Number(interpolate_sorted(x, points)))
+                Some(PreparedTable::Sorted { points, kind }) => {
+                    Ok(EquationValue::Number(evaluate_curve(x, points, *kind)))
                 }
             };
         }
         if let Some(points) = &node.interp_const {
-            return Ok(EquationValue::Number(interpolate_sorted(x, points)));
+            return Ok(EquationValue::Number(evaluate_curve(
+                x,
+                points,
+                node.curve_kind,
+            )));
         }
         let mut points = Vec::with_capacity(node.interp.len());
         for &(px, py) in &node.interp {
             points.push([self.number(px)?, self.number(py)?]);
         }
         match prepare_points(points) {
-            Ok(sorted) => Ok(EquationValue::Number(interpolate_sorted(x, &sorted))),
+            Ok(sorted) => Ok(EquationValue::Number(evaluate_curve(
+                x,
+                &sorted,
+                node.curve_kind,
+            ))),
             Err((de, en)) => Err(EquationFault::Invalid(l(de, en).to_string())),
         }
     }
@@ -2576,8 +2672,15 @@ fn prepare_points(
 }
 
 fn prepare_table(points: Vec<[f64; 2]>) -> PreparedTable {
+    prepare_table_with_kind(points, CurveKind::Linear)
+}
+
+fn prepare_table_with_kind(points: Vec<[f64; 2]>, kind: CurveKind) -> PreparedTable {
     match prepare_points(points) {
-        Ok(sorted) => PreparedTable::Sorted(sorted),
+        Ok(sorted) => PreparedTable::Sorted {
+            points: sorted,
+            kind,
+        },
         Err((de, en)) => PreparedTable::Invalid(de, en),
     }
 }
@@ -2585,7 +2688,7 @@ fn prepare_table(points: Vec<[f64; 2]>) -> PreparedTable {
 /// The value of a pre-validated, x-sorted table at `x`: linear between the
 /// two points around `x`, the `y` of the nearest end outside them. No points
 /// pass `x` through.
-fn interpolate_sorted(x: f64, sorted: &[[f64; 2]]) -> f64 {
+fn evaluate_curve(x: f64, sorted: &[[f64; 2]], kind: CurveKind) -> f64 {
     if sorted.is_empty() {
         return x;
     }
@@ -2597,13 +2700,22 @@ fn interpolate_sorted(x: f64, sorted: &[[f64; 2]]) -> f64 {
     if x >= last[0] {
         return last[1];
     }
-    let upper = sorted.partition_point(|p| p[0] < x);
-    let [x0, y0] = sorted[upper - 1];
-    let [x1, y1] = sorted[upper];
-    if x == x0 {
-        return y0;
+    match kind {
+        CurveKind::Linear => {
+            let i = sorted.partition_point(|p| p[0] <= x);
+            let a = sorted[i - 1];
+            let b = sorted[i];
+            a[1] + (x - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+        }
+        CurveKind::Step => {
+            for w in sorted.windows(2) {
+                if x >= w[0][0] && x <= w[1][0] {
+                    return w[0][1];
+                }
+            }
+            last[1]
+        }
     }
-    y0 + (x - x0) * (y1 - y0) / (x1 - x0)
 }
 
 fn only_number(value: Evaluated) -> Result<f64, String> {
@@ -2986,5 +3098,104 @@ impl CarSetting {
             Some(CarValue::Text(t)) if t.is_empty() => None,
             other => other,
         }
+    }
+}
+
+#[cfg(test)]
+mod math_and_curve_tests {
+    use super::*;
+
+    fn eval_num(expr: &str) -> Result<f64, EquationFault> {
+        let eq = TorqueEquation::new(expr);
+        eq.value(&[], &NoValues, None, 0, 0.0)
+            .map(|v| v.number().expect("number"))
+    }
+
+    #[test]
+    fn exp_ln_sqrt_sin_evaluate_and_check_domains() {
+        assert!((eval_num("EXP(0)").unwrap() - 1.0).abs() < 1e-12);
+        assert!((eval_num("EXP(1)").unwrap() - std::f64::consts::E).abs() < 1e-12);
+        assert!(matches!(
+            eval_num("EXP(1000)"),
+            Err(EquationFault::Invalid(_))
+        ));
+
+        assert!((eval_num("LN(1)").unwrap() - 0.0).abs() < 1e-12);
+        assert!((eval_num("LN(EXP(2.5))").unwrap() - 2.5).abs() < 1e-12);
+        assert!(matches!(eval_num("LN(0)"), Err(EquationFault::Invalid(_))));
+        assert!(matches!(eval_num("LN(-1)"), Err(EquationFault::Invalid(_))));
+
+        assert!((eval_num("SQRT(0)").unwrap() - 0.0).abs() < 1e-12);
+        assert!((eval_num("SQRT(9)").unwrap() - 3.0).abs() < 1e-12);
+        assert!(matches!(
+            eval_num("SQRT(-0.1)"),
+            Err(EquationFault::Invalid(_))
+        ));
+
+        assert!((eval_num("SIN(0)").unwrap() - 0.0).abs() < 1e-12);
+        assert!((eval_num("SIN(1.5707963267948966)").unwrap() - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn interp_inline_step_and_linear_markers() {
+        let step_eq = TorqueEquation::new("INTERP(A:'step':0=10:10=20:20=30)");
+        let at = |byte: u8| {
+            step_eq
+                .value(&[byte], &NoValues, None, 0, 0.0)
+                .unwrap()
+                .number()
+                .unwrap()
+        };
+        assert_eq!(at(0), 10.0);
+        assert_eq!(at(5), 10.0);
+        // Interior point returns previous point's y, matching pack curve step semantics.
+        assert_eq!(at(10), 10.0);
+        assert_eq!(at(11), 20.0);
+        assert_eq!(at(20), 30.0);
+        assert_eq!(at(30), 30.0);
+
+        let lin_eq = TorqueEquation::new("INTERP(A:'linear':0=10:10=20)");
+        assert_eq!(
+            lin_eq
+                .value(&[5], &NoValues, None, 0, 0.0)
+                .unwrap()
+                .number(),
+            Some(15.0)
+        );
+
+        assert!(
+            !TorqueEquation::new("INTERP(A:'cubic':0=0:1=1)")
+                .error()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn named_table_can_be_named_step_and_carries_curve_kind() {
+        let mut tables = LookupTables::new();
+        tables.insert_with_kind(
+            "step".to_string(),
+            vec![[0.0, 1.0], [10.0, 2.0], [20.0, 3.0]],
+            CurveKind::Step,
+        );
+        let eq = TorqueEquation::new("INTERP(A:'step')");
+        assert_eq!(
+            eq.value_with_tables(&[5], &NoValues, None, 0, 0.0, &tables)
+                .unwrap()
+                .number(),
+            Some(1.0)
+        );
+        assert_eq!(
+            eq.value_with_tables(&[15], &NoValues, None, 0, 0.0, &tables)
+                .unwrap()
+                .number(),
+            Some(2.0)
+        );
+        assert_eq!(
+            eq.value_with_tables(&[25], &NoValues, None, 0, 0.0, &tables)
+                .unwrap()
+                .number(),
+            Some(3.0)
+        );
     }
 }
