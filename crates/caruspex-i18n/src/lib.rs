@@ -338,43 +338,8 @@ pub fn translate_core(language: Language, en: &'static str) -> &'static str {
 pub fn translate_core_owned(language: Language, en: &str) -> String {
     match language {
         Language::German | Language::English => en.to_string(),
-        other => match lookup(other, en) {
-            Some(text) => text.to_string(),
-            None => numbered(other, en).unwrap_or_else(|| en.to_string()),
-        },
+        other => lookup(other, en).unwrap_or(en).to_string(),
     }
-}
-
-/// "O2 sensor bank 2 sensor 1, voltage" by the text of the catalog for
-/// "O2 sensor bank %1 sensor %2, voltage", so that names which only differ in
-/// their numbers need one translation.
-fn numbered(language: Language, en: &str) -> Option<String> {
-    let mut template = String::with_capacity(en.len());
-    let mut numbers = Vec::new();
-    for (i, word) in en.split(' ').enumerate() {
-        if i > 0 {
-            template.push(' ');
-        }
-        let digits = word.trim_end_matches(',');
-        if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-            template.push_str(word);
-            continue;
-        }
-        numbers.push(digits);
-        template.push_str(&format!("%{}{}", numbers.len(), &word[digits.len()..]));
-    }
-    // One digit after each percent sign.
-    if numbers.is_empty() || numbers.len() > 9 {
-        return None;
-    }
-    let mut parts = lookup(language, &template)?.split('%');
-    let mut out = parts.next()?.to_string();
-    for part in parts {
-        let place = part.chars().next()?.to_digit(10)? as usize;
-        out.push_str(numbers.get(place.checked_sub(1)?)?);
-        out.push_str(&part[1..]);
-    }
-    Some(out)
 }
 
 /// Picks the text for the active language.
@@ -435,22 +400,6 @@ mod tests {
         assert!(language_info(Language::Hebrew).right_to_left);
         assert_eq!(language_from_code("he-IL"), Language::Hebrew);
         assert_eq!(language_from_code("iw"), Language::Hebrew);
-    }
-
-    #[test]
-    fn names_that_differ_in_their_numbers_share_one_text() {
-        let ru = |en: &str| translate_core_owned(Language::Russian, en);
-        assert_eq!(
-            ru("O2 sensor bank 2 sensor 3, voltage"),
-            "Датчик O2, ряд 2, датчик 3, напряжение"
-        );
-        assert_eq!(
-            ru("Emission control device (AECD) 12, timer 1"),
-            "Устройство снижения выбросов (AECD) 12, таймер 1"
-        );
-        // No text for the pattern: the English one stays.
-        assert_eq!(ru("Something 7 else"), "Something 7 else");
-        assert_eq!(ru("Something else"), "Something else");
     }
 
     #[test]

@@ -24,11 +24,4 @@ describe("values of the browser demo", () => {
       expect(listed).toEqual(Object.fromEntries(Object.values(packs).map((p) => [p.id, p.name[code]])));
     }
   });
-
-  it("translates names that only differ in their numbers", async () => {
-    await setCoreLanguage("ru");
-    expect(L("Lambdasonde Bank 2 Sonde 3, Spannung", "O2 sensor bank 2 sensor 3, voltage")).toBe("Датчик O2, ряд 2, датчик 3, напряжение");
-    expect(L("", "Something 7 else")).toBe("Something 7 else");
-    expect(pidTable().filter((p) => !/[Ѐ-ӿ]/.test(p.name))).toEqual([]);
-  });
 });
