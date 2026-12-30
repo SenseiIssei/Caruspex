@@ -32,7 +32,7 @@
 }
 .garage-car .garage-car-picture { width: 132px; height: 58px; min-width: 0; min-height: 0; flex: none; pointer-events: none; }
 .garage-car-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.garage-car-name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.garage-car-name { font-weight: 700; overflow-wrap: anywhere; }
 .garage-car-vin { font-size: var(--text-small); overflow-wrap: anywhere; }
 .garage-car-state { font-weight: 500; font-size: var(--text-note); }
 .garage-car .pill { align-self: flex-start; font-size: var(--text-tiny); }
@@ -92,7 +92,6 @@
 }
 
 @media (max-width: 640px) {
-  .garage-car-name { white-space: normal; }
   /* The buttons go below the row, what is left to drive below its text. */
   .garage-line { flex-wrap: wrap; justify-content: flex-end; }
   .garage-line > .grow { flex-basis: 100%; }
