@@ -461,7 +461,8 @@ impl Impl {
             }
         }
         // STMA [n] and STM [n]: the bus stays silent, so the count is never
-        // reached and monitoring runs until a character stops it.
+        // reached and monitoring runs until a character stops it. Only on pins
+        // 3 and 11 the car may speak, see DemoOptions::second_pair_kbit.
         for monitor in ["STMA", "STM"] {
             if let Some(count) = c.strip_prefix(monitor)
                 && count.chars().all(|ch| ch.is_ascii_digit())
@@ -469,6 +470,11 @@ impl Impl {
                 let n: u32 = count.parse().unwrap_or(1);
                 if !count.is_empty() && !(1..=32767).contains(&n) {
                     return unknown();
+                }
+                let speaks = self.options.second_pair_kbit.is_some();
+                if speaks && self.bus == Bus::Medium && self.second_pair_rate_fits() {
+                    let message = "40 00 00 00 48 00 00 00 <DATA ERROR";
+                    return Response::new(&[message].repeat(n.min(8) as usize), 20.0);
                 }
                 let mut r = Response::empty();
                 r.prompt = false;
@@ -505,6 +511,7 @@ impl Impl {
         self.active = false;
         self.bus = bus;
         self.stp = p;
+        self.stn_rate = 0; // the preset brings its own
         Response::new(&["OK"], 2.0)
     }
 

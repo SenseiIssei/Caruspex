@@ -221,12 +221,6 @@ pub(crate) fn expected_functions(family: &str, year: i32, port: &str) -> Vec<Exp
         return Vec::new();
     };
     let units = expected_units(family, year);
-    // A car without CAN: the OBDLink is not used for its units.
-    let k_line_only = units.iter().any(|u| u.way == Way::Kwp1281);
-    let port = match port {
-        Port::ObdLink if k_line_only => Port::ObdLinkNoCan,
-        port => port,
-    };
     let tested = tested();
     units
         .into_iter()
@@ -310,7 +304,13 @@ mod tests {
         for unit in &units[1..] {
             assert!(!unit.name.is_empty());
             for row in unit.functions.iter().filter(|f| f.state != "not-yet") {
-                assert_eq!((row.state, row.why), ("other-adapter", "obdlink-no-can"));
+                let reads = matches!(row.function, "identify" | "faults" | "measure");
+                let expected = if reads {
+                    ("now", "")
+                } else {
+                    ("other-adapter", "obdlink-reads")
+                };
+                assert_eq!((row.state, row.why), expected, "{}", row.function);
             }
         }
         assert!(expected_functions("VAG", 2001, "nonsense").is_empty());

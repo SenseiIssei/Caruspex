@@ -12,11 +12,11 @@ import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from ".
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { throttleValues } from "../lib/throttleValues";
-import { throttleOnPhone, useBasicSettings } from "../state/kLine";
+import { throttleOnPhone, useAdapterForOlder, useBasicSettings } from "../state/kLine";
 import { useLiveValues } from "../state/liveView";
 import { noteCable } from "../state/problem";
 import { useSession } from "../state/session";
-import { KklMessage, KklState, PortChoice, noWay, useMessageBox, usePorts } from "./WorkshopShared";
+import { KklMessage, KklState, PortChoice, noWay, readsOnly, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ThrottlePage");
 const tu = translator("caruspex::Usability");
@@ -36,7 +36,9 @@ export default function ThrottlePage() {
   const ports = usePorts(tr, (device, description) => (description ? `${device}  ${description}` : device));
   const [messageBox, showMessage] = useMessageBox();
   // Without a way to the engine unit only watching and the last card are left.
-  const kLine = useBasicSettings();
+  const adapter = useAdapterForOlder();
+  const kLine = useBasicSettings() || adapter;
+  const onlyReads = readsOnly(ports.port);
 
   const [kklConnected, setKklConnected] = useState(false);
   const [identification, setIdentification] = useState("");
@@ -174,7 +176,7 @@ export default function ThrottlePage() {
 
           <Card title={tr("KKL-Kabel verbinden")} icon="cable">
             <div className="ws-bar">
-              <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
+              <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} disabled={kklConnected} />
               <Button icon="refresh" onClick={() => void ports.refresh()}>
                 {tr("Suchen")}
               </Button>
@@ -209,7 +211,7 @@ export default function ThrottlePage() {
               <Button
                 variant={running === "basic" ? "danger" : "primary"}
                 icon={running === "basic" ? "stop" : "play"}
-                disabled={!kklConnected || isKwp2000 || running === "watch"}
+                disabled={!kklConnected || isKwp2000 || onlyReads !== "" || running === "watch"}
                 onClick={() => void runOrStop()}
               >
                 {running === "basic" ? tr("Grundeinstellung beenden") : tr("Grundeinstellung starten")}
@@ -228,6 +230,8 @@ export default function ThrottlePage() {
               </Button>
             </div>
             <div className="hint wrap">{tr("Ansehen liest nur und verändert nichts am Auto. Beim 1.8T mit ME7 zeigen zum Beispiel 115 und 118 den Ladedruck.")}</div>
+
+            {onlyReads ? <div className="hint wrap">{onlyReads}</div> : null}
 
             {/* KWP2000 has no command of its own for basic settings, and which
                 session it needs is not known from a free source. The driver

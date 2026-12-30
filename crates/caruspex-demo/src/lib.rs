@@ -204,6 +204,11 @@ pub struct DemoOptions {
     /// Overrides the pack seed. `None`: the pack setting or its default.
     pub seed: Option<DemoSeed>,
 
+    /// The bit rate of the car on pins 3 and 11 in kbit/s, where an OBDLink
+    /// also hears messages of the car then. `None`: 125, and nobody speaks
+    /// there unasked.
+    pub second_pair_kbit: Option<u32>,
+
     /// Keeps the pack run between connections, so a connection after a pack
     /// disconnect continues the run. `None`: every connection starts at 0.
     pub session: Option<PackSession>,
@@ -225,6 +230,7 @@ impl Default for DemoOptions {
             pack: None,
             variants: Vec::new(),
             seed: None,
+            second_pair_kbit: None,
             session: None,
         }
     }

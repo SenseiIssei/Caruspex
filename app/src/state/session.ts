@@ -79,6 +79,8 @@ export interface SessionState {
   protocol: string;
   // Connected through a raw CAN interface: TP 2.0 for older VAG cars works.
   rawCan: boolean;
+  // The adapter reaches the units of older VW, Audi, Seat and Skoda.
+  olderVag: boolean;
   // Connected to a truck over SAE J1939.
   j1939: boolean;
   // J1939: the control units with their lamps, and their identification.
@@ -164,6 +166,7 @@ const initial: SessionState = {
   transport: "",
   protocol: "",
   rawCan: false,
+  olderVag: false,
   j1939: false,
   j1939Units: [],
   j1939Ids: [],
@@ -402,6 +405,7 @@ function resetVehicle(): Partial<SessionState> {
     transport: "",
     protocol: "",
     rawCan: false,
+    olderVag: false,
     j1939: false,
     j1939Units: [],
     j1939Ids: [],
@@ -606,7 +610,7 @@ export function startSession(): void {
   on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));
 
-  on("connected", ({ adapter, transport, protocol, rawCan, port, stnBuses, route, j1939, again }) => {
+  on("connected", ({ adapter, transport, protocol, rawCan, olderVag, port, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
     if (!again) carBefore = null;
     session.set({
@@ -618,6 +622,7 @@ export function startSession(): void {
       transport,
       protocol,
       rawCan: rawCan === true,
+      olderVag: olderVag === true,
       j1939: j1939 === true,
       port: port ?? "elm327",
       stnBuses: stnBuses ?? [],
@@ -778,10 +783,14 @@ export function startSession(): void {
       lineUnits: [...s.lineUnits.filter((u) => !(u.port === unit.port && u.address === unit.address)), unit],
     }));
   const forgetLine = (bmw: boolean) => session.set((s) => ({ lineUnits: s.lineUnits.filter((u) => (u.way === "bmw") !== bmw) }));
-  on("scan_started", () => forgetLine(false));
+  let overAdapter = false;
+  on("scan_started", ({ adapter }) => {
+    overAdapter = adapter === true;
+    forgetLine(false);
+  });
   on("scan_ecu_result", ({ row }) => {
     if (!row.present || !row.way) return;
-    const port = row.way === "tp20" ? "can" : kklOnlyReads ? "kkl-phone" : "kkl";
+    const port = overAdapter ? session.get().port : row.way === "tp20" ? "can" : kklOnlyReads ? "kkl-phone" : "kkl";
     lineUnit({ way: row.way, address: row.address, engine: row.address === 1, name: row.name, port });
   });
   on("bmw_scan_started", () => forgetLine(true));

@@ -6,9 +6,9 @@ import { call } from "../api";
 import { Modal } from "../components/Modal";
 import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
-import { noKLineCable, noKklCable } from "../lib/platform";
+import { kklOnlyReads, noKLineCable, noKklCable } from "../lib/platform";
 import { ReportButton } from "../shell/ProblemHost";
-import { noWayOnPhone } from "../state/kLine";
+import { ADAPTER_DEVICE, adapterOnlyReadsNote, noWayOnPhone, onlyReadsNote, useAdapterForOlder } from "../state/kLine";
 import { lastCable, noteChips } from "../state/problem";
 import { useSession } from "../state/session";
 import "./Workshop.css";
@@ -21,13 +21,21 @@ const ways = translator("caruspex::KklWays");
 export const TP20_DEVICE = "tp20";
 export const J2534_DEVICE_PREFIX = "j2534:";
 
+// Why nothing is cleared, tested or set over this port; "" where it is.
+export function readsOnly(port: string): string {
+  if (port === ADAPTER_DEVICE) return adapterOnlyReadsNote();
+  return kklOnlyReads && port !== TP20_DEVICE ? onlyReadsNote() : "";
+}
+
 // Why the list is empty and what helps.
 export const noWay = () =>
-  noKLineCable
-    ? noWayOnPhone()
-    : ways(
-        "Erst ein KKL-Kabel anstecken und auf Suchen drücken. VW, Audi, Seat und Skoda von etwa 2004 bis 2012 gehen auch ohne: über eine CAN-Schnittstelle (J2534, SLCAN, SocketCAN) mit dem Auto verbinden, dann steht TP 2.0 in der Liste.",
-      );
+  `${
+    noKLineCable
+      ? noWayOnPhone()
+      : ways(
+          "Erst ein KKL-Kabel anstecken und auf Suchen drücken. VW, Audi, Seat und Skoda von etwa 2004 bis 2012 gehen auch ohne: über eine CAN-Schnittstelle (J2534, SLCAN, SocketCAN) mit dem Auto verbinden, dann steht TP 2.0 in der Liste.",
+        )
+  } ${ways("Mit einem OBDLink geht es ohne weiteres Kabel: erst mit dem Auto verbinden, dann steht der Adapter in der Liste.")}`;
 
 // The serial ports, then the K-line of every usable J2534 device.
 async function cablePorts(label: (device: string, description: string) => string): Promise<Option<string>[]> {
@@ -50,7 +58,14 @@ async function cablePorts(label: (device: string, description: string) => string
   return list;
 }
 
+// Whether the connected car can be one with such units: a brand nobody knows
+// yet may be.
+async function mayBeVag(brand: string): Promise<boolean> {
+  return !brand || (await call("brand_family", { brand }).catch(() => "")) === "VAG";
+}
+
 // The serial ports as choices, with the ways that need no KKL cable in front:
+// the adapter that is connected if it reaches these units,
 // TP 2.0 while the car is connected through a raw CAN interface (VW, Audi,
 // Seat, Skoda of about 2004 to 2012), then the K-line of every usable J2534
 // device. With nothing at all the list holds one entry with an empty device,
@@ -58,19 +73,22 @@ async function cablePorts(label: (device: string, description: string) => string
 // label: how a port is shown; the Qt pages differ a little in this.
 export function usePorts(tr: Translator, label: (device: string, description: string) => string) {
   const rawCan = useSession((s) => s.connected && s.rawCan);
+  const adapter = useAdapterForOlder();
+  const brand = useSession((s) => (s.connected ? (s.identity?.codeBrand ?? "") : ""));
   const [options, setOptions] = useState<Option<string>[]>([{ value: "", label: tr("kein Anschluss gefunden") }]);
   const [port, setPort] = useState("");
   const refresh = useCallback(async () => {
     let list: Option<string>[] = [];
     if (!noKklCable) list = await cablePorts(label);
     if (rawCan) list.unshift({ value: TP20_DEVICE, label: ways("TP 2.0 über die CAN-Schnittstelle (VAG etwa 2004 bis 2012)") });
+    if (adapter && (await mayBeVag(brand))) list.unshift({ value: ADAPTER_DEVICE, label: ways("Verbundener Adapter (liest nur)") });
     if (list.length === 0) list = [{ value: "", label: tr("kein Anschluss gefunden") }];
     setOptions(list);
-    // A rebuilt QComboBox starts at its first entry.
-    setPort(list[0]!.value);
+    // What was picked stays while it is still there, else the first entry.
+    setPort((picked) => (picked && list.some((o) => o.value === picked) ? picked : list[0]!.value));
     // The label function and the translator are fixed per page; the list is
     // built again when the connection changes.
-  }, [rawCan]);
+  }, [rawCan, adapter, brand]);
   useEffect(() => {
     void refresh();
   }, [refresh]);

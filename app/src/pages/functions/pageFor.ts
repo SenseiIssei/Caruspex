@@ -21,6 +21,6 @@ export function pageFor({ way, engine }: FunctionUnit, { function: name, state }
     case "kwp2000":
       if (name === "basic" || name === "measure") return "throttle";
       if (name === "output") return "kkl";
-      return state === "now" && port === "obdlink" ? "ecus" : "scan";
+      return state === "now" && port.startsWith("obdlink") ? "ecus" : "scan";
   }
 }

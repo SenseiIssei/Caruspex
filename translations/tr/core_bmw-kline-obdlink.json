@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "BMW K-line için K-line'a alınmış bir K+DCAN kablosu, bir KKL kablosu veya COM portunda bir OBDLink gerekir.",
+ "c-bmw-kline-obdlink-2": "Eski BMW'lerin K-line hattı yalnızca bir OBDLink ya da K+DCAN veya KKL kablosu ile çalışır.",
+ "c-bmw-kline-obdlink-3": "OBDLink hâlâ araca bağlı. Lütfen önce bağlantıyı kesin.",
+ "c-bmw-kline-obdlink-4": "Arıza listesi daha eski olan 18 servisi (KWP2000) ile okundu. Henüz bir araçta denenmedi."
+}

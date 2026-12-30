@@ -8,6 +8,7 @@ pub mod defects;
 pub mod engines;
 mod frames;
 pub mod moto;
+mod names;
 mod rebadged;
 pub mod recalls;
 pub mod shapes;
@@ -17,6 +18,7 @@ mod generated {
     pub(crate) mod catalog;
     pub(crate) mod dimensions;
     pub(crate) mod engines;
+    pub(crate) mod names_zh;
     pub(crate) mod shapes;
 }
 pub mod vehicles;

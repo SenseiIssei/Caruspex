@@ -154,10 +154,50 @@ pub(crate) struct UdsEcuRow {
     pub note: String,
     /// The CAN the unit answered on: "hs" (the CAN of the OBD socket), "ms"
     /// (Ford MS-CAN) or "sw" (GM single wire CAN), for the bus lines of the
-    /// X-ray view.
+    /// X-ray view. Older VAG units say "tp20" or "kline".
     pub bus: String,
     /// The key of `functions::Way`; empty when the unit was only heard.
     pub way: &'static str,
+    /// The rate the unit talks at on the K-line.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub baud: u32,
+}
+
+pub(crate) fn is_zero(value: &u32) -> bool {
+    *value == 0
+}
+
+/// A control unit an earlier search found in this car (state/scans.ts).
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct KnownUnit {
+    pub request: u32,
+    pub response: u32,
+    pub bus: String,
+    pub baud: u32,
+}
+
+/// What the search over all control units is started with.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct UdsScan {
+    /// The address list, "" for all usual addresses, [`AUTO_FAMILY`] for the
+    /// list of the brand the car turns out to be.
+    pub family: String,
+    /// What earlier searches found in this car.
+    pub known: Vec<KnownUnit>,
+    /// Asks every address, whatever is known.
+    pub full: bool,
+}
+
+pub(crate) const AUTO_FAMILY: &str = "auto";
+
+impl From<&str> for UdsScan {
+    fn from(family: &str) -> Self {
+        Self {
+            family: family.to_string(),
+            ..Self::default()
+        }
+    }
 }
 
 /// A control unit a scan did not ask because that can set off the alarm.

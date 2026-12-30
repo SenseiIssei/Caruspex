@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Regeleenheid toegang en start J518: geen communicatie",
+ "c-vag-numbers-2": "Schakelaar toegang en start E415: signaal onlogisch",
+ "c-vag-numbers-3": "Uitneemvergrendeling contactsleutel: onderbreking of kortsluiting",
+ "c-vag-numbers-4": "Schakelaar parkeren en neutraal F322: signaal onlogisch",
+ "c-vag-numbers-5": "De radiografische afstandsbediening is niet aangepast",
+ "c-vag-numbers-6": "Sleutel met afstandsbediening 1: basisinstelling ontbreekt of is onjuist",
+ "c-vag-numbers-7": "Sleutel met afstandsbediening 2: basisinstelling ontbreekt of is onjuist",
+ "c-vag-numbers-8": "Sensor voor gesloten achterklep",
+ "c-vag-numbers-9": "Transmissieregeleenheid: geen communicatie",
+ "c-vag-numbers-10": "Snelheidssensor in de transmissie G38",
+ "c-vag-numbers-11": "Bandenspanningscontrole in het ESP"
+}

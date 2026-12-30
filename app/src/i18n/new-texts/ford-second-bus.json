@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::Worker",
+  "de": "Nur der erste CAN-Bus der Buchse wurde gefragt. Bei vielen Ford hängen Airbag, Bremsen, Klimaanlage oder Türen am zweiten (Pins 3 und 11). Dieser Adapter kommt dort nicht hin, ein OBDLink EX oder MX+ schon.",
+  "en": "Only the first CAN bus of the socket was asked. On many Fords the airbag, brakes, climate control or doors are on the second one (pins 3 and 11). This adapter does not get there, an OBDLink EX or MX+ does.",
+  "tr": {
+   "es": "Solo se ha consultado el primer bus CAN del conector. En muchos Ford, el airbag, los frenos, el climatizador o las puertas están en el segundo (pines 3 y 11). Este adaptador no llega allí; un OBDLink EX o MX+ sí.",
+   "fr": "Seul le premier bus CAN de la prise a été interrogé. Sur beaucoup de Ford, l'airbag, les freins, la climatisation ou les portes sont sur le second (broches 3 et 11). Cet adaptateur n'y accède pas, un OBDLink EX ou MX+ si.",
+   "pt": "Só foi consultado o primeiro barramento CAN da tomada. Em muitos Ford, o airbag, os travões, a climatização ou as portas estão no segundo (pinos 3 e 11). Este adaptador não chega lá, um OBDLink EX ou MX+ chega.",
+   "it": "È stato interrogato solo il primo bus CAN della presa. Su molte Ford l'airbag, i freni, il climatizzatore o le porte sono sul secondo (pin 3 e 11). Questo adattatore non ci arriva, un OBDLink EX o MX+ sì.",
+   "nl": "Alleen de eerste CAN-bus van de aansluiting is bevraagd. Bij veel Fords zitten airbag, remmen, airco of deuren op de tweede (pinnen 3 en 11). Deze adapter komt daar niet, een OBDLink EX of MX+ wel.",
+   "pl": "Odpytano tylko pierwszą magistralę CAN gniazda. W wielu Fordach poduszki powietrzne, hamulce, klimatyzacja lub drzwi są na drugiej (piny 3 i 11). Ten adapter tam nie sięga, OBDLink EX lub MX+ tak.",
+   "cs": "Dotázána byla jen první sběrnice CAN zásuvky. U mnoha Fordů jsou airbag, brzdy, klimatizace nebo dveře na druhé (piny 3 a 11). Tento adaptér se tam nedostane, OBDLink EX nebo MX+ ano.",
+   "ru": "Опрошена только первая шина CAN разъёма. У многих Ford подушки безопасности, тормоза, климат или двери находятся на второй (контакты 3 и 11). Этот адаптер туда не достаёт, а OBDLink EX или MX+ достаёт.",
+   "uk": "Опитано лише першу шину CAN роз’єму. У багатьох Ford подушки безпеки, гальма, клімат або двері розташовані на другій (контакти 3 і 11). Цей адаптер туди не дістає, а OBDLink EX або MX+ дістає.",
+   "tr": "Yalnızca soketin ilk CAN hattı sorgulandı. Birçok Ford'da hava yastığı, frenler, klima veya kapılar ikinci hattadır (pin 3 ve 11). Bu adaptör oraya ulaşamaz, OBDLink EX veya MX+ ulaşır.",
+   "ar": "تم سؤال ناقل CAN الأول في المقبس فقط. في كثير من سيارات Ford تكون الوسادة الهوائية أو المكابح أو المكيف أو الأبواب على الناقل الثاني (الطرفان 3 و11). هذا المحوّل لا يصل إليه، أما OBDLink EX أو MX+ فيصل.",
+   "zh": "只询问了插座上的第一条 CAN 总线。许多 Ford 车型的安全气囊、制动、空调或车门在第二条总线上（针脚 3 和 11）。此适配器无法到达那里，OBDLink EX 或 MX+ 可以。",
+   "ja": "ソケットの 1 本目の CAN バスだけに問い合わせました。多くの Ford では、エアバッグ、ブレーキ、エアコン、ドアが 2 本目 (ピン 3 と 11) にあります。このアダプターはそこに届きませんが、OBDLink EX や MX+ なら届きます。",
+   "ko": "소켓의 첫 번째 CAN 버스에만 요청했습니다. 많은 Ford 차량에서 에어백, 브레이크, 에어컨 또는 도어가 두 번째 버스(핀 3, 11)에 있습니다. 이 어댑터는 그곳에 닿지 못하지만 OBDLink EX나 MX+는 가능합니다.",
+   "hi": "सॉकेट की केवल पहली CAN बस से पूछा गया। कई Ford में एयरबैग, ब्रेक, एयर कंडीशनिंग या दरवाज़े दूसरी बस (पिन 3 और 11) पर होते हैं। यह एडाप्टर वहाँ नहीं पहुँचता, OBDLink EX या MX+ पहुँचता है।",
+   "id": "Hanya bus CAN pertama pada soket yang ditanya. Pada banyak Ford, airbag, rem, AC, atau pintu ada di bus kedua (pin 3 dan 11). Adaptor ini tidak menjangkaunya, OBDLink EX atau MX+ bisa.",
+   "he": "נשאל רק אפיק ה-CAN הראשון של השקע. ברכבי Ford רבים כרית האוויר, הבלמים, המיזוג או הדלתות נמצאים באפיק השני (פינים 3 ו-11). מתאם זה אינו מגיע לשם, אך OBDLink EX או MX+ כן."
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "  Zweiter CAN-Bus (Pins 3 und 11): das Auto spricht dort mit %1 kBit/s.",
+  "en": "  Second CAN bus (pins 3 and 11): the car talks there at %1 kbit/s.",
+  "tr": {
+   "es": "  Segundo bus CAN (pines 3 y 11): allí el coche habla a %1 kbit/s.",
+   "fr": "  Second bus CAN (broches 3 et 11) : la voiture y parle à %1 kbit/s.",
+   "pt": "  Segundo barramento CAN (pinos 3 e 11): o carro fala ali a %1 kbit/s.",
+   "it": "  Secondo bus CAN (pin 3 e 11): lì l'auto parla a %1 kbit/s.",
+   "nl": "  Tweede CAN-bus (pinnen 3 en 11): de auto praat daar met %1 kbit/s.",
+   "pl": "  Druga magistrala CAN (piny 3 i 11): samochód nadaje tam z prędkością %1 kbit/s.",
+   "cs": "  Druhá sběrnice CAN (piny 3 a 11): auto tam komunikuje rychlostí %1 kbit/s.",
+   "ru": "  Вторая шина CAN (контакты 3 и 11): автомобиль передаёт там на %1 кбит/с.",
+   "uk": "  Друга шина CAN (контакти 3 і 11): автомобіль передає там на %1 кбіт/с.",
+   "tr": "  İkinci CAN hattı (pin 3 ve 11): araç orada %1 kbit/s ile konuşuyor.",
+   "ar": "  ناقل CAN الثاني (الطرفان 3 و11): تتحدث السيارة هناك بسرعة %1 كيلوبت/ث.",
+   "zh": "  第二条 CAN 总线（针脚 3 和 11）：车辆在那里以 %1 kbit/s 通信。",
+   "ja": "  2 本目の CAN バス (ピン 3 と 11): 車はそこで %1 kbit/s で通信しています。",
+   "ko": "  두 번째 CAN 버스(핀 3, 11): 차량이 그곳에서 %1 kbit/s로 통신합니다.",
+   "hi": "  दूसरी CAN बस (पिन 3 और 11): कार वहाँ %1 kbit/s पर बात करती है।",
+   "id": "  Bus CAN kedua (pin 3 dan 11): mobil berbicara di sana pada %1 kbit/s.",
+   "he": "  אפיק CAN שני (פינים 3 ו-11): הרכב מדבר שם ב-%1 kbit/s."
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "  Zweiter CAN-Bus (Pins 3 und 11): dort ist nichts zu hören.",
+  "en": "  Second CAN bus (pins 3 and 11): nothing is heard there.",
+  "tr": {
+   "es": "  Segundo bus CAN (pines 3 y 11): allí no se oye nada.",
+   "fr": "  Second bus CAN (broches 3 et 11) : on n'y entend rien.",
+   "pt": "  Segundo barramento CAN (pinos 3 e 11): ali não se ouve nada.",
+   "it": "  Secondo bus CAN (pin 3 e 11): lì non si sente nulla.",
+   "nl": "  Tweede CAN-bus (pinnen 3 en 11): daar is niets te horen.",
+   "pl": "  Druga magistrala CAN (piny 3 i 11): nic tam nie słychać.",
+   "cs": "  Druhá sběrnice CAN (piny 3 a 11): není tam nic slyšet.",
+   "ru": "  Вторая шина CAN (контакты 3 и 11): там ничего не слышно.",
+   "uk": "  Друга шина CAN (контакти 3 і 11): там нічого не чути.",
+   "tr": "  İkinci CAN hattı (pin 3 ve 11): orada hiçbir şey duyulmuyor.",
+   "ar": "  ناقل CAN الثاني (الطرفان 3 و11): لا يُسمع شيء هناك.",
+   "zh": "  第二条 CAN 总线（针脚 3 和 11）：那里听不到任何信息。",
+   "ja": "  2 本目の CAN バス (ピン 3 と 11): そこでは何も聞こえません。",
+   "ko": "  두 번째 CAN 버스(핀 3, 11): 그곳에서 아무것도 들리지 않습니다.",
+   "hi": "  दूसरी CAN बस (पिन 3 और 11): वहाँ कुछ सुनाई नहीं देता।",
+   "id": "  Bus CAN kedua (pin 3 dan 11): tidak terdengar apa pun di sana.",
+   "he": "  אפיק CAN שני (פינים 3 ו-11): לא נשמע שם דבר."
+  }
+ }
+]

@@ -170,7 +170,7 @@ candleLight, GVRET і CAN через Wi-Fi поки що перевірено л
 - Зі звичайним ELM327 Caruspex опитує блоки керування по одному: двигун, коробка передач, ABS, подушки безпеки, панель приладів, клімат та інші, на більшості автомобілів приблизно з 2008 року.
 - Пам'ять несправностей по кожному блоку з типом відмови (коротке замикання, обрив кола, недостовірний сигнал ...), номером деталі, версіями ПЗ та обладнання.
 - Списки адрес для VAG, BMW і Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault і PSA; для всього іншого перебір звичайних адрес.
-- BMW і Mini починаючи з серії F із власною розширеною адресацією BMW через 6F1, плюс перебір усіх 128 діагностичних адрес; коди несправностей у форматі BMW, як їх показує ISTA (наприклад 480A10).
+- BMW і Mini починаючи з серії F із власною розширеною адресацією BMW через 6F1, плюс перебір усіх 160 діагностичних адрес; коди несправностей у форматі BMW, як їх показує ISTA (наприклад 480A10).
 - Стирання по кожному блоку, з попередженням.
 
 ![Усі блоки керування](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Caruspex є вільним аматорським проєктом і поста
 - Коди двигунів зі статей Вікіпедії, CC BY-SA 4.0 ([data/engines](data/engines), зі статтею та версією в кожному рядку).
 - Коди виробників VIN звірено з [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (суспільне надбання) і [Wikidata](https://www.wikidata.org) (CC0); коди, які є лише в [списку WMI у Вікіпідручнику](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), поширюються за CC BY-SA 4.0 і лежать окремо в [data/wmi](data/wmi). Моделі за VIN визначено за підрахунками у відкритих реєстрах транспортних засобів Нової Зеландії (NZTA Waka Kotahi), Фінляндії (Traficom), України (Міністерство внутрішніх справ) та Іспанії (DGT), CC BY; номери кузова автомобілів для Японії також узято зі списків міністерства транспорту Японії [MLIT](https://www.mlit.go.jp/jidosha/), з обробкою, Public Data License 1.0.
 - Розміри автомобілів з [Вікіданих](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Китайські назви марок і моделей з [Вікіданих](https://www.wikidata.org), CC0; традиційні та спрощені ієрогліфи з [бази даних Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Шрифти за ліцензією SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

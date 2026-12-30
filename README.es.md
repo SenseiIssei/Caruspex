@@ -178,7 +178,7 @@ se han probado hasta ahora con dispositivos simulados, no con hardware real.
 - Con un ELM327 normal, Caruspex pregunta a cada unidad de control una por una: motor, caja de cambios, ABS, airbag, cuadro de instrumentos, climatización y más, en la mayoría de los coches desde 2008 aproximadamente.
 - Memoria de averías por unidad con el tipo de fallo (cortocircuito, circuito abierto, no plausible ...), número de pieza, versión de software y de hardware.
 - Listas de direcciones para VAG, BMW y Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault y PSA; para todo lo demás, un barrido por las direcciones habituales.
-- BMW y Mini desde la serie F con el direccionamiento extendido propio de BMW sobre 6F1, además de un barrido por las 128 direcciones de diagnóstico; códigos de avería en el formato de BMW tal como los muestra ISTA (p. ej. 480A10).
+- BMW y Mini desde la serie F con el direccionamiento extendido propio de BMW sobre 6F1, además de un barrido por las 160 direcciones de diagnóstico; códigos de avería en el formato de BMW tal como los muestra ISTA (p. ej. 480A10).
 - Borrado por unidad, con una advertencia.
 
 ![Todas las unidades de control](docs/screenshot-ecus.png)
@@ -634,5 +634,6 @@ El código está bajo la licencia MIT, ver [LICENSE](LICENSE). Las bibliotecas d
 - Códigos de motor de artículos de Wikipedia, CC BY-SA 4.0 ([data/engines](data/engines), con artículo y revisión en cada fila).
 - Códigos de fabricante del VIN comprobados con [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (dominio público) y [Wikidata](https://www.wikidata.org) (CC0); los códigos que solo tiene la [lista WMI de Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) están bajo CC BY-SA 4.0 y se guardan aparte en [data/wmi](data/wmi). Los modelos según el VIN proceden de recuentos en los registros abiertos de vehículos de Nueva Zelanda (NZTA Waka Kotahi), Finlandia (Traficom), Ucrania (Ministerio del Interior) y España (DGT), CC BY; los números de chasis de coches para Japón, además, de las listas del Ministerio de Transporte japonés [MLIT](https://www.mlit.go.jp/jidosha/), editadas, Public Data License 1.0.
 - Dimensiones de los vehículos de [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Nombres chinos de marcas y modelos de [Wikidata](https://www.wikidata.org), CC0; caracteres tradicionales y simplificados de la [base de datos Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Fuentes bajo la SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

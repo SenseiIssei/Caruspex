@@ -448,7 +448,7 @@ fn latin(c: char) -> Option<&'static str> {
 
 /// Wide letters and digits of Japanese and Chinese keyboards, and the digits
 /// of Arabic, Persian and Hindi.
-fn plain_character(c: char) -> Option<u8> {
+pub(crate) fn plain_character(c: char) -> Option<u8> {
     let digit = |zero: char| b'0' + (c as u32 - zero as u32) as u8;
     Some(match c {
         '！'..='～' => (c as u32 - '！' as u32) as u8 + b'!',
@@ -938,6 +938,12 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
 /// between 1950 and 2049 counts as a year. Best hits first. The usual
 /// `limit` is 20.
 pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
+    for readings in crate::names::chinese(query) {
+        let found = search_each(&readings, limit);
+        if !found.is_empty() {
+            return found;
+        }
+    }
     let query = with_latin_brands(query);
     let found = search_folded(&fold(&query), limit);
     // Russian writes the c of "Corolla" and "Octavia" with its k.
@@ -945,6 +951,24 @@ pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
         return search_folded(&fold(&query.replace('к', "c")), limit);
     }
     found
+}
+
+/// One name can stand for several cars ("野马" is the Mustang and a brand):
+/// the best hits of each in turn, so that none hides the others.
+fn search_each(queries: &[String], limit: usize) -> Vec<&'static VehicleGeneration> {
+    let each: Vec<_> = queries
+        .iter()
+        .map(|query| search_folded(&fold(query), limit))
+        .collect();
+    let mut out: Vec<&VehicleGeneration> = Vec::new();
+    for rank in 0..each.iter().map(Vec::len).max().unwrap_or(0) {
+        for g in each.iter().filter_map(|found| found.get(rank)) {
+            if out.len() < limit && !out.iter().any(|known| std::ptr::eq(*known, *g)) {
+                out.push(g);
+            }
+        }
+    }
+    out
 }
 
 fn search_folded(folded: &[u8], limit: usize) -> Vec<&'static VehicleGeneration> {
@@ -1123,6 +1147,36 @@ fn search_folded(folded: &[u8], limit: usize) -> Vec<&'static VehicleGeneration>
         out.push(&t[h.index]);
     }
     out
+}
+
+/// The other name of the car that the query asks for, "" when it asks for the
+/// name the catalog shows: "tourneo" finds the Ford Transit, so the list has to
+/// say why.
+pub fn asked_name(g: &VehicleGeneration, query: &str) -> &'static str {
+    let folded = fold(&with_latin_brands(query));
+    let own = fold(&format!("{} {} {}", g.brand, g.model, g.generation));
+    let own = words(&own);
+    let asked: Vec<String> = words(&folded)
+        .into_iter()
+        .filter(|w| !own.contains(w) && !is_digits(w))
+        .collect();
+    let mut best = ("", 0);
+    for name in g.aliases.split('|') {
+        let folded = fold(name);
+        let name_words = words(&folded);
+        let hits = asked
+            .iter()
+            .filter(|w| {
+                name_words
+                    .iter()
+                    .any(|n| n == *w || (w.len() >= 3 && n.starts_with(w.as_str())))
+            })
+            .count();
+        if hits > best.1 {
+            best = (name, hits);
+        }
+    }
+    best.0
 }
 
 /// Searches the catalog; the same as [`search`].

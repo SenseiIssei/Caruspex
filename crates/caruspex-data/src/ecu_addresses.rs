@@ -48,11 +48,12 @@ pub struct EcuDefinition {
     pub extended29: bool,
     /// BMW style extended addressing (11 bit): every request goes to 6F1 and
     /// starts with this target byte, the answer comes from 6xx and starts
-    /// with F1, the tester. -1 for normal addressing.
+    /// with F1, the tester. At Toyota the sub-address of a unit behind 750.
+    /// -1 for normal addressing.
     pub extended_address: i32,
     /// With extended addressing the byte in front of the answers: the tester,
     /// F1, at BMW; the unit's own byte again at Toyota (ISO 15765-2, mixed
-    /// addressing). The units of the tables are all BMW's.
+    /// addressing).
     pub extended_tester: u8,
     pub kind: EcuKind,
     /// Display name in the active language.
@@ -63,7 +64,7 @@ pub struct EcuDefinition {
     /// refuses the one of UDS, see [`mark_saab_fault_lists`].
     pub gm_fault_list: bool,
     /// Nobody knows on which id this unit answers, `response` is only the
-    /// usual guess (request + 8). The scan takes an answer on any id from 700
+    /// usual guess (request + 8, at Renault + 0x20). The scan takes an answer on any id from 700
     /// to 7FF and then puts the right one here.
     pub any_answer: bool,
 }
@@ -86,14 +87,28 @@ impl Default for EcuDefinition {
     }
 }
 
-/// One row of the generated table (tools/gen_ecus.py).
+impl EcuDefinition {
+    /// The request and the response id as they tell this unit from every other
+    /// one. Toyota's units behind 750 share both ids, so theirs begin with the
+    /// sub-address: 2A750 and 2A758. [`ecu_from_ids`] takes them apart again.
+    pub fn ids(&self) -> (u32, u32) {
+        let sub = match u32::try_from(self.extended_address) {
+            Ok(sub) if self.extended_tester != BMW_TESTER => sub << 12,
+            _ => 0,
+        };
+        (sub | self.request, sub | self.response)
+    }
+}
+
+/// One row of the generated table (tools/gen_ecus.py), with the ids as
+/// [`EcuDefinition::ids`] gives them.
 #[derive(Clone, Copy, Debug)]
 pub struct EcuRow {
     pub family: &'static str,
     pub request: u32,
     pub response: u32,
     pub extended29: bool,
-    /// -1, or the BMW style target byte.
+    /// -1, or the byte in front of the requests (BMW, Toyota's 750).
     pub extended_address: i32,
     pub kind: EcuKind,
     pub name: Text,
@@ -116,16 +131,14 @@ fn name_with_model(row: &EcuRow) -> String {
 
 fn from_row(row: &EcuRow) -> EcuDefinition {
     EcuDefinition {
-        request: row.request,
-        response: row.response,
-        extended29: row.extended29,
-        extended_address: row.extended_address,
-        extended_tester: BMW_TESTER,
         kind: row.kind,
-        name: name_with_model(row),
         family: row.family.to_string(),
-        gm_fault_list: false,
-        any_answer: false,
+        ..ecu_from_ids(
+            row.request,
+            row.response,
+            row.extended29,
+            &name_with_model(row),
+        )
     }
 }
 
@@ -215,7 +228,7 @@ pub fn units_of_model(
         return Vec::new();
     }
     let mut out = ecu_names(family);
-    out.retain(|d| asked.contains(&d.response));
+    out.retain(|d| asked.contains(&d.ids().1));
     out
 }
 
@@ -238,10 +251,9 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
     for unit in &mut out {
         let from = names.partition_point(|n| *n < unit.name);
         if names.get(from + 1) == Some(&unit.name) {
-            let id = if unit.extended_address >= 0 {
-                format!("{:02X}", unit.extended_address)
-            } else {
-                format!("{:X}", unit.request)
+            let id = match unit.ids().0 {
+                0x6F1 => format!("{:02X}", unit.extended_address),
+                id => format!("{id:X}"),
             };
             unit.name = format!("{} ({id})", unit.name);
         }
@@ -250,16 +262,26 @@ fn rows(family: &str, named_only_too: bool) -> Vec<EcuDefinition> {
 }
 
 /// Families of which only a few units have a source. Their list says where those
-/// are, but not what else the car has.
-const PARTIAL_LISTS: [&str; 15] = [
-    "MERCEDES", "SUZUKI", "SAAB", "BYD", "MAXUS", "GWM", "GAC", "DAIHATSU", "MASERATI", "AIWAYS",
-    "CHANGAN", "GEELY", "TESLA", "CHERY", "RIVIAN",
+/// are, but not what else the car has. Of a Hyundai or Kia more is known, but
+/// a Kona and an Ioniq answer at addresses that no source names.
+const PARTIAL_LISTS: [&str; 16] = [
+    "MERCEDES", "HYUNDAI", "SUZUKI", "SAAB", "BYD", "MAXUS", "GWM", "GAC", "DAIHATSU", "MASERATI",
+    "AIWAYS", "CHANGAN", "GEELY", "TESLA", "CHERY", "RIVIAN",
 ];
 
 /// Ids inside the sweep on which control units of the Saab 9-3 send
 /// themselves (openLAN93ng, sections 3.3 and 4). A request there would mix
 /// with their messages, so the sweep behind the Saab list leaves them out.
 const SAAB_OWN_IDS: [u32; 4] = [0x740, 0x741, 0x742, 0x745];
+
+/// Whether a request to `id` may reach a unit of a Hyundai, Kia or Genesis.
+/// Every known one of them (data/ecus/hyundai.csv, opendbc, OBDb, canair) is
+/// asked at an id that ends in 0 to 7 and answers at 8 above it. The other ids
+/// are where the units answer, so the sweep leaves them out and is half as
+/// long.
+fn may_be_a_hyundai_unit(id: u32) -> bool {
+    id & 8 == 0
+}
 
 /// Whether the list of a family is only a start, see [`ecu_scan_list`].
 pub fn is_partial_list(family: &str) -> bool {
@@ -275,10 +297,22 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
         let mut sweep = generic_ecu_sweep();
         sweep.retain(|d| {
             !(family == "SAAB" && SAAB_OWN_IDS.contains(&d.request))
+                && (family != "HYUNDAI" || may_be_a_hyundai_unit(d.request))
                 && !out
                     .iter()
                     .any(|k| k.request == d.request || k.response == d.request)
         });
+        if family == "HYUNDAI" {
+            name_swept_units(&mut sweep, family);
+            // The units with a name first, they are the likely ones.
+            sweep.sort_by_key(|d| d.family.is_empty());
+            // What the maker's units share holds for the others as well.
+            for unit in &mut sweep {
+                unit.family = family.to_string();
+                // They all answer at request + 8.
+                unit.any_answer = false;
+            }
+        }
         out.append(&mut sweep);
     }
     out
@@ -293,12 +327,21 @@ pub fn name_swept_units(list: &mut Vec<EcuDefinition>, family: &str) {
     }
     let known = ecu_names(family);
     for unit in list.iter_mut().filter(|d| d.family.is_empty()) {
-        if let Some(named) = known.iter().find(|k| {
-            (k.request, k.response, k.extended29) == (unit.request, unit.response, unit.extended29)
-        }) {
+        if let Some(named) =
+            (known.iter()).find(|k| (k.ids(), k.extended29) == (unit.ids(), unit.extended29))
+        {
             unit.clone_from(named);
         }
     }
+}
+
+/// The units of a family that share one address and are told apart by a
+/// sub-address (Toyota's 750), those that are only named included. No sweep
+/// over the addresses finds them.
+pub fn units_with_sub_address(family: &str) -> Vec<EcuDefinition> {
+    let mut out = ecu_names(family);
+    out.retain(|d| d.ids().0 != d.request);
+    out
 }
 
 /// The units of a family that can set off the car's alarm when they are asked
@@ -423,9 +466,13 @@ pub fn wide_ecu_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// The last address of [`bmw_address_sweep`]. Of all 256 a 520d of the F10
+/// (f10-dashboard, see data/ecus/bmw.csv) answered at 19, the highest was 86.
+const BMW_LAST_ADDRESS: i32 = 0x9F;
+
 /// BMW and Mini from the F series on (about 2007): every diagnostic address
-/// 0x00 to 0x7F over the gateway, with the names of the known units. Slower
-/// than the list, finds units the list does not know.
+/// from 0x00 to 0x9F over the gateway, with the names of the known units.
+/// Slower than the list, finds units the list does not know.
 pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     let known = ecu_definitions("BMW");
     let named = ecu_names("BMW");
@@ -433,7 +480,7 @@ pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     // Known units first, in their scan order, then every other address,
     // by its name where one is known.
     out.extend(known.iter().cloned());
-    for address in 0x00..=0x7Fi32 {
+    for address in 0x00..=BMW_LAST_ADDRESS {
         if known.iter().any(|d| d.extended_address == address) {
             continue;
         }
@@ -453,17 +500,66 @@ pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
-/// What to ask on Ford's medium speed CAN (pins 3 and 11), reachable with an
-/// adapter that switches buses: the Ford list without the OBD addresses 7E0
-/// to 7E7 (engine, gearbox, high voltage units), which sit on the high speed
-/// CAN. Units of the list that are on the high
-/// speed CAN in a given model simply do not answer here.
-pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
-    ecu_definitions("FORD")
-        .into_iter()
-        .filter(|d| !(0x7E0..=0x7E7).contains(&d.request))
-        .collect()
+/// Renault, Dacia and Alpine: every unit known by name, then the other 11-bit
+/// addresses. The units of these makes answer mostly at request + 0x20 and
+/// some on an id of their own (7D8 on 7C8), so the answer id of the unknown
+/// ones is left open and + 0x20 is only the guess. The generic sweep guesses
+/// request + 8, asks more addresses and knows no names.
+pub fn renault_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_names("RENAULT");
+    let known: Vec<(u32, u32)> = out.iter().map(|d| (d.request, d.response)).collect();
+    // The other addresses of OBD, which answer at request + 8 on every car.
+    // Then the two ranges whose answers fall between them: nothing is sent
+    // on 760 to 77F and 7A0 to 7BF, where the units of the ranges answer. The
+    // rest follows no scheme.
+    let obd = (0x7E0..=0x7E7u32).map(|id| (id, id + 8));
+    let units = (0x700..=0x75F)
+        .chain(0x780..=0x79F)
+        .map(|id| (id, id + 0x20));
+    let rest = (0x7C0..=0x7DE).chain(0x7F0..=0x7F7).map(|id| (id, id + 8));
+    for (request, response) in obd.chain(units).chain(rest) {
+        // Nor on an address where a known unit answers.
+        if known.iter().any(|&(q, a)| q == request || a == request) {
+            continue;
+        }
+        let mut unit = sweep_entry(request, EcuKind::Other);
+        unit.response = response;
+        unit.any_answer = !(0x7E0..=0x7E7).contains(&request);
+        unit.family = "RENAULT".to_string();
+        out.push(unit);
+    }
+    out
 }
+
+/// The sweep over all usual addresses for a car of this family: the generic
+/// one, or the family's own where its units answer elsewhere.
+pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
+    if family == "RENAULT" {
+        renault_address_sweep()
+    } else {
+        generic_ecu_sweep()
+    }
+}
+
+/// What to ask of a Ford on pins 3 and 11, reachable with an adapter that
+/// switches buses: the Ford list without the OBD addresses 7E0 to 7E7
+/// (engine, gearbox, high voltage units), which sit on pins 6 and 14. The
+/// first ones are those a Ford most likely has there, on the MS-CAN or on the
+/// second fast CAN of newer ones. Units that are on the other pair in a given
+/// model simply do not answer here.
+pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
+    let mut out = ecu_definitions("FORD");
+    out.retain(|d| !(0x7E0..=0x7E7).contains(&d.request));
+    out.sort_by_key(|d| {
+        let first = FORD_SECOND_PAIR_FIRST.iter().position(|r| *r == d.request);
+        first.unwrap_or(FORD_SECOND_PAIR_FIRST.len())
+    });
+    out
+}
+
+/// Gateway, body, brakes, airbag, instruments and climate: when none of them
+/// answers, nothing of a Ford is on that pair of the socket.
+pub const FORD_SECOND_PAIR_FIRST: [u32; 6] = [0x716, 0x726, 0x760, 0x737, 0x720, 0x733];
 
 /// What to ask on GM's single wire CAN (pin 1, GMLAN low speed): the body
 /// range of the GM list, request 0x240 to 0x24F with the answer on 0x640 to
@@ -490,8 +586,9 @@ pub fn gm_single_wire_ecus() -> Vec<EcuDefinition> {
     out
 }
 
-/// The definition for a unit by its ids, as the UI keeps them: request 6F1
-/// with a response 6xx means BMW style extended addressing.
+/// The definition for a unit by its ids, as the UI keeps them
+/// ([`EcuDefinition::ids`]): request 6F1 with a response 6xx means BMW style
+/// extended addressing, 2A750 with 2A758 the sub-address 2A at Toyota's 750.
 pub fn ecu_from_ids(request: u32, response: u32, extended29: bool, name: &str) -> EcuDefinition {
     let mut d = EcuDefinition {
         request,
@@ -502,6 +599,13 @@ pub fn ecu_from_ids(request: u32, response: u32, extended29: bool, name: &str) -
     };
     if !extended29 && request == 0x6F1 && (response & 0xF00) == 0x600 {
         d.extended_address = (response & 0xFF) as i32;
+    }
+    let sub = request >> 12;
+    if !extended29 && (1..u32::from(BMW_TESTER)).contains(&sub) && response >> 12 == sub {
+        d.request = request & 0x7FF;
+        d.response = response & 0x7FF;
+        d.extended_address = sub as i32;
+        d.extended_tester = sub as u8;
     }
     d
 }
@@ -578,8 +682,8 @@ mod tests {
         let address = |d: &EcuDefinition| d.extended_address;
         let asked: Vec<i32> = ecu_definitions("BMW").iter().map(address).collect();
         let named: Vec<i32> = ecu_names("BMW").iter().map(address).collect();
-        assert_eq!(named.len(), asked.len() + 22);
-        for only_named in [0x01, 0x06, 0x10, 0x21, 0x67, 0x6F, 0x76] {
+        assert_eq!(named.len(), asked.len() + 17);
+        for only_named in [0x06, 0x13, 0x21, 0x6D, 0x6F, 0x76] {
             assert!(!asked.contains(&only_named), "{only_named:02X} asked");
             assert!(named.contains(&only_named), "{only_named:02X} not named");
         }
@@ -588,13 +692,24 @@ mod tests {
         // The sweep: the asked units first, then every other address, the
         // named ones with their kind.
         let sweep = bmw_address_sweep();
-        assert_eq!(sweep.len(), 0x80);
+        assert_eq!(sweep.len(), 0xA0);
         assert_eq!(
             &sweep.iter().map(address).collect::<Vec<_>>()[..asked.len()],
             &asked[..]
         );
         let airbag = sweep.iter().find(|d| d.extended_address == 0x01).unwrap();
         assert_eq!(airbag.kind, EcuKind::Airbag);
+        // Two cars have these, so every BMW is asked for them. An i4 is also
+        // asked for the units only it is known to have.
+        for both in [0x01, 0x10, 0x5E, 0x64, 0x67] {
+            assert!(asked.contains(&both), "{both:02X} not asked");
+        }
+        let of_the_i4: Vec<i32> = units_of_model("BMW", "BMW", "i4", "G26")
+            .iter()
+            .map(address)
+            .collect();
+        assert!(of_the_i4.contains(&0x06) && of_the_i4.contains(&0x6F));
+        assert!(units_of_model("BMW", "BMW", "5er", "F10").is_empty());
         // Only these families have such units so far.
         for family in ecu_families() {
             if !matches!(
@@ -640,8 +755,8 @@ mod tests {
             let unit = list.iter().find(|d| d.request == request).unwrap();
             (unit.kind, unit.name.as_str())
         };
+        assert_eq!(name(0x716), (EcuKind::Gateway, "Gateway"));
         // Known from one model only, so the name says which.
-        assert_eq!(name(0x716), (EcuKind::Gateway, "Gateway (Mustang Mach-E)"));
         assert_eq!(name(0x7C4), (EcuKind::Other, "SODL (Mustang Mach-E)"));
         assert_eq!(name(0x701), (EcuKind::Other, "Control unit 0x701"));
         // At VAG the answer comes on another id than the sweep listens to:
@@ -654,6 +769,54 @@ mod tests {
         let mut list = plain.clone();
         name_swept_units(&mut list, "");
         assert_eq!(list, plain);
+    }
+
+    /// The units of Renault answer at request + 0x20. The sweep for these cars
+    /// listens there, names what is known and never sends where a unit answers.
+    #[test]
+    fn the_renault_sweep_listens_where_its_units_answer() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("RENAULT");
+        assert_eq!(sweep, renault_address_sweep());
+        assert_eq!(usual_ecu_sweep("FORD"), generic_ecu_sweep());
+        assert_eq!(usual_ecu_sweep(""), generic_ecu_sweep());
+
+        // Everything known comes first, the units of the Renault 5 included.
+        let named = ecu_names("RENAULT");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        assert_eq!(sweep[0].request, 0x7E0);
+        let at = |request: u32| {
+            let mut hits = sweep.iter().filter(|d| d.request == request);
+            let hit = hits.next().map(|d| (d.response, d.name.as_str()));
+            assert!(hits.next().is_none(), "{request:X} twice");
+            hit
+        };
+        assert_eq!(at(0x752), Some((0x772, "Airbag")));
+        assert_eq!(at(0x792), Some((0x793, "Charger")));
+        assert_eq!(
+            at(0x73F),
+            Some((0x761, "Pedestrian warning sounder (Renault 5)"))
+        );
+        assert_eq!(at(0x700), Some((0x720, "Control unit 0x700")));
+        assert_eq!(at(0x79F), Some((0x7BF, "Control unit 0x79F")));
+        assert_eq!(at(0x7E7), Some((0x7EF, "Control unit 0x7E7")));
+        assert_eq!(at(0x7F1), Some((0x7F9, "Control unit 0x7F1")));
+        // Answers of known units, the answers of the ranges, OBD's own.
+        for never in [
+            0x734, 0x793, 0x7C8, 0x760, 0x77F, 0x7A0, 0x7BF, 0x7DF, 0x7E8,
+        ] {
+            assert_eq!(at(never), None, "{never:X}");
+        }
+        // Where a unit answers is known for the named ones and for OBD.
+        let open = |request: u32| {
+            let unit = sweep.iter().find(|d| d.request == request);
+            unit.is_some_and(|d| d.any_answer)
+        };
+        assert!(open(0x700) && open(0x7F1));
+        assert!(!open(0x7E7) && !open(0x752) && !open(0x7D8));
+        // Fewer addresses than the generic sweep, so it is the faster one.
+        assert_eq!(sweep.len(), 181);
+        assert!(sweep.len() < generic_ecu_sweep().len());
     }
 
     /// Issue 427: a car with 29-bit addresses and no known brand.
@@ -811,13 +974,18 @@ mod tests {
                 }
                 // With BMW style extended addressing all units share the request
                 // id; there the target byte has to be unique (it is the low byte
-                // of the response id, checked below).
-                if e.extended_address < 0 {
-                    assert!(requests.insert((e.extended29, e.request)), "{what}");
+                // of the response id, checked below). Toyota's units behind 750
+                // have their sub-address in both.
+                let (request, response) = e.ids();
+                if e.extended_tester != BMW_TESTER {
+                    assert_eq!((e.request, e.response), (0x750, 0x758), "{what}");
+                }
+                if e.request != 0x6F1 {
+                    assert!(requests.insert((e.extended29, request)), "{what}");
                 } else {
                     assert_eq!(e.response, 0x600 + e.extended_address as u32, "{what}");
                 }
-                assert!(responses.insert((e.extended29, e.response)), "{what}");
+                assert!(responses.insert((e.extended29, response)), "{what}");
                 // Scan order: engine first, safety relevant units next.
                 if i > 0 {
                     assert!(list[i - 1].kind <= e.kind, "{what}");
@@ -891,8 +1059,9 @@ mod tests {
             let known = ecu_definitions(&family);
             let scan = ecu_scan_list(&family);
             // A partial list is short, a full one has at least the main units.
+            // The one of Hyundai is long and still not the whole car.
             if is_partial_list(&family) {
-                assert!(known.len() < 12, "{family}");
+                assert!(known.len() < 12 || family == "HYUNDAI", "{family}");
             } else {
                 assert!(known.len() >= 6, "{family}");
             }
@@ -1111,7 +1280,14 @@ mod tests {
             "AdBlue control (SCR, Sprinter W907)"
         );
         assert_eq!(scanned("MAZDA", 0x733).1, "Climate control");
-        assert_eq!(scanned("FORD", 0x716), (0, String::new()));
+        // Two models have the airbag there, one the climate control.
+        assert_eq!(scanned("FORD", 0x716).1, "Gateway");
+        assert_eq!(scanned("FORD", 0x737).1, "Airbag (RCM)");
+        assert_eq!(scanned("FORD", 0x733).1, "Climate control (Mustang Mach-E)");
+        // Only an old Escape and the Mach-E are asked for these.
+        for request in [0x745, 0x6F0, 0x6F2, 0x6F3] {
+            assert_eq!(scanned("FORD", request), (0, String::new()));
+        }
         // Read on one car only: named, but the scan of the brand does not ask them.
         for (family, request, response, name) in [
             (
@@ -1228,6 +1404,33 @@ mod tests {
         }
     }
 
+    /// Behind the list of a Hyundai or Kia every other address is asked at which
+    /// a unit of theirs can be, the named ones first, never one of an answer.
+    #[test]
+    fn a_hyundai_is_asked_beyond_its_list() {
+        let _lang = english();
+        let list = ecu_definitions("HYUNDAI");
+        let scan = ecu_scan_list("HYUNDAI");
+        assert_eq!(scan[..list.len()], list[..]);
+        // All of 700 to 7F7 that end in 0 to 7.
+        assert_eq!(scan.len(), 16 * 8);
+        assert!(scan.iter().all(|d| d.request & 8 == 0));
+        assert!(
+            scan.iter()
+                .all(|d| d.response == d.request + 8 && !d.any_answer)
+        );
+        // What holds for the maker's units holds for the unknown ones too.
+        assert!(scan.iter().all(|d| d.family == "HYUNDAI"));
+        let place = |request: u32| scan.iter().position(|d| d.request == request).unwrap();
+        assert_eq!(scan[place(0x7A1)].name, "Driver door (Ioniq Electric)");
+        assert!(place(0x7A1) >= list.len() && place(0x7A1) < place(0x700));
+        assert!(place(0x7B6) < list.len());
+        // No unit of the list itself breaks the rule.
+        for unit in ecu_names("HYUNDAI") {
+            assert!(may_be_a_hyundai_unit(unit.request), "{:X}", unit.request);
+        }
+    }
+
     /// Of a Mercedes only a few units are known: the sweep follows them, and
     /// what was read on one model below 700 is asked at that model alone.
     #[test]
@@ -1277,6 +1480,58 @@ mod tests {
         );
     }
 
+    /// Toyota's units behind 750 share both ids, so every place that keeps a
+    /// unit by its ids needs the sub-address in them.
+    #[test]
+    fn units_behind_one_address_are_told_apart() {
+        let _lang = english();
+        let all = units_with_sub_address("TOYOTA");
+        assert_eq!(all.len(), 24);
+        let mut seen = HashSet::new();
+        for unit in &all {
+            assert_eq!((unit.request, unit.response), (0x750, 0x758));
+            assert_eq!(i32::from(unit.extended_tester), unit.extended_address);
+            let (request, response) = unit.ids();
+            assert!(seen.insert(request));
+            let again = ecu_from_ids(request, response, false, &unit.name);
+            assert_eq!((again.request, again.response), (0x750, 0x758));
+            assert_eq!(again.extended_address, unit.extended_address);
+            assert_eq!(again.extended_tester, unit.extended_tester);
+        }
+        assert!(units_with_sub_address("BMW").is_empty());
+
+        // Headlights, cameras and radar are named, but no scan asks them.
+        let asked: Vec<u32> = ecu_scan_list("TOYOTA").iter().map(|d| d.ids().0).collect();
+        for request in [0x40750, 0x5F750, 0x2C750, 0xC7750, 0x2A750, 0xB5750] {
+            assert!(asked.contains(&request), "{request:X}");
+        }
+        for request in [0x0F750, 0x6D750, 0x70750, 0x1E750, 0x41750, 0x96750] {
+            assert!(!asked.contains(&request), "{request:X}");
+            assert!(seen.contains(&request), "{request:X}");
+        }
+        let name = |request: u32| {
+            let unit = all.iter().find(|d| d.ids().0 == request).unwrap();
+            unit.name.clone()
+        };
+        assert_eq!(name(0x40750), "Body electronics");
+        assert_eq!(name(0xB5750), "Smart key (bZ4X)");
+        // The GR Supra is addressed like a BMW: its units are asked there and
+        // at no other Toyota, and none of them stands for another.
+        let supra = units_of_model("TOYOTA", "Toyota", "Supra", "A90");
+        let ids: Vec<(u32, u32)> = supra.iter().map(EcuDefinition::ids).collect();
+        assert_eq!(ids.len(), 5);
+        assert!(ids.contains(&(0x6F1, 0x612)) && ids.contains(&(0x6F1, 0x660)));
+        assert_eq!(supra[0].name, "Engine control (GR Supra)");
+        assert!(!asked.contains(&0x6F1));
+        assert!(units_of_model("TOYOTA", "Toyota", "Supra", "A80").is_empty());
+        // The plain 750 of the sweep is none of them.
+        let mut sweep = generic_ecu_sweep();
+        name_swept_units(&mut sweep, "TOYOTA");
+        let plain = sweep.iter().find(|d| d.request == 0x750).unwrap();
+        assert_eq!(plain.name, "Control unit 0x750");
+        assert_eq!(plain.extended_address, -1);
+    }
+
     #[test]
     fn sweep_names_carry_the_address() {
         let find = |request: u32| {
@@ -1314,12 +1569,12 @@ mod tests {
             assert!(!d.extended29);
         }
         let sweep = bmw_address_sweep();
-        assert_eq!(sweep.len(), 128);
+        assert_eq!(sweep.len(), 160);
         let addresses: std::collections::BTreeSet<i32> =
             sweep.iter().map(|d| d.extended_address).collect();
-        assert_eq!(addresses.len(), 128);
+        assert_eq!(addresses.len(), 160);
         assert_eq!(*addresses.first().unwrap(), 0x00);
-        assert_eq!(*addresses.last().unwrap(), 0x7F);
+        assert_eq!(*addresses.last().unwrap(), 0x9F);
         // The known units keep their names and come first.
         assert_eq!(sweep[0].extended_address, 0x12);
         assert_eq!(sweep[0].name, list[0].name);
@@ -1334,6 +1589,12 @@ mod tests {
                 .any(|d| d.request == 0x726 && d.response == 0x72E)
         );
         assert!(ford.iter().all(|d| !(0x7E0..=0x7E7).contains(&d.request)));
+        let first: Vec<u32> = ford.iter().take(6).map(|d| d.request).collect();
+        assert_eq!(first, FORD_SECOND_PAIR_FIRST);
+        // What sits there in a Fusion Energi of 2018 (data/ecus/ford.csv).
+        for request in [0x716, 0x730, 0x737, 0x760] {
+            assert!(ford.iter().any(|d| d.request == request), "{request:X}");
+        }
 
         let gm = gm_single_wire_ecus();
         assert_eq!(gm.len(), 16);

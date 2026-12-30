@@ -75,9 +75,11 @@ pub struct IsoTpRequest {
     pub response: u32,
     /// 29-bit ids.
     pub extended: bool,
-    /// BMW style extended addressing: the target byte in front of every
-    /// request frame; the answer frames begin with the tester, F1.
+    /// Extended addressing: the target byte in front of every request frame.
     pub target: Option<u8>,
+    /// With a target byte the one in front of the answer frames: F1, the
+    /// tester, at BMW, the target byte again at Toyota.
+    pub tester: u8,
     /// Service and parameters, at most 7 bytes (6 with a target byte).
     pub data: Vec<u8>,
 }

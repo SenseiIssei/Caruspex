@@ -29,7 +29,7 @@ Caruspex는 감지한 브랜드의 주소 목록을 씁니다. 흔히 쓰는 주
 |---|---|
 | 2008년경 이후의 대부분의 차 | CAN을 통한 ELM327 또는 OBDLink (UDS) |
 | 2004년경부터 2012년경까지의 VW, Audi, Seat, Skoda | 어댑터나 CAN 인터페이스를 통한 VW TP 2.0 |
-| 1990년경부터 2004년경까지의 VW, Audi, Seat, Skoda | KKL 케이블, [구형 VW와 BMW 차](Older-VW-and-BMW-cars.md) 참고 |
+| 1990년경부터 2004년경까지의 VW, Audi, Seat, Skoda | OBDLink, KKL 케이블, [구형 VW와 BMW 차](Older-VW-and-BMW-cars.md) 참고 |
 | F 시리즈 이후의 BMW와 Mini | ENET 케이블 또는 ELM327 |
 | 2016년경 이후의 DoIP 차량 | 네트워크 케이블. 주소 목록은 아직 짧습니다 |
 | 트럭과 버스 | SAE J1939 |

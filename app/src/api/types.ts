@@ -134,7 +134,6 @@ export interface FunctionRow {
     | "needs-adapter"
     | "no-obd"
     | "obdlink-reads"
-    | "obdlink-no-can"
     | "tp20-reads"
     | "phone-reads"
     | "bmw-cable"
@@ -167,10 +166,21 @@ export interface UdsEcuRow {
   dtcs: UdsDtcRow[];
   note: string;
   // The CAN the unit answered on: "hs" (the CAN of the OBD socket), "ms"
-  // (Ford MS-CAN), "sw" (GM single wire CAN); absent from older answers.
+  // (Ford MS-CAN), "sw" (GM single wire CAN), and for older VW, Audi, Seat
+  // and Skoda "tp20" or "kline"; absent from older answers.
   bus?: string;
   // What it answered in; "" when it was only heard.
   way?: FunctionWay | "";
+  // The rate the unit talks at on the K-line.
+  baud?: number;
+}
+
+// A control unit an earlier search found in this car.
+export interface KnownUnit {
+  request: number;
+  response: number;
+  bus: string;
+  baud: number;
 }
 
 // A control unit a scan did not ask because asking it can set off the alarm
@@ -656,6 +666,9 @@ export interface GarageScanUnit {
   texts: string[];
   // Codes only the history of the unit still knows; absent without any.
   old?: string[];
+  // The rate it talks at on the K-line, so the next search wakes it right
+  // the first time.
+  baud?: number;
 }
 
 export interface GarageScan {
@@ -1228,6 +1241,8 @@ export interface VehicleGenerationInfo {
   powertrains: number;
   powertrainText: string;
   displayName: string;
+  // The other name a search asked for ("Tourneo"), "" or left out for none.
+  askedName?: string;
   yearsText: string;
   protocolOrder: string;
   // Up to this year the car must never be asked over CAN, 0 = no limit.

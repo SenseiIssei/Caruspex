@@ -170,7 +170,7 @@ candleLight, GVRET en CAN via wifi zijn tot nu toe alleen geprobeerd met gesimul
 - Met een gewone ELM327 vraagt Caruspex alle regeleenheden één voor één: motor, versnellingsbak, ABS, airbag, instrumentenpaneel, klimaat en meer, bij de meeste auto's vanaf ongeveer 2008.
 - Foutgeheugen per eenheid met het soort storing (kortsluiting, onderbreking, onwaarschijnlijk ...), onderdeelnummer, software- en hardwareversie.
 - Adreslijsten voor VAG, BMW en Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault en PSA; voor al het andere een zoektocht over de gebruikelijke adressen.
-- BMW en Mini vanaf de F-serie met de eigen uitgebreide adressering van BMW via 6F1, plus een zoektocht over alle 128 diagnoseadressen; foutcodes in het BMW-formaat zoals ISTA ze toont (bijv. 480A10).
+- BMW en Mini vanaf de F-serie met de eigen uitgebreide adressering van BMW via 6F1, plus een zoektocht over alle 160 diagnoseadressen; foutcodes in het BMW-formaat zoals ISTA ze toont (bijv. 480A10).
 - Wissen per eenheid, met een waarschuwing.
 
 ![Alle regeleenheden](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ De code valt onder de MIT-licentie, zie [LICENSE](LICENSE). De bibliotheken in d
 - Motorcodes uit Wikipedia-artikelen, CC BY-SA 4.0 ([data/engines](data/engines), met artikel en versie in elke regel).
 - Fabrikantcodes van het VIN, gecontroleerd met [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (publiek domein) en [Wikidata](https://www.wikidata.org) (CC0); de codes die alleen de [WMI-lijst op Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) kent, vallen onder CC BY-SA 4.0 en staan apart in [data/wmi](data/wmi). Modellen uit het VIN komen uit tellingen in de open voertuigregisters van Nieuw-Zeeland (NZTA Waka Kotahi), Finland (Traficom), Oekraïne (ministerie van Binnenlandse Zaken) en Spanje (DGT), CC BY; framenummers van auto's voor Japan ook uit de lijsten van het Japanse ministerie van Verkeer [MLIT](https://www.mlit.go.jp/jidosha/), bewerkt, Public Data License 1.0.
 - Afmetingen van voertuigen uit [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Chinese namen van merken en modellen uit [Wikidata](https://www.wikidata.org), CC0; traditionele en vereenvoudigde tekens uit de [Unihan-database](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Lettertypen onder de SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

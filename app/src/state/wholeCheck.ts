@@ -4,7 +4,7 @@
 // only reads, and it stops when the car moves. Loaded with its window.
 import { call, type CheckFile, type PidPackInfo } from "../api";
 import { problemInput } from "./problem";
-import { answerOf, READ, readAllStore, readEverything, type ReadAllState, type Step, type StepState } from "./readAll";
+import { answerOf, READ, readAllStore, readEverything, readUnits, type ReadAllState, type Step, type StepState } from "./readAll";
 import { session, type SessionState } from "./session";
 import { testRun } from "./testReport";
 import { lastWay } from "./wholeCheckOpen";
@@ -85,7 +85,8 @@ export async function checkWholeCar(): Promise<CheckResult> {
     ["car", standing(READ.car)],
     ["values", standing(values)],
     ["faults", standing(READ.faults)],
-    ["units", standing(READ.units)],
+    // Every address, also those an earlier search found empty.
+    ["units", standing(() => readUnits(true))],
   ];
   if (way) steps.unshift(["connect", () => connect(way)]);
   await call("check_begin", { network: car.route?.kind === "enet" });

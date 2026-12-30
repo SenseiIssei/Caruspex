@@ -170,7 +170,7 @@ candleLight, GVRET и CAN по Wi-Fi пока проверены только н
 - С обычным ELM327 Caruspex опрашивает блоки управления по одному: двигатель, коробка передач, ABS, подушки безопасности, панель приборов, климат и другие, на большинстве автомобилей примерно с 2008 года.
 - Память неисправностей по каждому блоку с типом отказа (короткое замыкание, обрыв цепи, недостоверный сигнал ...), номером детали, версиями ПО и оборудования.
 - Списки адресов для VAG, BMW и Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault и PSA; для всего остального перебор обычных адресов.
-- BMW и Mini начиная с серии F с собственной расширенной адресацией BMW через 6F1, плюс перебор всех 128 диагностических адресов; коды неисправностей в формате BMW, как их показывает ISTA (например 480A10).
+- BMW и Mini начиная с серии F с собственной расширенной адресацией BMW через 6F1, плюс перебор всех 160 диагностических адресов; коды неисправностей в формате BMW, как их показывает ISTA (например 480A10).
 - Стирание по каждому блоку, с предупреждением.
 
 ![Все блоки управления](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Caruspex является свободным любительским проек
 - Коды двигателей из статей Википедии, CC BY-SA 4.0 ([data/engines](data/engines), со статьёй и версией в каждой строке).
 - Коды производителей VIN сверены с [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (общественное достояние) и [Wikidata](https://www.wikidata.org) (CC0); коды, которые есть только в [списке WMI в Викиучебнике](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), распространяются по CC BY-SA 4.0 и хранятся отдельно в [data/wmi](data/wmi). Модели по VIN определены по подсчётам в открытых реестрах транспортных средств Новой Зеландии (NZTA Waka Kotahi), Финляндии (Traficom), Украины (Министерство внутренних дел) и Испании (DGT), CC BY; номера кузова автомобилей для Японии также взяты из списков министерства транспорта Японии [MLIT](https://www.mlit.go.jp/jidosha/), с обработкой, Public Data License 1.0.
 - Размеры автомобилей из [Викиданных](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Китайские названия марок и моделей из [Викиданных](https://www.wikidata.org), CC0; традиционные и упрощённые иероглифы из [базы данных Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Шрифты по лицензии SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

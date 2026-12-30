@@ -154,7 +154,7 @@ candleLight, GVRET und CAN über WLAN liefen bisher nur gegen simulierte Geräte
 - Mit einem normalen ELM327 fragt Caruspex jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr, bei den meisten Autos ab etwa 2008
 - Fehlerspeicher je Steuergerät mit Fehlerart (Kurzschluss, Unterbrechung, unplausibel ...), Teilenummer, Software- und Hardwarestand
 - Adresslisten für VAG, BMW und Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault und PSA, für alle anderen ein Suchlauf über die üblichen Adressen
-- BMW und Mini ab der F-Baureihe mit der BMW-eigenen Adressierung über 6F1, dazu ein Suchlauf über alle 128 Diagnoseadressen; Fehlercodes im BMW-Format wie in ISTA (z.B. 480A10)
+- BMW und Mini ab der F-Baureihe mit der BMW-eigenen Adressierung über 6F1, dazu ein Suchlauf über alle 160 Diagnoseadressen; Fehlercodes im BMW-Format wie in ISTA (z.B. 480A10)
 - Löschen je Steuergerät mit Warnung
 
 ![Alle Steuergeräte](docs/de/screenshot-ecus.png)
@@ -528,5 +528,6 @@ Der Code steht unter der MIT-Lizenz, siehe [LICENSE](LICENSE). Die Bibliotheken 
 - Motorkennbuchstaben aus Wikipedia-Artikeln, CC BY-SA 4.0 ([data/engines](data/engines), mit Artikel und Version in jeder Zeile).
 - Herstellerkennungen der FIN, geprüft an [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (gemeinfrei) und [Wikidata](https://www.wikidata.org) (CC0); die Kennungen, die nur die [WMI-Liste auf Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) hat, stehen unter CC BY-SA 4.0 und liegen getrennt in [data/wmi](data/wmi). Modelle aus der FIN nach Zählungen in den offenen Fahrzeugregistern von Neuseeland (NZTA Waka Kotahi), Finnland (Traficom), der Ukraine (Innenministerium) und Spanien (DGT), CC BY; Rahmennummern von Autos für Japan zusätzlich aus den Listen des japanischen Verkehrsministeriums [MLIT](https://www.mlit.go.jp/jidosha/), bearbeitet, Public Data License 1.0.
 - Fahrzeugmaße aus [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Chinesische Namen der Marken und Modelle aus [Wikidata](https://www.wikidata.org), CC0; traditionelle und vereinfachte Schriftzeichen aus der [Unihan-Datenbank](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Schriften unter der SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->
