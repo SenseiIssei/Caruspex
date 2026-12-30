@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Ajustes
 
 Todo se aplica al momento, salvo el idioma y la apariencia, que cambian en el siguiente arranque.
@@ -28,6 +28,7 @@ Estos son para adaptadores difíciles. Los valores por defecto sirven a casi tod
 | Sesión de diagnóstico extendida | activada | desactívala si no la quieres, consulta [Valores en vivo](Live-values.md#values-of-the-maker) |
 | Intentos de borrado persistente | 5 | |
 | Preguntar antes de borrar | activado | déjalo activado |
+| Seguir funcionando en segundo plano (solo Android) | activado | desactívalo si el ordenador de a bordo y la calibración deben detenerse cuando la app no está en la pantalla |
 
 ## Ventana e idioma
 
@@ -36,6 +37,11 @@ Estos son para adaptadores difíciles. Los valores por defecto sirven a casi tod
   [Actualizaciones y comprobar descargas](Updates-and-verifying-downloads.md).
 
 - **Unidades** y **Moneda**: según la región o elegidas a mano, por ejemplo millas, °F, galones y mpg.
+
+## Lo que pertenece a un solo coche
+
+El combustible, el tamaño del motor, el tamaño del depósito, los paneles y los valores propios no están en los ajustes. Caruspex los guarda con cada coche en el
+[garaje](Garage-and-backup.md) y los cambia solo cuando te conectas a otro coche. Forman parte de la copia de seguridad.
 
 ## La IA lee
 
@@ -46,5 +52,5 @@ desactivado hasta que lo actives. Qué significa esto está en [Programas de IA]
 
 - **Registro**: el registro también se puede escribir en un archivo. A diferencia de la ventana, el archivo no oculta nada y puede contener el VIN completo.
 - **Abrir la ubicación de almacenamiento** muestra la carpeta con todo lo que Caruspex ha guardado.
-- **Borrar todos los datos** elimina el garaje, los ajustes y los informes de este aparato. No se puede deshacer. En el coche no cambia
+- **Borrar todos los datos** elimina el garaje, los datos de calibración, los ajustes y los informes de este aparato. No se puede deshacer. En el coche no cambia
   nada. Los archivos que hayas guardado tú se quedan.

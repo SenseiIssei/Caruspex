@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Valores en vivo
 
 ## La página
@@ -46,6 +46,15 @@ El botón junto a un valor así lo ajusta para este coche: desactivarlo del todo
 valor estándar. Si tu coche no da el nivel de combustible por la vía habitual, tu propio valor llena entonces el
 mosaico, los paneles y el ordenador de a bordo. Un valor calculado a partir de otros lee esos otros por sí solo.
 
+Una fórmula también puede usar lo que el garaje sabe del coche, por ejemplo `car{TankCapacity}` para el tamaño del depósito. Todos los nombres
+están en [Ecuaciones](../equations.md).
+
+## Cuando un sensor marca mal
+
+El indicador de combustible de algunos coches marca medio depósito cuando no lo está. Si sabes qué lectura corresponde a qué cantidad, una tabla de
+puntos lo corrige. Caruspex puede recoger esos puntos mientras conduces y repostas. Eso está desactivado hasta que lo activas para el
+coche, en [Calibración](Garage-and-backup.md#calibration) en el garaje.
+
 ## Paneles
 
 Tus propios instrumentos, hasta seis paneles por coche. Cada valor puede ser un número, un reloj redondo, una barra o una línea de su historial.
@@ -62,7 +71,7 @@ aparato. La vista para parabrisas refleja la imagen, para un móvil colocado sob
 
 | Página | Qué hace |
 |---|---|
-| Ordenador de a bordo | distancia, consumo, coste y estilo de conducción; el trayecto se guarda en el garaje |
+| Ordenador de a bordo | distancia, consumo, coste y estilo de conducción; el trayecto se guarda en el garaje. El combustible y el tamaño del motor se guardan para cada coche |
 | Potencia | tiempos de 0 a 100 km/h, de 80 a 120 km/h, de 0 a 60 mph, el cuarto de milla y la frenada, solo en vías cerradas |
 | Comparar trayectos | muestra un trayecto guardado con sus valores mínimos y máximos, o superpone dos, por ejemplo antes y después de una reparación. En un solo trayecto puedes dar nombre a un momento con **Marcar punto**, volver a él y guardar los valores de alrededor como archivo |
 | Estadísticas | mínimo, media y máximo de la medición en curso |

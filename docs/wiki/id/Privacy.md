@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Privasi
 
 Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada pelacakan.
@@ -9,6 +9,7 @@ Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada 
 |---|---|
 | Pengaturan | selalu |
 | Garasi: VIN, pemeriksaan, odometer, pemindaian, perjalanan, catatanmu | setelah menyambungkan mobil |
+| Data kalibrasi: pembacaan sensor yang kamu pilih, tanpa tanggal, tempat, dan VIN | hanya jika kamu menyalakannya untuk sebuah mobil |
 | Rekaman, berkas CSV, laporan | hanya saat kamu menyimpannya |
 | Berkas log | hanya kalau kamu menyalakannya |
 | Laporan crash dan laporan masalah | hanya setelah crash atau saat kamu membuatnya |

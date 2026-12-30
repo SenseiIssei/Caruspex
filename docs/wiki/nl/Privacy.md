@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Privacy
 
 Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen tracking.
@@ -9,6 +9,7 @@ Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen trac
 |---|---|
 | Instellingen | altijd |
 | Garage: VIN, controles, kilometerstand, scans, ritten, je notities | na het verbinden van een auto |
+| Kalibratiegegevens: uitlezingen van de sensoren die je hebt gekozen, zonder datum, plaats en VIN | alleen als je het voor een auto aanzet |
 | Opnames, CSV-bestanden, rapporten | alleen als je ze opslaat |
 | Logbestand | alleen als je het aanzet |
 | Crash- en probleemrapporten | alleen na een crash of als je er een maakt |

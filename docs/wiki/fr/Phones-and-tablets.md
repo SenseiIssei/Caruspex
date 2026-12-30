@@ -1,7 +1,9 @@
-<!-- en: 393a8a78 -->
+<!-- en: caf98ef4 -->
 # Téléphones et tablettes
 
-L'application pour téléphone est le même programme que sur l'ordinateur, avec une présentation adaptée aux petits écrans. **Ni l'application Android ni l'application iPhone n'a encore été confirmée avec un vrai adaptateur dans une vraie voiture**, chaque rapport aide donc.
+L'application pour téléphone est le même programme que sur l'ordinateur, avec une présentation adaptée aux petits écrans. L'application Android a lu quelques
+vraies voitures en Bluetooth, voir [Voitures testées](Tested-cars.md). L'application iPhone ne s'est connectée jusqu'ici qu'à **une seule vraie voiture**, en
+Bluetooth LE. Chaque rapport aide donc.
 
 ## Android
 
@@ -12,12 +14,15 @@ Il faut Android 7 ou plus récent sur un appareil ARM 64 bits. Installez-la comm
 | Wi-Fi, Bluetooth classique, Bluetooth LE | interfaces CAN sur la prise USB |
 | adaptateurs USB sur un câble OTG (FTDI, CH340, CP210x, PL2303) | câbles réseau (ENET, DoIP) |
 | câbles KKL sur un adaptateur OTG, en lecture seule (nouveau dans la 0.36, pas encore essayé sur une voiture) | câbles K+DCAN pour BMW |
-| interfaces CAN (SLCAN, GVRET) et adaptateurs ENET qui ont leur propre Wi-Fi | mesurer en arrière-plan |
+| interfaces CAN (SLCAN, GVRET) et adaptateurs ENET qui ont leur propre Wi-Fi | mesurer en arrière-plan, à deux exceptions près, voir ci-dessous |
 | voiture de démo et enregistrements | |
 
 - **Autorisation** : Android 12 et plus récent demande l'accès aux *appareils à proximité*. Sans lui, aucun adaptateur Bluetooth n'est accessible. Si vous avez refusé, autorisez-le dans les paramètres Android de l'application.
 - **Localisation** : jusqu'à Android 11, le système ne montre les nouveaux appareils Bluetooth que si l'application peut utiliser la localisation et que celle-ci est activée. Caruspex ne lit pas où vous êtes. Les adaptateurs déjà associés fonctionnent sans cela.
 - **Les adaptateurs Wi-Fi** n'ont pas internet. Si Android demande s'il faut rester connecté, répondez oui.
+- **En arrière-plan** : un [ordinateur de bord](Live-values.md#more-measuring-pages) démarré et le
+  [calibrage](Garage-and-backup.md#calibration) continuent quand vous passez à une autre application ou éteignez l'écran. Une
+  notification silencieuse l'indique. Toutes les autres pages s'arrêtent. **Continuer à fonctionner en arrière-plan** dans les réglages désactive cela.
 - **Fichiers** : les enregistrements et les journaux sont dans le dossier de documents de l'application. Les rapports sont des pages HTML.
 - **Mises à jour** : l'application signale qu'il y a une nouvelle version et ouvre la page des versions.
 
@@ -29,7 +34,7 @@ L'application est en test via [TestFlight](https://testflight.apple.com/join/R3R
 
 | Ce qui marche | Ce qui ne marche pas |
 |---|---|
-| adaptateurs Bluetooth LE, par exemple Vgate iCar Pro BLE, vLinker avec LE, OBDLink CX, Veepeak BLE | Bluetooth classique : les boîtiers bon marché avec code PIN, **OBDLink LX** |
+| adaptateurs Bluetooth LE, par exemple Vgate iCar Pro BLE, vLinker avec LE, OBDLink CX, Veepeak BLE, Kingbolen Ediag Elite (celui-ci confirmé dans une voiture) | Bluetooth classique : les boîtiers bon marché avec code PIN, **OBDLink LX** |
 | adaptateurs Wi-Fi | câbles USB, KKL et réseau, interfaces CAN sur câble |
 | interfaces CAN (SLCAN, GVRET) et adaptateurs ENET qui ont leur propre Wi-Fi | |
 | voiture de démo et enregistrements | |

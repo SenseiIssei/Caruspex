@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex is een gratis diagnoseprogramma voor auto's en motoren. Het draait op Windows, Linux en macOS, spreekt 18 talen en werkt met de adapters die mensen echt hebben: de goedkope ELM327-stekker, een OBDLink, een KKL-kabel voor oudere auto's van de Volkswagen-groep, een ENET-kabel voor BMW en professionele CAN-interfaces.
+Caruspex is een gratis diagnoseprogramma voor auto's en motoren. Het draait op Windows, Linux, macOS en Android, spreekt 19 talen en werkt met de adapters die mensen echt hebben: de goedkope ELM327-stekker, een OBDLink, een KKL-kabel voor oudere auto's van de Volkswagen-groep, een ENET-kabel voor BMW en professionele CAN-interfaces.
 
 ![Het overzicht met live meters](screenshot-overview.png)
 

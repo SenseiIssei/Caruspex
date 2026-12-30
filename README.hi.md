@@ -524,7 +524,7 @@ target/release/caruspex_cli health --demo --json > health.json
 ## प्रोजेक्ट की बनावट
 
 ```
-crates/caruspex-i18n/       भाषाएँ: जर्मन और अंग्रेज़ी कोड में, बाकी 16 translations/ से
+crates/caruspex-i18n/       भाषाएँ: जर्मन और अंग्रेज़ी कोड में, बाकी 17 translations/ से
 crates/caruspex-vehicles/   VIN डिकोडर और वाहन कैटलॉग (ब्रांड, मॉडल, पीढ़ियाँ, सॉकेट, बस)
 crates/caruspex-data/       ट्रबल कोड, PID, कंट्रोल यूनिट एड्रेस, कोड से कंपोनेंट की मैपिंग
 crates/caruspex-link/       एडैप्टर तक रास्ते (सीरियल, TCP, Bluetooth LE), ELM327 ड्राइवर, एडैप्टर टेस्ट

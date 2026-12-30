@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Valeurs en direct
 
 ## La page
@@ -40,6 +40,15 @@ valeur qui additionne ou lisse dans le temps, vous choisissez si elle reprend de
 
 Le bouton à côté d'une telle valeur la règle pour cette voiture : la désactiver complètement, la lire à chaque mesure ou l'utiliser comme valeur standard. Si votre voiture ne donne pas le niveau de carburant par la voie habituelle, votre propre valeur remplit alors la tuile, les tableaux et l'ordinateur de bord. Une valeur calculée à partir d'autres lit celles-ci d'elle-même.
 
+Une formule peut aussi utiliser ce que le garage sait de la voiture, par exemple `car{TankCapacity}` pour la taille du réservoir. Tous les noms
+sont dans [Équations](../equations.md).
+
+## Quand un capteur indique une valeur fausse
+
+La jauge à carburant de certaines voitures indique un réservoir à moitié plein alors qu'il ne l'est pas. Si vous savez quelle lecture correspond à quelle quantité,
+un tableau de points corrige cela. Caruspex peut relever ces points pendant que vous roulez et faites le plein. C'est désactivé tant que vous ne l'activez pas
+pour la voiture, sous [Calibrage](Garage-and-backup.md#calibration) dans le garage.
+
 ## Tableaux
 
 Vos propres instruments, jusqu'à six tableaux par voiture. Chaque valeur peut être un chiffre, un cadran rond, une barre ou une courbe de son historique. Seul ce qui est à l'écran est demandé à la voiture.
@@ -54,7 +63,7 @@ De grandes valeurs à lire d'un coup d'œil. Il peut surveiller l'apparition de 
 
 | Page | Ce qu'elle fait |
 |---|---|
-| Ordinateur de bord | distance, consommation, coût et style de conduite ; le trajet est conservé dans le garage |
+| Ordinateur de bord | distance, consommation, coût et style de conduite ; le trajet est conservé dans le garage. Le carburant et la taille du moteur sont enregistrés pour chaque voiture |
 | Puissance | temps de 0 à 100 km/h, de 80 à 120 km/h, de 0 à 60 mph, au quart de mile et freinage, sur routes fermées uniquement |
 | Comparer des trajets | affiche un trajet enregistré avec ses valeurs les plus basses et les plus hautes, ou en superpose deux, par exemple avant et après une réparation. Dans un trajet seul, vous pouvez nommer un instant avec **Marquer le point**, y revenir et enregistrer les valeurs qui l'entourent dans un fichier |
 | Statistiques | minimum, moyenne et maximum de la mesure en cours |

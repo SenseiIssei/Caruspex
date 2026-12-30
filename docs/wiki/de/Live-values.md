@@ -1,4 +1,4 @@
-<!-- en: 1cc38af7 -->
+<!-- en: e05103cc -->
 # Live-Werte
 
 ## Die Seite
@@ -48,6 +48,15 @@ Der Knopf neben so einem Wert stellt ihn für dieses Auto ein: ganz ausschalten,
 Standardwert verwenden. Gibt dein Auto den Tankfüllstand nicht auf dem üblichen Weg her, füllt dann dein eigener Wert die
 Kachel, die Tafeln und den Bordcomputer. Ein Wert, der aus anderen berechnet wird, liest diese von selbst mit.
 
+Eine Formel kann auch benutzen, was die Garage über das Auto weiß, zum Beispiel `car{TankCapacity}` für die Größe des Tanks. Alle
+Namen stehen in [Equations](../equations.md) (Englisch).
+
+## Wenn ein Geber falsch anzeigt
+
+Bei manchen Autos steht die Tankanzeige auf halb voll, obwohl der Tank es nicht ist. Weißt du, welche Anzeige zu welcher Menge
+gehört, rückt eine Tabelle mit Punkten das gerade. Caruspex kann solche Punkte beim Fahren und Tanken sammeln. Das ist aus, bis du
+es für das Auto einschaltest, in der Garage unter [Kalibrierung](Garage-and-backup.md#calibration).
+
 ## Anzeigetafeln
 
 Deine eigenen Instrumente, bis zu sechs Anzeigetafeln je Auto. Jeder Wert kann eine Zahl, ein Rundinstrument, ein Balken
@@ -65,7 +74,7 @@ liegt.
 
 | Seite | Was sie macht |
 |---|---|
-| Bordcomputer | Strecke, Verbrauch, Kosten und Fahrstil; die Fahrt wird in der Garage aufbewahrt |
+| Bordcomputer | Strecke, Verbrauch, Kosten und Fahrstil; die Fahrt wird in der Garage aufbewahrt. Kraftstoff und Hubraum sind für jedes Auto gespeichert |
 | Leistung | Zeiten für 0 bis 100 km/h, 80 bis 120 km/h, 0 bis 60 mph, die Viertelmeile und das Bremsen, nur auf abgesperrten Strecken |
 | Fahrten vergleichen | zeigt eine gespeicherte Fahrt mit ihren kleinsten und größten Werten oder legt zwei übereinander, zum Beispiel vor und nach einer Reparatur. In einer einzelnen Fahrt kannst du einem Moment mit **Stelle markieren** einen Namen geben, zu ihm zurückspringen und die Werte darum herum als Datei speichern |
 | Statistik | Minimum, Durchschnitt und Maximum der laufenden Messung |

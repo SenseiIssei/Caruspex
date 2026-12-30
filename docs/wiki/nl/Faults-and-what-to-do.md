@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Fouten en wat te doen
 
 ## Het foutgeheugen
@@ -19,6 +19,9 @@ Bij elke code zie je:
 | In afwachting | Eén keer gezien, nog niet bevestigd. Het waarschuwingslampje is nog uit. |
 | Opgeslagen | Bevestigd. Het motorlampje brandt meestal. |
 | Permanent | Kan niet met de hand gewist worden. De auto verwijdert hem nadat hij zelf heeft gezien dat de fout weg is. |
+
+Sommige auto's, bijvoorbeeld van Ford, geven ook elke code op waarvan de test alleen nog niet is uitgevoerd. Dat zijn geen storingen, dus Caruspex
+laat ze weg.
 
 Bij remmen, besturing, airbag en ABS belooft Caruspex niet dat je kunt doorrijden. Dat kan een foutcode niet weten.
 
