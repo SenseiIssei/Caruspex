@@ -39,7 +39,8 @@ export const LANGUAGES: readonly LanguageInfo[] = [
   { code: "tr", nativeName: "Türkçe", rightToLeft: false },
   { code: "ar", nativeName: "العربية", rightToLeft: true },
   { code: "he", nativeName: "עברית", rightToLeft: true },
-  { code: "zh", nativeName: "中文", rightToLeft: false },
+  { code: "zh", nativeName: "简体中文", rightToLeft: false },
+  { code: "zh-Hant", nativeName: "繁體中文", rightToLeft: false },
   { code: "ja", nativeName: "日本語", rightToLeft: false },
   { code: "ko", nativeName: "한국어", rightToLeft: false },
   { code: "hi", nativeName: "हिन्दी", rightToLeft: false },
@@ -89,7 +90,9 @@ export function locale(): string {
 export function effectiveLanguage(setting: string): string {
   if ((languageCodes as string[]).includes(setting)) return setting;
   const system = (typeof navigator !== "undefined" ? navigator.language : "en").toLowerCase();
-  const raw = system.split(/[-_]/)[0] ?? "en";
+  const [raw = "en", ...rest] = system.split(/[-_]/);
+  // Traditional in Taiwan, Hong Kong and Macau, unless the script is named.
+  if (raw === "zh" && ["hant", "tw", "hk", "mo"].includes(rest.find((part) => /^(hans|hant|tw|hk|mo)$/.test(part)) ?? "")) return "zh-Hant";
   // Android and older systems still call Hebrew "iw".
   const base = raw === "iw" ? "he" : raw;
   return (languageCodes as string[]).includes(base) ? base : "en";

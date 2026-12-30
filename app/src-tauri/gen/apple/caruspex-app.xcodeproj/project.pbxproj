@@ -52,6 +52,7 @@
 		59B9D14D6EB3A6D9CE36C338 /* id */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		5A85F7883CAC0F610F24FED7 /* webview_mac.rs */ = {isa = PBXFileReference; path = webview_mac.rs; sourceTree = "<group>"; };
 		5ADAEB154DCE7F0C0EC928C0 /* reconnect.rs */ = {isa = PBXFileReference; path = reconnect.rs; sourceTree = "<group>"; };
+		5C1E0B7A94D34F2E8A6B13D7 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		5C6B8B6A3204277954E6EC15 /* link.rs */ = {isa = PBXFileReference; path = link.rs; sourceTree = "<group>"; };
 		5E687C2C2F287BD2795470C2 /* convert.rs */ = {isa = PBXFileReference; path = convert.rs; sourceTree = "<group>"; };
 		625D4FDFE806AC8B41BB36E2 /* crash.rs */ = {isa = PBXFileReference; path = crash.rs; sourceTree = "<group>"; };
@@ -320,6 +321,7 @@
 				tr,
 				uk,
 				"zh-Hans",
+				"zh-Hant",
 			);
 			mainGroup = EC74C113CA9FE9EFB66E6E28;
 			minimizedProjectReferenceProxies = 1;
@@ -405,6 +407,7 @@
 				EF9ECD38612573F6E01FD6C4 /* tr */,
 				6EF54FE0DCBE85484FD388EB /* uk */,
 				04A23487DECD5C7C1B86E7A0 /* zh-Hans */,
+				5C1E0B7A94D34F2E8A6B13D7 /* zh-Hant */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

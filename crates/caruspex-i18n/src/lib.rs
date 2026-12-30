@@ -25,6 +25,7 @@ pub enum Language {
     Turkish,
     Arabic,
     Chinese,
+    TraditionalChinese,
     Japanese,
     Korean,
     Hindi,
@@ -35,14 +36,14 @@ pub enum Language {
 #[derive(Clone, Copy, Debug)]
 pub struct LanguageInfo {
     pub id: Language,
-    /// ISO 639-1: "de", "en", "zh", ...
+    /// ISO 639-1: "de", "en", "zh", ...; with the script for "zh-Hant".
     pub code: &'static str,
     /// As the language calls itself.
     pub native_name: &'static str,
     pub right_to_left: bool,
 }
 
-const TABLE: [LanguageInfo; 19] = [
+const TABLE: [LanguageInfo; 20] = [
     LanguageInfo {
         id: Language::German,
         code: "de",
@@ -124,7 +125,13 @@ const TABLE: [LanguageInfo; 19] = [
     LanguageInfo {
         id: Language::Chinese,
         code: "zh",
-        native_name: "中文",
+        native_name: "简体中文",
+        right_to_left: false,
+    },
+    LanguageInfo {
+        id: Language::TraditionalChinese,
+        code: "zh-Hant",
+        native_name: "繁體中文",
         right_to_left: false,
     },
     LanguageInfo {
@@ -169,17 +176,19 @@ pub fn language_info(language: Language) -> &'static LanguageInfo {
 }
 
 /// By code ("fr", also "fr_FR" or "pt-BR"); English if the code is unknown.
+/// Chinese is traditional in Taiwan, Hong Kong and Macau, unless the code
+/// names the script.
 pub fn language_from_code(code: &str) -> Language {
-    let short: String = code
-        .chars()
-        .take_while(|c| c.is_ascii_alphabetic())
-        .collect::<String>()
-        .to_ascii_lowercase();
-    // Android and older systems still call Hebrew "iw".
-    let short = if short == "iw" {
-        "he".to_string()
-    } else {
-        short
+    let code = code.to_ascii_lowercase();
+    let mut parts = code.split(|c: char| !c.is_ascii_alphanumeric());
+    let short = match parts.next().unwrap_or("") {
+        // Android and older systems still call Hebrew "iw".
+        "iw" => "he",
+        "zh" => match parts.find(|p| matches!(*p, "hans" | "hant" | "tw" | "hk" | "mo")) {
+            None | Some("hans") => "zh",
+            Some(_) => return Language::TraditionalChinese,
+        },
+        short => short,
     };
     TABLE
         .iter()
@@ -395,11 +404,31 @@ mod tests {
         assert_eq!(language_from_code("pt-BR"), Language::Portuguese);
         assert_eq!(language_from_code("fr_FR"), Language::French);
         assert_eq!(language_from_code("xx"), Language::English);
-        assert_eq!(languages().len(), 19);
+        assert_eq!(languages().len(), 20);
         assert!(language_info(Language::Arabic).right_to_left);
         assert!(language_info(Language::Hebrew).right_to_left);
         assert_eq!(language_from_code("he-IL"), Language::Hebrew);
         assert_eq!(language_from_code("iw"), Language::Hebrew);
+        for info in languages() {
+            assert_eq!(language_from_code(info.code), info.id, "{}", info.code);
+        }
+    }
+
+    #[test]
+    fn traditional_chinese_is_made_from_the_simplified_texts() {
+        for code in ["zh-TW", "zh_HK.UTF-8", "zh-MO", "zh-Hant-TW", "zh-hant"] {
+            assert_eq!(language_from_code(code), Language::TraditionalChinese);
+        }
+        for code in ["zh", "zh-CN", "zh_SG", "zh-Hans-HK"] {
+            assert_eq!(language_from_code(code), Language::Chinese, "{code}");
+        }
+        let both = |en| {
+            let text = |language| translate_core(language, en);
+            (text(Language::Chinese), text(Language::TraditionalChinese))
+        };
+        // A character, and a word that is another one in Taiwan.
+        assert_eq!(both("Spark plugs"), ("火花塞", "火星塞"));
+        assert_eq!(both("Engine"), ("发动机", "引擎"));
     }
 
     #[test]
@@ -470,10 +499,10 @@ mod tests {
     #[test]
     fn catalogs_are_packed() {
         // About 11.7 MB of texts as JSON; packed, with the English texts
-        // stored once, they must stay far below (2.59 MB with the health
-        // check and battery test in every language).
+        // stored once, they must stay far below (2.73 MB with Traditional
+        // Chinese, 0.13 MB of it).
         let packed = ENGLISH.bytes.len() + PACKED.iter().map(|(_, p)| p.bytes.len()).sum::<usize>();
-        assert!(packed > 100_000 && packed < 2_800_000, "{packed}");
+        assert!(packed > 100_000 && packed < 3_000_000, "{packed}");
         assert_eq!(translate_core(Language::Spanish, "unknown"), "desconocido");
         assert_ne!(
             translate_core(Language::Japanese, "unknown"),

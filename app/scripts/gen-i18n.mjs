@@ -8,6 +8,10 @@
 // source" each, so the frontend looks texts up exactly the way Qt's tr() did. English comes from the source files themselves. Texts that
 // are new in this interface live in src/i18n/new-texts.json and are merged in
 // with their English text until they get translated.
+//
+// Traditional Chinese (zh-Hant) has no folder: it is made here from the
+// simplified texts with the words of translations/zh-Hant.txt, the way
+// crates/caruspex-i18n/traditional.rs does it for the core.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -93,6 +97,20 @@ writeFileSync(join(out, "en.json"), JSON.stringify({ keys: order.join(" "), text
 const RIGHT_TO_LEFT = ["ar", "he"];
 const degreesInOrder = (text) => (Array.isArray(text) ? text.map(degreesInOrder) : text.replace(/((?:(?<![\p{L}\p{N}])-)?(?:%\d+|\d[\d.,]*) ?)?°[CF]/gu, "\u2066$&\u2069"));
 
+const words = new Map();
+for (const line of readFileSync(join(root, "zh-Hant.txt"), "utf8").split(/\r?\n/)) {
+  if (!line || line.startsWith("#")) continue;
+  const [from, to] = line.split("\t");
+  if (!from || !to || words.has(from)) {
+    console.error(`i18n: zh-Hant.txt: "${line}" is there twice or lacks its other side.`);
+    process.exit(1);
+  }
+  words.set(from, to);
+}
+// The longest entry wins at every place, so a word beats its characters.
+const anyWord = new RegExp([...words.keys()].sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "g");
+const traditional = (text) => (Array.isArray(text) ? text.map(traditional) : (text?.replace(anyWord, (w) => words.get(w)) ?? null));
+
 let summary = `en ${Object.keys(english).length}`;
 let totalMissing = 0;
 for (const code of languages) {
@@ -117,7 +135,9 @@ for (const code of languages) {
   }
   if (RIGHT_TO_LEFT.includes(code)) for (const k in catalog) catalog[k] = degreesInOrder(catalog[k]);
   // null where this language has no text, so the places stay the same.
-  writeFileSync(join(out, `${code}.json`), JSON.stringify(order.map((k) => catalog[k] ?? null)));
+  const texts = order.map((k) => catalog[k] ?? null);
+  writeFileSync(join(out, `${code}.json`), JSON.stringify(texts));
+  if (code === "zh") writeFileSync(join(out, "zh-Hant.json"), JSON.stringify(texts.map(traditional)));
   totalMissing += missing;
   summary += `, ${code} ${Object.keys(catalog).length}${missing ? ` (${missing} missing)` : ""}`;
 }
@@ -144,11 +164,13 @@ for (const code of languages) {
     const text = byId[entry.id];
     if (typeof text === "string" && text !== "") catalog[entry.en] = RIGHT_TO_LEFT.includes(code) ? degreesInOrder(text) : text;
   }
-  writeFileSync(join(out, `core-${code}.json`), JSON.stringify(coreEnglish.map((en) => catalog[en] ?? null)));
+  const texts = coreEnglish.map((en) => catalog[en] ?? null);
+  writeFileSync(join(out, `core-${code}.json`), JSON.stringify(texts));
+  if (code === "zh") writeFileSync(join(out, "core-zh-Hant.json"), JSON.stringify(texts.map(traditional)));
 }
 
 // The list of languages with a catalog, for the settings page and the loader.
-writeFileSync(join(out, "languages.json"), JSON.stringify(["de", "en", ...languages]));
+writeFileSync(join(out, "languages.json"), JSON.stringify(["de", "en", ...languages, "zh-Hant"]));
 console.log(`i18n: ${source.length} texts, ${newTexts.length} new; ${summary}; core ${coreSource.length}`);
 
 // In the CI (I18N_STRICT=1) a missing translation fails the build, so new

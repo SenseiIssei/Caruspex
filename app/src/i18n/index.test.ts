@@ -1,7 +1,8 @@
 // The interface catalogs are keyed by textKey(); the generator and the
 // lookup must agree on it, or every text would fall back to German.
-import { afterAll, describe, expect, it } from "vitest";
-import { localeDate, localeDateTime, localeNumber, setLanguage, t, textKey, tn } from "./index";
+import { afterAll, describe, expect, it, vi } from "vitest";
+import languageCodes from "./generated/languages.json";
+import { effectiveLanguage, LANGUAGES, localeDate, localeDateTime, localeNumber, setLanguage, t, textKey, tn } from "./index";
 
 describe("interface catalogs", () => {
   afterAll(() => setLanguage("de"));
@@ -24,6 +25,20 @@ describe("interface catalogs", () => {
     const japanese = t(context, de);
     expect(japanese).not.toBe(de);
     expect(japanese).not.toBe(english);
+  });
+
+  it("lists every language that has a catalog", () => {
+    expect(LANGUAGES.map((l) => l.code).sort()).toEqual([...languageCodes].sort());
+  });
+
+  it("makes traditional Chinese from the simplified texts, for Taiwan, Hong Kong and Macau", async () => {
+    const text = async (code: string) => (await setLanguage(code), t("caruspex::MainWindow", "Einstellungen"));
+    expect(await text("zh")).toBe("设置");
+    expect(await text("zh-Hant")).toBe("設定");
+    const system = vi.spyOn(navigator, "language", "get");
+    for (const tag of ["zh-TW", "zh-HK", "zh-Hant-MO", "zh-Hant"]) expect(effectiveLanguage((system.mockReturnValue(tag), "auto"))).toBe("zh-Hant");
+    for (const tag of ["zh", "zh-CN", "zh-SG", "zh-Hans-HK"]) expect(effectiveLanguage((system.mockReturnValue(tag), "auto"))).toBe("zh");
+    system.mockRestore();
   });
 
   it("forms singular and plural in German, which has no catalog", async () => {
