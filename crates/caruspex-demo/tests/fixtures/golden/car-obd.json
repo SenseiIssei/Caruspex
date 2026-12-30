@@ -40,19 +40,19 @@
         },
         {
           "send": "0120",
-          "expect": "7E8 06 41 20 A0 03 A0 11 AA \r7E9 06 41 20 00 00 00 01 AA \r\r>"
+          "expect": "7E8 06 41 20 A0 07 A0 11 AA \r7E9 06 41 20 00 00 00 01 AA \r\r>"
         },
         {
           "send": "0140",
-          "expect": "7E8 06 41 40 FE DC 80 15 AA \r7E9 06 41 40 00 00 00 01 AA \r\r>"
+          "expect": "7E8 06 41 40 FE DC 80 55 AA \r7E9 06 41 40 00 00 00 01 AA \r\r>"
         },
         {
           "send": "0160",
-          "expect": "7E8 06 41 60 E0 00 00 03 AA \r7E9 06 41 60 00 00 00 01 AA \r\r>"
+          "expect": "7E8 06 41 60 E2 00 00 03 AA \r7E9 06 41 60 00 00 00 01 AA \r\r>"
         },
         {
           "send": "0180",
-          "expect": "7E8 06 41 80 00 00 00 01 AA \r7E9 06 41 80 00 00 00 01 AA \r\r>"
+          "expect": "7E8 06 41 80 00 04 00 0D AA \r7E9 06 41 80 00 00 00 01 AA \r\r>"
         },
         {
           "send": "01A0",
@@ -90,7 +90,7 @@
         },
         {
           "send": "0107",
-          "expect": "7E8 03 41 07 96 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 07 9F AA AA AA AA \r\r>"
         },
         {
           "send": "010B",
@@ -147,6 +147,10 @@
         {
           "send": "0123",
           "expect": "7E8 04 41 23 00 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
         },
         {
           "send": "012F",
@@ -221,6 +225,10 @@
           "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
         },
         {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 00 AA AA AA AA \r\r>"
+        },
+        {
           "send": "015C",
           "expect": "7E8 03 41 5C 34 AA AA AA AA \r\r>"
         },
@@ -238,15 +246,31 @@
         },
         {
           "send": "0163",
-          "expect": "7E8 04 41 63 00 F0 AA AA AA \r\r>"
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 34 34 AA AA \r\r>"
         },
         {
           "send": "017F",
           "expect": "7E8 10 0F 41 7F 03 00 3F 0F \r7E8 21 C0 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
         },
         {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 7D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 00 00 00 AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 00 00 AA AA AA \r\r>"
+        },
+        {
           "send": "01A4",
-          "expect": "7E9 06 41 A4 02 00 00 00 AA \r\r>"
+          "expect": "7E9 06 41 A4 03 00 00 00 AA \r\r>"
         },
         {
           "send": "01A6",
@@ -263,7 +287,7 @@
         {
           "at_s": 4.5,
           "send": "ATRV",
-          "expect": "10.2V\r\r>"
+          "expect": "10.6V\r\r>"
         },
         {
           "send": "0101",
@@ -287,7 +311,7 @@
         },
         {
           "send": "0107",
-          "expect": "7E8 03 41 07 96 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 07 9F AA AA AA AA \r\r>"
         },
         {
           "send": "010B",
@@ -295,7 +319,7 @@
         },
         {
           "send": "010C",
-          "expect": "7E8 04 41 0C 03 60 AA AA AA \r\r>"
+          "expect": "7E8 04 41 0C 04 2E AA AA AA \r\r>"
         },
         {
           "send": "010D",
@@ -346,6 +370,10 @@
           "expect": "7E8 04 41 23 01 2C AA AA AA \r\r>"
         },
         {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
+        },
+        {
           "send": "012F",
           "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
         },
@@ -371,7 +399,7 @@
         },
         {
           "send": "0142",
-          "expect": "7E8 04 41 42 27 36 AA AA AA \r\r>"
+          "expect": "7E8 04 41 42 28 7B AA AA AA \r\r>"
         },
         {
           "send": "0143",
@@ -418,6 +446,10 @@
           "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
         },
         {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 00 AA AA AA AA \r\r>"
+        },
+        {
           "send": "015C",
           "expect": "7E8 03 41 5C 34 AA AA AA AA \r\r>"
         },
@@ -435,15 +467,31 @@
         },
         {
           "send": "0163",
-          "expect": "7E8 04 41 63 00 F0 AA AA AA \r\r>"
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 34 34 AA AA \r\r>"
         },
         {
           "send": "017F",
           "expect": "7E8 10 0F 41 7F 03 00 3F 0F \r7E8 21 C0 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
         },
         {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 7D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 00 00 00 AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 00 00 AA AA AA \r\r>"
+        },
+        {
           "send": "01A4",
-          "expect": "7E9 06 41 A4 02 00 00 00 AA \r\r>"
+          "expect": "7E9 06 41 A4 03 00 00 00 AA \r\r>"
         },
         {
           "send": "01A6",
@@ -451,16 +499,16 @@
         },
         {
           "send": "010C0D05",
-          "expect": "7E8 10 08 41 0C 03 60 0D 00 \r7E8 21 05 34 AA AA AA AA AA \r\r>"
+          "expect": "7E8 10 08 41 0C 04 2E 0D 00 \r7E8 21 05 34 AA AA AA AA AA \r\r>"
         },
         {
           "send": "0104050B0C0D0F",
-          "expect": "7E8 10 0E 41 04 00 05 34 0B \r7E8 21 63 0C 03 60 0D 00 0F \r7E8 22 36 AA AA AA AA AA AA \r\r>"
+          "expect": "7E8 10 0E 41 04 00 05 34 0B \r7E8 21 63 0C 04 2E 0D 00 0F \r7E8 22 36 AA AA AA AA AA AA \r\r>"
         },
         {
           "at_s": 20.0,
           "send": "ATRV",
-          "expect": "13.8V\r\r>"
+          "expect": "13.9V\r\r>"
         },
         {
           "send": "0101",
@@ -472,11 +520,11 @@
         },
         {
           "send": "0104",
-          "expect": "7E8 03 41 04 42 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 04 47 AA AA AA AA \r\r>"
         },
         {
           "send": "0105",
-          "expect": "7E8 03 41 05 3A AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 05 35 AA AA AA AA \r\r>"
         },
         {
           "send": "0106",
@@ -484,15 +532,15 @@
         },
         {
           "send": "0107",
-          "expect": "7E8 03 41 07 96 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 07 92 AA AA AA AA \r\r>"
         },
         {
           "send": "010B",
-          "expect": "7E8 03 41 0B 2A AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 0B 1F AA AA AA AA \r\r>"
         },
         {
           "send": "010C",
-          "expect": "7E8 04 41 0C 10 CC AA AA AA \r\r>"
+          "expect": "7E8 04 41 0C 11 2B AA AA AA \r\r>"
         },
         {
           "send": "010D",
@@ -500,19 +548,19 @@
         },
         {
           "send": "010E",
-          "expect": "7E8 03 41 0E 81 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 0E 77 AA AA AA AA \r\r>"
         },
         {
           "send": "010F",
-          "expect": "7E8 03 41 0F 3E AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 0F 36 AA AA AA AA \r\r>"
         },
         {
           "send": "0110",
-          "expect": "7E8 04 41 10 01 93 AA AA AA \r\r>"
+          "expect": "7E8 04 41 10 01 3A AA AA AA \r\r>"
         },
         {
           "send": "0111",
-          "expect": "7E8 03 41 11 25 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 11 31 AA AA AA AA \r\r>"
         },
         {
           "send": "0113",
@@ -520,7 +568,7 @@
         },
         {
           "send": "0114",
-          "expect": "7E8 04 41 14 7C FF AA AA AA \r\r>"
+          "expect": "7E8 04 41 14 83 FF AA AA AA \r\r>"
         },
         {
           "send": "0115",
@@ -540,7 +588,11 @@
         },
         {
           "send": "0123",
-          "expect": "7E8 04 41 23 01 C2 AA AA AA \r\r>"
+          "expect": "7E8 04 41 23 02 C2 AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
         },
         {
           "send": "012F",
@@ -560,7 +612,7 @@
         },
         {
           "send": "013C",
-          "expect": "7E8 04 41 3C 03 69 AA AA AA \r\r>"
+          "expect": "7E8 04 41 3C 07 6D AA AA AA \r\r>"
         },
         {
           "send": "0141",
@@ -568,15 +620,1341 @@
         },
         {
           "send": "0142",
-          "expect": "7E8 04 41 42 35 3F AA AA AA \r\r>"
+          "expect": "7E8 04 41 42 35 98 AA AA AA \r\r>"
         },
         {
           "send": "0143",
-          "expect": "7E8 04 41 43 00 3F AA AA AA \r\r>"
+          "expect": "7E8 04 41 43 00 3C AA AA AA \r\r>"
         },
         {
           "send": "0144",
-          "expect": "7E8 04 41 44 78 52 AA AA AA \r\r>"
+          "expect": "7E8 04 41 44 73 68 AA AA AA \r\r>"
+        },
+        {
+          "send": "0145",
+          "expect": "7E8 03 41 45 0E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0146",
+          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0147",
+          "expect": "7E8 03 41 47 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0149",
+          "expect": "7E8 03 41 49 26 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014A",
+          "expect": "7E8 03 41 4A 13 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014C",
+          "expect": "7E8 03 41 4C 0E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014D",
+          "expect": "7E8 04 41 4D 04 F6 AA AA AA \r\r>"
+        },
+        {
+          "send": "014E",
+          "expect": "7E8 04 41 4E 0A 14 AA AA AA \r\r>"
+        },
+        {
+          "send": "0151",
+          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015C",
+          "expect": "7E8 03 41 5C 35 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015E",
+          "expect": "7E8 04 41 5E 00 1A AA AA AA \r\r>"
+        },
+        {
+          "send": "0161",
+          "expect": "7E8 03 41 61 94 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0162",
+          "expect": "7E8 03 41 62 94 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0163",
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 35 34 AA AA \r\r>"
+        },
+        {
+          "send": "017F",
+          "expect": "7E8 10 0F 41 7F 03 00 3F 0F \r7E8 21 CF 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 8F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 0E 00 0E AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 00 45 AA AA AA \r\r>"
+        },
+        {
+          "send": "01A4",
+          "expect": "7E9 06 41 A4 03 10 10 68 AA \r\r>"
+        },
+        {
+          "send": "01A6",
+          "expect": "7E8 06 41 A6 00 07 5B 56 AA \r\r>"
+        },
+        {
+          "send": "010C0D05",
+          "expect": "7E8 10 08 41 0C 11 2B 0D 00 \r7E8 21 05 35 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0104050B0C0D0F",
+          "expect": "7E8 10 0E 41 04 47 05 35 0B \r7E8 21 1F 0C 11 2B 0D 00 0F \r7E8 22 36 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "at_s": 55.0,
+          "send": "ATRV",
+          "expect": "14.2V\r\r>"
+        },
+        {
+          "send": "0101",
+          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
+        },
+        {
+          "send": "0103",
+          "expect": "7E8 04 41 03 01 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0104",
+          "expect": "7E8 03 41 04 8A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0105",
+          "expect": "7E8 03 41 05 39 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0106",
+          "expect": "7E8 03 41 06 80 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0107",
+          "expect": "7E8 03 41 07 8A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010B",
+          "expect": "7E8 03 41 0B 3E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010C",
+          "expect": "7E8 04 41 0C 25 6B AA AA AA \r\r>"
+        },
+        {
+          "send": "010D",
+          "expect": "7E8 03 41 0D 15 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010E",
+          "expect": "7E8 03 41 0E B2 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010F",
+          "expect": "7E8 03 41 0F 37 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0110",
+          "expect": "7E8 04 41 10 06 E1 AA AA AA \r\r>"
+        },
+        {
+          "send": "0111",
+          "expect": "7E8 03 41 11 47 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0113",
+          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0114",
+          "expect": "7E8 04 41 14 9C FF AA AA AA \r\r>"
+        },
+        {
+          "send": "0115",
+          "expect": "7E8 04 41 15 82 FF AA AA AA \r\r>"
+        },
+        {
+          "send": "011C",
+          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "011F",
+          "expect": "7E8 04 41 1F 00 32 AA AA AA \r\r>"
+        },
+        {
+          "send": "0121",
+          "expect": "7E8 04 41 21 01 38 AA AA AA \r\r>"
+        },
+        {
+          "send": "0123",
+          "expect": "7E8 04 41 23 04 16 AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "012F",
+          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0130",
+          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0131",
+          "expect": "7E8 04 41 31 07 32 AA AA AA \r\r>"
+        },
+        {
+          "send": "0133",
+          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "013C",
+          "expect": "7E8 04 41 3C 12 9F AA AA AA \r\r>"
+        },
+        {
+          "send": "0141",
+          "expect": "7E8 06 41 41 00 07 E1 E1 AA \r\r>"
+        },
+        {
+          "send": "0142",
+          "expect": "7E8 04 41 42 36 9B AA AA AA \r\r>"
+        },
+        {
+          "send": "0143",
+          "expect": "7E8 04 41 43 00 8D AA AA AA \r\r>"
+        },
+        {
+          "send": "0144",
+          "expect": "7E8 04 41 44 73 F3 AA AA AA \r\r>"
+        },
+        {
+          "send": "0145",
+          "expect": "7E8 03 41 45 2A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0146",
+          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0147",
+          "expect": "7E8 03 41 47 4A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0149",
+          "expect": "7E8 03 41 49 7B AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014A",
+          "expect": "7E8 03 41 4A 3D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014C",
+          "expect": "7E8 03 41 4C 2A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014D",
+          "expect": "7E8 04 41 4D 04 F6 AA AA AA \r\r>"
+        },
+        {
+          "send": "014E",
+          "expect": "7E8 04 41 4E 0A 14 AA AA AA \r\r>"
+        },
+        {
+          "send": "0151",
+          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 6A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015C",
+          "expect": "7E8 03 41 5C 37 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015E",
+          "expect": "7E8 04 41 5E 00 8A AA AA AA \r\r>"
+        },
+        {
+          "send": "0161",
+          "expect": "7E8 03 41 61 B3 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0162",
+          "expect": "7E8 03 41 62 B2 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0163",
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 39 35 AA AA \r\r>"
+        },
+        {
+          "send": "017F",
+          "expect": "7E8 10 0F 41 7F 03 00 3F 0F \r7E8 21 F2 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 8E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 48 00 48 AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 01 62 AA AA AA \r\r>"
+        },
+        {
+          "send": "01A4",
+          "expect": "7E9 06 41 A4 03 10 10 68 AA \r\r>"
+        },
+        {
+          "send": "01A6",
+          "expect": "7E8 06 41 A6 00 07 5B 56 AA \r\r>"
+        },
+        {
+          "send": "010C0D05",
+          "expect": "7E8 10 08 41 0C 25 6B 0D 15 \r7E8 21 05 39 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0104050B0C0D0F",
+          "expect": "7E8 10 0E 41 04 8A 05 39 0B \r7E8 21 3E 0C 25 6B 0D 15 0F \r7E8 22 37 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "at_s": 70.0,
+          "send": "ATRV",
+          "expect": "14.2V\r\r>"
+        },
+        {
+          "send": "0101",
+          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
+        },
+        {
+          "send": "0103",
+          "expect": "7E8 04 41 03 01 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0104",
+          "expect": "7E8 03 41 04 4D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0105",
+          "expect": "7E8 03 41 05 3C AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0106",
+          "expect": "7E8 03 41 06 80 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0107",
+          "expect": "7E8 03 41 07 89 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010B",
+          "expect": "7E8 03 41 0B 22 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010C",
+          "expect": "7E8 04 41 0C 16 2E AA AA AA \r\r>"
+        },
+        {
+          "send": "010D",
+          "expect": "7E8 03 41 0D 1F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010E",
+          "expect": "7E8 03 41 0E B7 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010F",
+          "expect": "7E8 03 41 0F 38 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0110",
+          "expect": "7E8 04 41 10 01 E1 AA AA AA \r\r>"
+        },
+        {
+          "send": "0111",
+          "expect": "7E8 03 41 11 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0113",
+          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0114",
+          "expect": "7E8 04 41 14 9C FF AA AA AA \r\r>"
+        },
+        {
+          "send": "0115",
+          "expect": "7E8 04 41 15 82 FF AA AA AA \r\r>"
+        },
+        {
+          "send": "011C",
+          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "011F",
+          "expect": "7E8 04 41 1F 00 41 AA AA AA \r\r>"
+        },
+        {
+          "send": "0121",
+          "expect": "7E8 04 41 21 01 38 AA AA AA \r\r>"
+        },
+        {
+          "send": "0123",
+          "expect": "7E8 04 41 23 02 EA AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "012F",
+          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0130",
+          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0131",
+          "expect": "7E8 04 41 31 07 32 AA AA AA \r\r>"
+        },
+        {
+          "send": "0133",
+          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "013C",
+          "expect": "7E8 04 41 3C 17 02 AA AA AA \r\r>"
+        },
+        {
+          "send": "0141",
+          "expect": "7E8 06 41 41 00 07 E1 E1 AA \r\r>"
+        },
+        {
+          "send": "0142",
+          "expect": "7E8 04 41 42 36 D7 AA AA AA \r\r>"
+        },
+        {
+          "send": "0143",
+          "expect": "7E8 04 41 43 00 44 AA AA AA \r\r>"
+        },
+        {
+          "send": "0144",
+          "expect": "7E8 04 41 44 74 59 AA AA AA \r\r>"
+        },
+        {
+          "send": "0145",
+          "expect": "7E8 03 41 45 13 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0146",
+          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0147",
+          "expect": "7E8 03 41 47 37 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0149",
+          "expect": "7E8 03 41 49 3D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014A",
+          "expect": "7E8 03 41 4A 1F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014C",
+          "expect": "7E8 03 41 4C 13 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014D",
+          "expect": "7E8 04 41 4D 04 F7 AA AA AA \r\r>"
+        },
+        {
+          "send": "014E",
+          "expect": "7E8 04 41 4E 0A 15 AA AA AA \r\r>"
+        },
+        {
+          "send": "0151",
+          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 1D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015C",
+          "expect": "7E8 03 41 5C 39 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015E",
+          "expect": "7E8 04 41 5E 00 25 AA AA AA \r\r>"
+        },
+        {
+          "send": "0161",
+          "expect": "7E8 03 41 61 97 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0162",
+          "expect": "7E8 03 41 62 96 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0163",
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 3C 35 AA AA \r\r>"
+        },
+        {
+          "send": "017F",
+          "expect": "7E8 10 0F 41 7F 03 00 3F 10 \r7E8 21 01 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 8E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 13 00 13 AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 00 65 AA AA AA \r\r>"
+        },
+        {
+          "send": "01A4",
+          "expect": "7E9 06 41 A4 03 30 06 72 AA \r\r>"
+        },
+        {
+          "send": "01A6",
+          "expect": "7E8 06 41 A6 00 07 5B 57 AA \r\r>"
+        },
+        {
+          "send": "010C0D05",
+          "expect": "7E8 10 08 41 0C 16 2E 0D 1F \r7E8 21 05 3C AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0104050B0C0D0F",
+          "expect": "7E8 10 0E 41 04 4D 05 3C 0B \r7E8 21 22 0C 16 2E 0D 1F 0F \r7E8 22 38 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "at_s": 125.0,
+          "send": "ATRV",
+          "expect": "14.2V\r\r>"
+        },
+        {
+          "send": "0101",
+          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
+        },
+        {
+          "send": "0103",
+          "expect": "7E8 04 41 03 02 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0104",
+          "expect": "7E8 03 41 04 2A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0105",
+          "expect": "7E8 03 41 05 46 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0106",
+          "expect": "7E8 03 41 06 95 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0107",
+          "expect": "7E8 03 41 07 89 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010B",
+          "expect": "7E8 03 41 0B 15 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010C",
+          "expect": "7E8 04 41 0C 12 46 AA AA AA \r\r>"
+        },
+        {
+          "send": "010D",
+          "expect": "7E8 03 41 0D 1D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010E",
+          "expect": "7E8 03 41 0E BD AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010F",
+          "expect": "7E8 03 41 0F 38 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0110",
+          "expect": "7E8 04 41 10 00 B6 AA AA AA \r\r>"
+        },
+        {
+          "send": "0111",
+          "expect": "7E8 03 41 11 2D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0113",
+          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0114",
+          "expect": "7E8 04 41 14 5A 95 AA AA AA \r\r>"
+        },
+        {
+          "send": "0115",
+          "expect": "7E8 04 41 15 8B FF AA AA AA \r\r>"
+        },
+        {
+          "send": "011C",
+          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "011F",
+          "expect": "7E8 04 41 1F 00 78 AA AA AA \r\r>"
+        },
+        {
+          "send": "0121",
+          "expect": "7E8 04 41 21 01 39 AA AA AA \r\r>"
+        },
+        {
+          "send": "0123",
+          "expect": "7E8 04 41 23 02 52 AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "012F",
+          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0130",
+          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0131",
+          "expect": "7E8 04 41 31 07 33 AA AA AA \r\r>"
+        },
+        {
+          "send": "0133",
+          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "013C",
+          "expect": "7E8 04 41 3C 1C C0 AA AA AA \r\r>"
+        },
+        {
+          "send": "0141",
+          "expect": "7E8 06 41 41 00 07 E1 A1 AA \r\r>"
+        },
+        {
+          "send": "0142",
+          "expect": "7E8 04 41 42 36 B5 AA AA AA \r\r>"
+        },
+        {
+          "send": "0143",
+          "expect": "7E8 04 41 43 00 23 AA AA AA \r\r>"
+        },
+        {
+          "send": "0144",
+          "expect": "7E8 04 41 44 80 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0145",
+          "expect": "7E8 03 41 45 0A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0146",
+          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0147",
+          "expect": "7E8 03 41 47 30 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0149",
+          "expect": "7E8 03 41 49 26 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014A",
+          "expect": "7E8 03 41 4A 13 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014C",
+          "expect": "7E8 03 41 4C 0A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014D",
+          "expect": "7E8 04 41 4D 04 F8 AA AA AA \r\r>"
+        },
+        {
+          "send": "014E",
+          "expect": "7E8 04 41 4E 0A 16 AA AA AA \r\r>"
+        },
+        {
+          "send": "0151",
+          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015C",
+          "expect": "7E8 03 41 5C 3F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015E",
+          "expect": "7E8 04 41 5E 00 0F AA AA AA \r\r>"
+        },
+        {
+          "send": "0161",
+          "expect": "7E8 03 41 61 8A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0162",
+          "expect": "7E8 03 41 62 8A AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0163",
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 46 36 AA AA \r\r>"
+        },
+        {
+          "send": "017F",
+          "expect": "7E8 10 0F 41 7F 03 00 3F 10 \r7E8 21 38 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 8D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 08 00 08 AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 00 2B AA AA AA \r\r>"
+        },
+        {
+          "send": "01A4",
+          "expect": "7E9 06 41 A4 03 30 06 72 AA \r\r>"
+        },
+        {
+          "send": "01A6",
+          "expect": "7E8 06 41 A6 00 07 5B 5E AA \r\r>"
+        },
+        {
+          "send": "010C0D05",
+          "expect": "7E8 10 08 41 0C 12 46 0D 1D \r7E8 21 05 46 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0104050B0C0D0F",
+          "expect": "7E8 10 0E 41 04 2A 05 46 0B \r7E8 21 15 0C 12 46 0D 1D 0F \r7E8 22 38 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "at_s": 140.0,
+          "send": "ATRV",
+          "expect": "14.1V\r\r>"
+        },
+        {
+          "send": "0101",
+          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
+        },
+        {
+          "send": "0103",
+          "expect": "7E8 04 41 03 02 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0104",
+          "expect": "7E8 03 41 04 46 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0105",
+          "expect": "7E8 03 41 05 47 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0106",
+          "expect": "7E8 03 41 06 83 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0107",
+          "expect": "7E8 03 41 07 90 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010B",
+          "expect": "7E8 03 41 0B 1D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010C",
+          "expect": "7E8 04 41 0C 0E BC AA AA AA \r\r>"
+        },
+        {
+          "send": "010D",
+          "expect": "7E8 03 41 0D 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010E",
+          "expect": "7E8 03 41 0E 8F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010F",
+          "expect": "7E8 03 41 0F 39 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0110",
+          "expect": "7E8 04 41 10 01 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0111",
+          "expect": "7E8 03 41 11 2F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0113",
+          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0114",
+          "expect": "7E8 04 41 14 3D 83 AA AA AA \r\r>"
+        },
+        {
+          "send": "0115",
+          "expect": "7E8 04 41 15 31 FF AA AA AA \r\r>"
+        },
+        {
+          "send": "011C",
+          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "011F",
+          "expect": "7E8 04 41 1F 00 87 AA AA AA \r\r>"
+        },
+        {
+          "send": "0121",
+          "expect": "7E8 04 41 21 01 39 AA AA AA \r\r>"
+        },
+        {
+          "send": "0123",
+          "expect": "7E8 04 41 23 02 B5 AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "012F",
+          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0130",
+          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0131",
+          "expect": "7E8 04 41 31 07 33 AA AA AA \r\r>"
+        },
+        {
+          "send": "0133",
+          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "013C",
+          "expect": "7E8 04 41 3C 1C 22 AA AA AA \r\r>"
+        },
+        {
+          "send": "0141",
+          "expect": "7E8 06 41 41 00 07 E1 A1 AA \r\r>"
+        },
+        {
+          "send": "0142",
+          "expect": "7E8 04 41 42 36 44 AA AA AA \r\r>"
+        },
+        {
+          "send": "0143",
+          "expect": "7E8 04 41 43 00 38 AA AA AA \r\r>"
+        },
+        {
+          "send": "0144",
+          "expect": "7E8 04 41 44 80 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0145",
+          "expect": "7E8 03 41 45 0C AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0146",
+          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0147",
+          "expect": "7E8 03 41 47 32 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0149",
+          "expect": "7E8 03 41 49 26 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014A",
+          "expect": "7E8 03 41 4A 13 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014C",
+          "expect": "7E8 03 41 4C 0C AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014D",
+          "expect": "7E8 04 41 4D 04 F8 AA AA AA \r\r>"
+        },
+        {
+          "send": "014E",
+          "expect": "7E8 04 41 4E 0A 16 AA AA AA \r\r>"
+        },
+        {
+          "send": "0151",
+          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015C",
+          "expect": "7E8 03 41 5C 40 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015E",
+          "expect": "7E8 04 41 5E 00 13 AA AA AA \r\r>"
+        },
+        {
+          "send": "0161",
+          "expect": "7E8 03 41 61 92 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0162",
+          "expect": "7E8 03 41 62 92 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0163",
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 47 36 AA AA \r\r>"
+        },
+        {
+          "send": "017F",
+          "expect": "7E8 10 0F 41 7F 03 00 3F 10 \r7E8 21 47 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 8C AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 0A 00 0A AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 00 39 AA AA AA \r\r>"
+        },
+        {
+          "send": "01A4",
+          "expect": "7E9 06 41 A4 03 10 10 68 AA \r\r>"
+        },
+        {
+          "send": "01A6",
+          "expect": "7E8 06 41 A6 00 07 5B 5E AA \r\r>"
+        },
+        {
+          "send": "010C0D05",
+          "expect": "7E8 10 08 41 0C 0E BC 0D 00 \r7E8 21 05 47 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0104050B0C0D0F",
+          "expect": "7E8 10 0E 41 04 46 05 47 0B \r7E8 21 1D 0C 0E BC 0D 00 0F \r7E8 22 39 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "at_s": 690.0,
+          "send": "ATRV",
+          "expect": "13.9V\r\r>"
+        },
+        {
+          "send": "0101",
+          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
+        },
+        {
+          "send": "0103",
+          "expect": "7E8 04 41 03 02 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0104",
+          "expect": "7E8 03 41 04 8E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0105",
+          "expect": "7E8 03 41 05 7F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0106",
+          "expect": "7E8 03 41 06 7D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0107",
+          "expect": "7E8 03 41 07 84 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010B",
+          "expect": "7E8 03 41 0B 3F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010C",
+          "expect": "7E8 04 41 0C 2D F6 AA AA AA \r\r>"
+        },
+        {
+          "send": "010D",
+          "expect": "7E8 03 41 0D 82 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010E",
+          "expect": "7E8 03 41 0E B5 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010F",
+          "expect": "7E8 03 41 0F 38 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0110",
+          "expect": "7E8 04 41 10 08 8B AA AA AA \r\r>"
+        },
+        {
+          "send": "0111",
+          "expect": "7E8 03 41 11 4C AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0113",
+          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0114",
+          "expect": "7E8 04 41 14 5A 7D AA AA AA \r\r>"
+        },
+        {
+          "send": "0115",
+          "expect": "7E8 04 41 15 31 FF AA AA AA \r\r>"
+        },
+        {
+          "send": "011C",
+          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "011F",
+          "expect": "7E8 04 41 1F 02 AD AA AA AA \r\r>"
+        },
+        {
+          "send": "0121",
+          "expect": "7E8 04 41 21 01 45 AA AA AA \r\r>"
+        },
+        {
+          "send": "0123",
+          "expect": "7E8 04 41 23 04 46 AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 4F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "012F",
+          "expect": "7E8 03 41 2F 9F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0130",
+          "expect": "7E8 03 41 30 25 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0131",
+          "expect": "7E8 04 41 31 07 3F AA AA AA \r\r>"
+        },
+        {
+          "send": "0133",
+          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "013C",
+          "expect": "7E8 04 41 3C 23 7D AA AA AA \r\r>"
+        },
+        {
+          "send": "0141",
+          "expect": "7E8 06 41 41 00 07 E1 80 AA \r\r>"
+        },
+        {
+          "send": "0142",
+          "expect": "7E8 04 41 42 35 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0143",
+          "expect": "7E8 04 41 43 00 8E AA AA AA \r\r>"
+        },
+        {
+          "send": "0144",
+          "expect": "7E8 04 41 44 80 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0145",
+          "expect": "7E8 03 41 45 30 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0146",
+          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0147",
+          "expect": "7E8 03 41 47 4F AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0149",
+          "expect": "7E8 03 41 49 84 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014A",
+          "expect": "7E8 03 41 4A 42 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014C",
+          "expect": "7E8 03 41 4C 30 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "014D",
+          "expect": "7E8 04 41 4D 05 01 AA AA AA \r\r>"
+        },
+        {
+          "send": "014E",
+          "expect": "7E8 04 41 4E 0A 1F AA AA AA \r\r>"
+        },
+        {
+          "send": "0151",
+          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015A",
+          "expect": "7E8 03 41 5A 75 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015C",
+          "expect": "7E8 03 41 5C 8D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "015E",
+          "expect": "7E8 04 41 5E 00 91 AA AA AA \r\r>"
+        },
+        {
+          "send": "0161",
+          "expect": "7E8 03 41 61 B3 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0162",
+          "expect": "7E8 03 41 62 B2 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0163",
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 7F 43 AA AA \r\r>"
+        },
+        {
+          "send": "017F",
+          "expect": "7E8 10 0F 41 7F 03 00 3F 12 \r7E8 21 6D 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 88 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 4B 00 4B AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 01 B1 AA AA AA \r\r>"
+        },
+        {
+          "send": "01A4",
+          "expect": "7E9 06 41 A4 03 60 03 34 AA \r\r>"
+        },
+        {
+          "send": "01A6",
+          "expect": "7E8 06 41 A6 00 07 5B D7 AA \r\r>"
+        },
+        {
+          "send": "010C0D05",
+          "expect": "7E8 10 08 41 0C 2D F6 0D 82 \r7E8 21 05 7F AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0104050B0C0D0F",
+          "expect": "7E8 10 0E 41 04 8E 05 7F 0B \r7E8 21 3F 0C 2D F6 0D 82 0F \r7E8 22 38 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "at_s": 1060.0,
+          "send": "ATRV",
+          "expect": "12.7V\r\r>"
+        },
+        {
+          "send": "0101",
+          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
+        },
+        {
+          "send": "0103",
+          "expect": "7E8 04 41 03 00 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0104",
+          "expect": "7E8 03 41 04 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0105",
+          "expect": "7E8 03 41 05 7E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0106",
+          "expect": "7E8 03 41 06 80 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0107",
+          "expect": "7E8 03 41 07 95 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010B",
+          "expect": "7E8 03 41 0B 63 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010C",
+          "expect": "7E8 04 41 0C 00 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "010D",
+          "expect": "7E8 03 41 0D 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010E",
+          "expect": "7E8 03 41 0E 80 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "010F",
+          "expect": "7E8 03 41 0F 42 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0110",
+          "expect": "7E8 04 41 10 00 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0111",
+          "expect": "7E8 03 41 11 25 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0113",
+          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0114",
+          "expect": "7E8 04 41 14 5A FF AA AA AA \r\r>"
+        },
+        {
+          "send": "0115",
+          "expect": "7E8 04 41 15 5A FF AA AA AA \r\r>"
+        },
+        {
+          "send": "011C",
+          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "011F",
+          "expect": "7E8 04 41 1F 04 0E AA AA AA \r\r>"
+        },
+        {
+          "send": "0121",
+          "expect": "7E8 04 41 21 01 49 AA AA AA \r\r>"
+        },
+        {
+          "send": "0123",
+          "expect": "7E8 04 41 23 00 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "012E",
+          "expect": "7E8 03 41 2E 00 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "012F",
+          "expect": "7E8 03 41 2F 9E AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0130",
+          "expect": "7E8 03 41 30 25 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "0131",
+          "expect": "7E8 04 41 31 07 43 AA AA AA \r\r>"
+        },
+        {
+          "send": "0133",
+          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "013C",
+          "expect": "7E8 04 41 3C 1B 20 AA AA AA \r\r>"
+        },
+        {
+          "send": "0141",
+          "expect": "7E8 06 41 41 00 07 E1 E1 AA \r\r>"
+        },
+        {
+          "send": "0142",
+          "expect": "7E8 04 41 42 30 EE AA AA AA \r\r>"
+        },
+        {
+          "send": "0143",
+          "expect": "7E8 04 41 43 00 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "0144",
+          "expect": "7E8 04 41 44 80 00 AA AA AA \r\r>"
         },
         {
           "send": "0145",
@@ -600,847 +1978,79 @@
         },
         {
           "send": "014C",
-          "expect": "7E8 03 41 4C 0D AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 4C 00 AA AA AA AA \r\r>"
         },
         {
           "send": "014D",
-          "expect": "7E8 04 41 4D 04 F6 AA AA AA \r\r>"
+          "expect": "7E8 04 41 4D 05 07 AA AA AA \r\r>"
         },
         {
           "send": "014E",
-          "expect": "7E8 04 41 4E 0A 14 AA AA AA \r\r>"
+          "expect": "7E8 04 41 4E 0A 25 AA AA AA \r\r>"
         },
         {
           "send": "0151",
           "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
         },
         {
-          "send": "015C",
-          "expect": "7E8 03 41 5C 37 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "015E",
-          "expect": "7E8 04 41 5E 00 1C AA AA AA \r\r>"
-        },
-        {
-          "send": "0161",
-          "expect": "7E8 03 41 61 85 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0162",
-          "expect": "7E8 03 41 62 95 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0163",
-          "expect": "7E8 04 41 63 00 F0 AA AA AA \r\r>"
-        },
-        {
-          "send": "017F",
-          "expect": "7E8 10 0F 41 7F 03 00 3F 0F \r7E8 21 CF 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "01A4",
-          "expect": "7E9 06 41 A4 02 10 10 68 AA \r\r>"
-        },
-        {
-          "send": "01A6",
-          "expect": "7E8 06 41 A6 00 07 5B 56 AA \r\r>"
-        },
-        {
-          "send": "010C0D05",
-          "expect": "7E8 10 08 41 0C 10 CC 0D 00 \r7E8 21 05 3A AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0104050B0C0D0F",
-          "expect": "7E8 10 0E 41 04 42 05 3A 0B \r7E8 21 2A 0C 10 CC 0D 00 0F \r7E8 22 3E AA AA AA AA AA AA \r\r>"
-        },
-        {
-          "at_s": 51.0,
-          "send": "ATRV",
-          "expect": "14.1V\r\r>"
-        },
-        {
-          "send": "0101",
-          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
-        },
-        {
-          "send": "0103",
-          "expect": "7E8 04 41 03 01 00 AA AA AA \r\r>"
-        },
-        {
-          "send": "0104",
-          "expect": "7E8 03 41 04 BB AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0105",
-          "expect": "7E8 03 41 05 44 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0106",
-          "expect": "7E8 03 41 06 80 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0107",
-          "expect": "7E8 03 41 07 96 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010B",
-          "expect": "7E8 03 41 0B 4F AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010C",
-          "expect": "7E8 04 41 0C 1A 2B AA AA AA \r\r>"
-        },
-        {
-          "send": "010D",
-          "expect": "7E8 03 41 0D 04 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010E",
-          "expect": "7E8 03 41 0E 9F AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010F",
-          "expect": "7E8 03 41 0F 3E AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0110",
-          "expect": "7E8 04 41 10 06 EB AA AA AA \r\r>"
-        },
-        {
-          "send": "0111",
-          "expect": "7E8 03 41 11 7A AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0113",
-          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0114",
-          "expect": "7E8 04 41 14 7C FF AA AA AA \r\r>"
-        },
-        {
-          "send": "0115",
-          "expect": "7E8 04 41 15 5A FF AA AA AA \r\r>"
-        },
-        {
-          "send": "011C",
-          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "011F",
-          "expect": "7E8 04 41 1F 00 2E AA AA AA \r\r>"
-        },
-        {
-          "send": "0121",
-          "expect": "7E8 04 41 21 01 38 AA AA AA \r\r>"
-        },
-        {
-          "send": "0123",
-          "expect": "7E8 04 41 23 05 78 AA AA AA \r\r>"
-        },
-        {
-          "send": "012F",
-          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0130",
-          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0131",
-          "expect": "7E8 04 41 31 07 32 AA AA AA \r\r>"
-        },
-        {
-          "send": "0133",
-          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "013C",
-          "expect": "7E8 04 41 3C 08 67 AA AA AA \r\r>"
-        },
-        {
-          "send": "0141",
-          "expect": "7E8 06 41 41 00 07 E1 E1 AA \r\r>"
-        },
-        {
-          "send": "0142",
-          "expect": "7E8 04 41 42 36 67 AA AA AA \r\r>"
-        },
-        {
-          "send": "0143",
-          "expect": "7E8 04 41 43 00 B1 AA AA AA \r\r>"
-        },
-        {
-          "send": "0144",
-          "expect": "7E8 04 41 44 78 52 AA AA AA \r\r>"
-        },
-        {
-          "send": "0145",
-          "expect": "7E8 03 41 45 68 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0146",
-          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0147",
-          "expect": "7E8 03 41 47 7D AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0149",
-          "expect": "7E8 03 41 49 74 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014A",
-          "expect": "7E8 03 41 4A 3A AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014C",
-          "expect": "7E8 03 41 4C 63 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014D",
-          "expect": "7E8 04 41 4D 04 F6 AA AA AA \r\r>"
-        },
-        {
-          "send": "014E",
-          "expect": "7E8 04 41 4E 0A 14 AA AA AA \r\r>"
-        },
-        {
-          "send": "0151",
-          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
+          "send": "015A",
+          "expect": "7E8 03 41 5A 00 AA AA AA AA \r\r>"
         },
         {
           "send": "015C",
-          "expect": "7E8 03 41 5C 3E AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 5C 82 AA AA AA AA \r\r>"
         },
         {
           "send": "015E",
-          "expect": "7E8 04 41 5E 00 7C AA AA AA \r\r>"
+          "expect": "7E8 04 41 5E 00 00 AA AA AA \r\r>"
         },
         {
           "send": "0161",
-          "expect": "7E8 03 41 61 B7 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 61 7D AA AA AA AA \r\r>"
         },
         {
           "send": "0162",
-          "expect": "7E8 03 41 62 C0 AA AA AA AA \r\r>"
+          "expect": "7E8 03 41 62 7D AA AA AA AA \r\r>"
         },
         {
           "send": "0163",
-          "expect": "7E8 04 41 63 00 F0 AA AA AA \r\r>"
+          "expect": "7E8 04 41 63 00 96 AA AA AA \r\r>"
+        },
+        {
+          "send": "0167",
+          "expect": "7E8 05 41 67 03 7E 3F AA AA \r\r>"
         },
         {
           "send": "017F",
-          "expect": "7E8 10 0F 41 7F 03 00 3F 0F \r7E8 21 EE 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+          "expect": "7E8 10 0F 41 7F 03 00 3F 13 \r7E8 21 DF 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "018E",
+          "expect": "7E8 03 41 8E 7D AA AA AA AA \r\r>"
+        },
+        {
+          "send": "019D",
+          "expect": "7E8 06 41 9D 00 00 00 00 AA \r\r>"
+        },
+        {
+          "send": "019E",
+          "expect": "7E8 04 41 9E 00 00 AA AA AA \r\r>"
         },
         {
           "send": "01A4",
-          "expect": "7E9 06 41 A4 02 10 10 68 AA \r\r>"
+          "expect": "7E9 06 41 A4 03 10 10 68 AA \r\r>"
         },
         {
           "send": "01A6",
-          "expect": "7E8 06 41 A6 00 07 5B 56 AA \r\r>"
+          "expect": "7E8 06 41 A6 00 07 5C 04 AA \r\r>"
         },
         {
           "send": "010C0D05",
-          "expect": "7E8 10 08 41 0C 1A 2B 0D 04 \r7E8 21 05 44 AA AA AA AA AA \r\r>"
+          "expect": "7E8 10 08 41 0C 00 00 0D 00 \r7E8 21 05 7E AA AA AA AA AA \r\r>"
         },
         {
           "send": "0104050B0C0D0F",
-          "expect": "7E8 10 0E 41 04 BB 05 44 0B \r7E8 21 4F 0C 1A 2B 0D 04 0F \r7E8 22 3E AA AA AA AA AA AA \r\r>"
-        },
-        {
-          "at_s": 65.0,
-          "send": "ATRV",
-          "expect": "14.2V\r\r>"
-        },
-        {
-          "send": "0101",
-          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
-        },
-        {
-          "send": "0103",
-          "expect": "7E8 04 41 03 01 00 AA AA AA \r\r>"
-        },
-        {
-          "send": "0104",
-          "expect": "7E8 03 41 04 4A AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0105",
-          "expect": "7E8 03 41 05 48 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0106",
-          "expect": "7E8 03 41 06 80 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0107",
-          "expect": "7E8 03 41 07 96 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010B",
-          "expect": "7E8 03 41 0B 2D AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010C",
-          "expect": "7E8 04 41 0C 15 F7 AA AA AA \r\r>"
-        },
-        {
-          "send": "010D",
-          "expect": "7E8 03 41 0D 33 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010E",
-          "expect": "7E8 03 41 0E B1 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010F",
-          "expect": "7E8 03 41 0F 39 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0110",
-          "expect": "7E8 04 41 10 02 50 AA AA AA \r\r>"
-        },
-        {
-          "send": "0111",
-          "expect": "7E8 03 41 11 45 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0113",
-          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0114",
-          "expect": "7E8 04 41 14 7C FF AA AA AA \r\r>"
-        },
-        {
-          "send": "0115",
-          "expect": "7E8 04 41 15 5A FF AA AA AA \r\r>"
-        },
-        {
-          "send": "011C",
-          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "011F",
-          "expect": "7E8 04 41 1F 00 3C AA AA AA \r\r>"
-        },
-        {
-          "send": "0121",
-          "expect": "7E8 04 41 21 01 38 AA AA AA \r\r>"
-        },
-        {
-          "send": "0123",
-          "expect": "7E8 04 41 23 03 56 AA AA AA \r\r>"
-        },
-        {
-          "send": "012F",
-          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0130",
-          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0131",
-          "expect": "7E8 04 41 31 07 32 AA AA AA \r\r>"
-        },
-        {
-          "send": "0133",
-          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "013C",
-          "expect": "7E8 04 41 3C 09 1C AA AA AA \r\r>"
-        },
-        {
-          "send": "0141",
-          "expect": "7E8 06 41 41 00 07 E1 E1 AA \r\r>"
-        },
-        {
-          "send": "0142",
-          "expect": "7E8 04 41 42 36 88 AA AA AA \r\r>"
-        },
-        {
-          "send": "0143",
-          "expect": "7E8 04 41 43 00 47 AA AA AA \r\r>"
-        },
-        {
-          "send": "0144",
-          "expect": "7E8 04 41 44 78 52 AA AA AA \r\r>"
-        },
-        {
-          "send": "0145",
-          "expect": "7E8 03 41 45 26 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0146",
-          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0147",
-          "expect": "7E8 03 41 47 48 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0149",
-          "expect": "7E8 03 41 49 43 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014A",
-          "expect": "7E8 03 41 4A 21 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014C",
-          "expect": "7E8 03 41 4C 25 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014D",
-          "expect": "7E8 04 41 4D 04 F7 AA AA AA \r\r>"
-        },
-        {
-          "send": "014E",
-          "expect": "7E8 04 41 4E 0A 15 AA AA AA \r\r>"
-        },
-        {
-          "send": "0151",
-          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "015C",
-          "expect": "7E8 03 41 5C 40 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "015E",
-          "expect": "7E8 04 41 5E 00 29 AA AA AA \r\r>"
-        },
-        {
-          "send": "0161",
-          "expect": "7E8 03 41 61 96 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0162",
-          "expect": "7E8 03 41 62 98 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0163",
-          "expect": "7E8 04 41 63 00 F0 AA AA AA \r\r>"
-        },
-        {
-          "send": "017F",
-          "expect": "7E8 10 0F 41 7F 03 00 3F 0F \r7E8 21 FC 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "01A4",
-          "expect": "7E9 06 41 A4 02 50 03 E8 AA \r\r>"
-        },
-        {
-          "send": "01A6",
-          "expect": "7E8 06 41 A6 00 07 5B 57 AA \r\r>"
-        },
-        {
-          "send": "010C0D05",
-          "expect": "7E8 10 08 41 0C 15 F7 0D 33 \r7E8 21 05 48 AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0104050B0C0D0F",
-          "expect": "7E8 10 0E 41 04 4A 05 48 0B \r7E8 21 2D 0C 15 F7 0D 33 0F \r7E8 22 39 AA AA AA AA AA AA \r\r>"
-        },
-        {
-          "at_s": 88.0,
-          "send": "ATRV",
-          "expect": "14.1V\r\r>"
-        },
-        {
-          "send": "0101",
-          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
-        },
-        {
-          "send": "0103",
-          "expect": "7E8 04 41 03 02 00 AA AA AA \r\r>"
-        },
-        {
-          "send": "0104",
-          "expect": "7E8 03 41 04 49 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0105",
-          "expect": "7E8 03 41 05 4F AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0106",
-          "expect": "7E8 03 41 06 8A AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0107",
-          "expect": "7E8 03 41 07 96 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010B",
-          "expect": "7E8 03 41 0B 2C AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010C",
-          "expect": "7E8 04 41 0C 15 33 AA AA AA \r\r>"
-        },
-        {
-          "send": "010D",
-          "expect": "7E8 03 41 0D 31 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010E",
-          "expect": "7E8 03 41 0E B2 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010F",
-          "expect": "7E8 03 41 0F 3A AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0110",
-          "expect": "7E8 04 41 10 02 35 AA AA AA \r\r>"
-        },
-        {
-          "send": "0111",
-          "expect": "7E8 03 41 11 44 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0113",
-          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0114",
-          "expect": "7E8 04 41 14 0F 8A AA AA AA \r\r>"
-        },
-        {
-          "send": "0115",
-          "expect": "7E8 04 41 15 33 FF AA AA AA \r\r>"
-        },
-        {
-          "send": "011C",
-          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "011F",
-          "expect": "7E8 04 41 1F 00 53 AA AA AA \r\r>"
-        },
-        {
-          "send": "0121",
-          "expect": "7E8 04 41 21 01 38 AA AA AA \r\r>"
-        },
-        {
-          "send": "0123",
-          "expect": "7E8 04 41 23 03 4F AA AA AA \r\r>"
-        },
-        {
-          "send": "012F",
-          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0130",
-          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0131",
-          "expect": "7E8 04 41 31 07 32 AA AA AA \r\r>"
-        },
-        {
-          "send": "0133",
-          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "013C",
-          "expect": "7E8 04 41 3C 0B 30 AA AA AA \r\r>"
-        },
-        {
-          "send": "0141",
-          "expect": "7E8 06 41 41 00 07 E1 E1 AA \r\r>"
-        },
-        {
-          "send": "0142",
-          "expect": "7E8 04 41 42 36 47 AA AA AA \r\r>"
-        },
-        {
-          "send": "0143",
-          "expect": "7E8 04 41 43 00 46 AA AA AA \r\r>"
-        },
-        {
-          "send": "0144",
-          "expect": "7E8 04 41 44 80 00 AA AA AA \r\r>"
-        },
-        {
-          "send": "0145",
-          "expect": "7E8 03 41 45 26 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0146",
-          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0147",
-          "expect": "7E8 03 41 47 47 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0149",
-          "expect": "7E8 03 41 49 42 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014A",
-          "expect": "7E8 03 41 4A 21 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014C",
-          "expect": "7E8 03 41 4C 24 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014D",
-          "expect": "7E8 04 41 4D 04 F7 AA AA AA \r\r>"
-        },
-        {
-          "send": "014E",
-          "expect": "7E8 04 41 4E 0A 15 AA AA AA \r\r>"
-        },
-        {
-          "send": "0151",
-          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "015C",
-          "expect": "7E8 03 41 5C 44 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "015E",
-          "expect": "7E8 04 41 5E 00 25 AA AA AA \r\r>"
-        },
-        {
-          "send": "0161",
-          "expect": "7E8 03 41 61 95 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0162",
-          "expect": "7E8 03 41 62 97 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0163",
-          "expect": "7E8 04 41 63 00 F0 AA AA AA \r\r>"
-        },
-        {
-          "send": "017F",
-          "expect": "7E8 10 0F 41 7F 03 00 3F 10 \r7E8 21 13 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "01A4",
-          "expect": "7E9 06 41 A4 02 50 03 E8 AA \r\r>"
-        },
-        {
-          "send": "01A6",
-          "expect": "7E8 06 41 A6 00 07 5B 5A AA \r\r>"
-        },
-        {
-          "send": "010C0D05",
-          "expect": "7E8 10 08 41 0C 15 33 0D 31 \r7E8 21 05 4F AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0104050B0C0D0F",
-          "expect": "7E8 10 0E 41 04 49 05 4F 0B \r7E8 21 2C 0C 15 33 0D 31 0F \r7E8 22 3A AA AA AA AA AA AA \r\r>"
-        },
-        {
-          "at_s": 105.0,
-          "send": "ATRV",
-          "expect": "14.2V\r\r>"
-        },
-        {
-          "send": "0101",
-          "expect": "7E8 06 41 01 82 07 E5 84 AA \r7E9 06 41 01 00 04 00 00 AA \r\r>"
-        },
-        {
-          "send": "0103",
-          "expect": "7E8 04 41 03 02 00 AA AA AA \r\r>"
-        },
-        {
-          "send": "0104",
-          "expect": "7E8 03 41 04 9B AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0105",
-          "expect": "7E8 03 41 05 53 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0106",
-          "expect": "7E8 03 41 06 7C AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0107",
-          "expect": "7E8 03 41 07 96 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010B",
-          "expect": "7E8 03 41 0B 46 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010C",
-          "expect": "7E8 04 41 0C 23 38 AA AA AA \r\r>"
-        },
-        {
-          "send": "010D",
-          "expect": "7E8 03 41 0D 64 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010E",
-          "expect": "7E8 03 41 0E 9C AA AA AA AA \r\r>"
-        },
-        {
-          "send": "010F",
-          "expect": "7E8 03 41 0F 38 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0110",
-          "expect": "7E8 04 41 10 07 C2 AA AA AA \r\r>"
-        },
-        {
-          "send": "0111",
-          "expect": "7E8 03 41 11 7A AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0113",
-          "expect": "7E8 03 41 13 03 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0114",
-          "expect": "7E8 04 41 14 5A 7C AA AA AA \r\r>"
-        },
-        {
-          "send": "0115",
-          "expect": "7E8 04 41 15 8B FF AA AA AA \r\r>"
-        },
-        {
-          "send": "011C",
-          "expect": "7E8 03 41 1C 06 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "011F",
-          "expect": "7E8 04 41 1F 00 64 AA AA AA \r\r>"
-        },
-        {
-          "send": "0121",
-          "expect": "7E8 04 41 21 01 39 AA AA AA \r\r>"
-        },
-        {
-          "send": "0123",
-          "expect": "7E8 04 41 23 05 78 AA AA AA \r\r>"
-        },
-        {
-          "send": "012F",
-          "expect": "7E8 03 41 2F A4 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0130",
-          "expect": "7E8 03 41 30 24 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0131",
-          "expect": "7E8 04 41 31 07 33 AA AA AA \r\r>"
-        },
-        {
-          "send": "0133",
-          "expect": "7E8 03 41 33 63 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "013C",
-          "expect": "7E8 04 41 3C 0D FB AA AA AA \r\r>"
-        },
-        {
-          "send": "0141",
-          "expect": "7E8 06 41 41 00 07 E1 A1 AA \r\r>"
-        },
-        {
-          "send": "0142",
-          "expect": "7E8 04 41 42 36 84 AA AA AA \r\r>"
-        },
-        {
-          "send": "0143",
-          "expect": "7E8 04 41 43 00 94 AA AA AA \r\r>"
-        },
-        {
-          "send": "0144",
-          "expect": "7E8 04 41 44 80 00 AA AA AA \r\r>"
-        },
-        {
-          "send": "0145",
-          "expect": "7E8 03 41 45 68 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0146",
-          "expect": "7E8 03 41 46 34 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0147",
-          "expect": "7E8 03 41 47 7D AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0149",
-          "expect": "7E8 03 41 49 74 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014A",
-          "expect": "7E8 03 41 4A 3A AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014C",
-          "expect": "7E8 03 41 4C 63 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "014D",
-          "expect": "7E8 04 41 4D 04 F7 AA AA AA \r\r>"
-        },
-        {
-          "send": "014E",
-          "expect": "7E8 04 41 4E 0A 15 AA AA AA \r\r>"
-        },
-        {
-          "send": "0151",
-          "expect": "7E8 03 41 51 01 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "015C",
-          "expect": "7E8 03 41 5C 47 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "015E",
-          "expect": "7E8 04 41 5E 00 83 AA AA AA \r\r>"
-        },
-        {
-          "send": "0161",
-          "expect": "7E8 03 41 61 B7 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0162",
-          "expect": "7E8 03 41 62 B5 AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0163",
-          "expect": "7E8 04 41 63 00 F0 AA AA AA \r\r>"
-        },
-        {
-          "send": "017F",
-          "expect": "7E8 10 0F 41 7F 03 00 3F 10 \r7E8 21 24 00 0C 9C 84 00 00 \r7E8 22 00 00 AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "01A4",
-          "expect": "7E9 06 41 A4 02 60 03 34 AA \r\r>"
-        },
-        {
-          "send": "01A6",
-          "expect": "7E8 06 41 A6 00 07 5B 5E AA \r\r>"
-        },
-        {
-          "send": "010C0D05",
-          "expect": "7E8 10 08 41 0C 23 38 0D 64 \r7E8 21 05 53 AA AA AA AA AA \r\r>"
-        },
-        {
-          "send": "0104050B0C0D0F",
-          "expect": "7E8 10 0E 41 04 9B 05 53 0B \r7E8 21 46 0C 23 38 0D 64 0F \r7E8 22 38 AA AA AA AA AA AA \r\r>"
+          "expect": "7E8 10 0E 41 04 00 05 7E 0B \r7E8 21 63 0C 00 00 0D 00 0F \r7E8 22 42 AA AA AA AA AA AA \r\r>"
         }
       ]
     },
@@ -1474,7 +2084,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 48 \r7E8 21 19 00 07 5B 3F 00 00 \r7E8 22 31 11 00 05 51 AF AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 48 \r7E8 21 0B 00 07 5B 31 00 00 \r7E8 22 31 06 00 05 51 A4 AA \r\r>"
         },
         {
           "send": "ATSH7E0",
@@ -1506,7 +2116,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 48 \r7E8 21 19 00 07 5B 3F 00 00 \r7E8 22 31 11 00 05 51 AF AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 48 \r7E8 21 0B 00 07 5B 31 00 00 \r7E8 22 31 06 00 05 51 A4 AA \r\r>"
         },
         {
           "send": "ATSH7E1",
@@ -1560,7 +2170,7 @@
         },
         {
           "send": "0121",
-          "expect": "7E8 04 41 21 01 41 AA AA AA \r\r>"
+          "expect": "7E8 04 41 21 01 42 AA AA AA \r\r>"
         },
         {
           "send": "0130",
@@ -1568,7 +2178,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 07 3B AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 07 3C AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -1592,11 +2202,11 @@
         },
         {
           "send": "020400",
-          "expect": "7E8 04 42 04 00 9B AA AA AA \r\r>"
+          "expect": "7E8 04 42 04 00 45 AA AA AA \r\r>"
         },
         {
           "send": "020500",
-          "expect": "7E8 04 42 05 00 81 AA AA AA \r\r>"
+          "expect": "7E8 04 42 05 00 7F AA AA AA \r\r>"
         },
         {
           "send": "020600",
@@ -1604,35 +2214,35 @@
         },
         {
           "send": "020700",
-          "expect": "7E8 04 42 07 00 96 AA AA AA \r\r>"
+          "expect": "7E8 04 42 07 00 97 AA AA AA \r\r>"
         },
         {
           "send": "020B00",
-          "expect": "7E8 04 42 0B 00 46 AA AA AA \r\r>"
+          "expect": "7E8 04 42 0B 00 1A AA AA AA \r\r>"
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 23 57 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B C2 AA AA \r\r>"
         },
         {
           "send": "020D00",
-          "expect": "7E8 04 42 0D 00 64 AA AA AA \r\r>"
+          "expect": "7E8 04 42 0D 00 00 AA AA AA \r\r>"
         },
         {
           "send": "020E00",
-          "expect": "7E8 04 42 0E 00 A0 AA AA AA \r\r>"
+          "expect": "7E8 04 42 0E 00 92 AA AA AA \r\r>"
         },
         {
           "send": "020F00",
-          "expect": "7E8 04 42 0F 00 3B AA AA AA \r\r>"
+          "expect": "7E8 04 42 0F 00 3F AA AA AA \r\r>"
         },
         {
           "send": "021000",
-          "expect": "7E8 05 42 10 00 07 C9 AA AA \r\r>"
+          "expect": "7E8 05 42 10 00 00 A3 AA AA \r\r>"
         },
         {
           "send": "021100",
-          "expect": "7E8 04 42 11 00 7A AA AA AA \r\r>"
+          "expect": "7E8 04 42 11 00 2C AA AA AA \r\r>"
         },
         {
           "send": "020201",
@@ -1640,7 +2250,7 @@
         },
         {
           "send": "020C01",
-          "expect": "7E8 05 42 0C 01 14 F4 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 01 32 61 AA AA \r\r>"
         },
         {
           "send": "0600",
@@ -1769,7 +2379,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 00 00 07 5B 6F 00 00 \r7E8 22 00 00 00 05 51 D6 AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 00 00 07 5B 7C 00 00 \r7E8 22 00 00 00 05 51 DA AA \r\r>"
         },
         {
           "at_s": 695.0,
@@ -1802,7 +2412,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 00 01 AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 00 03 AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -1838,7 +2448,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 0C 00 07 5B 7B 00 00 \r7E8 22 00 0A 00 05 51 E0 AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 21 00 07 5B 9D 00 00 \r7E8 22 00 15 00 05 51 EE AA \r\r>"
         },
         {
           "at_s": 785.0,
@@ -1871,7 +2481,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 00 03 AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 00 04 AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -1887,7 +2497,7 @@
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 1D A8 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B FB AA AA \r\r>"
         },
         {
           "send": "0601",
@@ -1907,7 +2517,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 1A 00 07 5B 89 00 00 \r7E8 22 00 15 00 05 51 EB AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 2C 00 07 5B A8 00 00 \r7E8 22 00 19 00 05 51 F3 AA \r\r>"
         },
         {
           "at_s": 845.0,
@@ -1940,7 +2550,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 00 04 AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 00 05 AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -1956,7 +2566,7 @@
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 1D A8 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B FB AA AA \r\r>"
         },
         {
           "send": "0601",
@@ -1976,7 +2586,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 26 00 07 5B 95 00 00 \r7E8 22 00 1F 00 05 51 F5 AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 2E 00 07 5B AA 00 00 \r7E8 22 00 1B 00 05 51 F5 AA \r\r>"
         },
         {
           "at_s": 905.0,
@@ -2009,7 +2619,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 00 04 AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 00 06 AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -2025,7 +2635,7 @@
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 1D A8 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B FB AA AA \r\r>"
         },
         {
           "send": "0601",
@@ -2045,7 +2655,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 2C 00 07 5B 9B 00 00 \r7E8 22 00 24 00 05 51 FA AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 3D 00 07 5B B9 00 00 \r7E8 22 00 27 00 05 52 00 AA \r\r>"
         },
         {
           "at_s": 1025.0,
@@ -2078,7 +2688,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 00 06 AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 00 07 AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -2094,7 +2704,7 @@
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 1D A8 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B FB AA AA \r\r>"
         },
         {
           "send": "0601",
@@ -2114,7 +2724,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 3E 00 07 5B AD 00 00 \r7E8 22 00 33 00 05 52 09 AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 4B 00 07 5B C7 00 00 \r7E8 22 00 2C 00 05 52 06 AA \r\r>"
         },
         {
           "at_s": 1145.0,
@@ -2163,7 +2773,7 @@
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 1D A8 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B FB AA AA \r\r>"
         },
         {
           "send": "0601",
@@ -2183,7 +2793,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 51 00 07 5B C0 00 00 \r7E8 22 00 42 00 05 52 18 AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 4F 00 07 5B CB 00 00 \r7E8 22 00 2F 00 05 52 09 AA \r\r>"
         },
         {
           "at_s": 1205.0,
@@ -2216,7 +2826,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 00 09 AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 00 08 AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -2232,7 +2842,7 @@
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 1D A8 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B FB AA AA \r\r>"
         },
         {
           "send": "0601",
@@ -2252,7 +2862,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 5D 00 07 5B CC 00 00 \r7E8 22 00 4B 00 05 52 22 AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 54 00 07 5B D0 00 00 \r7E8 22 00 32 00 05 52 0C AA \r\r>"
         },
         {
           "at_s": 1505.0,
@@ -2277,7 +2887,7 @@
         },
         {
           "send": "0121",
-          "expect": "7E8 04 41 21 00 04 AA AA AA \r\r>"
+          "expect": "7E8 04 41 21 00 05 AA AA AA \r\r>"
         },
         {
           "send": "0130",
@@ -2285,7 +2895,7 @@
         },
         {
           "send": "0131",
-          "expect": "7E8 04 41 31 00 0E AA AA AA \r\r>"
+          "expect": "7E8 04 41 31 00 0D AA AA AA \r\r>"
         },
         {
           "send": "014D",
@@ -2301,7 +2911,7 @@
         },
         {
           "send": "020C00",
-          "expect": "7E8 05 42 0C 00 1D A8 AA AA \r\r>"
+          "expect": "7E8 05 42 0C 00 0B FB AA AA \r\r>"
         },
         {
           "send": "0601",
@@ -2321,7 +2931,7 @@
         },
         {
           "send": "0917",
-          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 87 00 07 5B F6 00 00 \r7E8 22 00 6F 00 05 52 45 AA \r\r>"
+          "expect": "7E8 10 13 49 17 01 00 00 00 \r7E8 21 87 00 07 5C 03 00 00 \r7E8 22 00 56 00 05 52 30 AA \r\r>"
         }
       ]
     }

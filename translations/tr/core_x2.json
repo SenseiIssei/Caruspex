@@ -142,5 +142,6 @@
  "c3602": "kapatma sırasında hata, çalıştırırken bildirildi",
  "c3603": "Şanzıman kontrolü (PSA adresi)",
  "c3604": "Japonya için üretilmiş bir otomobilin şasi numarası. Tireden önceki kısım modeli belirtir: %1. Model yılını içermez.",
- "c3605": "Katalogda bu şasi numarasının modeli henüz yok."
+ "c3605": "Katalogda bu şasi numarasının modeli henüz yok.",
+ "c3606": "OpenDIAG adaptöründe veri portu yok (port 0)."
 }

@@ -18,6 +18,7 @@
 | candleLight-sticks (CANable, CANtact) | ja, zonder stuurprogramma | als SocketCAN | ja, zonder stuurprogramma | nee | nee |
 | SocketCAN | nee | ja | nee | nee | nee |
 | J2534 PassThru | ja | nee | nee | nee | nee |
+| OpenDIAG-adapter (USB of Bluetooth LE) | ja | ja | ja | ja, met OTG-kabel | alleen Bluetooth LE |
 | PEAK PCAN, Kvaser met het stuurprogramma van de maker | ja | als SocketCAN | nee | nee | nee |
 
 "Ja" betekent dat Caruspex het ondersteunt. Wat echt met een auto geprobeerd is, staat bij [Geteste auto's](Tested-cars.md).

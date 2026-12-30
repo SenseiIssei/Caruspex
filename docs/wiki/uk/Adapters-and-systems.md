@@ -18,6 +18,7 @@
 | candleLight-адаптери (CANable, CANtact) | так, без драйвера | як SocketCAN | так, без драйвера | ні | ні |
 | SocketCAN | ні | так | ні | ні | ні |
 | J2534 PassThru | так | ні | ні | ні | ні |
+| Адаптер OpenDIAG (USB або Bluetooth LE) | так | так | так | так, з кабелем OTG | лише Bluetooth LE |
 | PEAK PCAN, Kvaser з драйвером виробника | так | як SocketCAN | ні | ні | ні |
 
 "Так" означає, що Caruspex це підтримує. Що справді пробували на авто, написано на сторінці [Перевірені авто](Tested-cars.md).

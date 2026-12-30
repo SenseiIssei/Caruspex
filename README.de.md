@@ -204,7 +204,11 @@ Reine Elektroautos müssen kein OBD-II für die Abgasüberwachung anbieten. Manc
 
 ## Welcher Adapter kann was
 
-Unterstützt wird jeder **ELM327**-kompatible Adapter (USB, klassisches Bluetooth nach dem Koppeln direkt über RFCOMM unter Windows und Linux oder über seinen COM-Port, **Bluetooth LE** wie Vgate iCar Pro BLE, vLinker, OBDLink CX oder Veepeak BLE ohne Koppeln, oder WLAN), ein **ENET-Kabel** für BMW und Mini ab der F-Baureihe (Caruspex findet das Auto im Netzwerk und liest alle Steuergeräte über Ethernet, ohne Adapterchip; Codieren und Flashen bleiben bei E-Sys, ISTA oder den Tuning-Werkzeugen) sowie jedes **KKL-Kabel nach VAG 409.1**. Adapter mit FTDI- oder CP2102-Chip sind auf der K-Line deutlich zuverlässiger als die ganz billigen Klone, für KWP1281 sollte es ein echter FTDI FT232RL sein. Auch am Android-Handy mit einem OTG-Adapter, dort nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt).
+- Jeder **ELM327**-kompatible Adapter (USB, klassisches Bluetooth nach dem Koppeln direkt über RFCOMM unter Windows und Linux oder über seinen COM-Port, **Bluetooth LE** wie Vgate iCar Pro BLE, vLinker, OBDLink CX oder Veepeak BLE ohne Koppeln, oder WLAN)
+- Ein **ENET-Kabel** für BMW und Mini ab der F-Baureihe (Caruspex findet das Auto im Netzwerk und liest alle Steuergeräte über Ethernet, ohne Adapterchip; Codieren und Flashen bleiben bei E-Sys, ISTA oder den Tuning-Werkzeugen)
+- Jedes **KKL-Kabel nach VAG 409.1**. Adapter mit FTDI- oder CP2102-Chip sind auf der K-Line deutlich zuverlässiger als die ganz billigen Klone, für KWP1281 sollte es ein echter FTDI FT232RL sein.
+  Auch am Android-Handy mit einem OTG-Adapter, dort nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt).
+- Der Open-Source-**OpenDIAG-Adapter** (ESP32-S3): ELM327 über USB und Bluetooth LE sowie sein J2534-Treiber. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), Platine in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Noch nicht an einem Auto getestet.
 
 Nicht kompatibel sind herstellereigene Interfaces wie Delphi DS150E, Autocom oder VAS 5054A. Die sprechen kein ELM327, sondern ihr eigenes Protokoll.
 
@@ -249,6 +253,7 @@ Was mit Caruspex bisher wirklich ausprobiert wurde, ehrlich aufgelistet. Alles a
 | BMW i4 G26 | ENET-Netzwerkkabel | • 28 Steuergeräte mit ihren Fehlern<br>• Hochvoltbatterie und Kilometerstand | OBD-Werte über dieses Kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), mit Protokoll |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | Live-Werte, Prüfbereitschaft und Fehler über OBD (das Auto meldet keine Fahrgestellnummer) | einzelne Steuergeräte | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | Live-Werte, Prüfbereitschaft und Fehler über OBD (das Auto meldet keine Fahrgestellnummer) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL-Kabel, VAG 409.1, CH340 | • Fehler gelesen: Motor, ABS, Airbag, Klimaanlage, Kombiinstrument, Komfortsystem<br>• Fehler gelöscht: Motor, ABS, Airbag, Klimaanlage, Komfortsystem | • antwortet nur manchmal: Airbag, Klimaanlage<br>• mit einem eigenen Build des Melders probiert, noch nicht mit einer Veröffentlichung | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | keins, Adaptertest ohne Auto | OBDLink mit dem Chip STN2232 | Chip, Firmware und Befehle erkannt |  |  |
 |  | alle anderen Adapter und Schnittstellen |  | noch nicht am echten Auto getestet |  |
 
@@ -490,10 +495,11 @@ Code, Daten und Übersetzungen von:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Meldungen von echten Autos und Rechnern, die zu einer Korrektur geführt haben: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Meldungen von echten Autos und Rechnern, die zu einer Korrektur geführt haben: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

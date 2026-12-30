@@ -10,11 +10,15 @@ without a car, an adapter or the internet.
 
 ## What it simulates
 
-- A modern petrol car on CAN that starts, warms up at idle and then repeats a drive: accelerate, cruise, brake, stand.
+- A modern petrol car on CAN that starts cold and drives a round of about 17 km in 17 minutes: side street, town, country
+  road, motorway, traffic jam, home. There it is parked for a moment, starts again and drives the same round warm.
+- Values that fit each other: engine speed follows gear and road speed, fuel follows air mass and fuel trims, coolant and oil
+  warm up as slowly as in a real car, and the voltage drops while the starter turns.
+- For the battery test the engine is switched off and started again, so step 2 shows the dip at once.
 - An engine and a gearbox control unit with stored and pending faults, freeze frame, readiness and component tests.
 - ABS, airbag, instrument cluster and climate control, which only answer over UDS, as in a real car.
 - Clearing: the faults go away and the readiness monitors start from zero, just like in reality.
-- A truck with five control units on SAE J1939.
+- A truck with five control units on SAE J1939 that pulls away, cruises at 80 km/h over gentle hills, brakes and stands.
 - For the KKL and BMW pages there are simulated cars in the port list: an Audi A2, a BMW E46 and a BMW E60.
 
 The car is made up. Its faults and values say nothing about any real model.
@@ -39,13 +43,19 @@ The same seed repeats a run.
 | Built-in pack | What it is |
 |---|---|
 | `demo-car` | the built-in demo car as a pack, with its test variants and the writable service unit |
+| `demo-car-healthy` | the demo car without any fault |
+| `demo-car-vacuum-leak` | P0171: the fuel trims are high at idle and nearly normal on the motorway |
+| `demo-car-misfire` | P0303: rough idle, misfire counts on cylinder 3 |
+| `demo-car-worn-catalyst` | P0420: the sensor behind the catalyst swings along with the one in front |
+| `demo-car-weak-battery` | P0562: the voltage drops far below normal while the starter turns |
+| `demo-car-stuck-thermostat` | P0128: the coolant does not get properly warm |
 | `demo-truck` | the built-in demo truck (SAE J1939) as a pack, with its odometer and tool-on-F9 variants |
 | `j1850-pwm-no-vin` | J1850 PWM, no VIN, fuel level only from the maker's own request |
 | `j1850-vpw` | J1850 VPW with VIN and fuel level |
 | `iso9141-no-vin` | ISO 9141-2, no VIN, only a few values |
 | `can29-two-units` | CAN with 29 bits, two units answer the same request |
 | `kwp-fast` | KWP2000 with fast init |
-| `multi-ecu-legacy` | J1850 VPW, the answers of two units collide |
+| `multi-ecu-legacy` | J1850 VPW, the speed answers of two units collide, the gearbox has a fault code |
 | `refuel-and-disconnect` | the tank is filled and the connection breaks off, at a fixed time |
 | `intermittent-faults` | faults and silence that come by chance |
 | `wrong-fuel-sender` | CAN, a fuel sender that reads 75 % at a true level of 50 %, with slosh, and the fuel rate at 015E |
@@ -73,6 +83,8 @@ pack that answers like the recorded car.
   fuel trims, O2 sensors, torque, `time`, and `truck.*` fields), or be a ramp, a curve, steps, a sequence, noise, conditional (`if`), arithmetic (`math`), or J1939 fault state (`j1939_dm`). A `sequence` moves on
   each time it is read; with `repeat` false it stays at its last value. `battery_volts` accepts either a fixed number or
   `{ "signal": "<name>", "offset": <number> }` so `ATRV` follows cranking and charging.
+- **What is wrong with the car (`condition`)**: a list of `vacuum_leak`, `misfire`, `worn_catalyst`, `weak_battery` and
+  `stuck_thermostat`. The built-in car values follow it. It sets no fault codes, those stand under `diagnostics`.
 - **SAE J1939 (`j1939`)**: a pack speaking protocol `A` can define `bitrate_kbit` (250 or 500), `nodes` (address, 64-bit
   hex `identity`, per-PGN `pgns` replies, and `dm` active/previous faults), periodic `broadcasts` (`node`, `pgn`,
   `period_ms`, `priority`, optional `phase_ms` and `reply`), and competing `tools` (address claims). Supports `ATMA`,
@@ -87,7 +99,8 @@ pack that answers like the recorded car.
   Units with `extended_address` (`target`, `tester`, optional `pad`) answer raw `ATCAF0` extended ISO-TP frames including
   multi-frame flow control.
 - **Named variants (`variants`)**: a pack can declare named variants that apply `remove_units`, `refuse_sessions`, `signals`
-  overrides, or `j1939_tools` when selected (via `VehiclePack::with_variant` or `DemoOptions::variants`). A pack that defines
+  overrides, `j1939_tools`, a `name`, a `condition`, `diagnostics` (by unit, replaces the parts it names) or `clear_faults`
+  (units that start without fault codes) when selected (via `VehiclePack::with_variant` or `DemoOptions::variants`). A pack that defines
   the variants `no_gearbox`, `refuse_extended`, or `odometer_mismatch` also applies them when `transmission_ecu` is false,
   `refuse_extended_session` is true, or `truck_odometer_mismatch` is true.
 - **Service hook (`service_hook`)**: physical requests to a unit with `service_hook: true` are answered by the
@@ -113,4 +126,4 @@ pack that answers like the recorded car.
   pack or seed, it starts again.
 - **Repeating a run**: events that go by time can hit another request on a slower computer.
 - **Limits**: a file has at most 1 MB. Unknown fields, values that refer to each other in a circle and chains of more than 16
-  values are refused. Every mistake is named with its place, for example `signals.fuel.then[1].clamp`.
+  values are refused, and so are values that need more than 4096 evaluations and J1939 broadcasts that do not fit on the bus. Every mistake is named with its place, for example `signals.fuel.then[1].clamp`.

@@ -1,0 +1,6 @@
+{
+ "c-kkl-cable-1": "E 系列 BMW 请使用“BMW (K-Line)”页面。",
+ "c-kkl-cable-2": "KKL 线",
+ "c-kkl-cable-3": "此端口只返回 Caruspex 自己发送的内容。KKL 线就是这样：它里面没有 ELM327。",
+ "c-kkl-cable-4": "此端口只返回发送的内容，KKL 线就是这样。这种线直接与控制单元通信，请使用“控制单元（KKL）”页面（VW、Audi、Seat、Skoda）。该页面属于专业模式。"
+}

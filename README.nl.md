@@ -231,6 +231,7 @@ Zuiver elektrische auto's hoeven geen OBD-II-emissiegegevens te leveren. Sommige
 - Elke **KKL-kabel (VAG 409.1)**. Kabels op basis van FTDI of CP2102 zijn veel betrouwbaarder op de K-Line dan de
   goedkoopste namaak; voor KWP1281 wordt een echte FTDI FT232RL aanbevolen.
   Ook op een Android-telefoon met een OTG-adapter, alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd).
+- De open-source **OpenDIAG-adapter** (ESP32-S3): ELM327 via USB en Bluetooth LE, en zijn J2534-driver. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), print in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Nog niet getest met een auto.
 
 Eigen interfaces zoals Delphi DS150E, Autocom of VAS 5054A worden niet ondersteund, ze spreken geen ELM327.
 
@@ -311,6 +312,7 @@ Wat tot nu toe echt met Caruspex is uitgeprobeerd, eerlijk opgesomd. Al het ande
 | BMW i4 G26 | ENET-netwerkkabel | • 28 regeleenheden met hun fouten<br>• hoogspanningsbatterij en kilometerstand | OBD-waarden via deze kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), met logboek |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) | afzonderlijke regeleenheden | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL-kabel, VAG 409.1, CH340 | • fouten gelezen: motor, ABS, airbag, airco, instrumentenpaneel, comfortsysteem<br>• fouten gewist: motor, ABS, airbag, airco, comfortsysteem | • antwoordt maar soms: airbag, airco<br>• geprobeerd met een eigen build van de melder, nog niet met een uitgebrachte versie | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | geen, adaptertest zonder auto | OBDLink met de STN2232-chip | chip, firmware en commando's herkend |  |  |
 |  | alle andere adapters en interfaces |  | nog niet in een echte auto getest |  |
 
@@ -589,10 +591,11 @@ Code, gegevens en vertalingen van:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Meldingen van echte auto's en computers die tot een verbetering leidden: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Meldingen van echte auto's en computers die tot een verbetering leidden: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

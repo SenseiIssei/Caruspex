@@ -49,6 +49,8 @@ struct UnitState {
     stored: Vec<String>,
     pending: Vec<String>,
     permanent: Vec<String>,
+    /// Codes of the diagnostics that an event took away.
+    removed: Vec<String>,
     silent_until: f64,
     delay_ms: f64,
     uds_session: u8,
@@ -103,6 +105,7 @@ impl PackRuntime {
                 stored: u.dtcs.stored.clone(),
                 pending: u.dtcs.pending.clone(),
                 permanent: u.dtcs.permanent.clone(),
+                removed: Vec::new(),
                 silent_until: f64::NEG_INFINITY,
                 delay_ms: 0.0,
                 uds_session: 0x01,
@@ -193,6 +196,7 @@ impl PackRuntime {
             diag_clear: &self.diag_clear,
             j1939: self.j1939.as_ref(),
             service: self.service.as_ref(),
+            condition: self.pack.condition,
         }
     }
 
@@ -267,6 +271,7 @@ impl PackRuntime {
                         diag_clear,
                         j1939: Some(&dm_snap),
                         service,
+                        condition: pack.condition,
                     };
                     eval_named(name, &ctx, 0)
                 };
@@ -351,7 +356,10 @@ impl PackRuntime {
                 } else {
                     f.stored_after_s.is_some_and(|at| r >= at)
                 };
-                if active && !codes.contains(&f.code) {
+                if active
+                    && !self.units[index].removed.contains(&f.code)
+                    && !codes.contains(&f.code)
+                {
                     codes.push(f.code.clone());
                 }
             }
@@ -375,7 +383,10 @@ impl PackRuntime {
                 } else {
                     f.pending_after_s.is_some_and(|at| r >= at)
                 };
-                if active && !codes.contains(&f.code) {
+                if active
+                    && !self.units[index].removed.contains(&f.code)
+                    && !codes.contains(&f.code)
+                {
                     codes.push(f.code.clone());
                 }
             }
@@ -412,6 +423,10 @@ impl PackRuntime {
                 (self.signal(signal, t) + offset).clamp(0.0, 100.0)
             }
         }
+    }
+
+    pub(crate) fn condition(&self) -> crate::sim::Condition {
+        self.pack.condition
     }
 
     pub fn signal(&self, name: &str, t: f64) -> f64 {
@@ -462,6 +477,9 @@ impl PackRuntime {
                     if let Some(code) = remove {
                         state.stored.retain(|c| c != &code);
                         state.pending.retain(|c| c != &code);
+                        if !state.removed.contains(&code) {
+                            state.removed.push(code);
+                        }
                     }
                 }
             }
@@ -620,6 +638,7 @@ impl PackRuntime {
                     diag_clear: &this.diag_clear,
                     j1939: this.j1939.as_ref(),
                     service: this.service.as_ref(),
+                    condition: this.pack.condition,
                 };
                 eval_named(name, &ctx, 0)
             } else {
@@ -1195,6 +1214,12 @@ impl PackRuntime {
         } else {
             None
         };
+
+        // The freeze frame goes with its code.
+        let active = active.filter(|(_, code, _)| {
+            let state = &self.units[index];
+            !state.removed.contains(code) || state.stored.contains(code)
+        });
 
         let mut out = vec![0x42, pid, frame];
         let Some((t_frozen, code, overrides)) = active else {

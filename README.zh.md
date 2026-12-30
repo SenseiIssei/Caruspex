@@ -237,6 +237,7 @@ candleLight、GVRET 以及通过 Wi-Fi 的 CAN 和 ENET 目前只用模拟设备
 - 任何 **KKL 线缆（VAG 409.1）**。基于 FTDI 或 CP2102 的线缆在 K-Line 上比最便宜的
   仿制品可靠得多；对于 KWP1281，推荐正品 FTDI FT232RL。
   带 OTG 转接头的 Android 手机也可以，仅限读取（0.36 新增，尚未在实车上试过）。
+- 开源的 **OpenDIAG 适配器**（ESP32-S3）：经 USB 和低功耗蓝牙的 ELM327，以及其 J2534 驱动。固件见 [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)，板子见 [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)。尚未在汽车上测试。
 
 Delphi DS150E、Autocom 或 VAS 5054A 等专有接口不受支持，它们不使用 ELM327 的命令。
 
@@ -317,6 +318,7 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己实现这个协�
 | BMW i4 G26 | ENET 网线 | • 28 个控制单元及其故障<br>• 高压电池和里程表 | 通过这根线读取 OBD 数值 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、附日志 |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | 通过 OBD 读取实时数据、就绪状态和故障（车辆不报告车架号） | 逐个控制单元 | 0.34.0、[#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | 通过 OBD 读取实时数据、就绪状态和故障（车辆不报告车架号） |  | 0.34.0、[#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL 线、VAG 409.1, CH340 | • 已读取故障：发动机、ABS、安全气囊、空调、仪表盘、舒适系统<br>• 已清除故障：发动机、ABS、安全气囊、空调、舒适系统 | • 只是偶尔应答：安全气囊、空调<br>• 使用报告者自行构建的版本试过，尚未用正式发布版试过 | 0.39.0、[#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | 无，未接车的适配器测试 | 带 STN2232 芯片的 OBDLink | 芯片、固件和命令识别正确 |  |  |
 |  | 其他所有适配器和接口 |  | 尚未在真车上测试 |  |
 
@@ -595,10 +597,11 @@ OBD 模式 04 会清除故障存储器、冻结帧和就绪监测项。紧接着
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-来自真实车辆和电脑、并促成修复的反馈：[harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+来自真实车辆和电脑、并促成修复的反馈：[harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

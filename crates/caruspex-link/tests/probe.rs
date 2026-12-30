@@ -3,8 +3,19 @@
 
 mod common;
 
-use caruspex_link::adapter_probe::{parse_version_level, probe_adapter, version_text};
-use common::{DemoAdapter, DemoRig};
+use caruspex_i18n::{Language, languages, with_language};
+use caruspex_link::adapter_probe::{
+    AdapterReport, BilingualText, parse_version_level, probe_adapter, version_text,
+};
+use common::{DemoAdapter, DemoRig, FakeAdapter, InterceptTransport, answer};
+
+fn english(text: &BilingualText) -> String {
+    with_language(Language::English, || text.get())
+}
+
+fn german(text: &BilingualText) -> String {
+    with_language(Language::German, || text.get())
+}
 
 #[test]
 fn adapter_probe_v1_5_clone() {
@@ -25,9 +36,9 @@ fn adapter_probe_v1_5_clone() {
     assert_eq!(report.behaves_like_level, 140);
     assert_eq!(report.round_trip_samples, 5);
     assert!(report.response_count_hint);
-    assert!(report.verdict.en.contains("Probably a clone"));
-    assert!(report.verdict.en.contains("v1.4"));
-    assert!(report.verdict.de.contains("Nachbau"));
+    assert!(english(&report.verdict).contains("Probably a clone"));
+    assert!(english(&report.verdict).contains("v1.4"));
+    assert!(german(&report.verdict).contains("Nachbau"));
     assert!(!report.facts.is_empty());
 
     // Nothing that writes to the adapter's memory went out.
@@ -49,9 +60,9 @@ fn adapter_probe_genuine_v1_4b_behaviour() {
     assert_eq!(report.claimed_level, 142);
     assert!(report.claimed_version_exists);
     assert_eq!(report.behaves_like_level, 142);
-    assert!(report.verdict.en.contains("matches a genuine ELM327 v1.4b"));
-    assert!(report.verdict.en.contains("cannot be told apart"));
-    assert!(report.verdict.de.contains("echten ELM327 v1.4b"));
+    assert!(english(&report.verdict).contains("matches a genuine ELM327 v1.4b"));
+    assert!(english(&report.verdict).contains("cannot be told apart"));
+    assert!(german(&report.verdict).contains("echten ELM327 v1.4b"));
 }
 
 #[test]
@@ -61,13 +72,8 @@ fn adapter_probe_clone_that_claims_v2_1() {
     let report = probe_adapter(&mut rig.elm);
     assert_eq!(report.claimed_level, 210);
     assert_eq!(report.behaves_like_level, 140);
-    assert!(
-        report
-            .verdict
-            .en
-            .contains("claims v2.1 but behaves like v1.4")
-    );
-    assert!(report.verdict.de.contains("als v2.1 ausgibt"));
+    assert!(english(&report.verdict).contains("claims v2.1 but behaves like v1.4"));
+    assert!(german(&report.verdict).contains("als v2.1 ausgibt"));
 }
 
 #[test]
@@ -76,7 +82,7 @@ fn adapter_probe_clone_that_says_ok_to_everything() {
     assert!(rig.connected);
     let report = probe_adapter(&mut rig.elm);
     assert!(report.accepts_unknown_commands);
-    assert!(report.verdict.en.contains("cannot be tested reliably"));
+    assert!(english(&report.verdict).contains("cannot be tested reliably"));
 }
 
 #[test]
@@ -87,7 +93,7 @@ fn adapter_probe_stn_chip() {
     assert!(report.is_stn);
     assert!(report.stn_id.starts_with("STN"));
     assert_eq!(report.stn_device, "OBDLink SX r4.2");
-    assert!(report.verdict.en.contains("STN chip"));
+    assert!(english(&report.verdict).contains("STN chip"));
     assert!(report.speed_tips.len() >= 2);
 }
 
@@ -128,5 +134,74 @@ fn a_silent_adapter_cannot_be_tested() {
     let mut elm = caruspex_link::Elm327::new();
     let report = probe_adapter(&mut elm);
     assert!(!report.reachable);
-    assert!(report.verdict.en.contains("does not answer"));
+    assert!(english(&report.verdict).contains("does not answer"));
+}
+
+/// The adapter of issue 463 (ELM327 v1.5 over Bluetooth LE) with the answers
+/// from the report. The page showed 0 ms: connecting switches the headers on,
+/// and the test read the answers as if they were off.
+#[test]
+fn a_clone_that_answers_with_headers_gets_a_time() {
+    let mut headers = false;
+    let adapter = InterceptTransport::new(
+        Box::new(FakeAdapter::new(DemoAdapter::CloneV15, false, 0.0)),
+        move |command| {
+            headers |= command == "ATH1";
+            if !matches!(command, "0100" | "01001") {
+                return None;
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+            Some(answer(&[if headers {
+                "7E8064100FE3EB813"
+            } else {
+                "4100FE3EB813"
+            }]))
+        },
+    );
+    let mut elm = caruspex_link::Elm327::new();
+    elm.connect(Box::new(adapter), "6").unwrap();
+    assert!(elm.set_headers(true));
+    let report = probe_adapter(&mut elm);
+    assert_eq!(report.round_trip_samples, 5);
+    assert!(report.round_trip_ms >= 20.0, "{}", report.round_trip_ms);
+    assert!(report.round_trip_with_hint_ms >= 20.0);
+}
+
+/// Issue 463: on a Chinese phone the page was English. Every sentence of
+/// every kind of adapter has a translation, with its values put in.
+#[test]
+fn every_language_has_the_whole_report() {
+    fn texts(report: &AdapterReport) -> Vec<String> {
+        let purposes = report.checks.iter().map(|c| &c.purpose);
+        let mut all = vec![report.verdict.get()];
+        all.extend(
+            (report.facts.iter())
+                .chain(&report.speed_tips)
+                .chain(purposes)
+                .map(BilingualText::get),
+        );
+        all
+    }
+    for adapter in [
+        DemoAdapter::CloneV15,
+        DemoAdapter::GenuineV14b,
+        DemoAdapter::CloneV21,
+        DemoAdapter::CloneOkToAll,
+        DemoAdapter::ObdLinkStn,
+    ] {
+        let mut rig = DemoRig::new(adapter, true, 0.0);
+        let report = probe_adapter(&mut rig.elm);
+        let english = with_language(Language::English, || texts(&report));
+        for info in languages() {
+            let shown = with_language(info.id, || texts(&report));
+            for (text, en) in shown.iter().zip(&english) {
+                assert!(!text.contains('%'), "{}: {text}", info.code);
+                assert!(
+                    info.id == Language::English || text != en,
+                    "{}: {en}",
+                    info.code
+                );
+            }
+        }
+    }
 }

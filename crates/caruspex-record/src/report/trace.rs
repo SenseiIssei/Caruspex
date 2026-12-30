@@ -631,12 +631,13 @@ fn reads_as_text(bytes: &[u8]) -> bool {
 // --- Answers of the adapter -------------------------------------------------
 
 /// What an ELM327 says instead of data.
-const STATES: [&str; 17] = [
+const STATES: [&str; 18] = [
     "NO DATA",
     "UNABLE TO CONNECT",
     "BUS INIT: OK",
     "BUS INIT: ...OK",
     "BUS INIT: ERROR",
+    "BUS INIT: FB ERROR",
     "BUS INIT: ...ERROR",
     "BUS ERROR",
     "BUS BUSY",

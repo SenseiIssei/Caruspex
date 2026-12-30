@@ -22,7 +22,8 @@
 //!
 //! Everything is a function of the seconds since ignition on, like the
 //! demo car: the engine starts after two seconds and the truck then drives
-//! a two minute cycle (stand, pull away, cruise at 80 km/h, brake, stand).
+//! rounds of three and a half minutes (stand, pull away, cruise at 80 km/h
+//! over gentle hills, brake, stand), see [`drive`].
 //! The broadcast rates are lower than on a real truck (EEC1 every 100 ms
 //! instead of 10 to 20 ms), so an ELM327 at 38400 baud keeps up.
 //!
@@ -32,6 +33,10 @@
 //! CTS of the transport protocol, address claim, clearing with DM11 and
 //! DM3). The ELM327 of the demo prints them in protocol A; a raw CAN test
 //! puts them on a simulated bus.
+
+mod drive;
+
+pub(crate) use drive::{TruckState, state_at};
 
 /// One frame at a moment of the simulation.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -94,8 +99,6 @@ const DPF_CONTROL: u32 = 64892;
 
 /// The odometer of the demo truck at ignition on, km.
 const ODOMETER_KM: f64 = 512_345.5;
-/// km per second of the simulation, so the distances move a little.
-const KM_PER_SECOND: f64 = 0.012;
 
 /// The NAME of the other diagnostic tool [`TruckSim::with_tool_on_f9`]
 /// puts on the bus: lower than any tool that can take any address.
@@ -158,63 +161,6 @@ struct Transfer {
     to: u8,
     pgn: u32,
     payload: Vec<u8>,
-}
-
-/// The state of the truck at one moment.
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct TruckState {
-    pub running: bool,
-    pub run_time: f64,
-    pub speed: f64,
-    pub rpm: f64,
-    pub braking: bool,
-    pub gear: f64,
-    pub coolant: f64,
-}
-
-/// Pure truck simulation state at time `t` (seconds since ignition on).
-pub(crate) fn state_at(t: f64, engine_start: f64) -> TruckState {
-    let running = t >= engine_start;
-    let run = (t - engine_start).max(0.0);
-    // Two minute cycle: stand 20 s, pull away 20 s, cruise 50 s, brake
-    // 15 s, stand 15 s.
-    let c = run % 120.0;
-    let (speed, braking) = if !running || c < 20.0 {
-        (0.0, false)
-    } else if c < 40.0 {
-        ((c - 20.0) * 4.0, false)
-    } else if c < 90.0 {
-        (80.0, false)
-    } else if c < 105.0 {
-        (80.0 - (c - 90.0) * 80.0 / 15.0, true)
-    } else {
-        (0.0, false)
-    };
-    let gear = if speed < 1.0 {
-        0.0
-    } else {
-        (1.0 + speed / 7.0).floor().min(12.0)
-    };
-    let rpm = if !running {
-        0.0
-    } else if speed < 1.0 {
-        600.0
-    } else {
-        900.0 + (speed % 7.0) * 60.0 + gear * 20.0
-    };
-    TruckState {
-        running,
-        run_time: run,
-        speed,
-        rpm,
-        braking,
-        gear,
-        coolant: if running {
-            (20.0 + run * 0.6).min(85.0)
-        } else {
-            20.0
-        },
-    }
 }
 
 pub struct TruckSim {
@@ -280,41 +226,20 @@ impl TruckSim {
         let mut d = vec![0xFF; 8];
         match (unit, pgn) {
             (ENGINE, EEC1) => {
-                let torque = if !s.running {
-                    0.0
-                } else if s.speed < 1.0 {
-                    8.0
-                } else if s.braking {
-                    0.0
-                } else {
-                    45.0
-                };
                 d[0] = 0xF0;
-                put(&mut d, 1, 1, torque + 2.0, 1.0, -125.0);
-                put(&mut d, 2, 1, torque, 1.0, -125.0);
+                put(&mut d, 1, 1, s.torque, 1.0, -125.0);
+                put(&mut d, 2, 1, s.torque, 1.0, -125.0);
                 put(&mut d, 3, 2, s.rpm, 0.125, 0.0);
                 d[5] = ENGINE;
             }
             (ENGINE, EEC2) => {
-                let pedal = if s.speed > 1.0 && !s.braking {
-                    38.0
-                } else {
-                    0.0
-                };
-                put(&mut d, 1, 1, pedal, 0.4, 0.0);
-                put(
-                    &mut d,
-                    2,
-                    1,
-                    if s.running { pedal + 12.0 } else { 0.0 },
-                    1.0,
-                    0.0,
-                );
+                put(&mut d, 1, 1, s.pedal, 0.4, 0.0);
+                put(&mut d, 2, 1, s.load, 1.0, 0.0);
             }
             (ENGINE, ET1) => {
                 put(&mut d, 0, 1, s.coolant, 1.0, -40.0);
                 put(&mut d, 1, 1, 28.0, 1.0, -40.0);
-                put(&mut d, 2, 2, s.coolant - 3.0, 0.03125, -273.0);
+                put(&mut d, 2, 2, s.oil, 0.03125, -273.0);
             }
             (ENGINE, EFL_P1) => {
                 put(&mut d, 0, 1, if s.running { 520.0 } else { 0.0 }, 4.0, 0.0);
@@ -339,7 +264,7 @@ impl TruckSim {
                 );
             }
             (ENGINE, FUEL_ECONOMY) => {
-                let rate = if s.running { 3.0 + s.rpm / 100.0 } else { 0.0 };
+                let rate = s.fuel_rate;
                 put(&mut d, 0, 2, rate, 0.05, 0.0);
                 put(
                     &mut d,
@@ -356,18 +281,7 @@ impl TruckSim {
                 put(&mut d, 6, 1, 100.0, 0.4, 0.0);
             }
             (ENGINE, INLET) => {
-                put(
-                    &mut d,
-                    1,
-                    1,
-                    if s.running {
-                        (s.rpm - 600.0) / 6.0
-                    } else {
-                        0.0
-                    },
-                    2.0,
-                    0.0,
-                );
+                put(&mut d, 1, 1, s.boost, 2.0, 0.0);
                 // The sensor of the active fault reports "error".
                 if self.active {
                     d[2] = 0xFE;
@@ -375,17 +289,10 @@ impl TruckSim {
                     put(&mut d, 2, 1, 35.0, 1.0, -40.0);
                 }
                 put(&mut d, 3, 1, 100.0, 2.0, 0.0);
-                put(
-                    &mut d,
-                    5,
-                    2,
-                    if s.running { 180.0 + s.rpm / 5.0 } else { 15.0 },
-                    0.03125,
-                    -273.0,
-                );
+                put(&mut d, 5, 2, s.exhaust, 0.03125, -273.0);
             }
             (ENGINE, VEP1) => {
-                let volts = if s.running { 27.8 } else { 24.8 };
+                let volts = s.volts;
                 put(
                     &mut d,
                     0,
@@ -404,8 +311,8 @@ impl TruckSim {
                 put(&mut d, 1, 1, 14.0, 1.0, -40.0);
             }
             (ENGINE, HOURS) => {
-                put(&mut d, 0, 4, 12_345.6 + t / 3600.0, 0.05, 0.0);
-                put(&mut d, 4, 4, 98_765_000.0 + t * s.rpm / 60.0, 1000.0, 0.0);
+                put(&mut d, 0, 4, 12_345.6 + s.run_time / 3600.0, 0.05, 0.0);
+                put(&mut d, 4, 4, 98_765_000.0 + s.revolutions, 1000.0, 0.0);
             }
             (ENGINE, FUEL_USED) => {
                 put(&mut d, 0, 4, 412.5, 0.5, 0.0);
@@ -441,15 +348,8 @@ impl TruckSim {
             }
             (ENGINE, DISTANCE_HR) => {
                 // The engine counts its own distance, a few km apart.
-                put(
-                    &mut d,
-                    0,
-                    4,
-                    ODOMETER_KM + 5.7 + t * KM_PER_SECOND,
-                    0.005,
-                    0.0,
-                );
-                put(&mut d, 4, 4, 214.25 + t * KM_PER_SECOND, 0.005, 0.0);
+                put(&mut d, 0, 4, ODOMETER_KM + 5.7 + s.distance_km, 0.005, 0.0);
+                put(&mut d, 4, 4, 214.25 + s.distance_km, 0.005, 0.0);
             }
             (TRANSMISSION, ETC2) => {
                 put(&mut d, 0, 1, s.gear, 1.0, -125.0);
@@ -457,10 +357,10 @@ impl TruckSim {
                 put(&mut d, 3, 1, s.gear, 1.0, -125.0);
             }
             (TRANSMISSION, TRANS_FLUIDS) => {
-                put(&mut d, 4, 2, (s.coolant - 10.0).max(20.0), 0.03125, -273.0);
+                put(&mut d, 4, 2, s.gearbox, 0.03125, -273.0);
             }
             (BRAKES, EBC1) => {
-                put(&mut d, 1, 1, if s.braking { 30.0 } else { 0.0 }, 0.4, 0.0);
+                put(&mut d, 1, 1, s.brake, 0.4, 0.0);
             }
             (BRAKES, WHEELS) => put(&mut d, 0, 2, s.speed, 1.0 / 256.0, 0.0),
             (BRAKES, AIR) => put(&mut d, 0, 1, 848.0, 8.0, 0.0),
@@ -470,27 +370,20 @@ impl TruckSim {
             }
             (CLUSTER, DASH) => put(&mut d, 1, 1, 62.0, 0.4, 0.0),
             (CLUSTER, DISTANCE) => {
-                put(&mut d, 0, 4, 214.25 + t * KM_PER_SECOND, 0.125, 0.0);
+                put(&mut d, 0, 4, 214.25 + s.distance_km, 0.125, 0.0);
                 put(
                     &mut d,
                     4,
                     4,
-                    ODOMETER_KM + self.dashboard_offset_km + t * KM_PER_SECOND,
+                    ODOMETER_KM + self.dashboard_offset_km + s.distance_km,
                     0.125,
                     0.0,
                 );
             }
             (TACHOGRAPH, TCO1) => put(&mut d, 6, 2, s.speed, 1.0 / 256.0, 0.0),
             (TACHOGRAPH, DISTANCE_HR) => {
-                put(
-                    &mut d,
-                    0,
-                    4,
-                    ODOMETER_KM - 0.6 + t * KM_PER_SECOND,
-                    0.005,
-                    0.0,
-                );
-                put(&mut d, 4, 4, 214.25 + t * KM_PER_SECOND, 0.005, 0.0);
+                put(&mut d, 0, 4, ODOMETER_KM - 0.6 + s.distance_km, 0.005, 0.0);
+                put(&mut d, 4, 4, 214.25 + s.distance_km, 0.005, 0.0);
             }
             (CLUSTER, AMBIENT) => {
                 put(&mut d, 0, 1, 100.5, 0.5, 0.0);

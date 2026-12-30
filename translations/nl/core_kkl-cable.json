@@ -1,0 +1,6 @@
+{
+ "c-kkl-cable-1": "Voor BMW's uit de E-serie is er de pagina BMW via K-Line.",
+ "c-kkl-cable-2": "KKL-kabel",
+ "c-kkl-cable-3": "Van deze poort komt alleen terug wat Caruspex zelf heeft verstuurd. Dat doet een KKL-kabel: er zit geen ELM327 in.",
+ "c-kkl-cable-4": "Deze poort geeft alleen terug wat is verstuurd, zoals een KKL-kabel dat doet. Zo'n kabel praat rechtstreeks met de regeleenheden, op de pagina Regeleenheden via KKL (VW, Audi, Seat, Skoda). Die pagina hoort bij de expertmodus."
+}

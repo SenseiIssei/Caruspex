@@ -240,6 +240,7 @@ OBD-II 또는 EOBD가 있는 모든 차량: 유럽에서는 2001년 이후의 �
 - 모든 **KKL 케이블(VAG 409.1)**. FTDI 또는 CP2102 기반 케이블은 K-Line에서 가장 싼
   복제품보다 훨씬 믿을 만합니다. KWP1281에는 정품 FTDI FT232RL을 권장합니다.
   OTG 어댑터가 있으면 Android 휴대폰에서도 쓸 수 있지만 읽기만 됩니다(0.36에서 추가, 아직 실제 차에서 테스트하지 않음).
+- 오픈소스 **OpenDIAG 어댑터**(ESP32-S3): USB와 Bluetooth LE의 ELM327, 그리고 J2534 드라이버. 펌웨어는 [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), 보드는 [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)에 있습니다. 아직 실제 차량에서 시험하지 않았습니다.
 
 Delphi DS150E, Autocom, VAS 5054A 같은 전용 인터페이스는 ELM327 방식으로 통신하지 않으므로 지원하지 않습니다.
 
@@ -320,6 +321,7 @@ KKL 케이블은 K-Line을 그대로 통과시키므로 Caruspex가 프로토콜
 | BMW i4 G26 | ENET 네트워크 케이블 | • 제어 장치 28개와 그 고장<br>• 고전압 배터리와 주행거리 | 이 케이블로 읽는 OBD 값 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), 로그 포함 |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD로 실시간 데이터, 준비 상태, 고장 (차가 VIN을 알려 주지 않음) | 개별 제어 장치 | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD로 실시간 데이터, 준비 상태, 고장 (차가 VIN을 알려 주지 않음) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL 케이블, VAG 409.1, CH340 | • 고장 읽음: 엔진, ABS, 에어백, 에어컨, 계기판, 컴포트 시스템<br>• 고장 삭제: 엔진, ABS, 에어백, 에어컨, 컴포트 시스템 | • 가끔만 응답함: 에어백, 에어컨<br>• 제보자가 직접 빌드한 버전으로 확인, 배포 버전으로는 아직 미확인 | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | 없음, 차 없이 한 어댑터 테스트 | STN2232 칩이 든 OBDLink | 칩, 펌웨어, 명령을 제대로 인식 |  |  |
 |  | 그 밖의 모든 어댑터와 인터페이스 |  | 아직 실제 차에서 테스트하지 않음 |  |
 
@@ -598,10 +600,11 @@ OBD 모드 04는 고장 메모리, 프리즈 프레임, 준비 상태 모니터�
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+실제 차량과 컴퓨터에서 보내 주어 수정으로 이어진 제보: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

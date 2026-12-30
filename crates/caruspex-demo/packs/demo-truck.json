@@ -2,7 +2,8 @@
   "format": 1,
   "id": "demo-truck",
   "name": {
-    "en": "Demo truck"
+    "en": "Demo truck",
+    "de": "Demo-Lkw"
   },
   "protocol": "A",
   "battery_volts": {
@@ -25,9 +26,6 @@
     "rpm": {
       "builtin": "truck.rpm"
     },
-    "braking": {
-      "builtin": "truck.braking"
-    },
     "gear": {
       "builtin": "truck.gear"
     },
@@ -49,79 +47,20 @@
     "dash_offset": {
       "const": 0
     },
-    "torque_moving": {
-      "if": {
-        "signal": "braking",
-        "gt": 0.5,
-        "then": 0,
-        "else": 45
-      }
-    },
-    "torque_running": {
-      "if": {
-        "signal": "speed",
-        "lt": 1,
-        "then": 8,
-        "else": "torque_moving"
-      }
-    },
     "torque": {
-      "if": {
-        "signal": "running",
-        "gt": 0.5,
-        "then": "torque_running",
-        "else": 0
-      }
+      "builtin": "truck.torque"
     },
     "torque_driver": {
-      "math": {
-        "op": "add",
-        "args": [
-          "torque",
-          2
-        ]
-      }
-    },
-    "pedal_not_braking": {
-      "if": {
-        "signal": "braking",
-        "gt": 0.5,
-        "then": 0,
-        "else": 38
-      }
+      "builtin": "truck.torque"
     },
     "pedal": {
-      "if": {
-        "signal": "speed",
-        "gt": 1,
-        "then": "pedal_not_braking",
-        "else": 0
-      }
+      "builtin": "truck.pedal"
     },
     "eng_load": {
-      "if": {
-        "signal": "running",
-        "gt": 0.5,
-        "then": {
-          "math": {
-            "op": "add",
-            "args": [
-              "pedal",
-              12
-            ]
-          }
-        },
-        "else": 0
-      }
+      "builtin": "truck.load"
     },
     "oil_temp": {
-      "math": {
-        "op": "sub",
-        "args": [
-          "coolant",
-          3
-        ]
-      }
+      "builtin": "truck.oil"
     },
     "fuel_deliv_p": {
       "if": {
@@ -172,28 +111,7 @@
       }
     },
     "fuel_rate": {
-      "if": {
-        "signal": "running",
-        "gt": 0.5,
-        "then": {
-          "math": {
-            "op": "add",
-            "args": [
-              3,
-              {
-                "math": {
-                  "op": "div",
-                  "args": [
-                    "rpm",
-                    100
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "else": 0
-      }
+      "builtin": "truck.fuel_rate"
     },
     "fuel_rate_safe": {
       "math": {
@@ -221,28 +139,7 @@
       }
     },
     "boost": {
-      "if": {
-        "signal": "running",
-        "gt": 0.5,
-        "then": {
-          "math": {
-            "op": "div",
-            "args": [
-              {
-                "math": {
-                  "op": "sub",
-                  "args": [
-                    "rpm",
-                    600
-                  ]
-                }
-              },
-              6
-            ]
-          }
-        },
-        "else": 0
-      }
+      "builtin": "truck.boost"
     },
     "intake_temp_raw": {
       "if": {
@@ -253,36 +150,10 @@
       }
     },
     "exhaust_temp": {
-      "if": {
-        "signal": "running",
-        "gt": 0.5,
-        "then": {
-          "math": {
-            "op": "add",
-            "args": [
-              180,
-              {
-                "math": {
-                  "op": "div",
-                  "args": [
-                    "rpm",
-                    5
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        "else": 15
-      }
+      "builtin": "truck.exhaust"
     },
     "volts": {
-      "if": {
-        "signal": "running",
-        "gt": 0.5,
-        "then": 27.8,
-        "else": 24.8
-      }
+      "builtin": "truck.volts"
     },
     "volts_key": {
       "math": {
@@ -318,7 +189,7 @@
             "math": {
               "op": "div",
               "args": [
-                "time",
+                "truck_run",
                 3600
               ]
             }
@@ -331,23 +202,7 @@
         "op": "add",
         "args": [
           98765000,
-          {
-            "math": {
-              "op": "div",
-              "args": [
-                {
-                  "math": {
-                    "op": "mul",
-                    "args": [
-                      "time",
-                      "rpm"
-                    ]
-                  }
-                },
-                60
-              ]
-            }
-          }
+          "turns"
         ]
       }
     },
@@ -384,13 +239,7 @@
       }
     },
     "dist_delta": {
-      "math": {
-        "op": "mul",
-        "args": [
-          "time",
-          0.012
-        ]
-      }
+      "builtin": "truck.distance_km"
     },
     "trip_dist": {
       "math": {
@@ -432,29 +281,10 @@
       }
     },
     "trans_temp": {
-      "math": {
-        "op": "max",
-        "args": [
-          {
-            "math": {
-              "op": "sub",
-              "args": [
-                "coolant",
-                10
-              ]
-            }
-          },
-          20
-        ]
-      }
+      "builtin": "truck.gearbox"
     },
     "brake_pedal": {
-      "if": {
-        "signal": "braking",
-        "gt": 0.5,
-        "then": 30,
-        "else": 0
-      }
+      "builtin": "truck.brake"
     },
     "ccvs_b0": {
       "if": {
@@ -463,6 +293,12 @@
         "then": 247,
         "else": 243
       }
+    },
+    "truck_run": {
+      "builtin": "truck.run_time"
+    },
+    "turns": {
+      "builtin": "truck.revolutions"
     }
   },
   "j1939": {

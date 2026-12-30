@@ -44,9 +44,10 @@ fn golden_parity_car_obd_diagnostics_lifecycle_all_194_steps() {
       "format": 1,
       "id": "car-diagnostics-parity",
       "protocol": "6",
+      "condition": ["vacuum_leak", "misfire", "worn_catalyst"],
       "signals": {
         "phase": { "builtin": "phase" },
-        "run_time": { "builtin": "run_time" },
+        "elapsed": { "builtin": "elapsed" },
         "rpm": { "builtin": "rpm" },
         "speed": { "builtin": "speed" },
         "distance_km": { "builtin": "distance_km" },
@@ -117,7 +118,7 @@ fn golden_parity_car_obd_diagnostics_lifecycle_all_194_steps() {
             }
           },
           "diagnostics": {
-            "clock": "run_time",
+            "clock": "elapsed",
             "distance_signal": "distance_km",
             "fuel_signal": "litres_used",
             "phase_signal": "phase",
@@ -137,12 +138,12 @@ fn golden_parity_car_obd_diagnostics_lifecycle_all_194_steps() {
               "frames": [
                 {
                   "frame": 0,
-                  "before_clear": { "at_run_s": 1300, "code": "P0171", "set": { "stft": 7.0 } },
+                  "before_clear": { "at_run_s": 1310, "code": "P0171", "set": { "stft": 7.0 } },
                   "after_clear": { "when_fault": "P0300", "code": "P0300" }
                 },
                 {
                   "frame": 1,
-                  "before_clear": { "at_run_s": 1520, "code": "P0300" },
+                  "before_clear": { "at_run_s": 1428, "code": "P0300" },
                   "after_clear": { "when_fault": "P0171", "code": "P0171", "set": { "stft": 7.0 } }
                 }
               ]

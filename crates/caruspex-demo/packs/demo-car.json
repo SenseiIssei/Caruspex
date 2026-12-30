@@ -2,7 +2,8 @@
   "format": 1,
   "id": "demo-car",
   "name": {
-    "en": "Demo car"
+    "en": "Demo car",
+    "de": "Demo-Auto"
   },
   "protocol": "6",
   "buses": {
@@ -238,16 +239,16 @@
       "builtin": "oil_level"
     },
     "starts": {
-      "base": 1834,
-      "steps": [
-        {
-          "at_s": 2.0,
-          "value": 1835
-        }
-      ]
+      "math": {
+        "op": "add",
+        "args": [
+          1834,
+          "started"
+        ]
+      }
     },
     "soot": {
-      "builtin": "run_time",
+      "builtin": "elapsed",
       "then": [
         {
           "curve": {
@@ -283,8 +284,49 @@
         "then": "stft",
         "else": 99.21875
       }
+    },
+    "elapsed": {
+      "builtin": "elapsed"
+    },
+    "load_abs": {
+      "builtin": "load_abs"
+    },
+    "pedal_rel": {
+      "builtin": "pedal_rel"
+    },
+    "baro": {
+      "builtin": "baro"
+    },
+    "ambient": {
+      "builtin": "ambient"
+    },
+    "radiator": {
+      "builtin": "radiator"
+    },
+    "purge": {
+      "builtin": "purge"
+    },
+    "fuel_mass": {
+      "builtin": "fuel_mass"
+    },
+    "exhaust_flow": {
+      "builtin": "exhaust_flow"
+    },
+    "torque_friction": {
+      "builtin": "torque_friction"
+    },
+    "started": {
+      "builtin": "starts"
+    },
+    "cat_test": {
+      "const": 210
     }
   },
+  "condition": [
+    "vacuum_leak",
+    "misfire",
+    "worn_catalyst"
+  ],
   "units": [
     {
       "name": "ECM",
@@ -313,6 +355,7 @@
           "1F",
           "21",
           "23",
+          "2E",
           "2F",
           "30",
           "31",
@@ -331,12 +374,17 @@
           "4D",
           "4E",
           "51",
+          "5A",
           "5C",
           "5E",
           "61",
           "62",
           "63",
+          "67",
           "7F",
+          "8E",
+          "9D",
+          "9E",
           "A6"
         ],
         "values": {
@@ -551,7 +599,7 @@
             "fields": [
               {
                 "bytes": 1,
-                "const": 99
+                "signal": "baro"
               }
             ]
           },
@@ -579,8 +627,8 @@
             "fields": [
               {
                 "bytes": 2,
-                "signal": "load",
-                "scale": 0.412796697626419
+                "signal": "load_abs",
+                "scale": 0.39215686274509803
               }
             ]
           },
@@ -606,7 +654,7 @@
             "fields": [
               {
                 "bytes": 1,
-                "const": 12,
+                "signal": "ambient",
                 "offset": -40
               }
             ]
@@ -695,7 +743,7 @@
             "fields": [
               {
                 "bytes": 2,
-                "const": 240
+                "const": 150
               }
             ]
           },
@@ -706,7 +754,7 @@
               },
               {
                 "bytes": 4,
-                "signal": "run_time",
+                "signal": "elapsed",
                 "offset": -4132800
               },
               {
@@ -740,6 +788,73 @@
                 "signal": "o2_trim",
                 "scale": 0.78125,
                 "offset": -100
+              }
+            ]
+          },
+          "2E": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "purge",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "5A": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "pedal_rel",
+                "scale": 0.39215686274509803
+              }
+            ]
+          },
+          "67": {
+            "fields": [
+              {
+                "bytes": "03"
+              },
+              {
+                "bytes": 1,
+                "signal": "coolant",
+                "offset": -40
+              },
+              {
+                "bytes": 1,
+                "signal": "radiator",
+                "offset": -40
+              }
+            ]
+          },
+          "8E": {
+            "fields": [
+              {
+                "bytes": 1,
+                "signal": "torque_friction",
+                "offset": -125
+              }
+            ]
+          },
+          "9D": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "fuel_mass",
+                "scale": 0.02
+              },
+              {
+                "bytes": 2,
+                "signal": "fuel_mass",
+                "scale": 0.02
+              }
+            ]
+          },
+          "9E": {
+            "fields": [
+              {
+                "bytes": 2,
+                "signal": "exhaust_flow",
+                "scale": 0.2
               }
             ]
           }
@@ -863,7 +978,7 @@
         }
       },
       "diagnostics": {
-        "clock": "run_time",
+        "clock": "elapsed",
         "distance_signal": "distance_km",
         "fuel_signal": "litres_used",
         "phase_signal": "phase",
@@ -921,7 +1036,7 @@
             {
               "frame": 0,
               "before_clear": {
-                "at_run_s": 1300,
+                "at_run_s": 1310,
                 "code": "P0171",
                 "set": {
                   "stft": 7.0
@@ -935,7 +1050,7 @@
             {
               "frame": 1,
               "before_clear": {
-                "at_run_s": 1520,
+                "at_run_s": 1428,
                 "code": "P0300"
               },
               "after_clear": {
@@ -996,7 +1111,7 @@
               {
                 "tid": "80",
                 "uas": "20",
-                "value": 210,
+                "value": "cat_test",
                 "min": 0,
                 "max": 154
               }
@@ -1200,7 +1315,7 @@
             "fields": [
               {
                 "bytes": 4,
-                "signal": "run_time",
+                "signal": "elapsed",
                 "offset": -2456000,
                 "round": "trunc"
               },
@@ -1258,7 +1373,7 @@
           "A4": {
             "fields": [
               {
-                "bytes": "02"
+                "bytes": "03"
               },
               {
                 "bits": 4,
@@ -1643,6 +1758,463 @@
         "ECM": [
           "03"
         ]
+      }
+    },
+    "healthy": {
+      "name": {
+        "en": "Demo car, healthy",
+        "de": "Demo-Auto, gesund"
+      },
+      "condition": [],
+      "clear_faults": [
+        "ABS",
+        "Airbag",
+        "Climate",
+        "BCM_MS"
+      ],
+      "signals": {
+        "mf_cur_1": {
+          "const": 0
+        },
+        "mf_cur_3": {
+          "const": 0
+        },
+        "mf_cur_4": {
+          "const": 0
+        },
+        "mf_avg_1": {
+          "const": 0
+        },
+        "mf_avg_3": {
+          "const": 0
+        },
+        "mf_avg_4": {
+          "const": 0
+        },
+        "cat_test": {
+          "const": 62
+        }
+      },
+      "diagnostics": {
+        "ECM": {
+          "faults": [],
+          "freeze_frames": {
+            "pids": [
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "10",
+              "11"
+            ],
+            "frames": []
+          }
+        }
+      }
+    },
+    "vacuum_leak": {
+      "name": {
+        "en": "Demo car, vacuum leak (P0171)",
+        "de": "Demo-Auto, Falschluft (P0171)"
+      },
+      "condition": [
+        "vacuum_leak"
+      ],
+      "clear_faults": [
+        "ABS",
+        "Airbag",
+        "Climate",
+        "BCM_MS"
+      ],
+      "signals": {
+        "mf_cur_1": {
+          "const": 0
+        },
+        "mf_cur_3": {
+          "const": 0
+        },
+        "mf_cur_4": {
+          "const": 0
+        },
+        "mf_avg_1": {
+          "const": 0
+        },
+        "mf_avg_3": {
+          "const": 0
+        },
+        "mf_avg_4": {
+          "const": 0
+        },
+        "cat_test": {
+          "const": 62
+        }
+      },
+      "diagnostics": {
+        "ECM": {
+          "faults": [
+            {
+              "code": "P0171",
+              "before_clear": "stored",
+              "pending_after_s": 240,
+              "stored_after_s": 600,
+              "permanent": true
+            }
+          ],
+          "freeze_frames": {
+            "pids": [
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "10",
+              "11"
+            ],
+            "frames": [
+              {
+                "frame": 0,
+                "before_clear": {
+                  "at_run_s": 1310,
+                  "code": "P0171"
+                },
+                "after_clear": {
+                  "when_fault": "P0171",
+                  "code": "P0171"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "misfire": {
+      "name": {
+        "en": "Demo car, misfire on cylinder 3 (P0303)",
+        "de": "Demo-Auto, Aussetzer Zylinder 3 (P0303)"
+      },
+      "condition": [
+        "misfire"
+      ],
+      "clear_faults": [
+        "ABS",
+        "Airbag",
+        "Climate",
+        "BCM_MS"
+      ],
+      "signals": {
+        "mf_cur_1": {
+          "const": 0
+        },
+        "mf_cur_4": {
+          "const": 0
+        },
+        "mf_avg_1": {
+          "const": 0
+        },
+        "mf_avg_4": {
+          "const": 0
+        },
+        "cat_test": {
+          "const": 62
+        }
+      },
+      "diagnostics": {
+        "ECM": {
+          "faults": [
+            {
+              "code": "P0303",
+              "before_clear": "stored",
+              "pending_after_s": 120,
+              "stored_after_s": 300,
+              "permanent": true
+            }
+          ],
+          "freeze_frames": {
+            "pids": [
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "10",
+              "11"
+            ],
+            "frames": [
+              {
+                "frame": 0,
+                "before_clear": {
+                  "at_run_s": 1428,
+                  "code": "P0303"
+                },
+                "after_clear": {
+                  "when_fault": "P0303",
+                  "code": "P0303"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "worn_catalyst": {
+      "name": {
+        "en": "Demo car, worn catalyst (P0420)",
+        "de": "Demo-Auto, müder Kat (P0420)"
+      },
+      "condition": [
+        "worn_catalyst"
+      ],
+      "clear_faults": [
+        "ABS",
+        "Airbag",
+        "Climate",
+        "BCM_MS"
+      ],
+      "signals": {
+        "mf_cur_1": {
+          "const": 0
+        },
+        "mf_cur_3": {
+          "const": 0
+        },
+        "mf_cur_4": {
+          "const": 0
+        },
+        "mf_avg_1": {
+          "const": 0
+        },
+        "mf_avg_3": {
+          "const": 0
+        },
+        "mf_avg_4": {
+          "const": 0
+        }
+      },
+      "diagnostics": {
+        "ECM": {
+          "faults": [
+            {
+              "code": "P0420",
+              "before_clear": "stored",
+              "pending_after_s": 420,
+              "stored_after_s": 900,
+              "permanent": true
+            }
+          ],
+          "freeze_frames": {
+            "pids": [
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "10",
+              "11"
+            ],
+            "frames": [
+              {
+                "frame": 0,
+                "before_clear": {
+                  "at_run_s": 1468,
+                  "code": "P0420"
+                },
+                "after_clear": {
+                  "when_fault": "P0420",
+                  "code": "P0420"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "weak_battery": {
+      "name": {
+        "en": "Demo car, weak battery (P0562)",
+        "de": "Demo-Auto, schwache Batterie (P0562)"
+      },
+      "condition": [
+        "weak_battery"
+      ],
+      "clear_faults": [
+        "ABS",
+        "Airbag",
+        "Climate",
+        "BCM_MS"
+      ],
+      "signals": {
+        "mf_cur_1": {
+          "const": 0
+        },
+        "mf_cur_3": {
+          "const": 0
+        },
+        "mf_cur_4": {
+          "const": 0
+        },
+        "mf_avg_1": {
+          "const": 0
+        },
+        "mf_avg_3": {
+          "const": 0
+        },
+        "mf_avg_4": {
+          "const": 0
+        },
+        "cat_test": {
+          "const": 62
+        }
+      },
+      "diagnostics": {
+        "ECM": {
+          "faults": [
+            {
+              "code": "P0562",
+              "before_clear": "stored",
+              "pending_after_s": 2,
+              "stored_after_s": 1100,
+              "permanent": true
+            }
+          ],
+          "freeze_frames": {
+            "pids": [
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "10",
+              "11",
+              "1F",
+              "42"
+            ],
+            "frames": [
+              {
+                "frame": 0,
+                "before_clear": {
+                  "at_run_s": 0.2,
+                  "code": "P0562"
+                },
+                "after_clear": {
+                  "when_fault": "P0562",
+                  "code": "P0562"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "stuck_thermostat": {
+      "name": {
+        "en": "Demo car, thermostat stuck open (P0128)",
+        "de": "Demo-Auto, hängendes Thermostat (P0128)"
+      },
+      "condition": [
+        "stuck_thermostat"
+      ],
+      "clear_faults": [
+        "ABS",
+        "Airbag",
+        "Climate",
+        "BCM_MS"
+      ],
+      "signals": {
+        "mf_cur_1": {
+          "const": 0
+        },
+        "mf_cur_3": {
+          "const": 0
+        },
+        "mf_cur_4": {
+          "const": 0
+        },
+        "mf_avg_1": {
+          "const": 0
+        },
+        "mf_avg_3": {
+          "const": 0
+        },
+        "mf_avg_4": {
+          "const": 0
+        },
+        "cat_test": {
+          "const": 62
+        }
+      },
+      "diagnostics": {
+        "ECM": {
+          "faults": [
+            {
+              "code": "P0128",
+              "before_clear": "stored",
+              "pending_after_s": 600,
+              "stored_after_s": 1500,
+              "permanent": true
+            }
+          ],
+          "freeze_frames": {
+            "pids": [
+              "02",
+              "03",
+              "04",
+              "05",
+              "06",
+              "07",
+              "0B",
+              "0C",
+              "0D",
+              "0E",
+              "0F",
+              "10",
+              "11"
+            ],
+            "frames": [
+              {
+                "frame": 0,
+                "before_clear": {
+                  "at_run_s": 700,
+                  "code": "P0128"
+                },
+                "after_clear": {
+                  "when_fault": "P0128",
+                  "code": "P0128"
+                }
+              }
+            ]
+          }
+        }
       }
     }
   }

@@ -140,6 +140,45 @@ impl Response {
     }
 }
 
+/// The driver of the demo car. Whoever reads the voltage as fast as the
+/// battery test does, and nothing else, waits for the engine to be started.
+/// So the engine is switched off and started again, for the voltage only.
+#[derive(Default)]
+struct Key {
+    last: Option<f64>,
+    quick: u32,
+    turned_at: Option<f64>,
+}
+
+impl Key {
+    /// Slower than this is only watching the voltage.
+    const QUICK_SECONDS: f64 = 0.15;
+    const QUICK_READINGS: u32 = 10;
+    /// The battery rests this long before the starter turns.
+    const REST_SECONDS: f64 = 1.5;
+    const DONE_SECONDS: f64 = 10.0;
+
+    /// The voltage is read at `t`: seconds since the starter began to turn
+    /// (negative before that), if someone waits for it.
+    fn asked(&mut self, t: f64) -> Option<f64> {
+        let gap = self.last.replace(t).map_or(0.0, |last| t - last);
+        let quick = gap > 0.0 && gap < Self::QUICK_SECONDS;
+        if let Some(at) = self.turned_at {
+            if quick || t - at < Self::DONE_SECONDS {
+                return Some(t - at);
+            }
+            self.turned_at = None;
+        }
+        self.quick = if quick { self.quick + 1 } else { 0 };
+        if self.quick < Self::QUICK_READINGS {
+            return None;
+        }
+        self.quick = 0;
+        self.turned_at = Some(t + Self::REST_SECONDS);
+        Some(-Self::REST_SECONDS)
+    }
+}
+
 pub(crate) struct Impl {
     options: DemoOptions,
     pub profile: Profile,
@@ -148,6 +187,7 @@ pub(crate) struct Impl {
     pub output: Output,
     pub input_line: Vec<u8>,
     last_command: String,
+    key: Key,
     pub discard_line: bool,
 
     // Adapter settings, as after ATZ.
@@ -237,6 +277,7 @@ impl Impl {
             output: Output::new(),
             input_line: Vec::new(),
             last_command: String::new(),
+            key: Key::default(),
             discard_line: false,
             echo: true,
             linefeeds: false,
@@ -561,6 +602,9 @@ impl Impl {
                 return;
             }
             command = self.last_command.clone();
+        }
+        if command != "ATRV" {
+            self.key = Key::default();
         }
         self.last_command = command.clone();
 

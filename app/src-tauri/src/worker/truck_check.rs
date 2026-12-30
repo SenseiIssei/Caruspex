@@ -519,7 +519,8 @@ mod tests {
         let sink = Arc::new(Collect::default());
         let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
         worker.apply_settings(AppSettings::default());
-        let clock = DemoClock::new(600.0);
+        // Warm, and standing with the engine idling.
+        let clock = DemoClock::new(640.0);
         let options = DemoOptions {
             clock: Some(clock.source()),
             latency_scale: 0.0,

@@ -231,6 +231,7 @@ candleLight, GVRET і CAN через Wi-Fi поки що перевірено л
 - Будь-який **кабель KKL (VAG 409.1)**. Кабелі на FTDI або CP2102 значно надійніші на K-Line, ніж
   найдешевші клони; для KWP1281 рекомендується справжній FTDI FT232RL.
   Також на телефоні з Android через OTG-перехідник, лише для читання (нове у 0.36, на авто ще не перевірено).
+- Відкритий **адаптер OpenDIAG** (ESP32-S3): ELM327 через USB і Bluetooth LE, а також його драйвер J2534. Прошивка в [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), плата в [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Поки не перевірялося на автомобілі.
 
 Фірмові інтерфейси на кшталт Delphi DS150E, Autocom або VAS 5054A не підтримуються, вони не говорять на ELM327.
 
@@ -311,6 +312,7 @@ VW, Audi, Seat і Skoda приблизно з 2004 до 2012 року викор
 | BMW i4 G26 | Мережевий кабель ENET | • блоки керування з їхніми помилками: 28<br>• високовольтна батарея і пробіг | значення OBD через цей кабель | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), з журналом |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | поточні значення, готовність і помилки через OBD (авто не повідомляє VIN) | окремі блоки керування | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | поточні значення, готовність і помилки через OBD (авто не повідомляє VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | Кабель KKL, VAG 409.1, CH340 | • помилки прочитано: двигун, ABS, подушки безпеки, клімат-контроль, панель приладів, система комфорту<br>• помилки стерто: двигун, ABS, подушки безпеки, клімат-контроль, система комфорту | • відповідає лише іноді: подушки безпеки, клімат-контроль<br>• перевірено на власній збірці автора звіту, ще не на випущеній версії | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | немає, тест адаптера без автомобіля | OBDLink з чипом STN2232 | чип, прошивку й команди розпізнано |  |  |
 |  | усі інші адаптери та інтерфейси |  | ще не перевірено на справжньому автомобілі |  |
 
@@ -589,10 +591,11 @@ python tools/gen_vehicles.py
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Повідомлення з реальних авто й комп'ютерів, які привели до виправлення: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Повідомлення з реальних авто й комп'ютерів, які привели до виправлення: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->

@@ -83,5 +83,17 @@
   "issues": [366],
   "log": false,
   "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well. Clearing a code worked too (reported in #414)."
+ },
+ {
+  "car": "VW Golf IV, 2001, 1.6 (AZD)",
+  "interface": "kkl",
+  "adapter": "VAG 409.1, CH340",
+  "version": "0.39.0",
+  "date": "2026-12-30",
+  "works": [["faults", "engine", "abs", "airbag", "climate", "cluster", "comfort"], ["cleared", "engine", "abs", "airbag", "climate", "comfort"]],
+  "open": [["sometimes", "airbag", "climate"], ["own_build"]],
+  "issues": [605],
+  "log": false,
+  "note": "Linux, app and command line. The reporter's own build of a fork based on 0.39.0 with small changes to the K-line (ESP values, coding, texts, one more wake-up try). Clearing was checked by reading again. The airbag brought changing sync bytes before it answered at 9600 baud."
  }
 ]

@@ -432,6 +432,7 @@ export interface ConnectFacts {
   portOpened?: boolean;
   portBusy?: boolean;
   adapterAnswered?: boolean;
+  onlyEcho?: boolean;
   adapterId?: string;
   protocolsTried?: string;
   busError?: string;
@@ -564,6 +565,19 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
       return { found: [], items: [] };
     case "usb": {
       const noPort = f.portsFound === 0;
+      if (f.onlyEcho) {
+        items.push(
+          check(
+            "kkl",
+            "problem",
+            L("KKL-Kabel", "KKL cable"),
+            L(
+              "Dieser Anschluss gibt nur das Gesendete zurück, wie es ein KKL-Kabel tut. So ein Kabel spricht direkt mit den Steuergeräten, auf der Seite Steuergeräte über KKL (VW, Audi, Seat, Skoda). Die Seite kommt mit dem Profimodus.",
+              "This port only returns what was sent, as a KKL cable does. Such a cable talks to the control units directly, on the page Control units via KKL (VW, Audi, Seat, Skoda). That page comes with pro mode.",
+            ),
+          ),
+        );
+      }
       items.push(
         check(
           "driver",
@@ -593,7 +607,7 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
           ),
         );
       }
-      if (opened) {
+      if (opened && !f.onlyEcho) {
         items.push(
           check(
             "baud",
@@ -609,7 +623,7 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
           ),
         );
       }
-      if (opened || f.portOpened === undefined) adapterAndCar(f, items);
+      if ((opened || f.portOpened === undefined) && !f.onlyEcho) adapterAndCar(f, items);
       break;
     }
     case "bluetooth":
