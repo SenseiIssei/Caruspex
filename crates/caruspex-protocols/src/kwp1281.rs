@@ -1121,10 +1121,12 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             "g/s",
             l("Luftmasse", "Air mass").into(),
         ),
+        // A temperature whose zero stands in the first byte. The Marelli 4MV
+        // of a VW Golf IV gives 25 and 11 degrees this way in winter.
         0x1A => (
             db - da,
             l("Grad C", "deg C"),
-            l("Temperaturdifferenz", "Temperature difference").into(),
+            l("Temperatur", "Temperature").into(),
         ),
         0x1B => (
             (db - 128.0) * 0.01 * da,
@@ -1165,6 +1167,9 @@ pub fn decode_measurement(formula: u8, a: u8, b: u8) -> MeasuringValue {
             "mg/H",
             l("Einspritzmenge", "Injection quantity").into(),
         ),
+        // kw1281test (MIT, SensorValue.cs at commit 8257aa9); group 002 of the
+        // same 4MV.
+        0x2F => ((db - 128.0) * da, "ms", unconfirmed(l("Zeit", "Time"))),
         0x31 => (db / 40.0 * da, "mg/h", l("Menge", "Quantity").into()),
         0x33 => (
             (db - 128.0) * da / 255.0,
