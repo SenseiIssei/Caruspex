@@ -612,7 +612,10 @@ fn a_raw_log_takes_every_attempt_and_has_a_limit() {
     let raw = caruspex_record::RawLog::create(path, 3000, false).unwrap();
     let mut elm = Elm327::new();
     elm.connect(demo(), "6").unwrap();
-    raw.join(&mut elm);
+    assert!(raw.join(&mut elm));
+    // It is no recording of the user, and none starts beside it.
+    assert!(active_recording(&elm).is_none() && !stop_recording(&mut elm));
+    assert!(start_recording(&mut elm, "never.jsonl").is_err());
     for _ in 0..200 {
         assert!(!elm.send("0100", 1000).lines.is_empty());
     }
@@ -620,5 +623,12 @@ fn a_raw_log_takes_every_attempt_and_has_a_limit() {
     let size = std::fs::metadata(path).unwrap().len();
     assert!((2000..=3000).contains(&size), "{size}");
     assert_eq!(load_recording(path).unwrap().skipped_lines, 0);
+    caruspex_record::RawLog::leave(&mut elm);
+    let own = format!("{path}.own");
+    start_recording(&mut elm, &own).unwrap();
+    assert!(!raw.join(&mut elm));
+    caruspex_record::RawLog::leave(&mut elm);
+    assert!(stop_recording(&mut elm));
+    let _ = std::fs::remove_file(own);
     let _ = std::fs::remove_file(path);
 }

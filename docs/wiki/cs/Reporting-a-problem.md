@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Hlášení problému
 
 ## Jednoduchá cesta
@@ -21,6 +21,12 @@ Můžete ji také zkopírovat nebo uložit. Anonymně zatím Caruspex zprávu od
 | značka, model a rok auta | vaše poznámky v garáži |
 | poslední dotazy na auto s odpověďmi | vaše domovská složka |
 | poslední stránky a tlačítka a co program právě dělal | co jste napsali kdekoli jinde |
+
+## Chybí řídicí jednotky, nebo se nejde spojit
+
+Stiskni **Zkontrolovat celé auto**. Tlačítko je vedle chyby, když se spojení nepovede, na úvodní stránce, když se řídicí jednotky nenašly, v okně pro nahlášení problému a v nastavení. Zapni zapalování, zůstaň stát a počkej pár minut. Caruspex jen čte: adaptér, auto, každou hodnotu jednou, závady a každou řídicí jednotku.
+
+Na konci je **jeden soubor** se vším, co řekly adaptér a auto, s časy. Předtím si můžeš všechno prohlédnout; co nikdy není v hlášení, není ani tam. **Uložit a otevřít e-mail** soubor uloží, ukáže ho ve složce a otevře e-mail pro mě: přetáhni do něj soubor. Nedávej ho prosím na GitHub, tam ho může číst každý.
 
 ## Kterou cestou
 

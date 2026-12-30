@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Problem melden
 
 ## Der einfache Weg
@@ -21,6 +21,12 @@ Du kannst ihn auch kopieren oder speichern. Anonym verschicken kann Caruspex ein
 | Marke, Modell und Baujahr des Autos | deine Notizen in der Garage |
 | die letzten Anfragen an das Auto mit ihren Antworten | dein Benutzerordner |
 | die letzten Seiten und Knöpfe und was das Programm gerade tat | was du sonst irgendwo eingetippt hast |
+
+## Steuergeräte fehlen, oder es verbindet sich nicht
+
+Drück auf **Auto komplett prüfen**. Der Knopf steht neben dem Fehler, wenn das Verbinden nicht klappt, auf der Startseite, wenn Steuergeräte nicht gefunden wurden, im Fenster **Problem melden** und in den Einstellungen. Zündung an, stehen bleiben und ein paar Minuten warten. Caruspex liest nur: den Adapter, das Auto, jeden Wert einmal, die Fehler und jedes Steuergerät.
+
+Am Ende gibt es **eine Datei** mit allem, was Adapter und Auto gesagt haben, mit Zeiten. Du kannst dir vorher alles ansehen; was nie in einem Bericht steht, steht auch dort nicht. **Speichern und Mail öffnen** speichert die Datei, zeigt sie im Ordner und öffnet eine Mail an mich: Zieh die Datei hinein. Bitte stell sie nicht auf GitHub ein, dort kann sie jeder lesen.
 
 ## Welcher Weg
 

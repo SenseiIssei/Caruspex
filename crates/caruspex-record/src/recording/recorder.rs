@@ -19,6 +19,8 @@ use super::{
 struct Shared {
     inner: Mutex<Option<Box<dyn Transport>>>,
     out: Arc<Out>,
+    /// Part of a [`RawLog`] and no recording the user started.
+    raw: bool,
 }
 
 /// The file of a recording. A [`RawLog`] writes several connections into it.
@@ -224,13 +226,14 @@ impl RecordingTransport {
     ) -> Box<RecordingTransport> {
         let out = Out::create(path, u64::MAX);
         out.write_head(&inner.name(), inner.reaches_units_without_obd(), &meta);
-        Self::around(inner, Arc::new(out))
+        Self::around(inner, Arc::new(out), false)
     }
 
-    fn around(inner: Box<dyn Transport>, out: Arc<Out>) -> Box<RecordingTransport> {
+    fn around(inner: Box<dyn Transport>, out: Arc<Out>, raw: bool) -> Box<RecordingTransport> {
         let shared = Arc::new(Shared {
             inner: Mutex::new(Some(inner)),
             out,
+            raw,
         });
         let boxed = Box::new(RecordingTransport { shared });
         registry_insert(&*boxed as *const RecordingTransport as usize, &boxed.shared);
@@ -354,6 +357,7 @@ impl Transport for RecordingTransport {
 pub fn active_recording(elm: &Elm327) -> Option<RecordingHandle> {
     elm.transport()
         .and_then(registry_find)
+        .filter(|shared| !shared.raw)
         .map(|shared| RecordingHandle { shared })
 }
 
@@ -378,13 +382,26 @@ impl RawLog {
 
     /// `inner` with everything that goes through it in the log.
     pub fn around(&self, inner: Box<dyn Transport>) -> Box<dyn Transport> {
-        RecordingTransport::around(inner, self.out.clone())
+        RecordingTransport::around(inner, self.out.clone(), true)
     }
 
-    /// From now on what this connection does, with how it was set up.
-    pub fn join(&self, elm: &mut Elm327) {
+    /// From now on what this connection does, with how it was set up. Not
+    /// while something else is recorded: one file at a time.
+    pub fn join(&self, elm: &mut Elm327) -> bool {
+        if !elm.connected() || elm.transport().is_none_or(|t| registry_find(t).is_some()) {
+            return false;
+        }
         elm.wrap_transport(|inner| Some(self.around(inner)));
         say_how_it_is_set_up(elm);
+        true
+    }
+
+    /// The connection goes on without this wrapper around it.
+    pub fn leave(elm: &mut Elm327) {
+        let raw = elm.transport().and_then(registry_find);
+        if raw.is_some_and(|shared| shared.raw) {
+            elm.wrap_transport(|transport| Some(RecordingTransport::unwrap(transport)));
+        }
     }
 
     pub fn note(&self, text: &str) {
@@ -416,7 +433,7 @@ pub fn start_recording(elm: &mut Elm327, path: &str) -> Result<RecordingHandle, 
         )
         .to_string());
     }
-    if active_recording(elm).is_some() {
+    if elm.transport().and_then(registry_find).is_some() {
         return Err(l(
             "Es läuft schon eine Aufnahme.",
             "A recording is already running.",

@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Comunicando um problema
 
 ## O jeito fácil
@@ -21,6 +21,12 @@ Você também pode copiá-lo ou salvá-lo. O Caruspex ainda não consegue enviar
 | marca, modelo e ano do carro | suas notas na garagem |
 | os últimos pedidos ao carro com as respostas | sua pasta pessoal |
 | as últimas páginas e botões, e o que o programa estava fazendo | o que você digitou em qualquer outro lugar |
+
+## Faltam centralinas ou não liga
+
+Carrega em **Verificar o carro todo**. O botão está junto ao erro quando a ligação falha, na página inicial quando não foram encontradas centralinas, na janela para comunicar um problema e nas definições. Liga a ignição, fica parado e espera alguns minutos. O Caruspex só lê: o adaptador, o carro, cada valor uma vez, as avarias e cada centralina.
+
+No fim há **um ficheiro** com tudo o que o adaptador e o carro disseram, com tempos. Podes ver tudo antes; o que nunca está num relatório também não está lá. **Guardar e abrir o e-mail** guarda o ficheiro, mostra-o na pasta e abre um e-mail para mim: arrasta o ficheiro para lá. Não o publiques no GitHub, onde todos o podem ler.
 
 ## Qual caminho
 
