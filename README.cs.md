@@ -170,7 +170,7 @@ candleLight, GVRET a CAN přes Wi-Fi byly zatím vyzkoušeny jen se simulovaným
 - S obyčejným ELM327 se Caruspex ptá každé řídicí jednotky postupně: motor, převodovka, ABS, airbag, přístrojový panel, klimatizace a další, u většiny aut od zhruba 2008.
 - Paměť závad pro každou jednotku s druhem poruchy (zkrat, přerušení, nevěrohodná hodnota ...), číslem dílu, verzí softwaru a hardwaru.
 - Seznamy adres pro VAG, BMW a Mini, Ford, Mazdu, GM, Toyotu, Nissan, Hyundai/Kii, Renault a PSA; pro vše ostatní prohledání obvyklých adres.
-- BMW a Mini od řady F s vlastním rozšířeným adresováním BMW přes 6F1 a prohledáním všech 128 diagnostických adres; chybové kódy ve formátu BMW tak, jak je ukazuje ISTA (např. 480A10).
+- BMW a Mini od řady F s vlastním rozšířeným adresováním BMW přes 6F1 a prohledáním všech 160 diagnostických adres; chybové kódy ve formátu BMW tak, jak je ukazuje ISTA (např. 480A10).
 - Mazání po jednotkách, s varováním.
 
 ![Všechny řídicí jednotky](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Kód je pod licencí MIT, viz [LICENSE](LICENSE). Knihovny obsažené v programe
 - Kódy motorů z článků Wikipedie, CC BY-SA 4.0 ([data/engines](data/engines), s článkem a verzí v každém řádku).
 - Kódy výrobců z VIN ověřené v [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (volné dílo) a [Wikidata](https://www.wikidata.org) (CC0); kódy, které má jen [seznam WMI na Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), jsou pod CC BY-SA 4.0 a leží zvlášť v [data/wmi](data/wmi). Modely podle VIN vycházejí z počtů v otevřených registrech vozidel Nového Zélandu (NZTA Waka Kotahi), Finska (Traficom), Ukrajiny (ministerstvo vnitra) a Španělska (DGT), CC BY; čísla rámu vozů pro Japonsko také ze seznamů japonského ministerstva dopravy [MLIT](https://www.mlit.go.jp/jidosha/), upraveno, Public Data License 1.0.
 - Rozměry vozidel z [Wikidat](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Čínské názvy značek a modelů z [Wikidat](https://www.wikidata.org), CC0; tradiční a zjednodušené znaky z [databáze Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Písma pod licencí SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

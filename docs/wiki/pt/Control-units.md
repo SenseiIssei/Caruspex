@@ -34,7 +34,7 @@ Toda busca completa é guardada na [garagem](Garage-and-backup.md) e comparada c
 |---|---|
 | maioria dos carros a partir de cerca de 2008 | ELM327 ou OBDLink por CAN (UDS) |
 | VW, Audi, Seat, Skoda, cerca de 2004 a 2012 | VW TP 2.0 por um adaptador ou uma interface CAN |
-| VW, Audi, Seat, Skoda, cerca de 1990 a 2004 | cabo KKL, veja [Carros VW e BMW antigos](Older-VW-and-BMW-cars.md) |
+| VW, Audi, Seat, Skoda, cerca de 1990 a 2004 | OBDLink, cabo KKL, veja [Carros VW e BMW antigos](Older-VW-and-BMW-cars.md) |
 | BMW e Mini a partir da série F | cabo ENET ou ELM327 |
 | carros com DoIP, a partir de cerca de 2016 | cabo de rede; as listas de endereços ainda são curtas |
 | caminhões e ônibus | SAE J1939 |

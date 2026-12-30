@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "يحتاج خط K-line في BMW إلى كابل K+DCAN محوَّل إلى K-line أو كابل KKL أو OBDLink على منفذ COM.",
+ "c-bmw-kline-obdlink-2": "لا يعمل خط K-line في سيارات BMW الأقدم إلا مع OBDLink أو مع كابل K+DCAN أو KKL.",
+ "c-bmw-kline-obdlink-3": "ما زال OBDLink متصلاً بالسيارة. يرجى قطع الاتصال أولاً.",
+ "c-bmw-kline-obdlink-4": "جاءت قائمة الأعطال عبر الخدمة الأقدم 18 (KWP2000). لم يُختبر ذلك بعد على سيارة."
+}

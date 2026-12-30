@@ -129,24 +129,6 @@ fn check_result(baud_ok: bool, steady: bool) -> (&'static str, i32) {
 // memory and measuring groups.
 // ---------------------------------------------------------------------------
 
-/// What the scan needs beyond [`VagDiagnosis`]: the baud rate the unit
-/// answered at, so the 10400 fallback is visible in the log. CAN has none.
-trait KklLink: VagDiagnosis {
-    fn baud_of(&self, ecu: Ecu) -> Option<u32>;
-}
-
-impl<S: caruspex_link::ByteStream> KklLink for VagKLine<S> {
-    fn baud_of(&self, ecu: Ecu) -> Option<u32> {
-        VagKLine::baud_of(self, ecu)
-    }
-}
-
-impl<L: caruspex_link::MessageLink> KklLink for VagTp20<L> {
-    fn baud_of(&self, _ecu: Ecu) -> Option<u32> {
-        None
-    }
-}
-
 /// "01 Engine"; the known names already start with the unit number.
 fn unit_title(ecu: Ecu) -> String {
     if ecu_name(ecu).starts_with(|c: char| c.is_ascii_digit()) {
@@ -167,7 +149,7 @@ fn join_identification(identification: &[String]) -> String {
     mask_private(&lines.join(" | "))
 }
 
-fn print_connection(link: &dyn KklLink, ecu: Ecu) {
+fn print_connection(link: &dyn VagDiagnosis, ecu: Ecu) {
     let baud = link
         .baud_of(ecu)
         .map_or_else(String::new, |baud| format!(", {baud} baud"));
@@ -179,7 +161,7 @@ fn print_connection(link: &dyn KklLink, ecu: Ecu) {
 }
 
 /// Reads and prints the fault memory.
-fn print_faults(link: &mut dyn KklLink) {
+fn print_faults(link: &mut dyn VagDiagnosis) {
     let faults = match link.read_faults() {
         Ok(faults) => faults,
         Err(error) => {
@@ -236,7 +218,7 @@ fn group_text(group: u8, values: &[MeasuringValue]) -> String {
 }
 
 /// Wakes `ecu`, prints what it says and signs off; true if it answered.
-fn scan_unit(link: &mut dyn KklLink, ecu: Ecu) -> bool {
+fn scan_unit(link: &mut dyn VagDiagnosis, ecu: Ecu) -> bool {
     let answered = match link.connect(ecu) {
         Ok(()) => {
             print_connection(link, ecu);
@@ -253,7 +235,7 @@ fn scan_unit(link: &mut dyn KklLink, ecu: Ecu) -> bool {
 }
 
 /// Scans the control units of `list` and returns how many answered.
-fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
+fn scan_units(link: &mut dyn VagDiagnosis, list: &[Ecu]) -> usize {
     say(&format!("Scanning {} known control units\n", list.len()));
     let mut answered = 0;
     let mut silent = Vec::new();
@@ -296,7 +278,7 @@ fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
 }
 
 /// Opens one address, reads its fault memory and the requested groups.
-fn read_unit(link: &mut dyn KklLink, ecu: Ecu, groups: &[u8]) -> bool {
+fn read_unit(link: &mut dyn VagDiagnosis, ecu: Ecu, groups: &[u8]) -> bool {
     say(&format!("{}\n", unit_title(ecu)));
     if let Err(error) = link.connect(ecu) {
         say(&format!("  {error}\n"));
@@ -315,7 +297,7 @@ fn read_unit(link: &mut dyn KklLink, ecu: Ecu, groups: &[u8]) -> bool {
 }
 
 /// What --scan, --address and --groups ask for; the exit code.
-fn run_units(link: &mut dyn KklLink, opt: &Options, list: &[Ecu]) -> i32 {
+fn run_units(link: &mut dyn VagDiagnosis, opt: &Options, list: &[Ecu]) -> i32 {
     let mut answered = true;
     if opt.scan || opt.address < 0 {
         answered = scan_units(link, list) > 0 && !link.lost();
@@ -532,9 +514,6 @@ mod tests {
             self.retried.push((ecu.address(), baud));
             true
         }
-    }
-
-    impl KklLink for MockLink {
         fn baud_of(&self, ecu: Ecu) -> Option<u32> {
             (ecu.address() == 0x01).then_some(10400)
         }

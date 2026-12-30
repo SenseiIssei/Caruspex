@@ -170,7 +170,7 @@ candleLight, GVRET i CAN przez Wi-Fi sprawdzono dotąd tylko z symulowanymi urz�
 - Ze zwykłym ELM327 Caruspex odpytuje po kolei każdy sterownik: silnik, skrzynię biegów, ABS, poduszki powietrzne, zegary, klimatyzację i inne, w większości samochodów od około 2008.
 - Pamięć usterek dla każdego sterownika z rodzajem awarii (zwarcie, przerwa w obwodzie, wartość niewiarygodna ...), numerem części, wersją oprogramowania i sprzętu.
 - Listy adresów dla VAG, BMW i Mini, Forda, Mazdy, GM, Toyoty, Nissana, Hyundaia/Kii, Renault i PSA; dla wszystkiego innego przeszukanie zwykłych adresów.
-- BMW i Mini od serii F ze specjalnym rozszerzonym adresowaniem BMW przez 6F1, plus przeszukanie wszystkich 128 adresów diagnostycznych; kody usterek w formacie BMW, tak jak pokazuje je ISTA (np. 480A10).
+- BMW i Mini od serii F ze specjalnym rozszerzonym adresowaniem BMW przez 6F1, plus przeszukanie wszystkich 160 adresów diagnostycznych; kody usterek w formacie BMW, tak jak pokazuje je ISTA (np. 480A10).
 - Kasowanie osobno dla każdego sterownika, z ostrzeżeniem.
 
 ![Wszystkie sterowniki](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Kod jest na licencji MIT, zobacz [LICENSE](LICENSE). Biblioteki zawarte w progra
 - Kody silników z artykułów Wikipedii, CC BY-SA 4.0 ([data/engines](data/engines), z artykułem i wersją w każdym wierszu).
 - Kody producenta z numeru VIN sprawdzone w [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domena publiczna) i [Wikidata](https://www.wikidata.org) (CC0); kody, które ma tylko [lista WMI w Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), są na licencji CC BY-SA 4.0 i leżą osobno w [data/wmi](data/wmi). Modele z numeru VIN pochodzą ze zliczeń w otwartych rejestrach pojazdów Nowej Zelandii (NZTA Waka Kotahi), Finlandii (Traficom), Ukrainy (Ministerstwo Spraw Wewnętrznych) i Hiszpanii (DGT), CC BY; numery ramy aut na rynek japoński także z list japońskiego ministerstwa transportu [MLIT](https://www.mlit.go.jp/jidosha/), opracowane, Public Data License 1.0.
 - Wymiary pojazdów z [Wikidanych](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Chińskie nazwy marek i modeli z [Wikidanych](https://www.wikidata.org), CC0; znaki tradycyjne i uproszczone z [bazy danych Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Czcionki na licencji SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

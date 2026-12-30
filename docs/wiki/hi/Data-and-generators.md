@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: 454de194 -->
 # डेटा और जनरेटर
 
 Caruspex का ज्ञान टेक्स्ट फ़ाइलों में रहता है। Python स्क्रिप्ट उन्हें Rust टेबल में बदलती हैं, जो प्रोग्राम में शामिल होती हैं।
@@ -14,6 +14,7 @@ Caruspex का ज्ञान टेक्स्ट फ़ाइलों म�
 | इंजन कोड | `data/engines/` | `tools/gen_engines.py` |
 | VIN के निर्माता कोड | `data/wmi/` | `tools/gen_wmi.py` |
 | माप (आकार) | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| कारों के चीनी नाम | `data/names/` | `tools/gen_names.py` |
 | 3D व्यू के लिए बॉडी के आकार | `data/shapes/` | `tools/gen_shapes.py` |
 | रिकॉल | सरकारी एजेंसियाँ | `tools/gen_recalls.py` |
 | टेस्ट की गई गाड़ियाँ | `data/tested.json` | `tools/readme_languages.py` |

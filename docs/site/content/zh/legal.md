@@ -24,4 +24,5 @@ Caruspex 是一个免费的业余项目，正如 [MIT 许可证](https://github.
 - 发动机代号来自维基百科条目，CC BY-SA 4.0（[data/engines](https://github.com/SenseiIssei/Caruspex/blob/main/data/engines)，每行都注明条目和版本）。
 - VIN 厂家代码已对照 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（公有领域）和 [Wikidata](https://www.wikidata.org)（CC0）核实；只有 [维基教科书上的 WMI 列表](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) 才有的代码采用 CC BY-SA 4.0，单独存放在 [data/wmi](https://github.com/SenseiIssei/Caruspex/blob/main/data/wmi)。
 - 车辆尺寸来自 [维基数据](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)，CC0。
+- 品牌和车型的中文名称来自 [维基数据](https://www.wikidata.org)，CC0；繁体字和简体字的对应关系来自 [Unihan 数据库](https://www.unicode.org/reports/tr38/)，Unicode License V3。
 - 采用 SIL Open Font License 1.1 的字体：JetBrains Mono（[OFL.txt](https://github.com/SenseiIssei/Caruspex/blob/main/resources/fonts/OFL.txt)）、Inter（[OFL-Inter.txt](https://github.com/SenseiIssei/Caruspex/blob/main/resources/fonts/OFL-Inter.txt)）、Plus Jakarta Sans（[OFL-PlusJakartaSans.txt](https://github.com/SenseiIssei/Caruspex/blob/main/resources/fonts/OFL-PlusJakartaSans.txt)）。

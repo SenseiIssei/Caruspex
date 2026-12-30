@@ -170,7 +170,7 @@ candleLight, GVRET ve Wi-Fi üzerinden CAN şimdiye kadar yalnızca simüle edil
 - Sıradan bir ELM327 ile Caruspex her kontrol ünitesine tek tek sorar: motor, şanzıman, ABS, hava yastığı, gösterge paneli, klima ve daha fazlası, yaklaşık 2008'den itibaren çoğu arabada.
 - Ünite başına arıza belleği; arıza türü (kısa devre, açık devre, mantıksız ...), parça numarası, yazılım ve donanım sürümüyle birlikte.
 - VAG, BMW ve Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault ve PSA için adres listeleri; diğer her şey için olağan adresler üzerinde tarama.
-- F serisinden itibaren BMW ve Mini için 6F1 üzerinden BMW'nin kendi genişletilmiş adreslemesi, ayrıca tüm 128 teşhis adresi üzerinde tarama; arıza kodları ISTA'nın gösterdiği gibi BMW biçiminde (örn. 480A10).
+- F serisinden itibaren BMW ve Mini için 6F1 üzerinden BMW'nin kendi genişletilmiş adreslemesi, ayrıca tüm 160 teşhis adresi üzerinde tarama; arıza kodları ISTA'nın gösterdiği gibi BMW biçiminde (örn. 480A10).
 - Ünite başına silme, uyarıyla birlikte.
 
 ![Tüm kontrol üniteleri](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Kod MIT lisanslıdır, bkz. [LICENSE](LICENSE). Programlardaki kütüphaneler ve
 - Wikipedia makalelerinden motor kodları, CC BY-SA 4.0 ([data/engines](data/engines), her satırda makale ve sürümüyle).
 - VIN üretici kodları [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (kamu malı) ve [Wikidata](https://www.wikidata.org) (CC0) ile doğrulandı; yalnızca [Wikibooks'taki WMI listesinde](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) yer alan kodlar CC BY-SA 4.0 lisanslıdır ve ayrı olarak [data/wmi](data/wmi) içinde durur. VIN'den bulunan modeller, Yeni Zelanda (NZTA Waka Kotahi), Finlandiya (Traficom), Ukrayna (İçişleri Bakanlığı) ve İspanya'nın (DGT) açık araç sicillerindeki sayımlardan gelir, CC BY; Japonya için üretilen araçların şasi numaraları ayrıca Japonya ulaştırma bakanlığının listelerinden alınıp düzenlenmiştir [MLIT](https://www.mlit.go.jp/jidosha/), Public Data License 1.0.
 - [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) kaynaklı araç ölçüleri, CC0.
+- [Wikidata](https://www.wikidata.org) kaynaklı Çince marka ve model adları, CC0; [Unihan veritabanı](https://www.unicode.org/reports/tr38/) kaynaklı geleneksel ve basitleştirilmiş karakterler, Unicode License V3.
 - SIL Open Font License 1.1 lisanslı yazı tipleri: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

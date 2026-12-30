@@ -143,6 +143,9 @@ impl Impl {
             i += 2;
         }
 
+        if self.bus == Bus::Medium && !self.second_pair_rate_fits() {
+            return Response::new(&["CAN ERROR"], 60.0);
+        }
         let protocols = self
             .pack
             .as_ref()

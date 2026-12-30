@@ -1,19 +1,23 @@
 // BMW's E series on the K-line: the scan over every known module address
 // (DS2, KWP2000 in BMW style, BMW-FAST) and clearing one unit or all of
 // them, through a K+DCAN cable switched to K-line, a KKL cable or the
-// simulated E46 and E60 of caruspex-demo. Every job opens the cable, does
-// its work and closes it again; nothing stays open between two jobs.
+// simulated E46 and E60 of caruspex-demo. An OBDLink can do it without such a
+// cable. Every job opens the cable, does its work and closes it again;
+// nothing stays open between two jobs.
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use caruspex_demo::bmw::{BmwCar, BmwSimLine};
 use caruspex_i18n::l;
+use caruspex_link::introduction::adapter_at_this_rate;
 use caruspex_link::{ByteStream, KLineStream};
-use caruspex_protocols::bmw_kline::ScanEvent;
+use caruspex_net::StnBmwLine;
+use caruspex_protocols::bmw_kline::{ScanEvent, every_address_plan, scan_plan};
 use caruspex_protocols::{BmwKLine, BmwProtocol, BmwUnit};
 use serde::Serialize;
 use serde_json::json;
 
+use super::link::open_serial_transport;
 use super::{J2534_DEVICE_PREFIX, TP20_DEVICE, Worker};
 use crate::texts::{args, w};
 
@@ -43,6 +47,28 @@ pub(crate) struct BmwUnitRow {
     pub note: String,
 }
 
+/// "stn:COM3": the serial port of an OBDLink, in the port list of the page.
+const STN_PREFIX: &str = "stn:";
+
+/// The rates an OBDLink comes with or is set to, the usual ones first. Over
+/// Bluetooth every rate works.
+const STN_BAUDS: [u32; 4] = [115_200, 38_400, 9600, 500_000];
+
+/// The K-line through the OBDLink on `device`.
+fn open_obdlink(device: &str) -> Result<StnBmwLine, String> {
+    for baud in STN_BAUDS {
+        let mut port = open_serial_transport(device, baud)?;
+        if adapter_at_this_rate(port.as_mut()) {
+            return StnBmwLine::open(port, None);
+        }
+    }
+    Err(l(
+        "Der Adapter antwortet nicht.",
+        "The adapter does not answer.",
+    )
+    .to_string())
+}
+
 fn unit_row(unit: &BmwUnit) -> BmwUnitRow {
     BmwUnitRow {
         address: i32::from(unit.address),
@@ -67,8 +93,9 @@ fn unit_row(unit: &BmwUnit) -> BmwUnitRow {
 
 impl Worker {
     /// The line for a choice of the BMW page: a serial port with a K+DCAN
-    /// or KKL cable, or "sim:e46" / "sim:e60" for the simulated cars,
-    /// which keep their fault memory from job to job.
+    /// or KKL cable, "stn:" and a serial port for an OBDLink, or "sim:e46" /
+    /// "sim:e60" for the simulated cars, which keep their fault memory from
+    /// job to job.
     fn open_bmw_line(&mut self, device: &str) -> Result<Box<dyn ByteStream>, String> {
         if let Some(car) = BmwCar::from_device(device) {
             if let Some((_, sim)) = self.bmw_sims.iter().find(|(c, _)| *c == car) {
@@ -81,10 +108,25 @@ impl Worker {
         }
         if device.is_empty() || device == TP20_DEVICE || device.starts_with(J2534_DEVICE_PREFIX) {
             return Err(l(
-                "Für die BMW-K-Line braucht es ein K+DCAN-Kabel mit Schalter auf K-Line oder ein KKL-Kabel an einem COM-Anschluss.",
-                "BMW's K-line needs a K+DCAN cable switched to K-line or a KKL cable on a COM port.",
+                "Für die BMW-K-Line braucht es ein K+DCAN-Kabel mit Schalter auf K-Line, ein KKL-Kabel oder einen OBDLink an einem COM-Anschluss.",
+                "BMW's K-line needs a K+DCAN cable switched to K-line, a KKL cable or an OBDLink on a COM port.",
             )
             .to_string());
+        }
+        if let Some(port) = device.strip_prefix(STN_PREFIX) {
+            // The adapter reads the car over this very port.
+            let taken = self
+                .elm
+                .transport()
+                .is_some_and(|t| t.name().split(' ').next() == Some(port));
+            if taken {
+                return Err(l(
+                    "Der OBDLink ist noch mit dem Auto verbunden. Bitte erst die Verbindung trennen.",
+                    "The OBDLink is still connected to the car. Please disconnect first.",
+                )
+                .to_string());
+            }
+            return Ok(Box::new(open_obdlink(port)?));
         }
         let mut stream = KLineStream::new();
         stream.open_bmw(device)?;
@@ -99,10 +141,11 @@ impl Worker {
         Ok(BmwKLine::new(line, Some(log)))
     }
 
-    /// Asks every known address in every protocol that fits it. With
+    /// Asks every known address in every protocol that fits it, with `all`
+    /// every other address after them. With
     /// `clear` (only after the page asked the user), every unit with
     /// entries is cleared and read again.
-    pub(super) fn scan_bmw(&mut self, device: &str, clear: bool) {
+    pub(super) fn scan_bmw(&mut self, device: &str, clear: bool, all: bool) {
         self.close_kkl();
         self.cancel.store(false, Ordering::SeqCst);
         self.bmw_found = (device.to_string(), Vec::new());
@@ -133,7 +176,12 @@ impl Worker {
         let cancel = self.cancel.clone();
         let mut total_sent = false;
         let found = &mut self.bmw_found.1;
-        let result = link.scan(|event| {
+        let plan = if all {
+            every_address_plan()
+        } else {
+            scan_plan()
+        };
+        let result = link.scan_these(&plan, |event| {
             match event {
                 ScanEvent::Trying {
                     index,

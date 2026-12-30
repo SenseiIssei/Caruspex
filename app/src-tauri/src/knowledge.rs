@@ -521,7 +521,11 @@ pub(crate) fn catalog_search(query: &str, limit: usize) -> Value {
     Value::Array(
         catalog::search(query, limit)
             .into_iter()
-            .map(generation_info)
+            .map(|g| {
+                let mut info = generation_info(g);
+                info["askedName"] = json!(catalog::asked_name(g, query));
+                info
+            })
             .collect(),
     )
 }

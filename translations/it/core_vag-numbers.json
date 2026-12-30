@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Centralina accesso e avviamento J518: nessuna comunicazione",
+ "c-vag-numbers-2": "Interruttore accesso e avviamento E415: segnale non plausibile",
+ "c-vag-numbers-3": "Blocco estrazione chiave di accensione: circuito aperto o cortocircuito",
+ "c-vag-numbers-4": "Interruttore parcheggio e folle F322: segnale non plausibile",
+ "c-vag-numbers-5": "Il telecomando radio non è adattato",
+ "c-vag-numbers-6": "Chiave con telecomando 1: regolazione di base mancante o errata",
+ "c-vag-numbers-7": "Chiave con telecomando 2: regolazione di base mancante o errata",
+ "c-vag-numbers-8": "Sensore portellone chiuso",
+ "c-vag-numbers-9": "Centralina cambio: nessuna comunicazione",
+ "c-vag-numbers-10": "Sensore velocità del cambio G38",
+ "c-vag-numbers-11": "Controllo pressione pneumatici nell'ESP"
+}

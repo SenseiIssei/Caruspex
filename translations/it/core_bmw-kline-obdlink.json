@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "La K-line di BMW richiede un cavo K+DCAN commutato su K-line, un cavo KKL o un OBDLink su una porta COM.",
+ "c-bmw-kline-obdlink-2": "La K-line delle BMW più vecchie richiede un OBDLink, oppure un cavo K+DCAN o KKL.",
+ "c-bmw-kline-obdlink-3": "L'OBDLink è ancora collegato all'auto. Prima scollegati.",
+ "c-bmw-kline-obdlink-4": "L'elenco dei guasti è stato letto con il servizio 18 (KWP2000), più vecchio. Non ancora verificato su un'auto."
+}

@@ -8,6 +8,7 @@ import { t } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { noteStep } from "./noteStep";
 import { session } from "./session";
+import { AUTO_FAMILY, searchUnits } from "./unitSearch";
 
 export const STEPS = ["car", "faults", "units"] as const;
 export type StepId = (typeof STEPS)[number];
@@ -131,11 +132,12 @@ async function readFaults(): Promise<StepState> {
 // The address list of the brand, or the usual addresses without one.
 async function scanFamily(): Promise<string> {
   const brand = session.get().identity?.codeBrand ?? "";
+  if (!brand) return AUTO_FAMILY;
   const [family, lists] = await Promise.all([call("brand_family", { brand }), call("ecu_families")]);
   return lists.some((f) => f.key === family) ? family : "";
 }
 
-async function readUnits(): Promise<StepState> {
+export async function readUnits(full = false): Promise<StepState> {
   const family = await scanFamily().catch(() => "");
   const off = [
     // Cancel was pressed before the scan got its turn, which starts it anew.
@@ -144,12 +146,12 @@ async function readUnits(): Promise<StepState> {
     }),
     on("uds_scan_progress", ({ name, index, total }) => readAllStore.set({ unit: { name, index, total } })),
   ];
-  const end = await answerOf(["uds_scan_finished"], () => call("scan_uds", { family }));
+  const end = await answerOf(["uds_scan_finished"], () => searchUnits(family, full));
   for (const stop of off) stop();
   // Given up on, and it may still wait for its turn.
   if (!end && session.get().connected) void call("cancel_scan");
-  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false } = end?.payload ?? {};
-  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : "") });
+  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false, otherBus = "" } = end?.payload ?? {};
+  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : present ? otherBus : "") });
   if (cancelled) return "stopped";
   if (impossible) return "impossible";
   return present > 0 ? "done" : "failed";
@@ -157,7 +159,7 @@ async function readUnits(): Promise<StepState> {
 
 export type Step = readonly [AnyStep, () => Promise<StepState>];
 
-export const READ: Record<StepId, () => Promise<StepState>> = { car: readCar, faults: readFaults, units: readUnits };
+export const READ: Record<StepId, () => Promise<StepState>> = { car: readCar, faults: readFaults, units: () => readUnits() };
 
 // Returns what became of it, also when the connection ended on the way and
 // nothing of it is shown any more.

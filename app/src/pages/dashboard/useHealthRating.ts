@@ -7,7 +7,7 @@ import { gradeCaption, rate } from "../../lib/rating";
 import { codesOf, recordCheck, session, type SessionState } from "../../state/session";
 import { faultUrgency } from "../../state/advice";
 import { describeFault, severityColor, severityTone } from "../FaultsPage";
-import { tierTitle } from "../WhatToDoPage";
+import { tierTitle } from "./tiers";
 import { finding, levelIcon, levelTone, mostUrgentFirst, stepLabel, type Shown, type ShownFinding } from "./findings";
 
 const tr = translator("caruspex::DashboardPage");

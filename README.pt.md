@@ -170,7 +170,7 @@ candleLight, GVRET e CAN por Wi-Fi só foram testados até agora com dispositivo
 - Com um ELM327 comum, o Caruspex pergunta a cada central, uma por uma: motor, caixa de câmbio, ABS, airbag, painel de instrumentos, climatização e mais, na maioria dos carros a partir de 2008 aproximadamente.
 - Memória de falhas por central com o tipo de defeito (curto-circuito, circuito aberto, implausível ...), número da peça, versão de software e de hardware.
 - Listas de endereços para VAG, BMW e Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault e PSA; para todo o resto, uma varredura pelos endereços usuais.
-- BMW e Mini a partir da série F com o endereçamento estendido próprio da BMW sobre 6F1, além de uma varredura por todos os 128 endereços de diagnóstico; códigos de falha no formato da BMW como o ISTA os mostra (p. ex. 480A10).
+- BMW e Mini a partir da série F com o endereçamento estendido próprio da BMW sobre 6F1, além de uma varredura por todos os 160 endereços de diagnóstico; códigos de falha no formato da BMW como o ISTA os mostra (p. ex. 480A10).
 - Apagamento por central, com um aviso.
 
 ![Todas as centrais](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ O código está sob a licença MIT, veja [LICENSE](LICENSE). As bibliotecas dos 
 - Códigos de motor de artigos da Wikipédia, CC BY-SA 4.0 ([data/engines](data/engines), com artigo e revisão em cada linha).
 - Códigos de fabricante do VIN verificados no [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domínio público) e no [Wikidata](https://www.wikidata.org) (CC0); os códigos que só a [lista WMI do Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) tem estão sob CC BY-SA 4.0 e ficam à parte em [data/wmi](data/wmi). Os modelos segundo o VIN vêm de contagens nos registos abertos de veículos da Nova Zelândia (NZTA Waka Kotahi), da Finlândia (Traficom), da Ucrânia (Ministério da Administração Interna) e de Espanha (DGT), CC BY; os números de chassis de carros para o Japão vêm também das listas do Ministério dos Transportes japonês [MLIT](https://www.mlit.go.jp/jidosha/), editadas, Public Data License 1.0.
 - Dimensões dos veículos do [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Nomes chineses das marcas e dos modelos do [Wikidata](https://www.wikidata.org), CC0; caracteres tradicionais e simplificados da [base de dados Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Fontes sob a SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

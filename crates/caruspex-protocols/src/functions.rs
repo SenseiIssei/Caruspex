@@ -168,8 +168,6 @@ pub enum Why {
     NoObd,
     /// Through an OBDLink Caruspex only reads these units.
     ObdLinkReads,
-    /// An OBDLink is not used for these units on a car without CAN.
-    ObdLinkNoCan,
     /// Through this adapter Caruspex only reads units on TP 2.0.
     Tp20Reads,
     /// A KKL cable on a phone only reads.
@@ -192,7 +190,6 @@ impl Why {
             Self::NeedsAdapter => "needs-adapter",
             Self::NoObd => "no-obd",
             Self::ObdLinkReads => "obdlink-reads",
-            Self::ObdLinkNoCan => "obdlink-no-can",
             Self::Tp20Reads => "tp20-reads",
             Self::PhoneReads => "phone-reads",
             Self::BmwCable => "bmw-cable",
@@ -322,7 +319,14 @@ const ON_CAN: &[Port] = &[
 const TP20: &[Port] = &[Port::Elm327, Port::ObdLink, Port::CanInterface];
 const BMW: &[Port] = &[Port::BmwCable, Port::KklCable];
 const K_LINE: &[Way] = &[Way::Kwp1281, Way::Kwp2000];
-const K_LINE_READS: &[Port] = &[Port::ObdLink, Port::KklCable, Port::KklOnPhone];
+const K_LINE_READS: &[Port] = &[
+    Port::ObdLink,
+    Port::ObdLinkNoCan,
+    Port::KklCable,
+    Port::KklOnPhone,
+];
+/// The measuring blocks of the engine. A cable on a phone is left as it was.
+const K_LINE_BLOCKS: &[Port] = &[Port::ObdLink, Port::ObdLinkNoCan, Port::KklCable];
 
 /// The units whose output test may run. It moves real parts, so this is a
 /// list of what is allowed: engine, air conditioning, central electrics.
@@ -366,7 +370,7 @@ const TABLE: &[Rule] = &[
     works(K_LINE, F::Identify, Units::All, K_LINE_READS),
     works(K_LINE, F::ReadFaults, Units::All, K_LINE_READS),
     works(K_LINE, F::ClearFaults, Units::All, &[Port::KklCable]),
-    works(K_LINE, F::Measure, Units::Engine, &[Port::KklCable]),
+    works(K_LINE, F::Measure, Units::Engine, K_LINE_BLOCKS),
     not_yet(K_LINE, F::Measure, Units::Measuring, Why::EngineValuesOnly),
     // With the blocks 060 and 098 only, see `Kwp1281::basic_setting`.
     works(
@@ -417,8 +421,7 @@ fn missing(way: Way, port: Port, others: &[Port]) -> Why {
         Port::KklOnPhone if k_line => Why::PhoneReads,
         Port::KklCable | Port::KklOnPhone | Port::BmwCable if !k_line => Why::NeedsAdapter,
         Port::Elm327 if k_line && others.contains(&Port::ObdLink) => Why::SingleBytes,
-        Port::ObdLink if k_line => Why::ObdLinkReads,
-        Port::ObdLinkNoCan if k_line => Why::ObdLinkNoCan,
+        Port::ObdLink | Port::ObdLinkNoCan if k_line => Why::ObdLinkReads,
         Port::NetworkNoObd if !k_line => Why::NoObd,
         _ if k_line => Why::NeedsKkl,
         _ => Why::Tp20Reads,
@@ -543,9 +546,11 @@ mod tests {
             state(Port::Elm327),
             Some(FunctionState::OtherAdapter(Why::SingleBytes))
         );
+        assert_eq!(state(Port::ObdLinkNoCan), Some(FunctionState::Now));
+        let engine = UnitAt::vag(Way::Kwp1281, 0x01);
         assert_eq!(
-            state(Port::ObdLinkNoCan),
-            Some(FunctionState::OtherAdapter(Why::ObdLinkNoCan))
+            function_state(engine, F::Measure, Port::ObdLinkNoCan),
+            Some(FunctionState::Now)
         );
         assert_eq!(
             function_state(climate, F::ClearFaults, Port::ObdLink),

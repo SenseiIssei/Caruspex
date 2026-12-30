@@ -4,7 +4,7 @@ import type { IconName } from "../../components/Icon";
 import { t } from "../../i18n";
 import type { HealthFindingRow, Urgency } from "../../api";
 import type { DashboardFinding } from "../../state/session";
-import { tierTitle } from "../WhatToDoPage";
+import { tierTitle } from "./tiers";
 
 const HP = "caruspex::HealthPage";
 

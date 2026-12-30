@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: 27028a15 -->
 # Gegevensbronnen en licenties
 
 ## Het programma
@@ -19,6 +19,7 @@ de licentietekst erbij blijft. De gebruikte bibliotheken en hun licenties staan 
 | Motorcodes | Wikipedia | CC BY-SA 4.0 |
 | Fabrikantcodes in het VIN | NHTSA, Wikidata, Wikibooks | publiek domein, CC0, CC BY-SA 4.0 |
 | Afmetingen | gegevensbladen van fabrikanten, Wikidata, het Nederlandse kentekenregister [RDW](https://opendata.rdw.nl) | feiten, CC0 |
+| Chinese namen van de auto's | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Terugroepacties | RDW en NHTSA | CC0, publiek domein |
 | Lettertypen | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

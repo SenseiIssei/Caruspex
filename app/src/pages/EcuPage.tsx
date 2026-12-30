@@ -21,6 +21,7 @@ import { findCar } from "../state/garage";
 import { cableNote } from "../state/kLine";
 import { addScan, scanNews, scanUnit } from "../state/scans";
 import { session, useSession } from "../state/session";
+import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
 import { shortDateTime } from "./garage/shared";
 import "./EcuPage.css";
 
@@ -107,7 +108,12 @@ export default function EcuPage() {
   const leftOut = useSession((s) => s.udsLeftOut);
 
   const [families, setFamilies] = useState<BrandFamily[]>([]);
-  const [family, setFamily] = useState("");
+  // Until the car has said its brand, the search finds that out first.
+  const [family, setFamily] = useState(AUTO_FAMILY);
+  // A list picked by hand stays when the brand becomes known.
+  const picked = useRef(false);
+  // The last search left something out: which button asks the rest.
+  const [left, setLeft] = useState<"" | "uds" | "known">("");
   const [brandFamily, setBrandFamily] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<{ value: number; total: number } | null>(null);
@@ -129,13 +135,19 @@ export default function EcuPage() {
 
   const options = useMemo<Option<string>[]>(() => {
     const out: Option<string>[] = [{ value: "", label: tr("Alle üblichen Adressen durchsuchen (langsamer)") }];
+    if (brandFamily === null) out.unshift({ value: AUTO_FAMILY, label: tr("Automatisch nach der Marke des Autos") });
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
-      if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 128 Adressen (langsamer, findet alles)") });
-      // The body buses of Ford and GM, only with an OBDLink that has the
-      // transceiver and only for a car of that brand.
+      if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 160 Adressen (langsamer, findet alles)") });
+      // Asks the known units first and never where one of them answers. The
+      // usual sweep does so by itself once the VIN is read; an older car may
+      // tell none.
+      if (f.key === "RENAULT") out.push({ value: "RENAULT*", label: tr("Renault und Dacia: alle üblichen Adressen (langsamer, findet mehr)") });
+      // The other buses of Ford and GM alone, only with an OBDLink that has the
+      // transceiver and only for a car of that brand. The scan of a Ford goes
+      // on there by itself.
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("ms")) {
-        out.push({ value: "FORD@MS", label: tr("Ford: Karosseriegeräte am MS-CAN (über OBDLink)") });
+        out.push({ value: "FORD@MS", label: tr("Ford: nur der zweite CAN-Bus, Pins 3 und 11 (über OBDLink)") });
       }
       if (f.key === "GM" && brandFamily === "GM" && stnBuses.includes("sw")) {
         out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (über OBDLink)") });
@@ -160,7 +172,8 @@ export default function EcuPage() {
   }, [vin, brand]);
   useEffect(() => {
     if (brandFamily === null) return;
-    setFamily(options.some((o) => o.value === brandFamily) ? brandFamily : "");
+    const list = options.some((o) => o.value === brandFamily) ? brandFamily : "";
+    setFamily((current) => (picked.current && current !== AUTO_FAMILY ? current : list));
   }, [brandFamily, options]);
 
   // setConnected(false): whatever ran is over.
@@ -190,10 +203,15 @@ export default function EcuPage() {
     setSelected(null);
     setStatus("");
     setEmptyText("");
+    setLeft("");
+    setBrandFamily(null);
+    setFamily(AUTO_FAMILY);
+    picked.current = false;
   });
 
   useBackendEvent("uds_scan_started", ({ total, generic }) => {
     setRunning(true);
+    setLeft("");
     found.current.clear();
     setRows([]);
     setSelected(null);
@@ -220,8 +238,9 @@ export default function EcuPage() {
     setSelected((current) => (current === null ? unitKey(row) : current));
   });
 
-  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason }) => {
+  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason, otherBus: rest, left: leftOutNow }) => {
     setRunning(false);
+    setLeft(leftOutNow ?? "");
     setProgress(null);
     if (note) {
       setStatus(note);
@@ -251,7 +270,7 @@ export default function EcuPage() {
       addScan(carId, units);
     }
     found.current.clear();
-    setStatus(text);
+    setStatus(rest ? `${text} ${rest}` : text);
     toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
   });
 
@@ -270,7 +289,7 @@ export default function EcuPage() {
   useAppEvent<string>("dev:page", (name) => {
     if (!name.startsWith("ecus-run")) return;
     navigate("ecus");
-    void call("scan_uds", { family: name.slice(9) });
+    void searchUnits(name.slice(9));
   });
 
   const current = selected === null ? undefined : rows.find((r) => isUnit(r, selected));
@@ -302,13 +321,13 @@ export default function EcuPage() {
       <TermStrip ids={noKklCable ? ["ecu", "uds", "can", "elm327"] : ["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
 
       <div className="ecu-bar">
-        <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={setFamily} />
+        <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={(key) => { picked.current = true; setFamily(key); }} />
         <Button
           variant="primary"
           icon="search"
           disabled={!connected || running}
           busy={running}
-          onClick={() => void call("scan_uds", { family })}
+          onClick={() => void searchUnits(family)}
         >
           {tr("Steuergeräte suchen")}
         </Button>
@@ -327,6 +346,19 @@ export default function EcuPage() {
       ) : null}
       {progress ? <Progress value={progress.total > 0 ? (100 * progress.value) / progress.total : 0} /> : null}
       {status && !(rows.length === 0 && status === emptyText) ? <div className="subtle ecu-status">{status}</div> : null}
+
+      {!running && left ? (
+        <div className="ecu-bar fade-in">
+          <div className="hint wrap grow">
+            {left === "known"
+              ? tr("Gefragt wurden nur die Steuergeräte, die dieses Auto bei früheren Suchen hatte. So geht es schneller.")
+              : tr("Der Motor dieses Autos spricht TP 2.0 und kein UDS. Die Adressen für neuere Autos hat Caruspex deshalb ausgelassen.")}
+          </div>
+          <Button icon="search" disabled={!connected} onClick={() => void searchUnits(family, true)}>
+            {tr("Vollständig suchen")}
+          </Button>
+        </div>
+      ) : null}
 
       {!running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
         <div className="hint wrap fade-in">

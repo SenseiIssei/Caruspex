@@ -1,0 +1,67 @@
+[
+ {
+  "id": "c-toyota-units-1",
+  "de": "Totwinkelwarner A",
+  "en": "Blind spot monitor A"
+ },
+ {
+  "id": "c-toyota-units-2",
+  "de": "Totwinkelwarner B",
+  "en": "Blind spot monitor B"
+ },
+ {
+  "id": "c-toyota-units-3",
+  "de": "Zentrales Gateway",
+  "en": "Central gateway"
+ },
+ {
+  "id": "c-toyota-units-4",
+  "de": "Seitenradar vorn A",
+  "en": "Front side radar A"
+ },
+ {
+  "id": "c-toyota-units-5",
+  "de": "Seitenradar vorn B",
+  "en": "Front side radar B"
+ },
+ {
+  "id": "c-toyota-units-6",
+  "de": "Scheinwerfer 2",
+  "en": "Headlamps 2"
+ },
+ {
+  "id": "c-toyota-units-7",
+  "de": "Schalter in der Fahrertür",
+  "en": "Master switch in the driver's door"
+ },
+ {
+  "id": "c-toyota-units-8",
+  "de": "Stromverteiler",
+  "en": "Power distribution box"
+ },
+ {
+  "id": "c-toyota-units-9",
+  "de": "Energieverwaltung",
+  "en": "Power integration"
+ },
+ {
+  "id": "c-toyota-units-10",
+  "de": "Steuerung der Stromversorgung",
+  "en": "Power source control"
+ },
+ {
+  "id": "c-toyota-units-11",
+  "de": "Smart Key",
+  "en": "Smart key"
+ },
+ {
+  "id": "c-toyota-units-12",
+  "de": "Telematik (DCM)",
+  "en": "Telematics (DCM)"
+ },
+ {
+  "id": "c-toyota-units-13",
+  "de": "Steuergerät mit Kilometerstand (Aufgabe unklar)",
+  "en": "Unit with an odometer (task not clear)"
+ }
+]

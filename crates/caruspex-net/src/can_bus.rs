@@ -806,9 +806,6 @@ fn session_key(r: &IsoTpRequest) -> (u32, bool, bool) {
     (r.response, r.extended, r.target.is_some())
 }
 
-/// The tester's address in the answers of BMW style extended addressing.
-const TESTER: u8 = 0xF1;
-
 impl CanElm {
     /// One round: every unit of `round` asked at once, the answers collected
     /// as they come. No two units of a round answer on the same id.
@@ -867,7 +864,7 @@ impl CanElm {
                 !s.done
                     && f.id == r.response
                     && f.extended == r.extended
-                    && (r.target.is_none() || f.data.first() == Some(&TESTER))
+                    && (r.target.is_none() || f.data.first() == Some(&r.tester))
             }) else {
                 continue;
             };

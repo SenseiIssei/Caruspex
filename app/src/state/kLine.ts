@@ -13,6 +13,16 @@ export function useBasicSettings(): boolean {
   return !noKLineCable || (isAndroid && rawCan);
 }
 
+// The port choice of the K-line pages for the adapter that is connected
+// (worker.rs ADAPTER_DEVICE).
+export const ADAPTER_DEVICE = "adapter";
+
+// The adapter of the connection reaches the units of older VAG cars.
+export const useAdapterForOlder = (): boolean => useSession((s) => s.connected && s.olderVag);
+
+export const adapterOnlyReadsNote = () =>
+  tn("Über den verbundenen Adapter liest Caruspex hier nur. Löschen, Stellgliedtest und Grundeinstellung gehen mit einem KKL-Kabel am PC oder Mac.");
+
 // To put behind a text that names such a cable; nothing on a computer.
 export const cableNote = () =>
   isAndroid

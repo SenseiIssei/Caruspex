@@ -42,7 +42,8 @@ fn default_uds_list() -> Vec<EcuDefinition> {
 
 /// "760,737,18DA28F1,b29" -> definitions. 11-bit ids answer on request + 8,
 /// 29-bit ids (18DA<target><source>) with target and source swapped, "b"
-/// plus two digits is a BMW unit by its diagnostic address (over 6F1).
+/// plus two digits is a BMW unit by its diagnostic address (over 6F1), and
+/// 2A750 the unit with the sub-address 2A behind Toyota's 750.
 pub(crate) fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
     let mut out = Vec::new();
     for part in text.split(',') {
@@ -68,7 +69,9 @@ pub(crate) fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
                 request: id,
                 ..EcuDefinition::default()
             };
-            if id > 0x7FF {
+            if item.len() <= 5 && id & 0xFFF == 0x750 && id > 0x7FF {
+                d = ecu_from_ids(id, id + 8, false, "");
+            } else if id > 0x7FF {
                 d.extended29 = true;
                 d.response = (id & 0xFFFF_0000) | ((id & 0xFF) << 8) | ((id >> 8) & 0xFF);
             } else {
@@ -77,7 +80,7 @@ pub(crate) fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
             d.name = if d.extended29 {
                 format!("ECU {id:08X}")
             } else {
-                format!("ECU {id:03X}")
+                format!("ECU {}", id_text(&d, false))
             };
             out.push(d);
         }
@@ -192,7 +195,7 @@ impl DtcCounts {
 }
 
 pub(super) fn id_text(d: &EcuDefinition, response: bool) -> String {
-    let id = if response { d.response } else { d.request };
+    let id = if response { d.ids().1 } else { d.ids().0 };
     if d.extended29 {
         format!("{id:08X}")
     } else {
@@ -453,10 +456,11 @@ fn default_scan(vin: &str) -> DefaultScan {
         badge.clone()
     };
     let mut list = ecu_definitions(&family);
-    if let Some(g) = car {
-        list.append(&mut units_of_model(&family, g.brand, g.model, g.generation));
-    }
     let by_brand = !list.is_empty();
+    if let Some(g) = car {
+        // By the badge: these were read on this very model, whoever built it.
+        list.append(&mut units_of_model(&badge, g.brand, g.model, g.generation));
+    }
     // Of some brands only a few units are known: ask the usual ones too.
     if !by_brand || is_partial_list(&family) {
         for def in default_uds_list() {
@@ -651,6 +655,17 @@ mod tests {
         assert_eq!(default_scan("3GCZD5ST0LF000001").family, "GM");
     }
 
+    /// BMW builds the GR Supra: the usual addresses, and the units that were
+    /// read on this model.
+    #[test]
+    fn a_gr_supra_is_asked_for_the_units_read_on_it() {
+        let scan = default_scan("WZ1DB4C00LW020001");
+        assert!(scan.family.is_empty() && !scan.by_brand);
+        let supra = scan.list.iter().filter(|d| d.request == 0x6F1).count();
+        assert_eq!(supra, 5);
+        assert!(scan.list.iter().any(|d| d.request == 0x7E0));
+    }
+
     /// Only plain hex digits: a sign or a space used to slip through, so
     /// "b-1" asked unit FF.
     #[test]
@@ -659,6 +674,10 @@ mod tests {
         let requests: Vec<u32> = ids.iter().map(|d| d.request).collect();
         assert_eq!(requests, [0x760, 0x737, 0x6F1, 0x18DA28F1, 0x1FFF_FFFF]);
         assert_eq!(ids[2].extended_address, 0x12);
+        let toyota = &parse_uds_ids("2A750").unwrap()[0];
+        assert_eq!((toyota.request, toyota.response), (0x750, 0x758));
+        assert_eq!(toyota.extended_address, 0x2A);
+        assert_eq!(id_text(toyota, true), "2A758");
         for bad in [
             "b-1", "b+1", "b 1", "+760", "-760", " 760", "0x-7", "20000000", "FFFFFFFF",
         ] {
@@ -707,11 +726,12 @@ mod tests {
         assert_eq!(add_surveyed(&mut list, &left_out, &[0x22, 0x30]), 0);
         // A unit that is only named (from the i4 of issue 117) joins with
         // its name and its kind.
-        assert_eq!(add_surveyed(&mut list, &[], &[0x01, 0x21]), 2);
-        let airbag = &list[list.len() - 2];
-        assert_eq!((airbag.response, airbag.kind), (0x601, EcuKind::Airbag));
-        assert!(airbag.name.contains("ACSM5"), "{}", airbag.name);
+        assert_eq!(add_surveyed(&mut list, &[], &[0x01, 0x21]), 1);
         assert_eq!(list[list.len() - 1].name, "MRR (i4)");
+        // The airbag unit is in the list of every BMW.
+        let airbag = list.iter().find(|d| d.response == 0x601).expect("asked");
+        assert_eq!(airbag.kind, EcuKind::Airbag);
+        assert!(airbag.name.contains("ACSM"), "{}", airbag.name);
     }
 
     /// Issue 117: "1273 DTC" said nothing; failing, confirmed, pending and

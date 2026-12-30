@@ -4,7 +4,7 @@
 // OBD cannot see (a flashing or a red lamp) the driver ticks here.
 import { useState, type CSSProperties } from "react";
 import { call } from "../api";
-import type { AdviceItem, AdviceReport, Urgency } from "../api";
+import type { AdviceItem, Urgency } from "../api";
 import { Icon, type IconName } from "../components/Icon";
 import { ProHint } from "../components/ProHint";
 import { toast } from "../components/Toast";
@@ -16,17 +16,13 @@ import { navigate } from "../shell/nav";
 import { useAdvice, workshopNote, type Observations } from "../state/advice";
 import { useNewConnection } from "../lib/hooks";
 import { useProMode, useSession } from "../state/session";
+import { TIER_TONE, reportTone, tierTitle } from "./dashboard/tiers";
 import "./WhatToDoPage.css";
 
 const tr = translator("caruspex::WhatToDoPage");
 const tu = translator("caruspex::Usability");
 
-export const TIER_TONE: Record<Urgency, string> = { 0: "var(--bad)", 1: "var(--warn)", 2: "var(--good)" };
 const TIER_ICON: Record<Urgency, IconName> = { 0: "x-circle", 1: "wrench", 2: "clock" };
-
-export function tierTitle(u: Urgency): string {
-  return u === 0 ? tr("Sofort anhalten") : u === 1 ? tr("Bald in die Werkstatt") : tr("Kann warten");
-}
 
 function tierText(u: Urgency): string {
   return u === 0
@@ -34,13 +30,6 @@ function tierText(u: Urgency): string {
     : u === 1
       ? tr("Nicht bis zur nächsten Inspektion warten.")
       : tr("Bis zur nächsten Inspektion oder es erledigt sich von selbst.");
-}
-
-// The tone of the whole list: its most urgent step.
-export function reportTone(report: AdviceReport | null): string {
-  if (!report || report.nothingRead) return "var(--accent)";
-  const worst = report.items[0]?.urgency;
-  return worst === undefined ? "var(--good)" : TIER_TONE[worst];
 }
 
 async function copy(text: string): Promise<void> {

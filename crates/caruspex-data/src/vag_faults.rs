@@ -87,6 +87,33 @@ static SHARED: Table = &[
         "Airbag control unit: no communication",
     ),
     e(1304, "Radio: keine Verbindung", "Radio: no communication"),
+    // The next five after bulletins at NHTSA (docs/code-sources.md). The
+    // remote keys are stored in the unit with their receiver, 46 or 09.
+    e(
+        456,
+        "Steuergerät für Zugang und Start J518: keine Verbindung",
+        "Access and start control unit J518: no communication",
+    ),
+    e(
+        955,
+        "Funkschlüssel 1: Grundeinstellung fehlt oder ist falsch",
+        "Remote key 1: basic setting missing or incorrect",
+    ),
+    e(
+        956,
+        "Funkschlüssel 2: Grundeinstellung fehlt oder ist falsch",
+        "Remote key 2: basic setting missing or incorrect",
+    ),
+    e(
+        1315,
+        "Getriebesteuergerät: keine Verbindung",
+        "Transmission control unit: no communication",
+    ),
+    e(
+        2660,
+        "Funkfernbedienung ist nicht angepasst",
+        "Radio remote control is not adapted",
+    ),
     e(4096, "Steuergerät defekt", "Control unit faulty"),
     e(
         8213,
@@ -396,6 +423,13 @@ static BRAKES: Table = &[
         "Bremsdruckgeber 1 G201",
         "Brake pressure sensor 1 G201",
     ),
+    // The next two after bulletins at NHTSA.
+    e(2543, "Sensor für Bremsunterdruck", "Brake vacuum sensor"),
+    e(
+        3159,
+        "Reifendrucküberwachung im ESP",
+        "Tyre pressure monitoring in the ESP",
+    ),
 ];
 
 // --- Address 15, airbag ------------------------------------------------------
@@ -480,6 +514,27 @@ static CLUSTER: Table = &[
 
 // --- Address 46, comfort system ----------------------------------------------
 static COMFORT: Table = &[
+    // 165, 166, 3073 and 3703 after bulletins at NHTSA.
+    e(
+        165,
+        "Schalter für Parken und Leerlauf F322: Signal unplausibel",
+        "Park and neutral switch F322: implausible signal",
+    ),
+    e(
+        166,
+        "Schalter für Zugang und Start E415: Signal unplausibel",
+        "Access and start switch E415: implausible signal",
+    ),
+    e(
+        3073,
+        "Geber für geschlossene Heckklappe",
+        "Sensor for the closed tailgate",
+    ),
+    e(
+        3703,
+        "Geber für geschlossene Heckklappe",
+        "Sensor for the closed tailgate",
+    ),
     e(
         928,
         "Zentralverriegelung Fahrertür",
@@ -532,10 +587,24 @@ static IMMOBILIZER: Table = &[
 ];
 
 // --- Address 16, steering wheel electronics ----------------------------------
-static STEERING: Table = &[e(778, "Lenkwinkelgeber G85", "Steering angle sensor G85")];
+static STEERING: Table = &[
+    // After a bulletin at NHTSA.
+    e(
+        194,
+        "Zündschlüssel-Abzugsperre: Unterbrechung oder Kurzschluss",
+        "Ignition key removal lock: open circuit or short circuit",
+    ),
+    e(778, "Lenkwinkelgeber G85", "Steering angle sensor G85"),
+];
 
 // --- Address 02, transmission ------------------------------------------------
 static TRANSMISSION: Table = &[
+    // After a bulletin at NHTSA.
+    e(
+        297,
+        "Geber für Geschwindigkeit im Getriebe G38",
+        "Transmission speed sensor G38",
+    ),
     e(
         281,
         "Geber für Geschwindigkeit G22",
@@ -805,6 +874,15 @@ mod tests {
         assert_eq!(describe_vag_fault(1206, 0x08), "kein Klartext hinterlegt");
         assert!(describe_vag_fault(1206, 0x03).contains("N100"));
         assert!(describe_vag_fault(532, 0x08).contains("Klemme 30"));
+    }
+
+    #[test]
+    fn remote_keys_have_a_text_in_the_unit_that_stores_them() {
+        let _lang = german();
+        for address in [0x46, 0x09] {
+            assert!(describe_vag_fault(955, address).contains(" 1:"));
+            assert!(describe_vag_fault(956, address).contains(" 2:"));
+        }
     }
 
     #[test]

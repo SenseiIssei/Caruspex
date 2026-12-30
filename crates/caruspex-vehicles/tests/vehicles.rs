@@ -591,6 +591,26 @@ fn the_search_is_tolerant() {
     assert_eq!(first("golf 4"), "Volkswagen Golf IV (1997 bis 2006)");
 }
 
+// The list shows the catalog's name, so it also says which other name was meant.
+#[test]
+fn a_hit_says_which_other_name_the_search_asked_for() {
+    use caruspex_vehicles::catalog::asked_name;
+    let _g = lock();
+    for (query, want) in [
+        ("tourneo", "Tourneo"),
+        ("Ford Tourneo Custom", "Tourneo Custom"),
+        ("tourneo connect 2015", "Tourneo Connect"),
+        ("police interceptor sedan", "Police Interceptor Sedan"),
+        ("Police Interceptor 2005", "Police Interceptor"),
+        // Found under the name the list shows.
+        ("ford transit custom", ""),
+        ("golf 4", ""),
+    ] {
+        let hit = search_catalog(query, 1)[0];
+        assert_eq!(asked_name(hit, query), want, "{query}: {}", hit.model);
+    }
+}
+
 // Common cars under the names their owners and the registers use
 // (data/popularity.csv counts them, tools/coverage.py --selftest checks the counting).
 #[test]
@@ -606,6 +626,12 @@ fn common_cars_are_found_under_their_usual_names() {
             "Ford Transit Custom I (2012 to 2023)",
         ),
         ("ford tourneo 2008", "Ford Transit Mk7 (2006 to 2014)"),
+        ("ford tourneo 1997", "Ford Transit Mk3 (1986 to 2000)"),
+        ("police interceptor sedan", "Ford Taurus VI (2010 to 2019)"),
+        (
+            "police interceptor utility 2022",
+            "Ford Explorer VI (since 2020)",
+        ),
         ("hyundai i800", "Hyundai H-1 TQ (2007 to 2021)"),
         ("isuzu grafter", "Isuzu Grafter N35 (since 2009)"),
         ("fuso canter 2020", "Mitsubishi Canter III (since 2012)"),
@@ -1799,6 +1825,10 @@ fn one_table_names_the_models_of_all_makers() {
     for (vin, want) in [
         ("WBA11DW0509A00001", "BMW 5er G30"),
         ("WBA41HD0X0FA00001", "BMW i4 G26"),
+        // The register has 11AV under the type approval of the Gran Coupe and
+        // 11AT under that of coupe and convertible.
+        ("WBA11AV0X0FA00001", "BMW 4er Gran Coupé G26"),
+        ("WBA11AT0X0FA00001", "BMW 4er G22"),
         ("WMW21BS0X02A00001", "Mini Countryman F60"),
         // Built in China: an iX3 of its own, no X3.
         ("WBY7X4100N0000001", "BMW iX3 G08"),
@@ -2452,6 +2482,66 @@ fn search_reads_every_script() {
     }
 }
 
+/// Models as they are written in China, Hong Kong and Taiwan.
+#[test]
+fn search_knows_chinese_names_of_models() {
+    let _guard = lock();
+    for (query, want) in [
+        ("高尔夫", "Volkswagen Golf"),
+        ("高爾夫", "Volkswagen Golf"),
+        ("大众高尔夫", "Volkswagen Golf"),
+        ("福斯 高爾夫 2015", "Volkswagen Golf"),
+        ("一汽大众速腾", "Volkswagen Jetta"),
+        ("2018款朗逸", "Volkswagen Lavida"),
+        ("途观L", "Volkswagen Tiguan"),
+        ("比亚迪秦", "BYD Qin"),
+        ("比亞迪 漢", "BYD Han"),
+        ("2022款 汉", "BYD Han"),
+        ("比亚迪海豚", "BYD Dolphin"),
+        ("元PLUS", "BYD Atto 3"),
+        ("汉兰达", "Toyota Highlander"),
+        ("漢蘭達", "Toyota Highlander"),
+        ("广汽丰田凯美瑞", "Toyota Camry"),
+        ("宏光MINI EV", "Wuling Hongguang Mini EV"),
+        ("五菱宏光ＭＩＮＩＥＶ", "Wuling Hongguang Mini EV"),
+        ("哈弗H6", "Great Wall Haval H6"),
+        ("长城哈弗 H6", "Great Wall Haval H6"),
+        ("奔腾B70", "FAW Bestune B70"),
+        ("理想L9", "Li Auto L9"),
+        ("问界M7", "Aito M7"),
+        ("奔驰E级", "Mercedes-Benz E-Klasse"),
+        ("宝马5系", "BMW 5er"),
+        ("福特野马", "Ford Mustang"),
+        ("华晨宝马X3", "BMW X3"),
+        ("日产逍客", "Nissan Qashqai"),
+        ("奇瑞瑞虎8", "Chery Tiggo 8"),
+        ("別克君威", "Buick Regal"),
+        ("本田雅閣", "Honda Accord"),
+        ("一汽奔腾B70", "FAW Bestune B70"),
+        ("大众捷达", "Volkswagen Jetta"),
+        // Not the BYD Sealion, which has the same name.
+        ("丰田海狮", "Toyota "),
+    ] {
+        let found = catalog::search(query, 5);
+        let first = found
+            .first()
+            .map(|g| format!("{} {}", g.brand, g.model))
+            .unwrap_or_default();
+        assert!(first.starts_with(want), "{query}: {first:?}");
+    }
+    // The generation still counts behind a Chinese name.
+    let fourth = catalog::search("golf 4", 1)[0];
+    assert!(std::ptr::eq(catalog::search("高尔夫4", 1)[0], fourth));
+    // One name, two cars: both are in the list, none twice.
+    let found = catalog::search("野马", 5);
+    for brand in ["Ford", "Yema"] {
+        assert!(found.iter().any(|g| g.brand == brand), "{brand}");
+    }
+    let mut seen = std::collections::BTreeSet::new();
+    let twice = |g: &&&_| !seen.insert(std::ptr::from_ref(**g));
+    assert_eq!(found.iter().filter(twice).count(), 0);
+}
+
 /// The D22 pickup is called Terrano in Chile and came from Mexico there.
 #[test]
 fn the_pickup_named_terrano_is_known() {
@@ -2850,4 +2940,26 @@ fn cars_of_another_maker_do_not_get_the_codes_of_the_badge() {
         let g = catalog::generations("Volvo", model)[0];
         assert_eq!(catalog::code_brand(g), "Volvo", "{model}");
     }
+}
+
+#[test]
+fn versions_are_found_under_their_model() {
+    // Names of data/search_names.csv: the VIN of an RS 6 says A6 as well.
+    for (query, model, generation) in [
+        ("RS6", "A6", "C5"),
+        ("audi rs 6 2009", "A6", "C6"),
+        ("golf 5 gti", "Golf", "V"),
+        ("rs4 b7", "A4", "B7"),
+        ("octavia rs 2021", "Octavia", "IV"),
+        ("beetle cabrio 2013", "Beetle", "II"),
+        ("beetle convertible 2005", "New Beetle Cabriolet", "I"),
+    ] {
+        let g = catalog::search(query, 5)[0];
+        assert_eq!((g.model, g.generation), (model, generation), "{query}");
+    }
+    let all: Vec<_> = catalog::search("rs6", 4)
+        .iter()
+        .map(|g| g.generation)
+        .collect();
+    assert_eq!(all, ["C5", "C6", "C7", "C8"]);
 }

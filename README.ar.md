@@ -172,7 +172,7 @@
 - مع ELM327 عادي يسأل Caruspex كل وحدة تحكم على حدة: المحرك، ناقل الحركة، ABS، الوسائد الهوائية، لوحة العدادات، المناخ وغيرها، في معظم السيارات من نحو 2008.
 - ذاكرة الأعطال لكل وحدة مع نوع العطل (قصر دائرة، دائرة مفتوحة، قيمة غير معقولة ...)، ورقم القطعة، وإصدار البرمجيات والعتاد.
 - قوائم عناوين لـ VAG وBMW وMini وFord وMazda وGM وToyota وNissan وHyundai/Kia وRenault وPSA؛ ولكل ما عداها مسح للعناوين المعتادة.
-- BMW وMini من السلسلة F فصاعداً بعنونة BMW الموسّعة الخاصة بها عبر 6F1، إضافة إلى مسح لكل عناوين التشخيص الـ 128؛ ورموز الأعطال بتنسيق BMW كما يعرضها ISTA (مثل 480A10).
+- BMW وMini من السلسلة F فصاعداً بعنونة BMW الموسّعة الخاصة بها عبر 6F1، إضافة إلى مسح لكل عناوين التشخيص الـ 160؛ ورموز الأعطال بتنسيق BMW كما يعرضها ISTA (مثل 480A10).
 - المسح لكل وحدة، مع تحذير.
 
 ![كل وحدات التحكم](docs/screenshot-ecus.png)
@@ -626,5 +626,6 @@ Caruspex مشروع هواية حر ويُقدَّم بلا أي ضمان، كم
 - رموز المحركات من مقالات ويكيبيديا، CC BY-SA 4.0 ([data/engines](data/engines)، مع المقالة والمراجعة في كل سطر).
 - رموز الشركات المصنّعة في رقم VIN مُتحقَّق منها في [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (ملكية عامة) و[Wikidata](https://www.wikidata.org) (CC0)؛ أما الرموز التي لا توجد إلا في [قائمة WMI في ويكي الكتب](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) فهي بترخيص CC BY-SA 4.0 ومحفوظة على حدة في [data/wmi](data/wmi). الطرازات المستخرجة من رقم VIN مأخوذة من إحصاءات في سجلات المركبات المفتوحة في نيوزيلندا (NZTA Waka Kotahi) وفنلندا (Traficom) وأوكرانيا (وزارة الداخلية) وإسبانيا (DGT)، CC BY؛ وأرقام هياكل السيارات المصنوعة لليابان مأخوذة أيضًا من قوائم وزارة النقل اليابانية [MLIT](https://www.mlit.go.jp/jidosha/) بعد تحريرها، Public Data License 1.0.
 - أبعاد المركبات من [ويكي بيانات](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)، CC0.
+- الأسماء الصينية للعلامات والطرازات من [ويكي بيانات](https://www.wikidata.org)، CC0؛ والرموز التقليدية والمبسطة من [قاعدة بيانات Unihan](https://www.unicode.org/reports/tr38/)، Unicode License V3.
 - خطوط مرخّصة بموجب SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

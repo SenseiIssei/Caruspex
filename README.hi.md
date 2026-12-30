@@ -170,7 +170,7 @@ candleLight, GVRET और वाई-फ़ाई से CAN अब तक सि
 - सादे ELM327 के साथ Caruspex हर कंट्रोल यूनिट से एक-एक करके पूछता है: इंजन, गियरबॉक्स, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर, क्लाइमेट और बहुत कुछ, करीब 2008 से ज़्यादातर गाड़ियों में।
 - हर यूनिट की फ़ॉल्ट मेमोरी, खराबी के प्रकार (शॉर्ट सर्किट, ओपन सर्किट, अविश्वसनीय मान ...), पार्ट नंबर, सॉफ़्टवेयर और हार्डवेयर संस्करण के साथ।
 - VAG, BMW और Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault और PSA के लिए एड्रेस सूचियाँ; बाकी सबके लिए आम एड्रेसों पर स्वीप।
-- F सीरीज़ से आगे की BMW और Mini के लिए 6F1 पर BMW का अपना विस्तारित एड्रेसिंग, साथ ही सभी 128 डायग्नोस्टिक एड्रेस पर स्वीप; फ़ॉल्ट कोड BMW के प्रारूप में, जैसे ISTA दिखाता है (जैसे 480A10)।
+- F सीरीज़ से आगे की BMW और Mini के लिए 6F1 पर BMW का अपना विस्तारित एड्रेसिंग, साथ ही सभी 160 डायग्नोस्टिक एड्रेस पर स्वीप; फ़ॉल्ट कोड BMW के प्रारूप में, जैसे ISTA दिखाता है (जैसे 480A10)।
 - हर यूनिट के हिसाब से मिटाना, चेतावनी के साथ।
 
 ![सभी कंट्रोल यूनिट](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Caruspex एक मुफ़्त शौकिया परियोजना �
 - इंजन कोड विकिपीडिया लेखों से, CC BY-SA 4.0 ([data/engines](data/engines), हर पंक्ति में लेख और संस्करण के साथ)।
 - VIN के निर्माता कोड [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (सार्वजनिक डोमेन) और [Wikidata](https://www.wikidata.org) (CC0) से जाँचे गए हैं; जो कोड केवल [विकिपुस्तक की WMI सूची](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) में हैं, वे CC BY-SA 4.0 के तहत हैं और अलग से [data/wmi](data/wmi) में रखे गए हैं। VIN से पहचाने गए मॉडल न्यूज़ीलैंड (NZTA Waka Kotahi), फ़िनलैंड (Traficom), यूक्रेन (गृह मंत्रालय) और स्पेन (DGT) के खुले वाहन रजिस्टरों की गिनती से हैं, CC BY; जापान के लिए बनी कारों के फ़्रेम नंबर जापान के परिवहन मंत्रालय [MLIT](https://www.mlit.go.jp/jidosha/) की सूचियों से भी लिए और संपादित किए गए हैं, Public Data License 1.0।
 - वाहनों के माप [विकिडेटा](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) से, CC0।
+- ब्रांडों और मॉडलों के चीनी नाम [विकिडेटा](https://www.wikidata.org) से, CC0; पारंपरिक और सरलीकृत अक्षर [Unihan डेटाबेस](https://www.unicode.org/reports/tr38/) से, Unicode License V3।
 - SIL Open Font License 1.1 के तहत फ़ॉन्ट: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))।
 <!-- /legal -->

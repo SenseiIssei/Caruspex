@@ -12,9 +12,7 @@ import { useBackendEvent } from "../lib/hooks";
 import { unreadText } from "../lib/unitFaults";
 import { noteCable } from "../state/problem";
 import { useSettings } from "../state/session";
-import { kklOnlyReads } from "../lib/platform";
-import { onlyReadsNote } from "../state/kLine";
-import { PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
+import { PortChoice, noWay, readsOnly, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ScanPage");
 const te = translator("caruspex::EcuPage");
@@ -151,7 +149,7 @@ export default function ScanPage() {
     );
   });
 
-  const onlyReads = kklOnlyReads && ports.port !== TP20_DEVICE;
+  const onlyReads = readsOnly(ports.port);
 
   const noPort = () => showMessage(tr("Kein Anschluss"), noWay());
 
@@ -276,7 +274,7 @@ export default function ScanPage() {
         </Button>
       </div>
 
-      {onlyReads ? <div className="hint wrap">{onlyReadsNote()}</div> : null}
+      {onlyReads ? <div className="hint wrap">{onlyReads}</div> : null}
 
       {progress ? <Progress value={progress.total > 0 ? (100 * Math.max(0, progress.value)) / progress.total : 0} /> : null}
       {results.length > 0 || running ? <div className="subtle wrap">{status}</div> : null}

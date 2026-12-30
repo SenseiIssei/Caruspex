@@ -170,7 +170,7 @@ candleLight, GVRET et le CAN par Wi-Fi n'ont été essayés jusqu'ici qu'avec de
 - Avec un ELM327 ordinaire, Caruspex interroge chaque calculateur l'un après l'autre : moteur, boîte de vitesses, ABS, airbag, combiné d'instruments, climatisation et plus, sur la plupart des voitures à partir de 2008 environ.
 - Mémoire de défauts par calculateur avec le type de panne (court-circuit, circuit ouvert, non plausible ...), référence de la pièce, version logicielle et matérielle.
 - Listes d'adresses pour VAG, BMW et Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault et PSA ; pour tout le reste, un balayage des adresses usuelles.
-- BMW et Mini à partir de la série F avec l'adressage étendu propre à BMW sur 6F1, plus un balayage des 128 adresses de diagnostic ; codes défaut au format BMW tels qu'ISTA les affiche (p. ex. 480A10).
+- BMW et Mini à partir de la série F avec l'adressage étendu propre à BMW sur 6F1, plus un balayage des 160 adresses de diagnostic ; codes défaut au format BMW tels qu'ISTA les affiche (p. ex. 480A10).
 - Effacement par calculateur, avec un avertissement.
 
 ![Tous les calculateurs](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Le code est sous licence MIT, voir [LICENSE](LICENSE). Les bibliothèques conten
 - Codes moteur issus d'articles de Wikipédia, CC BY-SA 4.0 ([data/engines](data/engines), avec l'article et la révision sur chaque ligne).
 - Codes constructeur du VIN vérifiés auprès de [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domaine public) et de [Wikidata](https://www.wikidata.org) (CC0) ; les codes que seule la [liste WMI de Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) contient sont sous CC BY-SA 4.0 et rangés à part dans [data/wmi](data/wmi). Les modèles d'après le VIN viennent de comptages dans les registres ouverts de véhicules de Nouvelle-Zélande (NZTA Waka Kotahi), de Finlande (Traficom), d'Ukraine (ministère de l'Intérieur) et d'Espagne (DGT), CC BY ; les numéros de châssis des voitures pour le Japon viennent aussi des listes du ministère japonais des Transports [MLIT](https://www.mlit.go.jp/jidosha/), modifiées, Public Data License 1.0.
 - Dimensions des véhicules issues de [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Noms chinois des marques et des modèles issus de [Wikidata](https://www.wikidata.org), CC0 ; caractères traditionnels et simplifiés issus de la [base de données Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Polices sous SIL Open Font License 1.1 : JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

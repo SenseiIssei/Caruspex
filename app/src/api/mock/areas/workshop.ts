@@ -467,10 +467,28 @@ function genericEcuSweep(): EcuDefinition[] {
   return out;
 }
 
+// Renault and Dacia answer at request + 0x20, as in renault_address_sweep().
+function renaultAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("RENAULT");
+  const out = [...known];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id || d.response === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x700, 0x75f, 0x20);
+  add(0x780, 0x79f, 0x20);
+  add(0x7c0, 0x7de, 8);
+  add(0x7f0, 0x7f7, 8);
+  return out;
+}
+
 function bmwAddressSweep(): EcuDefinition[] {
   const known = ecuDefinitions("BMW");
   const out = [...known];
-  for (let address = 0x00; address <= 0x7f; address++) {
+  for (let address = 0x00; address <= 0x9f; address++) {
     if (known.some((d) => d.extendedAddress === address)) continue;
     out.push({
       request: 0x6f1,
@@ -650,8 +668,15 @@ async function scanUds(family: string): Promise<void> {
   if (link.liveTimer) void sessionHandlers.stop_live?.({});
   link.cancel = false;
   emit("busy", { active: true });
-  let list = family === "" ? genericEcuSweep() : family === "BMW*" ? bmwAddressSweep() : ecuDefinitions(family);
-  const generic = family === "" || list.length === 0;
+  let list =
+    family === ""
+      ? genericEcuSweep()
+      : family === "BMW*"
+        ? bmwAddressSweep()
+        : family === "RENAULT*"
+          ? renaultAddressSweep()
+          : ecuDefinitions(family);
+  const generic = family === "" || family === "RENAULT*" || list.length === 0;
   if (list.length === 0) list = genericEcuSweep();
   const alarms = (d: EcuDefinition) => ALARM_UNITS.some(([f, request]) => f === family && request === d.request);
   leftOut = list.filter(alarms);
@@ -1522,7 +1547,8 @@ export const workshopHandlers: PartialHandlers = {
       return { key, label: label ? L(label[0], label[1]) : key, count: ecuDefinitions(key).length };
     }),
   scan_uds: ({ family }) => {
-    void scanUds(family);
+    // The page knows the brand of the demo car before anybody can press.
+    void scanUds(family === "auto" ? "" : family);
   },
   ask_left_out_unit: ({ request }) => {
     void askLeftOutUnit(request);

@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "A perguntar à central pelo adaptador ligado. Os valores ao vivo ficam em pausa entretanto ...",
+ "c-vag-adapter-2": "O adaptador ligado não chega a estas centrais. Funciona com um OBDLink ou um cabo KKL.",
+ "c-vag-adapter-3": "O carro ligado não é um VW, Audi, Seat ou Skoda com centrais destas marcas.",
+ "c-vag-adapter-4": "Pelo adaptador ligado, o Caruspex aqui só lê. Apagar, o teste de atuadores e os ajustes básicos funcionam com um cabo KKL num PC ou Mac."
+}

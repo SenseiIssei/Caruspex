@@ -178,7 +178,7 @@ candleLight、GVRET、Wi-Fi 経由の CAN と ENET は、これまで模擬の�
 - 普通の ELM327 でも、エンジン、トランスミッション、ABS、エアバッグ、メーターパネル、エアコンなど、すべてのコントロールユニットに 1 つずつ問い合わせます。2008 年頃以降のほとんどの車で使えます。
 - ユニットごとの故障メモリーに、故障の種類 (短絡、断線、信号の異常など)、部品番号、ソフトウェアとハードウェアのバージョンが付きます。
 - VAG、BMW と Mini、フォード、マツダ、GM、トヨタ、日産、ヒュンダイ/起亜、ルノー、PSA のアドレス一覧。それ以外は、よく使われるアドレスを順に探索します。
-- F シリーズ以降の BMW と Mini では、6F1 による BMW 独自の拡張アドレス指定と、128 個すべての診断アドレスの探索に対応。故障コードは ISTA が表示する BMW 形式 (例: 480A10) です。
+- F シリーズ以降の BMW と Mini では、6F1 による BMW 独自の拡張アドレス指定と、160 個すべての診断アドレスの探索に対応。故障コードは ISTA が表示する BMW 形式 (例: 480A10) です。
 - ユニットごとの消去。先に警告を表示します。
 
 ![全コントロールユニット](docs/screenshot-ecus.png)
@@ -634,5 +634,6 @@ Caruspex は無料の個人プロジェクトであり、[MIT ライセンス](L
 - エンジンコードは Wikipedia の記事から、CC BY-SA 4.0 ([data/engines](data/engines)、各行に記事と版を記載)。
 - VIN のメーカーコードは [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (パブリックドメイン) と [Wikidata](https://www.wikidata.org) (CC0) で確認し、モデルコードと共用コードは、[NHTSA の苦情データ](https://www.nhtsa.gov/nhtsa-datasets-and-apis) (パブリックドメイン) とオランダの車両登録データ RDW (CC0) の集計で確認しています。[Wikibooks の WMI 一覧](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) にしかないコードは CC BY-SA 4.0 で、[data/wmi](data/wmi) に分けて置いています。VIN から分かる車種は、ニュージーランド (NZTA Waka Kotahi)、フィンランド (Traficom)、ウクライナ (内務省)、スペイン (DGT) の公開車両登録データの集計によるもので、CC BY です。日本向けの車の車台番号は国土交通省 [MLIT](https://www.mlit.go.jp/jidosha/) の一覧も編集して使っています (公共データ利用規約 第1.0版、Public Data License 1.0)。
 - 車両の寸法は [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) から、CC0。
+- ブランドと車種の中国語名は [Wikidata](https://www.wikidata.org) から、CC0。繁体字と簡体字の対応は [Unihan データベース](https://www.unicode.org/reports/tr38/) から、Unicode License V3。
 - SIL Open Font License 1.1 のフォント: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt))、Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt))、Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))。
 <!-- /legal -->

@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "BMW की K-line के लिए K-line पर स्विच की हुई K+DCAN केबल, KKL केबल या COM पोर्ट पर OBDLink चाहिए।",
+ "c-bmw-kline-obdlink-2": "पुरानी BMW की K-line सिर्फ़ OBDLink से या K+DCAN अथवा KKL केबल से चलती है।",
+ "c-bmw-kline-obdlink-3": "OBDLink अभी भी कार से जुड़ा है। कृपया पहले कनेक्शन काटें।",
+ "c-bmw-kline-obdlink-4": "फ़ॉल्ट सूची पुरानी सर्विस 18 (KWP2000) से आई। अभी किसी कार पर जाँचा नहीं गया है।"
+}

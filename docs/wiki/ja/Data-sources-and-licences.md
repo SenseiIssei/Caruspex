@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: 27028a15 -->
 # データの出典とライセンス
 
 ## プログラム
@@ -17,6 +17,7 @@
 | エンジンコード | Wikipedia | CC BY-SA 4.0 |
 | VIN のメーカーコード | NHTSA、Wikidata、Wikibooks | パブリックドメイン、CC0、CC BY-SA 4.0 |
 | 寸法 | メーカーの諸元表、Wikidata、オランダの車両登録機関 [RDW](https://opendata.rdw.nl) | 事実、CC0 |
+| 車の中国語名 | Wikidata、Unicode (Unihan) | CC0、Unicode-3.0 |
 | リコール | RDW と NHTSA | CC0、パブリックドメイン |
 | フォント | JetBrains Mono、Inter、Plus Jakarta Sans | SIL Open Font License 1.1 |
 

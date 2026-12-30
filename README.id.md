@@ -170,7 +170,7 @@ candleLight, GVRET, dan CAN lewat Wi-Fi sejauh ini baru dicoba dengan perangkat 
 - Dengan ELM327 biasa pun, Caruspex menanyai setiap unit kontrol satu per satu: mesin, transmisi, ABS, airbag, panel instrumen, AC, dan lainnya, pada sebagian besar mobil sejak sekitar 2008.
 - Memori kesalahan per unit beserta jenis kegagalan (korsleting, sirkuit terbuka, tidak masuk akal ...), nomor komponen, versi perangkat lunak dan perangkat keras.
 - Daftar alamat untuk VAG, BMW dan Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault, dan PSA; untuk yang lain, penyisiran alamat yang lazim.
-- BMW dan Mini dari seri F ke atas dengan pengalamatan diperluas milik BMW lewat 6F1, ditambah penyisiran semua 128 alamat diagnostik; kode kesalahan dalam format BMW seperti yang ditampilkan ISTA (misalnya 480A10).
+- BMW dan Mini dari seri F ke atas dengan pengalamatan diperluas milik BMW lewat 6F1, ditambah penyisiran semua 160 alamat diagnostik; kode kesalahan dalam format BMW seperti yang ditampilkan ISTA (misalnya 480A10).
 - Penghapusan per unit, dengan peringatan.
 
 ![Semua unit kontrol](docs/screenshot-ecus.png)
@@ -624,5 +624,6 @@ Kode berlisensi MIT, lihat [LICENSE](LICENSE). Pustaka di dalam program dan lise
 - Kode mesin dari artikel Wikipedia, CC BY-SA 4.0 ([data/engines](data/engines), dengan artikel dan revisi di setiap baris).
 - Kode pabrikan VIN diperiksa dengan [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domain publik) dan [Wikidata](https://www.wikidata.org) (CC0); kode yang hanya ada di [daftar WMI di Wikibuku](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) berlisensi CC BY-SA 4.0 dan disimpan terpisah di [data/wmi](data/wmi). Model yang dikenali dari VIN berasal dari hitungan di register kendaraan terbuka Selandia Baru (NZTA Waka Kotahi), Finlandia (Traficom), Ukraina (Kementerian Dalam Negeri), dan Spanyol (DGT), CC BY; nomor rangka mobil untuk Jepang juga dari daftar kementerian transportasi Jepang [MLIT](https://www.mlit.go.jp/jidosha/), disunting, Public Data License 1.0.
 - Dimensi kendaraan dari [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Nama merek dan model dalam bahasa Tionghoa dari [Wikidata](https://www.wikidata.org), CC0; aksara tradisional dan sederhana dari [basis data Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Fon berlisensi SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->
