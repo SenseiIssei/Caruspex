@@ -56,6 +56,7 @@ const ERR_INVALID_FLAGS: i32 = 0x06;
 const ERR_FAILED: i32 = 0x07;
 const ERR_TIMEOUT: i32 = 0x09;
 const ERR_BUFFER_EMPTY: i32 = 0x10;
+const ERR_BUFFER_OVERFLOW: i32 = 0x12;
 const ERR_INVALID_IOCTL_ID: i32 = 0x1A;
 
 struct State {
@@ -69,6 +70,8 @@ struct State {
     /// Connected with FD_CAN.
     fd: bool,
     filtered: bool,
+    /// What the next reads say before they hand out a message.
+    hiccups: VecDeque<i32>,
     // K-line
     k_protocol: u32,
     k_filtered: bool,
@@ -91,6 +94,7 @@ static STATE: Mutex<State> = Mutex::new(State {
     only_flags: None,
     fd: false,
     filtered: false,
+    hiccups: VecDeque::new(),
     k_protocol: 0,
     k_filtered: false,
     k_inbox: VecDeque::new(),
@@ -170,6 +174,12 @@ fn handle(state: &mut State, m: &PassThruMsg) {
     }
     if id != 0x7DF && id != 0x7E0 {
         return;
+    }
+    if d[0] == 2 && d[1] == 0x01 && d[2] == 0x0D {
+        // A busy bus: messages were lost before this answer, and the buffer
+        // was empty for a moment.
+        state.hiccups = VecDeque::from([ERR_BUFFER_OVERFLOW, ERR_BUFFER_EMPTY]);
+        push(state, 0x7E8, vec![0x03, 0x41, 0x0D, 0x32]);
     }
     if d[0] == 2 && d[1] == 0x01 && d[2] == 0x00 {
         push(state, 0x7E8, vec![0x06, 0x41, 0x00, 0xBE, 0x3F, 0xA8, 0x13]);
@@ -364,6 +374,10 @@ pub unsafe extern "system" fn PassThruReadMsgs(
             None
         }
     } else if s.filtered {
+        if let Some(code) = s.hiccups.pop_front() {
+            unsafe { *count = 0 };
+            return code;
+        }
         s.inbox.pop_front()
     } else {
         None
