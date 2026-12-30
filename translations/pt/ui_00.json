@@ -159,7 +159,7 @@
 "u157": "Pausar ao vivo",
 "u158": "Oficina",
 "u159": "Todas as centrais",
-"u160": "Consulta cada central, uma a uma, por CAN: motor, câmbio, ABS, airbag, painel de instrumentos, climatização e mais. Com um ELM327 comum, na maioria dos carros de cerca de 2008 em diante. VW e Audi mais antigos passam pelo cabo KKL.",
+"u160": "Consulta cada central, uma a uma, por CAN: motor, câmbio, ABS, airbag, painel de instrumentos, climatização e mais. Com um ELM327 comum, na maioria dos carros de cerca de 2008 em diante. VW e Audi mais antigos passam por um OBDLink ou pelo cabo KKL.",
 "u161": "Procurar todos os endereços usuais (mais lento)",
 "u162": "Lista de endereços %1",
 "u163": "Encontrar centrais",

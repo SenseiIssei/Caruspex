@@ -1512,8 +1512,17 @@ fn used_car_check_after_clearing_is_red() {
     assert!(ids.iter().any(|i| i == "cleared_but_permanent"), "{ids:?}");
     assert_eq!(row["permanentFaults"], 2);
     assert_eq!(row["light"], 2);
-    // No VIN from the papers: listed as not checked.
+    // No VIN from the papers, and the other units were not searched.
+    assert_eq!(row["notChecked"].as_array().unwrap().len(), 2);
+
+    // After a search their faults are in it.
+    worker.handle(Job::ScanUds(String::new()));
+    sink.take();
+    worker.handle(Job::UsedCarCheck(String::new()));
+    let events = sink.take();
+    let row = &Collect::named(&events, "used_car_result")[0]["row"];
     assert_eq!(row["notChecked"].as_array().unwrap().len(), 1);
+    assert!(items(row).iter().any(|i| i.starts_with("units_")));
 }
 
 /// The electric cars whose battery values are only in OBDb get them too.

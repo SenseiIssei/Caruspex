@@ -316,6 +316,7 @@ KKL ケーブルは K-Line の信号をそのまま通すので、Caruspex 自�
 | 車両 | インターフェース | 動作したもの | 未解決 | バージョンとレポート |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | OBD でのライブデータ、レディネス、故障 (車は VIN を返さない) | 0.34.1 で変更済み、実車ではまだ未確認 | 0.34.0、[#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • OBD での VIN、レディネス、故障<br>• 故障を読み取り: エンジン、ABS、エアバッグ、エアコン、メーターパネル、イモビライザー、コンフォートシステム | 報告者が自分でビルドした版で確認、公開版ではまだ未確認 | 0.40.0、[#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD での VIN、レディネス、故障 | 個別のコントロールユニット | 0.29.0、[#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL ケーブル、VAG 409.1, FTDI FT232R | • 故障を読み取り: エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり: イモビライザー<br>• 測定ブロック | • 見つからず: エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0、[#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL ケーブル、FTDI FT232R | • 故障を読み取り: エンジン、ABS、エアバッグ、メーターパネル<br>• 応答あり: イモビライザー<br>• 測定ブロック | • ときどきしか応答しない: ABS<br>• 見つからず: エアコン<br>• 0.30.0 で変更済み、実車ではまだ未確認 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d))、[#72](https://github.com/SenseiIssei/Caruspex/issues/72)、[#110](https://github.com/SenseiIssei/Caruspex/issues/110)、[#133](https://github.com/SenseiIssei/Caruspex/issues/133)、ログあり |

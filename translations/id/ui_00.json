@@ -159,7 +159,7 @@
 "u157": "Jeda langsung",
 "u158": "Bengkel",
 "u159": "Semua unit kontrol",
-"u160": "Menanyai setiap unit kontrol satu per satu lewat CAN: mesin, gearbox, ABS, airbag, panel instrumen, iklim, dan lainnya. Dengan ELM327 biasa, pada kebanyakan mobil sejak sekitar 2008. VW dan Audi yang lebih tua lewat kabel KKL.",
+"u160": "Menanyai setiap unit kontrol satu per satu lewat CAN: mesin, gearbox, ABS, airbag, panel instrumen, iklim, dan lainnya. Dengan ELM327 biasa, pada kebanyakan mobil sejak sekitar 2008. VW dan Audi yang lebih tua lewat OBDLink atau kabel KKL.",
 "u161": "Cari semua alamat umum (lebih lambat)",
 "u162": "Daftar alamat %1",
 "u163": "Cari unit kontrol",

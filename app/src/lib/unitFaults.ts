@@ -11,6 +11,12 @@ const OTHER = 17;
 // pending count as faults.
 export const isActive = (d: UdsDtcRow): boolean => d.testFailed || d.confirmed || d.pending;
 
+// Units of an older VW, Audi, Seat or Skoda, found over TP 2.0 or on the
+// K-line. They belong to the search over the usual bus.
+export const isOlderVag = (unit: UdsEcuRow): boolean => unit.bus === "tp20" || unit.bus === "kline";
+
+export const scanBus = (unit: UdsEcuRow): string => (isOlderVag(unit) ? "hs" : (unit.bus ?? "hs"));
+
 export const hasFaults = (unit: UdsEcuRow): boolean => unit.dtcs.some(isActive);
 
 // What the list says about a unit. One that kept its fault memory to itself is
@@ -40,7 +46,7 @@ export const unreadUnits = (units: UdsEcuRow[]): string[] => units.filter((u) =>
 // A unit found by its address alone has no name in the lists; what it calls
 // itself says more than "Steuergerät 0x737".
 export function unitName(unit: UdsEcuRow): string {
-  return unit.kind === OTHER && unit.systemName ? unit.systemName : unit.name;
+  return unit.kind === OTHER && unit.systemName && !isOlderVag(unit) ? unit.systemName : unit.name;
 }
 
 // The active codes of the units that the OBD fault memory does not have.

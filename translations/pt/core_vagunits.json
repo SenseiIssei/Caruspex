@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "A linha K dos VW, Audi, Seat e Skoda mais antigos precisa de um OBDLink ou de um cabo KKL.",
+ "c-vagunits-2": "Outras centrais",
+ "c-vagunits-3": "O ABS, o airbag e as outras centrais têm a sua própria memória de avarias. Procure primeiro em todas as centrais e depois verifique aqui de novo.",
+ "c-vagunits-4": "Também sem avarias nas outras centrais",
+ "c-vagunits-5": "A procura em todas as centrais não encontrou nenhuma avaria guardada.",
+ "c-vagunits-6": "Avarias em centrais individuais: %1",
+ "c-vagunits-7": "%1. A luz do motor muitas vezes não mostra estas avarias. Algumas são antigas, por exemplo de uma bateria fraca. Depois de apagar e de uma volta de teste vê-se quais voltam.",
+ "c-vagunits-8": "Desde quando há avarias nas centrais, e já foram analisadas?"
+}
