@@ -647,3 +647,57 @@ proptest! {
         })?;
     }
 }
+
+/// On these protocols the adapter sends the typed bytes as they are, whatever
+/// it was told about frames: `021101` would be a frame of two bytes with
+/// service 11, a reset of the unit.
+#[test]
+fn a_protocol_that_sends_bytes_as_they_are_is_never_chosen() {
+    for no in [
+        "ATSPB", "ATSPC", "ATTPB", "atsp b", "ATSPAB", "ATSPA", "ATPBC001", "ATPB4201", "STP21",
+        "STP 31", "STP32", "STP42", "STP 51", "STP61",
+    ] {
+        for frames in [Frames::Formatted, Frames::Raw, Frames::Unclear] {
+            assert_eq!(may_leave(no, frames), Err(Refusal::AdapterCommand), "{no}");
+        }
+    }
+    for yes in [
+        "ATSP0",
+        "ATSP6",
+        "ATSPA6",
+        "ATTP7",
+        "STP 33",
+        "STP 36",
+        "STP53",
+        "STP 64",
+        "STPR",
+        "STPRS",
+        "STPO",
+        "STPC",
+        "STPBR 500000",
+    ] {
+        assert_eq!(may_leave(yes, Frames::Formatted), Ok(()), "{yes}");
+    }
+}
+
+/// A remembered way to the car comes from a file and may name anything.
+#[test]
+fn a_protocol_from_a_file_is_not_passed_on() {
+    let sent = Arc::new(Mutex::new(Vec::new()));
+    let mut elm = Elm327::new();
+    elm.connect(
+        Box::new(Listener {
+            sent: sent.clone(),
+            ..Listener::default()
+        }),
+        "BA6",
+    )
+    .expect("connects");
+    assert_eq!(elm.protocol_id(), '6');
+    let sent = sent.lock().unwrap();
+    assert!(sent.contains(&"ATSP6".to_string()), "{sent:?}");
+    assert!(
+        !sent.iter().any(|c| c == "ATSPB" || c == "ATSPA"),
+        "{sent:?}"
+    );
+}

@@ -26,6 +26,11 @@
 //! - the end of listening ([`Elm327::monitor_lines`], J1939) and of a frame
 //!   (`elm_can` in caruspex-net), when the adapter was done just before.
 //!
+//! A protocol on which the adapter sends the typed bytes as they are (the user
+//! protocols B and C, some presets of an STN chip) is refused by
+//! [`Elm327::send`]: what looks like a request that reads could be a whole
+//! frame with another service there.
+//!
 //! What may never get into the list: mileage, immobiliser and keys, airbag
 //! and crash data, coding of brakes and steering, switching off emission
 //! control, flashing, and any way around a protected gateway or an access

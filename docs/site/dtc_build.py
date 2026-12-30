@@ -71,6 +71,7 @@ STRINGS = os.path.join(HERE, "dtc", "strings.json")
 CSS = os.path.join(HERE, "dtc", "dtc.css")
 WEB = os.path.join(HERE, "web")
 WASM = os.path.join(ROOT, "target", "wasm32-unknown-unknown", "wasm", "caruspex_web.wasm")
+PAYPAL = "https://paypal.me/DevMercySF"
 KOFI = "https://ko-fi.com/senseiissei"
 SPONSORS = "https://github.com/sponsors/SenseiIssei"
 
@@ -79,7 +80,7 @@ KEYS = [
     "index_title", "index_intro", "search_label", "search_placeholder", "search_button",
     "not_found", "group_P", "group_C", "group_B", "group_U", "block", "count", "check_yourself",
     "cost", "generic_note", "read_title", "read_app", "read_web", "download_db", "all_codes",
-    "kofi", "kofi_link", "docs", "meaning",
+    "kofi", "paypal_link", "kofi_link", "docs", "meaning",
     "web_title", "web_intro", "web_unsupported", "web_4runner", "connect_usb", "connect_ble", "connecting",
     "connected", "read", "reading", "clear_confirm", "cleared", "clear_failed", "no_adapter",
     "no_car", "mil_on", "mil_off", "faults_found", "ecu_other", "log", "privacy", "prototype",
@@ -198,6 +199,7 @@ def bottom(lang: Lang, depth: str) -> str:
     s = lang.s
     return (
         f'<aside class="kofi"><p>{esc(s["kofi"])} '
+        f'<a href="{PAYPAL}" rel="noopener">{esc(s["paypal_link"])}</a> \u00b7 '
         f'<a href="{SPONSORS}" rel="noopener">{esc(lang.site["sponsors"])}</a> \u00b7 '
         f'<a href="{KOFI}" rel="noopener">{esc(s["kofi_link"])}</a></p></aside>'
         f'</main><footer>{esc(lang.site["footer"])} '

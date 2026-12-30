@@ -6,6 +6,7 @@ import { Term } from "../components/Term";
 import { Button, Card, Page, PageHeader } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
+import { endsTyping, halfWidth } from "../lib/typing";
 import { shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import "./ToolsPage.css";
@@ -106,7 +107,7 @@ export default function ToolsPage() {
   }, [replies]);
 
   const sendRaw = () => {
-    const text = command.trim();
+    const text = halfWidth(command).trim();
     if (!text) return;
     setReplies((r) => [...r, `> ${text}`]);
     void call("send_raw", { command: text });
@@ -231,7 +232,7 @@ export default function ToolsPage() {
             placeholder="ATI"
             onChange={(e) => setCommand(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter") sendRaw();
+              if (endsTyping(e)) sendRaw();
             }}
           />
           <Button disabled={!connected} onClick={sendRaw}>

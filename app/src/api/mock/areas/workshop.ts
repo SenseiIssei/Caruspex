@@ -1088,7 +1088,7 @@ async function openKkl(device: string, address: number): Promise<void> {
       : t(W, "Verbunden mit %1 über %2. Vor dem Start die Punkte oben prüfen.", kklEcuName(address), name),
     isError: false,
   });
-  log(t(W, "KWP1281 verbunden: %1", identification.join(" / ")));
+  log(`${name}: ${identification.join(" / ")}`);
 }
 
 // Throttle positions while the control unit learns its end stops: closed,

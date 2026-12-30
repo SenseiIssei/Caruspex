@@ -1163,7 +1163,8 @@ pub fn vin_check_digit(vin: &str) -> char {
 /// Maker codes that stand for motorcycles only.
 const MOTORCYCLE_MAKERS: &[&str] = &[
     "1HD", "5HD", "1HF", "JH2", "MLH", "RLH", "VTT", "JS1", "JYA", "LPR", "MH3", "RKR", "JKA",
-    "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3", "WB4",
+    "JKB", "ML5", "MH4", "VBK", "MD2", "ZDM", "ML0", "SMT", "WB1", "WB3", "WB4", "ZKH", "ME3",
+    "X8J", "ZD4", "ZGU", "KM4",
 ];
 
 /// Maker codes of heavy trucks, buses and chassis.
@@ -1334,6 +1335,8 @@ const YEAR_RULES: &[(&str, Year)] = &[
     ("3N6?D2", In(1993, 2022)),
     ("3N6?D3", In(2014, 2099)),
     ("3G1S", In(1994, 2099)),
+    // Bogdan in Ukraine: 42,000 cars in the register, none before 2000.
+    ("Y6L", In(2000, 2099)),
     // Indian motorcycles since the brand belongs to Polaris.
     ("56K", In(2013, 2099)),
     // Honda. The HR-V from Mexico for Europe has a 0 as check digit. Until
@@ -1744,6 +1747,8 @@ pub fn decode_vin(input: &str, current_year: i32) -> VinInfo {
         // cars and light trucks only (49 CFR 565.15). Motorcycles and heavy
         // vehicles keep a digit or a letter there in both cycles.
         && !is_motorcycle_maker(&info.wmi)
+        // Piaggio builds small vans under the code of its scooters.
+        && info.wmi != "ZAP"
         && !HEAVY_MAKERS.contains(&info.wmi.as_str())
         && !matches!(year_rule, Some(In(..) | Guess(..)))
         // A digit there with a maker code that is not known: mostly trailers

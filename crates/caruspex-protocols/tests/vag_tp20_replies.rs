@@ -57,6 +57,13 @@ fn a_late_answer_of_another_group_is_not_taken() {
 }
 
 #[test]
+fn a_unit_may_ask_for_more_time_again_and_again() {
+    let mut replies: Vec<&[u8]> = vec![&[0x7F, 0x14, 0x78]; 12];
+    replies.push(&[0x54, 0xFF, 0x00]);
+    assert!(tp20(&replies).request(&[0x14, 0xFF, 0x00]).is_ok());
+}
+
+#[test]
 fn a_late_refusal_of_another_service_is_not_taken() {
     // The refusal of an earlier identification request (1A) is not the
     // answer to the group read.

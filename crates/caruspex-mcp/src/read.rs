@@ -129,6 +129,12 @@ pub(crate) fn read(tool: &str, on: &mut Reading, call: &mut Call) -> Result<Valu
     if (on.stopped)() {
         return Err("Stopped.".into());
     }
+    // The same goes for a cable that came out on the way. These two answer
+    // from memory.
+    let from_the_car = !matches!(tool, "identify_car" | "get_control_unit");
+    if from_the_car && answer.is_ok() && on.elm.link_lost() {
+        return Err("The reading broke off in the middle, so its result is not used.".into());
+    }
     answer
 }
 
@@ -309,8 +315,12 @@ fn read_live(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
     let (offered, missing): (Vec<i32>, Vec<i32>) = asked
         .into_iter()
         .partition(|pid| supported.is_empty() || supported.contains(pid));
-    let values = obd.read_live_batch(&offered, false);
-    if values.is_empty() {
+    let values = if offered.is_empty() {
+        Vec::new()
+    } else {
+        obd.read_live_batch(&offered, false)
+    };
+    if values.is_empty() && !offered.is_empty() {
         return Err("The car sent no values. Is the ignition on?".into());
     }
     Ok(json!({

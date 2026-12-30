@@ -11,7 +11,7 @@
 Neither source asks to be named; the app names both next to the list, with the day of the download.
 
 The Dutch data does not say which years of a model a recall means. The years come from a random sample of
-up to 120 of the cars concerned per recall: only how many cars there are per make, trade name and year of first
+up to 120 of the cars concerned per recall and download: only how many cars there are per make, trade name and year of first
 registration is kept. No number plate, VIN or other data of a single car is in this folder or in the programs.
 
 The texts are the authorities' own, in their language, shortened at the end of a sentence. A recall listed for a

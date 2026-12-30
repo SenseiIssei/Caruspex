@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { FuelType, GarageCar } from "../../api";
 import { Select } from "../../components/ui";
 import { t, translator } from "../../i18n";
+import { endsTyping } from "../../lib/typing";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
 import { carKey, setEngine, setManualVin, setNote, setTankLitres } from "../../state/garage";
 import { engineOfCar } from "../../state/tripSetup";
@@ -161,7 +162,7 @@ function Engine({ car }: { car: GarageCar }) {
             onChange={(e) => setText(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
+              if (endsTyping(e)) e.currentTarget.blur();
             }}
           />
           <span className="subtle">l</span>
@@ -232,7 +233,7 @@ function TankSize({ car }: { car: GarageCar }) {
             onChange={(e) => setText(e.target.value)}
             onBlur={commit}
             onKeyDown={(e) => {
-              if (e.key === "Enter") e.currentTarget.blur();
+              if (endsTyping(e)) e.currentTarget.blur();
             }}
           />
           <span className="subtle">{shownUnit("l")}</span>
