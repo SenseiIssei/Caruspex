@@ -33,8 +33,11 @@ pub(crate) struct FakeEcu2000 {
     /// 110).
     pub more_messages: Vec<(u8, Vec<u8>)>,
     /// Services the unit first answers with 7F xx 78 (response pending)
-    /// before the real answer.
+    /// before the real answer, once per entry.
     pub pending_first: Vec<u8>,
+    /// Sent once before the answer to the next request: what a request that
+    /// timed out before gets after all.
+    pub late_message: Option<Vec<u8>>,
     /// The requests that arrived whole, service byte first.
     pub requests: Vec<Vec<u8>>,
 
@@ -65,6 +68,7 @@ impl Default for FakeEcu2000 {
             key_bytes: (0xEF, 0x8F),
             more_messages: Vec::new(),
             pending_first: Vec::new(),
+            late_message: None,
             requests: Vec::new(),
             to_tester: VecDeque::new(),
             incoming: Vec::new(),
@@ -110,7 +114,10 @@ impl FakeEcu2000 {
             return;
         };
         let second = payload.get(1).map(|&b| i32::from(b)).unwrap_or(-1);
-        if self.pending_first.contains(&sid) {
+        if let Some(late) = self.late_message.take() {
+            self.reply(&late);
+        }
+        for _ in 0..self.pending_first.iter().filter(|&&s| s == sid).count() {
             self.reply(&[service::NEGATIVE, sid, 0x78]);
         }
         match sid {

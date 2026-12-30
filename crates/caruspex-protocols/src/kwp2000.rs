@@ -20,7 +20,7 @@ use caruspex_data::vag_faults::describe_vag_fault;
 use caruspex_i18n::l;
 use caruspex_link::ByteStream;
 use caruspex_link::guard::{may_reach_a_car, service_refused};
-use caruspex_link::timing::sleep_ms;
+use caruspex_link::timing::{clock_us, sleep_ms};
 
 use crate::kwp1281::{
     Ecu, KLineLog, Kwp1281Fault, MeasuringValue, decode_measurement, ecu_name, read_key_bytes,
@@ -107,6 +107,13 @@ const QUIET_MS: u64 = 80;
 /// How long the answer may take after 7F xx 78 (response pending): P2*max
 /// of ISO 14230-2.
 const PENDING_MS: u64 = 5000;
+/// P3min of ISO 14230-2: a unit need not hear a request that starts sooner
+/// after its last answer. Nothing else on the way keeps this pause, a J2534
+/// device is told not to (KWP1281 on the same line has no time for it).
+const REQUEST_PAUSE_US: u64 = 55_000;
+/// Messages to read at most while waiting for the answer to a request. A
+/// unit may say 7F xx 78 again and again while it clears its memory.
+pub(crate) const ANSWER_ROUNDS: usize = 25;
 /// More messages to one request than any unit is expected to send.
 const MORE_MESSAGES: usize = 16;
 /// Bytes to discard at most while waiting for a quiet line: about a second
@@ -567,6 +574,15 @@ pub(crate) fn answers(request: &[u8], reply: &[u8]) -> bool {
         && (sid != service::READ_DATA_BY_LOCAL_ID || reply.get(1) == request.get(1))
 }
 
+/// The code `reply` refuses `request` with. A refusal names its service: one
+/// of another service is left over from a request that timed out.
+pub(crate) fn refusal(request: &[u8], reply: &[u8]) -> Option<u8> {
+    match reply {
+        [service::NEGATIVE, sid, code, ..] if request.first() == Some(sid) => Some(*code),
+        _ => None,
+    }
+}
+
 /// Why a request did not go out.
 struct NotSent {
     text: String,
@@ -592,6 +608,9 @@ pub struct Kwp2000<S: ByteStream> {
     /// Something went wrong on the line, so bytes of an old answer may
     /// still come in. The next request waits for a quiet line first.
     unsettled: bool,
+    /// When the unit was last heard ([`clock_us`]), see
+    /// [`REQUEST_PAUSE_US`].
+    heard_us: u64,
 }
 
 impl<S: ByteStream> Kwp2000<S> {
@@ -605,6 +624,8 @@ impl<S: ByteStream> Kwp2000<S> {
             source: 0xF1,
             started: false,
             unsettled: false,
+            // The wake-up has only just ended.
+            heard_us: clock_us(),
         }
     }
 
@@ -669,6 +690,10 @@ impl<S: ByteStream> Kwp2000<S> {
         }
         if self.unsettled {
             self.settle();
+        }
+        let rest_us = (self.heard_us + REQUEST_PAUSE_US).saturating_sub(clock_us());
+        if rest_us > 0 {
+            sleep_ms(rest_us.div_ceil(1000));
         }
 
         let frame = kwp_frame(self.target, self.source, payload);
@@ -736,6 +761,7 @@ impl<S: ByteStream> Kwp2000<S> {
     fn receive_message(&mut self, first_ms: u64) -> Result<Vec<u8>, String> {
         let message = read_kwp_message(&mut self.stream, first_ms, BYTE_TIMEOUT_MS);
         self.unsettled |= message.is_err();
+        self.heard_us = clock_us();
         let (_, _, payload) = message?;
         self.log_bytes("   <- ", &payload);
         Ok(payload)
@@ -783,17 +809,17 @@ impl<S: ByteStream> Kwp2000<S> {
         // The control unit may ask for a delay with 0x7F ... 0x78. The actual
         // response then follows, after up to 5 s.
         let mut wait = BYTE_TIMEOUT_MS;
-        for _ in 0..6 {
+        for _ in 0..ANSWER_ROUNDS {
             let reply = match first.take() {
                 Some(reply) => reply,
                 None => self.receive_message(wait)?,
             };
-            if reply.len() >= 3 && reply[0] == service::NEGATIVE {
-                if reply[2] == 0x78 {
+            if let Some(code) = refusal(request, &reply) {
+                if code == 0x78 {
                     wait = PENDING_MS;
                     continue; // control unit still working
                 }
-                return Err(negative_response_text(reply[2]));
+                return Err(negative_response_text(code));
             }
             if answers(request, &reply) {
                 return Ok(reply);
@@ -850,6 +876,7 @@ impl<S: ByteStream> Kwp2000<S> {
                 continue;
             };
             let (_, _, first) = read_kwp_rest(&mut self.stream, format, BYTE_TIMEOUT_MS)?;
+            self.heard_us = clock_us();
             self.log_bytes("   <- ", &first);
             self.await_reply(&start, Some(first))?;
             if target != ecu.address() {
