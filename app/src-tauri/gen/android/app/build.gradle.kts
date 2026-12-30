@@ -31,12 +31,7 @@ val tauriProperties = Properties().apply {
 }
 
 android {
-    // Platform 37.1: the SDK repository has no bare platform 37 (checked on
-    // every channel). Same as OpenCarDev-Diag. `tauri android init` writes
-    // compileSdk = 37 and would undo this line.
-    compileSdk {
-        version = release(37) { minorApiLevel = 1 }
-    }
+    compileSdk = 37
     namespace = "dev.senseiissei.caruspex"
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
