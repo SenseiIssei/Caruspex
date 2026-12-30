@@ -373,6 +373,46 @@ describe("reconnecting state", () => {
   });
 });
 
+describe("the search for the fuel level", () => {
+  const none = { carId: "", family: false, outcome: { kind: "noneFound" as const } };
+  const search = (id: string) => garageStore.get().fuelSearch[id];
+  const connect = () => emit("connected", { adapter: "ELM327", transport: "Wi-Fi", protocol: "CAN", again: true });
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 20));
+
+  it("says nothing about the car when the link was lost meanwhile", async () => {
+    const { startFuelSearch } = await import("./fuelSourceState");
+    const id = createManualCar("Van", "");
+    connect();
+    startFuelSearch(id);
+    // Without the adapter no value answers.
+    emit("fuel_source_detected", { ...none, carId: id });
+    await settle();
+    expect(search(id)?.outcome?.kind).toBe("noneFound");
+    emit("closed", { lost: "out of range" });
+    connect();
+    expect(search(id)).toBeUndefined();
+
+    // The adapter was gone before the search had its turn.
+    startFuelSearch(id);
+    emit("closed", { lost: "out of range" });
+    emit("fuel_source_detected", { ...none, carId: id, outcome: { kind: "notConnected" } });
+    await settle();
+    connect();
+    expect(search(id)).toBeUndefined();
+  });
+
+  it("keeps what the car has answered over a lost link", async () => {
+    const { startFuelSearch } = await import("./fuelSourceState");
+    const id = createManualCar("Van", "");
+    connect();
+    startFuelSearch(id);
+    emit("fuel_source_detected", { ...none, carId: id, outcome: { kind: "choose", choices: [] } });
+    await settle();
+    emit("closed", { lost: "out of range" });
+    expect(search(id)?.outcome?.kind).toBe("choose");
+  });
+});
+
 describe("connect-time vehicle_identified handling", () => {
   function reportedVin(carId: string) {
     emit("connected", { adapter: "ELM327", transport: "COM7", protocol: "CAN", route: { kind: "serial", device: "COM7" } });

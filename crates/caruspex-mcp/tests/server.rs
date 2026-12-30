@@ -381,6 +381,66 @@ fn every_reading_tool_works_on_the_demo_car() {
     p.end();
 }
 
+/// A car with four cylinders has no second bank. That is no reason to send
+/// anybody to the ignition key.
+#[test]
+fn values_the_car_does_not_offer_are_named() {
+    let mut p = Program::legacy(Config::default(), json!({}));
+    let c = p.connect("demo");
+    let missing = json!(["Short-term fuel trim bank 2"]);
+    let ask = |pids: Value| json!({"connection": c, "pids": pids});
+    let some = p.good("read_live_values", ask(json!(["0C", "08"])));
+    assert_eq!(some["not_offered_by_the_car"], missing);
+    assert_eq!(some["values"].as_array().unwrap().len(), 1);
+    let none = p.good("read_live_values", ask(json!(["08"])));
+    assert_eq!(none["not_offered_by_the_car"], missing);
+    assert_eq!(none["values"], json!([]));
+    p.end();
+}
+
+/// What was read before the cable came out is not the whole car: no score,
+/// and no list of codes that looks complete.
+#[test]
+fn half_an_answer_is_not_given_out() {
+    let mut p = Program::legacy_with(Config::default(), json!({}), Box::new(Cars));
+    for (adapter, tool, more) in [
+        (
+            "pulled at the component tests",
+            "check_health",
+            ("seconds", json!(3)),
+        ),
+        (
+            "pulled at the freeze frames",
+            "read_fault_codes",
+            ("freeze_frames", json!(true)),
+        ),
+    ] {
+        let c = p.connect(adapter);
+        let mut arguments = json!({"connection": c});
+        arguments[more.0] = more.1;
+        let text = p.bad(tool, arguments);
+        assert!(
+            text.contains("is lost") && text.contains("connect"),
+            "{text}"
+        );
+        let text = p.bad("identify_car", json!({"connection": c}));
+        assert!(text.contains("does not exist"), "{text}");
+    }
+    p.end();
+}
+
+#[test]
+fn a_page_behind_the_last_car_does_not_say_that_nothing_was_found() {
+    let mut p = Program::legacy(Config::default(), json!({}));
+    let ask = |offset: i32| json!({"query": "golf", "offset": offset});
+    assert_eq!(p.good("find_vehicle", ask(0))["note"], Value::Null);
+    let behind = p.good("find_vehicle", ask(9000));
+    assert_eq!(behind["cars"], json!([]));
+    let note = behind["note"].as_str().unwrap();
+    assert!(!note.contains("Nothing found"), "{note}");
+    p.end();
+}
+
 #[test]
 fn a_recording_is_read_like_a_car() {
     let mut p = Program::modern(recordings(), json!({}));
@@ -763,6 +823,8 @@ impl Hardware for Bench {
 enum Says {
     Text(&'static str),
     Nothing,
+    /// Nor the adapter: somebody pulled the cable.
+    Gone,
 }
 
 type Rule = fn(&str, &mut bool) -> Option<Says>;
@@ -789,7 +851,7 @@ impl Transport for Patched {
                 self.says = Some(Says::Nothing);
                 format!("{text}\r\r>").into_bytes()
             }
-            Some(Says::Nothing) => {
+            Some(Says::Nothing | Says::Gone) => {
                 std::thread::sleep(Duration::from_millis(timeout_ms.min(20)));
                 Vec::new()
             }
@@ -797,6 +859,9 @@ impl Transport for Patched {
     }
     fn flush_input(&mut self) {
         self.car.flush_input();
+    }
+    fn lost(&mut self) -> bool {
+        matches!(self.says, Some(Says::Gone))
     }
     fn name(&self) -> String {
         "patched".into()
@@ -845,6 +910,10 @@ impl Hardware for Cars {
                 *gone |= line.trim_end() == "04" || line.starts_with("041");
                 (*gone && !line.starts_with("AT")).then_some(Says::Text("BUS ERROR"))
             },
+            "pulled at the component tests" => {
+                |line, _| line.starts_with("06").then_some(Says::Gone)
+            }
+            "pulled at the freeze frames" => |line, _| line.starts_with("02").then_some(Says::Gone),
             "hangs" => |line, gone| {
                 if line.trim_end() == "04" || line.starts_with("041") {
                     *gone = true;

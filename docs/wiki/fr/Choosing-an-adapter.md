@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Choisir un adaptateur
 
 L'adaptateur est la pièce qui relie la prise de diagnostic de la voiture à votre ordinateur ou à votre téléphone. Celui qui convient dépend de la **voiture** et de l'**appareil** que vous voulez utiliser.
@@ -7,7 +7,7 @@ L'adaptateur est la pièce qui relie la prise de diagnostic de la voiture à vot
 
 | Votre voiture | Ce qui convient |
 |---|---|
-| Presque toutes les voitures : essence à partir de 2001 et diesel à partir de 2004 en Europe, à partir de 1996 aux États-Unis | un adaptateur **ELM327** en USB, Bluetooth ou Wi-Fi, ou un **OBDLink** |
+| Presque toutes les voitures : essence à partir de 2001 et diesel à partir de 2004 en Europe, à partir de 1996 aux États-Unis, [Japon, Chine et Corée](Vehicles-and-coverage.md#japan-china-and-korea) quelques années plus tard | un adaptateur **ELM327** en USB, Bluetooth ou Wi-Fi, ou un **OBDLink** |
 | VW, Audi, Seat et Skoda d'environ 1990 à 2004 | un **câble KKL** (VAG 409.1), de préférence avec une puce FTDI : il atteint tous les calculateurs |
 | BMW et Mini à partir de la série F (environ 2008) | un adaptateur ELM327, ou un **câble ENET** pour tous les calculateurs |
 | BMW série E, pour les calculateurs sur la ligne K | un **câble K+DCAN** en position ligne K, voir [Anciennes VW et BMW](Older-VW-and-BMW-cars.md) |

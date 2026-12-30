@@ -1083,7 +1083,10 @@ mod tests {
                 "{request:X}"
             );
         }
-        assert_eq!(scanned("OPEL", 0x590), (0x58F, "Charger".to_string()));
+        assert_eq!(
+            scanned("OPEL", 0x590),
+            (0x58F, "Charger (Mokka-e)".to_string())
+        );
         assert_eq!(scanned("PSA", 0x74A), (0x64A, "Front camera".to_string()));
         assert!(scanned("PSA", 0x18DA_10F1).1.starts_with("Engine control"));
         assert!(
@@ -1150,6 +1153,26 @@ mod tests {
         assert_eq!(name("JLR", 0x730), "Lenkhilfe (EPS, I-Pace)");
         assert_eq!(name("JLR", 0x7E0), "Motorsteuerung");
         assert_eq!(name("NISSAN", 0x748), "Allradkupplung (Rogue 2026)");
+        // Read on one car each.
+        assert_eq!(name("OPEL", 0x6AD), "Bremsen und ABS (Mokka-e)");
+        assert_eq!(name("PORSCHE", 0x70A), "Einparkhilfe (Panamera 970)");
+        assert_eq!(name("JLR", 0x7E5), "Ladegerät (I-Pace)");
+        assert_eq!(name("VAG", 0x755), "Niveauregulierung (Audi A8 D4)");
+        // A second model has answered with values of the same unit.
+        assert_eq!(name("PSA", 0x6A6), "Antriebsmotor");
+        assert_eq!(name("PSA", 0x6A2), "Fahrzeugsteuerung (VCU)");
+        assert_eq!(name("VOLVO", 0x1DD0_1602), "Klimakompressor");
+        assert_eq!(name("MG", 0x784), "Ladekommunikation (EVCC)");
+    }
+
+    /// OBDb's Fiat set holds the brake values of Toyota. No Fiat has answered.
+    #[test]
+    fn fiat_has_no_units_of_toyota() {
+        let has = |family: &str, request: u32| {
+            ecu_names(family).iter().any(|unit| unit.request == request)
+        };
+        assert!(!has("FIAT", 0x7B0) && !has("FIAT", 0x7D0));
+        assert!(has("TOYOTA", 0x7B0) && has("TOYOTA", 0x7D0));
     }
 
     /// Read on one Rogue and on the Ariya: only those are asked, and every

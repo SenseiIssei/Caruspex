@@ -15,6 +15,7 @@ import type {
   MonitorGuideRow,
   MonitorRow,
   SerialPortInfo,
+  UsualRow,
 } from "../../types";
 import { rate } from "../../../lib/rating";
 import { faultLevel } from "../advice";
@@ -1618,6 +1619,16 @@ async function healthCheck(seconds: number): Promise<void> {
     emit("health_progress", { step: t(W, "Messwerte sammeln, noch %1 s", left), percent: Math.min(95, percent) });
   }
 
+  // warm_idle_values: standing still, warm and below 1500 1/min.
+  const idle = (live.get(0x0c) ?? []).flatMap(({ value }, i) =>
+    value >= 400 && value <= 1500 && (live.get(0x0d)?.[i]?.value ?? 1) < 0.5 && (live.get(0x05)?.[i]?.value ?? 0) >= 80 ? [i] : [],
+  );
+  const usual: UsualRow[] = [];
+  for (const pid of idle.length < 5 ? [] : [0x0c, 0x07, 0x09, 0x10, 0x42]) {
+    const series = live.get(pid);
+    const named = series && liveRow(pid, simulate(car.now()), car, car.now(), appSeconds());
+    if (named) usual.push({ pid, name: named.name, unit: named.unit, value: median(idle.flatMap((i) => series[i]?.value ?? [])) });
+  }
   const row = runAnalysis({
     milOn: status.mil,
     readiness: readinessStates(),
@@ -1628,7 +1639,7 @@ async function healthCheck(seconds: number): Promise<void> {
     live,
   });
   emit("health_progress", { step: t(W, "Fertig"), percent: 100 });
-  emit("health_result", { row });
+  emit("health_result", { row: { ...row, usual } });
   emit("busy", { active: false });
 }
 

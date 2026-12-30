@@ -2,7 +2,7 @@
 
 ## Kde je zásuvka?
 
-Každé auto prodané v Evropě od roku 2001 (benzín) nebo 2004 (diesel) a v USA od roku 1996 má 16pinovou zásuvku OBD na dosah řidiče. Obvyklá místa:
+Každé auto prodané v Evropě od roku 2001 (benzín) nebo 2004 (diesel), v USA od roku 1996 a v Japonsku od roku 2008 (nové modely) má 16pinovou zásuvku OBD na dosah řidiče. Obvyklá místa:
 
 - pod palubní deskou, vlevo nebo vpravo od sloupku řízení,
 - nad pedály,
@@ -11,6 +11,8 @@ Každé auto prodané v Evropě od roku 2001 (benzín) nebo 2004 (diesel) a v US
 - ve středové konzoli, někdy za malou klapkou.
 
 U více než 200 generací aut a 35 motorek zná Caruspex přesné místo. Průvodce připojením ho vyznačí v půdorysu a v detailu strany řidiče; u motorek ukáže boční pohled s diagnostickou zásuvkou a potřebným kabelem adaptéru.
+
+Půdorys vždy ukazuje auto s volantem vlevo. Pokud ho máte vpravo, hledejte na té straně.
 
 > Seznam umístění zásuvky je naše vlastní sbírka a nebyl ověřen u každého auta. Pokud místo u vašeho auta nesedí, dejte nám prosím vědět [zprávou o testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

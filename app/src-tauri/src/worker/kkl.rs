@@ -195,10 +195,7 @@ impl Worker {
             )
         };
         self.kkl_message(args(&text, &[&ecu_name(ecu), &protocol_name]), false);
-        self.log(args(
-            &w("KWP1281 verbunden: %1", "KWP1281 connected: %1"),
-            &[&identification.join(" / ")],
-        ));
+        self.log(format!("{protocol_name}: {}", identification.join(" / ")));
     }
 
     pub(super) fn close_kkl(&mut self) {
@@ -546,12 +543,12 @@ impl Worker {
 
                 // Persistent clear: read back after every attempt. Some
                 // control units only accept the clear command on the second
-                // try.
+                // try. Stop ends it: no clear goes out after that.
                 if clear_attempts > 0 && !faults.is_empty() {
                     let mut cleared = false;
                     let mut left = None;
                     let mut attempt = 1;
-                    while attempt <= clear_attempts && !cleared {
+                    while attempt <= clear_attempts && !cleared && !self.cancelled() {
                         self.emit(
                             "clear_progress",
                             json!({ "line": args(&w("%1: lösche, Versuch %2 von %3", "%1: clearing, attempt %2 of %3"), &[&row.name, &attempt, &clear_attempts]) }),
@@ -597,6 +594,8 @@ impl Worker {
                             json!({ "line": format!("   {}: {note}", row.name) }),
                         );
                         row.note = note;
+                    } else if self.cancelled() {
+                        row.note = args(&w("%1 Einträge", "%1 entries"), &[&row.faults.len()]);
                     } else {
                         row.note = args(
                             &w(

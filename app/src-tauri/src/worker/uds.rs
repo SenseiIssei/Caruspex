@@ -501,6 +501,12 @@ impl Worker {
                 Some(&is_cancelled),
             );
             let Some(ecu) = result.first().filter(|e| e.present) else {
+                // Not even a prompt: the adapter is gone, not the unit. First of
+                // all, a silent adapter also counts as one that refuses the
+                // address.
+                if self.elm.silent() && self.link_over() {
+                    break;
+                }
                 if let Some(ecu) = result.first().filter(|e| e.refused_by_adapter) {
                     not_asked += 1;
                     refusal.clone_from(&ecu.note);
@@ -522,12 +528,18 @@ impl Worker {
             }
             self.emit("uds_ecu_result", json!({ "row": uds_row(ecu, bus) }));
         }
-        self.back_to_high_speed();
-        self.take_unit_vin(&told);
+        // A scan that lost its adapter on the way is no whole one: the garage
+        // would keep it, and the next comparison miss the other units.
+        let over = self.link_over();
+        let cancelled = over || self.cancelled();
+        if !over {
+            self.back_to_high_speed();
+            self.take_unit_vin(&told);
+        }
         // Nothing found and the adapter to blame: "no unit answered" would
         // put it on the car (issue 137).
         if present == 0 {
-            finished(self, 0, 0, self.cancelled(), refusal);
+            finished(self, 0, 0, cancelled, refusal);
         } else {
             // The count alone would read as if every unit had been asked.
             self.emit(
@@ -535,7 +547,7 @@ impl Worker {
                 json!({
                     "present": present,
                     "withFaults": with_faults,
-                    "cancelled": self.cancelled(),
+                    "cancelled": cancelled,
                     "note": "",
                     "notAsked": not_asked,
                     "reason": refusal,

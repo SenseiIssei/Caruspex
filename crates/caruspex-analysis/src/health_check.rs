@@ -30,6 +30,7 @@ use faults::{check_faults, check_mil};
 use misfire::{check_misfire, check_mode06};
 use monitors::{check_history, check_readiness};
 use oxygen::check_oxygen_sensors;
+pub use temperatures::warm_idle_values;
 use temperatures::{check_cooling, check_idle, check_other_temperatures};
 use trims::check_trims;
 

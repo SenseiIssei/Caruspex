@@ -17,6 +17,8 @@
 .intro { grid-area: intro; min-height: calc(100svh - 64px); display: grid; align-content: center; padding-block: 40px; }
 .home .intro h1 { font-size: clamp(2.6rem, 1.4rem + 4.2vw, 4.6rem); line-height: 1.04; letter-spacing: -.025em; margin: 0 0 .45em; }
 .home:is(:lang(ar), :lang(hi)) .intro h1 { line-height: 1.3; letter-spacing: 0; }
+.home:is(:lang(zh), :lang(ja), :lang(ko)) .intro h1 { font-size: clamp(1.9rem, 1.1rem + 2.9vw, 3.4rem); line-height: 1.3; letter-spacing: 0; }
+.home:is(:lang(zh), :lang(ja), :lang(ko)) .lead { max-width: 28em; }
 .home:is(:lang(de), :lang(fr), :lang(ru), :lang(uk), :lang(cs), :lang(pl)) .intro h1 { font-size: clamp(2.3rem, 1.3rem + 3.6vw, 4rem); }
 .lead { font-size: clamp(1.1rem, 1rem + .5vw, 1.35rem); line-height: 1.5; color: var(--muted); margin: 0 0 1.6em; max-width: 34ch; }
 .go { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; }

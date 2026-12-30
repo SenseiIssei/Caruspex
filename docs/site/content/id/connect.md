@@ -2,7 +2,7 @@
 
 ## Di mana soketnya?
 
-Setiap mobil yang dijual di Eropa sejak 2001 (bensin) atau 2004 (diesel), dan di AS sejak 1996, punya soket OBD 16 pin yang bisa dijangkau dari kursi pengemudi. Tempat yang biasa:
+Setiap mobil yang dijual di Eropa sejak 2001 (bensin) atau 2004 (diesel), di AS sejak 1996, dan di Jepang sejak 2008 (model baru), punya soket OBD 16 pin yang bisa dijangkau dari kursi pengemudi. Tempat yang biasa:
 
 - di bawah dasbor, di kiri atau kanan kolom setir,
 - di atas pedal,
@@ -11,6 +11,8 @@ Setiap mobil yang dijual di Eropa sejak 2001 (bensin) atau 2004 (diesel), dan di
 - di konsol tengah, kadang di balik tutup kecil.
 
 Untuk lebih dari 200 generasi mobil dan 35 sepeda motor, Caruspex tahu letak persisnya. Asisten koneksi menandainya di denah dan di gambar dekat sisi pengemudi; untuk sepeda motor, asisten menampilkan tampak samping dengan colokan diagnosis dan kabel adaptor yang dibutuhkan.
+
+Denahnya selalu menampilkan mobil dengan setir di kiri. Kalau setir mobilmu di kanan, cari di sisi itu.
 
 > Daftar letak soket ini kami kumpulkan sendiri dan belum dicek di setiap mobil. Kalau letaknya salah untuk mobilmu, tolong kabari kami lewat [laporan uji](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

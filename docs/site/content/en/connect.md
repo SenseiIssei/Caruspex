@@ -2,7 +2,7 @@
 
 ## Where is the socket?
 
-Every car sold in Europe since 2001 (petrol) or 2004 (diesel), and in the US since 1996, has a 16-pin OBD socket within reach of the driver. Usual places:
+Every car sold in Europe since 2001 (petrol) or 2004 (diesel), in the US since 1996 and in Japan since 2008 (new models), has a 16-pin OBD socket within reach of the driver. Usual places:
 
 - below the dashboard, left or right of the steering column,
 - above the pedals,
@@ -11,6 +11,8 @@ Every car sold in Europe since 2001 (petrol) or 2004 (diesel), and in the US sin
 - in the centre console, sometimes behind a small flap.
 
 For more than 200 car generations and 35 motorcycles Caruspex knows the exact spot. The connect assistant marks it in a floor plan and in a close-up of the driver's side; for motorcycles it shows a side view with the diagnostic plug and the adapter cable that is needed.
+
+The floor plan always shows a car with the steering wheel on the left. If yours is on the right, look on that side.
 
 > The list of socket locations is our own collection and has not been checked on every car. If the spot is wrong for yours, please tell us with a [test report](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # Instalace
 
 Všechny verze najdete na [stránce vydání](https://github.com/SenseiIssei/Caruspex/releases/latest). Odkazy níže vždy
@@ -16,6 +16,9 @@ stáhnou tu nejnovější. Caruspex stahujte jen odtud: kopie odjinud mohou být
 Balíčky pro Windows a macOS **nejsou podepsané placeným certifikátem**, takže se systém před prvním spuštěním jednou
 zeptá. Jak si ověřit, že je soubor pravý, najdete na stránce
 [Aktualizace a ověření stažených souborů](Updates-and-verifying-downloads.md).
+
+Všechny balíčky pocházejí z GitHubu, který z pevninské Číny není vždy dostupný. Pokud se stahování přeruší, zkuste to znovu
+později nebo přes jinou síť. Jinde žádná oficiální kopie není. Pokud jste soubor dostali od někoho jiného, zkontrolujte ho, než ho otevřete.
 
 ## Windows
 

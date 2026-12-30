@@ -159,7 +159,7 @@ impl Worker {
                 }
                 ScanEvent::Found(unit) => {
                     // Noted at once: the page shows it even if the line fails later.
-                    found.push((unit.protocol, unit.address));
+                    found.push((unit.protocol, unit.address, unit.identification.clone()));
                     sink.emit("bmw_unit", json!({ "row": unit_row(unit) }));
                 }
             }
@@ -220,20 +220,30 @@ impl Worker {
     }
 
     /// Clears one unit, but only if the last scan over the same cable found
-    /// it at this address with this protocol. The page asks the user before
-    /// it sends this job.
+    /// it at this address with this protocol, and it still says the same
+    /// about itself: the cable may be on another car since. The page asks the
+    /// user before it sends this job.
     pub(super) fn clear_bmw_unit(&mut self, device: &str, address: i32, protocol: &str) {
         let (cable, units) = &self.bmw_found;
         let unit = units
             .iter()
-            .find(|(p, a)| cable == device && p.key() == protocol && i32::from(*a) == address)
-            .copied();
-        let opened = match unit {
-            Some(unit) => self.bmw_link(device).map(|link| (link, unit)),
-            None => Err(w(
+            .find(|(p, a, _)| cable == device && p.key() == protocol && i32::from(*a) == address)
+            .cloned();
+        let not_found = || {
+            w(
                 "Nicht gesendet: Die letzte Suche hat dieses Steuergerät nicht gefunden. Bitte erst neu suchen.",
                 "Not sent: the last scan did not find this control unit. Please scan again first.",
-            )),
+            )
+        };
+        let opened = match unit {
+            Some((protocol, address, identification)) => {
+                self.bmw_link(device).and_then(|mut link| {
+                    link.is_still(protocol, address, &identification)?
+                        .then_some((link, (protocol, address)))
+                        .ok_or_else(not_found)
+                })
+            }
+            None => Err(not_found()),
         };
         let (mut link, (protocol, address)) = match opened {
             Ok(opened) => opened,

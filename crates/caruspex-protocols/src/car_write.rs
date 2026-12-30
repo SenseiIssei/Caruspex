@@ -204,13 +204,18 @@ impl Preview {
         // fails, the file still says "writing" and the unit is read again at
         // the next connection.
         let _ = folder.save(&record);
-        if record.state == WriteState::Done
-            && let Some(mut old) = record.undoes.and_then(|n| folder.load(n))
-        {
-            old.state = WriteState::PutBack;
-            let _ = folder.save(&old);
-        }
+        close_undone(folder, &record);
         Ok(record)
+    }
+}
+
+/// An old value is back in the unit: the write it takes back is over.
+fn close_undone(folder: &RecordFolder, record: &WriteRecord) {
+    if record.state == WriteState::Done
+        && let Some(mut old) = record.undoes.and_then(|n| folder.load(n))
+    {
+        old.state = WriteState::PutBack;
+        let _ = folder.save(&old);
     }
 }
 
@@ -234,6 +239,8 @@ fn read_result(elm: &mut Elm327, record: &mut WriteRecord) {
     }
     record.after = value;
     record.state = match value {
+        // Refused, and nothing changed, even if the target was there before.
+        Some(v) if record.refused.is_some() && v == record.before => WriteState::NotWritten,
         // Before "not written": the old value may be the target already.
         Some(v) if v == record.target => WriteState::Done,
         Some(v) if v == record.before => WriteState::NotWritten,
@@ -514,6 +521,7 @@ pub fn settle_open(elm: &mut Elm327, folder: &RecordFolder) -> Vec<WriteRecord> 
     for mut record in open {
         read_result(elm, &mut record);
         if record.state != WriteState::Unknown && folder.save(&record).is_ok() {
+            close_undone(folder, &record);
             out.push(record);
         }
     }

@@ -224,6 +224,8 @@ export interface HealthRow {
   monitors: MonitorGuideRow[];
   checksRun: number;
   diesel: boolean;
+  // Empty unless the engine was warm and idling.
+  usual?: UsualRow[];
   // The check ran on a truck over SAE J1939 (analysis::truck_health).
   truck?: boolean;
   // 12 or 24 on a truck, from its battery voltage; 0 if unknown.
@@ -632,6 +634,20 @@ export interface GarageLimits {
   tests: GarageLimitTest[];
 }
 
+// One value of a warm engine at idle, the middle of a health check.
+export interface UsualRow {
+  pid: number;
+  name: string;
+  unit: string;
+  value: number;
+}
+
+// Those values of one check, by PID (state/usualValues.ts).
+export interface GarageUsual {
+  when: string;
+  values: Record<string, number>;
+}
+
 export interface GarageBoardTile {
   value: string;
   form: string;
@@ -752,6 +768,9 @@ export interface GarageCar {
   scans?: GarageScan[];
   // The component tests of the last readings; absent without any.
   limits?: GarageLimits;
+  // Warm idle values of the first and the last health checks, oldest first;
+  // absent without any.
+  usual?: GarageUsual[];
   // The last clearing of the fault memory; absent without one.
   cleared?: GarageCleared;
   // What faults were in the end, oldest first; absent without an answer.

@@ -10,7 +10,7 @@ Per la maggior parte delle persone il punto di partenza migliore è un ELM327 US
 
 ## Funziona con la mia auto?
 
-Qualsiasi auto con OBD-II o EOBD funziona per il motore: in Europa le benzina dal 2001 e le diesel dal 2004, negli USA dal 1996. Le auto più vecchie del gruppo VW dal 1990 circa funzionano con il cavo KKL. La pagina **Veicoli** ti dice quale strada funziona per una certa auto. Le moto da Euro 5 funzionano con un cavo adattatore per la loro presa diagnostica.
+Qualsiasi auto con OBD-II o EOBD funziona per il motore: in Europa le benzina dal 2001 e le diesel dal 2004, negli USA dal 1996, in Giappone i nuovi modelli da ottobre 2008. Le auto più vecchie del gruppo VW dal 1990 circa funzionano con il cavo KKL. La pagina **Veicoli** ti dice quale strada funziona per una certa auto. Le moto da Euro 5 funzionano con un cavo adattatore per la loro presa diagnostica.
 
 ## È stato provato sulla mia auto?
 

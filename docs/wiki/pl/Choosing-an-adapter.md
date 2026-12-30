@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Wybór adaptera
 
 Adapter to wtyczka między gniazdem diagnostycznym auta a twoim komputerem lub telefonem. Który pasuje, zależy od
@@ -8,7 +8,7 @@ Adapter to wtyczka między gniazdem diagnostycznym auta a twoim komputerem lub t
 
 | Twoje auto | Co pasuje |
 |---|---|
-| Prawie każde auto: w Europie benzynowe od 2001 i diesle od 2004 roku, w USA od 1996 | adapter **ELM327** na USB, Bluetooth lub Wi-Fi albo **OBDLink** |
+| Prawie każde auto: w Europie benzynowe od 2001 i diesle od 2004 roku, w USA od 1996, [Japonia, Chiny i Korea](Vehicles-and-coverage.md#japan-china-and-korea) kilka lat później | adapter **ELM327** na USB, Bluetooth lub Wi-Fi albo **OBDLink** |
 | VW, Audi, Seat i Skoda z lat około 1990 do 2004 | **kabel KKL** (VAG 409.1), najlepiej z układem FTDI: dociera do każdego sterownika |
 | BMW i Mini od serii F (około 2008) | adapter ELM327 albo **kabel ENET**, żeby dotrzeć do każdego sterownika |
 | BMW serii E, sterowniki przez linię K | **kabel K+DCAN** w położeniu K-line, zobacz [Starsze auta VW i BMW](Older-VW-and-BMW-cars.md) |

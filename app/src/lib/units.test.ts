@@ -112,7 +112,7 @@ describe("units", () => {
 
   it("says rpm where scan tools do", async () => {
     expect(shownUnit("1/min")).toBe("1/min");
-    for (const code of ["zh", "ja", "ko"]) {
+    for (const code of ["zh", "zh-Hant", "ja", "ko"]) {
       await setLanguage(code);
       expect(quantity(850, "1/min")).toBe("850 rpm");
     }

@@ -122,7 +122,11 @@ def missing_translations() -> list[str]:
             continue
         have: set[str] = set()
         for path in glob.glob(os.path.join(lang_dir, "core_*.json")):
-            have |= {k for k, v in json.load(open(path, encoding="utf-8")).items() if v}
+            texts = json.load(open(path, encoding="utf-8"))
+            have |= {k for k, v in texts.items() if v}
+            # A group number of a failed search and replace ends up as such a character.
+            gaps += [f"{code}: {k} contains a control character" for k, v in texts.items()
+                     if isinstance(v, str) and re.search(r"[\x00-\x08\x0b-\x1f]", v)]
         lost = ids - have
         if lost:
             gaps.append(f"{code}: {len(lost)} core texts without translation")

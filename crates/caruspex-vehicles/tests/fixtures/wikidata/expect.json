@@ -14,7 +14,8 @@
   "Hyundai|Atos|MX": {"item": "Q482491", "length": 3500},
   "Ford|Sierra|I": {"item": "Q366912", "length": 4530, "width": 1698, "height": 1398, "wheelbase": 2608},
   "Chrysler|300|II": {"item": "Q390055", "length": 5001, "height": 1483},
-  "Volvo|Amazon|I": {"item": "Q1543111", "height": 1505, "mass": 1197}
+  "Volvo|Amazon|I": {"item": "Q1543111", "height": 1505, "mass": 1197},
+  "Toyota|Levin|I": null
  },
  "skipped": {"skipped height": 1, "skipped wheelbase": 1},
  "tokens": {

@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Scegliere un adattatore
 
 L'adattatore è la spina tra la presa diagnostica dell'auto e il tuo computer o telefono. Quale va bene dipende dall'**auto** e
@@ -8,7 +8,7 @@ dal **dispositivo** che vuoi usare.
 
 | La tua auto | Cosa va bene |
 |---|---|
-| Quasi qualsiasi auto: benzina dal 2001 e diesel dal 2004 in Europa, dal 1996 negli USA | un adattatore **ELM327** via USB, Bluetooth o Wi-Fi, oppure un **OBDLink** |
+| Quasi qualsiasi auto: benzina dal 2001 e diesel dal 2004 in Europa, dal 1996 negli USA, [Giappone, Cina e Corea](Vehicles-and-coverage.md#japan-china-and-korea) qualche anno dopo | un adattatore **ELM327** via USB, Bluetooth o Wi-Fi, oppure un **OBDLink** |
 | VW, Audi, Seat e Skoda dal 1990 al 2004 circa | un **cavo KKL** (VAG 409.1), meglio con chip FTDI: raggiunge tutte le centraline |
 | BMW e Mini dalla serie F (2008 circa) | un adattatore ELM327, oppure un **cavo ENET** per tutte le centraline |
 | BMW serie E, per le centraline sulla linea K | un **cavo K+DCAN** in posizione linea K, vedi [Auto VW e BMW meno recenti](Older-VW-and-BMW-cars.md) |

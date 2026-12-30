@@ -202,7 +202,7 @@ impl Worker {
         while app_seconds() - start < seconds && !self.cancelled() {
             let heard = self.with_truck(|s, link| {
                 s.listen(link, LISTEN_MS)?;
-                Ok::<_, String>(s.values())
+                Ok::<_, String>(s.fresh_values())
             });
             let values = match heard {
                 Some(Ok(values)) => values,
@@ -285,6 +285,11 @@ impl Worker {
                 (25 + (70.0 * elapsed / total) as i32).min(95),
             );
         });
+        if self.link_over() {
+            // Half a check says nothing about the truck.
+            self.busy(false);
+            return;
+        }
         input.engine_hours = self
             .with_truck(|s, _| s.values())
             .and_then(|values| reading(&values, spn::ENGINE_HOURS));
@@ -457,6 +462,11 @@ impl Worker {
                 (45 + (50.0 * elapsed / seconds) as i32).min(95),
             );
         });
+        if self.link_over() {
+            // Half a check says nothing about the truck.
+            self.busy(false);
+            return;
+        }
         if !self.cancelled() {
             health.engine_hours = input.engine_hours;
             let report = run_truck_health_check(&health);

@@ -280,6 +280,9 @@ fn scan_units(link: &mut dyn KklLink, list: &[Ecu]) -> usize {
             if scan_unit(link, ecu) {
                 answered += 1;
             }
+            if link.lost() {
+                break;
+            }
         }
     }
     say(&format!(
@@ -535,6 +538,13 @@ mod tests {
         scan_units(&mut link, known_ecus());
         assert_eq!(link.tries.len(), 5);
         assert!(link.retried.is_empty());
+
+        // In the second round as well: one of the three is asked, then stop.
+        let mut link = MockLink::new(Vec::new());
+        link.deaf_once = vec![0x01, 0x03, 0x08];
+        link.cable_off = Some(known_ecus().len() + 1);
+        scan_units(&mut link, known_ecus());
+        assert_eq!(link.tries.len(), known_ecus().len() + 1);
     }
 
     /// Issues 133 and 69: engine, ABS and Climatronic silent at the first

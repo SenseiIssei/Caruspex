@@ -114,6 +114,24 @@ MOTORCYCLES = {
     "Honda": re.compile(r"(?:HONDA )?(?!S ?\d)[A-Z]{1,3} ?\d{2,4}(?!\d)", re.I),
     "BMW": re.compile(r"(?:BMW )?(?:[CFGKRS] ?\d{3,4}|CE ?0\d|HP ?\d)(?!\d)", re.I),
 }
+# Names in the sources that start like another car: (brand, name, what it means), "" for a name
+# that says nothing. Each one was looked up in the recalls it comes from.
+RENAMED = [(brand, re.compile(name, re.I), means) for brand, name, means in (
+    ("Audi", r"S6\b.*E-TRON", "A6 e-tron"),
+    ("Audi", r"Q8 (SPORTBACK|SB|SUV) .*E-TRON", "Q8 e-tron"),
+    ("Bentley", r"CONTINENTAL FS\b", "Continental Flying Spur"),
+    ("Chevrolet", r"C20$|T[ -]SERIES", ""),  # American pickup and medium duty truck
+    ("Ford", r"POLICE INTERCEPTOR SEDAN", "Taurus"),
+    ("Ford", r"POLICE INTERCEPTOR UTILIT", "Explorer"),
+    ("Jeep", r"(GR\.?|GRND) CHEROKEE", "Grand Cherokee"),
+    ("Nissan", r"\d+\.\d+$", ""),
+    ("Renault", r"KANGOO EXPRESS", "Kangoo"),
+    ("Renault", r"MEGANE E-TECH (PLUG-IN )?HYBRID", "Megane"),
+    ("Toyota", r"COROLLA MATRIX", "Matrix"),
+)]
+# Built in the years of the data, but not sold in the two countries: there a "Beetle" is the New
+# Beetle and a "Tourneo" no Chinese Transit Custom.
+NOT_SOLD = {("Volkswagen", "Käfer"), ("Ford", "Transit Custom (China)")}
 
 
 def tool(name: str):
@@ -179,11 +197,21 @@ def read_csv(name: str):
         yield from csv.DictReader(f)
 
 
+def joined(old: list[list], new: list[list]) -> list[list]:
+    """Two samples of the same recalls, the larger count of each line. A sample misses rare models:
+    without the earlier one they would come and go with every download."""
+    cars: dict[tuple, int] = {}
+    for *key, n in [*old, *new]:
+        cars[tuple(key)] = max(int(n), cars.get(tuple(key), 0))
+    known = {key[0] for key, n in cars.items() if n}
+    return sorted([*key, n] for key, n in cars.items() if n or key[0] not in known)
+
+
 def fetch_years() -> None:
     """years.csv: recall, make, trade name, year of first registration, cars in the sample.
 
     One part per year of the recall number, so that a broken run goes on where it stopped. The
-    lists of this year and the last one still grow, so they are read again. Of the older ones only
+    lists of this year and the last one still grow, so they are read again and joined. Of the older ones only
     recalls not asked for yet: new ones, and those of makes the catalog did not have. A recall
     without cars is kept as a line with 0 cars, else it would be asked for every time."""
     coverage = tool("coverage")
@@ -197,21 +225,22 @@ def fetch_years() -> None:
     for prefix in sorted(wanted):
         name = f"years-{prefix}.csv"
         path = os.path.join(CACHE, name)
-        known = [] if prefix in growing or not os.path.exists(path) else [list(row.values()) for row in read_csv(name)]
-        missing = wanted[prefix] - {row[0] for row in known}
+        known = [list(row.values()) for row in read_csv(name)] if os.path.exists(path) else []
+        again = prefix in growing or not known
+        missing = wanted[prefix] if again else wanted[prefix] - {row[0] for row in known}
         if not missing:
             continue
         some = sorted(missing)
-        where = [f"starts_with(referentiecode_rdw,'{prefix}')"] if not known else [
+        where = [f"starts_with(referentiecode_rdw,'{prefix}')"] if again else [
             "referentiecode_rdw in(" + ",".join(f"'{n}'" for n in some[i:i + NUMBERS]) + ")"
             for i in range(0, len(some), NUMBERS)]
         counts = sample_years(prefix, missing, where)
         found = {k[0] for k in counts}
-        rows = known + [[*key, n] for key, n in counts.items()] + [[n, "", "", "", 0] for n in missing - found]
+        rows = joined(known, [[*key, n] for key, n in counts.items()] + [[n, "", "", "", 0] for n in missing - found])
         with open(path + ".part", "w", encoding="utf-8", newline="\n") as f:
             writer = csv.writer(f, lineterminator="\n")
             writer.writerow(["recall", "make", "name", "year", "cars"])
-            writer.writerows(sorted(rows, key=lambda row: row[:4]))
+            writer.writerows(rows)
         os.replace(path + ".part", path)
         print(f"{prefix}: asked for {len(missing)} of {len(wanted[prefix])} recalls, {len(found)} with cars", flush=True)
 
@@ -320,7 +349,9 @@ class Catalog:
             brand, rest = self.coverage.split_make(make, name, self.makes)
             if brand in MOTORCYCLES and MOTORCYCLES[brand].match(name.strip()):
                 rest = ""
-            self.known[key] = self.coverage.find(brand, rest, self.by_brand) if brand and rest else []
+            rest = next((means for b, wrong, means in RENAMED if b == brand and wrong.match(rest)), rest)
+            found = self.coverage.find(brand, rest, self.by_brand) if brand and rest else []
+            self.known[key] = [(g, alias) for g, alias in found if (g.brand, g.model) not in NOT_SOLD]
         return self.known[key]
 
     def side_by_side(self, a: tuple, b: tuple) -> bool:
@@ -364,6 +395,17 @@ class Catalog:
         return out
 
 
+def readable(text: str) -> str:
+    """Quotation marks and dashes of old Windows texts, which the US file carries as control characters."""
+    return re.sub("[\x80-\x9f]", lambda m: m[0].encode("latin-1").decode("cp1252", "ignore"), text)
+
+
+def reported(told: str, published: str) -> str:
+    """The day of a Dutch recall. The register writes a new date over one of the two when an old
+    recall is changed, so the earlier one counts."""
+    return min(filter(None, (told, published)), default="")
+
+
 def read_nl(catalog: Catalog, lost: collections.Counter):
     cars = collections.defaultdict(collections.Counter)
     for name in sorted(os.listdir(CACHE)):
@@ -383,7 +425,7 @@ def read_nl(catalog: Catalog, lost: collections.Counter):
         if not where:
             lost["nl fits no generation"] += 1
             continue
-        yield where, ("nl", number, row["datum_melding_bij_rdw"] or row["publicatiedatum_rdw"],
+        yield where, ("nl", number, reported(row["datum_melding_bij_rdw"], row["publicatiedatum_rdw"]),
                       part_nl(row["categorie_defect"]), "".join(r for r in "cifp" if r in risks[number]), "",
                       shorten(row["omschrijving_defect"], TEXT_MAX["nl"]))
 
@@ -392,7 +434,7 @@ def read_us(catalog: Catalog, lost: collections.Counter):
     found: dict[str, list] = {}
     for file in NHTSA_FILES:
         with zipfile.ZipFile(os.path.join(CACHE, file)) as z, z.open(z.namelist()[0]) as f:
-            for line in io.TextIOWrapper(f, encoding="cp1252", errors="replace", newline="\n"):
+            for line in io.TextIOWrapper(f, encoding="utf-8", errors="replace", newline="\n"):
                 p = line.rstrip("\r\n").split("\t")
                 if len(p) < 24 or p[10] != "V" or not p[4].isdigit() or not FIRST_YEAR <= int(p[4]) <= 2100:
                     continue
@@ -411,7 +453,7 @@ def read_us(catalog: Catalog, lost: collections.Counter):
             lost["us fits no generation"] += 1
             continue
         yield where, ("us", number, day, "".join(parts[:3]), risks_us(consequence), flags,
-                      shorten(defect_us(defect), TEXT_MAX["us"]))
+                      shorten(defect_us(readable(defect)), TEXT_MAX["us"]))
 
 
 def pack(recalls, day: str) -> tuple[bytes, dict]:
@@ -489,6 +531,22 @@ def do_selftest() -> int:
         ("a car with a short name stays one",
          sorted(k[1] for k in catalog.generations(cars(("HONDA", "S2000", 2005, 9), ("HONDA", "CR-V", 2015, 9),
                                                        ("BMW", "X5", 2015, 9)), False)), ["CR-V", "S2000", "X5"]),
+        ("names that start like another car",
+         [sorted({f"{k[1]} {k[2]}" for k in catalog.generations(cars((make, name, year, 9)), us)})
+          for make, name, year, us in (
+              ("VOLKSWAGEN", "BEETLE", 2002, True), ("FORD", "POLICE INTERCEPTOR UTILITY", 2014, True),
+              ("CHEVROLET", "T SERIES", 2007, True), ("JEEP", "GR. CHEROKEE", 2007, False),
+              ("AUDI", "S6 SPORTBACK E-TRON", 2025, True), ("RENAULT", "KANGOO EXPRESS Z.E.", 2015, False),
+              ("RENAULT", "MEGANE E-TECH PLUG-IN HYBRID", 2021, False))],
+         [["New Beetle I"], ["Explorer V"], [], ["Grand Cherokee WK"], ["A6 e-tron C9"], ["Kangoo II"], ["Mégane IV"]]),
+        ("an apostrophe of an old text", readable("THE DRIVER\x92S SEAT"), "THE DRIVER\u2019S SEAT"),
+        ("a new sample adds to the old one",
+         joined([["A", "FORD", "KA", "2010", "3"], ["A", "FORD", "KUGA", "2010", "1"], ["B", "", "", "", "0"]],
+                [["A", "FORD", "KA", "2010", 5], ["B", "FORD", "KA", "2011", 1], ["C", "", "", "", 0]]),
+         [["A", "FORD", "KA", "2010", 5], ["A", "FORD", "KUGA", "2010", 1], ["B", "FORD", "KA", "2011", 1],
+          ["C", "", "", "", 0]]),
+        ("a changed recall keeps its first day", [reported("20241219", "20220711"), reported("", "20261124")],
+         ["20220711", "20261124"]),
         ("a make that is not in the catalog", catalog.generations(cars(("HOBBY", "DIVERSE", 2015, 50)), False), {}),
         ("the list of cars goes, the defect stays",
          defect_us("Ford Motor Company (Ford) is recalling certain 2020 Escape vehicles.  The hose may leak.  "

@@ -105,6 +105,7 @@ fn number(value: f64, decimals: usize) -> String {
         language(),
         Language::English
             | Language::Chinese
+            | Language::TraditionalChinese
             | Language::Japanese
             | Language::Korean
             | Language::Hindi

@@ -151,7 +151,8 @@ pub enum Frames {
 /// are commands for the adapter or whole requests in hex. A control character
 /// could start a second command or be skipped by the adapter, and an empty
 /// line would repeat its last command, whatever that was. Commands that carry
-/// bytes of their own to the car are looked into or refused.
+/// bytes of their own to the car are looked into or refused, and so are the
+/// protocols whose requests could not be checked.
 pub fn may_leave(line: &str, frames: Frames) -> Result<(), Refusal> {
     if !line.chars().all(|c| (' '..='~').contains(&c)) {
         return Err(Refusal::NotACommand);
@@ -175,7 +176,7 @@ pub fn may_leave(line: &str, frames: Frames) -> Result<(), Refusal> {
                 return Err(Refusal::AdapterCommand);
             }
         } else if part.starts_with("AT") || part.starts_with("ST") {
-            if !alone || carries_bytes(part) {
+            if !alone || carries_bytes(part) || sends_raw(part) {
                 return Err(Refusal::AdapterCommand);
             }
         } else {
@@ -214,6 +215,21 @@ fn carries_bytes(command: &str) -> bool {
         || at("CEA")
         || command.starts_with("STPPM")
         || command.starts_with("STIFI")
+}
+
+/// Commands that choose a protocol on which the adapter sends the typed bytes
+/// as they are, whatever ATCAF says: the user protocols B and C (with ATPB),
+/// J1939 (A) and the presets of an STN chip for plain CAN and for a K-line
+/// without a header. There `021101` is a frame of two bytes with service 11,
+/// a reset, while [`check_service`] sees service 02.
+fn sends_raw(command: &str) -> bool {
+    if let Some(at) = command.strip_prefix("AT") {
+        return at.starts_with("PB")
+            || (at.starts_with("SP") || at.starts_with("TP")) && !at_allowed(at);
+    }
+    command
+        .strip_prefix("STP")
+        .is_some_and(|n| n.starts_with(|c: char| c.is_ascii_digit()) && !ST_PRESETS.contains(&n))
 }
 
 fn check_line(hex: &str, frames: Frames) -> Result<(), Refusal> {
