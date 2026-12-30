@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { BUILTIN_DERIVED_KEY_BASE, isDerivedKey } from "./derivedValues";
+import { derivedBoardValues, derivedRows } from "./derivedCatalog";
+
+describe("lifetime and truck derived catalog entries", () => {
+  it("lists the 5 lifetime and truck values at keys +30..+34", () => {
+    const rows = derivedRows().slice(30, 35);
+    expect(rows.map((r) => r.name)).toEqual([
+      "VehicleLifetimeDistance",
+      "VehicleLifetimeFuel",
+      "VehicleLifetimeEconomy",
+      "VehicleRecentEconomy",
+      "TruckFuelEconomy",
+    ]);
+    expect(rows.map((r) => r.key)).toEqual([30, 31, 32, 33, 34].map((i) => BUILTIN_DERIVED_KEY_BASE + i));
+    for (const r of rows) expect(isDerivedKey(r.key)).toBe(true);
+    expect(rows[0].note).toBeTruthy();
+    expect(rows[3].note).toBeTruthy();
+    expect(rows[4].note).toBeUndefined();
+    expect(derivedBoardValues().slice(30, 35).map((b) => b.ref)).toEqual(
+      rows.map((r) => "pid:" + r.key),
+    );
+  });
+});

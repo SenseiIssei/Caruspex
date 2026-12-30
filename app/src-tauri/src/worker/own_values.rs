@@ -465,6 +465,28 @@ impl Worker {
             .any(|t| self.is_chain_blocked(t) || self.enabled_named_chain(t).is_some())
     }
 
+    /// Stores and emits a set of built-in derived values when their source read finishes.
+    pub(super) fn publish_derived_values(
+        &mut self,
+        updates: &[(caruspex_record::BuiltInDerived, Option<f64>)],
+    ) {
+        let mut live = Vec::new();
+        for &(derived, reading) in updates {
+            match reading.filter(|v| v.is_finite()) {
+                Some(v) => {
+                    self.runtime_derived_values.insert(derived.key(), v);
+                    live.push(to_row(&derived.live_value(v)));
+                }
+                None => {
+                    self.runtime_derived_values.remove(&derived.key());
+                }
+            }
+        }
+        if !live.is_empty() {
+            self.emit_live(&live);
+        }
+    }
+
     /// One value of the active vehicle, the same as car{Name} in an equation.
     #[cfg(test)]
     pub(super) fn active_car_value(

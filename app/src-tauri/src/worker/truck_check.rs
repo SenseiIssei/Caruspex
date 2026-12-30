@@ -468,6 +468,15 @@ impl Worker {
         }
 
         let result = evaluate_used_truck(&input);
+        let truck_econ = result
+            .facts
+            .fuel_per_100km
+            .filter(|&v| v > 0.0)
+            .map(|v| 100.0 / v);
+        self.publish_derived_values(&[(
+            caruspex_record::BuiltInDerived::TruckFuelEconomy,
+            truck_econ,
+        )]);
         let row = used_truck_row(&input, &result);
         progress(self, w("Fertig", "Done"), 100);
         self.emit("used_car_result", json!({ "row": row }));

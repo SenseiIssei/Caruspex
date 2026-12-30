@@ -571,6 +571,8 @@ pub struct Worker {
     /// Built-in derived values of the current custom-value round, after override chains.
     /// Filled once so formulas and direct reads share one evaluation.
     round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
+    /// Built-in derived values published from explicit vehicle reads (lifetime counters, truck check).
+    runtime_derived_values: std::collections::BTreeMap<i32, f64>,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -809,6 +811,7 @@ impl Worker {
             car_settings: caruspex_record::CarSettings::default(),
             garage_derived_values: std::collections::BTreeMap::new(),
             round_derived_values: std::collections::BTreeMap::new(),
+            runtime_derived_values: std::collections::BTreeMap::new(),
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),

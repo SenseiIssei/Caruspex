@@ -596,10 +596,29 @@ impl Worker {
             return;
         }
         let report = evaluate_used_car(&input);
-        let row = used_car_row(&input, &report, LifetimeRow::of(&lifetime));
+        let lifetime_row = LifetimeRow::of(&lifetime);
+        self.publish_lifetime_values(lifetime_row.as_ref());
+        let row = used_car_row(&input, &report, lifetime_row);
         progress(self, w("Fertig", "Done"), 100);
         self.emit("used_car_result", json!({ "row": row }));
         self.busy(false);
+    }
+
+    /// Publishes lifetime counter values already read from the car without
+    /// initiating any new OBD request.
+    pub(super) fn publish_lifetime_values(&mut self, row: Option<&LifetimeRow>) {
+        use caruspex_record::BuiltInDerived;
+        let dist = row.and_then(|r| (r.distance_km >= 0.0).then_some(r.distance_km));
+        let fuel = row.and_then(|r| (r.fuel_litres >= 0.0).then_some(r.fuel_litres));
+        let econ = row.and_then(|r| (r.consumption > 0.0).then_some(100.0 / r.consumption));
+        let recent =
+            row.and_then(|r| (r.recent_consumption > 0.0).then_some(100.0 / r.recent_consumption));
+        self.publish_derived_values(&[
+            (BuiltInDerived::VehicleLifetimeDistance, dist),
+            (BuiltInDerived::VehicleLifetimeFuel, fuel),
+            (BuiltInDerived::VehicleLifetimeEconomy, econ),
+            (BuiltInDerived::VehicleRecentEconomy, recent),
+        ]);
     }
 
     /// Distance, fuel and run time since the car was new; `row` is null for a
@@ -612,6 +631,7 @@ impl Worker {
             row = LifetimeRow::of(&self.with_obd(|o| o.read_lifetime(&supported, false)));
             self.busy(false);
         }
+        self.publish_lifetime_values(row.as_ref());
         self.emit("lifetime", json!({ "row": row }));
     }
 

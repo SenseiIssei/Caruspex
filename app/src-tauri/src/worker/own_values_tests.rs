@@ -1524,3 +1524,198 @@ fn built_in_values_of_597_stay_withheld_from_ai() {
     assert!(BuiltInDerived::FuelEconomyFuelLog.from_garage());
     assert!(BuiltInDerived::DistanceSavedTrips.from_garage());
 }
+
+#[test]
+fn lifetime_and_truck_derived_values_have_no_data_until_read_and_work_in_formulas() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, sink) = worker();
+
+    let dist = BuiltInDerived::VehicleLifetimeDistance.key();
+    let fuel = BuiltInDerived::VehicleLifetimeFuel.key();
+    let econ = BuiltInDerived::VehicleLifetimeEconomy.key();
+    let recent = BuiltInDerived::VehicleRecentEconomy.key();
+    let truck = BuiltInDerived::TruckFuelEconomy.key();
+
+    let derived = TWICE + 420;
+    worker.user_pids.lock().unwrap().push(pid(
+        derived,
+        "Lifetime L per 100",
+        "",
+        "100 / val{VehicleLifetimeEconomy}",
+    ));
+
+    // Before the user presses read_lifetime or runs a truck check, none have data.
+    let (_, before, _) = worker.ask_custom(&[dist, fuel, econ, recent, truck, derived]);
+    assert!(before.iter().all(|r| !r.ok));
+
+    // Publishing a LifetimeRow exposes all four values and emits live rows.
+    sink.take();
+    let sample = crate::rows::LifetimeRow {
+        confirmed: false,
+        distance_km: 50_000.0,
+        fuel_litres: 4_000.0,
+        consumption: 8.0,
+        recent_distance_km: 200.0,
+        recent_consumption: 10.0,
+        engine_hours: 1_200.0,
+        average_speed: 41.7,
+    };
+    worker.publish_lifetime_values(Some(&sample));
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(100.0 / 32.0))]);
+
+    let (_, after, _) = worker.ask_custom(&[dist, fuel, econ, recent, truck, derived]);
+    assert!(after.iter().all(|r| r.ok));
+    assert_eq!(after[0].value.value, 50_000.0);
+    assert_eq!(after[1].value.value, 4_000.0);
+    assert_eq!(after[2].value.value, 12.5);
+    assert_eq!(after[3].value.value, 10.0);
+    assert_eq!(after[4].value.value, 3.125);
+    assert_eq!(after[5].value.value, 8.0);
+}
+
+#[test]
+fn user_own_value_overrides_lifetime_derived_value_and_warns() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(3.125))]);
+
+    let custom_override = TWICE + 430;
+    let reader_formula = TWICE + 431;
+    let user_list = vec![
+        pid(custom_override, "TruckFuelEconomy", "", "4.5"),
+        pid(
+            reader_formula,
+            "Reads truck econ",
+            "",
+            "val{TruckFuelEconomy}",
+        ),
+    ];
+    *worker.user_pids.lock().unwrap() = user_list.clone();
+
+    let (_, readings, _) = worker.ask_custom(&[reader_formula]);
+    assert_eq!(readings.len(), 1);
+    assert!(readings[0].ok);
+    assert_eq!(readings[0].value.value, 4.5);
+
+    let rows = crate::custom_pids::to_rows(&user_list, &user_list, None);
+    assert_eq!(rows[1].unclear.len(), 1);
+    assert_eq!(rows[1].unclear[0].used, "TruckFuelEconomy");
+    assert_eq!(
+        rows[1].unclear[0].others,
+        vec![BuiltInDerived::TruckFuelEconomy.pid().name]
+    );
+}
+
+#[test]
+fn lifetime_and_truck_values_stay_available_to_ai_unless_a_chain_governs_them() {
+    use caruspex_record::{BuiltInDerived, ChainStage, ChainTarget};
+    for derived in [
+        BuiltInDerived::VehicleLifetimeDistance,
+        BuiltInDerived::VehicleLifetimeFuel,
+        BuiltInDerived::VehicleLifetimeEconomy,
+        BuiltInDerived::VehicleRecentEconomy,
+        BuiltInDerived::TruckFuelEconomy,
+    ] {
+        assert!(!derived.from_garage(), "{derived:?}");
+    }
+    assert!(BuiltInDerived::FuelEconomy.from_garage());
+    assert!(BuiltInDerived::DistanceSavedTrips.from_garage());
+
+    let (mut worker, _) = worker();
+    let sample = crate::rows::LifetimeRow {
+        confirmed: false,
+        distance_km: 50_000.0,
+        fuel_litres: 4_000.0,
+        consumption: 8.0,
+        recent_distance_km: 200.0,
+        recent_consumption: 10.0,
+        engine_hours: 1_200.0,
+        average_speed: 41.7,
+    };
+    worker.publish_lifetime_values(Some(&sample));
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(3.125))]);
+    let formula = TWICE + 530;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Reads lifetime economy",
+        "",
+        "val{VehicleLifetimeEconomy}",
+    ));
+    let econ = BuiltInDerived::VehicleLifetimeEconomy.key();
+    let (_, readings, _) =
+        worker.ask_custom(&[econ, formula, BuiltInDerived::TruckFuelEconomy.key()]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert!(
+        readings.iter().all(|r| !r.from_garage),
+        "unchained lifetime readings are vehicle data: {readings:?}"
+    );
+
+    worker.active_chains.insert(
+        ChainTarget::Named("VehicleLifetimeEconomy".to_string()),
+        vec![ChainStage {
+            id: "life".into(),
+            owner: "user".into(),
+            formula: "INPUT() * 2".into(),
+            helpers: vec![],
+            source_key: None,
+            factor: 1.0,
+            offset: 0.0,
+            enabled: true,
+            keep_state: false,
+        }],
+    );
+    let (_, chained, _) = worker.ask_custom(&[econ, formula]);
+    assert!(chained.iter().all(|r| r.ok), "{chained:?}");
+    assert_eq!(chained[0].value.value, chained[1].value.value);
+    assert_eq!(chained[0].value.value, 25.0);
+    assert!(chained[0].from_garage, "{chained:?}");
+    assert!(
+        chained[1].from_garage,
+        "formula reading a chained lifetime value must be withheld: {chained:?}"
+    );
+}
+
+#[test]
+fn lifetime_and_truck_values_work_when_the_integrator_is_off() {
+    use caruspex_record::BuiltInDerived;
+    let (mut worker, _) = worker();
+    let own: OwnValues = serde_json::from_value(serde_json::json!({
+        "car": "car-lifetime-off",
+        "integratorOn": false
+    }))
+    .unwrap();
+    worker.handle(Job::SetOwnValues(own));
+    assert!(!worker.own.integrator_on);
+    let sample = crate::rows::LifetimeRow {
+        confirmed: false,
+        distance_km: 50_000.0,
+        fuel_litres: 4_000.0,
+        consumption: 8.0,
+        recent_distance_km: 200.0,
+        recent_consumption: 10.0,
+        engine_hours: 1_200.0,
+        average_speed: 41.7,
+    };
+    worker.publish_lifetime_values(Some(&sample));
+    worker.publish_derived_values(&[(BuiltInDerived::TruckFuelEconomy, Some(3.125))]);
+    let formula = TWICE + 531;
+    worker.user_pids.lock().unwrap().push(pid(
+        formula,
+        "Lifetime L per 100 off",
+        "",
+        "100 / val{VehicleLifetimeEconomy}",
+    ));
+    let (_, readings, _) = worker.ask_custom(&[
+        BuiltInDerived::VehicleLifetimeDistance.key(),
+        BuiltInDerived::VehicleLifetimeFuel.key(),
+        BuiltInDerived::VehicleLifetimeEconomy.key(),
+        BuiltInDerived::VehicleRecentEconomy.key(),
+        BuiltInDerived::TruckFuelEconomy.key(),
+        formula,
+    ]);
+    assert!(readings.iter().all(|r| r.ok), "{readings:?}");
+    assert_eq!(readings[0].value.value, 50_000.0);
+    assert_eq!(readings[2].value.value, 12.5);
+    assert_eq!(readings[4].value.value, 3.125);
+    assert_eq!(readings[5].value.value, 8.0);
+}

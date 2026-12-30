@@ -125,6 +125,7 @@ impl Worker {
 
     fn truck_connected_event(&mut self, adapter: &str, transport: &str, protocol: &str) {
         self.watch_link();
+        self.runtime_derived_values.clear();
         let mut route = self.route.clone();
         route.protocol = "J1939".into();
         self.emit(

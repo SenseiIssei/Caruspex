@@ -711,10 +711,20 @@ pub enum BuiltInDerived {
     FuelCostSavedTrips,
     FuelEconomySavedTrips,
     FuelCostFuelLog,
+    /// Distance since the vehicle was new, published after read_lifetime or used_car_check.
+    VehicleLifetimeDistance,
+    /// Fuel consumed since the vehicle was new, published after read_lifetime or used_car_check.
+    VehicleLifetimeFuel,
+    /// Lifetime average fuel economy (km/l), published after read_lifetime or used_car_check.
+    VehicleLifetimeEconomy,
+    /// Recent fuel economy reported by the vehicle (km/l), published after read_lifetime or used_car_check.
+    VehicleRecentEconomy,
+    /// Average fuel economy from the used-truck check (km/l), published after used_truck_check.
+    TruckFuelEconomy,
 }
 
 impl BuiltInDerived {
-    pub const ALL: [BuiltInDerived; 30] = [
+    pub const ALL: [BuiltInDerived; 35] = [
         Self::FuelRate,
         Self::DistanceTrip,
         Self::DistanceSinceReset,
@@ -745,6 +755,11 @@ impl BuiltInDerived {
         Self::FuelCostSavedTrips,
         Self::FuelEconomySavedTrips,
         Self::FuelCostFuelLog,
+        Self::VehicleLifetimeDistance,
+        Self::VehicleLifetimeFuel,
+        Self::VehicleLifetimeEconomy,
+        Self::VehicleRecentEconomy,
+        Self::TruckFuelEconomy,
     ];
 
     pub const fn key(self) -> i32 {
@@ -783,6 +798,11 @@ impl BuiltInDerived {
             Self::FuelCostSavedTrips => "FuelCostSavedTrips",
             Self::FuelEconomySavedTrips => "FuelEconomySavedTrips",
             Self::FuelCostFuelLog => "FuelCostFuelLog",
+            Self::VehicleLifetimeDistance => "VehicleLifetimeDistance",
+            Self::VehicleLifetimeFuel => "VehicleLifetimeFuel",
+            Self::VehicleLifetimeEconomy => "VehicleLifetimeEconomy",
+            Self::VehicleRecentEconomy => "VehicleRecentEconomy",
+            Self::TruckFuelEconomy => "TruckFuelEconomy",
         }
     }
 
@@ -811,8 +831,17 @@ impl BuiltInDerived {
     ///
     /// The values from #597 stay withheld, as they were there. Garage saved-trip
     /// and fuel-log totals are Garage records, so they are withheld too.
+    /// Lifetime counters and the truck check economy are vehicle readings, so
+    /// they stay available to the AI server unless an override chain governs them.
     pub const fn from_garage(self) -> bool {
-        true
+        !matches!(
+            self,
+            Self::VehicleLifetimeDistance
+                | Self::VehicleLifetimeFuel
+                | Self::VehicleLifetimeEconomy
+                | Self::VehicleRecentEconomy
+                | Self::TruckFuelEconomy
+        )
     }
 
     pub fn all_pids() -> Vec<CustomPid> {

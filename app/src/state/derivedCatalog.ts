@@ -4,8 +4,10 @@
 import { t } from "../i18n";
 import type { BoardValue } from "../pages/board/values";
 import { BUILTIN_DERIVED_KEY_BASE, type DerivedRow } from "./derivedValues";
+import { lifetimeUnconfirmed } from "./lifetime";
 
 export function derivedRows(): DerivedRow[] {
+  const unconfirmed = lifetimeUnconfirmed();
   const rows: [string, string, string, string?][] = [
     ["FuelRate", t("caruspex::LivePage", "Kraftstoffdurchfluss"), "l/h"],
     ["DistanceTrip", t("caruspex::LivePage", "Strecke der Fahrt"), "km"],
@@ -37,6 +39,11 @@ export function derivedRows(): DerivedRow[] {
     ["FuelCostSavedTrips", t("caruspex::LivePage", "Kosten (gespeicherte Fahrten)"), ""],
     ["FuelEconomySavedTrips", t("caruspex::LivePage", "Verbrauch (gespeicherte Fahrten)"), "km/l"],
     ["FuelCostFuelLog", t("caruspex::LivePage", "Kraftstoffkosten (Tankbuch)"), ""],
+    ["VehicleLifetimeDistance", t("caruspex::LivePage", "Strecke seit Neuwagen"), "km", unconfirmed],
+    ["VehicleLifetimeFuel", t("caruspex::LivePage", "Kraftstoff seit Neuwagen"), "l", unconfirmed],
+    ["VehicleLifetimeEconomy", t("caruspex::LivePage", "Verbrauch seit Neuwagen"), "km/l", unconfirmed],
+    ["VehicleRecentEconomy", t("caruspex::LivePage", "Verbrauch zuletzt (Fahrzeug)"), "km/l", unconfirmed],
+    ["TruckFuelEconomy", t("caruspex::LivePage", "Verbrauch (Lkw-Check)"), "km/l"],
   ];
   return rows.map(([name, label, unit, note], i) => ({ key: BUILTIN_DERIVED_KEY_BASE + i, name, label, unit, note }));
 }

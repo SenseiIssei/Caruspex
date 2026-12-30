@@ -520,6 +520,13 @@ impl Worker {
             | BuiltInDerived::FuelCostFuelLog => {
                 self.garage_derived_values.get(&derived.key()).copied()
             }
+            BuiltInDerived::VehicleLifetimeDistance
+            | BuiltInDerived::VehicleLifetimeFuel
+            | BuiltInDerived::VehicleLifetimeEconomy
+            | BuiltInDerived::VehicleRecentEconomy
+            | BuiltInDerived::TruckFuelEconomy => {
+                self.runtime_derived_values.get(&derived.key()).copied()
+            }
         }
     }
 
