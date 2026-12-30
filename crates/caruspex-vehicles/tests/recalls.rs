@@ -166,6 +166,53 @@ fn urgent_recalls_come_before_newer_ones() {
     assert!(list[urgent - 1].date < list[urgent].date);
 }
 
+/// Trade names that start like another car go to the car they mean.
+#[test]
+fn names_that_start_like_another_car_find_the_right_one() {
+    // An American "Beetle" of 2002 is the New Beetle, not the old one still built in Mexico.
+    assert!(recalls_for(generation("Volkswagen", "Käfer", "Typ 1"), 0).is_empty());
+    let list = recalls_for(generation("Volkswagen", "New Beetle", "I"), 2002);
+    assert!(numbers(&list).contains("07V063000"));
+    // "COROLLA MATRIX" is the Matrix, "MEGANE E-TECH PLUG-IN HYBRID" not the electric one.
+    let list = recalls_for(generation("Toyota", "Matrix", "E130"), 0);
+    assert!(numbers(&list).contains("15V285000"));
+    let list = recalls_for(generation("Renault", "Mégane E-Tech", "I"), 0);
+    assert!(!numbers(&list).contains("MGP230190"));
+    let list = recalls_for(generation("Renault", "Mégane", "IV"), 0);
+    assert!(numbers(&list).contains("MGP230190"));
+}
+
+/// The US file is UTF-8 with some Windows characters in old texts.
+#[test]
+fn texts_have_no_broken_characters() {
+    for (brand, text) in blocks() {
+        for line in text.lines() {
+            assert!(
+                !line.contains(['\u{fffd}', 'â', 'Â'])
+                    && !line.chars().any(|c| c.is_control() && c != '\t'),
+                "{brand}: {line}"
+            );
+        }
+    }
+}
+
+/// The Dutch register dates an old recall anew when it is changed. A recall of
+/// 2021 must not stand among those of 2025.
+#[test]
+fn a_changed_recall_keeps_its_first_day() {
+    let all: Vec<Recall> = catalog::all()
+        .iter()
+        .filter(|g| g.brand == "BMW" || g.brand == "Alpina")
+        .flat_map(|g| recalls_for(g, 0))
+        .collect();
+    let day = |number: &str| {
+        all.iter()
+            .find(|r| r.number == number)
+            .map(|r| &r.date[..4])
+    };
+    assert_eq!(day("MGP220258"), Some("2022"));
+}
+
 /// Both authorities list motorcycles under the make of the car.
 #[test]
 fn motorcycles_are_not_taken_for_cars() {

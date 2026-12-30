@@ -1680,6 +1680,8 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
             .range(0.0, 255.0),
         ],
     );
+    // 0x70 and 0x71 announce setpoint, reading and control of turbocharger A in
+    // bits 0 to 2, those of B in bits 3 to 5 (OBDb/SAEJ1979, JiapengLi/dbc).
     t.add(
         0x70,
         10,
@@ -1705,21 +1707,21 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
                 "kPa",
                 scaled(5, 2, 1.0, 32.0),
             )
-            .bit(2)
+            .bit(3)
             .range(0.0, 300.0),
             v(
                 tx("Ladedruck B", "Boost pressure B"),
                 "kPa",
                 scaled(7, 2, 1.0, 32.0),
             )
-            .bit(3)
+            .bit(4)
             .range(0.0, 300.0),
             v(
                 tx("Ladedruckregelung A", "Boost pressure control A"),
                 "",
                 bits_of(9, 0, 3),
             )
-            .bit(4)
+            .bit(2)
             .text(control_loop_text),
             v(
                 tx("Ladedruckregelung B", "Boost pressure control B"),
@@ -1764,21 +1766,21 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
                 "%",
                 percent(3),
             )
-            .bit(2)
+            .bit(3)
             .range(0.0, 100.0),
             v(
                 tx("Turbolader-Leitschaufeln B Stellung", "VGT B position"),
                 "%",
                 percent(4),
             )
-            .bit(3)
+            .bit(4)
             .range(0.0, 100.0),
             v(
                 tx("Turbolader-Regelung A", "VGT A control"),
                 "",
                 bits_of(5, 0, 3),
             )
-            .bit(4)
+            .bit(2)
             .text(control_loop_text),
             v(
                 tx("Turbolader-Regelung B", "VGT B control"),
@@ -2223,7 +2225,8 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
                     "ppm",
                     raw16(1 + 2 * i),
                 )
-                .bit(i as i32)
+                // A cold sensor has no value yet and answers FFFF.
+                .available(move |d| (d[0] >> i) & 1 != 0 && filled(d, 1 + 2 * i, 2))
                 .range(0.0, 3000.0)
             })
             .collect();
@@ -2479,6 +2482,7 @@ pub(super) fn build_table(english: bool) -> Vec<PidSpec> {
             "%",
             percent(3),
         )
+        .bit(3)
         .range(0.0, 100.0),
     );
     t.add(
