@@ -166,9 +166,22 @@ async fn device_of(p: &Peripheral) -> Option<BleDevice> {
     })
 }
 
+/// Windows, macOS and iOS keep every device ever seen until the program ends:
+/// an adapter that was unplugged long ago would still be offered, and tried.
+/// Not while one is connected: it is quiet, and iOS would let go of it.
+async fn forget_earlier_searches(central: &Adapter) {
+    for p in central.peripherals().await.unwrap_or_default() {
+        if p.is_connected().await.unwrap_or(false) {
+            return;
+        }
+    }
+    let _ = central.clear_peripherals().await;
+}
+
 async fn scan_async(milliseconds: u64) -> Result<Vec<BleDevice>, String> {
     let central = central().await?;
     ensure_powered(&central).await?;
+    forget_earlier_searches(&central).await;
     central
         .start_scan(ScanFilter::default())
         .await
@@ -581,6 +594,17 @@ mod tests {
         assert!(outcome.is_err());
         assert!(started.elapsed() < Duration::from_secs(5));
         assert_eq!(run(Duration::from_millis(1000), async { 7 }), Ok(7));
+    }
+
+    #[test]
+    #[ignore = "needs Bluetooth and a few devices in range"]
+    fn a_search_lists_only_what_it_heard_itself() {
+        let before = scan_ble_devices(4000).unwrap();
+        assert!(!before.is_empty(), "nothing in range");
+        // Too short to hear them all again.
+        let now = scan_ble_devices(0).unwrap();
+        println!("{} devices, then {}", before.len(), now.len());
+        assert!(now.len() < before.len());
     }
 
     #[test]

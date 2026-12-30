@@ -208,6 +208,14 @@ export function MotoSketch({ label }: { label: string }) {
   );
 }
 
+// Whether the sketch marks a place on the driver's side: only there the side
+// depends on the steering wheel. The exact spot counts before the coarse one;
+// an unknown place is most often there too.
+export function inDriverFootwell(location: number, spot: number): boolean {
+  if (spot in EXACT) return spot <= 6 || spot === 8;
+  return !(location in SPOTS) || location <= 4;
+}
+
 // The car seen from above with the socket marked: the exact spot when
 // data/obd_sockets.csv knows it, else the coarse location; 0 (unknown) marks
 // the usual spots, under the dashboard on the driver side first.

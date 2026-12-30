@@ -64,6 +64,9 @@ impl Trip {
             live_window_seconds: config.live_window_seconds,
         });
     }
+    pub fn set_price(&mut self, per_litre: f64, from_now: bool) {
+        self.computer.set_price(per_litre, from_now);
+    }
     pub fn start(&mut self) {
         if !self.running {
             self.computer.take_up();

@@ -372,7 +372,9 @@ the generators and translation checks. On Linux the system packages the interfac
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows needs the WebView2 runtime (part of Windows 10 and 11), macOS needs nothing extra.
+Windows needs the C++ build tools of Visual Studio (the workload "Desktop development with C++" of the
+[Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) and the WebView2 runtime (part of Windows 10
+and 11), macOS needs the command line tools of Xcode (`xcode-select --install`).
 
 Install the interface dependencies once, then build the command-line tool and the application:
 
@@ -440,7 +442,7 @@ upstream and opens an issue with what is new.
 cargo test --workspace
 ```
 
-About 1,260 tests run in a few minutes, all without a car. They cover the ELM327 response parser, trouble-code
+About 2,000 tests run in a few minutes, all without a car. They cover the ELM327 response parser, trouble-code
 decoding, PID conversion, vehicle profiles and the VIN decoder, the OBD-II and UDS services against the demo car,
 full KWP1281 and KWP2000 sessions against simulated control units, ENET (HSFZ) and DoIP against fake gateways,
 SLCAN, GVRET, candleLight and the J2534 path against fake devices and drivers, recordings and replay, and the analysis (health check, battery test,
@@ -598,10 +600,11 @@ Code, data and translations by:
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Reports from real cars and computers that led to a fix: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Reports from real cars and computers that led to a fix: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

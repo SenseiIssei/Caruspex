@@ -140,6 +140,13 @@ pub(crate) fn set_language(code: String) {
     apply_language(&code);
 }
 
+/// The units the pages show (metric, us or uk), so the sentences of the checks
+/// name the same ones.
+#[tauri::command]
+pub(crate) fn set_units(system: String) {
+    caruspex_i18n::set_units(caruspex_i18n::Units::from_key(&system));
+}
+
 /// Size of everything in the window (the font size of the settings), the
 /// way the zoom of a browser does it, so charts and the X-ray view keep
 /// their mouse positions.
@@ -1599,6 +1606,13 @@ pub(crate) fn clear_custom_pids(state: State<'_, AppState>) -> Result<()> {
 pub(crate) fn trip_reset(state: State<'_, AppState>, config: TripConfigArg) {
     if let Ok(mut trip) = state.trip.lock() {
         trip.reset(&config);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn trip_price(state: State<'_, AppState>, per_litre: f64, from_now: bool) {
+    if let Ok(mut trip) = state.trip.lock() {
+        trip.set_price(per_litre, from_now);
     }
 }
 

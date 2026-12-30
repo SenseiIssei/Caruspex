@@ -64,6 +64,9 @@ class TripComputer {
   private started = false;
   private distanceKm = 0;
   private fuelLitres = 0;
+  // What the fuel used under an earlier price cost, and how much it was.
+  private costBefore = 0;
+  private fuelBefore = 0;
   private drivingSeconds = 0;
   private movingSeconds = 0;
   private idleSeconds = 0;
@@ -94,6 +97,12 @@ class TripComputer {
     if (this.config.maxGapSeconds <= 0) this.config.maxGapSeconds = 5;
     if (this.config.liveWindowSeconds <= 0) this.config.liveWindowSeconds = 5;
     if (this.config.volumetricEfficiency <= 0) this.config.volumetricEfficiency = 0.85;
+  }
+
+  setPrice(perLitre: number, fromNow: boolean): void {
+    this.costBefore = fromNow ? this.summary().cost : 0;
+    this.fuelBefore = fromNow ? this.fuelLitres : 0;
+    this.config.fuelPricePerLitre = perLitre;
   }
 
   // On after a pause: the totals stay, nothing is added for the time between.
@@ -323,7 +332,7 @@ class TripComputer {
     const co2 = this.co2KgPerLitre();
     s.co2Kg = this.fuelLitres * co2;
     s.co2GramsPerKm = s.averageLitresPer100Km * co2 * 10;
-    s.cost = this.fuelLitres * this.config.fuelPricePerLitre;
+    s.cost = this.costBefore + (this.fuelLitres - this.fuelBefore) * this.config.fuelPricePerLitre;
 
     if (this.drivingSeconds > 0) {
       s.averageSpeedKmh = this.distanceKm / (this.drivingSeconds / 3600);
@@ -1426,6 +1435,7 @@ export const measureHandlers: PartialHandlers = {
   trip_reset: ({ config }) => {
     trip.computer = new TripComputer(config);
   },
+  trip_price: ({ perLitre, fromNow }) => trip.computer.setPrice(perLitre, fromNow),
   trip_start: () => {
     if (!trip.running) trip.computer.takeUp();
     trip.running = true;

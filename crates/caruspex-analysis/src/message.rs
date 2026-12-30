@@ -4,7 +4,7 @@
 //! other core text, so a report is translated into all languages, numbers
 //! included.
 
-use caruspex_i18n::{Language, Text, l, language};
+use caruspex_i18n::{Language, Measured, Text, convert, l, language};
 
 use crate::common::format_number;
 
@@ -87,13 +87,31 @@ impl Message {
         self.en.is_empty() && self.args.is_empty()
     }
 
-    /// The text in the active language.
+    /// The text in the active language and the units of the reader.
     pub fn text(&self) -> String {
-        let rendered: Vec<String> = self.args.iter().map(render_arg).collect();
+        let pattern = l(self.de, self.en);
+        let mut measured: Vec<Option<Measured>> = self
+            .args
+            .iter()
+            .map(|arg| match arg {
+                Arg::Number(value, decimals) => Some((*value, *decimals)),
+                _ => None,
+            })
+            .collect();
+        let converted = convert(pattern, &mut measured);
+        let rendered: Vec<String> = self
+            .args
+            .iter()
+            .zip(measured)
+            .map(|(arg, number)| match number {
+                Some((value, decimals)) => render_arg(&Arg::Number(value, decimals)),
+                None => render_arg(arg),
+            })
+            .collect();
         if self.en.is_empty() {
             return rendered.join(" ");
         }
-        fill(l(self.de, self.en), &rendered)
+        fill(converted.as_deref().unwrap_or(pattern), &rendered)
     }
 }
 
@@ -139,6 +157,7 @@ fn fill(pattern: &str, values: &[String]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use caruspex_i18n::{Units, with_language, with_units};
 
     #[test]
     fn messages_fill_their_arguments() {
@@ -148,5 +167,22 @@ mod tests {
         assert_eq!(raw("Fertig").args.len(), 1);
         assert!(Message::default().is_empty());
         assert!(!raw("x").is_empty());
+    }
+
+    #[test]
+    fn messages_follow_the_units_of_the_reader() {
+        let km = text("Kilometerstand: %1 km", "Mileage: %1 km").num(160_934.4, 0);
+        let hot = text("Kühlmittel %1 °C", "Coolant %1 °C").num(97.6, 0);
+        let both = Message::default().list(vec![km, hot]);
+        with_language(Language::English, || {
+            assert_eq!(both.text(), "Mileage: 160934 km, Coolant 98 °C");
+            with_units(Units::Us, || {
+                // 97.6 and not the rounded 98, which would be 208.4.
+                assert_eq!(both.text(), "Mileage: 100000 mi, Coolant 208 °F");
+            });
+            with_units(Units::Uk, || {
+                assert_eq!(both.text(), "Mileage: 100000 mi, Coolant 98 °C");
+            });
+        });
     }
 }

@@ -362,7 +362,7 @@ generator dan pemeriksaan terjemahan. Di Linux diperlukan paket sistem yang dibu
 sudo apt-get install libwebkit2gtk-4.1-dev librsvg2-dev libdbus-1-dev libudev-dev pkg-config
 ```
 
-Windows memerlukan runtime WebView2 (bagian dari Windows 10 dan 11), macOS tidak memerlukan tambahan apa pun.
+Windows memerlukan alat C++ dari Visual Studio (workload "Desktop development with C++" di [Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)) dan runtime WebView2 (bagian dari Windows 10 dan 11), macOS memerlukan alat baris perintah Xcode (`xcode-select --install`).
 
 Pasang dependensi antarmuka sekali saja, lalu bangun alat baris perintah dan aplikasinya:
 
@@ -430,7 +430,7 @@ di hulu dan membuka issue berisi apa yang baru.
 cargo test --workspace
 ```
 
-Sekitar 1.260 tes berjalan dalam beberapa menit, semuanya tanpa mobil. Tes-tes itu mencakup pengurai respons ELM327, penguraian
+Sekitar 2.000 tes berjalan dalam beberapa menit, semuanya tanpa mobil. Tes-tes itu mencakup pengurai respons ELM327, penguraian
 kode kesalahan, konversi PID, profil kendaraan dan pengurai VIN, layanan OBD-II dan UDS terhadap mobil demo,
 sesi KWP1281 dan KWP2000 penuh terhadap unit kontrol simulasi, ENET (HSFZ) dan DoIP terhadap gateway palsu,
 SLCAN dan jalur J2534 terhadap driver palsu, rekaman dan pemutaran ulang, serta analisis (pemeriksaan kesehatan, tes aki,
@@ -501,17 +501,22 @@ target/release/caruspex_cli read --tcp 127.0.0.1:35000
 | `read` | Lampu peringatan, kesiapan, dan kode kesalahan, dengan arti menurut merek bila VIN mengungkapkannya |
 | `vin` | VIN, apa yang dikatakannya (pabrikan, negara, tahun model, digit pemeriksa) dan mobil yang cocok dari katalog |
 | `freeze` | Setiap freeze frame, satu per kesalahan yang tersimpan |
+| `lifetime` | Jarak, bahan bakar, dan lama mesin menyala sejak mobil masih baru, seperti yang wajib diberikan mobil baru di UE sejak 2021. Belum dikonfirmasi: susunan jawabannya baru diperiksa pada satu mobil |
 | `health` | Pemeriksaan kesehatan: kesalahan, kesiapan, mode 06, dan deret data langsung (`--seconds N`, bawaan 15) |
 | `probe` | Tes adaptor: ELM327 itu sebenarnya apa, perintah mana yang dikenalnya, waktu bolak-balik |
 | `uds` | UDS di CAN: identifikasi dan memori kesalahan setiap unit kontrol (`--ids A,B,...` untuk alamat Anda sendiri) |
 | `custom` | Nilai pabrikan dan kustom dari paket bawaan (`--pack NAME`) atau CSV Torque (`--csv FILE`), sekali |
+| `log` | Nilai langsung sebagai CSV, baris demi baris ke file atau ke keluaran standar (`--pids 0C,0D`, `--every MS`, `--seconds N`), dengan memori yang sama kecilnya setelah sehari maupun setelah semenit |
+| `pids` | Nilai langsung yang ditawarkan mobil (mode 01) sebagai CSV, atau sebagai JSON dengan `--json`. Tidak ada VIN di dalam CSV |
 | `live`, `info`, `clear`, `ecus`, `ports`, `kklcheck` | Nilai langsung, VIN dan freeze frame pertama, penghapusan, semuanya per unit kontrol, port serial, uji mandiri kabel KKL |
 | `enet`, `interfaces` | Mencari mobil BMW dan Mini serta mobil DoIP di jaringan; mencantumkan antarmuka CAN di komputer ini (driver J2534, SocketCAN) |
+| `mcp` | Server MCP: program AI seperti Claude Desktop, Claude Code, VS Code, atau Cursor membaca mobil lewat Caruspex, lihat [docs/mcp.md](docs/mcp.md) |
 | `version`, `help` | Versi program, daftar lengkap perintah dan opsi |
 
-`--json` mencetak `read`, `vin`, `health`, `probe`, `freeze`, `uds`, dan `custom` sebagai JSON untuk skrip, `--record FILE`
+`--json` mencetak `read`, `clear`, `live`, `vin`, `health`, `probe`, `freeze`, `info`, `ecus`, `uds`, dan `custom` sebagai JSON untuk skrip, `--record FILE`
 menyimpan seluruh sesi dengan adaptor untuk `--replay`, `--fast-timing` mengalihkan adaptor ke pewaktuan
 adaptif yang agresif, `-v` mencatat setiap perintah adaptor (ke stderr bila bersama `--json`). `caruspex_cli help` mencantumkan semuanya.
+`--no-can` menjauhkan Toyota 4Runner tahun 2003 atau 2004 dari CAN (percobaan saja bisa mengganggu kontrol stabilitasnya).
 
 ```bash
 target/release/caruspex_cli health --demo --json > health.json
@@ -529,10 +534,12 @@ crates/caruspex-vehicles/   Pengurai VIN dan katalog kendaraan (merek, model, ge
 crates/caruspex-data/       Kode kesalahan, PID, alamat unit kontrol, pemetaan kode ke komponen
 crates/caruspex-link/       Jalur ke adaptor (serial, TCP, Bluetooth LE), driver ELM327, tes adaptor
 crates/caruspex-protocols/  OBD-II, UDS, KWP2000 dan KWP1281 (K-Line, byte demi byte)
-crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, SocketCAN, J2534 PassThru
+crates/caruspex-net/        BMW ENET (HSFZ), DoIP, SLCAN, GVRET, candleLight, SocketCAN, J2534 PassThru
 crates/caruspex-record/     Rekaman dan pemutaran ulang, nilai kustom (CSV Torque, paket PID), penulis JSON
 crates/caruspex-analysis/   Pemeriksaan kesehatan, panduan siklus berkendara, komputer perjalanan, pengatur waktu performa, tes aki
 crates/caruspex-demo/       Mobil demo bawaan: ELM327 dengan unit kontrol simulasi
+crates/caruspex-local/      Saluran lokal tempat aplikasi meminjamkan koneksinya ke caruspex_cli mcp
+crates/caruspex-mcp/        Server MCP untuk program AI (caruspex_cli mcp)
 crates/caruspex-cli/        Alat baris perintah, dengan tes berkas golden-nya
 app/src/                    Antarmuka: React 19 dan TypeScript (halaman, shell, state, laporan, i18n)
 app/src-tauri/              Aplikasi Tauri: jendela, perintah, pemeriksaan pembaruan, opsi baris perintah
@@ -581,10 +588,11 @@ Kode, data, dan terjemahan oleh:
 <a href="https://github.com/matt2005"><img src="https://github.com/matt2005.png?size=96" width="48" height="48" alt="matt2005" title="matt2005"></a>
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
+<a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
 
-Laporan dari mobil dan komputer nyata yang menghasilkan perbaikan: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [janokary](https://github.com/janokary), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Laporan dari mobil dan komputer nyata yang menghasilkan perbaikan: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
 <!-- /people -->
 
 <!-- legal -->

@@ -95,6 +95,8 @@ export interface Commands {
   // Tells the backend which language the interface shows, so core texts
   // (fault descriptions, value names, messages) arrive in it.
   set_language: Cmd<{ code: string }, void>;
+  // And which units it shows, so the sentences of the checks name the same.
+  set_units: Cmd<{ system: "metric" | "us" | "uk" }, void>;
   // Zoom of the whole window (the font size of the settings), 1 is normal.
   set_zoom: Cmd<{ scale: number }, void>;
   // The strips above and below the page on a phone follow the look.
@@ -303,6 +305,9 @@ export interface Commands {
   // the config (totals start from zero); while started, the backend feeds it
   // every live value the loop reads, like TripPage::onLiveValue did.
   trip_reset: Cmd<{ config: TripConfig }, void>;
+  // Another price during a trip. fromNow after filling up on the way: what was
+  // used before keeps its price. Otherwise it counts for the whole trip.
+  trip_price: Cmd<{ perLitre: number; fromNow: boolean }, void>;
   trip_start: Cmd<None, void>;
   // Stops feeding and answers with the summary at that moment.
   trip_stop: Cmd<None, TripSummary>;
