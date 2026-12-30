@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::TripPage",
+  "de": "Preis aus dem Tankbuch, der Rest im Tank ist eingerechnet.",
+  "en": "Price from the fuel log. What was left in the tank is counted in.",
+  "tr": {
+   "es": "Precio del registro de combustible; se ha tenido en cuenta lo que quedaba en el depósito.",
+   "fr": "Prix tiré du carnet de carburant, ce qui restait dans le réservoir est pris en compte.",
+   "pt": "Preço do registro de abastecimentos, já considerando o que restava no depósito.",
+   "it": "Prezzo dal registro dei rifornimenti, compreso ciò che restava nel serbatoio.",
+   "nl": "Prijs uit het tankboek, wat er nog in de tank zat is meegerekend.",
+   "pl": "Cena z dziennika tankowań, z uwzględnieniem paliwa, które zostało w zbiorniku.",
+   "cs": "Cena z knihy tankování, zbytek v nádrži je započítaný.",
+   "ru": "Цена из журнала заправок, остаток в баке учтён.",
+   "uk": "Ціна з журналу заправок, залишок у баку враховано.",
+   "tr": "Yakıt kaydındaki fiyat, depoda kalan yakıt hesaba katıldı.",
+   "ar": "السعر من سجل الوقود، مع احتساب ما كان متبقيًا في الخزان.",
+   "zh": "价格来自加油记录，已计入油箱中剩余的燃油。",
+   "ja": "給油記録からの価格です。タンクに残っていた燃料も計算に入っています。",
+   "ko": "주유 기록에서 가져온 가격이며, 탱크에 남아 있던 연료도 계산에 포함됩니다.",
+   "hi": "कीमत फ्यूल लॉग से है, टैंक में बचा ईंधन भी गिना गया है।",
+   "id": "Harga dari catatan bahan bakar, sisa bahan bakar di tangki sudah dihitung.",
+   "he": "המחיר מיומן הדלק, כולל מה שנשאר במכל."
+  }
+ },
+ {
+  "context": "caruspex::TripPage",
+  "de": "Preis der letzten Tankfüllung aus dem Tankbuch.",
+  "en": "Price of the last fill in the fuel log.",
+  "tr": {
+   "es": "Precio del último repostaje del registro de combustible.",
+   "fr": "Prix du dernier plein inscrit dans le carnet de carburant.",
+   "pt": "Preço do último abastecimento no registro de abastecimentos.",
+   "it": "Prezzo dell'ultimo rifornimento nel registro dei rifornimenti.",
+   "nl": "Prijs van de laatste tankbeurt uit het tankboek.",
+   "pl": "Cena ostatniego tankowania z dziennika tankowań.",
+   "cs": "Cena posledního tankování z knihy tankování.",
+   "ru": "Цена последней заправки из журнала заправок.",
+   "uk": "Ціна останньої заправки з журналу заправок.",
+   "tr": "Yakıt kaydındaki son yakıt alımının fiyatı.",
+   "ar": "سعر آخر تعبئة في سجل الوقود.",
+   "zh": "加油记录中最近一次加油的价格。",
+   "ja": "給油記録にある最後の給油の価格です。",
+   "ko": "주유 기록에 있는 마지막 주유의 가격입니다.",
+   "hi": "फ्यूल लॉग में आखिरी बार भरवाए गए ईंधन की कीमत।",
+   "id": "Harga pengisian terakhir dari catatan bahan bakar.",
+   "he": "המחיר של התדלוק האחרון ביומן הדלק."
+  }
+ },
+ {
+  "context": "caruspex::TripPage",
+  "de": "Preis der letzten Tankfüllung aus dem Tankbuch. Mit der Tankgröße in der Garage rechnet Caruspex auch den Rest im Tank ein.",
+  "en": "Price of the last fill in the fuel log. With the tank size in the garage, Caruspex also counts in what was left in the tank.",
+  "tr": {
+   "es": "Precio del último repostaje del registro de combustible. Con la capacidad del depósito en el garaje, Caruspex también tiene en cuenta lo que quedaba en el depósito.",
+   "fr": "Prix du dernier plein inscrit dans le carnet de carburant. Avec la capacité du réservoir dans le garage, Caruspex tient aussi compte de ce qui restait dans le réservoir.",
+   "pt": "Preço do último abastecimento no registro de abastecimentos. Com a capacidade do depósito na garagem, o Caruspex também considera o que restava no depósito.",
+   "it": "Prezzo dell'ultimo rifornimento nel registro dei rifornimenti. Con la capacità del serbatoio nel garage, Caruspex tiene conto anche di ciò che restava nel serbatoio.",
+   "nl": "Prijs van de laatste tankbeurt uit het tankboek. Met de tankinhoud in de garage rekent Caruspex ook mee wat er nog in de tank zat.",
+   "pl": "Cena ostatniego tankowania z dziennika tankowań. Gdy pojemność zbiornika jest wpisana w garażu, Caruspex uwzględnia też paliwo, które zostało w zbiorniku.",
+   "cs": "Cena posledního tankování z knihy tankování. S objemem nádrže v garáži Caruspex započítá i to, co v nádrži zbylo.",
+   "ru": "Цена последней заправки из журнала заправок. Если в гараже указан объём бака, Caruspex учитывает и остаток в баке.",
+   "uk": "Ціна останньої заправки з журналу заправок. Якщо в гаражі вказано об'єм бака, Caruspex враховує і залишок у баку.",
+   "tr": "Yakıt kaydındaki son yakıt alımının fiyatı. Garajda depo kapasitesi girilirse Caruspex depoda kalan yakıtı da hesaba katar.",
+   "ar": "سعر آخر تعبئة في سجل الوقود. عند إدخال سعة الخزان في الكراج يحسب Caruspex أيضًا ما كان متبقيًا في الخزان.",
+   "zh": "加油记录中最近一次加油的价格。在车库中填写油箱容量后，Caruspex 也会计入油箱中剩余的燃油。",
+   "ja": "給油記録にある最後の給油の価格です。ガレージにタンク容量を入力すると、タンクに残っていた燃料も計算に入れます。",
+   "ko": "주유 기록에 있는 마지막 주유의 가격입니다. 차고에 탱크 용량을 입력하면 탱크에 남아 있던 연료도 함께 계산합니다.",
+   "hi": "फ्यूल लॉग में आखिरी बार भरवाए गए ईंधन की कीमत। गैराज में टैंक की क्षमता भरने पर Caruspex टैंक में बचे ईंधन को भी गिनता है।",
+   "id": "Harga pengisian terakhir dari catatan bahan bakar. Jika kapasitas tangki diisi di garasi, Caruspex juga menghitung sisa bahan bakar di tangki.",
+   "he": "המחיר של התדלוק האחרון ביומן הדלק. כשקיבולת המכל רשומה במוסך, Caruspex מחשב גם את מה שנשאר במכל."
+  }
+ }
+]
