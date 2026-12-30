@@ -467,7 +467,7 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "BTreeMap::is_empty",
         deserialize_with = "lenient_lookup_tables"
     )]
-    pub lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
+    pub lookup_tables: BTreeMap<String, GarageLookupTable>,
     /// The fuel tank size in litres. Absent while the owner left it
     /// undefined: a calculation that needs the tank size then has no value.
     #[serde(
@@ -574,37 +574,101 @@ fn lenient_fuel_source<'de, D: serde::Deserializer<'de>>(
 /// make the whole car fail to load. A non-object becomes empty, and any entry
 /// whose value is not a list of finite `[x, y]` pairs is skipped while valid
 /// tables are kept.
+/// Interpolation mode for a named Garage lookup table.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum GarageCurveInterp {
+    #[default]
+    Linear,
+    Step,
+}
+
+impl GarageCurveInterp {
+    pub fn curve_kind(self) -> caruspex_record::CurveKind {
+        match self {
+            GarageCurveInterp::Linear => caruspex_record::CurveKind::Linear,
+            GarageCurveInterp::Step => caruspex_record::CurveKind::Step,
+        }
+    }
+}
+
+/// One named lookup table in a Garage car: either a bare list of `[x, y]`
+/// points (linear) or `{"points": [...], "interp": "linear" | "step"}`.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum GarageLookupTable {
+    Points(Vec<[f64; 2]>),
+    Curve {
+        points: Vec<[f64; 2]>,
+        #[serde(default)]
+        interp: GarageCurveInterp,
+    },
+}
+
+impl GarageLookupTable {
+    pub fn points(&self) -> &[[f64; 2]] {
+        match self {
+            GarageLookupTable::Points(p) | GarageLookupTable::Curve { points: p, .. } => p,
+        }
+    }
+
+    pub fn curve_kind(&self) -> caruspex_record::CurveKind {
+        match self {
+            GarageLookupTable::Points(_) => caruspex_record::CurveKind::Linear,
+            GarageLookupTable::Curve { interp, .. } => interp.curve_kind(),
+        }
+    }
+}
+
+impl From<Vec<[f64; 2]>> for GarageLookupTable {
+    fn from(points: Vec<[f64; 2]>) -> Self {
+        GarageLookupTable::Points(points)
+    }
+}
+
+fn parse_point_list(value: &serde_json::Value) -> Option<Vec<[f64; 2]>> {
+    let points = value.as_array()?;
+    let mut table = Vec::with_capacity(points.len());
+    for point in points {
+        let pair = point.as_array().filter(|p| p.len() == 2)?;
+        let (x, y) = (pair[0].as_f64()?, pair[1].as_f64()?);
+        if !x.is_finite() || !y.is_finite() {
+            return None;
+        }
+        table.push([x, y]);
+    }
+    Some(table)
+}
+
 pub(crate) fn lenient_lookup_tables<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
-) -> Result<BTreeMap<String, Vec<[f64; 2]>>, D::Error> {
+) -> Result<BTreeMap<String, GarageLookupTable>, D::Error> {
     let raw = serde_json::Value::deserialize(deserializer)?;
     let Some(obj) = raw.as_object() else {
         return Ok(BTreeMap::new());
     };
     let mut out = BTreeMap::new();
     for (name, value) in obj {
-        let Some(points) = value.as_array() else {
+        if let Some(table) = parse_point_list(value) {
+            out.insert(name.clone(), GarageLookupTable::Points(table));
             continue;
-        };
-        let mut table = Vec::with_capacity(points.len());
-        let mut valid = true;
-        for point in points {
-            let Some(pair) = point.as_array().filter(|p| p.len() == 2) else {
-                valid = false;
-                break;
-            };
-            let (Some(x), Some(y)) = (pair[0].as_f64(), pair[1].as_f64()) else {
-                valid = false;
-                break;
-            };
-            if !x.is_finite() || !y.is_finite() {
-                valid = false;
-                break;
-            }
-            table.push([x, y]);
         }
-        if valid {
-            out.insert(name.clone(), table);
+        if let Some(map) = value.as_object() {
+            let Some(pts_val) = map.get("points") else {
+                continue;
+            };
+            let Some(points) = parse_point_list(pts_val) else {
+                continue;
+            };
+            let interp = match map.get("interp") {
+                None => GarageCurveInterp::Linear,
+                Some(v) => match v.as_str() {
+                    Some("linear") => GarageCurveInterp::Linear,
+                    Some("step") => GarageCurveInterp::Step,
+                    _ => continue,
+                },
+            };
+            out.insert(name.clone(), GarageLookupTable::Curve { points, interp });
         }
     }
     Ok(out)
@@ -1969,11 +2033,12 @@ mod lookup_tables_tests {
         assert!(!lost);
         cars[0].lookup_tables.insert(
             "fuel_level".to_string(),
-            vec![[0.0, 0.0], [64.0, 40.0], [255.0, 100.0]],
+            GarageLookupTable::from(vec![[0.0, 0.0], [64.0, 40.0], [255.0, 100.0]]),
         );
-        cars[0]
-            .lookup_tables
-            .insert("passthrough".to_string(), Vec::new());
+        cars[0].lookup_tables.insert(
+            "passthrough".to_string(),
+            GarageLookupTable::from(Vec::new()),
+        );
         let text = serialise(&cars);
         assert!(
             text.contains("\"lookupTables\"") && text.contains("\"passthrough\": []"),
@@ -1989,8 +2054,8 @@ mod lookup_tables_tests {
         );
         assert!(!lost);
         assert_eq!(
-            hand[0].lookup_tables["sender"],
-            vec![[0.5, 100.0], [4.5, -0.25]]
+            hand[0].lookup_tables["sender"].points(),
+            &[[0.5, 100.0], [4.5, -0.25]][..]
         );
     }
 
@@ -2016,10 +2081,35 @@ mod lookup_tables_tests {
         assert!(cars[1].lookup_tables.is_empty());
         assert_eq!(cars[2].lookup_tables.len(), 2);
         assert_eq!(
-            cars[2].lookup_tables["good"],
-            vec![[0.0, 0.0], [100.0, 100.0]]
+            cars[2].lookup_tables["good"].points(),
+            &[[0.0, 0.0], [100.0, 100.0]][..]
         );
-        assert_eq!(cars[2].lookup_tables["empty"], Vec::<[f64; 2]>::new());
+        assert!(cars[2].lookup_tables["empty"].points().is_empty());
+    }
+
+    #[test]
+    fn lookup_tables_object_form_round_trips_and_skips_bad_interp() {
+        let (cars, lost) = parse(
+            r#"{ "version": 2, "cars": [ { "id": "van", "lookupTables": {
+                "steps": { "points": [[0, 1], [0.7, 2], [0.9, 3]], "interp": "step" },
+                "lin": { "points": [[0, 0], [1, 10]] },
+                "bad_interp": { "points": [[0, 0]], "interp": "cubic" }
+            } } ] }"#,
+        );
+        assert!(!lost);
+        assert_eq!(cars[0].lookup_tables.len(), 2);
+        assert_eq!(
+            cars[0].lookup_tables["steps"].curve_kind(),
+            caruspex_record::CurveKind::Step
+        );
+        assert_eq!(
+            cars[0].lookup_tables["lin"].curve_kind(),
+            caruspex_record::CurveKind::Linear
+        );
+        let text = serialise(&cars);
+        let (again, lost) = parse(&text);
+        assert!(!lost);
+        assert_eq!(again[0].lookup_tables, cars[0].lookup_tables);
     }
 }
 

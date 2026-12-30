@@ -301,6 +301,24 @@ describe("restoring the vehicle record from a backup", () => {
     expect(text).toContain("Lookup tables in the backup is invalid. The current value was kept.");
   });
 
+  it("keeps object-form lookupTables with interp step and drops invalid interp", async () => {
+    garageStore.set({ cars: [car(A, { ...before })], loaded: true });
+    await loadGarageBackup(
+      backup(
+        car(A, {
+          ...before,
+          lookupTables: {
+            steps: { points: [[0, 1], [0.7, 2]], interp: "step" },
+            bad: { points: [[0, 1]], interp: "cubic" } as unknown as [number, number][],
+          },
+        }),
+      ),
+    );
+    expect(get(A).lookupTables).toEqual({
+      steps: { points: [[0, 1], [0.7, 2]], interp: "step" },
+    });
+  });
+
   const tile = (pid: number) => ({ value: "pid:" + pid, form: "round", size: "large" }) as const;
 
   it("tells boards without a name and boards of the same name apart by their order", async () => {

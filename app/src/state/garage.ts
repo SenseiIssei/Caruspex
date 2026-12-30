@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageChainStage, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageChainStage, LookupTableEntry, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
 import { t, tn } from "../i18n";
 import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
@@ -1129,17 +1129,35 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
 
 // The named lookup tables of a car, out of a backup: only tables of points
 // [x, y] with finite numbers, as the backend reads them.
-function lookupTables(v: unknown): Record<string, [number, number][]> | undefined {
+function parsePointPairs(points: unknown): [number, number][] | undefined {
+  if (!Array.isArray(points)) return undefined;
+  const table: [number, number][] = [];
+  for (const p of points) {
+    if (!Array.isArray(p) || p.length !== 2 || !p.every((n) => typeof n === "number" && Number.isFinite(n))) return undefined;
+    table.push([p[0] as number, p[1] as number]);
+  }
+  return table;
+}
+
+function lookupTables(v: unknown): Record<string, LookupTableEntry> | undefined {
   if (!v || typeof v !== "object" || Array.isArray(v)) return undefined;
-  const out: Record<string, [number, number][]> = {};
-  for (const [name, points] of Object.entries(v as Record<string, unknown>)) {
-    if (!Array.isArray(points)) continue;
-    const table: [number, number][] = [];
-    for (const p of points) {
-      if (!Array.isArray(p) || p.length !== 2 || !p.every((n) => typeof n === "number" && Number.isFinite(n))) break;
-      table.push([p[0] as number, p[1] as number]);
+  const out: Record<string, LookupTableEntry> = {};
+  for (const [name, entry] of Object.entries(v as Record<string, unknown>)) {
+    const list = parsePointPairs(entry);
+    if (list) {
+      out[name] = list;
+      continue;
     }
-    if (table.length === points.length) out[name] = table;
+    if (entry && typeof entry === "object" && !Array.isArray(entry)) {
+      const obj = entry as Record<string, unknown>;
+      const pts = parsePointPairs(obj.points);
+      if (!pts) continue;
+      if (obj.interp === undefined) {
+        out[name] = { points: pts };
+      } else if (obj.interp === "linear" || obj.interp === "step") {
+        out[name] = { points: pts, interp: obj.interp };
+      }
+    }
   }
   return Object.keys(out).length > 0 ? out : undefined;
 }
