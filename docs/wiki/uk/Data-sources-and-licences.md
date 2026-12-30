@@ -1,4 +1,4 @@
-<!-- en: 27028a15 -->
+<!-- en: c7a1a49f -->
 # Джерела даних та ліцензії
 
 ## Програма
@@ -19,7 +19,7 @@
 | Коди двигунів | Wikipedia | CC BY-SA 4.0 |
 | Коди виробників у VIN | NHTSA, Wikidata, Wikibooks | суспільне надбання, CC0, CC BY-SA 4.0 |
 | Габарити | технічні листки виробників, Wikidata, нідерландський реєстр транспортних засобів [RDW](https://opendata.rdw.nl) | факти, CC0 |
-| Китайські назви автомобілів | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
+| Китайські, японські та корейські назви автомобілів | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Відкликання | RDW та NHTSA | CC0, суспільне надбання |
 | Шрифти | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

@@ -1,4 +1,4 @@
-<!-- en: 454de194 -->
+<!-- en: bbd42c89 -->
 # 数据与生成器
 
 Caruspex 的知识存放在文本文件里。Python 脚本把它们转成 Rust 表，编进程序。**绝不要编辑 `generated` 文件夹里的文件**：请修改它的来源并运行生成器。CI 会比对两者。
@@ -13,7 +13,7 @@ Caruspex 的知识存放在文本文件里。Python 脚本把它们转成 Rust �
 | 发动机代号 | `data/engines/` | `tools/gen_engines.py` |
 | VIN 中的厂家代码 | `data/wmi/` | `tools/gen_wmi.py` |
 | 尺寸 | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
-| 汽车的中文名称 | `data/names/` | `tools/gen_names.py` |
+| 汽车的中文、日文和韩文名称 | `data/names/` | `tools/gen_names.py` |
 | 3D 视图用的车身造型 | `data/shapes/` | `tools/gen_shapes.py` |
 | 召回 | 主管机构 | `tools/gen_recalls.py` |
 | 已测试车辆 | `data/tested.json` | `tools/readme_languages.py` |

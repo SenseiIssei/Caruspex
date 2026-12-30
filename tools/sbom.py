@@ -76,7 +76,7 @@ DATA_SETS = [
      "https://github.com/joshwardell/model3dbc", "model3dbc_commit"),
     ("engines", "Engine codes from Wikipedia", "CC-BY-SA-4.0", "data/engines", "https://en.wikipedia.org", None),
     ("wikidata", "Vehicle dimensions from Wikidata", "CC0-1.0", "data/wikidata", "https://www.wikidata.org", None),
-    ("names", "Chinese names of brands and models from Wikidata", "CC0-1.0", "data/names/zh.csv",
+    ("names", "Chinese, Japanese and Korean names of brands and models from Wikidata", "CC0-1.0", "data/names/zh.csv",
      "https://www.wikidata.org", None),
     ("unihan", "Traditional and simplified characters from the Unihan database", "Unicode-3.0", "data/names/zh_characters.csv",
      "https://www.unicode.org/reports/tr38/", None),

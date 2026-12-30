@@ -1,4 +1,4 @@
-<!-- en: 27028a15 -->
+<!-- en: c7a1a49f -->
 # Źródła danych i licencje
 
 ## Program
@@ -19,7 +19,7 @@ licencji zostaje przy nim. Biblioteki w środku i ich licencje są w
 | Kody silników | Wikipedia | CC BY-SA 4.0 |
 | Kody producentów z VIN | NHTSA, Wikidata, Wikibooks | domena publiczna, CC0, CC BY-SA 4.0 |
 | Wymiary | karty danych producentów, Wikidata, holenderski rejestr pojazdów [RDW](https://opendata.rdw.nl) | fakty, CC0 |
-| Chińskie nazwy aut | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
+| Chińskie, japońskie i koreańskie nazwy aut | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Akcje serwisowe | RDW i NHTSA | CC0, domena publiczna |
 | Czcionki | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

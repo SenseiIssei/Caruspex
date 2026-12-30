@@ -633,6 +633,6 @@ Caruspex는 무료 취미 프로젝트이며 [MIT 라이선스](LICENSE)에 적�
 - 엔진 코드는 위키백과 문서에서, CC BY-SA 4.0([data/engines](data/engines), 각 행에 문서와 버전 표시).
 - VIN 제조사 코드는 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)(퍼블릭 도메인)와 [Wikidata](https://www.wikidata.org)(CC0)에서 확인했습니다. 모델 코드와 여러 제조사가 함께 쓰는 코드는 [NHTSA 불만 신고 데이터](https://www.nhtsa.gov/nhtsa-datasets-and-apis)(퍼블릭 도메인)와 네덜란드 차량 등록부 RDW(CC0)의 집계로 확인했습니다. [위키책의 WMI 목록](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29)에만 있는 코드는 CC BY-SA 4.0이며 [data/wmi](data/wmi)에 따로 둡니다. VIN으로 알아낸 모델은 뉴질랜드(NZTA Waka Kotahi), 핀란드(Traficom), 우크라이나(내무부), 스페인(DGT)의 공개 차량 등록 데이터 집계에서 가져왔습니다(CC BY). 일본용 차량의 차대번호는 일본 국토교통성 [MLIT](https://www.mlit.go.jp/jidosha/) 목록도 편집하여 사용했습니다(Public Data License 1.0).
 - 차량 치수는 [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)에서, CC0.
-- 브랜드와 모델의 중국어 이름은 [Wikidata](https://www.wikidata.org)에서, CC0. 번체자와 간체자는 [Unihan 데이터베이스](https://www.unicode.org/reports/tr38/)에서, Unicode License V3.
+- 브랜드와 모델의 중국어, 일본어, 한국어 이름은 [Wikidata](https://www.wikidata.org)에서, CC0. 번체자와 간체자는 [Unihan 데이터베이스](https://www.unicode.org/reports/tr38/)에서, Unicode License V3.
 - SIL Open Font License 1.1 글꼴: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

@@ -634,6 +634,6 @@ Caruspex は無料の個人プロジェクトであり、[MIT ライセンス](L
 - エンジンコードは Wikipedia の記事から、CC BY-SA 4.0 ([data/engines](data/engines)、各行に記事と版を記載)。
 - VIN のメーカーコードは [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (パブリックドメイン) と [Wikidata](https://www.wikidata.org) (CC0) で確認し、モデルコードと共用コードは、[NHTSA の苦情データ](https://www.nhtsa.gov/nhtsa-datasets-and-apis) (パブリックドメイン) とオランダの車両登録データ RDW (CC0) の集計で確認しています。[Wikibooks の WMI 一覧](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) にしかないコードは CC BY-SA 4.0 で、[data/wmi](data/wmi) に分けて置いています。VIN から分かる車種は、ニュージーランド (NZTA Waka Kotahi)、フィンランド (Traficom)、ウクライナ (内務省)、スペイン (DGT) の公開車両登録データの集計によるもので、CC BY です。日本向けの車の車台番号は国土交通省 [MLIT](https://www.mlit.go.jp/jidosha/) の一覧も編集して使っています (公共データ利用規約 第1.0版、Public Data License 1.0)。
 - 車両の寸法は [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) から、CC0。
-- ブランドと車種の中国語名は [Wikidata](https://www.wikidata.org) から、CC0。繁体字と簡体字の対応は [Unihan データベース](https://www.unicode.org/reports/tr38/) から、Unicode License V3。
+- ブランドと車種の中国語名、日本語名、韓国語名は [Wikidata](https://www.wikidata.org) から、CC0。繁体字と簡体字の対応は [Unihan データベース](https://www.unicode.org/reports/tr38/) から、Unicode License V3。
 - SIL Open Font License 1.1 のフォント: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt))、Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt))、Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))。
 <!-- /legal -->

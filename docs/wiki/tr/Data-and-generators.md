@@ -1,4 +1,4 @@
-<!-- en: 454de194 -->
+<!-- en: bbd42c89 -->
 # Veriler ve üreteçler
 
 Caruspex'in bilgisi metin dosyalarında durur. Python betikleri bunları programa gömülen Rust tablolarına dönüştürür.
@@ -15,7 +15,7 @@ karşılaştırır.
 | Motor kodları | `data/engines/` | `tools/gen_engines.py` |
 | VIN üretici kodları | `data/wmi/` | `tools/gen_wmi.py` |
 | Ölçüler | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
-| Araçların Çince adları | `data/names/` | `tools/gen_names.py` |
+| Araçların Çince, Japonca ve Korece adları | `data/names/` | `tools/gen_names.py` |
 | 3B görünüm için gövde biçimleri | `data/shapes/` | `tools/gen_shapes.py` |
 | Geri çağırmalar | resmi kurumlar | `tools/gen_recalls.py` |
 | Test edilen araçlar | `data/tested.json` | `tools/readme_languages.py` |

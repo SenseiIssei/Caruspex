@@ -1,4 +1,4 @@
-<!-- en: 27028a15 -->
+<!-- en: c7a1a49f -->
 # 데이터 출처와 라이선스
 
 ## 프로그램
@@ -17,7 +17,7 @@
 | 엔진 코드 | Wikipedia | CC BY-SA 4.0 |
 | VIN의 제조사 코드 | NHTSA, Wikidata, Wikibooks | 퍼블릭 도메인, CC0, CC BY-SA 4.0 |
 | 치수 | 제조사 제원표, Wikidata, 네덜란드 차량 등록청 [RDW](https://opendata.rdw.nl) | 사실, CC0 |
-| 자동차의 중국어 이름 | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
+| 자동차의 중국어, 일본어, 한국어 이름 | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | 리콜 | RDW와 NHTSA | CC0, 퍼블릭 도메인 |
 | 글꼴 | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

@@ -24,5 +24,5 @@ Caruspex는 무료 취미 프로젝트이며 [MIT 라이선스](https://github.c
 - 엔진 코드는 위키백과 문서에서, CC BY-SA 4.0([data/engines](https://github.com/SenseiIssei/Caruspex/blob/main/data/engines), 각 행에 문서와 버전 표시).
 - VIN 제조사 코드는 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)(퍼블릭 도메인)와 [Wikidata](https://www.wikidata.org)(CC0)에서 확인했습니다. [위키책의 WMI 목록](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29)에만 있는 코드는 CC BY-SA 4.0이며 [data/wmi](https://github.com/SenseiIssei/Caruspex/blob/main/data/wmi)에 따로 둡니다.
 - 차량 치수는 [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)에서, CC0.
-- 브랜드와 모델의 중국어 이름은 [Wikidata](https://www.wikidata.org)에서, CC0. 번체자와 간체자는 [Unihan 데이터베이스](https://www.unicode.org/reports/tr38/)에서, Unicode License V3.
+- 브랜드와 모델의 중국어, 일본어, 한국어 이름은 [Wikidata](https://www.wikidata.org)에서, CC0. 번체자와 간체자는 [Unihan 데이터베이스](https://www.unicode.org/reports/tr38/)에서, Unicode License V3.
 - SIL Open Font License 1.1 글꼴: JetBrains Mono ([OFL.txt](https://github.com/SenseiIssei/Caruspex/blob/main/resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](https://github.com/SenseiIssei/Caruspex/blob/main/resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](https://github.com/SenseiIssei/Caruspex/blob/main/resources/fonts/OFL-PlusJakartaSans.txt)).

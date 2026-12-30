@@ -1,4 +1,4 @@
-<!-- en: 454de194 -->
+<!-- en: bbd42c89 -->
 # Дані та генератори
 
 Знання Caruspex зберігаються в текстових файлах. Python-скрипти перетворюють їх на таблиці Rust, які вбудовуються в програму.
@@ -14,7 +14,7 @@
 | Коди двигунів | `data/engines/` | `tools/gen_engines.py` |
 | Коди виробників у VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Габарити | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
-| Китайські назви автомобілів | `data/names/` | `tools/gen_names.py` |
+| Китайські, японські та корейські назви автомобілів | `data/names/` | `tools/gen_names.py` |
 | Форми кузовів для 3D-вигляду | `data/shapes/` | `tools/gen_shapes.py` |
 | Відкликання | органи влади | `tools/gen_recalls.py` |
 | Перевірені авто | `data/tested.json` | `tools/readme_languages.py` |

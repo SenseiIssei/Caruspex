@@ -1,4 +1,4 @@
-<!-- en: 27028a15 -->
+<!-- en: c7a1a49f -->
 # 数据来源与许可证
 
 ## 程序
@@ -17,7 +17,7 @@
 | 发动机代号 | Wikipedia | CC BY-SA 4.0 |
 | VIN 中的厂家代码 | NHTSA、Wikidata、Wikibooks | 公有领域、CC0、CC BY-SA 4.0 |
 | 尺寸 | 厂家技术参数表、Wikidata、荷兰车辆登记机构 [RDW](https://opendata.rdw.nl) | 事实、CC0 |
-| 汽车的中文名称 | Wikidata、Unicode (Unihan) | CC0、Unicode-3.0 |
+| 汽车的中文、日文和韩文名称 | Wikidata、Unicode (Unihan) | CC0、Unicode-3.0 |
 | 召回 | RDW 和 NHTSA | CC0、公有领域 |
 | 字体 | JetBrains Mono、Inter、Plus Jakarta Sans | SIL Open Font License 1.1 |
 
