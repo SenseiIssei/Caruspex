@@ -5210,3 +5210,127 @@ fn the_worker_finds_the_curves_where_the_calibration_tab_stores_them() {
 
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+/// A Toyota through an ELM327 with two units behind 750, 40 and 2A.
+#[derive(Clone, Default)]
+struct Behind750 {
+    header: String,
+    /// ATH1: the sender in front of every answer.
+    senders: bool,
+    answer: Vec<u8>,
+    asked: Arc<Mutex<Vec<String>>>,
+}
+
+impl Transport for Behind750 {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        } else if line == "ATH1" || line == "ATH0" {
+            self.senders = line == "ATH1";
+        }
+        let from = |id: &str| if self.senders { id } else { "" }.to_string();
+        let raw = self.header == "750" && !line.starts_with("AT");
+        if raw {
+            self.asked.lock().unwrap().push(line.clone());
+        }
+        let answer = match line.as_str() {
+            "ATZ" | "ATI" => "ELM327 v2.3".into(),
+            "ATDPN" => "6".into(),
+            "ATDP" => "ISO 15765-4 (CAN 11/500)".into(),
+            at if at.starts_with("AT") => "OK".into(),
+            "0100" => from("7E806") + "4100983B0011",
+            frame if raw && (frame.starts_with("40") || frame.starts_with("2A")) => {
+                let unit = &frame[..2];
+                let bytes = match &frame[4..6] {
+                    "3E" => "027E0000000000".to_string(),
+                    "14" => "01540000000000".to_string(),
+                    "19" => "035902FF000000".to_string(),
+                    service => format!("037F{service}31000000"),
+                };
+                from("758") + unit + &bytes
+            }
+            _ => "NO DATA".into(),
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "behind 750".into()
+    }
+}
+
+/// The units behind 750 share both ids. Each has a row of its own, and
+/// clearing one leaves the other alone.
+#[test]
+fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
+    let car = Behind750::default();
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(car.clone()),
+        protocol_order: "6".into(),
+    });
+    worker.car_family = Some("TOYOTA".into());
+    // The list of the brand, and the sweep over every address: 750 itself is
+    // one of those, but behind it the sweep alone would find nobody.
+    for family in ["TOYOTA", ""] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let progress = Collect::named(&events, "uds_scan_progress");
+        assert!(progress.iter().all(|p| p["request"] != 0x758), "{family:?}");
+        let mut rows: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| &r["row"])
+            .map(|r| {
+                let id = |key: &str| r[key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        rows.sort_unstable();
+        assert_eq!(rows, [(0x2A750, 0x2A758), (0x40750, 0x40758)], "{family:?}");
+    }
+
+    car.asked.lock().unwrap().clear();
+    worker.handle(Job::ClearUdsEcu {
+        request: 0x40750,
+        response: 0x40758,
+        extended29: false,
+        name: "Main body".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "uds_clear_result")[0]["ok"], true);
+    let asked = car.asked.lock().unwrap();
+    assert_eq!(asked[0], "400414FFFFFF0000");
+    assert!(asked.iter().all(|frame| frame.starts_with("40")));
+}
+
+/// The five units of the GR Supra share the request 6F1 and are only told
+/// apart by their answer. The list of the brand and the sweep ask all five.
+#[test]
+fn a_gr_supra_is_asked_for_the_units_read_on_it() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Behind750::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("WZ1DB4C00LW020001");
+    for family in ["TOYOTA", ""] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let asked = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .filter(|p| p["request"] == 0x6F1)
+            .count();
+        assert_eq!(asked, 5, "{family:?}");
+    }
+}

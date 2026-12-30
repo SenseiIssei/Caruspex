@@ -7,8 +7,8 @@ use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
     generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
-    name_swept_units, renault_address_sweep, units_of_model, usual_ecu_sweep, wide_ecu_sweep,
-    wide_unit,
+    name_swept_units, renault_address_sweep, units_of_model, units_with_sub_address,
+    usual_ecu_sweep, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -29,7 +29,8 @@ use caruspex_analysis::used_car::UnitFault;
 
 /// What a control unit is told apart by.
 fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
-    (def.request, def.response, def.extended29)
+    let (request, response) = def.ids();
+    (request, response, def.extended29)
 }
 
 /// The VIN a unit tells and its name. Only one of a known maker: an unwritten
@@ -42,10 +43,11 @@ fn unit_vin(ecu: &UdsEcu) -> Option<(String, String)> {
 }
 
 fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
+    let (request, response) = ecu.definition.ids();
     UdsEcuRow {
         way: Way::Uds.key(),
-        request: ecu.definition.request,
-        response: ecu.definition.response,
+        request,
+        response,
         extended29: ecu.definition.extended29,
         kind: ecu.definition.kind as i32,
         name: ecu.definition.name.clone(),
@@ -204,6 +206,9 @@ impl Worker {
         if self.car_family.is_none() {
             self.read_car_vin();
         }
+        // The sweep over all addresses knows no brand but the car's own.
+        let own = self.car_family.clone().unwrap_or_default();
+        let family = if family.is_empty() { &own } else { family };
         let picked = model_of(self.picked_for(&self.car_vin));
         let car = picked.or_else(|| match_vin(&decode_vin(&self.car_vin, 0)).generation);
         car.map_or_else(Vec::new, |g| {
@@ -391,6 +396,12 @@ impl Worker {
             self.leave_out(&mut list, family);
             if let Some(own) = self.car_family.as_deref() {
                 name_swept_units(&mut list, own);
+                if family.is_empty() {
+                    let mut units = units_with_sub_address(own);
+                    // They answer on 758: the sweep does not send there.
+                    list.retain(|d| !units.iter().any(|unit| d.request == unit.response));
+                    list.append(&mut units);
+                }
             }
         }
         // Units that are silent after a request to all units were only measured
@@ -500,7 +511,7 @@ impl Worker {
                     "name": def.name,
                     "index": turn,
                     "total": if again { total + silent.len() } else { total },
-                    "request": def.request,
+                    "request": def.ids().0,
                     "kind": def.kind as i32,
                 }),
             );

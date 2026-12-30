@@ -36,14 +36,15 @@ pub(crate) struct Scan {
 }
 
 /// The unit's name for `get_control_unit`: its request id, or the address
-/// behind a "b" at BMW, where every request goes to the same id.
+/// behind a "b" at BMW, where every request goes to the same id. At Toyota's
+/// 750 the sub-address goes in front of the id.
 fn unit_id(d: &EcuDefinition) -> String {
-    if d.extended_address >= 0 {
+    if d.request == 0x6F1 && d.extended_address >= 0 {
         format!("b{:02X}", d.extended_address)
     } else if d.extended29 {
         format!("{:08X}", d.request)
     } else {
-        format!("{:03X}", d.request)
+        format!("{:03X}", d.ids().0)
     }
 }
 
@@ -166,10 +167,12 @@ fn plan(car: &Car) -> Plan {
         badge.clone()
     };
     let mut list = ecu_definitions(&family);
+    let by_brand = !list.is_empty();
     if let Some(g) = model {
-        list.append(&mut units_of_model(&family, g.brand, g.model, g.generation));
+        // By the badge: these were read on this very model, whoever built it.
+        list.append(&mut units_of_model(&badge, g.brand, g.model, g.generation));
     }
-    if list.is_empty() || is_partial_list(&family) {
+    if !by_brand || is_partial_list(&family) {
         for (request, name) in USUAL {
             if !list.iter().any(|d| d.request == request) {
                 list.push(ecu_from_ids(request, request + 8, false, name));

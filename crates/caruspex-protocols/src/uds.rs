@@ -728,6 +728,19 @@ fn gm_part_number(bytes: &[u8]) -> String {
     }
 }
 
+/// The software numbers of a Toyota unit: 16 characters each, filled up with
+/// zeros, and with several of them their count in front.
+fn toyota_numbers(bytes: &[u8]) -> String {
+    let numbers = match bytes {
+        [count, rest @ ..] if rest.len() == 16 * usize::from(*count) => rest,
+        _ => bytes,
+    };
+    let numbers: Vec<String> = (numbers.chunks(16).map(clean_ascii))
+        .filter(|n| !n.is_empty())
+        .collect();
+    numbers.join(", ")
+}
+
 fn status_bits(dtc: &mut UdsDtc, status: u8) {
     dtc.status = status;
     dtc.test_failed = (status & 0x01) != 0;
@@ -1454,6 +1467,32 @@ impl<'a> Uds<'a> {
         }
     }
 
+    /// The identification of a Toyota unit. Its software numbers are under
+    /// 22 F181. The units of the older cars speak KWP2000, refuse service 22
+    /// and have them under 1A 88 01 (opendbc, toyota/values.py, MIT).
+    fn read_info_toyota(&mut self) -> UdsEcuInfo {
+        let ex = self.exchange(&[0x22, 0xF1, 0x81], SHORT_REQUEST_MS);
+        let mut software = String::new();
+        if let Some(numbers) = ex.data.strip_prefix(&[0xF1, 0x81]) {
+            software = toyota_numbers(numbers);
+        } else if ex.nrc.is_some()
+            && let Ok(data) = self.request(&[0x1A, 0x88, 0x01], SHORT_REQUEST_MS)
+            && let Some(numbers) = data.strip_prefix(&[0x88, 0x01])
+        {
+            software = toyota_numbers(numbers);
+        }
+        // A unit that does not know service 22 has none of the others either.
+        let mut info = if ex.nrc == Some(0x11) {
+            UdsEcuInfo::default()
+        } else {
+            self.read_info()
+        };
+        if info.software_version.is_empty() {
+            info.software_version = software;
+        }
+        info
+    }
+
     /// The identification of a control unit with GM's older protocol (Saab
     /// 9-3): it refuses service 22 with 7F 22 11 and names itself on service
     /// 1A, which only reads. `None` when the unit knows 22, or not 1A either.
@@ -1560,8 +1599,7 @@ const PARALLEL_WAIT_MS: u64 = 200;
 /// sends and hears both address widths side by side.
 fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
     if def.extended_address >= 0 {
-        // The answers of a batch begin with BMW's tester address.
-        if def.extended29 || def.extended_tester != BMW_TESTER {
+        if def.extended29 {
             return None;
         }
         return Some(IsoTpRequest {
@@ -1569,6 +1607,7 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
             response: def.response & 0x7FF,
             extended: false,
             target: Some((def.extended_address & 0xFF) as u8),
+            tester: def.extended_tester,
             data: data.to_vec(),
         });
     }
@@ -1578,6 +1617,7 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
         response: def.response & mask,
         extended: def.extended29,
         target: None,
+        tester: 0,
         data: data.to_vec(),
     })
 }
@@ -1828,7 +1868,14 @@ fn scan(
                 None
             };
             let by_older_service = older.is_some();
-            ecu.info = older.unwrap_or_else(|| uds.read_info());
+            ecu.info = older.unwrap_or_else(|| {
+                // The GR Supra is a BMW under its skin (6F1).
+                if def.family == "TOYOTA" && def.request != 0x6F1 {
+                    uds.read_info_toyota()
+                } else {
+                    uds.read_info()
+                }
+            });
             if ecu.info == UdsEcuInfo::default()
                 && let Some(info) = uds.bmw_older_info()
             {
