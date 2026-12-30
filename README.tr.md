@@ -524,7 +524,7 @@ ve çıkar (`tools/screenshots.sh` tüm takımı alır).
 ## Proje yapısı
 
 ```
-crates/caruspex-i18n/       Diller: kodda Almanca ve İngilizce, diğer 16'sı translations/ içinden
+crates/caruspex-i18n/       Diller: kodda Almanca ve İngilizce, diğer 17'si translations/ içinden
 crates/caruspex-vehicles/   VIN çözücü ve araç kataloğu (markalar, modeller, nesiller, soketler, veriyolları)
 crates/caruspex-data/       Arıza kodları, PID'ler, kontrol ünitesi adresleri, koddan bileşene eşleme
 crates/caruspex-link/       Adaptöre giden yollar (seri, TCP, Bluetooth LE), ELM327 sürücüsü, adaptör testi

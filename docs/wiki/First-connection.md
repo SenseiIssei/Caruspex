@@ -23,7 +23,7 @@ opened again from the settings and from the Connect page.
 |---|---|
 | USB | Plug it into the computer; leave the port on automatic. |
 | Bluetooth LE | Search and pick it. No pairing, with two exceptions: the OBDLink CX only accepts a new device in the first five minutes after it was plugged in, and the [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) asks for six digits. |
-| Classic Bluetooth | On a computer pair it in the system settings first, the PIN is usually `1234` or `0000`. |
+| Classic Bluetooth | On a computer pair it in the system settings first, the PIN is usually `1234` or `0000`. On an iPhone this works only with the OBDLink MX+, see [Phones and tablets](Phones-and-tablets.md#iphone-and-ipad). |
 | Wi-Fi | Join the network of the adapter first. Most use the address `192.168.0.10` and port `35000`, which is preset. Leave it as it is, then Caruspex also tries other known addresses in this network. |
 | ENET or DoIP | Connect the cable, wait up to a minute for an automatic address, choose **Network cable** and leave the field empty. |
 | ENET with its own Wi-Fi | Join its network. On a phone choose **ENET over Wi-Fi**, on a computer **Network cable**. On the iPhone type in the address of the car. |

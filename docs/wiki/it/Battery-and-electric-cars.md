@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Batterie e auto elettriche
 
 ## Il test della batteria a 12 V
@@ -13,8 +13,8 @@ con luci e riscaldamento accesi. Scegli prima il tipo di batteria, se lo conosci
 | Ricarica | da 13,8 a 14,8 V circa |
 
 Sono valori usuali d'officina a temperatura ambiente. Una batteria fredda dà valori più bassi, e le auto con start-stop
-cambiano apposta la tensione di ricarica. La misura avviene sulla presa diagnostica, quindi è un buon indizio, non un test
-di laboratorio.
+cambiano apposta la tensione di ricarica. Se l'auto non comunica la sua tensione, la pagina iniziale mostra quella misurata
+dall'adattatore e lo dice. La misura avviene sulla presa diagnostica, quindi è un buon indizio, non un test di laboratorio.
 
 ## La batteria di trazione
 

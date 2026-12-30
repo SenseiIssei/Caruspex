@@ -1,4 +1,4 @@
-<!-- en: a5026384 -->
+<!-- en: a5958fdc -->
 # İlk bağlantı
 
 Araca, bir [adaptöre](Choosing-an-adapter.md) ve yaklaşık beş dakikaya ihtiyacınız var. Yakında araç yok mu?
@@ -25,7 +25,7 @@ yeniden açılabilir.
 |---|---|
 | USB | Bilgisayara takın; portu otomatikte bırakın. |
 | Bluetooth LE | Arayın ve seçin. Eşleştirme yoktur, iki istisna dışında: OBDLink CX yeni bir cihazı yalnızca takıldıktan sonraki ilk beş dakikada kabul eder, [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) ise altı hane sorar. |
-| Klasik Bluetooth | Bilgisayarda önce sistem ayarlarından eşleştirin, PIN genellikle `1234` veya `0000` olur. |
+| Klasik Bluetooth | Bilgisayarda önce sistem ayarlarından eşleştirin, PIN genellikle `1234` veya `0000` olur. iPhone'da bu yalnızca OBDLink MX+ ile çalışır, bkz. [Telefonlar ve tabletler](Phones-and-tablets.md#iphone-and-ipad). |
 | Wi-Fi | Önce adaptörün ağına bağlanın. Çoğu, önceden ayarlı olan `192.168.0.10` adresini ve `35000` portunu kullanır. Olduğu gibi bırakırsanız Caruspex bu ağdaki bilinen diğer adresleri de dener. |
 | ENET veya DoIP | Kabloyu takın, otomatik bir adres için bir dakikaya kadar bekleyin, **Ağ kablosu** seçin ve alanı boş bırakın. |
 | Kendi Wi-Fi'si olan ENET | Ağına bağlanın. Telefonda **Wi-Fi üzerinden ENET**, bilgisayarda **Ağ kablosu** seçin. iPhone'da aracın adresini yazın. |

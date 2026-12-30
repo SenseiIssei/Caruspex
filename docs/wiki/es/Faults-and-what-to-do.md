@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Averías y qué hacer
 
 ## La memoria de averías
@@ -19,6 +19,9 @@ De cada código ves:
 | Pendiente | Detectada una vez, todavía sin confirmar. El testigo sigue apagado. |
 | Almacenada | Confirmada. El testigo del motor suele estar encendido. |
 | Permanente | No se puede borrar a mano. El coche la elimina cuando ha comprobado por sí mismo que la avería ha desaparecido. |
+
+Algunos coches, por ejemplo de Ford, también listan cada código cuya prueba simplemente aún no se ha ejecutado. Eso no son averías, así que Caruspex
+los deja fuera.
 
 En frenos, dirección, airbag y ABS, Caruspex no promete que puedas seguir conduciendo. Un código de avería no puede saberlo.
 

@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Zeigt der Tank oder ein anderer Fühler ungenau an, lässt sich das mit einer Kurve ausgleichen. Hier sammelt Caruspex die Messwerte dafür. Stimmen die Anzeigen, brauchst du das nicht.",
+  "en": "If the fuel level or another sensor reads inaccurately, a curve can correct it. Here Caruspex collects the readings for that. If the readings are right, you do not need this.",
+  "tr": {
+   "es": "Si el nivel de combustible u otro sensor indica valores inexactos, se puede corregir con una curva. Aquí Caruspex recopila las mediciones para ello. Si las indicaciones son correctas, no lo necesitas.",
+   "fr": "Si le niveau de carburant ou un autre capteur indique des valeurs imprécises, une courbe peut les corriger. Caruspex recueille ici les mesures nécessaires. Si les valeurs affichées sont justes, vous n'en avez pas besoin.",
+   "pt": "Se o nível de combustível ou outro sensor indicar valores imprecisos, uma curva pode corrigi-los. Aqui o Caruspex recolhe as medições para isso. Se as indicações estiverem certas, você não precisa disto.",
+   "it": "Se il livello del carburante o un altro sensore indica valori imprecisi, una curva può correggerli. Qui Caruspex raccoglie le misure necessarie. Se le indicazioni sono giuste, non ti serve.",
+   "nl": "Geeft het brandstofniveau of een andere sensor onnauwkeurig aan, dan kan een curve dat corrigeren. Hier verzamelt Caruspex de meetwaarden daarvoor. Klopt de weergave, dan heb je dit niet nodig.",
+   "pl": "Jeśli poziom paliwa lub inny czujnik wskazuje niedokładnie, można to skorygować krzywą. Tutaj Caruspex zbiera potrzebne do tego pomiary. Jeśli wskazania są prawidłowe, nie potrzebujesz tego.",
+   "cs": "Pokud hladina paliva nebo jiný snímač ukazuje nepřesně, lze to opravit křivkou. Caruspex zde pro ni sbírá naměřené hodnoty. Pokud údaje sedí, nepotřebujete to.",
+   "ru": "Если уровень топлива или другой датчик показывает неточно, это можно исправить кривой. Здесь Caruspex собирает для неё измерения. Если показания верны, вам это не нужно.",
+   "uk": "Якщо рівень пального або інший датчик показує неточно, це можна виправити кривою. Тут Caruspex збирає для неї вимірювання. Якщо покази правильні, вам це не потрібно.",
+   "tr": "Yakıt seviyesi veya başka bir sensör yanlış gösteriyorsa bu bir eğriyle düzeltilebilir. Caruspex bunun için gereken ölçümleri burada toplar. Göstergeler doğruysa buna ihtiyacınız yoktur.",
+   "ar": "إذا كان مستوى الوقود أو حساس آخر يعرض قيمًا غير دقيقة، فيمكن تصحيح ذلك بمنحنى. يجمع Caruspex هنا القياسات اللازمة لذلك. إذا كانت القيم المعروضة صحيحة، فلا تحتاج إلى هذا.",
+   "zh": "如果油量或其他传感器显示不准，可以用一条曲线来修正。Caruspex 在这里收集所需的测量值。如果显示正确，你就不需要它。",
+   "ja": "燃料残量やほかのセンサーの表示が不正確な場合は、曲線で補正できます。Caruspex はここでそのための測定値を集めます。表示が正しければ、必要ありません。",
+   "ko": "연료 잔량이나 다른 센서의 표시가 부정확하면 곡선으로 보정할 수 있습니다. 여기서 Caruspex가 그에 필요한 측정값을 모읍니다. 표시가 맞다면 필요하지 않습니다.",
+   "hi": "अगर ईंधन स्तर या कोई दूसरा सेंसर सही नहीं दिखाता, तो उसे एक कर्व से ठीक किया जा सकता है। Caruspex यहाँ इसके लिए माप इकट्ठा करता है। अगर दिखाए गए मान सही हैं, तो आपको इसकी ज़रूरत नहीं है।",
+   "id": "Jika level bahan bakar atau sensor lain menunjukkan nilai yang kurang tepat, hal itu bisa dikoreksi dengan kurva. Di sini Caruspex mengumpulkan hasil pengukuran untuk itu. Jika tampilannya sudah benar, Anda tidak memerlukannya.",
+   "he": "אם מפלס הדלק או חיישן אחר מציג ערכים לא מדויקים, אפשר לתקן זאת בעזרת עקומה. כאן Caruspex אוסף את המדידות הדרושות לכך. אם התצוגה נכונה, אין בזה צורך."
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Erst den Startwert übernehmen. Dann eine bekannte Menge zugeben, zum Beispiel 5 Liter tanken, und sie hier eintragen.",
+  "en": "Take the start value first. Then add a known amount, for example 5 litres of fuel, and enter it here.",
+  "tr": {
+   "es": "Primero toma el valor inicial. Después añade una cantidad conocida, por ejemplo 5 litros de combustible, e introdúcela aquí.",
+   "fr": "Relevez d'abord la valeur de départ. Ajoutez ensuite une quantité connue, par exemple 5 litres de carburant, et saisissez-la ici.",
+   "pt": "Primeiro registe o valor inicial. Depois adicione uma quantidade conhecida, por exemplo 5 litros de combustível, e introduza-a aqui.",
+   "it": "Prima rileva il valore iniziale. Poi aggiungi una quantità nota, per esempio 5 litri di carburante, e inseriscila qui.",
+   "nl": "Neem eerst de startwaarde over. Voeg daarna een bekende hoeveelheid toe, bijvoorbeeld 5 liter brandstof, en vul die hier in.",
+   "pl": "Najpierw zapisz wartość początkową. Potem dodaj znaną ilość, na przykład 5 litrów paliwa, i wpisz ją tutaj.",
+   "cs": "Nejprve převezměte počáteční hodnotu. Pak přidejte známé množství, například 5 litrů paliva, a zadejte ho sem.",
+   "ru": "Сначала примите начальное значение. Затем добавьте известное количество, например 5 литров топлива, и укажите его здесь.",
+   "uk": "Спочатку прийміть початкове значення. Потім додайте відому кількість, наприклад 5 літрів пального, і вкажіть її тут.",
+   "tr": "Önce başlangıç değerini alın. Sonra bilinen bir miktar ekleyin, örneğin 5 litre yakıt, ve bunu buraya girin.",
+   "ar": "خذ قيمة البداية أولًا. ثم أضف كمية معروفة، مثل 5 لترات من الوقود، وأدخلها هنا.",
+   "zh": "先记录起始值。然后加入已知的量，例如加 5 升油，并在这里填写。",
+   "ja": "まず開始値を取り込みます。次に、たとえば燃料 5 リットルなど、わかっている量を加えて、ここに入力します。",
+   "ko": "먼저 시작값을 기록하세요. 그런 다음 알고 있는 양(예: 연료 5리터)을 넣고 여기에 입력하세요.",
+   "hi": "पहले शुरुआती मान लें। फिर कोई ज्ञात मात्रा डालें, जैसे 5 लीटर ईंधन, और उसे यहाँ दर्ज करें।",
+   "id": "Ambil dulu nilai awal. Lalu tambahkan jumlah yang diketahui, misalnya 5 liter bahan bakar, dan masukkan di sini.",
+   "he": "קודם קולטים את ערך ההתחלה. אחר כך מוסיפים כמות ידועה, למשל 5 ליטר דלק, ומזינים אותה כאן."
+  }
+ },
+ {
+  "context": "caruspex::CalibrationTab",
+  "de": "Kennst du den wahren Wert, zum Beispiel bei vollem Tank, trag ihn hier ein. Caruspex merkt sich dazu, was der Sensor gerade misst.",
+  "en": "If you know the true value, for example with a full tank, enter it here. Caruspex remembers what the sensor measures at that moment.",
+  "tr": {
+   "es": "Si conoces el valor real, por ejemplo con el depósito lleno, introdúcelo aquí. Caruspex guarda junto a él lo que mide el sensor en ese momento.",
+   "fr": "Si vous connaissez la vraie valeur, par exemple avec le réservoir plein, saisissez-la ici. Caruspex retient ce que le capteur mesure à ce moment-là.",
+   "pt": "Se você souber o valor real, por exemplo com o depósito cheio, introduza-o aqui. O Caruspex guarda o que o sensor mede nesse momento.",
+   "it": "Se conosci il valore reale, per esempio con il serbatoio pieno, inseriscilo qui. Caruspex memorizza ciò che il sensore misura in quel momento.",
+   "nl": "Weet je de werkelijke waarde, bijvoorbeeld bij een volle tank, vul die dan hier in. Caruspex onthoudt wat de sensor op dat moment meet.",
+   "pl": "Jeśli znasz prawdziwą wartość, na przykład przy pełnym baku, wpisz ją tutaj. Caruspex zapamięta, co czujnik mierzy w tej chwili.",
+   "cs": "Pokud znáte skutečnou hodnotu, například při plné nádrži, zadejte ji sem. Caruspex si k ní zapamatuje, co snímač právě měří.",
+   "ru": "Если вы знаете истинное значение, например при полном баке, укажите его здесь. Caruspex запомнит, что датчик измеряет в этот момент.",
+   "uk": "Якщо ви знаєте справжнє значення, наприклад із повним баком, вкажіть його тут. Caruspex запам'ятає, що датчик вимірює в цей момент.",
+   "tr": "Gerçek değeri biliyorsanız, örneğin depo doluyken, buraya girin. Caruspex o anda sensörün ne ölçtüğünü kaydeder.",
+   "ar": "إذا كنت تعرف القيمة الحقيقية، مثلًا عندما يكون الخزان ممتلئًا، فأدخلها هنا. يحفظ Caruspex معها ما يقيسه الحساس في تلك اللحظة.",
+   "zh": "如果你知道真实值，例如油箱加满时，请在这里填写。Caruspex 会记下传感器此刻的测量值。",
+   "ja": "満タンのときなど、本当の値がわかっている場合はここに入力してください。Caruspex はそのときのセンサーの測定値を記録します。",
+   "ko": "연료 탱크가 가득 찼을 때처럼 실제 값을 알고 있으면 여기에 입력하세요. Caruspex가 그 순간 센서가 측정한 값을 함께 저장합니다.",
+   "hi": "अगर आपको असली मान पता है, जैसे टैंक पूरा भरा होने पर, तो उसे यहाँ दर्ज करें। Caruspex याद रखता है कि उस समय सेंसर क्या माप रहा है।",
+   "id": "Jika Anda tahu nilai sebenarnya, misalnya saat tangki penuh, masukkan di sini. Caruspex mengingat apa yang diukur sensor saat itu.",
+   "he": "אם הערך האמיתי ידוע, למשל כשהמכל מלא, מזינים אותו כאן. Caruspex זוכר מה החיישן מודד באותו רגע."
+  }
+ }
+]

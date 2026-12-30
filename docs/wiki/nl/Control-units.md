@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Regeleenheden
 
 Een auto heeft veel kleine computers. Een eenvoudige uitlezer vraagt alleen de motor. De pagina **Alle regeleenheden**
@@ -17,7 +17,8 @@ volledige scan wordt in de [garage](Garage-and-backup.md) bewaard en met de vori
 
 ## Goed om te weten
 
-- **Een eenheid die niet antwoordt** is misschien gewoon niet ingebouwd, of ze slaapt.
+- **Een eenheid die niet antwoordt** is misschien gewoon niet ingebouwd, of ze slaapt. Sommige eenheden blijven ongeveer vijf seconden stil na een
+  vraag aan alle eenheden. Ontbreekt er een die er zou moeten zijn, dan wacht Caruspex en vraagt het die eenheid nog een keer.
 - **Een eenheid die weigert** wordt getoond als "niet uitleesbaar", nooit als "geen fouten". Het resultaat noemt de eenheden die niet konden worden uitgelezen.
 - **Als de verbinding wegvalt** tijdens een scan, worden de eenheden daarna getoond als "niet gevraagd", niet als "niet ingebouwd".
 - **Auto's zonder CAN** laten een ELM327 vaak alleen de motor bereiken. Motorfouten, live-waarden en readiness werken daar nog wel.

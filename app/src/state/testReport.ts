@@ -3,7 +3,7 @@
 // unplugging the adapter does not take it away. The backend cleans it like
 // any report (problem_draft); the user sends it, nothing goes out by itself.
 import { call, type ConnectRoute, type FaultRow, type ProblemInput, type UdsEcuRow } from "../api";
-import { mailTo, testReportUrl } from "../lib/issue";
+import { mailTo, testReportUrl, type Letter, type Write } from "../lib/issue";
 import { createStore } from "../lib/store";
 import { isActive, unitName } from "../lib/unitFaults";
 import { problemInput } from "./problem";
@@ -142,7 +142,7 @@ export function reportText(r: Cleaned): string {
 
 export interface TestReport {
   text: string;
-  form: string;
+  form: Write;
 }
 
 export async function makeTestReport(run: TestRun, answers: Answers): Promise<TestReport> {
@@ -154,17 +154,17 @@ export async function makeTestReport(run: TestRun, answers: Answers): Promise<Te
   const input = { ...run.input, words: answers.words, details: lines.join("\n") };
   const cleaned = JSON.parse(await call("problem_draft", { input })) as Cleaned;
   const text = reportText(cleaned);
-  return { text, form: formUrl(cleaned, run.adapterKind, text) };
+  return { text, form: (copied) => formUrl(cleaned, run.adapterKind, text, copied) };
 }
 
-function formUrl(r: Cleaned, kind: string, text: string): string {
+function formUrl(r: Cleaned, kind: string, text: string, copied: boolean): Letter {
   const fields = { car: r.model, year: r.year ? String(r.year) : "", interface: kind, adapter: r.adapter, system: `${r.app} on ${r.system}` };
-  return testReportUrl(`Test report: ${r.model || "unknown car"}`, fields, text);
+  return testReportUrl(`Test report: ${r.model || "unknown car"}`, fields, text, copied);
 }
 
 // `whole` is false when the report is too long for the address of a mail;
 // the user pastes it then.
-export function mailUrl(text: string): { url: string; whole: boolean } {
+export function mailUrl(text: string, copied = true): Letter {
   const first = text.split("\n").find((l) => l.startsWith("Car: ")) ?? "";
-  return mailTo(`Test report: ${first.slice("Car: ".length)}`, text);
+  return mailTo(`Test report: ${first.slice("Car: ".length)}`, text, copied);
 }

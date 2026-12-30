@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Steuergeräte
 
 Ein Auto hat viele kleine Computer. Ein einfaches Lesegerät fragt nur den Motor. Die Seite **Alle Steuergeräte**
@@ -18,7 +18,8 @@ Jeder vollständige Suchlauf wird in der [Garage](Garage-and-backup.md) aufbewah
 
 ## Gut zu wissen
 
-- **Ein Gerät, das nicht antwortet**, ist vielleicht einfach nicht verbaut oder schläft.
+- **Ein Gerät, das nicht antwortet**, ist vielleicht einfach nicht verbaut oder schläft. Manche schweigen etwa fünf Sekunden lang,
+  nachdem alle Steuergeräte zugleich gefragt wurden. Fehlt eines, das da sein müsste, wartet Caruspex und fragt es noch einmal.
 - **Ein Gerät, das sich verweigert**, wird als „nicht lesbar“ angezeigt, nie als „keine Fehler“. Das Ergebnis nennt die
   Steuergeräte, die sich nicht lesen ließen.
 - **Bricht die Verbindung ab**, während gesucht wird, stehen die übrigen Steuergeräte als „nicht gefragt“ da, nicht als
