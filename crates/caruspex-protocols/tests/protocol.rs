@@ -164,6 +164,43 @@ fn obd_on_uds_detected_at_connect_classic_results_from_uds_answers() {
     }
 }
 
+/// 22 F804 and 22 F806 come without the number of items that service 09 puts
+/// in front (zeloscloud/zelos-extension-obd, MIT; a simulation, no recorded
+/// answer of a car was found). With the number they are read as well.
+#[test]
+fn calibration_ids_over_uds_with_and_without_a_count() {
+    let _lang = language(Language::English);
+    let ids = b"8V0906259H  00048V0906259H  0005";
+    let sums = [0x1C, 0x29, 0x1E, 0xB4, 0x01, 0x02, 0x03, 0x04];
+    let cases: [(&[u8], usize); 4] = [(&[], 1), (&[1], 1), (&[], 2), (&[2], 2)];
+    for (count, items) in cases {
+        for headers in [false, true] {
+            let answer = |info: u8, data: &[u8]| [&[0x62, 0xF8, info][..], count, data].concat();
+            let mut car = scripted_uds_car();
+            car.replies.insert(
+                "22F804".into(),
+                vec![long_reply(&answer(0x04, &ids[..16 * items]))],
+            );
+            let checksums = answer(0x06, &sums[..4 * items]);
+            let checksums = if checksums.len() > 7 {
+                long_reply(&checksums)
+            } else {
+                reply(&["62 F8 06 1C 29 1E B4"], &["7E8 07 62 F8 06 1C 29 1E B4"])
+            };
+            car.replies.insert("22F806".into(), vec![checksums]);
+            let mut elm = Elm327::new();
+            elm.connect(Box::new(car), "6").expect("connects");
+            if headers {
+                assert!(elm.set_headers(true));
+            }
+            let info = Obd2::new(&mut elm).read_ecu_info();
+            let all_ids = ["8V0906259H  0004", "8V0906259H  0005"];
+            assert_eq!(info[0].calibration_ids, all_ids[..items], "{count:?}");
+            assert_eq!(info[0].cvns, ["1C291EB4", "01020304"][..items], "{count:?}");
+        }
+    }
+}
+
 // Seen on a Mercedes Sprinter (CzarofAK/sprinter-wwh-obd, MIT): 54, and the
 // codes are still there.
 #[test]

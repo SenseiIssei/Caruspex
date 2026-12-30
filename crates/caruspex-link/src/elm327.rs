@@ -2141,9 +2141,10 @@ impl Elm327 {
                             continue;
                         }
                         let mut classic = d[1..].to_vec();
-                        // Service 09 had a count byte in front of these items.
-                        if bytes[0] == 0x09 && (item == 0x02 || item == 0x0A) {
-                            classic.insert(1, 1);
+                        if bytes[0] == 0x09
+                            && let Some(count) = missing_item_count(item, &d[2..])
+                        {
+                            classic.insert(1, count);
                         }
                         add(source_of(&last, m), classic);
                     }
@@ -2715,6 +2716,20 @@ impl Elm327 {
         self.protocol_id = '0';
         self.protocol_text = l("unbekannt", "unknown").to_string();
     }
+}
+
+/// Service 09 puts the number of items in front of the data, `22 F8xx` does
+/// not (zeloscloud/zelos-extension-obd, MIT). That number, if it is missing:
+/// a calibration ID (16 bytes) starts with a printable character, which no
+/// count is, and checksums are 4 bytes each.
+fn missing_item_count(info_type: u8, data: &[u8]) -> Option<u8> {
+    let (size, missing) = match info_type {
+        0x02 | 0x0A => return Some(1),
+        0x04 => (16, data.first().is_some_and(|&b| b >= 0x20)),
+        0x06 => (4, !data.is_empty() && data.len().is_multiple_of(4)),
+        _ => return None,
+    };
+    missing.then(|| u8::try_from(data.len().div_ceil(size)).unwrap_or(u8::MAX))
 }
 
 fn finish_uds(

@@ -19,8 +19,10 @@ fn with_unit(value: f64, unit: &str) -> Phrase {
     }
 }
 
+/// Value and limits are all zero bytes. On a scale that starts below zero
+/// (temperatures at -40 °C) those are its lowest number.
 fn not_run_yet(r: &MonitorResult) -> bool {
-    r.value == 0.0 && r.minimum == 0.0 && r.maximum == 0.0
+    r.value <= 0.0 && r.minimum == r.value && r.maximum == r.value
 }
 
 fn test_name(r: &MonitorResult) -> Phrase {

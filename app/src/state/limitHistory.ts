@@ -11,11 +11,12 @@ export const MAX_READINGS = 20;
 type Reading = Omit<GarageLimitTest, "values"> & { value: number | null };
 
 // Misfire counters have a judgement of their own in the health check, and a
-// test that has not run since clearing reports nothing but zeros.
+// test that has not run since clearing reports nothing but zeros. On a scale
+// that starts below zero (temperatures at -40 °C) those are its lowest number.
 function toReading(row: MonitorRow): Reading | null {
   const component = Number.parseInt(row.id, 16);
   if (component >= 0xa1 && component <= 0xad) return null;
-  if (row.value === 0 && row.minimum === 0 && row.maximum === 0) return null;
+  if (row.value <= 0 && row.minimum === row.value && row.maximum === row.value) return null;
   return {
     id: row.id,
     component: row.component,

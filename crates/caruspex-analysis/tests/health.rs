@@ -377,6 +377,8 @@ fn mode_06_limits_and_misfire_counters() {
             result(0x82, 0x21, 0.50, 0.0, 1.0), // far away: fine
             result(0x85, 0x01, 1.30, 0.0, 1.2), // failed
             result(0x86, 0x01, 0.0, 0.0, 0.0),  // not run yet: ignored
+            // The same for a temperature, whose scale starts at -40 C.
+            result(0x87, 0x31, -40.0, -40.0, -40.0),
             result(0x0C, 0xA2, 2.0, 0.0, 65535.0), // cylinder 1
             result(0x0C, 0xA3, 1.0, 0.0, 65535.0), // cylinder 2
             result(0x0C, 0xA4, 40.0, 0.0, 65535.0), // cylinder 3
@@ -403,6 +405,7 @@ fn mode_06_limits_and_misfire_counters() {
     );
     assert_eq!(r.find("mode06:01:85").unwrap().level, Level::Warning);
     assert!(r.find("mode06:01:86").is_none());
+    assert!(r.find("mode06:31:87").is_none());
     let m = r.find("misfire").unwrap();
     assert_eq!(m.level, Level::Warning);
     assert!(m.explanation.de.contains("Zylinder 3: 40"));
