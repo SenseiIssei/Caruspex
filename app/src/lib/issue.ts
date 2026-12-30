@@ -36,20 +36,37 @@ const NEEDED = ["car", "year", "interface", "adapter", "system"];
 
 export type FormFields = Partial<Record<keyof typeof FORM_HEADINGS, string>>;
 
-// The whole lines from the start that fit into an address.
-export function fitting(text: string, most: number): string {
-  if (encodeURIComponent(text).length <= most) return text;
-  const lines = text.split("\n");
-  let used = encodeURIComponent("...").length;
-  let n = 0;
-  for (; n < lines.length; n++) {
-    used += encodeURIComponent(`${lines[n]}\n`).length;
-    if (used > most) break;
-  }
-  return [...lines.slice(0, n), "..."].join("\n");
+export interface Letter {
+  url: string;
+  // Whether the whole report is in it.
+  whole: boolean;
 }
 
-export function testReportUrl(title: string, fields: FormFields, details: string, phone = isMobileApp): string {
+// Writes the address of an issue or a mail. `copied`: what does not fit is
+// on the clipboard.
+export type Write = (copied: boolean) => Letter;
+
+// Stands in the issue or the mail where the report belongs.
+export const pasteHere = (copied: boolean): string =>
+  copied ? "[Please paste the report here, it is copied already]\n" : '[Please press "Copy text" in Caruspex and paste the report here]\n';
+
+// The start of a text that fits into an address, with a note where it was
+// cut: at a line, or inside a long one, which may be all the user wrote.
+export function fitting(text: string, most: number, note: string): string {
+  if (encodeURIComponent(text).length <= most) return text;
+  let room = most - encodeURIComponent(`\n${note}`).length;
+  let end = 0;
+  let line = 0;
+  for (const c of text) {
+    room -= encodeURIComponent(c).length;
+    if (room < 0) break;
+    if (c === "\n") line = end;
+    end += c.length;
+  }
+  return `${text.slice(0, line > end / 2 ? line : end)}\n${note}`;
+}
+
+export function testReportUrl(title: string, fields: FormFields, details: string, copied = true, phone = isMobileApp): Letter {
   const ids = Object.keys(FORM_HEADINGS) as (keyof typeof FORM_HEADINGS)[];
   let start: string;
   if (phone) {
@@ -61,7 +78,8 @@ export function testReportUrl(title: string, fields: FormFields, details: string
     const filled = ids.filter((id) => fields[id]).map((id) => `&${id}=${encodeURIComponent(fields[id]!)}`);
     start = `${ISSUE_PAGE}?template=test-report.yml&title=${encodeURIComponent(title)}${filled.join("")}&details=`;
   }
-  return start + encodeURIComponent(fitting(details, ISSUE_LIMIT - start.length));
+  const text = fitting(details, ISSUE_LIMIT - start.length, `[Cut off] ${pasteHere(copied)}`);
+  return { url: start + encodeURIComponent(text), whole: text === details };
 }
 
 // Opens the page. On a phone the text is copied first, in case it gets lost
@@ -73,8 +91,19 @@ export async function openIssue(url: string, copied = false): Promise<void> {
 }
 
 // A mail with the text, or, when that is too long, with a place to paste it.
-export function mailTo(subject: string, body: string, limit = MAIL_LIMIT): { url: string; whole: boolean } {
+export function mailTo(subject: string, body: string, copied = true, limit = MAIL_LIMIT): Letter {
   const make = (text: string) => `mailto:${MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text.replace(/\n/g, "\r\n"))}`;
   const url = make(body);
-  return url.length <= limit ? { url, whole: true } : { url: make("[Please paste the report here]\n"), whole: false };
+  return url.length <= limit ? { url, whole: true } : { url: make(pasteHere(copied)), whole: false };
+}
+
+// Opens the issue or the mail with a report. What is too long is copied
+// first, in the press itself; the way opens without that too, and asks for
+// "Copy text".
+export async function carryLetter(to: "github" | "mail", write: Write, text: string): Promise<"whole" | "copied" | "not copied"> {
+  const { url, whole } = write(true);
+  const copied = !whole && (await copyText(text));
+  const address = whole || copied ? url : write(false).url;
+  await (to === "github" ? openIssue(address, !whole) : call("open_url", { url: address }));
+  return whole ? "whole" : copied ? "copied" : "not copied";
 }

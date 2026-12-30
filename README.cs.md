@@ -275,7 +275,7 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
   navazování spojení bajt po bajtu, falešné brány zastupují ENET a DoIP, falešný ovladač J2534 pokrývá cestu PassThru
   a simulátor ELM327 v Pythonu umožňuje spuštění aplikace od začátku do konce.
 - **Jedna sada překladů**: jádro a rozhraní sdílejí stejné soubory překladů v
-  `translations/<code>/`, v 18 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
+  `translations/<code>/`, v 19 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
   sestavuje své katalogy.
 - **Pozná každé auto**: dekodér VIN s 1 280 kódy výrobců a katalog více než 8 800
   generací modelů od roku 1980 ukazují, které auto je připojeno a co s ním funguje.
@@ -524,7 +524,7 @@ a skončí (`tools/screenshots.sh` pořídí celou sadu).
 ## Struktura projektu
 
 ```
-crates/caruspex-i18n/       Jazyky: němčina a angličtina v kódu, ostatních 16 z translations/
+crates/caruspex-i18n/       Jazyky: němčina a angličtina v kódu, ostatních 17 z translations/
 crates/caruspex-vehicles/   Dekodér VIN a katalog vozidel (značky, modely, generace, konektory, sběrnice)
 crates/caruspex-data/       Chybové kódy, PID, adresy řídicích jednotek, přiřazení kódu ke komponentě
 crates/caruspex-link/       Cesty k adaptéru (sériová, TCP, Bluetooth LE), ovladač ELM327, test adaptéru

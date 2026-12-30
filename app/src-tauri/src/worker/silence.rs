@@ -1,6 +1,6 @@
 // Control units on 29-bit CAN that answer no question of their own for some
 // seconds after every request to all units at once. Measured on a Fiat Doblo
-// (issue 427): the engine is silent for 5.2 s, the body computer answers at
+// (issue 427): the engine is silent for 5.2 to 5.6 s, the body computer answers at
 // once. Standard values are such requests, so beside them a manufacturer value
 // of that unit never comes. Only what a unit does decides: one that answers
 // right after such a request is left alone for good.
@@ -11,8 +11,7 @@ use caruspex_record::{CustomPid, CustomReading, DirectAsk, single_unit};
 
 use super::{Worker, clock};
 
-/// The 5.2 s measured, and a little more.
-pub(super) const WINDOW: Duration = Duration::from_millis(5500);
+pub(super) const WINDOW: Duration = caruspex_link::QUIET_UNITS;
 /// An answer before this shows that a unit is not silent. Not much shorter: over
 /// a slow adapter a question to one unit alone takes more than a second.
 const NOT_SILENT: Duration = Duration::from_millis(4500);

@@ -1,8 +1,9 @@
-<!-- en: 393a8a78 -->
+<!-- en: caf98ef4 -->
 # Telefoons en tablets
 
-De telefoonapp is hetzelfde programma als op de computer, met een indeling voor kleine schermen. **Noch de Android- noch de
-iPhone-app is al bevestigd met een echte adapter in een echte auto**, dus elke melding helpt.
+De telefoonapp is hetzelfde programma als op de computer, met een indeling voor kleine schermen. De Android-app heeft een paar echte auto's uitgelezen
+via Bluetooth, zie [Geteste auto's](Tested-cars.md). De iPhone-app heeft tot nu toe met **één echte auto** verbinding gemaakt, via Bluetooth LE. Dus
+elke melding helpt.
 
 ## Android
 
@@ -14,7 +15,7 @@ Heeft Android 7 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zo
 | Wifi, klassieke Bluetooth, Bluetooth LE | CAN-interfaces op de USB-poort |
 | USB-adapters aan een OTG-kabel (FTDI, CH340, CP210x, PL2303) | netwerkkabels (ENET, DoIP) |
 | KKL-kabels aan een OTG-adapter, alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd) | K+DCAN-kabels voor BMW |
-| CAN-interfaces (SLCAN, GVRET) en ENET-adapters met eigen wifi | meten op de achtergrond |
+| CAN-interfaces (SLCAN, GVRET) en ENET-adapters met eigen wifi | meten op de achtergrond, met twee uitzonderingen, zie hieronder |
 | demo-auto en opnames | |
 
 - **Toestemming**: Android 12 en nieuwer vragen om toegang tot *apparaten in de buurt*. Zonder die toestemming is geen enkele
@@ -22,6 +23,9 @@ Heeft Android 7 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zo
 - **Locatie**: tot en met Android 11 toont het systeem nieuwe Bluetooth-apparaten alleen als de app de locatie mag gebruiken
   en de locatie aan staat. Caruspex leest niet uit waar je bent. Al gekoppelde adapters werken ook zonder.
 - **Wifi-adapters** hebben geen internet. Vraagt Android of je verbonden wilt blijven, zeg dan ja.
+- **Op de achtergrond**: een gestarte [boordcomputer](Live-values.md#more-measuring-pages) en de
+  [kalibratie](Garage-and-backup.md#calibration) gaan door als je naar een andere app wisselt of het scherm uitzet. Een stille
+  melding laat dat zien. Alle andere pagina's stoppen. **Op de achtergrond blijven werken** in de instellingen zet dit uit.
 - **Bestanden**: opnames en logboeken staan in de eigen documentenmap van de app. Rapporten zijn HTML-pagina's.
 - **Updates**: de app laat zien dat er een nieuwe versie is en opent de releasepagina.
 
@@ -33,7 +37,7 @@ De app is in test via [TestFlight](https://testflight.apple.com/join/R3R5avF2) e
 
 | Werkt | Werkt niet |
 |---|---|
-| Bluetooth LE-adapters, bijvoorbeeld Vgate iCar Pro BLE, vLinker met LE, OBDLink CX, Veepeak BLE | klassieke Bluetooth: goedkope stekkers met een pincode, **OBDLink LX** |
+| Bluetooth LE-adapters, bijvoorbeeld Vgate iCar Pro BLE, vLinker met LE, OBDLink CX, Veepeak BLE, Kingbolen Ediag Elite (deze is bevestigd in een auto) | klassieke Bluetooth: goedkope stekkers met een pincode, **OBDLink LX** |
 | Wifi-adapters | USB-, KKL- en netwerkkabels, CAN-interfaces aan een kabel |
 | CAN-interfaces (SLCAN, GVRET) en ENET-adapters met eigen wifi | |
 | demo-auto en opnames | |

@@ -338,7 +338,7 @@ mod tests {
     }
 
     /// A Fiat Doblo as measured in issue 427: its engine ignores questions of
-    /// its own for 5.2 s after a request to all units.
+    /// its own for up to 5.6 s after a request to all units.
     #[derive(Default)]
     struct Doblo {
         header: String,

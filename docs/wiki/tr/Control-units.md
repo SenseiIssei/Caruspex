@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Kontrol üniteleri
 
 Bir araçta birçok küçük bilgisayar vardır. Basit bir okuyucu yalnızca motora sorar. **Tüm kontrol üniteleri** sayfası
@@ -17,7 +17,8 @@ Her tam tarama [garajda](Garage-and-backup.md) saklanır ve bir öncekiyle karş
 
 ## Bilmekte fayda var
 
-- **Yanıt vermeyen bir ünite** araçta hiç olmayabilir ya da uyuyordur.
+- **Yanıt vermeyen bir ünite** araçta hiç olmayabilir ya da uyuyordur. Bazı üniteler, tüm ünitelere sorulan bir sorudan sonra yaklaşık beş saniye
+  sessiz kalır. Orada olması gereken bir ünite eksikse Caruspex bekler ve ona bir kez daha sorar.
 - **Reddeden bir ünite** "okunamıyor" olarak gösterilir, asla "arıza yok" olarak değil. Sonuç, okunamayan ünitelerin adlarını verir.
 - **Tarama sırasında bağlantı koparsa**, sonraki üniteler "takılı değil" olarak değil, "sorulmadı" olarak gösterilir.
 - **CAN olmayan araçlar** bir ELM327'nin çoğu zaman yalnızca motora ulaşmasına izin verir. Motor arızaları, canlı değerler ve hazırlık durumu orada yine çalışır.

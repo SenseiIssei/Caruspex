@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Baterai dan mobil listrik
 
 ## Tes baterai 12 V
@@ -13,7 +13,8 @@ dan dengan lampu serta pemanas menyala. Kalau kamu tahu jenis baterainya, pilih 
 | Pengisian | sekitar 13,8 sampai 14,8 V |
 
 Itu nilai bengkel yang umum pada suhu ruangan. Baterai dingin terbaca lebih rendah, dan mobil dengan start-stop sengaja mengubah
-tegangan pengisiannya. Pengukuran dilakukan di soket diagnosis, jadi ini petunjuk yang bagus, bukan uji laboratorium.
+tegangan pengisiannya. Kalau mobil tidak memberitahukan tegangannya, halaman awal menampilkan tegangan yang diukur adaptor dan
+menyebutkan hal itu. Pengukuran dilakukan di soket diagnosis, jadi ini petunjuk yang bagus, bukan uji laboratorium.
 
 ## Baterai traksi
 

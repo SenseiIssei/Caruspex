@@ -14,17 +14,21 @@ import { Icon, type IconName } from "../components/Icon";
 import { toast } from "../components/Toast";
 import { Button, Card, Check, Note, Page, PageHeader, Select, Spinner, type Option } from "../components/ui";
 import { translator } from "../i18n";
-import { openIssue, testReportUrl } from "../lib/issue";
+import { copyText } from "../lib/clipboard";
+import { testReportUrl, type Letter } from "../lib/issue";
 import { isAndroid } from "../lib/platform";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { VIN_KEEP, maskPrivate } from "../lib/vin";
 import { navigate } from "../shell/nav";
+import { sendReport } from "../shell/sendReport";
 import { PasteNote, SecurityLink } from "../shell/ShareRecording";
 import { settingsStore } from "../state/session";
 import { PortChoice } from "./WorkshopShared";
 import "./KklFirstTestPage.css";
 
 const tr = translator("caruspex::KklFirstTestPage");
+const tp = translator("caruspex::Problem");
+const tu = translator("caruspex::Usability");
 
 // worker/kkl_test.rs: the simulated A2 of caruspex_demo::a2, with a fault
 // after a colon for the dev pages ("sim:a2:slow-read").
@@ -61,8 +65,7 @@ function findVin(report: KklTestReport): string {
 
 // The body of the issue: what ran, the verdict and the timing in short.
 // Everybody can read it, so it is masked whatever the box says.
-export function issueUrl(report: KklTestReport, variant: Variant, savedText: string): string {
-  const form = VARIANT_FORM[variant];
+export function issueText(report: KklTestReport, savedText: string): string {
   const lines = [
     `KKL ${report.kind === "cable" ? "cable test" : "first test on the car"} from Caruspex ${report.version}.`,
     "",
@@ -83,6 +86,11 @@ export function issueUrl(report: KklTestReport, variant: Variant, savedText: str
   );
   if (timing.length > 0) lines.push("", "Wake-up timing:", ...timing);
   if (savedText) lines.push("", `Please drag the file ${savedText.split(/[\\/]/).pop()} into this field so it is attached.`);
+  return maskPrivate(lines.join("\n"));
+}
+
+export function issueUrl(report: KklTestReport, variant: Variant, text: string, copied = true): Letter {
+  const form = VARIANT_FORM[variant];
   const vin = findVin(report).slice(0, VIN_KEEP);
   const latency = report.cable.latencyMs !== null ? `, latency timer ${report.cable.latencyMs} ms` : "";
   return testReportUrl(
@@ -94,7 +102,8 @@ export function issueUrl(report: KklTestReport, variant: Variant, savedText: str
       adapter: `${report.cable.description} (${report.cable.familyName}${latency})`,
       system: `${report.version} on ${report.platform}`,
     },
-    maskPrivate(lines.join("\n")),
+    text,
+    copied,
   );
 }
 
@@ -302,7 +311,14 @@ export default function KklFirstTestPage() {
 
   const send = () => {
     if (!report) return;
-    void openIssue(issueUrl(report, variant, attach)).catch((e: unknown) => toast(String(e), "warning"));
+    const text = issueText(report, attach);
+    void sendReport("github", (copied) => issueUrl(report, variant, text, copied), text);
+  };
+
+  const copy = async () => {
+    if (!report) return;
+    if (await copyText(issueText(report, attach))) toast(tp("Kopiert."), "success");
+    else toast(tu("Kopieren ging nicht, bitte den Text markieren."), "warning");
   };
 
   const cable = report?.cable;
@@ -445,6 +461,9 @@ export default function KklFirstTestPage() {
             ) : null}
             <Button icon="help" onClick={send}>
               {tr("Testbericht auf GitHub öffnen")}
+            </Button>
+            <Button variant="ghost" onClick={() => void copy()}>
+              {tp("Text kopieren")}
             </Button>
           </div>
           {saved ? <div className="subtle wrap ltr kft-path">{saved.text}</div> : null}

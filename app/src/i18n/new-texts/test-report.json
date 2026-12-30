@@ -382,29 +382,5 @@
    "id": "Buka di GitHub",
    "he": "פתח ב-GitHub"
   }
- },
- {
-  "context": "caruspex::TestReport",
-  "de": "Der Bericht ist kopiert. Bitte in die Mail einfügen.",
-  "en": "The report is copied. Please paste it into the mail.",
-  "tr": {
-   "es": "El informe está copiado. Pégalo en el correo.",
-   "fr": "Le rapport est copié. Colle-le dans le mail.",
-   "pt": "O relatório foi copiado. Cola-o no e-mail.",
-   "it": "Il rapporto è copiato. Incollalo nella mail.",
-   "nl": "Het verslag is gekopieerd. Plak het in de mail.",
-   "pl": "Raport skopiowano. Wklej go do maila.",
-   "cs": "Zpráva je zkopírovaná. Vlož ji do mailu.",
-   "ru": "Отчёт скопирован. Вставь его в письмо.",
-   "uk": "Звіт скопійовано. Встав його в лист.",
-   "tr": "Rapor kopyalandı. Lütfen e-postaya yapıştır.",
-   "ar": "تم نسخ التقرير. الصقه في الرسالة من فضلك.",
-   "zh": "报告已复制。请粘贴到邮件中。",
-   "ja": "レポートをコピーしました。メールに貼り付けてください。",
-   "ko": "보고서를 복사했습니다. 메일에 붙여 넣어 주세요.",
-   "hi": "रिपोर्ट कॉपी हो गई। कृपया उसे मेल में चिपकाएँ।",
-   "id": "Laporan sudah disalin. Tempelkan ke email.",
-   "he": "הדוח מועתק. אנא הדבק אותו בדואר."
-  }
  }
 ]

@@ -6,7 +6,7 @@ No necesitas un coche para echar un vistazo. En la página **Conectar** elige **
 
 ## 2. Elige tu idioma y tu modo
 
-Caruspex sigue el idioma de tu sistema. En los **Ajustes** puedes elegir uno de 18 idiomas y el aspecto claro u oscuro; ambos cambian en el siguiente arranque.
+Caruspex sigue el idioma de tu sistema. En los **Ajustes** puedes elegir uno de 19 idiomas y el aspecto claro u oscuro; ambos cambian en el siguiente arranque.
 
 El **modo principiante** muestra las páginas del día a día. El **modo profesional** añade las herramientas de taller: las páginas KKL, la adaptación, los comandos directos al adaptador y las direcciones de las unidades de control.
 

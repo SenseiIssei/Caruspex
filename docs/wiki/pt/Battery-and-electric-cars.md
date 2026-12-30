@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Bateria e carros elétricos
 
 ## O teste da bateria de 12 V
@@ -13,7 +13,8 @@ com faróis e aquecimento ligados. Escolha antes o tipo de bateria, se você sou
 | Carregando | cerca de 13,8 a 14,8 V |
 
 Esses são valores comuns de oficina em temperatura ambiente. Uma bateria fria marca menos, e carros com start-stop mudam a tensão
-de carga de propósito. A medição é feita na tomada de diagnóstico, então é uma boa indicação, não um teste de laboratório.
+de carga de propósito. Se o carro não informa a tensão, a página inicial mostra a que o adaptador mede e avisa
+isso. A medição é feita na tomada de diagnóstico, então é uma boa indicação, não um teste de laboratório.
 
 ## A bateria de tração
 

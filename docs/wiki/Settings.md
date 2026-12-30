@@ -27,6 +27,7 @@ These are for difficult adapters. The defaults fit almost everyone.
 | Extended diagnostic session | on | switch it off if you do not want it, see [Live values](Live-values.md#values-of-the-maker) |
 | Attempts for persistent clear | 5 | |
 | Ask before clearing | on | leave it on |
+| Keep running in the background (Android only) | on | switch it off if the trip computer and the calibration should stop when the app is not on the screen |
 
 ## Window and language
 
@@ -35,6 +36,11 @@ These are for difficult adapters. The defaults fit almost everyone.
   [Updates and verifying downloads](Updates-and-verifying-downloads.md).
 
 - **Units** and **Currency**: by region or picked by hand, for example miles, °F, gallons and mpg.
+
+## What belongs to one car
+
+Fuel, engine size, tank size, boards and own values are not in the settings. Caruspex keeps them with each car in the
+[garage](Garage-and-backup.md) and changes them by itself when you connect to another car. They are part of the backup.
 
 ## AI reads along
 
@@ -45,5 +51,5 @@ off until you switch it on. What that means is on [AI programs](AI-programs.md).
 
 - **Log**: the log can also be written into a file. Unlike the window, the file hides nothing and can contain the full VIN.
 - **Open storage location** shows the folder with everything Caruspex has stored.
-- **Delete all data** deletes the garage, the settings and the reports on this device. It cannot be undone. Nothing changes in
+- **Delete all data** deletes the garage, the calibration data, the settings and the reports on this device. It cannot be undone. Nothing changes in
   the car. Files you saved yourself stay.

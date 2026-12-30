@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Usterki i co robić
 
 ## Pamięć usterek
@@ -19,6 +19,9 @@ Przy każdym kodzie widzisz:
 | Oczekujące | Zauważone raz, jeszcze niepotwierdzone. Kontrolka jeszcze się nie świeci. |
 | Zapisany | Potwierdzony. Kontrolka silnika zwykle się świeci. |
 | Usterka trwała | Nie da się jej skasować ręcznie. Auto usunie ją, gdy samo stwierdzi, że usterka zniknęła. |
+
+Niektóre auta, na przykład Forda, wypisują też każdy kod, którego test po prostu jeszcze się nie odbył. To nie są usterki, więc Caruspex
+je pomija.
 
 Przy hamulcach, układzie kierowniczym, poduszce powietrznej i ABS Caruspex nie obiecuje, że możesz jechać dalej. Kod usterki
 nie może tego wiedzieć.
