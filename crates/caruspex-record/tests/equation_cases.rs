@@ -1365,3 +1365,59 @@ fn two_tanks_in_percent_are_weighted_by_their_capacities() {
         assert_eq!(eval(&percent, &missing), Ok(None), "{missing:?}");
     }
 }
+
+#[test]
+fn integral_skips_gap_events_and_backwards_clock_without_time_limit() {
+    let eq = TorqueEquation::new("INTEGRAL(A)");
+    let mut state = EquationState::new();
+    // Continuous polling over a 20-second interval (no time-based limit!):
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 0.0).unwrap(), 0.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.0).unwrap(), 200.0);
+
+    // Gap event (disconnect / pause / demo jump): adds nothing, even for 0.1 s.
+    state.mark_gap_all();
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.1).unwrap(), 200.0);
+    // Next good reading starts a new interval.
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 22.1).unwrap(), 220.0);
+
+    // Single-PID gap event (dropped from polling): adds nothing.
+    state.mark_gap(1);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 23.1).unwrap(), 220.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 24.1).unwrap(), 230.0);
+
+    // Backwards clock: adds nothing and opens a new interval from the reading.
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.0).unwrap(), 230.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 21.0).unwrap(), 240.0);
+
+    // Failed/missing reading: closes the open interval so the following good
+    // reading adds nothing across the failure.
+    assert!(eq.evaluate_at(&[], &mut state, 1, 22.0).is_err());
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 23.0).unwrap(), 240.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 24.0).unwrap(), 250.0);
+}
+
+#[test]
+fn derived_fuel_car_settings_follow_fuel_type() {
+    use caruspex_record::{CarSetting, CarSettings};
+    let petrol = CarSettings {
+        engine_fuel: Some(1.0),
+        ..CarSettings::default()
+    };
+    let diesel = CarSettings {
+        engine_fuel: Some(2.0),
+        ..CarSettings::default()
+    };
+    let unset = CarSettings::default();
+
+    assert_eq!(CarSetting::AirFuelRatio.value(&petrol), Some(14.7));
+    assert_eq!(CarSetting::FuelDensity.value(&petrol), Some(0.745));
+    assert_eq!(CarSetting::FuelCO2.value(&petrol), Some(2.31));
+
+    assert_eq!(CarSetting::AirFuelRatio.value(&diesel), Some(14.5));
+    assert_eq!(CarSetting::FuelDensity.value(&diesel), Some(0.832));
+    assert_eq!(CarSetting::FuelCO2.value(&diesel), Some(2.65));
+
+    assert_eq!(CarSetting::AirFuelRatio.value(&unset), None);
+    assert_eq!(CarSetting::FuelDensity.value(&unset), None);
+    assert_eq!(CarSetting::FuelCO2.value(&unset), None);
+}

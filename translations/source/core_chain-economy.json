@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c-chain-economy-1",
+  "de": "Durchschnittliche Reichweite je Liter",
+  "en": "Average distance per litre"
+ },
+ {
+  "id": "c-chain-economy-2",
+  "de": "Durchschnittliche Kilometer je Liter laut Steuergerät.",
+  "en": "Average kilometres per litre reported by the control unit."
+ }
+]

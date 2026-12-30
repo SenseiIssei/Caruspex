@@ -423,6 +423,9 @@ enum SlotState {
         acc: f64,
         prev: f64,
         last_time: f64,
+        /// False after any gap event (disconnect, pause, failed/invalid reading,
+        /// dropped from polling, explicit demo jump, or backwards clock).
+        open: bool,
     },
     Rate {
         prev: f64,
@@ -483,6 +486,29 @@ impl EquationState {
     /// from scratch, ignoring older history.
     pub fn reset_pid(&mut self, pid_key: i32) {
         self.slots.retain(|&(key, _), _| key != pid_key);
+    }
+
+    /// Marks a gap event for one PID's `INTEGRAL(x)` slots: closes the open
+    /// interval without changing the accumulated total, so nothing is added
+    /// across the gap and the next good reading starts a new interval.
+    pub fn mark_gap(&mut self, pid_key: i32) {
+        for (&(key, _), slot) in &mut self.slots {
+            if key == pid_key
+                && let SlotState::Integral { open, .. } = slot
+            {
+                *open = false;
+            }
+        }
+    }
+
+    /// Marks a gap event for every `INTEGRAL(x)` slot (disconnect, pause,
+    /// exclusive scan, or explicit demo-clock jump).
+    pub fn mark_gap_all(&mut self) {
+        for slot in self.slots.values_mut() {
+            if let SlotState::Integral { open, .. } = slot {
+                *open = false;
+            }
+        }
     }
 
     /// Clears the slots of these nodes, for RESET.
@@ -1990,11 +2016,27 @@ impl Evaluator<'_> {
     }
 
     fn eval_stateful(&mut self, index: usize, node: &Node) -> Calculated {
-        let (param, val) = if node.args.len() == 1 {
-            let v = self.number(node.args[0])?;
-            if !v.is_finite() {
-                return Err(not_finite());
+        let close_integral_on_gap = |state: &mut Option<&mut EquationState>, key: (i32, usize)| {
+            if node.op == Op::Integral
+                && let Some(st) = state.as_deref_mut()
+                && let Some(SlotState::Integral { open, .. }) = st.slots.get_mut(&key)
+            {
+                *open = false;
             }
+        };
+        let slot_key = (self.pid_key, index);
+        let (param, val) = if node.args.len() == 1 {
+            let v = match self.number(node.args[0]) {
+                Ok(v) if v.is_finite() => v,
+                Ok(_) => {
+                    close_integral_on_gap(&mut self.state, slot_key);
+                    return Err(not_finite());
+                }
+                Err(e) => {
+                    close_integral_on_gap(&mut self.state, slot_key);
+                    return Err(e);
+                }
+            };
             (0.0, v)
         } else {
             let p = self.number(node.args[0])?;
@@ -2221,13 +2263,17 @@ impl Evaluator<'_> {
                     acc,
                     prev,
                     last_time,
+                    open,
                 }) => {
-                    let dt = (now - *last_time).max(0.0);
-                    if dt > 0.0 {
-                        *acc += 0.5 * (*prev + val) * dt;
+                    // Only count intervals between consecutive good readings.
+                    // Any gap event (open == false) or backwards clock (now < last_time)
+                    // adds nothing; this good reading opens a new interval.
+                    if *open && now > *last_time {
+                        *acc += 0.5 * (*prev + val) * (now - *last_time);
                     }
                     *prev = val;
                     *last_time = now;
+                    *open = true;
                     Ok(*acc)
                 }
                 _ => {
@@ -2237,6 +2283,7 @@ impl Evaluator<'_> {
                             acc: 0.0,
                             prev: val,
                             last_time: now,
+                            open: true,
                         },
                     );
                     Ok(0.0)
@@ -2821,7 +2868,7 @@ macro_rules! car_settings {
         }
 
         impl CarSetting {
-            pub const ALL: [CarSetting; 17] = [$(CarSetting::$variant,)*];
+            pub const ALL: [CarSetting; 20] = [$(CarSetting::$variant,)*];
 
             /// The name inside car{...}.
             pub fn name(self) -> &'static str {
@@ -2857,6 +2904,9 @@ car_settings! {
     OwnValues => "Auswahl der Werte", "Selection of values", "";
     DedicatedAdapters => "Feste Adapter", "Dedicated adapters", "";
     XrayModel => "Eigenes 3D-Modell", "Own 3D model", "";
+    AirFuelRatio => "Luft-Kraftstoff-Verhältnis", "Air-fuel ratio", "";
+    FuelDensity => "Kraftstoffdichte", "Fuel density", "kg/l";
+    FuelCO2 => "CO2 je Liter", "CO2 per litre", "kg/l";
 }
 
 /// Keys of the car settings when they are shown as values. Far above the
@@ -2898,6 +2948,21 @@ impl CarSetting {
             CarSetting::TankCapacity => settings.tank_litres.map(CarValue::Number),
             CarSetting::FuelType => settings.engine_fuel.map(CarValue::Number),
             CarSetting::Displacement => settings.displacement_litres.map(CarValue::Number),
+            CarSetting::AirFuelRatio => match settings.engine_fuel {
+                Some(1.0) => Some(CarValue::Number(14.7)),
+                Some(2.0) => Some(CarValue::Number(14.5)),
+                _ => None,
+            },
+            CarSetting::FuelDensity => match settings.engine_fuel {
+                Some(1.0) => Some(CarValue::Number(0.745)),
+                Some(2.0) => Some(CarValue::Number(0.832)),
+                _ => None,
+            },
+            CarSetting::FuelCO2 => match settings.engine_fuel {
+                Some(1.0) => Some(CarValue::Number(2.31)),
+                Some(2.0) => Some(CarValue::Number(2.65)),
+                _ => None,
+            },
             _ => settings.other.get(self.name()).cloned(),
         };
         match value {
