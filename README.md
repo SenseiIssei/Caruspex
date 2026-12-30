@@ -539,7 +539,7 @@ few seconds and quits (`tools/screenshots.sh` takes the whole set).
 ## Project structure
 
 ```
-crates/caruspex-i18n/       Languages: German and English in the code, the other 16 from translations/
+crates/caruspex-i18n/       Languages: German and English in the code, the other 17 from translations/
 crates/caruspex-vehicles/   VIN decoder and the vehicle catalog (brands, models, generations, sockets, buses)
 crates/caruspex-data/       Trouble codes, PIDs, control unit addresses, code-to-component mapping
 crates/caruspex-link/       Ways to the adapter (serial, TCP, Bluetooth LE), ELM327 driver, adapter check

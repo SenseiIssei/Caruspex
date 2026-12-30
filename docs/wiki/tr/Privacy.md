@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Gizlilik
 
 Caruspex cihazınızda çalışır. Hesap, bulut ve izleme yoktur.
@@ -9,6 +9,7 @@ Caruspex cihazınızda çalışır. Hesap, bulut ve izleme yoktur.
 |---|---|
 | Ayarlar | her zaman |
 | Garaj: VIN, kontroller, kilometre, taramalar, yolculuklar, notlarınız | bir araç bağlandıktan sonra |
+| Kalibrasyon verileri: seçtiğiniz sensörlerin okumaları; tarih, yer ve VIN olmadan | yalnızca bir araç için açarsanız |
 | Kayıtlar, CSV dosyaları, raporlar | yalnızca siz kaydettiğinizde |
 | Günlük (log) dosyası | yalnızca açarsanız |
 | Çökme ve sorun raporları | yalnızca bir çökmeden sonra veya siz oluşturduğunuzda |

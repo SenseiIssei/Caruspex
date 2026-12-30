@@ -45,6 +45,15 @@ The button beside such a value sets it up for this car: switch it off for good, 
 it as a standard value. If your car does not give the fuel level the standard way, your own value then fills the tile, the
 boards and the trip computer. A value worked out from others reads those by itself.
 
+A formula can also use what the garage knows about the car, for example `car{TankCapacity}` for the size of the tank. All names
+are in [Equations](../equations.md).
+
+## When a sensor reads wrong
+
+The fuel gauge of some cars says half full when the tank is not. If you know which reading belongs to which amount, a table of
+points puts it right. Caruspex can collect such points while you drive and refuel. That is off until you switch it on for the
+car, under [Calibration](Garage-and-backup.md#calibration) in the garage.
+
 ## Boards
 
 Your own instruments, up to six boards per car. Each value can be a number, a round gauge, a bar or a line of its history.
@@ -61,7 +70,7 @@ device. The windscreen display mirrors the picture, for a phone lying on the das
 
 | Page | What it does |
 |---|---|
-| Trip computer | distance, consumption, cost and driving style; the trip is kept in the garage |
+| Trip computer | distance, consumption, cost and driving style; the trip is kept in the garage. Fuel and engine size are stored for each car |
 | Power | times for 0 to 100 km/h, 80 to 120 km/h, 0 to 60 mph, the quarter mile and braking, on closed roads only |
 | Compare drives | shows a saved drive with its lowest and highest values, or lays two over each other, for example before and after a repair. In a single drive you can give a moment a name with **Mark point**, jump back to it and save the values around it as a file |
 | Statistics | minimum, average and maximum of the running measurement |

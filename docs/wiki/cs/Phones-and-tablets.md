@@ -1,8 +1,9 @@
-<!-- en: 393a8a78 -->
+<!-- en: caf98ef4 -->
 # Telefony a tablety
 
-Aplikace pro telefon je stejný program jako na počítači, jen s rozložením pro malé obrazovky. **Ani aplikace pro
-Android, ani pro iPhone zatím nebyla ověřena se skutečným adaptérem ve skutečném autě**, takže každá zpráva pomůže.
+Aplikace pro telefon je stejný program jako na počítači, jen s rozložením pro malé obrazovky. Aplikace pro Android už přečetla
+několik skutečných aut přes Bluetooth, viz [Otestovaná auta](Tested-cars.md). Aplikace pro iPhone se zatím připojila k **jednomu skutečnému autu**,
+přes Bluetooth LE. Proto každá zpráva pomůže.
 
 ## Android
 
@@ -13,7 +14,7 @@ Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte
 | Wi-Fi, klasický Bluetooth, Bluetooth LE | rozhraní CAN v konektoru USB |
 | USB adaptéry na kabelu OTG (FTDI, CH340, CP210x, PL2303) | síťové kabely (ENET, DoIP) |
 | kabely KKL přes OTG adaptér, jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě) | kabely K+DCAN pro BMW |
-| rozhraní CAN (SLCAN, GVRET) a adaptéry ENET s vlastní Wi-Fi | měření na pozadí |
+| rozhraní CAN (SLCAN, GVRET) a adaptéry ENET s vlastní Wi-Fi | měření na pozadí, se dvěma výjimkami, viz níže |
 | demo auto a záznamy | |
 
 - **Oprávnění**: Android 12 a novější se ptají na přístup k *zařízením v okolí*. Bez něj se nelze spojit s žádným
@@ -21,6 +22,9 @@ Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte
 - **Poloha**: do Androidu 11 systém ukazuje nová zařízení Bluetooth jen tehdy, když aplikace smí používat polohu a
   poloha je zapnutá. Caruspex nezjišťuje, kde jste. Už spárované adaptéry fungují i bez toho.
 - **Adaptéry Wi-Fi** nemají internet. Když se Android zeptá, jestli zůstat připojený, potvrďte.
+- **Na pozadí**: spuštěný [palubní počítač](Live-values.md#more-measuring-pages) a
+  [kalibrace](Garage-and-backup.md#calibration) běží dál, když přepnete do jiné aplikace nebo vypnete obrazovku. Ukazuje to tiché
+  oznámení. Všechny ostatní stránky se zastaví. **Pokračovat v běhu na pozadí** v nastavení tohle vypne.
 - **Soubory**: záznamy a protokoly jsou ve vlastní složce dokumentů aplikace. Zprávy jsou stránky HTML.
 - **Aktualizace**: aplikace ukáže, že existuje nová verze, a otevře stránku vydání.
 
@@ -32,7 +36,7 @@ Aplikace se testuje přes [TestFlight](https://testflight.apple.com/join/R3R5avF
 
 | Funguje | Nefunguje |
 |---|---|
-| adaptéry Bluetooth LE, například Vgate iCar Pro BLE, vLinker s LE, OBDLink CX, Veepeak BLE | klasický Bluetooth: levné zástrčky s PINem, **OBDLink LX** |
+| adaptéry Bluetooth LE, například Vgate iCar Pro BLE, vLinker s LE, OBDLink CX, Veepeak BLE, Kingbolen Ediag Elite (ten je ověřený v autě) | klasický Bluetooth: levné zástrčky s PINem, **OBDLink LX** |
 | adaptéry Wi-Fi | USB, kabely KKL a síťové, rozhraní CAN na kabelu |
 | rozhraní CAN (SLCAN, GVRET) a adaptéry ENET s vlastní Wi-Fi | |
 | demo auto a záznamy | |

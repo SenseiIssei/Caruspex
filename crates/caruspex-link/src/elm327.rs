@@ -22,6 +22,10 @@ pub use stn::{StnBus, split_batch_answer, stn_buses};
 pub const DEFAULT_SEND_TIMEOUT_MS: u64 = 5000;
 /// Default wait of [`Elm327::request`] in milliseconds.
 pub const DEFAULT_REQUEST_TIMEOUT_MS: u64 = 6000;
+/// Some units answer no question of their own for a while after a request to
+/// all units: 5.2 s and 5.6 s were measured on a Fiat Doblo (issue 427), and
+/// this is a little more.
+pub const QUIET_UNITS: Duration = Duration::from_millis(6000);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum ElmStatus {
@@ -1558,15 +1562,13 @@ impl Elm327 {
     }
 
     /// Waits until a unit that was silent after the last request to all units
-    /// answers again: 5.2 s were measured on a Fiat Doblo (issue 427). Only on
-    /// CAN with 29 bit addresses, elsewhere none is known. False when there
+    /// answers again, see [`QUIET_UNITS`]. Only on CAN with 29 bit addresses, elsewhere none is known. False when there
     /// was nothing to wait for, `stopped` says so or the adapter is gone.
     pub fn wait_for_quiet_units(&mut self, stopped: &dyn Fn() -> bool) -> bool {
-        const QUIET: Duration = Duration::from_millis(5500);
         if !self.can_29bit() || self.since_broadcast().is_none() {
             return false;
         }
-        while self.since_broadcast().is_some_and(|t| t < QUIET) {
+        while self.since_broadcast().is_some_and(|t| t < QUIET_UNITS) {
             if stopped() || self.link_lost() {
                 return false;
             }

@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Batterie et voitures électriques
 
 ## Le test de la batterie 12 V
@@ -11,7 +11,9 @@ La page **Batterie** vous guide en quatre étapes et mesure la tension à chacun
 | Démarrage | reste au-dessus de 10 V environ, sous 9,6 V elle est faible |
 | Recharge | environ 13,8 à 14,8 V |
 
-Ce sont des valeurs d'atelier courantes à température ambiante. Une batterie froide affiche moins, et les voitures avec Stop and Start changent volontairement la tension de charge. La mesure se fait à la prise de diagnostic : c'est un bon indice, pas un test de laboratoire.
+Ce sont des valeurs d'atelier courantes à température ambiante. Une batterie froide affiche moins, et les voitures avec Stop and Start
+changent volontairement la tension de charge. Si la voiture n'indique pas sa tension, la page d'accueil affiche celle que mesure
+l'adaptateur et le précise. La mesure se fait à la prise de diagnostic : c'est un bon indice, pas un test de laboratoire.
 
 ## La batterie de traction
 

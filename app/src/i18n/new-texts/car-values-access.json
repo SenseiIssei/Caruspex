@@ -36,15 +36,15 @@
    "hi": "ईंधन स्तर का स्रोत",
    "id": "Sumber level bahan bakar",
    "it": "Fonte del livello del carburante",
-   "ja": "燃料レベルの取得元",
-   "ko": "연료 수준 소스",
+   "ja": "燃料残量の取得元",
+   "ko": "연료 잔량의 출처",
    "nl": "Bron van het brandstofniveau",
    "pl": "Źródło poziomu paliwa",
    "pt": "Fonte do nível de combustível",
    "ru": "Источник уровня топлива",
    "tr": "Yakıt seviyesi kaynağı",
    "uk": "Джерело рівня пального",
-   "zh": "燃油液位来源"
+   "zh": "油量来源"
   }
  },
  {

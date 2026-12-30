@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Privacidade
 
 O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento.
@@ -9,6 +9,7 @@ O Caruspex funciona no seu aparelho. Não há conta, nem nuvem, nem rastreamento
 |---|---|
 | Configurações | sempre |
 | Garagem: VIN, verificações, hodômetro, buscas, viagens, suas notas | depois de conectar um carro |
+| Dados de calibração: leituras dos sensores que você escolheu, sem data, local e VIN | só se você ligar para um carro |
 | Gravações, arquivos CSV, relatórios | só quando você os salva |
 | Arquivo de registro (log) | só se você ativar |
 | Relatos de travamento e de problemas | só depois de um travamento ou quando você cria um |
