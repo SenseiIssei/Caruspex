@@ -13,7 +13,7 @@
 
 use std::ops::Add;
 
-use caruspex_i18n::{Language, language, translate_core_owned};
+use caruspex_i18n::{Language, Measured, convert, language, translate_core_owned};
 
 /// How serious a single finding is. The order matters: higher is worse.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -104,6 +104,9 @@ pub struct Phrase {
     pub de: String,
     pub en: String,
     localized: Option<(Language, String)>,
+    /// The bits of the number it was made from and its decimals, so a text
+    /// in other units converts the value and not its rounded digits.
+    measured: Option<(u64, i32)>,
 }
 
 impl Phrase {
@@ -112,6 +115,7 @@ impl Phrase {
             de: de.into(),
             en: en.into(),
             localized: None,
+            measured: None,
         }
     }
 
@@ -154,6 +158,7 @@ impl Phrase {
             en: join(&self.en, &other.en, separator),
             localized: (!matches!(code, Language::German | Language::English))
                 .then(|| (code, join(&self.text(), &other.text(), separator))),
+            measured: None,
         }
     }
 }
@@ -198,12 +203,15 @@ pub fn number(value: f64, decimals: i32) -> Phrase {
     if language() == Language::Spanish {
         phrase.localized = Some((Language::Spanish, phrase.de.clone()));
     }
+    phrase.measured = Some((value.to_bits(), decimals));
     phrase
 }
 
 /// Same, with a leading plus sign for positive values (for fuel trims).
 pub(crate) fn signed_number(value: f64, decimals: i32) -> Phrase {
     let mut p = number(value, decimals);
+    // Always a difference or a share, never a value with a unit to convert.
+    p.measured = None;
     // Only add the plus if the rounded value is really above zero.
     let scale = 10f64.powi(decimals);
     if (value * scale).round() > 0.0 {
@@ -218,14 +226,28 @@ pub(crate) fn signed_number(value: f64, decimals: i32) -> Phrase {
 
 /// Builds a phrase from a German and an English pattern. Each `{}` is replaced
 /// by the next argument in the matching language, e.g.
-/// `format("{} V gemessen", "{} V measured", &[number(12.4, 1)])`.
+/// `format("{} V gemessen", "{} V measured", &[number(12.4, 1)])`. Values with
+/// a unit come out in the units of the reader.
 pub fn format(de: &str, en: &str, args: &[Phrase]) -> Phrase {
-    fn fill<T: AsRef<str>>(pattern: &str, mut args: impl Iterator<Item = T>) -> String {
-        let mut parts = pattern.split("{}");
+    fn fill(pattern: &str, args: &[Phrase], text: impl Fn(&Phrase) -> String) -> String {
+        let metric: Vec<Option<Measured>> = args
+            .iter()
+            .map(|arg| arg.measured.map(|(bits, d)| (f64::from_bits(bits), d)))
+            .collect();
+        let mut shown = metric.clone();
+        let converted = convert(pattern, &mut shown);
+        let mut args = args
+            .iter()
+            .zip(metric.iter().zip(&shown))
+            .map(|(arg, (metric, shown))| match shown {
+                Some((value, decimals)) if metric != shown => text(&number(*value, *decimals)),
+                _ => text(arg),
+            });
+        let mut parts = converted.as_deref().unwrap_or(pattern).split("{}");
         let mut out = parts.next().unwrap_or_default().to_string();
         for part in parts {
             if let Some(arg) = args.next() {
-                out.push_str(arg.as_ref());
+                out.push_str(&arg);
             }
             out.push_str(part);
         }
@@ -234,12 +256,13 @@ pub fn format(de: &str, en: &str, args: &[Phrase]) -> Phrase {
 
     let code = language();
     Phrase {
-        de: fill(de, args.iter().map(|arg| &arg.de)),
-        en: fill(en, args.iter().map(|arg| &arg.en)),
+        de: fill(de, args, |arg| arg.de.clone()),
+        en: fill(en, args, |arg| arg.en.clone()),
         localized: (!matches!(code, Language::German | Language::English)).then(|| {
             let template = translate_core_owned(code, en);
-            (code, fill(&template, args.iter().map(Phrase::text)))
+            (code, fill(&template, args, Phrase::text))
         }),
+        measured: None,
     }
 }
 
@@ -267,7 +290,7 @@ pub fn level_key(level: Level) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use caruspex_i18n::with_language;
+    use caruspex_i18n::{Units, with_language, with_units};
 
     // The same cases as app/src/lib/rating.test.ts.
     #[test]
@@ -286,6 +309,36 @@ mod tests {
         assert_eq!(of(&[Critical]), (49, TrafficLight::Red));
         assert_eq!(of(&[Critical, Critical, Warning]), (28, TrafficLight::Red));
         assert_eq!(of(&[Critical; 5]), (0, TrafficLight::Red));
+    }
+
+    #[test]
+    fn phrases_follow_the_units_of_the_reader() {
+        let build = || {
+            format(
+                "Nach {} Minuten Laufzeit hat das Kühlmittel {} °C erreicht. Normal sind 80 bis 105 °C.",
+                "After {} minutes of running the coolant reached {} °C. Normal is 80 to 105 °C.",
+                &[number(12.0, 0), number(70.4, 1)],
+            )
+        };
+        let p = with_units(Units::Us, build);
+        assert_eq!(
+            p.en,
+            "After 12 minutes of running the coolant reached 158.7 °F. Normal is 176 to 221 °F."
+        );
+        assert_eq!(
+            p.de,
+            "Nach 12 Minuten Laufzeit hat das Kühlmittel 158,7 °F erreicht. Normal sind 176 bis 221 °F."
+        );
+        assert!(build().en.contains("70.4 °C"));
+        // A share has no unit and keeps its sign.
+        let trim = with_units(Units::Us, || {
+            format(
+                "{} %, {} km",
+                "{} %, {} km",
+                &[signed_number(4.0, 0), number(161.0, 0)],
+            )
+        });
+        assert_eq!(trim.en, "+4 %, 100 mi");
     }
 
     #[test]

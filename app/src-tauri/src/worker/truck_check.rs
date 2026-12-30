@@ -543,6 +543,25 @@ mod tests {
     }
 
     #[test]
+    fn the_truck_check_speaks_in_fahrenheit_and_psi() {
+        use caruspex_i18n::{Units, with_units};
+        let findings = |units| {
+            with_units(units, || {
+                let (mut worker, sink) = truck_worker(false);
+                worker.handle(Job::HealthCheck(1));
+                sink.take("health_result")[0]["row"]["findings"].to_string()
+            })
+        };
+        let (metric, us) = (findings(Units::Metric), findings(Units::Us));
+        assert!(
+            metric.contains(" °C") && metric.contains(" kPa"),
+            "{metric}"
+        );
+        assert!(us.contains(" °F") && us.contains(" psi"), "{us}");
+        assert!(!us.contains(" °C") && !us.contains(" kPa"), "{us}");
+    }
+
+    #[test]
     fn health_check_of_the_demo_truck() {
         let (mut worker, sink) = truck_worker(false);
         worker.handle(Job::HealthCheck(1));

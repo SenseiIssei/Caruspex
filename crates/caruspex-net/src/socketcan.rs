@@ -12,6 +12,7 @@
 use std::mem::size_of;
 
 use caruspex_i18n::l;
+use caruspex_link::timing::now_ms;
 
 use crate::can_bus::{CanFrame, CanLink, fd_length};
 
@@ -40,6 +41,47 @@ impl SocketCanLink {
     fn note_error(&mut self) {
         let code = std::io::Error::last_os_error().raw_os_error().unwrap_or(0);
         self.gone |= interface_gone(code);
+    }
+
+    /// Reads one frame that is there. `Some(None)`: one without data for us,
+    /// a remote or an error frame. `None`: reading failed.
+    fn take(&mut self) -> Option<Option<CanFrame>> {
+        // A classic frame and an FD frame begin alike (id, length); room for
+        // the larger one, the size read tells which came.
+        // SAFETY: canfd_frame is plain data, all zero is a valid value.
+        let mut f: libc::canfd_frame = unsafe { std::mem::zeroed() };
+        // SAFETY: reads at most one canfd_frame into a valid buffer.
+        let got = unsafe {
+            libc::read(
+                self.socket,
+                (&mut f as *mut libc::canfd_frame).cast::<libc::c_void>(),
+                size_of::<libc::canfd_frame>(),
+            )
+        };
+        let room = if got == size_of::<libc::canfd_frame>() as isize {
+            64
+        } else if got == size_of::<libc::can_frame>() as isize {
+            8
+        } else {
+            if got < 0 {
+                self.note_error();
+            }
+            return None;
+        };
+        if f.can_id & (libc::CAN_ERR_FLAG | libc::CAN_RTR_FLAG) != 0 {
+            return Some(None);
+        }
+        let extended = f.can_id & libc::CAN_EFF_FLAG != 0;
+        let length = usize::from(f.len).min(room);
+        Some(Some(CanFrame {
+            extended,
+            id: if extended {
+                f.can_id & libc::CAN_EFF_MASK
+            } else {
+                f.can_id & libc::CAN_SFF_MASK
+            },
+            data: f.data[..length].to_vec(),
+        }))
     }
 
     fn send_fd(&mut self, frame: &CanFrame) -> bool {
@@ -127,52 +169,25 @@ impl CanLink for SocketCanLink {
     }
 
     fn receive(&mut self, timeout_ms: u64) -> Option<CanFrame> {
-        let mut p = libc::pollfd {
-            fd: self.socket,
-            events: libc::POLLIN,
-            revents: 0,
-        };
-        let timeout = libc::c_int::try_from(timeout_ms).unwrap_or(libc::c_int::MAX);
-        // SAFETY: one valid pollfd.
-        if unsafe { libc::poll(&mut p, 1, timeout) } <= 0 {
-            return None;
-        }
-        // A classic frame and an FD frame begin alike (id, length); room for
-        // the larger one, the size read tells which came.
-        // SAFETY: canfd_frame is plain data, all zero is a valid value.
-        let mut f: libc::canfd_frame = unsafe { std::mem::zeroed() };
-        // SAFETY: reads at most one canfd_frame into a valid buffer.
-        let got = unsafe {
-            libc::read(
-                self.socket,
-                (&mut f as *mut libc::canfd_frame).cast::<libc::c_void>(),
-                size_of::<libc::canfd_frame>(),
-            )
-        };
-        let room = if got == size_of::<libc::canfd_frame>() as isize {
-            64
-        } else if got == size_of::<libc::can_frame>() as isize {
-            8
-        } else {
-            if got < 0 {
-                self.note_error();
+        let deadline = now_ms() + timeout_ms;
+        loop {
+            let left = deadline.saturating_sub(now_ms());
+            let mut p = libc::pollfd {
+                fd: self.socket,
+                events: libc::POLLIN,
+                revents: 0,
+            };
+            let timeout = libc::c_int::try_from(left).unwrap_or(libc::c_int::MAX);
+            // SAFETY: one valid pollfd.
+            if unsafe { libc::poll(&mut p, 1, timeout) } <= 0 {
+                return None;
             }
-            return None;
-        };
-        if f.can_id & (libc::CAN_ERR_FLAG | libc::CAN_RTR_FLAG) != 0 {
-            return None;
+            // The callers take `None` for silence, so a frame that is not
+            // for us must not end the wait for the answer.
+            if let Some(frame) = self.take()? {
+                return Some(frame);
+            }
         }
-        let extended = f.can_id & libc::CAN_EFF_FLAG != 0;
-        let length = usize::from(f.len).min(room);
-        Some(CanFrame {
-            extended,
-            id: if extended {
-                f.can_id & libc::CAN_EFF_MASK
-            } else {
-                f.can_id & libc::CAN_SFF_MASK
-            },
-            data: f.data[..length].to_vec(),
-        })
     }
 
     fn name(&self) -> String {
@@ -320,6 +335,36 @@ mod tests {
         assert!(interface_gone(libc::ENODEV));
         assert!(!interface_gone(libc::EAGAIN));
         assert!(!interface_gone(libc::ENOBUFS));
+    }
+
+    #[test]
+    fn socketcan_a_remote_frame_does_not_end_the_wait_for_the_answer() {
+        use std::os::fd::IntoRawFd;
+        // Hands over whole frames like a CAN socket, without an interface.
+        let (bus, socket) = std::os::unix::net::UnixDatagram::pair().unwrap();
+        let mut link = SocketCanLink {
+            socket: socket.into_raw_fd(),
+            interface: "test".into(),
+            fd: false,
+            gone: false,
+        };
+        let put = |id: u32, data: &[u8]| {
+            let mut frame = [0u8; size_of::<libc::can_frame>()];
+            frame[..4].copy_from_slice(&id.to_ne_bytes());
+            frame[4] = data.len() as u8;
+            frame[8..8 + data.len()].copy_from_slice(data);
+            bus.send(&frame).unwrap();
+        };
+        put(0x123 | libc::CAN_RTR_FLAG, &[]);
+        put(0x20 | libc::CAN_ERR_FLAG, &[]);
+        put(0x7E8, &[0x03, 0x41, 0x0D, 0x32]);
+        let answer = CanFrame {
+            id: 0x7E8,
+            extended: false,
+            data: vec![0x03, 0x41, 0x0D, 0x32],
+        };
+        assert_eq!(link.receive(500), Some(answer));
+        assert_eq!(link.receive(0), None);
     }
 
     // All traffic in one test, so no two tests read each other's frames.

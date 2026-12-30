@@ -134,7 +134,7 @@
  "c-truck24-133": "Pressione olio al minimo troppo bassa: %1 kPa",
  "c-truck24-134": "Temperatura olio %1 °C",
  "c-truck24-135": "Olio troppo caldo: %1 °C",
- "c-truck24-136": "In media %1 km per ora motore, soste e minimo compresi. Il trasporto a lunga distanza sta di solito tra 45 e 60, la distribuzione tra 25 e 40, gli autobus urbani tra 15 e 20.",
+ "c-truck24-136": "In media %1 km per ora motore, soste e minimo compresi. Il trasporto a lunga distanza sta di solito tra 45 e 60 km, la distribuzione tra 25 e 40 km, gli autobus urbani tra 15 e 20 km.",
  "c-truck24-137": "In media %1 km per ora motore. Nessun camion ci arriva contando soste e minimo; di solito sono tra 20 e 60 km/h. Probabilmente è stata sostituita la centralina motore o il motore.",
  "c-truck24-138": "In media solo %1 km per ora motore. Si adatta a lavori da fermo, per esempio con gru, pompa o compattatore rifiuti, ma anche a un contachilometri scalato.",
  "c-truck24-139": "Solo %1 memorizza un VIN; non è possibile un confronto tra centraline.",

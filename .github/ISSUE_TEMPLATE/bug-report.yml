@@ -46,7 +46,7 @@ body:
     attributes:
       label: Caruspex version and system
       description: The version is shown in the title bar of the app.
-      placeholder: "0.15.0 on Windows 11 / Ubuntu 24.04 / macOS 15 / Android 14"
+      placeholder: "0.39.0 on Windows 11 / Ubuntu 24.04 / macOS 15 / Android 14"
     validations:
       required: true
   - type: input

@@ -498,6 +498,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             commands::set_language,
+            commands::set_units,
             commands::set_zoom,
             commands::set_system_bars,
             commands::speak,
@@ -603,6 +604,7 @@ pub fn run() {
             commands::remove_custom_pid,
             commands::clear_custom_pids,
             commands::trip_reset,
+            commands::trip_price,
             commands::trip_start,
             commands::trip_stop,
             commands::trip_summary,

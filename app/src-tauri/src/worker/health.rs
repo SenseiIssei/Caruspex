@@ -9,6 +9,7 @@ use caruspex_analysis::health_check::{self, HealthInput};
 use caruspex_analysis::inputs as ai;
 use caruspex_data::dtc::{driving_advice, lookup_dtc};
 use caruspex_data::severity::Severity;
+use caruspex_i18n::in_units;
 use caruspex_link::timing::{now_ms, pace, sleep_ms};
 use caruspex_protocols::{Fault, VehicleStatus};
 use caruspex_vehicles::vin::{decode_vin, system_year};
@@ -327,7 +328,7 @@ impl Worker {
                 name: guide.name.get().to_string(),
                 complete: m.complete,
                 explanation: guide.explanation.get().to_string(),
-                drive_pattern: guide.drive_pattern.get().to_string(),
+                drive_pattern: in_units(guide.drive_pattern.get()).into_owned(),
                 typical_time: guide.typical_time.get().to_string(),
                 cold_start: guide.needs_cold_start,
             });

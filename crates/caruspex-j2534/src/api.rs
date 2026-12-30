@@ -48,6 +48,9 @@ pub mod constants {
     pub const ERR_FAILED: i32 = 0x07;
     /// The device was unplugged.
     pub const ERR_DEVICE_NOT_CONNECTED: i32 = 0x08;
+    /// The device received more than it had room for: messages are lost, the
+    /// ones after them still come.
+    pub const ERR_BUFFER_OVERFLOW: i32 = 0x12;
     /// The bridge lost its helper program; not a J2534 code.
     pub const ERR_BRIDGE: i32 = -1;
     /// The driver in the helper program did not come back in time and was
