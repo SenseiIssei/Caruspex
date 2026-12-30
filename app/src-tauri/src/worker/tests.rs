@@ -2284,6 +2284,32 @@ fn the_bmw_page_needs_a_serial_cable() {
     assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
 }
 
+/// The cable went to another car of the same make after the scan: the same
+/// address and protocol, but another unit answers there.
+#[test]
+fn a_bmw_unit_of_another_car_is_not_cleared() {
+    let (mut worker, sink) = bare_worker();
+    let scan = Job::ScanBmw {
+        device: "sim:e46".into(),
+        clear: false,
+    };
+    worker.handle(scan);
+    for (_, address, identification) in &mut worker.bmw_found.1 {
+        if *address == 0xA4 {
+            identification.push('X');
+        }
+    }
+    sink.take();
+    worker.handle(Job::ClearBmwUnit {
+        device: "sim:e46".into(),
+        address: 0xA4,
+        protocol: "ds2".into(),
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "bmw_clear_result")[0]["ok"], false);
+    assert_eq!(worker.bmw_sims[0].1.clear_count(0xA4), 0);
+}
+
 #[test]
 fn a_bmw_unit_is_only_cleared_when_the_last_scan_found_it() {
     let (mut worker, sink) = bare_worker();
