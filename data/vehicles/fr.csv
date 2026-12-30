@@ -21,8 +21,8 @@ Renault,Espace,VI,2023,0,suv,H,,,,,,,,
 Renault,Clio,I,1990,1998,hatch,PD,,,,,,,,
 Renault,Clio,II,1998,2012,hatch,PD,,obd2,,Clio Campus,,,,
 Renault,Clio,III,2005,2014,hatch,PD,,,,,,,,
-Renault,Clio,IV,2012,2019,hatch,PDG,,,,,,,,
-Renault,Clio,V,2019,2025,hatch,PDHG,,,,E-Tech,,,,
+Renault,Clio,IV,2012,2021,hatch,PDG,,,,,,,,,"built until 2021: Wikipedia en: Renault Clio, rev 1393514425; RDW 1,670 first registrations in 2020"
+Renault,Clio,V,2019,2026,hatch,PDHG,,,,E-Tech,,,,,RDW type RJA: 466 first registrations in 2026
 Renault,Clio,VI,2025,0,hatch,PH,,,,E-Tech,,,,,RDW e6*2018/858*00350 2025-10
 Renault,Twingo,I,1993,2007,hatch,P,,other>obd2@1998,,,,,,
 Renault,Twingo,II,2007,2014,hatch,PD,,,,,,,,
@@ -34,8 +34,8 @@ Renault,Mégane,II,2002,2009,hatch,PD,,,,Megane,,,,
 Renault,Scénic,II,2003,2009,mpv,PD,,,,Scenic|Grand Scénic,,,,
 Renault,Mégane,III,2008,2016,hatch,PD,,,,Megane,,,,
 Renault,Scénic,III,2009,2016,mpv,PD,,,,Scenic|Grand Scénic,,,,
-Renault,Mégane,IV,2016,2023,hatch,PDX,,,,Megane,,,,
-Renault,Scénic,IV,2016,2022,mpv,PDH,,,,Scenic|Grand Scénic,,,,
+Renault,Mégane,IV,2016,2024,hatch,PDX,,,,Megane,,,,,"built until April 2024: Wikipedia en: Renault Mégane, rev 1393340377; RDW 539 first registrations in 2024"
+Renault,Scénic,IV,2016,2023,mpv,PDH,,,,Scenic|Grand Scénic,,,,,RDW type RFA: 310 first registrations in 2023
 Renault,Mégane E-Tech,I,2022,0,suv,E,,,,Megane E-Tech,,,,
 Renault,Scenic E-Tech,V,2024,0,suv,E,,,,Scénic,,,,
 Renault,Laguna,I,1993,2001,sedan,PD,,,,,,,,

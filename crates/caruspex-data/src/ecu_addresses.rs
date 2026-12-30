@@ -63,7 +63,7 @@ pub struct EcuDefinition {
     /// refuses the one of UDS, see [`mark_saab_fault_lists`].
     pub gm_fault_list: bool,
     /// Nobody knows on which id this unit answers, `response` is only the
-    /// usual guess (request + 8). The scan takes an answer on any id from 700
+    /// usual guess (request + 8, at Renault + 0x20). The scan takes an answer on any id from 700
     /// to 7FF and then puts the right one here.
     pub any_answer: bool,
 }
@@ -457,6 +457,47 @@ pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// Renault, Dacia and Alpine: every unit known by name, then the other 11-bit
+/// addresses. The units of these makes answer mostly at request + 0x20 and
+/// some on an id of their own (7D8 on 7C8), so the answer id of the unknown
+/// ones is left open and + 0x20 is only the guess. The generic sweep guesses
+/// request + 8, asks more addresses and knows no names.
+pub fn renault_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_names("RENAULT");
+    let known: Vec<(u32, u32)> = out.iter().map(|d| (d.request, d.response)).collect();
+    // The other addresses of OBD, which answer at request + 8 on every car.
+    // Then the two ranges whose answers fall between them: nothing is sent
+    // on 760 to 77F and 7A0 to 7BF, where the units of the ranges answer. The
+    // rest follows no scheme.
+    let obd = (0x7E0..=0x7E7u32).map(|id| (id, id + 8));
+    let units = (0x700..=0x75F)
+        .chain(0x780..=0x79F)
+        .map(|id| (id, id + 0x20));
+    let rest = (0x7C0..=0x7DE).chain(0x7F0..=0x7F7).map(|id| (id, id + 8));
+    for (request, response) in obd.chain(units).chain(rest) {
+        // Nor on an address where a known unit answers.
+        if known.iter().any(|&(q, a)| q == request || a == request) {
+            continue;
+        }
+        let mut unit = sweep_entry(request, EcuKind::Other);
+        unit.response = response;
+        unit.any_answer = !(0x7E0..=0x7E7).contains(&request);
+        unit.family = "RENAULT".to_string();
+        out.push(unit);
+    }
+    out
+}
+
+/// The sweep over all usual addresses for a car of this family: the generic
+/// one, or the family's own where its units answer elsewhere.
+pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
+    if family == "RENAULT" {
+        renault_address_sweep()
+    } else {
+        generic_ecu_sweep()
+    }
+}
+
 /// What to ask on Ford's medium speed CAN (pins 3 and 11), reachable with an
 /// adapter that switches buses: the Ford list without the OBD addresses 7E0
 /// to 7E7 (engine, gearbox, high voltage units), which sit on the high speed
@@ -669,6 +710,54 @@ mod tests {
         let mut list = plain.clone();
         name_swept_units(&mut list, "");
         assert_eq!(list, plain);
+    }
+
+    /// The units of Renault answer at request + 0x20. The sweep for these cars
+    /// listens there, names what is known and never sends where a unit answers.
+    #[test]
+    fn the_renault_sweep_listens_where_its_units_answer() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("RENAULT");
+        assert_eq!(sweep, renault_address_sweep());
+        assert_eq!(usual_ecu_sweep("FORD"), generic_ecu_sweep());
+        assert_eq!(usual_ecu_sweep(""), generic_ecu_sweep());
+
+        // Everything known comes first, the units of the Renault 5 included.
+        let named = ecu_names("RENAULT");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        assert_eq!(sweep[0].request, 0x7E0);
+        let at = |request: u32| {
+            let mut hits = sweep.iter().filter(|d| d.request == request);
+            let hit = hits.next().map(|d| (d.response, d.name.as_str()));
+            assert!(hits.next().is_none(), "{request:X} twice");
+            hit
+        };
+        assert_eq!(at(0x752), Some((0x772, "Airbag")));
+        assert_eq!(at(0x792), Some((0x793, "Charger")));
+        assert_eq!(
+            at(0x73F),
+            Some((0x761, "Pedestrian warning sounder (Renault 5)"))
+        );
+        assert_eq!(at(0x700), Some((0x720, "Control unit 0x700")));
+        assert_eq!(at(0x79F), Some((0x7BF, "Control unit 0x79F")));
+        assert_eq!(at(0x7E7), Some((0x7EF, "Control unit 0x7E7")));
+        assert_eq!(at(0x7F1), Some((0x7F9, "Control unit 0x7F1")));
+        // Answers of known units, the answers of the ranges, OBD's own.
+        for never in [
+            0x734, 0x793, 0x7C8, 0x760, 0x77F, 0x7A0, 0x7BF, 0x7DF, 0x7E8,
+        ] {
+            assert_eq!(at(never), None, "{never:X}");
+        }
+        // Where a unit answers is known for the named ones and for OBD.
+        let open = |request: u32| {
+            let unit = sweep.iter().find(|d| d.request == request);
+            unit.is_some_and(|d| d.any_answer)
+        };
+        assert!(open(0x700) && open(0x7F1));
+        assert!(!open(0x7E7) && !open(0x752) && !open(0x7D8));
+        // Fewer addresses than the generic sweep, so it is the faster one.
+        assert_eq!(sweep.len(), 181);
+        assert!(sweep.len() < generic_ecu_sweep().len());
     }
 
     /// Issue 427: a car with 29-bit addresses and no known brand.

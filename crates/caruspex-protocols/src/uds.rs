@@ -35,6 +35,12 @@ use crate::obd2::Obd2;
 /// big fault memory can need a few of them.
 const PENDING_LIMIT_MS: u64 = 10000;
 const MAX_ROUNDS: usize = 25;
+/// The longest the adapter can wait for the next frame: 255 steps of 4 ms.
+const LONGEST_WAIT: &str = "ATSTFF";
+/// What a request may take then: two such waits, and some to spare.
+const PATIENT_TIMEOUT_MS: u64 = 3000;
+/// The answer time of the adapter that `Elm327::connect` sets.
+const USUAL_WAIT: &str = "ATST64";
 
 // Timeouts on the PC side. The adapter itself gives up after its own ATST
 // timer and prints "NO DATA", which normally comes much earlier.
@@ -547,13 +553,15 @@ fn opens_other_session(bytes: &[u8]) -> bool {
 /// One request with all its rounds (7F xx 78 / 21 asks again). `extended`
 /// holds the target and tester bytes of extended addressing, None for normal
 /// addressing. With `only_from` (the id as the adapter prints it) the
-/// answers of other control units do not count.
+/// answers of other control units do not count. `patient` comes back true when
+/// the adapter was told to wait longer.
 fn exchange(
     elm: &mut Elm327,
     bytes: &[u8],
     timeout_ms: u64,
     extended: Option<(u8, u8)>,
     only_from: Option<&str>,
+    patient: &mut bool,
 ) -> Exchange {
     let mut ex = Exchange::default();
     if never_sent(bytes) {
@@ -589,6 +597,8 @@ fn exchange(
 
     let start = now_ms();
     let mut asked_again = false;
+    let mut waits = 0;
+    let mut timeout_ms = timeout_ms;
     for _ in 0..MAX_ROUNDS {
         let raw = elm.send(&command, timeout_ms);
         if raw.status == ElmStatus::AdapterError {
@@ -662,6 +672,16 @@ fn exchange(
             if now_ms() - start > PENDING_LIMIT_MS {
                 ex.error = still_busy();
                 return ex;
+            }
+            // A unit that begins anew with every request is never done when it
+            // is asked faster than it works: from the second time on the
+            // adapter listens as long as it can.
+            waits += usize::from(pending);
+            if waits == 2 {
+                *patient = true;
+                at_ok(elm, "ATAT0");
+                at_ok(elm, LONGEST_WAIT);
+                timeout_ms = timeout_ms.max(PATIENT_TIMEOUT_MS);
             }
             sleep_ms(if busy && !pending { 100 } else { 20 });
             continue;
@@ -791,6 +811,8 @@ pub struct Uds<'a> {
     open: bool,
     /// The code of the last refusal, `None` after any other answer.
     refused: Option<u8>,
+    /// The answer time the adapter goes back to after a longer one.
+    wait: &'static str,
 }
 
 /// The unit that a request to the OBD broadcast address is meant for, by its
@@ -839,6 +861,7 @@ impl<'a> Uds<'a> {
             headers_added: false,
             open: false,
             refused: None,
+            wait: USUAL_WAIT,
         }
     }
 
@@ -1114,13 +1137,20 @@ impl<'a> Uds<'a> {
     }
 
     fn exchange(&mut self, bytes: &[u8], timeout_ms: u64) -> Exchange {
+        let mut patient = false;
         let ex = exchange(
             self.elm,
             bytes,
             timeout_ms,
             self.extended,
             self.only_from.as_deref(),
+            &mut patient,
         );
+        if patient {
+            at_ok(self.elm, self.wait);
+            let level = self.elm.adaptive_timing_level().max(1);
+            at_ok(self.elm, &format!("ATAT{level}"));
+        }
         self.refused = ex.nrc;
         ex
     }
@@ -1452,11 +1482,11 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
     })
 }
 
-/// Where units answer that do not at request + 8, as their distance from the
-/// request. All four are in the lists of `data/ecus`: 1 at Mercedes, Nissan
-/// and Mitsubishi, 20 at Renault and Nissan, 40 at GWM and Rivian, 80 at Maxus
-/// and GAC.
-const OTHER_ANSWERS: [u32; 4] = [0x01, 0x20, 0x40, 0x80];
+/// Where units answer that do not at the guessed id, as their distance from
+/// the request. All are in the lists of `data/ecus`: 1 at Mercedes, Nissan and
+/// Mitsubishi, 8 at most makes, 20 at Renault and Nissan, 40 at GWM and
+/// Rivian, 80 at Maxus and GAC.
+const OTHER_ANSWERS: [u32; 5] = [0x01, 0x08, 0x20, 0x40, 0x80];
 
 /// Whether one of `messages` is an answer to `r`: with extended addressing
 /// any, otherwise the positive one or a refusal of this service.
@@ -1477,7 +1507,7 @@ fn is_answer(r: &IsoTpRequest, messages: &[Vec<u8>]) -> bool {
 /// at once (several ISO-TP sessions side by side); `None` through an
 /// ELM327. A missing unit then costs one wait per sixteen, not two per unit.
 ///
-/// A unit with `any_answer` that is silent at request + 8 is also tried at
+/// A unit with `any_answer` that is silent at its guessed id is also tried at
 /// [`OTHER_ANSWERS`]; the id it answered on is put into the list.
 pub fn find_present_ecus(
     elm: &mut Elm327,
@@ -1501,6 +1531,10 @@ pub fn find_present_ecus(
                 continue;
             };
             if let Some(distance) = distance {
+                // The guess was asked in the first two rounds.
+                if request.response == def.request + distance {
+                    continue;
+                }
                 request.response = def.request + distance;
                 // A found unit answers on this id, so nobody listens to it.
                 let taken = (ecus.iter().zip(&present))
@@ -1626,6 +1660,9 @@ fn scan(
 
     {
         let mut uds = Uds::with_both_widths(elm);
+        if shortened {
+            uds.wait = SCAN_WAIT;
+        }
         let total = ecus.len();
         for (i, def) in ecus.iter().enumerate() {
             if cancelled.is_some_and(|c| c()) {
@@ -1745,7 +1782,7 @@ fn scan(
     }
 
     if shortened {
-        at_ok(elm, "ATST64"); // the value Elm327::connect sets
+        at_ok(elm, USUAL_WAIT);
     }
     out
 }

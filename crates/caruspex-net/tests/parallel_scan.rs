@@ -9,7 +9,7 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use caruspex_data::ecu_addresses::{EcuDefinition, generic_ecu_sweep};
+use caruspex_data::ecu_addresses::{EcuDefinition, generic_ecu_sweep, renault_address_sweep};
 use caruspex_link::timing::{now_ms, sleep_ms};
 use caruspex_link::{Elm327, IsoTpBatch, IsoTpRequest, Transport};
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink};
@@ -46,12 +46,12 @@ struct Bus {
 /// with a scheme of their own.
 fn answer_id(request: u32) -> u32 {
     match request {
-        0x740 => 0x4C0,               // Chrysler
-        0x688 => 0x511,               // Mitsubishi
-        0x1DD0_1630 => 0x1EC6_0E80,   // Volvo
-        0x18DA_28F1 => 0x18DA_F128,   // normal fixed addressing
-        0x784 | 0x792 => request + 1, // Mercedes
-        0x743 => 0x763,               // Renault
+        0x740 => 0x4C0,                  // Chrysler
+        0x688 => 0x511,                  // Mitsubishi
+        0x1DD0_1630 => 0x1EC6_0E80,      // Volvo
+        0x18DA_28F1 => 0x18DA_F128,      // normal fixed addressing
+        0x784 | 0x792 => request + 1,    // Mercedes
+        0x702 | 0x743 => request + 0x20, // Renault
         _ => request + 8,
     }
 }
@@ -418,4 +418,21 @@ fn the_sweep_finds_units_that_do_not_answer_at_plus_eight() {
     assert_eq!(units, expected.map(|id| (id, answer_id(id))));
     assert!(found.iter().all(|e| !e.definition.any_answer));
     eprintln!("sweep of {} addresses: {took} ms", found.len());
+}
+
+/// The sweep of Renault guesses request + 0x20, which 702 fits. 701 answers
+/// at + 8 all the same and is found there.
+#[test]
+fn the_renault_sweep_also_finds_a_unit_at_plus_eight() {
+    let expected = [0x7E0, 0x743, 0x701, 0x702];
+    let mut bus = Bus::new();
+    bus.units = expected.iter().map(|&id| (id, Unit::Plain)).collect();
+    let mut elm = connect(Box::new(CanElm::new(Box::new(bus), "bus", 500000)));
+    let found = scan_ecus(&mut elm, &renault_address_sweep(), None, None);
+    let units: Vec<(u32, u32)> = found
+        .iter()
+        .filter(|e| e.present)
+        .map(|e| (e.definition.request, e.definition.response))
+        .collect();
+    assert_eq!(units, expected.map(|id| (id, answer_id(id))));
 }

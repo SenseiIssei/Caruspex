@@ -383,6 +383,26 @@ fn without_an_open_ear_the_sweep_listens_at_the_usual_id() {
     assert_eq!(count(&script, "ATCRA790"), 1);
 }
 
+/// The guess of the list counts there, not request + 8: a Renault answers at
+/// request + 20 (hex).
+#[test]
+fn without_an_open_ear_a_renault_is_heard_at_its_own_guess() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("3E00", reply(&["7E 00"], &["720 02 7E 00"]));
+    });
+    script.lock().unwrap().refused = BTreeSet::from(["ATCM700".into()]);
+    let unit = EcuDefinition {
+        response: 0x720,
+        ..swept(0x700)
+    };
+    let found = scan(&mut elm, &[unit]);
+    assert!(found[0].present);
+    assert_eq!(found[0].definition.response, 0x720);
+    assert!(count(&script, "ATCRA720") >= 1);
+    assert_eq!(count(&script, "ATCRA708"), 0);
+}
+
 #[test]
 fn uds_answers_in_single_and_multi_frames_with_and_without_headers() {
     let _lang = german();
@@ -553,6 +573,47 @@ fn response_pending_in_the_same_answer_and_after_asking_again() {
         assert_eq!(dtcs.len(), 1);
         assert_eq!(count(&script, "1902FF"), 3);
     }
+}
+
+/// A unit that starts anew with every request and needs longer than the
+/// adapter listens: asked
+/// again and again it would never be done. From the second "please wait" on
+/// the adapter listens longer, and goes back to its usual time afterwards.
+#[test]
+fn a_unit_that_stays_busy_gets_more_time_and_the_next_one_the_usual() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    let pending = || reply(&["7F 19 78"], &["768 03 7F 19 78 AA AA AA AA"]);
+    {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["768 01 7E AA AA AA AA AA AA"]));
+        s.set_all(
+            "1902FF",
+            vec![
+                pending(),
+                pending(),
+                // Within the longer time: the wait and the answer.
+                reply(
+                    &["7F 19 78", "59 02 FF 40 35 1C AF"],
+                    &["768 03 7F 19 78 AA AA AA AA", "768 07 59 02 FF 40 35 1C AF"],
+                ),
+            ],
+        );
+    }
+    clear_sent(&script);
+    let found = scan(&mut elm, &[ecu(0x760, 0x768, "ABS")]);
+    let unit = find_ecu(&found, 0x760);
+    assert!(unit.dtcs_read, "{}", unit.note);
+    assert_eq!(unit.dtcs[0].code, "C0035");
+
+    let timing: Vec<String> = sent(&script)
+        .into_iter()
+        .filter(|c| c.starts_with("ATST") || c.starts_with("ATAT") || c == "1902FF")
+        .collect();
+    let expected = [
+        "ATST32", "1902FF", "1902FF", "ATAT0", "ATSTFF", "1902FF", "ATST32", "ATAT1", "ATST64",
+    ];
+    assert_eq!(timing, expected);
 }
 
 #[test]
