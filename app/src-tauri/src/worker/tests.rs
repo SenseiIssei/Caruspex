@@ -1763,6 +1763,15 @@ fn the_search_over_all_addresses_knows_the_units_of_a_renault() {
     };
     let renault = scan("RENAULT", "");
     assert_eq!(scan("", "RENAULT*"), renault);
+    // Nissan's units answer the same way. A Leaf may tell no VIN over OBD.
+    let nissan = scan("NISSAN", "");
+    assert_eq!(scan("", "NISSAN*"), nissan);
+    for request in [0x797, 0x79B, 0x745, 0x73F, 0x7AA, 0x701] {
+        assert!(nissan.contains(&request), "{request:X}");
+    }
+    for answer in [0x763, 0x765, 0x79A, 0x7BB] {
+        assert!(!nissan.contains(&answer), "{answer:X}");
+    }
     // The known units first, the pair of the charger among them, then the
     // unknown ones. Never where a unit answers.
     assert_eq!(renault[0], 0x7E0);
