@@ -97,3 +97,23 @@ fn vw_golf_4_mk60_esp_sensors_decode() {
     assert_eq!(values(&[0x53, 0x00, 0x24]), [36.0]);
     assert_eq!(values(&[0x53, 0x0C, 0x82]), [3202.0]);
 }
+
+#[test]
+fn vw_golf_4_marelli_4mv_time_and_temperature_decode() {
+    // VW Golf IV 1.6 (AZD), Marelli 4MV 036906034CN, KWP1281, engine
+    // running, on 2026-12-30. Caruspex showed "Formula 2F 388" in group 002,
+    // which is 01 84.
+    let _lang = common::german();
+    let v = fields(&[0x2F, 0x01, 0x84]);
+    assert!(v[0].label.starts_with("Zeit"));
+    assert!(approx(v[0].value, 4.0));
+    assert_eq!(v[0].unit, "ms");
+
+    // Groups 001 and 004 gave 25 degrees and groups 004 and 006 gave 11, both
+    // shown as a temperature difference. The log showed no bytes; these are
+    // made up to give 25.
+    let v = fields(&[0x1A, 50, 75]);
+    assert_eq!(v[0].label, "Temperatur");
+    assert!(approx(v[0].value, 25.0));
+    assert_eq!(v[0].unit, "Grad C");
+}
