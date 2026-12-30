@@ -449,6 +449,15 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
   return cars;
 }
 
+// The connection is gone: a search still running never ends, and one that
+// found nothing may have asked an adapter that was no longer there. Only what
+// the car did answer stays.
+export function dropFuelSearches(): void {
+  const { fuelSearch } = garageStore.get();
+  const answered = Object.entries(fuelSearch).filter(([, s]) => !s.searching && (s.outcome?.kind === "choose" || s.outcome?.kind === "selected"));
+  if (answered.length < Object.keys(fuelSearch).length) garageStore.set({ fuelSearch: Object.fromEntries(answered) });
+}
+
 export function findCar(id: string): GarageCar | undefined {
   if (!id) return undefined;
   const cars = garageStore.get().cars;

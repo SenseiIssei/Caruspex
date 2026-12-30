@@ -33,7 +33,7 @@ import { warningTone } from "../lib/tone";
 import { withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, unknownTitle, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, addLimits, addUsual, carKey, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
+import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { carValue, connectSession } from "./carAccess";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
@@ -629,6 +629,7 @@ export function startSession(): void {
     const { newFaults } = s;
     carBefore = lost ? carId || carBefore || "" : null;
     const retrying = Boolean(lost && reconnecting);
+    dropFuelSearches();
     session.set({
       ...resetVehicle(),
       ...(lost ? { newFaults } : {}),
@@ -724,7 +725,8 @@ export function startSession(): void {
   });
 
   on("fuel_source_detected", (ev) => {
-    if (ev.carId) void import("./fuelSourceState").then((m) => m.applyFuelSearch(ev.carId, ev.outcome));
+    // Asked after the link was lost, it says nothing about the car.
+    if (ev.carId && session.get().connected) void import("./fuelSourceState").then((m) => m.applyFuelSearch(ev.carId, ev.outcome));
   });
 
   on("freeze_frames", ({ frames }) => session.set({ freezeFrames: frames }));

@@ -4865,6 +4865,26 @@ fn background_service_stays_while_any_reason_is_active() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// A timed run reads the speed and nothing else. One that a check or a lost
+/// link ended must not keep the values of the background out for good.
+#[test]
+fn background_values_are_read_again_after_an_interrupted_timed_run() {
+    let (mut worker, _sink) = demo_worker();
+    worker.handle(Job::SetTripRunning(true));
+    let all = worker.poll_pids.clone();
+    assert!(all.contains(&0x0C) && all.contains(&0x0D), "{all:?}");
+
+    worker.handle(Job::StartTiming(vec![0x0D]));
+    assert_eq!(worker.poll_pids, [0x0D]);
+    worker.handle(Job::HealthCheck(0));
+    assert!(worker.poll_timer.active);
+    assert_eq!(worker.poll_pids, all, "after a check");
+
+    worker.handle(Job::StartTiming(vec![0x0D]));
+    worker.lose_link("out of range");
+    assert!(!worker.live_timing, "after a lost link");
+}
+
 #[test]
 fn trip_computer_polling_waits_while_a_session_is_open() {
     let (mut worker, _sink) = demo_worker();
