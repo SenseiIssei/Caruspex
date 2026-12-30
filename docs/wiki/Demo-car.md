@@ -118,9 +118,37 @@ pack that answers like the recorded car.
 - **Reply layouts (`fields`)**: a reply can pack a list of fields (signal, `const`, literal hex `bytes`, or `text` with optional
   `bytes` width and `pad`). Numeric fields take `bits` (1 to 32) or `bytes` (1 to 4), optional `scale` and `offset`
   (`raw = (value - offset) / scale`), `signed`, `endian` (`big` or `little`), and `round` (`nearest`, `floor`, `ceil`, `trunc`).
+- **Formula signals, `step_s` and `curves`**: a signal written as `{ "formula": "..." }` uses the equation language
+  (`docs/equations.md`) with pack-only `RANDOM`, `KEEP`, `SMOOTHNOISE` and `FEEDBACK`, and advances once per fixed
+  simulation step (`step_s`, default `0.1` s, from `0.01` to `1` s) so its result does not depend on polling rate.
+  Top-level `curves` defines named linear or step curves for `INTERP` and `RANDOM(curve='name')`. A formula signal that
+  gives the invalid marker (`-` or `#`) answers `NO DATA`.
 - **Events** come at a fixed time (`at_s`), after a number of requests (`at_request`) or by chance (`chance_per_request`,
   `rate_per_minute`, limited by `cooldown_s`, `max_times`, `after_s` and `before_s`). They break the connection, silence a
-  unit or change its faults.
+  unit or change its faults. An optional `"when": "<formula>"` skips the occurrence when the formula evaluates to 0 or
+  invalid without consuming `max_times` or `cooldown_s`. `at_s`, `disconnect.seconds`, `silence.seconds`, `delay.ms` and
+  `set_signal.value` also accept a formula string instead of a fixed number:
+
+  ```json
+  {
+    "step_s": 0.1,
+    "curves": {
+      "dropout_kind": { "points": [[0, 0], [0.8, 1], [0.95, 2]], "interp": "step" }
+    },
+    "signals": {
+      "rpm_base": { "builtin": "rpm" },
+      "rpm_noisy": { "formula": "val{rpm_base} + 15 * SMOOTHNOISE(RANDOM('normal':limits=-2~2):1.5)" },
+      "drift": { "formula": "FEEDBACK(val{drift}:0) + 0.05 * RANDOM('normal')" }
+    },
+    "events": [
+      {
+        "rate_per_minute": 6,
+        "when": "val{rpm_base} > 1000",
+        "disconnect": { "seconds": "1 + 3 * RANDOM()" }
+      }
+    ]
+  }
+  ```
 - **Collisions**: `collision` makes an answer arrive as `data_error`, `garbled` or `duplicate`.
 - **After a break** caused by an event, connecting again goes on with the same run. If you disconnect yourself or choose another
   pack or seed, it starts again.

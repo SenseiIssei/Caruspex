@@ -143,5 +143,19 @@
  "c3603": "Commande de la boîte de vitesses (adresse PSA)",
  "c3604": "Numéro de châssis d'une voiture construite pour le Japon. La partie avant le tiret indique le modèle : %1. Il ne contient pas l'année modèle.",
  "c3605": "Le catalogue n'a pas encore le modèle de ce numéro de châssis.",
- "c3606": "L'adaptateur OpenDIAG n'a pas de port de données (port 0)."
+ "c3606": "L'adaptateur OpenDIAG n'a pas de port de données (port 0).",
+ "c3607": "Courbe attendue",
+ "c3608": "Argument en double",
+ "c3609": "Fonction disponible uniquement dans les packs de véhicules",
+ "c3610": "La limite inférieure est supérieure à la limite supérieure",
+ "c3611": "Parenthèse ouvrante attendue",
+ "c3612": "Paramètre hors plage",
+ "c3613": "La période doit être supérieure à 0",
+ "c3614": "Plage avec '~' attendue",
+ "c3615": "SMOOTHNOISE n'autorise que les tirages aléatoires, les constantes, les calculs et les courbes fixes",
+ "c3616": "Argument inattendu",
+ "c3617": "Mode KEEP inconnu",
+ "c3618": "Courbe inconnue",
+ "c3619": "Type de courbe inconnu",
+ "c3620": "Type aléatoire inconnu"
 }

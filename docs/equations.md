@@ -20,6 +20,7 @@ Upper and lower case make no difference, except inside a text and in what a text
 | `SIGNED(a)`, `SIGNED16(a)`, `SIGNED24(a)`, `SIGNED32(a)` | a as a signed number |
 | `INT16(a:b)`, `INT24(a:b:c)`, `INT32(a:b:c:d)` | bytes joined, the highest first |
 | `MIN(a:b)`, `MAX(a:b)`, `ABS(a)`, `INT(a)` | `INT` drops the fraction |
+| `EXP(a)`, `LN(a)`, `SQRT(a)`, `SIN(a)` | e^a, natural log (a > 0), square root (a >= 0), sine in radians |
 | `LOOKUP(a:default:1=x:5~9=y)` | the entry for a, else the default, else a |
 | `INTERP(a:x1=y1:x2=y2:...)` | the value of a between the points, on the straight line between two of them |
 | `INTERP(a:'name')` | the same with the table `name` of the car |
@@ -39,7 +40,8 @@ INTERP(a:'fuel_level')
 - `x` and `y` may be negative or have fractions.
 - The result is in the unit of the `y` values. `INTERP` does not convert units.
 - If `a` has no value, the result has none either.
-- The named form takes the table from `lookupTables` of the car in the Garage, where each table is a list of points `[x, y]`. A table without points, `[]`, gives `a` unchanged, also outside any range.
+- A type marker can be placed before inline points: `INTERP(a:'linear':0=0:10=100)` (the default) or `INTERP(a:'step':0=0:10=100)`. A step curve returns the `y` of the lower point between two points, and at an interior point the `y` of the point before it. A quoted word followed by `)` is still a table name, so a table named `step` works as `INTERP(a:'step')`.
+- The named form takes the table from `lookupTables` of the car in the Garage, where each table is either a list of points `[x, y]` (linear) or an object `{"points": [[x, y], ...], "interp": "step"}` (`"linear"` when omitted). A table without points, `[]`, gives `a` unchanged, also outside any range.
 - A name that the car has no table for, and a table with one point, with two points of the same `x`, or with a point that is not a finite number, give no valid result (`#`).
 - Points written in the equation need at least two points.
 
@@ -433,3 +435,21 @@ per car and excluded from the AI assistant.
   `val{TripIdleFuelRate}` (l/h), `val{TripCO2}` (kg), `val{TripCO2PerKm}`
   (g/km), `val{TripAvgSpeed}`, `val{TripMovingAvgSpeed}`, `val{TripMaxSpeed}`
   (km/h), as the trip computer has them. Without a trip they have no value.
+
+## Vehicle pack formulas
+
+Demo vehicle packs can use this formula language in `{"formula": "..."}` signals, in an event's `"when"` condition, and in the `at_s`, `disconnect.seconds`, `silence.seconds`, `delay.ms` and `set_signal.value` event fields. Inside a pack formula, `val{name}` reads a pack signal; vehicle-only references (`[...]`, `A` to `ZZ`, `BARO()`, `car{...}`) are not allowed.
+
+Formula signals advance once per fixed simulation step (`"step_s"`, default `0.1` s, range `0.01` to `1` s), with timed events interleaved in time order between steps. Pack-level named curves live under `"curves"` (`{"points": [...], "interp": "linear" | "step"}`).
+
+The following functions are available only in vehicle pack formulas (they are rejected in own values):
+
+| Written | Result |
+| --- | --- |
+| `RANDOM([type][:curve=...][:limits=low~high])` | one deterministic draw: `'uniform'` in [0, 1) (default) or `'normal'` (mean 0, std 1), optionally mapped through a named or inline curve `('step':0=0:0.7=1:0.9=2)` and directly restricted to `limits` without clamping |
+| `KEEP(x:s)`, `KEEP(x:'run')`, `KEEP(x:until=c)` | holds the value of `x` for each `s`-second interval, for the whole run, or until `c` next becomes non-zero |
+| `SMOOTHNOISE(x:T)` | linear interpolation between draws of `x` at the start of each `T`-second interval (`x` may contain only random draws, constants, math, and constant/named curves) |
+| `FEEDBACK(x:start)` | previous simulation step's value of `x`, or `start` on the first step (keeps the last valid value across a gap; `RESET` returns to `start`) |
+
+
+`if`, `and` and `or` work out only the branch that is taken, the same as for `HOLD`, `LATCH` and `TOT`. `KEEP` and `FEEDBACK` update their stored state only when they are worked out. A `KEEP(x:until=c)` that sits in a skipped branch does not see `c` fall, so the next rise of `c` is not a rising edge and the held value stays. A `FEEDBACK` that is skipped does not store the value of that step, so a later `FEEDBACK` gives the value from the last step on which it was worked out. Put `KEEP` and `FEEDBACK` where every step evaluates them, and choose with `if` afterwards.

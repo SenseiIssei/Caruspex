@@ -143,5 +143,19 @@
  "c3603": "Controle da transmissão (endereço PSA)",
  "c3604": "Número de chassi de um carro fabricado para o Japão. A parte antes do hífen indica o modelo: %1. Não contém o ano do modelo.",
  "c3605": "O catálogo ainda não tem o modelo deste número de chassi.",
- "c3606": "O adaptador OpenDIAG não tem porta de dados (porta 0)."
+ "c3606": "O adaptador OpenDIAG não tem porta de dados (porta 0).",
+ "c3607": "Curva esperada",
+ "c3608": "Argumento duplicado",
+ "c3609": "A função só está disponível em pacotes de veículos",
+ "c3610": "O limite inferior é maior que o limite superior",
+ "c3611": "Parêntese de abertura esperado",
+ "c3612": "Parâmetro fora da faixa",
+ "c3613": "O período deve ser maior que 0",
+ "c3614": "Faixa com '~' esperada",
+ "c3615": "SMOOTHNOISE permite apenas sorteios aleatórios, constantes, matemática e curvas fixas",
+ "c3616": "Argumento inesperado",
+ "c3617": "Modo KEEP desconhecido",
+ "c3618": "Curva desconhecida",
+ "c3619": "Tipo de curva desconhecido",
+ "c3620": "Tipo aleatório desconhecido"
 }

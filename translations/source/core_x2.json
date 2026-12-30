@@ -723,5 +723,75 @@
   "id": "c3606",
   "de": "Der OpenDIAG-Adapter hat keinen Datenport (Anschluss 0).",
   "en": "The OpenDIAG adapter has no data port (port 0)."
+ },
+ {
+  "id": "c3607",
+  "de": "Kurve erwartet",
+  "en": "Curve expected"
+ },
+ {
+  "id": "c3608",
+  "de": "Doppeltes Argument",
+  "en": "Duplicate argument"
+ },
+ {
+  "id": "c3609",
+  "de": "Funktion nur in Fahrzeugpaketen verfügbar",
+  "en": "Function is only available in vehicle packs"
+ },
+ {
+  "id": "c3610",
+  "de": "Untergrenze größer als Obergrenze",
+  "en": "Lower limit is greater than upper limit"
+ },
+ {
+  "id": "c3611",
+  "de": "Öffnende Klammer erwartet",
+  "en": "Opening parenthesis expected"
+ },
+ {
+  "id": "c3612",
+  "de": "Parameter außerhalb des Bereichs",
+  "en": "Parameter out of range"
+ },
+ {
+  "id": "c3613",
+  "de": "Zeitraum muss größer als 0 sein",
+  "en": "Period must be greater than 0"
+ },
+ {
+  "id": "c3614",
+  "de": "Bereich mit '~' erwartet",
+  "en": "Range with '~' expected"
+ },
+ {
+  "id": "c3615",
+  "de": "SMOOTHNOISE erlaubt nur Zufallszahlen, Konstanten, Mathematik und feste Kurven",
+  "en": "SMOOTHNOISE allows only random draws, constants, math, and constant curves"
+ },
+ {
+  "id": "c3616",
+  "de": "Unerwartetes Argument",
+  "en": "Unexpected argument"
+ },
+ {
+  "id": "c3617",
+  "de": "Unbekannter KEEP-Modus",
+  "en": "Unknown KEEP mode"
+ },
+ {
+  "id": "c3618",
+  "de": "Unbekannte Kurve",
+  "en": "Unknown curve"
+ },
+ {
+  "id": "c3619",
+  "de": "Unbekannter Kurventyp",
+  "en": "Unknown curve type"
+ },
+ {
+  "id": "c3620",
+  "de": "Unbekannter Zufallstyp",
+  "en": "Unknown random type"
  }
 ]

@@ -143,5 +143,19 @@
  "c3603": "Şanzıman kontrolü (PSA adresi)",
  "c3604": "Japonya için üretilmiş bir otomobilin şasi numarası. Tireden önceki kısım modeli belirtir: %1. Model yılını içermez.",
  "c3605": "Katalogda bu şasi numarasının modeli henüz yok.",
- "c3606": "OpenDIAG adaptöründe veri portu yok (port 0)."
+ "c3606": "OpenDIAG adaptöründe veri portu yok (port 0).",
+ "c3607": "Eğri bekleniyor",
+ "c3608": "Yinelenen bağımsız değişken",
+ "c3609": "İşlev yalnızca araç paketlerinde kullanılabilir",
+ "c3610": "Alt sınır üst sınırdan büyük",
+ "c3611": "Açılış parantezi bekleniyor",
+ "c3612": "Parametre aralık dışında",
+ "c3613": "Süre 0'dan büyük olmalı",
+ "c3614": "'~' içeren aralık bekleniyor",
+ "c3615": "SMOOTHNOISE yalnızca rastgele çekilişlere, sabitlere, matematiğe ve sabit eğrilere izin verir",
+ "c3616": "Beklenmeyen bağımsız değişken",
+ "c3617": "Bilinmeyen KEEP kipi",
+ "c3618": "Bilinmeyen eğri",
+ "c3619": "Bilinmeyen eğri türü",
+ "c3620": "Bilinmeyen rastgele tür"
 }
