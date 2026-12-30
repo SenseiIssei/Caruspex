@@ -21,6 +21,9 @@ const ANSWER_MS: u64 = 1000;
 /// After 7F xx 78 (response pending).
 const PENDING_MS: u64 = 5000;
 
+/// The airbag unit in the TP 2.0 channel setup.
+const AIRBAG_CHANNEL: u8 = 0x05;
+
 fn hex2(value: u8) -> String {
     format!("{value:02X}")
 }
@@ -142,7 +145,15 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
             ecu_name(ecu)
         ));
         self.heard = false;
-        self.link.open_channel(ecu.address())?;
+        // The channel setup has its own numbers for some units: on an Audi A4
+        // B7 (2007) the airbag answered at 05 and not at 15.
+        match ecu {
+            Ecu::Airbag => self
+                .link
+                .open_channel(AIRBAG_CHANNEL)
+                .or_else(|_| self.link.open_channel(ecu.address()))?,
+            _ => self.link.open_channel(ecu.address())?,
+        }
         self.heard = true;
         if let Err(error) = self.request(&[service::START_DIAGNOSTIC_SESSION, session::DIAGNOSTICS])
         {

@@ -162,13 +162,17 @@ pub fn key_word(key1: u8, key2: u8) -> u16 {
 /// order. Most units listen on their wake-up address. Two are known not to
 /// (kw1281test, Kwp2000Addressing, read as protocol knowledge; confirmed on
 /// an Audi TT 8N in issue 72): the MK60 ABS/ESP woken at 0x03 only answers
-/// at 0x28, and EDC16 woken at 0x01 with key word 2031 only at 0x10. Their
+/// at 0x28, and EDC16 woken at 0x01 with key word 2031 only at 0x10. The
+/// instrument cluster of an Audi A4 B7 (2007) only answered at 0x61, the
+/// immobilizer in it, woken at 0x25, at 0xC0. Their
 /// SAE J2178 address comes second, so a unit that does answer at its
 /// wake-up address loses no time.
 pub fn header_addresses(wake_address: u8, key1: u8, key2: u8) -> Vec<u8> {
     let fallback = match (wake_address, key_word(key1, key2)) {
         (0x03, _) => Some(0x28),
         (0x01, 2031) => Some(0x10),
+        (0x17, _) => Some(0x61),
+        (0x25, _) => Some(0xC0),
         _ => None,
     };
     std::iter::once(wake_address).chain(fallback).collect()

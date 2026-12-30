@@ -528,8 +528,8 @@ impl Worker {
             }
             self.emit("uds_ecu_result", json!({ "row": uds_row(ecu, bus) }));
         }
-        if bus == StnBus::HighSpeed && !self.cancelled() && self.may_speak_tp20(family) {
-            let (more, faulty) = self.scan_tp20(turn);
+        if bus == StnBus::HighSpeed && !self.cancelled() && self.older_vag(family) {
+            let (more, faulty) = self.scan_older_vag(turn);
             present += more;
             with_faults += faulty;
         }

@@ -327,17 +327,17 @@ impl Transport for Lent {
     }
 }
 
-/// Lends the port of an ELM327 session for raw CAN frames: `work` gets the
-/// link, or why there is none, and gives it back by dropping it. The adapter
-/// needs a reset afterwards ([`caruspex_link::Elm327::take_up_again`]).
-/// `None` only when `work` kept the link.
-pub fn lend_for_raw_can(
+/// Lends the port of an ELM327 session for something the session cannot do:
+/// [`ElmCanLink`], [`crate::StnKLine`]. `work` gets it as often as it asks,
+/// one after the other, and gives it back by dropping it. The adapter needs a
+/// reset afterwards ([`caruspex_link::Elm327::take_up_again`]). `None` only
+/// when `work` kept one.
+pub fn lend_port(
     port: Box<dyn Transport>,
-    log: Option<LogFn>,
-    work: impl FnOnce(Result<ElmCanLink, String>),
+    work: impl FnOnce(&dyn Fn() -> Box<dyn Transport>),
 ) -> Option<Box<dyn Transport>> {
     let port = Arc::new(Mutex::new(port));
-    work(ElmCanLink::open(Box::new(Lent(port.clone())), log));
+    work(&|| Box::new(Lent(port.clone())));
     Some(
         Arc::into_inner(port)?
             .into_inner()

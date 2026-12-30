@@ -15,7 +15,7 @@ import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type 
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { noKklCable } from "../lib/platform";
-import { isActive, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
+import { isActive, isOlderVag, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { cableNote } from "../state/kLine";
@@ -452,7 +452,10 @@ export default function EcuPage() {
                   let detail = state.join(" · ");
                   if (d.failureText) detail = `${d.failureText} · ${detail}`;
                   if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
-                  if (info?.advice) detail += `\n${info.advice}`;
+                  // The numbers of Volkswagen ("00532") are no OBD codes, and
+                  // the lookup says so.
+                  const ownNumber = isOlderVag(current) && /^\d{5}$/.test(d.code);
+                  if (info?.advice && !ownNumber) detail += `\n${info.advice}`;
                   return (
                     <FindingRow
                       key={d.code}
@@ -471,7 +474,7 @@ export default function EcuPage() {
                   );
                 })}
               </div>
-              {current.dtcsRead && current.dtcs.length > 0 && current.bus !== "tp20" ? (
+              {current.dtcsRead && current.dtcs.length > 0 && !isOlderVag(current) ? (
                 <div>
                   <Button variant="danger" icon="trash" className="ecu-clear" onClick={() => void clearUnit(current)}>
                     {tr("Fehler dieses Steuergeräts löschen")}

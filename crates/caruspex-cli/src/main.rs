@@ -264,6 +264,7 @@ fn run(argv: &[String]) -> i32 {
         "kklcheck" => return commands::kkl_check(&opt.port),
         "kkl" => return commands::kkl(&opt),
         "tp20" => return commands::tp20(&opt),
+        "kline" => return commands::kline(&opt),
         "j1939" => return j1939::command(&opt),
         "pack-from-recording" => return pack_from_recording(&opt),
         "read-report" => return read_report(&opt),

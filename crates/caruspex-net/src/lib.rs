@@ -26,6 +26,7 @@ mod j2534;
 #[cfg(target_os = "linux")]
 mod socketcan;
 mod text;
+pub mod stn_kline;
 pub mod tp20;
 #[cfg(windows)]
 mod vendor_can;
@@ -47,4 +48,5 @@ pub use enet::{
     discover_doip, discover_doip_at, discover_enet, discover_enet_at, open_enet, open_network_car,
 };
 pub use j1939_can::J1939Can;
+pub use stn_kline::StnKLine;
 pub use tp20::Tp20;
