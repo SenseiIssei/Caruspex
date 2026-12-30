@@ -5122,6 +5122,11 @@ fn a_kkl_cable_is_a_connection_for_all_pages() {
     let events = sink.take();
     let connected = Collect::named(&events, "connected");
     assert_eq!(connected.len(), 1, "{events:?}");
+    assert_eq!(
+        connected[0]["adapter"],
+        caruspex_i18n::l("KKL-Kabel", "KKL cable")
+    );
+    assert_eq!(connected[0]["transport"], "sim:a2");
     assert_eq!(connected[0]["protocol"], "KKL / KWP1281");
     assert_eq!(connected[0]["route"]["kind"], "kkl");
     assert_eq!(connected[0]["route"]["device"], "sim:a2");

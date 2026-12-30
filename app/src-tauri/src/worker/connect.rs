@@ -246,10 +246,16 @@ impl Worker {
         if protocol != '0' {
             route.protocol = protocol.to_string();
         }
+        // A KKL cable has no ELM327, whatever answers for one inside.
+        let adapter = if self.facts.kkl {
+            w("KKL-Kabel", "KKL cable")
+        } else {
+            self.elm.version().to_string()
+        };
         self.emit(
             "connected",
             json!({
-                "adapter": self.elm.version(),
+                "adapter": adapter,
                 "transport": self.elm.transport_name(),
                 "protocol": self.elm.protocol_text(),
                 "rawCan": self.can_link.is_some(),

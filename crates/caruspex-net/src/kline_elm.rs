@@ -12,7 +12,9 @@ use caruspex_link::{ObdSource, Transport};
 
 use crate::elm_front::{self, ElmBackend, ElmFront};
 
-const BANNER: &str = "ELM327 v2.1";
+/// Recordings and other programs that borrow the connection show it, so it
+/// says what the cable is. The driver looks for "ELM" in it.
+const BANNER: &str = "KKL cable (answers like ELM327 v2.1)";
 /// Live values, freeze frame, stored and pending codes, vehicle data.
 const READING_SERVICES: [u8; 5] = [0x01, 0x02, 0x03, 0x07, 0x09];
 /// "Service not supported" (ISO 14230-3).

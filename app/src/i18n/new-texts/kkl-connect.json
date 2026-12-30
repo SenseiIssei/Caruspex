@@ -22,5 +22,53 @@
    "hi": "इस केबल से Caruspex सभी पेजों पर इंजन के मान और खराबियाँ पढ़ता है, केवल पढ़ता है। यह केबल उत्सर्जन परीक्षण (readiness) और freeze frame नहीं देती। ABS और airbag जैसी अन्य कंट्रोल यूनिट प्रो मोड में KKL वाली कंट्रोल यूनिट के पेज पर हैं।",
    "id": "Dengan kabel ini Caruspex membaca nilai dan kesalahan mesin di semua halaman, hanya membaca. Kabel ini tidak menyediakan uji emisi (readiness) maupun freeze frame. Unit kontrol lain seperti ABS dan airbag ada di mode Pro pada halaman Unit kontrol lewat KKL."
   }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "Über das KKL-Kabel liest diese Verbindung nur. Löschen geht im Profimodus auf der Seite Steuergeräte über KKL.",
+  "en": "Over the KKL cable this connection only reads. Clearing is possible in Profi mode on the page Control units via KKL.",
+  "tr": {
+   "es": "Con el cable KKL esta conexión solo lee. Para borrar, usa la página Unidades de control por KKL en el modo profesional.",
+   "fr": "Avec le câble KKL, cette connexion ne fait que lire. Pour effacer, utilise la page Calculateurs via KKL en mode expert.",
+   "pt": "Com o cabo KKL, esta ligação apenas lê. Para apagar, use a página Centrais via KKL no modo profissional.",
+   "it": "Con il cavo KKL questa connessione legge soltanto. Per cancellare, usa la pagina Centraline via KKL in modalità esperto.",
+   "nl": "Met de KKL-kabel leest deze verbinding alleen. Wissen kan in de expertmodus op de pagina Regeleenheden via KKL.",
+   "pl": "Przez kabel KKL to połączenie tylko odczytuje. Kasowanie jest możliwe w trybie profesjonalnym na stronie Sterowniki przez KKL.",
+   "cs": "Přes kabel KKL toto spojení pouze čte. Mazat lze v profesionálním režimu na stránce Řídicí jednotky přes KKL.",
+   "ru": "Через кабель KKL это соединение только читает. Стереть ошибки можно в профессиональном режиме на странице «Блоки управления через KKL».",
+   "uk": "Через кабель KKL це з'єднання лише читає. Стерти помилки можна в професійному режимі на сторінці «Блоки керування через KKL».",
+   "tr": "KKL kablosuyla bu bağlantı yalnızca okur. Silme işlemi profesyonel modda, KKL ile kontrol üniteleri sayfasında yapılır.",
+   "ar": "عبر كابل KKL يقرأ هذا الاتصال فقط. يمكن المسح في الوضع الاحترافي في صفحة «وحدات التحكم عبر KKL».",
+   "he": "דרך כבל KKL החיבור הזה קורא בלבד. מחיקה אפשרית במצב Profi בדף של יחידות הבקרה דרך KKL.",
+   "zh": "通过 KKL 线，此连接仅限读取。如需清除，请在专业模式下使用“控制单元（KKL）”页面。",
+   "ja": "KKL ケーブルでは、この接続は読み取り専用です。消去はプロモードの KKL 経由のコントロールユニットのページで行えます。",
+   "ko": "KKL 케이블로는 이 연결이 읽기만 합니다. 삭제는 전문가 모드의 'KKL 제어 장치' 페이지에서 할 수 있습니다.",
+   "hi": "KKL केबल से यह कनेक्शन केवल पढ़ता है। मिटाने का काम प्रो मोड में KKL वाली कंट्रोल यूनिट के पेज पर होता है।",
+   "id": "Lewat kabel KKL koneksi ini hanya membaca. Menghapus bisa dilakukan di mode Pro pada halaman Unit kontrol lewat KKL."
+  }
+ },
+ {
+  "context": "caruspex::Usability",
+  "de": "In einem KKL-Kabel steckt kein ELM327, hier gibt es nichts zu testen.",
+  "en": "There is no ELM327 in a KKL cable, so there is nothing to test here.",
+  "tr": {
+   "es": "Un cable KKL no lleva ningún ELM327, así que aquí no hay nada que probar.",
+   "fr": "Un câble KKL ne contient pas d'ELM327, il n'y a donc rien à tester ici.",
+   "pt": "Um cabo KKL não tem nenhum ELM327, por isso não há nada para testar aqui.",
+   "it": "Un cavo KKL non contiene un ELM327, quindi qui non c'è nulla da testare.",
+   "nl": "In een KKL-kabel zit geen ELM327, dus hier valt niets te testen.",
+   "pl": "Kabel KKL nie zawiera układu ELM327, więc nie ma tu czego testować.",
+   "cs": "Kabel KKL neobsahuje ELM327, takže tu není co testovat.",
+   "ru": "В кабеле KKL нет ELM327, поэтому проверять здесь нечего.",
+   "uk": "У кабелі KKL немає ELM327, тому перевіряти тут нічого.",
+   "tr": "KKL kablosunda ELM327 yoktur, bu yüzden burada test edilecek bir şey yok.",
+   "ar": "لا يحتوي كابل KKL على ELM327، لذلك لا يوجد ما يُختبر هنا.",
+   "he": "בכבל KKL אין ELM327, ולכן אין כאן מה לבדוק.",
+   "zh": "KKL 线中没有 ELM327，因此这里没有可测试的内容。",
+   "ja": "KKL ケーブルには ELM327 が入っていないため、ここでテストするものはありません。",
+   "ko": "KKL 케이블에는 ELM327이 없으므로 여기서 테스트할 것이 없습니다.",
+   "hi": "KKL केबल में ELM327 नहीं होता, इसलिए यहाँ जाँचने के लिए कुछ नहीं है।",
+   "id": "Kabel KKL tidak berisi ELM327, jadi tidak ada yang perlu diuji di sini."
+  }
  }
 ]

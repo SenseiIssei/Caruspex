@@ -13,6 +13,15 @@ export function useBasicSettings(): boolean {
   return !noKLineCable || (isAndroid && rawCan);
 }
 
+// All pages read the engine over a KKL cable, and that connection never
+// writes: the pages leave out what it would refuse.
+export const useOverKkl = () => useSession((s) => s.connected && s.route?.kind === "kkl");
+
+const tu = translator("caruspex::Usability");
+export const noClearingNote = () =>
+  isAndroid ? onlyReadsNote() : tu("Über das KKL-Kabel liest diese Verbindung nur. Löschen geht im Profimodus auf der Seite Steuergeräte über KKL.");
+export const noAdapterNote = () => tu("In einem KKL-Kabel steckt kein ELM327, hier gibt es nichts zu testen.");
+
 // To put behind a text that names such a cable; nothing on a computer.
 export const cableNote = () =>
   isAndroid

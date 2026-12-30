@@ -134,7 +134,7 @@ impl Worker {
             device: device.to_string(),
             ..ConnectRoute::default()
         };
-        let front = KlineElm::new(shared.clone(), format!("KKL {device}"));
+        let front = KlineElm::new(shared.clone(), device);
         let ok = self.finish_connect(Box::new(front), PROTOCOL, true);
         self.busy(false);
         if !ok {
