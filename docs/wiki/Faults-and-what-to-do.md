@@ -19,6 +19,9 @@ For each code you see:
 | Stored | Confirmed. The engine light is usually on. |
 | Permanent | Cannot be cleared by hand. The car removes it after it has seen for itself that the fault is gone. |
 
+Some cars, for example from Ford, also list every code whose test has only not run yet. Those are no faults, so Caruspex leaves
+them out.
+
 For brakes, steering, airbag and ABS Caruspex does not promise that you can keep driving. A fault code cannot know that.
 
 Manufacturer codes such as P1xxx mean something different for each brand. Caruspex uses the meaning for the brand it

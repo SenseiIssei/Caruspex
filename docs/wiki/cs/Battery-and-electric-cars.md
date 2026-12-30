@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Baterie a elektromobily
 
 ## Test 12V baterie
@@ -13,7 +13,8 @@ zapnutými světly a topením. Pokud typ baterie znáte, nejdřív ho vyberte.
 | Nabíjení | asi 13,8 až 14,8 V |
 
 Jsou to běžné dílenské hodnoty při pokojové teplotě. Studená baterie ukazuje méně a auta se systémem start-stop
-mění nabíjecí napětí záměrně. Měří se na diagnostické zásuvce, takže jde o dobré vodítko, ne o laboratorní test.
+mění nabíjecí napětí záměrně. Pokud auto své napětí nesděluje, úvodní stránka ukáže to, které měří adaptér, a
+uvede to. Měří se na diagnostické zásuvce, takže jde o dobré vodítko, ne o laboratorní test.
 
 ## Trakční baterie
 

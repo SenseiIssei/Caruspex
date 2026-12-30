@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Sterowniki
 
 Auto ma wiele małych komputerów. Prosty czytnik pyta tylko silnik. Strona **Wszystkie sterowniki** (tryb profesjonalny) pyta każdy,
@@ -17,7 +17,8 @@ pełne skanowanie zostaje w [garażu](Garage-and-backup.md) i jest porównywane 
 
 ## Dobrze wiedzieć
 
-- **Sterownik, który nie odpowiada**, może po prostu nie być zamontowany albo śpi.
+- **Sterownik, który nie odpowiada**, może po prostu nie być zamontowany albo śpi. Niektóre sterowniki milczą przez około pięć sekund po pytaniu
+  skierowanym do wszystkich sterowników. Jeśli brakuje któregoś, który powinien tam być, Caruspex czeka i pyta go jeszcze raz.
 - **Sterownik, który odmawia**, jest pokazywany jako "nie do odczytu", nigdy jako "brak usterek". Wynik wymienia sterowniki, których nie udało się odczytać.
 - **Gdy połączenie się urwie** w trakcie skanu, dalsze sterowniki są pokazywane jako "nie pytano", a nie jako "niezamontowany".
 - **Auta bez CAN** często pozwalają układowi ELM327 dotrzeć tylko do silnika. Usterki silnika, wartości na żywo i gotowość nadal tam działają.

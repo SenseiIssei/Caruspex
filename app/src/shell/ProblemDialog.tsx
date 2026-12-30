@@ -10,10 +10,11 @@ import { Button, Chip, Note, Spinner, TextInput } from "../components/ui";
 import { translator } from "../i18n";
 import { copyText } from "../lib/clipboard";
 import { MAIL } from "../lib/issue";
-import { carry, makeDraft, needsWords, type Draft } from "../lib/reportText";
+import { makeDraft, needsWords, problemIssue, problemMail, type Draft } from "../lib/reportText";
 import { useStore } from "../lib/store";
 import { closeProblem, crashTitle, problemInput, problemStore, saysNothing, type Problem } from "../state/problem";
 import { applySettings, settingsStore, useSettings } from "../state/session";
+import { sendReport } from "./sendReport";
 import { PasteNote, SecurityLink } from "./ShareRecording";
 
 const tr = translator("caruspex::Problem");
@@ -98,23 +99,22 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   };
   const save = async () => {
     if (text === null) return;
-    const where = await call("save_text_file", {
-      title: tr("Problem melden"),
-      suggestedName: "caruspex-report.json",
-      filters: [{ name: "JSON (*.json)", extensions: ["json"] }],
-      content: text,
-    });
-    if (where) toast(ts("Gespeichert: %1", where), "success");
-  };
-  const take = async (to: "github" | "mail") => {
-    if (draft === null) return;
     try {
-      const how = await carry(to, draft);
-      if (how === "not copied") toast(tr("Das Kopieren ging nicht. Bitte drück hier auf „Text kopieren“ und füge den Bericht dort ein."), "warning", 12000);
-      else if (how === "copied") toast(to === "github" ? tr("Der ganze Bericht ist kopiert. Bitte füge ihn auf GitHub ein.") : tr("Der ganze Bericht ist kopiert. Bitte füge ihn in die Mail ein."), "info", 12000);
+      const where = await call("save_text_file", {
+        title: tr("Problem melden"),
+        suggestedName: "caruspex-report.json",
+        filters: [{ name: "JSON (*.json)", extensions: ["json"] }],
+        content: text,
+      });
+      if (where) toast(ts("Gespeichert: %1", where), "success");
     } catch (e) {
       toast(String(e), "warning");
     }
+  };
+  const take = (to: "github" | "mail") => {
+    if (draft === null) return;
+    const write = to === "github" ? problemIssue : problemMail;
+    void sendReport(to, (copied) => write(draft, copied), draft.text);
   };
 
   if (sent && sent.state !== "refused") return <Thanks sent={sent} />;
@@ -122,14 +122,15 @@ export default function ProblemDialog({ problem }: { problem: Problem }) {
   return (
     <Modal
       icon={problem.crash ? "alert" : "message"}
+      className="writing"
       title={problem.crash ? crashTitle(problem.live ?? false) : tr("Problem melden")}
       onClose={closeProblem}
       footer={
         <div className="problem-foot">
-          <Button variant={receiver ? "ghost" : undefined} disabled={!ready} onClick={whenItSays(() => void take("mail"))}>
+          <Button variant={receiver ? "ghost" : undefined} disabled={!ready} onClick={whenItSays(() => take("mail"))}>
             {tr("Per E-Mail schicken")}
           </Button>
-          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => void take("github"))}>
+          <Button variant={receiver ? "ghost" : "primary"} disabled={!ready} onClick={whenItSays(() => take("github"))}>
             {tc("Auf GitHub melden")}
           </Button>
           {receiver ? (

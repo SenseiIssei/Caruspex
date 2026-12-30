@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Fehler und was zu tun ist
 
 ## Der Fehlerspeicher
@@ -19,6 +19,9 @@ Zu jedem Code siehst du:
 | Vorläufig | Einmal gesehen, noch nicht bestätigt. Die Warnlampe ist noch aus. |
 | Gespeichert | Bestätigt. Meist leuchtet die Motorkontrollleuchte. |
 | Dauerhaft | Lässt sich nicht von Hand löschen. Das Auto entfernt ihn, nachdem es selbst gesehen hat, dass der Fehler weg ist. |
+
+Manche Autos, zum Beispiel von Ford, melden auch jeden Code, dessen Test nur noch nicht gelaufen ist. Das sind keine Fehler,
+deshalb lässt Caruspex sie weg.
 
 Bei Bremsen, Lenkung, Airbag und ABS verspricht Caruspex nicht, dass du weiterfahren kannst. Ein Fehlercode kann das nicht wissen.
 

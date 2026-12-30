@@ -6,7 +6,7 @@ Kamu tidak perlu mobil untuk melihat-lihat. Di halaman **Sambungkan** pilih **Mo
 
 ## 2. Pilih bahasa dan mode
 
-Caruspex mengikuti bahasa sistemmu. Di **Pengaturan** kamu bisa memilih salah satu dari 18 bahasa serta tampilan terang atau gelap; keduanya berubah saat dijalankan berikutnya.
+Caruspex mengikuti bahasa sistemmu. Di **Pengaturan** kamu bisa memilih salah satu dari 19 bahasa serta tampilan terang atau gelap; keduanya berubah saat dijalankan berikutnya.
 
 **Mode pemula** menampilkan halaman sehari-hari. **Mode profesional** menambahkan alat bengkel: halaman KKL, adaptasi, perintah mentah adaptor, dan alamat unit kontrol.
 

@@ -1,4 +1,4 @@
-<!-- en: 8a0174ba -->
+<!-- en: 018936df -->
 # Errori e cosa fare
 
 ## La memoria errori
@@ -19,6 +19,9 @@ Per ogni codice vedi:
 | In sospeso | Visto una volta, non ancora confermato. La spia è ancora spenta. |
 | Memorizzato | Confermato. Di solito la spia motore è accesa. |
 | Permanente | Non si può cancellare a mano. L'auto lo toglie dopo aver verificato da sé che il guasto è sparito. |
+
+Alcune auto, per esempio della Ford, elencano anche ogni codice il cui test semplicemente non è ancora stato eseguito. Quelli non sono guasti, quindi Caruspex
+li lascia fuori.
 
 Per freni, sterzo, airbag e ABS Caruspex non promette che puoi continuare a guidare. Un codice di errore non può saperlo.
 
