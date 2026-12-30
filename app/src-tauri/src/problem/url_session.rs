@@ -16,8 +16,6 @@ use objc2_foundation::{
     NSURLSessionTaskDelegate, ns_string,
 };
 
-const SECONDS: u64 = 20;
-
 define_class!(
     // SAFETY: NSObject has no subclassing requirements, and the class has
     // no state and no Drop.
@@ -52,13 +50,20 @@ impl StayHere {
 
 /// The status and at most `most` bytes of the answer, None without a
 /// connection. Blocks, so never on the main thread.
-pub(crate) fn post(url: &str, body: &str, most: usize) -> Option<(u16, String)> {
+pub(crate) fn post(
+    url: &str,
+    kind: &str,
+    body: &[u8],
+    seconds: u64,
+    most: usize,
+) -> Option<(u16, String)> {
     let url = NSURL::URLWithString(&NSString::from_str(url))?;
     let request = NSMutableURLRequest::requestWithURL(&url);
     request.setHTTPMethod(ns_string!("POST"));
-    request.setHTTPBody(Some(&NSData::with_bytes(body.as_bytes())));
+    request.setHTTPBody(Some(&NSData::with_bytes(body)));
+    let kind = NSString::from_str(kind);
     for (value, name) in [
-        (ns_string!("application/json"), ns_string!("Content-Type")),
+        (&*kind, ns_string!("Content-Type")),
         (ns_string!("Caruspex"), ns_string!("User-Agent")),
         // Else the system adds the languages of the phone.
         (ns_string!("*"), ns_string!("Accept-Language")),
@@ -66,7 +71,7 @@ pub(crate) fn post(url: &str, body: &str, most: usize) -> Option<(u16, String)> 
         request.setValue_forHTTPHeaderField(Some(value), name);
     }
     let settings = NSURLSessionConfiguration::ephemeralSessionConfiguration();
-    settings.setTimeoutIntervalForResource(SECONDS as f64);
+    settings.setTimeoutIntervalForResource(seconds as f64);
     settings.setHTTPShouldSetCookies(false);
     let delegate = StayHere::new();
     // SAFETY: without a queue the session makes a serial one of its own.
@@ -97,7 +102,7 @@ pub(crate) fn post(url: &str, body: &str, most: usize) -> Option<(u16, String)> 
     // Lets the task end and then lets go of the delegate.
     session.finishTasksAndInvalidate();
 
-    let (status, answer) = rx.recv_timeout(Duration::from_secs(SECONDS + 5)).ok()??;
+    let (status, answer) = rx.recv_timeout(Duration::from_secs(seconds + 5)).ok()??;
     let answer = &answer[..answer.len().min(most)];
     Some((
         u16::try_from(status).ok()?,

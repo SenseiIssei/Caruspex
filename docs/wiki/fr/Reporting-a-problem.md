@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Signaler un problème
 
 ## La façon simple
@@ -20,6 +20,12 @@ Vous pouvez aussi le copier ou l'enregistrer. Caruspex ne peut pas encore envoye
 | marque, modèle et année de la voiture | vos notes dans le garage |
 | les dernières requêtes à la voiture avec leurs réponses | votre dossier personnel |
 | les dernières pages et boutons, et ce que faisait le programme | ce que vous avez saisi ailleurs |
+
+## Il manque des calculateurs, ou la connexion échoue
+
+Appuie sur **Contrôler toute la voiture**. Le bouton est à côté de l'erreur quand la connexion échoue, sur la page de démarrage quand des calculateurs n'ont pas été trouvés, dans la fenêtre pour signaler un problème et dans les réglages. Mets le contact, reste à l'arrêt et attends quelques minutes. Caruspex ne fait que lire : l'adaptateur, la voiture, chaque valeur une fois, les défauts et chaque calculateur.
+
+À la fin, il y a **un fichier** avec tout ce que l'adaptateur et la voiture ont dit, avec les temps. Tu peux tout regarder avant ; ce qui n'est jamais dans un rapport n'y est pas non plus. **Enregistrer et ouvrir un mail** enregistre le fichier, le montre dans son dossier et ouvre un mail pour moi : fais-y glisser le fichier. Ne le publie pas sur GitHub, où tout le monde peut le lire.
 
 ## Quelle voie
 

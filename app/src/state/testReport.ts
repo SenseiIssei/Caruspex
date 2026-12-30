@@ -7,7 +7,7 @@ import { mailTo, testReportUrl, type Letter, type Write } from "../lib/issue";
 import { createStore } from "../lib/store";
 import { isActive, unitName } from "../lib/unitFaults";
 import { problemInput } from "./problem";
-import { readAllStore, type ReadAllState, STEPS } from "./readAll";
+import { type AnyStep, readAllStore, type ReadAllState } from "./readAll";
 import { session, type SessionState } from "./session";
 
 export type Answer = "" | "yes" | "no";
@@ -93,10 +93,16 @@ function codesOf(faults: FaultRow[], units: UdsEcuRow[]): string[] {
 // it. Only the names of the control units are as the user sees them.
 export function testRun(s: SessionState, read: ReadAllState): TestRun {
   const lines: string[] = [];
-  const names = { car: "Recognising the car", faults: "Fault memory and readiness", units: "Every control unit" };
-  for (const id of STEPS) {
-    const state = read.steps?.[id];
-    if (!state) continue;
+  const names: Record<AnyStep, string> = {
+    connect: "Connecting",
+    adapter: "Adapter test",
+    car: "Recognising the car",
+    values: "Every value of the car, once",
+    faults: "Fault memory and readiness",
+    units: "Every control unit",
+  };
+  for (const id of Object.keys(read.steps ?? {}) as AnyStep[]) {
+    const state = read.steps![id];
     const seconds = read.seconds[id];
     lines.push(`${names[id]}: ${state}${seconds === undefined ? "" : `, ${seconds} s`}`);
   }

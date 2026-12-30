@@ -10,6 +10,7 @@ import { t, translator } from "../i18n";
 import { noKklCable, usePhoneLayout } from "../lib/platform";
 import { emitApp } from "../lib/store";
 import { ReportButton } from "../shell/ProblemHost";
+import { WholeCheckButton } from "../shell/WholeCheckHost";
 import { useProMode } from "../state/session";
 import { openSetup } from "../state/setup";
 import { AdapterOptions } from "./connect/AdapterOptions";
@@ -197,6 +198,7 @@ export default function ConnectPage() {
           ) : null}
           {error !== null && help && !silentStick ? <ConnectChecklist help={help} /> : null}
           {error !== null ? <ReportButton kind={lost ? "lost" : "connect"} error={error} failed /> : null}
+          {error !== null && !connecting ? <WholeCheckButton small /> : null}
           {phone && anyway && !connecting ? <NoSocketNote gap={anyway} phone={phone} /> : null}
         </Card>
       </div>
