@@ -539,6 +539,7 @@ dependencies = [
 name = "caruspex-demo"
 version = "0.41.0"
 dependencies = [
+ "caruspex-equation",
  "caruspex-i18n",
  "caruspex-link",
  "serde",

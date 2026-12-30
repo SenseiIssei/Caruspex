@@ -82,6 +82,12 @@ pub struct PackRuntime {
     signal_sequences: std::cell::RefCell<BTreeMap<String, usize>>,
     schedule: Option<std::cell::RefCell<FuelScheduleRuntime>>,
     processed_second: i64,
+    formula_order: Vec<String>,
+    formula_seeds: BTreeMap<String, u64>,
+    formula_state: caruspex_equation::EquationState,
+    formula_values: BTreeMap<String, Option<f64>>,
+    formula_prev_values: BTreeMap<String, Option<f64>>,
+    last_step: Option<i64>,
     pub disconnected_until: f64,
     pub cable_off: bool,
     /// The connection saw the pack disconnect, so the run may continue after
@@ -144,6 +150,16 @@ impl PackRuntime {
         });
         let diag_clear = vec![DiagClearState::default(); pack.units.len()];
         let j1939 = pack.j1939.as_ref().map(J1939Runtime::new);
+        let formula_order = topological_formula_order(&pack.signals);
+        let formula_seeds = formula_order
+            .iter()
+            .map(|name| {
+                (
+                    name.clone(),
+                    derive(seed, "signal", &format!("{}:{}", pack.id, name), 0),
+                )
+            })
+            .collect();
         PackRuntime {
             pack,
             seed,
@@ -156,6 +172,12 @@ impl PackRuntime {
             signal_sequences: std::cell::RefCell::new(BTreeMap::new()),
             schedule,
             processed_second: 0,
+            formula_order,
+            formula_seeds,
+            formula_state: caruspex_equation::EquationState::new(),
+            formula_values: BTreeMap::new(),
+            formula_prev_values: BTreeMap::new(),
+            last_step: None,
             disconnected_until: f64::NEG_INFINITY,
             cable_off: false,
             ended_by_pack_disconnect: false,
@@ -189,6 +211,7 @@ impl PackRuntime {
             seed: self.seed,
             engine_start: self.engine_start,
             overrides: &self.overrides,
+            formula_values: &self.formula_values,
             signals: &self.pack.signals,
             signal_sequences: &self.signal_sequences,
             schedule: self.schedule.as_ref(),
@@ -213,13 +236,28 @@ impl PackRuntime {
                 signal,
                 encode,
             } => {
+                let value = self.signal(signal, t);
+                if !value.is_finite() {
+                    return None;
+                }
                 let mut out = prefix.clone();
-                out.extend(encode_value(self.signal(signal, t), *encode));
+                out.extend(encode_value(value, *encode));
                 Some(out)
             }
             Reply::Fields { prefix, fields } => {
+                let mut missing = false;
+                let bytes = encode_fields(fields, |name| {
+                    let v = self.signal(name, t);
+                    if !v.is_finite() {
+                        missing = true;
+                    }
+                    v
+                });
+                if missing {
+                    return None;
+                }
                 let mut out = prefix.clone();
-                out.extend(encode_fields(fields, |name| self.signal(name, t)));
+                out.extend(bytes);
                 Some(out)
             }
             Reply::Sequence { replies, .. } => {
@@ -252,6 +290,7 @@ impl PackRuntime {
             let request_count = self.request_count;
             let engine_start = self.engine_start;
             let overrides = &self.overrides;
+            let formula_values = &self.formula_values;
             let signal_sequences = &self.signal_sequences;
             let diag_clear = &self.diag_clear;
             let schedule = self.schedule.as_ref();
@@ -264,6 +303,7 @@ impl PackRuntime {
                         seed,
                         engine_start,
                         overrides,
+                        formula_values,
                         signals: &pack.signals,
                         signal_sequences,
                         schedule,
@@ -530,8 +570,9 @@ impl PackRuntime {
         value
     }
 
-    /// Process one-second ticks up to time `t`.
-    pub fn advance_time(&mut self, t: f64) {
+    /// Process timed events (one-second RatePerMinute ticks and AtS events)
+    /// in time order up to t, without advancing formula steps.
+    fn advance_timed_events_to(&mut self, t: f64) {
         let target = t.floor() as i64;
         while self.processed_second < target {
             self.processed_second += 1;
@@ -548,6 +589,93 @@ impl PackRuntime {
             }
         }
         self.fire_deterministic_time(t);
+    }
+
+    /// Evaluate every formula signal for simulation step k at step_t = k * step_s.
+    fn eval_formula_step(&mut self, step: i64, step_t: f64) {
+        self.formula_prev_values = self.formula_values.clone();
+        let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
+        for idx in 0..self.formula_order.len() {
+            let mut state = std::mem::take(&mut self.formula_state);
+            let name = self.formula_order[idx].as_str();
+            let Some(signal) = self.pack.signals.get(name) else {
+                self.formula_state = state;
+                continue;
+            };
+            let eq = match signal {
+                Signal::Formula(eq) => eq,
+                Signal::Chain { base, .. } => match base.as_ref() {
+                    Signal::Formula(eq) => eq,
+                    _ => {
+                        self.formula_state = state;
+                        continue;
+                    }
+                },
+                _ => {
+                    self.formula_state = state;
+                    continue;
+                }
+            };
+            let seed = self.formula_seeds.get(name).copied().unwrap_or(self.seed);
+            let adapter = PackEquationValues {
+                runtime: self,
+                cur_t: step_t,
+                prev_t,
+                has_prev: step > 0,
+            };
+            let res = eq.value_for_pack(
+                &adapter,
+                Some(&mut state),
+                (idx as i32) + 1,
+                step_t,
+                &self.pack.curves,
+                caruspex_equation::PackEvalContext {
+                    stream_seed: seed,
+                    counter: step.max(0) as u64,
+                },
+            );
+            self.formula_state = state;
+            let val = res.ok().and_then(|v| v.number()).filter(|n| n.is_finite());
+            let key = self.formula_order[idx].clone();
+            self.formula_values.insert(key, val);
+        }
+    }
+
+    /// Advance run time to t, interleaving timed events in time order between
+    /// fixed simulation steps.
+    pub fn advance_time(&mut self, t: f64) {
+        if self.formula_order.is_empty() {
+            self.advance_timed_events_to(t);
+            return;
+        }
+        let target_step = ((t / self.pack.step_s) + 1e-9).floor().max(0.0) as i64;
+        let start_step = self.last_step.map_or(0, |k| k + 1);
+        for k in start_step..=target_step {
+            let step_t = k as f64 * self.pack.step_s;
+            self.advance_timed_events_to(step_t);
+            self.eval_formula_step(k, step_t);
+            self.last_step = Some(k);
+        }
+        self.advance_timed_events_to(t);
+    }
+
+    /// Advance run time across a demo-clock jump without firing events in the
+    /// skipped span; formula steps in the span are still evaluated in order.
+    pub fn advance_time_jump(&mut self, t: f64) {
+        let target_sec = t.floor() as i64;
+        if target_sec > self.processed_second {
+            self.processed_second = target_sec;
+        }
+        if self.formula_order.is_empty() {
+            return;
+        }
+        let target_step = ((t / self.pack.step_s) + 1e-9).floor().max(0.0) as i64;
+        let start_step = self.last_step.map_or(0, |k| k + 1);
+        for k in start_step..=target_step {
+            let step_t = k as f64 * self.pack.step_s;
+            self.eval_formula_step(k, step_t);
+            self.last_step = Some(k);
+        }
     }
 
     fn fire_deterministic_time(&mut self, t: f64) {
@@ -633,6 +761,7 @@ impl PackRuntime {
                     seed: this.seed,
                     engine_start: this.engine_start,
                     overrides: &merged,
+                    formula_values: &this.formula_values,
                     signals: &this.pack.signals,
                     signal_sequences: &this.signal_sequences,
                     schedule: this.schedule.as_ref(),
@@ -663,13 +792,27 @@ impl PackRuntime {
                 encode,
             } => {
                 let value = eval_at(self, signal);
+                if !value.is_finite() {
+                    return None;
+                }
                 let mut out = prefix.clone();
                 out.extend(encode_value(value, *encode));
                 Some(Rendered::Payload(out))
             }
             Reply::Fields { prefix, fields } => {
+                let mut missing = false;
+                let bytes = encode_fields(fields, |name| {
+                    let v = eval_at(self, name);
+                    if !v.is_finite() {
+                        missing = true;
+                    }
+                    v
+                });
+                if missing {
+                    return None;
+                }
                 let mut out = prefix.clone();
-                out.extend(encode_fields(fields, |name| eval_at(self, name)));
+                out.extend(bytes);
                 Some(Rendered::Payload(out))
             }
             Reply::Sequence { replies, repeat } => {
@@ -1615,5 +1758,244 @@ mod chance_per_request_tests {
         }
         assert_eq!(rt1.events[0].draws, 10);
         assert_eq!(rt1.events[0].fired, 10);
+    }
+}
+
+struct PackEquationValues<'a> {
+    runtime: &'a PackRuntime,
+    cur_t: f64,
+    prev_t: f64,
+    has_prev: bool,
+}
+
+impl caruspex_equation::EquationValues for PackEquationValues<'_> {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+
+    fn named(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
+        if let Some(&v) = self.runtime.overrides.get(name) {
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        if let Some(opt) = self.runtime.formula_values.get(name) {
+            return opt.map(caruspex_equation::EquationValue::Number);
+        }
+        if self.runtime.pack.signals.contains_key(name) {
+            let v = eval_named(name, &self.runtime.ctx(self.cur_t), 0);
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        None
+    }
+
+    fn previous_named(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
+        if !self.has_prev {
+            return None;
+        }
+        if let Some(&v) = self.runtime.overrides.get(name) {
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        if let Some(opt) = self.runtime.formula_prev_values.get(name) {
+            return opt.map(caruspex_equation::EquationValue::Number);
+        }
+        if self.runtime.pack.signals.contains_key(name) {
+            let v = eval_named(name, &self.runtime.ctx(self.prev_t), 0);
+            return v
+                .is_finite()
+                .then_some(caruspex_equation::EquationValue::Number(v));
+        }
+        None
+    }
+
+    fn by_pid(&self, _pid: &str) -> Option<caruspex_equation::EquationValue> {
+        None
+    }
+
+    fn knows(&self, name: &str) -> bool {
+        self.runtime.pack.signals.contains_key(name)
+    }
+}
+
+fn is_formula_signal(s: &Signal) -> Option<&caruspex_equation::TorqueEquation> {
+    match s {
+        Signal::Formula(eq) => Some(eq),
+        Signal::Chain { base, .. } => is_formula_signal(base),
+        _ => None,
+    }
+}
+
+/// Topological order of formula signals by their current-step val{...}
+/// dependencies (ignoring FEEDBACK previous-step references).
+fn topological_formula_order(signals: &BTreeMap<String, Signal>) -> Vec<String> {
+    let formula_names: Vec<String> = signals
+        .iter()
+        .filter_map(|(k, s)| is_formula_signal(s).map(|_| k.clone()))
+        .collect();
+    if formula_names.is_empty() {
+        return Vec::new();
+    }
+    let mut visited = std::collections::BTreeSet::new();
+    let mut order = Vec::with_capacity(formula_names.len());
+    fn visit(
+        name: &str,
+        signals: &BTreeMap<String, Signal>,
+        visited: &mut std::collections::BTreeSet<String>,
+        order: &mut Vec<String>,
+    ) {
+        if !visited.insert(name.to_string()) {
+            return;
+        }
+        fn signal_deps(sig: &Signal, out: &mut Vec<String>) {
+            match sig {
+                Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
+                Signal::Curve { input, .. } => out.push(input.clone()),
+                Signal::Noise { input: Some(n), .. } | Signal::Slosh { input: Some(n), .. } => {
+                    out.push(n.clone())
+                }
+                Signal::Hold { signal, .. } => out.push(signal.clone()),
+                Signal::Steps {
+                    base: Some(base), ..
+                } => match base.as_ref() {
+                    SignalOrName::Name(n) => out.push(n.clone()),
+                    SignalOrName::Signal(s) => signal_deps(s, out),
+                },
+                Signal::If {
+                    signal,
+                    then,
+                    otherwise,
+                    ..
+                } => {
+                    out.push(signal.clone());
+                    for branch in [then.as_ref(), otherwise.as_ref()] {
+                        match branch {
+                            SignalOrName::Name(n) => out.push(n.clone()),
+                            SignalOrName::Signal(s) => signal_deps(s, out),
+                        }
+                    }
+                }
+                Signal::Math { args, .. } => {
+                    for a in args {
+                        match a {
+                            SignalOrName::Name(n) => out.push(n.clone()),
+                            SignalOrName::Signal(s) => signal_deps(s, out),
+                        }
+                    }
+                }
+                Signal::Chain { base, .. } => signal_deps(base, out),
+                _ => {}
+            }
+        }
+        if let Some(sig) = signals.get(name) {
+            let mut deps = Vec::new();
+            signal_deps(sig, &mut deps);
+            for dep in deps {
+                visit(&dep, signals, visited, order);
+            }
+            if is_formula_signal(sig).is_some() {
+                order.push(name.to_string());
+            }
+        }
+    }
+    for name in &formula_names {
+        visit(name, signals, &mut visited, &mut order);
+    }
+    order
+}
+
+#[cfg(test)]
+mod formula_runtime_tests {
+    use super::*;
+    use crate::pack::load::parse_pack;
+
+    #[test]
+    fn formula_steps_are_independent_of_polling_rate() {
+        let json = r#"{
+            "format": 1,
+            "id": "poll-indep",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "walk": { "formula": "FEEDBACK(val{walk}:10) + RANDOM('normal')" }
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut fast = PackRuntime::new(pack.clone(), 42, 0.0);
+        for i in 0..=10 {
+            fast.advance_time(i as f64 * 0.1);
+        }
+        let mut slow = PackRuntime::new(pack, 42, 0.0);
+        slow.advance_time(1.0);
+        assert!((fast.signal("walk", 1.0) - slow.signal("walk", 1.0)).abs() < 1e-12);
+    }
+
+    #[test]
+    fn timed_events_interleave_between_steps_and_invalid_gives_no_data() {
+        let json = r#"{
+            "format": 1,
+            "id": "interleave",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "flag": 0,
+                "sum": { "formula": "FEEDBACK(val{sum}:0) + val{flag}" },
+                "bad": { "formula": "LN(-1)" }
+            },
+            "events": [
+                { "at_s": 0.25, "set_signal": { "signal": "flag", "value": 1 } }
+            ],
+            "units": [
+                {
+                    "name": "ecm",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "mode01": {
+                        "supported": ["00", "0C"],
+                        "values": { "0C": { "signal": "bad", "encode": "u8" } }
+                    }
+                }
+            ]
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 7, 0.0);
+        rt.advance_time(0.4);
+        assert_eq!(rt.signal("sum", 0.4), 2.0);
+        let replies = rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x0C], 0.4);
+        assert!(replies.is_empty(), "expected NO DATA, got {replies:?}");
+    }
+    #[test]
+    fn transitive_formula_dependency_through_math_and_feedback_step0() {
+        let json = r#"{
+            "format": 1,
+            "id": "topo-fb",
+            "protocol": 6,
+            "step_s": 0.1,
+            "signals": {
+                "c": 5,
+                "z_first": { "formula": "val{mid} + 1" },
+                "mid": { "math": { "op": "add", "args": ["a_leaf", 10] } },
+                "a_leaf": { "formula": "FEEDBACK(val{a_leaf}:1) + 1" },
+                "fb_const": { "formula": "FEEDBACK(val{c}:99)" }
+            },
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(0.0);
+        // Step 0: a_leaf = 1 + 1 = 2, mid = 12, z_first = 13 (not stale!).
+        assert_eq!(rt.signal("a_leaf", 0.0), 2.0);
+        assert_eq!(rt.signal("z_first", 0.0), 13.0);
+        // Step 0: FEEDBACK on non-formula signal c still uses start=99.
+        assert_eq!(rt.signal("fb_const", 0.0), 99.0);
+        rt.advance_time(0.1);
+        // Step 1: a_leaf = 2 + 1 = 3, mid = 13, z_first = 14, fb_const = 5.
+        assert_eq!(rt.signal("a_leaf", 0.1), 3.0);
+        assert_eq!(rt.signal("z_first", 0.1), 14.0);
+        assert_eq!(rt.signal("fb_const", 0.1), 5.0);
     }
 }

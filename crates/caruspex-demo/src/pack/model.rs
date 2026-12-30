@@ -507,6 +507,8 @@ pub enum Signal {
         node: String,
         metric: J1939DmMetric,
     },
+    /// A pack formula evaluated once per simulation step.
+    Formula(caruspex_equation::TorqueEquation),
     /// A base signal followed by modifiers.
     Chain {
         base: Box<Signal>,
@@ -702,6 +704,8 @@ pub struct VehiclePack {
     pub bus_init: bool,
     pub units: Vec<Unit>,
     pub j1939: Option<J1939Config>,
+    pub step_s: f64,
+    pub curves: caruspex_equation::LookupTables,
     pub signals: BTreeMap<String, Signal>,
     pub events: Vec<Event>,
     pub fuel_schedule: Option<super::schedule::FuelScheduleConfig>,

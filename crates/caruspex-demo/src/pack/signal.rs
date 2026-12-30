@@ -21,6 +21,7 @@ pub(super) struct SignalCtx<'a> {
     pub seed: u64,
     pub engine_start: f64,
     pub overrides: &'a BTreeMap<String, f64>,
+    pub formula_values: &'a BTreeMap<String, Option<f64>>,
     pub signals: &'a BTreeMap<String, Signal>,
     /// How often each sequence signal was read, by signal name.
     pub signal_sequences: &'a std::cell::RefCell<BTreeMap<String, usize>>,
@@ -564,6 +565,11 @@ pub(super) fn eval_signal(
                 0.0
             }
         }
+        Signal::Formula(_) => ctx
+            .formula_values
+            .get(name)
+            .and_then(|v| *v)
+            .unwrap_or(f64::NAN),
         Signal::Chain {
             base,
             then,
@@ -787,6 +793,7 @@ mod tests {
             );
             let pack = VehiclePack::from_json(&text).unwrap_or_else(|e| panic!("{n}: {e}"));
             let overrides = BTreeMap::new();
+            let formula_values = BTreeMap::new();
             let sequences = std::cell::RefCell::new(BTreeMap::new());
             let ctx = SignalCtx {
                 t: 0.0,
@@ -794,6 +801,7 @@ mod tests {
                 seed: 0,
                 engine_start: 0.0,
                 overrides: &overrides,
+                formula_values: &formula_values,
                 signals: &pack.signals,
                 signal_sequences: &sequences,
                 schedule: None,

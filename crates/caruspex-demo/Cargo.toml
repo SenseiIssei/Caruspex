@@ -9,6 +9,7 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
+caruspex-equation.workspace = true
 caruspex-i18n.workspace = true
 caruspex-link.workspace = true
 serde.workspace = true

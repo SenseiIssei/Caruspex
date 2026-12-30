@@ -1337,11 +1337,11 @@ fn parse_modifier_inner(v: &Value, path: &str, p: &mut Problems) -> Option<Modif
 
 const SIGNAL_KEYS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "base", "sequence", "repeat",
-    "hold", "diag", "if", "math", "j1939_dm", "then", "clamp", "quantize",
+    "hold", "diag", "if", "math", "j1939_dm", "formula", "then", "clamp", "quantize",
 ];
 const SIGNAL_FORMS: &[&str] = &[
     "const", "builtin", "ramp", "curve", "noise", "slosh", "steps", "sequence", "hold", "diag",
-    "if", "math", "j1939_dm",
+    "if", "math", "j1939_dm", "formula",
 ];
 
 fn parse_signal_or_name(v: &Value, path: &str, p: &mut Problems) -> Option<SignalOrName> {
@@ -1691,6 +1691,30 @@ fn parse_signal(v: &Value, path: &str, p: &mut Problems) -> Option<Signal> {
                 points,
                 step,
             }
+        }
+        Some("formula") => {
+            let f = map.get("formula")?;
+            let fpath = format!("{path}.formula");
+            let Some(text) = f.as_str() else {
+                p.fatal(
+                    &fpath,
+                    format!("formula must be a string, found {}", kind(f)),
+                );
+                return None;
+            };
+            let eq = caruspex_equation::TorqueEquation::new_for_pack(text);
+            if !eq.ok() {
+                p.fatal(&fpath, format!("invalid formula: {}", eq.error()));
+                return None;
+            }
+            if eq.has_disallowed_pack_refs() {
+                p.fatal(
+                    &fpath,
+                    "pack formulas cannot read vehicle bytes, [pid], BARO() or car{...}",
+                );
+                return None;
+            }
+            Signal::Formula(eq)
         }
         _ => {
             if map.contains_key("then") || map.contains_key("clamp") || map.contains_key("quantize")
@@ -3079,6 +3103,7 @@ fn collect_signal_refs(signal: &Signal, units: &[Unit], out: &mut Vec<String>) {
                 }
             }
         }
+        Signal::Formula(eq) => out.extend(eq.pack_signal_refs().0),
         Signal::Chain { base, .. } => collect_signal_refs(base, units, out),
         _ => {}
     }
@@ -4186,6 +4211,17 @@ fn check_builtins(signal: &Signal, has_schedule: bool, path: &str, p: &mut Probl
     }
 }
 
+/// A formula signal, or a chain whose base is one, is worked out once per
+/// simulation step and then read from the stored value. A reference to it
+/// therefore costs one evaluation and does not continue a chain.
+fn stored_formula_signal(signal: &Signal) -> bool {
+    match signal {
+        Signal::Formula(_) => true,
+        Signal::Chain { base, .. } => stored_formula_signal(base),
+        _ => false,
+    }
+}
+
 /// The most signals that one read of a signal may work out.
 const MAX_SIGNAL_COST: u64 = 4096;
 
@@ -4212,8 +4248,13 @@ fn find_costly_signal<'a>(
         }
         let mut total = 1u64;
         for r in &refs {
-            if let Some((key, _)) = signals.get_key_value(r) {
-                total = total.saturating_add(cost(key, signals, units, known));
+            if let Some((key, signal)) = signals.get_key_value(r) {
+                if stored_formula_signal(signal) {
+                    // Stored once per step: reading it costs one, not its own graph.
+                    total = total.saturating_add(1);
+                } else {
+                    total = total.saturating_add(cost(key, signals, units, known));
+                }
             }
         }
         known.insert(name, total);
@@ -4336,7 +4377,8 @@ fn find_deep_signal_chain(
             if *next < refs.len() {
                 let target = refs[*next];
                 *next += 1;
-                if !longest.contains_key(target) {
+                let stored = signals.get(target).is_some_and(stored_formula_signal);
+                if !stored && !longest.contains_key(target) {
                     stack.push((target, refs_of(target), 0));
                 }
                 continue;
@@ -4344,10 +4386,15 @@ fn find_deep_signal_chain(
             let name = *name;
             let mut best = (1usize, None);
             for target in refs {
-                if let Some((len, _)) = longest.get(target)
-                    && len + 1 > best.0
-                {
-                    best = (len + 1, Some(*target));
+                let stored = signals.get(*target).is_some_and(stored_formula_signal);
+                let len = if stored {
+                    1
+                } else {
+                    longest.get(target).map(|(len, _)| *len).unwrap_or(1)
+                };
+                if len + 1 > best.0 {
+                    // A stored formula signal ends the chain: do not follow it.
+                    best = (len + 1, if stored { None } else { Some(*target) });
                 }
             }
             longest.insert(name, best);
@@ -4972,6 +5019,8 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "bus_init",
             "units",
             "j1939",
+            "step_s",
+            "curves",
             "signals",
             "events",
             "fuel_schedule",
@@ -5285,6 +5334,68 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             p.fatal("signals", format!("unknown signal \"{name}\""));
         }
     }
+    // Validate FEEDBACK signal references exist (FEEDBACK edges are excluded from
+    // collect_signal_refs so self-reference and previous-step loops are allowed).
+    for (sig_name, signal) in &signals {
+        fn check_fb_refs(
+            s: &Signal,
+            signals: &BTreeMap<String, Signal>,
+            path: &str,
+            p: &mut Problems,
+        ) {
+            match s {
+                Signal::Formula(eq) => {
+                    for fb in eq.pack_signal_refs().1 {
+                        if !signals.contains_key(&fb) {
+                            p.fatal(path, format!("unknown signal \"{fb}\""));
+                        }
+                    }
+                }
+                Signal::Chain { base, .. } => check_fb_refs(base, signals, path, p),
+                _ => {}
+            }
+        }
+        check_fb_refs(signal, &signals, &format!("signals.{sig_name}"), &mut p);
+    }
+
+    let step_s = match map.get("step_s") {
+        None => 0.1,
+        Some(v) => match number(v, "pack.step_s", &mut p) {
+            Some(s) if (0.01..=1.0).contains(&s) => s,
+            Some(_) => {
+                p.fatal("pack.step_s", "\"step_s\" must be between 0.01 and 1");
+                0.1
+            }
+            None => 0.1,
+        },
+    };
+
+    let mut curves = caruspex_equation::LookupTables::new();
+    if let Some(cv) = map.get("curves")
+        && let Some(cmap) = object(cv, "pack.curves", &mut p)
+    {
+        for (cname, cval) in cmap {
+            let cpath = format!("pack.curves.{cname}");
+            if let Some(cm) = object(cval, &cpath, &mut p) {
+                known_keys(cm, &["points", "interp"], &cpath, &mut p);
+                let Some(pts_val) = cm.get("points") else {
+                    p.fatal(&cpath, "curve needs points");
+                    continue;
+                };
+                if let Some(pts) = parse_points(pts_val, &format!("{cpath}.points"), &mut p) {
+                    let step = parse_interp(cm, &cpath, &mut p);
+                    let kind = if step {
+                        caruspex_equation::CurveKind::Step
+                    } else {
+                        caruspex_equation::CurveKind::Linear
+                    };
+                    let pairs: Vec<[f64; 2]> = pts.into_iter().map(|(x, y)| [x, y]).collect();
+                    curves.insert_with_kind(cname.clone(), pairs, kind);
+                }
+            }
+        }
+    }
+
     let fuel_schedule = match map.get("fuel_schedule") {
         None => None,
         Some(v) => parse_fuel_schedule(v, "pack.fuel_schedule", &mut p),
@@ -5319,6 +5430,39 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             )
         })
         .unwrap_or_default();
+    for (vname, variant) in &variants {
+        for (sname, signal) in &variant.signals {
+            let vpath = format!("variants.{vname}.signals.{sname}");
+            fn check_variant_formula(
+                s: &Signal,
+                base_signals: &BTreeMap<String, Signal>,
+                var_signals: &BTreeMap<String, Signal>,
+                curves: &caruspex_equation::LookupTables,
+                path: &str,
+                p: &mut Problems,
+            ) {
+                match s {
+                    Signal::Formula(eq) => {
+                        for fb in eq.pack_signal_refs().1 {
+                            if !base_signals.contains_key(&fb) && !var_signals.contains_key(&fb) {
+                                p.fatal(path, format!("unknown signal \"{fb}\""));
+                            }
+                        }
+                        for cname in eq.referenced_curves() {
+                            if curves.points(&cname).is_none() {
+                                p.fatal(path, format!("unknown curve \"{cname}\""));
+                            }
+                        }
+                    }
+                    Signal::Chain { base, .. } => {
+                        check_variant_formula(base, base_signals, var_signals, curves, path, p)
+                    }
+                    _ => {}
+                }
+            }
+            check_variant_formula(signal, &signals, &variant.signals, &curves, &vpath, &mut p);
+        }
+    }
 
     let fatal = p.list.iter().any(|problem| !problem.repairable());
     if fatal || (!p.list.is_empty() && !accept_problems) || protocols.is_empty() {
@@ -5339,6 +5483,8 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             bus_init,
             units,
             j1939,
+            step_s,
+            curves,
             signals,
             events,
             fuel_schedule,
@@ -5592,5 +5738,209 @@ mod hardening_tests {
         let err = VehiclePack::from_json_with(&curve_chain(17), false).expect_err("problem");
         assert_eq!(err.problems.len(), 1, "{err:?}");
         assert!(err.to_string().contains("(cannot be repaired)"), "{err}");
+    }
+}
+
+#[cfg(test)]
+mod formula_loader_tests {
+    use super::*;
+
+    fn formula_chain(n: usize) -> String {
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(r#""f{i}":{{"formula":"val{{f{}}}"}}"#, i + 1));
+            } else {
+                signals.push(format!(r#""f{i}":{{"formula":"1"}}"#));
+            }
+        }
+        format!(
+            r#"{{"format":1,"id":"formula-chain","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        )
+    }
+
+    fn curve_chain_local(n: usize) -> String {
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(
+                    r#""s{i}":{{"curve":{{"input":"s{}","points":[[0,0],[1,1]]}}}}"#,
+                    i + 1
+                ));
+            } else {
+                signals.push(format!(r#""s{i}":{{"const":1}}"#));
+            }
+        }
+        format!(
+            r#"{{"format":1,"id":"curve-chain","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        )
+    }
+
+    #[test]
+    fn formula_to_formula_references_do_not_count_as_depth_or_reevaluation() {
+        // A chain of stored formula signals is longer than 16 and still loads,
+        // because each reference reads the value stored for this step.
+        assert!(
+            parse_pack(&formula_chain(20)).is_ok(),
+            "{:?}",
+            parse_pack(&formula_chain(20)).err()
+        );
+        assert!(parse_pack(&formula_chain(40)).is_ok());
+
+        // Non-formula chains keep the depth limit.
+        assert!(parse_pack(&curve_chain_local(16)).is_ok());
+        let err = parse_pack(&curve_chain_local(17)).expect_err("17 non-formula signals");
+        assert!(err.contains("chain of more than 16 named signals"), "{err}");
+
+        // 15 non-formula signals followed by a stored formula signal: length 16.
+        let mut signals = Vec::new();
+        for i in 0..15 {
+            signals.push(format!(
+                r#""s{i}":{{"curve":{{"input":"{}","points":[[0,0],[1,1]]}}}}"#,
+                if i + 1 < 15 {
+                    format!("s{}", i + 1)
+                } else {
+                    "s15".to_string()
+                }
+            ));
+        }
+        signals.push(r#""s15":{"formula":"val{f}"}"#.to_string());
+        signals.push(r#""f":{"formula":"1"}"#.to_string());
+        let text = format!(
+            r#"{{"format":1,"id":"curve-to-formula","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        );
+        assert!(parse_pack(&text).is_ok(), "{:?}", parse_pack(&text).err());
+    }
+
+    #[test]
+    fn formula_diamonds_stay_cheap_and_non_formula_diamonds_stay_limited() {
+        // Each formula reads the next two formulas. Stored reads cost 1, so a
+        // wide diamond of formulas stays under the cost limit.
+        let n = 24;
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 2 < n {
+                signals.push(format!(
+                    r#""f{i}":{{"formula":"val{{f{}}} + val{{f{}}}"}}"#,
+                    i + 1,
+                    i + 2
+                ));
+            } else {
+                signals.push(format!(r#""f{i}":{{"formula":"1"}}"#));
+            }
+        }
+        let text = format!(
+            r#"{{"format":1,"id":"formula-diamond","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        );
+        assert!(parse_pack(&text).is_ok(), "{:?}", parse_pack(&text).err());
+
+        // Each non-formula signal reads the next one twice, so the cost doubles
+        // at each level while the chain stays within the depth limit.
+        let n = 14;
+        let mut signals = Vec::new();
+        for i in 0..n {
+            if i + 1 < n {
+                signals.push(format!(
+                    r#""d{i}":{{"math":{{"op":"add","args":["d{}","d{}"]}}}}"#,
+                    i + 1,
+                    i + 1
+                ));
+            } else {
+                signals.push(format!(r#""d{i}":{{"const":1}}"#));
+            }
+        }
+        let text = format!(
+            r#"{{"format":1,"id":"math-diamond","protocol":6,"signals":{{{}}},"units":[]}}"#,
+            signals.join(",")
+        );
+        let err = parse_pack(&text).expect_err("non-formula diamond is costly");
+        assert!(err.contains("more than 4096"), "{err}");
+    }
+
+    #[test]
+    fn formula_signals_step_s_curves_and_feedback_load_cleanly() {
+        let json = r#"{
+            "format": 1,
+            "id": "formula-test",
+            "protocol": 6,
+            "step_s": 0.2,
+            "curves": {
+                "faults": { "points": [[0, 0], [0.7, 1], [0.9, 2]], "interp": "step" }
+            },
+            "signals": {
+                "walk": { "formula": "FEEDBACK(val{walk}:0) + RANDOM(curve='faults')" }
+            },
+            "units": []
+        }"#;
+        let pack = parse_pack(json).expect("valid formula pack");
+        assert!((pack.step_s - 0.2).abs() < 1e-12);
+        assert_eq!(
+            pack.curves.curve("faults").map(|(_, k)| k),
+            Some(caruspex_equation::CurveKind::Step)
+        );
+    }
+
+    #[test]
+    fn formula_loader_validates_variant_formula_curves_and_feedback_refs() {
+        let bad_curve = r#"{
+            "format": 1,
+            "id": "var-curve",
+            "protocol": 6,
+            "signals": { "x": 1 },
+            "variants": {
+                "v1": {
+                    "signals": { "x": { "formula": "RANDOM(curve='missing')" } }
+                }
+            },
+            "units": []
+        }"#;
+        let err = parse_pack(bad_curve).unwrap_err();
+        assert!(err.contains("unknown curve"), "err={err}");
+
+        let bad_fb = r#"{
+            "format": 1,
+            "id": "var-fb",
+            "protocol": 6,
+            "signals": { "x": 1 },
+            "variants": {
+                "v1": {
+                    "signals": { "x": { "formula": "FEEDBACK(val{nope}:0)" } }
+                }
+            },
+            "units": []
+        }"#;
+        let err = parse_pack(bad_fb).unwrap_err();
+        assert!(err.contains("unknown signal"), "err={err}");
+    }
+
+    #[test]
+    fn formula_loader_rejects_bad_step_s_disallowed_refs_and_non_feedback_cycles() {
+        let bad_step = r#"{ "format": 1, "id": "a", "protocol": 6, "step_s": 2.0, "units": [] }"#;
+        assert!(parse_pack(bad_step).is_err());
+
+        let bad_ref = r#"{
+            "format": 1, "id": "b", "protocol": 6,
+            "signals": { "s": { "formula": "[012F] + 1" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(bad_ref).is_err());
+
+        let self_cycle = r#"{
+            "format": 1, "id": "c", "protocol": 6,
+            "signals": { "s": { "formula": "val{s} + 1" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(self_cycle).is_err());
+
+        let unknown_fb = r#"{
+            "format": 1, "id": "d", "protocol": 6,
+            "signals": { "s": { "formula": "FEEDBACK(val{missing}:0)" } },
+            "units": []
+        }"#;
+        assert!(parse_pack(unknown_fb).is_err());
     }
 }
