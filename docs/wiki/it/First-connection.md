@@ -1,4 +1,4 @@
-<!-- en: a5026384 -->
+<!-- en: a5958fdc -->
 # Primo collegamento
 
 Ti servono l'auto, un [adattatore](Choosing-an-adapter.md) e circa cinque minuti. Non hai un'auto a portata di mano? Usa
@@ -24,7 +24,7 @@ riaprire dalle impostazioni e dalla pagina Connetti.
 |---|---|
 | USB | Inseriscilo nel computer; lascia la porta su automatico. |
 | Bluetooth LE | Cercalo e sceglilo. Niente abbinamento, con due eccezioni: l'OBDLink CX accetta un nuovo dispositivo solo nei primi cinque minuti dopo essere stato inserito, e il [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) chiede sei cifre. |
-| Bluetooth classico | Su un computer abbinalo prima nelle impostazioni di sistema, il PIN di solito è `1234` o `0000`. |
+| Bluetooth classico | Su un computer abbinalo prima nelle impostazioni di sistema, il PIN di solito è `1234` o `0000`. Su un iPhone funziona solo con l'OBDLink MX+, vedi [Telefoni e tablet](Phones-and-tablets.md#iphone-and-ipad). |
 | Wi-Fi | Collegati prima alla rete dell'adattatore. La maggior parte usa l'indirizzo `192.168.0.10` e la porta `35000`, già preimpostati. Lasciali così, allora Caruspex prova anche altri indirizzi noti in questa rete. |
 | ENET o DoIP | Collega il cavo, attendi fino a un minuto un indirizzo automatico, scegli **Cavo di rete** e lascia il campo vuoto. |
 | ENET con Wi-Fi proprio | Collegati alla sua rete. Su un telefono scegli **ENET via Wi-Fi**, su un computer **Cavo di rete**. Sull'iPhone digita l'indirizzo dell'auto. |

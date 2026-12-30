@@ -1,4 +1,4 @@
-<!-- en: a5026384 -->
+<!-- en: a5958fdc -->
 # Première connexion
 
 Il vous faut la voiture, un [adaptateur](Choosing-an-adapter.md) et environ cinq minutes. Pas de voiture sous la main ? Prenez la [voiture de démo](Demo-car.md).
@@ -21,7 +21,7 @@ Au tout premier démarrage, un assistant vous guide à travers les mêmes étape
 |---|---|
 | USB | Branchez-le sur l'ordinateur ; laissez le port sur automatique. |
 | Bluetooth LE | Lancez la recherche et choisissez-le. Pas d'appairage, à deux exceptions près : l'OBDLink CX n'accepte un nouvel appareil que dans les cinq premières minutes après son branchement, et le [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) demande six chiffres. |
-| Bluetooth classique | Sur un ordinateur, appairez-le d'abord dans les réglages du système, le code PIN est en général `1234` ou `0000`. |
+| Bluetooth classique | Sur un ordinateur, appairez-le d'abord dans les réglages du système, le code PIN est en général `1234` ou `0000`. Sur un iPhone, cela ne fonctionne qu'avec l'OBDLink MX+, voir [Téléphones et tablettes](Phones-and-tablets.md#iphone-and-ipad). |
 | Wi-Fi | Rejoignez d'abord le réseau de l'adaptateur. La plupart utilisent l'adresse `192.168.0.10` et le port `35000`, qui sont préréglés. Laissez-les tels quels, Caruspex essaie alors aussi d'autres adresses connues de ce réseau. |
 | ENET ou DoIP | Branchez le câble, attendez jusqu'à une minute qu'une adresse automatique soit attribuée, choisissez **Câble réseau** et laissez le champ vide. |
 | ENET avec son propre Wi-Fi | Rejoignez son réseau. Sur un téléphone, choisissez **ENET par Wi-Fi**, sur un ordinateur **Câble réseau**. Sur l'iPhone, saisissez l'adresse de la voiture. |

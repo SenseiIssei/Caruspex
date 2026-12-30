@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Prywatność
 
 Caruspex działa na twoim urządzeniu. Nie ma konta, chmury ani śledzenia.
@@ -9,6 +9,7 @@ Caruspex działa na twoim urządzeniu. Nie ma konta, chmury ani śledzenia.
 |---|---|
 | Ustawienia | zawsze |
 | Garaż: VIN, kontrole, stan licznika, skanowania, przejazdy, twoje notatki | po połączeniu z autem |
+| Dane kalibracji: odczyty wybranych przez ciebie czujników, bez daty, miejsca i VIN | tylko jeśli włączysz to dla auta |
 | Nagrania, pliki CSV, raporty | tylko gdy je zapiszesz |
 | Plik dziennika | tylko gdy go włączysz |
 | Raporty o awariach i problemach | tylko po awarii albo gdy sam je utworzysz |

@@ -1,8 +1,8 @@
 {
  "c-silent-adapter-1": "'. Je stále pevně zapojený, nebo ho používá jiná aplikace?",
- "c-silent-adapter-2": "Jiná aplikace OBD, například Torque nebo Car Scanner, má adaptér možná stále otevřený, i na pozadí. Většina adaptérů odpovídá jen jedné aplikaci. Tu druhou úplně zavři a připoj se znovu.",
+ "c-silent-adapter-2": "Jiná aplikace OBD, například Torque nebo Car Scanner, má adaptér možná stále otevřený, i na pozadí. Většina adaptérů odpovídá jen jedné aplikaci. Tu druhou úplně zavřete a připojte se znovu.",
  "c-silent-adapter-3": "Klasické Bluetooth",
- "c-silent-adapter-4": "Některé adaptéry se ukazují přes Bluetooth LE, ale odpovídají jen přes klasické Bluetooth. Je-li tvůj v seznamu ještě jednou s označením „klasické“, vyber tuto položku. Jinak adaptér spáruj v nastavení Bluetooth zařízení (PIN bývá 1234 nebo 0000) a hledej znovu.",
+ "c-silent-adapter-4": "Některé adaptéry se ukazují přes Bluetooth LE, ale odpovídají jen přes klasické Bluetooth. Je-li ten váš v seznamu ještě jednou s označením „klasické“, vyberte tuto položku. Jinak adaptér spárujte v nastavení Bluetooth zařízení (PIN bývá 1234 nebo 0000) a hledejte znovu.",
  "c-silent-adapter-5": "Spárovat znovu",
- "c-silent-adapter-6": "V nastavení Bluetooth v Androidu zruš spárování s adaptérem, pokud nějaké je. Adaptér odpoj, po pár sekundách ho znovu zapoj, znovu spáruj (PIN bývá 1234 nebo 0000) a ještě jednou se připoj. Pomohlo to u adaptéru, který byl připojený, ale neodpovídal."
+ "c-silent-adapter-6": "V nastavení Bluetooth v Androidu zrušte spárování s adaptérem, pokud nějaké je. Adaptér odpojte, po pár sekundách ho znovu zapojte, znovu spárujte (PIN bývá 1234 nebo 0000) a ještě jednou se připojte. Pomohlo to u adaptéru, který byl připojený, ale neodpovídal."
 }

@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Privacy
 
 Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nessun tracciamento.
@@ -9,6 +9,7 @@ Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nes
 |---|---|
 | Impostazioni | sempre |
 | Garage: VIN, controlli, contachilometri, scansioni, viaggi, le tue note | dopo aver collegato un'auto |
+| Dati di calibrazione: letture dei sensori che hai scelto, senza data, luogo e VIN | solo se la attivi per un'auto |
 | Registrazioni, file CSV, rapporti | solo quando li salvi tu |
 | File di registro | solo se lo attivi |
 | Rapporti di arresto anomalo e di problemi | solo dopo un arresto anomalo o quando ne crei uno |

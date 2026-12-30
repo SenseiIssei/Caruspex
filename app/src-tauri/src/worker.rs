@@ -890,10 +890,8 @@ impl Worker {
         ));
     }
     fn keep_calibration_next_to(&mut self, writes: Option<PathBuf>) {
-        let dir = writes
-            .as_deref()
-            .and_then(std::path::Path::parent)
-            .map(crate::calibration::store::folder);
+        // The same folder the commands of the calibration tab use.
+        let dir = writes.as_deref().map(crate::calibration::store::folder);
         self.calibration.borrow_mut().keep_in(dir);
     }
 

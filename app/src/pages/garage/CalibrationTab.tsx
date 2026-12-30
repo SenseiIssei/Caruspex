@@ -379,6 +379,11 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
 
   return (
     <div className="garage-tab">
+      <div className="small subtle">
+        {tr(
+          "Zeigt der Tank oder ein anderer Fühler ungenau an, lässt sich das mit einer Kurve ausgleichen. Hier sammelt Caruspex die Messwerte dafür. Stimmen die Anzeigen, brauchst du das nicht.",
+        )}
+      </div>
       {allWarnings.length > 0 ? (
         <Note icon="alert" tone="var(--warn)" title={tr("Beschädigte Kalibrierdaten übersprungen")}>
           {allWarnings.map((w, i) => (
@@ -543,7 +548,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
               ) : null}
             </div>
 
-            <label>{tr("Integrierter Fluss / Strom (optional)")}</label>
+            <label>{tr("Durchfluss oder Strom, über die Zeit aufsummiert (optional)")}</label>
             <div className="garage-bar">
               <Check
                 checked={!!draft.rate}
@@ -603,7 +608,7 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                     }
                   />
                   <TextInput
-                    aria-label={tr("Integrierte Einheit")}
+                    aria-label={tr("Einheit der Summe")}
                     value={draft.rate.integratedUnit}
                     placeholder="L / Ah"
                     onChange={(v) => setDraft({ ...draft, rate: { ...draft.rate!, integratedUnit: v } })}
@@ -813,6 +818,11 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
               {activeSummary.config.collectors.measuredSteps ? (
                 <div className="garage-tab">
                   <strong>{tr("Gemessene Schritte")}</strong>
+                  <div className="small subtle">
+                    {tr(
+                      "Erst den Startwert übernehmen. Dann eine bekannte Menge zugeben, zum Beispiel 5 Liter tanken, und sie hier eintragen.",
+                    )}
+                  </div>
                   {!live?.stepSession ? (
                     <div className="garage-bar">
                       <Button variant="primary" onClick={() => void startSteps()}>
@@ -866,6 +876,11 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
               {activeSummary.config.collectors.referencePoints ? (
                 <div className="garage-tab">
                   <strong>{tr("Referenzpunkt")}</strong>
+                  <div className="small subtle">
+                    {tr(
+                      "Kennst du den wahren Wert, zum Beispiel bei vollem Tank, trag ihn hier ein. Caruspex merkt sich dazu, was der Sensor gerade misst.",
+                    )}
+                  </div>
                   <div className="garage-bar">
                     <NumberInput
                       label={tr("Bekannter wahrer Wert")}

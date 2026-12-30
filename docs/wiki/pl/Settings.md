@@ -1,4 +1,4 @@
-<!-- en: 176569c9 -->
+<!-- en: 35714a71 -->
 # Ustawienia
 
 Wszystko działa od razu, oprócz języka i wyglądu, które zmieniają się przy następnym uruchomieniu.
@@ -28,6 +28,7 @@ To ustawienia dla kłopotliwych adapterów. Domyślne pasują prawie wszystkim.
 | Rozszerzona sesja diagnostyczna | włączony | wyłącz, jeśli jej nie chcesz, zobacz [Wartości na żywo](Live-values.md#values-of-the-maker) |
 | Próby trwałego kasowania | 5 | |
 | Pytaj przed skasowaniem | włączony | zostaw włączone |
+| Działaj dalej w tle (tylko Android) | włączone | wyłącz, jeśli komputer pokładowy i kalibracja mają się zatrzymać, gdy aplikacja nie jest na ekranie |
 
 ## Okno i język
 
@@ -36,6 +37,11 @@ To ustawienia dla kłopotliwych adapterów. Domyślne pasują prawie wszystkim.
   [Aktualizacje i sprawdzanie pobranych plików](Updates-and-verifying-downloads.md).
 
 - **Jednostki** i **Waluta**: według regionu albo wybrane ręcznie, na przykład mile, °F, galony i mpg.
+
+## Co należy do jednego auta
+
+Paliwo, pojemność silnika, pojemność zbiornika, tablice i własne wartości nie są w ustawieniach. Caruspex przechowuje je przy każdym aucie w
+[garażu](Garage-and-backup.md) i sam je zmienia, gdy łączysz się z innym autem. Są częścią kopii zapasowej.
 
 ## AI czyta
 
@@ -46,5 +52,5 @@ to wyłączone, dopóki tego nie włączysz. Co to oznacza, opisuje strona [Prog
 
 - **Dziennik**: dziennik można też zapisywać do pliku. W odróżnieniu od okna plik niczego nie ukrywa i może zawierać pełny VIN.
 - **Otwórz miejsce przechowywania** pokazuje folder ze wszystkim, co zapisał Caruspex.
-- **Usuń wszystkie dane** usuwa garaż, ustawienia i raporty na tym urządzeniu. Tego nie da się cofnąć. W aucie nic się nie
+- **Usuń wszystkie dane** usuwa garaż, dane kalibracji, ustawienia i raporty na tym urządzeniu. Tego nie da się cofnąć. W aucie nic się nie
   zmienia. Pliki zapisane przez ciebie zostają.

@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Akü ve elektrikli araçlar
 
 ## 12 V akü testi
@@ -13,7 +13,8 @@ farlar ile ısıtma açıkken. Biliyorsanız önce akü türünü seçin.
 | Şarj | yaklaşık 13,8 ile 14,8 V |
 
 Bunlar oda sıcaklığı için yaygın servis değerleridir. Soğuk bir akü daha düşük gösterir ve start-stop'lu araçlar şarj
-voltajını bilerek değiştirir. Ölçüm teşhis soketinden yapılır; iyi bir ipucudur, laboratuvar testi değildir.
+voltajını bilerek değiştirir. Araç voltajını bildirmiyorsa başlangıç sayfası adaptörün ölçtüğü değeri gösterir ve bunu
+belirtir. Ölçüm teşhis soketinden yapılır; iyi bir ipucudur, laboratuvar testi değildir.
 
 ## Çekiş aküsü
 

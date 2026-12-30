@@ -387,6 +387,7 @@ export class XrayScene {
   private downAt: { x: number; y: number } | null = null;
   private raycaster = new THREE.Raycaster();
   private glow: THREE.Texture;
+  private room3d: THREE.WebGLRenderTarget | null = null;
   private resize: ResizeObserver;
   private disposed = false;
   private home = { position: new THREE.Vector3(), target: new THREE.Vector3() };
@@ -476,9 +477,7 @@ export class XrayScene {
     this.controls.maxPolarAngle = Math.PI * 0.495;
     this.controls.addEventListener("change", () => this.invalidate());
 
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    pmrem.dispose();
+    this.lightRoom();
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x404858, 0.9));
     const sun = new THREE.DirectionalLight(0xffffff, 1.4);
     sun.position.set(3, 6, 4);
@@ -512,6 +511,18 @@ export class XrayScene {
     this.resize.observe(container);
     this.fit();
     this.raf = requestAnimationFrame(this.loop);
+  }
+
+  // The room the metal parts mirror. It is drawn on the graphics card, so it
+  // is drawn again after the driver restarted.
+  private lightRoom(): void {
+    this.room3d?.dispose();
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    const room = new RoomEnvironment();
+    this.room3d = pmrem.fromScene(room, 0.04);
+    this.scene.environment = this.room3d.texture;
+    room.dispose();
+    pmrem.dispose();
   }
 
   /// Something changed on screen: one more frame, and the frames start
@@ -560,6 +571,8 @@ export class XrayScene {
     else {
       this.bodyRequest?.cancel();
       this.bodyRequest = null;
+      this.bodyReady = Promise.resolve();
+      this.dropSkin();
     }
     this.wheelGroup.visible = true;
     this.buildFloor(layout);
@@ -1370,6 +1383,7 @@ export class XrayScene {
   }
 
   private onRestored = () => {
+    this.lightRoom();
     this.dropSkin();
     this.dropDetails();
     if (this.layout) this.setCar(this.layout, true);
@@ -2175,7 +2189,7 @@ export class XrayScene {
       look.glow.dispose();
     }
     this.glow.dispose();
-    this.scene.environment?.dispose();
+    this.room3d?.dispose();
     this.renderer.dispose();
     // Without this the graphics memory waits for the garbage collector.
     this.renderer.forceContextLoss();
@@ -2271,6 +2285,9 @@ export function webglAvailable(): boolean {
   try {
     const canvas = document.createElement("canvas");
     const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    // Given back at once: it would wait for the garbage collector otherwise,
+    // one more with every visit of the page.
+    gl?.getExtension("WEBGL_lose_context")?.loseContext();
     return !!gl;
   } catch {
     return false;

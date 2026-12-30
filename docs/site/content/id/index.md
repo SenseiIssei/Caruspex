@@ -1,6 +1,6 @@
 # Caruspex
 
-Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjalan di Windows, Linux, dan macOS, tersedia dalam 18 bahasa, dan bekerja dengan adaptor yang benar-benar dimiliki orang: colokan ELM327 yang murah, OBDLink, kabel KKL untuk mobil lama grup Volkswagen, kabel ENET untuk BMW, dan antarmuka CAN profesional.
+Caruspex adalah program diagnosis gratis untuk mobil dan sepeda motor. Ia berjalan di Windows, Linux, macOS, dan Android, tersedia dalam 19 bahasa, dan bekerja dengan adaptor yang benar-benar dimiliki orang: colokan ELM327 yang murah, OBDLink, kabel KKL untuk mobil lama grup Volkswagen, kabel ENET untuk BMW, dan antarmuka CAN profesional.
 
 ![Ikhtisar dengan pengukur langsung](screenshot-overview.png)
 

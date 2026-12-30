@@ -524,7 +524,7 @@ target/release/caruspex_cli health --demo --json > health.json
 ## 项目结构
 
 ```
-crates/caruspex-i18n/       语言：德语和英语写在代码里，其余 16 种来自 translations/
+crates/caruspex-i18n/       语言：德语和英语写在代码里，其余 17 种来自 translations/
 crates/caruspex-vehicles/   VIN 解码器和车辆目录（品牌、车型、世代、接口、总线）
 crates/caruspex-data/       故障码、PID、控制单元地址、故障码到部件的映射
 crates/caruspex-link/       通往适配器的途径（串口、TCP、蓝牙 LE）、ELM327 驱动、适配器测试

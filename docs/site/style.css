@@ -162,6 +162,13 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .95r
   .top-links { gap: 14px; }
   .top .button { padding: 8px 14px; }
   .brand { font-size: 1.05rem; gap: 8px; }
+  /* One long word must not make the page wider than the screen. */
+  main :is(h1, h2, h3) { overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 14 5 5; }
+  /* A table of files: the name above what it is, not in pieces of five letters beside it. */
+  table:has(td:first-child > code) :is(tbody, tr, td) { display: block; }
+  table:has(td:first-child > code) thead { display: none; }
+  table:has(td:first-child > code) td { padding-inline: 0; }
+  table:has(td:first-child > code) td:not(:last-child) { border-bottom: 0; padding-bottom: 0; }
 }
 
 /* The pages of the site blend into each other where the browser can do it. */
