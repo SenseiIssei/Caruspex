@@ -65,6 +65,7 @@
     $("privacy").textContent = t("privacy");
     $("more").textContent = t("more_app");
     $("kofi").textContent = t("kofi");
+    $("paypal-link").textContent = t("paypal_link");
     $("kofi-link").textContent = t("kofi_link");
     $("docs").textContent = t("docs");
     $("docs").href = "../" + encodeURIComponent(code) + "/index.html";

@@ -139,11 +139,13 @@ SITE_KEYS = [
     "next",
     "improve",
     "footer",
+    "paypal",
     "sponsors",
     "kofi",
 ]
 
 # Quiet links in the footer; the start page thanks the public sponsors.
+PAYPAL_URL = "https://paypal.me/DevMercySF"
 KOFI_URL = "https://ko-fi.com/senseiissei"
 
 LONG_DASHES = (chr(0x2014), chr(0x2013))
@@ -778,6 +780,8 @@ def page_html(
         "source": html.escape(site["source"]),
         "repo": REPO,
         "footer": html.escape(site["footer"]),
+        "paypal": html.escape(site["paypal"]),
+        "paypal_url": PAYPAL_URL,
         "sponsors": html.escape(site["sponsors"]),
         "sponsors_url": sponsors.URL,
         "kofi": html.escape(site["kofi"]),
