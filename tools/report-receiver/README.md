@@ -21,6 +21,20 @@ comes. The CI prints the numbers for the Linux container.
 - Never looks at the address of the sender. The mail is plain text; its subject has only the fingerprint of the
   problem, and nothing from the report gets into the headers, not even the address a user may leave.
 
+## The file of a whole car check
+
+"Check the whole car" makes one ZIP with a report, the same as JSON and the raw log. The app has taken VINs, serial
+numbers and names out of it. The receiver takes it with `Content-Type: application/zip`:
+
+- up to 2 MB, written to the disk piece by piece, so it needs no more memory than a report;
+- only a ZIP with exactly these three files and nothing before, between or after. It is not unpacked here, so nothing
+  in it is cleaned a second time. The mail says so, and that the file is from a stranger;
+- as the attachment of a mail with its number in the subject. The user gives this number in a public issue, and the
+  file itself stays in the mailbox;
+- at most 20 on the disk (40 MB) and 40 a day.
+
+The mail server of the receiving domain has to take mails of about 3 MB.
+
 ## No password on the server
 
 The program connects to the mail server of the receiving domain on port 25, as any mail server does, and hands the
@@ -43,6 +57,11 @@ Without the line `mail_server` they always stay there and are read on the server
    out `ports` and use `proxy_pass http://report-receiver:8787;`.
 6. Send a test, once from the server and once through the web address:
    `curl -H "Content-Type: application/json" -d '{"format":"caruspex-report","version":1,"kind":"test","app":"0"}' http://127.0.0.1:8787/`
+   and for a file, with one the app saved:
+   `curl -H "Content-Type: application/zip" --data-binary @caruspex-check.zip http://127.0.0.1:8787/`
+
+Updating one that already runs: build the image again, take over `client_max_body_size` and `proxy_read_timeout` from
+`nginx.example.conf`, restart both. The spool and the config stay as they are.
 
 ## Keeping it and ending it
 

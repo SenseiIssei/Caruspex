@@ -25,6 +25,19 @@ grep -Eq '^\{"number":"[A-Z0-9]{4}-[A-Z0-9]{4}"\}$' "$dir/answer"
 for _ in $(seq 50); do wanted "$(send "$report")" 200; done
 wanted "$(send '{}')" 422
 wanted "$(curl -s -m 15 -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/)" 405
+python3 - "$dir/check.zip" <<'PY'
+import os, sys, zipfile
+with zipfile.ZipFile(sys.argv[1], "w") as z:
+    for name in ("report.txt", "report.json", "raw-log.jsonl"):
+        z.writestr(zipfile.ZipInfo(name), os.urandom(650_000))
+PY
+file() {
+    curl -s -m 40 -o "$dir/answer" -w '%{http_code}' -H 'Content-Type: application/zip' \
+        --data-binary "@$1" http://127.0.0.1:8787/
+}
+for _ in $(seq 5); do wanted "$(file "$dir/check.zip")" 200; done
+wanted "$(file "$dir/config")" 422
+[ "$(find "$dir/spool/mails" -name '*.zip' | wc -l)" = 5 ]
 if docker exec "$id" /bin/sh -c true > /dev/null 2>&1; then echo "a shell in the image"; exit 1; fi
 [ "$(find "$dir/spool/mails" -name '*.txt' | wc -l)" = 1 ]
 

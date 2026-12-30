@@ -4,6 +4,7 @@
 //! comes. README.md says how to run it.
 #![forbid(unsafe_code)]
 
+mod file;
 mod http;
 mod mail;
 mod report;
@@ -15,7 +16,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use mail::{Failure, Mailer};
+use mail::{Failure, Mail, Mailer};
 use report::Report;
 use spool::Spool;
 
@@ -104,22 +105,20 @@ fn number() -> Option<String> {
     Some(number)
 }
 
-/// Status and body of the answer.
-fn take(body: Result<Vec<u8>, u16>, spool: &Spool) -> (u16, String) {
-    let body = match body {
-        Ok(body) => body,
-        Err(status) => return (status, String::new()),
-    };
-    let Some(report) = Report::parse(&body) else {
-        return (422, String::new());
-    };
-    let Some(number) = number() else {
-        return (503, String::new());
-    };
-    match spool.take(&report, &number, now()) {
-        Ok(()) => (200, format!(r#"{{"number":"{number}"}}"#)),
-        Err(spool::Busy) => (503, String::new()),
+/// Takes what a request brings and gives it a number, or the status to
+/// answer with.
+fn take(stream: &mut impl http::Source, spool: &Spool) -> Result<String, u16> {
+    let request = http::read(stream)?;
+    let number = number().ok_or(503_u16)?;
+    if request.is_file {
+        spool.take_file(&number, now(), |file| request.body_into(stream, file))?;
+    } else {
+        let report = Report::parse(&request.body(stream)?).ok_or(422_u16)?;
+        spool
+            .take(&report, &number, now())
+            .map_err(|spool::Busy| 503_u16)?;
     }
+    Ok(number)
 }
 
 fn serve(listener: &TcpListener, spool: &Spool) -> ! {
@@ -130,7 +129,10 @@ fn serve(listener: &TcpListener, spool: &Spool) -> ! {
             continue;
         };
         let _ = stream.set_write_timeout(Some(Duration::from_secs(10)));
-        let (status, body) = take(http::read(&mut stream), spool);
+        let (status, body) = match take(&mut stream, spool) {
+            Ok(number) => (200, format!(r#"{{"number":"{number}"}}"#)),
+            Err(status) => (status, String::new()),
+        };
         http::answer(&mut stream, status, &body);
         if status != 200 {
             http::let_finish(stream);
@@ -155,7 +157,13 @@ fn empty(spool: &Spool, mailer: &Mailer) -> Left {
             .timestamp_to_string(&jiff::Timestamp::now())
             .unwrap_or_default();
         let id = format!("{}-{}", now(), number().unwrap_or_default());
-        match mailer.send(&waiting.problem, &id, &date, &text) {
+        match mailer.send(&Mail {
+            problem: &waiting.problem,
+            id: &id,
+            date: &date,
+            text: &text,
+            file: waiting.file(),
+        }) {
             Ok(()) => waiting.done(),
             Err(Failure::Refused(why)) => {
                 eprintln!("a mail was refused: {why}");
@@ -288,13 +296,20 @@ mod tests {
         let address = listener.local_addr().expect("address");
         let served = spool.clone();
         std::thread::spawn(move || serve(&listener, &served));
-        let ask = |body: &str| {
+        let send = |kind: &str, body: &[u8]| {
             let mut stream = TcpStream::connect(address).expect("connect");
-            write!(stream, "POST / HTTP/1.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}", body.len()).expect("write");
+            write!(
+                stream,
+                "POST / HTTP/1.1\r\nContent-Type: application/{kind}\r\nContent-Length: {}\r\n\r\n",
+                body.len()
+            )
+            .expect("write");
+            stream.write_all(body).expect("write");
             let mut answer = String::new();
             stream.read_to_string(&mut answer).expect("read");
             answer
         };
+        let ask = |body: &str| send("json", body.as_bytes());
         let good = ask(r#"{"format":"caruspex-report","version":1,"kind":"test","app":"1"}"#);
         assert!(
             good.starts_with("HTTP/1.1 200 ") && good.contains(r#"{"number":""#),
@@ -307,5 +322,16 @@ mod tests {
         assert_eq!(waiting.len(), 1);
         let text = waiting[0].text().expect("text");
         assert!(!text.contains("127.0.0.1"), "{text}");
+        waiting[0].done();
+
+        let zip = file::tests::check_file(&file::tests::REAL, &[b'x'; 200_000]);
+        let answer = send("zip", &zip);
+        assert!(answer.starts_with("HTTP/1.1 200 "), "{answer}");
+        assert!(send("zip", b"PK\x03\x04").starts_with("HTTP/1.1 422 "));
+        let waiting = spool.waiting();
+        assert_eq!(waiting.len(), 1);
+        let (path, number) = waiting[0].file().expect("a file");
+        assert!(answer.contains(number), "{answer}");
+        assert!(std::fs::read(path).expect("read") == zip);
     }
 }

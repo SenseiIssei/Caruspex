@@ -4,11 +4,24 @@ use std::net::{Shutdown, TcpStream};
 use std::time::{Duration, Instant};
 
 pub const MOST_BODY: usize = 64 * 1024;
+/// The file of a whole car check. The app makes it far smaller.
+pub const MOST_FILE: usize = 2 * 1024 * 1024;
 const MOST_HEAD: usize = 8 * 1024;
 const TIME: Duration = Duration::from_secs(10);
+/// The proxy has the whole file before it passes it on.
+const FILE_TIME: Duration = Duration::from_secs(30);
+const PIECE: usize = 16 * 1024;
 
-/// Reads a report. Err: the status to answer with, 0 for no answer at all.
-pub fn read(stream: &mut impl Source) -> Result<Vec<u8>, u16> {
+/// What a request brings, with the start of it that came with the head.
+pub struct Request {
+    pub is_file: bool,
+    length: usize,
+    start: Vec<u8>,
+    end: Instant,
+}
+
+/// Reads the head. Err: the status to answer with, 0 for no answer at all.
+pub fn read(stream: &mut impl Source) -> Result<Request, u16> {
     let end = Instant::now() + TIME;
     let mut data = Vec::with_capacity(4096);
     let body_at = loop {
@@ -21,26 +34,59 @@ pub fn read(stream: &mut impl Source) -> Result<Vec<u8>, u16> {
         more(stream, &mut data, 1024, end)?;
     };
     let head = std::str::from_utf8(&data[..body_at]).map_err(|_| 400_u16)?;
-    let length = check(head)?;
-    if length > MOST_BODY {
+    let (length, is_file) = check(head)?;
+    if length > if is_file { MOST_FILE } else { MOST_BODY } {
         return Err(413);
     }
     data.drain(..body_at);
-    while data.len() < length {
-        let missing = length - data.len();
-        more(stream, &mut data, missing.min(16 * 1024), end)?;
-    }
     data.truncate(length);
-    Ok(data)
+    Ok(Request {
+        is_file,
+        length,
+        start: data,
+        end: if is_file {
+            end + (FILE_TIME - TIME)
+        } else {
+            end
+        },
+    })
 }
 
-/// The length of the body, if the head is one of a report.
-fn check(head: &str) -> Result<usize, u16> {
+impl Request {
+    /// The body, for a report.
+    pub fn body(self, stream: &mut impl Source) -> Result<Vec<u8>, u16> {
+        let mut data = self.start;
+        while data.len() < self.length {
+            let missing = self.length - data.len();
+            more(stream, &mut data, missing.min(PIECE), self.end)?;
+        }
+        Ok(data)
+    }
+
+    /// The body piece by piece into `out`, for a file.
+    pub fn body_into(self, stream: &mut impl Source, out: &mut impl Write) -> Result<(), u16> {
+        let mut piece = self.start;
+        let mut missing = self.length;
+        loop {
+            // A disk that is full: the app comes again later.
+            out.write_all(&piece).map_err(|_| 503_u16)?;
+            missing -= piece.len();
+            if missing == 0 {
+                return Ok(());
+            }
+            piece.clear();
+            more(stream, &mut piece, missing.min(PIECE), self.end)?;
+        }
+    }
+}
+
+/// The length of the body and whether it is a file, if the head is right.
+fn check(head: &str) -> Result<(usize, bool), u16> {
     let mut lines = head.split("\r\n");
     if !lines.next().is_some_and(|l| l.starts_with("POST ")) {
         return Err(405);
     }
-    let (mut length, mut json) = (None, false);
+    let (mut length, mut is_file) = (None, None);
     for (name, value) in lines.filter_map(|l| l.split_once(':')) {
         let value = value.trim();
         match name.to_ascii_lowercase().as_str() {
@@ -51,15 +97,18 @@ fn check(head: &str) -> Result<usize, u16> {
             "content-length" | "transfer-encoding" => return Err(400),
             "content-type" => {
                 let kind = value.split(';').next().unwrap_or_default().trim();
-                json = kind.eq_ignore_ascii_case("application/json");
+                is_file = match kind.to_ascii_lowercase().as_str() {
+                    "application/json" => Some(false),
+                    "application/zip" => Some(true),
+                    _ => None,
+                };
             }
             _ => {}
         }
     }
-    if !json {
-        return Err(415);
-    }
-    length.filter(|&l| l > 0).ok_or(411)
+    let is_file = is_file.ok_or(415_u16)?;
+    let length = length.filter(|&l| l > 0).ok_or(411_u16)?;
+    Ok((length, is_file))
 }
 
 fn more(
@@ -142,7 +191,27 @@ mod tests {
     }
 
     fn ask(head: &str, body: &str) -> Result<Vec<u8>, u16> {
-        read(&mut Pieces(format!("{head}\r\n\r\n{body}").into_bytes()))
+        let mut stream = Pieces(format!("{head}\r\n\r\n{body}").into_bytes());
+        read(&mut stream)?.body(&mut stream)
+    }
+
+    #[test]
+    fn a_file_goes_through_in_pieces() {
+        let head = |length: usize| {
+            format!("POST / HTTP/1.1\r\nContent-Type: application/zip\r\nContent-Length: {length}")
+        };
+        let body = "0123456789".repeat(9000);
+        let mut stream = Pieces(format!("{}\r\n\r\n{body}more", head(body.len())).into_bytes());
+        let request = read(&mut stream).unwrap_or_else(|e| panic!("{e}"));
+        assert!(request.is_file);
+        let mut out = Vec::new();
+        assert_eq!(request.body_into(&mut stream, &mut out), Ok(()));
+        assert!(out == body.as_bytes());
+        assert_eq!(ask(&head(MOST_FILE + 1), "x"), Err(413));
+        // Closed too early.
+        let mut stream = Pieces(format!("{}\r\n\r\n{body}", head(100_000)).into_bytes());
+        let request = read(&mut stream).unwrap_or_else(|e| panic!("{e}"));
+        assert_eq!(request.body_into(&mut stream, &mut Vec::new()), Err(0));
     }
 
     #[test]
