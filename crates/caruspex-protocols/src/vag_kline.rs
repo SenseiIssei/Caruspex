@@ -219,7 +219,7 @@ impl<S: ByteStream> VagKLine<S> {
             self.heard = !matches!(found, Err(WakeFailure::Silent(_)));
             return found.map_err(WakeFailure::into_text);
         }
-        let plain_cable = stream.echoes_own_bytes();
+        let plain_cable = stream.tells_wrong_rate();
         let mut baud = self.baud_for(ecu);
         let rests = [0, REST_AFTER_FAIL_MS, REST_AFTER_SESSION_MS];
         let mut garbled: Option<String> = None;

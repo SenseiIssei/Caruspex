@@ -6,7 +6,7 @@ use std::time::Instant;
 use caruspex_link::kline_timed::BIT_LIMIT_US;
 use caruspex_link::timing::{now_ms, sleep_until_ms};
 use caruspex_link::{KLineStream, LogFn, Serial};
-use caruspex_net::{CanLink, ElmCanLink, Tp20, open_can_interface};
+use caruspex_net::{CanLink, ElmCanLink, StnKLine, Tp20, open_can_interface};
 use caruspex_protocols::kwp1281::{ecu_name, known_ecus};
 use caruspex_protocols::{
     Ecu, KLineLog, MeasuringValue, VagDiagnosis, VagKLine, VagTp20, second_round_baud,
@@ -351,6 +351,31 @@ pub(crate) fn kkl(opt: &Options) -> i32 {
     }
     say(&format!("KKL on {}\n", opt.port));
     let mut link = VagKLine::new(stream, verbose_log(opt));
+    link.set_baud_fallback(true);
+    run_units(&mut link, opt, known_ecus())
+}
+
+/// `caruspex_cli kline --port COM3 [--scan] [--address 17]`: the same units
+/// through an OBDLink.
+pub(crate) fn kline(opt: &Options) -> i32 {
+    if groups_without_address(opt) {
+        return 1;
+    }
+    let baud = if opt.tcp.is_empty() && !opt.baud_given {
+        find_baud(&opt.port).unwrap_or(opt.baud)
+    } else {
+        opt.baud
+    };
+    let log = verbose_log(opt).map(|log| Box::new(move |m: &str| log(m)) as LogFn);
+    let line = make_transport(&opt.tcp, &opt.port, baud).and_then(|port| StnKLine::open(port, log));
+    let line = match line {
+        Ok(line) => line,
+        Err(error) => {
+            say(&format!("Connection failed: {error}\n"));
+            return 2;
+        }
+    };
+    let mut link = VagKLine::new(line, verbose_log(opt));
     link.set_baud_fallback(true);
     run_units(&mut link, opt, known_ecus())
 }

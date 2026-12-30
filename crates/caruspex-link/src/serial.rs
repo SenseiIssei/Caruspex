@@ -532,6 +532,75 @@ fn set_line_control(handle: usize, dtr: bool, rts: bool) -> bool {
     unsafe { SetCommState(handle, &dcb) != 0 }
 }
 
+/// Has the driver hand over what it holds as soon as the prompt of an ELM327
+/// comes in. An FTDI chip otherwise waits for its latency timer, 16 ms by
+/// default, with every answer: with an OBDLink EX a command took 16.0 ms
+/// without this and 1.9 ms with it. The event character alone changes
+/// nothing, the driver only looks for it while somebody waits for the event.
+#[cfg(windows)]
+#[allow(unsafe_code)]
+fn hand_over_at_prompt(handle: usize) -> bool {
+    use windows_sys::Win32::Devices::Communication::{
+        DCB, EV_RXFLAG, GetCommState, SetCommMask, SetCommState,
+    };
+    use windows_sys::Win32::Foundation::HANDLE;
+
+    let handle = handle as HANDLE;
+    // SAFETY: a DCB is plain data, and GetCommState fills in the whole struct.
+    let mut dcb: DCB = unsafe { std::mem::zeroed() };
+    dcb.DCBlength = std::mem::size_of::<DCB>() as u32;
+    if unsafe { GetCommState(handle, &mut dcb) } == 0 {
+        return false;
+    }
+    dcb.EvtChar = b'>' as _;
+    unsafe { SetCommState(handle, &dcb) != 0 && SetCommMask(handle, EV_RXFLAG) != 0 }
+}
+
+/// `struct serial_struct` of linux/serial.h.
+#[cfg(target_os = "linux")]
+#[repr(C)]
+struct SerialStruct {
+    kind: libc::c_int,
+    line: libc::c_int,
+    port: libc::c_uint,
+    irq: libc::c_int,
+    flags: libc::c_int,
+    xmit_fifo_size: libc::c_int,
+    custom_divisor: libc::c_int,
+    baud_base: libc::c_int,
+    close_delay: libc::c_ushort,
+    io_type: libc::c_char,
+    reserved: [libc::c_char; 1],
+    hub6: libc::c_int,
+    closing_wait: libc::c_ushort,
+    closing_wait2: libc::c_ushort,
+    iomem_base: *mut libc::c_uchar,
+    iomem_reg_shift: libc::c_ushort,
+    port_high: libc::c_uint,
+    iomap_base: libc::c_ulong,
+}
+
+/// The same on Linux: `setserial low_latency` sets the latency timer of an
+/// FTDI chip to 1 ms, also for the single bytes of a KKL cable. No root is
+/// needed for this flag, and a driver without the timer ignores or refuses it.
+/// Not measured yet.
+#[cfg(target_os = "linux")]
+#[allow(unsafe_code)]
+fn low_latency(fd: std::os::fd::RawFd) -> bool {
+    const ASYNC_LOW_LATENCY: libc::c_int = 1 << 13;
+    // SAFETY: the struct is laid out like that of the kernel header, plain
+    // numbers and a pointer that may be null. The kernel fills it in and
+    // reads it back.
+    unsafe {
+        let mut line: SerialStruct = std::mem::zeroed();
+        if libc::ioctl(fd, libc::TIOCGSERIAL as _, &raw mut line) != 0 {
+            return false;
+        }
+        line.flags |= ASYNC_LOW_LATENCY;
+        libc::ioctl(fd, libc::TIOCSSERIAL as _, &raw const line) == 0
+    }
+}
+
 impl Serial {
     pub fn new() -> Self {
         Self::default()
@@ -566,7 +635,12 @@ impl Serial {
             let handle = port.as_raw_handle() as usize;
             (Box::new(port) as Box<dyn SerialPort>, handle)
         });
-        #[cfg(not(windows))]
+        #[cfg(target_os = "linux")]
+        let opened = builder.open_native().map(|port| {
+            let _ = low_latency(std::os::fd::AsRawFd::as_raw_fd(&port));
+            (Box::new(port) as Box<dyn SerialPort>, 0)
+        });
+        #[cfg(not(any(windows, target_os = "linux")))]
         let opened = builder.open().map(|port| (port, 0));
         let (mut port, _line_handle) = match opened {
             Ok(opened) => opened,
@@ -576,6 +650,7 @@ impl Serial {
         {
             self.line_handle = _line_handle;
             let _ = set_line_control(self.line_handle, true, true);
+            let _ = hand_over_at_prompt(self.line_handle);
         }
         let _ = port.write_request_to_send(true);
         let _ = port.clear(ClearBuffer::All);

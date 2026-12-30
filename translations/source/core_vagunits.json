@@ -1,0 +1,42 @@
+[
+ {
+  "id": "c-vagunits-1",
+  "de": "Die K-Leitung alter VW, Audi, Seat und Skoda geht nur mit einem OBDLink oder einem KKL-Kabel.",
+  "en": "The K-line of older VW, Audi, Seat and Skoda needs an OBDLink or a KKL cable."
+ },
+ {
+  "id": "c-vagunits-2",
+  "de": "Weitere Steuergeräte",
+  "en": "Other control units"
+ },
+ {
+  "id": "c-vagunits-3",
+  "de": "ABS, Airbag und die anderen Steuergeräte haben eigene Fehlerspeicher. Erst alle Steuergeräte durchsuchen, dann hier noch einmal prüfen.",
+  "en": "ABS, airbag and the other control units have fault memories of their own. Search all control units first, then check here again."
+ },
+ {
+  "id": "c-vagunits-4",
+  "de": "Auch in den anderen Steuergeräten kein Fehler",
+  "en": "No fault in the other control units either"
+ },
+ {
+  "id": "c-vagunits-5",
+  "de": "Die Suche über alle Steuergeräte hat keinen gespeicherten Fehler gefunden.",
+  "en": "The search over all control units found no stored fault."
+ },
+ {
+  "id": "c-vagunits-6",
+  "de": "Fehler in einzelnen Steuergeräten: %1",
+  "en": "Faults in single control units: %1"
+ },
+ {
+  "id": "c-vagunits-7",
+  "de": "%1. Die Motorkontrollleuchte zeigt diese Fehler oft nicht an. Manche sind alt, zum Beispiel von einer schwachen Batterie. Nach dem Löschen und einer Probefahrt zeigt sich, welche wiederkommen.",
+  "en": "%1. The check engine light often does not show these faults. Some are old, for example from a weak battery. After clearing them and a test drive you see which ones come back."
+ },
+ {
+  "id": "c-vagunits-8",
+  "de": "Seit wann stehen Fehler in den Steuergeräten, und wurden sie schon einmal untersucht?",
+  "en": "Since when have there been faults in the control units, and have they been looked into?"
+ }
+]

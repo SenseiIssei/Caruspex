@@ -15,7 +15,7 @@ import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type 
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { noKklCable } from "../lib/platform";
-import { isActive, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
+import { isActive, isOlderVag, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { cableNote } from "../state/kLine";
@@ -299,7 +299,7 @@ export default function EcuPage() {
         eyebrow={tr("Werkstatt")}
         title={tr("Alle Steuergeräte")}
         subtitle={tr(
-          "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über das KKL-Kabel.",
+          "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über einen OBDLink oder das KKL-Kabel.",
         ) + cableNote()}
       />
       <TermStrip ids={noKklCable ? ["ecu", "uds", "can", "elm327"] : ["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
@@ -334,7 +334,7 @@ export default function EcuPage() {
       {!running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
         <div className="hint wrap fade-in">
           {tr(
-            'VW, Audi, Seat und Skoda von etwa 2004 bis 2012: Viele Steuergeräte antworten dort nur über TP 2.0. Dafür das Auto über eine CAN-Schnittstelle verbinden und auf der Seite "%1" TP 2.0 wählen.',
+            'VW, Audi, Seat und Skoda bis etwa 2012: Caruspex fragt hier auch über TP 2.0. Manche Steuergeräte hängen nur an der K-Leitung. Mit einem OBDLink liest Caruspex sie gleich mit, sonst mit einem KKL-Kabel auf der Seite "%1".',
             t("caruspex::MainWindow", "Steuergeräte über KKL"),
           )}
         </div>
@@ -381,9 +381,10 @@ export default function EcuPage() {
                 const count = r.dtcs.length;
                 // A BMW keeps hundreds of old entries: only codes failing
                 // now, confirmed or pending count as faults.
-                const active = r.dtcs.filter(isActive).length;
+                // An older VW or Audi says itself which ones are there now.
+                const active = r.dtcs.filter(isOlderVag(r) ? (d) => d.testFailed : isActive).length;
                 const { tone, summary } = {
-                  active: { tone: "var(--bad)", summary: tr("%1 aktiv, %2 im Verlauf", active, count - active) },
+                  active: { tone: active > 0 ? "var(--bad)" : "var(--warn)", summary: active === 0 ? tr("nur Verlauf: %1", count) : tr("%1 aktiv, %2 im Verlauf", active, count - active) },
                   history: { tone: "var(--warn)", summary: tr("nur Verlauf: %1", count) },
                   clean: { tone: "var(--good)", summary: tr("in Ordnung") },
                   unread: { tone: "var(--text-muted)", summary: t("caruspex::DashboardPage", "Fehler nicht lesbar") },
@@ -455,7 +456,10 @@ export default function EcuPage() {
                   let detail = state.join(" · ");
                   if (d.failureText) detail = `${d.failureText} · ${detail}`;
                   if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
-                  if (info?.advice) detail += `\n${info.advice}`;
+                  // The numbers of Volkswagen ("00532") are no OBD codes, and
+                  // the lookup says so.
+                  const ownNumber = isOlderVag(current) && /^\d{5}$/.test(d.code);
+                  if (info?.advice && !ownNumber) detail += `\n${info.advice}`;
                   return (
                     <FindingRow
                       key={d.code}
@@ -474,7 +478,7 @@ export default function EcuPage() {
                   );
                 })}
               </div>
-              {current.dtcsRead && current.dtcs.length > 0 ? (
+              {current.dtcsRead && current.dtcs.length > 0 && !isOlderVag(current) ? (
                 <div>
                   <Button variant="danger" icon="trash" className="ecu-clear" onClick={() => void clearUnit(current)}>
                     {tr("Fehler dieses Steuergeräts löschen")}
