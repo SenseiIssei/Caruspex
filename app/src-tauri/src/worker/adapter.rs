@@ -90,19 +90,21 @@ impl Worker {
     }
 
     pub(super) fn voltage_tick(&mut self) {
-        let result = self.elm.send("ATRV", 1000);
-        for line in &result.lines {
-            let text: String = line.trim().chars().filter(|&c| c != 'V').collect();
-            if let Ok(volts) = text.trim().parse::<f64>()
-                && volts > 3.0
-                && volts < 32.0
-            {
-                self.emit(
-                    "adapter_voltage",
-                    json!({ "volts": volts, "time": app_seconds() }),
-                );
-                break;
-            }
+        if let Some(volts) = self.adapter_volts() {
+            self.emit(
+                "adapter_voltage",
+                json!({ "volts": volts, "time": app_seconds() }),
+            );
         }
+    }
+
+    /// What the adapter measures at the socket.
+    pub(super) fn adapter_volts(&mut self) -> Option<f64> {
+        let result = self.elm.send("ATRV", 1000);
+        result.lines.iter().find_map(|line| {
+            let text: String = line.trim().chars().filter(|&c| c != 'V').collect();
+            let volts = text.trim().parse::<f64>().ok()?;
+            (volts > 3.0 && volts < 32.0).then_some(volts)
+        })
     }
 }

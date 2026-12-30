@@ -69,6 +69,13 @@ pub(crate) fn time_byte_us(byte: u8) -> u64 {
     u64::from(byte & 0x3F) * UNIT_US[usize::from(byte >> 6)]
 }
 
+/// The length in front of a message. Its top bit is no part of it: the engine
+/// unit of an Audi A4 B7 (EDC16) sets it in "answer follows" (`80 03 7F 1A
+/// 78`).
+fn message_length(high: u8, low: u8) -> usize {
+    usize::from(u16::from_be_bytes([high & 0x7F, low]))
+}
+
 fn hex_line(bytes: &[u8]) -> String {
     bytes
         .iter()
@@ -213,6 +220,8 @@ impl Tp20 {
     }
 
     fn setup(&mut self, address: u8) -> Result<(u32, u32), String> {
+        let answer_id = SETUP_ID + u32::from(address);
+        self.link.listen_to(&[answer_id, TESTER_RX_ID]);
         let rx = TESTER_RX_ID.to_le_bytes();
         self.send_frame(
             SETUP_ID,
@@ -226,7 +235,6 @@ impl Tp20 {
                 APPLICATION_KWP2000,
             ],
         )?;
-        let answer_id = SETUP_ID + u32::from(address);
         let deadline = now_ms() + SETUP_MS;
         loop {
             let Some(f) = self.frame_from(answer_id, deadline) else {
@@ -254,6 +262,9 @@ impl Tp20 {
                     }
                     let listen = u32::from(rx_lo) | (u32::from(rx_hi & 0x07) << 8);
                     let send = u32::from(tx_lo) | (u32::from(tx_hi & 0x07) << 8);
+                    if listen != TESTER_RX_ID {
+                        self.link.listen_to(&[listen]);
+                    }
                     return Ok((send, listen));
                 }
                 code @ 0xD6..=0xD8 => {
@@ -509,7 +520,7 @@ impl MessageLink for Tp20 {
                     )
                     .to_string());
                 }
-                let length = usize::from(u16::from_be_bytes([buffer[0], buffer[1]]));
+                let length = message_length(buffer[0], buffer[1]);
                 if buffer.len() < 2 + length {
                     return Err(format!(
                         "{}{}{}{length}",
@@ -524,7 +535,7 @@ impl MessageLink for Tp20 {
                 return Ok(buffer[2..2 + length].to_vec());
             }
             if buffer.len() >= 2 {
-                let length = usize::from(u16::from_be_bytes([buffer[0], buffer[1]]));
+                let length = message_length(buffer[0], buffer[1]);
                 if buffer.len() > 2 + length {
                     // More than announced and still not the last packet: a
                     // broken message, and the buffer must not grow for ever.

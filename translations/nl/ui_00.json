@@ -162,7 +162,7 @@
 "u157": "Live pauzeren",
 "u158": "Werkplaats",
 "u159": "Alle regeleenheden",
-"u160": "Vraagt elke regeleenheid een voor een via CAN: motor, versnellingsbak, ABS, airbag, instrumentenpaneel, klimaat en meer. Met een gewone ELM327, bij de meeste auto's vanaf ongeveer 2008. Oudere VW en Audi gaan via de KKL-kabel.",
+"u160": "Vraagt elke regeleenheid een voor een via CAN: motor, versnellingsbak, ABS, airbag, instrumentenpaneel, klimaat en meer. Met een gewone ELM327, bij de meeste auto's vanaf ongeveer 2008. Oudere VW en Audi gaan via een OBDLink of de KKL-kabel.",
 "u161": "Alle gebruikelijke adressen doorzoeken (langzamer)",
 "u162": "Adreslijst %1",
 "u163": "Regeleenheden zoeken",

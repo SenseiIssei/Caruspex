@@ -159,7 +159,7 @@
 "u157": "Pausar en vivo",
 "u158": "Taller",
 "u159": "Todas las unidades de control",
-"u160": "Pregunta a cada unidad de control una por una por CAN: motor, caja de cambios, ABS, airbag, cuadro de instrumentos, climatización y más. Con un ELM327 normal, en la mayoría de los coches desde aproximadamente 2008. Los VW y Audi más antiguos van por el cable KKL.",
+"u160": "Pregunta a cada unidad de control una por una por CAN: motor, caja de cambios, ABS, airbag, cuadro de instrumentos, climatización y más. Con un ELM327 normal, en la mayoría de los coches desde aproximadamente 2008. Los VW y Audi más antiguos van por un OBDLink o el cable KKL.",
 "u161": "Buscar todas las direcciones habituales (más lento)",
 "u162": "Lista de direcciones %1",
 "u163": "Buscar unidades de control",

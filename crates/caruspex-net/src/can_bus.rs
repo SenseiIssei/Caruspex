@@ -47,6 +47,10 @@ pub trait CanLink: Send {
     /// The next frame within `timeout_ms`; `None` if none came.
     fn receive(&mut self, timeout_ms: u64) -> Option<CanFrame>;
     fn name(&self) -> String;
+    /// From now on only frames with these ids are of interest. An adapter
+    /// that passes the bus on through a slow port leaves out the rest;
+    /// others may go on delivering everything.
+    fn listen_to(&mut self, _ids: &[u32]) {}
     /// Battery voltage at the socket if the interface can measure it.
     fn battery_voltage(&mut self) -> Option<f64> {
         None
@@ -88,6 +92,9 @@ impl CanLink for SharedCanLink {
     }
     fn name(&self) -> String {
         self.lock().name()
+    }
+    fn listen_to(&mut self, ids: &[u32]) {
+        self.lock().listen_to(ids);
     }
     fn battery_voltage(&mut self) -> Option<f64> {
         self.lock().battery_voltage()

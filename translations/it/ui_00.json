@@ -159,7 +159,7 @@
 "u157": "Metti in pausa live",
 "u158": "Officina",
 "u159": "Tutte le centraline",
-"u160": "Interroga ogni centralina una per una via CAN: motore, cambio, ABS, airbag, quadro strumenti, clima e altro. Con un semplice ELM327, sulla maggior parte delle auto dal 2008 circa. Le VW e Audi più vecchie passano dal cavo KKL.",
+"u160": "Interroga ogni centralina una per una via CAN: motore, cambio, ABS, airbag, quadro strumenti, clima e altro. Con un semplice ELM327, sulla maggior parte delle auto dal 2008 circa. Le VW e Audi più vecchie passano da un OBDLink o dal cavo KKL.",
 "u161": "Cerca tutti gli indirizzi usuali (più lento)",
 "u162": "Elenco di indirizzi %1",
 "u163": "Trova le centraline",

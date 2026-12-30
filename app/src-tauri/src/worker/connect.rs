@@ -233,11 +233,14 @@ impl Worker {
         self.built_by_another = false;
         self.car_vin.clear();
         self.vin_asked = false;
+        self.diesel_unit = false;
         // Said about a car without a VIN, and this may be another one.
         self.picked_model.take_if(|(vin, _)| vin.is_empty());
         self.left_out.clear();
         self.silence.forget();
         self.found_units.clear();
+        self.unit_faults = None;
+        self.cluster_km = None;
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
         // control unit page.
         let stn_buses: Vec<&str> = self.elm.stn_extra_buses().iter().map(|b| b.key()).collect();

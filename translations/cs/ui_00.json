@@ -159,7 +159,7 @@
 "u157": "Pozastavit živě",
 "u158": "Servis",
 "u159": "Všechny řídicí jednotky",
-"u160": "Dotazuje se přes CAN každé řídicí jednotky zvlášť: motor, převodovka, ABS, airbag, přístrojová deska, klimatizace a další. S běžným ELM327, u většiny aut zhruba od roku 2008. Starší VW a Audi jdou přes kabel KKL.",
+"u160": "Dotazuje se přes CAN každé řídicí jednotky zvlášť: motor, převodovka, ABS, airbag, přístrojová deska, klimatizace a další. S běžným ELM327, u většiny aut zhruba od roku 2008. Starší VW a Audi jdou přes OBDLink nebo kabel KKL.",
 "u161": "Prohledat všechny obvyklé adresy (pomaleji)",
 "u162": "Seznam adres %1",
 "u163": "Najít řídicí jednotky",

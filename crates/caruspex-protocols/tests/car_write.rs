@@ -648,6 +648,7 @@ fn only_the_app_leads_to_a_write() {
             "crates/caruspex-link/src/transport.rs",
             "crates/caruspex-net/src/j2534.rs",
             "crates/caruspex-net/src/stn_bmw.rs",
+            "crates/caruspex-net/src/stn_kline.rs",
             "crates/caruspex-net/src/tp20.rs",
             "crates/caruspex-protocols/src/bmw_kline.rs",
             "crates/caruspex-protocols/src/kwp1281.rs",

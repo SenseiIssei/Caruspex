@@ -315,6 +315,7 @@ KKL 케이블은 K-Line을 그대로 통과시키므로 Caruspex가 프로토콜
 | 차량 | 인터페이스 | 되는 것 | 아직 남은 것 | 버전, 보고서 |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | OBD로 실시간 데이터, 준비 상태, 고장 (차가 VIN을 알려 주지 않음) | 0.34.1에서 변경, 차에서는 아직 확인되지 않음 | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • OBD로 VIN, 준비 상태, 고장<br>• 고장 읽음: 엔진, ABS, 에어백, 에어컨, 계기판, 이모빌라이저, 컴포트 시스템 | 제보자가 직접 빌드한 버전으로 확인, 배포 버전으로는 아직 미확인 | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD로 VIN, 준비 상태, 고장 | 개별 제어 장치 | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL 케이블, VAG 409.1, FTDI FT232R | • 고장 읽음: 엔진, ABS, 에어백, 계기판<br>• 응답함: 이모빌라이저<br>• 측정 블록 | • 찾지 못함: 에어컨<br>• 0.30.0에서 변경, 차에서는 아직 확인되지 않음 | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL 케이블, FTDI FT232R | • 고장 읽음: 엔진, ABS, 에어백, 계기판<br>• 응답함: 이모빌라이저<br>• 측정 블록 | • 가끔만 응답함: ABS<br>• 찾지 못함: 에어컨<br>• 0.30.0에서 변경, 차에서는 아직 확인되지 않음 | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), 로그 포함 |

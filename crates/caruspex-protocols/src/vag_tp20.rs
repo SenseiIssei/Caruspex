@@ -11,8 +11,8 @@ use caruspex_link::MessageLink;
 use crate::kwp1281::{Ecu, KLineLog, Kwp1281Fault, MeasuringValue, ecu_name};
 use crate::kwp2000::{
     ANSWER_ROUNDS, KLineProtocol, answers, check_request, cut_kwp_list, faults_from_reply,
-    identification_text, list_is_whole, negative_response_text, no_basic_setting, refusal, service,
-    session, values_from_reply,
+    identification_text, list_is_whole, negative_response_text, no_basic_setting, refusal,
+    sae_faults_from_reply, service, session, values_from_reply,
 };
 use crate::vag_kline::VagDiagnosis;
 
@@ -20,6 +20,9 @@ use crate::vag_kline::VagDiagnosis;
 const ANSWER_MS: u64 = 1000;
 /// After 7F xx 78 (response pending).
 const PENDING_MS: u64 = 5000;
+
+/// The airbag unit in the TP 2.0 channel setup.
+const AIRBAG_CHANNEL: u8 = 0x05;
 
 fn hex2(value: u8) -> String {
     format!("{value:02X}")
@@ -70,6 +73,11 @@ impl<L: MessageLink> VagTp20<L> {
     /// Raw service for everything not covered here. The positive response,
     /// service byte first.
     pub fn request(&mut self, payload: &[u8]) -> Result<Vec<u8>, String> {
+        self.ask(payload)?.map_err(negative_response_text)
+    }
+
+    /// The same with the code of a refusal.
+    fn ask(&mut self, payload: &[u8]) -> Result<Result<Vec<u8>, u8>, String> {
         if payload.is_empty() {
             return Err(l(
                 "Nachricht hat eine unmögliche Länge",
@@ -95,12 +103,12 @@ impl<L: MessageLink> VagTp20<L> {
                     timeout = PENDING_MS; // control unit still working
                     continue;
                 }
-                return Err(negative_response_text(code));
+                return Ok(Err(code));
             }
             // A measuring group names its number, so a late answer of
             // another group is told apart, as on the K-line.
             if answers(payload, &reply) {
-                return Ok(reply);
+                return Ok(Ok(reply));
             }
             // Something unexpected: listen once more.
         }
@@ -137,7 +145,15 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
             ecu_name(ecu)
         ));
         self.heard = false;
-        self.link.open_channel(ecu.address())?;
+        // The channel setup has its own numbers for some units: on an Audi A4
+        // B7 (2007) the airbag answered at 05 and not at 15.
+        match ecu {
+            Ecu::Airbag => self
+                .link
+                .open_channel(AIRBAG_CHANNEL)
+                .or_else(|_| self.link.open_channel(ecu.address()))?,
+            _ => self.link.open_channel(ecu.address())?,
+        }
         self.heard = true;
         if let Err(error) = self.request(&[service::START_DIAGNOSTIC_SESSION, session::DIAGNOSTICS])
         {
@@ -186,9 +202,20 @@ impl<L: MessageLink> VagDiagnosis for VagTp20<L> {
 
     fn read_faults(&mut self) -> Result<Vec<Kwp1281Fault>, String> {
         self.need_session()?;
-        // 0xFF 0x00 means: all faults, regardless of status.
-        let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])?;
-        let faults = faults_from_reply(&reply, self.ecu.address());
+        // 0xFF 0x00 means: all faults, regardless of status. A unit that does
+        // not know the list with VAG numbers (02) has the one with SAE codes.
+        let (reply, faults) = match self.ask(&[service::READ_DTC_BY_STATUS, 0x02, 0xFF, 0x00])? {
+            Ok(reply) => {
+                let faults = faults_from_reply(&reply, self.ecu.address());
+                (reply, faults)
+            }
+            Err(0x12) => {
+                let reply = self.request(&[service::READ_DTC_BY_STATUS, 0x00, 0xFF, 0x00])?;
+                let faults = sae_faults_from_reply(&reply);
+                (reply, faults)
+            }
+            Err(code) => return Err(negative_response_text(code)),
+        };
         if list_is_whole(&reply) {
             Ok(faults)
         } else {

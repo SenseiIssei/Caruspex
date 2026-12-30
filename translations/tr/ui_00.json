@@ -161,7 +161,7 @@
 "u157": "Canlıyı duraklat",
 "u158": "Servis",
 "u159": "Tüm kontrol üniteleri",
-"u160": "Her kontrol ünitesine CAN üzerinden tek tek sorar: motor, şanzıman, ABS, hava yastığı, gösterge paneli, klima ve daha fazlası. Sade bir ELM327 ile, yaklaşık 2008'den itibaren çoğu araçta. Eski VW ve Audi araçlar KKL kablosundan geçer.",
+"u160": "Her kontrol ünitesine CAN üzerinden tek tek sorar: motor, şanzıman, ABS, hava yastığı, gösterge paneli, klima ve daha fazlası. Sade bir ELM327 ile, yaklaşık 2008'den itibaren çoğu araçta. Eski VW ve Audi araçlar bir OBDLink veya KKL kablosu ile okunur.",
 "u161": "Tüm olağan adresleri ara (daha yavaş)",
 "u162": "Adres listesi %1",
 "u163": "Kontrol ünitelerini bul",
