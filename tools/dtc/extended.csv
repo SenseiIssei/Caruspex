@@ -7320,7 +7320,7 @@ U0351;Active grille air shutter module %1;D;Software incompatibility;:;medium;ne
 U0352;NOx sensor %1;C;Software incompatibility;:;medium;network;;single
 U0353;Ion sense module;;Software incompatibility;:;medium;network;;single
 U0354;Hybrid/EV battery inductive charger control module;;Software incompatibility;:;medium;network;;single
-U0400;Invalid data received;;;-;medium;network;;single
+U0400;Invalid data received;;;-;medium;network;invalid_data;single
 U0403;Transfer case control module;;Invalid data received;:;medium;network;invalid_data;confirmed
 U0404;Gear shift control module %1;A;Invalid data received;:;medium;network;invalid_data;confirmed
 U0405;Cruise control module;;Invalid data received;:;medium;network;invalid_data;confirmed
@@ -7626,15 +7626,15 @@ U059D;Drive motor control module %1;D;Invalid data received;:;medium;network;inv
 U059E;NOx sensor %1;A;Invalid data received;:;medium;network;invalid_data;confirmed
 U059F;NOx sensor %1;B;Invalid data received;:;medium;network;invalid_data;confirmed
 U05A0;Evaporative emission system leak detection control module;;Invalid data received;:;medium;network;invalid_data;single
-U05A1;NOx sensor %1 received invalid data from ECM/PCM;A;;-;medium;network;;single
-U05A2;NOx sensor %1 received invalid data from ECM/PCM;B;;-;medium;network;;single
+U05A1;NOx sensor %1 received invalid data from ECM/PCM;A;;-;medium;network;invalid_data;single
+U05A2;NOx sensor %1 received invalid data from ECM/PCM;B;;-;medium;network;invalid_data;single
 U05A3;Reductant quality module;;Invalid data received;:;medium;network;invalid_data;confirmed
-U05A4;Particulate matter sensor received invalid data from ECM/PCM;;;-;medium;network;;confirmed
+U05A4;Particulate matter sensor received invalid data from ECM/PCM;;;-;medium;network;invalid_data;confirmed
 U05A5;NH3 sensor;;Invalid data received;:;medium;network;invalid_data;confirmed
 U05A6;Reductant heater control module;;Invalid data received;:;medium;network;invalid_data;single
 U05A7;Safety integration control module;;Invalid data received;:;medium;network;invalid_data;single
 U05A8;NOx sensor %1;C;Invalid data received;:;medium;network;invalid_data;confirmed
-U05A9;NOx sensor %1 received invalid data from ECM/PCM;C;;-;medium;network;;single
+U05A9;NOx sensor %1 received invalid data from ECM/PCM;C;;-;medium;network;invalid_data;single
 U05AA;Charge air cooler coolant pump;;Invalid data received;:;medium;network;invalid_data;single
 U05AB;Engine disconnect clutch;;Invalid data received;:;medium;network;invalid_data;single
 U05AC;Vehicle thermal management control module;;Invalid data received;:;medium;network;invalid_data;single
