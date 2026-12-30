@@ -90,6 +90,7 @@ reading), `caruspex-cli/src/commands/` (one module per group of commands).
 | VIN maker codes only Wikibooks has (CC BY-SA); the rest is in `vin.rs` (NHTSA vPIC, Wikidata) | `data/wmi/` | `tools/gen_wmi.py` | `crates/caruspex-vehicles/src/generated/` |
 | Frame numbers of cars built for Japan (register of New Zealand, CC BY 4.0; lists of the Japanese transport ministry, PDL 1.0) | `data/vin/frames.csv` | none, read as text | built into `crates/caruspex-vehicles/src/frames.rs` |
 | Dimensions (makers' data sheets, then Wikidata CC0, then the Dutch vehicle register RDW, CC0) | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` (written by `tools/gen_rdw.py`) | `tools/gen_dimensions.py` | `crates/caruspex-vehicles/src/generated/` |
+| Chinese names of brands and models (Wikidata, CC0; characters from the Unihan database, Unicode-3.0) | `data/names/` | `tools/gen_names.py` | `crates/caruspex-vehicles/src/generated/` |
 | Body shapes of the X-ray view | `data/shapes/*.csv` | `tools/gen_shapes.py` | `crates/caruspex-vehicles/src/generated/` |
 | Recalls per generation (RDW, CC0; NHTSA, public domain) | (from the sources) | `tools/gen_recalls.py` | `data/recalls/recalls.z`, embedded by `crates/caruspex-vehicles/src/recalls.rs` |
 | Defects per generation at the British roadworthiness test (DVSA, Open Government Licence v3.0) | (from the source) | `tools/gen_defects.py` | `data/defects/defects.z`, embedded by `crates/caruspex-vehicles/src/defects.rs` |
@@ -102,7 +103,7 @@ Files in `generated/` folders and `app/src/api/mock/data/` are never edited by h
 and fails when the result differs from what is committed.
 
 Some sources need the network: `tools/gen_obdb.py --fetch`, `tools/gen_opendbc.py --fetch`,
-`tools/gen_recalls.py --fetch`, `tools/gen_defects.py --fetch` and `tools/gen_dimensions.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
+`tools/gen_recalls.py --fetch`, `tools/gen_defects.py --fetch` `tools/gen_dimensions.py --fetch` and `tools/gen_names.py --fetch` fill a download cache in `.cache/` (not committed). The CI only checks the
 conversions offline on fixtures. Once a month `.github/workflows/data-check.yml` runs `tools/check_sources.py`
 and opens an issue when an upstream source has something new.
 

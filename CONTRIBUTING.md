@@ -183,6 +183,7 @@ python tools/gen_wmi.py
 python tools/gen_obdb.py --fixtures
 python tools/gen_dimensions.py
 python tools/gen_dimensions.py --fixtures
+python tools/gen_names.py
 python tools/gen_shapes.py --selftest
 python tools/gen_shapes.py
 python tools/gen_rdw.py --selftest

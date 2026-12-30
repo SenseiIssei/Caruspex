@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: 27028a15 -->
 # Veri kaynakları ve lisanslar
 
 ## Program
@@ -19,6 +19,7 @@ amaçla da başkalarına verebilirsiniz. İçindeki kütüphaneler ve lisanslar�
 | Motor kodları | Wikipedia | CC BY-SA 4.0 |
 | VIN üretici kodları | NHTSA, Wikidata, Wikibooks | kamu malı, CC0, CC BY-SA 4.0 |
 | Ölçüler | üretici veri sayfaları, Wikidata, Hollanda araç sicili [RDW](https://opendata.rdw.nl) | olgusal bilgiler, CC0 |
+| Araçların Çince adları | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Geri çağırmalar | RDW ve NHTSA | CC0, kamu malı |
 | Yazı tipleri | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

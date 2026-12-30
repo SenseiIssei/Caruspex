@@ -2,7 +2,7 @@
  "c-dtcmfr7-1": "Circuit de fermeture du relais de la batterie 12 V",
  "c-dtcmfr7-2": "Circuit d'ouverture du relais de la batterie 12 V",
  "c-dtcmfr7-3": "Couple moteur réel supérieur au couple autorisé",
- "c-dtcmfr7-4": "BYD",
+ "c-dtcmfr7-4": "BYD (Denza, Fang Cheng Bao, Yangwang)",
  "c-dtcmfr7-5": "Calculateur de freinage (servofrein électronique)",
  "c-dtcmfr7-6": "Communication de charge (EVCC)",
  "c-dtcmfr7-7": "Capteur de vitesse de l'arbre d'entrée de l'embrayage %1",

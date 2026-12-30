@@ -7071,7 +7071,7 @@ pub(crate) static FAMILIES: &[Family] = &[
     Family { key: "SAAB", label: Text::new("Saab", "Saab"), brands: "saab", records: FAMILY_SAAB, variants: &[], scopes: &[] },
     Family { key: "ISUZU", label: Text::new("Isuzu", "Isuzu"), brands: "isuzu", records: FAMILY_ISUZU, variants: &[], scopes: &[] },
     Family { key: "MG", label: Text::new("MG", "MG"), brands: "mg|mgmotor", records: &[], variants: &[], scopes: &[] },
-    Family { key: "BYD", label: Text::new("BYD", "BYD"), brands: "byd", records: &[], variants: &[], scopes: &[] },
+    Family { key: "BYD", label: Text::new("BYD (Denza, Fang Cheng Bao, Yangwang)", "BYD (Denza, Fang Cheng Bao, Yangwang)"), brands: "byd|denza|fangchengbao|yangwang", records: &[], variants: &[], scopes: &[] },
     Family { key: "MAXUS", label: Text::new("Maxus", "Maxus"), brands: "maxus", records: &[], variants: &[], scopes: &[] },
     Family { key: "GWM", label: Text::new("Great Wall (GWM)", "Great Wall (GWM)"), brands: "greatwall|gwm|haval|ora|wey|tank", records: &[], variants: &[], scopes: &[] },
     Family { key: "GAC", label: Text::new("GAC Aion", "GAC Aion"), brands: "gac|gacaion|aion", records: &[], variants: &[], scopes: &[] },
@@ -7081,6 +7081,6 @@ pub(crate) static FAMILIES: &[Family] = &[
     Family { key: "CHANGAN", label: Text::new("Changan (Deepal, Avatr)", "Changan (Deepal, Avatr)"), brands: "changan|deepal|avatr", records: &[], variants: &[], scopes: &[] },
     Family { key: "GEELY", label: Text::new("Geely", "Geely"), brands: "geely", records: &[], variants: &[], scopes: &[] },
     Family { key: "TESLA", label: Text::new("Tesla", "Tesla"), brands: "tesla", records: &[], variants: &[], scopes: &[] },
-    Family { key: "CHERY", label: Text::new("Chery/Omoda/Jaecoo", "Chery/Omoda/Jaecoo"), brands: "chery|omoda|jaecoo", records: &[], variants: &[], scopes: &[] },
+    Family { key: "CHERY", label: Text::new("Chery (Omoda, Jaecoo, Jetour, Exeed, Luxeed)", "Chery (Omoda, Jaecoo, Jetour, Exeed, Luxeed)"), brands: "chery|omoda|jaecoo|jetour|exeed|luxeed", records: &[], variants: &[], scopes: &[] },
     Family { key: "RIVIAN", label: Text::new("Rivian", "Rivian"), brands: "rivian", records: &[], variants: &[], scopes: &[] },
 ];
