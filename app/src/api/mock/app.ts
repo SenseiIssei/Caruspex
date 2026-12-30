@@ -184,6 +184,40 @@ export const appHandlers: PartialHandlers = {
   problem_forget: () => {
     sentReports.length = 0;
   },
+  // "Auto komplett prüfen" (?page=whole-check): a short made-up log.
+  check_begin: () => undefined,
+  check_standing: () => emit("check_standing", { moving: false, known: link.connected }),
+  check_values: async () => {
+    await new Promise((r) => setTimeout(r, 800));
+    emit("check_values", { asked: 24, missing: [0x5c], cancelled: false });
+  },
+  check_finish: async ({ input }) => {
+    await new Promise((r) => setTimeout(r, 300));
+    const report = [
+      "Caruspex, check of the whole car",
+      "",
+      `app: ${app.version}`,
+      `adapter: ${input.adapter || "?"}`,
+      `protocol: ${input.protocol || "?"}`,
+      "",
+      input.details,
+      "",
+      "Adapter",
+      "  ATI: ELM327 v1.4b",
+      "  Time for a setting (fastest / middle / slowest): 15 / 16 / 17 ms",
+      "",
+      "Addresses asked, with the setting of the protocol before",
+      "  ATSP5 8217F1: asked 2, silent 2, given up after 208 / 212 / 212 ms",
+    ].join("\n");
+    return { name: "caruspex-check-2026-12-30.zip", bytes: 48_231, report, lines: 450 };
+  },
+  check_lines: ({ from }) => Array.from({ length: Math.max(0, Math.min(200, 450 - from)) }, (_, i) => `${((from + i) * 0.016).toFixed(3).padStart(9)} ${i % 2 ? "< 41 00 BE 3E B8 11" : "> 01 00"}`),
+  check_save: () => "caruspex-check-2026-12-30.zip",
+  check_send: async () => {
+    await new Promise((r) => setTimeout(r, 600));
+    return { state: "sent" as const, number: "K7M4-2QX9" };
+  },
+  check_forget: () => undefined,
   // ?crash in the address shows the crash dialog with a sample report.
   crash_report_pending: () =>
     new URLSearchParams(window.location.search).has("crash")

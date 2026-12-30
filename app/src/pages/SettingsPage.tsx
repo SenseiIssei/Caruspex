@@ -19,6 +19,7 @@ import { aiStore, showAiCalls, switchAi } from "../state/aiAlong";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/MyReports";
+import { WholeCheckButton } from "../shell/WholeCheckHost";
 import { proHintOnPhone } from "../state/kLine";
 import { tickLogFile, writesLogFile } from "../state/logFile";
 import { problemStore, reportProblem } from "../state/problem";
@@ -34,6 +35,7 @@ const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
 const ta = translator("caruspex::AiAlong");
 const tn = translator("caruspex::Units");
+const tw = translator("caruspex::WholeCheck");
 
 // "So richtest du es ein": what to enter in the AI program.
 const AI_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/docs/mcp.md";
@@ -640,7 +642,9 @@ export default function SettingsPage() {
           <Button icon="message" onClick={() => reportProblem()}>
             {tp("Problem melden")}
           </Button>
+          <WholeCheckButton />
         </Full>
+        <Hint>{tw("Fehlen Steuergeräte oder klappt die Verbindung nicht, hilft die komplette Prüfung am meisten.")}</Hint>
         {receiver ? (
           <>
             <Full>

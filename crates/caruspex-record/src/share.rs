@@ -24,7 +24,9 @@ use crate::mask::{VIN_KEEP, VIN_LENGTH};
 use crate::recording::{
     RecordedDirection, Recording, describe_recording, normalize_command, write_recording,
 };
-use crate::report::{Known, clean_text, private_places};
+use crate::report::{Known, LogView, clean_text, holds_known, private_places};
+use crate::single_bytes::SingleBytes;
+use crate::stn;
 
 /// How many characters at the end of a VIN are hidden: the plant and the
 /// serial number (positions 11 to 17). Maker, model and year stay readable,
@@ -33,7 +35,7 @@ pub const VIN_HIDDEN: usize = VIN_LENGTH - VIN_KEEP;
 
 /// What replaces each hidden character: '0' is a valid VIN character, so
 /// the file still replays and decodes like the original.
-const MASK: u8 = b'0';
+pub(crate) const MASK: u8 = b'0';
 
 /// What the user sees before sharing.
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -67,12 +69,12 @@ pub struct SharedRecording {
     pub preview: SharePreview,
 }
 
-fn vin_char(b: u8) -> bool {
+pub(crate) fn vin_char(b: u8) -> bool {
     (b.is_ascii_uppercase() && !matches!(b, b'I' | b'O' | b'Q')) || b.is_ascii_digit()
 }
 
 /// Looks like a VIN: 17 VIN characters with letters and digits.
-fn plausible_vin(bytes: &[u8]) -> bool {
+pub(crate) fn plausible_vin(bytes: &[u8]) -> bool {
     bytes.len() == 17
         && bytes.iter().all(|&b| vin_char(b))
         && bytes.iter().any(u8::is_ascii_digit)
@@ -115,7 +117,9 @@ fn answers(recording: &Recording) -> Vec<Vec<String>> {
 pub fn find_vins(recording: &Recording) -> Vec<String> {
     let mut found = vins_in(&answers(recording));
     let (rx, filter) = received(recording);
-    for vin in broadcast(&rx, |at| passes_only_405(&filter, at), &[]).vins {
+    let sent = broadcast(&rx, |at| passes_only_405(&filter, at), &[]);
+    let single = SingleBytes::of(&recording.events);
+    for vin in sent.vins.into_iter().chain(single.vins()) {
         if !found.contains(&vin) {
             found.push(vin);
         }
@@ -478,19 +482,27 @@ fn mask_text(data: &mut [u8], vin: &[u8]) -> usize {
 }
 
 /// How the answer to a request for the VIN begins, if this is one.
-fn asks_for_the_vin(command: &[u8]) -> Option<&'static str> {
+fn asks_for_the_vin(sent: &str) -> Option<&'static str> {
     [("0902", "4902"), ("22F190", "62F190"), ("1A90", "5A90")]
         .iter()
-        .find(|(request, _)| command.starts_with(request.as_bytes()))
+        .find(|(request, _)| stn::messages(sent).any(|m| m.starts_with(request)))
         .map(|&(_, begins)| begins)
+}
+
+/// What a normalised command sends to the car.
+fn sent_by(command: &[u8]) -> String {
+    stn::sent(&String::from_utf8_lossy(command))
 }
 
 /// Whether the answer to this request identifies one part, one car or one
 /// workshop whatever is in it, and how it begins. The identifiers are those
 /// of ISO 14229 and ISO 14230 and three of the VW group (F15A and F15B
 /// fingerprints, F17C the FAZIT number of the unit).
-fn identifies(command: &[u8]) -> Option<String> {
-    let command = std::str::from_utf8(command).ok()?;
+fn identifies(sent: &str) -> Option<String> {
+    stn::messages(sent).find_map(identifies_plain)
+}
+
+fn identifies_plain(command: &str) -> Option<String> {
     let private = |did: &str| {
         matches!(
             did,
@@ -659,11 +671,22 @@ fn blank_adapter_answer(command: &[u8], answer: &mut [u8]) -> bool {
 /// for the adapter.
 fn blank_command(data: &mut [u8]) -> bool {
     let command = normalize_command(data);
-    let keep = match command.get(..2) {
-        Some(b"2E") => 6,
-        Some(b"3B" | b"27") => 4,
-        _ if command.starts_with(b"AT@3") => 4,
-        _ => return false,
+    let writes = |message: &str| match message.get(..2) {
+        Some("2E") => Some(6),
+        Some("3B" | "27") => Some(4),
+        _ => None,
+    };
+    let sent = sent_by(&command);
+    let keep = match stn::messages(&sent).find_map(|m| Some((m, writes(m)?))) {
+        // Everything behind it, also a second D of an STPX.
+        Some((message, keep)) => {
+            let from = command
+                .windows(message.len())
+                .position(|w| w == message.as_bytes());
+            from.unwrap_or(0) + keep
+        }
+        None if command.starts_with(b"AT@3") => 4,
+        None => return false,
     };
     let mut hidden = false;
     for b in data
@@ -677,8 +700,17 @@ fn blank_command(data: &mut [u8]) -> bool {
     hidden
 }
 
-/// Immobiliser ids of the VW group in the bytes of the answers: 14
-/// characters, the maker's letters, Z, then mostly digits.
+/// An immobiliser id of the VW group: 14 characters, the maker's letters, Z,
+/// then mostly digits.
+pub(crate) fn immobiliser_id(id: &[u8]) -> bool {
+    id.len() == 14
+        && id[..2].iter().all(u8::is_ascii_uppercase)
+        && id[2] == b'Z'
+        && id.iter().all(|&b| vin_char(b))
+        && id[7..].iter().all(u8::is_ascii_digit)
+}
+
+/// Those in the bytes of the answers.
 fn immobiliser_ids_in(answers: &[Vec<String>]) -> Vec<Vec<u8>> {
     let mut found: Vec<Vec<u8>> = Vec::new();
     for lines in answers {
@@ -690,11 +722,7 @@ fn immobiliser_ids_in(answers: &[Vec<String>]) -> Vec<Vec<u8>> {
         ] {
             for message in split_messages(lines, format) {
                 for id in message.bytes.windows(14) {
-                    let fits = id[..2].iter().all(u8::is_ascii_uppercase)
-                        && id[2] == b'Z'
-                        && id.iter().all(|&b| vin_char(b))
-                        && id[7..].iter().all(u8::is_ascii_digit);
-                    if fits && !found.iter().any(|f| f == id) {
+                    if immobiliser_id(id) && !found.iter().any(|f| f == id) {
                         found.push(id.to_vec());
                     }
                 }
@@ -753,7 +781,18 @@ fn request_kind(command: &[u8]) -> String {
 /// VINs the program knows from elsewhere (the connected car); the ones in
 /// the traffic are found anyway.
 pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedRecording {
-    let mut vins: Vec<String> = known_vins
+    let known = Known {
+        vins: known_vins,
+        ..Known::default()
+    };
+    share_recording_with(recording, &known)
+}
+
+/// The same with everything else the program knows about this car and this
+/// computer: the names in it go from the notes.
+pub fn share_recording_with(recording: &Recording, known: &Known<'_>) -> SharedRecording {
+    let mut vins: Vec<String> = known
+        .vins
         .iter()
         .map(|v| v.trim().to_ascii_uppercase())
         .filter(|v| plausible_vin(v.as_bytes()))
@@ -763,7 +802,9 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
     // masking keeps every length, so the pieces go back where they were.
     let (mut rx, filter) = received(recording);
     let sent = broadcast(&rx, |at| passes_only_405(&filter, at), &[]);
-    for vin in vins_in(&said).into_iter().chain(sent.vins) {
+    let single = SingleBytes::of(&recording.events);
+    let found = vins_in(&said).into_iter().chain(sent.vins);
+    for vin in found.chain(single.vins()) {
         if !vins.contains(&vin) {
             vins.push(vin);
         }
@@ -783,16 +824,24 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
     let mut blank: Vec<(Vec<u8>, std::ops::Range<usize>)> = vec![(b"ATI".to_vec(), 0..0)];
     let mut asked = None;
     let mut goes = true;
+    let mut asks_the_car = false;
     let mut at = 0;
     for e in &out.events {
         match e.direction {
             RecordedDirection::Tx => {
                 let command = normalize_command(&e.data);
-                asked = asks_for_the_vin(&command);
+                let sent = sent_by(&command);
+                // Listening for an answer that takes its time.
+                let waits = asks_the_car && matches!(&command[..], b"STM" | b"ATMA");
+                if command.is_empty() || waits || stn::goes_on(&sent) {
+                    continue;
+                }
+                asked = asks_for_the_vin(&sent);
                 if let Some(begins) = asked {
                     answers.push((begins, at..at));
                 }
-                goes = asks_the_adapter(&command) || identifies(&command).is_some();
+                asks_the_car = asked.is_some() || identifies(&sent).is_some();
+                goes = asks_the_adapter(&command) || identifies(&sent).is_some();
                 if goes {
                     blank.push((command, at..at));
                 }
@@ -839,12 +888,13 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
     }
     for (command, answer) in blank {
         let answer = &mut rx[answer];
-        ids += usize::from(match identifies(&command) {
+        ids += usize::from(match identifies(&sent_by(&command)) {
             Some(begins) => blank_answer(answer, &begins),
             None => blank_adapter_answer(&command, answer),
         });
     }
     let mut from = 0;
+    let mut log = LogView::new(known.home.to_string());
     for e in out.events.iter_mut() {
         match e.direction {
             RecordedDirection::Rx => {
@@ -864,15 +914,22 @@ pub fn share_recording(recording: &Recording, known_vins: &[&str]) -> SharedReco
                     places += mask_text(&mut e.data, vin.as_bytes());
                 }
                 // The replay skips notes, so their length does not matter.
-                let known = Known {
-                    vins: known_vins,
-                    ..Known::default()
+                // What an adapter without a chip of its own says on the
+                // K-line is only in the log, so a line of it is cleaned as
+                // one.
+                let note = log.line(&String::from_utf8_lossy(&e.data));
+                let note = match note.strip_prefix("  ") {
+                    Some(line) if holds_known(line, known) => "[line hidden]".to_string(),
+                    Some(line) => line.to_string(),
+                    None => clean_text(&note, known),
                 };
-                let note = String::from_utf8_lossy(&e.data);
-                e.data = clean_text(&note, &known).into_bytes();
+                e.data = note.into_bytes();
             }
         }
     }
+    let (more_places, more_ids) = single.hide(&mut out.events, &vins);
+    places += more_places;
+    ids += more_ids;
     for field in [&mut out.adapter, &mut out.protocol] {
         let mut bytes = std::mem::take(field).into_bytes();
         for vin in &vins {

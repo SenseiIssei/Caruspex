@@ -11,6 +11,7 @@ use caruspex_data::ecu_addresses::{
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
+use caruspex_protocols::functions::Way;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
@@ -41,6 +42,7 @@ fn unit_vin(ecu: &UdsEcu) -> Option<(String, String)> {
 
 fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
     UdsEcuRow {
+        way: Way::Uds.key(),
         request: ecu.definition.request,
         response: ecu.definition.response,
         extended29: ecu.definition.extended29,

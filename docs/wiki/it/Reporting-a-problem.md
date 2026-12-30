@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Segnalare un problema
 
 ## Il modo facile
@@ -21,6 +21,12 @@ Puoi anche copiarlo o salvarlo. Caruspex non può ancora inviare un rapporto in 
 | marca, modello e anno dell'auto | le tue note nel garage |
 | le ultime richieste all'auto con le risposte | la tua cartella personale |
 | le ultime pagine e i pulsanti, e cosa stava facendo il programma | quello che hai scritto altrove |
+
+## Mancano centraline, o non si collega
+
+Premi **Controlla tutta l'auto**. Il pulsante è accanto all'errore quando il collegamento non riesce, nella pagina iniziale quando non sono state trovate centraline, nella finestra per segnalare un problema e nelle impostazioni. Accendi il quadro, resta fermo e aspetta qualche minuto. Caruspex legge soltanto: l'adattatore, l'auto, ogni valore una volta, i guasti e ogni centralina.
+
+Alla fine c'è **un file** con tutto ciò che hanno detto l'adattatore e l'auto, con i tempi. Prima puoi guardare tutto; ciò che non è mai in un rapporto non è nemmeno lì. **Salva e apri la mail** salva il file, lo mostra nella cartella e apre una mail per me: trascina lì il file. Non pubblicarlo su GitHub, dove tutti possono leggerlo.
 
 ## Quale strada
 

@@ -22,6 +22,16 @@ goes along packed, as one long word at the end. If it is too long even for that,
 | the last requests to the car with their answers | your home folder |
 | the last pages and buttons, and what the program was doing | what you typed anywhere else |
 
+## Control units are missing, or it does not connect
+
+Press **Check the whole car**. The button is next to the error when connecting fails, on the start page when control
+units were not found, in the window **Report a problem** and in the settings. Switch the ignition on, stay parked and
+wait a few minutes. Caruspex only reads: the adapter, the car, every value once, the faults and each control unit.
+
+At the end there is **one file** with everything the adapter and the car said, with times. You can look at all of it
+first; what is never in a report is not in there either. **Save and open a mail** saves the file, shows it in its folder
+and opens a mail to me: drag the file into it. Please do not post it on GitHub, where everybody can read it.
+
 ## Which way
 
 | What | Where |

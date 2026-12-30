@@ -170,7 +170,7 @@ async function connectDemo(): Promise<void> {
   }
   car.restart();
   link.connected = true;
-  emit("connected", { adapter: ADAPTER_VERSION, transport: L("Demo-Fahrzeug (eingebaut)", "Demo vehicle (built-in)"), protocol: PROTOCOL_TEXT, rawCan: false, stnBuses: [] });
+  emit("connected", { adapter: ADAPTER_VERSION, transport: L("Demo-Fahrzeug (eingebaut)", "Demo vehicle (built-in)"), protocol: PROTOCOL_TEXT, rawCan: false, port: "elm327", stnBuses: [] });
   emit("busy", { active: false });
   refreshStatusAndFaults();
 }
