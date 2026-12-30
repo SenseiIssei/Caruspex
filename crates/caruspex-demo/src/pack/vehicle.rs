@@ -560,14 +560,6 @@ impl PackRuntime {
                 self.events[i].done = true;
             }
         }
-        for i in 0..self.pack.events.len() {
-            if let Trigger::ChancePerRequest(p) = self.pack.events[i].trigger {
-                let roll = self.draw(i);
-                if roll < p && self.eligible(i, t) {
-                    self.apply(i, t);
-                }
-            }
-        }
     }
 
     fn on_request(&mut self, t: f64) {
@@ -581,6 +573,16 @@ impl PackRuntime {
             {
                 self.apply(i, t);
                 self.events[i].done = true;
+            }
+        }
+        for i in 0..self.pack.events.len() {
+            if let Trigger::ChancePerRequest(p) = self.pack.events[i].trigger
+                && !self.events[i].done
+            {
+                let roll = self.draw(i);
+                if roll < p && self.eligible(i, t) {
+                    self.apply(i, t);
+                }
             }
         }
     }
@@ -1542,4 +1544,76 @@ fn code_list(sid: u8, codes: &[String], with_count: bool) -> Vec<u8> {
         }
     }
     out
+}
+
+#[cfg(test)]
+mod chance_per_request_tests {
+    use super::*;
+
+    fn pack_with_chance(prob: f64) -> Arc<VehiclePack> {
+        let json = format!(
+            r#"{{
+                "format": 1,
+                "id": "chance-unit",
+                "seed": 11,
+                "protocol": "6",
+                "units": [{{
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "functional": true,
+                    "mode01": {{ "supported": ["00", "0C"], "values": {{ "0C": {{ "bytes": "0FA0" }} }} }}
+                }}],
+                "events": [
+                    {{ "chance_per_request": {prob}, "raw_line": "EVT" }}
+                ]
+            }}"#
+        );
+        Arc::new(VehiclePack::from_json(&json).expect("valid pack"))
+    }
+
+    #[test]
+    fn advancing_time_and_lost_checks_do_not_draw() {
+        let mut rt = PackRuntime::new(pack_with_chance(1.0), 11, 0.0);
+        rt.advance_time(5.0);
+        rt.advance_time(12.5);
+        assert!(!rt.lost(20.0));
+        assert!(!rt.lost(45.0));
+        assert_eq!(rt.events[0].draws, 0);
+        assert_eq!(rt.events[0].fired, 0);
+        assert!(rt.pending_raw.is_empty());
+    }
+
+    #[test]
+    fn draws_exactly_once_per_request_regardless_of_time_span() {
+        let mut rt = PackRuntime::new(pack_with_chance(0.5), 11, 0.0);
+        // Same timestamp, multiple requests: one draw each.
+        rt.on_request(1.0);
+        rt.on_request(1.0);
+        rt.on_request(1.0);
+        assert_eq!(rt.events[0].draws, 3);
+        // Jumping across many whole seconds in a single request: still one draw.
+        rt.on_request(25.0);
+        assert_eq!(rt.events[0].draws, 4);
+        // Interleaved lost() checks still draw nothing.
+        assert!(!rt.lost(40.0));
+        assert_eq!(rt.events[0].draws, 4);
+    }
+
+    #[test]
+    fn probability_zero_never_fires_and_one_fires_every_eligible_request() {
+        let mut rt0 = PackRuntime::new(pack_with_chance(0.0), 11, 0.0);
+        for k in 0..20 {
+            rt0.on_request(k as f64);
+        }
+        assert_eq!(rt0.events[0].draws, 20);
+        assert_eq!(rt0.events[0].fired, 0);
+
+        let mut rt1 = PackRuntime::new(pack_with_chance(1.0), 11, 0.0);
+        for k in 0..10 {
+            rt1.on_request(k as f64 * 3.0);
+        }
+        assert_eq!(rt1.events[0].draws, 10);
+        assert_eq!(rt1.events[0].fired, 10);
+    }
 }
