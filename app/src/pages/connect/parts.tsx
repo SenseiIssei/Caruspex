@@ -5,7 +5,9 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { call, type ConnectHelp } from "../../api";
 import { Icon, type IconName } from "../../components/Icon";
 import { Button, Chip, Note } from "../../components/ui";
-import { translator } from "../../i18n";
+import { t, translator } from "../../i18n";
+import { navigate } from "../../shell/nav";
+import { setProMode } from "../../state/session";
 import type { Mode } from "./shared";
 
 // Texts of the Android app.
@@ -146,6 +148,27 @@ const CHECK_LOOK: Record<string, { icon: IconName; tone: string }> = {
 // Whether the adapter was there and only the car stayed silent.
 export function adapterAnswered(help: ConnectHelp | null): boolean {
   return !!help?.items.some((item) => item.id === "power" && item.state === "fine");
+}
+
+// Whether the port only returned what was sent: a KKL cable, no adapter.
+export function foundKklCable(help: ConnectHelp | null): boolean {
+  return !!help?.items.some((item) => item.id === "kkl");
+}
+
+// To the page a KKL cable works on; it comes with pro mode.
+export function KklPageButton({ primary }: { primary?: boolean }) {
+  return (
+    <Button
+      variant={primary ? "primary" : "default"}
+      icon="cable"
+      onClick={() => {
+        setProMode(true);
+        navigate("scan");
+      }}
+    >
+      {t("caruspex::Usability", "Zur KKL-Seite")}
+    </Button>
+  );
 }
 
 export function ConnectChecklist({ help }: { help: ConnectHelp }) {

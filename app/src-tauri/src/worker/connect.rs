@@ -188,6 +188,7 @@ impl Worker {
             self.facts.protocols_tried = trace.protocols_tried;
             self.facts.bus_error = trace.bus_error;
         }
+        self.facts.only_echo |= trace.only_echo;
         if let Err(error) = result {
             // Let go of the port, so the next baud rate (or the SLCAN probe)
             // can open it again.
@@ -379,10 +380,13 @@ impl Worker {
         let mut error = String::new();
         // A CAN stick was there, but it could not be used.
         let mut stick_error: Option<String> = None;
+        // A KKL cable was on one of the ports.
+        let mut echo_error: Option<String> = None;
         let mut any_opened = false;
         for candidate_device in &devices {
             // Only a port that opened can hold a CAN stick.
             let mut opened_here = false;
+            let mut only_echo = false;
             if searching {
                 self.log(args(
                     &w("Probiere %1 ...", "Trying %1 ..."),
@@ -436,8 +440,11 @@ impl Worker {
                     Err(e) => {
                         // The adapter understood this rate, the car is the
                         // problem: other rates will not help. While
-                        // searching, the next port is tried.
-                        let stop = searching || self.elm.connect_trace().adapter_answered;
+                        // searching, the next port is tried. A cable that
+                        // only echoes does so at every rate.
+                        let trace = self.elm.connect_trace();
+                        only_echo = trace.only_echo;
+                        let stop = searching || trace.adapter_answered || only_echo;
                         // The last error of a chosen port goes out with the
                         // failure, the others only into the log.
                         if searching || (!stop && i + 1 < bauds.len()) {
@@ -450,8 +457,12 @@ impl Worker {
                     }
                 }
             }
-            // A CAN stick leads to CAN, so not for a car kept off it.
-            if searching && opened_here && !order_leaves_out_can(protocol_order) {
+            if only_echo {
+                echo_error = Some(error.clone());
+            }
+            // A CAN stick leads to CAN, so not for a car kept off it. It does
+            // not echo either.
+            if searching && opened_here && !only_echo && !order_leaves_out_can(protocol_order) {
                 // No ELM327 here; perhaps a stick that hands over raw frames.
                 let port = candidate_device.clone();
                 let key = format!("serial:{port}");
@@ -491,7 +502,12 @@ impl Worker {
             }
         }
         self.busy(false);
-        self.connect_failed(if let Some(error) = stick_error {
+        // An adapter without an answer from the car says more than the cable.
+        if self.facts.adapter_answered == Some(true) {
+            self.facts.only_echo = false;
+            echo_error = None;
+        }
+        self.connect_failed(if let Some(error) = stick_error.or(echo_error) {
             error
         } else if searching {
             w(

@@ -1,0 +1,6 @@
+{
+ "c-kkl-cable-1": "Pro BMW řady E je tu stránka BMW přes K-Line.",
+ "c-kkl-cable-2": "Kabel KKL",
+ "c-kkl-cable-3": "Z tohoto portu se vrací jen to, co poslal sám Caruspex. To dělá kabel KKL: není v něm žádný ELM327.",
+ "c-kkl-cable-4": "Tento port vrací jen to, co bylo odesláno, stejně jako kabel KKL. Takový kabel mluví přímo s řídicími jednotkami, na stránce Řídicí jednotky přes KKL (VW, Audi, Seat, Škoda). Stránka patří k profesionálnímu režimu."
+}
