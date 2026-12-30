@@ -234,7 +234,8 @@ impl PackRuntime {
     }
 
     pub fn j1939_on_frame(&mut self, frame_id: u32, data: &[u8], at_ms: u64) -> Vec<TimedFrame> {
-        let Some(cfg) = self.pack.j1939.clone() else {
+        let pack = Arc::clone(&self.pack);
+        let Some(cfg) = &pack.j1939 else {
             return Vec::new();
         };
         let Some(mut rt) = self.j1939.take() else {
@@ -242,7 +243,7 @@ impl PackRuntime {
         };
         let dm_snap = rt.snapshot_dm();
         let frames = {
-            let pack = &self.pack;
+            let pack = &pack;
             let seed = self.seed;
             let request_count = self.request_count;
             let engine_start = self.engine_start;
@@ -251,7 +252,7 @@ impl PackRuntime {
             let diag_clear = &self.diag_clear;
             let schedule = self.schedule.as_ref();
             let service = self.service.as_ref();
-            rt.on_frame(&cfg, frame_id, data, at_ms, |reply, t| {
+            rt.on_frame(cfg, frame_id, data, at_ms, |reply, t| {
                 let eval = |name: &str| {
                     let ctx = SignalCtx {
                         t,
@@ -320,8 +321,8 @@ impl PackRuntime {
     pub(crate) fn clear_unit(&mut self, index: usize, t: f64) {
         self.units[index].stored.clear();
         self.units[index].pending.clear();
-        if let Some(diag) = self.pack.units[index].diagnostics.clone() {
-            let clear_clock = self.diag_clock_at(&diag, t);
+        if let Some(diag) = &self.pack.units[index].diagnostics {
+            let clear_clock = self.diag_clock_at(diag, t);
             let clear_distance = match &diag.distance_signal {
                 Some(sig) => self.signal(sig, t),
                 None => 0.0,
@@ -753,7 +754,8 @@ impl PackRuntime {
         if t < self.units[index].silent_until {
             return None;
         }
-        let unit = self.pack.units[index].clone();
+        let pack = Arc::clone(&self.pack);
+        let unit = &pack.units[index];
         let ext = unit.extended_address?;
         let mut resp_id = 0u16;
         for b in &unit.response_header {
@@ -763,7 +765,7 @@ impl PackRuntime {
             held
         } else {
             let req = rest.get(..usize::from(pci)).unwrap_or(&[]);
-            let replies = self.answer_unit(index, &unit, Protocol::Can11_500, header, req, t);
+            let replies = self.answer_unit(index, unit, Protocol::Can11_500, header, req, t);
             let payload = replies.into_iter().next().map(|r| r.payload)?;
             let mut frames = extended_iso_tp_frames(ext.tester, ext.pad, &payload);
             if frames.len() > 1 {
@@ -796,15 +798,15 @@ impl PackRuntime {
         }
         let functional = self.is_functional(protocol, header);
         let mut replies = Vec::new();
-        for i in 0..self.pack.units.len() {
+        let pack = Arc::clone(&self.pack);
+        for (i, unit) in pack.units.iter().enumerate() {
             if t < self.units[i].silent_until {
                 continue;
             }
-            let unit = self.pack.units[i].clone();
             if unit.extended_address.is_some() {
                 continue;
             }
-            if !self.unit_on_bus(&unit, active_bus) {
+            if !self.unit_on_bus(unit, active_bus) {
                 continue;
             }
             let addressed = Self::header_matches(header, &unit.request_header);
@@ -817,7 +819,7 @@ impl PackRuntime {
             if !hears {
                 continue;
             }
-            replies.extend(self.answer_unit(i, &unit, protocol, header, data, t));
+            replies.extend(self.answer_unit(i, unit, protocol, header, data, t));
         }
         replies
     }
@@ -1471,7 +1473,7 @@ impl PackRuntime {
             // The MIL bit and the stored code count follow the stored codes
             // as they are now: after mode 04, after every event, and from the
             // start. The other bits (readiness) stay as the pack wrote them.
-            let stored = self.units[index].stored.len().min(0x7F) as u8;
+            let stored = self.unit_stored_codes(index, t).len().min(0x7F) as u8;
             let mil = if stored == 0 { 0 } else { 0x80 };
             *first = mil | stored;
         }

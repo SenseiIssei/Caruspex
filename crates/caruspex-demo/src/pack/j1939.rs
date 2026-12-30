@@ -43,6 +43,9 @@ pub(super) struct J1939Runtime {
     transfers: Vec<Transfer>,
 }
 
+/// The transport protocol counts 255 packets of seven bytes at most.
+const MAX_TP_BYTES: usize = 1785;
+
 impl J1939Runtime {
     pub(super) fn new(cfg: &J1939Config) -> Self {
         let mut dm = BTreeMap::new();
@@ -112,7 +115,11 @@ impl J1939Runtime {
             DM1 => Some(self.dm1(node)),
             DM2 => Some(self.dm2(node)),
             CLAIM => Some(node.identity.to_le_bytes().to_vec()),
-            _ => node.pgns.get(&pgn).and_then(|reply| render(reply, t)),
+            _ => node.pgns.get(&pgn).and_then(|reply| {
+                let mut data = render(reply, t)?;
+                data.truncate(MAX_TP_BYTES);
+                Some(data)
+            }),
         }
     }
 
@@ -183,6 +190,7 @@ impl J1939Runtime {
                 let Some(mut data) = data else {
                     continue;
                 };
+                data.truncate(MAX_TP_BYTES);
                 if data.len() > 8 {
                     out.extend(bam(node.address, bcast.pgn, &data, at));
                 } else {

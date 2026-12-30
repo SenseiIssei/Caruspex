@@ -43,7 +43,8 @@ impl Impl {
         }
         let protocol = self.pack_protocol();
         let ok = if protocol.is_can11() {
-            digits.len() == 3 || digits.len() == 6
+            // Eight digits are a 29 bit id, which no unit here answers.
+            matches!(digits.len(), 3 | 6 | 8)
         } else if protocol.is_can29() {
             digits.len() == 8 || digits.len() == 6
         } else {

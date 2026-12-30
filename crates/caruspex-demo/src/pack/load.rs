@@ -20,6 +20,10 @@ pub(super) const MAX_PACK_BYTES: usize = 1024 * 1024;
 const MAX_CAN_PAYLOAD: usize = 4095;
 /// Largest number of data bytes in one legacy (J1850, ISO 9141-2, KWP) message.
 const MAX_LEGACY_PAYLOAD: usize = 7;
+/// Longest period and phase of a J1939 broadcast: a day.
+const MAX_J1939_MS: f64 = 86_400_000.0;
+/// Bits of a 29 bit frame with eight data bytes, without stuff bits.
+const J1939_FRAME_BITS: f64 = 131.0;
 
 /// One problem found in a pack.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -1762,6 +1766,16 @@ fn parse_dtc_code(v: &Value, path: &str, p: &mut Problems) -> Option<String> {
     Some(s.to_ascii_uppercase())
 }
 
+/// The `code` of a fault. Everything that sends codes relies on the shape
+/// checked here.
+fn req_dtc_code(map: &Map<String, Value>, path: &str, p: &mut Problems) -> Option<String> {
+    let Some(v) = map.get("code") else {
+        p.fatal(path, "missing \"code\"");
+        return None;
+    };
+    parse_dtc_code(v, &format!("{path}.code"), p)
+}
+
 fn parse_dtcs(v: &Value, path: &str, p: &mut Problems) -> Dtcs {
     let mut dtcs = Dtcs::default();
     let Some(map) = object(v, path, p) else {
@@ -2278,7 +2292,7 @@ fn parse_uds(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Option<
                 continue;
             };
             known_keys(fm, &["code", "failure_type", "status"], &fpath, p);
-            let Some(code) = req_string(fm, "code", &fpath, p) else {
+            let Some(code) = req_dtc_code(fm, &fpath, p) else {
                 p.soften_last("drop UDS fault");
                 continue;
             };
@@ -2452,7 +2466,7 @@ fn parse_diagnostics(v: &Value, path: &str, p: &mut Problems) -> Option<UnitDiag
                         &ipath,
                         p,
                     );
-                    let Some(code) = req_string(fm, "code", &ipath, p) else {
+                    let Some(code) = req_dtc_code(fm, &ipath, p) else {
                         p.soften_last("drop the fault");
                         continue;
                     };
@@ -2663,7 +2677,7 @@ fn parse_diagnostics(v: &Value, path: &str, p: &mut Problems) -> Option<UnitDiag
                     let bm = object(bv, &bpath, p)?;
                     known_keys(bm, &["at_run_s", "code", "set"], &bpath, p);
                     let at_run_s = opt_number(bm, "at_run_s", &bpath, p)?;
-                    let code = req_string(bm, "code", &bpath, p)?;
+                    let code = req_dtc_code(bm, &bpath, p)?;
                     let set = parse_set(bm, &format!("{bpath}.set"), p);
                     Some(FreezeSnapshot {
                         at_run_s,
@@ -2681,7 +2695,7 @@ fn parse_diagnostics(v: &Value, path: &str, p: &mut Problems) -> Option<UnitDiag
                         .unwrap_or("")
                         .to_string();
                     let after_s = opt_number(am, "after_s", &apath, p);
-                    let code = req_string(am, "code", &apath, p)?;
+                    let code = req_dtc_code(am, &apath, p)?;
                     let set = parse_set(am, &format!("{apath}.set"), p);
                     Some(FreezeAfterClear {
                         when_fault,
@@ -3001,8 +3015,30 @@ fn parse_request(
     })
 }
 
-fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
+/// The named signals a signal reads, each as often as it reads it. A
+/// diagnostics value reads the clock and the counters of its control unit.
+fn collect_signal_refs(signal: &Signal, units: &[Unit], out: &mut Vec<String>) {
     match signal {
+        Signal::Diag { unit, metric, .. } => {
+            let Some(diag) = units
+                .iter()
+                .find(|u| &u.name == unit)
+                .and_then(|u| u.diagnostics.as_ref())
+            else {
+                return;
+            };
+            out.extend(diag.clock.clone());
+            match metric {
+                DiagMetric::DistanceSinceClear => out.extend(diag.distance_signal.clone()),
+                DiagMetric::DistanceMilOn => {
+                    // Now, and at the moment the lamp came on.
+                    out.extend(diag.distance_signal.clone());
+                    out.extend(diag.distance_signal.clone());
+                }
+                DiagMetric::FuelSinceClear => out.extend(diag.fuel_signal.clone()),
+                _ => {}
+            }
+        }
         Signal::Curve { input, .. } => out.push(input.clone()),
         Signal::Noise {
             input: Some(input), ..
@@ -3015,7 +3051,7 @@ fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
             base: Some(base), ..
         } => match base.as_ref() {
             SignalOrName::Name(name) => out.push(name.clone()),
-            SignalOrName::Signal(s) => collect_signal_refs(s, out),
+            SignalOrName::Signal(s) => collect_signal_refs(s, units, out),
         },
         Signal::If {
             signal,
@@ -3027,7 +3063,7 @@ fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
             for branch in [then.as_ref(), otherwise.as_ref()] {
                 match branch {
                     SignalOrName::Name(n) => out.push(n.clone()),
-                    SignalOrName::Signal(s) => collect_signal_refs(s, out),
+                    SignalOrName::Signal(s) => collect_signal_refs(s, units, out),
                 }
             }
         }
@@ -3035,11 +3071,11 @@ fn collect_signal_refs(signal: &Signal, out: &mut Vec<String>) {
             for arg in args {
                 match arg {
                     SignalOrName::Name(n) => out.push(n.clone()),
-                    SignalOrName::Signal(s) => collect_signal_refs(s, out),
+                    SignalOrName::Signal(s) => collect_signal_refs(s, units, out),
                 }
             }
         }
-        Signal::Chain { base, .. } => collect_signal_refs(base, out),
+        Signal::Chain { base, .. } => collect_signal_refs(base, units, out),
         _ => {}
     }
 }
@@ -3199,6 +3235,7 @@ fn parse_variants(
     v: &Value,
     units: &[Unit],
     has_j1939: bool,
+    has_schedule: bool,
     base_signals: &BTreeMap<String, Signal>,
     path: &str,
     p: &mut Problems,
@@ -3290,13 +3327,9 @@ fn parse_variants(
                 for (sname, sv) in sm {
                     let ipath = format!("{spath}.{sname}");
                     if let Some(sig) = parse_signal(sv, &ipath, p) {
-                        if let Some(b) = builtin_name(&sig)
-                            && !BUILTINS.contains(&b)
-                        {
-                            p.fatal(&ipath, format!("unknown builtin \"{b}\""));
-                        }
+                        check_builtins(&sig, has_schedule, &ipath, p);
                         let mut srefs = Vec::new();
-                        collect_signal_refs(&sig, &mut srefs);
+                        collect_signal_refs(&sig, units, &mut srefs);
                         for r in srefs {
                             if !base_signals.contains_key(&r) && !sm.contains_key(&r) {
                                 p.fatal(&ipath, format!("unknown signal \"{r}\""));
@@ -3304,6 +3337,12 @@ fn parse_variants(
                         }
                         variant.signals.insert(sname.clone(), sig);
                     }
+                }
+                // The variant replaces signals the rest of the pack reads.
+                let mut merged = base_signals.clone();
+                merged.extend(variant.signals.iter().map(|(k, v)| (k.clone(), v.clone())));
+                if let Some(problem) = signal_graph_problem(&merged, units) {
+                    p.fatal(&spath, problem);
                 }
             }
         }
@@ -3487,10 +3526,10 @@ fn parse_j1939(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Optio
                     let Some(period) = req_number(bm, "period_ms", &ipath, p) else {
                         continue;
                     };
-                    if period < 1.0 || period.fract() != 0.0 {
+                    if !(1.0..=MAX_J1939_MS).contains(&period) || period.fract() != 0.0 {
                         p.fatal(
                             &format!("{ipath}.period_ms"),
-                            "period_ms must be a positive integer",
+                            format!("period_ms must be an integer 1..{MAX_J1939_MS}"),
                         );
                         continue;
                     }
@@ -3503,12 +3542,12 @@ fn parse_j1939(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Optio
                         continue;
                     }
                     let phase_ms = opt_number(bm, "phase_ms", &ipath, p).and_then(|n| {
-                        if n >= 0.0 && n.fract() == 0.0 {
+                        if (0.0..=MAX_J1939_MS).contains(&n) && n.fract() == 0.0 {
                             Some(n as u64)
                         } else {
                             p.fatal(
                                 &format!("{ipath}.phase_ms"),
-                                "phase_ms must be a non-negative integer",
+                                format!("phase_ms must be an integer 0..{MAX_J1939_MS}"),
                             );
                             None
                         }
@@ -3528,6 +3567,20 @@ fn parse_j1939(v: &Value, limits: Limits, path: &str, p: &mut Problems) -> Optio
             }
             None => p.fatal(&bpath, format!("expected an array, found {}", kind(bv))),
         }
+    }
+    // More than the bus can carry would only fill the memory.
+    let wanted: f64 = broadcasts
+        .iter()
+        .map(|b: &J1939Broadcast| 1000.0 / b.period_ms as f64)
+        .sum();
+    let carried = (bitrate_kbit * 1000.0 / J1939_FRAME_BITS).floor();
+    if wanted > carried {
+        p.fatal(
+            &format!("{path}.broadcasts"),
+            format!(
+                "the broadcasts need {wanted:.0} frames per second, a bus with {bitrate_kbit} kbit/s carries {carried}"
+            ),
+        );
     }
     let mut tools = Vec::new();
     if let Some(tv) = jm.get("tools") {
@@ -3990,18 +4043,113 @@ fn opt_bool_value(v: &Value, default: bool, path: &str, p: &mut Problems) -> boo
     }
 }
 
-fn builtin_name(signal: &Signal) -> Option<&str> {
+/// Every built-in name inside a signal, however deep it is nested.
+fn collect_builtins<'a>(signal: &'a Signal, out: &mut Vec<&'a str>) {
+    let mut part = |s: &'a SignalOrName| {
+        if let SignalOrName::Signal(s) = s {
+            collect_builtins(s, out);
+        }
+    };
     match signal {
-        Signal::Builtin(name) => Some(name.strip_prefix("drive_cycle.").unwrap_or(name)),
-        Signal::Chain { base, .. } => builtin_name(base),
-        _ => None,
+        Signal::Builtin(name) => out.push(name.strip_prefix("drive_cycle.").unwrap_or(name)),
+        Signal::Chain { base, .. } => collect_builtins(base, out),
+        Signal::Steps {
+            base: Some(base), ..
+        } => part(base),
+        Signal::If {
+            then, otherwise, ..
+        } => {
+            part(then);
+            part(otherwise);
+        }
+        Signal::Math { args, .. } => args.iter().for_each(part),
+        _ => {}
     }
+}
+
+fn check_builtins(signal: &Signal, has_schedule: bool, path: &str, p: &mut Problems) {
+    let mut names = Vec::new();
+    collect_builtins(signal, &mut names);
+    for builtin in names {
+        if let Some(key) = builtin.strip_prefix("schedule.") {
+            if !SCHEDULE_BUILTINS.contains(&key) {
+                p.fatal(path, format!("unknown schedule builtin \"{builtin}\""));
+            } else if !has_schedule {
+                p.fatal(
+                    path,
+                    format!("signal uses \"{builtin}\" but pack has no \"fuel_schedule\""),
+                );
+            }
+        } else if !BUILTINS.contains(&builtin) {
+            p.fatal(path, format!("unknown builtin \"{builtin}\""));
+        }
+    }
+}
+
+/// The most signals that one read of a signal may work out.
+const MAX_SIGNAL_COST: u64 = 4096;
+
+/// The first signal whose value takes more than `limit` evaluations. A signal
+/// that is read twice is worked out twice, so the cost can double with every
+/// level. The graph must have no cycle and no chain that is too deep.
+fn find_costly_signal<'a>(
+    signals: &'a BTreeMap<String, Signal>,
+    units: &[Unit],
+    limit: u64,
+) -> Option<&'a str> {
+    fn cost<'a>(
+        name: &'a str,
+        signals: &'a BTreeMap<String, Signal>,
+        units: &[Unit],
+        known: &mut BTreeMap<&'a str, u64>,
+    ) -> u64 {
+        if let Some(c) = known.get(name) {
+            return *c;
+        }
+        let mut refs = Vec::new();
+        if let Some(signal) = signals.get(name) {
+            collect_signal_refs(signal, units, &mut refs);
+        }
+        let mut total = 1u64;
+        for r in &refs {
+            if let Some((key, _)) = signals.get_key_value(r) {
+                total = total.saturating_add(cost(key, signals, units, known));
+            }
+        }
+        known.insert(name, total);
+        total
+    }
+    let mut known = BTreeMap::new();
+    signals
+        .keys()
+        .map(String::as_str)
+        .find(|name| cost(name, signals, units, &mut known) > limit)
+}
+
+/// What keeps the signals from being worked out in a short time: a cycle, a
+/// chain that is too deep, or signals that read each other too often.
+pub(super) fn signal_graph_problem(
+    signals: &BTreeMap<String, Signal>,
+    units: &[Unit],
+) -> Option<String> {
+    if let Some(cycle) = find_signal_cycle(signals, units) {
+        return Some(format!("signals form a cycle: {cycle}"));
+    }
+    let depth = super::signal::MAX_SIGNAL_DEPTH;
+    if let Some(chain) = find_deep_signal_chain(signals, units, depth) {
+        return Some(format!(
+            "signals form a chain of more than {depth} named signals: {chain}"
+        ));
+    }
+    find_costly_signal(signals, units, MAX_SIGNAL_COST).map(|name| {
+        format!("signal \"{name}\" takes more than {MAX_SIGNAL_COST} evaluations for one value")
+    })
 }
 
 /// Finds a cycle among named signals. The walk is iterative and visits each
 /// signal once, so a long chain cannot overflow the stack and a graph with
 /// shared parts (diamonds) is checked in linear time.
-fn find_signal_cycle(signals: &BTreeMap<String, Signal>) -> Option<String> {
+fn find_signal_cycle(signals: &BTreeMap<String, Signal>, units: &[Unit]) -> Option<String> {
     #[derive(Clone, Copy, PartialEq)]
     enum State {
         Visiting,
@@ -4018,7 +4166,7 @@ fn find_signal_cycle(signals: &BTreeMap<String, Signal>) -> Option<String> {
         while let Some((name, next)) = stack.last_mut() {
             let mut refs = Vec::new();
             if let Some(signal) = signals.get(*name) {
-                collect_signal_refs(signal, &mut refs);
+                collect_signal_refs(signal, units, &mut refs);
             }
             if *next >= refs.len() {
                 state.insert(*name, State::Done);
@@ -4058,7 +4206,11 @@ fn find_signal_cycle(signals: &BTreeMap<String, Signal>) -> Option<String> {
 /// longest chain that starts at each signal, so it runs in linear time on
 /// long chains and on graphs with shared parts. The graph must have no
 /// cycle.
-fn find_deep_signal_chain(signals: &BTreeMap<String, Signal>, limit: usize) -> Option<String> {
+fn find_deep_signal_chain(
+    signals: &BTreeMap<String, Signal>,
+    units: &[Unit],
+    limit: usize,
+) -> Option<String> {
     // name -> (length of the longest chain starting there, the next signal on it)
     let mut longest: BTreeMap<&str, (usize, Option<&str>)> = BTreeMap::new();
     for start in signals.keys() {
@@ -4069,7 +4221,7 @@ fn find_deep_signal_chain(signals: &BTreeMap<String, Signal>, limit: usize) -> O
         let refs_of = |name: &str| -> Vec<&str> {
             let mut refs = Vec::new();
             if let Some(signal) = signals.get(name) {
-                collect_signal_refs(signal, &mut refs);
+                collect_signal_refs(signal, units, &mut refs);
             }
             refs.iter()
                 .filter_map(|target| {
@@ -4892,7 +5044,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         refs.push(signal.clone());
     }
     for signal in signals.values() {
-        collect_signal_refs(signal, &mut refs);
+        collect_signal_refs(signal, &units, &mut refs);
     }
     for unit in &units {
         for reply in unit.mode01.values.values() {
@@ -4998,42 +5150,30 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         Some(v) => parse_fuel_schedule(v, "pack.fuel_schedule", &mut p),
     };
     for (name, signal) in &signals {
-        if let Some(builtin) = builtin_name(signal) {
-            if let Some(sched_key) = builtin.strip_prefix("schedule.") {
-                if !SCHEDULE_BUILTINS.contains(&sched_key) {
-                    p.fatal(
-                        &format!("signals.{name}"),
-                        format!("unknown schedule builtin \"{builtin}\""),
-                    );
-                } else if fuel_schedule.is_none() {
-                    p.fatal(
-                        &format!("signals.{name}"),
-                        format!("signal uses \"{builtin}\" but pack has no \"fuel_schedule\""),
-                    );
-                }
-            } else if !BUILTINS.contains(&builtin) {
-                p.fatal(
-                    &format!("signals.{name}"),
-                    format!("unknown builtin \"{builtin}\""),
-                );
-            }
-        }
-    }
-    if let Some(cycle) = find_signal_cycle(&signals) {
-        p.fatal("signals", format!("signals form a cycle: {cycle}"));
-    } else if let Some(chain) = find_deep_signal_chain(&signals, super::signal::MAX_SIGNAL_DEPTH) {
-        p.fatal(
-            "signals",
-            format!(
-                "signals form a chain of more than {} named signals: {chain}",
-                super::signal::MAX_SIGNAL_DEPTH
-            ),
+        check_builtins(
+            signal,
+            fuel_schedule.is_some(),
+            &format!("signals.{name}"),
+            &mut p,
         );
+    }
+    if let Some(problem) = signal_graph_problem(&signals, &units) {
+        p.fatal("signals", problem);
     }
 
     let variants = map
         .get("variants")
-        .map(|v| parse_variants(v, &units, j1939.is_some(), &signals, "variants", &mut p))
+        .map(|v| {
+            parse_variants(
+                v,
+                &units,
+                j1939.is_some(),
+                fuel_schedule.is_some(),
+                &signals,
+                "variants",
+                &mut p,
+            )
+        })
         .unwrap_or_default();
 
     let fatal = p.list.iter().any(|problem| !problem.repairable());

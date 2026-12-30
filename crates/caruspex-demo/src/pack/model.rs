@@ -756,6 +756,12 @@ impl VehiclePack {
                 j.tools.extend(v.j1939_tools.iter().cloned());
             }
         }
+        // The loader has checked every variant alone, not their combination.
+        if names.len() > 1
+            && let Some(problem) = super::load::signal_graph_problem(&out.signals, &out.units)
+        {
+            return Err(problem);
+        }
         Ok(out)
     }
 }
