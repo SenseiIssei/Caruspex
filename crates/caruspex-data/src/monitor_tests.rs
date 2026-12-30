@@ -307,12 +307,12 @@ pub fn monitor_scale(unit_and_scaling: i32, raw: i32) -> (f64, &'static str) {
 pub fn oxygen_test_name(test_id: i32) -> String {
     match test_id {
         0x01 => l(
-            "Spannungsschwelle mager nach fett",
-            "Lean-to-rich threshold voltage",
-        ),
-        0x02 => l(
             "Spannungsschwelle fett nach mager",
             "Rich-to-lean threshold voltage",
+        ),
+        0x02 => l(
+            "Spannungsschwelle mager nach fett",
+            "Lean-to-rich threshold voltage",
         ),
         // Settings of the control unit, not readings: the switch times of 05
         // and 06 are taken between these two voltages (GM's description of
@@ -326,8 +326,8 @@ pub fn oxygen_test_name(test_id: i32) -> String {
             "obere Spannung für die Messung der Umschaltzeit",
             "Upper voltage for timing the switch",
         ),
-        0x05 => l("Umschaltzeit mager nach fett", "Lean-to-rich switch time"),
-        0x06 => l("Umschaltzeit fett nach mager", "Rich-to-lean switch time"),
+        0x05 => l("Umschaltzeit fett nach mager", "Rich-to-lean switch time"),
+        0x06 => l("Umschaltzeit mager nach fett", "Lean-to-rich switch time"),
         0x07 => l("tiefste Sondenspannung", "Minimum sensor voltage"),
         0x08 => l("höchste Sondenspannung", "Maximum sensor voltage"),
         0x09 => l(
@@ -415,7 +415,11 @@ mod tests {
         let (value, unit) = oxygen_scale(0x05, 250);
         assert!(approx(value, 1.0));
         assert_eq!(unit, "s");
-        assert!(oxygen_test_name(0x01).contains("mager nach fett"));
+        // Odd numbers from rich to lean, even ones back.
+        assert!(oxygen_test_name(0x01).contains("fett nach mager"));
+        assert!(oxygen_test_name(0x02).contains("mager nach fett"));
+        assert!(oxygen_test_name(0x05).contains("fett nach mager"));
+        assert!(oxygen_test_name(0x06).contains("mager nach fett"));
         assert!(oxygen_test_name(0x03).contains("Umschaltzeit"));
         assert!(oxygen_test_name(0x04).contains("Umschaltzeit"));
         assert!(!oxygen_test_name(0x7F).is_empty());
