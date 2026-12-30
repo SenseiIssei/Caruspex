@@ -1,10 +1,10 @@
-<!-- en: 14b4fffa -->
+<!-- en: 5168727b -->
 # Veículos e cobertura
 
 ## A resposta curta
 
 - **Dados do motor e falhas** funcionam em todo carro com OBD-II ou EOBD: nos EUA a partir de 1996, na Europa gasolina a partir de
-  2001 e diesel a partir de 2004.
+  2001 e diesel a partir de 2004. Para outros países, veja [Japão, China e Coreia](#japan-china-and-korea).
 - **Todas as centrais** dependem da marca e do ano, veja [Centrais](Control-units.md#which-way-reaches-what).
 - **Carros antigos** do grupo VW a partir de cerca de 1990 funcionam com um cabo KKL.
 - **Motos** a partir da Euro 5 funcionam com um cabo adaptador para o conector delas, **caminhões e ônibus** por SAE J1939.
@@ -14,6 +14,24 @@ A página **Veículos** no modo Profissional informa, para cada modelo, qual tom
 Ela também verifica um VIN.
 
 <img src="../screenshot-vehicles.png" alt="Catálogo de veículos" width="800">
+
+## Japão, China e Coreia
+
+| Fabricado para | Diagnóstico padrão para dados do motor e falhas |
+|---|---|
+| Japão | Modelos novos desde outubro de 2008, modelos antigos ainda em produção e importados desde setembro de 2010. Lá se chama J-OBD II e usa a mesma tomada e os mesmos protocolos. |
+| China | Obrigatório desde 2008, para todos os carros a gasolina vendidos desde meados de 2009. |
+| Coreia | Carros a gasolina em etapas a partir de 2005 e todos eles a partir de 2007, como o ministério do meio ambiente planejou em 2004. |
+
+- **Carros mais antigos** podem ter a mesma tomada e mesmo assim não responder. Tentar não custa nada: a leitura não muda nada no carro.
+- **Carros fabricados para o Japão** têm um número de chassi como `NHP10-1234567` em vez de um VIN com 17 caracteres. A verificação do VIN na
+  página **Veículos** conhece muitos deles e informa a marca e o modelo. O ano do modelo não está no número.
+- **Carros elétricos** não são obrigados a fornecer valores padrão. O que funciona com eles está em
+  [Bateria e carros elétricos](Battery-and-electric-cars.md).
+- **A inspeção oficial** usa os próprios aparelhos, no Japão desde outubro de 2024 também por esta tomada. O Caruspex não a substitui.
+  A [verificação de saúde](Health-check.md) mostra antes se há falhas armazenadas. Tire o seu adaptador antes da inspeção.
+- Até agora ninguém relatou um teste com um carro fabricado para um desses países. O seu
+  [relatório de teste](Tested-cars.md#add-your-car) seria o primeiro.
 
 ## Em números
 

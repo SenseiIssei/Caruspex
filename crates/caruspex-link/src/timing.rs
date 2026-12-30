@@ -45,6 +45,12 @@ pub fn now_ms() -> u64 {
     start().elapsed().as_millis() as u64
 }
 
+/// Microseconds on the clock [`sleep_ms`] waits on: the simulated one while
+/// it is in use on this thread, otherwise the real one.
+pub fn clock_us() -> u64 {
+    virtual_now_us().unwrap_or_else(|| start().elapsed().as_micros() as u64)
+}
+
 /// For a read whose link is gone: waits whatever is left of `timeout_ms`
 /// since `started`. A dead port or socket answers at once, and the callers
 /// read in a loop until their deadline, so without this they would spin a

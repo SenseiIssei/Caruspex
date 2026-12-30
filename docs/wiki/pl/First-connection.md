@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # Pierwsze połączenie
 
 Potrzebujesz auta, [adaptera](Choosing-an-adapter.md) i około pięciu minut. Nie masz auta pod ręką? Użyj
@@ -7,7 +7,8 @@ Potrzebujesz auta, [adaptera](Choosing-an-adapter.md) i około pięciu minut. Ni
 ## Krok po kroku
 
 1. **Znajdź gniazdo.** Jest w zasięgu kierowcy, zwykle pod deską rozdzielczą przy kolumnie kierownicy. Kreator
-   konfiguracji pokazuje rysunek; dla {{sockets}} generacji modeli zna dokładne miejsce.
+   konfiguracji pokazuje rysunek; dla {{sockets}} generacji modeli zna dokładne miejsce. Rysunek zawsze pokazuje auto z kierownicą po
+   lewej stronie. Jeśli twoja jest po prawej, szukaj po tej stronie.
 2. **Włóż adapter.**
 3. **Włącz zapłon.** Silnik może pracować, ale nie musi.
 4. W Caruspex otwórz **Połącz** i naciśnij **Szukaj adapterów**. Caruspex wypisze, co znalazł na USB i Bluetooth.

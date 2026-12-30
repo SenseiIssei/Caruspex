@@ -381,6 +381,25 @@ fn a_bmw_list_shorter_than_its_count_is_not_the_whole_one() {
     assert!(error.contains("0x2A82"), "{error}");
 }
 
+#[test]
+fn a_bmw_unit_may_ask_for_more_time_and_a_late_refusal_is_not_taken() {
+    let mut frames = Vec::new();
+    // The refusal of an identification (1A) that timed out before, twelve
+    // times "more time", then an empty list.
+    let mut answers: Vec<Vec<u8>> = vec![vec![0x7F, 0x1A, 0x31]];
+    answers.extend(vec![vec![0x7F, 0x18, 0x78]; 12]);
+    answers.push(vec![0x58, 0]);
+    for answer in answers {
+        let mut frame = vec![0x80 | answer.len() as u8, 0xF1, 0x12];
+        frame.extend(answer);
+        frame.push(frame.iter().fold(0u8, |s, b| s.wrapping_add(*b)));
+        frames.extend(frame);
+    }
+    let mut link = BmwKLine::new(Fast(VecDeque::new(), 0, frames), None);
+    let faults = link.read_faults(BmwProtocol::BmwFast, 0x12);
+    assert_eq!(faults, Ok(Vec::new()));
+}
+
 /// Echo, and after the last byte of a request of eight bytes the answer.
 struct Fast(VecDeque<u8>, usize, Vec<u8>);
 

@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # Primeira conexão
 
 Você precisa do carro, de um [adaptador](Choosing-an-adapter.md) e de uns cinco minutos. Sem carro por perto? Use o
@@ -7,7 +7,8 @@ Você precisa do carro, de um [adaptador](Choosing-an-adapter.md) e de uns cinco
 ## Passo a passo
 
 1. **Encontre a tomada.** Ela fica ao alcance do motorista, geralmente embaixo do painel, perto da coluna de direção. O assistente
-   de configuração mostra um desenho; para {{sockets}} gerações de modelos ele conhece o local exato.
+   de configuração mostra um desenho; para {{sockets}} gerações de modelos ele conhece o local exato. O desenho mostra sempre um carro com o
+   volante do lado esquerdo. Se o seu for do lado direito, procure desse lado.
 2. **Conecte o adaptador.**
 3. **Ligue a ignição.** O motor pode estar funcionando, mas não precisa.
 4. No Caruspex, abra **Conectar** e aperte **Procurar adaptadores**. O Caruspex lista o que encontrou no USB e no Bluetooth.

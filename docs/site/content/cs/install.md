@@ -2,6 +2,8 @@
 
 Každé vydání je na [stránce vydání na GitHubu](https://github.com/SenseiIssei/Caruspex/releases/latest). Balíčky zatím nejsou podepsané, proto se Windows a macOS jednou zeptají před prvním spuštěním.
 
+GitHub není z pevninské Číny vždy dostupný. Pokud se stahování přeruší, zkuste to znovu později nebo přes jinou síť. Jinde žádná oficiální kopie není.
+
 ## Windows 10 a 11
 
 | Soubor | Co to je |

@@ -3,7 +3,7 @@
 //!
 //! Languages: the PDF uses the standard fonts with WinAnsiEncoding (see
 //! caruspex-pdf's encoding module for why nothing is embedded). Eight of
-//! the 18 languages fit into it completely; for the others the report is
+//! the 20 languages fit into it completely; for the others the report is
 //! written in English with a one-line note on stderr, instead of a page
 //! full of question marks. A test checks the eight against their catalogs.
 
@@ -11,7 +11,7 @@ use caruspex_analysis::common::{Level, format_number};
 use caruspex_data::dtc::lookup_dtc;
 use caruspex_data::dtc_location::locate_dtc;
 use caruspex_data::severity::{Severity, severity_label};
-use caruspex_i18n::{Language, l, language, language_info, languages};
+use caruspex_i18n::{Language, l, language, language_from_code, language_info, languages};
 use caruspex_link::Elm327;
 use caruspex_pdf::{A4_HEIGHT, A4_WIDTH, Cell, Color, Document, Flow, Font, Margins, Style, Table};
 use caruspex_protocols::lifetime::LAYOUT_CONFIRMED;
@@ -43,16 +43,15 @@ pub(crate) fn report_language(code: &str) -> Result<(Language, Option<String>), 
         return Ok((Language::English, None));
     }
     let short = code.to_ascii_lowercase();
-    let Some(info) = languages()
-        .iter()
-        .find(|i| i.code == short.split(['-', '_']).next().unwrap_or(""))
-    else {
+    let short = short.split(['-', '_']).next().unwrap_or("");
+    if !languages().iter().any(|i| i.code == short) {
         let codes: Vec<&str> = languages().iter().map(|i| i.code).collect();
         return Err(format!(
             "Unknown language: {code} (one of {})",
             codes.join(", ")
         ));
-    };
+    }
+    let info = language_info(language_from_code(code));
     if PDF_LANGUAGES.contains(&info.id) {
         return Ok((info.id, None));
     }
@@ -849,7 +848,8 @@ mod tests {
     #[test]
     fn the_other_languages_really_need_other_letters() {
         for info in languages() {
-            if PDF_LANGUAGES.contains(&info.id) {
+            // Traditional Chinese has no files, it is made from the simplified.
+            if PDF_LANGUAGES.contains(&info.id) || info.id == Language::TraditionalChinese {
                 continue;
             }
             let missing = catalog_texts(info.code)
@@ -876,6 +876,8 @@ mod tests {
         let (lang, note) = report_language("ja").unwrap();
         assert_eq!(lang, Language::English);
         assert!(note.unwrap().contains("(ja)"));
+        let note = report_language("zh-TW").unwrap().1;
+        assert!(note.unwrap().contains("(zh-Hant)"));
         assert!(report_language("pl").unwrap().1.is_some());
         assert!(
             report_language("xx")

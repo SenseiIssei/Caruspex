@@ -1,4 +1,4 @@
-//! `dtc`: look up a trouble code offline, in 19 languages.
+//! `dtc`: look up a trouble code offline, in 20 languages.
 //!
 //! ```text
 //! dtc P0420                      meaning, urgency, causes, checks, cost
@@ -27,7 +27,8 @@ const USAGE: &str = "\
 dtc: look up an OBD-II trouble code offline
 
   dtc CODE...                 meaning, urgency, causes, checks, cost
-  dtc --lang CODE CODE...     language: de en es fr pt it nl pl cs ru uk tr ar he zh ja ko hi id
+  dtc --lang CODE CODE...     language: de en es fr pt it nl pl cs ru uk tr ar he zh
+                              zh-Hant ja ko hi id
   dtc --json CODE...          as JSON
   dtc --export DIR            write DIR/<lang>.json with every generic code, all languages
 

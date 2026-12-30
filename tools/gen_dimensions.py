@@ -36,6 +36,7 @@ code ("F30", "8V", "W213"), its number ("Mk7", "VII", "7", "seventh
 generation") or its first year ("(2019)", checked against the catalog years
 and the item's start time P580). A name without generation part fits only a
 model with a single generation in the catalog whose years overlap the item's.
+It has to be the own name of both then, an alias of either is not enough.
 Of several fitting items the one named by its label wins over one that only
 lists the name as an alias, then the one with more values.
 data/wikidata/aliases.csv sets the item by hand where names differ (several
@@ -492,11 +493,11 @@ def _generation_tokens(text: str) -> frozenset[str]:
     return frozenset(out)
 
 
-def model_names(g: Generation) -> list[str]:
+def model_names(g: Generation, aliases: bool = True) -> list[str]:
     """Folded names the model goes by: the catalog name and those aliases that
     are names rather than codes or engines."""
     names = [g.model]
-    for alias in g.aliases:
+    for alias in g.aliases if aliases else []:
         if re.fullmatch(r"[A-Za-z]{0,3}\d{2,4}[a-z]{0,3}", alias):
             continue  # a chassis code (F31, S213) or an engine (430i)
         names.append(alias)
@@ -572,7 +573,7 @@ def score(g: Generation, it: Item, siblings: list[Generation], brand_ok: bool) -
     """How well an item fits a generation; 0 for not at all. Higher is better:
     3 the generation code, 2 a number or year that fits, 1 the model itself
     with a single generation in the catalog."""
-    models = model_names(g)
+    models, own_models = model_names(g), model_names(g, aliases=False)
     main, extra = code_tokens(g)
     best = 0
     for name in it.names:
@@ -595,7 +596,12 @@ def score(g: Generation, it: Item, siblings: list[Generation], brand_ok: bool) -
         elif not codes and years:
             s = 2 if any(abs(y - g.year_from) <= 1 for y in years) else 0
         elif not tokens:
-            s = 1 if len(siblings) == 1 and years_overlap(g, it) else 0
+            # Only the item's own name and the model's own name: as an alias a
+            # bare model name is often another car ("Volkswagen 1500" of the
+            # Type 3, "Fiat Topolino" of the first 500, "Neue Klasse" of the
+            # new iX3), and nothing else in the name could tell.
+            own = name in it.labels.values() and split_name(name, g.brand, own_models) == ""
+            s = 1 if own and len(siblings) == 1 and years_overlap(g, it) else 0
         else:
             s = 0
         if s and not years_overlap(g, it):

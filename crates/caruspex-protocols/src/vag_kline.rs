@@ -35,7 +35,7 @@ const SLOW_BAUD: u32 = 4800;
 /// the upper bits lost. A 0x55 at 9600 or 10400 heard at the other of the
 /// two gives none of them (0x95 or 0xB5), so any other byte leads to the
 /// other usual rate.
-fn rate_after_garbled(baud: u32, sync: u8) -> u32 {
+pub fn rate_after_garbled(baud: u32, sync: u8) -> u32 {
     match (baud, sync) {
         (9600, 0x66 | 0x06) | (10400, 0xC6 | 0xE6) => SLOW_BAUD,
         _ => KLINE_BAUDS.into_iter().find(|&b| b != baud).unwrap_or(baud),
@@ -67,7 +67,7 @@ const REST_AFTER_SESSION_MS: u64 = 5500;
 /// The baud rate to try first for `ecu`. The ABS units
 /// seen so far (MK60 of the Audi TT 8N, Audi A6 C5) talk at 10400, and the
 /// MK60 does not take a second address soon after one at the wrong rate.
-fn first_baud(ecu: Ecu) -> u32 {
+pub fn first_baud(ecu: Ecu) -> u32 {
     if ecu == Ecu::Abs {
         10400
     } else {

@@ -41,6 +41,7 @@ const AI_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/docs/mcp.md";
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
 // "Caruspex unterstützen": the only place that asks, never shown anywhere else.
+const PAYPAL_URL = "https://paypal.me/DevMercySF";
 const SPONSORS_URL = "https://github.com/sponsors/SenseiIssei";
 const KOFI_URL = "https://ko-fi.com/senseiissei";
 // "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
@@ -658,11 +659,14 @@ export default function SettingsPage() {
       <Group title={tr("Caruspex unterstützen")}>
         <Hint>
           {tr(
-            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mich auf GitHub oder Ko-fi unterstützen.",
+            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mich über PayPal, GitHub oder Ko-fi unterstützen.",
           )}
         </Hint>
         <Full>
           <div className="row wrap-row">
+            <Button icon="coffee" onClick={() => void call("open_url", { url: PAYPAL_URL })}>
+              {tr("Mit PayPal unterstützen")}
+            </Button>
             <Button icon="heart" onClick={() => void call("open_url", { url: SPONSORS_URL })}>
               {tr("Auf GitHub unterstützen")}
             </Button>
@@ -671,7 +675,7 @@ export default function SettingsPage() {
             </Button>
           </div>
         </Full>
-        <Hint>{tr("Öffnet GitHub oder Ko-fi im Browser.")}</Hint>
+        <Hint>{tr("Öffnet PayPal, GitHub oder Ko-fi im Browser.")}</Hint>
       </Group>
 
       <Group title={tr("Frage oder Problem?")}>

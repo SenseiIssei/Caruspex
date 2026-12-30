@@ -20,6 +20,8 @@ const BYTE_US: u64 = 962;
 const ANSWER_US: u64 = 25_000;
 /// A unit drops a request whose next byte takes longer (P4max).
 const P4_MAX_US: u64 = 20_000;
+/// A unit does not hear a request that starts sooner after its last byte.
+const P3_MIN_US: u64 = 55_000;
 
 /// The simulated clock of this thread.
 struct VirtualClock;
@@ -50,6 +52,12 @@ struct Wire {
     /// When each byte has arrived at the tester.
     line: VecDeque<(u64, u8)>,
     last_write_us: u64,
+    /// When the last byte of the unit has arrived.
+    unit_done_us: u64,
+    /// The bytes of the request that is on its way, and whether it began too
+    /// early for the unit.
+    request: Vec<u8>,
+    too_early: bool,
     handshake: bool,
     /// Breaks the n-th byte that is read from now on.
     break_byte: Option<usize>,
@@ -64,6 +72,9 @@ impl Wire {
             gap_us: gap_ms * 1000,
             line: VecDeque::new(),
             last_write_us: 0,
+            unit_done_us: 0,
+            request: Vec::new(),
+            too_early: false,
             handshake: false,
             break_byte: None,
             break_next: None,
@@ -93,8 +104,22 @@ impl ByteStream for Wire {
     fn write_byte(&mut self, value: u8) -> bool {
         if now_us() - self.last_write_us > P4_MAX_US {
             self.unit.forget_partial_request();
+            self.request.clear();
         }
         self.last_write_us = now_us();
+        if !self.handshake {
+            if self.request.is_empty() {
+                self.too_early = now_us() < self.unit_done_us + P3_MIN_US;
+            }
+            self.request.push(value);
+            if self.request.len() == usize::from(self.request[0] & 0x3F) + 4 {
+                self.request.clear();
+            }
+            if self.too_early {
+                self.put(now_us() + BYTE_US, value);
+                return true;
+            }
+        }
         self.unit.write_byte(value);
         let mut at = now_us() + BYTE_US;
         let echo = self.unit.read_byte(0).expect("echo");
@@ -103,6 +128,7 @@ impl ByteStream for Wire {
         if std::mem::take(&mut self.handshake) {
             let inverted = self.unit.read_byte(0).expect("inverted address");
             self.put(at, inverted);
+            self.unit_done_us = at;
             return true;
         }
         while let Some(format) = self.unit.read_byte(0) {
@@ -113,6 +139,7 @@ impl ByteStream for Wire {
                 let byte = self.unit.read_byte(0).expect("whole message");
                 self.put(at, byte);
             }
+            self.unit_done_us = at;
             at += self.gap_us;
         }
         true
@@ -310,6 +337,46 @@ fn an_answer_after_response_pending_is_waited_for() {
     // The line is free for the next request.
     sleep_ms(FTDI_LATENCY_MS);
     assert_eq!(line.read_group(1).expect("group").len(), 4);
+}
+
+#[test]
+fn a_unit_may_ask_for_more_time_again_and_again() {
+    // Eight times 7F 14 78, two seconds apart, then the memory is cleared.
+    // The tester gave up at the sixth and called the clear a failure.
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut unit = mk60();
+    unit.more_messages.clear();
+    unit.pending_first = vec![service::CLEAR_DIAGNOSTIC_INFORMATION; 8];
+    let mut line = connected(Wire::new(unit, 2000));
+    line.clear_faults().expect("cleared");
+    assert_eq!(line.read_group(1).expect("group").len(), 4);
+}
+
+#[test]
+fn a_late_refusal_of_another_service_is_not_taken() {
+    // The refusal of an earlier identification request comes in while the
+    // group is asked for.
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut line = connected(Wire::new(mk60(), 5));
+    let refusal = |sid| Some(vec![service::NEGATIVE, sid, 0x31]);
+    line.stream_mut().unit.late_message = refusal(service::READ_ECU_IDENTIFICATION);
+    assert_eq!(line.read_group(1).expect("group").len(), 4);
+    // The refusal of this very service still ends the request.
+    line.stream_mut().unit.late_message = refusal(service::READ_DATA_BY_LOCAL_ID);
+    line.read_group(1).expect_err("refused");
+}
+
+#[test]
+fn requests_right_after_each_other_leave_the_unit_its_pause() {
+    // The command line reads groups without a pause of its own.
+    let _lang = german();
+    let _clock = VirtualClock::start();
+    let mut line = connected(Wire::new(mk60(), 0));
+    for group in 1..=5 {
+        assert_eq!(line.read_group(group).expect("group").len(), 4);
+    }
 }
 
 /// The count of the second message does not fit its length: it is not

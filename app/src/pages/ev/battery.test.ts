@@ -26,6 +26,14 @@ it("knows the spread of the cells without the highest and the lowest", () => {
   expect(cellSpread(of({ "Cell V max": 4 }))).toBeUndefined();
 });
 
+it("takes a zero of a battery computer that has not measured yet for no value", () => {
+  expect(batteryHealth(of({ SOH: 0 }))).toBeUndefined();
+  expect(batteryHealth(of({ SOH: 0, "SOH LBC": 88 }))).toBe(88);
+  expect(batteryHealth(of({ "Full kWh": 0, "BOL kWh": 40 }))).toBeUndefined();
+  expect(cellSpread(of({ "Cell V max": 3.9, "Cell V min": 0 }))).toBeUndefined();
+  expect(cellSpread(of({ "Cell V diff": 0 }))).toBe(0);
+});
+
 it("reads cells in millivolts as volts", () => {
   expect(inVolts(3712, "mV")).toBe(3.712);
   expect(inVolts(3.7, "V")).toBe(3.7);

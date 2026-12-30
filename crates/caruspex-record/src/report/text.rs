@@ -230,6 +230,95 @@ fn mark_user_folders(text: &mut Text) {
     }
 }
 
+/// Folders right under a drive that name nobody: those of the system, of the
+/// build in a call chain ("D:\a"), and those [`mark_user_folders`] sees to.
+const PLAIN_FOLDERS: [&str; 8] = [
+    "users",
+    "documents and settings",
+    "program files",
+    "program files (x86)",
+    "programdata",
+    "windows",
+    "rustc",
+    "a",
+];
+
+/// Folders and files outside the home folder: "D:\Smith Ltd\golf.rec",
+/// "\\NAS-Smith\cars", "/media/smith/STICK". Drive and kind of file stay.
+fn mark_other_folders(text: &mut Text) {
+    let slash = |c: char| c == '\\' || c == '/';
+    let mut i = 0;
+    while i < text.chars.len() {
+        let Some(from) = path_outside(&text.chars, i) else {
+            i += 1;
+            continue;
+        };
+        let to = text.chars[from..]
+            .iter()
+            .position(|c| matches!(c, '\n' | '"' | ':' | '<' | '>' | '|' | '*' | '?'))
+            .map_or(text.chars.len(), |n| from + n);
+        let path = &text.chars[from..to];
+        let name = path.iter().rposition(|&c| slash(c)).map_or(0, |n| n + 1);
+        // Names have spaces in them, so without an ending nobody knows where
+        // one is over: then everything goes.
+        let end = (name..path.len())
+            .find(|&dot| {
+                let ending = &path[dot + 1..];
+                let length = ending
+                    .iter()
+                    .position(|c| !c.is_ascii_alphanumeric())
+                    .unwrap_or(ending.len());
+                path[dot] == '.' && (1..=6).contains(&length) && ending[0].is_ascii_alphabetic()
+            })
+            .unwrap_or(path.len());
+        text.mark(from..from + end, Mark::Removed);
+        i = to.max(i + 1);
+    }
+}
+
+/// Where the first folder begins that may name somebody, if a path outside
+/// the home folder begins at `at`.
+fn path_outside(chars: &[char], at: usize) -> Option<usize> {
+    let slash = |i: usize| chars.get(i).is_some_and(|&c| c == '\\' || c == '/');
+    let begins = |from: usize, word: &str| {
+        word.chars()
+            .enumerate()
+            .all(|(k, c)| chars.get(from + k).is_some_and(|&x| lower(x) == c))
+    };
+    let before = at.checked_sub(1).map(|p| chars[p]);
+    if before.is_some_and(char::is_alphanumeric) {
+        return None;
+    }
+    if chars[at].is_ascii_alphabetic() && chars.get(at + 1) == Some(&':') && slash(at + 2) {
+        let mut from = at + 3;
+        while slash(from) {
+            from += 1;
+        }
+        let plain = PLAIN_FOLDERS
+            .iter()
+            .any(|f| begins(from, f) && slash(from + f.chars().count()));
+        return (!plain).then_some(from);
+    }
+    if chars[at] == '\\' && chars.get(at + 1) == Some(&'\\') {
+        // Not "\\?\D:\", which is a drive like any other, nor a drive with
+        // its slashes doubled.
+        let alone = before.is_none_or(|c| c.is_whitespace() || matches!(c, '"' | '\'' | '('));
+        let named = alone && chars.get(at + 2).is_some_and(|c| c.is_alphanumeric());
+        return named.then_some(at + 2);
+    }
+    [
+        "/run/media/",
+        "/media/",
+        "/mnt/",
+        "/volumes/",
+        "/srv/",
+        "/storage/",
+    ]
+    .iter()
+    .find(|root| begins(at, root))
+    .map(|root| at + root.len())
+}
+
 /// Mail, web, network and Bluetooth addresses, one word at a time.
 fn mark_addresses(text: &mut Text) {
     for word in text.runs(|c| !c.is_whitespace() && !matches!(c, '"' | '\'' | '(' | ')' | ',')) {
@@ -312,6 +401,37 @@ fn mark_words(text: &mut Text, words: &[Range<usize>]) {
                 }
                 break;
             }
+        }
+    }
+}
+
+/// "SN12345", "WSC 06325": numbers too short to stand out, but the word
+/// before them says that they are the one of a device or a workshop.
+fn mark_labelled(text: &mut Text, words: &[Range<usize>]) {
+    const LABELS: [&str; 4] = ["sn", "wsc", "serial", "seriennummer"];
+    const SLOW_RATES: [&str; 5] = ["9600", "10400", "19200", "38400", "57600"];
+    for (n, range) in words.iter().enumerate() {
+        let word = text.word(range).to_lowercase();
+        let number = |w: &str| w.len() >= 4 && w.bytes().all(|b| b.is_ascii_digit());
+        if LABELS
+            .iter()
+            .any(|l| word.strip_prefix(l).is_some_and(number))
+        {
+            text.mark(range.clone(), Mark::Removed);
+        }
+        let Some(next) = words.get(n + 1) else {
+            break;
+        };
+        let gap = &text.chars[range.end..next.start];
+        let value = text.word(next);
+        if LABELS.contains(&word.as_str())
+            && gap.len() <= 3
+            && !gap.contains(&'\n')
+            && digits(&value) >= 4
+            && !SLOW_RATES.contains(&value.as_str())
+            && !BAUD_RATES.contains(&value.as_str())
+        {
+            text.mark(next.clone(), Mark::Removed);
         }
     }
 }
@@ -475,8 +595,10 @@ fn marked(text: &str, known: &Known<'_>) -> Text {
     let words = text.runs(|c| c.is_ascii_alphanumeric());
     text.mark_known(known);
     mark_user_folders(&mut text);
+    mark_other_folders(&mut text);
     mark_addresses(&mut text);
     mark_words(&mut text, &words);
+    mark_labelled(&mut text, &words);
     mark_bytes(&mut text, &words);
     mark_places(&mut text, &words);
     text

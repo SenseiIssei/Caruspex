@@ -220,19 +220,19 @@ impl Elm327 {
     }
 
     /// Protocol A for 250 kbit/s; for 500 kbit/s the bit rate command of an
-    /// STN chip, else the user protocol B.
+    /// STN chip, else the user protocol B. [`Elm327::send`] refuses both
+    /// protocols, because requests for a car could not be checked there. For
+    /// a truck only the frames of [`truck_frame_may_leave`] go out.
     fn select_j1939_rate(&mut self, kbit: u32) -> bool {
+        let stn = self.stn;
+        let mut ok = |command: &str| answered_ok(&self.send_line(command, DEFAULT_SEND_TIMEOUT_MS));
         if kbit != 500 {
-            return answered_ok(&self.at("SPA", DEFAULT_SEND_TIMEOUT_MS));
+            return ok("ATSPA");
         }
-        if self.stn
-            && answered_ok(&self.at("SPA", DEFAULT_SEND_TIMEOUT_MS))
-            && answered_ok(&self.send("STPBR 500000", DEFAULT_SEND_TIMEOUT_MS))
-        {
+        if stn && ok("ATSPA") && ok("STPBR 500000") {
             return true;
         }
-        answered_ok(&self.at("PB4201", DEFAULT_SEND_TIMEOUT_MS))
-            && answered_ok(&self.at("SPB", DEFAULT_SEND_TIMEOUT_MS))
+        ok("ATPB4201") && ok("ATSPB")
     }
 
     /// Sets the id the next frames go out with, if it changed.

@@ -1,11 +1,11 @@
 <!-- en: dc3e4280 -->
 # 添加数据和适配器
 
-这里是最常见改动的简要说明。完整说明在 [CONTRIBUTING.md](../../CONTRIBUTING.md#common-changes-step-by-step)。还不会写代码？发一份注明来源的[报告](Reporting-a-problem.md)也一样有帮助。
+这里是最常见改动的简要说明。完整说明在 [CONTRIBUTING.md](../../CONTRIBUTING.md#common-changes-step-by-step)。还没有写代码？发一份注明来源的[报告](Reporting-a-problem.md)也一样有帮助。
 
 ## 添加车型
 
-1. 在 `data/vehicles/` 中对应的文件里加一行，每个车型代际一行，最后一列写明来源。新品牌要先加到 `brands.csv`。
+1. 在 `data/vehicles/` 中对应的文件里加一行，每一代车型一行，最后一列写明来源。新品牌要先加到 `brands.csv`。
 2. 如果你知道诊断接口的确切位置，把它加到 `data/obd_sockets.csv`。
 3. 运行生成器和测试：
 
@@ -28,7 +28,7 @@ cargo test -p caruspex-vehicles
 
 ## 添加厂家数值
 
-在 `data/pids/` 中放一个 CSV，格式同应用 Torque，另外多几列。每个数值都要注明来源。运行 `python tools/gen_pids.py`，然后在一段记录上试用这个数据包：
+在 `data/pids/` 中放一个 CSV，格式同应用 Torque，另外多几列。每个数值都要注明来源。运行 `python tools/gen_pids.py`，然后在一段录制上试用这个数据包：
 
 ```bash
 cargo run -p caruspex-cli -- custom --replay session.jsonl --pack <id>
@@ -38,8 +38,8 @@ cargo run -p caruspex-cli -- custom --replay session.jsonl --pack <id>
 
 ## 添加适配器
 
-1. 通向 ELM327 的新方式，在 `caruspex-link` 中实现 `Transport`。K 线线缆实现 `ByteStream`。网络接口或 CAN 接口放进 `caruspex-net`，最终要表现得像一个 ELM327 那样应答。
-2. 用该设备的模拟品进行测试。
+1. 通向 ELM327 的新方式，在 `caruspex-link` 中实现 `Transport`。K-Line 线缆实现 `ByteStream`。网络接口或 CAN 接口放进 `caruspex-net`，最终要表现得像一个 ELM327 那样应答。
+2. 用该设备的模拟实现进行测试。
 3. 在 worker 中添加任务，加一个命令，并在“连接”页面加上选项。
 4. 在网站和本 wiki 中写好文档，并把它加到测试报告表单里。
 

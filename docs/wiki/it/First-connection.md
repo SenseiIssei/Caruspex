@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # Primo collegamento
 
 Ti servono l'auto, un [adattatore](Choosing-an-adapter.md) e circa cinque minuti. Non hai un'auto a portata di mano? Usa
@@ -7,7 +7,8 @@ l'[auto demo](Demo-car.md).
 ## Passo per passo
 
 1. **Trova la presa.** È raggiungibile dal posto di guida, di solito sotto il cruscotto vicino al piantone dello sterzo. La
-   procedura guidata mostra un disegno; per {{sockets}} generazioni di modelli conosce il punto esatto.
+   procedura guidata mostra un disegno; per {{sockets}} generazioni di modelli conosce il punto esatto. Il disegno mostra sempre un'auto con il
+   volante a sinistra. Se il tuo è a destra, guarda da quel lato.
 2. **Inserisci l'adattatore.**
 3. **Accendi il quadro.** Il motore può essere in moto, ma non è necessario.
 4. In Caruspex apri **Connetti** e premi **Cerca adattatori**. Caruspex elenca quello che ha trovato su USB e Bluetooth.

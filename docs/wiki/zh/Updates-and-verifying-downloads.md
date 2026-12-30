@@ -13,9 +13,9 @@ Caruspex 会**询问一次**是否可以检查更新。只有回答“是”之�
 | .deb、Android | 应用提示有新版本，并打开发布页面 |
 | iPhone 测试版 | 通过 Apple 的 TestFlight |
 
-只有当更新的签名与**内置于应用的两个公钥之一**匹配时才会安装：发布密钥，或在第一个丢失时启用的离线保存的备份密钥。你自己构建的版本从不检查更新。
+只有当更新的签名与**内置于应用的两个公钥之一**匹配时才会安装：发布密钥，或者一个离线保存、以防前者丢失的备份密钥。你自己构建的版本从不检查更新。
 
-只有最新版本得到修复。旧版本没有单独的修复。
+只有最新版本会得到修复。旧版本没有单独的修复。
 
 ## 手动验证下载
 
@@ -56,7 +56,7 @@ gh attestation verify Caruspex-<version>-windows-x64-setup.exe --repo SenseiIsse
 
 ### Android 证书
 
-该应用的每个版本都用同一个密钥签名。`apksigner verify --print-certs <file>.apk` 必须显示下面这个证书的 SHA-256：
+该应用的每个版本都用同一个密钥签名。`apksigner verify --print-certs <file>.apk` 必须显示证书的以下 SHA-256 值：
 
 ```
 f7774789aeefa7ee8c827cbb050f4111583653a527d667c339ed7f4df0579570

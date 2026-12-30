@@ -103,8 +103,15 @@ pub(crate) fn find_vehicle(query: &str, year: i32, offset: usize) -> Value {
     let more = hits.len() > offset + CARS;
     hits.truncate(offset + CARS);
     let cars: Vec<Value> = hits.iter().skip(offset).map(|g| car_row(g, year)).collect();
+    let note = if hits.is_empty() {
+        "Nothing found. Try brand and model only."
+    } else if cars.is_empty() {
+        "There are no more cars; the ones before this offset were all."
+    } else {
+        ""
+    };
     json!({
-        "note": if cars.is_empty() { "Nothing found. Try brand and model only." } else { "" },
+        "note": note,
         "cars": cars,
         "next_offset": more.then_some(offset + CARS),
     })

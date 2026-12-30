@@ -10,7 +10,7 @@ Para la mayoría, lo mejor para empezar es un ELM327 USB con chip FTDI o CH340, 
 
 ## ¿Funcionará con mi coche?
 
-Cualquier coche con OBD-II o EOBD funciona para el motor: en Europa los de gasolina desde 2001 y los diésel desde 2004, en EE. UU. desde 1996. Los coches más antiguos del grupo VW, desde 1990 aproximadamente, funcionan con el cable KKL. La página **Vehículos** te dice qué camino funciona para un coche concreto. Las motos a partir de Euro 5 funcionan con un cable adaptador para su conector de diagnosis.
+Cualquier coche con OBD-II o EOBD funciona para el motor: en Europa los de gasolina desde 2001 y los diésel desde 2004, en EE. UU. desde 1996, en Japón los modelos nuevos desde octubre de 2008. Los coches más antiguos del grupo VW, desde 1990 aproximadamente, funcionan con el cable KKL. La página **Vehículos** te dice qué camino funciona para un coche concreto. Las motos a partir de Euro 5 funcionan con un cable adaptador para su conector de diagnosis.
 
 ## ¿Se ha probado en mi coche?
 

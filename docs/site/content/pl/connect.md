@@ -2,7 +2,7 @@
 
 ## Gdzie jest gniazdo?
 
-Każde auto sprzedane w Europie od 2001 (benzyna) lub 2004 roku (diesel), a w USA od 1996 roku, ma 16-pinowe gniazdo OBD w zasięgu ręki kierowcy. Typowe miejsca:
+Każde auto sprzedane w Europie od 2001 (benzyna) lub 2004 roku (diesel), w USA od 1996 roku, a w Japonii od 2008 (nowe modele), ma 16-pinowe gniazdo OBD w zasięgu ręki kierowcy. Typowe miejsca:
 
 - pod deską rozdzielczą, po lewej lub prawej stronie kolumny kierownicy,
 - nad pedałami,
@@ -11,6 +11,8 @@ Każde auto sprzedane w Europie od 2001 (benzyna) lub 2004 roku (diesel), a w US
 - w konsoli środkowej, czasem za małą klapką.
 
 Dla ponad 200 generacji samochodów i 35 motocykli Caruspex zna dokładne miejsce. Asystent połączenia zaznacza je na rzucie z góry i na zbliżeniu strony kierowcy; dla motocykli pokazuje widok z boku z wtyczką diagnostyczną i potrzebnym kablem adaptera.
+
+Rzut z góry zawsze pokazuje auto z kierownicą po lewej stronie. Jeśli twoja jest po prawej, szukaj po tej stronie.
 
 > Lista miejsc gniazda to nasz własny zbiór i nie została sprawdzona w każdym aucie. Jeśli miejsce w twoim aucie się nie zgadza, daj nam znać [raportem z testu](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

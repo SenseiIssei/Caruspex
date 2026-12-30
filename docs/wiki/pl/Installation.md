@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # Instalacja
 
 Każda wersja jest na [stronie wydań](https://github.com/SenseiIssei/Caruspex/releases/latest). Poniższe linki zawsze
@@ -16,6 +16,9 @@ pobierają najnowszą. Pobieraj Caruspex tylko stamtąd: kopie z innych miejsc m
 Pakiety dla Windows i macOS **nie są podpisane płatnym certyfikatem**, więc system pyta raz przed pierwszym
 uruchomieniem. Jak się upewnić, że plik jest prawdziwy, opisuje strona
 [Aktualizacje i sprawdzanie pobranych plików](Updates-and-verifying-downloads.md).
+
+Wszystkie paczki pochodzą z GitHuba, który nie zawsze jest dostępny z Chin kontynentalnych. Jeśli pobieranie się urwie, spróbuj ponownie
+później albo przez inną sieć. Nigdzie indziej nie ma oficjalnej kopii. Jeśli dostałeś plik od kogoś innego, sprawdź go, zanim go otworzysz.
 
 ## Windows
 
