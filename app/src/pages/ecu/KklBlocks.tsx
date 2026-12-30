@@ -13,7 +13,7 @@ import { KklMessage } from "../WorkshopShared";
 const tr = translator("caruspex::ThrottlePage");
 const tu = translator("caruspex::Usability");
 
-export function KklBlocks({ unit, disabled }: { unit: UdsEcuRow; disabled: boolean }) {
+export default function KklBlocks({ unit, disabled }: { unit: UdsEcuRow; disabled: boolean }) {
   const device = useSession((s) => s.route?.device ?? "");
   const active = usePageActive();
   const [group, setGroup] = useState(1);

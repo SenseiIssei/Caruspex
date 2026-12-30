@@ -3,7 +3,7 @@
 // ELM327 on most cars from about 2008. Older VW and Audi go through the KKL
 // page instead.
 import { carValue } from "../state/carAccess";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
 import type { BrandFamily, DtcInfo, UdsEcuRow } from "../api";
 import { Icon, type IconName } from "../components/Icon";
@@ -21,10 +21,12 @@ import { findCar } from "../state/garage";
 import { cableNote, kkl, onlyReadsNote, useOverKkl } from "../state/kLine";
 import { addScan, scanNews, scanUnit } from "../state/scans";
 import { session, useSession, useSettings } from "../state/session";
-import { KklBlocks } from "./ecu/KklBlocks";
 import { shortDateTime } from "./garage/shared";
 import { KKL_CONNECTION, askClearEverywhere } from "./WorkshopShared";
 import "./EcuPage.css";
+
+// Only over a KKL cable, and only once a unit was found.
+const KklBlocks = lazy(() => import("./ecu/KklBlocks"));
 
 const tr = translator("caruspex::EcuPage");
 const tu = translator("caruspex::Usability");
@@ -512,7 +514,9 @@ export default function EcuPage() {
                 <>
                   <hr className="divider" />
                   <h3 className="section-title">{t("caruspex::SettingsPage", "Messwerte")}</h3>
-                  <KklBlocks key={current.request} unit={current} disabled={running} />
+                  <Suspense fallback={null}>
+                    <KklBlocks key={current.request} unit={current} disabled={running} />
+                  </Suspense>
                 </>
               ) : null}
             </Card>
