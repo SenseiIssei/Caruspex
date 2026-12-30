@@ -39,6 +39,10 @@ PATTERNS = [
 ]
 
 
+# Tests at the end of a file: nobody reads their texts.
+TEST_MODULE = re.compile(r"^#\[cfg\(test\)\]\nmod \w+ \{\n.*?^\}", re.S | re.M)
+
+
 def unescape(text: str) -> str:
     # A backslash at the end of a line continues a Rust string literal and
     # drops the line break and the indentation of the next line.
@@ -53,7 +57,7 @@ def rust_texts() -> dict[str, str]:
     for path in files:
         if any(f"{os.sep}{part}{os.sep}" in path for part in ("tests", "target", "caruspex-i18n")):
             continue
-        text = open(path, encoding="utf-8").read()
+        text = TEST_MODULE.sub("", open(path, encoding="utf-8").read())
         for pattern in PATTERNS:
             for de, en in pattern.findall(text):
                 try:
