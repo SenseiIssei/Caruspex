@@ -935,6 +935,9 @@ pub(crate) fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Res
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
     }
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
+    }
     if let Ok(mut pids) = state.user_pids.lock() {
         pids.clear();
     }
@@ -1624,6 +1627,29 @@ pub(crate) fn trip_summary(state: State<'_, AppState>) -> Value {
         .trip
         .lock()
         .map(|t| t.summary())
+        .unwrap_or(Value::Null)
+}
+
+#[tauri::command]
+pub(crate) fn stats_engine(state: State<'_, AppState>, engine: measure::EngineArg) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.set_engine(engine);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_reset(state: State<'_, AppState>) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_summary(state: State<'_, AppState>) -> Value {
+    state
+        .statistics
+        .lock()
+        .map(|s| s.summary())
         .unwrap_or(Value::Null)
 }
 

@@ -10,7 +10,7 @@ use caruspex_analysis::common::FuelType;
 use caruspex_analysis::performance_timer::{
     PerformanceReport, SpeedSample, TimedRun, analyze_performance as analyze,
 };
-use caruspex_analysis::trip_computer::{TripComputer, TripConfig, TripSummary};
+use caruspex_analysis::trip_computer::{FuelSource, TripComputer, TripConfig, TripSummary};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -81,6 +81,113 @@ impl Trip {
         if self.running {
             self.computer.add_sample(row.pid, row.value, row.time);
         }
+    }
+}
+
+/// The engine of the connected car, for the statistics.
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct EngineArg {
+    pub fuel: i32,
+    pub displacement_litres: f64,
+}
+
+/// Fuel and distance of the statistics page. The same calculation as in the
+/// trip computer, so both say the same about the same drive; only where they
+/// begin and start again differs. Every live value goes in.
+pub struct Statistics {
+    computer: TripComputer,
+    config: TripConfig,
+    before: Totals,
+}
+
+/// What was counted before the engine was set to something else.
+#[derive(Clone, Copy, Default)]
+struct Totals {
+    distance_km: f64,
+    fuel_litres: f64,
+    engine_seconds: f64,
+    source: FuelSource,
+}
+
+impl Default for Statistics {
+    fn default() -> Self {
+        let config = TripConfig::default();
+        Self {
+            computer: TripComputer::new(config),
+            config,
+            before: Totals::default(),
+        }
+    }
+}
+
+pub(crate) type StatisticsState = Mutex<Statistics>;
+
+impl Statistics {
+    pub fn feed(&mut self, row: &LiveRow) {
+        self.computer.add_sample(row.pid, row.value, row.time);
+    }
+
+    /// Starts again at zero, with the same engine.
+    pub fn reset(&mut self) {
+        self.computer.reset();
+        self.before = Totals::default();
+    }
+
+    /// Another fuel or displacement counts for the whole measurement: the car
+    /// is often recognised only after the first values came in.
+    pub fn set_engine(&mut self, engine: EngineArg) {
+        let config = TripConfig {
+            fuel: fuel_type(engine.fuel),
+            displacement_litres: engine.displacement_litres,
+            ..TripConfig::default()
+        };
+        if config == self.config {
+            return;
+        }
+        let mut before = self.totals();
+        let computer = TripComputer::new(config);
+        let from_air = || computer.fuel_rate_from_maf(1.0) / self.computer.fuel_rate_from_maf(1.0);
+        before.fuel_litres *= match before.source {
+            FuelSource::MassAirFlow => from_air(),
+            FuelSource::SpeedDensity => {
+                from_air() * config.displacement_litres / self.config.displacement_litres
+            }
+            FuelSource::FuelRate | FuelSource::None => 1.0,
+        };
+        self.before = before;
+        self.computer = computer;
+        self.config = config;
+    }
+
+    fn totals(&self) -> Totals {
+        let s = self.computer.summary();
+        Totals {
+            distance_km: self.before.distance_km + s.distance_km,
+            fuel_litres: self.before.fuel_litres + s.fuel_litres,
+            engine_seconds: self.before.engine_seconds + s.driving_seconds,
+            source: match s.fuel_source {
+                FuelSource::None => self.before.source,
+                known => known,
+            },
+        }
+    }
+
+    pub fn summary(&self) -> Value {
+        let t = self.totals();
+        let per = |amount: f64, of: f64| if of > 0.0 { amount / of } else { 0.0 };
+        // As in the trip computer, an average needs 100 m.
+        let average = if t.distance_km >= 0.1 {
+            per(t.fuel_litres, t.distance_km) * 100.0
+        } else {
+            0.0
+        };
+        json!({
+            "distanceKm": t.distance_km,
+            "fuelLitres": t.fuel_litres,
+            "averageLitresPer100Km": average,
+            "litresPerHour": per(t.fuel_litres, t.engine_seconds) * 3600.0,
+        })
     }
 }
 
@@ -280,6 +387,124 @@ mod tests {
             assert!((drive(&mut trip, 0.0) - 1.0).abs() < 1e-6);
             let both = drive(&mut trip, from);
             assert!((both - 2.0).abs() < 1e-6, "{both} km from {from} s");
+        }
+    }
+
+    fn number(v: &Value, name: &str) -> f64 {
+        v[name].as_f64().unwrap()
+    }
+
+    /// The same values into the trip computer and into the statistics, one
+    /// round a second.
+    fn drive(seconds: i32, values: &[(i32, f64)]) -> (Value, Value) {
+        let mut trip = Trip::default();
+        trip.reset(&TripConfigArg {
+            fuel: 1,
+            displacement_litres: 1.4,
+            volumetric_efficiency: 0.85,
+            fuel_price_per_litre: 0.0,
+            max_gap_seconds: 5.0,
+            live_window_seconds: 5.0,
+        });
+        trip.start();
+        let mut stats = Statistics::default();
+        stats.set_engine(PETROL);
+        feed(&mut stats, 0, seconds, values);
+        for t in 0..=seconds {
+            for &(pid, value) in values {
+                trip.feed(&live(pid, value, t));
+            }
+        }
+        (trip.stop(), stats.summary())
+    }
+
+    const PETROL: EngineArg = EngineArg {
+        fuel: 1,
+        displacement_litres: 1.4,
+    };
+
+    fn live(pid: i32, value: f64, t: i32) -> LiveRow {
+        LiveRow {
+            pid,
+            value,
+            time: f64::from(t),
+            ..LiveRow::default()
+        }
+    }
+
+    fn feed(stats: &mut Statistics, from: i32, to: i32, values: &[(i32, f64)]) {
+        for t in from..=to {
+            for &(pid, value) in values {
+                stats.feed(&live(pid, value, t));
+            }
+        }
+    }
+
+    #[test]
+    fn statistics_and_trip_computer_say_the_same_about_a_drive() {
+        let cases: [&[(i32, f64)]; 4] = [
+            // The fuel rate the engine names, before the air mass.
+            &[(0x0D, 50.0), (0x0C, 2000.0), (0x5E, 4.0), (0x10, 40.0)],
+            &[(0x0D, 50.0), (0x0C, 2000.0), (0x10, 12.0)],
+            // No air mass sensor: from the pressure in the intake.
+            &[(0x0D, 50.0), (0x0C, 2000.0), (0x0B, 45.0), (0x0F, 25.0)],
+            // Rolling with the engine off burns nothing.
+            &[(0x0D, 50.0), (0x0C, 0.0), (0x10, 0.6)],
+        ];
+        for (i, values) in cases.into_iter().enumerate() {
+            let (trip, stats) = drive(600, values);
+            for name in ["distanceKm", "fuelLitres", "averageLitresPer100Km"] {
+                assert_eq!(trip[name], stats[name], "{name} of case {i}");
+            }
+            assert!(number(&stats, "distanceKm") > 8.0);
+            assert_eq!(number(&stats, "fuelLitres") > 0.0, i < 3, "case {i}");
+        }
+    }
+
+    #[test]
+    fn statistics_start_again_by_themselves() {
+        let mut stats = Statistics::default();
+        stats.set_engine(PETROL);
+        feed(&mut stats, 0, 60, &[(0x0C, 800.0), (0x5E, 0.6)]);
+        // A break adds neither fuel nor time.
+        feed(&mut stats, 3000, 3060, &[(0x0C, 800.0), (0x5E, 0.6)]);
+        assert!((number(&stats.summary(), "litresPerHour") - 0.6).abs() < 1e-9);
+        stats.reset();
+        assert_eq!(number(&stats.summary(), "fuelLitres"), 0.0);
+        assert_eq!(number(&stats.summary(), "litresPerHour"), 0.0);
+        // The engine stays known.
+        let drive = [(0x0D, 50.0), (0x0C, 2000.0), (0x0B, 45.0), (0x0F, 25.0)];
+        feed(&mut stats, 4000, 4060, &drive);
+        assert!(number(&stats.summary(), "fuelLitres") > 0.0);
+    }
+
+    #[test]
+    fn a_fuel_set_later_counts_for_the_whole_measurement() {
+        const DIESEL: EngineArg = EngineArg {
+            fuel: 2,
+            displacement_litres: 2.0,
+        };
+        let air = [(0x0D, 50.0), (0x0C, 2000.0), (0x10, 12.0)];
+        let pressure = [(0x0D, 50.0), (0x0C, 2000.0), (0x0B, 45.0), (0x0F, 25.0)];
+        let rate = [(0x0D, 50.0), (0x0C, 2000.0), (0x5E, 4.0)];
+        for values in [&air[..], &pressure[..], &rate[..]] {
+            let mut late = Statistics::default();
+            late.set_engine(PETROL);
+            feed(&mut late, 0, 600, values);
+            // As it is typed in, no value between.
+            late.set_engine(EngineArg {
+                displacement_litres: 1.0,
+                ..DIESEL
+            });
+            late.set_engine(DIESEL);
+            let mut early = Statistics::default();
+            early.set_engine(DIESEL);
+            feed(&mut early, 0, 600, values);
+            let (late, early) = (late.summary(), early.summary());
+            for name in ["distanceKm", "fuelLitres", "litresPerHour"] {
+                let (a, b) = (number(&late, name), number(&early, name));
+                assert!((a - b).abs() < 1e-9, "{name}: {a} and {b}");
+            }
         }
     }
 

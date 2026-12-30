@@ -67,7 +67,7 @@ use serde_json::Value;
 use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 
 use crate::cli::Cli;
-use crate::measure::{Trip, TripState};
+use crate::measure::{Statistics, StatisticsState, Trip, TripState};
 use crate::rows::{LiveEvent, LiveRow, LogLines};
 use crate::settings::AppSettings;
 use crate::worker::{Sink, WorkerHandle};
@@ -80,6 +80,7 @@ pub struct AppState {
     pub user_pids: Arc<Mutex<Vec<caruspex_record::CustomPid>>>,
     pub settings: Mutex<AppSettings>,
     pub trip: Arc<TripState>,
+    pub statistics: Arc<StatisticsState>,
     pub log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
     pub cli: Cli,
     /// Set by the first app_info: the interface is up and listening.
@@ -98,10 +99,11 @@ pub struct AppState {
 }
 
 /// The worker's events into the window, the live values into the trip
-/// computer, the log lines into the log file.
+/// computer and the statistics, the log lines into the log file.
 struct TauriSink {
     app: AppHandle,
     trip: Arc<TripState>,
+    statistics: Arc<StatisticsState>,
     log_file: Arc<Mutex<Option<(PathBuf, File)>>>,
     problems: Arc<problem::Problems>,
     lines: line_hold::LineHold,
@@ -156,6 +158,9 @@ impl Sink for TauriSink {
     fn live(&self, row: &LiveRow) {
         if let Ok(mut trip) = self.trip.lock() {
             trip.feed(row);
+        }
+        if let Ok(mut statistics) = self.statistics.lock() {
+            statistics.feed(row);
         }
     }
 
@@ -384,11 +389,13 @@ pub fn run() {
             commands::apply_language(&commands::effective_language(&code));
 
             let trip: Arc<TripState> = Arc::new(Mutex::new(Trip::default()));
+            let statistics: Arc<StatisticsState> = Arc::new(Mutex::new(Statistics::default()));
             let log_file = Arc::new(Mutex::new(None));
             let problems = Arc::new(problem::Problems::new(problem::reports_dir(&data_dir)));
             let sink = Arc::new(TauriSink {
                 app: handle.clone(),
                 trip: trip.clone(),
+                statistics: statistics.clone(),
                 log_file: log_file.clone(),
                 problems: problems.clone(),
                 lines: line_hold::LineHold::default(),
@@ -417,6 +424,7 @@ pub fn run() {
                 user_pids,
                 settings: Mutex::new(values.clone()),
                 trip,
+                statistics,
                 log_file,
                 cli: cli.clone(),
                 ready: AtomicBool::new(false),
@@ -606,6 +614,9 @@ pub fn run() {
             commands::trip_start,
             commands::trip_stop,
             commands::trip_summary,
+            commands::stats_engine,
+            commands::stats_reset,
+            commands::stats_summary,
             commands::analyze_performance,
             commands::evaluate_battery,
             commands::battery_test_steps,
