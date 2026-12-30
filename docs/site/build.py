@@ -564,7 +564,7 @@ def software_ld(site: dict[str, str], url: str, release: str) -> str:
         "url": url,
         "image": LOGO_URL,
         "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Windows, Linux, macOS",
+        "operatingSystem": "Windows, Linux, macOS, Android",
         "softwareVersion": release,
         "downloadUrl": f"{REPO}/releases/latest",
         "license": f"{REPO}/blob/main/LICENSE",
@@ -858,6 +858,22 @@ def security_txt(now: datetime.datetime) -> str:
 # --- Build ---------------------------------------------------------------------------------
 
 
+def app_language_count() -> int:
+    """Languages of the app: German and English in the code, the others in
+    translations/. The site itself has fewer, so its own count says nothing."""
+    folder = os.path.join(ROOT, "translations")
+    return 2 + sum(name != "source" and os.path.isdir(os.path.join(folder, name)) for name in os.listdir(folder))
+
+
+def reach_problems(where: str, text: str, languages: int, problems: Problems, systems: bool = True) -> None:
+    """The lines that say how many languages the app speaks and where it runs."""
+    if not re.search(rf"(?<!\d){languages}(?!\d)", text):
+        problems.add(where, f"the number of languages of the app ({languages}) is missing or out of date")
+    for system in ("Windows", "Linux", "macOS", "Android"):
+        if systems and system not in text:
+            problems.add(where, f"{system} is missing in the line about where the app runs")
+
+
 def text_problems(where: str, text: str, problems: Problems) -> None:
     for dash in LONG_DASHES:
         if dash in text:
@@ -904,6 +920,7 @@ def build(out: str) -> Problems:
                 problems.add(f"home.json [{code}]", f"'{key}' is missing")
     release = version()
     thanked = sponsors.load()
+    app_languages = app_language_count()
     built: list[str] = []  # languages whose pages were written
     root_description = ""
     if os.path.isdir(out):
@@ -925,6 +942,7 @@ def build(out: str) -> Problems:
             continue
         site = load_site(code, problems)
         text_problems(f"content/{code}/_site.json", json.dumps(site, ensure_ascii=False), problems)
+        reach_problems(f"content/{code}/_site.json, 'tagline'", site.get("tagline", ""), app_languages, problems)
         rendered: dict[str, Page] = {}
         bodies: dict[str, str] = {}
         for slug in PAGES:
@@ -942,6 +960,11 @@ def build(out: str) -> Problems:
             if not text.startswith("# "):
                 problems.add(page.where, "must start with '# ' and the page title")
             text_problems(page.where, text, problems)
+            if slug == "index":
+                # The first paragraph says it, not a mention further down.
+                reach_problems(page.where, text.split("\n\n")[1], app_languages, problems)
+            elif slug == "first-steps":
+                reach_problems(page.where, text, app_languages, problems, systems=False)
             bodies[slug] = page.render(text)
             if slug == "iphone":
                 # The line that is nothing but the invitation becomes a button.

@@ -524,7 +524,7 @@ en sluit af (`tools/screenshots.sh` maakt de hele set).
 ## Projectstructuur
 
 ```
-crates/caruspex-i18n/       Talen: Duits en Engels in de code, de andere 16 uit translations/
+crates/caruspex-i18n/       Talen: Duits en Engels in de code, de andere 17 uit translations/
 crates/caruspex-vehicles/   VIN-decoder en de voertuigcatalogus (merken, modellen, generaties, aansluitingen, bussen)
 crates/caruspex-data/       Foutcodes, PID's, adressen van regeleenheden, koppeling van code aan component
 crates/caruspex-link/       Wegen naar de adapter (serieel, TCP, Bluetooth LE), ELM327-driver, adaptertest

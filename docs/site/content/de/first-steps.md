@@ -6,7 +6,7 @@ Zum Umschauen braucht man kein Auto. Auf der Seite **Verbinden** **Demo-Auto** w
 
 ## 2. Sprache und Modus wählen
 
-Caruspex folgt der Sprache des Systems. In den **Einstellungen** lässt sich eine der 18 Sprachen und das helle oder dunkle Aussehen wählen; beides wechselt beim nächsten Start.
+Caruspex folgt der Sprache des Systems. In den **Einstellungen** lässt sich eine der 19 Sprachen und das helle oder dunkle Aussehen wählen; beides wechselt beim nächsten Start.
 
 Der **Einsteigermodus** zeigt die Seiten für den Alltag. Der **Profimodus** zeigt dazu die Werkstattwerkzeuge: die KKL-Seiten, Anpassung, rohe Adapterbefehle und Steuergeräteadressen.
 

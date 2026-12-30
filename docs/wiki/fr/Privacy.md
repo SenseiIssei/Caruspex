@@ -1,4 +1,4 @@
-<!-- en: fdae688e -->
+<!-- en: 6e005ab5 -->
 # Confidentialité
 
 Caruspex travaille sur votre appareil. Pas de compte, pas de cloud et pas de pistage.
@@ -9,6 +9,7 @@ Caruspex travaille sur votre appareil. Pas de compte, pas de cloud et pas de pis
 |---|---|
 | Réglages | toujours |
 | Garage : VIN, contrôles, compteur kilométrique, recherches, trajets, vos notes | après avoir connecté une voiture |
+| Données de calibrage : lectures des capteurs que vous avez choisis, sans date, lieu ni VIN | seulement si vous l'activez pour une voiture |
 | Enregistrements, fichiers CSV, rapports | seulement quand vous les sauvegardez |
 | Fichier journal | seulement si vous l'activez |
 | Rapports de plantage et de problème | seulement après un plantage ou quand vous en créez un |

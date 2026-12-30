@@ -1,4 +1,4 @@
-<!-- en: eae5cf3d -->
+<!-- en: 4fb63e29 -->
 # Batería y coches eléctricos
 
 ## La prueba de la batería de 12 V
@@ -13,7 +13,8 @@ y con las luces y la calefacción encendidas. Elige primero el tipo de batería 
 | Carga | de 13,8 a 14,8 V aproximadamente |
 
 Son valores habituales de taller a temperatura ambiente. Una batería fría da valores más bajos, y los coches con start-stop cambian
-la tensión de carga a propósito. La medición se hace en la toma de diagnosis, así que es una buena pista, no un ensayo de laboratorio.
+la tensión de carga a propósito. Si el coche no indica su tensión, la página de inicio muestra la que mide el adaptador y lo
+dice. La medición se hace en la toma de diagnosis, así que es una buena pista, no un ensayo de laboratorio.
 
 ## La batería de tracción
 

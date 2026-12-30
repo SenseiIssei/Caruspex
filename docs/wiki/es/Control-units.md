@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Unidades de control
 
 Un coche tiene muchos pequeños ordenadores. Un lector sencillo solo pregunta al motor. La página **Todas las unidades de control** (modo
@@ -17,7 +17,8 @@ búsqueda completa se guarda en el [garaje](Garage-and-backup.md) y se compara c
 
 ## Conviene saber
 
-- **Una unidad que no responde** puede simplemente no estar montada, o estar dormida.
+- **Una unidad que no responde** puede simplemente no estar montada, o estar dormida. Algunas unidades se quedan calladas unos cinco segundos
+  después de una pregunta a todas las unidades. Si falta una que debería estar, Caruspex espera y le pregunta una vez más.
 - **Una unidad que se niega** aparece como "no legible", nunca como "sin averías". El resultado nombra las unidades que no se pudieron leer.
 - **Cuando la conexión se corta** durante una búsqueda, las unidades que venían después aparecen como "no preguntada", no como "no montada".
 - En los **coches sin CAN**, un ELM327 a menudo solo llega al motor. Las averías del motor, los valores en vivo y la preparación siguen funcionando ahí.

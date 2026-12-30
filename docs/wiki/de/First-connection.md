@@ -1,4 +1,4 @@
-<!-- en: a5026384 -->
+<!-- en: a5958fdc -->
 # Erste Verbindung
 
 Du brauchst das Auto, einen [Adapter](Choosing-an-adapter.md) und etwa fünf Minuten. Kein Auto zur Hand? Nimm das
@@ -25,7 +25,7 @@ Assistent kann aus den Einstellungen und von der Seite Verbinden wieder geöffne
 |---|---|
 | USB | In den Computer stecken; den Anschluss auf automatisch lassen. |
 | Bluetooth LE | Suchen und auswählen. Kein Koppeln, mit zwei Ausnahmen: Der OBDLink CX nimmt ein neues Gerät nur in den ersten fünf Minuten nach dem Einstecken an, und der [WiCAN](Adapters-and-systems.md#wican-and-wican-pro) fragt nach sechs Ziffern. |
-| Klassisches Bluetooth | Am Computer zuerst in den Systemeinstellungen koppeln, die PIN ist meist `1234` oder `0000`. |
+| Klassisches Bluetooth | Am Computer zuerst in den Systemeinstellungen koppeln, die PIN ist meist `1234` oder `0000`. Auf dem iPhone geht das nur mit dem OBDLink MX+, siehe [Handys und Tablets](Phones-and-tablets.md#iphone-and-ipad). |
 | WLAN | Zuerst mit dem Netzwerk des Adapters verbinden. Die meisten nutzen die Adresse `192.168.0.10` und den Port `35000`, beides ist voreingestellt. Lass es so stehen, dann probiert Caruspex auch andere bekannte Adressen in diesem Netzwerk. |
 | ENET oder DoIP | Kabel anschließen, bis zu einer Minute auf eine automatische Adresse warten, **Netzwerkkabel** wählen und das Feld leer lassen. |
 | ENET mit eigenem WLAN | Mit seinem Netzwerk verbinden. Am Handy **ENET über WLAN** wählen, am Computer **Netzwerkkabel**. Auf dem iPhone die Adresse des Autos eintippen. |

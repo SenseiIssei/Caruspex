@@ -3,7 +3,7 @@
 # CI builds on Ubuntu 22.04; the GNOME runtime brings WebKitGTK 4.1.
 app-id: dev.senseiissei.caruspex
 runtime: org.gnome.Platform
-runtime-version: "49"
+runtime-version: "51"
 sdk: org.gnome.Sdk
 command: caruspex
 finish-args:

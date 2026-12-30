@@ -1,4 +1,4 @@
-<!-- en: bedec38e -->
+<!-- en: 8d2e8137 -->
 # Unit kontrol
 
 Sebuah mobil punya banyak komputer kecil. Pembaca sederhana hanya bertanya ke mesin. Halaman **Semua unit kontrol** (mode profesional) bertanya ke setiap
@@ -17,7 +17,8 @@ pemindaian lengkap disimpan di [garasi](Garage-and-backup.md) dan dibandingkan d
 
 ## Perlu diketahui
 
-- **Unit yang tidak menjawab** mungkin memang tidak terpasang, atau sedang tidur.
+- **Unit yang tidak menjawab** mungkin memang tidak terpasang, atau sedang tidur. Beberapa unit diam sekitar lima detik setelah
+  ada pertanyaan ke semua unit. Kalau ada unit yang seharusnya ada tetapi tidak muncul, Caruspex menunggu lalu bertanya sekali lagi kepadanya.
 - **Unit yang menolak** ditampilkan sebagai "tidak bisa dibaca", tidak pernah sebagai "tidak ada kesalahan". Hasilnya menyebutkan unit mana saja yang tidak bisa dibaca.
 - **Kalau sambungan terputus** saat pemindaian, unit-unit setelahnya ditampilkan sebagai "tidak ditanya", bukan "tidak terpasang".
 - **Pada mobil tanpa CAN**, ELM327 sering kali hanya bisa mencapai mesin. Kesalahan mesin, nilai langsung, dan status kesiapan tetap berfungsi di sana.

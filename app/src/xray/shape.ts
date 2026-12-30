@@ -185,7 +185,7 @@ const BASE: Record<BodyType, BodySpec> = {
     lastPillar: 0.4, frameless: false, quarterWindow: false, kink: false,
   },
   [BodyType.Sedan]: {
-    style: "notchback", doors: 4, frontShare: 0.47, cowl: 0.5, windscreen: 27, rearWindow: 27, roofCrown: 0.04, roofPeak: 0.55, roofDrop: 0,
+    style: "notchback", doors: 4, frontShare: 0.47, cowl: 0.5, windscreen: 27, rearWindow: 27, roofCrown: 0.04, roofPeak: 0.55, roofDrop: 0.07,
     deck: 0.5, belt: 0.66, beltRise: 0.04, rideHeight: 0.14, nose: 0.48, tail: 0.68, tumblehome: 0.18, noseRound: 4.5, tailRound: 7,
     lastPillar: 0.22, frameless: false, quarterWindow: false, kink: false,
   },
