@@ -72,6 +72,7 @@ mod uds;
 mod uds_vag;
 mod used_car;
 mod watch;
+mod whole_check;
 pub(crate) mod writes;
 pub(crate) use kept::{only_cars, path as kept_values_path};
 pub(crate) use own_values::OwnValues;
@@ -177,6 +178,15 @@ pub enum Job {
     SetForeground(bool),
     StartRecording(String),
     StopRecording,
+    /// "Check the whole car" (worker/whole_check.rs): everything that goes
+    /// over a connection also goes into this file, whatever the settings
+    /// say about the log.
+    StartRawLog(caruspex_record::RawLog),
+    StopRawLog,
+    /// Whether the car stands, for `check_standing`.
+    CheckStanding,
+    /// Every value the car says it has, once, for `check_values`.
+    CheckValues,
     ReadFaults,
     ClearFaults,
     ReadDetails,
@@ -521,6 +531,8 @@ pub struct Worker {
     left_out: Vec<EcuDefinition>,
     /// Writing to the car (worker/writes.rs).
     writes: writes::Writes,
+    /// The file of a running "check the whole car".
+    raw_log: Option<caruspex_record::RawLog>,
     /// Per-curve calibration data collection (calibration/collector.rs).
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
     /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
@@ -682,6 +694,7 @@ impl Job {
             Job::UsedCarCheck(_) => "used car check",
             Job::PickedModel { .. } => "model chosen by hand",
             Job::ProbeAdapter => "check the adapter",
+            Job::CheckValues => "read every value once",
             Job::BruteForceClear(_) => "clear faults again and again",
             Job::ReadCustom(_) | Job::ReadCarValues(_) => "read own values",
             Job::StartCustomPoll(_) => "start own values",
@@ -716,6 +729,7 @@ impl Job {
                 | Job::ScanUds(_)
                 | Job::BruteForceClear(_)
                 | Job::ReadCarValues(_)
+                | Job::CheckValues
                 | Job::ScanAllEcus { .. }
                 | Job::KklFirstTest(_)
                 | Job::DetectFuelSource { .. }
@@ -766,6 +780,7 @@ impl Worker {
             never_over_can: false,
             left_out: Vec::new(),
             writes: writes::Writes::default(),
+            raw_log: None,
             calibration: std::cell::RefCell::new(
                 crate::calibration::collector::Collector::default(),
             ),
@@ -1329,6 +1344,10 @@ impl Worker {
             }
             Job::StartRecording(path) => self.start_recording(&path),
             Job::StopRecording => self.stop_recording(),
+            Job::StartRawLog(raw) => self.start_raw_log(raw),
+            Job::StopRawLog => self.stop_raw_log(),
+            Job::CheckStanding => self.check_standing(),
+            Job::CheckValues => self.check_values(),
             Job::ReadFaults => self.refresh_status_and_faults(),
             Job::ClearFaults => self.clear_faults(),
             Job::ReadDetails => self.read_details(),

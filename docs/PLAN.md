@@ -497,6 +497,31 @@ Das Wichtigste, was bezahlte Programme voraushaben, ist keine Funktion: sie sind
 - [ ] 27.6 Tag nach gemergtem Release-PR von selbst setzen: nur ein Vorschlag. Spart einen Handgriff, nimmt aber den letzten Moment zum Nachsehen, und ein Token mit Schreibrecht käme in den Lauf. Nutzen klein, Aufwand Klein, **[Entscheidung]**, Empfehlung: nein
 - [x] 27.7 Die alten GTK-Anbindungen verlassen (10.12.2026): tauri 2.13 mit wry 0.58, gtk 0.19, webkit2gtk 3.1 und glib 0.22. Damit sind die Meldung zu `glib` (RUSTSEC-2024-0429) und die zu `proc-macro-error` erledigt, beide Ausnahmen in `tools/audit_exceptions.toml` sind weg. Braucht Rust 1.94 (tauri-plugin-dialog 2.9) und zum Bauen WebKitGTK 2.40, das Ubuntu 22.04 über seine Updates mitbringt (2.50). GTK 3 selbst bleibt, bis tauri auf GTK 4 geht
 
+## Phase 28: Anpassungen, eine nach der anderen
+
+Aufgeschrieben am 30.12.2026. Die Seite "Funktionen" zeigt seitdem je Steuergerät, was geht, was mit einem anderen Adapter ginge und was noch fehlt. Sie liest das aus derselben Tabelle, nach der auch die Treiber sperren (`crates/caruspex-protocols/src/functions.rs`). Eine neue Funktion heißt also: eine Zeile dort, und erst dann, wenn der Treiber sie kann.
+
+Für alles, was schreibt oder Teile bewegt, gilt der Rahmen von 0.33: feste Liste im Treiber, erkanntes Auto, Vorprüfungen, alten Wert sichern, eigene Rückfrage, zurücklesen, zurücknehmen können.
+
+Freie Quelle für den Ablauf ist [kw1281test](https://github.com/gmenounos/kw1281test) (MIT, gelesen am 30.12.2026, Stand b8e6c171): die Blöcke von KWP1281 und, seit September 2026, Grundeinstellung und Stellgliedtest über KWP2000 am Motorsteuergerät EDC16 (Dienst 31). Übernommen werden nur Tatsachen über das Protokoll. Die Namen der Stellglieder dort stammen nach eigener Angabe aus Firmware und Herstellerdateien und bleiben deshalb draußen. Welcher Messwertblock oder Kanal was bedeutet, steht dort nicht.
+
+- [ ] 28.1 Grundeinstellung der Drosselklappe am echten Auto bestätigen. Gebaut ist sie (KWP1281, Block 060 oder 098, KKL-Kabel), bestätigt an keinem Auto. Risiko klein: Motor aus, Zündung an, Batterie geladen; bricht es ab, läuft der Motor schlimmstenfalls unruhig, bis es wiederholt ist. **[Auto]**
+  Zuerst am A2 1.4 (2001): Block 060 nur lesen, dann anlernen, dann wieder lesen. Der A4 B7 2.0 TDI scheidet aus, er ist ein Diesel
+- [ ] 28.2 Stellgliedtest am echten Auto bestätigen, ebenfalls gebaut (Motor 01, Klima 08, Zentralelektrik 09, nur KWP1281 mit KKL-Kabel). Risiko klein bis mittel: Lüfter, Pumpen und Klappen laufen an, darum Hände aus dem Motorraum. **[Auto]**
+  Zuerst am A2: Klimaanlage, danach Motor. Am A4 B7 nur, wenn die Klimaanlage KWP1281 spricht, was die Seite nach einer Suche zeigt
+- [ ] 28.3 Messwertblöcke aller Steuergeräte zeigen, nicht nur vom Motor. Die Treiber lesen sie schon, es fehlt nur die Anzeige. Risiko keines, es wird nur gelesen. Nutzen hoch, denn ohne Werte sieht man bei keiner Anpassung, ob sie gewirkt hat. Bezeichnungen fehlen in freien Quellen, also stehen dort Block, Wert und Einheit
+  Zuerst an beiden Autos: Klima (08) und Kombiinstrument (17)
+- [ ] 28.4 Stellgliedtest und Grundeinstellung über KWP2000 am EDC16. Der Ablauf ist beschrieben, aber nur aus Mitschnitten eines Projekts; erst am nachgestellten Steuergerät bauen. Risiko mittel: die Teile bewegen sich, und eine falsche Gruppe startet etwas anderes. Deshalb nur einzelne, belegte Gruppen. **[Quelle]** für die Gruppen, **[Auto]**
+  Zuerst am A4 B7: sein Motorsteuergerät nennt sich EDC, ob es ein EDC16 ist, sagt die Teilenummer. Erst Kennung und Block 003 lesen, dann den Stellgliedtest, die Grundeinstellung zuletzt. Über den OBDLink liest Caruspex heute nur, der Weg dafür gehört also dazu
+- [ ] 28.5 Stellmotoren der Klimaanlage neu anlernen, nach einem Tausch oder leerer Batterie. Risiko klein: es bewegen sich nur Luftklappen. Der Befehl ist derselbe wie bei der Drosselklappe. **[Quelle]** fehlt: welcher Block es bei welchem Klimagerät ist
+  Zuerst am A2, wenn die Quelle da ist
+- [ ] 28.6 Leerlauf (Benziner) und Startmenge (Diesel) in kleinen Schritten anpassen, nur KWP1281. Der Ablauf (Kanal lesen, probeweise setzen, speichern) ist beschrieben. Risiko hoch: ein falscher Wert lässt den Motor schlecht oder gar nicht anspringen. Darum mit engen Grenzen um den alten Wert. **[Quelle]** für Kanal und Grenzen je Motorsteuergerät, **[Entscheidung]**
+  Zuerst am A2, und dort erst einmal nur lesen, was in den Kanälen steht. Über KWP2000 verlangt das Steuergerät dafür einen Zugangscode, das kommt nicht
+- [ ] 28.7 Serviceanzeige im Kombiinstrument zurückstellen statt über die Tasten. Risiko mittel: dasselbe Gerät führt auch Kilometerstand und Wegfahrsperre, deshalb nur die Kanäle der Serviceanzeige und nichts daneben. Nutzen klein, solange die Tasten gehen (Seite "Service"). **[Quelle]** für die Kanäle, **[Entscheidung]**
+  Zuerst am A2: die Kanäle vor und nach dem Zurückstellen über die Tasten lesen und vergleichen, das ergibt eine eigene Quelle
+
+Reihenfolge: 28.1 und 28.2 brauchen keinen neuen Code und können sofort ans Auto. 28.3 kommt davor oder gleichzeitig, weil es nur liest. 28.4 ist der größte Schritt für den A4 B7. 28.5 bis 28.7 warten auf eine Quelle.
+
 ## Empfohlene Reihenfolge ab 0.24
 
 Nach Nutzen und Aufwand, zuerst was ohne Warten auf andere geht:

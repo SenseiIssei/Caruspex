@@ -156,6 +156,8 @@ pub(crate) struct UdsEcuRow {
     /// (Ford MS-CAN) or "sw" (GM single wire CAN), for the bus lines of the
     /// X-ray view.
     pub bus: String,
+    /// The key of `functions::Way`; empty when the unit was only heard.
+    pub way: &'static str,
 }
 
 /// A control unit a scan did not ask because that can set off the alarm.
@@ -343,6 +345,8 @@ impl Default for HealthRow {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EcuScanRow {
     pub address: i32,
+    /// The key of `functions::Way`; empty when the unit did not answer.
+    pub way: &'static str,
     pub name: String,
     pub present: bool,
     pub identification: String,

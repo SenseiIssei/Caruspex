@@ -46,6 +46,9 @@ import type {
   J1939UnitRow,
   J1939ValueRow,
   J2534DeviceRow,
+  ExpectedUnit,
+  FunctionRow,
+  FunctionUnit,
   KklEcuInfo,
   LeftOutRow,
   KklSavedReport,
@@ -61,6 +64,7 @@ import type {
   SerialPortInfo,
   ProblemInput,
   ProblemReports,
+  CheckFile,
   AiState,
   SharedRecording,
   StatusRow,
@@ -135,6 +139,23 @@ export interface Commands {
   problem_reports: Cmd<None, ProblemReports>;
   // One waiting report, or with an empty id the list of sent ones.
   problem_forget: Cmd<{ id: string }, void>;
+
+  // "Auto komplett prüfen": from check_begin on everything said to the
+  // adapter goes into a file, whatever the settings say about the log.
+  // network: the way to the car is its network (ENET, DoIP).
+  check_begin: Cmd<{ network: boolean }, void>;
+  // Answered by the events of the same names.
+  check_standing: Cmd<None, void>;
+  check_values: Cmd<None, void>;
+  // Ends the log, cleans it and makes the file. details: lines for its report.
+  check_finish: Cmd<{ input: ProblemInput }, CheckFile>;
+  // Up to 200 lines of the cleaned log, as people read them.
+  check_lines: Cmd<{ from: number }, string[]>;
+  // Asks where to, saves the file and shows it in its folder. null if cancelled.
+  check_save: Cmd<{ title: string }, string | null>;
+  check_send: Cmd<None, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
+  // Ends a check that runs, and deletes its files.
+  check_forget: Cmd<None, void>;
 
   // An AI may read along over the connection of this window, until the
   // program closes. null on a phone. Rejects with the reason it stays off.
@@ -375,6 +396,11 @@ export interface Commands {
   run_actuator_test: Cmd<None, void>;
   // Control units the K-line pages offer (knownEcus() with ecuName()).
   kkl_ecus: Cmd<None, KklEcuInfo[]>;
+  // What the units can do through an adapter ("port" of the connected event,
+  // "kkl", "kkl-phone" or "kdcan"), one list per unit. The second one is for a
+  // make and model year (0 = unknown), before a search.
+  unit_functions: Cmd<{ port: string; units: FunctionUnit[] }, FunctionRow[][]>;
+  expected_functions: Cmd<{ brand: string; year: number; port: string }, ExpectedUnit[]>;
   // The first test of a KKL cable (worker/kkl_test.rs), both read only and
   // only on the port given: the cable test on USB only, and the guided test
   // on the car. "sim:a2" and "sim:a2:<fault>" are the simulated A2. Steps
@@ -459,6 +485,9 @@ export interface Events {
     transport: string;
     protocol: string;
     rawCan?: boolean;
+    // What it goes through, for unit_functions: "elm327", "obdlink",
+    // "obdlink-no-can", "can", "network" or "network-no-obd".
+    port?: string;
     stnBuses?: string[];
     route?: ConnectRoute;
     j1939?: boolean;
@@ -563,6 +592,10 @@ export interface Events {
   // set off the alarm.
   car_values_unit: { answer: "yes" | "silent" | "adapter" | "session" | "alarm"; read: number[]; missing: number[] };
   car_values_finished: { cancelled: boolean };
+  // known: false when the car did not tell its speed.
+  check_standing: { moving: boolean; known: boolean };
+  // asked: how many PIDs, missing: those without an answer.
+  check_values: { asked: number; missing: number[]; cancelled: boolean };
   custom_imported: { rows: CustomRow[]; errors: string[]; unclear?: boolean };
   freeze_frames: { frames: FreezeFrameRow[] };
   uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };

@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: e40ae2ac -->
 # Zgłaszanie problemu
 
 ## Najprostszy sposób
@@ -21,6 +21,12 @@ Możesz go też skopiować albo zapisać. Caruspex nie potrafi jeszcze wysłać 
 | marka, model i rocznik auta | twoje notatki w garażu |
 | ostatnie zapytania do auta z odpowiedziami | twój folder domowy |
 | ostatnie strony i przyciski oraz to, co robił program | to, co wpisano gdziekolwiek indziej |
+
+## Brakuje sterowników albo nie można się połączyć
+
+Naciśnij **Sprawdź całe auto**. Przycisk jest obok błędu, gdy połączenie się nie uda, na stronie startowej, gdy nie znaleziono sterowników, w oknie zgłaszania problemu i w ustawieniach. Włącz zapłon, stój i poczekaj kilka minut. Caruspex tylko odczytuje: adapter, auto, każdą wartość jeden raz, usterki i każdy sterownik.
+
+Na końcu jest **jeden plik** ze wszystkim, co powiedziały adapter i auto, z czasami. Najpierw możesz wszystko obejrzeć; czego nigdy nie ma w zgłoszeniu, tego nie ma i tam. **Zapisz i otwórz pocztę** zapisuje plik, pokazuje go w folderze i otwiera wiadomość do mnie: przeciągnij do niej plik. Nie wstawiaj go na GitHub, tam każdy może go przeczytać.
 
 ## Którą drogą
 

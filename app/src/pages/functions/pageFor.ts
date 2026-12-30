@@ -1,0 +1,26 @@
+// The page a function of a control unit is on.
+import type { FunctionRow, FunctionUnit } from "../../api";
+import type { PageId } from "../../shell/pages";
+
+export function pageFor({ way, engine }: FunctionUnit, { function: name, state }: FunctionRow, port: string): PageId | null {
+  switch (way) {
+    case "obd":
+    case "j1939":
+      if (name === "measure") return "live";
+      // The VIN is with the car on the start page.
+      return name === "identify" ? "start" : "faults";
+    case "uds":
+      return name === "measure" ? (engine ? "live" : null) : "ecus";
+    case "bmw":
+      return "bmw";
+    case "tp20":
+      if (name === "measure") return "live";
+      // Clearing is on the page of the K-line, over the CAN interface.
+      return name === "clear" || port === "can" ? "scan" : "ecus";
+    case "kwp1281":
+    case "kwp2000":
+      if (name === "basic" || name === "measure") return "throttle";
+      if (name === "output") return "kkl";
+      return state === "now" && port === "obdlink" ? "ecus" : "scan";
+  }
+}

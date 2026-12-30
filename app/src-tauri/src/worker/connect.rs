@@ -18,6 +18,7 @@ use caruspex_net::bit_rate::NoRate;
 use caruspex_net::{
     CanElm, find_can_stick, gs_usb, open_can_interface, open_network_car, try_can_interface,
 };
+use caruspex_protocols::functions::Port;
 use caruspex_record::{
     ReplayPacing, ReplayTransport, active_recording, recording_summary, start_recording,
     stop_recording,
@@ -174,6 +175,11 @@ impl Worker {
         transport: Box<dyn Transport>,
         protocol_order: &str,
     ) -> Result<(), String> {
+        // A check of the whole car wants every attempt in its log.
+        let transport = match &self.raw_log {
+            Some(raw) => raw.around(transport),
+            None => transport,
+        };
         // An order without CAN is a car that must never be asked over it.
         let without_can = order_leaves_out_can(protocol_order);
         self.elm.set_can_allowed(!without_can);
@@ -256,6 +262,7 @@ impl Worker {
                 "transport": self.elm.transport_name(),
                 "protocol": self.elm.protocol_text(),
                 "rawCan": self.can_link.is_some(),
+                "port": self.port().key(),
                 "stnBuses": stn_buses,
                 "route": route,
                 // A lost connection that came back by itself: no reason to
@@ -266,6 +273,25 @@ impl Worker {
         self.coming_back = false;
         self.sync_calibration_poll();
         Ok(())
+    }
+
+    /// What the car is connected through, for the table of functions.
+    pub(super) fn port(&self) -> Port {
+        if self.elm.network_car() {
+            if self.elm.without_obd() {
+                Port::NetworkNoObd
+            } else {
+                Port::Network
+            }
+        } else if self.can_link.is_some() {
+            Port::CanInterface
+        } else if !self.elm.is_stn() {
+            Port::Elm327
+        } else if self.elm.is_can() {
+            Port::ObdLink
+        } else {
+            Port::ObdLinkNoCan
+        }
     }
 
     /// The way that worked last time for this car, then the search the user

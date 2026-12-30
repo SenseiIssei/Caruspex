@@ -6,6 +6,7 @@
 // Nothing here runs while values are read, apart from noting log lines: a
 // report is made when the window asks for one and sent on a thread of its
 // own that ends with it.
+pub(crate) mod check;
 mod device;
 pub(crate) mod queue;
 mod send;
@@ -55,6 +56,8 @@ pub struct Problems {
     log: Mutex<LogView>,
     /// One report at a time on its way.
     sending: Mutex<()>,
+    /// The raw log of "check the whole car".
+    check: check::Check,
     /// How often everything was deleted. Held while a file is written, so
     /// a report that was on its way meanwhile leaves nothing behind.
     wiped: Mutex<u32>,
@@ -81,6 +84,7 @@ impl Problems {
             running: Mutex::new(None),
             failure: Mutex::new(Failure::default()),
             draft: Mutex::new(String::new()),
+            check: check::Check::new(dir.clone()),
             queue: Queue::new(dir),
             tried: Mutex::new(Vec::new()),
             services: Mutex::new(String::new()),
@@ -128,6 +132,7 @@ impl Problems {
         if let Ok(mut trace) = self.trace.lock() {
             trace.step(now_ms(), text);
         }
+        self.check.note(text);
     }
 
     fn running(&self) -> String {
@@ -164,9 +169,11 @@ impl Problems {
     pub fn on_event(&self, event: &str, payload: &Value) {
         match event {
             "log_line" => {
-                if let (Some(line), Ok(mut trace)) = (payload["line"].as_str(), self.trace.lock()) {
+                let line = payload["line"].as_str().unwrap_or_default();
+                if let Ok(mut trace) = self.trace.lock() {
                     trace.log(now_ms(), line);
                 }
+                self.check.log(line);
             }
             "ble_services" => {
                 if let (Some(text), Ok(mut services)) =
@@ -181,9 +188,12 @@ impl Problems {
                 self.note_names(names.collect());
             }
             "failed" => {
-                if let (Some(error), Ok(mut trace)) = (payload["error"].as_str(), self.trace.lock())
-                {
-                    trace.log(now_ms(), &format!("failed: {error}"));
+                if let Some(error) = payload["error"].as_str() {
+                    let text = format!("failed: {error}");
+                    if let Ok(mut trace) = self.trace.lock() {
+                        trace.log(now_ms(), &text);
+                    }
+                    self.check.note(&text);
                 }
                 self.set_aside();
             }
@@ -256,6 +266,7 @@ impl Problems {
         if let Ok(mut failure) = self.failure.lock() {
             *failure = Failure::default();
         }
+        self.check.forget();
         delete()
     }
 
@@ -429,10 +440,14 @@ fn own_name(car: &crate::garage::GarageCar) -> Option<&str> {
             .collect()
     };
     let catalogue = words(&format!("{} {}", car.description, car.model));
-    words(&car.name)
-        .iter()
-        .any(|w| !catalogue.contains(w))
-        .then_some(car.name.as_str())
+    let name = car.name.as_str();
+    // "Audi A4 B7 (2004 to 2008)", as a car that was recognised is called.
+    let ours = || {
+        caruspex_vehicles::catalog::all().iter().any(|g| {
+            name.starts_with(g.brand) && caruspex_vehicles::catalog::display_name(g) == name
+        })
+    };
+    (words(name).iter().any(|w| !catalogue.contains(w)) && !ours()).then_some(name)
 }
 
 /// The names this computer knows that must not get into a report.
@@ -513,6 +528,54 @@ pub(crate) async fn log_to_copy(app: AppHandle, text: String, vin: String) -> Re
     .map_err(|e| e.to_string())
 }
 
+/// The report about `input`, cleaned.
+fn report_of(state: &AppState, input: ProblemInput, secrets: &Secrets) -> String {
+    let problems = &state.problems;
+    // What a repair was is about the car alone.
+    let repair = input.kind == "repair";
+    let unless_repair = |of: fn() -> String| if repair { String::new() } else { of() };
+    let unless_repair_now = |text: String| if repair { String::new() } else { text };
+    let report = ProblemReport {
+        trace: if repair {
+            Vec::new()
+        } else {
+            secrets.with(|known| problems.history(input.failed, known))
+        },
+        kind: input.kind,
+        app: env!("CARGO_PKG_VERSION").to_string(),
+        system: unless_repair(device::system),
+        bluetooth: unless_repair(device::bluetooth),
+        services: if repair {
+            String::new()
+        } else {
+            let services = problems.services.lock();
+            services.map(|s| s.clone()).unwrap_or_default()
+        },
+        language: input.language,
+        page: input.page,
+        error: input.error,
+        words: input.words,
+        link: input.link,
+        connected: input.connected,
+        found: input.found,
+        adapter: input.adapter,
+        protocol: input.protocol,
+        brand: input.brand,
+        model: input.model,
+        year: input.year,
+        vin: unless_repair_now(input.vin.clone()),
+        recognised: input.recognised,
+        running: unless_repair_now(problems.running()),
+        waits: input.waits,
+        values: input.values,
+        units: input.units,
+        no_raw_log: !repair && state.settings.lock().is_ok_and(|s| !s.log_raw),
+        details: input.details,
+        contact: input.contact,
+    };
+    secrets.with(|known| report.body(known))
+}
+
 /// Makes the report and returns it exactly as it would be sent.
 #[tauri::command]
 pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result<String> {
@@ -520,51 +583,8 @@ pub(crate) async fn problem_draft(app: AppHandle, input: ProblemInput) -> Result
         let state = app.state::<AppState>();
         let wipes = *state.problems.wipes();
         let secrets = Secrets::of(&state, &input.vin);
-        let problems = &state.problems;
-        // What a repair was is about the car alone.
-        let repair = input.kind == "repair";
-        let unless_repair = |of: fn() -> String| if repair { String::new() } else { of() };
-        let unless_repair_now = |text: String| if repair { String::new() } else { text };
-        let report = ProblemReport {
-            trace: if repair {
-                Vec::new()
-            } else {
-                secrets.with(|known| problems.history(input.failed, known))
-            },
-            kind: input.kind,
-            app: env!("CARGO_PKG_VERSION").to_string(),
-            system: unless_repair(device::system),
-            bluetooth: unless_repair(device::bluetooth),
-            services: if repair {
-                String::new()
-            } else {
-                let services = problems.services.lock();
-                services.map(|s| s.clone()).unwrap_or_default()
-            },
-            language: input.language,
-            page: input.page,
-            error: input.error,
-            words: input.words,
-            link: input.link,
-            connected: input.connected,
-            found: input.found,
-            adapter: input.adapter,
-            protocol: input.protocol,
-            brand: input.brand,
-            model: input.model,
-            year: input.year,
-            vin: unless_repair_now(input.vin.clone()),
-            recognised: input.recognised,
-            running: unless_repair_now(problems.running()),
-            waits: input.waits,
-            values: input.values,
-            units: input.units,
-            no_raw_log: !repair && state.settings.lock().is_ok_and(|s| !s.log_raw),
-            details: input.details,
-            contact: input.contact,
-        };
-        let body = secrets.with(|known| report.body(known));
-        problems.show(wipes, &body);
+        let body = report_of(&state, input, &secrets);
+        state.problems.show(wipes, &body);
         Ok(body)
     })
     .await
@@ -691,6 +711,14 @@ mod tests {
             serde_json::from_value(json!({ "name": name, "description": description })).unwrap()
         };
         assert_eq!(names_in(&[car("VW Golf VI")], "COM5", &[]), [""; 0]);
+        // What the garage calls a car by itself; its description has only
+        // the years, the engine and the body.
+        let found = caruspex_vehicles::catalog::find_generation("Audi", "A4", 2007).unwrap();
+        let mut named = car(&caruspex_vehicles::catalog::display_name(found));
+        named.description = "Baujahr 2007, Limousine".into();
+        assert_eq!(names_in(&[named.clone()], "COM5", &[]), [""; 0]);
+        named.name.push_str(" Oma");
+        assert_eq!(names_in(&[named], "COM5", &[]).len(), 1);
         let port = "/dev/cu.usbserial-A50285BI";
         assert_eq!(
             names_in(&[car("Omas Golf")], port, &[]),

@@ -53,7 +53,31 @@ fn a_binary_identification_block_becomes_hex() {
         "\0\0P\u{4}T",
     ]));
     assert_eq!(protocol.identification()[0], "8N0820043A  ");
-    assert_eq!(protocol.identification()[1], "[00 00 50 04 54]");
+    assert_eq!(
+        protocol.identification()[1],
+        "Codierung 00040 [00 00 50 04 54]"
+    );
+    // The lowest bit belongs to the workshop number, not to the coding.
+    let odd = connected(FakeEcu::with_identification(&["\0\0Q\u{4}T"]));
+    assert_eq!(odd.identification()[0], "Codierung 00040 [00 00 51 04 54]");
+    // Read from a VW Golf IV: Climatronic, and the engine unit (Marelli 4MV)
+    // without the zero in front. The workshop number is a made-up one.
+    let line = |payload: &str| {
+        let unit = connected(FakeEcu::with_identification(&[payload]));
+        unit.identification()[0].clone()
+    };
+    let fields = |bytes: &[u8]| bytes.iter().map(|&b| char::from(b)).collect::<String>();
+    assert_eq!(
+        line(&fields(&[0x00, 0x55, 0xF0, 0x04, 0xD4])),
+        "Codierung 11000 [00 55 F0 04 D4]"
+    );
+    assert_eq!(
+        line(&fields(&[0x00, 0x3E, 0x04, 0xD4])),
+        "Codierung 00031 [00 3E 04 D4]"
+    );
+    // Any other binary block stays as it is.
+    let other = connected(FakeEcu::with_identification(&["\u{1}\0P\u{4}T"]));
+    assert_eq!(other.identification()[0], "[01 00 50 04 54]");
 }
 
 #[test]

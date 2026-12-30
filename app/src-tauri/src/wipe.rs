@@ -189,6 +189,9 @@ mod tests {
             "1798034400-2-auto.json",
             "sent.json",
             "part",
+            "check-raw.jsonl",
+            "check-log.jsonl",
+            "check.zip",
         ] {
             write(&problems.join(name));
         }

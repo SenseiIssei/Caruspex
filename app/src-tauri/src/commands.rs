@@ -24,7 +24,7 @@ use crate::settings::{self, AppSettings};
 use crate::texts::{args, mw};
 use crate::tune::TuneInputArg;
 use crate::worker::Job;
-use crate::{knowledge, measure, open_with, pdf, tune, update};
+use crate::{functions, knowledge, measure, open_with, pdf, tune, update};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -661,6 +661,29 @@ pub(crate) async fn save_text_file(
     };
     write_text(&path, &content, create_new.unwrap_or(false))?;
     finish_save(&path).map(Some)
+}
+
+/// Copies a file the program made to where the user wants it, and shows it
+/// there on a computer. None if they cancelled.
+pub(crate) fn save_copy(
+    app: &AppHandle,
+    title: &str,
+    suggested: &str,
+    file: &Path,
+) -> Result<Option<String>> {
+    let filter = [FileFilter {
+        name: "ZIP".into(),
+        extensions: vec!["zip".into()],
+    }];
+    let Some(path) = ask_save_path(app, title, suggested, &filter) else {
+        return Ok(None);
+    };
+    std::fs::copy(file, &path).map_err(|e| e.to_string())?;
+    let shown = finish_save(&path)?;
+    // The file is saved, whether or not a window opens for it.
+    #[cfg(desktop)]
+    let _ = open_with::file_in_folder(app, &path);
+    Ok(Some(shown))
 }
 
 #[tauri::command]
@@ -1895,6 +1918,25 @@ pub(crate) fn run_actuator_test(state: State<'_, AppState>) {
 #[tauri::command]
 pub(crate) fn kkl_ecus() -> Value {
     knowledge::kkl_ecus()
+}
+
+/// What the control units that were found can do through this adapter.
+#[tauri::command]
+pub(crate) fn unit_functions(
+    port: String,
+    units: Vec<functions::UnitArg>,
+) -> Vec<Vec<functions::FunctionRow>> {
+    functions::unit_functions(&port, &units)
+}
+
+/// The same for a make and a model year (0 when unknown), before a search.
+#[tauri::command]
+pub(crate) fn expected_functions(
+    brand: String,
+    year: i32,
+    port: String,
+) -> Vec<functions::ExpectedUnit> {
+    functions::expected_functions(&knowledge::brand_family(&brand), year, &port)
 }
 
 // --- Knowledge --------------------------------------------------------------------------------

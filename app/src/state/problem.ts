@@ -134,6 +134,13 @@ export function problemKey(kind: string, error: string): string {
   return `${kind}|${error.replace(/\d+/g, "#")}`;
 }
 
+// Set by state/wholeCheckOpen.ts, which needs this file.
+let wholeCheckOpen = (): boolean => false;
+
+export function noteWholeCheck(open: () => boolean): void {
+  wholeCheckOpen = open;
+}
+
 const told = new Set<string>();
 
 // Something failed. Returns the question to show with it, once per problem
@@ -203,6 +210,8 @@ export function startProblems(): () => void {
     retry();
   })();
   const failure = (problem: Problem) => {
+    // The window of the whole check says it, and has it in its file.
+    if (wholeCheckOpen()) return;
     const question = noticeFailure(problem);
     const action = driving() ? undefined : { label: tr("Problem melden"), run: () => reportProblem(problem) };
     toast(question ? `${problem.error}\n${question}` : problem.error, "error", question ? 12000 : 6000, action);
@@ -211,6 +220,7 @@ export function startProblems(): () => void {
   const scanned = (end: { present: number; withFaults: number; cancelled: boolean; error?: string; note?: string }, over?: Problem["cable"]) => {
     noteScan(end);
     if (end.present > 0 || end.cancelled) return;
+    if (wholeCheckOpen()) return;
     // Why, if the search knows it: the cable did not open, nobody answered.
     const problem: Problem = { kind: "scan", error: end.error || end.note || "", failed: true, cable: over };
     lastError = problem.error || lastError;
