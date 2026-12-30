@@ -21,13 +21,14 @@ use std::cmp::Reverse;
 use caruspex_analysis::battery_test::battery;
 use caruspex_analysis::common::Level;
 use caruspex_analysis::health_check::limits;
+use caruspex_analysis::message::text;
 use caruspex_data::dtc::{
     CostClass, DtcInfo, DtcSystem, brake_stop_signs, cost_class_hint, is_brakes_or_steering,
     is_misfire, lookup_dtc, safety_advice,
 };
 use caruspex_data::dtc_location::{CarZone, locate_dtc};
 use caruspex_data::severity::Severity;
-use caruspex_i18n::l;
+use caruspex_i18n::{in_units, l};
 
 use crate::text::{args, number};
 
@@ -438,11 +439,10 @@ fn live_items(input: &AdviceInput) -> Vec<AdviceItem> {
                 Urgency::Soon
             },
             Source::LiveValue,
-            args(
-                l("Kühlmittel sehr heiß: %1 °C", "Coolant very hot: %1 °C"),
-                &[&number(coolant, 0)],
-            ),
-            why.to_string(),
+            text("Kühlmittel sehr heiß: %1 °C", "Coolant very hot: %1 °C")
+                .num(coolant, 0)
+                .text(),
+            in_units(why).into_owned(),
             Cost::Unknown,
         );
         out.push(measured(it, DtcSystem::Cooling, "health"));

@@ -134,7 +134,7 @@
  "c-truck24-133": "Rölantide yağ basıncı çok düşük: %1 kPa",
  "c-truck24-134": "Yağ sıcaklığı %1 °C",
  "c-truck24-135": "Yağ çok sıcak: %1 °C",
- "c-truck24-136": "Duraklar ve rölanti dahil ortalama motor saati başına %1 km. Uzun yol genellikle 45 ile 60, dağıtım 25 ile 40, şehir otobüsleri 15 ile 20 arasıdır.",
+ "c-truck24-136": "Duraklar ve rölanti dahil ortalama motor saati başına %1 km. Uzun yol genellikle 45 ile 60 km, dağıtım 25 ile 40 km, şehir otobüsleri 15 ile 20 km arasıdır.",
  "c-truck24-137": "Ortalama motor saati başına %1 km. Duraklar ve rölanti sayıldığında hiçbir kamyon bunu başaramaz; olağan olan 20 ile 60 km/h arasıdır. Muhtemelen motor kontrol ünitesi veya motor değiştirildi.",
  "c-truck24-138": "Ortalama motor saati başına yalnızca %1 km. Bu, vinç, pompa veya çöp kasası gibi dururken yapılan işlere uyar, ama geri alınmış bir kilometre sayacına da.",
  "c-truck24-139": "Yalnızca %1 VIN saklıyor; kontrol üniteleri arasında karşılaştırma yapılamıyor.",
