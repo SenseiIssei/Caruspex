@@ -6,6 +6,10 @@
 #           github.com/OBDb (main branch), CC BY-SA 4.0: the units that answered in the
 #           recorded test cases of real cars. Only the address is taken, as a
 #           fact.
+#   Jimny   github.com/mcdzim/esp32-jimny, docs/jimny-kwp-scan.md at commit
+#           ec006b4 (MIT): on a Jimny with automatic gearbox 7E1 sends the gear
+#           and the temperature of the gearbox oil. The other cars do not say
+#           what their second unit is, so its name stays.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
 # Left out: the addresses 700 to 7D2 of the make-wide Suzuki set. They are a copy
 # of another make's and no recorded Suzuki answers there.
@@ -15,4 +19,4 @@
 # Caruspex has not tried any of these on a car.
 family,kind,request,response,bits,name_de,name_en,note
 SUZUKI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2007 to 2025
-SUZUKI,other,7E1,7E9,11,Zweites OBD-Steuergerät,Second OBD unit,the source does not name it; ISO; OBDb 2010 to 2025
+SUZUKI,other,7E1,7E9,11,Zweites OBD-Steuergerät,Second OBD unit,OBDb does not name it and on a Jimny with automatic it is the gearbox (esp32-jimny); ISO; OBDb 2010 to 2025

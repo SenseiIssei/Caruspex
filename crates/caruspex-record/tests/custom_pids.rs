@@ -1365,6 +1365,36 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
         ["maxus-edeliver-3-lfp"]
     );
     assert!(car_packs_for("Toyota", "RAV4", 2019).is_empty());
+    for (model, year) in [("Jimny", 2024), ("Jimny 5-door", 2025)] {
+        let packs = car_packs_for("Suzuki", model, year);
+        assert_eq!(packs, ["suzuki-jimny-automatic"], "{model}");
+    }
+    assert!(car_packs_for("Suzuki", "Jimny", 2019).is_empty());
+    // The bytes esp32-jimny names, with the numbers of its warm engine.
+    let jimny = pack_pids("suzuki-jimny-automatic");
+    let mut summary = [0u8; 16];
+    summary[..8].copy_from_slice(&[0x35, 0xD3, 0x0C, 0x46, 60, 0, 0, 122]);
+    let mut gearbox = [0u8; 96];
+    gearbox[82] = 3;
+    for (name, want) in [
+        ("Control unit voltage", 13.779),
+        ("Engine speed", 785.5),
+        ("Vehicle speed", 60.0),
+        ("Coolant temperature", 82.0),
+        ("Current gear", 3.0),
+    ] {
+        let pid = jimny.iter().find(|p| p.name == name).unwrap();
+        let answer: &[u8] = if pid.request == "2105" {
+            &gearbox
+        } else {
+            &summary
+        };
+        let value = TorqueEquation::new(&pid.equation).evaluate(answer);
+        assert!(approx(value.unwrap(), want), "{name}");
+        // The lever at R, P or N is no gear.
+        let lever = pid.no_value.covers(8.0) && pid.no_value.covers(9.0);
+        assert_eq!(lever, name == "Current gear");
+    }
     assert!(pack_names_cars("mg-mg5") && !pack_names_cars("renault-zoe-ph1"));
     // MG: nothing may ask the body control unit, see data/pids/mg-mg5.csv.
     for id in ["mg-mg4", "mg-mg5"] {

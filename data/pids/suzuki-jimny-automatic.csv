@@ -1,0 +1,38 @@
+# Suzuki Jimny (JB74 and the five-door JC74W) with the four-speed automatic and
+# the Bosch MEDC17 engine control unit 33920-80T7: engine speed, road speed,
+# coolant temperature, voltage and gear from the gearbox control unit. The car
+# behind this source answers the standard requests for the trouble codes, the
+# distance since they were cleared and the voltage, but none for engine speed,
+# road speed or coolant.
+#
+# Source:
+#   esp32-jimny   github.com/mcdzim/esp32-jimny, README.md,
+#          docs/jimny-kwp-scan.md and src/main.cpp at commit ec006b4 (MIT, see
+#          LICENSE-esp32-jimny). Its author recorded one car made in India with
+#          a gearbox software of September 2022: the voltage matches the standard
+#          value, engine speed drops to 0 with the engine off, road speed
+#          matches a second field of the engine unit, the coolant was checked
+#          against a cold start, the gears 1 to 4 followed two drives.
+# Left out, because the source calls them preliminary: fuel level (the empty
+# point is not known), gearbox oil temperature and odometer.
+# From 2022 on, because no older gearbox software was read. With a manual
+# gearbox or another engine unit the car may not answer. Not tested on a car
+# by us.
+#
+#@ id: suzuki-jimny-automatic
+#@ title_de: Suzuki Jimny (ab 2022), Automatikgetriebe
+#@ title_en: Suzuki Jimny (from 2022), automatic gearbox
+#@ category: custom
+#@ match: Suzuki|Jimny|2022-2030
+#@ match: Suzuki|Jimny 5-door|2023-2030
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: esp32-jimny docs/jimny-kwp-scan.md, 7E1 217F bytes 0 to 1, 2 to 3, 4 and 7
+Control unit voltage,Voltage,217F,INT16(A:B)/1000,0,20,V,7E1,7E9,Spannung Steuergerät,Spannung
+Engine speed,RPM,217F,INT16(C:D)/4,0,8000,1/min,7E1,7E9,Drehzahl,Drehzahl
+Vehicle speed,Speed,217F,E,0,255,km/h,7E1,7E9,Geschwindigkeit,Geschwindigkeit
+Coolant temperature,Coolant,217F,H-40,-40,215,°C,7E1,7E9,Kühlmitteltemperatur,Kühlmittel
+# Source: esp32-jimny docs/jimny-kwp-scan.md, 7E1 2105 byte 82
+# 0 while it shifts. 8 and 9 come with the lever at R, P or N, but which is
+# which is not confirmed.
+# No value: - 8
+Current gear,Gear,2105,CE,0,4,,7E1,7E9,Eingelegter Gang,Fahrstufe
