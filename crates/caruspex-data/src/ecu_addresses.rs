@@ -683,6 +683,26 @@ pub fn psa_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// Fiat, Alfa Romeo, Lancia and Abarth: every unit known by name, then every
+/// other 29-bit address 18DAxxF1 and the 11-bit ones of the generic sweep. A
+/// Grande Punto swept like this answered at 10, 28, 30 and 40 (car-whisperer,
+/// see data/ecus/fiat.csv), a Giulia of 2019 at 2A as well (OBDb). It ends at
+/// [`LAST_WIDE_UNIT`].
+pub fn fiat_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_names("FIAT");
+    let known = out.len();
+    let wide = (0..=LAST_WIDE_UNIT).filter_map(|unit| wide_unit(0x18DA_F100 | unit));
+    for mut unit in wide.chain(generic_ecu_sweep()) {
+        // Nor on an address where a known unit answers.
+        let taken = |d: &EcuDefinition| d.request == unit.request || d.response == unit.request;
+        if !out[..known].iter().any(taken) {
+            unit.family = "FIAT".to_string();
+            out.push(unit);
+        }
+    }
+    out
+}
+
 /// The ids on which an Opel with PSA electrics sends itself: the fault log of
 /// the body computer and its receipt (opendbc, psa_aee2010_r3.dbc).
 const OPEL_OWN_IDS: [u32; 2] = [0x768, 0x772];
@@ -737,6 +757,16 @@ pub fn more_opel_units(answered: &EcuDefinition) -> Vec<EcuDefinition> {
     out
 }
 
+/// Takes the unknown addresses of the other width out of the sweep of a Fiat:
+/// such a car has its units on the width it answers OBD with. The known ones
+/// stay on both. That halves the time. The sweeps of other makes stay.
+pub fn keep_width_of_fiat(list: &mut Vec<EcuDefinition>, family: &str, wide: bool) {
+    if family == "FIAT" {
+        let known = ecu_names(family);
+        list.retain(|d| d.extended29 == wide || known.iter().any(|k| k.request == d.request));
+    }
+}
+
 /// The sweep over all usual addresses for a car of this family: the generic
 /// one, or the family's own where its units answer elsewhere.
 pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
@@ -746,6 +776,7 @@ pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
         "NISSAN" => nissan_address_sweep(),
         "PSA" => psa_address_sweep(),
         "GM" => gm_address_sweep(),
+        "FIAT" => fiat_address_sweep(),
         _ => generic_ecu_sweep(),
     }
 }
@@ -1143,6 +1174,48 @@ mod tests {
         assert!(sweep.iter().all(|d| d.family == "NISSAN"));
         let narrow = sweep.iter().filter(|d| !d.extended29).count();
         assert!(narrow < generic_ecu_sweep().len(), "{narrow}");
+    }
+
+    /// The list of Fiat and the wide sweep know a few 29-bit addresses only.
+    #[test]
+    fn the_fiat_sweep_asks_every_29_bit_address() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("FIAT");
+        assert_eq!(sweep, fiat_address_sweep());
+        let named = ecu_names("FIAT");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        assert!(sweep.iter().all(|d| d.family == "FIAT"));
+        let mut seen = HashSet::new();
+        assert!(sweep.iter().all(|d| seen.insert(d.request)));
+
+        let with_width = |wide: bool| {
+            let mut list = sweep.clone();
+            keep_width_of_fiat(&mut list, "FIAT", wide);
+            assert_eq!(&list[..named.len()], &named[..]);
+            list
+        };
+        // Every unit address, no tester and never a request to all units.
+        let wide = with_width(true);
+        for unit in 0x00..=0xFFu32 {
+            let request = 0x18DA_00F1 | (unit << 8);
+            let hit = wide.iter().find(|d| d.request == request);
+            assert_eq!(hit.is_some(), unit <= LAST_WIDE_UNIT, "{unit:X}");
+            assert!(hit.is_none_or(|d| d.extended29 && d.response == 0x18DA_F100 | unit));
+        }
+        assert!(!wide.iter().any(|d| d.request == 0x18DB_33F1));
+        assert!(!wide.iter().any(|d| d.request == 0x760));
+        // The models on PSA electrics answer with 11 bit.
+        let narrow = with_width(false);
+        assert!(narrow.iter().any(|d| d.request == 0x760));
+        assert!(!narrow.iter().any(|d| d.request == 0x18DA_2AF1));
+        // Not on an address where a known unit answers.
+        for unit in named.iter().filter(|d| !d.extended29) {
+            assert!(!narrow.iter().any(|d| d.request == unit.response));
+        }
+        // Other makes keep what they had.
+        let mut other = generic_ecu_sweep();
+        keep_width_of_fiat(&mut other, "FORD", true);
+        assert_eq!(other, generic_ecu_sweep());
     }
 
     /// Issue 427: a car with 29-bit addresses and no known brand.

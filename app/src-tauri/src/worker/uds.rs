@@ -6,9 +6,7 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, more_opel_units,
-    name_swept_units, needs_a_newer_gm, units_of_model, units_with_sub_address, usual_ecu_sweep,
-    wide_ecu_sweep, wide_unit,
+    gm_single_wire_ecus, is_partial_list, keep_width_of_fiat, leave_out_alarm_units, more_opel_units, name_swept_units, needs_a_newer_gm, units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -78,6 +76,16 @@ pub(super) fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
         bus: bus.key().to_string(),
         baud: 0,
     }
+}
+
+/// Replaces what a search on 29 bit has not asked yet, from `turn` on, by the
+/// addresses of a Fiat.
+fn go_on_as_fiat(list: &mut Vec<EcuDefinition>, turn: usize) {
+    let mut rest = usual_ecu_sweep("FIAT");
+    keep_width_of_fiat(&mut rest, "FIAT", true);
+    rest.retain(|d| !list[..turn].iter().any(|asked| asked.request == d.request));
+    list.truncate(turn);
+    list.append(&mut rest);
 }
 
 /// Puts the units of the model into the list, in front of the sweep. That
@@ -166,6 +174,21 @@ impl Worker {
             "unit_vin",
             json!({ "vin": vin, "unit": unit, "conflict": conflict }),
         );
+    }
+
+    /// Whether the first VIN a control unit tells is the one of a Fiat, at a
+    /// car that says nothing about itself (issue 427).
+    fn tells_a_fiat(&self, told: &[(String, String)]) -> bool {
+        let [(vin, _)] = told else {
+            return false;
+        };
+        let unknown = self.car_family.as_deref().unwrap_or_default().is_empty();
+        if !unknown || !self.car_vin.is_empty() {
+            return false;
+        }
+        let info = decode_vin(vin, 0);
+        brand_family(brand_for_codes(&info.brand, &info.brand_candidates)) == "FIAT"
+            && !(match_vin(&info).generation).is_some_and(|g| code_brand(g).is_empty())
     }
 
     /// The model the owner says the connected car is. At a car that tells no
@@ -413,6 +436,11 @@ impl Worker {
         if list.is_empty() {
             list = generic_ecu_sweep();
         }
+        let make = match family {
+            "" => self.car_family.as_deref().unwrap_or_default(),
+            other => other.strip_suffix('*').unwrap_or_default(),
+        };
+        keep_width_of_fiat(&mut list, make, self.elm.can_29bit());
         let mut heard = Vec::new();
         if bus == StnBus::HighSpeed {
             heard = self.units_heard();
@@ -626,14 +654,14 @@ impl Worker {
             }
             // The units the survey heard are read straight away, the
             // others get one short question.
-            let result = scan_ecus_after_survey(
+            let mut result = scan_ecus_after_survey(
                 &mut self.elm,
                 std::slice::from_ref(def),
                 &surveyed,
                 None,
                 Some(&is_cancelled),
             );
-            let Some(ecu) = result.first().filter(|e| e.present) else {
+            let Some(ecu) = result.first_mut().filter(|e| e.present) else {
                 // Not even a prompt: the adapter is gone, not the unit. First of
                 // all, a silent adapter also counts as one that refuses the
                 // address.
@@ -654,6 +682,21 @@ impl Worker {
                 self.other_bus_units.push(unit_ids(&ecu.definition));
             }
             told.extend(unit_vin(ecu));
+            // The car told no brand and this unit does: a Fiat goes on with
+            // the addresses of its own make, no second search is needed.
+            if family.is_empty()
+                && !again
+                && presence.is_none()
+                && self.elm.can_29bit()
+                && self.tells_a_fiat(&told)
+            {
+                go_on_as_fiat(&mut list, turn);
+                total = list.len();
+                let mut named = vec![ecu.definition.clone()];
+                name_swept_units(&mut named, "FIAT");
+                ecu.definition = named.remove(0);
+                told = unit_vin(ecu).into_iter().collect();
+            }
             // Old entries alone (a BMW keeps hundreds) are no fault.
             if ecu
                 .dtcs
