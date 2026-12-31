@@ -1,7 +1,7 @@
 // What a fault is, where it sits and what it can be: one question to the
 // core, asked the same way by every page that shows faults.
 import { call, CarZone } from "../api";
-import { findCar } from "../state/garage";
+import { carValue } from "../state/carAccess";
 import { session } from "../state/session";
 import type { DtcInfo, FaultRow, FaultUnit, UdsDtcRow, ZoneInfo } from "../api";
 
@@ -16,8 +16,7 @@ export const codeForHelp = (fault: Pick<FaultRow | UdsDtcRow, "code" | "fullCode
 
 // What the engine itself told, else what the owner entered for the car.
 function isDiesel(): boolean {
-  const s = session.get();
-  return s.status?.diesel || findCar(s.carId || s.vin)?.engineFuel === 2;
+  return session.get().status?.diesel || carValue("FuelType") === 2;
 }
 
 // A failed lookup still gives a usable entry, the way an unknown code does.

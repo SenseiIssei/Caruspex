@@ -306,7 +306,7 @@ pub(crate) fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> 
                             &vin.code_brand,
                             FaultUnit::default(),
                             // The paper has little room.
-                            3,
+                            2,
                         ));
                         lines
                     },
@@ -573,7 +573,7 @@ pub(crate) fn build(data: &ReportData) -> Document {
         flow.paragraph(l("Kein Fehler gespeichert.", "No faults stored."), BODY);
     } else {
         let t = table(
-            &[0.10, 0.14, 0.10, 0.49, 0.17],
+            &[0.09, 0.13, 0.09, 0.54, 0.15],
             &[
                 l("Code", "Code"),
                 l("Art", "Type"),
@@ -715,7 +715,7 @@ pub(crate) fn build(data: &ReportData) -> Document {
         section_with_table(&mut flow, l("Bauteilprüfung", "Component monitoring"), &t);
     }
 
-    flow.space(18.0);
+    flow.space(8.0);
     flow.paragraph(
         l(
             "Erstellt mit Caruspex, freie Fahrzeugdiagnose. Der Bericht gibt wieder, was die Steuergeräte gemeldet haben. Er ersetzt keine Prüfung in der Werkstatt.",

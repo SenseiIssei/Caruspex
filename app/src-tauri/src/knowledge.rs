@@ -906,7 +906,10 @@ mod tests {
 
     #[test]
     fn lookups_have_the_interface_shape() {
-        let d = lookup_dtc("P0301", "", None);
+        let diesel = lookup_dtc("P0301", "", None, true);
+        let d = lookup_dtc("P0301", "", None, false);
+        assert!(diesel["causes"].as_array().unwrap().len() < d["causes"].as_array().unwrap().len());
+        assert_eq!(locate_dtc("C0035", "", None)["part"]["corner"], "fl");
         assert_eq!(d["code"], "P0301");
         assert!(d["known"].as_bool().unwrap());
         assert!(!pid_table().as_array().unwrap().is_empty());
