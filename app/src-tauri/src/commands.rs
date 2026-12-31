@@ -1964,8 +1964,13 @@ pub(crate) fn expected_functions(
 // --- Knowledge --------------------------------------------------------------------------------
 
 #[tauri::command]
-pub(crate) fn lookup_dtc(code: String, brand: String) -> Value {
-    knowledge::lookup_dtc(&code, &brand)
+pub(crate) fn lookup_dtc(
+    code: String,
+    brand: String,
+    unit: Option<knowledge::UnitArg>,
+    diesel: Option<bool>,
+) -> Value {
+    knowledge::lookup_dtc(&code, &brand, unit, diesel == Some(true))
 }
 
 /// What to choose from when a repair is done, and what it was on other cars.
@@ -1975,8 +1980,8 @@ pub(crate) fn repair_parts(code: String, brand: String) -> Value {
 }
 
 #[tauri::command]
-pub(crate) fn locate_dtc(code: String, brand: String) -> Value {
-    knowledge::locate_dtc(&code, &brand)
+pub(crate) fn locate_dtc(code: String, brand: String, unit: Option<knowledge::UnitArg>) -> Value {
+    knowledge::locate_dtc(&code, &brand, unit)
 }
 
 /// "Was soll ich jetzt tun?" from what the interface knows about the car.

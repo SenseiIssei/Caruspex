@@ -148,6 +148,7 @@ class Lang:
         self.severity = data["severity"]
         self.cost_hint = data["cost"]
         self.one_source = data["oneSource"]
+        self.causes_note = data["causesNote"]
         table = data["strings"]
         self.table = table
         self.raw = {row[0]: row for row in data["codes"]}
@@ -156,7 +157,7 @@ class Lang:
             self.rows.append({
                 "code": c, "text": text, "sev": sev, "area": table[area], "advice": table[advice],
                 "causes": [table[i] for i in causes], "checks": [table[i] for i in checks],
-                "cost": cost, "single": bool(flags & 1),
+                "cost": cost, "single": bool(flags & 1), "kind": bool(flags & 4),
             })
 
     @property
@@ -292,6 +293,8 @@ def code_page(lang: Lang, row: dict, prev: dict | None, nxt: dict | None, langs:
         out.append(f'<h2>{esc(s["causes"])}</h2><ol>')
         out.extend(f"<li>{esc(c)}</li>" for c in row["causes"])
         out.append("</ol>")
+        if row["kind"]:
+            out.append(f'<p class="note">{esc(lang.causes_note)}</p>')
     if row["checks"]:
         out.append(f'<h2>{esc(s["check_yourself"])}</h2><ul>')
         out.extend(f"<li>{esc(c)}</li>" for c in row["checks"])
@@ -497,7 +500,8 @@ def build(out: str, json_dir: str, only_confirmed: bool, wanted: list[str] | Non
         stats["shard_bytes"] += write(
             os.path.join(out, "dtc-data", code, "strings.json"),
             json.dumps({"strings": lang.table, "severity": lang.severity, "cost": lang.cost_hint,
-                        "oneSource": lang.one_source}, ensure_ascii=False, separators=(",", ":")),
+                        "oneSource": lang.one_source, "causes": lang.s["causes"],
+                        "causesNote": lang.causes_note}, ensure_ascii=False, separators=(",", ":")),
         )
         base = os.path.join(out, code, "dtc")
         if os.path.isdir(base):

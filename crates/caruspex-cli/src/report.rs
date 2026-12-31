@@ -8,7 +8,7 @@
 //! full of question marks. A test checks the eight against their catalogs.
 
 use caruspex_analysis::common::{Level, format_number};
-use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::dtc::{FaultUnit, lookup_dtc};
 use caruspex_data::dtc_location::locate_dtc;
 use caruspex_data::severity::{Severity, severity_label};
 use caruspex_i18n::{Language, l, language, language_from_code, language_info, languages};
@@ -19,7 +19,7 @@ use caruspex_protocols::{LifetimeValues, MonitorResult, Obd2};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
-use crate::commands::{HealthRun, fault_details, fault_level, run_health};
+use crate::commands::{HealthRun, could_be, fault_details, fault_level, run_health};
 use crate::out::{flush, say, say_err};
 
 /// The languages whose letters WinAnsi has: German, English and the
@@ -299,7 +299,17 @@ pub(crate) fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> 
                 ReportFault {
                     code: f.full_code(),
                     kind: f.kind.clone(),
-                    details: fault_details(f),
+                    details: {
+                        let mut lines = fault_details(f);
+                        lines.extend(could_be(
+                            &f.full_code(),
+                            &vin.code_brand,
+                            FaultUnit::default(),
+                            // The paper has little room.
+                            3,
+                        ));
+                        lines
+                    },
                     text,
                     level: fault_level(info.severity, &f.kind),
                     zone: locate_dtc(&f.code, &vin.code_brand).name,
@@ -563,7 +573,7 @@ pub(crate) fn build(data: &ReportData) -> Document {
         flow.paragraph(l("Kein Fehler gespeichert.", "No faults stored."), BODY);
     } else {
         let t = table(
-            &[0.12, 0.15, 0.12, 0.41, 0.20],
+            &[0.10, 0.14, 0.10, 0.49, 0.17],
             &[
                 l("Code", "Code"),
                 l("Art", "Type"),

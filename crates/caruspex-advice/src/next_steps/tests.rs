@@ -10,6 +10,7 @@ fn fault(code: &str, stored: bool) -> FaultInput {
         ecu: "Motor (7E8)".into(),
         text: String::new(),
         info: None,
+        unit: FaultUnit::default(),
     }
 }
 

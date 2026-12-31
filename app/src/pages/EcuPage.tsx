@@ -5,7 +5,8 @@
 import { carValue } from "../state/carAccess";
 import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
-import type { BrandFamily, DtcInfo, UdsEcuRow } from "../api";
+import type { BrandFamily, UdsEcuRow } from "../api";
+import { FaultCauses } from "../components/FaultCauses";
 import { Icon, type IconName } from "../components/Icon";
 import { confirm } from "../components/Modal";
 import { FindingRow } from "../components/Tiles";
@@ -13,9 +14,10 @@ import { toast } from "../components/Toast";
 import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { t, translator } from "../i18n";
+import { codeForHelp, faultHelp, type FaultHelp } from "../lib/faultHelp";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { kklOnlyReads, noKklCable } from "../lib/platform";
-import { isActive, isOlderVag, scanBus, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
+import { isActive, isOlderVag, scanBus, unitName, unitOf, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { cableNote, kkl, onlyReadsNote, useOverKkl } from "../state/kLine";
@@ -101,6 +103,9 @@ function unitKey(r: UdsEcuRow): string {
   return `${r.request}:${r.response}:${scanBus(r)}`;
 }
 
+/** The same number means something else in another unit. */
+const helpKey = (brand: string, unit: UdsEcuRow, code: string): string => `${brand}|${unit.kind}|${unit.response}|${code}`;
+
 /** The selected unit; a unit asked by its request alone (left out of the
  *  scan) is found by the request. */
 function isUnit(r: UdsEcuRow, selected: string | null): boolean {
@@ -135,7 +140,7 @@ export default function EcuPage() {
   // the BMW units all share the request 6F1.
   const [rows, setRows] = useState<UdsEcuRow[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [infos, setInfos] = useState<Record<string, DtcInfo>>({});
+  const [infos, setInfos] = useState<Record<string, FaultHelp>>({});
   // The lines of "clear everywhere" over a KKL cable; null without one.
   const [clearLog, setClearLog] = useState<string[] | null>(null);
   const asked = useRef(new Set<string>());
@@ -218,17 +223,15 @@ export default function EcuPage() {
     setProgress(null);
   }, [connected]);
 
-  // The fault texts and severities with the brand of the car.
+  // What each fault is and can be, for this brand and in this unit.
   useEffect(() => {
     for (const r of rows) {
       for (const d of r.dtcs) {
-        const key = `${brand}|${d.code}`;
+        const code = codeForHelp(d);
+        const key = helpKey(brand, r, code);
         if (asked.current.has(key)) continue;
         asked.current.add(key);
-        void call("lookup_dtc", { code: d.code, brand }).then(
-          (info) => setInfos((m) => ({ ...m, [key]: info })),
-          () => asked.current.delete(key),
-        );
+        void faultHelp(code, brand, unitOf(r)).then((help) => setInfos((m) => ({ ...m, [key]: help })));
       }
     }
   }, [rows, brand]);
@@ -542,7 +545,8 @@ export default function EcuPage() {
                   <FindingRow icon="check-circle" tint="var(--good)" title={tr("Kein Fehler gespeichert")} />
                 ) : null}
                 {current.dtcs.map((d) => {
-                  const info = infos[`${brand}|${d.code}`];
+                  const help = infos[helpKey(brand, current, codeForHelp(d))];
+                  const info = help?.info;
                   const text = info?.known ? info.text : d.text;
                   const state: string[] = [];
                   if (d.testFailed) state.push(tr("gerade aktiv"));
@@ -552,10 +556,7 @@ export default function EcuPage() {
                   let detail = state.join(" · ");
                   if (d.failureText) detail = `${d.failureText} · ${detail}`;
                   if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
-                  // The numbers of Volkswagen ("00532") are no OBD codes, and
-                  // the lookup says so.
-                  const ownNumber = isOlderVag(current) && /^\d{5}$/.test(d.code);
-                  if (info?.advice && !ownNumber) detail += `\n${info.advice}`;
+                  if (info?.advice) detail += `\n${info.advice}`;
                   return (
                     <FindingRow
                       key={d.code}
@@ -568,7 +569,12 @@ export default function EcuPage() {
                           {text}
                         </>
                       }
-                      text={<span className="wrap">{detail}</span>}
+                      text={
+                        <>
+                          <span className="wrap">{detail}</span>
+                          <FaultCauses help={help} />
+                        </>
+                      }
                       meta={info?.severityLabel}
                     />
                   );

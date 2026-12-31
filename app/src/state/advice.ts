@@ -52,6 +52,7 @@ export function adviceInput(observations: Observations): AdviceInput {
       pending: isPending(f),
       ecu: f.ecu,
       text: f.text,
+      ...(f.unit ? { unit: f.unit } : {}),
     })),
     milOn: s.status ? s.status.mil : null,
     readiness: readiness(s.status),

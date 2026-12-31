@@ -4,6 +4,7 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { EcuScanRow } from "../api";
+import { CodeCauses } from "../components/FaultCauses";
 import { Button, EmptyState, Page, PageHeader, Progress } from "../components/ui";
 import { translator } from "../i18n";
 import { faultCode } from "../lib/faultDetails";
@@ -49,7 +50,10 @@ export function ScanRows({ rows }: { rows: EcuScanRow[] }) {
               <tr key={`${row.address}-${fault.code}-${i}`} className="fault fade-in">
                 <td className="ltr">{faultCode(fault)}</td>
                 <td className="state">{fault.kind}</td>
-                <td>{fault.text}</td>
+                <td>
+                  {fault.text}
+                  <CodeCauses code={faultCode(fault)} brand="VAG" kind={0} vagAddress={row.address} />
+                </td>
               </tr>
             ))}
           </Fragment>

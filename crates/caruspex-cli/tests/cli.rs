@@ -1,6 +1,7 @@
 //! Runs the built `caruspex_cli` binary. The files in `tests/golden/` are what
 //! the C++ version printed for the same command line (line endings
-//! normalised), so a difference here is a difference to the old tool.
+//! normalised), so a difference here is a difference to the old tool. Added
+//! since on purpose: the causes below each fault.
 
 use std::path::PathBuf;
 use std::process::Command;

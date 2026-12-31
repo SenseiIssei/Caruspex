@@ -111,7 +111,7 @@
     return {
       text, sev, area: table.strings[area], advice: table.strings[advice],
       causes: causes.map((i) => table.strings[i]), checks: checks.map((i) => table.strings[i]),
-      cost: table.cost[cost], severity: table.severity[sev], single: !!(flags & 1), page: !!(flags & 2),
+      cost: table.cost[cost], severity: table.severity[sev], single: !!(flags & 1), kind: !!(flags & 4), page: !!(flags & 2),
     };
   }
 
@@ -365,6 +365,23 @@
       const advice = document.createElement("p");
       advice.textContent = m.advice;
       li.append(sev, advice);
+      if (m.causes.length) {
+        const head = document.createElement("p");
+        head.textContent = table.causes + ":";
+        const list = document.createElement("ul");
+        for (const cause of m.causes) {
+          const item = document.createElement("li");
+          item.textContent = cause;
+          list.append(item);
+        }
+        li.append(head, list);
+      }
+      if (m.kind) {
+        const note = document.createElement("p");
+        note.className = "muted";
+        note.textContent = table.causesNote;
+        li.append(note);
+      }
       if (m.single) {
         const note = document.createElement("p");
         note.className = "muted";

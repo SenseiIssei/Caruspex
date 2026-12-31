@@ -4,6 +4,7 @@
 // checks and the rough cost.
 import { memo, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
+import { kindNote } from "../components/FaultCauses";
 import type { BrandFamily, DtcInfo, DtcLexiconEntry, ZoneInfo } from "../api";
 import { CarZone } from "../api";
 import { Icon } from "../components/Icon";
@@ -270,7 +271,7 @@ export default function LexiconPage() {
             <div className="subtle">
               {[selected.systemName, selected.familyLabel, selected.sourceNote].filter(Boolean).join("  ·  ")}
             </div>
-            {info && !ownText ? (
+            {info ? (
               <div className="lexicon-advice" style={{ ["--tone" as string]: tone }}>
                 <div className="strong">{t(FP, "Darf ich weiterfahren?")}</div>
                 <div>{info.advice}</div>
@@ -279,18 +280,20 @@ export default function LexiconPage() {
             {zone && zone.zone !== CarZone.Unknown ? (
               <>
                 <VehicleDiagram className="lexicon-diagram" body={BodyStyles.Hatchback} anatomy focus={zone.zone} affected={[zone.zone]} />
+                {zone.part ? <div className="strong">{t("caruspex::FaultCauses", "Betroffenes Teil")}: {zone.part.name}</div> : null}
                 <div className="subtle">{t(FP, "Wo nachsehen: %1. %2", zone.name, zone.hint)}</div>
               </>
             ) : null}
-            {info && info.causes.length > 0 && !ownText ? (
+            {info && info.causes.length > 0 ? (
               <div className="col lexicon-block">
                 <div className="strong">{t(FP, "Häufige Ursachen")}</div>
                 {info.causes.map((c, i) => (
                   <div key={c}>{`${i + 1}.  ${c}`}</div>
                 ))}
+                {info.fromKind ? <div className="hint">{kindNote()}</div> : null}
               </div>
             ) : null}
-            {info && info.checks.length > 0 && !ownText ? (
+            {info && info.checks.length > 0 ? (
               <div className="col lexicon-block">
                 <div className="strong">{t(FP, "Selbst nachsehen")}</div>
                 {info.checks.map((c) => (
@@ -301,7 +304,7 @@ export default function LexiconPage() {
                 ))}
               </div>
             ) : null}
-            {info && info.costClass !== 0 && !ownText ? (
+            {info && info.costClass !== 0 ? (
               <div className="hint">{t(FP, "Kosten in der Werkstatt: %1. %2", info.costLabel, info.costHint)}</div>
             ) : null}
           </Card>

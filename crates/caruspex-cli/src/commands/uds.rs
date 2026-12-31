@@ -1,12 +1,15 @@
 //! The UDS fault memory of a list of control units.
 
-use caruspex_data::dtc::{brand_family, brand_family_label, brand_for_codes, lookup_dtc};
+use caruspex_data::dtc::{
+    FaultUnit, brand_family, brand_family_label, brand_for_codes, lookup_dtc,
+};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
     is_partial_list, leave_out_alarm_units, mark_gm_fault_lists, units_of_model,
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
+use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{
     Obd2, UdsDtc, UdsEcu, ask_quiet_units_again, bmw_survey, scan_ecus_after_survey, units_heard,
 };
@@ -14,7 +17,7 @@ use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::decode_vin;
 
-use super::{fail, fixed};
+use super::{could_be, fail, fixed};
 use crate::out::{say, say_err};
 
 /// The control units of the demo car, which also suit many real cars that
@@ -387,6 +390,14 @@ fn command_uds(
                 say(&format!("-{:02X} ({})", d.failure_type, d.failure_text));
             }
             say(&format!(" [{}]\n      {}\n", dtc_status_text(d), d.text));
+            let unit = FaultUnit {
+                kind: e.definition.kind,
+                ..FaultUnit::default()
+            };
+            let code = full_code(&d.code, d.failure_type);
+            if let Some(line) = could_be(&code, family, unit, usize::MAX) {
+                say(&format!("      {line}\n"));
+            }
         }
         if !e.note.is_empty() {
             say(&format!("  Note: {}\n", e.note));

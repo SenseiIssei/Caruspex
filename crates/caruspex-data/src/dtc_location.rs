@@ -1,8 +1,9 @@
 //! Maps a trouble code to the spot on the vehicle where you have to look.
 
-use caruspex_i18n::{Text, l};
+use caruspex_i18n::{Language, Text, l, with_language};
 
-use crate::dtc::{DtcSystem, brand_family, lookup_dtc};
+use crate::dtc::part::{FaultPart, part_of};
+use crate::dtc::{DtcSystem, FaultUnit, brand_family, lookup_fault};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
 pub enum CarZone {
@@ -47,6 +48,8 @@ pub struct ZoneInfo {
     pub name: String,
     /// Where exactly to look, active language.
     pub hint: String,
+    /// The part the fault speaks of, where its description names one.
+    pub part: Option<FaultPart>,
 }
 
 struct Range {
@@ -629,7 +632,12 @@ fn range_hint_fits(letter: char, number: Option<i32>, system: DtcSystem) -> bool
 /// numbers P1000 to P16FF are placed the way VAG uses them and say nothing
 /// about another brand.
 pub fn locate_dtc(code: &str, brand: &str) -> ZoneInfo {
-    let info = lookup_dtc(code, brand);
+    locate_fault(code, brand, FaultUnit::default())
+}
+
+/// The same for a fault of a known control unit.
+pub fn locate_fault(code: &str, brand: &str, unit: FaultUnit) -> ZoneInfo {
+    let info = lookup_fault(code, brand, unit);
     let letter = info.code.chars().next().unwrap_or(' ');
     let number = match info.code.get(1..) {
         Some(digits) if info.code.len() == 5 && matches!(letter, 'P' | 'C' | 'B' | 'U') => {
@@ -661,10 +669,22 @@ pub fn locate_dtc(code: &str, brand: &str) -> ZoneInfo {
             l("keine Zuordnung hinterlegt", "no location on file").to_string(),
         ),
     };
+    let part = part_of(&with_language(Language::English, || {
+        lookup_fault(code, brand, unit)
+    }));
+    // The part knows best where it sits. A unit that is silent on the bus
+    // stays a matter of the bus.
+    let (zone, hint) = match part {
+        Some(p) if letter != 'U' && p.kind.zone != zone => {
+            (p.kind.zone, p.kind.name.get().to_string())
+        }
+        _ => (zone, hint),
+    };
     ZoneInfo {
         zone,
         name: zone_name(zone).to_string(),
         hint,
+        part,
     }
 }
 

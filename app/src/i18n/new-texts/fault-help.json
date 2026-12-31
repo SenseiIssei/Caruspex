@@ -1,0 +1,74 @@
+[
+ {
+  "context": "caruspex::FaultCauses",
+  "de": "Was es sein kann",
+  "en": "What it can be",
+  "tr": {
+   "es": "Qué puede ser",
+   "fr": "Ce que cela peut être",
+   "pt": "O que pode ser",
+   "it": "Cosa può essere",
+   "nl": "Wat het kan zijn",
+   "pl": "Co to może być",
+   "cs": "Co to může být",
+   "ru": "Что это может быть",
+   "uk": "Що це може бути",
+   "tr": "Ne olabilir",
+   "ar": "ما قد يكون السبب",
+   "zh": "可能的原因",
+   "ja": "考えられる原因",
+   "ko": "가능한 원인",
+   "hi": "यह क्या हो सकता है",
+   "id": "Kemungkinan penyebabnya",
+   "he": "מה זה יכול להיות"
+  }
+ },
+ {
+  "context": "caruspex::FaultCauses",
+  "de": "Das sind die üblichen Ursachen für diese Art von Fehler, nicht für genau diesen Code.",
+  "en": "These are the usual causes for this kind of fault, not for this very code.",
+  "tr": {
+   "es": "Son las causas habituales de este tipo de fallo, no de este código concreto.",
+   "fr": "Ce sont les causes habituelles de ce type de défaut, pas de ce code précis.",
+   "pt": "São as causas habituais deste tipo de avaria, não exatamente deste código.",
+   "it": "Sono le cause abituali di questo tipo di guasto, non proprio di questo codice.",
+   "nl": "Dit zijn de gebruikelijke oorzaken van dit soort storing, niet van precies deze code.",
+   "pl": "To typowe przyczyny tego rodzaju usterki, a nie dokładnie tego kodu.",
+   "cs": "Toto jsou obvyklé příčiny tohoto druhu závady, ne přesně tohoto kódu.",
+   "ru": "Это обычные причины для такого вида ошибки, а не именно для этого кода.",
+   "uk": "Це звичайні причини такого виду помилки, а не саме цього коду.",
+   "tr": "Bunlar bu tür arızaların olağan nedenleridir, tam olarak bu kodun değil.",
+   "ar": "هذه هي الأسباب المعتادة لهذا النوع من الأعطال، وليست لهذا الرمز بعينه.",
+   "zh": "这些是此类故障的常见原因，并非专门针对这个故障码。",
+   "ja": "これはこの種の故障でよくある原因で、このコード固有のものではありません。",
+   "ko": "이 종류의 고장에서 흔한 원인이며, 바로 이 코드에 대한 것은 아닙니다.",
+   "hi": "ये इस तरह की ख़राबी के आम कारण हैं, ठीक इसी कोड के नहीं।",
+   "id": "Ini penyebab umum untuk jenis gangguan ini, bukan khusus untuk kode ini.",
+   "he": "אלה הסיבות הרגילות לסוג כזה של תקלה, לא בדיוק לקוד הזה."
+  }
+ },
+ {
+  "context": "caruspex::FaultCauses",
+  "de": "Betroffenes Teil",
+  "en": "Affected part",
+  "tr": {
+   "es": "Pieza afectada",
+   "fr": "Pièce concernée",
+   "pt": "Peça afetada",
+   "it": "Componente interessato",
+   "nl": "Betrokken onderdeel",
+   "pl": "Dotknięta część",
+   "cs": "Dotčený díl",
+   "ru": "Затронутая деталь",
+   "uk": "Деталь, якої це стосується",
+   "tr": "Etkilenen parça",
+   "ar": "القطعة المتأثرة",
+   "zh": "受影响的部件",
+   "ja": "該当する部品",
+   "ko": "해당 부품",
+   "hi": "प्रभावित पुर्ज़ा",
+   "id": "Komponen yang terdampak",
+   "he": "החלק המעורב"
+  }
+ }
+]
