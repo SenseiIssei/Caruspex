@@ -2881,26 +2881,26 @@
  },
  {
   "context": "caruspex::Usability",
-  "de": "Zur KKL-Seite",
-  "en": "To the KKL page",
+  "de": "Über das KKL-Kabel verbinden",
+  "en": "Connect over the KKL cable",
   "tr": {
-   "es": "A la página KKL",
-   "fr": "Vers la page KKL",
-   "pt": "Ir para a página KKL",
-   "it": "Alla pagina KKL",
-   "nl": "Naar de KKL-pagina",
-   "pl": "Do strony KKL",
-   "cs": "Na stránku KKL",
-   "ru": "К странице KKL",
-   "uk": "До сторінки KKL",
-   "tr": "KKL sayfasına git",
-   "ar": "إلى صفحة KKL",
-   "he": "לדף KKL",
-   "zh": "前往 KKL 页面",
-   "ja": "KKL ページへ",
-   "ko": "KKL 페이지로",
-   "hi": "KKL पेज पर जाएँ",
-   "id": "Ke halaman KKL"
+   "es": "Conectar por el cable KKL",
+   "fr": "Se connecter via le câble KKL",
+   "pt": "Conectar pelo cabo KKL",
+   "it": "Collega tramite il cavo KKL",
+   "nl": "Verbinden via de KKL-kabel",
+   "pl": "Połącz przez kabel KKL",
+   "cs": "Připojit přes kabel KKL",
+   "ru": "Подключиться через KKL-кабель",
+   "uk": "Підключитися через KKL-кабель",
+   "tr": "KKL kablosuyla bağlan",
+   "ar": "الاتصال عبر كابل KKL",
+   "he": "התחברות דרך כבל KKL",
+   "zh": "通过 KKL 线连接",
+   "ja": "KKL ケーブルで接続",
+   "ko": "KKL 케이블로 연결",
+   "hi": "KKL केबल से कनेक्ट करें",
+   "id": "Hubungkan lewat kabel KKL"
   }
  },
  {
@@ -3309,30 +3309,6 @@
    "ko": "연결할 때 차량을 인식합니다",
    "hi": "कनेक्ट करते समय कार पहचानी जाएगी",
    "id": "Mobil dikenali saat terhubung"
-  }
- },
- {
-  "context": "caruspex::Usability",
-  "de": "Das KKL-Kabel spricht direkt mit den Steuergeräten. Das geht auf der Seite Steuergeräte über KKL, die mit dem Profimodus kommt; der wird dafür eingeschaltet.",
-  "en": "The KKL cable talks directly to the control units. That works on the page Control units over KKL, which comes with Profi mode; it is switched on for this.",
-  "tr": {
-   "es": "El cable KKL habla directamente con las unidades de control. Eso se hace en la página Unidades de control por KKL, que viene con el modo profesional; para ello se activa.",
-   "fr": "Le câble KKL dialogue directement avec les calculateurs. Cela se fait sur la page Calculateurs via KKL, qui vient avec le mode expert ; celui-ci est activé pour cela.",
-   "pt": "O cabo KKL fala diretamente com as centrais. Isso é feito na página Centrais via KKL, que vem com o modo profissional; ele é ativado para isso.",
-   "it": "Il cavo KKL parla direttamente con le centraline. Questo avviene nella pagina Centraline via KKL, che arriva con la modalità esperto; per questo viene attivata.",
-   "nl": "De KKL-kabel praat rechtstreeks met de regeleenheden. Dat gaat op de pagina Regeleenheden via KKL, die bij de expertmodus hoort; die wordt hiervoor ingeschakeld.",
-   "pl": "Kabel KKL rozmawia bezpośrednio ze sterownikami. Działa to na stronie Sterowniki przez KKL, dostępnej w trybie profesjonalnym; zostanie on w tym celu włączony.",
-   "cs": "Kabel KKL mluví přímo s řídicími jednotkami. To jde na stránce Řídicí jednotky přes KKL, která patří k profesionálnímu režimu; ten se kvůli tomu zapne.",
-   "ru": "KKL-кабель общается напрямую с блоками управления. Это работает на странице «Блоки управления через KKL», которая есть в профессиональном режиме; для этого он будет включён.",
-   "uk": "KKL-кабель спілкується безпосередньо з блоками керування. Це працює на сторінці «Блоки керування через KKL», яка є в професійному режимі; для цього його буде увімкнено.",
-   "tr": "KKL kablosu kontrol üniteleriyle doğrudan konuşur. Bu, profesyonel modla gelen KKL ile kontrol üniteleri sayfasında çalışır; bunun için profesyonel mod açılır.",
-   "ar": "يتواصل كابل KKL مباشرة مع وحدات التحكم. يتم ذلك في صفحة «وحدات التحكم عبر KKL» التي تأتي مع وضع المحترفين؛ وسيُفعَّل هذا الوضع لهذا الغرض.",
-   "he": "כבל KKL מדבר ישירות אל יחידת בקרה . זה עובד בדף יחידת בקרה מעל KKL, שמגיע עם מצב Profi; הוא מופעל בשביל זה.",
-   "zh": "KKL 线直接与控制单元通信。这需要在“控制单元（KKL）”页面进行，该页面属于专业模式；为此会开启专业模式。",
-   "ja": "KKL ケーブルはコントロールユニットと直接やり取りします。これはプロモードで使える「KKL 経由のコントロールユニット」ページで行います。そのためにプロモードがオンになります。",
-   "ko": "KKL 케이블은 제어 장치와 직접 통신합니다. 이 작업은 전문가 모드에 포함된 'KKL 제어 장치' 페이지에서 하며, 이를 위해 전문가 모드가 켜집니다.",
-   "hi": "KKL केबल सीधे कंट्रोल यूनिट से बात करती है। यह “KKL से कंट्रोल यूनिट” पेज पर होता है, जो प्रो मोड के साथ आता है; इसके लिए प्रो मोड चालू कर दिया जाएगा।",
-   "id": "Kabel KKL berkomunikasi langsung dengan unit kontrol. Ini dilakukan di halaman Unit kontrol lewat KKL, yang tersedia di mode Pro; mode itu akan diaktifkan untuk ini."
   }
  },
  {

@@ -63,6 +63,8 @@ export function adapterKind(route: ConnectRoute | null, adapter: string, brand: 
       return "ELM327 over Bluetooth LE";
     case "tcp":
       return "ELM327 over Wi-Fi";
+    case "kkl":
+      return "KKL cable (VAG 409.1)";
     case "enet":
       return brand === "BMW" || brand === "MINI" ? "BMW ENET cable" : "DoIP cable";
     case "can": {
