@@ -2418,8 +2418,15 @@ def command_key(cmd: dict) -> tuple:
 # those of the battery. generations.yaml lists only the petrol car of 2010.
 # The GR Supra is on sale in Europe since 2019; OBDb counts US model years, from
 # 2020, and also lists the Supra of 1993 to 2002, which has nothing of BMW.
-FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024,
+#
+# The Astra has one recorded car with values of the maker, one of 2019 (commit
+# bb9b9e29b83d, 204 commands). That is the Astra K; OBDb gives the values to
+# all cars from 2009 to 2022. The K came out late in 2015 and was followed in
+# 2021 by a car with the electronics of Peugeot, so the pack covers 2016 to
+# 2021. What only the Cruze, the Peugeot 308 or a forum says is in left-out.csv.
+FIRST_YEAR = {"VauxhallOpel-Astra": 2016, "VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024,
               "Toyota-GR-Supra": 2019}
+END_YEAR = {"VauxhallOpel-Astra": 2021}
 
 # The OBD-II socket is required in the USA from model year 1996 on. OBDb lists
 # all generations of a model, the Fiat 500 from 1957 on.
@@ -2473,6 +2480,8 @@ def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
         lo = hi = 0
         open_low = True
     top = min(max([hi] + [b + 1 for b in bounds]), LAST_YEAR) if open_high else hi
+    if repo["name"] in END_YEAR:
+        top, open_high = END_YEAR[repo["name"]], False
 
     def commands_for(year: int) -> tuple:
         path = default if default in sets else sorted(sets)[0]

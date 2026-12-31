@@ -1,6 +1,8 @@
-# Opel and Vauxhall on PSA electrics, from about 2019 on (Corsa F, Mokka B): the
-# addresses of the PSA list. Older Opel cars have GM electrics, of which only the
-# OBD engine address is backed; for them the generic sweep finds more.
+# Opel and Vauxhall. From about 2019 on (Corsa F, Mokka B) the cars have PSA
+# electrics and the addresses of the PSA list. The Astra K, the Ampera and the
+# Ampera-e have GM electrics: body, steering and brakes are asked at 241 to 243
+# and answer 400 higher. Where one unit of a range answers, the scan asks the
+# rest of that range (more_opel_units in ecu_addresses.rs).
 #
 # Sources (checked 2026-12-10), named per row in the note column:
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
@@ -15,14 +17,27 @@
 #   cars/stellantis-ecmp.json of "Esco EV OBD Scanner car files by Esa Pelttari"
 #   (github.com/EsaHub/EscoEvObdScanner at 722f12c203, CC BY 4.0), and opendbc or evDash name them
 #   for PSA.
-family,kind,request,response,bits,name_de,name_en,note
-OPEL,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO
-OPEL,engine,6A8,688,11,Motorsteuerung (PSA-Adresse),Engine control (PSA address),Corsa-e and Mokka; OBDb
-OPEL,gearbox,6A9,689,11,Getriebesteuerung,Transmission control,Corsa-e and Mokka; OBDb
-OPEL,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,Corsa-e and Mokka; OBDb 2020 to 2023
-OPEL,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Corsa-e and Mokka; OBDb 2020 to 2023
-OPEL,hybrid,6A6,686,11,Antriebsmotor,Drive motor,Corsa-e and Mokka; OBDb 2023
-OPEL,charger,590,58F,11,Ladegerät,Charger,with DC/DC converter; Mokka-e 2023; Esco; evDash
-OPEL,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,Mokka-e 2023; Esco; opendbc
-OPEL,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),Mokka-e 2023; Esco; opendbc
-OPEL,other,74A,64A,11,Frontkamera,Front camera,Mokka-e 2023; Esco; opendbc
+# Added 2026-12-31: 241, 242 and 243. They answered on an Astra of 2019 (tests/test_cases/2019 of
+#   github.com/OBDb/VauxhallOpel-Astra at bb9b9e29b8, CC BY-SA 4.0). 7E2, 7E4, 7E7, 257 and 258 are
+#   read by OVMS (github.com/openvehicles/Open-Vehicle-Monitoring-System-3 at 962227e04f, MIT),
+#   whose modules vehicle_voltampera and vehicle_boltev name the Ampera and the Ampera-e as their
+#   cars; there is no recorded answer of either, so only these two models are asked.
+family,kind,request,response,bits,name_de,name_en,note,scan
+OPEL,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO,
+OPEL,engine,6A8,688,11,Motorsteuerung (PSA-Adresse),Engine control (PSA address),Corsa-e and Mokka; OBDb,
+OPEL,gearbox,6A9,689,11,Getriebesteuerung,Transmission control,Corsa-e and Mokka; OBDb,
+OPEL,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,Corsa-e and Mokka; OBDb 2020 to 2023,
+OPEL,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Corsa-e and Mokka; OBDb 2020 to 2023,
+OPEL,hybrid,6A6,686,11,Antriebsmotor,Drive motor,Corsa-e and Mokka; OBDb 2023,
+OPEL,charger,590,58F,11,Ladegerät,Charger,with DC/DC converter; Mokka-e 2023; Esco; evDash,
+OPEL,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,Mokka-e 2023; Esco; opendbc,
+OPEL,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),Mokka-e 2023; Esco; opendbc,
+OPEL,other,74A,64A,11,Frontkamera,Front camera,Mokka-e 2023; Esco; opendbc,
+OPEL,body,241,641,11,Bordnetzsteuergerät (BCM),Body control (BCM),Astra 2019; OBDb; Ampera in OVMS,
+OPEL,steering,242,642,11,Lenkhilfe (EPS),Power steering (EPS),Astra 2019; OBDb,
+OPEL,brakes,243,643,11,Bremsen und ABS,Brakes and ABS,Astra 2019; OBDb,
+OPEL,gearbox,7E2,7EA,11,Getriebesteuerung,Transmission control,Ampera and Ampera-e; OVMS,Opel|Ampera;Opel|Ampera-e
+OPEL,battery,7E4,7EC,11,Hochvoltbatterie,High voltage battery,Ampera and Ampera-e; OVMS,Opel|Ampera;Opel|Ampera-e
+OPEL,battery,7E7,7EF,11,Hochvoltbatterie (Zellen),High voltage battery (cells),Ampera and Ampera-e; cell voltages; OVMS,Opel|Ampera;Opel|Ampera-e
+OPEL,hybrid,257,657,11,Antriebsmotor 1,Drive motor 1,motor A of the Ampera; OVMS,Opel|Ampera
+OPEL,hybrid,258,658,11,Antriebsmotor 2,Drive motor 2,motor B of the Ampera; OVMS,Opel|Ampera

@@ -1188,6 +1188,8 @@ fn names_people_type_are_found() {
     let first = |q: &str| search_catalog(q, 5)[0];
     assert_eq!(first("vauxhall astra").brand, "Opel");
     assert_eq!(first("vauxhall corsa 2015").model, "Corsa");
+    assert_eq!(first("vauxhall astra mk7").generation, "K");
+    assert_eq!(first("astra mk8").generation, "L");
     // Nobody types the whole name of these.
     assert_eq!(first("vw golf 7").generation, "VII");
     assert_eq!(first("VW Polo 2005").model, "Polo");
