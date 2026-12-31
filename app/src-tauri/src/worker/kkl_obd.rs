@@ -256,17 +256,12 @@ impl Worker {
         }
     }
 
-    /// What is said to the units in a search goes to the log, and into the
-    /// file of a check of the whole car: this traffic does not pass the
-    /// adapter, where that file listens.
+    /// What is said to the units in a search goes to the log. From there it
+    /// also comes into the file of a check of the whole car
+    /// (`Problem::on_event`), so it is not written there a second time.
     fn scan_log(&self) -> KLineLog {
-        let (sink, raw) = (self.sink.clone(), self.raw_log.clone());
-        Arc::new(move |m: &str| {
-            sink.emit("log_line", json!({ "line": m }));
-            if let Some(raw) = &raw {
-                raw.note(m);
-            }
-        })
+        let sink = self.sink.clone();
+        Arc::new(move |m: &str| sink.emit("log_line", json!({ "line": m })))
     }
 
     /// All units over the cable of the connection, one after another, for the

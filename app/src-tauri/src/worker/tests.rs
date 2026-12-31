@@ -5970,24 +5970,19 @@ fn a_silent_engine_over_kkl_asks_for_the_ignition() {
 #[test]
 fn all_units_over_the_kkl_connection_come_like_those_of_a_can_scan() {
     let (mut worker, sink) = a2_worker();
-    let path =
-        std::env::temp_dir().join(format!("caruspex-kkl-units-{}.jsonl", std::process::id()));
-    let raw = caruspex_record::RawLog::create(&path.to_string_lossy(), 1 << 20, false).unwrap();
-    worker.handle(Job::StartRawLog(raw));
     worker.handle(Job::StartLive(vec![0x0C]));
     sink.take();
     worker.handle(Job::ScanUds("".into()));
-    worker.handle(Job::StopRawLog);
     let events = sink.take();
-    // What the units said is in the log and in the file of a whole check.
-    let file = std::fs::read_to_string(&path).unwrap();
-    let _ = std::fs::remove_file(&path);
+    // What the units said is in the log, which a check of the whole car
+    // takes over.
     let lines = Collect::named(&events, "log_line");
-    let block = lines
-        .iter()
-        .find_map(|e| e["line"].as_str().filter(|l| l.contains("Block ")));
-    let block = block.expect("a block in the log").trim();
-    assert!(file.contains(block), "{block}");
+    assert!(
+        lines
+            .iter()
+            .any(|e| e["line"].as_str().is_some_and(|l| l.contains("Block "))),
+        "{lines:?}"
+    );
     let started = Collect::named(&events, "uds_scan_started");
     assert_eq!(started[0]["bus"], "kline");
     assert_eq!(started[0]["total"], 11);
