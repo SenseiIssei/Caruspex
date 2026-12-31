@@ -648,6 +648,8 @@ KIND_NAMES = {"vin": "Generation from the VIN", "dims": "Dimensions", "engines":
               "obdb": "OBDb values", "ecus": "Control units", "codes": "Maker codes", "socket": "OBD socket"}
 # How much a filled gap helps at the car: 3 new readings or units, 2 makes an
 # answer exact, 1 nice to have.
+# With fewer known control units a list that needs the sweep behind it is a gap.
+FEW_UNITS = 12
 KIND_VALUE = {"vin": 2, "dims": 1, "engines": 1, "obdb": 3, "ecus": 3, "codes": 2, "socket": 1}
 
 
@@ -679,11 +681,13 @@ def measure(catalog: list[Gen]) -> tuple[dict, dict]:
     for name in sorted(os.listdir(os.path.join(DATA, "ecus"))):
         if name.endswith(".csv"):
             units.update(r["family"] for r in read_csv("ecus", name))
-    # Families of which only a few units are known still need the sweep over all addresses.
+    # A family with only a few known units still needs the sweep over all addresses. Mercedes and
+    # Hyundai are swept as well, but behind a list that is worth something.
     with io.open(os.path.join(ROOT, "crates", "caruspex-data", "src", "ecu_addresses.rs"), encoding="utf-8") as f:
         partial = re.search(r"PARTIAL_LISTS: \[&str; \d+\] = \[([^\]]+)\]", f.read()).group(1)
     for key in re.findall(r'"(\w+)"', partial):
-        del units[key]
+        if units[key] < FEW_UNITS:
+            del units[key]
     info = {"obdb": totals, "families": {}}
     out = {}
     for g in catalog:
@@ -868,7 +872,8 @@ def report(catalog: list[Gen]) -> str:
               "- Control units and maker codes are counted per maker family. \"yes\" means that the family has a "
               "list, not that it is complete for this generation. For BMW and Mini these are their own fault "
               "numbers, which only cars from about 2008 report; the two codes of the Opel Ampera do not count. "
-              "For Suzuki, Saab, BYD and Maxus only two to four control units are known, that counts as a gap.",
+              "A family that is searched over all addresses and has fewer than "
+              f"{FEW_UNITS} known control units, such as Suzuki, Saab or BYD, counts as a gap.",
               "- \"Generation from the VIN: yes\" means that at least one pattern leads to it, from the catalog "
               "(VW group, Mercedes, Porsche) or from `data/vin/models.csv`. Not every car of the generation carries "
               "a known pattern, and some patterns stand for several models; then all are offered. Otherwise the "

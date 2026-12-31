@@ -22,7 +22,7 @@ Share of generations for which something is there. "Weighted" counts each genera
 | Dimensions | 32% | 38% | 90% | 44% | 8692 |
 | Engine codes | 1% | 0% | 17% | 3% | 8084 |
 | OBDb values | 23% | 22% | 76% | 93% | 5384 |
-| Control units | 47% | 40% | 84% | 88% | 4515 |
+| Control units | 53% | 46% | 97% | 100% | 4515 |
 | Maker codes | 53% | 42% | 76% | 100% | 5384 |
 | OBD socket | 14% | 13% | 65% | 57% | 5384 |
 
@@ -108,86 +108,86 @@ Benefit = share on the road (Europe plus USA, per 1,000) times weight of the mis
 
 | No. | Generation | Years | Europe | USA | Missing (partly = only for part) | Benefit |
 |---:|---|---|---:|---:|---|---:|
-| 1 | Mercedes-Benz Sprinter W907 | from 2018 | 4.4 | 0.6 | Engine codes, OBDb values, Control units | 52.7 |
-| 2 | Opel Corsa D | 2006 to 2014 | 7.7 | 0.0 | OBDb values, Maker codes | 38.5 |
-| 3 | Mercedes-Benz V-Klasse W447 | from 2014 | 3.9 | 0.4 | Engine codes, OBDb values partly, Control units, OBD socket partly | 37.9 |
-| 4 | Kia Forte BD | 2018 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, Control units, OBD socket partly | 36.3 |
-| 5 | Toyota Corolla E210 | from 2018 | 3.2 | 8.2 | Dimensions, Engine codes | 34.1 |
-| 6 | Hyundai Tucson NX4 | from 2020 | 2.9 | 2.7 | Engine codes, Control units | 33.6 |
-| 7 | Opel Corsa E | 2014 to 2019 | 5.6 | 0.0 | Engine codes, OBDb values, Maker codes | 33.5 |
-| 8 | Citroën C1 I | 2005 to 2014 | 4.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 32.1 |
-| 9 | Opel Corsa F | from 2019 | 5.4 | 0.0 | Engine codes, OBDb values partly, Maker codes, OBD socket partly | 30.8 |
-| 10 | Kia Picanto JA | from 2017 | 4.9 | 0.0 | Engine codes, Control units | 29.6 |
-| 11 | Kia Sportage NQ5 | from 2021 | 3.1 | 1.8 | Engine codes, Control units | 29.4 |
-| 12 | Hyundai Elantra CN7 | from 2020 | 0.0 | 3.4 | Dimensions, Engine codes, Control units, OBD socket partly | 28.4 |
-| 13 | Hyundai Elantra AD | 2015 to 2020 | 0.0 | 5.1 | Dimensions, Engine codes, Control units, OBD socket partly | 27.9 |
-| 14 | Nissan Altima L33 | 2013 to 2018 | 0.0 | 10.8 | Dimensions, Engine codes, OBD socket partly | 27.1 |
-| 15 | Chevrolet Equinox III | 2018 to 2024 | 0.0 | 7.2 | Dimensions, Engine codes, OBD socket partly | 27.0 |
-| 16 | Chevrolet Malibu IX | 2016 to 2025 | 0.0 | 6.4 | Dimensions, Engine codes, OBDb values partly, OBD socket partly | 26.8 |
-| 17 | Renault Master III | 2010 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 25.4 |
-| 18 | Toyota Camry XV50 | 2011 to 2017 | 0.0 | 10.1 | Dimensions, Engine codes, OBD socket partly | 25.2 |
-| 19 | Opel Mokka A | 2012 to 2019 | 3.8 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 25.0 |
-| 20 | Mercedes-Benz Sprinter W906 | 2006 to 2018 | 3.2 | 0.3 | Engine codes, OBDb values, Control units | 24.4 |
-| 21 | Mercedes-Benz A-Klasse W177 | from 2018 | 3.9 | 0.2 | Engine codes, Control units | 24.4 |
-| 22 | Peugeot 108 I | 2014 to 2021 | 3.5 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 24.2 |
-| 23 | Dodge Ram III | 2002 to 2008 | 0.1 | 4.2 | Dimensions, Engine codes, OBDb values, OBD socket partly | 23.7 |
-| 24 | Opel Vivaro C | from 2019 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.4 |
-| 25 | Peugeot 208 II | from 2019 | 3.9 | 0.0 | Engine codes, Maker codes, OBD socket | 23.4 |
-| 26 | Opel Crossland I | 2017 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.3 |
-| 27 | Renault Trafic III | from 2014 | 3.8 | 0.0 | Engine codes, Maker codes, OBD socket | 23.1 |
-| 28 | Lynk & Co 01 I | from 2017 | 1.6 | 0.0 | Engine codes, OBDb values, Control units, Maker codes, OBD socket partly | 22.9 |
-| 29 | Hyundai Sonata LF | 2014 to 2019 | 0.0 | 4.2 | Dimensions, Engine codes, Control units, OBD socket partly | 22.9 |
-| 30 | Toyota Camry XV70 | 2017 to 2024 | 0.0 | 10.1 | Engine codes, OBD socket partly | 22.8 |
-| 31 | Peugeot 107 I | 2005 to 2014 | 5.7 | 0.0 | Engine codes, Maker codes, OBD socket | 22.8 |
-| 32 | Citroën C3 III | 2016 to 2024 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 22.5 |
-| 33 | Chevrolet Silverado K2XX | 2014 to 2018 | 0.0 | 8.7 | Dimensions, Engine codes, OBD socket partly | 21.9 |
-| 34 | Peugeot Boxer II | from 2006 | 1.8 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 21.7 |
-| 35 | Nissan Rogue T32 | 2014 to 2020 | 0.0 | 8.5 | Dimensions, Engine codes, OBD socket partly | 21.4 |
-| 36 | Hyundai Sonata YF | 2009 to 2014 | 0.0 | 3.8 | Dimensions, Engine codes, Control units, OBD socket partly | 21.2 |
-| 37 | Peugeot 2008 II | from 2019 | 3.5 | 0.0 | Engine codes, Maker codes, OBD socket | 20.8 |
-| 38 | Opel Grandland I | 2017 to 2024 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 20.5 |
-| 39 | Peugeot Expert III | from 2016 | 1.9 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 20.4 |
-| 40 | Mini Mini F56 | 2014 to 2024 | 7.1 | 0.5 | Dimensions partly, Engine codes | 19.8 |
-| 41 | Renault Captur II | from 2019 | 3.2 | 0.0 | Engine codes, Maker codes, OBD socket | 19.1 |
-| 42 | Ford F-150 XIII | 2015 to 2020 | 0.0 | 9.3 | Dimensions, Engine codes | 18.7 |
-| 43 | Hyundai Elantra MD | 2010 to 2015 | 0.0 | 3.3 | Dimensions, Engine codes, Control units, OBD socket partly | 18.4 |
-| 44 | Volvo XC40 I | from 2017 | 5.8 | 0.3 | Engine codes, OBD socket | 18.2 |
-| 45 | Ram 1500 IV | 2009 to 2024 | 0.2 | 7.8 | Engine codes, OBD socket partly | 18.1 |
-| 46 | Chevrolet Silverado T1XX | from 2019 | 0.0 | 8.0 | Engine codes, OBD socket partly | 18.1 |
-| 47 | Nissan Altima L34 | from 2019 | 0.0 | 4.8 | Dimensions, Engine codes, OBD socket partly | 18.0 |
-| 48 | Opel Astra J | 2009 to 2018 | 4.3 | 0.0 | OBDb values partly, Maker codes | 17.8 |
-| 49 | Renault Captur I | 2013 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes, OBD socket | 17.7 |
-| 50 | Ford F-150 XII | 2009 to 2014 | 0.0 | 7.0 | Dimensions, Engine codes, OBD socket partly | 17.6 |
-| 51 | Ford Explorer V | 2011 to 2019 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.3 |
-| 52 | Toyota Camry XV40 | 2006 to 2011 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.2 |
-| 53 | Kia Niro SG2 | from 2022 | 2.3 | 0.2 | Engine codes, Control units, OBD socket partly | 16.8 |
-| 54 | Toyota 4Runner N280 | 2009 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.6 |
-| 55 | Ford Escape III | 2013 to 2019 | 0.0 | 6.6 | Dimensions, Engine codes, OBD socket partly | 16.6 |
-| 56 | Citroën C1 II | 2014 to 2022 | 2.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 16.4 |
-| 57 | Kia Sportage QL | 2016 to 2021 | 2.3 | 1.9 | Engine codes, Control units | 16.4 |
-| 58 | Toyota Aygo X AB70 | from 2022 | 2.4 | 0.0 | Engine codes, OBDb values, OBD socket partly | 16.4 |
-| 59 | Chevrolet Silverado GMT900 | 2007 to 2013 | 0.0 | 6.5 | Dimensions, Engine codes, OBD socket partly | 16.4 |
-| 60 | Suzuki Alto GF | 2009 to 2014 | 2.2 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 16.3 |
-| 61 | Suzuki Swift AZ | 2017 to 2026 | 1.6 | 0.0 | Engine codes, OBDb values partly, Control units, OBD socket partly | 16.1 |
-| 62 | Citroën Jumper II | from 2006 | 1.3 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 16.0 |
-| 63 | Opel Combo E | from 2018 | 1.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 16.0 |
-| 64 | Dodge Charger VII | 2011 to 2023 | 0.0 | 6.4 | Dimensions, Engine codes, OBD socket partly | 15.9 |
-| 65 | Suzuki Vitara LY | from 2015 | 2.4 | 0.0 | Engine codes, Control units, OBD socket partly | 15.9 |
-| 66 | Hyundai Tucson TL | 2015 to 2020 | 1.8 | 2.1 | Engine codes, Control units | 15.8 |
-| 67 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
-| 68 | Mercedes-Benz C-Klasse W205 | 2014 to 2021 | 3.7 | 1.5 | Control units | 15.6 |
-| 69 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
-| 70 | Kia Optima JF | 2015 to 2020 | 0.2 | 3.3 | Engine codes, Control units, OBD socket partly | 15.6 |
-| 71 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
-| 72 | Suzuki Swift FZ | 2010 to 2017 | 2.1 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.5 |
-| 73 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
-| 74 | Renault Clio V | 2019 to 2026 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
-| 75 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
-| 76 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
-| 77 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
-| 78 | Kia Picanto TA | 2011 to 2017 | 3.6 | 0.0 | Dimensions partly, Engine codes, Control units | 15.1 |
-| 79 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
-| 80 | Hyundai Sonata DN8 | from 2019 | 0.0 | 1.8 | Dimensions, Engine codes, Control units, OBD socket partly | 15.0 |
+| 1 | Opel Corsa D | 2006 to 2014 | 7.7 | 0.0 | OBDb values, Maker codes | 38.5 |
+| 2 | Toyota Corolla E210 | from 2018 | 3.2 | 8.2 | Dimensions, Engine codes | 34.1 |
+| 3 | Opel Corsa E | 2014 to 2019 | 5.6 | 0.0 | Engine codes, OBDb values, Maker codes | 33.5 |
+| 4 | Citroën C1 I | 2005 to 2014 | 4.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 32.1 |
+| 5 | Opel Corsa F | from 2019 | 5.4 | 0.0 | Engine codes, OBDb values partly, Maker codes, OBD socket partly | 30.8 |
+| 6 | Mercedes-Benz Sprinter W907 | from 2018 | 4.4 | 0.6 | Engine codes, OBDb values | 30.1 |
+| 7 | Nissan Altima L33 | 2013 to 2018 | 0.0 | 10.8 | Dimensions, Engine codes, OBD socket partly | 27.1 |
+| 8 | Chevrolet Equinox III | 2018 to 2024 | 0.0 | 7.2 | Dimensions, Engine codes, OBD socket partly | 27.0 |
+| 9 | Chevrolet Malibu IX | 2016 to 2025 | 0.0 | 6.4 | Dimensions, Engine codes, OBDb values partly, OBD socket partly | 26.8 |
+| 10 | Renault Master III | 2010 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 25.4 |
+| 11 | Toyota Camry XV50 | 2011 to 2017 | 0.0 | 10.1 | Dimensions, Engine codes, OBD socket partly | 25.2 |
+| 12 | Opel Mokka A | 2012 to 2019 | 3.8 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 25.0 |
+| 13 | Peugeot 108 I | 2014 to 2021 | 3.5 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 24.2 |
+| 14 | Dodge Ram III | 2002 to 2008 | 0.1 | 4.2 | Dimensions, Engine codes, OBDb values, OBD socket partly | 23.7 |
+| 15 | Opel Vivaro C | from 2019 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.4 |
+| 16 | Peugeot 208 II | from 2019 | 3.9 | 0.0 | Engine codes, Maker codes, OBD socket | 23.4 |
+| 17 | Opel Crossland I | 2017 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.3 |
+| 18 | Renault Trafic III | from 2014 | 3.8 | 0.0 | Engine codes, Maker codes, OBD socket | 23.1 |
+| 19 | Lynk & Co 01 I | from 2017 | 1.6 | 0.0 | Engine codes, OBDb values, Control units, Maker codes, OBD socket partly | 22.9 |
+| 20 | Toyota Camry XV70 | 2017 to 2024 | 0.0 | 10.1 | Engine codes, OBD socket partly | 22.8 |
+| 21 | Peugeot 107 I | 2005 to 2014 | 5.7 | 0.0 | Engine codes, Maker codes, OBD socket | 22.8 |
+| 22 | Citroën C3 III | 2016 to 2024 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 22.5 |
+| 23 | Chevrolet Silverado K2XX | 2014 to 2018 | 0.0 | 8.7 | Dimensions, Engine codes, OBD socket partly | 21.9 |
+| 24 | Peugeot Boxer II | from 2006 | 1.8 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 21.7 |
+| 25 | Nissan Rogue T32 | 2014 to 2020 | 0.0 | 8.5 | Dimensions, Engine codes, OBD socket partly | 21.4 |
+| 26 | Peugeot 2008 II | from 2019 | 3.5 | 0.0 | Engine codes, Maker codes, OBD socket | 20.8 |
+| 27 | Opel Grandland I | 2017 to 2024 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 20.5 |
+| 28 | Peugeot Expert III | from 2016 | 1.9 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 20.4 |
+| 29 | Mini Mini F56 | 2014 to 2024 | 7.1 | 0.5 | Dimensions partly, Engine codes | 19.8 |
+| 30 | Renault Captur II | from 2019 | 3.2 | 0.0 | Engine codes, Maker codes, OBD socket | 19.1 |
+| 31 | Ford F-150 XIII | 2015 to 2020 | 0.0 | 9.3 | Dimensions, Engine codes | 18.7 |
+| 32 | Mercedes-Benz V-Klasse W447 | from 2014 | 3.9 | 0.4 | Engine codes, OBDb values partly, OBD socket partly | 18.2 |
+| 33 | Volvo XC40 I | from 2017 | 5.8 | 0.3 | Engine codes, OBD socket | 18.2 |
+| 34 | Ram 1500 IV | 2009 to 2024 | 0.2 | 7.8 | Engine codes, OBD socket partly | 18.1 |
+| 35 | Chevrolet Silverado T1XX | from 2019 | 0.0 | 8.0 | Engine codes, OBD socket partly | 18.1 |
+| 36 | Nissan Altima L34 | from 2019 | 0.0 | 4.8 | Dimensions, Engine codes, OBD socket partly | 18.0 |
+| 37 | Opel Astra J | 2009 to 2018 | 4.3 | 0.0 | OBDb values partly, Maker codes | 17.8 |
+| 38 | Renault Captur I | 2013 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes, OBD socket | 17.7 |
+| 39 | Ford F-150 XII | 2009 to 2014 | 0.0 | 7.0 | Dimensions, Engine codes, OBD socket partly | 17.6 |
+| 40 | Ford Explorer V | 2011 to 2019 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.3 |
+| 41 | Toyota Camry XV40 | 2006 to 2011 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.2 |
+| 42 | Toyota 4Runner N280 | 2009 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.6 |
+| 43 | Ford Escape III | 2013 to 2019 | 0.0 | 6.6 | Dimensions, Engine codes, OBD socket partly | 16.6 |
+| 44 | Kia Forte BD | 2018 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.5 |
+| 45 | Citroën C1 II | 2014 to 2022 | 2.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 16.4 |
+| 46 | Toyota Aygo X AB70 | from 2022 | 2.4 | 0.0 | Engine codes, OBDb values, OBD socket partly | 16.4 |
+| 47 | Chevrolet Silverado GMT900 | 2007 to 2013 | 0.0 | 6.5 | Dimensions, Engine codes, OBD socket partly | 16.4 |
+| 48 | Suzuki Alto GF | 2009 to 2014 | 2.2 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 16.3 |
+| 49 | Suzuki Swift AZ | 2017 to 2026 | 1.6 | 0.0 | Engine codes, OBDb values partly, Control units, OBD socket partly | 16.1 |
+| 50 | Citroën Jumper II | from 2006 | 1.3 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 16.0 |
+| 51 | Opel Combo E | from 2018 | 1.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 16.0 |
+| 52 | Dodge Charger VII | 2011 to 2023 | 0.0 | 6.4 | Dimensions, Engine codes, OBD socket partly | 15.9 |
+| 53 | Suzuki Vitara LY | from 2015 | 2.4 | 0.0 | Engine codes, Control units, OBD socket partly | 15.9 |
+| 54 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
+| 55 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
+| 56 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
+| 57 | Suzuki Swift FZ | 2010 to 2017 | 2.1 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.5 |
+| 58 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
+| 59 | Renault Clio V | 2019 to 2026 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
+| 60 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
+| 61 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
+| 62 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
+| 63 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
+| 64 | Citroën Berlingo III | from 2018 | 1.7 | 0.0 | Engine codes, OBDb values, Maker codes | 14.9 |
+| 65 | Nissan Sentra B17 | 2013 to 2019 | 0.0 | 5.9 | Dimensions, Engine codes, OBD socket partly | 14.7 |
+| 66 | Ford Edge II (USA) | 2015 to 2024 | 0.0 | 3.2 | Dimensions, Engine codes, OBD socket | 14.6 |
+| 67 | Ram 1500 V | from 2019 | 0.3 | 6.2 | Engine codes, OBD socket partly | 14.6 |
+| 68 | Opel Insignia A | 2008 to 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes | 14.2 |
+| 69 | Mitsubishi Space Star A00 | from 2012 | 1.4 | 0.7 | Engine codes, OBDb values, OBD socket partly | 14.2 |
+| 70 | Peugeot 206 I | 1998 to 2012 | 2.2 | 0.0 | Dimensions partly, Engine codes, OBDb values, Maker codes | 14.2 |
+| 71 | Mercedes-Benz Sprinter W906 | 2006 to 2018 | 3.2 | 0.3 | Engine codes, OBDb values | 14.0 |
+| 72 | Opel Karl I | 2015 to 2019 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 14.0 |
+| 73 | Iveco Daily VII | from 2019 | 0.8 | 0.0 | Dimensions, Engine codes, OBDb values, Control units, Maker codes, OBD socket | 13.9 |
+| 74 | Ford Focus Mk3 | 2010 to 2018 | 8.6 | 5.2 | Engine codes | 13.8 |
+| 75 | Opel Astra K | 2015 to 2021 | 4.0 | 0.0 | Engine codes, OBDb values partly, Maker codes | 13.7 |
+| 76 | Renault Clio IV | 2012 to 2021 | 4.5 | 0.0 | Maker codes, OBD socket | 13.5 |
+| 77 | Suzuki Swift RS | 2004 to 2010 | 1.8 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 13.5 |
+| 78 | Honda Accord IX | 2012 to 2017 | 0.0 | 8.9 | Engine codes, OBD socket partly | 13.4 |
+| 79 | Toyota Tacoma N300 | 2015 to 2023 | 0.0 | 5.3 | Dimensions, Engine codes, OBD socket partly | 13.3 |
+| 80 | Peugeot 208 I | 2012 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes | 13.3 |
 
 ### Gaps by maker family
 
@@ -195,10 +195,7 @@ Control unit addresses and maker codes apply to a whole family. Makes without a 
 
 | Make | Family | Control units | Maker codes | Share per 1,000 |
 |---|---|---:|---:|---:|
-| Kia | HYUNDAI | missing | 252 | 79.9 |
-| Hyundai | HYUNDAI | missing | 252 | 77.4 |
 | Opel | OPEL | 18 | missing | 70.3 |
-| Mercedes-Benz | MERCEDES | missing | 166 | 69.4 |
 | Peugeot | PSA | 41 | missing | 52.3 |
 | Renault | RENAULT | 31 | missing | 49.3 |
 | Citroën | PSA | 41 | missing | 30.4 |
@@ -207,14 +204,12 @@ Control unit addresses and maker codes apply to a whole family. Makes without a 
 | Dacia | RENAULT | 31 | missing | 7.9 |
 | MG | MG | 24 | missing | 6.0 |
 | DS | PSA | 41 | missing | 2.6 |
-| Smart | MERCEDES | missing | 166 | 2.1 |
 | Daihatsu | DAIHATSU | missing | missing | 1.8 |
 | Saab | SAAB | missing | 101 | 1.8 |
 | Iveco | none | missing | missing | 1.7 |
 | Lynk & Co | none | missing | missing | 1.7 |
 | BYD | BYD | missing | missing | 1.6 |
 | Isuzu | ISUZU | missing | 10 | 1.3 |
-| Genesis | HYUNDAI | missing | 252 | 1.1 |
 | MAN | none | missing | missing | 0.7 |
 | Jaecoo | CHERY | missing | missing | 0.5 |
 | SsangYong | none | missing | missing | 0.5 |
@@ -225,6 +220,11 @@ Control unit addresses and maker codes apply to a whole family. Makes without a 
 | Aston Martin | none | missing | missing | 0.3 |
 | Leapmotor | none | missing | missing | 0.3 |
 | Ferrari | none | missing | missing | 0.3 |
+| Rover | none | missing | missing | 0.2 |
+| Xpeng | none | missing | missing | 0.2 |
+| Zeekr | none | missing | missing | 0.2 |
+| Lotus | none | missing | missing | 0.2 |
+| Rivian | RIVIAN | missing | missing | 0.2 |
 
 ## Open: only a test on the car clears these
 
@@ -271,7 +271,7 @@ Values where the sources contradict each other or no answer from a real car is r
 
 - What is counted is whether data is there, not whether it is right. None of it is tested on a car.
 - "OBDb values: yes" means that a pack applies to every build year. OBDb leaves many packs open at the top; a new model year is then assumed, not proven. How many values the car really answers is not shown here.
-- Control units and maker codes are counted per maker family. "yes" means that the family has a list, not that it is complete for this generation. For BMW and Mini these are their own fault numbers, which only cars from about 2008 report; the two codes of the Opel Ampera do not count. For Suzuki, Saab, BYD and Maxus only two to four control units are known, that counts as a gap.
+- Control units and maker codes are counted per maker family. "yes" means that the family has a list, not that it is complete for this generation. For BMW and Mini these are their own fault numbers, which only cars from about 2008 report; the two codes of the Opel Ampera do not count. A family that is searched over all addresses and has fewer than 12 known control units, such as Suzuki, Saab or BYD, counts as a gap.
 - "Generation from the VIN: yes" means that at least one pattern leads to it, from the catalog (VW group, Mercedes, Porsche) or from `data/vin/models.csv`. Not every car of the generation carries a known pattern, and some patterns stand for several models; then all are offered. Otherwise the VIN gives make and model year. Generations that ended before 1981 do not count: their numbers do not yet have 17 characters.
 - For Europe there is no free count per model over all countries. The Netherlands and the United Kingdom stand in; makes like Dacia, Renault or Fiat are more common in the south and east, electric cars more common in the Netherlands than average.
 - The USA are the cars in police-reported crashes 2024, extrapolated. That is a stand-in for the stock, not a registration figure, and rare models are missing from it.
@@ -482,7 +482,7 @@ Share of generations with data; empty where the question does not apply.
 | GAZ | 13 | 1932 to today | 0% | 54% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Geely | 60 | 1998 to today | 35% | 30% | 0% | 0% | 0% | 0% | 2% | 0.1 |
 | GEM | 1 | 1998 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Genesis | 9 | 2016 to today | 89% | 42% | 0% | 54% | 0% | 100% | 44% | 1.1 |
+| Genesis | 9 | 2016 to today | 89% | 42% | 0% | 54% | 100% | 100% | 44% | 1.1 |
 | Geo | 7 | 1989 to 1997 | 29% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Ginetta | 8 | 1959 to today | 0% | 19% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Giocattolo | 1 | 1986 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
@@ -529,7 +529,7 @@ Share of generations with data; empty where the question does not apply.
 | Humber | 10 | 1930 to 1976 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Hummer | 3 | 1992 to 2010 | 67% | 75% | 0% | 0% | 100% | 100% | 33% | 0.4 |
 | Hurtan | 2 | 1997 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Hyundai | 124 | 1975 to today | 74% | 49% | 0% | 56% | 0% | 100% | 27% | 77.4 |
+| Hyundai | 124 | 1975 to today | 74% | 49% | 0% | 56% | 100% | 100% | 27% | 77.4 |
 | ICH-X | 2 | 2023 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | IES | 1 | 1983 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | IFA | 3 | 1949 to 1959 |  | 58% | 0% |  |  |  |  | 0.0 |
@@ -572,7 +572,7 @@ Share of generations with data; empty where the question does not apply.
 | Kawei | 1 | 2014 to 2017 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Kewet | 1 | 1991 to 1998 | 0% | 25% |  |  |  |  |  | 0.0 |
 | Keyton | 2 | 2014 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Kia | 94 | 1980 to today | 86% | 59% | 0% | 62% | 0% | 100% | 32% | 79.9 |
+| Kia | 94 | 1980 to today | 86% | 59% | 0% | 62% | 100% | 100% | 32% | 79.9 |
 | King Long | 2 | 2014 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Kleinschnittger | 1 | 1950 to 1957 |  | 75% | 0% |  |  |  |  | 0.0 |
 | Koenigsegg | 9 | 2002 to today | 0% | 58% | 0% | 0% | 0% | 0% | 0% | 0.0 |
@@ -621,14 +621,14 @@ Share of generations with data; empty where the question does not apply.
 | Mastretta | 1 | 2011 to 2014 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Matra | 5 | 1962 to 1984 | 0% | 50% | 0% |  |  |  |  | 0.0 |
 | Maxus | 22 | 2011 to today | 73% | 36% | 0% | 0% | 0% | 0% | 14% | 0.4 |
-| Maybach | 8 | 1930 to 2012 | 100% | 12% | 0% | 0% | 0% | 100% | 0% | 0.0 |
+| Maybach | 8 | 1930 to 2012 | 100% | 12% | 0% | 0% | 100% | 100% | 0% | 0.0 |
 | Mazda | 174 | 1959 to today | 55% | 26% | 0% | 34% | 100% | 100% | 20% | 32.9 |
 | McLaren | 13 | 1992 to today | 62% | 69% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Mega | 9 | 1992 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Mekong | 1 | 1992 to 1997 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Melex | 2 | 2016 to today | 0% | 50% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Melkus | 2 | 1969 to 2012 | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Mercedes-Benz | 159 | 1930 to today | 76% | 57% | 4% | 50% | 0% | 100% | 38% | 69.4 |
+| Mercedes-Benz | 159 | 1930 to today | 76% | 57% | 4% | 50% | 100% | 100% | 38% | 69.4 |
 | Mercury | 82 | 1939 to 2011 | 70% | 7% | 0% | 0% | 100% | 100% | 24% | 2.5 |
 | Merkur | 2 | 1984 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Messerschmitt | 3 | 1953 to 1964 |  | 0% | 0% |  |  |  |  | 0.0 |
@@ -761,7 +761,7 @@ Share of generations with data; empty where the question does not apply.
 | SiTech | 1 | 2018 to 2026 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Škoda | 59 | 1931 to today | 62% | 62% | 5% | 17% | 100% | 100% | 45% | 26.8 |
 | Skywell | 2 | 2015 to today | 50% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Smart | 11 | 1998 to today | 82% | 68% | 0% | 27% | 0% | 100% | 27% | 2.1 |
+| Smart | 11 | 1998 to today | 82% | 68% | 0% | 27% | 100% | 100% | 27% | 2.1 |
 | Solectria | 1 | 1991 to 2004 | 0% | 0% |  |  |  |  |  | 0.0 |
 | Soueast | 6 | 2003 to today | 17% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Sportequipe | 7 | 2023 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
@@ -5319,15 +5319,15 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| G70 IK | from 2017 | yes | yes | no | yes | no | yes | partly |
-| G80 DH | 2016 to 2020 | yes | no | no | yes | no | yes | partly |
-| G80 RG3 | from 2020 | yes | no | no | yes | no | yes | partly |
-| G90 HI | 2016 to 2021 | yes | no | no | no | no | yes | partly |
-| G90 RS4 | from 2021 | yes | no | no | no | no | yes | partly |
-| GV60 JW1 | from 2021 | yes | yes |  | partly | no | yes | partly |
-| GV70 JK1 | from 2020 | yes | yes | no | no | no | yes | partly |
-| GV80 JX1 | from 2020 | yes | partly | no | yes | no | yes | partly |
-| GV90 JG1 | from 2026 | no | no |  | no | no | yes | no |
+| G70 IK | from 2017 | yes | yes | no | yes | yes | yes | partly |
+| G80 DH | 2016 to 2020 | yes | no | no | yes | yes | yes | partly |
+| G80 RG3 | from 2020 | yes | no | no | yes | yes | yes | partly |
+| G90 HI | 2016 to 2021 | yes | no | no | no | yes | yes | partly |
+| G90 RS4 | from 2021 | yes | no | no | no | yes | yes | partly |
+| GV60 JW1 | from 2021 | yes | yes |  | partly | yes | yes | partly |
+| GV70 JK1 | from 2020 | yes | yes | no | no | yes | yes | partly |
+| GV80 JX1 | from 2020 | yes | partly | no | yes | yes | yes | partly |
+| GV90 JG1 | from 2026 | no | no |  | no | yes | yes | no |
 
 </details>
 
@@ -6339,126 +6339,126 @@ Share of generations with data; empty where the question does not apply.
 | Excel X2 | 1985 to 1994 | yes | no | no |  |  |  |  |
 | Accent X3 | 1994 to 1999 | yes | no | no | yes |  | yes | no |
 | Accent LC | 1999 to 2005 | yes | partly | no | yes |  | yes | no |
-| Accent MC | 2005 to 2011 | yes | partly | no | yes | no | yes | partly |
-| Getz TB | 2002 to 2011 | yes | partly | no | no | no | yes | partly |
-| Atos MX | 1997 to 2008 | yes | partly | no | no | no | yes | no |
-| i10 PA | 2007 to 2013 | yes | no | no | yes | no | yes | partly |
-| i10 IA | 2013 to 2019 | yes | yes | no | yes | no | yes | partly |
-| i10 AC3 | from 2019 | yes | yes | no | yes | no | yes | partly |
-| i20 PB | 2008 to 2014 | yes | no | no | yes | no | yes | yes |
-| i20 GB | 2014 to 2020 | yes | yes | no | yes | no | yes | yes |
-| i20 BC3 | from 2020 | yes | yes | no | yes | no | yes | partly |
-| Bayon BC3 | from 2021 | yes | yes | no | yes | no | yes | partly |
-| ix20 JC | 2010 to 2019 | yes | yes | no | no | no | yes | partly |
-| i30 FD | 2007 to 2012 | yes | yes | no | yes | no | yes | yes |
-| i30 GD | 2012 to 2017 | yes | yes | no | yes | no | yes | yes |
-| i30 PD | from 2017 | yes | yes | no | yes | no | yes | yes |
+| Accent MC | 2005 to 2011 | yes | partly | no | yes | yes | yes | partly |
+| Getz TB | 2002 to 2011 | yes | partly | no | no | yes | yes | partly |
+| Atos MX | 1997 to 2008 | yes | partly | no | no | yes | yes | no |
+| i10 PA | 2007 to 2013 | yes | no | no | yes | yes | yes | partly |
+| i10 IA | 2013 to 2019 | yes | yes | no | yes | yes | yes | partly |
+| i10 AC3 | from 2019 | yes | yes | no | yes | yes | yes | partly |
+| i20 PB | 2008 to 2014 | yes | no | no | yes | yes | yes | yes |
+| i20 GB | 2014 to 2020 | yes | yes | no | yes | yes | yes | yes |
+| i20 BC3 | from 2020 | yes | yes | no | yes | yes | yes | partly |
+| Bayon BC3 | from 2021 | yes | yes | no | yes | yes | yes | partly |
+| ix20 JC | 2010 to 2019 | yes | yes | no | no | yes | yes | partly |
+| i30 FD | 2007 to 2012 | yes | yes | no | yes | yes | yes | yes |
+| i30 GD | 2012 to 2017 | yes | yes | no | yes | yes | yes | yes |
+| i30 PD | from 2017 | yes | yes | no | yes | yes | yes | yes |
 | Elantra J1 | 1990 to 1995 | no | no | no |  |  |  |  |
 | Elantra J2 | 1995 to 2000 | yes | partly | no | yes |  | yes | no |
 | Elantra XD | 2000 to 2006 | yes | partly | no | yes |  | yes | partly |
-| Elantra HD | 2006 to 2010 | yes | no | no | yes | no | yes | partly |
-| Elantra MD | 2010 to 2015 | yes | no | no | yes | no | yes | partly |
-| Elantra AD | 2015 to 2020 | yes | no | no | yes | no | yes | partly |
-| Elantra CN7 | from 2020 | yes | no | no | yes | no | yes | partly |
+| Elantra HD | 2006 to 2010 | yes | no | no | yes | yes | yes | partly |
+| Elantra MD | 2010 to 2015 | yes | no | no | yes | yes | yes | partly |
+| Elantra AD | 2015 to 2020 | yes | no | no | yes | yes | yes | partly |
+| Elantra CN7 | from 2020 | yes | no | no | yes | yes | yes | partly |
 | Sonata Y2 | 1988 to 1993 | yes | no | no |  |  |  |  |
 | Sonata Y3 | 1993 to 1998 | yes | no | no | yes |  | yes | no |
 | Sonata EF | 1998 to 2004 | yes | partly | no | yes |  | yes | partly |
-| Sonata NF | 2004 to 2009 | yes | partly | no | yes | no | yes | partly |
-| Sonata YF | 2009 to 2014 | yes | no | no | yes | no | yes | partly |
-| Sonata LF | 2014 to 2019 | yes | no | no | yes | no | yes | partly |
-| Sonata DN8 | from 2019 | yes | no | no | yes | no | yes | partly |
+| Sonata NF | 2004 to 2009 | yes | partly | no | yes | yes | yes | partly |
+| Sonata YF | 2009 to 2014 | yes | no | no | yes | yes | yes | partly |
+| Sonata LF | 2014 to 2019 | yes | no | no | yes | yes | yes | partly |
+| Sonata DN8 | from 2019 | yes | no | no | yes | yes | yes | partly |
 | XG XG | 1998 to 2005 | yes | partly | no | no |  | yes | partly |
-| Grandeur TG | 2005 to 2011 | yes | partly | no | partly | no | yes | partly |
-| i40 VF | 2011 to 2019 | yes | yes | no | yes | no | yes | partly |
+| Grandeur TG | 2005 to 2011 | yes | partly | no | partly | yes | yes | partly |
+| i40 VF | 2011 to 2019 | yes | yes | no | yes | yes | yes | partly |
 | Coupé RD | 1996 to 2002 | yes | partly | no | no |  | yes | no |
-| Coupé GK | 2001 to 2008 | yes | yes | no | no | no | yes | partly |
-| Veloster FS | 2011 to 2018 | yes | yes | no | yes | no | yes | partly |
-| Matrix FC | 2001 to 2010 | yes | yes | no | no | no | yes | partly |
-| Trajet FO | 2000 to 2008 | yes | yes | no | no | no | yes | no |
+| Coupé GK | 2001 to 2008 | yes | yes | no | no | yes | yes | partly |
+| Veloster FS | 2011 to 2018 | yes | yes | no | yes | yes | yes | partly |
+| Matrix FC | 2001 to 2010 | yes | yes | no | no | yes | yes | partly |
+| Trajet FO | 2000 to 2008 | yes | yes | no | no | yes | yes | no |
 | H-1 A1 | 1997 to 2007 | yes | no | no | no |  | yes | no |
-| H-1 TQ | 2007 to 2021 | yes | partly | no | no | no | yes | partly |
-| Staria US4 | from 2021 | yes | yes | no | yes | no | yes | partly |
+| H-1 TQ | 2007 to 2021 | yes | partly | no | no | yes | yes | partly |
+| Staria US4 | from 2021 | yes | yes | no | yes | yes | yes | partly |
 | Galloper I | 1991 to 2003 | yes | partly | no | no |  | yes | no |
 | Terracan HP | 2001 to 2007 | yes | partly | no | no |  | yes | no |
 | Santa Fe SM | 2000 to 2006 | yes | partly | no | yes |  | yes | partly |
-| Santa Fe CM | 2006 to 2012 | yes | partly | no | yes | no | yes | partly |
-| Santa Fe DM | 2012 to 2018 | yes | yes | no | yes | no | yes | partly |
-| Santa Fe TM | 2018 to 2023 | yes | yes | no | yes | no | yes | partly |
-| Santa Fe MX5 | from 2023 | yes | yes | no | yes | no | yes | partly |
-| Tucson JM | 2004 to 2010 | yes | partly | no | yes | no | yes | yes |
-| ix35 LM | 2009 to 2015 | yes | yes | no | no | no | yes | yes |
-| Tucson TL | 2015 to 2020 | yes | yes | no | yes | no | yes | yes |
-| Tucson NX4 | from 2020 | yes | yes | no | yes | no | yes | yes |
-| Kona OS | 2017 to 2023 | yes | yes | no | yes | no | yes | yes |
-| Kona SX2 | from 2023 | yes | yes | no | yes | no | yes | partly |
-| Ioniq AE | 2016 to 2022 | yes | yes | no | yes | no | yes | partly |
-| Ioniq 5 NE | from 2021 | yes | yes |  | yes | no | yes | partly |
-| Ioniq 6 CE | from 2022 | yes | yes |  | yes | no | yes | partly |
-| Inster AX1 | from 2024 | yes | yes |  | no | no | yes | partly |
-| Palisade LX2 | 2018 to 2025 | yes | partly | no | yes | no | yes | partly |
-| Palisade II | from 2026 | yes | no | no | yes | no | yes | no |
-| Santa Cruz NX4a | from 2021 | yes | partly | no | yes | no | yes | partly |
-| Genesis Coupe BK | 2008 to 2016 | yes | no | no | no | no | yes | partly |
-| Accent IV | 2012 to 2017 | yes | no | no | yes | no | yes | no |
-| Accent V | 2018 to 2022 | yes | no | no | yes | no | yes | no |
-| Venue I | from 2020 | yes | yes | no | yes | no | yes | no |
-| Genesis I | 2009 to 2014 | yes | no | no | yes | no | yes | no |
-| Genesis II | 2015 to 2016 | yes | no | no | yes | no | yes | no |
-| Genesis Coupe I | 2010 to 2016 | no | no | no | no | no | yes | no |
-| Veracruz I | 2007 to 2012 | yes | partly | no | yes | no | yes | no |
-| Equus I | 2011 to 2016 | yes | no | no | no | no | yes | no |
-| Ioniq 9 I | from 2025 | yes | yes |  | yes | no | yes | partly |
-| Ioniq 3 I | from 2026 | yes | yes |  | no | no | yes | no |
-| Nexo I | from 2018 | yes | yes |  | no | no | yes | no |
-| HB20 I | 2012 to 2019 | no | no | no | yes | no | yes | no |
-| HB20 II | from 2019 | no | no | no | yes | no | yes | no |
-| Entourage I | 2006 to 2009 | yes | yes | no | no | no | yes | no |
+| Santa Fe CM | 2006 to 2012 | yes | partly | no | yes | yes | yes | partly |
+| Santa Fe DM | 2012 to 2018 | yes | yes | no | yes | yes | yes | partly |
+| Santa Fe TM | 2018 to 2023 | yes | yes | no | yes | yes | yes | partly |
+| Santa Fe MX5 | from 2023 | yes | yes | no | yes | yes | yes | partly |
+| Tucson JM | 2004 to 2010 | yes | partly | no | yes | yes | yes | yes |
+| ix35 LM | 2009 to 2015 | yes | yes | no | no | yes | yes | yes |
+| Tucson TL | 2015 to 2020 | yes | yes | no | yes | yes | yes | yes |
+| Tucson NX4 | from 2020 | yes | yes | no | yes | yes | yes | yes |
+| Kona OS | 2017 to 2023 | yes | yes | no | yes | yes | yes | yes |
+| Kona SX2 | from 2023 | yes | yes | no | yes | yes | yes | partly |
+| Ioniq AE | 2016 to 2022 | yes | yes | no | yes | yes | yes | partly |
+| Ioniq 5 NE | from 2021 | yes | yes |  | yes | yes | yes | partly |
+| Ioniq 6 CE | from 2022 | yes | yes |  | yes | yes | yes | partly |
+| Inster AX1 | from 2024 | yes | yes |  | no | yes | yes | partly |
+| Palisade LX2 | 2018 to 2025 | yes | partly | no | yes | yes | yes | partly |
+| Palisade II | from 2026 | yes | no | no | yes | yes | yes | no |
+| Santa Cruz NX4a | from 2021 | yes | partly | no | yes | yes | yes | partly |
+| Genesis Coupe BK | 2008 to 2016 | yes | no | no | no | yes | yes | partly |
+| Accent IV | 2012 to 2017 | yes | no | no | yes | yes | yes | no |
+| Accent V | 2018 to 2022 | yes | no | no | yes | yes | yes | no |
+| Venue I | from 2020 | yes | yes | no | yes | yes | yes | no |
+| Genesis I | 2009 to 2014 | yes | no | no | yes | yes | yes | no |
+| Genesis II | 2015 to 2016 | yes | no | no | yes | yes | yes | no |
+| Genesis Coupe I | 2010 to 2016 | no | no | no | no | yes | yes | no |
+| Veracruz I | 2007 to 2012 | yes | partly | no | yes | yes | yes | no |
+| Equus I | 2011 to 2016 | yes | no | no | no | yes | yes | no |
+| Ioniq 9 I | from 2025 | yes | yes |  | yes | yes | yes | partly |
+| Ioniq 3 I | from 2026 | yes | yes |  | no | yes | yes | no |
+| Nexo I | from 2018 | yes | yes |  | no | yes | yes | no |
+| HB20 I | 2012 to 2019 | no | no | no | yes | yes | yes | no |
+| HB20 II | from 2019 | no | no | no | yes | yes | yes | no |
+| Entourage I | 2006 to 2009 | yes | yes | no | no | yes | yes | no |
 | Stellar I | 1983 to 1992 | yes | yes | no |  |  |  |  |
 | Sonata Y1 | 1985 to 1988 | no | no | no |  |  |  |  |
 | Grandeur L | 1986 to 1992 | yes | no | no |  |  |  |  |
 | Grandeur LX | 1992 to 1998 | yes | no | no |  |  |  |  |
-| Grandeur HG | 2011 to 2017 | yes | no | no | yes | no | yes | no |
-| Grandeur IG | 2016 to 2022 | yes | no | no | yes | no | yes | no |
-| Grandeur GN7 | from 2022 | yes | no | no | yes | no | yes | no |
+| Grandeur HG | 2011 to 2017 | yes | no | no | yes | yes | yes | no |
+| Grandeur IG | 2016 to 2022 | yes | no | no | yes | yes | yes | no |
+| Grandeur GN7 | from 2022 | yes | no | no | yes | yes | yes | no |
 | Dynasty LX | 1996 to 2005 | no | yes | no | no |  | yes | no |
-| Equus LZ | 1999 to 2009 | no | no | no | no | no | yes | no |
+| Equus LZ | 1999 to 2009 | no | no | no | no | yes | yes | no |
 | Scoupe I | 1990 to 1995 | yes | yes | no |  |  |  |  |
-| Accent BN7 | from 2023 | no | no | no | yes | no | yes | no |
-| Santro AH2 | 2018 to 2022 | yes | partly | no | no | no | yes | no |
-| Eon HA | 2011 to 2019 | yes | yes | no | no | no | yes | no |
-| Xcent BA | 2014 to 2020 | no | yes | no | no | no | yes | no |
-| Aura AI3 | from 2020 | no | yes | no | no | no | yes | no |
-| Exter AI3 | from 2023 | no | no | no | no | no | yes | no |
-| Creta GS | 2014 to 2021 | yes | no | no | no | no | yes | no |
-| Creta SU2 | from 2019 | yes | no | no | no | no | yes | no |
-| Alcazar SU2i | from 2021 | no | yes | no | no | no | yes | no |
-| Venue QU2 | from 2025 | no | no | no | yes | no | yes | no |
-| Stargazer KS | from 2022 | no | yes | no | no | no | yes | no |
-| Custo KU | from 2021 | no | yes | no | no | no | yes | no |
-| Celesta I | 2017 to 2023 | no | no | no | no | no | yes | no |
-| Reina CB | 2017 to 2021 | no | partly | no | no | no | yes | no |
-| Mistra CF | 2013 to 2020 | no | no | no | no | no | yes | no |
-| Mistra DU2 | 2020 to 2023 | no | no | no | no | no | yes | no |
-| Lafesta SQ | 2018 to 2025 | yes | partly | no | no | no | yes | no |
-| Mufasa NU2 | from 2023 | no | no | no | no | no | yes | no |
-| Elexio OE1 | from 2025 | no | partly |  | no | no | yes | no |
-| ix35 NU | 2017 to 2023 | no | yes | no | no | no | yes | no |
-| Casper AX1 | from 2021 | no | yes | no | no | no | yes | no |
-| Aslan AG | 2014 to 2017 | no | yes | no | no | no | yes | no |
-| Nexo NH2 | from 2025 | no | no |  | no | no | yes | no |
-| Veloster JS | 2018 to 2022 | yes | no | no | yes | no | yes | no |
+| Accent BN7 | from 2023 | no | no | no | yes | yes | yes | no |
+| Santro AH2 | 2018 to 2022 | yes | partly | no | no | yes | yes | no |
+| Eon HA | 2011 to 2019 | yes | yes | no | no | yes | yes | no |
+| Xcent BA | 2014 to 2020 | no | yes | no | no | yes | yes | no |
+| Aura AI3 | from 2020 | no | yes | no | no | yes | yes | no |
+| Exter AI3 | from 2023 | no | no | no | no | yes | yes | no |
+| Creta GS | 2014 to 2021 | yes | no | no | no | yes | yes | no |
+| Creta SU2 | from 2019 | yes | no | no | no | yes | yes | no |
+| Alcazar SU2i | from 2021 | no | yes | no | no | yes | yes | no |
+| Venue QU2 | from 2025 | no | no | no | yes | yes | yes | no |
+| Stargazer KS | from 2022 | no | yes | no | no | yes | yes | no |
+| Custo KU | from 2021 | no | yes | no | no | yes | yes | no |
+| Celesta I | 2017 to 2023 | no | no | no | no | yes | yes | no |
+| Reina CB | 2017 to 2021 | no | partly | no | no | yes | yes | no |
+| Mistra CF | 2013 to 2020 | no | no | no | no | yes | yes | no |
+| Mistra DU2 | 2020 to 2023 | no | no | no | no | yes | yes | no |
+| Lafesta SQ | 2018 to 2025 | yes | partly | no | no | yes | yes | no |
+| Mufasa NU2 | from 2023 | no | no | no | no | yes | yes | no |
+| Elexio OE1 | from 2025 | no | partly |  | no | yes | yes | no |
+| ix35 NU | 2017 to 2023 | no | yes | no | no | yes | yes | no |
+| Casper AX1 | from 2021 | no | yes | no | no | yes | yes | no |
+| Aslan AG | 2014 to 2017 | no | yes | no | no | yes | yes | no |
+| Nexo NH2 | from 2025 | no | no |  | no | yes | yes | no |
+| Veloster JS | 2018 to 2022 | yes | no | no | yes | yes | yes | no |
 | Santamo I | 1996 to 2002 | yes | no | no | no |  | yes | no |
-| H350 EU | from 2014 | yes | partly | no | no | no | yes | no |
-| ST1 I | from 2024 | no | no |  | no | no | yes | no |
-| Elantra CN8 | from 2026 | no | no | no | yes | no | yes | no |
-| Tucson NX5 | from 2026 | no | no | no | yes | no | yes | no |
-| i20 BC4 | from 2026 | no | no | no | yes | no | yes | no |
+| H350 EU | from 2014 | yes | partly | no | no | yes | yes | no |
+| ST1 I | from 2024 | no | no |  | no | yes | yes | no |
+| Elantra CN8 | from 2026 | no | no | no | yes | yes | yes | no |
+| Tucson NX5 | from 2026 | no | no | no | yes | yes | yes | no |
+| i20 BC4 | from 2026 | no | no | no | yes | yes | yes | no |
 | Porter I | 1977 to 1981 | yes | no | no |  |  |  |  |
 | Porter II | 1986 to 1996 | yes | no | no |  |  |  |  |
 | Porter III | 1996 to 2004 | yes | no | no | no |  | yes | no |
-| Porter HR | from 2004 | yes | no | no | no | no | yes | no |
+| Porter HR | from 2004 | yes | no | no | no | yes | yes | no |
 | Grace I | 1986 to 2004 | no | yes | no | no |  | yes | no |
-| Ioniq V EA1c | from 2026 | no | yes |  | no | no | yes | no |
+| Ioniq V EA1c | from 2026 | no | yes |  | no | yes | yes | no |
 
 </details>
 
@@ -7117,66 +7117,66 @@ Share of generations with data; empty where the question does not apply.
 | Sephia FA | 1992 to 1997 | yes | partly | no | no |  | yes | no |
 | Shuma FB | 1997 to 2004 | yes | yes | no | no |  | yes | no |
 | Rio DC | 2000 to 2005 | yes | partly | no | yes |  | yes | partly |
-| Rio JB | 2005 to 2011 | yes | no | no | yes | no | yes | partly |
-| Rio UB | 2011 to 2017 | yes | no | no | yes | no | yes | partly |
-| Rio YB | 2017 to 2023 | yes | yes | no | yes | no | yes | partly |
-| Picanto SA | 2004 to 2011 | yes | yes | no | yes | no | yes | partly |
-| Picanto TA | 2011 to 2017 | yes | partly | no | yes | no | yes | yes |
-| Picanto JA | from 2017 | yes | yes | no | yes | no | yes | yes |
-| Cerato LD | 2003 to 2008 | yes | partly | no | yes | no | yes | partly |
-| Cerato TD | 2008 to 2013 | yes | yes | no | yes | no | yes | partly |
-| Cee'd ED | 2006 to 2012 | yes | partly | no | no | no | yes | yes |
-| Cee'd JD | 2012 to 2018 | yes | yes | no | no | no | yes | yes |
-| Ceed CD | from 2018 | yes | yes | no | partly | no | yes | yes |
-| XCeed CD | from 2019 | yes | yes | no | yes | no | yes | partly |
+| Rio JB | 2005 to 2011 | yes | no | no | yes | yes | yes | partly |
+| Rio UB | 2011 to 2017 | yes | no | no | yes | yes | yes | partly |
+| Rio YB | 2017 to 2023 | yes | yes | no | yes | yes | yes | partly |
+| Picanto SA | 2004 to 2011 | yes | yes | no | yes | yes | yes | partly |
+| Picanto TA | 2011 to 2017 | yes | partly | no | yes | yes | yes | yes |
+| Picanto JA | from 2017 | yes | yes | no | yes | yes | yes | yes |
+| Cerato LD | 2003 to 2008 | yes | partly | no | yes | yes | yes | partly |
+| Cerato TD | 2008 to 2013 | yes | yes | no | yes | yes | yes | partly |
+| Cee'd ED | 2006 to 2012 | yes | partly | no | no | yes | yes | yes |
+| Cee'd JD | 2012 to 2018 | yes | yes | no | no | yes | yes | yes |
+| Ceed CD | from 2018 | yes | yes | no | partly | yes | yes | yes |
+| XCeed CD | from 2019 | yes | yes | no | yes | yes | yes | partly |
 | Carens FC | 1999 to 2006 | yes | partly | no | yes |  | yes | no |
-| Carens UN | 2006 to 2013 | yes | partly | no | yes | no | yes | partly |
-| Carens RP | 2013 to 2019 | yes | yes | no | yes | no | yes | partly |
-| Venga YN | 2009 to 2019 | yes | yes | no | no | no | yes | partly |
-| Soul AM | 2008 to 2014 | yes | partly | no | yes | no | yes | partly |
-| Soul PS | 2014 to 2019 | yes | yes | no | yes | no | yes | partly |
-| Soul SK3 | from 2019 | yes | yes |  | yes | no | yes | partly |
+| Carens UN | 2006 to 2013 | yes | partly | no | yes | yes | yes | partly |
+| Carens RP | 2013 to 2019 | yes | yes | no | yes | yes | yes | partly |
+| Venga YN | 2009 to 2019 | yes | yes | no | no | yes | yes | partly |
+| Soul AM | 2008 to 2014 | yes | partly | no | yes | yes | yes | partly |
+| Soul PS | 2014 to 2019 | yes | yes | no | yes | yes | yes | partly |
+| Soul SK3 | from 2019 | yes | yes |  | yes | yes | yes | partly |
 | Sportage NB-7 | 1993 to 2004 | yes | no | no | yes |  | yes | no |
-| Sportage KM | 2004 to 2010 | yes | partly | no | yes | no | yes | partly |
-| Sportage SL | 2010 to 2016 | yes | yes | no | yes | no | yes | yes |
-| Sportage QL | 2016 to 2021 | yes | yes | no | yes | no | yes | yes |
-| Sportage NQ5 | from 2021 | yes | yes | no | yes | no | yes | yes |
-| Sorento BL | 2002 to 2009 | yes | partly | no | yes | no | yes | partly |
-| Sorento XM | 2009 to 2014 | yes | partly | no | yes | no | yes | partly |
-| Sorento UM | 2014 to 2020 | yes | yes | no | yes | no | yes | partly |
-| Sorento MQ4 | from 2020 | yes | yes | no | yes | no | yes | partly |
+| Sportage KM | 2004 to 2010 | yes | partly | no | yes | yes | yes | partly |
+| Sportage SL | 2010 to 2016 | yes | yes | no | yes | yes | yes | yes |
+| Sportage QL | 2016 to 2021 | yes | yes | no | yes | yes | yes | yes |
+| Sportage NQ5 | from 2021 | yes | yes | no | yes | yes | yes | yes |
+| Sorento BL | 2002 to 2009 | yes | partly | no | yes | yes | yes | partly |
+| Sorento XM | 2009 to 2014 | yes | partly | no | yes | yes | yes | partly |
+| Sorento UM | 2014 to 2020 | yes | yes | no | yes | yes | yes | partly |
+| Sorento MQ4 | from 2020 | yes | yes | no | yes | yes | yes | partly |
 | Carnival UP | 1998 to 2006 | yes | partly | no | yes |  | yes | no |
-| Carnival VQ | 2006 to 2014 | yes | partly | no | yes | no | yes | partly |
-| Carnival YP | 2014 to 2020 | yes | no | no | yes | no | yes | partly |
-| Carnival KA4 | from 2020 | yes | no | no | yes | no | yes | partly |
+| Carnival VQ | 2006 to 2014 | yes | partly | no | yes | yes | yes | partly |
+| Carnival YP | 2014 to 2020 | yes | no | no | yes | yes | yes | partly |
+| Carnival KA4 | from 2020 | yes | no | no | yes | yes | yes | partly |
 | Magentis MS | 2000 to 2005 | yes | partly | no | no |  | yes | partly |
-| Magentis MG | 2005 to 2010 | yes | partly | no | no | no | yes | partly |
-| Optima TF | 2010 to 2015 | yes | yes | no | yes | no | yes | partly |
-| Optima JF | 2015 to 2020 | yes | yes | no | yes | no | yes | partly |
-| K5 DL3 | from 2020 | yes | no | no | yes | no | yes | partly |
-| Opirus GH | 2003 to 2010 | yes | yes | no | no | no | yes | partly |
-| Niro DE | 2016 to 2022 | yes | yes | no | yes | no | yes | yes |
-| Niro SG2 | from 2022 | yes | yes | no | yes | no | yes | partly |
-| Stonic YB | from 2017 | yes | yes | no | yes | no | yes | partly |
-| Stinger CK | 2017 to 2023 | yes | yes | no | partly | no | yes | partly |
-| EV6 CV | from 2021 | yes | yes |  | yes | no | yes | partly |
-| EV9 MV | from 2023 | yes | yes |  | yes | no | yes | partly |
-| EV3 SV1 | from 2024 | yes | yes |  | yes | no | yes | partly |
-| Telluride ON | 2019 to 2026 | yes | yes | no | partly | no | yes | partly |
-| Telluride II | from 2027 | yes | no | no | yes | no | yes | no |
-| Forte YD | 2013 to 2018 | yes | no | no | yes | no | yes | partly |
-| Forte BD | 2018 to 2024 | yes | no | no | yes | no | yes | partly |
-| Seltos I | 2021 to 2026 | yes | no | no | yes | no | yes | no |
-| Seltos II | from 2026 | yes | no | no | yes | no | yes | no |
-| Cadenza I | 2009 to 2016 | yes | no | no | partly | no | yes | no |
-| Cadenza II | 2017 to 2020 | yes | no | no | yes | no | yes | no |
-| EV4 I | from 2025 | yes | yes |  | no | no | yes | partly |
-| EV5 I | from 2025 | yes | yes |  | no | no | yes | partly |
-| EV2 I | from 2026 | yes | yes |  | no | no | yes | no |
-| K4 I | from 2025 | yes | yes | no | yes | no | yes | no |
-| PV5 I | from 2025 | yes | yes |  | no | no | yes | no |
-| Sonet QY | from 2020 | yes | yes | no | yes | no | yes | no |
-| Tasman TK | from 2025 | yes | no | no | yes | no | yes | no |
+| Magentis MG | 2005 to 2010 | yes | partly | no | no | yes | yes | partly |
+| Optima TF | 2010 to 2015 | yes | yes | no | yes | yes | yes | partly |
+| Optima JF | 2015 to 2020 | yes | yes | no | yes | yes | yes | partly |
+| K5 DL3 | from 2020 | yes | no | no | yes | yes | yes | partly |
+| Opirus GH | 2003 to 2010 | yes | yes | no | no | yes | yes | partly |
+| Niro DE | 2016 to 2022 | yes | yes | no | yes | yes | yes | yes |
+| Niro SG2 | from 2022 | yes | yes | no | yes | yes | yes | partly |
+| Stonic YB | from 2017 | yes | yes | no | yes | yes | yes | partly |
+| Stinger CK | 2017 to 2023 | yes | yes | no | partly | yes | yes | partly |
+| EV6 CV | from 2021 | yes | yes |  | yes | yes | yes | partly |
+| EV9 MV | from 2023 | yes | yes |  | yes | yes | yes | partly |
+| EV3 SV1 | from 2024 | yes | yes |  | yes | yes | yes | partly |
+| Telluride ON | 2019 to 2026 | yes | yes | no | partly | yes | yes | partly |
+| Telluride II | from 2027 | yes | no | no | yes | yes | yes | no |
+| Forte YD | 2013 to 2018 | yes | no | no | yes | yes | yes | partly |
+| Forte BD | 2018 to 2024 | yes | no | no | yes | yes | yes | partly |
+| Seltos I | 2021 to 2026 | yes | no | no | yes | yes | yes | no |
+| Seltos II | from 2026 | yes | no | no | yes | yes | yes | no |
+| Cadenza I | 2009 to 2016 | yes | no | no | partly | yes | yes | no |
+| Cadenza II | 2017 to 2020 | yes | no | no | yes | yes | yes | no |
+| EV4 I | from 2025 | yes | yes |  | no | yes | yes | partly |
+| EV5 I | from 2025 | yes | yes |  | no | yes | yes | partly |
+| EV2 I | from 2026 | yes | yes |  | no | yes | yes | no |
+| K4 I | from 2025 | yes | yes | no | yes | yes | yes | no |
+| PV5 I | from 2025 | yes | yes |  | no | yes | yes | no |
+| Sonet QY | from 2020 | yes | yes | no | yes | yes | yes | no |
+| Tasman TK | from 2025 | yes | no | no | yes | yes | yes | no |
 | Concord I | 1987 to 1995 | no | no | no |  |  |  |  |
 | Capital I | 1989 to 1996 | no | no | no |  |  |  |  |
 | Avella I | 1994 to 1999 | yes | partly | no |  |  |  |  |
@@ -7186,27 +7186,27 @@ Share of generations with data; empty where the question does not apply.
 | Clarus I | 1995 to 2001 | yes | partly | no |  |  |  |  |
 | Joice I | 1999 to 2002 | yes | yes | no | no |  | yes | no |
 | Retona I | 1998 to 2003 | yes | yes | no | no |  | yes | no |
-| Mohave HM | 2008 to 2024 | yes | yes | no | no | no | yes | no |
-| K9 KH | 2012 to 2018 | yes | no | no | no | no | yes | no |
-| K9 RJ | 2018 to 2026 | yes | no | no | no | no | yes | no |
-| K8 GL3 | from 2021 | no | partly | no | no | no | yes | no |
-| K3 BL7 | from 2023 | no | no | no | no | no | yes | no |
-| K4 PF | 2014 to 2020 | no | no | no | no | no | yes | no |
-| Pegas AB | from 2017 | yes | partly | no | no | no | yes | no |
-| Syros AY | from 2025 | no | yes | no | no | no | yes | no |
-| KX3 KC | 2015 to 2019 | no | partly | no | no | no | yes | no |
-| KX7 I | 2017 to 2021 | no | partly | no | no | no | yes | no |
-| Ray TAM | from 2011 | yes | partly | no | no | no | yes | no |
+| Mohave HM | 2008 to 2024 | yes | yes | no | no | yes | yes | no |
+| K9 KH | 2012 to 2018 | yes | no | no | no | yes | yes | no |
+| K9 RJ | 2018 to 2026 | yes | no | no | no | yes | yes | no |
+| K8 GL3 | from 2021 | no | partly | no | no | yes | yes | no |
+| K3 BL7 | from 2023 | no | no | no | no | yes | yes | no |
+| K4 PF | 2014 to 2020 | no | no | no | no | yes | yes | no |
+| Pegas AB | from 2017 | yes | partly | no | no | yes | yes | no |
+| Syros AY | from 2025 | no | yes | no | no | yes | yes | no |
+| KX3 KC | 2015 to 2019 | no | partly | no | no | yes | yes | no |
+| KX7 I | 2017 to 2021 | no | partly | no | no | yes | yes | no |
+| Ray TAM | from 2011 | yes | partly | no | no | yes | yes | no |
 | Pregio I | 1995 to 2006 | yes | partly | no | no |  | yes | no |
-| Carens KY | from 2021 | no | yes | no | yes | no | yes | no |
-| Rio QB | 2011 to 2017 | yes | no | no | yes | no | yes | no |
-| Rio FB | 2017 to 2026 | yes | no | no | partly | no | yes | no |
-| Sportage NP | from 2018 | yes | no | no | yes | no | yes | no |
-| PV7 LW1 | from 2026 | no | no |  | no | no | yes | no |
+| Carens KY | from 2021 | no | yes | no | yes | yes | yes | no |
+| Rio QB | 2011 to 2017 | yes | no | no | yes | yes | yes | no |
+| Rio FB | 2017 to 2026 | yes | no | no | partly | yes | yes | no |
+| Sportage NP | from 2018 | yes | no | no | yes | yes | yes | no |
+| PV7 LW1 | from 2026 | no | no |  | no | yes | yes | no |
 | Bongo I | 1980 to 1994 | yes | no | no |  |  |  |  |
 | Besta I | 1990 to 1997 | yes | no | no |  |  |  |  |
 | Bongo III | 1997 to 2004 | yes | no | no | no |  | yes | no |
-| Bongo PU | from 2005 | yes | no | no | no | no | yes | no |
+| Bongo PU | from 2005 | yes | no | no | no | yes | yes | no |
 
 </details>
 
@@ -8051,7 +8051,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 57/62 W240 | 2002 to 2012 | yes | no | no | no | no | yes | no |
+| 57/62 W240 | 2002 to 2012 | yes | no | no | no | yes | yes | no |
 | W 6 W 6 | 1931 to 1935 |  | no | no |  |  |  |  |
 | Zeppelin DS 7 DS 7 | 1930 to 1934 |  | partly | no |  |  |  |  |
 | Zeppelin DS 8 DS 8 | 1930 to 1939 |  | partly | no |  |  |  |  |
@@ -8316,84 +8316,84 @@ Share of generations with data; empty where the question does not apply.
 | SL R107 | 1971 to 1989 | yes | partly | no |  |  |  |  |
 | SL R129 | 1989 to 2001 | yes | yes | no |  |  |  |  |
 | G-Klasse W460 | 1979 to 1991 | yes | no | no |  |  |  |  |
-| G-Klasse W463 | 1990 to 2018 | yes | yes | no | yes | no | yes | no |
-| G-Klasse W463 (2018) | from 2018 | yes | yes | no | yes | no | yes | partly |
+| G-Klasse W463 | 1990 to 2018 | yes | yes | no | yes | yes | yes | no |
+| G-Klasse W463 (2018) | from 2018 | yes | yes | no | yes | yes | yes | partly |
 | C-Klasse W202 | 1993 to 2000 | yes | partly | no |  |  |  |  |
 | C-Klasse W203 | 2000 to 2007 | yes | yes | yes | yes |  | yes | yes |
-| C-Klasse W204 | 2007 to 2014 | yes | yes | yes | yes | no | yes | yes |
-| C-Klasse W205 | 2014 to 2021 | yes | yes | yes | yes | no | yes | yes |
-| C-Klasse W206 | from 2021 | yes | yes | no | yes | no | yes | yes |
+| C-Klasse W204 | 2007 to 2014 | yes | yes | yes | yes | yes | yes | yes |
+| C-Klasse W205 | 2014 to 2021 | yes | yes | yes | yes | yes | yes | yes |
+| C-Klasse W206 | from 2021 | yes | yes | no | yes | yes | yes | yes |
 | E-Klasse W210 | 1995 to 2003 | yes | partly | no | yes |  | yes | no |
-| E-Klasse W211 | 2002 to 2009 | yes | partly | no | yes | no | yes | yes |
-| E-Klasse W212 | 2009 to 2016 | yes | yes | yes | yes | no | yes | yes |
-| E-Klasse W213 | 2016 to 2023 | yes | yes | no | yes | no | yes | yes |
-| E-Klasse W214 | from 2023 | yes | yes | no | partly | no | yes | partly |
+| E-Klasse W211 | 2002 to 2009 | yes | partly | no | yes | yes | yes | yes |
+| E-Klasse W212 | 2009 to 2016 | yes | yes | yes | yes | yes | yes | yes |
+| E-Klasse W213 | 2016 to 2023 | yes | yes | no | yes | yes | yes | yes |
+| E-Klasse W214 | from 2023 | yes | yes | no | partly | yes | yes | partly |
 | S-Klasse W140 | 1991 to 1998 | yes | partly | no |  |  |  |  |
 | S-Klasse W220 | 1998 to 2005 | yes | partly | no | yes |  | yes | no |
-| S-Klasse W221 | 2005 to 2013 | yes | partly | no | yes | no | yes | partly |
-| S-Klasse W222 | 2013 to 2020 | yes | yes | no | yes | no | yes | partly |
-| S-Klasse W223 | from 2020 | yes | yes | no | yes | no | yes | partly |
+| S-Klasse W221 | 2005 to 2013 | yes | partly | no | yes | yes | yes | partly |
+| S-Klasse W222 | 2013 to 2020 | yes | yes | no | yes | yes | yes | partly |
+| S-Klasse W223 | from 2020 | yes | yes | no | yes | yes | yes | partly |
 | CL C215 | 1999 to 2006 | yes | yes | no | no |  | yes | no |
-| CL C216 | 2006 to 2014 | yes | yes | no | partly | no | yes | partly |
+| CL C216 | 2006 to 2014 | yes | yes | no | partly | yes | yes | partly |
 | CLK C208 | 1997 to 2003 | yes | partly | no | yes |  | yes | no |
-| CLK C209 | 2002 to 2010 | yes | partly | no | yes | no | yes | partly |
-| CLC CL203 | 2008 to 2011 | yes | partly | yes | yes | no | yes | yes |
-| CLS C219 | 2004 to 2010 | yes | yes | no | no | no | yes | partly |
-| CLS C218 | 2011 to 2018 | yes | yes | no | no | no | yes | partly |
-| CLS C257 | 2018 to 2023 | yes | yes | no | no | no | yes | partly |
+| CLK C209 | 2002 to 2010 | yes | partly | no | yes | yes | yes | partly |
+| CLC CL203 | 2008 to 2011 | yes | partly | yes | yes | yes | yes | yes |
+| CLS C219 | 2004 to 2010 | yes | yes | no | no | yes | yes | partly |
+| CLS C218 | 2011 to 2018 | yes | yes | no | no | yes | yes | partly |
+| CLS C257 | 2018 to 2023 | yes | yes | no | no | yes | yes | partly |
 | A-Klasse W168 | 1997 to 2004 | yes | partly | no | yes |  | yes | no |
-| A-Klasse W169 | 2004 to 2012 | yes | yes | no | yes | no | yes | yes |
-| A-Klasse W176 | 2012 to 2018 | yes | partly | yes | yes | no | yes | yes |
-| A-Klasse W177 | from 2018 | yes | yes | no | yes | no | yes | yes |
-| B-Klasse W245 | 2005 to 2011 | yes | yes | no | yes | no | yes | yes |
-| B-Klasse W246 | 2011 to 2018 | yes | yes | no | yes | no | yes | yes |
-| B-Klasse W247 | from 2018 | yes | yes | no | yes | no | yes | yes |
-| CLA C117 | 2013 to 2019 | yes | yes | no | yes | no | yes | partly |
-| CLA C118 | from 2019 | yes | yes | no | yes | no | yes | partly |
-| CLA C178 | from 2025 | yes | no | no | yes | no | yes | partly |
-| GLA X156 | 2013 to 2020 | yes | yes | no | partly | no | yes | partly |
-| GLA H247 | from 2020 | yes | yes | no | yes | no | yes | partly |
-| GLB X247 | 2019 to 2026 | yes | yes | no | yes | no | yes | partly |
-| GLB II | from 2026 | yes | no | no | yes | no | yes | no |
+| A-Klasse W169 | 2004 to 2012 | yes | yes | no | yes | yes | yes | yes |
+| A-Klasse W176 | 2012 to 2018 | yes | partly | yes | yes | yes | yes | yes |
+| A-Klasse W177 | from 2018 | yes | yes | no | yes | yes | yes | yes |
+| B-Klasse W245 | 2005 to 2011 | yes | yes | no | yes | yes | yes | yes |
+| B-Klasse W246 | 2011 to 2018 | yes | yes | no | yes | yes | yes | yes |
+| B-Klasse W247 | from 2018 | yes | yes | no | yes | yes | yes | yes |
+| CLA C117 | 2013 to 2019 | yes | yes | no | yes | yes | yes | partly |
+| CLA C118 | from 2019 | yes | yes | no | yes | yes | yes | partly |
+| CLA C178 | from 2025 | yes | no | no | yes | yes | yes | partly |
+| GLA X156 | 2013 to 2020 | yes | yes | no | partly | yes | yes | partly |
+| GLA H247 | from 2020 | yes | yes | no | yes | yes | yes | partly |
+| GLB X247 | 2019 to 2026 | yes | yes | no | yes | yes | yes | partly |
+| GLB II | from 2026 | yes | no | no | yes | yes | yes | no |
 | M-Klasse W163 | 1997 to 2005 | yes | partly | no | yes |  | yes | no |
-| M-Klasse W164 | 2005 to 2011 | yes | yes | no | yes | no | yes | partly |
-| M-Klasse W166 | 2011 to 2019 | yes | yes | no | partly | no | yes | partly |
-| GLE V167 | from 2019 | yes | yes | no | yes | no | yes | partly |
-| GL X164 | 2006 to 2012 | yes | partly | no | no | no | yes | partly |
-| GL X166 | 2012 to 2019 | yes | partly | no | no | no | yes | partly |
-| GLS X167 | from 2019 | yes | yes | no | no | no | yes | partly |
-| GLK X204 | 2008 to 2015 | yes | yes | no | yes | no | yes | partly |
-| GLC X253 | 2015 to 2022 | yes | yes | no | yes | no | yes | partly |
-| GLC X254 | from 2022 | yes | yes | no | yes | no | yes | partly |
+| M-Klasse W164 | 2005 to 2011 | yes | yes | no | yes | yes | yes | partly |
+| M-Klasse W166 | 2011 to 2019 | yes | yes | no | partly | yes | yes | partly |
+| GLE V167 | from 2019 | yes | yes | no | yes | yes | yes | partly |
+| GL X164 | 2006 to 2012 | yes | partly | no | no | yes | yes | partly |
+| GL X166 | 2012 to 2019 | yes | partly | no | no | yes | yes | partly |
+| GLS X167 | from 2019 | yes | yes | no | no | yes | yes | partly |
+| GLK X204 | 2008 to 2015 | yes | yes | no | yes | yes | yes | partly |
+| GLC X253 | 2015 to 2022 | yes | yes | no | yes | yes | yes | partly |
+| GLC X254 | from 2022 | yes | yes | no | yes | yes | yes | partly |
 | SLK R170 | 1996 to 2004 | yes | yes | no | yes |  | yes | no |
-| SLK R171 | 2004 to 2011 | yes | partly | no | yes | no | yes | partly |
-| SLK R172 | 2011 to 2020 | yes | yes | no | partly | no | yes | partly |
-| SL R230 | 2001 to 2012 | yes | yes | no | partly | no | yes | no |
-| SL R231 | 2012 to 2020 | yes | partly | no | yes | no | yes | partly |
-| SL R232 | from 2021 | yes | yes | no | yes | no | yes | partly |
-| SLR C199 | 2003 to 2009 | yes | yes | no | no | no | yes | no |
-| SLS AMG C197 | 2010 to 2014 | yes | yes | no | no | no | yes | partly |
-| AMG GT C190 | 2014 to 2021 | yes | yes | no | no | no | yes | partly |
-| AMG GT C192 | from 2023 | yes | yes | no | no | no | yes | partly |
-| R-Klasse W251 | 2005 to 2013 | yes | partly | no | no | no | yes | partly |
+| SLK R171 | 2004 to 2011 | yes | partly | no | yes | yes | yes | partly |
+| SLK R172 | 2011 to 2020 | yes | yes | no | partly | yes | yes | partly |
+| SL R230 | 2001 to 2012 | yes | yes | no | partly | yes | yes | no |
+| SL R231 | 2012 to 2020 | yes | partly | no | yes | yes | yes | partly |
+| SL R232 | from 2021 | yes | yes | no | yes | yes | yes | partly |
+| SLR C199 | 2003 to 2009 | yes | yes | no | no | yes | yes | no |
+| SLS AMG C197 | 2010 to 2014 | yes | yes | no | no | yes | yes | partly |
+| AMG GT C190 | 2014 to 2021 | yes | yes | no | no | yes | yes | partly |
+| AMG GT C192 | from 2023 | yes | yes | no | no | yes | yes | partly |
+| R-Klasse W251 | 2005 to 2013 | yes | partly | no | no | yes | yes | partly |
 | Vaneo W414 | 2002 to 2005 | yes | yes | no | no |  | yes | no |
 | Vito W638 | 1996 to 2003 | yes | yes | no | partly |  | yes | no |
-| Vito W639 | 2003 to 2014 | yes | yes | no | yes | no | yes | yes |
-| V-Klasse W447 | from 2014 | yes | yes | no | partly | no | yes | partly |
+| Vito W639 | 2003 to 2014 | yes | yes | no | yes | yes | yes | yes |
+| V-Klasse W447 | from 2014 | yes | yes | no | partly | yes | yes | partly |
 | Sprinter W901 | 1995 to 2006 | yes | no | no | no |  | yes | no |
-| Sprinter W906 | 2006 to 2018 | yes | yes | no | no | no | yes | yes |
-| Sprinter W907 | from 2018 | yes | yes | no | no | no | yes | yes |
-| Citan W415 | 2012 to 2021 | yes | yes | no | no | no | yes | partly |
-| Citan W420 | from 2021 | yes | yes | no | no | no | yes | partly |
-| X-Klasse 470 | 2017 to 2020 | yes | yes | no | no | no | yes | partly |
-| EQC N293 | 2019 to 2024 | yes | yes |  | no | no | yes | partly |
-| EQA H243 | from 2021 | yes | yes |  | yes | no | yes | partly |
-| EQB X243 | from 2021 | yes | yes |  | partly | no | yes | partly |
-| EQE V295 | from 2022 | yes | yes |  | no | no | yes | partly |
-| EQS V297 | from 2021 | yes | yes |  | no | no | yes | partly |
-| CLE C236 | from 2023 | yes | yes | no | no | no | yes | no |
-| C-Klasse Electric I | from 2026 | no | no |  | no | no | yes | no |
-| GLC Electric I | from 2026 | yes | no |  | no | no | yes | no |
+| Sprinter W906 | 2006 to 2018 | yes | yes | no | no | yes | yes | yes |
+| Sprinter W907 | from 2018 | yes | yes | no | no | yes | yes | yes |
+| Citan W415 | 2012 to 2021 | yes | yes | no | no | yes | yes | partly |
+| Citan W420 | from 2021 | yes | yes | no | no | yes | yes | partly |
+| X-Klasse 470 | 2017 to 2020 | yes | yes | no | no | yes | yes | partly |
+| EQC N293 | 2019 to 2024 | yes | yes |  | no | yes | yes | partly |
+| EQA H243 | from 2021 | yes | yes |  | yes | yes | yes | partly |
+| EQB X243 | from 2021 | yes | yes |  | partly | yes | yes | partly |
+| EQE V295 | from 2022 | yes | yes |  | no | yes | yes | partly |
+| EQS V297 | from 2021 | yes | yes |  | no | yes | yes | partly |
+| CLE C236 | from 2023 | yes | yes | no | no | yes | yes | no |
+| C-Klasse Electric I | from 2026 | no | no |  | no | yes | yes | no |
+| GLC Electric I | from 2026 | yes | no |  | no | yes | yes | no |
 | 130 W23 | 1934 to 1936 |  | yes | no |  |  |  |  |
 | 150 W30 | 1934 to 1936 |  | no | no |  |  |  |  |
 | 170 W15 | 1931 to 1936 |  | partly | no |  |  |  |  |
@@ -8432,41 +8432,41 @@ Share of generations with data; empty where the question does not apply.
 | S-Klasse W116 | 1972 to 1980 |  | yes | no |  |  |  |  |
 | SLC C107 | 1971 to 1981 | no | partly | no |  |  |  |  |
 | CLK GTR C297 | 1998 to 1999 | no | yes | no |  |  |  |  |
-| AMG GT 4-Door X290 | 2018 to 2025 | yes | no | no | no | no | yes | no |
-| AMG GT 4-Door C590 | from 2026 | no | no |  | no | no | yes | no |
-| AMG GT SUV X591 | from 2026 | no | no |  | no | no | yes | no |
-| AMG One C298 | 2022 to 2025 | no | partly | no | no | no | yes | no |
-| AMG PureSpeed R232 | from 2024 | no | partly | no | no | no | yes | no |
-| GLA H244/H248 | from 2026 | no | no | no | yes | no | yes | no |
-| VLE W449 | from 2026 | no | no |  | no | no | yes | no |
+| AMG GT 4-Door X290 | 2018 to 2025 | yes | no | no | no | yes | yes | no |
+| AMG GT 4-Door C590 | from 2026 | no | no |  | no | yes | yes | no |
+| AMG GT SUV X591 | from 2026 | no | no |  | no | yes | yes | no |
+| AMG One C298 | 2022 to 2025 | no | partly | no | no | yes | yes | no |
+| AMG PureSpeed R232 | from 2024 | no | partly | no | no | yes | yes | no |
+| GLA H244/H248 | from 2026 | no | no | no | yes | yes | yes | no |
+| VLE W449 | from 2026 | no | no |  | no | yes | yes | no |
 | L 319 L 319 | 1955 to 1968 |  | no | no |  |  |  |  |
 | Harburger Transporter L 206/L 306 | 1970 to 1977 |  | no | no |  |  |  |  |
 | T2 T2 (1967) | 1967 to 1986 | no | no | no |  |  |  |  |
 | T2 T2N | 1986 to 1996 | yes | no | no |  |  |  |  |
-| Vario T2 Vario | 1996 to 2013 | yes | no | no | no | no | yes | no |
+| Vario T2 Vario | 1996 to 2013 | yes | no | no | no | yes | yes | no |
 | T1 T1 | 1977 to 1995 | yes | no | no |  |  |  |  |
 | N 1000/N 1300 N 1000 | 1975 to 1980 |  | no | no |  |  |  |  |
 | MB 100 MB 90 to MB 180 | 1981 to 1987 | no | no | no |  |  |  |  |
 | MB 100 W631 | 1987 to 1996 | yes | no | no |  |  |  |  |
-| G-Klasse W461 | 1991 to 2022 | yes | no | no | yes | no | yes | no |
-| A-Klasse L (China) Z177 | from 2019 | no | no | no | no | no | yes | no |
-| C-Klasse L (China) V205 | 2014 to 2021 | no | no | no | no | no | yes | no |
-| C-Klasse L (China) V206 | from 2021 | no | no | no | no | no | yes | no |
-| C-Klasse Electric L (China) I | from 2026 | no | no |  | no | no | yes | no |
-| CLA L (China) C178 | from 2025 | no | no |  | no | no | yes | no |
-| E-Klasse L (China) V212 | 2010 to 2016 | no | no | no | no | no | yes | no |
-| E-Klasse L (China) V213 | 2016 to 2023 | no | no | no | no | no | yes | no |
-| E-Klasse L (China) V214 | from 2023 | no | no | no | no | no | yes | no |
-| GLC L (China) V253 | 2018 to 2022 | no | no | no | no | no | yes | no |
-| GLC L (China) V254 | from 2022 | no | no | no | no | no | yes | no |
-| GLC L Electric (China) I | from 2026 | no | no |  | no | no | yes | no |
-| GLE L (China) V167 | from 2026 | no | partly | no | no | no | yes | no |
-| R-Klasse (China) V251 | 2014 to 2017 | no | no | no | no | no | yes | no |
+| G-Klasse W461 | 1991 to 2022 | yes | no | no | yes | yes | yes | no |
+| A-Klasse L (China) Z177 | from 2019 | no | no | no | no | yes | yes | no |
+| C-Klasse L (China) V205 | 2014 to 2021 | no | no | no | no | yes | yes | no |
+| C-Klasse L (China) V206 | from 2021 | no | no | no | no | yes | yes | no |
+| C-Klasse Electric L (China) I | from 2026 | no | no |  | no | yes | yes | no |
+| CLA L (China) C178 | from 2025 | no | no |  | no | yes | yes | no |
+| E-Klasse L (China) V212 | 2010 to 2016 | no | no | no | no | yes | yes | no |
+| E-Klasse L (China) V213 | 2016 to 2023 | no | no | no | no | yes | yes | no |
+| E-Klasse L (China) V214 | from 2023 | no | no | no | no | yes | yes | no |
+| GLC L (China) V253 | 2018 to 2022 | no | no | no | no | yes | yes | no |
+| GLC L (China) V254 | from 2022 | no | no | no | no | yes | yes | no |
+| GLC L Electric (China) I | from 2026 | no | no |  | no | yes | yes | no |
+| GLE L (China) V167 | from 2026 | no | partly | no | no | yes | yes | no |
+| R-Klasse (China) V251 | 2014 to 2017 | no | no | no | no | yes | yes | no |
 | 200/230 E lang (China) W123/V123 | 1987 to 1989 | no | no | no |  |  |  |  |
 | S-Klasse (South Africa) W126 | 1980 to 1993 | no | no | no |  |  |  |  |
 | A-Klasse (Brazil) W168 | 1999 to 2005 | no | partly | no | no |  | yes | no |
-| Sprinter Classic (Russia) T1N | 2013 to 2020 | no | no | no | no | no | yes | no |
-| Sprinter (Argentina) W906 | from 2012 | yes | no | no | no | no | yes | no |
+| Sprinter Classic (Russia) T1N | 2013 to 2020 | no | no | no | no | yes | yes | no |
+| Sprinter (Argentina) W906 | from 2012 | yes | no | no | no | yes | yes | no |
 | MB 100/MB 140 (Asia) 661 | 1995 to 2003 | yes | no | no |  |  |  |  |
 
 </details>
@@ -11428,14 +11428,14 @@ Share of generations with data; empty where the question does not apply.
 | Fortwo 450 | 1998 to 2007 | yes | partly | no | yes |  | yes | no |
 | Roadster 452 | 2003 to 2005 | yes | yes | no | no |  | yes | no |
 | Forfour 454 | 2004 to 2006 | yes | no | no | no |  | yes | no |
-| Fortwo 451 | 2007 to 2015 | yes | yes | no | yes | no | yes | partly |
-| Fortwo 453 | 2014 to 2024 | yes | yes | no | yes | no | yes | partly |
-| Forfour 453 | 2014 to 2021 | yes | yes | no | no | no | yes | partly |
-| #1 HX11 | from 2022 | yes | yes |  | no | no | yes | partly |
-| #3 HC11 | from 2023 | yes | yes |  | no | no | yes | partly |
-| #5 I | from 2025 | yes | yes | no | no | no | yes | partly |
-| #2 I | from 2026 | no | no |  | no | no | yes | no |
-| #6 (China) I | from 2026 | no | no | no | no | no | yes | no |
+| Fortwo 451 | 2007 to 2015 | yes | yes | no | yes | yes | yes | partly |
+| Fortwo 453 | 2014 to 2024 | yes | yes | no | yes | yes | yes | partly |
+| Forfour 453 | 2014 to 2021 | yes | yes | no | no | yes | yes | partly |
+| #1 HX11 | from 2022 | yes | yes |  | no | yes | yes | partly |
+| #3 HC11 | from 2023 | yes | yes |  | no | yes | yes | partly |
+| #5 I | from 2025 | yes | yes | no | no | yes | yes | partly |
+| #2 I | from 2026 | no | no |  | no | yes | yes | no |
+| #6 (China) I | from 2026 | no | no | no | no | yes | yes | no |
 
 </details>
 
