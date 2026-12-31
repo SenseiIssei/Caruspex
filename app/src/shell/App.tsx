@@ -2,7 +2,7 @@
 // soft transition, the log drawer, toasts and the report preview. All pages
 // stay mounted, the way the Qt stack kept its widgets, so every page keeps
 // listening to the backend while another one is on screen.
-import { Suspense, memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
+import { Suspense, lazy, memo, startTransition, useEffect, useRef, useState, type ComponentType } from "react";
 import { call, type UpdateInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Toaster } from "../components/Toast";
@@ -10,7 +10,9 @@ import { t, tn } from "../i18n";
 import { useBack } from "../lib/back";
 import { PageActiveContext } from "../lib/hooks";
 import { emitApp, onApp, useStore } from "../lib/store";
-import { ReportPreview } from "../report/ReportPreview";
+// The styles of what loads later stay in the sheet of the start (pages.tsx).
+import "../report/ShareDialog.css";
+import "../report/ReportPreview.css";
 import { setFontScale, setHighContrast } from "../lib/access";
 import { isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
@@ -19,7 +21,8 @@ import { startSteps } from "../state/steps";
 import { startAi } from "../state/aiAlong";
 import { openSetup, setupStore } from "../state/setup";
 import { askStore } from "../state/fromStore";
-import { SetupAssistant } from "./SetupAssistant";
+import "./SetupAssistant.css";
+import { SetupHost } from "./SetupHost";
 import { dropLayoutLater } from "./keptLayout";
 import { tellDamagedSettings } from "./settingsNotice";
 import { LogDrawer } from "./LogDrawer";
@@ -36,6 +39,8 @@ import { ProblemHost } from "./ProblemHost";
 import { TestReportHost } from "./TestReportHost";
 import { WholeCheckHost } from "./WholeCheckHost";
 import { VehicleIdPromptHost } from "../pages/garage/dialogs";
+
+const ReportPreview = lazy(() => import("../report/ReportPreview").then((m) => ({ default: m.ReportPreview })));
 
 const tu = (de: string) => t("caruspex::UpdateConsent", de);
 const MW = "caruspex::MainWindow";
@@ -304,13 +309,17 @@ export function App({ startPage }: { startPage: string | null }) {
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />
       ) : null}
-      {reportOpen ? <ReportPreview /> : null}
+      {reportOpen ? (
+        <Suspense>
+          <ReportPreview />
+        </Suspense>
+      ) : null}
       <ProblemHost />
       <AiCallsHost />
       <TestReportHost />
       <WholeCheckHost />
       <VehicleIdPromptHost />
-      <SetupAssistant />
+      <SetupHost />
     </div>
   );
 }

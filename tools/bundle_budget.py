@@ -32,7 +32,9 @@ KB = 1024
 # 754 KB (253 KB gzip) on 28 December 2026: it was 883 KB until the pages built
 # when they are opened (`onDemand`, pages.tsx) also loaded their code then. A
 # new page or dialog that the start does not need belongs into its own chunk.
-ENTRY_JS = ("the entry chunk", 784 * KB, 264 * KB)
+# 783 KB on 31 December 2026, then 740 KB (249 KB gzip): the first-start assistant,
+# the report preview and the share window load when they open.
+ENTRY_JS = ("the entry chunk", 764 * KB, 258 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
