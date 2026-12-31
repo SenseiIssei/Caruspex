@@ -5477,7 +5477,12 @@ impl Transport for SecuredJeep {
         } else if line == "ATH1" || line == "ATH0" {
             self.senders = line == "ATH1";
         }
-        let from = |id: &str| if self.senders { id } else { "" }.to_string();
+        // Without the sender the adapter leaves out the length as well.
+        let senders = self.senders;
+        let from = |id: &str, bytes: &str| {
+            let length = format!("{id}{:02X}", bytes.len() / 2);
+            format!("{}{bytes}", if senders { &length } else { "" })
+        };
         let unit = match self.header.as_str() {
             "742" => Some("4C2"),
             "75C" => Some("4DC"),
@@ -5488,17 +5493,13 @@ impl Transport for SecuredJeep {
             ("ATDPN", _) => "6".into(),
             ("ATDP", _) => "ISO 15765-4 (CAN 11/500)".into(),
             (at, _) if at.starts_with("AT") => "OK".into(),
-            ("0100", _) => from("7E8") + "064100983B0011",
-            (frame, Some(id)) => {
-                let service = if frame.len() > 4 { &frame[2..4] } else { frame };
-                let bytes = match service {
-                    "3E" => "027E0000000000".to_string(),
-                    "19" => "035902FF000000".to_string(),
-                    "14" => "037F1433000000".to_string(),
-                    _ => format!("037F{service}31000000"),
-                };
-                from(id) + &bytes
-            }
+            (request, Some(id)) => match &request[..2] {
+                "3E" => from(id, "7E00"),
+                "19" => from(id, "5902FF"),
+                "14" => from(id, "7F1433"),
+                service => from(id, &format!("7F{service}31")),
+            },
+            ("0100", None) => from("7E8", "4100983B0011"),
             _ => "NO DATA".into(),
         };
         self.answer = format!("{answer}\r\r>").into_bytes();
