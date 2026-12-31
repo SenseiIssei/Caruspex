@@ -304,8 +304,9 @@ mod tests {
         for unit in &units[1..] {
             assert!(!unit.name.is_empty());
             for row in unit.functions.iter().filter(|f| f.state != "not-yet") {
-                let reads = matches!(row.function, "identify" | "faults" | "measure");
-                let expected = if reads {
+                let expected = if row.function == "measure" && !unit.engine {
+                    ("other-adapter", "needs-kkl")
+                } else if matches!(row.function, "identify" | "faults" | "measure") {
                     ("now", "")
                 } else {
                     ("other-adapter", "obdlink-reads")
