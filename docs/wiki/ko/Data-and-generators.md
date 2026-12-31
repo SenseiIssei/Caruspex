@@ -1,4 +1,4 @@
-<!-- en: 454de194 -->
+<!-- en: bbd42c89 -->
 # 데이터와 생성기
 
 Caruspex의 지식은 텍스트 파일에 담겨 있습니다. Python 스크립트가 이 파일을 Rust 표로 바꾸고, 그 표가 프로그램에 포함됩니다. **`generated` 폴더의 파일은 절대 직접 고치지 마세요.** 원본을 바꾸고 생성기를 실행하세요. CI가 둘을 비교합니다.
@@ -13,7 +13,7 @@ Caruspex의 지식은 텍스트 파일에 담겨 있습니다. Python 스크립�
 | 엔진 코드 | `data/engines/` | `tools/gen_engines.py` |
 | VIN의 제조사 코드 | `data/wmi/` | `tools/gen_wmi.py` |
 | 치수 | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
-| 자동차의 중국어 이름 | `data/names/` | `tools/gen_names.py` |
+| 자동차의 중국어, 일본어, 한국어 이름 | `data/names/` | `tools/gen_names.py` |
 | 3D 보기용 차체 모양 | `data/shapes/` | `tools/gen_shapes.py` |
 | 리콜 | 관계 당국 | `tools/gen_recalls.py` |
 | 테스트한 차량 | `data/tested.json` | `tools/readme_languages.py` |

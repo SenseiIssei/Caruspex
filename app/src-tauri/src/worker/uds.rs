@@ -7,8 +7,7 @@ use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
     gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, more_opel_units, name_swept_units,
-    renault_address_sweep, units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep,
-    wide_unit,
+    units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -364,6 +363,7 @@ impl Worker {
         self.voltage_timer.stop();
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);
+        self.switch_rate = None;
         if bus != StnBus::HighSpeed
             && let Err(error) = self.elm.switch_stn_bus(bus)
         {
@@ -375,6 +375,11 @@ impl Worker {
             self.scan_only_second_pair();
             return;
         }
+        // With an adapter whose switch the user turns.
+        if family == "FORD@SWITCH" {
+            self.scan_behind_switch();
+            return;
+        }
         self.uds_bus = bus;
         self.found_units.clear();
         self.other_bus_units.clear();
@@ -384,14 +389,16 @@ impl Worker {
         }
 
         // "BMW*" is the full sweep of the BMW diagnostic addresses, "RENAULT*"
-        // the one of Renault and Dacia.
+        // the one of Renault and Dacia, "NISSAN*" that of Nissan and Infiniti.
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
             if self.car_family.is_none() {
                 self.read_car_vin();
             }
             usual_ecu_sweep(self.car_family.as_deref().unwrap_or_default())
         } else if family == "RENAULT*" {
-            renault_address_sweep()
+            usual_ecu_sweep("RENAULT")
+        } else if family == "NISSAN*" {
+            usual_ecu_sweep("NISSAN")
         } else if family == "BMW*" {
             bmw_address_sweep()
         } else if bus == StnBus::SingleWire {
@@ -399,8 +406,9 @@ impl Worker {
         } else {
             ecu_scan_list(family)
         };
-        let generic =
-            matches!(family, "" | "RENAULT*") || list.is_empty() || is_partial_list(family);
+        let generic = matches!(family, "" | "RENAULT*" | "NISSAN*")
+            || list.is_empty()
+            || is_partial_list(family);
         if list.is_empty() {
             list = generic_ecu_sweep();
         }
@@ -681,6 +689,13 @@ impl Worker {
         } else {
             String::new()
         };
+        if !other_bus.is_empty() && self.may_have_switch() {
+            other_bus += " ";
+            other_bus += &w(
+                "Hat er einen Schalter HS/MS, stell ihn auf MS und wähle auf der Seite Alle Steuergeräte den Eintrag für den Schalter.",
+                "If it has a switch HS/MS, turn it to MS and choose the entry for the switch on the page All control units.",
+            );
+        }
         if ford && other_bus.is_empty() && !self.cancelled() && !self.elm.link_lost() {
             let list = self.second_pair_list(family.is_empty());
             match self.scan_second_pair(&list, turn) {
@@ -776,6 +791,9 @@ impl Worker {
     /// After work on the MS-CAN or SW-CAN of an OBDLink: back to the bus of
     /// the OBD services, so live values and fault codes work again.
     pub(super) fn back_to_high_speed(&mut self) {
+        if let Err(error) = self.elm.leave_slow_pair() {
+            self.log(error);
+        }
         if self.elm.stn_bus() == StnBus::HighSpeed {
             return;
         }
@@ -821,9 +839,14 @@ impl Worker {
         } else {
             StnBus::HighSpeed
         };
-        if bus != StnBus::HighSpeed
-            && let Err(error) = self.elm.switch_stn_bus(bus)
-        {
+        let there = if bus == StnBus::HighSpeed {
+            Ok(())
+        } else if self.switch_rate.is_some() {
+            self.switch_still_there()
+        } else {
+            self.elm.switch_stn_bus(bus)
+        };
+        if let Err(error) = there {
             self.emit(
                 "uds_clear_result",
                 json!({ "name": name, "ok": false, "message": error }),

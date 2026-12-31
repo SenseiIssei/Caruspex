@@ -204,16 +204,18 @@ export default function WholeCheckDialog() {
         <Button variant="ghost" icon="download" onClick={() => void save()}>
           {ts("Datei speichern")}
         </Button>
+        {/* The mail is for when there is nobody to send to, or it failed. */}
+        {receiver && !refused ? null : (
+          <Button variant={receiver ? "ghost" : "primary"} onClick={() => void mail()}>
+            {tr("Speichern und Mail öffnen")}
+          </Button>
+        )}
         {receiver ? (
           <Button variant="primary" disabled={sending} onClick={() => void send()}>
             {sending ? <Spinner size={14} /> : null}
             {tr("Datei senden")}
           </Button>
-        ) : (
-          <Button variant="primary" onClick={() => void mail()}>
-            {tr("Speichern und Mail öffnen")}
-          </Button>
-        )}
+        ) : null}
       </div>
     ) : way ? (
       <Button variant="primary" icon="search" disabled={reading || driving()} onClick={() => void start()}>

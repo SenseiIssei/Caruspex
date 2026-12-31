@@ -397,7 +397,16 @@ impl Impl {
         }
         if c == "MA" || hex_arg(c, "MR", 2).is_some() || hex_arg(c, "MT", 2).is_some() {
             // The bus behind the gateway stays silent: monitoring shows
-            // nothing until any character stops it.
+            // nothing until any character stops it. With a switch HS/MS the
+            // car may speak on both pairs.
+            if self.options.hand_switch.is_some() && self.options.second_pair_kbit.is_some() {
+                if !self.rate_fits() {
+                    return Response::new(&["CAN ERROR"], 20.0);
+                }
+                let mut lines = ["40 00 00 00 48 00 00 00 <DATA ERROR"; 9];
+                lines[8] = "BUFFER FULL";
+                return Response::new(&lines, 20.0);
+            }
             let mut r = Response::empty();
             r.prompt = false;
             self.monitoring = true;
@@ -472,7 +481,7 @@ impl Impl {
                     return unknown();
                 }
                 let speaks = self.options.second_pair_kbit.is_some();
-                if speaks && self.bus == Bus::Medium && self.second_pair_rate_fits() {
+                if speaks && self.bus == Bus::Medium && self.rate_fits() {
                     let message = "40 00 00 00 48 00 00 00 <DATA ERROR";
                     return Response::new(&[message].repeat(n.min(8) as usize), 20.0);
                 }

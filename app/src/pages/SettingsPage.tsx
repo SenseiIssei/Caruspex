@@ -22,7 +22,7 @@ import { MyReports } from "../shell/MyReports";
 import { WholeCheckButton } from "../shell/WholeCheckHost";
 import { proHintOnPhone } from "../state/kLine";
 import { tickLogFile, writesLogFile } from "../state/logFile";
-import { problemStore, reportProblem } from "../state/problem";
+import { reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
 import { storeInstall } from "../state/fromStore";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
@@ -226,6 +226,7 @@ export default function SettingsPage() {
       text: (
         <>
           <p>{td("Das löscht auf diesem Gerät die Garage mit allen Autos und ihrem Verlauf, die Einstellungen und die Problem-, Absturz- und Testberichte. Das lässt sich nicht rückgängig machen.")}</p>
+          <p>{td("Was du schon gesendet hast, erreicht das nicht: Auf dem Server von Caruspex werden Meldungen und Dateien spätestens nach 30 Tagen gelöscht, eine Kopie zum Beheben des Fehlers spätestens nach 180 Tagen.")}</p>
           <p>{td("Am Auto ändert sich nichts.")}</p>
           <p>{td("Willst du die Garage behalten, sichere sie vorher auf der Seite Garage. Dateien, die du selbst gespeichert hast, bleiben: Berichte, Aufnahmen, Protokolle und Sicherungen.")}</p>
         </>
@@ -275,7 +276,6 @@ export default function SettingsPage() {
           Math.trunc(1000 / interval),
         );
 
-  const receiver = useStore(problemStore, (s) => s.receiver);
   const baudOptions = [
     { value: 0, label: tr("Automatisch durchprobieren") },
     ...[9600, 19200, 38400, 57600, 115200, 230400, 500000].map((b) => ({ value: b, label: tr("%1 Baud", b) })),
@@ -645,16 +645,6 @@ export default function SettingsPage() {
           <WholeCheckButton />
         </Full>
         <Hint>{tw("Fehlen Steuergeräte oder klappt die Verbindung nicht, hilft die komplette Prüfung am meisten.")}</Hint>
-        {receiver ? (
-          <>
-            <Full>
-              <Check checked={values.autoReport} onChange={(v) => change({ autoReport: v, autoReportAsked: true })}>
-                {tp("Probleme künftig von selbst anonym melden")}
-              </Check>
-            </Full>
-            <Hint>{tp("Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. Hier lässt sich das jederzeit abschalten.")}</Hint>
-          </>
-        ) : null}
         <Full>
           <MyReports />
         </Full>

@@ -106,6 +106,9 @@ export const RENAMED: Record<string, string> = {
   "Mazda|121|DW": "Mazda|121|Fiesta",
   // Listed twice until 0.36.0.
   "BYD|Seal 6 DM-i|I": "BYD|Seal 6|I",
+  // Listed twice until 0.40.0: the American rows are the worldwide cars.
+  "Nissan|Kicks|I": "Nissan|Kicks|P15",
+  "Nissan|Kicks|II": "Nissan|Kicks|P16",
 };
 
 // The name a noted model has today.

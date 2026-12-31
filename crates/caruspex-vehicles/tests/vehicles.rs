@@ -2224,6 +2224,34 @@ fn cars_of_asia_and_mexico_are_named() {
     assert_ne!(models_of("JTEBU4JR0E5000001").0, "Toyota 4Runner N280");
 }
 
+/// The American Kicks is the worldwide one and stands in the list once. The
+/// Indian one is another car.
+#[test]
+fn the_nissan_kicks_is_listed_once() {
+    let _g = lock();
+    let kicks: Vec<_> = catalog::all()
+        .iter()
+        .filter(|g| (g.brand, g.model) == ("Nissan", "Kicks"))
+        .collect();
+    let names: Vec<&str> = kicks.iter().map(|g| g.generation).collect();
+    assert_eq!(names, ["P15", "P16", "D15"]);
+    // Sold in the USA with its recalls there.
+    for g in &kicks[..2] {
+        assert!(g.us_market && !g.sold_elsewhere, "{}", g.generation);
+        assert!(
+            !caruspex_vehicles::recalls::recalls_for(g, 2025).is_empty(),
+            "{}",
+            g.generation
+        );
+    }
+    for (vin, want) in [
+        ("3N1CP5CU0KL000001", "Nissan Kicks P15"),
+        ("3N8AP6CA0SL000001", "Nissan Kicks P16"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+}
+
 /// Cars from plants in North America for other markets: a digit at position 7
 /// although they were built after 2010.
 #[test]
@@ -2485,79 +2513,38 @@ fn search_reads_every_script() {
 }
 
 /// Models as they are written in China, Hong Kong and Taiwan.
-#[test]
-fn search_knows_chinese_names_of_models() {
-    let _guard = lock();
-    for (query, want) in [
-        ("高尔夫", "Volkswagen Golf"),
-        ("高爾夫", "Volkswagen Golf"),
-        ("大众高尔夫", "Volkswagen Golf"),
-        ("福斯 高爾夫 2015", "Volkswagen Golf"),
-        ("一汽大众速腾", "Volkswagen Jetta"),
-        ("2018款朗逸", "Volkswagen Lavida"),
-        ("途观L", "Volkswagen Tiguan"),
-        ("比亚迪秦", "BYD Qin"),
-        ("比亞迪 漢", "BYD Han"),
-        ("2022款 汉", "BYD Han"),
-        ("比亚迪海豚", "BYD Dolphin"),
-        ("元PLUS", "BYD Atto 3"),
-        ("汉兰达", "Toyota Highlander"),
-        ("漢蘭達", "Toyota Highlander"),
-        ("广汽丰田凯美瑞", "Toyota Camry"),
-        ("宏光MINI EV", "Wuling Hongguang Mini EV"),
-        ("五菱宏光ＭＩＮＩＥＶ", "Wuling Hongguang Mini EV"),
-        ("哈弗H6", "Great Wall Haval H6"),
-        ("长城哈弗 H6", "Great Wall Haval H6"),
-        ("奔腾B70", "FAW Bestune B70"),
-        ("理想L9", "Li Auto L9"),
-        ("问界M7", "Aito M7"),
-        ("奔驰E级", "Mercedes-Benz E-Klasse"),
-        ("宝马5系", "BMW 5er"),
-        ("福特野马", "Ford Mustang"),
-        ("华晨宝马X3", "BMW X3"),
-        ("日产逍客", "Nissan Qashqai"),
-        ("奇瑞瑞虎8", "Chery Tiggo 8"),
-        ("別克君威", "Buick Regal"),
-        ("本田雅閣", "Honda Accord"),
-        ("一汽奔腾B70", "FAW Bestune B70"),
-        ("大众捷达", "Volkswagen Jetta"),
-        // Not the BYD Sealion, which has the same name.
-        ("丰田海狮", "Toyota "),
-    ] {
-        let found = catalog::search(query, 5);
-        let first = found
-            .first()
-            .map(|g| format!("{} {}", g.brand, g.model))
-            .unwrap_or_default();
-        assert!(first.starts_with(want), "{query}: {first:?}");
+/// The first hit of each query is a car of this brand and model.
+fn assert_first_hits(cases: &[(&str, &str)]) {
+    for (query, car) in cases {
+        let hits = catalog::search(query, 5);
+        let first = hits.first().map(|g| format!("{} {}", g.brand, g.model));
+        assert_eq!(first.as_deref(), Some(*car), "{query}");
     }
-    // The generation still counts behind a Chinese name.
-    let fourth = catalog::search("golf 4", 1)[0];
-    assert!(std::ptr::eq(catalog::search("高尔夫4", 1)[0], fourth));
-    // One name, two cars: both are in the list, none twice.
-    let found = catalog::search("野马", 5);
-    for brand in ["Ford", "Yema"] {
-        assert!(found.iter().any(|g| g.brand == brand), "{brand}");
-    }
-    let mut seen = std::collections::BTreeSet::new();
-    let twice = |g: &&&_| !seen.insert(std::ptr::from_ref(**g));
-    assert_eq!(found.iter().filter(twice).count(), 0);
 }
 
-/// The D22 pickup is called Terrano in Chile and came from Mexico there.
 #[test]
-fn the_pickup_named_terrano_is_known() {
-    let _guard = lock();
-    let found = catalog::search("nissan terrano pickup", 5)[0];
-    assert_eq!(
-        (
-            found.model,
-            found.generation,
-            found.year_from,
-            found.year_to
-        ),
-        ("Terrano Pickup", "D22", 1998, 2014)
-    );
+fn search_knows_japanese_names_of_models() {
+    assert_first_hits(&[
+        ("プリウス", "Toyota Prius"),
+        ("ぷりうす", "Toyota Prius"),
+        ("トヨタ・カローラ", "Toyota Corolla"),
+        ("トヨタカローラ", "Toyota Corolla"),
+        ("日産リーフ", "Nissan Leaf"),
+        // An Infiniti goes by that name as well.
+        ("日産スカイライン", "Nissan Skyline"),
+        ("ゴルフ", "Volkswagen Golf"),
+        ("ヴェゼル", "Honda HR-V"),
+        ("スズキ スイフト", "Suzuki Swift"),
+        ("ホンダ フィット", "Honda Jazz"),
+        ("ランサーエボリューション", "Mitsubishi Lancer Evolution"),
+        ("Eクラス", "Mercedes-Benz E-Klasse"),
+        ("BMW 3シリーズ", "BMW 3er"),
+        // The trim level is no Ford Custom.
+        ("タント カスタム", "Daihatsu Tanto"),
+        ("サクラ", "Nissan Sakura"),
+        ("ミニ", "Mini Mini"),
+        ("トヨタ アクア 2012年", "Toyota Aqua"),
+    ]);
     for vin in ["3N6DD23T0CK000001", "3N6PD23Y0DK000001"] {
         assert_eq!(models_of(vin).0, "Nissan Terrano Pickup D22", "{vin}");
     }

@@ -4,9 +4,9 @@
 // foreign input: a few bytes are read and only a short number is taken.
 use serde_json::Value;
 
-/// Where reports go. Empty: there is no receiver yet, and the interface
-/// does not offer to send anything.
-const RECEIVER: &str = "";
+/// Where reports go. Empty: there is no receiver, and the interface does not
+/// offer to send anything.
+const RECEIVER: &str = "https://report.senseiissei.dev/caruspex";
 
 /// For tests only: a receiver on this very computer.
 const TEST_URL_ENV: &str = "CARUSPEX_REPORT_URL";
@@ -32,9 +32,12 @@ pub(crate) enum Outcome {
 
 /// The address of the receiver, None if there is none.
 pub(crate) fn receiver() -> Option<String> {
-    std::env::var(TEST_URL_ENV)
-        .ok()
-        .filter(|url| on_this_computer(url))
+    receiver_or(std::env::var(TEST_URL_ENV).ok())
+}
+
+/// The test receiver if it is on this computer, else the fixed address.
+fn receiver_or(test: Option<String>) -> Option<String> {
+    test.filter(|url| on_this_computer(url))
         .or_else(|| (!RECEIVER.is_empty()).then(|| RECEIVER.to_string()))
 }
 
@@ -187,14 +190,41 @@ mod tests {
         if RECEIVER.is_empty() {
             return;
         }
-        assert!(RECEIVER.starts_with("https://"));
+        assert_eq!(
+            RECEIVER, "https://report.senseiissei.dev/caruspex",
+            "reports go to the project's own server and nowhere else: whoever changes the \
+             address changes who gets the data of the users, see docs/problem-reports.md"
+        );
         let read = |path: &str| {
             std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
         };
-        let page = read("../../docs/site/content/en/privacy.md");
-        assert!(!page.contains("cannot send reports itself yet"));
+        // Who runs the server, where it stands and how long things stay, in every language.
+        let pages = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/site/content");
+        // The address of the responsible person, line by line as on the German page.
+        let german = read("../../docs/site/content/de/privacy.md");
+        let address: Vec<&str> = german.lines().filter(|l| l.ends_with("<br>")).collect();
+        assert_eq!(address.len(), 4);
+        let mut languages = 0;
+        for folder in std::fs::read_dir(pages).unwrap() {
+            let file = folder.unwrap().path().join("privacy.md");
+            let page = std::fs::read_to_string(&file).unwrap();
+            for word in ["dev@senseiissei.dev", "IONOS SE", "30", "180", "IP"] {
+                let said = page
+                    .lines()
+                    .any(|line| line.contains("IONOS SE") && line.contains(word));
+                assert!(said, "{word} is missing in {}", file.display());
+            }
+            let lines: Vec<&str> = page.lines().filter(|l| l.ends_with("<br>")).collect();
+            assert_eq!(lines, address, "the address in {}", file.display());
+            languages += 1;
+        }
+        assert_eq!(languages, 18);
         let apple = read("gen/apple/caruspex-app_iOS/PrivacyInfo.xcprivacy");
-        assert!(apple.contains("NSPrivacyCollectedDataTypeOtherDiagnosticData"));
+        for kind in ["CrashData", "OtherDiagnosticData"] {
+            let name = format!("<string>NSPrivacyCollectedDataType{kind}</string>");
+            assert!(apple.contains(&name), "{kind} is missing");
+        }
+        assert!(!apple.contains("<true/>"), "nothing is linked or tracked");
     }
 
     #[test]
@@ -287,15 +317,22 @@ mod tests {
 
     #[test]
     fn a_test_receiver_is_on_this_computer() {
-        assert!(on_this_computer("http://127.0.0.1:8099/report"));
+        let here = "http://127.0.0.1:8099/report";
+        assert!(on_this_computer(here));
+        assert_eq!(receiver_or(Some(here.into())).as_deref(), Some(here));
+        let fixed = receiver_or(None);
         for other in [
-            "http://127.0.0.1.example.com/",
-            "http://127.0.0.1:80@example.com/",
+            "http://127.0.0.1.evil.example/",
+            "http://127.0.0.1:80@evil.example/",
+            "http://127.0.0.1:80.evil.example/",
+            "http://localhost.evil.example/",
+            "https://127.0.0.1:80@evil.example/",
+            "https://evil.example/",
             "http://192.168.0.10:8099/",
-            "https://example.com/",
             "",
         ] {
             assert!(!on_this_computer(other), "{other}");
+            assert_eq!(receiver_or(Some(other.into())), fixed, "{other}");
         }
     }
 }

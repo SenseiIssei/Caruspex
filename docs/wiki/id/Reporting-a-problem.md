@@ -1,4 +1,4 @@
-<!-- en: e40ae2ac -->
+<!-- en: c2b7611d -->
 # Melaporkan masalah
 
 ## Cara mudah
@@ -10,8 +10,9 @@ Tekan **Laporkan masalah** di bilah judul atau di pengaturan. Caruspex membuat l
 |---|---|
 | **Laporkan di GitHub** | laporannya publik, dengan nama akunmu |
 | **Kirim lewat email** | hanya aku yang menerimanya, dengan alamat emailmu |
+| **Kirim secara anonim** | hanya aku yang menerimanya, tanpa namamu; server melihat alamat IP-mu dan tidak menyimpannya |
 
-Kamu juga bisa menyalin atau menyimpannya. Caruspex belum bisa mengirim laporan secara anonim, karena belum ada server untuk itu. Laporan yang panjang disertakan dalam bentuk terkompresi, sebagai satu kata panjang di akhir. Kalau masih terlalu panjang, Caruspex menyalinnya dan memberi tahu di mana menempelkannya.
+Kamu juga bisa menyalin atau menyimpannya. Kalau server tidak bisa dijangkau, laporan menunggu di perangkatmu dan terkirim nanti. Laporan yang panjang disertakan dalam bentuk terkompresi, sebagai satu kata panjang di akhir. Kalau masih terlalu panjang, Caruspex menyalinnya dan memberi tahu di mana menempelkannya.
 
 | Ada di laporan | Tidak pernah ada di laporan |
 |---|---|
@@ -26,7 +27,7 @@ Kamu juga bisa menyalin atau menyimpannya. Caruspex belum bisa mengirim laporan 
 
 Tekan **Periksa seluruh mobil**. Tombolnya ada di samping kesalahan saat gagal tersambung, di halaman awal saat unit kontrol tidak ditemukan, di jendela untuk melaporkan masalah, dan di pengaturan. Nyalakan kunci kontak, tetap berhenti, dan tunggu beberapa menit. Caruspex hanya membaca: adaptor, mobil, setiap nilai satu kali, kesalahan, dan setiap unit kontrol.
 
-Di akhir ada **satu berkas** dengan semua yang dikatakan adaptor dan mobil, beserta waktunya. Kamu bisa melihat semuanya dulu; yang tidak pernah ada dalam laporan juga tidak ada di sana. **Simpan dan buka email** menyimpan berkas, menampilkannya di foldernya, dan membuka email untukku: seret berkas ke dalamnya. Jangan unggah ke GitHub, di sana semua orang bisa membacanya.
+Di akhir ada **satu berkas** dengan semua yang dikatakan adaptor dan mobil, beserta waktunya. Kamu bisa melihat semuanya dulu; yang tidak pernah ada dalam laporan juga tidak ada di sana. **Kirim berkas** mengirimnya ke serverku dan menampilkan nomor yang bisa kamu sebutkan di GitHub. Kalau tidak berhasil: **Simpan dan buka email** menyimpan berkas, menampilkannya di foldernya, dan membuka email untukku: seret berkas ke dalamnya. Jangan unggah ke GitHub, di sana semua orang bisa membacanya.
 
 ## Lewat mana
 

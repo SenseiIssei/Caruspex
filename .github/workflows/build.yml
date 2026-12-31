@@ -103,7 +103,7 @@ jobs:
           # the conversion and matching on recorded answers (both offline).
           python tools/gen_dimensions.py
           python tools/gen_dimensions.py --fixtures
-          # Chinese names of the models, from the committed CSV files (offline).
+          # Chinese, Japanese and Korean names of the models, from the committed CSV files (offline).
           python tools/gen_names.py
           # The body shapes of the X-ray view: every row is checked (values,
           # names of the catalog, no two alike) before it is packed.

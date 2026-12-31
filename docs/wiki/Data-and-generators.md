@@ -13,7 +13,7 @@ The knowledge of Caruspex lives in text files. Python scripts turn them into Rus
 | Engine codes | `data/engines/` | `tools/gen_engines.py` |
 | Maker codes of the VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Dimensions | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
-| Chinese names of the cars | `data/names/` | `tools/gen_names.py` |
+| Chinese, Japanese and Korean names of the cars | `data/names/` | `tools/gen_names.py` |
 | Body shapes for the 3D view | `data/shapes/` | `tools/gen_shapes.py` |
 | Recalls | the authorities | `tools/gen_recalls.py` |
 | Tested cars | `data/tested.json` | `tools/readme_languages.py` |

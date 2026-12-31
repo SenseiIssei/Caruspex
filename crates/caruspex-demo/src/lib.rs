@@ -209,6 +209,10 @@ pub struct DemoOptions {
     /// there unasked.
     pub second_pair_kbit: Option<u32>,
 
+    /// The switch HS/MS some ELM327 adapters have: true puts the adapter on
+    /// pins 3 and 11. A caller that keeps a clone turns it. `None`: no switch.
+    pub hand_switch: Option<std::sync::Arc<std::sync::atomic::AtomicBool>>,
+
     /// Keeps the pack run between connections, so a connection after a pack
     /// disconnect continues the run. `None`: every connection starts at 0.
     pub session: Option<PackSession>,
@@ -231,6 +235,7 @@ impl Default for DemoOptions {
             variants: Vec::new(),
             seed: None,
             second_pair_kbit: None,
+            hand_switch: None,
             session: None,
         }
     }

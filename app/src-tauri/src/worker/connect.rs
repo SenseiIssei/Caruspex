@@ -235,6 +235,7 @@ impl Worker {
             self.watch.start_over();
         }
         self.uds_bus = StnBus::HighSpeed;
+        self.switch_rate = None;
         self.car_family = None;
         self.built_by_another = false;
         self.car_vin.clear();
@@ -250,8 +251,11 @@ impl Worker {
         self.unit_faults = None;
         self.cluster_km = None;
         // The extra CAN buses an OBDLink can switch to ("ms", "sw"), for the
-        // control unit page.
-        let stn_buses: Vec<&str> = self.elm.stn_extra_buses().iter().map(|b| b.key()).collect();
+        // control unit page. "switch": the user may get there by hand.
+        let mut stn_buses: Vec<&str> = self.elm.stn_extra_buses().iter().map(|b| b.key()).collect();
+        if self.may_have_switch() {
+            stn_buses.push("switch");
+        }
         let mut route = self.route.clone();
         let protocol = self.elm.protocol_id();
         if protocol != '0' {

@@ -1,7 +1,7 @@
 //! The second pair of the OBD socket in the scan of a Ford.
 
 use std::sync::Arc;
-use std::sync::atomic::AtomicBool;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use caruspex_demo::{DemoAdapter, DemoOptions, DemoTransport};
 use caruspex_link::StnBus;
@@ -12,6 +12,14 @@ use super::{Job, Worker};
 use crate::settings::AppSettings;
 
 fn worker(adapter: DemoAdapter, second_pair_kbit: Option<u32>) -> (Worker, Arc<Collect>) {
+    with_switch(adapter, second_pair_kbit, None)
+}
+
+fn with_switch(
+    adapter: DemoAdapter,
+    second_pair_kbit: Option<u32>,
+    hand_switch: Option<Arc<AtomicBool>>,
+) -> (Worker, Arc<Collect>) {
     let sink = Arc::new(Collect::default());
     let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
     worker.apply_settings(AppSettings::default());
@@ -20,6 +28,7 @@ fn worker(adapter: DemoAdapter, second_pair_kbit: Option<u32>) -> (Worker, Arc<C
         latency_scale: 0.0,
         engine_start_seconds: 0.0,
         second_pair_kbit,
+        hand_switch,
         ..DemoOptions::default()
     };
     worker.handle(Job::OpenTransport {
@@ -80,11 +89,76 @@ fn an_adapter_with_one_pair_says_that_the_other_was_not_asked() {
     let (mut worker, sink) = worker(DemoAdapter::CloneV15, None);
     worker.handle(Job::ScanUds("FORD".into()));
     let end = &Collect::named(&sink.take(), "uds_scan_finished")[0];
-    assert!(end["otherBus"].as_str().unwrap().contains("OBDLink"));
+    let hint = end["otherBus"].as_str().unwrap();
+    assert!(hint.contains("OBDLink") && hint.contains("HS/MS"), "{hint}");
     // That is only known of a Ford.
     worker.handle(Job::ScanUds("TOYOTA".into()));
     let end = &Collect::named(&sink.take(), "uds_scan_finished")[0];
     assert_eq!(end["otherBus"], "");
+}
+
+#[test]
+fn an_adapter_with_a_switch_reaches_the_second_pair_once_it_is_turned() {
+    for kbit in [125, 500] {
+        let on_ms = Arc::new(AtomicBool::new(false));
+        let adapter = DemoAdapter::CloneV15;
+        let (mut worker, sink) = with_switch(adapter, Some(kbit), Some(on_ms.clone()));
+        let scan = |worker: &mut Worker| {
+            worker.handle(Job::ScanUds("FORD@SWITCH".into()));
+            let events = sink.take();
+            let end = Collect::named(&events, "uds_scan_finished")[0].clone();
+            (found(&events), end)
+        };
+        // Still on HS: said, and no unit is asked.
+        let (units, end) = scan(&mut worker);
+        assert_eq!(units, []);
+        assert!(end["note"].as_str().unwrap().contains("HS"), "{end}");
+        assert!(worker.elm.request("0100", 0x01, 2000).ok());
+
+        on_ms.store(true, Ordering::SeqCst);
+        let (units, end) = scan(&mut worker);
+        assert_eq!(units, [(0x726, "ms".to_string())], "{kbit}");
+        assert_eq!(end["present"], 1);
+        assert_eq!(end["note"], "");
+        assert!(end["otherBus"].as_str().unwrap().contains("HS"), "{end}");
+
+        // Cleared there, and only while the switch is on MS.
+        for turned in [false, true] {
+            on_ms.store(turned, Ordering::SeqCst);
+            worker.handle(Job::ClearUdsEcu {
+                request: 0x726,
+                response: 0x72E,
+                extended29: false,
+                name: "unit".into(),
+            });
+            let events = sink.take();
+            let result = &Collect::named(&events, "uds_clear_result")[0];
+            assert_eq!(result["ok"], turned, "{kbit} {result}");
+            assert_eq!(found(&events).len(), usize::from(turned));
+            if !turned {
+                // Refused before anything went to the unit.
+                assert!(result["message"].as_str().unwrap().contains("MS"));
+                let lines = Collect::named(&events, "log_line");
+                assert!(!lines.iter().any(|l| l.to_string().contains("> 14")));
+            }
+        }
+        // Back on HS the engine answers without a new connection.
+        on_ms.store(false, Ordering::SeqCst);
+        assert!(worker.elm.request("0100", 0x01, 2000).ok(), "{kbit}");
+    }
+}
+
+#[test]
+fn a_quiet_second_pair_is_not_asked_at_125_kbit_through_a_switch() {
+    // The units are there at 125 kbit, but nobody speaks unasked.
+    let on_ms = Arc::new(AtomicBool::new(false));
+    let (mut worker, sink) = with_switch(DemoAdapter::CloneV15, None, Some(on_ms.clone()));
+    on_ms.store(true, Ordering::SeqCst);
+    worker.handle(Job::ScanUds("FORD@SWITCH".into()));
+    let events = sink.take();
+    assert_eq!(found(&events), []);
+    let end = &Collect::named(&events, "uds_scan_finished")[0];
+    assert!(end["note"].as_str().unwrap().contains("MS"), "{end}");
 }
 
 #[test]

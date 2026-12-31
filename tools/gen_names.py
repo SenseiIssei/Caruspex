@@ -1,40 +1,44 @@
-"""Chinese names of car models for the vehicle search, from Wikidata (CC0).
+"""Chinese, Japanese and Korean names of car models for the vehicle search,
+from Wikidata (CC0).
 
 In China a car is called by its Chinese name: the Golf is 高尔夫, the BYD Qin
-is 秦. The catalogue (data/vehicles/) keeps the Latin names, so the search
-translates a query with the table this tool makes.
+is 秦. In Japan a Prius is a プリウス, in Korea a Sonata is a 쏘나타. The
+catalogue (data/vehicles/) keeps the Latin names, so the search translates a
+query with the tables this tool makes.
 
     py -I tools/gen_names.py --fetch      query Wikidata and Unicode, keep the answers in .cache/wikidata/
-    py -I tools/gen_names.py --match      match the cache to the catalogue, write data/names/zh.csv
-                                          and data/names/zh_characters.csv
-    py -I tools/gen_names.py --report     what the cache has for Japanese and Korean, writes nothing
-    py -I tools/gen_names.py              write the Rust table from data/names/
+    py -I tools/gen_names.py --match      match the cache to the catalogue, write data/names/zh.csv, ja.csv,
+                                          ko.csv and zh_characters.csv
+    py -I tools/gen_names.py              write the Rust tables from data/names/
 
 --fetch needs the network and asks the same SPARQL endpoint as
 tools/gen_dimensions.py, five queries in all, and loads one file from
 unicode.org. The cache is not committed. The default run works offline; the CI
-runs it (the Rust table follows the committed CSV files).
+runs it (the Rust tables follow the committed CSV files).
 
 Matching. An item of Wikidata belongs to a model of the catalogue when
 data/wikidata/dimensions.csv already ties it to one of its generations, when
 its English article is the one the catalogue row names as its source, or when
 its English name is brand and model as the catalogue writes them.
 
-Characters. The search compares in simplified characters. Which traditional
+Spelling. Chinese is compared in simplified characters. Which traditional
 character stands for which simplified one says the Unihan database of Unicode
 (kSimplifiedVariant, licence Unicode-3.0, see data/names/ATTRIBUTION.md).
+Japanese is compared in katakana, with バ for ヴァ, because both are typed.
 
 Cleaning. The brand in front of a name is taken off ("大众高尔夫" is 高尔夫),
-because the brand is a name of its own in the table. What a brand is called in
-Chinese comes from its own item, and from the names of its models that are the
-brand in Chinese and the model in Latin letters ("林宝坚尼Countach"). A name
-with a brand in front leads to the cars of that brand alone. Left out are names
-without a Chinese character behind the brand, names of a single year or concept
-car, and the ones data/names/zh_skip.csv names with a reason.
+because the brand is a name of its own in the table. What a brand is called
+comes from its own item, from the names of its models that are the brand in
+Chinese and the model in Latin letters ("林宝坚尼Countach"), and in Japanese
+and Korean from what stands before the first gap in the names of at least
+three of its models ("スズキ・スイフト"). A name with a brand in front leads to
+the cars of that brand alone. Left out are names without a letter of the
+language behind the brand, names of a single year or concept car, and the ones
+data/names/*_skip.csv name with a reason.
 
-Output: data/names/zh.csv (name, what it stands for, the items it comes from)
-and data/names/zh_characters.csv, committed, and from them
-crates/caruspex-vehicles/src/generated/names_zh.rs.
+Output: data/names/zh.csv, ja.csv and ko.csv (name, what it stands for, the
+items it comes from) and data/names/zh_characters.csv, committed, and from them
+crates/caruspex-vehicles/src/generated/names.rs.
 """
 
 from __future__ import annotations
@@ -48,6 +52,7 @@ import os
 import re
 import sys
 import time
+import typing
 import unicodedata
 import urllib.request
 import zipfile
@@ -57,24 +62,75 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_dimensions import CACHE, CLASSES, ROOT, USER_AGENT, rust_str, sparql  # noqa: E402
 
 NAMES = os.path.join(ROOT, "data", "names")
-TABLE = os.path.join(NAMES, "zh.csv")
 CHARACTERS = os.path.join(NAMES, "zh_characters.csv")
-SKIP = os.path.join(NAMES, "zh_skip.csv")
 VEHICLES = os.path.join(ROOT, "data", "vehicles")
 DIMENSIONS = os.path.join(ROOT, "data", "wikidata", "dimensions.csv")
-TARGET_RS = os.path.join(ROOT, "crates", "caruspex-vehicles", "src", "generated", "names_zh.rs")
+TARGET_RS = os.path.join(ROOT, "crates", "caruspex-vehicles", "src", "generated", "names.rs")
 
 UNIHAN = "Unihan_Variants.txt"
 UNIHAN_ZIP = "https://www.unicode.org/Public/17.0.0/ucd/Unihan.zip"
 
 LANGUAGES = '"zh", "zh-hans", "zh-cn", "zh-hant", "zh-tw", "zh-hk", "ja", "ko"'
 HAN = re.compile("[\u3400-\u4dbf\u4e00-\u9fff]")
+NATIVE = re.compile("[\u3041-\u30ff\u3400-\u9fff\uac00-\ud7af]")
 # Between the words of a name; the search leaves them out as well.
-GAPS = re.compile("[ \u00b7\u30fb\u2022\uff65.\\-\uff0d\u2013_\"'\u201c\u201d\u300c\u300d]+")
-# Endings of a brand's item that nobody types with the model.
-COMPANY = re.compile("(汽车)?(股份)?(有限)?(责任)?(公司|集团|制造厂|控股|厂)?$|(?<=..)牌$")
-# Not a name of a model: one year, one generation, a concept, a poll.
-NOT_A_NAME = re.compile("年|第.{1,3}代|概念|简介|标签|演进史|平台|调查")
+GAPS = re.compile("[ =\u00b7\u30fb\u2022\uff65.\\-\uff0d\u2013_\"'\u201c\u201d\u300c\u300d]+")
+
+
+class Language(typing.NamedTuple):
+    """What differs between the languages."""
+
+    title: str
+    # A letter a name of a model has to have.
+    letter: re.Pattern[str]
+    # Endings of a brand's item that nobody types with the model.
+    company: re.Pattern[str]
+    # Not a name of a model: one year, one generation, a concept, a poll.
+    not_a_name: re.Pattern[str]
+    # Words around a name that say nothing.
+    around: re.Pattern[str]
+    # A name of this many letters or less counts only as a word of its own.
+    short: int
+
+
+HANGUL = re.compile("[\uac00-\ud7af]")
+LANGUAGE = {
+    "zh": Language(
+        "Chinese",
+        HAN,
+        re.compile("(汽车)?(股份)?(有限)?(责任)?(公司|集团|制造厂|控股|厂)?$|(?<=..)牌$"),
+        re.compile("年|第.{1,3}代|概念|简介|标签|演进史|平台|调查"),
+        re.compile("^汽车|(?<=.)(系列|车系|轿车|汽车)$"),
+        1,
+    ),
+    "ja": Language(
+        "Japanese",
+        re.compile("[\u3041-\u3096\u30a1-\u30fa]"),
+        re.compile("(株式会社|自動車|汽車|技研|工業|集団|モータース|モーターズ|モーター|モーターカンパニー"
+                   "|オートモービル|オートモビル|カーズ|グループ|社)+$|^株式会社"),
+        re.compile("年|代目|第.{1,3}世代|一覧|コンセプト|型$"),
+        re.compile("$^"),
+        2,
+    ),
+    "ko": Language(
+        "Korean",
+        HANGUL,
+        re.compile("(주식회사|자동차|그룹|모터스|모터|기연공업|오토모빌|전기차|차)+$"),
+        re.compile("년|세대|콘셉트|컨셉|목록"),
+        re.compile("$^"),
+        2,
+    ),
+}
+
+
+# Names of a maker in front of its brands, in no list of brands.
+MAKERS = {
+    "kgm": {"SsangYong"},
+    "gm대우": {"Daewoo", "Chevrolet"},
+    "한국gm": {"Daewoo", "Chevrolet"},
+    "gm大宇": {"Daewoo", "Chevrolet"},
+    "vw": {"Volkswagen"},
+}
 
 
 def queries() -> dict[str, str]:
@@ -243,8 +299,17 @@ def character_pairs() -> dict[str, str]:
     return out
 
 
-def simple(text: str, pairs: dict[str, str]) -> str:
-    return "".join(pairs.get(c, c) for c in unicodedata.normalize("NFKC", text))
+def spelled(text: str, lang: str, pairs: dict[str, str]) -> str:
+    """The one spelling the search compares, see names.rs."""
+    text = unicodedata.normalize("NFKC", text)
+    if lang == "zh":
+        return "".join(pairs.get(c, c) for c in text)
+    if lang == "ja":
+        text = "".join(chr(ord(c) + 0x60) if "\u3041" <= c <= "\u3096" or c in "ゝゞ" else c for c in text)
+        for a, b in zip("ァィェォ", "バビベボ"):
+            text = text.replace("ヴ" + a, b)
+        return text.replace("ヴ", "ブ")
+    return text
 
 
 def key(text: str) -> str:
@@ -252,26 +317,62 @@ def key(text: str) -> str:
     return GAPS.sub("", text).lower()
 
 
-def brand_names(rows, items, names, pairs) -> dict[str, dict[str, set[str]]]:
-    """Name of a brand, or of a series of a brand, in Chinese -> what the
+def brands_in_front(lang, known, items, names, pairs) -> dict[str, dict[str, set[str]]]:
+    """Brands from the names of their models: "スズキ・スイフト"."""
+    first = collections.defaultdict(lambda: collections.defaultdict(set))
+    models_alone = set()
+    for item, models in items.items():
+        for code, name in names[item]:
+            words = [w for w in GAPS.split(spelled(name, lang, pairs)) if w]
+            if code[:2] != lang:
+                continue
+            for n in range(1, min(len(words), 4)):
+                for brand, _ in models:
+                    first["".join(words[:n]).lower()][brand].add(item)
+                if "".join(words[:n]).lower() in known:
+                    models_alone.add("".join(words[n:]).lower())
+                    models_alone.add(words[n].lower())
+    out = {}
+    for name, found in first.items():
+        brand = max(sorted(found), key=lambda b: len(found[b]))
+        if (
+            len(found[brand]) >= 3
+            and len(found[brand]) >= 0.8 * len(set().union(*found.values()))
+            and len(name) >= 2
+            and all(NATIVE.fullmatch(c) for c in name)
+            and name not in models_alone
+            # "フォード・サンダーバード" is a car of a brand, but 르노삼성 is a brand
+            # of its own beside 르노.
+            and not any(name.startswith(n) and name != n and brand in known[n] for n in known)
+        ):
+            out[name] = {brand: found[brand]}
+    return out
+
+
+def brand_names(lang, rows, items, names, pairs) -> dict[str, dict[str, set[str]]]:
+    """Name of a brand, or of a series of a brand -> what the
     catalogue calls it -> items."""
     out: dict[str, dict[str, set[str]]] = collections.defaultdict(lambda: collections.defaultdict(set))
     brands = {latin(r["brand"]): r["brand"] for r in rows}
     for r in answers("names_brands"):
-        if not r["lang"].startswith("zh"):
+        if r["lang"][:2] != lang:
             continue
-        english = re.sub(r" (motors?|auto|automobile|cars|group)$", "", r["en"], flags=re.I)
+        english = re.sub(r" (motors?|motor cars|motor company|auto|automobiles?|cars|group|corporation|ag)$", "",
+                         r["en"], flags=re.I)
         brand = brands.get(latin(english))
-        name = key(COMPANY.sub("", re.sub(r"[(（].*", "", simple(r["name"], pairs)).strip()))
-        if brand and 2 <= len(name) <= 6 and all(HAN.fullmatch(c) for c in name):
+        name = key(LANGUAGE[lang].company.sub("", re.sub(r"[(（#].*", "", spelled(r["name"], lang, pairs)).strip()))
+        if brand and 2 <= len(name) <= (6 if lang == "zh" else 14) and all(NATIVE.fullmatch(c) for c in name):
             out[name][brand].add(r["item"])
+    if lang != "zh":
+        out.update(brands_in_front(lang, out, items, names, pairs))
+        return out
     # The brand in Chinese before the model in Latin letters: "五菱E10 EV". For
     # a model "Haval H6" of Great Wall 哈弗 in front of H6 is the series Haval.
     before = collections.defaultdict(lambda: collections.defaultdict(set))
     for item, models in items.items():
-        for lang, name in names[item]:
-            m = re.fullmatch(f"((?:{HAN.pattern}|[·・－-])+) *([^\u3400-\u9fff]+)", simple(name, pairs))
-            if not m or not lang.startswith("zh") or len(key(m[1])) < 2 or not latin(m[2]):
+        for code, name in names[item]:
+            m = re.fullmatch(f"((?:{HAN.pattern}|[·・－-])+) *([^\u3400-\u9fff]+)", spelled(name, lang, pairs))
+            if not m or code[:2] != lang or len(key(m[1])) < 2 or not latin(m[2]):
                 continue
             for brand, model in models:
                 series, _, rest = model.partition(" ")
@@ -295,6 +396,21 @@ def brand_names(rows, items, names, pairs) -> dict[str, dict[str, set[str]]]:
     return out
 
 
+def write_characters(table, pairs) -> None:
+    used = {c for name in table for c in name}
+    chars = sorted((x, y) for x, y in pairs.items() if y in used)
+    write_csv(
+        CHARACTERS,
+        [
+            "Traditional characters and their simplified form, from the Unihan database of Unicode",
+            "(kSimplifiedVariant), by tools/gen_names.py --match. Only the ones zh.csv needs.",
+            "Copyright 1991-2026 Unicode, Inc., licence Unicode-3.0, see ATTRIBUTION.md.",
+        ],
+        ["traditional", "simplified"],
+        [list(c) for c in chars],
+    )
+
+
 def do_match() -> int:
     rows = catalogue()
     names: dict[str, set[tuple[str, str]]] = collections.defaultdict(set)
@@ -304,24 +420,37 @@ def do_match() -> int:
         names[r["item"]].add((r["lang"], r["name"]))
     pairs = character_pairs()
     items = items_of_models(rows)
-    skip = {r["name"]: r["stands_for"] for r in read_csv(SKIP)}
+    for lang in LANGUAGE:
+        match(lang, rows, items, names, pairs)
+    return 0
+
+
+def match(lang, rows, items, names, pairs) -> None:
+    language = LANGUAGE[lang]
+    skip = collections.defaultdict(set)
+    for r in read_csv(os.path.join(NAMES, f"{lang}_skip.csv")):
+        skip[r["name"]].add(r["stands_for"])
     unused = set(skip)
 
     def skipped(name: str, target: str) -> bool:
-        blocked = name in skip and skip[name] in ("", target)
+        blocked = name in skip and bool(skip[name] & {"", target})
         if blocked:
             unused.discard(name)
         return blocked
 
     table: dict[str, dict[str, set[str]]] = collections.defaultdict(lambda: collections.defaultdict(set))
-    for name, found in brand_names(rows, items, names, pairs).items():
+    for name, found in brand_names(lang, rows, items, names, pairs).items():
         for brand, where in found.items():
             if not skipped(name, brand):
                 table[name][brand] |= where
     # Every name of a brand, the longest first: 广汽传祺 before 广汽.
     known_brands = {r["brand"] for r in rows}
     fronts = {n: {t for t in found if t in known_brands} for n, found in table.items()}
-    fronts = {n: fronts[n] for n in sorted(fronts, key=lambda n: (-len(n), n)) if fronts[n]}
+    # The same in Latin letters: "KGM 토레스", "TVR・サガリス". Not in Chinese,
+    # where what is left is a plain word: "UAZ吉普车" is not any off-road car.
+    in_latin = {} if lang == "zh" else {key(b): {b} for b in known_brands if len(key(b)) > 1} | MAKERS
+    fronts = {n: fronts.get(n) or in_latin.get(n) for n in sorted({*fronts, *in_latin}, key=lambda n: (-len(n), n))
+              if fronts.get(n) or in_latin.get(n)}
 
     def without_brand(name: str, brands: set[str]) -> tuple[str, set[str]]:
         """The name behind its brand, and the brands that stood in front."""
@@ -340,11 +469,11 @@ def do_match() -> int:
     for item, models in items.items():
         found = []
         brands = {brand for brand, _ in models}
-        for lang, raw in names[item]:
-            if not lang.startswith("zh") or not HAN.search(raw):
+        for code, raw in names[item]:
+            if code[:2] != lang or not language.letter.search(raw):
                 continue
-            text = re.sub(r"[(（\[/|｜].*", "", simple(raw, pairs)).strip()
-            if not NOT_A_NAME.search(text):
+            text = re.sub(r"[(（\[/|｜#].*", "", spelled(raw, lang, pairs)).strip()
+            if not language.not_a_name.search(text) and not re.match(r"(19|20)\d\d\D", text):
                 found.append((key(text), *without_brand(key(text), brands)))
         # The same car under another badge: the Nissan Sunny is a Renault Scala
         # in India, but 日产阳光 is the Nissan.
@@ -355,8 +484,8 @@ def do_match() -> int:
             # is a DFSK there), so it stays part of the name.
             if own and not own & brands:
                 name = whole
-            name = re.sub("^汽车|(?<=.)(系列|车系|轿车|汽车)$", "", name)
-            if not HAN.search(without_brand(name, brands)[0]):
+            name = language.around.sub("", name)
+            if not language.letter.search(without_brand(name, brands)[0]):
                 continue
             for brand, model in own_models or models:
                 if brand in fronts.get(name, ()):
@@ -364,9 +493,17 @@ def do_match() -> int:
                 target = f"{brand} {model}"
                 if not skipped(name, target):
                     table[name][target].add(item)
+    # "日産スカイライン" is the Skyline of Nissan, though an Infiniti was sold
+    # by that name as well.
+    for name in list(table):
+        for front, own in fronts.items():
+            rest = name[len(front):] if name.startswith(front) else ""
+            if any(target.startswith(f"{brand} ") for target in table.get(rest, ()) for brand in own):
+                del table[name]
+                break
     # "高尔夫4" says no more than 高尔夫 does, and the search would lose the 4.
     for name in sorted(table, key=len, reverse=True):
-        if any(set(table.get(name[:n], ())) == set(table[name]) for n in range(2, len(name))):
+        if any(set(table.get(name[:n], ())) == set(table[name]) for n in range(language.short + 1, len(name))):
             del table[name]
     out = [
         [name, target, "|".join(sorted(where))]
@@ -374,89 +511,75 @@ def do_match() -> int:
         for target, where in sorted(found.items())
     ]
     write_csv(
-        TABLE,
+        os.path.join(NAMES, f"{lang}.csv"),
         [
-            "Chinese names of brands and models from Wikidata (CC0), by tools/gen_names.py --match.",
-            "Simplified characters, lower case, without gaps. stands_for is what the search",
-            "looks for instead: a brand, or brand and model as the catalogue has them.",
-            "Do not edit by hand: block a wrong name in zh_skip.csv and run --match again.",
+            f"{language.title} names of brands and models from Wikidata (CC0), by tools/gen_names.py --match.",
+            "Spelled as the search compares them, lower case, without gaps. stands_for is what the",
+            "search looks for instead: a brand, or brand and model as the catalogue has them.",
+            f"Do not edit by hand: block a wrong name in {lang}_skip.csv and run --match again.",
         ],
         ["name", "stands_for", "items"],
         out,
     )
-    used = {c for name in table for c in name}
-    chars = sorted((x, y) for x, y in pairs.items() if y in used)
-    write_csv(
-        CHARACTERS,
-        [
-            "Traditional characters and their simplified form, from the Unihan database of Unicode",
-            "(kSimplifiedVariant), by tools/gen_names.py --match. Only the ones zh.csv needs.",
-            "Copyright 1991-2026 Unicode, Inc., licence Unicode-3.0, see ATTRIBUTION.md.",
-        ],
-        ["traditional", "simplified"],
-        [list(c) for c in chars],
-    )
     known = {(r["brand"], r["model"]) for r in rows}
     reached = {t for found in table.values() for t in found}
-    print(f"{len(table)} names for {sum(f'{b} {m}' in reached for b, m in known)} of {len(known)} models, "
-          f"{len(chars)} characters")
+    print(f"{lang}: {len(table)} names for {sum(f'{b} {m}' in reached for b, m in known)} of {len(known)} models")
     for name in sorted(unused):
-        print(f"  zh_skip.csv: {name} is not needed any more", file=sys.stderr)
-    return 0
-
-
-def do_report() -> int:
-    rows = catalogue()
-    items = items_of_models(rows)
-    found = collections.defaultdict(lambda: [set(), set()])
-    for r in native():
-        if r["lang"] in ("ja", "ko") and r["item"] in items:
-            spelled = re.search("[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]", r["name"])
-            if spelled:
-                found[r["lang"]][0].add(r["name"])
-                found[r["lang"]][1].update(items[r["item"]])
-    for lang, (names, models) in sorted(found.items()):
-        top = collections.Counter(brand for brand, _ in models).most_common(8)
-        print(f"{lang}: {len(names)} names for {len(models)} models: " + ", ".join(f"{b} {n}" for b, n in top))
-    return 0
+        print(f"  {lang}_skip.csv: {name} is not needed any more", file=sys.stderr)
+    if lang == "zh":
+        write_characters(table, pairs)
 
 
 def do_table() -> int:
-    found = collections.defaultdict(list)
-    for r in read_csv(TABLE):
-        found[r["name"]].append(r["stands_for"])
-    pairs = [(r["traditional"], r["simplified"]) for r in read_csv(CHARACTERS)]
     lines = [
-        "// Generated by tools/gen_names.py from data/names/zh.csv and",
-        "// data/names/zh_characters.csv, do not edit by hand. Names from Wikidata (CC0),",
-        "// characters from the Unihan database, Copyright 1991-2026 Unicode, Inc.",
+        "// Generated by tools/gen_names.py from data/names/, do not edit by hand. Names",
+        "// from Wikidata (CC0), characters from the Unihan database, Copyright 1991-2026",
+        "// Unicode, Inc.",
         "",
-        "/// A Chinese name and what the search looks for instead, several separated by",
-        "/// \"|\". The longest names first: a short one can be part of a longer one.",
-        "#[rustfmt::skip]",
-        "pub(crate) static NAMES: &[(&str, &str)] = &[",
+        "// One line of a table: what the search looks for instead, several separated by",
+        "// \"|\", then every name for it, separated by tabs.",
+        "",
     ]
-    for name in sorted(found, key=lambda n: (-len(n), n)):
-        # The plain model before its variants, a car before a whole brand.
-        targets = sorted(found[name], key=lambda t: (" " not in t, len(t), t))
-        lines.append(f"    ({rust_str(name)}, {rust_str('|'.join(targets))}),")
+    brands = sorted({r["brand"] for r in catalogue()}, key=len, reverse=True)
+
+    def brand_of(target: str) -> str:
+        return next(b for b in brands if target == b or target.startswith(b + " "))
+
+    for lang, language in LANGUAGE.items():
+        found = collections.defaultdict(list)
+        # How many names a brand has says how common it is where they are used.
+        common: collections.Counter[str] = collections.Counter()
+        for r in read_csv(os.path.join(NAMES, f"{lang}.csv")):
+            found[r["name"]].append(r["stands_for"])
+            common[brand_of(r["stands_for"])] += 1
+
+        def rank(target: str) -> tuple[bool, int, int, str]:
+            return " " not in target, -common[brand_of(target)], len(target), target
+
+        groups = collections.defaultdict(list)
+        for name, targets in found.items():
+            # A car before a whole brand, the common brand before the rare one,
+            # the plain model before its variants.
+            groups["|".join(sorted(targets, key=rank))].append(name)
+        lines.append(f"pub(crate) static {language.title.upper()}: &str = \"\\")
+        lines += [rust_str("\t".join([t, *groups[t]]))[1:-1] + "\\n\\" for t in sorted(groups)]
+        lines += ["\";", ""]
+        print(f"{len(found)} {language.title} names")
+    pairs = [(r["traditional"], r["simplified"]) for r in read_csv(CHARACTERS)]
     lines += [
-        "];",
-        "",
         "/// Traditional and simplified characters in turn.",
-        "#[rustfmt::skip]",
         "pub(crate) static CHARACTERS: &str = " + rust_str("".join(a + b for a, b in pairs)) + ";",
     ]
     with open(TARGET_RS, "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
-    print(f"{len(found)} Chinese names, {len(pairs)} characters")
+    print(f"{len(pairs)} characters")
     return 0
 
 
 def main() -> int:
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
-    runs = {"--fetch": do_fetch, "--match": do_match, "--report": do_report}
+    runs = {"--fetch": do_fetch, "--match": do_match}
     arguments = sys.argv[1:]
     if not arguments:
         return do_table()

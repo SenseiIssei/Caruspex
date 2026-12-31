@@ -1,4 +1,4 @@
-<!-- en: 6e005ab5 -->
+<!-- en: a508d015 -->
 # Gizlilik
 
 Caruspex cihazınızda çalışır. Hesap, bulut ve izleme yoktur.
@@ -20,9 +20,9 @@ Ayarlardaki **Depolama konumunu aç** klasörü gösterir, **Tüm verileri sil**
 
 - **Güncelleme kontrolü**, yalnızca siz evet dedikten sonra. GitHub'a en yeni sürümü sorar. Her web sitesinde olduğu gibi
   GitHub IP adresinizi görür. Sizin veya aracınız hakkında hiçbir şey gönderilmez.
+- **Bir sorun raporu veya tam kontrolün dosyası**, yalnızca **Anonim gönder** ya da **Dosyayı gönder** düğmesine bastığınızda. Almanya'daki sunucuma gider ve orada en geç 30 gün sonra, hatayı gidermek için alınan kopya en geç 180 gün sonra silinir. Sunucu IP adresinizi görür ve kaydetmez.
 - **Bunun dışında kendiliğinden hiçbir şey.** *GitHub'da bildir* gibi düğmeler yalnızca tarayıcınızı açar.
-- **Sonunda neydi?** cihazınızda kalır. **Paylaş** düğmesine basarsanız önce metni görürsünüz, sonra GitHub veya e-posta
-  programınız açılır. İçinde VIN yoktur, ama anonim değildir.
+- **Sonunda neydi?** cihazınızda kalır. **Paylaş** düğmesine basarsanız önce metni görürsünüz. Sonra onu anonim olarak sunucuma gönderir ya da GitHub'ı veya e-posta programınızı açarsınız; bu iki yol anonim değildir. İçinde VIN yoktur.
 - **[Yapay zekâ programları](AI-programs.md)**, yalnızca birini kurarsanız: Caruspex cevaplarını o programa verir ve çoğu
   program bunları yapay zekânın üreticisine gönderir. İçlerindeki VIN kısaltılmıştır.
 - Wi-Fi'li adaptörler ve ağ kabloları yerel ağınızda kalır.

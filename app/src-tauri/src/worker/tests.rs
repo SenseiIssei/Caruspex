@@ -1813,6 +1813,15 @@ fn the_search_over_all_addresses_knows_the_units_of_a_renault() {
     };
     let renault = scan("RENAULT", "");
     assert_eq!(scan("", "RENAULT*"), renault);
+    // Nissan's units answer the same way. A Leaf may tell no VIN over OBD.
+    let nissan = scan("NISSAN", "");
+    assert_eq!(scan("", "NISSAN*"), nissan);
+    for request in [0x797, 0x79B, 0x745, 0x73F, 0x7AA, 0x701] {
+        assert!(nissan.contains(&request), "{request:X}");
+    }
+    for answer in [0x763, 0x765, 0x79A, 0x7BB] {
+        assert!(!nissan.contains(&answer), "{answer:X}");
+    }
     // The known units first, the pair of the charger among them, then the
     // unknown ones. Never where a unit answers.
     assert_eq!(renault[0], 0x7E0);
@@ -1905,10 +1914,16 @@ fn an_obdlink_ex_reaches_the_body_unit_on_the_ms_can_and_comes_back() {
     assert_eq!(finished["present"], 0);
     assert!(!finished["note"].as_str().unwrap().is_empty());
 
-    // A plain ELM327 offers no extra bus.
-    let (_plain, sink) = demo_worker();
-    let connected = &Collect::named(&sink.take(), "connected")[0];
-    assert_eq!(connected["stnBuses"], json!([]));
+    // A plain ELM327 offers none, but it may have a switch HS/MS. An OBDLink
+    // without the transceiver has no switch either.
+    for (adapter, buses) in [
+        (DemoAdapter::CloneV15, json!(["switch"])),
+        (DemoAdapter::ObdLinkStn, json!([])),
+    ] {
+        let (_plain, sink) = demo_worker_with(adapter);
+        let connected = &Collect::named(&sink.take(), "connected")[0];
+        assert_eq!(connected["stnBuses"], buses);
+    }
 }
 
 /// Cancels the scan once it reaches the sixth unit, from inside the
