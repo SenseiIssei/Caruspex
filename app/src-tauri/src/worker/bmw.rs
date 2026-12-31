@@ -12,7 +12,7 @@ use caruspex_i18n::l;
 use caruspex_link::introduction::adapter_at_this_rate;
 use caruspex_link::{ByteStream, KLineStream};
 use caruspex_net::StnBmwLine;
-use caruspex_protocols::bmw_kline::{ScanEvent, every_address_plan, scan_plan};
+use caruspex_protocols::bmw_kline::{ScanEvent, every_address_plan, scan_plan, unit_kind};
 use caruspex_protocols::{BmwKLine, BmwProtocol, BmwUnit};
 use serde::Serialize;
 use serde_json::json;
@@ -37,6 +37,8 @@ pub(crate) struct BmwFaultRow {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct BmwUnitRow {
     pub address: i32,
+    /// `EcuKind` as a number.
+    pub kind: i32,
     /// "ds2", "kwp2000", "bmw-fast": what the clear job gets back.
     pub protocol: String,
     pub protocol_label: String,
@@ -72,6 +74,7 @@ fn open_obdlink(device: &str) -> Result<StnBmwLine, String> {
 fn unit_row(unit: &BmwUnit) -> BmwUnitRow {
     BmwUnitRow {
         address: i32::from(unit.address),
+        kind: unit_kind(unit.address, unit.protocol) as i32,
         protocol: unit.protocol.key().to_string(),
         protocol_label: unit.protocol.label().to_string(),
         name: unit.name.clone(),

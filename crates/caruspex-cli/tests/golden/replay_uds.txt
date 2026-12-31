@@ -20,10 +20,13 @@ Engine (7E0/7E8): present
   3 code(s): 0 failing now, 2 confirmed, 1 pending, 2 with warning lamp, 0 history only
   P0171 [confirmed, warning lamp]
       System too lean - bank 1
+      What it can be: Vacuum leak: cracked hoses, intake manifold gasket, crankcase ventilation; Dirty or faulty mass air flow sensor; Fuel pressure too low (pump, filter); Exhaust leak upstream of the oxygen sensor
   P0420 [confirmed, warning lamp]
       Catalyst system efficiency below threshold - bank 1
+      What it can be: Aged or damaged catalytic converter; Faulty or slow oxygen sensor after the converter; Exhaust leak before or at the sensor; Earlier misfires or high oil consumption have damaged the converter
   P0300 [pending]
       Random/multiple cylinder misfire detected
+      What it can be: Worn spark plugs; Faulty ignition coil; Leaking or clogged injector; Vacuum leak in the intake; Low compression (valves, piston rings, head gasket)
 Gearbox (7E1/7E9): present
   System    TCM AT6
   Part no.  CX6 927 156 A
@@ -41,6 +44,7 @@ ABS (760/768): present
   1 code(s): 1 failing now, 1 confirmed, 1 pending, 1 with warning lamp, 0 history only
   C0035-1C (circuit voltage out of range) [failing now, confirmed, pending, warning lamp]
       Left front wheel speed sensor - circuit or signal
+      What it can be: Dirty or faulty wheel speed sensor; Damaged cable at the wheel (stone chips, martens, broken by suspension movement); Damaged or dirty tone ring or magnetic ring in the wheel bearing; Worn wheel bearing with play
 Airbag (737/73F): present
   System    AIRBAG 8CH
   Part no.  CX0 959 655 F
@@ -51,6 +55,7 @@ Airbag (737/73F): present
   1 code(s): 0 failing now, 0 confirmed, 1 pending, 0 with warning lamp, 0 history only
   B0001-1A (circuit resistance below threshold) [pending]
       Driver frontal stage 1 deployment control
+      What it can be: Loose contact at the connectors under the front seats, often after moving or removing a seat; Worn clock spring in the steering wheel; Faulty igniter or airbag module; Battery voltage too low when starting
 Instruments (720/728): present
   System    INSTRUMENTS
   Part no.  CX2 920 870 D
@@ -69,6 +74,7 @@ Climate (744/74C): present
   1 code(s): 0 failing now, 1 confirmed, 0 pending, 0 with warning lamp, 0 history only
   U0100 [confirmed]
       Lost communication with ECM/PCM A
+      What it can be: Voltage drop when cranking with a weak battery, then often one-off and harmless; Fuse of the affected control unit; Connector or wiring (moisture, corrosion); Faulty control unit
 
 6 of 6 control units answered, 0.0 s.
 All units: 6 code(s): 1 failing now, 4 confirmed, 3 pending, 3 with warning lamp, 0 history only.

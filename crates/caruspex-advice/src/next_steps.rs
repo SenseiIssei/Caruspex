@@ -23,10 +23,10 @@ use caruspex_analysis::common::Level;
 use caruspex_analysis::health_check::limits;
 use caruspex_analysis::message::text;
 use caruspex_data::dtc::{
-    CostClass, DtcInfo, DtcSystem, brake_stop_signs, cost_class_hint, is_brakes_or_steering,
-    is_misfire, lookup_dtc, safety_advice,
+    CostClass, DtcInfo, DtcSystem, FaultUnit, brake_stop_signs, cost_class_hint,
+    is_brakes_or_steering, is_misfire, lookup_dtc, lookup_fault, safety_advice,
 };
-use caruspex_data::dtc_location::{CarZone, locate_dtc};
+use caruspex_data::dtc_location::{CarZone, locate_fault};
 use caruspex_data::severity::Severity;
 use caruspex_i18n::{in_units, l};
 
@@ -93,6 +93,9 @@ pub struct FaultInput {
     /// What a caller knows about a code that is not in the OBD database: the
     /// J1939 codes of a truck.
     pub info: Option<DtcInfo>,
+    /// The unit that reported it, for a code that means something else in
+    /// every unit.
+    pub unit: FaultUnit,
 }
 
 /// One finding of the health check (`health_check::Finding`), already in
@@ -264,7 +267,7 @@ fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
     let info = fault
         .info
         .clone()
-        .unwrap_or_else(|| lookup_dtc(&fault.code, &input.brand));
+        .unwrap_or_else(|| lookup_fault(&fault.code, &input.brand, fault.unit));
     let pending = is_pending(fault);
     let confirmed = !pending;
     let misfire = is_misfire_code(&info.code);
@@ -321,7 +324,7 @@ fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
             .to_string(),
         );
     }
-    let zone = locate_dtc(&info.code, &input.brand);
+    let zone = locate_fault(&fault.code, &input.brand, fault.unit);
     if zone.zone != CarZone::Unknown {
         parts.push(args(l("Bereich: %1.", "Area: %1."), &[&zone.name]));
     }

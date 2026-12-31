@@ -58,6 +58,7 @@
 .fault-top { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-width: 0; }
 .fault-code { flex: 1 1 auto; color: var(--tone); font-size: var(--text-lead); font-weight: 700; }
 .fault-text { flex: 1 1 100%; order: 1; min-width: 0; font-weight: 600; font-size: var(--text-body); overflow-wrap: anywhere; }
+.fault-could { min-width: 0; color: var(--text-muted); font-size: var(--text-small); overflow-wrap: anywhere; }
 .fault-pill {
   flex: none;
   padding: 2px 9px;

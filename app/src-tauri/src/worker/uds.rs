@@ -23,6 +23,7 @@ use caruspex_vehicles::catalog::{
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
+use super::convert::typed_code;
 use super::uds_ford::SecondPair;
 use super::uds_saab::cabin_not_asked;
 use super::uds_volvo::{go_on_as_newer_volvo, second_pair_not_asked, units_to_add};
@@ -70,6 +71,7 @@ pub(super) fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
             .iter()
             .map(|d| UdsDtcRow {
                 code: d.code.clone(),
+                full_code: typed_code(&d.code, d.failure_type),
                 failure_text: d.failure_text.clone(),
                 text: d.text.clone(),
                 test_failed: d.test_failed,

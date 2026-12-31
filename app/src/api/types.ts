@@ -25,6 +25,8 @@ export interface FaultRow {
   failureText?: string;
   emissionClass?: string;
   emissionText?: string;
+  // The unit from the scan that reported it (lib/unitFaults.ts).
+  unit?: FaultUnit;
 }
 
 // SAE J1939 (trucks): one control unit with the lamps of its DM1 and the
@@ -99,6 +101,8 @@ export interface FreezeFrameRow {
 
 export interface UdsDtcRow {
   code: string;
+  // "B1234-13", missing without a failure type.
+  fullCode?: string;
   failureText: string;
   text: string;
   testFailed: boolean;
@@ -404,6 +408,8 @@ export interface BmwFaultRow {
 
 export interface BmwUnitRow {
   address: number;
+  // EcuKind.
+  kind: number;
   // "ds2", "kwp2000", "bmw-fast": what clear_bmw_unit gets back.
   protocol: string;
   protocolLabel: string;
@@ -459,6 +465,8 @@ export interface StatusRow {
   faultCount: number;
   monitorNames: string[];
   monitorReady: boolean[];
+  // The engine tells that it ignites by compression.
+  diesel?: boolean;
 }
 
 // What the car counted since the clearing and the self tests that judge the
@@ -945,6 +953,14 @@ export type Severity = 0 | 1 | 2 | 3 | 4;
 // data/DtcDatabase.h CostClass: 0 Unknown, 1 Cheap, 2 Medium, 3 Expensive.
 export type CostClass = 0 | 1 | 2 | 3;
 
+// The control unit that reported a fault, for the lookup of its code.
+export interface FaultUnit {
+  // EcuKind; without meaning next to vagAddress.
+  kind: number;
+  // The address of a unit of an older VW, Audi, Seat or Skoda.
+  vagAddress?: number;
+}
+
 export interface DtcInfo {
   code: string;
   text: string;
@@ -967,6 +983,8 @@ export interface DtcInfo {
   // defines the meaning, empty otherwise.
   sourceNote: string;
   hasDetails: boolean;
+  // The causes are those of the kind of fault, not of this very code.
+  fromKind: boolean;
   throttleRelated: boolean;
   family: string;
   familyLabel: string;
@@ -996,6 +1014,20 @@ export interface ZoneInfo {
   zone: CarZone;
   name: string;
   hint: string;
+  // The part the fault speaks of, null where its description names none.
+  part: FaultPart | null;
+}
+
+// A part by its id in crates/caruspex-data/src/dtc/part.rs. The numbers are
+// 0 where the description has none.
+export interface FaultPart {
+  id: string;
+  // "Ignition coil, cylinder 3", active language.
+  name: string;
+  cylinder: number;
+  bank: number;
+  sensor: number;
+  corner: "" | "fl" | "fr" | "rl" | "rr" | "f" | "r" | "left" | "right" | "driver" | "passenger";
 }
 
 export interface DtcLexiconEntry {
@@ -1597,7 +1629,7 @@ export interface AdviceInput {
   // The fault memory has been read; tells "no faults" from "not read".
   faultsRead: boolean;
   // pending says it apart from the wording of kind, which is translated.
-  faults: { code: string; kind: string; stored: boolean; pending?: boolean; ecu: string; text: string }[];
+  faults: { code: string; kind: string; stored: boolean; pending?: boolean; ecu: string; text: string; unit?: FaultUnit }[];
   // null when PID 01 has not been read.
   milOn: boolean | null;
   readiness: { name: string; ready: boolean }[];

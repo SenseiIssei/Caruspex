@@ -379,6 +379,7 @@ impl Worker {
             fault_count: active_count as i32,
             monitor_names: Vec::new(),
             monitor_ready: Vec::new(),
+            diesel: true,
         };
         self.emit("status", json!({ "row": status }));
         self.emit("faults", json!({ "rows": rows }));

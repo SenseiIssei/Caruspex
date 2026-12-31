@@ -3,10 +3,11 @@
 // written by tools/gen_dtc.py from the same tables as crates/caruspex-data).
 // Manufacturer tables are left out; the real backend has them. Most codes
 // come as phrase references, like in Rust, and are put together on load.
-import type { CostClass, DtcInfo, DtcLexiconEntry, Severity, ZoneInfo } from "../types";
+import type { CostClass, DtcInfo, DtcLexiconEntry, FaultPart, Severity, ZoneInfo } from "../types";
 import { CarZone } from "../types";
 import { L, Llist } from "./core";
 import raw from "./data/dtc.json";
+import rawHelp from "./data/dtc-help.json";
 
 // code, German, English, severity, system, detail, throttle, single source
 type CodeRecord = [string, string, string, number, number, number, boolean, boolean?];
@@ -22,6 +23,84 @@ const data = raw as unknown as {
   systemNames: [string, string][];
   zoneRanges: [number, number, number, string, string][];
 };
+
+// dtc/help.rs: the usual causes by the kind of fault.
+const help = rawHelp as unknown as {
+  words: [string, string[]][];
+  kinds: Record<string, [[string, string][], [string, string][]]>;
+  seat: [string, string];
+  handsOff: [string, string];
+  // id, zone, German, English, words, weak words
+  parts: [string, number, string, string, string[], string[]][];
+};
+const HYBRID = 17;
+
+function kindOf(english: string): string {
+  const text = english.toLowerCase().replaceAll("leak detection", "");
+  return help.words.find(([, words]) => words.some((w) => text.includes(w)))?.[0] ?? "General";
+}
+
+function helpFor(kind: string, system: number): { causes: string[]; checks: string[] } {
+  const [causes, checks] = help.kinds[kind]!;
+  if (system !== AIRBAG && system !== HYBRID) return { causes: causes.map((c) => L(...c)), checks: checks.map((c) => L(...c)) };
+  const electrical = ["General", "ShortToGround", "ShortToBattery", "Open", "Circuit", "NoSignal"].includes(kind);
+  const list = system === AIRBAG && electrical ? [help.seat, ...causes] : causes;
+  return { causes: list.map((c) => L(...c)), checks: [L(...help.handsOff)] };
+}
+
+// part_of() in dtc/part.rs: the part the words of a description name.
+function partOf(english: string): [FaultPart, CarZone] | null {
+  const text = english.toLowerCase();
+  const about = text.split(" - ")[0]!;
+  const starts = (where: string, word: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(where);
+  const longest = (list: 4 | 5) => {
+    let best: [number, (typeof help.parts)[number]] | null = null;
+    for (const row of help.parts) {
+      for (const word of row[list]) if (word.length > (best?.[0] ?? 0) && starts(about, word)) best = [word.length, row];
+    }
+    return best?.[1];
+  };
+  const row = longest(4) ?? longest(5);
+  if (!row) return null;
+  const number = (word: string) => Number(new RegExp(`${word} (\\d+)`).exec(text)?.[1] ?? 0);
+  const [front, rear, left, right] = ["front", "rear", "left", "right"].map((w) => starts(about, w));
+  const end = front === rear ? "" : front ? "f" : "r";
+  const side = left === right ? "" : left ? "l" : "r";
+  let corner: FaultPart["corner"] = "";
+  if (end && side) corner = `${end}${side}` as FaultPart["corner"];
+  else if (side && !front && !rear) corner = left ? "left" : "right";
+  else if (starts(about, "driver")) corner = "driver";
+  else if (starts(about, "passenger")) corner = "passenger";
+  else corner = end;
+  const [cylinder, bank, sensor] = [number("cylinder"), number("bank"), number("sensor")];
+  const names = [L(row[2], row[3])];
+  if (corner) names.push(CORNERS[corner]!());
+  if (cylinder) names.push(L("Zylinder %1", "cylinder %1").replace("%1", String(cylinder)));
+  if (bank) names.push(L("Bank %1", "bank %1").replace("%1", String(bank)));
+  if (sensor) names.push(L("Sensor %1", "sensor %1").replace("%1", String(sensor)));
+  return [{ id: row[0], name: names.join(", "), cylinder, bank, sensor, corner }, row[1] as CarZone];
+}
+
+const CORNERS: Record<string, () => string> = {
+  fl: () => L("vorne links", "front left"),
+  fr: () => L("vorne rechts", "front right"),
+  rl: () => L("hinten links", "rear left"),
+  rr: () => L("hinten rechts", "rear right"),
+  f: () => L("vorne", "front"),
+  r: () => L("hinten", "rear"),
+  left: () => L("links", "left"),
+  right: () => L("rechts", "right"),
+  driver: () => L("Fahrerseite", "driver side"),
+  passenger: () => L("Beifahrerseite", "passenger side"),
+};
+
+// The English words of a code, for its kind.
+function englishOf(r: CodeRecord): string {
+  const parts = composedOf.get(r[0]);
+  if (!parts) return r[2];
+  const how = parts[3] < 0 ? "" : ` - ${data.phrases[parts[3]]![1]}`;
+  return fill(data.phrases[parts[1]]![1], parts[2]) + how;
+}
 
 // Puts the letters and numbers of a code into %1 to %9 of a phrase.
 function fill(phrase: string, args: string): string {
@@ -180,6 +259,9 @@ export function lookupDtc(codeText: string): DtcInfo {
   const cost = (detail ? detail[6] : 0) as CostClass;
   const system = r ? r[4] : 0;
   const manufacturer = /^[PCBU][13]/.test(code);
+  const fromKind = !detail && severity !== 0;
+  const kind = r ? kindOf(englishOf(r)) : code.startsWith("U") ? "NoCommunication" : "General";
+  const usual = fromKind ? helpFor(kind, system) : { causes: [], checks: [] };
   return {
     code,
     text: r ? textOf(r) : L("Unbekannter Fehlercode", "Unknown trouble code"),
@@ -188,8 +270,8 @@ export function lookupDtc(codeText: string): DtcInfo {
     system,
     systemName: systemName(system),
     advice: detail ? L(detail[0], detail[1]) : generalAdvice(severity, system),
-    causes: detail ? Llist(detail[2], detail[3]) : [],
-    checks: detail ? Llist(detail[4], detail[5]) : [],
+    causes: detail ? Llist(detail[2], detail[3]) : usual.causes,
+    checks: detail ? Llist(detail[4], detail[5]) : usual.checks,
     costClass: cost,
     costLabel: costLabel(cost),
     costHint: costHint(cost),
@@ -197,6 +279,7 @@ export function lookupDtc(codeText: string): DtcInfo {
     known: !!r,
     sourceNote: sourceNote(r),
     hasDetails: !!detail,
+    fromKind,
     throttleRelated: r ? r[6] : false,
     family: "",
     familyLabel: "",
@@ -271,7 +354,13 @@ export function locateDtc(codeText: string): ZoneInfo {
     zone = zones[0]!;
     hint = systemName;
   }
-  return { zone, name: zoneName(zone), hint };
+  const record = byCode.get(code);
+  const found = record ? partOf(englishOf(record)) : null;
+  if (found && letter !== "U" && found[1] !== zone) {
+    zone = found[1];
+    hint = L(...(help.parts.find((p) => p[0] === found[0].id)!.slice(2, 4) as [string, string]));
+  }
+  return { zone, name: zoneName(zone), hint, part: found?.[0] ?? null };
 }
 
 export function lexicon(): DtcLexiconEntry[] {

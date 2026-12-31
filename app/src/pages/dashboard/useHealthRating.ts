@@ -6,7 +6,8 @@ import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { gradeCaption, rate } from "../../lib/rating";
 import { codesOf, recordCheck, session, type SessionState } from "../../state/session";
 import { faultUrgency } from "../../state/advice";
-import { describeFault, severityColor, severityTone } from "../FaultsPage";
+import { codeForHelp, faultHelp } from "../../lib/faultHelp";
+import { severityColor, severityTone } from "../FaultsPage";
 import { tierTitle } from "./tiers";
 import { finding, levelIcon, levelTone, mostUrgentFirst, stepLabel, type Shown, type ShownFinding } from "./findings";
 
@@ -117,7 +118,7 @@ export function useHealthRating({
     }
 
     let cancelled = false;
-    void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((described) => {
+    void Promise.all(faults.map((f) => faultHelp(codeForHelp(f), brand, f.unit))).then((described) => {
       if (cancelled) return;
       // Faults, lamp and open readiness tests count as much as in the health
       // check, which only looks at more.

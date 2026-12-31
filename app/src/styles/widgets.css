@@ -194,3 +194,8 @@
 .term-tip.above { transform: translateY(-100%); animation: none; }
 .term-tip-title { font-weight: 700; font-family: var(--font-display); }
 .term-tip-text { color: var(--text-muted); }
+
+/* Where a fault sits and what it can be, below its line in a list. */
+.fault-causes { display: flex; flex-direction: column; gap: 3px; margin-top: 4px; font-size: 0.93em; line-height: 1.45; color: var(--text-muted); }
+.fault-causes .strong { color: var(--text); }
+.fault-causes ul { margin: 0; padding-inline-start: 18px; }

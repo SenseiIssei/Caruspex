@@ -44,6 +44,7 @@
 //! addresses (32, A4, 00, 72) have no such proof, so their names say "address
 //! unconfirmed".
 
+use caruspex_data::ecu_addresses::EcuKind;
 use caruspex_i18n::l;
 use caruspex_link::timing::sleep_ms;
 use caruspex_link::{ByteStream, LineParity};
@@ -260,10 +261,33 @@ pub(crate) const KWP_MODULES: &[BmwModule] = &[
     BmwModule::new(0x63, "CCC/M-ASK", Kind::Infotainment),
 ];
 
+/// What the unit at `address` takes care of, as [`EcuKind`].
+pub fn unit_kind(address: u8, protocol: BmwProtocol) -> EcuKind {
+    find_module(address, protocol).map_or(EcuKind::Other, |m| match m.kind {
+        Kind::Engine => EcuKind::Engine,
+        Kind::Gearbox => EcuKind::Gearbox,
+        Kind::Brakes => EcuKind::Brakes,
+        Kind::Airbag => EcuKind::Airbag,
+        Kind::Instruments => EcuKind::Instruments,
+        Kind::Immobilizer | Kind::Body => EcuKind::Body,
+        Kind::Lighting => EcuKind::Lighting,
+        Kind::Climate => EcuKind::Climate,
+        Kind::Parking => EcuKind::Parking,
+        Kind::Seats => EcuKind::Seats,
+        Kind::Infotainment => EcuKind::Infotainment,
+    })
+}
+
 /// The name of the unit at `address` as reached with `protocol`. The same
 /// number means different units in the two address maps (0x60 is the park
 /// distance control on DS2 and the instrument cluster on KWP2000).
 pub(crate) fn module_name(address: u8, protocol: BmwProtocol) -> String {
+    find_module(address, protocol)
+        .map(BmwModule::name)
+        .unwrap_or_else(|| format!("{}0x{address:02X}", l("Steuergerät ", "Control unit ")))
+}
+
+fn find_module(address: u8, protocol: BmwProtocol) -> Option<&'static BmwModule> {
     let lists: [&[BmwModule]; 2] = if protocol == BmwProtocol::Ds2 {
         [DS2_MODULES, KWP_MODULES]
     } else {
@@ -273,8 +297,6 @@ pub(crate) fn module_name(address: u8, protocol: BmwProtocol) -> String {
         .iter()
         .flat_map(|list| list.iter())
         .find(|m| m.address == address)
-        .map(BmwModule::name)
-        .unwrap_or_else(|| format!("{}0x{address:02X}", l("Steuergerät ", "Control unit ")))
 }
 
 /// The order of the scan: every DS2 address at 9600 8E1, then KWP2000 with

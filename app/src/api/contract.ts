@@ -26,6 +26,7 @@ import type {
   CatalogMatch,
   CustomRow,
   DtcInfo,
+  FaultUnit,
   DtcLexiconEntry,
   EcuKind,
   EcuScanRow,
@@ -429,10 +430,10 @@ export interface Commands {
   clear_bmw_unit: Cmd<{ device: string; address: number; protocol: string }, void>;
 
   // --- Knowledge (core data, answered directly) --------------------------------
-  lookup_dtc: Cmd<{ code: string; brand: string }, DtcInfo>;
+  lookup_dtc: Cmd<{ code: string; brand: string; unit?: FaultUnit; diesel?: boolean }, DtcInfo>;
   // What a fault can have been, and what it was on other cars.
   repair_parts: Cmd<{ code: string; brand: string }, RepairParts>;
-  locate_dtc: Cmd<{ code: string; brand: string }, ZoneInfo>;
+  locate_dtc: Cmd<{ code: string; brand: string; unit?: FaultUnit }, ZoneInfo>;
   // "Was soll ich jetzt tun?" (crate caruspex-advice): everything the
   // interface knows about the car in, one list in three steps out.
   what_to_do: Cmd<{ input: AdviceInput }, AdviceReport>;

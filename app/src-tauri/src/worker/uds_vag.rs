@@ -5,6 +5,7 @@
 // both. TP 2.0 works with an ELM327 as well, the K-line needs an OBDLink.
 use std::sync::Arc;
 
+use caruspex_data::dtc::FaultUnit;
 use caruspex_data::ecu_addresses::EcuKind;
 use caruspex_link::Transport;
 use caruspex_net::elm_can::lend_port;
@@ -80,19 +81,7 @@ struct Turn {
 }
 
 pub(super) fn kind_of(ecu: Ecu) -> EcuKind {
-    match ecu.address() {
-        0x01 => EcuKind::Engine,
-        0x02 => EcuKind::Gearbox,
-        0x03 => EcuKind::Brakes,
-        0x08 => EcuKind::Climate,
-        0x09 | 0x46 => EcuKind::Body,
-        0x15 => EcuKind::Airbag,
-        0x16 => EcuKind::Steering,
-        0x17 => EcuKind::Instruments,
-        0x19 => EcuKind::Gateway,
-        0x56 => EcuKind::Infotainment,
-        _ => EcuKind::Other,
-    }
+    FaultUnit::vag(i32::from(ecu.address())).kind
 }
 
 /// "P0299 - Turbocharger ..." is code and text, everything else keeps the
@@ -120,6 +109,7 @@ pub(super) fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<UdsDtcRow> {
         }
         rows.push(UdsDtcRow {
             code,
+            full_code: String::new(),
             // How the part failed, as a number: there is no text for it.
             failure_text: if fault.detail == 0 {
                 String::new()

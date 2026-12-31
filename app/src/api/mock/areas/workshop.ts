@@ -1626,6 +1626,8 @@ function bmwRow(protocol: string, label: string, unit: BmwSimUnit): BmwUnitRow {
   const all = unit.stubborn ? [...unit.faults, unit.stubborn] : unit.faults;
   return {
     address: unit.address,
+    // EcuKind; the demo's lookup does not use it.
+    kind: 17,
     protocol,
     protocolLabel: label,
     name: bmwName(protocol, unit),

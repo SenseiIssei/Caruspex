@@ -16,7 +16,7 @@
 
 use caruspex_i18n::{Text, l};
 
-use crate::dtc::describe_dtc;
+use crate::dtc::{describe_dtc, unconfirmed_note_text};
 
 /// Functional area of a control unit. Several addresses can share an area,
 /// for example all door control units belong to the comfort system.
@@ -356,6 +356,11 @@ static ENGINE: Table = &[
 // come out there as VAG numbers and not as C-codes.
 static BRAKES: Table = &[
     e(
+        493,
+        "ESP-Sensoreinheit G419",
+        "Stability control sensor unit G419",
+    ),
+    e(
         283,
         "Raddrehzahlfühler vorne links G47",
         "Wheel speed sensor front left G47",
@@ -429,6 +434,11 @@ static BRAKES: Table = &[
         3159,
         "Reifendrucküberwachung im ESP",
         "Tyre pressure monitoring in the ESP",
+    ),
+    e(
+        1826,
+        "Lenkwinkelgeber G85: Versorgungsspannung Klemme 30",
+        "Steering angle sensor G85: supply voltage terminal 30",
     ),
 ];
 
@@ -679,6 +689,15 @@ fn find(table: Table, code: i32) -> Option<&'static Text> {
     table.iter().find(|(c, _)| *c == code).map(|(_, text)| text)
 }
 
+/// Numbers of the brake unit whose meaning is commonly given that way, but
+/// for which no free source was found. They carry the note of
+/// [`crate::dtc::unconfirmed_note_text`].
+const UNCONFIRMED: [i32; 2] = [493, 1826];
+
+pub(crate) fn is_unconfirmed(vag_code: i32, ecu_address: i32) -> bool {
+    area_for_ecu_address(ecu_address) == FaultArea::Brakes && UNCONFIRMED.contains(&vag_code)
+}
+
 /// Address (0x01 engine, 0x03 ABS, ...) to functional area.
 pub(crate) fn area_for_ecu_address(address: i32) -> FaultArea {
     match address {
@@ -737,15 +756,12 @@ pub fn describe_vag_fault(vag_code: i32, ecu_address: i32) -> String {
         return format!("{p_code} - {}", describe_dtc(&p_code));
     }
 
-    let area = area_for_ecu_address(ecu_address);
-
     // The area of the reporting control unit takes precedence, because the
     // same number means something different there than elsewhere.
-    if let Some(text) = table_for(area).and_then(|table| find(table, vag_code)) {
-        return text.get().to_string();
-    }
-
-    if let Some(text) = find(SHARED, vag_code) {
+    if let Some(text) = find_vag_text(vag_code, ecu_address) {
+        if is_unconfirmed(vag_code, ecu_address) {
+            return format!("{} ({})", text.get(), unconfirmed_note_text());
+        }
         return text.get().to_string();
     }
 
@@ -766,7 +782,19 @@ pub fn describe_vag_fault(vag_code: i32, ecu_address: i32) -> String {
         }
     }
 
-    l("kein Klartext hinterlegt", "no description available").to_string()
+    l(
+        "Fehlernummer von Volkswagen, genaue Bedeutung nicht frei veröffentlicht",
+        "Volkswagen fault number, exact meaning not published freely",
+    )
+    .to_string()
+}
+
+/// The text of a number in the unit that reported it, `None` when there is
+/// none or the unit is not known and the text would be a guess.
+pub(crate) fn find_vag_text(vag_code: i32, ecu_address: i32) -> Option<&'static Text> {
+    table_for(area_for_ecu_address(ecu_address))
+        .and_then(|table| find(table, vag_code))
+        .or_else(|| find(SHARED, vag_code))
 }
 
 /// How many old VAG numbers are stored in total.
@@ -871,7 +899,7 @@ mod tests {
         assert!(describe_vag_fault(1249, -1).contains("vermutlich"));
 
         // The Climatronic (08) has no table: no valve of the ABS for it.
-        assert_eq!(describe_vag_fault(1206, 0x08), "kein Klartext hinterlegt");
+        assert!(describe_vag_fault(1206, 0x08).contains("nicht frei veröffentlicht"));
         assert!(describe_vag_fault(1206, 0x03).contains("N100"));
         assert!(describe_vag_fault(532, 0x08).contains("Klemme 30"));
     }

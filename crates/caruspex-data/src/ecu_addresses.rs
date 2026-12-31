@@ -37,6 +37,37 @@ pub enum EcuKind {
     Other,
 }
 
+impl EcuKind {
+    const ALL: [Self; 18] = [
+        Self::Engine,
+        Self::Gearbox,
+        Self::Brakes,
+        Self::Airbag,
+        Self::Steering,
+        Self::Instruments,
+        Self::Gateway,
+        Self::Body,
+        Self::Climate,
+        Self::Parking,
+        Self::Lighting,
+        Self::Doors,
+        Self::Seats,
+        Self::Infotainment,
+        Self::Battery,
+        Self::Charger,
+        Self::Hybrid,
+        Self::Other,
+    ];
+
+    /// The kind behind its number, as the interface keeps it.
+    pub fn from_number(number: i32) -> Self {
+        usize::try_from(number)
+            .ok()
+            .and_then(|n| Self::ALL.get(n).copied())
+            .unwrap_or_default()
+    }
+}
+
 /// The tester's address in front of the answers of BMW's extended addressing.
 pub const BMW_TESTER: u8 = 0xF1;
 

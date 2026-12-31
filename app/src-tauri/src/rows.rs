@@ -127,6 +127,9 @@ pub(crate) struct FreezeFrameRow {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UdsDtcRow {
     pub code: String,
+    /// "B1234-13", empty when there is no failure type.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub full_code: String,
     pub failure_text: String,
     pub text: String,
     pub test_failed: bool,
@@ -432,6 +435,8 @@ pub(crate) struct StatusRow {
     pub fault_count: i32,
     pub monitor_names: Vec<String>,
     pub monitor_ready: Vec<bool>,
+    /// The engine tells that it ignites by compression.
+    pub diesel: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

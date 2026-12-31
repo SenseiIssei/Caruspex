@@ -4,11 +4,12 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use caruspex_data::dtc::{
-    brand_families as family_keys, brand_family as family_of_brand, brand_family_label,
+    FaultUnit, brand_families as family_keys, brand_family as family_of_brand, brand_family_label,
     cost_class_hint, cost_class_label, dtc_count, dtc_lexicon as lexicon, dtc_system_name,
-    lookup_dtc as lookup, source_note_for,
+    for_diesel, lookup_fault as lookup, source_note_for,
 };
-use caruspex_data::dtc_location::locate_dtc as locate;
+use caruspex_data::dtc_location::locate_fault as locate;
+use caruspex_data::ecu_addresses::EcuKind;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, alarm_notice as notice_of_family, alarm_units, ecu_definitions,
     ecu_families as ecu_family_keys,
@@ -98,9 +99,11 @@ fn localized(
 /// A J1939 fault ("SPN 110 FMI 0") in the shape of the OBD lookup: what
 /// the SPN and the FMI say; the lamps of the unit tell how urgent it is.
 pub(crate) fn j1939_dtc(code: &str) -> Option<caruspex_data::dtc::DtcInfo> {
+    use caruspex_data::dtc::help::help_for_fmi;
     use caruspex_data::severity::Severity;
     use caruspex_protocols::j1939::{describe, find_param, fmi_weight, parse_code};
     let (spn, fmi) = parse_code(code)?;
+    let (causes, checks) = help_for_fmi(fmi);
     Some(caruspex_data::dtc::DtcInfo {
         code: format!("SPN {spn} FMI {fmi}"),
         text: describe(spn, fmi),
@@ -118,12 +121,47 @@ pub(crate) fn j1939_dtc(code: &str) -> Option<caruspex_data::dtc::DtcInfo> {
         // SPN 520192 and up belong to the makers.
         manufacturer_specific: spn >= 520_192,
         known: find_param(spn).is_some(),
+        causes,
+        checks,
+        from_kind: true,
         ..Default::default()
     })
 }
 
-pub(crate) fn lookup_dtc(code: &str, brand: &str) -> Value {
-    let d = j1939_dtc(code).unwrap_or_else(|| lookup(code, brand));
+/// The control unit that reported a fault, as the interface knows it.
+#[derive(Clone, Copy, Debug, Default, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct UnitArg {
+    /// `EcuKind` as a number.
+    pub kind: i32,
+    /// The address of an older VW, Audi, Seat or Skoda unit.
+    pub vag_address: Option<i32>,
+}
+
+pub(crate) fn fault_unit(arg: Option<UnitArg>) -> FaultUnit {
+    let arg = match arg {
+        Some(arg) => arg,
+        None => return FaultUnit::default(),
+    };
+    match arg.vag_address {
+        Some(address) => FaultUnit::vag(address),
+        None => FaultUnit {
+            kind: EcuKind::from_number(arg.kind),
+            ..FaultUnit::default()
+        },
+    }
+}
+
+pub(crate) fn lookup_dtc(code: &str, brand: &str, unit: Option<UnitArg>, diesel: bool) -> Value {
+    let d = j1939_dtc(code).unwrap_or_else(|| {
+        let unit = fault_unit(unit);
+        let info = lookup(code, brand, unit);
+        if diesel {
+            for_diesel(info, code, brand, unit)
+        } else {
+            info
+        }
+    });
     json!({
         "code": d.code,
         "text": d.text,
@@ -141,6 +179,7 @@ pub(crate) fn lookup_dtc(code: &str, brand: &str) -> Value {
         "known": d.known,
         "sourceNote": d.source_note(),
         "hasDetails": d.has_details,
+        "fromKind": d.from_kind,
         "throttleRelated": d.throttle_related,
         "family": d.family,
         "familyLabel": d.family_label,
@@ -160,9 +199,19 @@ pub(crate) fn repair_parts(code: &str, brand: &str) -> Value {
     })
 }
 
-pub(crate) fn locate_dtc(code: &str, brand: &str) -> Value {
-    let z = locate(code, brand);
-    json!({ "zone": z.zone as i32, "name": z.name, "hint": z.hint })
+pub(crate) fn locate_dtc(code: &str, brand: &str, unit: Option<UnitArg>) -> Value {
+    let z = locate(code, brand, fault_unit(unit));
+    let part = z.part.map(|p| {
+        json!({
+            "id": p.kind.id,
+            "name": p.label(),
+            "cylinder": p.cylinder,
+            "bank": p.bank,
+            "sensor": p.sensor,
+            "corner": p.corner,
+        })
+    });
+    json!({ "zone": z.zone as i32, "name": z.name, "hint": z.hint, "part": part })
 }
 
 /// One line of the lexicon as the page gets it. A struct instead of a JSON
@@ -857,7 +906,10 @@ mod tests {
 
     #[test]
     fn lookups_have_the_interface_shape() {
-        let d = lookup_dtc("P0301", "");
+        let diesel = lookup_dtc("P0301", "", None, true);
+        let d = lookup_dtc("P0301", "", None, false);
+        assert!(diesel["causes"].as_array().unwrap().len() < d["causes"].as_array().unwrap().len());
+        assert_eq!(locate_dtc("C0035", "", None)["part"]["corner"], "fl");
         assert_eq!(d["code"], "P0301");
         assert!(d["known"].as_bool().unwrap());
         assert!(!pid_table().as_array().unwrap().is_empty());

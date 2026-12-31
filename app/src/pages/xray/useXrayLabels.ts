@@ -7,13 +7,12 @@ import { quantity, useUnits } from "../../lib/units";
 import { zoneAnchor, type CarLayout, type Layer, type Vec3 } from "../../xray/layout";
 import type { XrayLabel, XrayScene } from "../../xray/scene";
 import { LIVE_KEYS, busName, partName, zoneLabel } from "./names";
-import type { Finding, ZoneFinding } from "./support";
+import type { Finding, PlacedFinding } from "./support";
 
 export function useXrayLabels({
   sceneRef,
   layout,
-  zones,
-  zoneFindings,
+  placed,
   liveRows,
   step,
   selected,
@@ -23,8 +22,7 @@ export function useXrayLabels({
 }: {
   sceneRef: RefObject<XrayScene | null>;
   layout: CarLayout | null;
-  zones: CarZone[];
-  zoneFindings: ZoneFinding[];
+  placed: PlacedFinding[];
   liveRows: LiveRow[];
   step: Finding | null;
   selected: string | null;
@@ -36,19 +34,21 @@ export function useXrayLabels({
   const selectedEcu = selected?.startsWith("ecu:") ? selected.slice(4) : null;
   useEffect(() => {
     sceneRef.current?.setHighlight({
-      zones,
-      focusZone: step?.zone ?? null,
+      zones: placed.filter((p) => !p.target).map((p) => p.zone),
+      targets: placed.flatMap((p) => p.target ?? []),
+      focusTarget: step?.target ?? null,
+      focusZone: step?.target ? null : (step?.zone ?? null),
       focusEcu: step?.ecu ?? null,
       selectedEcu,
     });
-  }, [zones, step?.zone, step?.ecu, selectedEcu, mode, layout]);
+  }, [placed, step?.id, step?.ecu, selectedEcu, mode]);
 
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene || !layout) return;
     const labels: XrayLabel[] = [];
-    for (const z of zoneFindings) {
-      labels.push({ id: `zone-${z.zone}`, anchor: zoneAnchor(layout, z.zone), title: zoneLabel(z.zone), value: z.codes.join(" · "), tone: "bad" });
+    for (const p of placed) {
+      labels.push({ id: `fault-${p.key}`, anchor: p.anchor, title: p.info.part?.name ?? zoneLabel(p.zone), value: p.codes.join(" · "), tone: "bad" });
     }
     for (const row of liveRows) {
       const key = LIVE_KEYS.find((k) => k.pid === row.pid)!;
@@ -76,13 +76,13 @@ export function useXrayLabels({
             : pointed.startsWith("obd")
               ? layout.adapter.socket
               : null;
-        if (at && !zoneFindings.some((z) => (part?.zones ?? tube?.zones ?? []).includes(z.zone))) {
+        if (at && !placed.some((p) => (p.target ? p.target.parts.includes(pointed) : (part?.zones ?? tube?.zones ?? []).includes(p.zone)))) {
           labels.push({ id: "pointed", anchor: at, title: partName(pointed), tone: "accent" });
         }
       }
     }
     scene.setLabels(labels);
-  }, [layout, zoneFindings, liveRows, hovered, selected, mode, layers.network, units]);
+  }, [layout, placed, liveRows, hovered, selected, mode, layers.network, units]);
 
   return selectedEcu;
 }

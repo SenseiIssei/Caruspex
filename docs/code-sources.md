@@ -106,7 +106,11 @@ Older units report numbers such as 00955 instead of P codes. Their texts are in 
 | 00955 | 10239399 | 03159 | 10122419 |
 | | | 03703 | 10123933 |
 
-No bulletin for these makes explains 00493, 01826, P1588, P3007, P3101 or P3103, so they have no text. Numbers a bulletin names without a meaning stay out, and so do those of headlights, suspension and driver assistance.
+No bulletin for these makes explains 00493, 01826, P1588, P3007, P3101 or P3103. 00493 and 01826 of the brake unit are shown with their commonly known meaning and the note "Unconfirmed: no source found", the four others without a meaning. Numbers a bulletin names without a meaning stay out, and so do those of headlights, suspension and driver assistance.
+
+## Causes by the kind of fault
+
+A code without help of its own gets the usual causes of its kind of fault: a short circuit to ground, a silent control unit, a value that makes no sense, and so on. The kind comes from the words of the description or from the failure type (SAE J2012-DA) or FMI (SAE J1939-73) sent along. These lines are written for Caruspex, hold for any car and are in `crates/caruspex-data/src/dtc/help.rs`. They say nothing about one code, and the app says so below them.
 
 ## Where each row is checked again
 

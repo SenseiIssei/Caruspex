@@ -14,10 +14,12 @@ import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
 import { Term, TermStrip } from "../components/Term";
 import { Button, Card, Page, PageHeader, Pill } from "../components/ui";
+import { kindNote } from "../components/FaultCauses";
 import { VehicleDiagram } from "../components/VehicleDiagram";
 import { J1939UnitsCard } from "../components/J1939";
 import { t, translator } from "../i18n";
 import { faultCode, faultDetails } from "../lib/faultDetails";
+import { codeForHelp, faultHelp } from "../lib/faultHelp";
 import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
 import { quantity } from "../lib/units";
@@ -63,39 +65,6 @@ export function severityTone(severity: number): DashboardFinding["tone"] {
     case 2: return "warn";
   }
   return "bad";
-}
-
-// What the backend knows about a code, for the brand of the car. A failed
-// lookup still gives a usable entry, the way an unknown code does.
-export async function describeFault(code: string, brand: string): Promise<{ info: DtcInfo; where: ZoneInfo }> {
-  const [info, where] = await Promise.all([
-    call("lookup_dtc", { code, brand }).catch(() => null),
-    call("locate_dtc", { code, brand }).catch(() => null),
-  ]);
-  return {
-    info: info ?? {
-      code,
-      text: "",
-      severity: 2,
-      severityLabel: "",
-      system: 0,
-      systemName: "",
-      advice: "",
-      causes: [],
-      checks: [],
-      costClass: 0,
-      costLabel: "",
-      costHint: "",
-      manufacturerSpecific: false,
-      known: false,
-      sourceNote: "",
-      hasDetails: false,
-      throttleRelated: false,
-      family: "",
-      familyLabel: "",
-    },
-    where: where ?? { zone: CarZone.Unknown, name: "", hint: "" },
-  };
 }
 
 interface Entry {
@@ -149,7 +118,7 @@ export default function FaultsPage() {
       return;
     }
     let cancelled = false;
-    void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((found) => {
+    void Promise.all(faults.map((f) => faultHelp(codeForHelp(f), brand, f.unit))).then((found) => {
       if (cancelled) return;
       const sorted = faults.map((fault, i) => ({ fault, info: found[i]!.info, where: found[i]!.where })).sort(byUrgency);
       setEntries(sorted);
@@ -416,6 +385,16 @@ export default function FaultsPage() {
                         <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
                         <span className="fault-pill">{tierTitle(faultUrgency(e.info.severity, e.fault))}</span>
                       </span>
+                      {e.where.part ? (
+                        <span className="fault-could">
+                          {t("caruspex::FaultCauses", "Betroffenes Teil")}: {e.where.part.name}
+                        </span>
+                      ) : null}
+                      {e.info.causes.length > 0 ? (
+                        <span className="fault-could">
+                          {t("caruspex::FaultCauses", "Was es sein kann")}: {e.info.causes.slice(0, 3).join(" · ")}
+                        </span>
+                      ) : null}
                       <span className="fault-meta">{meta.join("  ·  ")}</span>
                     </span>
                   </button>
@@ -427,7 +406,7 @@ export default function FaultsPage() {
 
         {current ? (
           <div className="faults-detail-place" ref={detailRef}>
-            <FaultDetail entry={current} frames={frames} zones={zones} body={body} pro={pro} onZoneClick={onZoneClick} />
+            <FaultDetail entry={current} frames={frames} zones={zones} body={body} pro={pro} onZoneClick={onZoneClick} brand={brand} />
           </div>
         ) : (
           <Card className="faults-empty">
@@ -479,6 +458,7 @@ function FaultDetail({
   body,
   pro,
   onZoneClick,
+  brand,
 }: {
   entry: Entry;
   frames: FreezeFrameRow[];
@@ -486,6 +466,7 @@ function FaultDetail({
   body: number;
   pro: boolean;
   onZoneClick: (zone: CarZone) => void;
+  brand: string;
 }) {
   const { fault, info, where } = entry;
   const tone = severityColor(info.severity);
@@ -534,7 +515,10 @@ function FaultDetail({
         />
         <div className="faults-where">
           {where.zone !== CarZone.Unknown ? (
-            <div className="subtle grow">{tr("Wo nachsehen: %1. %2", where.name, where.hint)}</div>
+            <div className="subtle grow">
+              {where.part ? <div className="strong">{t("caruspex::FaultCauses", "Betroffenes Teil")}: {where.part.name}</div> : null}
+              {tr("Wo nachsehen: %1. %2", where.name, where.hint)}
+            </div>
           ) : (
             <span className="grow" />
           )}
@@ -543,7 +527,7 @@ function FaultDetail({
             icon="cube"
             onClick={() => {
               navigate("xray");
-              if (where.zone !== CarZone.Unknown) emitApp("xray:zone", where.zone);
+              if (where.zone !== CarZone.Unknown) emitApp("xray:zone", { zone: where.zone, part: where.part, brand });
             }}
           >
             {t("caruspex::XrayPage", "In 3D ansehen")}
@@ -559,6 +543,7 @@ function FaultDetail({
                 <span>{c}</span>
               </div>
             ))}
+            {info.fromKind ? <div className="hint">{kindNote()}</div> : null}
           </section>
         ) : null}
 

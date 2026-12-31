@@ -9,6 +9,7 @@ import { call } from "../api";
 import type { BmwUnitRow } from "../api";
 import { confirm } from "../components/Modal";
 import { toast } from "../components/Toast";
+import { CodeCauses } from "../components/FaultCauses";
 import { Button, Check, EmptyState, Note, Page, PageHeader, Progress, type Option } from "../components/ui";
 import { translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
@@ -327,6 +328,7 @@ export default function BmwPage() {
                         <td colSpan={2}>
                           {fault.text}
                           {fault.detail ? <span className="faint ltr bmw-detail"> ({fault.detail})</span> : null}
+                          <CodeCauses code={fault.code} brand="BMW" kind={unit.kind} />
                         </td>
                       </tr>
                     ))}

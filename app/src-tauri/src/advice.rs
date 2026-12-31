@@ -19,6 +19,7 @@ pub(crate) struct AdviceFaultArg {
     pub pending: bool,
     pub ecu: String,
     pub text: String,
+    pub unit: Option<crate::knowledge::UnitArg>,
 }
 
 #[derive(Deserialize, Default)]
@@ -112,6 +113,7 @@ pub(crate) fn input(arg: &AdviceInputArg) -> AdviceInput {
                 ecu: f.ecu.clone(),
                 text: f.text.clone(),
                 info: crate::knowledge::j1939_dtc(&f.code),
+                unit: crate::knowledge::fault_unit(f.unit),
             })
             .collect(),
         mil_on: arg.mil_on,

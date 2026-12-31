@@ -5,7 +5,8 @@ import { call } from "../../api";
 import type { VehicleGenerationInfo, ZoneInfo } from "../../api";
 import { BodyType, CarZone } from "../../api";
 import { cssColor, toCss } from "../../lib/theme";
-import type { Vec3 } from "../../xray/layout";
+import { partTarget, type PartTarget } from "../../xray/faultParts";
+import { zoneAnchor, type CarLayout, type Vec3 } from "../../xray/layout";
 import type { XrayPalette } from "../../xray/scene";
 import { externalFiles } from "../../xray/shell";
 
@@ -82,10 +83,28 @@ export async function readModel(path: string): Promise<{ data: ArrayBuffer; file
   return { data, files };
 }
 
+// The codes of one part, or of an area where no part is known.
 export interface ZoneFinding {
+  // "ignition_coil-3-0-0-" or "zone-4".
+  key: string;
   zone: CarZone;
   info: ZoneInfo;
   codes: string[];
+}
+
+// A finding with its place in the drawn car. Without a target the whole
+// zone lights up.
+export interface PlacedFinding extends ZoneFinding {
+  target: PartTarget | null;
+  anchor: Vec3;
+}
+
+export function placeFindings(layout: CarLayout | null, findings: ZoneFinding[], brand: string): PlacedFinding[] {
+  if (!layout) return [];
+  return findings.map((f) => {
+    const target = f.info.part ? partTarget(layout, f.info.part, brand) : null;
+    return { ...f, target, anchor: target?.anchor ?? zoneAnchor(layout, f.zone) };
+  });
 }
 
 export interface Finding {
@@ -94,6 +113,7 @@ export interface Finding {
   title: string;
   text: string;
   zone: CarZone | null;
+  target?: PartTarget | null;
   ecu: string | null;
   tone: "bad" | "warn" | "good";
 }

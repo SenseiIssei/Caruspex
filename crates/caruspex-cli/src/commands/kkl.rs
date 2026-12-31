@@ -3,6 +3,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use caruspex_data::dtc::FaultUnit;
 use caruspex_link::kline_timed::BIT_LIMIT_US;
 use caruspex_link::timing::{now_ms, sleep_until_ms};
 use caruspex_link::{KLineStream, LogFn, Serial};
@@ -13,7 +14,7 @@ use caruspex_protocols::{
 };
 use caruspex_record::mask_private;
 
-use super::fixed;
+use super::{could_be, fixed};
 use crate::args::Options;
 use crate::out::say;
 use crate::{find_baud, make_transport, open_serial};
@@ -161,7 +162,7 @@ fn print_connection(link: &dyn VagDiagnosis, ecu: Ecu) {
 }
 
 /// Reads and prints the fault memory.
-fn print_faults(link: &mut dyn VagDiagnosis) {
+fn print_faults(link: &mut dyn VagDiagnosis, ecu: Ecu) {
     let faults = match link.read_faults() {
         Ok(faults) => faults,
         Err(error) => {
@@ -185,6 +186,10 @@ fn print_faults(link: &mut dyn VagDiagnosis) {
             },
             fault.text
         ));
+        let unit = FaultUnit::vag(i32::from(ecu.address()));
+        if let Some(line) = could_be(&format!("{:05}", fault.code), "VAG", unit, usize::MAX) {
+            say(&format!("      {line}\n"));
+        }
     }
 }
 
@@ -222,7 +227,7 @@ fn scan_unit(link: &mut dyn VagDiagnosis, ecu: Ecu) -> bool {
     let answered = match link.connect(ecu) {
         Ok(()) => {
             print_connection(link, ecu);
-            print_faults(link);
+            print_faults(link, ecu);
             true
         }
         Err(error) => {
@@ -285,7 +290,7 @@ fn read_unit(link: &mut dyn VagDiagnosis, ecu: Ecu, groups: &[u8]) -> bool {
         return false;
     }
     print_connection(link, ecu);
-    print_faults(link);
+    print_faults(link, ecu);
     for &group in groups {
         match link.read_group(group) {
             Ok(values) => say(&group_text(group, &values)),

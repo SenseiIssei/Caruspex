@@ -4,6 +4,8 @@
 // second document of this kind.
 import { carValue } from "../state/carAccess";
 import { faultCode, faultDetails } from "../lib/faultDetails";
+import { codeForHelp, faultHelp } from "../lib/faultHelp";
+import { unitOf } from "../lib/unitFaults";
 import { call } from "../api";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
@@ -55,6 +57,9 @@ export interface ReportState {
   faultNotes: Record<string, string>;
   // The meaning for the brand of the car, by code; empty where unknown.
   faultTexts: Record<string, string>;
+  // What it can be, in one line: by code, and by "answer id|code" for the
+  // units of the scan, where the same number may mean something else.
+  faultCauses?: Record<string, string>;
   haveStatus: boolean;
   mil: boolean;
   readiness: ReadinessRow[];
@@ -70,11 +75,14 @@ export async function collectReportState(): Promise<ReportState> {
   const zones: Record<string, string> = {};
   const notes: Record<string, string> = {};
   const texts: Record<string, string> = {};
+  const causes: Record<string, string> = {};
   const brand = s.identity?.codeBrand ?? "";
   await Promise.all(
     s.faults.map(async (f) => {
       try {
-        zones[f.code] = (await call("locate_dtc", { code: f.code, brand })).name;
+        const { info, where } = await faultHelp(codeForHelp(f), brand, f.unit);
+        zones[f.code] = where.name;
+        causes[f.code] = info.causes.join("; ");
       } catch {
         zones[f.code] = "";
       }
@@ -93,6 +101,14 @@ export async function collectReportState(): Promise<ReportState> {
       }
     }),
   );
+  await Promise.all(
+    s.udsEcus.flatMap((unit) =>
+      unit.dtcs.map(async (d) => {
+        const { info } = await faultHelp(codeForHelp(d), brand, unitOf(unit));
+        causes[`${unit.response}|${d.code}`] = info.causes.join("; ");
+      }),
+    ),
+  );
   return {
     displayName: s.identity?.title ?? "",
     description: s.identity?.subtitle ?? "",
@@ -109,6 +125,7 @@ export async function collectReportState(): Promise<ReportState> {
     faultZones: zones,
     faultNotes: notes,
     faultTexts: texts,
+    faultCauses: causes,
     haveStatus: s.status !== null,
     mil: s.status?.mil ?? false,
     readiness: readiness(s.status),
@@ -123,6 +140,11 @@ export async function collectReportState(): Promise<ReportState> {
 export function collectReportExtras(): ReportExtras {
   const s = session.get();
   return { score: s.score, scoreCaption: s.scoreCaption, findings: reportFindings(), ecus: s.udsEcus, leftOut: s.udsLeftOut };
+}
+
+// The usual causes below a fault, nothing where there are none.
+function couldBe(causes: string | undefined): string {
+  return causes ? `<br><span class='muted'>${esc(`${t("caruspex::FaultCauses", "Was es sein kann")}: ${causes}`)}</span>` : "";
 }
 
 // QString::toHtmlEscaped
@@ -228,7 +250,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
       h +=
         `<tr><td class='code'>${esc(faultCode(f))}</td><td>${esc(f.kind)}</td>` +
         `<td>${esc(state.faultTexts[f.code] || f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}` +
-        `${faultDetails(f).map((d) => `<br><span class='muted'>${esc(`${d.name}: ${d.value}`)}</span>`).join("")}</td>` +
+        `${faultDetails(f).map((d) => `<br><span class='muted'>${esc(`${d.name}: ${d.value}`)}</span>`).join("")}${couldBe(state.faultCauses?.[f.code])}</td>` +
         `<td class='muted'>${esc(state.faultZones[f.code] ?? "")}</td></tr>`;
     }
     h += "</table>";
@@ -242,7 +264,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   if (extras.ecus.length > 0 || leftOut.length > 0) {
     h += `<h2>${esc(tr("Alle Steuergeräte"))}</h2><table><tr><th>${esc(tr("Steuergerät"))}</th><th>${esc(tr("Teilenummer"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
     for (const e of extras.ecus) {
-      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[d.code] || d.text)}`);
+      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[d.code] || d.text)}${couldBe(state.faultCauses?.[`${e.response}|${d.code}`])}`);
       // An answer without the fault memory is not an empty fault memory.
       const none = e.dtcsRead ? tr("keine") : t("caruspex::DashboardPage", "Fehler nicht lesbar");
       h += `<tr><td>${esc(e.name)}</td><td class='muted'>${esc(e.partNumber)}</td><td>${codes.length === 0 ? esc(none) : codes.join("<br/>")}</td></tr>`;
