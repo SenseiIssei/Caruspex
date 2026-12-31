@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S a Model X do roku 2020, hodnoty baterie (odposlech na sběrnici CAN)",
+ "c-tesla-sx-2": "Nejnižší stav nabití",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "Celkem nabitá energie",
+ "c-tesla-sx-5": "Nabito kWh",
+ "c-tesla-sx-6": "Celkem vybitá energie",
+ "c-tesla-sx-7": "Vybito kWh",
+ "c-tesla-sx-8": "Auto tyto hodnoty vysílá samo, Caruspex jen poslouchá. Jsou na sběrnici CAN pohonu, k té je potřeba vhodný adaptérový kabel. Pokud zůstanou prázdné, tato sběrnice není na konektoru slyšet."
+}

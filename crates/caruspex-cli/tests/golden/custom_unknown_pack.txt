@@ -39,6 +39,7 @@ Unknown pack: nope. Built-in packs:
   subaru-solterra-more  (Subaru Solterra, more values)
   subaru-solterra  (Subaru Solterra, states)
   subaru-xv-2016  (Subaru XV and Crosstrek 2.0i (2016), automatic gearbox)
+  tesla-model-s-x  (Tesla Model S and Model X up to 2020, battery values (listening on the CAN bus))
   tesla-model3-y  (Tesla Model 3 and Model Y (listening on the CAN bus))
   opendbc-byd-atto3  (BYD Atto 3 (opendbc, listening))
   opendbc-fca-giorgio  (Alfa Romeo Giulia and Stelvio (opendbc, listening))

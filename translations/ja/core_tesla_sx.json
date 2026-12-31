@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S と Model X（2020年まで）、バッテリーの値（CAN バスの受信のみ）",
+ "c-tesla-sx-2": "最低充電状態",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "総充電エネルギー",
+ "c-tesla-sx-5": "充電 kWh",
+ "c-tesla-sx-6": "総放電エネルギー",
+ "c-tesla-sx-7": "放電 kWh",
+ "c-tesla-sx-8": "これらの値は車が自分から送信しており、Caruspexは受信するだけです。駆動系のCANバス上にあるため、適切なアダプターケーブルが必要です。空のままの場合、そのバスはコネクターで受信できません。"
+}

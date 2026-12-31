@@ -116,6 +116,8 @@ export default function EvPage() {
     }
     let best = packs.findIndex((p) => !p.obdb && p.id === forCar[0]);
     if (best < 0) best = packs.findIndex((p) => p.obdb);
+    // Else one of our own that names this car, such as the Model S.
+    if (best < 0 && carPacks.length > 0) best = packs.indexOf(carPacks[0]!);
     if (best >= 0) {
       const pack = packs[best]!;
       choosePack(pack.id);
@@ -269,6 +271,7 @@ export default function EvPage() {
           {running ? tr("Anhalten") : tr("Laufend lesen")}
         </Button>
       </div>
+      {pack?.listen && pack.description ? <div className="hint ev-status">{pack.description}</div> : null}
       {empty ? null : <div className="hint ev-status">{status}</div>}
 
       {empty ? (

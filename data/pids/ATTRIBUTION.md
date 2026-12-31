@@ -91,6 +91,14 @@ sources below were added.
 - LeafDash by Sungeun "Sonny" Jeon, https://github.com/chamnit/LeafDash at
   commit 000225720a: src/main.cpp (the odometer of
   `nissan-leaf-ze0-aze0.csv`). Licence: `LICENSE-LeafDash`.
+- TeslaCanBusInspector by Hans Wolff,
+  https://github.com/hanswolff/TeslaCanBusInspector at commit fa5f0d02af04:
+  the messages of the Model S and X (`tesla-model-s-x.csv`). Licence:
+  `LICENSE-TeslaCanBusInspector`.
+- PiCanScanMyTesla by jetpax, https://github.com/jetpax/PiCanScanMyTesla at
+  commit 4e7f0e79fcdf: teslamon.py and NOTES.md (`tesla-model-s-x.csv`).
+  Licence: `LICENSE-PiCanScanMyTesla`. Voltage and state of charge of that
+  pack are in OVMS as well (vehicle_teslamodels.cpp, `LICENSE-OVMS`).
 - model3dbc, https://github.com/joshwardell/model3dbc (Tesla pack). Licence:
   `data/tesla/LICENSE-model3dbc`.
 

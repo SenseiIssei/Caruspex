@@ -328,6 +328,8 @@ macOS, Android). This is a technical review against the licence texts and source
       make set are empty, opendbc has no battery messages for these cars. OVMS's `vehicle_teslamodels` (MIT) reads
       voltage (0x102) and state of charge (0x302) on the powertrain bus, but its documentation calls that support
       experimental, and no second source confirms it. Not taken; it can come with a recording of a real car.
+      Since 2026-12-31 two more MIT projects confirm it, see `data/pids/tesla-model-s-x.csv`: TeslaCanBusInspector
+      (messages with example frames) and PiCanScanMyTesla (a battery read on the bench). Taken as a listening pack.
     - **Xpeng and NIO**: no repository in OBDb, no DBC or platform in opendbc, no module in OVMS or evDash.
       Nothing freely licensed was found; forum posts and scan tool lists are not acceptable.
     - **Other BYD models (Dolphin, Seal, Han, Dolphin Surf)**: OBDb has only an empty BYD-Dolphin-Mini without
