@@ -715,6 +715,7 @@ pub struct VehiclePack {
     pub step_s: f64,
     pub curves: caruspex_equation::LookupTables,
     pub signals: BTreeMap<String, Signal>,
+    pub allow_unknown_signals: bool,
     pub events: Vec<Event>,
     pub fuel_schedule: Option<super::schedule::FuelScheduleConfig>,
     pub variants: BTreeMap<String, PackVariant>,
@@ -723,6 +724,24 @@ pub struct VehiclePack {
 }
 
 impl VehiclePack {
+    /// Checks that every signal name an outside caller plans to read exists in
+    /// the pack, unless the pack sets allow_unknown_signals.
+    pub fn check_signals<'a>(&self, names: &[&'a str]) -> Result<(), Vec<&'a str>> {
+        if self.allow_unknown_signals {
+            return Ok(());
+        }
+        let missing: Vec<&'a str> = names
+            .iter()
+            .copied()
+            .filter(|n| !self.signals.contains_key(*n))
+            .collect();
+        if missing.is_empty() {
+            Ok(())
+        } else {
+            Err(missing)
+        }
+    }
+
     pub fn protocol(&self) -> Protocol {
         self.protocols[0]
     }

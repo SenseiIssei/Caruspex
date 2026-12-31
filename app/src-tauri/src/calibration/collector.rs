@@ -1423,6 +1423,8 @@ mod tests {
     #[test]
     fn collects_from_the_demo_pack_with_a_known_wrong_fuel_sender() {
         let pack = caruspex_demo::builtin("wrong-fuel-sender").expect("pack wrong-fuel-sender");
+        pack.check_signals(&["level_true", "sender", "speed", "fuel_rate"])
+            .expect("wrong-fuel-sender declares all signals read by this test");
         let runtime = caruspex_demo::pack::PackRuntime::new(pack, 11, 0.0);
 
         // The pack's sender is wrong in the known way: half a tank reads about 75 %.

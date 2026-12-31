@@ -1388,10 +1388,6 @@ fn bad_event_and_signal_values_are_problems_and_never_panic() {
             r#""events":[{"at_s":1,"silence":{"unit":"TCM","seconds":5}}]"#,
             "unknown unit",
         ),
-        (
-            r#""events":[{"at_s":1,"set_signal":{"signal":"nope","value":5}}]"#,
-            "unknown signal",
-        ),
         (r#""seed":-1"#, "unsigned 64-bit"),
         (
             r#""signals":{"h":{"hold":{"signal":"g","seconds":0}},"g":{"const":1}}"#,

@@ -3260,12 +3260,14 @@ fn parse_j1939_tools(v: &Value, tpath: &str, p: &mut Problems, tools: &mut Vec<J
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn parse_variants(
     v: &Value,
     units: &[Unit],
     unit_list: Option<&Value>,
     has_j1939: bool,
     has_schedule: bool,
+    allow_unknown_signals: bool,
     base_signals: &BTreeMap<String, Signal>,
     p: &mut Problems,
 ) -> BTreeMap<String, PackVariant> {
@@ -3419,9 +3421,11 @@ fn parse_variants(
                         check_builtins(&sig, has_schedule, &ipath, p);
                         let mut srefs = Vec::new();
                         collect_signal_refs(&sig, units, &mut srefs);
-                        for r in srefs {
-                            if !base_signals.contains_key(&r) && !sm.contains_key(&r) {
-                                p.fatal(&ipath, format!("unknown signal \"{r}\""));
+                        if !allow_unknown_signals {
+                            for r in srefs {
+                                if !base_signals.contains_key(&r) && !sm.contains_key(&r) {
+                                    p.fatal(&ipath, format!("unknown signal \"{r}\""));
+                                }
                             }
                         }
                         variant.signals.insert(sname.clone(), sig);
@@ -5088,6 +5092,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             "step_s",
             "curves",
             "signals",
+            "allow_unknown_signals",
             "events",
             "fuel_schedule",
             "variants",
@@ -5096,6 +5101,20 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
         "pack",
         &mut p,
     );
+    let allow_unknown_signals = match map.get("allow_unknown_signals") {
+        None => false,
+        Some(Value::Bool(b)) => *b,
+        Some(other) => {
+            p.fatal(
+                "pack.allow_unknown_signals",
+                format!(
+                    "\"allow_unknown_signals\" must be true or false, found {}",
+                    kind(other)
+                ),
+            );
+            false
+        }
+    };
     match map.get("format") {
         Some(Value::Number(n)) if n.as_i64() == Some(1) => {}
         Some(_) => p.fatal("pack.format", "\"format\" must be 1"),
@@ -5302,11 +5321,12 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                     "the event does nothing",
                 );
             }
-            Action::SetSignal { signal, .. } if !signals.contains_key(signal) => {
-                p.repairable(
+            Action::SetSignal { signal, .. }
+                if !signals.contains_key(signal) && !allow_unknown_signals =>
+            {
+                p.fatal(
                     &format!("events[{i}].set_signal.signal"),
                     format!("event names unknown signal \"{signal}\""),
-                    "the event does nothing",
                 );
             }
             _ => {}
@@ -5395,14 +5415,19 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             }
         }
     }
-    for name in refs {
-        if !signals.contains_key(&name) {
-            p.fatal("signals", format!("unknown signal \"{name}\""));
+    if !allow_unknown_signals {
+        for name in refs {
+            if !signals.contains_key(&name) {
+                p.fatal("signals", format!("unknown signal \"{name}\""));
+            }
         }
     }
     // Validate signal references inside event "when" and formula fields.
     for (ei, ev) in events.iter().enumerate() {
         let mut check_eq = |eq: &caruspex_equation::TorqueEquation, field: &str| {
+            if allow_unknown_signals {
+                return;
+            }
             let (cur, fb) = eq.pack_signal_refs();
             for r in cur.into_iter().chain(fb) {
                 if !signals.contains_key(&r) {
@@ -5441,26 +5466,28 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
 
     // Validate FEEDBACK signal references exist (FEEDBACK edges are excluded from
     // collect_signal_refs so self-reference and previous-step loops are allowed).
-    for (sig_name, signal) in &signals {
-        fn check_fb_refs(
-            s: &Signal,
-            signals: &BTreeMap<String, Signal>,
-            path: &str,
-            p: &mut Problems,
-        ) {
-            match s {
-                Signal::Formula(eq) => {
-                    for fb in eq.pack_signal_refs().1 {
-                        if !signals.contains_key(&fb) {
-                            p.fatal(path, format!("unknown signal \"{fb}\""));
+    if !allow_unknown_signals {
+        for (sig_name, signal) in &signals {
+            fn check_fb_refs(
+                s: &Signal,
+                signals: &BTreeMap<String, Signal>,
+                path: &str,
+                p: &mut Problems,
+            ) {
+                match s {
+                    Signal::Formula(eq) => {
+                        for fb in eq.pack_signal_refs().1 {
+                            if !signals.contains_key(&fb) {
+                                p.fatal(path, format!("unknown signal \"{fb}\""));
+                            }
                         }
                     }
+                    Signal::Chain { base, .. } => check_fb_refs(base, signals, path, p),
+                    _ => {}
                 }
-                Signal::Chain { base, .. } => check_fb_refs(base, signals, path, p),
-                _ => {}
             }
+            check_fb_refs(signal, &signals, &format!("signals.{sig_name}"), &mut p);
         }
-        check_fb_refs(signal, &signals, &format!("signals.{sig_name}"), &mut p);
     }
 
     let step_s = match map.get("step_s") {
@@ -5589,6 +5616,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                 map.get("units"),
                 j1939.is_some(),
                 fuel_schedule.is_some(),
+                allow_unknown_signals,
                 &signals,
                 &mut p,
             )
@@ -5599,6 +5627,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             let vpath = format!("variants.{vname}.signals.{sname}");
             fn check_variant_formula(
                 s: &Signal,
+                allow_unknown_signals: bool,
                 base_signals: &BTreeMap<String, Signal>,
                 var_signals: &BTreeMap<String, Signal>,
                 curves: &caruspex_equation::LookupTables,
@@ -5607,9 +5636,12 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             ) {
                 match s {
                     Signal::Formula(eq) => {
-                        for fb in eq.pack_signal_refs().1 {
-                            if !base_signals.contains_key(&fb) && !var_signals.contains_key(&fb) {
-                                p.fatal(path, format!("unknown signal \"{fb}\""));
+                        if !allow_unknown_signals {
+                            for fb in eq.pack_signal_refs().1 {
+                                if !base_signals.contains_key(&fb) && !var_signals.contains_key(&fb)
+                                {
+                                    p.fatal(path, format!("unknown signal \"{fb}\""));
+                                }
                             }
                         }
                         for cname in eq.referenced_curves() {
@@ -5618,13 +5650,27 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
                             }
                         }
                     }
-                    Signal::Chain { base, .. } => {
-                        check_variant_formula(base, base_signals, var_signals, curves, path, p)
-                    }
+                    Signal::Chain { base, .. } => check_variant_formula(
+                        base,
+                        allow_unknown_signals,
+                        base_signals,
+                        var_signals,
+                        curves,
+                        path,
+                        p,
+                    ),
                     _ => {}
                 }
             }
-            check_variant_formula(signal, &signals, &variant.signals, &curves, &vpath, &mut p);
+            check_variant_formula(
+                signal,
+                allow_unknown_signals,
+                &signals,
+                &variant.signals,
+                &curves,
+                &vpath,
+                &mut p,
+            );
         }
     }
 
@@ -5650,6 +5696,7 @@ pub(super) fn parse_pack_with(text: &str, accept_problems: bool) -> Result<Loade
             step_s,
             curves,
             signals,
+            allow_unknown_signals,
             events,
             fuel_schedule,
             variants,
@@ -6113,5 +6160,114 @@ mod formula_loader_tests {
             "units": []
         }"#;
         assert!(parse_pack(unknown_curve).is_err());
+    }
+
+    #[test]
+    fn unknown_signals_rejected_by_default_and_allowed_with_override() {
+        let base = r#"{
+            "format": 1,
+            "id": "unk-test",
+            "protocol": "6",
+            "battery_volts": { "signal": "missing_batt" },
+            "units": [
+                {
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "mode01": {
+                        "supported": ["0C"],
+                        "values": { "0C": { "signal": "missing_reply", "encode": "u16" } }
+                    },
+                    "diagnostics": {
+                        "freeze_frames": {
+                            "pids": ["0C"],
+                            "frames": [
+                                {
+                                    "frame": 0,
+                                    "before_clear": {
+                                        "at_run_s": 1.0,
+                                        "code": "P0171",
+                                        "set": { "missing_ff": 1.0 }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ],
+            "signals": {
+                "f": { "formula": "val{missing_formula} + 1" },
+                "fb": { "formula": "FEEDBACK(val{missing_fb}:5)" }
+            },
+            "events": [
+                { "at_s": 1, "set_signal": { "signal": "missing_ev", "value": 5 } }
+            ]
+        }"#;
+        // Rejected by default, even when accept_problems is true.
+        let err = VehiclePack::from_json_with(base, true).unwrap_err();
+        let msg = err.to_string();
+        for name in [
+            "missing_batt",
+            "missing_reply",
+            "missing_ff",
+            "missing_formula",
+            "missing_fb",
+            "missing_ev",
+        ] {
+            assert!(msg.contains(name), "expected {name} in error: {msg}");
+        }
+
+        // Allowed when allow_unknown_signals is true, and runtime still gives no value.
+        let with_override = base.replacen(
+            r#""id": "unk-test","#,
+            r#""id": "unk-test", "allow_unknown_signals": true,"#,
+            1,
+        );
+        let pack = std::sync::Arc::new(
+            VehiclePack::from_json(&with_override).expect("pack with override loads"),
+        );
+        assert!(pack.allow_unknown_signals);
+        assert!(pack.check_signals(&["missing_outside"]).is_ok());
+
+        let mut rt = crate::pack::PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(2.0);
+        assert!(rt.signal("f", 2.0).is_nan());
+        assert_eq!(rt.signal("fb", 2.0), 5.0);
+        assert!(rt.signal("missing_ev", 2.0).is_nan());
+        assert!(
+            rt.request(
+                crate::pack::Protocol::Can11_500,
+                &[0x07, 0xE0],
+                &[0x01, 0x0C],
+                2.0
+            )
+            .is_empty()
+        );
+
+        // Non-boolean allow_unknown_signals is a fatal error.
+        let bad = base.replacen(
+            r#""id": "unk-test","#,
+            r#""id": "unk-test", "allow_unknown_signals": "yes","#,
+            1,
+        );
+        let err = VehiclePack::from_json_with(&bad, true).unwrap_err();
+        assert!(
+            err.to_string().contains("allow_unknown_signals"),
+            "unexpected error: {err}"
+        );
+    }
+
+    #[test]
+    fn all_shipped_packs_load_with_unknown_signal_rejection() {
+        for bp in crate::pack::builtin_packs() {
+            let loaded = VehiclePack::from_json_with(bp.json, false)
+                .unwrap_or_else(|e| panic!("built-in pack {} failed: {e}", bp.id));
+            assert!(
+                loaded.problems.is_empty(),
+                "built-in pack {} had problems: {:?}",
+                bp.id,
+                loaded.problems
+            );
+        }
     }
 }
