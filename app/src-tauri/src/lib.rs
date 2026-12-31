@@ -558,6 +558,7 @@ pub fn run() {
             commands::demo_resolved_seed,
             commands::open_enet,
             commands::open_can,
+            commands::open_kkl_obd,
             commands::scan_ble,
             commands::bluetooth_access,
             commands::request_bluetooth_access,

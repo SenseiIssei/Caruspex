@@ -6,8 +6,6 @@ import { call, type ConnectHelp } from "../../api";
 import { Icon, type IconName } from "../../components/Icon";
 import { Button, Chip, Note } from "../../components/ui";
 import { t, translator } from "../../i18n";
-import { navigate } from "../../shell/nav";
-import { setProMode } from "../../state/session";
 import type { Mode } from "./shared";
 
 // Texts of the Android app.
@@ -155,18 +153,11 @@ export function foundKklCable(help: ConnectHelp | null): boolean {
   return !!help?.items.some((item) => item.id === "kkl");
 }
 
-// To the page a KKL cable works on; it comes with pro mode.
-export function KklPageButton({ primary }: { primary?: boolean }) {
+// Connects over the cable itself, with the port that was chosen or found.
+export function KklConnectButton({ primary, onConnect }: { primary?: boolean; onConnect: () => void }) {
   return (
-    <Button
-      variant={primary ? "primary" : "default"}
-      icon="cable"
-      onClick={() => {
-        setProMode(true);
-        navigate("scan");
-      }}
-    >
-      {t("caruspex::Usability", "Zur KKL-Seite")}
+    <Button variant={primary ? "primary" : "default"} icon="cable" onClick={onConnect}>
+      {t("caruspex::Usability", "Über das KKL-Kabel verbinden")}
     </Button>
   );
 }

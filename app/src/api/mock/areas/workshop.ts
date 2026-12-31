@@ -533,7 +533,7 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "HONDA") return hondaAddressSweep();
   if (family === "CHRYSLER") return chryslerAddressSweep();
   if (family === "VOLVO") return volvoAddressSweep();
-  if (family === "SUBARU") return subaruAddressSweep();
+  if (family === "SUBARU" || family === "JLR") return sweepOfEightAbove(family);
   if (family === "MITSUBISHI") return mitsubishiAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
@@ -592,9 +592,10 @@ function hondaAddressSweep(): EcuDefinition[] {
   return out;
 }
 
-// Subaru: the list and the ids that end in 0 to 7, as in subaru_address_sweep().
-function subaruAddressSweep(): EcuDefinition[] {
-  const known = ecuDefinitions("SUBARU");
+// Subaru, Jaguar and Land Rover: the list and the ids that end in 0 to 7, as in
+// sweep_of_eight_above().
+function sweepOfEightAbove(family: string): EcuDefinition[] {
+  const known = ecuDefinitions(family);
   const rest = genericEcuSweep().filter((d) => (d.request & 8) === 0 && !known.some((k) => k.request === d.request));
   return [...known, ...rest];
 }

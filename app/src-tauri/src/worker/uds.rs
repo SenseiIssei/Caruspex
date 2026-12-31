@@ -8,7 +8,8 @@ use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
     gm_single_wire_ecus, is_partial_list, keep_own_width, leave_out_alarm_units,
     more_units_of_these_electrics, name_swept_units, needs_a_newer_gm, secured_gateway_notice,
-    units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
+    sweeps_when_wide, units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep,
+    wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -425,7 +426,11 @@ impl Worker {
         // A star behind the brand asks for the sweep over all its usual addresses,
         // see usual_ecu_sweep(). "BMW*" is another one: over the diagnostic
         // addresses of BMW, which are no CAN ids.
-        let swept = family.strip_suffix('*').filter(|brand| *brand != "BMW");
+        // Where the list has nothing for a car on 29 bit, the sweep takes its place.
+        let no_list = self.elm.can_29bit() && sweeps_when_wide(family);
+        let swept = (family.strip_suffix('*'))
+            .filter(|brand| *brand != "BMW")
+            .or(no_list.then_some(family));
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
             if self.car_family.is_none() {
                 self.read_car_vin();
@@ -447,7 +452,7 @@ impl Worker {
         }
         let make = match family {
             "" => self.car_family.as_deref().unwrap_or_default(),
-            other => other.strip_suffix('*').unwrap_or(other),
+            _ => swept.unwrap_or_default(),
         };
         keep_own_width(&mut list, make, self.elm.can_29bit());
         let mut heard = Vec::new();

@@ -572,8 +572,8 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
             "problem",
             L("KKL-Kabel", "KKL cable"),
             L(
-              "Dieser Anschluss gibt nur das Gesendete zurück, wie es ein KKL-Kabel tut. So ein Kabel spricht direkt mit den Steuergeräten, auf der Seite Steuergeräte über KKL (VW, Audi, Seat, Skoda). Die Seite kommt mit dem Profimodus.",
-              "This port only returns what was sent, as a KKL cable does. Such a cable talks to the control units directly, on the page Control units via KKL (VW, Audi, Seat, Skoda). That page comes with pro mode.",
+              "Dieser Anschluss gibt nur das Gesendete zurück, wie es ein KKL-Kabel tut. So ein Kabel spricht direkt mit den Steuergeräten (VW, Audi, Seat, Skoda). Caruspex verbindet sich auch damit: als Adapter das KKL-Kabel wählen.",
+              "This port only returns what was sent, as a KKL cable does. Such a cable talks to the control units directly (VW, Audi, Seat, Skoda). Caruspex connects over it as well: choose the KKL cable as the adapter.",
             ),
           ),
         );
