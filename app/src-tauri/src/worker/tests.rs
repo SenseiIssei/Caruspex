@@ -1365,6 +1365,43 @@ fn an_opel_is_asked_where_its_other_units_are() {
     }
 }
 
+/// A Discovery 3 has its units on 29 bit, where the list of the brand knows
+/// next to nothing. Every scan of it finds a unit that no list names, and asks
+/// nothing on 11 bit. On another Jaguar or Land Rover it is the other way round.
+#[test]
+fn a_land_rover_is_asked_on_the_width_it_talks_with() {
+    for raw_can in [false, true] {
+        for family in ["JLR", "", "JLR*"] {
+            for wide in [true, false] {
+                let mut car = QuietAfterObd::new(0);
+                car.wide = wide;
+                car.raw_can = raw_can;
+                car.body = "DAD5F1";
+                let which = format!("{family:?} raw CAN {raw_can} wide {wide}");
+                let scan = QuietScan::run_at(&car, family, Some("JLR"));
+                let found: &[u64] = if wide {
+                    &[0x18DA_10F1, 0x18DA_D5F1]
+                } else {
+                    &[0x7E0]
+                };
+                assert_eq!(scan.found(), found, "{which}");
+                let units = scan.asked.iter().filter(|(_, h, _)| !to_all_units(h));
+                for (_, header, _) in units {
+                    assert_eq!(header.starts_with("DA"), wide, "{which}: {header}");
+                }
+                assert_eq!(scan.asked("726").is_empty(), wide, "{which}");
+                let started = &Collect::named(&scan.events, "uds_scan_started")[0];
+                let total = match (wide, family) {
+                    (true, _) => 240,
+                    (false, "JLR") => 43,
+                    (false, _) => 128,
+                };
+                assert_eq!(started["total"], total, "{which}");
+            }
+        }
+    }
+}
+
 /// The measured timing of issue 427.
 #[test]
 fn a_scan_finds_an_engine_that_is_quiet_for_five_seconds_after_obd() {
