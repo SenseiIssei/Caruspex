@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::Worker",
+  "de": "Nur der CAN-Bus an den Pins 6 und 14 wurde gefragt. Beim Saab 9-3 ab 2003 hängen Airbag, Klimaanlage, Kombiinstrument und Türen an einer eigenen Leitung (Single-Wire-CAN, Pin 1). Dieser Adapter kommt dort nicht hin, ein OBDLink MX+ schon.",
+  "en": "Only the CAN bus on pins 6 and 14 was asked. On a Saab 9-3 from 2003 on the airbag, climate control, instrument cluster and doors are on a wire of their own (single wire CAN, pin 1). This adapter does not get there, an OBDLink MX+ does.",
+  "tr": {
+   "es": "Solo se ha consultado el bus CAN de los pines 6 y 14. En un Saab 9-3 a partir de 2003, el airbag, el climatizador, el cuadro de instrumentos y las puertas están en un cable propio (CAN de un solo hilo, pin 1). Este adaptador no llega allí; un OBDLink MX+ sí.",
+   "fr": "Seul le bus CAN des broches 6 et 14 a été interrogé. Sur une Saab 9-3 à partir de 2003, l'airbag, la climatisation, le combiné d'instruments et les portes sont sur un fil à part (CAN monofilaire, broche 1). Cet adaptateur n'y accède pas, un OBDLink MX+ si.",
+   "pt": "Só foi consultado o barramento CAN dos pinos 6 e 14. Num Saab 9-3 a partir de 2003, o airbag, o ar condicionado, o painel de instrumentos e as portas estão num fio próprio (CAN de fio único, pino 1). Este adaptador não chega lá, um OBDLink MX+ chega.",
+   "it": "È stato interrogato solo il bus CAN sui pin 6 e 14. Su una Saab 9-3 dal 2003 in poi airbag, climatizzatore, quadro strumenti e porte sono su un filo separato (CAN a filo singolo, pin 1). Questo adattatore non ci arriva, un OBDLink MX+ sì.",
+   "nl": "Alleen de CAN-bus op pinnen 6 en 14 is bevraagd. Bij een Saab 9-3 vanaf 2003 zitten airbag, klimaatregeling, instrumentenpaneel en deuren op een eigen draad (single-wire-CAN, pin 1). Deze adapter komt daar niet, een OBDLink MX+ wel.",
+   "pl": "Odpytano tylko magistralę CAN na pinach 6 i 14. W Saabie 9-3 od 2003 roku poduszki powietrzne, klimatyzacja, zestaw wskaźników i drzwi są na osobnym przewodzie (jednoprzewodowa CAN, pin 1). Ten adapter tam nie sięga, OBDLink MX+ tak.",
+   "cs": "Dotázána byla jen sběrnice CAN na pinech 6 a 14. U vozu Saab 9-3 od roku 2003 jsou airbag, klimatizace, sdružené přístroje a dveře na samostatném vodiči (jednovodičová CAN, pin 1). Tento adaptér se tam nedostane, OBDLink MX+ ano.",
+   "ru": "Опрошена только шина CAN на контактах 6 и 14. У Saab 9-3 с 2003 года подушки безопасности, климат-контроль, комбинация приборов и двери подключены к отдельному проводу (однопроводная CAN, контакт 1). Этот адаптер туда не достаёт, а OBDLink MX+ достаёт.",
+   "uk": "Опитано лише шину CAN на контактах 6 і 14. У Saab 9-3 від 2003 року подушки безпеки, клімат-контроль, комбінація приладів і двері під’єднані до окремого дроту (однопровідна CAN, контакт 1). Цей адаптер туди не дістає, а OBDLink MX+ дістає.",
+   "tr": "Yalnızca 6 ve 14 numaralı pinlerdeki CAN hattı sorgulandı. 2003 ve sonrası Saab 9-3'te hava yastığı, klima, gösterge paneli ve kapılar ayrı bir kablodadır (tek telli CAN, pin 1). Bu adaptör oraya ulaşamaz, OBDLink MX+ ulaşır.",
+   "ar": "تم سؤال ناقل CAN على الطرفين 6 و14 فقط. في سيارة Saab 9-3 منذ عام 2003 تكون الوسادة الهوائية ومكيف الهواء ولوحة العدادات والأبواب على سلك خاص بها (CAN أحادي السلك، الطرف 1). هذا المحوّل لا يصل إليه، أما OBDLink MX+ فيصل.",
+   "zh": "只询问了针脚 6 和 14 上的 CAN 总线。在 2003 年起的 Saab 9-3 上，安全气囊、空调、仪表盘和车门接在单独的一根线上（单线 CAN，针脚 1）。此适配器无法到达那里，OBDLink MX+ 可以。",
+   "ja": "ピン 6 と 14 の CAN バスだけに問い合わせました。2003 年以降の Saab 9-3 では、エアバッグ、エアコン、メーター、ドアが専用の線 (シングルワイヤ CAN、ピン 1) にあります。このアダプターはそこに届きませんが、OBDLink MX+ なら届きます。",
+   "ko": "핀 6과 14의 CAN 버스에만 요청했습니다. 2003년 이후 Saab 9-3은 에어백, 에어컨, 계기판, 도어가 별도의 선(단선 CAN, 핀 1)에 있습니다. 이 어댑터는 그곳에 닿지 못하지만 OBDLink MX+는 가능합니다.",
+   "hi": "केवल पिन 6 और 14 की CAN बस से पूछा गया। 2003 से आगे की Saab 9-3 में एयरबैग, एयर कंडीशनिंग, इंस्ट्रूमेंट क्लस्टर और दरवाज़े एक अलग तार (सिंगल-वायर CAN, पिन 1) पर होते हैं। यह एडाप्टर वहाँ नहीं पहुँचता, OBDLink MX+ पहुँचता है।",
+   "id": "Hanya bus CAN pada pin 6 dan 14 yang ditanya. Pada Saab 9-3 mulai 2003, airbag, AC, panel instrumen, dan pintu berada pada kabel tersendiri (CAN satu kabel, pin 1). Adaptor ini tidak menjangkaunya, OBDLink MX+ bisa.",
+   "he": "נשאל רק אפיק ה-CAN בפינים 6 ו-14. ב-Saab 9-3 משנת 2003 ואילך כרית האוויר, המזגן, לוח המחוונים והדלתות נמצאים על חוט נפרד (CAN חד-חוטי, פין 1). מתאם זה אינו מגיע לשם, אך OBDLink MX+ כן."
+  }
+ }
+]

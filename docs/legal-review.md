@@ -444,3 +444,7 @@ macOS, Android). This is a technical review against the licence texts and source
     mileage, and neither names nor suggests an approval by the DVSA. Lights, suspension and brakes appear as
     statistics, without any advice on adjusting them. Not used: the Dutch defects (RDW, CC0), because shares would
     need the number plates of millions of cars.
+22. **Saab 9-3, units on pin 1 (2026-12-31).** Again only the address and the name of the unit are taken. New
+    sources: openSTC, one more of the 27 repositories by John Sanderson, and saab-j2534-nano-probe
+    (github.com/Antonie-w/saab-j2534-nano-probe), both MIT, each LICENSE file read at the commit named in
+    `docs/code-sources.md`. saab-link by ogden-marrow has no licence and was not used.

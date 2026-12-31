@@ -15,7 +15,7 @@ import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type 
 import { t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { noKklCable } from "../lib/platform";
-import { isActive, isOlderVag, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
+import { isActive, isOlderVag, scanBus, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
 import { cableNote } from "../state/kLine";
@@ -87,9 +87,10 @@ function Fact({ label, value }: { label: string; value: string }) {
  *  units answer over TP 2.0 and not over UDS (issue 137). */
 export const speaksTp20 = (family: string | null, year: number): boolean => family === "VAG" && year >= 2004 && year <= 2012;
 
-/** A unit of the list: request and answer id (the BMW units share 6F1). */
+/** A unit of the list: request and answer id (the BMW units share 6F1) and the
+ *  bus, because at a Saab the same ids are another unit on each. */
 function unitKey(r: UdsEcuRow): string {
-  return `${r.request}:${r.response}`;
+  return `${r.request}:${r.response}:${scanBus(r)}`;
 }
 
 /** The selected unit; a unit asked by its request alone (left out of the
@@ -328,7 +329,7 @@ export default function EcuPage() {
       danger: true,
       icon: "trash",
     });
-    if (ok) void call("clear_uds_ecu", { request: r.request, response: r.response, extended29: r.extended29, name: r.name });
+    if (ok) void call("clear_uds_ecu", { request: r.request, response: r.response, extended29: r.extended29, bus: r.bus, name: r.name });
   };
 
   return (

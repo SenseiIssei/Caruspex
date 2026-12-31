@@ -1774,6 +1774,7 @@ fn only_a_unit_of_the_last_scan_is_cleared() {
             request,
             response,
             extended29: false,
+            bus: String::new(),
             name: "Engine".into(),
         });
         Collect::named(&sink.take(), "uds_clear_result")[0]["ok"] == true
@@ -4174,6 +4175,7 @@ fn a_code_that_comes_back_after_one_unit_was_cleared_is_news() {
         request: 0x7E0,
         response: 0x7E8,
         extended29: false,
+        bus: String::new(),
         name: "Engine".into(),
     });
     let events = sink.take();
@@ -5495,6 +5497,7 @@ fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
         request: 0x40750,
         response: 0x40758,
         extended29: false,
+        bus: String::new(),
         name: "Main body".into(),
     });
     let events = sink.take();
@@ -5632,6 +5635,7 @@ fn a_jeep_is_heard_below_the_request_and_tells_of_its_gateway() {
             request: 0x742,
             response: 0x4C2,
             extended29: false,
+            bus: String::new(),
             name: "Instruments".into(),
         });
         let events = sink.take();
