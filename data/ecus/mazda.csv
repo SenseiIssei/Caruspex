@@ -11,8 +11,8 @@
 # Added 2026-12-10: 706 and 764 (opendbc at commit
 #   3846073c45e548167ffb62d1a85b8f4932c5966a) and the rows below them (OBDb). The
 #   years are those with recorded answers of a real car in the test cases there.
-#   Left out: 7B3, 7C0, 7E3 and 7E6, because it is not clear which unit it is, and 7B0 and
-#   600 to 621, which no recording backs.
+#   Left out: 7B3, 7C0, 7E3 and 7E6, because it is not clear which unit it is, and 7B0,
+#   which no recording backs.
 # Added 2026-12-23: 733, named by the signals of the OBDb make set (seat heaters and air flaps),
 #   with recorded answers. Only named (scan no): three units of the Mazda 6e from
 #   github.com/Iternio-Planning-AB/ev-obd-pids at 1cb4f34b (Apache 2.0, the address as a fact).
@@ -26,6 +26,11 @@
 #             NHTSA (10145253, 10120383). It names 706, 720, 726, 730, 733, 737, 760 and 764 the same
 #             way as the rows above. Units that only it names are asked at the MX-5 ND alone, the
 #             headlamps (734) are only named.
+# 600, 620 and 621 are the BT-50 of 2020 on, which is built by Isuzu. A real one of 2025 answers there
+#   80 (hex) above the request (OBDb/Mazda-BT50 at 92cc802): 620 with boost pressure and injection
+#   quantity, 621 with gear and oil temperature of the gearbox, 600 with the four wheel speeds. That
+#   600 is the brake unit is likely, but not said, and its name says so. Nothing is taken over to the
+#   Isuzu D-Max.
 # The second CAN of the socket (pins 3 and 11): the same source gives an MS-CAN at 125 kbit for the MX-5
 #   ND, and github.com/mainbrain-mk/mx5-can-analysis at 862b04acee4c (CC BY 4.0) puts it on these pins.
 #   For the Mazdas built with Ford no free source says which units are there. So the scan only listens
@@ -58,3 +63,6 @@ MAZDA,other,7C4,7CC,11,Blind Spot Monitoring (BSM),Blind Spot Monitoring (BSM),M
 MAZDA,other,773,77B,11,EVP,EVP,MX-5 ND; berumiya,Mazda|MX-5|ND
 MAZDA,instruments,7B2,7BA,11,Head-up-Display,Head up display,MX-5 ND; berumiya,Mazda|MX-5|ND
 MAZDA,lighting,734,73C,11,Scheinwerfer,Headlamps,MX-5 ND; berumiya (AFS_ALM),no
+MAZDA,engine,620,6A0,11,Motorsteuerung,Engine control,boost and injection; OBDb 2025,Mazda|BT-50|TF
+MAZDA,gearbox,621,6A1,11,Getriebesteuerung,Transmission control,gear and oil temperature; OBDb 2025,Mazda|BT-50|TF
+MAZDA,other,600,680,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),wheel speeds; OBDb 2025,Mazda|BT-50|TF

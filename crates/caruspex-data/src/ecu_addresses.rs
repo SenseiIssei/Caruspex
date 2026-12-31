@@ -2012,6 +2012,14 @@ mod tests {
         // Named by one source, for the MX-5 of 2015 on. The headlamps are not asked.
         assert_eq!(units_of_model("MAZDA", "Mazda", "MX-5", "ND").len(), 6);
         assert!(units_of_model("MAZDA", "Mazda", "MX-5", "NC").is_empty());
+        // The BT-50 built by Isuzu answers 80 above, below what any search asks.
+        // The one built with Ford is another car.
+        let ids: Vec<(u32, u32)> = units_of_model("MAZDA", "Mazda", "BT-50", "TF")
+            .iter()
+            .map(|d| d.ids())
+            .collect();
+        assert_eq!(ids, [(0x620, 0x6A0), (0x621, 0x6A1), (0x600, 0x680)]);
+        assert!(units_of_model("MAZDA", "Mazda", "BT-50", "UP").is_empty());
         assert!(units_of_model("VAG", "Nissan", "Ariya", "FE0").is_empty());
 
         for (family, response, _) in ASKED_AT {
