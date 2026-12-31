@@ -773,7 +773,7 @@ export function startSession(): void {
   );
   on("uds_ecu_result", ({ row }) =>
     session.set((s) => {
-      const list = s.udsEcus.filter((e) => !(e.request === row.request && e.response === row.response));
+      const list = s.udsEcus.filter((e) => !(e.request === row.request && e.response === row.response && scanBus(e) === scanBus(row)));
       return { udsEcus: [...list, row] };
     }),
   );

@@ -10,6 +10,7 @@ use caruspex_i18n::{Text, l};
 
 use crate::generated::ecu_one_model::ONE_MODEL;
 use crate::generated::ecu_rows::{ALARM_UNITS, ASKED_AT, ECU_ROWS, NAMED_ONLY};
+use crate::saab_units::is_saab_9_3;
 
 /// The order of the variants is the scan order: engine, gearbox, brakes,
 /// airbag, steering, instruments, gateway, then the rest.
@@ -325,6 +326,9 @@ pub fn is_partial_list(family: &str) -> bool {
 /// address the list names, as a request or as an answer, is not asked again.
 pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
     let mut out = ecu_definitions(family);
+    if family == "SAAB" {
+        out.append(&mut saab_ring_units());
+    }
     if is_partial_list(family) {
         let mut sweep = generic_ecu_sweep();
         sweep.retain(|d| {
@@ -352,6 +356,20 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
         out.append(&mut gm_wide_sweep());
     }
     out
+}
+
+/// The other units of the optical ring of a Saab 9-3 (amplifiers, CD changer,
+/// navigation, phone), which its infotainment module asks for the tester. The
+/// sources agree on the range, not on which unit has which address, so they
+/// have no name (openLAN93ng and openEHU, see data/ecus/saab.csv).
+fn saab_ring_units() -> Vec<EcuDefinition> {
+    (0x253..=0x25A)
+        .map(|request| EcuDefinition {
+            response: request + GM_BODY_ANSWER,
+            family: "SAAB".to_string(),
+            ..sweep_entry(request, EcuKind::Other)
+        })
+        .collect()
 }
 
 /// The body range of GM: requests on 240 to 25F, answers 400 higher. No
@@ -1008,6 +1026,8 @@ pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
         "VOLVO" => volvo_address_sweep(),
         "SUBARU" => subaru_address_sweep(),
         "JLR" => jlr_address_sweep(),
+        // Its list ends with the generic sweep, which alone misses 243 to 25A.
+        "SAAB" => ecu_scan_list("SAAB"),
         _ => generic_ecu_sweep(),
     }
 }
@@ -1082,43 +1102,31 @@ pub fn ecu_from_ids(request: u32, response: u32, extended29: bool, name: &str) -
     d
 }
 
-/// The units of the Saab 9-3 from 2003 on that a recording shows on the fast
-/// bus: engine, gearbox, infotainment module and radio.
-const SAAB_FAULT_LISTS: [(u32, u32); 4] = [
-    (0x7E0, 0x7E8),
-    (0x7E1, 0x7E9),
-    (0x247, 0x647),
-    (0x251, 0x651),
-];
-
-/// The VIN of a Saab 9-3 from 2003 on begins with this. The convertible (YK1)
-/// and the other Saabs have no source for the service.
-const SAAB_9_3: &str = "YS3F";
-
 /// The status bits of A9 81: the fault is there now, or it is stored.
 const GM_CURRENT: u8 = 0x02;
 const GM_STORED: u8 = 0x10;
 
-/// Marks the units whose faults a scan may read with A9 81: at a Saab 9-3 the
-/// four of its recording, by the VIN, at a GM (`gm`, never another make) every
-/// unit with 11 bit. Every other list stays as it is.
+/// Marks the units whose faults a scan may read with A9 81: at a Saab 9-3 from
+/// 2003 on, by the VIN, engine, gearbox and every unit of the body range on
+/// both buses (openLAN93ng, section 3.3: each of them lists its faults that
+/// way), at a GM (`gm`, never another make) every unit with 11 bit. Every other
+/// list stays as it is.
 pub fn mark_gm_fault_lists(list: &mut [EcuDefinition], vin: &str, gm: bool) {
-    let saab = vin.trim().to_ascii_uppercase().starts_with(SAAB_9_3);
+    let saab = is_saab_9_3(vin);
     for unit in list {
         let ids = (unit.request, unit.response);
+        let body = GM_BODY_RANGE.contains(&ids.0) && ids.1 == ids.0 + GM_BODY_ANSWER;
         unit.gm_fault_mask = if unit.extended29 || unit.extended_address >= 0 {
             0
         } else if saab {
             // Both sources ask only the engine for the current ones as well.
-            match SAAB_FAULT_LISTS.iter().position(|known| *known == ids) {
-                Some(0) => GM_STORED | GM_CURRENT,
-                Some(_) => GM_STORED,
-                None => 0,
+            match ids {
+                (0x7E0, 0x7E8) => GM_STORED | GM_CURRENT,
+                (0x7E1, 0x7E9) => GM_STORED,
+                _ if body => GM_STORED,
+                _ => 0,
             }
-        } else if gm
-            && ((0x7E0..=0x7E7).contains(&ids.0) && ids.1 == ids.0 + 8
-                || GM_BODY_RANGE.contains(&ids.0) && ids.1 == ids.0 + GM_BODY_ANSWER)
-        {
+        } else if gm && ((0x7E0..=0x7E7).contains(&ids.0) && ids.1 == ids.0 + 8 || body) {
             GM_STORED | GM_CURRENT
         } else {
             0
@@ -1827,11 +1835,17 @@ mod tests {
             out.sort_unstable();
             out
         };
-        assert_eq!(
-            marked("SAAB", "YS3FD49Y041000001"),
-            [0x247, 0x251, 0x7E0, 0x7E1]
+        let saab = marked("SAAB", "YS3FD49Y041000001");
+        for request in [0x243, 0x245, 0x247, 0x251, 0x25A, 0x7E0, 0x7E1] {
+            assert!(saab.contains(&request), "{request:X}");
+        }
+        // Neither the rear axle, which no source has listing its faults, nor
+        // the usual range.
+        assert!(
+            saab.iter()
+                .all(|request| *request <= 0x25A || matches!(request, 0x7E0 | 0x7E1))
         );
-        // The 9-5, the convertible, an unknown VIN and another make.
+        // The 9-5, a Saab of Valmet, an unknown VIN and another make.
         for vin in ["YS3EB49E143000001", "YK1FD49Y041000001", ""] {
             assert!(marked("SAAB", vin).is_empty(), "{vin}");
         }
@@ -2095,8 +2109,8 @@ mod tests {
                 known.iter().all(|k| !requests.contains(&k.response)),
                 "{family}"
             );
-            // Eight units of the Saab 9-3 lie below the sweep.
-            assert!(scan.len() <= sweep + 8, "{family} {}", scan.len());
+            // Sixteen units of the Saab 9-3 lie below the sweep.
+            assert!(scan.len() <= sweep + 16, "{family} {}", scan.len());
         }
         // These answer where the sweep does not listen.
         for (family, request, response) in [
