@@ -19,13 +19,21 @@
 # That is the unit marked here. A second case there is not tied to one unit:
 # on MG4 and MG5 the alarm can go off when the car is polled while it is
 # locked and charging. The notice for MG covers both.
-# Left out, because the source does not say clearly which unit it is:
-# 7E2 (voltage only).
 # Caruspex has not tried any of these on a car.
 # Added 2026-12-23: seven names from the software version list of OVMS
 #   (vehicle_mgev/src/mg_software_versions.cpp at 6fbb011, MIT); 721, 733 and 734 also in opendbc
 #   (opendbc/car/mg/fingerprints.py at dfc2b59, MIT) for the MG5 of 2021. Both programs take the
-#   answer at request plus 8, no answer is recorded, so they are only named (scan no).
+#   answer at request plus 8. OVMS records no answer, so its names are only named (scan no).
+# Added 2026-12-31:
+#   opendbc at 992f4c6: fingerprints.py holds the hardware numbers that 721, 733 and 734 of an MG5
+#           (2021) sent, read at the OBD socket. So the power steering is asked at the MG5. Camera
+#           and radar stay only named.
+#   OBDb    7E2, 7E6 and 7E7 answered on real cars: 7E6 in MG-MG3 at 0a59032 and MG-MG5 at b3e7838, 7E7 in MG-EHS at
+#           dc07606, MG-HS at 9acfef5 and MG-MG4 at 0a700c4 (tests/test_cases, command_support.yaml),
+#           7E2 in MG-RX9 at 3de3968 (recorded answers). What they do is not said, only that they give
+#           OBD values or the supply voltage, so the names say so.
+#   Every recorded answer of an MG comes at request plus 8 and in 11 bit. MG-EHS lists one 29-bit
+#   unit (DA0E), but with values of a second cylinder bank that this engine does not have. Left out.
 family,kind,request,response,bits,name_de,name_en,note,alarm,scan
 MG,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2020 to 2026,,
 MG,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2025,,
@@ -43,8 +51,11 @@ MG,hybrid,7E3,7EB,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),OVMS; OBDb 20
 MG,other,724,72C,11,Reifendruckkontrolle,Tyre pressure monitoring,OVMS; OBDb 2020 to 2024,,
 MG,brakes,720,728,11,Bremsen und ABS,Brakes and ABS,OVMS; model not named,,no
 MG,brakes,723,72B,11,Feststellbremse,Parking brake,OVMS; model not named,,no
-MG,steering,721,729,11,Lenkhilfe (EPS),Power steering (EPS),MG5 2021; opendbc; OVMS,,no
+MG,steering,721,729,11,Lenkhilfe (EPS),Power steering (EPS),MG5 2021; opendbc; OVMS,,MG|MG5|I
 MG,infotainment,711,719,11,Telematik (TBOX),Telematics (TBOX),OVMS; model not named,,no
 MG,infotainment,761,769,11,Radio und Bildschirm,Radio and screen,ICE in OVMS; read as in-car entertainment; model not named,,no
+MG,other,7E2,7EA,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),RX9; only supply voltage known; OBDb 2025,,
+MG,other,7E6,7EE,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),MG3 Hybrid+ and MG5; OBDb 2021 to 2026,,
+MG,other,7E7,7EF,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),EHS HS and MG4; OBDb 2021 to 2027,,
 MG,other,733,73B,11,Frontkamera,Front camera,MG5 2021; opendbc; OVMS,,no
 MG,other,734,73C,11,Frontradar,Front radar,MG5 2021; opendbc; OVMS,,no

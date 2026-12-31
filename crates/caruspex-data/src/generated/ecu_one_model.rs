@@ -344,6 +344,7 @@ pub(crate) static ONE_MODEL: &[(&str, u32, &str)] = &[
     ("MG", 0x729, "MG5"),
     ("MG", 0x73B, "MG5"),
     ("MG", 0x73C, "MG5"),
+    ("MG", 0x7EA, "RX9"),
     ("BYD", 0x7EA, "Atto 3"),
     ("BYD", 0x7EB, "Atto 3"),
     ("BYD", 0x70C, "Atto 3"),
