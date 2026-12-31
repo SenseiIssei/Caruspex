@@ -22,8 +22,8 @@ use caruspex_vehicles::catalog::{
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
-use super::uds_volvo::{go_on_as_newer_volvo, second_pair_not_asked, units_to_add};
 use super::uds_ford::SecondPair;
+use super::uds_volvo::{go_on_as_newer_volvo, second_pair_not_asked, units_to_add};
 use super::{Worker, silence};
 use crate::rows::*;
 use crate::texts::{args, w};
