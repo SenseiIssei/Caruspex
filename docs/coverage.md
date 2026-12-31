@@ -4,13 +4,13 @@ Written by `tools/coverage.py` from the files in the repo, do not edit by hand. 
 
 | Metric | Count |
 |---|---:|
-| Makes in the catalog (cars and vans) | 563 |
-| Models | 5,766 |
-| Generations | 8,531 |
-| Generations built in 2024 or later | 2,155 |
-| Model years (generation times build year, up to 2027) | 66,472 |
-| OBDb: cars with values | 649 |
-| OBDb: values | 199,050 |
+| Makes in the catalog (cars and vans) | 576 |
+| Models | 5,899 |
+| Generations | 8,692 |
+| Generations built in 2024 or later | 2,158 |
+| Model years (generation times build year, up to 2027) | 67,825 |
+| OBDb: cars with values | 650 |
+| OBDb: values | 199,227 |
 
 ## Overview
 
@@ -18,13 +18,13 @@ Share of generations for which something is there. "Weighted" counts each genera
 
 | What | all generations | built from 2024 | weighted Europe | weighted USA | counts for |
 |---|---:|---:|---:|---:|---:|
-| Generation from the VIN | 45% | 42% | 99% | 100% | 6886 |
-| Dimensions | 18% | 27% | 90% | 44% | 8531 |
-| Engine codes | 1% | 0% | 17% | 3% | 7923 |
-| OBDb values | 23% | 22% | 75% | 93% | 5371 |
-| Control units | 53% | 46% | 97% | 100% | 4507 |
-| Maker codes | 53% | 42% | 76% | 100% | 5371 |
-| OBD socket | 14% | 13% | 65% | 57% | 5371 |
+| Generation from the VIN | 44% | 42% | 99% | 100% | 6920 |
+| Dimensions | 32% | 38% | 90% | 44% | 8692 |
+| Engine codes | 1% | 0% | 17% | 3% | 8084 |
+| OBDb values | 23% | 22% | 76% | 93% | 5384 |
+| Control units | 47% | 40% | 84% | 88% | 4515 |
+| Maker codes | 53% | 42% | 76% | 100% | 5384 |
+| OBD socket | 14% | 13% | 65% | 57% | 5384 |
 
 The catalog itself knows 99.2% of the counted cars in Europe and 99.2% in the USA (model years from 1990).
 
@@ -108,86 +108,86 @@ Benefit = share on the road (Europe plus USA, per 1,000) times weight of the mis
 
 | No. | Generation | Years | Europe | USA | Missing (partly = only for part) | Benefit |
 |---:|---|---|---:|---:|---|---:|
-| 1 | Opel Corsa D | 2006 to 2014 | 7.7 | 0.0 | OBDb values, Maker codes | 38.5 |
-| 2 | Toyota Corolla E210 | from 2018 | 3.2 | 8.2 | Dimensions, Engine codes | 34.1 |
-| 3 | Opel Corsa E | 2014 to 2019 | 5.6 | 0.0 | Engine codes, OBDb values, Maker codes | 33.5 |
-| 4 | Citroën C1 I | 2005 to 2014 | 4.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 32.1 |
-| 5 | Opel Corsa F | from 2019 | 5.4 | 0.0 | Engine codes, OBDb values partly, Maker codes, OBD socket partly | 30.8 |
-| 6 | Mercedes-Benz Sprinter W907 | from 2018 | 4.4 | 0.6 | Engine codes, OBDb values | 30.1 |
-| 7 | Nissan Altima L33 | 2013 to 2018 | 0.0 | 10.8 | Dimensions, Engine codes, OBD socket partly | 27.1 |
-| 8 | Chevrolet Equinox III | 2018 to 2024 | 0.0 | 7.2 | Dimensions, Engine codes, OBD socket partly | 27.0 |
-| 9 | Chevrolet Malibu IX | 2016 to 2025 | 0.0 | 6.4 | Dimensions, Engine codes, OBDb values partly, OBD socket partly | 26.8 |
-| 10 | Renault Master III | 2010 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 25.4 |
-| 11 | Toyota Camry XV50 | 2011 to 2017 | 0.0 | 10.1 | Dimensions, Engine codes, OBD socket partly | 25.2 |
-| 12 | Opel Mokka A | 2012 to 2019 | 3.8 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 25.0 |
-| 13 | Peugeot 108 I | 2014 to 2021 | 3.5 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 24.2 |
-| 14 | Opel Astra K | 2015 to 2021 | 4.0 | 0.0 | Engine codes, OBDb values, Maker codes | 24.0 |
-| 15 | Dodge Ram III | 2002 to 2008 | 0.1 | 4.2 | Dimensions, Engine codes, OBDb values, OBD socket partly | 23.7 |
-| 16 | Opel Vivaro C | from 2019 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.4 |
-| 17 | Peugeot 208 II | from 2019 | 3.9 | 0.0 | Engine codes, Maker codes, OBD socket | 23.4 |
-| 18 | Opel Crossland I | 2017 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.3 |
-| 19 | Renault Trafic III | from 2014 | 3.8 | 0.0 | Engine codes, Maker codes, OBD socket | 23.1 |
-| 20 | Lynk & Co 01 I | from 2017 | 1.6 | 0.0 | Engine codes, OBDb values, Control units, Maker codes, OBD socket partly | 22.9 |
-| 21 | Toyota Camry XV70 | 2017 to 2024 | 0.0 | 10.1 | Engine codes, OBD socket partly | 22.8 |
-| 22 | Peugeot 107 I | 2005 to 2014 | 5.7 | 0.0 | Engine codes, Maker codes, OBD socket | 22.8 |
-| 23 | Citroën C3 III | 2016 to 2024 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 22.5 |
-| 24 | Chevrolet Silverado K2XX | 2014 to 2018 | 0.0 | 8.7 | Dimensions, Engine codes, OBD socket partly | 21.9 |
-| 25 | Peugeot Boxer II | from 2006 | 1.8 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 21.7 |
-| 26 | Opel Astra J | 2009 to 2018 | 4.3 | 0.0 | OBDb values, Maker codes | 21.7 |
-| 27 | Nissan Rogue T32 | 2014 to 2020 | 0.0 | 8.5 | Dimensions, Engine codes, OBD socket partly | 21.4 |
-| 28 | Peugeot 2008 II | from 2019 | 3.5 | 0.0 | Engine codes, Maker codes, OBD socket | 20.8 |
-| 29 | Opel Grandland I | 2017 to 2024 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 20.5 |
-| 30 | Peugeot Expert III | from 2016 | 1.9 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 20.4 |
-| 31 | Mini Mini F56 | 2014 to 2024 | 7.1 | 0.5 | Dimensions partly, Engine codes | 19.8 |
-| 32 | Renault Captur II | from 2019 | 3.2 | 0.0 | Engine codes, Maker codes, OBD socket | 19.1 |
-| 33 | Ford F-150 XIII | 2015 to 2020 | 0.0 | 9.3 | Dimensions, Engine codes | 18.7 |
-| 34 | Mercedes-Benz V-Klasse W447 | from 2014 | 3.9 | 0.4 | Engine codes, OBDb values partly, OBD socket partly | 18.2 |
-| 35 | Volvo XC40 I | from 2017 | 5.8 | 0.3 | Engine codes, OBD socket | 18.2 |
-| 36 | Ram 1500 IV | 2009 to 2024 | 0.2 | 7.8 | Engine codes, OBD socket partly | 18.1 |
-| 37 | Chevrolet Silverado T1XX | from 2019 | 0.0 | 8.0 | Engine codes, OBD socket partly | 18.1 |
-| 38 | Nissan Altima L34 | from 2019 | 0.0 | 4.8 | Dimensions, Engine codes, OBD socket partly | 18.0 |
-| 39 | Renault Captur I | 2013 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes, OBD socket | 17.7 |
-| 40 | Ford F-150 XII | 2009 to 2014 | 0.0 | 7.0 | Dimensions, Engine codes, OBD socket partly | 17.6 |
-| 41 | Ford Explorer V | 2011 to 2019 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.3 |
-| 42 | Toyota Camry XV40 | 2006 to 2011 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.2 |
-| 43 | Toyota 4Runner N280 | 2009 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.6 |
-| 44 | Ford Escape III | 2013 to 2019 | 0.0 | 6.6 | Dimensions, Engine codes, OBD socket partly | 16.6 |
-| 45 | Kia Forte BD | 2018 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.5 |
-| 46 | Citroën C1 II | 2014 to 2022 | 2.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 16.4 |
-| 47 | Toyota Aygo X AB70 | from 2022 | 2.4 | 0.0 | Engine codes, OBDb values, OBD socket partly | 16.4 |
-| 48 | Chevrolet Silverado GMT900 | 2007 to 2013 | 0.0 | 6.5 | Dimensions, Engine codes, OBD socket partly | 16.4 |
-| 49 | Suzuki Alto GF | 2009 to 2014 | 2.2 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 16.3 |
-| 50 | Suzuki Swift AZ | 2017 to 2026 | 1.6 | 0.0 | Engine codes, OBDb values partly, Control units, OBD socket partly | 16.1 |
-| 51 | Citroën Jumper II | from 2006 | 1.3 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 16.0 |
-| 52 | Opel Combo E | from 2018 | 1.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 16.0 |
-| 53 | Dodge Charger VII | 2011 to 2023 | 0.0 | 6.4 | Dimensions, Engine codes, OBD socket partly | 15.9 |
-| 54 | Suzuki Vitara LY | from 2015 | 2.4 | 0.0 | Engine codes, Control units, OBD socket partly | 15.9 |
-| 55 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
-| 56 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
-| 57 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
-| 58 | Suzuki Swift FZ | 2010 to 2017 | 2.1 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.5 |
-| 59 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
-| 60 | Renault Clio V | 2019 to 2025 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
-| 61 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
-| 62 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
-| 63 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
-| 64 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
-| 65 | Citroën Berlingo III | from 2018 | 1.7 | 0.0 | Engine codes, OBDb values, Maker codes | 14.9 |
-| 66 | Nissan Sentra B17 | 2013 to 2019 | 0.0 | 5.9 | Dimensions, Engine codes, OBD socket partly | 14.7 |
-| 67 | Ford Edge II (USA) | 2015 to 2024 | 0.0 | 3.2 | Dimensions, Engine codes, OBD socket | 14.6 |
-| 68 | Ram 1500 V | from 2019 | 0.3 | 6.2 | Engine codes, OBD socket partly | 14.6 |
-| 69 | Opel Insignia A | 2008 to 2017 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes | 14.2 |
-| 70 | Mitsubishi Space Star A00 | from 2012 | 1.4 | 0.7 | Engine codes, OBDb values, OBD socket partly | 14.2 |
-| 71 | Peugeot 206 I | 1998 to 2012 | 2.2 | 0.0 | Dimensions partly, Engine codes, OBDb values, Maker codes | 14.2 |
-| 72 | Mercedes-Benz Sprinter W906 | 2006 to 2018 | 3.2 | 0.3 | Engine codes, OBDb values | 14.0 |
-| 73 | Opel Karl I | 2015 to 2019 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 14.0 |
-| 74 | Iveco Daily VII | from 2019 | 0.8 | 0.0 | Dimensions, Engine codes, OBDb values, Control units, Maker codes, OBD socket | 13.9 |
-| 75 | Ford Focus Mk3 | 2010 to 2018 | 8.6 | 5.2 | Engine codes | 13.8 |
-| 76 | Renault Clio IV | 2012 to 2019 | 4.5 | 0.0 | Maker codes, OBD socket | 13.5 |
-| 77 | Suzuki Swift RS | 2004 to 2010 | 1.8 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 13.5 |
-| 78 | Honda Accord IX | 2012 to 2017 | 0.0 | 8.9 | Engine codes, OBD socket partly | 13.4 |
-| 79 | Toyota Tacoma N300 | 2015 to 2023 | 0.0 | 5.3 | Dimensions, Engine codes, OBD socket partly | 13.3 |
-| 80 | Peugeot 208 I | 2012 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes | 13.3 |
+| 1 | Mercedes-Benz Sprinter W907 | from 2018 | 4.4 | 0.6 | Engine codes, OBDb values, Control units | 52.7 |
+| 2 | Opel Corsa D | 2006 to 2014 | 7.7 | 0.0 | OBDb values, Maker codes | 38.5 |
+| 3 | Mercedes-Benz V-Klasse W447 | from 2014 | 3.9 | 0.4 | Engine codes, OBDb values partly, Control units, OBD socket partly | 37.9 |
+| 4 | Kia Forte BD | 2018 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, Control units, OBD socket partly | 36.3 |
+| 5 | Toyota Corolla E210 | from 2018 | 3.2 | 8.2 | Dimensions, Engine codes | 34.1 |
+| 6 | Hyundai Tucson NX4 | from 2020 | 2.9 | 2.7 | Engine codes, Control units | 33.6 |
+| 7 | Opel Corsa E | 2014 to 2019 | 5.6 | 0.0 | Engine codes, OBDb values, Maker codes | 33.5 |
+| 8 | Citroën C1 I | 2005 to 2014 | 4.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 32.1 |
+| 9 | Opel Corsa F | from 2019 | 5.4 | 0.0 | Engine codes, OBDb values partly, Maker codes, OBD socket partly | 30.8 |
+| 10 | Kia Picanto JA | from 2017 | 4.9 | 0.0 | Engine codes, Control units | 29.6 |
+| 11 | Kia Sportage NQ5 | from 2021 | 3.1 | 1.8 | Engine codes, Control units | 29.4 |
+| 12 | Hyundai Elantra CN7 | from 2020 | 0.0 | 3.4 | Dimensions, Engine codes, Control units, OBD socket partly | 28.4 |
+| 13 | Hyundai Elantra AD | 2015 to 2020 | 0.0 | 5.1 | Dimensions, Engine codes, Control units, OBD socket partly | 27.9 |
+| 14 | Nissan Altima L33 | 2013 to 2018 | 0.0 | 10.8 | Dimensions, Engine codes, OBD socket partly | 27.1 |
+| 15 | Chevrolet Equinox III | 2018 to 2024 | 0.0 | 7.2 | Dimensions, Engine codes, OBD socket partly | 27.0 |
+| 16 | Chevrolet Malibu IX | 2016 to 2025 | 0.0 | 6.4 | Dimensions, Engine codes, OBDb values partly, OBD socket partly | 26.8 |
+| 17 | Renault Master III | 2010 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 25.4 |
+| 18 | Toyota Camry XV50 | 2011 to 2017 | 0.0 | 10.1 | Dimensions, Engine codes, OBD socket partly | 25.2 |
+| 19 | Opel Mokka A | 2012 to 2019 | 3.8 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 25.0 |
+| 20 | Mercedes-Benz Sprinter W906 | 2006 to 2018 | 3.2 | 0.3 | Engine codes, OBDb values, Control units | 24.4 |
+| 21 | Mercedes-Benz A-Klasse W177 | from 2018 | 3.9 | 0.2 | Engine codes, Control units | 24.4 |
+| 22 | Peugeot 108 I | 2014 to 2021 | 3.5 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 24.2 |
+| 23 | Dodge Ram III | 2002 to 2008 | 0.1 | 4.2 | Dimensions, Engine codes, OBDb values, OBD socket partly | 23.7 |
+| 24 | Opel Vivaro C | from 2019 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.4 |
+| 25 | Peugeot 208 II | from 2019 | 3.9 | 0.0 | Engine codes, Maker codes, OBD socket | 23.4 |
+| 26 | Opel Crossland I | 2017 to 2024 | 2.4 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 23.3 |
+| 27 | Renault Trafic III | from 2014 | 3.8 | 0.0 | Engine codes, Maker codes, OBD socket | 23.1 |
+| 28 | Lynk & Co 01 I | from 2017 | 1.6 | 0.0 | Engine codes, OBDb values, Control units, Maker codes, OBD socket partly | 22.9 |
+| 29 | Hyundai Sonata LF | 2014 to 2019 | 0.0 | 4.2 | Dimensions, Engine codes, Control units, OBD socket partly | 22.9 |
+| 30 | Toyota Camry XV70 | 2017 to 2024 | 0.0 | 10.1 | Engine codes, OBD socket partly | 22.8 |
+| 31 | Peugeot 107 I | 2005 to 2014 | 5.7 | 0.0 | Engine codes, Maker codes, OBD socket | 22.8 |
+| 32 | Citroën C3 III | 2016 to 2024 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 22.5 |
+| 33 | Chevrolet Silverado K2XX | 2014 to 2018 | 0.0 | 8.7 | Dimensions, Engine codes, OBD socket partly | 21.9 |
+| 34 | Peugeot Boxer II | from 2006 | 1.8 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 21.7 |
+| 35 | Nissan Rogue T32 | 2014 to 2020 | 0.0 | 8.5 | Dimensions, Engine codes, OBD socket partly | 21.4 |
+| 36 | Hyundai Sonata YF | 2009 to 2014 | 0.0 | 3.8 | Dimensions, Engine codes, Control units, OBD socket partly | 21.2 |
+| 37 | Peugeot 2008 II | from 2019 | 3.5 | 0.0 | Engine codes, Maker codes, OBD socket | 20.8 |
+| 38 | Opel Grandland I | 2017 to 2024 | 2.1 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 20.5 |
+| 39 | Peugeot Expert III | from 2016 | 1.9 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 20.4 |
+| 40 | Mini Mini F56 | 2014 to 2024 | 7.1 | 0.5 | Dimensions partly, Engine codes | 19.8 |
+| 41 | Renault Captur II | from 2019 | 3.2 | 0.0 | Engine codes, Maker codes, OBD socket | 19.1 |
+| 42 | Ford F-150 XIII | 2015 to 2020 | 0.0 | 9.3 | Dimensions, Engine codes | 18.7 |
+| 43 | Hyundai Elantra MD | 2010 to 2015 | 0.0 | 3.3 | Dimensions, Engine codes, Control units, OBD socket partly | 18.4 |
+| 44 | Volvo XC40 I | from 2017 | 5.8 | 0.3 | Engine codes, OBD socket | 18.2 |
+| 45 | Ram 1500 IV | 2009 to 2024 | 0.2 | 7.8 | Engine codes, OBD socket partly | 18.1 |
+| 46 | Chevrolet Silverado T1XX | from 2019 | 0.0 | 8.0 | Engine codes, OBD socket partly | 18.1 |
+| 47 | Nissan Altima L34 | from 2019 | 0.0 | 4.8 | Dimensions, Engine codes, OBD socket partly | 18.0 |
+| 48 | Opel Astra J | 2009 to 2018 | 4.3 | 0.0 | OBDb values partly, Maker codes | 17.8 |
+| 49 | Renault Captur I | 2013 to 2019 | 4.4 | 0.0 | Engine codes, Maker codes, OBD socket | 17.7 |
+| 50 | Ford F-150 XII | 2009 to 2014 | 0.0 | 7.0 | Dimensions, Engine codes, OBD socket partly | 17.6 |
+| 51 | Ford Explorer V | 2011 to 2019 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.3 |
+| 52 | Toyota Camry XV40 | 2006 to 2011 | 0.0 | 6.9 | Dimensions, Engine codes, OBD socket partly | 17.2 |
+| 53 | Kia Niro SG2 | from 2022 | 2.3 | 0.2 | Engine codes, Control units, OBD socket partly | 16.8 |
+| 54 | Toyota 4Runner N280 | 2009 to 2024 | 0.0 | 4.4 | Dimensions, Engine codes, OBD socket partly | 16.6 |
+| 55 | Ford Escape III | 2013 to 2019 | 0.0 | 6.6 | Dimensions, Engine codes, OBD socket partly | 16.6 |
+| 56 | Citroën C1 II | 2014 to 2022 | 2.3 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket | 16.4 |
+| 57 | Kia Sportage QL | 2016 to 2021 | 2.3 | 1.9 | Engine codes, Control units | 16.4 |
+| 58 | Toyota Aygo X AB70 | from 2022 | 2.4 | 0.0 | Engine codes, OBDb values, OBD socket partly | 16.4 |
+| 59 | Chevrolet Silverado GMT900 | 2007 to 2013 | 0.0 | 6.5 | Dimensions, Engine codes, OBD socket partly | 16.4 |
+| 60 | Suzuki Alto GF | 2009 to 2014 | 2.2 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 16.3 |
+| 61 | Suzuki Swift AZ | 2017 to 2026 | 1.6 | 0.0 | Engine codes, OBDb values partly, Control units, OBD socket partly | 16.1 |
+| 62 | Citroën Jumper II | from 2006 | 1.3 | 0.0 | Dimensions, Engine codes, OBDb values, Maker codes, OBD socket | 16.0 |
+| 63 | Opel Combo E | from 2018 | 1.6 | 0.0 | Engine codes, OBDb values, Maker codes, OBD socket partly | 16.0 |
+| 64 | Dodge Charger VII | 2011 to 2023 | 0.0 | 6.4 | Dimensions, Engine codes, OBD socket partly | 15.9 |
+| 65 | Suzuki Vitara LY | from 2015 | 2.4 | 0.0 | Engine codes, Control units, OBD socket partly | 15.9 |
+| 66 | Hyundai Tucson TL | 2015 to 2020 | 1.8 | 2.1 | Engine codes, Control units | 15.8 |
+| 67 | Fiat 500 I | 2007 to 2024 | 10.2 | 0.3 | Engine codes | 15.7 |
+| 68 | Mercedes-Benz C-Klasse W205 | 2014 to 2021 | 3.7 | 1.5 | Control units | 15.6 |
+| 69 | Chevrolet Equinox II | 2010 to 2017 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.6 |
+| 70 | Kia Optima JF | 2015 to 2020 | 0.2 | 3.3 | Engine codes, Control units, OBD socket partly | 15.6 |
+| 71 | Chevrolet Silverado GMT800 | 1999 to 2006 | 0.0 | 6.2 | Dimensions, Engine codes, OBD socket partly | 15.5 |
+| 72 | Suzuki Swift FZ | 2010 to 2017 | 2.1 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.5 |
+| 73 | Suzuki Ignis MF | from 2016 | 1.4 | 0.0 | Engine codes, OBDb values, Control units, OBD socket partly | 15.4 |
+| 74 | Renault Clio V | 2019 to 2026 | 2.6 | 0.0 | Engine codes, Maker codes, OBD socket | 15.4 |
+| 75 | Citroën C3 II | 2009 to 2016 | 2.5 | 0.0 | Engine codes, OBDb values, Maker codes | 15.3 |
+| 76 | Ford Fusion II | 2013 to 2020 | 0.0 | 7.6 | Dimensions, Engine codes | 15.2 |
+| 77 | Chevrolet Express II | from 1996 | 0.0 | 4.0 | Dimensions, Engine codes, OBD socket partly | 15.2 |
+| 78 | Kia Picanto TA | 2011 to 2017 | 3.6 | 0.0 | Dimensions partly, Engine codes, Control units | 15.1 |
+| 79 | Toyota RAV4 XA50 | 2018 to 2025 | 1.7 | 8.3 | Engine codes | 15.1 |
+| 80 | Hyundai Sonata DN8 | from 2019 | 0.0 | 1.8 | Dimensions, Engine codes, Control units, OBD socket partly | 15.0 |
 
 ### Gaps by maker family
 
@@ -195,21 +195,26 @@ Control unit addresses and maker codes apply to a whole family. Makes without a 
 
 | Make | Family | Control units | Maker codes | Share per 1,000 |
 |---|---|---:|---:|---:|
-| Opel | OPEL | 10 | missing | 70.3 |
-| Peugeot | PSA | 20 | missing | 52.3 |
+| Kia | HYUNDAI | missing | 252 | 79.9 |
+| Hyundai | HYUNDAI | missing | 252 | 77.4 |
+| Opel | OPEL | 18 | missing | 70.3 |
+| Mercedes-Benz | MERCEDES | missing | 166 | 69.4 |
+| Peugeot | PSA | 41 | missing | 52.3 |
 | Renault | RENAULT | 31 | missing | 49.3 |
-| Citroën | PSA | 20 | missing | 30.4 |
+| Citroën | PSA | 41 | missing | 30.4 |
 | Suzuki | SUZUKI | missing | 8 | 19.5 |
 | Tesla | TESLA | missing | missing | 17.1 |
 | Dacia | RENAULT | 31 | missing | 7.9 |
-| MG | MG | 21 | missing | 6.0 |
-| DS | PSA | 20 | missing | 2.6 |
+| MG | MG | 24 | missing | 6.0 |
+| DS | PSA | 41 | missing | 2.6 |
+| Smart | MERCEDES | missing | 166 | 2.1 |
 | Daihatsu | DAIHATSU | missing | missing | 1.8 |
 | Saab | SAAB | missing | 101 | 1.8 |
 | Iveco | none | missing | missing | 1.7 |
 | Lynk & Co | none | missing | missing | 1.7 |
 | BYD | BYD | missing | missing | 1.6 |
 | Isuzu | ISUZU | missing | 10 | 1.3 |
+| Genesis | HYUNDAI | missing | 252 | 1.1 |
 | MAN | none | missing | missing | 0.7 |
 | Jaecoo | CHERY | missing | missing | 0.5 |
 | SsangYong | none | missing | missing | 0.5 |
@@ -220,11 +225,6 @@ Control unit addresses and maker codes apply to a whole family. Makes without a 
 | Aston Martin | none | missing | missing | 0.3 |
 | Leapmotor | none | missing | missing | 0.3 |
 | Ferrari | none | missing | missing | 0.3 |
-| Rover | none | missing | missing | 0.2 |
-| Xpeng | none | missing | missing | 0.2 |
-| Zeekr | none | missing | missing | 0.2 |
-| Lotus | none | missing | missing | 0.2 |
-| Rivian | RIVIAN | missing | missing | 0.2 |
 
 ## Open: only a test on the car clears these
 
@@ -288,180 +288,185 @@ Share of generations with data; empty where the question does not apply.
 | Make | Generations | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket | Share per 1,000 |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | Abarth | 4 | 2008 to today | 75% | 50% | 0% | 0% | 100% | 100% | 0% | 0.4 |
+| AC | 8 | 1947 to 1985 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Acadian | 1 | 1962 to 1971 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Acura | 39 | 1986 to today | 79% | 7% | 0% | 57% | 100% | 100% | 34% | 11.1 |
-| Adam | 1 | 2005 to 2006 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Acura | 39 | 1986 to today | 79% | 14% | 0% | 57% | 100% | 100% | 34% | 11.1 |
+| Adam | 1 | 2005 to 2006 | 0% | 100% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Adamo | 1 | 1970 to 1990 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Addax | 1 | 2021 to 2025 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Agrale | 1 | 2005 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | AIL | 2 | 1991 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Aishang | 1 | 2025 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Aistaland | 2 | 2026 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Aito | 7 | 2022 to today | 29% | 14% | 0% | 0% | 0% | 0% | 21% | 0.0 |
+| Aistaland | 2 | 2026 to today | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Aito | 7 | 2022 to today | 29% | 29% | 0% | 0% | 0% | 0% | 21% | 0.0 |
 | Aiways | 2 | 2019 to today | 0% | 100% |  | 28% | 0% | 0% | 50% | 0.0 |
 | Aixam | 11 | 1992 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Alfa Romeo | 40 | 1950 to today | 53% | 49% | 0% | 15% | 100% | 100% | 0% | 3.0 |
+| Alfa Romeo | 40 | 1950 to today | 53% | 71% | 0% | 15% | 100% | 100% | 0% | 3.0 |
 | Alkè | 1 | 2014 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Alpina | 45 | 1978 to 2025 | 0% | 2% | 0% | 4% | 0% | 0% | 8% | 0.0 |
+| Alpina | 45 | 1978 to 2025 | 0% | 17% | 0% | 4% | 0% | 0% | 8% | 0.0 |
 | Alpine | 4 | 1991 to today | 75% | 100% | 0% | 0% | 100% | 0% | 0% | 0.1 |
-| AMC | 11 | 1965 to 1987 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Amphicar | 1 | 1961 to 1968 |  | 0% | 0% |  |  |  |  | 0.0 |
+| AMC | 11 | 1965 to 1987 | 0% | 45% | 0% |  |  |  |  | 0.0 |
+| Amphicar | 1 | 1961 to 1968 |  | 100% | 0% |  |  |  |  | 0.0 |
 | Anadol | 6 | 1966 to 1984 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Apollo | 1 | 2019 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Apollo | 1 | 2019 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Arcimoto | 1 | 2017 to 2023 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Ariel | 2 | 2000 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | ARO | 5 | 1957 to 2006 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Arola | 1 | 1975 to 1983 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Artega | 1 | 2009 to 2012 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Artega | 1 | 2009 to 2012 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Asia Motors | 3 | 1983 to 2002 | 33% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Aspark | 1 | 2020 to 2024 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Aston Martin | 34 | 1948 to today | 56% | 38% | 0% | 0% | 0% | 0% | 0% | 0.3 |
+| Aspark | 1 | 2020 to 2024 | 0% | 50% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Aston Martin | 34 | 1948 to today | 56% | 78% | 0% | 0% | 0% | 0% | 0% | 0.3 |
 | Asüna | 3 | 1992 to 1993 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Audi | 77 | 1933 to today | 86% | 58% | 6% | 72% | 100% | 100% | 43% | 52.2 |
-| Austin | 45 | 1930 to 1997 | 22% | 7% | 0% |  |  |  |  | 0.0 |
-| Austin-Healey | 4 | 1953 to 1971 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Auto Union | 2 | 1958 to 1965 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Autobianchi | 6 | 1957 to 1995 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Autozam | 9 | 1989 to 1999 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Audi | 77 | 1933 to today | 86% | 68% | 6% | 72% | 100% | 100% | 43% | 52.2 |
+| Austin | 45 | 1930 to 1997 | 22% | 44% | 0% |  |  |  |  | 0.0 |
+| Austin-Healey | 4 | 1953 to 1971 |  | 75% | 0% |  |  |  |  | 0.0 |
+| Auto Union | 2 | 1958 to 1965 |  | 25% | 0% |  |  |  |  | 0.0 |
+| Autobianchi | 6 | 1957 to 1995 | 0% | 83% | 0% |  |  |  |  | 0.0 |
+| Autozam | 9 | 1989 to 1999 | 0% | 25% | 0% |  |  |  |  | 0.0 |
 | Auverland | 2 | 1984 to 2005 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Avanti | 3 | 1965 to 2006 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Avatr | 5 | 2022 to today | 60% | 40% | 0% | 0% | 0% | 0% | 30% | 0.0 |
+| Avatr | 5 | 2022 to today | 60% | 55% | 0% | 0% | 0% | 0% | 30% | 0.0 |
 | Avia | 1 | 1994 to 1996 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Azure Dynamics | 1 | 2010 to 2012 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| BAIC | 53 | 2011 to today | 21% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Baojun | 21 | 2011 to today | 10% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| BAIC | 53 | 2011 to today | 21% | 1% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Baojun | 21 | 2011 to today | 10% | 44% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Baolong | 1 | 2001 to 2005 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Barkas | 2 | 1954 to 1991 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| BAW | 9 | 1960 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Barkas | 2 | 1954 to 1991 | 0% | 50% | 0% |  |  |  |  | 0.0 |
+| BAW | 9 | 1960 to today | 0% | 17% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Beaumont | 1 | 1966 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Bedford | 9 | 1952 to 1994 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Bedford | 9 | 1952 to 1994 | 0% | 33% | 0% |  |  |  |  | 0.0 |
 | Bellier | 7 | 2003 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Bentley | 28 | 1930 to today | 72% | 36% | 0% | 6% | 0% | 0% | 0% | 0.4 |
+| Bentley | 28 | 1930 to today | 72% | 52% | 0% | 6% | 0% | 0% | 0% | 0.4 |
 | Bertone | 3 | 1982 to 1992 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Binz | 1 | 2010 to 2017 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Birba | 1 | 2025 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Birkin | 1 | 1983 to 2013 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Bisu | 2 | 2016 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Bitter | 3 | 1973 to 2009 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Bizzarrini | 2 | 1964 to 1968 |  | 0% | 0% |  |  |  |  | 0.0 |
-| BMW | 127 | 1930 to today | 79% | 52% | 5% | 70% | 100% | 93% | 44% | 62.5 |
+| Bisu | 2 | 2016 to 2020 | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Bitter | 3 | 1973 to 2009 | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Bizzarrini | 2 | 1964 to 1968 |  | 38% | 0% |  |  |  |  | 0.0 |
+| BMW | 128 | 1930 to today | 80% | 71% | 5% | 70% | 100% | 93% | 44% | 62.5 |
 | Bogdan | 2 | 2007 to 2014 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Bolloré | 1 | 2011 to 2016 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Bolloré | 1 | 2011 to 2016 | 0% | 25% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Bolwell | 2 | 1970 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Borgward | 7 | 1952 to 2021 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Brabham | 1 | 2018 to 2024 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Brabus | 2 | 2006 to 2018 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Bond | 4 | 1949 to 1974 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Borgward | 7 | 1952 to 2021 | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Brabham | 1 | 2018 to 2024 | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Brabus | 2 | 2006 to 2018 | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Brasinca | 1 | 1964 to 1966 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Bricklin | 1 | 1974 to 1976 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Brilliance | 22 | 2002 to today | 9% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Bricklin | 1 | 1974 to 1976 |  | 100% | 0% |  |  |  |  | 0.0 |
+| Brilliance | 22 | 2002 to today | 9% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Bristol | 14 | 1947 to 2011 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Buddy | 1 | 2005 to 2013 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Bufori | 6 | 1986 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Bugatti | 12 | 1930 to today | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Buick | 53 | 1982 to today | 55% | 14% | 0% | 19% | 100% | 100% | 17% | 14.1 |
+| Bufori | 6 | 1986 to today | 0% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Bugatti | 12 | 1930 to today | 0% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Buick | 53 | 1982 to today | 55% | 21% | 0% | 19% | 100% | 100% | 17% | 14.1 |
 | Burton | 1 | 2000 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| BYD | 75 | 2001 to today | 33% | 17% | 0% | 3% | 0% | 0% | 7% | 1.6 |
+| BYD | 75 | 2001 to today | 33% | 41% | 0% | 3% | 0% | 0% | 7% | 1.6 |
 | Cadillac | 39 | 1992 to today | 87% | 39% | 0% | 46% | 100% | 100% | 35% | 9.9 |
-| Callaway | 1 | 1998 to 2001 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Callaway | 1 | 1998 to 2001 | 0% | 25% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Campagna | 2 | 1994 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Canoo | 1 | 2023 to 2025 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Carice | 1 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Carlsson | 1 | 2010 to 2015 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Carlsson | 1 | 2010 to 2015 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Carver | 3 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Casalini | 5 | 2005 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Caterham | 2 | 1973 to today | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | CBT | 1 | 1988 to 1995 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Champion | 1 | 1950 to 1954 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Changan | 67 | 2003 to today | 22% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Changhe | 7 | 2003 to 2022 | 14% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Champion | 1 | 1950 to 1954 |  | 100% | 0% |  |  |  |  | 0.0 |
+| Changan | 67 | 2003 to today | 22% | 13% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Changhe | 7 | 2003 to 2022 | 14% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Chatenet | 7 | 1996 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Checker | 3 | 1959 to 1982 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Chery | 65 | 1999 to today | 37% | 6% | 0% | 0% | 0% | 0% | 3% | 0.1 |
-| Chevrolet | 322 | 1930 to today | 54% | 11% | 0% | 38% | 100% | 100% | 20% | 131.0 |
-| Chrysler | 97 | 1931 to today | 69% | 7% | 0% | 21% | 100% | 100% | 30% | 15.2 |
+| Checker | 3 | 1959 to 1982 | 0% | 42% | 0% |  |  |  |  | 0.0 |
+| Chery | 65 | 1999 to today | 37% | 37% | 0% | 0% | 0% | 0% | 3% | 0.1 |
+| Chevrolet | 322 | 1930 to today | 54% | 19% | 0% | 38% | 100% | 100% | 20% | 131.0 |
+| Chrysler | 97 | 1931 to today | 69% | 19% | 0% | 21% | 100% | 100% | 30% | 15.2 |
 | Chrysler Australia | 21 | 1957 to 1984 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Ciimo | 3 | 2012 to 2024 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Citroën | 103 | 1930 to today | 59% | 37% | 0% | 1% | 100% | 0% | 10% | 30.4 |
+| Citroën | 103 | 1930 to today | 59% | 58% | 0% | 1% | 100% | 0% | 10% | 30.4 |
 | CityEL | 1 | 1987 to 2018 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Cizeta | 1 | 1991 to 2003 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Clenet | 2 | 1975 to 1982 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Cizeta | 1 | 1991 to 2003 | 0% | 100% | 0% |  |  |  |  | 0.0 |
+| Clenet | 2 | 1975 to 1982 | 0% | 100% | 0% |  |  |  |  | 0.0 |
 | CMC | 2 | 2000 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Coda | 1 | 2012 to 2013 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Commuter Vehicles | 1 | 1979 to 1982 | 0% | 0% |  |  |  |  |  | 0.0 |
 | Consulier | 1 | 1988 to 1993 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Cony | 1 | 1961 to 1961 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Cony | 1 | 1961 to 1961 |  | 50% | 0% |  |  |  |  | 0.0 |
 | Corbin | 1 | 1999 to 2003 | 0% | 0% |  |  |  |  |  | 0.0 |
-| Covini | 1 | 2004 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Cowin | 2 | 2014 to 2022 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Covini | 1 | 2004 to 2016 | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Cowin | 2 | 2014 to 2022 | 0% | 62% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Cupra | 7 | 2018 to today | 100% | 86% | 0% | 71% | 100% | 100% | 43% | 3.1 |
 | Czinger | 1 | 2021 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Dacia | 26 | 1968 to today | 52% | 56% | 4% | 50% | 100% | 0% | 0% | 7.9 |
+| Dacia | 26 | 1968 to today | 52% | 73% | 4% | 50% | 100% | 0% | 0% | 7.9 |
 | Dacon | 1 | 1983 to 1994 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Dadi | 2 | 2005 to 2012 | 100% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Daewoo | 25 | 1972 to 2021 | 67% | 43% | 0% | 0% | 0% | 0% | 0% | 0.2 |
-| DAF | 7 | 1959 to 1976 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Daihatsu | 104 | 1957 to today | 1% | 12% | 0% | 5% | 0% | 0% | 4% | 1.8 |
-| Dallara | 1 | 2017 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Daewoo | 25 | 1972 to 2021 | 67% | 54% | 0% | 0% | 0% | 0% | 0% | 0.2 |
+| DAF | 7 | 1959 to 1976 |  | 89% | 0% |  |  |  |  | 0.0 |
+| Daihatsu | 104 | 1957 to today | 1% | 35% | 0% | 5% | 0% | 0% | 4% | 1.8 |
+| Daimler | 24 | 1932 to 2009 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Dallara | 1 | 2017 to today | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Dangel | 7 | 2012 to 2024 | 0% | 29% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Datsun | 49 | 1932 to 2022 | 0% | 0% | 0% | 0% | 100% | 100% | 0% | 0.0 |
+| Datsun | 49 | 1932 to 2022 | 0% | 21% | 0% | 0% | 100% | 100% | 0% | 0.0 |
 | Dayun | 2 | 2021 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | De La Chapelle | 1 | 1985 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| De Tomaso | 7 | 1964 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Dearcc | 1 | 2017 to 2018 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Deepal | 6 | 2022 to today | 33% | 33% | 0% | 17% | 0% | 0% | 0% | 0.0 |
+| De Tomaso | 7 | 1964 to today | 0% | 82% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Dearcc | 1 | 2017 to 2018 | 0% | 75% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Deepal | 6 | 2022 to today | 33% | 54% | 0% | 17% | 0% | 0% | 0% | 0.0 |
 | DeLorean | 1 | 1981 to 1983 | 0% | 100% | 0% |  |  |  |  | 0.0 |
-| Denza | 14 | 2014 to today | 21% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| DeSoto | 10 | 1934 to 1963 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Denza | 14 | 2014 to today | 21% | 18% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| DeSoto | 10 | 1934 to 1963 |  | 15% | 0% |  |  |  |  | 0.0 |
 | Devaux | 1 | 2006 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Devrim | 1 | 1961 to 1961 |  | 0% | 0% |  |  |  |  | 0.0 |
 | DFSK | 9 | 2005 to today | 22% | 11% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| DKW | 11 | 1939 to 1968 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Dodge | 145 | 1937 to today | 72% | 4% | 0% | 31% | 100% | 100% | 28% | 36.4 |
-| Dongfeng | 49 | 2001 to today | 10% | 2% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Donkervoort | 9 | 1978 to today | 0% | 22% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| DKW | 11 | 1939 to 1968 |  | 48% | 0% |  |  |  |  | 0.0 |
+| Dodge | 145 | 1937 to today | 72% | 14% | 0% | 31% | 100% | 100% | 28% | 36.4 |
+| Dongfeng | 48 | 2001 to today | 10% | 6% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Donkervoort | 9 | 1978 to today | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Dorcen | 3 | 2018 to 2021 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| DR | 17 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| DR | 17 | 2007 to today | 0% | 41% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Drako | 1 | 2019 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | DS | 12 | 2009 to today | 75% | 73% | 0% | 0% | 100% | 0% | 0% | 2.6 |
 | Due | 1 | 2011 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| e.GO | 1 | 2019 to 2024 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Eagle | 9 | 1987 to 1998 | 78% | 0% | 0% | 0% |  | 100% | 0% | 0.0 |
-| Ebro | 4 | 2024 to today | 100% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Edsel | 7 | 1957 to 1960 |  | 0% | 0% |  |  |  |  | 0.0 |
+| e.GO | 1 | 2019 to 2024 | 0% | 100% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Eagle | 9 | 1987 to 1998 | 78% | 28% | 0% | 0% |  | 100% | 0% | 0.0 |
+| Ebro | 4 | 2024 to today | 100% | 94% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Edsel | 7 | 1957 to 1960 |  | 54% | 0% |  |  |  |  | 0.0 |
 | Effa | 1 | 2007 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Efini | 5 | 1991 to 1997 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Elcat | 1 | 1990 to 2002 | 0% | 0% |  |  |  |  |  | 0.0 |
+| Efini | 5 | 1991 to 1997 | 0% | 20% | 0% |  |  |  |  | 0.0 |
+| Elcat | 1 | 1990 to 2002 | 0% | 75% |  |  |  |  |  | 0.0 |
 | Electra Meccanica | 1 | 2018 to 2023 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Elfin | 1 | 2006 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Elfin | 1 | 2006 to today | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Eli | 1 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Enovate | 2 | 2019 to 2024 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Enranger | 2 | 2014 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Enranger | 2 | 2014 to today | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Epicland | 1 | 2026 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Erad | 1 | 1993 to 2005 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Esagono | 1 | 2023 to 2024 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Esemka | 1 | 2019 to 2021 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Estrima | 3 | 2009 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Eunos | 8 | 1988 to 2002 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Everus | 3 | 2011 to 2024 | 33% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| EVO | 11 | 2020 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Eunos | 8 | 1988 to 2002 | 0% | 9% | 0% |  |  |  |  | 0.0 |
+| Everus | 3 | 2011 to 2024 | 33% | 8% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| EVO | 11 | 2020 to today | 0% | 73% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Evum | 1 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Excalibur | 7 | 1965 to 1997 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Exeed | 6 | 2019 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Facel Vega | 7 | 1955 to 1964 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Excalibur | 7 | 1965 to 1997 | 0% | 75% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Exeed | 6 | 2019 to today | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Facel Vega | 7 | 1955 to 1964 |  | 79% | 0% |  |  |  |  | 0.0 |
 | Fang Cheng Bao | 6 | 2023 to today | 50% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Faraday Future | 1 | 2023 to 2026 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Faraday Future | 1 | 2023 to 2026 | 0% | 75% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Farizon | 3 | 2022 to today | 67% | 33% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Farus | 3 | 1978 to 1991 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| FAW | 35 | 1999 to today | 20% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Ferrari | 52 | 1948 to today | 72% | 52% | 0% | 0% | 0% | 0% | 0% | 0.3 |
-| Fiat | 117 | 1932 to today | 57% | 30% | 0% | 19% | 100% | 100% | 5% | 24.7 |
+| FAW | 35 | 1999 to today | 20% | 9% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Ferrari | 52 | 1948 to today | 72% | 74% | 0% | 0% | 0% | 0% | 0% | 0.3 |
+| Fiat | 117 | 1932 to today | 57% | 51% | 0% | 19% | 100% | 100% | 5% | 24.7 |
 | Fiberfab | 1 | 1966 to 1978 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Fisker | 2 | 2011 to 2024 | 0% | 100% | 0% | 50% | 0% | 0% | 25% | 0.0 |
 | FNM | 2 | 1960 to 1974 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Foday | 2 | 2002 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Force | 3 | 1987 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Ford | 415 | 1932 to today | 72% | 12% | 0% | 60% | 100% | 100% | 32% | 222.9 |
-| Foton | 14 | 2003 to today | 29% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Force | 3 | 1987 to today | 0% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Ford | 415 | 1932 to today | 72% | 20% | 0% | 60% | 100% | 100% | 32% | 222.9 |
+| Foton | 14 | 2003 to today | 29% | 23% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Foxtron | 1 | 2025 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| FPV | 4 | 2003 to 2014 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| FPV | 4 | 2003 to 2014 | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Framo | 1 | 1951 to 1954 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Freelander | 1 | 2026 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Freight Rover | 2 | 1982 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
@@ -469,365 +474,373 @@ Share of generations with data; empty where the question does not apply.
 | Frisian Motors | 4 | 2011 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Frontenac | 1 | 1960 to 1960 |  | 0% | 0% |  |  |  |  | 0.0 |
 | FSM | 1 | 1973 to 2000 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| FSO | 4 | 1951 to 2008 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| FSO | 4 | 1951 to 2008 | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Fuldamobil | 1 | 1951 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Fuso | 5 | 1960 to today | 25% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| GAC | 47 | 2010 to today | 28% | 0% | 0% | 3% | 0% | 0% | 0% | 0.0 |
+| GAC | 47 | 2010 to today | 28% | 2% | 0% | 3% | 0% | 0% | 0% | 0.0 |
 | Garia | 1 | 2015 to 2018 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| GAZ | 13 | 1932 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Geely | 60 | 1998 to today | 35% | 8% | 0% | 0% | 0% | 0% | 2% | 0.1 |
+| GAZ | 13 | 1932 to today | 0% | 54% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Geely | 60 | 1998 to today | 35% | 30% | 0% | 0% | 0% | 0% | 2% | 0.1 |
 | GEM | 1 | 1998 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Genesis | 9 | 2016 to today | 89% | 42% | 0% | 54% | 100% | 100% | 44% | 1.1 |
+| Genesis | 9 | 2016 to today | 89% | 42% | 0% | 54% | 0% | 100% | 44% | 1.1 |
 | Geo | 7 | 1989 to 1997 | 29% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Ginetta | 8 | 1959 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Ginetta | 8 | 1959 to today | 0% | 19% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Giocattolo | 1 | 1986 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Glas | 6 | 1955 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Glas | 6 | 1955 to 1969 |  | 58% | 0% |  |  |  |  | 0.0 |
 | Glickenhaus | 2 | 2014 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | GLM | 1 | 2014 to 2021 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| GMC | 39 | 1971 to today | 74% | 3% | 0% | 61% | 100% | 100% | 27% | 30.8 |
-| Goggomobil | 2 | 1955 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Goliath | 5 | 1949 to 1961 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Gonow | 5 | 2010 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| GMC | 39 | 1971 to today | 74% | 6% | 0% | 61% | 100% | 100% | 27% | 30.8 |
+| Goggomobil | 2 | 1955 to 1969 |  | 38% | 0% |  |  |  |  | 0.0 |
+| Goliath | 5 | 1949 to 1961 |  | 20% | 0% |  |  |  |  | 0.0 |
+| Gonow | 5 | 2010 to 2016 | 0% | 35% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Goupil | 5 | 2007 to today | 0% | 40% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Great Wall | 67 | 1996 to today | 36% | 0% | 0% | 4% | 0% | 0% | 4% | 0.0 |
+| Great Wall | 67 | 1996 to today | 36% | 10% | 0% | 4% | 0% | 0% | 4% | 0.0 |
 | Grecav | 3 | 2002 to 2015 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | GSM | 2 | 1958 to 1966 |  | 0% | 0% |  |  |  |  | 0.0 |
 | GTA Spano | 1 | 2012 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Gumpert | 1 | 2005 to 2012 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Gumpert | 1 | 2005 to 2012 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Gurgel | 6 | 1974 to 1995 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Gutbrod | 1 | 1950 to 1954 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Gutbrod | 1 | 1950 to 1954 |  | 50% | 0% |  |  |  |  | 0.0 |
 | Hafei | 7 | 1997 to 2018 | 29% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Haima | 14 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Haima | 14 | 2007 to today | 0% | 41% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Hanomag | 1 | 1967 to 1974 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Hanteng | 4 | 2016 to 2021 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Hawtai | 4 | 2009 to 2023 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Heinkel | 1 | 1956 to 1958 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Hanteng | 4 | 2016 to 2021 | 0% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Hawtai | 4 | 2009 to 2023 | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Heinkel | 1 | 1956 to 1958 |  | 100% | 0% |  |  |  |  | 0.0 |
 | Hengchi | 1 | 2022 to 2023 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Hennessey | 2 | 2010 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Higer | 4 | 2004 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Hillman | 11 | 1931 to 1977 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Hennessey | 2 | 2010 to today | 0% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Higer | 4 | 2004 to today | 0% | 19% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Hillman | 11 | 1931 to 1977 |  | 34% | 0% |  |  |  |  | 0.0 |
 | Hindustan | 8 | 1954 to 2014 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Hino | 4 | 1961 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
 | HiPhi | 1 | 2020 to 2024 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Hispano Suiza | 2 | 1931 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Hofstetter | 1 | 1986 to 1993 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Holden | 125 | 1948 to 2021 | 47% | 1% | 0% | 21% | 100% | 100% | 5% | 0.0 |
+| Hispano Suiza | 2 | 1931 to today | 0% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Hofstetter | 1 | 1986 to 1993 | 0% | 50% | 0% |  |  |  |  | 0.0 |
+| Holden | 125 | 1948 to 2021 | 47% | 5% | 0% | 21% | 100% | 100% | 5% | 0.0 |
 | Hommell | 2 | 1994 to 2003 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Honda | 227 | 1963 to today | 45% | 18% | 0% | 38% | 100% | 100% | 17% | 114.9 |
-| Hongqi | 32 | 1958 to today | 3% | 5% | 0% | 0% | 0% | 0% | 7% | 0.0 |
-| Hotchkiss | 4 | 1948 to 1966 |  | 0% | 0% |  |  |  |  | 0.0 |
-| HSV | 27 | 1988 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Honda | 227 | 1963 to today | 45% | 30% | 0% | 38% | 100% | 100% | 17% | 114.9 |
+| Hongqi | 32 | 1958 to today | 3% | 30% | 0% | 0% | 0% | 0% | 7% | 0.0 |
+| Hotchkiss | 4 | 1948 to 1966 |  | 44% | 0% |  |  |  |  | 0.0 |
+| HSV | 27 | 1988 to 2020 | 0% | 7% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Huajing | 1 | 2026 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Huali | 1 | 2003 to 2013 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Huanghai | 11 | 2004 to today | 9% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Hudson | 6 | 1941 to 1957 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Hudson | 6 | 1941 to 1957 |  | 12% | 0% |  |  |  |  | 0.0 |
 | Humber | 10 | 1930 to 1976 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Hummer | 3 | 1992 to 2010 | 67% | 75% | 0% | 0% | 100% | 100% | 33% | 0.4 |
 | Hurtan | 2 | 1997 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Hyundai | 124 | 1975 to today | 74% | 35% | 0% | 56% | 100% | 100% | 27% | 77.4 |
-| ICH-X | 2 | 2023 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Hyundai | 124 | 1975 to today | 74% | 49% | 0% | 56% | 0% | 100% | 27% | 77.4 |
+| ICH-X | 2 | 2023 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | IES | 1 | 1983 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| IFA | 3 | 1949 to 1959 |  | 0% | 0% |  |  |  |  | 0.0 |
+| IFA | 3 | 1949 to 1959 |  | 58% | 0% |  |  |  |  | 0.0 |
 | IKA | 3 | 1957 to 1981 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| IM | 6 | 2022 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| IM | 6 | 2022 to today | 0% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Imperial | 7 | 1955 to 1983 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | IMV | 4 | 1969 to 1992 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | INEOS | 2 | 2022 to today | 100% | 50% | 0% | 0% | 0% | 0% | 50% | 0.1 |
-| Infiniti | 31 | 1990 to today | 77% | 25% | 0% | 42% | 100% | 100% | 34% | 9.0 |
-| Innocenti | 3 | 1960 to 1993 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Infiniti | 31 | 1990 to today | 77% | 28% | 0% | 42% | 100% | 100% | 34% | 9.0 |
+| Innocenti | 3 | 1960 to 1993 | 0% | 8% | 0% |  |  |  |  | 0.0 |
 | Inokom | 7 | 1998 to 2018 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Intermeccanica | 2 | 1968 to 1975 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Intermeccanica | 2 | 1968 to 1975 |  | 100% | 0% |  |  |  |  | 0.0 |
 | Iran Khodro | 8 | 1967 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Isdera | 2 | 1983 to 2001 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Iso | 5 | 1953 to 1974 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Isuzu | 50 | 1953 to today | 36% | 7% | 0% | 0% | 0% | 100% | 8% | 1.3 |
-| Italdesign | 2 | 1988 to 2019 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Iveco | 10 | 1978 to today | 80% | 30% | 0% | 0% | 0% | 0% | 0% | 1.7 |
-| Izh | 6 | 1967 to 2012 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| JAC | 38 | 2002 to today | 47% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Isdera | 2 | 1983 to 2001 | 0% | 50% | 0% |  |  |  |  | 0.0 |
+| Iso | 5 | 1953 to 1974 |  | 80% | 0% |  |  |  |  | 0.0 |
+| Isuzu | 50 | 1953 to today | 36% | 20% | 0% | 0% | 0% | 100% | 8% | 1.3 |
+| Italdesign | 2 | 1988 to 2019 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Iveco | 10 | 1978 to today | 80% | 40% | 0% | 0% | 0% | 0% | 0% | 1.7 |
+| Izh | 6 | 1967 to 2012 | 0% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| JAC | 38 | 2002 to today | 47% | 15% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Jaecoo | 3 | 2023 to today | 100% | 100% | 0% | 0% | 0% | 0% | 50% | 0.5 |
-| Jaguar | 17 | 1975 to 2025 | 100% | 88% | 0% | 45% | 100% | 100% | 0% | 6.0 |
+| Jaguar | 38 | 1936 to 2025 | 95% | 39% | 0% | 45% | 100% | 100% | 0% | 6.0 |
 | JDM | 6 | 2000 to 2022 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Jeep | 42 | 1955 to today | 76% | 34% | 0% | 75% | 100% | 100% | 34% | 41.3 |
-| Jetour | 13 | 2018 to today | 31% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Jetta | 6 | 2019 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Ji Yue | 2 | 2023 to 2024 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Jeep | 42 | 1955 to today | 76% | 36% | 0% | 75% | 100% | 100% | 34% | 41.3 |
+| Jensen | 8 | 1950 to 2002 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Jetour | 13 | 2018 to today | 31% | 8% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Jetta | 6 | 2019 to today | 0% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Ji Yue | 2 | 2023 to 2024 | 0% | 100% |  | 0% | 0% | 0% | 0% | 0.0 |
 | JMC | 10 | 1993 to today | 10% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | JMEV | 3 | 2019 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Joylong | 2 | 2009 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | JPX | 1 | 1994 to 2001 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Kaipan | 2 | 1997 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Kaiser | 6 | 1946 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Kaiyi | 4 | 2020 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Kaipan | 2 | 1997 to today | 0% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Kaiser | 6 | 1946 to 1969 |  | 25% | 0% |  |  |  |  | 0.0 |
+| Kaiyi | 4 | 2020 to today | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Kama | 1 | 2019 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Kandi | 4 | 2015 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Karma | 3 | 2016 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Karsan | 3 | 2010 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Karsan | 3 | 2010 to today | 0% | 17% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Kawei | 1 | 2014 to 2017 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Kewet | 1 | 1991 to 1998 | 0% | 0% |  |  |  |  |  | 0.0 |
+| Kewet | 1 | 1991 to 1998 | 0% | 25% |  |  |  |  |  | 0.0 |
 | Keyton | 2 | 2014 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Kia | 94 | 1980 to today | 86% | 46% | 0% | 62% | 100% | 100% | 32% | 79.9 |
+| Kia | 94 | 1980 to today | 86% | 59% | 0% | 62% | 0% | 100% | 32% | 79.9 |
 | King Long | 2 | 2014 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Kleinschnittger | 1 | 1950 to 1957 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Koenigsegg | 9 | 2002 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| KTM | 1 | 2008 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Kleinschnittger | 1 | 1950 to 1957 |  | 75% | 0% |  |  |  |  | 0.0 |
+| Koenigsegg | 9 | 2002 to today | 0% | 58% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| KTM | 1 | 2008 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Kyburz | 1 | 2018 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | L'Automobile | 1 | 1978 to 1983 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Lada | 25 | 1970 to today | 52% | 27% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Lada | 25 | 1970 to today | 52% | 46% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Laforza | 1 | 1989 to 2003 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Lamborghini | 25 | 1964 to today | 18% | 35% | 0% | 0% | 0% | 0% | 0% | 0.1 |
-| Lancia | 42 | 1931 to today | 74% | 33% | 0% | 0% | 100% | 100% | 0% | 0.3 |
-| Land Rover | 21 | 1970 to today | 100% | 70% | 0% | 70% | 100% | 100% | 0% | 18.2 |
-| Landwind | 9 | 2001 to today | 11% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Lamborghini | 25 | 1964 to today | 18% | 90% | 0% | 0% | 0% | 0% | 0% | 0.1 |
+| Lancia | 42 | 1931 to today | 74% | 54% | 0% | 0% | 100% | 100% | 0% | 0.3 |
+| Land Rover | 24 | 1948 to today | 95% | 61% | 0% | 70% | 100% | 100% | 0% | 18.2 |
+| Landwind | 9 | 2001 to today | 11% | 53% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | LDV | 3 | 1984 to 2009 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Leapmotor | 13 | 2019 to today | 46% | 38% | 0% | 0% | 0% | 0% | 15% | 0.3 |
-| Leopaard | 6 | 2007 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Leopaard | 6 | 2007 to 2020 | 0% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Lepas | 1 | 2026 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Letin | 1 | 2020 to 2023 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| LEVC | 2 | 2020 to today | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Lexus | 48 | 1989 to today | 83% | 51% | 0% | 63% | 100% | 100% | 38% | 21.9 |
+| LEVC | 2 | 2020 to today | 0% | 88% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Lexus | 48 | 1989 to today | 83% | 53% | 0% | 63% | 100% | 100% | 38% | 21.9 |
 | Leyland Australia | 1 | 1973 to 1976 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Li Auto | 12 | 2019 to today | 67% | 25% | 0% | 0% | 0% | 0% | 21% | 0.0 |
-| Lifan | 15 | 2006 to 2022 | 33% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Lifan | 15 | 2006 to 2022 | 33% | 62% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Lightyear | 1 | 2022 to 2023 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Ligier | 21 | 1971 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Lincoln | 54 | 1931 to today | 88% | 6% | 0% | 56% | 100% | 100% | 30% | 5.1 |
+| Ligier | 21 | 1971 to today | 0% | 7% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Lincoln | 54 | 1931 to today | 88% | 24% | 0% | 56% | 100% | 100% | 30% | 5.1 |
 | Lingxi | 1 | 2024 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Livan | 1 | 2023 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Lloyd | 6 | 1950 to 1963 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Lobini | 1 | 2005 to 2013 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Lloyd | 6 | 1950 to 1963 |  | 17% | 0% |  |  |  |  | 0.0 |
+| Lobini | 1 | 2005 to 2013 | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Local Motors | 1 | 2010 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Lordstown | 1 | 2022 to 2023 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Lotus | 29 | 1952 to today | 67% | 34% | 0% | 0% | 0% | 0% | 0% | 0.2 |
-| LuAZ | 2 | 1966 to 2002 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Lotus | 29 | 1952 to today | 67% | 64% | 0% | 0% | 0% | 0% | 0% | 0.2 |
+| LuAZ | 2 | 1966 to 2002 | 0% | 100% | 0% |  |  |  |  | 0.0 |
 | Lublin | 1 | 1993 to 2007 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Lucid | 2 | 2021 to today | 100% | 100% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Luxeed | 4 | 2023 to today | 25% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Luxgen | 8 | 2009 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Lynk & Co | 12 | 2017 to today | 33% | 38% | 0% | 0% | 0% | 0% | 17% | 1.7 |
+| Luxeed | 4 | 2023 to today | 25% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Luxgen | 8 | 2009 to today | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Lynk & Co | 12 | 2017 to today | 33% | 52% | 0% | 0% | 0% | 0% | 17% | 1.7 |
 | M-Hero | 3 | 2023 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Maextro | 2 | 2025 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Mahindra | 37 | 1949 to today | 19% | 3% | 0% | 0% | 0% | 0% | 9% | 0.0 |
+| Mahindra | 37 | 1949 to today | 19% | 14% | 0% | 0% | 0% | 0% | 9% | 0.0 |
 | Maico | 1 | 1955 to 1958 |  | 0% | 0% |  |  |  |  | 0.0 |
 | MAN | 1 | 2017 to today | 100% | 100% | 0% | 0% | 0% | 0% | 0% | 0.7 |
-| Marcos | 10 | 1964 to 2007 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Maserati | 31 | 1947 to today | 70% | 41% | 0% | 7% | 0% | 100% | 0% | 0.5 |
-| Mastretta | 1 | 2011 to 2014 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Matra | 5 | 1962 to 1984 | 0% | 15% | 0% |  |  |  |  | 0.0 |
-| Maxus | 22 | 2011 to today | 73% | 18% | 0% | 0% | 0% | 0% | 14% | 0.4 |
-| Maybach | 8 | 1930 to 2012 | 100% | 0% | 0% | 0% | 100% | 100% | 0% | 0.0 |
-| Mazda | 174 | 1959 to today | 55% | 19% | 0% | 34% | 100% | 100% | 20% | 32.9 |
-| McLaren | 13 | 1992 to today | 62% | 52% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Marcos | 10 | 1964 to 2007 | 0% | 2% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Maserati | 31 | 1947 to today | 70% | 96% | 0% | 7% | 0% | 100% | 0% | 0.5 |
+| Mastretta | 1 | 2011 to 2014 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Matra | 5 | 1962 to 1984 | 0% | 50% | 0% |  |  |  |  | 0.0 |
+| Maxus | 22 | 2011 to today | 73% | 36% | 0% | 0% | 0% | 0% | 14% | 0.4 |
+| Maybach | 8 | 1930 to 2012 | 100% | 12% | 0% | 0% | 0% | 100% | 0% | 0.0 |
+| Mazda | 174 | 1959 to today | 55% | 26% | 0% | 34% | 100% | 100% | 20% | 32.9 |
+| McLaren | 13 | 1992 to today | 62% | 69% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Mega | 9 | 1992 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Mekong | 1 | 1992 to 1997 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Melex | 2 | 2016 to today | 0% | 50% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Melkus | 2 | 1969 to 2012 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Mercedes-Benz | 159 | 1930 to today | 76% | 44% | 4% | 50% | 100% | 100% | 38% | 69.4 |
-| Mercury | 82 | 1939 to 2011 | 70% | 1% | 0% | 0% | 100% | 100% | 24% | 2.5 |
+| Melkus | 2 | 1969 to 2012 | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Mercedes-Benz | 159 | 1930 to today | 76% | 57% | 4% | 50% | 0% | 100% | 38% | 69.4 |
+| Mercury | 82 | 1939 to 2011 | 70% | 7% | 0% | 0% | 100% | 100% | 24% | 2.5 |
 | Merkur | 2 | 1984 to 1989 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Messerschmitt | 3 | 1953 to 1964 |  | 0% | 0% |  |  |  |  | 0.0 |
-| MG | 89 | 1930 to today | 45% | 19% | 0% | 26% | 100% | 0% | 1% | 6.0 |
+| MG | 89 | 1930 to today | 45% | 27% | 0% | 26% | 100% | 0% | 1% | 6.0 |
 | Mia | 1 | 2011 to 2013 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Micro | 1 | 2003 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Microcar | 11 | 1994 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Microlino | 2 | 2023 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Mikrus | 1 | 1957 to 1960 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Mikrus | 1 | 1957 to 1960 |  | 100% | 0% |  |  |  |  | 0.0 |
 | Miles Electric | 1 | 2005 to 2013 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Minauto | 1 | 2013 to 2018 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Mini | 12 | 1959 to today | 92% | 46% | 0% | 82% | 100% | 91% | 50% | 20.3 |
-| Mitsubishi | 169 | 1953 to today | 39% | 16% | 0% | 19% | 100% | 100% | 10% | 16.8 |
-| Mitsuoka | 11 | 1993 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Mitsubishi | 169 | 1953 to today | 39% | 29% | 0% | 19% | 100% | 100% | 10% | 16.8 |
+| Mitsuoka | 11 | 1993 to today | 0% | 5% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Miura | 10 | 1977 to 1992 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Mobius | 2 | 2014 to 2024 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Moke | 1 | 2013 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Monteverdi | 7 | 1967 to 1983 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Monteverdi | 7 | 1967 to 1983 | 0% | 75% | 0% |  |  |  |  | 0.0 |
 | Moretti | 2 | 1961 to 1971 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Morgan | 22 | 1936 to today | 0% | 14% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Moskvich | 14 | 1946 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Mosler | 2 | 1993 to 2011 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Morgan | 22 | 1936 to today | 0% | 27% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Morris | 23 | 1930 to 1984 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Moskvich | 14 | 1946 to today | 0% | 14% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Mosler | 2 | 1993 to 2011 | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | MP Lafer | 1 | 1974 to 1990 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Myers | 1 | 2005 to 2012 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Namco | 1 | 1974 to 1983 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Nash | 6 | 1932 to 1961 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Nash | 6 | 1932 to 1961 |  | 17% | 0% |  |  |  |  | 0.0 |
 | Nasr | 1 | 1991 to 2009 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Naza | 8 | 2003 to 2013 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Neckar | 4 | 1953 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Neta | 6 | 2018 to 2026 | 33% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| NIO | 15 | 2016 to today | 7% | 33% |  | 0% | 0% | 0% | 20% | 0.0 |
-| Nissan | 361 | 1951 to today | 41% | 11% | 0% | 35% | 100% | 100% | 17% | 116.7 |
+| Neta | 6 | 2018 to 2026 | 33% | 17% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| NIO | 15 | 2016 to today | 7% | 45% |  | 0% | 0% | 0% | 20% | 0.0 |
+| Nissan | 360 | 1951 to today | 41% | 18% | 0% | 34% | 100% | 100% | 18% | 116.7 |
 | Niutron | 1 | 2022 to 2022 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Noble | 6 | 1999 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| NSU | 7 | 1958 to 1977 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Noble | 6 | 1999 to today | 0% | 42% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| NSU | 7 | 1958 to 1977 |  | 57% | 0% |  |  |  |  | 0.0 |
 | Nysa | 1 | 1959 to 1994 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Oldsmobile | 69 | 1930 to 2004 | 48% | 5% | 0% | 0% |  | 100% | 18% | 0.4 |
+| Oldsmobile | 69 | 1930 to 2004 | 48% | 11% | 0% | 0% |  | 100% | 18% | 0.4 |
 | Oltcit | 1 | 1982 to 1996 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Omoda | 4 | 2022 to today | 75% | 50% | 0% | 0% | 0% | 0% | 12% | 0.4 |
-| Onvo | 2 | 2024 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Opel | 120 | 1931 to today | 84% | 44% | 3% | 3% | 100% | 0% | 33% | 70.3 |
-| ORA | 8 | 2018 to today | 25% | 9% | 0% | 0% | 0% | 0% | 12% | 0.0 |
+| Omoda | 4 | 2022 to today | 75% | 69% | 0% | 0% | 0% | 0% | 12% | 0.4 |
+| Onvo | 2 | 2024 to today | 0% | 50% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Opel | 120 | 1931 to today | 84% | 59% | 3% | 5% | 100% | 0% | 33% | 70.3 |
+| ORA | 8 | 2018 to today | 25% | 28% | 0% | 0% | 0% | 0% | 12% | 0.0 |
 | OSCA | 1 | 1960 to 1963 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Otosan | 1 | 1971 to 1991 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Oullim | 1 | 2008 to 2017 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Packard | 11 | 1933 to 1958 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Pagani | 3 | 1999 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Panhard | 6 | 1945 to 1967 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Oullim | 1 | 2008 to 2017 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Packard | 11 | 1933 to 1958 |  | 27% | 0% |  |  |  |  | 0.0 |
+| Pagani | 3 | 1999 to today | 0% | 67% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Panhard | 6 | 1945 to 1967 |  | 75% | 0% |  |  |  |  | 0.0 |
 | Panoz | 4 | 1992 to 2015 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Panther | 6 | 1972 to 1990 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Panther | 6 | 1972 to 1990 | 0% | 79% | 0% |  |  |  |  | 0.0 |
 | Passport | 1 | 1988 to 1991 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Paxster | 1 | 2020 to 2025 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Pegaso | 1 | 1951 to 1958 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Perodua | 19 | 1994 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Peugeot | 107 | 1930 to today | 59% | 36% | 0% | 30% | 100% | 0% | 14% | 52.3 |
-| PGO | 4 | 1998 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Piaggio | 9 | 1965 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Pegaso | 1 | 1951 to 1958 |  | 75% | 0% |  |  |  |  | 0.0 |
+| Perodua | 19 | 1994 to today | 0% | 34% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Peugeot | 107 | 1930 to today | 59% | 50% | 0% | 30% | 100% | 0% | 14% | 52.3 |
+| PGO | 4 | 1998 to today | 0% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Piaggio | 9 | 1965 to today | 0% | 11% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Pilgrim | 4 | 1985 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Pininfarina | 3 | 1981 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Pininfarina | 3 | 1981 to today | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Pinzgauer | 1 | 1971 to 1985 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Plymouth | 70 | 1933 to 2002 | 62% | 6% | 0% | 0% |  | 100% | 50% | 0.1 |
-| Polaris | 1 | 2014 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Polarsun | 1 | 2005 to 2009 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Plymouth | 70 | 1933 to 2002 | 62% | 15% | 0% | 0% |  | 100% | 50% | 0.1 |
+| Polaris | 1 | 2014 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Polarsun | 1 | 2005 to 2009 | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Polestar | 5 | 2019 to today | 100% | 100% | 0% | 40% | 100% | 100% | 0% | 1.4 |
 | Polonez | 1 | 1991 to 2002 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Polski Fiat | 2 | 1967 to 2000 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Pontiac | 96 | 1933 to 2010 | 53% | 7% | 0% | 0% | 100% | 100% | 27% | 3.6 |
-| Porsche | 42 | 1948 to today | 97% | 61% | 0% | 74% | 100% | 100% | 35% | 6.5 |
+| Polski Fiat | 2 | 1967 to 2000 | 0% | 62% | 0% |  |  |  |  | 0.0 |
+| Pontiac | 96 | 1933 to 2010 | 53% | 12% | 0% | 0% | 100% | 100% | 27% | 3.6 |
+| Porsche | 42 | 1948 to today | 97% | 67% | 0% | 74% | 100% | 100% | 35% | 6.5 |
 | Portaro | 1 | 1975 to 1995 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Praga | 2 | 2012 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Prince | 6 | 1952 to 1968 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Praga | 2 | 2012 to today | 0% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Prince | 6 | 1952 to 1968 |  | 8% | 0% |  |  |  |  | 0.0 |
 | Protea | 1 | 1957 to 1958 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Proton | 31 | 1985 to today | 13% | 10% | 0% | 0% | 0% | 0% | 8% | 0.0 |
-| Puma | 3 | 1967 to 1987 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Purvis | 1 | 1974 to 1991 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Proton | 31 | 1985 to today | 13% | 51% | 0% | 0% | 0% | 0% | 8% | 0.0 |
+| Puma | 3 | 1967 to 1987 | 0% | 25% | 0% |  |  |  |  | 0.0 |
+| Purvis | 1 | 1974 to 1991 | 0% | 75% | 0% |  |  |  |  | 0.0 |
 | Qiantu | 1 | 2018 to 2020 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Qingling | 1 | 2017 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Qoros | 3 | 2013 to 2022 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Qvale | 1 | 1999 to 2002 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Qingling | 1 | 2017 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Qoros | 3 | 2013 to 2022 | 0% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Qvale | 1 | 1999 to 2002 | 0% | 100% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Radar | 1 | 2022 to today | 100% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Ram | 16 | 2009 to today | 69% | 12% | 0% | 31% | 100% | 100% | 16% | 19.9 |
+| Ram | 17 | 2009 to today | 65% | 12% | 0% | 29% | 100% | 100% | 15% | 19.9 |
 | Rambler | 5 | 1956 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Rastrojero | 2 | 1952 to 1979 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Ravon | 3 | 2016 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Ravon | 3 | 2016 to 2020 | 0% | 67% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Rayton Fissore | 1 | 1985 to 1998 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Renault | 103 | 1961 to today | 64% | 54% | 2% | 32% | 100% | 0% | 2% | 49.3 |
-| Renault Samsung | 13 | 1998 to today | 23% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Reliant | 13 | 1952 to 2002 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Renault | 103 | 1961 to today | 64% | 65% | 2% | 32% | 100% | 0% | 2% | 49.3 |
+| Renault Samsung | 13 | 1998 to today | 23% | 8% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Reva | 1 | 2001 to 2012 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Rimac | 2 | 2013 to 2026 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Riley | 9 | 1930 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Rimac | 2 | 2013 to 2026 | 0% | 100% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Rising | 2 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Rivian | 5 | 2021 to today | 60% | 15% |  | 0% | 0% | 0% | 0% | 0.2 |
 | Roding | 1 | 2012 to 2013 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Roewe | 23 | 2006 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Rolls-Royce | 26 | 1930 to today | 86% | 29% | 0% | 0% | 100% | 80% | 0% | 0.1 |
+| Roewe | 23 | 2006 to today | 0% | 43% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Rolls-Royce | 26 | 1930 to today | 86% | 68% | 0% | 0% | 100% | 80% | 0% | 0.1 |
 | Rossion | 1 | 2008 to 2018 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Rover | 24 | 1930 to 2005 | 62% | 29% | 0% | 0% |  | 0% | 0% | 0.2 |
+| Rover | 24 | 1930 to 2005 | 62% | 54% | 0% | 0% |  | 0% | 0% | 0.2 |
 | Rox | 1 | 2023 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Ruf | 17 | 1978 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Ruf | 17 | 1978 to today | 0% | 13% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Ruichi | 1 | 2024 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Ruixiang | 1 | 2023 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Saab | 17 | 1949 to 2014 | 92% | 43% | 0% | 0% | 0% | 100% | 0% | 1.8 |
-| Sabra | 1 | 1961 to 1968 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Saipa | 7 | 1993 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Saleen | 3 | 1996 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Saab | 17 | 1949 to 2014 | 92% | 66% | 0% | 0% | 0% | 100% | 0% | 1.8 |
+| Sabra | 1 | 1961 to 1968 |  | 75% | 0% |  |  |  |  | 0.0 |
+| Saipa | 7 | 1993 to today | 0% | 18% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Saleen | 3 | 1996 to 2010 | 0% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Santa Matilde | 2 | 1978 to 1995 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Santana | 4 | 1958 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Santana | 4 | 1958 to today | 0% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Sao Penza | 1 | 1991 to 1993 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Saturn | 10 | 1991 to 2010 | 100% | 32% | 0% | 0% | 100% | 100% | 40% | 2.2 |
+| Saturn | 10 | 1991 to 2010 | 100% | 38% | 0% | 0% | 100% | 100% | 40% | 2.2 |
 | Scion | 10 | 2003 to 2016 | 100% | 30% | 0% | 52% | 100% | 100% | 50% | 3.0 |
-| SEAT | 44 | 1953 to today | 67% | 49% | 2% | 58% | 100% | 100% | 42% | 18.4 |
-| Sebring-Vanguard | 1 | 1974 to 1977 |  | 0% |  |  |  |  |  | 0.0 |
-| Secma | 4 | 1997 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Seres | 2 | 2019 to today | 50% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Shanghai | 1 | 1964 to 1991 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| SEAT | 44 | 1953 to today | 67% | 78% | 2% | 58% | 100% | 100% | 42% | 18.4 |
+| Sebring-Vanguard | 1 | 1974 to 1977 |  | 75% |  |  |  |  |  | 0.0 |
+| Secma | 4 | 1997 to today | 0% | 19% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Seres | 2 | 2019 to today | 50% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Shanghai | 1 | 1964 to 1991 | 0% | 100% | 0% |  |  |  |  | 0.0 |
 | Share NGO | 1 | 2019 to 2022 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Shelby | 3 | 1962 to 2005 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Shineray | 3 | 2021 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Shuanghuan | 4 | 1998 to 2016 | 25% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Shuanghuan | 4 | 1998 to 2016 | 25% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Siam Di Tella | 4 | 1959 to 1966 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Siata | 3 | 1950 to 1970 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Silence | 1 | 2023 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Simca | 12 | 1936 to 1985 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Simca | 12 | 1936 to 1985 | 0% | 62% | 0% |  |  |  |  | 0.0 |
 | Simca do Brasil | 2 | 1958 to 1969 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Singer | 5 | 1956 to 1970 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Singer | 5 | 1956 to 1970 |  | 20% | 0% |  |  |  |  | 0.0 |
 | Sinogold | 1 | 2018 to 2023 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Sinotruk | 3 | 2019 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | SiTech | 1 | 2018 to 2026 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Škoda | 59 | 1931 to today | 62% | 44% | 5% | 17% | 100% | 100% | 45% | 26.8 |
-| Skywell | 2 | 2015 to today | 50% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Smart | 11 | 1998 to today | 82% | 68% | 0% | 27% | 100% | 100% | 27% | 2.1 |
+| Škoda | 59 | 1931 to today | 62% | 62% | 5% | 17% | 100% | 100% | 45% | 26.8 |
+| Skywell | 2 | 2015 to today | 50% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Smart | 11 | 1998 to today | 82% | 68% | 0% | 27% | 0% | 100% | 27% | 2.1 |
 | Solectria | 1 | 1991 to 2004 | 0% | 0% |  |  |  |  |  | 0.0 |
 | Soueast | 6 | 2003 to today | 17% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Sportequipe | 7 | 2023 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Spyker | 1 | 2000 to 2014 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| SsangYong | 22 | 1983 to today | 68% | 41% | 0% | 0% | 0% | 0% | 20% | 0.5 |
-| SSC | 2 | 2004 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Steyr-Puch | 3 | 1957 to 2000 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Sportequipe | 7 | 2023 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Spyker | 1 | 2000 to 2014 | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| SsangYong | 22 | 1983 to today | 68% | 45% | 0% | 0% | 0% | 0% | 20% | 0.5 |
+| SSC | 2 | 2004 to today | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Standard | 9 | 1937 to 1968 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Steyr-Puch | 3 | 1957 to 2000 | 0% | 17% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Stint | 2 | 2020 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | StreetScooter | 2 | 2014 to 2022 | 0% | 50% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Studebaker | 13 | 1946 to 1966 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Stutz | 1 | 1971 to 1987 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Subaru | 97 | 1958 to today | 64% | 26% | 0% | 49% | 100% | 100% | 24% | 20.6 |
-| Sunbeam | 8 | 1948 to 1976 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Studebaker | 13 | 1946 to 1966 |  | 10% | 0% |  |  |  |  | 0.0 |
+| Stutz | 1 | 1971 to 1987 | 0% | 100% | 0% |  |  |  |  | 0.0 |
+| Subaru | 97 | 1958 to today | 64% | 37% | 0% | 49% | 100% | 100% | 24% | 20.6 |
+| Sunbeam | 8 | 1948 to 1976 |  | 12% | 0% |  |  |  |  | 0.0 |
 | Superformance | 1 | 1996 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Sussita | 4 | 1960 to 1975 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Suzuki | 171 | 1955 to today | 34% | 13% | 0% | 8% | 0% | 100% | 8% | 19.5 |
-| SWM | 5 | 2016 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| TAC | 1 | 2009 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Talbot | 10 | 1977 to 1993 | 0% | 22% | 0% |  |  |  |  | 0.0 |
+| Suzuki | 171 | 1955 to today | 36% | 21% | 0% | 8% | 0% | 100% | 8% | 19.5 |
+| SWM | 5 | 2016 to today | 0% | 50% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| TAC | 1 | 2009 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Talbot | 10 | 1977 to 1993 | 0% | 32% | 0% |  |  |  |  | 0.0 |
 | Tarpan | 2 | 1973 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Tata | 29 | 1988 to today | 0% | 14% | 0% | 0% | 0% | 0% | 11% | 0.0 |
-| Tatra | 8 | 1931 to 1999 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
-| Tazzari | 2 | 2010 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Tata | 29 | 1988 to today | 0% | 40% | 0% | 0% | 0% | 0% | 11% | 0.0 |
+| Tatra | 8 | 1931 to 1999 | 0% | 81% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Tazzari | 2 | 2010 to today | 0% | 38% |  | 0% | 0% | 0% | 0% | 0.0 |
 | TD Cars | 1 | 2000 to 2019 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Teilhol | 1 | 1987 to 1990 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Tempo | 2 | 1949 to 1967 |  | 0% | 0% |  |  |  |  | 0.0 |
 | Tesla | 12 | 2008 to today | 100% | 83% |  |  |  |  |  | 17.1 |
 | Thai Rung | 3 | 1997 to 2012 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Think | 2 | 2000 to 2012 | 0% | 25% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Tiger | 3 | 2024 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Tiger | 3 | 2024 to today | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Timor | 1 | 1996 to 2000 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Tofaş | 6 | 1971 to 2010 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Togg | 2 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Tommykaira | 1 | 1996 to 2000 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Toyota | 377 | 1955 to today | 40% | 15% | 1% | 43% | 100% | 100% | 21% | 195.1 |
+| Tommykaira | 1 | 1996 to 2000 | 0% | 75% | 0% |  |  |  |  | 0.0 |
+| Toyota | 377 | 1955 to today | 40% | 25% | 1% | 43% | 100% | 100% | 21% | 195.1 |
 | Trabant | 2 | 1964 to 1991 | 0% | 62% | 0% |  |  |  |  | 0.0 |
 | Tramontana | 1 | 2007 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Trekka | 1 | 1966 to 1972 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Triumph | 27 | 1930 to 1984 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Triumph | 27 | 1930 to 1984 | 0% | 67% | 0% |  |  |  |  | 0.0 |
 | Troller | 4 | 1996 to 2021 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Tucker | 1 | 1947 to 1948 |  | 0% | 0% |  |  |  |  | 0.0 |
-| TVR | 19 | 1958 to 2006 | 33% | 0% | 0% |  |  |  |  | 0.0 |
+| Tucker | 1 | 1947 to 1948 |  | 100% | 0% |  |  |  |  | 0.0 |
+| TVR | 19 | 1958 to 2006 | 33% | 53% | 0% |  |  |  |  | 0.0 |
 | Twike | 1 | 1995 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| UAZ | 9 | 1965 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| UAZ | 9 | 1965 to today | 0% | 17% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | UMM | 3 | 1977 to 2004 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Unilli | 1 | 2002 to 2015 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | VAM | 3 | 1972 to 1983 | 0% | 0% | 0% |  |  |  |  | 0.0 |
+| Vanden Plas | 4 | 1959 to 1982 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Vanderhall | 3 | 2016 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Vauxhall | 35 | 1930 to 2017 | 0% | 0% | 0% | 0% | 100% | 0% | 0% | 0.0 |
-| Vector | 2 | 1989 to 1999 | 0% | 0% | 0% | 0% |  | 0% | 0% | 0.0 |
+| Vauxhall | 35 | 1930 to 2017 | 0% | 11% | 0% | 0% | 100% | 0% | 0% | 0.0 |
+| Vector | 2 | 1989 to 1999 | 0% | 50% | 0% | 0% |  | 0% | 0% | 0.0 |
 | Vemag | 3 | 1958 to 1967 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Vencer | 1 | 2015 to 2015 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Venturi | 4 | 1987 to 2015 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Venucia | 13 | 2012 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Vespa | 1 | 1957 to 1961 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Vencer | 1 | 2015 to 2015 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Venturi | 4 | 1987 to 2015 | 0% | 75% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Venucia | 13 | 2012 to today | 0% | 42% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Vespa | 1 | 1957 to 1961 |  | 100% | 0% |  |  |  |  | 0.0 |
 | VinFast | 13 | 2019 to today | 8% | 23% | 0% | 0% | 0% | 0% | 31% | 0.0 |
-| Volga | 8 | 1956 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Volkswagen | 204 | 1938 to today | 55% | 36% | 9% | 41% | 100% | 100% | 28% | 127.5 |
-| Volvo | 66 | 1930 to today | 90% | 55% | 0% | 44% | 100% | 100% | 14% | 32.5 |
+| Volga | 8 | 1956 to today | 0% | 12% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Volkswagen | 204 | 1938 to today | 55% | 48% | 9% | 41% | 100% | 100% | 28% | 127.5 |
+| Volvo | 66 | 1930 to today | 90% | 72% | 0% | 44% | 100% | 100% | 14% | 32.5 |
 | Voyah | 7 | 2021 to today | 29% | 36% | 0% | 0% | 0% | 0% | 21% | 0.0 |
 | VPG | 1 | 2011 to 2016 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | VUHL | 1 | 2015 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | W Motors | 2 | 2013 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Wallyscar | 4 | 2008 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Wallyscar | 4 | 2008 to today | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Wartburg | 2 | 1966 to 1991 | 0% | 88% | 0% |  |  |  |  | 0.0 |
 | Weltmeister | 5 | 2018 to 2022 | 60% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Westfield | 3 | 1989 to 2026 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Wheego | 2 | 2011 to 2013 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Wiesmann | 5 | 1993 to 2013 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Willys | 10 | 1941 to 1977 |  | 0% | 0% |  |  |  |  | 0.0 |
-| Wuling | 40 | 2002 to today | 2% | 5% | 0% | 0% | 0% | 0% | 4% | 0.0 |
+| Wiesmann | 5 | 1993 to 2013 | 0% | 20% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Willys | 10 | 1941 to 1977 |  | 28% | 0% |  |  |  |  | 0.0 |
+| Wolseley | 16 | 1930 to 1975 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Wuling | 40 | 2002 to today | 2% | 28% | 0% | 0% | 0% | 0% | 4% | 0.0 |
 | XEV | 1 | 2022 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Xiaomi | 4 | 2024 to today | 50% | 50% | 0% | 0% | 0% | 0% | 25% | 0.0 |
 | Xpeng | 14 | 2018 to today | 43% | 75% | 0% | 0% | 0% | 0% | 32% | 0.2 |
-| Yangwang | 3 | 2023 to today | 67% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Yema | 3 | 2015 to 2023 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Yangwang | 3 | 2023 to today | 67% | 33% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Yema | 3 | 2015 to 2023 | 0% | 25% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | YES! | 2 | 2001 to 2009 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Youngman | 1 | 2010 to 2015 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Yuanhang | 4 | 2023 to 2024 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
@@ -836,19 +849,19 @@ Share of generations with data; empty where the question does not apply.
 | Yulon | 1 | 1986 to 1995 | 0% | 0% | 0% |  |  |  |  | 0.0 |
 | Yutong | 1 | 2024 to today | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Zacua | 1 | 2018 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Zap | 1 | 2006 to 2009 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Zastava | 5 | 1955 to 2008 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| ZAZ | 11 | 1960 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Zap | 1 | 2006 to 2009 | 0% | 100% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Zastava | 5 | 1955 to 2008 | 0% | 80% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| ZAZ | 11 | 1960 to 2020 | 0% | 20% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Zedriv | 3 | 2020 to 2022 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Zeekr | 8 | 2021 to today | 100% | 59% | 0% | 0% | 0% | 0% | 25% | 0.2 |
+| Zeekr | 8 | 2021 to today | 100% | 81% | 0% | 0% | 0% | 0% | 25% | 0.2 |
 | ZENN | 1 | 2006 to 2010 | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
-| Zenvo | 2 | 2009 to 2025 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Zhidou | 2 | 2014 to today | 0% | 0% |  | 0% | 0% | 0% | 0% | 0.0 |
+| Zenvo | 2 | 2009 to 2025 | 0% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Zhidou | 2 | 2014 to today | 0% | 75% |  | 0% | 0% | 0% | 0% | 0.0 |
 | Zimmer | 2 | 1980 to 1988 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Zinoro | 1 | 2017 to 2020 | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
-| Zotye | 17 | 2005 to today | 6% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Zinoro | 1 | 2017 to 2020 | 0% | 100% | 0% | 0% | 0% | 0% | 0% | 0.0 |
+| Zotye | 17 | 2005 to today | 6% | 38% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 | Żuk | 1 | 1959 to 1998 | 0% | 0% | 0% |  |  |  |  | 0.0 |
-| Zündapp | 1 | 1957 to 1958 |  | 0% | 0% |  |  |  |  | 0.0 |
+| Zündapp | 1 | 1957 to 1958 |  | 100% | 0% |  |  |  |  | 0.0 |
 | ZX Auto | 5 | 2000 to today | 40% | 0% | 0% | 0% | 0% | 0% | 0% | 0.0 |
 
 ## Per generation
@@ -861,6 +874,21 @@ Share of generations with data; empty where the question does not apply.
 | 500e II | from 2023 | yes | no |  | no | yes | yes | no |
 | 124 Spider II | 2016 to 2019 | yes | no | no | no | yes | yes | no |
 | 600e I | from 2025 | no | yes |  | no | yes | yes | no |
+
+</details>
+
+<details><summary>AC (8)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| 2-Litre I | 1947 to 1956 |  | no | no |  |  |  |  |
+| Petite I | 1952 to 1957 |  | no | no |  |  |  |  |
+| Ace I | 1953 to 1963 |  | no | no |  |  |  |  |
+| Aceca I | 1954 to 1963 |  | no | no |  |  |  |  |
+| Greyhound I | 1959 to 1963 |  | no | no |  |  |  |  |
+| Cobra I | 1962 to 1967 |  | no | no |  |  |  |  |
+| 428 I | 1965 to 1973 |  | no | no |  |  |  |  |
+| 3000ME I | 1979 to 1985 | no | no | no |  |  |  |  |
 
 </details>
 
@@ -903,8 +931,8 @@ Share of generations with data; empty where the question does not apply.
 | ZDX I | 2010 to 2013 | yes | yes | no | no | yes | yes | partly |
 | ZDX II | 2024 to 2025 | yes | no |  | partly | yes | yes | partly |
 | ADX I | from 2025 | yes | no | no | no | yes | yes | no |
-| CSX I | 2006 to 2011 | no | no | no | yes | yes | yes | no |
-| CDX I | 2016 to 2022 | no | no | no | no | yes | yes | no |
+| CSX I | 2006 to 2011 | no | partly | no | yes | yes | yes | no |
+| CDX I | 2016 to 2022 | no | partly | no | no | yes | yes | no |
 | CL I | 1997 to 1999 | yes | no | no | no |  | yes | no |
 | CL II | 2001 to 2003 | yes | no | no | no |  | yes | no |
 | EL I | 1997 to 2000 | no | no | no | no |  | yes | no |
@@ -912,9 +940,9 @@ Share of generations with data; empty where the question does not apply.
 | Integra I | 1986 to 1989 | no | no | no |  |  |  |  |
 | NSX NA1 | 1991 to 2005 | no | no | no | no |  | yes | no |
 | NSX NC1 | 2017 to 2022 | yes | no | no | no | yes | yes | no |
-| RLX I | 2014 to 2020 | yes | no | no | no | yes | yes | no |
+| RLX I | 2014 to 2020 | yes | yes | no | no | yes | yes | no |
 | SLX I | 1996 to 1999 | no | no | no | no |  | yes | no |
-| Vigor I | 1991 to 1994 | no | no | no |  |  |  |  |
+| Vigor I | 1991 to 1994 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -922,7 +950,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Revo I | 2005 to 2006 | no | no | no | no |  | no | no |
+| Revo I | 2005 to 2006 | no | yes | no | no |  | no | no |
 
 </details>
 
@@ -971,7 +999,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| GT7 I | from 2026 | no | no | no | no | no | no | no |
+| GT7 I | from 2026 | no | yes | no | no | no | no | no |
 | GX7 I | from 2026 | no | no | no | no | no | no | no |
 
 </details>
@@ -983,7 +1011,7 @@ Share of generations with data; empty where the question does not apply.
 | M5 I | from 2022 | no | no | no | no | no | no | partly |
 | M7 I | from 2022 | no | yes | no | no | no | no | partly |
 | M9 I | from 2023 | yes | no | no | no | no | no | partly |
-| M6 I | from 2026 | no | no | no | no | no | no | no |
+| M6 I | from 2026 | no | yes | no | no | no | no | no |
 | M7 II | from 2025 | no | no | no | no | no | no | no |
 | M8 I | from 2025 | no | no | no | no | no | no | no |
 | M9 II | from 2026 | yes | no | no | no | no | no | no |
@@ -1043,22 +1071,22 @@ Share of generations with data; empty where the question does not apply.
 | Stelvio 949 | from 2017 | yes | yes | no | partly | yes | yes | no |
 | Tonale I | from 2022 | yes | yes | no | no | yes | yes | no |
 | Junior I | from 2024 | yes | yes | no | no | yes | yes | no |
-| 1900 I | 1950 to 1959 |  | no | no |  |  |  |  |
-| Giulietta 750/101 | 1954 to 1965 |  | no | no |  |  |  |  |
-| Romeo I | 1954 to 1983 | no | no | no |  |  |  |  |
-| 2000 I | 1958 to 1962 |  | no | no |  |  |  |  |
+| 1900 I | 1950 to 1959 |  | partly | no |  |  |  |  |
+| Giulietta 750/101 | 1954 to 1965 |  | partly | no |  |  |  |  |
+| Romeo I | 1954 to 1983 | no | partly | no |  |  |  |  |
+| 2000 I | 1958 to 1962 |  | partly | no |  |  |  |  |
 | 2600 I | 1962 to 1968 |  | no | no |  |  |  |  |
 | Giulia 105 | 1962 to 1978 |  | no | no |  |  |  |  |
 | GT 105 I | 1963 to 1977 |  | no | no |  |  |  |  |
-| Spider 105/115 | 1966 to 1993 | no | no | no |  |  |  |  |
-| 1750 Berlina | 1968 to 1977 |  | no | no |  |  |  |  |
-| Montreal I | 1970 to 1977 |  | no | no |  |  |  |  |
-| 2300 I | 1974 to 1986 | no | no | no |  |  |  |  |
-| Alfa 6 I | 1979 to 1986 | no | no | no |  |  |  |  |
-| Arna I | 1983 to 1987 | no | no | no |  |  |  |  |
-| 90 I | 1984 to 1987 | no | no | no |  |  |  |  |
-| SZ I | 1989 to 1994 | no | no | no |  |  |  |  |
-| 8C Competizione I | 2007 to 2010 | no | no | no | no | yes | yes | no |
+| Spider 105/115 | 1966 to 1993 | no | partly | no |  |  |  |  |
+| 1750 Berlina | 1968 to 1977 |  | partly | no |  |  |  |  |
+| Montreal I | 1970 to 1977 |  | yes | no |  |  |  |  |
+| 2300 I | 1974 to 1986 | no | partly | no |  |  |  |  |
+| Alfa 6 I | 1979 to 1986 | no | yes | no |  |  |  |  |
+| Arna I | 1983 to 1987 | no | yes | no |  |  |  |  |
+| 90 I | 1984 to 1987 | no | yes | no |  |  |  |  |
+| SZ I | 1989 to 1994 | no | yes | no |  |  |  |  |
+| 8C Competizione I | 2007 to 2010 | no | yes | no | no | yes | yes | no |
 | 33 Stradale II | from 2024 | no | no | no | no | yes | yes | no |
 | 2300 (Brazil) I | 1974 to 1986 | no | no | no |  |  |  |  |
 
@@ -1084,7 +1112,7 @@ Share of generations with data; empty where the question does not apply.
 | B7 Turbo E12 | 1978 to 1982 | no | no | no |  |  |  |  |
 | B7 Turbo Coupé E24 | 1978 to 1988 | no | no | no |  |  |  |  |
 | C1 E21 | 1980 to 1983 | no | no | no |  |  |  |  |
-| B9 E28 | 1981 to 1985 | no | no | no |  |  |  |  |
+| B9 E28 | 1981 to 1985 | no | yes | no |  |  |  |  |
 | B9 Coupé E24 | 1982 to 1985 | no | no | no |  |  |  |  |
 | C1 E30 | 1983 to 1987 | no | no | no |  |  |  |  |
 | B6 E30 | 1984 to 1990 | no | no | no |  |  |  |  |
@@ -1099,24 +1127,24 @@ Share of generations with data; empty where the question does not apply.
 | B12 Coupé E31 | 1990 to 1996 | no | no | no |  |  |  |  |
 | B6 E36 | 1992 to 1993 | no | no | no |  |  |  |  |
 | B3 E36 | 1993 to 1999 | no | no | no |  |  |  |  |
-| B8 E36 | 1995 to 1998 | no | no | no |  |  |  |  |
+| B8 E36 | 1995 to 1998 | no | yes | no |  |  |  |  |
 | B12 E38 | 1995 to 2001 | no | no | no | no |  | no | no |
 | B10 E39 | 1997 to 2004 | no | no | no | no |  | no | no |
 | B3 E46 | 1999 to 2006 | no | no | no | no |  | no | no |
-| D10 E39 | 2000 to 2003 | no | no | no | no |  | no | no |
+| D10 E39 | 2000 to 2003 | no | partly | no | no |  | no | no |
 | Roadster V8 E52 | 2002 to 2003 | no | no | no | no |  | no | no |
-| Roadster S E85 | 2003 to 2005 | no | no | no | no |  | no | no |
+| Roadster S E85 | 2003 to 2005 | no | yes | no | no |  | no | no |
 | B7 E65 | 2003 to 2008 | no | no | no | no | no | no | no |
 | B5 E60 | 2005 to 2010 | no | no | no | no | no | no | no |
-| D3 E90 | 2005 to 2013 | no | no | no | no | no | no | no |
-| B6 E63 | 2006 to 2008 | no | no | no | no | no | no | no |
+| D3 E90 | 2005 to 2013 | no | partly | no | no | no | no | no |
+| B6 E63 | 2006 to 2008 | no | partly | no | no | no | no | no |
 | B3 E90 | 2007 to 2013 | no | no | no | no | no | no | no |
 | B5 F10 | 2011 to 2016 | no | no | no | no | no | no | no |
-| B6 F12 | 2011 to 2018 | no | no | no | no | no | no | no |
+| B6 F12 | 2011 to 2018 | no | partly | no | no | no | no | no |
 | XD3 F25 | 2013 to 2018 | no | no | no | no | no | no | no |
-| B4 F32 | 2014 to 2020 | no | no | no | no | no | no | no |
+| B4 F32 | 2014 to 2020 | no | partly | no | no | no | no | no |
 | XD3 G01 | 2018 to 2024 | no | no | no | no | no | no | no |
-| XD4 G02 | 2018 to 2025 | no | no | no | no | no | no | no |
+| XD4 G02 | 2018 to 2025 | no | partly | no | no | no | no | no |
 | B7 F01 | 2009 to 2015 | no | no | no | no | no | no | no |
 | B7 G12 | 2016 to 2022 | no | no | no | no | no | no | no |
 | B8 Gran Coupé G16 | 2021 to 2025 | no | no | no | no | no | no | no |
@@ -1141,15 +1169,15 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | AMX I | 1968 to 1970 |  | no | no |  |  |  |  |
 | Ambassador V to VIII | 1965 to 1974 |  | no | no |  |  |  |  |
-| Concord I | 1977 to 1983 | no | no | no |  |  |  |  |
+| Concord I | 1977 to 1983 | no | yes | no |  |  |  |  |
 | Eagle I | 1979 to 1987 | no | no | no |  |  |  |  |
-| Gremlin I | 1970 to 1978 |  | no | no |  |  |  |  |
-| Hornet I | 1969 to 1977 |  | no | no |  |  |  |  |
-| Javelin I and II | 1967 to 1974 |  | no | no |  |  |  |  |
-| Matador I and II | 1970 to 1978 |  | no | no |  |  |  |  |
-| Pacer I | 1975 to 1979 |  | no | no |  |  |  |  |
-| Rebel I | 1967 to 1970 |  | no | no |  |  |  |  |
-| Spirit I | 1978 to 1983 | no | no | no |  |  |  |  |
+| Gremlin I | 1970 to 1978 |  | yes | no |  |  |  |  |
+| Hornet I | 1969 to 1977 |  | partly | no |  |  |  |  |
+| Javelin I and II | 1967 to 1974 |  | partly | no |  |  |  |  |
+| Matador I and II | 1970 to 1978 |  | partly | no |  |  |  |  |
+| Pacer I | 1975 to 1979 |  | partly | no |  |  |  |  |
+| Rebel I | 1967 to 1970 |  | partly | no |  |  |  |  |
+| Spirit I | 1978 to 1983 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -1157,7 +1185,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 770 I | 1961 to 1968 |  | no | no |  |  |  |  |
+| 770 I | 1961 to 1968 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -1178,7 +1206,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Intensa Emozione I | from 2019 | no | no | no | no | no | no | no |
+| Intensa Emozione I | from 2019 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -1187,6 +1215,15 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | FUV I | 2017 to 2023 | no | no |  | no | no | no | no |
+
+</details>
+
+<details><summary>Ariel (2)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Atom I | from 2000 | no | no | no | no | no | no | no |
+| Nomad I | from 2015 | no | no | no | no | no | no | no |
 
 </details>
 
@@ -1214,7 +1251,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| GT I | 2009 to 2012 | no | no | no | no | no | no | no |
+| GT I | 2009 to 2012 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -1232,7 +1269,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Owl I | 2020 to 2024 | no | no |  | no | no | no | no |
+| Owl I | 2020 to 2024 | no | partly |  | no | no | no | no |
 
 </details>
 
@@ -1253,24 +1290,24 @@ Share of generations with data; empty where the question does not apply.
 | DBX I | from 2020 | yes | yes | no | no | no | no | no |
 | DB12 I | from 2023 | yes | yes | no | no | no | no | no |
 | Valhalla I | from 2026 | no | no | no | no | no | no | no |
-| DB1 I | 1948 to 1950 |  | no | no |  |  |  |  |
-| DB2 I | 1950 to 1953 |  | no | no |  |  |  |  |
-| DB2/4 I | 1953 to 1957 |  | no | no |  |  |  |  |
-| DB Mark III I | 1957 to 1959 |  | no | no |  |  |  |  |
-| DB4 I | 1958 to 1963 |  | no | no |  |  |  |  |
-| DB5 I | 1963 to 1965 |  | no | no |  |  |  |  |
-| DB6 I | 1965 to 1971 |  | no | no |  |  |  |  |
+| DB1 I | 1948 to 1950 |  | yes | no |  |  |  |  |
+| DB2 I | 1950 to 1953 |  | yes | no |  |  |  |  |
+| DB2/4 I | 1953 to 1957 |  | yes | no |  |  |  |  |
+| DB Mark III I | 1957 to 1959 |  | yes | no |  |  |  |  |
+| DB4 I | 1958 to 1963 |  | yes | no |  |  |  |  |
+| DB5 I | 1963 to 1965 |  | yes | no |  |  |  |  |
+| DB6 I | 1965 to 1971 |  | yes | no |  |  |  |  |
 | DBS I | 1967 to 1972 |  | no | no |  |  |  |  |
 | Vantage I | 1972 to 1973 |  | no | no |  |  |  |  |
-| Lagonda I | 1974 to 1990 | no | no | no |  |  |  |  |
-| V8 Zagato I | 1986 to 1990 | no | no | no |  |  |  |  |
+| Lagonda I | 1974 to 1990 | no | yes | no |  |  |  |  |
+| V8 Zagato I | 1986 to 1990 | no | yes | no |  |  |  |  |
 | DBS II | 2007 to 2012 | yes | partly | no | no | no | no | no |
-| One-77 I | 2009 to 2012 | no | no | no | no | no | no | no |
-| Cygnet I | 2011 to 2013 | no | no | no | no | no | no | no |
+| One-77 I | 2009 to 2012 | no | yes | no | no | no | no | no |
+| Cygnet I | 2011 to 2013 | no | yes | no | no | no | no | no |
 | Virage II | 2011 to 2012 | yes | no | no | no | no | no | no |
-| Vulcan I | 2015 to 2016 | no | no | no | no | no | no | no |
-| Lagonda Taraf I | 2015 to 2016 | no | no | no | no | no | no | no |
-| DBS Superleggera I | 2018 to 2024 | yes | no | no | no | no | no | no |
+| Vulcan I | 2015 to 2016 | no | partly | no | no | no | no | no |
+| Lagonda Taraf I | 2015 to 2016 | no | yes | no | no | no | no | no |
+| DBS Superleggera I | 2018 to 2024 | yes | partly | no | no | no | no | no |
 | Valkyrie I | from 2021 | no | no | no | no | no | no | no |
 | Valour I | 2023 to 2024 | no | no | no | no | no | no | no |
 | Vanquish III | from 2024 | no | yes | no | no | no | no | no |
@@ -1350,23 +1387,23 @@ Share of generations with data; empty where the question does not apply.
 | R8 4S | 2015 to 2024 | yes | yes | no | no | yes | yes | partly |
 | A2 e-tron I | from 2026 | yes | yes |  | no | yes | yes | no |
 | Q9 I | from 2027 | no | no | no | no | yes | yes | no |
-| Front UW 220 and UW 225 | 1933 to 1938 |  | no | no |  |  |  |  |
-| 920 I | 1938 to 1940 |  | no | no |  |  |  |  |
-| 60/72/75/80/Super 90 F103 | 1965 to 1972 |  | no | no |  |  |  |  |
+| Front UW 220 and UW 225 | 1933 to 1938 |  | partly | no |  |  |  |  |
+| 920 I | 1938 to 1940 |  | yes | no |  |  |  |  |
+| 60/72/75/80/Super 90 F103 | 1965 to 1972 |  | yes | no |  |  |  |  |
 | 100 C1 | 1968 to 1976 |  | no | no |  |  |  |  |
 | 100 Coupé S C1 | 1970 to 1976 |  | no | no |  |  |  |  |
-| 100 C2 | 1976 to 1982 | no | no | no |  |  |  |  |
-| 50 I | 1974 to 1978 |  | no | no |  |  |  |  |
+| 100 C2 | 1976 to 1982 | no | partly | no |  |  |  |  |
+| 50 I | 1974 to 1978 |  | yes | no |  |  |  |  |
 | 80 B1 | 1972 to 1978 |  | no | no |  |  |  |  |
-| Coupé B2 | 1980 to 1988 | no | no | no |  |  |  |  |
-| RS 2 Avant B4 | 1994 to 1995 | yes | no | no |  |  |  |  |
+| Coupé B2 | 1980 to 1988 | no | yes | no |  |  |  |  |
+| RS 2 Avant B4 | 1994 to 1995 | yes | yes | no |  |  |  |  |
 | A4 Cabriolet B6 and B7 | 2002 to 2009 | no | no | no | no | yes | yes | no |
 | Q7 G8 | from 2026 | yes | no | no | yes | yes | yes | no |
 | 100 (China) C3 | 1988 to 1999 | no | no | no |  |  |  |  |
 | A7L (China) 4K | from 2021 | no | no | no | no | yes | yes | no |
-| Q5 e-tron I | from 2022 | no | no |  | no | yes | yes | no |
+| Q5 e-tron I | from 2022 | no | yes |  | no | yes | yes | no |
 | Q6 (China) I | from 2022 | no | no | no | no | yes | yes | no |
-| E5 Sportback I | from 2025 | no | no |  | no | yes | yes | no |
+| E5 Sportback I | from 2025 | no | yes |  | no | yes | yes | no |
 | E7X I | from 2026 | no | no |  | no | yes | yes | no |
 
 </details>
@@ -1379,12 +1416,12 @@ Share of generations with data; empty where the question does not apply.
 | Maestro I | 1983 to 1994 | no | yes | no |  |  |  |  |
 | Montego I | 1984 to 1994 | yes | yes | no |  |  |  |  |
 | 7 I | 1930 to 1939 |  | no | no |  |  |  |  |
-| 10 I | 1932 to 1947 |  | no | no |  |  |  |  |
-| 12 I | 1930 to 1939 |  | no | no |  |  |  |  |
-| 16 I | 1930 to 1937 |  | no | no |  |  |  |  |
-| 8 I | 1939 to 1948 |  | no | no |  |  |  |  |
-| A30 I | 1951 to 1956 |  | no | no |  |  |  |  |
-| A35 I | 1956 to 1968 |  | no | no |  |  |  |  |
+| 10 I | 1932 to 1947 |  | partly | no |  |  |  |  |
+| 12 I | 1930 to 1939 |  | partly | no |  |  |  |  |
+| 16 I | 1930 to 1937 |  | partly | no |  |  |  |  |
+| 8 I | 1939 to 1948 |  | partly | no |  |  |  |  |
+| A30 I | 1951 to 1956 |  | yes | no |  |  |  |  |
+| A35 I | 1956 to 1968 |  | yes | no |  |  |  |  |
 | A40 Devon | 1947 to 1952 |  | no | no |  |  |  |  |
 | A40 Sports | 1950 to 1953 |  | no | no |  |  |  |  |
 | A40 Somerset | 1952 to 1954 |  | no | no |  |  |  |  |
@@ -1393,31 +1430,31 @@ Share of generations with data; empty where the question does not apply.
 | A70 Hereford | 1950 to 1954 |  | no | no |  |  |  |  |
 | A90 Atlantic I | 1949 to 1952 |  | no | no |  |  |  |  |
 | Cambridge A40 | 1954 to 1956 |  | no | no |  |  |  |  |
-| Cambridge A50 | 1954 to 1957 |  | no | no |  |  |  |  |
+| Cambridge A50 | 1954 to 1957 |  | yes | no |  |  |  |  |
 | Cambridge A55 | 1957 to 1961 |  | no | no |  |  |  |  |
-| Cambridge A60 | 1961 to 1969 |  | no | no |  |  |  |  |
+| Cambridge A60 | 1961 to 1969 |  | partly | no |  |  |  |  |
 | Westminster A90 | 1954 to 1956 |  | no | no |  |  |  |  |
 | Westminster A95/A105 | 1956 to 1959 |  | no | no |  |  |  |  |
-| Westminster A99 | 1959 to 1961 |  | no | no |  |  |  |  |
-| Westminster A110 | 1961 to 1968 |  | no | no |  |  |  |  |
-| Sheerline I | 1947 to 1954 |  | no | no |  |  |  |  |
+| Westminster A99 | 1959 to 1961 |  | yes | no |  |  |  |  |
+| Westminster A110 | 1961 to 1968 |  | yes | no |  |  |  |  |
+| Sheerline I | 1947 to 1954 |  | partly | no |  |  |  |  |
 | Princess A135 | 1947 to 1968 |  | no | no |  |  |  |  |
-| Champ I | 1951 to 1956 |  | no | no |  |  |  |  |
+| Champ I | 1951 to 1956 |  | yes | no |  |  |  |  |
 | Gipsy I | 1958 to 1968 |  | no | no |  |  |  |  |
-| FX3 I | 1948 to 1958 |  | no | no |  |  |  |  |
-| FX4 I | 1958 to 1997 | no | no | no |  |  |  |  |
+| FX3 I | 1948 to 1958 |  | partly | no |  |  |  |  |
+| FX4 I | 1958 to 1997 | no | partly | no |  |  |  |  |
 | 1100/1300 I | 1963 to 1974 |  | no | no |  |  |  |  |
 | 1800/2200 I | 1964 to 1975 |  | no | no |  |  |  |  |
-| 3-Litre I | 1967 to 1971 |  | no | no |  |  |  |  |
-| Freeway I | 1962 to 1965 |  | no | no |  |  |  |  |
+| 3-Litre I | 1967 to 1971 |  | yes | no |  |  |  |  |
+| Freeway I | 1962 to 1965 |  | partly | no |  |  |  |  |
 | Lancer I | 1958 to 1964 |  | no | no |  |  |  |  |
-| Maxi I | 1969 to 1981 | no | no | no |  |  |  |  |
-| Kimberley I | 1970 to 1972 |  | no | no |  |  |  |  |
-| Apache I | 1971 to 1978 |  | no | no |  |  |  |  |
+| Maxi I | 1969 to 1981 | no | yes | no |  |  |  |  |
+| Kimberley I | 1970 to 1972 |  | yes | no |  |  |  |  |
+| Apache I | 1971 to 1978 |  | yes | no |  |  |  |  |
 | Marina I | 1971 to 1980 |  | no | no |  |  |  |  |
-| Allegro I | 1973 to 1982 | no | no | no |  |  |  |  |
+| Allegro I | 1973 to 1982 | no | yes | no |  |  |  |  |
 | Princess 18-22 | 1975 to 1981 | no | no | no |  |  |  |  |
-| Ambassador I | 1982 to 1984 | no | no | no |  |  |  |  |
+| Ambassador I | 1982 to 1984 | no | yes | no |  |  |  |  |
 | Metropolitan I | 1953 to 1961 |  | no | no |  |  |  |  |
 | Mini Moke I | 1964 to 1993 | no | no | no |  |  |  |  |
 
@@ -1427,9 +1464,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 100 I | 1953 to 1956 |  | no | no |  |  |  |  |
-| 100-6 I | 1956 to 1959 |  | no | no |  |  |  |  |
-| 3000 I | 1959 to 1967 |  | no | no |  |  |  |  |
+| 100 I | 1953 to 1956 |  | yes | no |  |  |  |  |
+| 100-6 I | 1956 to 1959 |  | yes | no |  |  |  |  |
+| 3000 I | 1959 to 1967 |  | yes | no |  |  |  |  |
 | Sprite I | 1958 to 1971 |  | no | no |  |  |  |  |
 
 </details>
@@ -1439,7 +1476,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 1000 I | 1958 to 1963 |  | no | no |  |  |  |  |
-| 1000 Sp I | 1958 to 1965 |  | no | no |  |  |  |  |
+| 1000 Sp I | 1958 to 1965 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -1447,12 +1484,12 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| A111 I | 1969 to 1972 |  | no | no |  |  |  |  |
-| A112 I to VII | 1969 to 1986 | no | no | no |  |  |  |  |
-| Bianchina I | 1957 to 1969 |  | no | no |  |  |  |  |
-| Primula I | 1964 to 1970 |  | no | no |  |  |  |  |
-| Stellina I | 1964 to 1965 |  | no | no |  |  |  |  |
-| Y10 I | 1985 to 1995 | no | no | no |  |  |  |  |
+| A111 I | 1969 to 1972 |  | yes | no |  |  |  |  |
+| A112 I to VII | 1969 to 1986 | no | yes | no |  |  |  |  |
+| Bianchina I | 1957 to 1969 |  | partly | no |  |  |  |  |
+| Primula I | 1964 to 1970 |  | partly | no |  |  |  |  |
+| Stellina I | 1964 to 1965 |  | yes | no |  |  |  |  |
+| Y10 I | 1985 to 1995 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -1465,10 +1502,10 @@ Share of generations with data; empty where the question does not apply.
 | Scrum DK51/DM51 | 1991 to 1999 | no | no | no |  |  |  |  |
 | AZ-Wagon I | 1994 to 1998 | no | no | no |  |  |  |  |
 | AZ-3 EC | 1991 to 1998 | no | no | no |  |  |  |  |
-| AZ-1 PG6SA | 1992 to 1994 | no | no | no |  |  |  |  |
+| AZ-1 PG6SA | 1992 to 1994 | no | yes | no |  |  |  |  |
 | Carol AA5/AA6 | 1989 to 1995 | no | no | no |  |  |  |  |
-| Clef I | 1992 to 1994 | no | no | no |  |  |  |  |
-| Revue I | 1990 to 1998 | no | no | no |  |  |  |  |
+| Clef I | 1992 to 1994 | no | yes | no |  |  |  |  |
+| Revue I | 1990 to 1998 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -1498,7 +1535,7 @@ Share of generations with data; empty where the question does not apply.
 | 11 I | from 2022 | yes | yes | no | no | no | no | partly |
 | 12 I | from 2023 | yes | no | no | no | no | no | partly |
 | 07 I | from 2024 | yes | yes | no | no | no | no | partly |
-| 06 I | from 2025 | no | no | no | no | no | no | no |
+| 06 I | from 2025 | no | partly | no | no | no | no | no |
 | T09 I | from 2026 | no | no | no | no | no | no | no |
 
 </details>
@@ -1540,7 +1577,7 @@ Share of generations with data; empty where the question does not apply.
 | BJ40 I | from 2013 | no | no | no | no | no | no | no |
 | BJ40 II | from 2023 | no | no | no | no | no | no | no |
 | BJ60 I | from 2022 | no | no | no | no | no | no | no |
-| BJ80 I | 2016 to 2025 | no | no | no | no | no | no | no |
+| BJ80 I | 2016 to 2025 | no | partly | no | no | no | no | no |
 | BJ90 I | 2016 to 2023 | no | no | no | no | no | no | no |
 | BJEV EC3 I | 2016 to 2020 | yes | no |  | no | no | no | no |
 | EX3 I | 2018 to 2022 | yes | no |  | no | no | no | no |
@@ -1584,26 +1621,26 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 310 I | 2016 to 2021 | no | no | no | no | no | no | no |
-| 360 I | 2018 to 2021 | no | no | no | no | no | no | no |
-| 510 I | 2017 to 2025 | no | no | no | no | no | no | no |
-| 530 I | from 2018 | no | no | no | no | no | no | no |
-| 560 I | 2015 to 2018 | no | no | no | no | no | no | no |
-| 630 I | 2011 to 2023 | no | no | no | no | no | no | no |
+| 360 I | 2018 to 2021 | no | partly | no | no | no | no | no |
+| 510 I | 2017 to 2025 | no | yes | no | no | no | no | no |
+| 530 I | from 2018 | no | partly | no | no | no | no | no |
+| 560 I | 2015 to 2018 | no | partly | no | no | no | no | no |
+| 630 I | 2011 to 2023 | no | yes | no | no | no | no | no |
 | 730 I | 2014 to 2021 | no | no | no | no | no | no | no |
 | 730 II | from 2017 | no | no | no | no | no | no | no |
 | E100 I | 2017 to 2021 | yes | no |  | no | no | no | no |
-| E200 I | 2018 to 2025 | no | no |  | no | no | no | no |
+| E200 I | 2018 to 2025 | no | partly |  | no | no | no | no |
 | KiWi EV I | 2020 to 2025 | no | no |  | no | no | no | no |
 | RC-5 I | 2020 to 2022 | no | no | no | no | no | no | no |
-| RC-6 I | 2019 to 2021 | no | no | no | no | no | no | no |
+| RC-6 I | 2019 to 2021 | no | yes | no | no | no | no | no |
 | RM-5 I | 2019 to 2021 | no | no | no | no | no | no | no |
 | RS-3 I | 2019 to 2023 | no | no | no | no | no | no | no |
-| RS-5 I | 2018 to 2021 | no | no | no | no | no | no | no |
+| RS-5 I | 2018 to 2021 | no | partly | no | no | no | no | no |
 | RS-7 I | 2020 to 2022 | no | no | no | no | no | no | no |
-| Xiangjing I | from 2024 | no | no | no | no | no | no | no |
+| Xiangjing I | from 2024 | no | yes | no | no | no | no | no |
 | Yep I | from 2023 | yes | no |  | no | no | no | no |
-| Yunduo I | from 2023 | no | no |  | no | no | no | no |
-| Yunhai I | from 2024 | no | no | no | no | no | no | no |
+| Yunduo I | from 2023 | no | yes |  | no | no | no | no |
+| Yunhai I | from 2024 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -1619,7 +1656,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| B 1000 I | 1961 to 1991 | no | no | no |  |  |  |  |
+| B 1000 I | 1961 to 1991 | no | yes | no |  |  |  |  |
 | V 901/2 I | 1954 to 1961 |  | no | no |  |  |  |  |
 
 </details>
@@ -1634,8 +1671,8 @@ Share of generations with data; empty where the question does not apply.
 | Dongfanghong BJ760 I | 1960 to 1969 |  | no | no |  |  |  |  |
 | Luba I | 2001 to 2017 | no | no | no | no | no | no | no |
 | Ruisheng M8 I | from 2025 | no | no | no | no | no | no | no |
-| Ruisheng Wangpai M7 I | from 2022 | no | no | no | no | no | no | no |
-| Yuanbao I | from 2021 | no | no |  | no | no | no | no |
+| Ruisheng Wangpai M7 I | from 2022 | no | partly | no | no | no | no | no |
+| Yuanbao I | from 2021 | no | yes |  | no | no | no | no |
 | Yusheng I | 2010 to 2017 | no | no | no | no | no | no | no |
 
 </details>
@@ -1652,15 +1689,15 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| HA I | 1964 to 1983 | no | no | no |  |  |  |  |
-| Beagle I | 1964 to 1973 |  | no | no |  |  |  |  |
-| CA I | 1952 to 1969 |  | no | no |  |  |  |  |
+| HA I | 1964 to 1983 | no | yes | no |  |  |  |  |
+| Beagle I | 1964 to 1973 |  | yes | no |  |  |  |  |
+| CA I | 1952 to 1969 |  | partly | no |  |  |  |  |
 | CF I | 1969 to 1986 | no | no | no |  |  |  |  |
 | Chevanne I | 1976 to 1982 | no | no | no |  |  |  |  |
 | KB I | 1976 to 1980 |  | no | no |  |  |  |  |
 | KB II | 1980 to 1988 | no | no | no |  |  |  |  |
 | Midi I | 1985 to 1994 | no | no | no |  |  |  |  |
-| Rascal I | 1986 to 1993 | no | no | no |  |  |  |  |
+| Rascal I | 1986 to 1993 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -1691,22 +1728,22 @@ Share of generations with data; empty where the question does not apply.
 | Mulsanne II | 2010 to 2020 | no | yes | no | no | no | no | no |
 | Bentayga I | from 2015 | yes | yes | no | yes | no | no | no |
 | 8 Litre I | 1930 to 1932 |  | no | no |  |  |  |  |
-| 4 Litre I | 1931 to 1931 |  | no | no |  |  |  |  |
+| 4 Litre I | 1931 to 1931 |  | partly | no |  |  |  |  |
 | 3½ Litre/4¼ Litre Derby | 1933 to 1939 |  | no | no |  |  |  |  |
 | Mark V I | 1939 to 1941 |  | no | no |  |  |  |  |
-| Mark VI I | 1946 to 1952 |  | no | no |  |  |  |  |
-| R Type I | 1952 to 1955 |  | no | no |  |  |  |  |
+| Mark VI I | 1946 to 1952 |  | yes | no |  |  |  |  |
+| R Type I | 1952 to 1955 |  | partly | no |  |  |  |  |
 | S1 I | 1955 to 1959 |  | no | no |  |  |  |  |
-| S2 I | 1959 to 1962 |  | no | no |  |  |  |  |
-| S3 I | 1962 to 1965 |  | no | no |  |  |  |  |
+| S2 I | 1959 to 1962 |  | partly | no |  |  |  |  |
+| S3 I | 1962 to 1965 |  | partly | no |  |  |  |  |
 | T-Serie T1 and T2 | 1965 to 1980 |  | no | no |  |  |  |  |
 | Eight I | 1984 to 1992 | no | no | no |  |  |  |  |
-| Turbo R I | 1985 to 1999 | yes | no | no | no |  | no | no |
-| Continental R I | 1991 to 2003 | yes | no | no | no |  | no | no |
-| Brooklands I | 1992 to 1998 | no | no | no | no |  | no | no |
+| Turbo R I | 1985 to 1999 | yes | partly | no | no |  | no | no |
+| Continental R I | 1991 to 2003 | yes | partly | no | no |  | no | no |
+| Brooklands I | 1992 to 1998 | no | partly | no | no |  | no | no |
 | Azure I | 1995 to 2003 | yes | no | no | no |  | no | no |
 | Azure II | 2006 to 2010 | yes | no | no | no | no | no | no |
-| Brooklands Coupé II | 2008 to 2011 | yes | no | no | no | no | no | no |
+| Brooklands Coupé II | 2008 to 2011 | yes | partly | no | no | no | no | no |
 | Continental Flying Spur I | 2005 to 2013 | no | yes | no | no | no | no | no |
 | Flying Spur II | 2013 to 2019 | yes | yes | no | no | no | no | no |
 | Continental GT IV | from 2024 | yes | yes | no | no | no | no | no |
@@ -1751,8 +1788,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| M3 I | 2016 to 2019 | no | no | no | no | no | no | no |
-| T5 I | 2016 to 2020 | no | no | no | no | no | no | no |
+| M3 I | 2016 to 2019 | no | partly | no | no | no | no | no |
+| T5 I | 2016 to 2020 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -1760,9 +1797,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| CD I | 1973 to 1979 |  | no | no |  |  |  |  |
-| SC I | 1981 to 1989 | no | no | no |  |  |  |  |
-| Vero I | 2008 to 2009 | no | no | no | no | no | no | no |
+| CD I | 1973 to 1979 |  | yes | no |  |  |  |  |
+| SC I | 1981 to 1989 | no | partly | no |  |  |  |  |
+| Vero I | 2008 to 2009 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -1771,11 +1808,11 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 5300 GT I | 1964 to 1968 |  | no | no |  |  |  |  |
-| P 538 I | 1965 to 1968 |  | no | no |  |  |  |  |
+| P 538 I | 1965 to 1968 |  | partly | no |  |  |  |  |
 
 </details>
 
-<details><summary>BMW (127)</summary>
+<details><summary>BMW (128)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
@@ -1795,10 +1832,11 @@ Share of generations with data; empty where the question does not apply.
 | 2er Active Tourer F45 | 2014 to 2021 | yes | yes | no | yes | yes | yes | partly |
 | 2er Gran Tourer F46 | 2015 to 2022 | yes | yes | no | yes | yes | yes | partly |
 | 2er Active Tourer U06 | from 2021 | yes | yes | no | yes | yes | yes | partly |
-| 2er Gran Coupé F44 | from 2019 | yes | no | no | yes | yes | yes | partly |
+| 2er Gran Coupé F44 | 2019 to 2024 | yes | no | no | yes | yes | yes | partly |
 | 4er F32 | 2013 to 2020 | yes | yes | no | partly | yes | yes | partly |
 | 4er Gran Coupé F36 | 2014 to 2021 | yes | yes | no | no | yes | yes | partly |
 | 4er G22 | from 2020 | yes | yes | no | yes | yes | yes | partly |
+| 4er Gran Coupé G26 | from 2021 | yes | no | no | no | yes | yes | partly |
 | i4 G26 | from 2021 | yes | yes |  | yes | yes | yes | partly |
 | 5er E28 | 1981 to 1988 | yes | yes | no |  |  |  |  |
 | 5er E34 | 1988 to 1996 | yes | partly | no |  |  |  |  |
@@ -1856,48 +1894,48 @@ Share of generations with data; empty where the question does not apply.
 | iX4 I | from 2026 | no | no |  | no | yes | yes | no |
 | iX3 G08 | 2020 to 2025 | yes | no |  | yes | yes | yes | partly |
 | 2er Gran Coupé F74 | from 2024 | yes | no | no | yes | yes | yes | no |
-| 5er Gran Turismo F07 | 2009 to 2017 | yes | no | no | no | yes | yes | partly |
+| 5er Gran Turismo F07 | 2009 to 2017 | yes | yes | no | no | yes | yes | partly |
 | 3er G50 | from 2026 | no | no | no | yes | yes | yes | no |
-| 3/15 DA 2 to DA 4 | 1930 to 1932 |  | no | no |  |  |  |  |
-| 3/20 AM | 1932 to 1934 |  | no | no |  |  |  |  |
-| 303 I | 1933 to 1934 |  | no | no |  |  |  |  |
-| 309 I | 1934 to 1936 |  | no | no |  |  |  |  |
-| 315 I | 1934 to 1937 |  | no | no |  |  |  |  |
-| 319 I | 1935 to 1937 |  | no | no |  |  |  |  |
-| 329 I | 1937 to 1937 |  | no | no |  |  |  |  |
+| 3/15 DA 2 to DA 4 | 1930 to 1932 |  | partly | no |  |  |  |  |
+| 3/20 AM | 1932 to 1934 |  | yes | no |  |  |  |  |
+| 303 I | 1933 to 1934 |  | yes | no |  |  |  |  |
+| 309 I | 1934 to 1936 |  | yes | no |  |  |  |  |
+| 315 I | 1934 to 1937 |  | yes | no |  |  |  |  |
+| 319 I | 1935 to 1937 |  | yes | no |  |  |  |  |
+| 329 I | 1937 to 1937 |  | yes | no |  |  |  |  |
 | 320 1937 | 1937 to 1938 |  | no | no |  |  |  |  |
-| 321 I | 1938 to 1950 |  | no | no |  |  |  |  |
-| 325 1937 | 1937 to 1940 |  | no | no |  |  |  |  |
-| 326 I | 1936 to 1946 |  | no | no |  |  |  |  |
-| 327 I | 1937 to 1955 |  | no | no |  |  |  |  |
-| 328 I | 1936 to 1940 |  | no | no |  |  |  |  |
+| 321 I | 1938 to 1950 |  | partly | no |  |  |  |  |
+| 325 1937 | 1937 to 1940 |  | yes | no |  |  |  |  |
+| 326 I | 1936 to 1946 |  | yes | no |  |  |  |  |
+| 327 I | 1937 to 1955 |  | yes | no |  |  |  |  |
+| 328 I | 1936 to 1940 |  | yes | no |  |  |  |  |
 | 335 I | 1939 to 1941 |  | no | no |  |  |  |  |
-| 340 I | 1949 to 1955 |  | no | no |  |  |  |  |
-| 501 I | 1952 to 1962 |  | no | no |  |  |  |  |
+| 340 I | 1949 to 1955 |  | yes | no |  |  |  |  |
+| 501 I | 1952 to 1962 |  | yes | no |  |  |  |  |
 | 502 I | 1954 to 1963 |  | no | no |  |  |  |  |
-| 503 I | 1956 to 1959 |  | no | no |  |  |  |  |
-| 507 I | 1956 to 1959 |  | no | no |  |  |  |  |
-| 3200 CS I | 1962 to 1965 |  | no | no |  |  |  |  |
-| Isetta I | 1955 to 1962 |  | no | no |  |  |  |  |
-| 600 I | 1957 to 1959 |  | no | no |  |  |  |  |
-| 700 E107 | 1959 to 1965 |  | no | no |  |  |  |  |
-| Neue Klasse 1962 | 1962 to 1972 |  | no | no |  |  |  |  |
+| 503 I | 1956 to 1959 |  | yes | no |  |  |  |  |
+| 507 I | 1956 to 1959 |  | yes | no |  |  |  |  |
+| 3200 CS I | 1962 to 1965 |  | yes | no |  |  |  |  |
+| Isetta I | 1955 to 1962 |  | yes | no |  |  |  |  |
+| 600 I | 1957 to 1959 |  | yes | no |  |  |  |  |
+| 700 E107 | 1959 to 1965 |  | partly | no |  |  |  |  |
+| Neue Klasse 1962 | 1962 to 1972 |  | partly | no |  |  |  |  |
 | 2000 C and CS 1965 | 1965 to 1969 |  | no | no |  |  |  |  |
 | 1600 GT I | 1967 to 1968 |  | no | no |  |  |  |  |
-| 02 I | 1966 to 1977 |  | no | no |  |  |  |  |
-| E3 E3 | 1968 to 1977 |  | no | no |  |  |  |  |
-| E9 E9 | 1968 to 1975 |  | no | no |  |  |  |  |
-| 5er E12 | 1972 to 1981 | yes | no | no |  |  |  |  |
-| M1 E26 | 1978 to 1981 | no | no | no |  |  |  |  |
+| 02 I | 1966 to 1977 |  | partly | no |  |  |  |  |
+| E3 E3 | 1968 to 1977 |  | partly | no |  |  |  |  |
+| E9 E9 | 1968 to 1975 |  | yes | no |  |  |  |  |
+| 5er E12 | 1972 to 1981 | yes | yes | no |  |  |  |  |
+| M1 E26 | 1978 to 1981 | no | yes | no |  |  |  |  |
 | Skytop I | 2025 to 2025 | no | no | no | no | yes | yes | no |
 | 1800 and 2000 SA (South Africa) I | 1968 to 1973 |  | no | no |  |  |  |  |
 | 3er (China) F35 | 2012 to 2019 | no | no | no | no | yes | yes | no |
 | 3er (China) G28 | 2019 to 2026 | no | no | no | no | yes | yes | no |
 | i3 (China) G28 BEV | 2022 to 2026 | no | no |  | no | yes | yes | no |
 | i3 (China) NA8 | from 2026 | no | no |  | no | yes | yes | no |
-| 1er Sedan (China) F52 | 2017 to 2023 | no | no | no | no | yes | yes | no |
+| 1er Sedan (China) F52 | 2017 to 2023 | no | yes | no | no | yes | yes | no |
 | 2er Gran Coupé (China) F78 | from 2024 | no | no | no | no | yes | yes | no |
-| 5er (China) F18 | 2011 to 2017 | no | no | no | no | yes | yes | no |
+| 5er (China) F18 | 2011 to 2017 | no | partly | no | no | yes | yes | no |
 | 5er (China) G38 | 2017 to 2023 | no | no | no | no | yes | yes | no |
 | 5er (China) G68 | from 2023 | no | no | no | no | yes | yes | no |
 | X1 (China) F49 | 2016 to 2022 | no | no | no | no | yes | yes | no |
@@ -1922,7 +1960,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Bluecar I | 2011 to 2016 | no | no |  | no | no | no | no |
+| Bluecar I | 2011 to 2016 | no | partly |  | no | no | no | no |
 
 </details>
 
@@ -1935,17 +1973,28 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
+<details><summary>Bond (4)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Minicar I | 1949 to 1966 |  | no | no |  |  |  |  |
+| Equipe I | 1963 to 1970 |  | no | no |  |  |  |  |
+| 875 I | 1965 to 1970 |  | no | no |  |  |  |  |
+| Bug I | 1970 to 1974 |  | no | no |  |  |  |  |
+
+</details>
+
 <details><summary>Borgward (7)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| B 611 I | 1957 to 1961 |  | no | no |  |  |  |  |
+| B 611 I | 1957 to 1961 |  | partly | no |  |  |  |  |
 | BX3 I | 2019 to 2020 | no | no | no | no | no | no | no |
-| BX5 I | 2017 to 2021 | no | no | no | no | no | no | no |
-| BX7 I | 2016 to 2021 | no | no | no | no | no | no | no |
-| Hansa 2400 I | 1952 to 1959 |  | no | no |  |  |  |  |
-| Isabella I | 1954 to 1962 |  | no | no |  |  |  |  |
-| P100 I | 1959 to 1961 |  | no | no |  |  |  |  |
+| BX5 I | 2017 to 2021 | no | yes | no | no | no | no | no |
+| BX7 I | 2016 to 2021 | no | yes | no | no | no | no | no |
+| Hansa 2400 I | 1952 to 1959 |  | partly | no |  |  |  |  |
+| Isabella I | 1954 to 1962 |  | yes | no |  |  |  |  |
+| P100 I | 1959 to 1961 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -1953,7 +2002,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| BT62 I | 2018 to 2024 | no | no | no | no | no | no | no |
+| BT62 I | 2018 to 2024 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -1961,7 +2010,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Bullit I | 2007 to 2017 | no | no | no | no | no | no | no |
+| Bullit I | 2007 to 2017 | no | yes | no | no | no | no | no |
 | Rocket I | 2006 to 2018 | no | no | no | no | no | no | no |
 
 </details>
@@ -1978,7 +2027,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| SV-1 I | 1974 to 1976 |  | no | no |  |  |  |  |
+| SV-1 I | 1974 to 1976 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -1986,14 +2035,14 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| BC3 I | 2007 to 2011 | no | no | no | no | no | no | no |
-| BS2 I | 2008 to 2013 | no | no | no | no | no | no | no |
-| BS4 I | 2006 to 2014 | yes | no | no | no | no | no | no |
-| BS6 I | 2002 to 2016 | yes | no | no | no | no | no | no |
-| H230 I | 2012 to 2020 | no | no | no | no | no | no | no |
+| BC3 I | 2007 to 2011 | no | partly | no | no | no | no | no |
+| BS2 I | 2008 to 2013 | no | yes | no | no | no | no | no |
+| BS4 I | 2006 to 2014 | yes | partly | no | no | no | no | no |
+| BS6 I | 2002 to 2016 | yes | yes | no | no | no | no | no |
+| H230 I | 2012 to 2020 | no | partly | no | no | no | no | no |
 | H3 I | 2016 to 2020 | no | no | no | no | no | no | no |
 | H330 I | 2013 to 2020 | no | no | no | no | no | no | no |
-| H530 I | 2011 to 2020 | no | no | no | no | no | no | no |
+| H530 I | 2011 to 2020 | no | yes | no | no | no | no | no |
 | Huasong 7 I | 2014 to 2020 | no | no | no | no | no | no | no |
 | Jinbei 750 I | 2015 to 2021 | no | no | no | no | no | no | no |
 | Jinbei F50 I | 2017 to 2021 | no | no | no | no | no | no | no |
@@ -2004,10 +2053,31 @@ Share of generations with data; empty where the question does not apply.
 | Jinbei Haixing X30 I | from 2013 | no | no | no | no | no | no | no |
 | Jinbei Konect I | 2018 to 2021 | no | no | no | no | no | no | no |
 | Jinbei S30 I | 2012 to 2017 | no | no | no | no | no | no | no |
-| V3 I | 2014 to 2020 | no | no | no | no | no | no | no |
-| V5 I | 2011 to 2020 | no | no | no | no | no | no | no |
-| V6 I | 2017 to 2020 | no | no | no | no | no | no | no |
-| V7 I | 2017 to 2020 | no | no | no | no | no | no | no |
+| V3 I | 2014 to 2020 | no | partly | no | no | no | no | no |
+| V5 I | 2011 to 2020 | no | partly | no | no | no | no | no |
+| V6 I | 2017 to 2020 | no | partly | no | no | no | no | no |
+| V7 I | 2017 to 2020 | no | partly | no | no | no | no | no |
+
+</details>
+
+<details><summary>Bristol (14)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| 400 I | 1947 to 1950 |  | no | no |  |  |  |  |
+| 401 I | 1948 to 1953 |  | no | no |  |  |  |  |
+| 403 I | 1953 to 1955 |  | no | no |  |  |  |  |
+| 404/405 I | 1953 to 1958 |  | no | no |  |  |  |  |
+| 406 I | 1958 to 1961 |  | no | no |  |  |  |  |
+| 407 I | 1961 to 1963 |  | no | no |  |  |  |  |
+| 408 I | 1963 to 1966 |  | no | no |  |  |  |  |
+| 409 I | 1965 to 1967 |  | no | no |  |  |  |  |
+| 410 I | 1968 to 1969 |  | no | no |  |  |  |  |
+| 411 I | 1969 to 1976 |  | no | no |  |  |  |  |
+| 412 I | 1975 to 1994 | no | no | no |  |  |  |  |
+| 603 I | 1976 to 1994 | no | no | no |  |  |  |  |
+| Blenheim I | 1994 to 2011 | no | no | no | no | no | no | no |
+| Fighter I | 2004 to 2011 | no | no | no | no | no | no | no |
 
 </details>
 
@@ -2023,7 +2093,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Geneva I | from 2010 | no | no | no | no | no | no | no |
+| Geneva I | from 2010 | no | partly | no | no | no | no | no |
 | La Joya MKIII | 2004 to 2024 | no | no | no | no | no | no | no |
 | MKI I | 1988 to 1992 | no | no | no |  |  |  |  |
 | MKII II | 1992 to 2003 | no | no | no | no |  | no | no |
@@ -2039,12 +2109,12 @@ Share of generations with data; empty where the question does not apply.
 | EB110 I | 1991 to 1995 | no | yes | no |  |  |  |  |
 | Veyron I | 2005 to 2015 | no | yes | no | no | no | no | no |
 | Chiron I | 2016 to 2024 | no | yes | no | no | no | no | no |
-| Type 49 I | 1930 to 1934 |  | no | no |  |  |  |  |
+| Type 49 I | 1930 to 1934 |  | partly | no |  |  |  |  |
 | Type 51 I | 1931 to 1935 |  | no | no |  |  |  |  |
 | Type 55 I | 1931 to 1935 |  | no | no |  |  |  |  |
 | Type 57 I | 1934 to 1940 |  | no | no |  |  |  |  |
-| Type 101 I | 1951 to 1952 |  | no | no |  |  |  |  |
-| Divo I | 2019 to 2021 | no | no | no | no | no | no | no |
+| Type 101 I | 1951 to 1952 |  | partly | no |  |  |  |  |
+| Divo I | 2019 to 2021 | no | yes | no | no | no | no | no |
 | Centodieci I | 2022 to 2022 | no | no | no | no | no | no | no |
 | Mistral I | 2024 to 2025 | no | no | no | no | no | no | no |
 | Tourbillon I | from 2026 | no | no | no | no | no | no | no |
@@ -2077,23 +2147,23 @@ Share of generations with data; empty where the question does not apply.
 | Envision II | from 2021 | yes | no | no | yes | yes | yes | no |
 | Verano I | 2012 to 2017 | yes | partly | no | no | yes | yes | partly |
 | Envista I | from 2024 | yes | no | no | no | yes | yes | no |
-| Terraza I | 2005 to 2007 | yes | no | no | no |  | yes | no |
+| Terraza I | 2005 to 2007 | yes | yes | no | no |  | yes | no |
 | Riviera VIII | 1995 to 1999 | yes | no | no | no |  | yes | no |
 | Cascada I | 2016 to 2019 | yes | no | no | no | yes | yes | no |
 | Roadmaster VIII | 1991 to 1996 | yes | no | no | no |  | yes | no |
-| Skylark VII | 1992 to 1998 | yes | no | no | no |  | yes | no |
+| Skylark VII | 1992 to 1998 | yes | partly | no | no |  | yes | no |
 | Century V | 1982 to 1996 | yes | no | no | no |  | yes | no |
 | Park Avenue I | 1991 to 1996 | yes | no | no | no |  | yes | no |
 | Electra E4 I | 2023 to 2025 | no | no |  | no | yes | yes | no |
 | Electra E5 I | from 2023 | no | no |  | no | yes | yes | no |
 | Electra E7 I | from 2026 | no | no | no | no | yes | yes | no |
-| Electra L7 I | from 2025 | no | no | no | no | yes | yes | no |
+| Electra L7 I | from 2025 | no | yes | no | no | yes | yes | no |
 | Electra Encasa I | from 2025 | no | no | no | no | yes | yes | no |
-| GL8 I | 1999 to 2016 | no | no | no | no | yes | yes | no |
+| GL8 I | 1999 to 2016 | no | partly | no | no | yes | yes | no |
 | GL8 Legacy II | 2010 to 2025 | no | no | no | no | yes | yes | no |
 | GL8 ES III | from 2016 | no | no | no | no | yes | yes | no |
 | Century (China) I | from 2022 | no | no | no | no | yes | yes | no |
-| GL6 I | 2017 to 2023 | no | no | no | no | yes | yes | no |
+| GL6 I | 2017 to 2023 | no | yes | no | no | yes | yes | no |
 | Velite 6 I | from 2019 | no | no | no | no | yes | yes | no |
 | Velite 7 I | 2020 to 2022 | no | no |  | no | yes | yes | no |
 | Excelle I | 2003 to 2016 | no | no | no | no | yes | yes | no |
@@ -2140,40 +2210,40 @@ Share of generations with data; empty where the question does not apply.
 | Sealion 8 I | from 2025 | yes | no | no | no | no | no | no |
 | D1 I | 2020 to 2023 | no | no |  | no | no | no | no |
 | Dahan I | from 2026 | no | no | no | no | no | no | no |
-| Datang I | from 2026 | no | no | no | no | no | no | no |
-| Destroyer 05 I | from 2022 | no | no | no | no | no | no | no |
+| Datang I | from 2026 | no | partly | no | no | no | no | no |
+| Destroyer 05 I | from 2022 | no | yes | no | no | no | no | no |
 | E-Vali I | from 2025 | no | no |  | no | no | no | no |
-| e2 I | from 2019 | no | no |  | no | no | no | no |
+| e2 I | from 2019 | no | partly |  | no | no | no | no |
 | e5 I | 2015 to 2020 | yes | no |  | no | no | no | no |
 | e6 I | 2009 to 2021 | no | yes |  | no | no | no | no |
 | e6 II | from 2021 | no | no |  | no | no | no | no |
 | e7 I | from 2025 | no | no |  | no | no | no | no |
-| F0 I | 2008 to 2020 | yes | no | no | no | no | no | no |
+| F0 I | 2008 to 2020 | yes | yes | no | no | no | no | no |
 | F3 I | 2005 to 2021 | yes | no | no | no | no | no | no |
 | F3 II | 2012 to 2020 | yes | no | no | no | no | no | no |
-| F3DM I | 2008 to 2013 | no | no | no | no | no | no | no |
-| F6 I | 2008 to 2012 | yes | no | no | no | no | no | no |
-| Flyer I | 2001 to 2008 | yes | no | no | no | no | no | no |
+| F3DM I | 2008 to 2013 | no | yes | no | no | no | no | no |
+| F6 I | 2008 to 2012 | yes | yes | no | no | no | no | no |
+| Flyer I | 2001 to 2008 | yes | yes | no | no | no | no | no |
 | Frigate 07 I | 2022 to 2025 | no | no | no | no | no | no | no |
-| G3 I | 2009 to 2014 | yes | no | no | no | no | no | no |
+| G3 I | 2009 to 2014 | yes | yes | no | no | no | no | no |
 | G5 I | 2014 to 2017 | no | no | no | no | no | no | no |
 | G6 I | 2011 to 2018 | yes | no | no | no | no | no | no |
 | Han II | from 2026 | no | no | no | no | no | no | no |
 | Han L I | from 2025 | no | no | no | no | no | no | no |
-| L3 I | 2010 to 2015 | no | no | no | no | no | no | no |
-| M6 I | 2010 to 2017 | no | no | no | no | no | no | no |
+| L3 I | 2010 to 2015 | no | yes | no | no | no | no | no |
+| M6 I | 2010 to 2017 | no | yes | no | no | no | no | no |
 | Mako I | from 2026 | no | no | no | no | no | no | no |
 | Qin I | 2012 to 2024 | yes | no | no | no | no | no | no |
 | Qin II | 2018 to 2021 | yes | no | no | no | no | no | no |
-| Qin L DM-i I | from 2024 | no | no | no | no | no | no | no |
+| Qin L DM-i I | from 2024 | no | yes | no | no | no | no | no |
 | Qin L EV I | from 2025 | no | no |  | no | no | no | no |
 | Qin Max I | from 2026 | no | no | no | no | no | no | no |
 | Qin Plus I | from 2021 | no | no | no | no | no | no | no |
 | Qin Plus II | from 2026 | no | no | no | no | no | no | no |
-| Racco I | from 2026 | no | no |  | no | no | no | no |
-| S6 I | 2011 to 2018 | yes | no | no | no | no | no | no |
-| S8 I | 2009 to 2010 | no | no | no | no | no | no | no |
-| Seal 05 DM-i I | from 2025 | no | no | no | no | no | no | no |
+| Racco I | from 2026 | no | partly |  | no | no | no | no |
+| S6 I | 2011 to 2018 | yes | yes | no | no | no | no | no |
+| S8 I | 2009 to 2010 | no | yes | no | no | no | no | no |
+| Seal 05 DM-i I | from 2025 | no | yes | no | no | no | no | no |
 | Seal 06 I | from 2024 | no | no | no | no | no | no | no |
 | Seal 06 II | from 2025 | no | no |  | no | no | no | no |
 | Seal 06 GT I | from 2024 | no | no |  | no | no | no | no |
@@ -2182,13 +2252,13 @@ Share of generations with data; empty where the question does not apply.
 | Seal 08 I | from 2026 | no | no | no | no | no | no | no |
 | Sealion 05 I | from 2025 | no | no | no | no | no | no | no |
 | Sealion 05 DM-i I | 2024 to 2025 | no | no | no | no | no | no | no |
-| Sealion 06 I | from 2025 | no | no | no | no | no | no | no |
-| Sealion 07 DM I | 2025 to 2026 | no | no | no | no | no | no | no |
+| Sealion 06 I | from 2025 | no | yes | no | no | no | no | no |
+| Sealion 07 DM I | 2025 to 2026 | no | yes | no | no | no | no | no |
 | Sealion 08 I | from 2026 | no | no | no | no | no | no | no |
-| Song I | 2015 to 2022 | no | no | no | no | no | no | no |
+| Song I | 2015 to 2022 | no | partly | no | no | no | no | no |
 | Song L DM-i I | 2024 to 2026 | no | no | no | no | no | no | no |
 | Song L EV I | 2023 to 2026 | no | no |  | no | no | no | no |
-| Song Max I | from 2017 | no | no | no | no | no | no | no |
+| Song Max I | from 2017 | no | partly | no | no | no | no | no |
 | Song Pro I | from 2019 | no | no | no | no | no | no | no |
 | Song Ultra I | from 2026 | no | no |  | no | no | no | no |
 | Tang I | 2015 to 2018 | no | no | no | no | no | no | no |
@@ -2196,7 +2266,7 @@ Share of generations with data; empty where the question does not apply.
 | Tang L I | from 2025 | no | no | no | no | no | no | no |
 | Ti 7 I | from 2025 | no | no | no | no | no | no | no |
 | Whale I | from 2026 | no | no | no | no | no | no | no |
-| Xia I | from 2025 | no | no | no | no | no | no | no |
+| Xia I | from 2025 | no | yes | no | no | no | no | no |
 | Yuan I | from 2016 | no | no |  | no | no | no | no |
 
 </details>
@@ -2251,7 +2321,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| C12 I | 1998 to 2001 | no | no | no | no |  | no | no |
+| C12 I | 1998 to 2001 | no | partly | no | no |  | no | no |
 
 </details>
 
@@ -2284,7 +2354,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| C25 I | 2010 to 2015 | no | no | no | no | no | no | no |
+| C25 I | 2010 to 2015 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -2331,7 +2401,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 400 I | 1950 to 1954 |  | no | no |  |  |  |  |
+| 400 I | 1950 to 1954 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -2346,20 +2416,20 @@ Share of generations with data; empty where the question does not apply.
 | BenBen II | 2010 to 2013 | yes | no | no | no | no | no | no |
 | BenBen III | 2014 to 2023 | yes | no | no | no | no | no | no |
 | CM7 I | 2003 to 2015 | no | no | no | no | no | no | no |
-| CM8 I | 2004 to 2015 | no | no | no | no | no | no | no |
-| CS15 I | 2015 to 2023 | no | no | no | no | no | no | no |
-| CS35 I | 2012 to 2022 | yes | no | no | no | no | no | no |
-| CS35 Plus I | from 2018 | yes | no | no | no | no | no | no |
+| CM8 I | 2004 to 2015 | no | partly | no | no | no | no | no |
+| CS15 I | 2015 to 2023 | no | partly | no | no | no | no | no |
+| CS35 I | 2012 to 2022 | yes | yes | no | no | no | no | no |
+| CS35 Plus I | from 2018 | yes | partly | no | no | no | no | no |
 | CS55 I | 2017 to 2024 | yes | no | no | no | no | no | no |
 | CS55 II | from 2021 | yes | no | no | no | no | no | no |
 | CS75 I | 2013 to 2024 | no | no | no | no | no | no | no |
 | CS75 II | from 2019 | no | no | no | no | no | no | no |
 | CS75 III | from 2024 | no | no | no | no | no | no | no |
 | CS75 Pro I | from 2019 | yes | no | no | no | no | no | no |
-| CS85 I | 2019 to 2025 | no | no | no | no | no | no | no |
+| CS85 I | 2019 to 2025 | no | partly | no | no | no | no | no |
 | CS95 I | 2017 to 2025 | no | no | no | no | no | no | no |
-| CX20 I | 2010 to 2016 | no | no | no | no | no | no | no |
-| CX30 I | 2008 to 2012 | no | no | no | no | no | no | no |
+| CX20 I | 2010 to 2016 | no | partly | no | no | no | no | no |
+| CX30 I | 2008 to 2012 | no | partly | no | no | no | no | no |
 | CX70 I | 2016 to 2023 | yes | no | no | no | no | no | no |
 | Eado I | 2012 to 2018 | yes | no | no | no | no | no | no |
 | Eado II | from 2018 | yes | no | no | no | no | no | no |
@@ -2368,7 +2438,7 @@ Share of generations with data; empty where the question does not apply.
 | Eado DT II | from 2018 | no | no | no | no | no | no | no |
 | Eulove I | 2013 to 2018 | no | no | no | no | no | no | no |
 | F70 I | from 2019 | yes | no | no | no | no | no | no |
-| Joice I | 2007 to 2009 | no | no | no | no | no | no | no |
+| Joice I | 2007 to 2009 | no | partly | no | no | no | no | no |
 | Kaicene F300 I | 2016 to 2025 | no | no | no | no | no | no | no |
 | Kaicene Honor S I | from 2011 | no | no | no | no | no | no | no |
 | Kaicene Raesor S50T I | 2018 to 2019 | no | no | no | no | no | no | no |
@@ -2377,7 +2447,7 @@ Share of generations with data; empty where the question does not apply.
 | Kuayue Kuayuexing I | from 2021 | no | no | no | no | no | no | no |
 | Kuayue Xingguang I | from 2025 | no | no |  | no | no | no | no |
 | Kuayue Xingta I | from 2025 | no | no | no | no | no | no | no |
-| Lamore I | from 2023 | no | no | no | no | no | no | no |
+| Lamore I | from 2023 | no | yes | no | no | no | no | no |
 | Linmax I | 2017 to 2020 | no | no | no | no | no | no | no |
 | Lumin I | from 2022 | no | no |  | no | no | no | no |
 | Nevo A06 I | from 2025 | no | no | no | no | no | no | no |
@@ -2391,7 +2461,7 @@ Share of generations with data; empty where the question does not apply.
 | Oshan COS1 I | 2018 to 2021 | no | no | no | no | no | no | no |
 | Oshan Cosmos I | 2018 to 2022 | no | no | no | no | no | no | no |
 | Oshan X70A I | 2017 to 2022 | no | no | no | no | no | no | no |
-| Raeton I | 2012 to 2019 | no | no | no | no | no | no | no |
+| Raeton I | 2012 to 2019 | no | yes | no | no | no | no | no |
 | Raeton Plus I | 2017 to 2022 | no | no | no | no | no | no | no |
 | Raeton Plus II | from 2022 | no | no | no | no | no | no | no |
 | Ruixing M80 I | from 2013 | no | no | no | no | no | no | no |
@@ -2402,8 +2472,8 @@ Share of generations with data; empty where the question does not apply.
 | Star S460 I | 2008 to 2015 | no | no | no | no | no | no | no |
 | Taurustar I | 2010 to 2015 | no | no | no | no | no | no | no |
 | UNI-K I | from 2020 | yes | no | no | no | no | no | no |
-| UNI-T I | from 2020 | no | no | no | no | no | no | no |
-| UNI-V I | from 2021 | no | no | no | no | no | no | no |
+| UNI-T I | from 2020 | no | yes | no | no | no | no | no |
+| UNI-V I | from 2021 | no | partly | no | no | no | no | no |
 | UNI-Z I | from 2022 | no | no | no | no | no | no | no |
 | X5 I | from 2020 | no | no | no | no | no | no | no |
 
@@ -2413,13 +2483,13 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| A6 I | 2018 to 2021 | no | no | no | no | no | no | no |
+| A6 I | 2018 to 2021 | no | partly | no | no | no | no | no |
 | Beidouxing I | 2004 to 2022 | no | no | no | no | no | no | no |
 | Beidouxing II | 2019 to 2022 | no | no | no | no | no | no | no |
-| Freedom I | 2007 to 2022 | no | no | no | no | no | no | no |
-| Ideal I | 2003 to 2016 | yes | no | no | no | no | no | no |
+| Freedom I | 2007 to 2022 | no | yes | no | no | no | no | no |
+| Ideal I | 2003 to 2016 | yes | yes | no | no | no | no | no |
 | M70 I | 2016 to 2019 | no | no | no | no | no | no | no |
-| Q7 I | 2017 to 2020 | no | no | no | no | no | no | no |
+| Q7 I | 2017 to 2020 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -2441,9 +2511,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Aerobus I | 1962 to 1977 |  | no | no |  |  |  |  |
-| Marathon I | 1960 to 1982 | no | no | no |  |  |  |  |
-| Superba I | 1959 to 1963 |  | no | no |  |  |  |  |
+| Aerobus I | 1962 to 1977 |  | partly | no |  |  |  |  |
+| Marathon I | 1960 to 1982 | no | partly | no |  |  |  |  |
+| Superba I | 1959 to 1963 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -2455,26 +2525,26 @@ Share of generations with data; empty where the question does not apply.
 | Tiggo 7 I | from 2016 | yes | yes | no | no | no | no | partly |
 | Tiggo 8 I | from 2018 | yes | yes | no | no | no | no | partly |
 | Arrizo 5 I | from 2016 | no | yes | no | no | no | no | partly |
-| A1 I | 2007 to 2015 | yes | no | no | no | no | no | no |
-| A3 I | 2008 to 2015 | yes | no | no | no | no | no | no |
-| A5 I | 2006 to 2010 | yes | no | no | no | no | no | no |
-| Arrizo 3 I | 2014 to 2020 | no | no | no | no | no | no | no |
+| A1 I | 2007 to 2015 | yes | yes | no | no | no | no | no |
+| A3 I | 2008 to 2015 | yes | partly | no | no | no | no | no |
+| A5 I | 2006 to 2010 | yes | yes | no | no | no | no | no |
+| Arrizo 3 I | 2014 to 2020 | no | yes | no | no | no | no | no |
 | Arrizo 5 Plus I | from 2018 | no | no | no | no | no | no | no |
-| Arrizo 7 I | 2013 to 2018 | yes | no | no | no | no | no | no |
-| Arrizo 8 I | from 2022 | no | no | no | no | no | no | no |
-| Cowin I | 2003 to 2016 | yes | no | no | no | no | no | no |
-| E3 I | 2013 to 2015 | no | no | no | no | no | no | no |
-| E5 I | 2011 to 2016 | yes | no | no | no | no | no | no |
-| Eastar I | 2004 to 2011 | yes | no | no | no | no | no | no |
+| Arrizo 7 I | 2013 to 2018 | yes | yes | no | no | no | no | no |
+| Arrizo 8 I | from 2022 | no | yes | no | no | no | no | no |
+| Cowin I | 2003 to 2016 | yes | yes | no | no | no | no | no |
+| E3 I | 2013 to 2015 | no | yes | no | no | no | no | no |
+| E5 I | 2011 to 2016 | yes | partly | no | no | no | no | no |
+| Eastar I | 2004 to 2011 | yes | partly | no | no | no | no | no |
 | Eastar Cross I | 2006 to 2015 | yes | no | no | no | no | no | no |
-| eQ1 I | from 2017 | yes | no |  | no | no | no | no |
-| eQ5 I | 2020 to 2023 | yes | no |  | no | no | no | no |
+| eQ1 I | from 2017 | yes | yes |  | no | no | no | no |
+| eQ5 I | 2020 to 2023 | yes | partly |  | no | no | no | no |
 | eQ7 I | from 2023 | yes | no |  | no | no | no | no |
 | Fulwin I | 1999 to 2008 | no | no | no | no | no | no | no |
-| Fulwin 2 I | 2009 to 2019 | no | no | no | no | no | no | no |
+| Fulwin 2 I | 2009 to 2019 | no | partly | no | no | no | no | no |
 | Fulwin A8 I | from 2023 | no | no | no | no | no | no | no |
 | Fulwin A9 I | from 2026 | no | no | no | no | no | no | no |
-| Fulwin A9L I | from 2025 | no | no | no | no | no | no | no |
+| Fulwin A9L I | from 2025 | no | yes | no | no | no | no | no |
 | Fulwin T11 I | from 2025 | no | no | no | no | no | no | no |
 | Fulwin T7 I | from 2025 | no | no | no | no | no | no | no |
 | Fulwin T9L I | from 2026 | no | no | no | no | no | no | no |
@@ -2492,28 +2562,28 @@ Share of generations with data; empty where the question does not apply.
 | Q I | from 2026 | no | no |  | no | no | no | no |
 | Q21 I | 2009 to 2014 | no | no | no | no | no | no | no |
 | Q22 I | 2009 to 2022 | no | no | no | no | no | no | no |
-| QQ Ice Cream I | from 2021 | no | no |  | no | no | no | no |
+| QQ Ice Cream I | from 2021 | no | partly |  | no | no | no | no |
 | QQ3 I | 2003 to 2023 | yes | no | no | no | no | no | no |
 | QQ3 II | 2013 to 2022 | yes | no | no | no | no | no | no |
 | QQ3 III | from 2026 | yes | no |  | no | no | no | no |
-| QQ6 I | 2006 to 2010 | yes | no | no | no | no | no | no |
-| QQme I | 2009 to 2011 | no | no | no | no | no | no | no |
+| QQ6 I | 2006 to 2010 | yes | yes | no | no | no | no | no |
+| QQme I | 2009 to 2011 | no | yes | no | no | no | no | no |
 | Rely H-series I | 2010 to 2021 | no | no | no | no | no | no | no |
 | Rely R08 I | from 2025 | no | no | no | no | no | no | no |
 | Rely X5 I | 2009 to 2012 | no | no | no | no | no | no | no |
 | Riich G5 I | 2009 to 2013 | no | no | no | no | no | no | no |
 | Riich G6 I | 2010 to 2013 | no | no | no | no | no | no | no |
-| Riich M1 I | 2009 to 2023 | yes | no | no | no | no | no | no |
-| Tansuo 06 I | from 2023 | no | no | no | no | no | no | no |
+| Riich M1 I | 2009 to 2023 | yes | yes | no | no | no | no | no |
+| Tansuo 06 I | from 2023 | no | yes | no | no | no | no | no |
 | Tiggo 3 I | 2005 to 2023 | yes | no | no | no | no | no | no |
-| Tiggo 3x I | from 2016 | yes | no | no | no | no | no | no |
-| Tiggo 5 I | 2013 to 2021 | no | no | no | no | no | no | no |
+| Tiggo 3x I | from 2016 | yes | yes | no | no | no | no | no |
+| Tiggo 5 I | 2013 to 2021 | no | yes | no | no | no | no | no |
 | Tiggo 7 II | from 2020 | no | no | no | no | no | no | no |
 | Tiggo 8 II | from 2024 | no | no | no | no | no | no | no |
 | Tiggo 8 III | from 2025 | no | no | no | no | no | no | no |
 | Tiggo 8 Plus I | from 2020 | no | no | no | no | no | no | no |
-| Tiggo 9 I | from 2023 | no | no | no | no | no | no | no |
-| Tiggo 9X I | from 2023 | no | no | no | no | no | no | no |
+| Tiggo 9 I | from 2023 | no | partly | no | no | no | no | no |
+| Tiggo 9X I | from 2023 | no | yes | no | no | no | no | no |
 | Tiggo V I | from 2026 | no | no | no | no | no | no | no |
 | Wujie Pro I | from 2022 | no | no |  | no | no | no | no |
 
@@ -2595,7 +2665,7 @@ Share of generations with data; empty where the question does not apply.
 | Cavalier II | 1995 to 2005 | yes | no | no | no |  | yes | partly |
 | Cobalt I | 2005 to 2010 | yes | no | no | yes | yes | yes | partly |
 | Cruze J400 | 2016 to 2019 | yes | partly | no | yes | yes | yes | partly |
-| Sonic T300 | 2012 to 2020 | yes | partly | no | yes | yes | yes | partly |
+| Sonic T300 | 2012 to 2020 | yes | no | no | yes | yes | yes | partly |
 | Spark M400 | 2016 to 2022 | yes | partly | no | yes | yes | yes | partly |
 | Volt I | 2011 to 2015 | yes | partly | no | yes | yes | yes | partly |
 | Volt II | 2016 to 2019 | yes | no | no | yes | yes | yes | partly |
@@ -2617,23 +2687,23 @@ Share of generations with data; empty where the question does not apply.
 | Onix II | from 2019 | yes | no | no | yes | yes | yes | no |
 | Sail II | 2010 to 2015 | yes | no | no | yes | yes | yes | no |
 | Sail III | from 2015 | yes | no | no | yes | yes | yes | no |
-| Spin I | from 2012 | yes | no | no | yes | yes | yes | no |
+| Spin I | from 2012 | yes | yes | no | yes | yes | yes | no |
 | Prizm I | 1998 to 2002 | yes | no | no | no |  | yes | no |
-| SS VF | 2014 to 2017 | yes | no | no | no | yes | yes | no |
+| SS VF | 2014 to 2017 | yes | yes | no | no | yes | yes | no |
 | Caprice PPV VI | 2011 to 2017 | yes | no | no | no | yes | yes | no |
 | City Express I | 2015 to 2018 | yes | no | no | no | yes | yes | no |
-| Independence AE | 1931 to 1931 |  | no | no |  |  |  |  |
-| Universal AD | 1930 to 1930 |  | no | no |  |  |  |  |
-| Confederate BA | 1932 to 1932 |  | no | no |  |  |  |  |
+| Independence AE | 1931 to 1931 |  | partly | no |  |  |  |  |
+| Universal AD | 1930 to 1930 |  | partly | no |  |  |  |  |
+| Confederate BA | 1932 to 1932 |  | partly | no |  |  |  |  |
 | Master I | 1933 to 1942 |  | no | no |  |  |  |  |
 | Standard I | 1933 to 1936 |  | no | no |  |  |  |  |
 | Deluxe I | 1941 to 1952 |  | no | no |  |  |  |  |
 | Fleetline I | 1941 to 1952 |  | no | no |  |  |  |  |
-| Fleetmaster I | 1946 to 1948 |  | no | no |  |  |  |  |
-| Stylemaster I | 1946 to 1948 |  | no | no |  |  |  |  |
-| 150 I | 1953 to 1957 |  | no | no |  |  |  |  |
+| Fleetmaster I | 1946 to 1948 |  | partly | no |  |  |  |  |
+| Stylemaster I | 1946 to 1948 |  | partly | no |  |  |  |  |
+| 150 I | 1953 to 1957 |  | partly | no |  |  |  |  |
 | 210 I | 1953 to 1957 |  | no | no |  |  |  |  |
-| Delray I | 1958 to 1958 |  | no | no |  |  |  |  |
+| Delray I | 1958 to 1958 |  | yes | no |  |  |  |  |
 | Bel Air I | 1950 to 1954 |  | no | no |  |  |  |  |
 | Bel Air II | 1955 to 1957 |  | no | no |  |  |  |  |
 | Bel Air III | 1958 to 1958 |  | no | no |  |  |  |  |
@@ -2650,12 +2720,12 @@ Share of generations with data; empty where the question does not apply.
 | Biscayne V | 1971 to 1975 |  | no | no |  |  |  |  |
 | Brookwood I | 1958 to 1961 |  | no | no |  |  |  |  |
 | Brookwood II | 1969 to 1972 |  | no | no |  |  |  |  |
-| Parkwood I | 1959 to 1961 |  | no | no |  |  |  |  |
+| Parkwood I | 1959 to 1961 |  | partly | no |  |  |  |  |
 | Kingswood I | 1959 to 1960 |  | no | no |  |  |  |  |
 | Kingswood II | 1969 to 1972 |  | no | no |  |  |  |  |
 | Townsman I | 1953 to 1957 |  | no | no |  |  |  |  |
 | Townsman II | 1969 to 1972 |  | no | no |  |  |  |  |
-| Yeoman I | 1958 to 1958 |  | no | no |  |  |  |  |
+| Yeoman I | 1958 to 1958 |  | yes | no |  |  |  |  |
 | Impala I | 1958 to 1958 |  | no | no |  |  |  |  |
 | Impala II | 1959 to 1960 |  | no | no |  |  |  |  |
 | Impala III | 1961 to 1964 |  | no | no |  |  |  |  |
@@ -2676,30 +2746,30 @@ Share of generations with data; empty where the question does not apply.
 | Nova III | 1968 to 1974 |  | no | no |  |  |  |  |
 | Nova IV | 1975 to 1979 |  | no | no |  |  |  |  |
 | Nova V | 1985 to 1988 | no | no | no |  |  |  |  |
-| Camaro I | 1967 to 1969 |  | no | no |  |  |  |  |
-| Camaro II | 1970 to 1981 | no | no | no |  |  |  |  |
-| Corvette C1 | 1953 to 1962 |  | no | no |  |  |  |  |
-| Corvette C2 | 1963 to 1967 |  | no | no |  |  |  |  |
-| Corvette C3 | 1968 to 1982 | yes | no | no |  |  |  |  |
+| Camaro I | 1967 to 1969 |  | partly | no |  |  |  |  |
+| Camaro II | 1970 to 1981 | no | yes | no |  |  |  |  |
+| Corvette C1 | 1953 to 1962 |  | yes | no |  |  |  |  |
+| Corvette C2 | 1963 to 1967 |  | yes | no |  |  |  |  |
+| Corvette C3 | 1968 to 1982 | yes | yes | no |  |  |  |  |
 | Corvair I | 1960 to 1964 |  | no | no |  |  |  |  |
 | Corvair II | 1965 to 1969 |  | no | no |  |  |  |  |
 | Corvair 95 I | 1961 to 1965 |  | no | no |  |  |  |  |
 | El Camino I | 1959 to 1960 |  | no | no |  |  |  |  |
-| El Camino II | 1964 to 1967 |  | no | no |  |  |  |  |
+| El Camino II | 1964 to 1967 |  | yes | no |  |  |  |  |
 | El Camino III | 1968 to 1972 |  | no | no |  |  |  |  |
 | El Camino IV | 1973 to 1977 |  | no | no |  |  |  |  |
 | El Camino V | 1978 to 1987 | no | no | no |  |  |  |  |
-| Monte Carlo I | 1970 to 1972 |  | no | no |  |  |  |  |
-| Monte Carlo II | 1973 to 1977 |  | no | no |  |  |  |  |
+| Monte Carlo I | 1970 to 1972 |  | yes | no |  |  |  |  |
+| Monte Carlo II | 1973 to 1977 |  | yes | no |  |  |  |  |
 | Monte Carlo III | 1978 to 1980 |  | no | no |  |  |  |  |
 | Monte Carlo IV | 1981 to 1988 | no | no | no |  |  |  |  |
-| Vega I | 1971 to 1977 |  | no | no |  |  |  |  |
+| Vega I | 1971 to 1977 |  | yes | no |  |  |  |  |
 | Monza (USA) I | 1975 to 1980 |  | no | no |  |  |  |  |
 | Metro I | 1998 to 2001 | yes | no | no | no |  | yes | no |
-| Sprint I | 1985 to 1988 | no | no | no |  |  |  |  |
+| Sprint I | 1985 to 1988 | no | partly | no |  |  |  |  |
 | Tracker (USA) I | 1989 to 1998 | no | no | no | no |  | yes | no |
 | Tracker (USA) II | 1999 to 2004 | no | no | no | no |  | yes | no |
-| Lumina APV I | 1990 to 1996 | no | no | no | no |  | yes | no |
+| Lumina APV I | 1990 to 1996 | no | partly | no | no |  | yes | no |
 | Captiva Sport I | 2007 to 2014 | no | no | no | no | yes | yes | no |
 | Spark EV M300 | 2014 to 2016 | no | no |  | no | yes | yes | no |
 | BrightDrop I | 2022 to 2025 | no | no |  | no | yes | yes | no |
@@ -2734,10 +2804,10 @@ Share of generations with data; empty where the question does not apply.
 | Corsa Pickup I | 1995 to 2003 | yes | no | no |  |  |  |  |
 | Chevy (Mexico) I | 1994 to 2011 | no | no | no | no | yes | yes | no |
 | Classic (South America) I | 2002 to 2016 | yes | no | no | no | yes | yes | no |
-| Celta I | 2000 to 2015 | no | no | no | no | yes | yes | no |
+| Celta I | 2000 to 2015 | no | yes | no | no | yes | yes | no |
 | Prisma I | 2006 to 2012 | no | no | no | no | yes | yes | no |
 | Prisma II | 2012 to 2024 | yes | no | no | no | yes | yes | no |
-| Agile I | 2009 to 2016 | no | no | no | no | yes | yes | no |
+| Agile I | 2009 to 2016 | no | yes | no | no | yes | yes | no |
 | Cobalt II | 2011 to 2024 | yes | no | no | partly | yes | yes | no |
 | Montana I | 2003 to 2010 | yes | no | no | no | yes | yes | no |
 | Montana II | 2010 to 2021 | yes | no | no | no | yes | yes | no |
@@ -2749,11 +2819,11 @@ Share of generations with data; empty where the question does not apply.
 | Blazer (Brazil) I | 1995 to 2011 | no | no | no | no | yes | yes | no |
 | Grand Blazer I | 1997 to 2001 | no | no | no |  |  |  |  |
 | Silverado (Brazil) I | 1997 to 2002 | no | no | no |  |  |  |  |
-| Opala I | 1968 to 1992 | no | no | no |  |  |  |  |
+| Opala I | 1968 to 1992 | no | yes | no |  |  |  |  |
 | Chevette (Brazil) I | 1973 to 1993 | no | no | no |  |  |  |  |
 | Marajó I | 1980 to 1989 | no | no | no |  |  |  |  |
-| Chevy 500 I | 1983 to 1995 | no | no | no |  |  |  |  |
-| Monza (Brazil) I | 1982 to 1996 | no | no | no |  |  |  |  |
+| Chevy 500 I | 1983 to 1995 | no | partly | no |  |  |  |  |
+| Monza (Brazil) I | 1982 to 1996 | no | partly | no |  |  |  |  |
 | Kadett (Brazil) I | 1989 to 1998 | no | no | no |  |  |  |  |
 | Ipanema I | 1989 to 1997 | no | no | no |  |  |  |  |
 | Omega A | 1992 to 1998 | no | no | no |  |  |  |  |
@@ -2767,21 +2837,21 @@ Share of generations with data; empty where the question does not apply.
 | Combo B | 1998 to 2012 | no | no | no | no | yes | yes | no |
 | Tracker (South America) I | 1999 to 2008 | no | no | no | no | yes | yes | no |
 | Tracker (South America) II | 2013 to 2020 | yes | no | no | no | yes | yes | no |
-| Tracker 2019 | from 2019 | yes | no | no | no | yes | yes | no |
+| Tracker 2019 | from 2019 | yes | yes | no | no | yes | yes | no |
 | Veraneio I | 1964 to 1994 | no | no | no |  |  |  |  |
 | Bonanza I | 1989 to 1994 | no | no | no |  |  |  |  |
 | 3100 (Brazil) I | 1958 to 1964 |  | no | no |  |  |  |  |
 | C-10 (Brazil) I | 1964 to 1984 | no | no | no |  |  |  |  |
-| D-20 I | 1985 to 1996 | no | no | no |  |  |  |  |
+| D-20 I | 1985 to 1996 | no | partly | no |  |  |  |  |
 | Trafic (Brazil) I | 1980 to 2002 | no | no | no |  |  |  |  |
-| 400 I | 1962 to 1974 |  | no | no |  |  |  |  |
-| Chevy (Argentina) I | 1968 to 1982 | no | no | no |  |  |  |  |
+| 400 I | 1962 to 1974 |  | partly | no |  |  |  |  |
+| Chevy (Argentina) I | 1968 to 1982 | no | partly | no |  |  |  |  |
 | Sail I | 2000 to 2009 | no | no | no | no | yes | yes | no |
 | Aveo 310C | from 2023 | no | no | no | yes | yes | yes | no |
 | Cavalier IV | 2016 to 2021 | no | no | no | no | yes | yes | no |
-| Monza (China) I | 2019 to 2026 | no | no | no | no | yes | yes | no |
+| Monza (China) I | 2019 to 2026 | no | partly | no | no | yes | yes | no |
 | Lova T250 | 2006 to 2010 | no | no | no | no | yes | yes | no |
-| Lova RV I | 2016 to 2019 | no | no | no | no | yes | yes | no |
+| Lova RV I | 2016 to 2019 | no | yes | no | no | yes | yes | no |
 | Menlo I | 2020 to 2026 | yes | no |  | no | yes | yes | no |
 | Captiva CN202S | from 2019 | yes | no | no | no | yes | yes | no |
 | Captiva EV I | from 2025 | no | no | no | no | yes | yes | no |
@@ -2793,7 +2863,7 @@ Share of generations with data; empty where the question does not apply.
 | N400 I | from 2019 | yes | no | no | no | yes | yes | no |
 | Optra (Egypt) I | 2014 to 2023 | no | no | no | no | yes | yes | no |
 | Enjoy I | 2013 to 2017 | no | no | no | no | yes | yes | no |
-| Tavera I | 2001 to 2017 | no | no | no | no | yes | yes | no |
+| Tavera I | 2001 to 2017 | no | yes | no | no | yes | yes | no |
 | Optra J200 | 2003 to 2013 | yes | no | no | no | yes | yes | no |
 | Lacetti (Uzbekistan) I | 2008 to 2024 | yes | no | no | no | yes | yes | no |
 | Nexia I | 1996 to 2016 | no | no | no | no | yes | yes | no |
@@ -2801,11 +2871,11 @@ Share of generations with data; empty where the question does not apply.
 | Damas I | 2008 to 2019 | no | no | no | no | yes | yes | no |
 | Lanos T150 | 1997 to 2017 | no | no | no | no | yes | yes | no |
 | Niva I | 2003 to 2020 | yes | no | no | no | yes | yes | no |
-| Evanda I | 2000 to 2006 | yes | partly | no | no |  | yes | no |
+| Evanda I | 2000 to 2006 | yes | yes | no | no |  | yes | no |
 | Alero I | 1999 to 2004 | no | partly | no | no |  | yes | no |
 | Spark M100 | 1998 to 2005 | no | no | no | no |  | yes | no |
 | Spark M200 Export | 2005 to 2017 | yes | no | no | partly | yes | yes | no |
-| Beat M300 | 2009 to 2023 | yes | no | no | no | yes | yes | no |
+| Beat M300 | 2009 to 2023 | yes | yes | no | no | yes | yes | no |
 | Vivant U100 | 2005 to 2010 | yes | no | no | no | yes | yes | no |
 | Lumina III | 1998 to 2006 | no | no | no | no |  | yes | no |
 | Lumina IV | 2006 to 2013 | no | no | no | no | yes | yes | no |
@@ -2871,11 +2941,11 @@ Share of generations with data; empty where the question does not apply.
 | Concorde II | 1998 to 2004 | yes | no | no | no |  | yes | partly |
 | Crossfire I | 2003 to 2008 | yes | yes | no | no | yes | yes | partly |
 | Pacifica I | 2004 to 2008 | yes | no | no | yes | yes | yes | partly |
-| Aspen I | 2007 to 2009 | yes | no | no | no | yes | yes | no |
-| Cirrus I | 1995 to 2000 | yes | no | no | no |  | yes | no |
+| Aspen I | 2007 to 2009 | yes | yes | no | no | yes | yes | no |
+| Cirrus I | 1995 to 2000 | yes | yes | no | no |  | yes | no |
 | LHS I | 1994 to 1997 | yes | no | no | no |  | yes | no |
 | LHS II | 1999 to 2001 | yes | no | no | no |  | yes | no |
-| Stratus I | 1995 to 2000 | yes | no | no | no |  | yes | no |
+| Stratus I | 1995 to 2000 | yes | partly | no | no |  | yes | no |
 | Neon I | 1995 to 1999 | yes | no | no | no |  | yes | no |
 | Voyager I | 1988 to 1990 | yes | no | no |  |  |  |  |
 | Saratoga (Europe) VI | 1989 to 1995 | yes | no | no |  |  |  |  |
@@ -2883,13 +2953,13 @@ Share of generations with data; empty where the question does not apply.
 | Vision I | 1993 to 1997 | yes | no | no | no |  | yes | no |
 | Ypsilon I | 2011 to 2015 | no | no | no | no | yes | yes | no |
 | Delta I | 2011 to 2014 | no | no | no | no | yes | yes | no |
-| Avenger I | 1976 to 1979 |  | no | no |  |  |  |  |
-| Sunbeam I | 1977 to 1979 |  | no | no |  |  |  |  |
+| Avenger I | 1976 to 1979 |  | yes | no |  |  |  |  |
+| Sunbeam I | 1977 to 1979 |  | yes | no |  |  |  |  |
 | Hunter I | 1977 to 1979 |  | no | no |  |  |  |  |
 | Alpine C6 | 1975 to 1979 |  | no | no |  |  |  |  |
 | 180 and 2 Litre I | 1970 to 1980 |  | no | no |  |  |  |  |
-| Horizon I | 1977 to 1986 | no | no | no |  |  |  |  |
-| Airflow I | 1934 to 1937 |  | no | no |  |  |  |  |
+| Horizon I | 1977 to 1986 | no | yes | no |  |  |  |  |
+| Airflow I | 1934 to 1937 |  | partly | no |  |  |  |  |
 | Airstream I | 1935 to 1936 |  | no | no |  |  |  |  |
 | Royal I | 1937 to 1942 |  | no | no |  |  |  |  |
 | Royal II | 1946 to 1950 |  | no | no |  |  |  |  |
@@ -2935,14 +3005,14 @@ Share of generations with data; empty where the question does not apply.
 | Cordoba II | 1980 to 1983 | no | no | no |  |  |  |  |
 | LeBaron I | 1977 to 1981 | no | no | no |  |  |  |  |
 | LeBaron II | 1982 to 1988 | yes | no | no |  |  |  |  |
-| LeBaron GTS I | 1985 to 1989 | no | no | no |  |  |  |  |
+| LeBaron GTS I | 1985 to 1989 | no | yes | no |  |  |  |  |
 | LeBaron Sedan III (Sedan) | 1990 to 1994 | no | no | no |  |  |  |  |
 | Fifth Avenue II | 1982 to 1989 | yes | no | no |  |  |  |  |
 | Fifth Avenue III | 1990 to 1993 | no | no | no |  |  |  |  |
-| E-Class I | 1983 to 1984 | no | no | no |  |  |  |  |
-| Executive I | 1983 to 1986 | no | no | no |  |  |  |  |
-| Laser I | 1984 to 1986 | no | no | no |  |  |  |  |
-| TC by Maserati I | 1989 to 1991 | yes | no | no |  |  |  |  |
+| E-Class I | 1983 to 1984 | no | yes | no |  |  |  |  |
+| Executive I | 1983 to 1986 | no | partly | no |  |  |  |  |
+| Laser I | 1984 to 1986 | no | yes | no |  |  |  |  |
+| TC by Maserati I | 1989 to 1991 | yes | yes | no |  |  |  |  |
 | Concorde I | 1993 to 1997 | yes | no | no | no |  | yes | no |
 | Town & Country (1941 to 1988) I to XI | 1941 to 1988 | no | no | no |  |  |  |  |
 | Conquest I | 1987 to 1989 | yes | no | no |  |  |  |  |
@@ -3042,9 +3112,9 @@ Share of generations with data; empty where the question does not apply.
 | Jumper II | from 2006 | yes | no | no | no | yes | no | no |
 | Ami I | from 2020 | yes | partly |  |  |  |  |  |
 | Nemo I | 2008 to 2018 | yes | yes | no | no | yes | no | no |
-| C3 Pluriel I | 2003 to 2010 | yes | no | no | no | yes | no | no |
-| C3 Picasso I | 2009 to 2017 | yes | no | no | no | yes | no | no |
-| C4 Aircross I | 2012 to 2017 | yes | no | no | no | yes | no | no |
+| C3 Pluriel I | 2003 to 2010 | yes | yes | no | no | yes | no | no |
+| C3 Picasso I | 2009 to 2017 | yes | partly | no | no | yes | no | no |
+| C4 Aircross I | 2012 to 2017 | yes | yes | no | no | yes | no | no |
 | C-Elysée I | 2012 to 2022 | yes | no | no | no | yes | no | no |
 | Basalt I | from 2024 | no | no | no | no | yes | no | no |
 | C4 Lounge I | 2012 to 2021 | no | no | no | no | yes | no | no |
@@ -3052,31 +3122,31 @@ Share of generations with data; empty where the question does not apply.
 | C3 (Latin America) III | from 2022 | no | no | no | no | yes | no | no |
 | C3 Aircross (Latin America) I | 2010 to 2021 | no | no | no | no | yes | no | no |
 | C3 Aircross (Latin America) II | from 2023 | no | no | no | no | yes | no | no |
-| DS I | 1955 to 1975 |  | no | no |  |  |  |  |
-| Traction Avant I | 1934 to 1957 |  | no | no |  |  |  |  |
-| Dyane I | 1967 to 1983 | no | no | no |  |  |  |  |
-| Méhari I | 1968 to 1987 | no | no | no |  |  |  |  |
+| DS I | 1955 to 1975 |  | partly | no |  |  |  |  |
+| Traction Avant I | 1934 to 1957 |  | yes | no |  |  |  |  |
+| Dyane I | 1967 to 1983 | no | yes | no |  |  |  |  |
+| Méhari I | 1968 to 1987 | no | yes | no |  |  |  |  |
 | C25 I | 1981 to 1993 | yes | no | no |  |  |  |  |
-| C15 I | 1984 to 2006 | no | no | no | no |  | no | no |
-| Acadiane I | 1977 to 1987 | no | no | no |  |  |  |  |
+| C15 I | 1984 to 2006 | no | partly | no | no |  | no | no |
+| Acadiane I | 1977 to 1987 | no | yes | no |  |  |  |  |
 | H I | 1947 to 1981 | no | no | no |  |  |  |  |
-| Ami 6 I | 1961 to 1969 |  | no | no |  |  |  |  |
-| Ami 8 I | 1969 to 1978 |  | no | no |  |  |  |  |
-| GS I | 1970 to 1979 |  | no | no |  |  |  |  |
-| GS Birotor I | 1973 to 1975 |  | no | no |  |  |  |  |
-| SM I | 1970 to 1975 |  | no | no |  |  |  |  |
-| 2CV Fourgonnette I | 1951 to 1981 | no | no | no |  |  |  |  |
+| Ami 6 I | 1961 to 1969 |  | yes | no |  |  |  |  |
+| Ami 8 I | 1969 to 1978 |  | partly | no |  |  |  |  |
+| GS I | 1970 to 1979 |  | partly | no |  |  |  |  |
+| GS Birotor I | 1973 to 1975 |  | partly | no |  |  |  |  |
+| SM I | 1970 to 1975 |  | yes | no |  |  |  |  |
+| 2CV Fourgonnette I | 1951 to 1981 | no | partly | no |  |  |  |  |
 | C35 I | 1974 to 1992 | no | no | no |  |  |  |  |
-| LNA I | 1976 to 1986 | no | no | no |  |  |  |  |
-| Axel I | 1984 to 1990 | no | no | no |  |  |  |  |
-| Rosalie I | 1932 to 1938 |  | no | no |  |  |  |  |
+| LNA I | 1976 to 1986 | no | yes | no |  |  |  |  |
+| Axel I | 1984 to 1990 | no | yes | no |  |  |  |  |
+| Rosalie I | 1932 to 1938 |  | partly | no |  |  |  |  |
 | C4 1928 | 1930 to 1932 |  | no | no |  |  |  |  |
 | C6 1928 | 1930 to 1932 |  | no | no |  |  |  |  |
-| M35 I | 1969 to 1971 |  | no | no |  |  |  |  |
-| Bijou I | 1959 to 1964 |  | no | no |  |  |  |  |
-| TUB I | 1939 to 1941 |  | no | no |  |  |  |  |
-| E-Méhari I | 2016 to 2019 | yes | partly |  | no | yes | no | no |
-| FAF I | 1973 to 1981 | no | no | no |  |  |  |  |
+| M35 I | 1969 to 1971 |  | yes | no |  |  |  |  |
+| Bijou I | 1959 to 1964 |  | yes | no |  |  |  |  |
+| TUB I | 1939 to 1941 |  | partly | no |  |  |  |  |
+| E-Méhari I | 2016 to 2019 | yes | yes |  | no | yes | no | no |
+| FAF I | 1973 to 1981 | no | yes | no |  |  |  |  |
 | 3CV (Chile) Citroneta | 1953 to 1979 |  | no | no |  |  |  |  |
 | C3 (Brazil) I | 2003 to 2012 | no | no | no | no | yes | no | no |
 | C3 (Brazil) II | 2012 to 2020 | no | no | no | no | yes | no | no |
@@ -3085,15 +3155,15 @@ Share of generations with data; empty where the question does not apply.
 | Berlingo (Argentina) I | 1998 to 2026 | no | no | no | no | yes | no | no |
 | Jumper (Brazil) I | 2000 to 2016 | no | no | no | no | yes | no | no |
 | Fukang I | 1992 to 2009 | no | no | no | no | yes | no | no |
-| Elysée I | 2002 to 2013 | no | no | no | no | yes | no | no |
+| Elysée I | 2002 to 2013 | no | yes | no | no | yes | no | no |
 | C2 (China) I | 2006 to 2013 | no | no | no | no | yes | no | no |
 | C-Triomphe I | 2006 to 2016 | no | no | no | no | yes | no | no |
 | C-Quatre I | 2009 to 2015 | no | no | no | no | yes | no | no |
 | C4 (China) Sedan | 2015 to 2019 | no | no | no | no | yes | no | no |
 | C4L I | 2012 to 2020 | no | no | no | no | yes | no | no |
-| C5 (China) II | 2008 to 2021 | no | no | no | no | yes | no | no |
+| C5 (China) II | 2008 to 2021 | no | yes | no | no | yes | no | no |
 | C6 (China) II | 2016 to 2023 | no | no | no | no | yes | no | no |
-| C3-XR I | from 2014 | no | no | no | no | yes | no | no |
+| C3-XR I | from 2014 | no | partly | no | no | yes | no | no |
 | C3L I | 2020 to 2021 | no | no | no | no | yes | no | no |
 | C4 Aircross (China) I | 2018 to 2020 | no | no | no | no | yes | no | no |
 | C4 Cactus (Brazil) I | 2018 to 2024 | no | no | no | no | yes | no | no |
@@ -3112,7 +3182,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| V16T I | 1991 to 2003 | no | no | no |  |  |  |  |
+| V16T I | 1991 to 2003 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -3120,8 +3190,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Series I I | 1975 to 1979 |  | no | no |  |  |  |  |
-| Series II II | 1979 to 1982 | no | no | no |  |  |  |  |
+| Series I I | 1975 to 1979 |  | yes | no |  |  |  |  |
+| Series II II | 1979 to 1982 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -3162,7 +3232,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Guppy I | 1961 to 1961 |  | no | no |  |  |  |  |
+| Guppy I | 1961 to 1961 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -3178,7 +3248,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| C6W I | 2004 to 2016 | no | no | no | no | no | no | no |
+| C6W I | 2004 to 2016 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -3186,8 +3256,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| C3 I | 2014 to 2020 | no | no | no | no | no | no | no |
-| X3 I | 2016 to 2022 | no | no | no | no | no | no | no |
+| C3 I | 2014 to 2020 | no | partly | no | no | no | no | no |
+| X3 I | 2016 to 2022 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -3234,15 +3304,15 @@ Share of generations with data; empty where the question does not apply.
 | Spring II | from 2026 | no | no |  | yes | yes | no | no |
 | Bigster I | from 2025 | yes | yes | no | no | yes | no | no |
 | Striker I | from 2026 | no | no | no | no | yes | no | no |
-| 1100 I | 1968 to 1971 |  | no | no |  |  |  |  |
+| 1100 I | 1968 to 1971 |  | yes | no |  |  |  |  |
 | 1310 I | 1979 to 2004 | no | no | no |  |  |  |  |
 | 1320 I | 1987 to 1990 | no | no | no |  |  |  |  |
 | 1325 I | 1991 to 1996 | no | no | no |  |  |  |  |
 | 500 Lastun I | 1988 to 1991 | no | no | no |  |  |  |  |
-| Nova I | 1995 to 2000 | no | no | no |  |  |  |  |
-| SupeRNova I | 2000 to 2003 | no | no | no | no |  | no | no |
-| Solenza I | 2003 to 2005 | no | no | no | no |  | no | no |
-| Pick-Up I | 1975 to 2006 | no | no | no |  |  |  |  |
+| Nova I | 1995 to 2000 | no | yes | no |  |  |  |  |
+| SupeRNova I | 2000 to 2003 | no | yes | no | no |  | no | no |
+| Solenza I | 2003 to 2005 | no | yes | no | no |  | no | no |
+| Pick-Up I | 1975 to 2006 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -3281,12 +3351,12 @@ Share of generations with data; empty where the question does not apply.
 | Royale II | 1978 to 1993 | no | no | no |  |  |  |  |
 | Maepsy I | 1977 to 1989 | no | no | no |  |  |  |  |
 | LeMans I | 1986 to 1997 | no | no | no |  |  |  |  |
-| Prince I | 1991 to 1999 | yes | no | no |  |  |  |  |
+| Prince I | 1991 to 1999 | yes | yes | no |  |  |  |  |
 | Arcadia I | 1994 to 1999 | no | no | no |  |  |  |  |
-| Damas I | 1991 to 2021 | yes | no | no | no | no | no | no |
+| Damas I | 1991 to 2021 | yes | partly | no | no | no | no | no |
 | Matiz M200 | 2005 to 2009 | no | no | no | no | no | no | no |
 | Matiz (Uzbekistan) M150 | 2000 to 2016 | yes | no | no | no | no | no | no |
-| Tosca V250 | 2006 to 2011 | no | no | no | no | no | no | no |
+| Tosca V250 | 2006 to 2011 | no | yes | no | no | no | no | no |
 | Winstorm C100 | 2006 to 2011 | yes | no | no | no | no | no | no |
 | Lacetti Premiere J300 | 2008 to 2011 | no | no | no | no | no | no | no |
 | Gentra T250 | 2005 to 2011 | no | no | no | no | no | no | no |
@@ -3299,13 +3369,13 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 600 I | 1959 to 1963 |  | no | no |  |  |  |  |
-| Daffodil I | 1961 to 1967 |  | no | no |  |  |  |  |
-| 33 I | 1967 to 1974 |  | no | no |  |  |  |  |
-| 44 I | 1966 to 1974 |  | no | no |  |  |  |  |
-| 46 I | 1974 to 1976 |  | no | no |  |  |  |  |
-| 55 I | 1967 to 1972 |  | no | no |  |  |  |  |
-| 66 I | 1972 to 1975 |  | no | no |  |  |  |  |
+| 600 I | 1959 to 1963 |  | yes | no |  |  |  |  |
+| Daffodil I | 1961 to 1967 |  | partly | no |  |  |  |  |
+| 33 I | 1967 to 1974 |  | yes | no |  |  |  |  |
+| 44 I | 1966 to 1974 |  | yes | no |  |  |  |  |
+| 46 I | 1974 to 1976 |  | yes | no |  |  |  |  |
+| 55 I | 1967 to 1972 |  | yes | no |  |  |  |  |
+| 66 I | 1972 to 1975 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -3336,10 +3406,10 @@ Share of generations with data; empty where the question does not apply.
 | Cuore L70 | 1985 to 1990 | no | no | no |  |  |  |  |
 | Mira Gino L700 | 1999 to 2004 | no | no | no | no |  | no | no |
 | Mira Gino L650 | 2004 to 2009 | no | no | no | no | no | no | no |
-| Mira Cocoa L675 | 2009 to 2018 | no | no | no | no | no | no | no |
+| Mira Cocoa L675 | 2009 to 2018 | no | yes | no | no | no | no | no |
 | Mira e:S LA300 | 2011 to 2017 | no | no | no | no | no | no | no |
 | Mira e:S LA350 | from 2017 | no | no | no | no | no | no | no |
-| Mira Tocot LA550 | 2018 to 2023 | no | no | no | no | no | no | no |
+| Mira Tocot LA550 | 2018 to 2023 | no | yes | no | no | no | no | no |
 | Move L600 | 1995 to 1998 | no | partly | no |  |  |  |  |
 | Move L900 | 1998 to 2002 | no | partly | no | no |  | no | no |
 | Move L150 | 2002 to 2006 | no | no | no | no |  | no | no |
@@ -3349,13 +3419,13 @@ Share of generations with data; empty where the question does not apply.
 | Move LA850 | from 2025 | no | no | no | no | no | no | no |
 | Move Canbus LA800 | 2016 to 2022 | no | no | no | no | no | no | no |
 | Move Canbus LA850 | from 2022 | no | no | no | no | no | no | no |
-| Move Conte L575 | 2008 to 2017 | no | no | no | no | no | no | no |
-| Move Latte L550 | 2004 to 2009 | no | no | no | no | no | no | no |
+| Move Conte L575 | 2008 to 2017 | no | yes | no | no | no | no | no |
+| Move Latte L550 | 2004 to 2009 | no | yes | no | no | no | no | no |
 | Tanto L350 | 2003 to 2007 | no | no | no | no |  | no | no |
 | Tanto L375 | 2007 to 2013 | no | no | no | no | no | no | no |
 | Tanto LA600 | 2013 to 2019 | no | no | no | no | no | no | no |
 | Tanto LA650 | from 2019 | no | no | no | no | no | no | no |
-| Tanto Exe L455 | 2009 to 2015 | no | no | no | no | no | no | no |
+| Tanto Exe L455 | 2009 to 2015 | no | yes | no | no | no | no | no |
 | Hijet L35 | 1960 to 1966 |  | no | no |  |  |  |  |
 | Hijet S35 | 1964 to 1968 |  | no | no |  |  |  |  |
 | Hijet S37 | 1968 to 1972 |  | no | no |  |  |  |  |
@@ -3371,52 +3441,83 @@ Share of generations with data; empty where the question does not apply.
 | Zebra S88 | 1986 to 1996 | no | no | no |  |  |  |  |
 | Zebra S90 | 1995 to 2007 | no | no | no |  |  |  |  |
 | Gran Max S400 | from 2007 | no | no | no | no | no | no | no |
-| Luxio S400 | from 2009 | no | no | no | no | no | no | no |
+| Luxio S400 | from 2009 | no | yes | no | no | no | no | no |
 | Xenia F600 | 2003 to 2011 | no | no | no | no | no | no | no |
 | Xenia F650 | 2011 to 2023 | no | no | no | no | no | no | no |
 | Xenia W100 | from 2021 | no | no | no | no | no | no | no |
-| Sigra B400 | from 2016 | no | no | no | no | no | no | no |
+| Sigra B400 | from 2016 | no | yes | no | no | no | no | no |
 | Ayla B100 | 2013 to 2023 | no | no | no | no | no | no | no |
 | Ayla A350 | from 2023 | no | no | no | no | no | no | no |
 | Terios F800 | from 2017 | no | no | no | yes | no | no | no |
-| Terios Kid J111 | 1998 to 2012 | no | no | no | no | no | no | no |
+| Terios Kid J111 | 1998 to 2012 | no | yes | no | no | no | no | no |
 | Taruna F500 | 1999 to 2006 | no | no | no | no |  | no | no |
-| Rocky A200 | from 2019 | no | no | no | no | no | no | no |
+| Rocky A200 | from 2019 | no | yes | no | no | no | no | no |
 | Rugger F70 | 1984 to 2007 | no | no | no | no |  | no | no |
 | Taft F10 | 1974 to 1984 | no | no | no |  |  |  |  |
-| Taft LA900 | from 2020 | no | no | no | no | no | no | no |
+| Taft LA900 | from 2020 | no | yes | no | no | no | no | no |
 | Boon M600 | 2010 to 2016 | no | no | no | no | no | no | no |
 | Boon M700 | 2016 to 2023 | no | no | no | no | no | no | no |
-| Boon Luminas M502 | 2008 to 2012 | no | no | no | no | no | no | no |
+| Boon Luminas M502 | 2008 to 2012 | no | yes | no | no | no | no | no |
 | Sirion M600 | 2011 to 2018 | no | no | no | no | no | no | no |
 | Sirion M800 | from 2018 | no | no | no | no | no | no | no |
-| Thor M900 | from 2016 | no | no | no | no | no | no | no |
-| Cast LA250 | 2015 to 2023 | no | no | no | no | no | no | no |
-| Wake LA700 | 2014 to 2022 | no | no | no | no | no | no | no |
+| Thor M900 | from 2016 | no | yes | no | no | no | no | no |
+| Cast LA250 | 2015 to 2023 | no | yes | no | no | no | no | no |
+| Wake LA700 | 2014 to 2022 | no | yes | no | no | no | no | no |
 | Copen LA400 | 2014 to 2026 | no | no | no | no | no | no | no |
-| Esse L235 | 2005 to 2011 | no | no | no | no | no | no | no |
-| Sonica L405 | 2006 to 2009 | no | no | no | no | no | no | no |
-| Naked L750 | 1999 to 2003 | no | no | no | no |  | no | no |
-| Max L950 | 2001 to 2005 | no | no | no | no |  | no | no |
+| Esse L235 | 2005 to 2011 | no | yes | no | no | no | no | no |
+| Sonica L405 | 2006 to 2009 | no | yes | no | no | no | no | no |
+| Naked L750 | 1999 to 2003 | no | yes | no | no |  | no | no |
+| Max L950 | 2001 to 2005 | no | yes | no | no |  | no | no |
 | Opti L300 | 1992 to 1998 | no | no | no |  |  |  |  |
 | Opti L800 | 1998 to 2002 | no | no | no | no |  | no | no |
-| Leeza L100 | 1986 to 1993 | no | no | no |  |  |  |  |
+| Leeza L100 | 1986 to 1993 | no | yes | no |  |  |  |  |
 | Midget MP | 1957 to 1972 |  | no | no |  |  |  |  |
 | Midget K100 | 1996 to 2001 | no | no | no | no |  | no | no |
 | Charade G10 | 1977 to 1983 | no | no | no |  |  |  |  |
 | Charmant A10 | 1974 to 1981 | no | no | no |  |  |  |  |
 | Charmant A35 | 1981 to 1988 | no | no | no |  |  |  |  |
-| Fellow L37 | 1966 to 1970 |  | no | no |  |  |  |  |
-| Fellow Max L38 | 1970 to 1976 |  | no | no |  |  |  |  |
+| Fellow L37 | 1966 to 1970 |  | yes | no |  |  |  |  |
+| Fellow Max L38 | 1970 to 1976 |  | yes | no |  |  |  |  |
 | Max Cuore L40 | 1976 to 1980 |  | no | no |  |  |  |  |
-| Consorte EP30 | 1969 to 1977 |  | no | no |  |  |  |  |
-| Compagno F30 | 1963 to 1970 |  | no | no |  |  |  |  |
+| Consorte EP30 | 1969 to 1977 |  | yes | no |  |  |  |  |
+| Compagno F30 | 1963 to 1970 |  | yes | no |  |  |  |  |
 | Altis XV20 | 2000 to 2001 | no | no | no | no |  | no | no |
 | Altis XV30 | 2001 to 2006 | no | no | no | no |  | no | no |
 | Altis XV40 | 2006 to 2011 | no | no | no | no | no | no | no |
 | Altis XV50 | 2012 to 2017 | no | no | no | no | no | no | no |
 | Altis XV70 | 2017 to 2023 | no | no | no | no | no | no | no |
-| Mebius ZVW41 | 2013 to 2021 | no | no | no | no | no | no | no |
+| Mebius ZVW41 | 2013 to 2021 | no | yes | no | no | no | no | no |
+
+</details>
+
+<details><summary>Daimler (24)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Fifteen I | 1932 to 1935 |  | no | no |  |  |  |  |
+| DB18 I | 1939 to 1953 |  | no | no |  |  |  |  |
+| DE I | 1946 to 1953 |  | no | no |  |  |  |  |
+| Regency I | 1951 to 1958 |  | no | no |  |  |  |  |
+| Conquest I | 1953 to 1958 |  | no | no |  |  |  |  |
+| Majestic I | 1958 to 1962 |  | no | no |  |  |  |  |
+| Majestic Major I | 1960 to 1968 |  | no | no |  |  |  |  |
+| SP250 I | 1959 to 1964 |  | no | no |  |  |  |  |
+| V8-250 I | 1962 to 1969 |  | no | no |  |  |  |  |
+| Sovereign 420 | 1966 to 1969 |  | no | no |  |  |  |  |
+| Sovereign Series I | 1969 to 1973 |  | no | no |  |  |  |  |
+| Sovereign Series II | 1973 to 1979 |  | no | no |  |  |  |  |
+| Sovereign Series III | 1979 to 1983 | no | no | no |  |  |  |  |
+| 4.2 Series III | 1983 to 1987 | no | no | no |  |  |  |  |
+| Double-Six Series I | 1972 to 1973 |  | no | no |  |  |  |  |
+| Double-Six Series II | 1973 to 1979 |  | no | no |  |  |  |  |
+| Double-Six Series III | 1979 to 1992 | no | no | no |  |  |  |  |
+| Double-Six XJ81 | 1993 to 1994 | no | no | no |  |  |  |  |
+| Double-Six X305 | 1994 to 1997 | no | no | no | no |  | no | no |
+| DS420 I | 1968 to 1992 | no | no | no |  |  |  |  |
+| 4.0 XJ40 | 1986 to 1994 | no | no | no |  |  |  |  |
+| Six X300 | 1994 to 1997 | no | no | no | no |  | no | no |
+| Eight X308 | 1997 to 2002 | no | no | no | no |  | no | no |
+| Super Eight X350 | 2005 to 2009 | no | no | no | no | no | no | no |
 
 </details>
 
@@ -3424,7 +3525,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Stradale I | from 2017 | no | no | no | no | no | no | no |
+| Stradale I | from 2017 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -3452,7 +3553,7 @@ Share of generations with data; empty where the question does not apply.
 | 1200 Pickup B120 | 1971 to 2008 | no | no | no | no | yes | yes | no |
 | 240Z S30 | 1969 to 1973 |  | no | no |  |  |  |  |
 | 260Z S30 | 1974 to 1978 |  | no | no |  |  |  |  |
-| 280ZX S130 | 1978 to 1983 | no | no | no |  |  |  |  |
+| 280ZX S130 | 1978 to 1983 | no | partly | no |  |  |  |  |
 | Bluebird 310 | 1959 to 1963 |  | no | no |  |  |  |  |
 | Bluebird 410 | 1963 to 1967 |  | no | no |  |  |  |  |
 | Bluebird 510 | 1967 to 1973 |  | no | no |  |  |  |  |
@@ -3461,11 +3562,11 @@ Share of generations with data; empty where the question does not apply.
 | Cherry E10 | 1970 to 1977 |  | no | no |  |  |  |  |
 | Cherry F10 | 1974 to 1978 |  | no | no |  |  |  |  |
 | Cherry N10 | 1978 to 1982 | no | no | no |  |  |  |  |
-| DA DA | 1947 to 1950 |  | no | no |  |  |  |  |
+| DA DA | 1947 to 1950 |  | yes | no |  |  |  |  |
 | DB DB | 1948 to 1954 |  | no | no |  |  |  |  |
-| DC-3 DC-3 | 1952 to 1952 |  | no | no |  |  |  |  |
+| DC-3 DC-3 | 1952 to 1952 |  | partly | no |  |  |  |  |
 | DS DS | 1950 to 1954 |  | no | no |  |  |  |  |
-| Go AD0 | 2014 to 2022 | no | no | no | no | yes | yes | no |
+| Go AD0 | 2014 to 2022 | no | yes | no | no | yes | yes | no |
 | Roadster I | 1932 to 1941 |  | no | no |  |  |  |  |
 | Sports S211 | 1959 to 1960 |  | no | no |  |  |  |  |
 | Sports SPL212 | 1960 to 1962 |  | no | no |  |  |  |  |
@@ -3483,18 +3584,18 @@ Share of generations with data; empty where the question does not apply.
 | Truck 520 | 1965 to 1972 |  | no | no |  |  |  |  |
 | Truck 620 | 1972 to 1979 |  | no | no |  |  |  |  |
 | Truck 720 | 1979 to 1993 | no | no | no |  |  |  |  |
-| Type 11 11 | 1932 to 1932 |  | no | no |  |  |  |  |
-| Type 12 12 | 1933 to 1933 |  | no | no |  |  |  |  |
-| Type 13 13 | 1934 to 1935 |  | no | no |  |  |  |  |
-| Type 14 14 | 1935 to 1936 |  | no | no |  |  |  |  |
-| Type 15 15 | 1936 to 1937 |  | no | no |  |  |  |  |
-| Type 16 16 | 1937 to 1938 |  | no | no |  |  |  |  |
-| Type 17 17 | 1938 to 1944 |  | no | no |  |  |  |  |
+| Type 11 11 | 1932 to 1932 |  | partly | no |  |  |  |  |
+| Type 12 12 | 1933 to 1933 |  | partly | no |  |  |  |  |
+| Type 13 13 | 1934 to 1935 |  | partly | no |  |  |  |  |
+| Type 14 14 | 1935 to 1936 |  | yes | no |  |  |  |  |
+| Type 15 15 | 1936 to 1937 |  | partly | no |  |  |  |  |
+| Type 16 16 | 1937 to 1938 |  | partly | no |  |  |  |  |
+| Type 17 17 | 1938 to 1944 |  | partly | no |  |  |  |  |
 | Violet 710 | 1973 to 1978 |  | no | no |  |  |  |  |
 | Violet A10 | 1977 to 1984 | no | no | no |  |  |  |  |
-| mi-DO BD0 | 2015 to 2020 | no | no | no | no | yes | yes | no |
-| on-DO BD0 | 2014 to 2020 | no | no | no | no | yes | yes | no |
-| redi-GO CD0 | 2016 to 2022 | no | no | no | no | yes | yes | no |
+| mi-DO BD0 | 2015 to 2020 | no | yes | no | no | yes | yes | no |
+| on-DO BD0 | 2014 to 2020 | no | yes | no | no | yes | yes | no |
+| redi-GO CD0 | 2016 to 2022 | no | yes | no | no | yes | yes | no |
 
 </details>
 
@@ -3519,13 +3620,13 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Deauville I | 1971 to 1985 | no | no | no |  |  |  |  |
-| Guarà I | 1994 to 2004 | no | no | no |  |  |  |  |
-| Longchamp I | 1972 to 1989 | no | no | no |  |  |  |  |
-| Mangusta I | 1967 to 1971 |  | no | no |  |  |  |  |
+| Deauville I | 1971 to 1985 | no | yes | no |  |  |  |  |
+| Guarà I | 1994 to 2004 | no | partly | no |  |  |  |  |
+| Longchamp I | 1972 to 1989 | no | yes | no |  |  |  |  |
+| Mangusta I | 1967 to 1971 |  | yes | no |  |  |  |  |
 | P72 I | from 2024 | no | no | no | no | no | no | no |
-| Pantera I | 1971 to 1992 | no | no | no |  |  |  |  |
-| Vallelunga I | 1964 to 1967 |  | no | no |  |  |  |  |
+| Pantera I | 1971 to 1992 | no | yes | no |  |  |  |  |
+| Vallelunga I | 1964 to 1967 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -3533,7 +3634,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| EV10 I | 2017 to 2018 | no | no |  | no | no | no | no |
+| EV10 I | 2017 to 2018 | no | partly |  | no | no | no | no |
 
 </details>
 
@@ -3543,9 +3644,9 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | S05 I | from 2026 | yes | yes | no | no | no | no | no |
 | S07 I | from 2026 | yes | yes |  | yes | no | no | no |
-| G318 I | from 2024 | no | no | no | no | no | no | no |
+| G318 I | from 2024 | no | partly | no | no | no | no | no |
 | L06 I | from 2025 | no | no | no | no | no | no | no |
-| S09 I | from 2025 | no | no | no | no | no | no | no |
+| S09 I | from 2025 | no | partly | no | no | no | no | no |
 | SL03 I | from 2022 | no | no | no | no | no | no | no |
 
 </details>
@@ -3564,13 +3665,13 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | 500 I | 2014 to 2019 | no | no |  | no | no | no | no |
 | B5 I | from 2023 | yes | no | no | no | no | no | no |
-| B8 I | from 2024 | yes | no | no | no | no | no | no |
-| D9 I | from 2022 | no | no | no | no | no | no | no |
+| B8 I | from 2024 | yes | partly | no | no | no | no | no |
+| D9 I | from 2022 | no | yes | no | no | no | no | no |
 | N7 I | 2023 to 2026 | no | no |  | no | no | no | no |
 | N8 I | 2019 to 2021 | no | no | no | no | no | no | no |
 | N8 II | from 2026 | no | no | no | no | no | no | no |
 | N8L I | from 2025 | no | no | no | no | no | no | no |
-| N9 I | from 2025 | no | no | no | no | no | no | no |
+| N9 I | from 2025 | no | yes | no | no | no | no | no |
 | Z I | from 2026 | no | no |  | no | no | no | no |
 | Z9 I | from 2024 | yes | no | no | no | no | no | no |
 | Z9S I | from 2026 | no | no |  | no | no | no | no |
@@ -3588,11 +3689,11 @@ Share of generations with data; empty where the question does not apply.
 | Adventurer I | 1956 to 1960 |  | no | no |  |  |  |  |
 | Rebel (South Africa) I | 1961 to 1963 |  | no | no |  |  |  |  |
 | Custom I | 1946 to 1952 |  | no | no |  |  |  |  |
-| Diplomat I | 1946 to 1962 |  | no | no |  |  |  |  |
+| Diplomat I | 1946 to 1962 |  | yes | no |  |  |  |  |
 | Firedome I | 1952 to 1959 |  | no | no |  |  |  |  |
 | Fireflite I | 1955 to 1960 |  | no | no |  |  |  |  |
 | Firesweep I | 1957 to 1959 |  | no | no |  |  |  |  |
-| Powermaster I | 1953 to 1954 |  | no | no |  |  |  |  |
+| Powermaster I | 1953 to 1954 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -3632,16 +3733,16 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| F 10 I | 1949 to 1950 |  | no | no |  |  |  |  |
-| F 102 I | 1964 to 1966 |  | no | no |  |  |  |  |
-| F 11 / F 12 I | 1963 to 1965 |  | no | no |  |  |  |  |
-| F 8 I | 1939 to 1942 |  | no | no |  |  |  |  |
+| F 10 I | 1949 to 1950 |  | yes | no |  |  |  |  |
+| F 102 I | 1964 to 1966 |  | yes | no |  |  |  |  |
+| F 11 / F 12 I | 1963 to 1965 |  | partly | no |  |  |  |  |
+| F 8 I | 1939 to 1942 |  | partly | no |  |  |  |  |
 | F 89 I | 1950 to 1954 |  | no | no |  |  |  |  |
 | F 91 I | 1953 to 1955 |  | no | no |  |  |  |  |
 | F 93 / F 94 I | 1955 to 1959 |  | no | no |  |  |  |  |
-| Junior I | 1959 to 1963 |  | no | no |  |  |  |  |
-| Monza I | 1956 to 1958 |  | no | no |  |  |  |  |
-| Munga I | 1956 to 1968 |  | no | no |  |  |  |  |
+| Junior I | 1959 to 1963 |  | partly | no |  |  |  |  |
+| Monza I | 1956 to 1958 |  | yes | no |  |  |  |  |
+| Munga I | 1956 to 1968 |  | partly | no |  |  |  |  |
 | Schnellaster I | 1949 to 1962 |  | no | no |  |  |  |  |
 
 </details>
@@ -3696,15 +3797,15 @@ Share of generations with data; empty where the question does not apply.
 | Coronet VI | 1971 to 1974 |  | no | no |  |  |  |  |
 | Coronet VII | 1975 to 1976 |  | no | no |  |  |  |  |
 | Meadowbrook I | 1949 to 1954 |  | no | no |  |  |  |  |
-| Wayfarer I | 1949 to 1952 |  | no | no |  |  |  |  |
+| Wayfarer I | 1949 to 1952 |  | partly | no |  |  |  |  |
 | Royal I | 1954 to 1954 |  | no | no |  |  |  |  |
 | Royal II | 1955 to 1956 |  | no | no |  |  |  |  |
 | Royal III | 1957 to 1959 |  | no | no |  |  |  |  |
-| Custom Royal I and II | 1955 to 1959 |  | no | no |  |  |  |  |
+| Custom Royal I and II | 1955 to 1959 |  | partly | no |  |  |  |  |
 | Custom D24 | 1946 to 1949 |  | no | no |  |  |  |  |
 | Lancer I | 1961 to 1962 |  | no | no |  |  |  |  |
 | Lancer II | 1985 to 1989 | yes | no | no |  |  |  |  |
-| Matador I | 1960 to 1960 |  | no | no |  |  |  |  |
+| Matador I | 1960 to 1960 |  | partly | no |  |  |  |  |
 | Polara I | 1960 to 1961 |  | no | no |  |  |  |  |
 | Polara II | 1962 to 1964 |  | no | no |  |  |  |  |
 | Polara III | 1965 to 1968 |  | no | no |  |  |  |  |
@@ -3718,29 +3819,29 @@ Share of generations with data; empty where the question does not apply.
 | Monaco III | 1974 to 1977 |  | no | no |  |  |  |  |
 | Monaco IV | 1977 to 1978 |  | no | no |  |  |  |  |
 | Monaco V | 1990 to 1992 | yes | no | no |  |  |  |  |
-| Custom 880 I | 1962 to 1965 |  | no | no |  |  |  |  |
-| 330 I | 1963 to 1964 |  | no | no |  |  |  |  |
+| Custom 880 I | 1962 to 1965 |  | partly | no |  |  |  |  |
+| 330 I | 1963 to 1964 |  | partly | no |  |  |  |  |
 | 440 I | 1963 to 1964 |  | no | no |  |  |  |  |
 | Charger I | 1966 to 1967 |  | no | no |  |  |  |  |
 | Charger II | 1968 to 1970 |  | no | no |  |  |  |  |
 | Charger III | 1971 to 1974 |  | no | no |  |  |  |  |
 | Charger IV | 1975 to 1978 |  | no | no |  |  |  |  |
-| Charger V | 1982 to 1987 | yes | no | no |  |  |  |  |
+| Charger V | 1982 to 1987 | yes | partly | no |  |  |  |  |
 | Challenger I | 1970 to 1974 |  | no | no |  |  |  |  |
 | Challenger II | 1978 to 1983 | no | no | no |  |  |  |  |
-| Aspen I | 1976 to 1980 |  | no | no |  |  |  |  |
-| Diplomat I and II | 1977 to 1989 | no | no | no |  |  |  |  |
-| St. Regis I | 1979 to 1981 | no | no | no |  |  |  |  |
+| Aspen I | 1976 to 1980 |  | partly | no |  |  |  |  |
+| Diplomat I and II | 1977 to 1989 | no | partly | no |  |  |  |  |
+| St. Regis I | 1979 to 1981 | no | yes | no |  |  |  |  |
 | Magnum (1978 to 1979) I | 1978 to 1979 |  | no | no |  |  |  |  |
-| Mirada I | 1980 to 1983 | yes | no | no |  |  |  |  |
-| Omni I | 1978 to 1990 | yes | no | no |  |  |  |  |
-| 400 I | 1982 to 1983 | no | no | no |  |  |  |  |
-| 600 I | 1983 to 1988 | yes | no | no |  |  |  |  |
-| Daytona I | 1984 to 1993 | yes | no | no |  |  |  |  |
-| Shadow I | 1987 to 1994 | yes | no | no |  |  |  |  |
-| Spirit I | 1989 to 1995 | yes | no | no |  |  |  |  |
-| Dynasty I | 1988 to 1993 | yes | no | no |  |  |  |  |
-| Aries K | 1981 to 1989 | yes | no | no |  |  |  |  |
+| Mirada I | 1980 to 1983 | yes | yes | no |  |  |  |  |
+| Omni I | 1978 to 1990 | yes | yes | no |  |  |  |  |
+| 400 I | 1982 to 1983 | no | yes | no |  |  |  |  |
+| 600 I | 1983 to 1988 | yes | yes | no |  |  |  |  |
+| Daytona I | 1984 to 1993 | yes | partly | no |  |  |  |  |
+| Shadow I | 1987 to 1994 | yes | yes | no |  |  |  |  |
+| Spirit I | 1989 to 1995 | yes | partly | no |  |  |  |  |
+| Dynasty I | 1988 to 1993 | yes | yes | no |  |  |  |  |
+| Aries K | 1981 to 1989 | yes | partly | no |  |  |  |  |
 | Colt I | 1971 to 1973 |  | no | no |  |  |  |  |
 | Colt II | 1974 to 1977 |  | no | no |  |  |  |  |
 | Colt III | 1977 to 1979 |  | no | no |  |  |  |  |
@@ -3758,7 +3859,7 @@ Share of generations with data; empty where the question does not apply.
 | Power Wagon Military Type | 1946 to 1978 |  | no | no |  |  |  |  |
 | C-Serie I | 1954 to 1960 |  | no | no |  |  |  |  |
 | B-Serie Pickup I | 1948 to 1953 |  | no | no |  |  |  |  |
-| A100 I | 1964 to 1970 |  | no | no |  |  |  |  |
+| A100 I | 1964 to 1970 |  | partly | no |  |  |  |  |
 | Ram Van I | 1971 to 1978 |  | no | no |  |  |  |  |
 | Ram Van II | 1979 to 1997 | yes | no | no | no |  | yes | no |
 | Rampage I | 1982 to 1984 | no | no | no |  |  |  |  |
@@ -3772,7 +3873,7 @@ Share of generations with data; empty where the question does not apply.
 | Raider I | 1987 to 1989 | yes | no | no |  |  |  |  |
 | D5, D6 and D7 I | 1937 to 1937 |  | no | no |  |  |  |  |
 | D8, D9 and D10 I | 1938 to 1938 |  | no | no |  |  |  |  |
-| Omni 024 I | 1979 to 1982 | no | no | no |  |  |  |  |
+| Omni 024 I | 1979 to 1982 | no | partly | no |  |  |  |  |
 | Town Panel and Town Wagon I | 1954 to 1966 |  | no | no |  |  |  |  |
 | T-Serie T V and W | 1939 to 1947 |  | no | no |  |  |  |  |
 | Attitude (Mexico) I (MC) | 2006 to 2011 | no | no | no | no | yes | yes | no |
@@ -3798,12 +3899,12 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
-<details><summary>Dongfeng (49)</summary>
+<details><summary>Dongfeng (48)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Box I | from 2024 | yes | yes |  | no | no | no | no |
-| 007 I | from 2024 | yes | no | no | no | no | no | no |
+| 007 I | from 2024 | yes | yes | no | no | no | no | no |
 | Vigo I | from 2024 | yes | no |  | no | no | no | no |
 | A9 I | 2016 to 2019 | no | no | no | no | no | no | no |
 | Aeolus A30 I | 2014 to 2019 | no | no | no | no | no | no | no |
@@ -3823,7 +3924,6 @@ Share of generations with data; empty where the question does not apply.
 | Aeolus Yixuan GS I | from 2020 | no | no | no | no | no | no | no |
 | Aeolus Yixuan Max I | 2021 to 2025 | no | no | no | no | no | no | no |
 | EV400 I | from 2018 | no | no |  | no | no | no | no |
-| eπ 007 I | from 2024 | no | no | no | no | no | no | no |
 | eπ 008 I | from 2024 | no | no | no | no | no | no | no |
 | Fengguang 330 I | from 2013 | no | no | no | no | no | no | no |
 | Fengguang 330S I | from 2017 | no | no | no | no | no | no | no |
@@ -3844,7 +3944,7 @@ Share of generations with data; empty where the question does not apply.
 | Forthing Xinghai V9 I | from 2024 | no | no | no | no | no | no | no |
 | Forthing Xinghai X5 I | from 2025 | no | no |  | no | no | no | no |
 | Forthing Yacht I | from 2022 | no | no | no | no | no | no | no |
-| Huashen Tianlai I | 2017 to 2020 | no | no | no | no | no | no | no |
+| Huashen Tianlai I | 2017 to 2020 | no | yes | no | no | no | no | no |
 | Rich I | from 2014 | yes | no | no | no | no | no | no |
 | Rich II | from 2017 | yes | no | no | no | no | no | no |
 | Ruilida V-series I | from 2025 | no | no |  | no | no | no | no |
@@ -3861,7 +3961,7 @@ Share of generations with data; empty where the question does not apply.
 | D10 I | 1988 to 1989 | no | no | no |  |  |  |  |
 | D8 I Ford | 1993 to 1998 | no | no | no |  |  |  |  |
 | D8 II Audi | 1999 to 2012 | no | no | no | no | no | no | no |
-| D8 GT I | 2007 to 2012 | no | no | no | no | no | no | no |
+| D8 GT I | 2007 to 2012 | no | partly | no | no | no | no | no |
 | D8 GTO I | 2013 to 2022 | no | yes | no | no | no | no | no |
 | F22 I | 2022 to 2025 | no | yes | no | no | no | no | no |
 | P24 RS I | from 2026 | no | no | no | no | no | no | no |
@@ -3884,9 +3984,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 1 I | 2009 to 2014 | no | no | no | no | no | no | no |
-| 1.0 I | 2023 to 2026 | no | no |  | no | no | no | no |
-| 2 I | 2010 to 2014 | no | no | no | no | no | no | no |
+| 1 I | 2009 to 2014 | no | yes | no | no | no | no | no |
+| 1.0 I | 2023 to 2026 | no | yes |  | no | no | no | no |
+| 2 I | 2010 to 2014 | no | yes | no | no | no | no | no |
 | 3 I | from 2016 | no | no | no | no | no | no | no |
 | 4 I | 2016 to 2020 | no | no | no | no | no | no | no |
 | 4.0 I | 2022 to 2024 | no | no | no | no | no | no | no |
@@ -3896,11 +3996,11 @@ Share of generations with data; empty where the question does not apply.
 | 6 I | 2016 to 2020 | no | no | no | no | no | no | no |
 | 6 II | from 2022 | no | no | no | no | no | no | no |
 | 6 Stilnovo I | from 2026 | no | no | no | no | no | no | no |
-| 7.0 I | from 2023 | no | no | no | no | no | no | no |
+| 7.0 I | from 2023 | no | yes | no | no | no | no | no |
 | CityCross I | 2013 to 2016 | no | no | no | no | no | no | no |
-| F35 I | 2020 to 2023 | no | no | no | no | no | no | no |
-| PK8 I | from 2023 | no | no | no | no | no | no | no |
-| Zero I | 2015 to 2019 | no | no | no | no | no | no | no |
+| F35 I | 2020 to 2023 | no | yes | no | no | no | no | no |
+| PK8 I | from 2023 | no | yes | no | no | no | no | no |
+| Zero I | 2015 to 2019 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -3943,7 +4043,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Life I | 2019 to 2024 | no | no |  | no | no | no | no |
+| Life I | 2019 to 2024 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -3952,14 +4052,14 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Medallion I | 1987 to 1989 | yes | no | no |  |  |  |  |
-| Premier I | 1987 to 1992 | yes | no | no |  |  |  |  |
+| Premier I | 1987 to 1992 | yes | yes | no |  |  |  |  |
 | Summit I | 1989 to 1992 | yes | no | no |  |  |  |  |
 | Summit II | 1992 to 1996 | yes | no | no | no |  | yes | no |
 | Summit Wagon I | 1992 to 1996 | no | no | no | no |  | yes | no |
 | Talon I | 1989 to 1994 | yes | no | no |  |  |  |  |
 | Talon II | 1994 to 1998 | yes | no | no | no |  | yes | no |
-| Vision I | 1992 to 1997 | yes | no | no | no |  | yes | no |
-| Vista I | 1988 to 1992 | no | no | no |  |  |  |  |
+| Vision I | 1992 to 1997 | yes | yes | no | no |  | yes | no |
+| Vista I | 1988 to 1992 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -3967,10 +4067,10 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| S400 I | from 2025 | yes | no | no | no | no | no | no |
-| S700 I | from 2024 | yes | no | no | no | no | no | no |
-| S800 I | from 2024 | yes | no | no | no | no | no | no |
-| S900 I | from 2025 | yes | no | no | no | no | no | no |
+| S400 I | from 2025 | yes | yes | no | no | no | no | no |
+| S700 I | from 2024 | yes | yes | no | no | no | no | no |
+| S800 I | from 2024 | yes | yes | no | no | no | no | no |
+| S900 I | from 2025 | yes | partly | no | no | no | no | no |
 
 </details>
 
@@ -3978,12 +4078,12 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Bermuda I | 1957 to 1958 |  | no | no |  |  |  |  |
-| Citation I | 1958 to 1958 |  | no | no |  |  |  |  |
-| Corsair I | 1958 to 1959 |  | no | no |  |  |  |  |
-| Pacer I | 1958 to 1958 |  | no | no |  |  |  |  |
+| Bermuda I | 1957 to 1958 |  | partly | no |  |  |  |  |
+| Citation I | 1958 to 1958 |  | yes | no |  |  |  |  |
+| Corsair I | 1958 to 1959 |  | partly | no |  |  |  |  |
+| Pacer I | 1958 to 1958 |  | yes | no |  |  |  |  |
 | Ranger I | 1957 to 1960 |  | no | no |  |  |  |  |
-| Roundup I | 1958 to 1958 |  | no | no |  |  |  |  |
+| Roundup I | 1958 to 1958 |  | partly | no |  |  |  |  |
 | Villager I | 1958 to 1960 |  | no | no |  |  |  |  |
 
 </details>
@@ -4002,7 +4102,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | MS-6 GE | 1991 to 1994 | no | no | no |  |  |  |  |
 | MPV LV | 1991 to 1997 | no | no | no |  |  |  |  |
-| MS-8 I | 1992 to 1997 | no | no | no |  |  |  |  |
+| MS-8 I | 1992 to 1997 | no | yes | no |  |  |  |  |
 | MS-9 HD | 1991 to 1996 | no | no | no |  |  |  |  |
 | RX-7 FD | 1991 to 1997 | no | no | no |  |  |  |  |
 
@@ -4012,7 +4112,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Cityvan I | 1990 to 2002 | no | no |  |  |  |  |  |
+| Cityvan I | 1990 to 2002 | no | partly |  |  |  |  |  |
 
 </details>
 
@@ -4028,7 +4128,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| MS8 Streamliner I | from 2006 | no | no | no | no | no | no | no |
+| MS8 Streamliner I | from 2006 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -4053,7 +4153,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 737 I | from 2015 | no | no | no | no | no | no | no |
+| 737 I | from 2015 | no | partly | no | no | no | no | no |
 | G3 I | 2014 to 2020 | no | no | no | no | no | no | no |
 
 </details>
@@ -4110,7 +4210,7 @@ Share of generations with data; empty where the question does not apply.
 | 300 I | 1988 to 1992 | no | no | no |  |  |  |  |
 | 500 CA | 1992 to 1999 | no | no | no |  |  |  |  |
 | 800 TA | 1993 to 2002 | no | no | no |  |  |  |  |
-| Cosmo JC | 1990 to 1995 | no | no | no |  |  |  |  |
+| Cosmo JC | 1990 to 1995 | no | partly | no |  |  |  |  |
 | Presso EC | 1991 to 1998 | no | no | no |  |  |  |  |
 
 </details>
@@ -4119,7 +4219,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| S1 I | 2011 to 2014 | no | no | no | no | no | no | no |
+| S1 I | 2011 to 2014 | no | partly | no | no | no | no | no |
 | VE-1 I | 2018 to 2022 | yes | no |  | no | no | no | no |
 | EA6 I | 2019 to 2024 | no | no |  | no | no | no | no |
 
@@ -4129,17 +4229,17 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 3 I | from 2020 | no | no | no | no | no | no | no |
-| 4 I | from 2020 | no | no | no | no | no | no | no |
+| 3 I | from 2020 | no | yes | no | no | no | no | no |
+| 4 I | from 2020 | no | yes | no | no | no | no | no |
 | 5 I | 2020 to 2023 | no | no | no | no | no | no | no |
-| 5 II | from 2023 | no | no | no | no | no | no | no |
+| 5 II | from 2023 | no | yes | no | no | no | no | no |
 | 6 I | 2020 to 2021 | no | no | no | no | no | no | no |
-| 6 II | from 2024 | no | no | no | no | no | no | no |
-| 7 I | from 2023 | no | no | no | no | no | no | no |
-| 7 Kairos I | from 2025 | no | no | no | no | no | no | no |
-| Cross 4 I | from 2022 | no | no | no | no | no | no | no |
+| 6 II | from 2024 | no | yes | no | no | no | no | no |
+| 7 I | from 2023 | no | yes | no | no | no | no | no |
+| 7 Kairos I | from 2025 | no | yes | no | no | no | no | no |
+| Cross 4 I | from 2022 | no | yes | no | no | no | no | no |
 | Cuatro I | from 2025 | no | no | no | no | no | no | no |
-| Spazio I | from 2024 | no | no | no | no | no | no | no |
+| Spazio I | from 2024 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -4155,13 +4255,13 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 35 X I | 1966 to 1969 |  | no | no |  |  |  |  |
-| Limited Edition 100 I | 1991 to 1997 | no | no | no | no |  | no | no |
-| Series I I | 1965 to 1969 |  | no | no |  |  |  |  |
-| Series II I | 1970 to 1975 |  | no | no |  |  |  |  |
-| Series III I | 1975 to 1980 |  | no | no |  |  |  |  |
-| Series IV I | 1980 to 1985 | no | no | no |  |  |  |  |
-| Series V I | 1985 to 1993 | no | no | no |  |  |  |  |
+| 35 X I | 1966 to 1969 |  | partly | no |  |  |  |  |
+| Limited Edition 100 I | 1991 to 1997 | no | yes | no | no |  | no | no |
+| Series I I | 1965 to 1969 |  | partly | no |  |  |  |  |
+| Series II I | 1970 to 1975 |  | partly | no |  |  |  |  |
+| Series III I | 1975 to 1980 |  | yes | no |  |  |  |  |
+| Series IV I | 1980 to 1985 | no | yes | no |  |  |  |  |
+| Series V I | 1985 to 1993 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -4171,10 +4271,10 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | LX I | from 2019 | no | no | no | no | no | no | no |
 | Sterra ES I | from 2023 | no | no | no | no | no | no | no |
-| Sterra ET I | from 2024 | no | no | no | no | no | no | no |
-| TX I | from 2019 | no | no | no | no | no | no | no |
+| Sterra ET I | from 2024 | no | yes | no | no | no | no | no |
+| TX I | from 2019 | no | yes | no | no | no | no | no |
 | VX I | from 2021 | no | no | no | no | no | no | no |
-| Yaoguang I | from 2022 | no | no | no | no | no | no | no |
+| Yaoguang I | from 2022 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -4183,12 +4283,12 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Excellence I | 1958 to 1964 |  | no | no |  |  |  |  |
-| FV I | 1955 to 1958 |  | no | no |  |  |  |  |
-| Facel 6 I | 1964 to 1964 |  | no | no |  |  |  |  |
-| Facel II I | 1961 to 1964 |  | no | no |  |  |  |  |
-| Facel III I | 1963 to 1964 |  | no | no |  |  |  |  |
-| Facellia I | 1960 to 1963 |  | no | no |  |  |  |  |
-| HK 500 I | 1958 to 1961 |  | no | no |  |  |  |  |
+| FV I | 1955 to 1958 |  | partly | no |  |  |  |  |
+| Facel 6 I | 1964 to 1964 |  | yes | no |  |  |  |  |
+| Facel II I | 1961 to 1964 |  | yes | no |  |  |  |  |
+| Facel III I | 1963 to 1964 |  | yes | no |  |  |  |  |
+| Facellia I | 1960 to 1963 |  | partly | no |  |  |  |  |
+| HK 500 I | 1958 to 1961 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -4209,7 +4309,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| FF 91 I | 2023 to 2026 | no | no |  | no | no | no | no |
+| FF 91 I | 2023 to 2026 | no | partly |  | no | no | no | no |
 
 </details>
 
@@ -4262,10 +4362,10 @@ Share of generations with data; empty where the question does not apply.
 | Jiabao V70 I | 2009 to 2015 | no | no | no | no | no | no | no |
 | Jiabao V75 I | from 2015 | no | no | no | no | no | no | no |
 | Jiabao V80 I | from 2013 | no | no | no | no | no | no | no |
-| Junpai A50 I | 2018 to 2019 | no | no | no | no | no | no | no |
-| Junpai A70 I | 2016 to 2018 | no | no | no | no | no | no | no |
-| Junpai CX65 I | 2018 to 2019 | no | no | no | no | no | no | no |
-| Junpai D60 I | 2014 to 2019 | no | no | no | no | no | no | no |
+| Junpai A50 I | 2018 to 2019 | no | partly | no | no | no | no | no |
+| Junpai A70 I | 2016 to 2018 | no | partly | no | no | no | no | no |
+| Junpai CX65 I | 2018 to 2019 | no | partly | no | no | no | no | no |
+| Junpai D60 I | 2014 to 2019 | no | yes | no | no | no | no | no |
 | Junpai D80 I | 2018 to 2019 | no | no | no | no | no | no | no |
 | Oley I | 2012 to 2016 | no | no | no | no | no | no | no |
 | Vita I | 2006 to 2015 | yes | no | no | no | no | no | no |
@@ -4309,28 +4409,28 @@ Share of generations with data; empty where the question does not apply.
 | F80 I | from 2026 | no | partly | no | no | no | no | no |
 | Amalfi I | from 2026 | no | no | no | no | no | no | no |
 | 166 Inter I | 1948 to 1950 |  | no | no |  |  |  |  |
-| 195 Inter I | 1950 to 1951 |  | no | no |  |  |  |  |
-| 212 Inter I | 1951 to 1952 |  | no | no |  |  |  |  |
+| 195 Inter I | 1950 to 1951 |  | partly | no |  |  |  |  |
+| 212 Inter I | 1951 to 1952 |  | partly | no |  |  |  |  |
 | America I | 1950 to 1967 |  | no | no |  |  |  |  |
 | 250 I | 1952 to 1964 |  | no | no |  |  |  |  |
 | 330 I | 1963 to 1968 |  | no | no |  |  |  |  |
 | 275 I | 1964 to 1968 |  | no | no |  |  |  |  |
 | 365 I | 1966 to 1971 |  | no | no |  |  |  |  |
-| Dino 206/246 | 1967 to 1974 |  | no | no |  |  |  |  |
-| 365 GTB/4 I | 1968 to 1973 |  | no | no |  |  |  |  |
-| 365 GTC/4 I | 1971 to 1972 |  | no | no |  |  |  |  |
-| 400 I | 1972 to 1989 | yes | no | no |  |  |  |  |
+| Dino 206/246 | 1967 to 1974 |  | partly | no |  |  |  |  |
+| 365 GTB/4 I | 1968 to 1973 |  | yes | no |  |  |  |  |
+| 365 GTC/4 I | 1971 to 1972 |  | yes | no |  |  |  |  |
+| 400 I | 1972 to 1989 | yes | yes | no |  |  |  |  |
 | 308 GT4 I | 1973 to 1980 |  | no | no |  |  |  |  |
-| 512 BB I | 1973 to 1984 | no | no | no |  |  |  |  |
+| 512 BB I | 1973 to 1984 | no | yes | no |  |  |  |  |
 | Mondial I | 1980 to 1993 | yes | no | no |  |  |  |  |
-| 288 GTO I | 1984 to 1987 | no | no | no |  |  |  |  |
-| F50 I | 1995 to 1997 | no | no | no | no |  | no | no |
-| LaFerrari I | 2013 to 2018 | yes | no | no | no | no | no | no |
-| GTC4Lusso I | 2016 to 2020 | no | partly | no | no | no | no | no |
-| Monza SP I | 2019 to 2022 | no | no | no | no | no | no | no |
-| Daytona SP3 I | 2022 to 2025 | yes | no | no | no | no | no | no |
+| 288 GTO I | 1984 to 1987 | no | yes | no |  |  |  |  |
+| F50 I | 1995 to 1997 | no | yes | no | no |  | no | no |
+| LaFerrari I | 2013 to 2018 | yes | yes | no | no | no | no | no |
+| GTC4Lusso I | 2016 to 2020 | no | yes | no | no | no | no | no |
+| Monza SP I | 2019 to 2022 | no | partly | no | no | no | no | no |
+| Daytona SP3 I | 2022 to 2025 | yes | partly | no | no | no | no | no |
 | 849 Testarossa I | from 2026 | no | no | no | no | no | no | no |
-| Luce I | from 2026 | no | no |  | no | no | no | no |
+| Luce I | from 2026 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -4390,61 +4490,61 @@ Share of generations with data; empty where the question does not apply.
 | Ducato II | 1994 to 2006 | yes | no | no | no |  | yes | no |
 | Ducato III | from 2006 | yes | no | no | no | yes | yes | no |
 | Talento I | 2016 to 2021 | yes | yes | no | no | yes | yes | no |
-| Fastback I | from 2022 | no | no | no | yes | yes | yes | no |
-| Linea I | 2007 to 2015 | yes | no | no | no | yes | yes | no |
-| Albea I | 2002 to 2012 | yes | no | no | no | yes | yes | no |
+| Fastback I | from 2022 | no | yes | no | yes | yes | yes | no |
+| Linea I | 2007 to 2015 | yes | yes | no | no | yes | yes | no |
+| Albea I | 2002 to 2012 | yes | partly | no | no | yes | yes | no |
 | 500e I | 2013 to 2019 | yes | no |  | yes | yes | yes | no |
 | Grizzly I | from 2026 | no | no | no | no | yes | yes | no |
 | 147 I | 1976 to 1996 | no | no | no |  |  |  |  |
-| Oggi I | 1983 to 1985 | no | no | no |  |  |  |  |
-| Panorama I | 1980 to 1986 | no | no | no |  |  |  |  |
-| Duna I | 1985 to 2000 | no | no | no |  |  |  |  |
+| Oggi I | 1983 to 1985 | no | partly | no |  |  |  |  |
+| Panorama I | 1980 to 1986 | no | partly | no |  |  |  |  |
+| Duna I | 1985 to 2000 | no | partly | no |  |  |  |  |
 | Fiorino I | 1977 to 1995 | no | no | no |  |  |  |  |
 | Fiorino II | 1988 to 2014 | no | no | no | yes | yes | yes | no |
-| Tempra I | 1990 to 2002 | no | no | no |  |  |  |  |
+| Tempra I | 1990 to 2002 | no | partly | no |  |  |  |  |
 | Palio I | 1996 to 2020 | yes | partly | no | no | yes | yes | no |
 | Siena I | 1996 to 2016 | yes | no | no | no | yes | yes | no |
 | Strada I | 1998 to 2021 | yes | no | no | no | yes | yes | no |
 | 508 Balilla | 1932 to 1937 |  | no | no |  |  |  |  |
-| 1500 1935 | 1935 to 1950 |  | no | no |  |  |  |  |
-| 500 Topolino I | 1936 to 1955 |  | no | no |  |  |  |  |
+| 1500 1935 | 1935 to 1950 |  | partly | no |  |  |  |  |
+| 500 Topolino I | 1936 to 1955 |  | yes | no |  |  |  |  |
 | 1100 I | 1937 to 1953 |  | no | no |  |  |  |  |
 | 1100 103 | 1953 to 1969 |  | no | no |  |  |  |  |
-| 1400 I | 1950 to 1958 |  | no | no |  |  |  |  |
-| 8V I | 1952 to 1954 |  | no | no |  |  |  |  |
-| 600 I | 1955 to 1985 | no | no | no |  |  |  |  |
+| 1400 I | 1950 to 1958 |  | partly | no |  |  |  |  |
+| 8V I | 1952 to 1954 |  | yes | no |  |  |  |  |
+| 600 I | 1955 to 1985 | no | partly | no |  |  |  |  |
 | 500 Nuova | 1957 to 1975 |  | no | no |  |  |  |  |
 | 1200 I | 1957 to 1961 |  | no | no |  |  |  |  |
-| 1800 I | 1959 to 1968 |  | no | no |  |  |  |  |
-| 1300 I | 1961 to 1972 |  | no | no |  |  |  |  |
-| 2300 I | 1961 to 1968 |  | no | no |  |  |  |  |
-| 850 I | 1964 to 1973 |  | no | no |  |  |  |  |
-| 124 I | 1966 to 1974 |  | no | no |  |  |  |  |
+| 1800 I | 1959 to 1968 |  | partly | no |  |  |  |  |
+| 1300 I | 1961 to 1972 |  | yes | no |  |  |  |  |
+| 2300 I | 1961 to 1968 |  | yes | no |  |  |  |  |
+| 850 I | 1964 to 1973 |  | yes | no |  |  |  |  |
+| 124 I | 1966 to 1974 |  | yes | no |  |  |  |  |
 | 124 Spider I | 1966 to 1985 | no | no | no |  |  |  |  |
 | 124 Sport Coupé I | 1967 to 1975 |  | no | no |  |  |  |  |
-| 125 I | 1967 to 1982 | no | no | no |  |  |  |  |
-| Dino I | 1966 to 1972 |  | no | no |  |  |  |  |
-| 130 I | 1969 to 1977 |  | no | no |  |  |  |  |
-| 132 I | 1972 to 1981 | no | no | no |  |  |  |  |
-| Argenta I | 1981 to 1985 | no | no | no |  |  |  |  |
-| X1/9 I | 1972 to 1989 | no | no | no |  |  |  |  |
+| 125 I | 1967 to 1982 | no | yes | no |  |  |  |  |
+| Dino I | 1966 to 1972 |  | partly | no |  |  |  |  |
+| 130 I | 1969 to 1977 |  | partly | no |  |  |  |  |
+| 132 I | 1972 to 1981 | no | partly | no |  |  |  |  |
+| Argenta I | 1981 to 1985 | no | yes | no |  |  |  |  |
+| X1/9 I | 1972 to 1989 | no | partly | no |  |  |  |  |
 | 133 I | 1974 to 1982 | no | no | no |  |  |  |  |
 | 238 I | 1965 to 1983 | no | no | no |  |  |  |  |
-| 241 I | 1965 to 1974 |  | no | no |  |  |  |  |
-| 242 I | 1974 to 1987 | no | no | no |  |  |  |  |
+| 241 I | 1965 to 1974 |  | partly | no |  |  |  |  |
+| 242 I | 1974 to 1987 | no | yes | no |  |  |  |  |
 | 900T I | 1976 to 1985 | no | no | no |  |  |  |  |
 | Campagnola I | 1951 to 1987 | no | no | no |  |  |  |  |
 | Uno Mille | 1984 to 2014 | yes | no | no | no | yes | yes | no |
-| Uno 327 | 2010 to 2021 | yes | no | no | no | yes | yes | no |
+| Uno 327 | 2010 to 2021 | yes | partly | no | no | yes | yes | no |
 | Fiorino 327 | from 2013 | no | no | no | partly | yes | yes | no |
-| Palio II | 2011 to 2018 | yes | no | no | no | yes | yes | no |
+| Palio II | 2011 to 2018 | yes | partly | no | no | yes | yes | no |
 | Grand Siena II | 2012 to 2021 | no | no | no | no | yes | yes | no |
 | Strada II | from 2020 | yes | no | no | no | yes | yes | no |
-| Mobi I | from 2016 | yes | no | no | no | yes | yes | no |
-| Argo I | from 2017 | yes | no | no | no | yes | yes | no |
-| Cronos I | from 2018 | no | no | no | no | yes | yes | no |
-| Toro I | from 2016 | yes | no | no | no | yes | yes | no |
-| Pulse I | from 2021 | no | no | no | no | yes | yes | no |
+| Mobi I | from 2016 | yes | yes | no | no | yes | yes | no |
+| Argo I | from 2017 | yes | partly | no | no | yes | yes | no |
+| Cronos I | from 2018 | no | partly | no | no | yes | yes | no |
+| Toro I | from 2016 | yes | yes | no | no | yes | yes | no |
+| Pulse I | from 2021 | no | yes | no | no | yes | yes | no |
 | Titano I | from 2023 | no | no | no | no | yes | yes | no |
 | 125 (Argentina) I | 1972 to 1982 | no | no | no |  |  |  |  |
 | 128 (Argentina) I | 1971 to 1990 | no | no | no |  |  |  |  |
@@ -4497,7 +4597,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Gurkha I | from 2008 | no | no | no | no | no | no | no |
+| Gurkha I | from 2008 | no | yes | no | no | no | no | no |
 | Traveller I | from 1987 | no | no | no | no | no | no | no |
 | Trax I | from 1988 | no | no | no | no | no | no | no |
 
@@ -4641,30 +4741,30 @@ Share of generations with data; empty where the question does not apply.
 | Explorer Sport Trac II | 2007 to 2010 | yes | no | no | yes | yes | yes | no |
 | Taurus X I | 2008 to 2009 | yes | yes | no | yes | yes | yes | no |
 | Maverick II | 2001 to 2007 | yes | partly | no | no |  | yes | no |
-| Five Hundred I | 2005 to 2007 | yes | no | no | no |  | yes | no |
-| Freestyle I | 2005 to 2007 | yes | no | no | no |  | yes | no |
-| Contour I | 1995 to 2000 | yes | no | no | no |  | yes | no |
+| Five Hundred I | 2005 to 2007 | yes | yes | no | no |  | yes | no |
+| Freestyle I | 2005 to 2007 | yes | partly | no | no |  | yes | no |
+| Contour I | 1995 to 2000 | yes | yes | no | no |  | yes | no |
 | Everest U268 | 2003 to 2015 | yes | no | no | yes | yes | yes | no |
 | Everest U375 | 2015 to 2022 | yes | no | no | yes | yes | yes | no |
 | Everest U704 | from 2022 | yes | no | no | yes | yes | yes | no |
 | Territory (Australia) SX/SY | 2004 to 2011 | no | no | no | yes | yes | yes | no |
 | Territory (Australia) SZ | 2011 to 2016 | no | no | no | yes | yes | yes | no |
 | Territory CX743 | from 2018 | yes | no | no | yes | yes | yes | no |
-| Model Y I | 1932 to 1937 |  | no | no |  |  |  |  |
-| Model C I | 1934 to 1937 |  | no | no |  |  |  |  |
-| 7W I | 1937 to 1938 |  | no | no |  |  |  |  |
-| 7Y I | 1938 to 1939 |  | no | no |  |  |  |  |
-| Köln I | 1933 to 1936 |  | no | no |  |  |  |  |
-| Rheinland I | 1933 to 1936 |  | no | no |  |  |  |  |
-| Eifel I | 1935 to 1940 |  | no | no |  |  |  |  |
-| Taunus G93A/G73A | 1939 to 1952 |  | no | no |  |  |  |  |
-| Taunus P1 (12M/15M) | 1952 to 1962 |  | no | no |  |  |  |  |
-| Taunus P2 (17M) | 1957 to 1960 |  | no | no |  |  |  |  |
-| Taunus P3 (17M) | 1960 to 1964 |  | no | no |  |  |  |  |
-| Taunus P4 (12M) | 1962 to 1966 |  | no | no |  |  |  |  |
-| Taunus P5 (17M/20M) | 1964 to 1967 |  | no | no |  |  |  |  |
-| Taunus P6 (12M/15M) | 1966 to 1970 |  | no | no |  |  |  |  |
-| Taunus P7 (17M/20M/26M) | 1967 to 1971 |  | no | no |  |  |  |  |
+| Model Y I | 1932 to 1937 |  | partly | no |  |  |  |  |
+| Model C I | 1934 to 1937 |  | partly | no |  |  |  |  |
+| 7W I | 1937 to 1938 |  | yes | no |  |  |  |  |
+| 7Y I | 1938 to 1939 |  | yes | no |  |  |  |  |
+| Köln I | 1933 to 1936 |  | yes | no |  |  |  |  |
+| Rheinland I | 1933 to 1936 |  | yes | no |  |  |  |  |
+| Eifel I | 1935 to 1940 |  | partly | no |  |  |  |  |
+| Taunus G93A/G73A | 1939 to 1952 |  | yes | no |  |  |  |  |
+| Taunus P1 (12M/15M) | 1952 to 1962 |  | yes | no |  |  |  |  |
+| Taunus P2 (17M) | 1957 to 1960 |  | yes | no |  |  |  |  |
+| Taunus P3 (17M) | 1960 to 1964 |  | partly | no |  |  |  |  |
+| Taunus P4 (12M) | 1962 to 1966 |  | partly | no |  |  |  |  |
+| Taunus P5 (17M/20M) | 1964 to 1967 |  | partly | no |  |  |  |  |
+| Taunus P6 (12M/15M) | 1966 to 1970 |  | partly | no |  |  |  |  |
+| Taunus P7 (17M/20M/26M) | 1967 to 1971 |  | partly | no |  |  |  |  |
 | Taunus TC1/TC2 | 1970 to 1979 |  | no | no |  |  |  |  |
 | FK I | 1951 to 1961 |  | no | no |  |  |  |  |
 | Prefect E93A | 1938 to 1949 |  | no | no |  |  |  |  |
@@ -4677,9 +4777,9 @@ Share of generations with data; empty where the question does not apply.
 | Anglia 105E | 1959 to 1967 |  | no | no |  |  |  |  |
 | Popular 103E | 1953 to 1959 |  | no | no |  |  |  |  |
 | Popular 100E | 1959 to 1962 |  | no | no |  |  |  |  |
-| Squire 100E | 1955 to 1959 |  | no | no |  |  |  |  |
+| Squire 100E | 1955 to 1959 |  | yes | no |  |  |  |  |
 | Escort 100E | 1955 to 1961 |  | no | no |  |  |  |  |
-| Pilot E71A | 1947 to 1951 |  | no | no |  |  |  |  |
+| Pilot E71A | 1947 to 1951 |  | partly | no |  |  |  |  |
 | Consul Mk1 | 1951 to 1956 |  | no | no |  |  |  |  |
 | Consul Mk2 | 1956 to 1962 |  | no | no |  |  |  |  |
 | Consul Granada | 1972 to 1975 |  | no | no |  |  |  |  |
@@ -4698,19 +4798,19 @@ Share of generations with data; empty where the question does not apply.
 | Escort Mk1 | 1967 to 1975 |  | no | no |  |  |  |  |
 | Escort Mk2 | 1974 to 1980 |  | no | no |  |  |  |  |
 | Granada Mk1 | 1972 to 1977 |  | no | no |  |  |  |  |
-| RS200 I | 1984 to 1986 | no | no | no |  |  |  |  |
+| RS200 I | 1984 to 1986 | no | yes | no |  |  |  |  |
 | Transit Mk1 | 1965 to 1977 |  | no | no |  |  |  |  |
-| Taunus Transit I | 1953 to 1965 |  | no | no |  |  |  |  |
+| Taunus Transit I | 1953 to 1965 |  | yes | no |  |  |  |  |
 | Transit City I | from 2026 | no | no |  | no | yes | yes | no |
 | P100 I | 1982 to 1987 | no | no | no |  |  |  |  |
 | P100 II | 1988 to 1995 | no | no | no |  |  |  |  |
 | Maverick R20 | 1993 to 1999 | yes | no | no |  |  |  |  |
-| Vedette I | 1948 to 1954 |  | no | no |  |  |  |  |
-| Vendôme I | 1953 to 1954 |  | no | no |  |  |  |  |
-| Comète I | 1951 to 1954 |  | no | no |  |  |  |  |
+| Vedette I | 1948 to 1954 |  | partly | no |  |  |  |  |
+| Vendôme I | 1953 to 1954 |  | partly | no |  |  |  |  |
+| Comète I | 1951 to 1954 |  | yes | no |  |  |  |  |
 | E83W I | 1938 to 1957 |  | no | no |  |  |  |  |
 | Thames 300E I | 1954 to 1961 |  | no | no |  |  |  |  |
-| Thames 400E I | 1957 to 1965 |  | no | no |  |  |  |  |
+| Thames 400E I | 1957 to 1965 |  | partly | no |  |  |  |  |
 | A-Series I | 1973 to 1983 | no | no | no |  |  |  |  |
 | Falcon XK | 1960 to 1962 |  | no | no |  |  |  |  |
 | Falcon XL | 1962 to 1964 |  | no | no |  |  |  |  |
@@ -4745,14 +4845,14 @@ Share of generations with data; empty where the question does not apply.
 | V8 Model 48/68 | 1935 to 1936 |  | no | no |  |  |  |  |
 | V8 1937 | 1937 to 1940 |  | no | no |  |  |  |  |
 | V8 1941 | 1941 to 1948 |  | no | no |  |  |  |  |
-| GPA I | 1942 to 1943 |  | no | no |  |  |  |  |
+| GPA I | 1942 to 1943 |  | yes | no |  |  |  |  |
 | Custom I | 1949 to 1951 |  | no | no |  |  |  |  |
 | Custom II | 1957 to 1959 |  | no | no |  |  |  |  |
 | Custom III | 1964 to 1981 | no | no | no |  |  |  |  |
 | Customline I | 1952 to 1954 |  | no | no |  |  |  |  |
 | Customline II | 1955 to 1956 |  | no | no |  |  |  |  |
 | Mainline I | 1952 to 1956 |  | no | no |  |  |  |  |
-| Crestline I | 1952 to 1954 |  | no | no |  |  |  |  |
+| Crestline I | 1952 to 1954 |  | partly | no |  |  |  |  |
 | Fairlane (USA) I | 1955 to 1956 |  | no | no |  |  |  |  |
 | Fairlane (USA) II | 1957 to 1959 |  | no | no |  |  |  |  |
 | Fairlane (USA) III | 1960 to 1961 |  | no | no |  |  |  |  |
@@ -4765,10 +4865,10 @@ Share of generations with data; empty where the question does not apply.
 | Galaxie III | 1965 to 1968 |  | no | no |  |  |  |  |
 | Galaxie IV | 1969 to 1974 |  | no | no |  |  |  |  |
 | LTD I | 1965 to 1968 |  | no | no |  |  |  |  |
-| LTD II | 1969 to 1978 |  | no | no |  |  |  |  |
+| LTD II | 1969 to 1978 |  | partly | no |  |  |  |  |
 | LTD III | 1979 to 1982 | no | no | no |  |  |  |  |
 | LTD IV | 1983 to 1986 | no | no | no |  |  |  |  |
-| LTD II I | 1977 to 1979 |  | no | no |  |  |  |  |
+| LTD II I | 1977 to 1979 |  | partly | no |  |  |  |  |
 | LTD Crown Victoria I | 1980 to 1991 | no | no | no |  |  |  |  |
 | Country Sedan I | 1952 to 1974 |  | no | no |  |  |  |  |
 | Country Squire I | 1950 to 1951 |  | no | no |  |  |  |  |
@@ -4779,8 +4879,8 @@ Share of generations with data; empty where the question does not apply.
 | Country Squire VI | 1965 to 1968 |  | no | no |  |  |  |  |
 | Country Squire VII | 1969 to 1978 |  | no | no |  |  |  |  |
 | Country Squire VIII | 1979 to 1991 | no | no | no |  |  |  |  |
-| Del Rio I | 1957 to 1958 |  | no | no |  |  |  |  |
-| Parklane I | 1956 to 1956 |  | no | no |  |  |  |  |
+| Del Rio I | 1957 to 1958 |  | partly | no |  |  |  |  |
+| Parklane I | 1956 to 1956 |  | partly | no |  |  |  |  |
 | Courier (van) I | 1952 to 1960 |  | no | no |  |  |  |  |
 | Courier (USA) I | 1972 to 1982 | no | no | no |  |  |  |  |
 | Falcon (USA) I | 1960 to 1963 |  | no | no |  |  |  |  |
@@ -4796,7 +4896,7 @@ Share of generations with data; empty where the question does not apply.
 | Torino I | 1968 to 1969 |  | no | no |  |  |  |  |
 | Torino II | 1970 to 1971 |  | no | no |  |  |  |  |
 | Torino III | 1972 to 1976 |  | no | no |  |  |  |  |
-| Elite I | 1974 to 1976 |  | no | no |  |  |  |  |
+| Elite I | 1974 to 1976 |  | yes | no |  |  |  |  |
 | GT40 I | 1964 to 1969 |  | no | no |  |  |  |  |
 | Mustang I | 1965 to 1973 |  | no | no |  |  |  |  |
 | Mustang II | 1974 to 1978 |  | no | no |  |  |  |  |
@@ -4810,7 +4910,7 @@ Share of generations with data; empty where the question does not apply.
 | Thunderbird VIII | 1980 to 1982 | yes | no | no |  |  |  |  |
 | Thunderbird IX | 1983 to 1988 | yes | no | no |  |  |  |  |
 | Maverick (USA) 1970 | 1970 to 1977 |  | no | no |  |  |  |  |
-| Pinto I | 1971 to 1980 |  | no | no |  |  |  |  |
+| Pinto I | 1971 to 1980 |  | yes | no |  |  |  |  |
 | Granada (USA) I | 1975 to 1980 |  | no | no |  |  |  |  |
 | Granada (USA) II | 1981 to 1982 | no | no | no |  |  |  |  |
 | Fairmont (USA) I | 1978 to 1983 | no | no | no |  |  |  |  |
@@ -4824,7 +4924,7 @@ Share of generations with data; empty where the question does not apply.
 | Bronco III | 1980 to 1986 | yes | no | no |  |  |  |  |
 | Bronco IV | 1987 to 1991 | yes | no | no |  |  |  |  |
 | Bronco II I | 1984 to 1990 | no | no | no |  |  |  |  |
-| Aerostar I | 1986 to 1997 | yes | no | no | no |  | yes | no |
+| Aerostar I | 1986 to 1997 | yes | partly | no | no |  | yes | no |
 | F-100 I | 1948 to 1952 |  | no | no |  |  |  |  |
 | F-100 II | 1953 to 1956 |  | no | no |  |  |  |  |
 | F-100 III | 1957 to 1960 |  | no | no |  |  |  |  |
@@ -4843,13 +4943,13 @@ Share of generations with data; empty where the question does not apply.
 | Expedition U717 | from 2025 | yes | no | no | yes | yes | yes | no |
 | F-250 Super Duty IV | from 2023 | yes | no | no | yes | yes | yes | no |
 | Versailles (France) I | 1954 to 1957 |  | no | no |  |  |  |  |
-| Landau (Australia) I | 1973 to 1976 |  | no | no |  |  |  |  |
+| Landau (Australia) I | 1973 to 1976 |  | partly | no |  |  |  |  |
 | Fairlane (Argentina) I | 1969 to 1982 | no | no | no |  |  |  |  |
 | Prefect (Australia) A53A/A493A | 1946 to 1953 |  | no | no |  |  |  |  |
 | Anglia (Australia) A54A/A494A | 1946 to 1953 |  | no | no |  |  |  |  |
 | Maverick (Australia) Y60 | 1988 to 1994 | no | no | no |  |  |  |  |
 | Escort (China) I | 2015 to 2023 | no | no | no | no | yes | yes | no |
-| Taurus (China) I | 2015 to 2022 | no | no | no | no | yes | yes | no |
+| Taurus (China) I | 2015 to 2022 | no | partly | no | no | yes | yes | no |
 | Mondeo (China) V | from 2022 | no | no | no | no | yes | yes | no |
 | Mondeo Sport (China) I | from 2021 | no | no | no | no | yes | yes | no |
 | Equator (China) I | from 2021 | no | no | no | no | yes | yes | no |
@@ -4871,7 +4971,7 @@ Share of generations with data; empty where the question does not apply.
 | Corcel I | 1968 to 1977 |  | no | no |  |  |  |  |
 | Corcel II | 1977 to 1986 | no | no | no |  |  |  |  |
 | Corsair UA | 1989 to 1992 | no | no | no |  |  |  |  |
-| Del Rey I | 1981 to 1991 | no | no | no |  |  |  |  |
+| Del Rey I | 1981 to 1991 | no | yes | no |  |  |  |  |
 | EcoSport I | 2003 to 2012 | yes | no | no | yes | yes | yes | no |
 | F-1000 I | 1979 to 1998 | no | no | no |  |  |  |  |
 | Falcon XD | 1979 to 1982 | yes | no | no |  |  |  |  |
@@ -4891,14 +4991,14 @@ Share of generations with data; empty where the question does not apply.
 | Falcon Ute XH | 1996 to 1999 | yes | no | no |  |  |  |  |
 | Festiva I | 1986 to 1990 | yes | no | no |  |  |  |  |
 | Festiva II | 1993 to 2000 | yes | no | no |  |  |  |  |
-| Ikon I | 1999 to 2011 | no | no | no | no | yes | yes | no |
+| Ikon I | 1999 to 2011 | no | yes | no | no | yes | yes | no |
 | Ixion CP | 1999 to 2004 | no | no | no |  |  |  |  |
 | Laser KA | 1981 to 1985 | yes | no | no |  |  |  |  |
 | Laser KC | 1985 to 1990 | yes | no | no |  |  |  |  |
 | Laser KF | 1989 to 1994 | yes | no | no |  |  |  |  |
 | Laser KJ | 1994 to 1999 | yes | no | no |  |  |  |  |
 | Laser KN | 1999 to 2005 | yes | no | no | no |  | yes | no |
-| Pampa I | 1982 to 1997 | no | no | no |  |  |  |  |
+| Pampa I | 1982 to 1997 | no | partly | no |  |  |  |  |
 | Royale I | 1992 to 1996 | no | no | no |  |  |  |  |
 | Telstar AR | 1982 to 1987 | yes | no | no |  |  |  |  |
 | Telstar AT | 1987 to 1991 | yes | no | no |  |  |  |  |
@@ -4906,7 +5006,7 @@ Share of generations with data; empty where the question does not apply.
 | Territory CX743MCA | from 2022 | yes | no | no | yes | yes | yes | no |
 | Verona I | 1989 to 1992 | no | no | no |  |  |  |  |
 | Verona II | 1993 to 1996 | no | no | no |  |  |  |  |
-| Versailles I | 1991 to 1996 | no | no | no |  |  |  |  |
+| Versailles I | 1991 to 1996 | no | yes | no |  |  |  |  |
 | Cortina (Australia) TC-TF | 1970 to 1983 | no | no | no |  |  |  |  |
 | Courier (Brazil) I | 1996 to 2013 | no | no | no | no | yes | yes | no |
 | F-100 (Argentina) I | 1964 to 2011 | no | no | no | no | yes | yes | no |
@@ -4931,14 +5031,14 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | Grand General G9 I | 2021 to 2021 | no | no | no | no | no | no | no |
 | Gratour V3 I | from 2014 | no | no | no | no | no | no | no |
-| Midi I | 2008 to 2014 | no | no | no | no | no | no | no |
-| MP-X I | from 2007 | no | no | no | no | no | no | no |
+| Midi I | 2008 to 2014 | no | partly | no | no | no | no | no |
+| MP-X I | from 2007 | no | partly | no | no | no | no | no |
 | Saga I | 2003 to 2022 | no | no | no | no | no | no | no |
-| Sauvana I | 2014 to 2021 | yes | no | no | no | no | no | no |
+| Sauvana I | 2014 to 2021 | yes | yes | no | no | no | no | no |
 | Smart Smurf E7 I | from 2022 | no | no |  | no | no | no | no |
-| Toano I | from 2015 | no | no | no | no | no | no | no |
+| Toano I | from 2015 | no | partly | no | no | no | no | no |
 | Toano Grand-V I | from 2024 | no | no |  | no | no | no | no |
-| Tunland I | from 2011 | yes | no | no | no | no | no | no |
+| Tunland I | from 2011 | yes | partly | no | no | no | no | no |
 | Tunland Yutu I | from 2019 | no | no | no | no | no | no | no |
 | View I | 2007 to 2014 | yes | no | no | no | no | no | no |
 | View II | from 2014 | yes | no | no | no | no | no | no |
@@ -4959,7 +5059,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | F6X I | 2008 to 2009 | no | no | no | no | no | no | no |
-| F6 I | 2004 to 2014 | no | no | no | no | no | no | no |
+| F6 I | 2004 to 2014 | no | yes | no | no | no | no | no |
 | GT I | 2004 to 2014 | no | no | no | no | no | no | no |
 | Pursuit I | 2003 to 2014 | no | no | no | no | no | no | no |
 
@@ -5032,7 +5132,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Lanos I | 2004 to 2008 | no | no | no | no | no | no | no |
-| Polonez I | 1978 to 2002 | no | no | no | no |  | no | no |
+| Polonez I | 1978 to 2002 | no | yes | no | no |  | no | no |
 | Syrena I | 1957 to 1983 | no | no | no |  |  |  |  |
 | Warszawa I | 1951 to 1973 |  | no | no |  |  |  |  |
 
@@ -5066,7 +5166,7 @@ Share of generations with data; empty where the question does not apply.
 | Aion i60 I | from 2025 | no | no | no | no | no | no | no |
 | Aion LX I | 2019 to 2026 | yes | no |  | no | no | no | no |
 | Aion N60 I | from 2026 | no | no |  | no | no | no | no |
-| Aion RT I | from 2024 | no | no |  | no | no | no | no |
+| Aion RT I | from 2024 | no | yes |  | no | no | no | no |
 | Aion S I | from 2021 | yes | no |  | no | no | no | no |
 | Aion S II | 2023 to 2026 | yes | no |  | no | no | no | no |
 | Aion UT I | from 2025 | no | no |  | no | no | no | no |
@@ -5124,14 +5224,14 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| A I | 1932 to 1936 |  | no | no |  |  |  |  |
-| M1 I | 1936 to 1943 |  | no | no |  |  |  |  |
-| 67 I | 1943 to 1953 |  | no | no |  |  |  |  |
-| 69 I | 1953 to 1973 |  | no | no |  |  |  |  |
-| M20 Pobeda I | 1946 to 1958 |  | no | no |  |  |  |  |
-| 12 ZIM I | 1950 to 1960 |  | no | no |  |  |  |  |
+| A I | 1932 to 1936 |  | yes | no |  |  |  |  |
+| M1 I | 1936 to 1943 |  | yes | no |  |  |  |  |
+| 67 I | 1943 to 1953 |  | yes | no |  |  |  |  |
+| 69 I | 1953 to 1973 |  | yes | no |  |  |  |  |
+| M20 Pobeda I | 1946 to 1958 |  | yes | no |  |  |  |  |
+| 12 ZIM I | 1950 to 1960 |  | yes | no |  |  |  |  |
 | 13 Chaika I | 1959 to 1981 | no | no | no |  |  |  |  |
-| 14 Chaika I | 1977 to 1988 | no | no | no |  |  |  |  |
+| 14 Chaika I | 1977 to 1988 | no | yes | no |  |  |  |  |
 | Gazelle I | 1994 to 2010 | no | no | no | no | no | no | no |
 | Gazelle Business I | from 2010 | no | no | no | no | no | no | no |
 | Gazelle Next I | from 2013 | no | no | no | no | no | no | no |
@@ -5149,17 +5249,17 @@ Share of generations with data; empty where the question does not apply.
 | Starray EM-i I | from 2026 | yes | yes | no | no | no | no | no |
 | E2 I | from 2026 | yes | yes |  | no | no | no | no |
 | Monjaro EM-i I | from 2026 | no | yes | no | no | no | no | no |
-| Binrui I | 2018 to 2026 | no | no | no | no | no | no | no |
-| Binyue I | from 2018 | no | no | no | no | no | no | no |
-| Borui I | 2015 to 2022 | no | no | no | no | no | no | no |
+| Binrui I | 2018 to 2026 | no | partly | no | no | no | no | no |
+| Binyue I | from 2018 | no | yes | no | no | no | no | no |
+| Borui I | 2015 to 2022 | no | yes | no | no | no | no | no |
 | Borui GE I | 2018 to 2022 | no | no | no | no | no | no | no |
 | Boyue I | 2016 to 2024 | no | no | no | no | no | no | no |
 | Boyue II | from 2019 | no | no | no | no | no | no | no |
 | Boyue III | from 2022 | no | no | no | no | no | no | no |
 | Boyue V | from 2023 | no | no | no | no | no | no | no |
 | Boyue VI | from 2025 | no | no | no | no | no | no | no |
-| CD I | 2009 to 2011 | no | no | no | no | no | no | no |
-| CK I | 2005 to 2016 | yes | no | no | no | no | no | no |
+| CD I | 2009 to 2011 | no | yes | no | no | no | no | no |
+| CK I | 2005 to 2016 | yes | yes | no | no | no | no | no |
 | Emgrand II | 2014 to 2018 | yes | no | no | no | no | no | no |
 | Emgrand III | 2018 to 2021 | yes | no | no | no | no | no | no |
 | Emgrand IV | from 2021 | yes | no | no | no | no | no | no |
@@ -5173,7 +5273,7 @@ Share of generations with data; empty where the question does not apply.
 | Galaxy A7 I | from 2025 | no | no | no | no | no | no | no |
 | Galaxy Cruiser 700 I | from 2026 | no | no | no | no | no | no | no |
 | Galaxy E8 I | from 2024 | no | no |  | no | no | no | no |
-| Galaxy L6 I | from 2023 | no | no | no | no | no | no | no |
+| Galaxy L6 I | from 2023 | no | yes | no | no | no | no | no |
 | Galaxy L7 I | 2023 to 2026 | yes | no | no | no | no | no | no |
 | Galaxy M7 I | from 2026 | no | no | no | no | no | no | no |
 | Galaxy M9 I | from 2025 | yes | no | no | no | no | no | no |
@@ -5184,21 +5284,21 @@ Share of generations with data; empty where the question does not apply.
 | Geometry A I | from 2019 | no | no |  | no | no | no | no |
 | Geometry C I | from 2020 | no | no |  | no | no | no | no |
 | Geometry E I | from 2022 | no | no |  | no | no | no | no |
-| GX9 I | 2014 to 2017 | no | no | no | no | no | no | no |
+| GX9 I | 2014 to 2017 | no | yes | no | no | no | no | no |
 | Haoyue I | from 2020 | no | no | no | no | no | no | no |
 | Haoyue II | from 2023 | no | no | no | no | no | no | no |
-| HQ I | 1998 to 2006 | no | no | no | no |  | no | no |
-| Icon I | from 2020 | no | no | no | no | no | no | no |
-| Jiaji I | from 2019 | no | no | no | no | no | no | no |
-| LC I | 2008 to 2016 | yes | no | no | no | no | no | no |
-| MK I | 2006 to 2020 | yes | no | no | no | no | no | no |
+| HQ I | 1998 to 2006 | no | partly | no | no |  | no | no |
+| Icon I | from 2020 | no | yes | no | no | no | no | no |
+| Jiaji I | from 2019 | no | yes | no | no | no | no | no |
+| LC I | 2008 to 2016 | yes | yes | no | no | no | no | no |
+| MK I | 2006 to 2020 | yes | yes | no | no | no | no | no |
 | Panda Mini EV I | from 2022 | no | no |  | no | no | no | no |
 | Xingrui I | from 2020 | no | no | no | no | no | no | no |
-| Xingyue L I | from 2021 | no | no | no | no | no | no | no |
+| Xingyue L I | from 2021 | no | yes | no | no | no | no | no |
 | Xingyue S I | from 2019 | no | no | no | no | no | no | no |
 | Yuanjing I | 2009 to 2015 | yes | no | no | no | no | no | no |
 | Yuanjing II | 2013 to 2017 | yes | no | no | no | no | no | no |
-| Yuanjing S1 I | 2017 to 2019 | no | no | no | no | no | no | no |
+| Yuanjing S1 I | 2017 to 2019 | no | partly | no | no | no | no | no |
 | Yuanjing X1 I | 2017 to 2021 | no | no | no | no | no | no | no |
 | Yuanjing X3 I | from 2017 | yes | no | no | no | no | no | no |
 | Yuanjing X6 I | 2012 to 2016 | yes | no | no | no | no | no | no |
@@ -5219,15 +5319,15 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| G70 IK | from 2017 | yes | yes | no | yes | yes | yes | partly |
-| G80 DH | 2016 to 2020 | yes | no | no | yes | yes | yes | partly |
-| G80 RG3 | from 2020 | yes | no | no | yes | yes | yes | partly |
-| G90 HI | 2016 to 2021 | yes | no | no | no | yes | yes | partly |
-| G90 RS4 | from 2021 | yes | no | no | no | yes | yes | partly |
-| GV60 JW1 | from 2021 | yes | yes |  | partly | yes | yes | partly |
-| GV70 JK1 | from 2020 | yes | yes | no | no | yes | yes | partly |
-| GV80 JX1 | from 2020 | yes | partly | no | yes | yes | yes | partly |
-| GV90 JG1 | from 2026 | no | no |  | no | yes | yes | no |
+| G70 IK | from 2017 | yes | yes | no | yes | no | yes | partly |
+| G80 DH | 2016 to 2020 | yes | no | no | yes | no | yes | partly |
+| G80 RG3 | from 2020 | yes | no | no | yes | no | yes | partly |
+| G90 HI | 2016 to 2021 | yes | no | no | no | no | yes | partly |
+| G90 RS4 | from 2021 | yes | no | no | no | no | yes | partly |
+| GV60 JW1 | from 2021 | yes | yes |  | partly | no | yes | partly |
+| GV70 JK1 | from 2020 | yes | yes | no | no | no | yes | partly |
+| GV80 JX1 | from 2020 | yes | partly | no | yes | no | yes | partly |
+| GV90 JG1 | from 2026 | no | no |  | no | no | yes | no |
 
 </details>
 
@@ -5249,10 +5349,10 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| G15 I | 1968 to 1974 |  | no | no |  |  |  |  |
+| G15 I | 1968 to 1974 |  | partly | no |  |  |  |  |
 | G21 I | 1973 to 1978 |  | no | no |  |  |  |  |
 | G26 I | 1984 to 1992 | no | no | no |  |  |  |  |
-| G32 I | 1989 to 1992 | no | no | no |  |  |  |  |
+| G32 I | 1989 to 1992 | no | partly | no |  |  |  |  |
 | G4 I | 1959 to 1969 |  | no | no |  |  |  |  |
 | G4 II | 1981 to 1989 | no | no | no |  |  |  |  |
 | G40 I | from 2008 | no | no | no | no | no | no | no |
@@ -5273,11 +5373,11 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 1004 / 1204 / 1304 I | 1962 to 1968 |  | no | no |  |  |  |  |
-| 1700 I | 1964 to 1967 |  | no | no |  |  |  |  |
-| GT I | 1964 to 1968 |  | no | no |  |  |  |  |
+| 1700 I | 1964 to 1967 |  | yes | no |  |  |  |  |
+| GT I | 1964 to 1968 |  | yes | no |  |  |  |  |
 | Goggomobil I | 1955 to 1969 |  | no | no |  |  |  |  |
-| Isar I | 1958 to 1965 |  | no | no |  |  |  |  |
-| V8 I | 1966 to 1968 |  | no | no |  |  |  |  |
+| Isar I | 1958 to 1965 |  | partly | no |  |  |  |  |
+| V8 I | 1966 to 1968 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -5336,11 +5436,11 @@ Share of generations with data; empty where the question does not apply.
 | Yukon XL T1XX | from 2021 | no | no | no | no | yes | yes | no |
 | Sprint I | 1971 to 1977 |  | no | no |  |  |  |  |
 | Caballero I | 1978 to 1987 | no | no | no |  |  |  |  |
-| Syclone I | 1991 to 1991 | no | no | no |  |  |  |  |
+| Syclone I | 1991 to 1991 | no | yes | no |  |  |  |  |
 | Typhoon I | 1992 to 1993 | no | no | no |  |  |  |  |
 | Sierra EV I | from 2024 | yes | no |  | no | yes | yes | no |
 | Sierra VI | from 2027 | yes | no | no | yes | yes | yes | no |
-| Chevette I | 1992 to 1995 | no | no | no |  |  |  |  |
+| Chevette I | 1992 to 1995 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -5348,7 +5448,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Dart I | 1959 to 1962 |  | no | no |  |  |  |  |
+| Dart I | 1959 to 1962 |  | partly | no |  |  |  |  |
 | Goggomobil I | 1955 to 1969 |  | no | no |  |  |  |  |
 
 </details>
@@ -5361,7 +5461,7 @@ Share of generations with data; empty where the question does not apply.
 | GP 1100 I | 1957 to 1961 |  | no | no |  |  |  |  |
 | GP 700 I | 1950 to 1957 |  | no | no |  |  |  |  |
 | Goli I | 1955 to 1961 |  | no | no |  |  |  |  |
-| Jagdwagen Typ 34 | 1957 to 1960 |  | no | no |  |  |  |  |
+| Jagdwagen Typ 34 | 1957 to 1960 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -5370,8 +5470,8 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Aoosed GX5 I | 2010 to 2014 | no | no | no | no | no | no | no |
-| GX6 I | 2014 to 2016 | no | no | no | no | no | no | no |
-| Saboo I | 2010 to 2015 | no | no | no | no | no | no | no |
+| GX6 I | 2014 to 2016 | no | yes | no | no | no | no | no |
+| Saboo I | 2010 to 2015 | no | partly | no | no | no | no | no |
 | Way I | 2012 to 2016 | no | no | no | no | no | no | no |
 | Xinglang I | 2013 to 2016 | no | no | no | no | no | no | no |
 
@@ -5393,7 +5493,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Haval H6 III | from 2020 | yes | partly | no | partly | no | no | partly |
+| Haval H6 III | from 2020 | yes | no | no | partly | no | no | partly |
 | Haval Jolion I | from 2020 | yes | no | no | partly | no | no | partly |
 | WEY Coffee 01 I | from 2021 | no | no | no | no | no | no | partly |
 | Tank 300 I | from 2020 | yes | no | no | no | no | no | partly |
@@ -5402,10 +5502,10 @@ Share of generations with data; empty where the question does not apply.
 | Haval H9 I | from 2014 | yes | no | no | no | no | no | no |
 | Tank 500 I | from 2021 | yes | no | no | no | no | no | no |
 | Cannon Alpha I | from 2024 | yes | no | no | no | no | no | no |
-| Coolbear I | 2009 to 2015 | yes | no | no | no | no | no | no |
-| Cowry I | 2007 to 2015 | no | no | no | no | no | no | no |
+| Coolbear I | 2009 to 2015 | yes | yes | no | no | no | no | no |
+| Cowry I | 2007 to 2015 | no | partly | no | no | no | no | no |
 | Deer I | 1996 to 2013 | yes | no | no | no | no | no | no |
-| Florid I | 2008 to 2013 | no | no | no | no | no | no | no |
+| Florid I | 2008 to 2013 | no | partly | no | no | no | no | no |
 | Haval Big Dog I | from 2020 | no | no | no | no | no | no | no |
 | Haval Big Dog II | from 2023 | no | no | no | no | no | no | no |
 | Haval Chitu I | from 2021 | no | no | no | no | no | no | no |
@@ -5416,7 +5516,7 @@ Share of generations with data; empty where the question does not apply.
 | Haval H1 II | 2014 to 2021 | no | no | no | no | no | no | no |
 | Haval H10 I | from 2026 | no | no | no | no | no | no | no |
 | Haval H2s I | 2016 to 2019 | no | no | no | no | no | no | no |
-| Haval H3 I | 2005 to 2014 | yes | no | no | no | no | no | no |
+| Haval H3 I | 2005 to 2014 | yes | partly | no | no | no | no | no |
 | Haval H4 I | 2017 to 2020 | no | no | no | no | no | no | no |
 | Haval H5 I | 2010 to 2020 | yes | no | no | no | no | no | no |
 | Haval H5 II | from 2023 | yes | no | no | no | no | no | no |
@@ -5436,16 +5536,16 @@ Share of generations with data; empty where the question does not apply.
 | Haval Xiaolong Max I | from 2023 | no | no | no | no | no | no | no |
 | King Kong Cannon I | from 2021 | no | no | no | no | no | no | no |
 | Pegasus I | 2003 to 2008 | yes | no | no | no | no | no | no |
-| Peri I | 2007 to 2010 | no | no | no | no | no | no | no |
+| Peri I | 2007 to 2010 | no | partly | no | no | no | no | no |
 | Safe I | 2002 to 2009 | yes | no | no | no | no | no | no |
-| Sailor I | 2001 to 2010 | yes | no | no | no | no | no | no |
+| Sailor I | 2001 to 2010 | yes | partly | no | no | no | no | no |
 | Sing I | 2005 to 2008 | no | no | no | no | no | no | no |
 | SoCool I | 2003 to 2010 | yes | no | no | no | no | no | no |
 | Tank 300 II | from 2026 | yes | no | no | no | no | no | no |
 | Tank 400 I | from 2023 | no | no | no | no | no | no | no |
 | Tank 700 I | from 2024 | no | no | no | no | no | no | no |
-| Voleex C10 I | 2010 to 2014 | yes | no | no | no | no | no | no |
-| Voleex C30 I | 2010 to 2018 | yes | no | no | no | no | no | no |
+| Voleex C10 I | 2010 to 2014 | yes | yes | no | no | no | no | no |
+| Voleex C30 I | 2010 to 2018 | yes | yes | no | no | no | no | no |
 | Voleex C50 I | 2012 to 2016 | yes | no | no | no | no | no | no |
 | WEY Gaoshan I | from 2023 | no | no | no | no | no | no | no |
 | WEY Gaoshan II | from 2026 | no | no | no | no | no | no | no |
@@ -5458,8 +5558,8 @@ Share of generations with data; empty where the question does not apply.
 | WEY VV5 I | 2017 to 2021 | no | no | no | no | no | no | no |
 | WEY VV6 I | 2018 to 2021 | no | no | no | no | no | no | no |
 | WEY VV7 I | 2017 to 2021 | no | no | no | no | no | no | no |
-| Wingle I | from 2006 | yes | no | no | no | no | no | no |
-| Wingle 7 I | from 2018 | yes | no | no | no | no | no | no |
+| Wingle I | from 2006 | yes | partly | no | no | no | no | no |
+| Wingle 7 I | from 2018 | yes | yes | no | no | no | no | no |
 
 </details>
 
@@ -5494,7 +5594,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Apollo I | 2005 to 2012 | no | no | no | no | no | no | no |
+| Apollo I | 2005 to 2012 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -5515,7 +5615,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Superior I | 1950 to 1954 |  | no | no |  |  |  |  |
+| Superior I | 1950 to 1954 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -5537,17 +5637,17 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 2 I | 2009 to 2015 | no | no | no | no | no | no | no |
+| 2 I | 2009 to 2015 | no | partly | no | no | no | no | no |
 | 3 I | 2007 to 2013 | no | no | no | no | no | no | no |
-| 7 I | from 2010 | no | no | no | no | no | no | no |
+| 7 I | from 2010 | no | partly | no | no | no | no | no |
 | 8S I | from 2019 | no | no | no | no | no | no | no |
-| Aishang I | 2012 to 2020 | no | no | no | no | no | no | no |
-| F7 I | 2016 to 2021 | no | no | no | no | no | no | no |
-| Familia M5 I | 2014 to 2019 | no | no | no | no | no | no | no |
+| Aishang I | 2012 to 2020 | no | yes | no | no | no | no | no |
+| F7 I | 2016 to 2021 | no | partly | no | no | no | no | no |
+| Familia M5 I | 2014 to 2019 | no | yes | no | no | no | no | no |
 | Freema I | 2011 to 2014 | no | no | no | no | no | no | no |
-| Fstar I | 2010 to 2020 | no | no | no | no | no | no | no |
+| Fstar I | 2010 to 2020 | no | partly | no | no | no | no | no |
 | M3 I | 2013 to 2017 | no | no | no | no | no | no | no |
-| M8 I | 2013 to 2017 | no | no | no | no | no | no | no |
+| M8 I | 2013 to 2017 | no | partly | no | no | no | no | no |
 | S5 I | 2014 to 2017 | no | no | no | no | no | no | no |
 | S5 II | 2018 to 2021 | no | no | no | no | no | no | no |
 | S5 Young I | 2017 to 2018 | no | no | no | no | no | no | no |
@@ -5568,7 +5668,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | V7 I | 2019 to 2021 | no | no | no | no | no | no | no |
 | X5 I | 2016 to 2021 | no | no | no | no | no | no | no |
-| X7 I | 2016 to 2021 | no | no | no | no | no | no | no |
+| X7 I | 2016 to 2021 | no | partly | no | no | no | no | no |
 | X8 I | 2019 to 2021 | no | no | no | no | no | no | no |
 
 </details>
@@ -5577,7 +5677,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| B11 I | 2010 to 2018 | no | no | no | no | no | no | no |
+| B11 I | 2010 to 2018 | no | yes | no | no | no | no | no |
 | Bolgheri I | 2011 to 2018 | no | no | no | no | no | no | no |
 | Lusheng E70 I | 2013 to 2018 | no | no | no | no | no | no | no |
 | Shengdafei I | 2009 to 2023 | no | no | no | no | no | no | no |
@@ -5588,7 +5688,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Kabine I | 1956 to 1958 |  | no | no |  |  |  |  |
+| Kabine I | 1956 to 1958 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -5605,7 +5705,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Venom F5 I | from 2020 | no | no | no | no | no | no | no |
-| Venom GT I | 2010 to 2014 | no | no | no | no | no | no | no |
+| Venom GT I | 2010 to 2014 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -5613,7 +5713,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| H5C I | from 2004 | no | no | no | no | no | no | no |
+| H5C I | from 2004 | no | partly | no | no | no | no | no |
 | Longwei I | from 2013 | no | no | no | no | no | no | no |
 | Paradise I | from 2014 | no | no | no | no | no | no | no |
 | Yujun I | 2011 to 2014 | no | no | no | no | no | no | no |
@@ -5628,13 +5728,13 @@ Share of generations with data; empty where the question does not apply.
 | Minx Mark I to VIII | 1945 to 1956 |  | no | no |  |  |  |  |
 | Minx Series I to VI | 1956 to 1967 |  | no | no |  |  |  |  |
 | Minx New Minx | 1967 to 1970 |  | no | no |  |  |  |  |
-| Super Minx Mark I to IV | 1961 to 1967 |  | no | no |  |  |  |  |
-| Imp Mark I to III | 1963 to 1976 |  | no | no |  |  |  |  |
+| Super Minx Mark I to IV | 1961 to 1967 |  | yes | no |  |  |  |  |
+| Imp Mark I to III | 1963 to 1976 |  | partly | no |  |  |  |  |
 | Husky Mark 1 | 1954 to 1957 |  | no | no |  |  |  |  |
 | Husky Series I to III | 1958 to 1965 |  | no | no |  |  |  |  |
 | Husky Imp | 1967 to 1970 |  | no | no |  |  |  |  |
-| Avenger I | 1970 to 1976 |  | no | no |  |  |  |  |
-| Hunter I | 1966 to 1977 |  | no | no |  |  |  |  |
+| Avenger I | 1970 to 1976 |  | yes | no |  |  |  |  |
+| Hunter I | 1966 to 1977 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -5676,8 +5776,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Carmen I | from 2019 | no | no |  | no | no | no | no |
-| J12 I | 1931 to 1938 |  | no | no |  |  |  |  |
+| Carmen I | from 2019 | no | partly |  | no | no | no | no |
+| J12 I | 1931 to 1938 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -5685,7 +5785,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Turbo I | 1986 to 1993 | no | no | no |  |  |  |  |
+| Turbo I | 1986 to 1993 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -5713,14 +5813,14 @@ Share of generations with data; empty where the question does not apply.
 | Colorado RC | 2008 to 2012 | yes | no | no | yes | yes | yes | no |
 | Equinox EQ | 2017 to 2021 | yes | no | no | no | yes | yes | no |
 | Acadia II | 2018 to 2021 | yes | no | no | no | yes | yes | no |
-| 48-215 FX | 1948 to 1953 |  | no | no |  |  |  |  |
-| FJ FJ | 1953 to 1956 |  | no | no |  |  |  |  |
-| FE FE | 1956 to 1958 |  | no | no |  |  |  |  |
-| FC FC | 1958 to 1960 |  | no | no |  |  |  |  |
-| FB FB | 1960 to 1961 |  | no | no |  |  |  |  |
+| 48-215 FX | 1948 to 1953 |  | partly | no |  |  |  |  |
+| FJ FJ | 1953 to 1956 |  | partly | no |  |  |  |  |
+| FE FE | 1956 to 1958 |  | partly | no |  |  |  |  |
+| FC FC | 1958 to 1960 |  | partly | no |  |  |  |  |
+| FB FB | 1960 to 1961 |  | partly | no |  |  |  |  |
 | EK EK | 1961 to 1962 |  | no | no |  |  |  |  |
 | EJ EJ | 1962 to 1963 |  | no | no |  |  |  |  |
-| EH EH | 1963 to 1965 |  | no | no |  |  |  |  |
+| EH EH | 1963 to 1965 |  | partly | no |  |  |  |  |
 | HD HD | 1965 to 1966 |  | no | no |  |  |  |  |
 | HR HR | 1966 to 1968 |  | no | no |  |  |  |  |
 | Kingswood HK | 1968 to 1969 |  | no | no |  |  |  |  |
@@ -5731,7 +5831,7 @@ Share of generations with data; empty where the question does not apply.
 | Kingswood HX | 1976 to 1977 |  | no | no |  |  |  |  |
 | Kingswood HZ | 1977 to 1980 |  | no | no |  |  |  |  |
 | Utility WB | 1980 to 1985 | no | no | no |  |  |  |  |
-| Brougham HK to HG | 1968 to 1971 |  | no | no |  |  |  |  |
+| Brougham HK to HG | 1968 to 1971 |  | yes | no |  |  |  |  |
 | Sandman HQ to HZ | 1974 to 1980 |  | no | no |  |  |  |  |
 | Statesman HQ to WB | 1971 to 1985 | no | no | no |  |  |  |  |
 | Monaro HK to HG | 1968 to 1971 |  | no | no |  |  |  |  |
@@ -5814,8 +5914,8 @@ Share of generations with data; empty where the question does not apply.
 | Frontera UT | 1995 to 1998 | no | no | no |  |  |  |  |
 | Frontera UE | 1998 to 2003 | no | no | no |  |  |  |  |
 | Suburban K8 | 1998 to 2001 | no | no | no |  |  |  |  |
-| Shuttle WFR | 1982 to 1990 | no | no | no |  |  |  |  |
-| Scurry NB | 1985 to 1987 | no | no | no |  |  |  |  |
+| Shuttle WFR | 1982 to 1990 | no | partly | no |  |  |  |  |
+| Scurry NB | 1985 to 1987 | no | partly | no |  |  |  |  |
 | Drover I | 1985 to 1987 | no | no | no |  |  |  |  |
 | Piazza YB | 1986 to 1987 | no | no | no |  |  |  |  |
 
@@ -5909,24 +6009,24 @@ Share of generations with data; empty where the question does not apply.
 | City GM2 | 2008 to 2013 | yes | no | no | yes | yes | yes | no |
 | City GM6 | 2013 to 2023 | yes | no | no | yes | yes | yes | no |
 | City GN | from 2019 | no | no | no | yes | yes | yes | no |
-| Shuttle GK8 | 2015 to 2022 | no | no | no | yes | yes | yes | no |
-| Accord I | 1976 to 1981 | yes | no | no |  |  |  |  |
-| Civic I | 1972 to 1979 |  | no | no |  |  |  |  |
+| Shuttle GK8 | 2015 to 2022 | no | yes | no | yes | yes | yes | no |
+| Accord I | 1976 to 1981 | yes | partly | no |  |  |  |  |
+| Civic I | 1972 to 1979 |  | partly | no |  |  |  |  |
 | Civic II | 1979 to 1983 | yes | no | no |  |  |  |  |
 | Civic Shuttle IV | 1987 to 1996 | yes | no | no |  |  |  |  |
-| Concerto I | 1988 to 1995 | yes | no | no |  |  |  |  |
+| Concerto I | 1988 to 1995 | yes | yes | no |  |  |  |  |
 | Legend KA1 | 1985 to 1990 | no | no | no |  |  |  |  |
 | Legend KA7 | 1990 to 1995 | yes | no | no |  |  |  |  |
-| N360 I | 1967 to 1972 |  | no | no |  |  |  |  |
+| N360 I | 1967 to 1972 |  | yes | no |  |  |  |  |
 | Prelude I | 1978 to 1982 | yes | no | no |  |  |  |  |
-| Quintet I | 1980 to 1985 | no | no | no |  |  |  |  |
-| S600 I | 1964 to 1966 |  | no | no |  |  |  |  |
-| S800 I | 1966 to 1970 |  | no | no |  |  |  |  |
+| Quintet I | 1980 to 1985 | no | yes | no |  |  |  |  |
+| S600 I | 1964 to 1966 |  | partly | no |  |  |  |  |
+| S800 I | 1966 to 1970 |  | yes | no |  |  |  |  |
 | Super-N I | from 2026 | yes | no |  | no | yes | yes | no |
 | Z I | 1970 to 1974 |  | no | no |  |  |  |  |
 | Clarity Fuel Cell FCX | 2008 to 2014 | no | no |  | no | yes | yes | no |
 | Clarity Fuel Cell I | 2016 to 2021 | no | no |  | no | yes | yes | no |
-| EV Plus I | 1997 to 1999 | no | no |  | no |  | yes | no |
+| EV Plus I | 1997 to 1999 | no | partly |  | no |  | yes | no |
 | HR-V (North America) RZ | from 2022 | yes | no | no | no | yes | yes | no |
 | Insight ZE4 | 2018 to 2022 | yes | no | no | yes | yes | yes | no |
 | Passport I | 1994 to 1997 | yes | no | no | yes |  | yes | no |
@@ -5942,20 +6042,20 @@ Share of generations with data; empty where the question does not apply.
 | Acty III | 1999 to 2009 | no | no | no | no | yes | yes | no |
 | Acty HA8 | 2009 to 2021 | no | no | no | no | yes | yes | no |
 | Acty Van HH5 | 1999 to 2018 | no | no | no | no | yes | yes | no |
-| Airwave GJ1 | 2005 to 2010 | no | no | no | no | yes | yes | no |
+| Airwave GJ1 | 2005 to 2010 | no | yes | no | no | yes | yes | no |
 | Amaze II | 2018 to 2024 | no | no | no | no | yes | yes | no |
 | Amaze III | from 2024 | no | no | no | no | yes | yes | no |
 | Ascot CB | 1989 to 1993 | no | no | no |  |  |  |  |
 | Ascot CE | 1993 to 1997 | no | no | no |  |  |  |  |
 | Ascot Innova CB3 | 1992 to 1996 | no | no | no |  |  |  |  |
-| Avancier TA | 1999 to 2003 | no | no | no | no |  | yes | no |
+| Avancier TA | 1999 to 2003 | no | yes | no | no |  | yes | no |
 | Avancier (China) TG | from 2016 | no | no | no | no | yes | yes | no |
 | Ballade I | 1980 to 1983 | no | no | no |  |  |  |  |
 | Ballade (South Africa) V | 2011 to 2025 | no | no | no | no | yes | yes | no |
-| Beat PP1 | 1991 to 1996 | no | no | no |  |  |  |  |
+| Beat PP1 | 1991 to 1996 | no | yes | no |  |  |  |  |
 | Breeze I | 2019 to 2022 | no | no | no | no | yes | yes | no |
 | Breeze II | from 2022 | no | no | no | no | yes | yes | no |
-| Capa GA4 | 1998 to 2002 | no | no | no | no |  | yes | no |
+| Capa GA4 | 1998 to 2002 | no | yes | no | no |  | yes | no |
 | City GA | 1986 to 1995 | no | no | no |  |  |  |  |
 | Crider I | 2013 to 2018 | no | no | no | no | yes | yes | no |
 | Crider II | 2018 to 2025 | no | no | no | no | yes | yes | no |
@@ -5965,14 +6065,14 @@ Share of generations with data; empty where the question does not apply.
 | Domani MB | 1997 to 2000 | no | no | no |  |  |  |  |
 | e:N2 I | from 2024 | no | no |  | no | yes | yes | no |
 | e:NS1 I | 2022 to 2025 | no | no |  | no | yes | yes | no |
-| Elevate DG5 | from 2023 | no | no | no | no | yes | yes | no |
+| Elevate DG5 | from 2023 | no | yes | no | no | yes | yes | no |
 | Elysion RR | 2004 to 2013 | no | no | no | no | yes | yes | no |
 | Elysion (China) RC | from 2015 | no | no | no | no | yes | yes | no |
 | Freed II | 2016 to 2024 | no | no | no | no | yes | yes | no |
 | Freed GT | from 2024 | no | no | no | no | yes | yes | no |
 | Fit Shuttle GG7 | 2011 to 2015 | no | no | no | no | yes | yes | no |
-| Gienia I | 2016 to 2020 | no | no | no | no | yes | yes | no |
-| Greiz I | 2015 to 2019 | no | no | no | no | yes | yes | no |
+| Gienia I | 2016 to 2020 | no | yes | no | no | yes | yes | no |
+| Greiz I | 2015 to 2019 | no | yes | no | no | yes | yes | no |
 | Horizon I | 1994 to 1999 | no | no | no |  |  |  |  |
 | Insight RM7 | from 2026 | no | no |  | no | yes | yes | no |
 | Inspire CB5 | 1989 to 1995 | no | no | no |  |  |  |  |
@@ -5985,11 +6085,11 @@ Share of generations with data; empty where the question does not apply.
 | Integra DA1 | 1985 to 1989 | no | no | no |  |  |  |  |
 | Integra DA5 | 1989 to 1993 | yes | no | no |  |  |  |  |
 | Integra (China) I | from 2021 | no | no | no | no | yes | yes | no |
-| Integra SJ EK3 | 1996 to 2001 | no | no | no |  |  |  |  |
-| Jade FR4 | 2013 to 2020 | no | no | no | no | yes | yes | no |
+| Integra SJ EK3 | 1996 to 2001 | no | yes | no |  |  |  |  |
+| Jade FR4 | 2013 to 2020 | no | yes | no | no | yes | yes | no |
 | Jazz (Japan) UCS69 | 1993 to 1996 | no | no | no |  |  |  |  |
-| L700 I | 1965 to 1967 |  | no | no |  |  |  |  |
-| LaGreat RL1 | 1999 to 2005 | no | no | no | no |  | yes | no |
+| L700 I | 1965 to 1967 |  | partly | no |  |  |  |  |
+| LaGreat RL1 | 1999 to 2005 | no | partly | no | no |  | yes | no |
 | Legend KC2 | 2014 to 2021 | no | no | no | no | yes | yes | no |
 | Life SA | 1971 to 1974 |  | no | no |  |  |  |  |
 | Life JA4 | 1997 to 1998 | no | no | no |  |  |  |  |
@@ -6002,21 +6102,21 @@ Share of generations with data; empty where the question does not apply.
 | N-Box JF1 | 2011 to 2017 | no | no | no | no | yes | yes | no |
 | N-Box JF3 | 2017 to 2023 | no | no | no | no | yes | yes | no |
 | N-Box JF5 | from 2023 | no | no | no | no | yes | yes | no |
-| N-Box Slash JF1 | 2014 to 2020 | no | no | no | no | yes | yes | no |
+| N-Box Slash JF1 | 2014 to 2020 | no | yes | no | no | yes | yes | no |
 | N-One JG1 | 2012 to 2020 | no | no | no | no | yes | yes | no |
 | N-One JG3 | from 2020 | no | no | no | no | yes | yes | no |
-| N-Van JJ1 | from 2018 | no | no | no | no | yes | yes | no |
+| N-Van JJ1 | from 2018 | no | partly | no | no | yes | yes | no |
 | N-WGN JH1 | 2013 to 2019 | no | no | no | no | yes | yes | no |
 | N-WGN JH3 | from 2019 | no | no | no | no | yes | yes | no |
-| Orthia EL | 1996 to 2002 | no | no | no |  |  |  |  |
+| Orthia EL | 1996 to 2002 | no | partly | no |  |  |  |  |
 | P7 I | from 2025 | no | no |  | no | yes | yes | no |
 | Partner EY | 1996 to 2006 | no | no | no |  |  |  |  |
 | Partner GJ3 | 2006 to 2010 | no | no | no | no | yes | yes | no |
-| Rafaga CE4 | 1993 to 1997 | no | no | no |  |  |  |  |
-| S500 I | 1963 to 1964 |  | no | no |  |  |  |  |
-| S660 JW5 | 2015 to 2022 | no | no | no | no | yes | yes | no |
+| Rafaga CE4 | 1993 to 1997 | no | partly | no |  |  |  |  |
+| S500 I | 1963 to 1964 |  | partly | no |  |  |  |  |
+| S660 JW5 | 2015 to 2022 | no | yes | no | no | yes | yes | no |
 | S7 I | from 2025 | no | no |  | no | yes | yes | no |
-| S-MX RH1 | 1996 to 2002 | no | no | no |  |  |  |  |
+| S-MX RH1 | 1996 to 2002 | no | partly | no |  |  |  |  |
 | Spirior I | 2009 to 2014 | no | no | no | no | yes | yes | no |
 | Spirior II | 2015 to 2018 | no | no | no | no | yes | yes | no |
 | Stepwgn RF1 | 1996 to 2001 | no | no | no |  |  |  |  |
@@ -6027,9 +6127,9 @@ Share of generations with data; empty where the question does not apply.
 | Stepwgn RP6 | from 2022 | no | no | no | no | yes | yes | no |
 | Street I | 1981 to 1988 | no | no | no |  |  |  |  |
 | Street HH | 1988 to 2001 | no | no | no |  |  |  |  |
-| T360 I | 1963 to 1967 |  | no | no |  |  |  |  |
-| That's JD1 | 2002 to 2007 | no | no | no | no |  | yes | no |
-| TN360 I | 1967 to 1977 |  | no | no |  |  |  |  |
+| T360 I | 1963 to 1967 |  | yes | no |  |  |  |  |
+| That's JD1 | 2002 to 2007 | no | partly | no | no |  | yes | no |
+| TN360 I | 1967 to 1977 |  | partly | no |  |  |  |  |
 | Today JW1 | 1985 to 1998 | no | no | no |  |  |  |  |
 | Today II | 1993 to 1998 | no | no | no |  |  |  |  |
 | Torneo CF | 1997 to 2002 | no | no | no |  |  |  |  |
@@ -6042,7 +6142,7 @@ Share of generations with data; empty where the question does not apply.
 | XR-V I | 2014 to 2022 | no | no | no | no | yes | yes | no |
 | XR-V II | from 2022 | no | no | no | no | yes | yes | no |
 | Z PA1 | 1998 to 2002 | no | no | no | no |  | yes | no |
-| Zest JE1 | 2006 to 2012 | no | no | no | no | yes | yes | no |
+| Zest JE1 | 2006 to 2012 | no | yes | no | no | yes | yes | no |
 | Amaze I | 2013 to 2018 | no | no | no | no | yes | yes | no |
 | BR-V I | 2016 to 2021 | no | no | no | no | yes | yes | no |
 | BR-V II | from 2021 | no | no | no | no | yes | yes | no |
@@ -6051,7 +6151,7 @@ Share of generations with data; empty where the question does not apply.
 | City AA | 1981 to 1986 | yes | no | no |  |  |  |  |
 | City SX8 | 1996 to 2002 | no | no | no | yes |  | yes | no |
 | Freed I | 2008 to 2016 | no | no | no | no | yes | yes | no |
-| Integra DC5 | 2001 to 2006 | yes | no | no | no |  | yes | no |
+| Integra DC5 | 2001 to 2006 | yes | partly | no | no |  | yes | no |
 | Mobilio GB1 | 2001 to 2008 | no | no | no | no | yes | yes | no |
 | Mobilio DD4 | 2014 to 2024 | no | no | no | no | yes | yes | no |
 | Odyssey RA1 International | 1994 to 1999 | yes | no | no |  |  |  |  |
@@ -6072,15 +6172,15 @@ Share of generations with data; empty where the question does not apply.
 | H9 I | from 2020 | no | no | no | no | no | no | partly |
 | E-HS9 I | from 2020 | yes | partly |  | no | no | no | partly |
 | EH7 I | from 2024 | no | yes |  | no | no | no | partly |
-| CA72 I | 1958 to 1965 |  | no | no |  |  |  |  |
-| CA770 I | 1966 to 1981 | no | no | no |  |  |  |  |
+| CA72 I | 1958 to 1965 |  | partly | no |  |  |  |  |
+| CA770 I | 1966 to 1981 | no | yes | no |  |  |  |  |
 | Dongfeng CA71 I | 1958 to 1961 |  | no | no |  |  |  |  |
-| E-HS3 I | 2018 to 2023 | no | no |  | no | no | no | no |
-| E-QM5 I | from 2021 | no | no |  | no | no | no | no |
+| E-HS3 I | 2018 to 2023 | no | partly |  | no | no | no | no |
+| E-QM5 I | from 2021 | no | yes |  | no | no | no | no |
 | G919 I | from 2026 | no | no | no | no | no | no | no |
 | Guoli I | 2014 to 2022 | no | no | no | no | no | no | no |
 | Guoli II | from 2023 | no | no | no | no | no | no | no |
-| Guoya I | from 2024 | no | no | no | no | no | no | no |
+| Guoya I | from 2024 | no | partly | no | no | no | no | no |
 | Guoyue I | from 2023 | no | no | no | no | no | no | no |
 | H5 I | 2017 to 2022 | no | no | no | no | no | no | no |
 | H5 II | from 2022 | no | no | no | no | no | no | no |
@@ -6088,18 +6188,18 @@ Share of generations with data; empty where the question does not apply.
 | H7 I | 2013 to 2021 | no | no | no | no | no | no | no |
 | H7 II | from 2026 | no | no | no | no | no | no | no |
 | H9 II | from 2026 | no | no | no | no | no | no | no |
-| HQ9 I | from 2022 | no | no | no | no | no | no | no |
+| HQ9 I | from 2022 | no | partly | no | no | no | no | no |
 | HQE I | from 2009 | no | no | no | no | no | no | no |
 | HS3 I | from 2023 | no | no | no | no | no | no | no |
 | HS6 I | from 2025 | no | no | no | no | no | no | no |
 | HS7 I | from 2019 | no | no | no | no | no | no | no |
 | HS7 II | from 2023 | no | no | no | no | no | no | no |
 | HS9 I | from 2025 | no | no | no | no | no | no | no |
-| LS5 I | 2015 to 2017 | no | no | no | no | no | no | no |
-| LS7 I | from 2022 | no | no | no | no | no | no | no |
+| LS5 I | 2015 to 2017 | no | yes | no | no | no | no | no |
+| LS7 I | from 2022 | no | yes | no | no | no | no | no |
 | Tiangong 05 I | from 2025 | no | no |  | no | no | no | no |
 | Tiangong 06 I | from 2025 | no | no |  | no | no | no | no |
-| Tiangong 08 I | from 2024 | no | no |  | no | no | no | no |
+| Tiangong 08 I | from 2024 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -6107,10 +6207,10 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Anjou I | 1950 to 1954 |  | no | no |  |  |  |  |
-| Artois I | 1948 to 1950 |  | no | no |  |  |  |  |
+| Anjou I | 1950 to 1954 |  | partly | no |  |  |  |  |
+| Artois I | 1948 to 1950 |  | partly | no |  |  |  |  |
 | Gregoire I | 1950 to 1953 |  | no | no |  |  |  |  |
-| M201 I | 1955 to 1966 |  | no | no |  |  |  |  |
+| M201 I | 1955 to 1966 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -6141,8 +6241,8 @@ Share of generations with data; empty where the question does not apply.
 | XU6 VT/VX | 1998 to 2002 | no | no | no |  |  |  |  |
 | Coupé V2/VZ | 2001 to 2006 | no | no | no | no |  | no | no |
 | Avalanche VY/VZ | 2003 to 2005 | no | no | no |  |  |  |  |
-| VXR AH | 2006 to 2009 | no | no | no | no | no | no | no |
-| W427 VE | 2008 to 2008 | no | no | no | no | no | no | no |
+| VXR AH | 2006 to 2009 | no | yes | no | no | no | no | no |
+| W427 VE | 2008 to 2008 | no | yes | no | no | no | no | no |
 | Jackaroo I | 1993 to 1993 | no | no | no |  |  |  |  |
 | SportsCat RG | 2018 to 2020 | no | no | no | no | no | no | no |
 
@@ -6189,7 +6289,7 @@ Share of generations with data; empty where the question does not apply.
 | Commodore I and II | 1941 to 1952 |  | no | no |  |  |  |  |
 | Hornet I and II | 1950 to 1957 |  | no | no |  |  |  |  |
 | Italia I | 1953 to 1954 |  | no | no |  |  |  |  |
-| Jet I | 1953 to 1954 |  | no | no |  |  |  |  |
+| Jet I | 1953 to 1954 |  | partly | no |  |  |  |  |
 | Pacemaker I | 1949 to 1952 |  | no | no |  |  |  |  |
 | Wasp I and II | 1951 to 1956 |  | no | no |  |  |  |  |
 
@@ -6239,126 +6339,126 @@ Share of generations with data; empty where the question does not apply.
 | Excel X2 | 1985 to 1994 | yes | no | no |  |  |  |  |
 | Accent X3 | 1994 to 1999 | yes | no | no | yes |  | yes | no |
 | Accent LC | 1999 to 2005 | yes | partly | no | yes |  | yes | no |
-| Accent MC | 2005 to 2011 | yes | partly | no | yes | yes | yes | partly |
-| Getz TB | 2002 to 2011 | yes | partly | no | no | yes | yes | partly |
-| Atos MX | 1997 to 2008 | yes | yes | no | no | yes | yes | no |
-| i10 PA | 2007 to 2013 | yes | no | no | yes | yes | yes | partly |
-| i10 IA | 2013 to 2019 | yes | yes | no | yes | yes | yes | partly |
-| i10 AC3 | from 2019 | yes | yes | no | yes | yes | yes | partly |
-| i20 PB | 2008 to 2014 | yes | no | no | yes | yes | yes | yes |
-| i20 GB | 2014 to 2020 | yes | yes | no | yes | yes | yes | yes |
-| i20 BC3 | from 2020 | yes | yes | no | yes | yes | yes | partly |
-| Bayon BC3 | from 2021 | yes | yes | no | yes | yes | yes | partly |
-| ix20 JC | 2010 to 2019 | yes | yes | no | no | yes | yes | partly |
-| i30 FD | 2007 to 2012 | yes | yes | no | yes | yes | yes | yes |
-| i30 GD | 2012 to 2017 | yes | yes | no | yes | yes | yes | yes |
-| i30 PD | from 2017 | yes | yes | no | yes | yes | yes | yes |
+| Accent MC | 2005 to 2011 | yes | partly | no | yes | no | yes | partly |
+| Getz TB | 2002 to 2011 | yes | partly | no | no | no | yes | partly |
+| Atos MX | 1997 to 2008 | yes | partly | no | no | no | yes | no |
+| i10 PA | 2007 to 2013 | yes | no | no | yes | no | yes | partly |
+| i10 IA | 2013 to 2019 | yes | yes | no | yes | no | yes | partly |
+| i10 AC3 | from 2019 | yes | yes | no | yes | no | yes | partly |
+| i20 PB | 2008 to 2014 | yes | no | no | yes | no | yes | yes |
+| i20 GB | 2014 to 2020 | yes | yes | no | yes | no | yes | yes |
+| i20 BC3 | from 2020 | yes | yes | no | yes | no | yes | partly |
+| Bayon BC3 | from 2021 | yes | yes | no | yes | no | yes | partly |
+| ix20 JC | 2010 to 2019 | yes | yes | no | no | no | yes | partly |
+| i30 FD | 2007 to 2012 | yes | yes | no | yes | no | yes | yes |
+| i30 GD | 2012 to 2017 | yes | yes | no | yes | no | yes | yes |
+| i30 PD | from 2017 | yes | yes | no | yes | no | yes | yes |
 | Elantra J1 | 1990 to 1995 | no | no | no |  |  |  |  |
 | Elantra J2 | 1995 to 2000 | yes | partly | no | yes |  | yes | no |
 | Elantra XD | 2000 to 2006 | yes | partly | no | yes |  | yes | partly |
-| Elantra HD | 2006 to 2010 | yes | no | no | yes | yes | yes | partly |
-| Elantra MD | 2010 to 2015 | yes | no | no | yes | yes | yes | partly |
-| Elantra AD | 2015 to 2020 | yes | no | no | yes | yes | yes | partly |
-| Elantra CN7 | from 2020 | yes | no | no | yes | yes | yes | partly |
+| Elantra HD | 2006 to 2010 | yes | no | no | yes | no | yes | partly |
+| Elantra MD | 2010 to 2015 | yes | no | no | yes | no | yes | partly |
+| Elantra AD | 2015 to 2020 | yes | no | no | yes | no | yes | partly |
+| Elantra CN7 | from 2020 | yes | no | no | yes | no | yes | partly |
 | Sonata Y2 | 1988 to 1993 | yes | no | no |  |  |  |  |
 | Sonata Y3 | 1993 to 1998 | yes | no | no | yes |  | yes | no |
 | Sonata EF | 1998 to 2004 | yes | partly | no | yes |  | yes | partly |
-| Sonata NF | 2004 to 2009 | yes | partly | no | yes | yes | yes | partly |
-| Sonata YF | 2009 to 2014 | yes | no | no | yes | yes | yes | partly |
-| Sonata LF | 2014 to 2019 | yes | no | no | yes | yes | yes | partly |
-| Sonata DN8 | from 2019 | yes | no | no | yes | yes | yes | partly |
+| Sonata NF | 2004 to 2009 | yes | partly | no | yes | no | yes | partly |
+| Sonata YF | 2009 to 2014 | yes | no | no | yes | no | yes | partly |
+| Sonata LF | 2014 to 2019 | yes | no | no | yes | no | yes | partly |
+| Sonata DN8 | from 2019 | yes | no | no | yes | no | yes | partly |
 | XG XG | 1998 to 2005 | yes | partly | no | no |  | yes | partly |
-| Grandeur TG | 2005 to 2011 | yes | partly | no | partly | yes | yes | partly |
-| i40 VF | 2011 to 2019 | yes | yes | no | yes | yes | yes | partly |
+| Grandeur TG | 2005 to 2011 | yes | partly | no | partly | no | yes | partly |
+| i40 VF | 2011 to 2019 | yes | yes | no | yes | no | yes | partly |
 | Coupé RD | 1996 to 2002 | yes | partly | no | no |  | yes | no |
-| Coupé GK | 2001 to 2008 | yes | yes | no | no | yes | yes | partly |
-| Veloster FS | 2011 to 2018 | yes | yes | no | yes | yes | yes | partly |
-| Matrix FC | 2001 to 2010 | yes | yes | no | no | yes | yes | partly |
-| Trajet FO | 2000 to 2008 | yes | yes | no | no | yes | yes | no |
+| Coupé GK | 2001 to 2008 | yes | yes | no | no | no | yes | partly |
+| Veloster FS | 2011 to 2018 | yes | yes | no | yes | no | yes | partly |
+| Matrix FC | 2001 to 2010 | yes | yes | no | no | no | yes | partly |
+| Trajet FO | 2000 to 2008 | yes | yes | no | no | no | yes | no |
 | H-1 A1 | 1997 to 2007 | yes | no | no | no |  | yes | no |
-| H-1 TQ | 2007 to 2021 | yes | partly | no | no | yes | yes | partly |
-| Staria US4 | from 2021 | yes | yes | no | yes | yes | yes | partly |
+| H-1 TQ | 2007 to 2021 | yes | partly | no | no | no | yes | partly |
+| Staria US4 | from 2021 | yes | yes | no | yes | no | yes | partly |
 | Galloper I | 1991 to 2003 | yes | partly | no | no |  | yes | no |
 | Terracan HP | 2001 to 2007 | yes | partly | no | no |  | yes | no |
 | Santa Fe SM | 2000 to 2006 | yes | partly | no | yes |  | yes | partly |
-| Santa Fe CM | 2006 to 2012 | yes | partly | no | yes | yes | yes | partly |
-| Santa Fe DM | 2012 to 2018 | yes | yes | no | yes | yes | yes | partly |
-| Santa Fe TM | 2018 to 2023 | yes | yes | no | yes | yes | yes | partly |
-| Santa Fe MX5 | from 2023 | yes | yes | no | yes | yes | yes | partly |
-| Tucson JM | 2004 to 2010 | yes | partly | no | yes | yes | yes | yes |
-| ix35 LM | 2009 to 2015 | yes | yes | no | no | yes | yes | yes |
-| Tucson TL | 2015 to 2020 | yes | yes | no | yes | yes | yes | yes |
-| Tucson NX4 | from 2020 | yes | yes | no | yes | yes | yes | yes |
-| Kona OS | 2017 to 2023 | yes | yes | no | yes | yes | yes | yes |
-| Kona SX2 | from 2023 | yes | yes | no | yes | yes | yes | partly |
-| Ioniq AE | 2016 to 2022 | yes | yes | no | yes | yes | yes | partly |
-| Ioniq 5 NE | from 2021 | yes | yes |  | yes | yes | yes | partly |
-| Ioniq 6 CE | from 2022 | yes | yes |  | yes | yes | yes | partly |
-| Inster AX1 | from 2024 | yes | yes |  | no | yes | yes | partly |
-| Palisade LX2 | 2018 to 2025 | yes | partly | no | yes | yes | yes | partly |
-| Palisade II | from 2026 | yes | no | no | yes | yes | yes | no |
-| Santa Cruz NX4a | from 2021 | yes | partly | no | yes | yes | yes | partly |
-| Genesis Coupe BK | 2008 to 2016 | yes | no | no | no | yes | yes | partly |
-| Accent IV | 2012 to 2017 | yes | no | no | yes | yes | yes | no |
-| Accent V | 2018 to 2022 | yes | no | no | yes | yes | yes | no |
-| Venue I | from 2020 | yes | yes | no | yes | yes | yes | no |
-| Genesis I | 2009 to 2014 | yes | no | no | yes | yes | yes | no |
-| Genesis II | 2015 to 2016 | yes | no | no | yes | yes | yes | no |
-| Genesis Coupe I | 2010 to 2016 | no | no | no | no | yes | yes | no |
-| Veracruz I | 2007 to 2012 | yes | partly | no | yes | yes | yes | no |
-| Equus I | 2011 to 2016 | yes | no | no | no | yes | yes | no |
-| Ioniq 9 I | from 2025 | yes | yes |  | yes | yes | yes | partly |
-| Ioniq 3 I | from 2026 | yes | yes |  | no | yes | yes | no |
-| Nexo I | from 2018 | yes | yes |  | no | yes | yes | no |
-| HB20 I | 2012 to 2019 | no | no | no | yes | yes | yes | no |
-| HB20 II | from 2019 | no | no | no | yes | yes | yes | no |
-| Entourage I | 2006 to 2009 | yes | no | no | no | yes | yes | no |
-| Stellar I | 1983 to 1992 | yes | no | no |  |  |  |  |
+| Santa Fe CM | 2006 to 2012 | yes | partly | no | yes | no | yes | partly |
+| Santa Fe DM | 2012 to 2018 | yes | yes | no | yes | no | yes | partly |
+| Santa Fe TM | 2018 to 2023 | yes | yes | no | yes | no | yes | partly |
+| Santa Fe MX5 | from 2023 | yes | yes | no | yes | no | yes | partly |
+| Tucson JM | 2004 to 2010 | yes | partly | no | yes | no | yes | yes |
+| ix35 LM | 2009 to 2015 | yes | yes | no | no | no | yes | yes |
+| Tucson TL | 2015 to 2020 | yes | yes | no | yes | no | yes | yes |
+| Tucson NX4 | from 2020 | yes | yes | no | yes | no | yes | yes |
+| Kona OS | 2017 to 2023 | yes | yes | no | yes | no | yes | yes |
+| Kona SX2 | from 2023 | yes | yes | no | yes | no | yes | partly |
+| Ioniq AE | 2016 to 2022 | yes | yes | no | yes | no | yes | partly |
+| Ioniq 5 NE | from 2021 | yes | yes |  | yes | no | yes | partly |
+| Ioniq 6 CE | from 2022 | yes | yes |  | yes | no | yes | partly |
+| Inster AX1 | from 2024 | yes | yes |  | no | no | yes | partly |
+| Palisade LX2 | 2018 to 2025 | yes | partly | no | yes | no | yes | partly |
+| Palisade II | from 2026 | yes | no | no | yes | no | yes | no |
+| Santa Cruz NX4a | from 2021 | yes | partly | no | yes | no | yes | partly |
+| Genesis Coupe BK | 2008 to 2016 | yes | no | no | no | no | yes | partly |
+| Accent IV | 2012 to 2017 | yes | no | no | yes | no | yes | no |
+| Accent V | 2018 to 2022 | yes | no | no | yes | no | yes | no |
+| Venue I | from 2020 | yes | yes | no | yes | no | yes | no |
+| Genesis I | 2009 to 2014 | yes | no | no | yes | no | yes | no |
+| Genesis II | 2015 to 2016 | yes | no | no | yes | no | yes | no |
+| Genesis Coupe I | 2010 to 2016 | no | no | no | no | no | yes | no |
+| Veracruz I | 2007 to 2012 | yes | partly | no | yes | no | yes | no |
+| Equus I | 2011 to 2016 | yes | no | no | no | no | yes | no |
+| Ioniq 9 I | from 2025 | yes | yes |  | yes | no | yes | partly |
+| Ioniq 3 I | from 2026 | yes | yes |  | no | no | yes | no |
+| Nexo I | from 2018 | yes | yes |  | no | no | yes | no |
+| HB20 I | 2012 to 2019 | no | no | no | yes | no | yes | no |
+| HB20 II | from 2019 | no | no | no | yes | no | yes | no |
+| Entourage I | 2006 to 2009 | yes | yes | no | no | no | yes | no |
+| Stellar I | 1983 to 1992 | yes | yes | no |  |  |  |  |
 | Sonata Y1 | 1985 to 1988 | no | no | no |  |  |  |  |
 | Grandeur L | 1986 to 1992 | yes | no | no |  |  |  |  |
 | Grandeur LX | 1992 to 1998 | yes | no | no |  |  |  |  |
-| Grandeur HG | 2011 to 2017 | yes | no | no | yes | yes | yes | no |
-| Grandeur IG | 2016 to 2022 | yes | no | no | yes | yes | yes | no |
-| Grandeur GN7 | from 2022 | yes | no | no | yes | yes | yes | no |
-| Dynasty LX | 1996 to 2005 | no | no | no | no |  | yes | no |
-| Equus LZ | 1999 to 2009 | no | no | no | no | yes | yes | no |
-| Scoupe I | 1990 to 1995 | yes | no | no |  |  |  |  |
-| Accent BN7 | from 2023 | no | no | no | yes | yes | yes | no |
-| Santro AH2 | 2018 to 2022 | yes | no | no | no | yes | yes | no |
-| Eon HA | 2011 to 2019 | yes | no | no | no | yes | yes | no |
-| Xcent BA | 2014 to 2020 | no | no | no | no | yes | yes | no |
-| Aura AI3 | from 2020 | no | no | no | no | yes | yes | no |
-| Exter AI3 | from 2023 | no | no | no | no | yes | yes | no |
-| Creta GS | 2014 to 2021 | yes | no | no | no | yes | yes | no |
-| Creta SU2 | from 2019 | yes | no | no | no | yes | yes | no |
-| Alcazar SU2i | from 2021 | no | no | no | no | yes | yes | no |
-| Venue QU2 | from 2025 | no | no | no | yes | yes | yes | no |
-| Stargazer KS | from 2022 | no | no | no | no | yes | yes | no |
-| Custo KU | from 2021 | no | no | no | no | yes | yes | no |
-| Celesta I | 2017 to 2023 | no | no | no | no | yes | yes | no |
-| Reina CB | 2017 to 2021 | no | no | no | no | yes | yes | no |
-| Mistra CF | 2013 to 2020 | no | no | no | no | yes | yes | no |
-| Mistra DU2 | 2020 to 2023 | no | no | no | no | yes | yes | no |
-| Lafesta SQ | 2018 to 2025 | yes | no | no | no | yes | yes | no |
-| Mufasa NU2 | from 2023 | no | no | no | no | yes | yes | no |
-| Elexio OE1 | from 2025 | no | no |  | no | yes | yes | no |
-| ix35 NU | 2017 to 2023 | no | yes | no | no | yes | yes | no |
-| Casper AX1 | from 2021 | no | no | no | no | yes | yes | no |
-| Aslan AG | 2014 to 2017 | no | no | no | no | yes | yes | no |
-| Nexo NH2 | from 2025 | no | no |  | no | yes | yes | no |
-| Veloster JS | 2018 to 2022 | yes | no | no | yes | yes | yes | no |
+| Grandeur HG | 2011 to 2017 | yes | no | no | yes | no | yes | no |
+| Grandeur IG | 2016 to 2022 | yes | no | no | yes | no | yes | no |
+| Grandeur GN7 | from 2022 | yes | no | no | yes | no | yes | no |
+| Dynasty LX | 1996 to 2005 | no | yes | no | no |  | yes | no |
+| Equus LZ | 1999 to 2009 | no | no | no | no | no | yes | no |
+| Scoupe I | 1990 to 1995 | yes | yes | no |  |  |  |  |
+| Accent BN7 | from 2023 | no | no | no | yes | no | yes | no |
+| Santro AH2 | 2018 to 2022 | yes | partly | no | no | no | yes | no |
+| Eon HA | 2011 to 2019 | yes | yes | no | no | no | yes | no |
+| Xcent BA | 2014 to 2020 | no | yes | no | no | no | yes | no |
+| Aura AI3 | from 2020 | no | yes | no | no | no | yes | no |
+| Exter AI3 | from 2023 | no | no | no | no | no | yes | no |
+| Creta GS | 2014 to 2021 | yes | no | no | no | no | yes | no |
+| Creta SU2 | from 2019 | yes | no | no | no | no | yes | no |
+| Alcazar SU2i | from 2021 | no | yes | no | no | no | yes | no |
+| Venue QU2 | from 2025 | no | no | no | yes | no | yes | no |
+| Stargazer KS | from 2022 | no | yes | no | no | no | yes | no |
+| Custo KU | from 2021 | no | yes | no | no | no | yes | no |
+| Celesta I | 2017 to 2023 | no | no | no | no | no | yes | no |
+| Reina CB | 2017 to 2021 | no | partly | no | no | no | yes | no |
+| Mistra CF | 2013 to 2020 | no | no | no | no | no | yes | no |
+| Mistra DU2 | 2020 to 2023 | no | no | no | no | no | yes | no |
+| Lafesta SQ | 2018 to 2025 | yes | partly | no | no | no | yes | no |
+| Mufasa NU2 | from 2023 | no | no | no | no | no | yes | no |
+| Elexio OE1 | from 2025 | no | partly |  | no | no | yes | no |
+| ix35 NU | 2017 to 2023 | no | yes | no | no | no | yes | no |
+| Casper AX1 | from 2021 | no | yes | no | no | no | yes | no |
+| Aslan AG | 2014 to 2017 | no | yes | no | no | no | yes | no |
+| Nexo NH2 | from 2025 | no | no |  | no | no | yes | no |
+| Veloster JS | 2018 to 2022 | yes | no | no | yes | no | yes | no |
 | Santamo I | 1996 to 2002 | yes | no | no | no |  | yes | no |
-| H350 EU | from 2014 | yes | no | no | no | yes | yes | no |
-| ST1 I | from 2024 | no | no |  | no | yes | yes | no |
-| Elantra CN8 | from 2026 | no | no | no | yes | yes | yes | no |
-| Tucson NX5 | from 2026 | no | no | no | yes | yes | yes | no |
-| i20 BC4 | from 2026 | no | no | no | yes | yes | yes | no |
+| H350 EU | from 2014 | yes | partly | no | no | no | yes | no |
+| ST1 I | from 2024 | no | no |  | no | no | yes | no |
+| Elantra CN8 | from 2026 | no | no | no | yes | no | yes | no |
+| Tucson NX5 | from 2026 | no | no | no | yes | no | yes | no |
+| i20 BC4 | from 2026 | no | no | no | yes | no | yes | no |
 | Porter I | 1977 to 1981 | yes | no | no |  |  |  |  |
 | Porter II | 1986 to 1996 | yes | no | no |  |  |  |  |
 | Porter III | 1996 to 2004 | yes | no | no | no |  | yes | no |
-| Porter HR | from 2004 | yes | no | no | no | yes | yes | no |
-| Grace I | 1986 to 2004 | no | no | no | no |  | yes | no |
-| Ioniq V EA1c | from 2026 | no | no |  | no | yes | yes | no |
+| Porter HR | from 2004 | yes | no | no | no | no | yes | no |
+| Grace I | 1986 to 2004 | no | yes | no | no |  | yes | no |
+| Ioniq V EA1c | from 2026 | no | yes |  | no | no | yes | no |
 
 </details>
 
@@ -6366,8 +6466,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| K2 I | from 2023 | no | no | no | no | no | no | no |
-| K3 I | from 2024 | no | no | no | no | no | no | no |
+| K2 I | from 2023 | no | yes | no | no | no | no | no |
+| K3 I | from 2024 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -6383,8 +6483,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| F 8 I | 1949 to 1955 |  | no | no |  |  |  |  |
-| F 9 I | 1950 to 1956 |  | no | no |  |  |  |  |
+| F 8 I | 1949 to 1955 |  | partly | no |  |  |  |  |
+| F 9 I | 1950 to 1956 |  | yes | no |  |  |  |  |
 | P 70 I | 1955 to 1959 |  | no | no |  |  |  |  |
 
 </details>
@@ -6408,7 +6508,7 @@ Share of generations with data; empty where the question does not apply.
 | LS6 I | from 2023 | no | no | no | no | no | no | no |
 | LS7 I | from 2022 | no | no |  | no | no | no | no |
 | LS8 I | from 2026 | no | no | no | no | no | no | no |
-| LS9 I | from 2025 | no | no | no | no | no | no | no |
+| LS9 I | from 2025 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -6477,7 +6577,7 @@ Share of generations with data; empty where the question does not apply.
 | I35 A33 | 2002 to 2004 | yes | no | no | no |  | yes | no |
 | QX4 R50 | 1997 to 2003 | yes | no | no | no |  | yes | no |
 | G20 P11 | 1999 to 2002 | no | no | no | no |  | yes | no |
-| J30 Y32 | 1993 to 1997 | no | no | no | no |  | yes | no |
+| J30 Y32 | 1993 to 1997 | no | yes | no | no |  | yes | no |
 | M30 F31 | 1990 to 1992 | no | no | no |  |  |  |  |
 | M45 Y34 | 2003 to 2004 | yes | no | no | no |  | yes | no |
 | ESQ F15 | 2014 to 2019 | no | no | no | no | yes | yes | no |
@@ -6489,7 +6589,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 950 Sport I | 1960 to 1969 |  | no | no |  |  |  |  |
-| Mini Bertone | 1974 to 1993 | no | no | no |  |  |  |  |
+| Mini Bertone | 1974 to 1993 | no | partly | no |  |  |  |  |
 | Mini Minor I | 1965 to 1975 |  | no | no |  |  |  |  |
 
 </details>
@@ -6512,8 +6612,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Indra I | 1971 to 1975 |  | no | no |  |  |  |  |
-| Italia I | 1968 to 1970 |  | no | no |  |  |  |  |
+| Indra I | 1971 to 1975 |  | yes | no |  |  |  |  |
+| Italia I | 1968 to 1970 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -6536,7 +6636,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Imperator 108i I | 1984 to 2001 | no | no | no |  |  |  |  |
+| Imperator 108i I | 1984 to 2001 | no | yes | no |  |  |  |  |
 | Spyder I | 1983 to 1992 | no | no | no |  |  |  |  |
 
 </details>
@@ -6545,11 +6645,11 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Fidia I | 1967 to 1974 |  | no | no |  |  |  |  |
-| Grifo I | 1964 to 1974 |  | no | no |  |  |  |  |
-| Isetta I | 1953 to 1955 |  | no | no |  |  |  |  |
-| Lele I | 1969 to 1974 |  | no | no |  |  |  |  |
-| Rivolta IR 300 | 1962 to 1970 |  | no | no |  |  |  |  |
+| Fidia I | 1967 to 1974 |  | yes | no |  |  |  |  |
+| Grifo I | 1964 to 1974 |  | partly | no |  |  |  |  |
+| Isetta I | 1953 to 1955 |  | partly | no |  |  |  |  |
+| Lele I | 1969 to 1974 |  | yes | no |  |  |  |  |
+| Rivolta IR 300 | 1962 to 1970 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -6558,7 +6658,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Piazza JR | 1981 to 1992 | yes | partly | no |  |  |  |  |
-| Gemini JT | 1985 to 1990 | no | yes | no |  |  |  |  |
+| Gemini JT | 1985 to 1990 | no | no | no |  |  |  |  |
 | Trooper UBS1 | 1981 to 1991 | yes | no | no |  |  |  |  |
 | Trooper UBS2 | 1991 to 2002 | yes | no | no | no |  | yes | no |
 | Pick-up TF | 1988 to 2002 | yes | no | no | no |  | yes | no |
@@ -6571,16 +6671,16 @@ Share of generations with data; empty where the question does not apply.
 | Amigo I | 1989 to 1994 | no | no | no |  |  |  |  |
 | Amigo II | 1998 to 2004 | no | no | no | no |  | yes | no |
 | Rodeo I | 1990 to 1997 | yes | no | no | no |  | yes | no |
-| VehiCROSS I | 1997 to 2001 | yes | no | no | no |  | yes | no |
-| Axiom I | 2001 to 2004 | yes | no | no | no |  | yes | no |
-| Hombre I | 1996 to 2000 | no | no | no | no |  | yes | no |
-| i-Series I | 2005 to 2008 | no | no | no | no | no | yes | no |
-| Oasis I | 1996 to 1999 | no | no | no | no |  | yes | no |
+| VehiCROSS I | 1997 to 2001 | yes | yes | no | no |  | yes | no |
+| Axiom I | 2001 to 2004 | yes | yes | no | no |  | yes | no |
+| Hombre I | 1996 to 2000 | no | yes | no | no |  | yes | no |
+| i-Series I | 2005 to 2008 | no | partly | no | no | no | yes | no |
+| Oasis I | 1996 to 1999 | no | partly | no | no |  | yes | no |
 | Minx Hillman | 1953 to 1964 |  | no | no |  |  |  |  |
-| Bellel I | 1961 to 1967 |  | no | no |  |  |  |  |
-| Bellett I | 1963 to 1973 |  | no | no |  |  |  |  |
-| Florian I | 1967 to 1983 | no | no | no |  |  |  |  |
-| 117 Coupé PA | 1968 to 1981 | no | no | no |  |  |  |  |
+| Bellel I | 1961 to 1967 |  | partly | no |  |  |  |  |
+| Bellett I | 1963 to 1973 |  | yes | no |  |  |  |  |
+| Florian I | 1967 to 1983 | no | partly | no |  |  |  |  |
+| 117 Coupé PA | 1968 to 1981 | no | yes | no |  |  |  |  |
 | Statesman de Ville HQ | 1973 to 1976 |  | no | no |  |  |  |  |
 | Gemini PF | 1974 to 1987 | no | no | no |  |  |  |  |
 | Gemini III | 1990 to 1993 | no | no | no |  |  |  |  |
@@ -6596,7 +6696,7 @@ Share of generations with data; empty where the question does not apply.
 | Faster KB II | 1980 to 1994 | no | no | no |  |  |  |  |
 | MU I | 1989 to 1998 | no | no | no | no |  | yes | no |
 | MU II | 1998 to 2005 | yes | no | no | no |  | yes | no |
-| MU-7 510 | 2004 to 2013 | no | no | no | no | no | yes | no |
+| MU-7 510 | 2004 to 2013 | no | partly | no | no | no | yes | no |
 | MU-X RF | 2013 to 2021 | yes | no | no | no | no | yes | no |
 | MU-X RJ | from 2020 | yes | no | no | no | no | yes | no |
 | Panther I | 1991 to 2000 | no | no | no | no |  | yes | no |
@@ -6614,8 +6714,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Aztec I | 1988 to 1992 | no | no | no |  |  |  |  |
-| Zerouno I | 2017 to 2019 | no | no | no | no | no | no | no |
+| Aztec I | 1988 to 1992 | no | yes | no |  |  |  |  |
+| Zerouno I | 2017 to 2019 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -6632,7 +6732,7 @@ Share of generations with data; empty where the question does not apply.
 | Daily VII | from 2019 | yes | no | no | no | no | no | no |
 | eJolly I | from 2026 | no | yes |  | no | no | no | no |
 | eSuperJolly I | from 2026 | no | yes |  | no | no | no | no |
-| Massif I | 2007 to 2011 | yes | no | no | no | no | no | no |
+| Massif I | 2007 to 2011 | yes | yes | no | no | no | no | no |
 
 </details>
 
@@ -6642,7 +6742,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | 412 I | 1967 to 1997 | no | no | no |  |  |  |  |
 | 2125 Kombi I | 1973 to 1997 | no | no | no |  |  |  |  |
-| 2715 I | 1972 to 2001 | no | no | no |  |  |  |  |
+| 2715 I | 1972 to 2001 | no | partly | no |  |  |  |  |
 | 2126 Oda I | 1990 to 2005 | no | no | no |  |  |  |  |
 | 2717 I | 1997 to 2005 | no | no | no |  |  |  |  |
 | 27175 I | 2005 to 2012 | no | no | no | no | no | no | no |
@@ -6656,7 +6756,7 @@ Share of generations with data; empty where the question does not apply.
 | E30X I | from 2024 | yes | no |  | no | no | no | no |
 | E-JS4 I | from 2022 | yes | no |  | no | no | no | no |
 | A5 Plus I | from 2021 | no | no | no | no | no | no | no |
-| Binyue I | 2008 to 2012 | no | no | no | no | no | no | no |
+| Binyue I | 2008 to 2012 | no | yes | no | no | no | no | no |
 | Heyue I | from 2011 | yes | no | no | no | no | no | no |
 | Heyue A20 I | from 2013 | yes | no | no | no | no | no | no |
 | Heyue A30 I | from 2012 | yes | no | no | no | no | no | no |
@@ -6672,8 +6772,8 @@ Share of generations with data; empty where the question does not apply.
 | Refine S2 I | from 2015 | yes | no | no | no | no | no | no |
 | Refine S3 I | from 2013 | yes | no | no | no | no | no | no |
 | Refine S4 I | 2018 to 2022 | yes | no | no | no | no | no | no |
-| Refine S5 I | 2013 to 2019 | yes | no | no | no | no | no | no |
-| Refine S7 I | 2017 to 2020 | no | no | no | no | no | no | no |
+| Refine S5 I | 2013 to 2019 | yes | partly | no | no | no | no | no |
+| Refine S7 I | 2017 to 2020 | no | yes | no | no | no | no | no |
 | Rein I | 2007 to 2013 | no | no | no | no | no | no | no |
 | Ruiling I | 2009 to 2018 | no | no | no | no | no | no | no |
 | Sehol A5 I | from 2019 | no | no | no | no | no | no | no |
@@ -6683,14 +6783,14 @@ Share of generations with data; empty where the question does not apply.
 | Sehol X6 I | from 2022 | no | no | no | no | no | no | no |
 | Sehol X7 I | from 2020 | no | no | no | no | no | no | no |
 | Shuailing T6 I | from 2015 | yes | no | no | no | no | no | no |
-| Shuailing T8 I | from 2018 | yes | no | no | no | no | no | no |
+| Shuailing T8 I | from 2018 | yes | partly | no | no | no | no | no |
 | Sunray I | from 2010 | yes | no | no | no | no | no | no |
 | T9 Ute I | from 2020 | yes | no | no | no | no | no | no |
 | V7 I | 2018 to 2018 | no | no | no | no | no | no | no |
 | Van Baolu I | from 2024 | no | no |  | no | no | no | no |
-| X8 I | from 2020 | no | no | no | no | no | no | no |
-| Yiwei 3 I | from 2023 | no | no |  | no | no | no | no |
-| Yueyue I | 2010 to 2019 | yes | no | no | no | no | no | no |
+| X8 I | from 2020 | no | yes | no | no | no | no | no |
+| Yiwei 3 I | from 2023 | no | partly |  | no | no | no | no |
+| Yueyue I | 2010 to 2019 | yes | yes | no | no | no | no | no |
 
 </details>
 
@@ -6704,7 +6804,7 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
-<details><summary>Jaguar (17)</summary>
+<details><summary>Jaguar (38)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
@@ -6725,6 +6825,27 @@ Share of generations with data; empty where the question does not apply.
 | F-Pace X761 | 2016 to 2025 | yes | yes | no | yes | yes | yes | no |
 | E-Pace X540 | 2017 to 2024 | yes | yes | no | yes | yes | yes | no |
 | I-Pace X590 | 2018 to 2024 | yes | yes |  | yes | yes | yes | no |
+| SS 100 I | 1936 to 1939 |  | no | no |  |  |  |  |
+| Mark IV I | 1936 to 1949 |  | no | no |  |  |  |  |
+| Mark V I | 1948 to 1951 |  | no | no |  |  |  |  |
+| XK120 I | 1948 to 1954 |  | no | no |  |  |  |  |
+| XK140 I | 1954 to 1957 |  | no | no |  |  |  |  |
+| XK150 I | 1957 to 1961 |  | no | no |  |  |  |  |
+| Mark VII I | 1950 to 1956 |  | no | no |  |  |  |  |
+| Mark VIII I | 1956 to 1958 |  | no | no |  |  |  |  |
+| Mark IX I | 1958 to 1961 |  | no | no |  |  |  |  |
+| Mark X I | 1961 to 1970 |  | no | no |  |  |  |  |
+| Mark 1 I | 1955 to 1959 |  | no | no |  |  |  |  |
+| Mark 2 I | 1959 to 1969 |  | no | no |  |  |  |  |
+| S-Type 1963 | 1963 to 1968 |  | no | no |  |  |  |  |
+| 420 I | 1966 to 1968 |  | no | no |  |  |  |  |
+| E-Type Series 1 | 1961 to 1968 |  | no | no |  |  |  |  |
+| E-Type Series 2 | 1968 to 1971 |  | no | no |  |  |  |  |
+| E-Type Series 3 | 1971 to 1974 |  | no | no |  |  |  |  |
+| XJ Series I | 1968 to 1973 |  | no | no |  |  |  |  |
+| XJ Series II | 1973 to 1979 |  | no | no |  |  |  |  |
+| XJ Series III | 1979 to 1992 | yes | no | no |  |  |  |  |
+| XJ220 I | 1992 to 1994 | no | no | no |  |  |  |  |
 
 </details>
 
@@ -6785,8 +6906,23 @@ Share of generations with data; empty where the question does not apply.
 | Cherokee SJ | 1974 to 1983 | yes | no | no |  |  |  |  |
 | Comanche MJ | 1986 to 1992 | yes | no | no |  |  |  |  |
 | DJ DJ-3A to DJ-5M | 1955 to 1984 | no | no | no |  |  |  |  |
-| Grand Commander K8 | 2018 to 2022 | no | no | no | no | yes | yes | no |
+| Grand Commander K8 | 2018 to 2022 | no | partly | no | no | yes | yes | no |
 | Commander (Brazil) II | from 2021 | no | no | no | no | yes | yes | no |
+
+</details>
+
+<details><summary>Jensen (8)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Interceptor 1950 | 1950 to 1957 |  | no | no |  |  |  |  |
+| 541 I | 1954 to 1963 |  | no | no |  |  |  |  |
+| C-V8 I | 1962 to 1966 |  | no | no |  |  |  |  |
+| Interceptor 1966 | 1966 to 1976 |  | no | no |  |  |  |  |
+| FF I | 1966 to 1971 |  | no | no |  |  |  |  |
+| Jensen-Healey I | 1972 to 1976 |  | no | no |  |  |  |  |
+| GT I | 1975 to 1976 |  | no | no |  |  |  |  |
+| S-V8 I | 2001 to 2002 | no | no | no | no |  | no | no |
 
 </details>
 
@@ -6805,7 +6941,7 @@ Share of generations with data; empty where the question does not apply.
 | X90 II | from 2026 | no | no | no | no | no | no | no |
 | X95 I | 2019 to 2024 | no | no | no | no | no | no | no |
 | Zongheng F700 I | from 2026 | no | no | no | no | no | no | no |
-| Zongheng G700 I | from 2025 | no | no | no | no | no | no | no |
+| Zongheng G700 I | from 2025 | no | yes | no | no | no | no | no |
 | X50 I | from 2024 | no | no | no | no | no | no | no |
 
 </details>
@@ -6817,8 +6953,8 @@ Share of generations with data; empty where the question does not apply.
 | VA3 I | from 2019 | no | no | no | no | no | no | no |
 | VA7 I | from 2024 | no | no | no | no | no | no | no |
 | M6 I | from 2026 | no | no |  | no | no | no | no |
-| VS5 I | from 2019 | no | no | no | no | no | no | no |
-| VS7 I | from 2020 | no | no | no | no | no | no | no |
+| VS5 I | from 2019 | no | yes | no | no | no | no | no |
+| VS7 I | from 2020 | no | yes | no | no | no | no | no |
 | VS8 I | from 2025 | no | no | no | no | no | no | no |
 
 </details>
@@ -6827,8 +6963,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 01 I | 2023 to 2024 | no | no |  | no | no | no | no |
-| 07 I | 2024 to 2024 | no | no |  | no | no | no | no |
+| 01 I | 2023 to 2024 | no | yes |  | no | no | no | no |
+| 07 I | 2024 to 2024 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -6880,7 +7016,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 14 I | from 2006 | no | no | no | no | no | no | no |
+| 14 I | from 2006 | no | partly | no | no | no | no | no |
 | 47 I | 1997 to 2006 | no | no | no | no |  | no | no |
 
 </details>
@@ -6889,8 +7025,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Darrin I | 1953 to 1954 |  | no | no |  |  |  |  |
-| Dragon I | 1953 to 1953 |  | no | no |  |  |  |  |
+| Darrin I | 1953 to 1954 |  | yes | no |  |  |  |  |
+| Dragon I | 1953 to 1953 |  | partly | no |  |  |  |  |
 | Frazer I | 1946 to 1951 |  | no | no |  |  |  |  |
 | Henry J I | 1950 to 1954 |  | no | no |  |  |  |  |
 | Jeep M715 I | 1967 to 1969 |  | no | no |  |  |  |  |
@@ -6903,7 +7039,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Kunlun I | from 2022 | no | no | no | no | no | no | no |
-| Shiyue I | from 2023 | no | no |  | no | no | no | no |
+| Shiyue I | from 2023 | no | yes |  | no | no | no | no |
 | Showjet I | from 2020 | no | no | no | no | no | no | no |
 | Xuandu I | from 2021 | no | no | no | no | no | no | no |
 
@@ -6942,7 +7078,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| J10 I | 2010 to 2015 | no | no | no | no | no | no | no |
+| J10 I | 2010 to 2015 | no | partly | no | no | no | no | no |
 | Jest I | from 2013 | no | no | no | no | no | no | no |
 | e-Jest I | from 2018 | no | no |  | no | no | no | no |
 
@@ -6960,7 +7096,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| El-Jet I | 1991 to 1998 | no | no |  |  |  |  |  |
+| El-Jet I | 1991 to 1998 | no | partly |  |  |  |  |  |
 
 </details>
 
@@ -6981,96 +7117,96 @@ Share of generations with data; empty where the question does not apply.
 | Sephia FA | 1992 to 1997 | yes | partly | no | no |  | yes | no |
 | Shuma FB | 1997 to 2004 | yes | yes | no | no |  | yes | no |
 | Rio DC | 2000 to 2005 | yes | partly | no | yes |  | yes | partly |
-| Rio JB | 2005 to 2011 | yes | no | no | yes | yes | yes | partly |
-| Rio UB | 2011 to 2017 | yes | no | no | yes | yes | yes | partly |
-| Rio YB | 2017 to 2023 | yes | yes | no | yes | yes | yes | partly |
-| Picanto SA | 2004 to 2011 | yes | yes | no | yes | yes | yes | partly |
-| Picanto TA | 2011 to 2017 | yes | partly | no | yes | yes | yes | yes |
-| Picanto JA | from 2017 | yes | yes | no | yes | yes | yes | yes |
-| Cerato LD | 2003 to 2008 | yes | partly | no | yes | yes | yes | partly |
-| Cerato TD | 2008 to 2013 | yes | yes | no | yes | yes | yes | partly |
-| Cee'd ED | 2006 to 2012 | yes | partly | no | no | yes | yes | yes |
-| Cee'd JD | 2012 to 2018 | yes | yes | no | no | yes | yes | yes |
-| Ceed CD | from 2018 | yes | yes | no | partly | yes | yes | yes |
-| XCeed CD | from 2019 | yes | yes | no | yes | yes | yes | partly |
+| Rio JB | 2005 to 2011 | yes | no | no | yes | no | yes | partly |
+| Rio UB | 2011 to 2017 | yes | no | no | yes | no | yes | partly |
+| Rio YB | 2017 to 2023 | yes | yes | no | yes | no | yes | partly |
+| Picanto SA | 2004 to 2011 | yes | yes | no | yes | no | yes | partly |
+| Picanto TA | 2011 to 2017 | yes | partly | no | yes | no | yes | yes |
+| Picanto JA | from 2017 | yes | yes | no | yes | no | yes | yes |
+| Cerato LD | 2003 to 2008 | yes | partly | no | yes | no | yes | partly |
+| Cerato TD | 2008 to 2013 | yes | yes | no | yes | no | yes | partly |
+| Cee'd ED | 2006 to 2012 | yes | partly | no | no | no | yes | yes |
+| Cee'd JD | 2012 to 2018 | yes | yes | no | no | no | yes | yes |
+| Ceed CD | from 2018 | yes | yes | no | partly | no | yes | yes |
+| XCeed CD | from 2019 | yes | yes | no | yes | no | yes | partly |
 | Carens FC | 1999 to 2006 | yes | partly | no | yes |  | yes | no |
-| Carens UN | 2006 to 2013 | yes | partly | no | yes | yes | yes | partly |
-| Carens RP | 2013 to 2019 | yes | yes | no | yes | yes | yes | partly |
-| Venga YN | 2009 to 2019 | yes | yes | no | no | yes | yes | partly |
-| Soul AM | 2008 to 2014 | yes | partly | no | yes | yes | yes | partly |
-| Soul PS | 2014 to 2019 | yes | yes | no | yes | yes | yes | partly |
-| Soul SK3 | from 2019 | yes | yes |  | yes | yes | yes | partly |
+| Carens UN | 2006 to 2013 | yes | partly | no | yes | no | yes | partly |
+| Carens RP | 2013 to 2019 | yes | yes | no | yes | no | yes | partly |
+| Venga YN | 2009 to 2019 | yes | yes | no | no | no | yes | partly |
+| Soul AM | 2008 to 2014 | yes | partly | no | yes | no | yes | partly |
+| Soul PS | 2014 to 2019 | yes | yes | no | yes | no | yes | partly |
+| Soul SK3 | from 2019 | yes | yes |  | yes | no | yes | partly |
 | Sportage NB-7 | 1993 to 2004 | yes | no | no | yes |  | yes | no |
-| Sportage KM | 2004 to 2010 | yes | partly | no | yes | yes | yes | partly |
-| Sportage SL | 2010 to 2016 | yes | yes | no | yes | yes | yes | yes |
-| Sportage QL | 2016 to 2021 | yes | yes | no | yes | yes | yes | yes |
-| Sportage NQ5 | from 2021 | yes | yes | no | yes | yes | yes | yes |
-| Sorento BL | 2002 to 2009 | yes | partly | no | yes | yes | yes | partly |
-| Sorento XM | 2009 to 2014 | yes | partly | no | yes | yes | yes | partly |
-| Sorento UM | 2014 to 2020 | yes | yes | no | yes | yes | yes | partly |
-| Sorento MQ4 | from 2020 | yes | yes | no | yes | yes | yes | partly |
+| Sportage KM | 2004 to 2010 | yes | partly | no | yes | no | yes | partly |
+| Sportage SL | 2010 to 2016 | yes | yes | no | yes | no | yes | yes |
+| Sportage QL | 2016 to 2021 | yes | yes | no | yes | no | yes | yes |
+| Sportage NQ5 | from 2021 | yes | yes | no | yes | no | yes | yes |
+| Sorento BL | 2002 to 2009 | yes | partly | no | yes | no | yes | partly |
+| Sorento XM | 2009 to 2014 | yes | partly | no | yes | no | yes | partly |
+| Sorento UM | 2014 to 2020 | yes | yes | no | yes | no | yes | partly |
+| Sorento MQ4 | from 2020 | yes | yes | no | yes | no | yes | partly |
 | Carnival UP | 1998 to 2006 | yes | partly | no | yes |  | yes | no |
-| Carnival VQ | 2006 to 2014 | yes | partly | no | yes | yes | yes | partly |
-| Carnival YP | 2014 to 2020 | yes | no | no | yes | yes | yes | partly |
-| Carnival KA4 | from 2020 | yes | no | no | yes | yes | yes | partly |
+| Carnival VQ | 2006 to 2014 | yes | partly | no | yes | no | yes | partly |
+| Carnival YP | 2014 to 2020 | yes | no | no | yes | no | yes | partly |
+| Carnival KA4 | from 2020 | yes | no | no | yes | no | yes | partly |
 | Magentis MS | 2000 to 2005 | yes | partly | no | no |  | yes | partly |
-| Magentis MG | 2005 to 2010 | yes | partly | no | no | yes | yes | partly |
-| Optima TF | 2010 to 2015 | yes | yes | no | yes | yes | yes | partly |
-| Optima JF | 2015 to 2020 | yes | yes | no | yes | yes | yes | partly |
-| K5 DL3 | from 2020 | yes | partly | no | yes | yes | yes | partly |
-| Opirus GH | 2003 to 2010 | yes | yes | no | no | yes | yes | partly |
-| Niro DE | 2016 to 2022 | yes | yes | no | yes | yes | yes | yes |
-| Niro SG2 | from 2022 | yes | yes | no | yes | yes | yes | partly |
-| Stonic YB | from 2017 | yes | yes | no | yes | yes | yes | partly |
-| Stinger CK | 2017 to 2023 | yes | yes | no | partly | yes | yes | partly |
-| EV6 CV | from 2021 | yes | yes |  | yes | yes | yes | partly |
-| EV9 MV | from 2023 | yes | yes |  | yes | yes | yes | partly |
-| EV3 SV1 | from 2024 | yes | yes |  | yes | yes | yes | partly |
-| Telluride ON | 2019 to 2026 | yes | yes | no | partly | yes | yes | partly |
-| Telluride II | from 2027 | yes | no | no | yes | yes | yes | no |
-| Forte YD | 2013 to 2018 | yes | no | no | yes | yes | yes | partly |
-| Forte BD | 2018 to 2024 | yes | no | no | yes | yes | yes | partly |
-| Seltos I | 2021 to 2026 | yes | no | no | yes | yes | yes | no |
-| Seltos II | from 2026 | yes | no | no | yes | yes | yes | no |
-| Cadenza I | 2009 to 2016 | yes | no | no | partly | yes | yes | no |
-| Cadenza II | 2017 to 2020 | yes | no | no | yes | yes | yes | no |
-| EV4 I | from 2025 | yes | yes |  | no | yes | yes | partly |
-| EV5 I | from 2025 | yes | yes |  | no | yes | yes | partly |
-| EV2 I | from 2026 | yes | yes |  | no | yes | yes | no |
-| K4 I | from 2025 | yes | yes | no | yes | yes | yes | no |
-| PV5 I | from 2025 | yes | yes |  | no | yes | yes | no |
-| Sonet QY | from 2020 | yes | no | no | yes | yes | yes | no |
-| Tasman TK | from 2025 | yes | no | no | yes | yes | yes | no |
+| Magentis MG | 2005 to 2010 | yes | partly | no | no | no | yes | partly |
+| Optima TF | 2010 to 2015 | yes | yes | no | yes | no | yes | partly |
+| Optima JF | 2015 to 2020 | yes | yes | no | yes | no | yes | partly |
+| K5 DL3 | from 2020 | yes | no | no | yes | no | yes | partly |
+| Opirus GH | 2003 to 2010 | yes | yes | no | no | no | yes | partly |
+| Niro DE | 2016 to 2022 | yes | yes | no | yes | no | yes | yes |
+| Niro SG2 | from 2022 | yes | yes | no | yes | no | yes | partly |
+| Stonic YB | from 2017 | yes | yes | no | yes | no | yes | partly |
+| Stinger CK | 2017 to 2023 | yes | yes | no | partly | no | yes | partly |
+| EV6 CV | from 2021 | yes | yes |  | yes | no | yes | partly |
+| EV9 MV | from 2023 | yes | yes |  | yes | no | yes | partly |
+| EV3 SV1 | from 2024 | yes | yes |  | yes | no | yes | partly |
+| Telluride ON | 2019 to 2026 | yes | yes | no | partly | no | yes | partly |
+| Telluride II | from 2027 | yes | no | no | yes | no | yes | no |
+| Forte YD | 2013 to 2018 | yes | no | no | yes | no | yes | partly |
+| Forte BD | 2018 to 2024 | yes | no | no | yes | no | yes | partly |
+| Seltos I | 2021 to 2026 | yes | no | no | yes | no | yes | no |
+| Seltos II | from 2026 | yes | no | no | yes | no | yes | no |
+| Cadenza I | 2009 to 2016 | yes | no | no | partly | no | yes | no |
+| Cadenza II | 2017 to 2020 | yes | no | no | yes | no | yes | no |
+| EV4 I | from 2025 | yes | yes |  | no | no | yes | partly |
+| EV5 I | from 2025 | yes | yes |  | no | no | yes | partly |
+| EV2 I | from 2026 | yes | yes |  | no | no | yes | no |
+| K4 I | from 2025 | yes | yes | no | yes | no | yes | no |
+| PV5 I | from 2025 | yes | yes |  | no | no | yes | no |
+| Sonet QY | from 2020 | yes | yes | no | yes | no | yes | no |
+| Tasman TK | from 2025 | yes | no | no | yes | no | yes | no |
 | Concord I | 1987 to 1995 | no | no | no |  |  |  |  |
 | Capital I | 1989 to 1996 | no | no | no |  |  |  |  |
-| Avella I | 1994 to 1999 | yes | no | no |  |  |  |  |
+| Avella I | 1994 to 1999 | yes | partly | no |  |  |  |  |
 | Potentia I | 1992 to 2002 | no | no | no | no |  | yes | no |
-| Enterprise I | 1998 to 2002 | no | no | no | no |  | yes | no |
+| Enterprise I | 1998 to 2002 | no | yes | no | no |  | yes | no |
 | Elan I | 1996 to 1999 | no | no | no | no |  | yes | no |
-| Clarus I | 1995 to 2001 | yes | no | no |  |  |  |  |
-| Joice I | 1999 to 2002 | yes | partly | no | no |  | yes | no |
-| Retona I | 1998 to 2003 | yes | no | no | no |  | yes | no |
-| Mohave HM | 2008 to 2024 | yes | no | no | no | yes | yes | no |
-| K9 KH | 2012 to 2018 | yes | no | no | no | yes | yes | no |
-| K9 RJ | 2018 to 2026 | yes | no | no | no | yes | yes | no |
-| K8 GL3 | from 2021 | no | no | no | no | yes | yes | no |
-| K3 BL7 | from 2023 | no | no | no | no | yes | yes | no |
-| K4 PF | 2014 to 2020 | no | no | no | no | yes | yes | no |
-| Pegas AB | from 2017 | yes | no | no | no | yes | yes | no |
-| Syros AY | from 2025 | no | no | no | no | yes | yes | no |
-| KX3 KC | 2015 to 2019 | no | no | no | no | yes | yes | no |
-| KX7 I | 2017 to 2021 | no | no | no | no | yes | yes | no |
-| Ray TAM | from 2011 | yes | no | no | no | yes | yes | no |
-| Pregio I | 1995 to 2006 | yes | no | no | no |  | yes | no |
-| Carens KY | from 2021 | no | no | no | yes | yes | yes | no |
-| Rio QB | 2011 to 2017 | yes | no | no | yes | yes | yes | no |
-| Rio FB | 2017 to 2026 | yes | no | no | partly | yes | yes | no |
-| Sportage NP | from 2018 | yes | no | no | yes | yes | yes | no |
-| PV7 LW1 | from 2026 | no | no |  | no | yes | yes | no |
+| Clarus I | 1995 to 2001 | yes | partly | no |  |  |  |  |
+| Joice I | 1999 to 2002 | yes | yes | no | no |  | yes | no |
+| Retona I | 1998 to 2003 | yes | yes | no | no |  | yes | no |
+| Mohave HM | 2008 to 2024 | yes | yes | no | no | no | yes | no |
+| K9 KH | 2012 to 2018 | yes | no | no | no | no | yes | no |
+| K9 RJ | 2018 to 2026 | yes | no | no | no | no | yes | no |
+| K8 GL3 | from 2021 | no | partly | no | no | no | yes | no |
+| K3 BL7 | from 2023 | no | no | no | no | no | yes | no |
+| K4 PF | 2014 to 2020 | no | no | no | no | no | yes | no |
+| Pegas AB | from 2017 | yes | partly | no | no | no | yes | no |
+| Syros AY | from 2025 | no | yes | no | no | no | yes | no |
+| KX3 KC | 2015 to 2019 | no | partly | no | no | no | yes | no |
+| KX7 I | 2017 to 2021 | no | partly | no | no | no | yes | no |
+| Ray TAM | from 2011 | yes | partly | no | no | no | yes | no |
+| Pregio I | 1995 to 2006 | yes | partly | no | no |  | yes | no |
+| Carens KY | from 2021 | no | yes | no | yes | no | yes | no |
+| Rio QB | 2011 to 2017 | yes | no | no | yes | no | yes | no |
+| Rio FB | 2017 to 2026 | yes | no | no | partly | no | yes | no |
+| Sportage NP | from 2018 | yes | no | no | yes | no | yes | no |
+| PV7 LW1 | from 2026 | no | no |  | no | no | yes | no |
 | Bongo I | 1980 to 1994 | yes | no | no |  |  |  |  |
 | Besta I | 1990 to 1997 | yes | no | no |  |  |  |  |
 | Bongo III | 1997 to 2004 | yes | no | no | no |  | yes | no |
-| Bongo PU | from 2005 | yes | no | no | no | yes | yes | no |
+| Bongo PU | from 2005 | yes | no | no | no | no | yes | no |
 
 </details>
 
@@ -7087,7 +7223,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| F 125 I | 1950 to 1957 |  | no | no |  |  |  |  |
+| F 125 I | 1950 to 1957 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -7095,15 +7231,15 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Agera I | 2010 to 2018 | no | no | no | no | no | no | no |
-| CC850 I | from 2024 | no | no | no | no | no | no | no |
+| Agera I | 2010 to 2018 | no | partly | no | no | no | no | no |
+| CC850 I | from 2024 | no | yes | no | no | no | no | no |
 | CC8S I | 2002 to 2003 | no | no | no | no |  | no | no |
-| CCR I | 2004 to 2006 | no | no | no | no |  | no | no |
+| CCR I | 2004 to 2006 | no | partly | no | no |  | no | no |
 | CCX I | 2006 to 2010 | no | no | no | no | no | no | no |
-| Gemera I | from 2026 | no | no | no | no | no | no | no |
+| Gemera I | from 2026 | no | yes | no | no | no | no | no |
 | Jesko I | from 2020 | no | no | no | no | no | no | no |
-| One:1 I | 2014 to 2015 | no | no | no | no | no | no | no |
-| Regera I | 2016 to 2022 | no | no | no | no | no | no | no |
+| One:1 I | 2014 to 2015 | no | yes | no | no | no | no | no |
+| Regera I | 2016 to 2022 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -7111,7 +7247,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| X-Bow I | from 2008 | no | no | no | no | no | no | no |
+| X-Bow I | from 2008 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -7135,7 +7271,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 2105 Klassik | 1980 to 2010 | yes | yes | no | no | no | no | no |
+| 2105 Klassik | 1980 to 2010 | yes | partly | no | no | no | no | no |
 | Niva 2121 | from 1977 | yes | yes | no | no | no | no | no |
 | Samara I | 1984 to 2011 | yes | partly | no | no | no | no | no |
 | 110 I | 1995 to 2014 | yes | no | no | no | no | no | no |
@@ -7144,17 +7280,17 @@ Share of generations with data; empty where the question does not apply.
 | Granta I | 2011 to 2018 | yes | partly | no | no | no | no | no |
 | Vesta I | from 2015 | yes | yes | no | no | no | no | no |
 | Largus I | 2012 to 2022 | no | yes | no | no | no | no | no |
-| 2101 Klassik | 1970 to 1988 | yes | no | no |  |  |  |  |
-| 2102 Klassik | 1971 to 1986 | yes | no | no |  |  |  |  |
-| 2103 Klassik | 1972 to 1984 | no | no | no |  |  |  |  |
-| 2106 Klassik | 1976 to 2006 | yes | no | no |  |  |  |  |
+| 2101 Klassik | 1970 to 1988 | yes | yes | no |  |  |  |  |
+| 2102 Klassik | 1971 to 1986 | yes | yes | no |  |  |  |  |
+| 2103 Klassik | 1972 to 1984 | no | yes | no |  |  |  |  |
+| 2106 Klassik | 1976 to 2006 | yes | yes | no |  |  |  |  |
 | 2104 Klassik | 1984 to 2012 | yes | no | no | no | no | no | no |
 | 2107 Klassik | 1982 to 2014 | yes | no | no | no | no | no | no |
 | Samara II | 1997 to 2013 | no | no | no | no | no | no | no |
 | Niva Travel 2123 | from 2020 | no | no | no | no | no | no | no |
 | Kalina II | 2013 to 2018 | no | no | no | no | no | no | no |
 | Granta FL | from 2018 | yes | no | no | no | no | no | no |
-| XRAY I | 2015 to 2022 | no | no | no | no | no | no | no |
+| XRAY I | 2015 to 2022 | no | yes | no | no | no | no | no |
 | Largus II | from 2023 | no | no | no | no | no | no | no |
 | Iskra I | from 2025 | no | no | no | no | no | no | no |
 | Azimut I | from 2026 | no | no | no | no | no | no | no |
@@ -7184,21 +7320,21 @@ Share of generations with data; empty where the question does not apply.
 | Urus I | from 2018 | yes | yes | no | no | no | no | no |
 | Revuelto I | from 2023 | no | yes | no | no | no | no | no |
 | Temerario I | from 2026 | no | yes | no | no | no | no | no |
-| 350 GT I | 1964 to 1966 |  | no | no |  |  |  |  |
-| 400 GT I | 1966 to 1968 |  | no | no |  |  |  |  |
-| Miura I | 1966 to 1973 |  | no | no |  |  |  |  |
-| Islero I | 1968 to 1969 |  | no | no |  |  |  |  |
-| Espada I | 1968 to 1978 |  | no | no |  |  |  |  |
-| Jarama I | 1970 to 1976 |  | no | no |  |  |  |  |
-| Urraco I | 1972 to 1979 |  | no | no |  |  |  |  |
-| Silhouette I | 1976 to 1979 |  | no | no |  |  |  |  |
-| Jalpa I | 1981 to 1988 | no | no | no |  |  |  |  |
-| LM002 I | 1986 to 1993 | no | no | no |  |  |  |  |
+| 350 GT I | 1964 to 1966 |  | yes | no |  |  |  |  |
+| 400 GT I | 1966 to 1968 |  | yes | no |  |  |  |  |
+| Miura I | 1966 to 1973 |  | yes | no |  |  |  |  |
+| Islero I | 1968 to 1969 |  | yes | no |  |  |  |  |
+| Espada I | 1968 to 1978 |  | yes | no |  |  |  |  |
+| Jarama I | 1970 to 1976 |  | yes | no |  |  |  |  |
+| Urraco I | 1972 to 1979 |  | yes | no |  |  |  |  |
+| Silhouette I | 1976 to 1979 |  | yes | no |  |  |  |  |
+| Jalpa I | 1981 to 1988 | no | yes | no |  |  |  |  |
+| LM002 I | 1986 to 1993 | no | yes | no |  |  |  |  |
 | Reventón I | 2007 to 2009 | no | no | no | no | no | no | no |
-| Veneno I | 2013 to 2014 | no | no | no | no | no | no | no |
-| Centenario I | 2016 to 2017 | no | no | no | no | no | no | no |
-| Sián I | 2020 to 2022 | no | no | no | no | no | no | no |
-| Countach LPI 800-4 II | 2022 to 2022 | no | no | no | no | no | no | no |
+| Veneno I | 2013 to 2014 | no | yes | no | no | no | no | no |
+| Centenario I | 2016 to 2017 | no | yes | no | no | no | no | no |
+| Sián I | 2020 to 2022 | no | partly | no | no | no | no | no |
+| Countach LPI 800-4 II | 2022 to 2022 | no | yes | no | no | no | no | no |
 | Fenomeno I | from 2025 | no | no | no | no | no | no | no |
 
 </details>
@@ -7224,35 +7360,35 @@ Share of generations with data; empty where the question does not apply.
 | Delta III | 2008 to 2014 | yes | yes | no | no | yes | yes | no |
 | Ypsilon III | 2011 to 2024 | yes | yes | no | no | yes | yes | no |
 | Ypsilon IV | from 2024 | yes | yes | no | no | yes | yes | no |
-| Voyager I | 2011 to 2015 | yes | no | no | no | yes | yes | no |
+| Voyager I | 2011 to 2015 | yes | yes | no | no | yes | yes | no |
 | Thema II | 2011 to 2014 | yes | no | no | no | yes | yes | no |
 | Astura I | 1931 to 1939 |  | no | no |  |  |  |  |
-| Artena I | 1931 to 1942 |  | no | no |  |  |  |  |
-| Augusta I | 1933 to 1936 |  | no | no |  |  |  |  |
-| Aprilia I | 1937 to 1949 |  | no | no |  |  |  |  |
-| Ardea I | 1939 to 1953 |  | no | no |  |  |  |  |
-| Aurelia I | 1950 to 1958 |  | no | no |  |  |  |  |
-| Appia I | 1953 to 1963 |  | no | no |  |  |  |  |
+| Artena I | 1931 to 1942 |  | partly | no |  |  |  |  |
+| Augusta I | 1933 to 1936 |  | yes | no |  |  |  |  |
+| Aprilia I | 1937 to 1949 |  | partly | no |  |  |  |  |
+| Ardea I | 1939 to 1953 |  | partly | no |  |  |  |  |
+| Aurelia I | 1950 to 1958 |  | yes | no |  |  |  |  |
+| Appia I | 1953 to 1963 |  | partly | no |  |  |  |  |
 | Flaminia I | 1957 to 1970 |  | no | no |  |  |  |  |
 | Flavia I | 1961 to 1971 |  | no | no |  |  |  |  |
 | Flavia II | 2012 to 2014 | no | yes | no | no | yes | yes | no |
 | Fulvia I | 1963 to 1976 |  | no | no |  |  |  |  |
-| 2000 I | 1971 to 1975 |  | no | no |  |  |  |  |
+| 2000 I | 1971 to 1975 |  | partly | no |  |  |  |  |
 | Beta I | 1972 to 1984 | yes | no | no |  |  |  |  |
-| Trevi I | 1980 to 1984 | no | no | no |  |  |  |  |
-| Montecarlo I | 1975 to 1981 | yes | no | no |  |  |  |  |
+| Trevi I | 1980 to 1984 | no | yes | no |  |  |  |  |
+| Montecarlo I | 1975 to 1981 | yes | partly | no |  |  |  |  |
 | Stratos I | 1973 to 1978 |  | no | no |  |  |  |  |
 | Gamma I | 1976 to 1984 | no | no | no |  |  |  |  |
-| Rally 037 I | 1982 to 1983 | no | no | no |  |  |  |  |
+| Rally 037 I | 1982 to 1983 | no | yes | no |  |  |  |  |
 | Delta S4 I | 1985 to 1986 | no | no | no |  |  |  |  |
-| Jolly I | 1959 to 1963 |  | no | no |  |  |  |  |
+| Jolly I | 1959 to 1963 |  | partly | no |  |  |  |  |
 | Superjolly I | 1963 to 1970 |  | no | no |  |  |  |  |
 | Beta Autocarro | 1950 to 1961 |  | no | no |  |  |  |  |
 | Gamma L74 | from 2026 | no | no | no | no | yes | yes | no |
 
 </details>
 
-<details><summary>Land Rover (21)</summary>
+<details><summary>Land Rover (24)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
@@ -7277,6 +7413,9 @@ Share of generations with data; empty where the question does not apply.
 | Freelander L359 | 2006 to 2014 | yes | no | no | no | yes | yes | no |
 | Defender Classic | 1983 to 2016 | yes | no | no | yes | yes | yes | no |
 | Defender L663 | from 2019 | yes | yes | no | yes | yes | yes | no |
+| Series I I | 1948 to 1958 |  | no | no |  |  |  |  |
+| Series II II and IIA | 1958 to 1971 |  | no | no |  |  |  |  |
+| Series III III | 1971 to 1985 | no | no | no |  |  |  |  |
 
 </details>
 
@@ -7285,14 +7424,14 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | CV7 I | 2007 to 2011 | no | no | no | no | no | no | no |
-| CV9 I | 2006 to 2011 | no | no | no | no | no | no | no |
-| Rongyao I | 2019 to 2021 | no | no | no | no | no | no | no |
+| CV9 I | 2006 to 2011 | no | yes | no | no | no | no | no |
+| Rongyao I | 2019 to 2021 | no | partly | no | no | no | no | no |
 | X2 I | 2017 to 2022 | no | no | no | no | no | no | no |
-| X5 I | 2012 to 2020 | no | no | no | no | no | no | no |
+| X5 I | 2012 to 2020 | no | yes | no | no | no | no | no |
 | X6 I | from 2001 | yes | no | no | no | no | no | no |
-| X7 I | 2015 to 2019 | no | no | no | no | no | no | no |
-| X8 I | 2009 to 2020 | no | no | no | no | no | no | no |
-| Xiaoyao I | 2017 to 2021 | no | no | no | no | no | no | no |
+| X7 I | 2015 to 2019 | no | partly | no | no | no | no | no |
+| X8 I | 2009 to 2020 | no | partly | no | no | no | no | no |
+| Xiaoyao I | 2017 to 2021 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -7334,7 +7473,7 @@ Share of generations with data; empty where the question does not apply.
 | CS3 I | 2019 to 2020 | no | no |  | no | no | no | no |
 | CS6 I | 2007 to 2014 | no | no | no | no | no | no | no |
 | CS7 I | 2009 to 2010 | no | no | no | no | no | no | no |
-| CT7 I | 2016 to 2020 | no | no | no | no | no | no | no |
+| CT7 I | 2016 to 2020 | no | partly | no | no | no | no | no |
 | Mattu I | 2017 to 2020 | no | no | no | no | no | no | no |
 
 </details>
@@ -7359,7 +7498,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| L380 I | from 2024 | no | no | no | no | no | no | no |
+| L380 I | from 2024 | no | partly | no | no | no | no | no |
 | VN5 I | from 2020 | no | yes | no | no | no | no | no |
 
 </details>
@@ -7410,7 +7549,7 @@ Share of generations with data; empty where the question does not apply.
 | RC I | 2014 to 2025 | yes | yes | no | partly | yes | yes | no |
 | TX I | from 2024 | yes | yes | no | no | yes | yes | no |
 | TZ I | from 2026 | no | yes |  | no | yes | yes | no |
-| HS ANF10 | 2010 to 2012 | yes | no | no | no | yes | yes | no |
+| HS ANF10 | 2010 to 2012 | yes | yes | no | no | yes | yes | no |
 | ES V20 | 1989 to 1991 | yes | no | no |  |  |  |  |
 | ES XV10 | 1991 to 1996 | yes | no | no |  |  |  |  |
 | LX J80 | 1995 to 1997 | no | no | no | no |  | yes | no |
@@ -7450,19 +7589,19 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 320 I | 2008 to 2018 | yes | no | no | no | no | no | no |
-| 520 I | 2006 to 2012 | yes | no | no | no | no | no | no |
-| 530 I | 2013 to 2018 | no | no | no | no | no | no | no |
-| 620 I | 2008 to 2018 | yes | no | no | no | no | no | no |
-| 720 I | 2012 to 2017 | no | no | no | no | no | no | no |
-| 820 I | 2015 to 2020 | no | no | no | no | no | no | no |
+| 320 I | 2008 to 2018 | yes | yes | no | no | no | no | no |
+| 520 I | 2006 to 2012 | yes | partly | no | no | no | no | no |
+| 530 I | 2013 to 2018 | no | yes | no | no | no | no | no |
+| 620 I | 2008 to 2018 | yes | partly | no | no | no | no | no |
+| 720 I | 2012 to 2017 | no | yes | no | no | no | no | no |
+| 820 I | 2015 to 2020 | no | yes | no | no | no | no | no |
 | Foison I | 2011 to 2021 | no | no | no | no | no | no | no |
 | Lotto I | 2014 to 2018 | no | no | no | no | no | no | no |
-| Maiwei I | 2016 to 2020 | no | no | no | no | no | no | no |
-| X50 I | 2014 to 2020 | yes | no | no | no | no | no | no |
-| X60 I | 2011 to 2018 | yes | no | no | no | no | no | no |
-| X70 I | 2018 to 2020 | no | no | no | no | no | no | no |
-| X80 I | 2017 to 2020 | no | no | no | no | no | no | no |
+| Maiwei I | 2016 to 2020 | no | yes | no | no | no | no | no |
+| X50 I | 2014 to 2020 | yes | yes | no | no | no | no | no |
+| X60 I | 2011 to 2018 | yes | yes | no | no | no | no | no |
+| X70 I | 2018 to 2020 | no | yes | no | no | no | no | no |
+| X80 I | 2017 to 2020 | no | partly | no | no | no | no | no |
 | Xingshun I | 2011 to 2022 | no | no | no | no | no | no | no |
 | Xuanlang I | 2017 to 2020 | no | no | no | no | no | no | no |
 
@@ -7484,11 +7623,11 @@ Share of generations with data; empty where the question does not apply.
 | Be Up I | 2002 to 2014 | no | no | no | no | no | no | no |
 | IXO I | 2010 to 2023 | no | no | no | no | no | no | no |
 | JS RC I | 2013 to 2017 | no | no | no | no | no | no | no |
-| JS2 I | 1971 to 1975 |  | no | no |  |  |  |  |
+| JS2 I | 1971 to 1975 |  | yes | no |  |  |  |  |
 | JS20 I | 2000 to 2005 | no | no | no |  |  |  |  |
 | JS28 I | 2004 to 2019 | no | no | no | no | no | no | no |
 | JS30 I | 2005 to 2017 | no | no | no | no | no | no | no |
-| JS4 I | 1980 to 1987 | no | no | no |  |  |  |  |
+| JS4 I | 1980 to 1987 | no | partly | no |  |  |  |  |
 | JS50 I | from 2013 | no | no | no | no | no | no | no |
 | JS60 I | from 2020 | no | no | no | no | no | no | no |
 | Myli I | from 2023 | no | no | no | no | no | no | no |
@@ -7522,15 +7661,15 @@ Share of generations with data; empty where the question does not apply.
 | MKX I | 2007 to 2015 | yes | partly | no | yes | yes | yes | partly |
 | Nautilus I | 2019 to 2023 | yes | yes | no | yes | yes | yes | yes |
 | Nautilus II | from 2024 | yes | no | no | yes | yes | yes | no |
-| Aviator II | from 2020 | yes | yes | no | no | yes | yes | partly |
+| Aviator II | from 2020 | yes | no | no | no | yes | yes | partly |
 | Corsair I | from 2020 | yes | no | no | no | yes | yes | partly |
 | MKC I | 2015 to 2019 | yes | no | no | yes | yes | yes | no |
-| MKS I | 2009 to 2016 | yes | no | no | no | yes | yes | no |
-| MKT I | 2010 to 2019 | yes | no | no | no | yes | yes | no |
+| MKS I | 2009 to 2016 | yes | yes | no | no | yes | yes | no |
+| MKT I | 2010 to 2019 | yes | yes | no | no | yes | yes | no |
 | Model K I | 1931 to 1940 |  | no | no |  |  |  |  |
-| Zephyr I | 1936 to 1942 |  | no | no |  |  |  |  |
-| H-Series I | 1946 to 1948 |  | no | no |  |  |  |  |
-| EL-Series I | 1949 to 1951 |  | no | no |  |  |  |  |
+| Zephyr I | 1936 to 1942 |  | yes | no |  |  |  |  |
+| H-Series I | 1946 to 1948 |  | partly | no |  |  |  |  |
+| EL-Series I | 1949 to 1951 |  | partly | no |  |  |  |  |
 | Custom I | 1941 to 1942 |  | no | no |  |  |  |  |
 | Cosmopolitan I | 1949 to 1951 |  | no | no |  |  |  |  |
 | Cosmopolitan II | 1952 to 1954 |  | no | no |  |  |  |  |
@@ -7541,10 +7680,10 @@ Share of generations with data; empty where the question does not apply.
 | Premiere II | 1958 to 1960 |  | no | no |  |  |  |  |
 | Continental I | 1940 to 1948 |  | no | no |  |  |  |  |
 | Continental II | 1956 to 1957 |  | no | no |  |  |  |  |
-| Continental III | 1958 to 1960 |  | no | no |  |  |  |  |
-| Continental IV | 1961 to 1969 |  | no | no |  |  |  |  |
-| Continental V | 1970 to 1979 |  | no | no |  |  |  |  |
-| Continental VI | 1980 to 1980 |  | no | no |  |  |  |  |
+| Continental III | 1958 to 1960 |  | yes | no |  |  |  |  |
+| Continental IV | 1961 to 1969 |  | partly | no |  |  |  |  |
+| Continental V | 1970 to 1979 |  | yes | no |  |  |  |  |
+| Continental VI | 1980 to 1980 |  | partly | no |  |  |  |  |
 | Continental VII | 1982 to 1987 | yes | no | no |  |  |  |  |
 | Continental VIII | 1988 to 1994 | yes | no | no |  |  |  |  |
 | Mark III | 1969 to 1971 |  | no | no |  |  |  |  |
@@ -7553,15 +7692,15 @@ Share of generations with data; empty where the question does not apply.
 | Mark VI | 1980 to 1983 | no | no | no |  |  |  |  |
 | Mark VII | 1984 to 1992 | no | no | no |  |  |  |  |
 | Mark VIII | 1993 to 1998 | yes | no | no | no |  | yes | no |
-| Versailles I | 1977 to 1980 |  | no | no |  |  |  |  |
+| Versailles I | 1977 to 1980 |  | yes | no |  |  |  |  |
 | Town Car I | 1981 to 1989 | yes | no | no |  |  |  |  |
 | Aviator I | 2003 to 2005 | yes | no | no | no |  | yes | no |
-| Blackwood I | 2002 to 2003 | yes | no | no | no |  | yes | no |
-| Mark LT I | 2006 to 2008 | yes | no | no | no | yes | yes | no |
+| Blackwood I | 2002 to 2003 | yes | yes | no | no |  | yes | no |
+| Mark LT I | 2006 to 2008 | yes | partly | no | no | yes | yes | no |
 | Mark LT (Mexico) II | 2010 to 2014 | no | no | no | no | yes | yes | no |
 | MKX II | 2016 to 2018 | yes | no | no | yes | yes | yes | no |
 | Navigator V | from 2025 | yes | no | no | yes | yes | yes | no |
-| Z (China) I | from 2022 | no | no | no | no | yes | yes | no |
+| Z (China) I | from 2022 | no | yes | no | no | yes | yes | no |
 
 </details>
 
@@ -7585,7 +7724,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Arabella I | 1959 to 1963 |  | no | no |  |  |  |  |
+| Arabella I | 1959 to 1963 |  | yes | no |  |  |  |  |
 | LP 250 I | 1956 to 1957 |  | no | no |  |  |  |  |
 | LP 300 I | 1950 to 1952 |  | no | no |  |  |  |  |
 | LP 400 I | 1953 to 1957 |  | no | no |  |  |  |  |
@@ -7598,7 +7737,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| H1 I | 2005 to 2013 | no | no | no | no | no | no | no |
+| H1 I | 2005 to 2013 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -7632,25 +7771,25 @@ Share of generations with data; empty where the question does not apply.
 | Eletre I | from 2022 | yes | yes |  | no | no | no | no |
 | Emeya I | from 2024 | yes | yes |  | no | no | no | no |
 | Mark VI I | 1952 to 1957 |  | no | no |  |  |  |  |
-| Seven I | 1957 to 1973 |  | no | no |  |  |  |  |
-| Eleven I | 1956 to 1958 |  | no | no |  |  |  |  |
+| Seven I | 1957 to 1973 |  | partly | no |  |  |  |  |
+| Eleven I | 1956 to 1958 |  | partly | no |  |  |  |  |
 | Elite I | 1957 to 1963 |  | no | no |  |  |  |  |
 | Elite II | 1974 to 1982 | no | no | no |  |  |  |  |
 | Elan I | 1962 to 1973 |  | no | no |  |  |  |  |
 | Elan +2 I | 1967 to 1975 |  | no | no |  |  |  |  |
 | Cortina I | 1963 to 1970 |  | no | no |  |  |  |  |
-| Europa I | 1966 to 1975 |  | no | no |  |  |  |  |
-| Europa S I | 2006 to 2010 | yes | no | no | no | no | no | no |
-| Eclat I | 1975 to 1982 | no | no | no |  |  |  |  |
-| Excel I | 1982 to 1992 | yes | no | no |  |  |  |  |
-| Carlton I | 1990 to 1992 | no | no | no |  |  |  |  |
+| Europa I | 1966 to 1975 |  | yes | no |  |  |  |  |
+| Europa S I | 2006 to 2010 | yes | yes | no | no | no | no | no |
+| Eclat I | 1975 to 1982 | no | yes | no |  |  |  |  |
+| Excel I | 1982 to 1992 | yes | partly | no |  |  |  |  |
+| Carlton I | 1990 to 1992 | no | partly | no |  |  |  |  |
 | 340R I | 2000 to 2000 | no | no | no |  |  |  |  |
 | Exige S1 | 2000 to 2001 | no | no | no |  |  |  |  |
 | Exige S2 | 2004 to 2011 | yes | partly | no | no | no | no | no |
 | Exige S3 | 2012 to 2021 | yes | yes | no | no | no | no | no |
-| 2-Eleven I | 2007 to 2011 | yes | no | no | no | no | no | no |
-| 3-Eleven I | 2015 to 2019 | no | no | no | no | no | no | no |
-| Evija I | from 2023 | no | no |  | no | no | no | no |
+| 2-Eleven I | 2007 to 2011 | yes | yes | no | no | no | no | no |
+| 3-Eleven I | 2015 to 2019 | no | yes | no | no | no | no | no |
+| Evija I | from 2023 | no | partly |  | no | no | no | no |
 
 </details>
 
@@ -7658,8 +7797,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 969 I | 1966 to 2002 | no | no | no |  |  |  |  |
-| 967 I | 1975 to 1989 | no | no | no |  |  |  |  |
+| 969 I | 1966 to 2002 | no | yes | no |  |  |  |  |
+| 967 I | 1975 to 1989 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -7684,9 +7823,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| R7 I | from 2024 | yes | no | no | no | no | no | no |
+| R7 I | from 2024 | yes | yes | no | no | no | no | no |
 | RX I | from 2026 | no | no |  | no | no | no | no |
-| S7 I | from 2023 | no | no |  | no | no | no | no |
+| S7 I | from 2023 | no | yes |  | no | no | no | no |
 | V9 I | from 2026 | no | no | no | no | no | no | no |
 
 </details>
@@ -7695,14 +7834,14 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| M7 I | 2009 to 2021 | no | no | no | no | no | no | no |
-| S3 I | 2016 to 2020 | no | no | no | no | no | no | no |
-| S5 I | 2012 to 2020 | no | no | no | no | no | no | no |
+| M7 I | 2009 to 2021 | no | yes | no | no | no | no | no |
+| S3 I | 2016 to 2020 | no | yes | no | no | no | no | no |
+| S5 I | 2012 to 2020 | no | yes | no | no | no | no | no |
 | U5 I | 2017 to 2020 | no | no | no | no | no | no | no |
 | U6 I | 2013 to 2026 | no | no | no | no | no | no | no |
 | U7 I | 2010 to 2020 | no | no | no | no | no | no | no |
 | URX I | from 2019 | no | no | no | no | no | no | no |
-| n7 I | from 2023 | no | no |  | no | no | no | no |
+| n7 I | from 2023 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -7714,10 +7853,10 @@ Share of generations with data; empty where the question does not apply.
 | 02 I | 2018 to 2023 | no | partly | no | no | no | no | partly |
 | 03 I | from 2018 | no | partly | no | no | no | no | partly |
 | 08 I | from 2023 | yes | yes | no | no | no | no | partly |
-| 05 I | from 2019 | no | no | no | no | no | no | no |
+| 05 I | from 2019 | no | partly | no | no | no | no | no |
 | 06 I | from 2020 | no | no | no | no | no | no | no |
 | 07 I | from 2024 | no | no | no | no | no | no | no |
-| 09 I | from 2021 | no | no | no | no | no | no | no |
+| 09 I | from 2021 | no | yes | no | no | no | no | no |
 | 10 I | from 2024 | no | no | no | no | no | no | no |
 | 10 II | from 2025 | no | no | no | no | no | no | no |
 | 900 I | from 2025 | yes | no | no | no | no | no | no |
@@ -7748,7 +7887,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Thar II | from 2020 | no | partly | no | no | no | no | partly |
+| Thar II | from 2020 | no | no | no | no | no | no | partly |
 | XUV700 I | from 2021 | yes | no | no | no | no | no | partly |
 | Scorpio-N I | from 2022 | yes | no | no | no | no | no | partly |
 | XUV 3XO I | from 2024 | yes | no | no | no | no | no | partly |
@@ -7759,23 +7898,23 @@ Share of generations with data; empty where the question does not apply.
 | CL CL 550 | 1996 to 2005 | no | no | no |  |  |  |  |
 | Major I | 2004 to 2010 | no | no | no | no | no | no | no |
 | Armada I | 1993 to 2001 | no | no | no |  |  |  |  |
-| Maxx I | 2001 to 2010 | no | no | no | no | no | no | no |
+| Maxx I | 2001 to 2010 | no | partly | no | no | no | no | no |
 | Bolero I | from 2000 | no | no | no | no | no | no | no |
-| Scorpio I | from 2002 | no | no | no | no | no | no | no |
+| Scorpio I | from 2002 | no | partly | no | no | no | no | no |
 | Pikup I | from 2006 | yes | no | no | no | no | no | no |
-| Xylo I | 2009 to 2019 | no | no | no | no | no | no | no |
+| Xylo I | 2009 to 2019 | no | partly | no | no | no | no | no |
 | Verito I | 2007 to 2019 | no | no | no | no | no | no | no |
 | Verito Vibe I | 2013 to 2019 | no | no | no | no | no | no | no |
 | REVAi I | 2001 to 2012 | no | no |  | no | no | no | no |
 | e2o I | 2013 to 2017 | no | no |  | no | no | no | no |
-| XUV500 I | 2011 to 2021 | yes | no | no | no | no | no | no |
+| XUV500 I | 2011 to 2021 | yes | partly | no | no | no | no | no |
 | Quanto I | 2012 to 2020 | no | no | no | no | no | no | no |
-| TUV300 I | 2015 to 2020 | no | no | no | no | no | no | no |
+| TUV300 I | 2015 to 2020 | no | partly | no | no | no | no | no |
 | Bolero Neo I | from 2021 | no | no | no | no | no | no | no |
-| KUV100 I | 2016 to 2023 | yes | no | no | no | no | no | no |
+| KUV100 I | 2016 to 2023 | yes | yes | no | no | no | no | no |
 | Alturas G4 I | 2018 to 2022 | no | no | no | no | no | no | no |
 | Marazzo I | 2018 to 2024 | no | no | no | no | no | no | no |
-| XUV300 I | 2019 to 2024 | no | no | no | no | no | no | no |
+| XUV300 I | 2019 to 2024 | no | partly | no | no | no | no | no |
 | XUV400 I | 2022 to 2026 | no | no |  | no | no | no | no |
 | Thar I | 2010 to 2020 | no | no | no | no | no | no | no |
 | Thar Roxx I | from 2024 | no | no | no | no | no | no | no |
@@ -7808,7 +7947,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| GT I | 1964 to 1971 |  | no | no |  |  |  |  |
+| GT I | 1964 to 1971 |  | partly | no |  |  |  |  |
 | Mantara I | 1992 to 1997 | no | no | no |  |  |  |  |
 | Mantaray I | 1997 to 2000 | no | no | no | no |  | no | no |
 | Mantis I | 1970 to 1971 |  | no | no |  |  |  |  |
@@ -7838,24 +7977,24 @@ Share of generations with data; empty where the question does not apply.
 | MC20 I | from 2020 | yes | yes | no | no | no | yes | no |
 | Grecale I | from 2022 | yes | yes | no | no | no | yes | no |
 | GranTurismo II | from 2023 | yes | yes | no | no | no | yes | no |
-| A6 I | 1947 to 1956 |  | no | no |  |  |  |  |
-| 3500 GT I | 1957 to 1964 |  | no | no |  |  |  |  |
-| 5000 GT I | 1959 to 1966 |  | no | no |  |  |  |  |
-| Sebring I | 1962 to 1969 |  | no | no |  |  |  |  |
-| Mistral I | 1963 to 1970 |  | no | no |  |  |  |  |
-| Quattroporte I | 1963 to 1969 |  | no | no |  |  |  |  |
-| Mexico I | 1966 to 1972 |  | no | no |  |  |  |  |
-| Ghibli I | 1967 to 1973 |  | no | no |  |  |  |  |
-| Indy I | 1969 to 1975 |  | no | no |  |  |  |  |
-| Bora I | 1971 to 1978 |  | no | no |  |  |  |  |
-| Merak I | 1972 to 1983 | no | no | no |  |  |  |  |
-| Khamsin I | 1974 to 1982 | no | no | no |  |  |  |  |
-| Quattroporte II | 1976 to 1978 |  | no | no |  |  |  |  |
-| Kyalami I | 1976 to 1983 | no | no | no |  |  |  |  |
-| Quattroporte III | 1979 to 1990 | no | no | no |  |  |  |  |
-| Karif I | 1988 to 1991 | no | no | no |  |  |  |  |
-| Shamal I | 1990 to 1996 | yes | no | no |  |  |  |  |
-| MC12 I | 2004 to 2005 | no | no | no | no |  | yes | no |
+| A6 I | 1947 to 1956 |  | yes | no |  |  |  |  |
+| 3500 GT I | 1957 to 1964 |  | partly | no |  |  |  |  |
+| 5000 GT I | 1959 to 1966 |  | partly | no |  |  |  |  |
+| Sebring I | 1962 to 1969 |  | yes | no |  |  |  |  |
+| Mistral I | 1963 to 1970 |  | yes | no |  |  |  |  |
+| Quattroporte I | 1963 to 1969 |  | yes | no |  |  |  |  |
+| Mexico I | 1966 to 1972 |  | yes | no |  |  |  |  |
+| Ghibli I | 1967 to 1973 |  | yes | no |  |  |  |  |
+| Indy I | 1969 to 1975 |  | yes | no |  |  |  |  |
+| Bora I | 1971 to 1978 |  | yes | no |  |  |  |  |
+| Merak I | 1972 to 1983 | no | yes | no |  |  |  |  |
+| Khamsin I | 1974 to 1982 | no | yes | no |  |  |  |  |
+| Quattroporte II | 1976 to 1978 |  | yes | no |  |  |  |  |
+| Kyalami I | 1976 to 1983 | no | yes | no |  |  |  |  |
+| Quattroporte III | 1979 to 1990 | no | yes | no |  |  |  |  |
+| Karif I | 1988 to 1991 | no | yes | no |  |  |  |  |
+| Shamal I | 1990 to 1996 | yes | yes | no |  |  |  |  |
+| MC12 I | 2004 to 2005 | no | yes | no | no |  | yes | no |
 
 </details>
 
@@ -7863,7 +8002,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| MXT I | 2011 to 2014 | no | no | no | no | no | no | no |
+| MXT I | 2011 to 2014 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -7872,10 +8011,10 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Murena I | 1980 to 1984 | no | partly | no |  |  |  |  |
-| 530 I | 1967 to 1973 |  | no | no |  |  |  |  |
-| Bagheera I and II | 1973 to 1980 |  | no | no |  |  |  |  |
-| Djet I | 1962 to 1968 |  | no | no |  |  |  |  |
-| Rancho I | 1977 to 1984 | no | no | no |  |  |  |  |
+| 530 I | 1967 to 1973 |  | partly | no |  |  |  |  |
+| Bagheera I and II | 1973 to 1980 |  | partly | no |  |  |  |  |
+| Djet I | 1962 to 1968 |  | partly | no |  |  |  |  |
+| Rancho I | 1977 to 1984 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -7892,16 +8031,16 @@ Share of generations with data; empty where the question does not apply.
 | Deliver 7 I | from 2024 | yes | no | no | no | no | no | no |
 | EV80 I | 2017 to 2020 | yes | no |  | no | no | no | no |
 | V80 I | 2011 to 2022 | yes | no | no | no | no | no | no |
-| D90 I | from 2017 | yes | no | no | no | no | no | no |
+| D90 I | from 2017 | yes | partly | no | no | no | no | no |
 | Terron 9 I | from 2024 | yes | no | no | no | no | no | no |
 | Euniq 5 I | 2020 to 2023 | yes | no |  | no | no | no | no |
 | eUniq 6 I | 2020 to 2023 | yes | no | no | no | no | no | no |
 | D60 I | 2019 to 2024 | no | no | no | no | no | no | no |
 | Dana V1 I | from 2024 | yes | no | no | no | no | no | no |
-| G10 I | from 2014 | yes | no | no | no | no | no | no |
-| G20 I | 2019 to 2025 | no | no | no | no | no | no | no |
-| G50 I | from 2019 | no | no | no | no | no | no | no |
-| G70 I | from 2023 | no | no | no | no | no | no | no |
+| G10 I | from 2014 | yes | partly | no | no | no | no | no |
+| G20 I | 2019 to 2025 | no | partly | no | no | no | no | no |
+| G50 I | from 2019 | no | partly | no | no | no | no | no |
+| G70 I | from 2023 | no | yes | no | no | no | no | no |
 | G90 I | from 2022 | yes | no | no | no | no | no | no |
 | T90 I | from 2021 | no | no | no | no | no | no | no |
 | V70 I | from 2023 | no | no | no | no | no | no | no |
@@ -7912,10 +8051,10 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 57/62 W240 | 2002 to 2012 | yes | no | no | no | yes | yes | no |
+| 57/62 W240 | 2002 to 2012 | yes | no | no | no | no | yes | no |
 | W 6 W 6 | 1931 to 1935 |  | no | no |  |  |  |  |
-| Zeppelin DS 7 DS 7 | 1930 to 1934 |  | no | no |  |  |  |  |
-| Zeppelin DS 8 DS 8 | 1930 to 1939 |  | no | no |  |  |  |  |
+| Zeppelin DS 7 DS 7 | 1930 to 1934 |  | partly | no |  |  |  |  |
+| Zeppelin DS 8 DS 8 | 1930 to 1939 |  | partly | no |  |  |  |  |
 | DSH DSH | 1934 to 1937 |  | no | no |  |  |  |  |
 | SW 35 SW | 1935 to 1936 |  | no | no |  |  |  |  |
 | SW 38 SW | 1936 to 1939 |  | no | no |  |  |  |  |
@@ -7996,14 +8135,14 @@ Share of generations with data; empty where the question does not apply.
 | B-Serie (USA) II | 1994 to 1997 | yes | no | no | no |  | yes | no |
 | B-Serie (USA) III | 1998 to 2010 | yes | no | no | no | yes | yes | no |
 | Navajo UN46 | 1991 to 1994 | no | no | no |  |  |  |  |
-| K360 I | 1959 to 1969 |  | no | no |  |  |  |  |
-| R360 I | 1960 to 1969 |  | no | no |  |  |  |  |
-| B360 I | 1961 to 1968 |  | no | no |  |  |  |  |
+| K360 I | 1959 to 1969 |  | partly | no |  |  |  |  |
+| R360 I | 1960 to 1969 |  | yes | no |  |  |  |  |
+| B360 I | 1961 to 1968 |  | yes | no |  |  |  |  |
 | Porter I | 1968 to 1976 |  | no | no |  |  |  |  |
 | Porter Cab KECA53 | 1969 to 1976 |  | no | no |  |  |  |  |
 | Porter Cab PC4D | 1977 to 1989 | no | no | no |  |  |  |  |
 | Carol KPDA | 1962 to 1970 |  | no | no |  |  |  |  |
-| Chantez I | 1972 to 1976 |  | no | no |  |  |  |  |
+| Chantez I | 1972 to 1976 |  | yes | no |  |  |  |  |
 | Carol HB12/22/23 | 1998 to 2004 | no | no | no | no |  | yes | no |
 | Carol HB24 | 2004 to 2009 | no | no | no | no | yes | yes | no |
 | Carol HB25/35 | 2009 to 2014 | no | no | no | no | yes | yes | no |
@@ -8022,9 +8161,9 @@ Share of generations with data; empty where the question does not apply.
 | Flair Wagon IV | from 2023 | no | no | no | no | yes | yes | no |
 | Flair Crossover MS31/41 | 2014 to 2019 | no | no | no | no | yes | yes | no |
 | Flair Crossover MS52/92 | from 2020 | no | no | no | no | yes | yes | no |
-| AZ-Offroad I | 1998 to 2014 | no | no | no | no | yes | yes | no |
+| AZ-Offroad I | 1998 to 2014 | no | yes | no | no | yes | yes | no |
 | Laputa I | 1999 to 2006 | no | no | no | no |  | yes | no |
-| Spiano I | 2002 to 2008 | no | no | no | no | yes | yes | no |
+| Spiano I | 2002 to 2008 | no | partly | no | no | yes | yes | no |
 | Familia I | 1963 to 1968 |  | no | no |  |  |  |  |
 | Familia FA2 | 1967 to 1973 |  | no | no |  |  |  |  |
 | Familia FA3 | 1973 to 1977 |  | no | no |  |  |  |  |
@@ -8042,16 +8181,16 @@ Share of generations with data; empty where the question does not apply.
 | Familia Van Y11 | 1999 to 2008 | no | no | no | no | yes | yes | no |
 | Familia Van Y12 | 2007 to 2018 | no | no | no | no | yes | yes | no |
 | Familia Van XP160 | from 2018 | no | no | no | no | yes | yes | no |
-| Grand Familia I | 1971 to 1978 |  | no | no |  |  |  |  |
-| RX-3 S102A/S124A | 1971 to 1978 |  | no | no |  |  |  |  |
-| 616 I | 1970 to 1978 |  | no | no |  |  |  |  |
+| Grand Familia I | 1971 to 1978 |  | yes | no |  |  |  |  |
+| RX-3 S102A/S124A | 1971 to 1978 |  | partly | no |  |  |  |  |
+| 616 I | 1970 to 1978 |  | yes | no |  |  |  |  |
 | RX-2 S122A | 1970 to 1978 |  | no | no |  |  |  |  |
 | 626 CB | 1978 to 1982 | no | no | no |  |  |  |  |
 | 626 (South Africa) GC | 1983 to 1993 | no | no | no |  |  |  |  |
 | 626 (Colombia) GF | 1997 to 2006 | no | no | no | no |  | yes | no |
 | Capella CG | 1994 to 1997 | no | no | no |  |  |  |  |
 | Capella Wagon GV | 1988 to 1999 | no | no | no |  |  |  |  |
-| Persona MA | 1988 to 1992 | no | no | no |  |  |  |  |
+| Persona MA | 1988 to 1992 | no | yes | no |  |  |  |  |
 | MX-6 GD | 1987 to 1992 | yes | no | no |  |  |  |  |
 | Luce SU/SV | 1966 to 1973 |  | no | no |  |  |  |  |
 | 929 LA2/LA3 | 1972 to 1979 |  | no | no |  |  |  |  |
@@ -8063,10 +8202,10 @@ Share of generations with data; empty where the question does not apply.
 | Cosmo HB | 1981 to 1989 | no | no | no |  |  |  |  |
 | Roadpacer I | 1975 to 1977 |  | no | no |  |  |  |  |
 | 121 DA | 1987 to 1991 | yes | no | no |  |  |  |  |
-| Verisa DC | 2004 to 2015 | no | no | no | no | yes | yes | no |
+| Verisa DC | 2004 to 2015 | no | yes | no | no | yes | yes | no |
 | Proceed Levante I | 1995 to 1997 | no | no | no |  |  |  |  |
 | Proceed Levante II | 1997 to 2000 | no | no | no | no |  | yes | no |
-| Proceed Marvie UV | 1991 to 1999 | no | no | no |  |  |  |  |
+| Proceed Marvie UV | 1991 to 1999 | no | partly | no |  |  |  |  |
 | B-Serie BUA61 | 1961 to 1965 |  | no | no |  |  |  |  |
 | B-Serie BUD61 | 1965 to 1977 |  | no | no |  |  |  |  |
 | B-Serie PE/UC/UD | 1977 to 1985 | no | no | no |  |  |  |  |
@@ -8084,7 +8223,7 @@ Share of generations with data; empty where the question does not apply.
 | Pathfinder XV-1 I | 1970 to 1972 |  | no | no |  |  |  |  |
 | Rustler I | 1983 to 1990 | no | no | no |  |  |  |  |
 | Rustler II | 1990 to 2001 | no | no | no |  |  |  |  |
-| CX-4 I | 2016 to 2025 | no | no | no | no | yes | yes | no |
+| CX-4 I | 2016 to 2025 | no | yes | no | no | yes | yes | no |
 | CX-30 EV (China) DM | 2021 to 2023 | yes | no |  | no | yes | yes | no |
 | 3 (China) BK | 2006 to 2013 | no | no | no | no | yes | yes | no |
 | 3 (Colombia) BK | 2004 to 2014 | no | no | no | no | yes | yes | no |
@@ -8095,12 +8234,12 @@ Share of generations with data; empty where the question does not apply.
 | 929 HC | 1986 to 1991 | yes | no | no |  |  |  |  |
 | 929 HD | 1991 to 1996 | yes | no | no |  |  |  |  |
 | 929 HE | 1995 to 1999 | no | no | no |  |  |  |  |
-| Biante CC | 2008 to 2018 | yes | no | no | no | yes | yes | no |
-| Bongo Friendee SG | 1995 to 2005 | no | no | no |  |  |  |  |
-| CX-8 KG | from 2017 | yes | no | no | no | yes | yes | no |
+| Biante CC | 2008 to 2018 | yes | yes | no | no | yes | yes | no |
+| Bongo Friendee SG | 1995 to 2005 | no | partly | no |  |  |  |  |
+| CX-8 KG | from 2017 | yes | partly | no | no | yes | yes | no |
 | MPV LV | 1988 to 1999 | yes | no | no | no |  | yes | no |
 | MPV LW | 1999 to 2006 | yes | partly | no | no |  | yes | no |
-| VX-1 ZE | 2013 to 2017 | no | no | no | no | yes | yes | no |
+| VX-1 ZE | 2013 to 2017 | no | yes | no | no | yes | yes | no |
 
 </details>
 
@@ -8117,9 +8256,9 @@ Share of generations with data; empty where the question does not apply.
 | GT I | from 2019 | yes | partly | no | no | no | no | no |
 | Artura I | from 2021 | yes | partly | no | no | no | no | no |
 | 750S I | from 2023 | yes | no | no | no | no | no | no |
-| Senna I | 2018 to 2019 | yes | no | no | no | no | no | no |
-| Speedtail I | 2020 to 2020 | no | no | no | no | no | no | no |
-| Elva I | 2020 to 2020 | no | no | no | no | no | no | no |
+| Senna I | 2018 to 2019 | yes | yes | no | no | no | no | no |
+| Speedtail I | 2020 to 2020 | no | partly | no | no | no | no | no |
+| Elva I | 2020 to 2020 | no | partly | no | no | no | no | no |
 | W1 I | from 2026 | no | no | no | no | no | no | no |
 
 </details>
@@ -8161,7 +8300,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| RS 1000 I | 1969 to 1979 |  | no | no |  |  |  |  |
+| RS 1000 I | 1969 to 1979 |  | yes | no |  |  |  |  |
 | RS 2000 I | 2009 to 2012 | no | no | no | no | no | no | no |
 
 </details>
@@ -8177,157 +8316,157 @@ Share of generations with data; empty where the question does not apply.
 | SL R107 | 1971 to 1989 | yes | partly | no |  |  |  |  |
 | SL R129 | 1989 to 2001 | yes | yes | no |  |  |  |  |
 | G-Klasse W460 | 1979 to 1991 | yes | no | no |  |  |  |  |
-| G-Klasse W463 | 1990 to 2018 | yes | yes | no | yes | yes | yes | no |
-| G-Klasse W463 (2018) | from 2018 | yes | yes | no | yes | yes | yes | partly |
+| G-Klasse W463 | 1990 to 2018 | yes | yes | no | yes | no | yes | no |
+| G-Klasse W463 (2018) | from 2018 | yes | yes | no | yes | no | yes | partly |
 | C-Klasse W202 | 1993 to 2000 | yes | partly | no |  |  |  |  |
 | C-Klasse W203 | 2000 to 2007 | yes | yes | yes | yes |  | yes | yes |
-| C-Klasse W204 | 2007 to 2014 | yes | yes | yes | yes | yes | yes | yes |
-| C-Klasse W205 | 2014 to 2021 | yes | yes | yes | yes | yes | yes | yes |
-| C-Klasse W206 | from 2021 | yes | yes | no | yes | yes | yes | yes |
+| C-Klasse W204 | 2007 to 2014 | yes | yes | yes | yes | no | yes | yes |
+| C-Klasse W205 | 2014 to 2021 | yes | yes | yes | yes | no | yes | yes |
+| C-Klasse W206 | from 2021 | yes | yes | no | yes | no | yes | yes |
 | E-Klasse W210 | 1995 to 2003 | yes | partly | no | yes |  | yes | no |
-| E-Klasse W211 | 2002 to 2009 | yes | partly | no | yes | yes | yes | yes |
-| E-Klasse W212 | 2009 to 2016 | yes | yes | yes | yes | yes | yes | yes |
-| E-Klasse W213 | 2016 to 2023 | yes | yes | no | yes | yes | yes | yes |
-| E-Klasse W214 | from 2023 | yes | yes | no | partly | yes | yes | partly |
+| E-Klasse W211 | 2002 to 2009 | yes | partly | no | yes | no | yes | yes |
+| E-Klasse W212 | 2009 to 2016 | yes | yes | yes | yes | no | yes | yes |
+| E-Klasse W213 | 2016 to 2023 | yes | yes | no | yes | no | yes | yes |
+| E-Klasse W214 | from 2023 | yes | yes | no | partly | no | yes | partly |
 | S-Klasse W140 | 1991 to 1998 | yes | partly | no |  |  |  |  |
 | S-Klasse W220 | 1998 to 2005 | yes | partly | no | yes |  | yes | no |
-| S-Klasse W221 | 2005 to 2013 | yes | partly | no | yes | yes | yes | partly |
-| S-Klasse W222 | 2013 to 2020 | yes | yes | no | yes | yes | yes | partly |
-| S-Klasse W223 | from 2020 | yes | yes | no | yes | yes | yes | partly |
+| S-Klasse W221 | 2005 to 2013 | yes | partly | no | yes | no | yes | partly |
+| S-Klasse W222 | 2013 to 2020 | yes | yes | no | yes | no | yes | partly |
+| S-Klasse W223 | from 2020 | yes | yes | no | yes | no | yes | partly |
 | CL C215 | 1999 to 2006 | yes | yes | no | no |  | yes | no |
-| CL C216 | 2006 to 2014 | yes | yes | no | partly | yes | yes | partly |
+| CL C216 | 2006 to 2014 | yes | yes | no | partly | no | yes | partly |
 | CLK C208 | 1997 to 2003 | yes | partly | no | yes |  | yes | no |
-| CLK C209 | 2002 to 2010 | yes | partly | no | yes | yes | yes | partly |
-| CLC CL203 | 2008 to 2011 | yes | partly | yes | yes | yes | yes | yes |
-| CLS C219 | 2004 to 2010 | yes | yes | no | no | yes | yes | partly |
-| CLS C218 | 2011 to 2018 | yes | yes | no | no | yes | yes | partly |
-| CLS C257 | 2018 to 2023 | yes | yes | no | no | yes | yes | partly |
+| CLK C209 | 2002 to 2010 | yes | partly | no | yes | no | yes | partly |
+| CLC CL203 | 2008 to 2011 | yes | partly | yes | yes | no | yes | yes |
+| CLS C219 | 2004 to 2010 | yes | yes | no | no | no | yes | partly |
+| CLS C218 | 2011 to 2018 | yes | yes | no | no | no | yes | partly |
+| CLS C257 | 2018 to 2023 | yes | yes | no | no | no | yes | partly |
 | A-Klasse W168 | 1997 to 2004 | yes | partly | no | yes |  | yes | no |
-| A-Klasse W169 | 2004 to 2012 | yes | yes | no | yes | yes | yes | yes |
-| A-Klasse W176 | 2012 to 2018 | yes | partly | yes | yes | yes | yes | yes |
-| A-Klasse W177 | from 2018 | yes | yes | no | yes | yes | yes | yes |
-| B-Klasse W245 | 2005 to 2011 | yes | yes | no | yes | yes | yes | yes |
-| B-Klasse W246 | 2011 to 2018 | yes | yes | no | yes | yes | yes | yes |
-| B-Klasse W247 | from 2018 | yes | yes | no | yes | yes | yes | yes |
-| CLA C117 | 2013 to 2019 | yes | yes | no | yes | yes | yes | partly |
-| CLA C118 | from 2019 | yes | yes | no | yes | yes | yes | partly |
-| CLA C178 | from 2025 | yes | no | no | yes | yes | yes | partly |
-| GLA X156 | 2013 to 2020 | yes | yes | no | partly | yes | yes | partly |
-| GLA H247 | from 2020 | yes | yes | no | yes | yes | yes | partly |
-| GLB X247 | 2019 to 2026 | yes | yes | no | yes | yes | yes | partly |
-| GLB II | from 2026 | yes | no | no | yes | yes | yes | no |
+| A-Klasse W169 | 2004 to 2012 | yes | yes | no | yes | no | yes | yes |
+| A-Klasse W176 | 2012 to 2018 | yes | partly | yes | yes | no | yes | yes |
+| A-Klasse W177 | from 2018 | yes | yes | no | yes | no | yes | yes |
+| B-Klasse W245 | 2005 to 2011 | yes | yes | no | yes | no | yes | yes |
+| B-Klasse W246 | 2011 to 2018 | yes | yes | no | yes | no | yes | yes |
+| B-Klasse W247 | from 2018 | yes | yes | no | yes | no | yes | yes |
+| CLA C117 | 2013 to 2019 | yes | yes | no | yes | no | yes | partly |
+| CLA C118 | from 2019 | yes | yes | no | yes | no | yes | partly |
+| CLA C178 | from 2025 | yes | no | no | yes | no | yes | partly |
+| GLA X156 | 2013 to 2020 | yes | yes | no | partly | no | yes | partly |
+| GLA H247 | from 2020 | yes | yes | no | yes | no | yes | partly |
+| GLB X247 | 2019 to 2026 | yes | yes | no | yes | no | yes | partly |
+| GLB II | from 2026 | yes | no | no | yes | no | yes | no |
 | M-Klasse W163 | 1997 to 2005 | yes | partly | no | yes |  | yes | no |
-| M-Klasse W164 | 2005 to 2011 | yes | yes | no | yes | yes | yes | partly |
-| M-Klasse W166 | 2011 to 2019 | yes | yes | no | partly | yes | yes | partly |
-| GLE V167 | from 2019 | yes | yes | no | yes | yes | yes | partly |
-| GL X164 | 2006 to 2012 | yes | partly | no | no | yes | yes | partly |
-| GL X166 | 2012 to 2019 | yes | partly | no | no | yes | yes | partly |
-| GLS X167 | from 2019 | yes | yes | no | no | yes | yes | partly |
-| GLK X204 | 2008 to 2015 | yes | yes | no | yes | yes | yes | partly |
-| GLC X253 | 2015 to 2022 | yes | yes | no | yes | yes | yes | partly |
-| GLC X254 | from 2022 | yes | yes | no | yes | yes | yes | partly |
+| M-Klasse W164 | 2005 to 2011 | yes | yes | no | yes | no | yes | partly |
+| M-Klasse W166 | 2011 to 2019 | yes | yes | no | partly | no | yes | partly |
+| GLE V167 | from 2019 | yes | yes | no | yes | no | yes | partly |
+| GL X164 | 2006 to 2012 | yes | partly | no | no | no | yes | partly |
+| GL X166 | 2012 to 2019 | yes | partly | no | no | no | yes | partly |
+| GLS X167 | from 2019 | yes | yes | no | no | no | yes | partly |
+| GLK X204 | 2008 to 2015 | yes | yes | no | yes | no | yes | partly |
+| GLC X253 | 2015 to 2022 | yes | yes | no | yes | no | yes | partly |
+| GLC X254 | from 2022 | yes | yes | no | yes | no | yes | partly |
 | SLK R170 | 1996 to 2004 | yes | yes | no | yes |  | yes | no |
-| SLK R171 | 2004 to 2011 | yes | partly | no | yes | yes | yes | partly |
-| SLK R172 | 2011 to 2020 | yes | yes | no | partly | yes | yes | partly |
-| SL R230 | 2001 to 2012 | yes | yes | no | partly | yes | yes | no |
-| SL R231 | 2012 to 2020 | yes | partly | no | yes | yes | yes | partly |
-| SL R232 | from 2021 | yes | yes | no | yes | yes | yes | partly |
-| SLR C199 | 2003 to 2009 | yes | yes | no | no | yes | yes | no |
-| SLS AMG C197 | 2010 to 2014 | yes | yes | no | no | yes | yes | partly |
-| AMG GT C190 | 2014 to 2021 | yes | yes | no | no | yes | yes | partly |
-| AMG GT C192 | from 2023 | yes | yes | no | no | yes | yes | partly |
-| R-Klasse W251 | 2005 to 2013 | yes | partly | no | no | yes | yes | partly |
+| SLK R171 | 2004 to 2011 | yes | partly | no | yes | no | yes | partly |
+| SLK R172 | 2011 to 2020 | yes | yes | no | partly | no | yes | partly |
+| SL R230 | 2001 to 2012 | yes | yes | no | partly | no | yes | no |
+| SL R231 | 2012 to 2020 | yes | partly | no | yes | no | yes | partly |
+| SL R232 | from 2021 | yes | yes | no | yes | no | yes | partly |
+| SLR C199 | 2003 to 2009 | yes | yes | no | no | no | yes | no |
+| SLS AMG C197 | 2010 to 2014 | yes | yes | no | no | no | yes | partly |
+| AMG GT C190 | 2014 to 2021 | yes | yes | no | no | no | yes | partly |
+| AMG GT C192 | from 2023 | yes | yes | no | no | no | yes | partly |
+| R-Klasse W251 | 2005 to 2013 | yes | partly | no | no | no | yes | partly |
 | Vaneo W414 | 2002 to 2005 | yes | yes | no | no |  | yes | no |
 | Vito W638 | 1996 to 2003 | yes | yes | no | partly |  | yes | no |
-| Vito W639 | 2003 to 2014 | yes | yes | no | yes | yes | yes | yes |
-| V-Klasse W447 | from 2014 | yes | yes | no | partly | yes | yes | partly |
+| Vito W639 | 2003 to 2014 | yes | yes | no | yes | no | yes | yes |
+| V-Klasse W447 | from 2014 | yes | yes | no | partly | no | yes | partly |
 | Sprinter W901 | 1995 to 2006 | yes | no | no | no |  | yes | no |
-| Sprinter W906 | 2006 to 2018 | yes | yes | no | no | yes | yes | yes |
-| Sprinter W907 | from 2018 | yes | yes | no | no | yes | yes | yes |
-| Citan W415 | 2012 to 2021 | yes | yes | no | no | yes | yes | partly |
-| Citan W420 | from 2021 | yes | yes | no | no | yes | yes | partly |
-| X-Klasse 470 | 2017 to 2020 | yes | yes | no | no | yes | yes | partly |
-| EQC N293 | 2019 to 2024 | yes | yes |  | no | yes | yes | partly |
-| EQA H243 | from 2021 | yes | yes |  | yes | yes | yes | partly |
-| EQB X243 | from 2021 | yes | yes |  | partly | yes | yes | partly |
-| EQE V295 | from 2022 | yes | yes |  | no | yes | yes | partly |
-| EQS V297 | from 2021 | yes | yes |  | no | yes | yes | partly |
-| CLE C236 | from 2023 | yes | yes | no | no | yes | yes | no |
-| C-Klasse Electric I | from 2026 | no | no |  | no | yes | yes | no |
-| GLC Electric I | from 2026 | yes | no |  | no | yes | yes | no |
-| 130 W23 | 1934 to 1936 |  | no | no |  |  |  |  |
+| Sprinter W906 | 2006 to 2018 | yes | yes | no | no | no | yes | yes |
+| Sprinter W907 | from 2018 | yes | yes | no | no | no | yes | yes |
+| Citan W415 | 2012 to 2021 | yes | yes | no | no | no | yes | partly |
+| Citan W420 | from 2021 | yes | yes | no | no | no | yes | partly |
+| X-Klasse 470 | 2017 to 2020 | yes | yes | no | no | no | yes | partly |
+| EQC N293 | 2019 to 2024 | yes | yes |  | no | no | yes | partly |
+| EQA H243 | from 2021 | yes | yes |  | yes | no | yes | partly |
+| EQB X243 | from 2021 | yes | yes |  | partly | no | yes | partly |
+| EQE V295 | from 2022 | yes | yes |  | no | no | yes | partly |
+| EQS V297 | from 2021 | yes | yes |  | no | no | yes | partly |
+| CLE C236 | from 2023 | yes | yes | no | no | no | yes | no |
+| C-Klasse Electric I | from 2026 | no | no |  | no | no | yes | no |
+| GLC Electric I | from 2026 | yes | no |  | no | no | yes | no |
+| 130 W23 | 1934 to 1936 |  | yes | no |  |  |  |  |
 | 150 W30 | 1934 to 1936 |  | no | no |  |  |  |  |
-| 170 W15 | 1931 to 1936 |  | no | no |  |  |  |  |
-| 170 H W28 | 1936 to 1939 |  | no | no |  |  |  |  |
-| 170 V W136 | 1935 to 1955 |  | no | no |  |  |  |  |
+| 170 W15 | 1931 to 1936 |  | partly | no |  |  |  |  |
+| 170 H W28 | 1936 to 1939 |  | yes | no |  |  |  |  |
+| 170 V W136 | 1935 to 1955 |  | partly | no |  |  |  |  |
 | 170 S W191 | 1952 to 1955 |  | no | no |  |  |  |  |
-| 200 W21 | 1933 to 1936 |  | no | no |  |  |  |  |
+| 200 W21 | 1933 to 1936 |  | partly | no |  |  |  |  |
 | 230 W143 | 1937 to 1941 |  | no | no |  |  |  |  |
-| 230 W153 | 1938 to 1943 |  | no | no |  |  |  |  |
-| 260 D W138 | 1935 to 1940 |  | no | no |  |  |  |  |
-| 290 W18 | 1933 to 1937 |  | no | no |  |  |  |  |
+| 230 W153 | 1938 to 1943 |  | partly | no |  |  |  |  |
+| 260 D W138 | 1935 to 1940 |  | partly | no |  |  |  |  |
+| 290 W18 | 1933 to 1937 |  | partly | no |  |  |  |  |
 | 320 W142 | 1937 to 1942 |  | no | no |  |  |  |  |
-| 380 W22 | 1933 to 1934 |  | no | no |  |  |  |  |
-| 500 K W29 | 1934 to 1936 |  | no | no |  |  |  |  |
-| 540 K W29 | 1936 to 1940 |  | no | no |  |  |  |  |
-| 770 W07 | 1930 to 1938 |  | no | no |  |  |  |  |
-| 770 W150 | 1938 to 1944 |  | no | no |  |  |  |  |
-| G4 W31 | 1934 to 1939 |  | no | no |  |  |  |  |
+| 380 W22 | 1933 to 1934 |  | yes | no |  |  |  |  |
+| 500 K W29 | 1934 to 1936 |  | partly | no |  |  |  |  |
+| 540 K W29 | 1936 to 1940 |  | partly | no |  |  |  |  |
+| 770 W07 | 1930 to 1938 |  | yes | no |  |  |  |  |
+| 770 W150 | 1938 to 1944 |  | partly | no |  |  |  |  |
+| G4 W31 | 1934 to 1939 |  | partly | no |  |  |  |  |
 | W120/W121 W120/W121 | 1953 to 1962 |  | no | no |  |  |  |  |
-| 190 SL W121 B II | 1955 to 1963 |  | no | no |  |  |  |  |
-| 219 W105 | 1956 to 1959 |  | no | no |  |  |  |  |
-| 220 W187 | 1951 to 1955 |  | no | no |  |  |  |  |
+| 190 SL W121 B II | 1955 to 1963 |  | yes | no |  |  |  |  |
+| 219 W105 | 1956 to 1959 |  | yes | no |  |  |  |  |
+| 220 W187 | 1951 to 1955 |  | yes | no |  |  |  |  |
 | 220 S W180 | 1954 to 1959 |  | no | no |  |  |  |  |
 | 220 SE W128 | 1958 to 1960 |  | no | no |  |  |  |  |
 | 300 W186 | 1951 to 1957 |  | no | no |  |  |  |  |
-| 300 d W189 | 1957 to 1962 |  | no | no |  |  |  |  |
-| 300 S W188 | 1952 to 1958 |  | no | no |  |  |  |  |
-| 300 SL W198 | 1954 to 1963 |  | no | no |  |  |  |  |
-| W110 W110 | 1961 to 1968 |  | no | no |  |  |  |  |
-| W111 W111 | 1959 to 1971 |  | no | no |  |  |  |  |
-| W112 W112 | 1961 to 1967 |  | no | no |  |  |  |  |
-| SL W113 | 1963 to 1971 |  | no | no |  |  |  |  |
-| 600 W100 | 1964 to 1981 | no | no | no |  |  |  |  |
+| 300 d W189 | 1957 to 1962 |  | yes | no |  |  |  |  |
+| 300 S W188 | 1952 to 1958 |  | partly | no |  |  |  |  |
+| 300 SL W198 | 1954 to 1963 |  | partly | no |  |  |  |  |
+| W110 W110 | 1961 to 1968 |  | partly | no |  |  |  |  |
+| W111 W111 | 1959 to 1971 |  | yes | no |  |  |  |  |
+| W112 W112 | 1961 to 1967 |  | partly | no |  |  |  |  |
+| SL W113 | 1963 to 1971 |  | partly | no |  |  |  |  |
+| 600 W100 | 1964 to 1981 | no | partly | no |  |  |  |  |
 | S-Klasse W108/W109 | 1965 to 1972 |  | no | no |  |  |  |  |
 | W114/W115 W114/W115 | 1968 to 1976 |  | no | no |  |  |  |  |
-| S-Klasse W116 | 1972 to 1980 |  | no | no |  |  |  |  |
-| SLC C107 | 1971 to 1981 | no | no | no |  |  |  |  |
-| CLK GTR C297 | 1998 to 1999 | no | no | no |  |  |  |  |
-| AMG GT 4-Door X290 | 2018 to 2025 | yes | no | no | no | yes | yes | no |
-| AMG GT 4-Door C590 | from 2026 | no | no |  | no | yes | yes | no |
-| AMG GT SUV X591 | from 2026 | no | no |  | no | yes | yes | no |
-| AMG One C298 | 2022 to 2025 | no | no | no | no | yes | yes | no |
-| AMG PureSpeed R232 | from 2024 | no | no | no | no | yes | yes | no |
-| GLA H244/H248 | from 2026 | no | no | no | yes | yes | yes | no |
-| VLE W449 | from 2026 | no | no |  | no | yes | yes | no |
+| S-Klasse W116 | 1972 to 1980 |  | yes | no |  |  |  |  |
+| SLC C107 | 1971 to 1981 | no | partly | no |  |  |  |  |
+| CLK GTR C297 | 1998 to 1999 | no | yes | no |  |  |  |  |
+| AMG GT 4-Door X290 | 2018 to 2025 | yes | no | no | no | no | yes | no |
+| AMG GT 4-Door C590 | from 2026 | no | no |  | no | no | yes | no |
+| AMG GT SUV X591 | from 2026 | no | no |  | no | no | yes | no |
+| AMG One C298 | 2022 to 2025 | no | partly | no | no | no | yes | no |
+| AMG PureSpeed R232 | from 2024 | no | partly | no | no | no | yes | no |
+| GLA H244/H248 | from 2026 | no | no | no | yes | no | yes | no |
+| VLE W449 | from 2026 | no | no |  | no | no | yes | no |
 | L 319 L 319 | 1955 to 1968 |  | no | no |  |  |  |  |
 | Harburger Transporter L 206/L 306 | 1970 to 1977 |  | no | no |  |  |  |  |
 | T2 T2 (1967) | 1967 to 1986 | no | no | no |  |  |  |  |
 | T2 T2N | 1986 to 1996 | yes | no | no |  |  |  |  |
-| Vario T2 Vario | 1996 to 2013 | yes | no | no | no | yes | yes | no |
+| Vario T2 Vario | 1996 to 2013 | yes | no | no | no | no | yes | no |
 | T1 T1 | 1977 to 1995 | yes | no | no |  |  |  |  |
 | N 1000/N 1300 N 1000 | 1975 to 1980 |  | no | no |  |  |  |  |
 | MB 100 MB 90 to MB 180 | 1981 to 1987 | no | no | no |  |  |  |  |
 | MB 100 W631 | 1987 to 1996 | yes | no | no |  |  |  |  |
-| G-Klasse W461 | 1991 to 2022 | yes | no | no | yes | yes | yes | no |
-| A-Klasse L (China) Z177 | from 2019 | no | no | no | no | yes | yes | no |
-| C-Klasse L (China) V205 | 2014 to 2021 | no | no | no | no | yes | yes | no |
-| C-Klasse L (China) V206 | from 2021 | no | no | no | no | yes | yes | no |
-| C-Klasse Electric L (China) I | from 2026 | no | no |  | no | yes | yes | no |
-| CLA L (China) C178 | from 2025 | no | no |  | no | yes | yes | no |
-| E-Klasse L (China) V212 | 2010 to 2016 | no | no | no | no | yes | yes | no |
-| E-Klasse L (China) V213 | 2016 to 2023 | no | no | no | no | yes | yes | no |
-| E-Klasse L (China) V214 | from 2023 | no | no | no | no | yes | yes | no |
-| GLC L (China) V253 | 2018 to 2022 | no | no | no | no | yes | yes | no |
-| GLC L (China) V254 | from 2022 | no | no | no | no | yes | yes | no |
-| GLC L Electric (China) I | from 2026 | no | no |  | no | yes | yes | no |
-| GLE L (China) V167 | from 2026 | no | no | no | no | yes | yes | no |
-| R-Klasse (China) V251 | 2014 to 2017 | no | no | no | no | yes | yes | no |
+| G-Klasse W461 | 1991 to 2022 | yes | no | no | yes | no | yes | no |
+| A-Klasse L (China) Z177 | from 2019 | no | no | no | no | no | yes | no |
+| C-Klasse L (China) V205 | 2014 to 2021 | no | no | no | no | no | yes | no |
+| C-Klasse L (China) V206 | from 2021 | no | no | no | no | no | yes | no |
+| C-Klasse Electric L (China) I | from 2026 | no | no |  | no | no | yes | no |
+| CLA L (China) C178 | from 2025 | no | no |  | no | no | yes | no |
+| E-Klasse L (China) V212 | 2010 to 2016 | no | no | no | no | no | yes | no |
+| E-Klasse L (China) V213 | 2016 to 2023 | no | no | no | no | no | yes | no |
+| E-Klasse L (China) V214 | from 2023 | no | no | no | no | no | yes | no |
+| GLC L (China) V253 | 2018 to 2022 | no | no | no | no | no | yes | no |
+| GLC L (China) V254 | from 2022 | no | no | no | no | no | yes | no |
+| GLC L Electric (China) I | from 2026 | no | no |  | no | no | yes | no |
+| GLE L (China) V167 | from 2026 | no | partly | no | no | no | yes | no |
+| R-Klasse (China) V251 | 2014 to 2017 | no | no | no | no | no | yes | no |
 | 200/230 E lang (China) W123/V123 | 1987 to 1989 | no | no | no |  |  |  |  |
 | S-Klasse (South Africa) W126 | 1980 to 1993 | no | no | no |  |  |  |  |
-| A-Klasse (Brazil) W168 | 1999 to 2005 | no | no | no | no |  | yes | no |
-| Sprinter Classic (Russia) T1N | 2013 to 2020 | no | no | no | no | yes | yes | no |
-| Sprinter (Argentina) W906 | from 2012 | yes | no | no | no | yes | yes | no |
+| A-Klasse (Brazil) W168 | 1999 to 2005 | no | partly | no | no |  | yes | no |
+| Sprinter Classic (Russia) T1N | 2013 to 2020 | no | no | no | no | no | yes | no |
+| Sprinter (Argentina) W906 | from 2012 | yes | no | no | no | no | yes | no |
 | MB 100/MB 140 (Asia) 661 | 1995 to 2003 | yes | no | no |  |  |  |  |
 
 </details>
@@ -8371,7 +8510,7 @@ Share of generations with data; empty where the question does not apply.
 | Commuter I | 1957 to 1960 |  | no | no |  |  |  |  |
 | Commuter II | 1961 to 1968 |  | no | no |  |  |  |  |
 | Voyager I | 1957 to 1958 |  | no | no |  |  |  |  |
-| Turnpike Cruiser I | 1957 to 1958 |  | no | no |  |  |  |  |
+| Turnpike Cruiser I | 1957 to 1958 |  | partly | no |  |  |  |  |
 | Park Lane I | 1958 to 1960 |  | no | no |  |  |  |  |
 | Park Lane II | 1964 to 1968 |  | no | no |  |  |  |  |
 | Comet I | 1960 to 1963 |  | no | no |  |  |  |  |
@@ -8379,7 +8518,7 @@ Share of generations with data; empty where the question does not apply.
 | Comet III | 1966 to 1967 |  | no | no |  |  |  |  |
 | Comet IV | 1968 to 1969 |  | no | no |  |  |  |  |
 | Comet V | 1971 to 1977 |  | no | no |  |  |  |  |
-| Cyclone I | 1964 to 1971 |  | no | no |  |  |  |  |
+| Cyclone I | 1964 to 1971 |  | partly | no |  |  |  |  |
 | Meteor I | 1961 to 1961 |  | no | no |  |  |  |  |
 | Meteor II | 1962 to 1963 |  | no | no |  |  |  |  |
 | S-55 I | 1962 to 1967 |  | no | no |  |  |  |  |
@@ -8389,7 +8528,7 @@ Share of generations with data; empty where the question does not apply.
 | Cougar I | 1967 to 1970 |  | no | no |  |  |  |  |
 | Cougar II | 1971 to 1973 |  | no | no |  |  |  |  |
 | Cougar III | 1974 to 1976 |  | no | no |  |  |  |  |
-| Cougar IV | 1977 to 1979 |  | no | no |  |  |  |  |
+| Cougar IV | 1977 to 1979 |  | yes | no |  |  |  |  |
 | Cougar V | 1980 to 1982 | yes | no | no |  |  |  |  |
 | Cougar VI | 1983 to 1988 | yes | no | no |  |  |  |  |
 | Cougar VII | 1989 to 1997 | yes | no | no | no |  | yes | no |
@@ -8400,14 +8539,14 @@ Share of generations with data; empty where the question does not apply.
 | Grand Marquis I | 1975 to 1978 |  | no | no |  |  |  |  |
 | Grand Marquis II | 1979 to 1991 | yes | no | no |  |  |  |  |
 | Montego I | 1968 to 1971 |  | no | no |  |  |  |  |
-| Montego II | 1972 to 1976 |  | no | no |  |  |  |  |
+| Montego II | 1972 to 1976 |  | partly | no |  |  |  |  |
 | Capri I | 1970 to 1978 |  | no | no |  |  |  |  |
 | Capri II | 1979 to 1986 | no | no | no |  |  |  |  |
 | Capri III | 1991 to 1994 | no | no | no |  |  |  |  |
-| Bobcat I | 1974 to 1980 |  | no | no |  |  |  |  |
-| Monarch I | 1975 to 1980 |  | no | no |  |  |  |  |
+| Bobcat I | 1974 to 1980 |  | partly | no |  |  |  |  |
+| Monarch I | 1975 to 1980 |  | yes | no |  |  |  |  |
 | Zephyr I | 1978 to 1983 | no | no | no |  |  |  |  |
-| Lynx I | 1981 to 1987 | no | no | no |  |  |  |  |
+| Lynx I | 1981 to 1987 | no | partly | no |  |  |  |  |
 | LN7 I | 1982 to 1983 | no | no | no |  |  |  |  |
 | Topaz I | 1984 to 1994 | no | no | no |  |  |  |  |
 | Sable I | 1986 to 1991 | yes | no | no |  |  |  |  |
@@ -8465,14 +8604,14 @@ Share of generations with data; empty where the question does not apply.
 | S9 I | from 2026 | yes | yes | no | yes | yes | no | no |
 | MG7 I | 2007 to 2013 | no | no | no | yes | yes | no | no |
 | MG7 II | from 2023 | no | no | no | yes | yes | no | no |
-| One I | from 2021 | no | no | no | yes | yes | no | no |
-| GS I | 2015 to 2019 | yes | no | no | no | yes | no | no |
+| One I | from 2021 | no | partly | no | yes | yes | no | no |
+| GS I | 2015 to 2019 | yes | yes | no | no | yes | no | no |
 | MG6 I | 2010 to 2017 | yes | no | no | no | yes | no | no |
 | IM6 I | from 2025 | yes | no |  | no | yes | no | no |
 | U9 I | from 2025 | yes | no | no | no | yes | no | no |
 | GT I | 2015 to 2019 | no | no | no | yes | yes | no | no |
 | GT II | from 2020 | no | no | no | yes | yes | no | no |
-| 18/80 I | 1930 to 1933 |  | no | no |  |  |  |  |
+| 18/80 I | 1930 to 1933 |  | partly | no |  |  |  |  |
 | M-type Midget I | 1930 to 1932 |  | no | no |  |  |  |  |
 | C-type Midget I | 1931 to 1932 |  | no | no |  |  |  |  |
 | D-type Midget I | 1931 to 1932 |  | no | no |  |  |  |  |
@@ -8482,19 +8621,19 @@ Share of generations with data; empty where the question does not apply.
 | L-type Magna I | 1933 to 1934 |  | no | no |  |  |  |  |
 | N-type Magnette I | 1934 to 1936 |  | no | no |  |  |  |  |
 | P-type Midget I | 1934 to 1936 |  | no | no |  |  |  |  |
-| SA I | 1936 to 1939 |  | no | no |  |  |  |  |
-| VA I | 1937 to 1939 |  | no | no |  |  |  |  |
-| WA I | 1938 to 1939 |  | no | no |  |  |  |  |
+| SA I | 1936 to 1939 |  | partly | no |  |  |  |  |
+| VA I | 1937 to 1939 |  | partly | no |  |  |  |  |
+| WA I | 1938 to 1939 |  | partly | no |  |  |  |  |
 | T-type Midget TA | 1936 to 1939 |  | no | no |  |  |  |  |
 | T-type Midget TB | 1939 to 1940 |  | no | no |  |  |  |  |
 | T-type Midget TC | 1945 to 1950 |  | no | no |  |  |  |  |
 | T-type Midget TD | 1950 to 1953 |  | no | no |  |  |  |  |
 | T-type Midget TF | 1953 to 1955 |  | no | no |  |  |  |  |
-| Y-type I | 1947 to 1953 |  | no | no |  |  |  |  |
+| Y-type I | 1947 to 1953 |  | partly | no |  |  |  |  |
 | Magnette ZA/ZB | 1953 to 1958 |  | no | no |  |  |  |  |
 | Magnette Mk III/IV | 1959 to 1968 |  | no | no |  |  |  |  |
-| MGA I | 1955 to 1962 |  | no | no |  |  |  |  |
-| Midget I | 1961 to 1979 |  | no | no |  |  |  |  |
+| MGA I | 1955 to 1962 |  | yes | no |  |  |  |  |
+| Midget I | 1961 to 1979 |  | partly | no |  |  |  |  |
 | MGB I | 1962 to 1980 |  | no | no |  |  |  |  |
 | MGC I | 1967 to 1969 |  | no | no |  |  |  |  |
 | MGB GT V8 I | 1973 to 1976 |  | no | no |  |  |  |  |
@@ -8503,7 +8642,7 @@ Share of generations with data; empty where the question does not apply.
 | Maestro I | 1983 to 1991 | no | no | no |  |  |  |  |
 | Montego I | 1985 to 1991 | yes | no | no |  |  |  |  |
 | RV8 I | 1992 to 1995 | yes | no | no |  |  |  |  |
-| XPower SV I | 2003 to 2005 | no | no | no | no |  | no | no |
+| XPower SV I | 2003 to 2005 | no | yes | no | no |  | no | no |
 | MG6 II | 2017 to 2026 | no | no | no | no | yes | no | no |
 | IM5 I | from 2025 | no | no |  | no | yes | no | no |
 | 07 I | from 2026 | no | no | no | no | yes | no | no |
@@ -8511,7 +8650,7 @@ Share of generations with data; empty where the question does not apply.
 | MG5 AP12 | 2012 to 2018 | no | no | no | no | yes | no | no |
 | MG5 Sedan | from 2020 | yes | no | no | yes | yes | no | no |
 | 4X I | from 2026 | no | no |  | no | yes | no | no |
-| 350 I | 2010 to 2014 | no | no | no | no | yes | no | no |
+| 350 I | 2010 to 2014 | no | yes | no | no | yes | no | no |
 | 360 I | 2017 to 2019 | no | no | no | no | yes | no | no |
 | 550 I | 2008 to 2014 | no | no | no | no | yes | no | no |
 | 750 I | 2008 to 2016 | no | no | no | no | yes | no | no |
@@ -8583,7 +8722,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| MR-300 I | 1957 to 1960 |  | no | no |  |  |  |  |
+| MR-300 I | 1957 to 1960 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -8685,14 +8824,14 @@ Share of generations with data; empty where the question does not apply.
 | Pajero Sport KS | from 2015 | yes | no | no | no | yes | yes | no |
 | L300 P00 | 1986 to 2015 | yes | no | no | no | yes | yes | no |
 | Express X82 | 2020 to 2022 | yes | no | no | no | yes | yes | no |
-| Raider I | 2006 to 2009 | yes | no | no | no | yes | yes | no |
+| Raider I | 2006 to 2009 | yes | yes | no | no | yes | yes | no |
 | Diamante F30 | 1997 to 2004 | yes | no | no | no |  | yes | no |
 | Precis X1 | 1987 to 1994 | no | no | no |  |  |  |  |
-| 500 I | 1960 to 1962 |  | no | no |  |  |  |  |
-| Colt 600 I | 1962 to 1965 |  | no | no |  |  |  |  |
+| 500 I | 1960 to 1962 |  | yes | no |  |  |  |  |
+| Colt 600 I | 1962 to 1965 |  | partly | no |  |  |  |  |
 | Colt 800 A80 | 1965 to 1971 |  | no | no |  |  |  |  |
 | Colt 1000 A20 | 1963 to 1970 |  | no | no |  |  |  |  |
-| 360 LT20 | 1961 to 1972 |  | no | no |  |  |  |  |
+| 360 LT20 | 1961 to 1972 |  | partly | no |  |  |  |  |
 | Minica LA20 | 1962 to 1969 |  | no | no |  |  |  |  |
 | Minica A100 | 1969 to 1981 | no | no | no |  |  |  |  |
 | Minica A103 | 1972 to 1977 |  | no | no |  |  |  |  |
@@ -8718,7 +8857,7 @@ Share of generations with data; empty where the question does not apply.
 | Minicab MiEV U60V | from 2011 | no | no |  | no | yes | yes | no |
 | Pajero Mini H50 | 1994 to 1998 | no | no | no |  |  |  |  |
 | Pajero Mini H53 | 1998 to 2012 | no | no | no | no | yes | yes | no |
-| Pajero Junior H57A | 1995 to 1998 | yes | no | no |  |  |  |  |
+| Pajero Junior H57A | 1995 to 1998 | yes | yes | no |  |  |  |  |
 | eK H81W | 2001 to 2006 | no | no | no | no |  | yes | no |
 | eK H82W | 2006 to 2013 | no | no | no | no | yes | yes | no |
 | eK B11W | 2013 to 2019 | no | no | no | no | yes | yes | no |
@@ -8728,16 +8867,16 @@ Share of generations with data; empty where the question does not apply.
 | eK Space BA | from 2025 | no | no | no | no | yes | yes | no |
 | Delica Mini B30A | 2023 to 2025 | no | no | no | no | yes | yes | no |
 | Delica Mini BA | from 2025 | no | no | no | no | yes | yes | no |
-| i HA1W | 2006 to 2013 | no | no | no | no | yes | yes | no |
+| i HA1W | 2006 to 2013 | no | yes | no | no | yes | yes | no |
 | Galant A50 | 1969 to 1973 |  | no | no |  |  |  |  |
 | Galant A112 | 1973 to 1977 |  | no | no |  |  |  |  |
 | Galant A120 | 1976 to 1982 | no | no | no |  |  |  |  |
 | Galant A160 | 1980 to 1987 | no | no | no |  |  |  |  |
 | Galant E10 | 1983 to 1990 | yes | no | no |  |  |  |  |
-| Galant GTO A53 | 1970 to 1977 |  | no | no |  |  |  |  |
-| Galant FTO A61 | 1971 to 1975 |  | no | no |  |  |  |  |
+| Galant GTO A53 | 1970 to 1977 |  | partly | no |  |  |  |  |
+| Galant FTO A61 | 1971 to 1975 |  | partly | no |  |  |  |  |
 | Galant Lambda A120 | 1976 to 1984 | no | no | no |  |  |  |  |
-| Lancer A70 | 1973 to 1985 | no | no | no |  |  |  |  |
+| Lancer A70 | 1973 to 1985 | no | yes | no |  |  |  |  |
 | Lancer Celeste A70 | 1975 to 1981 | no | no | no |  |  |  |  |
 | Lancer A170 | 1979 to 1987 | no | no | no |  |  |  |  |
 | Lancer Fiore A150 | 1982 to 1983 | no | no | no |  |  |  |  |
@@ -8750,12 +8889,12 @@ Share of generations with data; empty where the question does not apply.
 | Colt Z20 | 2002 to 2012 | no | no | no | yes | yes | yes | no |
 | Colt Plus Z20 | 2004 to 2026 | no | no | no | no | yes | yes | no |
 | Mirage Dingo CQ0A | 1998 to 2003 | no | no | no | no |  | yes | no |
-| Attrage A10 | from 2013 | yes | no | no | no | yes | yes | no |
+| Attrage A10 | from 2013 | yes | yes | no | no | yes | yes | no |
 | Grand Lancer CS8A | 2017 to 2024 | no | no | no | no | yes | yes | no |
 | Lancer Cargo Y12 | 2008 to 2019 | no | no | no | no | yes | yes | no |
-| Cordia A210 | 1982 to 1990 | no | no | no |  |  |  |  |
-| Tredia A210 | 1982 to 1990 | no | no | no |  |  |  |  |
-| FTO DE0A | 1994 to 2000 | no | no | no |  |  |  |  |
+| Cordia A210 | 1982 to 1990 | no | yes | no |  |  |  |  |
+| Tredia A210 | 1982 to 1990 | no | yes | no |  |  |  |  |
+| FTO DE0A | 1994 to 2000 | no | yes | no |  |  |  |  |
 | Debonair A30 | 1964 to 1986 | no | no | no |  |  |  |  |
 | Debonair S10 | 1986 to 1992 | no | no | no |  |  |  |  |
 | Debonair S20 | 1992 to 1999 | no | no | no |  |  |  |  |
@@ -8765,14 +8904,14 @@ Share of generations with data; empty where the question does not apply.
 | Magna TM | 1985 to 1992 | no | no | no |  |  |  |  |
 | Magna TR | 1991 to 1997 | yes | no | no |  |  |  |  |
 | Magna TE | 1996 to 2005 | yes | no | no | no |  | yes | no |
-| 380 DB | 2005 to 2008 | yes | no | no | no | yes | yes | no |
+| 380 DB | 2005 to 2008 | yes | partly | no | no | yes | yes | no |
 | Space Wagon D00 | 1983 to 1991 | yes | no | no |  |  |  |  |
 | Space Runner N10 | 1991 to 1997 | yes | no | no |  |  |  |  |
-| Savrin I | 2001 to 2014 | no | no | no | no | yes | yes | no |
-| Dion CR0W | 2000 to 2005 | no | no | no | no |  | yes | no |
-| Freeca I | 1997 to 2017 | no | no | no | no | yes | yes | no |
-| Zinger I | 2005 to 2015 | no | no | no | no | yes | yes | no |
-| Maven I | 2005 to 2009 | no | no | no | no | yes | yes | no |
+| Savrin I | 2001 to 2014 | no | yes | no | no | yes | yes | no |
+| Dion CR0W | 2000 to 2005 | no | yes | no | no |  | yes | no |
+| Freeca I | 1997 to 2017 | no | partly | no | no | yes | yes | no |
+| Zinger I | 2005 to 2015 | no | yes | no | no | yes | yes | no |
+| Maven I | 2005 to 2009 | no | yes | no | no | yes | yes | no |
 | Delica T100 | 1968 to 1979 |  | no | no |  |  |  |  |
 | L300 L03 | from 1979 | no | no | no | no | yes | yes | no |
 | L400 PA0 | 1994 to 2007 | yes | no | no | no |  | yes | no |
@@ -8786,15 +8925,15 @@ Share of generations with data; empty where the question does not apply.
 | L200 L02 | 1978 to 1986 | no | no | no |  |  |  |  |
 | L200 K00 | 1986 to 2007 | yes | no | no | yes |  | yes | no |
 | Pajero LH | from 2026 | no | no | no | no | yes | yes | no |
-| Pajero Evolution V55W | 1997 to 1999 | no | no | no | no |  | yes | no |
+| Pajero Evolution V55W | 1997 to 1999 | no | yes | no | no |  | yes | no |
 | Pajero Sport K90 | 1996 to 2010 | yes | partly | no | no | yes | yes | no |
-| Xforce GR1W | from 2023 | no | no | no | no | yes | yes | no |
-| Xpander NC1W | from 2017 | no | no | no | no | yes | yes | no |
-| Destinator GT1W | from 2025 | no | no | no | no | yes | yes | no |
+| Xforce GR1W | from 2023 | no | yes | no | no | yes | yes | no |
+| Xpander NC1W | from 2017 | no | yes | no | no | yes | yes | no |
+| Destinator GT1W | from 2025 | no | yes | no | no | yes | yes | no |
 | Airtrek EV I | 2021 to 2023 | yes | no |  | no | yes | yes | no |
 | ASX VR-e I | from 2026 | no | no |  | no | yes | yes | no |
 | Jeep J3 | 1953 to 1998 | no | no | no |  |  |  |  |
-| Pistachio I | 1999 to 1999 | no | no | no | no |  | yes | no |
+| Pistachio I | 1999 to 1999 | no | yes | no | no |  | yes | no |
 
 </details>
 
@@ -8802,12 +8941,12 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Galue I | from 1996 | no | no | no | no | no | no | no |
+| Galue I | from 1996 | no | partly | no | no | no | no | no |
 | Himiko I | 2008 to 2018 | no | no | no | no | no | no | no |
 | Himiko II | from 2018 | no | no | no | no | no | no | no |
 | Nouera I | 2004 to 2008 | no | no | no | no | no | no | no |
 | Nouera II | 2008 to 2012 | no | no | no | no | no | no | no |
-| Orochi I | 2006 to 2014 | no | no | no | no | no | no | no |
+| Orochi I | 2006 to 2014 | no | partly | no | no | no | no | no |
 | Rock Star I | 2018 to 2022 | no | no | no | no | no | no | no |
 | Viewt I | 1993 to 2003 | no | no | no |  |  |  |  |
 | Viewt II | 2005 to 2010 | no | no | no | no | no | no | no |
@@ -8854,13 +8993,13 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Berlinetta I | 1972 to 1976 |  | no | no |  |  |  |  |
-| Hai 450 | 1970 to 1973 |  | no | no |  |  |  |  |
+| Berlinetta I | 1972 to 1976 |  | yes | no |  |  |  |  |
+| Hai 450 | 1970 to 1973 |  | yes | no |  |  |  |  |
 | High Speed 375 I | 1967 to 1976 |  | no | no |  |  |  |  |
-| Safari I | 1976 to 1982 | no | no | no |  |  |  |  |
-| Sahara I | 1978 to 1980 |  | no | no |  |  |  |  |
-| Sierra I | 1977 to 1982 | no | no | no |  |  |  |  |
-| Tiara I | 1982 to 1983 | no | no | no |  |  |  |  |
+| Safari I | 1976 to 1982 | no | yes | no |  |  |  |  |
+| Sahara I | 1978 to 1980 |  | yes | no |  |  |  |  |
+| Sierra I | 1977 to 1982 | no | partly | no |  |  |  |  |
+| Tiara I | 1982 to 1983 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -8888,17 +9027,47 @@ Share of generations with data; empty where the question does not apply.
 | Plus 4 I | 1950 to 1969 |  | no | no |  |  |  |  |
 | Plus 4 II | 1985 to 2000 | no | no | no |  |  |  |  |
 | Plus 4 III | 2005 to 2020 | no | yes | no | no | no | no | no |
-| Plus 4 Plus I | 1964 to 1967 |  | no | no |  |  |  |  |
+| Plus 4 Plus I | 1964 to 1967 |  | yes | no |  |  |  |  |
 | Plus 8 I | 1968 to 2004 | no | no | no |  |  |  |  |
 | Plus 8 II | 2012 to 2018 | no | no | no | no | no | no | no |
-| Aero 8 I | 2000 to 2018 | no | no | no | no | no | no | no |
-| Roadster I | 2004 to 2019 | no | no | no | no | no | no | no |
-| 3 Wheeler I | 2012 to 2021 | no | no | no | no | no | no | no |
+| Aero 8 I | 2000 to 2018 | no | partly | no | no | no | no | no |
+| Roadster I | 2004 to 2019 | no | yes | no | no | no | no | no |
+| 3 Wheeler I | 2012 to 2021 | no | partly | no | no | no | no | no |
 | Plus Six I | 2019 to 2025 | no | yes | no | no | no | no | no |
 | Plus Four I | from 2020 | no | yes | no | no | no | no | no |
 | Super 3 I | from 2022 | no | no | no | no | no | no | no |
 | Midsummer I | from 2024 | no | no | no | no | no | no | no |
 | Supersport I | from 2025 | no | no | no | no | no | no | no |
+
+</details>
+
+<details><summary>Morris (23)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Minor 1928 | 1930 to 1934 |  | no | no |  |  |  |  |
+| Isis 1929 | 1930 to 1935 |  | no | no |  |  |  |  |
+| Cowley 1931 | 1931 to 1935 |  | no | no |  |  |  |  |
+| Ten I | 1932 to 1948 |  | no | no |  |  |  |  |
+| Eight I | 1935 to 1948 |  | no | no |  |  |  |  |
+| Fourteen I | 1936 to 1939 |  | no | no |  |  |  |  |
+| Minor 1948 | 1948 to 1971 |  | no | no |  |  |  |  |
+| Oxford MO | 1948 to 1954 |  | no | no |  |  |  |  |
+| Six MS | 1948 to 1953 |  | no | no |  |  |  |  |
+| Cowley MCV | 1950 to 1956 |  | no | no |  |  |  |  |
+| Oxford Series II to IV | 1954 to 1960 |  | no | no |  |  |  |  |
+| Cowley 1954 | 1954 to 1959 |  | no | no |  |  |  |  |
+| Isis 1955 | 1955 to 1958 |  | no | no |  |  |  |  |
+| Oxford Farina | 1959 to 1971 |  | no | no |  |  |  |  |
+| Mini-Minor I | 1959 to 1969 |  | no | no |  |  |  |  |
+| 1100/1300 I | 1962 to 1971 |  | no | no |  |  |  |  |
+| 1800/2200 I | 1966 to 1975 |  | no | no |  |  |  |  |
+| Marina I | 1971 to 1980 |  | no | no |  |  |  |  |
+| Ital I | 1980 to 1984 | no | no | no |  |  |  |  |
+| J-type I | 1949 to 1961 |  | no | no |  |  |  |  |
+| J4 I | 1960 to 1974 |  | no | no |  |  |  |  |
+| Major I | 1958 to 1964 |  | no | no |  |  |  |  |
+| Nomad I | 1969 to 1972 |  | no | no |  |  |  |  |
 
 </details>
 
@@ -8909,13 +9078,13 @@ Share of generations with data; empty where the question does not apply.
 | 400 I | 1946 to 1956 |  | no | no |  |  |  |  |
 | 402 I | 1956 to 1958 |  | no | no |  |  |  |  |
 | 407 I | 1958 to 1963 |  | no | no |  |  |  |  |
-| 403 I | 1962 to 1965 |  | no | no |  |  |  |  |
+| 403 I | 1962 to 1965 |  | yes | no |  |  |  |  |
 | 410 I | 1957 to 1961 |  | no | no |  |  |  |  |
 | 408 I | 1964 to 1976 |  | no | no |  |  |  |  |
 | 412 I | 1967 to 1976 |  | no | no |  |  |  |  |
 | 2140 I | 1976 to 1988 | no | no | no |  |  |  |  |
 | 2141 Aleko I | 1986 to 2002 | no | no | no |  |  |  |  |
-| 2142 I | 1997 to 2002 | no | no | no |  |  |  |  |
+| 2142 I | 1997 to 2002 | no | yes | no |  |  |  |  |
 | 2335 I | 1993 to 2003 | no | no | no |  |  |  |  |
 | 3 I | from 2022 | no | no | no | no | no | no | no |
 | 6 I | from 2023 | no | no | no | no | no | no | no |
@@ -8928,7 +9097,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Intruder I | 1993 to 2000 | no | no | no | no |  | no | no |
-| MT900 I | 2001 to 2011 | no | no | no | no | no | no | no |
+| MT900 I | 2001 to 2011 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -8962,7 +9131,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | 600 I | 1940 to 1949 |  | no | no |  |  |  |  |
 | Ambassador I | 1932 to 1957 |  | no | no |  |  |  |  |
-| Metropolitan I | 1953 to 1961 |  | no | no |  |  |  |  |
+| Metropolitan I | 1953 to 1961 |  | yes | no |  |  |  |  |
 | Nash-Healey I | 1950 to 1954 |  | no | no |  |  |  |  |
 | Rambler I | 1950 to 1955 |  | no | no |  |  |  |  |
 | Statesman I | 1950 to 1956 |  | no | no |  |  |  |  |
@@ -9009,7 +9178,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | Aya I | 2020 to 2026 | yes | no |  | no | no | no | no |
 | GT I | 2023 to 2024 | no | no |  | no | no | no | no |
-| L I | 2024 to 2024 | no | no | no | no | no | no | no |
+| L I | 2024 to 2024 | no | yes | no | no | no | no | no |
 | N01 I | 2018 to 2020 | no | no |  | no | no | no | no |
 | S I | 2022 to 2024 | no | no | no | no | no | no | no |
 | U I | 2020 to 2026 | yes | no |  | no | no | no | no |
@@ -9029,8 +9198,8 @@ Share of generations with data; empty where the question does not apply.
 | Firefly I | from 2025 | no | yes |  | no | no | no | no |
 | EC6 I | 2020 to 2023 | no | no |  | no | no | no | no |
 | EC6 II | from 2023 | no | no |  | no | no | no | no |
-| EC7 I | from 2023 | no | no |  | no | no | no | no |
-| EP9 I | 2016 to 2019 | no | no |  | no | no | no | no |
+| EC7 I | from 2023 | no | yes |  | no | no | no | no |
+| EP9 I | 2016 to 2019 | no | partly |  | no | no | no | no |
 | ES6 II | from 2023 | no | no |  | no | no | no | no |
 | ES8 III | from 2025 | no | no |  | no | no | no | no |
 | ES9 I | from 2026 | no | no |  | no | no | no | no |
@@ -9038,7 +9207,7 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
-<details><summary>Nissan (361)</summary>
+<details><summary>Nissan (360)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
@@ -9139,11 +9308,9 @@ Share of generations with data; empty where the question does not apply.
 | Xterra WD22 | 2000 to 2004 | yes | no | no | yes |  | yes | partly |
 | Xterra N50 | 2005 to 2015 | yes | no | no | yes | yes | yes | partly |
 | Quest V42 | 2004 to 2009 | yes | partly | no | no | yes | yes | partly |
-| Kicks I | 2018 to 2025 | yes | no | no | yes | yes | yes | no |
-| Kicks II | from 2025 | yes | no | no | yes | yes | yes | no |
 | Murano IV | from 2025 | yes | no | no | yes | yes | yes | no |
 | Armada III | from 2025 | yes | no | no | yes | yes | yes | no |
-| NV F80 | 2012 to 2021 | yes | no | no | yes | yes | yes | no |
+| NV F80 | 2012 to 2021 | yes | partly | no | yes | yes | yes | no |
 | Cherry N10 | 1981 to 1982 | yes | no | no |  |  |  |  |
 | Sunny Y10 | 1990 to 1999 | yes | no | no |  |  |  |  |
 | 200SX S12 | 1983 to 1988 | no | no | no |  |  |  |  |
@@ -9153,6 +9320,8 @@ Share of generations with data; empty where the question does not apply.
 | Altima U13 | 1993 to 1997 | yes | no | no | yes |  | yes | no |
 | Axxess M11 | 1990 to 1995 | no | no | no |  |  |  |  |
 | Frontier D22 | 1998 to 2004 | yes | no | no | yes |  | yes | no |
+| Kicks P15 | from 2016 | yes | no | no | yes | yes | yes | no |
+| Kicks P16 | from 2024 | yes | no | no | yes | yes | yes | no |
 | Maxima G910 | 1981 to 1984 | no | no | no |  |  |  |  |
 | Maxima PU11 | 1985 to 1988 | no | no | no |  |  |  |  |
 | Pathfinder WD21 | 1987 to 1995 | yes | no | no |  |  |  |  |
@@ -9183,8 +9352,8 @@ Share of generations with data; empty where the question does not apply.
 | Auster T12 | 1985 to 1990 | no | no | no |  |  |  |  |
 | Avenir W10 | 1990 to 1998 | no | no | no |  |  |  |  |
 | Avenir W11 | 1998 to 2005 | no | no | no | no |  | yes | no |
-| Bassara JU30 | 1999 to 2003 | no | no | no | no |  | yes | no |
-| Be-1 BK10 | 1987 to 1988 | no | no | no |  |  |  |  |
+| Bassara JU30 | 1999 to 2003 | no | yes | no | no |  | yes | no |
+| Be-1 BK10 | 1987 to 1988 | no | yes | no |  |  |  |  |
 | Bluebird 910 | 1979 to 1986 | no | no | no |  |  |  |  |
 | Bluebird U11 | 1983 to 1990 | yes | no | no |  |  |  |  |
 | Bluebird U12 | 1987 to 1992 | no | no | no |  |  |  |  |
@@ -9222,7 +9391,7 @@ Share of generations with data; empty where the question does not apply.
 | Clipper U71 | 2003 to 2013 | no | no | no | no | yes | yes | no |
 | Clipper EV LE0 | from 2024 | no | no |  | no | yes | yes | no |
 | Clipper Rio U71W | 2007 to 2012 | no | no | no | no | yes | yes | no |
-| Crew K30 | 1993 to 2009 | no | no | no | no | yes | yes | no |
+| Crew K30 | 1993 to 2009 | no | yes | no | no | yes | yes | no |
 | Cube Z10 | 1998 to 2002 | no | no | no | no |  | yes | no |
 | Cube Z11 | 2002 to 2008 | no | no | no | no | yes | yes | no |
 | Dayz B21W | 2013 to 2019 | no | no | no | no | yes | yes | no |
@@ -9236,8 +9405,8 @@ Share of generations with data; empty where the question does not apply.
 | Elgrand E53 | from 2026 | no | no | no | no | yes | yes | no |
 | Expert W11 | 1999 to 2006 | no | no | no | no |  | yes | no |
 | Fairlady Z S30 | 1969 to 1978 |  | no | no |  |  |  |  |
-| Fairlady Z S130 | 1978 to 1983 | no | no | no |  |  |  |  |
-| Figaro FK10 | 1991 to 1992 | no | no | no |  |  |  |  |
+| Fairlady Z S130 | 1978 to 1983 | no | partly | no |  |  |  |  |
+| Figaro FK10 | 1991 to 1992 | no | yes | no |  |  |  |  |
 | Frontier Pro P20 | from 2025 | no | no | no | no | yes | yes | no |
 | Fuga Y50 | 2004 to 2009 | no | no | no | no | yes | yes | no |
 | Fuga Y51 | 2009 to 2022 | no | no | no | no | yes | yes | no |
@@ -9252,19 +9421,17 @@ Share of generations with data; empty where the question does not apply.
 | Gloria Y34 | 1999 to 2004 | no | no | no | no |  | yes | no |
 | Gravite T15 | from 2026 | no | no | no | no | yes | yes | no |
 | Homy B640 | 1965 to 1973 |  | no | no |  |  |  |  |
-| Hypermini EA0 | 1999 to 2003 | no | no |  |  |  |  |  |
-| Kait P15 | from 2025 | no | no | no | no | yes | yes | no |
-| Kicks P15 | from 2016 | yes | no | no | yes | yes | yes | no |
+| Hypermini EA0 | 1999 to 2003 | no | yes |  |  |  |  |  |
+| Kait P15 | from 2025 | no | partly | no | no | yes | yes | no |
 | Kicks D15 | 2019 to 2023 | no | no | no | yes | yes | yes | no |
-| Kicks P16 | from 2024 | no | no | no | yes | yes | yes | no |
-| Kix H59A | 2008 to 2012 | no | no | no | no | yes | yes | no |
+| Kix H59A | 2008 to 2012 | no | partly | no | no | yes | yes | no |
 | Kubistar X76 | 2003 to 2009 | yes | no | no | no | yes | yes | no |
 | Lafesta B30 | 2004 to 2012 | no | no | no | no | yes | yes | no |
 | Lafesta B35 | 2011 to 2018 | no | no | no | no | yes | yes | no |
-| Lannia U15 | 2015 to 2022 | no | no | no | no | yes | yes | no |
+| Lannia U15 | 2015 to 2022 | no | yes | no | no | yes | yes | no |
 | Largo GC22 | 1986 to 1992 | no | no | no |  |  |  |  |
 | Largo W30 | 1992 to 1999 | no | no | no |  |  |  |  |
-| Latio N17 | 2012 to 2016 | no | no | no | no | yes | yes | no |
+| Latio N17 | 2012 to 2016 | no | yes | no | no | yes | yes | no |
 | Laurel C30 | 1968 to 1972 |  | no | no |  |  |  |  |
 | Laurel C130 | 1972 to 1977 |  | no | no |  |  |  |  |
 | Laurel C230 | 1977 to 1980 |  | no | no |  |  |  |  |
@@ -9281,28 +9448,28 @@ Share of generations with data; empty where the question does not apply.
 | Livina L10 | 2006 to 2020 | no | no | no | no | yes | yes | no |
 | Livina ND1W | from 2019 | no | no | no | no | yes | yes | no |
 | Lucino B14 | 1994 to 1999 | no | no | no |  |  |  |  |
-| Magnite DD0 | from 2020 | no | no | no | no | yes | yes | no |
+| Magnite DD0 | from 2020 | no | yes | no | no | yes | yes | no |
 | Maxima J30 | 1988 to 1994 | yes | no | no |  |  |  |  |
 | Mistral R20 | 1994 to 1998 | no | no | no |  |  |  |  |
 | Moco MG21S | 2002 to 2006 | no | no | no | no |  | yes | no |
 | Moco MG22S | 2006 to 2011 | no | no | no | no | yes | yes | no |
 | Moco MG33S | 2011 to 2016 | no | no | no | no | yes | yes | no |
-| N6 I | from 2025 | no | no | no | no | yes | yes | no |
-| N7 I | from 2025 | no | no |  | no | yes | yes | no |
+| N6 I | from 2025 | no | yes | no | no | yes | yes | no |
+| N7 I | from 2025 | no | yes |  | no | yes | yes | no |
 | NP200 I | 2008 to 2024 | no | no | no | no | yes | yes | no |
 | NT100 Clipper DR16T | from 2013 | no | no | no | no | yes | yes | no |
 | NV100 Clipper DR64 | 2013 to 2015 | no | no | no | no | yes | yes | no |
 | NV100 Clipper DR17 | from 2015 | no | no | no | no | yes | yes | no |
 | NV250 I | 2019 to 2021 | no | yes | no | no | yes | yes | no |
-| NX B13 | 1990 to 1996 | yes | no | no |  |  |  |  |
-| NX7 I | from 2026 | no | no | no | no | yes | yes | no |
-| NX8 I | from 2026 | no | no | no | no | yes | yes | no |
+| NX B13 | 1990 to 1996 | yes | yes | no |  |  |  |  |
+| NX7 I | from 2026 | no | yes | no | no | yes | yes | no |
+| NX8 I | from 2026 | no | yes | no | no | yes | yes | no |
 | Navara D27 | from 2025 | yes | no | no | yes | yes | yes | no |
 | Note E13 | from 2020 | no | no | no | no | yes | yes | no |
 | Otti H91W | 2005 to 2006 | no | no | no | no |  | yes | no |
 | Otti H92W | 2006 to 2013 | no | no | no | no | yes | yes | no |
 | Paladin WD22 | 2003 to 2015 | no | no | no | no | yes | yes | no |
-| Pao PK10 | 1989 to 1991 | no | no | no |  |  |  |  |
+| Pao PK10 | 1989 to 1991 | no | yes | no |  |  |  |  |
 | Patrol 4W60 | 1951 to 1960 |  | no | no |  |  |  |  |
 | Patrol 60 | 1960 to 1980 |  | no | no |  |  |  |  |
 | Patrol 160 | 1980 to 1989 | no | no | no |  |  |  |  |
@@ -9310,10 +9477,10 @@ Share of generations with data; empty where the question does not apply.
 | Patrol Y63 | from 2024 | no | no | no | yes | yes | yes | no |
 | Pickup 720 | 1983 to 1993 | no | no | no |  |  |  |  |
 | Pickup (Mexico) D21 | 1993 to 2008 | no | no | no | no | yes | yes | no |
-| Pino HC24S | 2007 to 2010 | no | no | no | no | yes | yes | no |
+| Pino HC24S | 2007 to 2010 | no | yes | no | no | yes | yes | no |
 | Pintara R31 | 1986 to 1990 | no | no | no |  |  |  |  |
 | Pintara U12 | 1989 to 1992 | no | no | no |  |  |  |  |
-| Platina I | 2002 to 2010 | no | no | no | no | yes | yes | no |
+| Platina I | 2002 to 2010 | no | partly | no | no | yes | yes | no |
 | Prairie M10 | 1982 to 1988 | no | no | no |  |  |  |  |
 | Prairie M11 | 1988 to 1998 | no | no | no |  |  |  |  |
 | Presage U30 | 1998 to 2003 | no | no | no | no |  | yes | no |
@@ -9324,23 +9491,23 @@ Share of generations with data; empty where the question does not apply.
 | President H250 | 1973 to 1990 | no | no | no |  |  |  |  |
 | President HG50 | 1990 to 2002 | no | no | no |  |  |  |  |
 | President PGF50 | 2003 to 2010 | no | no | no | no | yes | yes | no |
-| Prince Royal A70 | 1966 to 1967 |  | no | no |  |  |  |  |
+| Prince Royal A70 | 1966 to 1967 |  | partly | no |  |  |  |  |
 | Pulsar N10 | 1978 to 1982 | yes | no | no |  |  |  |  |
 | Pulsar N12 | 1982 to 1987 | yes | no | no |  |  |  |  |
 | Pulsar N13 | 1986 to 1991 | yes | no | no |  |  |  |  |
 | Pulsar N14 | 1990 to 1995 | yes | no | no |  |  |  |  |
 | Pulsar N15 | 1995 to 2000 | yes | no | no |  |  |  |  |
 | Qashqai (China) J11 | from 2015 | no | no | no | no | yes | yes | no |
-| R'nessa N30 | 1997 to 2001 | no | no | no | no |  | yes | no |
-| Rasheen NB14 | 1994 to 2000 | no | no | no |  |  |  |  |
+| R'nessa N30 | 1997 to 2001 | no | yes | no | no |  | yes | no |
+| Rasheen NB14 | 1994 to 2000 | no | partly | no |  |  |  |  |
 | Roox ML21S | 2009 to 2013 | no | no | no | no | yes | yes | no |
 | Roox BA1 | 2020 to 2025 | no | no | no | no | yes | yes | no |
 | Roox BA2 | from 2025 | no | no | no | no | yes | yes | no |
-| S-Cargo G20 | 1989 to 1991 | no | no | no |  |  |  |  |
+| S-Cargo G20 | 1989 to 1991 | no | yes | no |  |  |  |  |
 | Safari Y60 | 1987 to 1997 | no | no | no |  |  |  |  |
 | Safari Y61 | 1997 to 2007 | no | no | no | no |  | yes | no |
-| Sakura KE0 | from 2022 | no | no |  | no | yes | yes | no |
-| Santana M30 | 1984 to 1989 | no | no | no |  |  |  |  |
+| Sakura KE0 | from 2022 | no | yes |  | no | yes | yes | no |
+| Santana M30 | 1984 to 1989 | no | partly | no |  |  |  |  |
 | Serena C24 | 1999 to 2012 | no | no | no | no | yes | yes | no |
 | Serena C25 | 2005 to 2010 | no | no | no | no | yes | yes | no |
 | Serena C26 | 2010 to 2019 | no | no | no | no | yes | yes | no |
@@ -9364,7 +9531,7 @@ Share of generations with data; empty where the question does not apply.
 | Skyline V35 | 2001 to 2007 | no | no | no | no |  | yes | no |
 | Skyline V36 | 2006 to 2016 | no | no | no | no | yes | yes | no |
 | Skyline V37 | from 2014 | no | no | no | no | yes | yes | no |
-| Skyline Crossover J50 | 2009 to 2016 | no | no | no | no | yes | yes | no |
+| Skyline Crossover J50 | 2009 to 2016 | no | partly | no | no | yes | yes | no |
 | Stagea WC34 | 1996 to 2001 | no | no | no | no |  | yes | no |
 | Stagea M35 | 2001 to 2007 | no | no | no | no |  | yes | no |
 | Sunny B12 | 1985 to 1990 | yes | no | no |  |  |  |  |
@@ -9379,9 +9546,10 @@ Share of generations with data; empty where the question does not apply.
 | Teana L33 | 2013 to 2020 | no | no | no | no | yes | yes | no |
 | Teana L34 | from 2025 | no | no | no | no | yes | yes | no |
 | Tekton I | from 2026 | no | no | no | no | yes | yes | no |
-| Terra WD23 | from 2018 | no | no | no | no | yes | yes | no |
+| Terra WD23 | from 2018 | no | yes | no | no | yes | yes | no |
 | Terrano R50 | 1995 to 2002 | no | no | no |  |  |  |  |
 | Terrano I | 2013 to 2022 | no | no | no | no | yes | yes | no |
+| Terrano Pickup D22 | 1998 to 2014 | yes | no | no | no | yes | yes | no |
 | Tiida C12 | 2011 to 2023 | yes | no | no | no | yes | yes | no |
 | Tiida C13 | 2015 to 2026 | yes | no | no | no | yes | yes | no |
 | Tiida Latio C11 | 2004 to 2012 | yes | no | no | no | yes | yes | no |
@@ -9397,7 +9565,7 @@ Share of generations with data; empty where the question does not apply.
 | Vanette C22 | 1985 to 2010 | no | no | no | no | yes | yes | no |
 | Vanette S20 | 1994 to 1999 | no | no | no |  |  |  |  |
 | Vanette S21 | 1998 to 2017 | no | no | no | no | yes | yes | no |
-| Verita K11 | 1997 to 2007 | no | no | no | no |  | yes | no |
+| Verita K11 | 1997 to 2007 | no | partly | no | no |  | yes | no |
 | Violet T11 | 1981 to 1986 | no | no | no |  |  |  |  |
 | Wingroad Y10 | 1996 to 1999 | no | no | no | no |  | yes | no |
 | Wingroad Y11 | 1999 to 2005 | yes | no | no | no |  | yes | no |
@@ -9418,12 +9586,12 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| M10 I | 1999 to 2000 | no | no | no | no |  | no | no |
+| M10 I | 1999 to 2000 | no | partly | no | no |  | no | no |
 | M12 I | 2000 to 2008 | no | no | no | no | no | no | no |
-| M15 I | 2006 to 2011 | no | no | no | no | no | no | no |
+| M15 I | 2006 to 2011 | no | partly | no | no | no | no | no |
 | M400 I | 2006 to 2007 | no | no | no | no |  | no | no |
 | M500 I | from 2022 | no | no | no | no | no | no | no |
-| M600 I | 2010 to 2018 | no | no | no | no | no | no | no |
+| M600 I | 2010 to 2018 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -9432,12 +9600,12 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 1200 I | 1965 to 1973 |  | no | no |  |  |  |  |
-| Prinz I to 4 | 1958 to 1973 |  | no | no |  |  |  |  |
+| Prinz I to 4 | 1958 to 1973 |  | yes | no |  |  |  |  |
 | Prinz 1000 I | 1964 to 1972 |  | no | no |  |  |  |  |
-| Ro 80 I | 1967 to 1977 |  | no | no |  |  |  |  |
-| Sport-Prinz I | 1959 to 1967 |  | no | no |  |  |  |  |
+| Ro 80 I | 1967 to 1977 |  | yes | no |  |  |  |  |
+| Sport-Prinz I | 1959 to 1967 |  | yes | no |  |  |  |  |
 | TT I | 1965 to 1972 |  | no | no |  |  |  |  |
-| Wankel Spider I | 1964 to 1967 |  | no | no |  |  |  |  |
+| Wankel Spider I | 1964 to 1967 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -9460,9 +9628,9 @@ Share of generations with data; empty where the question does not apply.
 | Aurora II | 2001 to 2003 | yes | no | no | no |  | yes | partly |
 | Alero I | 1999 to 2004 | yes | yes | no | no |  | yes | partly |
 | Intrigue I | 1998 to 2002 | yes | yes | no | no |  | yes | partly |
-| Silhouette II | 1997 to 2004 | yes | partly | no | no |  | yes | partly |
+| Silhouette II | 1997 to 2004 | yes | no | no | no |  | yes | partly |
 | Bravada III | 2002 to 2004 | yes | no | no | no |  | yes | partly |
-| Achieva I | 1992 to 1998 | yes | no | no | no |  | yes | no |
+| Achieva I | 1992 to 1998 | yes | yes | no | no |  | yes | no |
 | F-Series I | 1930 to 1938 |  | no | no |  |  |  |  |
 | L-Series I | 1932 to 1938 |  | no | no |  |  |  |  |
 | Series 60 I | 1939 to 1948 |  | no | no |  |  |  |  |
@@ -9479,7 +9647,7 @@ Share of generations with data; empty where the question does not apply.
 | 98 X | 1977 to 1984 | no | no | no |  |  |  |  |
 | 98 XI | 1985 to 1990 | no | no | no |  |  |  |  |
 | 98 XII | 1991 to 1996 | yes | no | no | no |  | yes | no |
-| Regency I | 1997 to 1998 | yes | no | no | no |  | yes | no |
+| Regency I | 1997 to 1998 | yes | partly | no | no |  | yes | no |
 | Eighty-Eight I | 1949 to 1953 |  | no | no |  |  |  |  |
 | Eighty-Eight II | 1954 to 1956 |  | no | no |  |  |  |  |
 | Eighty-Eight III | 1957 to 1958 |  | no | no |  |  |  |  |
@@ -9502,8 +9670,8 @@ Share of generations with data; empty where the question does not apply.
 | Cutlass Supreme II | 1968 to 1972 |  | no | no |  |  |  |  |
 | Cutlass Supreme III | 1973 to 1977 |  | no | no |  |  |  |  |
 | Cutlass Supreme IV | 1978 to 1988 | no | no | no |  |  |  |  |
-| Cutlass Calais I | 1985 to 1991 | no | no | no |  |  |  |  |
-| 442 I | 1964 to 1991 | no | no | no |  |  |  |  |
+| Cutlass Calais I | 1985 to 1991 | no | yes | no |  |  |  |  |
+| 442 I | 1964 to 1991 | no | yes | no |  |  |  |  |
 | Hurst/Olds I | 1968 to 1984 | no | no | no |  |  |  |  |
 | Vista Cruiser I | 1964 to 1967 |  | no | no |  |  |  |  |
 | Vista Cruiser II | 1968 to 1972 |  | no | no |  |  |  |  |
@@ -9518,7 +9686,7 @@ Share of generations with data; empty where the question does not apply.
 | Omega I | 1973 to 1974 |  | no | no |  |  |  |  |
 | Omega II | 1975 to 1979 |  | no | no |  |  |  |  |
 | Omega III | 1980 to 1984 | no | no | no |  |  |  |  |
-| Firenza I | 1982 to 1988 | no | no | no |  |  |  |  |
+| Firenza I | 1982 to 1988 | no | partly | no |  |  |  |  |
 | Bravada I | 1991 to 1994 | yes | no | no |  |  |  |  |
 | Bravada II | 1996 to 2001 | yes | no | no | no |  | yes | no |
 | Silhouette I | 1990 to 1996 | no | no | no | no |  | yes | no |
@@ -9540,7 +9708,7 @@ Share of generations with data; empty where the question does not apply.
 | 5 I | from 2022 | yes | yes | no | no | no | no | partly |
 | 9 I | from 2025 | yes | yes | no | no | no | no | no |
 | C7 I | from 2025 | yes | no | no | no | no | no | no |
-| O4 I | from 2026 | no | no | no | no | no | no | no |
+| O4 I | from 2026 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -9549,7 +9717,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | L60 I | from 2024 | no | no |  | no | no | no | no |
-| L90 I | from 2025 | no | no |  | no | no | no | no |
+| L90 I | from 2025 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -9579,9 +9747,9 @@ Share of generations with data; empty where the question does not apply.
 | Astra F | 1991 to 2003 | yes | yes | no | no |  | no | no |
 | Astra G | 1998 to 2009 | yes | yes | no | no | yes | no | yes |
 | Astra H | 2004 to 2014 | yes | yes | yes | no | yes | no | yes |
-| Astra J | 2009 to 2018 | yes | yes | yes | no | yes | no | yes |
-| Astra K | 2015 to 2021 | yes | yes | no | no | yes | no | yes |
-| Astra L | from 2021 | yes | yes | no | no | yes | no | partly |
+| Astra J | 2009 to 2018 | yes | yes | yes | partly | yes | no | yes |
+| Astra K | 2015 to 2021 | yes | yes | no | partly | yes | no | yes |
+| Astra L | from 2021 | yes | yes | no | partly | yes | no | partly |
 | Tigra A | 1994 to 2001 | yes | yes | no | no |  | no | no |
 | Tigra TwinTop B | 2004 to 2009 | yes | yes | no | no | yes | no | no |
 | Zafira A | 1999 to 2005 | yes | partly | no | no |  | no | no |
@@ -9619,25 +9787,25 @@ Share of generations with data; empty where the question does not apply.
 | Movano A | 1998 to 2010 | yes | no | no | no | yes | no | no |
 | Movano B | 2010 to 2021 | yes | yes | no | no | yes | no | partly |
 | Movano C | from 2021 | yes | yes | no | no | yes | no | partly |
-| Signum C | 2003 to 2008 | yes | no | no | no | yes | no | no |
+| Signum C | 2003 to 2008 | yes | partly | no | no | yes | no | no |
 | 1,2 Liter I | 1931 to 1935 |  | no | no |  |  |  |  |
-| P4 I | 1935 to 1937 |  | no | no |  |  |  |  |
-| Super 6 I | 1937 to 1938 |  | no | no |  |  |  |  |
+| P4 I | 1935 to 1937 |  | yes | no |  |  |  |  |
+| Super 6 I | 1937 to 1938 |  | partly | no |  |  |  |  |
 | Olympia OL35 | 1935 to 1937 |  | no | no |  |  |  |  |
 | Olympia OL38 | 1937 to 1949 |  | no | no |  |  |  |  |
 | Olympia 1950 | 1950 to 1953 |  | no | no |  |  |  |  |
-| Olympia A | 1967 to 1970 |  | no | no |  |  |  |  |
-| Olympia Rekord I | 1953 to 1957 |  | no | no |  |  |  |  |
-| Rekord P1 | 1957 to 1960 |  | no | no |  |  |  |  |
-| Rekord P2 | 1960 to 1963 |  | no | no |  |  |  |  |
-| Rekord A | 1963 to 1965 |  | no | no |  |  |  |  |
-| Rekord B | 1965 to 1966 |  | no | no |  |  |  |  |
-| Rekord C | 1966 to 1971 |  | no | no |  |  |  |  |
-| Rekord D | 1972 to 1977 |  | no | no |  |  |  |  |
+| Olympia A | 1967 to 1970 |  | partly | no |  |  |  |  |
+| Olympia Rekord I | 1953 to 1957 |  | partly | no |  |  |  |  |
+| Rekord P1 | 1957 to 1960 |  | yes | no |  |  |  |  |
+| Rekord P2 | 1960 to 1963 |  | partly | no |  |  |  |  |
+| Rekord A | 1963 to 1965 |  | partly | no |  |  |  |  |
+| Rekord B | 1965 to 1966 |  | partly | no |  |  |  |  |
+| Rekord C | 1966 to 1971 |  | yes | no |  |  |  |  |
+| Rekord D | 1972 to 1977 |  | partly | no |  |  |  |  |
 | Kadett I | 1936 to 1940 |  | no | no |  |  |  |  |
-| Kadett A | 1962 to 1965 |  | no | no |  |  |  |  |
-| Kadett B | 1965 to 1973 |  | no | no |  |  |  |  |
-| Kadett C | 1973 to 1979 |  | no | no |  |  |  |  |
+| Kadett A | 1962 to 1965 |  | yes | no |  |  |  |  |
+| Kadett B | 1965 to 1973 |  | partly | no |  |  |  |  |
+| Kadett C | 1973 to 1979 |  | partly | no |  |  |  |  |
 | Kapitän I | 1938 to 1940 |  | no | no |  |  |  |  |
 | Kapitän 1948 | 1948 to 1951 |  | no | no |  |  |  |  |
 | Kapitän 1951 | 1951 to 1953 |  | no | no |  |  |  |  |
@@ -9649,18 +9817,18 @@ Share of generations with data; empty where the question does not apply.
 | Admiral I | 1937 to 1939 |  | no | no |  |  |  |  |
 | Admiral A | 1964 to 1968 |  | no | no |  |  |  |  |
 | Admiral B | 1969 to 1977 |  | no | no |  |  |  |  |
-| Diplomat A | 1964 to 1968 |  | no | no |  |  |  |  |
+| Diplomat A | 1964 to 1968 |  | partly | no |  |  |  |  |
 | Diplomat B | 1969 to 1977 |  | no | no |  |  |  |  |
-| Commodore A | 1967 to 1971 |  | no | no |  |  |  |  |
-| Commodore B | 1972 to 1977 |  | no | no |  |  |  |  |
-| Commodore C | 1978 to 1986 | no | no | no |  |  |  |  |
-| Ascona A | 1970 to 1975 |  | no | no |  |  |  |  |
-| Ascona B | 1975 to 1981 | no | no | no |  |  |  |  |
+| Commodore A | 1967 to 1971 |  | partly | no |  |  |  |  |
+| Commodore B | 1972 to 1977 |  | partly | no |  |  |  |  |
+| Commodore C | 1978 to 1986 | no | partly | no |  |  |  |  |
+| Ascona A | 1970 to 1975 |  | partly | no |  |  |  |  |
+| Ascona B | 1975 to 1981 | no | yes | no |  |  |  |  |
 | Manta A | 1970 to 1975 |  | no | no |  |  |  |  |
 | Manta B | 1975 to 1988 | yes | no | no |  |  |  |  |
 | GT 1968 | 1968 to 1973 |  | no | no |  |  |  |  |
 | Senator A | 1978 to 1986 | yes | no | no |  |  |  |  |
-| Monza A | 1977 to 1986 | yes | no | no |  |  |  |  |
+| Monza A | 1977 to 1986 | yes | partly | no |  |  |  |  |
 | Cascada I | 2013 to 2019 | yes | yes | no | no | yes | no | no |
 | Combo A | 1986 to 1993 | no | no | no |  |  |  |  |
 | Chevette I | 1980 to 1982 | no | no | no |  |  |  |  |
@@ -9668,9 +9836,9 @@ Share of generations with data; empty where the question does not apply.
 | Blitz A | 1960 to 1965 |  | no | no |  |  |  |  |
 | Blitz B | 1965 to 1975 |  | no | no |  |  |  |  |
 | Bedford Blitz CF | 1973 to 1987 | no | no | no |  |  |  |  |
-| Arena I | 1997 to 2001 | no | no | no | no |  | no | no |
-| Campo TF | 1991 to 2001 | yes | no | no | no |  | no | no |
-| Rocks-e I | from 2021 | no | no |  | no | yes | no | no |
+| Arena I | 1997 to 2001 | no | partly | no | no |  | no | no |
+| Campo TF | 1991 to 2001 | yes | yes | no | no |  | no | no |
+| Rocks-e I | from 2021 | no | partly |  | no | yes | no | no |
 | Corsa Utility C | 2004 to 2010 | no | no | no | no | yes | no | no |
 | Blazer I | 1995 to 2002 | no | no | no | no |  | no | no |
 | Kadett (South Africa) F | 1991 to 1999 | no | no | no |  |  |  |  |
@@ -9688,9 +9856,9 @@ Share of generations with data; empty where the question does not apply.
 | 07 I | from 2022 | no | no |  | no | no | no | partly |
 | 5 I | from 2025 | yes | no | no | no | no | no | no |
 | Ballet Cat I | from 2022 | no | no |  | no | no | no | no |
-| Black Cat I | 2019 to 2022 | no | no |  | no | no | no | no |
-| iQ I | 2018 to 2020 | no | no |  | no | no | no | no |
-| White Cat I | 2020 to 2022 | no | no |  | no | no | no | no |
+| Black Cat I | 2019 to 2022 | no | partly |  | no | no | no | no |
+| iQ I | 2018 to 2020 | no | partly |  | no | no | no | no |
+| White Cat I | 2020 to 2022 | no | partly |  | no | no | no | no |
 | 7 I | from 2022 | no | no |  | no | no | no | no |
 
 </details>
@@ -9715,7 +9883,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Spirra I | 2008 to 2017 | no | no | no | no | no | no | no |
+| Spirra I | 2008 to 2017 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -9724,16 +9892,16 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 200 I | 1951 to 1952 |  | no | no |  |  |  |  |
-| 300 I | 1951 to 1952 |  | no | no |  |  |  |  |
-| Caribbean I | 1953 to 1956 |  | no | no |  |  |  |  |
-| Cavalier I | 1953 to 1954 |  | no | no |  |  |  |  |
+| 300 I | 1951 to 1952 |  | partly | no |  |  |  |  |
+| Caribbean I | 1953 to 1956 |  | partly | no |  |  |  |  |
+| Cavalier I | 1953 to 1954 |  | partly | no |  |  |  |  |
 | Clipper I to III | 1941 to 1957 |  | no | no |  |  |  |  |
-| Executive I | 1956 to 1956 |  | no | no |  |  |  |  |
+| Executive I | 1956 to 1956 |  | partly | no |  |  |  |  |
 | Four Hundred I | 1955 to 1956 |  | no | no |  |  |  |  |
 | Hawk I | 1958 to 1958 |  | no | no |  |  |  |  |
 | Patrician I | 1951 to 1956 |  | no | no |  |  |  |  |
 | Station Sedan I | 1948 to 1950 |  | no | no |  |  |  |  |
-| Super Eight I | 1933 to 1951 |  | no | no |  |  |  |  |
+| Super Eight I | 1933 to 1951 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -9741,9 +9909,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Huayra I | 2011 to 2020 | no | no | no | no | no | no | no |
+| Huayra I | 2011 to 2020 | no | yes | no | no | no | no | no |
 | Utopia I | from 2022 | no | no | no | no | no | no | no |
-| Zonda I | 1999 to 2019 | no | no | no | no | no | no | no |
+| Zonda I | 1999 to 2019 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -9751,12 +9919,12 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 24 I | 1963 to 1967 |  | no | no |  |  |  |  |
-| CD I | 1963 to 1965 |  | no | no |  |  |  |  |
-| Dyna X I | 1945 to 1954 |  | no | no |  |  |  |  |
-| Dyna Z I | 1953 to 1960 |  | no | no |  |  |  |  |
-| Junior I | 1952 to 1956 |  | no | no |  |  |  |  |
-| PL 17 I | 1959 to 1965 |  | no | no |  |  |  |  |
+| 24 I | 1963 to 1967 |  | partly | no |  |  |  |  |
+| CD I | 1963 to 1965 |  | yes | no |  |  |  |  |
+| Dyna X I | 1945 to 1954 |  | yes | no |  |  |  |  |
+| Dyna Z I | 1953 to 1960 |  | partly | no |  |  |  |  |
+| Junior I | 1952 to 1956 |  | yes | no |  |  |  |  |
+| PL 17 I | 1959 to 1965 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -9775,11 +9943,11 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| De Ville I | 1974 to 1985 | no | no | no |  |  |  |  |
-| J72 I | 1972 to 1981 | no | no | no |  |  |  |  |
-| Kallista I | 1982 to 1990 | no | no | no |  |  |  |  |
-| Lima I | 1976 to 1982 | no | no | no |  |  |  |  |
-| Rio I | 1975 to 1977 |  | no | no |  |  |  |  |
+| De Ville I | 1974 to 1985 | no | yes | no |  |  |  |  |
+| J72 I | 1972 to 1981 | no | partly | no |  |  |  |  |
+| Kallista I | 1982 to 1990 | no | yes | no |  |  |  |  |
+| Lima I | 1976 to 1982 | no | yes | no |  |  |  |  |
+| Rio I | 1975 to 1977 |  | yes | no |  |  |  |  |
 | Solo I | 1989 to 1990 | no | no | no |  |  |  |  |
 
 </details>
@@ -9804,7 +9972,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Z-102 I | 1951 to 1958 |  | no | no |  |  |  |  |
+| Z-102 I | 1951 to 1958 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -9813,24 +9981,24 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Kancil L200 | 1994 to 2009 | no | no | no | no | no | no | no |
-| Rusa I | 1996 to 2007 | no | no | no | no |  | no | no |
+| Rusa I | 1996 to 2007 | no | partly | no | no |  | no | no |
 | Kembara J100 | 1998 to 2008 | no | no | no | no | no | no | no |
 | Kenari L900 | 2000 to 2009 | no | no | no | no | no | no | no |
-| Kelisa L700 | 2001 to 2007 | no | no | no | no |  | no | no |
+| Kelisa L700 | 2001 to 2007 | no | yes | no | no |  | no | no |
 | Myvi M300 | 2005 to 2011 | no | no | no | no | no | no | no |
 | Myvi M600 | 2011 to 2017 | no | no | no | no | no | no | no |
 | Myvi M800 | from 2017 | no | no | no | no | no | no | no |
-| Viva L251 | 2007 to 2014 | no | no | no | no | no | no | no |
+| Viva L251 | 2007 to 2014 | no | yes | no | no | no | no | no |
 | Nautica J200 | 2008 to 2009 | no | no | no | no | no | no | no |
-| Alza M500 | 2009 to 2022 | no | no | no | no | no | no | no |
+| Alza M500 | 2009 to 2022 | no | yes | no | no | no | no | no |
 | Alza W150 | from 2022 | no | no | no | no | no | no | no |
 | Axia B200 | 2014 to 2026 | no | no | no | no | no | no | no |
 | Axia A300 | from 2023 | no | no | no | no | no | no | no |
-| Bezza B300 | from 2016 | no | no | no | no | no | no | no |
-| Aruz F850 | from 2019 | no | no | no | no | no | no | no |
+| Bezza B300 | from 2016 | no | partly | no | no | no | no | no |
+| Aruz F850 | from 2019 | no | yes | no | no | no | no | no |
 | Ativa A270 | from 2021 | no | no | no | no | no | no | no |
 | Traz AC200 | from 2025 | no | no | no | no | no | no | no |
-| QV-E P101 | from 2025 | no | no |  | no | no | no | no |
+| QV-E P101 | from 2025 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -9887,34 +10055,34 @@ Share of generations with data; empty where the question does not apply.
 | Boxer II | from 2006 | yes | no | no | no | yes | no | no |
 | Bipper I | 2008 to 2018 | yes | yes | no | no | yes | no | no |
 | 301 I | 2012 to 2022 | yes | no | no | no | yes | no | no |
-| 4008 I | 2012 to 2017 | yes | no | no | no | yes | no | no |
+| 4008 I | 2012 to 2017 | yes | yes | no | no | yes | no | no |
 | 207 Compact I | 2008 to 2016 | no | no | no | no | yes | no | no |
 | Hoggar I | 2011 to 2015 | no | no | no | no | yes | no | no |
 | 504 (Argentina) I | 1969 to 1999 | no | no | no |  |  |  |  |
 | 504 I | 1968 to 1983 | no | no | no |  |  |  |  |
 | 504 Pick-up I | 1979 to 1993 | no | no | no |  |  |  |  |
 | J5 I | 1981 to 1993 | yes | no | no |  |  |  |  |
-| 404 I | 1960 to 1975 |  | no | no |  |  |  |  |
+| 404 I | 1960 to 1975 |  | partly | no |  |  |  |  |
 | 404 Pick-up I | 1967 to 1988 | no | no | no |  |  |  |  |
-| 304 I | 1969 to 1980 |  | no | no |  |  |  |  |
-| 203 I | 1948 to 1960 |  | no | no |  |  |  |  |
-| 403 I | 1955 to 1966 |  | no | no |  |  |  |  |
-| 204 I | 1965 to 1976 |  | no | no |  |  |  |  |
-| J7 I | 1965 to 1980 |  | no | no |  |  |  |  |
-| 604 I | 1975 to 1985 | no | no | no |  |  |  |  |
-| J9 I | 1981 to 1991 | no | no | no |  |  |  |  |
-| 201 I | 1930 to 1937 |  | no | no |  |  |  |  |
-| 202 I | 1938 to 1949 |  | no | no |  |  |  |  |
+| 304 I | 1969 to 1980 |  | yes | no |  |  |  |  |
+| 203 I | 1948 to 1960 |  | partly | no |  |  |  |  |
+| 403 I | 1955 to 1966 |  | yes | no |  |  |  |  |
+| 204 I | 1965 to 1976 |  | partly | no |  |  |  |  |
+| J7 I | 1965 to 1980 |  | yes | no |  |  |  |  |
+| 604 I | 1975 to 1985 | no | yes | no |  |  |  |  |
+| J9 I | 1981 to 1991 | no | yes | no |  |  |  |  |
+| 201 I | 1930 to 1937 |  | partly | no |  |  |  |  |
+| 202 I | 1938 to 1949 |  | yes | no |  |  |  |  |
 | 301 1932 | 1932 to 1936 |  | no | no |  |  |  |  |
-| 302 I | 1936 to 1938 |  | no | no |  |  |  |  |
-| 401 I | 1934 to 1935 |  | no | no |  |  |  |  |
-| 402 I | 1935 to 1942 |  | no | no |  |  |  |  |
-| 601 I | 1934 to 1935 |  | no | no |  |  |  |  |
+| 302 I | 1936 to 1938 |  | partly | no |  |  |  |  |
+| 401 I | 1934 to 1935 |  | partly | no |  |  |  |  |
+| 402 I | 1935 to 1942 |  | partly | no |  |  |  |  |
+| 601 I | 1934 to 1935 |  | partly | no |  |  |  |  |
 | VLV I | 1941 to 1945 |  | no |  |  |  |  |  |
-| D3 I | 1950 to 1955 |  | no | no |  |  |  |  |
+| D3 I | 1950 to 1955 |  | partly | no |  |  |  |  |
 | D4 I | 1955 to 1965 |  | no | no |  |  |  |  |
 | SK I | 1933 to 1938 |  | no | no |  |  |  |  |
-| P4 I | 1981 to 2016 | no | no | no |  |  |  |  |
+| P4 I | 1981 to 2016 | no | partly | no |  |  |  |  |
 | 504 (Africa) Nigeria, Kenya | 1975 to 2006 | no | no | no |  |  |  |  |
 | 504 (China) Pick-up | 1989 to 1997 | no | no | no |  |  |  |  |
 | J9 (Turkey) Karsan | 1981 to 2010 | no | no | no |  |  |  |  |
@@ -9938,12 +10106,12 @@ Share of generations with data; empty where the question does not apply.
 | 2008 (Brazil) I | 2015 to 2023 | no | no | no | no | yes | no | no |
 | Partner (Argentina) I | 1998 to 2026 | no | no | no | no | yes | no | no |
 | Boxer (Brazil) I | 2000 to 2016 | no | no | no | no | yes | no | no |
-| Landtrek I | from 2020 | yes | no | no | no | yes | no | no |
+| Landtrek I | from 2020 | yes | yes | no | no | yes | no | no |
 | Pick Up I | 2017 to 2020 | no | no | no | no | yes | no | no |
 | 406 (Egypt) I | 1996 to 2008 | no | no | no | no | yes | no | no |
 | 405 (Iran) I | 1992 to 2022 | no | no | no | no | yes | no | no |
-| Pars I | 2000 to 2024 | no | no | no | no | yes | no | no |
-| Roa I | 1998 to 2012 | no | no | no | no | yes | no | no |
+| Pars I | 2000 to 2024 | no | yes | no | no | yes | no | no |
+| Roa I | 1998 to 2012 | no | partly | no | no | yes | no | no |
 | 206 (Iran) I | from 2001 | no | no | no | no | yes | no | no |
 
 </details>
@@ -9952,8 +10120,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Cévennes I | from 2008 | no | no | no | no | no | no | no |
-| Hemera I | from 2008 | no | no | no | no | no | no | no |
+| Cévennes I | from 2008 | no | partly | no | no | no | no | no |
+| Hemera I | from 2008 | no | yes | no | no | no | no | no |
 | Speedster 356 I | 1998 to 2004 | no | no | no | no |  | no | no |
 | Speedster II I | from 2002 | no | no | no | no | no | no | no |
 
@@ -9969,7 +10137,7 @@ Share of generations with data; empty where the question does not apply.
 | Ape Classic I | 2006 to 2022 | no | no | no | no | no | no | no |
 | Ape TM I | 2000 to 2016 | no | no | no | no | no | no | no |
 | M500 I | 2005 to 2005 | no | no | no |  |  |  |  |
-| Porter I | 1992 to 2021 | no | no | no | no | no | no | no |
+| Porter I | 1992 to 2021 | no | yes | no | no | no | no | no |
 | Porter NP6 II | from 2021 | no | no | no | no | no | no | no |
 | Quargo I | 2004 to 2016 | no | no | no | no | no | no | no |
 
@@ -9991,7 +10159,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | B95 I | from 2025 | no | no |  | no | no | no | no |
-| Battista I | 2022 to 2025 | no | no |  | no | no | no | no |
+| Battista I | 2022 to 2025 | no | partly |  | no | no | no | no |
 | Spidereuropa I | 1981 to 1986 | no | no | no |  |  |  |  |
 
 </details>
@@ -10017,7 +10185,7 @@ Share of generations with data; empty where the question does not apply.
 | Prowler I | 1997 to 2002 | yes | yes | no | no |  | yes | partly |
 | Deluxe I | 1933 to 1942 |  | no | no |  |  |  |  |
 | Deluxe II | 1946 to 1950 |  | no | no |  |  |  |  |
-| Concord I | 1951 to 1952 |  | no | no |  |  |  |  |
+| Concord I | 1951 to 1952 |  | partly | no |  |  |  |  |
 | Cambridge I | 1951 to 1953 |  | no | no |  |  |  |  |
 | Cranbrook I | 1951 to 1953 |  | no | no |  |  |  |  |
 | Plaza I | 1954 to 1958 |  | no | no |  |  |  |  |
@@ -10057,13 +10225,13 @@ Share of generations with data; empty where the question does not apply.
 | Valiant II | 1963 to 1966 |  | no | no |  |  |  |  |
 | Valiant III | 1967 to 1973 |  | no | no |  |  |  |  |
 | Valiant IV | 1974 to 1976 |  | no | no |  |  |  |  |
-| Duster I | 1970 to 1976 |  | no | no |  |  |  |  |
-| Volaré I | 1976 to 1980 |  | no | no |  |  |  |  |
-| Caravelle E | 1983 to 1988 | no | no | no |  |  |  |  |
-| Turismo I | 1982 to 1987 | no | no | no |  |  |  |  |
+| Duster I | 1970 to 1976 |  | yes | no |  |  |  |  |
+| Volaré I | 1976 to 1980 |  | partly | no |  |  |  |  |
+| Caravelle E | 1983 to 1988 | no | yes | no |  |  |  |  |
+| Turismo I | 1982 to 1987 | no | partly | no |  |  |  |  |
 | Scamp (Pickup) I | 1983 to 1983 | no | no | no |  |  |  |  |
-| Sundance I | 1987 to 1994 | yes | no | no |  |  |  |  |
-| Laser I | 1990 to 1994 | yes | no | no |  |  |  |  |
+| Sundance I | 1987 to 1994 | yes | yes | no |  |  |  |  |
+| Laser I | 1990 to 1994 | yes | partly | no |  |  |  |  |
 | Voyager I | 1984 to 1990 | yes | no | no |  |  |  |  |
 | Voyager II | 1991 to 1995 | yes | no | no |  |  |  |  |
 | Voyager (Bus) B | 1974 to 1983 | no | no | no |  |  |  |  |
@@ -10072,8 +10240,8 @@ Share of generations with data; empty where the question does not apply.
 | Colt V | 1985 to 1988 | yes | no | no |  |  |  |  |
 | Colt VI | 1989 to 1992 | yes | no | no |  |  |  |  |
 | Colt VII | 1993 to 1995 | yes | no | no |  |  |  |  |
-| Cricket I | 1971 to 1973 |  | no | no |  |  |  |  |
-| Sapporo I | 1978 to 1983 | no | no | no |  |  |  |  |
+| Cricket I | 1971 to 1973 |  | partly | no |  |  |  |  |
+| Sapporo I | 1978 to 1983 | no | partly | no |  |  |  |  |
 | Trail Duster I | 1974 to 1981 | no | no | no |  |  |  |  |
 | Arrow Truck I | 1979 to 1982 | no | no | no |  |  |  |  |
 | Conquest I | 1984 to 1986 | yes | no | no |  |  |  |  |
@@ -10085,7 +10253,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Slingshot I | from 2014 | no | no | no | no | no | no | no |
+| Slingshot I | from 2014 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -10093,7 +10261,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Century I | 2005 to 2009 | no | no | no | no | no | no | no |
+| Century I | 2005 to 2009 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -10121,8 +10289,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 125p I | 1967 to 1991 | no | no | no |  |  |  |  |
-| 126p I | 1973 to 2000 | no | no | no |  |  |  |  |
+| 125p I | 1967 to 1991 | no | yes | no |  |  |  |  |
+| 126p I | 1973 to 2000 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -10140,7 +10308,7 @@ Share of generations with data; empty where the question does not apply.
 | Grand Prix VII | 2004 to 2008 | yes | no | no | no | yes | yes | partly |
 | Bonneville IX | 2000 to 2005 | yes | no | no | no |  | yes | partly |
 | Sunfire I | 1995 to 2005 | yes | partly | no | no |  | yes | partly |
-| Trans Sport II | 1997 to 2005 | yes | partly | no | no |  | yes | partly |
+| Trans Sport II | 1997 to 2005 | yes | no | no | no |  | yes | partly |
 | Aztek I | 2001 to 2005 | yes | yes | no | no |  | yes | partly |
 | Vibe I | 2003 to 2008 | yes | no | no | no | yes | yes | partly |
 | Vibe II | 2009 to 2010 | yes | no | no | no | yes | yes | partly |
@@ -10148,9 +10316,9 @@ Share of generations with data; empty where the question does not apply.
 | Solstice I | 2006 to 2010 | yes | yes | no | no | yes | yes | partly |
 | GTO V | 2004 to 2006 | yes | yes | no | no |  | yes | partly |
 | G8 I | 2008 to 2009 | yes | yes | no | no | yes | yes | partly |
-| Torrent I | 2006 to 2009 | yes | no | no | no | yes | yes | no |
+| Torrent I | 2006 to 2009 | yes | partly | no | no | yes | yes | no |
 | G3 I | 2009 to 2009 | yes | no | no | no | yes | yes | no |
-| G5 I | 2007 to 2009 | yes | no | no | no | yes | yes | no |
+| G5 I | 2007 to 2009 | yes | partly | no | no | yes | yes | no |
 | Montana I | 1999 to 2005 | yes | no | no | no |  | yes | no |
 | Montana SV6 II | 2005 to 2009 | no | no | no | no | yes | yes | no |
 | 6 Series 6 | 1935 to 1940 |  | no | no |  |  |  |  |
@@ -10180,14 +10348,14 @@ Share of generations with data; empty where the question does not apply.
 | Catalina V | 1977 to 1981 | no | no | no |  |  |  |  |
 | Ventura I | 1960 to 1970 |  | no | no |  |  |  |  |
 | Ventura II | 1971 to 1977 |  | no | no |  |  |  |  |
-| Executive I | 1966 to 1970 |  | no | no |  |  |  |  |
-| 2+2 I | 1964 to 1967 |  | no | no |  |  |  |  |
+| Executive I | 1966 to 1970 |  | yes | no |  |  |  |  |
+| 2+2 I | 1964 to 1967 |  | partly | no |  |  |  |  |
 | Parisienne I | 1959 to 1960 |  | no | no |  |  |  |  |
 | Parisienne II | 1961 to 1964 |  | no | no |  |  |  |  |
 | Parisienne III | 1965 to 1970 |  | no | no |  |  |  |  |
 | Parisienne IV | 1971 to 1976 |  | no | no |  |  |  |  |
 | Parisienne V | 1977 to 1986 | no | no | no |  |  |  |  |
-| Grand Ville I | 1971 to 1975 |  | no | no |  |  |  |  |
+| Grand Ville I | 1971 to 1975 |  | partly | no |  |  |  |  |
 | Grand Safari I | 1971 to 1976 |  | no | no |  |  |  |  |
 | Grand Safari II | 1977 to 1978 |  | no | no |  |  |  |  |
 | Grand Prix I | 1962 to 1964 |  | no | no |  |  |  |  |
@@ -10214,14 +10382,14 @@ Share of generations with data; empty where the question does not apply.
 | GTO IV | 1974 to 1974 |  | no | no |  |  |  |  |
 | Firebird I | 1967 to 1969 |  | no | no |  |  |  |  |
 | Firebird II | 1970 to 1981 | no | no | no |  |  |  |  |
-| Astre I | 1973 to 1977 |  | no | no |  |  |  |  |
+| Astre I | 1973 to 1977 |  | yes | no |  |  |  |  |
 | Phoenix I | 1977 to 1979 |  | no | no |  |  |  |  |
 | Phoenix II | 1980 to 1984 | no | no | no |  |  |  |  |
 | Sunbird I | 1976 to 1980 |  | no | no |  |  |  |  |
 | Sunbird II | 1982 to 1987 | no | no | no |  |  |  |  |
 | Sunbird III | 1988 to 1994 | no | no | no |  |  |  |  |
 | 1000 I | 1981 to 1987 | no | no | no |  |  |  |  |
-| 6000 I | 1982 to 1991 | no | no | no |  |  |  |  |
+| 6000 I | 1982 to 1991 | no | yes | no |  |  |  |  |
 | Firefly I | 1985 to 1988 | no | no | no |  |  |  |  |
 | Sunrunner I | 1989 to 1998 | no | no | no | no |  | yes | no |
 | Trans Sport I | 1990 to 1996 | no | no | no | no |  | yes | no |
@@ -10268,12 +10436,12 @@ Share of generations with data; empty where the question does not apply.
 | 356 B | 1959 to 1963 |  | no | no |  |  |  |  |
 | 356 C | 1963 to 1965 |  | no | no |  |  |  |  |
 | 550 Spyder I | 1953 to 1956 |  | no | no |  |  |  |  |
-| 904 I | 1964 to 1965 |  | no | no |  |  |  |  |
+| 904 I | 1964 to 1965 |  | partly | no |  |  |  |  |
 | 911 Urmodell | 1964 to 1973 |  | no | no |  |  |  |  |
 | 912 I | 1965 to 1969 |  | no | no |  |  |  |  |
 | 912 E | 1975 to 1976 |  | no | no |  |  |  |  |
-| 914 I | 1969 to 1976 |  | no | no |  |  |  |  |
-| 959 I | 1986 to 1993 | yes | no | no |  |  |  |  |
+| 914 I | 1969 to 1976 |  | yes | no |  |  |  |  |
+| 959 I | 1986 to 1993 | yes | yes | no |  |  |  |  |
 | 911 GT1 Straßenversion | 1996 to 1999 | no | no | no |  |  |  |  |
 
 </details>
@@ -10291,7 +10459,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Bohema I | from 2023 | no | no | no | no | no | no | no |
-| R1 I | from 2012 | no | no | no | no | no | no | no |
+| R1 I | from 2012 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -10301,7 +10469,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | Gloria BLSI | 1959 to 1963 |  | no | no |  |  |  |  |
 | Gloria S40 | 1962 to 1967 |  | no | no |  |  |  |  |
-| Sedan AISH | 1952 to 1957 |  | no | no |  |  |  |  |
+| Sedan AISH | 1952 to 1957 |  | partly | no |  |  |  |  |
 | Skyline ALSI | 1957 to 1963 |  | no | no |  |  |  |  |
 | Skyline S50 | 1963 to 1968 |  | no | no |  |  |  |  |
 | Skyway I | 1957 to 1967 |  | no | no |  |  |  |  |
@@ -10320,7 +10488,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Saga III | from 2016 | no | partly | no | no | no | no | partly |
+| Saga III | from 2016 | no | no | no | no | no | no | partly |
 | X70 I | from 2018 | no | yes | no | no | no | no | partly |
 | X50 I | from 2020 | no | yes | no | no | no | no | partly |
 | X90 I | from 2023 | no | no | no | no | no | no | partly |
@@ -10328,26 +10496,26 @@ Share of generations with data; empty where the question does not apply.
 | Saga C20 | 1985 to 2008 | yes | no | no | no | no | no | no |
 | Saga BT | 2008 to 2016 | no | no | no | no | no | no | no |
 | Saga P2-14A | from 2025 | no | no | no | no | no | no | no |
-| Wira C90 | 1993 to 2009 | yes | no | no | no | no | no | no |
+| Wira C90 | 1993 to 2009 | yes | partly | no | no | no | no | no |
 | Satria C90 | 1994 to 2005 | yes | no | no | no |  | no | no |
 | Satria Neo BS | 2006 to 2015 | no | no | no | no | no | no | no |
-| Putra C90 | 1996 to 2004 | no | no | no | no |  | no | no |
+| Putra C90 | 1996 to 2004 | no | yes | no | no |  | no | no |
 | Perdana I | 1995 to 2010 | no | no | no | no | no | no | no |
 | Perdana II | 2013 to 2020 | no | no | no | no | no | no | no |
 | Tiara I | 1996 to 2000 | no | no | no | no |  | no | no |
-| Juara I | 2001 to 2004 | no | no | no | no |  | no | no |
-| Waja I | 2000 to 2011 | no | no | no | no | no | no | no |
-| Arena C90 | 2002 to 2009 | yes | no | no | no | no | no | no |
-| Gen-2 CM | 2004 to 2012 | no | no | no | no | no | no | no |
-| Savvy I | 2005 to 2011 | no | no | no | no | no | no | no |
+| Juara I | 2001 to 2004 | no | yes | no | no |  | no | no |
+| Waja I | 2000 to 2011 | no | yes | no | no | no | no | no |
+| Arena C90 | 2002 to 2009 | yes | yes | no | no | no | no | no |
+| Gen-2 CM | 2004 to 2012 | no | yes | no | no | no | no | no |
+| Savvy I | 2005 to 2011 | no | yes | no | no | no | no | no |
 | Persona CM | 2007 to 2016 | no | no | no | no | no | no | no |
 | Persona BH | 2016 to 2026 | no | no | no | no | no | no | no |
-| Exora I | 2009 to 2023 | no | no | no | no | no | no | no |
-| Inspira I | 2010 to 2015 | no | no | no | no | no | no | no |
-| Prevé I | 2012 to 2018 | no | no | no | no | no | no | no |
-| Suprima S I | 2013 to 2019 | no | no | no | no | no | no | no |
-| Iriz P2-30A | 2014 to 2025 | no | no | no | no | no | no | no |
-| Ertiga ZE | 2016 to 2019 | no | no | no | no | no | no | no |
+| Exora I | 2009 to 2023 | no | yes | no | no | no | no | no |
+| Inspira I | 2010 to 2015 | no | yes | no | no | no | no | no |
+| Prevé I | 2012 to 2018 | no | yes | no | no | no | no | no |
+| Suprima S I | 2013 to 2019 | no | yes | no | no | no | no | no |
+| Iriz P2-30A | 2014 to 2025 | no | yes | no | no | no | no | no |
+| Ertiga ZE | 2016 to 2019 | no | yes | no | no | no | no | no |
 | S70 I | from 2023 | no | no | no | no | no | no | no |
 | e.MAS 5 E22H | from 2025 | no | no |  | no | no | no | no |
 | e.MAS 7 PHEV P145 | from 2026 | no | no | no | no | no | no | no |
@@ -10359,7 +10527,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | GT DKW and VW | 1967 to 1970 |  | no | no |  |  |  |  |
-| GTB I | 1974 to 1987 | no | no | no |  |  |  |  |
+| GTB I | 1974 to 1987 | no | partly | no |  |  |  |  |
 | GTE I | 1970 to 1980 |  | no | no |  |  |  |  |
 
 </details>
@@ -10368,7 +10536,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Eureka I | 1974 to 1991 | no | no | no |  |  |  |  |
+| Eureka I | 1974 to 1991 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -10384,7 +10552,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Taga I | from 2017 | no | no | no | no | no | no | no |
+| Taga I | from 2017 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -10393,7 +10561,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 3 I | 2013 to 2020 | no | no | no | no | no | no | no |
-| 5 I | 2016 to 2020 | no | no | no | no | no | no | no |
+| 5 I | 2016 to 2020 | no | yes | no | no | no | no | no |
 | 7 I | 2020 to 2022 | no | no | no | no | no | no | no |
 
 </details>
@@ -10402,7 +10570,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Mangusta I | 1999 to 2002 | no | no | no | no |  | no | no |
+| Mangusta I | 1999 to 2002 | no | yes | no | no |  | no | no |
 
 </details>
 
@@ -10414,7 +10582,7 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
-<details><summary>Ram (16)</summary>
+<details><summary>Ram (17)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
@@ -10424,6 +10592,7 @@ Share of generations with data; empty where the question does not apply.
 | 2500 V | from 2019 | yes | no | no | yes | yes | yes | partly |
 | ProMaster I | from 2014 | yes | no | no | yes | yes | yes | partly |
 | ProMaster City I | 2015 to 2022 | yes | no | no | no | yes | yes | no |
+| ProMaster City II | from 2027 | no | no | no | no | yes | yes | no |
 | Cargo Van I | 2012 to 2015 | yes | no | no | no | yes | yes | no |
 | 700 II | from 2020 | yes | no | no | no | yes | yes | no |
 | 1000 I | from 2018 | yes | no | no | no | yes | yes | no |
@@ -10463,8 +10632,8 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Nexia R3 T250 | 2016 to 2020 | no | no | no | no | no | no | no |
-| R2 M300 | 2016 to 2020 | no | no | no | no | no | no | no |
-| R4 I | 2016 to 2020 | no | no | no | no | no | no | no |
+| R2 M300 | 2016 to 2020 | no | yes | no | no | no | no | no |
+| R4 I | 2016 to 2020 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -10473,6 +10642,26 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Magnum I | 1985 to 1998 | no | no | no | no |  | no | no |
+
+</details>
+
+<details><summary>Reliant (13)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Regal I | 1952 to 1973 |  | no | no |  |  |  |  |
+| Sabre I | 1961 to 1964 |  | no | no |  |  |  |  |
+| Rebel I | 1964 to 1974 |  | no | no |  |  |  |  |
+| Scimitar GT SE4 | 1964 to 1970 |  | no | no |  |  |  |  |
+| Scimitar GTE SE5 | 1968 to 1975 |  | no | no |  |  |  |  |
+| Scimitar GTE SE6 | 1975 to 1986 | no | no | no |  |  |  |  |
+| Scimitar GTC  | 1980 to 1986 | no | no | no |  |  |  |  |
+| Robin I | 1973 to 1981 | no | no | no |  |  |  |  |
+| Kitten I | 1975 to 1982 | no | no | no |  |  |  |  |
+| Rialto I | 1982 to 1996 | no | no | no |  |  |  |  |
+| Fox I | 1983 to 1990 | no | no | no |  |  |  |  |
+| Scimitar SS1 I | 1984 to 1995 | no | no | no |  |  |  |  |
+| Robin II | 1989 to 2002 | no | no | no | no |  | no | no |
 
 </details>
 
@@ -10498,8 +10687,8 @@ Share of generations with data; empty where the question does not apply.
 | Clio I | 1990 to 1998 | yes | partly | no | yes |  | no | no |
 | Clio II | 1998 to 2012 | yes | partly | no | yes | yes | no | yes |
 | Clio III | 2005 to 2014 | yes | partly | yes | yes | yes | no | yes |
-| Clio IV | 2012 to 2019 | yes | yes | yes | yes | yes | no | no |
-| Clio V | 2019 to 2025 | yes | yes | no | yes | yes | no | no |
+| Clio IV | 2012 to 2021 | yes | yes | yes | yes | yes | no | no |
+| Clio V | 2019 to 2026 | yes | yes | no | yes | yes | no | no |
 | Clio VI | from 2025 | yes | yes | no | yes | yes | no | no |
 | Twingo I | 1993 to 2007 | yes | yes | no | yes |  | no | no |
 | Twingo II | 2007 to 2014 | yes | yes | no | yes | yes | no | no |
@@ -10511,8 +10700,8 @@ Share of generations with data; empty where the question does not apply.
 | Scénic II | 2003 to 2009 | yes | yes | no | yes | yes | no | no |
 | Mégane III | 2008 to 2016 | yes | yes | no | yes | yes | no | no |
 | Scénic III | 2009 to 2016 | yes | yes | no | yes | yes | no | no |
-| Mégane IV | 2016 to 2023 | yes | yes | no | yes | yes | no | no |
-| Scénic IV | 2016 to 2022 | yes | yes | no | yes | yes | no | no |
+| Mégane IV | 2016 to 2024 | yes | yes | no | yes | yes | no | no |
+| Scénic IV | 2016 to 2023 | yes | yes | no | yes | yes | no | no |
 | Mégane E-Tech I | from 2022 | yes | yes |  | yes | yes | no | no |
 | Scenic E-Tech V | from 2024 | yes | yes |  | no | yes | no | no |
 | Laguna I | 1993 to 2001 | yes | partly | no | no |  | no | no |
@@ -10550,18 +10739,18 @@ Share of generations with data; empty where the question does not apply.
 | Talisman I | 2015 to 2022 | yes | yes | no | no | yes | no | no |
 | Duster I | 2010 to 2022 | yes | no | no | yes | yes | no | no |
 | Duster II | from 2018 | no | no | no | partly | yes | no | no |
-| Twizy I | 2012 to 2023 | yes | no |  | no | yes | no | no |
-| Latitude I | 2010 to 2015 | yes | no | no | no | yes | no | no |
-| City K-ZE I | from 2019 | no | no |  | no | yes | no | no |
-| Kwid I | from 2015 | yes | no | no | no | yes | no | no |
+| Twizy I | 2012 to 2023 | yes | partly |  | no | yes | no | no |
+| Latitude I | 2010 to 2015 | yes | yes | no | no | yes | no | no |
+| City K-ZE I | from 2019 | no | partly |  | no | yes | no | no |
+| Kwid I | from 2015 | yes | yes | no | no | yes | no | no |
 | Duster III | from 2024 | no | no | no | partly | yes | no | no |
-| Kardian I | from 2023 | no | no | no | no | yes | no | no |
-| Boreal I | from 2025 | no | no | no | no | yes | no | no |
+| Kardian I | from 2023 | no | yes | no | no | yes | no | no |
+| Boreal I | from 2025 | no | partly | no | no | yes | no | no |
 | Oroch I | 2015 to 2026 | yes | no | no | no | yes | no | no |
 | Niagara I | from 2026 | no | no | no | no | yes | no | no |
-| Triber I | from 2019 | no | no | no | no | yes | no | no |
-| Kiger I | from 2021 | no | no | no | no | yes | no | no |
-| Filante I | from 2026 | no | no | no | no | yes | no | no |
+| Triber I | from 2019 | no | yes | no | no | yes | no | no |
+| Kiger I | from 2021 | no | yes | no | no | yes | no | no |
+| Filante I | from 2026 | no | yes | no | no | yes | no | no |
 | Sandero I | 2007 to 2019 | yes | no | no | no | yes | no | no |
 | Sandero II | from 2013 | yes | no | no | no | yes | no | no |
 | Logan I | 2005 to 2015 | yes | no | no | no | yes | no | no |
@@ -10572,17 +10761,17 @@ Share of generations with data; empty where the question does not apply.
 | Symbol III | 2013 to 2021 | yes | no | no | no | yes | no | no |
 | Taliant I | 2021 to 2025 | no | no | no | no | yes | no | no |
 | Dokker I | 2012 to 2021 | yes | no | no | no | yes | no | no |
-| Kangoo (Argentina) I | 1998 to 2018 | no | no | no | no | yes | no | no |
+| Kangoo (Argentina) I | 1998 to 2018 | no | partly | no | no | yes | no | no |
 | Kangoo (Argentina) II | from 2018 | no | no | no | no | yes | no | no |
 | Lodgy I | 2012 to 2022 | yes | no | no | no | yes | no | no |
 | Clio Mio I | 2012 to 2017 | no | no | no | no | yes | no | no |
 | Twingo (Colombia) I | 1995 to 2012 | no | no | no | no | yes | no | no |
 | Mégane (South America) I | 1997 to 2010 | no | no | no | no | yes | no | no |
-| Kaptur I | 2016 to 2023 | yes | no | no | no | yes | no | no |
-| Alaskan I | 2016 to 2025 | no | no | no | no | yes | no | no |
-| Scala I | 2010 to 2013 | no | no | no | no | yes | no | no |
+| Kaptur I | 2016 to 2023 | yes | yes | no | no | yes | no | no |
+| Alaskan I | 2016 to 2025 | no | yes | no | no | yes | no | no |
+| Scala I | 2010 to 2013 | no | yes | no | no | yes | no | no |
 | Scala (India) I | 2012 to 2017 | no | no | no | no | yes | no | no |
-| Pulse I | 2012 to 2017 | no | no | no | no | yes | no | no |
+| Pulse I | 2012 to 2017 | no | partly | no | no | yes | no | no |
 
 </details>
 
@@ -10598,7 +10787,7 @@ Share of generations with data; empty where the question does not apply.
 | SM7 I | 2004 to 2011 | no | no | no | no | no | no | no |
 | SM7 II | 2011 to 2019 | no | no | no | no | no | no | no |
 | SM6 I | 2016 to 2025 | no | no | no | no | no | no | no |
-| QM3 I | 2013 to 2019 | no | no | no | no | no | no | no |
+| QM3 I | 2013 to 2019 | no | yes | no | no | no | no | no |
 | QM5 I | 2007 to 2016 | no | no | no | no | no | no | no |
 | QM6 I | 2016 to 2025 | no | no | no | no | no | no | no |
 | XM3 I | 2020 to 2024 | no | no | no | no | no | no | no |
@@ -10614,12 +10803,28 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
+<details><summary>Riley (9)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Nine I | 1930 to 1938 |  | no | no |  |  |  |  |
+| 12/4 I | 1935 to 1938 |  | no | no |  |  |  |  |
+| RM I | 1945 to 1955 |  | no | no |  |  |  |  |
+| Pathfinder I | 1953 to 1957 |  | no | no |  |  |  |  |
+| Two-Point-Six I | 1957 to 1959 |  | no | no |  |  |  |  |
+| One-Point-Five I | 1957 to 1965 |  | no | no |  |  |  |  |
+| 4 I | 1959 to 1969 |  | no | no |  |  |  |  |
+| Elf I | 1961 to 1969 |  | no | no |  |  |  |  |
+| Kestrel 1965 | 1965 to 1969 |  | no | no |  |  |  |  |
+
+</details>
+
 <details><summary>Rimac (2)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Concept One I | 2013 to 2016 | no | no |  | no | no | no | no |
-| Nevera I | 2022 to 2026 | no | no |  | no | no | no | no |
+| Concept One I | 2013 to 2016 | no | yes |  | no | no | no | no |
+| Nevera I | 2022 to 2026 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -10656,29 +10861,29 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 350 I | 2010 to 2014 | no | no | no | no | no | no | no |
-| 550 I | 2008 to 2014 | no | no | no | no | no | no | no |
-| 750 I | 2006 to 2016 | no | no | no | no | no | no | no |
-| 950 I | 2012 to 2022 | no | no | no | no | no | no | no |
-| Clever I | 2020 to 2025 | no | no |  | no | no | no | no |
+| 350 I | 2010 to 2014 | no | yes | no | no | no | no | no |
+| 550 I | 2008 to 2014 | no | yes | no | no | no | no | no |
+| 750 I | 2006 to 2016 | no | yes | no | no | no | no | no |
+| 950 I | 2012 to 2022 | no | partly | no | no | no | no | no |
+| Clever I | 2020 to 2025 | no | yes |  | no | no | no | no |
 | D6 I | from 2025 | no | no |  | no | no | no | no |
-| D7 I | from 2023 | no | no | no | no | no | no | no |
+| D7 I | from 2023 | no | yes | no | no | no | no | no |
 | M7 I | from 2025 | no | no | no | no | no | no | no |
-| E50 I | 2012 to 2016 | no | no |  | no | no | no | no |
+| E50 I | 2012 to 2016 | no | yes |  | no | no | no | no |
 | i5 I | from 2017 | no | no | no | no | no | no | no |
 | i6 I | 2017 to 2025 | no | no | no | no | no | no | no |
 | i6 II | from 2026 | no | no | no | no | no | no | no |
-| iMAX8 I | from 2020 | no | no | no | no | no | no | no |
+| iMAX8 I | from 2020 | no | yes | no | no | no | no | no |
 | Jiayue 07 I | from 2026 | no | no | no | no | no | no | no |
 | Jing I | from 2022 | no | no | no | no | no | no | no |
 | Marvel X I | 2018 to 2026 | no | no |  | no | no | no | no |
-| RX3 I | 2017 to 2023 | no | no | no | no | no | no | no |
+| RX3 I | 2017 to 2023 | no | partly | no | no | no | no | no |
 | RX5 I | from 2016 | no | no | no | no | no | no | no |
 | RX5 II | 2019 to 2023 | no | no | no | no | no | no | no |
 | RX5 III | 2022 to 2026 | no | no | no | no | no | no | no |
-| RX8 I | from 2018 | no | no | no | no | no | no | no |
+| RX8 I | from 2018 | no | partly | no | no | no | no | no |
 | RX9 I | from 2023 | no | no | no | no | no | no | no |
-| W5 I | 2011 to 2017 | no | no | no | no | no | no | no |
+| W5 I | 2011 to 2017 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -10686,7 +10891,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Silver Spirit I | 1980 to 1998 | yes | yes | no |  |  |  |  |
+| Silver Spirit I | 1980 to 1998 | yes | partly | no |  |  |  |  |
 | Silver Seraph I | 1998 to 2002 | yes | yes | no | no |  | no | no |
 | Phantom VII | 2003 to 2017 | yes | partly | no | no | yes | yes | no |
 | Ghost I | 2009 to 2020 | yes | yes | no | no | yes | yes | no |
@@ -10695,22 +10900,22 @@ Share of generations with data; empty where the question does not apply.
 | Cullinan I | from 2018 | yes | yes | no | no | yes | yes | no |
 | Ghost II | from 2020 | yes | yes | no | no | yes | yes | no |
 | Spectre I | from 2023 | yes | yes |  | no | yes | yes | no |
-| Dawn I | 2015 to 2023 | yes | no | no | no | yes | yes | no |
-| 20/25 I | 1930 to 1936 |  | no | no |  |  |  |  |
-| 25/30 I | 1936 to 1938 |  | no | no |  |  |  |  |
-| Phantom I | 1930 to 1931 |  | no | no |  |  |  |  |
-| Phantom II | 1930 to 1935 |  | no | no |  |  |  |  |
-| Phantom III | 1936 to 1939 |  | no | no |  |  |  |  |
+| Dawn I | 2015 to 2023 | yes | yes | no | no | yes | yes | no |
+| 20/25 I | 1930 to 1936 |  | partly | no |  |  |  |  |
+| 25/30 I | 1936 to 1938 |  | partly | no |  |  |  |  |
+| Phantom I | 1930 to 1931 |  | partly | no |  |  |  |  |
+| Phantom II | 1930 to 1935 |  | partly | no |  |  |  |  |
+| Phantom III | 1936 to 1939 |  | partly | no |  |  |  |  |
 | Wraith 1938 | 1938 to 1939 |  | no | no |  |  |  |  |
-| Silver Wraith I | 1946 to 1958 |  | no | no |  |  |  |  |
-| Silver Dawn 1949 | 1949 to 1955 |  | no | no |  |  |  |  |
-| Phantom IV | 1950 to 1956 |  | no | no |  |  |  |  |
-| Silver Cloud I to III | 1955 to 1966 |  | no | no |  |  |  |  |
-| Phantom V | 1959 to 1968 |  | no | no |  |  |  |  |
-| Silver Shadow I and II | 1965 to 1980 |  | no | no |  |  |  |  |
-| Phantom VI | 1968 to 1990 | no | no | no |  |  |  |  |
+| Silver Wraith I | 1946 to 1958 |  | partly | no |  |  |  |  |
+| Silver Dawn 1949 | 1949 to 1955 |  | partly | no |  |  |  |  |
+| Phantom IV | 1950 to 1956 |  | yes | no |  |  |  |  |
+| Silver Cloud I to III | 1955 to 1966 |  | partly | no |  |  |  |  |
+| Phantom V | 1959 to 1968 |  | yes | no |  |  |  |  |
+| Silver Shadow I and II | 1965 to 1980 |  | yes | no |  |  |  |  |
+| Phantom VI | 1968 to 1990 | no | yes | no |  |  |  |  |
 | Corniche I to IV | 1971 to 1995 | yes | no | no |  |  |  |  |
-| Camargue I | 1975 to 1986 | no | no | no |  |  |  |  |
+| Camargue I | 1975 to 1986 | no | yes | no |  |  |  |  |
 | Corniche 2000 | 1999 to 2002 | yes | no | no | no |  | no | no |
 
 </details>
@@ -10741,16 +10946,16 @@ Share of generations with data; empty where the question does not apply.
 | 45 I | 1999 to 2005 | yes | partly | no | no |  | no | no |
 | 10 I | 1930 to 1947 |  | no | no |  |  |  |  |
 | 12 I | 1934 to 1948 |  | no | no |  |  |  |  |
-| 14 I | 1933 to 1948 |  | no | no |  |  |  |  |
-| 16 I | 1937 to 1948 |  | no | no |  |  |  |  |
-| P3 I | 1948 to 1949 |  | no | no |  |  |  |  |
-| P4 I | 1949 to 1964 |  | no | no |  |  |  |  |
-| P5 I | 1958 to 1973 |  | no | no |  |  |  |  |
-| P6 I | 1963 to 1977 |  | no | no |  |  |  |  |
-| 200 Coupé I | 1992 to 1998 | no | no | no | no |  | no | no |
+| 14 I | 1933 to 1948 |  | partly | no |  |  |  |  |
+| 16 I | 1937 to 1948 |  | partly | no |  |  |  |  |
+| P3 I | 1948 to 1949 |  | yes | no |  |  |  |  |
+| P4 I | 1949 to 1964 |  | yes | no |  |  |  |  |
+| P5 I | 1958 to 1973 |  | partly | no |  |  |  |  |
+| P6 I | 1963 to 1977 |  | partly | no |  |  |  |  |
+| 200 Coupé I | 1992 to 1998 | no | partly | no | no |  | no | no |
 | 400 Tourer I | 1994 to 1998 | no | no | no | no |  | no | no |
-| Streetwise I | 2003 to 2005 | no | partly | no | no |  | no | no |
-| CityRover I | 2003 to 2005 | no | no | no | no |  | no | no |
+| Streetwise I | 2003 to 2005 | no | yes | no | no |  | no | no |
+| CityRover I | 2003 to 2005 | no | yes | no | no |  | no | no |
 
 </details>
 
@@ -10768,10 +10973,10 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | BTR I | 1983 to 1989 | no | no | no |  |  |  |  |
 | BTR2 I | 1993 to 1998 | no | no | no |  |  |  |  |
-| CTR I | 1987 to 1996 | no | no | no |  |  |  |  |
-| CTR Anniversary I | from 2019 | no | no | no | no | no | no | no |
+| CTR I | 1987 to 1996 | no | yes | no |  |  |  |  |
+| CTR Anniversary I | from 2019 | no | partly | no | no | no | no | no |
 | CTR2 I | 1995 to 1997 | no | no | no |  |  |  |  |
-| CTR3 I | from 2007 | no | no | no | no | no | no | no |
+| CTR3 I | from 2007 | no | partly | no | no | no | no | no |
 | R Kompressor I | 2006 to 2009 | no | no | no | no | no | no | no |
 | RCT I | 1992 to 1997 | no | no | no |  |  |  |  |
 | RGT I | from 2000 | no | no | no | no | no | no | no |
@@ -10816,13 +11021,13 @@ Share of generations with data; empty where the question does not apply.
 | 9-7X I | 2005 to 2009 | yes | yes | no | no | no | yes | no |
 | 9-5 II | 2010 to 2012 | yes | partly | no | no | no | yes | no |
 | 9-4X I | 2011 to 2012 | yes | yes | no | no | no | yes | no |
-| 92 I | 1949 to 1957 |  | no | no |  |  |  |  |
-| 96 I | 1960 to 1980 |  | no | no |  |  |  |  |
+| 92 I | 1949 to 1957 |  | yes | no |  |  |  |  |
+| 96 I | 1960 to 1980 |  | yes | no |  |  |  |  |
 | Sonett II | 1966 to 1969 |  | no | no |  |  |  |  |
 | Sonett III | 1970 to 1974 |  | no | no |  |  |  |  |
-| 90 I | 1984 to 1987 | yes | no | no |  |  |  |  |
+| 90 I | 1984 to 1987 | yes | yes | no |  |  |  |  |
 | 600 I | 1980 to 1982 | no | no | no |  |  |  |  |
-| 9-2X I | 2004 to 2006 | yes | no | no | no |  | yes | no |
+| 9-2X I | 2004 to 2006 | yes | yes | no | no |  | yes | no |
 
 </details>
 
@@ -10830,7 +11035,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Sport I | 1961 to 1968 |  | no | no |  |  |  |  |
+| Sport I | 1961 to 1968 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -10841,10 +11046,10 @@ Share of generations with data; empty where the question does not apply.
 | Atlas I | from 2023 | no | no | no | no | no | no | no |
 | Pride I | 1993 to 2020 | no | no | no | no | no | no | no |
 | 151 I | from 2011 | no | no | no | no | no | no | no |
-| Tiba I | 2009 to 2022 | no | no | no | no | no | no | no |
+| Tiba I | 2009 to 2022 | no | partly | no | no | no | no | no |
 | Saina I | from 2016 | no | no | no | no | no | no | no |
 | Quik I | from 2018 | no | no | no | no | no | no | no |
-| Shahin I | from 2020 | no | no | no | no | no | no | no |
+| Shahin I | from 2020 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -10854,7 +11059,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | 302 I | 2007 to 2009 | no | no | no | no | no | no | no |
 | S281 I | 1996 to 2010 | no | no | no | no | no | no | no |
-| S7 I | 2000 to 2009 | no | no | no | no | no | no | no |
+| S7 I | 2000 to 2009 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -10874,7 +11079,7 @@ Share of generations with data; empty where the question does not apply.
 | 2500 I | 1983 to 1994 | no | no | no |  |  |  |  |
 | 400 I | from 2025 | no | no | no | no | no | no | no |
 | 88 / 109 Series II to III | 1958 to 1983 | no | no | no |  |  |  |  |
-| PS-10 I | 2002 to 2011 | no | no | no | no | no | no | no |
+| PS-10 I | 2002 to 2011 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -10899,7 +11104,7 @@ Share of generations with data; empty where the question does not apply.
 | Sky I | 2007 to 2010 | yes | yes | no | no | yes | yes | partly |
 | Outlook I | 2007 to 2010 | yes | partly | no | no | yes | yes | partly |
 | Astra I | 2008 to 2009 | yes | yes | no | no | yes | yes | partly |
-| Relay I | 2005 to 2007 | yes | no | no | no |  | yes | no |
+| Relay I | 2005 to 2007 | yes | partly | no | no |  | yes | no |
 
 </details>
 
@@ -10952,22 +11157,22 @@ Share of generations with data; empty where the question does not apply.
 | Arona I | from 2017 | yes | yes | no | yes | yes | yes | yes |
 | Tarraco I | 2018 to 2024 | yes | yes | no | yes | yes | yes | partly |
 | Leon IV | from 2020 | yes | no | no | yes | yes | yes | yes |
-| 1400 I | 1953 to 1963 |  | no | no |  |  |  |  |
-| 600 I | 1957 to 1973 |  | no | no |  |  |  |  |
-| 1500 I | 1963 to 1973 |  | no | no |  |  |  |  |
-| 850 I | 1966 to 1974 |  | no | no |  |  |  |  |
-| 124 I | 1968 to 1980 |  | no | no |  |  |  |  |
-| 1430 I | 1969 to 1975 |  | no | no |  |  |  |  |
-| 127 I | 1972 to 1982 | no | no | no |  |  |  |  |
-| 132 I | 1973 to 1982 | no | no | no |  |  |  |  |
-| 133 I | 1974 to 1981 | no | no | no |  |  |  |  |
-| 131 I | 1975 to 1984 | no | no | no |  |  |  |  |
-| 1200 Sport I | 1976 to 1979 |  | no | no |  |  |  |  |
+| 1400 I | 1953 to 1963 |  | yes | no |  |  |  |  |
+| 600 I | 1957 to 1973 |  | partly | no |  |  |  |  |
+| 1500 I | 1963 to 1973 |  | yes | no |  |  |  |  |
+| 850 I | 1966 to 1974 |  | partly | no |  |  |  |  |
+| 124 I | 1968 to 1980 |  | yes | no |  |  |  |  |
+| 1430 I | 1969 to 1975 |  | yes | no |  |  |  |  |
+| 127 I | 1972 to 1982 | no | yes | no |  |  |  |  |
+| 132 I | 1973 to 1982 | no | yes | no |  |  |  |  |
+| 133 I | 1974 to 1981 | no | yes | no |  |  |  |  |
+| 131 I | 1975 to 1984 | no | yes | no |  |  |  |  |
+| 1200 Sport I | 1976 to 1979 |  | yes | no |  |  |  |  |
 | 128 I | 1976 to 1980 |  | no | no |  |  |  |  |
-| Ritmo I | 1979 to 1982 | no | no | no |  |  |  |  |
-| Panda I | 1980 to 1986 | no | no | no |  |  |  |  |
-| Fura I | 1981 to 1986 | no | no | no |  |  |  |  |
-| Terra I | 1987 to 1996 | no | no | no |  |  |  |  |
+| Ritmo I | 1979 to 1982 | no | yes | no |  |  |  |  |
+| Panda I | 1980 to 1986 | no | yes | no |  |  |  |  |
+| Fura I | 1981 to 1986 | no | partly | no |  |  |  |  |
+| Terra I | 1987 to 1996 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -10975,7 +11180,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| CitiCar I | 1974 to 1977 |  | no |  |  |  |  |  |
+| CitiCar I | 1974 to 1977 |  | partly |  |  |  |  |  |
 
 </details>
 
@@ -10983,7 +11188,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| F16 I | from 2008 | no | no | no | no | no | no | no |
+| F16 I | from 2008 | no | partly | no | no | no | no | no |
 | Fun I | 2003 to 2007 | no | no | no |  |  |  |  |
 | Fun Buggy I | from 2017 | no | no | no | no | no | no | no |
 | Fun Tech I | 1997 to 2005 | no | no | no |  |  |  |  |
@@ -10994,7 +11199,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| SF5 I | from 2019 | yes | no | no | no | no | no | no |
+| SF5 I | from 2019 | yes | yes | no | no | no | no | no |
 | E1 I | from 2023 | no | no |  | no | no | no | no |
 
 </details>
@@ -11003,7 +11208,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| SH760 I | 1964 to 1991 | no | no | no |  |  |  |  |
+| SH760 I | 1964 to 1991 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -11041,8 +11246,8 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | Laibao I | 2003 to 2010 | no | no | no | no | no | no | no |
 | Laiwang I | 1998 to 2003 | no | no | no | no |  | no | no |
-| Noble I | 2004 to 2016 | no | no | no | no | no | no | no |
-| SCEO I | 2005 to 2011 | yes | no | no | no | no | no | no |
+| Noble I | 2004 to 2016 | no | yes | no | no | no | no | no |
+| SCEO I | 2005 to 2011 | yes | yes | no | no | no | no | no |
 
 </details>
 
@@ -11079,18 +11284,18 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 1000 I | 1961 to 1978 |  | no | no |  |  |  |  |
+| 1000 I | 1961 to 1978 |  | yes | no |  |  |  |  |
 | 1000 Coupe I | 1962 to 1971 |  | no | no |  |  |  |  |
-| 1100 I | 1967 to 1985 | no | no | no |  |  |  |  |
-| 1300 / 1500 I | 1963 to 1976 |  | no | no |  |  |  |  |
+| 1100 I | 1967 to 1985 | no | yes | no |  |  |  |  |
+| 1300 / 1500 I | 1963 to 1976 |  | partly | no |  |  |  |  |
 | 1307 / 1308 C6 | 1975 to 1980 |  | no | no |  |  |  |  |
 | 160 / 180 C180 | 1970 to 1981 | no | no | no |  |  |  |  |
-| 5 I | 1936 to 1948 |  | no | no |  |  |  |  |
-| 6 I | 1947 to 1950 |  | no | no |  |  |  |  |
-| 8 I | 1938 to 1951 |  | no | no |  |  |  |  |
-| Ariane I | 1957 to 1963 |  | no | no |  |  |  |  |
-| Aronde I to III | 1951 to 1964 |  | no | no |  |  |  |  |
-| Vedette I | 1954 to 1961 |  | no | no |  |  |  |  |
+| 5 I | 1936 to 1948 |  | yes | no |  |  |  |  |
+| 6 I | 1947 to 1950 |  | yes | no |  |  |  |  |
+| 8 I | 1938 to 1951 |  | partly | no |  |  |  |  |
+| Ariane I | 1957 to 1963 |  | yes | no |  |  |  |  |
+| Aronde I to III | 1951 to 1964 |  | partly | no |  |  |  |  |
+| Vedette I | 1954 to 1961 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -11109,7 +11314,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | Chamois I | 1964 to 1970 |  | no | no |  |  |  |  |
 | Gazelle I to VI | 1956 to 1967 |  | no | no |  |  |  |  |
-| Gazelle VII | 1967 to 1970 |  | no | no |  |  |  |  |
+| Gazelle VII | 1967 to 1970 |  | yes | no |  |  |  |  |
 | Vogue I to IV | 1961 to 1966 |  | no | no |  |  |  |  |
 | Vogue New Vogue | 1966 to 1970 |  | no | no |  |  |  |  |
 
@@ -11179,21 +11384,21 @@ Share of generations with data; empty where the question does not apply.
 | Superb Typ 640 to 956 | 1934 to 1949 |  | no | no |  |  |  |  |
 | Rapid Typ 901 to 922 | 1935 to 1947 |  | no | no |  |  |  |  |
 | Favorit Typ 904 and 923 | 1936 to 1941 |  | no | no |  |  |  |  |
-| 1101/1102 I | 1946 to 1952 |  | no | no |  |  |  |  |
-| VOS I | 1949 to 1952 |  | no | no |  |  |  |  |
-| 1200 I | 1952 to 1956 |  | no | no |  |  |  |  |
-| 1201 I | 1954 to 1961 |  | no | no |  |  |  |  |
+| 1101/1102 I | 1946 to 1952 |  | partly | no |  |  |  |  |
+| VOS I | 1949 to 1952 |  | partly | no |  |  |  |  |
+| 1200 I | 1952 to 1956 |  | partly | no |  |  |  |  |
+| 1201 I | 1954 to 1961 |  | yes | no |  |  |  |  |
 | 440/445/450 I | 1955 to 1959 |  | no | no |  |  |  |  |
-| Octavia Typ 985 | 1959 to 1971 |  | no | no |  |  |  |  |
+| Octavia Typ 985 | 1959 to 1971 |  | partly | no |  |  |  |  |
 | Felicia Typ 994 | 1959 to 1964 |  | no | no |  |  |  |  |
-| 1202 I | 1961 to 1973 |  | no | no |  |  |  |  |
-| 1000 MB/1100 MB I | 1964 to 1969 |  | no | no |  |  |  |  |
-| 1203 I | 1968 to 1997 | no | no | no |  |  |  |  |
+| 1202 I | 1961 to 1973 |  | yes | no |  |  |  |  |
+| 1000 MB/1100 MB I | 1964 to 1969 |  | partly | no |  |  |  |  |
+| 1203 I | 1968 to 1997 | no | yes | no |  |  |  |  |
 | 100/110 I | 1969 to 1977 |  | no | no |  |  |  |  |
-| 110 R I | 1970 to 1980 |  | no | no |  |  |  |  |
+| 110 R I | 1970 to 1980 |  | yes | no |  |  |  |  |
 | Rapid Typ 743 | 1981 to 1990 | no | no | no |  |  |  |  |
 | Beta I | 1994 to 1999 | no | no | no |  |  |  |  |
-| Rapid (India) I | 2011 to 2021 | no | no | no | no | yes | yes | no |
+| Rapid (India) I | 2011 to 2021 | no | yes | no | no | yes | yes | no |
 | Rapid (China) NH | 2012 to 2023 | no | no | no | no | yes | yes | no |
 | Rapid (Russia) NH | 2014 to 2022 | no | no | no | no | yes | yes | no |
 | Octavia (China) III | 2014 to 2023 | no | no | no | no | yes | yes | no |
@@ -11201,9 +11406,9 @@ Share of generations with data; empty where the question does not apply.
 | Superb (China) III | 2016 to 2026 | no | no | no | no | yes | yes | no |
 | Kodiaq (China) I | 2016 to 2026 | no | no | no | no | yes | yes | no |
 | Kamiq (China) I | 2018 to 2026 | no | no | no | no | yes | yes | no |
-| Kushaq I | from 2021 | no | no | no | no | yes | yes | no |
-| Slavia I | from 2022 | no | no | no | no | yes | yes | no |
-| Kylaq I | from 2024 | no | no | no | no | yes | yes | no |
+| Kushaq I | from 2021 | no | partly | no | no | yes | yes | no |
+| Slavia I | from 2022 | no | partly | no | no | yes | yes | no |
+| Kylaq I | from 2024 | no | yes | no | no | yes | yes | no |
 
 </details>
 
@@ -11211,7 +11416,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| D11 I | from 2015 | no | no | no | no | no | no | no |
+| D11 I | from 2015 | no | partly | no | no | no | no | no |
 | EV6 I | from 2021 | yes | no | no | no | no | no | no |
 
 </details>
@@ -11223,14 +11428,14 @@ Share of generations with data; empty where the question does not apply.
 | Fortwo 450 | 1998 to 2007 | yes | partly | no | yes |  | yes | no |
 | Roadster 452 | 2003 to 2005 | yes | yes | no | no |  | yes | no |
 | Forfour 454 | 2004 to 2006 | yes | no | no | no |  | yes | no |
-| Fortwo 451 | 2007 to 2014 | yes | yes | no | yes | yes | yes | partly |
-| Fortwo 453 | 2014 to 2024 | yes | yes | no | yes | yes | yes | partly |
-| Forfour 453 | 2014 to 2021 | yes | yes | no | no | yes | yes | partly |
-| #1 HX11 | from 2022 | yes | yes |  | no | yes | yes | partly |
-| #3 HC11 | from 2023 | yes | yes |  | no | yes | yes | partly |
-| #5 I | from 2025 | yes | yes | no | no | yes | yes | partly |
-| #2 I | from 2026 | no | no |  | no | yes | yes | no |
-| #6 (China) I | from 2026 | no | no | no | no | yes | yes | no |
+| Fortwo 451 | 2007 to 2015 | yes | yes | no | yes | no | yes | partly |
+| Fortwo 453 | 2014 to 2024 | yes | yes | no | yes | no | yes | partly |
+| Forfour 453 | 2014 to 2021 | yes | yes | no | no | no | yes | partly |
+| #1 HX11 | from 2022 | yes | yes |  | no | no | yes | partly |
+| #3 HC11 | from 2023 | yes | yes |  | no | no | yes | partly |
+| #5 I | from 2025 | yes | yes | no | no | no | yes | partly |
+| #2 I | from 2026 | no | no |  | no | no | yes | no |
+| #6 (China) I | from 2026 | no | no | no | no | no | yes | no |
 
 </details>
 
@@ -11259,13 +11464,13 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 5 I | 2023 to 2025 | no | no | no | no | no | no | no |
-| 6 I | 2023 to 2026 | no | no | no | no | no | no | no |
-| 6 GT I | from 2024 | no | no | no | no | no | no | no |
-| 7 I | 2023 to 2025 | no | no | no | no | no | no | no |
-| 7 GTW I | from 2024 | no | no | no | no | no | no | no |
-| 8 I | 2023 to 2026 | no | no | no | no | no | no | no |
-| 8 GT I | from 2025 | no | no | no | no | no | no | no |
+| 5 I | 2023 to 2025 | no | yes | no | no | no | no | no |
+| 6 I | 2023 to 2026 | no | yes | no | no | no | no | no |
+| 6 GT I | from 2024 | no | yes | no | no | no | no | no |
+| 7 I | 2023 to 2025 | no | yes | no | no | no | no | no |
+| 7 GTW I | from 2024 | no | yes | no | no | no | no | no |
+| 8 I | 2023 to 2026 | no | yes | no | no | no | no | no |
+| 8 GT I | from 2025 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -11273,7 +11478,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| C8 I | 2000 to 2014 | no | no | no | no | no | no | no |
+| C8 I | 2000 to 2014 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -11294,13 +11499,13 @@ Share of generations with data; empty where the question does not apply.
 | Korando C300 | from 2019 | yes | yes | no | no | no | no | partly |
 | Torres J100 | from 2022 | yes | yes | no | no | no | no | partly |
 | Korando K4 | 1983 to 1996 | no | no | no |  |  |  |  |
-| Istana I | 1995 to 2003 | no | no | no | no |  | no | no |
+| Istana I | 1995 to 2003 | no | partly | no | no |  | no | no |
 | Chairman H | 1997 to 2014 | no | no | no | no | no | no | no |
 | Chairman W | 2008 to 2017 | no | no | no | no | no | no | no |
 | Kallista I | 1991 to 1993 | no | no | no |  |  |  |  |
 | Musso Sports P100 | 2002 to 2006 | no | no | no | no |  | no | no |
 | Actyon Sports Q100 | 2006 to 2018 | yes | no | no | no | no | no | no |
-| Musso Q200 | 2018 to 2026 | yes | no | no | no | no | no | no |
+| Musso Q200 | 2018 to 2026 | yes | partly | no | no | no | no | no |
 | Musso Q300 | from 2026 | yes | no | no | no | no | no | no |
 | Actyon J120 | from 2024 | no | yes | no | no | no | no | no |
 
@@ -11310,8 +11515,24 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Tuatara I | from 2020 | no | no | no | no | no | no | no |
+| Tuatara I | from 2020 | no | yes | no | no | no | no | no |
 | Ultimate Aero I | 2004 to 2013 | no | no | no | no | no | no | no |
+
+</details>
+
+<details><summary>Standard (9)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Eight 1938 | 1938 to 1948 |  | no | no |  |  |  |  |
+| Ten Flying | 1937 to 1939 |  | no | no |  |  |  |  |
+| Vanguard Phase I | 1948 to 1953 |  | no | no |  |  |  |  |
+| Vanguard Phase II | 1953 to 1956 |  | no | no |  |  |  |  |
+| Eight 1953 | 1953 to 1959 |  | no | no |  |  |  |  |
+| Ten 1954 | 1954 to 1960 |  | no | no |  |  |  |  |
+| Vanguard Phase III | 1955 to 1963 |  | no | no |  |  |  |  |
+| Ensign I | 1957 to 1963 |  | no | no |  |  |  |  |
+| Atlas I | 1958 to 1968 |  | no | no |  |  |  |  |
 
 </details>
 
@@ -11321,7 +11542,7 @@ Share of generations with data; empty where the question does not apply.
 |---|---|---|---|---|---|---|---|---|
 | 500 I | 1957 to 1975 |  | no | no |  |  |  |  |
 | G 460 and 461 | 1979 to 2000 | no | no | no | no |  | no | no |
-| Haflinger I | 1959 to 1974 |  | no | no |  |  |  |  |
+| Haflinger I | 1959 to 1974 |  | partly | no |  |  |  |  |
 
 </details>
 
@@ -11348,12 +11569,12 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | 2R / 3R I | 1948 to 1954 |  | no | no |  |  |  |  |
-| Avanti I | 1962 to 1963 |  | no | no |  |  |  |  |
+| Avanti I | 1962 to 1963 |  | yes | no |  |  |  |  |
 | Champ I | 1960 to 1964 |  | no | no |  |  |  |  |
 | Champion II | 1946 to 1958 |  | no | no |  |  |  |  |
 | Commander II | 1947 to 1958 |  | no | no |  |  |  |  |
 | GT Hawk I | 1962 to 1963 |  | no | no |  |  |  |  |
-| Golden Hawk I | 1956 to 1958 |  | no | no |  |  |  |  |
+| Golden Hawk I | 1956 to 1958 |  | partly | no |  |  |  |  |
 | Lark I | 1959 to 1966 |  | no | no |  |  |  |  |
 | President II | 1955 to 1958 |  | no | no |  |  |  |  |
 | Scotsman I | 1957 to 1958 |  | no | no |  |  |  |  |
@@ -11367,7 +11588,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Blackhawk I | 1971 to 1987 | no | no | no |  |  |  |  |
+| Blackhawk I | 1971 to 1987 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -11421,11 +11642,11 @@ Share of generations with data; empty where the question does not apply.
 | Uncharted I | from 2026 | yes | yes |  | no | yes | yes | no |
 | Tribeca WX | 2005 to 2014 | yes | partly | no | partly | yes | yes | partly |
 | Ascent WM | from 2018 | yes | partly | no | partly | yes | yes | partly |
-| Baja I | 2003 to 2006 | yes | no | no | no |  | yes | no |
+| Baja I | 2003 to 2006 | yes | yes | no | no |  | yes | no |
 | Outback BU | from 2025 | yes | no | no | yes | yes | yes | no |
 | BRAT I | 1978 to 1981 | no | no | no |  |  |  |  |
 | BRAT II | 1981 to 1994 | yes | no | no |  |  |  |  |
-| Impreza WRX GR | 2007 to 2014 | yes | no | no | no | yes | yes | no |
+| Impreza WRX GR | 2007 to 2014 | yes | partly | no | no | yes | yes | no |
 | Leone I | 1971 to 1979 |  | no | no |  |  |  |  |
 | Leone II | 1979 to 1989 | yes | no | no |  |  |  |  |
 | Libero I | 1983 to 1994 | yes | no | no |  |  |  |  |
@@ -11435,29 +11656,29 @@ Share of generations with data; empty where the question does not apply.
 | Rex III | 1986 to 1992 | yes | no | no |  |  |  |  |
 | Sambar III | 1973 to 1982 | no | no | no |  |  |  |  |
 | Sambar IV | 1982 to 1990 | no | no | no |  |  |  |  |
-| Vivio I | 1992 to 1998 | yes | partly | no |  |  |  |  |
-| XT I | 1985 to 1991 | yes | no | no |  |  |  |  |
-| 1000 A12 | 1966 to 1969 |  | no | no |  |  |  |  |
-| 360 K111 | 1958 to 1971 |  | no | no |  |  |  |  |
+| Vivio I | 1992 to 1998 | yes | yes | no |  |  |  |  |
+| XT I | 1985 to 1991 | yes | yes | no |  |  |  |  |
+| 1000 A12 | 1966 to 1969 |  | yes | no |  |  |  |  |
+| 360 K111 | 1958 to 1971 |  | partly | no |  |  |  |  |
 | 450 K112 | 1960 to 1966 |  | no | no |  |  |  |  |
 | Bighorn I | 1988 to 1992 | no | no | no |  |  |  |  |
 | Bighorn II | 1992 to 1993 | no | no | no |  |  |  |  |
 | Chiffon LA600 | 2016 to 2019 | no | no | no | no | yes | yes | no |
 | Chiffon LA650 | from 2019 | no | no | no | no | yes | yes | no |
 | Dex M401F | 2008 to 2012 | no | no | no | no | yes | yes | no |
-| Exiga YA | 2008 to 2018 | yes | no | no | no | yes | yes | no |
-| FF-1 A14 | 1969 to 1972 |  | no | no |  |  |  |  |
+| Exiga YA | 2008 to 2018 | yes | yes | no | no | yes | yes | no |
+| FF-1 A14 | 1969 to 1972 |  | yes | no |  |  |  |  |
 | Justy (Japan) M900 | from 2016 | no | no | no | no | yes | yes | no |
 | Leone Van Y10 | 1994 to 1999 | no | no | no |  |  |  |  |
 | Leone Van Y11 | 1999 to 2001 | no | no | no | no |  | yes | no |
-| Lucra L455 | 2010 to 2015 | no | no | no | no | yes | yes | no |
+| Lucra L455 | 2010 to 2015 | no | yes | no | no | yes | yes | no |
 | Pleo I | 1998 to 2010 | no | no | no | no | yes | yes | no |
 | Pleo II | 2010 to 2018 | no | no | no | no | yes | yes | no |
 | Pleo Plus LA300 | 2012 to 2017 | no | no | no | no | yes | yes | no |
 | Pleo Plus LA350 | from 2017 | no | no | no | no | yes | yes | no |
-| R-2 K12 | 1969 to 1973 |  | no | no |  |  |  |  |
-| R1 RJ | 2005 to 2010 | no | no | no | no | yes | yes | no |
-| R2 RC | 2003 to 2010 | no | no | no | no | yes | yes | no |
+| R-2 K12 | 1969 to 1973 |  | yes | no |  |  |  |  |
+| R1 RJ | 2005 to 2010 | no | yes | no | no | yes | yes | no |
+| R2 RC | 2003 to 2010 | no | partly | no | no | yes | yes | no |
 | Rex IV | from 2022 | no | no | no | no | yes | yes | no |
 | Sambar I | 1961 to 1966 |  | no | no |  |  |  |  |
 | Sambar II | 1966 to 1973 |  | no | no |  |  |  |  |
@@ -11482,7 +11703,7 @@ Share of generations with data; empty where the question does not apply.
 | Alpine Mark I and III | 1953 to 1955 |  | no | no |  |  |  |  |
 | Alpine Series I to V | 1959 to 1968 |  | no | no |  |  |  |  |
 | Alpine Fastback | 1969 to 1975 |  | no | no |  |  |  |  |
-| Tiger Mark I and II | 1964 to 1967 |  | no | no |  |  |  |  |
+| Tiger Mark I and II | 1964 to 1967 |  | yes | no |  |  |  |  |
 | Rapier Series I to V | 1955 to 1967 |  | no | no |  |  |  |  |
 | Rapier Fastback | 1967 to 1976 |  | no | no |  |  |  |  |
 | Sunbeam-Talbot 90 I to III | 1948 to 1957 |  | no | no |  |  |  |  |
@@ -11548,13 +11769,13 @@ Share of generations with data; empty where the question does not apply.
 | Across AXAP54 | 2020 to 2026 | yes | yes | no | no | no | yes | partly |
 | Across II | from 2026 | no | no | no | no | no | yes | no |
 | Swace ZWE211 | from 2020 | yes | yes | no | no | no | yes | partly |
-| Fronx I | from 2023 | yes | no | no | no | no | yes | no |
-| APV GD | from 2004 | yes | no | no | no | no | yes | no |
+| Fronx I | from 2023 | yes | yes | no | no | no | yes | no |
+| APV GD | from 2004 | yes | yes | no | no | no | yes | no |
 | Forenza JD5 | 2004 to 2008 | yes | no | no | no | no | yes | no |
 | Reno JD6 | 2005 to 2008 | yes | no | no | no | no | yes | no |
 | Verona VJ | 2004 to 2006 | yes | no | no | no |  | yes | no |
-| XL7 DA | 2007 to 2009 | yes | no | no | yes | no | yes | no |
-| Equator AD | 2009 to 2012 | yes | no | no | no | no | yes | no |
+| XL7 DA | 2007 to 2009 | yes | yes | no | yes | no | yes | no |
+| Equator AD | 2009 to 2012 | yes | partly | no | no | no | yes | no |
 | Suzulight SS | 1955 to 1959 |  | no | no |  |  |  |  |
 | Suzulight TL | 1959 to 1969 |  | no | no |  |  |  |  |
 | Fronte TLA | 1962 to 1967 |  | no | no |  |  |  |  |
@@ -11564,7 +11785,7 @@ Share of generations with data; empty where the question does not apply.
 | Fronte SS40S | 1979 to 1984 | no | no | no |  |  |  |  |
 | Fronte CB71S | 1984 to 1988 | no | no | no |  |  |  |  |
 | Fronte CN11S | 1988 to 1989 | no | no | no |  |  |  |  |
-| Fronte 800 C10 | 1965 to 1965 |  | no | no |  |  |  |  |
+| Fronte 800 C10 | 1965 to 1965 |  | yes | no |  |  |  |  |
 | Fronte Van LS10 | 1969 to 1973 |  | no | no |  |  |  |  |
 | Fronte Van LS30 | 1973 to 1979 |  | no | no |  |  |  |  |
 | Carry FB | 1961 to 1965 |  | no | no |  |  |  |  |
@@ -11589,7 +11810,7 @@ Share of generations with data; empty where the question does not apply.
 | Every DA52V | 1999 to 2005 | no | no | no | no |  | yes | no |
 | Every DA64V | 2005 to 2015 | no | no | no | no | no | yes | no |
 | Every DA17V | from 2015 | no | no | no | no | no | yes | no |
-| e SKY I | from 2026 | no | no |  | no | no | yes | no |
+| e SKY I | from 2026 | no | yes |  | no | no | yes | no |
 | Baleno WB2 | from 2022 | yes | no | no | yes | no | yes | no |
 | Ravi (Pakistan) I | 1979 to 2025 | no | no | no |  |  |  |  |
 | Every Plus DA32W | 1999 to 2002 | no | no | no | no |  | yes | no |
@@ -11615,7 +11836,7 @@ Share of generations with data; empty where the question does not apply.
 | Cara PG6SS | 1993 to 1993 | no | no | no |  |  |  |  |
 | Hustler MR31S | 2014 to 2019 | no | no | no | no | no | yes | no |
 | Hustler MR52S | from 2019 | no | no | no | no | no | yes | no |
-| Xbee MN71S | 2017 to 2023 | no | no | no | no | no | yes | no |
+| Xbee MN71S | 2017 to 2023 | no | yes | no | no | no | yes | no |
 | Jimny LJ10 | 1970 to 1976 |  | no | no |  |  |  |  |
 | Jimny SJ10 | 1976 to 1981 | no | no | no |  |  |  |  |
 | Jimny SJ20 | 1977 to 1982 | no | no | no |  |  |  |  |
@@ -11623,13 +11844,13 @@ Share of generations with data; empty where the question does not apply.
 | Jimny JA22W | 1995 to 1998 | no | no | no |  |  |  |  |
 | Jimny (Japan) JB23W | 1998 to 2018 | no | no | no | no | no | yes | no |
 | Jimny (Japan) JB64W | from 2018 | no | no | no | no | no | yes | no |
-| Jimny 5-door JC74W | from 2023 | no | no | no | no | no | yes | no |
-| Kei HN22S | 1998 to 2009 | no | no | no | no | no | yes | no |
-| Twin EC22S | 2003 to 2005 | no | no | no | no |  | yes | no |
+| Jimny 5-door JC74W | from 2023 | yes | no | no | no | no | yes | no |
+| Kei HN22S | 1998 to 2009 | no | yes | no | no | no | yes | no |
+| Twin EC22S | 2003 to 2005 | no | partly | no | no |  | yes | no |
 | MR Wagon MF21S | 2001 to 2006 | no | no | no | no |  | yes | no |
 | MR Wagon MF22S | 2006 to 2011 | no | no | no | no | no | yes | no |
 | MR Wagon MF33S | 2011 to 2015 | no | no | no | no | no | yes | no |
-| Palette MK21S | 2008 to 2013 | no | no | no | no | no | yes | no |
+| Palette MK21S | 2008 to 2013 | no | partly | no | no | no | yes | no |
 | Spacia MK32S | 2013 to 2017 | no | no | no | no | no | yes | no |
 | Spacia MK53S | 2017 to 2023 | no | no | no | no | no | yes | no |
 | Spacia MK94S | from 2023 | no | no | no | no | no | yes | no |
@@ -11640,7 +11861,7 @@ Share of generations with data; empty where the question does not apply.
 | Wagon R MH23S | 2008 to 2012 | no | no | no | no | no | yes | no |
 | Wagon R MH34S | 2012 to 2017 | no | no | no | no | no | yes | no |
 | Wagon R MH55S | from 2017 | no | no | no | no | no | yes | no |
-| Wagon R Smile MX81S | from 2021 | no | no | no | no | no | yes | no |
+| Wagon R Smile MX81S | from 2021 | no | yes | no | no | no | yes | no |
 | Solio MA34S | 2000 to 2010 | no | no | no | no | no | yes | no |
 | Solio MA15S | 2011 to 2015 | no | no | no | no | no | yes | no |
 | Solio MA36S | 2015 to 2020 | no | no | no | no | no | yes | no |
@@ -11670,16 +11891,16 @@ Share of generations with data; empty where the question does not apply.
 | Ertiga I | 2012 to 2018 | no | no | no | no | no | yes | no |
 | Ertiga II | from 2018 | yes | no | no | no | no | yes | no |
 | XL6 I | from 2019 | yes | no | no | yes | no | yes | no |
-| Ciaz I | 2014 to 2025 | yes | no | no | no | no | yes | no |
+| Ciaz I | 2014 to 2025 | yes | yes | no | no | no | yes | no |
 | Celerio III | from 2021 | no | no | no | no | no | yes | no |
 | Brezza I | 2016 to 2022 | no | no | no | no | no | yes | no |
 | Brezza II | from 2022 | no | no | no | no | no | yes | no |
-| S-Presso I | from 2019 | yes | no | no | no | no | yes | no |
+| S-Presso I | from 2019 | yes | yes | no | no | no | yes | no |
 | Grand Vitara 2022 | from 2022 | no | no | no | no | no | yes | no |
 | Invicto I | from 2023 | no | no | no | no | no | yes | no |
-| Victoris I | from 2025 | no | no | no | no | no | yes | no |
+| Victoris I | from 2025 | no | yes | no | no | no | yes | no |
 | Super Carry (India) I | from 2017 | no | no | no | no | no | yes | no |
-| Super Carry (Export) ED | 1989 to 1997 | no | no | no |  |  |  |  |
+| Super Carry (Export) ED | 1989 to 1997 | yes | no | no |  |  |  |  |
 | Super Carry (Export) FD | 1999 to 2006 | yes | no | no | no |  | yes | no |
 | Mehran CA71 | 1989 to 2018 | no | no | no | no | no | yes | no |
 | Alto (Pakistan) 660 | from 2019 | no | no | no | no | no | yes | no |
@@ -11691,11 +11912,11 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| G01 I | from 2018 | no | no | no | no | no | no | no |
-| G05 I | from 2019 | no | no | no | no | no | no | no |
+| G01 I | from 2018 | no | partly | no | no | no | no | no |
+| G05 I | from 2019 | no | yes | no | no | no | no | no |
 | Tiger I | from 2022 | no | no | no | no | no | no | no |
 | X3 I | 2018 to 2023 | no | no | no | no | no | no | no |
-| X7 I | 2016 to 2021 | no | no | no | no | no | no | no |
+| X7 I | 2016 to 2021 | no | partly | no | no | no | no | no |
 
 </details>
 
@@ -11703,7 +11924,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Stark I | from 2009 | no | no | no | no | no | no | no |
+| Stark I | from 2009 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -11717,7 +11938,7 @@ Share of generations with data; empty where the question does not apply.
 | Avenger I | 1979 to 1981 | no | no | no |  |  |  |  |
 | Sunbeam I | 1979 to 1981 | no | no | no |  |  |  |  |
 | Alpine C6 | 1979 to 1986 | no | no | no |  |  |  |  |
-| Tagora C9 | 1980 to 1983 | no | no | no |  |  |  |  |
+| Tagora C9 | 1980 to 1983 | no | yes | no |  |  |  |  |
 | Murena I | 1980 to 1983 | no | no | no |  |  |  |  |
 | 1100 I | 1979 to 1985 | no | no | no |  |  |  |  |
 | Express I | 1981 to 1993 | no | no | no |  |  |  |  |
@@ -11740,32 +11961,32 @@ Share of generations with data; empty where the question does not apply.
 | Tiago I | from 2016 | no | yes | no | no | no | no | partly |
 | Nexon I | from 2017 | no | yes | no | no | no | no | partly |
 | Harrier I | from 2019 | no | no | no | no | no | no | partly |
-| Safari II | from 2021 | no | yes | no | no | no | no | partly |
+| Safari II | from 2021 | no | no | no | no | no | no | partly |
 | Punch I | from 2021 | no | yes | no | no | no | no | partly |
 | Curvv I | from 2024 | no | no | no | no | no | no | partly |
 | Indica I | 1998 to 2008 | no | no | no | no | no | no | no |
 | Indica II | 2008 to 2015 | no | no | no | no | no | no | no |
-| Indigo I | 2002 to 2018 | no | no | no | no | no | no | no |
+| Indigo I | 2002 to 2018 | no | partly | no | no | no | no | no |
 | Indigo Manza I | 2009 to 2016 | no | no | no | no | no | no | no |
 | Sumo I | 1994 to 2019 | no | no | no | no | no | no | no |
 | Sumo Grande I | 2008 to 2016 | no | no | no | no | no | no | no |
 | Safari I | 1998 to 2019 | no | no | no | no | no | no | no |
 | Sierra I | 1991 to 2003 | no | no | no |  |  |  |  |
 | Sierra II | from 2025 | no | no | no | no | no | no | no |
-| Estate I | 1992 to 2000 | no | no | no |  |  |  |  |
+| Estate I | 1992 to 2000 | no | partly | no |  |  |  |  |
 | Telcoline I | 1988 to 2008 | no | no | no | no | no | no | no |
 | Xenon I | from 2006 | no | no | no | no | no | no | no |
-| Nano I | 2008 to 2018 | no | no | no | no | no | no | no |
-| Aria I | 2010 to 2017 | no | no | no | no | no | no | no |
-| Zest I | 2014 to 2019 | no | no | no | no | no | no | no |
-| Bolt I | 2014 to 2019 | no | no | no | no | no | no | no |
-| Tigor I | from 2017 | no | no | no | no | no | no | no |
-| Hexa I | 2016 to 2020 | no | no | no | no | no | no | no |
+| Nano I | 2008 to 2018 | no | yes | no | no | no | no | no |
+| Aria I | 2010 to 2017 | no | yes | no | no | no | no | no |
+| Zest I | 2014 to 2019 | no | yes | no | no | no | no | no |
+| Bolt I | 2014 to 2019 | no | yes | no | no | no | no | no |
+| Tigor I | from 2017 | no | yes | no | no | no | no | no |
+| Hexa I | 2016 to 2020 | no | yes | no | no | no | no | no |
 | Altroz I | from 2020 | no | no | no | no | no | no | no |
 | Ace I | from 2005 | no | no | no | no | no | no | no |
 | Magic I | from 2007 | no | no | no | no | no | no | no |
 | Venture I | 2010 to 2017 | no | no | no | no | no | no | no |
-| Winger I | from 2007 | no | no | no | no | no | no | no |
+| Winger I | from 2007 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -11773,14 +11994,14 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 107 I | 1946 to 1947 |  | no | no |  |  |  |  |
-| 57 I | 1931 to 1949 |  | no | no |  |  |  |  |
-| 600 I | 1948 to 1952 |  | no | no |  |  |  |  |
-| 603 I and II | 1956 to 1975 |  | no | no |  |  |  |  |
-| 613 I | 1974 to 1996 | no | no | no |  |  |  |  |
-| 700 I | 1996 to 1999 | no | no | no | no |  | no | no |
-| 87 I | 1937 to 1950 |  | no | no |  |  |  |  |
-| Beta I | 1996 to 1999 | no | no | no | no |  | no | no |
+| 107 I | 1946 to 1947 |  | yes | no |  |  |  |  |
+| 57 I | 1931 to 1949 |  | partly | no |  |  |  |  |
+| 600 I | 1948 to 1952 |  | partly | no |  |  |  |  |
+| 603 I and II | 1956 to 1975 |  | yes | no |  |  |  |  |
+| 613 I | 1974 to 1996 | no | partly | no |  |  |  |  |
+| 700 I | 1996 to 1999 | no | yes | no | no |  | no | no |
+| 87 I | 1937 to 1950 |  | yes | no |  |  |  |  |
+| Beta I | 1996 to 1999 | no | yes | no | no |  | no | no |
 
 </details>
 
@@ -11789,7 +12010,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Opensky I | from 2025 | no | no |  | no | no | no | no |
-| Zero I | 2010 to 2011 | no | no |  | no | no | no | no |
+| Zero I | 2010 to 2011 | no | partly |  | no | no | no | no |
 
 </details>
 
@@ -11860,9 +12081,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Eight I | from 2024 | no | no | no | no | no | no | no |
-| Nine I | from 2025 | no | no | no | no | no | no | no |
-| Six I | from 2024 | no | no | no | no | no | no | no |
+| Eight I | from 2024 | no | yes | no | no | no | no | no |
+| Nine I | from 2025 | no | yes | no | no | no | no | no |
+| Six I | from 2024 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -11900,7 +12121,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| ZZ I | 1996 to 2000 | no | no | no |  |  |  |  |
+| ZZ I | 1996 to 2000 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -12032,8 +12253,8 @@ Share of generations with data; empty where the question does not apply.
 | Crown Signia I | from 2025 | yes | yes | no | no | yes | yes | no |
 | Grand Highlander I | from 2024 | yes | yes | no | yes | yes | yes | no |
 | Yaris iA I | 2017 to 2018 | yes | no | no | yes | yes | yes | no |
-| Avensis Verso XM20 | 2001 to 2009 | yes | no | no | no | yes | yes | no |
-| T100 I | 1993 to 1998 | yes | no | no | no |  | yes | no |
+| Avensis Verso XM20 | 2001 to 2009 | yes | partly | no | no | yes | yes | no |
+| T100 I | 1993 to 1998 | yes | partly | no | no |  | yes | no |
 | Avalon XX10 | 1995 to 1999 | yes | no | no | yes |  | yes | no |
 | Avalon XX40 | 2013 to 2018 | yes | no | no | yes | yes | yes | no |
 | Camry Solara I | 1999 to 2003 | yes | no | no | no |  | yes | no |
@@ -12057,35 +12278,35 @@ Share of generations with data; empty where the question does not apply.
 | Avanza W100 | from 2021 | no | no | no | yes | yes | yes | no |
 | Rush J200 | 2006 to 2017 | yes | no | no | no | yes | yes | no |
 | Rush F800 | from 2017 | yes | no | no | no | yes | yes | no |
-| Cami J100 | 1999 to 2006 | no | no | no | no |  | yes | no |
-| Calya B400 | from 2016 | no | no | no | no | yes | yes | no |
+| Cami J100 | 1999 to 2006 | no | yes | no | no |  | yes | no |
+| Calya B400 | from 2016 | no | yes | no | no | yes | yes | no |
 | Agya B100 | 2013 to 2023 | no | no | no | no | yes | yes | no |
 | Agya A350 | from 2023 | no | no | no | no | yes | yes | no |
-| Raize A200 | from 2019 | yes | no | no | no | yes | yes | no |
-| Roomy M900 | from 2016 | no | no | no | no | yes | yes | no |
+| Raize A200 | from 2019 | yes | yes | no | no | yes | yes | no |
+| Roomy M900 | from 2016 | no | yes | no | no | yes | yes | no |
 | Passo AC10 | 2004 to 2010 | no | no | no | no | yes | yes | no |
 | Passo AC30 | 2010 to 2016 | no | no | no | no | yes | yes | no |
 | Passo M700 | 2016 to 2023 | no | no | no | no | yes | yes | no |
-| Passo Sette M502 | 2008 to 2012 | no | no | no | no | yes | yes | no |
-| Duet M100 | 1998 to 2005 | no | no | no | no |  | yes | no |
+| Passo Sette M502 | 2008 to 2012 | no | yes | no | no | yes | yes | no |
+| Duet M100 | 1998 to 2005 | no | yes | no | no |  | yes | no |
 | Vios XP40 | 2002 to 2014 | yes | no | no | partly | yes | yes | no |
 | Vios AC100 | from 2022 | yes | no | no | partly | yes | yes | no |
 | Vios XP90 | 2005 to 2016 | yes | no | no | partly | yes | yes | no |
-| Vios XP150 | from 2013 | yes | no | no | partly | yes | yes | no |
-| Yaris XP150 | from 2013 | yes | no | no | yes | yes | yes | no |
+| Vios XP150 | from 2013 | yes | partly | no | partly | yes | yes | no |
+| Yaris XP150 | from 2013 | yes | partly | no | yes | yes | yes | no |
 | Yaris Cross AC200 | from 2023 | no | no | no | yes | yes | yes | no |
-| Platz XP10 | 1999 to 2012 | no | no | no | no | yes | yes | no |
-| Etios AK10 | 2010 to 2023 | no | no | no | no | yes | yes | no |
-| Hilux Champ AN110 | from 2023 | no | no | no | no | yes | yes | no |
+| Platz XP10 | 1999 to 2012 | no | partly | no | no | yes | yes | no |
+| Etios AK10 | 2010 to 2023 | no | partly | no | no | yes | yes | no |
+| Hilux Champ AN110 | from 2023 | no | yes | no | no | yes | yes | no |
 | Hilux N10 | 1968 to 1972 |  | no | no |  |  |  |  |
 | Hilux N20 | 1972 to 1978 |  | no | no |  |  |  |  |
 | Hilux N30 | 1978 to 1988 | yes | no | no |  |  |  |  |
 | Hilux N50 | 1983 to 1998 | yes | no | no |  |  |  |  |
-| Corolla E10 | 1966 to 1970 |  | no | no |  |  |  |  |
+| Corolla E10 | 1966 to 1970 |  | partly | no |  |  |  |  |
 | Corolla E20 | 1970 to 1978 |  | no | no |  |  |  |  |
 | Corolla E30 | 1974 to 1981 | no | no | no |  |  |  |  |
-| Corolla E160 | 2012 to 2025 | no | no | no | yes | yes | yes | no |
-| Corolla Rumion E150 | 2007 to 2015 | no | no | no | no | yes | yes | no |
+| Corolla E160 | 2012 to 2025 | no | yes | no | yes | yes | yes | no |
+| Corolla Rumion E150 | 2007 to 2015 | no | partly | no | no | yes | yes | no |
 | Corolla Spacio E110 | 1997 to 2001 | no | no | no | no |  | yes | no |
 | Corolla Spacio E120 | 2001 to 2007 | no | no | no | no |  | yes | no |
 | Sprinter Carib AL25 | 1982 to 1987 | no | no | no |  |  |  |  |
@@ -12103,7 +12324,7 @@ Share of generations with data; empty where the question does not apply.
 | Ist XP110 | 2007 to 2016 | no | no | no | no | yes | yes | no |
 | bB XP30 | 2000 to 2005 | no | no | no | no |  | yes | no |
 | bB QNC20 | 2005 to 2016 | no | no | no | no | yes | yes | no |
-| WiLL Vi NCP19 | 2000 to 2001 | no | no | no | no |  | yes | no |
+| WiLL Vi NCP19 | 2000 to 2001 | no | partly | no | no |  | yes | no |
 | WiLL VS E12 | 2001 to 2004 | no | no | no | no |  | yes | no |
 | WiLL Cypha NCP7 | 2002 to 2005 | no | no | no | no |  | yes | no |
 | Raum XZ10 | 1997 to 2003 | no | no | no | no |  | yes | no |
@@ -12117,12 +12338,12 @@ Share of generations with data; empty where the question does not apply.
 | Sienta XP80 | 2003 to 2015 | no | no | no | no | yes | yes | no |
 | Sienta XP170 | 2015 to 2025 | no | no | no | no | yes | yes | no |
 | Sienta XP210 | from 2022 | no | no | no | no | yes | yes | no |
-| Isis ZGM10 | 2004 to 2017 | no | no | no | no | yes | yes | no |
+| Isis ZGM10 | 2004 to 2017 | no | yes | no | no | yes | yes | no |
 | Wish AE10 | 2003 to 2009 | no | no | no | no | yes | yes | no |
 | Wish AE20 | 2009 to 2017 | no | no | no | no | yes | yes | no |
-| Gaia XM10 | 1998 to 2004 | no | no | no | no |  | yes | no |
+| Gaia XM10 | 1998 to 2004 | no | yes | no | no |  | yes | no |
 | Nadia XN10 | 1998 to 2003 | no | no | no | no |  | yes | no |
-| Opa XT10 | 2000 to 2005 | no | no | no | no |  | yes | no |
+| Opa XT10 | 2000 to 2005 | no | yes | no | no |  | yes | no |
 | Caldina T190 | 1992 to 2002 | no | no | no |  |  |  |  |
 | Caldina T210 | 1997 to 2002 | no | no | no | no |  | yes | no |
 | Caldina T240 | 2002 to 2007 | no | no | no | no |  | yes | no |
@@ -12152,7 +12373,7 @@ Share of generations with data; empty where the question does not apply.
 | Carina ED T160 | 1985 to 1989 | no | no | no |  |  |  |  |
 | Carina ED T180 | 1989 to 1993 | no | no | no |  |  |  |  |
 | Carina ED T200 | 1993 to 1998 | no | no | no |  |  |  |  |
-| Curren T200 | 1994 to 1998 | no | no | no |  |  |  |  |
+| Curren T200 | 1994 to 1998 | no | yes | no |  |  |  |  |
 | Camry A40 | 1979 to 1982 | no | no | no |  |  |  |  |
 | Camry V10 | 1982 to 1986 | no | no | no |  |  |  |  |
 | Camry V20 | 1986 to 1992 | no | no | no |  |  |  |  |
@@ -12176,7 +12397,7 @@ Share of generations with data; empty where the question does not apply.
 | Crown S200 | 2008 to 2015 | no | no | no | yes | yes | yes | no |
 | Crown S210 | 2012 to 2020 | no | no | no | yes | yes | yes | no |
 | Crown S220 | 2018 to 2022 | no | no | no | yes | yes | yes | no |
-| Crown Sport S236 | from 2023 | no | no | no | no | yes | yes | no |
+| Crown Sport S236 | from 2023 | no | yes | no | no | yes | yes | no |
 | Crown Sedan S230 | from 2023 | no | no | no | no | yes | yes | no |
 | Crown Majesta S140 | 1991 to 1995 | no | no | no |  |  |  |  |
 | Crown Majesta S150 | 1995 to 1999 | no | no | no |  |  |  |  |
@@ -12184,8 +12405,8 @@ Share of generations with data; empty where the question does not apply.
 | Crown Majesta S180 | 2004 to 2010 | no | no | no | no | yes | yes | no |
 | Crown Majesta S200 | 2009 to 2015 | no | no | no | no | yes | yes | no |
 | Crown Majesta S210 | 2013 to 2020 | no | no | no | no | yes | yes | no |
-| Comfort XS10 | 1995 to 2018 | no | no | no |  |  |  |  |
-| JPN Taxi NTP10 | from 2017 | no | no | no | no | yes | yes | no |
+| Comfort XS10 | 1995 to 2018 | no | yes | no |  |  |  |  |
+| JPN Taxi NTP10 | from 2017 | no | yes | no | no | yes | yes | no |
 | Century G20 | 1967 to 1997 | no | no | no |  |  |  |  |
 | Century G50 | 1997 to 2017 | no | no | no | no | yes | yes | no |
 | Century G60 | from 2018 | no | no | no | no | yes | yes | no |
@@ -12201,9 +12422,9 @@ Share of generations with data; empty where the question does not apply.
 | Mark II X110 | 2000 to 2007 | no | no | no | no |  | yes | no |
 | Mark X X120 | 2004 to 2010 | no | no | no | no | yes | yes | no |
 | Mark X X130 | 2009 to 2019 | no | no | no | no | yes | yes | no |
-| Mark X ZiO NA10 | 2007 to 2013 | no | no | no | no | yes | yes | no |
-| Progrès XG10 | 1998 to 2007 | no | no | no | no |  | yes | no |
-| Brevis XG10 | 2001 to 2007 | no | no | no | no |  | yes | no |
+| Mark X ZiO NA10 | 2007 to 2013 | no | yes | no | no | yes | yes | no |
+| Progrès XG10 | 1998 to 2007 | no | yes | no | no |  | yes | no |
+| Brevis XG10 | 2001 to 2007 | no | partly | no | no |  | yes | no |
 | Altezza XE10 | 1998 to 2005 | no | no | no | no |  | yes | no |
 | Aristo S140 | 1991 to 1997 | no | no | no |  |  |  |  |
 | Aristo S160 | 1997 to 2005 | no | no | no | no |  | yes | no |
@@ -12214,7 +12435,7 @@ Share of generations with data; empty where the question does not apply.
 | Harrier XU30 | 2003 to 2013 | no | no | no | no | yes | yes | no |
 | Harrier XU60 | 2013 to 2020 | no | no | no | no | yes | yes | no |
 | Harrier XU80 | from 2020 | no | no | no | no | yes | yes | no |
-| Voltz E130 | 2002 to 2004 | no | no | no | no |  | yes | no |
+| Voltz E130 | 2002 to 2004 | no | yes | no | no |  | yes | no |
 | Cavalier III | 1995 to 2000 | no | no | no |  |  |  |  |
 | Soarer Z10 | 1981 to 1985 | no | no | no |  |  |  |  |
 | Soarer Z20 | 1986 to 1991 | no | no | no |  |  |  |  |
@@ -12242,8 +12463,8 @@ Share of generations with data; empty where the question does not apply.
 | Publica P10 | 1961 to 1966 |  | no | no |  |  |  |  |
 | Publica P20 | 1966 to 1971 |  | no | no |  |  |  |  |
 | Publica P30 | 1969 to 1988 | no | no | no |  |  |  |  |
-| Sports 800 UP15 | 1965 to 1969 |  | no | no |  |  |  |  |
-| 2000GT F10 | 1967 to 1970 |  | no | no |  |  |  |  |
+| Sports 800 UP15 | 1965 to 1969 |  | yes | no |  |  |  |  |
+| 2000GT F10 | 1967 to 1970 |  | yes | no |  |  |  |  |
 | Starlet P40 | 1973 to 1978 |  | no | no |  |  |  |  |
 | Starlet P60 | 1978 to 1984 | no | no | no |  |  |  |  |
 | Starlet P70 | 1984 to 1989 | no | no | no |  |  |  |  |
@@ -12252,20 +12473,20 @@ Share of generations with data; empty where the question does not apply.
 | Celica A60 | 1981 to 1985 | no | no | no |  |  |  |  |
 | Supra A40 | 1978 to 1981 | no | no | no |  |  |  |  |
 | Supra A60 | 1981 to 1985 | no | no | no |  |  |  |  |
-| Sera EXY10 | 1990 to 1995 | no | no | no |  |  |  |  |
-| Mega Cruiser BXD20 | 1995 to 2001 | no | no | no |  |  |  |  |
+| Sera EXY10 | 1990 to 1995 | no | yes | no |  |  |  |  |
+| Mega Cruiser BXD20 | 1995 to 2001 | no | yes | no |  |  |  |  |
 | Blizzard LD10 | 1980 to 1984 | no | no | no |  |  |  |  |
 | Blizzard LD20 | 1984 to 1990 | no | no | no |  |  |  |  |
 | Land Cruiser J20 | 1955 to 1968 |  | no | no |  |  |  |  |
 | Land Cruiser J40 | 1960 to 2001 | no | no | no |  |  |  |  |
 | Land Cruiser J50 | 1967 to 1980 |  | no | no |  |  |  |  |
-| Land Cruiser J60 | 1980 to 1992 | no | no | no |  |  |  |  |
-| Land Cruiser FJ J240 | from 2026 | no | no | no | no | yes | yes | no |
+| Land Cruiser J60 | 1980 to 1992 | no | partly | no |  |  |  |  |
+| Land Cruiser FJ J240 | from 2026 | no | yes | no | no | yes | yes | no |
 | Stout K40 | 1960 to 1978 |  | no | no |  |  |  |  |
 | Stout K110 | 1978 to 2000 | no | no | no |  |  |  |  |
-| Sai AZK10 | 2009 to 2017 | no | no | no | no | yes | yes | no |
-| C+pod RMV12 | 2021 to 2024 | no | no |  | no | yes | yes | no |
-| bZ3 EA10 | from 2023 | no | no |  | no | yes | yes | no |
+| Sai AZK10 | 2009 to 2017 | no | yes | no | no | yes | yes | no |
+| C+pod RMV12 | 2021 to 2024 | no | yes |  | no | yes | yes | no |
+| bZ3 EA10 | from 2023 | no | yes |  | no | yes | yes | no |
 | bZ3X EG10 | from 2025 | no | no |  | no | yes | yes | no |
 | bZ5 EA11 | from 2025 | no | no |  | no | yes | yes | no |
 | bZ7 EP10 | from 2026 | no | no |  | no | yes | yes | no |
@@ -12275,11 +12496,11 @@ Share of generations with data; empty where the question does not apply.
 | Urban Cruiser YF | 2020 to 2022 | no | no | no | no | yes | yes | no |
 | Urban Cruiser Hyryder YM | from 2022 | no | no | no | no | yes | yes | no |
 | Urban Cruiser Taisor WDB3S | from 2024 | no | no | no | no | yes | yes | no |
-| Belta AVB | 2021 to 2025 | no | no | no | no | yes | yes | no |
-| Yaris Verso XP20 | 1999 to 2005 | no | no | no | no |  | yes | no |
+| Belta AVB | 2021 to 2025 | no | yes | no | no | yes | yes | no |
+| Yaris Verso XP20 | 1999 to 2005 | no | yes | no | no |  | yes | no |
 | 4Runner N60 | 1983 to 1989 | no | no | no |  |  |  |  |
 | 4Runner N120 | 1989 to 1995 | no | no | no |  |  |  |  |
-| Deliboy XC10 | 1989 to 1995 | no | no | no |  |  |  |  |
+| Deliboy XC10 | 1989 to 1995 | no | yes | no |  |  |  |  |
 | Fortuner AN50 | 2004 to 2015 | no | no | no | partly | yes | yes | no |
 | Fortuner AN150 | from 2015 | yes | no | no | yes | yes | yes | no |
 | Aqua NHP10 | 2011 to 2021 | yes | no | no | yes | yes | yes | no |
@@ -12318,32 +12539,32 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | Super 7 I | 1930 to 1934 |  | no | no |  |  |  |  |
-| Super 9 I | 1931 to 1933 |  | no | no |  |  |  |  |
+| Super 9 I | 1931 to 1933 |  | partly | no |  |  |  |  |
 | Gloria I | 1933 to 1938 |  | no | no |  |  |  |  |
 | Dolomite I | 1934 to 1940 |  | no | no |  |  |  |  |
-| Renown I | 1946 to 1954 |  | no | no |  |  |  |  |
-| Roadster I | 1946 to 1949 |  | no | no |  |  |  |  |
-| Mayflower I | 1949 to 1953 |  | no | no |  |  |  |  |
-| TR2 I | 1953 to 1955 |  | no | no |  |  |  |  |
-| TR3 I | 1955 to 1962 |  | no | no |  |  |  |  |
-| Italia I | 1959 to 1962 |  | no | no |  |  |  |  |
-| TR4 I | 1961 to 1965 |  | no | no |  |  |  |  |
+| Renown I | 1946 to 1954 |  | partly | no |  |  |  |  |
+| Roadster I | 1946 to 1949 |  | partly | no |  |  |  |  |
+| Mayflower I | 1949 to 1953 |  | yes | no |  |  |  |  |
+| TR2 I | 1953 to 1955 |  | yes | no |  |  |  |  |
+| TR3 I | 1955 to 1962 |  | yes | no |  |  |  |  |
+| Italia I | 1959 to 1962 |  | yes | no |  |  |  |  |
+| TR4 I | 1961 to 1965 |  | yes | no |  |  |  |  |
 | TR4A I | 1965 to 1967 |  | no | no |  |  |  |  |
-| TR5 I | 1967 to 1968 |  | no | no |  |  |  |  |
-| TR6 I | 1968 to 1976 |  | no | no |  |  |  |  |
-| TR7 I | 1974 to 1981 | no | no | no |  |  |  |  |
+| TR5 I | 1967 to 1968 |  | yes | no |  |  |  |  |
+| TR6 I | 1968 to 1976 |  | yes | no |  |  |  |  |
+| TR7 I | 1974 to 1981 | no | partly | no |  |  |  |  |
 | TR8 I | 1978 to 1981 | no | no | no |  |  |  |  |
-| Herald I | 1959 to 1971 |  | no | no |  |  |  |  |
-| Vitesse I | 1962 to 1971 |  | no | no |  |  |  |  |
-| Spitfire I | 1962 to 1980 |  | no | no |  |  |  |  |
-| GT6 I | 1966 to 1973 |  | no | no |  |  |  |  |
-| 2000 I | 1963 to 1977 |  | no | no |  |  |  |  |
-| 1300 I | 1965 to 1970 |  | no | no |  |  |  |  |
-| 1500 I | 1970 to 1976 |  | no | no |  |  |  |  |
-| Toledo I | 1970 to 1976 |  | no | no |  |  |  |  |
+| Herald I | 1959 to 1971 |  | yes | no |  |  |  |  |
+| Vitesse I | 1962 to 1971 |  | yes | no |  |  |  |  |
+| Spitfire I | 1962 to 1980 |  | yes | no |  |  |  |  |
+| GT6 I | 1966 to 1973 |  | partly | no |  |  |  |  |
+| 2000 I | 1963 to 1977 |  | partly | no |  |  |  |  |
+| 1300 I | 1965 to 1970 |  | yes | no |  |  |  |  |
+| 1500 I | 1970 to 1976 |  | yes | no |  |  |  |  |
+| Toledo I | 1970 to 1976 |  | yes | no |  |  |  |  |
 | Dolomite II | 1972 to 1980 |  | no | no |  |  |  |  |
-| Stag I | 1970 to 1977 |  | no | no |  |  |  |  |
-| Acclaim I | 1981 to 1984 | no | no | no |  |  |  |  |
+| Stag I | 1970 to 1977 |  | yes | no |  |  |  |  |
+| Acclaim I | 1981 to 1984 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -12362,7 +12583,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 48 I | 1947 to 1948 |  | no | no |  |  |  |  |
+| 48 I | 1947 to 1948 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -12373,22 +12594,22 @@ Share of generations with data; empty where the question does not apply.
 | Grantura I | 1958 to 1967 |  | no | no |  |  |  |  |
 | Vixen I | 1967 to 1973 |  | no | no |  |  |  |  |
 | Tuscan I | 1967 to 1971 |  | no | no |  |  |  |  |
-| M Series I | 1972 to 1979 |  | no | no |  |  |  |  |
-| Tasmin I | 1980 to 1987 | no | no | no |  |  |  |  |
+| M Series I | 1972 to 1979 |  | partly | no |  |  |  |  |
+| Tasmin I | 1980 to 1987 | no | yes | no |  |  |  |  |
 | 350i I | 1983 to 1989 | no | no | no |  |  |  |  |
-| 390SE I | 1984 to 1989 | no | no | no |  |  |  |  |
-| 420 SEAC I | 1986 to 1988 | no | no | no |  |  |  |  |
+| 390SE I | 1984 to 1989 | no | yes | no |  |  |  |  |
+| 420 SEAC I | 1986 to 1988 | no | yes | no |  |  |  |  |
 | S I | 1987 to 1994 | no | no | no |  |  |  |  |
 | 400SE I | 1988 to 1991 | no | no | no |  |  |  |  |
-| 450 SEAC I | 1988 to 1989 | no | no | no |  |  |  |  |
-| Griffith I | 1991 to 2002 | yes | no | no |  |  |  |  |
-| Chimaera I | 1992 to 2003 | yes | no | no |  |  |  |  |
-| Cerbera I | 1996 to 2006 | yes | no | no |  |  |  |  |
+| 450 SEAC I | 1988 to 1989 | no | yes | no |  |  |  |  |
+| Griffith I | 1991 to 2002 | yes | partly | no |  |  |  |  |
+| Chimaera I | 1992 to 2003 | yes | yes | no |  |  |  |  |
+| Cerbera I | 1996 to 2006 | yes | yes | no |  |  |  |  |
 | Tuscan II | 1999 to 2006 | yes | no | no |  |  |  |  |
 | Typhon I | 2000 to 2006 | no | no | no |  |  |  |  |
-| Tamora I | 2002 to 2006 | no | no | no |  |  |  |  |
-| T350 I | 2002 to 2006 | yes | no | no |  |  |  |  |
-| Sagaris I | 2005 to 2006 | no | no | no |  |  |  |  |
+| Tamora I | 2002 to 2006 | no | yes | no |  |  |  |  |
+| T350 I | 2002 to 2006 | yes | yes | no |  |  |  |  |
+| Sagaris I | 2005 to 2006 | no | yes | no |  |  |  |  |
 
 </details>
 
@@ -12404,10 +12625,10 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 469 I | 1972 to 2013 | no | no | no | no | no | no | no |
+| 469 I | 1972 to 2013 | no | yes | no | no | no | no | no |
 | 452 Bukhanka I | from 1965 | no | no | no | no | no | no | no |
 | Hunter I | from 2003 | no | no | no | no | no | no | no |
-| Patriot I | from 2005 | no | no | no | no | no | no | no |
+| Patriot I | from 2005 | no | partly | no | no | no | no | no |
 | Pickup I | from 2008 | no | no | no | no | no | no | no |
 | Profi I | from 2017 | no | no | no | no | no | no | no |
 | Simbir I | 2000 to 2005 | no | no | no |  |  |  |  |
@@ -12444,6 +12665,17 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
+<details><summary>Vanden Plas (4)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Princess 3-Litre I | 1959 to 1964 |  | no | no |  |  |  |  |
+| Princess R I | 1964 to 1968 |  | no | no |  |  |  |  |
+| Princess 1100/1300 I | 1964 to 1974 |  | no | no |  |  |  |  |
+| 1500 I | 1974 to 1982 | no | no | no |  |  |  |  |
+
+</details>
+
 <details><summary>Vanderhall (3)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
@@ -12458,15 +12690,15 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Cadet VY | 1930 to 1933 |  | no | no |  |  |  |  |
+| Cadet VY | 1930 to 1933 |  | partly | no |  |  |  |  |
 | Eighty T | 1930 to 1933 |  | no | no |  |  |  |  |
 | Light Six AS | 1933 to 1935 |  | no | no |  |  |  |  |
 | Light Six D | 1935 to 1938 |  | no | no |  |  |  |  |
 | Big Six BX | 1934 to 1936 |  | no | no |  |  |  |  |
 | 25 G | 1937 to 1940 |  | no | no |  |  |  |  |
-| 10-4 H | 1937 to 1947 |  | no | no |  |  |  |  |
+| 10-4 H | 1937 to 1947 |  | partly | no |  |  |  |  |
 | 12-4 I | 1939 to 1946 |  | no | no |  |  |  |  |
-| 14-6 J | 1939 to 1948 |  | no | no |  |  |  |  |
+| 14-6 J | 1939 to 1948 |  | partly | no |  |  |  |  |
 | Wyvern LIX | 1948 to 1951 |  | no | no |  |  |  |  |
 | Wyvern E | 1951 to 1957 |  | no | no |  |  |  |  |
 | Velox L | 1948 to 1951 |  | no | no |  |  |  |  |
@@ -12488,8 +12720,8 @@ Share of generations with data; empty where the question does not apply.
 | Viva HA | 1963 to 1966 |  | no | no |  |  |  |  |
 | Viva HB | 1966 to 1970 |  | no | no |  |  |  |  |
 | Viva HC | 1970 to 1979 |  | no | no |  |  |  |  |
-| Firenza HC | 1970 to 1975 |  | no | no |  |  |  |  |
-| Magnum HC | 1973 to 1978 |  | no | no |  |  |  |  |
+| Firenza HC | 1970 to 1975 |  | yes | no |  |  |  |  |
+| Magnum HC | 1973 to 1978 |  | yes | no |  |  |  |  |
 | Chevette I | 1975 to 1984 | no | no | no |  |  |  |  |
 | Monaro I | 2004 to 2006 | no | no | no | no |  | no | no |
 | VXR8 I | 2007 to 2017 | no | no | no | no | yes | no | no |
@@ -12500,8 +12732,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| M12 I | 1995 to 1999 | no | no | no | no |  | no | no |
-| W8 I | 1989 to 1993 | no | no | no |  |  |  |  |
+| M12 I | 1995 to 1999 | no | partly | no | no |  | no | no |
+| W8 I | 1989 to 1993 | no | partly | no |  |  |  |  |
 
 </details>
 
@@ -12519,7 +12751,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Sarthe I | 2015 to 2015 | no | no | no | no | no | no | no |
+| Sarthe I | 2015 to 2015 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -12527,9 +12759,9 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 400 GT I | 1994 to 1997 | no | no | no |  |  |  |  |
-| Atlantique I | 1991 to 2000 | no | no | no |  |  |  |  |
-| Fétish I | 2004 to 2015 | no | no |  | no | no | no | no |
+| 400 GT I | 1994 to 1997 | no | yes | no |  |  |  |  |
+| Atlantique I | 1991 to 2000 | no | yes | no |  |  |  |  |
+| Fétish I | 2004 to 2015 | no | yes |  | no | no | no | no |
 | MVS Coupé I | 1987 to 1996 | no | no | no |  |  |  |  |
 
 </details>
@@ -12538,14 +12770,14 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| D50 I | 2012 to 2016 | no | no | no | no | no | no | no |
-| D60 I | from 2017 | no | no | no | no | no | no | no |
-| M50V I | 2016 to 2020 | no | no | no | no | no | no | no |
-| R30 I | 2014 to 2017 | no | no | no | no | no | no | no |
-| R50 I | 2012 to 2016 | no | no | no | no | no | no | no |
+| D50 I | 2012 to 2016 | no | yes | no | no | no | no | no |
+| D60 I | from 2017 | no | yes | no | no | no | no | no |
+| M50V I | 2016 to 2020 | no | partly | no | no | no | no | no |
+| R30 I | 2014 to 2017 | no | yes | no | no | no | no | no |
+| R50 I | 2012 to 2016 | no | yes | no | no | no | no | no |
 | T60 I | from 2018 | no | no | no | no | no | no | no |
-| T70 I | 2014 to 2020 | no | no | no | no | no | no | no |
-| T90 I | 2016 to 2022 | no | no | no | no | no | no | no |
+| T70 I | 2014 to 2020 | no | partly | no | no | no | no | no |
+| T90 I | 2016 to 2022 | no | partly | no | no | no | no | no |
 | V-Online I | from 2021 | no | no | no | no | no | no | no |
 | VX6 I | from 2023 | no | no |  | no | no | no | no |
 | Xing I | from 2020 | no | no | no | no | no | no | no |
@@ -12558,7 +12790,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 400 I | 1957 to 1961 |  | no | no |  |  |  |  |
+| 400 I | 1957 to 1961 |  | yes | no |  |  |  |  |
 
 </details>
 
@@ -12590,7 +12822,7 @@ Share of generations with data; empty where the question does not apply.
 | GAZ-24 I | 1970 to 1992 | no | no | no |  |  |  |  |
 | GAZ-3102 I | 1982 to 2009 | no | no | no | no | no | no | no |
 | GAZ-3110 I | 1997 to 2009 | no | no | no | no | no | no | no |
-| Siber I | 2008 to 2010 | no | no | no | no | no | no | no |
+| Siber I | 2008 to 2010 | no | yes | no | no | no | no | no |
 | GAZ-3105 I | 1992 to 1996 | no | no | no |  |  |  |  |
 | GAZ-3111 I | 2000 to 2004 | no | no | no |  |  |  |  |
 | K50 I | from 2026 | no | no | no | no | no | no | no |
@@ -12697,28 +12929,28 @@ Share of generations with data; empty where the question does not apply.
 | Amarok II | from 2022 | yes | yes | no | yes | yes | yes | partly |
 | ID. Polo I | from 2026 | yes | yes |  | no | yes | yes | no |
 | ID. Cross I | from 2026 | yes | yes |  | no | yes | yes | no |
-| Virtus I | from 2018 | yes | no | no | yes | yes | yes | no |
+| Virtus I | from 2018 | yes | yes | no | yes | yes | yes | no |
 | 1500 I | 1982 to 1991 | no | no | no |  |  |  |  |
-| Apollo I | 1989 to 1992 | no | no | no |  |  |  |  |
-| Brasília I | 1973 to 1982 | no | no | no |  |  |  |  |
+| Apollo I | 1989 to 1992 | no | yes | no |  |  |  |  |
+| Brasília I | 1973 to 1982 | no | yes | no |  |  |  |  |
 | Carat I | 1987 to 1991 | no | no | no |  |  |  |  |
-| Citi Golf I | 1984 to 2009 | no | no | no |  |  |  |  |
+| Citi Golf I | 1984 to 2009 | no | yes | no |  |  |  |  |
 | Corsar I | 1984 to 1988 | no | no | no |  |  |  |  |
 | Gacel I | 1983 to 1993 | no | no | no |  |  |  |  |
 | Gol G1 | 1980 to 1996 | no | no | no |  |  |  |  |
 | Gol G2 to G4 | 1994 to 2015 | yes | no | no | no | yes | yes | no |
 | Gol G5 to G8 | 2008 to 2023 | yes | no | no | no | yes | yes | no |
 | Logus I | 1993 to 1997 | no | no | no |  |  |  |  |
-| Parati I | 1982 to 2012 | no | no | no | no | yes | yes | no |
+| Parati I | 1982 to 2012 | no | partly | no | no | yes | yes | no |
 | Pointer I | 1993 to 1996 | no | no | no |  |  |  |  |
 | Polo Vivo II | from 2018 | no | no | no | no | yes | yes | no |
-| SP2 I | 1972 to 1975 |  | no | no |  |  |  |  |
+| SP2 I | 1972 to 1975 |  | yes | no |  |  |  |  |
 | Santana Quantum I | 1985 to 2003 | no | no | no |  |  |  |  |
 | Saveiro G1 to G4 | 1982 to 2009 | no | no | no |  |  |  |  |
 | Saveiro G5 and later | from 2009 | yes | no | no | no | yes | yes | no |
 | Senda I | 1991 to 1997 | no | no | no |  |  |  |  |
 | SpaceFox I | 2006 to 2019 | yes | no | no | no | yes | yes | no |
-| Tera I | from 2025 | no | no | no | no | yes | yes | no |
+| Tera I | from 2025 | no | partly | no | no | yes | yes | no |
 | Voyage I | 1981 to 1996 | no | no | no |  |  |  |  |
 | Voyage II | 2008 to 2023 | yes | no | no | no | yes | yes | no |
 | 1600 (Brazil) I | 1968 to 1975 |  | no | no |  |  |  |  |
@@ -12727,22 +12959,22 @@ Share of generations with data; empty where the question does not apply.
 | Santana (Brazil) I | 1984 to 2006 | no | no | no |  |  |  |  |
 | Kübelwagen Typ 82 | 1940 to 1945 |  | no | no |  |  |  |  |
 | Schwimmwagen Typ 166 | 1942 to 1944 |  | no | no |  |  |  |  |
-| Kommandeurswagen Typ 87 | 1941 to 1946 |  | no | no |  |  |  |  |
+| Kommandeurswagen Typ 87 | 1941 to 1946 |  | yes | no |  |  |  |  |
 | Hebmüller Cabriolet Typ 14A | 1949 to 1953 |  | no | no |  |  |  |  |
-| Transporter T1 | 1950 to 1967 |  | no | no |  |  |  |  |
+| Transporter T1 | 1950 to 1967 |  | partly | no |  |  |  |  |
 | Transporter T2 | 1967 to 1979 |  | no | no |  |  |  |  |
-| Karmann Ghia Typ 14 | 1955 to 1974 |  | no | no |  |  |  |  |
-| Karmann Ghia Typ 34 I | 1961 to 1969 |  | no | no |  |  |  |  |
+| Karmann Ghia Typ 14 | 1955 to 1974 |  | partly | no |  |  |  |  |
+| Karmann Ghia Typ 34 I | 1961 to 1969 |  | yes | no |  |  |  |  |
 | Karmann Ghia TC Typ 145 | 1972 to 1975 |  | no | no |  |  |  |  |
 | 1500/1600 Typ 3 | 1961 to 1973 |  | no | no |  |  |  |  |
 | 411/412 Typ 4 | 1968 to 1974 |  | no | no |  |  |  |  |
-| K70 I | 1970 to 1975 |  | no | no |  |  |  |  |
-| 181 Typ 181 | 1968 to 1983 | no | no | no |  |  |  |  |
-| Fridolin Typ 147 | 1964 to 1974 |  | no | no |  |  |  |  |
+| K70 I | 1970 to 1975 |  | partly | no |  |  |  |  |
+| 181 Typ 181 | 1968 to 1983 | no | yes | no |  |  |  |  |
+| Fridolin Typ 147 | 1964 to 1974 |  | partly | no |  |  |  |  |
 | Hormiga EA489 | 1976 to 1979 |  | no | no |  |  |  |  |
-| Country Buggy I | 1967 to 1980 |  | no | no |  |  |  |  |
+| Country Buggy I | 1967 to 1980 |  | partly | no |  |  |  |  |
 | Iltis Typ 183 | 1978 to 1988 | no | no | no |  |  |  |  |
-| Passat B1 | 1973 to 1981 | no | no | no |  |  |  |  |
+| Passat B1 | 1973 to 1981 | no | yes | no |  |  |  |  |
 | Derby I | 1977 to 1984 | no | no | no |  |  |  |  |
 | Taro I | 1989 to 1997 | no | no | no |  |  |  |  |
 | Golf Variant IV | 1999 to 2006 | no | no | no | no |  | yes | no |
@@ -12762,9 +12994,9 @@ Share of generations with data; empty where the question does not apply.
 | Fox (South Africa) I | 1982 to 1999 | no | no | no |  |  |  |  |
 | Caddy (South Africa) I | 1981 to 2007 | no | no | no |  |  |  |  |
 | Polo Vivo I | 2010 to 2017 | no | no | no | no | yes | yes | no |
-| Polo Sedan A05 | 2010 to 2022 | no | no | no | no | yes | yes | no |
-| Ameo I | 2016 to 2020 | no | no | no | no | yes | yes | no |
-| Taigun I | from 2021 | no | no | no | no | yes | yes | no |
+| Polo Sedan A05 | 2010 to 2022 | no | partly | no | no | yes | yes | no |
+| Ameo I | 2016 to 2020 | no | yes | no | no | yes | yes | no |
+| Taigun I | from 2021 | no | yes | no | no | yes | yes | no |
 | Santana (China) B2 | 1983 to 2013 | no | no | no | no | yes | yes | no |
 | Santana 3000 I | 2004 to 2008 | no | no | no | no | yes | yes | no |
 | Santana Vista I | 2008 to 2013 | no | no | no | no | yes | yes | no |
@@ -12778,30 +13010,30 @@ Share of generations with data; empty where the question does not apply.
 | Lavida II | 2012 to 2023 | no | no | no | no | yes | yes | no |
 | Lavida III | from 2018 | no | no | no | no | yes | yes | no |
 | Lavida Pro IV | from 2025 | no | no | no | no | yes | yes | no |
-| Sagitar L I | from 2025 | no | no | no | no | yes | yes | no |
-| Sagitar S I | from 2026 | no | no | no | no | yes | yes | no |
+| Sagitar L I | from 2025 | no | yes | no | no | yes | yes | no |
+| Sagitar S I | from 2026 | no | yes | no | no | yes | yes | no |
 | Lamando I | 2014 to 2022 | no | no | no | no | yes | yes | no |
 | Lamando II | from 2022 | no | no | no | no | yes | yes | no |
-| Passat Lingyu I | 2005 to 2011 | no | no | no | no | yes | yes | no |
+| Passat Lingyu I | 2005 to 2011 | no | yes | no | no | yes | yes | no |
 | Passat (China) NMS | 2011 to 2019 | no | no | no | no | yes | yes | no |
 | Passat (China) II | from 2019 | no | no | no | no | yes | yes | no |
 | Passat Pro I | from 2024 | no | no | no | no | yes | yes | no |
 | Magotan B9 | from 2024 | no | no | no | no | yes | yes | no |
-| Phideon I | 2016 to 2023 | no | no | no | no | yes | yes | no |
-| Tharu I | from 2018 | no | no | no | no | yes | yes | no |
+| Phideon I | 2016 to 2023 | no | yes | no | no | yes | yes | no |
+| Tharu I | from 2018 | no | partly | no | no | yes | yes | no |
 | Tayron (China) I | from 2018 | no | no | no | no | yes | yes | no |
 | Tavendor I | from 2022 | no | no | no | no | yes | yes | no |
-| Talagon I | from 2021 | no | no | no | no | yes | yes | no |
+| Talagon I | from 2021 | no | yes | no | no | yes | yes | no |
 | Viloran I | from 2020 | no | no | no | no | yes | yes | no |
 | Atlas II | from 2025 | no | no | no | yes | yes | yes | no |
-| ID.6 I | 2021 to 2026 | no | no |  | no | yes | yes | no |
+| ID.6 I | 2021 to 2026 | no | partly |  | no | yes | yes | no |
 | ID. Unyx 06 I | from 2024 | no | no |  | no | yes | yes | no |
 | ID. Unyx 07 I | from 2026 | no | no |  | no | yes | yes | no |
-| ID. Unyx 08 I | from 2026 | no | no |  | no | yes | yes | no |
+| ID. Unyx 08 I | from 2026 | no | partly |  | no | yes | yes | no |
 | ID. Unyx 09 I | from 2026 | no | no |  | no | yes | yes | no |
 | ID. Aura T6 I | from 2026 | no | no |  | no | yes | yes | no |
 | ID. Aura L5 I | from 2026 | no | no |  | no | yes | yes | no |
-| ID. Era 5S I | from 2026 | no | no | no | no | yes | yes | no |
+| ID. Era 5S I | from 2026 | no | partly | no | no | yes | yes | no |
 | ID. Era 5X I | from 2026 | no | no |  | no | yes | yes | no |
 | ID. Era 8X I | from 2026 | no | no | no | no | yes | yes | no |
 | ID. Era 9X I | from 2026 | no | no | no | no | yes | yes | no |
@@ -12844,26 +13076,26 @@ Share of generations with data; empty where the question does not apply.
 | ES90 I | from 2025 | yes | yes |  | no | yes | yes | partly |
 | EX60 I | from 2026 | yes | yes |  | no | yes | yes | no |
 | TR670 I | 1930 to 1937 |  | no | no |  |  |  |  |
-| PV36 Carioca | 1935 to 1938 |  | no | no |  |  |  |  |
-| PV51 I | 1936 to 1945 |  | no | no |  |  |  |  |
+| PV36 Carioca | 1935 to 1938 |  | partly | no |  |  |  |  |
+| PV51 I | 1936 to 1945 |  | partly | no |  |  |  |  |
 | PV800 I | 1938 to 1958 |  | no | no |  |  |  |  |
 | TP21 I | 1953 to 1958 |  | no | no |  |  |  |  |
-| PV60 I | 1946 to 1950 |  | no | no |  |  |  |  |
-| PV444 I | 1944 to 1958 |  | no | no |  |  |  |  |
-| PV544 I | 1958 to 1966 |  | no | no |  |  |  |  |
+| PV60 I | 1946 to 1950 |  | yes | no |  |  |  |  |
+| PV444 I | 1944 to 1958 |  | partly | no |  |  |  |  |
+| PV544 I | 1958 to 1966 |  | yes | no |  |  |  |  |
 | Duett I | 1953 to 1969 |  | no | no |  |  |  |  |
 | P1900 I | 1956 to 1957 |  | no | no |  |  |  |  |
-| Amazon I | 1956 to 1970 |  | no | no |  |  |  |  |
-| P1800 I | 1961 to 1973 |  | no | no |  |  |  |  |
-| 140 I | 1966 to 1974 |  | no | no |  |  |  |  |
-| 164 I | 1968 to 1975 |  | no | no |  |  |  |  |
-| 66 I | 1975 to 1980 |  | no | no |  |  |  |  |
-| 260 I | 1974 to 1985 | yes | no | no |  |  |  |  |
-| 262C I | 1977 to 1981 | yes | no | no |  |  |  |  |
+| Amazon I | 1956 to 1970 |  | yes | no |  |  |  |  |
+| P1800 I | 1961 to 1973 |  | yes | no |  |  |  |  |
+| 140 I | 1966 to 1974 |  | partly | no |  |  |  |  |
+| 164 I | 1968 to 1975 |  | partly | no |  |  |  |  |
+| 66 I | 1975 to 1980 |  | yes | no |  |  |  |  |
+| 260 I | 1974 to 1985 | yes | partly | no |  |  |  |  |
+| 262C I | 1977 to 1981 | yes | yes | no |  |  |  |  |
 | L3314 I | 1959 to 1967 |  | no | no |  |  |  |  |
 | C202 I | 1977 to 1981 | no | no | no |  |  |  |  |
 | C303 I | 1974 to 1984 | no | no | no |  |  |  |  |
-| 780 I | 1986 to 1990 | yes | no | no |  |  |  |  |
+| 780 I | 1986 to 1990 | yes | yes | no |  |  |  |  |
 | 960 I | 1990 to 1998 | yes | no | no | no |  | yes | no |
 | V40 I | 1995 to 2004 | yes | partly | no | no |  | yes | no |
 | V70 I | 1996 to 2000 | yes | yes | no | no |  | yes | no |
@@ -12875,7 +13107,7 @@ Share of generations with data; empty where the question does not apply.
 | V60 II | from 2018 | yes | yes | no | yes | yes | yes | no |
 | V90 II | 2016 to 2025 | yes | yes | no | yes | yes | yes | no |
 | C40 I | from 2021 | yes | yes |  | no | yes | yes | no |
-| EM90 I | from 2024 | no | no |  | no | yes | yes | no |
+| EM90 I | from 2024 | no | yes |  | no | yes | yes | no |
 | XC70 (China) III | from 2025 | no | no | no | no | yes | yes | no |
 | XC Classic (China) I | 2014 to 2016 | no | no | no | no | yes | yes | no |
 
@@ -12927,7 +13159,7 @@ Share of generations with data; empty where the question does not apply.
 | 216 I | from 2022 | no | no | no | no | no | no | no |
 | 619 I | from 2021 | no | no | no | no | no | no | no |
 | Iris I | from 2017 | no | no | no | no | no | no | no |
-| Izis I | 2008 to 2014 | no | no | no | no | no | no | no |
+| Izis I | 2008 to 2014 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -12952,6 +13184,16 @@ Share of generations with data; empty where the question does not apply.
 
 </details>
 
+<details><summary>Westfield (3)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| SE I | 1989 to 2026 | no | no | no | no | no | no | no |
+| SEight I | 1991 to 2010 | no | no | no | no | no | no | no |
+| XTR2 I | 2001 to 2010 | no | no | no | no | no | no | no |
+
+</details>
+
 <details><summary>Wheego (2)</summary>
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
@@ -12966,7 +13208,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | GT MF4 I | 2007 to 2012 | no | no | no | no | no | no | no |
-| GT MF5 I | 2009 to 2010 | no | no | no | no | no | no | no |
+| GT MF5 I | 2009 to 2010 | no | yes | no | no | no | no | no |
 | Roadster MF3 I | 1993 to 2011 | no | no | no | no | no | no | no |
 | Roadster MF4 I | 2009 to 2013 | no | no | no | no | no | no | no |
 | Roadster MF5 I | 2007 to 2013 | no | no | no | no | no | no | no |
@@ -12977,16 +13219,39 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| MB I | 1941 to 1945 |  | no | no |  |  |  |  |
+| MB I | 1941 to 1945 |  | partly | no |  |  |  |  |
 | CJ-2A I | 1945 to 1949 |  | no | no |  |  |  |  |
 | CJ-3A I | 1949 to 1953 |  | no | no |  |  |  |  |
 | CJ-3B I | 1953 to 1968 |  | no | no |  |  |  |  |
-| Jeep Station Wagon I | 1946 to 1964 |  | no | no |  |  |  |  |
-| Jeep Truck I | 1947 to 1965 |  | no | no |  |  |  |  |
+| Jeep Station Wagon I | 1946 to 1964 |  | yes | no |  |  |  |  |
+| Jeep Truck I | 1947 to 1965 |  | yes | no |  |  |  |  |
 | Jeepster VJ | 1948 to 1950 |  | no | no |  |  |  |  |
 | Aero (Brazil) I | 1960 to 1971 |  | no | no |  |  |  |  |
 | Interlagos I | 1962 to 1966 |  | no | no |  |  |  |  |
 | Rural (Brazil) I | 1958 to 1977 |  | no | no |  |  |  |  |
+
+</details>
+
+<details><summary>Wolseley (16)</summary>
+
+| Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
+|---|---|---|---|---|---|---|---|---|
+| Hornet 1930 | 1930 to 1936 |  | no | no |  |  |  |  |
+| 18/85 1938 | 1938 to 1948 |  | no | no |  |  |  |  |
+| Ten I | 1939 to 1948 |  | no | no |  |  |  |  |
+| Eight I | 1946 to 1948 |  | no | no |  |  |  |  |
+| 4/50 I | 1948 to 1953 |  | no | no |  |  |  |  |
+| 6/80 I | 1948 to 1954 |  | no | no |  |  |  |  |
+| 4/44 I | 1953 to 1956 |  | no | no |  |  |  |  |
+| 6/90 I | 1954 to 1959 |  | no | no |  |  |  |  |
+| 15/50 I | 1956 to 1958 |  | no | no |  |  |  |  |
+| 1500 I | 1957 to 1965 |  | no | no |  |  |  |  |
+| 15/60 I | 1958 to 1971 |  | no | no |  |  |  |  |
+| 6/99 I | 1959 to 1968 |  | no | no |  |  |  |  |
+| Hornet 1961 | 1961 to 1969 |  | no | no |  |  |  |  |
+| 1100/1300 I | 1965 to 1973 |  | no | no |  |  |  |  |
+| 18/85 1967 | 1967 to 1972 |  | no | no |  |  |  |  |
+| Six I | 1972 to 1975 |  | no | no |  |  |  |  |
 
 </details>
 
@@ -12997,37 +13262,37 @@ Share of generations with data; empty where the question does not apply.
 | Hongguang Mini EV I | from 2020 | no | yes |  | no | no | no | partly |
 | Air EV I | from 2022 | no | yes |  | no | no | no | partly |
 | Bingo I | from 2023 | no | no |  | no | no | no | partly |
-| Asta I | from 2021 | no | no | no | no | no | no | no |
+| Asta I | from 2021 | no | yes | no | no | no | no | no |
 | Bingo Plus I | from 2024 | no | no |  | no | no | no | no |
 | Binguo I | from 2023 | no | no |  | no | no | no | no |
 | Binguo Pro I | from 2026 | no | no |  | no | no | no | no |
 | Binguo S I | from 2025 | no | no |  | no | no | no | no |
-| E10 EV I | 2023 to 2025 | no | no |  | no | no | no | no |
+| E10 EV I | 2023 to 2025 | no | partly |  | no | no | no | no |
 | EV80 I | from 2018 | no | no |  | no | no | no | no |
 | Hongguang I | from 2010 | no | no | no | no | no | no | no |
 | Hongguang II | from 2018 | no | no | no | no | no | no | no |
 | Hongguang III | from 2024 | no | no | no | no | no | no | no |
 | Hongguang Mini EV II | from 2024 | no | no |  | no | no | no | no |
 | Hongguang Plus I | from 2019 | no | no | no | no | no | no | no |
-| Hongguang S1 I | from 2015 | no | no | no | no | no | no | no |
+| Hongguang S1 I | from 2015 | no | partly | no | no | no | no | no |
 | Hongguang S3 I | from 2017 | no | no | no | no | no | no | no |
 | Hongguang V I | 2015 to 2019 | no | no | no | no | no | no | no |
 | Hongguang V II | from 2019 | no | no | no | no | no | no | no |
-| Jiachen I | from 2022 | no | no | no | no | no | no | no |
-| Nebula I | from 2023 | no | no | no | no | no | no | no |
-| Starlight I | from 2023 | no | no | no | no | no | no | no |
+| Jiachen I | from 2022 | no | yes | no | no | no | no | no |
+| Nebula I | from 2023 | no | yes | no | no | no | no | no |
+| Starlight I | from 2023 | no | yes | no | no | no | no | no |
 | Starlight 560 I | from 2025 | no | no | no | no | no | no | no |
-| Starlight 730 I | from 2025 | no | no | no | no | no | no | no |
+| Starlight 730 I | from 2025 | no | yes | no | no | no | no | no |
 | Starlight L I | from 2026 | no | no | no | no | no | no | no |
 | Starlight M I | from 2026 | no | no | no | no | no | no | no |
-| Starlight S I | from 2024 | no | no | no | no | no | no | no |
+| Starlight S I | from 2024 | no | yes | no | no | no | no | no |
 | Rongguang EV I | 2022 to 2023 | yes | no |  | no | no | no | no |
 | Sunshine I | from 2002 | no | no | no | no | no | no | no |
 | Sunshine II | 2010 to 2022 | no | no | no | no | no | no | no |
 | Sunshine III | 2015 to 2020 | no | no | no | no | no | no | no |
 | Sunshine IV | from 2025 | no | no |  | no | no | no | no |
-| Victory I | from 2020 | no | no | no | no | no | no | no |
-| Xingchi I | from 2022 | no | no | no | no | no | no | no |
+| Victory I | from 2020 | no | yes | no | no | no | no | no |
+| Xingchi I | from 2022 | no | yes | no | no | no | no | no |
 | Yangguang I | from 2024 | no | no |  | no | no | no | no |
 | Yangguang L I | from 2026 | no | no |  | no | no | no | no |
 | Yangguang Pro I | from 2026 | no | no | no | no | no | no | no |
@@ -13082,7 +13347,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | U7 I | from 2025 | yes | no | no | no | no | no | no |
-| U8 I | from 2023 | yes | no | no | no | no | no | no |
+| U8 I | from 2023 | yes | yes | no | no | no | no | no |
 | U9 I | from 2024 | no | no |  | no | no | no | no |
 
 </details>
@@ -13092,7 +13357,7 @@ Share of generations with data; empty where the question does not apply.
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
 | T60 I | 2019 to 2023 | no | no | no | no | no | no | no |
-| T70 I | 2015 to 2019 | no | no | no | no | no | no | no |
+| T70 I | 2015 to 2019 | no | partly | no | no | no | no | no |
 | T80 I | 2017 to 2020 | no | no | no | no | no | no | no |
 
 </details>
@@ -13171,7 +13436,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Xebra I | 2006 to 2009 | no | no |  | no | no | no | no |
+| Xebra I | 2006 to 2009 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -13179,11 +13444,11 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 10 I | 2006 to 2008 | no | no | no | no | no | no | no |
+| 10 I | 2006 to 2008 | no | yes | no | no | no | no | no |
 | 1300 I | 1962 to 1979 |  | no | no |  |  |  |  |
-| 750 I | 1955 to 1985 | no | no | no |  |  |  |  |
-| Florida I | 1987 to 2008 | no | no | no | no | no | no | no |
-| Skala I | 1971 to 2008 | no | no | no | no | no | no | no |
+| 750 I | 1955 to 1985 | no | yes | no |  |  |  |  |
+| Florida I | 1987 to 2008 | no | yes | no | no | no | no | no |
+| Skala I | 1971 to 2008 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -13191,11 +13456,11 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 965 I | 1960 to 1969 |  | no | no |  |  |  |  |
-| 966 I | 1966 to 1972 |  | no | no |  |  |  |  |
-| 968 I | 1970 to 1994 | no | no | no |  |  |  |  |
+| 965 I | 1960 to 1969 |  | yes | no |  |  |  |  |
+| 966 I | 1966 to 1972 |  | partly | no |  |  |  |  |
+| 968 I | 1970 to 1994 | no | partly | no |  |  |  |  |
 | 1102 Tavria I | 1987 to 2007 | no | no | no |  |  |  |  |
-| 1103 Slavuta I | 1999 to 2011 | no | no | no |  |  |  |  |
+| 1103 Slavuta I | 1999 to 2011 | no | partly | no |  |  |  |  |
 | 1105 Dana I | 1994 to 1997 | no | no | no |  |  |  |  |
 | 11055 Pick-up I | 1999 to 2010 | no | no | no |  |  |  |  |
 | Sens T100 | 2000 to 2020 | no | no | no | no | no | no | no |
@@ -13224,8 +13489,8 @@ Share of generations with data; empty where the question does not apply.
 | X I | from 2023 | yes | yes |  | no | no | no | partly |
 | 7X I | from 2024 | yes | yes |  | no | no | no | partly |
 | 7GT I | from 2026 | yes | yes |  | no | no | no | no |
-| 8X I | from 2026 | yes | no | no | no | no | no | no |
-| 9X I | from 2025 | yes | no | no | no | no | no | no |
+| 8X I | from 2026 | yes | partly | no | no | no | no | no |
+| 9X I | from 2025 | yes | yes | no | no | no | no | no |
 | Mix I | from 2024 | yes | no |  | no | no | no | no |
 
 </details>
@@ -13242,7 +13507,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| ST1 I | 2009 to 2016 | no | no | no | no | no | no | no |
+| ST1 I | 2009 to 2016 | no | partly | no | no | no | no | no |
 | TS1 GT I | 2016 to 2025 | no | no | no | no | no | no | no |
 
 </details>
@@ -13251,8 +13516,8 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| D2 I | 2014 to 2020 | no | no |  | no | no | no | no |
-| Rainbow I | from 2024 | no | no |  | no | no | no | no |
+| D2 I | 2014 to 2020 | no | partly |  | no | no | no | no |
+| Rainbow I | from 2024 | no | yes |  | no | no | no | no |
 
 </details>
 
@@ -13269,7 +13534,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 60H I | 2017 to 2020 | no | no | no | no | no | no | no |
+| 60H I | 2017 to 2020 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -13277,23 +13542,23 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| 2008 I | 2005 to 2016 | no | no | no | no | no | no | no |
+| 2008 I | 2005 to 2016 | no | partly | no | no | no | no | no |
 | Domy X5 I | 2015 to 2021 | no | no | no | no | no | no | no |
-| Domy X7 I | 2016 to 2021 | no | no | no | no | no | no | no |
+| Domy X7 I | 2016 to 2021 | no | partly | no | no | no | no | no |
 | E200 I | 2016 to 2021 | no | no |  | no | no | no | no |
 | E30 I | 2016 to 2021 | no | no |  | no | no | no | no |
-| SR7 I | 2015 to 2021 | no | no | no | no | no | no | no |
+| SR7 I | 2015 to 2021 | no | partly | no | no | no | no | no |
 | SR9 I | 2016 to 2019 | no | no | no | no | no | no | no |
-| T300 I | 2016 to 2021 | no | no | no | no | no | no | no |
-| T500 I | 2017 to 2021 | no | no | no | no | no | no | no |
-| T600 I | from 2013 | no | no | no | no | no | no | no |
-| T700 I | 2017 to 2021 | no | no | no | no | no | no | no |
-| T800 I | 2018 to 2021 | no | no | no | no | no | no | no |
+| T300 I | 2016 to 2021 | no | partly | no | no | no | no | no |
+| T500 I | 2017 to 2021 | no | partly | no | no | no | no | no |
+| T600 I | from 2013 | no | partly | no | no | no | no | no |
+| T700 I | 2017 to 2021 | no | partly | no | no | no | no | no |
+| T800 I | 2018 to 2021 | no | partly | no | no | no | no | no |
 | Traum Meet3 I | 2018 to 2021 | no | no | no | no | no | no | no |
 | Traum S70 I | 2017 to 2021 | no | no | no | no | no | no | no |
 | Traum SEEK5 I | 2018 to 2021 | no | no | no | no | no | no | no |
-| Z100 I | 2013 to 2019 | yes | no | no | no | no | no | no |
-| Z300 I | 2012 to 2017 | no | no | no | no | no | no | no |
+| Z100 I | 2013 to 2019 | yes | partly | no | no | no | no | no |
+| Z300 I | 2012 to 2017 | no | yes | no | no | no | no | no |
 
 </details>
 
@@ -13309,7 +13574,7 @@ Share of generations with data; empty where the question does not apply.
 
 | Generation | Years | Generation from the VIN | Dimensions | Engine codes | OBDb values | Control units | Maker codes | OBD socket |
 |---|---|---|---|---|---|---|---|---|
-| Janus I | 1957 to 1958 |  | no | no |  |  |  |  |
+| Janus I | 1957 to 1958 |  | yes | no |  |  |  |  |
 
 </details>
 
