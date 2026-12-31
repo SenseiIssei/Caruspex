@@ -314,7 +314,15 @@ fn key(kind: Kind, line: &str) -> u64 {
         }
         // Answers and blocks of a K-line: kind and length. The rest are
         // values, and the counter of a block goes up every time.
-        (Kind::Exchange, None) if line.contains("Block") => line.get(..14).hash(&mut hash),
+        // Of a measuring block also the formulas: another group is another
+        // answer, the same one read again is not.
+        (Kind::Exchange, None) if line.contains("Block") => {
+            line.get(..14).hash(&mut hash);
+            let bytes = line.split_once(": ").map_or("", |(_, bytes)| bytes);
+            for formula in bytes.split(' ').step_by(3) {
+                formula.hash(&mut hash);
+            }
+        }
         (Kind::Exchange, None) if line.contains("<- ") => {
             (line.len(), line.get(..12)).hash(&mut hash);
         }
@@ -388,7 +396,8 @@ pub fn clean_shown(line: &str, known: &Known<'_>) -> String {
 enum Line<'a> {
     /// "  > 0902   ->   014 | 0:490201575657 | "
     Exchange(&'a str, &'a str),
-    /// "   -> Block F6 (Zähler 03)", "   <- Block F6, 17 Bytes"
+    /// "   -> Block F6 (Zähler 03)", "   <- Block F6, 17 Bytes",
+    /// "   <- Block E7, 6 Bytes: 01 12 F4 24 .. .."
     Block(bool, &'a str),
     /// "   -> 82 10 F1 1A 90 2D", "   fast init -> 81 12 F1 81 05"
     Sent(&'a str),
@@ -448,7 +457,10 @@ fn clean_line(line: &str, asked: &mut Option<Request>) -> Option<String> {
         Line::Setup(true, command) => format!("ELM -> {}", adapter_command(command)),
         Line::Setup(false, answer) => format!("ELM <- {}", adapter_answer("ATI", answer)),
         Line::Block(sent, block) => {
-            // "F6 (Zähler 03)" and "F6, 17 Bytes": only the numbers.
+            // "F6 (Zähler 03)" and "F6, 17 Bytes": only the numbers. Of a
+            // measuring block the bytes as well; kwp1281.rs has left out
+            // what is not a plain number.
+            let (block, bytes) = block.split_once(": ").unwrap_or((block, ""));
             let kind: String = block.chars().take(2).collect();
             if !is_hex(&kind) || kind.len() != 2 {
                 return None;
@@ -461,6 +473,9 @@ fn clean_line(line: &str, asked: &mut Option<Request>) -> Option<String> {
                 .collect();
             match length.is_empty() {
                 true => format!("{} block {kind}", arrow(sent)),
+                false if !sent && kind == "E7" && is_reading(bytes) => {
+                    format!("<- block E7, {length} bytes: {bytes}")
+                }
                 false => format!("{} block {kind}, {length} bytes", arrow(sent)),
             }
         }
@@ -491,6 +506,16 @@ fn clean_line(line: &str, asked: &mut Option<Request>) -> Option<String> {
             format!("TP2 {} {id} [{} bytes hidden]", arrow(sent), words.count())
         }
     })
+}
+
+/// "01 12 F4 24 .. ..": up to four fields, each with its formula.
+fn is_reading(text: &str) -> bool {
+    let words: Vec<&str> = text.split(' ').collect();
+    words.len() <= 12
+        && words.len().is_multiple_of(3)
+        && words.iter().enumerate().all(|(i, word)| {
+            (word.len() == 2 && is_hex(word)) || (*word == ".." && !i.is_multiple_of(3))
+        })
 }
 
 // --- Hex --------------------------------------------------------------------

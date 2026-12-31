@@ -258,7 +258,7 @@ impl Worker {
 
     /// What is said to the units in a search goes to the log. From there it
     /// also comes into the file of a check of the whole car
-    /// (`Problem::on_event`), so it is not written there a second time.
+    /// (`Problems::on_event`), so it is not written there a second time.
     fn scan_log(&self) -> KLineLog {
         let sink = self.sink.clone();
         Arc::new(move |m: &str| sink.emit("log_line", json!({ "line": m })))
