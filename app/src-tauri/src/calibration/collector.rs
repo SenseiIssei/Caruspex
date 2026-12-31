@@ -1451,6 +1451,10 @@ mod tests {
             let speed = runtime.signal("speed", t);
             let rate = runtime.signal("fuel_rate", t);
             let sender = runtime.signal("sender", t);
+            assert!(
+                speed.is_finite() && rate.is_finite() && sender.is_finite(),
+                "non-finite pack signal at t={t}: speed={speed} rate={rate} sender={sender}"
+            );
             col.feed(&row(0x0D, speed, t), speed, car, false, &[]);
             col.feed(&row(0x5E, rate, t), rate, car, false, &[]);
             col.feed(&row(0x2F, sender, t), sender, car, false, &[]);

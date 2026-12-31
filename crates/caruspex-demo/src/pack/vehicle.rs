@@ -361,33 +361,65 @@ impl PackRuntime {
                     };
                     eval_named(name, &ctx, 0)
                 };
-                match reply {
-                    Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
-                    Reply::NoData | Reply::None | Reply::Lines(_) => None,
-                    Reply::Signal {
-                        prefix,
-                        signal,
-                        encode,
-                    } => {
-                        let mut out = prefix.clone();
-                        out.extend(encode_value(eval(signal), *encode));
-                        Some(out)
-                    }
-                    Reply::Fields { prefix, fields } => {
-                        let mut out = prefix.clone();
-                        out.extend(encode_fields(fields, eval));
-                        Some(out)
-                    }
-                    Reply::Sequence { replies, .. } => replies.first().and_then(|r| match r {
+                fn render_j1939_with(
+                    reply: &Reply,
+                    eval: &impl Fn(&str) -> f64,
+                ) -> Option<Vec<u8>> {
+                    match reply {
                         Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
-                        Reply::Fields { prefix, fields } => {
+                        Reply::NoData | Reply::None | Reply::Lines(_) => None,
+                        Reply::Signal {
+                            prefix,
+                            signal,
+                            encode,
+                        } => {
+                            let value = eval(signal);
+                            if !value.is_finite() {
+                                return None;
+                            }
                             let mut out = prefix.clone();
-                            out.extend(encode_fields(fields, eval));
+                            out.extend(encode_value(value, *encode));
                             Some(out)
                         }
-                        _ => None,
-                    }),
+                        Reply::Fields { prefix, fields } => {
+                            let mut missing = false;
+                            let bytes = encode_fields(fields, |name| {
+                                let v = eval(name);
+                                if !v.is_finite() {
+                                    missing = true;
+                                }
+                                v
+                            });
+                            if missing {
+                                return None;
+                            }
+                            let mut out = prefix.clone();
+                            out.extend(bytes);
+                            Some(out)
+                        }
+                        Reply::Sequence { replies, .. } => replies.first().and_then(|r| match r {
+                            Reply::Bytes(b) | Reply::Negative(b) => Some(b.clone()),
+                            Reply::Fields { prefix, fields } => {
+                                let mut missing = false;
+                                let bytes = encode_fields(fields, |name| {
+                                    let v = eval(name);
+                                    if !v.is_finite() {
+                                        missing = true;
+                                    }
+                                    v
+                                });
+                                if missing {
+                                    return None;
+                                }
+                                let mut out = prefix.clone();
+                                out.extend(bytes);
+                                Some(out)
+                            }
+                            _ => None,
+                        }),
+                    }
                 }
+                render_j1939_with(reply, &eval)
             })
         };
         self.j1939 = Some(rt);
@@ -406,7 +438,12 @@ impl PackRuntime {
         if !st.cleared {
             return 1e18;
         }
-        (self.diag_clock_at(diag, t) - st.clear_clock).max(0.0)
+        let diff = self.diag_clock_at(diag, t) - st.clear_clock;
+        if diff.is_finite() {
+            diff.max(0.0)
+        } else {
+            f64::NAN
+        }
     }
 
     pub(crate) fn clear_unit(&mut self, index: usize, t: f64) {
@@ -502,11 +539,12 @@ impl PackRuntime {
         codes
     }
 
-    pub(crate) fn battery_volts(&self, t: f64) -> f64 {
+    pub(crate) fn battery_volts(&self, t: f64) -> Option<f64> {
         match &self.pack.battery_volts {
-            BatteryVolts::Fixed(v) => *v,
+            BatteryVolts::Fixed(v) => Some(*v),
             BatteryVolts::Signal { signal, offset } => {
-                (self.signal(signal, t) + offset).clamp(0.0, 100.0)
+                let v = self.signal(signal, t) + offset;
+                v.is_finite().then(|| v.clamp(0.0, 100.0))
             }
         }
     }
@@ -670,6 +708,10 @@ impl PackRuntime {
                 }
             }
             Action::SetSignal { signal, value } => {
+                if !self.pack.signals.contains_key(&signal) {
+                    self.report_event_problem_once(index, "set_signal.signal");
+                    return;
+                }
                 let Some(v) = self.resolve_action_value(index, "set_signal.value", &value, t)
                 else {
                     return;
@@ -939,6 +981,9 @@ impl PackRuntime {
         extra: Option<&BTreeMap<String, f64>>,
     ) -> Option<Rendered> {
         let eval_at = |this: &Self, name: &str| -> f64 {
+            if !this.pack.signals.contains_key(name) {
+                return f64::NAN;
+            }
             if let Some(ov) = extra {
                 if let Some(&v) = ov.get(name) {
                     return v;
@@ -1541,6 +1586,9 @@ impl PackRuntime {
                     .and_then(|f| f.pending_after_s.or(f.stored_after_s))
             });
             let r = self.diag_run_since_clear(index, diag, t);
+            if !r.is_finite() {
+                return None;
+            }
             trigger_s.filter(|&at| r >= at).map(|at| {
                 (
                     self.engine_start + CRANK_SECONDS + self.diag_clear[index].clear_clock + at,
@@ -1625,6 +1673,9 @@ impl PackRuntime {
                     true
                 } else {
                     let r = self.diag_run_since_clear(index, diag, t);
+                    if !r.is_finite() {
+                        return None;
+                    }
                     rd.complete_after_s
                         .iter()
                         .find(|&&(b, _)| b == bit)
@@ -1641,13 +1692,24 @@ impl PackRuntime {
             let (val, min, max) = if done {
                 let raw = match &rec.value {
                     Mode06Value::Const(v) => *v,
-                    Mode06Value::Signal(s) => self.signal(s, t).clamp(0.0, 65535.0).round() as u16,
-                    Mode06Value::Sum(list) => list
-                        .iter()
-                        .map(|s| self.signal(s, t).max(0.0))
-                        .sum::<f64>()
-                        .clamp(0.0, 65535.0)
-                        .round() as u16,
+                    Mode06Value::Signal(s) => {
+                        let v = self.signal(s, t);
+                        if !v.is_finite() {
+                            return None;
+                        }
+                        v.clamp(0.0, 65535.0).round() as u16
+                    }
+                    Mode06Value::Sum(list) => {
+                        let mut total = 0.0;
+                        for s in list {
+                            let v = self.signal(s, t);
+                            if !v.is_finite() {
+                                return None;
+                            }
+                            total += v.max(0.0);
+                        }
+                        total.clamp(0.0, 65535.0).round() as u16
+                    }
                 };
                 (raw, rec.min, rec.max)
             } else {
@@ -1772,13 +1834,17 @@ impl PackRuntime {
                     d
                 };
                 if pid == 0x01 {
-                    let stored = self.unit_stored_codes(index, t);
-                    let mil = if stored.is_empty() { 0 } else { 0x80 };
                     let d = if !cleared {
                         rd.incomplete_before_clear
                     } else {
-                        incomplete_at(self.diag_run_since_clear(index, diag, t))
+                        let r = self.diag_run_since_clear(index, diag, t);
+                        if !r.is_finite() {
+                            return None;
+                        }
+                        incomplete_at(r)
                     };
+                    let stored = self.unit_stored_codes(index, t);
+                    let mil = if stored.is_empty() { 0 } else { 0x80 };
                     return Some(vec![
                         0x01,
                         mil | (stored.len().min(0x7F) as u8),
@@ -1788,8 +1854,17 @@ impl PackRuntime {
                     ]);
                 } else {
                     let run = self.diag_clock_at(diag, t);
+                    if !run.is_finite() {
+                        return None;
+                    }
                     let phase_off_or_crank = match &diag.phase_signal {
-                        Some(sig) => self.signal(sig, t) < 1.5,
+                        Some(sig) => {
+                            let p = self.signal(sig, t);
+                            if !p.is_finite() {
+                                return None;
+                            }
+                            p < 1.5
+                        }
                         None => run <= 0.0,
                     };
                     let mut d = if phase_off_or_crank {
@@ -1966,6 +2041,9 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
     }
 
     fn named(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
+        if !self.runtime.pack.signals.contains_key(name) {
+            return None;
+        }
         if let Some(&v) = self.runtime.overrides.get(name) {
             return v
                 .is_finite()
@@ -1984,7 +2062,7 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
     }
 
     fn previous_named(&self, name: &str) -> Option<caruspex_equation::EquationValue> {
-        if !self.has_prev {
+        if !self.has_prev || !self.runtime.pack.signals.contains_key(name) {
             return None;
         }
         if let Some(&v) = self.runtime.overrides.get(name) {
@@ -2333,5 +2411,109 @@ mod event_formula_tests {
         assert!(rt.lost(1.0));
         assert!(!rt.lost(5.0));
         assert_eq!(rt.signal("walk", 5.0), 11.0);
+    }
+
+    #[test]
+    fn missing_signal_returns_no_value_across_runtime_call_sites() {
+        let json = r#"{
+            "format": 1,
+            "id": "no-val-sites",
+            "protocol": 6,
+            "battery_volts": { "signal": "missing_batt", "offset": 0.0 },
+            "signals": {
+                "missing_batt": { "formula": "LN(-1)" },
+                "missing_m06": { "formula": "LN(-1)" },
+                "missing_phase": { "formula": "LN(-1)" },
+                "missing_clock": { "formula": "LN(-1)" }
+            },
+            "units": [
+                {
+                    "name": "ECM",
+                    "request_header": "7E0",
+                    "response_header": "7E8",
+                    "mode01": {
+                        "supported": ["01", "41"],
+                        "values": {}
+                    },
+                    "diagnostics": {
+                        "clock": "missing_clock",
+                        "phase_signal": "missing_phase",
+                        "readiness": {
+                            "supported": "07FF",
+                            "incomplete_before_clear": "00",
+                            "drive_cycle_supported": "FF",
+                            "drive_cycle_incomplete_before_clear": "00",
+                            "complete_after_s": { "catalyst": 10.0 }
+                        },
+                        "mode06": [
+                            {
+                                "mid": "01",
+                                "records": [
+                                    { "tid": "01", "uas": "01", "value": "missing_m06", "min": 0, "max": 100 }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ],
+            "j1939": {
+                "bitrate_kbit": 250,
+                "nodes": [
+                    {
+                        "name": "ECU",
+                        "address": "00",
+                        "identity": "000000003E042000",
+                        "pgns": {
+                            "FEE5": {
+                                "fields": [
+                                    { "signal": "missing_m06", "bytes": 4, "scale": 0.05, "offset": 0.0, "endian": "little" }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let mut rt = PackRuntime::new(pack, 1, 0.0);
+        rt.advance_time(1.0);
+
+        // Unknown signal returns NaN, never 0.
+        assert!(rt.signal("does_not_exist", 1.0).is_nan());
+        // Battery voltage with missing signal returns None (ATRV answers "?").
+        assert_eq!(rt.battery_volts(1.0), None);
+        // Mode 06 with missing signal returns no data.
+        assert!(
+            rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x06, 0x01], 1.0)
+                .is_empty()
+        );
+        // Mode 01 [0141] with missing clock/phase returns no data.
+        assert!(
+            rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x41], 1.0)
+                .is_empty()
+        );
+        // After clear, Mode 01 [0101] with missing clock returns no data.
+        rt.clear_unit(0, 1.0);
+        assert!(
+            rt.request(Protocol::Can11_500, &[0x07, 0xE0], &[0x01, 0x01], 2.0)
+                .is_empty()
+        );
+        // J1939 request for PGN FEE5 whose field has no value is answered the
+        // way a real ECU answers a PGN it cannot supply: one Acknowledgment
+        // (PGN E800) with control byte 1 (NACK), group function 0xFF, the
+        // requester address and the requested PGN (SAE J1939-21), and no data
+        // frame carrying a made-up value.
+        let req_id = 0x18EA00F9u32;
+        let frames = rt.j1939_on_frame(req_id, &[0xE5, 0xFE, 0x00], 1000);
+        assert_eq!(frames.len(), 1, "expected one NACK frame, got {frames:?}");
+        assert_eq!(
+            frames[0].id & 0x00FF_FF00,
+            0x00E8_FF00,
+            "not a global Acknowledgment: {frames:?}"
+        );
+        assert_eq!(
+            frames[0].data,
+            [0x01, 0xFF, 0xFF, 0xFF, 0xF9, 0xE5, 0xFE, 0x00]
+        );
     }
 }

@@ -176,7 +176,12 @@ fn eval_diag(
         None => ctx.t,
     };
     let run_since_clear = if clear.cleared {
-        (clock_now - clear.clear_clock).max(0.0)
+        let diff = clock_now - clear.clear_clock;
+        if diff.is_finite() {
+            diff.max(0.0)
+        } else {
+            f64::NAN
+        }
     } else {
         1e18
     };
@@ -205,6 +210,8 @@ fn eval_diag(
                 } else {
                     0.0
                 }
+            } else if !run_since_clear.is_finite() {
+                f64::NAN
             } else if let Some(at) = first_stored_after
                 && run_since_clear >= at
             {
@@ -218,8 +225,16 @@ fn eval_diag(
                 Some(sig) => eval_named(sig, ctx, depth),
                 None => 0.0,
             };
+            if !dist_now.is_finite() {
+                return f64::NAN;
+            }
             if clear.cleared {
-                (dist_now - clear.clear_distance).max(0.0)
+                let diff = dist_now - clear.clear_distance;
+                if diff.is_finite() {
+                    diff.max(0.0)
+                } else {
+                    f64::NAN
+                }
             } else {
                 before_clear_offset + dist_now
             }
@@ -235,16 +250,26 @@ fn eval_diag(
                 } else {
                     0.0
                 }
+            } else if !run_since_clear.is_finite() {
+                f64::NAN
             } else if let Some(at) = first_stored_after
                 && run_since_clear >= at
             {
+                if !dist_now.is_finite() {
+                    return f64::NAN;
+                }
                 let t_on = ctx.engine_start + CRANK_SECONDS + clear.clear_clock + at;
                 let on_ctx = SignalCtx { t: t_on, ..*ctx };
                 let dist_on = match &diag.distance_signal {
                     Some(sig) => eval_named(sig, &on_ctx, depth),
                     None => 0.0,
                 };
-                (dist_now - dist_on).max(0.0)
+                let diff = dist_now - dist_on;
+                if diff.is_finite() {
+                    diff.max(0.0)
+                } else {
+                    f64::NAN
+                }
             } else {
                 0.0
             }
@@ -254,13 +279,24 @@ fn eval_diag(
                 Some(sig) => eval_named(sig, ctx, depth),
                 None => 0.0,
             };
+            if !fuel_now.is_finite() {
+                return f64::NAN;
+            }
             if clear.cleared {
-                (fuel_now - clear.clear_fuel).max(0.0)
+                let diff = fuel_now - clear.clear_fuel;
+                if diff.is_finite() {
+                    diff.max(0.0)
+                } else {
+                    f64::NAN
+                }
             } else {
                 before_clear_offset + fuel_now
             }
         }
         DiagMetric::WarmupsSinceClear => {
+            if !clock_now.is_finite() || (clear.cleared && !clear.clear_clock.is_finite()) {
+                return f64::NAN;
+            }
             let warm_at = warmup_s.unwrap_or_else(|| warm_up_run_time(ctx.condition));
             let warmed_now = clock_now >= warm_at;
             let mut count = if clear.cleared {
@@ -273,10 +309,22 @@ fn eval_diag(
             }
             count
         }
-        DiagMetric::CycleRun => clock_now.min(run_since_clear),
+        DiagMetric::CycleRun => {
+            if !clock_now.is_finite() || !run_since_clear.is_finite() {
+                f64::NAN
+            } else {
+                clock_now.min(run_since_clear)
+            }
+        }
         DiagMetric::MisfireCurrent => {
+            if !clock_now.is_finite() || !run_since_clear.is_finite() {
+                return f64::NAN;
+            }
             let cycle_run = clock_now.min(run_since_clear);
             let v = ((cycle_run * rate) / divisor).floor();
+            if !v.is_finite() {
+                return f64::NAN;
+            }
             match max {
                 Some(m) => v.min(m),
                 None => v,
@@ -285,8 +333,13 @@ fn eval_diag(
         DiagMetric::MisfireAverage => {
             if !clear.cleared {
                 before_clear_offset
+            } else if !run_since_clear.is_finite() {
+                f64::NAN
             } else {
                 let v = ((run_since_clear * rate) / divisor).floor();
+                if !v.is_finite() {
+                    return f64::NAN;
+                }
                 match max {
                     Some(m) => v.min(m),
                     None => v,
@@ -303,6 +356,9 @@ fn safe_clamp(value: f64, lo: f64, hi: f64) -> f64 {
 }
 
 fn interp(points: &[(f64, f64)], x: f64, step: bool) -> f64 {
+    if !x.is_finite() {
+        return f64::NAN;
+    }
     if x <= points[0].0 {
         return points[0].1;
     }
@@ -354,15 +410,15 @@ pub(super) fn eval_named(name: &str, ctx: &SignalCtx, depth: usize) -> f64 {
     // The loader refuses cycles and chains deeper than MAX_SIGNAL_DEPTH, so
     // this guard only stops a pack that was never loaded through it.
     if depth >= MAX_SIGNAL_DEPTH {
-        return 0.0;
+        return f64::NAN;
     }
+    let Some(signal) = ctx.signals.get(name) else {
+        return f64::NAN;
+    };
     if let Some(v) = ctx.overrides.get(name) {
         return *v;
     }
-    match ctx.signals.get(name) {
-        Some(signal) => eval_signal(signal, name, 0, ctx, depth + 1),
-        None => 0.0,
-    }
+    eval_signal(signal, name, 0, ctx, depth + 1)
 }
 
 /// `depth` is the number of named signals entered so far. Inline parts of a
@@ -451,6 +507,9 @@ pub(super) fn eval_signal(
                 },
                 None => 0.0,
             };
+            if !value.is_finite() {
+                return f64::NAN;
+            }
             for (at, v) in steps {
                 if ctx.t >= *at {
                     value = *v;
@@ -514,6 +573,9 @@ pub(super) fn eval_signal(
             otherwise,
         } => {
             let lhs = eval_named(signal, ctx, depth);
+            if !lhs.is_finite() {
+                return f64::NAN;
+            }
             let cond = match op {
                 CmpOp::Eq => (lhs - *value).abs() < 1e-12,
                 CmpOp::Ne => (lhs - *value).abs() >= 1e-12,
@@ -539,8 +601,14 @@ pub(super) fn eval_signal(
                 }
             };
             let mut acc = eval_arg(&args[0], 0);
+            if !acc.is_finite() {
+                return f64::NAN;
+            }
             for (i, arg) in args.iter().enumerate().skip(1) {
                 let rhs = eval_arg(arg, i);
+                if !rhs.is_finite() {
+                    return f64::NAN;
+                }
                 acc = match op {
                     MathOp::Add => acc + rhs,
                     MathOp::Sub => acc - rhs,
@@ -577,8 +645,14 @@ pub(super) fn eval_signal(
             quantize,
         } => {
             let mut value = eval_signal(base, name, position, ctx, depth);
+            if !value.is_finite() {
+                return f64::NAN;
+            }
             for (i, modifier) in then.iter().enumerate() {
                 value = apply_modifier(modifier, value, name, i + 1, ctx);
+                if !value.is_finite() {
+                    return f64::NAN;
+                }
             }
             if let Some((lo, hi)) = clamp {
                 value = safe_clamp(value, *lo, *hi);
@@ -600,6 +674,9 @@ fn apply_modifier(
     position: usize,
     ctx: &SignalCtx,
 ) -> f64 {
+    if !value.is_finite() {
+        return f64::NAN;
+    }
     match modifier {
         Modifier::Curve { points, step } => interp(points, value, *step),
         Modifier::Noise { amplitude, seed } => {
@@ -812,6 +889,120 @@ mod tests {
                 condition: pack.condition,
             };
             assert_eq!(eval_named("s0", &ctx, 0), 42.0, "chain of {n}");
+        }
+    }
+
+    #[test]
+    fn unknown_signal_and_depth_guard_return_nan_and_propagate() {
+        let mut signals = BTreeMap::new();
+        signals.insert("known".to_string(), Signal::Const(5.0));
+        signals.insert(
+            "curve_missing".to_string(),
+            Signal::Curve {
+                input: "nope".to_string(),
+                points: vec![(0.0, 1.0), (10.0, 2.0)],
+                step: false,
+            },
+        );
+        signals.insert(
+            "noise_missing".to_string(),
+            Signal::Noise {
+                input: Some("nope".to_string()),
+                amplitude: 1.0,
+                seed: Some(1),
+            },
+        );
+        signals.insert(
+            "slosh_missing".to_string(),
+            Signal::Slosh {
+                input: Some("nope".to_string()),
+                amplitude: 1.0,
+                period_s: 2.0,
+                seed: Some(1),
+                damping: 0.0,
+            },
+        );
+        signals.insert(
+            "steps_missing".to_string(),
+            Signal::Steps {
+                base: Some(Box::new(SignalOrName::Name("nope".to_string()))),
+                steps: vec![(0.0, 99.0)],
+            },
+        );
+        signals.insert(
+            "hold_missing".to_string(),
+            Signal::Hold {
+                signal: "nope".to_string(),
+                seconds: 1.0,
+            },
+        );
+        signals.insert(
+            "if_missing".to_string(),
+            Signal::If {
+                signal: "nope".to_string(),
+                op: CmpOp::Ne,
+                value: 1.0,
+                then: Box::new(SignalOrName::Name("known".to_string())),
+                otherwise: Box::new(SignalOrName::Name("known".to_string())),
+            },
+        );
+        signals.insert(
+            "math_min_missing".to_string(),
+            Signal::Math {
+                op: MathOp::Min,
+                args: vec![
+                    SignalOrName::Name("known".to_string()),
+                    SignalOrName::Name("nope".to_string()),
+                ],
+            },
+        );
+        signals.insert(
+            "chain_missing".to_string(),
+            Signal::Chain {
+                base: Box::new(Signal::Hold {
+                    signal: "nope".to_string(),
+                    seconds: 1.0,
+                }),
+                then: vec![Modifier::Quantize(1.0)],
+                clamp: Some((0.0, 100.0)),
+                quantize: Some(1.0),
+            },
+        );
+
+        let mut overrides = BTreeMap::new();
+        overrides.insert("nope".to_string(), 77.0);
+        let formula_values = BTreeMap::new();
+        let sequences = std::cell::RefCell::new(BTreeMap::new());
+        let ctx = SignalCtx {
+            t: 10.0,
+            request_count: 1,
+            seed: 1,
+            engine_start: 0.0,
+            overrides: &overrides,
+            formula_values: &formula_values,
+            signals: &signals,
+            signal_sequences: &sequences,
+            schedule: None,
+            units: &[],
+            diag_clear: &[],
+            j1939: None,
+            service: None,
+            condition: Condition::default(),
+        };
+
+        assert!(eval_named("nope", &ctx, 0).is_nan());
+        assert!(eval_named("known", &ctx, MAX_SIGNAL_DEPTH).is_nan());
+        for name in [
+            "curve_missing",
+            "noise_missing",
+            "slosh_missing",
+            "steps_missing",
+            "hold_missing",
+            "if_missing",
+            "math_min_missing",
+            "chain_missing",
+        ] {
+            assert!(eval_named(name, &ctx, 0).is_nan(), "{name} should be NaN");
         }
     }
 }
