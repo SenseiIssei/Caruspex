@@ -2222,6 +2222,34 @@ fn cars_of_asia_and_mexico_are_named() {
     assert_ne!(models_of("JTEBU4JR0E5000001").0, "Toyota 4Runner N280");
 }
 
+/// The American Kicks is the worldwide one and stands in the list once. The
+/// Indian one is another car.
+#[test]
+fn the_nissan_kicks_is_listed_once() {
+    let _g = lock();
+    let kicks: Vec<_> = catalog::all()
+        .iter()
+        .filter(|g| (g.brand, g.model) == ("Nissan", "Kicks"))
+        .collect();
+    let names: Vec<&str> = kicks.iter().map(|g| g.generation).collect();
+    assert_eq!(names, ["P15", "P16", "D15"]);
+    // Sold in the USA with its recalls there.
+    for g in &kicks[..2] {
+        assert!(g.us_market && !g.sold_elsewhere, "{}", g.generation);
+        assert!(
+            !caruspex_vehicles::recalls::recalls_for(g, 2025).is_empty(),
+            "{}",
+            g.generation
+        );
+    }
+    for (vin, want) in [
+        ("3N1CP5CU0KL000001", "Nissan Kicks P15"),
+        ("3N8AP6CA0SL000001", "Nissan Kicks P16"),
+    ] {
+        assert_eq!(models_of(vin), (want.to_string(), false), "{vin}");
+    }
+}
+
 /// Cars from plants in North America for other markets: a digit at position 7
 /// although they were built after 2010.
 #[test]
