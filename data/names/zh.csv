@@ -1,6 +1,6 @@
 # Chinese names of brands and models from Wikidata (CC0), by tools/gen_names.py --match.
-# Simplified characters, lower case, without gaps. stands_for is what the search
-# looks for instead: a brand, or brand and model as the catalogue has them.
+# Spelled as the search compares them, lower case, without gaps. stands_for is what the
+# search looks for instead: a brand, or brand and model as the catalogue has them.
 # Do not edit by hand: block a wrong name in zh_skip.csv and run --match again.
 name,stands_for,items
 145与146,Alfa Romeo 145,Q1361433
@@ -206,7 +206,6 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 伏尔加,Volga,Q119058
 伏特,Chevrolet Volt,Q927395
 众泰,Zotye,Q55394293|Q55638270|Q60760321
-众泰大迈,Zotye Domy,Q57251155
 优6,Luxgen U6,Q25101102
 伟士,Vespa,Q217673
 传奇,Foton Saga,Q116971522
@@ -290,14 +289,13 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 利兰,Leyland Australia,Q1822425
 利吉尔,Ligier,Q35931
 别克,Buick,Q27415
-别克凯越,Daewoo Lacetti,Q493989
 别克昂科拉,Opel Mokka,Q1805731
 前途,Qiantu,Q85795213
 剪影货车,Oldsmobile Silhouette,Q962634
 力帆,Lifan,Q1465351
 加利福尼亚,Ferrari California,Q744792
 劲客,Nissan Kicks,Q26186522
-劳斯莱斯,Rolls-Royce,Q2070859
+劳斯莱斯,Rolls-Royce,Q2070859|Q234803
 勇士,Proton Satria,Q2113762
 勇士,Proton Satria Neo,Q2113762
 北京,BAIC,Q33111848|Q814712
@@ -416,6 +414,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 国金,Sinogold,Q99535383
 国雅,Hongqi Guoya,Q126951218
 图雅诺,Foton Toano,Q30672626
+土星,Saturn,Q569235
 圣达菲,Hyundai Santa Fe,Q489852
 坦克,Great Wall Tank,Q100706125
 坦克300,Great Wall Tank 300,Q100706125
@@ -494,7 +493,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 奔腾t77,FAW Bestune T77,Q61014972
 奔腾x40,FAW Bestune X40,Q39080177
 奔腾x80,FAW Bestune X80,Q27903021
-奔驰,Mercedes-Benz,Q36008
+奔驰,Mercedes-Benz,Q36008|Q76754241
 奕泽,Toyota C-HR,Q24732059
 奕派007,Dongfeng 007,Q125392354
 奕跑,Kia Stonic,Q31208577
@@ -510,7 +509,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 奥林匹亚,Opel Olympia,Q1758742
 奥轩,Gonow Aoosed,Q62014631
 奥轩gx5,Gonow Aoosed GX5,Q62014631
-奥迪,Audi,Q118840|Q134078603|Q137036094|Q161880|Q16687488|Q1814381|Q207341|Q22927297|Q263434|Q389020|Q531690|Q56669231|Q60849683|Q62107422|Q649636|Q679103|Q741656|Q758718|Q758729|Q758735|Q758752|Q758768|Q758769|Q758778|Q898118
+奥迪,Audi,Q23317
 女武神,Aston Martin Valkyrie,Q28402601
 好帮手,Ford Pronto,Q28415352
 好猫,ORA 03,Q99363923
@@ -667,7 +666,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 德原朗,Volkswagen Lavida,Q1587594
 德尔雷,Chevrolet Delray,Q1071164
 德托马索,De Tomaso,Q173085
-德罗宁,DeLorean,Q370524
+德罗宁,DeLorean,Q1241608|Q85755946
 快得利,Nissan Violet,Q375074
 快意,Fiat,Q493069|Q669666|Q864676
 思域,Honda Civic,Q216747
@@ -724,9 +723,10 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 揽巡,Volkswagen Tavendor,Q113677858
 揽胜星脉,Land Rover Range Rover Velar,Q28843797
 摩利士,Morris,Q772742
+摩根,Morgan,Q1165625
 摩纳罗,Holden Monaro,Q338724
 撼路者,Ford Everest,Q3077075
-文图瑞,Venturi Fétish,Q1062745
+文图瑞,Venturi,Q1473418
 文图里,Venturi,Q3555639
 斯图贝克,Studebaker,Q938876
 斯堪尼亚,Scania,Q219960
@@ -826,7 +826,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 极狐阿尔法s5,BAIC Arcfox Alpha S5,Q125961985
 极越,Ji Yue,Q130278383
 林宝坚尼,Lamborghini,Q35886
-林肯,Lincoln,Q1225861|Q1337514|Q15286546|Q1535782|Q1753849|Q1780946|Q1825724|Q1825781|Q1825796|Q516413|Q636254
+林肯,Lincoln,Q216796
 林荫大道,Buick Park Avenue,Q1002838
 枪骑兵,Mitsubishi Grand Lancer,Q272268
 枪骑兵,Mitsubishi Lancer,Q272268
@@ -854,16 +854,16 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 桑塔纳浩纳,Volkswagen Santana (China),Q25386732
 桑比姆塔尔伯特,Sunbeam Sunbeam-Talbot,Q2365953
 桑比姆塔尔伯特90,Sunbeam Sunbeam-Talbot 90,Q2365953
-梅塞德斯奔驰,Mercedes-Benz,Q36008
+梅塞德斯奔驰,Mercedes-Benz,Q36008|Q76754241
 梅塞施密特,Messerschmitt,Q154470
 梅塞施米特,Messerschmitt,Q154470
 梅巴赫,Maybach,Q35989
-梅斯特斯平治,Mercedes-Benz,Q36008
+梅斯特斯平治,Mercedes-Benz,Q36008|Q76754241
 梅甘娜,Renault Mégane,Q222764
 梅甘娜,Renault Mégane (South America),Q222764
 梅赛德斯450sel69,Mercedes-Benz S-Klasse,Q682741
-梅赛德斯奔驰,Mercedes-Benz,Q36008
-梅赛德斯宾士,Mercedes-Benz,Q36008
+梅赛德斯奔驰,Mercedes-Benz,Q36008|Q76754241
+梅赛德斯宾士,Mercedes-Benz,Q36008|Q76754241
 梅赛德斯平治,Mercedes-Benz,Q56319401|Q745023|Q86671945
 梅赛施密特,Messerschmitt,Q13744479|Q924244
 梦想家,Voyah Dreamer,Q111938104
@@ -904,6 +904,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 江铃特顺,JMC Teshun,Q55393381
 汽车联盟,Auto Union,Q27152
 沃克斯豪尔,Vauxhall,Q59187
+沃尔斯利,Wolseley,Q530099
 沃尔沃,Volvo,Q215293
 沃尔沃卡车,Volvo Trucks,Q2033642
 沃蓝达,Chevrolet Volt,Q927395
@@ -950,7 +951,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 火线,Chrysler Crossfire,Q1088689
 火鸟,Pontiac Firebird,Q750254
 灵鹿,Perodua Kancil,Q3269198
-烈马,Ford Bronco,Q534238
+烈马,Ford Bronco,Q1436747|Q534238|Q90665373
 烈马ii,Ford Bronco II,Q1436747
 烈马sport,Ford Bronco Sport,Q90665373
 烈马新能源,Ford Bronco New Energy (China),Q135402675
@@ -982,12 +983,12 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 猎鹰,Ford Falcon,Q11023856
 猛士,M-Hero,Q122459850
 王子,Daewoo Prince,Q626621
+王子,Prince,Q2110378
 玛卡,Porsche Macan,Q2753440
 玛卡,Porsche Macan Electric,Q2753440
 玛莎拉蒂,Maserati,Q35962
 玛驰,Nissan Micra,Q738470
-现代,Hyundai,Q106069882|Q112577811|Q139553737|Q178581|Q22672404|Q47507581|Q482410|Q482430|Q482458|Q482491|Q482530|Q482596|Q482604|Q482641|Q482697|Q483092|Q483495|Q483860|Q488518|Q488820|Q489012|Q489044|Q489649|Q489852|Q494379|Q494724|Q55735991|Q99342695
-现代艾尼氪,Hyundai Ioniq,Q139553737
+现代,Hyundai,Q55931
 理念,Everus,Q57737473
 理想,Li Auto,Q113288890|Q115758679|Q120792909|Q123512685|Q126088169|Q132802456|Q136388844|Q87538569
 理莱恩特scimitar,Reliant Scimitar GT,Q1815302
@@ -1035,10 +1036,8 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 福斯,Volkswagen,Q156578|Q246
 福满多,Nissan Serena,Q1814517
 福满多,Nissan Vanette,Q1814517
-福特,Ford,Q1059377|Q1133667|Q1133834|Q1140133|Q1278275|Q1325186|Q1339764|Q1361017|Q1363870|Q1436815|Q1436869|Q1436960|Q1436973|Q1436993|Q1437048|Q175794|Q183476|Q18749275|Q188162|Q19481215|Q202858|Q205423|Q209029|Q2274547|Q275747|Q2986070|Q3077075|Q3077083|Q3077171|Q338888|Q366912|Q3747964|Q386201|Q525684|Q534238|Q5467786|Q598084|Q660121|Q668293|Q680524|Q750788|Q842258|Q914079|Q938781|Q938795|Q962328|Q99642802|Q99643351
-福特烈马,Ford Bronco,Q1436747|Q90665373
+福特,Ford,Q44294
 福特载卡多,Mazda Bongo,Q1622735
-福特野马,Ford Mustang,Q75419891
 福瑞达,Changhe Freedom,Q1062021
 福瑞迪,Kia Cerato,Q489621
 福瑞迪,Kia Forte,Q489621
@@ -1092,6 +1091,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 缤果s,Wuling Binguo S,Q136802456
 缤越,Geely Binyue,Q62556776
 罗孚,Rover,Q2625271
+罗尔斯罗伊斯,Rolls-Royce,Q234803
 罗浮,Rover,Q1804805
 罗马,Ferrari Roma,Q74955156
 美佳,Hyundai Matrix,Q489649
@@ -1119,6 +1119,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 航海家,Lincoln Nautilus,Q77973915
 艾力绅,Honda Elysion,Q1626590
 艾卡米诺,Chevrolet El Camino,Q1071193
+艾尼氪,Hyundai Ioniq,Q139553737
 艾尼氪v,Hyundai Ioniq V,Q139553737
 艾瑞泽,Chery Arrizo,Q28225751|Q31837879
 艾瑞泽3,Chery Arrizo 3,Q28225751
@@ -1185,6 +1186,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 角斗士,Jeep Gladiator (SJ),Q124838780
 解答先锋,Volkswagen Jetta,Q1386561
 讴歌,Acura,Q53097
+谛艾仕,DS,Q16040593
 谢尔比野马,Shelby Mustang,Q282617
 豪情,Geely HQ,Q5529881
 豪越,Geely Haoyue,Q100262327
@@ -1275,7 +1277,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 速派,Škoda Superb,Q392083
 速翼特,Suzuki Swift,Q750262
 速腾,Volkswagen Jetta,Q1537473|Q1689689|Q2506848|Q56218637|Q697152
-速霸陆,Subaru,Q172741
+速霸陆,Subaru,Q1051297|Q172741
 逸动,Changan Eado,Q27902767|Q55606995
 逸动dt,Changan Eado DT,Q55606995
 逸致,Toyota Verso,Q1512396
@@ -1302,8 +1304,11 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 金杯海星t20,Brilliance Jinbei Haixing A7,Q65082297
 金杯海狮王,Brilliance Jinbei Haishiwang,Q119857366
 金牛座,Ford Mondeo (China),Q5467947|Q5467949|Q60747116|Q938795
-金牛座,Ford Taurus,Q5467947|Q5467949|Q60747116|Q938795
+金牛座,Ford Taurus,Q1436998|Q5467947|Q5467949|Q60747116|Q938795
 金牛座,Ford Taurus (China),Q60747116
+金牛座x,Ford Figo,Q1436998
+金牛座x,Ford Freestyle,Q1436998
+金牛座x,Ford Taurus X,Q1436998
 金牛星,Changan Taurustar,Q63390076
 金迪尔,Great Wall Deer,Q3115980
 金龙,King Long,Q3273406
@@ -1315,7 +1320,7 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 铂智4x,Toyota bZ4X,Q106481505
 铂智7,Toyota bZ7,Q134103392
 铃木,Suzuki,Q11311730|Q11311746|Q1358750|Q1374737|Q1410131|Q1502462|Q15262290|Q1528343|Q153108|Q1537625|Q1642395|Q16725870|Q17228277|Q17229767|Q1783541|Q1999391|Q2140029|Q2370266|Q23924645|Q24907907|Q3133827|Q3506143|Q4050439|Q4389712|Q679435|Q739299|Q743470|Q750262|Q751540|Q7651243|Q7651293|Q7651298|Q922201|Q932329|Q994420
-铃木北斗星,Changhe Beidouxing,Q60761621
+铃木北斗星x5,Changhe Beidouxing,Q60761621
 银云,Rolls-Royce Silver Cloud,Q942171
 银天使,Rolls-Royce Silver Seraph,Q939070
 银河,Ford Galaxie,Q686379
@@ -1373,8 +1378,6 @@ x级,Mercedes-Benz X-Klasse,Q27689525
 雨燕,Suzuki Swift,Q750262
 雪佛兰,Chevrolet,Q29570
 雪佛兰拉切蒂,Daewoo Lacetti,Q493989
-雪佛兰斯帕可,Daewoo Matiz,Q374643
-雪佛兰斯帕可,Daewoo Matiz (Uzbekistan),Q374643
 雪弗兰名人,Chevrolet Celebrity,Q1071103
 雪铁龙,Citroën,Q6746
 零跑,Leapmotor,Q99510294

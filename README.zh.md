@@ -630,6 +630,6 @@ Caruspex 是一个免费的业余项目，正如 [MIT 许可证](LICENSE) 所述
 - 发动机代号来自维基百科条目，CC BY-SA 4.0（[data/engines](data/engines)，每行都注明条目和版本）。
 - VIN 厂家代码已对照 [NHTSA vPIC](https://vpic.nhtsa.dot.gov)（公有领域）和 [Wikidata](https://www.wikidata.org)（CC0）核实，车型代码和多家共用的代码则对照 [NHTSA 投诉数据](https://www.nhtsa.gov/nhtsa-datasets-and-apis)（公有领域）和荷兰车辆登记机构 RDW（CC0）的统计核实；只有 [维基教科书上的 WMI 列表](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) 才有的代码采用 CC BY-SA 4.0，单独存放在 [data/wmi](data/wmi)。由 VIN 得出的车型来自新西兰（NZTA Waka Kotahi）、芬兰（Traficom）、乌克兰（内务部）和西班牙（DGT）公开车辆登记数据的统计，CC BY；日本市场车辆的车架号还来自日本国土交通省 [MLIT](https://www.mlit.go.jp/jidosha/) 的列表，经过编辑，Public Data License 1.0。
 - 车辆尺寸来自 [维基数据](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl)，CC0。
-- 品牌和车型的中文名称来自 [维基数据](https://www.wikidata.org)，CC0；繁体字和简体字的对应关系来自 [Unihan 数据库](https://www.unicode.org/reports/tr38/)，Unicode License V3。
+- 品牌和车型的中文、日文和韩文名称来自 [维基数据](https://www.wikidata.org)，CC0；繁体字和简体字的对应关系来自 [Unihan 数据库](https://www.unicode.org/reports/tr38/)，Unicode License V3。
 - 采用 SIL Open Font License 1.1 的字体：JetBrains Mono（[OFL.txt](resources/fonts/OFL.txt)）、Inter（[OFL-Inter.txt](resources/fonts/OFL-Inter.txt)）、Plus Jakarta Sans（[OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)）。
 <!-- /legal -->

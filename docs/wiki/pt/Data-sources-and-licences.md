@@ -1,4 +1,4 @@
-<!-- en: 27028a15 -->
+<!-- en: c7a1a49f -->
 # Fontes de dados e licenças
 
 ## O programa
@@ -19,7 +19,7 @@ da licença o acompanhe. As bibliotecas incluídas e suas licenças estão em
 | Códigos de motor | Wikipédia | CC BY-SA 4.0 |
 | Códigos de fabricante do VIN | NHTSA, Wikidata, Wikibooks | domínio público, CC0, CC BY-SA 4.0 |
 | Dimensões | fichas técnicas dos fabricantes, Wikidata, registro de veículos holandês [RDW](https://opendata.rdw.nl) | fatos, CC0 |
-| Nomes chineses dos carros | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
+| Nomes chineses, japoneses e coreanos dos carros | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Recalls | RDW e NHTSA | CC0, domínio público |
 | Fontes tipográficas | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

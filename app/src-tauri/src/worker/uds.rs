@@ -6,9 +6,8 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, name_swept_units,
-    psa_address_sweep, renault_address_sweep, units_of_model, units_with_sub_address,
-    usual_ecu_sweep, wide_ecu_sweep, wide_unit,
+    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, name_swept_units, units_of_model,
+    units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -389,17 +388,17 @@ impl Worker {
             self.unit_faults = None;
         }
 
-        // "BMW*" is the full sweep of the BMW diagnostic addresses, "RENAULT*"
-        // the one of Renault and Dacia, "PSA*" the one of Peugeot, Citroën and DS.
+        // A star behind the brand asks for the sweep over all its usual addresses,
+        // see usual_ecu_sweep(). "BMW*" is another one: over the diagnostic
+        // addresses of BMW, which are no CAN ids.
+        let swept = family.strip_suffix('*').filter(|brand| *brand != "BMW");
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
             if self.car_family.is_none() {
                 self.read_car_vin();
             }
             usual_ecu_sweep(self.car_family.as_deref().unwrap_or_default())
-        } else if family == "RENAULT*" {
-            renault_address_sweep()
-        } else if family == "PSA*" {
-            psa_address_sweep()
+        } else if let Some(brand) = swept {
+            usual_ecu_sweep(brand)
         } else if family == "BMW*" {
             bmw_address_sweep()
         } else if bus == StnBus::SingleWire {
@@ -407,9 +406,8 @@ impl Worker {
         } else {
             ecu_scan_list(family)
         };
-        let generic = matches!(family, "" | "RENAULT*" | "PSA*")
-            || list.is_empty()
-            || is_partial_list(family);
+        let generic =
+            family.is_empty() || swept.is_some() || list.is_empty() || is_partial_list(family);
         if list.is_empty() {
             list = generic_ecu_sweep();
         }

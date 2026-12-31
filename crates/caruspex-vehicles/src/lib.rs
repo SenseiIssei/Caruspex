@@ -18,7 +18,7 @@ mod generated {
     pub(crate) mod catalog;
     pub(crate) mod dimensions;
     pub(crate) mod engines;
-    pub(crate) mod names_zh;
+    pub(crate) mod names;
     pub(crate) mod shapes;
 }
 pub mod vehicles;

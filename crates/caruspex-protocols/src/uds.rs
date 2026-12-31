@@ -55,6 +55,8 @@ pub const DEFAULT_UDS_TIMEOUT_MS: u64 = 2000;
 const TESTED_ONLY: u8 = 0xAF;
 /// Only the stored faults, the one status bit every unit knows.
 const CONFIRMED_ONLY: u8 = 0x08;
+/// Where the vehicle control unit of the Nissan Leaf is asked and answers.
+const NISSAN_VEHICLE_CONTROL: (u32, u32) = (0x797, 0x79A);
 
 /// One fault from service 19: the two-byte SAE code plus the failure type
 /// byte (what kind of fault) and the status byte (how current it is).
@@ -739,6 +741,23 @@ fn toyota_numbers(bytes: &[u8]) -> String {
         .filter(|n| !n.is_empty())
         .collect();
     numbers.join(", ")
+}
+
+/// The version a Nissan unit gives on 21 83: ten letters and digits, the whole
+/// part number, or 24 bytes that begin with the last five of it. Those are the
+/// two forms opendbc accepts (nissan/values.py and fingerprints.py, MIT).
+fn nissan_version(bytes: &[u8]) -> String {
+    let text = match bytes.len() {
+        10 => bytes,
+        24 => &bytes[..5],
+        _ => return String::new(),
+    };
+    let plain = |b: &u8| b.is_ascii_uppercase() || b.is_ascii_digit();
+    if text.iter().all(plain) {
+        clean_ascii(text)
+    } else {
+        String::new()
+    }
 }
 
 fn status_bits(dtc: &mut UdsDtc, status: u8) {
@@ -1442,8 +1461,14 @@ impl<'a> Uds<'a> {
 
     /// 22 F187, F189, F191, F197, F18C, F190, each optional.
     pub fn read_info(&mut self) -> UdsEcuInfo {
+        let part_number = self.did(0xF187);
+        self.read_info_behind(part_number)
+    }
+
+    /// The rest of [`Self::read_info`], the part number is read already.
+    fn read_info_behind(&mut self, part_number: String) -> UdsEcuInfo {
         let mut info = UdsEcuInfo {
-            part_number: self.did(0xF187),
+            part_number,
             software_version: self.did(0xF189),
             ..UdsEcuInfo::default()
         };
@@ -1492,6 +1517,43 @@ impl<'a> Uds<'a> {
         };
         if info.software_version.is_empty() {
             info.software_version = software;
+        }
+        info
+    }
+
+    /// The identification of a Nissan unit. Some give their part number in
+    /// 22 F188 instead of F187. The older ones speak KWP2000 over CAN, refuse
+    /// service 22 and have a version under 21 83 (opendbc, nissan/values.py,
+    /// MIT). The vehicle control unit of the Leaf tells the VIN on 21 81, with
+    /// two bytes behind it (OVMS, vehicle_nissanleaf.cpp, MIT). opendbc opens
+    /// the default session before, OVMS none; neither does this.
+    fn read_info_nissan(&mut self, unit: &EcuDefinition) -> UdsEcuInfo {
+        let first = self.exchange(&[0x22, 0xF1, 0x87], SHORT_REQUEST_MS);
+        let older = matches!(first.nrc, Some(0x11 | 0x12));
+        let part_number = first.data.strip_prefix(&[0xF1, 0x87]);
+        // A unit that does not know service 22 has none of the others either.
+        let mut info = if first.nrc == Some(0x11) {
+            UdsEcuInfo::default()
+        } else {
+            self.read_info_behind(part_number.map(clean_ascii).unwrap_or_default())
+        };
+        if older {
+            if let Ok(data) = self.request(&[0x21, 0x83], SHORT_REQUEST_MS)
+                && let Some(version) = data.strip_prefix(&[0x83])
+                && info.software_version.is_empty()
+            {
+                info.software_version = nissan_version(version);
+            }
+        } else if info.part_number.is_empty() {
+            info.part_number = self.did(0xF188);
+        }
+        if info.vin.is_empty()
+            && !unit.extended29
+            && (unit.request, unit.response) == NISSAN_VEHICLE_CONTROL
+            && let Ok(data) = self.request(&[0x21, 0x81], SHORT_REQUEST_MS)
+            && let Some(vin) = data.strip_prefix(&[0x81]).and_then(|d| d.get(..17))
+        {
+            info.vin = clean_ascii(vin);
         }
         info
     }
@@ -1886,6 +1948,8 @@ fn scan(
                 // The GR Supra is a BMW under its skin (6F1).
                 if def.family == "TOYOTA" && def.request != 0x6F1 {
                     uds.read_info_toyota()
+                } else if def.family == "NISSAN" {
+                    uds.read_info_nissan(&ecu.definition)
                 } else {
                     uds.read_info()
                 }

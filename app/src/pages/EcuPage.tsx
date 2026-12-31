@@ -136,14 +136,20 @@ export default function EcuPage() {
   const options = useMemo<Option<string>[]>(() => {
     const out: Option<string>[] = [{ value: "", label: tr("Alle üblichen Adressen durchsuchen (langsamer)") }];
     if (brandFamily === null) out.unshift({ value: AUTO_FAMILY, label: tr("Automatisch nach der Marke des Autos") });
+    // The brands with a sweep of their own over all usual addresses. Except at
+    // BMW it asks the known units first and never where one of them answers.
+    // The usual sweep does so by itself once the VIN is read; an older car, a
+    // Nissan Leaf for one, may tell none.
+    const sweeps: Record<string, string> = {
+      BMW: tr("BMW und Mini: alle 160 Adressen (langsamer, findet alles)"),
+      RENAULT: tr("Renault und Dacia: alle üblichen Adressen (langsamer, findet mehr)"),
+      NISSAN: tr("Nissan und Infiniti: alle üblichen Adressen (langsamer, findet mehr)"),
+      PSA: tr("Peugeot, Citroën und DS: alle üblichen Adressen (langsamer, findet mehr)"),
+    };
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
-      if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 160 Adressen (langsamer, findet alles)") });
-      // Asks the known units first and never where one of them answers. The
-      // usual sweep does so by itself once the VIN is read; an older car may
-      // tell none.
-      if (f.key === "RENAULT") out.push({ value: "RENAULT*", label: tr("Renault und Dacia: alle üblichen Adressen (langsamer, findet mehr)") });
-      if (f.key === "PSA") out.push({ value: "PSA*", label: tr("Peugeot, Citroën und DS: alle üblichen Adressen (langsamer, findet mehr)") });
+      const sweep = sweeps[f.key];
+      if (sweep) out.push({ value: `${f.key}*`, label: sweep });
       // The other buses of Ford and GM alone, only with an OBDLink that has the
       // transceiver and only for a car of that brand. The scan of a Ford goes
       // on there by itself.

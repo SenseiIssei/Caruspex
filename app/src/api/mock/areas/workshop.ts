@@ -470,9 +470,10 @@ function genericEcuSweep(): EcuDefinition[] {
   return out;
 }
 
-// Renault and Dacia answer at request + 0x20, as in renault_address_sweep().
-function renaultAddressSweep(): EcuDefinition[] {
-  const known = ecuDefinitions("RENAULT");
+// Renault, Dacia, Nissan and Infiniti answer at request + 0x20, as in
+// alliance_address_sweep().
+function allianceAddressSweep(family: string): EcuDefinition[] {
+  const known = ecuDefinitions(family);
   const out = [...known];
   const add = (from: number, to: number, plus: number) => {
     for (let id = from; id <= to; id++) {
@@ -485,6 +486,7 @@ function renaultAddressSweep(): EcuDefinition[] {
   add(0x780, 0x79f, 0x20);
   add(0x7c0, 0x7de, 8);
   add(0x7f0, 0x7f7, 8);
+  if (family === "NISSAN") add(0x7aa, 0x7aa, 0x20);
   return out;
 }
 
@@ -506,6 +508,12 @@ function psaAddressSweep(): EcuDefinition[] {
   add(0x7a0, 0x7de, 8);
   add(0x7f0, 0x7f7, 8);
   return out;
+}
+
+// The sweep for a brand, as in usual_ecu_sweep().
+function usualEcuSweep(family: string): EcuDefinition[] {
+  if (family === "RENAULT" || family === "NISSAN") return allianceAddressSweep(family);
+  return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
 
 function bmwAddressSweep(): EcuDefinition[] {
@@ -691,17 +699,18 @@ async function scanUds(family: string): Promise<void> {
   if (link.liveTimer) void sessionHandlers.stop_live?.({});
   link.cancel = false;
   emit("busy", { active: true });
+  // A star behind the brand asks for the sweep over all its usual addresses;
+  // "BMW*" is another one, over the diagnostic addresses of BMW.
+  const swept = family.endsWith("*") && family !== "BMW*" ? family.slice(0, -1) : null;
   let list =
     family === ""
       ? genericEcuSweep()
       : family === "BMW*"
         ? bmwAddressSweep()
-        : family === "RENAULT*"
-          ? renaultAddressSweep()
-          : family === "PSA*"
-            ? psaAddressSweep()
-            : ecuDefinitions(family);
-  const generic = ["", "RENAULT*", "PSA*"].includes(family) || list.length === 0;
+        : swept !== null
+          ? usualEcuSweep(swept)
+          : ecuDefinitions(family);
+  const generic = family === "" || swept !== null || list.length === 0;
   if (list.length === 0) list = genericEcuSweep();
   const alarms = (d: EcuDefinition) => ALARM_UNITS.some(([f, request]) => f === family && request === d.request);
   leftOut = list.filter(alarms);

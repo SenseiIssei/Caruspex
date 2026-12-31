@@ -1,4 +1,4 @@
-<!-- en: 454de194 -->
+<!-- en: bbd42c89 -->
 # データとジェネレーター
 
 Caruspex の知識はテキストファイルに入っています。Python スクリプトがそれを Rust の表に変換し、プログラムに組み込みます。**`generated` フォルダー内のファイルは決して編集しないでください**。元のデータを直して、ジェネレーターを実行します。CI が両者を比較します。
@@ -13,7 +13,7 @@ Caruspex の知識はテキストファイルに入っています。Python ス�
 | エンジンコード | `data/engines/` | `tools/gen_engines.py` |
 | VIN のメーカーコード | `data/wmi/` | `tools/gen_wmi.py` |
 | 寸法 | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
-| 車の中国語名 | `data/names/` | `tools/gen_names.py` |
+| 車の中国語名、日本語名、韓国語名 | `data/names/` | `tools/gen_names.py` |
 | 3D 表示用のボディ形状 | `data/shapes/` | `tools/gen_shapes.py` |
 | リコール | 各当局 | `tools/gen_recalls.py` |
 | テスト済みの車 | `data/tested.json` | `tools/readme_languages.py` |

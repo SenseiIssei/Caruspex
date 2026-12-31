@@ -1420,6 +1420,115 @@ fn an_older_hyundai_unit_is_read_over_service_18() {
     }
 }
 
+/// A Nissan unit before UDS refuses service 22 and gives its version on 21 83,
+/// in the two forms opendbc lists. No session is opened for it.
+#[test]
+fn an_older_nissan_unit_gives_its_version_over_service_21() {
+    let _lang = language(Language::English);
+    let run = |family: &str, refusal: &str, version: Reply| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["760 01 7E 00 00 00 00 00 00"]));
+            let line = format!("7F 22 {refusal}");
+            let whole = format!("760 03 7F 22 {refusal} 00 00 00 00");
+            s.set("22F187", reply(&[&line], &[&whole]));
+            s.set("2183", version);
+        }
+        let unit = EcuDefinition {
+            family: family.to_string(),
+            ..ecu_of(0x740, 0x760, "ABS", EcuKind::Brakes, false)
+        };
+        let found = scan(&mut elm, &[unit]).remove(0);
+        assert!(found.present);
+        assert!(sent(&script).iter().all(|c| !c.starts_with("10")));
+        (found.info.software_version, count(&script, "2183"))
+    };
+    // "476605SA1C", the brakes of a Leaf.
+    let whole = || {
+        reply(
+            &["00C", "0: 61 83 34 37 36 36", "1: 30 35 53 41 31 43 00"],
+            &["760 10 0C 61 83 34 37 36 36", "760 21 30 35 53 41 31 43 00"],
+        )
+    };
+    // The brakes of an X-Trail: only the end of the number is text.
+    let short = || {
+        reply(
+            &[
+                "01A",
+                "0: 61 83 36 46 55 30",
+                "1: 41 44 11 02 00 02 65",
+                "2: 95 65 80 69 51 23 01",
+                "3: 00 00 00 00 00 80 00",
+            ],
+            &[
+                "760 10 1A 61 83 36 46 55 30",
+                "760 21 41 44 11 02 00 02 65",
+                "760 22 95 65 80 69 51 23 01",
+                "760 23 00 00 00 00 00 80 00",
+            ],
+        )
+    };
+    for refusal in ["11", "12"] {
+        assert_eq!(
+            run("NISSAN", refusal, whole()),
+            ("476605SA1C".to_string(), 1)
+        );
+        assert_eq!(run("NISSAN", refusal, short()).0, "6FU0A");
+    }
+    // Another length, a refusal, a unit that knows 22, another make.
+    let other = reply(&["61 83 41 42"], &["760 04 61 83 41 42 00 00 00"]);
+    assert_eq!(run("NISSAN", "11", other).0, "");
+    let refused = reply(&["7F 21 12"], &["760 03 7F 21 12 00 00 00 00"]);
+    assert_eq!(run("NISSAN", "11", refused).0, "");
+    assert_eq!(run("NISSAN", "31", whole()), (String::new(), 0));
+    assert_eq!(run("RENAULT", "11", whole()), (String::new(), 0));
+}
+
+/// The Leaf tells its VIN in the vehicle control unit, on 21 81 with two bytes
+/// behind it. No other unit is asked for it.
+#[test]
+fn the_vehicle_control_of_a_leaf_tells_the_vin() {
+    let _lang = language(Language::English);
+    let run = |request: u32, response: u32| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["79A 01 7E 00 00 00 00 00 00"]));
+            s.set(
+                "22F187",
+                reply(&["7F 22 31"], &["79A 03 7F 22 31 00 00 00 00"]),
+            );
+            s.set(
+                "2181",
+                reply(
+                    &[
+                        "015",
+                        "0: 61 81 53 4A 4E 46",
+                        "1: 41 41 5A 45 30 55 30",
+                        "2: 30 30 30 30 30 31 00",
+                        "3: 00 00 00 00 00 00 00",
+                    ],
+                    &[
+                        "79A 10 15 61 81 53 4A 4E 46",
+                        "79A 21 41 41 5A 45 30 55 30",
+                        "79A 22 30 30 30 30 30 31 00",
+                        "79A 23 00 00 00 00 00 00 00",
+                    ],
+                ),
+            );
+        }
+        let unit = EcuDefinition {
+            family: "NISSAN".to_string(),
+            ..ecu_of(request, response, "VCM", EcuKind::Hybrid, false)
+        };
+        let vin = scan(&mut elm, &[unit]).remove(0).info.vin;
+        (vin, count(&script, "2181"))
+    };
+    assert_eq!(run(0x797, 0x79A), ("SJNFAAZE0U0000001".to_string(), 1));
+    assert_eq!(run(0x79B, 0x7BB).1, 0);
+}
+
 /// Some units refuse the question for all status bits as out of range, or do
 /// not answer it, and hand out the list for the bits they have.
 #[test]

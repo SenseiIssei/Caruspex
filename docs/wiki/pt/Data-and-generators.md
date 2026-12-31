@@ -1,4 +1,4 @@
-<!-- en: 454de194 -->
+<!-- en: bbd42c89 -->
 # Dados e geradores
 
 O conhecimento do Caruspex vive em arquivos de texto. Scripts Python os transformam em tabelas Rust, que são embutidas no programa.
@@ -14,7 +14,7 @@ O conhecimento do Caruspex vive em arquivos de texto. Scripts Python os transfor
 | Códigos de motor | `data/engines/` | `tools/gen_engines.py` |
 | Códigos de fabricante do VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Dimensões | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
-| Nomes chineses dos carros | `data/names/` | `tools/gen_names.py` |
+| Nomes chineses, japoneses e coreanos dos carros | `data/names/` | `tools/gen_names.py` |
 | Formatos de carroceria para a vista 3D | `data/shapes/` | `tools/gen_shapes.py` |
 | Recalls | as autoridades | `tools/gen_recalls.py` |
 | Carros testados | `data/tested.json` | `tools/readme_languages.py` |

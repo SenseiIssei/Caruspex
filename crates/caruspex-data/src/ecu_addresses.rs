@@ -537,7 +537,26 @@ pub fn bmw_address_sweep() -> Vec<EcuDefinition> {
 /// ones is left open and + 0x20 is only the guess. The generic sweep guesses
 /// request + 8, asks more addresses and knows no names.
 pub fn renault_address_sweep() -> Vec<EcuDefinition> {
-    let mut out = ecu_names("RENAULT");
+    alliance_address_sweep("RENAULT")
+}
+
+/// Nissan and Infiniti: the same for their units. opendbc names request + 0x20
+/// as the way they answer (NISSAN_RX_OFFSET, MIT), and 18 of the 28 units of
+/// the list outside OBD do. The wireless charger of the Ariya is at 7AA; its
+/// source (open-ariya) does not say where it answers.
+pub fn nissan_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = alliance_address_sweep("NISSAN");
+    out.push(EcuDefinition {
+        response: 0x7CA,
+        any_answer: true,
+        family: "NISSAN".to_string(),
+        ..sweep_entry(0x7AA, EcuKind::Other)
+    });
+    out
+}
+
+fn alliance_address_sweep(family: &str) -> Vec<EcuDefinition> {
+    let mut out = ecu_names(family);
     let known: Vec<(u32, u32)> = out.iter().map(|d| (d.request, d.response)).collect();
     // The other addresses of OBD, which answer at request + 8 on every car.
     // Then the two ranges whose answers fall between them: nothing is sent
@@ -556,7 +575,7 @@ pub fn renault_address_sweep() -> Vec<EcuDefinition> {
         let mut unit = sweep_entry(request, EcuKind::Other);
         unit.response = response;
         unit.any_answer = !(0x7E0..=0x7E7).contains(&request);
-        unit.family = "RENAULT".to_string();
+        unit.family = family.to_string();
         out.push(unit);
     }
     out
@@ -596,6 +615,7 @@ pub fn psa_address_sweep() -> Vec<EcuDefinition> {
 pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
     match family {
         "RENAULT" => renault_address_sweep(),
+        "NISSAN" => nissan_address_sweep(),
         "PSA" => psa_address_sweep(),
         _ => generic_ecu_sweep(),
     }
@@ -937,6 +957,42 @@ mod tests {
         // Fewer addresses than the generic sweep, so it is the faster one.
         assert_eq!(sweep.len(), 181);
         assert!(sweep.len() < generic_ecu_sweep().len());
+    }
+
+    /// Nissan answers by the same scheme. The generic sweep sent on 763 and
+    /// 77D, where its instruments and its radar unit answer.
+    #[test]
+    fn the_nissan_sweep_listens_where_its_units_answer() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("NISSAN");
+        assert_eq!(sweep, nissan_address_sweep());
+        let named = ecu_names("NISSAN");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        let at = |request: u32| {
+            let mut hits = sweep.iter().filter(|d| d.request == request);
+            let hit = hits.next().map(|d| (d.response, d.any_answer));
+            assert!(hits.next().is_none(), "{request:X} twice");
+            hit
+        };
+        // The Leaf: vehicle control on a pair of its own, battery at + 20.
+        assert_eq!(at(0x797), Some((0x79A, false)));
+        assert_eq!(at(0x79B), Some((0x7BB, false)));
+        // Units of the Ariya and the Rogue on pairs of their own.
+        assert_eq!(at(0x7D8), Some((0x7C8, false)));
+        assert_eq!(at(0x748), Some((0x768, false)));
+        // 73F and 7AA of the Ariya, whose answer id no source gives.
+        assert_eq!(at(0x73F), Some((0x75F, true)));
+        assert_eq!(at(0x7AA), Some((0x7CA, true)));
+        assert_eq!(at(0x7E5), Some((0x7ED, false)));
+        for unit in named.iter().filter(|d| !d.extended29) {
+            assert_eq!(at(unit.response), None, "{:X}", unit.response);
+        }
+        for never in [0x76F, 0x77F, 0x7A0, 0x7BF, 0x7DF, 0x7E8] {
+            assert_eq!(at(never), None, "{never:X}");
+        }
+        assert!(sweep.iter().all(|d| d.family == "NISSAN"));
+        let narrow = sweep.iter().filter(|d| !d.extended29).count();
+        assert!(narrow < generic_ecu_sweep().len(), "{narrow}");
     }
 
     /// Issue 427: a car with 29-bit addresses and no known brand.
