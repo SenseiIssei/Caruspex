@@ -123,6 +123,8 @@ pub(crate) static ONE_MODEL: &[(&str, u32, &str)] = &[
     ("HONDA", 0x18DAF161, "Accord"),
     ("HONDA", 0x18DAF116, "Clarity"),
     ("HONDA", 0x18DAF115, "Clarity"),
+    ("HONDA", 0x18DAF103, "CR-Z"),
+    ("HONDA", 0x18DAF104, "CR-Z"),
     ("NISSAN", 0x7BB, "Leaf"),
     ("NISSAN", 0x79A, "Leaf"),
     ("NISSAN", 0x18DAF112, "Rogue 2026"),

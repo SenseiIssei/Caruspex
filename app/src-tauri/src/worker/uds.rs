@@ -6,7 +6,9 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, keep_width_of_fiat, leave_out_alarm_units, more_opel_units, name_swept_units, needs_a_newer_gm, units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
+    gm_single_wire_ecus, is_partial_list, keep_width_of_fiat, leave_out_alarm_units,
+    more_opel_units, name_swept_units, needs_a_newer_gm, units_of_model, units_with_sub_address,
+    usual_ecu_sweep, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;

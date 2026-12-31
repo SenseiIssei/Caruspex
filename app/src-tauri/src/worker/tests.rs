@@ -1885,6 +1885,13 @@ fn the_search_over_all_addresses_knows_the_units_of_a_renault() {
     for answer in [0x763, 0x765, 0x79A, 0x7BB] {
         assert!(!nissan.contains(&answer), "{answer:X}");
     }
+    // A Honda talks with 29 bit: every unit address there, nothing at 700.
+    let honda = scan("HONDA", "");
+    assert_eq!(scan("", "HONDA*"), honda);
+    for request in [0x18DA_10F1, 0x18DA_02F1, 0x18DA_B3F1, 0x18DA_99F1, 0x7E1] {
+        assert!(honda.contains(&request), "{request:X}");
+    }
+    assert!(!honda.contains(&0x760));
     // The known units first, the pair of the charger among them, then the
     // unknown ones. Never where a unit answers.
     assert_eq!(renault[0], 0x7E0);

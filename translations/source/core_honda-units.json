@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-honda-units-1",
+  "de": "Frontkamera, zweite Adresse",
+  "en": "Front camera, second address"
+ },
+ {
+  "id": "c-honda-units-2",
+  "de": "Hybridantrieb (Aufgabe unklar)",
+  "en": "Hybrid drive unit (task not clear)"
+ },
+ {
+  "id": "c-honda-units-3",
+  "de": "Reifendruck, Laden und Batterietemperatur",
+  "en": "Tyre pressures, charging and battery temperature"
+ },
+ {
+  "id": "c-honda-units-4",
+  "de": "Steuergerät (Aufgabe unklar)",
+  "en": "Control unit (task not clear)"
+ }
+]
