@@ -78,10 +78,10 @@ Date of the last look: 2026-12-28. This page lists every source that was looked 
 
 ## BMW and Mini
 
-BMW does not print P, B, C or U codes in its bulletins, but the six digit numbers of its own fault memory, such as 20A508. Newer cars report exactly these numbers over UDS, so they have a table of their own: [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv), 1,170 numbers from 549 bulletins at NHTSA, 167 confirmed and 1,003 from one source. Every number was found in the bulletin it names and read against its wording. 745 of them came in on 2026-12-22, 26 on 2026-12-28.
+BMW does not print P, B, C or U codes in its bulletins, but the six digit numbers of its own fault memory, such as 20A508. Newer cars report exactly these numbers over UDS, so they have a table of their own: [bmw_numbers.csv](../tools/dtc/bmw_numbers.csv), 1,262 numbers from 586 bulletins at NHTSA, 172 confirmed and 1,090 from one source. Every number was found in the bulletin it names and read against its wording. 745 of them came in on 2026-12-22, 26 on 2026-12-28, 92 on 2026-12-31 from a full text search of 1,755 older bulletins (2017 to 2024). The files of 2012 to 2016 have names that cannot be derived, so those bulletins were not read.
 
 - They hold for control units that speak UDS, roughly from the F series on. The units of the older E series on the K-line use other numbers, those are not looked up here.
-- A bulletin for BMW and the same one for Mini count as one source. Six numbers are "single" for that reason.
+- A bulletin for BMW and the same one for Mini count as one source. Fourteen numbers are "single" for that reason.
 - No bulletin gives one number two meanings, so the number alone finds its row. The table also names the control unit where the bulletin does, for checking.
 - A number that is not in the table still says that the workshop software ISTA describes it.
 
