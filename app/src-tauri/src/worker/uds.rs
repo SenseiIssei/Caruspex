@@ -6,8 +6,9 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, name_swept_units, units_of_model,
-    units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
+    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, name_swept_units,
+    needs_a_newer_gm, units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep,
+    wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -364,6 +365,7 @@ impl Worker {
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);
         self.switch_rate = None;
+        self.gm_scan = self.scans_a_gm(family);
         if bus != StnBus::HighSpeed
             && let Err(error) = self.elm.switch_stn_bus(bus)
         {
@@ -471,7 +473,7 @@ impl Worker {
                 list.push(unit);
             }
         }
-        ecu_addresses::mark_saab_fault_lists(&mut list, &self.car_vin);
+        ecu_addresses::mark_gm_fault_lists(&mut list, &self.car_vin, self.gm_scan);
         let older = bus == StnBus::HighSpeed && self.older_vag(family);
         if !on_can {
             list.clear();
@@ -492,7 +494,8 @@ impl Worker {
             .collect();
         self.emit(
             "uds_scan_started",
-            json!({ "total": total, "generic": generic, "bus": bus.key(), "leftOut": left_out }),
+            // Behind the list of a GM most addresses are only tried.
+            json!({ "total": total, "generic": generic || family == "GM", "bus": bus.key(), "leftOut": left_out }),
         );
 
         // Over a raw CAN interface the missing units are found first, many
@@ -587,6 +590,10 @@ impl Worker {
                 turn
             };
             let def = &list[index];
+            if needs_a_newer_gm(def) && !self.found_a_newer_gm() {
+                turn += 1;
+                continue;
+            }
             self.emit(
                 "uds_scan_progress",
                 json!({
@@ -693,6 +700,24 @@ impl Worker {
                     told.extend(found.told);
                 }
                 Err(error) => other_bus = error,
+            }
+        }
+        // A GM has some on a wire of its own.
+        if bus == StnBus::HighSpeed && self.has_a_single_wire_bus() {
+            if !self.reaches_single_wire() {
+                other_bus = w(
+                    "Nur der CAN-Bus an den Pins 6 und 14 wurde gefragt. Viele GM-Autos haben Karosserie-Steuergeräte an einer eigenen Leitung (Single-Wire-CAN, Pin 1). Dieser Adapter kommt dort nicht hin, ein OBDLink MX+ schon.",
+                    "Only the CAN bus on pins 6 and 14 was asked. Many GM cars have body control units on a wire of their own (single wire CAN, pin 1). This adapter does not get there, an OBDLink MX+ does.",
+                );
+            } else if !self.cancelled() && !self.elm.link_lost() {
+                match self.scan_single_wire(turn) {
+                    Ok(found) => {
+                        present += found.present;
+                        with_faults += found.with_faults;
+                        told.extend(found.told);
+                    }
+                    Err(error) => other_bus = error,
+                }
             }
         }
         // A scan that lost its adapter on the way is no whole one: the garage
@@ -817,7 +842,11 @@ impl Worker {
         self.stop_live();
         self.busy(true);
         let mut def = ecu_from_ids(request, response, extended29, name);
-        ecu_addresses::mark_saab_fault_lists(std::slice::from_mut(&mut def), &self.car_vin);
+        ecu_addresses::mark_gm_fault_lists(
+            std::slice::from_mut(&mut def),
+            &self.car_vin,
+            self.gm_scan,
+        );
         // A unit found on another bus of the socket is cleared there.
         let bus = if self
             .other_bus_units
