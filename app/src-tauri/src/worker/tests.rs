@@ -5648,6 +5648,126 @@ fn a_jeep_is_heard_below_the_request_and_tells_of_its_gateway() {
     assert!(message.contains("0x33") && !gateway(&message), "{message}");
 }
 
+/// An Outlander through an ELM327. It sends 7BC all the time, which every open
+/// ear from 700 on hears, and its units answer one id above the request or on
+/// 500 to 51F. Two of them, 650 and 7A4, are in no list.
+#[derive(Clone, Default)]
+struct NoisyOutlander {
+    header: String,
+    /// The one id that gets through, empty for all from 700 on.
+    only: String,
+    senders: bool,
+    answer: Vec<u8>,
+}
+
+impl Transport for NoisyOutlander {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        } else if let Some(id) = line.strip_prefix("ATCRA") {
+            self.only = id.to_string();
+        } else if line.starts_with("ATCF7") {
+            self.only.clear();
+        } else if line == "ATH1" || line == "ATH0" {
+            self.senders = line == "ATH1";
+        }
+        let unit = match self.header.as_str() {
+            "620" => Some("504"),
+            "650" => Some("50A"),
+            "784" => Some("785"),
+            "7A4" => Some("7A5"),
+            _ => None,
+        };
+        let from = |id: &str, length: &str, bytes: &str| {
+            if self.senders {
+                format!("{id}{length}{bytes}")
+            } else {
+                bytes.to_string()
+            }
+        };
+        let answer = match line.as_str() {
+            "ATZ" | "ATI" => "ELM327 v2.3".into(),
+            "ATDPN" => "6".into(),
+            "ATDP" => "ISO 15765-4 (CAN 11/500)".into(),
+            at if at.starts_with("AT") => "OK".into(),
+            "0100" => from("7E8", "06", "4100983B0011"),
+            short if short.len() < 2 => "?".into(),
+            frame => {
+                let service = &frame[..2];
+                let bytes = match service {
+                    "3E" => ("02", "7E00".to_string()),
+                    "19" => ("03", "5902FF".to_string()),
+                    _ => ("03", format!("7F{service}31")),
+                };
+                let mut lines = Vec::new();
+                if self.only.is_empty() {
+                    lines.resize(5, "7BC0100000000000000".to_string());
+                }
+                if let Some(id) = unit
+                    .filter(|id| self.only == *id || (self.only.is_empty() && id.starts_with('7')))
+                {
+                    lines.push(from(id, bytes.0, &bytes.1));
+                }
+                if lines.is_empty() {
+                    "NO DATA".into()
+                } else {
+                    lines.join("\r\n")
+                }
+            }
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "noisy outlander".into()
+    }
+}
+
+/// The usual scan finds the known units, both searches every unit, although 7BC
+/// drowns the open ear.
+#[test]
+fn an_outlander_is_heard_over_its_own_messages() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(NoisyOutlander::default()),
+        protocol_order: "6".into(),
+    });
+    worker.car_family = Some("MITSUBISHI".into());
+    let known = [(0x620, 0x504), (0x784, 0x785)];
+    let all = [known[0], (0x650, 0x50A), known[1], (0x7A4, 0x7A5)];
+    for (family, found) in [
+        ("MITSUBISHI", &known[..]),
+        ("", &all),
+        ("MITSUBISHI*", &all),
+    ] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let asked = Collect::named(&events, "uds_scan_progress");
+        assert!(
+            asked
+                .iter()
+                .all(|p| p["request"] != 0x7BC && p["request"] != 0x608)
+        );
+        let mut rows: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| {
+                let id = |key: &str| r["row"][key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        rows.sort_unstable();
+        assert_eq!(rows, found, "{family:?}");
+    }
+}
+
 /// A Solterra is a Toyota inside. Its VIN is enough for the units behind 750,
 /// and every search asks each of them once.
 #[test]

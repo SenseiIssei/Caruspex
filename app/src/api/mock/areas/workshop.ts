@@ -321,6 +321,7 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MITSUBISHI", 0x796, 0x797, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["MITSUBISHI", 0x6A0, 0x514, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["MITSUBISHI", 0x743, 0x763, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
+  ["MITSUBISHI", 0x620, 0x504, 0, -1, 7, "Zentralelektronik", "Body electronics"],
   ["MITSUBISHI", 0x688, 0x511, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["MITSUBISHI", 0x724, 0x725, 0, -1, 8, "Klimakompressor", "A/C compressor"],
   ["MITSUBISHI", 0x761, 0x762, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
@@ -538,6 +539,7 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "VOLVO") return volvoAddressSweep();
   if (family === "SUBARU" || family === "JLR") return sweepOfEightAbove(family);
   if (family === "PORSCHE") return porscheAddressSweep();
+  if (family === "MITSUBISHI") return mitsubishiAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
 
@@ -615,6 +617,24 @@ function porscheAddressSweep(): EcuDefinition[] {
   };
   add(0x7e0, 0x7e7, 8);
   add(0x700, 0x774, 0x6a);
+  return out;
+}
+
+// Mitsubishi: 600 to 6F8 answer on 500 to 51F, most others one id above, as in
+// mitsubishi_address_sweep() at a car that answers OBD with 11 bit.
+function mitsubishiAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("MITSUBISHI");
+  const out = [...known];
+  const add = (request: number, response: number) => {
+    const own = request === 0x608 || request === 0x7bb || request === 0x7bc;
+    const taken = (d: EcuDefinition) =>
+      d.request === request || (d.response === request && d.response !== d.request + 0x20);
+    if (!own && !known.some(taken)) out.push({ ...sweepEntry(request, Kind.Other), response });
+  };
+  for (let id = 0x7e0; id <= 0x7e7; id++) add(id, id + 8);
+  for (let unit = 0; unit < 0x20; unit++) add(0x600 + unit * 8, 0x500 + unit);
+  for (let id = 0x700; id <= 0x7dd; id++) add(id, id + 1);
+  for (let id = 0x7f0; id <= 0x7f7; id++) add(id, id + 1);
   return out;
 }
 
