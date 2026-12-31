@@ -273,7 +273,8 @@ impl Worker {
             self.truck_tick();
             return;
         }
-        if !self.obd_ready {
+        // The cable is with another page: a pause, not a quiet car.
+        if !self.obd_ready || self.kkl_cable_lent() {
             return;
         }
         // The tab of the curve was closed: its sensor is not read any more.

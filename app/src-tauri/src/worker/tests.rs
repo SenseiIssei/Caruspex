@@ -5361,3 +5361,128 @@ fn a_gr_supra_is_asked_for_the_units_read_on_it() {
         assert_eq!(asked, 5, "{family:?}");
     }
 }
+
+thread_local! {
+    /// The counters of changing requests of every simulated A2 opened.
+    pub(super) static A2_REQUESTS: std::cell::RefCell<Vec<Arc<std::sync::atomic::AtomicUsize>>> =
+        const { std::cell::RefCell::new(Vec::new()) };
+}
+
+fn a2_changes() -> usize {
+    A2_REQUESTS.with(|all| all.borrow().iter().map(|n| n.load(Ordering::SeqCst)).sum())
+}
+
+fn a2_worker() -> (Worker, Arc<Collect>) {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenKklObd {
+        device: "sim:a2".into(),
+    });
+    (worker, sink)
+}
+
+#[test]
+fn a_kkl_cable_is_a_connection_for_all_pages() {
+    let (mut worker, sink) = a2_worker();
+    let events = sink.take();
+    let connected = Collect::named(&events, "connected");
+    assert_eq!(connected.len(), 1, "{events:?}");
+    assert_eq!(
+        connected[0]["adapter"],
+        caruspex_i18n::l("KKL-Kabel", "KKL cable")
+    );
+    assert_eq!(connected[0]["transport"], "sim:a2");
+    assert_eq!(connected[0]["port"], "kkl");
+    assert_eq!(connected[0]["protocol"], "KKL / KWP1281");
+    assert_eq!(connected[0]["route"]["kind"], "kkl");
+    assert_eq!(connected[0]["route"]["device"], "sim:a2");
+    // Not a car that must stay off CAN: this cable has none.
+    assert!(!format!("{events:?}").contains("4Runner"));
+    let faults = Collect::named(&events, "faults");
+    assert_eq!(faults[0]["rows"][0]["code"], "P0300");
+    let pids = Collect::named(&events, "supported_pids");
+    assert_eq!(pids[0]["pids"], json!([0x05, 0x0C, 0x10]));
+    // Every value names its measuring block.
+    let sources = &Collect::named(&events, "kkl_sources")[0]["sources"];
+    assert_eq!(
+        sources[2],
+        json!({ "pid": 0x10, "block": 3, "standard": true })
+    );
+    assert!(worker.kkl_obd_timer.active);
+
+    // The throttle (0x11) is in no block: it is not asked over and over.
+    worker.handle(Job::StartLive(vec![0x05, 0x0C, 0x11]));
+    assert_eq!(worker.poll_pids, [0x05, 0x0C]);
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    let rows = Collect::named(&events, "live_values");
+    let rows = rows.last().expect("live values")["rows"]
+        .as_array()
+        .unwrap()
+        .clone();
+    let value = |pid: i32| rows.iter().find(|r| r["pid"] == pid).unwrap()["value"].as_f64();
+    assert_eq!(value(0x0C), Some(800.0));
+    assert_eq!(value(0x05), Some(90.0));
+
+    // Clearing over this connection is refused before it reaches the car.
+    worker.handle(Job::ClearFaults);
+    assert_eq!(a2_changes(), 0);
+
+    worker.handle(Job::Close);
+    assert!(worker.kkl_obd.is_none());
+    assert!(!worker.kkl_obd_timer.active);
+}
+
+#[test]
+fn a_kkl_page_borrows_the_cable_of_the_connection() {
+    let (mut worker, sink) = a2_worker();
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.handle(Job::OpenKkl {
+        device: "sim:a2".into(),
+        ecu_address: 0x03,
+    });
+    let events = sink.take();
+    let kkl = Collect::named(&events, "kkl_connected");
+    assert_eq!(kkl.last().unwrap()["connected"], true, "{events:?}");
+    assert!(worker.kkl_cable_lent());
+    // Meanwhile the measurement waits and the connection stays.
+    for _ in 0..5 {
+        worker.poll_tick();
+        worker.send_waiting();
+    }
+    let events = sink.take();
+    assert!(Collect::named(&events, "live_values").is_empty());
+    assert!(Collect::named(&events, "closed").is_empty());
+
+    worker.handle(Job::CloseKkl);
+    assert!(!worker.kkl_cable_lent());
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    assert!(!Collect::named(&events, "live_values").is_empty());
+
+    worker.handle(Job::ScanAllEcus {
+        device: "sim:a2".into(),
+        clear_attempts: 0,
+    });
+    let events = sink.take();
+    assert_eq!(Collect::named(&events, "scan_finished")[0]["present"], 5);
+    assert!(!worker.kkl_cable_lent());
+    assert!(worker.elm.connected());
+}
+
+#[test]
+fn a_silent_engine_over_kkl_asks_for_the_ignition() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.handle(Job::OpenKklObd {
+        device: "sim:a2:no-answer".into(),
+    });
+    let events = sink.take();
+    let failed = Collect::named(&events, "failed");
+    assert_eq!(failed.len(), 1, "{events:?}");
+    assert_eq!(failed[0]["help"]["items"][0]["id"], "ignition");
+    assert!(Collect::named(&events, "connected").is_empty());
+}

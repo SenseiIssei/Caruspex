@@ -73,6 +73,9 @@ pub struct ConnectFacts {
     pub can_bit_rate: u32,
     /// The attempt was for a truck over SAE J1939.
     pub j1939: bool,
+    /// The cable is a KKL cable: no ELM327 in it, so no baud rate of an
+    /// adapter to set and no adapter that could stay silent.
+    pub kkl: bool,
 }
 
 /// How one point of the checklist stands.
@@ -437,8 +440,8 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
             // First, and instead of the points about an adapter: it has none.
             if f.only_echo {
                 let mut text = l(
-                        "Dieser Anschluss gibt nur das Gesendete zurück, wie es ein KKL-Kabel tut. So ein Kabel spricht direkt mit den Steuergeräten, auf der Seite Steuergeräte über KKL (VW, Audi, Seat, Skoda). Die Seite kommt mit dem Profimodus.",
-                        "This port only returns what was sent, as a KKL cable does. Such a cable talks to the control units directly, on the page Control units via KKL (VW, Audi, Seat, Skoda). That page comes with pro mode.",
+                        "Dieser Anschluss gibt nur das Gesendete zurück, wie es ein KKL-Kabel tut. So ein Kabel spricht direkt mit den Steuergeräten (VW, Audi, Seat, Skoda). Caruspex verbindet sich auch damit: als Adapter das KKL-Kabel wählen.",
+                        "This port only returns what was sent, as a KKL cable does. Such a cable talks to the control units directly (VW, Audi, Seat, Skoda). Caruspex connects over it as well: choose the KKL cable as the adapter.",
                     )
                     .to_string();
                 // No page for it on a phone.
@@ -513,7 +516,17 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     },
                 ));
             }
-            if opened && !f.only_echo {
+            if f.kkl {
+                items.push(check(
+                    "ignition",
+                    CheckState::Check,
+                    l("Zündung an", "Ignition on"),
+                    l(
+                        "Ohne Zündung antwortet kein Steuergerät. Zündung einschalten, der Motor darf aus sein.",
+                        "Without the ignition no control unit answers. Switch the ignition on, the engine may stay off.",
+                    ),
+                ));
+            } else if opened && !f.only_echo {
                 let bauds: Vec<String> = f.bauds_tried.iter().map(u32::to_string).collect();
                 items.push(check(
                     "baud",
@@ -532,7 +545,7 @@ pub fn connect_help(f: &ConnectFacts) -> ConnectHelp {
                     ),
                 ));
             }
-            if (opened || f.port_opened.is_none()) && !f.only_echo {
+            if !f.kkl && !f.only_echo && (opened || f.port_opened.is_none()) {
                 adapter_and_car(f, &mut items);
             }
         }
@@ -856,6 +869,18 @@ mod tests {
     }
 
     #[test]
+    fn a_kkl_cable_has_no_adapter_to_check() {
+        let help = connect_help(&ConnectFacts {
+            kind: LinkKind::Usb,
+            port_opened: Some(true),
+            kkl: true,
+            ..ConnectFacts::default()
+        });
+        let all: Vec<_> = help.items.iter().map(|i| i.id).collect();
+        assert_eq!(all, ["ignition", "driver", "port"]);
+    }
+
+    #[test]
     fn a_silent_adapter_asks_for_power_and_baud_rate() {
         let _lang = german();
         let help = connect_help(&ConnectFacts {
@@ -886,7 +911,7 @@ mod tests {
         let help = connect_help(&facts);
         assert_eq!(ids(&help, CheckState::Problem), ["kkl"]);
         assert!(ids(&help, CheckState::Check).is_empty());
-        assert!(help.items[0].text.contains("Steuergeräte über KKL"));
+        assert!(help.items[0].text.contains("das KKL-Kabel wählen"));
         assert!(help.items[0].text.contains("BMW"));
         // The BMW page is missing on a phone.
         let phone = connect_help(&ConnectFacts {
