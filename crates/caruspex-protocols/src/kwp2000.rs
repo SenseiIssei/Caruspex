@@ -200,7 +200,7 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
     ecu: Ecu,
     log: Option<&KLineLog>,
 ) -> Result<(u8, u8, KLineProtocol), String> {
-    wake_up_kline_detailed(stream, ecu, log).map_err(WakeFailure::into_text)
+    wake_up_kline_detailed(stream, ecu, log, false).map_err(WakeFailure::into_text)
 }
 
 /// Why a wake-up failed. A byte other than the sync byte 0x55 usually means
@@ -210,6 +210,8 @@ pub fn wake_up_kline<S: ByteStream + ?Sized>(
 pub enum WakeFailure {
     /// A byte came back, but not 0x55: the byte and the text about it.
     WrongSync(u8, String),
+    /// The sync byte was right, but the second key byte came with a wrong bit.
+    WrongKey(String),
     /// Nothing came back at all.
     Silent(String),
     /// The unit answered, but the start went wrong after that.
@@ -219,7 +221,10 @@ pub enum WakeFailure {
 impl WakeFailure {
     pub fn into_text(self) -> String {
         match self {
-            Self::WrongSync(_, text) | Self::Silent(text) | Self::Other(text) => text,
+            Self::WrongSync(_, text)
+            | Self::WrongKey(text)
+            | Self::Silent(text)
+            | Self::Other(text) => text,
         }
     }
 }
@@ -234,10 +239,16 @@ fn read_sync_byte<S: ByteStream + ?Sized>(stream: &mut S) -> Option<u8> {
 }
 
 /// [`wake_up_kline`], telling a wrong sync byte apart from other failures.
+///
+/// With `check_key` a second key byte that was misheard is not answered. Key
+/// bytes have seven bits and odd parity (ISO 14230-2, and 01 8A of KWP1281),
+/// and the unit only goes on when it gets that byte back inverted. For callers
+/// that wake the unit again then.
 pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
     stream: &mut S,
     ecu: Ecu,
     log: Option<&KLineLog>,
+    check_key: bool,
 ) -> Result<(u8, u8, KLineProtocol), WakeFailure> {
     let other = |text: &str| WakeFailure::Other(text.to_string());
     if !stream.slow_init(ecu.address()) {
@@ -292,6 +303,18 @@ pub fn wake_up_kline_detailed<S: ByteStream + ?Sized>(
             hex2(key2),
             protocol_label(protocol)
         ));
+    }
+
+    if check_key && key2.count_ones() % 2 == 0 {
+        return Err(WakeFailure::WrongKey(format!(
+            "{}{} {})",
+            l(
+                "Schlüsselbytes verstümmelt (bekommen ",
+                "Garbled key bytes (got "
+            ),
+            hex2(key1),
+            hex2(key2)
+        )));
     }
 
     sleep_ms(30);
