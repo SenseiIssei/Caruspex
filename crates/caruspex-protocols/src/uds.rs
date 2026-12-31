@@ -1285,17 +1285,47 @@ impl<'a> Uds<'a> {
         })
     }
 
+    /// What a Porsche unit without service 22 says about itself (1A 9B): part
+    /// number (12 characters), version (4), ten bytes of coding, name. So
+    /// answered the engine of a Panamera 970 (owis f67827f2, MIT). `None` for
+    /// every other unit and for an answer that is shorter.
+    fn porsche_older_info(&mut self, unit: &EcuDefinition) -> Option<UdsEcuInfo> {
+        if unit.family != "PORSCHE" || !matches!(self.refused, Some(0x11 | 0x12)) {
+            return None;
+        }
+        let reply = self.request(&[0x1A, 0x9B], DEFAULT_UDS_TIMEOUT_MS).ok()?;
+        let (number, rest) = reply.strip_prefix(&[0x9B])?.split_at_checked(12)?;
+        let (version, rest) = rest.split_at_checked(4)?;
+        let text = |bytes: &[u8]| -> String {
+            let shown = bytes.iter().filter(|b| (0x20..0x7F).contains(*b));
+            let text: String = shown.map(|&b| char::from(b)).collect();
+            text.trim().to_string()
+        };
+        Some(UdsEcuInfo {
+            part_number: text(number),
+            software_version: text(version),
+            system_name: text(rest.get(10..).unwrap_or_default()),
+            ..UdsEcuInfo::default()
+        })
+    }
+
     /// The faults of a Hyundai, Kia or Genesis unit that does not know service
     /// 19 (7F 19 11 or 7F 19 12), over service 18 of KWP2000. On a Kona
     /// Electric these are the vehicle control, the drive motor and the charger;
     /// they take 18 00 FF 00 and refuse 18 02 (github.com/aarontrank/carlink at
-    /// df3c185, MIT). It only reads. `None` for every other unit, and when it
-    /// does not know this service either.
-    fn hyundai_older_faults(
+    /// df3c185, MIT). The engine of a Panamera 970 refuses 19 02 with 7F 19 11
+    /// and answers 18 00 FF 00 too, four other units of that car as well
+    /// (github.com/brstic/owis at f67827f2, MIT). The tester there sent 10 81
+    /// first, the standard session; that is not sent here. It only reads.
+    /// `None` for every other unit, and when it does not know this service
+    /// either.
+    fn older_two_byte_faults(
         &mut self,
         unit: &EcuDefinition,
     ) -> Option<Result<Vec<UdsDtc>, String>> {
-        if unit.family != "HYUNDAI" || !matches!(self.refused, Some(0x11 | 0x12)) {
+        if !matches!(unit.family.as_str(), "HYUNDAI" | "PORSCHE")
+            || !matches!(self.refused, Some(0x11 | 0x12))
+        {
             return None;
         }
         let ex = self.exchange(&[0x18, 0x00, 0xFF, 0x00], DEFAULT_UDS_TIMEOUT_MS);
@@ -1703,8 +1733,8 @@ fn batch_request(def: &EcuDefinition, data: &[u8]) -> Option<IsoTpRequest> {
 /// Where units answer that do not at the guessed id, as their distance from
 /// the request. All are in the lists of `data/ecus`: 1 at Mercedes, Nissan and
 /// Mitsubishi, 8 at most makes, 20 at Renault and Nissan, 40 at GWM and
-/// Rivian, 80 at Maxus and GAC.
-const OTHER_ANSWERS: [i32; 5] = [0x01, 0x08, 0x20, 0x40, 0x80];
+/// Rivian, 6A at Porsche and in the Volkswagen group, 80 at Maxus and GAC.
+const OTHER_ANSWERS: [i32; 6] = [0x01, 0x08, 0x20, 0x40, 0x6A, 0x80];
 
 /// The same below the request, at Peugeot, Citroën and DS only.
 const ANSWERS_BELOW: [i32; 2] = [-0x20, -0x100];
@@ -1970,7 +2000,7 @@ fn scan(
                 }
             });
             if ecu.info == UdsEcuInfo::default()
-                && let Some(info) = uds.bmw_older_info()
+                && let Some(info) = uds.bmw_older_info().or_else(|| uds.porsche_older_info(def))
             {
                 ecu.info = info;
             }
@@ -1991,7 +2021,7 @@ fn scan(
                 }
                 Err(error) => match uds
                     .bmw_older_faults()
-                    .or_else(|| uds.hyundai_older_faults(def))
+                    .or_else(|| uds.older_two_byte_faults(def))
                 {
                     Some(Ok(dtcs)) => {
                         ecu.dtcs = dtcs;

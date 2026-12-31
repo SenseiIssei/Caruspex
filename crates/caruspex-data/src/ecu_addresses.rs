@@ -747,6 +747,71 @@ pub fn subaru_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// How far above the request the units of a Porsche answer on 11 bit, outside
+/// OBD: all known ones do (data/ecus/porsche.csv), 19 of them in the recording
+/// of one Panamera 970.
+const PORSCHE_ANSWER: u32 = 0x6A;
+
+/// The last 11-bit request outside OBD of that scheme: the next one would be
+/// answered on 7DF, the address of all units at once.
+const PORSCHE_LAST: u32 = 0x774;
+
+/// 29-bit units OBDb has in its set for every Porsche, without a model.
+const PORSCHE_WIDE_FIRST: [u32; 4] = [0x76, 0x77, 0x7B, 0xB9];
+
+/// The groups of sixteen in which the known 29-bit units of Porsche lie.
+const PORSCHE_WIDE_GROUPS: [u32; 3] = [0x70, 0x80, 0xB0];
+
+/// The unit of a newer Porsche at 17FC00xx, it answers at 17FE00xx.
+fn wide_porsche_unit(unit: u32) -> EcuDefinition {
+    EcuDefinition {
+        response: 0x17FE_0000 | unit,
+        extended29: true,
+        family: "PORSCHE".to_string(),
+        ..sweep_entry(0x17FC_0000 | unit, EcuKind::Other)
+    }
+}
+
+/// Porsche: every unit known by name, the OBD addresses, then the others from
+/// 700 to 774. From 76A on its units answer, so nothing is asked there but the
+/// known ones. The guess is the answer 6A higher; where the adapter can, every
+/// other id counts as well, as in the generic sweep.
+pub fn porsche_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_names("PORSCHE");
+    let known = out.len();
+    let wide = PORSCHE_WIDE_FIRST.map(wide_porsche_unit);
+    let obd = (0x7E0..=0x7E7u32).map(|id| (id, id + 8));
+    let units = (0x700..=PORSCHE_LAST).map(|id| (id, id + PORSCHE_ANSWER));
+    let narrow = obd.chain(units).map(|(request, response)| EcuDefinition {
+        response,
+        any_answer: true,
+        family: "PORSCHE".to_string(),
+        ..sweep_entry(request, EcuKind::Other)
+    });
+    for unit in wide.into_iter().chain(narrow) {
+        let taken = |d: &EcuDefinition| d.request == unit.request || d.response == unit.request;
+        if !out[..known].iter().any(taken) {
+            out.push(unit);
+        }
+    }
+    out
+}
+
+/// What else to ask a Porsche once a unit at 17FC00xx has answered: the other
+/// addresses next to the known ones. A guess about the addresses, not about the
+/// scheme; a wrong one stays silent.
+fn more_porsche_units() -> Vec<EcuDefinition> {
+    let mut out: Vec<EcuDefinition> = ecu_names("PORSCHE");
+    out.retain(|d| d.extended29);
+    for unit in PORSCHE_WIDE_GROUPS.iter().flat_map(|g| *g..=g | 0xF) {
+        let unit = wide_porsche_unit(unit);
+        if !out.iter().any(|d| d.request == unit.request) {
+            out.push(unit);
+        }
+    }
+    out
+}
+
 /// How far below the request the units of a Chrysler, Dodge, Jeep and Ram
 /// answer on 11 bit, outside OBD (opendbc, CHRYSLER_RX_OFFSET). All units that
 /// have answered in OBDb do: 740, 742, 763 and 7AB, from 2013 to 2026.
@@ -820,9 +885,14 @@ pub fn opel_address_sweep() -> Vec<EcuDefinition> {
 /// - PSA: from 6A0 to 6BF, answers 20 lower, and from 740 to 77F, answers 100
 ///   lower (Corsa-e, Mokka-e and the Jeep Avenger).
 ///
-/// No other car gets a request there. Units of the list are not repeated.
+/// A Porsche with a unit at 17FC00xx is asked for the addresses next to it, see
+/// [`more_porsche_units`]. No other car gets a request there. Units of the list
+/// are not repeated.
 pub fn more_units_of_these_electrics(answered: &EcuDefinition) -> Vec<EcuDefinition> {
     let family = answered.family.as_str();
+    if family == "PORSCHE" && answered.extended29 {
+        return more_porsche_units();
+    }
     if !matches!(family, "OPEL" | "CHRYSLER") || answered.extended29 {
         return Vec::new();
     }
@@ -977,6 +1047,7 @@ pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
         "CHRYSLER" => chrysler_address_sweep(),
         "VOLVO" => volvo_address_sweep(),
         "SUBARU" => subaru_address_sweep(),
+        "PORSCHE" => porsche_address_sweep(),
         _ => generic_ecu_sweep(),
     }
 }
@@ -1599,6 +1670,57 @@ mod tests {
             assert!(unit.request & 8 != 0 || seen.contains(&unit.ids()));
         }
         assert_eq!(sweep.len(), 150);
+    }
+
+    /// A Porsche answers 6A above the request, and the sweep knows it.
+    #[test]
+    fn the_porsche_sweep_guesses_the_answer_of_its_scheme() {
+        let _lang = english();
+        let named = ecu_names("PORSCHE");
+        let sweep = usual_ecu_sweep("PORSCHE");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        let mut seen = HashSet::new();
+        for unit in &sweep {
+            assert!(seen.insert(unit.request), "{:X}", unit.request);
+            assert_eq!(unit.family, "PORSCHE");
+            let distance = match unit.request {
+                0x7E0..=0x7E7 => 8,
+                0x700..=0x774 => PORSCHE_ANSWER,
+                _ => 0x2_0000,
+            };
+            assert_eq!(unit.response, unit.request + distance);
+        }
+        // Nothing goes out where a known unit answers, and 700 to 769 are whole.
+        assert!(named.iter().all(|d| !seen.contains(&d.response)));
+        assert!((0x700..=0x769).all(|id| seen.contains(&id)));
+        assert_eq!(sweep.len(), 132);
+    }
+
+    /// The units read on one model are asked there only, those of the newer
+    /// scheme bring the addresses next to them.
+    #[test]
+    fn a_porsche_is_asked_for_the_units_of_its_model() {
+        let _lang = english();
+        let asked = |model: &str, generation: &str| -> Vec<u32> {
+            units_of_model("PORSCHE", "Porsche", model, generation)
+                .iter()
+                .map(|d| d.request)
+                .collect()
+        };
+        assert_eq!(asked("Panamera", "970").len(), 10);
+        assert_eq!(asked("Taycan", "J1").len(), 6);
+        assert!(asked("Panamera", "971").is_empty());
+        assert!(asked("911", "992").is_empty());
+        let named = ecu_names("PORSCHE");
+        let of = |request: u32| named.iter().find(|d| d.request == request).unwrap();
+        assert_eq!(
+            of(0x70C).name,
+            "Control unit (task not clear, Panamera 970) (70C)"
+        );
+        let more = more_units_of_these_electrics(of(0x17FC_0080));
+        assert_eq!(more.len(), 48);
+        assert!(more.iter().all(|d| d.response == d.request + 0x2_0000));
+        assert!(more_units_of_these_electrics(of(0x713)).is_empty());
     }
 
     #[test]

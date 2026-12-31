@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Porsche: alle üblichen Adressen (langsamer, findet mehr)",
+  "en": "Porsche: all usual addresses (slower, finds more)",
+  "tr": {
+   "es": "Porsche: todas las direcciones habituales (más lento, encuentra más)",
+   "fr": "Porsche : toutes les adresses habituelles (plus lent, trouve plus)",
+   "pt": "Porsche: todos os endereços habituais (mais lento, encontra mais)",
+   "it": "Porsche: tutti gli indirizzi abituali (più lento, trova di più)",
+   "nl": "Porsche: alle gebruikelijke adressen (langzamer, vindt meer)",
+   "pl": "Porsche: wszystkie typowe adresy (wolniej, znajduje więcej)",
+   "cs": "Porsche: všechny obvyklé adresy (pomaleji, najde více)",
+   "ru": "Porsche: все обычные адреса (медленнее, находит больше)",
+   "uk": "Porsche: усі звичні адреси (повільніше, знаходить більше)",
+   "tr": "Porsche: tüm olağan adresler (daha yavaş, daha fazlasını bulur)",
+   "ar": "Porsche: كل العناوين المعتادة (أبطأ، يجد المزيد)",
+   "zh": "保时捷：全部常用地址（较慢，能找到更多控制单元）",
+   "ja": "Porsche: 通常のアドレスすべて (時間がかかりますが、より多く見つかります)",
+   "ko": "Porsche: 일반적인 주소 모두(더 느리지만 더 많이 찾음)",
+   "hi": "Porsche: सभी सामान्य एड्रेस (धीमा, ज़्यादा ढूँढता है)",
+   "id": "Porsche: semua alamat umum (lebih lambat, menemukan lebih banyak)",
+   "he": "Porsche: כל הכתובות הרגילות (איטי יותר, מוצא יותר)"
+  }
+ }
+]

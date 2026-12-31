@@ -533,6 +533,7 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "CHRYSLER") return chryslerAddressSweep();
   if (family === "VOLVO") return volvoAddressSweep();
   if (family === "SUBARU") return subaruAddressSweep();
+  if (family === "PORSCHE") return porscheAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
 
@@ -595,6 +596,21 @@ function subaruAddressSweep(): EcuDefinition[] {
   const known = ecuDefinitions("SUBARU");
   const rest = genericEcuSweep().filter((d) => (d.request & 8) === 0 && !known.some((k) => k.request === d.request));
   return [...known, ...rest];
+}
+
+// Porsche answers 0x6a above the request, as in porsche_address_sweep().
+function porscheAddressSweep(): EcuDefinition[] {
+  const out = [...ecuDefinitions("PORSCHE")];
+  const known = [...out];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id || d.response === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x700, 0x774, 0x6a);
+  return out;
 }
 
 function bmwAddressSweep(): EcuDefinition[] {

@@ -1465,6 +1465,75 @@ fn an_older_hyundai_unit_is_read_over_service_18() {
     }
 }
 
+/// The engine of a Panamera 970 refuses 22 with 7F 22 12 and 19 with 7F 19 11.
+/// It names itself on 1A 9B and its faults on 18 00 FF 00. The answers are
+/// those of the recorded car (owis f67827f2, MIT), which had 10 81 before them.
+#[test]
+fn the_engine_of_a_panamera_is_read_over_the_older_services() {
+    let _lang = language(Language::English);
+    let run = |family: &str| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["7E8 01 7E 00 00 00 00 00 00"]));
+            for did in [
+                "F187", "F189", "F195", "F191", "F193", "F197", "F18C", "F190",
+            ] {
+                s.set(
+                    &format!("22{did}"),
+                    reply(&["7F 22 12"], &["7E8 03 7F 22 12 00 00 00 00"]),
+                );
+            }
+            s.set(
+                "1902FF",
+                reply(&["7F 19 11"], &["7E8 03 7F 19 11 00 00 00 00"]),
+            );
+            s.set(
+                "1800FF00",
+                reply(&["58 01 01 53 32"], &["7E8 05 58 01 01 53 32 00 00"]),
+            );
+            let name = [
+                "10 30 5A 9B 39 37 30 36",
+                "21 31 38 35 36 32 31 39",
+                "22 20 32 31 32 37 1D 80",
+                "23 00 00 00 00 00 00 00",
+                "24 00 57 53 33 38 34 35",
+                "25 43 33 5F 34 38 53 45",
+                "26 44 31 30 00 00 00 20",
+            ];
+            let whole = name.map(|frame| format!("7E8 {frame}"));
+            let whole: Vec<&str> = whole.iter().map(String::as_str).collect();
+            let mut plain = vec!["030".to_string()];
+            for (n, frame) in name.iter().enumerate() {
+                let bytes = if n == 0 { &frame[6..] } else { &frame[3..] };
+                plain.push(format!("{n}: {bytes}"));
+            }
+            let plain: Vec<&str> = plain.iter().map(String::as_str).collect();
+            s.set("1A9B", reply(&plain, &whole));
+        }
+        let unit = EcuDefinition {
+            family: family.to_string(),
+            ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
+        };
+        (scan(&mut elm, &[unit]).remove(0), script)
+    };
+    let (ecu, script) = run("PORSCHE");
+    assert!(ecu.present && ecu.dtcs_read, "{}", ecu.note);
+    assert_eq!(ecu.dtcs.len(), 1);
+    let fault = &ecu.dtcs[0];
+    assert_eq!(fault.code, "P0153");
+    assert!(fault.confirmed && !fault.test_failed && !fault.pending);
+    assert_eq!(ecu.info.part_number, "97061856219");
+    assert_eq!(ecu.info.software_version, "2127");
+    assert_eq!(ecu.info.system_name, "WS3845C3_48SED10");
+    // No session is opened for it.
+    assert!(!sent(&script).iter().any(|c| c.starts_with("10")));
+
+    let (ecu, script) = run("VAG");
+    assert!(ecu.present && !ecu.dtcs_read);
+    assert_eq!(count(&script, "1A9B") + count(&script, "1800FF00"), 0);
+}
+
 /// A Nissan unit before UDS refuses service 22 and gives its version on 21 83,
 /// in the two forms opendbc lists. No session is opened for it.
 #[test]

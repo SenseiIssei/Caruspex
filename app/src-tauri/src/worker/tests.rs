@@ -5471,6 +5471,8 @@ fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
 /// request, one of them (75C) in no list, and the gateway lets nobody clear.
 #[derive(Clone, Default)]
 struct SecuredJeep {
+    /// A Panamera 970 instead: its units answer 0x6A above the request.
+    panamera: bool,
     header: String,
     senders: bool,
     answer: Vec<u8>,
@@ -5485,9 +5487,12 @@ impl Transport for SecuredJeep {
             self.senders = line == "ATH1";
         }
         let from = |id: &str| if self.senders { id } else { "" }.to_string();
-        let unit = match self.header.as_str() {
-            "742" => Some("4C2"),
-            "75C" => Some("4DC"),
+        let unit = match (self.header.as_str(), self.panamera) {
+            ("742", false) => Some("4C2"),
+            ("75C", false) => Some("4DC"),
+            ("713", true) => Some("77D"),
+            ("73A", true) => Some("7A4"),
+            ("754", true) => Some("7BE"),
             _ => None,
         };
         let answer = match (line.as_str(), unit) {
@@ -5517,6 +5522,42 @@ impl Transport for SecuredJeep {
     fn flush_input(&mut self) {}
     fn name(&self) -> String {
         "secured jeep".into()
+    }
+}
+
+/// The list of a Panamera 970 asks the units read on this model. The full
+/// search also finds one that is in no list (73A), and its name says so.
+#[test]
+fn a_panamera_is_heard_above_the_request() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SecuredJeep {
+            panamera: true,
+            ..SecuredJeep::default()
+        }),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("WP0ZZZ97ZAL000001");
+    assert_eq!(worker.car_family.as_deref(), Some("PORSCHE"));
+    for family in ["PORSCHE", "", "PORSCHE*"] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let mut found: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| {
+                let id = |key: &str| r["row"][key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        found.sort_unstable();
+        let mut expected = vec![(0x713, 0x77D), (0x73A, 0x7A4), (0x754, 0x7BE)];
+        if family == "PORSCHE" {
+            expected.remove(1);
+        }
+        assert_eq!(found, expected, "{family:?}");
     }
 }
 
