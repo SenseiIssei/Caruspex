@@ -265,12 +265,14 @@ const ECU_TABLE: EcuTableRow[] = [
   ["VOLVO", 0x18DA18F1, 0x18DAF118, 1, -1, 1, "Getriebesteuerung", "Transmission control"],
   ["VOLVO", 0x795, 0x79D, 0, -1, 1, "Allradantrieb", "All-wheel drive"],
   ["VOLVO", 0x760, 0x768, 0, -1, 2, "Bremsen und ABS", "Brakes and ABS"],
-  ["VOLVO", 0x1DD01631, 0x1EC62E80, 1, -1, 2, "Bremsen und ABS", "Brakes and ABS"],
+  ["VOLVO", 0x1DD01631, 0x1EC62E80, 1, -1, 2, "Bremsen und ABS (Polestar 4: Antriebsmotor vorn)", "Brakes and ABS (Polestar 4: front drive motor)"],
   ["VOLVO", 0x756, 0x75E, 0, -1, 2, "Feststellbremse", "Parking brake"],
   ["VOLVO", 0x737, 0x73F, 0, -1, 3, "Airbag", "Airbag"],
   ["VOLVO", 0x730, 0x738, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["VOLVO", 0x720, 0x728, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
+  ["VOLVO", 0x1DD01801, 0x1F002E80, 1, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["VOLVO", 0x726, 0x72E, 0, -1, 7, "Zentralelektronik", "Central electronics"],
+  ["VOLVO", 0x1DD01A01, 0x1F402E80, 1, -1, 7, "Zentralelektronik", "Central electronics"],
   ["VOLVO", 0x733, 0x73B, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["VOLVO", 0x1DD01A11, 0x1F422E80, 1, -1, 8, "Klimaanlage", "Climate control"],
   ["VOLVO", 0x1DD01602, 0x1EC04E80, 1, -1, 8, "Klimakompressor", "A/C compressor"],
@@ -519,6 +521,7 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "RENAULT" || family === "NISSAN") return allianceAddressSweep(family);
   if (family === "FIAT") return fiatAddressSweep();
   if (family === "HONDA") return hondaAddressSweep();
+  if (family === "VOLVO") return volvoAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
 
@@ -531,6 +534,18 @@ function fiatAddressSweep(): EcuDefinition[] {
     const request = 0x18da00f1 + unit * 0x100;
     if (known.some((d) => d.request === request)) continue;
     out.push({ ...sweepEntry(request, Kind.Other), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
+}
+
+// Volvo and Polestar: the list, then the generic sweep, as in
+// volvo_address_sweep().
+function volvoAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("VOLVO");
+  const taken = (id: number) => known.some((d) => d.request === id || d.response === id);
+  return [...known, ...genericEcuSweep().filter((d) => !taken(d.request))];
+}
+
 // Honda and Acura: every 29-bit unit address, as in honda_address_sweep().
 function hondaAddressSweep(): EcuDefinition[] {
   const out = [...ecuDefinitions("HONDA")];

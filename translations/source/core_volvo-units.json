@@ -1,0 +1,102 @@
+[
+ {
+  "id": "c-volvo-units-1",
+  "de": "Bremsen und ABS (Polestar 4: Antriebsmotor vorn)",
+  "en": "Brakes and ABS (Polestar 4: front drive motor)"
+ },
+ {
+  "id": "c-volvo-units-2",
+  "de": "Fahrdynamik und Feststellbremse",
+  "en": "Vehicle dynamics and parking brake"
+ },
+ {
+  "id": "c-volvo-units-3",
+  "de": "Bremsen, zweite Hydraulikeinheit",
+  "en": "Brakes, second hydraulic unit"
+ },
+ {
+  "id": "c-volvo-units-4",
+  "de": "Lenkhilfe (EPS), zweiter Kanal",
+  "en": "Power steering (EPS), second channel"
+ },
+ {
+  "id": "c-volvo-units-5",
+  "de": "Telefon als Schlüssel",
+  "en": "Phone as key"
+ },
+ {
+  "id": "c-volvo-units-6",
+  "de": "Dachbedieneinheit",
+  "en": "Overhead console"
+ },
+ {
+  "id": "c-volvo-units-7",
+  "de": "Einparkhilfe und Rundumkameras",
+  "en": "Parking aid and surround view cameras"
+ },
+ {
+  "id": "c-volvo-units-8",
+  "de": "Matrixlicht links",
+  "en": "Matrix headlight left"
+ },
+ {
+  "id": "c-volvo-units-9",
+  "de": "Matrixlicht rechts",
+  "en": "Matrix headlight right"
+ },
+ {
+  "id": "c-volvo-units-10",
+  "de": "Innenlicht",
+  "en": "Interior lighting"
+ },
+ {
+  "id": "c-volvo-units-11",
+  "de": "Tür hinten links",
+  "en": "Rear left door"
+ },
+ {
+  "id": "c-volvo-units-12",
+  "de": "Tür hinten rechts",
+  "en": "Rear right door"
+ },
+ {
+  "id": "c-volvo-units-13",
+  "de": "Rücksitze",
+  "en": "Rear seats"
+ },
+ {
+  "id": "c-volvo-units-14",
+  "de": "Bildschirm in der Mitte",
+  "en": "Centre display"
+ },
+ {
+  "id": "c-volvo-units-15",
+  "de": "Handy-Ladeschale",
+  "en": "Wireless phone charger"
+ },
+ {
+  "id": "c-volvo-units-16",
+  "de": "Ladegerät und Spannungswandler",
+  "en": "Charger and DC-DC converter"
+ },
+ {
+  "id": "c-volvo-units-17",
+  "de": "Fußgängerwarnton",
+  "en": "Pedestrian warning sound"
+ },
+ {
+  "id": "c-volvo-units-18",
+  "de": "Fahrassistenz",
+  "en": "Driver assistance"
+ },
+ {
+  "id": "c-volvo-units-19",
+  "de": "Totwinkelradar links",
+  "en": "Blind spot radar left"
+ },
+ {
+  "id": "c-volvo-units-20",
+  "de": "Bewegungssensor",
+  "en": "Motion sensor"
+ }
+]

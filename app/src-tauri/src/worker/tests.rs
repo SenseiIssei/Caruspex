@@ -1911,6 +1911,13 @@ fn the_search_over_all_addresses_knows_the_units_of_a_renault() {
     for own in [0x652, 0x712, 0x768, 0x772, 0x788, 0x796] {
         assert!(!psa.contains(&own), "{own:X}");
     }
+    // A Volvo: its list, then the rest, never where a unit of it answers.
+    let volvo = scan("VOLVO", "");
+    assert_eq!(scan("", "VOLVO*"), volvo);
+    for request in [0x7E0, 0x1DD0_1A01, 0x726, 0x731] {
+        assert!(volvo.contains(&request), "{request:X}");
+    }
+    assert!(!volvo.contains(&0x768) && !volvo.contains(&0x1DD0_1C01));
     // Every other car as before.
     assert!(scan("FORD", "").contains(&0x760));
 }

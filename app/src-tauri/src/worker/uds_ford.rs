@@ -100,7 +100,7 @@ impl Worker {
         Ok(out)
     }
 
-    fn log_second_pair(&self, heard: Option<u32>) {
+    pub(super) fn log_second_pair(&self, heard: Option<u32>) {
         self.log(match heard {
             Some(rate) => args(
                 &w(
@@ -119,7 +119,7 @@ impl Worker {
     /// Asks `list` at the bit rate that is set. Where nobody was heard, the
     /// rest is only asked when one of the likely units answers. False when the
     /// scan is over.
-    fn ask_second_pair(
+    pub(super) fn ask_second_pair(
         &mut self,
         list: &[EcuDefinition],
         asked: usize,

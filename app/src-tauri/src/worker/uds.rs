@@ -22,6 +22,7 @@ use caruspex_vehicles::catalog::{
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
+use super::uds_volvo::{go_on_as_newer_volvo, second_pair_not_asked, units_to_add};
 use super::{Worker, silence};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -708,9 +709,16 @@ impl Worker {
                 with_faults += 1;
             }
             self.unit_found(&uds_row(ecu, bus));
-            // The first answer of an Opel tells where its other units are.
+            // The first answer of an Opel tells where its other units are, and
+            // so does that of a newer Volvo.
             let mut more = more_opel_units(&ecu.definition);
             more.retain(|d| !list.iter().any(|k| unit_ids(k) == unit_ids(d)));
+            if presence.is_some() {
+                more.append(&mut units_to_add(&list, &ecu.definition, generic));
+            } else if !again {
+                go_on_as_newer_volvo(&mut list, turn, &ecu.definition, generic);
+                total = list.len();
+            }
             if !more.is_empty() && !again {
                 if let Some(found) = &mut presence {
                     let there = find_present_ecus(&mut self.elm, &mut more, Some(&is_cancelled));
@@ -756,6 +764,21 @@ impl Worker {
                     told.extend(found.told);
                 }
                 Err(error) => other_bus = error,
+            }
+        }
+        // So has a Volvo of about 2007 to 2018.
+        if bus == StnBus::HighSpeed && self.found_a_volvo_with_two_buses(family) {
+            if !self.reaches_second_pair() {
+                other_bus = second_pair_not_asked();
+            } else if !self.cancelled() && !self.elm.link_lost() {
+                match self.scan_second_pair_of_a_volvo(generic, turn) {
+                    Ok(found) => {
+                        present += found.present;
+                        with_faults += found.with_faults;
+                        told.extend(found.told);
+                    }
+                    Err(error) => other_bus = error,
+                }
             }
         }
         // A GM has some on a wire of its own.

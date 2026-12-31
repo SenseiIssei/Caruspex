@@ -785,6 +785,100 @@ pub fn more_opel_units(answered: &EcuDefinition) -> Vec<EcuDefinition> {
     out
 }
 
+/// Volvo and Polestar: the list, then the generic sweep, not where a unit of
+/// the list answers. A newer car has its units at other addresses, see
+/// [`more_volvo_units`].
+pub fn volvo_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_definitions("VOLVO");
+    let mut sweep = generic_ecu_sweep();
+    sweep.retain(|d| {
+        let taken = |k: &EcuDefinition| k.request == d.request || k.response == d.request;
+        !out.iter().any(taken)
+    });
+    out.append(&mut sweep);
+    out
+}
+
+/// The unit of a newer Volvo or Polestar with this network address. Both ids
+/// hold it, see `unit_of_id` in crates/caruspex-net/src/enet.rs.
+fn newer_volvo_unit(unit: u32) -> EcuDefinition {
+    EcuDefinition {
+        request: 0x1DD0_0000 | unit,
+        response: 0x1C00_0E80 | unit << 13,
+        extended29: true,
+        family: "VOLVO".to_string(),
+        name: format!("{}0x{unit:04X}", l("Steuergerät ", "Control unit ")),
+        ..Default::default()
+    }
+}
+
+/// Whether the unit is one of a Volvo or Polestar of the newer platforms
+/// (SPA and CMA, from 2015 on), whose units all answer at 1DD0xxxx.
+pub fn is_newer_volvo_unit(unit: &EcuDefinition) -> bool {
+    unit.family == "VOLVO" && unit.extended29 && unit.request >> 16 == 0x1DD0
+}
+
+/// Units of a Polestar 4 that no search asks. 1202 and 1691 are second
+/// addresses of 1201 and 1601 and would show the same faults twice. 1301, the
+/// camera computer for driver assistance, dropped off the network when it was
+/// read (polestar4-doip).
+const VOLVO_NEVER_ASKED: [u32; 3] = [0x1202, 0x1301, 0x1691];
+
+/// The highest last digit of a known unit, see [`more_volvo_units`].
+const VOLVO_LAST_DIGIT: u32 = 0xC;
+
+/// What else to ask a Volvo or Polestar once `answered` is known to be there:
+/// one unit at 1DD0xxxx says that the car is a newer one, and then every known
+/// address of that kind is asked, by its name. No older car gets a request
+/// there but for the few of the list. `all` also asks the unknown addresses
+/// next to the known ones: a Polestar 2 and a Polestar 4 keep their units in
+/// groups of sixteen, of which nothing above C was in use.
+pub fn more_volvo_units(answered: &EcuDefinition, all: bool) -> Vec<EcuDefinition> {
+    if !is_newer_volvo_unit(answered) {
+        return Vec::new();
+    }
+    let mut out = ecu_names("VOLVO");
+    out.retain(is_newer_volvo_unit);
+    if all {
+        let known: Vec<u32> = out.iter().map(|d| d.request & 0xFFFF).collect();
+        let mut groups: Vec<u32> = known.iter().map(|unit| unit & 0xFFF0).collect();
+        groups.sort_unstable();
+        groups.dedup();
+        let near = groups
+            .iter()
+            .flat_map(|group| (0..=VOLVO_LAST_DIGIT).map(move |digit| group | digit))
+            .filter(|unit| !known.contains(unit) && !VOLVO_NEVER_ASKED.contains(unit));
+        out.extend(near.map(newer_volvo_unit));
+    }
+    out
+}
+
+/// The units a Volvo of about 2007 to 2018 has on pins 3 and 11, the slow CAN
+/// of the body, in front of the others. Measured on a V60 of 2012: traffic at
+/// 125 kbit/s with 11-bit ids there, and which unit sits on which bus
+/// (volvo-v60-can 87808cb, MIT).
+const VOLVO_SECOND_PAIR_FIRST: [u32; 7] = [0x720, 0x733, 0x784, 0x740, 0x741, 0x736, 0x7E3];
+
+/// What to ask of such a Volvo on pins 3 and 11: the 11-bit units of the list
+/// without engine and gearbox, which sit on pins 6 and 14, and with `all` the
+/// generic sweep behind them. They answer at request + 8.
+pub fn volvo_second_pair_ecus(all: bool) -> Vec<EcuDefinition> {
+    let mut out = if all {
+        volvo_address_sweep()
+    } else {
+        ecu_definitions("VOLVO")
+    };
+    out.retain(|d| !d.extended29 && !matches!(d.request, 0x7E0 | 0x7E1));
+    for unit in &mut out {
+        unit.any_answer = false;
+    }
+    out.sort_by_key(|d| {
+        let first = VOLVO_SECOND_PAIR_FIRST.iter().position(|r| *r == d.request);
+        first.unwrap_or(VOLVO_SECOND_PAIR_FIRST.len())
+    });
+    out
+}
+
 /// Takes the unknown addresses of the other width out of the sweep of a Fiat:
 /// such a car has its units on the width it answers OBD with. The known ones
 /// stay on both. That halves the time. The sweeps of other makes stay.
@@ -806,6 +900,7 @@ pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
         "GM" => gm_address_sweep(),
         "FIAT" => fiat_address_sweep(),
         "HONDA" => honda_address_sweep(),
+        "VOLVO" => volvo_address_sweep(),
         _ => generic_ecu_sweep(),
     }
 }
@@ -1020,6 +1115,7 @@ mod tests {
                     | "RENAULT"
                     | "FIAT"
                     | "HONDA"
+                    | "VOLVO"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -1317,6 +1413,76 @@ mod tests {
         for unit in [0x02, 0x06, 0x07] {
             assert!(list.iter().any(|d| d.response == 0x18DA_F100 | unit));
         }
+    }
+
+    /// One answer at 1DD0xxxx brings every known unit of the newer cars, the
+    /// search over all addresses also what lies next to them.
+    #[test]
+    fn a_newer_volvo_is_asked_at_all_its_units() {
+        let _lang = english();
+        let list = ecu_scan_list("VOLVO");
+        let of = |request: u32| list.iter().find(|d| d.request == request).unwrap();
+        for older in [0x7E0, 0x726, 0x18DA_10F1] {
+            assert!(more_volvo_units(of(older), true).is_empty());
+        }
+        let known = more_volvo_units(of(0x1DD0_1635), false);
+        let all = more_volvo_units(of(0x1DD0_1635), true);
+        assert_eq!(&all[..known.len()], &known[..]);
+        assert!(known.len() > 65, "{}", known.len());
+        assert!((400..500).contains(&all.len()), "{}", all.len());
+        let mut requests = HashSet::new();
+        for unit in &all {
+            assert!(requests.insert(unit.request));
+            assert!(is_newer_volvo_unit(unit) && !unit.any_answer);
+            let address = unit.request & 0xFFFF;
+            assert_eq!(unit.response, 0x1C00_0E80 | address << 13, "{address:X}");
+            // 1FFF and E400 reach every unit at once.
+            assert!((0x1000..0x1D00).contains(&address), "{address:X}");
+            assert!(!VOLVO_NEVER_ASKED.contains(&address), "{address:X}");
+        }
+        let name = |unit: u32| {
+            let request = 0x1DD0_0000 | unit;
+            all.iter()
+                .find(|d| d.request == request)
+                .unwrap()
+                .name
+                .as_str()
+        };
+        // Two units have this name, so it carries the address.
+        assert_eq!(name(0x1A01), "Central electronics (1DD01A01)");
+        assert_eq!(name(0x1C01), "Airbag (1DD01C01)");
+        assert_eq!(name(0x1A28), "Passenger seat (Polestar 4)");
+        assert_eq!(name(0x1A14), "Control unit 0x1A14");
+        // An older Volvo does not wait for them.
+        assert!(list.iter().all(|d| d.request != 0x1DD0_1C01));
+        assert!(list.len() < 35, "{}", list.len());
+    }
+
+    #[test]
+    fn the_volvo_sweep_asks_nowhere_a_unit_of_the_list_answers() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("VOLVO");
+        let list = ecu_scan_list("VOLVO");
+        assert_eq!(&sweep[..list.len()], &list[..]);
+        let mut requests = HashSet::new();
+        assert!(sweep.iter().all(|d| requests.insert(d.request)));
+        for d in &sweep[list.len()..] {
+            assert!(
+                list.iter().all(|k| k.response != d.request),
+                "{:X}",
+                d.request
+            );
+        }
+        assert!(requests.contains(&0x731) && !requests.contains(&0x768));
+
+        let second = volvo_second_pair_ecus(false);
+        assert_eq!(second[0].request, 0x720);
+        assert!(second.iter().any(|d| d.request == 0x7E3));
+        assert!(second.iter().all(|d| !d.extended29 && d.request != 0x7E0));
+        let all = volvo_second_pair_ecus(true);
+        assert_eq!(all[0].request, 0x720);
+        assert!(all.len() > 200 && all.iter().all(|d| !d.any_answer));
+        assert!(all.iter().all(|d| d.response == d.request + 8));
     }
 
     #[test]
