@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 import type { CustomRow, GarageCar } from "../api";
 import { History, MAX_TILES, cleanBoards, firstBoard, packRef, pidRef, refName } from "./boards";
-import { garageStore, importGarage, setBoards } from "./garage";
+import { garageStore, setBoards } from "./garage";
+import { importGarage } from "./garageBackup";
 
 const custom = { key: 0x100007, header: "7E0", request: "22F40C", shortName: "Öl | Druck", shortNameEn: "Oil | pressure" } as unknown as CustomRow;
 

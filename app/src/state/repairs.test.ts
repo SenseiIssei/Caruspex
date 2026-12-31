@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import type { FaultRow, RepairCheckRow } from "../api";
-import { findCar, garageStore, importGarage, serialiseGarage, touchCar } from "./garage";
+import { findCar, garageStore, touchCar } from "./garage";
+import { importGarage, serialiseGarage } from "./garageBackup";
 import { answerFor, forgetCleared, forgetRepair, noteCleared, noteHolds, noteRepair, noteReturned, noteShared, repairRows } from "./repairs";
 
 const VIN = "WVWZZZ1KZ6W000001";

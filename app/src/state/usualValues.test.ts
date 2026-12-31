@@ -1,6 +1,7 @@
 import { beforeEach, expect, it } from "vitest";
 import type { UsualRow } from "../api";
-import { addUsual, garageStore, importGarage, serialiseGarage, touchCar } from "./garage";
+import { addUsual, garageStore, touchCar } from "./garage";
+import { importGarage, serialiseGarage } from "./garageBackup";
 import { FIRST, MAX_USUAL, compareUsual } from "./usualValues";
 
 const VIN = "WVWZZZ1KZ6W000001";
