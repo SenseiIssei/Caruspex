@@ -398,9 +398,13 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MG", 0x781, 0x789, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["MG", 0x7E5, 0x7ED, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["MG", 0x7E4, 0x7EC, 0, -1, 15, "Ladesteuerung", "Charge control"],
+  ["MG", 0x784, 0x78C, 0, -1, 15, "Ladekommunikation (EVCC)", "Charging communication (EVCC)"],
   ["MG", 0x785, 0x78D, 0, -1, 15, "Gleichspannungswandler", "DC/DC converter"],
   ["MG", 0x7E3, 0x7EB, 0, -1, 16, "Fahrzeugsteuerung (VCU)", "Vehicle control (VCU)"],
   ["MG", 0x724, 0x72C, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
+  ["MG", 0x7E2, 0x7EA, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E2)", "Control unit (task not clear) (7E2)"],
+  ["MG", 0x7E6, 0x7EE, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E6)", "Control unit (task not clear) (7E6)"],
+  ["MG", 0x7E7, 0x7EF, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E7)", "Control unit (task not clear) (7E7)"],
 ];
 
 // The labels of the brand families (brandFamilyLabel in DtcDatabase.cpp).

@@ -1236,6 +1236,30 @@ mod tests {
         assert_eq!(engine.len(), 1);
     }
 
+    /// 7E2, 7E6 and 7E7 of an MG answer, but no source says what they do. Every
+    /// MG is asked for them. The power steering answered on the MG5 only, and
+    /// camera and radar are never asked.
+    #[test]
+    fn an_mg_is_asked_for_every_unit_that_has_answered() {
+        let _lang = english();
+        let list = ecu_scan_list("MG");
+        for (request, name) in [
+            (0x7E2, "Control unit (task not clear, RX9)"),
+            (0x7E6, "Control unit (task not clear) (7E6)"),
+            (0x7E7, "Control unit (task not clear) (7E7)"),
+        ] {
+            let unit = list.iter().find(|d| d.request == request).unwrap();
+            assert_eq!((unit.response, unit.name.as_str()), (request + 8, name));
+        }
+        for request in [0x711, 0x720, 0x721, 0x723, 0x733, 0x734, 0x761] {
+            assert!(!list.iter().any(|d| d.request == request), "{request:X}");
+        }
+        let of_the_mg5 = units_of_model("MG", "MG", "MG5", "I");
+        let asked: Vec<u32> = of_the_mg5.iter().map(|d| d.request).collect();
+        assert_eq!(asked, [0x721]);
+        assert!(units_of_model("MG", "MG", "MG4", "I").is_empty());
+    }
+
     /// Issue 117: the units of the i4's SVT that the list did not have are
     /// only named. No scan list asks them, the survey and the sweep show
     /// them by name. Addresses only, the names follow the language.
