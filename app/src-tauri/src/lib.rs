@@ -227,6 +227,23 @@ fn when_webview_is_free<T, E: std::fmt::Display>(
     open()
 }
 
+/// Still busy after all pauses: something of an earlier run hangs and will
+/// not let go. The window then opens with a second folder instead of not at
+/// all. The folder holds how pages are arranged; the garage and the settings
+/// lie elsewhere.
+fn with_second_folder<T, E: std::fmt::Display>(
+    opened: Result<T, E>,
+    open: impl FnOnce() -> Result<T, E>,
+) -> Result<T, E> {
+    match opened {
+        Err(e) if webview_busy(&e.to_string()) => {
+            eprintln!("WebView2 stays busy, using a second folder");
+            open()
+        }
+        other => other,
+    }
+}
+
 /// The WebView2 folder of a command-line driven run, see main().
 static WEBVIEW_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
@@ -465,7 +482,7 @@ pub fn run() {
                 config.focus = false;
             }
             let query = cli::start_query(&cli);
-            let window = when_webview_is_free(&BUSY_PAUSES_MS, || {
+            let open = || {
                 let mut builder = isolate(WebviewWindowBuilder::from_config(&handle, &config)?);
                 if !query.is_empty() {
                     // Set before the page's own scripts run, so main.tsx finds the
@@ -477,6 +494,12 @@ pub fn run() {
                     builder = builder.initialization_script(&script);
                 }
                 builder.build()
+            };
+            let window = with_second_folder(when_webview_is_free(&BUSY_PAUSES_MS, open), || {
+                if let Ok(dir) = app.path().app_local_data_dir() {
+                    let _ = WEBVIEW_DIR.set(dir.join("webview-2"));
+                }
+                open()
             })?;
             #[cfg(desktop)]
             commands::restore_geometry(&window, &config_dir, &values, &cli);
@@ -709,7 +732,7 @@ pub fn run() {
 
 #[cfg(test)]
 mod start_tests {
-    use super::when_webview_is_free;
+    use super::{when_webview_is_free, with_second_folder};
 
     const BUSY: &str = "failed to create webview: WebView2 error: \
         WindowsError(Error { code: HRESULT(0x800700AA), message: \"busy\" })";
@@ -746,5 +769,13 @@ mod start_tests {
         });
         assert!(opened.is_err());
         assert_eq!(calls, 1);
+    }
+
+    #[test]
+    fn a_window_that_stays_busy_opens_with_a_second_folder() {
+        assert_eq!(with_second_folder(Err(BUSY), || Ok(2)), Ok(2));
+        assert_eq!(with_second_folder(Ok::<_, &str>(1), || Ok(2)), Ok(1));
+        let other = with_second_folder(Err("no WebView2 on this computer"), || Ok(2));
+        assert!(other.is_err());
     }
 }
