@@ -32,7 +32,7 @@ export const notOverKkl = () => kkl("Über das KKL-Kabel nicht lesbar.");
 export const noClearingNote = () =>
   isAndroid
     ? onlyReadsNote()
-    : tu('Über das KKL-Kabel liest diese Verbindung nur. Löschen geht im Profimodus auf der Seite "%1".', t("caruspex::MainWindow", "Steuergeräte über KKL"));
+    : tu('Über das KKL-Kabel liest diese Verbindung nur. Löschen geht im Profimodus auf der Seite "%1".', t("caruspex::MainWindow", "Alle Steuergeräte"));
 export const noAdapterNote = () => tu("In einem KKL-Kabel steckt kein ELM327, hier gibt es nichts zu testen.");
 
 // To put behind a text that names such a cable; nothing on a computer.

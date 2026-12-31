@@ -333,6 +333,12 @@ impl Worker {
     }
 
     pub(super) fn scan_uds(&mut self, scan: &UdsScan) {
+        if self.obd_ready && self.kkl_obd.is_some() {
+            // The address lists of the brands are for CAN.
+            let known: &[KnownUnit] = if scan.full { &[] } else { &scan.known };
+            self.scan_units_over_kkl(0, known);
+            return;
+        }
         let own;
         let family = if scan.family == AUTO_FAMILY {
             own = self.own_family();

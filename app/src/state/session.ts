@@ -776,7 +776,7 @@ export function startSession(): void {
   // found on the others for the X-ray view.
   on("uds_scan_started", ({ bus, leftOut }) =>
     session.set((s) => {
-      const scanned = bus ?? "hs";
+      const scanned = scanBus({ bus });
       const kept = [...s.udsOtherBuses, ...s.udsEcus].filter((e) => scanBus(e) !== scanned);
       return { udsEcus: [], udsOtherBuses: kept, udsLeftOut: leftOut ?? [] };
     }),

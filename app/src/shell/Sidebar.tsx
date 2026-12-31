@@ -6,6 +6,7 @@ import { Icon } from "../components/Icon";
 import { t } from "../i18n";
 import { ACCESS } from "../lib/access";
 import { useAllFaults } from "../state/allFaults";
+import { useOverKkl } from "../state/kLine";
 import { useProMode, useSession } from "../state/session";
 import { navigate, useCurrentPage } from "./nav";
 import { navGroups, readFolded, toggleFolded } from "./navGroups";
@@ -75,7 +76,9 @@ export function Sidebar({ compact, menuOpen = false, onNavigate }: { compact: bo
 
   // Beginners see the everyday pages only.
   const pro = useProMode();
-  const shown = (p: PageEntry) => pro || !p.pro;
+  // A connection over the KKL cable has these units on "Alle Steuergeräte".
+  const overKkl = useOverKkl();
+  const shown = (p: PageEntry) => (pro || !p.pro) && !(overKkl && p.id === "scan");
   const groups = navGroups(PAGES, shown);
   const [folded, setFolded] = useState(readFolded);
   const bottom = PAGES.filter((p) => p.bottom && shown(p));

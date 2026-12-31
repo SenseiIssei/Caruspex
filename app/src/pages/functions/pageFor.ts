@@ -2,7 +2,7 @@
 import type { FunctionRow, FunctionUnit } from "../../api";
 import type { PageId } from "../../shell/pages";
 
-export function pageFor({ way, engine }: FunctionUnit, { function: name, state }: FunctionRow, port: string): PageId | null {
+export function pageFor({ way, engine }: FunctionUnit, { function: name, state }: FunctionRow, port: string, overKkl = false): PageId | null {
   switch (way) {
     case "obd":
     case "j1939":
@@ -19,6 +19,9 @@ export function pageFor({ way, engine }: FunctionUnit, { function: name, state }
       return name === "clear" || port === "can" ? "scan" : "ecus";
     case "kwp1281":
     case "kwp2000":
+      // A connection over the cable has all units on one page.
+      if (overKkl && name === "measure") return "live";
+      if (overKkl && name !== "basic" && name !== "output") return "ecus";
       if (name === "basic" || name === "measure") return "throttle";
       if (name === "output") return "kkl";
       return state === "now" && port.startsWith("obdlink") ? "ecus" : "scan";
