@@ -12,7 +12,8 @@ use caruspex_advice::connect_help::LinkKind;
 #[cfg(not(target_os = "android"))]
 use caruspex_link::enumerate_ports;
 use caruspex_net::KlineElm;
-use caruspex_protocols::{KLineLog, VagObd, VagOpener, ValueSource};
+use caruspex_protocols::kwp1281::ecu_name;
+use caruspex_protocols::{Ecu, KLineLog, VagObd, VagOpener, ValueSource};
 use serde_json::{Value, json};
 
 use super::kkl::open_vag_line;
@@ -144,6 +145,7 @@ impl Worker {
             return;
         }
         self.kkl_obd = Some(shared);
+        self.tell_kkl_unit(Some(Ecu::Engine));
         let sources: Vec<Value> = self
             .kkl_sources()
             .iter()
@@ -186,6 +188,16 @@ impl Worker {
     pub(super) fn lend_kkl_cable(&mut self) {
         if let Some(obd) = &self.kkl_obd {
             locked(obd).pause();
+            self.tell_kkl_unit(None);
+        }
+    }
+
+    /// The title bar names the unit the cable talks to. None: a page has the
+    /// cable and has not addressed one yet.
+    pub(super) fn tell_kkl_unit(&self, ecu: Option<Ecu>) {
+        if self.kkl_obd.is_some() {
+            let name = ecu.map(ecu_name).unwrap_or_default();
+            self.emit("kkl_unit", json!({ "name": name }));
         }
     }
 
@@ -198,6 +210,8 @@ impl Worker {
             let mut obd = locked(obd);
             if obd.paused() {
                 obd.resume();
+                drop(obd);
+                self.tell_kkl_unit(Some(Ecu::Engine));
             }
         }
     }

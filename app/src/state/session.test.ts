@@ -25,6 +25,17 @@ beforeAll(async () => {
 
 beforeEach(() => emit("closed", {}));
 
+it("forgets the measuring blocks of a KKL cable with its connection", () => {
+  emit("connected", { adapter: "KKL", transport: "COM5", protocol: "KWP1281" });
+  emit("kkl_unit", { name: "01 Motor" });
+  emit("kkl_sources", { sources: [{ pid: 0x0b, block: 3, standard: true }] });
+  expect(session.get().kklSources[0x0b]?.block).toBe(3);
+  // The next adapter reads the same value by OBD, and no block is behind it.
+  emit("connected", { adapter: "STN2120", transport: "COM6", protocol: "ISO 9141-2" });
+  expect(session.get().kklSources).toEqual({});
+  expect(session.get().kklUnit).toBe("");
+});
+
 it("keeps the component tests with the car, and with none before it is known", () => {
   const rows = [
     { id: "21:80", name: "Test 80", component: "Catalyst", value: 0.2, minimum: 0, maximum: 0.5, unit: "", hasMinimum: false, hasMaximum: true, passed: true },

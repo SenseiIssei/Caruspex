@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { call } from "../../api";
 import type { PidInfo } from "../../api";
 import { Gauge } from "../../components/Gauge";
+import { KklSource } from "../../components/KklSource";
 import { Icon } from "../../components/Icon";
 import { Button, Card } from "../../components/ui";
 import { translator } from "../../i18n";
@@ -11,7 +12,9 @@ import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
 import { batteriesInRow } from "../../lib/voltage";
 import { navigate } from "../../shell/nav";
 import { changeLive, startLive, stopLive, useLiveRun } from "../../state/liveRun";
+import { useOverKkl } from "../../state/kLine";
 import { useLiveValues } from "../../state/liveView";
+import { useSession } from "../../state/session";
 
 const tr = translator("caruspex::DashboardPage");
 
@@ -43,6 +46,19 @@ function saveGauges(pids: number[]): void {
   }
 }
 
+// Every value, except over a KKL cable once it is known what it reads.
+export function readableGauges(overKkl: boolean, sources: Readonly<Record<number, unknown>>): (pid: number) => boolean {
+  const all = !overKkl || Object.keys(sources).length === 0;
+  return (pid) => all || pid in sources;
+}
+
+// The chosen gauges the connection has a value for. When it has none for any of
+// them, the usual ones it can fill, so that the card is never empty.
+export function shownGauges(chosen: number[], readable: (pid: number) => boolean): number[] {
+  const shown = chosen.filter(readable);
+  return shown.length > 0 ? shown : DEFAULT_GAUGES.filter(readable);
+}
+
 export function GaugeCard({ connected }: { connected: boolean }) {
   const [table, setTable] = useState<Map<number, PidInfo>>(new Map());
   const [pids, setPids] = useState<number[]>(loadGauges);
@@ -63,11 +79,17 @@ export function GaugeCard({ connected }: { connected: boolean }) {
   }, []);
 
   // Only values the table knows; the defaults if none of the stored ones are.
-  const shownPids = (() => {
+  const chosenPids = (() => {
     if (table.size === 0) return pids;
     const known = pids.filter((p) => table.has(p));
     return known.length > 0 ? known : DEFAULT_GAUGES;
   })();
+  // A KKL cable reads a few values only, and a gauge for another one would
+  // stay empty. The stored choice keeps it for the next connection.
+  const overKkl = useOverKkl();
+  const sources = useSession((s) => s.kklSources);
+  const readable = readableGauges(overKkl, sources);
+  const shownPids = shownGauges(chosenPids, readable);
 
   useBackendEvent("closed", () => {
     setMenuOpen(false);
@@ -105,13 +127,13 @@ export function GaugeCard({ connected }: { connected: boolean }) {
   }, [menuOpen]);
 
   const pick = (pid: number) => {
-    let next = shownPids;
-    if (!shownPids.includes(pid)) next = [...shownPids, pid];
-    else if (shownPids.length > 1) next = shownPids.filter((p) => p !== pid);
+    let next = chosenPids;
+    if (!chosenPids.includes(pid)) next = [...chosenPids, pid];
+    else if (shownPids.length > 1) next = chosenPids.filter((p) => p !== pid);
     else return;
     setPids(next);
     saveGauges(next);
-    void changeLive("gauges", next);
+    void changeLive("gauges", shownGauges(next, readable));
   };
 
   const perRow = shownPids.length > 6 ? 4 : Math.max(1, shownPids.length);
@@ -131,7 +153,7 @@ export function GaugeCard({ connected }: { connected: boolean }) {
             <div className="dash-menu fade-in" role="menu">
               {GAUGE_CHOICES.map((pid) => {
                 const spec = table.get(pid);
-                if (!spec) return null;
+                if (!spec || !readable(pid)) return null;
                 const checked = shownPids.includes(pid);
                 // At most eight, so the gauges stay readable.
                 const enabled = checked || shownPids.length < 8;
@@ -194,6 +216,7 @@ function LiveGauge({ spec }: { spec: PidInfo }) {
         warnTo={warn ? shown(spec.warnHigh * times) : undefined}
         size={170}
       />
+      <KklSource pid={spec.key} />
     </div>
   );
 }

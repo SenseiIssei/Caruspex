@@ -219,6 +219,7 @@ impl Worker {
         let log: caruspex_protocols::KLineLog =
             Arc::new(move |m: &str| sink.emit("log_line", json!({ "line": m })));
         let ecu = Ecu::from_address(ecu_address.clamp(0, 255) as u8);
+        self.tell_kkl_unit(Some(ecu));
         let opened = if device == ADAPTER_DEVICE {
             self.open_over_adapter(ecu)
         } else {
@@ -615,6 +616,7 @@ impl Worker {
             }),
         );
 
+        self.tell_kkl_unit(Some(ecu));
         let started = if ask.over_adapter {
             self.connect_patiently(probe, ecu)
         } else {

@@ -68,7 +68,7 @@
 .gauge svg { overflow: visible; }
 .gauge-value { font-family: var(--font-display); font-weight: 700; font-variant-numeric: tabular-nums; }
 .gauge-unit { fill: var(--text-faint); font-weight: 500; }
-.gauge-title { color: var(--text-muted); font-weight: 600; font-size: var(--text-note); display: grid; place-items: center; text-align: center; }
+.gauge-title { box-sizing: border-box; padding-block: 3px; color: var(--text-muted); font-weight: 600; font-size: var(--text-note); display: grid; place-items: center; text-align: center; }
 
 /* --- Stat tile ------------------------------------------------------------------------- */
 

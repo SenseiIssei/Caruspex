@@ -1,6 +1,6 @@
 // Whether the pages for older cars (K-line) have a way to the car, and what a
 // phone says instead where a KKL or K+DCAN cable is spoken of.
-import { translator } from "../i18n";
+import { t, translator } from "../i18n";
 import { isAndroid, noKLineCable } from "../lib/platform";
 import { useSession } from "./session";
 
@@ -27,8 +27,12 @@ export const adapterOnlyReadsNote = () =>
 export const useOverKkl = () => useSession((s) => s.connected && s.route?.kind === "kkl");
 
 const tu = translator("caruspex::Usability");
+export const kkl = translator("caruspex::KklConnection");
+export const notOverKkl = () => kkl("Über das KKL-Kabel nicht lesbar.");
 export const noClearingNote = () =>
-  isAndroid ? onlyReadsNote() : tu("Über das KKL-Kabel liest diese Verbindung nur. Löschen geht im Profimodus auf der Seite Steuergeräte über KKL.");
+  isAndroid
+    ? onlyReadsNote()
+    : tu('Über das KKL-Kabel liest diese Verbindung nur. Löschen geht im Profimodus auf der Seite "%1".', t("caruspex::MainWindow", "Steuergeräte über KKL"));
 export const noAdapterNote = () => tu("In einem KKL-Kabel steckt kein ELM327, hier gibt es nichts zu testen.");
 
 // To put behind a text that names such a cable; nothing on a computer.

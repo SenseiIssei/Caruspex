@@ -3,6 +3,7 @@
 import { memo, useEffect, useState } from "react";
 import type { LiveRow } from "../../api";
 import { Gauge } from "../../components/Gauge";
+import { KklSource } from "../../components/KklSource";
 import { localeNumber, translator } from "../../i18n";
 import { usePageActive } from "../../lib/hooks";
 import { outside, type Limit } from "../../lib/limits";
@@ -120,6 +121,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
         <div className={read && picture[0] === "w" ? "board-name warn" : "board-name"} aria-hidden>
           {name}
         </div>
+        <KklSource pid={value.key} />
         <Gauge title={name} unit={unit} min={range![0]} max={range![1]} value={number} decimals={places} warnFrom={warn?.[0]} warnTo={warn?.[1]} size={200} />
       </>
     );
@@ -127,6 +129,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
   return (
     <>
       <div className="board-name">{name}</div>
+      <KklSource pid={value.key} />
       <div className={`board-number num${text !== null ? " text" : figures.length > 6 ? " long" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
         <span>{text ?? figures}</span>
         {text === null ? <small className="ltr">{unit}</small> : null}

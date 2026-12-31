@@ -12,11 +12,11 @@ import { Button, Card, NumberInput, Page, PageHeader, Progress, Select } from ".
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { throttleValues } from "../lib/throttleValues";
-import { throttleOnPhone, useAdapterForOlder, useBasicSettings } from "../state/kLine";
+import { throttleOnPhone, useAdapterForOlder, useBasicSettings, useOverKkl } from "../state/kLine";
 import { useLiveValues } from "../state/liveView";
 import { noteCable } from "../state/problem";
 import { useSession } from "../state/session";
-import { KklMessage, KklState, PortChoice, noWay, readsOnly, useMessageBox, usePorts } from "./WorkshopShared";
+import { KklMessage, KklState, PortChoice, borrowsCable, cableButton, cableWaiting, noWay, readsOnly, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ThrottlePage");
 const tu = translator("caruspex::Usability");
@@ -39,6 +39,7 @@ export default function ThrottlePage() {
   const adapter = useAdapterForOlder();
   const kLine = useBasicSettings() || adapter;
   const onlyReads = readsOnly(ports.port);
+  const overKkl = useOverKkl();
 
   const [kklConnected, setKklConnected] = useState(false);
   const [identification, setIdentification] = useState("");
@@ -47,7 +48,7 @@ export default function ThrottlePage() {
   const [running, setRunning] = useState<"" | "basic" | "watch">("");
   const [group, setGroup] = useState(60);
   const [watched, setWatched] = useState(1);
-  const [message, setMessage] = useState(() => ({ text: needsCable(), error: false }));
+  const [message, setMessage] = useState({ text: "", error: false });
   const [values, setValues] = useState<LiveRow[]>([]);
   const [angle, setAngle] = useState<number | null>(null);
   const [rpm, setRpm] = useState<number | null>(null);
@@ -58,7 +59,7 @@ export default function ThrottlePage() {
 
   // updateAvailability() after the OBD connection changed.
   useEffect(() => {
-    if (!kklConnected) setMessage((m) => (m.error ? m : { text: needsCable(), error: false }));
+    if (!kklConnected) setMessage((m) => (m.error ? m : { text: "", error: false }));
     // Only the OBD side triggers this; the K-line events handle themselves
     // below, so kklConnected is left out of the dependencies on purpose.
   }, [eobdConnected]);
@@ -72,7 +73,7 @@ export default function ThrottlePage() {
     if (!connected) setRunning("");
     setIdentification(id);
     setProtocol("");
-    if (!connected) setMessage({ text: needsCable(), error: false });
+    if (!connected) setMessage({ text: "", error: false });
   });
 
   useBackendEvent("kkl_protocol", ({ protocolName, isKwp2000: modern }) => {
@@ -151,11 +152,14 @@ export default function ThrottlePage() {
     void call("watch_measuring_group", { group: watched });
   };
 
+  // What to do first, until the worker says something.
+  const idle = kklConnected || overKkl ? "" : needsCable();
   const shownIdentification = protocol ? `${protocol}\n${identification}` : identification;
 
   const gauges = (
     <div className="throttle-gauges">
-      <Gauge title={tr("Klappenwinkel")} unit={tr("%")} min={0} max={100} decimals={1} value={shownAngle} />
+      {/* The connection over the cable has no throttle value of its own. */}
+      {overKkl && !kklConnected ? null : <Gauge title={tr("Klappenwinkel")} unit={tr("%")} min={0} max={100} decimals={1} value={shownAngle} />}
       <Gauge title={tr("Leerlauf")} unit={tr("1/min")} min={0} max={3000} value={shownRpm} warnFrom={600} warnTo={1100} />
     </div>
   );
@@ -174,17 +178,22 @@ export default function ThrottlePage() {
             </div>
           </Card>
 
-          <Card title={tr("KKL-Kabel verbinden")} icon="cable">
+          <Card title={overKkl ? cableButton(false) : tr("KKL-Kabel verbinden")} icon="cable">
             <div className="ws-bar">
-              <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} disabled={kklConnected} />
-              <Button icon="refresh" onClick={() => void ports.refresh()}>
-                {tr("Suchen")}
-              </Button>
+              {overKkl ? null : (
+                <>
+                  <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} disabled={kklConnected} />
+                  <Button icon="refresh" onClick={() => void ports.refresh()}>
+                    {tr("Suchen")}
+                  </Button>
+                </>
+              )}
               <Button variant={kklConnected ? "default" : "primary"} icon={kklConnected ? "unplug" : "plug"} onClick={connectOrClose}>
-                {kklConnected ? tr("Trennen") : tr("Verbinden")}
+                {overKkl ? cableButton(kklConnected) : kklConnected ? tr("Trennen") : tr("Verbinden")}
               </Button>
             </div>
-            <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : tr("nicht verbunden")} />
+            <KklState connected={kklConnected} text={kklConnected ? tr("verbunden mit dem Motorsteuergerät") : overKkl ? cableWaiting() : tr("nicht verbunden")} />
+            {overKkl ? <div className="hint wrap">{borrowsCable()}</div> : null}
             <div className="ws-ident">{shownIdentification}</div>
           </Card>
 
@@ -239,7 +248,7 @@ export default function ThrottlePage() {
             {isKwp2000 ? <div className="hint wrap fade-in">{tr("Bei diesem Auto kann Caruspex die Drosselklappe noch nicht anlernen. Das Steuergerät spricht KWP2000, und dafür ist kein sicherer Weg belegt.")}</div> : null}
 
             {running ? <Progress indeterminate /> : null}
-            <KklMessage text={message.text} error={message.error} />
+            <KklMessage text={message.text || idle} error={message.error} />
 
             {gauges}
 

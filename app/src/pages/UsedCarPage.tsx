@@ -13,6 +13,7 @@ import { Icon } from "../components/Icon";
 import { DefectsOfVin } from "../components/Defects";
 import { RecallsOfVin } from "../components/Recalls";
 import { FindingRow, StatTile } from "../components/Tiles";
+import { KklNote } from "../components/KklInfo";
 import { Button, Card, Note, Page, PageHeader, Progress, TextInput } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
@@ -22,6 +23,7 @@ import { amount, consumptionNumber, consumptionUnit, distance, shownUnit, useUni
 import { DEMO_VIN } from "../lib/vehicleIdentity";
 import { USED_CAR_SECTIONS, usedCarLevelLabel, usedCarSectionTitle } from "../report/report";
 import { navigate, openUsedCarReport } from "../shell/nav";
+import { kkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import { usedCarStore } from "../state/usedCar";
@@ -208,6 +210,12 @@ export default function UsedCarPage() {
               )
         }
       />
+
+      <KklNote>
+        {kkl(
+          "Über das KKL-Kabel fehlen hier Fahrgestellnummer, Kilometerstand, Abgastests und die Angaben zum letzten Löschen. Das liegt an der Verbindung und sagt nichts über das Auto.",
+        )}
+      </KklNote>
 
       <Card className="uc-hero">
         <div className="uc-hero-row">

@@ -160,7 +160,7 @@ export const Gauge = memo(function Gauge({
           {unit}
         </text>
       </svg>
-      <div className="gauge-title" style={{ height: titleSpace }}>
+      <div className="gauge-title" style={{ minHeight: titleSpace }}>
         {title}
       </div>
     </div>
