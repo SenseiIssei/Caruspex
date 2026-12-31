@@ -1,0 +1,272 @@
+[
+ {
+  "id": "c-bmw-older-bulletins-1",
+  "de": "Elektrische Lenksäulenverstellung nach zu vielen Blockierungen abgeschaltet",
+  "en": "Electric steering column adjustment switched off after blocking too often"
+ },
+ {
+  "id": "c-bmw-older-bulletins-2",
+  "de": "Notluftposition weicht zu stark ab",
+  "en": "emergency air position deviates too much"
+ },
+ {
+  "id": "c-bmw-older-bulletins-3",
+  "de": "Leistungsaufnahme zu niedrig, kein Kraftstoff an der Pumpe",
+  "en": "power draw too low, no fuel at the pump"
+ },
+ {
+  "id": "c-bmw-older-bulletins-4",
+  "de": "Motordrehzahl zu hoch",
+  "en": "engine speed too high"
+ },
+ {
+  "id": "c-bmw-older-bulletins-5",
+  "de": "Sicherheitsfunktion Antrieb: größte Beschleunigung überschritten",
+  "en": "Drive safety function: maximum acceleration exceeded"
+ },
+ {
+  "id": "c-bmw-older-bulletins-6",
+  "de": "Sicherheitsfunktion Antrieb: Beschleunigung im Stand ohne Fahrerwunsch",
+  "en": "Drive safety function: acceleration at standstill without a driver request"
+ },
+ {
+  "id": "c-bmw-older-bulletins-7",
+  "de": "Serviceanzeige (CBS) arbeitet mit einem Ersatzwert",
+  "en": "Service display (CBS) works with a substitute value"
+ },
+ {
+  "id": "c-bmw-older-bulletins-8",
+  "de": "Spannungssensor des Abwärtswandlers in der Ladeelektronik",
+  "en": "Voltage sensor of the step-down converter in the charging electronics"
+ },
+ {
+  "id": "c-bmw-older-bulletins-9",
+  "de": "Gespeicherte Daten der Elektronik der E-Maschine",
+  "en": "Stored data of the electric machine electronics"
+ },
+ {
+  "id": "c-bmw-older-bulletins-10",
+  "de": "Laden: Leistung aus dem Stromnetz zu niedrig",
+  "en": "Charging: power from the grid too low"
+ },
+ {
+  "id": "c-bmw-older-bulletins-11",
+  "de": "Fehler beim Laden",
+  "en": "Fault during charging"
+ },
+ {
+  "id": "c-bmw-older-bulletins-12",
+  "de": "Getriebeüberwachung: Parkstellung nicht erkannt",
+  "en": "Transmission monitoring: park position not detected"
+ },
+ {
+  "id": "c-bmw-older-bulletins-13",
+  "de": "Überwachung Shift by Wire: P nicht eingelegt",
+  "en": "Shift by wire monitoring: P not engaged"
+ },
+ {
+  "id": "c-bmw-older-bulletins-14",
+  "de": "Controllerspannungen der Elektronik der E-Maschine",
+  "en": "Controller voltages of the electric machine electronics"
+ },
+ {
+  "id": "c-bmw-older-bulletins-15",
+  "de": "Parksperre: keine gespeicherten Daten zur Stellung",
+  "en": "Parking lock: no stored data about its position"
+ },
+ {
+  "id": "c-bmw-older-bulletins-16",
+  "de": "Kraftstoff-Niederdrucksensor",
+  "en": "Fuel low pressure sensor"
+ },
+ {
+  "id": "c-bmw-older-bulletins-17",
+  "de": "Kraftstoff-Niederdruck beim Motorstart",
+  "en": "Fuel low pressure at engine start"
+ },
+ {
+  "id": "c-bmw-older-bulletins-18",
+  "de": "Magnetschalter des Anlassers: Strom zum Anlasser unterbrochen",
+  "en": "Starter solenoid: current to the starter interrupted"
+ },
+ {
+  "id": "c-bmw-older-bulletins-19",
+  "de": "Ausgang für den Anlasser (Klemme 50L)",
+  "en": "Starter output (terminal 50L)"
+ },
+ {
+  "id": "c-bmw-older-bulletins-20",
+  "de": "Motor der elektrischen Parkbremse",
+  "en": "Electric parking brake motor"
+ },
+ {
+  "id": "c-bmw-older-bulletins-21",
+  "de": "Motor der elektrischen Parkbremse hinten rechts",
+  "en": "Electric parking brake motor, rear right"
+ },
+ {
+  "id": "c-bmw-older-bulletins-22",
+  "de": "Kurzschluss nach Plus oder Masse",
+  "en": "short to battery or ground"
+ },
+ {
+  "id": "c-bmw-older-bulletins-23",
+  "de": "Diebstahlwarnanlage hat ausgelöst",
+  "en": "Anti-theft alarm was triggered"
+ },
+ {
+  "id": "c-bmw-older-bulletins-24",
+  "de": "Klemme 30F: Abschaltung wegen Weckvorgängen angefordert",
+  "en": "Terminal 30F: switch-off requested because of wake-ups"
+ },
+ {
+  "id": "c-bmw-older-bulletins-25",
+  "de": "Wählhebelknauf getauscht, ohne die Batterie abzuklemmen",
+  "en": "Selector lever knob replaced without disconnecting the battery"
+ },
+ {
+  "id": "c-bmw-older-bulletins-26",
+  "de": "Hallsensor der Sitzverstellung hinten",
+  "en": "Hall sensor of the rear seat adjustment"
+ },
+ {
+  "id": "c-bmw-older-bulletins-27",
+  "de": "Verstellweg der Sitzverstellung hinten",
+  "en": "Rear seat adjustment travel"
+ },
+ {
+  "id": "c-bmw-older-bulletins-28",
+  "de": "48-Volt-Batterie: Zellspannung zu niedrig",
+  "en": "48 volt battery: cell voltage too low"
+ },
+ {
+  "id": "c-bmw-older-bulletins-29",
+  "de": "48-Volt-Batterie: Zelle nach Tiefentladung defekt",
+  "en": "48 volt battery: cell defective after a total discharge"
+ },
+ {
+  "id": "c-bmw-older-bulletins-30",
+  "de": "48-Volt-Batterie tief entladen",
+  "en": "48 volt battery deeply discharged"
+ },
+ {
+  "id": "c-bmw-older-bulletins-31",
+  "de": "Klemme 30L3",
+  "en": "Terminal 30L3"
+ },
+ {
+  "id": "c-bmw-older-bulletins-32",
+  "de": "Berührungsloses Öffnen der Heckklappe (Smart Opener)",
+  "en": "Contactless tailgate opening (Smart Opener)"
+ },
+ {
+  "id": "c-bmw-older-bulletins-33",
+  "de": "Parameter fehlerhaft",
+  "en": "parameters faulty"
+ },
+ {
+  "id": "c-bmw-older-bulletins-34",
+  "de": "Frontwischer, langsame Stufe",
+  "en": "Front wiper, slow stage"
+ },
+ {
+  "id": "c-bmw-older-bulletins-35",
+  "de": "Frontwischer, schnelle Stufe",
+  "en": "Front wiper, fast stage"
+ },
+ {
+  "id": "c-bmw-older-bulletins-36",
+  "de": "Kontakt der Ruhestellung des Frontwischers",
+  "en": "Front wiper park position contact"
+ },
+ {
+  "id": "c-bmw-older-bulletins-37",
+  "de": "Türgriffelektronik gesperrt (Spielschutz)",
+  "en": "Door handle electronics blocked (play protection)"
+ },
+ {
+  "id": "c-bmw-older-bulletins-38",
+  "de": "Sitzbelegungsmatte Beifahrersitz",
+  "en": "Front passenger seat occupancy mat"
+ },
+ {
+  "id": "c-bmw-older-bulletins-39",
+  "de": "Audioverstärker",
+  "en": "Audio amplifier"
+ },
+ {
+  "id": "c-bmw-older-bulletins-40",
+  "de": "Tankfüllstandssensor",
+  "en": "Fuel level sensor"
+ },
+ {
+  "id": "c-bmw-older-bulletins-41",
+  "de": "DVD-Laufwerk",
+  "en": "DVD drive"
+ },
+ {
+  "id": "c-bmw-older-bulletins-42",
+  "de": "Nachricht vom Klimasteuergerät",
+  "en": "Message from the climate control unit"
+ },
+ {
+  "id": "c-bmw-older-bulletins-43",
+  "de": "Nachricht Fahrzeuggeschwindigkeit",
+  "en": "Vehicle speed message"
+ },
+ {
+  "id": "c-bmw-older-bulletins-44",
+  "de": "CAN-Bus des Sitzmoduls Fahrer",
+  "en": "CAN bus of the driver seat module"
+ },
+ {
+  "id": "c-bmw-older-bulletins-45",
+  "de": "CAN-Bus des Sitzmoduls Beifahrer",
+  "en": "CAN bus of the passenger seat module"
+ },
+ {
+  "id": "c-bmw-older-bulletins-46",
+  "de": "NFC-Leser im äußeren Türgriff Fahrer",
+  "en": "NFC reader in the driver's outer door handle"
+ },
+ {
+  "id": "c-bmw-older-bulletins-47",
+  "de": "VANOS Einlass, Zylinderbank %1",
+  "en": "VANOS intake side, cylinder bank %1"
+ },
+ {
+  "id": "c-bmw-older-bulletins-48",
+  "de": "VANOS Auslass, Zylinderbank %1",
+  "en": "VANOS exhaust side, cylinder bank %1"
+ },
+ {
+  "id": "c-bmw-older-bulletins-49",
+  "de": "VANOS Einlass beim Kaltstart, Zylinderbank %1",
+  "en": "VANOS intake side at cold start, cylinder bank %1"
+ },
+ {
+  "id": "c-bmw-older-bulletins-50",
+  "de": "VANOS Auslass beim Kaltstart, Zylinderbank %1",
+  "en": "VANOS exhaust side at cold start, cylinder bank %1"
+ },
+ {
+  "id": "c-bmw-older-bulletins-51",
+  "de": "Winkel der Einlassnockenwelle zur Kurbelwelle, Zylinderbank %1",
+  "en": "Intake camshaft angle to the crankshaft, cylinder bank %1"
+ },
+ {
+  "id": "c-bmw-older-bulletins-52",
+  "de": "Winkel der Auslassnockenwelle zur Kurbelwelle, Zylinderbank %1",
+  "en": "Exhaust camshaft angle to the crankshaft, cylinder bank %1"
+ },
+ {
+  "id": "c-bmw-older-bulletins-53",
+  "de": "Einbau Einlassnockenwelle, Zylinderbank %1",
+  "en": "Intake camshaft installation, cylinder bank %1"
+ },
+ {
+  "id": "c-bmw-older-bulletins-54",
+  "de": "Einbau Auslassnockenwelle, Zylinderbank %1",
+  "en": "Exhaust camshaft installation, cylinder bank %1"
+ }
+]
