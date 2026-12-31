@@ -5966,3 +5966,140 @@ fn a_silent_engine_over_kkl_asks_for_the_ignition() {
     assert_eq!(failed[0]["help"]["items"][0]["id"], "ignition");
     assert!(Collect::named(&events, "connected").is_empty());
 }
+
+#[test]
+fn all_units_over_the_kkl_connection_come_like_those_of_a_can_scan() {
+    let (mut worker, sink) = a2_worker();
+    let path =
+        std::env::temp_dir().join(format!("caruspex-kkl-units-{}.jsonl", std::process::id()));
+    let raw = caruspex_record::RawLog::create(&path.to_string_lossy(), 1 << 20, false).unwrap();
+    worker.handle(Job::StartRawLog(raw));
+    worker.handle(Job::StartLive(vec![0x0C]));
+    sink.take();
+    worker.handle(Job::ScanUds("".into()));
+    worker.handle(Job::StopRawLog);
+    let events = sink.take();
+    // What the units said is in the log and in the file of a whole check.
+    let file = std::fs::read_to_string(&path).unwrap();
+    let _ = std::fs::remove_file(&path);
+    let lines = Collect::named(&events, "log_line");
+    let block = lines
+        .iter()
+        .find_map(|e| e["line"].as_str().filter(|l| l.contains("Block ")));
+    let block = block.expect("a block in the log").trim();
+    assert!(file.contains(block), "{block}");
+    let started = Collect::named(&events, "uds_scan_started");
+    assert_eq!(started[0]["bus"], "kline");
+    assert_eq!(started[0]["total"], 11);
+    let rows = Collect::named(&events, "uds_ecu_result");
+    assert_eq!(rows.len(), 5, "{events:?}");
+    let engine = &rows[0]["row"];
+    assert_eq!(engine["request"], 0x01);
+    assert_eq!(engine["partNumber"], "036906034AM");
+    assert_eq!(engine["bus"], "kline");
+    // The ids an OBDLink gives the same unit (worker/uds_vag.rs).
+    assert_eq!(engine["response"], 0x201);
+    assert_eq!(engine["way"], "kwp1281");
+    // The same code as on the page of the engine faults.
+    assert_eq!(engine["dtcs"][0]["code"], "P0300");
+    let abs = rows.iter().find(|r| r["row"]["request"] == 0x03).unwrap();
+    assert_eq!(
+        abs["row"]["kind"],
+        caruspex_data::ecu_addresses::EcuKind::Brakes as i32
+    );
+    let end = Collect::named(&events, "uds_scan_finished");
+    assert_eq!(end[0]["present"], 5);
+    assert_eq!(end[0]["note"], "");
+    // The pages that listen to both kinds of scan get the units once.
+    for name in ["scan_started", "scan_ecu_result", "scan_finished"] {
+        assert!(Collect::named(&events, name).is_empty(), "{name}");
+    }
+    assert_eq!(a2_changes(), 0, "a scan only reads");
+
+    // The engine has the cable again and its values go on.
+    assert!(!worker.kkl_cable_lent());
+    worker.poll_tick();
+    worker.send_waiting();
+    let events = sink.take();
+    assert!(!Collect::named(&events, "live_values").is_empty());
+}
+
+#[test]
+fn a_kkl_cable_asks_the_units_an_earlier_search_found() {
+    let known = |address: u32, bus: &str| KnownUnit {
+        request: address,
+        response: 0x200 + address,
+        bus: bus.into(),
+        baud: 9600,
+    };
+    let scan = |known: Vec<KnownUnit>, full: bool| {
+        let (mut worker, sink) = a2_worker();
+        sink.take();
+        worker.handle(Job::ScanUds(UdsScan {
+            known,
+            full,
+            ..UdsScan::default()
+        }));
+        let events = sink.take();
+        let totals: Vec<u64> = Collect::named(&events, "uds_scan_started")
+            .iter()
+            .map(|e| e["total"].as_u64().unwrap())
+            .collect();
+        let end = Collect::named(&events, "uds_scan_finished")[0].clone();
+        (totals, end["present"].clone(), end["left"].clone())
+    };
+    // One of them on CAN: the cable does not reach it.
+    let two = vec![
+        known(0x01, "kline"),
+        known(0x03, "kline"),
+        known(0x02, "tp20"),
+    ];
+    assert_eq!(
+        scan(two.clone(), false),
+        (vec![2], json!(2), json!("known"))
+    );
+    assert_eq!(scan(two, true), (vec![11], json!(5), json!("")));
+    // None answers, so all are asked after all.
+    let gone = vec![known(0x56, "kline")];
+    assert_eq!(scan(gone, false), (vec![1, 11], json!(5), json!("")));
+}
+
+#[test]
+fn clearing_all_units_over_the_kkl_connection_reads_the_engine_again() {
+    let (mut worker, sink) = a2_worker();
+    sink.take();
+    // The simulated car refuses to clear, and so the engine has its fault.
+    worker.handle(Job::ScanAllEcus {
+        device: KKL_CONNECTION.into(),
+        clear_attempts: 1,
+    });
+    let events = sink.take();
+    assert!(a2_changes() > 0);
+    assert!(Collect::named(&events, "memory_cleared").is_empty());
+    assert_eq!(Collect::named(&events, "uds_scan_finished").len(), 1);
+    assert!(Collect::named(&events, "scan_finished").is_empty());
+    // The used car check counts them, like those an adapter finds.
+    let units = worker.unit_faults.as_ref().expect("a search ran");
+    assert!(units.values().any(|faults| !faults.is_empty()));
+
+    // This one clears.
+    for (address, engine) in [(0x01, 1), (0x15, 0)] {
+        let mut car = ScanCar::new(&[address], &[], false);
+        let fault = caruspex_protocols::Kwp1281Fault {
+            code: 532,
+            ..Default::default()
+        };
+        car.faults = [Ok(vec![fault]), Ok(vec![])].into();
+        worker.kkl_units = Some(Default::default());
+        worker.scan_vag_units(&mut car, 1);
+        worker.kkl_units_done("", false);
+        let events = sink.take();
+        assert_eq!(Collect::named(&events, "memory_cleared").len(), engine);
+        assert_eq!(Collect::named(&events, "faults").len(), 1, "{events:?}");
+        let end = Collect::named(&events, "uds_scan_finished");
+        assert_eq!(
+            (&end[0]["present"], &end[0]["withFaults"]),
+            (&json!(1), &json!(0))
+        );
+    }
+}

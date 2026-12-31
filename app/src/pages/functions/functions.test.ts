@@ -26,6 +26,13 @@ test("whatever works now has a page that opens it", () => {
   }
 });
 
+test("a connection over a KKL cable leads to the page of all units", () => {
+  const unit: FunctionUnit = { way: "kwp1281", address: 0x01, engine: true };
+  const pages = (overKkl: boolean) => functionRows(unit, "kkl").map((r) => [r.function, pageFor(unit, r, "kkl", overKkl)]);
+  expect(Object.fromEntries(pages(true))).toEqual({ identify: "ecus", faults: "ecus", clear: "ecus", measure: "live", basic: "throttle", output: "kkl" });
+  expect(Object.fromEntries(pages(false))).toMatchObject({ faults: "scan", clear: "scan" });
+});
+
 test("every reason has its words, and nothing without a reason is refused", () => {
   const worded = page.slice(page.indexOf("const REASONS"), page.indexOf("const WAYS"));
   for (const { key, rows } of cells) {

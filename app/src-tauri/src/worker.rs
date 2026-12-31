@@ -95,6 +95,9 @@ pub(crate) fn app_seconds() -> f64 {
 
 /// The port choice of the KKL pages for TP 2.0 on the connected CAN interface.
 pub(crate) const TP20_DEVICE: &str = "tp20";
+/// The scan of all units over the KKL cable the app is connected with; its
+/// units go out like those of a CAN scan.
+pub(crate) const KKL_CONNECTION: &str = "kkl";
 /// The port choice of the KKL pages for the K-line of a J2534 device:
 /// this prefix and the driver.
 pub(crate) const J2534_DEVICE_PREFIX: &str = "j2534:";
@@ -613,6 +616,8 @@ pub struct Worker {
     /// the transport of `elm`.
     kkl_obd: Option<Arc<Mutex<VagObd>>>,
     kkl_obd_timer: Timer,
+    /// While all units are scanned over that connection: what was found.
+    kkl_units: Option<kkl_obd::KklUnits>,
     basic_setting_timer: Timer,
     basic_setting_group: i32,
     /// The timer only reads the group instead of running its basic settings.
@@ -845,6 +850,7 @@ impl Worker {
             can_link: None,
             kkl_keep_alive_timer: Timer::default(),
             kkl_obd: None,
+            kkl_units: None,
             kkl_obd_timer: Timer::default(),
             basic_setting_timer: Timer::default(),
             basic_setting_group: 60,
@@ -1559,6 +1565,9 @@ fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {
         payload
     };
     match job {
+        Job::ScanAllEcus { device, .. } if device == KKL_CONNECTION => {
+            Some(("uds_scan_finished", counts(Some(("note", "")))))
+        }
         Job::ScanAllEcus { .. } => Some(("scan_finished", counts(Some(("error", ""))))),
         Job::ScanUds(_) => Some(("uds_scan_finished", counts(Some(("note", ""))))),
         Job::ScanBmw { .. } => Some(("bmw_scan_finished", counts(Some(("error", ""))))),

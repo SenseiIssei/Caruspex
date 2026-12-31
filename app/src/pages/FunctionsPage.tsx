@@ -12,7 +12,7 @@ import { kklOnlyReads } from "../lib/platform";
 import { unitName } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { PAGES, type PageId } from "../shell/pages";
-import { onlyReadsNote } from "../state/kLine";
+import { onlyReadsNote, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
 import { pageFor } from "./functions/pageFor";
@@ -112,7 +112,7 @@ function stateText(row: FunctionRow, connected: boolean): string {
   return row.why === "no-safe-way" ? tr("Kann Caruspex noch nicht") : tr("Kann das Auto, Caruspex noch nicht");
 }
 
-function UnitCard({ unit, rows, connected, open }: { unit: Shown; rows: FunctionRow[]; connected: boolean; open: boolean }) {
+function UnitCard({ unit, rows, connected, overKkl, open }: { unit: Shown; rows: FunctionRow[]; connected: boolean; overKkl: boolean; open: boolean }) {
   const count = (state: FunctionRow["state"]) => rows.filter((r) => r.state === state).length;
   return (
     <details className="card fn-unit" open={open}>
@@ -145,7 +145,7 @@ function UnitCard({ unit, rows, connected, open }: { unit: Shown; rows: Function
                 {row.why ? <div className="fn-why">{REASONS[row.why]()}</div> : null}
                 <Confirmed row={row} />
               </div>
-              {row.state === "not-yet" ? null : <OpenPage page={pageFor(unit, row, unit.port)} />}
+              {row.state === "not-yet" ? null : <OpenPage page={pageFor(unit, row, unit.port, overKkl)} />}
             </li>
           );
         })}
@@ -175,6 +175,7 @@ export default function FunctionsPage() {
 
   const [choice, setChoice] = useState("elm327");
   const port = connected ? sessionPort : choice;
+  const overKkl = useOverKkl();
   const [progress, setProgress] = useState<{ value: number; total: number; name: string } | null>(null);
   const [note, setNote] = useState("");
   const [shown, setShown] = useState<{ unit: Shown; rows: FunctionRow[] }[]>([]);
@@ -207,7 +208,8 @@ export default function FunctionsPage() {
       const whole: Shown = j1939
         ? { key: "j1939", name: tr("Steuergeräte im Lkw"), way: "j1939", address: null, engine: true, port }
         : { key: "obd", name: tr("Motor und Abgas"), way: "obd", address: null, engine: true, port };
-      const all = connected ? [whole, ...found] : found;
+      // The cable reads the engine as one of the units, not over OBD.
+      const all = connected && !overKkl ? [whole, ...found] : found;
       const ports = [...new Set(all.map((u) => u.port))];
       void Promise.all(
         ports.map((p) => {
@@ -220,7 +222,7 @@ export default function FunctionsPage() {
       void call("expected_functions", { brand, year, port }).then(
         (list) =>
           take(
-            list.map(({ functions, name, ...unit }) => ({
+            list.filter((unit) => !overKkl || unit.way !== "obd").map(({ functions, name, ...unit }) => ({
               unit: { ...unit, key: `${unit.way}:${unit.address}`, name: name || (unit.way === "obd" ? tr("Motor und Abgas") : tr("Andere Steuergeräte")), port },
               rows: functions,
             })),
@@ -231,7 +233,7 @@ export default function FunctionsPage() {
     return () => {
       stale = true;
     };
-  }, [found, searched, connected, j1939, port, brand, year]);
+  }, [found, searched, connected, overKkl, j1939, port, brand, year]);
 
   useBackendEvent("uds_scan_started", ({ total }) => {
     setNote("");
@@ -305,7 +307,7 @@ export default function FunctionsPage() {
         )}
       </div>
       {shown.map(({ unit, rows }, i) => (
-        <UnitCard key={unit.key} unit={unit} rows={rows} connected={connected || unit.port !== port} open={i === 0} />
+        <UnitCard key={unit.key} unit={unit} rows={rows} connected={connected || unit.port !== port} overKkl={overKkl} open={i === 0} />
       ))}
 
       <Card title={tr("Anlernen und zurückstellen")} icon="wrench">

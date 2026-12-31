@@ -24,7 +24,7 @@ use crate::rows::*;
 /// How a unit of this search is told apart from those of UDS. Nothing is
 /// cleared there: the unit is not among the found ones.
 const TP20: &str = "tp20";
-const K_LINE: &str = "kline";
+pub(super) const K_LINE: &str = "kline";
 /// The TP 2.0 channel setup goes to this id, the answer comes on it plus the
 /// address of the unit.
 const SETUP_ID: u32 = 0x200;
@@ -51,7 +51,7 @@ pub(super) struct OlderFound {
 
 /// The units of earlier searches on one of the two ways, each with its rate.
 /// Only units of the fixed list count, wherever the numbers come from.
-fn remembered(known: &[KnownUnit], bus: &str) -> Vec<(Ecu, u32)> {
+pub(super) fn remembered(known: &[KnownUnit], bus: &str) -> Vec<(Ecu, u32)> {
     known
         .iter()
         .filter(|unit| unit.bus == bus)
@@ -79,7 +79,7 @@ struct Turn {
     found: Vec<Ecu>,
 }
 
-fn kind_of(ecu: Ecu) -> EcuKind {
+pub(super) fn kind_of(ecu: Ecu) -> EcuKind {
     match ecu.address() {
         0x01 => EcuKind::Engine,
         0x02 => EcuKind::Gearbox,
@@ -110,7 +110,7 @@ fn code_and_text(fault: &Kwp1281Fault) -> (String, String) {
 
 /// A unit may keep the same code twice (an Audi A4 B7 has P3101 with two
 /// states): one entry, failing now if either of them is.
-fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<UdsDtcRow> {
+pub(super) fn fault_rows(faults: &[Kwp1281Fault]) -> Vec<UdsDtcRow> {
     let mut rows: Vec<UdsDtcRow> = Vec::new();
     for fault in faults {
         let (code, text) = code_and_text(fault);
@@ -146,7 +146,7 @@ fn odometer(unit: &mut dyn VagDiagnosis) -> Option<f64> {
 }
 
 /// "03G906016KN 9748 R4 2,0L EDC 000SG": part number, software, name.
-fn identification(line: &str) -> (String, String, String) {
+pub(super) fn identification(line: &str) -> (String, String, String) {
     let mut words = line.split_whitespace();
     let part = words.next().unwrap_or_default();
     // Every part number has digits, "Climatronic" has none.
@@ -173,7 +173,7 @@ fn is_diesel(name: &str) -> bool {
 
 /// The blocks of a KWP1281 unit cut its text wherever 12 characters are over;
 /// the one with the coding comes as "Coding 07008 [00 36 C0 18 BF]".
-fn whole_text(blocks: &[String]) -> String {
+pub(super) fn whole_text(blocks: &[String]) -> String {
     blocks
         .iter()
         .filter(|b| !(b.contains('[') && b.ends_with(']')))
@@ -202,7 +202,7 @@ fn row_of(ecu: Ecu, unit: &mut dyn VagDiagnosis, bus: &str) -> UdsEcuRow {
 }
 
 /// A unit that is there, with nothing read.
-fn empty_row(ecu: Ecu, bus: &str) -> UdsEcuRow {
+pub(super) fn empty_row(ecu: Ecu, bus: &str) -> UdsEcuRow {
     UdsEcuRow {
         request: request_of(ecu, bus),
         response: SETUP_ID + u32::from(ecu.address()),

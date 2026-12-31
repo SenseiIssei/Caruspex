@@ -12,10 +12,11 @@ const OTHER = 17;
 export const isActive = (d: UdsDtcRow): boolean => d.testFailed || d.confirmed || d.pending;
 
 // Units of an older VW, Audi, Seat or Skoda, found over TP 2.0 or on the
-// K-line. They belong to the search over the usual bus.
-export const isOlderVag = (unit: UdsEcuRow): boolean => unit.bus === "tp20" || unit.bus === "kline";
+// K-line. There an OBDLink and a KKL cable find the same ones.
+export const isOlderVag = (unit: Pick<UdsEcuRow, "bus">): boolean => unit.bus === "tp20" || unit.bus === "kline";
 
-export const scanBus = (unit: UdsEcuRow): string => (isOlderVag(unit) ? "hs" : (unit.bus ?? "hs"));
+// They belong to the search over the usual bus.
+export const scanBus = (unit: Pick<UdsEcuRow, "bus">): string => (isOlderVag(unit) ? "hs" : (unit.bus ?? "hs"));
 
 export const hasFaults = (unit: UdsEcuRow): boolean => unit.dtcs.some(isActive);
 

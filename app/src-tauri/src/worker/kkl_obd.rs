@@ -12,15 +12,19 @@ use caruspex_advice::connect_help::LinkKind;
 #[cfg(not(target_os = "android"))]
 use caruspex_link::enumerate_ports;
 use caruspex_net::KlineElm;
+use caruspex_protocols::functions::UnitFunction;
 use caruspex_protocols::kwp1281::ecu_name;
-use caruspex_protocols::{Ecu, KLineLog, VagObd, VagOpener, ValueSource};
+use caruspex_protocols::{Ecu, KLineLog, Kwp1281Fault, VagObd, VagOpener, ValueSource};
 use serde_json::{Value, json};
 
 use super::kkl::open_vag_line;
+use super::uds_vag::{
+    K_LINE, empty_row, fault_rows, identification, kind_of, remembered, whole_text,
+};
 use super::{Job, Worker};
 #[cfg(target_os = "android")]
 use crate::android::enumerate_ports;
-use crate::rows::ConnectRoute;
+use crate::rows::{ConnectRoute, EcuScanRow, KnownUnit, UdsEcuRow};
 use crate::texts::{args, w};
 
 /// Without traffic the engine unit closes the session after a few seconds.
@@ -30,6 +34,42 @@ const KEEP_ALIVE_MS: u64 = 1000;
 const PROTOCOL: &str = "3";
 
 type Shared = Arc<Mutex<VagObd>>;
+
+/// What a scan of all units over the connection found so far.
+#[derive(Default)]
+pub(super) struct KklUnits {
+    rows: Vec<UdsEcuRow>,
+    /// The units that accepted a clear command.
+    cleared: Vec<Ecu>,
+    /// Only the units of earlier searches were asked.
+    known_only: bool,
+}
+
+/// A unit of the K-line scan as the pages know the units of a CAN scan, with
+/// the ids and texts an OBDLink gives the same one: a car scanned with both
+/// has it once. `blocks` is its identification.
+fn unit_row(row: &EcuScanRow, blocks: &[String], faults: &[Kwp1281Fault], baud: u32) -> UdsEcuRow {
+    let (part_number, software_version, system_name) = identification(&whole_text(blocks));
+    let coding = || {
+        let coding = blocks.iter().find(|b| b.contains('[') && b.ends_with(']'));
+        coding.map(|b| b.trim().to_string()).unwrap_or_default()
+    };
+    UdsEcuRow {
+        dtcs_read: row.faults_read,
+        part_number,
+        software_version,
+        system_name,
+        dtcs: fault_rows(faults),
+        note: if row.faults_read {
+            coding()
+        } else {
+            row.note.clone()
+        },
+        baud,
+        way: row.way,
+        ..empty_row(Ecu::from_address(row.address as u8), K_LINE)
+    }
+}
 
 fn locked(obd: &Shared) -> MutexGuard<'_, VagObd> {
     obd.lock().unwrap_or_else(|e| e.into_inner())
@@ -213,6 +253,138 @@ impl Worker {
                 drop(obd);
                 self.tell_kkl_unit(Some(Ecu::Engine));
             }
+        }
+    }
+
+    /// What is said to the units in a search goes to the log, and into the
+    /// file of a check of the whole car: this traffic does not pass the
+    /// adapter, where that file listens.
+    fn scan_log(&self) -> KLineLog {
+        let (sink, raw) = (self.sink.clone(), self.raw_log.clone());
+        Arc::new(move |m: &str| {
+            sink.emit("log_line", json!({ "line": m }));
+            if let Some(raw) = &raw {
+                raw.note(m);
+            }
+        })
+    }
+
+    /// All units over the cable of the connection, one after another, for the
+    /// page of all control units. The engine values pause meanwhile. The
+    /// units an earlier search found in this car (`known`) are enough: one
+    /// that is not fitted costs seconds. All are asked when none answers.
+    pub(super) fn scan_units_over_kkl(&mut self, clear_attempts: i32, known: &[KnownUnit]) {
+        self.lend_kkl_cable();
+        self.close_kkl();
+        self.cancel.store(false, Ordering::SeqCst);
+        self.found_units.clear();
+        self.unit_faults = None;
+        let device = self.route.device.clone();
+        let clear_attempts = if self.kkl_only_reads(UnitFunction::ClearFaults) {
+            0
+        } else {
+            clear_attempts
+        };
+        self.kkl_units = Some(KklUnits::default());
+        let (note, cancelled) = match open_vag_line(&device, Some(self.scan_log())) {
+            Ok((mut probe, _)) => {
+                let known = remembered(known, K_LINE);
+                let mut answered = 0;
+                let mut note = String::new();
+                if !known.is_empty() {
+                    let list: Vec<Ecu> = known.iter().map(|&(ecu, _)| ecu).collect();
+                    for &(ecu, baud) in known.iter().filter(|(_, baud)| *baud != 0) {
+                        probe.try_first_at(ecu, baud);
+                    }
+                    (answered, _, note) = self.ask_vag_units(probe.as_mut(), &list, clear_attempts);
+                }
+                if answered > 0 {
+                    if let Some(units) = &mut self.kkl_units {
+                        units.known_only = true;
+                    }
+                } else if known.is_empty() || !(self.cancelled() || probe.lost()) {
+                    (_, _, note) = self.scan_vag_units(probe.as_mut(), clear_attempts);
+                }
+                (note, self.cancelled())
+            }
+            Err(error) => (error, false),
+        };
+        self.kkl_units_done(&note, cancelled);
+    }
+
+    pub(super) fn kkl_units_done(&mut self, note: &str, cancelled: bool) {
+        let units = self.kkl_units.take().unwrap_or_default();
+        if !units.cleared.is_empty() {
+            // The pages still show what was there before.
+            self.take_back_kkl_cable();
+            if units.cleared.contains(&Ecu::Engine) {
+                self.memory_cleared();
+            } else {
+                self.watch.unit_cleared();
+            }
+            self.refresh_status_and_faults();
+        }
+        self.busy(false);
+        let with_faults = units.rows.iter().filter(|r| !r.dtcs.is_empty()).count();
+        self.emit(
+            "uds_scan_finished",
+            json!({ "present": units.rows.len(), "withFaults": with_faults, "cancelled": cancelled, "note": note, "left": if units.known_only { "known" } else { "" } }),
+        );
+    }
+
+    /// The events of the K-line scan. During a scan over the connection they
+    /// go out as those of a CAN scan, for the pages that show all units.
+    pub(super) fn tell_kkl_scan(&self, event: &'static str, payload: Value) {
+        if self.kkl_units.is_none() {
+            self.emit(event, payload);
+            return;
+        }
+        match event {
+            "scan_started" => self.emit(
+                "uds_scan_started",
+                json!({ "total": payload["total"], "generic": false, "bus": K_LINE, "leftOut": [] }),
+            ),
+            "scan_progress" => {
+                let address = payload["address"].as_u64().unwrap_or_default();
+                self.emit(
+                    "uds_scan_progress",
+                    json!({
+                        "name": payload["ecuName"],
+                        "index": payload["index"].as_u64().unwrap_or(1).saturating_sub(1),
+                        "total": payload["total"],
+                        "request": address,
+                        "kind": kind_of(Ecu::from_address(address as u8)) as i32,
+                    }),
+                );
+            }
+            // `keep_kkl_unit` has told the units that answered.
+            _ => {}
+        }
+    }
+
+    /// A unit that answered in a scan over the connection. One that was heard
+    /// but did not let itself be read counts too, with the reason.
+    pub(super) fn keep_kkl_unit(
+        &mut self,
+        row: &EcuScanRow,
+        blocks: &[String],
+        faults: &[Kwp1281Fault],
+        baud: u32,
+    ) {
+        let Some(units) = &mut self.kkl_units else {
+            return;
+        };
+        let unit = unit_row(row, blocks, faults, baud);
+        units.rows.retain(|r| r.request != unit.request);
+        units.rows.push(unit.clone());
+        self.unit_found(&unit);
+    }
+
+    pub(super) fn kkl_unit_cleared(&mut self, ecu: Ecu) {
+        if let Some(units) = &mut self.kkl_units
+            && !units.cleared.contains(&ecu)
+        {
+            units.cleared.push(ecu);
         }
     }
 

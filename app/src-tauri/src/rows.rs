@@ -154,7 +154,8 @@ pub(crate) struct UdsEcuRow {
     pub note: String,
     /// The CAN the unit answered on: "hs" (the CAN of the OBD socket), "ms"
     /// (Ford MS-CAN) or "sw" (GM single wire CAN), for the bus lines of the
-    /// X-ray view. Older VAG units say "tp20" or "kline".
+    /// X-ray view. Older VAG units say "tp20" or "kline", whatever adapter
+    /// or cable is on that line.
     pub bus: String,
     /// The key of `functions::Way`; empty when the unit was only heard.
     pub way: &'static str,
