@@ -1,4 +1,4 @@
-//! The second pair of the OBD socket in the scan of a Ford.
+//! The second pair of the OBD socket in the scan of a Ford or a Mazda.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -8,6 +8,7 @@ use caruspex_link::StnBus;
 use serde_json::{Value, json};
 
 use super::tests::Collect;
+use super::uds_ford::SecondPair;
 use super::{Job, Worker};
 use crate::settings::AppSettings;
 
@@ -92,9 +93,36 @@ fn an_adapter_with_one_pair_says_that_the_other_was_not_asked() {
     let hint = end["otherBus"].as_str().unwrap();
     assert!(hint.contains("OBDLink") && hint.contains("HS/MS"), "{hint}");
     // That is only known of a Ford.
-    worker.handle(Job::ScanUds("TOYOTA".into()));
-    let end = &Collect::named(&sink.take(), "uds_scan_finished")[0];
-    assert_eq!(end["otherBus"], "");
+    for family in ["TOYOTA", "MAZDA"] {
+        worker.handle(Job::ScanUds(family.into()));
+        let end = &Collect::named(&sink.take(), "uds_scan_finished")[0];
+        assert_eq!(end["otherBus"], "", "{family}");
+    }
+}
+
+#[test]
+fn a_mazda_is_asked_on_the_second_pair_only_when_it_talks_there() {
+    for (kbit, there) in [(None, false), (Some(125), true), (Some(500), true)] {
+        let (mut worker, sink) = worker(DemoAdapter::ObdLinkEx, kbit);
+        worker.handle(Job::ScanUds("MAZDA".into()));
+        let units = found(&sink.take());
+        assert!(units.contains(&(0x7E0, "hs".into())), "{kbit:?} {units:?}");
+        let on_second = units.contains(&(0x726, "ms".into()));
+        assert_eq!(on_second, there, "{kbit:?} {units:?}");
+        assert_eq!(worker.elm.stn_bus(), StnBus::HighSpeed);
+        assert!(worker.elm.request("0100", 0x01, 2000).ok());
+    }
+    // The same through a switch.
+    for (kbit, there) in [(None, false), (Some(125), true), (Some(500), true)] {
+        let on_ms = Arc::new(AtomicBool::new(false));
+        let (mut worker, sink) = with_switch(DemoAdapter::CloneV15, kbit, Some(on_ms.clone()));
+        on_ms.store(true, Ordering::SeqCst);
+        worker.handle(Job::ScanUds("MAZDA@SWITCH".into()));
+        let events = sink.take();
+        assert_eq!(!found(&events).is_empty(), there, "{kbit:?}");
+        let end = &Collect::named(&events, "uds_scan_finished")[0];
+        assert_eq!(end["note"].as_str().unwrap().contains("Mazda"), !there);
+    }
 }
 
 #[test]
@@ -169,15 +197,21 @@ fn no_other_car_is_asked_on_the_second_pair() {
         worker.built_by_another = built_by_another;
     };
     own(&mut worker, "VAG", false);
-    assert!(!worker.scans_a_ford("FORD") && !worker.scans_a_ford(""));
-    own(&mut worker, "FORD", true);
-    assert!(!worker.scans_a_ford("FORD"));
-    own(&mut worker, "FORD", false);
-    assert!(worker.scans_a_ford("FORD") && worker.scans_a_ford(""));
-    assert!(!worker.scans_a_ford("TOYOTA"));
+    assert_eq!(worker.has_second_pair("FORD"), None);
+    assert_eq!(worker.has_second_pair(""), None);
+    for pair in [SecondPair::Ford, SecondPair::Mazda] {
+        own(&mut worker, pair.family(), true);
+        assert_eq!(worker.has_second_pair(pair.family()), None);
+        own(&mut worker, pair.family(), false);
+        assert_eq!(worker.has_second_pair(pair.family()), Some(pair));
+        assert_eq!(worker.has_second_pair(""), Some(pair));
+        assert_eq!(worker.has_second_pair("TOYOTA"), None);
+    }
+    // The car counts, not the list picked by hand.
+    assert_eq!(worker.has_second_pair("FORD"), None);
     // Every address: what the first pair gave is not asked again.
     worker.found_units = vec![(0x716, 0x71E, false)];
-    let all = worker.second_pair_list(true);
+    let all = worker.second_pair_list(SecondPair::Ford, true);
     assert_eq!(all[0].request, 0x726);
     assert!(all.len() > 200);
     assert!(all.iter().all(|d| d.request != 0x716 && d.request != 0x7E0));

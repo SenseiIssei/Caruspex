@@ -146,7 +146,10 @@ export default function EcuPage() {
       NISSAN: tr("Nissan und Infiniti: alle üblichen Adressen (langsamer, findet mehr)"),
       PSA: tr("Peugeot, Citroën und DS: alle üblichen Adressen (langsamer, findet mehr)"),
       FIAT: tr("Fiat, Alfa Romeo und Lancia: alle üblichen Adressen (langsamer, findet mehr)"),
+      CHRYSLER: tr("Chrysler, Dodge, Jeep und Ram: alle üblichen Adressen (langsamer, findet mehr)"),
       HONDA: tr("Honda und Acura: alle üblichen Adressen (langsamer, findet mehr)"),
+      VOLVO: tr("Volvo und Polestar: alle üblichen Adressen (langsamer, findet mehr)"),
+      SUBARU: tr("Subaru: alle üblichen Adressen (langsamer, findet mehr)"),
     };
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
@@ -161,6 +164,9 @@ export default function EcuPage() {
       // An adapter that may have a switch HS/MS. Nothing tells whether it has.
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("switch")) {
         out.push({ value: "FORD@SWITCH", label: tr("Ford: zweiter CAN-Bus, Schalter am Adapter auf MS") });
+      }
+      if (f.key === "MAZDA" && brandFamily === "MAZDA" && stnBuses.includes("switch")) {
+        out.push({ value: "MAZDA@SWITCH", label: tr("Mazda: zweiter CAN-Bus, Schalter am Adapter auf MS") });
       }
       if (f.key === "GM" && brandFamily === "GM" && stnBuses.includes("sw")) {
         out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (über OBDLink)") });
@@ -352,7 +358,7 @@ export default function EcuPage() {
       </div>
       {otherBus && !running ? (
         <div className="subtle ecu-status">
-          {family === "FORD@SWITCH"
+          {family.endsWith("@SWITCH")
             ? tr(
                 "Nur für Adapter mit einem Schalter HS/MS: vor der Suche auf MS stellen, danach wieder auf HS. Caruspex kann ihn nicht selbst umlegen.",
               )

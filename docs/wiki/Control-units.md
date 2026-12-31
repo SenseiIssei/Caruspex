@@ -24,7 +24,8 @@ complete scan is kept in the [garage](Garage-and-backup.md) and compared with th
 - **Alarm**: a few cars can set off their alarm when a certain unit is asked. Caruspex leaves that unit out and says so.
   It is only asked when you press **Ask it anyway**.
 - **Extra networks**: with a matching OBDLink adapter the body units of Ford (MS-CAN) and General Motors (SW-CAN) can be
-  asked as well.
+  asked as well. At a Mazda, Caruspex listens on pins 3 and 11 with such an adapter and asks there only when the car
+  talks.
 - **Clearing** works per unit and only for units that the last scan found. Caruspex asks first.
 
 ## Which way reaches what

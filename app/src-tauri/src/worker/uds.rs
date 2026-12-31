@@ -6,9 +6,9 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, keep_width_of_fiat, leave_out_alarm_units,
-    more_opel_units, name_swept_units, needs_a_newer_gm, units_of_model, units_with_sub_address,
-    usual_ecu_sweep, wide_ecu_sweep, wide_unit,
+    gm_single_wire_ecus, is_partial_list, keep_own_width, leave_out_alarm_units,
+    more_units_of_these_electrics, name_swept_units, needs_a_newer_gm, secured_gateway_notice,
+    units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -22,6 +22,8 @@ use caruspex_vehicles::catalog::{
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
+use super::uds_ford::SecondPair;
+use super::uds_volvo::{go_on_as_newer_volvo, second_pair_not_asked, units_to_add};
 use super::{Worker, silence};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -84,7 +86,7 @@ pub(super) fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
 /// addresses of a Fiat.
 fn go_on_as_fiat(list: &mut Vec<EcuDefinition>, turn: usize) {
     let mut rest = usual_ecu_sweep("FIAT");
-    keep_width_of_fiat(&mut rest, "FIAT", true);
+    keep_own_width(&mut rest, "FIAT", true);
     rest.retain(|d| !list[..turn].iter().any(|asked| asked.request == d.request));
     list.truncate(turn);
     list.append(&mut rest);
@@ -403,8 +405,13 @@ impl Worker {
             return;
         }
         // With an adapter whose switch the user turns.
-        if family == "FORD@SWITCH" {
-            self.scan_behind_switch();
+        let behind_switch = match family {
+            "FORD@SWITCH" => Some(SecondPair::Ford),
+            "MAZDA@SWITCH" => Some(SecondPair::Mazda),
+            _ => None,
+        };
+        if let Some(pair) = behind_switch {
+            self.scan_behind_switch(pair);
             return;
         }
         self.uds_bus = bus;
@@ -442,7 +449,7 @@ impl Worker {
             "" => self.car_family.as_deref().unwrap_or_default(),
             other => other.strip_suffix('*').unwrap_or_default(),
         };
-        keep_width_of_fiat(&mut list, make, self.elm.can_29bit());
+        keep_own_width(&mut list, make, self.elm.can_29bit());
         let mut heard = Vec::new();
         if bus == StnBus::HighSpeed {
             heard = self.units_heard();
@@ -468,6 +475,8 @@ impl Worker {
                     let mut units = units_with_sub_address(own);
                     // They answer on 758: the sweep does not send there.
                     list.retain(|d| !units.iter().any(|unit| d.request == unit.response));
+                    // The sweep of a Subaru already holds its own.
+                    units.retain(|unit| !list.iter().any(|d| unit_ids(d) == unit_ids(unit)));
                     list.append(&mut units);
                 }
             }
@@ -708,9 +717,16 @@ impl Worker {
                 with_faults += 1;
             }
             self.unit_found(&uds_row(ecu, bus));
-            // The first answer of an Opel tells where its other units are.
-            let mut more = more_opel_units(&ecu.definition);
+            // The first answer of an Opel, a Jeep or a newer Volvo tells where
+            // the others are.
+            let mut more = more_units_of_these_electrics(&ecu.definition);
             more.retain(|d| !list.iter().any(|k| unit_ids(k) == unit_ids(d)));
+            if presence.is_some() {
+                more.append(&mut units_to_add(&list, &ecu.definition, generic));
+            } else if !again {
+                go_on_as_newer_volvo(&mut list, turn, &ecu.definition, generic);
+                total = list.len();
+            }
             if !more.is_empty() && !again {
                 if let Some(found) = &mut presence {
                     let there = find_present_ecus(&mut self.elm, &mut more, Some(&is_cancelled));
@@ -730,9 +746,11 @@ impl Worker {
             }
         }
         // A Ford has units on the second pair of the socket that do not hear
-        // what is asked on the first.
-        let ford = bus == StnBus::HighSpeed && self.scans_a_ford(family);
-        let mut other_bus = if ford && !self.reaches_second_pair() {
+        // what is asked on the first. Of a Mazda that is not known, so nothing
+        // is said when the adapter does not get there.
+        let pair = (self.has_second_pair(family)).filter(|_| bus == StnBus::HighSpeed);
+        let reached = self.reaches_second_pair();
+        let mut other_bus = if pair == Some(SecondPair::Ford) && !reached {
             w(
                 "Nur der erste CAN-Bus der Buchse wurde gefragt. Bei vielen Ford hängen Airbag, Bremsen, Klimaanlage oder Türen am zweiten (Pins 3 und 11). Dieser Adapter kommt dort nicht hin, ein OBDLink EX oder MX+ schon.",
                 "Only the first CAN bus of the socket was asked. On many Fords the airbag, brakes, climate control or doors are on the second one (pins 3 and 11). This adapter does not get there, an OBDLink EX or MX+ does.",
@@ -747,15 +765,33 @@ impl Worker {
                 "If it has a switch HS/MS, turn it to MS and choose the entry for the switch on the page All control units.",
             );
         }
-        if ford && other_bus.is_empty() && !self.cancelled() && !self.elm.link_lost() {
-            let list = self.second_pair_list(family.is_empty());
-            match self.scan_second_pair(&list, turn) {
+        if let Some(pair) = pair.filter(|_| reached)
+            && !self.cancelled()
+            && !self.elm.link_lost()
+        {
+            let list = self.second_pair_list(pair, family.is_empty());
+            match self.scan_second_pair(pair, &list, turn) {
                 Ok(found) => {
                     present += found.present;
                     with_faults += found.with_faults;
                     told.extend(found.told);
                 }
                 Err(error) => other_bus = error,
+            }
+        }
+        // So has a Volvo of about 2007 to 2018.
+        if bus == StnBus::HighSpeed && self.found_a_volvo_with_two_buses(family) {
+            if !self.reaches_second_pair() {
+                other_bus = second_pair_not_asked();
+            } else if !self.cancelled() && !self.elm.link_lost() {
+                match self.scan_second_pair_of_a_volvo(generic, turn) {
+                    Ok(found) => {
+                        present += found.present;
+                        with_faults += found.with_faults;
+                        told.extend(found.told);
+                    }
+                    Err(error) => other_bus = error,
+                }
             }
         }
         // A GM has some on a wire of its own.
@@ -934,7 +970,16 @@ impl Worker {
         if result.is_ok() {
             self.watch.unit_cleared();
         }
-        let message = match &result {
+        // The gateway of a newer Jeep may be what kept the unit from doing it.
+        let gateway = if result.is_err() && !self.link_over() {
+            secured_gateway_notice(
+                self.car_family.as_deref().unwrap_or_default(),
+                decode_vin(&self.car_vin, 0).model_year,
+            )
+        } else {
+            None
+        };
+        let mut message = match &result {
             Ok(()) => args(
                 &w(
                     "Fehlerspeicher von %1 gelöscht.",
@@ -950,6 +995,9 @@ impl Worker {
                 &[&name, error],
             ),
         };
+        if let Some(notice) = gateway {
+            message = format!("{message} {notice}");
+        }
         self.emit(
             "uds_clear_result",
             json!({ "name": name, "ok": result.is_ok(), "message": message }),

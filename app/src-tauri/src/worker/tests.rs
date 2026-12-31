@@ -1913,6 +1913,13 @@ fn the_search_over_all_addresses_knows_the_units_of_a_renault() {
     for own in [0x652, 0x712, 0x768, 0x772, 0x788, 0x796] {
         assert!(!psa.contains(&own), "{own:X}");
     }
+    // A Volvo: its list, then the rest, never where a unit of it answers.
+    let volvo = scan("VOLVO", "");
+    assert_eq!(scan("", "VOLVO*"), volvo);
+    for request in [0x7E0, 0x1DD0_1A01, 0x726, 0x731] {
+        assert!(volvo.contains(&request), "{request:X}");
+    }
+    assert!(!volvo.contains(&0x768) && !volvo.contains(&0x1DD0_1C01));
     // Every other car as before.
     assert!(scan("FORD", "").contains(&0x760));
 }
@@ -5458,6 +5465,144 @@ fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
     let asked = car.asked.lock().unwrap();
     assert_eq!(asked[0], "400414FFFFFF0000");
     assert!(asked.iter().all(|frame| frame.starts_with("40")));
+}
+
+/// A Jeep Wrangler of 2020 through an ELM327: its units answer 0x280 below the
+/// request, one of them (75C) in no list, and the gateway lets nobody clear.
+#[derive(Clone, Default)]
+struct SecuredJeep {
+    header: String,
+    senders: bool,
+    answer: Vec<u8>,
+}
+
+impl Transport for SecuredJeep {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        } else if line == "ATH1" || line == "ATH0" {
+            self.senders = line == "ATH1";
+        }
+        // Without the sender the adapter leaves out the length as well.
+        let senders = self.senders;
+        let from = |id: &str, bytes: &str| {
+            let length = format!("{id}{:02X}", bytes.len() / 2);
+            format!("{}{bytes}", if senders { &length } else { "" })
+        };
+        let unit = match self.header.as_str() {
+            "742" => Some("4C2"),
+            "75C" => Some("4DC"),
+            _ => None,
+        };
+        let answer = match (line.as_str(), unit) {
+            ("ATZ" | "ATI", _) => "ELM327 v2.3".into(),
+            ("ATDPN", _) => "6".into(),
+            ("ATDP", _) => "ISO 15765-4 (CAN 11/500)".into(),
+            (at, _) if at.starts_with("AT") => "OK".into(),
+            (request, Some(id)) => match &request[..2] {
+                "3E" => from(id, "7E00"),
+                "19" => from(id, "5902FF"),
+                "14" => from(id, "7F1433"),
+                service => from(id, &format!("7F{service}31")),
+            },
+            ("0100", None) => from("7E8", "4100983B0011"),
+            _ => "NO DATA".into(),
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "secured jeep".into()
+    }
+}
+
+/// The search hears the units of a Jeep, and a unit that does not clear its
+/// faults says that the gateway may be the reason.
+#[test]
+fn a_jeep_is_heard_below_the_request_and_tells_of_its_gateway() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SecuredJeep::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("1C4HJXDG0LW100001");
+    assert_eq!(worker.car_family.as_deref(), Some("CHRYSLER"));
+    for family in ["", "CHRYSLER*"] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let found: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| &r["row"])
+            .map(|r| {
+                let id = |key: &str| r[key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        assert_eq!(found, [(0x742, 0x4C2), (0x75C, 0x4DC)], "{family:?}");
+    }
+    let clear = |worker: &mut Worker| {
+        sink.take();
+        worker.handle(Job::ClearUdsEcu {
+            request: 0x742,
+            response: 0x4C2,
+            extended29: false,
+            name: "Instruments".into(),
+        });
+        let events = sink.take();
+        let result = Collect::named(&events, "uds_clear_result")[0].clone();
+        assert_eq!(result["ok"], false);
+        result["message"].as_str().unwrap().to_string()
+    };
+    let gateway = |text: &str| text.contains("Gateway") || text.contains("gateway");
+    let message = clear(&mut worker);
+    assert!(message.contains("0x33") && gateway(&message), "{message}");
+    // The same refusal on a Wrangler of 2012 has another reason.
+    worker.apply_car_vin("1C4AJWAG0CL100001");
+    let message = clear(&mut worker);
+    assert!(message.contains("0x33") && !gateway(&message), "{message}");
+}
+
+/// A Solterra is a Toyota inside. Its VIN is enough for the units behind 750,
+/// and every search asks each of them once.
+#[test]
+fn a_solterra_is_asked_for_its_units_behind_750() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Behind750::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("JTMABABA0PA000001");
+    // The list leaves out the nine for headlights, cameras and radar.
+    for (family, asked) in [("SUBARU", 13), ("", 22), ("SUBARU*", 22)] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let mut behind: Vec<u64> = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .filter_map(|p| p["request"].as_u64())
+            .filter(|id| *id > 0x7FF && id & 0x7FF == 0x750)
+            .collect();
+        assert_eq!(behind.len(), asked, "{family:?}");
+        behind.sort_unstable();
+        behind.dedup();
+        assert_eq!(behind.len(), asked, "{family:?}");
+        let mut rows: Vec<u64> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .filter_map(|r| r["row"]["request"].as_u64())
+            .collect();
+        rows.sort_unstable();
+        assert_eq!(rows, [0x2A750, 0x40750], "{family:?}");
+    }
 }
 
 /// The five units of the GR Supra share the request 6F1 and are only told

@@ -127,6 +127,8 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MAZDA", 0x720, 0x728, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["MAZDA", 0x706, 0x70E, 0, -1, 17, "Frontkamera", "Front camera"],
   ["MAZDA", 0x764, 0x76C, 0, -1, 17, "Frontradar", "Front radar"],
+  ["MAZDA", 0x723, 0x72B, 0, -1, 17, "Steuergerät (Aufgabe unklar) (723)", "Control unit (task not clear) (723)"],
+  ["MAZDA", 0x793, 0x79B, 0, -1, 17, "Steuergerät (Aufgabe unklar) (793)", "Control unit (task not clear) (793)"],
   ["MAZDA", 0x761, 0x769, 0, -1, 1, "Allradantrieb", "All-wheel drive"],
   ["MAZDA", 0x726, 0x72E, 0, -1, 7, "Bordnetzsteuergerät (BCM)", "Body control (BCM)"],
   ["MAZDA", 0x775, 0x77D, 0, -1, 11, "Heckklappe", "Tailgate"],
@@ -256,6 +258,8 @@ const ECU_TABLE: EcuTableRow[] = [
   ["CHRYSLER", 0x6A6, 0x686, 0, -1, 16, "Antriebsmotor", "Drive motor"],
   ["CHRYSLER", 0x740, 0x4C0, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["CHRYSLER", 0x18DAC7F1, 0x18DAF1C7, 1, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
+  ["CHRYSLER", 0x763, 0x4E3, 0, -1, 17, "Steuergerät 763 (Aufgabe unklar)", "Control unit 763 (task not clear)"],
+  ["CHRYSLER", 0x7AB, 0x52B, 0, -1, 17, "Steuergerät 7AB (Aufgabe unklar)", "Control unit 7AB (task not clear)"],
   ["CHRYSLER", 0x753, 0x4D3, 0, -1, 17, "Frontradar", "Front radar"],
   ["VOLVO", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["VOLVO", 0x1DD01630, 0x1EC60E80, 1, -1, 0, "Motorsteuerung", "Engine control"],
@@ -265,12 +269,14 @@ const ECU_TABLE: EcuTableRow[] = [
   ["VOLVO", 0x18DA18F1, 0x18DAF118, 1, -1, 1, "Getriebesteuerung", "Transmission control"],
   ["VOLVO", 0x795, 0x79D, 0, -1, 1, "Allradantrieb", "All-wheel drive"],
   ["VOLVO", 0x760, 0x768, 0, -1, 2, "Bremsen und ABS", "Brakes and ABS"],
-  ["VOLVO", 0x1DD01631, 0x1EC62E80, 1, -1, 2, "Bremsen und ABS", "Brakes and ABS"],
+  ["VOLVO", 0x1DD01631, 0x1EC62E80, 1, -1, 2, "Bremsen und ABS (Polestar 4: Antriebsmotor vorn)", "Brakes and ABS (Polestar 4: front drive motor)"],
   ["VOLVO", 0x756, 0x75E, 0, -1, 2, "Feststellbremse", "Parking brake"],
   ["VOLVO", 0x737, 0x73F, 0, -1, 3, "Airbag", "Airbag"],
   ["VOLVO", 0x730, 0x738, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["VOLVO", 0x720, 0x728, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
+  ["VOLVO", 0x1DD01801, 0x1F002E80, 1, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["VOLVO", 0x726, 0x72E, 0, -1, 7, "Zentralelektronik", "Central electronics"],
+  ["VOLVO", 0x1DD01A01, 0x1F402E80, 1, -1, 7, "Zentralelektronik", "Central electronics"],
   ["VOLVO", 0x733, 0x73B, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["VOLVO", 0x1DD01A11, 0x1F422E80, 1, -1, 8, "Klimaanlage", "Climate control"],
   ["VOLVO", 0x1DD01602, 0x1EC04E80, 1, -1, 8, "Klimakompressor", "A/C compressor"],
@@ -293,13 +299,18 @@ const ECU_TABLE: EcuTableRow[] = [
   ["SUBARU", 0x746, 0x74E, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["SUBARU", 0x7C4, 0x7CC, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["SUBARU", 0x7E3, 0x7EB, 0, -1, 14, "Hybridbatterie", "Hybrid battery"],
-  ["SUBARU", 0x747, 0x74F, 0, -1, 14, "Hybridbatterie", "Hybrid battery"],
+  ["SUBARU", 0x747, 0x74F, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["SUBARU", 0x745, 0x74D, 0, -1, 15, "Ladegerät", "Charger"],
   ["SUBARU", 0x7E6, 0x7EE, 0, -1, 16, "Antriebsmotor", "Drive motor"],
   ["SUBARU", 0x7E7, 0x7EF, 0, -1, 16, "Hybridsteuerung", "Hybrid control"],
-  ["SUBARU", 0x7D2, 0x7DA, 0, -1, 16, "Hybridsteuerung", "Hybrid control"],
+  ["SUBARU", 0x7D2, 0x7DA, 0, -1, 16, "Hybrid- und Elektrosteuerung", "Hybrid and electric control"],
   ["SUBARU", 0x753, 0x75B, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["SUBARU", 0x787, 0x78F, 0, -1, 17, "Frontkamera", "Front camera"],
+  ["SUBARU", 0x780, 0x788, 0, -1, 3, "Airbag", "Airbag"],
+  ["SUBARU", 0x752, 0x75A, 0, -1, 7, "Zentralelektronik", "Body electronics"],
+  ["SUBARU", 0x786, 0x78E, 0, -1, 9, "Einparkhilfe", "Parking aid"],
+  ["SUBARU", 0x7B4, 0x7BC, 0, -1, 11, "Schlüsselloser Zugang (C)", "Keyless entry (C)"],
+  ["SUBARU", 0x776, 0x77E, 0, -1, 13, "Telematik (DCM)", "Telematics (DCM)"],
   ["MITSUBISHI", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["MITSUBISHI", 0x18DA15F1, 0x18DAF115, 1, -1, 0, "Motorsteuerung", "Engine control"],
   ["MITSUBISHI", 0x7E1, 0x7E9, 0, -1, 1, "Getriebesteuerung", "Transmission control"],
@@ -519,6 +530,9 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "RENAULT" || family === "NISSAN") return allianceAddressSweep(family);
   if (family === "FIAT") return fiatAddressSweep();
   if (family === "HONDA") return hondaAddressSweep();
+  if (family === "CHRYSLER") return chryslerAddressSweep();
+  if (family === "VOLVO") return volvoAddressSweep();
+  if (family === "SUBARU") return subaruAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
 
@@ -535,6 +549,33 @@ function fiatAddressSweep(): EcuDefinition[] {
   return out;
 }
 
+// Chrysler, Dodge, Jeep and Ram answer 0x280 below the request, as in
+// chrysler_address_sweep() at a car that answers OBD with 11 bit.
+function chryslerAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("CHRYSLER");
+  const out = [...known];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x740, 0x7bf, -0x280);
+  add(0x700, 0x73f, -0x280);
+  add(0x7c0, 0x7de, -0x280);
+  add(0x7f0, 0x7f7, -0x280);
+  return out;
+}
+
+// Volvo and Polestar: the list, then the generic sweep, as in
+// volvo_address_sweep().
+function volvoAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("VOLVO");
+  const taken = (id: number) => known.some((d) => d.request === id || d.response === id);
+  return [...known, ...genericEcuSweep().filter((d) => !taken(d.request))];
+}
+
 // Honda and Acura: every 29-bit unit address, as in honda_address_sweep().
 function hondaAddressSweep(): EcuDefinition[] {
   const out = [...ecuDefinitions("HONDA")];
@@ -547,6 +588,13 @@ function hondaAddressSweep(): EcuDefinition[] {
     add({ ...sweepEntry(0x18da00f1 + unit * 0x100, kind), response: 0x18daf100 + unit, extended29: true });
   }
   return out;
+}
+
+// Subaru: the list and the ids that end in 0 to 7, as in subaru_address_sweep().
+function subaruAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("SUBARU");
+  const rest = genericEcuSweep().filter((d) => (d.request & 8) === 0 && !known.some((k) => k.request === d.request));
+  return [...known, ...rest];
 }
 
 function bmwAddressSweep(): EcuDefinition[] {

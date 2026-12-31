@@ -74,6 +74,7 @@ mod uds;
 mod uds_ford;
 mod uds_gm;
 mod uds_vag;
+mod uds_volvo;
 mod used_car;
 mod watch;
 mod whole_check;
@@ -1514,6 +1515,8 @@ pub(crate) mod tests;
 mod uds_ford_tests;
 #[cfg(test)]
 mod uds_gm_tests;
+#[cfg(test)]
+mod uds_volvo_tests;
 #[cfg(test)]
 mod write_tests;
 
