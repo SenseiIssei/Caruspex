@@ -6,9 +6,9 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, keep_width_of_fiat, leave_out_alarm_units,
-    more_opel_units, name_swept_units, needs_a_newer_gm, units_of_model, units_with_sub_address,
-    usual_ecu_sweep, wide_ecu_sweep, wide_unit,
+    gm_single_wire_ecus, is_partial_list, keep_own_width, leave_out_alarm_units,
+    more_units_of_these_electrics, name_swept_units, needs_a_newer_gm, secured_gateway_notice,
+    units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -84,7 +84,7 @@ pub(super) fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
 /// addresses of a Fiat.
 fn go_on_as_fiat(list: &mut Vec<EcuDefinition>, turn: usize) {
     let mut rest = usual_ecu_sweep("FIAT");
-    keep_width_of_fiat(&mut rest, "FIAT", true);
+    keep_own_width(&mut rest, "FIAT", true);
     rest.retain(|d| !list[..turn].iter().any(|asked| asked.request == d.request));
     list.truncate(turn);
     list.append(&mut rest);
@@ -442,7 +442,7 @@ impl Worker {
             "" => self.car_family.as_deref().unwrap_or_default(),
             other => other.strip_suffix('*').unwrap_or_default(),
         };
-        keep_width_of_fiat(&mut list, make, self.elm.can_29bit());
+        keep_own_width(&mut list, make, self.elm.can_29bit());
         let mut heard = Vec::new();
         if bus == StnBus::HighSpeed {
             heard = self.units_heard();
@@ -708,8 +708,8 @@ impl Worker {
                 with_faults += 1;
             }
             self.unit_found(&uds_row(ecu, bus));
-            // The first answer of an Opel tells where its other units are.
-            let mut more = more_opel_units(&ecu.definition);
+            // The first answer of an Opel or a Jeep tells where the others are.
+            let mut more = more_units_of_these_electrics(&ecu.definition);
             more.retain(|d| !list.iter().any(|k| unit_ids(k) == unit_ids(d)));
             if !more.is_empty() && !again {
                 if let Some(found) = &mut presence {
@@ -934,7 +934,16 @@ impl Worker {
         if result.is_ok() {
             self.watch.unit_cleared();
         }
-        let message = match &result {
+        // The gateway of a newer Jeep may be what kept the unit from doing it.
+        let gateway = if result.is_err() && !self.link_over() {
+            secured_gateway_notice(
+                self.car_family.as_deref().unwrap_or_default(),
+                decode_vin(&self.car_vin, 0).model_year,
+            )
+        } else {
+            None
+        };
+        let mut message = match &result {
             Ok(()) => args(
                 &w(
                     "Fehlerspeicher von %1 gelöscht.",
@@ -950,6 +959,9 @@ impl Worker {
                 &[&name, error],
             ),
         };
+        if let Some(notice) = gateway {
+            message = format!("{message} {notice}");
+        }
         self.emit(
             "uds_clear_result",
             json!({ "name": name, "ok": result.is_ok(), "message": message }),

@@ -146,6 +146,7 @@ export default function EcuPage() {
       NISSAN: tr("Nissan und Infiniti: alle üblichen Adressen (langsamer, findet mehr)"),
       PSA: tr("Peugeot, Citroën und DS: alle üblichen Adressen (langsamer, findet mehr)"),
       FIAT: tr("Fiat, Alfa Romeo und Lancia: alle üblichen Adressen (langsamer, findet mehr)"),
+      CHRYSLER: tr("Chrysler, Dodge, Jeep und Ram: alle üblichen Adressen (langsamer, findet mehr)"),
       HONDA: tr("Honda und Acura: alle üblichen Adressen (langsamer, findet mehr)"),
     };
     for (const f of families) {
