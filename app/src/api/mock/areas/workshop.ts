@@ -531,6 +531,10 @@ function fiatAddressSweep(): EcuDefinition[] {
     const request = 0x18da00f1 + unit * 0x100;
     if (known.some((d) => d.request === request)) continue;
     out.push({ ...sweepEntry(request, Kind.Other), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
+}
+
 // Honda and Acura: every 29-bit unit address, as in honda_address_sweep().
 function hondaAddressSweep(): EcuDefinition[] {
   const out = [...ecuDefinitions("HONDA")];
