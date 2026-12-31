@@ -5614,6 +5614,7 @@ impl Transport for NoisyOutlander {
             "ATDP" => "ISO 15765-4 (CAN 11/500)".into(),
             at if at.starts_with("AT") => "OK".into(),
             "0100" => from("7E8", "06", "4100983B0011"),
+            short if short.len() < 2 => "?".into(),
             frame => {
                 let service = &frame[..2];
                 let bytes = match service {
