@@ -56,6 +56,7 @@ fn answer_id(request: u32) -> u32 {
         0x702 | 0x743 => request + 0x20, // Renault
         0x6A7 | 0x753 => request - 0x20, // PSA
         0x744 => request - 0x100,        // PSA
+        0x713 => request + 0x6A,         // Porsche, Volkswagen
         _ => request + 8,
     }
 }
@@ -403,11 +404,11 @@ fn the_parallel_scan_finds_what_the_scan_one_by_one_finds() {
     );
 }
 
-/// The sweep over a Mercedes and a Renault at once: nobody told it where the
-/// units answer. 784 answers on 785, which is where 77D would.
+/// The sweep over a Mercedes, a Renault and a Porsche at once: nobody told it
+/// where the units answer. 784 answers on 785, which is where 77D would.
 #[test]
 fn the_sweep_finds_units_that_do_not_answer_at_plus_eight() {
-    let expected = [0x7E0, 0x743, 0x760, 0x784, 0x792];
+    let expected = [0x7E0, 0x713, 0x743, 0x760, 0x784, 0x792];
     let mut bus = Bus::new();
     bus.units = expected.iter().map(|&id| (id, Unit::Plain)).collect();
     let mut elm = connect(Box::new(CanElm::new(Box::new(bus), "bus", 500000)));

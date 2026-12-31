@@ -151,6 +151,7 @@ export default function EcuPage() {
       VOLVO: tr("Volvo und Polestar: alle üblichen Adressen (langsamer, findet mehr)"),
       SUBARU: tr("Subaru: alle üblichen Adressen (langsamer, findet mehr)"),
       JLR: tr("Jaguar und Land Rover: alle üblichen Adressen (langsamer, findet mehr)"),
+      PORSCHE: tr("Porsche: alle üblichen Adressen (langsamer, findet mehr)"),
     };
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
