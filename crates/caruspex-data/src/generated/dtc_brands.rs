@@ -5062,14 +5062,14 @@ static FAMILY_FIAT_VARIANTS: &[Variant] = &[
 
 static FAMILY_CHRYSLER: &[Record] = &[
     q("B1000", 2663, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
-    q("B1004", 4428, "", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
+    q("B1004", 4428, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B1006", 3616, "", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B1007", 1386, "", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B1008", 1733, "", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B100A", 4190, "1", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B100B", 3674, "2", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B100C", 4190, "2", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
-    q("B1014", 2825, "", NO_PHRASE, false, false, Severity::Low, DtcSystem::Body, NO_DETAIL),
+    q("B1014", 2825, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B1029", 2338, "A", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B1040", 3845, "", NO_PHRASE, false, true, Severity::Low, DtcSystem::Body, NO_DETAIL),
     q("B104D", 1098, "", 2150, false, false, Severity::Low, DtcSystem::Climate, NO_DETAIL),

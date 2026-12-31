@@ -258,6 +258,8 @@ const ECU_TABLE: EcuTableRow[] = [
   ["CHRYSLER", 0x6A6, 0x686, 0, -1, 16, "Antriebsmotor", "Drive motor"],
   ["CHRYSLER", 0x740, 0x4C0, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["CHRYSLER", 0x18DAC7F1, 0x18DAF1C7, 1, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
+  ["CHRYSLER", 0x763, 0x4E3, 0, -1, 17, "Steuergerät 763 (Aufgabe unklar)", "Control unit 763 (task not clear)"],
+  ["CHRYSLER", 0x7AB, 0x52B, 0, -1, 17, "Steuergerät 7AB (Aufgabe unklar)", "Control unit 7AB (task not clear)"],
   ["CHRYSLER", 0x753, 0x4D3, 0, -1, 17, "Frontradar", "Front radar"],
   ["VOLVO", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["VOLVO", 0x1DD01630, 0x1EC60E80, 1, -1, 0, "Motorsteuerung", "Engine control"],
@@ -528,6 +530,7 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "RENAULT" || family === "NISSAN") return allianceAddressSweep(family);
   if (family === "FIAT") return fiatAddressSweep();
   if (family === "HONDA") return hondaAddressSweep();
+  if (family === "CHRYSLER") return chryslerAddressSweep();
   if (family === "VOLVO") return volvoAddressSweep();
   if (family === "SUBARU") return subaruAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
@@ -543,6 +546,25 @@ function fiatAddressSweep(): EcuDefinition[] {
     if (known.some((d) => d.request === request)) continue;
     out.push({ ...sweepEntry(request, Kind.Other), response: 0x18daf100 + unit, extended29: true });
   }
+  return out;
+}
+
+// Chrysler, Dodge, Jeep and Ram answer 0x280 below the request, as in
+// chrysler_address_sweep() at a car that answers OBD with 11 bit.
+function chryslerAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("CHRYSLER");
+  const out = [...known];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x740, 0x7bf, -0x280);
+  add(0x700, 0x73f, -0x280);
+  add(0x7c0, 0x7de, -0x280);
+  add(0x7f0, 0x7f7, -0x280);
   return out;
 }
 

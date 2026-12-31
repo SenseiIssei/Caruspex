@@ -5467,6 +5467,108 @@ fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
     assert!(asked.iter().all(|frame| frame.starts_with("40")));
 }
 
+/// A Jeep Wrangler of 2020 through an ELM327: its units answer 0x280 below the
+/// request, one of them (75C) in no list, and the gateway lets nobody clear.
+#[derive(Clone, Default)]
+struct SecuredJeep {
+    header: String,
+    senders: bool,
+    answer: Vec<u8>,
+}
+
+impl Transport for SecuredJeep {
+    fn write(&mut self, data: &[u8]) -> bool {
+        let line = String::from_utf8_lossy(data).trim().to_string();
+        if let Some(header) = line.strip_prefix("ATSH") {
+            self.header = header.to_string();
+        } else if line == "ATH1" || line == "ATH0" {
+            self.senders = line == "ATH1";
+        }
+        let from = |id: &str| if self.senders { id } else { "" }.to_string();
+        let unit = match self.header.as_str() {
+            "742" => Some("4C2"),
+            "75C" => Some("4DC"),
+            _ => None,
+        };
+        let answer = match (line.as_str(), unit) {
+            ("ATZ" | "ATI", _) => "ELM327 v2.3".into(),
+            ("ATDPN", _) => "6".into(),
+            ("ATDP", _) => "ISO 15765-4 (CAN 11/500)".into(),
+            (at, _) if at.starts_with("AT") => "OK".into(),
+            ("0100", _) => from("7E8") + "064100983B0011",
+            (frame, Some(id)) => {
+                let service = if frame.len() > 4 { &frame[2..4] } else { frame };
+                let bytes = match service {
+                    "3E" => "027E0000000000".to_string(),
+                    "19" => "035902FF000000".to_string(),
+                    "14" => "037F1433000000".to_string(),
+                    _ => format!("037F{service}31000000"),
+                };
+                from(id) + &bytes
+            }
+            _ => "NO DATA".into(),
+        };
+        self.answer = format!("{answer}\r\r>").into_bytes();
+        true
+    }
+    fn read(&mut self, _timeout_ms: u64) -> Vec<u8> {
+        std::mem::take(&mut self.answer)
+    }
+    fn flush_input(&mut self) {}
+    fn name(&self) -> String {
+        "secured jeep".into()
+    }
+}
+
+/// The search hears the units of a Jeep, and a unit that does not clear its
+/// faults says that the gateway may be the reason.
+#[test]
+fn a_jeep_is_heard_below_the_request_and_tells_of_its_gateway() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(SecuredJeep::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("1C4HJXDG0LW100001");
+    assert_eq!(worker.car_family.as_deref(), Some("CHRYSLER"));
+    for family in ["", "CHRYSLER*"] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let found: Vec<(u64, u64)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| &r["row"])
+            .map(|r| {
+                let id = |key: &str| r[key].as_u64().unwrap();
+                (id("request"), id("response"))
+            })
+            .collect();
+        assert_eq!(found, [(0x742, 0x4C2), (0x75C, 0x4DC)], "{family:?}");
+    }
+    let clear = |worker: &mut Worker| {
+        sink.take();
+        worker.handle(Job::ClearUdsEcu {
+            request: 0x742,
+            response: 0x4C2,
+            extended29: false,
+            name: "Instruments".into(),
+        });
+        let events = sink.take();
+        let result = Collect::named(&events, "uds_clear_result")[0].clone();
+        assert_eq!(result["ok"], false);
+        result["message"].as_str().unwrap().to_string()
+    };
+    let gateway = |text: &str| text.contains("Gateway") || text.contains("gateway");
+    let message = clear(&mut worker);
+    assert!(message.contains("0x33") && gateway(&message), "{message}");
+    // The same refusal on a Wrangler of 2012 has another reason.
+    worker.apply_car_vin("1C4AJWAG0CL100001");
+    let message = clear(&mut worker);
+    assert!(message.contains("0x33") && !gateway(&message), "{message}");
+}
+
 /// A Solterra is a Toyota inside. Its VIN is enough for the units behind 750,
 /// and every search asks each of them once.
 #[test]

@@ -1682,14 +1682,14 @@ FIAT;P1302;Transmission self-learning;;not learned;-;low;transmission;;confirmed
 FIAT;U11F6;Telematic control module;;Lost communication;:;low;network;lost_comm;confirmed;10137033,10148580
 FIAT;B23AE;Power inverter module;;;-;high;hybrid;;single;RCRIT-14V235-2640
 CHRYSLER;B1000;Control unit electronics;;;-;low;body;;single;10121866,10121872
-CHRYSLER;B1004;Tailgate release button;;;-;low;body;;confirmed;11010470,10242742,11010787,11010788
+CHRYSLER;B1004;Tailgate release button;;;-;low;body;;single;11010470,10242742,11010787,11010788
 CHRYSLER;B1006;Lane keeping haptic feedback module;;;-;low;body;;confirmed;10234475,11007664,11007843
 CHRYSLER;B1007;Left front turn signal;;;-;low;body;;confirmed;10224740,10176567
 CHRYSLER;B1008;Right front turn signal;;;-;low;body;;confirmed;10224740,10176567
 CHRYSLER;B100A;Right rear stop/tail lamp channel %1;1;;-;low;body;;confirmed;10168452,10176567
 CHRYSLER;B100B;Left rear stop/tail lamp channel %1;2;;-;low;body;;confirmed;10168452,10176567
 CHRYSLER;B100C;Right rear stop/tail lamp channel %1;2;;-;low;body;;confirmed;10168452,10176567
-CHRYSLER;B1014;Door latch switch signal;;;-;low;body;;confirmed;11010470,10242742,11010787,11010788
+CHRYSLER;B1014;Door latch switch signal;;;-;low;body;;single;11010470,10242742,11010787,11010788
 CHRYSLER;B1029;Ambient air temperature sensor %1;A;;-;low;body;;single;10190636,10220889
 CHRYSLER;B1040;Operating mode status message implausible;;;-;low;body;;single;10223799,10230335
 CHRYSLER;B104D;HVAC air mix door;;control circuit low;-;low;climate;;confirmed;10118803,10138955,10159914
