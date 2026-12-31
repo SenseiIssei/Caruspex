@@ -266,6 +266,45 @@ fn kwp1281_blocks_show_kind_and_length_only() {
 }
 
 #[test]
+fn the_bytes_of_a_measuring_block_stay() {
+    for (line, shown) in [
+        (
+            "   <- Block E7, 6 Bytes: 01 12 F4 24 .. ..",
+            "<- block E7, 6 bytes: 01 12 F4 24 .. ..",
+        ),
+        ("   <- Block E7, 12 octets", "<- block E7, 12 bytes"),
+        // Only in the shape the driver writes, and only of this block.
+        (
+            "   <- Block E7, 17 Bytes: WAUZZZ8Z01N000417",
+            "<- block E7, 17 bytes",
+        ),
+        ("   <- Block E7, 3 Bytes: .. 12 F4", "<- block E7, 3 bytes"),
+        (
+            "   <- Block E7, 15 Bytes: 01 12 F4 01 12 F4 01 12 F4 01 12 F4 01 12 F4",
+            "<- block E7, 15 bytes",
+        ),
+        ("   <- Block F6, 3 Bytes: 57 41 55", "<- block F6, 3 bytes"),
+    ] {
+        assert_eq!(trace(&[line]), [shown]);
+    }
+}
+
+#[test]
+fn different_measuring_blocks_are_not_the_same_line_again() {
+    let ask = "   -> Block 29 (Zähler 0A)";
+    let block = |fields: &str| format!("   <- Block E7, 6 Bytes: {fields}");
+    let (two, three) = (block("01 12 F4 02 27 FE"), block("01 12 F3 12 1E FA"));
+    let six = block("06 83 64 1A 28 75");
+    // Three groups one after another all stay.
+    let out = trace(&[ask, &two, ask, &three, ask, &six]);
+    assert_eq!(out.len(), 6, "{out:?}");
+    // The same group read on and on is one, whatever its values are.
+    let faster = block("01 31 FD 02 20 F9");
+    let out = trace(&[ask, &two, ask, &faster, ask, &two, ask, &faster]);
+    assert_eq!(out.len(), 2, "{out:?}");
+}
+
+#[test]
 fn values_codes_and_refusals_stay() {
     for (line, shown) in [
         (

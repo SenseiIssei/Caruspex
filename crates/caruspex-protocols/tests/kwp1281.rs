@@ -146,6 +146,36 @@ fn read_a_measuring_block() {
 }
 
 #[test]
+fn the_log_holds_the_bytes_of_a_measuring_block() {
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    // Speed and pressure, then the mileage, and a formula nobody knows.
+    ecu.group_payload = vec![
+        0x01, 0x12, 0xF4, 0x12, 0x1E, 0xFA, 0x24, 0x10, 0x20, 0x3F, 0x57, 0x56,
+    ];
+    let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen = lines.clone();
+    let mut protocol = Kwp1281::new(
+        ecu,
+        Some(std::sync::Arc::new(move |line: &str| {
+            seen.lock().unwrap().push(line.to_string());
+        })),
+    );
+    protocol.connect(Ecu::Engine).expect("connects");
+    let before = lines.lock().unwrap().len();
+    protocol.read_group(3).expect("values");
+    let lines = lines.lock().unwrap();
+    assert!(
+        lines[before..]
+            .contains(&"   <- Block E7, 12 Bytes: 01 12 F4 12 1E FA 24 .. .. 3F .. ..".to_string()),
+        "{lines:?}"
+    );
+    // The identification keeps to its length.
+    let texts: Vec<_> = lines.iter().filter(|l| l.contains("<- Block F6")).collect();
+    assert!(!texts.is_empty() && texts.iter().all(|l| l.ends_with(" Bytes")));
+}
+
+#[test]
 fn basic_settings_is_a_separate_service() {
     let _lang = german();
     let mut protocol = connected(FakeEcu::default());
@@ -579,6 +609,36 @@ fn tables_at_their_ends_stay_inside() {
     // A cut off header and table give fields marked as missing, no panic.
     for cut in 0..header.len() {
         let _ = caruspex_protocols::decode_header_body(&header[..cut], &[1, 2, 3]);
+    }
+}
+
+#[test]
+fn the_measuring_blocks_of_a_golf_iv_make_sense() {
+    // Bytes of the Marelli 4MV (036906034CN) that the owner of the car read
+    // and posted in #647, groups 002 to 004: idle, about 2470 rpm, and
+    // ignition on with the engine off.
+    let _lang = german();
+    for (formula, a, b, value, unit) in [
+        (0x01, 0x12, 0xF4, 878.4, "1/min"),
+        (0x01, 0x31, 0xFD, 2479.4, "1/min"),
+        (0x01, 0x31, 0xFB, 2459.8, "1/min"),
+        (0x01, 0x01, 0x00, 0.0, "1/min"),
+        (0x02, 0x27, 0xFE, 19.812, "%"),
+        // Manifold pressure: low at idle, that of the air when it stands.
+        (0x12, 0x1E, 0xFA, 300.0, "mbar"),
+        (0x12, 0x18, 0xFF, 244.8, "mbar"),
+        (0x12, 0x63, 0xFE, 1005.84, "mbar"),
+        (0x03, 0x07, 0xDD, 3.094, "Grad"),
+        (0x09, 0x32, 0x84, 5.0, "Grad"),
+        (0x09, 0x32, 0x7F, 0.0, "Grad"),
+        (0x06, 0x83, 0x64, 13.1, "V"),
+        // The coolant half an hour after the first start, and the intake air.
+        (0x1A, 0x28, 0x75, 77.0, "Grad C"),
+        (0x1A, 0x28, 0x48, 32.0, "Grad C"),
+    ] {
+        let v = decode_measurement(formula, a, b);
+        assert!(v.valid && approx(v.value, value), "{formula:02X}: {v:?}");
+        assert_eq!(v.unit, unit, "{formula:02X}");
     }
 }
 
