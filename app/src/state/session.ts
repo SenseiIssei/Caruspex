@@ -414,6 +414,8 @@ function resetVehicle(): Partial<SessionState> {
     protocol: "",
     rawCan: false,
     olderVag: false,
+    kklUnit: "",
+    kklSources: {},
     j1939: false,
     j1939Units: [],
     j1939Ids: [],

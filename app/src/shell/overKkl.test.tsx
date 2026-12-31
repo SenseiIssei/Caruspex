@@ -20,7 +20,7 @@ vi.mock("../components/Term", async (original) => ({
 
 import type { ConnectRoute } from "../api";
 import { KklSource } from "../components/KklSource";
-import { readableGauges } from "../pages/dashboard/GaugeCard";
+import { readableGauges, shownGauges } from "../pages/dashboard/GaugeCard";
 import EvPage from "../pages/EvPage";
 import KklToolsPage from "../pages/KklToolsPage";
 import MonitorPage from "../pages/MonitorPage";
@@ -96,4 +96,7 @@ it("leaves out the gauges the cable has no value for", () => {
   expect([0x0c, 0x11, 0x05].filter(readableGauges(true, sources))).toEqual([0x0c, 0x05]);
   expect([0x0c, 0x11].filter(readableGauges(false, sources))).toEqual([0x0c, 0x11]);
   expect([0x0c, 0x11].filter(readableGauges(true, {}))).toEqual([0x0c, 0x11]);
+  // Never an empty card: the usual gauges it can fill, when no chosen one is.
+  expect(shownGauges([0x11, 0x2f], readableGauges(true, sources))).toEqual(expect.arrayContaining([0x0c, 0x05]));
+  expect(shownGauges([0x11, 0x05], readableGauges(true, sources))).toEqual([0x05]);
 });

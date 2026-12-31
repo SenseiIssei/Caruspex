@@ -52,6 +52,13 @@ export function readableGauges(overKkl: boolean, sources: Readonly<Record<number
   return (pid) => all || pid in sources;
 }
 
+// The chosen gauges the connection has a value for. When it has none for any of
+// them, the usual ones it can fill, so that the card is never empty.
+export function shownGauges(chosen: number[], readable: (pid: number) => boolean): number[] {
+  const shown = chosen.filter(readable);
+  return shown.length > 0 ? shown : DEFAULT_GAUGES.filter(readable);
+}
+
 export function GaugeCard({ connected }: { connected: boolean }) {
   const [table, setTable] = useState<Map<number, PidInfo>>(new Map());
   const [pids, setPids] = useState<number[]>(loadGauges);
@@ -82,7 +89,7 @@ export function GaugeCard({ connected }: { connected: boolean }) {
   const overKkl = useOverKkl();
   const sources = useSession((s) => s.kklSources);
   const readable = readableGauges(overKkl, sources);
-  const shownPids = chosenPids.filter(readable);
+  const shownPids = shownGauges(chosenPids, readable);
 
   useBackendEvent("closed", () => {
     setMenuOpen(false);
@@ -126,7 +133,7 @@ export function GaugeCard({ connected }: { connected: boolean }) {
     else return;
     setPids(next);
     saveGauges(next);
-    void changeLive("gauges", next.filter(readable));
+    void changeLive("gauges", shownGauges(next, readable));
   };
 
   const perRow = shownPids.length > 6 ? 4 : Math.max(1, shownPids.length);
