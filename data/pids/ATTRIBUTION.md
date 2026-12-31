@@ -88,6 +88,9 @@ sources below were added.
   https://github.com/dmt-north-dev/Santa-Fe-OBD-Monitor at commit 46f8a00:
   .memory/CONTEXT.md (`hyundai-santa-fe-dm.csv`). Licence:
   `LICENSE-Santa-Fe-OBD-Monitor`.
+- ESP32 Jimny by mcdzim, https://github.com/mcdzim/esp32-jimny at commit
+  ec006b4: README.md, docs/jimny-kwp-scan.md and src/main.cpp
+  (`suzuki-jimny-automatic.csv`). Licence: `LICENSE-esp32-jimny`.
 - LeafDash by Sungeun "Sonny" Jeon, https://github.com/chamnit/LeafDash at
   commit 000225720a: src/main.cpp (the odometer of
   `nissan-leaf-ze0-aze0.csv`). Licence: `LICENSE-LeafDash`.

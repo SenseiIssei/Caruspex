@@ -2190,6 +2190,10 @@ fn cars_of_asia_and_mexico_are_named() {
         ("MA3WB52S0JA000001", "Suzuki Baleno EW"),
         ("MBHZC63S0NG000001", "Suzuki Swift AZ"),
         ("MA3FC31S0CA000001", "Suzuki Alto GF"),
+        // India builds the Jimny with three and with five doors.
+        ("MA3JJB74V00000001", "Suzuki Jimny JB74"),
+        ("MA3JJC74W00000001", "Suzuki Jimny 5-door JC74W"),
+        ("JSAEDA21V00000001", "Suzuki Super Carry (Export) ED"),
         ("TSMYD21S0HM000001", "Suzuki Vitara LY"),
         ("MR2B29F30J1000001", "Toyota Yaris XP150"),
         ("JTMZD8EV0HJ000001", "Toyota RAV4 XA40"),
