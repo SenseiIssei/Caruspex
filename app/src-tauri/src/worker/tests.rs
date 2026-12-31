@@ -1113,7 +1113,12 @@ impl Transport for QuietAfterObd {
                 self.last_to_all = Some(clock_ms());
                 (line == "0100").then(|| self.frame(engine, "4100983B0011"))
             } else {
-                let body = format!("18DAF1{}", &self.body[2..4]);
+                let body = match self.body {
+                    // The body unit of an Opel with the electrics of GM.
+                    "241" => "641".to_string(),
+                    "6B4" => "694".to_string(),
+                    wide => format!("18DAF1{}", &wide[2..4]),
+                };
                 let sender = if self.header == self.body {
                     &body
                 } else {
@@ -1184,6 +1189,11 @@ struct QuietScan {
 
 impl QuietScan {
     fn run(car: &QuietAfterObd, family: &str) -> Self {
+        Self::run_at(car, family, None)
+    }
+
+    /// The same on a car of the brand with this list.
+    fn run_at(car: &QuietAfterObd, family: &str, own: Option<&str>) -> Self {
         use_virtual_clock(true);
         let sink = Arc::new(Collect::default());
         let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
@@ -1195,6 +1205,9 @@ impl QuietScan {
         });
         sink.take();
         car.asked.lock().unwrap().clear();
+        if let Some(own) = own {
+            worker.car_family = Some(own.into());
+        }
         worker.handle(Job::ScanUds(family.into()));
         use_virtual_clock(false);
         let asked = std::mem::take(&mut *car.asked.lock().unwrap());
@@ -1248,6 +1261,43 @@ fn quiet_scans(quiet_ms: u64) -> Vec<(QuietAfterObd, &'static str)> {
         out.push((QuietAfterObd::over_raw_can(quiet_ms), family));
     }
     out
+}
+
+/// The first answer of an Opel tells whose electrics it has. Only then the scan
+/// asks the rest of that range, by the list as well as over all addresses.
+#[test]
+fn an_opel_is_asked_where_its_other_units_are() {
+    for raw_can in [false, true] {
+        for family in ["OPEL", ""] {
+            for (body, more, not) in [
+                ("241", ["244", "24A", "25F"], ["6B6", "6BF"]),
+                ("6B4", ["6A0", "6B6", "752"], ["244", "25F"]),
+            ] {
+                let mut car = QuietAfterObd::new(0);
+                car.wide = false;
+                car.body = body;
+                car.raw_can = raw_can;
+                let which = format!("{body} {family:?} raw CAN {raw_can}");
+                let scan = QuietScan::run_at(&car, family, Some("OPEL"));
+                let unit = u64::from_str_radix(body, 16).unwrap();
+                assert_eq!(scan.found(), [unit, 0x7E0], "{which}");
+                let asked = |header: &str| scan.asked.iter().any(|(_, h, _)| h == header);
+                for header in more {
+                    assert!(asked(header), "{which}: {header} not asked");
+                }
+                for header in not {
+                    assert!(!asked(header), "{which}: {header} asked");
+                }
+                // The page counts them as well.
+                let progress = Collect::named(&scan.events, "uds_scan_progress");
+                assert!(
+                    progress
+                        .iter()
+                        .all(|p| p["index"].as_u64() < p["total"].as_u64())
+                );
+            }
+        }
+    }
 }
 
 /// The measured timing of issue 427.

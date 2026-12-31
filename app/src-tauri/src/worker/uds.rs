@@ -6,9 +6,9 @@ use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
     EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
-    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, name_swept_units,
-    needs_a_newer_gm, units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep,
-    wide_unit,
+    gm_single_wire_ecus, is_partial_list, leave_out_alarm_units, more_opel_units,
+    name_swept_units, needs_a_newer_gm, units_of_model, units_with_sub_address, usual_ecu_sweep,
+    wide_ecu_sweep, wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
@@ -663,6 +663,17 @@ impl Worker {
                 with_faults += 1;
             }
             self.unit_found(&uds_row(ecu, bus));
+            // The first answer of an Opel tells where its other units are.
+            let mut more = more_opel_units(&ecu.definition);
+            more.retain(|d| !list.iter().any(|k| unit_ids(k) == unit_ids(d)));
+            if !more.is_empty() && !again {
+                if let Some(found) = &mut presence {
+                    let there = find_present_ecus(&mut self.elm, &mut more, Some(&is_cancelled));
+                    found.extend(there.unwrap_or_else(|| vec![true; more.len()]));
+                }
+                list.append(&mut more);
+                total = list.len();
+            }
         }
         if older && older_asked.is_none() && !self.cancelled() && self.elm.connected() {
             let known: &[KnownUnit] = if full { &[] } else { &scan.known };

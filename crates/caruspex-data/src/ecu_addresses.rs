@@ -683,11 +683,66 @@ pub fn psa_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// The ids on which an Opel with PSA electrics sends itself: the fault log of
+/// the body computer and its receipt (opendbc, psa_aee2010_r3.dbc).
+const OPEL_OWN_IDS: [u32; 2] = [0x768, 0x772];
+
+/// Opel and Vauxhall: the list, then the generic sweep. Most of the list lies
+/// below 700, where the generic sweep does not ask.
+pub fn opel_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_definitions("OPEL");
+    let mut sweep = generic_ecu_sweep();
+    sweep.retain(|d| {
+        let taken = |k: &EcuDefinition| k.request == d.request || k.response == d.request;
+        !OPEL_OWN_IDS.contains(&d.request) && !out.iter().any(taken)
+    });
+    out.append(&mut sweep);
+    out
+}
+
+/// What else to ask an Opel once `answered` is known to be there. Its address
+/// tells the electrics of the car, and so where the other units are:
+/// - GM: requests from 240 to 25F, answers 400 higher (Astra K),
+/// - PSA: from 6A0 to 6BF, answers 20 lower, and from 740 to 77F, answers 100
+///   lower (Corsa-e and Mokka-e).
+///
+/// No other car gets a request there. Units of the list are not repeated.
+pub fn more_opel_units(answered: &EcuDefinition) -> Vec<EcuDefinition> {
+    if answered.family != "OPEL" || answered.extended29 {
+        return Vec::new();
+    }
+    let ids: Vec<(u32, u32)> = match (answered.request, answered.response) {
+        (q @ 0x240..=0x25F, a) if a == q + 0x400 => {
+            (0x240..=0x25F).map(|id| (id, id + 0x400)).collect()
+        }
+        (q @ 0x6A0..=0x6BF, a) if a == q - 0x20 => (0x6A0..=0x6BF)
+            .map(|id| (id, id - 0x20))
+            .chain((0x740..=0x77F).map(|id| (id, id - 0x100)))
+            .collect(),
+        _ => return Vec::new(),
+    };
+    let listed = ecu_definitions("OPEL");
+    let mut out: Vec<EcuDefinition> = ids
+        .into_iter()
+        .filter(|(id, _)| !OPEL_OWN_IDS.contains(id) && !listed.iter().any(|d| d.request == *id))
+        .map(|(request, response)| EcuDefinition {
+            response,
+            ..sweep_entry(request, EcuKind::Other)
+        })
+        .collect();
+    name_swept_units(&mut out, "OPEL");
+    for unit in &mut out {
+        unit.family = "OPEL".to_string();
+    }
+    out
+}
+
 /// The sweep over all usual addresses for a car of this family: the generic
 /// one, or the family's own where its units answer elsewhere.
 pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
     match family {
         "RENAULT" => renault_address_sweep(),
+        "OPEL" => opel_address_sweep(),
         "NISSAN" => nissan_address_sweep(),
         "PSA" => psa_address_sweep(),
         "GM" => gm_address_sweep(),
@@ -897,6 +952,7 @@ mod tests {
                     | "MAZDA"
                     | "JLR"
                     | "GM"
+                    | "OPEL"
                     | "MERCEDES"
                     | "MG"
                     | "PORSCHE"
@@ -1681,6 +1737,63 @@ mod tests {
         };
         assert!(!has("FIAT", 0x7B0) && !has("FIAT", 0x7D0));
         assert!(has("TOYOTA", 0x7B0) && has("TOYOTA", 0x7D0));
+    }
+
+    /// An Opel is asked at its list. The first answer tells whether it has the
+    /// electrics of GM or of PSA, and only then the rest of that range follows.
+    #[test]
+    fn an_opel_is_asked_further_where_a_unit_has_answered() {
+        let _lang = english();
+        let list = ecu_scan_list("OPEL");
+        let of = |request: u32| list.iter().find(|d| d.request == request).unwrap();
+        let ids = |units: &[EcuDefinition]| -> Vec<(u32, u32)> {
+            units.iter().map(|d| (d.request, d.response)).collect()
+        };
+        for (request, response) in [(0x241, 0x641), (0x242, 0x642), (0x243, 0x643)] {
+            assert_eq!(of(request).response, response);
+        }
+        assert_eq!(of(0x243).name, "Brakes and ABS (Astra K)");
+
+        let gm = more_opel_units(of(0x241));
+        assert_eq!(gm.len(), 0x20 - 3);
+        assert!(gm.iter().all(|d| d.response == d.request + 0x400));
+        assert!(gm.iter().any(|d| d.name == "Control unit 0x24A"));
+        let psa = more_opel_units(of(0x6B4));
+        assert!(ids(&psa).contains(&(0x6B6, 0x696)));
+        assert!(ids(&psa).contains(&(0x752, 0x652)));
+        for request in [0x6B4, 0x74A, 0x768, 0x772] {
+            assert!(psa.iter().all(|d| d.request != request), "{request:X}");
+        }
+        // Nothing is sent where one of these units answers.
+        for units in [&gm, &psa] {
+            assert!(units.iter().all(|d| d.family == "OPEL"));
+            for unit in units.iter() {
+                assert!(units.iter().all(|d| d.request != unit.response));
+            }
+        }
+        // The OBD engine tells nothing, nor does a unit of another make.
+        assert!(more_opel_units(of(0x7E0)).is_empty());
+        let saab = ecu_definitions("SAAB");
+        assert!(saab.iter().all(|d| more_opel_units(d).is_empty()));
+
+        // The search over all addresses begins with the list.
+        let sweep = usual_ecu_sweep("OPEL");
+        assert_eq!(sweep[..list.len()], list[..]);
+        let mut requests: Vec<u32> = sweep.iter().map(|d| d.request).collect();
+        assert!(requests.contains(&0x760) && !requests.contains(&0x250));
+        requests.sort_unstable();
+        requests.dedup();
+        assert_eq!(requests.len(), sweep.len());
+
+        let own = |model: &str| -> Vec<u32> {
+            units_of_model("OPEL", "Opel", model, "I")
+                .iter()
+                .map(|d| d.request)
+                .collect()
+        };
+        assert_eq!(own("Ampera").len(), 5);
+        assert_eq!(own("Ampera-e").len(), 3);
+        assert!(own("Zafira").is_empty());
     }
 
     /// Read on one Rogue and on the Ariya: only those are asked, and every
