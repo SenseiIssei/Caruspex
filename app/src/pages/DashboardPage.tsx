@@ -1,7 +1,7 @@
 // Start page (DashboardPage.cpp): the connected car as a picture, its health
 // as a ring with every finding listed beside it, key values as tiles and the
 // live gauges.
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 import { call } from "../api";
 import type { IconName } from "../components/Icon";
 import { Icon } from "../components/Icon";
@@ -17,7 +17,7 @@ import { readEverything, useReadAll } from "../state/readAll";
 import { useAllFaults } from "../state/allFaults";
 import { allValues } from "../state/allValues";
 import { useProMode, useSession } from "../state/session";
-import { ShareDialog } from "../report/ShareDialog";
+import "../report/ShareDialog.css";
 import { sessionFacts } from "../report/share";
 import { useHealthRating } from "./dashboard/useHealthRating";
 import { ReadAllCard } from "./dashboard/ReadAllCard";
@@ -27,6 +27,8 @@ import { LiveTiles } from "./dashboard/LiveTiles";
 import { GaugeCard } from "./dashboard/GaugeCard";
 import "../components/ReadSteps.css";
 import "./DashboardPage.css";
+
+const ShareDialog = lazy(() => import("../report/ShareDialog").then((m) => ({ default: m.ShareDialog })));
 
 const tr = translator("caruspex::DashboardPage");
 const tw = translator("caruspex::WhatToDoPage");
@@ -206,7 +208,11 @@ export default function DashboardPage() {
           <GaugeCard connected={connected} />
         </>
       )}
-      {sharing ? <ShareDialog facts={sessionFacts()} onClose={() => setSharing(false)} /> : null}
+      {sharing ? (
+        <Suspense>
+          <ShareDialog facts={sessionFacts()} onClose={() => setSharing(false)} />
+        </Suspense>
+      ) : null}
     </Page>
   );
 }
