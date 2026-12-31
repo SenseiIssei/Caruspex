@@ -500,10 +500,14 @@ impl<S: ByteStream> Kwp1281<S> {
             ));
         }
         self.log(&format!(
-            "   <- Block {}, {}{}",
+            "   <- Block {}, {}{}{}",
             hex(title),
             data_bytes,
-            l(" Bytes", " bytes")
+            l(" Bytes", " bytes"),
+            match title {
+                block::GROUP_READING => shown_reading(&payload),
+                _ => String::new(),
+            }
         ));
         Ok((title, payload))
     }
@@ -1034,6 +1038,52 @@ fn decode_table_measurement(formula: u8, nwb: u8, mwb: u8, table: &[u8]) -> Meas
         }
         _ => decode_measurement(formula, nwb, mwb),
     }
+}
+
+/// The bytes of a measuring block for the log, formula, A and B per field.
+///
+/// Without them nobody can tell from a log which value the unit gave and what
+/// Caruspex made of it (#647). Two bytes are only shown where the formula says
+/// that they are a plain number: a text can be a part of the VIN, 24 is the
+/// mileage, and of an unknown formula nobody knows what it holds.
+fn shown_reading(payload: &[u8]) -> String {
+    let fields: Vec<String> = payload
+        .chunks(3)
+        .map(|field| match field {
+            [formula, a, b] if is_plain_number(*formula) => {
+                format!("{} {} {}", hex(*formula), hex(*a), hex(*b))
+            }
+            [formula, _, _] => format!("{} .. ..", hex(*formula)),
+            _ => "..".to_string(),
+        })
+        .collect();
+    match fields.is_empty() {
+        true => String::new(),
+        false => format!(": {}", fields.join(" ")),
+    }
+}
+
+/// The formulas of [`decode_measurement`] that are a measured number and
+/// nothing about the car or its owner.
+const fn is_plain_number(formula: u8) -> bool {
+    matches!(
+        formula,
+        0x00..=0x10
+            | 0x12..=0x17
+            | 0x19..=0x1C
+            | 0x1E
+            | 0x1F
+            | 0x21..=0x23
+            | 0x25
+            | 0x27
+            | 0x2F
+            | 0x31
+            | 0x33
+            | 0x34
+            | 0x37
+            | 0x51..=0x53
+            | 0x55
+    )
 }
 
 /// Translate the raw bytes of a measuring block into a number and unit.
