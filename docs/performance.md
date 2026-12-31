@@ -359,7 +359,7 @@ The interface is React 19 in a WebView (WebView2 on Windows). Two facts shape ev
 ### Budget in the CI
 
 `python tools/bundle_budget.py` runs after `npm --prefix app run build` in the Checks job. The budgets leave
-room on purpose (entry chunk 784 KB / 264 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 60 KB
+room on purpose (entry chunk 764 KB / 258 KB gzip, its style sheet 140 KB, a language catalog 280 KB / 60 KB
 gzip, any other later chunk 900 KB / 260 KB gzip, the whole build 7.25 MB, no chunk of the demo backend at all)
 and catch a large dependency or data file that slipped into the start or into the app, not a few kilobytes.
 `python tools/bundle_budget.py --demo --dist app/dist-demo` checks the demo build (`npm --prefix app run
