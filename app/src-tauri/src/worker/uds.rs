@@ -389,7 +389,8 @@ impl Worker {
         }
 
         // "BMW*" is the full sweep of the BMW diagnostic addresses, "RENAULT*"
-        // the one of Renault and Dacia, "NISSAN*" that of Nissan and Infiniti.
+        // the one of Renault and Dacia, "NISSAN*" that of Nissan and Infiniti,
+        // "HONDA*" that of Honda and Acura.
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
             if self.car_family.is_none() {
                 self.read_car_vin();
@@ -399,6 +400,8 @@ impl Worker {
             usual_ecu_sweep("RENAULT")
         } else if family == "NISSAN*" {
             usual_ecu_sweep("NISSAN")
+        } else if family == "HONDA*" {
+            usual_ecu_sweep("HONDA")
         } else if family == "BMW*" {
             bmw_address_sweep()
         } else if bus == StnBus::SingleWire {
@@ -406,7 +409,7 @@ impl Worker {
         } else {
             ecu_scan_list(family)
         };
-        let generic = matches!(family, "" | "RENAULT*" | "NISSAN*")
+        let generic = matches!(family, "" | "RENAULT*" | "NISSAN*" | "HONDA*")
             || list.is_empty()
             || is_partial_list(family);
         if list.is_empty() {

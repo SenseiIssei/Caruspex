@@ -170,6 +170,9 @@ const ECU_TABLE: EcuTableRow[] = [
   ["HONDA", 0x18DA01F1, 0x18DAF101, 1, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["HONDA", 0x18DA16F1, 0x18DAF116, 1, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["HONDA", 0x18DA15F1, 0x18DAF115, 1, -1, 15, "Ladegerät", "Charger"],
+  ["HONDA", 0x18DA02F1, 0x18DAF102, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
+  ["HONDA", 0x18DA06F1, 0x18DAF106, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
+  ["HONDA", 0x18DA07F1, 0x18DAF107, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
   ["HONDA", 0x18DA26F1, 0x18DAF126, 1, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["HONDA", 0x18DAB0F1, 0x18DAF1B0, 1, -1, 17, "Frontradar", "Front radar"],
   ["HONDA", 0x18DAB5F1, 0x18DAF1B5, 1, -1, 17, "Frontkamera", "Front camera"],
@@ -487,6 +490,20 @@ function allianceAddressSweep(family: string): EcuDefinition[] {
   return out;
 }
 
+// Honda and Acura: every 29-bit unit address, as in honda_address_sweep().
+function hondaAddressSweep(): EcuDefinition[] {
+  const out = [...ecuDefinitions("HONDA")];
+  const add = (unit: EcuDefinition) => {
+    if (!out.some((d) => d.request === unit.request)) out.push(unit);
+  };
+  for (const unit of genericEcuSweep().slice(0, 8)) add(unit);
+  for (let unit = 0; unit <= 0xef; unit++) {
+    const kind = unit >= 0x10 && unit <= 0x17 ? Kind.Engine : unit >= 0x18 && unit <= 0x1f ? Kind.Gearbox : Kind.Other;
+    add({ ...sweepEntry(0x18da00f1 + unit * 0x100, kind), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
+}
+
 function bmwAddressSweep(): EcuDefinition[] {
   const known = ecuDefinitions("BMW");
   const out = [...known];
@@ -677,8 +694,10 @@ async function scanUds(family: string): Promise<void> {
         ? bmwAddressSweep()
         : family === "RENAULT*" || family === "NISSAN*"
           ? allianceAddressSweep(family.slice(0, -1))
-          : ecuDefinitions(family);
-  const generic = family === "" || family === "RENAULT*" || family === "NISSAN*" || list.length === 0;
+          : family === "HONDA*"
+            ? hondaAddressSweep()
+            : ecuDefinitions(family);
+  const generic = ["", "RENAULT*", "NISSAN*", "HONDA*"].includes(family) || list.length === 0;
   if (list.length === 0) list = genericEcuSweep();
   const alarms = (d: EcuDefinition) => ALARM_UNITS.some(([f, request]) => f === family && request === d.request);
   leftOut = list.filter(alarms);

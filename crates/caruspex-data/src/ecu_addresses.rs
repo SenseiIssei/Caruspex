@@ -550,12 +550,41 @@ fn alliance_address_sweep(family: &str) -> Vec<EcuDefinition> {
     out
 }
 
+/// The highest unit address of [`honda_address_sweep`]. From F0 on they belong
+/// to testers (F1 is Caruspex) and to all units at once.
+const HONDA_LAST_ADDRESS: u32 = 0xEF;
+
+/// Honda and Acura: the list, the OBD addresses on 11 bit, then every other
+/// address 18DAxxF1, by its name where one is known. Nearly every Honda talks
+/// with 29 bit only, no source has a unit of one between 700 and 7DF, so the
+/// range of the generic sweep is left out. What the list only names comes at
+/// its place in the row: the camera at B3 does not answer when it is asked at
+/// B0 at the same time.
+pub fn honda_address_sweep() -> Vec<EcuDefinition> {
+    let named = ecu_names("HONDA");
+    let mut out = ecu_definitions("HONDA");
+    let obd = generic_ecu_sweep()
+        .into_iter()
+        .filter(|d| (0x7E0..=0x7E7).contains(&d.request));
+    let units = (0..=HONDA_LAST_ADDRESS).filter_map(|unit| wide_unit(0x18DA_F100 | unit));
+    for mut unit in obd.chain(units) {
+        if out.iter().any(|d| d.request == unit.request) {
+            continue;
+        }
+        unit.family = "HONDA".to_string();
+        let known = named.iter().find(|d| d.request == unit.request);
+        out.push(known.cloned().unwrap_or(unit));
+    }
+    out
+}
+
 /// The sweep over all usual addresses for a car of this family: the generic
 /// one, or the family's own where its units answer elsewhere.
 pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
     match family {
         "RENAULT" => renault_address_sweep(),
         "NISSAN" => nissan_address_sweep(),
+        "HONDA" => honda_address_sweep(),
         _ => generic_ecu_sweep(),
     }
 }
@@ -748,6 +777,7 @@ mod tests {
                     | "NISSAN"
                     | "RENAULT"
                     | "FIAT"
+                    | "HONDA"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -875,6 +905,76 @@ mod tests {
     }
 
     /// Issue 427: a car with 29-bit addresses and no known brand.
+    /// A Honda talks with 29 bit. The sweep asks its list first and then every
+    /// other unit address, by name where one is known.
+    #[test]
+    fn the_honda_sweep_asks_every_29_bit_address() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("HONDA");
+        assert_eq!(sweep, honda_address_sweep());
+        let list = ecu_scan_list("HONDA");
+        assert_eq!(&sweep[..list.len()], &list[..]);
+        let mut requests = HashSet::new();
+        assert!(sweep.iter().all(|d| requests.insert(d.request)));
+        assert!(sweep.iter().all(|d| d.family == "HONDA" && !d.any_answer));
+        for unit in 0..=0xEFu32 {
+            let request = 0x18DA_00F1 | (unit << 8);
+            let found = sweep.iter().find(|d| d.request == request).unwrap();
+            assert_eq!(found.response, 0x18DA_F100 | unit);
+            assert!(found.extended29);
+        }
+        // 240 units and the eight OBD addresses. No tester, nobody at large.
+        assert_eq!(sweep.len(), 248);
+        for never in [0x18DA_F1F1, 0x18DA_FFF1, 0x18DB_33F1, 0x7DF, 0x760] {
+            assert!(!requests.contains(&never), "{never:X}");
+        }
+        let place = |request: u32| sweep.iter().position(|d| d.request == request).unwrap();
+        assert_eq!(
+            sweep[place(0x18DA_B3F1)].name,
+            "Front camera, second address"
+        );
+        // Never among the sixteen that raw CAN asks at once with B0.
+        assert!(place(0x18DA_B3F1) - place(0x18DA_B0F1) > 16);
+        assert_eq!(
+            sweep[place(0x18DA_03F1)].name,
+            "High voltage battery (CR-Z)"
+        );
+    }
+
+    /// Without a brand a car with 29 bit is asked everywhere the list of Honda
+    /// asks; the names come with the brand.
+    #[test]
+    fn a_honda_of_unknown_brand_loses_no_unit_of_its_list() {
+        let _lang = english();
+        let mut wide = wide_ecu_sweep();
+        name_swept_units(&mut wide, "HONDA");
+        for unit in ecu_definitions("HONDA").iter().filter(|d| d.extended29) {
+            let found = wide.iter().find(|d| d.ids() == unit.ids());
+            assert!(found.is_some_and(|d| d.kind == unit.kind), "{unit:?}");
+        }
+    }
+
+    /// The Prologue and the ZDX of 2024 are GM cars, the CR-Z is the only one
+    /// with its battery at 03: no other Honda waits for these units.
+    #[test]
+    fn some_hondas_are_asked_for_units_of_their_own() {
+        let own = |brand: &str, model: &str, generation: &str| -> Vec<u32> {
+            let units = units_of_model("HONDA", brand, model, generation);
+            let mut out: Vec<u32> = units.iter().map(|d| d.response & 0xFF).collect();
+            out.sort_unstable();
+            out
+        };
+        assert_eq!(own("Honda", "Prologue", "I"), [0x17, 0x40, 0x45, 0xCB]);
+        assert_eq!(own("Acura", "ZDX", "II"), [0x17, 0x40, 0x45, 0xCB]);
+        assert_eq!(own("Honda", "CR-Z", "I"), [0x03, 0x04]);
+        assert!(own("Acura", "ZDX", "I").is_empty());
+        assert!(own("Honda", "Civic", "XI").is_empty());
+        let list = ecu_scan_list("HONDA");
+        for unit in [0x02, 0x06, 0x07] {
+            assert!(list.iter().any(|d| d.response == 0x18DA_F100 | unit));
+        }
+    }
+
     #[test]
     fn the_wide_sweep_asks_where_some_brand_has_a_unit() {
         let _lang = english();
