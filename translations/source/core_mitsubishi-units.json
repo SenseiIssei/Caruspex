@@ -1,0 +1,72 @@
+[
+ {
+  "id": "c-mitsubishi-units-1",
+  "de": "Zellüberwachung 1",
+  "en": "Cell monitoring 1"
+ },
+ {
+  "id": "c-mitsubishi-units-2",
+  "de": "Zellüberwachung 2",
+  "en": "Cell monitoring 2"
+ },
+ {
+  "id": "c-mitsubishi-units-3",
+  "de": "Zellüberwachung 3",
+  "en": "Cell monitoring 3"
+ },
+ {
+  "id": "c-mitsubishi-units-4",
+  "de": "Zellüberwachung 4",
+  "en": "Cell monitoring 4"
+ },
+ {
+  "id": "c-mitsubishi-units-5",
+  "de": "Zellüberwachung 5",
+  "en": "Cell monitoring 5"
+ },
+ {
+  "id": "c-mitsubishi-units-6",
+  "de": "Zellüberwachung 6",
+  "en": "Cell monitoring 6"
+ },
+ {
+  "id": "c-mitsubishi-units-7",
+  "de": "Zellüberwachung 7",
+  "en": "Cell monitoring 7"
+ },
+ {
+  "id": "c-mitsubishi-units-8",
+  "de": "Zellüberwachung 8",
+  "en": "Cell monitoring 8"
+ },
+ {
+  "id": "c-mitsubishi-units-9",
+  "de": "Zellüberwachung 9",
+  "en": "Cell monitoring 9"
+ },
+ {
+  "id": "c-mitsubishi-units-10",
+  "de": "Zellüberwachung 10",
+  "en": "Cell monitoring 10"
+ },
+ {
+  "id": "c-mitsubishi-units-11",
+  "de": "Zellüberwachung 11",
+  "en": "Cell monitoring 11"
+ },
+ {
+  "id": "c-mitsubishi-units-12",
+  "de": "Steuergerät 7E2 (Aufgabe unklar)",
+  "en": "Control unit 7E2 (task not clear)"
+ },
+ {
+  "id": "c-mitsubishi-units-13",
+  "de": "Steuergerät 748 (Aufgabe unklar)",
+  "en": "Control unit 748 (task not clear)"
+ },
+ {
+  "id": "c-mitsubishi-units-14",
+  "de": "Steuergerät DB (Aufgabe unklar)",
+  "en": "Control unit DB (task not clear)"
+ }
+]

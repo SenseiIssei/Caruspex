@@ -447,7 +447,7 @@ impl Worker {
         }
         let make = match family {
             "" => self.car_family.as_deref().unwrap_or_default(),
-            other => other.strip_suffix('*').unwrap_or_default(),
+            other => other.strip_suffix('*').unwrap_or(other),
         };
         keep_own_width(&mut list, make, self.elm.can_29bit());
         let mut heard = Vec::new();
