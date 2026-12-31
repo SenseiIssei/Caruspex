@@ -731,6 +731,22 @@ pub fn fiat_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// Subaru: every unit known by name, those of the Solterra behind 750 included,
+/// then the other 11-bit addresses. Every known unit is asked at an id that
+/// ends in 0 to 7 and answers 8 above it (data/ecus/subaru.csv), so the ids
+/// where they answer are left out. The generic sweep asks those as well.
+pub fn subaru_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_names("SUBARU");
+    let mut sweep = generic_ecu_sweep();
+    sweep.retain(|d| d.request & 8 == 0 && !out.iter().any(|k| k.ids().0 == d.request));
+    for unit in &mut sweep {
+        unit.any_answer = false;
+        unit.family = "SUBARU".to_string();
+    }
+    out.append(&mut sweep);
+    out
+}
+
 /// The ids on which an Opel with PSA electrics sends itself: the fault log of
 /// the body computer and its receipt (opendbc, psa_aee2010_r3.dbc).
 const OPEL_OWN_IDS: [u32; 2] = [0x768, 0x772];
@@ -806,6 +822,7 @@ pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
         "GM" => gm_address_sweep(),
         "FIAT" => fiat_address_sweep(),
         "HONDA" => honda_address_sweep(),
+        "SUBARU" => subaru_address_sweep(),
         _ => generic_ecu_sweep(),
     }
 }
@@ -1287,6 +1304,68 @@ mod tests {
 
     /// Without a brand a car with 29 bit is asked everywhere the list of Honda
     /// asks; the names come with the brand.
+    /// A Forester of 2022 told the names of its units, a Solterra keeps 22 of
+    /// them behind 750.
+    #[test]
+    fn a_subaru_is_asked_for_body_airbag_and_the_units_behind_750() {
+        let _lang = english();
+        let asked: Vec<u32> = ecu_scan_list("SUBARU").iter().map(|d| d.ids().0).collect();
+        for request in [
+            0x752, 0x780, 0x717, 0x7B4, 0x7C1, 0x786, 0x776, 0x7D5, 0x2A750,
+        ] {
+            assert!(asked.contains(&request), "{request:X}");
+        }
+        // Radar is only named, and what only a Solterra has is asked there.
+        for request in [0x742, 0x743, 0x40750, 0xB5750, 0xF750, 0x7A1] {
+            assert!(!asked.contains(&request), "{request:X}");
+        }
+        let solterra: Vec<u32> = units_of_model("SUBARU", "Subaru", "Solterra", "I")
+            .iter()
+            .map(|d| d.ids().0)
+            .collect();
+        assert_eq!(solterra.len(), 14);
+        for request in [0x40750, 0x5F750, 0xB5750, 0x7A1, 0x7D0] {
+            assert!(solterra.contains(&request), "{request:X}");
+        }
+        // Headlights, cameras, radar and the steering angle stay out.
+        for request in [0xF750, 0x70750, 0x96750, 0x792, 0x7B3] {
+            assert!(!solterra.contains(&request), "{request:X}");
+        }
+        assert!(units_of_model("SUBARU", "Subaru", "Forester", "SK").is_empty());
+        assert_eq!(units_with_sub_address("SUBARU").len(), 22);
+        let names = ecu_names("SUBARU");
+        let name = |request: u32| {
+            let unit = names.iter().find(|d| d.ids().0 == request).unwrap();
+            unit.name.clone()
+        };
+        assert_eq!(name(0x752), "Body electronics (Forester 2022)");
+        assert_eq!(name(0x40750), "Body electronics (Solterra)");
+        assert_eq!(name(0x7B4), "Keyless entry (C, Forester 2022)");
+    }
+
+    /// The list first, then the ids that end in 0 to 7, each unit once.
+    #[test]
+    fn the_subaru_sweep_leaves_out_the_ids_where_its_units_answer() {
+        let _lang = english();
+        let named = ecu_names("SUBARU");
+        assert!(named.iter().all(|d| d.request & 8 == 0));
+        assert!(named.iter().all(|d| d.response == d.request + 8));
+        let sweep = usual_ecu_sweep("SUBARU");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        let mut seen = HashSet::new();
+        for unit in &sweep {
+            assert!(seen.insert(unit.ids()), "{:X}", unit.ids().0);
+            assert_eq!(unit.response, unit.request + 8);
+            assert_eq!(unit.request & 8, 0, "{:X}", unit.request);
+            assert!(!unit.any_answer && unit.family == "SUBARU");
+        }
+        // Everything else the generic sweep asks is in it, the plain 750 too.
+        for unit in generic_ecu_sweep() {
+            assert!(unit.request & 8 != 0 || seen.contains(&unit.ids()));
+        }
+        assert_eq!(sweep.len(), 150);
+    }
+
     #[test]
     fn a_honda_of_unknown_brand_loses_no_unit_of_its_list() {
         let _lang = english();
@@ -2004,7 +2083,7 @@ mod tests {
         for (family, response, _) in ASKED_AT {
             // The answers of the sweep are guesses, not units of the list.
             let has = |list: &[EcuDefinition]| {
-                let known = |d: &EcuDefinition| !d.any_answer && d.response == *response;
+                let known = |d: &EcuDefinition| !d.any_answer && d.ids().1 == *response;
                 list.iter().any(known)
             };
             assert!(!has(&ecu_scan_list(family)), "{family} {response:X}");

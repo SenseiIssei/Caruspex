@@ -16,15 +16,26 @@
 #           vehicle_subaru_solterra uses at commit
 #           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT)
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
-# Left out, because the source does not say clearly which unit it is:
-# 7C0 (fuel level only). Left out as well: 750 with sub-address 2A (tyre pressure
-# of BRZ, WRX, Tribeca and Solterra), which needs a sub-address this table has no
-# column for.
 # Caruspex has not tried any of these on a car.
 # Added 2026-12-22: eight units of the Solterra from github.com/kezarjg/etnga-obd at 817da3e
 #   (CC BY 4.0). Four of them are only named (scan no), so other Subarus do not wait for them.
 # Changed 2026-12-28: 747 and 7D2 of the Solterra have the names of the same units in toyota.csv.
 #   It is an electric car, not a hybrid.
+# Added 2026-12-31:
+#   Pleiades github.com/briancorbin/pleiades at commit
+#           87b82ff3235a161b967ab68684f8ce2078f988f5 (MIT),
+#           Sources/Maia/Resources/registry/subaru-global-2017.json: the units
+#           that answered on the author's Forester Wilderness of 2022, with the
+#           name each one gives itself in F197. It asked all units at once and
+#           lists the answer ids. The request is 8 below, as at every other unit
+#           here. Left out: 78B, which gave no name.
+#   OBDb    2A behind 750: recorded answers of the BRZ of 2013, 2015, 2019 and
+#           2024 and of the Solterra of 2023 to 2025. 7C0 answered on the BRZ of
+#           2013, 2015 and 2019 too, with the fuel level.
+#   etnga-obd ecus/README.md at the commit above: the 22 units of the Solterra
+#           behind 750 (bits "sub", see tools/gen_ecus.py). Only 2A is known from
+#           another Subaru, the others are asked at the Solterra only.
+#   Headlights, cameras, radar and the steering angle are only named (scan no).
 family,kind,request,response,bits,name_de,name_en,note,scan
 SUBARU,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb 2007 to 2026,
 SUBARU,engine,7A2,7AA,11,Motorsteuerung,Engine control,newer cars; opendbc; OBDb 2022 to 2026,
@@ -39,13 +50,44 @@ SUBARU,charger,745,74D,11,Ladegerät,Charger,Solterra; OVMS; OBDb 2023 to 2025,
 SUBARU,hybrid,7E6,7EE,11,Antriebsmotor,Drive motor,hybrids; OBDb 2024,
 SUBARU,hybrid,7E7,7EF,11,Hybridsteuerung,Hybrid control,hybrids; OBDb 2024,
 SUBARU,hybrid,7D2,7DA,11,Hybrid- und Elektrosteuerung,Hybrid and electric control,Solterra; OVMS; OBDb 2023 to 2025,
-SUBARU,other,753,75B,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2009 to 2026,
-SUBARU,other,787,78F,11,Frontkamera,Front camera,opendbc,
+SUBARU,other,753,75B,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2009 to 2026; Pleiades,
+SUBARU,other,787,78F,11,Frontkamera,Front camera,opendbc; Pleiades,
 SUBARU,hybrid,724,72C,11,Antriebsmotor-Wechselrichter vorn,Front motor inverter,Solterra; etnga-obd,
 SUBARU,hybrid,705,70D,11,Antriebsmotor-Wechselrichter hinten,Rear motor inverter,Solterra; etnga-obd,
-SUBARU,instruments,7C0,7C8,11,Kombiinstrument,Instrument cluster,Solterra; etnga-obd,
-SUBARU,airbag,780,788,11,Airbag,Airbag,Solterra; etnga-obd,
+SUBARU,instruments,7C0,7C8,11,Kombiinstrument,Instrument cluster,Solterra; etnga-obd; BRZ; OBDb 2013 to 2019,
+SUBARU,airbag,780,788,11,Airbag,Airbag,Solterra; etnga-obd; Forester 2022; Pleiades,
 SUBARU,other,792,79A,11,Frontkamera (Solterra),Front camera (Solterra),Solterra; etnga-obd,no
-SUBARU,steering,7A1,7A9,11,Lenkhilfe (Solterra),Power steering (Solterra),Solterra; etnga-obd,no
+SUBARU,steering,7A1,7A9,11,Lenkhilfe (Solterra),Power steering (Solterra),Solterra; etnga-obd,Subaru|Solterra|I
 SUBARU,steering,7B3,7BB,11,Lenkwinkelsensor,Steering angle sensor,Solterra; etnga-obd,no
-SUBARU,infotainment,7D0,7D8,11,Navigation und Multimedia,Navigation and multimedia,Solterra; etnga-obd,no
+SUBARU,infotainment,7D0,7D8,11,Navigation und Multimedia,Navigation and multimedia,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,body,752,75A,11,Zentralelektronik,Body electronics,Forester 2022; Pleiades,
+SUBARU,brakes,717,71F,11,Bremskraftverstärker,Brake booster,Forester 2022; Pleiades,
+SUBARU,doors,7B4,7BC,11,Schlüsselloser Zugang (C),Keyless entry (C),Forester 2022; Pleiades,
+SUBARU,doors,7C1,7C9,11,Schlüsselloser Zugang (P),Keyless entry (P),Forester 2022; Pleiades,
+SUBARU,parking,786,78E,11,Einparkhilfe,Parking aid,Forester 2022; Pleiades,
+SUBARU,infotainment,776,77E,11,Telematik (DCM),Telematics (DCM),Forester 2022; Pleiades,
+SUBARU,infotainment,7D5,7DD,11,Multifunktionsdisplay,Multifunction display,Forester 2022; Pleiades,
+SUBARU,other,742,74A,11,Totwinkelwarner links,"Blind spot monitor, left",Forester 2022; Pleiades,no
+SUBARU,other,743,74B,11,Totwinkelwarner rechts,"Blind spot monitor, right",Forester 2022; Pleiades,no
+SUBARU,other,2A750,2A758,sub,Reifendruckkontrolle,Tyre pressure monitoring,BRZ and Solterra; OBDb 2013 to 2025; etnga-obd,
+SUBARU,body,40750,40758,sub,Zentralelektronik,Body electronics,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,gateway,5F750,5F758,sub,Zentrales Gateway,Central gateway,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,infotainment,C7750,C7758,sub,Telematik (DCM),Telematics (DCM),Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,brakes,29750,29758,sub,Bremskraftverstärker,Brake booster,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,body,4A750,4A758,sub,Energieverwaltung,Power integration,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,body,4D750,4D758,sub,Stromverteiler,Power distribution box,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,parking,67750,67758,sub,Einparkhilfe,Parking aid,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,doors,B5750,B5758,sub,Smart Key,Smart key,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,doors,B8750,B8758,sub,Heckklappe,Tailgate,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,other,D3750,D3758,sub,Fußgängerwarnton,Pedestrian warning sounder,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,hybrid,E9750,E9758,sub,Steuerung der Stromversorgung,Power source control,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,doors,EC750,EC758,sub,Schalter in der Fahrertür,Master switch in the driver's door,Solterra; etnga-obd,Subaru|Solterra|I
+SUBARU,other,F750,F758,sub,Frontradar,Front radar,Solterra; etnga-obd,no
+SUBARU,lighting,70750,70758,sub,Scheinwerfer,Headlamps,Solterra; etnga-obd,no
+SUBARU,lighting,1E750,1E758,sub,Scheinwerfer 2,Headlamps 2,Solterra; etnga-obd,no
+SUBARU,other,41750,41758,sub,Totwinkelwarner B,Blind spot monitor B,Solterra; etnga-obd,no
+SUBARU,other,42750,42758,sub,Totwinkelwarner A,Blind spot monitor A,Solterra; etnga-obd,no
+SUBARU,other,7B750,7B758,sub,Rundumkamera,Surround view camera,Solterra; etnga-obd,no
+SUBARU,other,81750,81758,sub,Seitenradar vorn A,Front side radar A,Solterra; etnga-obd,no
+SUBARU,other,82750,82758,sub,Seitenradar vorn B,Front side radar B,Solterra; etnga-obd,no
+SUBARU,other,96750,96758,sub,Fahrerkamera,Driver camera,Solterra; etnga-obd,no

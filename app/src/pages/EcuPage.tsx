@@ -147,6 +147,7 @@ export default function EcuPage() {
       PSA: tr("Peugeot, Citroën und DS: alle üblichen Adressen (langsamer, findet mehr)"),
       FIAT: tr("Fiat, Alfa Romeo und Lancia: alle üblichen Adressen (langsamer, findet mehr)"),
       HONDA: tr("Honda und Acura: alle üblichen Adressen (langsamer, findet mehr)"),
+      SUBARU: tr("Subaru: alle üblichen Adressen (langsamer, findet mehr)"),
     };
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });

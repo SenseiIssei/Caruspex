@@ -468,6 +468,8 @@ impl Worker {
                     let mut units = units_with_sub_address(own);
                     // They answer on 758: the sweep does not send there.
                     list.retain(|d| !units.iter().any(|unit| d.request == unit.response));
+                    // The sweep of a Subaru already holds its own.
+                    units.retain(|unit| !list.iter().any(|d| unit_ids(d) == unit_ids(unit)));
                     list.append(&mut units);
                 }
             }
