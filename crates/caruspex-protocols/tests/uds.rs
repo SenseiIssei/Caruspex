@@ -554,8 +554,53 @@ fn a_saab_unit_that_refuses_22_is_read_with_the_older_service() {
     // The same unit under another brand is never asked with 1A.
     let (mut elm, script) = script_rig("6");
     script_unit(&script);
-    let found = scan(&mut elm, &[unit("GM")]);
+    let found = scan(&mut elm, &[unit("OPEL")]);
     assert!(find_ecu(&found, 0x247).info.vin.is_empty());
+    assert!(!sent(&script).iter().any(|c| c.starts_with("1A")));
+}
+
+/// A GM has service 22, only not this number. Its software number is under C1.
+#[test]
+fn a_gm_unit_names_itself_over_the_older_service() {
+    let _lang = language(Language::English);
+    let unit = EcuDefinition {
+        family: "GM".into(),
+        ..ecu_of(0x241, 0x641, "BCM", EcuKind::Body, false)
+    };
+    let (mut elm, script) = script_rig("6");
+    let number = |id: &str| {
+        let short = format!("5A {id} 00 C3 0B C3");
+        let long = format!("641 06 {short} 00");
+        reply(&[short.as_str()], &[long.as_str()])
+    };
+    {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["641 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "22F187",
+            reply(&["7F 22 31"], &["641 03 7F 22 31 00 00 00 00"]),
+        );
+        s.set("1ACB", number("CB"));
+        s.set("1AC1", number("C1"));
+    }
+    let found = scan(&mut elm, std::slice::from_ref(&unit));
+    let info = &find_ecu(&found, 0x241).info;
+    assert_eq!(info.part_number, "12782531");
+    assert_eq!(info.software_version, "12782531");
+    assert!(info.hardware_version.is_empty());
+
+    // A unit that answers the usual number is not asked over 1A.
+    let (mut elm, script) = script_rig("6");
+    {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["641 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "22F187",
+            reply(&["62 F1 87 31"], &["641 04 62 F1 87 31 00 00 00"]),
+        );
+    }
+    let found = scan(&mut elm, &[unit]);
+    assert_eq!(find_ecu(&found, 0x241).info.part_number, "1");
     assert!(!sent(&script).iter().any(|c| c.starts_with("1A")));
 }
 
@@ -1642,7 +1687,7 @@ fn the_fault_list_of_a_saab_9_3_comes_over_the_older_service() {
     };
     let answer = |lines: &[&str]| reply(lines, lines);
     let unit = |allowed: bool| EcuDefinition {
-        gm_fault_list: allowed,
+        gm_fault_mask: if allowed { 0x12 } else { 0 },
         ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
     };
     let run = |allowed: bool, answers: Vec<Reply>| {
@@ -1695,6 +1740,17 @@ fn the_fault_list_of_a_saab_9_3_comes_over_the_older_service() {
     let (ecu, _) = run(true, vec![answer(&[busy]), answer(&[fault, end])]);
     assert!(ecu.dtcs_read && ecu.dtcs.len() == 1);
 
+    // A torn frame may have been a fault, whatever the end says. What both
+    // tries heard counts together.
+    let torn = "5E8 81 01 2";
+    let second = "5E8 81 01 20 02 10 00 00 00";
+    let first = answer(&[fault, torn, end]);
+    let (ecu, _) = run(true, vec![first.clone(), answer(&[second, end])]);
+    let codes: Vec<&str> = ecu.dtcs.iter().map(|d| d.code.as_str()).collect();
+    assert_eq!(codes, ["U2103", "P0120"]);
+    let (ecu, _) = run(true, vec![first.clone(), first]);
+    assert!(!ecu.dtcs_read && ecu.note.contains("U2103"), "{}", ecu.note);
+
     // Refused, silent, and a car that is not a Saab 9-3.
     let (ecu, script) = run(true, vec![answer(&["7E8 03 7F A9 11 00 00 00 00"])]);
     assert!(!ecu.dtcs_read && ecu.note.contains("0x11"), "{}", ecu.note);
@@ -1724,7 +1780,7 @@ fn the_mask_of_a_saab_fault_list_goes_off_without_a_receive_filter() {
         s.set("03A9811200000000", reply(&[end], &[end]));
     }
     let engine = EcuDefinition {
-        gm_fault_list: true,
+        gm_fault_mask: 0x12,
         ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
     };
     let ecu = scan(&mut elm, &[engine]).remove(0);

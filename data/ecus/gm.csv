@@ -28,6 +28,10 @@
 #   MIT), and 257 and 258 of the Volt and ELR (OVMS vehicle_voltampera at 6fbb011, MIT, and OBDb).
 # Changed 2026-12-28: 7E1 and 7E4 say in their names that they are for electric and hybrid cars. On the
 #   petrol Chevrolet Traverse the signal set of OBDb has gearbox values at both addresses.
+# Changed 2026-12-31: behind this list the scan asks every other address of 240 to 25F, answers 400
+#   higher (gm_unit_sweep in crates/caruspex-data/src/ecu_addresses.rs), and on a car where 14DA11F1,
+#   14DA18F1 or 14DA28F1 answered also other addresses of that scheme. No message of a GM in opendbc
+#   has an id in 240 to 25F or 640 to 65F. 257 and 258 say in their names whose motors they are.
 family,kind,request,response,bits,name_de,name_en,note,scan
 GM,engine,7E0,7E8,11,Motorsteuerung (ECM),Engine control (ECM),ISO; OBDb,
 GM,gearbox,7E2,7EA,11,Getriebesteuerung (TCM),Transmission control (TCM),OBDb,
@@ -45,5 +49,5 @@ GM,hybrid,18DA17F1,18DAF117,29,Antriebsmotor (DMCM),Drive motor control (DMCM),"
 GM,brakes,243,643,11,Bremsen und ABS (EBCM),Brakes and ABS (EBCM),GM documents 2015 to 2024; answer id by the scheme,
 GM,brakes,7E5,7ED,11,Bremssteuerung (BSCM),Brake system control (BSCM),mostly hybrids; GM documents 2015 to 2023; answer id by ISO,
 GM,other,24B,64B,11,Frontkamera,Front camera,opendbc; not recorded,no
-GM,hybrid,257,657,11,Antriebsmotor 1,Drive motor 1,motor A of the Volt and ELR; OVMS; OBDb,no
-GM,hybrid,258,658,11,Antriebsmotor 2,Drive motor 2,motor B of the Volt and ELR; OVMS; OBDb,no
+GM,hybrid,257,657,11,Antriebsmotor 1 (Volt/ELR),Drive motor 1 (Volt/ELR),motor A of the Volt and ELR; OVMS; OBDb,no
+GM,hybrid,258,658,11,Antriebsmotor 2 (Volt/ELR),Drive motor 2 (Volt/ELR),motor B of the Volt and ELR; OVMS; OBDb,no

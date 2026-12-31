@@ -18,16 +18,16 @@ use caruspex_data::ecu_addresses::{
     EcuDefinition, FORD_SECOND_PAIR_FIRST, ford_ms_can_ecus, generic_ecu_sweep, name_swept_units,
 };
 use caruspex_link::{HandSwitch, SECOND_PAIR_RATES, StnBus};
-use caruspex_protocols::scan_ecus;
+use caruspex_protocols::{UdsDtc, scan_ecus};
 use serde_json::json;
 
 use super::Worker;
 use super::uds::{uds_row, unit_ids, unit_vin};
 use crate::texts::{args, w};
 
-/// What the pass over the second pair found.
+/// What the pass over another bus of the socket found.
 #[derive(Default)]
-pub(super) struct SecondPair {
+pub(super) struct OtherBus {
     pub present: usize,
     pub with_faults: usize,
     /// The VINs its units told, each with the name of the unit.
@@ -83,8 +83,8 @@ impl Worker {
         &mut self,
         list: &[EcuDefinition],
         asked: usize,
-    ) -> Result<SecondPair, String> {
-        let mut out = SecondPair::default();
+    ) -> Result<OtherBus, String> {
+        let mut out = OtherBus::default();
         self.uds_bus = StnBus::MediumSpeed;
         let heard = self.elm.find_second_pair_rate()?;
         self.log_second_pair(heard);
@@ -124,56 +124,67 @@ impl Worker {
         list: &[EcuDefinition],
         asked: usize,
         heard: bool,
-        out: &mut SecondPair,
+        out: &mut OtherBus,
     ) -> bool {
-        let cancel = self.cancel.clone();
-        let is_cancelled = move || cancel.load(std::sync::atomic::Ordering::SeqCst);
         for (i, def) in list.iter().enumerate() {
             let first = FORD_SECOND_PAIR_FIRST.contains(&def.request);
             if !heard && !first && out.present == 0 {
                 break; // none of the likely ones is there
             }
-            if self.cancelled() || self.elm.link_lost() {
+            let place = (asked + i, asked + list.len());
+            if !self.ask_on_other_bus(def, StnBus::MediumSpeed, place, out) {
                 return false;
             }
-            // Where a unit has answered, nobody listens.
-            let answered = |&(_, id, wide): &(u32, u32, bool)| id == def.request && !wide;
-            if self.found_units.iter().any(answered) {
-                continue;
-            }
-            self.emit(
-                "uds_scan_progress",
-                json!({
-                    "name": def.name,
-                    "index": asked + i,
-                    "total": asked + list.len(),
-                    "request": def.request,
-                    "kind": def.kind as i32,
-                    "bus": StnBus::MediumSpeed.key(),
-                }),
-            );
-            let one = std::slice::from_ref(def);
-            let result = scan_ecus(&mut self.elm, one, None, Some(&is_cancelled));
-            let Some(ecu) = result.first().filter(|e| e.present) else {
-                if self.elm.silent() && self.link_over() {
-                    return false;
-                }
-                continue;
-            };
-            out.present += 1;
-            let ids = unit_ids(&ecu.definition);
-            self.found_units.push(ids);
-            self.other_bus_units.push(ids);
-            out.told.extend(unit_vin(ecu));
-            if ecu
-                .dtcs
-                .iter()
-                .any(|d| d.test_failed || d.confirmed || d.pending)
-            {
-                out.with_faults += 1;
-            }
-            self.unit_found(&uds_row(ecu, StnBus::MediumSpeed));
         }
+        true
+    }
+
+    /// Asks one unit on the bus the adapter was switched to and adds it to
+    /// what was found. `place` is its number in the progress and how many
+    /// there are. False when the scan is over: cancelled, or the link is gone.
+    pub(super) fn ask_on_other_bus(
+        &mut self,
+        def: &EcuDefinition,
+        bus: StnBus,
+        place: (usize, usize),
+        out: &mut OtherBus,
+    ) -> bool {
+        if self.cancelled() || self.elm.link_lost() {
+            return false;
+        }
+        // Where a unit has answered, nobody listens.
+        let answered = |&(_, id, wide): &(u32, u32, bool)| id == def.request && !wide;
+        if self.found_units.iter().any(answered) {
+            return true;
+        }
+        self.emit(
+            "uds_scan_progress",
+            json!({
+                "name": def.name,
+                "index": place.0,
+                "total": place.1,
+                "request": def.request,
+                "kind": def.kind as i32,
+                "bus": bus.key(),
+            }),
+        );
+        let cancel = self.cancel.clone();
+        let is_cancelled = move || cancel.load(std::sync::atomic::Ordering::SeqCst);
+        let one = std::slice::from_ref(def);
+        let result = scan_ecus(&mut self.elm, one, None, Some(&is_cancelled));
+        let Some(ecu) = result.first().filter(|e| e.present) else {
+            return !(self.elm.silent() && self.link_over());
+        };
+        out.present += 1;
+        let ids = unit_ids(&ecu.definition);
+        self.found_units.push(ids);
+        self.other_bus_units.push(ids);
+        out.told.extend(unit_vin(ecu));
+        let fault = |d: &UdsDtc| d.test_failed || d.confirmed || d.pending;
+        if ecu.dtcs.iter().any(fault) {
+            out.with_faults += 1;
+        }
+        self.unit_found(&uds_row(ecu, bus));
         true
     }
 
@@ -188,7 +199,7 @@ impl Worker {
             "uds_scan_started",
             json!({ "total": list.len(), "generic": false, "bus": StnBus::MediumSpeed.key(), "leftOut": [] }),
         );
-        let mut found = SecondPair::default();
+        let mut found = OtherBus::default();
         let mut note = String::new();
         match self.elm.read_hand_switch() {
             Ok(HandSwitch::SecondPair { rate, heard }) => {
@@ -267,7 +278,7 @@ impl Worker {
         }
         let (found, note) = match result {
             Ok(found) => (found, String::new()),
-            Err(error) => (SecondPair::default(), error),
+            Err(error) => (OtherBus::default(), error),
         };
         if !over {
             self.take_unit_vin(&found.told);

@@ -60,9 +60,10 @@ pub struct EcuDefinition {
     pub name: String,
     /// "VAG", "" for the generic sweep.
     pub family: String,
-    /// The unit may be asked for its faults with GM's service A9 81 when it
-    /// refuses the one of UDS, see [`mark_saab_fault_lists`].
-    pub gm_fault_list: bool,
+    /// The faults to ask the unit for with GM's service A9 81 when it refuses
+    /// the one of UDS, as the status mask of that service. 0: it is not asked,
+    /// see [`mark_gm_fault_lists`].
+    pub gm_fault_mask: u8,
     /// Nobody knows on which id this unit answers, `response` is only the
     /// usual guess (request + 8, at Renault + 0x20, at PSA mostly - 0x100).
     /// The scan takes an answer on any id from [`Self::answers_from`] to 7FF
@@ -82,7 +83,7 @@ impl Default for EcuDefinition {
             kind: EcuKind::Other,
             name: String::new(),
             family: String::new(),
-            gm_fault_list: false,
+            gm_fault_mask: 0,
             any_answer: false,
         }
     }
@@ -346,7 +347,79 @@ pub fn ecu_scan_list(family: &str) -> Vec<EcuDefinition> {
         }
         out.append(&mut sweep);
     }
+    if family == "GM" {
+        out.append(&mut gm_unit_sweep());
+        out.append(&mut gm_wide_sweep());
+    }
     out
+}
+
+/// The body range of GM: requests on 240 to 25F, answers 400 higher. No
+/// message of a GM in opendbc has an id in either range.
+const GM_BODY_RANGE: std::ops::RangeInclusive<u32> = 0x240..=0x25F;
+const GM_BODY_ANSWER: u32 = 0x400;
+
+fn gm_body_unit(request: u32) -> EcuDefinition {
+    EcuDefinition {
+        response: request + GM_BODY_ANSWER,
+        family: "GM".to_string(),
+        ..sweep_entry(request, EcuKind::Other)
+    }
+}
+
+/// What the list of a GM does not hold of the body range. The units there
+/// differ from model to model, so most have no name. The front camera is only
+/// named, as with the other makes.
+fn gm_unit_sweep() -> Vec<EcuDefinition> {
+    let asked = ecu_definitions("GM");
+    let named = ecu_names("GM");
+    GM_BODY_RANGE
+        .filter(|id| *id != GM_CAMERA && !asked.iter().any(|d| d.request == *id))
+        .map(|id| {
+            let known = named.iter().find(|d| d.request == id);
+            known.cloned().unwrap_or_else(|| gm_body_unit(id))
+        })
+        .collect()
+}
+
+const GM_CAMERA: u32 = 0x24B;
+
+/// The newer GM cars ask unit xx on 14DAxxF1 and hear it on 142AF1xx. Three
+/// units are known there, the others are tried at every address some brand has
+/// a unit at with 29 bit. Only worth its time on a car where one of the known
+/// ones answered, see [`needs_a_newer_gm`].
+fn gm_wide_sweep() -> Vec<EcuDefinition> {
+    let known = ecu_names("GM");
+    let mut out: Vec<EcuDefinition> = wide_ecu_sweep()
+        .into_iter()
+        .map(|unit| {
+            let address = (unit.request >> 8) & 0xFF;
+            EcuDefinition {
+                response: GM_WIDE_ANSWER | address,
+                extended29: true,
+                family: "GM".to_string(),
+                ..sweep_entry(GM_WIDE_REQUEST | address << 8, EcuKind::Other)
+            }
+        })
+        .collect();
+    out.retain(|d| !known.iter().any(|k| k.request == d.request));
+    out
+}
+
+const GM_WIDE_REQUEST: u32 = 0x14DA_00F1;
+const GM_WIDE_ANSWER: u32 = 0x142A_F100;
+
+/// Whether this address belongs to the scheme of the newer GM cars.
+pub fn is_newer_gm_address(request: u32) -> bool {
+    request & 0x1FFF_00FF == GM_WIDE_REQUEST
+}
+
+/// Whether a scan asks this unit only after another one of the newer GM
+/// scheme has answered: an address of [`gm_wide_sweep`].
+pub fn needs_a_newer_gm(unit: &EcuDefinition) -> bool {
+    unit.extended29
+        && is_newer_gm_address(unit.request)
+        && !ECU_ROWS.iter().any(|row| row.request == unit.request)
 }
 
 /// Gives the entries of the generic sweep the names of the car's family, the
@@ -610,15 +683,144 @@ pub fn psa_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
+/// The highest unit address that the sweeps of Honda and Fiat ask on 29 bit.
+/// From F0 on they belong to testers (F1 is Caruspex) and to all units at once.
+const LAST_WIDE_UNIT: u32 = 0xEF;
+
+/// Honda and Acura: the list, the OBD addresses on 11 bit, then every other
+/// address 18DAxxF1, by its name where one is known. Nearly every Honda talks
+/// with 29 bit only, no source has a unit of one between 700 and 7DF, so the
+/// range of the generic sweep is left out. What the list only names comes at
+/// its place in the row: the camera at B3 does not answer when it is asked at
+/// B0 at the same time.
+pub fn honda_address_sweep() -> Vec<EcuDefinition> {
+    let named = ecu_names("HONDA");
+    let mut out = ecu_definitions("HONDA");
+    let obd = generic_ecu_sweep()
+        .into_iter()
+        .filter(|d| (0x7E0..=0x7E7).contains(&d.request));
+    let units = (0..=LAST_WIDE_UNIT).filter_map(|unit| wide_unit(0x18DA_F100 | unit));
+    for mut unit in obd.chain(units) {
+        if out.iter().any(|d| d.request == unit.request) {
+            continue;
+        }
+        unit.family = "HONDA".to_string();
+        let known = named.iter().find(|d| d.request == unit.request);
+        out.push(known.cloned().unwrap_or(unit));
+    }
+    out
+}
+
+/// Fiat, Alfa Romeo, Lancia and Abarth: every unit known by name, then every
+/// other 29-bit address 18DAxxF1 and the 11-bit ones of the generic sweep. A
+/// Grande Punto swept like this answered at 10, 28, 30 and 40 (car-whisperer,
+/// see data/ecus/fiat.csv), a Giulia of 2019 at 2A as well (OBDb). It ends at
+/// [`LAST_WIDE_UNIT`].
+pub fn fiat_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_names("FIAT");
+    let known = out.len();
+    let wide = (0..=LAST_WIDE_UNIT).filter_map(|unit| wide_unit(0x18DA_F100 | unit));
+    for mut unit in wide.chain(generic_ecu_sweep()) {
+        // Nor on an address where a known unit answers.
+        let taken = |d: &EcuDefinition| d.request == unit.request || d.response == unit.request;
+        if !out[..known].iter().any(taken) {
+            unit.family = "FIAT".to_string();
+            out.push(unit);
+        }
+    }
+    out
+}
+
+/// The ids on which an Opel with PSA electrics sends itself: the fault log of
+/// the body computer and its receipt (opendbc, psa_aee2010_r3.dbc).
+const OPEL_OWN_IDS: [u32; 2] = [0x768, 0x772];
+
+/// Opel and Vauxhall: the list, then the generic sweep. Most of the list lies
+/// below 700, where the generic sweep does not ask.
+pub fn opel_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_definitions("OPEL");
+    let mut sweep = generic_ecu_sweep();
+    sweep.retain(|d| {
+        let taken = |k: &EcuDefinition| k.request == d.request || k.response == d.request;
+        !OPEL_OWN_IDS.contains(&d.request) && !out.iter().any(taken)
+    });
+    out.append(&mut sweep);
+    out
+}
+
+/// What else to ask an Opel once `answered` is known to be there. Its address
+/// tells the electrics of the car, and so where the other units are:
+/// - GM: requests from 240 to 25F, answers 400 higher (Astra K),
+/// - PSA: from 6A0 to 6BF, answers 20 lower, and from 740 to 77F, answers 100
+///   lower (Corsa-e and Mokka-e).
+///
+/// No other car gets a request there. Units of the list are not repeated.
+pub fn more_opel_units(answered: &EcuDefinition) -> Vec<EcuDefinition> {
+    if answered.family != "OPEL" || answered.extended29 {
+        return Vec::new();
+    }
+    let ids: Vec<(u32, u32)> = match (answered.request, answered.response) {
+        (q @ 0x240..=0x25F, a) if a == q + 0x400 => {
+            (0x240..=0x25F).map(|id| (id, id + 0x400)).collect()
+        }
+        (q @ 0x6A0..=0x6BF, a) if a == q - 0x20 => (0x6A0..=0x6BF)
+            .map(|id| (id, id - 0x20))
+            .chain((0x740..=0x77F).map(|id| (id, id - 0x100)))
+            .collect(),
+        _ => return Vec::new(),
+    };
+    let listed = ecu_definitions("OPEL");
+    let mut out: Vec<EcuDefinition> = ids
+        .into_iter()
+        .filter(|(id, _)| !OPEL_OWN_IDS.contains(id) && !listed.iter().any(|d| d.request == *id))
+        .map(|(request, response)| EcuDefinition {
+            response,
+            ..sweep_entry(request, EcuKind::Other)
+        })
+        .collect();
+    name_swept_units(&mut out, "OPEL");
+    for unit in &mut out {
+        unit.family = "OPEL".to_string();
+    }
+    out
+}
+
+/// Takes the unknown addresses of the other width out of the sweep of a Fiat:
+/// such a car has its units on the width it answers OBD with. The known ones
+/// stay on both. That halves the time. The sweeps of other makes stay.
+pub fn keep_width_of_fiat(list: &mut Vec<EcuDefinition>, family: &str, wide: bool) {
+    if family == "FIAT" {
+        let known = ecu_names(family);
+        list.retain(|d| d.extended29 == wide || known.iter().any(|k| k.request == d.request));
+    }
+}
+
 /// The sweep over all usual addresses for a car of this family: the generic
 /// one, or the family's own where its units answer elsewhere.
 pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
     match family {
         "RENAULT" => renault_address_sweep(),
+        "OPEL" => opel_address_sweep(),
         "NISSAN" => nissan_address_sweep(),
         "PSA" => psa_address_sweep(),
+        "GM" => gm_address_sweep(),
+        "FIAT" => fiat_address_sweep(),
+        "HONDA" => honda_address_sweep(),
         _ => generic_ecu_sweep(),
     }
+}
+
+/// Every address a unit of a GM can have: the list and its two ranges, the
+/// front camera, then the usual addresses of the other makes. The known ones
+/// go first, one of them tells whether the car is a newer one.
+fn gm_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = ecu_scan_list("GM");
+    let camera = |d: &EcuDefinition| d.request == GM_CAMERA;
+    out.extend(ecu_names("GM").into_iter().filter(camera));
+    let mut rest = generic_ecu_sweep();
+    rest.retain(|d| !out.iter().any(|k| k.request == d.request));
+    out.append(&mut rest);
+    out
 }
 
 /// What to ask of a Ford on pins 3 and 11, reachable with an adapter that
@@ -641,30 +843,18 @@ pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
 /// answers, nothing of a Ford is on that pair of the socket.
 pub const FORD_SECOND_PAIR_FIRST: [u32; 6] = [0x716, 0x726, 0x760, 0x737, 0x720, 0x733];
 
-/// What to ask on GM's single wire CAN (pin 1, GMLAN low speed): the body
-/// range of the GM list, request 0x240 to 0x24F with the answer on 0x640 to
-/// 0x64F, the known units by name and first, the BCM (241) in front.
+/// What to ask on GM's single wire CAN (pin 1, GMLAN low speed): the whole
+/// body range, the BCM (241) in front. Only that one has a name: behind the
+/// same id there can be another unit here than on pins 6 and 14 (OBDScanner
+/// says so of 242 and 24F on a Trailblazer).
 pub fn gm_single_wire_ecus() -> Vec<EcuDefinition> {
-    let mut known: Vec<EcuDefinition> = ecu_definitions("GM")
-        .into_iter()
-        .filter(|d| (0x240..=0x24F).contains(&d.request))
-        .collect();
-    known.sort_by_key(|d| d.request);
-    let mut out = known.clone();
-    for request in 0x240..=0x24Fu32 {
-        if known.iter().any(|d| d.request == request) {
-            continue;
-        }
-        out.push(EcuDefinition {
-            request,
-            response: request + 0x400,
-            family: "GM".to_string(),
-            name: format!("{}0x{request:03X}", l("Steuergerät ", "Control unit ")),
-            ..Default::default()
-        });
-    }
+    let mut out = ecu_definitions("GM");
+    out.retain(|d| d.request == GM_BCM);
+    out.extend(GM_BODY_RANGE.filter(|id| *id != GM_BCM).map(gm_body_unit));
     out
 }
+
+const GM_BCM: u32 = 0x241;
 
 /// The definition for a unit by its ids, as the UI keeps them
 /// ([`EcuDefinition::ids`]): request 6F1 with a response 6xx means BMW style
@@ -703,15 +893,34 @@ const SAAB_FAULT_LISTS: [(u32, u32); 4] = [
 /// and the other Saabs have no source for the service.
 const SAAB_9_3: &str = "YS3F";
 
-/// Marks the units whose faults a scan may read with A9 81. Only for the car
-/// with this VIN; every other list stays as it is.
-pub fn mark_saab_fault_lists(list: &mut [EcuDefinition], vin: &str) {
-    if !vin.trim().to_ascii_uppercase().starts_with(SAAB_9_3) {
-        return;
-    }
+/// The status bits of A9 81: the fault is there now, or it is stored.
+const GM_CURRENT: u8 = 0x02;
+const GM_STORED: u8 = 0x10;
+
+/// Marks the units whose faults a scan may read with A9 81: at a Saab 9-3 the
+/// four of its recording, by the VIN, at a GM (`gm`, never another make) every
+/// unit with 11 bit. Every other list stays as it is.
+pub fn mark_gm_fault_lists(list: &mut [EcuDefinition], vin: &str, gm: bool) {
+    let saab = vin.trim().to_ascii_uppercase().starts_with(SAAB_9_3);
     for unit in list {
-        unit.gm_fault_list =
-            !unit.extended29 && SAAB_FAULT_LISTS.contains(&(unit.request, unit.response));
+        let ids = (unit.request, unit.response);
+        unit.gm_fault_mask = if unit.extended29 || unit.extended_address >= 0 {
+            0
+        } else if saab {
+            // Both sources ask only the engine for the current ones as well.
+            match SAAB_FAULT_LISTS.iter().position(|known| *known == ids) {
+                Some(0) => GM_STORED | GM_CURRENT,
+                Some(_) => GM_STORED,
+                None => 0,
+            }
+        } else if gm
+            && ((0x7E0..=0x7E7).contains(&ids.0) && ids.1 == ids.0 + 8
+                || GM_BODY_RANGE.contains(&ids.0) && ids.1 == ids.0 + GM_BODY_ANSWER)
+        {
+            GM_STORED | GM_CURRENT
+        } else {
+            0
+        };
     }
 }
 
@@ -803,12 +1012,14 @@ mod tests {
                     | "MAZDA"
                     | "JLR"
                     | "GM"
+                    | "OPEL"
                     | "MERCEDES"
                     | "MG"
                     | "PORSCHE"
                     | "NISSAN"
                     | "RENAULT"
                     | "FIAT"
+                    | "HONDA"
             ) {
                 assert_eq!(
                     ecu_names(&family).len(),
@@ -995,7 +1206,119 @@ mod tests {
         assert!(narrow < generic_ecu_sweep().len(), "{narrow}");
     }
 
+    /// The list of Fiat and the wide sweep know a few 29-bit addresses only.
+    #[test]
+    fn the_fiat_sweep_asks_every_29_bit_address() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("FIAT");
+        assert_eq!(sweep, fiat_address_sweep());
+        let named = ecu_names("FIAT");
+        assert_eq!(&sweep[..named.len()], &named[..]);
+        assert!(sweep.iter().all(|d| d.family == "FIAT"));
+        let mut seen = HashSet::new();
+        assert!(sweep.iter().all(|d| seen.insert(d.request)));
+
+        let with_width = |wide: bool| {
+            let mut list = sweep.clone();
+            keep_width_of_fiat(&mut list, "FIAT", wide);
+            assert_eq!(&list[..named.len()], &named[..]);
+            list
+        };
+        // Every unit address, no tester and never a request to all units.
+        let wide = with_width(true);
+        for unit in 0x00..=0xFFu32 {
+            let request = 0x18DA_00F1 | (unit << 8);
+            let hit = wide.iter().find(|d| d.request == request);
+            assert_eq!(hit.is_some(), unit <= LAST_WIDE_UNIT, "{unit:X}");
+            assert!(hit.is_none_or(|d| d.extended29 && d.response == 0x18DA_F100 | unit));
+        }
+        assert!(!wide.iter().any(|d| d.request == 0x18DB_33F1));
+        assert!(!wide.iter().any(|d| d.request == 0x760));
+        // The models on PSA electrics answer with 11 bit.
+        let narrow = with_width(false);
+        assert!(narrow.iter().any(|d| d.request == 0x760));
+        assert!(!narrow.iter().any(|d| d.request == 0x18DA_2AF1));
+        // Not on an address where a known unit answers.
+        for unit in named.iter().filter(|d| !d.extended29) {
+            assert!(!narrow.iter().any(|d| d.request == unit.response));
+        }
+        // Other makes keep what they had.
+        let mut other = generic_ecu_sweep();
+        keep_width_of_fiat(&mut other, "FORD", true);
+        assert_eq!(other, generic_ecu_sweep());
+    }
+
     /// Issue 427: a car with 29-bit addresses and no known brand.
+    /// A Honda talks with 29 bit. The sweep asks its list first and then every
+    /// other unit address, by name where one is known.
+    #[test]
+    fn the_honda_sweep_asks_every_29_bit_address() {
+        let _lang = english();
+        let sweep = usual_ecu_sweep("HONDA");
+        assert_eq!(sweep, honda_address_sweep());
+        let list = ecu_scan_list("HONDA");
+        assert_eq!(&sweep[..list.len()], &list[..]);
+        let mut requests = HashSet::new();
+        assert!(sweep.iter().all(|d| requests.insert(d.request)));
+        assert!(sweep.iter().all(|d| d.family == "HONDA" && !d.any_answer));
+        for unit in 0..=0xEFu32 {
+            let request = 0x18DA_00F1 | (unit << 8);
+            let found = sweep.iter().find(|d| d.request == request).unwrap();
+            assert_eq!(found.response, 0x18DA_F100 | unit);
+            assert!(found.extended29);
+        }
+        // 240 units and the eight OBD addresses. No tester, nobody at large.
+        assert_eq!(sweep.len(), 248);
+        for never in [0x18DA_F1F1, 0x18DA_FFF1, 0x18DB_33F1, 0x7DF, 0x760] {
+            assert!(!requests.contains(&never), "{never:X}");
+        }
+        let place = |request: u32| sweep.iter().position(|d| d.request == request).unwrap();
+        assert_eq!(
+            sweep[place(0x18DA_B3F1)].name,
+            "Front camera, second address"
+        );
+        // Never among the sixteen that raw CAN asks at once with B0.
+        assert!(place(0x18DA_B3F1) - place(0x18DA_B0F1) > 16);
+        assert_eq!(
+            sweep[place(0x18DA_03F1)].name,
+            "High voltage battery (CR-Z)"
+        );
+    }
+
+    /// Without a brand a car with 29 bit is asked everywhere the list of Honda
+    /// asks; the names come with the brand.
+    #[test]
+    fn a_honda_of_unknown_brand_loses_no_unit_of_its_list() {
+        let _lang = english();
+        let mut wide = wide_ecu_sweep();
+        name_swept_units(&mut wide, "HONDA");
+        for unit in ecu_definitions("HONDA").iter().filter(|d| d.extended29) {
+            let found = wide.iter().find(|d| d.ids() == unit.ids());
+            assert!(found.is_some_and(|d| d.kind == unit.kind), "{unit:?}");
+        }
+    }
+
+    /// The Prologue and the ZDX of 2024 are GM cars, the CR-Z is the only one
+    /// with its battery at 03: no other Honda waits for these units.
+    #[test]
+    fn some_hondas_are_asked_for_units_of_their_own() {
+        let own = |brand: &str, model: &str, generation: &str| -> Vec<u32> {
+            let units = units_of_model("HONDA", brand, model, generation);
+            let mut out: Vec<u32> = units.iter().map(|d| d.response & 0xFF).collect();
+            out.sort_unstable();
+            out
+        };
+        assert_eq!(own("Honda", "Prologue", "I"), [0x17, 0x40, 0x45, 0xCB]);
+        assert_eq!(own("Acura", "ZDX", "II"), [0x17, 0x40, 0x45, 0xCB]);
+        assert_eq!(own("Honda", "CR-Z", "I"), [0x03, 0x04]);
+        assert!(own("Acura", "ZDX", "I").is_empty());
+        assert!(own("Honda", "Civic", "XI").is_empty());
+        let list = ecu_scan_list("HONDA");
+        for unit in [0x02, 0x06, 0x07] {
+            assert!(list.iter().any(|d| d.response == 0x18DA_F100 | unit));
+        }
+    }
+
     #[test]
     fn the_wide_sweep_asks_where_some_brand_has_a_unit() {
         let _lang = english();
@@ -1027,13 +1350,13 @@ mod tests {
     }
 
     #[test]
-    fn only_a_saab_9_3_is_asked_for_the_older_fault_list() {
+    fn only_a_saab_9_3_and_a_gm_are_asked_for_the_older_fault_list() {
         let marked = |family: &str, vin: &str| -> Vec<u32> {
             let mut list = ecu_scan_list(family);
-            mark_saab_fault_lists(&mut list, vin);
+            mark_gm_fault_lists(&mut list, vin, family == "GM");
             let mut out: Vec<u32> = list
                 .iter()
-                .filter(|d| d.gm_fault_list)
+                .filter(|d| d.gm_fault_mask != 0)
                 .map(|d| d.request)
                 .collect();
             out.sort_unstable();
@@ -1047,7 +1370,57 @@ mod tests {
         for vin in ["YS3EB49E143000001", "YK1FD49Y041000001", ""] {
             assert!(marked("SAAB", vin).is_empty(), "{vin}");
         }
-        assert!(marked("GM", "1G1AL55F067000001").is_empty());
+        assert!(marked("OPEL", "W0L0AHL3572000001").is_empty());
+        // A GM: engine, gearbox, body and brakes, none with 29 bit.
+        let gm = marked("GM", "1G1AL55F067000001");
+        for request in [0x7E0, 0x7E2, 0x241, 0x243, 0x25D] {
+            assert!(gm.contains(&request), "{request:X}");
+        }
+        assert!(gm.iter().all(|request| *request <= 0x7E7));
+
+        // Of a Saab only the engine is asked for the current faults.
+        let mut saab = ecu_scan_list("SAAB");
+        mark_gm_fault_lists(&mut saab, "YS3FD49Y041000001", false);
+        let mask = |request: u32| {
+            let unit = saab.iter().find(|d| d.request == request).unwrap();
+            unit.gm_fault_mask
+        };
+        assert_eq!((mask(0x7E0), mask(0x7E1)), (0x12, 0x10));
+    }
+
+    #[test]
+    fn a_gm_is_asked_in_its_whole_body_range() {
+        let _lang = english();
+        let list = ecu_definitions("GM");
+        let scan = ecu_scan_list("GM");
+        assert_eq!(scan[..list.len()], list[..]);
+        let mut asked = HashSet::new();
+        assert!(scan.iter().all(|d| asked.insert(d.request)));
+        for request in GM_BODY_RANGE {
+            // The camera is only named.
+            assert_eq!(asked.contains(&request), request != 0x24B, "{request:X}");
+        }
+        let unit = |request: u32| scan.iter().find(|d| d.request == request).unwrap();
+        assert_eq!(unit(0x24D).name, "Control unit 0x24D");
+        assert_eq!((unit(0x24D).response, unit(0x25F).response), (0x64D, 0x65F));
+        assert!(unit(0x257).name.starts_with("Drive motor 1"));
+        assert!(scan.iter().all(|d| d.family == "GM" && !d.any_answer));
+
+        // The newer scheme: tried only after one of its known units answered.
+        let wide: Vec<_> = scan.iter().filter(|d| needs_a_newer_gm(d)).collect();
+        assert!(wide.len() > 20);
+        assert!(wide.iter().all(|d| {
+            let address = (d.request >> 8) & 0xFF;
+            d.extended29 && d.response == 0x142A_F100 | address
+        }));
+        assert!(!needs_a_newer_gm(unit(0x14DA_11F1)) && !needs_a_newer_gm(unit(0x7E0)));
+
+        // All addresses: the camera as well, and each request once.
+        let all = usual_ecu_sweep("GM");
+        assert_eq!(all[..scan.len()], scan[..]);
+        let mut once = HashSet::new();
+        assert!(all.iter().all(|d| once.insert(d.request)));
+        assert!(once.contains(&0x24B) && once.contains(&0x760));
     }
 
     #[test]
@@ -1242,7 +1615,8 @@ mod tests {
                 assert!(known.len() >= 6, "{family}");
             }
             if !is_partial_list(&family) {
-                assert_eq!(scan.len(), known.len(), "{family}");
+                // A GM has a sweep of its own behind the list.
+                assert!(scan.len() == known.len() || family == "GM", "{family}");
                 continue;
             }
             // The known units first, every address of the sweep once.
@@ -1538,6 +1912,63 @@ mod tests {
         assert!(has("TOYOTA", 0x7B0) && has("TOYOTA", 0x7D0));
     }
 
+    /// An Opel is asked at its list. The first answer tells whether it has the
+    /// electrics of GM or of PSA, and only then the rest of that range follows.
+    #[test]
+    fn an_opel_is_asked_further_where_a_unit_has_answered() {
+        let _lang = english();
+        let list = ecu_scan_list("OPEL");
+        let of = |request: u32| list.iter().find(|d| d.request == request).unwrap();
+        let ids = |units: &[EcuDefinition]| -> Vec<(u32, u32)> {
+            units.iter().map(|d| (d.request, d.response)).collect()
+        };
+        for (request, response) in [(0x241, 0x641), (0x242, 0x642), (0x243, 0x643)] {
+            assert_eq!(of(request).response, response);
+        }
+        assert_eq!(of(0x243).name, "Brakes and ABS (Astra K)");
+
+        let gm = more_opel_units(of(0x241));
+        assert_eq!(gm.len(), 0x20 - 3);
+        assert!(gm.iter().all(|d| d.response == d.request + 0x400));
+        assert!(gm.iter().any(|d| d.name == "Control unit 0x24A"));
+        let psa = more_opel_units(of(0x6B4));
+        assert!(ids(&psa).contains(&(0x6B6, 0x696)));
+        assert!(ids(&psa).contains(&(0x752, 0x652)));
+        for request in [0x6B4, 0x74A, 0x768, 0x772] {
+            assert!(psa.iter().all(|d| d.request != request), "{request:X}");
+        }
+        // Nothing is sent where one of these units answers.
+        for units in [&gm, &psa] {
+            assert!(units.iter().all(|d| d.family == "OPEL"));
+            for unit in units.iter() {
+                assert!(units.iter().all(|d| d.request != unit.response));
+            }
+        }
+        // The OBD engine tells nothing, nor does a unit of another make.
+        assert!(more_opel_units(of(0x7E0)).is_empty());
+        let saab = ecu_definitions("SAAB");
+        assert!(saab.iter().all(|d| more_opel_units(d).is_empty()));
+
+        // The search over all addresses begins with the list.
+        let sweep = usual_ecu_sweep("OPEL");
+        assert_eq!(sweep[..list.len()], list[..]);
+        let mut requests: Vec<u32> = sweep.iter().map(|d| d.request).collect();
+        assert!(requests.contains(&0x760) && !requests.contains(&0x250));
+        requests.sort_unstable();
+        requests.dedup();
+        assert_eq!(requests.len(), sweep.len());
+
+        let own = |model: &str| -> Vec<u32> {
+            units_of_model("OPEL", "Opel", model, "I")
+                .iter()
+                .map(|d| d.request)
+                .collect()
+        };
+        assert_eq!(own("Ampera").len(), 5);
+        assert_eq!(own("Ampera-e").len(), 3);
+        assert!(own("Zafira").is_empty());
+    }
+
     /// Read on one Rogue and on the Ariya: only those are asked, and every
     /// other car of the family gets the name when it has such a unit.
     #[test]
@@ -1774,11 +2205,12 @@ mod tests {
         }
 
         let gm = gm_single_wire_ecus();
-        assert_eq!(gm.len(), 16);
+        assert_eq!(gm.len(), 32);
         assert_eq!((gm[0].request, gm[0].response), (0x241, 0x641));
         assert!(gm[0].name.contains("BCM"));
-        assert_eq!((gm[1].request, gm[1].response), (0x243, 0x643));
-        assert!(gm[1].name.contains("EBCM"));
+        // Another unit than on pins 6 and 14 can sit there.
+        let brakes = gm.iter().find(|d| d.request == 0x243).unwrap();
+        assert_eq!(brakes.name, "Control unit 0x243");
         assert!(gm.iter().all(|d| d.response == d.request + 0x400));
         assert!(gm.iter().any(|d| d.name == "Control unit 0x24F"));
     }

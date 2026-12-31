@@ -170,6 +170,9 @@ const ECU_TABLE: EcuTableRow[] = [
   ["HONDA", 0x18DA01F1, 0x18DAF101, 1, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["HONDA", 0x18DA16F1, 0x18DAF116, 1, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["HONDA", 0x18DA15F1, 0x18DAF115, 1, -1, 15, "Ladegerät", "Charger"],
+  ["HONDA", 0x18DA02F1, 0x18DAF102, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
+  ["HONDA", 0x18DA06F1, 0x18DAF106, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
+  ["HONDA", 0x18DA07F1, 0x18DAF107, 1, -1, 16, "Hybridantrieb (Aufgabe unklar)", "Hybrid drive unit (task not clear)"],
   ["HONDA", 0x18DA26F1, 0x18DAF126, 1, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["HONDA", 0x18DAB0F1, 0x18DAF1B0, 1, -1, 17, "Frontradar", "Front radar"],
   ["HONDA", 0x18DAB5F1, 0x18DAF1B5, 1, -1, 17, "Frontkamera", "Front camera"],
@@ -226,6 +229,7 @@ const ECU_TABLE: EcuTableRow[] = [
   ["FIAT", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["FIAT", 0x18DA18F1, 0x18DAF118, 1, -1, 1, "Getriebesteuerung", "Transmission control"],
   ["FIAT", 0x7E1, 0x7E9, 0, -1, 1, "Getriebesteuerung", "Transmission control"],
+  ["FIAT", 0x18DA28F1, 0x18DAF128, 1, -1, 17, "Steuergerät 28 (Aufgabe unklar)", "Control unit 28 (task not clear)"],
   ["FIAT", 0x18DA30F1, 0x18DAF130, 1, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["FIAT", 0x18DA40F1, 0x18DAF140, 1, -1, 7, "Bordnetzsteuergerät (BCM)", "Body control (BCM)"],
   ["FIAT", 0x6B4, 0x694, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
@@ -513,7 +517,36 @@ function psaAddressSweep(): EcuDefinition[] {
 // The sweep for a brand, as in usual_ecu_sweep().
 function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "RENAULT" || family === "NISSAN") return allianceAddressSweep(family);
+  if (family === "FIAT") return fiatAddressSweep();
+  if (family === "HONDA") return hondaAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
+}
+
+// Fiat, Alfa Romeo and Lancia: every address on 29 bit, as in
+// fiat_address_sweep() at a car that answers OBD there.
+function fiatAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("FIAT");
+  const out = [...known];
+  for (let unit = 0; unit <= 0xef; unit++) {
+    const request = 0x18da00f1 + unit * 0x100;
+    if (known.some((d) => d.request === request)) continue;
+    out.push({ ...sweepEntry(request, Kind.Other), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
+}
+
+// Honda and Acura: every 29-bit unit address, as in honda_address_sweep().
+function hondaAddressSweep(): EcuDefinition[] {
+  const out = [...ecuDefinitions("HONDA")];
+  const add = (unit: EcuDefinition) => {
+    if (!out.some((d) => d.request === unit.request)) out.push(unit);
+  };
+  for (const unit of genericEcuSweep().slice(0, 8)) add(unit);
+  for (let unit = 0; unit <= 0xef; unit++) {
+    const kind = unit >= 0x10 && unit <= 0x17 ? Kind.Engine : unit >= 0x18 && unit <= 0x1f ? Kind.Gearbox : Kind.Other;
+    add({ ...sweepEntry(0x18da00f1 + unit * 0x100, kind), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
 }
 
 function bmwAddressSweep(): EcuDefinition[] {

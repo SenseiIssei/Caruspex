@@ -72,6 +72,7 @@ mod truck;
 mod truck_check;
 mod uds;
 mod uds_ford;
+mod uds_gm;
 mod uds_vag;
 mod used_car;
 mod watch;
@@ -556,6 +557,9 @@ pub struct Worker {
     found_units: Vec<(u32, u32, bool)>,
     /// Those of them that answered on `uds_bus` and not on pins 6 and 14.
     other_bus_units: Vec<(u32, u32, bool)>,
+    /// The last scan was one of a GM: its units may be asked for their faults
+    /// with GM's older service.
+    gm_scan: bool,
     /// The faults of the units the last search found, by request and
     /// response, for the used car check. `None` until one ran to its end.
     unit_faults: Option<HashMap<(u32, u32), Vec<UnitFault>>>,
@@ -805,6 +809,7 @@ impl Worker {
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
             other_bus_units: Vec::new(),
+            gm_scan: false,
             unit_faults: None,
             cluster_km: None,
             bmw_found: (String::new(), Vec::new()),
@@ -1507,6 +1512,8 @@ mod silence_tests;
 pub(crate) mod tests;
 #[cfg(test)]
 mod uds_ford_tests;
+#[cfg(test)]
+mod uds_gm_tests;
 #[cfg(test)]
 mod write_tests;
 
