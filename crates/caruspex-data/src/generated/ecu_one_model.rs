@@ -304,4 +304,11 @@ pub(crate) static ONE_MODEL: &[(&str, u32, &str)] = &[
     ("RENAULT", 0x7C8, "Renault 5"),
     ("RENAULT", 0x7DD, "Renault 5"),
     ("FIAT", 0x18DAF117, "Giulia Quadrifoglio"),
+    ("MAZDA", 0x739, "MX-5"),
+    ("MAZDA", 0x7BF, "MX-5"),
+    ("MAZDA", 0x73E, "MX-5"),
+    ("MAZDA", 0x7CC, "MX-5"),
+    ("MAZDA", 0x77B, "MX-5"),
+    ("MAZDA", 0x7BA, "MX-5"),
+    ("MAZDA", 0x73C, "MX-5"),
 ];

@@ -22,6 +22,7 @@ use caruspex_vehicles::catalog::{
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
+use super::uds_ford::SecondPair;
 use super::{Worker, silence};
 use crate::rows::*;
 use crate::texts::{args, w};
@@ -403,8 +404,13 @@ impl Worker {
             return;
         }
         // With an adapter whose switch the user turns.
-        if family == "FORD@SWITCH" {
-            self.scan_behind_switch();
+        let behind_switch = match family {
+            "FORD@SWITCH" => Some(SecondPair::Ford),
+            "MAZDA@SWITCH" => Some(SecondPair::Mazda),
+            _ => None,
+        };
+        if let Some(pair) = behind_switch {
+            self.scan_behind_switch(pair);
             return;
         }
         self.uds_bus = bus;
@@ -730,9 +736,11 @@ impl Worker {
             }
         }
         // A Ford has units on the second pair of the socket that do not hear
-        // what is asked on the first.
-        let ford = bus == StnBus::HighSpeed && self.scans_a_ford(family);
-        let mut other_bus = if ford && !self.reaches_second_pair() {
+        // what is asked on the first. Of a Mazda that is not known, so nothing
+        // is said when the adapter does not get there.
+        let pair = (self.has_second_pair(family)).filter(|_| bus == StnBus::HighSpeed);
+        let reached = self.reaches_second_pair();
+        let mut other_bus = if pair == Some(SecondPair::Ford) && !reached {
             w(
                 "Nur der erste CAN-Bus der Buchse wurde gefragt. Bei vielen Ford hängen Airbag, Bremsen, Klimaanlage oder Türen am zweiten (Pins 3 und 11). Dieser Adapter kommt dort nicht hin, ein OBDLink EX oder MX+ schon.",
                 "Only the first CAN bus of the socket was asked. On many Fords the airbag, brakes, climate control or doors are on the second one (pins 3 and 11). This adapter does not get there, an OBDLink EX or MX+ does.",
@@ -747,9 +755,12 @@ impl Worker {
                 "If it has a switch HS/MS, turn it to MS and choose the entry for the switch on the page All control units.",
             );
         }
-        if ford && other_bus.is_empty() && !self.cancelled() && !self.elm.link_lost() {
-            let list = self.second_pair_list(family.is_empty());
-            match self.scan_second_pair(&list, turn) {
+        if let Some(pair) = pair.filter(|_| reached)
+            && !self.cancelled()
+            && !self.elm.link_lost()
+        {
+            let list = self.second_pair_list(pair, family.is_empty());
+            match self.scan_second_pair(pair, &list, turn) {
                 Ok(found) => {
                     present += found.present;
                     with_faults += found.with_faults;
