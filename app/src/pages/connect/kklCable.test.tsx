@@ -1,5 +1,5 @@
-// A KKL cable where an adapter is expected (issue 605): the page says where
-// it works, before the attempt and after it.
+// A KKL cable where an adapter is expected (issue 605): the page says
+// so and connects over it, before the attempt and after it.
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { ConnectHelp, SerialPortInfo } from "../../api";
@@ -24,7 +24,7 @@ import { connectHelp } from "../../api/mock/advice";
 import ConnectPage from "../ConnectPage";
 import { maybeKklCable } from "./shared";
 
-const BUTTON = "Zur KKL-Seite";
+const BUTTON = "Über das KKL-Kabel verbinden";
 const QUESTION = "Ist das ein KKL-Kabel";
 const SEARCH = "Alle Adapter suchen";
 const ch340 = { device: "/dev/ttyUSB0", description: "ttyUSB0", likelyAdapter: true, chipGuess: "CH340" } as SerialPortInfo;
@@ -50,7 +50,7 @@ it("asks nothing about a port without a known chip, unless its name says KKL", (
   expect(maybeKklCable({ ...ch340, chipGuess: "", description: "VAG KKL USB" })).toBe(true);
 });
 
-it("leads to the KKL page after only the echo came back, not to another search", () => {
+it("connects over the cable after only the echo came back, instead of another search", () => {
   const found: ConnectHelp = connectHelp({ kind: "usb", portOpened: true, adapterAnswered: false, onlyEcho: true, baudsTried: [38400] });
   expect(found.items.filter((i) => i.state !== "fine").map((i) => i.id)).toEqual(["kkl"]);
   now.help = found;

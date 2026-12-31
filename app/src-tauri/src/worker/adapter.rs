@@ -100,6 +100,9 @@ impl Worker {
 
     /// What the adapter measures at the socket.
     pub(super) fn adapter_volts(&mut self) -> Option<f64> {
+        if self.kkl_cable_lent() {
+            return None;
+        }
         let result = self.elm.send("ATRV", 1000);
         result.lines.iter().find_map(|line| {
             let text: String = line.trim().chars().filter(|&c| c != 'V').collect();

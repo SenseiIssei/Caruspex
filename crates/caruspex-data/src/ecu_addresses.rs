@@ -736,15 +736,42 @@ pub fn fiat_address_sweep() -> Vec<EcuDefinition> {
 /// ends in 0 to 7 and answers 8 above it (data/ecus/subaru.csv), so the ids
 /// where they answer are left out. The generic sweep asks those as well.
 pub fn subaru_address_sweep() -> Vec<EcuDefinition> {
-    let mut out = ecu_names("SUBARU");
+    sweep_of_eight_above("SUBARU")
+}
+
+fn sweep_of_eight_above(family: &str) -> Vec<EcuDefinition> {
+    let mut out = ecu_names(family);
     let mut sweep = generic_ecu_sweep();
     sweep.retain(|d| d.request & 8 == 0 && !out.iter().any(|k| k.ids().0 == d.request));
     for unit in &mut sweep {
         unit.any_answer = false;
-        unit.family = "SUBARU".to_string();
+        unit.family = family.to_string();
     }
     out.append(&mut sweep);
     out
+}
+
+/// Jaguar and Land Rover: every unit known by name, then the other 11-bit
+/// addresses, where all known units answer 8 above the request as at Subaru,
+/// and every address 18DAxxF1 up to [`LAST_WIDE_UNIT`]. The Discovery 3 has its
+/// units on 29 bit (data/ecus/jlr.csv). A car has only one of the two, see
+/// [`keep_own_width`].
+pub fn jlr_address_sweep() -> Vec<EcuDefinition> {
+    let mut out = sweep_of_eight_above("JLR");
+    for mut unit in (0..=LAST_WIDE_UNIT).filter_map(|unit| wide_unit(0x18DA_F100 | unit)) {
+        if !out.iter().any(|d| d.request == unit.request) {
+            unit.family = "JLR".to_string();
+            out.push(unit);
+        }
+    }
+    out
+}
+
+/// Whether the list of the family is of no use for a car that answers OBD with
+/// 29 bit: the scan then asks the family's sweep right away. The names of
+/// Jaguar and Land Rover are from cars with 11 bit, except engine and gearbox.
+pub fn sweeps_when_wide(family: &str) -> bool {
+    family == "JLR"
 }
 
 /// How far below the request the units of a Chrysler, Dodge, Jeep and Ram
@@ -954,10 +981,13 @@ pub fn volvo_second_pair_ecus(all: bool) -> Vec<EcuDefinition> {
 
 /// Takes the unknown addresses of the other width out of the sweep of a Fiat or
 /// a Chrysler: such a car has its units on the width it answers OBD with. The
-/// known ones stay on both. That halves the time. The sweeps of other makes
-/// stay.
+/// known ones stay on both. That halves the time. At a Jaguar or Land Rover the
+/// known ones go as well: on the recordings of a Discovery 3 nobody speaks with
+/// 11 bit. The sweeps of other makes stay.
 pub fn keep_own_width(list: &mut Vec<EcuDefinition>, family: &str, wide: bool) {
-    if matches!(family, "FIAT" | "CHRYSLER") {
+    if family == "JLR" {
+        list.retain(|d| d.extended29 == wide);
+    } else if matches!(family, "FIAT" | "CHRYSLER") {
         let known = ecu_names(family);
         list.retain(|d| d.extended29 == wide || known.iter().any(|k| k.request == d.request));
     }
@@ -977,6 +1007,7 @@ pub fn usual_ecu_sweep(family: &str) -> Vec<EcuDefinition> {
         "CHRYSLER" => chrysler_address_sweep(),
         "VOLVO" => volvo_address_sweep(),
         "SUBARU" => subaru_address_sweep(),
+        "JLR" => jlr_address_sweep(),
         _ => generic_ecu_sweep(),
     }
 }
@@ -1599,6 +1630,56 @@ mod tests {
             assert!(unit.request & 8 != 0 || seen.contains(&unit.ids()));
         }
         assert_eq!(sweep.len(), 150);
+    }
+
+    /// On 11 bit the list and the ids that end in 0 to 7, on 29 bit every unit
+    /// address. No car is asked on both.
+    #[test]
+    fn the_jaguar_sweep_asks_one_width_and_half_the_ids() {
+        let _lang = english();
+        let named = ecu_names("JLR");
+        for unit in named.iter().filter(|d| !d.extended29) {
+            assert_eq!(unit.request & 8, 0, "{:X}", unit.request);
+            assert_eq!(unit.response, unit.request + 8);
+        }
+        let of_width = |wide: bool| {
+            let mut out = usual_ecu_sweep("JLR");
+            keep_own_width(&mut out, "JLR", wide);
+            assert!(out.iter().all(|d| d.extended29 == wide));
+            assert!(out.iter().all(|d| d.family == "JLR" && !d.any_answer));
+            let ids: HashSet<u32> = out.iter().map(|d| d.request).collect();
+            assert_eq!(ids.len(), out.len());
+            out
+        };
+        let narrow = of_width(false);
+        assert_eq!(narrow.len(), 128);
+        assert_eq!(narrow[0].request, 0x7E0);
+        // 760 and 761 have no name but have answered (OBDb).
+        for id in [0x760, 0x761, 0x716, 0x7C3] {
+            assert!(narrow.iter().any(|d| d.request == id), "{id:X}");
+        }
+        let wide = of_width(true);
+        assert_eq!(wide.len(), 0xF0);
+        let first: Vec<u32> = wide.iter().take(2).map(|d| d.request).collect();
+        assert_eq!(first, [0x18DA_10F1, 0x18DA_18F1]);
+        assert_eq!(wide[0].name, "Engine control (18DA10F1)");
+        // Nothing goes to the addresses of testers and of all units at once.
+        assert!(
+            wide.iter()
+                .all(|d| (d.request >> 8) & 0xFF <= LAST_WIDE_UNIT)
+        );
+    }
+
+    /// Only the Discovery 3 has engine and gearbox on 29 bit in the list.
+    #[test]
+    fn a_discovery_3_is_asked_with_29_bit() {
+        let own = |generation: &str| -> Vec<u32> {
+            let units = units_of_model("JLR", "Land Rover", "Discovery", generation);
+            units.iter().map(|d| d.request).collect()
+        };
+        assert_eq!(own("3"), [0x18DA_10F1, 0x18DA_18F1]);
+        assert!(own("4").is_empty());
+        assert!(ecu_definitions("JLR").iter().all(|d| !d.extended29));
     }
 
     #[test]
@@ -2282,7 +2363,8 @@ mod tests {
         assert_eq!(name("JLR", 0x737), "Airbag (I-Pace)");
         // One pair of brackets, not two.
         assert_eq!(name("JLR", 0x730), "Lenkhilfe (EPS, I-Pace)");
-        assert_eq!(name("JLR", 0x7E0), "Motorsteuerung");
+        // The Discovery 3 has its engine at another address.
+        assert_eq!(name("JLR", 0x7E0), "Motorsteuerung (7E0)");
         assert_eq!(name("NISSAN", 0x748), "Allradkupplung (Rogue 2026)");
         // Read on one car each.
         assert_eq!(name("OPEL", 0x6AD), "Bremsen und ABS (Mokka-e)");

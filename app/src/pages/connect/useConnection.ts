@@ -106,6 +106,15 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
     // How to connect, which "Auto komplett prüfen" can do once more.
     let way: (() => void) | undefined;
     switch (override?.mode ?? s.mode) {
+      case "kkl": {
+        // No ELM327 in the cable and only one protocol, so no order. The port
+        // is not kept as lastPort: auto-connect looks for an ELM327 there.
+        const device = override?.port ?? s.port;
+        markConnecting(device ? t(MW, "Verbinde über %1 ...", device) : t(MW, "Suche den Adapter an allen Anschlüssen ..."));
+        const route = remembered("kkl", (r) => !device || r.device === device);
+        way = () => void call("open_kkl_obd", { device, remembered: route });
+        break;
+      }
       case "bmw":
         // The K+DCAN and KKL cable talk to the units on the BMW page.
         setProMode(true);

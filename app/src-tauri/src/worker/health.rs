@@ -234,9 +234,18 @@ impl Worker {
 
         // Live series: only what the car offers.
         let supported = self.with_obd(|o| o.supported_pids());
+        // Over a KKL cable: what is not quite the standard value is no value
+        // to judge a car by.
+        let foreign: Vec<i32> = self
+            .kkl_sources()
+            .iter()
+            .filter(|s| !s.standard)
+            .map(|s| i32::from(s.pid))
+            .collect();
         let pids: Vec<i32> = health_check::health_live_pids()
             .iter()
             .copied()
+            .filter(|p| !foreign.contains(p))
             .filter(|p| supported.is_empty() || supported.contains(p))
             .collect();
         // Many cars do not tell their voltage. The adapter measures it.

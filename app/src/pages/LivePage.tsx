@@ -730,7 +730,6 @@ function CarLivePage() {
             {tr("Warnton")}
           </Check>
         ) : null}
-        <span className="spacer" />
         {onKLine && (
           <span className="hint live-hint">{tr("Die Werte laufen einzeln über den Bus, daher aktualisiert es auf der K-Line gemächlich.")}</span>
         )}
