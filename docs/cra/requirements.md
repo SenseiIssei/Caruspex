@@ -1,6 +1,6 @@
 # Essential requirements: how Caruspex meets them
 
-Status: 30 December 2026, Caruspex 0.40. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
+Status: 31 December 2026, Caruspex 0.41. Mapping of Annex I of the Cyber Resilience Act (Regulation (EU)
 2024/2847) to the code and the processes of Caruspex. Caruspex is currently outside the scope of the CRA
 ([scope.md](scope.md)); the table shows what is in place and what a manufacturer would still have to add.
 Legend: **met**, **partly**, **open**, **n/a** (not applicable, with the reason in
