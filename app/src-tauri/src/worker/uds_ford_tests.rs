@@ -75,6 +75,7 @@ fn the_scan_of_a_ford_goes_on_at_the_second_pair_at_the_speed_of_the_car() {
                 request,
                 response: request + 8,
                 extended29: false,
+                bus: String::new(),
                 name: "unit".into(),
             });
             let events = sink.take();
@@ -157,6 +158,7 @@ fn an_adapter_with_a_switch_reaches_the_second_pair_once_it_is_turned() {
                 request: 0x726,
                 response: 0x72E,
                 extended29: false,
+                bus: String::new(),
                 name: "unit".into(),
             });
             let events = sink.take();

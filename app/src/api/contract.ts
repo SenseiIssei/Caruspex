@@ -373,7 +373,7 @@ export interface Commands {
   scan_uds: Cmd<{ family: string; known?: KnownUnit[]; full?: boolean }, void>;
   // Asks one unit the last scan left out (uds_scan_started, leftOut).
   ask_left_out_unit: Cmd<{ request: number }, void>;
-  clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
+  clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; bus?: string; name: string }, void>;
 
   // --- Writing to the car ----------------------------------------------------------
   // Only names and numbers: what may be written is a fixed list in the driver.

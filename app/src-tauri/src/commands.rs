@@ -1797,6 +1797,7 @@ pub(crate) fn clear_uds_ecu(
     request: u32,
     response: u32,
     extended29: bool,
+    bus: Option<String>,
     name: String,
 ) {
     job(
@@ -1805,6 +1806,7 @@ pub(crate) fn clear_uds_ecu(
             request,
             response,
             extended29,
+            bus: bus.unwrap_or_default(),
             name,
         },
     );

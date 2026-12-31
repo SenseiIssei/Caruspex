@@ -101,7 +101,7 @@ function UnitsStep({ state }: { state: StepState }) {
       {started && units.length > 0 ? (
         <ul className="read-all-units">
           {units.map((u) => (
-            <li key={`${u.request}-${u.response}`} className={hasFaults(u) ? "bad" : undefined}>
+            <li key={`${u.request}-${u.response}-${u.bus ?? ""}`} className={hasFaults(u) ? "bad" : undefined}>
               {unitName(u)}
               {hasFaults(u) ? <strong>{u.dtcs.filter(isActive).length}</strong> : null}
               {!u.dtcsRead ? <span className="faint">{tr("Fehler nicht lesbar")}</span> : null}
