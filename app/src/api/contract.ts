@@ -559,6 +559,9 @@ export interface Events {
   readiness_detail: ReadinessDetail;
   raw_reply: { reply: string };
   kkl_connected: { connected: boolean; identification: string };
+  // The unit the KKL cable of the connection talks to now; "" when a page took
+  // the cable and has not addressed one yet.
+  kkl_unit: { name: string };
   // Which measuring block a value of the KKL connection comes from. standard:
   // whether it is quite the value OBD means by that PID.
   kkl_sources: { sources: { pid: number; block: number; standard: boolean }[] };

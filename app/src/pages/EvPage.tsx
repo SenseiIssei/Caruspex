@@ -9,12 +9,14 @@ import type { CustomRow, PidPackInfo } from "../api";
 import { Icon } from "../components/Icon";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
+import { KklCannot } from "../components/KklInfo";
 import { Button, Card, EmptyState, Page, PageHeader, Select, Value } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
 import { quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
+import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import { batteryCharge, batteryHealth, cellSpread, inVolts } from "./ev/battery";
 import "./EvPage.css";
@@ -37,6 +39,7 @@ const quietKeys = (pack: PidPackInfo | undefined) => (pack?.values ?? []).filter
 export default function EvPage() {
   useUnits();
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
   const identity = useSession((s) => s.identity);
   const vin = useSession((s) => s.vin);
   // The pack picked by hand, and for which car: when the link was lost
@@ -241,15 +244,27 @@ export default function EvPage() {
   // empty tiles.
   const empty = cells.size === 0;
 
+  const header = (
+    <PageHeader
+      eyebrow={tr("Messen")}
+      title={tr("Akku von E-Auto und Hybrid")}
+      subtitle={tr(
+        "Akkugesundheit, Ladestand, Zellen und Temperaturen direkt aus dem Batteriesteuergerät. Die Werte kommen aus belegten Herstellerlisten, die Quelle steht bei jedem Wert.",
+      )}
+    />
+  );
+  if (overKkl) {
+    return (
+      <Page className="ev-page">
+        {header}
+        <KklCannot text={kkl("Akkudaten von E-Autos und Hybriden gibt es nur über einen OBD-Adapter, nicht über das KKL-Kabel.")} />
+      </Page>
+    );
+  }
+
   return (
     <Page className="ev-page">
-      <PageHeader
-        eyebrow={tr("Messen")}
-        title={tr("Akku von E-Auto und Hybrid")}
-        subtitle={tr(
-          "Akkugesundheit, Ladestand, Zellen und Temperaturen direkt aus dem Batteriesteuergerät. Die Werte kommen aus belegten Herstellerlisten, die Quelle steht bei jedem Wert.",
-        )}
-      />
+      {header}
 
       <div className="ev-bar">
         <Select<string>

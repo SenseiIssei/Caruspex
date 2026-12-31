@@ -71,6 +71,12 @@ export interface UnitVin {
 export interface SessionState {
   link: Link;
   linkText: string;
+  // The unit a KKL cable talks to right now, "01 Motor"; "" while a page has
+  // the cable and has not said which.
+  kklUnit: string;
+  // Which measuring block the values of that connection come from, by PID.
+  // standard: quite the value OBD means by it.
+  kklSources: Readonly<Record<number, { block: number; standard: boolean }>>;
   connected: boolean;
   reconnecting: boolean;
   busy: boolean;
@@ -159,6 +165,8 @@ export interface LineUnit extends FunctionUnit {
 const initial: SessionState = {
   link: "offline",
   linkText: "",
+  kklUnit: "",
+  kklSources: {},
   connected: false,
   reconnecting: false,
   busy: false,
@@ -821,6 +829,8 @@ export function startSession(): void {
   });
 
   on("kkl_message", ({ message }) => appendLog(message));
+  on("kkl_unit", ({ name }) => session.set({ kklUnit: name }));
+  on("kkl_sources", ({ sources }) => session.set({ kklSources: Object.fromEntries(sources.map(({ pid, ...source }) => [pid, source])) }));
 
   on("adapter_found", ({ device }) => {
     const values = { ...settingsStore.get().values, lastPort: device };

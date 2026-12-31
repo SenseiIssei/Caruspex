@@ -8,7 +8,7 @@ import { Button, Select, type Option } from "../components/ui";
 import { t, translator, type Translator } from "../i18n";
 import { kklOnlyReads, noKLineCable, noKklCable } from "../lib/platform";
 import { ReportButton } from "../shell/ProblemHost";
-import { ADAPTER_DEVICE, adapterOnlyReadsNote, noWayOnPhone, onlyReadsNote, useAdapterForOlder } from "../state/kLine";
+import { ADAPTER_DEVICE, adapterOnlyReadsNote, kkl, noWayOnPhone, onlyReadsNote, useAdapterForOlder } from "../state/kLine";
 import { lastCable, noteChips } from "../state/problem";
 import { useSession } from "../state/session";
 import "./Workshop.css";
@@ -150,6 +150,15 @@ export function KklState({ connected, text }: { connected: boolean; text: string
     </div>
   );
 }
+
+// Over the KKL cable the app is connected with, these pages open a unit on
+// that same cable: there is no port to choose and nothing to plug in.
+export const borrowsCable = () =>
+  kkl(
+    "Caruspex ist schon über das KKL-Kabel verbunden. Diese Seite spricht über dasselbe Kabel direkt mit dem Steuergerät. Solange es geöffnet ist, pausieren die anderen Seiten, danach geht es dort weiter.",
+  );
+export const cableButton = (open: boolean) => (open ? kkl("Steuergerät schließen") : kkl("Steuergerät öffnen"));
+export const cableWaiting = () => kkl("Kabel verbunden, Steuergerät noch nicht geöffnet");
 
 // The last message of the K-line Worker under a card, red for errors.
 export function KklMessage({ text, error }: { text: string; error: boolean }) {
