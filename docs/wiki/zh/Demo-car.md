@@ -45,6 +45,9 @@
 | `refuel-and-disconnect` | 在固定时间给油箱加油，并且连接断开 |
 | `intermittent-faults` | 随机出现的故障和无应答 |
 | `wrong-fuel-sender` | CAN，实际油量为 50 % 时显示 75 % 的燃油传感器，带有晃动，并在 015E 提供燃油消耗率 |
+| `random-drive-car` | CAN，行驶路线和物理计算均为随机并以公式编写的汽车 |
+| `tank-sim-random-van` | J1850 PWM，油箱和加油过程随机的厢式车，带有真实感噪声；燃油液位仅通过 2216C1 提供 |
+| `tank-sim-random-van-low-noise` | J1850 PWM，同一辆厢式车，低噪声 |
 
 ### 不通过页面启动车辆包
 

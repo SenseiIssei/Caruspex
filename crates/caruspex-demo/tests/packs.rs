@@ -94,7 +94,10 @@ fn builtin_packs_are_the_shipped_profiles() {
             "multi-ecu-legacy",
             "refuel-and-disconnect",
             "intermittent-faults",
-            "wrong-fuel-sender"
+            "wrong-fuel-sender",
+            "random-drive-car",
+            "tank-sim-random-van",
+            "tank-sim-random-van-low-noise"
         ]
     );
     for pack in builtin_packs() {

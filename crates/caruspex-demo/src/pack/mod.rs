@@ -143,6 +143,21 @@ const BUILTIN: &[BuiltinPack] = &[
         json: include_str!("../../packs/wrong-fuel-sender.json"),
         variant: None,
     },
+    BuiltinPack {
+        id: "random-drive-car",
+        json: include_str!("../../packs/random-drive-car.json"),
+        variant: None,
+    },
+    BuiltinPack {
+        id: "tank-sim-random-van",
+        json: include_str!("../../packs/tank-sim-random-van.json"),
+        variant: None,
+    },
+    BuiltinPack {
+        id: "tank-sim-random-van-low-noise",
+        json: include_str!("../../packs/tank-sim-random-van-low-noise.json"),
+        variant: None,
+    },
 ];
 
 impl VehiclePack {

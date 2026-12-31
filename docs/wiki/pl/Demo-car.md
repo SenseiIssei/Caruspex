@@ -48,6 +48,9 @@ To samo ziarno powtarza przebieg.
 | `refuel-and-disconnect` | o ustalonej porze bak zostaje zatankowany, a połączenie się urywa |
 | `intermittent-faults` | usterki i cisza, które pojawiają się losowo |
 | `wrong-fuel-sender` | CAN, czujnik paliwa, który pokazuje 75 % przy rzeczywistym poziomie 50 %, z chlupotaniem, oraz zużycie paliwa pod 015E |
+| `random-drive-car` | CAN, samochód, którego trasa i fizyka są losowe i zapisane jako wzory |
+| `tank-sim-random-van` | J1850 PWM, furgon z losowym zbiornikiem i tankowaniem oraz realistycznym szumem; poziom paliwa tylko przez 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, ten sam furgon z niewielkim szumem |
 
 ### Uruchamianie pakietu bez tej strony
 

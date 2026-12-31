@@ -45,6 +45,9 @@
 | `refuel-and-disconnect` | 정해진 시각에 연료가 채워지고 연결이 끊김 |
 | `intermittent-faults` | 우연히 생기는 고장과 무응답 |
 | `wrong-fuel-sender` | CAN, 실제 잔량이 50 %일 때 75 %로 표시하는 연료 센서, 출렁임 포함, 연료 소비율은 015E |
+| `random-drive-car` | CAN, 주행 경로와 물리 계산이 무작위이며 수식으로 작성된 자동차 |
+| `tank-sim-random-van` | J1850 PWM, 연료 탱크와 주유 과정이 무작위인 밴, 현실적인 잡음 포함. 연료 잔량은 2216C1로만 제공 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, 같은 밴, 잡음이 적음 |
 
 ### 페이지 없이 팩 시작하기
 

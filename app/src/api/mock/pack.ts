@@ -30,6 +30,9 @@ const PACK_LIST = [
   { id: "multi-ecu-legacy", de: "Zwei Steuergeräte auf J1850 VPW", en: "Two units on J1850 VPW", protocol: "2" },
   { id: "intermittent-faults", de: "Zeitweise Fehler", en: "Intermittent faults", protocol: "6" },
   { id: "wrong-fuel-sender", de: "Falscher Tankgeber", en: "Wrong fuel sender", protocol: "6" },
+  { id: "random-drive-car", de: "Auto mit zufälliger Fahrt und Formelphysik", en: "Randomized demo car (formula physics & route)", protocol: "6" },
+  { id: "tank-sim-random-van", de: "Transporter mit Tanksimulation (J1850 PWM, realistisches Rauschen)", en: "Tank simulator van (J1850 PWM, realistic noise, from formulas)", protocol: "1" },
+  { id: "tank-sim-random-van-low-noise", de: "Transporter mit Tanksimulation (J1850 PWM, geringes Rauschen)", en: "Tank simulator van (J1850 PWM, low noise, from formulas)", protocol: "1" },
 ];
 
 export function builtinPackList(): PackInfo[] {

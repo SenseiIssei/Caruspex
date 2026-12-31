@@ -50,6 +50,9 @@ Dezelfde startwaarde herhaalt een doorloop.
 | `refuel-and-disconnect` | op een vast moment wordt de tank gevuld en valt de verbinding weg |
 | `intermittent-faults` | fouten en stiltes die bij toeval komen |
 | `wrong-fuel-sender` | CAN, een tankgever die 75 % meldt bij een werkelijk niveau van 50 %, met klotsen, en het verbruik op 015E |
+| `random-drive-car` | CAN, een auto waarvan de rijroute en de natuurkunde willekeurig zijn en als formules zijn geschreven |
+| `tank-sim-random-van` | J1850 PWM, een bestelwagen met een willekeurige tank en willekeurige tankbeurten en realistische ruis; brandstofniveau alleen via 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, dezelfde bestelwagen met weinig ruis |
 
 ### Een pakket starten zonder de pagina
 

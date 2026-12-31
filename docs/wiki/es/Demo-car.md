@@ -48,6 +48,9 @@ La misma semilla repite una ejecución.
 | `refuel-and-disconnect` | se llena el depósito y la conexión se corta, en un momento fijo |
 | `intermittent-faults` | averías y silencios que llegan al azar |
 | `wrong-fuel-sender` | CAN, un sensor de combustible que marca 75 % con un nivel real de 50 %, con oleaje, y el consumo en 015E |
+| `random-drive-car` | CAN, un coche cuya ruta de conducción y física son aleatorias y están escritas como fórmulas |
+| `tank-sim-random-van` | J1850 PWM, una furgoneta cuyo depósito y repostajes son aleatorios, con ruido realista; nivel de combustible solo mediante 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, la misma furgoneta con poco ruido |
 
 ### Arrancar un paquete sin la página
 

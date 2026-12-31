@@ -51,6 +51,9 @@ oder `random`. Derselbe Startwert wiederholt einen Durchlauf.
 | `refuel-and-disconnect` | zu festen Zeiten wird getankt und die Verbindung bricht ab |
 | `intermittent-faults` | Fehler und Funkstille, die zufällig kommen |
 | `wrong-fuel-sender` | CAN, ein Tankgeber, der bei wirklich 50 % einen Stand von 75 % meldet, mit Schwappen, und der Verbrauch unter 015E |
+| `random-drive-car` | CAN, ein Auto, dessen Fahrstrecke und Physik zufällig sind und als Formeln geschrieben sind |
+| `tank-sim-random-van` | J1850 PWM, ein Transporter mit zufälligem Tank und Tankvorgängen und realistischem Rauschen; Kraftstoffstand nur über 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, derselbe Transporter mit geringem Rauschen |
 
 ### Ein Paket ohne die Seite starten
 

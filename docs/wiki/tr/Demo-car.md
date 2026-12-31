@@ -50,6 +50,9 @@ Aynı tohum bir çalıştırmayı tekrarlar.
 | `refuel-and-disconnect` | belirli bir anda depo doldurulur ve bağlantı kopar |
 | `intermittent-faults` | rastgele gelen arızalar ve sessizlikler |
 | `wrong-fuel-sender` | CAN, gerçek seviye %50 iken %75 gösteren bir yakıt sensörü, çalkalanma ile, ve 015E altında yakıt tüketimi |
+| `random-drive-car` | CAN, sürüş rotası ve fiziği rastgele olan ve formüllerle yazılmış bir otomobil |
+| `tank-sim-random-van` | J1850 PWM, deposu ve yakıt alımları rastgele olan bir minibüs, gerçekçi gürültüyle; yakıt seviyesi yalnızca 2216C1 üzerinden |
+| `tank-sim-random-van-low-noise` | J1850 PWM, aynı minibüs, düşük gürültüyle |
 
 ### Sayfayı kullanmadan paket başlatmak
 

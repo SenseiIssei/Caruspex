@@ -45,6 +45,9 @@
 | `refuel-and-disconnect` | 決まった時刻に給油され、接続が切れる |
 | `intermittent-faults` | 偶然に起こる故障と無応答 |
 | `wrong-fuel-sender` | CAN、実際の残量が 50 % のとき 75 % を示す燃料センサー、液面の揺れあり、燃料消費率は 015E |
+| `random-drive-car` | CAN、走行ルートと物理計算がランダムで、数式として記述された車 |
+| `tank-sim-random-van` | J1850 PWM、タンクと給油がランダムなバン、現実に近いノイズあり。燃料残量は 2216C1 のみ |
+| `tank-sim-random-van-low-noise` | J1850 PWM、同じバン、ノイズが少ないもの |
 
 ### ページを使わずにパックを起動する
 

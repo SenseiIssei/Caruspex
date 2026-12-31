@@ -46,6 +46,9 @@ Di halaman **Hubungkan** pilih mobil demo, lalu pilih paketnya di daftar di bawa
 | `refuel-and-disconnect` | tangki diisi dan sambungan terputus, pada waktu yang tetap |
 | `intermittent-faults` | kesalahan dan diam tanpa jawaban yang muncul secara acak |
 | `wrong-fuel-sender` | CAN, sensor bahan bakar yang menunjukkan 75 % saat isi sebenarnya 50 %, dengan guncangan, dan laju bahan bakar di 015E |
+| `random-drive-car` | CAN, mobil dengan rute berkendara dan fisika acak yang ditulis sebagai rumus |
+| `tank-sim-random-van` | J1850 PWM, van dengan tangki dan pengisian bahan bakar acak serta derau yang realistis; level bahan bakar hanya dari 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, van yang sama dengan derau rendah |
 
 ### Menjalankan paket tanpa halaman
 

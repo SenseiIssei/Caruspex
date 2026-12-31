@@ -47,6 +47,9 @@ La même graine reproduit un déroulement.
 | `refuel-and-disconnect` | le réservoir est rempli et la connexion se coupe, à un moment fixe |
 | `intermittent-faults` | des défauts et des silences qui surviennent au hasard |
 | `wrong-fuel-sender` | CAN, une jauge de carburant qui indique 75 % pour un niveau réel de 50 %, avec ballottement, et le débit de carburant en 015E |
+| `random-drive-car` | CAN, une voiture dont l'itinéraire et la physique sont aléatoires et écrits sous forme de formules |
+| `tank-sim-random-van` | J1850 PWM, un fourgon dont le réservoir et les ravitaillements sont aléatoires, avec un bruit réaliste ; niveau de carburant uniquement par 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, le même fourgon avec peu de bruit |
 
 ### Lancer un paquet sans passer par la page
 

@@ -49,6 +49,9 @@ Stejná počáteční hodnota průběh zopakuje.
 | `refuel-and-disconnect` | v pevně daný čas se natankuje nádrž a přeruší spojení |
 | `intermittent-faults` | závady a ticho, které přicházejí náhodně |
 | `wrong-fuel-sender` | CAN, palivoměr, který při skutečné hladině 50 % hlásí 75 %, s přeléváním paliva, a spotřeba na 015E |
+| `random-drive-car` | CAN, automobil, jehož trasa a fyzika jsou náhodné a zapsané vzorci |
+| `tank-sim-random-van` | J1850 PWM, dodávka, jejíž nádrž a tankování jsou náhodné, s realistickým šumem; hladina paliva pouze z 2216C1 |
+| `tank-sim-random-van-low-noise` | J1850 PWM, stejná dodávka s nízkým šumem |
 
 ### Spuštění balíčku bez té stránky
 
