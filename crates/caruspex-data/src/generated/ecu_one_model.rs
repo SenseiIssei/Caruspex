@@ -338,8 +338,6 @@ pub(crate) static ONE_MODEL: &[(&str, u32, &str)] = &[
     ("JLR", 0x7CE, "I-Pace"),
     ("JLR", 0x79A, "I-Pace"),
     ("JLR", 0x7CB, "I-Pace"),
-    ("JLR", 0x79D, "Range Rover Velar"),
-    ("JLR", 0x7DB, "Range Rover"),
     ("MG", 0x789, "ZS EV"),
     ("MG", 0x729, "MG5"),
     ("MG", 0x73B, "MG5"),

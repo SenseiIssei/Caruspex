@@ -269,7 +269,7 @@ impl Worker {
                     }
                 }
                 None => {
-                    if !self.poll_pids.contains(&pid) {
+                    if !self.poll_pids.contains(&pid) && !self.kkl_leaves_out(pid) {
                         self.poll_pids.push(pid);
                     }
                 }

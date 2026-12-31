@@ -67,6 +67,11 @@
   border: 1px solid var(--border-bright);
   transition: border-color 200ms var(--ease), background 200ms var(--ease);
 }
+/* The two sides of the title bar are not equally wide. With room for it the
+   capsule stands in the middle of the window, not of what they leave over. */
+@media (min-width: 1200px) {
+  .titlebar:not(:has(.update-button)) .capsule { position: absolute; left: 50%; translate: -50% 0; max-width: 440px; }
+}
 .capsule:hover { border-color: var(--hover-line); background: var(--surface-high); }
 .capsule-icon { color: var(--tone); }
 .capsule-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
