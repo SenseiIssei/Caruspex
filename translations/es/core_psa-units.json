@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "Unidad de control AVM / AVE",
+ "c-psa-units-2": "Unidad de control BAAST",
+ "c-psa-units-3": "Unidad de control BDMAR / DCU",
+ "c-psa-units-4": "Unidad de control BMF",
+ "c-psa-units-5": "Unidad de control BSP",
+ "c-psa-units-6": "Unidad de control CONV_PUIS",
+ "c-psa-units-7": "Unidad de control CORPRO",
+ "c-psa-units-8": "Unidad de control CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "Unidad de control CTPA",
+ "c-psa-units-10": "Unidad de control HDC",
+ "c-psa-units-11": "Unidad de control IDB",
+ "c-psa-units-12": "Unidad de control PDSP / DCU",
+ "c-psa-units-13": "Unidad de control RETRO_INT",
+ "c-psa-units-14": "Unidad de control RHF",
+ "c-psa-units-15": "Unidad de control TRANSMISSION"
+}

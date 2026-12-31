@@ -9,7 +9,9 @@
 use std::collections::VecDeque;
 use std::time::Instant;
 
-use caruspex_data::ecu_addresses::{EcuDefinition, generic_ecu_sweep, renault_address_sweep};
+use caruspex_data::ecu_addresses::{
+    EcuDefinition, generic_ecu_sweep, psa_address_sweep, renault_address_sweep,
+};
 use caruspex_link::timing::{now_ms, sleep_ms};
 use caruspex_link::{Elm327, IsoTpBatch, IsoTpRequest, Transport};
 use caruspex_net::can_bus::{CanElm, CanFrame, CanLink};
@@ -52,6 +54,8 @@ fn answer_id(request: u32) -> u32 {
         0x18DA_28F1 => 0x18DA_F128,      // normal fixed addressing
         0x784 | 0x792 => request + 1,    // Mercedes
         0x702 | 0x743 => request + 0x20, // Renault
+        0x6A7 | 0x753 => request - 0x20, // PSA
+        0x744 => request - 0x100,        // PSA
         _ => request + 8,
     }
 }
@@ -418,6 +422,27 @@ fn the_sweep_finds_units_that_do_not_answer_at_plus_eight() {
     assert_eq!(units, expected.map(|id| (id, answer_id(id))));
     assert!(found.iter().all(|e| !e.definition.any_answer));
     eprintln!("sweep of {} addresses: {took} ms", found.len());
+}
+
+/// The sweep of Peugeot, Citroën and DS guesses below the request, at 6A7 by
+/// 20, at 744 by 100. 753 answers at - 20 and 701 at + 8 against the guess,
+/// and both are found all the same.
+#[test]
+fn the_psa_sweep_finds_units_that_answer_below_the_request() {
+    let expected = [0x7E0, 0x744, 0x701, 0x753, 0x6A7];
+    let mut bus = Bus::new();
+    bus.units = expected.iter().map(|&id| (id, Unit::Plain)).collect();
+    let mut elm = connect(Box::new(CanElm::new(Box::new(bus), "bus", 500000)));
+    let found = scan_ecus(&mut elm, &psa_address_sweep(), None, None);
+    let mut units: Vec<(u32, u32)> = found
+        .iter()
+        .filter(|e| e.present)
+        .map(|e| (e.definition.request, e.definition.response))
+        .collect();
+    units.sort_unstable();
+    let mut expected = expected.map(|id| (id, answer_id(id)));
+    expected.sort_unstable();
+    assert_eq!(units, expected);
 }
 
 /// The sweep of Renault guesses request + 0x20, which 702 fits. 701 answers
