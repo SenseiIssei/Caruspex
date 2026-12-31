@@ -2,8 +2,9 @@
 // JSON the worker sent and a plain text version, with an English frame like
 // the issue text of "Share recording". They go into test-reports in the
 // app's config folder, nothing is sent anywhere. The VIN and the immobiliser
-// id that some instrument clusters put into their identification are masked
-// unless the user ticked to include them.
+// id that some instrument clusters put into their identification, and the
+// workshop code behind a coding, are masked unless the user ticked to include
+// them.
 use std::path::{Path, PathBuf};
 
 use caruspex_record::{LogView, mask_private, plain_port};
@@ -312,7 +313,10 @@ mod tests {
                 id: "unit-17".into(),
                 title: "17".into(),
                 state: "ok".into(),
-                lines: vec!["WAUZZZ8Z01N000417".into()],
+                lines: vec![
+                    "WAUZZZ8Z01N000417".into(),
+                    "Coding 07008 [00 36 C0 18 BF]".into(),
+                ],
                 log: vec!["   <- 5A 90 57 41 55 5A 5A 5A 38 5A 30 31 4E 30 30 30 34 31 37 ".into()],
                 ..Default::default()
             }],
@@ -323,8 +327,10 @@ mod tests {
         let text = std::fs::read_to_string(&saved.text).unwrap();
         assert!(text.contains("WAUZZZ8Z01*******"), "{text}");
         assert!(text.contains("Car: Audi A2"));
+        assert!(text.contains("Coding 07008 [00 36 C0 ** **]"), "{text}");
         let json = std::fs::read_to_string(&saved.json).unwrap();
         assert!(!json.contains("000417"));
+        assert!(!json.contains("18 BF"), "{json}");
         assert!(!json.contains("34 31 37"), "{json}");
         assert!(saved.json.ends_with("kkl-car-2026-11-20-1.json"));
         let mut mac = value.clone();
