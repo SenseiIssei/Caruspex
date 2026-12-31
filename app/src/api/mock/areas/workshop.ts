@@ -223,6 +223,7 @@ const ECU_TABLE: EcuTableRow[] = [
   ["FIAT", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["FIAT", 0x18DA18F1, 0x18DAF118, 1, -1, 1, "Getriebesteuerung", "Transmission control"],
   ["FIAT", 0x7E1, 0x7E9, 0, -1, 1, "Getriebesteuerung", "Transmission control"],
+  ["FIAT", 0x18DA28F1, 0x18DAF128, 1, -1, 17, "Steuergerät 28 (Aufgabe unklar)", "Control unit 28 (task not clear)"],
   ["FIAT", 0x18DA30F1, 0x18DAF130, 1, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["FIAT", 0x18DA40F1, 0x18DAF140, 1, -1, 7, "Bordnetzsteuergerät (BCM)", "Body control (BCM)"],
   ["FIAT", 0x6B4, 0x694, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
@@ -487,6 +488,19 @@ function allianceAddressSweep(family: string): EcuDefinition[] {
   return out;
 }
 
+// Fiat, Alfa Romeo and Lancia: every address on 29 bit, as in
+// fiat_address_sweep() at a car that answers OBD there.
+function fiatAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("FIAT");
+  const out = [...known];
+  for (let unit = 0; unit <= 0xff; unit++) {
+    const request = 0x18da00f1 + unit * 0x100;
+    if (unit === 0xf1 || known.some((d) => d.request === request)) continue;
+    out.push({ ...sweepEntry(request, Kind.Other), response: 0x18daf100 + unit, extended29: true });
+  }
+  return out;
+}
+
 function bmwAddressSweep(): EcuDefinition[] {
   const known = ecuDefinitions("BMW");
   const out = [...known];
@@ -677,8 +691,10 @@ async function scanUds(family: string): Promise<void> {
         ? bmwAddressSweep()
         : family === "RENAULT*" || family === "NISSAN*"
           ? allianceAddressSweep(family.slice(0, -1))
-          : ecuDefinitions(family);
-  const generic = family === "" || family === "RENAULT*" || family === "NISSAN*" || list.length === 0;
+          : family === "FIAT*"
+            ? fiatAddressSweep()
+            : ecuDefinitions(family);
+  const generic = family === "" || ["RENAULT*", "NISSAN*", "FIAT*"].includes(family) || list.length === 0;
   if (list.length === 0) list = genericEcuSweep();
   const alarms = (d: EcuDefinition) => ALARM_UNITS.some(([f, request]) => f === family && request === d.request);
   leftOut = list.filter(alarms);

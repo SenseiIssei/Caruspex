@@ -945,6 +945,69 @@ fn the_vin_of_another_unit_counts_when_the_engine_tells_none() {
     assert_eq!(worker.car_family, None);
 }
 
+/// The body computer names the brand in the middle of the first search: it
+/// goes on with every 29-bit address, and no 11-bit one nobody knows. The unit
+/// at 42 is in no list of any make.
+#[test]
+fn a_fiat_without_a_vin_is_searched_as_one_from_the_unit_that_tells_it() {
+    const UNWRITTEN: &str = "00000000000000000";
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    let mut scan = |vin: &'static str, other: u8, family: &str| {
+        worker.handle(Job::OpenTransport {
+            transport: Box::new(BlankVin {
+                vins: vec![(0x40, vin), (other, UNWRITTEN)],
+                ..BlankVin::default()
+            }),
+            protocol_order: "7".into(),
+        });
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let units: Vec<(u64, String)> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .map(|r| &r["row"])
+            .map(|r| (r["request"].as_u64().unwrap(), r["name"].to_string()))
+            .collect();
+        let asked: Vec<u64> = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .map(|p| {
+                assert!(p["index"].as_u64() < p["total"].as_u64(), "{p}");
+                p["request"].as_u64().unwrap()
+            })
+            .collect();
+        (units, asked)
+    };
+    let known = caruspex_data::ecu_addresses::ecu_names("FIAT");
+    let body = known.iter().find(|d| d.request == 0x18DA_40F1).unwrap();
+    for family in ["", "auto"] {
+        let (units, asked) = scan("ZFA26300009123456", 0x42, family);
+        let found: Vec<u64> = units.iter().map(|u| u.0).collect();
+        // The engine lets the first questions pass and is asked again.
+        assert_eq!(found, [0x18DA_40F1, 0x18DA_42F1, 0x18DA_10F1], "{family}");
+        // The unit that told it has its name already.
+        assert!(units[0].1.contains(&body.name), "{units:?}");
+        for unit in (0x00..=0xFFu64).filter(|unit| *unit != 0xF1) {
+            let request = 0x18DA_00F1 | (unit << 8);
+            // Once, and those silent soon after the OBD request once more.
+            let times = asked.iter().filter(|a| **a == request).count();
+            assert!((1..=2).contains(&times), "{unit:X} {times}");
+        }
+        assert!(!asked.contains(&0x760));
+        assert!(asked.contains(&0x7E1));
+    }
+    // Another make goes on as before.
+    let (units, asked) = scan("VF1AAAAA523456789", 0x02, "");
+    assert_eq!(units.len(), 2, "{units:?}");
+    assert!(asked.contains(&0x760));
+
+    // Chosen by hand for a car where no unit tells a VIN.
+    let (units, asked) = scan(UNWRITTEN, 0x02, "FIAT*");
+    assert_eq!(units.len(), 3, "{units:?}");
+    assert!(asked.contains(&0x18DA_FFF1) && !asked.contains(&0x760));
+}
+
 #[test]
 fn units_that_tell_different_vins_or_none_settle_nothing() {
     let (worker, told) = unit_vin_of(&[(0x40, "ZFA26300009123456"), (0x60, "ZFA26300009123457")]);
