@@ -297,13 +297,18 @@ const ECU_TABLE: EcuTableRow[] = [
   ["SUBARU", 0x746, 0x74E, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["SUBARU", 0x7C4, 0x7CC, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["SUBARU", 0x7E3, 0x7EB, 0, -1, 14, "Hybridbatterie", "Hybrid battery"],
-  ["SUBARU", 0x747, 0x74F, 0, -1, 14, "Hybridbatterie", "Hybrid battery"],
+  ["SUBARU", 0x747, 0x74F, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["SUBARU", 0x745, 0x74D, 0, -1, 15, "Ladegerät", "Charger"],
   ["SUBARU", 0x7E6, 0x7EE, 0, -1, 16, "Antriebsmotor", "Drive motor"],
   ["SUBARU", 0x7E7, 0x7EF, 0, -1, 16, "Hybridsteuerung", "Hybrid control"],
-  ["SUBARU", 0x7D2, 0x7DA, 0, -1, 16, "Hybridsteuerung", "Hybrid control"],
+  ["SUBARU", 0x7D2, 0x7DA, 0, -1, 16, "Hybrid- und Elektrosteuerung", "Hybrid and electric control"],
   ["SUBARU", 0x753, 0x75B, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
   ["SUBARU", 0x787, 0x78F, 0, -1, 17, "Frontkamera", "Front camera"],
+  ["SUBARU", 0x780, 0x788, 0, -1, 3, "Airbag", "Airbag"],
+  ["SUBARU", 0x752, 0x75A, 0, -1, 7, "Zentralelektronik", "Body electronics"],
+  ["SUBARU", 0x786, 0x78E, 0, -1, 9, "Einparkhilfe", "Parking aid"],
+  ["SUBARU", 0x7B4, 0x7BC, 0, -1, 11, "Schlüsselloser Zugang (C)", "Keyless entry (C)"],
+  ["SUBARU", 0x776, 0x77E, 0, -1, 13, "Telematik (DCM)", "Telematics (DCM)"],
   ["MITSUBISHI", 0x7E0, 0x7E8, 0, -1, 0, "Motorsteuerung", "Engine control"],
   ["MITSUBISHI", 0x18DA15F1, 0x18DAF115, 1, -1, 0, "Motorsteuerung", "Engine control"],
   ["MITSUBISHI", 0x7E1, 0x7E9, 0, -1, 1, "Getriebesteuerung", "Transmission control"],
@@ -524,6 +529,7 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "FIAT") return fiatAddressSweep();
   if (family === "HONDA") return hondaAddressSweep();
   if (family === "VOLVO") return volvoAddressSweep();
+  if (family === "SUBARU") return subaruAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
 
@@ -560,6 +566,13 @@ function hondaAddressSweep(): EcuDefinition[] {
     add({ ...sweepEntry(0x18da00f1 + unit * 0x100, kind), response: 0x18daf100 + unit, extended29: true });
   }
   return out;
+}
+
+// Subaru: the list and the ids that end in 0 to 7, as in subaru_address_sweep().
+function subaruAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("SUBARU");
+  const rest = genericEcuSweep().filter((d) => (d.request & 8) === 0 && !known.some((k) => k.request === d.request));
+  return [...known, ...rest];
 }
 
 function bmwAddressSweep(): EcuDefinition[] {

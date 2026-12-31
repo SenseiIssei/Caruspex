@@ -5467,6 +5467,41 @@ fn units_behind_one_address_have_their_own_rows_and_are_cleared_alone() {
     assert!(asked.iter().all(|frame| frame.starts_with("40")));
 }
 
+/// A Solterra is a Toyota inside. Its VIN is enough for the units behind 750,
+/// and every search asks each of them once.
+#[test]
+fn a_solterra_is_asked_for_its_units_behind_750() {
+    let sink = Arc::new(Collect::default());
+    let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
+    worker.apply_settings(AppSettings::default());
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(Behind750::default()),
+        protocol_order: "6".into(),
+    });
+    worker.apply_car_vin("JTMABABA0PA000001");
+    // The list leaves out the nine for headlights, cameras and radar.
+    for (family, asked) in [("SUBARU", 13), ("", 22), ("SUBARU*", 22)] {
+        sink.take();
+        worker.handle(Job::ScanUds(family.into()));
+        let events = sink.take();
+        let mut behind: Vec<u64> = Collect::named(&events, "uds_scan_progress")
+            .iter()
+            .filter_map(|p| p["request"].as_u64())
+            .filter(|id| *id > 0x7FF && id & 0x7FF == 0x750)
+            .collect();
+        assert_eq!(behind.len(), asked, "{family:?}");
+        behind.sort_unstable();
+        behind.dedup();
+        assert_eq!(behind.len(), asked, "{family:?}");
+        let mut rows: Vec<u64> = Collect::named(&events, "uds_ecu_result")
+            .iter()
+            .filter_map(|r| r["row"]["request"].as_u64())
+            .collect();
+        rows.sort_unstable();
+        assert_eq!(rows, [0x2A750, 0x40750], "{family:?}");
+    }
+}
+
 /// The five units of the GR Supra share the request 6F1 and are only told
 /// apart by their answer. The list of the brand and the sweep ask all five.
 #[test]
