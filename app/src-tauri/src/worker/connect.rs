@@ -184,7 +184,8 @@ impl Worker {
         let without_can = order_leaves_out_can(protocol_order);
         self.elm.set_can_allowed(!without_can);
         self.never_over_can &= self.coming_back;
-        if without_can && !self.coming_back {
+        // Over a KKL cable there is no CAN to leave out, whatever the car.
+        if without_can && !self.coming_back && !self.facts.kkl {
             self.log(never_over_can_text());
         }
         if let Some(kbit) = self.truck_request {
@@ -261,10 +262,16 @@ impl Worker {
         if protocol != '0' {
             route.protocol = protocol.to_string();
         }
+        // A KKL cable has no ELM327, whatever answers for one inside.
+        let adapter = if self.facts.kkl {
+            w("KKL-Kabel", "KKL cable")
+        } else {
+            self.elm.version().to_string()
+        };
         self.emit(
             "connected",
             json!({
-                "adapter": self.elm.version(),
+                "adapter": adapter,
                 "transport": self.elm.transport_name(),
                 "protocol": self.elm.protocol_text(),
                 "rawCan": self.can_link.is_some(),
@@ -285,7 +292,13 @@ impl Worker {
 
     /// What the car is connected through, for the table of functions.
     pub(super) fn port(&self) -> Port {
-        if self.elm.network_car() {
+        if self.facts.kkl {
+            if cfg!(target_os = "android") {
+                Port::KklOnPhone
+            } else {
+                Port::KklCable
+            }
+        } else if self.elm.network_car() {
             if self.elm.without_obd() {
                 Port::NetworkNoObd
             } else {
@@ -374,6 +387,7 @@ impl Worker {
                 )
             }
             "can" if !route.device.is_empty() => self.open_can(&route.device),
+            "kkl" if !route.device.is_empty() => self.open_kkl_obd(&route.device),
             "enet" => self.open_enet(&route.device),
             _ => {}
         }
@@ -744,7 +758,7 @@ impl Worker {
 
     /// Names of devices that may stand in the messages from now on, for the
     /// problem report to take out. The interface does not get this.
-    fn names_met<'a>(&self, names: impl Iterator<Item = &'a String>) {
+    pub(super) fn names_met<'a>(&self, names: impl Iterator<Item = &'a String>) {
         self.emit("names_met", names.collect::<Vec<_>>());
     }
 

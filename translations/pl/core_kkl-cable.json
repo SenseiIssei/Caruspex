@@ -2,5 +2,5 @@
  "c-kkl-cable-1": "Dla BMW serii E jest strona BMW przez K-Line.",
  "c-kkl-cable-2": "Kabel KKL",
  "c-kkl-cable-3": "Z tego portu wraca tylko to, co wysłał sam Caruspex. Tak zachowuje się kabel KKL: nie ma w nim ELM327.",
- "c-kkl-cable-4": "Ten port zwraca tylko to, co wysłano, tak jak kabel KKL. Taki kabel rozmawia bezpośrednio ze sterownikami, na stronie Sterowniki przez KKL (VW, Audi, Seat, Skoda). Strona jest dostępna w trybie profesjonalnym."
+ "c-kkl-cable-4": "Ten port zwraca tylko to, co wysłano, tak jak kabel KKL. Taki kabel rozmawia bezpośrednio ze sterownikami (VW, Audi, Seat, Skoda). Caruspex łączy się także przez niego: wybierz kabel KKL jako adapter."
 }
