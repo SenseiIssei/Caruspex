@@ -151,6 +151,7 @@ impl Worker {
 
     /// After every job and tick: reports a link that went away under it.
     pub(super) fn check_link(&mut self) {
+        self.take_back_kkl_cable();
         // The session that borrowed the adapter notices it by itself.
         if self.lent.is_some() {
             return;
@@ -258,6 +259,7 @@ impl Worker {
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();
+        self.forget_kkl_obd();
         self.obd_ready = false;
         self.supported.clear();
         #[cfg(desktop)]

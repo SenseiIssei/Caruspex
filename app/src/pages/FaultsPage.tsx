@@ -27,6 +27,7 @@ import { unreadText, unreadUnits } from "../lib/unitFaults";
 import { usePhoneLayout } from "../lib/platform";
 import { useAllFaults } from "../state/allFaults";
 import { faultUrgency, isUnconfirmed } from "../state/advice";
+import { noClearingNote, useOverKkl } from "../state/kLine";
 import type { DashboardFinding } from "../state/session";
 import { useProMode, useSession, useSettings } from "../state/session";
 import { ClearCard } from "./faults/ClearCard";
@@ -125,6 +126,7 @@ export default function FaultsPage() {
   const body = useSession((s) => s.identity?.body ?? 0);
   // A truck over SAE J1939: faults from DM1 and DM2, cleared with DM11 and DM3.
   const truck = useSession((s) => s.j1939);
+  const overKkl = useOverKkl();
   const settings = useSettings();
   const pro = useProMode();
   const phone = usePhoneLayout();
@@ -316,12 +318,13 @@ export default function FaultsPage() {
         : tr("Kein Fehler gespeichert. Gut so.")
       : tr("Noch nichts gelesen. Nach dem Verbinden stehen hier die Einträge, mit Erklärung.");
 
-  const clearLimits =
-    connected && faults.length > obd ? (
-      <div className="hint">
-        {tr("Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.")}
-      </div>
-    ) : null;
+  const clearLimits = overKkl ? (
+    <div className="hint">{noClearingNote()}</div>
+  ) : connected && faults.length > obd ? (
+    <div className="hint">
+      {tr("Löschen wirkt hier meist nur auf Motor und Getriebe. Die Einträge anderer Steuergeräte bleiben stehen.")}
+    </div>
+  ) : null;
   const clearProgress = clearLogVisible ? (
     <pre ref={logRef} className="faults-clear-log mono selectable fade-in">
       {clearLog.join("\n")}
@@ -348,10 +351,12 @@ export default function FaultsPage() {
         )}
         {pro ? (
           <>
-            <Button variant="danger" icon="trash" disabled={!connected} onClick={() => void askAndClear()}>
-              {tr("Fehler löschen")}
-            </Button>
-            {truck ? null : (
+            {overKkl ? null : (
+              <Button variant="danger" icon="trash" disabled={!connected} onClick={() => void askAndClear()}>
+                {tr("Fehler löschen")}
+              </Button>
+            )}
+            {truck || overKkl ? null : (
               <Button variant="danger" disabled={!connected} onClick={() => void askAndBruteForce()}>
                 {tr("Hartnäckig löschen")}
               </Button>
@@ -441,16 +446,16 @@ export default function FaultsPage() {
         />
       )}
 
-      {pro ? (
+      {pro && !overKkl ? (
         <div className="hint faults-footer">
           {tr(
             "Löschen setzt auch die Bereitschaftstests zurück. Direkt danach fällt eine Abgasuntersuchung durch, bis das Auto wieder ein paar vollständige Fahrzyklen gelaufen ist. Ein Fehler, dessen Ursache noch da ist, kommt nach kurzer Fahrt zurück.",
           )}
         </div>
-      ) : connected && (faults.length > 0 || clearLogVisible) ? (
+      ) : !pro && connected && (faults.length > 0 || clearLogVisible) ? (
         <ClearCard
-          onClear={() => void askAndClear()}
-          onClearRepeatedly={truck ? null : () => void askAndBruteForce()}
+          onClear={overKkl ? null : () => void askAndClear()}
+          onClearRepeatedly={truck || overKkl ? null : () => void askAndBruteForce()}
           onExport={faults.length > 0 ? () => void exportCsv() : null}
         >
           {clearLimits}

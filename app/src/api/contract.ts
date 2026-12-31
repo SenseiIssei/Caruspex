@@ -248,6 +248,9 @@ export interface Commands {
   // "j2534:<dll>", "stick:COM5", "gsusb:<serial number>", "net:<host>:<port>",
   // "socketcan:can0", with "@<bitrate>".
   open_can: Cmd<{ spec: string; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
+  // The engine unit of an older VAG car over a KKL cable, read only. Empty
+  // device: every USB serial port.
+  open_kkl_obd: Cmd<{ device: string; remembered?: ConnectRoute }, void>;
   // Answers with the ble_scan_finished event.
   scan_ble: Cmd<{ milliseconds: number }, void>;
   // Android: may the app use Bluetooth, and the system question for it.
@@ -556,6 +559,9 @@ export interface Events {
   readiness_detail: ReadinessDetail;
   raw_reply: { reply: string };
   kkl_connected: { connected: boolean; identification: string };
+  // Which measuring block a value of the KKL connection comes from. standard:
+  // whether it is quite the value OBD means by that PID.
+  kkl_sources: { sources: { pid: number; block: number; standard: boolean }[] };
   kkl_message: { message: string; isError: boolean };
   kkl_protocol: { protocolName: string; isKwp2000: boolean };
   basic_setting_values: { values: LiveRow[]; watch: boolean };
