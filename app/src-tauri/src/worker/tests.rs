@@ -999,8 +999,8 @@ fn a_fiat_without_a_vin_is_searched_as_one_from_the_unit_that_tells_it() {
         assert!(!asked.contains(&0x760));
         assert!(asked.contains(&0x7E1));
     }
-    // Another make goes on as before.
-    let (units, asked) = scan("VF1AAAAA523456789", 0x02, "");
+    // Another make goes on as before: nobody asks 05, no list names it.
+    let (units, asked) = scan("VF1AAAAA523456789", 0x05, "");
     assert_eq!(units.len(), 2, "{units:?}");
     assert!(asked.contains(&0x760));
 
