@@ -938,7 +938,7 @@ pub fn find_generation(brand: &str, model: &str, year: i32) -> Option<&'static V
 /// between 1950 and 2049 counts as a year. Best hits first. The usual
 /// `limit` is 20.
 pub fn search(query: &str, limit: usize) -> Vec<&'static VehicleGeneration> {
-    for readings in crate::names::chinese(query) {
+    for readings in crate::names::readings(query) {
         let found = search_each(&readings, limit);
         if !found.is_empty() {
             return found;
