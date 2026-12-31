@@ -277,6 +277,16 @@ pub(crate) fn pid_packs() -> Value {
 /// bus they are sent on reaches the OBD socket; the others were heard there,
 /// on one car.
 pub(crate) fn listen_note(pack: &str) -> &'static str {
+    if pack == "tesla-model-s-x" {
+        return l(
+            "Diese Werte sendet das Auto von selbst, Caruspex hört nur mit. Sie laufen auf dem \
+             CAN-Bus des Antriebs, dafür braucht es ein passendes Adapterkabel. Bleiben sie leer, \
+             ist dieser Bus am Anschluss nicht zu hören.",
+            "The car sends these values by itself, Caruspex only listens. They are on the CAN bus \
+             of the drivetrain, which needs a suitable adapter cable. If they stay empty, that bus \
+             cannot be heard at the connector.",
+        );
+    }
     if !pack.starts_with("opendbc-") {
         return l(
             "Diese Werte sendet das Auto von selbst, Caruspex hört nur mit. Sie wurden an der \
@@ -1012,6 +1022,33 @@ mod tests {
         assert_eq!(pack["listen"], true);
         assert!(!pack["description"].as_str().unwrap().contains("opendbc"));
         assert_eq!(pack["values"].as_array().unwrap().len(), 6);
+    }
+
+    #[test]
+    fn the_model_s_and_x_up_to_2020_get_their_battery() {
+        let ids = |model: &str, year: i32| -> Vec<String> {
+            catalog::all()
+                .iter()
+                .enumerate()
+                .filter(|(_, g)| g.brand == "Tesla" && g.model == model)
+                .flat_map(|(id, _)| obdb_packs(Some(id), year).as_array().unwrap().clone())
+                .filter(|p| p["category"] == PidCategory::HybridEv as i32)
+                .map(|p| {
+                    assert_eq!(p["listen"], true);
+                    assert_eq!(p["brand"], "Tesla");
+                    let note = p["description"].as_str().unwrap();
+                    assert!(note.contains("Adapterkabel") || note.contains("adapter cable"));
+                    p["id"].as_str().unwrap().to_string()
+                })
+                .collect()
+        };
+        for (model, year) in [("Model S", 2014), ("Model S", 2020), ("Model X", 2017)] {
+            let found = ids(model, year);
+            assert!(!found.is_empty(), "{model} {year}");
+            assert!(found.iter().all(|id| id == "tesla-model-s-x"), "{found:?}");
+        }
+        assert!(ids("Model S", 2022).is_empty());
+        assert!(ids("Model X", 2024).is_empty());
     }
 
     #[test]

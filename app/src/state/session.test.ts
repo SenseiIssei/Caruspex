@@ -2,7 +2,7 @@
 // backend of the browser preview.
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, CarZone, on } from "../api";
-import type { FaultRow, LiveRow, VehicleIdentifiedEvent } from "../api";
+import type { FaultRow, LiveRow, UdsEcuRow, VehicleIdentifiedEvent } from "../api";
 import { emit } from "../api/mock/runtime";
 import { searchText } from "../pages/LexiconPage";
 import { onApp } from "../lib/store";
@@ -37,6 +37,17 @@ it("keeps the component tests with the car, and with none before it is known", (
   touchCar("WVWZZZ1KZ6W000001", "Golf", "", 0);
   emit("monitor_results", { rows, note: "" });
   expect(garageStore.get().cars.map((c) => [c.vin, c.limits?.tests.length])).toEqual([["WVWZZZ1KZ6W000001", 1]]);
+});
+
+it("keeps two units with the same ids on two buses apart", () => {
+  // 245 of a Saab 9-3 is the column module on the fast bus and the climate
+  // control on pin 1.
+  const unit = (bus: string, name: string): UdsEcuRow => ({
+    request: 0x245, response: 0x645, extended29: false, kind: 0, name, present: true, dtcsRead: true,
+    partNumber: "", softwareVersion: "", hardwareVersion: "", systemName: "", serial: "", dtcs: [], note: "", bus,
+  });
+  for (const row of [unit("hs", "column"), unit("sw", "climate"), unit("sw", "climate again")]) emit("uds_ecu_result", { row });
+  expect(session.get().udsEcus.map((u) => u.name)).toEqual(["column", "climate again"]);
 });
 
 it("keeps with what a unit of an older car was found", () => {

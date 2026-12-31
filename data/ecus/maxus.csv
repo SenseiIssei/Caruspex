@@ -1,5 +1,5 @@
 # Maxus electric vans and cars (SAIC). 11 bit. Outside the OBD addresses the answer
-# comes at request plus 80, which the generic sweep does not listen to.
+# comes at request plus 80. The generic sweep finds it, it takes an answer on any id from 700.
 #
 # Source (checked 2026-12-11), named per row in the note column:
 #   OVMS    github.com/openvehicles/Open-Vehicle-Monitoring-System-3, the modules

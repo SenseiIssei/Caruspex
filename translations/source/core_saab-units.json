@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-saab-units-1",
+  "de": "Zentralelektrik im Motorraum",
+  "en": "Underhood electrical centre"
+ },
+ {
+  "id": "c-saab-units-2",
+  "de": "Zentralelektrik im Heck",
+  "en": "Rear electrical centre"
+ },
+ {
+  "id": "c-saab-units-3",
+  "de": "Wählhebelmodul",
+  "en": "Shift lever module"
+ },
+ {
+  "id": "c-saab-units-4",
+  "de": "Empfänger für Satellitenradio",
+  "en": "Satellite radio receiver"
+ }
+]

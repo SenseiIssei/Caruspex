@@ -74,6 +74,7 @@ mod truck_check;
 mod uds;
 mod uds_ford;
 mod uds_gm;
+mod uds_saab;
 mod uds_vag;
 mod uds_volvo;
 mod used_car;
@@ -249,6 +250,8 @@ pub enum Job {
         request: u32,
         response: u32,
         extended29: bool,
+        /// The bus the unit was found on, as in its row; "" when nobody said.
+        bus: String,
         name: String,
     },
     /// The engine unit of an older VAG car over a KKL cable, as the
@@ -569,7 +572,7 @@ pub struct Worker {
     gm_scan: bool,
     /// The faults of the units the last search found, by request and
     /// response, for the used car check. `None` until one ran to its end.
-    unit_faults: Option<HashMap<(u32, u32), Vec<UnitFault>>>,
+    unit_faults: Option<HashMap<(u32, u32, String), Vec<UnitFault>>>,
     /// The odometer of the instrument cluster, where the search read it.
     cluster_km: Option<f64>,
     /// The same for the BMW page: the cable of the last scan there, and the
@@ -1449,8 +1452,9 @@ impl Worker {
                 request,
                 response,
                 extended29,
+                bus,
                 name,
-            } => self.clear_uds_ecu(request, response, extended29, &name),
+            } => self.clear_uds_ecu(request, response, extended29, &bus, &name),
             Job::OpenKkl {
                 device,
                 ecu_address,
@@ -1538,6 +1542,8 @@ pub(crate) mod tests;
 mod uds_ford_tests;
 #[cfg(test)]
 mod uds_gm_tests;
+#[cfg(test)]
+mod uds_saab_tests;
 #[cfg(test)]
 mod uds_volvo_tests;
 #[cfg(test)]

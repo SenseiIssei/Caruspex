@@ -3796,6 +3796,7 @@ JSA;4;ECA ECB OSS;Suzuki;Alto;SS80;;;1
 JS2;4;GB;Suzuki;Baleno;EG;;;
 JSA;4;EG;Suzuki;Baleno;EG;;;
 MA3 MBH;4;EW;Suzuki;Baleno;EW;;;1
+JSA;4;ED;Suzuki;Super Carry (Export);ED;;;1
 JSA;4;FD;Suzuki;Super Carry (Export);FD;;;1
 MMS;4;LF;Suzuki;Celerio;LF;;;1
 5Z6;4;1D;Suzuki;Equator;AD;;;
@@ -3813,7 +3814,8 @@ JSA;4;MF;Suzuki;Ignis;MF;;;
 JSA;4;FJ;Suzuki;Jimny;JB43;;;
 VSE;4;FJ;Suzuki;Jimny;JB43;;;1
 JSA;4;GJ;Suzuki;Jimny;JB74;;;
-MA3;4;JJ;Suzuki;Jimny;JB74;;;1
+MA3;4;JJB7;Suzuki;Jimny;JB74;;;1
+MA3;4;JJC7;Suzuki;Jimny 5-door;JC74W;;;1
 JS2;4;RE RF;Suzuki;Kizashi;RE;;;
 JSA;4;FR;Suzuki;Kizashi;RE;;;1
 JS2;4;RA RB RC;Suzuki;Liana;ER;;;

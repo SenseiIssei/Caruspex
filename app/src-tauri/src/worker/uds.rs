@@ -24,6 +24,7 @@ use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
 use super::uds_ford::SecondPair;
+use super::uds_saab::cabin_not_asked;
 use super::uds_volvo::{go_on_as_newer_volvo, second_pair_not_asked, units_to_add};
 use super::{Worker, silence};
 use crate::rows::*;
@@ -807,7 +808,22 @@ impl Worker {
                     "Only the CAN bus on pins 6 and 14 was asked. Many GM cars have body control units on a wire of their own (single wire CAN, pin 1). This adapter does not get there, an OBDLink MX+ does.",
                 );
             } else if !self.cancelled() && !self.elm.link_lost() {
-                match self.scan_single_wire(turn) {
+                match self.scan_single_wire_of_a_gm(turn) {
+                    Ok(found) => {
+                        present += found.present;
+                        with_faults += found.with_faults;
+                        told.extend(found.told);
+                    }
+                    Err(error) => other_bus = error,
+                }
+            }
+        }
+        // So has a Saab 9-3 from 2003 on.
+        if bus == StnBus::HighSpeed && self.is_a_saab_with_two_buses(family) {
+            if !self.reaches_single_wire() {
+                other_bus = cabin_not_asked();
+            } else if !self.cancelled() && !self.elm.link_lost() {
+                match self.scan_single_wire_of_a_saab(turn) {
                     Ok(found) => {
                         present += found.present;
                         with_faults += found.with_faults;
@@ -862,7 +878,7 @@ impl Worker {
             .collect();
         self.unit_faults
             .get_or_insert_default()
-            .insert((row.request, row.response), faults);
+            .insert((row.request, row.response, row.bus.clone()), faults);
         self.emit("uds_ecu_result", json!({ "row": row }));
     }
 
@@ -917,6 +933,7 @@ impl Worker {
         request: u32,
         response: u32,
         extended29: bool,
+        on: &str,
         name: &str,
     ) {
         if !self.obd_ready {
@@ -944,10 +961,12 @@ impl Worker {
             &self.car_vin,
             self.gm_scan,
         );
-        // A unit found on another bus of the socket is cleared there.
-        let bus = if self
-            .other_bus_units
-            .contains(&(request, response, extended29))
+        // A unit found on another bus of the socket is cleared there. At a Saab
+        // the same ids are another unit on each bus, `on` tells which is meant.
+        let bus = if on != StnBus::HighSpeed.key()
+            && self
+                .other_bus_units
+                .contains(&(request, response, extended29))
         {
             self.uds_bus
         } else {

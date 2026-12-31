@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S 및 Model X(2020년까지), 배터리 값(CAN 버스 수신)",
+ "c-tesla-sx-2": "최저 충전 상태",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "총 충전 에너지",
+ "c-tesla-sx-5": "충전 kWh",
+ "c-tesla-sx-6": "총 방전 에너지",
+ "c-tesla-sx-7": "방전 kWh",
+ "c-tesla-sx-8": "이 값은 차가 스스로 보내며 Caruspex는 듣기만 합니다. 구동계 CAN 버스에 있으므로 알맞은 어댑터 케이블이 필요합니다. 계속 비어 있으면 그 버스는 커넥터에서 들리지 않는 것입니다."
+}

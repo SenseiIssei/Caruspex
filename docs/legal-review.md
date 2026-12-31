@@ -328,6 +328,8 @@ macOS, Android). This is a technical review against the licence texts and source
       make set are empty, opendbc has no battery messages for these cars. OVMS's `vehicle_teslamodels` (MIT) reads
       voltage (0x102) and state of charge (0x302) on the powertrain bus, but its documentation calls that support
       experimental, and no second source confirms it. Not taken; it can come with a recording of a real car.
+      Since 2026-12-31 two more MIT projects confirm it, see `data/pids/tesla-model-s-x.csv`: TeslaCanBusInspector
+      (messages with example frames) and PiCanScanMyTesla (a battery read on the bench). Taken as a listening pack.
     - **Xpeng and NIO**: no repository in OBDb, no DBC or platform in opendbc, no module in OVMS or evDash.
       Nothing freely licensed was found; forum posts and scan tool lists are not acceptable.
     - **Other BYD models (Dolphin, Seal, Han, Dolphin Surf)**: OBDb has only an empty BYD-Dolphin-Mini without
@@ -442,3 +444,7 @@ macOS, Android). This is a technical review against the licence texts and source
     mileage, and neither names nor suggests an approval by the DVSA. Lights, suspension and brakes appear as
     statistics, without any advice on adjusting them. Not used: the Dutch defects (RDW, CC0), because shares would
     need the number plates of millions of cars.
+22. **Saab 9-3, units on pin 1 (2026-12-31).** Again only the address and the name of the unit are taken. New
+    sources: openSTC, one more of the 27 repositories by John Sanderson, and saab-j2534-nano-probe
+    (github.com/Antonie-w/saab-j2534-nano-probe), both MIT, each LICENSE file read at the commit named in
+    `docs/code-sources.md`. saab-link by ogden-marrow has no licence and was not used.

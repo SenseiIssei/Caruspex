@@ -321,6 +321,7 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MITSUBISHI", 0x796, 0x797, 0, -1, 4, "Lenkhilfe (EPS)", "Power steering (EPS)"],
   ["MITSUBISHI", 0x6A0, 0x514, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["MITSUBISHI", 0x743, 0x763, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
+  ["MITSUBISHI", 0x620, 0x504, 0, -1, 7, "Zentralelektronik", "Body electronics"],
   ["MITSUBISHI", 0x688, 0x511, 0, -1, 8, "Klimaanlage", "Climate control"],
   ["MITSUBISHI", 0x724, 0x725, 0, -1, 8, "Klimakompressor", "A/C compressor"],
   ["MITSUBISHI", 0x761, 0x762, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
@@ -398,9 +399,13 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MG", 0x781, 0x789, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["MG", 0x7E5, 0x7ED, 0, -1, 14, "Hochvoltbatterie", "High voltage battery"],
   ["MG", 0x7E4, 0x7EC, 0, -1, 15, "Ladesteuerung", "Charge control"],
+  ["MG", 0x784, 0x78C, 0, -1, 15, "Ladekommunikation (EVCC)", "Charging communication (EVCC)"],
   ["MG", 0x785, 0x78D, 0, -1, 15, "Gleichspannungswandler", "DC/DC converter"],
   ["MG", 0x7E3, 0x7EB, 0, -1, 16, "Fahrzeugsteuerung (VCU)", "Vehicle control (VCU)"],
   ["MG", 0x724, 0x72C, 0, -1, 17, "Reifendruckkontrolle", "Tyre pressure monitoring"],
+  ["MG", 0x7E2, 0x7EA, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E2)", "Control unit (task not clear) (7E2)"],
+  ["MG", 0x7E6, 0x7EE, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E6)", "Control unit (task not clear) (7E6)"],
+  ["MG", 0x7E7, 0x7EF, 0, -1, 17, "Steuergerät (Aufgabe unklar) (7E7)", "Control unit (task not clear) (7E7)"],
 ];
 
 // The labels of the brand families (brandFamilyLabel in DtcDatabase.cpp).
@@ -533,6 +538,8 @@ function usualEcuSweep(family: string): EcuDefinition[] {
   if (family === "CHRYSLER") return chryslerAddressSweep();
   if (family === "VOLVO") return volvoAddressSweep();
   if (family === "SUBARU" || family === "JLR") return sweepOfEightAbove(family);
+  if (family === "PORSCHE") return porscheAddressSweep();
+  if (family === "MITSUBISHI") return mitsubishiAddressSweep();
   return family === "PSA" ? psaAddressSweep() : genericEcuSweep();
 }
 
@@ -596,6 +603,39 @@ function sweepOfEightAbove(family: string): EcuDefinition[] {
   const known = ecuDefinitions(family);
   const rest = genericEcuSweep().filter((d) => (d.request & 8) === 0 && !known.some((k) => k.request === d.request));
   return [...known, ...rest];
+}
+
+// Porsche answers 0x6a above the request, as in porsche_address_sweep().
+function porscheAddressSweep(): EcuDefinition[] {
+  const out = [...ecuDefinitions("PORSCHE")];
+  const known = [...out];
+  const add = (from: number, to: number, plus: number) => {
+    for (let id = from; id <= to; id++) {
+      if (known.some((d) => d.request === id || d.response === id)) continue;
+      out.push({ ...sweepEntry(id, Kind.Other), response: id + plus });
+    }
+  };
+  add(0x7e0, 0x7e7, 8);
+  add(0x700, 0x774, 0x6a);
+  return out;
+}
+
+// Mitsubishi: 600 to 6F8 answer on 500 to 51F, most others one id above, as in
+// mitsubishi_address_sweep() at a car that answers OBD with 11 bit.
+function mitsubishiAddressSweep(): EcuDefinition[] {
+  const known = ecuDefinitions("MITSUBISHI");
+  const out = [...known];
+  const add = (request: number, response: number) => {
+    const own = request === 0x608 || request === 0x7bb || request === 0x7bc;
+    const taken = (d: EcuDefinition) =>
+      d.request === request || (d.response === request && d.response !== d.request + 0x20);
+    if (!own && !known.some(taken)) out.push({ ...sweepEntry(request, Kind.Other), response });
+  };
+  for (let id = 0x7e0; id <= 0x7e7; id++) add(id, id + 8);
+  for (let unit = 0; unit < 0x20; unit++) add(0x600 + unit * 8, 0x500 + unit);
+  for (let id = 0x700; id <= 0x7dd; id++) add(id, id + 1);
+  for (let id = 0x7f0; id <= 0x7f7; id++) add(id, id + 1);
+  return out;
 }
 
 function bmwAddressSweep(): EcuDefinition[] {
