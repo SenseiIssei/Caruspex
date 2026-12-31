@@ -87,7 +87,15 @@ pub struct PackRuntime {
     signal_sequences: std::cell::RefCell<BTreeMap<String, usize>>,
     schedule: Option<std::cell::RefCell<FuelScheduleRuntime>>,
     processed_second: i64,
-    formula_order: Vec<String>,
+    /// Formula signals evaluated every step, each with the `pid_key` it has
+    /// without folding, so over-time state and draws keep their keys.
+    formula_order: Vec<(String, i32)>,
+    /// The equation evaluated for each signal in `formula_order`, with folded
+    /// signals already written into it.
+    formula_eqs: BTreeMap<String, caruspex_equation::TorqueEquation>,
+    /// Formula signals folded into their readers. They are not evaluated every
+    /// step; a direct read evaluates them for the last evaluated step.
+    folded_formulas: BTreeMap<String, FoldedFormula>,
     formula_seeds: BTreeMap<String, u64>,
     formula_state: caruspex_equation::EquationState,
     formula_values: BTreeMap<String, Option<f64>>,
@@ -108,8 +116,58 @@ pub struct PackRuntime {
     engine_start: f64,
 }
 
+/// A formula signal folded into its single reader.
+#[derive(Clone, Debug)]
+struct FoldedFormula {
+    eq: caruspex_equation::TorqueEquation,
+    seed: u64,
+    pid_key: i32,
+}
+
+/// Reads `CARUSPEX_DEMO_FOLDING`: unset, empty or `1` folds single-use
+/// formula signals into their readers, `0` keeps every formula signal.
+pub fn folding_enabled_from_env() -> Result<bool, String> {
+    parse_folding_env(std::env::var("CARUSPEX_DEMO_FOLDING"))
+}
+
+/// Parses the value of `CARUSPEX_DEMO_FOLDING`.
+fn parse_folding_env(val: Result<String, std::env::VarError>) -> Result<bool, String> {
+    match val {
+        Err(std::env::VarError::NotPresent) => Ok(true),
+        Err(std::env::VarError::NotUnicode(_)) => {
+            Err("CARUSPEX_DEMO_FOLDING is not valid UTF-8; expected 0 or 1".to_string())
+        }
+        Ok(s) => match s.trim() {
+            "" | "1" => Ok(true),
+            "0" => Ok(false),
+            other => Err(format!(
+                "invalid CARUSPEX_DEMO_FOLDING value {other:?}; expected 0 or 1"
+            )),
+        },
+    }
+}
+
 impl PackRuntime {
     pub fn new(pack: Arc<VehiclePack>, seed: u64, engine_start: f64) -> Self {
+        let (fold, problem) = match folding_enabled_from_env() {
+            Ok(fold) => (fold, None),
+            Err(problem) => (true, Some(problem)),
+        };
+        let mut rt = Self::new_with_folding(pack, seed, engine_start, fold);
+        if let Some(problem) = problem {
+            rt.runtime_problems.push(problem);
+        }
+        rt
+    }
+
+    /// Like [`PackRuntime::new`], with folding chosen by the caller instead of
+    /// by `CARUSPEX_DEMO_FOLDING`.
+    pub fn new_with_folding(
+        pack: Arc<VehiclePack>,
+        seed: u64,
+        engine_start: f64,
+        fold: bool,
+    ) -> Self {
         let units = pack
             .units
             .iter()
@@ -195,8 +253,8 @@ impl PackRuntime {
         });
         let diag_clear = vec![DiagClearState::default(); pack.units.len()];
         let j1939 = pack.j1939.as_ref().map(J1939Runtime::new);
-        let formula_order = topological_formula_order(&pack.signals);
-        let formula_seeds = formula_order
+        let unfolded_order = topological_formula_order(&pack.signals);
+        let formula_seeds: BTreeMap<String, u64> = unfolded_order
             .iter()
             .map(|name| {
                 (
@@ -205,6 +263,8 @@ impl PackRuntime {
                 )
             })
             .collect();
+        let (formula_order, formula_eqs, folded_formulas) =
+            build_formula_plan(&pack, &unfolded_order, &formula_seeds, fold);
         PackRuntime {
             pack,
             seed,
@@ -218,6 +278,8 @@ impl PackRuntime {
             schedule,
             processed_second: 0,
             formula_order,
+            formula_eqs,
+            folded_formulas,
             formula_seeds,
             formula_state: caruspex_equation::EquationState::new(),
             formula_values: BTreeMap::new(),
@@ -553,7 +615,46 @@ impl PackRuntime {
         self.pack.condition
     }
 
+    /// Number of formula signals folded into their readers.
+    pub fn folded_signal_count(&self) -> usize {
+        self.folded_formulas.len()
+    }
+
+    /// Value of a folded formula signal for the last evaluated step, as if it
+    /// had been stored then. `None` when it had no value, or before step 0.
+    fn folded_value(&self, name: &str) -> Option<f64> {
+        let folded = self.folded_formulas.get(name)?;
+        let step = self.last_step?;
+        let step_t = step as f64 * self.pack.step_s;
+        let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
+        let adapter = PackEquationValues {
+            runtime: self,
+            cur_t: step_t,
+            prev_t,
+            has_prev: step > 0,
+        };
+        folded
+            .eq
+            .value_for_pack(
+                &adapter,
+                None,
+                folded.pid_key,
+                step_t,
+                &self.pack.curves,
+                caruspex_equation::PackEvalContext {
+                    stream_seed: folded.seed,
+                    counter: step.max(0) as u64,
+                },
+            )
+            .ok()
+            .and_then(|v| v.number())
+            .filter(|n| n.is_finite())
+    }
+
     pub fn signal(&self, name: &str, t: f64) -> f64 {
+        if self.folded_formulas.contains_key(name) && !self.overrides.contains_key(name) {
+            return self.folded_value(name).unwrap_or(f64::NAN);
+        }
         eval_named(name, &self.ctx(t), 0)
     }
 
@@ -818,24 +919,11 @@ impl PackRuntime {
         let prev_t = ((step - 1).max(0) as f64) * self.pack.step_s;
         for idx in 0..self.formula_order.len() {
             let mut state = std::mem::take(&mut self.formula_state);
-            let name = self.formula_order[idx].as_str();
-            let Some(signal) = self.pack.signals.get(name) else {
+            let name = self.formula_order[idx].0.as_str();
+            let pid_key = self.formula_order[idx].1;
+            let Some(eq) = self.formula_eqs.get(name) else {
                 self.formula_state = state;
                 continue;
-            };
-            let eq = match signal {
-                Signal::Formula(eq) => eq,
-                Signal::Chain { base, .. } => match base.as_ref() {
-                    Signal::Formula(eq) => eq,
-                    _ => {
-                        self.formula_state = state;
-                        continue;
-                    }
-                },
-                _ => {
-                    self.formula_state = state;
-                    continue;
-                }
             };
             let seed = self.formula_seeds.get(name).copied().unwrap_or(self.seed);
             let adapter = PackEquationValues {
@@ -847,7 +935,7 @@ impl PackRuntime {
             let res = eq.value_for_pack(
                 &adapter,
                 Some(&mut state),
-                (idx as i32) + 1,
+                pid_key,
                 step_t,
                 &self.pack.curves,
                 caruspex_equation::PackEvalContext {
@@ -857,7 +945,7 @@ impl PackRuntime {
             );
             self.formula_state = state;
             let val = res.ok().and_then(|v| v.number()).filter(|n| n.is_finite());
-            let key = self.formula_order[idx].clone();
+            let key = self.formula_order[idx].0.clone();
             self.formula_values.insert(key, val);
         }
     }
@@ -2052,6 +2140,12 @@ impl caruspex_equation::EquationValues for PackEquationValues<'_> {
         if let Some(opt) = self.runtime.formula_values.get(name) {
             return opt.map(caruspex_equation::EquationValue::Number);
         }
+        if self.runtime.folded_formulas.contains_key(name) {
+            return self
+                .runtime
+                .folded_value(name)
+                .map(caruspex_equation::EquationValue::Number);
+        }
         if self.runtime.pack.signals.contains_key(name) {
             let v = eval_named(name, &self.runtime.ctx(self.cur_t), 0);
             return v
@@ -2175,6 +2269,309 @@ fn topological_formula_order(signals: &BTreeMap<String, Signal>) -> Vec<String> 
         visit(name, signals, &mut visited, &mut order);
     }
     order
+}
+
+/// Signal names a reply reads.
+fn reply_signal_names(reply: &Reply, out: &mut std::collections::BTreeSet<String>) {
+    match reply {
+        Reply::Signal { signal, .. } => {
+            out.insert(signal.clone());
+        }
+        Reply::Fields { fields, .. } => {
+            for field in fields {
+                if let FieldSource::Signal(name) = &field.source {
+                    out.insert(name.clone());
+                }
+            }
+        }
+        Reply::Sequence { replies, .. } => {
+            for r in replies {
+                reply_signal_names(r, out);
+            }
+        }
+        Reply::Bytes(_) | Reply::Negative(_) | Reply::NoData | Reply::None | Reply::Lines(_) => {}
+    }
+}
+
+/// Signal names that a signal which is not a formula reads directly. A chain
+/// around a formula reads the stored formula value, so it is not followed.
+fn direct_signal_refs(sig: &Signal, out: &mut std::collections::BTreeSet<String>) {
+    fn arg(a: &SignalOrName, out: &mut std::collections::BTreeSet<String>) {
+        match a {
+            SignalOrName::Name(n) => {
+                out.insert(n.clone());
+            }
+            SignalOrName::Signal(s) => direct_signal_refs(s, out),
+        }
+    }
+    match sig {
+        Signal::Curve { input, .. } | Signal::Hold { signal: input, .. } => {
+            out.insert(input.clone());
+        }
+        Signal::Noise { input, .. } | Signal::Slosh { input, .. } => {
+            out.extend(input.iter().cloned());
+        }
+        Signal::Steps {
+            base: Some(base), ..
+        } => arg(base, out),
+        Signal::If {
+            signal,
+            then,
+            otherwise,
+            ..
+        } => {
+            out.insert(signal.clone());
+            arg(then, out);
+            arg(otherwise, out);
+        }
+        Signal::Math { args, .. } => {
+            for a in args {
+                arg(a, out);
+            }
+        }
+        Signal::Chain { base, .. } if is_formula_signal(base).is_none() => {
+            direct_signal_refs(base, out);
+        }
+        _ => {}
+    }
+}
+
+/// True when reading `name` can read a sequence signal, which counts its
+/// reads. A formula signal (also under a chain) gives its stored value, so it
+/// is not followed.
+fn reads_sequence(
+    name: &str,
+    signals: &BTreeMap<String, Signal>,
+    seen: &mut std::collections::BTreeSet<String>,
+) -> bool {
+    if !seen.insert(name.to_string()) {
+        return false;
+    }
+    let Some(sig) = signals.get(name) else {
+        return false;
+    };
+    if matches!(sig, Signal::Sequence { .. }) {
+        return true;
+    }
+    if is_formula_signal(sig).is_some() {
+        return false;
+    }
+    let mut refs = std::collections::BTreeSet::new();
+    direct_signal_refs(sig, &mut refs);
+    refs.iter().any(|r| reads_sequence(r, signals, seen))
+}
+
+/// Adds the signal names read by `eq` to `pinned`.
+fn pin_formula_reads(
+    eq: &caruspex_equation::TorqueEquation,
+    pinned: &mut std::collections::BTreeSet<String>,
+) {
+    let (current, feedback) = eq.pack_signal_refs();
+    pinned.extend(current);
+    pinned.extend(feedback);
+}
+
+/// Signal names that something other than a plain formula signal reads, or
+/// that an event can override. These stay evaluated every step.
+fn pinned_signals(pack: &VehiclePack) -> std::collections::BTreeSet<String> {
+    let mut pinned = std::collections::BTreeSet::new();
+    if let BatteryVolts::Signal { signal, .. } = &pack.battery_volts {
+        pinned.insert(signal.clone());
+    }
+    for unit in &pack.units {
+        for reply in unit.mode01.values.values() {
+            reply_signal_names(reply, &mut pinned);
+        }
+        for item in unit.mode09.iter().flat_map(|m| m.values()) {
+            reply_signal_names(&item.reply, &mut pinned);
+        }
+        if let Some(diag) = &unit.diagnostics {
+            for name in [
+                &diag.clock,
+                &diag.distance_signal,
+                &diag.fuel_signal,
+                &diag.phase_signal,
+            ]
+            .into_iter()
+            .flatten()
+            {
+                pinned.insert(name.clone());
+            }
+            for record in diag.mode06.iter().flat_map(|mid| &mid.records) {
+                match &record.value {
+                    Mode06Value::Const(_) => {}
+                    Mode06Value::Signal(s) => {
+                        pinned.insert(s.clone());
+                    }
+                    Mode06Value::Sum(list) => pinned.extend(list.iter().cloned()),
+                }
+            }
+            if let Some(frames) = &diag.freeze_frames {
+                for frame in &frames.frames {
+                    if let Some(before) = &frame.before_clear {
+                        pinned.extend(before.set.keys().cloned());
+                    }
+                    if let Some(after) = &frame.after_clear {
+                        pinned.extend(after.set.keys().cloned());
+                    }
+                }
+            }
+        }
+        if let Some(uds) = &unit.uds {
+            for did in uds.dids.values() {
+                reply_signal_names(&did.reply, &mut pinned);
+            }
+        }
+        for rule in &unit.requests {
+            reply_signal_names(&rule.reply, &mut pinned);
+        }
+    }
+    if let Some(j1939) = &pack.j1939 {
+        for reply in j1939.nodes.iter().flat_map(|node| node.pgns.values()) {
+            reply_signal_names(reply, &mut pinned);
+        }
+        for reply in j1939.broadcasts.iter().filter_map(|b| b.reply.as_ref()) {
+            reply_signal_names(reply, &mut pinned);
+        }
+    }
+    for event in &pack.events {
+        if let Trigger::AtS(ValueOrFormula::Formula(eq)) = &event.trigger {
+            pin_formula_reads(eq, &mut pinned);
+        }
+        if let Some(eq) = &event.when {
+            pin_formula_reads(eq, &mut pinned);
+        }
+        let action_value = match &event.action {
+            Action::Disconnect { seconds }
+            | Action::Silence { seconds, .. }
+            | Action::Delay { ms: seconds, .. } => Some(seconds),
+            Action::SetSignal { signal, value } => {
+                pinned.insert(signal.clone());
+                Some(value)
+            }
+            Action::CableOff | Action::Dtc { .. } | Action::RawLine(_) => None,
+        };
+        if let Some(ValueOrFormula::Formula(eq)) = action_value {
+            pin_formula_reads(eq, &mut pinned);
+        }
+    }
+    for (name, sig) in &pack.signals {
+        if !matches!(sig, Signal::Formula(_)) {
+            pinned.insert(name.clone());
+            direct_signal_refs(sig, &mut pinned);
+        }
+    }
+    pinned
+}
+
+/// The formula signals evaluated every step with their `pid_key`, their
+/// equations, and the folded formula signals.
+type FormulaPlan = (
+    Vec<(String, i32)>,
+    BTreeMap<String, caruspex_equation::TorqueEquation>,
+    BTreeMap<String, FoldedFormula>,
+);
+
+/// Plans formula evaluation. With `fold`, a plain formula signal is folded
+/// into its reader when all of these hold:
+/// - nothing outside formula signals reads it, and no event overrides it;
+/// - exactly one formula signal reads it, once, in the current step, and
+///   that read is always evaluated;
+/// - it has no draws and no state over time;
+/// - it does not read a sequence signal, whose reads are counted.
+///
+/// Folding repeats until nothing more can be folded, so chains of single-use
+/// signals fold too. Each remaining signal keeps its `pid_key` from the
+/// unfolded order.
+fn build_formula_plan(
+    pack: &VehiclePack,
+    unfolded_order: &[String],
+    seeds: &BTreeMap<String, u64>,
+    fold: bool,
+) -> FormulaPlan {
+    let mut active: Vec<(String, i32)> = unfolded_order
+        .iter()
+        .enumerate()
+        .map(|(idx, name)| (name.clone(), idx as i32 + 1))
+        .collect();
+    let mut eqs: BTreeMap<String, caruspex_equation::TorqueEquation> = BTreeMap::new();
+    for (name, _) in &active {
+        if let Some(eq) = pack.signals.get(name).and_then(is_formula_signal) {
+            eqs.insert(name.clone(), eq.clone());
+        }
+    }
+    let mut folded: BTreeMap<String, FoldedFormula> = BTreeMap::new();
+    if !fold || active.len() < 2 {
+        return (active, eqs, folded);
+    }
+    let pinned = pinned_signals(pack);
+    let plain_formula = |name: &str| matches!(pack.signals.get(name), Some(Signal::Formula(_)));
+
+    loop {
+        let mut readers: BTreeMap<String, Vec<String>> = BTreeMap::new();
+        let mut feedback_reads: std::collections::BTreeSet<String> =
+            std::collections::BTreeSet::new();
+        for (reader, _) in &active {
+            if let Some(eq) = eqs.get(reader) {
+                let (current, feedback) = eq.pack_signal_refs();
+                for r in current {
+                    readers.entry(r).or_default().push(reader.clone());
+                }
+                feedback_reads.extend(feedback);
+            }
+        }
+        let mut folded_one = false;
+        for idx in 0..active.len() {
+            let (cand, cand_key) = active[idx].clone();
+            if pinned.contains(&cand) || !plain_formula(&cand) || feedback_reads.contains(&cand) {
+                continue;
+            }
+            let Some(cand_readers) = readers.get(&cand) else {
+                continue;
+            };
+            let [consumer] = cand_readers.as_slice() else {
+                continue;
+            };
+            if *consumer == cand {
+                continue;
+            }
+            let (Some(cand_eq), Some(cons_eq)) = (eqs.get(&cand), eqs.get(consumer)) else {
+                continue;
+            };
+            if !cand_eq.is_foldable_candidate()
+                || !cons_eq.unconditional_pack_reads().contains(&cand)
+            {
+                continue;
+            }
+            let (cand_refs, _) = cand_eq.pack_signal_refs();
+            if cand_refs
+                .iter()
+                .any(|r| reads_sequence(r, &pack.signals, &mut std::collections::BTreeSet::new()))
+            {
+                continue;
+            }
+            let Some(inlined) = cons_eq.inline_pack_signal(&cand, cand_eq) else {
+                continue;
+            };
+            eqs.insert(consumer.clone(), inlined);
+            if let Some(eq) = eqs.remove(&cand) {
+                folded.insert(
+                    cand.clone(),
+                    FoldedFormula {
+                        eq,
+                        seed: seeds.get(&cand).copied().unwrap_or(0),
+                        pid_key: cand_key,
+                    },
+                );
+            }
+            active.remove(idx);
+            folded_one = true;
+            break;
+        }
+        if !folded_one {
+            return (active, eqs, folded);
+        }
+    }
 }
 
 #[cfg(test)]
@@ -2515,5 +2912,119 @@ mod event_formula_tests {
             frames[0].data,
             [0x01, 0xFF, 0xFF, 0xFF, 0xF9, 0xE5, 0xFE, 0x00]
         );
+    }
+
+    fn mix_bits(h: &mut u64, v: f64) {
+        let bits = if v.is_nan() {
+            0x7ff8_0000_0000_0001
+        } else {
+            v.to_bits()
+        };
+        *h ^= bits;
+        *h = h.wrapping_mul(0x100000001b3);
+    }
+
+    /// Checksum of every signal read through `PackRuntime::signal` and through
+    /// bus replies at each step, and the number of folded signals.
+    fn pack_checksum(pack: &Arc<VehiclePack>, seed: u64, steps: usize, fold: bool) -> (u64, usize) {
+        let mut rt = PackRuntime::new_with_folding(Arc::clone(pack), seed, 0.0, fold);
+        let mut h = 0xcbf29ce484222325u64;
+        let names: Vec<String> = pack.signals.keys().cloned().collect();
+        for k in 0..=steps {
+            let t = k as f64 * pack.step_s;
+            rt.advance_time(t);
+            for name in &names {
+                mix_bits(&mut h, rt.signal(name, t));
+            }
+        }
+        (h, rt.folded_signal_count())
+    }
+
+    #[test]
+    fn folding_preserves_boundary_draws_reset_conditional_and_sequences() {
+        let json = r#"{
+            "format": 1,
+            "id": "fold-edge",
+            "protocol": 6,
+            "step_s": 0.5,
+            "signals": {
+                "zero": 0,
+                "seq": { "sequence": [1, 2, 3], "repeat": true },
+                "ov_target": { "formula": "10 + 5" },
+                "ov_user": { "formula": "val{ov_target} * 2" },
+                "div_zero": { "formula": "1 / val{zero}" },
+                "catch_div": { "formula": "COALESCE(val{div_zero}:42)" },
+                "div_zero_has": { "formula": "1 / val{zero}" },
+                "has_div": { "formula": "HAS(val{div_zero_has})" },
+                "txt_mid": { "formula": "'b'" },
+                "txt_user": { "formula": "COALESCE(val{txt_mid}:7)" },
+                "lookup_mid": { "formula": "LOOKUP(1:'a':1='b')" },
+                "lookup_user": { "formula": "COALESCE(val{lookup_mid}:7)" },
+                "a": { "formula": "2 + 3" },
+                "b": { "formula": "val{a} * 4" },
+                "c": { "formula": "val{b} + RANDOM()" },
+                "cond_src": { "formula": "1 + 2" },
+                "cond_user": { "formula": "if val{zero} then val{cond_src} else 9" },
+                "seq_mid": { "formula": "val{seq} + 10" },
+                "seq_user": { "formula": "val{seq_mid} * 2" },
+                "reset_mid": { "formula": "3 + 4" },
+                "reset_user": { "formula": "RESET(TOT(0:val{reset_mid}):val{zero})" }
+            },
+            "events": [
+                { "at_s": 1.0, "set_signal": { "signal": "ov_target", "value": 99 } }
+            ],
+            "units": []
+        }"#;
+        let pack = Arc::new(parse_pack(json).expect("pack"));
+        let (h_off, f_off) = pack_checksum(&pack, 42, 10, false);
+        let (h_on, f_on) = pack_checksum(&pack, 42, 10, true);
+        assert_eq!(f_off, 0);
+        assert!(f_on >= 5, "expected at least 5 folded signals, got {f_on}");
+        assert_eq!(h_on, h_off, "folding changed simulation bits");
+
+        let mut rt = PackRuntime::new_with_folding(Arc::clone(&pack), 42, 0.0, true);
+        rt.advance_time(1.5);
+        assert_eq!(rt.signal("catch_div", 1.5), 42.0);
+        assert_eq!(rt.signal("has_div", 1.5), 0.0);
+        assert!(rt.signal("txt_mid", 1.5).is_nan());
+        assert_eq!(rt.signal("txt_user", 1.5), 7.0);
+        // A quoted LOOKUP result keeps the input as its number, as in Torque.
+        assert_eq!(rt.signal("lookup_user", 1.5), 1.0);
+        for folded in ["div_zero", "div_zero_has", "txt_mid", "lookup_mid"] {
+            assert!(
+                rt.folded_formulas.contains_key(folded),
+                "{folded} was not folded"
+            );
+        }
+        assert_eq!(rt.signal("ov_user", 1.5), 198.0);
+        assert!(rt.signal("div_zero", 1.5).is_nan());
+    }
+
+    #[test]
+    fn folding_env_parser_accepts_0_1_and_unset_and_rejects_other() {
+        assert_eq!(
+            parse_folding_env(Err(std::env::VarError::NotPresent)),
+            Ok(true)
+        );
+        assert_eq!(parse_folding_env(Ok("1".to_string())), Ok(true));
+        assert_eq!(parse_folding_env(Ok("0".to_string())), Ok(false));
+        assert!(parse_folding_env(Ok("maybe".to_string())).is_err());
+    }
+
+    #[test]
+    fn all_shipped_packs_bit_identical_with_folding_on_and_off() {
+        for bp in crate::pack::builtin_packs() {
+            let pack = Arc::new(
+                VehiclePack::from_json(bp.json)
+                    .unwrap_or_else(|e| panic!("built-in pack {} failed: {e}", bp.id)),
+            );
+            let (h_off, _) = pack_checksum(&pack, 42, 20, false);
+            let (h_on, _) = pack_checksum(&pack, 42, 20, true);
+            assert_eq!(
+                h_on, h_off,
+                "built-in pack {} differed between folding on and off",
+                bp.id
+            );
+        }
     }
 }

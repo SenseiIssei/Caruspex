@@ -16,7 +16,7 @@ use std::sync::Arc;
 pub use distill::{DistillDir, DistillEvent, DistillOptions, distill};
 pub use load::{LoadedPack, PackErrors, PackProblem};
 pub use model::{Collision, DemoSeed, Protocol, SeedChoice, VehiclePack};
-pub use vehicle::{BusReply, PackRuntime, Source};
+pub use vehicle::{BusReply, PackRuntime, Source, folding_enabled_from_env};
 
 /// A built-in pack shipped with the program.
 pub struct BuiltinPack {

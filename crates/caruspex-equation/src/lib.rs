@@ -73,6 +73,10 @@ enum Op {
     RawSpn,
     /// RAW(val{Name}): the original value before override stages.
     RawNamed,
+    /// Stands where a folded pack signal was read. A stored pack signal gives
+    /// its readers a finite number or nothing, so this passes a finite number
+    /// through and turns a fault, a non-finite number, or text into Missing.
+    StoredBoundary,
     /// car{Name}: a setting of the car in the garage, such as car{TankCapacity}.
     Car,
     /// [22C218]
@@ -2486,6 +2490,20 @@ impl Evaluator<'_> {
                     EquationFault::Missing(format!("{why}: {}", node.text))
                 })
             }
+            Op::StoredBoundary => {
+                let missing = || {
+                    EquationFault::Missing(
+                        l("Kein Wert in dieser Runde", "No value in this round").to_string(),
+                    )
+                };
+                match self.eval(node.args[0]) {
+                    Ok(v) => match v.number() {
+                        Some(n) if n.is_finite() => Ok(EquationValue::Number(n)),
+                        _ => Err(missing()),
+                    },
+                    Err(_) => Err(missing()),
+                }
+            }
             Op::Text => Ok(EquationValue::text(node.text.clone())),
             Op::Lookup => self.lookup(node),
             Op::Interp => self.interp(node),
@@ -3679,7 +3697,286 @@ impl TorqueEquation {
     pub fn has_disallowed_pack_refs(&self) -> bool {
         self.uses(|op| matches!(op, Op::Byte | Op::PidRef | Op::Baro | Op::Car))
     }
+}
 
+/// Copies equation trees so that one pack signal can be replaced by the
+/// formula that computes it.
+mod fold {
+    use super::{KeepMode, LookupEntry, LookupTable, MAX_HEIGHT, Node, Op, PackCallSpec};
+    use std::collections::BTreeMap;
+
+    /// A child copier: maps a node index of the source tree to its copy.
+    type CopyChild<'a> = &'a mut dyn FnMut(usize, &mut Vec<Node>) -> Option<usize>;
+
+    fn height_of(n: &Node, out: &[Node]) -> usize {
+        let mut below = n.args.iter().map(|&a| out[a].height).max().unwrap_or(0);
+        for &(x, y) in &n.interp {
+            below = below.max(out[x].height).max(out[y].height);
+        }
+        if let Some(PackCallSpec::Random {
+            inline_curve_exprs, ..
+        }) = n.pack_call.as_deref()
+        {
+            for &(x, y) in inline_curve_exprs {
+                below = below.max(out[x].height).max(out[y].height);
+            }
+        }
+        below + 1
+    }
+
+    fn push(mut n: Node, out: &mut Vec<Node>) -> Option<usize> {
+        n.height = height_of(&n, out);
+        if n.height > MAX_HEIGHT {
+            return None;
+        }
+        out.push(n);
+        Some(out.len() - 1)
+    }
+
+    /// Copies `n` with its children, lookup entries, interpolation points and
+    /// pack-call subexpressions replaced through `copy_child`. The copy keeps
+    /// `index`, `call_index`, and all other fields.
+    fn rebuild(n: &Node, copy_child: CopyChild<'_>, out: &mut Vec<Node>) -> Option<Node> {
+        let mut args = Vec::with_capacity(n.args.len());
+        for &a in &n.args {
+            args.push(copy_child(a, out)?);
+        }
+        let lookup = match &n.lookup {
+            None => None,
+            Some(table) => {
+                let default = match table.default {
+                    Some(d) => Some(copy_child(d, out)?),
+                    None => None,
+                };
+                let mut entries = Vec::with_capacity(table.entries.len());
+                for e in &table.entries {
+                    entries.push(LookupEntry {
+                        low: copy_child(e.low, out)?,
+                        high: match e.high {
+                            Some(h) => Some(copy_child(h, out)?),
+                            None => None,
+                        },
+                        value: copy_child(e.value, out)?,
+                    });
+                }
+                Some(Box::new(LookupTable { default, entries }))
+            }
+        };
+        let mut interp = Vec::with_capacity(n.interp.len());
+        for &(x, y) in &n.interp {
+            interp.push((copy_child(x, out)?, copy_child(y, out)?));
+        }
+        let pack_call = match n.pack_call.as_deref() {
+            None => None,
+            Some(PackCallSpec::Random {
+                kind,
+                curve_name,
+                inline_curve,
+                inline_curve_exprs,
+                inline_curve_kind,
+                limits,
+                call_index,
+            }) => {
+                let mut exprs = Vec::with_capacity(inline_curve_exprs.len());
+                for &(x, y) in inline_curve_exprs {
+                    exprs.push((copy_child(x, out)?, copy_child(y, out)?));
+                }
+                let limits = match limits {
+                    Some((lo, hi)) => Some((copy_child(*lo, out)?, copy_child(*hi, out)?)),
+                    None => None,
+                };
+                Some(Box::new(PackCallSpec::Random {
+                    kind: *kind,
+                    curve_name: curve_name.clone(),
+                    inline_curve: inline_curve.clone(),
+                    inline_curve_exprs: exprs,
+                    inline_curve_kind: *inline_curve_kind,
+                    limits,
+                    call_index: *call_index,
+                }))
+            }
+            Some(PackCallSpec::Dist { limits, call_index }) => {
+                let limits = match limits {
+                    Some((lo, hi)) => Some((copy_child(*lo, out)?, copy_child(*hi, out)?)),
+                    None => None,
+                };
+                Some(Box::new(PackCallSpec::Dist {
+                    limits,
+                    call_index: *call_index,
+                }))
+            }
+            Some(PackCallSpec::Keep(mode)) => {
+                let mode = match *mode {
+                    KeepMode::Run => KeepMode::Run,
+                    KeepMode::Interval(p) => KeepMode::Interval(copy_child(p, out)?),
+                    KeepMode::Until(c) => KeepMode::Until(copy_child(c, out)?),
+                };
+                Some(Box::new(PackCallSpec::Keep(mode)))
+            }
+        };
+        Some(Node {
+            op: n.op,
+            number: n.number,
+            index: n.index,
+            args,
+            height: 1,
+            lookup,
+            interp,
+            interp_const: n.interp_const.clone(),
+            curve_kind: n.curve_kind,
+            pack_call,
+            text: n.text.clone(),
+        })
+    }
+
+    /// Copies the subtree at `idx` of `src` unchanged (children shared within
+    /// the tree stay shared through `memo`).
+    pub(super) fn copy_plain(
+        src: &[Node],
+        idx: usize,
+        memo: &mut BTreeMap<usize, usize>,
+        out: &mut Vec<Node>,
+    ) -> Option<usize> {
+        if let Some(&done) = memo.get(&idx) {
+            return Some(done);
+        }
+        let mut child = |old: usize, out: &mut Vec<Node>| copy_plain(src, old, memo, out);
+        let copied = rebuild(&src[idx], &mut child, out)?;
+        let new_idx = push(copied, out)?;
+        memo.insert(idx, new_idx);
+        Some(new_idx)
+    }
+
+    /// Copies the subtree at `idx` of `src`, replacing every `val{target}`
+    /// outside the first argument of FEEDBACK by `repl` wrapped in
+    /// `Op::StoredBoundary`.
+    pub(super) fn copy_inlined(
+        src: &[Node],
+        idx: usize,
+        in_feedback: bool,
+        target: &str,
+        repl: (&[Node], usize),
+        out: &mut Vec<Node>,
+    ) -> Option<usize> {
+        let n = &src[idx];
+        if n.op == Op::Named && !in_feedback && n.text == target {
+            let mut memo = BTreeMap::new();
+            let inner = copy_plain(repl.0, repl.1, &mut memo, out)?;
+            let mut boundary = Node::new(Op::StoredBoundary);
+            boundary.args = vec![inner];
+            return push(boundary, out);
+        }
+        if n.op == Op::Feedback {
+            let first = copy_inlined(src, n.args[0], true, target, repl, out)?;
+            let second = copy_inlined(src, n.args[1], in_feedback, target, repl, out)?;
+            let mut copied = Node::new(Op::Feedback);
+            copied.args = vec![first, second];
+            return push(copied, out);
+        }
+        // RESET clears the slots of the nodes from `index` to its first
+        // argument, so the copy starts its range where its subtree starts.
+        let range_start = out.len();
+        let mut child = |old: usize, out: &mut Vec<Node>| {
+            copy_inlined(src, old, in_feedback, target, repl, out)
+        };
+        let mut copied = rebuild(n, &mut child, out)?;
+        if n.op == Op::Reset {
+            copied.index = range_start;
+        }
+        push(copied, out)
+    }
+}
+
+impl TorqueEquation {
+    /// True when this formula has no random draws and no state over time, so
+    /// evaluating it again at the same step gives the same result.
+    pub fn is_foldable_candidate(&self) -> bool {
+        let Some(program) = &self.program else {
+            return false;
+        };
+        !program.nodes.iter().any(|n| {
+            n.op.is_stateful()
+                || matches!(
+                    n.op,
+                    Op::Random
+                        | Op::Poisson
+                        | Op::Binomial
+                        | Op::Gamma
+                        | Op::SmoothNoise
+                        | Op::Feedback
+                        | Op::Keep
+                        | Op::Reset
+                )
+        })
+    }
+
+    /// Names read through `val{name}` on paths that are always evaluated:
+    /// not inside a branch of `if`, not after the first operand of `and`,
+    /// `or` or `COALESCE`, not in LOOKUP entries or its default, not in
+    /// FEEDBACK or KEEP, and not in the value argument of HOLD or LATCH.
+    pub fn unconditional_pack_reads(&self) -> Vec<String> {
+        let Some(program) = &self.program else {
+            return Vec::new();
+        };
+        fn walk(nodes: &[Node], idx: usize, out: &mut Vec<String>) {
+            let n = &nodes[idx];
+            match n.op {
+                Op::Named => out.push(n.text.clone()),
+                Op::If | Op::And | Op::Or | Op::Coalesce | Op::Lookup => {
+                    if let Some(&first) = n.args.first() {
+                        walk(nodes, first, out);
+                    }
+                }
+                Op::Feedback | Op::Keep => {}
+                Op::Hold | Op::Latch => {
+                    if let Some(&cond) = n.args.get(1) {
+                        walk(nodes, cond, out);
+                    }
+                }
+                _ => {
+                    for &a in &n.args {
+                        walk(nodes, a, out);
+                    }
+                    for &(x, y) in &n.interp {
+                        walk(nodes, x, out);
+                        walk(nodes, y, out);
+                    }
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(&program.nodes, program.root, &mut out);
+        out
+    }
+
+    /// A copy of this equation in which every `val{target}` outside the first
+    /// argument of FEEDBACK is replaced by `replacement`, wrapped so that it
+    /// gives what a stored pack signal gives (a finite number or nothing).
+    /// Draw call indices are kept. `None` when either equation did not parse
+    /// or the result would be deeper than the parser allows.
+    pub fn inline_pack_signal(&self, target: &str, replacement: &Self) -> Option<Self> {
+        let (Some(src), Some(repl)) = (&self.program, &replacement.program) else {
+            return None;
+        };
+        let mut nodes = Vec::with_capacity(src.nodes.len() + repl.nodes.len() + 1);
+        let root = fold::copy_inlined(
+            &src.nodes,
+            src.root,
+            false,
+            target,
+            (&repl.nodes, repl.root),
+            &mut nodes,
+        )?;
+        Some(TorqueEquation {
+            program: Some(Arc::new(Program { nodes, root })),
+            bytes_needed: self.bytes_needed,
+            text: self.text.clone(),
+            error: String::new(),
+        })
+    }
+}
+
+impl TorqueEquation {
     /// Signal names referenced via `val{name}` outside `FEEDBACK`'s first argument
     /// (current-step dependencies) and inside `FEEDBACK`'s first argument
     /// (previous-step dependencies).
