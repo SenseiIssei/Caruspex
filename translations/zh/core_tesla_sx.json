@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "特斯拉 Model S 和 Model X（2020 年及之前），电池数值（监听 CAN 总线）",
+ "c-tesla-sx-2": "最低电量状态",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "累计充入电量",
+ "c-tesla-sx-5": "充入 kWh",
+ "c-tesla-sx-6": "累计放出电量",
+ "c-tesla-sx-7": "放出 kWh",
+ "c-tesla-sx-8": "这些数值由车辆自行发送，Caruspex 只负责监听。它们位于驱动系统的 CAN 总线上，需要合适的转接线。如果一直为空，说明在该接口上听不到这条总线。"
+}

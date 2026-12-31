@@ -41,6 +41,7 @@ License 1.1 at https://openfontlicense.org.
 | Values of the Suzuki Jimny with automatic gearbox | esp32-jimny, https://github.com/mcdzim/esp32-jimny; written as Torque equations | MIT, Copyright (c) 2026 mcdzim | data/pids/LICENSE-esp32-jimny |
 | Values of the Subaru Forester 2012 (listening) | ssm-logger, https://github.com/kieranwood/ssm-logger; a selection of one signal file | MIT, Copyright (c) 2026 Kieran Wood | data/pids/LICENSE-ssm-logger |
 | Values of the Nissan Rogue 2026 and Hyundai Santa Fe 2012, and the odometer of the Nissan Leaf 2017 | Rogue-t33-obd-decode, https://github.com/Bronzorg/Rogue-t33-obd-decode, Santa-Fe-OBD-Monitor, https://github.com/dmt-north-dev/Santa-Fe-OBD-Monitor, and LeafDash, https://github.com/chamnit/LeafDash; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-Rogue-t33-obd-decode, LICENSE-Santa-Fe-OBD-Monitor, LICENSE-LeafDash |
+| Battery values of the Tesla Model S and X up to 2020 (listening) | TeslaCanBusInspector, https://github.com/hanswolff/TeslaCanBusInspector, PiCanScanMyTesla, https://github.com/jetpax/PiCanScanMyTesla, and Open Vehicle Monitoring System; a selection, written as signals | MIT, copyright lines in the licence files | data/pids/LICENSE-TeslaCanBusInspector, LICENSE-PiCanScanMyTesla, LICENSE-OVMS |
 | Values of the Hyundai Elantra CN7 and part of the Subaru Solterra | HyundaiElantraCN7-OBD2-PIDs by gdincu, https://github.com/gdincu/HyundaiElantraCN7-OBD2-PIDs, and etnga-obd by Jerry Kezar, https://github.com/kezarjg/etnga-obd; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/hyundai-elantra-cn7.csv, subaru-solterra-more.csv (LICENSE-CC-BY-4.0) |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
@@ -10741,6 +10742,62 @@ SOFTWARE.
 ```
 
 ### Text 200
+
+Used by: TeslaCanBusInspector (data).
+
+```text
+MIT License
+
+Copyright (c) 2018 Hans Wolff
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 200
+
+Used by: PiCanScanMyTesla (data).
+
+```text
+MIT License
+
+Copyright (c) 2026 jetpax
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 201
 
 Used by: Unihan database (data).
 

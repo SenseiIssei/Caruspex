@@ -1,0 +1,61 @@
+# Tesla Model S and Model X before the revision of 2021: values of the battery.
+# These cars answer no OBD-II request. The battery management broadcasts the
+# values on the CAN bus of the drivetrain (500 kbit) and Caruspex only listens.
+# That bus needs an adapter cable of its own.
+#
+# Sources, all MIT:
+#   OVMS         github.com/openvehicles/Open-Vehicle-Monitoring-System-3,
+#                vehicle_teslamodels.cpp at commit 1e488c379068
+#   Inspector    github.com/hanswolff/TeslaCanBusInspector at commit
+#                fa5f0d02af04, messages of the Model S and X with example frames
+#   PiCan        github.com/jetpax/PiCanScanMyTesla, teslamon.py and NOTES.md
+#                at commit 4e7f0e79fcdf. Its author read a battery of a Model S
+#                85/90 (2012 to 2016) on the bench.
+# Each value is in two of them, except those of message 332: these are in PiCan
+# alone, which compared them with the single cell voltages of message 6F2.
+#
+# Left out:
+#   102 current: Inspector and PiCan read it differently (0.1 A against
+#          -2276.9 A for the same frame).
+#   6F2 single cells: 32 pages, too many for the moment Caruspex listens.
+#   382 ideal remaining energy: the sources disagree on its bits.
+#   232 power limits: Inspector alone.
+# Not tested on a car by us.
+#
+#@ id: tesla-model-s-x
+#@ title_de: Tesla Model S und Model X bis 2020, Akkuwerte (Mithören am CAN-Bus)
+#@ title_en: Tesla Model S and Model X up to 2020, battery values (listening on the CAN bus)
+#@ category: hybrid
+#@ listen: yes
+#@ match: Tesla|Model S|2012-2020
+#@ match: Tesla|Model X|2015-2020
+Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header,Response,Name DE,ShortName DE
+# Source: OVMS vehicle_teslamodels.cpp, TeslaCanBusInspector BatteryInfoMessage.cs, PiCanScanMyTesla teslamon.py, message 102 (MIT)
+Battery voltage,Batt V,CAN102,"DBC:0|16@1+(0.01,0)",200,430,V,,,Akkuspannung,Batt V
+# Both sources name the same bits. Inspector puts them together wrongly (it
+# divides one part of the number by ten), so its example says 87.8 % for a
+# frame that holds 77.9 %.
+# Source: OVMS vehicle_teslamodels.cpp, TeslaCanBusInspector StateOfChargeMessage.cs, message 302 (MIT)
+# No value: - 100.1
+State of charge,SOC,CAN302,"DBC:10|10@1+(0.1,0)",0,100,%,,,Ladestand,SOC
+# A battery on the bench that rests sends 0 here.
+# Source: TeslaCanBusInspector StateOfChargeMessage.cs, PiCanScanMyTesla teslamon.py, message 302 (MIT)
+# No value: 0 100.1
+Lowest state of charge,SOC min,CAN302,"DBC:0|10@1+(0.1,0)",0,100,%,,,Niedrigster Ladestand,SOC min
+# Source: TeslaCanBusInspector PackInfoMessage.cs, PiCanScanMyTesla teslamon.py, message 382 (MIT)
+# No value: 0 102.2
+Full pack energy,Full kWh,CAN382,"DBC:0|10@1+(0.1,0)",0,110,kWh,,,Energie bei voller Ladung,Full kWh
+# No value: - 102.2
+Energy remaining,Energy kWh,CAN382,"DBC:10|10@1+(0.1,0)",0,110,kWh,,,Energie verbleibend,Energy kWh
+# Source: PiCanScanMyTesla teslamon.py and NOTES.md, message 332, compared there with the single cells on a real battery (MIT)
+# No value: 2 4.5
+Highest cell voltage,Cell V max,CAN332,"DBC:0|12@1+(0.002,0)",2.5,4.3,V,,,Höchste Zellspannung,Cell V max
+# No value: 2 4.5
+Lowest cell voltage,Cell V min,CAN332,"DBC:32|16@1+(0.002,0)",2.5,4.3,V,,,Niedrigste Zellspannung,Cell V min
+# No value: -40 87.5
+Highest cell temperature,Batt T max,CAN332,"DBC:24|8@1+(0.5,-40)",-30,70,°C,,,Höchste Zelltemperatur,Batt T max
+# No value: -40 87.5
+Lowest cell temperature,Batt T min,CAN332,"DBC:56|8@1+(0.5,-40)",-30,70,°C,,,Niedrigste Zelltemperatur,Batt T min
+# Source: TeslaCanBusInspector ChargeDischargeTotalMessage.cs, PiCanScanMyTesla teslamon.py, message 3D2 (MIT)
+Energy charged in total,Charged kWh,CAN3D2,"DBC:0|32@1+(0.001,0)",0,1000000,kWh,,,Insgesamt geladene Energie,Geladen kWh
+Energy discharged in total,Used kWh,CAN3D2,"DBC:32|32@1+(0.001,0)",0,1000000,kWh,,,Insgesamt entnommene Energie,Entnommen kWh

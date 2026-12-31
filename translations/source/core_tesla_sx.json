@@ -1,0 +1,42 @@
+[
+ {
+  "id": "c-tesla-sx-1",
+  "de": "Tesla Model S und Model X bis 2020, Akkuwerte (Mithören am CAN-Bus)",
+  "en": "Tesla Model S and Model X up to 2020, battery values (listening on the CAN bus)"
+ },
+ {
+  "id": "c-tesla-sx-2",
+  "de": "Niedrigster Ladestand",
+  "en": "Lowest state of charge"
+ },
+ {
+  "id": "c-tesla-sx-3",
+  "de": "SOC min",
+  "en": "SOC min"
+ },
+ {
+  "id": "c-tesla-sx-4",
+  "de": "Insgesamt geladene Energie",
+  "en": "Energy charged in total"
+ },
+ {
+  "id": "c-tesla-sx-5",
+  "de": "Geladen kWh",
+  "en": "Charged kWh"
+ },
+ {
+  "id": "c-tesla-sx-6",
+  "de": "Insgesamt entnommene Energie",
+  "en": "Energy discharged in total"
+ },
+ {
+  "id": "c-tesla-sx-7",
+  "de": "Entnommen kWh",
+  "en": "Used kWh"
+ },
+ {
+  "id": "c-tesla-sx-8",
+  "de": "Diese Werte sendet das Auto von selbst, Caruspex hört nur mit. Sie laufen auf dem CAN-Bus des Antriebs, dafür braucht es ein passendes Adapterkabel. Bleiben sie leer, ist dieser Bus am Anschluss nicht zu hören.",
+  "en": "The car sends these values by itself, Caruspex only listens. They are on the CAN bus of the drivetrain, which needs a suitable adapter cable. If they stay empty, that bus cannot be heard at the connector."
+ }
+]

@@ -1540,7 +1540,7 @@ fn opendbc_packs_listen_for_their_cars() {
     let _lang = german();
     let listening: Vec<&str> = pack_names()
         .into_iter()
-        .filter(|n| pack_listens(n) && *n != "subaru-forester-2012")
+        .filter(|n| pack_listens(n) && !["subaru-forester-2012", "tesla-model-s-x"].contains(n))
         .collect();
     assert!(listening.len() >= 12, "{listening:?}");
     for id in &listening {
@@ -1568,7 +1568,7 @@ fn opendbc_packs_listen_for_their_cars() {
     );
     assert_eq!(
         listen_packs_for("Tesla", "Model S", 2015),
-        ["opendbc-tesla-s-x"]
+        ["tesla-model-s-x", "opendbc-tesla-s-x"]
     );
     assert_eq!(
         listen_packs_for("BYD", "Atto 3", 2023),
@@ -1578,7 +1578,7 @@ fn opendbc_packs_listen_for_their_cars() {
     // party bus that opendbc shares with the Model 3 and Y.
     assert_eq!(
         listen_packs_for("Tesla", "Model X", 2016),
-        ["opendbc-tesla-s-x"]
+        ["tesla-model-s-x", "opendbc-tesla-s-x"]
     );
     assert_eq!(
         listen_packs_for("Tesla", "Model X", 2024),
