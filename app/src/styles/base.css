@@ -4,7 +4,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 
 html, body, #root { height: 100%; margin: 0; }
-/* Before iOS 26 the web view takes the notch and the home bar off 100%,
+/* On iOS 16 and 17 the web view takes the notch and the home bar off 100%,
  * although the page reaches under both: a black strip stayed at the bottom.
  * Only WebKit on iOS knows this property. */
 @supports (-webkit-touch-callout: none) {
