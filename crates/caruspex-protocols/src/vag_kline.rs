@@ -219,7 +219,7 @@ impl<S: ByteStream> VagKLine<S> {
     fn wake(&mut self, stream: &mut S, ecu: Ecu) -> Result<(u8, u8, KLineProtocol), String> {
         self.heard = false;
         if !self.baud_fallback {
-            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref());
+            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref(), false);
             self.heard = !matches!(found, Err(WakeFailure::Silent(_)));
             return found.map_err(WakeFailure::into_text);
         }
@@ -231,7 +231,9 @@ impl<S: ByteStream> VagKLine<S> {
             sleep_ms(rest_ms);
             // A line that cannot switch gets one wake-up as it is.
             let switched = stream.set_line(baud, LineParity::None);
-            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref());
+            // The last try takes the key bytes as they are.
+            let check_key = switched && index + 1 < rests.len();
+            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref(), check_key);
             self.heard |= !matches!(found, Err(WakeFailure::Silent(_)));
             let failure = match found {
                 Ok(found) => {
@@ -246,6 +248,9 @@ impl<S: ByteStream> VagKLine<S> {
                 WakeFailure::WrongSync(sync, _) if switched && index == 0 => {
                     Some(rate_after_garbled(baud, sync))
                 }
+                // Issue 605: an airbag unit at 10400 sent 01 0A, and 01 8A
+                // at 9600 in the next four tries.
+                WakeFailure::WrongKey(_) => KLINE_BAUDS.into_iter().find(|&other| other != baud),
                 WakeFailure::Silent(_) if switched && index == 0 && !plain_cable => {
                     Some(rate_after_silence(ecu, baud))
                 }
