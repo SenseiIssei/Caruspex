@@ -163,6 +163,9 @@ export default function EcuPage() {
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("switch")) {
         out.push({ value: "FORD@SWITCH", label: tr("Ford: zweiter CAN-Bus, Schalter am Adapter auf MS") });
       }
+      if (f.key === "MAZDA" && brandFamily === "MAZDA" && stnBuses.includes("switch")) {
+        out.push({ value: "MAZDA@SWITCH", label: tr("Mazda: zweiter CAN-Bus, Schalter am Adapter auf MS") });
+      }
       if (f.key === "GM" && brandFamily === "GM" && stnBuses.includes("sw")) {
         out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (über OBDLink)") });
       }
@@ -353,7 +356,7 @@ export default function EcuPage() {
       </div>
       {otherBus && !running ? (
         <div className="subtle ecu-status">
-          {family === "FORD@SWITCH"
+          {family.endsWith("@SWITCH")
             ? tr(
                 "Nur für Adapter mit einem Schalter HS/MS: vor der Suche auf MS stellen, danach wieder auf HS. Caruspex kann ihn nicht selbst umlegen.",
               )

@@ -127,6 +127,8 @@ const ECU_TABLE: EcuTableRow[] = [
   ["MAZDA", 0x720, 0x728, 0, -1, 5, "Kombiinstrument", "Instrument cluster"],
   ["MAZDA", 0x706, 0x70E, 0, -1, 17, "Frontkamera", "Front camera"],
   ["MAZDA", 0x764, 0x76C, 0, -1, 17, "Frontradar", "Front radar"],
+  ["MAZDA", 0x723, 0x72B, 0, -1, 17, "Steuergerät (Aufgabe unklar) (723)", "Control unit (task not clear) (723)"],
+  ["MAZDA", 0x793, 0x79B, 0, -1, 17, "Steuergerät (Aufgabe unklar) (793)", "Control unit (task not clear) (793)"],
   ["MAZDA", 0x761, 0x769, 0, -1, 1, "Allradantrieb", "All-wheel drive"],
   ["MAZDA", 0x726, 0x72E, 0, -1, 7, "Bordnetzsteuergerät (BCM)", "Body control (BCM)"],
   ["MAZDA", 0x775, 0x77D, 0, -1, 11, "Heckklappe", "Tailgate"],

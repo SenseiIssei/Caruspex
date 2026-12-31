@@ -1,0 +1,50 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Mazda: zweiter CAN-Bus, Schalter am Adapter auf MS",
+  "en": "Mazda: second CAN bus, switch of the adapter on MS",
+  "tr": {
+   "es": "Mazda: segundo bus CAN, interruptor del adaptador en MS",
+   "fr": "Mazda : second bus CAN, commutateur de l'adaptateur sur MS",
+   "pt": "Mazda: segundo barramento CAN, interruptor do adaptador em MS",
+   "it": "Mazda: secondo bus CAN, interruttore dell'adattatore su MS",
+   "nl": "Mazda: tweede CAN-bus, schakelaar op de adapter op MS",
+   "pl": "Mazda: druga magistrala CAN, przełącznik adaptera na MS",
+   "cs": "Mazda: druhá sběrnice CAN, přepínač adaptéru na MS",
+   "ru": "Mazda: вторая шина CAN, переключатель адаптера на MS",
+   "uk": "Mazda: друга шина CAN, перемикач адаптера на MS",
+   "tr": "Mazda: ikinci CAN hattı, adaptördeki anahtar MS konumunda",
+   "ar": "Mazda: ناقل CAN الثاني، مفتاح المحوّل على MS",
+   "zh": "Mazda：第二条 CAN 总线，适配器开关拨到 MS",
+   "ja": "Mazda: 2 本目の CAN バス、アダプターのスイッチは MS",
+   "ko": "Mazda: 두 번째 CAN 버스, 어댑터 스위치를 MS로",
+   "hi": "Mazda: दूसरी CAN बस, अडैप्टर का स्विच MS पर",
+   "id": "Mazda: bus CAN kedua, sakelar adaptor di MS",
+   "he": "Mazda: אפיק ה-CAN השני, המתג במתאם על MS"
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "Am zweiten CAN-Bus hat kein Steuergerät geantwortet. Steht der Schalter am Adapter auf MS und ist die Zündung an? Nicht jeder Mazda hat dort Geräte. Danach den Schalter wieder auf HS stellen.",
+  "en": "No control unit answered on the second CAN bus. Is the switch of the adapter on MS and the ignition on? Not every Mazda has units there. Turn the switch back to HS afterwards.",
+  "tr": {
+   "es": "Ninguna unidad de control ha respondido en el segundo bus CAN. ¿Está el interruptor del adaptador en MS y el contacto puesto? No todos los Mazda tienen unidades allí. Después, vuelve a poner el interruptor en HS.",
+   "fr": "Aucun calculateur n'a répondu sur le second bus CAN. Le commutateur de l'adaptateur est-il sur MS et le contact mis ? Toutes les Mazda n'ont pas de calculateurs à cet endroit. Remettez ensuite le commutateur sur HS.",
+   "pt": "Nenhuma centralina respondeu no segundo barramento CAN. O interruptor do adaptador está em MS e a ignição ligada? Nem todos os Mazda têm centralinas aí. Depois, volte a colocar o interruptor em HS.",
+   "it": "Nessuna centralina ha risposto sul secondo bus CAN. L'interruttore dell'adattatore è su MS e il quadro è acceso? Non tutte le Mazda hanno centraline lì. Poi rimetti l'interruttore su HS.",
+   "nl": "Geen regelapparaat antwoordde op de tweede CAN-bus. Staat de schakelaar van de adapter op MS en is het contact aan? Niet elke Mazda heeft daar apparaten. Zet de schakelaar daarna weer op HS.",
+   "pl": "Na drugiej magistrali CAN nie odpowiedział żaden sterownik. Czy przełącznik adaptera jest na MS, a zapłon włączony? Nie każda Mazda ma tam sterowniki. Potem ustaw przełącznik z powrotem na HS.",
+   "cs": "Na druhé sběrnici CAN neodpověděla žádná řídicí jednotka. Je přepínač adaptéru na MS a zapalování zapnuté? Ne každá Mazda tam má jednotky. Potom přepněte zpět na HS.",
+   "ru": "На второй шине CAN не ответил ни один блок. Переключатель адаптера стоит на MS, зажигание включено? Не у каждой Mazda там есть блоки. Затем верните переключатель на HS.",
+   "uk": "На другій шині CAN не відповів жоден блок. Перемикач адаптера стоїть на MS, запалювання ввімкнено? Не кожна Mazda має там блоки. Потім поверніть перемикач на HS.",
+   "tr": "İkinci CAN hattında hiçbir kontrol ünitesi yanıt vermedi. Adaptördeki anahtar MS konumunda ve kontak açık mı? Her Mazda'da orada ünite yoktur. Sonra anahtarı yeniden HS konumuna alın.",
+   "ar": "لم تُجب أي وحدة تحكم على ناقل CAN الثاني. هل مفتاح المحوّل على MS والإشعال مشغّل؟ ليست لكل سيارة Mazda وحدات هناك. بعد ذلك أعد المفتاح إلى HS.",
+   "zh": "第二条 CAN 总线上没有控制单元应答。适配器开关是否在 MS，点火开关是否打开？并非每辆 Mazda 在那里都有控制单元。之后请把开关拨回 HS。",
+   "ja": "2 本目の CAN バスではどのコントロールユニットも応答しませんでした。アダプターのスイッチは MS、イグニッションはオンですか。すべての Mazda にユニットがあるわけではありません。終わったらスイッチを HS に戻してください。",
+   "ko": "두 번째 CAN 버스에서 응답한 제어 장치가 없습니다. 어댑터 스위치가 MS에 있고 시동 스위치가 켜져 있나요? 모든 Mazda에 그곳의 장치가 있는 것은 아닙니다. 그런 다음 스위치를 다시 HS로 돌려 놓으세요.",
+   "hi": "दूसरी CAN बस पर किसी कंट्रोल यूनिट ने जवाब नहीं दिया। क्या अडैप्टर का स्विच MS पर है और इग्निशन चालू है? हर Mazda में वहाँ यूनिट नहीं होतीं। इसके बाद स्विच को फिर HS पर करें।",
+   "id": "Tidak ada unit kontrol yang menjawab di bus CAN kedua. Apakah sakelar adaptor di MS dan kunci kontak menyala? Tidak semua Mazda punya unit di sana. Setelah itu kembalikan sakelar ke HS.",
+   "he": "אף יחידת בקרה לא ענתה באפיק ה-CAN השני. האם המתג במתאם על MS וההצתה פועלת? לא לכל Mazda יש שם יחידות. לאחר מכן החזירו את המתג ל-HS."
+  }
+ }
+]

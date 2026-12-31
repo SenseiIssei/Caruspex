@@ -1,4 +1,5 @@
-//! The second pair of the OBD socket (pins 3 and 11) in the scan of a Ford.
+//! The second pair of the OBD socket (pins 3 and 11) in the scan of a Ford or a
+//! Mazda.
 //!
 //! Older Fords have their body units there, on the slow MS-CAN. In newer ones
 //! it is a second fast CAN with brakes, steering, gateway and airbag, and a
@@ -13,9 +14,14 @@
 //!
 //! At which bit rate the pair runs is found by listening. Only a pair on which
 //! nobody speaks is tried at both, with a few units first.
+//!
+//! A Mazda has a second CAN there as well, but which models and which units is
+//! only known of the MX-5 ND (data/ecus/mazda.csv names the sources). So
+//! nothing is taken over from Ford: a Mazda is asked there only when the car
+//! was heard, and an adapter that does not get there says nothing about it.
 
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, FORD_SECOND_PAIR_FIRST, ford_ms_can_ecus, generic_ecu_sweep, name_swept_units,
+    EcuDefinition, FORD_SECOND_PAIR_FIRST, generic_ecu_sweep, name_swept_units, second_pair_ecus,
 };
 use caruspex_link::{HandSwitch, SECOND_PAIR_RATES, StnBus};
 use caruspex_protocols::{UdsDtc, scan_ecus};
@@ -24,6 +30,27 @@ use serde_json::json;
 use super::Worker;
 use super::uds::{uds_row, unit_ids, unit_vin};
 use crate::texts::{args, w};
+
+/// The families that have a second CAN on pins 3 and 11.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum SecondPair {
+    Ford,
+    Mazda,
+}
+
+impl SecondPair {
+    pub(super) fn family(self) -> &'static str {
+        match self {
+            SecondPair::Ford => "FORD",
+            SecondPair::Mazda => "MAZDA",
+        }
+    }
+
+    /// Whether the likely units are asked where nobody is heard.
+    fn asks_a_quiet_pair(self) -> bool {
+        self == SecondPair::Ford
+    }
+}
 
 /// What the pass over another bus of the socket found.
 #[derive(Default)]
@@ -36,13 +63,19 @@ pub(super) struct OtherBus {
 
 impl Worker {
     /// Whether the scan with the list of `family` ("" for all addresses) is
-    /// one of a Ford, by the car itself or, when it tells no VIN, by the list.
-    pub(super) fn scans_a_ford(&self, family: &str) -> bool {
-        match self.car_family.as_deref() {
-            Some("FORD") => matches!(family, "" | "FORD") && !self.built_by_another,
-            None | Some("") => family == "FORD",
-            _ => false,
-        }
+    /// one of a Ford or a Mazda, by the car itself or, when it tells no VIN, by
+    /// the list.
+    pub(super) fn has_second_pair(&self, family: &str) -> Option<SecondPair> {
+        let own = self.car_family.as_deref().unwrap_or_default();
+        [SecondPair::Ford, SecondPair::Mazda].into_iter().find(|p| {
+            if own.is_empty() {
+                family == p.family()
+            } else {
+                own == p.family()
+                    && !self.built_by_another
+                    && (family.is_empty() || family == p.family())
+            }
+        })
     }
 
     /// Whether this adapter gets to pins 3 and 11.
@@ -58,16 +91,16 @@ impl Worker {
 
     /// The units to ask there: the known ones, or with `all` every usual
     /// address, without those that have answered on the first pair.
-    pub(super) fn second_pair_list(&self, all: bool) -> Vec<EcuDefinition> {
-        let mut list = ford_ms_can_ecus();
+    pub(super) fn second_pair_list(&self, pair: SecondPair, all: bool) -> Vec<EcuDefinition> {
+        let mut list = second_pair_ecus(pair.family());
         if all {
             let mut sweep = generic_ecu_sweep();
             sweep.retain(|d| {
                 !(0x7E0..=0x7E7).contains(&d.request)
                     && !list.iter().any(|k| k.request == d.request)
             });
-            name_swept_units(&mut sweep, "FORD");
-            // Every unit of a Ford answers on its request id plus 8.
+            name_swept_units(&mut sweep, pair.family());
+            // Every unit of a Ford and a Mazda answers on its request id plus 8.
             for unit in &mut sweep {
                 unit.any_answer = false;
             }
@@ -81,6 +114,7 @@ impl Worker {
     /// progress. The adapter stays there; the caller switches back.
     pub(super) fn scan_second_pair(
         &mut self,
+        pair: SecondPair,
         list: &[EcuDefinition],
         asked: usize,
     ) -> Result<OtherBus, String> {
@@ -88,6 +122,9 @@ impl Worker {
         self.uds_bus = StnBus::MediumSpeed;
         let heard = self.elm.find_second_pair_rate()?;
         self.log_second_pair(heard);
+        if heard.is_none() && !pair.asks_a_quiet_pair() {
+            return Ok(out);
+        }
         let rates = heard.map_or(SECOND_PAIR_RATES.to_vec(), |rate| vec![rate]);
         for rate in rates {
             if heard.is_none() {
@@ -189,12 +226,12 @@ impl Worker {
     }
 
     /// The scan with an adapter whose switch HS/MS the user has turned to MS,
-    /// the choice "FORD@SWITCH".
-    pub(super) fn scan_behind_switch(&mut self) {
+    /// the choices "FORD@SWITCH" and "MAZDA@SWITCH".
+    pub(super) fn scan_behind_switch(&mut self, pair: SecondPair) {
         self.found_units.clear();
         self.other_bus_units.clear();
         self.uds_bus = StnBus::MediumSpeed;
-        let list = self.second_pair_list(false);
+        let list = self.second_pair_list(pair, false);
         self.emit(
             "uds_scan_started",
             json!({ "total": list.len(), "generic": false, "bus": StnBus::MediumSpeed.key(), "leftOut": [] }),
@@ -205,12 +242,11 @@ impl Worker {
             Ok(HandSwitch::SecondPair { rate, heard }) => {
                 self.log_second_pair(heard.then_some(rate));
                 self.switch_rate = Some(rate);
-                self.ask_second_pair(&list, 0, heard, &mut found);
+                if heard || pair.asks_a_quiet_pair() {
+                    self.ask_second_pair(&list, 0, heard, &mut found);
+                }
                 if found.present == 0 {
-                    note = w(
-                        "Am zweiten CAN-Bus hat kein Steuergerät geantwortet. Steht der Schalter am Adapter auf MS und ist die Zündung an? Nicht jeder Ford hat dort Geräte. Danach den Schalter wieder auf HS stellen.",
-                        "No control unit answered on the second CAN bus. Is the switch of the adapter on MS and the ignition on? Not every Ford has units there. Turn the switch back to HS afterwards.",
-                    );
+                    note = nobody_there(pair);
                 }
             }
             Ok(HandSwitch::FirstPair) => {
@@ -265,12 +301,12 @@ impl Worker {
     pub(super) fn scan_only_second_pair(&mut self) {
         self.found_units.clear();
         self.other_bus_units.clear();
-        let list = self.second_pair_list(false);
+        let list = self.second_pair_list(SecondPair::Ford, false);
         self.emit(
             "uds_scan_started",
             json!({ "total": list.len(), "generic": false, "bus": StnBus::MediumSpeed.key(), "leftOut": [] }),
         );
-        let result = self.scan_second_pair(&list, 0);
+        let result = self.scan_second_pair(SecondPair::Ford, &list, 0);
         let over = self.link_over();
         let cancelled = over || self.cancelled();
         if !over {
@@ -293,5 +329,20 @@ impl Worker {
             }),
         );
         self.busy(false);
+    }
+}
+
+/// Nobody answered behind the switch. A Mazda is not even asked where nothing
+/// is heard.
+fn nobody_there(pair: SecondPair) -> String {
+    match pair {
+        SecondPair::Ford => w(
+            "Am zweiten CAN-Bus hat kein Steuergerät geantwortet. Steht der Schalter am Adapter auf MS und ist die Zündung an? Nicht jeder Ford hat dort Geräte. Danach den Schalter wieder auf HS stellen.",
+            "No control unit answered on the second CAN bus. Is the switch of the adapter on MS and the ignition on? Not every Ford has units there. Turn the switch back to HS afterwards.",
+        ),
+        SecondPair::Mazda => w(
+            "Am zweiten CAN-Bus hat kein Steuergerät geantwortet. Steht der Schalter am Adapter auf MS und ist die Zündung an? Nicht jeder Mazda hat dort Geräte. Danach den Schalter wieder auf HS stellen.",
+            "No control unit answered on the second CAN bus. Is the switch of the adapter on MS and the ignition on? Not every Mazda has units there. Turn the switch back to HS afterwards.",
+        ),
     }
 }

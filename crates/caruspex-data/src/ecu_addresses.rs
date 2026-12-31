@@ -918,14 +918,14 @@ fn gm_address_sweep() -> Vec<EcuDefinition> {
     out
 }
 
-/// What to ask of a Ford on pins 3 and 11, reachable with an adapter that
-/// switches buses: the Ford list without the OBD addresses 7E0 to 7E7
-/// (engine, gearbox, high voltage units), which sit on pins 6 and 14. The
+/// What to ask of a Ford or a Mazda on pins 3 and 11, reachable with an adapter
+/// that switches buses: the list of the family without the OBD addresses 7E0 to
+/// 7E7 (engine, gearbox, high voltage units), which sit on pins 6 and 14. The
 /// first ones are those a Ford most likely has there, on the MS-CAN or on the
 /// second fast CAN of newer ones. Units that are on the other pair in a given
 /// model simply do not answer here.
-pub fn ford_ms_can_ecus() -> Vec<EcuDefinition> {
-    let mut out = ecu_definitions("FORD");
+pub fn second_pair_ecus(family: &str) -> Vec<EcuDefinition> {
+    let mut out = ecu_definitions(family);
     out.retain(|d| !(0x7E0..=0x7E7).contains(&d.request));
     out.sort_by_key(|d| {
         let first = FORD_SECOND_PAIR_FIRST.iter().position(|r| *r == d.request);
@@ -1997,6 +1997,16 @@ mod tests {
             "AdBlue control (SCR, Sprinter W907)"
         );
         assert_eq!(scanned("MAZDA", 0x733).1, "Climate control");
+        // Recorded answers, but no source says what the units do.
+        for request in [0x723, 0x793] {
+            assert_eq!(
+                scanned("MAZDA", request),
+                (
+                    request + 8,
+                    format!("Control unit (task not clear) ({request:X})")
+                )
+            );
+        }
         // Two models have the airbag there, one the climate control.
         assert_eq!(scanned("FORD", 0x716).1, "Gateway");
         assert_eq!(scanned("FORD", 0x737).1, "Airbag (RCM)");
@@ -2165,6 +2175,17 @@ mod tests {
         );
         // The Renault 5 of 1972 is another car.
         assert!(units_of_model("RENAULT", "Renault", "5", "I").is_empty());
+        // Named by one source, for the MX-5 of 2015 on. The headlamps are not asked.
+        assert_eq!(units_of_model("MAZDA", "Mazda", "MX-5", "ND").len(), 6);
+        assert!(units_of_model("MAZDA", "Mazda", "MX-5", "NC").is_empty());
+        // The BT-50 built by Isuzu answers 80 above, below what any search asks.
+        // The one built with Ford is another car.
+        let ids: Vec<(u32, u32)> = units_of_model("MAZDA", "Mazda", "BT-50", "TF")
+            .iter()
+            .map(|d| d.ids())
+            .collect();
+        assert_eq!(ids, [(0x620, 0x6A0), (0x621, 0x6A1), (0x600, 0x680)]);
+        assert!(units_of_model("MAZDA", "Mazda", "BT-50", "UP").is_empty());
         assert!(units_of_model("VAG", "Nissan", "Ariya", "FE0").is_empty());
 
         for (family, response, _) in ASKED_AT {
@@ -2357,7 +2378,7 @@ mod tests {
     #[test]
     fn lists_for_the_extra_buses_of_an_obdlink() {
         let _lang = english();
-        let ford = ford_ms_can_ecus();
+        let ford = second_pair_ecus("FORD");
         assert!(
             ford.iter()
                 .any(|d| d.request == 0x726 && d.response == 0x72E)
@@ -2369,6 +2390,11 @@ mod tests {
         for request in [0x716, 0x730, 0x737, 0x760] {
             assert!(ford.iter().any(|d| d.request == request), "{request:X}");
         }
+        // A Mazda is asked for its own units.
+        let mazda = second_pair_ecus("MAZDA");
+        assert!(mazda.iter().all(|d| d.family == "MAZDA"));
+        assert_eq!(mazda[0].request, 0x726);
+        assert!(mazda.iter().all(|d| !(0x7E0..=0x7E7).contains(&d.request)));
 
         let gm = gm_single_wire_ecus();
         assert_eq!(gm.len(), 32);
