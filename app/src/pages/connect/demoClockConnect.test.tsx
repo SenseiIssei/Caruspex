@@ -1,6 +1,12 @@
 // A demo-clock instance offers only the vehicle or recording it was started with.
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
+
+vi.mock("../../lib/store", async (original) => ({
+  ...(await original<typeof import("../../lib/store")>()),
+  useStore: (store: { get(): object }, select: (state: object) => unknown) => select(store.get()),
+}));
+
 import { setDemoClockFlagForTest } from "../../lib/demoClockFlag";
 import ConnectPage from "../ConnectPage";
 
