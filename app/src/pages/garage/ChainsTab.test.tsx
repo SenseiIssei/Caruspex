@@ -19,6 +19,7 @@ import { ChainsTab } from "./ChainsTab";
 
 describe("ChainsTab", () => {
   const text = "Bisheriger Ersatzwert, läuft vor der ersten Stufe: ";
+  const fuelStage = '<span class="small subtle">fuel_detect</span>';
   const none = cleanOwnValues({});
   let id = "";
   const page = () => renderToStaticMarkup(<ChainsTab car={findCar(id)!} />);
@@ -29,13 +30,15 @@ describe("ChainsTab", () => {
   });
 
   it("shows what stands in for the value so far", () => {
-    expect(page()).not.toContain(text);
+    expect(page()).not.toContain("garage-stages");
     setFuelSource(id, { name: "Tank", request: "222203", header: "17FC0076", unit: "%", source: "OBDb", enabled: true, pack: "VW" });
-    expect(page()).toContain(text + "Tank");
-    setOwnValues(id, { ...none, standIns: [{ pid: 0x2f, value: "own|Level", always: true }] });
-    expect(page()).toContain(text + "own|Level");
-    const stage = { id: "a", owner: "user", source: "own|Level", factor: 1, offset: 0, enabled: true };
-    setOwnValues(id, { ...none, standIns: [{ pid: 0x2f, value: "own|Level", always: true }], chains: { "pid:012F": [stage] } });
+    expect(page()).toContain(fuelStage);
+    expect(page()).toContain("pack|VW|17FC0076|222203|Tank");
+    expect(page()).not.toContain(text);
+    const stage = { id: "stand-in", owner: "user", source: "own|Level", factor: 1, offset: 0, enabled: true, standInMode: "always" as const };
+    setOwnValues(id, { ...none, chains: { "pid:012F": [stage] } });
+    expect(page()).toContain("<strong>own|Level</strong>");
+    expect(page()).not.toContain(fuelStage);
     expect(page()).not.toContain(text + "own|Level");
   });
 });

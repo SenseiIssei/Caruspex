@@ -1403,7 +1403,6 @@ export const measureHandlers: PartialHandlers = {
 
   set_own_values: ({ values }) => {
     link.offKeys = values.off;
-    link.standIns = values.standIns;
     // The browser demo supports a single source stage, as written for a
     // stand-in or a detected fuel source.
     link.chains = values.chains ?? {};

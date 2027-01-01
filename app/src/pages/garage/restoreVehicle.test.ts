@@ -209,18 +209,18 @@ describe("restoring the vehicle record from a backup", () => {
   it("merges boards, own values and lookup tables by name, and restores an item that both have", async () => {
     const mine = {
       boards: [{ name: "Mine", tiles: [] }, { name: "Shared", tiles: [{ value: "pid:13", form: "round", size: "large" }] }],
-      ownValues: { off: ["own|a"], along: ["own|b"], keep: [], standIns: [{ pid: 0x2f, value: "own|a", always: true }] },
+      ownValues: { off: ["own|a"], along: ["own|b"], keep: [], chains: { "pid:012F": [{ id: "stand-in", owner: "user", source: "own|a", factor: 1, offset: 0, enabled: true, standInMode: "always" as const }] } },
       lookupTables: { fuel: [[0, 0], [100, 50]], only: [[0, 1]] } as Record<string, [number, number][]>,
     };
     const saved = {
       boards: [{ name: "Shared", tiles: [] }, { name: "Saved", tiles: [] }],
-      ownValues: { off: [], along: ["own|a", "own|c"], keep: [], standIns: [{ pid: 0x2f, value: "own|b", always: false }] },
+      ownValues: { off: [], along: ["own|a", "own|c"], keep: [], chains: { "pid:012F": [{ id: "stand-in", owner: "user", source: "own|b", factor: 1, offset: 0, enabled: false, standInMode: "missing" as const }] } },
       lookupTables: { fuel: [[0, 0], [100, 70]], added: [[1, 2]] } as Record<string, [number, number][]>,
     };
     garageStore.set({ cars: [car(A, { ...before, ...mine })], loaded: true });
     const text = serialiseGarage([car(A, { ...before, ...saved })]);
     const changes = previewGarageImport(text).changes;
-    expect(changes.map((c) => c.field + ":" + c.item).sort()).toEqual(["Boards:Shared", "LookupTables:fuel", "OwnValues:002F", "OwnValues:own|a"]);
+    expect(changes.map((c) => c.field + ":" + c.item).sort()).toEqual(["Boards:Shared", "LookupTables:fuel", "OwnValues:pid:012F", "OwnValues:own|a"]);
     await loadGarageBackup(text);
     expect(asked).toHaveBeenCalledTimes(1);
     const question = dialogText(asked.mock.calls[0]![0].text);
@@ -228,12 +228,12 @@ describe("restoring the vehicle record from a backup", () => {
     expect(question).toContain('Lookup tables "fuel"');
     expect(get(A).boards).toEqual([mine.boards[0], saved.boards[0], saved.boards[1]]);
     expect(get(A).lookupTables).toEqual({ fuel: [[0, 0], [100, 70]], only: [[0, 1]], added: [[1, 2]] });
-    expect(get(A).ownValues).toEqual({ off: [], along: ["own|a", "own|b", "own|c"], standIns: [{ pid: 0x2f, value: "own|b", always: false }] });
+    expect(get(A).ownValues).toEqual({ off: [], along: ["own|a", "own|b", "own|c"], chains: { "pid:012F": [{ id: "stand-in", owner: "user", source: "own|b", factor: 1, offset: 0, enabled: false, standInMode: "missing" as const }] } });
   });
 
   it("keeps the chains and the fuel data of the car, and adds those of the backup", () => {
     const stage = (id: string, factor = 1) => ({ id, owner: "user", formula: "INPUT()", factor, offset: 0, enabled: true });
-    const none = { off: [], along: [], standIns: [] };
+    const none = { off: [], along: [] };
     const mine = { ...none, chains: { "pid:012F": [stage("a")], "pid:0105": [stage("b")] }, collectFuelData: true, integratorOff: true };
     garageStore.set({ cars: [car(A, { ownValues: mine })], loaded: true, locked: false });
     // An older backup knows nothing of them.
@@ -251,9 +251,9 @@ describe("restoring the vehicle record from a backup", () => {
     const good = { id: "a", owner: "user", formula: "INPUT()", factor: 1, offset: 0, enabled: true };
     const chains = { "pid:012F": [{ ...good, factor: null }, { id: "b", helpers: "x" }, 7, { formula: "1" }], "pid:0105": "x", "spn:96": [] };
     garageStore.set({ cars: [], loaded: true, locked: false });
-    importGarage(JSON.stringify({ version: 2, cars: [{ id: A, ownValues: { off: [], along: [], standIns: [], chains } }] }));
+    importGarage(JSON.stringify({ version: 2, cars: [{ id: A, ownValues: { off: [], along: [], chains } }] }));
     expect(get(A).ownValues?.chains).toEqual({ "pid:012F": [good, { id: "b", owner: "user", factor: 1, offset: 0, enabled: true }] });
-    importGarage(JSON.stringify({ version: 2, cars: [{ id: B, ownValues: { off: [], along: [], standIns: [], chains: [] } }] }));
+    importGarage(JSON.stringify({ version: 2, cars: [{ id: B, ownValues: { off: [], along: [], chains: [] } }] }));
     expect(get(B).ownValues?.chains).toBeUndefined();
   });
 

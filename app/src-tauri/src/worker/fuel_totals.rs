@@ -367,8 +367,7 @@ impl Worker {
             .filter(|l| l.is_finite() && *l >= 0.0);
         if was.car == own.car {
             const LEVEL: &str = "pid:012F";
-            let level = |v: &OwnValues| v.stand_ins.iter().find(|s| s.pid == 0x2F).cloned();
-            if was.chains.get(LEVEL) != own.chains.get(LEVEL) || level(was) != level(own) {
+            if was.chains.get(LEVEL) != own.chains.get(LEVEL) {
                 fuel.below_empty.discard();
             }
             // What was learned here comes back from the garage and is no

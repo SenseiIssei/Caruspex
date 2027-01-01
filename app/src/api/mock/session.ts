@@ -215,12 +215,12 @@ export function setCustomTick(fn: (keys: number[]) => void): void {
 
 // The value that stands in for a standard PID, like worker/own_values.rs. Set
 // by the same module.
-let standInRow: ((s: (typeof link.standIns)[number]) => LiveRow | null) | null = null;
+let standInRow: ((s: (typeof link.chainStandIns)[number]) => LiveRow | null) | null = null;
 export function setStandInRow(fn: NonNullable<typeof standInRow>): void {
   standInRow = fn;
 }
 export function tellStandIns(): void {
-  if (link.connected) emit("stand_ins", { pids: [...new Set([...link.standIns, ...link.chainStandIns].map((s) => s.pid))].filter((pid) => !SUPPORTED_PIDS.includes(pid)) });
+  if (link.connected) emit("stand_ins", { pids: [...new Set(link.chainStandIns.map((s) => s.pid))].filter((pid) => !SUPPORTED_PIDS.includes(pid)) });
 }
 
 // Every 30 seconds one tick asks for new pending codes, like
@@ -273,12 +273,6 @@ function pollTick(): void {
       const chain = link.chainStandIns.find((s) => s.pid === pid);
       const row = chain && standInRow?.(chain);
       if (row) rows.push(row);
-      continue;
-    }
-    const own = link.standIns.find((s) => s.pid === pid && (s.always || !SUPPORTED_PIDS.includes(pid)));
-    const row = own && standInRow?.(own);
-    if (row) {
-      rows.push(row);
       continue;
     }
     asked.push(pid);

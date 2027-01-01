@@ -482,9 +482,7 @@ impl Chains {
 }
 
 impl Worker {
-    /// Builds the chains from what the owner set: the chains themselves, and
-    /// every value that stands in for a standard PID as the first stage of
-    /// the chain of that PID.
+    /// Builds the chains from what the owner set.
     pub(super) fn rebuild_chains(&mut self) {
         self.chains.family.clone_from(&self.car_family);
         let mut chains: BTreeMap<ChainTarget, Vec<ChainStage>> = BTreeMap::new();
@@ -494,23 +492,6 @@ impl Worker {
             {
                 chains.insert(target, stages_of(stages));
             }
-        }
-        for s in &self.own.stand_ins {
-            let stages = chains.entry(ChainTarget::StandardPid(s.pid)).or_default();
-            // It was made a stage already, switched on or off.
-            if stages.iter().any(|st| st.source_key == Some(s.key)) {
-                continue;
-            }
-            let stage = ChainStage {
-                id: format!("stand-in-{}", s.pid),
-                owner: "stand_in".to_string(),
-                source_key: Some(s.key),
-                factor: s.factor,
-                offset: s.offset,
-                enabled: self.stands_in(s),
-                ..ChainStage::default()
-            };
-            stages.insert(0, stage);
         }
         self.take_chains(chains);
     }

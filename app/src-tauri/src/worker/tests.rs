@@ -4974,14 +4974,15 @@ fn calibration_custom_key_stand_in_feeds_collector_under_custom_key() {
     tables.insert("fuel".into(), vec![[0.0, 0.0], [100.0, 50.0]]);
     worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
         car: "car-b".into(),
-        stand_ins: vec![crate::worker::own_values::StandIn {
-            pid: 0x2F,
-            key: custom_key,
-            always: true,
-            factor: 1.0,
-            offset: 0.0,
-            ..Default::default()
-        }],
+        chains: [(
+            "pid:012F".into(),
+            vec![crate::worker::own_values::WorkerChainStage {
+                id: "stand-in".into(),
+                key: custom_key,
+                ..Default::default()
+            }],
+        )]
+        .into(),
         lookup_tables: tables,
         ..Default::default()
     }));

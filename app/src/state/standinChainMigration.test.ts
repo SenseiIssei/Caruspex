@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { CustomRow, GarageFuelSource, PidInfo } from "../api";
+import type { CustomRow, GarageFuelSource } from "../api";
 
 vi.mock("../api", async (original) => ({
   ...(await original<typeof import("../api")>()),
@@ -8,7 +8,7 @@ vi.mock("../api", async (original) => ({
 
 const { createManualCar, findCar, garageStore, importGarage, serialiseGarage, setOwnValues } = await import("./garage");
 const { cleanOwnValues, refOf } = await import("./ownValues");
-const { migrateStandInsToChains, removeChainStage, setValueStandIn, syncFuelSourceChain, toggleChainStage, valueStandIn } = await import("./chainEditing");
+const { removeChainStage, setValueStandIn, syncFuelSourceChain, toggleChainStage, valueStandIn } = await import("./chainEditing");
 const { changeFuelStage, confirmFuelSource, setFuelSource, setFuelSourceEnabled } = await import("./fuelSourceState");
 
 const row = (key: number, name: string, unit = "%", pack = ""): CustomRow => ({
@@ -17,12 +17,6 @@ const row = (key: number, name: string, unit = "%", pack = ""): CustomRow => ({
 const fuelRow = row(1, "Fuel level", "%", "ford");
 const litres = { ...row(2, "Fuel litres", "l", "ford"), request: "2216C2" };
 const temp = { ...row(3, "Temperature", "°F"), request: "221003" };
-const rows = [fuelRow, litres, temp];
-const pids = [
-  { key: 0x2f, pid: 0x2f, name: "Fuel level", unit: "%", isText: false },
-  { key: 0x05, pid: 0x05, name: "Coolant", unit: "°C", isText: false },
-  { key: 0x01, pid: 0x01, name: "Status", unit: "", isText: true },
-] as unknown as PidInfo[];
 const fuel: GarageFuelSource = {
   pack: "ford", name: "Fuel litres", header: "C410F1", request: "2216C2", unit: "l", source: "pack", enabled: true,
 };
@@ -32,98 +26,58 @@ beforeEach(() => {
 });
 
 describe("saving stand-ins as chain stages", () => {
-  it("waits for the car's PIDs, preserves the original choice, and is idempotent", () => {
-    const initial = cleanOwnValues({
-      keep: [refOf(temp)],
-      standIns: [{ pid: 0x2f, value: refOf(fuelRow), always: false }],
-    });
-    expect(migrateStandInsToChains(initial, rows, pids, [])).toBe(initial);
-
-    const supported = migrateStandInsToChains(initial, rows, pids, [0x0d, 0x2f]);
-    expect(supported.standIns).toEqual([]);
-    expect(supported.keep).toEqual(initial.keep);
-    expect(supported.chains["pid:012F"]).toEqual([
-      { id: "stand-in", owner: "user", source: refOf(fuelRow), factor: 1, offset: 0, enabled: false, standInMode: "missing" },
-    ]);
-    expect(migrateStandInsToChains(supported, rows, pids, [0x0d, 0x2f])).toBe(supported);
-
-    const missing = migrateStandInsToChains(initial, rows, pids, [0x0d]);
-    expect(missing.chains["pid:012F"]![0]!.enabled).toBe(true);
-  });
-
-  it("leaves unavailable, incompatible and text entries unchanged", () => {
-    const initial = cleanOwnValues({
-      standIns: [
-        { pid: 0x2f, value: refOf(temp), always: true },
-        { pid: 0x05, value: "own|7E0|220000|Missing", always: true },
-        { pid: 0x01, value: refOf(fuelRow), always: true },
-      ],
-    });
-    expect(migrateStandInsToChains(initial, rows, pids, [0x0d])).toBe(initial);
-  });
-
-  it("does not overwrite existing stages when ids collide or a backup conflicts", () => {
+  it("saves only the chain stage, keeps other stages and ids, and restores from a backup", () => {
+    const id = createManualCar("Van");
     const existing = { id: "stand-in", owner: "calibration", formula: "INPUT() + 1", factor: 1, offset: 0, enabled: true };
     const initial = cleanOwnValues({
-      standIns: [{ pid: 0x05, value: refOf(temp), always: true }],
-      chains: { "pid:0105": [existing] },
-    });
-    const migrated = migrateStandInsToChains(initial, rows, pids, []);
-    expect(migrated.chains["pid:0105"]![1]).toEqual(existing);
-    expect(migrated.chains["pid:0105"]![0]).toMatchObject({ id: "stand-in-2", source: refOf(temp) });
-
-    const conflict = { ...migrated, standIns: [{ pid: 0x05, value: refOf(fuelRow), always: true }] };
-    expect(migrateStandInsToChains(conflict, rows, pids, [0x05, 0x2f])).toEqual({
-      ...conflict,
-    });
-  });
-
-  it("keeps a compatibility copy for older apps and removes it with the stage", () => {
-    const id = createManualCar("Van");
-    const initial = cleanOwnValues({
-      standIns: [{ pid: 0x2f, value: refOf(fuelRow), always: false }],
+      keep: [refOf(temp)],
+      chains: { "pid:012F": [existing] },
       collectFuelData: true,
     });
-    setOwnValues(id, migrateStandInsToChains(initial, rows, pids, [0x0d]));
+    const values = setValueStandIn(initial, refOf(fuelRow), 0x2f, false, [0x0d]);
+    expect(values.keep).toEqual(initial.keep);
+    expect(values.chains["pid:012F"]![1]).toEqual(existing);
+    expect(values.chains["pid:012F"]![0]).toEqual(
+      { id: "stand-in-2", owner: "user", source: refOf(fuelRow), factor: 1, offset: 0, enabled: true, standInMode: "missing" },
+    );
+    expect(setValueStandIn(initial, refOf(fuelRow), 0x2f, false, [0x2f]).chains["pid:012F"]![0]!.enabled).toBe(false);
+
+    setOwnValues(id, values);
     const stored = findCar(id)!.ownValues!;
-    expect(stored.standIns).toEqual([{ pid: 0x2f, value: refOf(fuelRow), always: false, mirrored: true }]);
+    expect(stored).not.toHaveProperty("standIns");
     expect(stored.collectFuelData).toBe(true);
 
-    const restored = JSON.parse(serialiseGarage()) as { cars: { ownValues?: unknown }[] };
+    const backup = serialiseGarage();
+    expect(backup).not.toContain('"standIns"');
     garageStore.set({ cars: [] });
-    importGarage(JSON.stringify(restored));
-    expect(findCar(id)!.ownValues!.standIns).toEqual(stored.standIns);
-
+    importGarage(backup);
     const current = cleanOwnValues(findCar(id)!.ownValues);
-    expect(current.standIns).toEqual([]);
-    expect(migrateStandInsToChains(current, rows, pids, [0x0d])).toBe(current);
+    expect(current.chains).toEqual(values.chains);
 
-    // An older release ignores chains and drops fields it does not know when saving.
-    const older = cleanOwnValues({
-      off: stored.off, along: stored.along,
-      standIns: stored.standIns.map(({ pid, value, always }) => ({ pid, value, always })),
-    });
-    expect(migrateStandInsToChains(older, rows, pids, [0x0d]).chains).toEqual(current.chains);
-
-    setOwnValues(id, removeChainStage(current, "pid:012F", "stand-in"));
-    expect(findCar(id)!.ownValues!.standIns).toEqual([]);
-    expect(findCar(id)!.ownValues!.chains ?? {}).toEqual({});
+    setOwnValues(id, removeChainStage(current, "pid:012F", "stand-in-2"));
+    expect(findCar(id)!.ownValues!.chains).toEqual({ "pid:012F": [existing] });
   });
 
-  it("does not give older apps a stage that was switched off or scaled by hand", () => {
+  it("saves stages that were switched off or scaled as chain stages only", () => {
     const id = createManualCar("Van");
     const values = setValueStandIn(cleanOwnValues(null), refOf(fuelRow), 0x2f, true, [0x2f]);
     setOwnValues(id, values);
-    expect(findCar(id)!.ownValues!.standIns).toHaveLength(1);
     setOwnValues(id, toggleChainStage(cleanOwnValues(findCar(id)!.ownValues), "pid:012F", "stand-in", false));
-    expect(findCar(id)!.ownValues?.standIns ?? []).toEqual([]);
+    expect(findCar(id)!.ownValues).not.toHaveProperty("standIns");
+    expect(findCar(id)!.ownValues!.chains!["pid:012F"]![0]!.enabled).toBe(false);
 
     const scaled = {
       ...values,
       chains: { "pid:012F": [{ ...values.chains["pid:012F"]![0]!, factor: 2 }] },
     };
     setOwnValues(id, scaled);
-    expect(findCar(id)!.ownValues?.standIns ?? []).toEqual([]);
+    expect(findCar(id)!.ownValues).not.toHaveProperty("standIns");
+    expect(findCar(id)!.ownValues!.chains!["pid:012F"]![0]!.factor).toBe(2);
+  });
+
+  it("does not convert stand-ins of the earlier separate list", () => {
+    const earlier = { chains: {}, standIns: [{ pid: 0x2f, value: refOf(fuelRow), always: true }] };
+    expect(cleanOwnValues(earlier)).toEqual({ off: [], along: [], chains: {}, keep: [] });
   });
 });
 
@@ -131,11 +85,10 @@ describe("the value dialog", () => {
   it("writes, moves and removes chain stages while keeping other stages", () => {
     const smooth = { id: "smooth", owner: "user", formula: "INPUT() * 2", factor: 1, offset: 0, enabled: true };
     let values = cleanOwnValues({
-      standIns: [{ pid: 0x2f, value: refOf(fuelRow), always: false }],
       chains: { "pid:012F": [smooth] },
     });
     values = setValueStandIn(values, refOf(fuelRow), 0x2f, false, []);
-    expect(values.standIns).toEqual([]);
+    expect(values).not.toHaveProperty("standIns");
     expect(values.chains["pid:012F"]!.map((s) => s.id)).toEqual(["stand-in", "smooth"]);
     expect(valueStandIn(values, refOf(fuelRow))).toEqual({ pid: 0x2f, value: refOf(fuelRow), always: false });
 
@@ -165,7 +118,7 @@ describe("the detected fuel source", () => {
         enabled: true,
       }),
     ]);
-    // The stored source remains available to older apps and the Garage control.
+    // The Garage control keeps the details of the detected source.
     expect(findCar(id)!.fuelSource).toMatchObject({ request: "2216C2", enabled: true });
 
     const current = cleanOwnValues(findCar(id)!.ownValues);
