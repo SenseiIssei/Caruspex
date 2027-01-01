@@ -452,8 +452,9 @@
     "tmp_trip_grade": {
       "formula": "(6.2831853 / (val{tmp_hill_period_km} * 1000)) * (val{tmp_hill_amp} * SIN(val{tmp_trip_hill_x}) + 20 * SIN(5 * val{tmp_trip_hill_x}))"
     },
-    "tmp_trip_starts": {
-      "formula": "1 + val{tmp_trip_round_idx}"
+    "starts": {
+      "formula": "1 + val{tmp_trip_round_idx}",
+      "note": "Number of engine starts so far, for looking at while testing. Nothing in the pack reads it."
     },
     "tmp_d_v": {
       "formula": "KEEP(RANDOM():until=val{tmp_shared_enter_drive})"
@@ -707,8 +708,9 @@
     "tmp_refill_target_l": {
       "formula": "KEEP(45.5 + 3 * RANDOM():until=val{tmp_shared_enter_off})"
     },
-    "tmp_tank_litres_used": {
-      "formula": "INTEGRAL(val{fuel_mass} / 745)"
+    "litres_used": {
+      "formula": "INTEGRAL(val{fuel_mass} / 745)",
+      "note": "Fuel used since the start of the run, in litres, for looking at while testing. Nothing in the pack reads it."
     },
     "tmp_tank_tank_prev": {
       "formula": "FEEDBACK(val{tmp_tank_tank_l}:val{tmp_start_tank_l})"
