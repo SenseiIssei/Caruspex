@@ -95,7 +95,7 @@ function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly
   );
 }
 
-export const Tile = memo(function Tile({ tile, value, missing, histories }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories }) {
+export const Tile = memo(function Tile({ tile, value, missing, histories, waiting }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string }) {
   useUnits();
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
@@ -106,6 +106,15 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
       <>
         <div className="board-name">{name}</div>
         <div className="board-missing">{missing ?? tr("Nicht verfügbar")}</div>
+      </>
+    );
+  }
+  // What to say while the value has not come yet, instead of two dashes.
+  if (waiting && (picture === "" || picture.trim() === "t")) {
+    return (
+      <>
+        <div className="board-name">{name}</div>
+        <div className="board-missing">{waiting}</div>
       </>
     );
   }

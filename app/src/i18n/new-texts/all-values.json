@@ -166,29 +166,5 @@
    "id": "Tanyakan lagi",
    "he": "לשאול שוב"
   }
- },
- {
-  "context": "caruspex::ValuesPage",
-  "de": "Ausgeblendet, weil das Auto sie nicht liefert: %1",
-  "en": "Hidden because the car does not deliver them: %1",
-  "tr": {
-   "es": "Ocultos porque el coche no los entrega: %1",
-   "fr": "Masquées car la voiture ne les fournit pas : %1",
-   "pt": "Ocultos porque o carro não os fornece: %1",
-   "it": "Nascosti perché l'auto non li fornisce: %1",
-   "nl": "Verborgen omdat de auto ze niet levert: %1",
-   "pl": "Ukryte, bo auto ich nie podaje: %1",
-   "cs": "Skryto, protože je auto neposkytuje: %1",
-   "ru": "Скрыто, потому что автомобиль их не передаёт: %1",
-   "uk": "Приховано, бо авто їх не передає: %1",
-   "tr": "Araç vermediği için gizlenenler: %1",
-   "ar": "مخفية لأن السيارة لا ترسلها: %1",
-   "zh": "因车辆不提供而隐藏：%1",
-   "ja": "車が返さないため非表示: %1",
-   "ko": "차량이 제공하지 않아 숨김: %1",
-   "hi": "छिपे हुए, क्योंकि कार इन्हें नहीं देती: %1",
-   "id": "Disembunyikan karena mobil tidak memberikannya: %1",
-   "he": "מוסתרים כי המכונית לא מספקת אותם: %1"
-  }
  }
 ]
