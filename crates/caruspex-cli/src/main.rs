@@ -24,6 +24,7 @@
 mod args;
 mod commands;
 mod demo_clock;
+mod demo_script;
 mod j1939;
 mod mcp;
 mod out;
@@ -230,6 +231,10 @@ fn run(argv: &[String]) -> i32 {
         say(USAGE);
         return 0;
     }
+    if let Err(error) = demo_clock::check_command(&command, &opt) {
+        say_err(&format!("{error}\n"));
+        return 2;
+    }
     let as_json = opt.json;
     // These ways lead over CAN (ENET ends on the car's CAN, too): nothing is
     // opened.
@@ -414,6 +419,8 @@ fn run(argv: &[String]) -> i32 {
         Err(error) => return fail(&error, 2),
     };
     demo_clock::set_cli_clock(demo_clock.as_ref().map(|c| c.clock.clone()));
+    let mut simulation = demo_script::CliSimulation::default();
+    let has_script = demo_clock.as_ref().is_some_and(|dc| dc.script.is_some());
     let transport: Result<Box<dyn Transport>, String> = if let Some(dc) = &demo_clock {
         match &dc.vehicle {
             demo_clock::CliVehicle::Replay { path } => {
@@ -429,7 +436,13 @@ fn run(argv: &[String]) -> i32 {
                     say(&format!("{}\n", recording_summary(&replay.info())));
                 }
                 protocol_order = replay.protocol_order(&protocol_order);
-                Ok(Box::new(replay))
+                if has_script {
+                    let shared = caruspex_record::SharedReplayTransport::new(replay);
+                    simulation.replay = Some(shared.clone());
+                    Ok(Box::new(shared))
+                } else {
+                    Ok(Box::new(replay))
+                }
             }
             vehicle => {
                 let mut options = caruspex_demo::DemoOptions {
@@ -447,11 +460,20 @@ fn run(argv: &[String]) -> i32 {
                     }
                     _ => {}
                 }
+                if has_script {
+                    options.service = simulation.service.clone();
+                }
                 let demo = caruspex_demo::DemoTransport::new(options);
                 if let Some(error) = demo.seed_error() {
                     return fail(error, 2);
                 }
-                Ok(Box::new(demo))
+                if has_script {
+                    let shared = caruspex_demo::SharedDemoTransport::new(demo);
+                    simulation.vehicle = Some(shared.clone());
+                    Ok(Box::new(shared))
+                } else {
+                    Ok(Box::new(demo))
+                }
             }
         }
     } else if !opt.replay_path.is_empty() {
@@ -535,6 +557,26 @@ fn run(argv: &[String]) -> i32 {
         }
         recording_path = Some(wrapped.path().to_string());
         transport = wrapped;
+    }
+
+    if let Some(dc) = &demo_clock
+        && (dc.script.is_some() || dc.record_costs.is_some())
+    {
+        let retained = if has_script {
+            let retained = demo_script::RetainedTransport::new(transport);
+            transport = Box::new(retained.clone());
+            Some(retained)
+        } else {
+            None
+        };
+        demo_script::install(demo_script::CliHarness::new(
+            dc.clock.clone(),
+            dc.script.clone(),
+            simulation,
+            retained,
+            protocol_order.clone(),
+            dc.record_costs.clone(),
+        ));
     }
 
     let mut elm = Elm327::new();

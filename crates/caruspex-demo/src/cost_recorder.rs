@@ -68,6 +68,11 @@ impl CostRecorder {
         self.write()
     }
 
+    /// Number of processing measurements recorded.
+    pub fn measurements(&self) -> u64 {
+        self.counts.iter().sum()
+    }
+
     fn write(&self) -> Result<(), String> {
         let Some(path) = &self.path else {
             return Ok(());

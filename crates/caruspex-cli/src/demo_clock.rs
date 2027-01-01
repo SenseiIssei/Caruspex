@@ -70,8 +70,8 @@ pub(crate) enum CliVehicle {
 pub(crate) struct CliDemoClock {
     pub vehicle: CliVehicle,
     pub clock: DemoRunClock,
-    #[allow(dead_code)]
-    pub script: Option<String>,
+    pub script: Option<Vec<caruspex_demo::demo_script::ScriptCommand>>,
+    pub record_costs: Option<String>,
 }
 
 struct RawConfig {
@@ -85,7 +85,6 @@ struct RawConfig {
     app_processing: Option<String>,
     idle: Option<String>,
     cost_profile: Option<String>,
-    #[allow(dead_code)]
     record_costs: Option<String>,
     log_scheduling: Option<bool>,
     // Only the app writes clock events; the shared file may still name them.
@@ -406,24 +405,79 @@ pub(crate) fn resolve(opt: &Options, truck: bool) -> Result<Option<CliDemoClock>
     }
     timing.validate()?;
 
-    let script = a
+    let script_path = a
         .demo_script
         .clone()
         .or_else(|| cfg.as_ref().and_then(|c| c.script.clone()));
-    if let Some(path) = &script {
-        std::fs::read_to_string(path)
-            .map_err(|e| format!("cannot read --demo-script {path}: {e}"))?;
+    let script = script_path
+        .as_deref()
+        .map(crate::demo_script::load_cli_script)
+        .transpose()?;
+    let record_costs = a
+        .demo_record_costs
+        .clone()
+        .or_else(|| cfg.as_ref().and_then(|c| c.record_costs.clone()));
+    if let Some(path) = &record_costs {
+        let output = crate::resolved_path(path);
+        let inputs = [
+            script_path.as_deref(),
+            a.demo_config.as_deref(),
+            a.demo_cost_profile.as_deref(),
+            cfg.as_ref().and_then(|c| c.cost_profile.as_deref()),
+            match &vehicle {
+                CliVehicle::Replay { path } => Some(path.as_str()),
+                _ => None,
+            },
+            (!opt.output.is_empty()).then_some(opt.output.as_str()),
+            (!opt.record_path.is_empty()).then_some(opt.record_path.as_str()),
+        ];
+        for input in inputs.into_iter().flatten() {
+            if output == crate::resolved_path(input) {
+                return Err(format!(
+                    "--demo-record-costs {path} names the same file as another input or output of this run"
+                ));
+            }
+        }
     }
 
     let clock = DemoRunClock::new(timing, 0.0, start_date_unix_secs)?;
     let log_scheduling =
         a.demo_log_scheduling || cfg.as_ref().and_then(|c| c.log_scheduling).unwrap_or(false);
     clock.set_scheduling_log(log_scheduling);
+    if record_costs.is_some() {
+        crate::demo_script::check_recording(&clock, script.as_deref().unwrap_or(&[]))?;
+    }
     Ok(Some(CliDemoClock {
         vehicle,
         clock,
         script,
+        record_costs,
     }))
+}
+
+/// Scripts and cost recording run only in the polling loop of `log`.
+pub(crate) fn check_command(command: &str, opt: &Options) -> Result<(), String> {
+    let a = &opt.demo_clock_args;
+    if command == "log" || !a.demo_clock || matches!(command, "help" | "--help" | "-h") {
+        return Ok(());
+    }
+    let cfg = match &a.demo_config {
+        Some(path) => std::fs::read_to_string(path)
+            .ok()
+            .and_then(|text| RawConfig::parse(&text).ok()),
+        None => None,
+    };
+    if a.demo_script.is_some() || cfg.as_ref().is_some_and(|c| c.script.is_some()) {
+        return Err(format!(
+            "--demo-script (or script in --demo-config) runs only with the log command, not with {command}"
+        ));
+    }
+    if a.demo_record_costs.is_some() || cfg.as_ref().is_some_and(|c| c.record_costs.is_some()) {
+        return Err(format!(
+            "--demo-record-costs (or record_costs in --demo-config) runs only with the log command, not with {command}"
+        ));
+    }
+    Ok(())
 }
 
 fn load_vehicle(

@@ -113,9 +113,20 @@ pub(crate) fn log(
     every: Duration,
 ) -> i32 {
     let mut obd = Obd2::new(elm);
-    let supported = obd.supported_pids();
+    let mut harness = crate::demo_script::take();
+    if let Some(h) = harness.as_mut()
+        && let Err(error) = h.start(&mut obd)
+    {
+        say_err(&format!("{error}\n"));
+        return 5;
+    }
+    let supported = if harness.as_ref().is_some_and(|h| h.is_disconnected()) {
+        Default::default()
+    } else {
+        obd.supported_pids()
+    };
     let listed = |pid: &i32| supported.is_empty() || supported.contains(pid);
-    let pids: Vec<i32> = match wanted {
+    let mut pids: Vec<i32> = match wanted {
         LogPids::Usual => default_live_pids().iter().copied().filter(listed).collect(),
         LogPids::All => supported
             .iter()
@@ -129,13 +140,40 @@ pub(crate) fn log(
             list.iter().copied().filter(listed).collect()
         }
     };
+    if let Some(h) = harness.as_ref() {
+        let requested = h.script_live_pids();
+        if !requested.is_empty() && matches!(wanted, LogPids::Usual) {
+            // Without --pids, the values named by the script define the columns.
+            pids = requested.iter().copied().filter(listed).collect();
+        }
+    }
     if pids.is_empty() {
         say_err("The car offers none of these values.\n");
         return 4;
     }
+    if let Some(h) = harness.as_ref() {
+        for &pid in h.script_live_pids() {
+            if !pids.contains(&pid) {
+                say_err(&format!(
+                    "demo script: start_live requests {pid:02X}, which is not a column of this log\n"
+                ));
+                return 2;
+            }
+        }
+    }
 
     if let Some(clock) = crate::demo_clock::cli_clock() {
-        return log_on_demo_clock(&mut obd, out, &pids, seconds, every, &clock);
+        if let Some(h) = harness.as_mut() {
+            let result = log_on_demo_clock(&mut obd, out, &pids, seconds, every, &clock, Some(h));
+            if result == 0
+                && let Err(error) = h.finish()
+            {
+                say_err(&format!("{error}\n"));
+                return 5;
+            }
+            return result;
+        }
+        return log_on_demo_clock(&mut obd, out, &pids, seconds, every, &clock, None);
     }
 
     let mut line = String::new();
@@ -195,6 +233,7 @@ fn log_on_demo_clock(
     seconds: Option<i32>,
     every: Duration,
     clock: &caruspex_demo::DemoRunClock,
+    mut harness: Option<&mut crate::demo_script::CliHarness>,
 ) -> i32 {
     let mut line = String::new();
     push_header(&mut line, pids);
@@ -212,9 +251,16 @@ fn log_on_demo_clock(
             return 5;
         }
         if end_ns.is_some_and(|end| next_ns >= end) {
-            return 0;
+            return finish_scripted_log(obd, harness.as_deref_mut(), end_ns);
         }
-        if let Err(error) = crate::demo_clock::wait_until_run_ns(clock, next_ns) {
+        let waited = match harness.as_deref_mut() {
+            Some(h) => {
+                h.next_poll_ns = next_ns;
+                h.wait_until(obd, next_ns)
+            }
+            None => crate::demo_clock::wait_until_run_ns(clock, next_ns),
+        };
+        if let Err(error) = waited {
             say_err(&format!("{error}\n"));
             return 5;
         }
@@ -222,8 +268,21 @@ fn log_on_demo_clock(
         if end_ns.is_some_and(|end| at_ns >= end) {
             return 0;
         }
+        if harness.as_ref().is_some_and(|h| !h.can_poll()) {
+            // The script stopped live values, disconnected, or pulled the cable.
+            line.clear();
+            answered_ns = clock.now_ns();
+            next_ns = next_ns.saturating_add(every_ns);
+            if next_ns < clock.now_ns() {
+                next_ns = clock.now_ns();
+            }
+            continue;
+        }
         let stamp = jiff::Timestamp::from_second(clock.calendar_unix_secs());
-        let values = obd.read_live_values(pids);
+        let values = match harness.as_ref().and_then(|h| h.active_pids.as_deref()) {
+            Some(active) => obd.read_live_values(active),
+            None => obd.read_live_values(pids),
+        };
         if !values.is_empty() {
             answered_ns = clock.now_ns();
         } else if obd.elm().lost_reason().is_some() {
@@ -231,6 +290,13 @@ fn log_on_demo_clock(
         } else if clock.now_ns().saturating_sub(answered_ns) >= silence_ns {
             say_err("No answer from the car for a minute, the log ends here.\n");
             return 5;
+        }
+        if let Some(h) = harness.as_deref_mut() {
+            h.next_poll_ns = next_ns.saturating_add(every_ns);
+            if let Err(error) = h.start_processing() {
+                say_err(&format!("{error}\n"));
+                return 5;
+            }
         }
         line.clear();
         let at_s = at_ns as f64 / 1e9;
@@ -243,12 +309,34 @@ fn log_on_demo_clock(
             }
         }
         push_values(&mut line, pids, &values);
+        if let Some(h) = harness.as_deref_mut()
+            && let Err(error) = h.finish_processing()
+        {
+            say_err(&format!("{error}\n"));
+            return 5;
+        }
 
         next_ns = next_ns.saturating_add(every_ns);
         if next_ns < clock.now_ns() {
             next_ns = clock.now_ns();
         }
     }
+}
+
+/// Runs script commands that fall between the last poll and the end of the log.
+fn finish_scripted_log(
+    obd: &mut Obd2<'_>,
+    harness: Option<&mut crate::demo_script::CliHarness>,
+    end_ns: Option<u64>,
+) -> i32 {
+    if let (Some(h), Some(end)) = (harness, end_ns)
+        && h.has_script()
+        && let Err(error) = h.wait_until(obd, end)
+    {
+        say_err(&format!("{error}\n"));
+        return 5;
+    }
+    0
 }
 
 #[cfg(test)]

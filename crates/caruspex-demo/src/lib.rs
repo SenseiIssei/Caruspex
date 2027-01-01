@@ -363,6 +363,11 @@ impl DemoTransport {
         self.d.set_signal_override(signal, value);
     }
 
+    /// Whether `set_signal_override` can change signals: only for a vehicle pack.
+    pub fn accepts_signal_overrides(&self) -> bool {
+        self.d.pack.is_some()
+    }
+
     pub fn prepare_reconnect(&mut self) {
         self.pending_delivery_ns = None;
         self.pending_latency_ms = 0.0;
@@ -650,6 +655,14 @@ impl SharedDemoTransport {
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .set_signal_override(signal, value);
+    }
+
+    /// Whether `set_signal_override` can change signals: only for a vehicle pack.
+    pub fn accepts_signal_overrides(&self) -> bool {
+        self.0
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .accepts_signal_overrides()
     }
 
     pub fn prepare_reconnect(&self) {
