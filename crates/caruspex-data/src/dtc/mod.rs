@@ -12,6 +12,7 @@
 pub mod help;
 pub mod part;
 pub mod tables;
+mod unknown;
 
 #[cfg(test)]
 use std::collections::HashMap;
@@ -23,10 +24,11 @@ use caruspex_i18n::{Language, with_language};
 #[cfg(test)]
 use caruspex_i18n::{Text, language};
 
+use crate::ecu_addresses::EcuKind;
 use crate::severity::Severity;
 use crate::vag_faults;
 pub use help::FaultUnit;
-use help::{FaultKind, help_for, kind_of_failure_type, kind_of_text};
+use help::{FaultKind, help_for, help_without_part, kind_of_failure_type, kind_of_text, look_up};
 pub use part::{FaultPart, PART_KINDS, PartKind};
 use tables::{Detail, Family, NO_DETAIL, RangeRule, Record};
 
@@ -672,11 +674,12 @@ fn lookup(
     // A code typed with its failure type byte, the way bulletins and UDS
     // tools write it ("P1B0F-00", "P1B0F:1A", "C160449"): the meaning
     // belongs to the five characters in front.
-    let mut failed = None;
+    let mut failure_byte = None;
     if let Some((short, byte)) = split_failure_byte(&info.code) {
         info.code = short;
-        failed = kind_of_failure_type(byte);
+        failure_byte = Some(byte);
     }
+    let failed = failure_byte.and_then(kind_of_failure_type);
     if unit.vag_address >= 0 || family.is_some_and(|f| f.key == "VAG") {
         // "00955-008": the last three digits have no text.
         let head = info.code.split('-').next().unwrap_or_default();
@@ -733,24 +736,10 @@ fn lookup(
         info.throttle_related = record.throttle;
         detail = record.detail;
     } else {
-        let mut text = rule
-            .map_or_else(|| l("Fehlercode", "Trouble code"), |r| r.text.get())
-            .to_string();
-        if info.manufacturer_specific {
-            match family {
-                Some(family) if label_family => {
-                    text.push_str(l(" (herstellerspezifisch, ", " (manufacturer-specific, "));
-                    text.push_str(family.label.get());
-                    text.push(')');
-                }
-                _ => text.push_str(l(" (herstellerspezifisch)", " (manufacturer-specific)")),
-            }
-        }
-        text.push_str(l(
-            " - genaue Bedeutung nicht frei veröffentlicht",
-            " - exact meaning not published freely",
-        ));
-        info.text = text;
+        // The unit that reported it says more about the place than the number,
+        // except for a silent bus and for the engine, whose ranges are finer.
+        let own = unit.system();
+        let mut area = rule.filter(|r| r.system != DtcSystem::Unknown);
         if let Some(rule) = rule {
             info.severity = rule.severity;
             info.system = rule.system;
@@ -760,17 +749,52 @@ fn lookup(
             // explain a wrong VIN.
             detail = rule.detail;
         }
-        // The unit that reported it says more about the place than the number,
-        // except for a silent bus and for the engine, whose ranges are finer.
-        let own = unit.system();
         if own != DtcSystem::Unknown
             && own != info.system
             && letter != 'U'
             && (own != DtcSystem::EngineControl || info.system == DtcSystem::Unknown)
         {
+            // How urgent the range is says nothing about another area.
+            if own != DtcSystem::Hybrid {
+                info.severity = Severity::Medium;
+            }
             info.system = own;
             detail = NO_DETAIL;
+            area = None;
         }
+        if info.system == DtcSystem::Unknown && letter == 'P' {
+            info.system = DtcSystem::EngineControl;
+        }
+        let failure = unknown::failure_words(failure_byte);
+        // "Gearbox control unit reports: gearbox" says it twice.
+        let said: Vec<String> = area
+            .filter(|_| letter == 'U' || unit.kind == EcuKind::Engine)
+            .map(|r| r.text.get().to_string())
+            .into_iter()
+            .chain(failure.clone())
+            .collect();
+        info.text = unknown::report_of(unit, &said).unwrap_or_else(|| {
+            let mut text = rule
+                .map_or_else(|| l("Fehlercode", "Trouble code"), |r| r.text.get())
+                .to_string();
+            if let Some(failure) = failure {
+                text = format!("{text}: {failure}");
+            }
+            if info.manufacturer_specific {
+                match family {
+                    Some(family) if label_family => {
+                        text.push_str(l(" (herstellerspezifisch, ", " (manufacturer-specific, "));
+                        // "PSA/Stellantis", without the brands in brackets.
+                        let label = family.label.get();
+                        text.push_str(label.split(['(', '（']).next().unwrap_or(label).trim());
+                        text.push(')');
+                    }
+                    _ => text.push_str(l(" (herstellerspezifisch)", " (manufacturer-specific)")),
+                }
+            }
+            text
+        });
+        info.text.push_str(unknown::not_published());
     }
     let kind = failed.unwrap_or_else(|| match record {
         Some(record) => kind_of_record(record),
@@ -797,7 +821,13 @@ fn lookup_vag_number(mut info: DtcInfo, number: i32, unit: FaultUnit) -> DtcInfo
     info.system = unit.system();
     let found = vag_faults::find_vag_text(number, unit.vag_address);
     info.text = found.map_or_else(
-        || vag_faults::describe_vag_fault(number, unit.vag_address),
+        || {
+            let text = vag_faults::describe_vag_fault(number, unit.vag_address);
+            match unknown::report_of(unit, &[]) {
+                Some(report) => format!("{report} - {text}"),
+                None => text,
+            }
+        },
         |text| text.get().to_string(),
     );
     info.known = found.is_some();
@@ -825,11 +855,12 @@ fn lookup_bmw_number(mut info: DtcInfo, family: &'static Family, unit: FaultUnit
         kind = kind_of_record(record);
     } else {
         info.system = unit.system();
-        info.text = l(
-            "BMW-Fehlercode. Die genaue Beschreibung steht in der Werkstattsoftware (ISTA); mit dem Code findet man sie auch in Foren und Fehlerlisten.",
-            "BMW fault code. The exact description is in the workshop software (ISTA); forums and fault lists find it by the code as well.",
-        )
-        .to_string();
+        let text = l(
+            "Fehlernummer von BMW, genaue Bedeutung nicht frei veröffentlicht",
+            "BMW fault number, exact meaning not published freely",
+        );
+        info.text = unknown::report_of(unit, &[])
+            .map_or_else(|| text.to_string(), |report| format!("{report} - {text}"));
     }
     add_help(&mut info, detail, kind);
     info
@@ -851,9 +882,17 @@ fn add_help(info: &mut DtcInfo, detail: u16, kind: FaultKind) {
     } else {
         info.advice = general_advice(info.severity, info.system);
         if info.severity != Severity::Info {
-            (info.causes, info.checks) = help_for(kind, info.system);
+            let help = if info.known {
+                help_for
+            } else {
+                help_without_part
+            };
+            (info.causes, info.checks) = help(kind, info.system);
             info.from_kind = true;
         }
+    }
+    if !info.known {
+        info.checks.push(look_up());
     }
 }
 

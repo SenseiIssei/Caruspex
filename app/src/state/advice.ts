@@ -6,7 +6,8 @@ import { call } from "../api";
 import type { AdviceInput, AdviceReport, FaultRow, Urgency } from "../api";
 import { t, translator } from "../i18n";
 import { usePageActive } from "../lib/hooks";
-import { unreadText, unreadUnits } from "../lib/unitFaults";
+import { codeForHelp } from "../lib/faultHelp";
+import { isVagNumber, unreadText, unreadUnits } from "../lib/unitFaults";
 import { live, readiness, session, useSession } from "./session";
 import { allFaults, useAllFaults } from "./allFaults";
 
@@ -48,7 +49,9 @@ export function adviceInput(observations: Observations): AdviceInput {
     brand: s.identity?.codeBrand ?? "",
     faultsRead: s.haveFaults,
     faults: allFaults(s).map((f) => ({
-      code: f.code,
+      // With the failure type, so that the fault is called the same as in the
+      // fault memory. A Volkswagen number stays short: pages find it by that.
+      code: isVagNumber(f.code) ? f.code : codeForHelp(f),
       kind: f.kind,
       stored: f.stored,
       pending: isPending(f),

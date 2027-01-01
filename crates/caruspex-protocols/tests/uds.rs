@@ -1084,7 +1084,7 @@ fn bmw_addressing_fault_codes_in_bmws_own_format() {
     assert!(!dtcs[0].text.is_empty());
     assert_eq!(dtcs[1].code, "118001");
     // The second number is in the table, the first is not.
-    assert!(dtcs[0].text.contains("ISTA"), "{}", dtcs[0].text);
+    assert!(dtcs[0].text.contains("nicht frei"), "{}", dtcs[0].text);
     assert!(dtcs[1].text.contains("mager"), "{}", dtcs[1].text);
     assert!(!dtcs[1].test_failed);
     assert!(dtcs[1].confirmed);

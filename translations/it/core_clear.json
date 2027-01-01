@@ -1,0 +1,12 @@
+{
+ "c-clear-1": "La centralina %1 segnala un guasto",
+ "c-clear-2": "La centralina %1 segnala: %2",
+ "c-clear-3": "Batteria a 48 volt",
+ "c-clear-4": "Un ricambio che non è adatto a questa auto",
+ "c-clear-5": "Numero di guasto BMW, significato esatto non pubblicato liberamente",
+ "c-clear-6": "Motore, cambio o trazione elettrica",
+ "c-clear-7": "Fallo cercare in officina: il software del costruttore conosce il significato esatto di questo codice",
+ "c-clear-8": "Probabilmente la trazione ibrida ed elettrica",
+ "c-clear-9": "Probabilmente il cambio",
+ "c-clear-10": "si interrompe a tratti"
+}
