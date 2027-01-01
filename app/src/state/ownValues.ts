@@ -242,9 +242,11 @@ async function tellBackend(): Promise<void> {
         engineFuel: carValue("FuelType", car) ?? null,
         displacementLitres: carValue("Displacement", car) ?? null,
         fuelEmptyReadingPercent: carValue("FuelEmptyReading", car) ?? null,
+        fuelGaugeStopsAtPercent: carValue("FuelGaugeStopsAt", car) ?? null,
+        fuelReliableFromPercent: carValue("FuelReliableFrom", car) ?? null,
         fuelReserveBelowEmptyLitres: carValue("FuelReserveBelowEmpty", car) ?? null,
       }
-    : { tankLitres: null, engineFuel: null, displacementLitres: null, fuelEmptyReadingPercent: null, fuelReserveBelowEmptyLitres: null };
+    : { tankLitres: null, engineFuel: null, displacementLitres: null, fuelEmptyReadingPercent: null, fuelGaugeStopsAtPercent: null, fuelReliableFromPercent: null, fuelReserveBelowEmptyLitres: null };
   const chains: Record<string, unknown[]> = {};
   for (const [target, list] of Object.entries(values.chains)) {
     chains[target] = list.map((st) => {
