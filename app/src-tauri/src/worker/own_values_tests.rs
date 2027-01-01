@@ -3141,3 +3141,119 @@ fn demo_data_does_not_replace_saved_recent_data_and_deleted_cars_lose_it() {
     );
     assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
 }
+
+#[derive(Default)]
+struct TripSink {
+    trip: std::sync::Mutex<crate::measure::Trip>,
+    events: std::sync::Mutex<Vec<(String, serde_json::Value)>>,
+}
+
+impl Sink for TripSink {
+    fn emit(&self, event: &str, payload: serde_json::Value) {
+        self.events.lock().unwrap().push((event.into(), payload));
+    }
+    fn end_trip_for_car_switch(
+        &self,
+        config: crate::measure::TripConfigArg,
+    ) -> Option<serde_json::Value> {
+        Some(self.trip.lock().unwrap().end_for_car_switch(config))
+    }
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        self.trip.lock().unwrap().metrics()
+    }
+}
+
+#[test]
+fn switching_cars_ends_the_trip_and_gives_it_to_the_previous_car() {
+    let (mut worker, _) = worker();
+    let sink = Arc::new(TripSink::default());
+    worker.sink = sink.clone();
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    sink.trip.lock().unwrap().start();
+    worker.handle(Job::SetTripRunning(true));
+    for t in 0..=100 {
+        sink.trip.lock().unwrap().feed(&crate::rows::LiveRow {
+            pid: 0x0D,
+            value: 72.0,
+            time: f64::from(t),
+            ..Default::default()
+        });
+    }
+
+    // Other settings of the same car leave the trip running.
+    worker.handle(Job::SetOwnValues(OwnValues {
+        tank_litres: Some(40.0),
+        ..of_car("car-a")
+    }));
+    assert!(worker.trip_running);
+    near(
+        sink.trip.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        2.0,
+    );
+
+    worker.handle(Job::SetOwnValues(OwnValues {
+        engine_fuel: Some(2.0),
+        ..of_car("car-b")
+    }));
+    let events = sink.events.lock().unwrap().clone();
+    let switched: Vec<_> = events
+        .iter()
+        .filter(|(name, _)| name == "car_switched")
+        .collect();
+    assert_eq!(switched.len(), 1);
+    assert_eq!(switched[0].1["previous"], "car-a");
+    assert_eq!(switched[0].1["car"], "car-b");
+    near(switched[0].1["trip"]["distanceKm"].as_f64().unwrap(), 2.0);
+
+    assert!(!worker.trip_running);
+    assert!(!worker.fuel_totals.integrator.trip_running);
+    assert!(worker.trip_poll_pids.is_empty());
+    assert_eq!(worker.sink.trip_metrics(), [None; 8]);
+    for t in 101..=110 {
+        sink.trip.lock().unwrap().feed(&crate::rows::LiveRow {
+            pid: 0x0D,
+            value: 72.0,
+            time: f64::from(t),
+            ..Default::default()
+        });
+    }
+    near(
+        sink.trip.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.0,
+    );
+}
+
+#[test]
+fn the_interface_forgetting_the_car_after_a_disconnect_leaves_the_trip_to_its_page() {
+    let (mut worker, _) = worker();
+    let sink = Arc::new(TripSink::default());
+    worker.sink = sink.clone();
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    sink.trip.lock().unwrap().start();
+    for t in 0..=10 {
+        sink.trip.lock().unwrap().feed(&crate::rows::LiveRow {
+            pid: 0x0D,
+            value: 72.0,
+            time: f64::from(t),
+            ..Default::default()
+        });
+    }
+    worker.end_connection();
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    let events = sink.events.lock().unwrap();
+    let switched = events
+        .iter()
+        .find(|(name, _)| name == "car_switched")
+        .unwrap();
+    assert!(switched.1["trip"].is_null());
+    near(
+        sink.trip.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.2,
+    );
+}

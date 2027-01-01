@@ -141,3 +141,27 @@ describe("a trip whose connection broke off", () => {
     expect(stored).toEqual([]);
   });
 });
+
+
+describe("a trip when another car is chosen", () => {
+  it("goes to the previous car without resetting the new car's computer", async () => {
+    const stored: { vin: string; trip: GarageTrip }[] = [];
+    const reset = vi.fn(async () => {});
+    const log = new TripLog({
+      summary: async () => ({ distanceKm: 0, eco: { total: 0 } }) as TripSummary,
+      reset,
+      store: (vin, trip) => stored.push({ vin, trip }),
+    });
+    log.vin = "B";
+    await log.begin();
+    const last = { distanceKm: 3, eco: { total: 70 } } as TripSummary;
+    expect(log.switchedCar("A", "B", last)).toBe(true);
+    expect(stored.map((s) => [s.vin, s.trip.distanceKm])).toEqual([["A", 3]]);
+    expect(reset).not.toHaveBeenCalled();
+    expect(log.open).toBe(false);
+    expect(log.vin).toBe("B");
+    expect(log.switchedCar("B", "C", last)).toBe(false);
+    expect(stored.length).toBe(1);
+  });
+});
+

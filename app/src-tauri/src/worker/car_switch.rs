@@ -14,9 +14,33 @@ impl Worker {
         self.calibration.borrow_mut().finish();
     }
 
+    /// Ends the trip computer's trip when another car is chosen during a
+    /// connection. After a lost link the trip page still decides whether the
+    /// trip goes on, so a switch without a connection leaves it alone.
+    pub(super) fn end_trip_for_car_switch(&mut self) -> Option<serde_json::Value> {
+        if !self.obd_ready && !self.truck_connected() {
+            return None;
+        }
+        self.trip_running = false;
+        self.fuel_totals.integrator.trip_running = false;
+        self.trip_poll_pids.clear();
+        let settings = &self.car_settings;
+        let config = crate::measure::TripConfigArg {
+            fuel: settings.engine_fuel.map_or(0, |fuel| fuel as i32),
+            displacement_litres: settings.displacement_litres.unwrap_or(0.0),
+            volumetric_efficiency: 0.85,
+            fuel_price_per_litre: self.own.fuel_price_per_litre.unwrap_or(0.0),
+            max_gap_seconds: 5.0,
+            live_window_seconds: 5.0,
+        };
+        let summary = self.sink.end_trip_for_car_switch(config);
+        self.sync_background_service();
+        summary
+    }
+
     /// Forgets every reading and calculated value held in memory for the
     /// car. The connection itself, its supported values and the settings of
-    /// the newly chosen car stay.
+    /// the newly chosen car stay
     pub(super) fn clear_car_memory(&mut self) {
         self.clear_car_memory_for(false);
     }

@@ -92,10 +92,13 @@ export default function TripPage() {
   // The price the computer counts with.
   const counted = useRef(tripPrice);
   const rebuildComputer = () => {
+    engineOfOtherCar.current = false;
     counted.current = setupRef.current.price;
     return call("trip_reset", { config: configOf(setupRef.current.engine, setupRef.current.price.perLitre) });
   };
 
+  const tripSwitch = useRef(0);
+  const engineOfOtherCar = useRef(false);
   const logRef = useRef<TripLog | null>(null);
   const log = (logRef.current ??= new TripLog({
     summary: () => call("trip_summary"),
@@ -144,7 +147,12 @@ export default function TripPage() {
     }
   };
 
-  const refresh = async () => show(await call("trip_summary"));
+  const refresh = async () => {
+    const asked = tripSwitch.current;
+    const s = await call("trip_summary");
+    // An answer from before another car was chosen shows nothing of it.
+    if (asked === tripSwitch.current) show(s);
+  };
 
   // Also when a scan has ended the measurement: the trip can go on after it.
   const pause = async () => {
@@ -160,6 +168,22 @@ export default function TripPage() {
   const saved = (stored: boolean) => {
     if (stored) toast(t("caruspex::MainWindow", "Fahrt in der Garage gespeichert."), "success");
   };
+
+  // Another car during a connection: the backend ended the trip. What it
+  // counted goes to the previous car, and the page starts anew.
+  useBackendEvent("car_switched", ({ car, previous, trip }) => {
+    if (!trip) return;
+    tripSwitch.current++;
+    saved(log.switchedCar(previous, car, trip));
+    engineOfOtherCar.current = true;
+    lostWhile.current = null;
+    setLocked(false);
+    setLabel("start");
+    setSummary(null);
+    setEco(null);
+    setTimeWindowKmPerL(null);
+    void stopLive("trip");
+  });
 
   // setConnected: a disconnect ends the trip and stops the computer. A lost
   // connection may come back by itself, then the trip goes on (below).
@@ -200,6 +224,8 @@ export default function TripPage() {
 
   const toggle = async () => {
     if (!running) {
+      // The new trip uses the engine and price of the car chosen now.
+      if (engineOfOtherCar.current) await rebuildComputer();
       await log.begin();
       await run();
     } else {

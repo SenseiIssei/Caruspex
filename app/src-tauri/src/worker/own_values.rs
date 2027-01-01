@@ -464,9 +464,13 @@ impl Worker {
         // A stand-in that is gone leaves no raw value behind.
         self.uncalibrated.clear();
         if leaving {
+            let trip = self.end_trip_for_car_switch();
             self.clear_car_memory();
             self.restore_car_recent(false);
-            self.emit("car_switched", json!({ "car": self.own.car }));
+            self.emit(
+                "car_switched",
+                json!({ "car": self.own.car, "previous": was.car, "trip": trip }),
+            );
         } else if was.car != self.own.car {
             // The car of this connection became known: what was read until
             // now came from it. Only the chains start with its settings.

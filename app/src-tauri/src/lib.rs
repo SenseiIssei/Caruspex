@@ -187,6 +187,16 @@ impl Sink for TauriSink {
             .restore(&saved, add_current)
     }
 
+    fn end_trip_for_car_switch(&self, config: crate::measure::TripConfigArg) -> Option<Value> {
+        match self.trip.lock() {
+            Ok(mut trip) => Some(trip.end_for_car_switch(config)),
+            Err(e) => {
+                eprintln!("trip: {e}");
+                None
+            }
+        }
+    }
+
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         self.trip.lock().map_or([None; 8], |trip| trip.metrics())
     }

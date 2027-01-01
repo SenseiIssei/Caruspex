@@ -64,6 +64,22 @@ impl Trip {
             live_window_seconds: config.live_window_seconds,
         });
     }
+    /// Another car was chosen: the trip ends here and its last summary goes
+    /// to the car that drove it. The next car starts with an empty, stopped
+    /// trip computer and its own engine and price.
+    pub fn end_for_car_switch(&mut self, config: TripConfigArg) -> Value {
+        self.running = false;
+        let summary = summary_json(&self.computer.summary());
+        let previous = *self.computer.config();
+        self.computer = TripComputer::new(TripConfig {
+            fuel: fuel_type(config.fuel),
+            displacement_litres: config.displacement_litres,
+            fuel_price_per_litre: config.fuel_price_per_litre,
+            ..previous
+        });
+        summary
+    }
+
     pub fn set_price(&mut self, per_litre: f64, from_now: bool) {
         self.computer.set_price(per_litre, from_now);
     }

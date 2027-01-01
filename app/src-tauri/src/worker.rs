@@ -148,6 +148,10 @@ pub trait Sink: Send + Sync + 'static {
     ) -> Result<(), String> {
         Ok(())
     }
+    /// Ends the trip of the previous car and clears its trip computer.
+    fn end_trip_for_car_switch(&self, _config: crate::measure::TripConfigArg) -> Option<Value> {
+        None
+    }
     /// Idle, CO2 and speed results of the trip computer, as far as it has them.
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         [None; 8]
