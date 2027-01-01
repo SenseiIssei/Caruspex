@@ -114,7 +114,18 @@ fn build_catalog() {
     fs::write(out_dir.join("ui_catalog.rs"), code).expect("catalog written");
 }
 
+/// The tables of texts and codes hold some 140 000 addresses, which Android
+/// fills in when it loads the library. Packed in its own format the list
+/// takes 0.6 MB instead of 3.4. Android reads that since version 6, and the
+/// app needs 7.
+fn pack_addresses() {
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
+        println!("cargo:rustc-link-arg-cdylib=-Wl,--pack-dyn-relocs=android");
+    }
+}
+
 fn main() {
+    pack_addresses();
     build_catalog();
     tauri_build::build();
 }
