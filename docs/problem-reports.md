@@ -64,6 +64,9 @@ Rules that must stay true:
   loses them too (`clean_shown`). The log file and the reply to a command typed by hand hold everything, and the file
   says so in its first line. A log file that reaches 20 MB goes on in a new one and stays as "name.previous.log", the one
   before that is deleted (`log_file.rs`). Of the crash reports the newest 20 stay.
+- A crash ends the program, and the history in memory with it. So its file also takes the last 100 lines of the history,
+  cleaned, behind "Before it:" (`crash.rs`). The report at the next start puts them into `trace`, before the line
+  "Caruspex was started again"; the times after it begin anew.
 - A folder outside the home folder is often called like a customer or its owner. Of such a path only the drive and the
   kind of file stay.
 - Of a VIN the first ten characters may stay where the user sees them: maker, model and year (`VIN_KEEP`). A shared
