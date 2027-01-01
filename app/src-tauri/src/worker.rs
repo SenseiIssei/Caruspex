@@ -243,6 +243,8 @@ pub enum Job {
     ReadCarValues(Vec<i32>),
     StartCustomPoll(Vec<i32>),
     ImportCustomCsv(String),
+    /// Imported values were removed: note what the remaining ones ask for.
+    CustomPidsRemoved,
     SetOwnValues(OwnValues),
     /// Search pack fuel level values for the connected Garage car.
     DetectFuelSource {
@@ -1496,6 +1498,7 @@ impl Worker {
             // it must not end the timing.
             Job::StartCustomPoll(keys) => self.start_custom_poll(keys),
             Job::ImportCustomCsv(path) => self.import_custom_csv(&path),
+            Job::CustomPidsRemoved => self.note_fuel_economy_plan(),
             Job::SetOwnValues(own) => self.set_own_values(own),
             Job::DetectFuelSource {
                 car_id,

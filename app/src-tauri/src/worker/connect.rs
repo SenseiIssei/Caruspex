@@ -291,6 +291,8 @@ impl Worker {
         );
         self.coming_back = false;
         self.sync_calibration_poll();
+        // A new connection can follow another car or a truck.
+        self.note_fuel_economy_plan();
         Ok(())
     }
 

@@ -339,6 +339,10 @@ impl Worker {
         if self.calibration_may_poll() {
             self.poll_timer.set_interval(self.poll_interval());
             if !self.poll_timer.active {
+                if !changed {
+                    // Starting again without a changed list.
+                    self.note_fuel_economy_plan();
+                }
                 self.reset_car_quiet_for_measurement();
                 self.poll_timer.start();
             }
@@ -386,7 +390,6 @@ impl Worker {
         }
         self.sink.hold_lines(true);
         self.read_tick();
-        self.note_fuel_economy_plan();
         self.put_by_when_due();
         self.save_fuel_totals_when_due();
         self.sink.hold_lines(false);
@@ -892,5 +895,9 @@ impl Worker {
             json!({ "rows": rows, "errors": problems, "unclear": unclear }),
         );
         self.sync_calibration_poll();
+        // An imported formula can replace one that is polled now.
+        if !rows.is_empty() {
+            self.note_fuel_economy_plan();
+        }
     }
 }

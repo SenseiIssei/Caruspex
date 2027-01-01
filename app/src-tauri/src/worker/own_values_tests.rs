@@ -2881,3 +2881,64 @@ fn the_data_wanted_lookup_lists_what_the_plan_polls_and_chains_deliver() {
         assert!(wanted.contains(&pid), "{wanted:?}");
     }
 }
+
+#[test]
+fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
+    let (mut w, _) = worker();
+    w.supported = [0x0C, 0x0D, 0x5E].into();
+    let rate = USER_KEY_BASE + 40;
+    w.user_pids
+        .lock()
+        .unwrap()
+        .push(pid(rate, "Rate", "", "[015E]*2+[010D]"));
+    w.handle(Job::StartLive(vec![0x0C]));
+    w.handle(Job::StartCustomPoll(vec![rate]));
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+    w.poll_tick();
+    w.poll_tick();
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+
+    // A change that was not announced shows that ticks do not look again.
+    {
+        let mut list = w.user_pids.lock().unwrap();
+        let formula = list.iter_mut().find(|p| p.key == rate).unwrap();
+        formula.equation = "[010C]*2".into();
+    }
+    w.poll_tick();
+    w.poll_tick();
+    assert!(!w.data_wanted().contains(&0x5E));
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+
+    let file = std::env::temp_dir().join(format!(
+        "caruspex-fuel-plan-import-{}.csv",
+        std::process::id()
+    ));
+    let import = |w: &mut Worker, equation: &str| {
+        let mut text =
+            String::from("Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header");
+        text.push('\n');
+        text.push_str(&format!("Rate,,,{equation},0,100,%,"));
+        text.push('\n');
+        std::fs::write(&file, text).unwrap();
+        w.handle(Job::ImportCustomCsv(file.to_str().unwrap().to_string()));
+    };
+    import(&mut w, "[015E]*2");
+    let fuel_after_import = w.fuel_totals.fuel_in_plan;
+    let speed_after_import = w.fuel_totals.speed_in_plan;
+    import(&mut w, "[010D]*2");
+    let fuel_after_second = w.fuel_totals.fuel_in_plan;
+    let speed_after_second = w.fuel_totals.speed_in_plan;
+    std::fs::remove_file(&file).unwrap();
+    assert!(fuel_after_import);
+    assert!(!speed_after_import);
+    assert!(!fuel_after_second);
+    assert!(speed_after_second);
+
+    crate::custom_pids::remove(&mut w.user_pids.lock().unwrap(), rate);
+    w.handle(Job::CustomPidsRemoved);
+    assert!(!w.fuel_totals.fuel_in_plan);
+    assert!(!w.fuel_totals.speed_in_plan);
+}
