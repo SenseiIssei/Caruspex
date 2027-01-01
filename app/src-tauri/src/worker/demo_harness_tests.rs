@@ -529,11 +529,20 @@ fn idle_stretch_writes_no_clock_events_by_default() {
 #[test]
 fn idle_stretch_writes_clock_events_in_clock_debugging_mode() {
     let events = clock_events_of_idle_stretch(true);
-    assert!(
-        events
-            .iter()
-            .any(|e| e["run_time"].as_f64() == Some(1.0) || e["run_time"].as_f64() == Some(2.0)),
-        "{events:?}"
-    );
-    assert!(events.len() >= 3, "{events:?}");
+    let times: Vec<f64> = events
+        .iter()
+        .map(|e| e["run_time"].as_f64().expect("run_time"))
+        .collect();
+    assert!(times.len() >= 3, "{events:?}");
+    // A real clock does not report a scheduled point before its run time,
+    // and the reported time can be a little after it.
+    assert!(times.iter().all(|t| *t >= 1.0), "{events:?}");
+    assert!(times.windows(2).all(|w| w[0] <= w[1]), "{events:?}");
+    for mark in [1.0, 2.0, 3.0] {
+        assert!(
+            times.iter().any(|t| *t >= mark && *t < mark + 0.5),
+            "no clock event at or just after {mark}: {events:?}"
+        );
+    }
+    assert!(times.iter().any(|t| *t >= 3.0), "{events:?}");
 }
