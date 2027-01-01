@@ -1052,6 +1052,8 @@ impl Worker {
         let Some(vc) = self.demo_clock.clone() else {
             return Err("demo clock is not active".to_string());
         };
+        // While paused, unpause for the jump and its effects, then pause again.
+        let _move = vc.allow_move_while_paused();
         let target_ns = vc.jump_seconds(seconds)?;
         // Harness events inside the skipped span do not run.
         self.drop_script_commands_before(target_ns);
@@ -1070,40 +1072,62 @@ impl Worker {
         let Some(vc) = self.demo_clock.clone() else {
             return Err("demo clock is not active".to_string());
         };
+        // While paused, unpause for the fast forward and its effects, then pause again.
+        let _move = vc.allow_move_while_paused();
         vc.begin_fast_forward(target_ns)?;
-        loop {
-            let next_ns = self.next_demo_deadline_ns();
-            match next_ns {
-                Some(ev_ns) if ev_ns <= target_ns => {
-                    self.send_waiting();
-                    let _ = vc.skip_to_ns(ev_ns);
-                    if let Some(veh) = &self.demo_vehicle {
-                        veh.advance_time(vc.run_seconds());
-                    }
-                    self.run_due_script_commands(ev_ns);
-                    self.run_due_timers();
-                }
-                _ => {
-                    if vc.now_ns() < target_ns {
-                        if next_ns.is_none() {
-                            vc.log_scheduling_empty(
-                                "fast forward: no scheduled events before target",
-                            );
-                        }
+        let result = (|| {
+            let mut previous = None;
+            loop {
+                let next_ns = self.next_demo_deadline_ns();
+                let before = vc.now_ns();
+                let script_before = self.harness.script.len();
+                match next_ns {
+                    Some(ev_ns) if ev_ns <= target_ns => {
                         self.send_waiting();
-                        let _ = vc.skip_to_ns(target_ns);
+                        let _ = vc.skip_to_ns(ev_ns);
                         if let Some(veh) = &self.demo_vehicle {
                             veh.advance_time(vc.run_seconds());
                         }
+                        self.run_due_script_commands(ev_ns);
+                        self.run_due_timers();
                     }
-                    break;
+                    _ => {
+                        if vc.now_ns() < target_ns {
+                            if next_ns.is_none() {
+                                vc.log_scheduling_empty(
+                                    "fast forward: no scheduled events before target",
+                                );
+                            }
+                            self.send_waiting();
+                            let _ = vc.skip_to_ns(target_ns);
+                            if let Some(veh) = &self.demo_vehicle {
+                                veh.advance_time(vc.run_seconds());
+                            }
+                        }
+                        break;
+                    }
                 }
+                let after = vc.now_ns();
+                let next_after = self.next_demo_deadline_ns();
+                let script_after = self.harness.script.len();
+                let state = (after, next_after, script_after);
+                // Progress is a later run time, a different next event, or a consumed script command.
+                if after <= before && script_after >= script_before && previous == Some(state) {
+                    return Err(
+                        "fast forward made no progress: run time and the next event did not change"
+                            .to_string(),
+                    );
+                }
+                previous = Some(state);
             }
-        }
-        self.run_due_script_commands(vc.now_ns());
-        self.send_waiting();
-        self.harness.notify = true;
-        vc.end_fast_forward()
+            self.run_due_script_commands(vc.now_ns());
+            self.send_waiting();
+            self.harness.notify = true;
+            Ok(())
+        })();
+        let ended = vc.end_fast_forward();
+        result?;
+        ended
     }
 
     pub(crate) fn next_demo_deadline_ns(&self) -> Option<u64> {

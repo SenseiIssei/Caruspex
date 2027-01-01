@@ -474,13 +474,15 @@ struct ClockInner {
     in_poll_round: bool,
     pending_sim_latency: Option<(SimLatency, Option<f64>)>,
     fast_forward_saved: Option<FastForwardSaved>,
+    /// Lets fast forward or jump move a paused clock without changing the pause or the panel.
+    allow_move_while_paused: bool,
     app_busy_depth: u32,
     schedule_log: ScheduleLog,
 }
 
 impl ClockInner {
     fn is_paused(&self) -> bool {
-        self.user_paused || self.panel_open
+        !self.allow_move_while_paused && (self.user_paused || self.panel_open)
     }
 
     fn current_ns_at(&self, wall_now: Instant) -> Result<u64, String> {
@@ -626,6 +628,7 @@ impl DemoRunClock {
                 in_poll_round: false,
                 pending_sim_latency: None,
                 fast_forward_saved: None,
+            allow_move_while_paused: false,
                 app_busy_depth: 0,
                 schedule_log: ScheduleLog::new(),
             }),
@@ -1325,6 +1328,23 @@ impl DemoRunClock {
         Ok(())
     }
 
+
+    /// While this guard lives, a paused clock may move for fast forward or jump.
+    /// Dropping it pauses the clock again if it was paused, including on error or panic.
+    pub fn allow_move_while_paused(&self) -> AllowMoveWhilePaused {
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let was_paused = inner.user_paused || inner.panel_open;
+        if was_paused {
+            inner.allow_move_while_paused = true;
+        }
+        drop(inner);
+        self.wake_waiters();
+        AllowMoveWhilePaused {
+            clock: self.clone(),
+            active: was_paused,
+        }
+    }
+
     /// Wakes threads that are sleeping until the clock changes.
     pub fn wake_waiters(&self) {
         let _wake = self.0.wake.lock().unwrap_or_else(|e| e.into_inner());
@@ -1513,6 +1533,23 @@ impl DemoRunClock {
                 }
             }
         }
+    }
+}
+
+pub struct AllowMoveWhilePaused {
+    clock: DemoRunClock,
+    active: bool,
+}
+
+impl Drop for AllowMoveWhilePaused {
+    fn drop(&mut self) {
+        if !self.active {
+            return;
+        }
+        let mut inner = self.clock.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+        inner.allow_move_while_paused = false;
+        drop(inner);
+        self.clock.wake_waiters();
     }
 }
 

@@ -666,3 +666,57 @@ fn recording_playback_rates_keep_position_and_pause_delivers_nothing() {
     assert_eq!(worker.demo_replay_pass(), pass);
     let _ = std::fs::remove_file(&path);
 }
+
+#[test]
+fn fast_forward_while_paused_moves_and_stays_paused() {
+    let timing = DemoTiming::preset(Preset::Measure);
+    let (mut worker, _sink, clock) = demo_worker(DemoVehicleChoice::Builtin, timing);
+    worker.handle(Job::OpenDemo);
+    worker.handle(Job::StartLive(vec![0x0C]));
+    clock.pause().unwrap();
+    assert!(clock.is_paused());
+    let before = clock.now_ns();
+    let target = before + 10_000_000_000;
+    worker.fast_forward_demo_clock_to(target).unwrap();
+    assert!(clock.now_ns() >= target, "fast forward did not reach the target");
+    assert!(clock.is_paused(), "fast forward left the clock running");
+}
+
+#[test]
+fn fast_forward_while_panel_open_keeps_the_panel_open_and_paused() {
+    let timing = DemoTiming::preset(Preset::Measure);
+    let (mut worker, _sink, clock) = demo_worker(DemoVehicleChoice::Builtin, timing);
+    worker.handle(Job::OpenDemo);
+    clock.open_panel().unwrap();
+    assert!(clock.is_paused());
+    assert!(clock.is_panel_open());
+    let target = clock.now_ns() + 5_000_000_000;
+    worker.fast_forward_demo_clock_to(target).unwrap();
+    assert!(clock.now_ns() >= target);
+    assert!(clock.is_panel_open(), "fast forward closed the panel");
+    assert!(clock.is_paused(), "fast forward resumed the clock while the panel was open");
+}
+
+#[test]
+fn jump_while_paused_moves_and_stays_paused() {
+    let timing = DemoTiming::preset(Preset::Measure);
+    let (mut worker, _sink, clock) = demo_worker(DemoVehicleChoice::Builtin, timing);
+    worker.handle(Job::OpenDemo);
+    worker.handle(Job::StartLive(vec![0x0C]));
+    clock.pause().unwrap();
+    let before = clock.run_seconds();
+    worker.jump_demo_clock(10.0).unwrap();
+    assert!(clock.run_seconds() >= before + 10.0);
+    assert!(clock.is_paused(), "jump left the clock running");
+}
+
+#[test]
+fn fast_forward_while_running_still_reaches_the_target() {
+    let timing = DemoTiming::preset(Preset::Measure);
+    let (mut worker, _sink, clock) = demo_worker(DemoVehicleChoice::Builtin, timing);
+    worker.handle(Job::OpenDemo);
+    let target = clock.now_ns() + 3_000_000_000;
+    worker.fast_forward_demo_clock_to(target).unwrap();
+    assert!(clock.now_ns() >= target);
+    assert!(!clock.is_paused());
+}
