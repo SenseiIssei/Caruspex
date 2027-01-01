@@ -4,9 +4,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { GarageCar, LiveRow } from "../../api";
 import { FUEL_BELOW_EMPTY_PERCENT_KEY } from "../../state/derivedValues";
-import { garageStore } from "../../state/garage";
+import { garageStore, setFuelGaugeStopsAt, setFuelReliableFrom } from "../../state/garage";
 import { session } from "../../state/session";
-import { COMBINED_FUEL_REF, FUEL_LEVEL_PID } from "./fuelTile";
+import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, fuelLimits } from "./fuelTile";
 import type { BoardTile } from "../../state/boards";
 import { live } from "../../state/session";
 
@@ -14,11 +14,6 @@ vi.mock("../../lib/store", async (original) => ({
   ...(await original<typeof import("../../lib/store")>()),
   useStore: (store: { get(): object }, select: (state: object) => unknown) => select(store.get()),
 }));
-// The same reads as the app, without the subscription that a static rendering cannot make.
-vi.mock("../../state/carAccess", async (original) => {
-  const actual = await original<typeof import("../../state/carAccess")>();
-  return { ...actual, useActiveCar: actual.activeCar };
-});
 vi.mock("../../state/liveView", () => ({
   useLive: <T,>(keys: readonly number[], pick: (row: LiveRow | undefined) => T): readonly T[] =>
     keys.map((k) => pick(live.get(k))),
@@ -286,5 +281,99 @@ describe("Optional fuel tile with below empty (#542)", () => {
     expect(html).toContain("<span>95</span>");
     limits();
     normal("95");
+  });
+  it.each([
+    ["absent", "car absent value"],
+    ["null", null],
+    ["NaN", Number.NaN],
+    ["infinity", Number.POSITIVE_INFINITY],
+    ["negative infinity", Number.NEGATIVE_INFINITY],
+    ["numeric text", "10"],
+    ["empty text", ""],
+    ["false", false],
+  ])("treats %s limits as unset without losing the other limit", (kind, bad) => {
+    const store = (keep?: "stops" | "reliable") => {
+      const c = car(VIN);
+      if (kind !== "absent") {
+        Object.assign(c, {
+          "fuel_gauge_stops_at_percent:012F": bad,
+          "fuel_reliable_from_percent:012F": bad,
+        });
+      }
+      if (keep === "stops") c["fuel_gauge_stops_at_percent:012F"] = 90;
+      if (keep === "reliable") c["fuel_reliable_from_percent:012F"] = 20;
+      garageStore.set({ cars: [c], loaded: true });
+    };
+
+    store();
+    expect(fuelLimits()).toEqual({ stopsAt: undefined, reliableFrom: undefined });
+    // Negative levels show that an unset limit is not taken as 0.
+    for (const value of [-5, 0, 6, 96]) {
+      level(value);
+      normal(String(value));
+    }
+
+    store("reliable");
+    expect(fuelLimits()).toEqual({ stopsAt: undefined, reliableFrom: 20 });
+    level(96);
+    normal("96");
+    level(6);
+    expect(render()).toContain("6 ?");
+
+    store("stops");
+    expect(fuelLimits()).toEqual({ stopsAt: 90, reliableFrom: undefined });
+    level(6);
+    normal("6");
+    level(0);
+    normal("0");
+    level(96);
+    expect(render()).toContain("<span>&gt; 90</span>");
+  });
+
+  it("reads the limits once and again only when the car in the Garage changes or the car switches", () => {
+    let reads = 0;
+    const counted = (stops: number, reliable: number): GarageCar => {
+      const c = car(VIN);
+      Object.defineProperties(c, {
+        "fuel_gauge_stops_at_percent:012F": { enumerable: true, get: () => (reads++, stops) },
+        "fuel_reliable_from_percent:012F": { enumerable: true, get: () => (reads++, reliable) },
+      });
+      return c;
+    };
+    const first = counted(90, 10);
+    const other = car(OTHER, 60, 40);
+    garageStore.set({ cars: [first, other], loaded: true });
+    for (const value of [96, 50, 6, 95]) {
+      level(value);
+      render();
+    }
+    session.set({ connected: session.get().connected });
+    garageStore.set({ cars: [first, { ...other, name: "Other" }] });
+    expect(reads).toBe(2);
+    expect(fuelLimits()).toEqual({ stopsAt: 90, reliableFrom: 10 });
+
+    garageStore.set({ cars: [counted(80, 20), other] });
+    expect(reads).toBe(4);
+    level(85);
+    expect(render()).toContain("<span>&gt; 80</span>");
+    level(15);
+    expect(render()).toContain("15 ?");
+
+    limits(90, 10);
+    setFuelGaugeStopsAt(VIN, 70);
+    expect(fuelLimits()).toEqual({ stopsAt: 70, reliableFrom: 10 });
+    setFuelReliableFrom(VIN, undefined);
+    expect(fuelLimits()).toEqual({ stopsAt: 70, reliableFrom: undefined });
+    setFuelGaugeStopsAt(VIN, undefined);
+    expect(fuelLimits()).toEqual({ stopsAt: undefined, reliableFrom: undefined });
+
+    limits(90, 10);
+    session.set({ carId: OTHER, vin: OTHER });
+    expect(fuelLimits()).toEqual({ stopsAt: 60, reliableFrom: 40 });
+    session.set({ carId: VIN, vin: VIN });
+    expect(fuelLimits()).toEqual({ stopsAt: 90, reliableFrom: 10 });
+
+    garageStore.set({ cars: [] });
+    expect(fuelLimits()).toEqual({ stopsAt: undefined, reliableFrom: undefined });
   });
 });

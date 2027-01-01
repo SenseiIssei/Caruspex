@@ -127,6 +127,24 @@ const subscribe = (changed: () => void): (() => void) => {
   };
 };
 
+/** Tells when the Garage changes and when another vehicle becomes active.
+ *  Other changes of the session are not passed on. */
+export function subscribeActiveCarChanges(garageChanged: () => void, vehicleChanged: () => void): () => void {
+  let id = current?.activeId();
+  const a = garage?.subscribe(garageChanged);
+  const b = current?.subscribe(() => {
+    const next = current?.activeId();
+    if (next !== id) {
+      id = next;
+      vehicleChanged();
+    }
+  });
+  return () => {
+    a?.();
+    b?.();
+  };
+}
+
 /** The active vehicle, following connections and changes in the Garage. */
 export function useActiveCar(): GarageCar | undefined {
   return useSyncExternalStore(subscribe, activeCar);

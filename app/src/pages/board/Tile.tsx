@@ -10,9 +10,8 @@ import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
 import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
-import { useActiveCar } from "../../state/carAccess";
 import { FUEL_BELOW_EMPTY_PERCENT_KEY, isDerivedKey } from "../../state/derivedValues";
-import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState } from "./fuelTile";
+import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState, useFuelLimits } from "./fuelTile";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -174,9 +173,9 @@ const wholeFuelRow = (row: LiveRow | undefined): LiveRow | undefined => row;
 function FuelTile(props: TileProps) {
   useUnits();
   const { value, missing } = props;
-  const car = useActiveCar();
+  const fuelLimits = useFuelLimits();
   const rows = useLive([FUEL_LEVEL_PID, FUEL_BELOW_EMPTY_PERCENT_KEY], wholeFuelRow);
-  const state = evalCombinedFuelState(rows[0], rows[1], car);
+  const state = evalCombinedFuelState(rows[0], rows[1], fuelLimits);
   if (!value || missing || state.kind === "normal") return <ValueTile {...props} />;
 
   const range = value.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
