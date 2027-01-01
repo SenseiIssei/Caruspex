@@ -2134,75 +2134,45 @@ export interface CalibrationCurveList {
   storeFull: boolean;
 }
 
-export interface CalibrationBlockPoint {
-  tS: number;
-  x: number;
-  integral: number;
-  sdX: number;
-  n: number;
-  dtS: number;
-  sRaw: number;
-  mad: number;
-  r1?: number;
-  sSub: number;
-  range: number;
-  vMin: number;
-  aMax: number;
+/** Optional error-feeding fields of a calibration record; absent when not measured. */
+export interface CalibrationRecordStats {
+  sigma?: number;
+  xUnit?: string;
+  drive?: number;
+  startTS?: number;
+  speed?: number;
+  aMax?: number;
+  sigmaQ?: number;
+  tAuto?: number;
+  kAuto?: number;
+  tauInt?: number;
+  n?: number;
 }
 
-export type CalibrationObservation =
-  | {
-      id: string;
-      excluded: boolean;
-      type: "anchor";
-      x: number;
-      yObs: number;
-      sigma: number;
-      xUnit?: string;
-      yUnit?: string;
-    }
-  | {
-      id: string;
-      excluded: boolean;
-      type: "step";
-      xStart: number;
-      xEnd: number;
-      deltaObs: number;
-      sigma: number;
-      xUnit?: string;
-      deltaUnit?: string;
-    }
-  | {
-      id: string;
-      excluded: boolean;
-      type: "driving_snippet";
-      drive: number;
-      startsAfterJump: boolean;
-      gap: number;
-      durationS: number;
-      nTrusted: number;
-      points: CalibrationBlockPoint[];
-      tauInt?: number;
-      xUnit?: string;
-      integralUnit?: string;
-    }
-  | {
-      id: string;
-      excluded: boolean;
-      type: "settled_stop";
-      drive: number;
-      tS: number;
-      x: number;
-      sdX: number;
-      integral?: number;
-      n: number;
-      durationS: number;
-      sRaw: number;
-      mad: number;
-      range: number;
-      xUnit?: string;
-      integralUnit?: string;
-    };
+/** One line of observations.jsonl: an absolute anchor or a relative change. */
+export type CalibrationObservation = CalibrationRecordStats &
+  (
+    | {
+        id: string;
+        excluded: boolean;
+        type: "absolute";
+        x: number;
+        yObs: number;
+        yUnit?: string;
+      }
+    | {
+        id: string;
+        excluded: boolean;
+        type: "relative";
+        xStart: number;
+        xEnd: number;
+        deltaObs: number;
+        deltaUnit?: string;
+        endTS?: number;
+        sdXStart?: number;
+        sdXEnd?: number;
+      }
+  );
 
 export interface CalibrationObservationList {
   observations: CalibrationObservation[];

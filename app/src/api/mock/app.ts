@@ -395,7 +395,7 @@ export const appHandlers: PartialHandlers = {
     const obs: CalibrationObservation = {
       id: "step-" + calSeq++,
       excluded: false,
-      type: "step",
+      type: "relative",
       xStart: start,
       xEnd: end,
       deltaObs,
@@ -415,7 +415,7 @@ export const appHandlers: PartialHandlers = {
     const obs: CalibrationObservation = {
       id: "anc-" + calSeq++,
       excluded: false,
-      type: "anchor",
+      type: "absolute",
       x: 50,
       yObs,
       sigma: 0.1,

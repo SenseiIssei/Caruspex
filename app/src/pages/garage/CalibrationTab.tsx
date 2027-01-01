@@ -943,18 +943,15 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                 <div className="garage-rows">
                   <strong className="small">{tr("Fahrten (%1)", String(grouped.driving.length))}</strong>
                   {grouped.driving.map((o) => {
-                    const first = o.points[0]?.x;
-                    const last = o.points[o.points.length - 1]?.x;
-                    const totalInt = o.points[o.points.length - 1]?.integral ?? 0;
                     const shownInt =
-                      o.integralUnit?.toLowerCase() === "l"
-                        ? `${formatNum(toShown(totalInt, "l"), 2)} ${shownUnit("l")}`
-                        : `${formatNum(totalInt, 2)} ${o.integralUnit ?? ""}`;
+                      o.deltaUnit?.toLowerCase() === "l"
+                        ? `${formatNum(toShown(o.deltaObs, "l"), 2)} ${shownUnit("l")}`
+                        : `${formatNum(o.deltaObs, 2)} ${o.deltaUnit ?? ""}`;
                     return (
                       <div key={o.id} className="garage-line small">
                         <span className="grow">
-                          {tr("Fahrt %1", String(o.drive))}: {formatNum(first ?? NaN, 1)} -&gt; {formatNum(last ?? NaN, 1)}{" "}
-                          {o.xUnit ?? ""} ({shownInt}, {o.points.length} {tr("Blöcke")})
+                          {tr("Fahrt %1", String(o.drive ?? 0))}: {formatNum(o.xStart, 1)} -&gt; {formatNum(o.xEnd, 1)}{" "}
+                          {o.xUnit ?? ""} ({shownInt})
                         </span>
                         {o.excluded ? <Pill tone="var(--muted)">{tr("Ausgeschlossen")}</Pill> : null}
                         <Button small variant="ghost" onClick={() => void toggleExclude(o)}>
@@ -964,25 +961,6 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
                       </div>
                     );
                   })}
-                </div>
-              ) : null}
-
-              {grouped.stops.length > 0 ? (
-                <div className="garage-rows">
-                  <strong className="small">{tr("Beruhigte Stopps (%1)", String(grouped.stops.length))}</strong>
-                  {grouped.stops.map((o) => (
-                    <div key={o.id} className="garage-line small">
-                      <span className="grow">
-                        {tr("Fahrt %1", String(o.drive))}: {formatNum(o.x, 2)} {o.xUnit ?? ""} ({o.n} {tr("Werte")},{" "}
-                        {formatNum(o.durationS, 0)} s)
-                      </span>
-                      {o.excluded ? <Pill tone="var(--muted)">{tr("Ausgeschlossen")}</Pill> : null}
-                      <Button small variant="ghost" onClick={() => void toggleExclude(o)}>
-                        {o.excluded ? tr("Wieder einbeziehen") : tr("Ausschließen")}
-                      </Button>
-                      <Button small variant="ghost" icon="trash" title={tr("Löschen")} onClick={() => void removeObservation(o)} />
-                    </div>
-                  ))}
                 </div>
               ) : null}
 

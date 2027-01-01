@@ -332,21 +332,13 @@ pub(crate) enum ObservationKind {
         #[serde(rename = "deltaObs")]
         delta_obs: f64,
         /// Unit of deltaObs.
-        #[serde(
-            default,
-            rename = "deltaUnit",
-            skip_serializing_if = "Option::is_none"
-        )]
+        #[serde(default, rename = "deltaUnit", skip_serializing_if = "Option::is_none")]
         delta_unit: Option<String>,
         /// Seconds since the drive started, to the end of the record.
         #[serde(default, rename = "endTS", skip_serializing_if = "Option::is_none")]
         end_ts: Option<f64>,
         /// Uncertainty of the start reading alone, x units.
-        #[serde(
-            default,
-            rename = "sdXStart",
-            skip_serializing_if = "Option::is_none"
-        )]
+        #[serde(default, rename = "sdXStart", skip_serializing_if = "Option::is_none")]
         sd_x_start: Option<f64>,
         /// Uncertainty of the end reading alone, x units.
         #[serde(default, rename = "sdXEnd", skip_serializing_if = "Option::is_none")]
@@ -367,6 +359,7 @@ impl ObservationKind {
     }
 
     /// The sensor readings the record holds.
+    #[cfg_attr(not(test), allow(dead_code))]
     fn readings(&self) -> Vec<f64> {
         match self {
             ObservationKind::Absolute { x, .. } => vec![*x],
@@ -389,9 +382,9 @@ impl ObservationKind {
                 && finite(s.tau_int)
         };
         match self {
-            ObservationKind::Absolute { x, y_obs, stats, .. } => {
-                x.is_finite() && y_obs.is_finite() && stats_ok(stats)
-            }
+            ObservationKind::Absolute {
+                x, y_obs, stats, ..
+            } => x.is_finite() && y_obs.is_finite() && stats_ok(stats),
             ObservationKind::Relative {
                 x_start,
                 x_end,
@@ -441,15 +434,20 @@ impl Observation {
 }
 
 /// Share of the sensor span that is the smallest uncertainty of a reading.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) const SD_FLOOR_FRAC: f64 = 0.005;
 
 /// The values a reader uses for the optional fields a record leaves out.
+/// The curve fit that reads the records is not in the app yet, so only the
+/// tests use this until then.
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct RecordDefaults {
     /// Smallest uncertainty, x units: [`SD_FLOOR_FRAC`] of the sensor span.
     pub error_floor: f64,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 impl RecordDefaults {
     /// The defaults for the records of one curve. The sensor span is the
     /// width between the fuel sender points of the Garage
@@ -458,10 +456,7 @@ impl RecordDefaults {
     /// otherwise it is the observed span, the difference between the highest
     /// and lowest sensor reading of the stored records. Without a nonzero
     /// span it is 100. The floor is at least 0.000001 x units.
-    pub(crate) fn for_records(
-        records: &[Observation],
-        fuel_points: Option<(f64, f64)>,
-    ) -> Self {
+    pub(crate) fn for_records(records: &[Observation], fuel_points: Option<(f64, f64)>) -> Self {
         let span = match fuel_points {
             Some((lo, hi)) if lo.is_finite() && hi.is_finite() && (hi - lo).abs() > 0.0 => {
                 (hi - lo).abs()
@@ -662,7 +657,7 @@ pub(crate) fn has_curve(base: &Path, car: &str, name: &str) -> bool {
 /// One line of `observations.jsonl`. A damaged one keeps its bytes, so that a
 /// change of another line does not remove it.
 enum Line {
-    Good(Observation),
+    Good(Box<Observation>),
     Damaged {
         number: usize,
         bytes: Vec<u8>,
@@ -683,21 +678,23 @@ fn read_lines(dir: &Path) -> Result<Vec<Line>, String> {
         .enumerate()
         .map(|(i, line)| (i + 1, line.trim_ascii()))
         .filter(|(_, line)| !line.is_empty())
-        .map(|(number, line)| match serde_json::from_slice::<Observation>(line) {
-            // A record of an older type, without a required value, or with a
-            // value that is not finite is damaged and is not used.
-            Ok(obs) if obs.kind.valid() && !obs.id.is_empty() => Line::Good(obs),
-            Ok(_) => Line::Damaged {
-                number,
-                bytes: line.to_vec(),
-                error: "not a valid absolute or relative record".to_string(),
+        .map(
+            |(number, line)| match serde_json::from_slice::<Observation>(line) {
+                // A record of an older type, without a required value, or with a
+                // value that is not finite is damaged and is not used.
+                Ok(obs) if obs.kind.valid() && !obs.id.is_empty() => Line::Good(Box::new(obs)),
+                Ok(_) => Line::Damaged {
+                    number,
+                    bytes: line.to_vec(),
+                    error: "not a valid absolute or relative record".to_string(),
+                },
+                Err(e) => Line::Damaged {
+                    number,
+                    bytes: line.to_vec(),
+                    error: e.to_string(),
+                },
             },
-            Err(e) => Line::Damaged {
-                number,
-                bytes: line.to_vec(),
-                error: e.to_string(),
-            },
-        })
+        )
         .collect())
 }
 
@@ -719,7 +716,7 @@ fn read_observations_from_dir(dir: &Path, curve_name: &str) -> (Vec<Observation>
     let mut warnings = Vec::new();
     for line in lines {
         match line {
-            Line::Good(obs) => out.push(obs),
+            Line::Good(obs) => out.push(*obs),
             Line::Damaged { number, error, .. } => warnings.push(args(
                 l(
                     "Kurve \"%1\": beschädigte Messung in Zeile %2 übersprungen (%3)",
@@ -807,11 +804,7 @@ fn append_lines(path: &Path, mut lines: Vec<u8>) -> std::io::Result<()> {
 /// Next sequential drive number for a curve (starts at 1).
 pub(crate) fn next_drive_number(base: &Path, car: &str, name: &str) -> u64 {
     let (obs, _) = read_observations(base, car, name);
-    let max_obs = obs
-        .iter()
-        .filter_map(|o| o.kind.drive())
-        .max()
-        .unwrap_or(0);
+    let max_obs = obs.iter().filter_map(|o| o.kind.drive()).max().unwrap_or(0);
     let raw_dir = curve_dir(base, car, name).join("raw");
     let max_raw = fs::read_dir(&raw_dir)
         .ok()
@@ -1278,6 +1271,71 @@ mod tests {
         delete_curve(&base, vin, "fuel_level").unwrap();
         assert!(list_curves(&base, vin).0.is_empty());
         let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn only_absolute_and_relative_records_are_read() {
+        let base = temp_base("two-types");
+        let car = "van";
+        save_curve(&base, car, fuel_config()).unwrap();
+        let dir = curve_dir(&base, car, "fuel_level");
+        let lines = [
+            r#"{"id":"a","type":"absolute","x":40.0,"yObs":50.0}"#,
+            r#"{"id":"r","type":"relative","xStart":40.0,"xEnd":60.0,"deltaObs":12.0,"drive":2}"#,
+            // Older types are not read and not converted.
+            r#"{"id":"o1","type":"anchor","x":40.0,"yObs":50.0,"sigma":0.1}"#,
+            r#"{"id":"o2","type":"step","xStart":1.0,"xEnd":2.0,"deltaObs":3.0,"sigma":0.1}"#,
+            r#"{"id":"o3","type":"settled_stop","drive":1,"tS":1.0,"x":1.0,"sdX":0.1,"n":5,"durationS":10.0,"sRaw":0.1,"mad":0.1,"range":0.1}"#,
+            r#"{"id":"o4","type":"driving_snippet","drive":1,"startsAfterJump":false,"gap":0.0,"durationS":1.0,"nTrusted":1,"points":[]}"#,
+            // A required value is missing.
+            r#"{"id":"m","type":"relative","xStart":40.0,"xEnd":60.0}"#,
+        ];
+        fs::write(
+            dir.join("observations.jsonl"),
+            lines.join(
+                "
+",
+            ) + "
+",
+        )
+        .unwrap();
+        let (obs, warnings) = read_observations(&base, car, "fuel_level");
+        assert_eq!(obs.len(), 2, "{obs:?}");
+        assert_eq!(warnings.len(), 5, "{warnings:?}");
+        assert!(matches!(obs[0].kind, ObservationKind::Absolute { x, .. } if x == 40.0));
+        assert_eq!(obs[1].kind.drive(), Some(2));
+        // Changing another record keeps the lines that are not read as they are.
+        assert!(set_observation_excluded(&base, car, "fuel_level", "a", true).unwrap());
+        let text = fs::read_to_string(dir.join("observations.jsonl")).unwrap();
+        for line in &lines[2..] {
+            assert!(text.contains(line), "{text}");
+        }
+        let _ = fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn defaults_use_the_garage_fuel_sender_points_for_the_span() {
+        let rec = |x: f64| {
+            Observation::new(
+                "anc",
+                ObservationKind::Absolute {
+                    x,
+                    y_obs: x,
+                    y_unit: None,
+                    stats: RecordStats::default(),
+                },
+            )
+        };
+        let records = vec![rec(20.0), rec(60.0)];
+        // Observed span 40.
+        let d = RecordDefaults::for_records(&records, None);
+        assert!((d.error_floor - 0.2).abs() < 1e-12, "{}", d.error_floor);
+        // Both Garage points: span 90.
+        let d = RecordDefaults::for_records(&records, Some((5.0, 95.0)));
+        assert!((d.error_floor - 0.45).abs() < 1e-12, "{}", d.error_floor);
+        // No span: 100.
+        let d = RecordDefaults::for_records(&[rec(20.0)], None);
+        assert!((d.error_floor - 0.5).abs() < 1e-12, "{}", d.error_floor);
     }
 
     #[test]

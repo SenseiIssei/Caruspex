@@ -1419,20 +1419,45 @@ mod tests {
 
         let (obs, warns) = store::read_observations(&base, car, "fuel_level");
         assert!(warns.is_empty());
-        let snippets: Vec<_> = obs
-            .iter()
-            .filter(|o| matches!(o.kind, ObservationKind::DrivingSnippet { .. }))
-            .collect();
-        let stops: Vec<_> = obs
-            .iter()
-            .filter(|o| matches!(o.kind, ObservationKind::SettledStop { .. }))
-            .collect();
-        assert_eq!(snippets.len(), 1);
-        assert_eq!(stops.len(), 1);
-        // Verify uncalibrated x (~80 -> ~70) was stored, NOT interp_x (~65 -> ~55).
-        if let ObservationKind::DrivingSnippet { points, .. } = &snippets[0].kind {
-            assert!(points[0].x > 75.0);
+        // The drive is stored as relative records between its blocks and its
+        // settled stop; no point series and no settled stop by itself.
+        assert!(!obs.is_empty());
+        let mut drives = std::collections::BTreeSet::new();
+        let mut ends_at_stop = false;
+        for o in &obs {
+            match &o.kind {
+                ObservationKind::Relative {
+                    x_start,
+                    x_end,
+                    delta_obs,
+                    stats,
+                    end_ts,
+                    ..
+                } => {
+                    drives.insert(stats.drive);
+                    // Verify uncalibrated x (~80 -> ~70) was stored, NOT interp_x (~65 -> ~55).
+                    assert!(*x_start > 65.0, "{x_start}");
+                    // Fuel is consumed: the change is negative.
+                    assert!(*delta_obs <= 0.0, "{delta_obs}");
+                    // The settled stop at the end (about 70.4 %) ends the last record.
+                    if end_ts.is_some_and(|t| t > 140.0) {
+                        ends_at_stop = true;
+                        assert!((*x_end - 70.4).abs() < 0.5, "{x_end}");
+                    }
+                }
+                other => panic!("unexpected record {other:?}"),
+            }
         }
+        assert_eq!(drives.len(), 1);
+        assert!(ends_at_stop, "{obs:?}");
+        // Three blocks and one settled stop: three records.
+        assert_eq!(obs.len(), 3, "{obs:?}");
+        let text = std::fs::read_to_string(
+            store::curve_dir(&base, car, "fuel_level").join("observations.jsonl"),
+        )
+        .unwrap();
+        assert!(!text.contains("points"), "{text}");
+        assert!(!text.contains("settled_stop"), "{text}");
         assert!(
             store::curve_dir(&base, car, "fuel_level")
                 .join("raw/drive-0001.jsonl")
@@ -1570,14 +1595,23 @@ mod tests {
             .0
             .iter()
             .filter_map(|o| match &o.kind {
-                ObservationKind::DrivingSnippet { drive, points, .. } => Some((
-                    *drive,
-                    points.last().unwrap().integral,
-                    points.iter().map(|p| p.n).sum(),
-                )),
+                ObservationKind::Relative {
+                    delta_obs, stats, ..
+                } => stats.drive.map(|d| (d, *delta_obs, stats.n.unwrap_or(0))),
                 _ => None,
             })
-            .collect()
+            .fold(Vec::<(u64, f64, usize)>::new(), |mut acc, (d, delta, n)| {
+                // One entry per drive: the fuel used (litres) and the largest
+                // sample count of its records.
+                match acc.iter_mut().find(|e| e.0 == d) {
+                    Some(e) => {
+                        e.1 -= delta;
+                        e.2 = e.2.max(n);
+                    }
+                    None => acc.push((d, -delta, n)),
+                }
+                acc
+            })
     }
 
     #[test]
@@ -1748,16 +1782,17 @@ mod tests {
         let (obs, warns) = store::read_observations(&base, car, "fuel_level");
         assert!(warns.is_empty(), "{warns:?}");
         let mut xs = Vec::new();
-        let mut snippets = 0;
+        let mut records = 0;
         for o in &obs {
-            if let ObservationKind::DrivingSnippet { points, .. } = &o.kind {
-                snippets += 1;
-                xs.extend(points.iter().map(|p| p.x));
+            if let ObservationKind::Relative { x_start, x_end, .. } = &o.kind {
+                records += 1;
+                xs.push(*x_start);
+                xs.push(*x_end);
             }
         }
         assert!(
-            snippets >= 1,
-            "snippets {snippets}, observations {}",
+            records >= 1,
+            "records {records}, observations {}",
             obs.len()
         );
         let hi = xs.iter().cloned().fold(f64::MIN, f64::max);
