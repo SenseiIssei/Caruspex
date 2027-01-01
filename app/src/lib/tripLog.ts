@@ -93,12 +93,12 @@ export class TripLog {
   }
 
   private async keep(owner: string, started: Date): Promise<boolean> {
+    const end = isoNow();
     const s = await this.parts.summary();
-    return this.storeSummary(owner, started, s);
+    return this.storeSummary(owner, started, s, end);
   }
 
-  private storeSummary(owner: string, started: Date, s: TripSummary): boolean {
-    const end = isoNow();
+  private storeSummary(owner: string, started: Date, s: TripSummary, end: string = isoNow()): boolean {
     // Short hops are not worth a line in the garage.
     if (!owner || s.distanceKm < 0.3) return false;
     this.parts.store(owner, {
