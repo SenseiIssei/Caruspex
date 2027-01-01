@@ -294,3 +294,48 @@ describe("Combined fuel tile (#542)", () => {
   });
 
 });
+
+import {
+  DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY,
+  DISTANCE_TO_EMPTY_KEY,
+  FUEL_BELOW_EMPTY_KEY,
+} from "../../state/derivedValues";
+
+describe("DistanceToEmpty tile below empty (#542)", () => {
+  const dteVal: BoardValue = {
+    ref: "pid:" + DISTANCE_TO_EMPTY_KEY,
+    key: DISTANCE_TO_EMPTY_KEY,
+    name: "Range",
+    unit: "km",
+    group: "Calculated values",
+  };
+
+  it("turns red with the reserve distance below empty, and stays blank when the reserve is unknown", () => {
+    const histories: Histories = new Map();
+    const tile: BoardTile = { value: dteVal.ref, form: "number", size: "small" };
+
+    // Above empty: unchanged.
+    live.clear();
+    live.set(DISTANCE_TO_EMPTY_KEY, row({ pid: DISTANCE_TO_EMPTY_KEY, value: 120, unit: "km" }));
+    live.set(FUEL_BELOW_EMPTY_KEY, row({ pid: FUEL_BELOW_EMPTY_KEY, value: 0, unit: "l" }));
+    let html = renderToStaticMarkup(<Tile tile={tile} value={dteVal} histories={histories} />);
+    expect(html).toContain("120");
+    expect(html).not.toContain("below-empty");
+
+    // Below empty with a learned reserve.
+    live.set(FUEL_BELOW_EMPTY_KEY, row({ pid: FUEL_BELOW_EMPTY_KEY, value: -1.5, unit: "l" }));
+    live.set(DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY, row({ pid: DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY, value: 25, unit: "km" }));
+    html = renderToStaticMarkup(<Tile tile={tile} value={dteVal} histories={histories} />);
+    expect(html).toContain("below-empty");
+    expect(html).toContain("25");
+    expect(html).toContain("board-below-note");
+
+    // Below empty with an unknown reserve: red, blank, never a guess.
+    live.delete(DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY);
+    html = renderToStaticMarkup(<Tile tile={tile} value={dteVal} histories={histories} />);
+    expect(html).toContain("below-empty");
+    expect(html).toContain("<span></span>");
+    expect(html).not.toContain("120");
+    expect(html).toContain("board-below-note");
+  });
+});

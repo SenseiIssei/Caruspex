@@ -68,6 +68,9 @@ export default function BoardPage() {
       if (x.value === COMBINED_FUEL_REF) {
         for (const k of BELOW_EMPTY_EXTRA_KEYS.combinedFuel) custom.add(k);
       }
+      if (v.key === BELOW_EMPTY_EXTRA_KEYS.dteKey) {
+        for (const k of BELOW_EMPTY_EXTRA_KEYS.dte) custom.add(k);
+      }
     });
     return { pids: [...pids], custom: [...custom] };
   }, [board, seen, values, has]);

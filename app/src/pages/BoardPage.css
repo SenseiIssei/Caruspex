@@ -50,6 +50,7 @@
 .board-tile:has(.below-empty) { border-color: var(--bad); background: color-mix(in srgb, var(--bad) 22%, var(--surface)); }
 .board-number.below-empty { color: var(--bad); }
 .board-number.below-trusted { color: var(--warn); }
+.board-below-note { margin-top: 2px; color: var(--bad); font-size: var(--text-tiny); font-weight: 600; line-height: 1.25; }
 button.board-tile { cursor: pointer; }
 button.board-tile:hover { border-color: var(--hover-line); }
 button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
