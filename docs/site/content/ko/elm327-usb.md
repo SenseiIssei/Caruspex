@@ -31,8 +31,6 @@ Linux에서는 어댑터가 `/dev/ttyUSB0` 또는 `/dev/ttyACM0`으로 나타납
 
 [OpenDIAG 어댑터](https://github.com/maximus64/opendiag-firmware)는 USB로 ELM327을 사용하는 ESP32-S3 기반 오픈소스 보드입니다. Caruspex는 첫 번째 USB 포트, 즉 ELM327 데이터 연결을 사용합니다. 두 번째 포트는 어댑터의 디버그 콘솔입니다. 그 셸이 어댑터의 모드를 바꾸고 핀을 구동할 수 있으므로 Caruspex는 이 포트를 목록에 표시하거나 열지 않습니다. 보드 설계는 [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)에 있습니다.
 
-> 아직 실제 차량에서 시험하지 않았습니다. USB 연결은 벤치 어댑터로만 확인했습니다.
-
 ## 흔한 문제
 
 - **포트가 나타나지 않음**: 드라이버가 없거나 충전 전용 케이블입니다.
