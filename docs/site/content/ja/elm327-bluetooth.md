@@ -6,7 +6,7 @@
 
 Vgate iCar Pro BLE、vLinker、OBDLink CX、Veepeak BLE のような新しいアダプターは Bluetooth Low Energy を使います。**ペアリングは不要**です。**接続** ページで **Bluetooth**を選び、**Bluetooth デバイスを検索**をクリックして、一覧からアダプターを選びます。Windows、Linux、macOS、Android で使えます。
 
-[OpenDIAG アダプター](elm327-usb.md#opendiag)は Bluetooth LE でも使えます。名前 `OpenDIAG` で広告し、ペアリングは不要です。まだ実車では試していません。
+[OpenDIAG アダプター](elm327-usb.md#opendiag)は Bluetooth LE でも使えます。名前 `OpenDIAG` で広告し、ペアリングは不要です。
 
 ## クラシック Bluetooth
 

@@ -31,8 +31,6 @@ Su Linux l'adattatore compare come `/dev/ttyUSB0` o `/dev/ttyACM0`. Il tuo utent
 
 L'[adattatore OpenDIAG](https://github.com/maximus64/opendiag-firmware) è una scheda open source con un ESP32-S3 che parla ELM327 via USB. Caruspex usa la sua prima porta USB, il collegamento dati ELM327. La seconda porta è la console di debug dell'adattatore. Caruspex non la elenca né la apre mai, perché la sua shell può cambiare l'adattatore e pilotarne i pin. Il progetto della scheda è in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware).
 
-> Non ancora provato su un'auto. La connessione USB è stata verificata solo con un adattatore da banco.
-
 ## Problemi tipici
 
 - **Non compare nessuna porta**: manca il driver oppure il cavo è solo di ricarica.

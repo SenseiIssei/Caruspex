@@ -11,14 +11,16 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use caruspex_record::{
-    BuiltInDerived, ChainTarget, FuelEconomyIntegrator, FuelRateInputs, FuelTotalsSnapshot,
-    PairedTotals, compute_distance_to_empty, compute_fuel_rate, compute_fuel_remaining,
+    BelowEmpty, BuiltInDerived, ChainTarget, FuelEconomyIntegrator, FuelRateInputs, FuelRateSource,
+    FuelTotalsSnapshot, PairedTotals, compute_distance_to_empty, compute_fuel_rate,
+    compute_fuel_remaining, compute_reserve_remaining, learned_reserve,
 };
 use serde::{Deserialize, Serialize};
 
 use caruspex_protocols::j1939::params::J1939_KEY_BASE;
 
 use super::Worker;
+use super::own_values::OwnValues;
 use crate::rows::LiveRow;
 use crate::settings::write_atomically;
 
@@ -30,6 +32,8 @@ const EVERY: Duration = Duration::from_secs(120);
 const LEVEL_SECS: f64 = 300.0;
 /// The same for the economy a truck sends, ten times a second.
 const TRUCK_ECONOMY_SECS: f64 = 10.0;
+/// Below this the engine stands, as in the trip computer.
+const ENGINE_ON_RPM: f64 = 300.0;
 
 static FILE: Mutex<()> = Mutex::new(());
 
@@ -236,11 +240,40 @@ pub(super) struct FuelTotalsStore {
     pub(super) speed_in_plan: bool,
     pub(super) fuel_in_plan: bool,
     plan_known: bool,
+    /// Fuel and distance since the level reached empty, for this connection.
+    below_empty: BelowEmpty,
+    /// Where the fuel rate came from last. Another source is a gap.
+    rate_source: Option<FuelRateSource>,
+    /// Learned or entered reserve and tank size of `loaded_car`, in litres.
+    reserve_l: Option<f64>,
+    tank_l: Option<f64>,
+    /// `garage.json`, for what is learned when the window is gone already.
+    garage: Option<PathBuf>,
 }
 
 impl FuelTotalsStore {
     pub(super) fn keep_in(&mut self, config_dir: Option<&Path>) {
         self.path = config_dir.map(path);
+    }
+
+    pub(super) fn learn_into(&mut self, garage: Option<PathBuf>) {
+        self.garage = garage;
+    }
+
+    /// The measurement stops, the connection stays.
+    pub(super) fn below_empty_pause(&mut self) {
+        self.below_empty.pause();
+        self.rate_source = None;
+    }
+
+    /// Whether nothing moves and the engine is off, as far as it is read.
+    fn stands_still(&self) -> bool {
+        let rpm = self.fresh(
+            self.inputs.rate.get(&0x0C).copied(),
+            self.integrator.gap_limit(),
+        );
+        rpm.is_some_and(|rpm| rpm < ENGINE_ON_RPM)
+            && self.integrator.last_speed_kmh.is_none_or(|v| v < 1.0)
     }
 
     pub(super) fn note_time(&mut self, now: f64) {
@@ -296,6 +329,9 @@ impl Worker {
         if self.fuel_totals.loaded_car == self.own.car && self.fuel_totals.pretend == pretend {
             return;
         }
+        if !self.fuel_totals.loaded_car.is_empty() || self.fuel_totals.pretend != pretend {
+            self.end_below_empty(false);
+        }
         self.save_fuel_totals();
         let mut integrator = FuelEconomyIntegrator::new();
         if !self.own.car.is_empty()
@@ -326,6 +362,68 @@ impl Worker {
         self.fuel_totals.integrator = integrator;
         self.fuel_totals.loaded_car.clone_from(&self.own.car);
         self.fuel_totals.pretend = pretend;
+    }
+
+    /// Takes over what the garage says about the tank of the car.
+    pub(super) fn take_tank_settings(&mut self, was: &OwnValues) {
+        let own = &self.own;
+        let fuel = &mut self.fuel_totals;
+        fuel.below_empty
+            .set_empty_reading(own.fuel_empty_reading_percent.unwrap_or(0.0));
+        let reserve = own
+            .fuel_reserve_below_empty_litres
+            .filter(|l| l.is_finite() && *l >= 0.0);
+        if was.car == own.car {
+            const LEVEL: &str = "pid:012F";
+            let level = |v: &OwnValues| v.stand_ins.iter().find(|s| s.pid == 0x2F).cloned();
+            if was.chains.get(LEVEL) != own.chains.get(LEVEL) || level(was) != level(own) {
+                fuel.below_empty.discard();
+            }
+            // What was learned here comes back from the garage and is no
+            // correction.
+            if reserve != fuel.reserve_l {
+                fuel.below_empty.keep_reserve();
+            }
+        }
+        fuel.reserve_l = reserve;
+        fuel.tank_l = self.car_settings.tank_litres;
+    }
+
+    /// The connection ends, and with it what was counted below empty.
+    pub(super) fn end_below_empty(&mut self, closing: bool) {
+        self.fuel_totals.rate_source = None;
+        if let Some(litres) = self.fuel_totals.below_empty.end() {
+            self.learn_reserve(litres, closing);
+        }
+    }
+
+    /// Keeps the most the tank ever gave below empty, never from a recording.
+    /// The window writes the garage, and takes what the demo car gave only for
+    /// the demo car; while the program closes there is no window any more.
+    fn learn_reserve(&mut self, litres: f64, closing: bool) {
+        let fuel = &mut self.fuel_totals;
+        let litres = (litres * 1000.0).round() / 1000.0;
+        let demo = fuel.pretend && self.route.kind == "demo";
+        if fuel.loaded_car.is_empty() || fuel.pretend && (!demo || closing) {
+            return;
+        }
+        let Some(litres) = learned_reserve(fuel.reserve_l, litres, fuel.tank_l) else {
+            return;
+        };
+        fuel.reserve_l = Some(litres);
+        let car = fuel.loaded_car.clone();
+        if closing {
+            if let Some(path) = &fuel.garage
+                && let Err(err) = crate::garage::learn_reserve(path, &car, litres)
+            {
+                eprintln!("{}: {err}", path.display());
+            }
+            return;
+        }
+        self.emit(
+            "fuel_reserve_learned",
+            serde_json::json!({ "carId": car, "litres": litres, "demo": demo }),
+        );
     }
 
     /// Saves the active car's fuel economy totals atomically.
@@ -529,13 +627,17 @@ impl Worker {
         }
         self.ensure_fuel_totals_loaded();
         let mut speed: Option<(f64, f64)> = None;
+        let mut level: Option<(f64, f64)> = None;
         // The time of a reading that says anew how much fuel flows.
         let mut fuel_time = None;
         for row in rows {
             let read = (!Self::row_failed(row)).then_some((row.value, row.time));
             match row.pid {
                 0x0D => speed = read.or(speed),
-                0x2F => self.fuel_totals.inputs.level_pct = read,
+                0x2F => {
+                    self.fuel_totals.inputs.level_pct = read;
+                    level = read.or(level);
+                }
                 pid if pid == J1939_KEY_BASE + 185 => {
                     self.fuel_totals.inputs.truck_km_per_l = read;
                 }
@@ -555,6 +657,12 @@ impl Worker {
             }
             self.fuel_totals.note_time(row.time);
         }
+        if let Some((pct, t)) = level {
+            let stands = self.fuel_totals.stands_still();
+            if let Some(litres) = self.fuel_totals.below_empty.level(pct, t, stands) {
+                self.learn_reserve(litres, false);
+            }
+        }
         if let Some((speed, t)) = speed {
             self.fuel_totals.integrator.feed_speed(speed, t);
         }
@@ -565,10 +673,38 @@ impl Worker {
             && (!self.fuel_totals.plan_known || self.fuel_totals.fuel_in_plan)
         {
             match compute_fuel_rate(&self.fuel_totals.rate_inputs(), &self.car_settings) {
-                Some(rate) => (self.fuel_totals.integrator).feed_fuel_rate(rate.litres_per_hour, t),
+                Some(rate) => {
+                    let fuel = &mut self.fuel_totals;
+                    if fuel.rate_source.replace(rate.source) != Some(rate.source) {
+                        fuel.below_empty.fuel_gap();
+                    }
+                    fuel.integrator.feed_fuel_rate(rate.litres_per_hour, t);
+                }
                 None => self.fuel_totals.integrator.on_fuel_gap(),
             }
         }
+        self.count_below_empty();
+    }
+
+    /// Passes on what the readings of this round added, and the gaps.
+    fn count_below_empty(&mut self) {
+        let fuel = &mut self.fuel_totals;
+        match fuel.integrator.take_added_fuel() {
+            Some(added) => fuel.below_empty.fuel(added),
+            None if !fuel.integrator.counts_fuel() => fuel.below_empty.fuel_gap(),
+            None => {}
+        }
+        match fuel.integrator.take_added_distance() {
+            Some(added) => fuel.below_empty.distance(added),
+            None if !fuel.integrator.counts_distance() => fuel.below_empty.distance_gap(),
+            None => {}
+        }
+    }
+
+    /// Whether the two estimates of what is left mean something: only after
+    /// the level reached empty.
+    pub(super) fn below_empty_counts(&self) -> bool {
+        self.own.integrator_on && self.fuel_totals.below_empty.counting()
     }
 
     /// Evaluates one built-in derived value from the continuous integrator.
@@ -609,10 +745,9 @@ impl Worker {
             BuiltInDerived::FuelRemaining => {
                 compute_fuel_remaining(self.fuel_totals.level_pct(), tank)
             }
-            BuiltInDerived::DistanceToEmpty => compute_distance_to_empty(
-                self.eval_built_in_derived(BuiltInDerived::FuelRemaining),
-                self.eval_built_in_derived(BuiltInDerived::FuelEconomy),
-            ),
+            BuiltInDerived::DistanceToEmpty => {
+                self.worked_out(derived, |d| self.eval_built_in_derived(d))
+            }
             BuiltInDerived::DistanceSavedTrips
             | BuiltInDerived::FuelUsedSavedTrips
             | BuiltInDerived::FuelCostSavedTrips
@@ -640,6 +775,71 @@ impl Worker {
             BuiltInDerived::TripAvgSpeed => self.sink.trip_metrics()[5],
             BuiltInDerived::TripMovingAvgSpeed => self.sink.trip_metrics()[6],
             BuiltInDerived::TripMaxSpeed => self.sink.trip_metrics()[7],
+            BuiltInDerived::FuelBelowEmpty => (self.own.integrator_on)
+                .then(|| self.fuel_totals.below_empty.fuel_below_empty())
+                .flatten(),
+            BuiltInDerived::DistanceBelowEmpty => (self.own.integrator_on)
+                .then(|| self.fuel_totals.below_empty.distance_below_empty())
+                .flatten(),
+            BuiltInDerived::FuelReserveBelowEmpty => self
+                .own
+                .fuel_reserve_below_empty_litres
+                .filter(|l| !self.own.car.is_empty() && l.is_finite() && *l >= 0.0),
+            // Worked out from the values above with their chains.
+            BuiltInDerived::FuelBelowEmptyPercent
+            | BuiltInDerived::FuelReserveRemainingBelowEmpty
+            | BuiltInDerived::DistanceReserveRemainingBelowEmpty => {
+                self.worked_out(derived, |d| self.eval_built_in_derived(d))
+            }
+        }
+    }
+
+    /// The calculated values this one is worked out from.
+    pub(super) fn derived_sources(derived: BuiltInDerived) -> &'static [BuiltInDerived] {
+        use BuiltInDerived as D;
+        match derived {
+            D::DistanceToEmpty => &[D::FuelRemaining, D::FuelEconomy],
+            D::FuelBelowEmptyPercent => &[D::FuelBelowEmpty],
+            D::FuelReserveRemainingBelowEmpty => &[D::FuelReserveBelowEmpty, D::FuelBelowEmpty],
+            D::DistanceReserveRemainingBelowEmpty => {
+                &[D::FuelReserveRemainingBelowEmpty, D::FuelEconomy]
+            }
+            _ => &[],
+        }
+    }
+
+    /// A value of [`Self::derived_sources`], from its sources.
+    fn worked_out(
+        &self,
+        derived: BuiltInDerived,
+        value: impl Fn(BuiltInDerived) -> Option<f64>,
+    ) -> Option<f64> {
+        let sources: Vec<Option<f64>> = (Self::derived_sources(derived).iter())
+            .map(|&d| value(d))
+            .collect();
+        self.combine_derived(derived, &sources)
+    }
+
+    pub(super) fn combine_derived(
+        &self,
+        derived: BuiltInDerived,
+        sources: &[Option<f64>],
+    ) -> Option<f64> {
+        match (derived, sources) {
+            (
+                BuiltInDerived::DistanceToEmpty
+                | BuiltInDerived::DistanceReserveRemainingBelowEmpty,
+                &[fuel, economy],
+            ) => compute_distance_to_empty(fuel, economy),
+            (BuiltInDerived::FuelBelowEmptyPercent, &[Some(fuel)]) => self
+                .car_settings
+                .tank_litres
+                .map(|tank| fuel * 100.0 / tank),
+            (BuiltInDerived::FuelReserveRemainingBelowEmpty, &[reserve, used]) => self
+                .below_empty_counts()
+                .then(|| compute_reserve_remaining(reserve, used))
+                .flatten(),
+            _ => None,
         }
     }
 

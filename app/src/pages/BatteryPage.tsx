@@ -15,6 +15,8 @@ import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
 import { batteriesInRow } from "../lib/voltage";
 import { kkl, useOverKkl } from "../state/kLine";
+import { anyLive } from "../state/liveRun";
+import { useReadAll } from "../state/readAll";
 import { useSession } from "../state/session";
 import { demoClockOn } from "../lib/demoClockFlag";
 import "./BatteryPage.css";
@@ -33,6 +35,13 @@ function levelIcon(level: Level): IconName {
 function levelColour(level: Level): string {
   return level === 0 ? "var(--good)" : level === 1 ? "var(--info)" : level === 2 ? "var(--warn)" : "var(--bad)";
 }
+
+// How often the gauge asks while nothing is measured. Enough for a needle,
+// and the adapter has time for the rest.
+const IDLE_MS = 1000;
+
+// The cards number and name the steps already: "Step 1, resting voltage: ".
+const withoutName = (instruction: string): string => instruction.replace(/^[^:：]{1,60}[:：]\s*/, "");
 
 const EMPTY_INPUT: BatteryInput = {
   type: 0,
@@ -137,6 +146,15 @@ export default function BatteryPage() {
     setHistory([]);
   }, [active, recording]);
 
+  // The gauge shows the voltage as soon as the page is open. It takes the
+  // adapter for itself, so not while another page measures or a check runs.
+  const reading = useReadAll((s) => s.running);
+  useEffect(() => {
+    if (!connected || !active || reading || recordingRef.current !== 0 || watching.current || anyLive()) return;
+    watching.current = true;
+    void call("start_voltage_poll", { intervalMs: IDLE_MS });
+  }, [connected, active, reading]);
+
   const record = (what: Recording, seconds: number) => {
     recordingRef.current = what;
     setRecording(what);
@@ -158,7 +176,7 @@ export default function BatteryPage() {
     recordingRef.current = 0;
     setRecording(0);
     // Keep watching slowly, so the gauge stays alive.
-    if (active) void call("start_voltage_poll", { intervalMs: 400 });
+    if (active) void call("start_voltage_poll", { intervalMs: IDLE_MS });
     const samples = buffer.current;
     if (samples.length === 0) {
       // The adapter gave no voltage: no value, and the button is free again.
@@ -295,7 +313,7 @@ export default function BatteryPage() {
                 <div className="battery-step-row">
                   <div className="battery-step-texts">
                     <div className="battery-step-title">{`${i + 1}. ${titles[i]}`}</div>
-                    <div className="subtle">{step.instruction}</div>
+                    <div className="subtle">{withoutName(step.instruction)}</div>
                     {stepValues[i] ? <div className={`hint battery-step-value${active ? " live" : ""}`}>{stepValues[i]}</div> : null}
                     {active ? <Progress value={progress} /> : null}
                   </div>

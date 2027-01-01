@@ -57,7 +57,9 @@ LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
 # every new page, only one of them is ever loaded. 7693 KB on 26 December, with
 # Hebrew and what a fault was in the end. 6671 KB on 29 December, down from
 # 7867 KB: catalogs without keys, and a smaller font for codes and values.
-TOTAL = ("the whole build", 7424 * KB, None)
+# 7428 KB on 1 January 2027: the new pages since then, last the names of the
+# frequent manufacturer values in every language.
+TOTAL = ("the whole build", 7488 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 21837 KB, down from 29.4 MB since the English texts
 # are in it once.

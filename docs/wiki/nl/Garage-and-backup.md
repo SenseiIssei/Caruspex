@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garage en back-up
 
 Elke auto die Caruspex gezien heeft, krijgt een plek in de **Garage**, meestal herkend aan zijn VIN. Alles blijft op je apparaat.
@@ -57,3 +57,9 @@ Het tabblad **Kalibratie** van een auto verzamelt de meetgegevens waaruit zo'n c
 Tijdens het rijden legt de verzamelaar de sensorwaarde vast voordat een curve wordt toegepast, en slaat korte stukken rijdend rijden op en, apart, stops waarop de waarde tot rust is gekomen. Opgeslagen meetgegevens hebben geen datum, positie of VIN. Demo- en herhalingsverbindingen lezen of schrijven nooit de kalibratiegegevens van een auto. **Alle gegevens verwijderen** verwijdert ook de kalibratiegegevens.
 
 Het verzamelen loopt op de achtergrond van de app zodra de auto is verbonden, ongeacht welke pagina open staat. Op Android start Caruspex tijdens actief verzamelen ook een voorgrondservice met een stille doorlopende melding, zodat het verzamelen doorgaat wanneer je van app wisselt of het scherm uitzet; de service stopt bij het verbreken van de verbinding of het uitschakelen van het verzamelen. Android 13 en nieuwer vragen eenmalig om meldingsrechten om de doorlopende melding te tonen. Een gestarte tripcomputer houdt de service op dezelfde manier actief, en de service blijft actief zolang het verzamelen of de tripcomputer hem nodig heeft. De instelling **Op de achtergrond blijven werken** regelt de service en staat standaard aan.
+
+## Reserve onder leeg
+
+De meter staat op leeg voordat de tank leeg is. Caruspex onthoudt hoeveel er daarna hooguit nog kwam. Beide waarden staan op het notitietabblad van de auto, en een back-up bevat ze. Controleer na een wijziging van de meterstand bij leeg of van de bron van het brandstofniveau of de reserve nog klopt.
+
+Dit is geen garantie. De auto kan eerder stilvallen, en een brandstofpomp die droogloopt gaat kapot. Tank op tijd.

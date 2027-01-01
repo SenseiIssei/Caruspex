@@ -256,6 +256,7 @@ impl Worker {
         self.trip_poll_pids.clear();
         self.sync_background_service();
         self.end_live();
+        self.end_below_empty(false);
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();

@@ -237,7 +237,7 @@ candleLight、GVRET 以及通过 Wi-Fi 的 CAN 和 ENET 目前只用模拟设备
 - 任何 **KKL 线缆（VAG 409.1）**。基于 FTDI 或 CP2102 的线缆在 K-Line 上比最便宜的
   仿制品可靠得多；对于 KWP1281，推荐正品 FTDI FT232RL。
   带 OTG 转接头的 Android 手机也可以，仅限读取（0.36 新增，尚未在实车上试过）。
-- 开源的 **OpenDIAG 适配器**（ESP32-S3）：经 USB 和低功耗蓝牙的 ELM327，以及其 J2534 驱动。固件见 [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)，板子见 [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)。尚未在汽车上测试。
+- 开源的 **OpenDIAG 适配器**（ESP32-S3）：经 USB 和低功耗蓝牙的 ELM327，以及其 J2534 驱动。固件见 [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)，板子见 [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)。已通过 USB 和 Bluetooth LE 在汽车上测试，J2534 尚未测试。
 
 Delphi DS150E、Autocom 或 VAS 5054A 等专有接口不受支持，它们不使用 ELM327 的命令。
 
@@ -319,8 +319,8 @@ KKL 线缆把 K-Line 原样透传，所以 Caruspex 可以自己实现这个协�
 | BMW i4 G26 | ENET 网线 | • 28 个控制单元及其故障<br>• 高压电池和里程表 | 通过这根线读取 OBD 数值 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、附日志 |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | 通过 OBD 读取实时数据、就绪状态和故障（车辆不报告车架号） | 逐个控制单元 | 0.34.0、[#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | 通过 OBD 读取实时数据、就绪状态和故障（车辆不报告车架号） |  | 0.34.0、[#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
-| Opel Combo E, 2020 | ELM327 v2.3, USB and Bluetooth LE | • 通过 OBD 读取车架号、就绪状态和故障<br>• 已读取故障：发动机、ABS | 只是偶尔应答：ABS | 0.41.0、[#690](https://github.com/SenseiIssei/Caruspex/issues/690)、[#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
-| Opel Zafira B, 2012 | ELM327 v2.3, Bluetooth LE | 通过 OBD 读取车架号、就绪状态和故障 | 逐个控制单元 | 0.41.0、[#687](https://github.com/SenseiIssei/Caruspex/issues/687)、[#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • 通过 OBD 读取车架号、就绪状态和故障<br>• 已读取故障：发动机、ABS | 只是偶尔应答：ABS | 0.41.0、[#690](https://github.com/SenseiIssei/Caruspex/issues/690)、[#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | 通过 OBD 读取车架号、就绪状态和故障 | 逐个控制单元 | 0.41.0、[#687](https://github.com/SenseiIssei/Caruspex/issues/687)、[#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | KKL 线、VAG 409.1, CH340 | • 已读取故障：发动机、ABS、安全气囊、空调、仪表盘、舒适系统<br>• 已清除故障：发动机、ABS、安全气囊、空调、舒适系统 | • 只是偶尔应答：安全气囊、空调<br>• 使用报告者自行构建的版本试过，尚未用正式发布版试过 | 0.39.0、[#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | 无，未接车的适配器测试 | 带 STN2232 芯片的 OBDLink | 芯片、固件和命令识别正确 |  |  |
 |  | 其他所有适配器和接口 |  | 尚未在真车上测试 |  |

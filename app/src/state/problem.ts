@@ -192,6 +192,9 @@ export function startProblems(): () => void {
   const failure = (problem: Problem) => {
     // The window of the whole check says it, and has it in its file.
     if (wholeCheckOpen()) return;
+    // The connection page shows the error with what to check and the button
+    // to report it. The hint would lie on top of that.
+    if (navStore.get().page === "connect") return;
     const question = noticeFailure(problem);
     const action = driving() ? undefined : { label: tr("Problem melden"), run: () => reportProblem(problem) };
     toast(question ? `${problem.error}\n${question}` : problem.error, "error", question ? 12000 : 6000, action);

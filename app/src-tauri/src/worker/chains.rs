@@ -15,8 +15,7 @@ use caruspex_protocols::j1939::params::find_param;
 use caruspex_record::{
     BuiltInDerived, CarSettings, ChainStage, ChainTarget, CustomPid, CustomReading, EquationValue,
     EquationValues, ExclusiveHelperMap, LocalHelper, Sources, StageValues, TorqueEquation,
-    chains_in_cycles, compute_distance_to_empty, convert_stage_unit, exclusive_helpers,
-    standard_pid,
+    chains_in_cycles, convert_stage_unit, exclusive_helpers, standard_pid,
 };
 use serde_json::json;
 
@@ -691,9 +690,12 @@ impl Worker {
             return vec![ChainTarget::Named(pid.name.trim().to_string())];
         };
         let mut targets = Self::built_in_chain_targets(derived);
-        if derived == BuiltInDerived::DistanceToEmpty {
-            targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelRemaining));
-            targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelEconomy));
+        for &source in Self::derived_sources(derived) {
+            for target in Self::targets_of(&source.pid()) {
+                if !targets.contains(&target) {
+                    targets.push(target);
+                }
+            }
         }
         targets
     }
@@ -1117,12 +1119,14 @@ impl Worker {
         if let Some(known) = self.round_derived_values.get(&derived.key()) {
             return *known;
         }
-        let mut value = if derived == BuiltInDerived::DistanceToEmpty {
-            let fuel = self.derived_with_chains(BuiltInDerived::FuelRemaining, list, readings);
-            let economy = self.derived_with_chains(BuiltInDerived::FuelEconomy, list, readings);
-            compute_distance_to_empty(fuel, economy)
-        } else {
+        let sources = Self::derived_sources(derived);
+        let mut value = if sources.is_empty() {
             self.eval_built_in_derived(derived)
+        } else {
+            let values: Vec<Option<f64>> = (sources.iter())
+                .map(|&d| self.derived_with_chains(d, list, readings))
+                .collect();
+            self.combine_derived(derived, &values)
         };
         for target in Self::built_in_chain_targets(derived) {
             if self.is_chain_blocked(&target) {

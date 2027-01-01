@@ -453,6 +453,7 @@ pub fn run() {
                 sink,
                 values.clone(),
                 Some(worker::writes::folder(&garage::garage_path(&data_dir))),
+                Some(garage::garage_path(&data_dir)),
                 user_pids.clone(),
                 Some(user_pids_path),
                 demo_clock.clone(),

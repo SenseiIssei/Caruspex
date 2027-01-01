@@ -1,10 +1,12 @@
 // The page with every value: what is on it and what the car is asked for.
 import { describe, expect, it } from "vitest";
+import type { LiveRow } from "../api";
 import type { BoardValue } from "../pages/board/values";
-import { UNTRIED, askFor, sectionsOf, withoutEmptyParts } from "./allValues";
+import { UNTRIED, askFor, isBlank, sectionsOf, withoutEmptyParts, withoutForeign } from "./allValues";
 import { pidRef } from "./boards";
 import { derivedBoardValues } from "./derivedCatalog";
 import { carSettingBoardValues } from "./carSettings";
+import { plainName } from "./obdbNames";
 
 const pid = (key: number, of = key): BoardValue => ({ ref: pidRef(key), key, pid: of, name: `P${key}`, unit: "", group: "Engine" });
 const own = (key: number, more: Partial<BoardValue> = {}): BoardValue => ({ ref: `pack|made|7E0|22${key}|v`, key, name: `C${key}`, unit: "", group: "Made", ...more });
@@ -52,5 +54,34 @@ describe("every value of the car", () => {
     const ask = askFor(list, (key) => key === 919);
     expect(ask.pids).toEqual([0x67]);
     expect(ask.custom).toEqual([...Array.from({ length: UNTRIED }, (_, i) => 900 + i), 919]);
+  });
+});
+
+describe("names in English only", () => {
+  it("wait behind a button until they are wanted", () => {
+    const sections = sectionsOf([own(900), own(901, { foreign: true })], [], new Set(["made"]), NONE);
+    const [made] = withoutForeign(sections, NONE);
+    expect(made!.values.map((v) => v.name)).toEqual(["C900"]);
+    expect(made!.foreign).toBe(1);
+    expect(names(withoutForeign(sections, new Set(["Made"])))).toEqual([["C900", "C901"]]);
+  });
+
+  it("leaves a name in the language of the app where there is one", () => {
+    const standard = (key: number) => (key === 0xa6 ? "Kilometerstand" : undefined);
+    expect(plainName("Odometer", standard)).toBe("Kilometerstand");
+    expect(plainName("Front left tire pressure", standard)).toBe("Reifendruck vorne links");
+    expect(plainName("Vehicle speed", standard)).toBeUndefined();
+    expect(plainName("Desired torque of something", standard)).toBeUndefined();
+    expect(plainName("constructor", standard)).toBeUndefined();
+  });
+});
+
+describe("a value without a value", () => {
+  const row = (text: string, value = 0) => ({ text, value }) as LiveRow;
+  it("is one that never came or came as a blank, not a zero", () => {
+    expect(isBlank(undefined)).toBe(true);
+    expect(isBlank(row(" "))).toBe(true);
+    expect(isBlank(row(""))).toBe(false);
+    expect(isBlank(row("Benzin"))).toBe(false);
   });
 });

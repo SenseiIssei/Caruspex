@@ -8,6 +8,7 @@ import { lifetimeUnconfirmed } from "./lifetime";
 
 export function derivedRows(): DerivedRow[] {
   const unconfirmed = lifetimeUnconfirmed();
+  const estimate = t("caruspex::LivePage", "Nur eine Schätzung. Das Auto kann früher stehen bleiben, als die Zahl sagt, und eine trocken laufende Kraftstoffpumpe geht kaputt. Rechtzeitig tanken.");
   const rows: [string, string, string, string?][] = [
     ["FuelRate", t("caruspex::LivePage", "Kraftstoffdurchfluss"), "l/h"],
     ["DistanceTrip", t("caruspex::LivePage", "Strecke der Fahrt"), "km"],
@@ -57,6 +58,12 @@ export function derivedRows(): DerivedRow[] {
     ["TripAvgSpeed", t("caruspex::TripPage", "Tempo im Schnitt"), "km/h"],
     ["TripMovingAvgSpeed", t("caruspex::LivePage", "Tempo im Schnitt in Fahrt"), "km/h"],
     ["TripMaxSpeed", t("caruspex::TripPage", "Höchsttempo"), "km/h"],
+    ["FuelBelowEmpty", t("caruspex::LivePage", "Verbraucht unter leer"), "l", estimate],
+    ["FuelBelowEmptyPercent", t("caruspex::LivePage", "Verbraucht unter leer, Anteil am Tank"), "%", estimate],
+    ["DistanceBelowEmpty", t("caruspex::LivePage", "Strecke unter leer"), "km", estimate],
+    ["FuelReserveBelowEmpty", t("caruspex::LivePage", "Reserve unter leer"), "l", estimate],
+    ["FuelReserveRemainingBelowEmpty", t("caruspex::LivePage", "Reserve unter leer, Rest"), "l", estimate],
+    ["DistanceReserveRemainingBelowEmpty", t("caruspex::LivePage", "Reichweite unter leer"), "km", estimate],
   ];
   return rows.map(([name, label, unit, note], i) => ({ key: BUILTIN_DERIVED_KEY_BASE + i, name, label, unit, note }));
 }

@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garaj ve yedekleme
 
 Caruspex'in gördüğü her araç, genellikle VIN'inden tanınarak **Garaj** içinde bir kayıt alır. Her şey cihazınızda kalır.
@@ -56,3 +56,9 @@ Bir aracın **Kalibrasyon** sekmesi, böyle bir eğrinin belirlenebileceği öl�
 Sürüş sırasında toplayıcı, herhangi bir eğri uygulanmadan önce sensör değerini kaydeder, hareket halindeki sürüşün kısa bölümlerini ve ayrı olarak değerin durulduğu duruşları saklar. Saklanan ölçümlerde tarih, konum veya VIN yoktur. Demo ve yeniden oynatma bağlantıları bir aracın kalibrasyon verilerini asla okumaz veya yazmaz. **Tüm verileri sil** kalibrasyon verilerini de kaldırır.
 
 Veri toplama, hangi sayfa açık olursa olsun araç bağlıyken uygulamanın arka planında çalışır. Android'de Caruspex, veri toplama etkinken sessiz ve kalıcı bir bildirimle bir ön plan hizmeti de başlatır; böylece uygulama değiştirdiğinizde veya ekranı kapattığınızda veri toplamaya devam eder. Bağlantıyı kestiğinizde veya toplamayı kapattığınızda hizmet durur. Android 13 ve üzeri sürümler kalıcı bildirimi gösterebilmek için bir kez bildirim izni ister. Başlatılmış bir yol bilgisayarı da hizmeti aynı şekilde çalışır durumda tutar ve hizmet, veri toplama veya yol bilgisayarı ona ihtiyaç duyduğu sürece çalışmaya devam eder. **Arka planda çalışmaya devam et** ayarı hizmeti denetler ve varsayılan olarak açıktır.
+
+## Boş seviyesinin altındaki yedek
+
+Gösterge, depo boşalmadan önce boş gösterir. Caruspex bundan sonra en fazla ne kadar yakıt geldiğini aklında tutar. Her iki değer de aracın not sekmesindedir ve yedekte yer alır. Boşken gösterge değerini veya yakıt seviyesi kaynağını değiştirdikten sonra yedeğin hâlâ doğru olup olmadığını kontrol edin.
+
+Bu bir garanti değildir. Araç daha erken durabilir ve kuru çalışan yakıt pompası bozulur. Zamanında yakıt alın.

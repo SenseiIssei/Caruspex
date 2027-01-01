@@ -1,9 +1,10 @@
 // The urgency the pages show next to a fault has to be the one "what to do"
 // gives it, for every severity and for confirmed and pending faults.
 import { describe, expect, it } from "vitest";
+import type { AdviceReport } from "../api";
 import { whatToDo } from "../api/mock/advice";
 import { drivingAdvice, lookupDtc } from "../api/mock/dtc";
-import { NO_OBSERVATIONS, faultUrgency, isUnconfirmed, withUnread } from "./advice";
+import { NO_OBSERVATIONS, faultUrgency, isUnconfirmed, withUnread, withCar } from "./advice";
 
 const CODES = ["P0171", "P0300", "P0420", "P0442", "P0128", "P0217", "P0524", "C0035", "B0001", "U0100", "P1234"];
 const KINDS = [
@@ -140,4 +141,17 @@ it("tells when to stop with misfires, and only there", () => {
   for (const code of ["P0300", "P0304", "P0312", "P0316"]) expect(advice(code)).toBe(lookupDtc(code).advice);
   expect(advice("P0300")).toContain("bald anhalten");
   for (const code of ["P0315", "P0171", "P0420"]) expect(advice(code)).toBeNull();
+});
+
+describe("a connected car whose faults are not read", () => {
+  const nothing = { nothingRead: true, headline: "Noch nichts gelesen", summary: "Verbinden", items: [] } as unknown as AdviceReport;
+  it("is not told to connect", () => {
+    expect(withCar(nothing, true, true).headline).toBe("Das Auto wird gerade gelesen");
+    expect(withCar(nothing, true, false).headline).toBe("Fehlerspeicher noch nicht gelesen");
+  });
+  it("leaves every other report as it is", () => {
+    expect(withCar(nothing, false, false)).toBe(nothing);
+    const read = { ...nothing, nothingRead: false };
+    expect(withCar(read, true, false)).toBe(read);
+  });
 });

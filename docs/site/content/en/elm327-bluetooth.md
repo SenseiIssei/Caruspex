@@ -6,7 +6,7 @@ Small plugs without a cable. There are two kinds of Bluetooth, and Caruspex spea
 
 Newer adapters such as the Vgate iCar Pro BLE, vLinker, OBDLink CX and Veepeak BLE use Bluetooth Low Energy. They need **no pairing**: on the **Connect** page choose **Bluetooth**, click **Search for Bluetooth devices** and pick the adapter from the list. This works on Windows, Linux, macOS and Android.
 
-The [OpenDIAG adapter](elm327-usb.md#opendiag) also uses Bluetooth LE. It advertises the name `OpenDIAG` and needs no pairing. Not yet tested with a car.
+The [OpenDIAG adapter](elm327-usb.md#opendiag) also uses Bluetooth LE. It advertises the name `OpenDIAG` and needs no pairing.
 
 ## Classic Bluetooth
 
