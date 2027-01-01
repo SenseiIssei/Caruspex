@@ -154,6 +154,7 @@ impl Worker {
     }
 
     fn take_brand(&mut self, vin: &str) {
+        let before = self.car_family.clone();
         let info = decode_vin(vin, 0);
         let brand = brand_for_codes(&info.brand, &info.brand_candidates);
         self.car_family = Some(brand_family(brand));
@@ -161,6 +162,10 @@ impl Worker {
             .generation
             .is_some_and(|g| code_brand(g).is_empty());
         self.never_over_can |= vin_never_over_can(vin);
+        // The family decides which sources a formula may read.
+        if before != self.car_family {
+            self.note_fuel_economy_plan();
+        }
     }
 
     /// The car itself told no VIN: the one its control units agree on, with
@@ -202,6 +207,7 @@ impl Worker {
     /// The model the owner says the connected car is. At a car that tells no
     /// VIN (the empty one) nothing else says the brand.
     pub(super) fn pick_model(&mut self, vin: String, model: String) {
+        let before = self.car_family.clone();
         if vin.trim().is_empty() && self.car_vin.is_empty() {
             let picked = model_of(&model);
             self.car_family = picked.map(|g| brand_family(g.brand));
@@ -213,6 +219,9 @@ impl Worker {
             }
         }
         self.picked_model = Some((vin, model));
+        if before != self.car_family {
+            self.note_fuel_economy_plan();
+        }
     }
 
     /// The units that took part in OBD, on a car that talks with 29 bit: they

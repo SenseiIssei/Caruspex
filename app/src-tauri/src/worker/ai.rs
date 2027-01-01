@@ -43,6 +43,7 @@ impl Job {
             | Job::GarageSnapshot { .. }
             | Job::PickedModel { .. }
             | Job::ApplySettings(_)
+            | Job::CustomPidsRemoved
             | Job::SetTruck(_)
             | Job::LiveRun(_)
             | Job::StopLive
