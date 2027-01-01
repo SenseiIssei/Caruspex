@@ -2811,66 +2811,6 @@ impl TorqueEquation {
         y.is_finite().then_some(y)
     }
 
-    /// Whether anything outside the input of the single INTERP call reads a
-    /// live value: a data byte, INPUT(), another PID or value, or a car
-    /// value. Then the result depends on more than the INTERP input.
-    /// None when there is no single INTERP call.
-    pub fn reads_live_outside_interp_input(&self) -> Option<bool> {
-        let program = self.program.as_ref()?;
-        let mut interps = program
-            .nodes
-            .iter()
-            .enumerate()
-            .filter(|(_, n)| n.op == Op::Interp);
-        let (interp, node) = interps.next()?;
-        if interps.next().is_some() {
-            return None;
-        }
-        let mut inside = vec![false; program.nodes.len()];
-        let mut stack: Vec<usize> = node.args.first().copied().into_iter().collect();
-        while let Some(i) = stack.pop() {
-            if inside[i] {
-                continue;
-            }
-            inside[i] = true;
-            stack.extend(program.nodes[i].args.iter().copied());
-        }
-        let _ = interp;
-        Some(program.nodes.iter().enumerate().any(|(i, n)| {
-            !inside[i]
-                && matches!(
-                    n.op,
-                    Op::Byte
-                        | Op::Input
-                        | Op::Named
-                        | Op::PidRef
-                        | Op::RawPid
-                        | Op::RawNamed
-                        | Op::Car
-                        | Op::Spn
-                        | Op::RawSpn
-                )
-        }))
-    }
-
-    /// Whether the equation reads a live value besides INPUT(): a data
-    /// byte, another PID or value, or a car value.
-    pub fn reads_other_live(&self) -> bool {
-        self.uses(|op| {
-            matches!(
-                op,
-                Op::Byte
-                    | Op::Named
-                    | Op::PidRef
-                    | Op::RawPid
-                    | Op::RawNamed
-                    | Op::Car
-                    | Op::Spn
-                    | Op::RawSpn
-            )
-        })
-    }
-
     /// Whether the equation uses any stateful over-time function.
     pub fn uses_state(&self) -> bool {
         self.uses(Op::is_stateful)

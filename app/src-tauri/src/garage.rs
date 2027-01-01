@@ -493,26 +493,6 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub fuel_empty_reading_percent: Option<f64>,
-    /// The reading of the fuel sender of the only tank (012F) above which the
-    /// gauge stops rising, in the value before a calibration curve. Absent
-    /// while not known.
-    #[serde(
-        default,
-        rename = "fuel_gauge_stops_at_percent:012F",
-        deserialize_with = "optional_sensor_point",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub fuel_gauge_stops_at_percent: Option<f64>,
-    /// The reading of the fuel sender of the only tank (012F) from which the
-    /// gauge is reliable, in the value before a calibration curve. Absent
-    /// while not known.
-    #[serde(
-        default,
-        rename = "fuel_reliable_from_percent:012F",
-        deserialize_with = "optional_sensor_point",
-        skip_serializing_if = "Option::is_none"
-    )]
-    pub fuel_reliable_from_percent: Option<f64>,
     /// The most fuel in litres this tank gave below empty, learned or entered.
     /// Absent while not known.
     #[serde(
@@ -675,16 +655,6 @@ fn optional_empty_reading<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Opti
         .as_ref()
         .and_then(serde_json::Value::as_f64)
         .filter(|pct| (0.0..100.0).contains(pct)))
-}
-
-/// A point of the fuel sender, in the value before a calibration curve: any
-/// finite number, because a sender may report volts or another unit.
-fn optional_sensor_point<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
-    let value = Option::<serde_json::Value>::deserialize(d)?;
-    Ok(value
-        .as_ref()
-        .and_then(serde_json::Value::as_f64)
-        .filter(|v| v.is_finite()))
 }
 
 fn optional_reserve<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {

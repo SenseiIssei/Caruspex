@@ -12,8 +12,6 @@ export const CAR_FIELDS = {
   TankCapacity: "tankLitres",
   TankSizeSource: "tankSizeSource",
   FuelEmptyReading: "fuel_empty_reading_percent:012F",
-  FuelGaugeStopsAt: "fuel_gauge_stops_at_percent:012F",
-  FuelReliableFrom: "fuel_reliable_from_percent:012F",
   FuelReserveBelowEmpty: "fuel_reserve_below_empty_litres:012F",
   FuelType: "engineFuel",
   Displacement: "displacementLitres",

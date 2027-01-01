@@ -29,10 +29,6 @@ function fieldName(field: CarValueName): string {
       return t("caruspex::BoardPage", "Herkunft der Tankgröße");
     case "FuelEmptyReading":
       return t("caruspex::GaragePage", "Tankanzeige bei leer");
-    case "FuelGaugeStopsAt":
-      return t("caruspex::GaragePage", "Die Anzeige bleibt stehen bei");
-    case "FuelReliableFrom":
-      return t("caruspex::GaragePage", "Zuverlässig ab");
     case "FuelReserveBelowEmpty":
       return t("caruspex::GaragePage", "Reserve unter leer");
     case "FuelType":
@@ -75,7 +71,7 @@ function shownValue(field: CarValueName, value: GarageRecordValue): string {
     if (value === 1) return t("caruspex::TripPage", "Benzin");
     if (value === 2) return t("caruspex::TripPage", "Diesel");
   }
-  if (typeof value === "number" && (field === "FuelEmptyReading" || field === "FuelGaugeStopsAt" || field === "FuelReliableFrom")) return number(value) + " %";
+  if (typeof value === "number" && field === "FuelEmptyReading") return number(value) + " %";
   if (typeof value === "number" && (field === "TankCapacity" || field === "FuelReserveBelowEmpty")) return number(toShown(value, "l")) + " " + shownUnit("l");
   if (typeof value === "number" && field === "Displacement") return number(value) + " l";
   return String(value);

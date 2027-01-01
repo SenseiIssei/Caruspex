@@ -594,25 +594,6 @@ export function setFuelEmptyReading(id: string, percent: number | undefined): vo
   });
 }
 
-/** A point of the fuel sender, in the value before a calibration curve. */
-export const isSensorPoint = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v);
-
-// Where the gauge stops rising, and from where it is reliable. Undefined removes it.
-function setSensorPoint(id: string, key: "fuel_gauge_stops_at_percent:012F" | "fuel_reliable_from_percent:012F", value: number | undefined): void {
-  changeCar(id, (car) => {
-    const { [key]: _old, ...rest } = car;
-    return isSensorPoint(value) ? { ...rest, [key]: value } : rest;
-  });
-}
-
-export function setFuelGaugeStopsAt(id: string, value: number | undefined): void {
-  setSensorPoint(id, "fuel_gauge_stops_at_percent:012F", value);
-}
-
-export function setFuelReliableFrom(id: string, value: number | undefined): void {
-  setSensorPoint(id, "fuel_reliable_from_percent:012F", value);
-}
-
 // The reserve below empty as the owner entered it. Undefined forgets it.
 export function setFuelReserve(id: string, litres: number | undefined): void {
   changeCar(id, (car) => {
@@ -1262,8 +1243,6 @@ const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unkn
   tankLitres: { name: "TankCapacity", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 },
   tankSizeSource: { name: "TankSizeSource", valid: (v) => v === "user" || v === "derived" },
   "fuel_empty_reading_percent:012F": { name: "FuelEmptyReading", valid: isEmptyReading },
-  "fuel_gauge_stops_at_percent:012F": { name: "FuelGaugeStopsAt", valid: isSensorPoint },
-  "fuel_reliable_from_percent:012F": { name: "FuelReliableFrom", valid: isSensorPoint },
   "fuel_reserve_below_empty_litres:012F": { name: "FuelReserveBelowEmpty", valid: isReserve },
   engineFuel: { name: "FuelType", valid: (v) => v === 1 || v === 2 },
   displacementLitres: { name: "Displacement", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 8 },
