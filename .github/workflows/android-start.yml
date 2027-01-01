@@ -85,12 +85,15 @@ jobs:
           IMAGE: system-images;android-${{ matrix.api }};${{ matrix.image }};x86_64
         run: |
           sudo chmod 666 /dev/kvm
+          # The two tools look in different places when nobody names one.
+          export ANDROID_AVD_HOME="$RUNNER_TEMP/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/emulator:$ANDROID_HOME/platform-tools:$PATH"
           (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" >/dev/null
           echo no | avdmanager create avd --name start --package "$IMAGE" --device pixel_5
           nohup emulator -avd start -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
             -memory 3072 > emulator.log 2>&1 &
-          timeout 120 adb wait-for-device
+          timeout 120 adb wait-for-device || { cat emulator.log; exit 1; }
           for _ in $(seq 120); do
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
             sleep 3
