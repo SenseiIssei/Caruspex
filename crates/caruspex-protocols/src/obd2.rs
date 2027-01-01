@@ -2154,6 +2154,11 @@ impl<'a> Obd2<'a> {
     }
 }
 
+/// The car replied to a live request: with data, or by refusing it (7F).
+fn replied_by_car(result: &ElmResult) -> bool {
+    matches!(result.status, ElmStatus::Ok | ElmStatus::Negative) || result.one_refused
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -2204,9 +2209,4 @@ mod tests {
         assert!(decode_cycle(&[0x41, 0x00, 0x07], false, &[]).is_empty());
         assert!(decode_cycle(&[], false, &[]).is_empty());
     }
-}
-
-/// The car replied to a live request: with data, or by refusing it (7F).
-fn replied_by_car(result: &ElmResult) -> bool {
-    matches!(result.status, ElmStatus::Ok | ElmStatus::Negative) || result.one_refused
 }
