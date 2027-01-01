@@ -1237,16 +1237,15 @@ mod tests {
                 "La valeur n'est pas encore stable (attendez encore 5 s)."
             );
         });
-        // Steady, but above the trusted range that ends at 95.
+        // Steady: a reading is recorded. The trusted range of the curve is
+        // gone; the fuel sender points of the Garage do not refuse readings.
         for s in 1..30 {
             col.feed(&row(0x2F, 97.0, f64::from(s)), 97.0, "van", false, &[]);
         }
-        with_language(Language::French, || {
-            assert_eq!(
-                anchor(),
-                "La valeur (97.00) est en dehors de la plage fiable [0, 95]."
-            );
-        });
+        let recorded = shared
+            .record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F))
+            .unwrap();
+        assert!(matches!(recorded.kind, ObservationKind::Anchor { x, .. } if x == 97.0));
         let _ = std::fs::remove_dir_all(&base);
     }
 
