@@ -8,10 +8,12 @@ import { useAppEvent } from "../../lib/hooks";
 import { emitApp } from "../../lib/store";
 import { navigate } from "../../shell/nav";
 import type { PageId } from "../../shell/pages";
+import { demoClockOn } from "../../lib/demoClockFlag";
+import { garageStore } from "../../state/garage";
 import { startLive } from "../../state/liveRun";
 import { appendLog } from "../../state/session";
 import type { SetupChoice } from "../../shell/SetupAssistant";
-import { hasNoSocket, takeFoundPort, type ConnectLatest, type Mode, type StartConnect } from "./shared";
+import { hasNoSocket, takeFoundPort, wayOfLastTime, type ConnectLatest, type Mode, type StartConnect } from "./shared";
 
 const MW = "caruspex::MainWindow";
 
@@ -57,6 +59,19 @@ export function useConnectHandovers({
     startConnect({ mode: "demo" });
   });
 
+  // "Verbinden" on the start page: the adapter of last time at once. Without
+  // one the page is there to choose.
+  useAppEvent("connect:again", () => {
+    const way = wayOfLastTime(garageStore.get().cars);
+    if (!way || demoClockOn() || latest.current.connected || latest.current.connecting) return;
+    setMode(way.mode);
+    if (way.mode === "wifi") {
+      setAddress(way.device);
+      latest.current.address = way.device;
+    }
+    setTimeout(() => startConnect({ mode: way.mode }), 0);
+  });
+
   // The automatic search found the adapter on this port.
   useAppEvent<string>("connect:port-found", (device) => {
     void refreshPorts().then((list) => takeFoundPort(list, device, { mode: setMode, port: setPort }));
@@ -73,7 +88,7 @@ export function useConnectHandovers({
     if (choice.generation) setGeneration(choice.generation, choice.year);
     const go = () => {
       if (choice.search) {
-        emitApp("connect:search");
+        emitApp("connect:search", true);
         return;
       }
       setMode(choice.mode);
