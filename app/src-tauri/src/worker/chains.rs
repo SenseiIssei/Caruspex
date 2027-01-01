@@ -1200,3 +1200,115 @@ fn ranked(mut chains: Vec<(ChainTarget, Chain)>) -> BTreeMap<ChainTarget, Arc<Ch
     let shared = chains.into_iter().map(|(t, c)| (t, Arc::new(c)));
     shared.collect()
 }
+
+impl Worker {
+    /// Follows the chains that calculated values read, for their answered
+    /// state (#681). The reader follows named values, but a standard PID or
+    /// value that a chain delivers comes from what the chain reads, and only
+    /// the inputs asked in this round count.
+    pub(super) fn follow_chains_for_answered(
+        &self,
+        list: &[caruspex_record::CustomPid],
+        readings: &mut [caruspex_record::CustomReading],
+        asks: &caruspex_record::RoundAsks,
+    ) {
+        use caruspex_record::AskOutcome;
+        if self.chains.active.is_empty() {
+            return;
+        }
+        for i in 0..list.len() {
+            let mut inputs: Vec<AskOutcome> = Vec::new();
+            let mut chained = false;
+            let mut seen: Vec<i32> = vec![list[i].key];
+            let mut open: Vec<usize> = vec![i];
+            while let Some(k) = open.pop() {
+                let pid = &list[k];
+                if let Some(&o) = asks.own.get(&pid.key) {
+                    inputs.push(o);
+                }
+                for chain in self.chains_of(pid) {
+                    chained = true;
+                    self.chain_inputs(&chain, list, asks, &mut inputs, &mut open, &mut seen);
+                }
+                let eq = caruspex_record::TorqueEquation::new(&pid.equation);
+                let mut refs = eq.pid_refs();
+                refs.extend(eq.raw_pid_refs());
+                for r in &refs {
+                    if let Some(n) = caruspex_record::standard_pid(r) {
+                        if let Some(chain) = self.pid_chain(i32::from(n)) {
+                            chained = true;
+                            self.chain_inputs(
+                                &chain,
+                                list,
+                                asks,
+                                &mut inputs,
+                                &mut open,
+                                &mut seen,
+                            );
+                        } else if let Some(&o) = asks.standard.get(&n) {
+                            inputs.push(o);
+                        }
+                    } else if let Some(j) = list
+                        .iter()
+                        .position(|p| !p.request.is_empty() && p.request.eq_ignore_ascii_case(r))
+                        && !seen.contains(&list[j].key)
+                    {
+                        seen.push(list[j].key);
+                        open.push(j);
+                    }
+                }
+                for name in eq.named_refs().into_iter().chain(eq.raw_named_refs()) {
+                    if let Some(j) = list
+                        .iter()
+                        .position(|p| p.name.trim().eq_ignore_ascii_case(name.trim()))
+                        && !seen.contains(&list[j].key)
+                    {
+                        seen.push(list[j].key);
+                        open.push(j);
+                    }
+                }
+            }
+            if !chained {
+                continue;
+            }
+            let all = !inputs.is_empty() && inputs.iter().all(|&o| o == AskOutcome::Value);
+            let any = inputs.contains(&AskOutcome::Value);
+            readings[i].answered = all || (readings[i].ok && any);
+        }
+    }
+
+    /// What a chain reads of the car: its own target if it uses it, other
+    /// standard PIDs, and the values of the list, which are followed further.
+    fn chain_inputs(
+        &self,
+        chain: &Chain,
+        list: &[caruspex_record::CustomPid],
+        asks: &caruspex_record::RoundAsks,
+        inputs: &mut Vec<caruspex_record::AskOutcome>,
+        open: &mut Vec<usize>,
+        seen: &mut Vec<i32>,
+    ) {
+        let mut std_pids: Vec<i32> = chain.pids.clone();
+        std_pids.extend(&chain.raw_pids);
+        if chain.native
+            && let ChainTarget::StandardPid(pid) = chain.target
+        {
+            std_pids.push(pid);
+        }
+        for p in std_pids {
+            if let Ok(n) = u8::try_from(p)
+                && let Some(&o) = asks.standard.get(&n)
+            {
+                inputs.push(o);
+            }
+        }
+        for &key in &chain.keys {
+            if !seen.contains(&key)
+                && let Some(j) = list.iter().position(|p| p.key == key)
+            {
+                seen.push(key);
+                open.push(j);
+            }
+        }
+    }
+}

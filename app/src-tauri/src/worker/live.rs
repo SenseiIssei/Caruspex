@@ -469,12 +469,16 @@ impl Worker {
     /// values of the chains that read them. `custom`: a round of the own
     /// values comes as well. Says which PIDs the car answered.
     fn read_standard(&mut self, pids: &[i32], custom: bool) -> Vec<(i32, bool)> {
-        let mut values = self.with_obd(|o| o.read_live_batch(pids, false));
+        let (mut values, replied) = self.with_obd(|o| {
+            let values = o.read_live_batch(pids, false);
+            (values, o.live_replied())
+        });
         let came: Vec<(i32, bool)> = pids
             .iter()
             .map(|&pid| (pid, values.iter().any(|v| v.pid == pid)))
             .collect();
-        let answered = values.len();
+        // Any reply of the round counts, a refusal as well (#681).
+        let answered = values.len() + usize::from(replied && values.is_empty());
         self.take_native(pids, &mut values);
         #[cfg(desktop)]
         self.keep_for_ai(&values);
@@ -642,7 +646,7 @@ impl Worker {
             |pid| self.is_chained(i32::from(pid)),
             |pid| self.governed_by_chain(pid),
         );
-        let (mut readings, direct) = {
+        let (mut readings, direct, replied, asks) = {
             // The reader restores the normal OBD addressing when it goes out
             // of scope, so the next OBD request works as before. The
             // sessions outlive it, so a unit stays in the extended session
@@ -675,11 +679,13 @@ impl Worker {
             let readings =
                 reader.read_all_with_state(&list, Some(&mut sessions), Some(&mut equation_state));
             let direct = reader.take_direct();
+            let replied = reader.round_asks().replied;
+            let asks = reader.round_asks().clone();
             drop(reader);
             self.elm = elm;
             self.sessions = sessions;
             self.equation_state = equation_state;
-            (readings, direct)
+            (readings, direct, replied, asks)
         };
         // The calculated values have theirs from the round, with their chains,
         // but for those whose chain reads a formula.
@@ -704,7 +710,9 @@ impl Worker {
         for (i, value) in chained {
             readings[i].put(value);
         }
-        let answered = Self::readings_answered(&readings);
+        // Any reply of the round counts, a refusal as well (#681).
+        self.follow_chains_for_answered(&list, &mut readings, &asks);
+        let answered = Self::readings_answered(&readings) + usize::from(replied);
         for (r, from_garage) in readings.iter_mut().zip(from_garage) {
             if from_garage {
                 r.from_garage = true;

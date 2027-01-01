@@ -78,7 +78,8 @@ pub use equation::{
     EquationValues, LookupTables, TorqueEquation,
 };
 pub use reader::{
-    CustomPidReader, CustomReading, DirectAsk, UnitAnswer, read_custom, single_unit, values_by_unit,
+    AskOutcome, CustomPidReader, CustomReading, DirectAsk, RoundAsks, UnitAnswer, read_custom,
+    single_unit, values_by_unit,
 };
 pub use references::{Ambiguity, Sources, ambiguities, equation_sources, standard_pid};
 
