@@ -222,7 +222,7 @@ pub(super) struct FuelTotalsStore {
     /// The totals are the ones of the demo car or of a recording. They are
     /// never written, whatever car is chosen in the garage.
     pretend: bool,
-    written: Option<Instant>,
+    pub(super) written: Option<Instant>,
     pub(super) integrator: FuelEconomyIntegrator,
     inputs: Inputs,
     /// The newest time a reading or a round had, in seconds.

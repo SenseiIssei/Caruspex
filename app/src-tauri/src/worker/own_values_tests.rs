@@ -3499,3 +3499,45 @@ fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
     assert!(!w.fuel_totals.fuel_in_plan);
     assert!(!w.fuel_totals.speed_in_plan);
 }
+
+#[test]
+fn readings_before_the_car_is_named_are_not_saved_under_the_last_car() {
+    use caruspex_record::RecentFuelWindows;
+    let folder = Folder::new("unnamed-recent");
+    let (mut worker, sink) = recent_worker(&folder);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &CAR_A_DRIVE, 0.0, 100.0);
+    sink.feed(&CAR_A_DRIVE, 0, 100);
+    let a = worker.fuel_totals.integrator.save_recent_windows();
+    let a_stats = sink.statistics.lock().unwrap().summary();
+    assert!(!a.recent.is_empty());
+    near(a_stats["distanceKm"].as_f64().unwrap(), 2.0);
+
+    worker.end_connection();
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    let saved_before = std::fs::read(folder.0.join("car_recent.json")).unwrap();
+
+    worker.handle(Job::OpenTransport {
+        transport: Box::new(DemoTransport::new(DemoOptions {
+            latency_scale: 0.0,
+            engine_start_seconds: 0.0,
+            ..DemoOptions::default()
+        })),
+        protocol_order: "6".into(),
+    });
+    worker.route.kind = "serial".into();
+    assert!(worker.own.car.is_empty());
+    drive(&mut worker, &CAR_B_DRIVE, 200.0, 240.0);
+    sink.feed(&CAR_B_DRIVE, 200, 240);
+    worker.fuel_totals.written =
+        Some(std::time::Instant::now() - std::time::Duration::from_secs(121));
+    worker.save_fuel_totals_when_due();
+
+    let saved_after = std::fs::read(folder.0.join("car_recent.json")).unwrap();
+    assert_eq!(
+        saved_after, saved_before,
+        "readings of a car that is not named yet were saved under the last car"
+    );
+    let saved: serde_json::Value = serde_json::from_slice(&saved_after).unwrap();
+    assert!(saved.get("car-a").is_some(), "{saved}");
+}
