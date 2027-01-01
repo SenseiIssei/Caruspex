@@ -27,14 +27,23 @@ interface LimitState {
 export const hasLimits = (limits: Limits): boolean => Object.keys(limits).length > 0;
 const list = (limits: Limits): [number, Limit][] => Object.entries(limits).map(([key, l]) => [Number(key), l]);
 
+// Only the sides that are numbers. 0 l/100 km are endless km/l, which JSON
+// keeps as null, and every reading is above that.
+function usable(limit: Limit | null | undefined): Limit | null {
+  const kept: Limit = {};
+  if (Number.isFinite(limit?.low)) kept.low = limit!.low;
+  if (Number.isFinite(limit?.high)) kept.high = limit!.high;
+  return Object.keys(kept).length > 0 ? kept : null;
+}
+
 function load(): LimitState {
   const state: LimitState = { limits: {}, sound: true };
   try {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null") as { limits?: [number, Limit][]; sound?: boolean } | null;
     if (!saved) return state;
-    const limits = (Array.isArray(saved.limits) ? saved.limits : []).filter(
-      ([key, l]) => typeof key === "number" && [l?.low, l?.high].some((v) => typeof v === "number"),
-    );
+    const limits = (Array.isArray(saved.limits) ? saved.limits : [])
+      .map(([key, l]): [number, Limit | null] => [key, usable(l)])
+      .filter((entry): entry is [number, Limit] => typeof entry[0] === "number" && entry[1] !== null);
     return { limits: Object.fromEntries(limits), sound: saved.sound !== false };
   } catch {
     return state;
@@ -94,7 +103,8 @@ export const startLiveLimits = follow;
 
 export function setLimit(key: number, limit: Limit | null): void {
   const limits: Record<number, Limit> = { ...limitStore.get().limits };
-  if (limit && (limit.low !== undefined || limit.high !== undefined)) limits[key] = limit;
+  const kept = usable(limit);
+  if (kept) limits[key] = kept;
   else delete limits[key];
   watch.forget(key);
   limitStore.set({ limits });
