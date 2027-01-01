@@ -48,12 +48,16 @@ enum Op {
     Int32,
     Min,
     Max,
+    Clamp,
     Abs,
     Int,
     Exp,
     Ln,
     Sqrt,
     Sin,
+    Cos,
+    Tanh,
+    Acos,
     Bit,
     BitAnd,
     BitOr,
@@ -311,12 +315,16 @@ const FUNCTIONS: &[FunctionSpec] = &[
     FunctionSpec::fixed("INT32", Op::Int32, 4),
     FunctionSpec::fixed("MIN", Op::Min, 2),
     FunctionSpec::fixed("MAX", Op::Max, 2),
+    FunctionSpec::fixed("CLAMP", Op::Clamp, 3),
     FunctionSpec::fixed("ABS", Op::Abs, 1),
     FunctionSpec::fixed("INT", Op::Int, 1),
     FunctionSpec::fixed("EXP", Op::Exp, 1),
     FunctionSpec::fixed("LN", Op::Ln, 1),
     FunctionSpec::fixed("SQRT", Op::Sqrt, 1),
     FunctionSpec::fixed("SIN", Op::Sin, 1),
+    FunctionSpec::fixed("COS", Op::Cos, 1),
+    FunctionSpec::fixed("TANH", Op::Tanh, 1),
+    FunctionSpec::fixed("ACOS", Op::Acos, 1),
     FunctionSpec::fixed("BIT", Op::Bit, 2),
     FunctionSpec::fixed("AVG", Op::Avg, 2),
     FunctionSpec::fixed("RAVG", Op::Ravg, 1),
@@ -1862,8 +1870,12 @@ impl<'a> Parser<'a> {
                 | Op::Ln
                 | Op::Sqrt
                 | Op::Sin
+                | Op::Cos
+                | Op::Tanh
+                | Op::Acos
                 | Op::Min
                 | Op::Max
+                | Op::Clamp
                 | Op::Random
                 | Op::Poisson
                 | Op::Binomial
@@ -2706,6 +2718,40 @@ impl Evaluator<'_> {
                 let v = self.number(node.args[0])?;
                 return if v.is_finite() {
                     Ok(v.sin())
+                } else {
+                    Err(not_finite())
+                };
+            }
+            Op::Cos => {
+                let v = self.number(node.args[0])?;
+                return if v.is_finite() {
+                    Ok(v.cos())
+                } else {
+                    Err(not_finite())
+                };
+            }
+            Op::Tanh => {
+                let v = self.number(node.args[0])?;
+                return if v.is_finite() {
+                    Ok(v.tanh())
+                } else {
+                    Err(not_finite())
+                };
+            }
+            Op::Acos => {
+                let v = self.number(node.args[0])?;
+                return if v.is_finite() && (-1.0..=1.0).contains(&v) {
+                    Ok(v.acos())
+                } else {
+                    Err(not_finite())
+                };
+            }
+            Op::Clamp => {
+                let x = self.number(node.args[0])?;
+                let lo = self.number(node.args[1])?;
+                let hi = self.number(node.args[2])?;
+                return if x.is_finite() && lo.is_finite() && hi.is_finite() && lo <= hi {
+                    Ok(x.clamp(lo, hi))
                 } else {
                     Err(not_finite())
                 };
@@ -4450,6 +4496,52 @@ mod math_and_curve_tests {
 
         assert!((eval_num("SIN(0)").unwrap() - 0.0).abs() < 1e-12);
         assert!((eval_num("SIN(1.5707963267948966)").unwrap() - 1.0).abs() < 1e-12);
+    }
+
+    #[test]
+    fn cos_tanh_acos_clamp_evaluate_and_check_domains() {
+        assert!((eval_num("COS(0)").unwrap() - 1.0).abs() < 1e-12);
+        assert!((eval_num("COS(3.141592653589793)").unwrap() + 1.0).abs() < 1e-12);
+
+        assert!((eval_num("TANH(0)").unwrap() - 0.0).abs() < 1e-12);
+        assert!((eval_num("TANH(1)").unwrap() - 1.0_f64.tanh()).abs() < 1e-12);
+        assert!((eval_num("TANH(100)").unwrap() - 1.0).abs() < 1e-12);
+        assert!((eval_num("TANH(-100)").unwrap() + 1.0).abs() < 1e-12);
+
+        assert!((eval_num("ACOS(1)").unwrap() - 0.0).abs() < 1e-12);
+        assert!((eval_num("ACOS(0)").unwrap() - std::f64::consts::FRAC_PI_2).abs() < 1e-12);
+        assert!((eval_num("ACOS(-1)").unwrap() - std::f64::consts::PI).abs() < 1e-12);
+        assert!(matches!(
+            eval_num("ACOS(1.0001)"),
+            Err(EquationFault::Invalid(_))
+        ));
+        assert!(matches!(
+            eval_num("ACOS(-1.0001)"),
+            Err(EquationFault::Invalid(_))
+        ));
+
+        assert!((eval_num("CLAMP(5:0:10)").unwrap() - 5.0).abs() < 1e-12);
+        assert!((eval_num("CLAMP(-3:0:10)").unwrap() - 0.0).abs() < 1e-12);
+        assert!((eval_num("CLAMP(15:0:10)").unwrap() - 10.0).abs() < 1e-12);
+        assert!((eval_num("CLAMP(5:7:7)").unwrap() - 7.0).abs() < 1e-12);
+        assert!(matches!(
+            eval_num("CLAMP(5:10:0)"),
+            Err(EquationFault::Invalid(_))
+        ));
+
+        let eq = TorqueEquation::new("CLAMP(val{x}:0:10)");
+        assert!(matches!(
+            eq.value(&[], &NoValues, None, 0, 0.0),
+            Err(EquationFault::Missing(_))
+        ));
+        let eq_acos = TorqueEquation::new("ACOS(val{x})");
+        assert!(matches!(
+            eq_acos.value(&[], &NoValues, None, 0, 0.0),
+            Err(EquationFault::Missing(_))
+        ));
+
+        let sn = TorqueEquation::new_for_pack("SMOOTHNOISE(CLAMP(COS(RANDOM()):0:1):10)");
+        assert!(sn.ok(), "{}", sn.error());
     }
 
     #[test]

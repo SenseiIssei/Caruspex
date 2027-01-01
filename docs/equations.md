@@ -19,8 +19,8 @@ Upper and lower case make no difference, except inside a text and in what a text
 | `{a:n}`, `BIT(a:n)` | bit n of a |
 | `SIGNED(a)`, `SIGNED16(a)`, `SIGNED24(a)`, `SIGNED32(a)` | a as a signed number |
 | `INT16(a:b)`, `INT24(a:b:c)`, `INT32(a:b:c:d)` | bytes joined, the highest first |
-| `MIN(a:b)`, `MAX(a:b)`, `ABS(a)`, `INT(a)` | `INT` drops the fraction |
-| `EXP(a)`, `LN(a)`, `SQRT(a)`, `SIN(a)` | e^a, natural log (a > 0), square root (a >= 0), sine in radians |
+| `MIN(a:b)`, `MAX(a:b)`, `CLAMP(x:lo:hi)`, `ABS(a)`, `INT(a)` | `CLAMP` keeps `x` within `lo` to `hi` (`lo <= hi`); `INT` drops the fraction |
+| `EXP(a)`, `LN(a)`, `SQRT(a)`, `SIN(a)`, `COS(a)`, `TANH(a)`, `ACOS(a)` | e^a, natural log (a > 0), square root (a >= 0), sine and cosine in radians, hyperbolic tangent, inverse cosine in radians (-1 <= a <= 1) |
 | `LOOKUP(a:default:1=x:5~9=y)` | the entry for a, else the default, else a |
 | `INTERP(a:x1=y1:x2=y2:...)` | the value of a between the points, on the straight line between two of them |
 | `INTERP(a:'name')` | the same with the table `name` of the car |
