@@ -433,7 +433,6 @@ pub fn apply_timing(current: &DemoTiming, action: &ScriptAction) -> Result<DemoT
     Ok(next)
 }
 
-
 /// A script command waiting for its run time.
 #[derive(Default, Debug)]
 pub struct PendingScripts {
@@ -579,11 +578,17 @@ mod tests {
         }
         assert!(pending.pop_due(0, &mut scheduler).is_none());
         assert_eq!(
-            pending.pop_due(1_000_000_000, &mut scheduler).unwrap().action,
+            pending
+                .pop_due(1_000_000_000, &mut scheduler)
+                .unwrap()
+                .action,
             ScriptAction::EngineOff(true)
         );
         assert_eq!(
-            pending.pop_due(1_000_000_000, &mut scheduler).unwrap().action,
+            pending
+                .pop_due(1_000_000_000, &mut scheduler)
+                .unwrap()
+                .action,
             ScriptAction::EngineOff(false)
         );
         let dropped = pending.drop_before(3_000_000_000, &mut scheduler);
@@ -591,7 +596,10 @@ mod tests {
         assert_eq!(dropped[0].action, ScriptAction::Pause);
         assert_eq!(pending.next_time_ns(), Some(3_000_000_000));
         assert_eq!(
-            pending.pop_due(3_000_000_000, &mut scheduler).unwrap().action,
+            pending
+                .pop_due(3_000_000_000, &mut scheduler)
+                .unwrap()
+                .action,
             ScriptAction::Resume
         );
         assert!(pending.is_empty());

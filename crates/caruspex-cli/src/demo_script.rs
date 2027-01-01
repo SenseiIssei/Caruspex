@@ -69,16 +69,15 @@ pub(crate) fn load_cli_script(path: &str) -> Result<Vec<ScriptCommand>, String> 
         .map_err(|e| format!("cannot read --demo-script {path}: {e}"))?;
     let trimmed = source.trim();
     let values: Vec<Value> = if trimmed.starts_with('[') {
-        serde_json::from_str(trimmed)
-            .map_err(|e| format!("invalid demo script: {e} ({path})"))?
+        serde_json::from_str(trimmed).map_err(|e| format!("invalid demo script: {e} ({path})"))?
     } else {
         let mut values = Vec::new();
         for (n, line) in source.lines().enumerate() {
             if !line.trim().is_empty() {
-                values.push(
-                    serde_json::from_str(line.trim())
-                        .map_err(|e| format!("invalid demo script line {}: {e} ({path})", n + 1))?,
-                );
+                values
+                    .push(serde_json::from_str(line.trim()).map_err(|e| {
+                        format!("invalid demo script line {}: {e} ({path})", n + 1)
+                    })?);
             }
         }
         values
@@ -169,9 +168,7 @@ pub(crate) fn check_recording(
     if later_real {
         Ok(())
     } else {
-        Err(
-            "--demo-record-costs needs real processing; use --demo-app-processing real".to_string(),
-        )
+        Err("--demo-record-costs needs real processing; use --demo-app-processing real".to_string())
     }
 }
 
@@ -361,7 +358,9 @@ impl CliHarness {
                 self.disconnected = true;
                 obd.elm()
                     .connect(Box::new(retained), &self.protocol_order)
-                    .map_err(|e| format!("the configured vehicle or recording did not connect: {e}"))?;
+                    .map_err(|e| {
+                        format!("the configured vehicle or recording did not connect: {e}")
+                    })?;
                 self.disconnected = false;
             }
             ScriptAction::Disconnect => {
@@ -465,7 +464,11 @@ impl CliHarness {
                         break;
                     }
                 }
-                let state = (clock.now_ns_checked()?, self.next_event()?, self.pending.len());
+                let state = (
+                    clock.now_ns_checked()?,
+                    self.next_event()?,
+                    self.pending.len(),
+                );
                 if state.0 <= before && state.2 >= count && previous == Some(state) {
                     return Err(
                         "fast forward made no progress: run time and the next event did not change"

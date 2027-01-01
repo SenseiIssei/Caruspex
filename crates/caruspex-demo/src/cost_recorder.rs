@@ -86,11 +86,7 @@ impl CostRecorder {
             }
         };
         let reading = if self.counts[1] > 0 { avg(1) } else { avg(2) };
-        let decode = if self.counts[0] > 0 {
-            avg(0)
-        } else {
-            reading
-        };
+        let decode = if self.counts[0] > 0 { avg(0) } else { reading };
         let profile = json!({
             "decode_response_ns": decode,
             "process_reading_ns": reading,
@@ -109,15 +105,16 @@ mod tests {
 
     #[test]
     fn records_only_real_processing() {
-        let path = std::env::temp_dir().join(format!(
-            "caruspex-shared-costs-{}.json",
-            std::process::id()
-        ));
+        let path =
+            std::env::temp_dir().join(format!("caruspex-shared-costs-{}.json", std::process::id()));
         let _ = std::fs::remove_file(&path);
         let mut recorder = CostRecorder::new(Some(path.to_string_lossy().into_owned()));
-        let zero =
-            DemoRunClock::new(DemoTiming::preset(Preset::SequencingOnly), 0.0, 1_700_000_000)
-                .unwrap();
+        let zero = DemoRunClock::new(
+            DemoTiming::preset(Preset::SequencingOnly),
+            0.0,
+            1_700_000_000,
+        )
+        .unwrap();
         recorder.begin(&zero, CostKind::ProcessReading).unwrap();
         recorder.finish(Some(&zero)).unwrap();
         assert!(!path.exists());
@@ -135,9 +132,7 @@ mod tests {
             profile.cost_for(CostKind::ProcessReading).unwrap()
         );
 
-        let mut bad = CostRecorder::new(Some(
-            std::env::temp_dir().to_string_lossy().into_owned(),
-        ));
+        let mut bad = CostRecorder::new(Some(std::env::temp_dir().to_string_lossy().into_owned()));
         bad.begin(&real, CostKind::HandleTimer).unwrap();
         assert!(bad.finish(Some(&real)).is_err());
     }
