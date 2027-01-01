@@ -1,4 +1,4 @@
-<!-- en: 6c9c4500 -->
+<!-- en: 269796c5 -->
 # Sık sorulan sorular
 
 ### Caruspex ücretli mi?
@@ -35,7 +35,7 @@ Test aşamasında ve henüz App Store'da değil. Bkz. [Telefonlar ve tabletler](
 ### İnternete ihtiyacım var mı?
 
 Hayır. Arıza metinleri, katalog ve geri çağırmalar programın içindedir. İnterneti yalnızca güncelleme kontrolü kullanır,
-o da ancak siz evet dedikten sonra. Bir sorun raporu yalnızca siz gönderdiğinizde gider.
+o da ancak siz evet dedikten sonra. Bir sorun raporu yalnızca siz gönderdiğinizde gider. Ortalama yakıt fiyatı yalnızca yol bilgisayarında bir ülke seçerseniz alınır.
 
 ### Caruspex verilerimi bir yere gönderiyor mu?
 

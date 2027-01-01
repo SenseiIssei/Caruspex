@@ -77,6 +77,7 @@ import tested  # noqa: E402  (the cars Caruspex has been tried with)
 from readme_languages import LANGUAGES, tested_text  # noqa: E402  (same list as the READMEs)
 
 sys.path.insert(0, HERE)
+import fuel_prices  # noqa: E402  (docs/site/fuel_prices.py)
 import sponsors  # noqa: E402  (docs/site/sponsors.py)
 
 REPO = "https://github.com/SenseiIssei/Caruspex"
@@ -1025,6 +1026,10 @@ def build(out: str) -> Problems:
     for name in ("PlusJakartaSans-ExtraBold.ttf", "OFL-PlusJakartaSans.txt"):
         shutil.copyfile(os.path.join(ROOT, "resources", "fonts", name), os.path.join(out, "fonts", name))
     sponsors.write(out, thanked)
+    fuel_prices.test()
+    if os.environ.get("FUEL_PRICES"):
+        with open(os.path.join(out, fuel_prices.NAME), "w", encoding="utf-8", newline="\n") as f:
+            f.write(fuel_prices.text(fuel_prices.load()))
     os.makedirs(os.path.join(out, "car"))
     for name in CAR_LAYERS:
         shutil.copyfile(os.path.join(CAR, f"{name}.webp"), os.path.join(out, "car", f"{name}.webp"))
