@@ -132,6 +132,11 @@ export const appHandlers: PartialHandlers = {
   stop_speaking: () => undefined,
   // ?store in the address: like an app from F-Droid, without a word on updates.
   from_store: () => new URLSearchParams(location.search).has("store"),
+  // Made-up prices; the demo on the website asks nobody either.
+  fuel_price: ({ country }) => {
+    const [currency, petrol, diesel] = ({ US: ["USD", 0.9, 1.1], GB: ["GBP", 1.48, 1.82], CA: ["CAD", 1.55, null] } as Record<string, [string, number, number | null]>)[country] ?? ["EUR", 1.919, 2.086];
+    return { currency, petrol, diesel, date: new Date().toISOString().slice(0, 10), source: "European Commission, Weekly Oil Bulletin" };
+  },
   // ?update=1 in the address shows the update button and dialog.
   check_for_update: () =>
     new URLSearchParams(location.search).has("update")

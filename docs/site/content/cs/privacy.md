@@ -27,6 +27,8 @@ Kterýkoli z těchto souborů můžete kdykoli smazat. V telefonu může jejich 
 
 Při každé instalaci, i po aktualizaci ze starší verze, se Caruspex jednou zeptá, zda má hledat aktualizace. Teprve po odpovědi "ano" se zeptá GitHubu, zda existuje novější verze, při spuštění a pak každých šest hodin, dokud běží. Nic o vás ani o autě se přitom neodesílá. Bez "ano" nejde na GitHub žádný požadavek. Lze to kdykoli změnit v nastavení v části **Okno a jazyk**. Jinak se Caruspex připojuje k internetu jen tehdy, když odešlete hlášení o problému nebo soubor z celé kontroly (viz níže). Komunikace s adaptérem Wi-Fi, kabelem ENET nebo autem s DoIP zůstává ve vaší místní síti.
 
+Od verze 0.42 existuje ještě jeden požadavek, a to jen když si v palubním počítači vyberete zemi pro cenu paliva. Caruspex pak nejvýše jednou denně stáhne malý soubor s průměrnými cenami všech zemí ze svého webu, který běží na GitHubu. Vybraná země se neodesílá. GitHub vidí vaši IP adresu a verzi Caruspexu.
+
 Aktualizace hledají jen verze zveřejněné na GitHubu; kopie, kterou si sestavíte sami, to nedělá nikdy. Když Caruspex hledá aktualizaci nebo ji stahuje, vidí GitHub jako u každého stahování IP adresu počítače a verzi Caruspexu; Caruspex sám neodesílá ani neukládá nic dalšího a nikdo jiný, ani projekt, to nevidí. Platí pro to prohlášení o ochraně soukromí GitHubu. Aktualizace se stahují jen z vydání repozitáře Caruspex. Tlačítka jako **Nahlásit na GitHubu** jen otevřou prohlížeč; co tam odešlete, je na vás. Při instalaci z F-Droidu se Caruspex neptá a aktualizace nikdy nehledá: přináší je F-Droid.
 
 ## iPhone a iPad

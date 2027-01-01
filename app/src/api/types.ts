@@ -1751,6 +1751,17 @@ export interface ProblemInput {
   units: number;
 }
 
+// What a litre costs on average in a country, in its own currency.
+export interface FuelPrice {
+  currency: string;
+  // A day, or only a month ("2026-11").
+  date: string;
+  // Who says so, by name.
+  source: string;
+  petrol: number | null;
+  diesel: number | null;
+}
+
 // The file of "Auto komplett prüfen" (problem/check.rs).
 export interface CheckFile {
   name: string;
