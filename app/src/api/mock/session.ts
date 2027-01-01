@@ -220,7 +220,7 @@ export function setStandInRow(fn: NonNullable<typeof standInRow>): void {
   standInRow = fn;
 }
 export function tellStandIns(): void {
-  if (link.connected) emit("stand_ins", { pids: link.standIns.map((s) => s.pid).filter((pid) => !SUPPORTED_PIDS.includes(pid)) });
+  if (link.connected) emit("stand_ins", { pids: [...new Set([...link.standIns, ...link.chainStandIns].map((s) => s.pid))].filter((pid) => !SUPPORTED_PIDS.includes(pid)) });
 }
 
 // Every 30 seconds one tick asks for new pending codes, like
@@ -269,6 +269,12 @@ function pollTick(): void {
   for (let i = 0; i < 6 && i < link.livePids.length; i++) {
     const pid = link.livePids[link.liveIndex % link.livePids.length]!;
     link.liveIndex = (link.liveIndex + 1) % link.livePids.length;
+    if (link.chainTargets.includes(pid)) {
+      const chain = link.chainStandIns.find((s) => s.pid === pid);
+      const row = chain && standInRow?.(chain);
+      if (row) rows.push(row);
+      continue;
+    }
     const own = link.standIns.find((s) => s.pid === pid && (s.always || !SUPPORTED_PIDS.includes(pid)));
     const row = own && standInRow?.(own);
     if (row) {

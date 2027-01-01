@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { GarageFuelSource } from "../../api";
 
-vi.mock("../../api", () => ({ call: vi.fn(() => Promise.resolve()) }));
+// Only the commands are replaced; the modules below also read the constants of the API.
+vi.mock("../../api", async (original) => ({
+  ...(await original<typeof import("../../api")>()),
+  call: vi.fn(() => Promise.resolve()),
+}));
 
 const { createManualCar, findCar, garageStore, importGarage, serialiseGarage } = await import("../../state/garage");
 const { applyFuelSearch, chooseFuelHit, confirmFuelSource, failFuelSearch, fuelStandIn, setFuelSource, setFuelSourceEnabled, startFuelSearch } = await import("../../state/fuelSourceState");

@@ -3120,3 +3120,46 @@ fn a_level_cannot_be_worked_out_from_what_it_starts() {
     worker.handle(Job::SetOwnValues(with_chain("pid:012F", fine)));
     assert!(Collect::named(&sink.take(), "chain_warning").is_empty());
 }
+
+#[test]
+fn detected_fuel_stage_converts_its_source_with_the_cars_tank_size() {
+    let (mut worker, sink) = worker();
+    worker.supported.remove(&0x2F);
+    let key = USER_KEY_BASE + 40;
+    let mut source = pid(key, "Fuel litres", "", "25");
+    source.unit = "l".into();
+    worker.user_pids.lock().unwrap().push(source);
+
+    let mut own = with_chain(
+        "pid:012F",
+        vec![WorkerChainStage {
+            id: "fuel-source-012F".into(),
+            owner: "fuel_detect".into(),
+            key,
+            formula: "INPUT() * 100 / car{TankCapacity}".into(),
+            enabled: true,
+            ..WorkerChainStage::default()
+        }],
+    );
+    own.tank_litres = Some(100.0);
+    worker.handle(Job::SetOwnValues(own.clone()));
+    worker.handle(Job::StartLive(vec![0x2F]));
+    let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
+    assert!(
+        !seen.is_empty() && seen.iter().all(|&v| v == 25.0),
+        "{seen:?}"
+    );
+
+    own.tank_litres = Some(50.0);
+    worker.handle(Job::SetOwnValues(own.clone()));
+    let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
+    assert!(
+        !seen.is_empty() && seen.iter().all(|&v| v == 50.0),
+        "{seen:?}"
+    );
+
+    own.off.insert(key);
+    worker.handle(Job::SetOwnValues(own));
+    let seen = only(&rows(&mut worker, &sink, 6), 0x2F);
+    assert!(seen.is_empty(), "{seen:?}");
+}

@@ -1,8 +1,32 @@
 // The fuel level source chosen for a car, and the last search for one.
 // Loaded with the Garage note tab and when a search answers, not at start.
 import { carValue } from "./carAccess";
-import type { FuelSearchOutcome, GarageFuelSource } from "../api";
-import { carKey, changeCar, findCar, garageStore } from "./garage";
+import type { FuelSearchOutcome, GarageCar, GarageFuelSource } from "../api";
+import { syncFuelSourceChain } from "./chainEditing";
+import { cleanOwnValues } from "./ownValues";
+import { carKey, changeCar, cleanChains, findCar, garageStore, withStandInMirrors } from "./garage";
+
+function withSyncedFuelChain(car: GarageCar): GarageCar {
+  const fuel = carValue("FuelSource", car);
+  const raw = carValue("OwnValues", car);
+  const own = cleanOwnValues(raw);
+  const sourceRef = fuel && fuel.pack && fuel.request ? ["pack", fuel.pack, fuel.header ?? "", fuel.request, fuel.name ?? ""].join("|") : "";
+  const next = syncFuelSourceChain(own, fuel, sourceRef);
+  if (next === own) return car;
+  const chains = { ...(raw?.chains ?? {}) };
+  const target = "pid:012F";
+  const original = Array.isArray(raw?.chains?.[target]) ? raw!.chains![target]! : [];
+  const readable = cleanChains({ [target]: original })[target] ?? [];
+  const list = [...(next.chains[target] ?? [])];
+  if (readable.length < original.length) {
+    original.forEach((st, i) => {
+      if (!st || typeof st.id !== "string" || !st.id || original.findIndex((other) => other?.id === st.id) !== i) list.push(st);
+    });
+  }
+  if (list.length > 0) chains[target] = list;
+  else delete chains[target];
+  return { ...car, ownValues: withStandInMirrors({ off: [], along: [], standIns: [], ...(raw ?? {}), chains }) };
+}
 
 // Stores or clears the fuel level source of a car.
 export function setFuelSource(id: string, source: GarageFuelSource | undefined): void {
@@ -11,8 +35,7 @@ export function setFuelSource(id: string, source: GarageFuelSource | undefined):
   garageStore.set({ fuelSearch });
   changeCar(id, (car) => {
     const { fuelSource: _prev, ...rest } = car;
-    if (!source) return rest;
-    return { ...rest, fuelSource: source };
+    return withSyncedFuelChain(source ? { ...rest, fuelSource: source } : rest);
   });
 }
 
@@ -20,7 +43,7 @@ export function setFuelSourceEnabled(id: string, enabled: boolean): void {
   changeCar(id, (car) => {
     const source = carValue("FuelSource", car);
     if (!source) return null;
-    return { ...car, fuelSource: { ...source, enabled, needsConfirmation: enabled ? false : source.needsConfirmation } };
+    return withSyncedFuelChain({ ...car, fuelSource: { ...source, enabled, needsConfirmation: enabled ? false : source.needsConfirmation } });
   });
 }
 
@@ -28,8 +51,15 @@ export function confirmFuelSource(id: string): void {
   changeCar(id, (car) => {
     const source = carValue("FuelSource", car);
     if (!source) return null;
-    return { ...car, fuelSource: { ...source, enabled: true, needsConfirmation: false } };
+    return withSyncedFuelChain({ ...car, fuelSource: { ...source, enabled: true, needsConfirmation: false } });
   });
+}
+
+// The chain editor and the fuel source control change the same detected source.
+// Removing its stage clears that source; switching it off keeps it for later.
+export function changeFuelStage(id: string, enabled: boolean | undefined): void {
+  if (enabled === undefined) setFuelSource(id, undefined);
+  else setFuelSourceEnabled(id, enabled);
 }
 
 function storedHit(hit: GarageFuelSource, enabled: boolean, needsConfirmation: boolean): GarageFuelSource {
@@ -80,10 +110,12 @@ export function applyFuelSearch(id: string, outcome: FuelSearchOutcome): void {
   });
   if (outcome.kind !== "selected") return;
   if (outcome.needsConfirmation) return;
-  changeCar(id, (car) => ({
-    ...car,
-    fuelSource: storedHit(outcome.hit, outcome.enabled, false),
-  }));
+  changeCar(id, (car) =>
+    withSyncedFuelChain({
+      ...car,
+      fuelSource: storedHit(outcome.hit, outcome.enabled, false),
+    }),
+  );
 }
 
 // Picking a candidate or clicking confirm activates the fuel source in one step.

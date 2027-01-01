@@ -642,7 +642,50 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
 }
 
 // The owner's switches for imported and pack values (state/ownValues.ts).
-export function setOwnValues(vin: string, values: GarageOwnValues): void {
+/** Canonical chain target of a standard Mode 01 PID. */
+export const pidTargetKey = (pid: number): string => "pid:01" + pid.toString(16).toUpperCase().padStart(2, "0");
+
+export const pidOfTarget = (target: string): number =>
+  /^pid:01[0-9A-Fa-f]{2}$/.test(target) ? Number.parseInt(target.slice(6), 16) : Number.NaN;
+
+/** A stage that stands in for a standard PID, including one adopted by an earlier version. */
+export const isStandInStage = (st: GarageChainStage): boolean =>
+  !!st && !!st.source && !st.formula && (!!st.standInMode || st.owner === "stand_in" || (st.owner === "user" && (st.id === "stand-in" || st.id.startsWith("stand-in-"))));
+
+/** Whether a stored stand-in is only the compatibility copy of a chain stage. */
+export function isMirroredStandIn(s: GarageOwnValues["standIns"][number], chains: Record<string, GarageChainStage[]>): boolean {
+  return s.mirrored === true && !!chains[pidTargetKey(s.pid)]?.some((st) => isStandInStage(st) && st.source === s.value);
+}
+
+/** Keeps simple stand-in stages in the legacy list for apps without chains.
+ *  Older apps drop unknown fields when saving, so such a copy then becomes an
+ *  ordinary stand-in and is migrated again after upgrading. */
+export function withStandInMirrors(values: GarageOwnValues): GarageOwnValues {
+  const chains = values.chains ?? {};
+  const mirrors: GarageOwnValues["standIns"] = [];
+  for (const [target, list] of Object.entries(chains)) {
+    const pid = pidOfTarget(target);
+    if (!Number.isInteger(pid) || !Array.isArray(list)) continue;
+    const st = list.find(isStandInStage);
+    if (!st?.source || !st.standInMode) continue;
+    // A legacy stand-in uses the conversion between the units. Custom scaling
+    // or a stage the owner switched off cannot be represented there.
+    if (st.factor !== 1 || st.offset !== 0) continue;
+    if (st.standInMode === "always" && !st.enabled) continue;
+    mirrors.push({ pid, value: st.source, always: st.standInMode === "always", mirrored: true });
+  }
+  const rest = (values.standIns ?? []).filter((s) => !s || s.mirrored !== true || !isMirroredStandIn(s, chains));
+  const pending = rest.filter((s) => !s || s.mirrored !== true);
+  // An orphaned copy stays available as ordinary data rather than disappearing.
+  const orphans = rest.filter((s) => s && s.mirrored === true).map(({ pid, value, always }) => ({ pid, value, always }));
+  const legacy = [...pending, ...orphans];
+  if (mirrors.length === 0 && !(values.standIns ?? []).some((s) => s?.mirrored)) return values;
+  const added = mirrors.filter((m) => !legacy.some((s) => s && s.pid === m.pid));
+  return { ...values, standIns: [...legacy, ...added] };
+}
+
+export function setOwnValues(vin: string, given: GarageOwnValues): void {
+  const values = withStandInMirrors(given);
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
     return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
@@ -1128,6 +1171,7 @@ export function cleanChains(raw: unknown): Record<string, GarageChainStage[]> {
           offset: finite(st.offset, 0),
           enabled: st.enabled !== false,
           ...(st.keepState === true ? { keepState: true } : {}),
+          ...(st.standInMode === "always" || st.standInMode === "missing" ? { standInMode: st.standInMode } : {}),
         },
       ];
     });
@@ -1147,7 +1191,7 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
     keep: texts(v.keep),
     standIns: (Array.isArray(v.standIns) ? v.standIns : [])
       .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
-      .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true })),
+      .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true, ...(s.mirrored === true ? { mirrored: true } : {}) })),
     ...(Object.keys(chains).length > 0 ? { chains } : {}),
     ...(v.collectFuelData === true ? { collectFuelData: true } : {}),
     ...(v.integratorOff === true ? { integratorOff: true } : {}),

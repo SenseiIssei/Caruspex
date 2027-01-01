@@ -260,6 +260,9 @@ pub(crate) struct GarageChainStage {
     pub enabled: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     pub keep_state: bool,
+    /// Original choice of a stand-in: "always" or "missing".
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub stand_in_mode: String,
 }
 
 impl Default for GarageChainStage {
@@ -274,6 +277,7 @@ impl Default for GarageChainStage {
             offset: 0.0,
             enabled: true,
             keep_state: false,
+            stand_in_mode: String::new(),
         }
     }
 }
@@ -285,6 +289,10 @@ pub(crate) struct GarageStandIn {
     pub pid: i32,
     pub value: String,
     pub always: bool,
+    /// A copy of a chain stage for older apps. Older apps drop this mark and
+    /// the chains when they save, leaving an ordinary stand-in.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub mirrored: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]

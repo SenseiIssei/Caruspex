@@ -32,7 +32,15 @@ describe("what is set for a car reaches the backend", () => {
       along: [refOf(first!), refOf(second!)],
       standIns: [{ pid: 0x2f, value: refOf(level), always: true }],
     });
-    await vi.waitFor(() => expect(link.standIns).toEqual([{ pid: 0x2f, key: level.key, always: true, factor: 1, offset: 0 }]));
+    await vi.waitFor(() =>
+      expect(link.chains).toEqual({
+        "pid:012F": [expect.objectContaining({ id: "stand-in", owner: "user", formula: "", key: level.key, factor: 1, offset: 0, enabled: true })],
+      }),
+    );
+    expect(link.standIns).toEqual([]);
+    const saved = garageStore.get().cars[0]?.ownValues;
+    expect(saved?.chains?.["pid:012F"]).toEqual([expect.objectContaining({ source: refOf(level), standInMode: "always", enabled: true })]);
+    expect(saved?.standIns).toEqual([{ pid: 0x2f, value: refOf(level), always: true, mirrored: true }]);
     await startLive("trip", [0x2f]);
     // Read along with the trip, though the trip did not ask for it.
     expect(link.customKeys).toContain(second!.key);
@@ -46,5 +54,6 @@ describe("what is set for a car reaches the backend", () => {
     setOwnValues(car(), switchValue(none, second!, false));
     await vi.waitFor(() => expect(link.offKeys).toEqual([second!.key]));
     expect(link.standIns).toEqual([]);
+    expect(link.chains).toEqual({});
   });
 });

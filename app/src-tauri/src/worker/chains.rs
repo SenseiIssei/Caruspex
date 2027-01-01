@@ -143,7 +143,7 @@ impl Chain {
         };
         for spec in stages.into_iter().filter(|s| s.enabled) {
             let source = spec.source_key.filter(|&k| may_read(k));
-            if spec.formula.is_empty()
+            if (spec.formula.is_empty() || spec.owner == "fuel_detect")
                 && let Some(key) = source
             {
                 add(&mut out.keys, key);
@@ -199,7 +199,8 @@ impl Chain {
             let mut sources = Sources::default();
             sources.of(&formula.text, pool);
             // Only the first stage gets what the car says.
-            self.native |= first && eq.uses_input();
+            let own_source = stage.spec.owner == "fuel_detect" && stage.formula.is_some();
+            self.native |= first && !own_source && eq.uses_input();
             for name in eq.named_refs().into_iter().chain(eq.raw_named_refs()) {
                 if helper(&name) || self.target.matches_name(&name) {
                     self.native |= first;
@@ -956,7 +957,17 @@ impl Worker {
         let mut trace = Vec::with_capacity(chain.stages.len());
         let mut named_itself = false;
         for stage in &chain.stages {
-            let input = current;
+            // A detected fuel source converts its own reading to a percentage.
+            let input = if stage.spec.owner == "fuel_detect" && stage.formula.is_some() {
+                stage
+                    .source
+                    .and_then(|k| list.iter().position(|p| p.key == k))
+                    .map(|i| &readings[i])
+                    .filter(|r| r.ok && r.value.text.is_empty() && r.value.value.is_finite())
+                    .map(|r| r.value.value)
+            } else {
+                current
+            };
             if stage.calibrates {
                 before_curve = input;
             }
