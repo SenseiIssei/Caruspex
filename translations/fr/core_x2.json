@@ -144,5 +144,6 @@
  "c3604": "Numéro de châssis d'une voiture construite pour le Japon. La partie avant le tiret indique le modèle : %1. Il ne contient pas l'année modèle.",
  "c3605": "Le catalogue n'a pas encore le modèle de ce numéro de châssis.",
  "c3606": "L'adaptateur OpenDIAG n'a pas de port de données (port 0).",
- "c3607": "Le cycle d'interrogation est réglé plus rapide que ce que la voiture peut fournir : un tour a duré %1 s, le réglage donne %2 s."
+ "c3607": "Le cycle d'interrogation est réglé plus rapide que ce que la voiture peut fournir : un tour a duré %1 s, le réglage donne %2 s.",
+ "c3608": "Plusieurs valeurs portent le même nom, aucune d'elles n'est donc suivie : %1."
 }

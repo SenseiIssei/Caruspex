@@ -338,6 +338,8 @@ pub(super) struct Chains {
     told: HashMap<ChainTarget, (Instant, Trace)>,
     /// The brand family the alarm units were looked up for.
     family: Option<String>,
+    /// Duplicate names already written to the log, so every round does not repeat them.
+    duplicate_names_told: std::sync::Mutex<BTreeSet<String>>,
 }
 
 /// What a stage can read: the round of own values, standard PIDs, SPNs and
@@ -523,6 +525,10 @@ impl Worker {
         self.chains.last.clear();
         self.chains.inputs.clear();
         self.chains.told.clear();
+        match self.chains.duplicate_names_told.get_mut() {
+            Ok(told) => told.clear(),
+            Err(poisoned) => poisoned.into_inner().clear(),
+        }
         self.round_derived_values.clear();
         if !chains.is_empty() {
             let mut pool = self.user_pids.lock().map(|g| g.clone()).unwrap_or_default();
@@ -1216,11 +1222,15 @@ impl Worker {
         if self.chains.active.is_empty() {
             return;
         }
+        // Sources puts only one value of a name into the round, so the saved
+        // list tells whether another value has that name.
+        let mut pool: Option<(Vec<CustomPid>, Vec<CustomPid>)> = None;
         for i in 0..list.len() {
             let mut inputs: Vec<AskOutcome> = Vec::new();
             let mut chained = false;
             let mut seen: Vec<i32> = vec![list[i].key];
             let mut open: Vec<usize> = vec![i];
+            let mut duplicates: Vec<String> = Vec::new();
             while let Some(k) = open.pop() {
                 let pid = &list[k];
                 if let Some(&o) = asks.own.get(&pid.key) {
@@ -1228,7 +1238,21 @@ impl Worker {
                 }
                 for chain in self.chains_of(pid) {
                     chained = true;
-                    self.chain_inputs(&chain, list, asks, &mut inputs, &mut open, &mut seen);
+                    let (saved, built_in) = pool.get_or_insert_with(|| self.named_pool());
+                    let named = NamedPool {
+                        list,
+                        saved,
+                        built_in,
+                    };
+                    self.chain_inputs(
+                        &chain,
+                        &named,
+                        asks,
+                        &mut inputs,
+                        &mut open,
+                        &mut seen,
+                        &mut duplicates,
+                    );
                 }
                 let eq = caruspex_record::TorqueEquation::new(&pid.equation);
                 let mut refs = eq.pid_refs();
@@ -1237,13 +1261,20 @@ impl Worker {
                     if let Some(n) = caruspex_record::standard_pid(r) {
                         if let Some(chain) = self.pid_chain(i32::from(n)) {
                             chained = true;
+                            let (saved, built_in) = pool.get_or_insert_with(|| self.named_pool());
+                            let named = NamedPool {
+                                list,
+                                saved,
+                                built_in,
+                            };
                             self.chain_inputs(
                                 &chain,
-                                list,
+                                &named,
                                 asks,
                                 &mut inputs,
                                 &mut open,
                                 &mut seen,
+                                &mut duplicates,
                             );
                         } else if let Some(&o) = asks.standard.get(&n) {
                             inputs.push(o);
@@ -1258,6 +1289,23 @@ impl Worker {
                     }
                 }
                 for name in eq.named_refs().into_iter().chain(eq.raw_named_refs()) {
+                    let (saved, built_in) = pool.get_or_insert_with(|| self.named_pool());
+                    let named = NamedPool {
+                        list,
+                        saved,
+                        built_in,
+                    };
+                    let found = named.find(&name);
+                    if found.len() > 1 {
+                        add(&mut duplicates, describe_duplicates(&name, &found));
+                        // Whether the name leads to a chain decides whether
+                        // the ambiguity changes this value. Nothing is read
+                        // from these candidates.
+                        if found.iter().any(|p| self.name_candidate_chained(p, &named)) {
+                            chained = true;
+                        }
+                        continue;
+                    }
                     if let Some(j) = list
                         .iter()
                         .position(|p| p.name.trim().eq_ignore_ascii_case(name.trim()))
@@ -1271,10 +1319,83 @@ impl Worker {
             if !chained {
                 continue;
             }
+            if !duplicates.is_empty() {
+                // No guess between values of the same name.
+                readings[i].answered = false;
+                for line in duplicates {
+                    let first = match self.chains.duplicate_names_told.lock() {
+                        Ok(mut told) => told.insert(line.clone()),
+                        Err(_) => true,
+                    };
+                    if first {
+                        let message = crate::texts::args(
+                            &crate::texts::w(
+                                "Mehrere Werte heißen gleich, daher wird keinem davon gefolgt: %1.",
+                                "Several values have the same name, so none of them is followed: %1.",
+                            ),
+                            &[&line],
+                        );
+                        self.log(message);
+                    }
+                }
+                continue;
+            }
             let all = !inputs.is_empty() && inputs.iter().all(|&o| o == AskOutcome::Value);
             let any = inputs.contains(&AskOutcome::Value);
             readings[i].answered = all || (readings[i].ok && any);
         }
+    }
+
+    fn named_pool(&self) -> (Vec<CustomPid>, Vec<CustomPid>) {
+        let saved = match self.user_pids.lock() {
+            Ok(list) => list.clone(),
+            Err(poisoned) => poisoned.into_inner().clone(),
+        };
+        (saved, BuiltInDerived::all_pids())
+    }
+
+    /// Whether a candidate of an ambiguous name reads a chain. All candidates
+    /// are looked at alike; this takes no input from any of them.
+    fn name_candidate_chained(&self, start: &CustomPid, named: &NamedPool) -> bool {
+        let mut seen: Vec<i32> = Vec::new();
+        let mut open: Vec<&CustomPid> = Vec::new();
+        let all: Vec<&CustomPid> = named
+            .list
+            .iter()
+            .chain(named.saved)
+            .chain(named.built_in)
+            .collect();
+        let start_ref = all.iter().copied().find(|p| p.key == start.key);
+        open.extend(start_ref);
+        while let Some(p) = open.pop() {
+            if seen.contains(&p.key) {
+                continue;
+            }
+            seen.push(p.key);
+            if !self.chains_of(p).is_empty() {
+                return true;
+            }
+            let eq = TorqueEquation::new(&p.equation);
+            let mut refs = eq.pid_refs();
+            refs.extend(eq.raw_pid_refs());
+            for r in refs {
+                if let Some(n) = standard_pid(&r) {
+                    if self.pid_chain(i32::from(n)).is_some() {
+                        return true;
+                    }
+                } else {
+                    open.extend(
+                        all.iter().copied().filter(|q| {
+                            !q.request.is_empty() && q.request.eq_ignore_ascii_case(&r)
+                        }),
+                    );
+                }
+            }
+            for name in eq.named_refs().into_iter().chain(eq.raw_named_refs()) {
+                open.extend(named.find(&name));
+            }
+        }
+        false
     }
 
     /// What a chain reads of the car: its own target if it uses it, other
@@ -1282,12 +1403,14 @@ impl Worker {
     fn chain_inputs(
         &self,
         chain: &Chain,
-        list: &[caruspex_record::CustomPid],
+        named: &NamedPool,
         asks: &caruspex_record::RoundAsks,
         inputs: &mut Vec<caruspex_record::AskOutcome>,
         open: &mut Vec<usize>,
         seen: &mut Vec<i32>,
+        duplicates: &mut Vec<String>,
     ) {
+        let list = named.list;
         let mut std_pids: Vec<i32> = chain.pids.clone();
         std_pids.extend(&chain.raw_pids);
         if chain.native
@@ -1302,8 +1425,29 @@ impl Worker {
                 inputs.push(o);
             }
         }
+        let mut ambiguous: Vec<i32> = Vec::new();
+        for (name, key) in &chain.names {
+            let found = named.find(name);
+            if found.len() > 1 {
+                add(duplicates, describe_duplicates(name, &found));
+                let explicit = chain.requests.iter().any(|(_, k)| k == key)
+                    || chain.stages.iter().any(|stage| {
+                        stage.spec.formula.is_empty() && stage.spec.source_key == Some(*key)
+                    })
+                    || chain.helpers.iter().any(|(k, _)| k == key);
+                // Another, unique name of the same value still reads it.
+                let other_name = chain
+                    .names
+                    .iter()
+                    .any(|(n, k)| k == key && named.find(n).len() <= 1);
+                if !explicit && !other_name {
+                    ambiguous.push(*key);
+                }
+            }
+        }
         for &key in &chain.keys {
-            if !seen.contains(&key)
+            if !ambiguous.contains(&key)
+                && !seen.contains(&key)
                 && let Some(j) = list.iter().position(|p| p.key == key)
             {
                 seen.push(key);
@@ -1311,4 +1455,52 @@ impl Worker {
             }
         }
     }
+}
+
+/// Where a name is looked for: the round and the saved list.
+struct NamedPool<'a> {
+    list: &'a [CustomPid],
+    saved: &'a [CustomPid],
+    built_in: &'a [CustomPid],
+}
+
+impl<'a> NamedPool<'a> {
+    /// Every value with this name, each once, the round first.
+    fn find(&self, name: &str) -> Vec<&'a CustomPid> {
+        let mut found: Vec<&'a CustomPid> = Vec::new();
+        for p in self.list.iter().chain(self.saved).chain(self.built_in) {
+            if p.name.trim().eq_ignore_ascii_case(name.trim())
+                && !found.iter().any(|f| f.key == p.key)
+            {
+                found.push(p);
+            }
+        }
+        found
+    }
+}
+
+fn describe_duplicates(name: &str, found: &[&CustomPid]) -> String {
+    let values: Vec<String> = found
+        .iter()
+        .map(|p| {
+            let mut details: Vec<&str> = Vec::new();
+            if !p.request.is_empty() {
+                details.push(&p.request);
+            } else if !p.equation.is_empty() {
+                details.push(&p.equation);
+            }
+            if !p.header.is_empty() {
+                details.push(&p.header);
+            }
+            if !p.pack.is_empty() {
+                details.push(&p.pack);
+            }
+            if details.is_empty() {
+                format!("\"{}\"", p.name.trim())
+            } else {
+                format!("\"{}\" ({})", p.name.trim(), details.join(", "))
+            }
+        })
+        .collect();
+    format!("val{{{}}} = {}", name.trim(), values.join("; "))
 }

@@ -2824,3 +2824,65 @@ fn an_interval_of_zero_starts_at_five_seconds_and_stretches_without_a_warning() 
     let events = sink.take();
     assert_eq!(Collect::named(&events, "poll_cycle_warning").len(), 1);
 }
+
+#[test]
+fn following_chains_refuses_to_choose_between_values_of_the_same_name() {
+    const SECOND: i32 = USER_KEY_BASE + 10;
+    for through_chain in [false, true] {
+        let (mut worker, sink) = worker();
+        if through_chain {
+            set_chain(&mut worker, "val:Twice", &["val{Oil level} * 2"]);
+        } else {
+            set_chain(&mut worker, "val:Oil level", &["INPUT()"]);
+        }
+        let (_, readings, _) = worker.ask_custom(&[TWICE]);
+        assert!(readings[0].answered, "unique name: {readings:?}");
+        sink.take();
+
+        worker
+            .user_pids
+            .lock()
+            .unwrap()
+            .push(pid(SECOND, " oil LEVEL ", "220101", "A"));
+        worker.rebuild_chains();
+        // Only the first value comes into the round; the saved one still
+        // makes the name unclear.
+        for _ in 0..2 {
+            let (_, readings, _) = worker.ask_custom(&[TWICE]);
+            assert!(!readings[0].answered, "{readings:?}");
+        }
+        let events = sink.take();
+        let logs: Vec<String> = Collect::named(&events, "log_line")
+            .iter()
+            .filter_map(|e| e["line"].as_str().map(str::to_string))
+            .filter(|line| line.contains("221001") && line.contains("220101"))
+            .collect();
+        assert_eq!(logs.len(), 1, "{events:?}");
+        assert!(
+            logs[0].contains("Oil level") && logs[0].contains("oil LEVEL"),
+            "{logs:?}"
+        );
+
+        // Both in the round, in either order, is no clearer.
+        let list = worker.user_pids.lock().unwrap().clone();
+        for reversed in [false, true] {
+            let mut round = list.clone();
+            if reversed {
+                round.reverse();
+            }
+            let mut readings = vec![caruspex_record::CustomReading::default(); round.len()];
+            let mut asks = caruspex_record::RoundAsks::default();
+            asks.own.insert(OIL, caruspex_record::AskOutcome::Value);
+            asks.own.insert(SECOND, caruspex_record::AskOutcome::Value);
+            let at = round.iter().position(|p| p.key == TWICE).unwrap();
+            readings[at].answered = true;
+            worker.follow_chains_for_answered(&round, &mut readings, &asks);
+            assert!(!readings[at].answered, "{readings:?}");
+        }
+
+        worker.user_pids.lock().unwrap().retain(|p| p.key != SECOND);
+        worker.rebuild_chains();
+        let (_, readings, _) = worker.ask_custom(&[TWICE]);
+        assert!(readings[0].answered, "unique again: {readings:?}");
+    }
+}

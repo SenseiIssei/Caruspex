@@ -728,5 +728,10 @@
   "id": "c3607",
   "de": "Die Abfrage ist schneller eingestellt, als das Auto liefern kann: eine Runde dauerte %1 s, eingestellt sind %2 s.",
   "en": "The polling cycle is set faster than the car can deliver: a round took %1 s, the setting gives %2 s."
- }
+ },
+{
+ "id": "c3608",
+ "de": "Mehrere Werte heißen gleich, daher wird keinem davon gefolgt: %1.",
+ "en": "Several values have the same name, so none of them is followed: %1."
+}
 ]
