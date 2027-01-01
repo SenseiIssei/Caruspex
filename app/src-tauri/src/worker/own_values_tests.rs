@@ -2762,3 +2762,84 @@ fn only_a_pack_of_a_traction_battery_gives_battery_values() {
     let readings = vec![reading; other.len()];
     assert!(worker.battery_rows_after(&other, &readings).is_empty());
 }
+
+fn fuel_row(pid: i32, value: f64, time: f64) -> crate::rows::LiveRow {
+    crate::rows::LiveRow {
+        pid,
+        value,
+        time,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn fuel_counts_as_requested_only_when_the_cars_fuel_source_is_requested() {
+    use caruspex_record::BuiltInDerived;
+    let (mut w, _) = worker();
+    // The car has [015E], so that is its fuel source.
+    w.supported = [0x0C, 0x0D, 0x5E, 0x9D].into();
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(w.poll_pids.contains(&0x0C), "{:?}", w.poll_pids);
+    assert!(
+        !w.fuel_totals.fuel_in_plan,
+        "[010C] alone is not the fuel source"
+    );
+
+    w.handle(Job::StartLive(vec![0x0C, 0x9D]));
+    assert!(
+        !w.fuel_totals.fuel_in_plan,
+        "[019D] is not the fuel source of a car that has [015E]"
+    );
+
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+    w.feed_fuel_economy(&[fuel_row(0x0D, 60.0, 0.0), fuel_row(0x5E, 4.0, 0.0)]);
+    w.feed_fuel_economy(&[fuel_row(0x0D, 60.0, 1.0), fuel_row(0x5E, 4.0, 1.0)]);
+    assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRate), Some(4.0));
+    let fuel_before = w.fuel_totals.integrator.snapshot().fuel_all_time_l;
+    assert!(fuel_before > 0.0);
+
+    // The fuel source leaves the plan, [010C] stays: fuel is not requested,
+    // and val{FuelRate} is invalid while it is not.
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(!w.fuel_totals.fuel_in_plan);
+    assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRate), None);
+
+    // Back after 2 s: the time fuel was not requested adds nothing.
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    w.feed_fuel_economy(&[fuel_row(0x5E, 4.0, 3.0)]);
+    let fuel_back = w.fuel_totals.integrator.snapshot().fuel_all_time_l;
+    assert_eq!(fuel_back, fuel_before);
+    w.feed_fuel_economy(&[fuel_row(0x5E, 4.0, 4.0)]);
+    assert!(w.fuel_totals.integrator.snapshot().fuel_all_time_l > fuel_back);
+}
+
+#[test]
+fn a_chain_on_the_fuel_source_counts_only_while_its_inputs_are_requested() {
+    let (mut w, _) = worker();
+    w.supported = [0x0C, 0x0D, 0x5E].into();
+    w.handle(Job::SetOwnValues(with_chain(
+        "pid:015E",
+        vec![source(0, OIL)],
+    )));
+    // Nothing asks for [015E]: the chain exists but does not run.
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(!w.fuel_totals.fuel_in_plan, "{:?}", w.poll_pids);
+
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    assert!(w.poll_pids.contains(&OIL) || w.polled_custom().contains(&OIL));
+    assert!(w.fuel_totals.fuel_in_plan, "{:?}", w.poll_pids);
+}
+
+#[test]
+fn a_running_trip_polls_019d_when_it_is_the_cars_fuel_source() {
+    let (mut w, _) = worker();
+    w.supported = [0x04, 0x0C, 0x0D, 0x2F, 0x9D].into();
+    assert_eq!(w.chosen_fuel_source_pids(), vec![0x9D]);
+    w.handle(Job::SetTripRunning(true));
+    assert!(w.trip_poll_pids.contains(&0x9D), "{:?}", w.trip_poll_pids);
+    assert!(w.poll_pids.contains(&0x9D), "{:?}", w.poll_pids);
+    assert!(w.poll_pids.contains(&0x0D), "{:?}", w.poll_pids);
+    assert!(w.fuel_totals.fuel_in_plan);
+}

@@ -424,7 +424,7 @@ enum SlotState {
         prev: f64,
         last_time: f64,
         /// False after any gap event (disconnect, pause, failed/invalid reading,
-        /// dropped from polling, explicit demo jump, or backwards clock).
+        /// no longer requested, explicit demo jump, or backwards clock).
         open: bool,
     },
     Rate {

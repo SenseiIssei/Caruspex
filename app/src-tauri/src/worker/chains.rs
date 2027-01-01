@@ -623,6 +623,35 @@ impl Worker {
         self.chain_of(&ChainTarget::StandardPid(pid))
     }
 
+    /// Whether a chain that is running now produces this standard PID, and
+    /// every input the chain reads is requested: asked of the car, or produced
+    /// by another running chain whose own inputs are requested.
+    pub(super) fn chain_delivers_requested(&self, pid: i32) -> bool {
+        self.chain_delivers_within(pid, &mut Vec::new())
+    }
+
+    fn chain_delivers_within(&self, pid: i32, seen: &mut Vec<i32>) -> bool {
+        if seen.contains(&pid) {
+            return false;
+        }
+        let Some(run) = self.chains.runs.iter().find(|r| r.pid == pid) else {
+            return false;
+        };
+        let chain = &run.chain;
+        seen.push(pid);
+        let asked = |p: &i32| self.poll_pids.contains(p);
+        let ok = (!chain.native || asked(&pid))
+            && chain.raw_pids.iter().all(asked)
+            && chain.pids.iter().all(|p| {
+                asked(p)
+                    || (self.chains.runs.iter().any(|r| r.pid == *p)
+                        && self.chain_delivers_within(*p, seen))
+            })
+            && chain.keys.iter().all(|k| self.polled_custom().contains(k));
+        seen.pop();
+        ok
+    }
+
     /// Whether a chain decides what this standard PID shows, also by showing
     /// nothing.
     pub(super) fn is_chained(&self, pid: i32) -> bool {

@@ -447,8 +447,8 @@ impl Worker {
         !row.reason.is_empty() || !row.value.is_finite()
     }
 
-    /// Gap events of failed readings in one tick, and of inputs dropped from
-    /// polling. Called for every tick of the live loop.
+    /// Gap events of failed readings in one tick. Called for every tick of
+    /// the live loop.
     pub(super) fn note_fuel_economy_gaps(&mut self, rows: &[LiveRow], asked_missing: &[i32]) {
         if !self.own.integrator_on {
             return;
@@ -483,34 +483,43 @@ impl Worker {
         self.note_fuel_economy_gaps(&[], &[pid]);
     }
 
-    fn chain_delivers(&self, pid: i32) -> bool {
-        self.pid_chain(pid).is_some()
+    /// Whether this input is requested now: the car is asked for it, or a
+    /// running chain produces it from inputs that are requested.
+    fn input_requested(&self, pid: i32) -> bool {
+        self.poll_pids.contains(&pid) || self.chain_delivers_requested(pid)
     }
 
-    /// A value dropped from polling is a gap event of that input. Checks the
+    /// Whether fuel is requested now: the car's fuel source is requested, all
+    /// of its inputs for speed density. A truck sends spn{183} by itself.
+    fn fuel_requested(&self) -> bool {
+        if self.truck_connected() {
+            return true;
+        }
+        let source = self.chosen_fuel_source_pids();
+        !source.is_empty() && source.iter().all(|&pid| self.input_requested(pid))
+    }
+
+    /// An input that is no longer requested is not a gap: nobody asks for it
+    /// any more. Its open interval is closed all the same, so the time it was
+    /// not requested adds nothing, and its last value is cleared, so values
+    /// that depend on it are invalid while it is not requested. Checks the
     /// current polling plan against the previous one.
     pub(super) fn note_fuel_economy_plan(&mut self) {
-        let planned = |pid: i32| {
-            self.poll_pids.contains(&pid)
-                || self.fuel_poll_pids.contains(&pid)
-                || self.trip_poll_pids.contains(&pid)
-                || self.cal_poll_pids.contains(&pid)
-        };
-        let speed = planned(0x0D) || self.chain_delivers(0x0D);
-        let fuel = Self::FUEL_INPUTS.iter().any(|&p| planned(p))
-            || self.truck_connected()
-            || self.chain_delivers(0x5E);
+        let speed = self.input_requested(0x0D);
+        let fuel = self.fuel_requested();
         if self.fuel_totals.plan_known {
             if self.fuel_totals.speed_in_plan && !speed {
-                self.fuel_totals.integrator.on_speed_gap();
+                self.fuel_totals.integrator.on_speed_not_requested();
             }
             if self.fuel_totals.fuel_in_plan && !fuel {
-                self.fuel_totals.integrator.on_fuel_gap();
+                self.fuel_totals.integrator.on_fuel_not_requested();
             }
         }
-        self.fuel_totals.speed_in_plan = speed;
-        self.fuel_totals.fuel_in_plan = fuel;
-        self.fuel_totals.plan_known = true;
+        if self.fuel_totals.plan_known || speed || fuel {
+            self.fuel_totals.speed_in_plan = speed;
+            self.fuel_totals.fuel_in_plan = fuel;
+            self.fuel_totals.plan_known = true;
+        }
     }
 
     /// Feeds live rows into the integrator of distance and fuel, whether a
@@ -550,7 +559,12 @@ impl Worker {
         if let Some((speed, t)) = speed {
             self.fuel_totals.integrator.feed_speed(speed, t);
         }
-        if let Some(t) = fuel_time {
+        // While the fuel source is not requested, a reading of some other
+        // fuel input (for example [010B] shown on its own) says nothing about
+        // a requested fuel source: it is neither fed nor a gap.
+        if let Some(t) = fuel_time
+            && (!self.fuel_totals.plan_known || self.fuel_totals.fuel_in_plan)
+        {
             match compute_fuel_rate(&self.fuel_totals.rate_inputs(), &self.car_settings) {
                 Some(rate) => (self.fuel_totals.integrator).feed_fuel_rate(rate.litres_per_hour, t),
                 None => self.fuel_totals.integrator.on_fuel_gap(),

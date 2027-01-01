@@ -331,7 +331,7 @@ impl EquationValues for SingleRate {
 /// Distance and fuel are two independent `INTEGRAL(x)` accumulators. Each
 /// counts only intervals between consecutive good readings of its own input
 /// and skips its own gap events (disconnect, pause, exclusive scan, failed or
-/// invalid reading, dropped from polling, backwards clock) and every interval
+/// invalid reading, backwards clock) and every interval
 /// longer than [`MAX_GAP_SECS`].
 /// Totals accumulate continuously independent of whether a trip is running.
 pub struct FuelEconomyIntegrator {
@@ -478,18 +478,30 @@ impl FuelEconomyIntegrator {
         self.on_gap_all();
     }
 
-    /// Gap event affecting only speed (failed/invalid reading or dropped from polling).
+    /// Gap event affecting only speed (failed/invalid reading).
     pub fn on_speed_gap(&mut self) {
         self.state.mark_gap(DIST_STATE_KEY);
         self.speed_open = false;
         self.last_speed_kmh = None;
     }
 
-    /// Gap event affecting only fuel rate (failed/invalid reading or dropped from polling).
+    /// Gap event affecting only fuel rate (failed/invalid reading).
     pub fn on_fuel_gap(&mut self) {
         self.state.mark_gap(FUEL_STATE_KEY);
         self.fuel_open = false;
         self.last_fuel_rate_lph = None;
+    }
+
+    /// Speed is no longer requested: closes the open distance interval and
+    /// forgets the last speed, without this being a failed reading.
+    pub fn on_speed_not_requested(&mut self) {
+        self.on_speed_gap();
+    }
+
+    /// Fuel is no longer requested: closes the open fuel interval and forgets
+    /// the last fuel rate, without this being a failed reading.
+    pub fn on_fuel_not_requested(&mut self) {
+        self.on_fuel_gap();
     }
 
     /// Feeds one speed reading (km/h) at `now_secs`. Rejects negative,

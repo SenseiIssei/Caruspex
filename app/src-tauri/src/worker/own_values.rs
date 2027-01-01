@@ -515,6 +515,8 @@ impl Worker {
             }
         }
         self.share_out_chains(pids);
+        // The plan just changed: note now which inputs are requested.
+        self.note_fuel_economy_plan();
     }
 
     /// The car has said which standard PIDs it has.
@@ -642,6 +644,9 @@ impl Worker {
     /// Values over time start anew once they are not read any more.
     pub(super) fn forget_unread(&mut self, before: &[i32]) {
         let now = self.polled_with_sources();
+        // A value that is not read any more is not requested. Its open
+        // interval is closed all the same, so nothing is added across the
+        // time it was not read, and a kept value is saved that way.
         for key in before.iter().filter(|k| !now.contains(k)) {
             self.equation_state.mark_gap(*key);
         }
