@@ -14,6 +14,22 @@ impl Worker {
         self.calibration.borrow_mut().finish();
     }
 
+    /// The statistics count with the engine of the car they belong to. The
+    /// interface learns of another car before the worker has saved the
+    /// previous one, so it does not set the engine: the worker does, after
+    /// saving and after restoring. A car without its own values counts as
+    /// the interface does by default: petrol, 1.4 litres.
+    pub(super) fn apply_statistics_engine(&self) {
+        if self.own.car.is_empty() {
+            return;
+        }
+        let engine = crate::measure::EngineArg {
+            fuel: self.car_settings.engine_fuel.map_or(1, |fuel| fuel as i32),
+            displacement_litres: self.car_settings.displacement_litres.unwrap_or(1.4),
+        };
+        self.sink.set_car_statistics_engine(engine);
+    }
+
     /// Ends the trip computer's trip when another car is chosen during a
     /// connection. After a lost link the trip page still decides whether the
     /// trip goes on, so a switch without a connection leaves it alone.
@@ -42,16 +58,6 @@ impl Worker {
     /// car. The connection itself, its supported values and the settings of
     /// the newly chosen car stay
     pub(super) fn clear_car_memory(&mut self) {
-        self.clear_car_memory_for(false);
-    }
-
-    /// Clears the car's data after its connection ended. Only the fault watch
-    /// keeps what an automatic reconnection needs.
-    pub(super) fn clear_car_memory_after_disconnect(&mut self) {
-        self.clear_car_memory_for(true);
-    }
-
-    fn clear_car_memory_for(&mut self, disconnecting: bool) {
         self.forget_chain_states();
         self.equation_state.reset_all();
         self.forget_chain_inputs();
@@ -67,11 +73,7 @@ impl Worker {
         self.poll_index = 0;
         self.custom_turn = false;
         self.silence.forget();
-        if disconnecting {
-            self.watch.connection_ended();
-        } else {
-            self.watch.start_over();
-        }
+        self.watch.start_over();
         self.found_units.clear();
         self.other_bus_units.clear();
         self.gm_scan = false;

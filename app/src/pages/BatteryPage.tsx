@@ -116,8 +116,6 @@ export default function BatteryPage() {
     recordingRef.current = 0;
     watching.current = false;
     setRecording(0);
-    setVolts(null);
-    setHistory([]);
   }, [connected]);
 
   useCarSwitch(() => {

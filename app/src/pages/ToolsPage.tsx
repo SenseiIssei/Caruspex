@@ -86,16 +86,12 @@ export default function ToolsPage() {
   const [replies, setReplies] = useState<string[]>([]);
   const repliesRef = useRef<HTMLTextAreaElement>(null);
 
-  // setConnected(false) and another car empty what belonged to the last car.
-  const forget = () => {
+  // Another car empties what belonged to the last car. A disconnect keeps it.
+  useCarSwitch(() => {
     setReadiness(null);
     setDetail(null);
     setInfo(null);
-  };
-  useEffect(() => {
-    if (!connected) forget();
-  }, [connected]);
-  useCarSwitch(forget);
+  });
 
   useBackendEvent("status", ({ row }) => {
     setReadiness(readinessFrom(row));

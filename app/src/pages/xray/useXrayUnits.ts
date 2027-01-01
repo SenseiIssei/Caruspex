@@ -85,12 +85,7 @@ export function useXrayUnits({
     setAsking(null);
   });
   useBackendEvent("kkl_connected", ({ connected: on }) => setKklOpen(on));
-  useEffect(() => {
-    if (connected) return;
-    setKklRows([]);
-    setScanning(null);
-    setAsking(null);
-  }, [connected]);
+  // A disconnect keeps the units found; another car does not.
   useCarSwitch(() => {
     if (askTimer.current !== null) window.clearTimeout(askTimer.current);
     askTimer.current = null;

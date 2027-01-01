@@ -23,10 +23,6 @@ export function LifetimeCard() {
     setReading(false);
     lifetimeStore.set({ row: read, asked: true });
   });
-  // Another car, or the same one after a break: only the latter keeps them.
-  useBackendEvent("connected", ({ again }) => {
-    if (!again) lifetimeStore.set({ row: null, asked: false });
-  });
   useBackendEvent("car_switched", () => setReading(false));
   useBackendEvent("closed", () => setReading(false));
 

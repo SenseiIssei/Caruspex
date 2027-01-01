@@ -437,6 +437,12 @@ impl Worker {
                 }
             }))
             .collect();
+        // After a disconnect the interface names no car (car: ""). That is
+        // not another car: the last car stays, with what was read from it,
+        // until another car of the Garage is named.
+        if own.car.is_empty() && !self.own.car.is_empty() {
+            return;
+        }
         let leaving = !self.own.car.is_empty() && self.own.car != own.car;
         if leaving {
             self.save_car_memory();
@@ -467,6 +473,7 @@ impl Worker {
             let trip = self.end_trip_for_car_switch();
             self.clear_car_memory();
             self.restore_car_recent(false);
+            self.apply_statistics_engine();
             self.emit(
                 "car_switched",
                 json!({ "car": self.own.car, "previous": was.car, "trip": trip }),
@@ -477,6 +484,10 @@ impl Worker {
             self.forget_chain_states();
             self.forget_chain_inputs();
             self.restore_car_recent(true);
+            self.apply_statistics_engine();
+        } else {
+            // The same car with another engine: its statistics follow it.
+            self.apply_statistics_engine();
         }
         self.rebuild_chains();
         self.keep_others(&was, kept_stages);

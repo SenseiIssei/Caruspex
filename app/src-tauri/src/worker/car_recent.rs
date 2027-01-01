@@ -260,11 +260,6 @@ impl Worker {
         });
     }
 
-    /// The recent data was saved and cleared when the connection ended.
-    pub(super) fn car_recent_cleared(&mut self) {
-        self.car_recent.owner = None;
-    }
-
     /// A connection is ready. Restores what the last disconnect cleared, or
     /// separates a demo or recording from the real car.
     pub(super) fn car_recent_connected(&mut self) {

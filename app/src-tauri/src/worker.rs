@@ -148,6 +148,8 @@ pub trait Sink: Send + Sync + 'static {
     ) -> Result<(), String> {
         Ok(())
     }
+    /// The engine the statistics count the fuel with.
+    fn set_car_statistics_engine(&self, _engine: crate::measure::EngineArg) {}
     /// Ends the trip of the previous car and clears its trip computer.
     fn end_trip_for_car_switch(&self, _config: crate::measure::TripConfigArg) -> Option<Value> {
         None

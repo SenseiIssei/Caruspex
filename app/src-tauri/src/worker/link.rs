@@ -259,9 +259,10 @@ impl Worker {
         self.sync_background_service();
         self.save_car_recent();
         self.end_live();
-        self.clear_car_memory_after_disconnect();
-        self.fuel_totals.integrator.reset_recent();
-        self.car_recent_cleared();
+        // The connection ended, but the car may come back: what was read
+        // stays until another car is there. Only the fault watch puts its
+        // codes aside for an automatic reconnection.
+        self.watch.connection_ended();
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();

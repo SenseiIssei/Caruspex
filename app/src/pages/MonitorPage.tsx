@@ -2,7 +2,7 @@
 // checks by itself. Instead of just pass or fail it reports the measured
 // value with its limits, so a component close to its limit shows long
 // before the warning lamp comes on.
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { call, type MonitorRow, type OxygenRow } from "../api";
 import { Icon } from "../components/Icon";
 import { LimitDrift } from "../components/LimitDrift";
@@ -87,11 +87,7 @@ export default function MonitorPage() {
     setExportEnabled(false);
     setStatus(tr("Noch nichts ausgelesen."));
   };
-  const resetMonitors = useRef(forget);
-  useEffect(() => {
-    if (!connected) resetMonitors.current();
-  }, [connected]);
-  useCarSwitch(() => resetMonitors.current());
+  useCarSwitch(forget);
 
   useBackendEvent("identity", (payload) => setIdentity(payload));
 

@@ -187,6 +187,13 @@ impl Sink for TauriSink {
             .restore(&saved, add_current)
     }
 
+    fn set_car_statistics_engine(&self, engine: crate::measure::EngineArg) {
+        match self.statistics.lock() {
+            Ok(mut statistics) => statistics.set_engine(engine),
+            Err(e) => eprintln!("statistics: {e}"),
+        }
+    }
+
     fn end_trip_for_car_switch(&self, config: crate::measure::TripConfigArg) -> Option<Value> {
         match self.trip.lock() {
             Ok(mut trip) => Some(trip.end_for_car_switch(config)),
