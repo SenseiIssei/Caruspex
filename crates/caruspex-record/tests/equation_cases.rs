@@ -1423,3 +1423,35 @@ fn derived_fuel_car_settings_follow_fuel_type() {
     assert_eq!(CarSetting::FuelDensity.value(&unset), None);
     assert_eq!(CarSetting::FuelCO2.value(&unset), None);
 }
+
+#[test]
+fn integral_gap_limit_follows_the_polling_cycle() {
+    let eq = TorqueEquation::new("INTEGRAL(A)");
+    // A slow cycle of 6 s: the first interval is over the 5 s start limit and
+    // adds nothing, the next ones count once the median is 6 s (limit 18 s).
+    let mut state = EquationState::new();
+    let mut t = 0.0;
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 0.0);
+    t += 6.0;
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 0.0);
+    t += 6.0;
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 60.0);
+    // One missed reply: 12 s, within 18 s.
+    t += 12.0;
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 180.0);
+    // A pause of 40 s adds nothing.
+    t += 40.0;
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, t).unwrap(), 180.0);
+
+    // A fast cycle of 0.2 s keeps the 5 s floor: a 3 s Bluetooth hiccup counts.
+    let mut state = EquationState::new();
+    let mut t = 0.0;
+    for _ in 0..10 {
+        eq.evaluate_at(&[10], &mut state, 2, t).unwrap();
+        t += 0.2;
+    }
+    let before = eq.evaluate_at(&[10], &mut state, 2, t).unwrap();
+    t += 3.0;
+    let after = eq.evaluate_at(&[10], &mut state, 2, t).unwrap();
+    assert!(after > before, "{before} {after}");
+}

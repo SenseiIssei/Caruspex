@@ -336,10 +336,17 @@ nothing, regardless of how short the gap is:
 - an explicit demo-clock jump;
 - a backwards clock step.
 
-In your own formulas there is no time-based gap limit: when the computer sleeps
-with the connection open, the whole pause counts as one interval. The distance
-and fuel totals below do have one. They leave out every interval longer than
-5 seconds, as the trip computer does.
+`INTEGRAL(x)` also leaves out an interval that is longer than the gap limit.
+The gap limit follows how often the input is read: it is 3 times the median of
+the recent intervals, at least 5 seconds and at most 30 seconds. A gap is an
+interval longer than 30 seconds, or one that a gap event lies in, and gaps are
+left out of the median. So at a slow polling cycle of 3 seconds the limit is
+9 seconds, and one missed reply still counts. The distance and fuel totals and
+the trip computer use the same limit.
+
+Before, `INTEGRAL(x)` had no time limit, and a pause with the connection open
+counted as one interval. Such a pause now adds nothing when it is longer than
+the gap limit.
 
 ## Override chains
 

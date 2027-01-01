@@ -3629,3 +3629,106 @@ fn only_different_values_make_a_reference_unclear() {
     let list = [named("Oil ", "a", "B", 0), named("oil", "b", "A", 1)];
     assert_eq!(ambiguities("val{Oil}", &list)[0].reference, "val{Oil}");
 }
+
+// ---------------------------------------------------------------------------
+// Answered state of calculated values (#681). Answers in the form an ELM327
+// gives them on CAN.
+// ---------------------------------------------------------------------------
+
+fn calc(key: i32, name: &str, equation: &str) -> CustomPid {
+    CustomPid {
+        key,
+        name: name.into(),
+        equation: equation.into(),
+        ..CustomPid::default()
+    }
+}
+
+fn answered_of(readings: &[caruspex_record::CustomReading], i: usize) -> (bool, bool) {
+    (readings[i].ok, readings[i].answered)
+}
+
+#[test]
+fn answered_follows_named_values_and_counts_only_asked_inputs() {
+    let _lang = german();
+    let named_speed = CustomPid {
+        key: 10,
+        name: "Speed".into(),
+        request: "010D".into(),
+        equation: "A".into(),
+        ..CustomPid::default()
+    };
+    let list = [
+        named_speed,
+        calc(11, "Twice", "2*val{Speed}"),
+        calc(12, "Plus", "val{Twice}+1"),
+        calc(13, "Constant", "5"),
+        calc(14, "Fallback", "COALESCE([015E]:[0110]*0.32)"),
+    ];
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|010D", &["7E803410D32"]);
+    car.set_frames("7DF|0110", &["7E804411001F4"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    // The car has 0110 and 010D, not 015E.
+    reader.set_supported_pids([0x0D, 0x10].into_iter().collect());
+    let readings = reader.read_all(&list);
+    assert_eq!(answered_of(&readings, 1), (true, true), "val{{Speed}}: {readings:?}");
+    assert_eq!(answered_of(&readings, 2), (true, true), "through two names");
+    assert_eq!(answered_of(&readings, 3), (true, false), "no car input: neither");
+    assert_eq!(
+        answered_of(&readings, 4),
+        (true, true),
+        "015E not on this car, not asked, 0110 gave a value"
+    );
+    assert!(reader.round_asks().replied);
+    drop(reader);
+    assert_eq!(car.count("015E"), 0);
+}
+
+#[test]
+fn answered_is_false_when_an_asked_input_stays_silent_or_refuses() {
+    let _lang = german();
+    let list = [
+        calc(20, "Sum", "[010C]+[010D]"),
+        calc(21, "Fallback", "COALESCE([010C]:[010D])"),
+    ];
+    // 010C refused (7F 01 12), 010D answered.
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|010C", &["7E8037F0112"]);
+    car.set_frames("7DF|010D", &["7E803410D32"]);
+    let readings = CustomPidReader::new(&mut car.elm).read_all(&list);
+    assert_eq!(answered_of(&readings, 0), (false, false), "{readings:?}");
+    assert_eq!(
+        answered_of(&readings, 1),
+        (true, true),
+        "result from 010D although 010C refused"
+    );
+
+    // 010C silent, 010D answered.
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|010C", &["NO DATA"]);
+    car.set_frames("7DF|010D", &["7E803410D32"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert_eq!(answered_of(&readings, 0), (false, false), "{readings:?}");
+    assert!(reader.round_asks().replied, "010D replied");
+
+    // Both silent: nothing replied.
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|010C", &["NO DATA"]);
+    car.set_frames("7DF|010D", &["NO DATA"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert!(!readings[1].ok);
+    assert!(!readings[1].answered);
+    assert!(!reader.round_asks().replied);
+
+    // Only refusals: the formula has no result, but the car replied.
+    let mut car = ScriptCar::new();
+    car.set_frames("7DF|010C", &["7E8037F0112"]);
+    car.set_frames("7DF|010D", &["7E8037F0112"]);
+    let mut reader = CustomPidReader::new(&mut car.elm);
+    let readings = reader.read_all(&list);
+    assert!(!readings[1].answered);
+    assert!(reader.round_asks().replied, "a refusal is a reply");
+}
