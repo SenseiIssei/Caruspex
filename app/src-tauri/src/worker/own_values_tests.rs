@@ -365,9 +365,24 @@ fn a_text_and_what_is_missing_or_wrong_are_never_a_zero() {
             ("", 7.0, true),
         ]
     );
-    // A value that is there without the car says nothing about the car.
+    // The demo car refuses 22FFF1 (7F 22 31). The fallback constant is the
+    // formula's result, but the value itself was not answered by the car.
+    // For whether the car is still there, the refusal is a reply (#681).
     let (_, readings, answered) = worker.ask_custom(&[FALLBACK]);
     assert!(readings[0].ok);
+    assert!(!readings[0].answered);
+    assert_eq!(answered, 1);
+
+    // A value that is there without asking the car says nothing about the car.
+    const CONSTANT: i32 = USER_KEY_BASE + 8;
+    worker
+        .user_pids
+        .lock()
+        .unwrap()
+        .push(pid(CONSTANT, "Constant", "", "7"));
+    let (_, readings, answered) = worker.ask_custom(&[CONSTANT]);
+    assert!(readings[0].ok);
+    assert!(!readings[0].answered);
     assert_eq!(answered, 0);
     sink.take();
 }
@@ -1042,7 +1057,8 @@ fn integral_gap_events_fire_on_pause_drop_timing_and_quiet_probe() {
     w.obd_ready = true;
     w.cal_poll_pids = vec![0x0D];
 
-    // Seed a custom INTEGRAL(x) slot at t=0 -> t=10 (value 10.0 => area 100.0).
+    // Seed a custom INTEGRAL(x) slot at t=0 -> t=5 (value 10.0 => area 50.0).
+    // 5 s is within the gap limit of 5 s, used before any polling cycle is known.
     let eq = TorqueEquation::new("INTEGRAL(A)");
     let k = 10_001;
     let tables = LookupTables::default();
@@ -1053,19 +1069,19 @@ fn integral_gap_events_fire_on_pause_drop_timing_and_quiet_probe() {
             .unwrap()
     };
     let _ = eval_at(&mut w.equation_state, 0.0);
-    let v1 = eval_at(&mut w.equation_state, 10.0);
-    assert!((v1 - 100.0).abs() < 1e-6);
+    let v1 = eval_at(&mut w.equation_state, 5.0);
+    assert!((v1 - 50.0).abs() < 1e-6);
 
     // Pause (stop_page_live) while background polling stays active must close
     // the custom INTEGRAL(x) slot so the next reading at t=100 adds nothing.
     w.page_live = true;
     w.stop_page_live();
     let v2 = eval_at(&mut w.equation_state, 100.0);
-    assert!((v2 - 100.0).abs() < 1e-6, "pause added across gap: {v2}");
+    assert!((v2 - 50.0).abs() < 1e-6, "pause added across gap: {v2}");
 
-    // Next consecutive good reading at t=110 adds 10 * 10 = 100 -> 200.0.
-    let v3 = eval_at(&mut w.equation_state, 110.0);
-    assert!((v3 - 200.0).abs() < 1e-6);
+    // Next consecutive good reading at t=105 adds 10 * 5 = 50 -> 100.0.
+    let v3 = eval_at(&mut w.equation_state, 105.0);
+    assert!((v3 - 100.0).abs() < 1e-6);
 
     // Starting an exclusive performance run (StartTiming) marks a gap on both
     // the shared integrator and custom INTEGRAL(x).
@@ -1087,7 +1103,7 @@ fn integral_gap_events_fire_on_pause_drop_timing_and_quiet_probe() {
     );
     let v4 = eval_at(&mut w.equation_state, 500.0);
     assert!(
-        (v4 - 200.0).abs() < 1e-6,
+        (v4 - 100.0).abs() < 1e-6,
         "StartTiming bridged custom INTEGRAL gap: {v4}"
     );
 
