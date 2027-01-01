@@ -483,12 +483,8 @@ fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
     );
     let mut timing = DemoTiming::preset(Preset::Measure);
     timing.app_processing = AppProcessing::Zero;
-    let mut h = DemoHarness::with_debug(
-        DemoVehicleChoice::Builtin,
-        timing,
-        Some(file.text()),
-        debug,
-    );
+    let mut h =
+        DemoHarness::with_debug(DemoVehicleChoice::Builtin, timing, Some(file.text()), debug);
     if debug {
         h.worker.demo_config.as_mut().unwrap().debug_clock_events = true;
     } else {
@@ -511,9 +507,7 @@ fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
     let worker = h.worker;
     let thread = std::thread::spawn(move || worker.run(rx));
     let started = std::time::Instant::now();
-    while !clock.is_paused()
-        && started.elapsed() < std::time::Duration::from_secs(10)
-    {
+    while !clock.is_paused() && started.elapsed() < std::time::Duration::from_secs(10) {
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
     // Ask for the state: a barrier after the last idle skip, and a read that
@@ -596,12 +590,8 @@ fn script_event_log_is_appended_only_in_debugging_mode() {
     assert!(off.events("demo_script_event").is_empty());
     assert_eq!(std::fs::read_to_string(&events_path).unwrap(), "old run\n");
 
-    let mut on = DemoHarness::with_debug(
-        DemoVehicleChoice::Builtin,
-        timing,
-        Some(file.text()),
-        true,
-    );
+    let mut on =
+        DemoHarness::with_debug(DemoVehicleChoice::Builtin, timing, Some(file.text()), true);
     on.worker.jump_demo_clock(3.0).unwrap();
     let logged = on.events("demo_script_event");
     assert_eq!(logged.len(), 2, "{logged:?}");
