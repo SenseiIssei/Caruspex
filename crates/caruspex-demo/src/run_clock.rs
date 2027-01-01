@@ -1846,7 +1846,7 @@ mod tests {
         let waiter = clock.clone();
         let (done_tx, done_rx) = std::sync::mpsc::channel();
         let thread = std::thread::Builder::new()
-            .name("paused-clock-wait".into())
+            .name("paused-wait".into())
             .spawn(move || {
                 let result = waiter.wait_until_scheduled(target);
                 done_tx.send(result).unwrap();
@@ -1855,11 +1855,11 @@ mod tests {
         std::thread::sleep(Duration::from_millis(80));
         assert!(done_rx.try_recv().is_err(), "paused wait returned early");
         #[cfg(target_os = "linux")]
-        let before = voluntary_switches("paused-clock-wait");
+        let before = voluntary_switches("paused-wait");
         std::thread::sleep(Duration::from_millis(400));
         #[cfg(target_os = "linux")]
         {
-            let after = voluntary_switches("paused-clock-wait");
+            let after = voluntary_switches("paused-wait");
             // A 5 ms poll would wake about 80 times in 400 ms.
             assert!(
                 after.saturating_sub(before) < 10,
