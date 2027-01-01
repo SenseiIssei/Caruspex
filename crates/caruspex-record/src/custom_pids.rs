@@ -382,4 +382,25 @@ mod curve_sample_tests {
         assert!((shown - 30.0).abs() < 1e-9, "{shown}");
         assert_eq!(samples[0].pid_key, 7);
     }
+
+    #[test]
+    fn an_inline_curve_notes_its_input_and_a_chain_stage_notes_its_standard_pid() {
+        let tables = LookupTables::from_raw(BTreeMap::new());
+        let eq = TorqueEquation::new("INTERP(A:0=0:255=100)");
+        start_curve_samples();
+        eq.value_with_tables(&[51u8], &super::equation::NoValues, None, 9, 0.0, &tables)
+            .unwrap();
+        {
+            let _owner = super::equation::curve_owner(0x2F);
+            eq.value_with_tables(&[102u8], &super::equation::NoValues, None, -5, 0.0, &tables)
+                .unwrap();
+        }
+        let samples = take_curve_samples();
+        assert_eq!(samples.len(), 2, "{samples:?}");
+        assert_eq!(samples[0].name, "");
+        assert!((samples[0].x - 51.0).abs() < 1e-9, "{samples:?}");
+        assert!((samples[0].y - 20.0).abs() < 1e-9, "{samples:?}");
+        assert_eq!((samples[0].pid_key, samples[0].owner), (9, 9));
+        assert_eq!((samples[1].pid_key, samples[1].owner), (-5, 0x2F));
+    }
 }

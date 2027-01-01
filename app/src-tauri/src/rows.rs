@@ -109,6 +109,15 @@ pub struct LiveRow {
     /// else empty.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub reason: String,
+    /// `fuel_gauge_stops_at_percent:012F` of the Garage, put forward through
+    /// the fuel curve and the chain stages after it, in the unit of the fuel
+    /// level row. Only on that row, and only while a page asks for
+    /// val{FuelBelowEmptyPercent} (the optional fuel tile).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fuel_gauge_stops_at_shown: Option<f64>,
+    /// `fuel_reliable_from_percent:012F`, put forward the same way.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fuel_reliable_from_shown: Option<f64>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

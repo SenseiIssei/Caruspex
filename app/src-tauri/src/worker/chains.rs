@@ -1280,3 +1280,237 @@ impl Worker {
         }
     }
 }
+
+/// No live values: for working out a formula that reads none besides its
+/// curve.
+struct NoLiveValues;
+
+impl EquationValues for NoLiveValues {
+    fn baro_psi(&self) -> Option<f64> {
+        None
+    }
+    fn named(&self, _name: &str) -> Option<EquationValue> {
+        None
+    }
+    fn by_pid(&self, _pid: &str) -> Option<EquationValue> {
+        None
+    }
+}
+
+/// The output of a formula with its single curve giving the curve value of
+/// `x`, when the formula reads nothing live outside the input of the curve.
+fn curve_formula_at(
+    formula: &Formula,
+    helpers: &[(String, Formula)],
+    x: f64,
+    tables: &caruspex_record::LookupTables,
+) -> Option<f64> {
+    if helpers.iter().any(|(_, h)| h.equation.interp_count() > 0) {
+        return None;
+    }
+    if formula.equation.reads_live_outside_interp_input() != Some(false) {
+        return None;
+    }
+    let y = formula.equation.interp_table_at(x, tables)?;
+    formula
+        .equation
+        .value_with_interp_constant(y, &NoLiveValues, tables)
+}
+
+/// A later stage worked out with `input` going in, when it only depends on
+/// its input and keeps no state over time.
+fn later_stage_at(
+    stage: &Stage,
+    input: f64,
+    unit: &str,
+    tables: &caruspex_record::LookupTables,
+) -> Option<f64> {
+    let formula = stage.formula.as_ref()?;
+    if formula.equation.uses_state()
+        || formula.equation.reads_other_live()
+        || stage
+            .helpers
+            .iter()
+            .any(|(_, h)| h.equation.uses_state() || h.equation.reads_other_live())
+    {
+        return None;
+    }
+    let mut locals: HashMap<String, EquationValue> = HashMap::new();
+    let work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
+        let values = StageValues::new(
+            &NoLiveValues,
+            &ChainTarget::StandardPid(0x2F),
+            Some(EquationValue::Number(input)),
+            locals,
+        );
+        formula
+            .equation
+            .value_with_tables(&[], &values, None, formula.state, 0.0, tables)
+            .ok()
+    };
+    for (name, helper) in &stage.helpers {
+        if let Some(value) = work_out(helper, &locals) {
+            locals.insert(name.clone(), value);
+        }
+    }
+    let _ = unit;
+    work_out(formula, &locals)
+        .and_then(|v| v.number())
+        .filter(|v| v.is_finite())
+        .and_then(|v| stage.spec.scale(v))
+}
+
+impl Worker {
+    /// A fuel sender point of the Garage (in the value before the curve) put
+    /// forward through the curve and the chain stages after it, the same way
+    /// the fuel level is worked out. Without a curve it is the point itself.
+    /// None when it cannot be worked out without live readings.
+    pub(super) fn fuel_point_shown(&self, point: f64) -> Option<f64> {
+        if !point.is_finite() {
+            return None;
+        }
+        let pids = self.user_pids.lock().ok()?;
+        let Some(chain) = self.pid_chain(0x2F) else {
+            let source = pids.iter().find(|p| p.key == 0x2F);
+            return match source {
+                Some(p) if has_interp(&p.equation) => {
+                    let eq = TorqueEquation::new(&p.equation);
+                    if eq.reads_live_outside_interp_input() != Some(false) {
+                        return None;
+                    }
+                    let y = eq.interp_table_at(point, &self.lookup_tables)?;
+                    eq.value_with_interp_constant(y, &NoLiveValues, &self.lookup_tables)
+                }
+                _ => Some(point),
+            };
+        };
+        let unit = chain.unit.as_str();
+        let mut curve_at = None;
+        for (i, stage) in chain.stages.iter().enumerate() {
+            if let Some(formula) = &stage.formula {
+                if formula.equation.interp_count() > 0
+                    || stage
+                        .helpers
+                        .iter()
+                        .any(|(_, h)| h.equation.interp_count() > 0)
+                {
+                    let y = curve_formula_at(formula, &stage.helpers, point, &self.lookup_tables)?;
+                    curve_at = Some((i, stage.spec.scale(y)?));
+                    break;
+                }
+            } else if let Some(key) = stage.source
+                && let Some(p) = pids.iter().find(|p| p.key == key)
+                && has_interp(&p.equation)
+            {
+                let eq = TorqueEquation::new(&p.equation);
+                if eq.reads_live_outside_interp_input() != Some(false) {
+                    return None;
+                }
+                let y = eq.interp_table_at(point, &self.lookup_tables)?;
+                let y = eq.value_with_interp_constant(y, &NoLiveValues, &self.lookup_tables)?;
+                curve_at = Some((i, in_unit(&stage.spec, y, &p.unit, unit)?));
+                break;
+            }
+        }
+        let Some((i, mut current)) = curve_at else {
+            // No curve on the way: used directly.
+            return Some(point);
+        };
+        for stage in &chain.stages[i + 1..] {
+            current = later_stage_at(stage, current, unit, &self.lookup_tables)?;
+        }
+        current.is_finite().then_some(current)
+    }
+}
+
+/// What the forwarded fuel sender points were worked out from.
+#[derive(PartialEq)]
+pub(super) struct FuelPointsInputs {
+    stops_at: Option<f64>,
+    reliable_from: Option<f64>,
+    chains: BTreeMap<String, Vec<WorkerChainStage>>,
+    stand_ins: Vec<super::own_values::StandIn>,
+    lookup_tables: BTreeMap<String, Vec<[f64; 2]>>,
+    equations: Vec<(i32, String, String)>,
+}
+
+#[derive(PartialEq)]
+pub(super) struct FuelPointsShown {
+    inputs: FuelPointsInputs,
+    stops_at: Option<f64>,
+    reliable_from: Option<f64>,
+}
+
+impl Worker {
+    /// The fuel sender points put forward, worked out again only when the
+    /// Garage points, the chains, the stand-ins, the curves or the equations
+    /// of the values changed.
+    pub(super) fn fuel_points_shown(&self) -> (Option<f64>, Option<f64>) {
+        let equations = match self.user_pids.lock() {
+            Ok(pids) => pids
+                .iter()
+                .map(|p| (p.key, p.equation.clone(), p.unit.clone()))
+                .collect(),
+            Err(_) => return (None, None),
+        };
+        let inputs = FuelPointsInputs {
+            stops_at: self.own.fuel_gauge_stops_at_percent,
+            reliable_from: self.own.fuel_reliable_from_percent,
+            chains: self.own.chains.clone(),
+            stand_ins: self.own.stand_ins.clone(),
+            lookup_tables: self.own.lookup_tables.clone(),
+            equations,
+        };
+        let mut cache = self.fuel_points_shown.borrow_mut();
+        if cache.as_ref().is_none_or(|c| c.inputs != inputs) {
+            let forward = |point: Option<f64>| point.and_then(|p| self.fuel_point_shown(p));
+            *cache = Some(FuelPointsShown {
+                stops_at: forward(inputs.stops_at),
+                reliable_from: forward(inputs.reliable_from),
+                inputs,
+            });
+        }
+        cache
+            .as_ref()
+            .map_or((None, None), |c| (c.stops_at, c.reliable_from))
+    }
+
+    /// Whether a page asks for the optional fuel tile, which asks for
+    /// val{FuelBelowEmptyPercent}.
+    fn fuel_tile_wanted(&self) -> bool {
+        self.custom_poll_keys
+            .contains(&BuiltInDerived::FuelBelowEmptyPercent.key())
+    }
+
+    /// Puts the forwarded fuel sender points on the fuel level row.
+    pub(super) fn mark_fuel_points_shown(&self, rows: &mut [LiveRow]) {
+        if !self.fuel_tile_wanted() || !rows.iter().any(|r| r.pid == 0x2F) {
+            return;
+        }
+        if self.own.fuel_gauge_stops_at_percent.is_none()
+            && self.own.fuel_reliable_from_percent.is_none()
+        {
+            return;
+        }
+        let (stops_at, reliable_from) = self.fuel_points_shown();
+        for row in rows.iter_mut().filter(|r| r.pid == 0x2F) {
+            row.fuel_gauge_stops_at_shown = stops_at;
+            row.fuel_reliable_from_shown = reliable_from;
+        }
+    }
+
+    /// The rows with the forwarded fuel sender points, or None when nothing
+    /// is put on them.
+    pub(super) fn with_fuel_points_shown(&self, rows: &[LiveRow]) -> Option<Vec<LiveRow>> {
+        if !self.fuel_tile_wanted()
+            || !rows.iter().any(|r| r.pid == 0x2F)
+            || (self.own.fuel_gauge_stops_at_percent.is_none()
+                && self.own.fuel_reliable_from_percent.is_none())
+        {
+            return None;
+        }
+        let mut marked = rows.to_vec();
+        self.mark_fuel_points_shown(&mut marked);
+        Some(marked)
+    }
+}

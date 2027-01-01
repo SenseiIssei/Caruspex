@@ -683,6 +683,10 @@ pub struct Worker {
     raw_log: Option<caruspex_record::RawLog>,
     /// Per-curve calibration data collection (calibration/collector.rs).
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
+    /// The fuel sender points of the Garage put forward through the fuel
+    /// curve, with what they were worked out from. Worked out again only
+    /// when that changes.
+    fuel_points_shown: std::cell::RefCell<Option<chains::FuelPointsShown>>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -983,6 +987,7 @@ impl Worker {
             calibration: std::cell::RefCell::new(
                 crate::calibration::collector::Collector::default(),
             ),
+            fuel_points_shown: std::cell::RefCell::new(None),
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -1407,6 +1412,8 @@ impl Worker {
             return;
         }
         self.collect_calibration(rows);
+        let marked = self.with_fuel_points_shown(rows);
+        let rows = marked.as_deref().unwrap_or(rows);
         for row in rows {
             self.sink.live(row);
         }
@@ -1425,6 +1432,7 @@ impl Worker {
         }
         self.feed_fuel_economy(&rows);
         self.collect_calibration(&rows);
+        self.mark_fuel_points_shown(&mut rows);
         for row in &rows {
             self.sink.live(row);
         }

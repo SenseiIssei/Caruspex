@@ -1561,4 +1561,39 @@ mod tests {
         );
         let _ = std::fs::remove_dir_all(&base);
     }
+
+    #[test]
+    fn anchor_outside_the_garage_fuel_sender_points_is_refused() {
+        let base = temp_base("sender-points");
+        store::save_curve(&base, "van", fuel_cfg(false, false)).unwrap();
+        let mut col = Collector::default();
+        col.keep_in(Some(base.clone()));
+        let shared = col.shared();
+        shared.set_fuel_points(FuelSenderPoints {
+            reliable_from: Some(5.0),
+            stops_at: Some(95.0),
+        });
+        for s in 0..30 {
+            col.feed(&row(0x2F, 97.0, f64::from(s)), 97.0, "van", false, &[]);
+        }
+        let refused = shared.record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F));
+        assert!(refused.is_err(), "{refused:?}");
+        // The noted curve input is what is compared: shown 97, noted 50.
+        let noted = [caruspex_record::CurveSample {
+            name: "fuel_level".into(),
+            x: 50.0,
+            y: 97.0,
+            pid_key: 0x2F,
+            owner: 0x2F,
+        }];
+        for s in 30..60 {
+            col.poll_needs("van", false, &[]);
+            col.take(&row(0x2F, 97.0, f64::from(s)), 97.0, &noted);
+        }
+        let recorded = shared
+            .record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F))
+            .unwrap();
+        assert!(matches!(recorded.kind, ObservationKind::Anchor { x, .. } if x == 50.0));
+        let _ = std::fs::remove_dir_all(&base);
+    }
 }

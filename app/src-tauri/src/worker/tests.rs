@@ -6101,3 +6101,109 @@ fn clearing_all_units_over_the_kkl_connection_reads_the_engine_again() {
         );
     }
 }
+#[test]
+fn garage_fuel_sender_points_go_forward_through_the_curve_and_are_direct_without_one() {
+    let (mut worker, _sink) = demo_worker();
+    // No curve: the point is used as it is.
+    assert_eq!(worker.fuel_point_shown(90.0), Some(90.0));
+
+    let mut tables = std::collections::BTreeMap::new();
+    // 0 = 0, 100 = 50: the curve halves.
+    tables.insert("fuel_level".into(), vec![[0.0, 0.0], [100.0, 50.0]]);
+    let stage = |id: &str, formula: &str| crate::worker::own_values::WorkerChainStage {
+        id: id.into(),
+        formula: formula.into(),
+        factor: 1.0,
+        offset: 0.0,
+        enabled: true,
+        ..Default::default()
+    };
+    let mut chains = std::collections::BTreeMap::new();
+    chains.insert(
+        "pid:012F".to_string(),
+        vec![
+            stage("curve", "INTERP(INPUT():'fuel_level')"),
+            stage("double", "INPUT()*2"),
+        ],
+    );
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-b".into(),
+        chains,
+        lookup_tables: tables,
+        fuel_gauge_stops_at_percent: Some(90.0),
+        fuel_reliable_from_percent: Some(10.0),
+        ..Default::default()
+    }));
+    // 90 -> 45 -> 90, 10 -> 5 -> 10.
+    assert_eq!(worker.fuel_point_shown(90.0), Some(90.0));
+    assert_eq!(worker.fuel_point_shown(10.0), Some(10.0));
+    assert_eq!(worker.fuel_points_shown(), (Some(90.0), Some(10.0)));
+
+    // Nothing is put on rows while no page asks for the tile.
+    let mut rows = vec![crate::rows::LiveRow {
+        pid: 0x2F,
+        ..Default::default()
+    }];
+    worker.mark_fuel_points_shown(&mut rows);
+    assert_eq!(rows[0].fuel_gauge_stops_at_shown, None);
+    worker.custom_poll_keys = vec![caruspex_record::BuiltInDerived::FuelBelowEmptyPercent.key()];
+    worker.mark_fuel_points_shown(&mut rows);
+    assert_eq!(rows[0].fuel_gauge_stops_at_shown, Some(90.0));
+    assert_eq!(rows[0].fuel_reliable_from_shown, Some(10.0));
+}
+
+#[test]
+fn the_empty_reading_uses_the_noted_curve_input_and_nothing_when_a_curve_noted_none() {
+    let (mut worker, _sink) = demo_worker();
+    caruspex_record::start_curve_samples();
+    // No curve on the way: the shown level.
+    assert_eq!(worker.fuel_before_curve(42.0), Some(42.0));
+
+    let mut chains = std::collections::BTreeMap::new();
+    chains.insert(
+        "pid:012F".to_string(),
+        vec![crate::worker::own_values::WorkerChainStage {
+            id: "curve".into(),
+            formula: "INTERP(INPUT():'fuel_level')".into(),
+            factor: 1.0,
+            offset: 0.0,
+            enabled: true,
+            ..Default::default()
+        }],
+    );
+    worker.handle(Job::SetOwnValues(crate::worker::OwnValues {
+        car: "car-b".into(),
+        chains,
+        ..Default::default()
+    }));
+    worker.rebuild_chains();
+    // A curve on the way that noted nothing: no value, not the shown level.
+    assert_eq!(worker.fuel_before_curve(42.0), None);
+    struct Input(f64);
+    impl caruspex_record::EquationValues for Input {
+        fn baro_psi(&self) -> Option<f64> {
+            None
+        }
+        fn named(&self, _name: &str) -> Option<caruspex_record::EquationValue> {
+            None
+        }
+        fn by_pid(&self, _pid: &str) -> Option<caruspex_record::EquationValue> {
+            None
+        }
+        fn input(&self) -> Option<caruspex_record::EquationValue> {
+            Some(caruspex_record::EquationValue::Number(self.0))
+        }
+    }
+    let mut tables = std::collections::BTreeMap::new();
+    tables.insert("fuel_level".to_string(), vec![[0.0, 0.0], [100.0, 50.0]]);
+    let tables = caruspex_record::LookupTables::from_raw(tables);
+    caruspex_record::start_curve_samples();
+    {
+        let _owner = caruspex_record::curve_owner(0x2F);
+        caruspex_record::TorqueEquation::new("INTERP(INPUT():'fuel_level')")
+            .value_with_tables(&[], &Input(30.0), None, 1, 0.0, &tables)
+            .unwrap();
+    }
+    // The noted input 30, not the shown 15.
+    assert_eq!(worker.fuel_before_curve(15.0), Some(30.0));
+}
