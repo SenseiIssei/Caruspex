@@ -1543,6 +1543,36 @@ impl Worker {
 
     /// Runs every timer whose time has come (one tick each).
     pub fn run_due_timers(&mut self) {
+        if self.demo_clock.is_none() {
+            // Without the demo clock, check each timer again just before it runs,
+            // in the same order as before the demo clock.
+            let now = clock::worker_now();
+            if self.poll_timer.due(now) {
+                self.poll_tick();
+                self.poll_timer.rearm_after(now, self.poll_gap());
+            }
+            if self.basic_setting_timer.due(now) {
+                self.basic_setting_tick();
+                self.basic_setting_timer.rearm();
+            }
+            if self.voltage_timer.due(now) {
+                self.voltage_tick();
+                self.voltage_timer.rearm();
+            }
+            if self.kkl_keep_alive_timer.due(now) {
+                self.kkl_keep_alive_tick();
+                self.kkl_keep_alive_timer.rearm();
+            }
+            if self.link_timer.due(now) {
+                self.link_tick();
+                self.link_timer.rearm();
+            }
+            if self.reconnect_timer.due(now) {
+                self.reconnect_tick();
+            }
+            self.check_link();
+            return;
+        }
         if let Some(vc) = &self.demo_clock
             && let Some(veh) = &self.demo_vehicle
         {
