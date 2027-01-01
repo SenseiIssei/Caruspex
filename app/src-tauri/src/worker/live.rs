@@ -499,6 +499,19 @@ impl Worker {
             .iter()
             .map(|&pid| (pid, values.iter().any(|v| v.pid == pid)))
             .collect();
+        // For the answered state of chains that read these PIDs (#681).
+        for &pid in pids {
+            if let Ok(n) = u8::try_from(pid) {
+                let outcome = if values.iter().any(|v| v.pid == pid && v.value.is_finite()) {
+                    caruspex_record::AskOutcome::Value
+                } else if replied {
+                    caruspex_record::AskOutcome::Replied
+                } else {
+                    caruspex_record::AskOutcome::Silent
+                };
+                self.chains.live_asks.insert(n, outcome);
+            }
+        }
         // Any reply of the round counts, a refusal as well (#681).
         let answered = values.len() + usize::from(replied && values.is_empty());
         self.take_native(pids, &mut values);
@@ -667,9 +680,11 @@ impl Worker {
         } = self.with_sources(keys);
         // What the chains of these values read comes in the same round.
         self.append_chain_sources(&mut list);
-        self.round_asks_car = list
-            .iter()
-            .any(|p| !p.request.is_empty() || p.equation.contains('['));
+        self.round_asks_car = list.iter().any(|p| {
+            !p.request.is_empty()
+                || (p.equation.contains('[')
+                    || caruspex_record::TorqueEquation::new(&p.equation).uses_baro())
+        });
         // A value that a chain made stays here like one of the garage, and so
         // does every formula that reads it.
         let from_garage = sources.from_garage(
@@ -698,7 +713,7 @@ impl Worker {
             let mut reader = CustomPidReader::new(&mut elm);
             reader.set_brand_family(self.car_family.as_deref().unwrap_or_default());
             reader.set_lookup_tables(lookup_tables);
-            reader.set_sources(sources);
+            reader.set_sources(sources.clone());
             reader.set_car_settings(active_settings);
             reader.set_before_formulas(Box::new(|list, readings, state| {
                 self.chained_derived_for_round(list, readings, state)
@@ -742,7 +757,9 @@ impl Worker {
             readings[i].put(value);
         }
         // Any reply of the round counts, a refusal as well (#681).
-        self.follow_chains_for_answered(&list, &mut readings, &asks);
+        self.follow_chains_for_answered(&list, &mut readings, &asks, &sources);
+        self.chains.live_asks.clear();
+        self.chains.spn_asks.clear();
         let answered = Self::readings_answered(&readings) + usize::from(replied);
         for (r, from_garage) in readings.iter_mut().zip(from_garage) {
             if from_garage {

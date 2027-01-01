@@ -81,7 +81,10 @@ pub use reader::{
     AskOutcome, CustomPidReader, CustomReading, DirectAsk, RoundAsks, UnitAnswer, read_custom,
     single_unit, values_by_unit,
 };
-pub use references::{Ambiguity, Sources, ambiguities, equation_sources, standard_pid};
+pub use references::{
+    Ambiguity, Sources, ambiguities, equation_sources, resolved_by_name, resolved_by_request,
+    standard_pid,
+};
 
 /// Keys of custom values in `LiveValue::key`. OBD keys are pid | (sub << 8)
 /// and stay far below these ranges, so both can share one series map.

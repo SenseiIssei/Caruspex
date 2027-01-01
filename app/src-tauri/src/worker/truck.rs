@@ -585,6 +585,15 @@ impl Worker {
             _ => None,
         });
         let chained = self.run_spn_chains(sent.collect(), &spns);
+        // For the answered state of chains that read these SPNs (#681).
+        for v in &values {
+            let outcome = match v.reading {
+                Reading::Value(_) => caruspex_record::AskOutcome::Value,
+                Reading::Error => caruspex_record::AskOutcome::Replied,
+                Reading::NotAvailable => continue,
+            };
+            self.chains.spn_asks.insert(v.spn, outcome);
+        }
         for v in values {
             let (mut value, mut state) = match v.reading {
                 Reading::Value(x) => (x, "value"),

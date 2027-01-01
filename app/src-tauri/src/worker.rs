@@ -712,6 +712,8 @@ pub struct Worker {
     poll_cycle: poll_cycle::PollCycle,
     /// The effective cycle and gap limit last given to the holds (#681).
     applied_gap_limit: Option<(f64, f64)>,
+    /// Which inputs each calculated value reads, for its answered state (#681).
+    answered_plan: Option<chains::AnsweredPlan>,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
     /// Checked and sorted named lookup tables of the connected car.
@@ -1001,6 +1003,7 @@ impl Worker {
             custom_turn: false,
             poll_cycle: poll_cycle::PollCycle::default(),
             applied_gap_limit: None,
+            answered_plan: None,
             user_pids: Arc::new(Mutex::new(Vec::new())),
             user_pids_path: None,
             lookup_tables: caruspex_record::LookupTables::new(),

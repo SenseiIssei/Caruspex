@@ -182,7 +182,7 @@ fn first_by_name(pids: &[CustomPid], name: &str) -> Option<usize> {
 }
 
 /// The values of the saved list that equations refer to, by their key.
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct Sources {
     requests: HashMap<u64, i32>,
     names: HashMap<String, i32>,
@@ -304,6 +304,30 @@ impl Round<'_> {
             Some(&key) => self.with_key(key),
             None => first_by_name(self.pids, name),
         }
+    }
+}
+
+/// The place in `pids` of the value that the name `name` means, as the
+/// formulas of the round resolve it: what `sources` settled from the saved
+/// list, else the first value of the round that fits, full names before
+/// short and English ones.
+pub fn resolved_by_name(pids: &[CustomPid], sources: &Sources, name: &str) -> Option<usize> {
+    match sources.names.get(&name.trim().to_ascii_lowercase()) {
+        Some(&key) => pids.iter().position(|p| p.key == key),
+        None => first_by_name(pids, name),
+    }
+}
+
+/// The place in `pids` of the value that the request `reference` means, as
+/// the formulas of the round resolve it.
+pub fn resolved_by_request(
+    pids: &[CustomPid],
+    sources: &Sources,
+    reference: &str,
+) -> Option<usize> {
+    match sources.requests.get(&number(reference)?) {
+        Some(&key) => pids.iter().position(|p| p.key == key),
+        None => first_by_request(pids, reference),
     }
 }
 

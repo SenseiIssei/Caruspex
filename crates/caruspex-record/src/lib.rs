@@ -32,8 +32,8 @@ pub use custom_pids::{
     LocalHelper, LookupTables, NoValue, OutsideConsumer, PACK_KEY_BASE, RoundAsks, Sources,
     StageValues, TorqueEquation, USER_KEY_BASE, UnitAnswer, ambiguities, chains_in_cycles,
     check_cycles, convert_stage_unit, detect_legacy_self_refs, equation_sources, exclusive_helpers,
-    is_custom_key, parse_request_hex, parse_torque_csv, read_custom, single_unit, standard_pid,
-    values_by_unit, write_torque_csv,
+    is_custom_key, parse_request_hex, parse_torque_csv, read_custom, resolved_by_name,
+    resolved_by_request, single_unit, standard_pid, values_by_unit, write_torque_csv,
 };
 pub use drive_log::read_drive;
 pub use fuel_economy::{

@@ -340,6 +340,13 @@ pub(super) struct Chains {
     family: Option<String>,
     /// Duplicate names already written to the log, so every round does not repeat them.
     duplicate_names_told: std::sync::Mutex<BTreeSet<String>>,
+    /// Counts the rebuilds of the chains, for the answered plan.
+    generation: u64,
+    /// Standard PIDs read by live polling since the last round of the own
+    /// values, and what became of them (#681).
+    pub(super) live_asks: HashMap<u8, caruspex_record::AskOutcome>,
+    /// SPNs the truck sent since the last round of the own values (#681).
+    pub(super) spn_asks: HashMap<u32, caruspex_record::AskOutcome>,
 }
 
 /// What a stage can read: the round of own values, standard PIDs, SPNs and
@@ -524,6 +531,7 @@ impl Worker {
         self.chains.runs.clear();
         self.chains.last.clear();
         self.chains.inputs.clear();
+        self.chains.generation += 1;
         self.chains.told.clear();
         match self.chains.duplicate_names_told.get_mut() {
             Ok(told) => told.clear(),
@@ -1247,89 +1255,138 @@ fn ranked(mut chains: Vec<(ChainTarget, Chain)>) -> BTreeMap<ChainTarget, Arc<Ch
     shared.collect()
 }
 
+/// An input of the car that a calculated value reads.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Input {
+    Own(i32),
+    Standard(u8),
+    Spn(u32),
+}
+
+struct PlanItem {
+    index: usize,
+    inputs: Vec<Input>,
+}
+
+/// Which inputs each calculated value of a round reads, worked out once.
+pub(super) struct AnsweredPlan {
+    generation: u64,
+    list: Vec<CustomPid>,
+    sources: Sources,
+    items: Vec<PlanItem>,
+    duplicates: Vec<String>,
+}
+
 impl Worker {
-    /// Follows the chains that calculated values read, for their answered
-    /// state (#681). The reader follows named values, but a standard PID or
-    /// value that a chain delivers comes from what the chain reads, and only
-    /// the inputs asked in this round count.
+    /// Sets the answered state of the calculated values of a round (#681).
+    /// Every source is followed through named values and chains, and only
+    /// inputs asked in this round count. Which inputs each value reads is
+    /// worked out once, when the list, the formulas or the chains change;
+    /// each round only looks up the outcomes.
     pub(super) fn follow_chains_for_answered(
-        &self,
+        &mut self,
         list: &[caruspex_record::CustomPid],
         readings: &mut [caruspex_record::CustomReading],
         asks: &caruspex_record::RoundAsks,
+        sources: &Sources,
     ) {
         use caruspex_record::AskOutcome;
-        if self.chains.active.is_empty() {
-            return;
+        let same = self.answered_plan.as_ref().is_some_and(|plan| {
+            plan.generation == self.chains.generation
+                && plan.list.len() == list.len()
+                && plan.list.iter().zip(list).all(|(a, b)| {
+                    a.key == b.key && a.equation == b.equation && a.request == b.request
+                })
+                && plan.sources == *sources
+        });
+        if !same {
+            let plan = self.build_answered_plan(list, sources);
+            for line in &plan.duplicates {
+                self.warn_duplicate_names(line.clone());
+            }
+            self.answered_plan = Some(plan);
         }
-        // Sources puts only one value of a name into the round, so the saved
-        // list tells whether another value has that name.
-        let mut pool: Option<(Vec<CustomPid>, Vec<CustomPid>)> = None;
-        for i in 0..list.len() {
+        let plan = self.answered_plan.as_ref().expect("plan built above");
+        for item in &plan.items {
             let mut inputs: Vec<AskOutcome> = Vec::new();
-            let mut chained = false;
-            let mut seen: Vec<i32> = vec![list[i].key];
-            let mut open: Vec<usize> = vec![i];
-            let mut duplicates: Vec<String> = Vec::new();
-            while let Some(k) = open.pop() {
-                let pid = &list[k];
-                if let Some(&o) = asks.own.get(&pid.key) {
+            for input in &item.inputs {
+                let outcome = match *input {
+                    Input::Own(key) => asks.own.get(&key).copied(),
+                    Input::Standard(n) => asks
+                        .standard
+                        .get(&n)
+                        .or_else(|| self.chains.live_asks.get(&n))
+                        .copied(),
+                    Input::Spn(spn) => self.chains.spn_asks.get(&spn).copied(),
+                };
+                if let Some(o) = outcome {
                     inputs.push(o);
                 }
-                for chain in self.chains_of(pid) {
-                    chained = true;
-                    let (saved, built_in) = pool.get_or_insert_with(|| self.named_pool());
-                    let named = NamedPool {
-                        list,
-                        saved,
-                        built_in,
-                    };
-                    for (name, _) in &chain.names {
-                        let found = named.find(name);
-                        if found.len() > 1 {
-                            duplicates.push(describe_duplicates(&found));
-                        }
-                    }
-                    self.chain_inputs(&chain, list, asks, &mut inputs, &mut open, &mut seen);
+            }
+            let all = !inputs.is_empty() && inputs.iter().all(|&o| o == AskOutcome::Value);
+            let any = inputs.contains(&AskOutcome::Value);
+            readings[item.index].answered = all || (readings[item.index].ok && any);
+        }
+    }
+
+    /// Works out which inputs each calculated value of the round reads.
+    fn build_answered_plan(&self, list: &[CustomPid], sources: &Sources) -> AnsweredPlan {
+        let mut pool: Option<(Vec<CustomPid>, Vec<CustomPid>)> = None;
+        let mut items = Vec::new();
+        let mut duplicates: Vec<String> = Vec::new();
+        for i in 0..list.len() {
+            let pid = &list[i];
+            let eq = TorqueEquation::new(&pid.equation);
+            let calculated = pid.request.is_empty() || eq.uses_references() || eq.uses_baro();
+            if !calculated {
+                continue;
+            }
+            let mut inputs: Vec<Input> = Vec::new();
+            let mut seen: Vec<i32> = vec![pid.key];
+            let mut open: Vec<usize> = vec![i];
+            while let Some(k) = open.pop() {
+                let p = &list[k];
+                if !p.request.is_empty() {
+                    inputs.push(Input::Own(p.key));
                 }
-                let eq = caruspex_record::TorqueEquation::new(&pid.equation);
+                let follow = |j: usize, open: &mut Vec<usize>, seen: &mut Vec<i32>| {
+                    if !seen.contains(&list[j].key) {
+                        seen.push(list[j].key);
+                        open.push(j);
+                    }
+                };
+                let chains_of_value = self.chains_of(p);
+                for chain in &chains_of_value {
+                    self.plan_chain(chain, list, sources, &mut inputs, &mut open, &mut seen);
+                }
+                let eq = TorqueEquation::new(&p.equation);
+                if eq.uses_baro() {
+                    inputs.push(Input::Standard(0x33));
+                }
                 let mut refs = eq.pid_refs();
                 refs.extend(eq.raw_pid_refs());
                 for r in &refs {
                     if let Some(n) = caruspex_record::standard_pid(r) {
                         if let Some(chain) = self.pid_chain(i32::from(n)) {
-                            chained = true;
-                            let (saved, built_in) = pool.get_or_insert_with(|| self.named_pool());
-                            let named = NamedPool {
-                                list,
-                                saved,
-                                built_in,
-                            };
-                            for (name, _) in &chain.names {
-                                let found = named.find(name);
-                                if found.len() > 1 {
-                                    duplicates.push(describe_duplicates(&found));
-                                }
-                            }
-                            self.chain_inputs(
+                            self.plan_chain(
                                 &chain,
                                 list,
-                                asks,
+                                sources,
                                 &mut inputs,
                                 &mut open,
                                 &mut seen,
                             );
-                        } else if let Some(&o) = asks.standard.get(&n) {
-                            inputs.push(o);
+                        } else {
+                            inputs.push(Input::Standard(n));
                         }
-                    } else if let Some(j) = list
-                        .iter()
-                        .position(|p| !p.request.is_empty() && p.request.eq_ignore_ascii_case(r))
-                        && !seen.contains(&list[j].key)
-                    {
-                        seen.push(list[j].key);
-                        open.push(j);
+                    } else if let Some(j) = caruspex_record::resolved_by_request(list, sources, r) {
+                        follow(j, &mut open, &mut seen);
                     }
+                }
+                let mut spns = eq.spn_refs();
+                spns.extend(eq.raw_spn_refs());
+                for spn in spns {
+                    inputs.push(Input::Spn(spn));
                 }
                 for name in eq.named_refs().into_iter().chain(eq.raw_named_refs()) {
                     let (saved, built_in) = pool.get_or_insert_with(|| self.named_pool());
@@ -1342,26 +1399,61 @@ impl Worker {
                     if found.len() > 1 {
                         duplicates.push(describe_duplicates(&found));
                     }
-                    if let Some(j) = list
-                        .iter()
-                        .position(|p| p.name.trim().eq_ignore_ascii_case(name.trim()))
-                        && !seen.contains(&list[j].key)
-                    {
-                        seen.push(list[j].key);
-                        open.push(j);
+                    if let Some(j) = caruspex_record::resolved_by_name(list, sources, &name) {
+                        follow(j, &mut open, &mut seen);
                     }
                 }
             }
-            if !chained {
-                continue;
+            items.push(PlanItem { index: i, inputs });
+        }
+        AnsweredPlan {
+            generation: self.chains.generation,
+            list: list.to_vec(),
+            sources: sources.clone(),
+            items,
+            duplicates,
+        }
+    }
+
+    /// What a chain reads of the car: its own target if it uses it, other
+    /// standard PIDs, SPNs, and the values of the list, followed further.
+    fn plan_chain(
+        &self,
+        chain: &Chain,
+        list: &[CustomPid],
+        sources: &Sources,
+        inputs: &mut Vec<Input>,
+        open: &mut Vec<usize>,
+        seen: &mut Vec<i32>,
+    ) {
+        let _ = sources;
+        let mut std_pids: Vec<i32> = chain.pids.clone();
+        std_pids.extend(&chain.raw_pids);
+        if chain.native
+            && let ChainTarget::StandardPid(pid) = chain.target
+        {
+            std_pids.push(pid);
+        }
+        for p in std_pids {
+            if let Ok(n) = u8::try_from(p) {
+                inputs.push(Input::Standard(n));
             }
-            // Only a warning: the values followed are the same as before.
-            for line in duplicates {
-                self.warn_duplicate_names(line);
+        }
+        for spn in chain.spns() {
+            inputs.push(Input::Spn(spn));
+        }
+        if chain.native
+            && let ChainTarget::J1939Spn(spn) = chain.target
+        {
+            inputs.push(Input::Spn(spn));
+        }
+        for &key in &chain.keys {
+            if !seen.contains(&key)
+                && let Some(j) = list.iter().position(|p| p.key == key)
+            {
+                seen.push(key);
+                open.push(j);
             }
-            let all = !inputs.is_empty() && inputs.iter().all(|&o| o == AskOutcome::Value);
-            let any = inputs.contains(&AskOutcome::Value);
-            readings[i].answered = all || (readings[i].ok && any);
         }
     }
 
@@ -1393,41 +1485,6 @@ impl Worker {
                 ),
                 &[&line],
             ));
-        }
-    }
-
-    /// What a chain reads of the car: its own target if it uses it, other
-    /// standard PIDs, and the values of the list, which are followed further.
-    fn chain_inputs(
-        &self,
-        chain: &Chain,
-        list: &[caruspex_record::CustomPid],
-        asks: &caruspex_record::RoundAsks,
-        inputs: &mut Vec<caruspex_record::AskOutcome>,
-        open: &mut Vec<usize>,
-        seen: &mut Vec<i32>,
-    ) {
-        let mut std_pids: Vec<i32> = chain.pids.clone();
-        std_pids.extend(&chain.raw_pids);
-        if chain.native
-            && let ChainTarget::StandardPid(pid) = chain.target
-        {
-            std_pids.push(pid);
-        }
-        for p in std_pids {
-            if let Ok(n) = u8::try_from(p)
-                && let Some(&o) = asks.standard.get(&n)
-            {
-                inputs.push(o);
-            }
-        }
-        for &key in &chain.keys {
-            if !seen.contains(&key)
-                && let Some(j) = list.iter().position(|p| p.key == key)
-            {
-                seen.push(key);
-                open.push(j);
-            }
         }
     }
 }

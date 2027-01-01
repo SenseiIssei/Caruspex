@@ -3056,8 +3056,8 @@ fn following_chains_warns_once_about_values_of_the_same_name_and_follows_as_befo
             "{logs:?}"
         );
 
-        // Both in the round: the formula follows the first one of the round,
-        // also when a chain reads another of them.
+        // Both in the round: the formula follows the first value by key
+        // order, also when a chain reads another of them.
         let list = worker.user_pids.lock().unwrap().clone();
         for reversed in [false, true] {
             let mut round = list.clone();
@@ -3069,8 +3069,16 @@ fn following_chains_warns_once_about_values_of_the_same_name_and_follows_as_befo
             asks.own.insert(OIL, caruspex_record::AskOutcome::Value);
             asks.own.insert(SECOND, caruspex_record::AskOutcome::Silent);
             let at = round.iter().position(|p| p.key == TWICE).unwrap();
-            worker.follow_chains_for_answered(&round, &mut readings, &asks);
-            let expected = !reversed;
+            worker.follow_chains_for_answered(
+                &round,
+                &mut readings,
+                &asks,
+                &caruspex_record::Sources::default(),
+            );
+            // The chain follower resolves names as the formulas do: the
+            // first value by key order, whatever the order of the round.
+            let expected = true;
+            let _ = reversed;
             assert_eq!(
                 readings[at].answered, expected,
                 "through chain {through_chain}, reversed {reversed}: {readings:?}"
