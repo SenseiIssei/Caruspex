@@ -81,5 +81,7 @@ pakiet, który odpowiada tak jak nagrane auto.
   inny pakiet lub ziarno, przebieg zaczyna się od nowa.
 - **Powtarzanie przebiegu**: zdarzenia zależne od czasu mogą na wolniejszym komputerze trafić w inne zapytanie.
 - **Notatki (`note`)**: każdy obiekt w pakiecie może mieć łańcuch `"note"`, czyli komentarz dla osób czytających pakiet. Nie jest zapisywany, niczego nie zmienia podczas działania pakietu, nie jest pokazywany w aplikacji i nie jest tłumaczony. Inne nieznane pola są nadal zgłaszane.
+- Zgodnie z konwencją sygnały pośrednie, które nie należą do tego, co zgłasza samochód, nazywają się `tmp_<część>_...`, gdzie `<część>` oznacza część pakietu, do której należą, na przykład `tmp_trip_`, `tmp_tank_` lub `tmp_noise_`, a sygnały każdej części stoją w pliku razem. Sygnał pośredni czytany tylko przez jeden wzór jest przy wczytywaniu pakietu wstawiany do tego wzoru.
+- W `random-drive-car` sygnały `starts` (dotychczasowe uruchomienia silnika) i `litres_used` (paliwo zużyte od początku przebiegu) służą do podglądu podczas testowania; nic w pakiecie ich nie czyta.
 - **Ograniczenia**: plik ma najwyżej 1 MB. Nieznane pola, wartości odwołujące się do siebie w kółko i łańcuchy dłuższe niż
   16 wartości są odrzucane. Każdy błąd jest podany razem z miejscem, na przykład `signals.fuel.then[1].clamp`.

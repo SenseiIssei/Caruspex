@@ -85,5 +85,7 @@ ein Paket, das wie das aufgezeichnete Auto antwortet.
 - **Einen Durchlauf wiederholen**: Ereignisse, die nach der Zeit gehen, können auf einem langsameren Computer eine andere Anfrage
   treffen.
 - **Notizen (`note`)**: Jedes Objekt in einem Paket kann eine Zeichenkette `"note"` haben, einen Kommentar für Leute, die das Paket lesen. Sie wird nicht gespeichert, ändert nichts, während das Paket läuft, wird in der App nicht angezeigt und nicht übersetzt. Andere unbekannte Felder werden weiterhin gemeldet.
+- Nach Konvention heißen Zwischensignale, die nicht zu dem gehören, was das Auto meldet, `tmp_<Teil>_...`, wobei `<Teil>` den Teil des Pakets nennt, zu dem sie gehören, etwa `tmp_trip_`, `tmp_tank_` oder `tmp_noise_`, und die Signale jedes Teils stehen in der Datei zusammen. Ein Zwischensignal, das nur eine Formel liest, wird beim Laden des Pakets in diese Formel eingesetzt.
+- In `random-drive-car` sind `starts` (bisherige Motorstarts) und `litres_used` (seit Beginn des Durchlaufs verbrauchter Kraftstoff) zum Ansehen beim Testen da; nichts im Paket liest sie.
 - **Grenzen**: Eine Datei hat höchstens 1 MB. Unbekannte Felder, Werte, die im Kreis aufeinander verweisen, und Ketten von mehr
   als 16 Werten werden abgelehnt. Jeder Fehler wird mit seiner Stelle genannt, zum Beispiel `signals.fuel.then[1].clamp`.

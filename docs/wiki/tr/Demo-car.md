@@ -83,5 +83,7 @@ araç gibi yanıt veren bir pakete dönüştürür.
   başka bir paket ya da tohum seçerseniz baştan başlar.
 - **Bir çalıştırmayı tekrarlamak**: zamana bağlı olaylar, daha yavaş bir bilgisayarda başka bir isteğe denk gelebilir.
 - **Notlar (`note`)**: bir paketteki her nesne, paketi okuyanlar için bir yorum olan `"note"` dizesini içerebilir. Kaydedilmez, paket çalışırken hiçbir şeyi değiştirmez, uygulamada gösterilmez ve çevrilmez. Diğer bilinmeyen alanlar yine bildirilir.
+- Kural olarak, aracın bildirdiği değerlere ait olmayan ara sinyaller `tmp_<bölüm>_...` olarak adlandırılır; `<bölüm>` ait oldukları paket bölümünü belirtir, örneğin `tmp_trip_`, `tmp_tank_` veya `tmp_noise_`, ve her bölümün sinyalleri dosyada bir arada durur. Yalnızca bir formül tarafından okunan bir ara sinyal, paket yüklenirken o formülün içine yerleştirilir.
+- `random-drive-car` içindeki `starts` (şu ana kadarki motor çalıştırma sayısı) ve `litres_used` (çalıştırmanın başından beri kullanılan yakıt, litre) test sırasında bakmak içindir; pakette hiçbir şey bunları okumaz.
 - **Sınırlar**: bir dosya en fazla 1 MB olabilir. Bilinmeyen alanlar, birbirine döngü halinde başvuran değerler ve 16 değerden
   uzun zincirler reddedilir. Her hata yeriyle birlikte belirtilir, örneğin `signals.fuel.then[1].clamp`.

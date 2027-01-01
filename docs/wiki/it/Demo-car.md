@@ -81,5 +81,7 @@ pacchetto che risponde come l'auto registrata.
   pacchetto o un altro seme, ricomincia da capo.
 - **Ripetere un'esecuzione**: gli eventi che vanno a tempo possono capitare su un'altra richiesta in un computer più lento.
 - **Note (`note`)**: ogni oggetto di un pacchetto può avere una stringa `"note"`, un commento per chi legge il pacchetto. Non viene salvata, non cambia nulla mentre il pacchetto è in esecuzione, non viene mostrata nell'app e non viene tradotta. Gli altri campi sconosciuti vengono ancora segnalati.
+- Per convenzione, i segnali intermedi che non fanno parte di ciò che l'auto segnala si chiamano `tmp_<parte>_...`, dove `<parte>` indica la parte del pacchetto a cui appartengono, come `tmp_trip_`, `tmp_tank_` o `tmp_noise_`, e i segnali di ogni parte stanno insieme nel file. Un segnale intermedio letto da una sola formula viene inserito in quella formula quando il pacchetto viene caricato.
+- In `random-drive-car`, `starts` (avviamenti del motore finora) e `litres_used` (carburante usato dall'inizio dell'esecuzione) servono per essere osservati durante le prove; nulla nel pacchetto li legge.
 - **Limiti**: un file è al massimo di 1 MB. I campi sconosciuti, i valori che rimandano l'uno all'altro in cerchio e le catene di più di 16
   valori vengono rifiutati. Ogni errore è indicato con la sua posizione, per esempio `signals.fuel.then[1].clamp`.

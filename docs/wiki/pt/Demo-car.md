@@ -81,5 +81,7 @@ pacote que responde como o carro gravado.
   pacote ou outra semente, ela começa de novo.
 - **Repetir uma execução**: eventos que seguem o tempo podem cair em outra requisição em um computador mais lento.
 - **Notas (`note`)**: cada objeto de um pacote pode ter uma string `"note"`, um comentário para quem lê o pacote. Ela não é guardada, não muda nada enquanto o pacote é executado, não aparece no aplicativo e não é traduzida. Os outros campos desconhecidos continuam a ser indicados.
+- Por convenção, os sinais intermediários que não fazem parte do que o carro informa chamam-se `tmp_<parte>_...`, em que `<parte>` indica a parte do pacote a que pertencem, como `tmp_trip_`, `tmp_tank_` ou `tmp_noise_`, e os sinais de cada parte ficam juntos no arquivo. Um sinal intermediário lido por apenas uma fórmula é inserido nessa fórmula quando o pacote é carregado.
+- Em `random-drive-car`, `starts` (partidas do motor até agora) e `litres_used` (combustível usado desde o início da execução) estão lá para serem observados durante os testes; nada no pacote os lê.
 - **Limites**: um arquivo tem no máximo 1 MB. Campos desconhecidos, valores que se referem uns aos outros em círculo e cadeias de mais de 16
   valores são recusados. Cada erro é indicado com o lugar onde está, por exemplo `signals.fuel.then[1].clamp`.

@@ -157,5 +157,7 @@ pack that answers like the recorded car.
   pack or seed, it starts again.
 - **Repeating a run**: events that go by time can hit another request on a slower computer.
 - **Notes (`note`)**: every object in a pack can have a string `"note"`, a comment for people who read the pack. It is not stored, changes nothing while the pack runs, is not shown in the app and is not translated. Other unknown fields are still reported.
+- By convention, intermediate signals that are not part of what the car reports are named `tmp_<part>_...`, where `<part>` names the part of the pack they belong to, such as `tmp_trip_`, `tmp_tank_` or `tmp_noise_`, and the signals of each part stand together in the file. An intermediate signal that only one formula reads is folded into that formula when the pack loads.
+- In `random-drive-car`, `starts` (engine starts so far) and `litres_used` (fuel used since the start of the run) are there for looking at while testing; nothing in the pack reads them.
 - **Limits**: a file has at most 1 MB. Unknown fields, values that refer to each other in a circle and chains of more than 16
   values are refused, and so are values that need more than 4096 evaluations and J1939 broadcasts that do not fit on the bus. Every mistake is named with its place, for example `signals.fuel.then[1].clamp`.

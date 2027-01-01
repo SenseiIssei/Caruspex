@@ -80,5 +80,7 @@ paquet qui répond comme la voiture enregistrée.
   paquet ou une autre graine, il recommence.
 - **Reproduire un déroulement** : les événements réglés sur le temps peuvent tomber sur une autre requête sur un ordinateur plus lent.
 - **Notes (`note`)** : chaque objet d'un paquet peut avoir une chaîne `"note"`, un commentaire pour ceux qui lisent le paquet. Elle n'est pas enregistrée, ne change rien pendant l'exécution du paquet, n'est pas affichée dans l'application et n'est pas traduite. Les autres champs inconnus sont toujours signalés.
+- Par convention, les signaux intermédiaires qui ne font pas partie de ce que la voiture signale sont nommés `tmp_<partie>_...`, où `<partie>` nomme la partie du paquet à laquelle ils appartiennent, comme `tmp_trip_`, `tmp_tank_` ou `tmp_noise_`, et les signaux de chaque partie sont regroupés dans le fichier. Un signal intermédiaire lu par une seule formule est inséré dans cette formule au chargement du paquet.
+- Dans `random-drive-car`, `starts` (démarrages du moteur jusqu'ici) et `litres_used` (carburant utilisé depuis le début de l'exécution) sont là pour être observés pendant les tests ; rien dans le paquet ne les lit.
 - **Limites** : un fichier fait au plus 1 MB. Les champs inconnus, les valeurs qui se réfèrent les unes aux autres en boucle et les chaînes de plus de 16
   valeurs sont refusés. Chaque erreur est indiquée avec son emplacement, par exemple `signals.fuel.then[1].clamp`.
