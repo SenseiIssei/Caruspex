@@ -4,7 +4,7 @@ import { carValue } from "./carAccess";
 import type { FuelSearchOutcome, GarageCar, GarageFuelSource } from "../api";
 import { syncFuelSourceChain } from "./chainEditing";
 import { cleanOwnValues } from "./ownValues";
-import { carKey, changeCar, cleanChains, findCar, garageStore, withStandInMirrors } from "./garage";
+import { carKey, changeCar, cleanChains, findCar, garageStore } from "./garage";
 
 function withSyncedFuelChain(car: GarageCar): GarageCar {
   const fuel = carValue("FuelSource", car);
@@ -25,7 +25,7 @@ function withSyncedFuelChain(car: GarageCar): GarageCar {
   }
   if (list.length > 0) chains[target] = list;
   else delete chains[target];
-  return { ...car, ownValues: withStandInMirrors({ off: [], along: [], standIns: [], ...(raw ?? {}), chains }) };
+  return { ...car, ownValues: { off: [], along: [], ...(raw ?? {}), chains } };
 }
 
 // Stores or clears the fuel level source of a car.

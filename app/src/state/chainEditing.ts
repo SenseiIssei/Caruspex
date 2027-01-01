@@ -1,6 +1,5 @@
-// Operations of the Garage chain editor and of the migration to chains. Loaded only when needed.
-import type { CustomRow, GarageFuelSource, PidInfo } from "../api";
-import { conversion } from "../lib/convertUnit";
+// Operations of the Garage chain editor and of stand-ins saved as chain stages. Loaded only when needed.
+import type { CustomRow, GarageFuelSource } from "../api";
 import { isStandInStage, pidOfTarget, pidTargetKey } from "./garage";
 import { refOf, type ChainStage, type OwnValues, type StandIn } from "./ownValues";
 
@@ -28,36 +27,10 @@ export function upsertChainStage(
 export const chainSources = (rows: CustomRow[]): CustomRow[] =>
   [...new Map(rows.filter((r) => !r.alarm).map((r) => [refOf(r), r])).values()];
 
-/** The own value that stands in for the PID of `target` so far. It has no
- *  place in the list of stages yet, but runs before the first one. */
-export function standInOf(values: OwnValues, target: string): StandIn | undefined {
-  const pid = target.startsWith("pid:01") ? Number.parseInt(target.slice(6), 16) : Number.NaN;
-  const found = values.standIns.find((s) => s.pid === pid);
-  return found && !values.chains[target]?.some((s) => s.source === found.value && !s.formula && s.owner !== "fuel_detect") ? found : undefined;
-}
-
 function uniqueId(list: readonly ChainStage[], base: string): string {
   let id = base;
   for (let n = 2; list.some((s) => s.id === id); n++) id = base + "-" + n;
   return id;
-}
-
-/** Makes the stand-in of `target` the first stage of its chain, so that a new
- *  stage goes on from it and its place can be changed. `has`: the car is known
- *  to have the PID, where only a stand-in for every case counted. */
-export function adoptStandIn(values: OwnValues, target: string, has: boolean): OwnValues {
-  const found = standInOf(values, target);
-  if (!found) return values;
-  const stage: ChainStage = {
-    id: uniqueId(values.chains[target] ?? [], "stand-in"),
-    owner: "user",
-    source: found.value,
-    factor: 1,
-    offset: 0,
-    enabled: found.always || !has,
-    standInMode: found.always ? "always" : "missing",
-  };
-  return upsertChainStage({ ...values, standIns: values.standIns.filter((s) => s !== found) }, target, stage, "start");
 }
 
 /** Moves stage `id` up (-1) or down (+1) in `target`'s chain. */
@@ -120,42 +93,6 @@ export function detectLegacySelfRefInFormula(target: string, formula: string): b
   return false;
 }
 
-/** Saves legacy stand-ins as chain stages. Entries that cannot be resolved yet
- *  stay as they are. Existing stages are never overwritten. */
-export function migrateStandInsToChains(
-  values: OwnValues,
-  rows: readonly CustomRow[],
-  pids: readonly PidInfo[],
-  carPids: readonly number[],
-): OwnValues {
-  let next = values;
-  const byRef = new Map(rows.map((r) => [refOf(r), r]));
-  for (const s of values.standIns) {
-    if (s.pid < 1 || s.pid > 0xff) continue;
-    if (!s.always && carPids.length === 0) continue;
-    const row = byRef.get(s.value);
-    const info = pids.find((p) => p.key === s.pid);
-    if (!row || !info || info.isText || !conversion(row.unit, info.unit)) continue;
-    const target = pidTargetKey(s.pid);
-    const list = next.chains[target] ?? [];
-    const same = list.find((st) => st.source === s.value && !st.formula && st.owner !== "fuel_detect");
-    if (same) {
-      // Keep an existing stage and the owner's changes, as the backend does at runtime.
-      const chains = { ...next.chains };
-      if (isStandInStage(same) && !same.standInMode && same.enabled) {
-        chains[target] = list.map((st) => (st === same ? { ...st, standInMode: s.always ? "always" as const : "missing" as const } : st));
-      }
-      next = { ...next, chains, standIns: next.standIns.filter((v) => v !== s) };
-      continue;
-    }
-    // A different stand-in is already there, for example from a merged backup.
-    // Keep both stored rather than losing one or chaining two sources.
-    if (list.some(isStandInStage)) continue;
-    next = adoptStandIn(next, target, carPids.includes(s.pid));
-  }
-  return next;
-}
-
 export function valueStandIn(values: OwnValues, ref: string): StandIn | undefined {
   for (const [target, list] of Object.entries(values.chains)) {
     const pid = pidOfTarget(target);
@@ -163,7 +100,7 @@ export function valueStandIn(values: OwnValues, ref: string): StandIn | undefine
     const st = list.find((s) => isStandInStage(s) && s.source === ref);
     if (st) return { pid, value: ref, always: st.standInMode ? st.standInMode === "always" : st.enabled };
   }
-  return values.standIns.find((s) => s.value === ref);
+  return undefined;
 }
 
 /** The value dialog writes chain stages: one stand-in per PID and one PID per
@@ -176,7 +113,6 @@ export function setValueStandIn(values: OwnValues, ref: string, pid: number, alw
   for (const [key, list] of Object.entries(values.chains)) {
     chains[key] = list.filter((s) => !(isStandInStage(s) && (s.source === ref || key === target)));
   }
-  const standIns = values.standIns.filter((s) => s.value !== ref && s.pid !== pid);
   if (pid >= 0) {
     const list = [...(chains[target] ?? [])];
     const same = previous?.source === ref ? previous : undefined;
@@ -193,7 +129,7 @@ export function setValueStandIn(values: OwnValues, ref: string, pid: number, alw
     chains[target] = list;
   }
   for (const key of Object.keys(chains)) if (chains[key]!.length === 0) delete chains[key];
-  return { ...values, standIns, chains };
+  return { ...values, chains };
 }
 
 function canonical(stage: ChainStage): string {
@@ -223,7 +159,7 @@ export function syncFuelSourceChain(
   const active = fuel.enabled === true && !fuel.needsConfirmation;
   if (!active && idx < 0) return values;
   // A stand-in the owner chose wins over the detected source, as before.
-  const manual = existing.some(isStandInStage) || values.standIns.some((s) => s.pid === 0x2f);
+  const manual = existing.some(isStandInStage);
   const formula = unit === "l" ? "INPUT() * 100 / car{TankCapacity}" : unit === "gal" ? "INPUT() * 378.5411784 / car{TankCapacity}" : undefined;
   const previous = idx >= 0 ? existing[idx] : undefined;
   const base: ChainStage = previous

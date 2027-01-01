@@ -751,8 +751,6 @@ export interface GarageChainStage {
 export interface GarageOwnValues {
   off: string[];
   along: string[];
-  // mirrored: a copy of a chain stage, kept so that older apps still read it.
-  standIns: { pid: number; value: string; always: boolean; mirrored?: boolean }[];
   // Ordered override chains per target key (e.g. "pid:012F", "spn:185").
   chains?: Record<string, GarageChainStage[]>;
   // What they hold over time goes on at the next measurement.

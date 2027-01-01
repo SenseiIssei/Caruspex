@@ -216,7 +216,6 @@ pub(crate) struct GarageBoardTile {
 pub(crate) struct GarageOwnValues {
     pub off: Vec<String>,
     pub along: Vec<String>,
-    pub stand_ins: Vec<GarageStandIn>,
     /// Ordered override chains per target key (e.g. "pid:012F", "spn:185",
     /// "val:DistanceToEmpty").
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -280,19 +279,6 @@ impl Default for GarageChainStage {
             stand_in_mode: String::new(),
         }
     }
-}
-
-/// `value` is read for the standard PID `pid`.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(default)]
-pub(crate) struct GarageStandIn {
-    pub pid: i32,
-    pub value: String,
-    pub always: bool,
-    /// A copy of a chain stage for older apps. Older apps drop this mark and
-    /// the chains when they save, leaving an ordinary stand-in.
-    #[serde(skip_serializing_if = "std::ops::Not::not")]
-    pub mirrored: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -1373,15 +1359,21 @@ mod tests {
         assert!(!text.contains("ownValues"));
         with_model[0].own_values = Some(GarageOwnValues {
             off: vec!["own|C410F1|2216C2|Oil".into()],
-            stand_ins: vec![GarageStandIn {
-                pid: 0x2F,
-                value: "own|C410F1|2216C1|Fuel".into(),
-                always: false,
-            }],
+            chains: [(
+                "pid:012F".into(),
+                vec![GarageChainStage {
+                    id: "stand-in".into(),
+                    source: "own|C410F1|2216C1|Fuel".into(),
+                    stand_in_mode: "missing".into(),
+                    enabled: false,
+                    ..GarageChainStage::default()
+                }],
+            )]
+            .into(),
             ..GarageOwnValues::default()
         });
         let text = serialise(&with_model);
-        assert!(text.contains("\"standIns\""));
+        assert!(text.contains("\"standInMode\""));
         assert!(!text.contains("\"collectFuelData\""));
         assert!(!text.contains("\"integratorOff\""));
         assert_eq!(parse(&text).0, with_model);

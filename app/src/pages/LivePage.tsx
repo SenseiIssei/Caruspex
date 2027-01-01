@@ -663,7 +663,7 @@ function CarLivePage() {
               .filter(([target, list]) => /^pid:01[0-9A-Fa-f]{2}$/.test(target) && list.some((st) => st.source === ref && !st.formula))
               .map(([target]) => Number.parseInt(target.slice(6), 16))[0]
           : undefined;
-        const standard = item.row && (own.standIns.find((s) => s.value === ref) ?? (chainPid !== undefined ? { pid: chainPid } : undefined));
+        const standard = item.row && chainPid !== undefined ? { pid: chainPid } : undefined;
         const tags = !item.row
           ? []
           : off

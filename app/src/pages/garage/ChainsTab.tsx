@@ -18,9 +18,8 @@ import {
   type ChainStage,
   type OwnValues,
 } from "../../state/ownValues";
-import { adoptStandIn, chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, standInOf, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
+import { chainSources, detectLegacySelfRefInFormula, moveChainStage, removeChainStage, toggleChainStage, upsertChainStage } from "../../state/chainEditing";
 import { derivedRows } from "../../state/derivedCatalog";
-import { session } from "../../state/session";
 
 const tr = translator("caruspex::GaragePage");
 
@@ -122,11 +121,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
   const stages = values.chains[target] ?? [];
   const trace = traces[target] ?? [];
 
-  const standIn = standInOf(values, target);
-  const standInName = standIn && (allSources.find((r) => refOf(r) === standIn.value)?.name ?? standIn.value);
-  const fuel = target === "pid:012F" && !standIn ? carValue("FuelSource", car) : undefined;
-  const before = standInName ?? (!stages.some((s) => s.owner === "fuel_detect") && fuel?.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack ? fuel.name : undefined);
-
   // Chains from an import or a backup can read each other as well.
   useEffect(() => {
     let alive = true;
@@ -196,10 +190,7 @@ export function ChainsTab({ car }: { car: GarageCar }) {
       ...(allHelpers.length > 0 ? { helpers: allHelpers } : {}),
     };
     const usesInput = /INPUT\s*\(/i.test(text) || allHelpers.some((h) => /INPUT\s*\(/i.test(h.equation));
-    // The old stand-in comes along as a stage, or the new one would push it out.
-    const connected = session.get();
-    const has = (connected.carId || connected.vin) === id && connected.carPids.includes(Number.parseInt(target.slice(6), 16));
-    void save(upsertChainStage(adoptStandIn(values, target, has), target, stage, usesInput || stages.length === 0 ? "end" : "start"));
+    void save(upsertChainStage(values, target, stage, usesInput || stages.length === 0 ? "end" : "start"));
     resetEditor();
   };
 
@@ -220,7 +211,6 @@ export function ChainsTab({ car }: { car: GarageCar }) {
         </div>
       </div>
 
-      {before ? <Note>{tr("Bisheriger Ersatzwert, läuft vor der ersten Stufe: %1", before)}</Note> : null}
       {resting && !cycle ? <Note tone="var(--warn)">{tr("Ketten, die sich im Kreis lesen, ruhen: %1", resting)}</Note> : null}
       {stages.length === 0 ? <p className="subtle">{tr("Für diesen Wert gibt es noch keine Stufe.")}</p> : null}
       <ol className="garage-stages">

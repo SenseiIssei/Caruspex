@@ -648,47 +648,14 @@ export const pidTargetKey = (pid: number): string => "pid:01" + pid.toString(16)
 export const pidOfTarget = (target: string): number =>
   /^pid:01[0-9A-Fa-f]{2}$/.test(target) ? Number.parseInt(target.slice(6), 16) : Number.NaN;
 
-/** A stage that stands in for a standard PID, including one adopted by an earlier version. */
+/** A stage that stands in for a standard PID. */
 export const isStandInStage = (st: GarageChainStage): boolean =>
   !!st && !!st.source && !st.formula && (!!st.standInMode || st.owner === "stand_in" || (st.owner === "user" && (st.id === "stand-in" || st.id.startsWith("stand-in-"))));
 
-/** Whether a stored stand-in is only the compatibility copy of a chain stage. */
-export function isMirroredStandIn(s: GarageOwnValues["standIns"][number], chains: Record<string, GarageChainStage[]>): boolean {
-  return s.mirrored === true && !!chains[pidTargetKey(s.pid)]?.some((st) => isStandInStage(st) && st.source === s.value);
-}
-
-/** Keeps simple stand-in stages in the legacy list for apps without chains.
- *  Older apps drop unknown fields when saving, so such a copy then becomes an
- *  ordinary stand-in and is migrated again after upgrading. */
-export function withStandInMirrors(values: GarageOwnValues): GarageOwnValues {
-  const chains = values.chains ?? {};
-  const mirrors: GarageOwnValues["standIns"] = [];
-  for (const [target, list] of Object.entries(chains)) {
-    const pid = pidOfTarget(target);
-    if (!Number.isInteger(pid) || !Array.isArray(list)) continue;
-    const st = list.find(isStandInStage);
-    if (!st?.source || !st.standInMode) continue;
-    // A legacy stand-in uses the conversion between the units. Custom scaling
-    // or a stage the owner switched off cannot be represented there.
-    if (st.factor !== 1 || st.offset !== 0) continue;
-    if (st.standInMode === "always" && !st.enabled) continue;
-    mirrors.push({ pid, value: st.source, always: st.standInMode === "always", mirrored: true });
-  }
-  const rest = (values.standIns ?? []).filter((s) => !s || s.mirrored !== true || !isMirroredStandIn(s, chains));
-  const pending = rest.filter((s) => !s || s.mirrored !== true);
-  // An orphaned copy stays available as ordinary data rather than disappearing.
-  const orphans = rest.filter((s) => s && s.mirrored === true).map(({ pid, value, always }) => ({ pid, value, always }));
-  const legacy = [...pending, ...orphans];
-  if (mirrors.length === 0 && !(values.standIns ?? []).some((s) => s?.mirrored)) return values;
-  const added = mirrors.filter((m) => !legacy.some((s) => s && s.pid === m.pid));
-  return { ...values, standIns: [...legacy, ...added] };
-}
-
-export function setOwnValues(vin: string, given: GarageOwnValues): void {
-  const values = withStandInMirrors(given);
+export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
-    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
+    return values.off.length + values.along.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
   });
 }
 
@@ -697,10 +664,10 @@ export function setOwnValues(vin: string, given: GarageOwnValues): void {
 export function setFuelData(vin: string, change: { collectFuelData?: boolean; integratorOff?: boolean }): void {
   changeCar(vin, (car) => {
     const { ownValues, ...rest } = car;
-    const next: GarageOwnValues = { off: [], along: [], standIns: [], ...(ownValues ?? {}), ...change };
+    const next: GarageOwnValues = { off: [], along: [], ...(ownValues ?? {}), ...change };
     if (!next.collectFuelData) delete next.collectFuelData;
     if (!next.integratorOff) delete next.integratorOff;
-    const empty = next.off.length + next.along.length + next.standIns.length + (next.keep?.length ?? 0) === 0 && Object.keys(next.chains ?? {}).length === 0 && !next.collectFuelData && !next.integratorOff;
+    const empty = next.off.length + next.along.length + (next.keep?.length ?? 0) === 0 && Object.keys(next.chains ?? {}).length === 0 && !next.collectFuelData && !next.integratorOff;
     return empty ? rest : { ...rest, ownValues: next };
   });
 }
@@ -1189,9 +1156,6 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
     off: texts(v.off),
     along: texts(v.along),
     keep: texts(v.keep),
-    standIns: (Array.isArray(v.standIns) ? v.standIns : [])
-      .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
-      .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true, ...(s.mirrored === true ? { mirrored: true } : {}) })),
     ...(Object.keys(chains).length > 0 ? { chains } : {}),
     ...(v.collectFuelData === true ? { collectFuelData: true } : {}),
     ...(v.integratorOff === true ? { integratorOff: true } : {}),
@@ -1429,8 +1393,6 @@ interface MergeItem {
   value: unknown;
 }
 
-type StandIn = GarageOwnValues["standIns"][number];
-
 // The items of a merged list, each with its stable name or id; undefined when
 // the list is given in a form that cannot be read.
 function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined {
@@ -1460,9 +1422,6 @@ function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined 
       label: ref,
       value: { off: own.off.includes(ref), along: own.along.includes(ref), keep: (own.keep ?? []).includes(ref) },
     });
-  }
-  for (const s of own.standIns) {
-    items.push({ key: "standIn:" + s.pid, label: s.pid.toString(16).toUpperCase().padStart(4, "0"), value: s });
   }
   for (const [target, stages] of Object.entries(own.chains ?? {})) items.push({ key: "chain:" + target, label: target, value: stages });
   // Older backups do not know these two, so only what is set counts.
@@ -1550,7 +1509,7 @@ function mergeList(
     return out;
   }
   const own = joinOwnValues(current as Partial<GarageOwnValues>);
-  const out: GarageOwnValues = { off: [], along: [], keep: [], standIns: [] };
+  const out: GarageOwnValues = { off: [], along: [], keep: [] };
   const backupOwn = new Map(backup.filter((b) => b.key.startsWith("ref:")).map((b) => [b.key.slice(4), b.value as { off: boolean; along: boolean; keep: boolean }]));
   const refs = ownRefs(own);
   for (const a of added) if (a.key.startsWith("ref:")) refs.push(a.key.slice(4));
@@ -1562,8 +1521,6 @@ function mergeList(
     if (flags.along) out.along.push(ref);
     if (flags.keep) out.keep!.push(ref);
   }
-  for (const s of own.standIns) out.standIns.push((replaced.get("standIn:" + s.pid)?.value as StandIn | undefined) ?? s);
-  for (const a of added) if (a.key.startsWith("standIn:")) out.standIns.push(a.value as StandIn);
   if (out.keep!.length === 0) delete out.keep;
   const chains = { ...own.chains };
   for (const item of [...replaced.values(), ...added]) if (item.key.startsWith("chain:")) chains[item.key.slice(6)] = item.value as GarageChainStage[];
