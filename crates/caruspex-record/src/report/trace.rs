@@ -910,6 +910,14 @@ impl Reader<'_> {
     }
 
     fn show(&mut self, line: String, data: &str) -> Option<String> {
+        // What was asked is no text, though "41 42" reads as "AB": the
+        // voltage of most cars went with it.
+        let begins = self.expected.iter().find(|e| data.starts_with(e.as_str()));
+        let data = &data[begins.map_or(0, String::len)..];
+        // Two answers in a row are two texts.
+        if begins.is_some() {
+            self.shown.push(0);
+        }
         self.shown.extend(to_bytes(data));
         Some(line)
     }
@@ -1041,7 +1049,11 @@ fn received(bytes: &[u8], asked: Option<&Request>, cut: bool) -> String {
     else {
         return hidden;
     };
-    if request.harmless() && !cut && payload.len() <= request.longest() && !reads_as_text(payload) {
+    if request.harmless()
+        && !cut
+        && payload.len() <= request.longest()
+        && !reads_as_text(&payload[begins.len()..])
+    {
         return spaced(payload);
     }
     format!("[{} .., {} bytes hidden]", spaced(&begins), payload.len())

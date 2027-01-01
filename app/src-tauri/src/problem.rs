@@ -448,7 +448,14 @@ fn own_name(car: &crate::garage::GarageCar) -> Option<&str> {
             name.starts_with(g.brand) && caruspex_vehicles::catalog::display_name(g) == name
         })
     };
-    (words(name).iter().any(|w| !catalogue.contains(w)) && !ours()).then_some(name)
+    // The demo car has its name from Caruspex, in every language.
+    let demo = || {
+        let demo = caruspex_link::writes::WRITES
+            .iter()
+            .any(|w| w.vin == car.vin);
+        demo && name.contains("Caruspex")
+    };
+    (words(name).iter().any(|w| !catalogue.contains(w)) && !ours() && !demo()).then_some(name)
 }
 
 /// The names this computer knows that must not get into a report.
@@ -779,6 +786,10 @@ mod tests {
         assert_eq!(names_in(&[named.clone()], "COM5", &[]), [""; 0]);
         named.name.push_str(" Oma");
         assert_eq!(names_in(&[named], "COM5", &[]).len(), 1);
+        let mut demo = car("Caruspex demo car");
+        assert_eq!(names_in(&[demo.clone()], "", &[]).len(), 1);
+        demo.vin = caruspex_link::writes::WRITES[0].vin.to_string();
+        assert_eq!(names_in(&[demo], "", &[]), [""; 0]);
         let port = "/dev/cu.usbserial-A50285BI";
         assert_eq!(
             names_in(&[car("Omas Golf")], port, &[]),
