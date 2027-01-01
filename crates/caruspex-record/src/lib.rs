@@ -10,6 +10,7 @@ mod generated;
 pub mod drive_log;
 pub mod fuel_economy;
 pub mod fuel_source;
+mod gap_limit;
 pub mod json_writer;
 pub mod live_log;
 pub mod mask;

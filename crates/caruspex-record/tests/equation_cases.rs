@@ -1061,17 +1061,19 @@ fn going_on_from_here_next_time_for_tot_and_integral() {
         .map(|(i, r)| number_at(&engine_time, &[("0C", *r)], &mut state, 300, (i * 5) as f64))
         .collect();
     assert_eq!(times, [0.0, 5.0, 5.0, 5.0, 10.0, 15.0]);
-    // 3.6 l/h for 20 s is 0.02 l.
+    // 3.6 l/h for 20 s is 0.02 l. The first interval of 10 s is longer than
+    // the gap limit of 5 s at the start, so it adds nothing; it enters the
+    // median, and the next interval of 10 s counts.
     assert_eq!(
         number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 0.0),
         0.0
     );
     assert_eq!(
         number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 10.0),
-        0.01
+        0.0
     );
     let used = number_at(&fuel_used, &[("015E", 3.6)], &mut state, 301, 20.0);
-    assert!(close(used, 0.02), "{used}");
+    assert!(close(used, 0.01), "{used}");
 
     // Kept, an hour later: both go on where they were.
     let saved_time = state.save(300, 25.0).unwrap();
@@ -1088,10 +1090,10 @@ fn going_on_from_here_next_time_for_tot_and_integral() {
         20.0
     );
     let used = number_at(&fuel_used, &[("015E", 3.6)], &mut next, 301, 0.0);
-    assert!(close(used, 0.02), "{used}");
-    // 3.6 l/h for 10 s more.
+    assert!(close(used, 0.01), "{used}");
+    // An hour passed, so nothing is added across the break.
     let used = number_at(&fuel_used, &[("015E", 3.6)], &mut next, 301, 10.0);
-    assert!(close(used, 0.03), "{used}");
+    assert!(close(used, 0.01), "{used}");
 
     // Not kept: both start at 0.
     let mut fresh = EquationState::new();
@@ -1367,33 +1369,33 @@ fn two_tanks_in_percent_are_weighted_by_their_capacities() {
 }
 
 #[test]
-fn integral_skips_gap_events_and_backwards_clock_without_time_limit() {
+fn integral_skips_gap_events_backwards_clock_and_long_intervals() {
     let eq = TorqueEquation::new("INTEGRAL(A)");
     let mut state = EquationState::new();
-    // Continuous polling over a 20-second interval (no time-based limit!):
+    // A 20-second interval at the start is longer than the gap limit of 5 s:
     assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 0.0).unwrap(), 0.0);
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.0).unwrap(), 200.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.0).unwrap(), 0.0);
 
     // Gap event (disconnect / pause / demo jump): adds nothing, even for 0.1 s.
     state.mark_gap_all();
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.1).unwrap(), 200.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.1).unwrap(), 0.0);
     // Next good reading starts a new interval.
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 22.1).unwrap(), 220.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 22.1).unwrap(), 20.0);
 
     // Single-PID gap event (dropped from polling): adds nothing.
     state.mark_gap(1);
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 23.1).unwrap(), 220.0);
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 24.1).unwrap(), 230.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 23.1).unwrap(), 20.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 24.1).unwrap(), 30.0);
 
     // Backwards clock: adds nothing and opens a new interval from the reading.
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.0).unwrap(), 230.0);
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 21.0).unwrap(), 240.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 20.0).unwrap(), 30.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 21.0).unwrap(), 40.0);
 
     // Failed/missing reading: closes the open interval so the following good
     // reading adds nothing across the failure.
     assert!(eq.evaluate_at(&[], &mut state, 1, 22.0).is_err());
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 23.0).unwrap(), 240.0);
-    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 24.0).unwrap(), 250.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 23.0).unwrap(), 40.0);
+    assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 24.0).unwrap(), 50.0);
 }
 
 #[test]

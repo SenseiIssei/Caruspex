@@ -426,6 +426,8 @@ enum SlotState {
         /// False after any gap event (disconnect, pause, failed/invalid reading,
         /// dropped from polling, explicit demo jump, or backwards clock).
         open: bool,
+        /// Recent intervals that counted, for the gap limit.
+        intervals: crate::gap_limit::GapLimit,
     },
     Rate {
         prev: f64,
@@ -2264,12 +2266,19 @@ impl Evaluator<'_> {
                     prev,
                     last_time,
                     open,
+                    intervals,
                 }) => {
                     // Only count intervals between consecutive good readings.
                     // Any gap event (open == false) or backwards clock (now < last_time)
                     // adds nothing; this good reading opens a new interval.
-                    if *open && now > *last_time {
-                        *acc += 0.5 * (*prev + val) * (now - *last_time);
+                    // An interval longer than the gap limit (3 times the median
+                    // of the recent counted intervals, 5 to 30 s) adds nothing.
+                    if now > *last_time {
+                        let dt = now - *last_time;
+                        if *open && intervals.counts(dt) {
+                            *acc += 0.5 * (*prev + val) * dt;
+                        }
+                        intervals.note(dt, !*open);
                     }
                     *prev = val;
                     *last_time = now;
@@ -2284,6 +2293,7 @@ impl Evaluator<'_> {
                             prev: val,
                             last_time: now,
                             open: true,
+                            intervals: crate::gap_limit::GapLimit::default(),
                         },
                     );
                     Ok(0.0)

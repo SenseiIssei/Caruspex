@@ -188,6 +188,7 @@ fn read_slot(kind: &str, fields: &[&str], now: f64, gap: f64) -> Option<SlotStat
             // A real break (gap > 0) closes the open interval so nothing is
             // added across the break; a zero-gap reload continues seamlessly.
             open: gap <= 0.0,
+            intervals: crate::gap_limit::GapLimit::default(),
         },
         ("V", &[prev, age]) => SlotState::Rate {
             prev,
