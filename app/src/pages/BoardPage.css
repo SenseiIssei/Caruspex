@@ -64,6 +64,7 @@ button.board-tile.chosen { border-color: var(--accent); box-shadow: 0 0 0 1px va
   hyphens: auto;
 }
 .board-missing { margin-block: auto; color: var(--text-faint); font-size: var(--text-small); }
+.board-more { margin-top: 12px; }
 .board-number {
   display: flex;
   flex-wrap: wrap;

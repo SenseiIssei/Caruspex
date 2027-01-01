@@ -8,7 +8,7 @@
 
 | 文件 | 说明 |
 |---|---|
-| `Caruspex-<version>-windows-x64-setup.exe` | 安装程序。不需要管理员权限，可以把命令行工具 `caruspex_cli` 加到搜索路径里，只有在缺少 WebView2 运行时时才会安装它。 |
+| `Caruspex-<version>-windows-x64-setup.exe` | 安装程序。无需管理员权限，可将命令行工具 `caruspex_cli` 加入搜索路径。如果系统缺少 WebView2 运行时，安装程序会自动补装。 |
 | `Caruspex-<version>-windows-x64.zip` | 便携版：解压后启动 `caruspex.exe`。 |
 
 首次启动时，Windows SmartScreen 可能会提示这是未知应用：点击“更多信息”，再点“仍要运行”。

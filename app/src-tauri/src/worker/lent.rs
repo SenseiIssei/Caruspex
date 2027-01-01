@@ -60,6 +60,7 @@ impl Job {
             | Job::PickedModel { .. }
             | Job::GarageSnapshot { .. }
             | Job::ImportCustomCsv(_)
+            | Job::CustomPidsRemoved
             | Job::SetOwnValues(_)
             | Job::ApplySettings(_)
             | Job::SetTruck(_)

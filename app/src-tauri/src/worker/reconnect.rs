@@ -4,12 +4,13 @@
 // is polled. While the link stays up, the worker also notices a car that
 // stopped answering (ignition off) and waits for it at a slow pace.
 use std::sync::atomic::Ordering;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use caruspex_i18n::l;
 use caruspex_link::elm327::PROTOCOL_ORDER_WITHOUT_CAN;
 use serde_json::json;
 
+use super::clock::WorkerInstant;
 use super::missed::Missed;
 use super::{Job, Worker, clock};
 use crate::rows::ConnectRoute;
@@ -38,7 +39,7 @@ pub(super) struct Reconnect {
     /// The adapter was reached, only the car did not answer.
     waits_for_car: bool,
     /// Since when the adapter answers without the car answering.
-    waits_for_car_since: Option<Instant>,
+    waits_for_car_since: Option<WorkerInstant>,
     /// The interface was told that the tries go on every minute.
     told_repeats: bool,
     /// Last logged failure text, so repeated identical errors do not fill the log.
@@ -129,7 +130,9 @@ impl Worker {
     /// grows and the tries stop after a while so adapter and phone can sleep.
     pub(super) fn plan_reconnect(&mut self, mut plan: Reconnect) {
         let pause = if plan.waits_for_car {
-            let since = *plan.waits_for_car_since.get_or_insert_with(Instant::now);
+            let since = *plan
+                .waits_for_car_since
+                .get_or_insert_with(clock::worker_now);
             if since.elapsed() >= self.quiet_times.stop_after {
                 let minutes = self.quiet_times.stop_after.as_secs().div_ceil(60);
                 self.log(args(
@@ -237,7 +240,7 @@ impl Worker {
         if waits_for_car != plan.waits_for_car {
             plan.tries = 0;
             plan.told_repeats = false;
-            plan.waits_for_car_since = waits_for_car.then(Instant::now);
+            plan.waits_for_car_since = waits_for_car.then(clock::worker_now);
         } else {
             plan.tries += 1;
         }
@@ -277,18 +280,18 @@ pub(super) struct CarQuiet {
     /// Some value came from the car on this connection.
     answered: bool,
     /// Since when no value came, once one had come.
-    quiet_since: Option<Instant>,
+    quiet_since: Option<WorkerInstant>,
     /// The car counts as quiet; the live loop only probes now and then.
     quiet: bool,
     /// Since when the car counts as quiet.
-    quiet_started: Option<Instant>,
+    quiet_started: Option<WorkerInstant>,
     /// Which of the probed values is next.
     pub(super) next: usize,
     /// What it does not deliver although it answers.
     pub(super) missed: Missed,
     /// When the adapter was last asked for its own voltage in place of the
     /// one the car does not tell.
-    pub(super) voltage_asked: Option<Instant>,
+    pub(super) voltage_asked: Option<WorkerInstant>,
 }
 
 impl Worker {
@@ -333,7 +336,7 @@ impl Worker {
         if !quiet.answered || quiet.quiet {
             return;
         }
-        let now = clock::now();
+        let now = clock::worker_now();
         let since = *quiet.quiet_since.get_or_insert(now);
         if now.saturating_duration_since(since) >= self.car_quiet_after {
             // Ask 0100 once before calling the car quiet: if the car still
@@ -347,7 +350,7 @@ impl Worker {
                 return;
             }
             self.car_quiet.quiet = true;
-            self.car_quiet.quiet_started = Some(Instant::now());
+            self.car_quiet.quiet_started = Some(clock::worker_now());
             self.log(l(
                 "Das Auto antwortet nicht mehr. Ist die Zündung aus? Caruspex fragt nur noch ab und zu, bis das Auto wieder antwortet.",
                 "The car stopped answering. Is the ignition off? Caruspex only asks now and then until the car answers again.",
@@ -377,7 +380,7 @@ impl Worker {
         let pause = self
             .silence
             .pause
-            .map(|t| t.saturating_duration_since(clock::now()));
+            .map(|t| t.saturating_duration_since(clock::worker_now()));
         Duration::from_millis(ms).max(pause.unwrap_or_default())
     }
 }
@@ -406,7 +409,7 @@ impl Default for QuietTimes {
 }
 
 /// Linearly grows base_ms up to times.longest_ms over times.ramp.
-fn grow_pause(base_ms: u64, since: Instant, times: QuietTimes) -> u64 {
+fn grow_pause(base_ms: u64, since: WorkerInstant, times: QuietTimes) -> u64 {
     let grown = (since.elapsed().as_secs_f64() / times.ramp.as_secs_f64().max(0.001)).min(1.0);
     let longest = times.longest_ms.max(base_ms);
     base_ms + ((longest - base_ms) as f64 * grown) as u64

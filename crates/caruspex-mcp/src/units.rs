@@ -3,7 +3,7 @@
 
 use std::time::Instant;
 
-use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::dtc::{FaultUnit, lookup_fault};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, ecu_definitions, ecu_from_ids, ecu_names, is_partial_list,
     leave_out_alarm_units, mark_gm_fault_lists, name_swept_units, units_of_model, wide_ecu_sweep,
@@ -375,12 +375,16 @@ pub(crate) fn scan(on: &mut Reading, call: &mut Call) -> Result<Value, String> {
     let refused: Vec<String> = refused.iter().map(|e| e.definition.name.clone()).collect();
     units.retain(|e| e.present);
     // The scan names codes by their general meaning; the maker's own
-    // codes get the one of the brand. The six digit numbers of BMW
-    // already have theirs.
+    // codes get the one of the brand, and one without a meaning names the
+    // unit that reported it.
     if !plan.family.is_empty() {
-        for d in units.iter_mut().flat_map(|e| e.dtcs.iter_mut()) {
-            if d.code.len() == 5 {
-                d.text = lookup_dtc(&d.code, &plan.family).text;
+        for ecu in &mut units {
+            let unit = FaultUnit {
+                kind: ecu.definition.kind,
+                ..FaultUnit::default()
+            };
+            for d in &mut ecu.dtcs {
+                d.text = lookup_fault(&d.code, &plan.family, unit).text;
             }
         }
     }

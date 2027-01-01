@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garaje y copia de seguridad
 
 Cada coche que Caruspex ha visto recibe una entrada en el **Garaje**, normalmente reconocido por su VIN. Todo se queda en tu aparato.
@@ -56,3 +56,9 @@ La pestaña **Calibración** de un coche recopila las mediciones con las que se 
 Durante la conducción, el recopilador registra la lectura del sensor antes de aplicar cualquier curva, guarda segmentos cortos de conducción en movimiento y, por separado, las paradas en las que la lectura se estabilizó. Las mediciones guardadas no tienen fecha, posición ni VIN. Las conexiones de demostración y reproducción nunca leen ni escriben los datos de calibración de un coche. **Borrar todos los datos** también borra los datos de calibración.
 
 La recopilación se ejecuta en segundo plano dentro de la aplicación siempre que el coche está conectado, sin importar qué página esté abierta. En Android, Caruspex también inicia un servicio en primer plano con una notificación silenciosa permanente mientras la recopilación está activa, para seguir recopilando al cambiar de aplicación o apagar la pantalla; el servicio se detiene al desconectar o desactivar la recopilación. Android 13 y posteriores piden una vez el permiso de notificaciones para mostrar la notificación permanente. Un ordenador de viaje iniciado mantiene el servicio en marcha de la misma manera, y el servicio sigue activo mientras la recopilación o el ordenador de viaje lo necesiten. El ajuste **Seguir funcionando en segundo plano** controla el servicio y está activado de forma predeterminada.
+
+## Reserva por debajo de vacío
+
+El indicador marca vacío antes de que el depósito lo esté. Caruspex recuerda la mayor cantidad que llegó a salir después. Ambos valores están en la pestaña de notas del coche, y una copia de seguridad los incluye. Después de cambiar la lectura del indicador en vacío o la fuente del nivel de combustible, comprueba si la reserva sigue siendo correcta.
+
+No es una garantía. El coche puede pararse antes, y una bomba de combustible que funciona en seco se estropea. Reposta a tiempo.

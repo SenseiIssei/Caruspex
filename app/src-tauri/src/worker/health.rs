@@ -19,7 +19,7 @@ use serde_json::json;
 use super::convert::{
     fault_row, is_permanent_kind, is_stored_kind, light, monitor_rows, status_row, to_row,
 };
-use super::{Worker, app_seconds};
+use super::{Worker, clock};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -139,6 +139,7 @@ impl Worker {
     // Modes 06, 05 and 09 in one go: everything the control unit reveals
     // about itself and its running self-tests.
     pub(super) fn run_health_check(&mut self, seconds: i32) {
+        let _check = self.begin_demo_check();
         if self.truck_connected() {
             self.run_truck_health_check(seconds);
             return;
@@ -252,12 +253,17 @@ impl Worker {
         let by_adapter = !pids.contains(&PID_VOLTAGE);
         // What the values are called, for the ones the garage keeps.
         let mut named: Vec<LiveRow> = Vec::new();
-        let start = app_seconds();
+        let start = clock::sample_seconds();
         let total = seconds.max(1);
-        while !pids.is_empty() && app_seconds() - start < f64::from(seconds) && !self.cancelled() {
+        while !pids.is_empty()
+            && clock::sample_seconds() - start < f64::from(seconds)
+            && !self.cancelled()
+        {
+            let began = clock::worker_now();
             let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
-            let t = app_seconds() - start;
+            self.demo_round_over(began);
+            let t = clock::sample_seconds() - start;
             let mut snapshot: Vec<ai::LiveValue> = values
                 .iter()
                 .map(|v| ai::LiveValue {
@@ -277,7 +283,7 @@ impl Worker {
             if rows.len() >= named.len() {
                 named = rows;
             }
-            let elapsed = app_seconds() - start;
+            let elapsed = clock::sample_seconds() - start;
             let left = (seconds - elapsed as i32).max(0);
             let percent = 25 + (70.0 * elapsed / f64::from(total)) as i32;
             progress(

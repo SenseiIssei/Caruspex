@@ -27,6 +27,8 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
+# --demo-clock, for developers: docs/demo-clock.md
+demo-clock = []
 
 [build-dependencies]
 tauri-build = { version = "2.8", features = [] }

@@ -231,7 +231,7 @@ Mobil listrik murni tidak wajib menyediakan data emisi OBD-II. Sebagian tetap me
 - Kabel **KKL (VAG 409.1)** apa pun. Kabel berbasis FTDI atau CP2102 jauh lebih andal di K-Line daripada
   tiruan termurah; untuk KWP1281 disarankan FTDI FT232RL asli.
   Juga di ponsel Android dengan adaptor OTG, hanya untuk membaca (baru di 0.36, belum dicoba di mobil).
-- **Adaptor OpenDIAG** open source (ESP32-S3): ELM327 lewat USB dan Bluetooth LE, serta driver J2534-nya. Firmware di [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), papan di [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Belum diuji pada mobil.
+- **Adaptor OpenDIAG** open source (ESP32-S3): ELM327 lewat USB dan Bluetooth LE, serta driver J2534-nya. Firmware di [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), papan di [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Sudah diuji pada mobil lewat USB dan Bluetooth LE, belum lewat J2534.
 
 Antarmuka berhak milik seperti Delphi DS150E, Autocom, atau VAS 5054A tidak didukung, karena tidak berbicara ELM327.
 
@@ -313,6 +313,8 @@ Apa yang sungguh sudah dicoba dengan Caruspex sejauh ini, dicatat dengan jujur. 
 | BMW i4 G26 | Kabel jaringan ENET | • 28 unit kontrol beserta gangguannya<br>• baterai tegangan tinggi dan odometer | nilai OBD lewat kabel ini | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), dengan log |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | nilai langsung, kesiapan, dan gangguan lewat OBD (mobil tidak melaporkan VIN) | unit kontrol satu per satu | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | nilai langsung, kesiapan, dan gangguan lewat OBD (mobil tidak melaporkan VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • VIN, kesiapan, dan gangguan lewat OBD<br>• gangguan terbaca: mesin, ABS | hanya kadang menjawab: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | VIN, kesiapan, dan gangguan lewat OBD | unit kontrol satu per satu | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | Kabel KKL, VAG 409.1, CH340 | • gangguan terbaca: mesin, ABS, airbag, AC, panel instrumen, sistem kenyamanan<br>• kode kesalahan dihapus: mesin, ABS, airbag, AC, sistem kenyamanan | • hanya kadang menjawab: airbag, AC<br>• dicoba dengan build buatan pelapor sendiri, belum dengan versi rilis | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | tidak ada, tes adaptor tanpa mobil | OBDLink dengan chip STN2232 | chip, firmware, dan perintah dikenali |  |  |
 |  | semua adaptor dan antarmuka lain |  | belum diuji di mobil sungguhan |  |

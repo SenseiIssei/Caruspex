@@ -46,6 +46,9 @@ export default function DashboardPage() {
   const truck = useSession((s) => s.j1939);
   const reading = useReadAll((s) => s.running);
   const pro = useProMode();
+  const link = useSession((s) => s.link);
+  const linkText = useSession((s) => s.linkText);
+  const reconnecting = useSession((s) => s.reconnecting);
   const brand = identity?.codeBrand ?? "";
   // "Teilen": the summary as a QR code.
   const [sharing, setSharing] = useState(false);
@@ -64,7 +67,7 @@ export default function DashboardPage() {
 
   // --- Hero ---------------------------------------------------------------------------
   let stateTone = "var(--accent)";
-  let stateText = truck
+  let stateText = busy || reading ? tw("Das Auto wird gerade gelesen") : truck
     ? tr("Verbunden. Auto prüfen liest Fehler, Bereitschaft und Fahrzeugdaten.")
     : tr("Verbunden. Alles auslesen fragt nach Fahrzeugdaten, Fehlern und jedem Steuergerät.");
   if (haveRead) {
@@ -77,15 +80,21 @@ export default function DashboardPage() {
       stateText = faults.length === 1 ? tr("1 Eintrag im Fehlerspeicher.") : tr("%1 Einträge im Fehlerspeicher.", faults.length);
     }
   }
-  const subtitle = !connected
-    ? tr("Adapter einstecken, Zündung an, verbinden. Danach steht hier, was mit dem Auto los ist und was zu tun ist.")
-    : identity
-      ? identity.subtitle
-      : tr("%1 über %2, Protokoll %3", adapter, transport, protocol);
+  let subtitle = identity ? identity.subtitle : pro ? tr("%1 über %2, Protokoll %3", adapter, transport, protocol) : "";
+  if (reconnecting) {
+    subtitle = tr("Steckt der Adapter noch fest, und ist die Zündung an? Sobald er antwortet, geht es von selbst weiter.");
+  } else if (!connected) {
+    subtitle =
+      link === "error"
+        ? tr("Prüfe, ob der Adapter fest steckt und die Zündung an ist. Dann noch einmal verbinden.")
+        : tr("Adapter einstecken, Zündung an, verbinden. Danach steht hier, was mit dem Auto los ist und was zu tun ist.");
+  }
 
   const primary = () => {
     if (!connected) {
       navigate("connect");
+      // With the adapter of last time there is nothing left to choose.
+      emitApp("connect:again");
       return;
     }
     // A truck speaks J1939: its units all come with the faults.
@@ -102,8 +111,8 @@ export default function DashboardPage() {
       <Card className="dash-hero">
         <div className="dash-hero-row">
           <div className="dash-hero-text">
-            <div className="eyebrow">{connected ? tr("Dein Fahrzeug") : tr("Willkommen")}</div>
-            <h1 className="headline">{connected ? identity?.title || tr("Verbundenes Fahrzeug") : tr("Noch kein Auto verbunden")}</h1>
+            <div className="eyebrow">{connected ? tr("Dein Fahrzeug") : link === "offline" ? tr("Willkommen") : ""}</div>
+            <h1 className="headline">{connected ? identity?.title || tr("Verbundenes Fahrzeug") : link === "offline" ? tr("Noch kein Auto verbunden") : linkText}</h1>
             {subtitle ? <div className="subtle">{subtitle}</div> : null}
             {connected ? <ModelChoice /> : null}
             {connected ? (
@@ -113,10 +122,10 @@ export default function DashboardPage() {
               </div>
             ) : null}
             <div className={cx("dash-hero-buttons", !connected && "first")}>
-              <Button variant="primary" icon={connected ? "sparkles" : "plug"} disabled={reading} onClick={primary}>
+              <Button variant="primary" icon={connected ? "sparkles" : "plug"} disabled={reading || link === "connecting"} onClick={primary}>
                 {!connected ? tr("Verbinden") : truck ? tr("Auto prüfen") : tr("Alles auslesen")}
               </Button>
-              {!connected ? (
+              {!connected && !reconnecting ? (
                 <Button icon="sparkles" onClick={() => emitApp("connect:demo")}>
                   {tr("Demo-Auto ausprobieren")}
                 </Button>
@@ -175,10 +184,12 @@ export default function DashboardPage() {
         </div>
       </Card>
 
-      <ReadAllCard />
+      {/* While it reads, the steps come first; then the result does. */}
+      {reading ? <ReadAllCard /> : null}
       {empty ? null : (
         <>
           <WhatToDoCard />
+          {reading ? null : <ReadAllCard />}
           <div className="dash-middle">
             <Card className="dash-health">
               <div className="dash-health-row">

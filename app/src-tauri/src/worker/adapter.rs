@@ -1,12 +1,12 @@
 // The adapter itself: raw commands, the adapter test and the voltage on
 // pin 16.
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use caruspex_link::adapter_probe::version_text;
 use caruspex_link::probe_adapter;
 use serde_json::json;
 
-use super::{Worker, app_seconds};
+use super::{Worker, clock};
 use crate::rows::*;
 use crate::texts::w;
 
@@ -84,7 +84,7 @@ impl Worker {
         }
         let asked = &mut self.car_quiet.voltage_asked;
         if asked.is_none_or(|at| at.elapsed() >= PAUSE) {
-            *asked = Some(Instant::now());
+            *asked = Some(clock::worker_now());
             self.voltage_tick();
         }
     }
@@ -93,7 +93,7 @@ impl Worker {
         if let Some(volts) = self.adapter_volts() {
             self.emit(
                 "adapter_voltage",
-                json!({ "volts": volts, "time": app_seconds() }),
+                json!({ "volts": volts, "time": clock::sample_seconds() }),
             );
         }
     }

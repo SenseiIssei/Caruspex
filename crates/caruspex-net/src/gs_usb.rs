@@ -412,6 +412,7 @@ pub fn channels() -> Vec<VendorChannel> {
 
 /// Opens the stick with this serial number (empty: the first one).
 pub fn open(serial: &str, fd: bool) -> Result<GsUsbLink, String> {
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     #[cfg(any(windows, target_os = "macos"))]
     {
         GsUsbLink::new(Box::new(usb::open(serial)?), fd)

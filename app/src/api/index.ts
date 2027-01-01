@@ -5,7 +5,7 @@ import { createTauriBackend } from "./tauri";
 import { createLazyBackend } from "./lazy";
 
 export * from "./types";
-export type { Backend, Events, EventName, CommandName } from "./contract";
+export type { Backend, Events, EventName, CommandName, DemoClockState } from "./contract";
 
 export const insideTauri: boolean =
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;

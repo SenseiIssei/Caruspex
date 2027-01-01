@@ -15,7 +15,10 @@ import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
 import { batteriesInRow } from "../lib/voltage";
 import { kkl, useOverKkl } from "../state/kLine";
+import { anyLive } from "../state/liveRun";
+import { useReadAll } from "../state/readAll";
 import { useSession } from "../state/session";
+import { demoClockOn } from "../lib/demoClockFlag";
 import "./BatteryPage.css";
 
 const tr = translator("caruspex::BatteryPage");
@@ -32,6 +35,13 @@ function levelIcon(level: Level): IconName {
 function levelColour(level: Level): string {
   return level === 0 ? "var(--good)" : level === 1 ? "var(--info)" : level === 2 ? "var(--warn)" : "var(--bad)";
 }
+
+// How often the gauge asks while nothing is measured. Enough for a needle,
+// and the adapter has time for the rest.
+const IDLE_MS = 1000;
+
+// The cards number and name the steps already: "Step 1, resting voltage: ".
+const withoutName = (instruction: string): string => instruction.replace(/^[^:：]{1,60}[:：]\s*/, "");
 
 const EMPTY_INPUT: BatteryInput = {
   type: 0,
@@ -62,6 +72,12 @@ export default function BatteryPage() {
   const recordingRef = useRef<Recording>(0);
   const recordStart = useRef(0);
   const recordUntil = useRef(0);
+  // Demo clock: the stamp of the newest voltage, and the stamp the recording
+  // ends at (start stamp plus its seconds); null until the first voltage.
+  const stampUntil = useRef<number | null>(null);
+  const lastVoltage = useRef<number | null>(null);
+  const stampStart = useRef<number | null>(null);
+  const recordSeconds = useRef(0);
   // The adapter is asked for the voltage since the last measurement.
   const watching = useRef(false);
   const buffer = useRef<VoltageSample[]>([]);
@@ -130,12 +146,24 @@ export default function BatteryPage() {
     setHistory([]);
   }, [active, recording]);
 
+  // The gauge shows the voltage as soon as the page is open. It takes the
+  // adapter for itself, so not while another page measures or a check runs.
+  const reading = useReadAll((s) => s.running);
+  useEffect(() => {
+    if (!connected || !active || reading || recordingRef.current !== 0 || watching.current || anyLive()) return;
+    watching.current = true;
+    void call("start_voltage_poll", { intervalMs: IDLE_MS });
+  }, [connected, active, reading]);
+
   const record = (what: Recording, seconds: number) => {
     recordingRef.current = what;
     setRecording(what);
     buffer.current = [];
     recordStart.current = performance.now() / 1000;
     recordUntil.current = recordStart.current + seconds;
+    recordSeconds.current = seconds;
+    stampStart.current = null;
+    stampUntil.current = null;
     setProgress(0);
     setStepValue(what - 1, what === 2 ? tr("Nimmt %1 s auf. Jetzt den Motor starten.", seconds) : tr("Misst %1 s ...", seconds));
     watching.current = true;
@@ -148,7 +176,7 @@ export default function BatteryPage() {
     recordingRef.current = 0;
     setRecording(0);
     // Keep watching slowly, so the gauge stays alive.
-    if (active) void call("start_voltage_poll", { intervalMs: 400 });
+    if (active) void call("start_voltage_poll", { intervalMs: IDLE_MS });
     const samples = buffer.current;
     if (samples.length === 0) {
       // The adapter gave no voltage: no value, and the button is free again.
@@ -188,15 +216,33 @@ export default function BatteryPage() {
   };
 
   useBackendEvent("adapter_voltage", ({ volts: v, time }) => {
+    lastVoltage.current = time;
     setVolts(v);
     setHistory((prev) => (prev.length >= 150 ? [...prev.slice(-149), v] : [...prev, v]));
     if (recordingRef.current === 0) return;
     buffer.current.push({ t: time, volts: v });
+    if (demoClockOn()) {
+      // With the demo clock the recording ends by the stamps of the voltages,
+      // which follow run time.
+      if (stampUntil.current === null) {
+        stampStart.current = time;
+        stampUntil.current = time + recordSeconds.current;
+      }
+      if (time >= stampUntil.current) finishRecording();
+      return;
+    }
     if (performance.now() / 1000 >= recordUntil.current) finishRecording();
   });
 
   useInterval(
     () => {
+      if (demoClockOn()) {
+        const total = recordSeconds.current;
+        const done =
+          stampStart.current === null || lastVoltage.current === null ? 0 : lastVoltage.current - stampStart.current;
+        setProgress(total > 0 ? Math.min(100, (done / total) * 100) : 0);
+        return;
+      }
       const total = recordUntil.current - recordStart.current;
       const now = performance.now() / 1000;
       setProgress(total > 0 ? Math.min(100, ((now - recordStart.current) / total) * 100) : 0);
@@ -267,7 +313,7 @@ export default function BatteryPage() {
                 <div className="battery-step-row">
                   <div className="battery-step-texts">
                     <div className="battery-step-title">{`${i + 1}. ${titles[i]}`}</div>
-                    <div className="subtle">{step.instruction}</div>
+                    <div className="subtle">{withoutName(step.instruction)}</div>
                     {stepValues[i] ? <div className={`hint battery-step-value${active ? " live" : ""}`}>{stepValues[i]}</div> : null}
                     {active ? <Progress value={progress} /> : null}
                   </div>

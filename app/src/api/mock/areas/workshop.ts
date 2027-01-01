@@ -27,6 +27,7 @@ import { describeDtc } from "../dtc";
 import { expectedUnits, functionRows } from "../functions";
 import { appSeconds, car, emit, link, log, subscribe, wait, type PartialHandlers } from "../runtime";
 import { sessionHandlers } from "../session";
+import { failureTypeText, Kind, kindName } from "../units";
 
 const W = "caruspex::Worker";
 
@@ -46,35 +47,6 @@ function settings(): AppSettings {
 // ---------------------------------------------------------------------------
 // Address lists (data/EcuAddresses.gen.cpp)
 // ---------------------------------------------------------------------------
-
-// EcuKind of data/EcuAddresses.h, in the order of the enum.
-const enum Kind {
-  Engine, Gearbox, Brakes, Airbag, Steering, Instruments, Gateway, Body, Climate,
-  Parking, Lighting, Doors, Seats, Infotainment, Battery, Charger, Hybrid, Other,
-}
-
-function kindName(kind: Kind): string {
-  switch (kind) {
-    case Kind.Engine: return L("Motor", "Engine");
-    case Kind.Gearbox: return L("Getriebe", "Gearbox");
-    case Kind.Brakes: return L("Bremsen und ABS", "Brakes and ABS");
-    case Kind.Airbag: return L("Airbag", "Airbag");
-    case Kind.Steering: return L("Lenkung", "Steering");
-    case Kind.Instruments: return L("Kombiinstrument", "Instrument cluster");
-    case Kind.Gateway: return L("Gateway", "Gateway");
-    case Kind.Body: return L("Zentralelektronik", "Body electronics");
-    case Kind.Climate: return L("Klimaanlage", "Climate control");
-    case Kind.Parking: return L("Einparkhilfe", "Parking aid");
-    case Kind.Lighting: return L("Licht", "Lighting");
-    case Kind.Doors: return L("Türen", "Doors");
-    case Kind.Seats: return L("Sitze", "Seats");
-    case Kind.Infotainment: return L("Radio und Navigation", "Radio and navigation");
-    case Kind.Battery: return L("Batterie", "Battery");
-    case Kind.Charger: return L("Ladegerät", "Charger");
-    case Kind.Hybrid: return L("Hybrid- und Elektroantrieb", "Hybrid and electric drive");
-    default: return L("Sonstiges", "Other");
-  }
-}
 
 // family, request, response, 29 bit, BMW target byte (-1 none), kind, name de, name en
 type EcuTableRow = [string, number, number, 0 | 1, number, Kind, string, string];
@@ -723,14 +695,6 @@ subscribe("connected", () => {
   udsUnits = makeUdsUnits();
 });
 
-function failureTypeText(type: number): string {
-  switch (type) {
-    case 0x1a: return L("Widerstand unter der Schwelle", "circuit resistance below threshold");
-    case 0x1c: return L("Spannung außerhalb des Bereichs", "circuit voltage out of range");
-    default: return "";
-  }
-}
-
 // Only physical requests with normal addressing reach a unit, and the
 // adapter's receive filter only lets its own response id through.
 function unitFor(def: EcuDefinition): UdsUnit | undefined {
@@ -798,6 +762,7 @@ async function scanOne(def: EcuDefinition): Promise<UdsEcuRow> {
     (f): UdsDtcRow => ({
       code: f.code,
       failureText: failureTypeText(f.failureType),
+      ...(f.failureType ? { fullCode: `${f.code}-${f.failureType.toString(16).toUpperCase().padStart(2, "0")}` } : {}),
       text: describeDtc(f.code),
       testFailed: (f.status & 0x01) !== 0,
       pending: (f.status & 0x04) !== 0,

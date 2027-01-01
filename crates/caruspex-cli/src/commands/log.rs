@@ -134,6 +134,10 @@ pub(crate) fn log(
         return 4;
     }
 
+    if let Some(clock) = crate::demo_clock::cli_clock() {
+        return log_on_demo_clock(&mut obd, out, &pids, seconds, every, &clock);
+    }
+
     let mut line = String::new();
     push_header(&mut line, &pids);
     let start = Instant::now();
@@ -177,6 +181,72 @@ pub(crate) fn log(
         next += every;
         if next < start.elapsed() {
             next = start.elapsed();
+        }
+    }
+}
+
+/// `log` on the demo clock: lines are paced, `--seconds` and the silence
+/// timeout are counted in run time, so the rate and idle setting decide how
+/// long the log takes on the wall clock.
+fn log_on_demo_clock(
+    obd: &mut Obd2<'_>,
+    out: &mut dyn Write,
+    pids: &[i32],
+    seconds: Option<i32>,
+    every: Duration,
+    clock: &caruspex_demo::DemoRunClock,
+) -> i32 {
+    let mut line = String::new();
+    push_header(&mut line, pids);
+    let every_ns = every.as_nanos().min(u128::from(u64::MAX)) as u64;
+    let end_ns = seconds.map(|s| (s.max(0) as u64).saturating_mul(1_000_000_000));
+    let silence_ns = SILENCE.as_secs() * 1_000_000_000;
+    let mut answered_ns = clock.now_ns();
+    let mut next_ns = 0u64;
+    loop {
+        if let Err(error) = out.write_all(line.as_bytes()) {
+            if error.kind() == std::io::ErrorKind::BrokenPipe {
+                return 0;
+            }
+            say_err(&format!("Writing failed: {error}\n"));
+            return 5;
+        }
+        if end_ns.is_some_and(|end| next_ns >= end) {
+            return 0;
+        }
+        if let Err(error) = crate::demo_clock::wait_until_run_ns(clock, next_ns) {
+            say_err(&format!("{error}\n"));
+            return 5;
+        }
+        let at_ns = clock.now_ns();
+        if end_ns.is_some_and(|end| at_ns >= end) {
+            return 0;
+        }
+        let stamp = jiff::Timestamp::from_second(clock.calendar_unix_secs());
+        let values = obd.read_live_values(pids);
+        if !values.is_empty() {
+            answered_ns = clock.now_ns();
+        } else if obd.elm().lost_reason().is_some() {
+            return 5;
+        } else if clock.now_ns().saturating_sub(answered_ns) >= silence_ns {
+            say_err("No answer from the car for a minute, the log ends here.\n");
+            return 5;
+        }
+        line.clear();
+        let at_s = at_ns as f64 / 1e9;
+        match stamp {
+            Ok(t) => {
+                let _ = write!(line, "{at_s:.3},{t:.3}");
+            }
+            Err(_) => {
+                let _ = write!(line, "{at_s:.3},");
+            }
+        }
+        push_values(&mut line, pids, &values);
+
+        next_ns = next_ns.saturating_add(every_ns);
+        if next_ns < clock.now_ns() {
+            next_ns = clock.now_ns();
         }
     }
 }

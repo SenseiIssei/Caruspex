@@ -231,7 +231,7 @@ candleLight, GVRET и CAN по Wi-Fi пока проверены только н
 - Любой **кабель KKL (VAG 409.1)**. Кабели на FTDI или CP2102 намного надёжнее на K-Line, чем
   самые дешёвые клоны; для KWP1281 рекомендуется настоящий FTDI FT232RL.
   Также на телефоне с Android через OTG-переходник, только для чтения (новое в 0.36, на машине ещё не проверено).
-- Открытый **адаптер OpenDIAG** (ESP32-S3): ELM327 по USB и Bluetooth LE, а также его драйвер J2534. Прошивка в [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), плата в [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Пока не проверялось на автомобиле.
+- Открытый **адаптер OpenDIAG** (ESP32-S3): ELM327 по USB и Bluetooth LE, а также его драйвер J2534. Прошивка в [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), плата в [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Проверено на автомобилях по USB и Bluetooth LE, по J2534 пока нет.
 
 Фирменные интерфейсы вроде Delphi DS150E, Autocom или VAS 5054A не поддерживаются, они не говорят на ELM327.
 
@@ -313,6 +313,8 @@ VW, Audi, Seat и Skoda примерно с 2004 по 2012 год использ
 | BMW i4 G26 | Сетевой кабель ENET | • блоки управления с их ошибками: 28<br>• высоковольтная батарея и пробег | значения OBD по этому кабелю | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), с журналом |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | текущие значения, готовность и ошибки по OBD (машина не сообщает VIN) | отдельные блоки управления | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | текущие значения, готовность и ошибки по OBD (машина не сообщает VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • VIN, готовность и ошибки по OBD<br>• ошибки прочитаны: двигатель, ABS | отвечает лишь иногда: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | VIN, готовность и ошибки по OBD | отдельные блоки управления | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | Кабель KKL, VAG 409.1, CH340 | • ошибки прочитаны: двигатель, ABS, подушки безопасности, климат-контроль, панель приборов, система комфорта<br>• ошибки стёрты: двигатель, ABS, подушки безопасности, климат-контроль, система комфорта | • отвечает лишь иногда: подушки безопасности, климат-контроль<br>• проверено на собственной сборке автора отчёта, ещё не на выпущенной версии | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | нет, тест адаптера без автомобиля | OBDLink с чипом STN2232 | чип, прошивка и команды распознаны |  |  |
 |  | все остальные адаптеры и интерфейсы |  | ещё не проверены на настоящем автомобиле |  |

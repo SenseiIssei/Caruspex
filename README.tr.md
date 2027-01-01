@@ -231,7 +231,7 @@ Saf elektrikli arabaların OBD-II emisyon verisi sunması gerekmez. Bazıları y
 - Herhangi bir **KKL kablosu (VAG 409.1)**. FTDI veya CP2102 tabanlı kablolar K-Line üzerinde en ucuz
   klonlardan çok daha güvenilirdir; KWP1281 için orijinal bir FTDI FT232RL önerilir.
   OTG adaptörüyle Android telefonda da, yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi).
-- Açık kaynaklı **OpenDIAG adaptörü** (ESP32-S3): USB ve Bluetooth LE üzerinden ELM327 ve J2534 sürücüsü. Firmware: [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), kart: [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Henüz bir araçta test edilmedi.
+- Açık kaynaklı **OpenDIAG adaptörü** (ESP32-S3): USB ve Bluetooth LE üzerinden ELM327 ve J2534 sürücüsü. Firmware: [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), kart: [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). USB ve Bluetooth LE üzerinden araçlarda test edildi, J2534 üzerinden henüz edilmedi.
 
 Delphi DS150E, Autocom veya VAS 5054A gibi özel arayüzler desteklenmez, ELM327 konuşmazlar.
 
@@ -313,6 +313,8 @@ Caruspex ile şimdiye kadar gerçekten denenenler, dürüstçe listelendi. Geri 
 | BMW i4 G26 | ENET ağ kablosu | • arızalarıyla birlikte 28 kontrol ünitesi<br>• yüksek voltaj bataryası ve kilometre sayacı | bu kablo üzerinden OBD değerleri | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), günlükle |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) | tek tek kontrol üniteleri | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • OBD üzerinden VIN, hazırlık durumu ve arızalar<br>• okunan arızalar: motor, ABS | yalnızca bazen yanıt veriyor: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | OBD üzerinden VIN, hazırlık durumu ve arızalar | tek tek kontrol üniteleri | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | KKL kablosu, VAG 409.1, CH340 | • okunan arızalar: motor, ABS, hava yastığı, klima, gösterge paneli, konfor sistemi<br>• silinen arızalar: motor, ABS, hava yastığı, klima, konfor sistemi | • yalnızca bazen yanıt veriyor: hava yastığı, klima<br>• raporu yazanın kendi derlemesiyle denendi, yayımlanmış bir sürümle henüz denenmedi | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | yok, araçsız adaptör testi | STN2232 çipli OBDLink | çip, yazılım ve komutlar tanındı |  |  |
 |  | diğer tüm adaptörler ve arayüzler |  | henüz gerçek bir araçta test edilmedi |  |

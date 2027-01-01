@@ -20,6 +20,8 @@
 //! (some makers document it), otherwise the version that gives a known SPN
 //! wins, version 3 when none or several do.
 
+use caruspex_i18n::l;
+
 use super::fmi::fmi_text;
 use super::params::find_param;
 
@@ -254,10 +256,19 @@ fn guess_older(bytes: [u8; 3]) -> SpnConversion {
 }
 
 /// What a fault means: the name of the SPN (or "SPN n" when the table
-/// does not know it) and what the FMI says.
+/// does not know it, with a word that it does not) and what the FMI says.
 pub fn describe(spn: u32, fmi: u8) -> String {
-    let name = find_param(spn).map_or_else(|| format!("SPN {spn}"), |p| p.name().to_string());
-    format!("{name}: {}", fmi_text(fmi))
+    match find_param(spn) {
+        Some(p) => format!("{}: {}", p.name(), fmi_text(fmi)),
+        None => format!(
+            "SPN {spn}: {}{}",
+            fmi_text(fmi),
+            l(
+                " - genaue Bedeutung nicht frei veröffentlicht",
+                " - exact meaning not published freely",
+            )
+        ),
+    }
 }
 
 /// "SPN 110 FMI 0" (as [`J1939Dtc::code`] writes it) back into SPN and FMI.

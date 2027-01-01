@@ -37,6 +37,12 @@ pub struct OwnValues {
     /// Tank capacity of the car in litres, for car{TankCapacity}.
     #[serde(default)]
     pub tank_litres: Option<f64>,
+    /// Level in percent at which the fuel sender reaches its end.
+    #[serde(default)]
+    pub fuel_empty_reading_percent: Option<f64>,
+    /// The most fuel the tank gave below empty, in litres.
+    #[serde(default)]
+    pub fuel_reserve_below_empty_litres: Option<f64>,
     /// Fuel of the engine, 1 petrol or 2 diesel, for car{FuelType}.
     #[serde(default)]
     pub engine_fuel: Option<f64>,
@@ -76,6 +82,8 @@ impl Default for OwnValues {
             car: Default::default(),
             lookup_tables: Default::default(),
             tank_litres: None,
+            fuel_empty_reading_percent: None,
+            fuel_reserve_below_empty_litres: None,
             engine_fuel: None,
             displacement_litres: None,
             car_data: Default::default(),
@@ -242,7 +250,7 @@ impl Worker {
         state: Option<&mut caruspex_record::EquationState>,
     ) -> BTreeMap<i32, Option<f64>> {
         self.ensure_fuel_totals_loaded();
-        self.fuel_totals.note_time(super::app_seconds());
+        self.fuel_totals.note_time(super::clock::sample_seconds());
         let Some(state) = state else {
             return BTreeMap::new();
         };
@@ -452,6 +460,7 @@ impl Worker {
         // trip page is closed. What the trip burned so far keeps the price it
         // had, also when the app was closed in between.
         self.ensure_fuel_totals_loaded();
+        self.take_tank_settings(&was);
         let price = self.own.fuel_price_per_litre;
         if price != self.fuel_totals.integrator.price_per_litre {
             self.fuel_totals.integrator.set_price(price, true);
@@ -496,9 +505,13 @@ impl Worker {
         (self.supported.is_empty() || self.supported.contains(&pid)) && !self.kkl_leaves_out(pid)
     }
 
-    /// Settles which standard PIDs are asked for the pages, the curves, the
-    /// trip computer and the collected fuel data, and which a chain delivers.
-    pub(super) fn share_out(&mut self) {
+    /// The data-wanted lookup: the standard PIDs wanted by the pages, the
+    /// curves, a running trip and the collected fuel data, before chains
+    /// split them into the ones asked of the car and the ones a chain
+    /// delivers. Built-in derived values and user formulas that show them
+    /// add speed, the fuel source of the car and fuel level through the
+    /// collected fuel data.
+    pub(super) fn data_wanted_standard_pids(&self) -> Vec<i32> {
         let mut pids: Vec<i32> = Vec::new();
         let background: &[&Vec<i32>] = if self.live_timing {
             &[]
@@ -518,7 +531,16 @@ impl Worker {
                 pids.push(pid);
             }
         }
+        pids
+    }
+
+    /// Settles which standard PIDs are asked for the pages, the curves, the
+    /// trip computer and the collected fuel data, and which a chain delivers.
+    pub(super) fn share_out(&mut self) {
+        let pids = self.data_wanted_standard_pids();
         self.share_out_chains(pids);
+        // The plan just changed: note now which inputs are requested.
+        self.note_fuel_economy_plan();
     }
 
     /// The car has said which standard PIDs it has.
@@ -542,6 +564,42 @@ impl Worker {
     fn tell_stand_ins(&self) {
         let pids = self.pids_only_from_chains();
         self.emit("stand_ins", json!({ "pids": pids }));
+    }
+
+    /// The standard PIDs that the polled user formulas, and the values they
+    /// are worked out from, ask the car for in their own round.
+    fn formula_standard_pids(&self) -> Vec<i32> {
+        let round = self.with_sources(&self.polled_custom());
+        let mut out = Vec::new();
+        for pid in &round.list {
+            let eq = caruspex_record::TorqueEquation::new(&pid.equation);
+            for reference in eq.pid_refs().into_iter().chain(eq.raw_pid_refs()) {
+                if let Some(n) = caruspex_record::standard_pid(&reference) {
+                    let n = i32::from(n);
+                    if !out.contains(&n) {
+                        out.push(n);
+                    }
+                }
+            }
+        }
+        out
+    }
+
+    /// The inputs requested now, from the data-wanted lookup: the standard
+    /// PIDs the plan asks the car for, those a running chain delivers from
+    /// requested inputs, and those the polled user formulas ask for.
+    pub(super) fn data_wanted(&self) -> Vec<i32> {
+        let mut out = self.poll_pids.clone();
+        for pid in self
+            .chain_delivered_pids()
+            .into_iter()
+            .chain(self.formula_standard_pids())
+        {
+            if !out.contains(&pid) {
+                out.push(pid);
+            }
+        }
+        out
     }
 
     /// The manufacturer and own values the loop reads: the ones the pages
@@ -646,8 +704,11 @@ impl Worker {
     /// Values over time start anew once they are not read any more.
     pub(super) fn forget_unread(&mut self, before: &[i32]) {
         let now = self.polled_with_sources();
+        // A value that is not read any more is not requested. Its open
+        // interval is closed all the same, so nothing is added across the
+        // time it was not read, and a kept value is saved that way.
         for key in before.iter().filter(|k| !now.contains(k)) {
-            self.equation_state.mark_gap(*key);
+            self.equation_state.mark_not_requested(*key);
         }
         if self.keeps_something() && before.iter().any(|k| !now.contains(k)) {
             self.put_by();

@@ -1,0 +1,52 @@
+[
+ {
+  "id": "c-clear-1",
+  "de": "Steuergerät %1 meldet einen Fehler",
+  "en": "%1 control unit reports a fault"
+ },
+ {
+  "id": "c-clear-2",
+  "de": "Steuergerät %1 meldet: %2",
+  "en": "%1 control unit reports: %2"
+ },
+ {
+  "id": "c-clear-3",
+  "de": "48-Volt-Batterie",
+  "en": "48 volt battery"
+ },
+ {
+  "id": "c-clear-4",
+  "de": "Ein Ersatzteil eingebaut, das nicht zu diesem Auto passt",
+  "en": "A replacement part that does not belong to this car"
+ },
+ {
+  "id": "c-clear-5",
+  "de": "Fehlernummer von BMW, genaue Bedeutung nicht frei veröffentlicht",
+  "en": "BMW fault number, exact meaning not published freely"
+ },
+ {
+  "id": "c-clear-6",
+  "de": "Motor, Getriebe oder Elektroantrieb",
+  "en": "Engine, gearbox or electric drive"
+ },
+ {
+  "id": "c-clear-7",
+  "de": "In der Werkstatt nachschlagen lassen: Die Software des Herstellers kennt die genaue Bedeutung dieses Codes",
+  "en": "Have a workshop look it up: the maker's software knows the exact meaning of this code"
+ },
+ {
+  "id": "c-clear-8",
+  "de": "Vermutlich Hybrid- und Elektroantrieb",
+  "en": "Probably hybrid and electric drive"
+ },
+ {
+  "id": "c-clear-9",
+  "de": "Vermutlich Getriebe",
+  "en": "Probably the transmission"
+ },
+ {
+  "id": "c-clear-10",
+  "de": "setzt zeitweise aus",
+  "en": "drops out at times"
+ }
+]

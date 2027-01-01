@@ -233,7 +233,7 @@
 - أي **كابل KKL (VAG 409.1)**. كابلات FTDI أو CP2102 أوثق بكثير على K-Line من
   أرخص النسخ المقلّدة؛ ومع KWP1281 يوصى بشريحة FTDI FT232RL الأصلية.
   وكذلك على هاتف Android بمحوّل OTG، للقراءة فقط (جديد في 0.36 ولم يُجرَّب على سيارة بعد).
-- **محوّل OpenDIAG** المفتوح المصدر (ESP32-S3): ELM327 عبر USB وBluetooth LE، وبرنامج تشغيل J2534 الخاص به. البرنامج الثابت في [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)، واللوحة في [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). لم يُختبر بعد على سيارة.
+- **محوّل OpenDIAG** المفتوح المصدر (ESP32-S3): ELM327 عبر USB وBluetooth LE، وبرنامج تشغيل J2534 الخاص به. البرنامج الثابت في [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)، واللوحة في [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). اختُبر على سيارات عبر USB وBluetooth LE، ولم يُختبر بعد عبر J2534.
 
 الواجهات الاحتكارية مثل Delphi DS150E وAutocom وVAS 5054A غير مدعومة، فهي لا تتحدث ELM327.
 
@@ -315,6 +315,8 @@
 | BMW i4 G26 | كابل شبكة ENET | • وحدات تحكم مع أعطالها: 28<br>• بطارية الجهد العالي وعدّاد المسافة | قيم OBD عبر هذا الكابل | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))، [#117](https://github.com/SenseiIssei/Caruspex/issues/117)، [#119](https://github.com/SenseiIssei/Caruspex/issues/119)، مع سجل |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | القيم المباشرة والجاهزية والأعطال عبر OBD (السيارة لا ترسل رقم الهيكل) | وحدات التحكم كل على حدة | 0.34.0، [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | القيم المباشرة والجاهزية والأعطال عبر OBD (السيارة لا ترسل رقم الهيكل) |  | 0.34.0، [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • رقم الهيكل والجاهزية والأعطال عبر OBD<br>• أعطال مقروءة: المحرك، ABS | يستجيب أحيانًا فقط: ABS | 0.41.0، [#690](https://github.com/SenseiIssei/Caruspex/issues/690)، [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | رقم الهيكل والجاهزية والأعطال عبر OBD | وحدات التحكم كل على حدة | 0.41.0، [#687](https://github.com/SenseiIssei/Caruspex/issues/687)، [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | كابل KKL، VAG 409.1, CH340 | • أعطال مقروءة: المحرك، ABS، الوسائد الهوائية، مكيّف الهواء، لوحة العدادات، نظام الراحة<br>• أعطال تم مسحها: المحرك، ABS، الوسائد الهوائية، مكيّف الهواء، نظام الراحة | • يستجيب أحيانًا فقط: الوسائد الهوائية، مكيّف الهواء<br>• جُرّب بنسخة بناها صاحب التقرير بنفسه، ولم يُجرَّب بعد بإصدار منشور | 0.39.0، [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | لا توجد، اختبار المحوّل بلا سيارة | OBDLink بشريحة STN2232 | تم التعرف على الشريحة والبرنامج الثابت والأوامر |  |  |
 |  | كل المحوّلات والواجهات الأخرى |  | لم تُختبر بعد على سيارة حقيقية |  |

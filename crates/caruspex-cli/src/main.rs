@@ -24,6 +24,7 @@
 
 mod args;
 mod commands;
+mod demo_clock;
 mod j1939;
 mod mcp;
 mod out;
@@ -419,7 +420,52 @@ fn run(argv: &[String]) -> i32 {
     }
     // What the car said about itself on the network.
     let mut network_vin = String::new();
-    let transport: Result<Box<dyn Transport>, String> = if !opt.replay_path.is_empty() {
+    let demo_clock = match demo_clock::resolve(&opt, false) {
+        Ok(c) => c,
+        Err(error) => return fail(&error, 2),
+    };
+    demo_clock::set_cli_clock(demo_clock.as_ref().map(|c| c.clock.clone()));
+    let transport: Result<Box<dyn Transport>, String> = if let Some(dc) = &demo_clock {
+        match &dc.vehicle {
+            demo_clock::CliVehicle::Replay { path } => {
+                let replay = ReplayTransport::with_virtual_clock(
+                    path,
+                    Arc::new(demo_clock::CliReplayClock(dc.clock.clone())),
+                    Arc::new(std::sync::atomic::AtomicBool::new(false)),
+                );
+                if !replay.is_open() {
+                    return fail(replay.error(), 2);
+                }
+                if !quiet {
+                    say(&format!("{}\n", recording_summary(&replay.info())));
+                }
+                protocol_order = replay.protocol_order(&protocol_order);
+                Ok(Box::new(replay))
+            }
+            vehicle => {
+                let mut options = caruspex_demo::DemoOptions {
+                    virtual_clock: Some(dc.clock.clone()),
+                    ..Default::default()
+                };
+                match vehicle {
+                    demo_clock::CliVehicle::Truck => {
+                        options.vehicle = caruspex_demo::DemoVehicle::Truck;
+                    }
+                    demo_clock::CliVehicle::Pack { pack, seed } => {
+                        protocol_order = pack.protocol().number().to_string();
+                        options.pack = Some(std::sync::Arc::clone(pack));
+                        options.seed = Some(caruspex_demo::DemoSeed::Fixed(*seed));
+                    }
+                    _ => {}
+                }
+                let demo = caruspex_demo::DemoTransport::new(options);
+                if let Some(error) = demo.seed_error() {
+                    return fail(error, 2);
+                }
+                Ok(Box::new(demo))
+            }
+        }
+    } else if !opt.replay_path.is_empty() {
         let replay = ReplayTransport::new(&opt.replay_path, ReplayPacing::Fast);
         if !replay.is_open() {
             return fail(replay.error(), 2);
@@ -511,6 +557,10 @@ fn run(argv: &[String]) -> i32 {
     }
 
     let mut elm = Elm327::new();
+    if let Some(dc) = &demo_clock {
+        let clock = dc.clock.clone();
+        elm.set_virtual_clock(Arc::new(move || clock.now_ns()));
+    }
     elm.set_can_allowed(!opt.no_can);
     if opt.fast_timing {
         elm.set_adaptive_timing(AdaptiveTiming::Aggressive);

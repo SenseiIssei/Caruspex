@@ -241,7 +241,7 @@ OBD-II または EOBD を備えたすべての車両に対応しています。�
 - すべての **KKL ケーブル (VAG 409.1)**。K-Line では、FTDI または CP2102 を使ったケーブルのほうが、最も安い
   コピー品よりずっと確実です。KWP1281 には本物の FTDI FT232RL をおすすめします。
   OTG アダプターを付けた Android スマートフォンでも使えます。読み取りのみです (0.36 の新機能、実車では未確認)。
-- オープンソースの **OpenDIAG アダプター** (ESP32-S3): USB と Bluetooth LE の ELM327、および J2534 ドライバー。ファームウェアは [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)、基板は [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)。まだ実車では試していません。
+- オープンソースの **OpenDIAG アダプター** (ESP32-S3): USB と Bluetooth LE の ELM327、および J2534 ドライバー。ファームウェアは [opendiag-firmware](https://github.com/maximus64/opendiag-firmware)、基板は [opendiag-hardware](https://github.com/maximus64/opendiag-hardware)。USB と Bluetooth LE では実車で確認済み、J2534 ではまだ試していません。
 
 Delphi DS150E、Autocom、VAS 5054A などの独自仕様のインターフェースは、ELM327 のコマンドに対応していないため使えません。
 
@@ -323,6 +323,8 @@ KKL ケーブルは K-Line の信号をそのまま通すので、Caruspex 自�
 | BMW i4 G26 | ENET LAN ケーブル | • 28 個のコントロールユニットとその故障<br>• 高電圧バッテリーと走行距離 | このケーブルでの OBD の値 | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5))、[#117](https://github.com/SenseiIssei/Caruspex/issues/117)、[#119](https://github.com/SenseiIssei/Caruspex/issues/119)、ログあり |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD でのライブデータ、レディネス、故障 (車は VIN を返さない) | 個別のコントロールユニット | 0.34.0、[#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD でのライブデータ、レディネス、故障 (車は VIN を返さない) |  | 0.34.0、[#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • OBD での VIN、レディネス、故障<br>• 故障を読み取り: エンジン、ABS | ときどきしか応答しない: ABS | 0.41.0、[#690](https://github.com/SenseiIssei/Caruspex/issues/690)、[#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | OBD での VIN、レディネス、故障 | 個別のコントロールユニット | 0.41.0、[#687](https://github.com/SenseiIssei/Caruspex/issues/687)、[#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | KKL ケーブル、VAG 409.1, CH340 | • 故障を読み取り: エンジン、ABS、エアバッグ、エアコン、メーターパネル、コンフォートシステム<br>• 故障を消去: エンジン、ABS、エアバッグ、エアコン、コンフォートシステム | • ときどきしか応答しない: エアバッグ、エアコン<br>• 報告者が自分でビルドした版で確認、公開版ではまだ未確認 | 0.39.0、[#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | なし、車なしでのアダプターのテスト | STN2232 チップ搭載の OBDLink | チップ、ファームウェア、コマンドを正しく認識 |  |  |
 |  | その他すべてのアダプターとインターフェース |  | まだ実車では未テスト |  |

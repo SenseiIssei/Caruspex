@@ -3,16 +3,17 @@
 // a trip computer of their own. The computing is analysis::TripComputer in
 // the backend, fed from the live loop; the page starts and stops it, polls
 // the summary twice a second and hands finished trips to the garage.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
 import type { FuelType, TripConfig, TripSummary } from "../api";
 import { ScoreRing } from "../components/ScoreRing";
 import { StatTile } from "../components/Tiles";
 import { toast } from "../components/Toast";
 import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../components/ui";
-import { localeNumber, t, translator } from "../i18n";
+import { locale, localeDate, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { TripLog } from "../lib/tripLog";
+import { demoClockOn } from "../lib/demoClockFlag";
 import {
   amount,
   consumptionNumber,
@@ -24,6 +25,7 @@ import {
   priceText,
   priceToShown,
   priceUnit,
+  pumpPriceText,
   quantity,
   shownUnit,
   toShown,
@@ -32,6 +34,7 @@ import {
 import { carValue, useActiveCar } from "../state/carAccess";
 import { FUEL_ECONOMY_TIME_WINDOW_KEY, kmPerLToLitresPer100Km } from "../state/derivedValues";
 import { openTripPrice, tankPrice, type TripPrice } from "../state/fuelPrice";
+import { averagePrice, chooseFuelCountry, countryHere, FUEL_COUNTRIES, pumpPrice, refreshFuelPrice, useFuelRegion } from "../state/fuelRegion";
 import { addTrip } from "../state/garage";
 import { activeEngine, loadPrice, saveEngine, savePrice, useEngineSetup, type EngineSetup } from "../state/tripSetup";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -45,6 +48,36 @@ const tn = translator("caruspex::Units");
 
 // What the trip computer can use. The worker skips what the car lacks.
 const TRIP_PIDS = [0x0d, 0x5e, 0x10, 0x0c, 0x0b, 0x0f, 0x04, 0x2f];
+
+// Through the list all pages share, also for the calculated value: asked for
+// by itself it ended the manufacturer values of the other pages, and the next
+// page that started or stopped ended it in turn.
+export const startTripValues = (): Promise<void> => startLive("trip", TRIP_PIDS, { custom: [FUEL_ECONOMY_TIME_WINDOW_KEY] });
+
+// The own country first, the others by name.
+function countryOptions() {
+  const here = countryHere();
+  const names = new Intl.DisplayNames([locale()], { type: "region" });
+  const named = FUEL_COUNTRIES.map((value) => ({ value, name: names.of(value) ?? value }));
+  named.sort((a, b) => Number(b.value === here) - Number(a.value === here) || a.name.localeCompare(b.name, locale()));
+  return [{ value: "", label: tr("Preis selbst eintragen") }, ...named.map(({ value, name }) => ({ value, label: tr("Durchschnitt: %1", name) }))];
+}
+
+// Where the price of the country comes from, or why there is none.
+function regionNote({ country, price, loading }: ReturnType<typeof useFuelRegion>, known: boolean, used: boolean, currency: string): string {
+  if (!country)
+    return tr("Wählst du ein Land, holt Caruspex den Durchschnittspreis von seiner Website, höchstens einmal am Tag. Das gewählte Land wird nicht mitgeschickt.");
+  if (used && price) {
+    const [year, month, day] = price.date.split("-").map(Number);
+    const date = new Date(year!, month! - 1, day ?? 1);
+    const shown = localeDate(date, day ? { dateStyle: "medium" } : { year: "numeric", month: "long" });
+    const note = tr("Ungefährer Preis, Durchschnitt des Landes, Stand %1. Quelle: %2.", shown, price.source);
+    return price.currency === currency ? note : `${note} ${tr("Umgerechnet mit dem Kurs der Europäischen Zentralbank.")}`;
+  }
+  if (loading) return tr("Der Preis wird geholt.");
+  if (known) return tr("Für die Währung %1 gibt es keinen Wechselkurs. Es zählt der eingetragene Preis.", currency);
+  return tr("Für dieses Land gibt es gerade keinen Durchschnittspreis. Es zählt der eingetragene.");
+}
 
 function configOf(engine: EngineSetup, price: number): TripConfig {
   return {
@@ -63,16 +96,24 @@ type StartLabel = "start" | "pause" | "continue";
 
 export default function TripPage() {
   const connected = useSession((s) => s.connected);
-  useUnits();
+  const { currency } = useUnits();
   const carId = useSession((s) => s.carId || s.vin);
   // Fuel and displacement belong to the connected car (state/tripSetup.ts);
-  // the price comes from its fuel log. Without one it is the price typed here,
-  // one value for the app.
+  // the price comes from its fuel log. Without one it is the average of the
+  // country picked here, or the price typed here, one value for the app.
   const engine = useEngineSetup();
   const car = useActiveCar();
   const [typedPrice, setTypedPrice] = useState<number>(loadPrice);
   const logged = tankPrice(car);
-  const price = logged?.perLitre ?? typedPrice;
+  const region = useFuelRegion();
+  const pump = pumpPrice(engine.fuel);
+  const average = averagePrice(engine.fuel);
+  // As at the pump there, and behind it as this app counts, where that differs.
+  const pumpText = pump !== undefined && region.price ? pumpPriceText(pump, region.price.currency, region.country) : "";
+  const price = logged?.perLitre ?? average ?? typedPrice;
+  useEffect(() => void refreshFuelPrice(), []);
+  // Thirty names and their order, and the page draws twice a second.
+  const countries = useMemo(countryOptions, [locale()]);
   // Changes without a car in the garage are kept in the fallback, which no
   // store announces; this counts them so the page reads it again.
   const [fallbackVersion, setFallbackVersion] = useState(0);
@@ -101,6 +142,7 @@ export default function TripPage() {
     summary: () => call("trip_summary"),
     reset: rebuildComputer,
     store: addTrip,
+    now: async () => (demoClockOn() ? new Date((await call("demo_clock_state")).calendar_unix_secs * 1000) : new Date()),
   }));
   // The car the trip belongs to; kept over the disconnect that ends it.
   if (carId) log.vin = carId;
@@ -186,14 +228,18 @@ export default function TripPage() {
     });
   }, [carId]);
 
-  useInterval(() => void refresh(), running ? 500 : null);
+  // With the demo clock the page refreshes five times a second, so a jump or
+  // a fast forward shows soon. Clock events come only in clock debugging mode.
+  useInterval(() => void refresh(), running ? (demoClockOn() ? 200 : 500) : null);
+  useBackendEvent("demo_clock", () => {
+    if (running) void refresh();
+  });
 
   const run = async () => {
     // Pass TRIP_PIDS through the worker's resolver, which keeps overridden
     // PIDs (e.g. a Mode 22 [012F] chain) and skips unsupported native PIDs.
     await call("trip_start");
-    await startLive("trip", [...TRIP_PIDS]);
-    await call("start_custom_poll", { keys: [FUEL_ECONOMY_TIME_WINDOW_KEY] });
+    await startTripValues();
     setLabel("pause");
     setLocked(true);
   };
@@ -255,6 +301,7 @@ export default function TripPage() {
     : carValue("TankCapacity", car)
       ? tr("Preis der letzten Tankfüllung aus dem Tankbuch.")
       : tr("Preis der letzten Tankfüllung aus dem Tankbuch. Mit der Tankgröße in der Garage rechnet Caruspex auch den Rest im Tank ein.");
+  const note = logged ? priceNote : regionNote(region, pump !== undefined, average !== undefined, currency);
 
   const s = summary;
   const standing = s !== null && s.liveLitresPer100Km <= 0 && s.liveLitresPerHour > 0;
@@ -299,9 +346,22 @@ export default function TripPage() {
                 ]}
                 onChange={(fuel) => changeEngine({ fuel })}
               />
+              {logged ? null : (
+                <Select
+                  aria-label={tr("Spritpreis")}
+                  value={region.country}
+                  options={countries}
+                  onChange={chooseFuelCountry}
+                />
+              )}
               {logged ? (
                 <span className="trip-price">
                   {priceLabel} <b className="num">{priceText(price)}</b>
+                </span>
+              ) : average !== undefined ? (
+                <span className="trip-price">
+                  {tr("Spritpreis")} <b className="num">{pumpText}</b>
+                  {region.price?.currency !== currency || (region.country === "US") !== (shownUnit("l") === "gal") ? <span className="num"> ({priceText(average)})</span> : null}
                 </span>
               ) : (
                 <NumberInput
@@ -329,7 +389,7 @@ export default function TripPage() {
                 />
               </span>
             </div>
-            {logged ? <div className="hint trip-price-note">{priceNote}</div> : null}
+            <div className="hint trip-price-note">{note}</div>
           </div>
           <div className="trip-eco">
             <ScoreRing

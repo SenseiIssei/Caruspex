@@ -299,6 +299,7 @@ pub(crate) fn enumerate_ports() -> Vec<PortInfo> {
 /// Opens a USB serial adapter, after Android has asked the user once.
 /// `kline`: single bytes have to come through at once.
 fn open_usb(device: &str, baud: u32, kline: bool) -> Result<Link, String> {
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     let opened: Opened = call(
         "openUsb",
         json!({ "device": device, "baud": baud, "kline": kline }),

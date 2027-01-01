@@ -484,6 +484,24 @@ pub(crate) struct GarageCar {
         skip_serializing_if = "Option::is_none"
     )]
     pub tank_size_source: Option<TankSizeSource>,
+    /// The level in percent at which the fuel sender of the only tank (012F)
+    /// reaches its end. Absent means 0.
+    #[serde(
+        default,
+        rename = "fuel_empty_reading_percent:012F",
+        deserialize_with = "optional_empty_reading",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fuel_empty_reading_percent: Option<f64>,
+    /// The most fuel in litres this tank gave below empty, learned or entered.
+    /// Absent while not known.
+    #[serde(
+        default,
+        rename = "fuel_reserve_below_empty_litres:012F",
+        deserialize_with = "optional_reserve",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub fuel_reserve_below_empty_litres: Option<f64>,
     /// Fuel level source found from the Garage, or chosen by the owner.
     #[serde(
         default,
@@ -692,6 +710,23 @@ fn optional_tank_litres<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option
         .as_ref()
         .and_then(serde_json::Value::as_f64)
         .filter(|litres| litres.is_finite() && *litres > 0.0))
+}
+
+// The same for the empty reading and the reserve below it.
+fn optional_empty_reading<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(value
+        .as_ref()
+        .and_then(serde_json::Value::as_f64)
+        .filter(|pct| (0.0..100.0).contains(pct)))
+}
+
+fn optional_reserve<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<f64>, D::Error> {
+    let value = Option::<serde_json::Value>::deserialize(d)?;
+    Ok(value
+        .as_ref()
+        .and_then(serde_json::Value::as_f64)
+        .filter(|litres| litres.is_finite() && *litres >= 0.0))
 }
 
 // Only 1 (petrol) and 2 (diesel) mean something to the trip computer;
@@ -1245,6 +1280,20 @@ pub(crate) fn save(path: &Path, cars: &[GarageCar]) -> Result<(), String> {
         std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     }
     write_atomically(path, serialise(cars).as_bytes())
+}
+
+/// Keeps a larger reserve below empty in the file itself, for the moment the
+/// program closes and no window is there to save the garage.
+pub(crate) fn learn_reserve(path: &Path, car: &str, litres: f64) -> Result<(), String> {
+    let mut cars = load(path)?;
+    let Some(car) = cars.iter_mut().find(|c| c.id == car) else {
+        return Ok(());
+    };
+    if litres <= car.fuel_reserve_below_empty_litres.unwrap_or(0.0) {
+        return Ok(());
+    }
+    car.fuel_reserve_below_empty_litres = Some(litres);
+    save(path, &cars)
 }
 
 #[cfg(test)]

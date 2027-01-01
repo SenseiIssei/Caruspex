@@ -104,6 +104,7 @@ impl RfcommTransport<SystemSocket> {
     /// Connects to the serial port service of the device (its id must hold
     /// the address). Takes up to [`CONNECT_TIMEOUT_MS`].
     pub fn open(device: &BleDevice) -> Result<Self, String> {
+        crate::hardware_guard::reject_real_hardware()?;
         if !os::SUPPORTED {
             return Err(not_supported());
         }

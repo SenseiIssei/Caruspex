@@ -11,6 +11,7 @@ import { translator } from "../../i18n";
 import { useAppEvent } from "../../lib/hooks";
 import { hasSettingsPages, isIos } from "../../lib/platform";
 import { BluetoothPermission } from "./parts";
+import { useProMode } from "../../state/session";
 import type { AdapterChoice } from "./useAdapterChoice";
 import { androidAsksForPin, type Bluetooth } from "./useBluetooth";
 import type { BleChoice, CanChoice, ConnectOverride, Mode, StartConnect } from "./shared";
@@ -35,7 +36,8 @@ const CAN_PLUGGED_IN = /^(gsusb|pcan|kvaser|socketcan):/;
 // What a search offers: ports with an adapter's chip, Bluetooth devices
 // recognised as an adapter, CAN interfaces, and always the Wi-Fi adapter last, which no
 // search can see. Everything else stays in the choice next to the list.
-export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address: string, can: CanChoice[] = []): FoundRow[] {
+// `plain`: without the figures only those need who know what they mean.
+export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address: string, can: CanChoice[] = [], plain = false): FoundRow[] {
   const rows: FoundRow[] = [];
   for (const p of ports) {
     if (!p.likelyAdapter) continue;
@@ -54,7 +56,7 @@ export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address
       key: `ble:${d.id}`,
       icon: "bluetooth",
       name: d.name || d.id,
-      about: [tf("Bluetooth"), d.rssi && `${d.rssi} dBm`, d.unpaired && androidAsksForPin()].filter(Boolean).join(" · "),
+      about: [tf("Bluetooth"), !plain && d.rssi && `${d.rssi} dBm`, d.unpaired && androidAsksForPin()].filter(Boolean).join(" · "),
       choice: { mode: "ble", bleId: d.id },
     });
   }
@@ -72,10 +74,17 @@ export function foundRows(ports: SerialPortInfo[], devices: BleChoice[], address
     key: "wifi",
     icon: "wifi",
     name: tf("WLAN-Adapter"),
-    about: tf("%1, vorher mit seinem WLAN verbinden", address),
+    about: plain ? tf("Vorher mit seinem WLAN verbinden") : tf("%1, vorher mit seinem WLAN verbinden", address),
     choice: { mode: "wifi" },
   });
   return rows;
+}
+
+/** The one adapter a search found, if there is no other to choose from. Not a
+ *  CAN interface: whoever has one wants to set it up. */
+export function onlyAdapter(rows: readonly FoundRow[]): FoundRow | null {
+  const found = rows.filter((r) => r.choice.mode !== "wifi");
+  return found.length === 1 && found[0]!.choice.mode !== "can" ? found[0]! : null;
 }
 
 export function FindAdapters({
@@ -90,7 +99,11 @@ export function FindAdapters({
   // While connecting or connected.
   disabled: boolean;
 }) {
+  const pro = useProMode();
   const [searched, setSearched] = useState(false);
+  // The assistant ended with "search": a single adapter is the answer, and
+  // nothing is left to click.
+  const connectOne = useRef(false);
   const [listing, setListing] = useState(false);
   const { ports, hasBle, address, canDevices } = adapter;
   const { ble, bleScanning } = bt;
@@ -106,8 +119,10 @@ export function FindAdapters({
   };
 
   // From the assistant and from a failed attempt.
-  useAppEvent("connect:search", () => {
-    if (!searching && !disabled) search();
+  useAppEvent<boolean | undefined>("connect:search", (connectIt) => {
+    if (searching || disabled) return;
+    connectOne.current = connectIt === true;
+    search();
   });
 
   // Pairing and joining the Wi-Fi happen in the settings of the system. Back
@@ -138,7 +153,7 @@ export function FindAdapters({
     if (searched) box.current?.scrollIntoView({ block: "nearest" });
   }, [searched, searching]);
 
-  const rows = foundRows(ports, ble.items, address, canDevices);
+  const rows = foundRows(ports, ble.items, address, canDevices, !pro);
   const found = rows.length - 1;
   const others = ble.items.filter((i) => i.id && !i.adapter).length;
 
@@ -150,6 +165,16 @@ export function FindAdapters({
     if (choice.canSpec) adapter.setCanIndex(Math.max(0, canDevices.findIndex((c) => c.spec === choice.canSpec)));
     startConnect(choice);
   };
+
+  const latestConnect = useRef(connect);
+  latestConnect.current = connect;
+  useEffect(() => {
+    if (!searched || searching || !connectOne.current) return;
+    connectOne.current = false;
+    const one = disabled ? null : onlyAdapter(rows);
+    if (one) latestConnect.current(one);
+    // Once, when the search is over.
+  }, [searched, searching]);
 
   return (
     <div className="find-adapters" ref={box}>

@@ -217,6 +217,7 @@ pub(crate) fn interfaces() -> Vec<String> {
 }
 
 pub(crate) fn open(interface: &str, fd: bool) -> Result<Box<dyn CanLink>, String> {
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     // SAFETY: plain socket call.
     let s = unsafe { libc::socket(libc::PF_CAN, libc::SOCK_RAW, libc::CAN_RAW) };
     if s < 0 {

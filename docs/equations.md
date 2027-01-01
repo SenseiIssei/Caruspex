@@ -335,9 +335,18 @@ nothing, regardless of how short the gap is:
 - measurement paused or stopped;
 - an exclusive scan or check taking the adapter;
 - a failed, missing, or invalid reading of the input;
-- the input being dropped from polling;
 - an explicit demo-clock jump;
 - a backwards clock step.
+
+An input that is no longer requested, for example because the page that needed
+it was left, is not a gap: nobody asks for it any more. Its open interval is
+closed all the same, so the time it was not requested adds nothing, and a value
+that depends on it is invalid while it is not requested. For the distance and
+fuel totals, fuel counts as requested only while the fuel source of the car is
+requested: the first of `[015E]`, `[0110]`, speed density (`[010B]`, `[010F]`,
+`[010C]` with `car{Displacement}`) and `[019D]` that the car has. Another fuel
+input that is requested for its own sake, such as `[010C]`, does not make fuel
+requested.
 
 In your own formulas there is no time-based gap limit: when the computer sleeps
 with the connection open, the whole pause counts as one interval. The distance
@@ -418,6 +427,21 @@ per car and excluded from the AI assistant.
   without clamping, and for at most 5 minutes after the last reading) and
   `val{DistanceToEmpty}` (`val{FuelRemaining} * val{FuelEconomy}`, reporting 0 km when fuel is 0 and
   unavailable when fuel > 0 with infinite economy).
+- Fuel below empty: `val{FuelBelowEmpty}` (l, negative),
+  `val{FuelBelowEmptyPercent}` (share of `car{TankCapacity}`) and
+  `val{DistanceBelowEmpty}` (km) count from the moment `[012F]` reaches the gauge
+  reading at empty (0 %, or what the Garage says) until the tank is filled or the
+  connection ends. Above empty they are 0. They have no value when the level was
+  already empty at the start, when it fell by more than 10 points at once, or
+  after a gap in fuel or distance. Filled means two readings at least 3 points
+  above empty with the engine below 300 rpm.
+  `val{FuelReserveBelowEmpty}` is the most fuel this tank ever gave below empty,
+  learned at the end of each count or entered in the Garage.
+  `val{FuelReserveRemainingBelowEmpty}` and
+  `val{DistanceReserveRemainingBelowEmpty}` (times `val{FuelEconomy}`) say what
+  would be left of it, only below empty and never under 0. All are estimates: the
+  car can stop sooner than the number says. A chain of `[012F]` cannot read the
+  counts, because they start from it.
 - Saved trips and fuel log of the garage: `val{DistanceSavedTrips}`,
   `val{FuelUsedSavedTrips}`, `val{FuelCostSavedTrips}`,
   `val{FuelEconomySavedTrips}`, `val{FuelCostFuelLog}`. They stay away from the

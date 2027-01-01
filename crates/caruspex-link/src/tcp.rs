@@ -50,6 +50,7 @@ impl TcpTransport {
     }
 
     fn open_within(&mut self, host: &str, port: u16, limit: Duration) -> Result<(), String> {
+        crate::hardware_guard::reject_real_hardware()?;
         self.socket = None;
         self.gone = false;
         self.early.clear();

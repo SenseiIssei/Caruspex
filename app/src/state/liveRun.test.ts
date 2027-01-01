@@ -3,7 +3,9 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, on } from "../api";
 import { emit, link } from "../api/mock/runtime";
-import { changeLive, liveRunning, startLive, stopLive } from "./liveRun";
+import { startTripValues } from "../pages/TripPage";
+import { FUEL_ECONOMY_TIME_WINDOW_KEY } from "./derivedValues";
+import { changeLive, liveRunning, readAlong, startLive, stopLive } from "./liveRun";
 
 const ended: boolean[] = [];
 
@@ -28,6 +30,17 @@ describe("the live measurement of several pages", () => {
     expect(liveRunning("trip")).toBe(true);
     await stopLive("trip");
     expect(link.liveTimer).toBe(0);
+  });
+
+  it("keeps the own values of every page when a trip starts", async () => {
+    readAlong([0x100002]);
+    await startLive("ev", [0x0d], { custom: [0x100001] });
+    await startTripValues();
+    expect([...link.customKeys].sort()).toEqual([0x100001, 0x100002, FUEL_ECONOMY_TIME_WINDOW_KEY].sort());
+    await stopLive("ev");
+    expect([...link.customKeys].sort()).toEqual([0x100002, FUEL_ECONOMY_TIME_WINDOW_KEY].sort());
+    readAlong([]);
+    await stopLive("trip");
   });
 
   it("is over for every page when a check needed the adapter", async () => {

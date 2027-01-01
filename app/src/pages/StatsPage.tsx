@@ -13,6 +13,7 @@ import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui
 import { leftToRight, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { MeasuredTime, ReadingTime } from "../lib/readingTime";
+import { demoClockOn } from "../lib/demoClockFlag";
 import { distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import { useEngineSetup } from "../state/tripSetup";
@@ -83,7 +84,7 @@ export default function StatsPage() {
   }, [fuel, displacement]);
 
   useBackendEvent("live_values", ({ rows }) => {
-    const takenAt = readingTime.of(rows);
+    const takenAt = readingTime.of(rows, undefined, demoClockOn());
     for (const row of rows) addReading(row, takenAt(row));
   });
 

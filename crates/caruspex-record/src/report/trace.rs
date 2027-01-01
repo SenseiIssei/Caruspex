@@ -12,6 +12,7 @@
 use std::collections::VecDeque;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+use super::silent::without_silent_addresses;
 use super::text::{Known, clean_text, holds_known};
 use crate::stn;
 
@@ -22,6 +23,11 @@ const KEPT_BYTES: usize = 32 * 1024;
 /// first lines stay when the newer ones push the rest out.
 const HEAD_LINES: usize = 60;
 const HEAD_BYTES: usize = 6 * 1024;
+/// Of what the newer lines push out, what the car answered stays: a scan ends
+/// with a hundred addresses nobody is at, and the few units that did answer
+/// came long before.
+const ANSWER_LINES: usize = 160;
+const ANSWER_BYTES: usize = 10 * 1024;
 /// One exchange; a longer one is cut, and what is cut cannot be judged, so
 /// its answer is hidden.
 const LINE_BYTES: usize = 2 * 1024;
@@ -70,6 +76,11 @@ pub struct Trace {
     earlier: usize,
     head: Vec<Entry>,
     head_bytes: usize,
+    /// What the car answered between `head` and `lines`, and what was begun.
+    answers: VecDeque<Entry>,
+    answer_bytes: usize,
+    /// The address the questions went to, until an answer needs it.
+    address: Option<Entry>,
     /// Lines missing between `head` and `lines`.
     left_out: usize,
     round: Option<Round>,
@@ -107,6 +118,9 @@ impl Trace {
         self.earlier = self.lines.len();
         self.head.clear();
         self.head_bytes = 0;
+        self.answers.clear();
+        self.answer_bytes = 0;
+        self.address = None;
         self.left_out = 0;
     }
 
@@ -199,8 +213,43 @@ impl Trace {
                 self.head_bytes += size;
                 self.head.push(old);
             } else {
-                self.left_out += 1;
+                self.leave_out(old);
             }
+        }
+    }
+
+    /// A line goes, unless it tells something about the car.
+    fn leave_out(&mut self, entry: Entry) {
+        let told = match entry.kind {
+            Kind::Step => true,
+            Kind::Exchange => is_answer(&entry.text),
+            _ => false,
+        };
+        if !told {
+            self.left_out += 1;
+            if entry.text.starts_with("  > ATSH") {
+                self.address = Some(entry);
+            }
+            return;
+        }
+        if entry.kind == Kind::Exchange
+            && let Some(address) = self.address.take()
+        {
+            self.left_out -= 1;
+            self.keep_answer(address);
+        }
+        self.keep_answer(entry);
+    }
+
+    fn keep_answer(&mut self, entry: Entry) {
+        self.answer_bytes += entry.text.len();
+        self.answers.push_back(entry);
+        while self.answers.len() > ANSWER_LINES || self.answer_bytes > ANSWER_BYTES {
+            let Some(old) = self.answers.pop_front() else {
+                break;
+            };
+            self.answer_bytes -= old.text.len();
+            self.left_out += 1;
         }
     }
 
@@ -211,7 +260,8 @@ impl Trace {
     /// Whether nothing was said to the car or the adapter.
     pub fn is_empty(&self) -> bool {
         let waiting = self.round.iter().flat_map(|r| &r.waiting);
-        let mut all = self.head.iter().chain(&self.lines).chain(waiting);
+        let kept = self.head.iter().chain(&self.answers).chain(&self.lines);
+        let mut all = kept.chain(waiting);
         !all.any(|e| e.kind == Kind::Exchange)
     }
 
@@ -225,9 +275,12 @@ impl Trace {
     /// Everything as it may be sent, oldest first, every line with the
     /// seconds since the start of the program. `#` is a message of the
     /// program, `=` what began, `~` lines that came again or are left out;
-    /// the rest are exchanges.
+    /// the rest are exchanges. Behind the line that counts what is left out
+    /// come the answers of the car from that time, and a long row of addresses
+    /// where nobody answered is one line.
     pub fn history(&self, known: &Known<'_>) -> Vec<String> {
-        let mut out = Vec::with_capacity(self.head.len() + self.lines.len() + 1);
+        let most = self.head.len() + self.answers.len() + self.lines.len() + 1;
+        let mut out = Vec::with_capacity(most);
         for (n, (entry, line)) in self.cleaned(known).into_iter().enumerate() {
             if n == self.head.len() && self.left_out > 0 {
                 let lines = if self.left_out == 1 { "line" } else { "lines" };
@@ -246,7 +299,7 @@ impl Trace {
                 }
             });
         }
-        out
+        without_silent_addresses(out)
     }
 
     /// Every entry with its cleaned text, in order. One that cannot be read
@@ -254,16 +307,18 @@ impl Trace {
     fn cleaned(&self, known: &Known<'_>) -> Vec<(&Entry, String)> {
         let mut asked: Option<Request> = None;
         let waiting = self.round.iter().flat_map(|r| &r.waiting);
-        let mut out = Vec::with_capacity(self.head.len() + self.lines.len());
+        let gap = self.head.len()..=self.head.len() + self.answers.len();
+        let mut out = Vec::with_capacity(gap.end() + self.lines.len());
         for (n, entry) in self
             .head
             .iter()
+            .chain(&self.answers)
             .chain(&self.lines)
             .chain(waiting)
             .enumerate()
         {
-            if n == self.head.len() && self.left_out > 0 {
-                // An answer behind the gap belongs to no question before it.
+            if gap.contains(&n) && self.left_out > 0 {
+                // An answer behind a gap belongs to no question before it.
                 asked = None;
             }
             let line = match entry.kind {
@@ -285,6 +340,22 @@ impl Trace {
         }
         out
     }
+}
+
+/// Whether the car answered this question, and the answer says more than that
+/// it is there: the values of a drive (01) come all the time, and how a unit
+/// calls itself (22 F1xx) is hidden in a report anyway.
+fn is_answer(line: &str) -> bool {
+    let Some(Line::Exchange(command, answer)) = Line::of(line) else {
+        return false;
+    };
+    let asks = !["AT", "ST", "01", "22F1"]
+        .iter()
+        .any(|start| command.starts_with(start));
+    asks && answer
+        .split('|')
+        .map(str::trim)
+        .any(|part| part.len() >= 4 && part.bytes().all(|b| b.is_ascii_hexdigit() || b == b' '))
 }
 
 /// Lines with the same key say the same but for their values: the question,

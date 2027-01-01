@@ -123,6 +123,14 @@ The ring holds 300 lines or 32 KB. The first 60 lines of a connection stay besid
 wrong later. Live values ask the same again and again: up to 16 lines that come three times in a row take the room of one
 round.
 
+Of the lines the ring pushes out, the answers of the car stay with their address, and so do the steps (at most 160 lines
+or 10 KB). They stand behind "~ 1139 lines left out", with their own times. Left out even there are live values of
+service 01 and the identification 22 F1xx. A scan asks many addresses nobody is at, and a long row of those is one line:
+
+```text
+5445.57 ~ 23 addresses without an answer, 709 to 71F (257 lines)
+```
+
 ### From a report to a test
 
 1. Save the report, or simply the whole text of the issue or the mail, as `report.txt`.

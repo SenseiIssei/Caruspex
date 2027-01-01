@@ -1379,6 +1379,9 @@ impl NetStream for TcpStream {
 }
 
 fn connect_tcp(host: &str, port: u16, timeout_ms: u64) -> Option<std::net::TcpStream> {
+    if caruspex_link::hardware_guard::reject_real_hardware().is_err() {
+        return None;
+    }
     let ip: Ipv4Addr = host.parse().ok()?;
     let address = SocketAddr::V4(SocketAddrV4::new(ip, port));
     let stream =
@@ -1448,6 +1451,7 @@ pub fn discover_enet_at(
     only: Option<Ipv4Addr>,
     timeout_ms: u64,
 ) -> Result<Vec<hsfz::VehicleIdent>, String> {
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     let Ok(socket) = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)) else {
         return Err(l(
             "Kein UDP-Socket für die Fahrzeugsuche.",
@@ -1487,6 +1491,9 @@ pub fn discover_doip_at(
     only: Option<Ipv4Addr>,
     timeout_ms: u64,
 ) -> Result<Vec<doip::Entity>, String> {
+    if caruspex_link::hardware_guard::reject_real_hardware().is_err() {
+        return Ok(Vec::new());
+    }
     let mut found: Vec<doip::Entity> = Vec::new();
     let Ok(socket) = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0)) else {
         return Ok(found);

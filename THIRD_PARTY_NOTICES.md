@@ -331,7 +331,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | phf_shared | 0.14.0 | MIT | https://github.com/rust-phf/rust-phf |
 | pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | https://github.com/taiki-e/pin-project-lite |
 | piper | 0.2.5 | MIT OR Apache-2.0 | https://github.com/smol-rs/piper |
-| plist | 1.11.0 | MIT | https://github.com/ebarnard/rust-plist/ |
+| plist | 1.11.1 | MIT | https://github.com/ebarnard/rust-plist/ |
 | png | 0.18.1 | MIT OR Apache-2.0 | https://github.com/image-rs/image-png |
 | polling | 3.11.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/polling |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT | https://github.com/taiki-e/portable-atomic |
@@ -341,7 +341,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | precomputed-hash | 0.1.1 | MIT | https://github.com/emilio/precomputed-hash |
 | proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 | https://github.com/bkchr/proc-macro-crate |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | https://github.com/dtolnay/proc-macro2 |
-| quick-xml | 0.42.0 | MIT | https://github.com/tafia/quick-xml |
+| quick-xml | 0.43.0 | MIT | https://github.com/tafia/quick-xml |
 | quote | 1.0.47 | MIT OR Apache-2.0 | https://github.com/dtolnay/quote |
 | r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | https://github.com/r-efi/r-efi |
 | r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | https://github.com/r-efi/r-efi |
@@ -425,7 +425,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | time-core | 0.1.9 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
 | time-macros | 0.2.32 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
 | tinystr | 0.8.5 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
-| tokio | 1.55.0 | MIT | https://github.com/tokio-rs/tokio |
+| tokio | 1.55.1 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-macros | 2.7.2 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-stream | 0.1.19 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-util | 0.7.20 | MIT | https://github.com/tokio-rs/tokio |
@@ -450,8 +450,8 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/dtolnay/unicode-ident |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | https://github.com/unicode-rs/unicode-segmentation |
 | untrusted | 0.9.0 | ISC | https://github.com/briansmith/untrusted |
-| ureq | 3.6.0 | MIT OR Apache-2.0 | https://github.com/algesten/ureq |
-| ureq-proto | 0.7.2 | MIT OR Apache-2.0 | https://github.com/algesten/ureq-proto |
+| ureq | 3.6.1 | MIT OR Apache-2.0 | https://github.com/algesten/ureq |
+| ureq-proto | 0.7.3 | MIT OR Apache-2.0 | https://github.com/algesten/ureq-proto |
 | url | 2.5.9 | MIT OR Apache-2.0 | https://github.com/servo/rust-url |
 | urlpattern | 0.6.0 | MIT | https://github.com/denoland/rust-urlpattern |
 | utf8-zero | 0.8.1 | MIT OR Apache-2.0 | https://github.com/algesten/utf8-zero |
@@ -551,10 +551,10 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT | https://www.npmjs.com/package/@tauri-apps/api |
 | react | 19.3.1 | MIT | https://www.npmjs.com/package/react |
 | react-dom | 19.3.1 | MIT | https://www.npmjs.com/package/react-dom |
-| rolldown | 1.5.1 | MIT | https://www.npmjs.com/package/rolldown |
+| rolldown | 1.6.0 | MIT | https://www.npmjs.com/package/rolldown |
 | scheduler | 0.28.0 | MIT | https://www.npmjs.com/package/scheduler |
 | three | 0.188.0 | MIT | https://www.npmjs.com/package/three |
-| vite | 8.4.5 | MIT | https://www.npmjs.com/package/vite |
+| vite | 8.4.6 | MIT | https://www.npmjs.com/package/vite |
 
 ## Android libraries
 
@@ -5415,7 +5415,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### Text 108
 
-Used by: plist 1.11.0.
+Used by: plist 1.11.1.
 
 ```text
 Copyright (c) 2015 Edward Barnard
@@ -5527,7 +5527,7 @@ SOFTWARE.
 
 ### Text 112
 
-Used by: quick-xml 0.42.0.
+Used by: quick-xml 0.43.0.
 
 ```text
 The MIT License (MIT)
@@ -6993,7 +6993,7 @@ SOFTWARE.
 
 ### Text 150
 
-Used by: tokio 1.55.0, tokio-stream 0.1.19, tokio-util 0.7.20.
+Used by: tokio 1.55.1, tokio-stream 0.1.19, tokio-util 0.7.20.
 
 ```text
 MIT License
@@ -7323,7 +7323,7 @@ Used by: untrusted 0.9.0.
 
 ### Text 161
 
-Used by: ureq 3.6.0.
+Used by: ureq 3.6.1.
 
 ```text
 MIT License
@@ -7351,7 +7351,7 @@ SOFTWARE.
 
 ### Text 162
 
-Used by: ureq-proto 0.7.2.
+Used by: ureq-proto 0.7.3.
 
 ```text
 Copyright 2022 Martin Algesten
@@ -7972,7 +7972,7 @@ SOFTWARE.
 
 ### Text 183
 
-Used by: rolldown 1.5.1.
+Used by: rolldown 1.6.0.
 
 ```text
 MIT License
@@ -8032,7 +8032,7 @@ THE SOFTWARE.
 
 ### Text 185
 
-Used by: vite 8.4.5.
+Used by: vite 8.4.6.
 
 ```text
 # Vite core license

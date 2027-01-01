@@ -6,7 +6,7 @@
 
 नए एडैप्टर जैसे Vgate iCar Pro BLE, vLinker, OBDLink CX और Veepeak BLE, Bluetooth Low Energy इस्तेमाल करते हैं। इन्हें **पेयरिंग की ज़रूरत नहीं**: **जुड़ें** पेज पर **ब्लूटूथ** चुनें, **ब्लूटूथ डिवाइस खोजें** पर क्लिक करें और सूची से एडैप्टर चुनें। यह Windows, Linux, macOS और Android पर काम करता है।
 
-[OpenDIAG एडाप्टर](elm327-usb.md#opendiag) Bluetooth LE पर भी काम करता है। यह `OpenDIAG` नाम से विज्ञापन करता है और इसे पेयर करने की ज़रूरत नहीं है। अभी तक किसी कार पर परखा नहीं गया है।
+[OpenDIAG एडाप्टर](elm327-usb.md#opendiag) Bluetooth LE पर भी काम करता है। यह `OpenDIAG` नाम से विज्ञापन करता है और इसे पेयर करने की ज़रूरत नहीं है।
 
 ## क्लासिक ब्लूटूथ
 

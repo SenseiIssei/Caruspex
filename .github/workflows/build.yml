@@ -193,6 +193,12 @@ jobs:
         # --keep-going: a new Rust version shows all its findings in one run.
         run: cargo clippy --workspace --all-targets --keep-going -- -D warnings
 
+      - name: Lints with the demo clock
+        # No released build has it, so nothing else would notice that it broke.
+        run: >-
+          cargo clippy -p caruspex-app -p caruspex-cli --all-targets
+          --features caruspex-app/demo-clock,caruspex-cli/demo-clock -- -D warnings
+
   # AddressSanitizer (with LeakSanitizer) on the tests of the modules with
   # unsafe code: the J2534 crate, SocketCAN in caruspex-net (over a virtual
   # vcan0 when the runner can load the module) and classic Bluetooth in

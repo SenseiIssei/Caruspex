@@ -31,15 +31,21 @@ import { PAGES, isPageId, loadEveryPage, loadPage, pageLoaded, type PageId } fro
 import { AiCallsHost } from "./AiAlong";
 import { BottomBar } from "./BottomBar";
 import { PageGuard } from "./PageGuard";
-import { PageSearch } from "./PageSearch";
 import { Sidebar } from "./Sidebar";
 import { TitleBar } from "./TitleBar";
+import { loadDemoClockFlag } from "../lib/demoClockFlag";
+
+// The clock control exists only in an instance started with --demo-clock and
+// is loaded as its own chunk then.
+const DemoClockControl = lazy(() => import("./DemoClockControl"));
 import { UpdateDialog } from "./UpdateDialog";
 import { ProblemHost } from "./ProblemHost";
 import { TestReportHost } from "./TestReportHost";
 import { WholeCheckHost } from "./WholeCheckHost";
 import { VehicleIdPromptHost } from "../pages/garage/dialogs";
 
+// Page search is needed only once it is opened.
+const PageSearch = lazy(() => import("./PageSearch").then((m) => ({ default: m.PageSearch })));
 const ReportPreview = lazy(() => import("../report/ReportPreview").then((m) => ({ default: m.ReportPreview })));
 
 const tu = (de: string) => t("caruspex::UpdateConsent", de);
@@ -114,6 +120,16 @@ export function App({ startPage }: { startPage: string | null }) {
   const phone = usePhoneLayout();
   const [menuOpen, setMenuOpen] = useState(false);
   const [logOpen, setLogOpen] = useState(false);
+  const [demoClock, setDemoClock] = useState(false);
+  useEffect(() => {
+    let left = false;
+    void loadDemoClockFlag().then((on) => {
+      if (!left) setDemoClock(on);
+    });
+    return () => {
+      left = true;
+    };
+  }, []);
   // Going back closes them on a phone, the menu on Escape as well: the focus
   // is still on the button that opened it, outside the menu.
   useBack(phone && menuOpen, () => setMenuOpen(false));
@@ -155,6 +171,7 @@ export function App({ startPage }: { startPage: string | null }) {
   useEffect(() => {
     const automated = startPage !== null || new URLSearchParams(location.search).has("demo");
     if (!settingsStore.get().values.setupDone && !automated) openSetup();
+    if (!automated) void import("../state/autoRead").then((m) => m.startAutoRead());
   }, [startPage]);
 
   // --page setup, setup-socket, setup-ignition, setup-connect: the
@@ -308,6 +325,13 @@ export function App({ startPage }: { startPage: string | null }) {
         onReport={() => reportProblem()}
         onSearch={phone ? undefined : () => setSearching(true)}
         onToggleSidebar={phone ? undefined : () => setCompact((v) => !v)}
+        demoClock={
+          demoClock ? (
+            <Suspense fallback={null}>
+              <DemoClockControl />
+            </Suspense>
+          ) : null
+        }
       />
       <div className="window-body">
         <Sidebar compact={compact && !phone} menuOpen={phone && menuOpen} onNavigate={() => setMenuOpen(false)} />
@@ -320,7 +344,11 @@ export function App({ startPage }: { startPage: string | null }) {
       {phone ? (
         <BottomBar menuOpen={menuOpen} onToggleMenu={() => setMenuOpen((v) => !v)} onNavigate={() => setMenuOpen(false)} />
       ) : null}
-      {searching ? <PageSearch onClose={() => setSearching(false)} /> : null}
+      {searching ? (
+        <Suspense fallback={null}>
+          <PageSearch onClose={() => setSearching(false)} />
+        </Suspense>
+      ) : null}
       <Toaster onError={reportAction} />
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />

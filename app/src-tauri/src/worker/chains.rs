@@ -15,8 +15,7 @@ use caruspex_protocols::j1939::params::find_param;
 use caruspex_record::{
     BuiltInDerived, CarSettings, ChainStage, ChainTarget, CustomPid, CustomReading, EquationValue,
     EquationValues, ExclusiveHelperMap, LocalHelper, Sources, StageValues, TorqueEquation,
-    chains_in_cycles, compute_distance_to_empty, convert_stage_unit, exclusive_helpers,
-    standard_pid,
+    chains_in_cycles, convert_stage_unit, exclusive_helpers, standard_pid,
 };
 use serde_json::json;
 
@@ -623,6 +622,46 @@ impl Worker {
         self.chain_of(&ChainTarget::StandardPid(pid))
     }
 
+    /// Whether a chain that is running now produces this standard PID, and
+    /// every input the chain reads is requested: asked of the car, or produced
+    /// by another running chain whose own inputs are requested.
+    pub(super) fn chain_delivers_requested(&self, pid: i32) -> bool {
+        self.chain_delivers_within(pid, &mut Vec::new())
+    }
+
+    fn chain_delivers_within(&self, pid: i32, seen: &mut Vec<i32>) -> bool {
+        if seen.contains(&pid) {
+            return false;
+        }
+        let Some(run) = self.chains.runs.iter().find(|r| r.pid == pid) else {
+            return false;
+        };
+        let chain = &run.chain;
+        seen.push(pid);
+        let asked = |p: &i32| self.poll_pids.contains(p);
+        let ok = (!chain.native || asked(&pid))
+            && chain.raw_pids.iter().all(asked)
+            && chain.pids.iter().all(|p| {
+                asked(p)
+                    || (self.chains.runs.iter().any(|r| r.pid == *p)
+                        && self.chain_delivers_within(*p, seen))
+            })
+            && chain.keys.iter().all(|k| self.polled_custom().contains(k));
+        seen.pop();
+        ok
+    }
+
+    /// The standard PIDs that a chain running now delivers from inputs that
+    /// are requested.
+    pub(super) fn chain_delivered_pids(&self) -> Vec<i32> {
+        self.chains
+            .runs
+            .iter()
+            .map(|r| r.pid)
+            .filter(|&pid| self.chain_delivers_requested(pid))
+            .collect()
+    }
+
     /// Whether a chain decides what this standard PID shows, also by showing
     /// nothing.
     pub(super) fn is_chained(&self, pid: i32) -> bool {
@@ -637,9 +676,12 @@ impl Worker {
             return vec![ChainTarget::Named(pid.name.trim().to_string())];
         };
         let mut targets = Self::built_in_chain_targets(derived);
-        if derived == BuiltInDerived::DistanceToEmpty {
-            targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelRemaining));
-            targets.extend(Self::built_in_chain_targets(BuiltInDerived::FuelEconomy));
+        for &source in Self::derived_sources(derived) {
+            for target in Self::targets_of(&source.pid()) {
+                if !targets.contains(&target) {
+                    targets.push(target);
+                }
+            }
         }
         targets
     }
@@ -895,7 +937,7 @@ impl Worker {
         readings: &[CustomReading],
     ) -> Option<f64> {
         self.take_up();
-        let now = super::app_seconds();
+        let now = super::clock::sample_seconds();
         let unit = if chain.unit.is_empty() {
             unit
         } else {
@@ -1063,12 +1105,14 @@ impl Worker {
         if let Some(known) = self.round_derived_values.get(&derived.key()) {
             return *known;
         }
-        let mut value = if derived == BuiltInDerived::DistanceToEmpty {
-            let fuel = self.derived_with_chains(BuiltInDerived::FuelRemaining, list, readings);
-            let economy = self.derived_with_chains(BuiltInDerived::FuelEconomy, list, readings);
-            compute_distance_to_empty(fuel, economy)
-        } else {
+        let sources = Self::derived_sources(derived);
+        let mut value = if sources.is_empty() {
             self.eval_built_in_derived(derived)
+        } else {
+            let values: Vec<Option<f64>> = (sources.iter())
+                .map(|&d| self.derived_with_chains(d, list, readings))
+                .collect();
+            self.combine_derived(derived, &values)
         };
         for target in Self::built_in_chain_targets(derived) {
             if self.is_chain_blocked(&target) {

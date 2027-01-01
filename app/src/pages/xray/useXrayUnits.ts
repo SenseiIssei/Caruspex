@@ -1,17 +1,21 @@
 // The control units of the X-ray view (from the UDS and K-line scans, the
 // J1939 network and plain OBD) and the zones of the stored faults.
-import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../../api";
-import type { EcuScanRow, FaultUnit } from "../../api";
+import type { FaultUnit } from "../../api";
 import { CarZone } from "../../api";
 import { codeForHelp } from "../../lib/faultHelp";
 import { useBackendEvent } from "../../lib/hooks";
-import { hasFaults, scanState, unitName, unitOf, unitState } from "../../lib/unitFaults";
+import { useStore } from "../../lib/store";
+import { recorded } from "./recorded";
+import { faultKey, hasFaults, scanState, unitName, unitOf, unitState } from "../../lib/unitFaults";
 import { useSession, type SessionState } from "../../state/session";
 import { EcuKind, type EcuInput } from "../../xray/layout";
 import { J1939_KINDS, KKL_KINDS, unitKey } from "./names";
 import { addObdUnits } from "./obdUnits";
 import type { ZoneFinding } from "./support";
+
+type EcuInputAsked = { key: string; kind: number; name: string; source: "uds" | "kline"; bus?: string };
 
 export function useXrayUnits({
   connected,
@@ -19,78 +23,29 @@ export function useXrayUnits({
   faults,
   udsEcus,
   j1939Units,
-  pendingPacket,
 }: {
   connected: boolean;
   protocol: string;
   faults: SessionState["faults"];
   udsEcus: SessionState["udsEcus"];
   j1939Units: SessionState["j1939Units"];
-  // The unit the next packet goes to, sent once the scene has it.
-  pendingPacket: RefObject<string | null>;
 }) {
   // --- Control units ------------------------------------------------------------------
-  const [asking, setAsking] = useState<{ key: string; kind: number; name: string; source: "uds" | "kline"; bus?: string } | null>(null);
-  const [scanning, setScanning] = useState<{ index: number; total: number; name: string } | null>(null);
-  const [kklRows, setKklRows] = useState<EcuScanRow[]>([]);
-  const [kklOpen, setKklOpen] = useState(false);
+  // Recorded from the start by recorded.ts, also while this view was not loaded.
+  const { scanning, asking: asked, kklRows, kklOpen } = useStore(recorded, (r) => r);
   const kline = /9141|14230|KWP/i.test(protocol) || kklOpen;
+  const asking = useMemo<EcuInputAsked | null>(() => {
+    if (!asked) return null;
+    if (asked.source === "uds") return asked;
+    return { key: asked.key, kind: KKL_KINDS[asked.address] ?? EcuKind.Other, name: asked.name, source: "kline" };
+  }, [asked]);
 
-  // The bus the running scan asks on ("hs", "ms", "sw").
-  const scanBus = useRef("hs");
   // Scans still to run one after the other (the dev option "xray-scan-all").
   const scanQueue = useRef<string[]>([]);
-  useBackendEvent("uds_scan_started", ({ total, bus }) => {
-    scanBus.current = bus ?? "hs";
-    setScanning({ index: 0, total, name: "" });
-  });
-  // A sweep asks hundreds of addresses in a few seconds: the unit being
-  // asked is shown at most every 150 ms, so the scene is not rebuilt for each.
-  const nextAsk = useRef<{ scanning: { index: number; total: number; name: string }; asking: { key: string; kind: number; name: string; source: "uds"; bus: string } } | null>(null);
-  const askTimer = useRef<number | null>(null);
-  const flushAsk = () => {
-    askTimer.current = null;
-    const next = nextAsk.current;
-    if (!next) return;
-    setScanning(next.scanning);
-    setAsking(next.asking);
-    pendingPacket.current = next.asking.key;
-  };
-  useBackendEvent("uds_scan_progress", ({ name, index, total, request, kind, bus = scanBus.current }) => {
-    const key = unitKey({ request, bus });
-    nextAsk.current = { scanning: { index, total, name }, asking: { key, kind, name, source: "uds", bus } };
-    askTimer.current ??= window.setTimeout(flushAsk, 150);
-  });
   useBackendEvent("uds_scan_finished", () => {
-    if (askTimer.current !== null) window.clearTimeout(askTimer.current);
-    askTimer.current = null;
-    nextAsk.current = null;
-    setScanning(null);
-    setAsking(null);
     const next = scanQueue.current.shift();
     if (next !== undefined) setTimeout(() => void call("scan_uds", { family: next }), 400);
   });
-  useBackendEvent("scan_started", ({ total }) => {
-    setKklRows([]);
-    setScanning({ index: 0, total, name: "" });
-  });
-  useBackendEvent("scan_progress", ({ ecuName, index, total, address }) => {
-    setScanning({ index, total, name: ecuName });
-    setAsking({ key: `kkl-${address}`, kind: KKL_KINDS[address] ?? EcuKind.Other, name: ecuName, source: "kline" });
-    pendingPacket.current = `kkl-${address}`;
-  });
-  useBackendEvent("scan_ecu_result", ({ row }) => setKklRows((rows) => [...rows.filter((r) => r.address !== row.address), row]));
-  useBackendEvent("scan_finished", () => {
-    setScanning(null);
-    setAsking(null);
-  });
-  useBackendEvent("kkl_connected", ({ connected: on }) => setKklOpen(on));
-  useEffect(() => {
-    if (connected) return;
-    setKklRows([]);
-    setScanning(null);
-    setAsking(null);
-  }, [connected]);
 
   const otherBuses = useSession((s) => s.udsOtherBuses);
   const ecuInputs = useMemo<EcuInput[]>(() => {
@@ -136,10 +91,11 @@ export function useXrayUnits({
     // The unit goes along: the same number means something else in another.
     const found = new Map<string, { code: string; ask: string; unit?: FaultUnit }>();
     const add = (code: string, ask: string, unit?: FaultUnit) => {
-      const seen = found.get(code);
-      if (!seen || (!seen.unit && unit)) found.set(code, { code, ask, unit });
+      const key = faultKey(code, unit);
+      const seen = found.get(key);
+      if (!seen || (!seen.unit && unit)) found.set(key, { code, ask, unit });
     };
-    for (const f of faults) add(f.code, f.code);
+    for (const f of faults) add(f.code, f.code, f.unit);
     for (const r of udsEcus) for (const d of r.dtcs) add(d.code, codeForHelp(d), unitOf(r));
     for (const r of kklRows) for (const f of r.faults) add(f.code, f.code, { kind: KKL_KINDS[r.address] ?? EcuKind.Other, vagAddress: r.address });
     return [...found.values()];

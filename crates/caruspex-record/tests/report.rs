@@ -1012,6 +1012,95 @@ fn the_start_of_a_connection_stays_and_the_memory_is_bounded() {
     assert!(lines.last().unwrap().contains("> 22 13 87"), "{lines:?}");
 }
 
+/// Issue 692: a scan of a Combo ended with a hundred silent addresses, and the
+/// report had lost the three units that did answer.
+#[test]
+fn the_units_that_answered_stay_when_silent_ones_follow() {
+    let mut trace = Trace::new();
+    trace.begin();
+    let mut ms = 0;
+    let mut log = |trace: &mut Trace, line: &str| {
+        ms += 60;
+        trace.log(ms, line);
+    };
+    for n in 0..100 {
+        log(
+            &mut trace,
+            &format!("  > ATSH{:03X}   ->   OK | ", 0x600 + n),
+        );
+    }
+    trace.step(6_000, "scan control units");
+    log(&mut trace, "  > ATSH6AD   ->   OK | ");
+    log(&mut trace, "  > 3E00   ->   68D027E00 | ");
+    log(&mut trace, "  > 22F187   ->   68D037F2231 | ");
+    log(&mut trace, "  > 1902FF   ->   68D037F1911 | ");
+    for n in 0..500 {
+        log(
+            &mut trace,
+            &format!("  > ATSH{:03X}   ->   OK | ", 0x700 + n),
+        );
+        log(&mut trace, "  > 3E00   ->   NO DATA | ");
+    }
+    let lines = trace.history(&Known::default());
+    let gap = lines.iter().position(|l| l.starts_with("~ ")).unwrap();
+    assert_eq!(gap, 60);
+    let kept: Vec<&str> = lines[gap + 1..gap + 5]
+        .iter()
+        .map(|l| l.split_once(' ').unwrap().1)
+        .collect();
+    assert_eq!(
+        kept,
+        [
+            "= scan control units",
+            "> ATSH6AD -> OK",
+            "> 3E 00 -> 68D027E00",
+            "> 19 02 FF -> 68D037F1911",
+        ]
+    );
+    // What is missing is counted, and the newest lines are all there.
+    assert_eq!(lines[gap], format!("~ {} lines left out", 1_105 - 364));
+    assert!(lines.last().unwrap().ends_with("> 3E 00 -> NO DATA"));
+    // And the silent ones among them are one line.
+    let silent = lines.last_chunk::<9>().unwrap();
+    assert!(
+        silent[0].ends_with(" ~ 142 addresses without an answer, 862 to 8EF (284 lines)"),
+        "{silent:?}"
+    );
+
+    // Another connection starts afresh.
+    trace.begin();
+    for _ in 0..400 {
+        trace.log(ms, "  > ATI   ->   ELM327 v1.5 | ");
+        trace.log(ms, "  > ATRV   ->   12.4V | ");
+        trace.step(ms, "page: start");
+    }
+    let lines = trace.history(&Known::default());
+    assert!(!lines.iter().any(|l| l.contains("7F1911")), "{lines:?}");
+}
+
+/// However many units answer, the room stays the same, and a VIN is hidden
+/// there like anywhere else.
+#[test]
+fn the_kept_answers_are_bounded_and_cleaned() {
+    let mut trace = Trace::new();
+    for n in 0..3_000u32 {
+        trace.log(n, &format!("  > ATSH{:03X}   ->   OK | ", n % 0x700));
+        let answer = format!("  > 19{n:04X}   ->   7E8037F19{:02X} | ", n % 256);
+        trace.log(n, &answer);
+        trace.log(
+            n,
+            &format!("  > 1A90   ->   5A90{} | ", hex(VIN.as_bytes())),
+        );
+    }
+    let lines = trace.history(&Known::default());
+    assert!(lines.len() <= 60 + 1 + 160 + 300, "{}", lines.len());
+    let text = lines.join("\n");
+    assert!(
+        !text.contains(&hex(VIN.as_bytes())) && text.contains("hidden"),
+        "{text}"
+    );
+}
+
 #[test]
 fn one_line_left_out_is_a_line() {
     let mut trace = Trace::new();
