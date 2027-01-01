@@ -18,6 +18,7 @@
 | Interfejsy candleLight (CANable, CANtact) | tak, bez sterownika | jako SocketCAN | tak, bez sterownika | nie | nie |
 | SocketCAN | nie | tak | nie | nie | nie |
 | J2534 PassThru | tak | nie | nie | nie | nie |
+| Adapter OpenDIAG (USB lub Bluetooth LE) | tak | tak | tak | tak, z kablem OTG | tylko Bluetooth LE |
 | PEAK PCAN, Kvaser ze sterownikiem producenta | tak | jako SocketCAN | nie | nie | nie |
 
 "Tak" oznacza, że Caruspex to obsługuje. Co naprawdę wypróbowano z autem, jest na stronie [Przetestowane auta](Tested-cars.md).

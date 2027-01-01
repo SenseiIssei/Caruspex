@@ -18,10 +18,11 @@ const parts = (tag: string) => tag.toLowerCase().split(/[-_]/);
 // The best local voice for a language: the one the user chose in the system,
 // then the region of the system. Chinese texts are Mandarin.
 export function pickVoice<V extends Voice>(voices: readonly V[], code: string, system: string): V | undefined {
-  const region = code === "zh" ? "cn" : parts(system)[0] === code ? parts(system).at(-1) : undefined;
-  const fits = voices.filter((v) => v.localService && parts(v.lang)[0] === code);
+  const [base] = parts(code);
+  const region = base === "zh" ? (code === "zh" ? "cn" : "tw") : parts(system)[0] === base ? parts(system).at(-1) : undefined;
+  const fits = voices.filter((v) => v.localService && parts(v.lang)[0] === base);
   const near = fits.filter((v) => parts(v.lang).at(-1) === region);
-  const from = near.length > 0 ? near : code === "zh" ? fits.filter((v) => !/hk|yue/i.test(v.lang)) : fits;
+  const from = near.length > 0 ? near : base === "zh" ? fits.filter((v) => !/hk|yue/i.test(v.lang)) : fits;
   return from.find((v) => v.default) ?? from[0];
 }
 

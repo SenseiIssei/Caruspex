@@ -23,6 +23,8 @@ use super::{Worker, app_seconds};
 use crate::rows::*;
 use crate::texts::{args, w};
 
+const PID_VOLTAGE: i32 = 0x42;
+
 pub(super) fn analysis_fault(f: &Fault) -> ai::Fault {
     ai::Fault {
         code: f.code.clone(),
@@ -202,6 +204,11 @@ impl Worker {
             18,
         );
         let monitors = self.with_obd(|o| o.read_monitor_results());
+        if self.link_over() {
+            // Nothing of what follows would get an answer either.
+            self.busy(false);
+            return;
+        }
         // An error is not "all tests passed".
         input.monitor_results_read = monitors.is_ok();
         let results = monitors.unwrap_or_default();
@@ -217,33 +224,59 @@ impl Worker {
         if let Some(fuel) = self.with_obd(|o| o.read_live(0x51)) {
             input.fuel = health_check::fuel_type_from_obd(fuel.value as i32);
         }
+        // A unit that does not tell its fuel and calls itself a diesel.
+        if input.fuel == FuelType::Unknown && self.diesel_unit {
+            input.fuel = FuelType::Diesel;
+        }
         // Target values of the engine, when the catalog knows its codes.
         let vin = self.read_car_vin();
         input.engine = engine_limits(&vin, self.picked_for(&vin), input.fuel);
 
         // Live series: only what the car offers.
         let supported = self.with_obd(|o| o.supported_pids());
+        // Over a KKL cable: what is not quite the standard value is no value
+        // to judge a car by.
+        let foreign: Vec<i32> = self
+            .kkl_sources()
+            .iter()
+            .filter(|s| !s.standard)
+            .map(|s| i32::from(s.pid))
+            .collect();
         let pids: Vec<i32> = health_check::health_live_pids()
             .iter()
             .copied()
+            .filter(|p| !foreign.contains(p))
             .filter(|p| supported.is_empty() || supported.contains(p))
             .collect();
+        // Many cars do not tell their voltage. The adapter measures it.
+        let by_adapter = !pids.contains(&PID_VOLTAGE);
+        // What the values are called, for the ones the garage keeps.
+        let mut named: Vec<LiveRow> = Vec::new();
         let start = app_seconds();
         let total = seconds.max(1);
         while !pids.is_empty() && app_seconds() - start < f64::from(seconds) && !self.cancelled() {
             let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
             let t = app_seconds() - start;
-            let snapshot: Vec<ai::LiveValue> = values
+            let mut snapshot: Vec<ai::LiveValue> = values
                 .iter()
                 .map(|v| ai::LiveValue {
                     pid: v.pid,
                     value: v.value,
                 })
                 .collect();
+            if by_adapter && let Some(volts) = self.adapter_volts() {
+                snapshot.push(ai::LiveValue {
+                    pid: PID_VOLTAGE,
+                    value: volts,
+                });
+            }
             input.add_snapshot(&snapshot, t);
             let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
             self.emit_live(&rows);
+            if rows.len() >= named.len() {
+                named = rows;
+            }
             let elapsed = app_seconds() - start;
             let left = (seconds - elapsed as i32).max(0);
             let percent = 25 + (70.0 * elapsed / f64::from(total)) as i32;
@@ -260,13 +293,16 @@ impl Worker {
             );
             if values.is_empty() {
                 // Nothing answers (adapter gone): do not spin.
+                if self.link_over() {
+                    break;
+                }
                 sleep_ms(100);
             }
             pace(round, health_check::SNAPSHOT_EVERY_MS);
         }
 
-        if self.elm.known_lost() {
-            // Half a check says nothing about the car; "closed" follows.
+        if self.link_over() {
+            // Half a check says nothing about the car.
             self.busy(false);
             return;
         }
@@ -279,6 +315,16 @@ impl Worker {
             diesel: input.fuel == FuelType::Diesel,
             ..HealthRow::default()
         };
+        for (pid, value) in health_check::warm_idle_values(&input) {
+            if let Some(v) = named.iter().find(|v| v.pid == pid) {
+                row.usual.push(UsualRow {
+                    pid,
+                    name: v.name.clone(),
+                    unit: v.unit.clone(),
+                    value,
+                });
+            }
+        }
         for f in &report.findings {
             row.findings.push(HealthFindingRow {
                 id: f.id.clone(),

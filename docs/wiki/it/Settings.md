@@ -1,4 +1,4 @@
-<!-- en: 35714a71 -->
+<!-- en: 8199679d -->
 # Impostazioni
 
 Tutto si applica subito, tranne lingua e aspetto, che cambiano al prossimo avvio.
@@ -32,7 +32,7 @@ Sono per gli adattatori difficili. I valori predefiniti vanno bene quasi a tutti
 
 ## Finestra e lingua
 
-- **Lingua**: 19 lingue, oppure quella del tuo sistema. **Aspetto**: scuro, chiaro o come il sistema.
+- **Lingua**: 20 lingue, oppure quella del tuo sistema. **Aspetto**: scuro, chiaro o come il sistema.
 - Cerca una nuova versione e **Installa gli aggiornamenti automaticamente**, vedi
   [Aggiornamenti e verifica dei download](Updates-and-verifying-downloads.md).
 

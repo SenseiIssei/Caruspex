@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "K-line BMW wymaga kabla K+DCAN przełączonego na K-line, kabla KKL albo OBDLink na porcie COM.",
+ "c-bmw-kline-obdlink-2": "K-line starszych BMW działa tylko z OBDLink albo z kablem K+DCAN lub KKL.",
+ "c-bmw-kline-obdlink-3": "OBDLink jest jeszcze połączony z autem. Najpierw się rozłącz.",
+ "c-bmw-kline-obdlink-4": "Lista usterek pochodzi ze starszej usługi 18 (KWP2000). Jeszcze niesprawdzone na aucie."
+}

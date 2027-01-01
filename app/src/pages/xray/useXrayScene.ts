@@ -1,10 +1,9 @@
 // The three.js scene of the X-ray view: loaded on the first visit, then fed
 // with the car, the network and the packets.
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import type { CarZone } from "../../api";
 import type { CarLayout } from "../../xray/layout";
 import type { FrameStats, SectionAxis, XrayScene, XrayView } from "../../xray/scene";
-import { Arrival } from "./arrival";
+import { Arrival, type FaultPlace } from "./arrival";
 import { readPalette } from "./support";
 
 // Left for this long, the scene gives its memory back. Coming back builds
@@ -112,8 +111,8 @@ export function useXrayScene({
   const shownCar = useRef({ layout, carKey });
   shownCar.current = { layout, carKey };
   const showZone = useCallback(
-    (zone: CarZone) => {
-      arrival.want(zone);
+    (place: FaultPlace) => {
+      arrival.want(place);
       setTimeout(() => {
         const { layout, carKey } = shownCar.current;
         if (sceneRef.current && layout && lastCar.current === carKey) arrival.look(sceneRef.current, layout);

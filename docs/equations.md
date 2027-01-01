@@ -49,7 +49,7 @@ INTERP(a:'fuel_level')
 | --- | --- |
 | `val{Name}` | the value with this name or short name |
 | `[22C218]` | the value with this ModeAndPID |
-| `[0C]`, `[010C]` | the standard PID, here the engine speed. It need not be in the list |
+| `[0C]`, `[010C]` | the standard PID as the car answers it, here the engine speed. It need not be in the list. A value that stands in for the PID is not used here, read it by its name with `val{Name}` |
 | `BARO()` | the air pressure in psi |
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |

@@ -26,6 +26,7 @@ import type {
   CatalogMatch,
   CustomRow,
   DtcInfo,
+  FaultUnit,
   DtcLexiconEntry,
   EcuKind,
   EcuScanRow,
@@ -41,11 +42,15 @@ import type {
   CalibrationStepSession,
   GarageCar,
   GarageSnapshotCar,
+  KnownUnit,
   HealthRow,
   J1939IdRow,
   J1939UnitRow,
   J1939ValueRow,
   J2534DeviceRow,
+  ExpectedUnit,
+  FunctionRow,
+  FunctionUnit,
   KklEcuInfo,
   LeftOutRow,
   KklSavedReport,
@@ -61,6 +66,7 @@ import type {
   SerialPortInfo,
   ProblemInput,
   ProblemReports,
+  CheckFile,
   AiState,
   SharedRecording,
   StatusRow,
@@ -83,7 +89,7 @@ import type {
   ZoneInfo,
 } from "./types";
 // Types of the measure pages (trip computer, performance, battery test).
-import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, TripConfig, TripSummary } from "./types";
+import type { BatteryInput, BatteryReport, BatteryStepInfo, PerformanceReport, SpeedSample, StatsSummary, TripConfig, TripSummary } from "./types";
 import type { DriveAxis, DriveComparison, DriveView, TuneComparison, TuneInput, TuneResult } from "./types";
 
 type Cmd<A, R> = { args: A; result: R };
@@ -136,6 +142,23 @@ export interface Commands {
   // One waiting report, or with an empty id the list of sent ones.
   problem_forget: Cmd<{ id: string }, void>;
 
+  // "Auto komplett prüfen": from check_begin on everything said to the
+  // adapter goes into a file, whatever the settings say about the log.
+  // network: the way to the car is its network (ENET, DoIP).
+  check_begin: Cmd<{ network: boolean }, void>;
+  // Answered by the events of the same names.
+  check_standing: Cmd<None, void>;
+  check_values: Cmd<None, void>;
+  // Ends the log, cleans it and makes the file. details: lines for its report.
+  check_finish: Cmd<{ input: ProblemInput }, CheckFile>;
+  // Up to 200 lines of the cleaned log, as people read them.
+  check_lines: Cmd<{ from: number }, string[]>;
+  // Asks where to, saves the file and shows it in its folder. null if cancelled.
+  check_save: Cmd<{ title: string }, string | null>;
+  check_send: Cmd<None, { state: "sent" | "waiting" | "busy" | "refused"; number: string }>;
+  // Ends a check that runs, and deletes its files.
+  check_forget: Cmd<None, void>;
+
   // An AI may read along over the connection of this window, until the
   // program closes. null on a phone. Rejects with the reason it stays off.
   ai_state: Cmd<None, AiState | null>;
@@ -176,6 +199,7 @@ export interface Commands {
   // in the user's data folder, same format as the Qt version.
   garage_load: Cmd<None, GarageCar[]>;
   garage_save: Cmd<{ cars: GarageCar[] }, void>;
+  garage_check: Cmd<{ cars: GarageCar[] }, void>;
   // The copy of a garage file that was damaged when it was loaded; null when
   // there is none or the user has read about it (garage_damaged_seen).
   garage_damaged: Cmd<None, string | null>;
@@ -225,6 +249,9 @@ export interface Commands {
   // "j2534:<dll>", "stick:COM5", "gsusb:<serial number>", "net:<host>:<port>",
   // "socketcan:can0", with "@<bitrate>".
   open_can: Cmd<{ spec: string; protocolOrder: string; remembered?: ConnectRoute; truck?: number }, void>;
+  // The engine unit of an older VAG car over a KKL cable, read only. Empty
+  // device: every USB serial port.
+  open_kkl_obd: Cmd<{ device: string; remembered?: ConnectRoute }, void>;
   // Answers with the ble_scan_finished event.
   scan_ble: Cmd<{ milliseconds: number }, void>;
   // Android: may the app use Bluetooth, and the system question for it.
@@ -318,6 +345,12 @@ export interface Commands {
   trip_stop: Cmd<None, TripSummary>;
   // Polled by the trip page every half second; also works after closing.
   trip_summary: Cmd<None, TripSummary>;
+  // Fuel and distance of the statistics page, by the same calculation. Every
+  // live value counts, from stats_reset on; the engine set last counts for
+  // all of them.
+  stats_engine: Cmd<{ engine: Pick<TripConfig, "fuel" | "displacementLitres"> }, void>;
+  stats_reset: Cmd<None, void>;
+  stats_summary: Cmd<None, StatsSummary>;
   // analysis::analyzePerformance on raw speed samples (PID 0D).
   analyze_performance: Cmd<{ samples: SpeedSample[] }, PerformanceReport>;
   // analysis::evaluateBattery and the step instructions of the guided test.
@@ -343,10 +376,13 @@ export interface Commands {
   // Brand families that have an address list (ecuFamilies()); count is the
   // number of units in the list.
   ecu_families: Cmd<None, BrandFamily[]>;
-  scan_uds: Cmd<{ family: string }, void>;
+  // family: an address list, "" for all usual addresses, "auto" for the list
+  // of the brand the car turns out to be. known: what earlier searches found
+  // in this car, asked first; full: every address all the same.
+  scan_uds: Cmd<{ family: string; known?: KnownUnit[]; full?: boolean }, void>;
   // Asks one unit the last scan left out (uds_scan_started, leftOut).
   ask_left_out_unit: Cmd<{ request: number }, void>;
-  clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; name: string }, void>;
+  clear_uds_ecu: Cmd<{ request: number; response: number; extended29: boolean; bus?: string; name: string }, void>;
 
   // --- Writing to the car ----------------------------------------------------------
   // Only names and numbers: what may be written is a fixed list in the driver.
@@ -373,6 +409,11 @@ export interface Commands {
   run_actuator_test: Cmd<None, void>;
   // Control units the K-line pages offer (knownEcus() with ecuName()).
   kkl_ecus: Cmd<None, KklEcuInfo[]>;
+  // What the units can do through an adapter ("port" of the connected event,
+  // "kkl", "kkl-phone" or "kdcan"), one list per unit. The second one is for a
+  // make and model year (0 = unknown), before a search.
+  unit_functions: Cmd<{ port: string; units: FunctionUnit[] }, FunctionRow[][]>;
+  expected_functions: Cmd<{ brand: string; year: number; port: string }, ExpectedUnit[]>;
   // The first test of a KKL cable (worker/kkl_test.rs), both read only and
   // only on the port given: the cable test on USB only, and the guided test
   // on the car. "sim:a2" and "sim:a2:<fault>" are the simulated A2. Steps
@@ -389,15 +430,15 @@ export interface Commands {
   // --- BMW E series on the K-line (DS2, KWP2000, BMW-FAST) ----------------------
   // device: a serial port with a K+DCAN or KKL cable, or "sim:e46" /
   // "sim:e60". clear: clear every unit with entries (only after asking).
-  scan_bmw: Cmd<{ device: string; clear: boolean }, void>;
+  scan_bmw: Cmd<{ device: string; clear: boolean; all: boolean }, void>;
   // protocol: the key of the unit's row ("ds2", "kwp2000", "bmw-fast").
   clear_bmw_unit: Cmd<{ device: string; address: number; protocol: string }, void>;
 
   // --- Knowledge (core data, answered directly) --------------------------------
-  lookup_dtc: Cmd<{ code: string; brand: string }, DtcInfo>;
+  lookup_dtc: Cmd<{ code: string; brand: string; unit?: FaultUnit; diesel?: boolean }, DtcInfo>;
   // What a fault can have been, and what it was on other cars.
   repair_parts: Cmd<{ code: string; brand: string }, RepairParts>;
-  locate_dtc: Cmd<{ code: string; brand: string }, ZoneInfo>;
+  locate_dtc: Cmd<{ code: string; brand: string; unit?: FaultUnit }, ZoneInfo>;
   // "Was soll ich jetzt tun?" (crate caruspex-advice): everything the
   // interface knows about the car in, one list in three steps out.
   what_to_do: Cmd<{ input: AdviceInput }, AdviceReport>;
@@ -449,7 +490,8 @@ export interface Events {
   update_progress: { received: number; total: number };
   // rawCan: the connection runs over a raw CAN interface (J2534, SLCAN,
   // SocketCAN), so the KKL pages can use VAG TP 2.0 on it.
-  // stnBuses: the extra CAN buses an OBDLink can switch to ("ms", "sw").
+  // stnBuses: the extra CAN buses an OBDLink can switch to ("ms", "sw"),
+  // "switch" for an adapter that may have a switch HS/MS for the user to turn.
   // route: the way the connection went, for the garage.
   // j1939: connected to a truck over SAE J1939 (faults come from DM1 and
   // DM2, values by listening).
@@ -459,6 +501,12 @@ export interface Events {
     transport: string;
     protocol: string;
     rawCan?: boolean;
+    // The pages for older VW, Audi, Seat and Skoda can go through this
+    // adapter: TP 2.0, and the K-line with an OBDLink.
+    olderVag?: boolean;
+    // What it goes through, for unit_functions: "elm327", "obdlink",
+    // "obdlink-no-can", "can", "network" or "network-no-obd".
+    port?: string;
     stnBuses?: string[];
     route?: ConnectRoute;
     j1939?: boolean;
@@ -519,10 +567,17 @@ export interface Events {
   readiness_detail: ReadinessDetail;
   raw_reply: { reply: string };
   kkl_connected: { connected: boolean; identification: string };
+  // The unit the KKL cable of the connection talks to now; "" when a page took
+  // the cable and has not addressed one yet.
+  kkl_unit: { name: string };
+  // Which measuring block a value of the KKL connection comes from. standard:
+  // whether it is quite the value OBD means by that PID.
+  kkl_sources: { sources: { pid: number; block: number; standard: boolean }[] };
   kkl_message: { message: string; isError: boolean };
   kkl_protocol: { protocolName: string; isKwp2000: boolean };
   basic_setting_values: { values: LiveRow[]; watch: boolean };
-  scan_started: { total: number };
+  // adapter: through the adapter of the connection, not a cable of its own.
+  scan_started: { total: number; adapter?: boolean };
   // address: the K-line address of the unit being asked (the X-ray view
   // sends a packet to it).
   // again: the second try of a silent engine or ABS at the end of the scan;
@@ -563,16 +618,25 @@ export interface Events {
   // set off the alarm.
   car_values_unit: { answer: "yes" | "silent" | "adapter" | "session" | "alarm"; read: number[]; missing: number[] };
   car_values_finished: { cancelled: boolean };
+  // known: false when the car did not tell its speed.
+  check_standing: { moving: boolean; known: boolean };
+  // asked: how many PIDs, missing: those without an answer.
+  check_values: { asked: number; missing: number[]; cancelled: boolean };
   custom_imported: { rows: CustomRow[]; errors: string[]; unclear?: boolean };
   freeze_frames: { frames: FreezeFrameRow[] };
   uds_scan_started: { total: number; generic: boolean; bus?: string; leftOut?: LeftOutRow[] };
   uds_left_out_result: { request: number; name: string; present: boolean };
   // request and kind of the unit being asked right now.
-  uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind };
+  uds_scan_progress: { name: string; index: number; total: number; request: number; kind: EcuKind; bus?: string };
   uds_ecu_result: { row: UdsEcuRow };
   // notAsked: units the adapter could not ask, for `reason`; only when others answered.
   // impossible: the car speaks no CAN, so there is nothing to scan; note says it.
-  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean };
+  // otherBus: what this adapter does not reach at this car (a Ford has units on
+  // pins 3 and 11) or what to do afterwards, "" when there is nothing to say.
+  // left: "uds" when the engine answered over TP 2.0 only and the UDS
+  // addresses were left out, "known" when only the units of earlier searches
+  // were asked. A full search leaves nothing out.
+  uds_scan_finished: { present: number; withFaults: number; cancelled: boolean; note: string; notAsked?: number; reason?: string; impossible?: boolean; otherBus?: string; left?: "" | "uds" | "known" };
   // Before uds_scan_finished, when the car itself told no VIN: the one its
   // control units tell and the unit it comes from. Two different ones are a
   // conflict, then vin is empty.

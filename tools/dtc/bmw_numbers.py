@@ -40,7 +40,7 @@ CSV_PATH = os.path.join(HERE, "bmw_numbers.csv")
 
 SOURCES = [
     "Source: BMW's service bulletins in NHTSA's public data set (US government data, public domain),",
-    "https://static.nhtsa.gov/odi/ffdd/tsbs/, retrieved 2026-11-21. Only number and meaning are taken,",
+    "https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS_RECEIVED_2025-2026.zip, retrieved 2026-11-21. Only number and meaning are taken,",
     "as facts; the texts are Caruspex's own words from the phrase table. Not tested on a car.",
 ]
 

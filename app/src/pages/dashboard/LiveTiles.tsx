@@ -4,6 +4,7 @@ import { StatTile } from "../../components/Tiles";
 import { localeNumber, translator } from "../../i18n";
 import { useBackendEvent } from "../../lib/hooks";
 import { amount, shownUnit, toShown, useUnits } from "../../lib/units";
+import { perBattery } from "../../lib/voltage";
 import { useLiveValues } from "../../state/liveView";
 
 const tr = translator("caruspex::DashboardPage");
@@ -27,8 +28,8 @@ export function LiveTiles() {
         caption={tr("Batterie")}
         value={battery !== undefined ? localeNumber(battery, 1) : undefined}
         unit={battery !== undefined ? "V" : undefined}
-        state={told === undefined ? undefined : battery! < 11.8 ? "var(--bad)" : battery! < 12.3 ? "var(--warn)" : "var(--good)"}
-        scale={battery === undefined ? undefined : (battery - 10) / 5}
+        state={told === undefined ? undefined : perBattery(battery!) < 11.8 ? "var(--bad)" : perBattery(battery!) < 12.3 ? "var(--warn)" : "var(--good)"}
+        scale={battery === undefined ? undefined : (perBattery(battery) - 10) / 5}
         note={told === undefined && atSocket !== undefined ? tr("am Adapter gemessen") : undefined}
       />
       <StatTile

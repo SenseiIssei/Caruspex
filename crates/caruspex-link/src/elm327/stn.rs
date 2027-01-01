@@ -20,6 +20,10 @@
 //!   is put into normal mode by itself when such a protocol opens
 //!   (`STCSWM`), and STP sets the CAN hardware filter to suit the protocol.
 //!   An unsupported preset is answered with `?`.
+//! - The bit rate of a preset (`STPBR rate`, section 8.6), rounded to what
+//!   the chip can do; `STPBRR` tells the one in use. A new preset brings its
+//!   own rate back. While monitoring the chip only listens and acknowledges
+//!   nothing (`STCMM 0`, the default).
 
 use caruspex_i18n::l;
 
@@ -30,6 +34,17 @@ use super::{
 /// The longest batch line Caruspex builds; the chip takes 1024 characters
 /// including the carriage return (FRPM 16.1).
 const BATCH_LIMIT: usize = 1000;
+
+/// The bit rates of the second pair of the OBD socket (pins 3 and 11). Fords
+/// have the slow MS-CAN there or, in newer ones, a second fast CAN: a Fusion
+/// Energi of 2018 answers there at 500 kbit with brakes, steering, gateway and
+/// airbag, and sends nothing at 125 kbit (github.com/nepeat/nepeat, MIT).
+pub const SECOND_PAIR_RATES: [u32; 2] = [125_000, 500_000];
+
+/// How long to listen for the messages of the car at one bit rate, and how
+/// many are enough. Running control units send dozens in this time.
+const LISTEN_MS: u64 = 400;
+const LISTEN_MESSAGES: usize = 8;
 
 /// A CAN bus of the OBD socket that an STN chip can be switched to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -134,6 +149,16 @@ pub fn stn_buses(stn_id: &str) -> Vec<StnBus> {
     } else {
         Vec::new()
     }
+}
+
+/// Whether a line of the monitor is a message that came through whole. At a
+/// wrong bit rate the chip marks what it hears with `<RX ERROR`; `<DATA ERROR`
+/// only says that a message is not in the format of diagnosis, which those
+/// that units send by themselves are not.
+pub(super) fn is_message(line: &str) -> bool {
+    let line = line.split("<DATA ERROR").next().unwrap_or_default();
+    let mut digits = line.bytes().filter(|b| !b.is_ascii_whitespace());
+    digits.clone().count() >= 2 && digits.all(|b| b.is_ascii_hexdigit())
 }
 
 /// The answer to a batched line, cut into the answers of each command. The
@@ -322,6 +347,18 @@ impl Elm327 {
                 bus.name()
             ));
         }
+        self.set_stn_preset(bus)?;
+        self.log(&format!(
+            "{}{}",
+            l("  Umgeschaltet auf ", "  Switched to "),
+            bus.name()
+        ));
+        Ok(())
+    }
+
+    /// Sets the preset of a bus, on the second pair with the bit rate of this
+    /// car.
+    fn set_stn_preset(&mut self, bus: StnBus) -> Result<(), String> {
         let preset = bus.stp_preset(self.protocol_id);
         let reply = self.send(&format!("STP {preset}"), DEFAULT_SEND_TIMEOUT_MS);
         if !answered_ok(&reply) {
@@ -334,17 +371,73 @@ impl Elm327 {
             ));
         }
         self.stn_bus = bus;
-        self.protocol_text = if bus == StnBus::HighSpeed {
-            self.hs_protocol_text.clone()
+        let rate = self.second_pair_rate;
+        if bus == StnBus::HighSpeed {
+            self.protocol_text = self.hs_protocol_text.clone();
+        } else if bus == StnBus::MediumSpeed && rate != 0 && rate != SECOND_PAIR_RATES[0] {
+            if !self.set_bit_rate(rate) {
+                return Err(l(
+                    "Der Adapter kann die Geschwindigkeit dieses CAN-Busses nicht einstellen.",
+                    "The adapter cannot set the speed of this CAN bus.",
+                )
+                .to_string());
+            }
+            self.protocol_text = format!(
+                "{} (STP {preset}, STPBR {rate})",
+                l(
+                    "Zweiter CAN-Bus (Pins 3 und 11)",
+                    "Second CAN bus (pins 3 and 11)"
+                )
+            );
         } else {
-            format!("{} (STP {preset})", bus.name())
-        };
-        self.log(&format!(
-            "{}{}",
-            l("  Umgeschaltet auf ", "  Switched to "),
-            bus.name()
-        ));
+            self.protocol_text = format!("{} (STP {preset})", bus.name());
+        }
         Ok(())
+    }
+
+    /// STPBR, and true only when the chip then says that it runs at this
+    /// rate: a request at a wrong one would disturb the messages of the car.
+    fn set_bit_rate(&mut self, rate: u32) -> bool {
+        let set = self.send(&format!("STPBR {rate}"), DEFAULT_SEND_TIMEOUT_MS);
+        if !answered_ok(&set) {
+            return false;
+        }
+        let reply = self.send("STPBRR", DEFAULT_SEND_TIMEOUT_MS);
+        let actual = reply.lines.iter().find_map(|l| trim(l).parse::<u32>().ok());
+        actual.is_some_and(|actual| actual.abs_diff(rate) <= rate / 100)
+    }
+
+    /// Switches to the second pair of the socket at one of
+    /// [`SECOND_PAIR_RATES`]. It stays the rate of [`StnBus::MediumSpeed`]
+    /// until the next connection.
+    pub fn use_second_pair_rate(&mut self, rate: u32) -> Result<(), String> {
+        self.second_pair_rate = rate;
+        if self.stn_bus == StnBus::MediumSpeed {
+            self.set_stn_preset(StnBus::MediumSpeed)
+        } else {
+            self.switch_stn_bus(StnBus::MediumSpeed)
+        }
+    }
+
+    /// Finds out at which bit rate the car talks on pins 3 and 11, by
+    /// listening only, and switches there. `None` when nothing is heard at
+    /// either: the pair is empty, asleep, or has only a gateway behind it that
+    /// speaks when it is asked. The adapter stays on the second pair then.
+    pub fn find_second_pair_rate(&mut self) -> Result<Option<u32>, String> {
+        for rate in SECOND_PAIR_RATES {
+            self.use_second_pair_rate(rate)?;
+            let heard = self.monitor_lines(LISTEN_MS, LISTEN_MESSAGES);
+            if self.link_lost() || self.interrupted() {
+                break;
+            }
+            // A single one may be noise that looks like a message.
+            if heard.iter().filter(|line| is_message(line)).count() >= 2 {
+                // The end of listening closed the protocol.
+                self.use_second_pair_rate(rate)?;
+                return Ok(Some(rate));
+            }
+        }
+        Ok(None)
     }
 }
 
@@ -374,6 +467,15 @@ mod tests {
         assert_eq!(StnBus::SingleWire.stp_preset('9'), 64);
         for bus in [StnBus::HighSpeed, StnBus::MediumSpeed, StnBus::SingleWire] {
             assert_eq!(StnBus::from_key(bus.key()), Some(bus));
+        }
+    }
+
+    #[test]
+    fn only_whole_messages_tell_the_bit_rate() {
+        assert!(is_message("3B 3 40 00 00"));
+        assert!(is_message("40 00 00 00 48 00 <DATA ERROR"));
+        for noise in ["", "4", "40 00 <RX ERROR", "CAN ERROR", "<RX ERROR"] {
+            assert!(!is_message(noise), "{noise}");
         }
     }
 

@@ -1,0 +1,23 @@
+{
+ "c-adapter-test-1": "AT@1 indica: %1",
+ "c-adapter-test-2": "ATI indica: %1",
+ "c-adapter-test-3": "Añade a la petición el número de respuestas esperadas (por ejemplo 0100 1). Así el adaptador no espera a más centralitas: aquí %1 en lugar de %2 ms.",
+ "c-adapter-test-4": "Juego de comandos como %1. No se responden como en el original: %2.",
+ "c-adapter-test-5": "ELM Electronics nunca publicó una v1.5. Aparece casi solo en clones.",
+ "c-adapter-test-6": "Todos los comandos probados hasta v2.0 se responden como en el original.",
+ "c-adapter-test-7": "Probablemente un clon que dice ser %1 pero se comporta como %2: los comandos a partir de %3 faltan o se responden de otra forma.",
+ "c-adapter-test-8": "Probablemente un clon: indica v1.5, una versión que el original nunca tuvo, y se comporta como un ELM327 %1.",
+ "c-adapter-test-9": "Tiempo de respuesta a 0100: %1 ms de media (%2 intentos)",
+ "c-adapter-test-10": "STDI indica: %1",
+ "c-adapter-test-11": "STI indica: %1",
+ "c-adapter-test-12": "Chip STN (%1): no es un ELM327 ni tampoco un clon, sino un chip compatible propio de ScanTool.net. Responde a los comandos ELM327 como %2.",
+ "c-adapter-test-13": "El adaptador responde al comando inventado ATQX con OK en lugar de ?.",
+ "c-adapter-test-14": "El adaptador se identifica como %1, pero también confirma comandos que no existen. Por eso no se puede comprobar de forma fiable qué funciones tiene realmente. Es típico de los clones sencillos.",
+ "c-adapter-test-15": "El adaptador sabe hacer más de lo que sugiere la versión que indica, %1 (como %2). El original no lo haría; lo más probable es que sea otro firmware.",
+ "c-adapter-test-16": "El adaptador no indica ninguna versión ELM327 reconocible. Responde a los comandos como un ELM327 %1.",
+ "c-adapter-test-17": "El comportamiento coincide con el de un ELM327 %1 auténtico (se probaron comandos hasta v2.0). Aun así, desde fuera no se puede distinguir con seguridad de un clon bien hecho.",
+ "c-adapter-test-18": "El comportamiento coincide con el de un ELM327 %1 auténtico. Aun así, desde fuera no se puede distinguir con seguridad de un clon bien hecho.",
+ "c-adapter-test-19": "La versión indicada %1 no está entre las versiones del original que conoce Caruspex.",
+ "c-adapter-test-20": "Tensión en la toma OBD: %1 V",
+ "c-adapter-test-21": "Con número de respuestas (0100 1): %1 ms de media"
+}

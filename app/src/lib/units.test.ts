@@ -18,7 +18,6 @@ import {
   shownRange,
   shownUnit,
   toShown,
-  usualPrice,
 } from "./units";
 
 afterEach(() => setUnits({ units: "metric", currency: "EUR" }));
@@ -112,7 +111,7 @@ describe("units", () => {
 
   it("says rpm where scan tools do", async () => {
     expect(shownUnit("1/min")).toBe("1/min");
-    for (const code of ["zh", "ja", "ko"]) {
+    for (const code of ["zh", "zh-Hant", "ja", "ko"]) {
       await setLanguage(code);
       expect(quantity(850, "1/min")).toBe("850 rpm");
     }
@@ -121,11 +120,9 @@ describe("units", () => {
 
   it("writes money without converting it", () => {
     expect(money(12.5)).toContain("€");
-    expect(usualPrice()).toBe(1.799);
     setUnits({ units: "us", currency: "USD" });
     expect(currencySign()).toBe("$");
     expect(money(12.5)).toMatch(/12.50/);
-    expect(usualPrice()).toBe(0);
     expect(priceToShown(1)).toBeCloseTo(3.785, 3);
     expect(priceFromShown(priceToShown(0.95))).toBeCloseTo(0.95);
     setUnits({ units: "metric", currency: "JPY" });

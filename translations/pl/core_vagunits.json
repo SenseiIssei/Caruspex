@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "Linia K starszych VW, Audi, Seat i Skoda wymaga OBDLink albo kabla KKL.",
+ "c-vagunits-2": "Inne sterowniki",
+ "c-vagunits-3": "ABS, poduszki powietrzne i pozostałe sterowniki mają własną pamięć usterek. Najpierw przeszukaj wszystkie sterowniki, potem sprawdź tu ponownie.",
+ "c-vagunits-4": "W pozostałych sterownikach też brak usterek",
+ "c-vagunits-5": "Wyszukiwanie we wszystkich sterownikach nie znalazło zapisanych usterek.",
+ "c-vagunits-6": "Usterki w poszczególnych sterownikach: %1",
+ "c-vagunits-7": "%1. Kontrolka silnika często nie pokazuje tych usterek. Niektóre są stare, na przykład od słabego akumulatora. Po skasowaniu i jeździe próbnej okaże się, które wracają.",
+ "c-vagunits-8": "Od kiedy w sterownikach są usterki i czy ktoś je już sprawdzał?"
+}

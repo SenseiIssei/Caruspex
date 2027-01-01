@@ -19,12 +19,12 @@ use crate::compare;
 use crate::garage::{self, GarageCar};
 use crate::log_file::LogFile;
 use crate::measure::{BatteryInputArg, SpeedSampleArg, TripConfigArg};
-use crate::rows::ConnectRoute;
+use crate::rows::{ConnectRoute, KnownUnit, UdsScan};
 use crate::settings::{self, AppSettings};
 use crate::texts::{args, mw};
 use crate::tune::TuneInputArg;
 use crate::worker::Job;
-use crate::{knowledge, measure, open_with, pdf, tune, update};
+use crate::{functions, knowledge, measure, open_with, pdf, tune, update};
 
 type Result<T> = std::result::Result<T, String>;
 
@@ -74,12 +74,9 @@ pub(crate) fn effective_language(code: &str) -> String {
     let system = std::env::var("LC_ALL")
         .or_else(|_| std::env::var("LANG"))
         .unwrap_or_default();
-    let guess = caruspex_i18n::language_info(caruspex_i18n::language_from_code(&system)).code;
-    if system.starts_with(guess) {
-        guess.to_string()
-    } else {
-        "en".to_string()
-    }
+    caruspex_i18n::language_info(caruspex_i18n::language_from_code(&system))
+        .code
+        .to_string()
 }
 
 pub(crate) fn apply_language(code: &str) {
@@ -666,6 +663,29 @@ pub(crate) async fn save_text_file(
     finish_save(&path).map(Some)
 }
 
+/// Copies a file the program made to where the user wants it, and shows it
+/// there on a computer. None if they cancelled.
+pub(crate) fn save_copy(
+    app: &AppHandle,
+    title: &str,
+    suggested: &str,
+    file: &Path,
+) -> Result<Option<String>> {
+    let filter = [FileFilter {
+        name: "ZIP".into(),
+        extensions: vec!["zip".into()],
+    }];
+    let Some(path) = ask_save_path(app, title, suggested, &filter) else {
+        return Ok(None);
+    };
+    std::fs::copy(file, &path).map_err(|e| e.to_string())?;
+    let shown = finish_save(&path)?;
+    // The file is saved, whether or not a window opens for it.
+    #[cfg(desktop)]
+    let _ = open_with::file_in_folder(app, &path);
+    Ok(Some(shown))
+}
+
 #[tauri::command]
 pub(crate) async fn save_pdf(
     app: AppHandle,
@@ -797,6 +817,16 @@ pub(crate) async fn pick_open_path(
     Ok(ask_open_path(&app, &title, &filters).map(|p| p.display().to_string()))
 }
 
+/// Windows only: a path past the usual rules (`\\?\`, `\\.\`, `\??\`), which
+/// can lead to a device or another computer. No file dialog gives one.
+fn is_device_path(path: &Path) -> bool {
+    let text = path.to_string_lossy().replace('/', "\\");
+    cfg!(windows)
+        && [r"\\?\", r"\\.\", r"\??\"]
+            .iter()
+            .any(|start| text.starts_with(start))
+}
+
 /// The bytes of a 3D model the user picked for the X-ray view (a .glb, or a
 /// .gltf with the buffers and pictures it names next to it). Only these file
 /// types, and not more than a large model needs.
@@ -811,11 +841,26 @@ pub(crate) async fn read_model_file(path: String) -> Result<tauri::ipc::Response
         .map(str::to_ascii_lowercase)
         .unwrap_or_default();
     if !TYPES.contains(&ext.as_str()) {
-        return Err(format!("{}: not a glTF model", path.display()));
+        return Err(args(
+            caruspex_i18n::l("%1: kein glTF-Modell", "%1: not a glTF model"),
+            &[&path.display()],
+        ));
+    }
+    if is_device_path(&path) {
+        return Err(args(
+            caruspex_i18n::l(
+                "%1: keine Datei auf diesem Gerät",
+                "%1: not a file on this device",
+            ),
+            &[&path.display()],
+        ));
     }
     let size = std::fs::metadata(&path).map_err(|e| e.to_string())?.len();
     if size > LIMIT {
-        return Err(format!("{}: larger than 512 MB", path.display()));
+        return Err(args(
+            caruspex_i18n::l("%1: größer als 512 MB", "%1: larger than 512 MB"),
+            &[&path.display()],
+        ));
     }
     tauri::async_runtime::spawn_blocking(move || std::fs::read(&path))
         .await
@@ -841,6 +886,13 @@ pub(crate) fn garage_save(state: State<'_, AppState>, cars: Vec<GarageCar>) -> R
         cars.iter().any(|c| c.id == id || c.vin == id)
     });
     Ok(())
+}
+
+/// Whether the file could take these cars, before a backup is loaded into the
+/// garage: an error when a value is of the wrong kind.
+#[tauri::command]
+pub(crate) async fn garage_check(cars: Vec<GarageCar>) {
+    drop(cars);
 }
 
 /// The copy of a garage that was damaged when it was loaded, until the user
@@ -932,6 +984,9 @@ pub(crate) fn delete_all_data(app: AppHandle, state: State<'_, AppState>) -> Res
     }
     if let Ok(mut trip) = state.trip.lock() {
         *trip = measure::Trip::default();
+    }
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
     }
     if let Ok(mut pids) = state.user_pids.lock() {
         pids.clear();
@@ -1134,12 +1189,11 @@ pub(crate) fn list_demo_packs(language: String) -> Result<Vec<DemoPackInfo>> {
     caruspex_demo::builtin_packs()
         .iter()
         .map(|item| {
-            let pack = caruspex_demo::VehiclePack::from_json(item.json)
-                .map_err(|e| format!("built-in pack {}: {e}", item.id))?;
+            let (name, protocol) = item.title(&language)?;
             Ok(DemoPackInfo {
                 id: item.id.to_string(),
-                name: pack.display_name(&language),
-                protocol: pack.protocol().number().to_string(),
+                name,
+                protocol: protocol.to_string(),
             })
         })
         .collect()
@@ -1176,6 +1230,16 @@ pub(crate) fn open_can(
         &protocol_order,
         Job::OpenCan { spec },
     );
+}
+
+/// Every page over a KKL cable (worker/kkl_obd.rs).
+#[tauri::command]
+pub(crate) fn open_kkl_obd(
+    state: State<'_, AppState>,
+    device: String,
+    remembered: Option<ConnectRoute>,
+) {
+    connect_job(&state, remembered, None, "", Job::OpenKklObd { device });
 }
 
 #[tauri::command]
@@ -1709,6 +1773,29 @@ pub(crate) fn trip_summary(state: State<'_, AppState>) -> Value {
 }
 
 #[tauri::command]
+pub(crate) fn stats_engine(state: State<'_, AppState>, engine: measure::EngineArg) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.set_engine(engine);
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_reset(state: State<'_, AppState>) {
+    if let Ok(mut statistics) = state.statistics.lock() {
+        statistics.reset();
+    }
+}
+
+#[tauri::command]
+pub(crate) fn stats_summary(state: State<'_, AppState>) -> Value {
+    state
+        .statistics
+        .lock()
+        .map(|s| s.summary())
+        .unwrap_or(Value::Null)
+}
+
+#[tauri::command]
 pub(crate) fn analyze_performance(samples: Vec<SpeedSampleArg>) -> Value {
     measure::analyze_performance(&samples)
 }
@@ -1767,8 +1854,18 @@ pub(crate) fn ecu_families() -> Value {
 }
 
 #[tauri::command]
-pub(crate) fn scan_uds(state: State<'_, AppState>, family: String) {
-    job(&state, Job::ScanUds(family));
+pub(crate) fn scan_uds(
+    state: State<'_, AppState>,
+    family: String,
+    known: Option<Vec<KnownUnit>>,
+    full: Option<bool>,
+) {
+    let scan = UdsScan {
+        family,
+        known: known.unwrap_or_default(),
+        full: full.unwrap_or(false),
+    };
+    job(&state, Job::ScanUds(scan));
 }
 
 /// Asks one unit the last scan left out because of the alarm.
@@ -1789,6 +1886,7 @@ pub(crate) fn clear_uds_ecu(
     request: u32,
     response: u32,
     extended29: bool,
+    bus: Option<String>,
     name: String,
 ) {
     job(
@@ -1797,6 +1895,7 @@ pub(crate) fn clear_uds_ecu(
             request,
             response,
             extended29,
+            bus: bus.unwrap_or_default(),
             name,
         },
     );
@@ -1886,8 +1985,8 @@ pub(crate) fn kkl_test_reveal(
 
 /// BMW E series on the K-line. `clear` only after the page asked.
 #[tauri::command]
-pub(crate) fn scan_bmw(state: State<'_, AppState>, device: String, clear: bool) {
-    job(&state, Job::ScanBmw { device, clear });
+pub(crate) fn scan_bmw(state: State<'_, AppState>, device: String, clear: bool, all: bool) {
+    job(&state, Job::ScanBmw { device, clear, all });
 }
 
 #[tauri::command]
@@ -1922,11 +2021,35 @@ pub(crate) fn kkl_ecus() -> Value {
     knowledge::kkl_ecus()
 }
 
+/// What the control units that were found can do through this adapter.
+#[tauri::command]
+pub(crate) fn unit_functions(
+    port: String,
+    units: Vec<functions::UnitArg>,
+) -> Vec<Vec<functions::FunctionRow>> {
+    functions::unit_functions(&port, &units)
+}
+
+/// The same for a make and a model year (0 when unknown), before a search.
+#[tauri::command]
+pub(crate) fn expected_functions(
+    brand: String,
+    year: i32,
+    port: String,
+) -> Vec<functions::ExpectedUnit> {
+    functions::expected_functions(&knowledge::brand_family(&brand), year, &port)
+}
+
 // --- Knowledge --------------------------------------------------------------------------------
 
 #[tauri::command]
-pub(crate) fn lookup_dtc(code: String, brand: String) -> Value {
-    knowledge::lookup_dtc(&code, &brand)
+pub(crate) fn lookup_dtc(
+    code: String,
+    brand: String,
+    unit: Option<knowledge::UnitArg>,
+    diesel: Option<bool>,
+) -> Value {
+    knowledge::lookup_dtc(&code, &brand, unit, diesel == Some(true))
 }
 
 /// What to choose from when a repair is done, and what it was on other cars.
@@ -1936,8 +2059,8 @@ pub(crate) fn repair_parts(code: String, brand: String) -> Value {
 }
 
 #[tauri::command]
-pub(crate) fn locate_dtc(code: String, brand: String) -> Value {
-    knowledge::locate_dtc(&code, &brand)
+pub(crate) fn locate_dtc(code: String, brand: String, unit: Option<knowledge::UnitArg>) -> Value {
+    knowledge::locate_dtc(&code, &brand, unit)
 }
 
 /// "Was soll ich jetzt tun?" from what the interface knows about the car.
@@ -2546,6 +2669,30 @@ mod write_report_auth_tests {
 }
 
 #[cfg(test)]
+mod model_path_tests {
+    use super::*;
+
+    #[test]
+    fn a_model_is_not_read_through_a_device_path() {
+        for path in [
+            r"\\?\UNC\host\share\car.glb",
+            r"\\.\UNC\host\share\car.glb",
+            r"\??\UNC\host\share\car.glb",
+            r"//?/C:/car.glb",
+        ] {
+            assert_eq!(is_device_path(Path::new(path)), cfg!(windows), "{path}");
+        }
+        for path in [
+            r"C:\models\car.glb",
+            "/home/me/car.glb",
+            r"\\nas\models\car.glb",
+        ] {
+            assert!(!is_device_path(Path::new(path)), "{path}");
+        }
+    }
+}
+
+#[cfg(test)]
 mod file_name_tests {
     use super::{free_name, sanitize_file_name};
     use std::path::{Component, Path, PathBuf};
@@ -2668,7 +2815,7 @@ pub(crate) fn calibration_set_switches(
 ) -> Result<crate::calibration::store::CurveConfig> {
     let base = crate::calibration::store::folder(&state.garage_path);
     let (cfg_opt, _) = crate::calibration::store::read_curve(&base, &car_id, &curve_name);
-    let mut cfg = cfg_opt.ok_or_else(|| format!("Curve '{curve_name}' not found."))?;
+    let mut cfg = cfg_opt.ok_or_else(|| crate::calibration::store::no_curve(&curve_name))?;
     cfg.collect = collect;
     cfg.raw_capture = collect && raw_capture;
     let saved = crate::calibration::store::save_curve(&base, &car_id, cfg)?;

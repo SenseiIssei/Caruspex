@@ -142,6 +142,50 @@ fn tesla_energies_in_every_layout_of_message_352() {
 }
 
 #[test]
+fn tesla_model_s_battery_from_the_frames_of_the_source() {
+    let pack = pack_pids("tesla-model-s-x");
+    let read = |short: &str, bytes: [u8; 8]| -> Option<f64> {
+        let pid = pack.iter().find(|p| p.short_name == short).unwrap();
+        parse_can_signals(&pid.equation)
+            .unwrap()
+            .iter()
+            .find_map(|s| decode_can_signal(s, &bytes))
+            .filter(|v| !pid.no_value.covers(*v) && (pid.min_value..=pid.max_value).contains(v))
+    };
+    let is = |short: &str, bytes: [u8; 8], wanted: f64| {
+        let got = read(short, bytes);
+        assert!(got.is_some_and(|v| near(v, wanted)), "{short}: {got:?}");
+    };
+    // Example frames of the tests of TeslaCanBusInspector.
+    let info = [0x80, 0x83, 0x0F, 0xA7, 0x20, 0x4E, 0xFF, 0x03];
+    is("Batt V", info, 336.64);
+    let charge = [0x1F, 0x2F, 0x1C, 0x00, 0x9F, 0xE9, 0x10, 0x00];
+    is("SOC min", charge, 79.9);
+    is("SOC", charge, 77.9);
+    let energy = [0xCE, 0xB6, 0x08, 0xE2, 0x8B, 0x00, 0xA0, 0x1C];
+    is("Full kWh", energy, 71.8);
+    is("Energy kWh", energy, 55.7);
+    let total = [0xCD, 0x05, 0x59, 0x00, 0x76, 0xB1, 0x4F, 0x00];
+    is("Charged kWh", total, 5834.189);
+    is("Used kWh", total, 5222.774);
+    // Made up after the layout in PiCanScanMyTesla: 4.1 V, 4.08 V, 25 and 20 degrees.
+    let cells = [0x02, 0x08, 0x00, 0x82, 0xF8, 0x07, 0x00, 0x78];
+    is("Cell V max", cells, 4.1);
+    is("Cell V min", cells, 4.08);
+    is("Batt T max", cells, 25.0);
+    is("Batt T min", cells, 20.0);
+    // A message without values shows none.
+    for pid in &pack {
+        if !pid.request.ends_with("3D2") {
+            assert_eq!(read(&pid.short_name, [0xFF; 8]), None, "{}", pid.name);
+        }
+    }
+    for short in ["Batt V", "SOC min", "Full kWh", "Cell V min", "Batt T min"] {
+        assert_eq!(read(short, [0; 8]), None, "{short}");
+    }
+}
+
+#[test]
 fn every_listened_value_can_reach_its_range() {
     // A wrong offset in the source puts every answer outside the range, and
     // the value would never be shown.

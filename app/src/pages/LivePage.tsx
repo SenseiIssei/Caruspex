@@ -7,6 +7,7 @@ import { Suspense, lazy, memo, useEffect, useMemo, useRef, useState } from "reac
 import { createPortal } from "react-dom";
 import { call } from "../api";
 import type { CustomRow, LiveRow, PidInfo, PidPackInfo } from "../api";
+import { KklSource } from "../components/KklSource";
 import { SeriesStore, TimeSeriesChart } from "../components/charts/TimeSeriesChart";
 import { Icon } from "../components/Icon";
 import { Modal } from "../components/Modal";
@@ -121,6 +122,7 @@ const LiveTableRow = memo(function LiveTableRow({
             {tr("Sitzung 03")}
           </span>
         ) : null}
+        <KklSource pid={row.pid} />
         {row.reason ? <div className="live-reason muted">{row.reason}</div> : null}
       </td>
       <td className={cx("num", (row.warn || over) && "warn")} title={row.reason || row.text || undefined}>
@@ -735,7 +737,6 @@ function CarLivePage() {
             {tr("Warnton")}
           </Check>
         ) : null}
-        <span className="spacer" />
         {onKLine && (
           <span className="hint live-hint">{tr("Die Werte laufen einzeln über den Bus, daher aktualisiert es auf der K-Line gemächlich.")}</span>
         )}

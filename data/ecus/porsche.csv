@@ -16,10 +16,15 @@
 #   opendbc/car/volkswagen/fingerprints.py at dfc2b59, MIT; the answer is its offset 6A). 71E of the
 #   Taycan: OBDb names the unit DIFF. The five rows below it are from Rosenberger and others,
 #   World Electr. Veh. J. 2025, 16, 296, table A2 (CC BY 4.0), read at the OBD socket of one Taycan
-#   of 2022. The paper gives the request only, so their answer ids are inferred from the scheme
-#   and no scan asks them by itself (scan no).
+#   of 2022. The paper gives the request only, so their answer ids are inferred from the scheme.
 # Added 2026-12-28: 70F of the Panamera 970 from github.com/brstic/pdk-3000-tool at a21b4e29 (MIT).
-#   It speaks KWP2000, so no scan asks it by itself (scan no).
+#   It speaks KWP2000.
+# Added 2026-12-31: the units of the Taycan and of the Panamera 970 are asked when the car is of
+#   that model (scan column). Nine more units of the Panamera 970 answered with their fault list in
+#   the recorded scan of a car of 2010 (github.com/brstic/owis at f67827f2, MIT). The recording does
+#   not say what they are, and neither does the name here. The names of the Volkswagen group at the
+#   same addresses are not taken over. 753 and 76F speak KWP2000.
+# The same recording proves the answer at request plus 6A at 19 units of one Porsche.
 family,kind,request,response,bits,name_de,name_en,note,scan
 PORSCHE,engine,7E0,7E8,11,Motorsteuerung,Engine control,on the Taycan the drive control; ISO; OBDb 2005 to 2026,
 PORSCHE,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2005 to 2026,
@@ -38,10 +43,19 @@ PORSCHE,other,767,7D1,11,Notruf und Telematik (eCall),Emergency call and telemat
 PORSCHE,parking,70A,774,11,Einparkhilfe,Park assist,"names itself ParkAssistant (22 F197) in the recorded scan of a Panamera 970 of 2010; github.com/brstic/owis f67827f2 (MIT)",
 PORSCHE,steering,712,77C,11,Lenkhilfe,Power steering,Macan 2017 to 2024 and Taycan 2022; opendbc; WEVJ 16 296,
 PORSCHE,other,757,7C1,11,Frontradar,Front radar,Macan 2017 to 2024; opendbc,no
-PORSCHE,gearbox,71E,788,11,Differenzial,Differential,Taycan; OBDb 2020 to 2025,no
-PORSCHE,other,724,78E,11,Heckspoiler,Rear spoiler,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
-PORSCHE,hybrid,17FC007C,17FE007C,29,Wechselrichter hinten,Rear inverter,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
-PORSCHE,other,17FC0080,17FE0080,29,Fahrwerksregelung und Luftfederung,Chassis control and air suspension,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
-PORSCHE,body,17FC008B,17FE008B,29,Bordnetzsteuergerät (BCM),Body control (BCM),Taycan 2022; WEVJ 16 296; answer id by the scheme,no
-PORSCHE,charger,17FC00B7,17FE00B7,29,Gleichspannungswandler,DC/DC converter,Taycan 2022; WEVJ 16 296; answer id by the scheme,no
-PORSCHE,gearbox,70F,779,11,Getriebesteuerung (PDK),Transmission control (PDK),"Panamera 970, KWP2000; github.com/brstic/pdk-3000-tool a21b4e29 (MIT): read on a real car on 2026-11-23; answers in the recorded scan of owis f67827f2 (MIT)",no
+PORSCHE,gearbox,71E,788,11,Differenzial,Differential,Taycan; OBDb 2020 to 2025,Porsche|Taycan
+PORSCHE,other,724,78E,11,Heckspoiler,Rear spoiler,Taycan 2022; WEVJ 16 296; answer id by the scheme,Porsche|Taycan
+PORSCHE,hybrid,17FC007C,17FE007C,29,Wechselrichter hinten,Rear inverter,Taycan 2022; WEVJ 16 296; answer id by the scheme,Porsche|Taycan
+PORSCHE,other,17FC0080,17FE0080,29,Fahrwerksregelung und Luftfederung,Chassis control and air suspension,Taycan 2022; WEVJ 16 296; answer id by the scheme,Porsche|Taycan
+PORSCHE,body,17FC008B,17FE008B,29,Bordnetzsteuergerät (BCM),Body control (BCM),Taycan 2022; WEVJ 16 296; answer id by the scheme,Porsche|Taycan
+PORSCHE,charger,17FC00B7,17FE00B7,29,Gleichspannungswandler,DC/DC converter,Taycan 2022; WEVJ 16 296; answer id by the scheme,Porsche|Taycan
+PORSCHE,gearbox,70F,779,11,Getriebesteuerung (PDK),Transmission control (PDK),"Panamera 970, KWP2000; github.com/brstic/pdk-3000-tool a21b4e29 (MIT): read on a real car on 2026-11-23; answers in the recorded scan of owis f67827f2 (MIT)",Porsche|Panamera|970
+PORSCHE,other,70C,776,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,70D,777,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,70E,778,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,723,78D,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,725,78F,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,753,7BD,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; KWP2000; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,754,7BE,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,755,7BF,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970
+PORSCHE,other,76F,7D9,11,Steuergerät (Aufgabe unklar),Control unit (task not clear),Panamera 970 of 2010; KWP2000; recorded scan of owis f67827f2 (MIT),Porsche|Panamera|970

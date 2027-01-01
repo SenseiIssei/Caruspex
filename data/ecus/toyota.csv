@@ -1,6 +1,6 @@
 # Toyota and Lexus with CAN, roughly from 2005 on. Response = request + 8.
-# The body ECUs (main body, smart key, doors) sit behind 0x750 with ISO-TP
-# extended addressing, which these fields cannot express; they are left out.
+# The body ECUs (main body, smart key, doors) sit behind 750. They all answer on
+# 758 and are told apart by a sub-address (bits "sub", see tools/gen_ecus.py).
 # 7E2 and 7E3 only exist on hybrids.
 #
 # Sources (checked 2026-11-20), named per row in the note column:
@@ -21,6 +21,18 @@
 #   (Ecu.dsu) and 7D1 (Ecu.abs of the Mirai) in fingerprints.py.
 # Added 2026-12-22: 720 and 760 of the Yaris iA, a Mazda under its skin, from OBDb (addresses as
 #   facts, CC BY-SA 4.0). Only named (scan no).
+# Added 2026-12-30: the units behind 750.
+#   opendbc values.py (extra_ecus) and fingerprints.py at commit
+#           992f4c6c641f5d0ccb9e2de442d2e2436fbd59ac (MIT): 0F, 2C, 40, 5F, 6D, C7
+#   etnga-obd ecus/README.md and messages/0x750.md at the commit above (CC BY 4.0):
+#           22 units of a Solterra, which is the bZ4X under another badge, with
+#           recorded frames
+#   OBDb    2A: recorded answers of the RAV4 of 2014, 2015 and 2019
+#   OBDb    6F1: recorded answers of the GR Supra (A90) of 2020 to 2022, 2025 and 2026 in
+#           Toyota-GR-Supra at commit ec278c3943faf4d0a307aecac1e5cf930d49e665. The car
+#           is built by BMW and addressed like one. Only the five units that answered
+#           there, named after the values they gave, and only asked at this model.
+#   Headlights, cameras and radar are only named (scan no).
 family,kind,request,response,bits,name_de,name_en,note,scan
 TOYOTA,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb,
 TOYOTA,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,opendbc; OBDb,
@@ -54,3 +66,32 @@ TOYOTA,other,791,799,11,Fahrerassistenz (DSU),Driver support unit (DSU),opendbc 
 TOYOTA,brakes,7D1,7D9,11,Bremsen und ABS,Brakes and ABS,Mirai only; opendbc fingerprints.py c81a2155976b (MIT); answer at request plus 8,
 TOYOTA,instruments,720,728,11,Kombiinstrument (Yaris iA),Instrument cluster (Yaris iA),Yaris iA (Mazda technology); OBDb,no
 TOYOTA,brakes,760,768,11,Bremsen und ABS (Yaris iA),Brakes and ABS (Yaris iA),Yaris iA (Mazda technology); OBDb,no
+TOYOTA,body,40750,40758,sub,Zentralelektronik,Body electronics,opendbc values.py 992f4c6c641f (MIT); etnga-obd,
+TOYOTA,gateway,5F750,5F758,sub,Zentrales Gateway,Central gateway,opendbc values.py 992f4c6c641f (MIT); etnga-obd,
+TOYOTA,brakes,2C750,2C758,sub,Feststellbremse,Parking brake,opendbc values.py 992f4c6c641f (MIT),
+TOYOTA,infotainment,C7750,C7758,sub,Telematik (DCM),Telematics (DCM),opendbc values.py 992f4c6c641f (MIT); etnga-obd,
+TOYOTA,other,2A750,2A758,sub,Reifendruckkontrolle,Tyre pressure monitoring,etnga-obd; OBDb 2014 to 2019,
+TOYOTA,brakes,29750,29758,sub,Bremskraftverstärker,Brake booster,bZ4X; etnga-obd,
+TOYOTA,body,4A750,4A758,sub,Energieverwaltung,Power integration,bZ4X; etnga-obd,
+TOYOTA,body,4D750,4D758,sub,Stromverteiler,Power distribution box,bZ4X; etnga-obd,
+TOYOTA,parking,67750,67758,sub,Einparkhilfe,Parking aid,bZ4X; etnga-obd,
+TOYOTA,doors,B5750,B5758,sub,Smart Key,Smart key,bZ4X; etnga-obd,
+TOYOTA,doors,B8750,B8758,sub,Heckklappe,Tailgate,bZ4X; etnga-obd,
+TOYOTA,other,D3750,D3758,sub,Fußgängerwarnton,Pedestrian warning sounder,bZ4X; etnga-obd,
+TOYOTA,hybrid,E9750,E9758,sub,Steuerung der Stromversorgung,Power source control,bZ4X; etnga-obd,
+TOYOTA,doors,EC750,EC758,sub,Schalter in der Fahrertür,Master switch in the driver's door,bZ4X; etnga-obd,
+TOYOTA,other,F750,F758,sub,Frontradar,Front radar,opendbc fingerprints.py 992f4c6c641f (MIT); etnga-obd,no
+TOYOTA,other,6D750,6D758,sub,Frontkamera,Front camera,opendbc fingerprints.py 992f4c6c641f (MIT),no
+TOYOTA,lighting,70750,70758,sub,Scheinwerfer,Headlamps,bZ4X; etnga-obd,no
+TOYOTA,lighting,1E750,1E758,sub,Scheinwerfer 2,Headlamps 2,bZ4X; etnga-obd,no
+TOYOTA,other,41750,41758,sub,Totwinkelwarner B,Blind spot monitor B,bZ4X; etnga-obd,no
+TOYOTA,other,42750,42758,sub,Totwinkelwarner A,Blind spot monitor A,bZ4X; etnga-obd,no
+TOYOTA,other,7B750,7B758,sub,Rundumkamera,Surround view camera,bZ4X; etnga-obd,no
+TOYOTA,other,81750,81758,sub,Seitenradar vorn A,Front side radar A,bZ4X; etnga-obd,no
+TOYOTA,other,82750,82758,sub,Seitenradar vorn B,Front side radar B,bZ4X; etnga-obd,no
+TOYOTA,other,96750,96758,sub,Fahrerkamera,Driver camera,bZ4X; etnga-obd,no
+TOYOTA,engine,6F1,612,ext,Motorsteuerung,Engine control,GR Supra 2020 to 2026; OBDb (speed; oil pressure),Toyota|Supra|A90
+TOYOTA,gearbox,6F1,618,ext,Getriebesteuerung,Transmission control,GR Supra 2020 to 2026; OBDb (gear; torque converter),Toyota|Supra|A90
+TOYOTA,brakes,6F1,629,ext,Bremsen,Brakes,GR Supra 2020 to 2026; OBDb (wheel speeds),Toyota|Supra|A90
+TOYOTA,instruments,6F1,660,ext,Kombiinstrument,Instrument cluster,GR Supra 2020 to 2026; OBDb (speed; two odometers),Toyota|Supra|A90
+TOYOTA,other,6F1,640,ext,Steuergerät mit Kilometerstand (Aufgabe unklar),Unit with an odometer (task not clear),GR Supra 2020 to 2026; OBDb (odometer),Toyota|Supra|A90

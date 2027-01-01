@@ -12,6 +12,19 @@
   "note": "Android app, own build between 0.33.0 and 0.34.0. ISO 9141-2. The headers after own values were wrong (#410), fixed in 0.34.1 and not run on this car since."
  },
  {
+  "car": "Audi A4 B7, 2007, 2.0 TDI",
+  "interface": "adapter",
+  "adapter": "OBDLink EX, USB",
+  "version": "0.40.0",
+  "date": "2026-12-30",
+  "works": [["obd"], ["faults", "engine", "abs", "airbag", "climate", "cluster", "immobilizer", "comfort"]],
+  "ways": [["tp20", "identify", "01", "03", "15"], ["tp20", "faults", "01", "03", "15"], ["kline", "identify", "08", "09", "16", "17", "25", "46"], ["kline", "faults", "08", "09", "16", "17", "25", "46"]],
+  "open": [["own_build"]],
+  "issues": [615],
+  "log": false,
+  "note": "Windows, app and command line, with the change of #615. All nine control units answered: 01, 03 and 15 over TP 2.0, 08, 09, 16, 17, 25 and 46 on the K-line through the OBDLink. Only read, nothing cleared or written."
+ },
+ {
   "car": "Audi A4 B8, 2010, 2.0 TDI (CAHB)",
   "interface": "adapter",
   "adapter": "OBD-Diag AGV4000B v1.3",
@@ -79,9 +92,22 @@
   "version": "0.34.0",
   "date": "2026-12-26",
   "works": [["obd_no_vin"]],
+  "ways": [["obd", "clear"]],
   "open": [],
   "issues": [366],
   "log": false,
   "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well. Clearing a code worked too (reported in #414)."
+ },
+ {
+  "car": "VW Golf IV, 2001, 1.6 (AZD)",
+  "interface": "kkl",
+  "adapter": "VAG 409.1, CH340",
+  "version": "0.39.0",
+  "date": "2026-12-30",
+  "works": [["faults", "engine", "abs", "airbag", "climate", "cluster", "comfort"], ["cleared", "engine", "abs", "airbag", "climate", "comfort"]],
+  "open": [["sometimes", "airbag", "climate"], ["own_build"]],
+  "issues": [605],
+  "log": false,
+  "note": "Linux, app and command line. The reporter's own build of a fork based on 0.39.0 with small changes to the K-line (ESP values, coding, texts, one more wake-up try). Clearing was checked by reading again. The airbag brought changing sync bytes before it answered at 9600 baud."
  }
 ]

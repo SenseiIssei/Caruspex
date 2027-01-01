@@ -13,9 +13,10 @@ import { Button, Check, EmptyState, Page } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useBack } from "../lib/back";
 import { fillScreen } from "../lib/fullScreen";
-import { usePageActive } from "../lib/hooks";
+import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { say, useSpeech } from "../lib/speech";
 import { shownUnit, toShown, useUnits } from "../lib/units";
+import { perBattery } from "../lib/voltage";
 import { WarningTalk, type Spoken } from "../lib/warningTalk";
 import { navigate } from "../shell/nav";
 import { startLive, stopLive } from "../state/liveRun";
@@ -49,8 +50,8 @@ export function driveWarnings(values: Map<number, Reading>, mil: boolean, faults
   const coolant = values.get(0x05);
   if (coolant && coolant.value >= 110) out.push({ icon: "thermometer", text: tu("Motor zu heiß, anhalten und abkühlen lassen"), tone: "var(--bad)" });
   const volts = values.get(0x42);
-  if (volts && volts.value > 0 && volts.value < 12) out.push({ icon: "battery", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), tone: "var(--bad)" });
-  if (volts && volts.value > 15) out.push({ icon: "battery", text: tu("Spannung zu hoch, der Regler überlädt"), tone: "var(--bad)" });
+  if (volts && volts.value > 0 && perBattery(volts.value) < 12) out.push({ icon: "battery", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), tone: "var(--bad)" });
+  if (volts && perBattery(volts.value) > 15) out.push({ icon: "battery", text: tu("Spannung zu hoch, der Regler überlädt"), tone: "var(--bad)" });
   if (unread) out.push({ icon: "alert", text: tu("Neue Fehlercodes lassen sich gerade nicht abfragen, der letzte Stand gilt weiter."), tone: "var(--warn)" });
   const odd = [...values].some(([pid, r]) => r.warn && pid !== 0x05 && pid !== 0x42);
   if (odd) out.push({ icon: "alert", text: tu("Ein Wert liegt außerhalb des üblichen Bereichs"), tone: "var(--warn)" });
@@ -68,8 +69,8 @@ export function spokenWarnings(values: Map<number, Reading>, mil: boolean, fresh
   const speed = values.get(0x0c);
   const volts = values.get(0x42);
   if (volts && (!speed || speed.value >= 400)) {
-    if (volts.value > 0 && volts.value < 12) out.push({ key: "low", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), measured: true });
-    if (volts.value > 15) out.push({ key: "high", text: tu("Spannung zu hoch, der Regler überlädt"), measured: true });
+    if (volts.value > 0 && perBattery(volts.value) < 12) out.push({ key: "low", text: tu("Spannung zu niedrig, die Lichtmaschine lädt nicht"), measured: true });
+    if (perBattery(volts.value) > 15) out.push({ key: "high", text: tu("Spannung zu hoch, der Regler überlädt"), measured: true });
   }
   if (mil) out.push({ key: "mil", text: tu("Motorkontrollleuchte an") });
   // The code letter by letter, or P0300 becomes "p three hundred".
@@ -138,14 +139,18 @@ export default function DrivePage() {
   // The newest reading of each of the four, while the page is on screen.
   // Without a car none: an old speed would look like the one of now.
   const rows = useLiveRows(DRIVE_PIDS);
+  // Sent while the car itself does not tell its voltage.
+  const [atSocket, setAtSocket] = useState<number>();
+  useBackendEvent("adapter_voltage", ({ volts }) => setAtSocket(volts));
   const values = useMemo(() => {
     const m = new Map<number, Reading>();
     DRIVE_PIDS.forEach((pid, i) => {
       const row = rows[i];
       if (row && connected) m.set(pid, { value: row.value, unit: row.unit, warn: row.warn });
     });
+    if (connected && atSocket !== undefined && !m.has(0x42)) m.set(0x42, { value: atSocket, unit: "V", warn: false });
     return m;
-  }, [rows, connected]);
+  }, [rows, connected, atSocket]);
 
   // Reads the four values while the page is on screen.
   useEffect(() => {

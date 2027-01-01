@@ -1,0 +1,17 @@
+[
+ {
+  "id": "c-chrysler-units-1",
+  "de": "Steuergerät 763 (Aufgabe unklar)",
+  "en": "Control unit 763 (task not clear)"
+ },
+ {
+  "id": "c-chrysler-units-2",
+  "de": "Steuergerät 7AB (Aufgabe unklar)",
+  "en": "Control unit 7AB (task not clear)"
+ },
+ {
+  "id": "c-chrysler-units-3",
+  "de": "Viele Chrysler, Dodge, Jeep und Ram ab etwa 2018 haben ein gesichertes Gateway. Es lässt Fehler nur mit einem angemeldeten Werkstattgerät löschen. Caruspex umgeht es nicht. Eine Werkstatt mit einem solchen Gerät kann den Fehler löschen.",
+  "en": "Many Chrysler, Dodge, Jeep and Ram cars from about 2018 on have a secured gateway. It only lets a registered workshop tool clear faults. Caruspex does not get around it. A workshop with such a tool can clear the fault."
+ }
+]

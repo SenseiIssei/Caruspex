@@ -26,6 +26,16 @@ describe("an error of the interface", () => {
     expect(noteStep).toHaveBeenLastCalledWith("interface error: not connected");
   });
 
+  it("names what was thrown when it is no error", async () => {
+    const { noteError } = await import("./uiErrors");
+    noteError({ code: 5, message: "gone", vin: "SECRET" });
+    expect(noteStep).toHaveBeenLastCalledWith("interface error: Object: gone {code, message, vin}");
+    noteError(Object.create(null));
+    expect(noteStep).toHaveBeenLastCalledWith("interface error: Object {}");
+    noteError(new Map());
+    expect(noteStep).toHaveBeenLastCalledWith("interface error: Map {}");
+  });
+
   it("is told once, and so are only a few of them", async () => {
     const { noteError } = await import("./uiErrors");
     for (let i = 0; i < 100; i++) noteError("the same");

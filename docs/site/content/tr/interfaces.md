@@ -12,6 +12,7 @@ Caruspex neyin takılı olduğunu ve aracın hangi dili konuştuğunu kendisi bu
 | K+DCAN kablosu | anahtarlı BMW kabloları | [K+DCAN kablosu](kdcan.md) |
 | ENET kablosu | F serisinden itibaren BMW ve Mini | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik | [J2534](j2534.md) |
+| OpenDIAG adaptörü | ESP32-S3 ile açık kaynaklı kart: USB ve Bluetooth LE üzerinden ELM327, J2534 | [OpenDIAG](elm327-usb.md#opendiag) |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | [SLCAN](slcan.md) |
 | candleLight (Windows, macOS) | CANable, CANtact | [candleLight](slcan.md) |
 | GVRET | Macchina M2, Macchina A0, ESP32RET | [GVRET](slcan.md) |

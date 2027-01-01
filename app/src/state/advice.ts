@@ -4,7 +4,9 @@
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { AdviceInput, AdviceReport, FaultRow, Urgency } from "../api";
+import { t } from "../i18n";
 import { usePageActive } from "../lib/hooks";
+import { unreadText, unreadUnits } from "../lib/unitFaults";
 import { live, readiness, session, useSession } from "./session";
 import { allFaults, useAllFaults } from "./allFaults";
 
@@ -19,6 +21,12 @@ export const NO_OBSERVATIONS: Observations = { milFlashing: false, redWarningLam
 // Noticed once, not confirmed by the control unit yet.
 export function isPending(f: Pick<FaultRow, "stored" | "permanent">): boolean {
   return !f.stored && !f.permanent;
+}
+
+/** Seen once and still being checked. A J1939 fault of a truck that is not
+ *  active was active before, that is something else. */
+export function isUnconfirmed(f: Pick<FaultRow, "code" | "stored" | "permanent">): boolean {
+  return isPending(f) && !f.code.startsWith("SPN");
 }
 
 // How urgent a fault is, in the three steps of "what to do" (fault_urgency
@@ -46,6 +54,7 @@ export function adviceInput(observations: Observations): AdviceInput {
       pending: isPending(f),
       ecu: f.ecu,
       text: f.text,
+      ...(f.unit ? { unit: f.unit } : {}),
     })),
     milOn: s.status ? s.status.mil : null,
     readiness: readiness(s.status),
@@ -53,6 +62,12 @@ export function adviceInput(observations: Observations): AdviceInput {
     live: LIVE_PIDS.filter((pid) => live.has(pid)).map((pid) => ({ pid, value: live.get(pid)!.value })),
     ...observations,
   };
+}
+
+// "All good" must not speak for a unit that kept its fault memory to itself.
+export function withUnread(report: AdviceReport, faultsRead: boolean, unread: string): AdviceReport {
+  if (!unread || !faultsRead || report.nothingRead || report.items.length > 0) return report;
+  return { ...report, headline: t("caruspex::EcuPage", "Kein Fehler gespeichert"), summary: unread };
 }
 
 // The list for the car, recomputed when something about it changes and,
@@ -65,6 +80,7 @@ export function useAdvice(observations: Observations = NO_OBSERVATIONS): AdviceR
   const status = useSession((s) => s.status);
   const findings = useSession((s) => s.healthFindings);
   const identity = useSession((s) => s.identity);
+  const unread = useSession((s) => unreadText(unreadUnits(s.udsEcus)));
   const [report, setReport] = useState<AdviceReport | null>(null);
   const [tick, setTick] = useState(0);
 
@@ -86,8 +102,9 @@ export function useAdvice(observations: Observations = NO_OBSERVATIONS): AdviceR
   useEffect(() => {
     let cancelled = false;
     void call("what_to_do", { input: adviceInput({ milFlashing, redWarningLamp }) })
-      .then((r) => {
-        if (cancelled || !r) return;
+      .then((answer) => {
+        if (cancelled || !answer) return;
+        const r = withUnread(answer, haveFaults, unread);
         const json = JSON.stringify(r);
         if (json === lastJson.current) return;
         lastJson.current = json;
@@ -97,7 +114,7 @@ export function useAdvice(observations: Observations = NO_OBSERVATIONS): AdviceR
     return () => {
       cancelled = true;
     };
-  }, [connected, faults, haveFaults, status, findings, identity, milFlashing, redWarningLamp, tick]);
+  }, [connected, faults, haveFaults, status, findings, identity, unread, milFlashing, redWarningLamp, tick]);
 
   return report;
 }

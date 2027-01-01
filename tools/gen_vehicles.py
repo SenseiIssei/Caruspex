@@ -52,6 +52,9 @@ generations (brand,model,generation,spot,cover) and overrides the location
 column for them; spot is one of the codes in SPOT, cover is yes when a flap
 or cover hides the socket.
 
+data/search_names.csv adds names of versions (RS 6, GTI) to the search words
+of a generation (brand,model,generation,names,source).
+
 The files world_*.csv are under CC BY-SA 4.0, mostly after Wikipedia
 (ATTRIBUTION.md in that folder). They come last, and their rows are cars sold
 outside Europe and North America: a car sold here is offered before one of
@@ -110,6 +113,7 @@ SPOT = {
     "engine": ("EngineBay", "engine"), "seat": ("UnderSeat", "seat"),
 }
 SOCKETS = os.path.join(HERE, "data", "obd_sockets.csv")
+SEARCH_NAMES = os.path.join(HERE, "data", "search_names.csv")
 BUS = {"kline": "KLine", "can": "Can", "pwm": "Pwm", "vpw": "Vpw", "mixed": "Mixed"}
 
 # ELM327 protocol numbers: 1 J1850 PWM, 2 J1850 VPW, 3 ISO 9141-2,
@@ -462,6 +466,30 @@ def apply_sockets(rows: list[dict]) -> int:
     return len(done)
 
 
+def apply_search_names(rows: list[dict]) -> int:
+    """Names of versions from data/search_names.csv, added to the search words."""
+    by_key = {(r["brand"], r["model"], r["generation"]): r for r in rows}
+    done = set()
+    with io.open(SEARCH_NAMES, encoding="utf-8", newline="") as f:
+        reader = csv.reader(line for line in f if line.strip() and not line.startswith("#"))
+        if next(reader) != ["brand", "model", "generation", "names", "source"]:
+            raise DataError("search_names.csv: header must be brand,model,generation,names,source")
+        for cells in reader:
+            if len(cells) != 5 or not all(c.strip() for c in cells):
+                raise DataError(f"search_names.csv: {','.join(cells)}: expected 5 filled columns")
+            key = tuple(c.strip() for c in cells[:3])
+            where = f"search_names.csv: {' '.join(key)}"
+            if key not in by_key:
+                raise DataError(f"{where} is not in the catalog")
+            if key in done:
+                raise DataError(f"{where} twice")
+            check_text(cells[3], where)
+            r = by_key[key]
+            r["aliases"] = "|".join(filter(None, [r["aliases"], cells[3].strip()]))
+            done.add(key)
+    return len(done)
+
+
 def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -469,6 +497,7 @@ def main() -> int:
         brands = load_brands()
         rows = load_rows(brands)
         spots = apply_sockets(rows)
+        named = apply_search_names(rows)
     except DataError as e:
         print(f"error: {e}", file=sys.stderr)
         return 1
@@ -479,7 +508,8 @@ def main() -> int:
         print(f"note: brands without rows: {', '.join(unused)}")
 
     write_rust(brands, rows)
-    print(f"{TARGET_RS}\n{len(brands)} brands, {len(rows)} generations, {spots} with the exact socket spot")
+    print(f"{TARGET_RS}\n{len(brands)} brands, {len(rows)} generations, {spots} with the exact socket spot, "
+          f"{named} with names of versions")
     return 0
 
 

@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "Interrogation du calculateur par l'adaptateur connecté. Les valeurs en direct sont en pause pendant ce temps ...",
+ "c-vag-adapter-2": "L'adaptateur connecté n'atteint pas ces calculateurs. Cela fonctionne avec un OBDLink ou un câble KKL.",
+ "c-vag-adapter-3": "La voiture connectée n'est pas une VW, Audi, Seat ou Skoda avec des calculateurs de ces marques.",
+ "c-vag-adapter-4": "Avec l'adaptateur connecté, Caruspex ne fait que lire ici. L'effacement, le test des actionneurs et les réglages de base se font avec un câble KKL sur PC ou Mac."
+}

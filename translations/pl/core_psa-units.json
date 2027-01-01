@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "Sterownik AVM / AVE",
+ "c-psa-units-2": "Sterownik BAAST",
+ "c-psa-units-3": "Sterownik BDMAR / DCU",
+ "c-psa-units-4": "Sterownik BMF",
+ "c-psa-units-5": "Sterownik BSP",
+ "c-psa-units-6": "Sterownik CONV_PUIS",
+ "c-psa-units-7": "Sterownik CORPRO",
+ "c-psa-units-8": "Sterownik CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "Sterownik CTPA",
+ "c-psa-units-10": "Sterownik HDC",
+ "c-psa-units-11": "Sterownik IDB",
+ "c-psa-units-12": "Sterownik PDSP / DCU",
+ "c-psa-units-13": "Sterownik RETRO_INT",
+ "c-psa-units-14": "Sterownik RHF",
+ "c-psa-units-15": "Sterownik TRANSMISSION"
+}

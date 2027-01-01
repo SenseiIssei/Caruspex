@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S en Model X tot 2020, accuwaarden (meeluisteren op de CAN-bus)",
+ "c-tesla-sx-2": "Laagste laadtoestand",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "Totaal geladen energie",
+ "c-tesla-sx-5": "Geladen kWh",
+ "c-tesla-sx-6": "Totaal ontladen energie",
+ "c-tesla-sx-7": "Ontladen kWh",
+ "c-tesla-sx-8": "De auto stuurt deze waarden uit zichzelf, Caruspex luistert alleen mee. Ze lopen over de CAN-bus van de aandrijving, daarvoor is een passende adapterkabel nodig. Blijven ze leeg, dan is die bus op de aansluiting niet te horen."
+}

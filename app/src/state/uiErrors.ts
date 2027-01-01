@@ -16,7 +16,18 @@ function places(stack: string): string {
   return found.map(([, file, line, column]) => `${file}:${line}:${column.replace(/\B(?=(\d{3})+$)/g, "_")}`).join(" < ");
 }
 
+// Something thrown that is no error would only read "[object Object]". Its kind,
+// its message and the names of its fields say what it was; the other values stay
+// out, nobody knows what is in them.
+function describeThing(thing: object): string {
+  const { constructor, message } = thing as { constructor?: { name?: unknown }; message?: unknown };
+  const kind = typeof constructor?.name === "string" && constructor.name ? constructor.name : "Object";
+  const said = typeof message === "string" && message ? `: ${message.slice(0, 200)}` : "";
+  return `${kind}${said} {${Object.keys(thing).slice(0, 10).join(", ").slice(0, 200)}}`;
+}
+
 export function describeError(error: unknown): string {
+  if (typeof error === "object" && error !== null && !(error instanceof Error)) return describeThing(error);
   if (!(error instanceof Error)) return String(error).slice(0, 300);
   const at = places(error.stack ?? "");
   return `${error.name}: ${error.message.slice(0, 300)}${at ? ` at ${at}` : ""}`;

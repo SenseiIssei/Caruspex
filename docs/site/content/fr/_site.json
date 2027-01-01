@@ -1,7 +1,7 @@
 {
   "language_name": "Français",
   "site_title": "Documentation de Caruspex",
-  "tagline": "Diagnostic auto gratuit pour Windows, Linux, macOS et Android : codes défaut, valeurs en direct, tous les calculateurs, en 19 langues.",
+  "tagline": "Diagnostic auto gratuit pour Windows, Linux, macOS et Android : codes défaut, valeurs en direct, tous les calculateurs, en 20 langues.",
   "group_start": "Premiers pas",
   "group_interfaces": "Adaptateurs et interfaces",
   "group_using": "Utiliser Caruspex",
@@ -15,6 +15,7 @@
   "next": "Suivant",
   "improve": "Améliorer cette page sur GitHub",
   "footer": "Caruspex est un logiciel libre sous licence MIT. Cette documentation fait partie de son code source, les corrections sont les bienvenues.",
+  "paypal": "Soutenir Caruspex avec PayPal",
   "sponsors": "Soutenir Caruspex sur GitHub",
   "kofi": "Soutenir Caruspex sur Ko-fi"
 }

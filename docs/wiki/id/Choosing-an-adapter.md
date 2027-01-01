@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Memilih adaptor
 
 Adaptor adalah colokan di antara soket diagnosis mobil dan komputer atau ponselmu. Mana yang cocok tergantung pada
@@ -8,7 +8,7 @@ Adaptor adalah colokan di antara soket diagnosis mobil dan komputer atau ponselm
 
 | Mobilmu | Yang cocok |
 |---|---|
-| Hampir semua mobil: di Eropa bensin sejak 2001 dan diesel sejak 2004, di AS sejak 1996 | adaptor **ELM327** lewat USB, Bluetooth, atau Wi-Fi, atau **OBDLink** |
+| Hampir semua mobil: di Eropa bensin sejak 2001 dan diesel sejak 2004, di AS sejak 1996, [Jepang, Tiongkok, dan Korea](Vehicles-and-coverage.md#japan-china-and-korea) beberapa tahun kemudian | adaptor **ELM327** lewat USB, Bluetooth, atau Wi-Fi, atau **OBDLink** |
 | VW, Audi, Seat, dan Skoda dari sekitar 1990 sampai 2004 | **kabel KKL** (VAG 409.1), paling baik dengan chip FTDI: menjangkau semua unit kontrol |
 | BMW dan Mini mulai seri F (sekitar 2008) | adaptor ELM327, atau **kabel ENET** untuk semua unit kontrol |
 | BMW seri E, untuk unit kontrol lewat K-line | **kabel K+DCAN** pada posisi K-line, lihat [Mobil VW dan BMW lama](Older-VW-and-BMW-cars.md) |

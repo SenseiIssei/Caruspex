@@ -58,8 +58,8 @@ Caruspex mostra che cosa ha trovato, un clic collega. Legge soltanto; cancella e
 
 Il nome viene dall'*aruspice*, l'indovino romano che leggeva i presagi nelle viscere. Caruspex legge quelle dell'auto.
 
-L'applicazione parla 19 lingue, sia l'interfaccia sia ogni testo dei codici errore: inglese, tedesco, spagnolo,
-francese, portoghese, italiano, olandese, polacco, ceco, russo, ucraino, turco, arabo (da destra a sinistra), ebraico, cinese,
+L'applicazione parla 20 lingue, sia l'interfaccia sia ogni testo dei codici errore: inglese, tedesco, spagnolo,
+francese, portoghese, italiano, olandese, polacco, ceco, russo, ucraino, turco, arabo (da destra a sinistra), ebraico, cinese (semplificato e tradizionale),
 giapponese, coreano, hindi e indonesiano. Segue la lingua del sistema, si può cambiare nelle impostazioni oppure
 forzare a ogni avvio con `--language fr` e simili. Come vengono fatte e controllate le traduzioni è descritto in
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -170,7 +170,7 @@ candleLight, GVRET e CAN via Wi-Fi finora sono stati provati solo con dispositiv
 - Con un normale ELM327, Caruspex interroga una per una tutte le centraline: motore, cambio, ABS, airbag, quadro strumenti, climatizzazione e altre, sulla maggior parte delle auto dal 2008 circa.
 - Memoria errori per centralina con il tipo di guasto (cortocircuito, circuito aperto, non plausibile ...), codice del componente, versione software e hardware.
 - Elenchi di indirizzi per VAG, BMW e Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault e PSA; per tutto il resto, una scansione degli indirizzi usuali.
-- BMW e Mini dalla serie F con l'indirizzamento esteso proprio di BMW su 6F1, più una scansione di tutti i 128 indirizzi di diagnosi; codici errore nel formato BMW come li mostra ISTA (ad es. 480A10).
+- BMW e Mini dalla serie F con l'indirizzamento esteso proprio di BMW su 6F1, più una scansione di tutti i 160 indirizzi di diagnosi; codici errore nel formato BMW come li mostra ISTA (ad es. 480A10).
 - Cancellazione per centralina, con un avviso.
 
 ![Tutte le centraline](docs/screenshot-ecus.png)
@@ -198,7 +198,7 @@ candleLight, GVRET e CAN via Wi-Fi finora sono stati provati solo con dispositiv
 - Una nuova interfaccia nello stile di Odysync: calma, scura, con transizioni fluide.
 - Collegamento passo dopo passo con una ricerca automatica su tutte le porte e, se fallisce, una breve lista di controllo per quel tipo di collegamento (driver, associazione, quadro, velocità in bit, adattatori cloni) con ciò che Caruspex ha già scoperto.
 - Modalità principiante ed esperto: i principianti vedono le pagine di ogni giorno, gli strumenti da officina (KKL, adattamento, comandi grezzi, indirizzi) compaiono in modalità esperto.
-- 19 lingue; le impostazioni si applicano subito.
+- 20 lingue; le impostazioni si applicano subito.
 - Ti avvisa quando esce una nuova versione: all'avvio chiede a GitHub l'ultima versione e nient'altro (nessun dato
   su di te o sull'auto); si può disattivare nelle impostazioni.
 
@@ -231,6 +231,7 @@ Le auto puramente elettriche non sono tenute a fornire dati sulle emissioni OBD-
 - Qualsiasi **cavo KKL (VAG 409.1)**. I cavi basati su FTDI o CP2102 sono molto più affidabili sulla K-Line dei
   cloni più economici; per KWP1281 si consiglia un FTDI FT232RL originale.
   Anche su un telefono Android con un adattatore OTG, solo in lettura (novità della 0.36, non ancora provato su un'auto).
+- L'**adattatore OpenDIAG** open source (ESP32-S3): ELM327 via USB e Bluetooth LE, e il suo driver J2534. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), scheda in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Non ancora provato su un'auto.
 
 Le interfacce proprietarie come Delphi DS150E, Autocom o VAS 5054A non sono supportate, non parlano ELM327.
 
@@ -275,7 +276,7 @@ VW, Audi, Seat e Skoda dal 2004 al 2012 circa usano VW TP 2.0 su CAN. L'app ragg
   scambio byte per byte, gateway finti fanno le veci di ENET e DoIP, un driver J2534 finto copre il percorso PassThru
   e un simulatore ELM327 in Python permette esecuzioni complete dell'applicazione.
 - **Un unico insieme di traduzioni**: il nucleo e l'interfaccia condividono gli stessi file di traduzione in
-  `translations/<code>/`, in 19 lingue. Il nucleo cerca i suoi testi tramite il testo inglese, l'interfaccia costruisce
+  `translations/<code>/`, in 20 lingue. Il nucleo cerca i suoi testi tramite il testo inglese, l'interfaccia costruisce
   i suoi cataloghi dagli stessi file.
 - **Riconosce ogni auto**: un decodificatore VIN con 1.280 codici costruttore e un catalogo di oltre 8.800
   generazioni di modelli dal 1980 dicono quale auto è collegata e che cosa funziona con essa.
@@ -291,7 +292,7 @@ VW, Audi, Seat e Skoda dal 2004 al 2012 circa usano VW TP 2.0 su CAN. L'app ragg
 | Linguaggio | Rust (edizione 2024) |
 | Interfaccia | Tauri 2 con React 19 e TypeScript, compilata con Vite |
 | Librerie | `serialport` (porte seriali), `btleplug` (Bluetooth LE), `libloading` (driver J2534) |
-| Localizzazione | Un unico insieme di file JSON in `translations/` per nucleo e interfaccia, 19 lingue |
+| Localizzazione | Un unico insieme di file JSON in `translations/` per nucleo e interfaccia, 20 lingue |
 | Compilazione | Workspace Cargo, npm per l'interfaccia |
 | Test | `cargo test` contro centraline simulate, gateway finti e un driver J2534 finto |
 | Strumenti | Python 3 (generatori di codice e tabelle, controlli delle traduzioni, simulatore ELM327) |
@@ -305,12 +306,14 @@ Ciò che finora è stato davvero provato con Caruspex, elencato onestamente. Tut
 | Auto | Interfaccia | Funziona | Ancora aperto | Versione, rapporto |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) | modificato in 0.34.1, non ancora confermato sull'auto | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • VIN, prontezza e guasti via OBD<br>• guasti letti: motore, ABS, airbag, climatizzatore, quadro strumenti, immobilizzatore, sistema comfort | provato con una build propria dell'autore del rapporto, non ancora con una versione pubblicata | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, prontezza e guasti via OBD | singole centraline | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Cavo KKL, VAG 409.1, FTDI FT232R | • guasti letti: motore, ABS, airbag, quadro strumenti<br>• risponde: immobilizzatore<br>• blocchi di misura | • non trovato: climatizzatore<br>• modificato in 0.30.0, non ancora confermato sull'auto | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Cavo KKL, FTDI FT232R | • guasti letti: motore, ABS, airbag, quadro strumenti<br>• risponde: immobilizzatore<br>• blocchi di misura | • risponde solo a volte: ABS<br>• non trovato: climatizzatore<br>• modificato in 0.30.0, non ancora confermato sull'auto | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), con registro |
 | BMW i4 G26 | Cavo di rete ENET | • 28 centraline con i loro guasti<br>• batteria ad alta tensione e contachilometri | valori OBD con questo cavo | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), con registro |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) | singole centraline | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | Cavo KKL, VAG 409.1, CH340 | • guasti letti: motore, ABS, airbag, climatizzatore, quadro strumenti, sistema comfort<br>• guasti cancellati: motore, ABS, airbag, climatizzatore, sistema comfort | • risponde solo a volte: airbag, climatizzatore<br>• provato con una build propria dell'autore del rapporto, non ancora con una versione pubblicata | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | nessuna, test dell'adattatore senza auto | OBDLink con il chip STN2232 | chip, firmware e comandi riconosciuti |  |  |
 |  | tutti gli altri adattatori e interfacce |  | non ancora provati su un'auto vera |  |
 
@@ -329,9 +332,9 @@ Caruspex è un progetto amatoriale a cui lavoro nel tempo libero. Alcune cose no
   - auto elettriche, soprattutto Tesla Model S e X, BYD, Xpeng e NIO.
 - **Condividi una registrazione.** Registra una sessione nell'applicazione e usa **Condividi registrazione**: rimuove i dati personali e ti mostra cosa resta prima che qualsiasi cosa lasci il tuo computer. Le registrazioni mostrano esattamente come risponde un'auto e mi permettono di supportarla senza averla qui.
 - **Segnalami fonti libere.** I codici errore dei costruttori (per esempio BMW, Opel, Renault, PSA e Volvo), la posizione esatta della presa OBD e i segnali per altre auto entrano solo da fonti che si possono usare liberamente (CC0, CC BY, CC BY-SA, MIT o pubblico dominio). Se ne conosci una, apri una issue con il link. Aiuta anche dirmi dove si trova la presa sulla tua auto.
-- **Migliora una traduzione.** Caruspex parla 19 lingue, e la maggior parte non è ancora stata controllata da nessun madrelingua. Se qualcosa suona strano nella tua lingua, [translations/TRANSLATING.md](translations/TRANSLATING.md) spiega come correggerlo.
+- **Migliora una traduzione.** Caruspex parla 20 lingue, e la maggior parte non è ancora stata controllata da nessun madrelingua. Se qualcosa suona strano nella tua lingua, [translations/TRANSLATING.md](translations/TRANSLATING.md) spiega come correggerlo.
 - **Codice.** Le pull request sono benvenute, vedi [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Offrimi un caffè.** Caruspex è gratuito e lo resterà. Se ti ha risparmiato una visita in officina, puoi sostenerlo su [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) o [Ko-fi](https://ko-fi.com/senseiissei).
+- **Offrimi un caffè.** Caruspex è gratuito e lo resterà. Se ti ha risparmiato una visita in officina, puoi sostenerlo su [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) o [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -457,7 +460,7 @@ npm --prefix app run build
 ```
 
 I primi due sono formattazione e avvisi del linter. `tools/i18n_rust.py --strict` fallisce quando un testo del nucleo manca nei
-file di traduzione o una traduzione manca in una delle 19 lingue; la compilazione dell'interfaccia controlla i propri
+file di traduzione o una traduzione manca in una delle 20 lingue; la compilazione dell'interfaccia controlla i propri
 testi allo stesso modo quando è impostato `I18N_STRICT=1`. Esegui `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` e
 `gen_pids.py` per aggiornare le tabelle generate; la CI fallisce se differiscono da quanto è nel repository.
 
@@ -543,7 +546,7 @@ crates/caruspex-mcp/        Il server MCP per i programmi di IA (caruspex_cli mc
 crates/caruspex-cli/        Lo strumento da riga di comando, con i suoi test su file di riferimento
 app/src/                    L'interfaccia: React 19 e TypeScript (pagine, struttura, stato, rapporto, i18n)
 app/src-tauri/              L'applicazione Tauri: finestra, comandi, controllo degli aggiornamenti, opzioni da riga di comando
-translations/               File di traduzione condivisi per nucleo e interfaccia, 19 lingue
+translations/               File di traduzione condivisi per nucleo e interfaccia, 20 lingue
 data/                       Il catalogo dei veicoli come CSV curati a mano, fonti di centraline e PID
 tools/                      Generatori, controlli delle traduzioni, impacchettamento, script di release e screenshot, simulatore ELM327
 docs/                       Screenshot del README
@@ -589,10 +592,11 @@ Codice, dati e traduzioni di:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Segnalazioni da auto e computer reali che hanno portato a una correzione: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Segnalazioni da auto e computer reali che hanno portato a una correzione: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -620,5 +624,6 @@ Il codice è sotto licenza MIT, vedi [LICENSE](LICENSE). Le librerie contenute n
 - Codici motore da articoli di Wikipedia, CC BY-SA 4.0 ([data/engines](data/engines), con articolo e revisione in ogni riga).
 - Codici costruttore del VIN verificati su [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (pubblico dominio) e [Wikidata](https://www.wikidata.org) (CC0); i codici presenti solo nell'[elenco WMI su Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) sono sotto CC BY-SA 4.0 e tenuti a parte in [data/wmi](data/wmi). I modelli ricavati dal VIN provengono da conteggi nei registri aperti dei veicoli di Nuova Zelanda (NZTA Waka Kotahi), Finlandia (Traficom), Ucraina (ministero dell'Interno) e Spagna (DGT), CC BY; i numeri di telaio delle auto per il Giappone anche dagli elenchi del ministero dei Trasporti giapponese [MLIT](https://www.mlit.go.jp/jidosha/), modificati, Public Data License 1.0.
 - Dimensioni dei veicoli da [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Nomi cinesi, giapponesi e coreani di marche e modelli da [Wikidata](https://www.wikidata.org), CC0; caratteri tradizionali e semplificati dal [database Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Caratteri sotto la SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: c7a1a49f -->
 # Sources et licences
 
 ## Le programme
@@ -17,6 +17,7 @@ Le code est sous [licence MIT](../../LICENSE) : vous pouvez l'utiliser, le modif
 | Codes moteur | Wikipédia | CC BY-SA 4.0 |
 | Codes constructeur du VIN | NHTSA, Wikidata, Wikibooks | domaine public, CC0, CC BY-SA 4.0 |
 | Dimensions | fiches techniques des constructeurs, Wikidata, registre néerlandais des véhicules [RDW](https://opendata.rdw.nl) | faits, CC0 |
+| Noms chinois, japonais et coréens des voitures | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Rappels | RDW et NHTSA | CC0, domaine public |
 | Polices | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

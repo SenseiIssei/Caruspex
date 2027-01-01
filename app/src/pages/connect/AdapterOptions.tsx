@@ -3,10 +3,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
-import { isAndroid, isIos, isMobileApp, noKLineCable } from "../../lib/platform";
+import { isAndroid, isIos, isMobileApp, noKklCable, noKLineCable } from "../../lib/platform";
 import { endsTyping } from "../../lib/typing";
-import { BluetoothPermission, ModeChip, ObdlinkMxNote, RefreshButton } from "./parts";
-import { CAN_RATES, CAN_WIFI, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
+import { cableNote } from "../../state/kLine";
+import { BluetoothPermission, KklConnectButton, ModeChip, ObdlinkMxNote, RefreshButton } from "./parts";
+import { CAN_RATES, CAN_WIFI, canFdPossible, maybeKklCable, portLabel, type Mode, type StartConnect } from "./shared";
 import type { AdapterChoice } from "./useAdapterChoice";
 import type { Bluetooth } from "./useBluetooth";
 
@@ -28,11 +29,13 @@ export function AdapterOptions({
   adapter,
   bt,
   startConnect,
+  connectKkl,
   pro,
 }: {
   adapter: AdapterChoice;
   bt: Bluetooth;
   startConnect: StartConnect;
+  connectKkl: () => void;
   pro: boolean;
 }) {
   const {
@@ -88,7 +91,7 @@ export function AdapterOptions({
   useEffect(() => {
     if (inUse) setMore(true);
   }, [inUse]);
-  const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
+  const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "kkl" && mode !== "bmw";
   const rareChips = (
     <>
       {/* On a phone: the network of the car and the CAN interfaces that come over Wi-Fi. */}
@@ -141,6 +144,7 @@ export function AdapterOptions({
         )}
         {isMobileApp ? null : bleChip}
         <ModeChip mode="wifi" current={mode} icon="wifi" label={tr("WLAN")} onPick={setMode} />
+        {noKklCable ? null : <ModeChip mode="kkl" current={mode} icon="cable" label={tu("KKL-Kabel")} onPick={setMode} />}
         <ModeChip mode="demo" current={mode} icon="sparkles" label={tr("Demo-Auto")} onPick={setMode} />
         {pro ? rareChips : null}
       </div>
@@ -175,6 +179,16 @@ export function AdapterOptions({
                       "Anschlüsse der Reihe nach.",
                   )}
             </div>
+            {!noKklCable && maybeKklCable(ports.find((p) => p.device === port)) ? (
+              <div className="connect-silent">
+                <div className="hint">
+                  {tr(
+                    "Ist das ein KKL-Kabel (VAG 409.1)? Darin steckt kein ELM327, es spricht direkt mit den Steuergeräten.",
+                  )}
+                </div>
+                <KklConnectButton onConnect={connectKkl} />
+              </div>
+            ) : null}
           </>
         ) : null}
 
@@ -276,6 +290,20 @@ export function AdapterOptions({
                       "automatische Adresse. Caruspex liest nur, Codieren und Flashen gehören " +
                       "in die Werkstattsoftware.",
                   )}
+            </div>
+          </>
+        ) : null}
+
+        {mode === "kkl" ? (
+          <>
+            <div className="connect-line">
+              <Select className="grow" aria-label={tu("Anschluss")} value={port} options={portOptions} onChange={setPort} />
+              <RefreshButton title={tr("Anschlüsse neu suchen")} onClick={() => void refreshPorts()} />
+            </div>
+            <div className="hint">{tu("USB-Kabel ohne ELM327, für ältere VW, Audi, Seat und Skoda.")}</div>
+            <div className="hint">
+              {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Alle Steuergeräte.")}
+              {cableNote()}
             </div>
           </>
         ) : null}

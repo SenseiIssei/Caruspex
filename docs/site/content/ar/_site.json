@@ -1,7 +1,7 @@
 {
   "language_name": "العربية",
   "site_title": "توثيق Caruspex",
-  "tagline": "تشخيص مجاني للسيارات على Windows وLinux وmacOS وAndroid: أكواد الأعطال، القيم المباشرة، كل وحدات التحكم، بـ 19 لغة.",
+  "tagline": "تشخيص مجاني للسيارات على Windows وLinux وmacOS وAndroid: أكواد الأعطال، القيم المباشرة، كل وحدات التحكم، بـ 20 لغة.",
   "group_start": "البداية",
   "group_interfaces": "المحوّلات والواجهات",
   "group_using": "استخدام Caruspex",
@@ -15,6 +15,7 @@
   "next": "التالي",
   "improve": "حسّن هذه الصفحة على GitHub",
   "footer": "Caruspex برنامج حر بترخيص MIT. هذا التوثيق جزء من شيفرته المصدرية، والتصحيحات مرحّب بها.",
+  "paypal": "ادعم Caruspex عبر PayPal",
   "sponsors": "ادعم Caruspex على GitHub",
   "kofi": "ادعم Caruspex على Ko-fi"
 }

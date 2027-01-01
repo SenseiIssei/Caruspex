@@ -2,6 +2,7 @@
 # older cars and the US protocols, market the default rules (eu or na).
 name,country_de,country_en,group,market
 Abarth,Italien,Italy,,eu
+AC,Vereinigtes Königreich,United Kingdom,,eu
 Acadian,Kanada,Canada,,na
 ACMAT,Frankreich,France,,eu
 Acura,Japan,Japan,,na
@@ -25,6 +26,7 @@ Amphicar,Deutschland,Germany,,eu
 Anadol,Türkei,Turkey,,eu
 Apollo,Deutschland,Germany,,eu
 Arcimoto,USA,USA,,na
+Ariel,Vereinigtes Königreich,United Kingdom,,eu
 ARO,Rumänien,Romania,,eu
 Arola,Frankreich,France,,eu
 Artega,Deutschland,Germany,,eu
@@ -63,12 +65,14 @@ BMW,Deutschland,Germany,bmw,eu
 Bogdan,Ukraine,Ukraine,,eu
 Bolloré,Frankreich,France,,eu
 Bolwell,Australien,Australia,,eu
+Bond,Vereinigtes Königreich,United Kingdom,,eu
 Borgward,Deutschland,Germany,,eu
 Brabham,Australien,Australia,,eu
 Brabus,Deutschland,Germany,,eu
 Brasinca,Brasilien,Brazil,,eu
 Bricklin,Kanada,Canada,,na
 Brilliance,China,China,,eu
+Bristol,Vereinigtes Königreich,United Kingdom,,eu
 Buddy,Norwegen,Norway,,eu
 Bufori,Malaysia,Malaysia,,eu
 Bugatti,Frankreich,France,,eu
@@ -115,6 +119,7 @@ Dadi,China,China,,eu
 Daewoo,Südkorea,South Korea,,eu
 DAF,Niederlande,Netherlands,,eu
 Daihatsu,Japan,Japan,,eu
+Daimler,Vereinigtes Königreich,United Kingdom,,eu
 Dallara,Italien,Italy,,eu
 Dangel,Frankreich,France,,eu
 Datsun,Japan,Japan,,eu
@@ -268,6 +273,7 @@ Jaecoo,China,China,,eu
 Jaguar,Vereinigtes Königreich,United Kingdom,,eu
 JDM,Frankreich,France,,eu
 Jeep,USA,USA,chrysler,na
+Jensen,Vereinigtes Königreich,United Kingdom,,eu
 Jetour,China,China,,eu
 Jetta,China,China,vag,eu
 Ji Yue,China,China,,eu
@@ -365,6 +371,7 @@ Moke,Vereinigtes Königreich,United Kingdom,,eu
 Monteverdi,Schweiz,Switzerland,,eu
 Moretti,Italien,Italy,,eu
 Morgan,Vereinigtes Königreich,United Kingdom,,eu
+Morris,Vereinigtes Königreich,United Kingdom,,eu
 Moskvich,Russland,Russia,,eu
 Mosler,USA,USA,,na
 MP Lafer,Brasilien,Brazil,,eu
@@ -432,10 +439,12 @@ Rambler,USA,USA,,na
 Rastrojero,Argentinien,Argentina,,eu
 Ravon,Usbekistan,Uzbekistan,,eu
 Rayton Fissore,Italien,Italy,,eu
+Reliant,Vereinigtes Königreich,United Kingdom,,eu
 Renault Samsung,Südkorea,South Korea,,eu
 Renault Trucks,Frankreich,France,,eu
 Renault,Frankreich,France,,eu
 Reva,Indien,India,,eu
+Riley,Vereinigtes Königreich,United Kingdom,,eu
 Rimac,Kroatien,Croatia,,eu
 Rising,China,China,,eu
 Rivian,USA,USA,,na
@@ -486,6 +495,7 @@ Sportequipe,Italien,Italy,,eu
 Spyker,Niederlande,Netherlands,,eu
 SsangYong,Südkorea,South Korea,,eu
 SSC,USA,USA,,na
+Standard,Vereinigtes Königreich,United Kingdom,,eu
 Sterling,USA,USA,,na
 Steyr-Puch,Österreich,Austria,,eu
 Stint,Vereinigtes Königreich,United Kingdom,,eu
@@ -530,6 +540,7 @@ UD Trucks,Japan,Japan,,eu
 UMM,Portugal,Portugal,,eu
 Unilli,Spanien,Spain,,eu
 VAM,Mexiko,Mexico,,eu
+Vanden Plas,Vereinigtes Königreich,United Kingdom,,eu
 Vanderhall,USA,USA,,na
 Vauxhall,Vereinigtes Königreich,United Kingdom,,eu
 Vector,USA,USA,,na
@@ -551,9 +562,11 @@ Wallyscar,Tunesien,Tunisia,,eu
 Wartburg,Deutschland (DDR),Germany (GDR),,eu
 Weltmeister,China,China,,eu
 Western Star,USA,USA,,na
+Westfield,Vereinigtes Königreich,United Kingdom,,eu
 Wheego,USA,USA,,na
 Wiesmann,Deutschland,Germany,,eu
 Willys,Brasilien,Brazil,,eu
+Wolseley,Vereinigtes Königreich,United Kingdom,,eu
 Wuling,China,China,,eu
 XEV,Italien,Italy,,eu
 Xiaomi,China,China,,eu

@@ -6,6 +6,8 @@ Malé adaptéry bez kabelu. Bluetooth existuje ve dvou druzích a Caruspex umí 
 
 Novější adaptéry jako Vgate iCar Pro BLE, vLinker, OBDLink CX a Veepeak BLE používají Bluetooth Low Energy. **Nepotřebují párování**: na stránce **Připojit** vyberte **Bluetooth**, klikněte na **Hledat zařízení Bluetooth** a vyberte adaptér ze seznamu. Funguje to ve Windows, Linuxu, macOS i Androidu.
 
+[Adaptér OpenDIAG](elm327-usb.md#opendiag) používá také Bluetooth LE. Hlásí se názvem `OpenDIAG` a nepotřebuje párování. Zatím netestováno na autě.
+
 ## Klasické Bluetooth
 
 Starší a mnoho levných adaptérů používá klasické Bluetooth se sériovým profilem.

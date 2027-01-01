@@ -35,7 +35,7 @@ const DEF_TANK: u32 = 65110;
 const TACHOGRAPH: u32 = 65132;
 const WHEEL_SPEEDS: u32 = 65215;
 /// AT1S, aftertreatment 1 service: soot and ash load of the particulate filter.
-const DPF_SERVICE: u32 = 64891;
+pub(super) const DPF_SERVICE: u32 = 64891;
 /// DPFC1, particulate filter control: lamps and regeneration state.
 const DPF_CONTROL: u32 = 64892;
 

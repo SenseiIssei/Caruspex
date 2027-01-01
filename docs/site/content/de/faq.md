@@ -10,7 +10,7 @@ Für die meisten ist ein USB-ELM327 mit FTDI- oder CH340-Chip oder ein OBDLink (
 
 ## Geht es mit meinem Auto?
 
-Jedes Auto mit OBD-II oder EOBD geht für den Motor: in Europa Benziner ab 2001 und Diesel ab 2004, in den USA ab 1996. Ältere Autos aus dem VW-Konzern ab etwa 1990 gehen über das KKL-Kabel. Die Seite **Fahrzeuge** sagt, welcher Weg bei einem bestimmten Auto geht. Motorräder ab Euro 5 gehen mit einem Adapterkabel für ihren Diagnosestecker.
+Jedes Auto mit OBD-II oder EOBD geht für den Motor: in Europa Benziner ab 2001 und Diesel ab 2004, in den USA ab 1996, in Japan neue Modelle ab Oktober 2008. Ältere Autos aus dem VW-Konzern ab etwa 1990 gehen über das KKL-Kabel. Die Seite **Fahrzeuge** sagt, welcher Weg bei einem bestimmten Auto geht. Motorräder ab Euro 5 gehen mit einem Adapterkabel für ihren Diagnosestecker.
 
 ## Wurde es an meinem Auto getestet?
 

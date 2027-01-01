@@ -1,0 +1,1314 @@
+# Korean names of brands and models from Wikidata (CC0), by tools/gen_names.py --match.
+# Spelled as the search compares them, lower case, without gaps. stands_for is what the
+# search looks for instead: a brand, or brand and model as the catalogue has them.
+# Do not edit by hand: block a wrong name in ko_skip.csv and run --match again.
+name,stands_for,items
+12칠린드리,Ferrari 12Cilindri,Q125758337
+140시리즈,Volvo 140,Q598404
+1시리즈,BMW 1er,Q796395
+200시리즈,Volvo 240,Q1341143
+2시리즈,BMW 2er Active Tourer,Q12062562
+2시리즈,BMW 2er Coupé,Q12062562
+2시리즈,BMW 2er Gran Coupé,Q12062562
+2시리즈,BMW 2er Gran Tourer,Q12062562
+2일레븐,Lotus 2-Eleven,Q644770
+33스트라달레,Alfa Romeo 33 Stradale,Q122084812|Q2434431
+3시리즈,BMW 3er,Q466066
+458이탈리아,Ferrari 458,Q276396
+4러너,Toyota 4Runner,Q1342063
+4시리즈,BMW 4er,Q499497
+4시리즈,BMW 4er Gran Coupé,Q499497
+550마라넬로,Ferrari 550,Q1324461
+599gtb피오라노,Ferrari 599,Q385268
+5e테크,Renault 5 E-Tech,Q105095659
+5시리즈,BMW 5er,Q501613
+5시리즈gt,BMW 5er Gran Turismo,Q387566
+612스카글리에티,Ferrari 612 Scaglietti,Q951004
+612스칼리에티,Ferrari 612 Scaglietti,Q951004
+6시리즈,BMW 6er,Q796427
+718박스터,Porsche 718 Boxster,Q25383565
+718박스터,Porsche 718 Cayman,Q25383565
+7시리즈,BMW 7er,Q503274
+7크로스백,DS DS 7,Q28836003
+849테스타로사,Ferrari 849 Testarossa,Q136214701
+8c콤페티치오네,Alfa Romeo 8C Competizione,Q622479
+8시리즈,BMW 8er,Q739844
+918스파이더,Porsche 918 Spyder,Q962317
+amg원,Mercedes-Benz AMG One,Q28669404
+amg프로젝트원,Mercedes-Benz AMG One,Q28669404
+a클래스,Mercedes-Benz A-Klasse,Q49384
+b클래스,Mercedes-Benz B-Klasse,Q49386
+c3에어크로스,Citroën C3 Aircross,Q5122860
+c3에어크로스,Citroën C3 Aircross (Latin America),Q5122860
+c3에어크로스,Citroën C4 Aircross (China),Q5122860
+c3피카소,Citroën C3 Picasso,Q1630402
+c4에어크로스,Citroën C4 Aircross,Q1637418
+c4칵투스,Citroën C4 Cactus,Q2443038
+c4칵투스,Citroën C4 Cactus (Brazil),Q2443038
+c5에어크로스,Citroën C5 Aircross,Q29402168
+cla클래스,Mercedes-Benz CLA,Q2571085
+cls클래스,Mercedes-Benz CLS,Q81663
+cs35플러스,Changan CS35 Plus,Q63233857
+c클래스,Mercedes-Benz C-Klasse,Q331694
+dbs슈퍼레제라,Aston Martin DBS Superleggera,Q55442085
+e클래스,Mercedes-Benz E-Klasse,Q324127
+e타입,Jaguar E-Type,Q249303
+e트론,Audi A3,Q201894
+e트론,Audi e-tron,Q201894
+e트론gt,Audi e-tron GT,Q60849683
+e페이스,Jaguar E-Pace,Q33026750
+f12베를리네타,Ferrari F12,Q976334
+f8트리뷰토,Ferrari F8,Q61915859
+f타입,Jaguar F-Type,Q1678497
+f페이스,Jaguar F-Pace,Q18972506
+gla클래스,Mercedes-Benz GLA,Q11338233
+glc일렉트릭,Mercedes-Benz GLC Electric,Q136168076
+glc클래스,Mercedes-Benz GLC,Q20634916
+gle클래스,Mercedes-Benz GLE,Q24056154
+gle클래스,Mercedes-Benz M-Klasse,Q24056154
+gls클래스x167,Mercedes-Benz GL,Q63248671
+gls클래스x167,Mercedes-Benz GLS,Q63248671
+gl클래스x166,Mercedes-Benz GL,Q1343719
+gm대우베리타스,Holden Caprice,Q490781
+gm대우베리타스,Holden Statesman,Q490781
+gr수프라,Toyota Supra,Q647404
+gtc4루소,Ferrari GTC4Lusso,Q22673219
+g클래스,Mercedes-Benz G-Klasse,Q659251
+id유닉스07,Volkswagen ID. Unyx 07,Q136522736
+id크로스,Volkswagen ID. Cross,Q136352271
+ml클래스,Mercedes-Benz M-Klasse,Q849935
+m클래스,Mercedes-Benz M-Klasse,Q849935
+nv200바네트,Nissan NV200,Q1394779
+pt크루저,Chrysler PT Cruiser,Q1046867
+q4e트론,Audi Q4 e-tron,Q62107422
+q5e트론,Audi Q5 e-tron,Q109649502
+q6e트론,Audi Q6 e-tron,Q106620903
+q8e트론,Audi e-tron,Q56669231
+qq아이스크림,Chery QQ Ice Cream,Q108704289
+slr맥라렌,Mercedes-Benz SLR,Q207624
+s클래스,Mercedes-Benz S-Klasse,Q461469
+v12밴티지,Aston Martin V8,Q750039
+v12밴티지,Aston Martin V8 Vantage,Q750039
+v12밴티지,Aston Martin Vantage,Q750039
+w모터스라이칸하이퍼스포트,W Motors Lykan HyperSport,Q13408086
+w모터스페니어슈퍼스포트,W Motors Fenyr SuperSport,Q25387612
+x클래스,Mercedes-Benz X-Klasse,Q27689525
+x트레일,Nissan Rogue,Q1135638
+x트레일,Nissan X-Trail,Q1135638
+yf쏘나타,Hyundai Sonata,Q482458
+가야르도,Lamborghini Gallardo,Q152917
+가이아,Toyota Gaia,Q1240506
+갈라르도,Lamborghini Gallardo,Q152917
+갤럭시l7,Geely Galaxy L7,Q119240956
+갤로퍼,Hyundai Galloper,Q489012
+고나우,Gonow,Q197541
+고스트,Rolls-Royce Ghost,Q1510648
+골프,Volkswagen Golf,Q247
+과라,De Tomaso Guarà,Q1180375
+굼페르트,Gumpert,Q688366
+그라나다,Ford Granada,Q494481
+그란비아,Toyota Hiace,Q1764216
+그란투리스모,Maserati GranTurismo,Q123038
+그랜드랜드,Opel Grandland,Q28555429
+그랜드마퀴스,Mercury Grand Marquis,Q1360787
+그랜드스타렉스,Hyundai H-1,Q483466
+그랜드체로키,Jeep Grand Cherokee,Q1129521
+그랜드패밀리아,Mazda Grand Familia,Q1820023
+그랜드하이랜더,Toyota Grand Highlander,Q117007632
+그랜드하이에이스,Toyota Hiace,Q11321641
+그랜저,Hyundai Grandeur,Q483860
+그랜저,Hyundai XG,Q483860
+그랜져,Hyundai Grandeur,Q483860
+그랜져,Hyundai XG,Q483860
+그레이스,Hyundai Grace,Q623562
+그레이트월세이프,Great Wall Safe,Q646623
+그레이트월페가수스,Great Wall Pegasus,Q31284579
+그레칼레,Maserati Grecale,Q100881867
+그루포베르토네,Bertone,Q27325
+그리피스,TVR Griffith,Q914851
+글래디에이터,Jeep Gladiator,Q1686209
+기블리,Maserati Ghibli,Q1352931
+기아,Kia,Q104223817|Q105975708|Q110114350|Q117232744|Q121480968|Q124611633|Q125196878|Q125545236|Q125803100|Q12586719|Q12586722|Q12586728|Q128792344|Q131469827|Q132528479|Q145527|Q169964|Q200970|Q20444159|Q20444180|Q22754238|Q23058524|Q28170697|Q29578353|Q31208577|Q420780|Q483037|Q483046|Q483342|Q484201|Q484508|Q486890|Q486966|Q487038|Q488173|Q488191|Q488208|Q488997|Q489019|Q489621|Q489832|Q489836|Q490280|Q491460|Q491490|Q493781|Q494441|Q494456|Q494465|Q494474|Q497198|Q498936|Q56100827|Q626134|Q626252|Q65044174|Q8009424|Q97613890
+기아타우너,Piaggio Porter,Q1361154
+나비스타인터내셔널,International,Q29739
+내비게이터,Lincoln Navigator,Q1425644
+내시,Nash,Q1081459
+네비게이터,Lincoln Navigator,Q1425644
+넥시아,Daewoo Nexia,Q498570
+넥쏘,Hyundai Nexo,Q47507581
+노블m500,Noble M500,Q114367673
+노블m600,Noble M600,Q2628434
+노트,Nissan Note,Q776328
+노틸러스,Lincoln Nautilus,Q77973915
+누비라,Daewoo Lacetti,Q482830
+누비라,Daewoo Nubira,Q482830
+뉴비틀,Volkswagen New Beetle,Q622618
+뉴카렌스,Kia Carens,Q488191
+니로,Kia Niro,Q22754238
+니오,NIO,Q104804897|Q110184725|Q112613782|Q116275194|Q124079676|Q137751563|Q28503012|Q55624472|Q60767831|Q85787550
+니트로,Dodge Nitro,Q1045792
+닛산,Nissan,Q1063020|Q1068935|Q112078178|Q1135638|Q1141487|Q11509825|Q11509845|Q1165443|Q1193794|Q1278086|Q1324018|Q1366053|Q137238909|Q1394779|Q1415815|Q1419007|Q1430887|Q1468193|Q1480095|Q1514711|Q1675830|Q1810996|Q1814517|Q18397951|Q1993662|Q1993801|Q1993846|Q2092725|Q257673|Q26186522|Q269036|Q377287|Q422004|Q499109|Q636791|Q643635|Q672060|Q738470|Q776328|Q824588|Q86674790|Q911323|Q926124|Q934829|Q936668|Q956356|Q97501874
+다마스,Daewoo Damas,Q14375674
+다이너스티,Hyundai Dynasty,Q486109
+다이하쓰,Daihatsu,Q105741157|Q1149475|Q278102|Q684571
+다이하쯔코벤,Daihatsu Copen,Q1149475
+다이하쯔코펜,Daihatsu Copen,Q1149475
+다임러,Mercedes-Benz,Q27530
+다지니트로,Dodge Nitro,Q1045792
+다치아,Dacia,Q27460
+다코타,Dodge Dakota,Q868945
+달라라,Dallara,Q1157975
+닷선,Datsun,Q27543
+닷선블루버드,Nissan Auster,Q1324018
+닷선블루버드,Nissan Bluebird,Q1324018
+닷선블루버드,Nissan Lannia,Q1324018
+닷지,Dodge,Q1045792|Q1051245|Q1370421|Q2347295|Q428688|Q60748873|Q644430|Q669856|Q672234|Q868945|Q9332295|Q973654
+닷지애티튜드,GAC Empow,Q14551965
+닷지애티튜드,Hyundai Accent,Q14551965
+대우,Daewoo,Q27483
+대우무쏘,SsangYong Musso,Q1193727
+대우무쏘,SsangYong Musso EV,Q1193727
+대우베리타스,Holden Caprice,Q490781
+대우베리타스,Holden Statesman,Q490781
+대우알페온,Buick LaCrosse,Q498843
+대우윈스톰,Chevrolet Captiva,Q482542
+대우이스타나,SsangYong Istana,Q1151547
+대우체어맨,SsangYong Chairman,Q1195172
+대우코란도,SsangYong Korando,Q1202300
+더스터,Dacia Duster,Q950506
+데보네어,Mitsubishi Debonair,Q1186119
+데이즈,Nissan Dayz,Q11509845
+데이토나,Ferrari 365 GTB/4,Q2035537
+데이토나sp3,Ferrari Daytona SP3,Q109655897
+덴자,Denza,Q115120716|Q117081630|Q123643637|Q125758384|Q126003505|Q131277692
+델리카,Mitsubishi Delica,Q14552308
+델리카,Mitsubishi Delica Cargo,Q14552308
+델리카,Mitsubishi Delica D:2,Q14552308
+델리카,Mitsubishi Delica D:3,Q14552308
+델리카,Mitsubishi Delica D:5,Q14552308
+델리카,Mitsubishi L300,Q14552308
+델리카,Mitsubishi L400,Q14552308
+델리카d:5,Mitsubishi Delica D:5,Q10331189
+델리카스페이스기어,Mitsubishi L400,Q497884
+델타,Lancia Delta,Q897994
+델타s4,Lancia Delta S4,Q958418
+도마니,Honda Domani,Q474915
+도밍고,Subaru Libero,Q1634806
+도블로,Fiat Doblò,Q934197
+도블로,Fiat Doblò (Brazil),Q934197
+도요타,Toyota,Q1150087|Q1197010|Q1377219|Q213115|Q243543|Q4051650
+돈커부트,Donkervoort,Q27571
+돌핀,BYD Dolphin,Q107400144
+돌핀g,BYD Dolphin G,Q139948880
+동난,Soueast,Q1855184
+두카토,Fiat Ducato,Q1141520
+둥펑a9,Dongfeng A9,Q55609852
+둥펑z9,Dongfeng Z9,Q134119910
+둥펑z9,Nissan Frontier Pro,Q134119910
+듀랑고,Dodge Durango,Q973654
+듀엣,Toyota Duet,Q4051650
+드라코,Drako,Q96376619
+드토마소,De Tomaso,Q1180375|Q1180388|Q1180394|Q65054319
+들로리언,DeLorean,Q1241608
+디그니티,Mitsubishi Proudia,Q204573
+디보,Bugatti Divo,Q56248862
+디스커버리스포츠,Land Rover Discovery Sport,Q18111920
+디스트로이어05,BYD Destroyer 05,Q111279534
+디아블로,Lamborghini Diablo,Q462223
+디에스,DS,Q16040593
+디온,Mitsubishi Dion,Q1442173
+디이,FAW,Q1124351
+디팔,Deepal,Q112874951
+라구나,Renault Laguna,Q504162
+라노스,Daewoo Lanos,Q482548
+라다,Lada,Q35676
+라브4,Toyota RAV4,Q819982
+라비타,Hyundai Matrix,Q489649
+라세티,Daewoo Lacetti,Q493989
+라이징오토,Rising,Q112162285
+라크로스,Buick LaCrosse,Q498843
+라크티스,Toyota Ractis,Q1808738
+라팔,Renault Rafale,Q118398898
+라페라리,Ferrari LaFerrari,Q3069684
+라페스타,Hyundai Lafesta,Q60167819
+라피드,Aston Martin Rapide,Q750017
+락티스,Toyota Ractis,Q1808738
+란치아,Lancia,Q174104|Q897994|Q931380|Q958418
+란티스,Mazda Lantis,Q3235204
+람보르기니,Lamborghini,Q1051787|Q1060929|Q1060937|Q108082919|Q1140314|Q117309045|Q126102024|Q127039|Q1356220|Q152917|Q15396270|Q216757|Q22981838|Q3077088|Q318094|Q462223|Q569269|Q577851|Q6362826|Q67087185|Q842432|Q850536|Q863812|Q870541
+래티튜드,Renault Latitude,Q642945
+랜드로버,Land Rover,Q26777551|Q35907
+랜드윈드,Landwind,Q16241919
+랜드크루저,Toyota Land Cruiser,Q914069
+랜서,Mitsubishi Grand Lancer,Q272268
+랜서,Mitsubishi Lancer,Q272268
+랜서에볼루션,Mitsubishi Lancer Evolution,Q44591
+램밴,Dodge Ram Van,Q2347295
+램페이지,Ram Rampage,Q119625274
+램픽업,Dodge Ram,Q1211586
+램픽업,Ram 1500,Q1211586
+랭글러,Jeep Wrangler,Q1353305
+럭스젠,Luxgen,Q711545
+럭시드,Luxeed,Q123575158
+레간자,Daewoo Leganza,Q494486
+레거시,Subaru Legacy,Q603323
+레니게이드,Jeep Renegade,Q15907271
+레벤톤,Lamborghini Reventón,Q842432
+레보그,Subaru Levorg,Q16867829
+레부엘토,Lamborghini Revuelto,Q117309045
+레오네,Subaru Leone,Q781628
+레이,Kia Ray,Q491490
+레이나,Hyundai Reina,Q56887224
+레이더오토,Radar,Q125586705
+레이저,Ford Laser,Q202858
+레인저,Ford Ranger,Q915824
+레인지로버벨라,Land Rover Range Rover Velar,Q28843797
+레전드,Honda Legend,Q482572
+레제라,Koenigsegg Regera,Q19426706
+레조,Daewoo Tacuma,Q371349
+레코드,Opel Rekord,Q1069474
+레코르트,Opel Rekord,Q1069474
+레토나,Kia Retona,Q491460
+렉서스,Lexus,Q1044847|Q1045746|Q1077526|Q1458281|Q1508311|Q1509972|Q15140120|Q16325434|Q1851045|Q50379353|Q577397|Q660273|Q838833
+렉스,Subaru Rex,Q1891175
+렉스턴,SsangYong Rexton,Q1141171
+로그,Nissan Rogue,Q1993846
+로그,Nissan X-Trail,Q1993846
+로드마스터,Buick Roadmaster,Q851651
+로드스터,Tesla Roadster,Q210893|Q43253563
+로디우스,SsangYong Rodius,Q734363
+로렐,Nissan Laurel,Q1810996
+로마,Ferrari Roma,Q74955156
+로시온q1,Rossion Q1,Q7369855
+로얄,Daewoo Royale,Q485045
+로얄살롱,Daewoo Royale,Q485045
+로위,Roewe,Q1637227
+로체,Kia Magentis,Q483046
+로터스,Lotus,Q106639062|Q111210349|Q1131622|Q1141769|Q114257197|Q1420047|Q482514|Q572137|Q644770|Q65054542|Q738638
+록스타,Asia Motors Rocsta,Q461195
+록키,Daihatsu Feroza,Q105741157
+록키,Daihatsu Rocky,Q105741157
+록키,Daihatsu Rugger,Q105741157
+론도,Kia Carens,Q488191
+롤스로이스,Rolls-Royce,Q1510648|Q30972583|Q33657874
+루시드,Lucid,Q28027517
+루체,Ferrari Luce,Q136672133
+루체,Mazda 929,Q1282412
+루체,Mazda Luce,Q1282412
+르노,Renault,Q1050584|Q105095659|Q109905284|Q111149358|Q1132584|Q1140952|Q118398898|Q122167780|Q137733612|Q1420183|Q1516380|Q1781826|Q18913449|Q19960305|Q2085581|Q222764|Q25158719|Q309258|Q489824|Q504143|Q504162|Q531589|Q56234269|Q642945|Q65125527|Q655473|Q720634|Q849485|Q867211|Q903839|Q918137|Q99934822
+르노그랑콜레오스,Renault Samsung Grand Koleos,Q128782920
+르노더스터,Dacia Duster,Q950506
+르노삼성,Renault Samsung,Q11224019|Q185313|Q484163|Q489824|Q494459|Q97194841
+르노코리아xm3,Renault Samsung XM3,Q97194841
+르망,Daewoo LeMans,Q19944712
+르망,Daewoo Nexia,Q498570
+르반떼,Maserati Levante,Q80862
+리릭,Cadillac Lyriq,Q96417982
+리막ctwo,Rimac Nevera,Q50379367
+리막네베라,Rimac Nevera,Q50379367
+리베로,Hyundai H-1,Q485405
+리오,Kia Rio,Q493781
+리오토,Li Auto,Q113288890|Q115758679|Q120792909|Q123512685|Q126088169|Q132802456
+리파인a60,JAC Refine A60,Q65121027
+리파인m3,JAC Refine M3,Q55631361
+리파인rf8,JAC Refine RF8,Q130252241
+리파인s2,JAC Refine S2,Q44954504
+리파인s3,JAC Refine S3,Q25385448
+리파인s4,JAC Refine S4,Q65058923
+리파인s5,JAC Refine S5,Q16688353
+리파인s7,JAC Refine S7,Q50321941
+리판,Lifan,Q2091175|Q25385365|Q25385368|Q385626|Q50321724|Q55238537|Q6544520
+리프,Nissan Leaf,Q911323
+릴레이,Saturn Relay,Q3243758
+립모터,Leapmotor,Q104699573|Q115756176|Q123248755|Q125936398|Q134173176|Q137195984|Q137762947|Q138835346|Q92614626|Q99511491
+링컨,Lincoln,Q1337514|Q1358633|Q1425644|Q1535782|Q1753849|Q1760333|Q1825796|Q516413|Q65075518|Q77973915
+링크&코03,Lynk & Co 03,Q56320934
+링크&코900,Lynk & Co 900,Q131630250
+마르샤,Hyundai Sonata,Q488203
+마리나,Morris Marina,Q1948528
+마세라티,Maserati,Q100881867|Q1132565|Q123038|Q1352931|Q1767422|Q1851994|Q1857154|Q389575|Q80862|Q85846574
+마스터,Renault Master,Q1420183
+마스트레타,Mastretta,Q1724639
+마쓰다,Mazda,Q109601206|Q111154152|Q1140384|Q116526635|Q125503512|Q125597665|Q127110|Q1282412|Q1307082|Q133919431|Q1580031|Q1622735|Q1755480|Q1820023|Q18702360|Q1914618|Q24248447|Q3235204|Q40889038|Q513292|Q520673|Q5359171|Q61993966|Q647131|Q72190919|Q746191|Q861634|Q911466|Q951813|Q964197
+마쓰다패밀리아아스티나,Eunos 100,Q864724
+마에스트로,Maextro,Q131329000
+마이바흐,Maybach,Q35989
+마이크라,Nissan Micra,Q738470
+마이크로카,Microcar,Q2299839
+마쯔다,Mazda,Q35996
+마치,Nissan Micra,Q738470
+마칸,Porsche Macan,Q2753440
+마칸,Porsche Macan Electric,Q2753440
+마크ii,Toyota Mark II,Q2031285
+마크x,Toyota Mark X,Q177381
+마크xzio,Toyota Mark X ZiO,Q2033472
+마트라,Matra,Q35982
+마티즈,Daewoo Matiz,Q374643
+마티즈,Daewoo Matiz (Uzbekistan),Q374643
+만리장성,Great Wall,Q1117001
+말리부,Chevrolet Chevelle,Q287723
+말리부,Chevrolet Classic (USA),Q287723
+말리부,Chevrolet Malibu,Q287723
+망구스타,De Tomaso Mangusta,Q1180388
+매그나이트,Nissan Magnite,Q97501874
+매그너스,Daewoo Evanda,Q494469
+매버릭,Ford Maverick,Q99643351
+맥라렌,McLaren,Q102562479|Q1130427|Q130375472|Q15770155|Q19759816|Q28913682|Q45304944|Q57831546|Q63968564|Q6407533|Q75234729|Q849607
+맥서스,Maxus,Q109653553|Q55089087|Q63819606|Q63824620
+맥시마,Nissan Bluebird,Q377287
+맥시마,Nissan Cefiro,Q377287
+맥시마,Nissan Maxima,Q377287
+맥시마,Nissan Teana,Q377287
+맵시,Daewoo Maepsy,Q496134
+머스탱,Ford Mustang,Q113986865|Q16993644|Q183476|Q5467866
+머스탱마하e,Ford Mustang Mach-E,Q75419891
+머큐리,Mercury,Q1360787|Q1806924|Q1921553|Q953798
+머큐리밥캣,Ford Pinto,Q1059377
+멀티플라,Fiat Multipla,Q223621
+메가,Li Auto MEGA,Q123512685
+메간,Renault Mégane,Q222764
+메간,Renault Mégane (South America),Q222764
+메르세데스,Mercedes-Benz,Q1057104|Q111666705|Q1128405|Q11338233|Q114727482|Q115805059|Q1343719|Q136168076|Q1754364|Q18164886|Q20634916|Q207624|Q24056154|Q2571085|Q27689525|Q28669404|Q324127|Q331694|Q345168|Q402409|Q461469|Q476636|Q49384|Q49386|Q56319401|Q56367800|Q63248671|Q659251|Q745023|Q81663|Q849935|Q86671945|Q930495|Q97120015|Q97120016
+메리바,Opel Meriva,Q1130093
+메서슈미트,Messerschmitt,Q154470
+모건,Morgan,Q1165625
+모건모터컴퍼니,Morgan,Q1165625
+모닝,Kia Picanto,Q494465
+모델3,Tesla Model 3,Q7705507
+모델b,Foxtron Bria,Q124690219
+모델s,Tesla Model S,Q1463050
+모델x,Tesla Model X,Q1634161
+모델y,Tesla Model Y,Q42298250
+모듀스,Renault Modus,Q1132584
+모리스,Morris,Q776997
+모비,Fiat Mobi,Q23837806
+모슬러mt900,Mosler MT900,Q1471761
+모하비,Kia Mohave,Q484201
+몬데오,Ford Fusion,Q275747
+몬데오,Ford Mondeo,Q275747
+몬자,Chevrolet Chevy (Mexico),Q63481262
+몬자,Chevrolet Corvair,Q63481262
+몬자,Chevrolet Monza (China),Q63481262
+몬자sp,Ferrari Monza SP,Q56669338
+몬테로,Mitsubishi Pajero,Q374755
+몬테카를로,Chevrolet Monte Carlo,Q594120
+무라노,Nissan Murano,Q1278086
+무르시엘라고,Lamborghini Murciélago,Q216757
+무스탕,Ford Mustang,Q183476
+무쏘,SsangYong Musso,Q1193727
+무쏘,SsangYong Musso EV,Q1193727
+무파사,Hyundai Mufasa,Q117528702
+미니,Mini,Q116232
+미니로드스터,Mini,Q116232
+미니클럽맨,Mini,Q116232
+미라이,Toyota Mirai,Q18353760
+미라지,Mitsubishi Attrage,Q1241335
+미라지,Mitsubishi Colt,Q1241335
+미라지,Mitsubishi Lancer,Q1241335
+미라지,Mitsubishi Space Star,Q1241335
+미스트라,Hyundai Mistra,Q18350595
+미스트랄,Bugatti Mistral,Q113565134
+미쓰비시,Mitsubishi,Q10331189|Q1044544|Q11335647|Q1186119|Q1208796|Q1241335|Q1440191|Q1442173|Q14552308|Q1786235|Q1939899|Q204573|Q272268|Q34001920|Q374755|Q44591|Q482832|Q497884|Q628166|Q767310|Q859314|Q911859
+미쓰오카오로치,Mitsuoka Orochi,Q2531924
+미우라,Lamborghini Miura,Q850536
+미쯔오카,Mitsuoka,Q1544189
+미츠비시랜서에볼루션,Mitsubishi Lancer Evolution,Q44591
+미츠비시이클립스,Mitsubishi Eclipse,Q859314
+밀란,Mercury Milan,Q1921553
+바네트,Nissan Serena,Q1814517
+바네트,Nissan Vanette,Q1814517
+바라쿠다,Plymouth Barracuda,Q594930
+바오준,Baojun,Q116832197|Q125962289|Q21233115|Q55394282|Q60550342|Q85845470|Q95984130
+바오쥰,Baojun,Q2883616
+바이오스,Toyota Vios,Q3269710
+바이욘,Hyundai Bayon,Q102322338
+바이퍼,Dodge Viper,Q60748873|Q644430|Q9332295
+바티스타,Pininfarina Battista,Q62005011
+바하,Subaru Baja,Q1425161
+박스터,Porsche 718 Boxster,Q463640
+박스터,Porsche Boxster,Q463640
+발키리,Aston Martin Valkyrie,Q28402601
+발할라,Aston Martin Valhalla,Q61996778
+밴티지,Aston Martin V8,Q43452497|Q750039
+밴티지,Aston Martin V8 Vantage,Q43452497|Q750039
+밴티지,Aston Martin Vantage,Q43452497|Q750039
+뱅퀴시,Aston Martin Vanquish,Q750019
+벌칸,Aston Martin Vulcan,Q19394726
+베네노,Lamborghini Veneno,Q6362826
+베누시아,Venucia,Q7920470
+베뉴,Hyundai Venue,Q62381823
+베라크루즈,Hyundai Veracruz,Q482488
+베로사,Toyota Mark II,Q1816079
+베르토네,Bertone,Q27325
+베를리네타복서,Ferrari 512 BB,Q577917
+베스타,Kia Besta,Q487038
+베스턴b50,FAW Bestune B50,Q108471039
+베스튠,FAW,Q119450115|Q27903020|Q830663
+베스파,Vespa,Q217673
+베엠베,BMW,Q26678
+베이런,Bugatti Veyron,Q172610
+베이론,Bugatti Veyron,Q172610
+베이징,BAIC,Q111691784|Q111937173|Q55394543|Q55604610|Q59311079|Q68096202
+벡터m12,Vector M12,Q4356530
+벡트라,Opel Vectra,Q246644
+벤가,Kia Venga,Q488208
+벤서사르테,Vencer Sarthe,Q527745
+벤자,Toyota Venza,Q727395
+벤처,Chevrolet Venture,Q1071344
+벤추리페티쉬,Venturi Fétish,Q1062745
+벤츄리,Venturi,Q1473418
+벤츠ml클래스,Mercedes-Benz M-Klasse,Q849935
+벤츠m클래스,Mercedes-Benz M-Klasse,Q849935
+벤틀리,Bentley,Q818286|Q818287|Q818295|Q818296|Q818306
+벨로스터,Hyundai Veloster,Q178581
+벨타,Toyota Belta,Q2299889
+벨타,Toyota Vios,Q2299889
+벨파이어,Toyota Alphard,Q385463
+보그바르트,Borgward,Q27377
+보라,Maserati Bora,Q1857154
+보헤마,Praga Bohema,Q115411138
+복스홀,Vauxhall,Q59187
+복스홀비바로,Renault Trafic,Q109905284
+볼보,Volvo,Q1123538|Q114665967|Q116769123|Q124957984|Q1341143|Q135084540|Q1537829|Q20916608|Q2303581|Q23306999|Q28127228|Q379074|Q542787|Q598404|Q756322|Q933275|Q956861
+볼보트럭,Volvo Trucks,Q2033642
+볼트,Chevrolet Bolt,Q19580435
+볼트,Chevrolet Bolt EV,Q19580435
+볼트euv,Chevrolet Bolt EV,Q105533198
+봉고,Kia Besta,Q484508
+봉고,Kia Bongo,Q484508
+봉고,Mazda Bongo,Q1622735
+봉고3,Kia Besta,Q484508
+봉고3,Kia Bongo,Q484508
+봉고iii,Kia Besta,Q484508
+봉고iii,Kia Bongo,Q484508
+봉고프런티어,Kia Besta,Q484508
+봉고프런티어,Kia Bongo,Q484508
+부가티,Bugatti,Q1002464|Q113565134|Q126789787|Q172610|Q19947779|Q56248862|Q66587547|Q731408
+북기은상,BAIC,Q33111848
+뷰,Saturn Vue,Q966877
+뷰익,Buick,Q1002838|Q24055|Q498843|Q50828663|Q851651
+브라부스,Brabus,Q321785
+브랫,Subaru BRAT,Q2598667
+브롱코,Ford Bronco,Q534238
+브리스톨,Bristol,Q27392
+브릴리언스,Brilliance,Q54881296|Q55605945|Q57737348
+블레이저,Chevrolet Blazer,Q55607242
+블레이저,Chevrolet K5 Blazer,Q55607242
+블루버드,Nissan Auster,Q1324018
+블루버드,Nissan Bluebird,Q1324018
+블루버드,Nissan Lannia,Q1324018
+비비오,Subaru Vivio,Q1935821
+비야디,BYD,Q104622215|Q105609431|Q105610501|Q107400144|Q111279534|Q114414285|Q117628582|Q119859458|Q123485459|Q124415207|Q125635666|Q125935369|Q127975175|Q130467046|Q133076656|Q134236891|Q135438382|Q135556402|Q137653130|Q139948880|Q21233121|Q23637338|Q44954478|Q4836871|Q4836872|Q55393052|Q55604636|Q616740|Q728323|Q797224|Q84087736|Q98886444
+비엠더블유,BMW,Q26678
+비즈만,Wiesmann,Q694506
+비토,Mercedes-Benz V-Klasse,Q345168
+비토,Mercedes-Benz Vito,Q345168
+비트,Honda Beat,Q652712
+비틀,Volkswagen Beetle,Q152946
+비틀,Volkswagen Käfer,Q152946
+비틀,Volkswagen New Beetle,Q152946
+빈패스트,VinFast,Q56660561
+빌리저,Mercury Villager,Q1806924
+사가리스,TVR Sagaris,Q1072587
+사브,Saab,Q48957
+사우이스트dx3,Soueast DX3,Q57737509
+사우이스트dx7,Soueast DX7,Q55633527
+사이버캡,Tesla Cybercab,Q130488860
+사이버트럭,Tesla Cybertruck,Q66311587
+사이언,Scion,Q503487
+사이파,Saipa,Q116234
+사쿠라,Nissan Sakura,Q112078178
+산타,Hyundai Santa Fe,Q489852
+산타나,Volkswagen Carat,Q1506352
+산타나,Volkswagen Corsar,Q1506352
+산타나,Volkswagen Passat,Q1506352
+산타나,Volkswagen Santana (Brazil),Q1506352
+산타모,Mitsubishi Grandis,Q482832
+산타모,Mitsubishi Space Wagon,Q482832
+살린,Saleen,Q1361906
+삼각떼,Hyundai Elantra,Q482530
+삼바,Subaru Sambar,Q11084078
+삼성qm5,Renault Samsung QM5,Q484163
+삼성sm3,Renault Samsung SM3,Q489824
+삼성sm7,Renault Samsung SM7,Q494459
+새턴,Saturn,Q1324293|Q1968408|Q3243758|Q966877
+새한맵시,Daewoo Maepsy,Q496134
+새한카미나,Chevrolet 1700,Q1157103
+샤리오,Mitsubishi Grandis,Q482832
+샤리오,Mitsubishi Space Wagon,Q11335647|Q482832
+샤오미su7,Xiaomi SU7,Q123470261
+샤오미yu9,Xiaomi SkyNomad N90,Q135455775
+샤오미오토,Xiaomi,Q123574937
+샤오미테크,Xiaomi,Q1636958
+샤오펑,Xpeng,Q63035278
+샤크,BYD Shark 6,Q125935369
+서버밴,Chevrolet Suburban,Q859501
+서버밴,Chevrolet Veraneio,Q859501
+서버번,Chevrolet Suburban,Q859501
+서버번,Chevrolet Veraneio,Q859501
+서베라,TVR Cerbera,Q2004650
+선더버드,Ford Thunderbird,Q1133834
+선레이,JAC Sunray,Q55126540
+세나,McLaren Senna,Q45304944
+세닉,Renault Mégane,Q531589
+세닉,Renault Scenic E-Tech,Q531589
+세닉,Renault Scénic,Q531589
+세닉e테크,Renault Scenic E-Tech,Q122167780
+세드릭,Nissan Cedric,Q1468193
+세라,Toyota Sera,Q2067180
+세라토,Kia Cerato,Q489832
+세라토,Kia Forte,Q489832
+세레나,Nissan Serena,Q934829
+세레스,Seres,Q104907477
+세브링,Chrysler Sebring,Q1088787
+세아트,SEAT,Q188217
+세이블,Mercury Sable,Q953798
+세프터,Toyota Camry,Q860065
+세피로,Nissan Cefiro,Q672060
+세피로,Nissan Teana,Q672060
+세피아,Kia Sephia,Q483037
+센추리,Toyota Century,Q1165401
+센테나리오,Lamborghini Centenario,Q22981838
+센토디에치,Bugatti Centodieci,Q66587547
+센티아,Mazda 929,Q1307082
+셀레스타,Hyundai Celesta,Q30932318
+셀리카,Toyota Celica,Q334040
+셀시오,Toyota Celsior,Q11278975
+셀토스,Kia Seltos,Q65044174
+셰보레카마로,Chevrolet Camaro,Q332448
+셸비머스탱,Shelby Mustang,Q282617
+소나타,Hyundai Sonata,Q482458
+소닉,Chevrolet Aveo,Q497226
+소닉,Chevrolet Kalos,Q497226
+소닉,Chevrolet Lova,Q497226
+소닉,Chevrolet Nexia,Q497226
+소닉,Chevrolet Sonic,Q497226
+소렌토,Kia Sorento,Q489836
+소어러,Toyota Soarer,Q2300416
+소울,Kia Soul,Q420780
+솔루토,Kia Pegas,Q29578353
+송,BYD Song,Q44954478
+송ldmi,BYD Song L DM-i,Q127975175
+송맥스,BYD Song Max,Q55393052
+송프로,BYD Song Pro,Q105609431
+송플러스,BYD Seal U,Q105610501
+송플러스,BYD Sealion 06,Q105610501
+수퍼브,Škoda Superb,Q392083
+수프라,Toyota Supra,Q647404
+쉐보레,Chevrolet,Q105533198|Q1071036|Q1071100|Q1071134|Q1071143|Q1071199|Q1071201|Q1071315|Q1071327|Q1071328|Q1071344|Q1119538|Q1135703|Q1135709|Q1135711|Q1135713|Q14515874|Q19580435|Q226062|Q282151|Q287723|Q29856|Q31905|Q332448|Q39632|Q482542|Q494073|Q497226|Q55607242|Q56166|Q594120|Q60851987|Q632802|Q63481262|Q648394|Q740890|Q82654604|Q859501|Q871329|Q877345|Q910928
+쉐비밴,Chevrolet Van,Q1071318
+쉬베트,Chevrolet Chevette,Q1071100
+쉬베트,Chevrolet Chevette (Brazil),Q1071100
+쉬베트,Chevrolet Marajó,Q1071100
+슈마,Kia Shuma,Q490280
+슈앙후안오토,Shuanghuan,Q1129966
+스마트,Smart,Q156490
+스바루,Subaru,Q11084078|Q1324599|Q137600861|Q1421437|Q1425161|Q1536958|Q1634806|Q16867829|Q1858626|Q1891175|Q1896813|Q1935821|Q2119289|Q2119417|Q2121857|Q2297023|Q2598667|Q265163|Q3502403|Q391342|Q48799438|Q514841|Q542757|Q603323|Q609454|Q738269|Q769999|Q781628
+스즈키베로나,Daewoo Evanda,Q494469
+스즈키솔리오,Suzuki Solio,Q3506143
+스즈키알토,Suzuki Alto,Q922201
+스즈키왜건r,Suzuki Wagon R,Q153108
+스즈키왜건r,Suzuki Wagon R+,Q153108
+스즈키포렌자,Daewoo Lacetti,Q493989
+스카니아,Scania,Q219960
+스카이,Saturn Sky,Q1324293
+스카이라인,Nissan Skyline,Q643635
+스코다,Škoda,Q11832265|Q163053|Q223696|Q392083|Q392105
+스콜피오,Ford Scorpio,Q386201
+스쿠프,Hyundai Scoupe,Q122064
+스타게이저,Hyundai Stargazer,Q112396536
+스타렉스,Hyundai H-1,Q483466
+스타리아,Hyundai Staria,Q106069882
+스텔라,Hyundai Stellar,Q483495
+스텔라,Subaru Stella,Q1858626
+스텝왜건,Honda Stepwgn,Q1626691
+스텝웨건,Honda Stepwgn,Q1626691
+스토닉,Kia Stonic,Q31208577
+스토리아,Daihatsu Sirion,Q278102
+스튜더베이커,Studebaker,Q938876
+스튜드베이커아반티,Studebaker Avanti,Q973083
+스트라다,Fiat Ritmo,Q2345964
+스트라다,Fiat Strada,Q2345964
+스트라토스,Lancia Stratos,Q931380
+스팅어,Kia Stinger,Q28170697
+스파이커,Spyker,Q1128836
+스파크,Chevrolet Beat,Q14515874
+스파크,Chevrolet Matiz,Q14515874
+스파크,Chevrolet Spark,Q14515874
+스파크,Chevrolet Spark EV,Q14515874
+스펙트라,Kia Cerato,Q486890
+스포츠800,Toyota Sports 800,Q2299267
+스포티지,Kia Sportage,Q145527
+스프린터,Mercedes-Benz Sprinter,Q930495
+스피드테일,McLaren Speedtail,Q57831546
+스피라,Oullim Spirra,Q3408037
+스핀,Chevrolet Spin,Q29856
+시걸,BYD Dolphin Surf,Q117628582
+시그넘,Opel Signum,Q675225
+시그넷,Aston Martin Cygnet,Q1140349
+시노골드,Sinogold,Q99535383
+시라이언07dm,BYD Sealion 07 DM,Q133076656
+시로스,Kia Syros,Q131469827
+시로코,Volkswagen Scirocco,Q835078
+시론,Bugatti Chiron,Q19947779
+시마,Nissan Cima,Q1675830
+시보레,Chevrolet,Q29570
+시보레에반다,Daewoo Evanda,Q494469
+시보레에피카,Daewoo Tosca,Q495422
+시빅,Honda Civic,Q216747
+시안,Lamborghini Sián,Q67087185
+시에나,Fiat Grand Siena,Q1410639
+시에나,Fiat Siena,Q1410639
+시에나,Toyota Sienna,Q1139368
+시탄,Mercedes-Benz Citan,Q402409
+시트로엥,Citroën,Q6746
+시티,Honda City,Q1162891
+신진지프,SsangYong Korando,Q1202300
+실루엣,Lamborghini Silhouette,Q1060929
+실버라도,Chevrolet Silverado,Q871329
+실비아,Nissan 200SX,Q1480095
+실비아,Nissan 240SX,Q1480095
+실비아,Nissan Silvia,Q1480095
+실피,Nissan Bluebird Sylphy,Q422004
+실피,Nissan Sentra,Q422004
+실피,Nissan Sylphy,Q422004
+심카,Simca,Q173357
+싼타크루즈,Hyundai Santa Cruz,Q97619529
+싼타페,Hyundai Santa Fe,Q489852
+쌍용,SsangYong,Q1141171|Q1147961|Q1151547|Q116644|Q1193727|Q1195172|Q1202300|Q18605863|Q4050002|Q734363
+쌍용칼리스타,Panther Kallista,Q906431
+쎄라토,Kia Cerato,Q489832
+쎄라토,Kia Forte,Q489832
+쏘나타,Hyundai Sonata,Q482458
+쏘넷,Kia Sonet,Q97613890
+쏘렌토,Kia Sorento,Q489836
+쏘울,Kia Soul,Q420780
+쏠라티,Hyundai H350,Q18326533
+씨드,Kia Cee'd,Q200970
+씨드,Kia Ceed,Q200970
+씨라이언05dmi,BYD Sealion 05,Q130467046
+씨라이언05dmi,BYD Sealion 05 DM-i,Q130467046
+씨라이언06,BYD Sealion 06,Q134236891
+씨라이언7,BYD Sealion 7,Q123485459
+씨에로,Daewoo Nexia,Q16167184|Q498570
+씰,BYD Seal,Q114414285
+씰06dmi,BYD Seal 6,Q125635666
+씰07,BYD Seal 07,Q119859458
+아담,Opel Adam,Q1264219
+아르고,Fiat Argo,Q30013813
+아르카나,Renault Arkana,Q56234269
+아르테온,Volkswagen Arteon,Q28064385
+아리스토,Toyota Aristo,Q11321627
+아리야,Nissan Ariya,Q86674790
+아리엘,Ariel,Q202888
+아마록,Volkswagen Amarok,Q1027973
+아말피,Ferrari Amalfi,Q136765954
+아바르트,Abarth,Q26823
+아바쓰,Abarth,Q26823
+아반떼,Hyundai Elantra,Q482530
+아발란체,Chevrolet Avalanche,Q648394
+아발론,Toyota Avalon,Q1417715
+아베오,Chevrolet Aveo,Q497226
+아베오,Chevrolet Kalos,Q497226
+아베오,Chevrolet Lova,Q497226
+아베오,Chevrolet Nexia,Q497226
+아베오,Chevrolet Sonic,Q497226
+아벤타도르,Lamborghini Aventador,Q318094
+아벨라,Kia Avella,Q8009424
+아스코트,Honda Ascot,Q764579
+아스트라,Opel Astra,Q1350
+아스파크,Aspark,Q96633880
+아슬란,Hyundai Aslan,Q18381172
+아시아록스타,Asia Motors Rocsta,Q461195
+아시아자동차록스타,Asia Motors Rocsta,Q461195
+아우디,Audi,Q106620903|Q109649502|Q118840|Q134078603|Q137036094|Q161880|Q16687488|Q1814381|Q201894|Q207341|Q22927297|Q263434|Q531690|Q56669231|Q60849683|Q62107422|Q679103|Q758718|Q758729|Q758735|Q758752|Q758768|Q758769|Q758778|Q898118
+아우라,Hyundai Aura,Q84761756
+아우토유니언,Auto Union,Q27152
+아울,Aspark Owl,Q45273105
+아웃랜더,Mitsubishi Outlander,Q1044544
+아웃백,Subaru Outback,Q1536958
+아이고,Toyota Aygo,Q825358
+아이사십,Hyundai i40,Q483092
+아이삼공,Hyundai i30,Q482604
+아이삼십,Hyundai i30,Q482604
+아이시스,Toyota Isis,Q2300195
+아이써티,Hyundai i30,Q482604
+아이오닉,Hyundai Ioniq,Q22672404
+아이오닉3,Hyundai Ioniq 3,Q135412223
+아이오닉5,Hyundai Ioniq 5,Q99342695
+아이오닉6,Hyundai Ioniq 6,Q112577811
+아이오닉9,Hyundai Ioniq 9,Q131293474
+아이온,GAC,Q104872169|Q114315665|Q116193934|Q123243619|Q65068987
+아이웨이즈,Aiways,Q65158716
+아이콘,Geely Icon,Q91468546
+아제라,Koenigsegg Agera,Q943148
+아주어,Bentley Azure,Q818286
+아침,Kia Picanto,Q494465
+아카디아,Daewoo Arcadia,Q15951013
+아쿠아,Toyota Aqua,Q107570784|Q3041602
+아큐라,Acura,Q15634567|Q24525672|Q344833
+아크폭스알파t6,BAIC Arcfox Alpha-T6,Q101480322
+아테온,Volkswagen Arteon,Q28064385
+아토2,BYD Atto 2,Q124415207
+아토스,Hyundai Atos,Q482491
+아토스,Hyundai Santro,Q482491
+아토즈,Hyundai Atos,Q482491
+아토즈,Hyundai Santro,Q482491
+아톰,Ariel Atom,Q658970
+아투라,McLaren Artura,Q102562479
+아틀라스,Nissan Atlas,Q257673
+아폴로,Gumpert Apollo,Q751242
+아폴로,Holden Apollo,Q1514821
+아폴로인텐사이모지오네,Apollo Intensa Emozione,Q44954538
+알리온,Toyota Premio,Q1197010
+알시오네svx,Subaru SVX,Q609454
+알테자,Toyota Altezza,Q11278978
+알티마,Nissan Altima,Q636791
+알티마,Nissan Teana,Q636791
+알파,Alfa Romeo,Q122084812|Q2434431|Q2469805|Q622479|Q780626
+알파드,Toyota Alphard,Q1582046
+알파로메오,Alfa Romeo,Q122084812|Q2434431|Q2469805|Q622479|Q780626
+알페온,Buick LaCrosse,Q498843
+알피나,Alpina,Q203550
+알피느,Alpine,Q26944
+알핀a110,Alpine A110,Q24936559|Q741857
+앙트라지,Hyundai Entourage,Q489053
+애비에이터,Lincoln Aviator,Q1760333
+애스턴,Aston Martin,Q1140349|Q118470977|Q19394726|Q23005955|Q28402601|Q43452497|Q507385|Q55442085|Q60964375|Q61996778|Q749935|Q750015|Q750017|Q750019|Q750039
+애스트로,Chevrolet Astro,Q1071036
+액티언,SsangYong Actyon,Q116644
+야리스,Toyota Yaris,Q6902966
+야마하,Yamaha,Q188454
+양왕u8,Yangwang U8,Q118288024
+어벤시스,Toyota Avensis,Q820031
+어벤저,Jeep Avenger,Q113740800
+어센트,Subaru Ascent,Q48799438
+어울림스피라,Oullim Spirra,Q3408037
+어코드,Honda Accord,Q463632
+어큐라nsx,Honda NSX,Q748126
+얼티밋에어로,SSC Ultimate Aero,Q848954
+업,Volkswagen up!,Q748949
+업!,Volkswagen up!,Q748949
+업랜더,Chevrolet Uplander,Q1071328
+에메야,Lotus Emeya,Q114257197
+에미라,Lotus Emira,Q106639062
+에바이야,Lotus Evija,Q65054542
+에베루스,Everus,Q5417424
+에보라,Lotus Evora,Q572137
+에비에이터,Lincoln Aviator,Q1760333
+에스컬레이드,Cadillac Escalade,Q830369
+에스코트,Ford Escort,Q16944129
+에스턴마틴one77,Aston Martin One-77,Q750015
+에스티마,Toyota Previa,Q1428197
+에스파다,Lamborghini Espada,Q127039
+에스파스,Renault Espace,Q849485
+에스페로,Daewoo Espero,Q494447
+에스프리,Lotus Esprit,Q1420047
+에어로스타,Ford Aerostar,Q1389152
+에이리얼,Ariel,Q202888
+에코스포츠,Ford EcoSport,Q338888
+에쿠스,Hyundai Equus,Q482701
+에퀴녹스,Chevrolet Equinox,Q1071199
+엑센트,Hyundai Accent,Q482410
+엑셀,Hyundai Excel,Q488518
+엑스터,Hyundai Exter,Q118220305
+엑스팬더,Mitsubishi Xpander,Q34001920
+엑시가,Subaru Exiga,Q514841
+엑시지,Lotus Exige,Q1141769
+엔초,Ferrari Enzo,Q269880
+엔초페라리,Ferrari Enzo,Q269880
+엔클레이브,Buick Enclave,Q24055
+엔터프라이즈,Kia Enterprise,Q494456
+엔투리지,Hyundai Entourage,Q489053
+엘그란드,Nissan Elgrand,Q956356
+엘도라도,Cadillac Eldorado,Q1025182
+엘란,Kia Elan,Q626252
+엘란,Lotus Elan,Q482514
+엘란,Lotus Elan +2,Q482514
+엘란트라,Hyundai Elantra,Q1641686
+엘레트라,Lotus Eletre,Q111210349
+엘레트리카,Ferrari Luce,Q136672133
+엘리먼트,Honda Element,Q1510174
+엘리스,Lotus Elise,Q1131622
+엘바,McLaren Elva,Q75234729
+엠그랜드l,Geely Emgrand L,Q50135318
+엣지,Ford Edge,Q962328
+영맨,Youngman,Q1689600
+예마오토,Yema,Q8052055
+예티,Škoda Yeti,Q392105
+옙,Baojun Yep,Q116832197
+오라,ORA,Q97014020
+오로치,Mitsuoka Orochi,Q2531924
+오메가,Opel Omega,Q735069
+오스트랄,Renault Austral,Q111149358
+오스틴7,Austin 7,Q781028
+오티,Nissan Otti,Q11509825
+오펠,Opel,Q1069474|Q1130093|Q1264219|Q1350|Q18151071|Q246644|Q28537847|Q28555429|Q466506|Q580068|Q622959|Q675225|Q735069
+오펠안타라,Chevrolet Captiva,Q482542
+오피러스,Kia Opirus,Q494441
+옥타비아,Škoda Octavia,Q223696
+온보,Onvo,Q125967298
+올란도,Chevrolet Orlando,Q31905
+올즈모빌,Oldsmobile,Q204327
+옵티마,Kia K5,Q498936
+옵티마,Kia Magentis,Q498936
+옵티마,Kia Optima,Q498936
+옵틱,Cadillac Optiq,Q120998428
+와이드봉고,Kia Besta,Q484508|Q487038
+와이드봉고,Kia Bongo,Q484508
+와이라,Pagani Huayra,Q1414821
+우라칸,Lamborghini Huracán,Q15396270
+우라코,Lamborghini Urraco,Q1051787
+우루스,Lamborghini Urus,Q3077088
+우링에어ev,Wuling Air EV,Q112210974
+우링지아첸,Wuling Jiachen,Q112176326
+우아즈헌터,UAZ 469,Q372081
+우아즈헌터,UAZ Hunter,Q372081
+울링,Wuling,Q3817853
+울슬리,Wolseley,Q530099
+위라,Proton Wira,Q1376005
+위룽,Yulon,Q711523
+윈드,Renault Wind,Q655473
+윈드스타,Ford Windstar,Q1437048
+윈스톰,Chevrolet Captiva,Q482542
+윈하이,Baojun Yunhai,Q125962289
+윌리스mb,Willys MB,Q495075
+유노스프레소,Mazda MX-3,Q1755480
+유로파s,Lotus Europa S,Q738638
+유토피아,Pagani Utopia,Q113960878
+유퉁,Yutong,Q2389456
+이글,Eagle,Q1203417
+이노콤,Inokom,Q1042271
+이란호드로,Iran Khodro,Q1343045
+이베코,Iveco,Q29913
+이비야,Lotus Evija,Q65054542
+이세타,Iso Isetta,Q720835
+이스즈,Isuzu,Q29803
+이스케이프,Ford Escape,Q680524
+이스케이프,Ford Kuga,Q680524
+이스타나,SsangYong Istana,Q1151547
+이스파노수이사,Hispano Suiza,Q29068
+이슬레로,Lamborghini Islero,Q577851
+이오스,Volkswagen Eos,Q500665
+이온,Hyundai Eon,Q488076
+이온,Saturn Ion,Q1968408
+이코노라인,Ford E-Series,Q1436723
+이쿼녹스,Chevrolet Equinox,Q1071199
+이클립스,Mitsubishi Eclipse,Q859314
+이탈디자인제로우노,Italdesign Zerouno,Q29014914
+익스커션,Ford Excursion,Q1325186
+익스페디션,Ford Expedition,Q1339764
+익스프레스,Chevrolet Express,Q1071201
+익스플로러,Ford Explorer,Q598084
+인디,Maserati Indy,Q1767422
+인사이트,Honda Insight,Q853280
+인스파이어,Honda Inspire,Q127370
+인시그니아,Opel Insignia,Q580068
+인테그라,Honda Integra,Q1426408
+인피니티,Infiniti,Q139147591|Q1629714|Q1662408|Q1662409|Q19332181|Q19888560|Q19900946|Q2970694|Q652619
+일렉시오,Hyundai Elexio,Q134375827
+임팔라,Chevrolet Impala,Q226062
+임프레자,Subaru Impreza,Q391342
+입섬,Toyota Avensis Verso,Q1210227
+자라마,Lamborghini Jarama,Q1060937
+자키,King Long Jockey,Q100618706
+잘파,Lamborghini Jalpa,Q870541
+재규어,Jaguar,Q1142339|Q1422337|Q15939056|Q1678497|Q18972506|Q249303|Q33026750|Q383827|Q521044|Q554507
+저스티,Subaru Justy,Q265163
+제네시스,Genesis,Q21451523
+제네시스,Hyundai Genesis,Q482641
+제네시스쿠페,Hyundai Genesis Coupe,Q483491
+제네시스쿱,Hyundai Genesis Coupe,Q483491
+제메라,Koenigsegg Gemera,Q87031022
+제미니,Isuzu Gemini,Q1674962
+제스코,Koenigsegg Jesko,Q61984617
+제이드,Honda Jade,Q17049862
+제타,Jetta,Q63124631
+제타,Volkswagen Jetta,Q697152
+젠보st1,Zenvo ST1,Q191303
+젠보ts1gt,Zenvo TS1 GT,Q31837609
+젠쿱,Hyundai Genesis Coupe,Q483491
+젠트라,Daewoo Gentra,Q16870430
+조에,Renault Zoe,Q1516380
+조이스,Kia Joice,Q494474
+존다,Pagani Zonda,Q848965
+중타이z300,Zotye Z300,Q28225750
+쥬크,Nissan Juke,Q1415815
+지네타g60,Ginetta G60,Q5562977
+지네타카스,Ginetta,Q167016
+지노로,Zinoro,Q16041304
+지리,Geely,Q1013397|Q119240956|Q127240756|Q1497679|Q1497711|Q50135318|Q5529881|Q91468546
+지엠대우토스카,Daewoo Tosca,Q495422
+지커,Zeekr,Q106553049|Q114608144|Q116817491|Q123472070|Q127874036|Q134103286
+지프,Jeep,Q1129521|Q113740800|Q1353305|Q15907271|Q1686208|Q1686209|Q2298934|Q6138797
+징거,Mitsubishi Zinger,Q1440191
+차저,Dodge Charger,Q1051245|Q1370421|Q669856
+창안,Changan,Q108328772|Q28150732|Q55393390|Q55393406|Q61767605|Q63233857
+챌린저,Dodge Challenger,Q428688
+챌린저,Mitsubishi Pajero Sport,Q911859
+체로키,Jeep Cherokee,Q2298934
+체리,Chery,Q101001394|Q1070482|Q1070507|Q108704289|Q122258731|Q589368
+체어맨,SsangYong Chairman,Q1195172
+체이서,Toyota Mark II,Q1548366
+친,BYD Qin,Q4836871
+친ldmi,BYD Qin L DM-i,Q137653130
+친퀘첸토,Fiat 500,Q923456
+친퀘첸토,Fiat Cinquecento,Q923456
+카,Ford Ka,Q842258
+카,Ford Ka (South America),Q842258
+카니발,Kia Carnival,Q488173
+카데트,Opel Kadett,Q622959
+카덴자,Kia Cadenza,Q483342
+카레라gt,Porsche Carrera GT,Q748454
+카렌스,Kia Carens,Q488191
+카르산,Karsan,Q1734420
+카리나,Toyota Carina,Q1068992
+카리나ed,Toyota Carina ED,Q1538473
+카마로,Chevrolet Camaro,Q332448
+카발리어,Chevrolet Cavalier,Q632802
+카발리어,Chevrolet Monza (China),Q632802
+카스타,Kia Joice,Q494474
+카운타크,Lamborghini Countach,Q863812
+카이거,Renault Kiger,Q99934822
+카이런,SsangYong Kyron,Q1147961
+카이맨,Porsche 718 Cayman,Q247971
+카이맨,Porsche Cayman,Q247971
+카이엔,Porsche Cayenne,Q337148
+카이엔,Porsche Cayenne Electric,Q337148
+카이저지프m715,Kaiser Jeep M715,Q602929
+카자르,Renault Kadjar,Q18913449
+카테라,Cadillac Catera,Q1025161
+카펠라,Mazda 616,Q964197
+카펠라,Mazda 626,Q964197
+카펠라,Mazda Capella,Q964197
+카프리스,Chevrolet Caprice,Q740890
+칼,Opel Karl,Q18151071
+칼로스,Chevrolet Kalos,Q488154
+칼로스,Chevrolet Lova,Q488154
+칼로스,Daewoo Kalos,Q488154
+칼리브라,Opel Calibra,Q466506
+캄신,Maserati Khamsin,Q1851994
+캉구,Renault Kangoo,Q918137
+캉구,Renault Kangoo (Argentina),Q918137
+캐딜락,Cadillac,Q1025157|Q1025161|Q1025167|Q1025182|Q1025220|Q1025269|Q118780160|Q120998428|Q20646992|Q21055461|Q221754|Q51284872|Q545311|Q60702330|Q62381436|Q65070499|Q770733|Q830369|Q856935|Q96417982|Q979003
+캐러밴,Nissan Caravan,Q1993662
+캐스퍼,Hyundai Casper,Q108358583
+캐스퍼,Hyundai Inster,Q108358583
+캐시카이,Nissan Qashqai,Q926124
+캐피탈,Kia Capital,Q12586728
+캘리버,Dodge Caliber,Q672234
+캘리포니아,Ferrari California,Q744792
+캠리,Toyota Camry,Q500035
+캡쳐,Renault Captur,Q903839
+캡쳐,Renault Kaptur,Q903839
+캡티바,Chevrolet Captiva,Q482542
+컨트리맨,Mini Countryman,Q1578941
+컨티넨탈,Bentley Continental GT,Q818287
+컨티넨탈,Bentley Continental R,Q818287
+컨티넨탈,Lincoln Continental,Q1358633
+컨티넨탈gt,Bentley Continental GT,Q818306
+컨티넨털r,Bentley Continental R,Q818296
+컬리넌,Rolls-Royce Cullinan,Q30972583
+컴패스,Jeep Compass,Q1686208
+컴포트,Toyota Comfort,Q985607
+케이터햄,Caterham,Q838832
+켄워스,Kenworth,Q774830
+코나,Hyundai Kona,Q30322680
+코닉세그,Koenigsegg,Q113696825|Q1147816|Q19426706|Q1993487|Q61984617|Q635891|Q87031022|Q943148
+코디악,Škoda Kodiaq,Q11832265
+코란도,SsangYong Korando,Q1202300
+코란도스포츠,SsangYong Actyon Sports,Q4050002
+코로나,Toyota Corona,Q1150087
+코로나exiv,Toyota Corona EXiV,Q908827
+코롤라,Toyota Corolla,Q243543
+코르벳,Chevrolet Corvette,Q56166
+코만치,Jeep Comanche,Q6138797
+코발트,Chevrolet Cobalt,Q877345
+코세어,Lincoln Corsair,Q65075518
+코티나,Ford Cortina,Q205423
+코펜,Daihatsu Copen,Q1149475
+콜레오스,Renault Koleos,Q867211
+콜로라도,Chevrolet Colorado,Q1071143
+콜로라도,Chevrolet S10 (Brazil),Q1071143
+콜벳,Chevrolet Corvette,Q56166
+콜벳c2,Chevrolet Corvette,Q1135703
+콜벳c3,Chevrolet Corvette,Q1135709
+콜벳c4,Chevrolet Corvette,Q1071134
+콜벳c5,Chevrolet Corvette,Q1135711
+콜벳c6,Chevrolet Corvette,Q1119538
+콜벳c7,Chevrolet Corvette,Q1135713
+콜벳c8,Chevrolet Corvette,Q60851987
+콩코드,Kia Concord,Q626134
+콰트로,Audi Quattro,Q679103
+콰트로포르테,Maserati Quattroporte,Q1132565
+쿠가,Ford Escape,Q668293
+쿠가,Ford Kuga,Q668293
+쿠스토,Hyundai Custo,Q101095816
+쿠오로스,Qoros,Q4231991
+쿠페,Fiat Coupé,Q1123868
+쿠페,Hyundai Genesis Coupe,Q483491
+쿠프라,Cupra,Q8352675
+쿤타치,Lamborghini Countach,Q863812
+쿤타치lpi8004,Lamborghini Countach LPI 800-4,Q108082919
+쿼리스,Kia K9,Q497198
+퀘스트,Nissan Quest,Q1430887
+큐브,Nissan Cube,Q1165443
+크라운,Toyota Crown,Q573411
+크라운마제스타,Toyota Crown Majesta,Q1209894
+크라운빅토리아,Ford Crown Victoria,Q842010
+크라운빅토리아,Ford Fairlane (USA),Q842010
+크라운빅토리아,Ford LTD Crown Victoria,Q842010
+크라이슬러,Chrysler,Q1046867|Q1088689|Q1088787|Q1754078|Q390055|Q617415|Q978705
+크레도스,Kia Clarus,Q488997
+크레스타,Toyota Mark II,Q1815602
+크로노스,Fiat Cronos,Q48017598
+크로마,Fiat Croma,Q1132608
+크로스랜드,Opel Crossland,Q28537847
+크로스보우,KTM X-Bow,Q700673
+크로스트렉,Subaru Crosstrek,Q2119417
+크로스트렉,Subaru XV,Q2119417
+크로스파이어,Chrysler Crossfire,Q1088689
+크루,Nissan Crew,Q1514711
+크루즈,Chevrolet Cruze,Q494073
+크루즈,Chevrolet Monza (China),Q494073
+크위드,Renault Kwid,Q19960305
+클레버,Roewe Clever,Q97011864
+클리오,Renault Clio,Q309258
+클리오,Renault Clio Mio,Q309258
+클리오iii,Renault Clio,Q2085581
+클릭,Hyundai Getz,Q482462
+키거,Renault Kiger,Q99934822
+키위ev,Baojun KiWi EV,Q95984130
+키장,Toyota Kijang,Q2303949
+킥스,Nissan Kicks,Q26186522
+킹롱,King Long,Q3273406
+타스만,Kia Tasman,Q125803100
+타운카,Lincoln Town Car,Q516413
+타이고,Volkswagen Taigo,Q95984320
+타이칸,Porsche Taycan,Q56307011
+타입57,Bugatti Type 57,Q1002464
+타타나노,Tata Nano,Q152238
+타트라,Tatra,Q45464
+타호,Chevrolet Grand Blazer,Q910928
+타호,Chevrolet Tahoe,Q910928
+탄토,Daihatsu Tanto,Q684571
+탈리스만,Renault Talisman,Q25158719
+탕,BYD Tang,Q21233121
+탤벗,Talbot,Q173151
+테라칸,Hyundai Terracan,Q482697
+테메라리오,Lamborghini Temerario,Q126102024
+테스타로사,Ferrari Testarossa,Q830375
+테슬라,Tesla,Q130488860|Q1463050|Q1634161|Q210893|Q42298250|Q43253563|Q66311587|Q7705507
+텔루라이드,Kia Telluride,Q23058524
+텔스타,Ford Telstar,Q1436993
+토그,Togg,Q6039733
+토러스,Ford Mondeo (China),Q938795
+토러스,Ford Taurus,Q938795
+토레스,SsangYong Torres,Q112576798
+토르네오,Honda Torneo,Q1186664
+토스카,Daewoo Tosca,Q495422
+토요타,Toyota,Q106481505|Q1068992|Q107570784|Q11278975|Q11278978|Q11321627|Q11321641|Q11321647|Q1138779|Q1139368|Q1150087|Q1165401|Q117007632|Q1197010|Q1203054|Q1209894|Q1210227|Q122848691|Q1240506|Q1324772|Q133261546|Q1342063|Q1377219|Q1417715|Q1421661|Q1428197|Q1518802|Q1537394|Q1538473|Q1548366|Q1582046|Q1726184|Q1764216|Q177381|Q1808738|Q1815602|Q1816079|Q18353760|Q2001694|Q2031285|Q2033472|Q2064620|Q2067180|Q213115|Q2297034|Q2299267|Q2299889|Q2300195|Q2300416|Q2303949|Q243543|Q24732059|Q3041602|Q3269710|Q334040|Q370674|Q385463|Q4200843|Q500035|Q573411|Q644105|Q647404|Q6902966|Q727395|Q786708|Q819982|Q820031|Q825358|Q860065|Q908827|Q914069|Q981209|Q985607
+토파쉬,Tofaş,Q1136056
+투데이,Honda Today,Q1626704
+투란,Volkswagen Touran,Q464786
+투르비온,Bugatti Tourbillon,Q126789787
+투르비용,Bugatti Tourbillon,Q126789787
+투산,Hyundai Tucson,Q482430
+투산,Hyundai ix35,Q482430
+투스카니,Hyundai Coupé,Q482596
+투싼,Hyundai Tucson,Q482430
+투싼,Hyundai ix35,Q482430
+투아렉,Volkswagen Touareg,Q208553
+투아타라,SSC Tuatara,Q535957
+투어링하이에이스,Toyota Hiace,Q11321647
+트라반트601,Trabant 601,Q644067
+트라이버,Renault Triber,Q65125527
+트라이베카,Subaru Tribeca,Q1421437
+트라이엄프모터컴퍼니,Triumph,Q1140388
+트라이엄프자동차사,Triumph,Q1140388
+트라이엄프자동차회사,Triumph,Q1140388
+트라제,Hyundai Trajet,Q489044
+트락송아방,Citroën Traction Avant,Q867560
+트락숑아방,Citroën Traction Avant,Q867560
+트래버스,Chevrolet Traverse,Q1071327
+트래픽,Renault Trafic,Q1140952
+트랙스,Chevrolet Tracker (South America),Q1071315
+트랙스,Chevrolet Trax,Q1071315
+트랜스포터,Volkswagen Transporter,Q719895
+트랜싯,Ford Transit,Q859639
+트랜짓,Ford Transit,Q859639
+트랜짓커넥트,Ford Transit Connect,Q567341
+트럼치gs7,GAC GS7,Q55393437
+트레일블레이저,Chevrolet TrailBlazer,Q82654604
+트레일블레이저,Chevrolet Trailblazer,Q82654604
+트리뷰트,Mazda Tribute,Q951813
+트위지,Renault Twizy,Q1781826
+트윙고,Renault Twingo,Q720634
+트윙고,Renault Twingo (Colombia),Q720634
+티구안,Volkswagen Tiguan,Q782671
+티노,Nissan Almera Tino,Q2092725
+티노,Nissan Tino,Q2092725
+티록,Volkswagen T-Roc,Q15966358
+티볼리,SsangYong Tivoli,Q18605863
+티아나,Nissan Teana,Q1068935
+티코,Daewoo Tico,Q495402
+파가니,Pagani,Q113960878|Q1414821|Q848965
+파고,Isuzu Fargo,Q633485
+파나르,Panhard,Q731471
+파나메라,Porsche Panamera,Q501349
+파비아,Škoda Fabia,Q163053
+파사트,Volkswagen Passat,Q216754
+파이어버드,Pontiac Firebird,Q750254
+파일럿,Honda Pilot,Q3139963
+파제로,Mitsubishi Pajero,Q374755
+파제로미니,Mitsubishi Pajero Mini,Q628166
+파크애비뉴,Buick Park Avenue,Q1002838
+파크웨이,Mazda Parkway,Q5359171
+판다,Fiat Panda,Q3744464
+판테라,De Tomaso Pantera,Q1180394
+팔리오,Fiat Palio,Q525756
+팡청바오,Fang Cheng Bao,Q123556040
+패러데이퓨처,Faraday Future,Q21562062
+패밀리아,Mazda 323,Q1914618|Q513292
+패밀리아,Mazda Familia,Q1914618
+패밀리아,Mazda GLC,Q513292
+패스파인더,Nissan Pathfinder,Q1419007
+패스파인더,Nissan Terrano,Q1419007
+패커드,Packard,Q40971
+패트롤,Nissan Patrol,Q1141487
+패트롤,Nissan Safari,Q1141487
+팬더칼리스타,Panther Kallista,Q906431
+팬텀viii,Rolls-Royce Phantom,Q33657874
+팰리세이드,Hyundai Palisade,Q55735991
+퍼블리카,Toyota Publica,Q786708
+펀카고,Toyota Yaris,Q2064620
+펀카고,Toyota Yaris Verso,Q2064620
+펄사,Nissan Pulsar,Q1993801
+펄사,Nissan Tiida,Q1993801
+페가소,Pegaso,Q1477881
+페가스,Kia Pegas,Q29578353
+페라리,Ferrari,Q107324636|Q108542232|Q109655897|Q1132992|Q1146729|Q117235|Q121072170|Q125758337|Q130549590|Q1324461|Q1353522|Q136214701|Q136672133|Q136765954|Q1407637|Q1407659|Q1407669|Q176152|Q18943721|Q2035537|Q22673219|Q239793|Q269880|Q276396|Q277339|Q30319903|Q3069684|Q37806207|Q385268|Q428064|Q463627|Q556329|Q56669338|Q577917|Q61915859|Q744792|Q748461|Q74955156|Q830375|Q900741|Q943299|Q951004|Q976334
+페로두아,Perodua,Q1476369
+페스티바,Ford Festiva,Q18749275
+페이톤,Volkswagen Phaeton,Q158736
+페티쉬,Venturi Fétish,Q1062745
+포니,Hyundai Excel,Q494724
+포니,Hyundai Pony,Q494724
+포니엑셀,Hyundai Excel,Q488518
+포니픽업,Hyundai Excel,Q494724
+포니픽업,Hyundai Pony,Q494724
+포데이,Foday,Q5463961
+포드,Ford,Q1059377|Q1133834|Q113986865|Q1146705|Q1325186|Q1339764|Q1389152|Q1436723|Q1436993|Q1436998|Q1437048|Q16944129|Q16993644|Q183476|Q18749275|Q202858|Q205423|Q209029|Q2274547|Q275747|Q3077171|Q338888|Q386201|Q494481|Q525076|Q534238|Q5467866|Q567341|Q598084|Q660121|Q668293|Q680524|Q750788|Q75419891|Q842010|Q842258|Q859639|Q915824|Q920675|Q938795|Q962328|Q99642802|Q99643351
+포드자동차사,Ford,Q44294
+포드자동차회사,Ford,Q44294
+포레스터,Subaru Forester,Q1324599
+포르쉐,Porsche,Q1075802|Q1125114|Q1134282|Q1360380|Q1428966|Q219357|Q247971|Q25383565|Q2753440|Q337148|Q463640|Q501349|Q56307011|Q575937|Q596504|Q748454|Q936953|Q962317
+포르테,Kia Cerato,Q489621
+포르테,Kia Forte,Q489621
+포르테,Toyota Porte,Q644105
+포르테쿱,Kia Cerato,Q489621
+포르테쿱,Kia Forte,Q489621
+포르토피노,Ferrari Portofino,Q37806207
+포커스,Ford Focus,Q209029
+포터,Hyundai Porter,Q488820
+포터2,Hyundai Porter,Q488820
+포텐샤,Kia Potentia,Q489019
+포톤,Foton,Q814825
+포투,Smart Fortwo,Q834494
+폭스바겐,Volkswagen,Q1027973|Q136352271|Q136522736|Q1506352|Q152946|Q158736|Q15966358|Q208553|Q216754|Q247|Q247819|Q28064385|Q464786|Q500665|Q622618|Q63636478|Q697152|Q719895|Q748949|Q782671|Q835078|Q86668068|Q910892|Q95984320
+폭스트론,Foxtron,Q109605947
+폰초,Hino Poncho,Q5767369
+폰티악파이어버드,Pontiac Firebird,Q750254
+폰티액,Pontiac,Q40990
+폴라리스,Polaris,Q1850587
+폴로,Volkswagen Polo,Q247819
+폴스타,Polestar,Q114344844|Q117672376|Q60965166
+폴크스바겐,Volkswagen,Q156578|Q246
+푸가,Nissan Fuga,Q1366053
+푸로산게,Ferrari Purosangue,Q108542232
+푸조,Peugeot,Q1130819|Q1164784|Q1165454|Q1357550|Q179308|Q2081398|Q215218|Q328139|Q497858|Q898017
+풀비아,Lancia Fulvia,Q174104
+퓨전,Ford Fiesta,Q525076|Q920675
+퓨전,Ford Fusion,Q525076|Q920675
+퓨전,Ford Mondeo,Q525076|Q920675
+퓨전아메리카,Ford Fiesta,Q920675
+퓨전아메리카,Ford Fusion,Q920675
+퓨전아메리카,Ford Mondeo,Q920675
+퓨전유럽,Ford Fiesta,Q525076
+퓨전유럽,Ford Fusion,Q525076
+퓨전유럽,Ford Mondeo,Q525076
+프라가,Praga,Q40996
+프라우디아,Mitsubishi Proudia,Q1208796
+프라울러,Plymouth Prowler,Q1637846
+프라이드,Kia Pride,Q169964
+프라이드,Kia Rio,Q169964
+프런티어,Kia Besta,Q484508
+프런티어,Kia Bongo,Q484508
+프레미오,Toyota Premio,Q1203054
+프레스토,Hyundai Excel,Q488518
+프레지오,Kia Pregio,Q486966
+프렐류드,Honda Prelude,Q830370
+프로두아알자,Perodua Alza,Q652717
+프로박스,Toyota Probox,Q2001694
+프로토스피라,Oullim Spirra,Q3408037
+프로톤,Proton,Q827306
+프롤로그,Honda Prologue,Q114438564
+프리드,Honda Freed,Q1499684
+프리메라,Nissan N7,Q824588
+프리메라,Nissan Primera,Q824588
+프리스타일,Ford Figo,Q1436998
+프리스타일,Ford Freestyle,Q1436998
+프리스타일,Ford Taurus X,Q1436998
+프리우스,Toyota Prius,Q213115
+프리우스α,Toyota Prius+,Q2297034
+프린스,Daewoo Prince,Q626621
+플라잉스퍼,Bentley Continental Flying Spur,Q818295
+플라잉스퍼,Bentley Flying Spur,Q818295
+플라츠,Toyota Platz,Q1518802
+플레오,Subaru Pleo,Q769999
+플렉스,Ford Flex,Q660121
+플루언스,Renault Fluence,Q1050584
+플리머스,Plymouth,Q1124857
+피가로,Nissan Figaro,Q1193794
+피닌파리나,Pininfarina,Q40987
+피스커,Fisker,Q1420893
+피아지오,Piaggio,Q841263
+피아트,Fiat,Q1123868|Q1132608|Q1141520|Q121562|Q1360944|Q1410517|Q1410639|Q2045753|Q223621|Q2345964|Q23837806|Q30013813|Q3744464|Q4038714|Q467767|Q48017598|Q493069|Q494744|Q525756|Q923456|Q933646|Q934197
+피에스타,Ford Fiesta,Q3077171
+피에스타,Ford Fiesta (Brazil),Q3077171
+피칸토,Kia Picanto,Q494465
+피터빌트,Peterbilt,Q944640
+피트,Honda Jazz,Q1135125
+핀토,Ford Pinto,Q1059377
+필랑트,Renault Filante,Q137733612
+하노마크,Hanomag,Q29041
+하이거h5c,Higer H5C,Q65082583
+하이거버스,Higer,Q1617677
+하이랜더,Toyota Highlander,Q1421661
+하이마,Haima,Q28225737|Q55613298|Q55613299|Q57958761|Q60750709
+하이에이스,Toyota Hiace,Q981209
+하인켈,Heinkel,Q155296
+하입텍,GAC,Q114315665|Q116193934|Q123243619|Q136275798
+한,BYD Han,Q98886444
+한국gm알페온,Buick LaCrosse,Q498843
+할리데이비슨,Harley-Davidson,Q192814
+해리어,Toyota Harrier,Q4200843
+허머,Hummer,Q1353938|Q618590|Q930417
+헤네시베놈f5,Hennessey Venom F5,Q30588296
+헤네시베놈gt,Hennessey Venom GT,Q2626290
+헤이유a20,JAC Heyue A20,Q55445530
+헤이유a30,JAC Heyue A30,Q56042358
+현대,Hyundai,Q101095816|Q102322338|Q106069882|Q108358583|Q112396536|Q117528702|Q118220305|Q122064|Q129622658|Q134375827|Q135412223|Q1641686|Q17055638|Q178581|Q18326533|Q18350595|Q18381172|Q18683502|Q22672404|Q30322680|Q30932318|Q3540744|Q47507581|Q482410|Q482430|Q482458|Q482462|Q482488|Q482491|Q482530|Q482596|Q482604|Q482641|Q482697|Q482701|Q483092|Q483466|Q483491|Q483495|Q483860|Q485405|Q486109|Q488076|Q488203|Q488518|Q488820|Q489012|Q489044|Q489053|Q489212|Q489649|Q489852|Q494379|Q494384|Q494724|Q55735991|Q56887224|Q60167819|Q623562|Q62381823|Q84761756|Q97619529
+현대산타모,Mitsubishi Grandis,Q482832
+현대산타모,Mitsubishi Space Wagon,Q482832
+현대싼타모,Mitsubishi Grandis,Q482832
+현대싼타모,Mitsubishi Space Wagon,Q482832
+혼다,Honda,Q109546578|Q1135125|Q114438564|Q1162891|Q1186664|Q127370|Q1421529|Q1426408|Q1426415|Q1499684|Q1510174|Q1626663|Q1626691|Q1626704|Q16558323|Q17049862|Q216747|Q255461|Q3139963|Q463632|Q474915|Q482572|Q652712|Q655402|Q748126|Q764579|Q830370|Q853280|Q913796
+홀덴,Holden,Q29281
+화천,Brilliance,Q917192
+화타이,Hawtai,Q905009
+후지중공업,Subaru,Q1051297
+훙치,Hongqi,Q109283497|Q115682691|Q28225764
+휘가로,Nissan Figaro,Q1193794
+히노,Hino,Q867667
+힐먼,Hillman,Q1544816

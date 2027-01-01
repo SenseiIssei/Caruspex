@@ -5,6 +5,7 @@ import { Icon } from "../../components/Icon";
 import { Button, Card, Progress, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
 import { navigate } from "../../shell/nav";
+import { WholeCheckButton } from "../../shell/WholeCheckHost";
 import type { PageId } from "../../shell/pages";
 import { driving, playing } from "../../state/problem";
 import { stopReading, useReadAll, type StepId, type StepState } from "../../state/readAll";
@@ -100,7 +101,7 @@ function UnitsStep({ state }: { state: StepState }) {
       {started && units.length > 0 ? (
         <ul className="read-all-units">
           {units.map((u) => (
-            <li key={`${u.request}-${u.response}`} className={hasFaults(u) ? "bad" : undefined}>
+            <li key={`${u.request}-${u.response}-${u.bus ?? ""}`} className={hasFaults(u) ? "bad" : undefined}>
               {unitName(u)}
               {hasFaults(u) ? <strong>{u.dtcs.filter(isActive).length}</strong> : null}
               {!u.dtcsRead ? <span className="faint">{tr("Fehler nicht lesbar")}</span> : null}
@@ -140,9 +141,11 @@ export function ReadAllCard() {
       <ol className="read-all-steps">
         {(Object.keys(STEP) as StepId[]).map((id) => {
           const One = STEP[id];
-          return <One key={id} state={steps[id]} />;
+          return steps[id] ? <One key={id} state={steps[id]} /> : null;
         })}
       </ol>
+      {/* Units that are missing: the file of the check says why. */}
+      {!running && (steps.units === "failed" || steps.car === "failed") ? <WholeCheckButton /> : null}
       {/* The demo car and a recording prove nothing about a car. */}
       {!running && !playing() && !driving() ? (
         <div className="read-all-report">

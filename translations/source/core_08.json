@@ -261,8 +261,8 @@
  },
  {
   "id": "c2052",
-  "de": "höchste Spannung im Regelbetrieb",
-  "en": "Maximum voltage in closed loop"
+  "de": "obere Spannung für die Messung der Umschaltzeit",
+  "en": "Upper voltage for timing the switch"
  },
  {
   "id": "c2053",
@@ -391,8 +391,8 @@
  },
  {
   "id": "c2078",
-  "de": "tiefste Spannung im Regelbetrieb",
-  "en": "Minimum voltage in closed loop"
+  "de": "untere Spannung für die Messung der Umschaltzeit",
+  "en": "Lower voltage for timing the switch"
  },
  {
   "id": "c2079",

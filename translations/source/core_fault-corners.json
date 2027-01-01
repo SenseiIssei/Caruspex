@@ -1,0 +1,67 @@
+[
+ {
+  "id": "c-fault-corners-1",
+  "de": "Bank %1",
+  "en": "bank %1"
+ },
+ {
+  "id": "c-fault-corners-2",
+  "de": "Zylinder %1",
+  "en": "cylinder %1"
+ },
+ {
+  "id": "c-fault-corners-3",
+  "de": "Fahrerseite",
+  "en": "driver side"
+ },
+ {
+  "id": "c-fault-corners-4",
+  "de": "vorne",
+  "en": "front"
+ },
+ {
+  "id": "c-fault-corners-5",
+  "de": "vorne links",
+  "en": "front left"
+ },
+ {
+  "id": "c-fault-corners-6",
+  "de": "vorne rechts",
+  "en": "front right"
+ },
+ {
+  "id": "c-fault-corners-7",
+  "de": "links",
+  "en": "left"
+ },
+ {
+  "id": "c-fault-corners-8",
+  "de": "Beifahrerseite",
+  "en": "passenger side"
+ },
+ {
+  "id": "c-fault-corners-9",
+  "de": "hinten",
+  "en": "rear"
+ },
+ {
+  "id": "c-fault-corners-10",
+  "de": "hinten links",
+  "en": "rear left"
+ },
+ {
+  "id": "c-fault-corners-11",
+  "de": "hinten rechts",
+  "en": "rear right"
+ },
+ {
+  "id": "c-fault-corners-12",
+  "de": "rechts",
+  "en": "right"
+ },
+ {
+  "id": "c-fault-corners-13",
+  "de": "Sensor %1",
+  "en": "sensor %1"
+ }
+]

@@ -2,6 +2,8 @@
 
 Ogni versione è nella [pagina delle release su GitHub](https://github.com/SenseiIssei/Caruspex/releases/latest). I pacchetti non sono ancora firmati, quindi Windows e macOS chiedono conferma una volta prima del primo avvio.
 
+GitHub non sempre è raggiungibile dalla Cina continentale. Se il download si interrompe, riprova più tardi o con un'altra rete. Non esiste nessuna copia ufficiale altrove.
+
 ## Windows 10 e 11
 
 | File | Cos'è |

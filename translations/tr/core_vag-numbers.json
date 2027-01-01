@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Giriş ve çalıştırma kontrol ünitesi J518: iletişim yok",
+ "c-vag-numbers-2": "Giriş ve çalıştırma anahtarı E415: mantıksız sinyal",
+ "c-vag-numbers-3": "Kontak anahtarı çıkarma kilidi: açık devre veya kısa devre",
+ "c-vag-numbers-4": "Park ve boş vites anahtarı F322: mantıksız sinyal",
+ "c-vag-numbers-5": "Uzaktan kumanda uyarlanmamış",
+ "c-vag-numbers-6": "Kumandalı anahtar 1: temel ayar eksik veya yanlış",
+ "c-vag-numbers-7": "Kumandalı anahtar 2: temel ayar eksik veya yanlış",
+ "c-vag-numbers-8": "Kapalı bagaj kapağı sensörü",
+ "c-vag-numbers-9": "Şanzıman kontrol ünitesi: iletişim yok",
+ "c-vag-numbers-10": "Şanzıman hız sensörü G38",
+ "c-vag-numbers-11": "ESP içindeki lastik basıncı izleme"
+}

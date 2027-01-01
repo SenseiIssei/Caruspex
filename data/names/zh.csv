@@ -1,0 +1,1500 @@
+# Chinese names of brands and models from Wikidata (CC0), by tools/gen_names.py --match.
+# Spelled as the search compares them, lower case, without gaps. stands_for is what the
+# search looks for instead: a brand, or brand and model as the catalogue has them.
+# Do not edit by hand: block a wrong name in zh_skip.csv and run --match again.
+name,stands_for,items
+145与146,Alfa Romeo 145,Q1361433
+1型,Volkswagen Beetle,Q152946
+1型,Volkswagen Käfer,Q152946
+1型,Volkswagen New Beetle,Q152946
+21号,Renault 21,Q504166
+2型,Volkswagen Transporter,Q1340673|Q1819861
+2系四门轿跑车,BMW 2er Gran Coupé (China),Q71291013
+300字母,Chrysler 300 Letter Series,Q523777
+365gt42+2、400与412,Ferrari 400,Q556329
+3系,BMW 3er,Q466066
+4号,Renault 4,Q247716
+57型,Bugatti Type 57,Q1002464
+5系,BMW 5er,Q23637310|Q501613|Q796486
+5系,BMW 5er (China),Q796486
+7型,Austin 7,Q781028
+7型,Lotus Seven,Q1424429
+7系,BMW 7er,Q1141639|Q503274|Q780998
+82式水桶车,Volkswagen Kübelwagen,Q678949
+8号,Mercury Eight,Q1921516
+8系g15,BMW 8er,Q50122041
+ac眼镜蛇,AC Cobra,Q289168
+amc标枪,AMC Javelin,Q294706
+a级,Mercedes-Benz A-Klasse,Q49384
+b35宝利格,Hawtai Bolgheri,Q104876683
+bmw2系四门轿跑车,BMW 2er Gran Coupé (China),Q71291013
+bmw3系列gt,BMW 3er,Q4311136
+bmw3系紧凑型,BMW 3er,Q796436
+bmw5系列gt,BMW 5er Gran Turismo,Q387566
+bmw未来效能动力车,BMW i8,Q796799
+b级,Mercedes-Benz B-Klasse,Q49386
+cla级,Mercedes-Benz CLA,Q2571085
+cls级,Mercedes-Benz CLS,Q1857128|Q81663
+cross桑塔纳,Volkswagen Santana (China),Q25386732
+c级,Mercedes-Benz C-Klasse,Q15312688|Q331694
+e型,Jaguar E-Type,Q249303
+e级,Mercedes-Benz E-Klasse,Q1368464|Q324127
+fj酷路泽,Toyota FJ Cruiser,Q1342708
+fso华沙,FSO Warszawa,Q1462357
+fso波洛涅茨,FSO Polonez,Q1389601
+gaz67人员车,GAZ 67,Q2344243
+gaz69人员车,GAZ 69,Q327201
+gl8陆尊,Buick GL8,Q1002754
+gl8陆尊,Buick GL8 ES,Q1002754
+gl8陆尊,Buick GL8 Legacy,Q1002754
+gl8陆尚,Buick GL8,Q1002754
+gl8陆尚,Buick GL8 ES,Q1002754
+gl8陆尚,Buick GL8 Legacy,Q1002754
+gla级,Mercedes-Benz GLA,Q11338233
+glc级,Mercedes-Benz GLC,Q20634916
+gls级,Mercedes-Benz GL,Q1128405
+gls级,Mercedes-Benz GLS,Q1128405
+gmc悍马ev,GMC Hummer EV,Q85387520
+gpa两栖吉普车,Ford GPA,Q2274547
+idunyx与众07,Volkswagen ID. Unyx 07,Q136522736
+id与众,Volkswagen ID. Unyx 06,Q136765045|Q136804241
+ikco索伦,Iran Khodro Soren,Q3328514
+imiev电动,Mitsubishi i-MiEV,Q1129816
+j3系列和j50,Mitsubishi Jeep,Q829521
+jeep切诺基,Jeep Cherokee,Q6172906
+jeep大指挥官,Jeep Grand Commander,Q53558010
+jeep指南者,Jeep Compass,Q1686208
+jeep指挥官,Jeep Grand Commander,Q53558010
+jeep爱国者,Jeep Compass,Q1686221
+jeep自由侠,Jeep Renegade,Q15907271
+jeep自由光,Jeep Cherokee,Q6172906
+jeep自由客,Jeep Compass,Q1686221
+jpn的士,Toyota JPN Taxi,Q42559260
+landroverseries109越野车,Land Rover Series I,Q1000300
+landroverseries109越野车,Land Rover Series II,Q1000300
+landroverseries109越野车,Land Rover Series III,Q1000300
+landroverseries88越野车,Land Rover Series I,Q1000300
+landroverseries88越野车,Land Rover Series II,Q1000300
+landroverseries88越野车,Land Rover Series III,Q1000300
+landroverseriesiia越野车,Land Rover Series I,Q1000300
+landroverseriesiia越野车,Land Rover Series II,Q1000300
+landroverseriesiia越野车,Land Rover Series III,Q1000300
+lemans高级,Daewoo LeMans,Q19944712
+lemans高级,Daewoo Nexia,Q498570
+lemans高阶,Daewoo Nexia,Q498570
+ltd维多利亚皇冠,Ford LTD Crown Victoria,Q2986070
+mg5系,MG MG5,Q4043416
+mux牧游侠,Isuzu MU-X,Q18559560
+ora好猫,ORA 03,Q99363923
+p4军用越野车,Peugeot P4,Q1887944
+pt漫步者,Chrysler PT Cruiser,Q1046867
+s5青春版,Haima S5 Young,Q55375001
+slr迈凯伦,Mercedes-Benz SLR,Q207624
+smart电动车,Smart Fortwo,Q3321341
+s型,Tesla Model S,Q1463050
+s级,Mercedes-Benz S-Klasse,Q461469
+tcby玛莎拉蒂,Chrysler TC by Maserati,Q1088788
+tvrsagaris塞戈瑞斯,TVR Sagaris,Q1072587
+uaz吉普车,UAZ 469,Q372081
+uaz吉普车,UAZ Hunter,Q372081
+uaz爱国者,UAZ Patriot,Q2470440
+v5菱致,Soueast V5,Q55318493
+volvoc303越野车,Volvo C303,Q2117427
+voxy休旅车,Toyota Noah,Q9360620
+vw166两栖车,Volkswagen Schwimmwagen,Q317018
+v级,Mercedes-Benz V-Klasse,Q345168
+v级,Mercedes-Benz Vito,Q1145837|Q345168
+w116代s级,Mercedes-Benz S-Klasse,Q642412
+x级,Mercedes-Benz X-Klasse,Q27689525
+一汽,FAW,Q1124351
+万事得,Mazda,Q1140384|Q1360970|Q1473317|Q1580031|Q1635166|Q1636949|Q1758853|Q1820023|Q1852384|Q1858576|Q268800|Q3090006|Q3138381|Q3235204|Q5253543|Q5359171|Q6138161|Q6143187|Q746191|Q861634|Q911466|Q913607
+万利,Nissan Violet,Q375074
+万国,International,Q29739
+三星sm6,Renault Talisman,Q25158719
+三菱,Mitsubishi,Q36033
+三角洲,Lancia Delta,Q897994
+上汽大众,Volkswagen,Q137735862
+上汽大通,Maxus,Q3302845
+上汽斯柯达昕锐,Škoda Rapid (China),Q90701134
+上汽科莱威,Roewe Clever,Q97011864
+上海牌,Shanghai SH760,Q7488502
+上海英伦sc7,Geely Yuanjing,Q12064274
+与众06,Volkswagen ID. Unyx 06,Q136804241
+与众07,Volkswagen ID. Unyx 07,Q136522736
+与众08,Volkswagen ID. Unyx 08,Q136758882
+与众09,Volkswagen ID. Unyx 09,Q139551198
+世冠,Scania,Q219960
+世嘉,Citroën C-Quatre,Q643966
+世嘉,Citroën C-Triomphe,Q643966
+世嘉,Citroën C4,Q643966
+世嘉,Citroën C4 (Argentina),Q643966
+世嘉,Citroën C4 (China),Q643966
+世嘉,Citroën C4 Lounge,Q643966
+世嘉,Citroën C4 Sedan (Russia),Q643966
+世嘉,Citroën C4L,Q643966
+世极,Toyota Century,Q1165401
+世爵,Spyker,Q1128836
+世纪,Buick Century,Q30807985
+世纪,Toyota Century,Q1165401
+东克沃特,Donkervoort,Q27571
+东南,Soueast,Q1855184
+东南富利卡,Mitsubishi Freeca,Q1939855
+东南菱帅,Mitsubishi Grand Lancer,Q272268
+东南菱帅,Mitsubishi Lancer,Q272268
+东方之子,Chery Eastar,Q51291333
+东方红,BAW Dongfanghong BJ760,Q25387450
+东风,Dongfeng,Q91091520
+东风悦达起亚千里马,Hyundai Accent,Q482410
+东风牌,Hongqi Dongfeng CA71,Q25387662
+东风风光500,DFSK Fengon 500,Q101961385
+东风风光580,DFSK Fengon 580,Q60789678
+东风风光e3,DFSK Fengon 500,Q101961385
+东风风光miniev,DFSK Fengon Mini EV,Q117813702
+东风风光miniev,Seres E1,Q117813702
+中兴威虎,ZX Auto Grand Tiger,Q63313519
+中兴小老虎,ZX Auto Grand Tiger,Q63313519
+中兴无限,ZX Auto Landmark,Q8070980
+中华h230,Brilliance H230,Q27903036
+中华v3,Brilliance V3,Q54887719
+中华v6,Brilliance V6,Q54881296
+中华zinger,Mitsubishi Zinger,Q1440191
+中华君阁,Mitsubishi Zinger,Q1440191
+中华尊驰,Brilliance BS6,Q917175
+中华骏捷,Brilliance BS4,Q917171
+中国一汽,FAW,Q1124351
+中国龙,Geely CD,Q1497679
+中顺,Polarsun,Q1631501
+丰田,Toyota,Q53268
+丹拿,Mercedes-Benz,Q27530
+之光,Wuling Sunshine,Q2594909
+之星,Changan Star,Q65081083
+之诺,Zinoro,Q16041304
+乌阿斯,UAZ,Q372081
+乐道,Onvo,Q125967298
+乐风,Chevrolet Aveo,Q497226
+乐风,Chevrolet Kalos,Q497226
+乐风,Chevrolet Lova,Q497226
+乐风,Chevrolet Nexia,Q497226
+乐风,Chevrolet Sonic,Q497226
+乐驰,Chevrolet Beat,Q14515874
+乐驰,Chevrolet Matiz,Q14515874
+乐驰,Chevrolet Spark,Q14515874
+乐驰,Chevrolet Spark EV,Q14515874
+乐驰,Daewoo Matiz,Q374643
+乐驰,Daewoo Matiz (Uzbekistan),Q374643
+九人座旅行家,Ford Transit Custom,Q1230848
+云朵,Baojun Yunduo,Q120836291
+云豹yb7200,Nissan Auster,Q1324018
+云豹yb7200,Nissan Bluebird,Q1324018
+云豹yb7200,Nissan Lannia,Q1324018
+五十铃,Isuzu,Q29803
+五菱,Wuling,Q137285395|Q3817853
+五菱鸿途,Chevrolet N200,Q8039204
+亚洲龙,Toyota Avalon,Q1417715
+亚特,Opel Astra,Q1350
+亨克,Heinkel,Q155296
+亨尼西毒蛇,Hennessey Venom,Q2626290
+亨尼西毒蛇gt,Hennessey Venom GT,Q2626290
+享域,Honda Crider,Q105531787
+享界,BAIC Stelato,Q125176766|Q141171183
+享界g9,BAIC Stelato G9,Q141171183
+享界s9,BAIC Stelato S9,Q125176766
+仰望,Yangwang,Q118288024
+伊兰特,Hyundai Elantra,Q482530
+伊斯帕诺西扎,Hispano Suiza,Q29068
+伊朗霍德罗,Iran Khodro,Q1343045
+伏尔加,Volga,Q119058
+伏特,Chevrolet Volt,Q927395
+众泰,Zotye,Q55394293|Q55638270|Q60760321
+优6,Luxgen U6,Q25101102
+伟士,Vespa,Q217673
+传奇,Foton Saga,Q116971522
+传祺,GAC,Q27902742|Q27902744|Q55393437|Q55393453|Q55393566|Q55394479|Q55636254|Q57737664
+佛贺,Vauxhall,Q59187
+佳乐,Kia Carens,Q488191
+佳士拿,Chrysler,Q1088751
+佳得利,Cadillac,Q27436
+佳特力,Cadillac,Q27436
+佳美,Toyota Camry,Q500035
+佳辰,Wuling Jiachen,Q112176326
+依维柯,Iveco,Q29913
+侦察兵,Jeep Recon,Q113865068
+俊山,Wuling,Q3817853
+保时捷,Porsche,Q40993
+傲虎,Subaru Outback,Q1536958
+元,BYD Yuan,Q50824503
+元plus,BYD Atto 3,Q108894190
+先进bx,Citroën BX,Q939640
+先进c4,Citroën C-Quatre,Q643966
+先进c4,Citroën C-Triomphe,Q643966
+先进c4,Citroën C4,Q643966
+先进c4,Citroën C4 (Argentina),Q643966
+先进c4,Citroën C4 (China),Q643966
+先进c4,Citroën C4 Lounge,Q643966
+先进c4,Citroën C4 Sedan (Russia),Q643966
+先进c4,Citroën C4L,Q643966
+先进c5,Citroën C5,Q822665
+先进c5,Citroën C5 (China),Q822665
+先进ds,Citroën DS,Q465966
+先进凯旋,Citroën C-Triomphe,Q854586
+先进赛纳,Citroën Xsara,Q504633
+光冈,Mitsuoka,Q1544189
+克尔维特,Chevrolet Corvette,Q1135703|Q1135713
+克莱斯勒,Chrysler,Q29610
+克里奥,Renault Clio,Q309258
+克里奥,Renault Clio Mio,Q309258
+克里欧,Renault Clio,Q309258
+克里欧,Renault Clio Mio,Q309258
+全球鹰gx7,Geely Yuanjing X6,Q12064268
+全球鹰熊猫,Geely LC,Q5529884
+全顺,Ford Transit,Q859639
+公羊小货车,Dodge Ram Van,Q2347295
+公羊货车,Dodge Ram Van,Q2347295
+公路跑者,Plymouth Fury,Q645026
+公路跑者,Plymouth Road Runner,Q645026
+兰博基尼,Lamborghini,Q35886
+兰吉雅,Lancia,Q1542937|Q1801839|Q578833|Q897994|Q931380|Q944280
+兰吉雅拉力,Lancia Rally,Q979055
+兰德酷路泽,Toyota Land Cruiser,Q914069
+兰德酷路泽普拉多,Toyota Land Cruiser Prado,Q2594060
+内华达,Renault 21,Q504166
+冒险家,Lincoln Corsair,Q65075518
+冠军,Proton Juara,Q2715011
+冠道,Honda Avancier,Q27903034
+冲锋者,Dodge Charger,Q1370421
+凌志,Lexus,Q35919
+凌放,Toyota Harrier,Q4200843
+凌派,Honda Crider,Q16558317
+凌渡,Volkswagen Lamando,Q20723422
+几何m6,Geely Geometry C,Q118314098
+凯宴,Porsche Cayenne,Q337148
+凯宴,Porsche Cayenne Electric,Q337148
+凯尊,Kia Cadenza,Q483342
+凯捷,Wuling Victory,Q96796643
+凯旋,Citroën C-Triomphe,Q854586
+凯旋,Triumph,Q1140388
+凯程f70,Changan F70,Q102413201
+凯美瑞,Toyota Camry,Q500035
+凯翼,Kaiyi,Q50379347
+凯萨,Kaiser,Q1339929
+凯蕯,Kaiser,Q1339929
+凯越,Buick Excelle,Q1002735
+凯迪拉克,Cadillac,Q27436
+凯雷德,Cadillac Escalade,Q830369
+切罗基,Jeep Cherokee,Q18456106|Q2298934
+切诺基,Jeep Cherokee,Q18456106|Q2298934|Q6172906|Q8271454
+创界,Chevrolet TrailBlazer,Q82654604
+创界,Chevrolet Trailblazer,Q82654604
+创维,Skywell,Q107457365
+利兰,Leyland Australia,Q1822425
+利吉尔,Ligier,Q35931
+别克,Buick,Q27415
+别克昂科拉,Opel Mokka,Q1805731
+前途,Qiantu,Q85795213
+剪影货车,Oldsmobile Silhouette,Q962634
+力帆,Lifan,Q1465351
+加利福尼亚,Ferrari California,Q744792
+劲客,Nissan Kicks,Q26186522
+劳斯莱斯,Rolls-Royce,Q2070859|Q234803
+勇士,Proton Satria,Q2113762
+勇士,Proton Satria Neo,Q2113762
+北京,BAIC,Q33111848|Q814712
+北京,BAW,Q814715
+北京小米科技,Xiaomi,Q1636958
+北京汽车集团,BAIC,Q814712
+北斗星,Changhe Beidouxing,Q60761621
+北斗星,Suzuki Wagon R,Q153108
+北斗星,Suzuki Wagon R+,Q153108
+北斗星x5,Changhe Beidouxing,Q60761621
+北极星工业,Polaris,Q1850587
+北汽,BAIC,Q814712
+北汽福田,Foton,Q814825
+华嘉,Proton Waja,Q1271445
+华境,Huajing,Q140235758
+华帝,Aston Martin V8,Q43452497
+华帝,Aston Martin V8 Vantage,Q43452497
+华帝,Aston Martin Vantage,Q43452497
+华晨,Brilliance,Q917192
+华泰,Hawtai,Q905009
+卑弥呼,Mitsuoka Himiko,Q6129005
+卓志厢式货车,Ford Transit Connect,Q567341
+南梦宫,Namco,Q1964161
+博格瓦德,Borgward,Q27377
+博瑞,Geely Borui,Q20072234
+博越,Geely Boyue,Q50135075
+博通,Bertone,Q27325
+卡努,Canoo,Q99482082
+卡宴,Porsche Cayenne,Q337148
+卡宴,Porsche Cayenne Electric,Q337148
+卡尔森,Carlsson,Q690124
+卡曼,Porsche 718 Cayman,Q247971
+卡曼,Porsche Cayman,Q247971
+卡特汉姆,Caterham,Q838832
+卡玛洛,Chevrolet Camaro,Q332448
+卡罗拉,Toyota Corolla,Q243543
+卫士,Land Rover Defender,Q67226167|Q908027
+卫星,Plymouth Satellite,Q1808628
+卫星601型,Trabant 601,Q644067
+印度斯坦,Hindustan,Q1422710
+厢式车,Chevrolet Van,Q1071318
+厦门金龙,King Long,Q3273406
+双环,Shuanghuan,Q1129966
+双龙,SsangYong,Q1195172|Q18605863
+发现,Land Rover Discovery,Q1140003
+发现神行,Land Rover Discovery Sport,Q18111920
+古思特,Rolls-Royce Ghost,Q1510648
+可乐娜,Toyota Corona,Q1150087
+史丹德,Standard,Q338701
+史达灵,Lancia Stratos,Q931380
+史都德贝克,Studebaker,Q1517069
+史都贝克,Studebaker,Q973083
+司坦桑,Nissan Violet,Q375074
+司陶特,Toyota Stout,Q955780
+司马特electricdrive,Smart Fortwo,Q3321341
+司麦特,Smart,Q156490
+合创,GAC Hycan,Q116038311
+合创v09,GAC Hycan V09,Q116038311
+吉优,Geo,Q1502806
+吉列塔,Ginetta,Q167016
+吉利,Geely,Q55118127|Q739000
+吉利青鸟,Nissan Auster,Q1324018
+吉利青鸟,Nissan Bluebird,Q1324018
+吉利青鸟,Nissan Lannia,Q1324018
+吉博力,Maserati Ghibli,Q6005400
+吉古力vaz2101,Lada 2101,Q837297
+吉奥奥轩,Gonow Aoosed,Q62014631
+吉奥奥轩gx5,Gonow Aoosed GX5,Q62014631
+吉姆12,GAZ 12 ZIM,Q734612
+吉姆尼,Suzuki Jimny,Q1410131
+吉姆希,GMC,Q28993
+吉姆西,GMC,Q28993
+吉普,Jeep,Q30113
+名图,Hyundai Mistra,Q18350595
+名爵,MG,Q1881419|Q19840427|Q30635583|Q57738031
+名驭,Hyundai Sonata,Q482458
+君威,Buick Regal,Q1002872
+君爵,Nissan Elgrand,Q956356
+君越,Buick LaCrosse,Q498843
+君阁,Mitsubishi Zinger,Q1440191
+启境,Aistaland,Q140286130
+启辰,Venucia,Q7920470
+和悦rs,JAC Refine M2,Q25385449
+和风,Lincoln MKZ,Q696344
+和风,Lincoln Z (China),Q696344
+和风,Lincoln Zephyr,Q696344
+哈弗,Great Wall Haval,Q12064314|Q1544394|Q16687853|Q28225746|Q5600133
+哈弗h1,Great Wall Haval H1,Q16687853
+哈弗h3,Great Wall Haval H3,Q1544394
+哈弗h5,Great Wall Haval H5,Q5600133
+哈弗h6,Great Wall Haval H6,Q12064314
+哈弗h7,Great Wall Haval H7,Q28225746
+哈弗m1,Great Wall Peri,Q403651
+哈弗m4,Great Wall Haval H1,Q16687853
+哈弗神兽,Great Wall Haval Shenshou,Q110501739
+哈德逊,Hudson,Q1280124
+哈诺马格,Hanomag,Q29041
+哈雷戴维森,Harley-Davidson,Q192814
+哈雷摩托车,Harley-Davidson,Q192814
+哈雷机车,Harley-Davidson,Q192814
+哥瑞,Honda Greiz,Q25386758
+哪咤,Neta,Q102332111|Q107994801|Q115852634|Q131598980|Q85788298|Q85788300
+唐,BYD Tang,Q21233121
+唯雅诺,Mercedes-Benz Vito,Q1145837
+喜悦,SEAT,Q188217
+喜美,Honda Civic,Q216747
+嘉华,Kia Carnival,Q488173
+嘉际,Geely Jiaji,Q62556777
+嘎斯12吉姆,GAZ 12 ZIM,Q734612
+嘎斯21214拉达4×4,Lada Niva,Q650591
+嘎斯m12吉姆,GAZ 12 ZIM,Q734612
+嘎斯m20胜利,GAZ M20 Pobeda,Q694025
+国产金丝雀,Perodua Kenari,Q3051270
+国礼,Hongqi Guoli,Q133805927
+国耀,Hongqi LS7,Q109283497
+国金,Sinogold,Q99535383
+国雅,Hongqi Guoya,Q126951218
+图雅诺,Foton Toano,Q30672626
+土星,Saturn,Q569235
+圣达菲,Hyundai Santa Fe,Q489852
+坦克,Great Wall Tank,Q100706125
+坦克300,Great Wall Tank 300,Q100706125
+型格,Honda Integra,Q1426408
+埃安,GAC Aion,Q104872169|Q130403866|Q136683514|Q138938242|Q65067306|Q96371580
+埃安i60,GAC Aion i60,Q136683514
+埃安n60,GAC Aion N60,Q138938242
+埃安rt,GAC Aion RT,Q130403866
+埃安s,GAC Aion S,Q65067306
+埃安v,GAC Aion V,Q96371580
+埃安y,GAC Aion Y,Q104872169
+埃安昊铂,GAC Hyptec,Q131286375
+埃安昊铂hl,GAC Hyptec HL,Q131286375
+埃尔多拉多,Cadillac Eldorado,Q1025182
+埃尔法,Toyota Alphard,Q1582046
+埃德塞尔,Edsel,Q1287696
+埃斯克莱德,Cadillac Escalade,Q830369
+塔克,Tucker,Q1364665
+塔塔纳努,Tata Nano,Q152238
+塔尔伯特,Talbot,Q173151
+塔尔博,Talbot,Q173151
+塔尔波特,Talbot,Q173151
+塔特拉,Tatra,Q45464
+塞纳,McLaren Senna,Q45304944
+复仇者,Jeep Avenger,Q113740800
+夏,BYD Xia,Q130215701
+夏利,Daihatsu Charade,Q1157553
+夏利2000,Toyota Yaris,Q106612214
+夏利威乐,Toyota Yaris,Q106612214
+夏利雅酷,Toyota Yaris,Q106612214
+夏朗,Volkswagen Sharan,Q753040
+大7suv,Luxgen U7,Q746451
+大乘,Dorcen,Q65059276
+大众,Volkswagen,Q156578|Q246
+大使,Nash Ambassador,Q1965693
+大切诺基,Jeep Grand Cherokee,Q1129521|Q15977233|Q15977236|Q15977237|Q21233165
+大发,Daihatsu,Q1131572|Q1149475|Q1157553|Q1157557|Q1157568|Q1157570|Q1157571|Q1157573|Q1157575|Q1157576|Q1157583|Q1500744|Q18543006|Q20182876|Q205608|Q28127295|Q3012051|Q3012054|Q3012070|Q5209131|Q684571
+大地,Dadi,Q905456
+大宇,Daewoo,Q27483
+大指挥官,Jeep Grand Commander,Q53558010
+大新,Datsun,Q27543
+大熊猫,Fiat Grande Panda,Q125635072
+大猫熊,Fiat Grande Panda,Q125635072
+大瓦格尼,Jeep Grand Wagoneer,Q98990357
+大瓦格尼,Jeep Wagoneer,Q98990357
+大蛇,Mitsuoka Orochi,Q2531924
+大迈,Zotye Domy,Q57251155
+大迈x5,Zotye Domy X5,Q57251155
+大运,Dayun,Q3817810
+大迪,Dadi,Q905456
+大通,Maxus,Q3302845
+大金龙,King Long,Q3273406
+大陆,Lincoln Continental,Q1358633
+大陆markv,Lincoln Continental,Q1128811
+大陆markv,Lincoln Mark,Q1128811
+天津华利,Huali,Q5925223
+天籁,Nissan Teana,Q1068935
+天逸c5aircross,Citroën C5 Aircross,Q29402168
+天际线,Nissan Skyline,Q643635
+太子,Proton Putra,Q641137
+太拖拉,Tatra,Q278016
+太浩,Chevrolet Grand Blazer,Q910928
+太浩,Chevrolet Tahoe,Q910928
+太脱拉,Tatra,Q45464
+太郎,Volkswagen Taro,Q1888382
+奇瑞,Chery,Q591001
+奇瑞星途星纪元e08,Luxeed V9,Q137571908
+奇骏,Nissan Rogue,Q1135638
+奇骏,Nissan X-Trail,Q1135638
+奋进,Mitsubishi Endeavor,Q603079
+奔奔,Changan BenBen,Q55606989
+奔腾,FAW Bestune,Q105715975|Q27903021|Q39080177|Q61014972|Q830665
+奔腾b50,FAW Bestune B50,Q830665
+奔腾e05,FAW Bestune NAT,Q105715975
+奔腾nat,FAW Bestune NAT,Q105715975
+奔腾t77,FAW Bestune T77,Q61014972
+奔腾x40,FAW Bestune X40,Q39080177
+奔腾x80,FAW Bestune X80,Q27903021
+奔驰,Mercedes-Benz,Q36008|Q76754241
+奕泽,Toyota C-HR,Q24732059
+奕派007,Dongfeng 007,Q125392354
+奕跑,Kia Stonic,Q31208577
+奥兹摩比,Oldsmobile,Q204327
+奥兹莫比尔,Oldsmobile,Q204327
+奥德赛,Honda Odyssey,Q1626648
+奥斯丁黑利,Austin-Healey,Q432387
+奥斯摩比,Oldsmobile,Q204327
+奥斯汀,Austin,Q781032
+奥斯汀希利,Austin-Healey,Q780868
+奥斯莫比,Oldsmobile,Q204327
+奥斯顿马丁,Aston Martin,Q181496
+奥林匹亚,Opel Olympia,Q1758742
+奥轩,Gonow Aoosed,Q62014631
+奥轩gx5,Gonow Aoosed GX5,Q62014631
+奥迪,Audi,Q23317
+女武神,Aston Martin Valkyrie,Q28402601
+好帮手,Ford Pronto,Q28415352
+好猫,ORA 03,Q99363923
+威兰达,Toyota RAV4,Q99236859
+威凯,Iveco,Q29913
+威利吉普车,Willys MB,Q495075
+威利斯,Willys,Q1537825
+威尔法,Toyota Alphard,Q385463
+威志,FAW Weizhi,Q65082307
+威志v2,FAW Weizhi V2,Q65082307
+威拉,Proton Wira,Q1376005
+威斯敏斯特,Austin Westminster,Q690875
+威旺,BAIC Weiwang,Q55637520|Q56275197
+威旺306,BAIC Weiwang 306,Q55637520
+威旺m20,BAIC Weiwang M20,Q56275197
+威朗,Buick Verano,Q1749138
+威然,Volkswagen Viloran,Q77251000
+威玆曼,Wiesmann,Q694506
+威达,Opel Vectra,Q246644
+威霆,Mercedes-Benz V-Klasse,Q345168
+威霆,Mercedes-Benz Vito,Q345168
+威马,Weltmeister,Q106609013|Q108027453|Q65082091|Q97104716|Q97173952
+威驰,Toyota Vios,Q3269710
+威麟,Chery Rely H-series,Q101541090
+威龙,Bugatti Veyron,Q172610
+宇通客车,Yutong,Q2389456
+安格利亚105e,Ford Anglia,Q1133667
+宋,BYD Song,Q44954478
+宋max,BYD Song Max,Q55393052
+宋plus,BYD Seal U,Q105610501
+宋plus,BYD Sealion 06,Q105610501
+宏光,Wuling Hongguang,Q101479666|Q16974650|Q57737690|Q58319087|Q84700402
+宏光miniev,Wuling Hongguang Mini EV,Q101479666
+宏光plus,Wuling Hongguang Plus,Q84700402
+宏光s1,Wuling Hongguang S1,Q57737690
+宏光s3,Wuling Hongguang S3,Q58319087
+宝利格,Hawtai Bolgheri,Q104876683
+宝来,Volkswagen Bora,Q10392360|Q1417237
+宝来,Volkswagen Bora (China),Q10392360
+宝来,Volkswagen Jetta,Q10392360|Q1417237
+宝来hs,Volkswagen Golf,Q1419308
+宝沃,Borgward,Q27377
+宝狮,Peugeot,Q1887944|Q825781|Q928471
+宝腾,Proton,Q827306
+宝马,BMW,Q26678
+宝马迷你,Mini,Q116232
+宝骏,Baojun,Q2883616
+宽体轿跑,Volkswagen Lamando,Q20723422
+宾利,Bentley,Q27224
+宾士,Mercedes-Benz,Q36008
+宾尼法利纳,Pininfarina,Q40987
+富利卡,Mitsubishi Freeca,Q1939855
+富士,Subaru,Q172741
+富康,Citroën Fukang,Q5122864
+富豪,Dongfeng Rich,Q50912370
+富豪,Volvo,Q215293
+富豪卡车,Volvo Trucks,Q2033642
+将相,Proton Perdana,Q2113758
+尊爵,Mercury Grand Marquis,Q1360787
+尊界,Maextro,Q131329000
+尊驰,Brilliance BS6,Q917175
+小米,Xiaomi,Q123574937|Q1636958
+小蚂蚁,Chery eQ1,Q57738328
+小贵族,Shuanghuan Noble,Q2280272
+小马,Hyundai Excel,Q494724
+小马,Hyundai Pony,Q494724
+小鹏,Xpeng,Q63035278
+尚酷,Volkswagen Scirocco,Q835078
+尼桑,Nissan,Q20165
+尼瓦,Lada Niva,Q650591
+山叶,Yamaha,Q188454
+岚图,Voyah,Q107123350
+巡领者,Chevrolet Traverse,Q1071327
+巨集光,Wuling Hongguang,Q16974650
+巴伐利亚引擎,BMW,Q26678
+巴伐利亚机械,BMW,Q26678
+巴伐利亚飞机,Messerschmitt,Q154470
+巴博斯,Brabus,Q321785
+布佳迪,Bugatti,Q27401
+布加迪,Bugatti,Q27401
+布卡堤,Bugatti,Q172610
+布拉格,Praga,Q40996
+布玛,Ford Puma,Q525684
+布里克林,Bricklin,Q15789847
+布里斯托,Bristol,Q27392
+布鲁克伍德,Chevrolet Brookwood,Q1071064
+希尔曼,Hillman,Q644305
+希斯巴诺苏莎,Hispano Suiza,Q29068
+希路敏,Hillman,Q29625928
+帕加尼,Pagani,Q1414821|Q848965
+帕卡德,Packard,Q40971
+帕拉丁,Nissan Paladin,Q849793
+帕拉丁,Nissan Terra,Q849793
+帕杰罗,Mitsubishi Pajero,Q374755
+帕纳美拉,Porsche Panamera,Q501349
+帕萨特,Volkswagen Passat,Q1140232|Q130232723|Q15305561|Q2007788|Q216754
+帕萨特pro,Volkswagen Passat Pro,Q130232723
+帕萨特领驭,Volkswagen Passat Lingyu,Q6164698
+帕里斯帝,Hyundai Palisade,Q55735991
+帝国,Imperial,Q668822
+帝豪,Geely Emgrand,Q1335669|Q50135318
+帝豪ec8,Geely Emgrand EC8,Q1335669
+帝豪gl,Geely Emgrand L,Q50135318
+帝豪l,Geely Emgrand L,Q50135318
+平兹高尔,Pinzgauer 710 / 712,Q669831
+平托,Ford Pinto,Q1059377
+平治,Mercedes-Benz,Q476636
+平茨高尔高机动越野车,Pinzgauer 710 / 712,Q669831
+幻影,Rolls-Royce Phantom,Q1130591
+幻速,BAIC Huansu,Q59616847|Q60026132
+幻速h3,BAIC Huansu H3,Q60026132
+幻速s3,BAIC Huansu H3,Q60026132
+幻速s5,BAIC Huansu S5,Q59616847
+幽灵,Lotus Esprit,Q1420047
+广州汽车集团,GAC,Q1552770
+广本凌派,Honda Crider,Q16558317
+广汽,GAC,Q1552770
+广汽吉奥,Gonow,Q197541
+庆铃达咖,Qingling Taga,Q105037733
+库斯途,Hyundai Custo,Q101095816
+库罗德,Chevrolet Colorado,Q1071143
+库罗德,Chevrolet S10 (Brazil),Q1071143
+库里南,Rolls-Royce Cullinan,Q30972583
+庞帝克,Pontiac,Q40990
+庞蒂亚克,Pontiac,Q40990
+庞蒂克,Pontiac,Q40990
+庞阿尔,Panhard,Q731471
+开云,Porsche Cayenne,Q337148
+开云,Porsche Cayenne Electric,Q337148
+开沃,Skywell,Q106624319
+开迪,Volkswagen Caddy,Q918050
+影豹,GAC Emkoo,Q114133317
+影豹,GAC Empow,Q107557193
+彼得比尔特,Peterbilt,Q944640
+征服者,Ford Expedition,Q1339764
+征服者,Foton Saga,Q57738101
+征程,Wuling Zhengcheng,Q55088616
+征途,Wuling Zhengtu,Q106497624
+得利卡,Mitsubishi Delica,Q14552308
+得利卡,Mitsubishi Delica Cargo,Q14552308
+得利卡,Mitsubishi Delica D:2,Q14552308
+得利卡,Mitsubishi Delica D:3,Q14552308
+得利卡,Mitsubishi Delica D:5,Q14552308
+得利卡,Mitsubishi L300,Q14552308
+得利卡,Mitsubishi L400,Q14552308
+御7,Xiaomi YU7,Q127792241
+御翔,Hyundai Sonata,Q482458
+微蓝,Buick Velite,Q83809828|Q96354603
+微蓝6,Buick Velite 6,Q83809828
+微蓝7,Buick Velite 7,Q96354603
+微风,Lincoln MKZ,Q696344
+微风,Lincoln Z (China),Q696344
+微风,Lincoln Zephyr,Q696344
+德原朗,Volkswagen Lavida,Q1587594
+德尔雷,Chevrolet Delray,Q1071164
+德托马索,De Tomaso,Q173085
+德罗宁,DeLorean,Q1241608|Q85755946
+快得利,Nissan Violet,Q375074
+快意,Fiat,Q493069|Q669666|Q864676
+思域,Honda Civic,Q216747
+思皓,JAC Sehol,Q107006818
+思皓e10x,JAC Sehol E10X,Q107006818
+思迪,Honda City,Q1162891
+思铂睿,Honda Spirior,Q18729122
+思铭,Ciimo,Q20982925
+恒驰,Hengchi,Q106282703
+恩佐,Ferrari Enzo,Q269880
+悍马,Hummer,Q213487
+悦也,Baojun Yep,Q116832197
+悦动,Hyundai Celesta,Q30932318
+悦翔,Changan Alsvin,Q50824540
+慕尚,Bentley Mulsanne,Q818307
+戈蓝,Mitsubishi Galant,Q826737
+戈蓝拉姆达和普利茅斯札幌,Mitsubishi Galant Lambda,Q505477
+我流,Mitsuoka Galue,Q873290
+战马,Dodge Charger,Q5287838|Q669856
+戴姆勒,Mercedes-Benz,Q27530
+扎波罗热,ZAZ,Q71233
+托发斯,Tofaş,Q1136056
+托拉纳,Holden Torana,Q739622
+托格,Togg,Q6039733
+技研工业,Honda Clarity Fuel Cell,Q1424582
+技研工业,Honda Integra,Q1426408
+技研工业,Honda Prelude,Q830370
+护卫舰,BYD Frigate,Q115543478
+护卫舰07,BYD Frigate 07,Q115543478
+拉力037,Lancia Rally 037,Q979055
+拉贡达,Aston Martin Lagonda,Q18534433|Q750005
+拉贡达taraf,Aston Martin Lagonda Taraf,Q18534433
+拉达,Lada,Q35676
+指南者,Jeep Compass,Q1686208
+指挥官,Jeep Commander,Q108380558
+指挥官,Jeep Commander (Brazil),Q108380558
+指挥官,Jeep Grand Commander,Q108380558|Q53558010
+挑战者,Dodge Challenger,Q428688
+挑战者,Mitsubishi Pajero Sport,Q911859
+捷尼赛斯,Genesis,Q108146628
+捷恩斯,Genesis,Q21451523
+捷豹,Jaguar,Q30055
+捷达,Jetta,Q63124631
+捷达,Volkswagen Jetta,Q1386561|Q1537473|Q2506848|Q56218637|Q697152
+捷达伙伴,Volkswagen Jetta,Q1386561
+捷达王,Volkswagen Jetta,Q1386561
+捷途,Jetour,Q98145436
+探岳,Volkswagen Tayron,Q56402354
+探歌,Volkswagen T-Roc,Q15966358
+探界者,Chevrolet Equinox,Q1071199
+探险家,Ford Explorer,Q598084
+探险者,Ford Explorer,Q598084
+揽境,Volkswagen Talagon,Q106580835
+揽巡,Volkswagen Tavendor,Q113677858
+揽胜星脉,Land Rover Range Rover Velar,Q28843797
+摩利士,Morris,Q772742
+摩根,Morgan,Q1165625
+摩纳罗,Holden Monaro,Q338724
+撼路者,Ford Everest,Q3077075
+文图瑞,Venturi,Q1473418
+文图里,Venturi,Q3555639
+斯图贝克,Studebaker,Q938876
+斯堪尼亚,Scania,Q219960
+斯威,SWM,Q56290373
+斯宾特,Mercedes-Benz Sprinter,Q930495
+斯巴鲁,Subaru,Q172741
+斯帕可,Chevrolet Beat,Q14515874
+斯帕可,Chevrolet Matiz,Q14515874
+斯帕可,Chevrolet Spark,Q14515874
+斯帕可,Chevrolet Spark EV,Q14515874
+斯柯达,Škoda,Q29637
+斯特拉托斯,Lancia Stratos,Q931380
+新宝骏e300,Baojun KiWi EV,Q95984130
+新桑塔纳,Volkswagen Santana (China),Q2506891
+新特,SiTech,Q97042984
+新甲壳虫,Volkswagen New Beetle,Q622618
+新甲虫车,Volkswagen New Beetle,Q622618
+新途铠,Volkswagen T-Cross,Q39075622
+方块,Nissan Cube,Q1165443
+方灯捷达,Volkswagen Jetta,Q282455
+方程豹,Fang Cheng Bao,Q123556040
+方程豹豹5,Denza B5,Q123643637
+方程豹豹8,Denza B8,Q126003505
+方程豹钛7,BYD Ti 7,Q135556402
+旅行者,Jetour T2,Q124331340
+无界,Chery Wujie,Q117354795
+无界pro,Chery Wujie Pro,Q117354795
+日产,Nissan,Q20165
+日本三菱,Mitsubishi,Q36033
+日蚀,Mitsubishi Eclipse,Q859314
+日野,Hino,Q867667
+旧宾士600,Mercedes-Benz 600,Q1427838
+早安,Kia Picanto,Q494465
+昂科威,Buick Envision,Q17461003
+昂科旗,Buick Enclave,Q24055
+昂科雷,Buick Enclave,Q24055
+昊铂,GAC Hyptec,Q114315665|Q116193934|Q123243619|Q131286375|Q136275798
+昊铂a800,GAC Hyptec A800,Q136275798
+昊铂gt,GAC Hyptec GT,Q116193934
+昊铂hl,GAC Hyptec HL,Q131286375
+昊铂ht,GAC Hyptec HT,Q123243619
+昊铂ssr,GAC Hyptec SSR,Q114315665
+昌河,Changhe,Q1062020
+明锐,Škoda Octavia,Q223696
+昕动,Škoda Rapid,Q180270
+昕锐,Škoda Rapid,Q180270
+昕锐,Škoda Rapid (China),Q90701134
+星,Venucia Xing,Q90471284
+星云,Wuling Nebula,Q123110620
+星光,Wuling Starlight,Q123110482|Q130373260|Q135630664|Q136806558
+星光560,Wuling Starlight 560,Q136806558
+星光730,Wuling Starlight 730,Q135630664
+星光s,Wuling Starlight S,Q130373260
+星愿,Geely E2,Q130270729
+星瑞,Geely Xingrui,Q102337681
+星纪元e08,Luxeed V9,Q137571908
+星辰,Wuling Asta,Q106595443
+星途星纪元e08,Luxeed V9,Q137571908
+星驰,Wuling Xingchi,Q114036134
+春达普,Zündapp,Q59167
+普利茅斯,Plymouth,Q1124857
+普拉加,Praga,Q40996
+普拉多,Toyota Land Cruiser Prado,Q2594060
+普瑞斯尤力卡,Purvis Eureka,Q2119034
+普瑞维亚,Toyota Previa,Q1428197
+普腾,Proton,Q827306
+普锐斯,Toyota Prius,Q213115
+普锐斯v,Toyota Prius+,Q2297034
+晴空,Wuling Air EV,Q112210974
+晶锐,Škoda Fabia,Q163053
+智己,IM,Q106617594
+智界,Luxeed,Q123575158
+智趣烈马,Ford Bronco New Energy (China),Q135402675
+智跑,Kia Sportage,Q145527|Q56105496
+智达x35,BAIC X3,Q55808188
+智马达,Smart,Q156490
+曜影,Rolls-Royce Dawn,Q20820931
+曹操60,Livan 7,Q125867207
+曼塔,Opel Manta,Q918043
+朗行,Volkswagen Lavida,Q13410061
+朗逸,Volkswagen Lavida,Q1587594
+本田,Honda,Q9584
+朱丽叶,Alfa Romeo Giulia,Q2575932
+朱列塔赛车,Alfa Romeo Giulietta,Q1417241
+朱利亚,Alfa Romeo Giulia,Q2575932
+杰勋,Changan Joice,Q65081642
+杰德,Honda Jade,Q17049862
+杰酷,Jaecoo,Q124255702
+松田323f,Eunos 100,Q864724
+松田astina,Eunos 100,Q864724
+极星,Polestar,Q4047174
+极氪,Zeekr,Q106621124
+极湃2,Honda e:N2,Q125867418
+极狐,BAIC Arcfox,Q99472018
+极狐gt,BAIC Arcfox GT,Q99472018
+极狐考拉,BAIC Arcfox Kaola,Q121864718
+极狐阿尔法s5,BAIC Arcfox Alpha S5,Q125961985
+极越,Ji Yue,Q130278383
+林宝坚尼,Lamborghini,Q35886
+林肯,Lincoln,Q216796
+林荫大道,Buick Park Avenue,Q1002838
+枪骑兵,Mitsubishi Grand Lancer,Q272268
+枪骑兵,Mitsubishi Lancer,Q272268
+柏索娜,Proton Persona,Q1973111
+柏索娜,Proton Wira,Q1973111
+柯士甸剑桥,Austin Cambridge,Q781054
+柯尼赛格,Koenigsegg,Q15894547|Q19426706|Q943148
+柯珞克,Škoda Karoq,Q29584097
+柯米克,Škoda Kamiq,Q65246931
+柯米克,Škoda Kamiq (China),Q65246931
+柯迪亚克,Škoda Kodiaq,Q11832265
+柴卡,GAZ 13 Chaika,Q908182
+柴卡,GAZ 14 Chaika,Q908182
+标致,Peugeot,Q112668049|Q1130681|Q1130819|Q1139986|Q1164784|Q1339701|Q1357550|Q1361311|Q1454844|Q181002|Q207976|Q2081398|Q214229|Q215218|Q215227|Q222775|Q328139|Q3377740|Q465995|Q497858|Q513866|Q825781|Q825790|Q826094|Q849464|Q898017|Q914093|Q928471
+格拉斯,Glas,Q1529312
+格瑞维亚,Toyota Sienna,Q1139368
+格蓝迪,Mitsubishi Grandis,Q1140239
+格雷嘉,Maserati Grecale,Q100881867
+桂冠,Nissan Laurel,Q1810996
+桑塔纳,Santana,Q265465
+桑塔纳,Volkswagen Carat,Q1506352
+桑塔纳,Volkswagen Corsar,Q1506352
+桑塔纳,Volkswagen Passat,Q1506352
+桑塔纳,Volkswagen Santana (Brazil),Q1506352
+桑塔纳浩纳,Volkswagen Santana (China),Q25386732
+桑比姆塔尔伯特,Sunbeam Sunbeam-Talbot,Q2365953
+桑比姆塔尔伯特90,Sunbeam Sunbeam-Talbot 90,Q2365953
+梅塞德斯奔驰,Mercedes-Benz,Q36008|Q76754241
+梅塞施密特,Messerschmitt,Q154470
+梅塞施米特,Messerschmitt,Q154470
+梅巴赫,Maybach,Q35989
+梅斯特斯平治,Mercedes-Benz,Q36008|Q76754241
+梅甘娜,Renault Mégane,Q222764
+梅甘娜,Renault Mégane (South America),Q222764
+梅赛德斯450sel69,Mercedes-Benz S-Klasse,Q682741
+梅赛德斯奔驰,Mercedes-Benz,Q36008|Q76754241
+梅赛德斯宾士,Mercedes-Benz,Q36008|Q76754241
+梅赛德斯平治,Mercedes-Benz,Q56319401|Q745023|Q86671945
+梅赛施密特,Messerschmitt,Q13744479|Q924244
+梦想家,Voyah Dreamer,Q111938104
+梭鱼,Plymouth Barracuda,Q594930
+森林人,Subaru Forester,Q1324599
+森雅,Toyota Avanza,Q1820293
+楼兰,Nissan Murano,Q1278086
+欢动,Haima 3,Q55375058
+欧宝,Opel,Q40966
+欧尚x7,Changan CS75 Pro,Q85791438
+欧拉,ORA,Q97014513
+欧萌达,Omoda,Q118646009
+欧蓝德,Mitsubishi Outlander,Q1044544
+欧陆,Bentley Continental,Q818306
+欧陆gt,Bentley Continental GT,Q818306
+欧陆飞驰,Bentley Continental Flying Spur,Q818295
+欧陆飞驰,Bentley Flying Spur,Q818295
+欧霸,Iveco,Q29913
+欧马可,Foton Aumark,Q20072229
+歌诗图,Honda Crosstour,Q9293515
+毒药,Lamborghini Veneno,Q6362826
+毒蛇,Dodge Viper,Q644430
+比亚乔,Piaggio,Q841263
+比亚迪,BYD,Q27423
+比斯坎,Chevrolet Biscayne,Q514347
+比雅久,Piaggio,Q841263
+毕加索,Citroën Xsara Picasso,Q1093728
+毕加索,Pegaso,Q1477881
+毕卡索,Pegaso,Q1477881
+民生柴油工业,UD Trucks,Q1241339
+水星,Mercury,Q613883
+汉,BYD Han,Q98886444
+汉兰达,Toyota Highlander,Q1421661
+江汽,JAC,Q545579
+江淮,JAC,Q545579
+江铃域虎,JMC Yuhu,Q54878973
+江铃宝典,JMC Baodian,Q116970131
+江铃特顺,JMC Teshun,Q55393381
+汽车联盟,Auto Union,Q27152
+沃克斯豪尔,Vauxhall,Q59187
+沃尔斯利,Wolseley,Q530099
+沃尔沃,Volvo,Q215293
+沃尔沃卡车,Volvo Trucks,Q2033642
+沃蓝达,Chevrolet Volt,Q927395
+沐飒,Hyundai Mufasa,Q117528702
+法拉利,Ferrari,Q27586
+法拉第未来,Faraday Future,Q21562062
+波兰菲亚特,Polski Fiat,Q618466
+波子,Porsche,Q40993
+波格丹,Bogdan,Q2503263
+波罗,Volkswagen Polo,Q247819|Q7940332
+波罗playa,Volkswagen Polo Playa,Q7940332
+泰坦,Nissan Titan,Q1820396
+泰山,Voyah Taishan,Q136769039
+洛甘,Dacia Logan,Q668565
+洞察者,Honda Insight,Q853280
+派力奥,Fiat Palio,Q525756
+派洛多金丝雀,Perodua Kenari,Q3051270
+流浪者,Chevrolet Nomad,Q1071257
+海拉克斯,Toyota Hilux,Q848607
+海格客车,Higer,Q1617677
+海狮,BYD Sealion,Q130467046
+海狮05,BYD Sealion 05,Q130467046
+海狮05,BYD Sealion 05 DM-i,Q130467046
+海狮07,BYD Sealion 7,Q123485459
+海獭,BYD Racco,Q136663585
+海福星,Haima 3,Q16040456
+海福星,Haima Familia M5,Q16040456
+海豚,BYD Dolphin,Q107400144
+海豹,BYD Seal,Q114414285
+海豹06,BYD Seal 6,Q125635666
+海豹dmi,BYD Seal 07,Q119859458
+海马,Haima,Q1397713
+海鸥,BYD Dolphin Surf,Q117628582
+深蓝,Deepal,Q112874951
+添越,Bentley Bentayga,Q19606707
+渝安,Seres,Q104907477
+游骑侠,Ford Ranger,Q5467907|Q5467909|Q915824
+潘哈德,Panhard,Q731471
+潘多拉,De Tomaso Pantera,Q1180394
+澎程,Xiaomi SkyNomad,Q135455775|Q140690528
+澎程n70,Xiaomi SkyNomad N70,Q140690528
+澎程n90,Xiaomi SkyNomad N90,Q135455775
+火神,Aston Martin Vulcan,Q19394726
+火线,Chrysler Crossfire,Q1088689
+火鸟,Pontiac Firebird,Q750254
+灵鹿,Perodua Kancil,Q3269198
+烈马,Ford Bronco,Q1436747|Q534238|Q90665373
+烈马ii,Ford Bronco II,Q1436747
+烈马sport,Ford Bronco Sport,Q90665373
+烈马新能源,Ford Bronco New Energy (China),Q135402675
+烈马运动,Ford Bronco Sport,Q90665373
+焕驰,Kia Pegas,Q29578353
+熊猫,Fiat Panda,Q3744464
+熊猫,Geely LC,Q5529884
+爱丽舍,Citroën C-Elysée,Q2974492
+爱丽舍,Citroën Elysée,Q2974492|Q937904
+爱唯欧,Chevrolet Aveo,Q497226
+爱唯欧,Chevrolet Kalos,Q497226
+爱唯欧,Chevrolet Lova,Q497226
+爱唯欧,Chevrolet Nexia,Q497226
+爱唯欧,Chevrolet Sonic,Q497226
+爱国者,Jeep Compass,Q1686221
+爱快,Alfa Romeo,Q1477201
+爱驰,Aiways,Q65158716
+牛津,Morris Oxford,Q772742
+牧游侠,Isuzu MU-X,Q18559560
+牧马人,Jeep Wrangler,Q1353305|Q47036817|Q47036818|Q47036821|Q47036822
+特斯塔罗萨,Ferrari Testarossa,Q830375
+特斯拉,Tesla,Q478214
+特锐,Daihatsu Terios,Q1131572
+狂怒,Plymouth Fury,Q765277
+狮跑,Kia Sportage,Q145527|Q56105496
+狮铂拓界,Kia Sportage,Q145527|Q56105496
+猎豹deville,Panther De Ville,Q1039728
+猎豹狄薇,Panther De Ville,Q1039728
+猎鹰,Ford Falcon,Q11023856
+猛士,M-Hero,Q122459850
+王子,Daewoo Prince,Q626621
+王子,Prince,Q2110378
+玛卡,Porsche Macan,Q2753440
+玛卡,Porsche Macan Electric,Q2753440
+玛莎拉蒂,Maserati,Q35962
+玛驰,Nissan Micra,Q738470
+现代,Hyundai,Q55931
+理念,Everus,Q57737473
+理想,Li Auto,Q113288890|Q115758679|Q120792909|Q123512685|Q126088169|Q132802456|Q136388844|Q87538569
+理莱恩特scimitar,Reliant Scimitar GT,Q1815302
+理莱恩特scimitar,Reliant Scimitar GTC,Q1815302
+理莱恩特scimitar,Reliant Scimitar GTE,Q1815302
+理莱恩特scimitar,Reliant Scimitar SS1,Q1815302
+瑞虎,Chery Tiggo,Q107213092|Q51057237|Q51532980
+瑞虎3,Chery Tiggo 3,Q51057237
+瑞虎3,Chery Tiggo 4,Q51057237
+瑞虎3x,Chery Tiggo 3x,Q51532980
+瑞虎8plus,Chery Tiggo 8 Plus,Q107213092
+瑞铃,JAC Ruiling,Q112323513
+瑞风,JAC Refine,Q25385448|Q25385449|Q55631361
+瑞风m2,JAC Refine M2,Q25385449
+瑞风m3,JAC Refine M3,Q55631361
+瑞风s3,JAC Refine S3,Q25385448
+瓦内特,Nissan Serena,Q1814517
+瓦内特,Nissan Vanette,Q1814517
+瓦尔哈拉,Aston Martin Valhalla,Q61996778
+甲壳虫,Volkswagen Beetle,Q152946|Q1968742
+甲壳虫,Volkswagen Käfer,Q152946|Q1968742
+甲壳虫,Volkswagen New Beetle,Q152946|Q1968742
+甲虫车,Volkswagen Beetle,Q152946
+甲虫车,Volkswagen Käfer,Q152946
+甲虫车,Volkswagen New Beetle,Q152946
+畅巡,Chevrolet Menlo,Q86752550
+疾驰,Austin Allegro,Q205596
+白猫,ORA White Cat,Q97015441
+皇冠,Dodge Coronet,Q1234173
+皇冠,Proton Tiara,Q1635616
+皇冠,Toyota Crown,Q573411
+皇冠comfort,Toyota Comfort,Q17164209
+皇冠马杰斯塔,Toyota Crown Majesta,Q1209894
+盖拉多,Lamborghini Gallardo,Q152917
+睿蓝,Livan,Q125867207
+知更鸟,Reliant Robin,Q1367306
+短剑,Oldsmobile Cutlass,Q1379348
+石家庄双环,Shuanghuan,Q1129966
+神行者,Land Rover Freelander,Q1130052
+神龙富康,Citroën Fukang,Q5122864
+福克斯,Ford Focus,Q209029|Q5467779
+福利卡,Mitsubishi Freeca,Q1939855
+福利特伍德,Cadillac Fleetwood,Q744208
+福士,Volkswagen,Q156578|Q246
+福斯,Volkswagen,Q156578|Q246
+福满多,Nissan Serena,Q1814517
+福满多,Nissan Vanette,Q1814517
+福特,Ford,Q44294
+福特载卡多,Mazda Bongo,Q1622735
+福瑞达,Changhe Freedom,Q1062021
+福瑞迪,Kia Cerato,Q489621
+福瑞迪,Kia Forte,Q489621
+福田,Foton,Q814825
+福睿斯,Ford Escort,Q1436815|Q16944129|Q504644
+福美来,Haima 3,Q16040456
+福美来,Haima Familia M5,Q16040456
+福莱尔,BYD Flyer,Q797230
+福迪,Foday,Q5463961
+秀尔,Kia Soul,Q420780
+科威特,Chevrolet Corvette,Q1135703
+科尔维特,Chevrolet Corvette,Q1135709|Q1135713|Q56166|Q60851987
+科尼赛克,Koenigsegg,Q35594
+科帕奇,Chevrolet Captiva,Q482542
+科沃兹,Chevrolet Onix,Q3540623
+科莱威,Roewe Clever,Q97011864
+科蒂娜,Ford Cortina,Q205423
+科蒂纳,Ford Cortina,Q205423
+科蒂纳,Lotus Cortina,Q3077026
+科迈罗,Chevrolet Camaro,Q21233131|Q2980988|Q3560516
+科迪纳,Ford Cortina,Q205423
+科雷嘉,Renault Kadjar,Q18913449
+科鲁泽,Chevrolet Chevy (Mexico),Q63481262
+科鲁泽,Chevrolet Corvair,Q63481262
+科鲁泽,Chevrolet Monza (China),Q63481262
+秦,BYD Qin,Q4836871
+积架,Jaguar,Q30055
+竞瑞,Honda Gienia,Q27903042
+第二国产车,Perodua,Q1476369
+精兵,Yulon Feeling,Q111354995
+精灵,Great Wall Peri,Q403651
+糯玉米,Changan Lumin,Q115593461
+索兰托,Kia Sorento,Q489836
+索纳塔,Hyundai Sonata,Q482458
+索罗德,Chevrolet Silverado,Q871329
+红旗,Hongqi,Q1611731
+红星小贵族,Shuanghuan Noble,Q2280272
+红龙,Renault Express,Q109042999|Q1739972
+纳什,Nash,Q1081459
+纳智捷,Luxgen,Q711545
+纳瓦拉皮卡,Nissan Navara,Q1465915
+纳米01,Dongfeng Box,Q124329352
+纳许,Nash,Q1965693
+绅宝,Saab,Q48957
+维多利亚皇冠,Ford Crown Victoria,Q842010
+维多利亚皇冠,Ford Fairlane (USA),Q842010
+维多利亚皇冠,Ford LTD Crown Victoria,Q2986070|Q842010
+维特斯,Triumph Vitesse,Q547370
+缤果,Wuling Bingo,Q116821965
+缤果,Wuling Binguo,Q116821965|Q136802456
+缤果s,Wuling Binguo S,Q136802456
+缤越,Geely Binyue,Q62556776
+罗孚,Rover,Q2625271
+罗尔斯罗伊斯,Rolls-Royce,Q234803
+罗浮,Rover,Q1804805
+罗马,Ferrari Roma,Q74955156
+美佳,Hyundai Matrix,Q489649
+美国汽车ambassador,AMC Ambassador,Q294677
+美洲狮,Mercury Cougar,Q764093
+美遊人,Mitsuoka Viewt,Q873299
+羚羊,Chevrolet Impala,Q226062
+羚羊,Suzuki Swift,Q2746511
+翼搏,Ford EcoSport,Q338888
+翼虎,Ford Escape,Q668293
+翼虎,Ford Kuga,Q668293
+老鹰,Eagle,Q1276845|Q751316|Q959726
+考维特,Chevrolet Corvette,Q1119538
+聆风,Nissan Leaf,Q911323
+肯沃斯,Kenworth,Q774830
+胜达,Hyundai Santa Fe,Q489852
+腾势,Denza,Q2381970
+腾达,Ford Mondeo (China),Q938795
+腾达,Ford Taurus,Q938795
+自游家,Niutron,Q111936780
+自由侠,Jeep Renegade,Q15907271
+自由光,Jeep Cherokee,Q15977234|Q15977235|Q18456106|Q6172906
+自由客,Jeep Compass,Q1686221
+自由舰,Geely CK,Q1497711
+航海家,Lincoln Nautilus,Q77973915
+艾力绅,Honda Elysion,Q1626590
+艾卡米诺,Chevrolet El Camino,Q1071193
+艾尼氪,Hyundai Ioniq,Q139553737
+艾尼氪v,Hyundai Ioniq V,Q139553737
+艾瑞泽,Chery Arrizo,Q28225751|Q31837879
+艾瑞泽3,Chery Arrizo 3,Q28225751
+艾瑞泽5,Chery Arrizo 5,Q31837879
+芭蕾猫,ORA Ballet Cat,Q109311687
+苏州金龙,Higer,Q1617677
+英伦,Geely Englon,Q55610899
+英伦sc5rv,Geely Englon SC5-RV,Q55610899
+英伦sc7,Geely Yuanjing,Q12064274
+英伦金刚,Geely MK,Q1013397
+英力士掷弹兵越野车,INEOS Grenadier,Q85769409
+英朗,Buick Excelle GT,Q60876699
+英菲尼迪,Infiniti,Q29714
+英雄,Proton Wira,Q1376005
+茱莉亚,Alfa Romeo Giulia,Q2575932
+茱莉娅,Alfa Romeo Giulia,Q2575932
+荒原路华,Land Rover,Q35907
+荣光,Wuling Rongguang EV,Q55637956
+荣威,Roewe,Q1637227
+荣放,Toyota RAV4,Q819982
+莫斯科人,Moskvich,Q115595901
+莫里斯,Morris,Q776997
+莱凡特,Maserati Levante,Q80862
+莱利,Riley,Q747594
+莲花,Lotus,Q35935
+菲亚特,Fiat,Q27597
+菲亚特菲跃,Dodge Journey,Q1234232
+菲尼法里纳,Pininfarina,Q40987
+菲斯克,Fisker,Q1420893
+菲斯塔,Hyundai Lafesta,Q60167819
+菲罗,Pontiac Fiero,Q348019
+萨博,Saab,Q727502
+萨博班,Chevrolet Suburban,Q859501
+萨博班,Chevrolet Veraneio,Q859501
+萨拉毕加索,Citroën Xsara Picasso,Q1093728
+萨普,Foton Saga,Q57738101
+萨林,Saleen,Q1361906
+萨瓦,Plymouth Savoy,Q830617
+萨维姆,Saviem,Q2140157
+蒙地卡罗,Chevrolet Monte Carlo,Q594120
+蒙特卡洛,Chevrolet Monte Carlo,Q594120
+蒙迪欧,Ford Fusion,Q275747
+蒙迪欧,Ford Mondeo,Q275747
+蓝宝坚尼,Lamborghini,Q35886
+蓝旗亚,Lancia,Q35896
+蓝瑟,Mitsubishi Grand Lancer,Q272268
+蓝瑟,Mitsubishi Lancer,Q272268
+蓝鸟,Nissan Auster,Q1324018
+蓝鸟,Nissan Bluebird,Q1324018
+蓝鸟,Nissan Lannia,Q1324018|Q24868586
+蔚来,NIO,Q104804897|Q110184725|Q112613782|Q116275194|Q124079676|Q137751563|Q28503012|Q55624472|Q60767831|Q85787550
+蝙蝠,Lamborghini Murciélago,Q216757
+裕隆,Yulon,Q711523
+西亚特,SEAT,Q188217
+西姆卡,Simca,Q173357
+西玛,Nissan Cima,Q1675830
+西班牙瑞士,Hispano Suiza,Q29068
+西耶那,Fiat Grand Siena,Q1410639
+西耶那,Fiat Siena,Q1410639
+西采塔,Cizeta,Q577722
+西雅,SEAT,Q188217
+观致,Qoros,Q4231991
+角斗士,Jeep Gladiator,Q124838780|Q60756198
+角斗士,Jeep Gladiator (SJ),Q124838780
+解答先锋,Volkswagen Jetta,Q1386561
+讴歌,Acura,Q53097
+谛艾仕,DS,Q16040593
+谢尔比野马,Shelby Mustang,Q282617
+豪情,Geely HQ,Q5529881
+豪越,Geely Haoyue,Q100262327
+贝尔托,Bertone,Q27325
+贝尔维迪,Plymouth Belvedere,Q1652882
+贝尔维迪,Plymouth Cranbrook,Q1652882
+贝艾尔,Chevrolet Bel Air,Q1071074
+贡佩尔特阿波罗,Gumpert Apollo,Q751242
+贵士,Nissan Quest,Q1430887
+费加罗,Nissan Figaro,Q1193794
+费司克因果,Fisker Karma,Q1420902
+赛佳,Proton Saga,Q27986325|Q524558|Q7252065
+赛力斯,Seres,Q104907477
+赛博四门车,Volga Siber,Q578528
+赛博越野旅行车,Tesla Cybertruck,Q66311587
+赛帕,Saipa,Q116234
+赛拉图,Kia Cerato,Q489832
+赛拉图,Kia Forte,Q489832
+赛欧,Chevrolet Aveo,Q610395
+赛欧,Chevrolet Sail,Q610395
+赛纳,Citroën Xsara,Q504633
+赛那,Toyota Sienna,Q1139368
+赛麟,Saleen,Q1361906
+起亚,Kia,Q35349
+起亚千里马,Hyundai Accent,Q482410
+超级巡洋舰,Toyota Mega Cruiser,Q1808946
+超级鸟,Plymouth Road Runner,Q2081628
+越7,GAC Yue 7,Q141416624
+越野bj80,BAIC BJ80,Q55394543
+越野路华,Land Rover,Q35907
+跑天下,Ford Cortina,Q205423
+路波,Volkswagen Lupo,Q817309
+路特斯,Lotus,Q106639062|Q111210349
+路自达柴油吉普车,Asia Motors Rocsta,Q461195
+路虎,Land Rover,Q35907
+路西德,Lucid,Q28027517
+路霸,Buick Roadmaster,Q851651
+轩逸,Nissan Bluebird Sylphy,Q422004
+轩逸,Nissan Sentra,Q422004
+轩逸,Nissan Sylphy,Q422004
+轿车s360cup,Lotus Exige,Q1141769
+辉昂,Volkswagen Phideon,Q23542823
+辉腾,Volkswagen Phaeton,Q158736
+辣馒头,Volkswagen Lamando,Q20723422
+达契亚,Dacia,Q27460
+达拉拉,Dallara,Q1157975
+达特桑,Datsun,Q27543
+迈凯伦,McLaren,Q1130427|Q15770155|Q19759816|Q28913682|Q57831546|Q6407533|Q849607
+迈凯轮,McLaren,Q1130427|Q28913682|Q849607
+迈威,Lifan Maiwei,Q44954577
+迈特威,Volkswagen Transporter,Q3565043
+迈腾,Volkswagen Passat,Q1140232|Q15305561|Q2007788|Q216754
+迈锐宝,Chevrolet Chevelle,Q287723
+迈锐宝,Chevrolet Classic (USA),Q287723
+迈锐宝,Chevrolet Malibu,Q287723
+远景,Geely Yuanjing,Q12064268|Q1387548|Q55092417
+远景,Toyota Camry,Q500035
+远景x1,Geely Yuanjing X1,Q55092417
+远景x6,Geely Yuanjing X6,Q12064268
+远航,Yuanhang,Q124296249
+远舰,Kia K5,Q12586722|Q498936
+远舰,Kia Magentis,Q498936
+远舰,Kia Optima,Q12586722|Q498936
+远行者,Ford Excursion,Q1325186
+迪尔,Great Wall Deer,Q3115980
+迪汤玛素,De Tomaso,Q173085
+迷你,Mini,Q116232
+迷你,Morris Mini-Minor,Q36024
+迷你,Riley Elf,Q36024
+迷你,Wolseley Hornet,Q36024
+迷迪,Foton Midi,Q60740292
+逍客,Nissan Qashqai,Q926124
+途乐,Nissan Patrol,Q1141487
+途乐,Nissan Safari,Q1141487
+途安,Volkswagen Touran,Q464786
+途岳,Volkswagen Taos,Q107483003|Q56402691
+途岳,Volkswagen Tharu,Q107483003|Q56402691
+途昂,Volkswagen Atlas,Q27765737
+途胜,Hyundai Tucson,Q482430
+途胜,Hyundai ix35,Q482430
+途观,Volkswagen Tiguan,Q782671
+途达,Nissan Terra,Q48806840
+途锐,Volkswagen Touareg,Q208553
+通用霍顿,Holden,Q29281
+速利,Nissan Almera,Q1132451
+速利,Nissan Sentra,Q1132451
+速利,Nissan Sunny,Q1132451
+速派,Škoda Superb,Q392083
+速翼特,Suzuki Swift,Q750262
+速腾,Volkswagen Jetta,Q1537473|Q1689689|Q2506848|Q56218637|Q697152
+速霸陆,Subaru,Q1051297|Q172741
+逸动,Changan Eado,Q27902767|Q55606995
+逸动dt,Changan Eado DT,Q55606995
+逸致,Toyota Verso,Q1512396
+道奇,Dodge,Q27564
+道奇征服,Mitsubishi Starion,Q1531303
+邦德,Bond,Q488286
+邦纳维尔,Pontiac Bonneville,Q83558
+酋长,Pontiac Chieftain,Q208877
+酷威,Dodge Journey,Q1165880|Q1234232
+酷派,Hyundai Coupé,Q482596
+酷熊,Great Wall Coolbear,Q1544386
+里昂,SEAT Leon,Q827056
+里来恩特,Reliant,Q644813
+重庆小康工业,Seres,Q104907477
+重庆长安,Changan,Q29366
+野帝,Škoda Yeti,Q392105
+野马,Ford Mustang,Q16993644|Q183476|Q5467866|Q5467867|Q5467868
+野马,Yema,Q8052055
+金刚,Geely MK,Q1013397
+金杯大海狮,Brilliance Jinbei Grand Haise,Q104862290
+金杯小海狮x30,Brilliance Jinbei Haixing X30,Q65082294
+金杯海星a7,Brilliance Jinbei Haixing A7,Q65082297
+金杯海星a9,Brilliance Jinbei Haixing A7,Q65082297
+金杯海星t20,Brilliance Jinbei Haixing A7,Q65082297
+金杯海狮王,Brilliance Jinbei Haishiwang,Q119857366
+金牛座,Ford Mondeo (China),Q5467947|Q5467949|Q60747116|Q938795
+金牛座,Ford Taurus,Q1436998|Q5467947|Q5467949|Q60747116|Q938795
+金牛座,Ford Taurus (China),Q60747116
+金牛座x,Ford Figo,Q1436998
+金牛座x,Ford Freestyle,Q1436998
+金牛座x,Ford Taurus X,Q1436998
+金牛星,Changan Taurustar,Q63390076
+金迪尔,Great Wall Deer,Q3115980
+金龙,King Long,Q3273406
+金龟车,Volkswagen Beetle,Q152946
+金龟车,Volkswagen Käfer,Q152946
+金龟车,Volkswagen New Beetle,Q152946
+钛3,Fang Cheng Bao Tai 3,Q126863145
+铂智3x,Toyota bZ3X,Q122848691
+铂智4x,Toyota bZ4X,Q106481505
+铂智7,Toyota bZ7,Q134103392
+铃木,Suzuki,Q11311730|Q11311746|Q1358750|Q1374737|Q1410131|Q1502462|Q15262290|Q1528343|Q153108|Q1537625|Q1642395|Q16725870|Q17228277|Q17229767|Q1783541|Q1999391|Q2140029|Q2370266|Q23924645|Q24907907|Q3133827|Q3506143|Q4050439|Q4389712|Q679435|Q739299|Q743470|Q750262|Q751540|Q7651243|Q7651293|Q7651298|Q922201|Q932329|Q994420
+铃木北斗星x5,Changhe Beidouxing,Q60761621
+银云,Rolls-Royce Silver Cloud,Q942171
+银天使,Rolls-Royce Silver Seraph,Q939070
+银河,Ford Galaxie,Q686379
+银河,Ford Galaxie (Brazil),Q686379
+银灵,Rolls-Royce Silver Spirit,Q1240129
+银色阴影,Rolls-Royce Silver Shadow,Q658201
+银魂,Rolls-Royce Silver Wraith,Q181977
+锋范,Honda City,Q1162891
+锐志,Toyota Mark X,Q177381
+锐欧,Kia Rio,Q493781
+锐歌,Cadillac Lyriq,Q96417982
+锐界,Ford Edge,Q962328
+锐际,Ford Escape,Q680524
+锐际,Ford Kuga,Q680524
+锐骐,Dongfeng Rich,Q50912370
+长城,Great Wall,Q1117001
+长城欧拉,ORA,Q97014020
+长安,Changan,Q29366
+闪灵,Rolls-Royce Spectre,Q112567175
+问界,Aito,Q111660349
+防卫者,Land Rover Defender,Q908027
+阳光,Nissan Almera,Q1132451
+阳光,Nissan Sentra,Q1132451
+阳光,Nissan Sunny,Q1132451
+阳光,Sunbeam,Q2165627
+阿什顿马丁,Aston Martin,Q23005955|Q43452497
+阿尔法罗密欧,Alfa Romeo,Q26921
+阿尔派,Alpine,Q26944
+阿斯顿马丁,Aston Martin,Q118470977|Q121027840|Q181496|Q19394726|Q2020659|Q23005955|Q290857|Q60964375|Q61996778|Q749880|Q750005|Q750015|Q750039
+阿格拉勒,Agrale,Q395941
+阿汎提,Studebaker Avanti,Q973083
+阿波罗,Apollo,Q44954538
+阿维亚,Avia,Q27143
+阿维塔,Avatr,Q109616782|Q121747114|Q126855590|Q131562060
+陆地巡洋舰,Toyota Land Cruiser,Q914069
+陆地巡洋舰普拉多,Toyota Land Cruiser Prado,Q2594060
+陆地龙,Isuzu D-Max,Q1543717
+陆地龙,Isuzu Faster,Q1543717
+陆地龙,Isuzu Pick-up,Q1543717
+陆地龙,Isuzu Rodeo,Q1543717
+陆巡,Toyota Land Cruiser,Q914069
+陆风,Landwind,Q16241919
+险路,Rolls-Royce Corniche,Q1516414
+陵线,Honda Ridgeline,Q1626665
+隼,Ford Falcon,Q2611755
+隼,Ford Falcon (Argentina),Q2611755
+雅哥,Honda Accord,Q463632
+雅士顿马田,Aston Martin,Q23005955|Q2706028|Q283346|Q290857|Q507385|Q510849|Q749871|Q749880|Q749935|Q750019|Q750039
+雅科仕,Hyundai Equus,Q482701
+雅绅特,Hyundai Accent,Q482410
+雅阁,Honda Accord,Q463632
+雅马哈,Yamaha,Q188454
+集度robo01,Ji Yue 01,Q115930551
+集度robo02,Ji Yue 07,Q128650122
+雨燕,Suzuki Swift,Q750262
+雪佛兰,Chevrolet,Q29570
+雪佛兰拉切蒂,Daewoo Lacetti,Q493989
+雪弗兰名人,Chevrolet Celebrity,Q1071103
+雪铁龙,Citroën,Q6746
+零跑,Leapmotor,Q99510294
+雷克萨斯,Lexus,Q35919
+雷文顿,Lamborghini Reventón,Q842432
+雷诺,Renault,Q6686
+雷诺三星sm5,Renault Samsung SM5,Q185313
+雷诺三星sm7,Renault Samsung SM7,Q494459
+雷达,Radar,Q125586705
+雷鸟,Ford Thunderbird,Q1133834
+霍奇基斯m201吉普车,Hotchkiss M201,Q1630779
+霍罗德,Iran Khodro,Q1343045
+霍顿,Holden,Q29281
+霸道,Toyota Land Cruiser Prado,Q2594060
+霸锐,Kia Mohave,Q484201
+霹雳马,Nissan N7,Q824588
+霹雳马,Nissan Primera,Q824588
+青年,Youngman,Q1689600
+青鸟小,Nissan Auster,Q1324018
+青鸟小,Nissan Bluebird,Q1324018
+青鸟小,Nissan Lannia,Q1324018
+面包车,Volkswagen Transporter,Q719895
+顶好,Nissan Almera,Q1132451
+顶好,Nissan Sentra,Q1132451
+顶好,Nissan Sunny,Q1132451
+领先stratos,Lancia Stratos,Q931380
+领克,Lynk & Co,Q27555283
+领界,Ford Territory,Q56290198
+领睿,Ford Territory,Q118369037
+领翔,Hyundai Sonata,Q482458
+领航员,Lincoln Navigator,Q1425644
+风光,DFSK Fengon,Q101961385|Q117813702|Q60789678
+风光330,Dongfeng Fengguang 330,Q64535228
+风光330s,Dongfeng Fengguang 330S,Q65118410
+风光360,Dongfeng Fengguang 330,Q113351443
+风光580,DFSK Fengon 580,Q60789678
+风光miniev,DFSK Fengon Mini EV,Q117813702
+风光miniev,Seres E1,Q117813702
+风光s560,Dongfeng Fengguang S560,Q60789708
+风度,Nissan Cefiro,Q672060
+风度,Nissan Teana,Q672060
+风神,Dongfeng Aeolus,Q16040147|Q55609851
+风神,Pagani Huayra,Q1414821
+风神a60,Dongfeng Aeolus A60,Q55609851
+风神eq7200,Nissan Auster,Q1324018
+风神eq7200,Nissan Bluebird,Q1324018
+风神eq7200,Nissan Lannia,Q1324018
+风神s30,Dongfeng Aeolus S30,Q16040147
+风神奕炫,Dongfeng Aeolus Yixuan,Q84150525
+风神蓝鸟,Nissan Auster,Q1324018
+风神蓝鸟,Nissan Bluebird,Q1324018
+风神蓝鸟,Nissan Lannia,Q1324018
+风行,Dongfeng Forthing,Q56276534
+风行sx6,Dongfeng Forthing SX6,Q56276534
+风行景逸,Dongfeng Forthing Jingyi X5,Q55609865
+风行游艇,Dongfeng Forthing Yacht,Q112339219
+风迪思,Mitsubishi Grand Lancer,Q272268
+风迪思,Mitsubishi Lancer,Q272268
+风雅,Nissan Fuga,Q1366053
+风骏,Great Wall Wingle,Q2354579
+飞凡,Rising,Q112162285
+飞度,Honda Jazz,Q1135125
+飞行家,Lincoln Aviator,Q1760333
+飞雅特,Fiat,Q27597
+飞驰,Bentley Continental Flying Spur,Q818295
+飞驰,Bentley Flying Spur,Q818295
+马六,Mazda 6,Q285958
+马利布,Chevrolet Chevelle,Q287723
+马利布,Chevrolet Classic (USA),Q287723
+马利布,Chevrolet Malibu,Q287723
+马斯特雷塔,Mastretta,Q1724639
+马特拉,Matra,Q35982
+马科斯,Marcos,Q17019501
+马自达,Mazda,Q35996
+马赛地c200,Mercedes-Benz C-Klasse,Q15312688
+马赛地奔驰斯宾特,Mercedes-Benz Sprinter,Q930495
+马辛德拉天蠍,Mahindra Scorpio,Q2722862
+马鲁蒂800,Suzuki 800 (India),Q1460363
+马鲁蒂800,Suzuki Alto,Q1460363
+马鲁蒂gypsy,Suzuki Gypsy (India),Q674982
+马鲁蒂zen,Suzuki Zen (India),Q572465
+驭胜,JMC Yusheng,Q55638169
+驭胜s350,JMC Yusheng S350,Q55638169
+驱逐舰,BYD Destroyer,Q111279534
+驱逐舰05,BYD Destroyer 05,Q111279534
+骏捷,Brilliance BS4,Q917171
+骏派,FAW Junpai,Q60774072|Q60983113|Q60983115
+骏派a50,FAW Junpai A50,Q60983113
+骏派cx65,FAW Junpai CX65,Q60983115
+骏派d60,FAW Junpai D60,Q60774072
+骐达,Nissan Pulsar,Q530013
+骐达,Nissan Tiida,Q530013
+高合,HiPhi,Q99479670
+高尔,Volkswagen Gol,Q275442
+高尔,Volkswagen Saveiro,Q275442
+高尔,Volkswagen Voyage,Q275442
+高尔基,GAZ,Q260756|Q28616
+高尔夫,Volkswagen Golf,Q1419308|Q1779716|Q247
+高尔夫variant,Volkswagen Golf Variant,Q1779716
+高尔夫嘉旅,Volkswagen Golf Sportsvan,Q15305557
+高效动力未来车,BMW i8,Q796799
+鬼怪,Lamborghini Diablo,Q462223
+魏派坦克,Great Wall Tank,Q100706125
+魏派坦克300,Great Wall Tank 300,Q100706125
+魏牌,Great Wall WEY,Q31839250
+魏牌vv7,Great Wall WEY VV7,Q31839250
+鲁夫,Ruf,Q7377871
+鲸,Roewe Jing,Q106609082
+鸿华先进科技,Foxtron,Q109605947
+鹰牌,Eagle,Q751316
+麦拉伦,McLaren,Q28913682
+麦拉崙,McLaren,Q1130427|Q849607
+麦拿仑,McLaren,Q1130427|Q849607
+麦拿轮,McLaren,Q849607
+黄海大柴神,Huanghai Plutus,Q104843038
+黄海旗胜,Huanghai Landscape,Q61741543
+黄海旗胜f1,Huanghai Landscape F1,Q61741543
+黑斑羚,Chevrolet Impala,Q226062
+黑猫,ORA Black Cat,Q84699834
+黑豹跑车,De Tomaso Pantera,Q1180394

@@ -1,4 +1,4 @@
-<!-- en: 35714a71 -->
+<!-- en: 8199679d -->
 # Ajustes
 
 Todo se aplica al momento, salvo el idioma y la apariencia, que cambian en el siguiente arranque.
@@ -32,7 +32,7 @@ Estos son para adaptadores difíciles. Los valores por defecto sirven a casi tod
 
 ## Ventana e idioma
 
-- **Idioma**: 19 idiomas, o el de tu sistema. **Apariencia**: oscura, clara o como el sistema.
+- **Idioma**: 20 idiomas, o el de tu sistema. **Apariencia**: oscura, clara o como el sistema.
 - Buscar una versión nueva e **Instalar actualizaciones automáticamente**, consulta
   [Actualizaciones y comprobar descargas](Updates-and-verifying-downloads.md).
 

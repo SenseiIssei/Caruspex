@@ -142,5 +142,6 @@
  "c3602": "chyba při vypínání, hlášená při spuštění",
  "c3603": "Řízení převodovky (adresa PSA)",
  "c3604": "Číslo rámu vozu vyrobeného pro Japonsko. Část před pomlčkou určuje model: %1. Modelový rok v něm není.",
- "c3605": "Model k tomuto číslu rámu katalog zatím nemá."
+ "c3605": "Model k tomuto číslu rámu katalog zatím nemá.",
+ "c3606": "Adaptér OpenDIAG nemá datový port (port 0)."
 }

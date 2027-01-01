@@ -8,16 +8,19 @@ import { t } from "../i18n";
 import { createStore, useStore } from "../lib/store";
 import { noteStep } from "./noteStep";
 import { session } from "./session";
+import { AUTO_FAMILY, searchUnits } from "./unitSearch";
 
 export const STEPS = ["car", "faults", "units"] as const;
 export type StepId = (typeof STEPS)[number];
+// The steps only "Auto komplett prüfen" has (state/wholeCheck.ts).
+export type AnyStep = StepId | "connect" | "adapter" | "values";
 // "failed": tried, and there is nothing to show for it.
 // "impossible": this car has nothing to ask there, which is no failure.
 export type StepState = "waiting" | "running" | "done" | "failed" | "impossible" | "stopped";
 
 export interface ReadAllState {
   // Null before the first run of this connection.
-  steps: Record<StepId, StepState> | null;
+  steps: Partial<Record<AnyStep, StepState>> | null;
   running: boolean;
   // Cancel was pressed; the step that runs may take a moment to end.
   stopping: boolean;
@@ -26,7 +29,7 @@ export interface ReadAllState {
   // Why control units could not be asked, all of them or some.
   unitsNote: string;
   // How long each finished step took.
-  seconds: Partial<Record<StepId, number>>;
+  seconds: Partial<Record<AnyStep, number>>;
 }
 
 const initial: ReadAllState = { steps: null, running: false, stopping: false, unit: null, unitsNote: "", seconds: {} };
@@ -73,7 +76,7 @@ function whenQuiet(quiet: () => void): () => void {
 
 // The first of these events after `start`. Null when the connection closed
 // or no answer came.
-function answerOf<E extends EventName>(events: readonly E[], start: () => Promise<unknown>): Promise<{ event: E; payload: Events[E] } | null> {
+export function answerOf<E extends EventName>(events: readonly E[], start: () => Promise<unknown>): Promise<{ event: E; payload: Events[E] } | null> {
   return new Promise((resolve) => {
     const off: (() => void)[] = [];
     const done = (result: { event: E; payload: Events[E] } | null) => {
@@ -129,11 +132,12 @@ async function readFaults(): Promise<StepState> {
 // The address list of the brand, or the usual addresses without one.
 async function scanFamily(): Promise<string> {
   const brand = session.get().identity?.codeBrand ?? "";
+  if (!brand) return AUTO_FAMILY;
   const [family, lists] = await Promise.all([call("brand_family", { brand }), call("ecu_families")]);
   return lists.some((f) => f.key === family) ? family : "";
 }
 
-async function readUnits(): Promise<StepState> {
+export async function readUnits(full = false): Promise<StepState> {
   const family = await scanFamily().catch(() => "");
   const off = [
     // Cancel was pressed before the scan got its turn, which starts it anew.
@@ -142,41 +146,47 @@ async function readUnits(): Promise<StepState> {
     }),
     on("uds_scan_progress", ({ name, index, total }) => readAllStore.set({ unit: { name, index, total } })),
   ];
-  const end = await answerOf(["uds_scan_finished"], () => call("scan_uds", { family }));
+  const end = await answerOf(["uds_scan_finished"], () => searchUnits(family, full));
   for (const stop of off) stop();
   // Given up on, and it may still wait for its turn.
   if (!end && session.get().connected) void call("cancel_scan");
-  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false } = end?.payload ?? {};
-  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : "") });
+  const { present = 0, cancelled = false, note = "", notAsked = 0, reason = "", impossible = false, otherBus = "" } = end?.payload ?? {};
+  readAllStore.set({ unit: null, unitsNote: note || (notAsked ? t("caruspex::EcuPage", "Nicht gefragte Steuergeräte: %1. %2", notAsked, reason) : present ? otherBus : "") });
   if (cancelled) return "stopped";
   if (impossible) return "impossible";
   return present > 0 ? "done" : "failed";
 }
 
-const READ: Record<StepId, () => Promise<StepState>> = { car: readCar, faults: readFaults, units: readUnits };
+export type Step = readonly [AnyStep, () => Promise<StepState>];
 
-export async function readEverything(): Promise<void> {
-  if (readAllStore.get().running || !session.get().connected) return;
+export const READ: Record<StepId, () => Promise<StepState>> = { car: readCar, faults: readFaults, units: () => readUnits() };
+
+// Returns what became of it, also when the connection ended on the way and
+// nothing of it is shown any more.
+export async function readEverything(list: readonly Step[] = STEPS.map((id) => [id, READ[id]])): Promise<ReadAllState> {
+  if (readAllStore.get().running || (list[0]?.[0] !== "connect" && !session.get().connected)) return initial;
   const mine = ++run;
-  const steps: Record<StepId, StepState> = { car: "waiting", faults: "waiting", units: "waiting" };
-  const show = (id: StepId, state: StepState) => {
-    steps[id] = state;
-    readAllStore.set({ steps: { ...steps } });
+  let mineNow: ReadAllState = { ...initial, running: true, steps: Object.fromEntries(list.map(([id]) => [id, "waiting"])) };
+  const show = (id: AnyStep, state: StepState, part: Partial<ReadAllState> = {}) => {
+    const { unitsNote } = readAllStore.get();
+    mineNow = { ...mineNow, unitsNote, ...part, steps: { ...mineNow.steps, [id]: state } };
+    if (mine === run) readAllStore.set({ steps: mineNow.steps, seconds: mineNow.seconds });
   };
-  readAllStore.set({ ...initial, running: true, steps: { ...steps } });
-  for (const id of STEPS) {
-    if (readAllStore.get().stopping) {
+  readAllStore.set(mineNow);
+  for (const [id, read] of list) {
+    if (mine !== run || readAllStore.get().stopping) {
       show(id, "stopped");
       continue;
     }
     show(id, "running");
+    connecting = id === "connect";
     const from = Date.now();
-    const state = await READ[id]();
-    if (mine !== run) return;
-    readAllStore.set({ seconds: { ...readAllStore.get().seconds, [id]: Math.round((Date.now() - from) / 1000) } });
-    show(id, state);
+    const state = await read();
+    connecting = false;
+    show(id, state, { seconds: { ...mineNow.seconds, [id]: Math.round((Date.now() - from) / 1000) } });
   }
-  readAllStore.set({ running: false, stopping: false, unit: null });
+  if (mine === run) readAllStore.set({ running: false, stopping: false, unit: null });
+  return { ...mineNow, running: false };
 }
 
 // The step that runs ends as soon as the car has answered the question it was
@@ -187,8 +197,12 @@ export function stopReading(): void {
   void call("cancel_scan");
 }
 
+// The run connects by itself just now.
+let connecting = false;
+
 // Another car, or none: nothing of the last run counts any more.
 function forget(): void {
+  if (connecting) return;
   run++;
   readAllStore.set(initial);
 }

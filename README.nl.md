@@ -58,8 +58,8 @@ Caruspex laat zien wat het vond, één klik verbindt. Het leest; fouten wissen o
 
 De naam komt van de *haruspex*, de Romeinse waarzegger die voortekenen las in ingewanden. Caruspex leest die van de auto.
 
-De applicatie spreekt 19 talen, zowel de interface als elke foutcodetekst: Engels, Duits, Spaans,
-Frans, Portugees, Italiaans, Nederlands, Pools, Tsjechisch, Russisch, Oekraïens, Turks, Arabisch (van rechts naar links), Hebreeuws, Chinees,
+De applicatie spreekt 20 talen, zowel de interface als elke foutcodetekst: Engels, Duits, Spaans,
+Frans, Portugees, Italiaans, Nederlands, Pools, Tsjechisch, Russisch, Oekraïens, Turks, Arabisch (van rechts naar links), Hebreeuws, Chinees (vereenvoudigd en traditioneel),
 Japans, Koreaans, Hindi en Indonesisch. De taal volgt de systeemtaal, kan in de instellingen worden gewijzigd of
 per sessie worden afgedwongen met `--language fr` enzovoort. Hoe vertalingen worden gemaakt en gecontroleerd, staat in
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -170,7 +170,7 @@ candleLight, GVRET en CAN via wifi zijn tot nu toe alleen geprobeerd met gesimul
 - Met een gewone ELM327 vraagt Caruspex alle regeleenheden één voor één: motor, versnellingsbak, ABS, airbag, instrumentenpaneel, klimaat en meer, bij de meeste auto's vanaf ongeveer 2008.
 - Foutgeheugen per eenheid met het soort storing (kortsluiting, onderbreking, onwaarschijnlijk ...), onderdeelnummer, software- en hardwareversie.
 - Adreslijsten voor VAG, BMW en Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault en PSA; voor al het andere een zoektocht over de gebruikelijke adressen.
-- BMW en Mini vanaf de F-serie met de eigen uitgebreide adressering van BMW via 6F1, plus een zoektocht over alle 128 diagnoseadressen; foutcodes in het BMW-formaat zoals ISTA ze toont (bijv. 480A10).
+- BMW en Mini vanaf de F-serie met de eigen uitgebreide adressering van BMW via 6F1, plus een zoektocht over alle 160 diagnoseadressen; foutcodes in het BMW-formaat zoals ISTA ze toont (bijv. 480A10).
 - Wissen per eenheid, met een waarschuwing.
 
 ![Alle regeleenheden](docs/screenshot-ecus.png)
@@ -198,7 +198,7 @@ candleLight, GVRET en CAN via wifi zijn tot nu toe alleen geprobeerd met gesimul
 - Een nieuwe interface in de stijl van Odysync: rustig, donker, met soepele overgangen.
 - Stap voor stap verbinden met een automatische zoektocht over alle poorten en, als het mislukt, een korte checklist voor dat soort verbinding (stuurprogramma, koppelen, contact, bitsnelheid, kloonadapters) met wat Caruspex al heeft uitgezocht.
 - Beginner- en expertmodus: beginners zien de pagina's voor elke dag, de werkplaatstools (KKL, aanpassing, ruwe commando's, adressen) verschijnen in de expertmodus.
-- 19 talen; instellingen gelden direct.
+- 20 talen; instellingen gelden direct.
 - Laat het weten als er een nieuwe versie is: bij het starten vraagt het GitHub om de nieuwste release en verder niets (geen gegevens
   over jou of de auto); kan in de instellingen worden uitgezet.
 
@@ -231,6 +231,7 @@ Zuiver elektrische auto's hoeven geen OBD-II-emissiegegevens te leveren. Sommige
 - Elke **KKL-kabel (VAG 409.1)**. Kabels op basis van FTDI of CP2102 zijn veel betrouwbaarder op de K-Line dan de
   goedkoopste namaak; voor KWP1281 wordt een echte FTDI FT232RL aanbevolen.
   Ook op een Android-telefoon met een OTG-adapter, alleen om uit te lezen (nieuw in 0.36, nog niet op een auto geprobeerd).
+- De open-source **OpenDIAG-adapter** (ESP32-S3): ELM327 via USB en Bluetooth LE, en zijn J2534-driver. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), print in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Nog niet getest met een auto.
 
 Eigen interfaces zoals Delphi DS150E, Autocom of VAS 5054A worden niet ondersteund, ze spreken geen ELM327.
 
@@ -275,7 +276,7 @@ VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 gebruiken VW TP 2.0 via CAN. 
   byte-voor-byte-handshake na, nepgateways vervangen ENET en DoIP, een nep-J2534-driver dekt het PassThru-pad
   en een Python-ELM327-simulator maakt end-to-end-runs van de app mogelijk.
 - **Eén set vertalingen**: de kern en de interface delen dezelfde vertaalbestanden in
-  `translations/<code>/`, in 19 talen. De kern zoekt zijn teksten op via de Engelse tekst, de interface bouwt
+  `translations/<code>/`, in 20 talen. De kern zoekt zijn teksten op via de Engelse tekst, de interface bouwt
   zijn catalogi uit dezelfde bestanden.
 - **Herkent elke auto**: een VIN-decoder met 1.280 fabrikantcodes en een catalogus van meer dan 8.800
   modelgeneraties sinds 1980 laten zien welke auto is aangesloten en wat ermee werkt.
@@ -291,7 +292,7 @@ VW, Audi, Seat en Skoda van ongeveer 2004 tot 2012 gebruiken VW TP 2.0 via CAN. 
 | Taal | Rust (edition 2024) |
 | Interface | Tauri 2 met React 19 en TypeScript, gebouwd met Vite |
 | Bibliotheken | `serialport` (seriële poorten), `btleplug` (Bluetooth LE), `libloading` (J2534-drivers) |
-| Lokalisatie | Eén set JSON-bestanden in `translations/` voor kern en interface, 19 talen |
+| Lokalisatie | Eén set JSON-bestanden in `translations/` voor kern en interface, 20 talen |
 | Build | Cargo-workspace, npm voor de interface |
 | Tests | `cargo test` tegen gesimuleerde ECU's, nepgateways en een nep-J2534-driver |
 | Tooling | Python 3 (code- en tabelgeneratoren, vertaalcontroles, ELM327-simulator) |
@@ -305,12 +306,14 @@ Wat tot nu toe echt met Caruspex is uitgeprobeerd, eerlijk opgesomd. Al het ande
 | Auto | Interface | Werkt | Nog open | Versie, rapport |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) | gewijzigd in 0.34.1, nog niet bevestigd op de auto | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • VIN, gereedheid en fouten via OBD<br>• fouten gelezen: motor, ABS, airbag, airco, instrumentenpaneel, startonderbreker, comfortsysteem | geprobeerd met een eigen build van de melder, nog niet met een uitgebrachte versie | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, gereedheid en fouten via OBD | afzonderlijke regeleenheden | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL-kabel, VAG 409.1, FTDI FT232R | • fouten gelezen: motor, ABS, airbag, instrumentenpaneel<br>• antwoordt: startonderbreker<br>• meetwaardeblokken | • niet gevonden: airco<br>• gewijzigd in 0.30.0, nog niet bevestigd op de auto | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL-kabel, FTDI FT232R | • fouten gelezen: motor, ABS, airbag, instrumentenpaneel<br>• antwoordt: startonderbreker<br>• meetwaardeblokken | • antwoordt maar soms: ABS<br>• niet gevonden: airco<br>• gewijzigd in 0.30.0, nog niet bevestigd op de auto | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), met logboek |
 | BMW i4 G26 | ENET-netwerkkabel | • 28 regeleenheden met hun fouten<br>• hoogspanningsbatterij en kilometerstand | OBD-waarden via deze kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), met logboek |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) | afzonderlijke regeleenheden | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | livewaarden, gereedheid en fouten via OBD (de auto meldt geen VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL-kabel, VAG 409.1, CH340 | • fouten gelezen: motor, ABS, airbag, airco, instrumentenpaneel, comfortsysteem<br>• fouten gewist: motor, ABS, airbag, airco, comfortsysteem | • antwoordt maar soms: airbag, airco<br>• geprobeerd met een eigen build van de melder, nog niet met een uitgebrachte versie | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | geen, adaptertest zonder auto | OBDLink met de STN2232-chip | chip, firmware en commando's herkend |  |  |
 |  | alle andere adapters en interfaces |  | nog niet in een echte auto getest |  |
 
@@ -329,9 +332,9 @@ Caruspex is een hobbyproject waar ik in mijn vrije tijd aan werk. Sommige dingen
   - elektrische auto's, vooral Tesla Model S en X, BYD, Xpeng en NIO.
 - **Deel een opname.** Neem in de app een sessie op en kies **Opname delen**: dat verwijdert persoonlijke gegevens en laat je zien wat er overblijft voordat er iets je computer verlaat. Opnames laten precies zien hoe een auto antwoordt, zodat ik hem kan ondersteunen zonder hem hier te hebben.
 - **Wijs me op vrije bronnen.** Fabrikantspecifieke foutcodes (bijvoorbeeld van BMW, Opel, Renault, PSA en Volvo), de precieze plek van de OBD-aansluiting en signalen voor meer auto's komen er alleen in uit bronnen die vrij gebruikt mogen worden (CC0, CC BY, CC BY-SA, MIT of publiek domein). Ken je er een, open dan een issue met de link. Het helpt ook als je me vertelt waar de aansluiting in je eigen auto zit.
-- **Verbeter een vertaling.** Caruspex spreekt 19 talen, en de meeste zijn nog door geen enkele moedertaalspreker nagelezen. Klinkt iets vreemd in jouw taal, dan laat [translations/TRANSLATING.md](translations/TRANSLATING.md) zien hoe je het verbetert.
+- **Verbeter een vertaling.** Caruspex spreekt 20 talen, en de meeste zijn nog door geen enkele moedertaalspreker nagelezen. Klinkt iets vreemd in jouw taal, dan laat [translations/TRANSLATING.md](translations/TRANSLATING.md) zien hoe je het verbetert.
 - **Code.** Pull requests zijn welkom, zie [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Trakteer me op een koffie.** Caruspex is gratis en blijft gratis. Heeft het je een bezoek aan de garage bespaard, dan kun je het steunen op [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) of [Ko-fi](https://ko-fi.com/senseiissei).
+- **Trakteer me op een koffie.** Caruspex is gratis en blijft gratis. Heeft het je een bezoek aan de garage bespaard, dan kun je het steunen op [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) of [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -457,7 +460,7 @@ npm --prefix app run build
 ```
 
 De eerste twee zijn opmaak en lints. `tools/i18n_rust.py --strict` faalt als een tekst in de kern ontbreekt in
-de vertaalbestanden of als een vertaling ontbreekt in een van de 19 talen; de interfacebuild controleert zijn eigen
+de vertaalbestanden of als een vertaling ontbreekt in een van de 20 talen; de interfacebuild controleert zijn eigen
 teksten op dezelfde manier als `I18N_STRICT=1` is gezet. Voer `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` en
 `gen_pids.py` uit om de gegenereerde tabellen te verversen; de CI faalt als ze afwijken van wat is ingecheckt.
 
@@ -543,7 +546,7 @@ crates/caruspex-mcp/        De MCP-server voor AI-programma's (caruspex_cli mcp)
 crates/caruspex-cli/        Het opdrachtregelprogramma, met zijn golden-file-tests
 app/src/                    De interface: React 19 en TypeScript (pagina's, shell, state, rapport, i18n)
 app/src-tauri/              De Tauri-applicatie: venster, commando's, updatecontrole, opdrachtregelopties
-translations/               Gedeelde vertaalbestanden voor kern en interface, 19 talen
+translations/               Gedeelde vertaalbestanden voor kern en interface, 20 talen
 data/                       De voertuigcatalogus als met de hand onderhouden CSV, bronnen voor regeleenheden en PID's
 tools/                      Generatoren, vertaalcontroles, scripts voor verpakken, release en schermafbeeldingen, ELM327-simulator
 docs/                       Schermafbeeldingen van de README
@@ -589,10 +592,11 @@ Code, gegevens en vertalingen van:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Meldingen van echte auto's en computers die tot een verbetering leidden: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Meldingen van echte auto's en computers die tot een verbetering leidden: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -620,5 +624,6 @@ De code valt onder de MIT-licentie, zie [LICENSE](LICENSE). De bibliotheken in d
 - Motorcodes uit Wikipedia-artikelen, CC BY-SA 4.0 ([data/engines](data/engines), met artikel en versie in elke regel).
 - Fabrikantcodes van het VIN, gecontroleerd met [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (publiek domein) en [Wikidata](https://www.wikidata.org) (CC0); de codes die alleen de [WMI-lijst op Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) kent, vallen onder CC BY-SA 4.0 en staan apart in [data/wmi](data/wmi). Modellen uit het VIN komen uit tellingen in de open voertuigregisters van Nieuw-Zeeland (NZTA Waka Kotahi), Finland (Traficom), Oekraïne (ministerie van Binnenlandse Zaken) en Spanje (DGT), CC BY; framenummers van auto's voor Japan ook uit de lijsten van het Japanse ministerie van Verkeer [MLIT](https://www.mlit.go.jp/jidosha/), bewerkt, Public Data License 1.0.
 - Afmetingen van voertuigen uit [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Chinese, Japanse en Koreaanse namen van merken en modellen uit [Wikidata](https://www.wikidata.org), CC0; traditionele en vereenvoudigde tekens uit de [Unihan-database](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Lettertypen onder de SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

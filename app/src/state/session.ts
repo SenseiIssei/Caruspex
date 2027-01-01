@@ -8,6 +8,7 @@ import type {
   ConnectRoute,
   FaultRow,
   FreezeFrameRow,
+  FunctionUnit,
   HealthFindingRow,
   J1939IdRow,
   J1939UnitRow,
@@ -28,12 +29,13 @@ import { toast } from "../components/Toast";
 import { t, tn } from "../i18n";
 import { paced } from "../lib/clock";
 import { FrameNotifier } from "../lib/frames";
+import { kklOnlyReads } from "../lib/platform";
 import { createStore, emitApp, useStore } from "../lib/store";
 import { warningTone } from "../lib/tone";
-import { withoutGone } from "../lib/unitFaults";
+import { scanBus, withoutGone } from "../lib/unitFaults";
 import { gradeCaption, type Grade } from "../lib/rating";
 import { RENAMED, generationOf, identifyGeneration, identifyVin, modelKey, unknownTitle, type IdentifiedVehicle } from "../lib/vehicleIdentity";
-import { addCheck, addLimits, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
+import { addCheck, addLimits, addUsual, carKey, dropFuelSearches, findCar, garageStore, isoNow, latestOdometer, rememberConnection, serviceStatus, setDedicatedAdapter, setModel, touchCar, updateCarFingerprint } from "./garage";
 import { carValue, connectSession } from "./carAccess";
 import { limitStore } from "./liveLimits";
 import { noteCleared, noteReturned } from "./repairs";
@@ -69,6 +71,12 @@ export interface UnitVin {
 export interface SessionState {
   link: Link;
   linkText: string;
+  // The unit a KKL cable talks to right now, "01 Motor"; "" while a page has
+  // the cable and has not said which.
+  kklUnit: string;
+  // Which measuring block the values of that connection come from, by PID.
+  // standard: quite the value OBD means by it.
+  kklSources: Readonly<Record<number, { block: number; standard: boolean }>>;
   connected: boolean;
   reconnecting: boolean;
   busy: boolean;
@@ -77,6 +85,8 @@ export interface SessionState {
   protocol: string;
   // Connected through a raw CAN interface: TP 2.0 for older VAG cars works.
   rawCan: boolean;
+  // The adapter reaches the units of older VW, Audi, Seat and Skoda.
+  olderVag: boolean;
   // Connected to a truck over SAE J1939.
   j1939: boolean;
   // J1939: the control units with their lamps, and their identification.
@@ -141,11 +151,22 @@ export interface SessionState {
   // Units the last scan did not ask because that can set off the alarm, and
   // that the user has not asked since.
   udsLeftOut: LeftOutRow[];
+  // What the connection goes through ("elm327", "obdlink" ...), and the units
+  // the pages of the K-line found over a cable of their own.
+  port: string;
+  lineUnits: LineUnit[];
+}
+
+export interface LineUnit extends FunctionUnit {
+  name: string;
+  port: string;
 }
 
 const initial: SessionState = {
   link: "offline",
   linkText: "",
+  kklUnit: "",
+  kklSources: {},
   connected: false,
   reconnecting: false,
   busy: false,
@@ -153,6 +174,7 @@ const initial: SessionState = {
   transport: "",
   protocol: "",
   rawCan: false,
+  olderVag: false,
   j1939: false,
   j1939Units: [],
   j1939Ids: [],
@@ -190,6 +212,8 @@ const initial: SessionState = {
   udsEcus: [],
   udsOtherBuses: [],
   udsLeftOut: [],
+  port: "elm327",
+  lineUnits: [],
 };
 
 export const session = createStore<SessionState>(initial);
@@ -389,6 +413,9 @@ function resetVehicle(): Partial<SessionState> {
     transport: "",
     protocol: "",
     rawCan: false,
+    olderVag: false,
+    kklUnit: "",
+    kklSources: {},
     j1939: false,
     j1939Units: [],
     j1939Ids: [],
@@ -420,6 +447,8 @@ function resetVehicle(): Partial<SessionState> {
     udsEcus: [],
     udsOtherBuses: [],
     udsLeftOut: [],
+    port: "elm327",
+    lineUnits: [],
   };
 }
 
@@ -591,7 +620,7 @@ export function startSession(): void {
   on("log_lines", ({ lines }) => lines.forEach(showLog));
   on("busy", ({ active }) => session.set({ busy: active }));
 
-  on("connected", ({ adapter, transport, protocol, rawCan, stnBuses, route, j1939, again }) => {
+  on("connected", ({ adapter, transport, protocol, rawCan, olderVag, port, stnBuses, route, j1939, again }) => {
     const { newFaults } = session.get();
     if (!again) carBefore = null;
     session.set({
@@ -603,7 +632,9 @@ export function startSession(): void {
       transport,
       protocol,
       rawCan: rawCan === true,
+      olderVag: olderVag === true,
       j1939: j1939 === true,
+      port: port ?? "elm327",
       stnBuses: stnBuses ?? [],
       route: route ?? null,
       connectedAt: isoNow(),
@@ -745,17 +776,35 @@ export function startSession(): void {
   // found on the others for the X-ray view.
   on("uds_scan_started", ({ bus, leftOut }) =>
     session.set((s) => {
-      const scanned = bus ?? "hs";
-      const kept = [...s.udsOtherBuses, ...s.udsEcus].filter((e) => (e.bus ?? "hs") !== scanned);
+      const scanned = scanBus({ bus });
+      const kept = [...s.udsOtherBuses, ...s.udsEcus].filter((e) => scanBus(e) !== scanned);
       return { udsEcus: [], udsOtherBuses: kept, udsLeftOut: leftOut ?? [] };
     }),
   );
   on("uds_ecu_result", ({ row }) =>
     session.set((s) => {
-      const list = s.udsEcus.filter((e) => !(e.request === row.request && e.response === row.response));
+      const list = s.udsEcus.filter((e) => !(e.request === row.request && e.response === row.response && scanBus(e) === scanBus(row)));
       return { udsEcus: [...list, row] };
     }),
   );
+  // The K-line pages: a scan starts its own list over, not the other one.
+  const lineUnit = (unit: LineUnit) =>
+    session.set((s) => ({
+      lineUnits: [...s.lineUnits.filter((u) => !(u.port === unit.port && u.address === unit.address)), unit],
+    }));
+  const forgetLine = (bmw: boolean) => session.set((s) => ({ lineUnits: s.lineUnits.filter((u) => (u.way === "bmw") !== bmw) }));
+  let overAdapter = false;
+  on("scan_started", ({ adapter }) => {
+    overAdapter = adapter === true;
+    forgetLine(false);
+  });
+  on("scan_ecu_result", ({ row }) => {
+    if (!row.present || !row.way) return;
+    const port = overAdapter ? session.get().port : row.way === "tp20" ? "can" : kklOnlyReads ? "kkl-phone" : "kkl";
+    lineUnit({ way: row.way, address: row.address, engine: row.address === 1, name: row.name, port });
+  });
+  on("bmw_scan_started", () => forgetLine(true));
+  on("bmw_unit", ({ row }) => lineUnit({ way: "bmw", address: row.address, engine: false, name: row.name, port: "kdcan" }));
   on("unit_vin", (told) => void import("./unitVin").then((m) => m.takeUnitVin(told)));
   on("uds_left_out_result", ({ request }) =>
     session.set((s) => ({ udsLeftOut: s.udsLeftOut.filter((u) => u.request !== request) })),
@@ -782,6 +831,8 @@ export function startSession(): void {
   });
 
   on("kkl_message", ({ message }) => appendLog(message));
+  on("kkl_unit", ({ name }) => session.set({ kklUnit: name }));
+  on("kkl_sources", ({ sources }) => session.set({ kklSources: Object.fromEntries(sources.map(({ pid, ...source }) => [pid, source])) }));
 
   on("adapter_found", ({ device }) => {
     const values = { ...settingsStore.get().values, lastPort: device };
@@ -805,6 +856,8 @@ export function startSession(): void {
       return;
     }
     session.set({ healthFindings: row.findings });
+    const carId = activeCarId();
+    if (carId && row.usual) addUsual(carId, row.usual);
     fullCheck = { carId: activeCarId(), score: row.score, codes: codesNow(), at: Date.now() };
     toast(t(MW, "Gesundheitscheck fertig: %1 Punkte.", row.score), row.grade === 0 ? "success" : "warning");
     emitApp("dashboard:health", { score: row.score, caption: gradeCaption(row.grade as Grade), findings: row.findings });

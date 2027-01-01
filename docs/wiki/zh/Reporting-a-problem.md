@@ -1,16 +1,17 @@
-<!-- en: f6cd7d37 -->
+<!-- en: c2b7611d -->
 # 报告问题
 
 ## 简单的办法
 
-按标题栏或设置里的 **报告问题**。Caruspex 在你的设备上生成一份报告，并在任何后续动作之前向你展示**确切的文本**。可以补充一句话，然后选择：
+按标题栏或设置里的 **报告问题**。Caruspex 在你的设备上生成一份报告，在做任何处理之前，先把**完整原文**给你看。可以补充一句话，然后选择：
 
 | 方式 | 谁能看到什么 |
 |---|---|
 | **在 GitHub 上报告** | 报告是公开的，并带有你的账号名 |
 | **通过电子邮件发送** | 只有我会收到，并带有你的邮箱地址 |
+| **匿名发送** | 只有我会收到，不带你的姓名；服务器会看到你的 IP 地址，但不会保存 |
 
-你也可以复制或保存它。Caruspex 目前还不能匿名发送报告，因为没有接收用的服务器。较长的报告会以压缩形式附上，即末尾的一长串字符。如果这样仍然太长，Caruspex 会复制它，并告诉你粘贴到哪里。
+你也可以复制或保存它。如果连不上服务器，报告会在你的设备上等待，稍后再发出。较长的报告会以压缩形式附上，即末尾的一长串字符。如果这样仍然太长，Caruspex 会复制它，并告诉你粘贴到哪里。
 
 | 报告里有 | 报告里绝不会有 |
 |---|---|
@@ -21,16 +22,22 @@
 | 最近向汽车发出的请求及其应答 | 你的主目录 |
 | 最近的页面和按钮，以及程序当时在做什么 | 你在其他地方输入的内容 |
 
-## 走哪条路
+## 缺少控制单元或无法连接
+
+点击**检查整辆车**。连接失败时，按钮在错误信息旁边；未找到控制单元时，在起始页上；在报告问题的窗口和设置中也有。打开点火开关，保持停车，等待几分钟。Caruspex 只读取：适配器、车辆、每个数值一次、故障和每个控制单元。
+
+最后会得到**一个文件**，其中包含适配器和车辆的所有应答及时间。你可以先查看全部内容；报告中从不包含的内容，这里也没有。**发送文件**会把它发送到我的服务器，并显示一个编号，你可以在 GitHub 上提到它。如果不成功，**保存并打开邮件**会保存文件、在文件夹中显示它并打开一封发给我的邮件：把文件拖进去。请不要把它发布到 GitHub，那里人人都能看到。
+
+## 选哪种方式
 
 | 情况 | 去哪里 |
 |---|---|
-| 有东西不能用 | [错误报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=bug-report.yml) |
+| 有功能不正常 | [错误报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=bug-report.yml) |
 | 在我的车上能用，或者不能用 | [测试报告](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml) |
-| 我缺少某个功能 | [功能请求](https://github.com/SenseiIssei/Caruspex/issues/new?template=feature-request.yml) |
-| 我有问题 | [讨论区](https://github.com/SenseiIssei/Caruspex/discussions/new?category=questions-and-help) |
+| 我希望增加某个功能 | [功能请求](https://github.com/SenseiIssei/Caruspex/issues/new?template=feature-request.yml) |
+| 我想提问 | [讨论区](https://github.com/SenseiIssei/Caruspex/discussions/new?category=questions-and-help) |
 | 安全漏洞 | 私下提交，见[安全](Security.md) |
-| 有问题，或没有 GitHub 账号 | 写邮件到 [dev@senseiissei.dev](mailto:dev@senseiissei.dev) |
+| 有疑问，或没有 GitHub 账号 | 写邮件到 [dev@senseiissei.dev](mailto:dev@senseiissei.dev) |
 
 德语和英语都可以。
 
@@ -40,7 +47,7 @@
 2. 车辆的品牌、型号、年份和发动机。
 3. 适配器，以及上面印的名称。
 4. 你做了什么、预期是什么、实际发生了什么。
-5. 用 **分享记录** 生成的[记录](Reports-and-recordings.md#recordings)。
+5. 用 **分享录制** 生成的[录制文件](Reports-and-recordings.md#recordings)。
 
 **GitHub 上的一切都是公开的。** 不要发布你的完整 VIN、车牌号或姓名。
 

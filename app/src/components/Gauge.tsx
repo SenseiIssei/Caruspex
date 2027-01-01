@@ -29,6 +29,13 @@ function arcPath(cx: number, cy: number, r: number, from: number, sweep: number)
   return `M ${a.x} ${a.y} A ${r} ${r} 0 ${large} ${clockwise} ${b.x} ${b.y}`;
 }
 
+/** What the number trails to. A value past the end of the scale is still told
+ *  as it is; only the arc ends there. */
+export const gaugeTarget = (value: number | null, lo: number): number => (value !== null && Number.isFinite(value) ? value : lo);
+
+/** The part of the scale the arc covers, 0 to 1. */
+export const gaugeFraction = (value: number, lo: number, hi: number): number => Math.max(0, Math.min(1, (value - lo) / (hi - lo)));
+
 // Everything that only depends on the size.
 function geometry(size: number) {
   const side = size;
@@ -71,7 +78,7 @@ export const Gauge = memo(function Gauge({
   const lo = min;
   const hi = max > min ? max : min + 1;
   const active = value !== null && Number.isFinite(value);
-  const target = active ? Math.min(hi, Math.max(lo, value)) : lo;
+  const target = gaugeTarget(value, lo);
   const shownRef = useRef(target);
   const geo = useMemo(() => geometry(size), [size]);
   const { side, thickness, radius, cx, cy } = geo;
@@ -82,7 +89,7 @@ export const Gauge = memo(function Gauge({
 
   // Puts the needle at v: the value arc and the number.
   const paint = (v: number) => {
-    const fraction = Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+    const fraction = gaugeFraction(v, lo, hi);
     const group = groupRef.current;
     const show = active && fraction > 0.001;
     if (group) group.style.display = show ? "" : "none";
@@ -153,7 +160,7 @@ export const Gauge = memo(function Gauge({
           {unit}
         </text>
       </svg>
-      <div className="gauge-title" style={{ height: titleSpace }}>
+      <div className="gauge-title" style={{ minHeight: titleSpace }}>
         {title}
       </div>
     </div>

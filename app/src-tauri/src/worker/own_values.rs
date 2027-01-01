@@ -679,6 +679,12 @@ impl Worker {
             .find(|s| s.pid == pid && self.stands_in(s))
     }
 
+    /// Whether this standard PID may be asked: the car says it has it, or has
+    /// not said yet which it has, and the connection can answer it.
+    fn car_has(&self, pid: i32) -> bool {
+        (self.supported.is_empty() || self.supported.contains(&pid)) && !self.kkl_leaves_out(pid)
+    }
+
     /// Splits what the pages and active calibration curves asked for into the
     /// standard PIDs and the values that stand in for one.
     pub(super) fn share_out(&mut self) {
@@ -1292,12 +1298,11 @@ impl Worker {
                 .iter()
                 .find(|s| s.enabled)
                 .is_some_and(|s| s.uses_input());
-            let native =
-                if native_needed && (self.supported.is_empty() || self.supported.contains(&pid)) {
-                    self.with_obd(|o| o.read_live(pid)).map(|v| v.value)
-                } else {
-                    None
-                };
+            let native = if native_needed && self.car_has(pid) {
+                self.with_obd(|o| o.read_live(pid)).map(|v| v.value)
+            } else {
+                None
+            };
             let value = self.evaluate_pid_chain(pid, &stages, list, readings, native);
             if pid == 0x2F && value.is_none() {
                 // The delivered fuel level has no value: not the last one.
@@ -1343,12 +1348,11 @@ impl Worker {
                 .iter()
                 .find(|s| s.enabled)
                 .is_some_and(|s| s.uses_input());
-            let native =
-                if native_needed && (self.supported.is_empty() || self.supported.contains(&pid)) {
-                    self.with_obd(|o| o.read_live(pid)).map(|v| v.value)
-                } else {
-                    None
-                };
+            let native = if native_needed && self.car_has(pid) {
+                self.with_obd(|o| o.read_live(pid)).map(|v| v.value)
+            } else {
+                None
+            };
             // Never silently fall back to native when an enabled chain gives no value.
             if let Some(value) = self.evaluate_pid_chain(pid, &stages, &list, &readings, native) {
                 self.emit_live(&[to_row(&value)]);

@@ -266,6 +266,45 @@ fn kwp1281_blocks_show_kind_and_length_only() {
 }
 
 #[test]
+fn the_bytes_of_a_measuring_block_stay() {
+    for (line, shown) in [
+        (
+            "   <- Block E7, 6 Bytes: 01 12 F4 24 .. ..",
+            "<- block E7, 6 bytes: 01 12 F4 24 .. ..",
+        ),
+        ("   <- Block E7, 12 octets", "<- block E7, 12 bytes"),
+        // Only in the shape the driver writes, and only of this block.
+        (
+            "   <- Block E7, 17 Bytes: WAUZZZ8Z01N000417",
+            "<- block E7, 17 bytes",
+        ),
+        ("   <- Block E7, 3 Bytes: .. 12 F4", "<- block E7, 3 bytes"),
+        (
+            "   <- Block E7, 15 Bytes: 01 12 F4 01 12 F4 01 12 F4 01 12 F4 01 12 F4",
+            "<- block E7, 15 bytes",
+        ),
+        ("   <- Block F6, 3 Bytes: 57 41 55", "<- block F6, 3 bytes"),
+    ] {
+        assert_eq!(trace(&[line]), [shown]);
+    }
+}
+
+#[test]
+fn different_measuring_blocks_are_not_the_same_line_again() {
+    let ask = "   -> Block 29 (Zähler 0A)";
+    let block = |fields: &str| format!("   <- Block E7, 6 Bytes: {fields}");
+    let (two, three) = (block("01 12 F4 02 27 FE"), block("01 12 F3 12 1E FA"));
+    let six = block("06 83 64 1A 28 75");
+    // Three groups one after another all stay.
+    let out = trace(&[ask, &two, ask, &three, ask, &six]);
+    assert_eq!(out.len(), 6, "{out:?}");
+    // The same group read on and on is one, whatever its values are.
+    let faster = block("01 31 FD 02 20 F9");
+    let out = trace(&[ask, &two, ask, &faster, ask, &two, ask, &faster]);
+    assert_eq!(out.len(), 2, "{out:?}");
+}
+
+#[test]
 fn values_codes_and_refusals_stay() {
     for (line, shown) in [
         (
@@ -1073,4 +1112,75 @@ fn short_numbers_of_a_device_or_a_workshop_go() {
     }
     let sent = trace(&["  > ATI   ->   ELM327 v1.5 SN12345 | "]);
     assert_eq!(sent, ["> ATI -> ELM327 v1.5 <removed>"]);
+}
+
+/// Commands of an STN chip are no VIN written in groups, and the log says
+/// what they asked.
+#[test]
+fn commands_of_an_stn_chip_are_not_taken_for_a_vin() {
+    let text = |t: &str| clean_text(t, &Known::default());
+    for line in [
+        "STP 21|STPBR 10400|STPTO 300",
+        "STP 53 STPBR 500000 OK",
+        "STPX H:740,D:1000021A9B,R:1",
+        "Umgeschaltet mit STPX D:2101,R:1,T:55",
+    ] {
+        let clean = text(line);
+        assert!(!clean.contains("<VIN>"), "{line}: {clean}");
+        assert!(clean.contains("STP"), "{line}: {clean}");
+    }
+    // A VIN in groups still goes.
+    assert!(text("WVW ZZZ 1K Z 6W 123456").starts_with("<VIN>"));
+
+    let mut view = LogView::default();
+    for (line, shown) in [
+        (
+            "  > STP 21|STPBR 10400   ->   OK | OK | ",
+            "  > STP21 | STPBR10400 -> OK | OK",
+        ),
+        (
+            "  > STPX H:8210F1, D:1800FF00, T:300, R:1   ->   5800 | ",
+            "  > STPX H:8210F1 T:300 R:1: 18 00 FF 00 -> 5800",
+        ),
+        (
+            "  > STPX H:8217F1, D:1A9B   ->   NO DATA | ",
+            "  > STPX H:8217F1: 1A 9B -> NO DATA",
+        ),
+        (
+            "  > STPX H:7E0, D:22F190   ->   7F2278 | ",
+            "  > STPX H:7E0: 22 F1 90 -> 7F2278",
+        ),
+        ("  > ATKW   ->   1:EF 2:8F | ", "  > ATKW -> 1:EF 2:8F"),
+    ] {
+        assert_eq!(view.line(line), shown);
+    }
+    // The answer stays hidden where it names the car.
+    let vin: String = "WVWZZZ1KZ6W123456"
+        .bytes()
+        .map(|b| format!("{b:02X}"))
+        .collect();
+    let line = view.line(&format!("  > STPX H:7E0, D:22F190   ->   62F190{vin} | "));
+    assert!(line.contains("hidden"), "{line}");
+    assert!(!line.contains("3132"), "{line}");
+}
+
+#[test]
+fn the_k_line_through_an_obdlink_keeps_nothing_private() {
+    // "AUZ7Z0A1234567" and a VIN, as `StnKLine` writes them into the log.
+    let id = "41 55 5A 37 5A 30 41 31 32 33 34 35 36 37";
+    let vin = "57 56 57 5A 5A 5A 31 4B 5A 36 57 31 32 33 34 35 36";
+    let mut view = caruspex_record::LogView::new(String::new());
+    for line in [
+        format!("   K 8261F11A9BF0 <- 92 F1 61 5A 9B {id} 00"),
+        format!("   K <- 92 F1 61 5A 9B {id} 00"),
+        format!("   K 8261F11A90E5 <- 93 F1 61 5A 90 {vin} 00"),
+        format!("   K <- 93 F1 61 5A 90 {vin} 00"),
+    ] {
+        let shown = view.line(&line);
+        println!("{shown}");
+        assert!(!shown.contains("31 32 33"), "{shown}");
+    }
+    for line in ["   STN ATKW <- 1:6B 2:8F", "   STN STP 22 <- OK"] {
+        println!("{}", view.line(line));
+    }
 }

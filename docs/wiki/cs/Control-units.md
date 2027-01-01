@@ -34,7 +34,7 @@ Caruspex použije seznam adres rozpoznané značky. Můžete také prohledat vš
 |---|---|
 | většina aut přibližně od roku 2008 | ELM327 nebo OBDLink přes CAN (UDS) |
 | VW, Audi, Seat, Škoda, přibližně 2004 až 2012 | VW TP 2.0 přes adaptér nebo CAN rozhraní |
-| VW, Audi, Seat, Škoda, přibližně 1990 až 2004 | kabel KKL, viz [Starší vozy VW a BMW](Older-VW-and-BMW-cars.md) |
+| VW, Audi, Seat, Škoda, přibližně 1990 až 2004 | OBDLink, kabel KKL, viz [Starší vozy VW a BMW](Older-VW-and-BMW-cars.md) |
 | BMW a Mini od řady F | kabel ENET nebo ELM327 |
 | auta s DoIP, přibližně od roku 2016 | síťový kabel; seznamy adres jsou zatím krátké |
 | nákladní vozy a autobusy | SAE J1939 |

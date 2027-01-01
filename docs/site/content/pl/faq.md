@@ -10,7 +10,7 @@ Dla większości osób najlepszym startem jest ELM327 na USB z układem FTDI lub
 
 ## Czy zadziała z moim autem?
 
-Każde auto z OBD-II lub EOBD działa w zakresie silnika: w Europie benzynowe od 2001 roku i diesle od 2004, w USA od 1996. Starsze auta koncernu VW od około 1990 roku działają przez kabel KKL. Strona **Pojazdy** mówi, która droga działa dla danego auta. Motocykle od Euro 5 działają z kablem adaptera do ich wtyczki diagnostycznej.
+Każde auto z OBD-II lub EOBD działa w zakresie silnika: w Europie benzynowe od 2001 roku i diesle od 2004, w USA od 1996, w Japonii nowe modele od października 2008. Starsze auta koncernu VW od około 1990 roku działają przez kabel KKL. Strona **Pojazdy** mówi, która droga działa dla danego auta. Motocykle od Euro 5 działają z kablem adaptera do ich wtyczki diagnostycznej.
 
 ## Czy przetestowano go na moim aucie?
 

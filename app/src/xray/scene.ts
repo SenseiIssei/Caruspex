@@ -22,6 +22,7 @@ import { requestBody } from "./body/request";
 import type { Aside } from "./aside";
 import { disposeTree } from "./dispose";
 import { endGlow, glow } from "./glow";
+import type { PartTarget } from "./faultParts";
 import type { PackedPart } from "./parts";
 import { partsInput, wheelKey } from "./parts/input";
 import { requestDetails } from "./parts/request";
@@ -98,6 +99,10 @@ export interface FrameStats {
 
 export interface Highlight {
   zones: CarZone[];
+  // The parts the faults speak of, by the places faultParts.ts found.
+  targets: PartTarget[];
+  // The part the camera looks at.
+  focusTarget: PartTarget | null;
   // The zone or unit the camera looks at; everything else steps back.
   focusZone: CarZone | null;
   focusEcu: string | null;
@@ -326,6 +331,8 @@ function floorTexture(light: boolean, accent: string): THREE.Texture {
 
 // How long found faults pulse before they glow steadily.
 const PULSE_MS = 14_000;
+// How wide the light over a faulty part that is not drawn is (metres).
+const SPOT_SIZE = 0.34;
 // Between two frames when a glow is all that changes: it swells over more than
 // a second, so 25 to 30 frames a second look the same as 170.
 const GLOW_MS = 33;
@@ -345,6 +352,8 @@ export class XrayScene {
   private wheelGroup = new THREE.Group();
   private floorGroup = new THREE.Group();
   private networkGroup = new THREE.Group();
+  // The glowing spots of faulty parts that are not drawn.
+  private spotGroup = new THREE.Group();
   private packetGroup = new THREE.Group();
   private glass: THREE.ShaderMaterial[] = [];
   private partMeshes = new Map<string, THREE.Mesh>();
@@ -372,7 +381,7 @@ export class XrayScene {
   private settling = false;
   // What the buttons and the legend over the view leave free, in pixels.
   private room: { top: number; bottom: number } | null = null;
-  private highlight: Highlight = { zones: [], focusZone: null, focusEcu: null, selectedEcu: null };
+  private highlight: Highlight = { zones: [], targets: [], focusTarget: null, focusZone: null, focusEcu: null, selectedEcu: null };
   private visible: Record<Layer, boolean> = { body: true, drivetrain: true, cooling: true, energy: true, electrics: true, network: true };
   private layout: CarLayout | null = null;
   private tween: Tween | null = null;
@@ -492,6 +501,7 @@ export class XrayScene {
     this.layerGroups.get("network")!.add(this.networkGroup);
     this.layerGroups.get("network")!.add(this.packetGroup);
     this.scene.add(this.wheelGroup);
+    this.scene.add(this.spotGroup);
     this.scene.add(this.floorGroup);
     this.sectionGroup.visible = false;
     this.scene.add(this.sectionGroup);
@@ -1279,13 +1289,16 @@ export class XrayScene {
   private applyHighlight(): void {
     const h = this.highlight;
     const hit = new Set(h.zones);
+    const parts = new Set(h.targets.flatMap((t) => t.parts));
+    const wheels = new Set(h.targets.flatMap((t) => t.wheels));
     const focus = h.focusZone;
-    const anyFocus = focus !== null || h.focusEcu !== null;
+    const near = h.focusTarget;
+    const anyFocus = focus !== null || near !== null || h.focusEcu !== null;
     for (const [id, mesh] of this.partMeshes) {
       const info = this.partInfo.get(id)!;
       const mat = mesh.material as THREE.MeshStandardMaterial;
-      const affected = info.zones.some((z) => hit.has(z));
-      const focused = focus !== null && info.zones.includes(focus);
+      const affected = parts.has(id) || info.zones.some((z) => hit.has(z));
+      const focused = (focus !== null && info.zones.includes(focus)) || (near !== null && (near.parts.includes(id) || near.near === id));
       mesh.userData.affected = affected;
       mat.opacity = anyFocus && !focused ? Math.min(info.baseOpacity, 0.28) : info.baseOpacity;
       mat.depthWrite = mat.opacity >= 1;
@@ -1294,10 +1307,11 @@ export class XrayScene {
         mat.emissiveIntensity = info.glow;
       }
     }
-    for (const g of this.wheelGroup.children) {
-      g.userData.affected = hit.has(CarZone.Wheels);
+    this.wheelGroup.children.forEach((g, i) => {
+      g.userData.affected = hit.has(CarZone.Wheels) || wheels.has(i);
       if (!g.userData.affected) endGlow(g);
-    }
+    });
+    this.placeSpots();
     // Faults found anew pulse for a while.
     this.pulseUntil = performance.now() + PULSE_MS;
     for (const m of this.glass) m.uniforms.uFade!.value = anyFocus ? 0.55 : 1;
@@ -1309,6 +1323,46 @@ export class XrayScene {
       mesh.scale.setScalar(h.selectedEcu === key || h.focusEcu === key ? 1.35 : 1);
     }
     this.invalidate();
+  }
+
+  // A soft red light where a faulty part sits that is not drawn itself. It
+  // shines through the parts in front of it.
+  private placeSpots(): void {
+    for (const child of [...this.spotGroup.children]) {
+      this.spotGroup.remove(child);
+      (child as THREE.Sprite).material.dispose();
+    }
+    for (const t of this.highlight.targets) {
+      if (!t.spot) continue;
+      const material = new THREE.SpriteMaterial({
+        map: this.glow,
+        color: this.tint(this.palette.bad),
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        // Light added to a light background is not seen.
+        blending: this.palette.light ? THREE.NormalBlending : THREE.AdditiveBlending,
+        toneMapped: false,
+      });
+      const sprite = new THREE.Sprite(material);
+      sprite.position.set(...t.spot);
+      sprite.scale.setScalar(SPOT_SIZE);
+      sprite.renderOrder = 12;
+      sprite.userData.spot = t.spot;
+      sprite.userData.near = t.near;
+      this.spotGroup.add(sprite);
+    }
+    this.moveSpots();
+  }
+
+  // In the exploded view a spot goes with the part it belongs to.
+  private moveSpots(): void {
+    const k = ease(this.explodeT);
+    for (const sprite of this.spotGroup.children) {
+      sprite.position.set(...(sprite.userData.spot as Vec3));
+      const part = this.explodeMeshes.find((e) => e.mesh.name === sprite.userData.near);
+      if (part) sprite.position.addScaledVector(part.offset, k);
+    }
   }
 
   setLabels(labels: XrayLabel[]): void {
@@ -1444,6 +1498,7 @@ export class XrayScene {
   private applyExplode(): void {
     const k = ease(this.explodeT);
     for (const e of this.explodeMeshes) e.mesh.position.copy(e.home).addScaledVector(e.offset, k);
+    this.moveSpots();
     this.invalidate();
   }
 
@@ -1865,6 +1920,10 @@ export class XrayScene {
       if (!g.userData.affected) continue;
       animating ||= pulsing;
       glow(g, bad, 0.2 + pulse * 0.6);
+    }
+    for (const sprite of this.spotGroup.children) {
+      (sprite as THREE.Sprite).material.opacity = 0.35 + pulse * 0.6;
+      animating ||= pulsing;
     }
     for (const [key, mesh] of this.ecuMeshes) {
       const node = this.ecuNodes.get(key)!;

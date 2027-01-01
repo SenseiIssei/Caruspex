@@ -134,6 +134,7 @@ impl Worker {
                 "transport": transport,
                 "protocol": protocol,
                 "rawCan": self.can_link.is_some(),
+                "port": self.port().key(),
                 "stnBuses": Vec::<String>::new(),
                 "route": route,
                 "j1939": true,
@@ -160,6 +161,7 @@ impl Worker {
             self.facts.protocols_tried = trace.protocols_tried;
             self.facts.bus_error = trace.bus_error;
         }
+        self.facts.only_echo |= trace.only_echo;
         if let Err(error) = result {
             self.elm.disconnect();
             return Err(error);
@@ -377,6 +379,7 @@ impl Worker {
             fault_count: active_count as i32,
             monitor_names: Vec::new(),
             monitor_ready: Vec::new(),
+            diesel: true,
         };
         self.emit("status", json!({ "row": status }));
         self.emit("faults", json!({ "rows": rows }));
@@ -550,7 +553,7 @@ impl Worker {
     }
 
     pub(super) fn emit_truck_values(&mut self) {
-        let Some(values) = self.with_truck(|s, _| s.values()) else {
+        let Some(values) = self.with_truck(|s, _| s.fresh_values()) else {
             return;
         };
         let time = app_seconds();
@@ -765,6 +768,33 @@ mod tests {
         );
         worker.handle(Job::Close);
         assert!(!worker.truck_connected());
+    }
+
+    /// Ignition off: nothing comes any more, and the last engine speed was
+    /// sent on as a new one with every tick.
+    #[test]
+    fn a_truck_that_stopped_sending_has_no_new_values() {
+        let (mut worker, sink) = truck_worker();
+        worker.handle(Job::ReadDetails);
+        worker.truck_tick();
+        let has = |rows: &[Value], spn: u32| {
+            let rows = rows.last().unwrap()["rows"].as_array().unwrap();
+            rows.iter().any(|v| v["spn"] == spn)
+        };
+        assert!(has(&sink.take("j1939_values"), 190));
+        assert!(!sink.take("live_values").is_empty());
+
+        worker
+            .truck_session
+            .set_fresh_for(std::time::Duration::from_millis(1));
+        std::thread::sleep(std::time::Duration::from_millis(20));
+        worker.emit_truck_values();
+        let rows = sink.take("j1939_values");
+        assert!(!has(&rows, 190), "{rows:?}");
+        assert!(has(&rows, 247), "the engine hours still stand");
+        let live = sink.take("live_values");
+        let speed = live.iter().flat_map(|v| v["rows"].as_array().unwrap());
+        assert!(speed.into_iter().all(|row| row["pid"] != 0x0C), "{live:?}");
     }
 
     #[test]

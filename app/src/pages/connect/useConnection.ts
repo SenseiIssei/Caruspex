@@ -10,6 +10,7 @@ import { useBackendEvent } from "../../lib/hooks";
 import { halfWidth } from "../../lib/typing";
 import { navigate } from "../../shell/nav";
 import { garageStore, rememberedRoute } from "../../state/garage";
+import { connectBy, forgetWay } from "../../state/wholeCheckOpen";
 import { applySettings, markConnecting, setProMode, settingsStore, useSession } from "../../state/session";
 import { type BleChoice, autoBle, CAN_WIFI, canFdPossible, protocolOrderFor, rememberMode, wifiAddress, type ConnectLatest, type ConnectOverride } from "./shared";
 import type { Bluetooth } from "./useBluetooth";
@@ -102,7 +103,18 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
       const route = rememberedRoute(garageStore.get().cars, kind);
       return route && fits(route) ? route : undefined;
     };
+    // How to connect, which "Auto komplett prüfen" can do once more.
+    let way: (() => void) | undefined;
     switch (override?.mode ?? s.mode) {
+      case "kkl": {
+        // No ELM327 in the cable and only one protocol, so no order. The port
+        // is not kept as lastPort: auto-connect looks for an ELM327 there.
+        const device = override?.port ?? s.port;
+        markConnecting(device ? t(MW, "Verbinde über %1 ...", device) : t(MW, "Suche den Adapter an allen Anschlüssen ..."));
+        const route = remembered("kkl", (r) => !device || r.device === device);
+        way = () => void call("open_kkl_obd", { device, remembered: route });
+        break;
+      }
       case "bmw":
         // The K+DCAN and KKL cable talk to the units on the BMW page.
         setProMode(true);
@@ -114,7 +126,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         // Remember the port so auto-connect knows where to go next time.
         if (device && values.lastPort !== device) void applySettings({ ...values, lastPort: device });
         const route = remembered("serial", (r) => !device || r.device === device);
-        void call("open_serial", { device, baud: values.baudOverride, protocolOrder: order, remembered: route, truck: truckRateArg });
+        way = () => void call("open_serial", { device, baud: values.baudOverride, protocolOrder: order, remembered: route, truck: truckRateArg });
         break;
       }
       case "wifi": {
@@ -126,7 +138,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         const { host, port } = address;
         markConnecting(t(MW, "Verbinde mit %1:%2 ...", host, port));
         const route = remembered("tcp", (r) => r.device === `${host}:${port}`);
-        void call("open_tcp", { host, port, protocolOrder: order, remembered: route, truck: truckRateArg });
+        way = () => void call("open_tcp", { host, port, protocolOrder: order, remembered: route, truck: truckRateArg });
         break;
       }
       case "demo":
@@ -148,7 +160,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         const spec = `${device}${fd}@${rate}`;
         markConnecting(t(MW, "Verbinde über das CAN-Interface %1 ...", spec));
         const route = remembered("can", (r) => r.device.split("@")[0] === device);
-        void call("open_can", { spec, protocolOrder: order, remembered: route, truck: truckRateArg });
+        way = () => void call("open_can", { spec, protocolOrder: order, remembered: route, truck: truckRateArg });
         break;
       }
       case "enet": {
@@ -160,7 +172,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         }
         markConnecting(host ? t(MW, "Verbinde über ENET mit %1 ...", host) : t(MW, "Suche den BMW über ENET ..."));
         const route = remembered("enet", (r) => !host || r.device === host);
-        void call("open_enet", { host, protocolOrder: order, remembered: route });
+        way = () => void call("open_enet", { host, protocolOrder: order, remembered: route });
         break;
       }
       case "ble": {
@@ -169,7 +181,7 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
           item.id ? t(MW, "Verbinde über Bluetooth mit %1 ...", item.name || item.id) : t(MW, "Suche einen Bluetooth-Adapter ..."),
         );
         const route = remembered("ble", (r) => !item.id || r.device === item.id);
-        void call("open_ble", { id: item.id, name: item.name, kinds: item.kinds, confirmed: !!item.id, protocolOrder: order, remembered: route, truck: truckRateArg });
+        way = () => void call("open_ble", { id: item.id, name: item.name, kinds: item.kinds, confirmed: !!item.id, protocolOrder: order, remembered: route, truck: truckRateArg });
         break;
       }
       case "replay": {
@@ -183,6 +195,8 @@ export function useConnection(latest: RefObject<ConnectLatest>, withBluetooth: B
         break;
       }
     }
+    if (way) connectBy(way);
+    else forgetWay();
     onConnecting();
   };
 

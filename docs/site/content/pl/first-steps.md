@@ -6,7 +6,7 @@ Nie potrzebujesz auta, żeby się rozejrzeć. Na stronie **Połącz** wybierz **
 
 ## 2. Wybierz język i tryb
 
-Caruspex używa języka twojego systemu. W **Ustawieniach** możesz wybrać jeden z 19 języków oraz jasny lub ciemny wygląd; obie zmiany działają od następnego uruchomienia.
+Caruspex używa języka twojego systemu. W **Ustawieniach** możesz wybrać jeden z 20 języków oraz jasny lub ciemny wygląd; obie zmiany działają od następnego uruchomienia.
 
 **Tryb początkujący** pokazuje strony na co dzień. **Tryb profesjonalny** dodaje narzędzia warsztatowe: strony KKL, adaptację, surowe polecenia adaptera i adresy sterowników.
 

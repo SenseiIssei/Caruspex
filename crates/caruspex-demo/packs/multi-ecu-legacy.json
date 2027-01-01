@@ -23,7 +23,10 @@
       "request_header": "686AF1",
       "response_header": "486B18",
       "functional": true,
-      "collision": "data_error",
+      "requests": [
+        { "request": "010D", "reply": { "bytes": "410D10" }, "collision": "data_error" }
+      ],
+      "dtcs": { "stored": ["P0715"], "pending": [], "permanent": [] },
       "mode01": {
         "supported": ["00", "0D"],
         "values": {

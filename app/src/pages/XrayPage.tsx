@@ -17,10 +17,11 @@ import { useBackendEvent, usePageActive } from "../lib/hooks";
 import { useThemeVersion } from "../lib/theme";
 import { bodyStyleFor } from "../lib/vehicleIdentity";
 import { useSession } from "../state/session";
+import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
 import { EcuKind, LAYERS, buildLayout, type BusKind, type CarLayout, type Layer } from "../xray/layout";
 import type { SectionAxis } from "../xray/scene";
 import { bodyVariants } from "../xray/shape";
-import { useReducedMotion } from "./xray/support";
+import { placeFindings, useReducedMotion } from "./xray/support";
 import { useXrayCar } from "./xray/useXrayCar";
 import { useXrayUnits } from "./xray/useXrayUnits";
 import { useXrayScene } from "./xray/useXrayScene";
@@ -130,9 +131,10 @@ export default function XrayPage() {
   const { liveRows, liveOn, toggleLive } = useXrayLive({ active, connected, supported });
 
   // --- Findings and the guided check ---------------------------------------------------
+  const placed = useMemo(() => placeFindings(layout, zoneFindings, identity?.codeBrand ?? ""), [layout, zoneFindings, identity?.codeBrand]);
   const { tour, setTour, steps, step, startCheck, endTour } = useXrayTour({
     layout,
-    zoneFindings,
+    placed,
     liveRows,
     connected,
     active,
@@ -162,14 +164,14 @@ export default function XrayPage() {
   };
 
   // --- Highlight and labels ------------------------------------------------------------
-  const selectedEcu = useXrayLabels({ sceneRef, layout, zones, zoneFindings, liveRows, step, selected, hovered, mode, layers });
+  const selectedEcu = useXrayLabels({ sceneRef, layout, placed, liveRows, step, selected, hovered, mode, layers });
 
   // --- Scan ---------------------------------------------------------------------------------------
   const brand = identity?.codeBrand ?? "";
   const startScan = useCallback(async () => {
     if (!connected) return;
-    const family = await call("brand_family", { brand }).catch(() => "");
-    void call("scan_uds", { family });
+    const family = brand ? await call("brand_family", { brand }).catch(() => "") : AUTO_FAMILY;
+    void searchUnits(family);
   }, [connected, brand]);
 
   // Entries from other pages and the switches of the command line.

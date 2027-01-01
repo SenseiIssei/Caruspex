@@ -2,13 +2,15 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
 import { t, tn } from "../i18n";
 import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
 import { isShortVin } from "../lib/vin";
+import { isModelHere, isWayHere } from "./backupPlaces";
 import { joinLimits, withReading } from "./limitHistory";
+import { joinUsual, withUsual } from "./usualValues";
 import { carValue, connectGarage, fuelLogConsumptionOf, type CarValueName } from "./carAccess";
 
 const G = "caruspex::Garage";
@@ -440,6 +442,7 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
     joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
     if (before.scans && now.scans) joined.scans = joinScans(before.scans, now.scans);
     if (before.limits && now.limits) joined.limits = joinLimits(before.limits, now.limits);
+    if (before.usual && now.usual) joined.usual = joinUsual(before.usual, now.usual);
     if (before.repairs && now.repairs) joined.repairs = joinRepairs(before.repairs, now.repairs);
     if (before.fingerprint && now.fingerprint) joined.fingerprint = mergeFingerprint(before.fingerprint, now.fingerprint);
     cars[i] = joined;
@@ -554,6 +557,14 @@ export function addLimits(vin: string, rows: MonitorRow[], when = isoNow()): voi
   });
 }
 
+// The warm idle values of a health check, for what is usual for this car.
+export function addUsual(vin: string, rows: UsualRow[], when = isoNow()): void {
+  changeCar(vin, (car) => {
+    const usual = withUsual(car.usual, rows, when);
+    return usual && { ...car, usual };
+  });
+}
+
 export function setNote(vin: string, note: string): void {
   changeCar(vin, (car) => ({ ...car, note }));
 }
@@ -637,7 +648,7 @@ export function setBoards(vin: string, boards: GarageBoard[]): void {
 
 // The kinds of connection worth remembering; the demo car and recordings
 // need no search.
-export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet"];
+export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet", "kkl"];
 
 // Notes the way the connection to this car went, for the next connect.
 export function rememberConnection(vin: string, route: ConnectRoute | null, adapter: string): void {
@@ -1130,6 +1141,7 @@ const BACKUP_LOADING = {
   checks: "union",
   scans: "union",
   limits: "union",
+  usual: "union",
   repairs: "union",
   dedicatedAdapters: "union",
   cleared: "keep",
@@ -1163,7 +1175,7 @@ const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unkn
   note: { name: "Note", valid: isFilledText },
   bodyStyle: { name: "BodyStyle", valid: (v) => Number.isInteger(v) && (v as number) >= 0 },
   model: { name: "Model", valid: isFilledText },
-  xrayModel: { name: "XrayModel", valid: (v) => typeof v === "string" && v !== "" && /\.(glb|gltf)$/i.test(v) && !/^[\\/]{2}/.test(v) },
+  xrayModel: { name: "XrayModel", valid: isModelHere },
   xrayModelTurned: { name: "XrayModel", valid: (v) => typeof v === "boolean" },
   tankLitres: { name: "TankCapacity", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 },
   tankSizeSource: { name: "TankSizeSource", valid: (v) => v === "user" || v === "derived" },
@@ -1205,6 +1217,8 @@ export interface GarageRecordNotice {
 export interface GarageImportReport {
   changes: GarageRecordChange[];
   notices: GarageRecordNotice[];
+  // The garage as it would be with the backup.
+  cars?: GarageCar[];
 }
 
 // The valid single values of a car out of a backup, as the backup gives them.
@@ -1576,12 +1590,12 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";
   if (text(c.model)) out.model = c.model;
   if (text(c.vinUnit)) out.vinUnit = c.vinUnit;
-  if (text(c.xrayModel) && /\.(glb|gltf)$/i.test(c.xrayModel) && !/^[\\/]{2}/.test(c.xrayModel)) {
+  if (isModelHere(c.xrayModel)) {
     out.xrayModel = c.xrayModel;
     if (c.xrayModelTurned === true) out.xrayModelTurned = true;
   }
   const way = c.connection;
-  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device)) {
+  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device) && isWayHere(way)) {
     const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
     out.connection = {
       kind: way.kind,
@@ -1750,6 +1764,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
         ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
         ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
+        ...(Array.isArray(c.usual) && c.usual.length ? { usual: joinUsual([], c.usual) } : {}),
         ...ownWords(c),
         ...restoredValues(c),
         ...clearing(c.cleared),
@@ -1808,6 +1823,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     }
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.usual) mine.usual = joinUsual(mine.usual, car.usual);
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.repairs) mine.repairs = joinRepairs(mine.repairs, car.repairs);
     restoreCarSettings(entry, raw, car, mine, report, mode);
@@ -1822,6 +1838,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     }
     count++;
   }
-  if (!mode.preview) commit(cars);
+  if (mode.preview) report.cars = cars;
+  else commit(cars);
   return count;
 }

@@ -1,4 +1,5 @@
-//! The fault list of the Saab 9-3 from 2003 on, over GM's older service A9.
+//! The fault list of GM cars and the Saab 9-3 from 2003 on, over GM's older
+//! service A9.
 //!
 //! These cars refuse the UDS service 19. Their control units list the faults
 //! on `A9 81 <mask>` instead, in a way of their own: every fault is one CAN
@@ -14,7 +15,10 @@
 //!
 //! Two independent sources, both MIT: github.com/roffe/gocan at e0a004e
 //! (the engine only) and github.com/jbsanderson92/openLAN93ng at 8d74b22.
-//! No source shows a recording, and it has not been tested on a car.
+//! A third one, github.com/parhipov/OBDScanner at af1ca44 (MIT), reads the
+//! units of a Cadillac CTS that way: on that car the body unit listed five
+//! faults, and once three of them got lost on the way although the end came.
+//! No source shows a recording, and Caruspex has not tested it on a car.
 //!
 //! Nothing but A9 81 is ever sent here. A9 82 would set up a message the unit
 //! keeps sending, so it has no place in Caruspex.
@@ -25,8 +29,7 @@ use caruspex_link::elm327::ElmStatus;
 
 use crate::uds::{UdsDtc, at_ok, cut_list_error, decode_uds_dtc, no_data, nrc_text, raw_frame};
 
-/// Stored faults. The engine is asked for the current ones as well, as both
-/// sources do.
+/// The bits of the status byte that count here.
 const STORED: u8 = 0x10;
 const CURRENT: u8 = 0x02;
 
@@ -42,6 +45,8 @@ struct FaultList {
     dtcs: Vec<UdsDtc>,
     /// The frame that ends the list was there.
     complete: bool,
+    /// A line was no whole frame: it may have been a fault.
+    garbled: bool,
     /// The last refusal, 78 (still working) included.
     refusal: Option<u8>,
 }
@@ -53,11 +58,7 @@ pub(crate) fn read_fault_list(
     elm: &mut Elm327,
     unit: &EcuDefinition,
 ) -> Result<Vec<UdsDtc>, String> {
-    let mask = if unit.request == 0x7E0 {
-        STORED | CURRENT
-    } else {
-        STORED
-    };
+    let mask = unit.gm_fault_mask;
     let list_id = 0x500 | (unit.response & 0xFF);
     // Both ids at once: only the bits in which they differ stay open.
     let open = 0x7FF & !((unit.response ^ list_id) & 0x7FF);
@@ -79,6 +80,9 @@ pub(crate) fn read_fault_list(
         at_ok(elm, LISTEN);
         let request = raw_frame(&[0x03, 0xA9, 0x81, mask]);
         let mut result = Err(no_data());
+        // Every frame is a whole fault, so what a first try heard is right even
+        // when the rest of it got lost.
+        let mut faults: Vec<UdsDtc> = Vec::new();
         // Asked again once when the end did not come: a unit that was still
         // working, or a lost frame.
         for _ in 0..2 {
@@ -88,14 +92,21 @@ pub(crate) fn read_fault_list(
                 break;
             }
             let list = take_frames(&answer.lines, unit.response, list_id);
-            if list.complete {
-                result = Ok(list.dtcs);
+            for fault in list.dtcs {
+                let same =
+                    |d: &UdsDtc| (&d.code, d.failure_type) == (&fault.code, fault.failure_type);
+                if !faults.iter().any(same) {
+                    faults.push(fault);
+                }
+            }
+            if list.complete && !list.garbled {
+                result = Ok(faults);
                 break;
             }
             result = Err(match list.refusal {
-                Some(nrc) if list.dtcs.is_empty() => nrc_text(nrc),
-                None if list.dtcs.is_empty() => no_data(),
-                _ => cut_list_error(list.dtcs.iter().map(|d| d.code.as_str())),
+                Some(nrc) if faults.is_empty() && !list.complete => nrc_text(nrc),
+                None if faults.is_empty() && !list.complete => no_data(),
+                _ => cut_list_error(faults.iter().map(|d| d.code.as_str())),
             });
             if list.refusal.is_some_and(|nrc| nrc != 0x78) {
                 break;
@@ -137,6 +148,7 @@ fn take_frames(lines: &[String], answer_id: u32, list_id: u32) -> FaultList {
             || hex.len().is_multiple_of(2)
             || !hex.bytes().all(|b| b.is_ascii_hexdigit())
         {
+            list.garbled = true;
             continue;
         }
         let id = u32::from_str_radix(&hex[..3], 16).unwrap_or(0);
@@ -153,6 +165,7 @@ fn take_frames(lines: &[String], answer_id: u32, list_id: u32) -> FaultList {
             [0x81, high, low, kind, status, ..] if id == list_id => {
                 list.dtcs.push(decode_gm_dtc(high, low, kind, status));
             }
+            [0x81, ..] if id == list_id => list.garbled = true,
             _ => {}
         }
     }
@@ -235,6 +248,13 @@ mod tests {
         let cut = take_frames(&lines(&["5E8 81 E1 03 5A 10 00 00 00"]), 0x7E8, 0x5E8);
         assert!(!cut.complete && cut.dtcs.len() == 1);
         assert!(!take_frames(&[], 0x7E8, 0x5E8).complete);
+        // A broken line in front of the end may have been a fault.
+        let torn = take_frames(
+            &lines(&["5E8 81 E1 03 5", "5E8 81 00 00 00 7E 00 00 00"]),
+            0x7E8,
+            0x5E8,
+        );
+        assert!(torn.complete && torn.garbled && !whole.garbled);
         // Another unit, a broken line and a message of the adapter.
         let other = take_frames(
             &lines(&["547 81 00 00 00 7E", "5E8 81 00 00 0", "BUFFER FULL"]),

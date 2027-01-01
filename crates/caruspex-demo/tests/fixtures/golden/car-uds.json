@@ -1,0 +1,448 @@
+{
+  "description": "Built-in demo car UDS sessions, DIDs, DTCs, HS/MS/SW-CAN bus routing, and raw extended addressing",
+  "sections": [
+    {
+      "name": "setup",
+      "steps": [
+        {
+          "send": "ATE0",
+          "expect": "ATE0\rOK\r\r>"
+        },
+        {
+          "send": "ATL0",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "ATSP6",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "ATH1",
+          "expect": "OK\r\r>"
+        }
+      ]
+    },
+    {
+      "name": "uds_engine",
+      "steps": [
+        {
+          "at_s": 1.0,
+          "send": "ATSH7E0",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "3E00",
+          "expect": "7E8 02 7E 00 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "3E80",
+          "expect": "NO DATA\r\r>"
+        },
+        {
+          "send": "3E01",
+          "expect": "7E8 03 7F 3E 12 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "2701",
+          "expect": "7E8 03 7F 27 11 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F1",
+          "expect": "7E8 03 7F 22 13 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22FFFF",
+          "expect": "7E8 03 7F 22 31 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "7E8 10 10 62 F1 87 43 58 35 \r7E8 21 20 39 30 36 20 30 31 \r7E8 22 38 20 42 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F189",
+          "expect": "7E8 07 62 F1 89 30 34 31 37 \r\r>"
+        },
+        {
+          "send": "22F191",
+          "expect": "7E8 06 62 F1 91 48 30 35 AA \r\r>"
+        },
+        {
+          "send": "22F197",
+          "expect": "7E8 10 11 62 F1 97 45 43 4D \r7E8 21 20 31 2E 34 20 4D 50 \r7E8 22 49 20 20 20 AA AA AA \r\r>"
+        },
+        {
+          "send": "22F18C",
+          "expect": "7E8 10 0F 62 F1 8C 45 4D 32 \r7E8 21 31 41 30 30 34 38 32 \r7E8 22 31 37 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F190",
+          "expect": "7E8 10 14 62 F1 90 59 43 58 \r7E8 21 44 45 31 35 43 37 4D \r7E8 22 43 30 34 38 32 31 37 \r\r>"
+        },
+        {
+          "send": "221001",
+          "expect": "7E8 04 62 10 01 4A AA AA AA \r\r>"
+        },
+        {
+          "send": "221002",
+          "expect": "7E8 05 62 10 02 00 78 AA AA \r\r>"
+        },
+        {
+          "send": "221003",
+          "expect": "7E8 07 62 10 03 00 00 07 2A \r\r>"
+        },
+        {
+          "send": "221004",
+          "expect": "7E8 04 62 10 04 00 AA AA AA \r\r>"
+        },
+        {
+          "send": "221010",
+          "expect": "7E8 10 13 62 10 10 00 25 79 \r7E8 21 C0 00 00 00 00 31 4C \r7E8 22 00 00 00 00 00 00 AA \r\r>"
+        },
+        {
+          "at_s": 300.0,
+          "send": "221001",
+          "expect": "7E8 04 62 10 01 44 AA AA AA \r\r>"
+        },
+        {
+          "send": "221002",
+          "expect": "7E8 05 62 10 02 01 BC AA AA \r\r>"
+        },
+        {
+          "send": "221003",
+          "expect": "7E8 07 62 10 03 00 00 07 2B \r\r>"
+        },
+        {
+          "send": "221004",
+          "expect": "7E8 04 62 10 04 01 AA AA AA \r\r>"
+        },
+        {
+          "send": "221010",
+          "expect": "7E8 10 13 62 10 10 00 25 7A \r7E8 21 E7 00 00 00 00 37 51 \r7E8 22 00 00 00 00 00 00 AA \r\r>"
+        },
+        {
+          "send": "22114E",
+          "expect": "7E8 03 7F 22 31 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "221156",
+          "expect": "7E8 03 7F 22 31 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "1003",
+          "expect": "7E8 06 50 03 00 32 01 F4 AA \r\r>"
+        },
+        {
+          "send": "22114E",
+          "expect": "7E8 05 62 11 4E 03 B5 AA AA \r\r>"
+        },
+        {
+          "send": "221156",
+          "expect": "7E8 07 62 11 56 00 00 2D C5 \r\r>"
+        },
+        {
+          "at_s": 306.0,
+          "send": "22114E",
+          "expect": "7E8 03 7F 22 31 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "1003",
+          "expect": "7E8 06 50 03 00 32 01 F4 AA \r\r>"
+        },
+        {
+          "send": "22114E",
+          "expect": "7E8 05 62 11 4E 03 B6 AA AA \r\r>"
+        },
+        {
+          "send": "1001",
+          "expect": "7E8 06 50 01 00 32 01 F4 AA \r\r>"
+        },
+        {
+          "send": "22114E",
+          "expect": "7E8 03 7F 22 31 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "7E8 10 0B 59 02 FF 01 71 00 \r7E8 21 A8 04 20 00 A8 AA AA \r\r>"
+        },
+        {
+          "send": "14FFFF",
+          "expect": "7E8 03 7F 14 13 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "14FFFFFF",
+          "expect": "7E8 01 54 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "7E8 03 59 02 FF AA AA AA AA \r\r>"
+        }
+      ]
+    },
+    {
+      "name": "uds_other_high_bus_units",
+      "steps": [
+        {
+          "at_s": 300.0,
+          "send": "ATSH7E1",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "7E9 10 10 62 F1 87 43 58 36 \r7E9 21 20 39 32 37 20 31 35 \r7E9 22 36 20 41 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F189",
+          "expect": "7E9 07 62 F1 89 30 32 30 33 \r\r>"
+        },
+        {
+          "send": "22F191",
+          "expect": "7E9 06 62 F1 91 48 30 33 AA \r\r>"
+        },
+        {
+          "send": "22F197",
+          "expect": "7E9 10 0A 62 F1 97 54 43 4D \r7E9 21 20 41 54 36 AA AA AA \r\r>"
+        },
+        {
+          "send": "22F18C",
+          "expect": "7E9 10 0F 62 F1 8C 54 41 32 \r7E9 21 31 42 30 30 30 39 31 \r7E9 22 34 34 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "7E9 03 59 02 FF AA AA AA AA \r\r>"
+        },
+        {
+          "send": "ATSH760",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "768 10 10 62 F1 87 43 58 31 \r768 21 20 36 31 34 20 35 31 \r768 22 37 20 43 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F190",
+          "expect": "768 10 14 62 F1 90 59 43 58 \r768 21 44 45 31 35 43 37 4D \r768 22 43 30 34 38 32 31 37 \r\r>"
+        },
+        {
+          "send": "221011",
+          "expect": "768 05 62 10 11 12 D5 AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "768 03 7F 19 78 AA AA AA AA \r768 07 59 02 FF 40 35 1C AF \r\r>"
+        },
+        {
+          "send": "14FFFFFF",
+          "expect": "768 01 54 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "768 03 7F 19 78 AA AA AA AA \r768 03 59 02 FF AA AA AA AA \r\r>"
+        },
+        {
+          "send": "ATSH737",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "73F 10 10 62 F1 87 43 58 30 \r73F 21 20 39 35 39 20 36 35 \r73F 22 35 20 46 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "221011",
+          "expect": "73F 03 7F 22 31 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "73F 03 59 02 FF AA AA AA AA \r\r>"
+        },
+        {
+          "send": "ATSH720",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "728 10 10 62 F1 87 43 58 32 \r728 21 20 39 32 30 20 38 37 \r728 22 30 20 44 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "221011",
+          "expect": "728 07 62 10 11 00 00 BC 57 \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "728 03 59 02 FF AA AA AA AA \r\r>"
+        },
+        {
+          "send": "ATSH744",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "74C 10 10 62 F1 87 43 58 38 \r74C 21 20 39 30 37 20 30 34 \r74C 22 34 20 41 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F193",
+          "expect": "74C 06 62 F1 93 48 30 34 AA \r\r>"
+        },
+        {
+          "send": "22F195",
+          "expect": "74C 07 62 F1 95 30 31 30 39 \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "74C 07 59 02 FF C1 00 00 28 \r\r>"
+        },
+        {
+          "send": "14FFFFFF",
+          "expect": "74C 01 54 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "74C 03 59 02 FF AA AA AA AA \r\r>"
+        }
+      ]
+    },
+    {
+      "name": "bus_switches",
+      "steps": [
+        {
+          "at_s": 300.0,
+          "send": "STP53",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "ATDP",
+          "expect": "ISO 15765-4 (CAN 11/500)\r\r>"
+        },
+        {
+          "send": "ATSH7E0",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "NO DATA\r\r>"
+        },
+        {
+          "send": "ATSH726",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "72E 10 10 62 F1 87 43 58 37 \r72E 21 20 39 33 37 20 30 39 \r72E 22 30 20 42 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F197",
+          "expect": "72E 10 0F 62 F1 97 42 4F 44 \r72E 21 59 20 43 54 52 4C 20 \r72E 22 4D 53 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "72E 07 59 02 FF 93 42 13 28 \r\r>"
+        },
+        {
+          "send": "14FFFFFF",
+          "expect": "72E 01 54 AA AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "72E 03 59 02 FF AA AA AA AA \r\r>"
+        },
+        {
+          "send": "STP63",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "ATDP",
+          "expect": "ISO 15765-4 (CAN 11/500)\r\r>"
+        },
+        {
+          "send": "ATSH726",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "NO DATA\r\r>"
+        },
+        {
+          "send": "ATSH241",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "641 10 10 62 F1 87 43 58 37 \r641 21 20 39 33 37 20 30 39 \r641 22 31 20 41 AA AA AA AA \r\r>"
+        },
+        {
+          "send": "22F197",
+          "expect": "641 10 0F 62 F1 97 42 4F 44 \r641 21 59 20 43 54 52 4C 20 \r641 22 53 57 AA AA AA AA AA \r\r>"
+        },
+        {
+          "send": "190208",
+          "expect": "641 03 59 02 FF AA AA AA AA \r\r>"
+        },
+        {
+          "send": "STP33",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "ATDP",
+          "expect": "ISO 15765-4 (CAN 11/500)\r\r>"
+        },
+        {
+          "send": "ATSH7E0",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "22F187",
+          "expect": "7E8 10 10 62 F1 87 43 58 35 \r7E8 21 20 39 30 36 20 30 31 \r7E8 22 38 20 42 AA AA AA AA \r\r>"
+        }
+      ]
+    },
+    {
+      "name": "extended_addressing",
+      "steps": [
+        {
+          "at_s": 300.0,
+          "send": "ATCAF0",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "ATSH6F1",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "1203224402",
+          "expect": "612 F1 05 62 44 02 00 59 FF \r\r>"
+        },
+        {
+          "send": "600322D107",
+          "expect": "660 F1 05 62 D1 07 01 F9 FF \r\r>"
+        },
+        {
+          "send": "600322D10D",
+          "expect": "660 F1 10 0B 62 D1 0D 00 00 \r\r>"
+        },
+        {
+          "send": "6030000000000000",
+          "expect": "660 F1 21 BC 57 00 00 BC 57 \r\r>"
+        },
+        {
+          "send": "600322D112",
+          "expect": "660 F1 04 62 D1 12 74 FF FF \r\r>"
+        },
+        {
+          "send": "ATSH750",
+          "expect": "OK\r\r>"
+        },
+        {
+          "send": "2A022130",
+          "expect": "758 2A 10 07 61 30 A8 A8 A2 \r\r>"
+        },
+        {
+          "send": "2A30000000000000",
+          "expect": "758 2A 21 A2 00 FF FF FF FF \r\r>"
+        },
+        {
+          "send": "ATCAF1",
+          "expect": "OK\r\r>"
+        }
+      ]
+    }
+  ]
+}

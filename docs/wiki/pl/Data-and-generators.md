@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: bbd42c89 -->
 # Dane i generatory
 
 Wiedza Caruspex mieszka w plikach tekstowych. Skrypty w Pythonie zamieniają je w tabele Rust, które są wbudowywane w program.
@@ -14,6 +14,7 @@ Wiedza Caruspex mieszka w plikach tekstowych. Skrypty w Pythonie zamieniają je 
 | Kody silników | `data/engines/` | `tools/gen_engines.py` |
 | Kody producentów z VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Wymiary | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| Chińskie, japońskie i koreańskie nazwy aut | `data/names/` | `tools/gen_names.py` |
 | Kształty nadwozi dla widoku 3D | `data/shapes/` | `tools/gen_shapes.py` |
 | Akcje serwisowe | urzędy | `tools/gen_recalls.py` |
 | Przetestowane auta | `data/tested.json` | `tools/readme_languages.py` |

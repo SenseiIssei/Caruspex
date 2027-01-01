@@ -2,7 +2,7 @@
 
 ## Waar zit de aansluiting?
 
-Elke auto die sinds 2001 (benzine) of 2004 (diesel) in Europa is verkocht, en in de VS sinds 1996, heeft een 16-polige OBD-aansluiting binnen handbereik van de bestuurder. Gebruikelijke plekken:
+Elke auto die sinds 2001 (benzine) of 2004 (diesel) in Europa is verkocht, in de VS sinds 1996 en in Japan sinds 2008 (nieuwe modellen), heeft een 16-polige OBD-aansluiting binnen handbereik van de bestuurder. Gebruikelijke plekken:
 
 - onder het dashboard, links of rechts van de stuurkolom,
 - boven de pedalen,
@@ -11,6 +11,8 @@ Elke auto die sinds 2001 (benzine) of 2004 (diesel) in Europa is verkocht, en in
 - in de middenconsole, soms achter een klein klepje.
 
 Voor meer dan 200 autogeneraties en 35 motoren kent Caruspex de precieze plek. De verbindingsassistent markeert die in een plattegrond en in een close-up van de bestuurderskant; voor motoren toont hij een zijaanzicht met de diagnosestekker en de adapterkabel die nodig is.
+
+De plattegrond toont altijd een auto met het stuur links. Zit het bij jou rechts, kijk dan aan die kant.
 
 > De lijst met plekken van de aansluiting is onze eigen verzameling en is niet bij elke auto gecontroleerd. Klopt de plek niet voor jouw auto, laat het ons dan weten met een [testrapport](https://github.com/SenseiIssei/Caruspex/issues/new?template=test-report.yml).
 

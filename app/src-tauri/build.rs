@@ -10,6 +10,9 @@ use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[path = "../../crates/caruspex-i18n/traditional.rs"]
+mod traditional;
+
 const CONTEXTS: [&str; 5] = [
     "caruspex::Worker",
     "caruspex::MainWindow",
@@ -70,10 +73,15 @@ fn build_catalog() {
                 .collect()
         })
         .unwrap_or_default();
+    // Made from the simplified texts, so it has no folder.
+    codes.push("zh-Hant".to_string());
     codes.sort();
+    let words = traditional::Words::read(&root);
     for code in codes {
+        let traditional = code == "zh-Hant";
+        let folder = if traditional { "zh" } else { &code };
         let mut map = serde_json::Map::new();
-        for file in ui_files(&root.join(&code)) {
+        for file in ui_files(&root.join(folder)) {
             let texts = read_json(&file);
             let Some(object) = texts.as_object() else {
                 continue;
@@ -83,7 +91,12 @@ fn build_catalog() {
                 if let (Some(key), Some(text)) = (keys.get(id), text.as_str())
                     && !text.is_empty()
                 {
-                    map.insert(key.clone(), serde_json::Value::String(text.to_string()));
+                    let text = if traditional {
+                        words.convert(text)
+                    } else {
+                        text.to_string()
+                    };
+                    map.insert(key.clone(), serde_json::Value::String(text));
                 }
             }
         }

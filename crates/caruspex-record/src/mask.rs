@@ -1,5 +1,5 @@
-//! Shortens VINs and immobiliser ids in text that keeps the rest: part
-//! numbers and names of control units in the report of the KKL test, on the
+//! Shortens VINs and immobiliser ids and hides workshop codes in text that
+//! keeps the rest: part numbers and names of control units in the report of the KKL test, on the
 //! command line and in the answers for an AI. A log of the traffic goes
 //! through [`crate::LogView`] instead, and a problem report through
 //! [`crate::clean_text`], which take out much more.
@@ -82,7 +82,34 @@ fn mask_hex(chars: &mut [char]) {
     }
 }
 
-/// The text with every VIN and immobiliser id shortened.
+/// Hides the workshop code in the block with the coding, as the drivers
+/// write it: "Coding 07008 [00 36 C0 18 BF]", or without the zero in front.
+/// Its last two bytes say who coded the unit.
+fn mask_workshop(chars: &mut [char]) {
+    for from in 0..chars.len() {
+        for bytes in [4, 5] {
+            // Two digits and what stands behind them, a space or the bracket.
+            let Some(block) = chars.get_mut(from..=from + 3 * bytes) else {
+                continue;
+            };
+            let fits = block.iter().enumerate().all(|(i, c)| match i {
+                0 => *c == '[',
+                1 | 2 => *c == '0',
+                _ if i == 3 * bytes => *c == ']',
+                _ if i % 3 == 0 => *c == ' ',
+                _ => c.is_ascii_hexdigit(),
+            });
+            if fits {
+                for i in [5, 4, 2, 1] {
+                    block[3 * bytes - i] = '*';
+                }
+            }
+        }
+    }
+}
+
+/// The text with every VIN and immobiliser id shortened, and without the
+/// workshop code behind a coding.
 pub fn mask_private(text: &str) -> String {
     let mut chars: Vec<char> = text.chars().collect();
     let mut from = 0;
@@ -97,6 +124,7 @@ pub fn mask_private(text: &str) -> String {
         from = to + 1;
     }
     mask_hex(&mut chars);
+    mask_workshop(&mut chars);
     chars.into_iter().collect()
 }
 
@@ -156,6 +184,27 @@ mod tests {
         let masked = mask_private("<62F19057 41555A5A5A385A30314E303030343137>");
         assert!(masked.starts_with("<62F19057 41555A5A5A"), "{masked}");
         assert!(!masked.contains("3034"), "{masked}");
+    }
+
+    #[test]
+    fn the_workshop_code_behind_a_coding_is_masked() {
+        for (text, masked) in [
+            (
+                "KOMBI | Coding 07008 [00 36 C0 18 BF] | V01",
+                "KOMBI | Coding 07008 [00 36 C0 ** **] | V01",
+            ),
+            (
+                "Codierung 00031 [00 3E 04 D4]",
+                "Codierung 00031 [00 3E ** **]",
+            ),
+        ] {
+            assert_eq!(mask_private(text), masked);
+            assert_eq!(mask_private(masked), masked);
+        }
+        // Other bytes stay.
+        for text in ["[01 02 03 04 05]", "[00 36 C0]", "00 36 C0 18 BF", "["] {
+            assert_eq!(mask_private(text), text);
+        }
     }
 
     #[test]

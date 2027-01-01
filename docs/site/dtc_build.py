@@ -71,6 +71,7 @@ STRINGS = os.path.join(HERE, "dtc", "strings.json")
 CSS = os.path.join(HERE, "dtc", "dtc.css")
 WEB = os.path.join(HERE, "web")
 WASM = os.path.join(ROOT, "target", "wasm32-unknown-unknown", "wasm", "caruspex_web.wasm")
+PAYPAL = "https://paypal.me/DevMercySF"
 KOFI = "https://ko-fi.com/senseiissei"
 SPONSORS = "https://github.com/sponsors/SenseiIssei"
 
@@ -79,7 +80,7 @@ KEYS = [
     "index_title", "index_intro", "search_label", "search_placeholder", "search_button",
     "not_found", "group_P", "group_C", "group_B", "group_U", "block", "count", "check_yourself",
     "cost", "generic_note", "read_title", "read_app", "read_web", "download_db", "all_codes",
-    "kofi", "kofi_link", "docs", "meaning",
+    "kofi", "paypal_link", "kofi_link", "docs", "meaning",
     "web_title", "web_intro", "web_unsupported", "web_4runner", "connect_usb", "connect_ble", "connecting",
     "connected", "read", "reading", "clear_confirm", "cleared", "clear_failed", "no_adapter",
     "no_car", "mil_on", "mil_off", "faults_found", "ecu_other", "log", "privacy", "prototype",
@@ -147,6 +148,7 @@ class Lang:
         self.severity = data["severity"]
         self.cost_hint = data["cost"]
         self.one_source = data["oneSource"]
+        self.causes_note = data["causesNote"]
         table = data["strings"]
         self.table = table
         self.raw = {row[0]: row for row in data["codes"]}
@@ -155,7 +157,7 @@ class Lang:
             self.rows.append({
                 "code": c, "text": text, "sev": sev, "area": table[area], "advice": table[advice],
                 "causes": [table[i] for i in causes], "checks": [table[i] for i in checks],
-                "cost": cost, "single": bool(flags & 1),
+                "cost": cost, "single": bool(flags & 1), "kind": bool(flags & 4),
             })
 
     @property
@@ -170,8 +172,9 @@ def head(lang: Lang, title: str, desc: str, path: str, depth: str, langs: list[s
     if "en" in langs:
         alternates += f'<link rel="alternate" hreflang="x-default" href="{BASE_URL}en/{path}">'
     url = f"{BASE_URL}{lang.code}/{path}"
+    html_lang = "zh-Hans" if lang.code == "zh" else lang.code  # as in build.py
     return (
-        f'<!doctype html><html lang="{lang.code}" dir="{lang.dir}"><head><meta charset="utf-8">'
+        f'<!doctype html><html lang="{html_lang}" dir="{lang.dir}"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width, initial-scale=1">'
         f"<title>{esc(title)}</title>"
         f'<meta name="description" content="{esc(desc)}">'
@@ -197,6 +200,7 @@ def bottom(lang: Lang, depth: str) -> str:
     s = lang.s
     return (
         f'<aside class="kofi"><p>{esc(s["kofi"])} '
+        f'<a href="{PAYPAL}" rel="noopener">{esc(s["paypal_link"])}</a> \u00b7 '
         f'<a href="{SPONSORS}" rel="noopener">{esc(lang.site["sponsors"])}</a> \u00b7 '
         f'<a href="{KOFI}" rel="noopener">{esc(s["kofi_link"])}</a></p></aside>'
         f'</main><footer>{esc(lang.site["footer"])} '
@@ -289,6 +293,8 @@ def code_page(lang: Lang, row: dict, prev: dict | None, nxt: dict | None, langs:
         out.append(f'<h2>{esc(s["causes"])}</h2><ol>')
         out.extend(f"<li>{esc(c)}</li>" for c in row["causes"])
         out.append("</ol>")
+        if row["kind"]:
+            out.append(f'<p class="note">{esc(lang.causes_note)}</p>')
     if row["checks"]:
         out.append(f'<h2>{esc(s["check_yourself"])}</h2><ul>')
         out.extend(f"<li>{esc(c)}</li>" for c in row["checks"])
@@ -494,7 +500,8 @@ def build(out: str, json_dir: str, only_confirmed: bool, wanted: list[str] | Non
         stats["shard_bytes"] += write(
             os.path.join(out, "dtc-data", code, "strings.json"),
             json.dumps({"strings": lang.table, "severity": lang.severity, "cost": lang.cost_hint,
-                        "oneSource": lang.one_source}, ensure_ascii=False, separators=(",", ":")),
+                        "oneSource": lang.one_source, "causes": lang.s["causes"],
+                        "causesNote": lang.causes_note}, ensure_ascii=False, separators=(",", ":")),
         )
         base = os.path.join(out, code, "dtc")
         if os.path.isdir(base):

@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "Блок керування AVM / AVE",
+ "c-psa-units-2": "Блок керування BAAST",
+ "c-psa-units-3": "Блок керування BDMAR / DCU",
+ "c-psa-units-4": "Блок керування BMF",
+ "c-psa-units-5": "Блок керування BSP",
+ "c-psa-units-6": "Блок керування CONV_PUIS",
+ "c-psa-units-7": "Блок керування CORPRO",
+ "c-psa-units-8": "Блок керування CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "Блок керування CTPA",
+ "c-psa-units-10": "Блок керування HDC",
+ "c-psa-units-11": "Блок керування IDB",
+ "c-psa-units-12": "Блок керування PDSP / DCU",
+ "c-psa-units-13": "Блок керування RETRO_INT",
+ "c-psa-units-14": "Блок керування RHF",
+ "c-psa-units-15": "Блок керування TRANSMISSION"
+}

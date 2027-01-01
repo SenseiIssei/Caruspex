@@ -1,0 +1,50 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Volvo und Polestar: alle üblichen Adressen (langsamer, findet mehr)",
+  "en": "Volvo and Polestar: all usual addresses (slower, finds more)",
+  "tr": {
+   "es": "Volvo y Polestar: todas las direcciones habituales (más lento, encuentra más)",
+   "fr": "Volvo et Polestar : toutes les adresses habituelles (plus lent, trouve plus)",
+   "pt": "Volvo e Polestar: todos os endereços habituais (mais lento, encontra mais)",
+   "it": "Volvo e Polestar: tutti gli indirizzi abituali (più lento, trova di più)",
+   "nl": "Volvo en Polestar: alle gebruikelijke adressen (langzamer, vindt meer)",
+   "pl": "Volvo i Polestar: wszystkie typowe adresy (wolniej, znajduje więcej)",
+   "cs": "Volvo a Polestar: všechny obvyklé adresy (pomaleji, najde více)",
+   "ru": "Volvo и Polestar: все обычные адреса (медленнее, находит больше)",
+   "uk": "Volvo та Polestar: усі звичні адреси (повільніше, знаходить більше)",
+   "tr": "Volvo ve Polestar: tüm olağan adresler (daha yavaş, daha fazlasını bulur)",
+   "ar": "Volvo وPolestar: كل العناوين المعتادة (أبطأ، يجد المزيد)",
+   "zh": "沃尔沃和极星：全部常用地址（较慢，能找到更多控制单元）",
+   "ja": "Volvo と Polestar: 通常のアドレスすべて (時間がかかりますが、より多く見つかります)",
+   "ko": "Volvo와 Polestar: 일반적인 주소 모두(더 느리지만 더 많이 찾음)",
+   "hi": "Volvo और Polestar: सभी सामान्य एड्रेस (धीमा, ज़्यादा ढूँढता है)",
+   "id": "Volvo dan Polestar: semua alamat umum (lebih lambat, menemukan lebih banyak)",
+   "he": "Volvo ו-Polestar: כל הכתובות הרגילות (איטי יותר, מוצא יותר)"
+  }
+ },
+ {
+  "context": "caruspex::Worker",
+  "de": "Nur der erste CAN-Bus der Buchse wurde gefragt. Bei Volvos von etwa 2007 bis 2018 hängen Kombiinstrument, Klimaanlage, Türen und Infotainment oft am zweiten (Pins 3 und 11). Dieser Adapter kommt dort nicht hin, ein OBDLink EX oder MX+ schon.",
+  "en": "Only the first CAN bus of the socket was asked. On Volvos of about 2007 to 2018 the instrument cluster, climate control, doors and infotainment are often on the second one (pins 3 and 11). This adapter does not get there, an OBDLink EX or MX+ does.",
+  "tr": {
+   "es": "Solo se ha consultado el primer bus CAN de la toma. En los Volvo de aproximadamente 2007 a 2018, el cuadro de instrumentos, el climatizador, las puertas y el infoentretenimiento suelen estar en el segundo (pines 3 y 11). Este adaptador no llega allí; un OBDLink EX o MX+ sí.",
+   "fr": "Seul le premier bus CAN de la prise a été interrogé. Sur les Volvo d'environ 2007 à 2018, le combiné d'instruments, la climatisation, les portes et l'infodivertissement sont souvent sur le second (broches 3 et 11). Cet adaptateur n'y accède pas, un OBDLink EX ou MX+ si.",
+   "pt": "Só foi consultado o primeiro barramento CAN da tomada. Nos Volvo de cerca de 2007 a 2018, o painel de instrumentos, o ar-condicionado, as portas e o infoentretenimento estão muitas vezes no segundo (pinos 3 e 11). Este adaptador não chega lá, um OBDLink EX ou MX+ chega.",
+   "it": "È stato interrogato solo il primo bus CAN della presa. Sulle Volvo dal 2007 circa al 2018 il quadro strumenti, il climatizzatore, le porte e l'infotainment sono spesso sul secondo (pin 3 e 11). Questo adattatore non ci arriva, un OBDLink EX o MX+ sì.",
+   "nl": "Alleen de eerste CAN-bus van de aansluiting is bevraagd. Bij Volvo's van ongeveer 2007 tot 2018 zitten het instrumentenpaneel, de klimaatregeling, de deuren en het infotainment vaak op de tweede (pinnen 3 en 11). Deze adapter komt daar niet, een OBDLink EX of MX+ wel.",
+   "pl": "Odpytano tylko pierwszą magistralę CAN gniazda. W Volvo z lat około 2007 do 2018 zestaw wskaźników, klimatyzacja, drzwi i system multimedialny są często na drugiej (piny 3 i 11). Ten adapter tam nie sięga, OBDLink EX lub MX+ tak.",
+   "cs": "Dotázána byla jen první sběrnice CAN zásuvky. U vozů Volvo zhruba z let 2007 až 2018 bývají přístrojový panel, klimatizace, dveře a infotainment na druhé (piny 3 a 11). Tento adaptér se tam nedostane, OBDLink EX nebo MX+ ano.",
+   "ru": "Опрошена только первая шина CAN разъёма. У Volvo примерно 2007–2018 годов комбинация приборов, климат-контроль, двери и мультимедиа часто подключены ко второй (контакты 3 и 11). Этот адаптер туда не достаёт, а OBDLink EX или MX+ достаёт.",
+   "uk": "Опитано лише першу шину CAN роз’єму. У Volvo приблизно 2007–2018 років комбінація приладів, клімат-контроль, двері та мультимедіа часто під’єднані до другої (контакти 3 і 11). Цей адаптер туди не дістає, а OBDLink EX або MX+ дістає.",
+   "tr": "Yalnızca soketin ilk CAN hattı sorgulandı. Yaklaşık 2007 ile 2018 arası Volvo'larda gösterge paneli, klima, kapılar ve bilgi-eğlence sistemi çoğu zaman ikinci hattadır (pin 3 ve 11). Bu adaptör oraya ulaşamaz, OBDLink EX veya MX+ ulaşır.",
+   "ar": "تم سؤال ناقل CAN الأول في المقبس فقط. في سيارات Volvo من نحو 2007 إلى 2018 تكون لوحة العدادات والمكيف والأبواب ونظام المعلومات والترفيه غالبًا على الناقل الثاني (الطرفان 3 و11). هذا المحوّل لا يصل إليه، أما OBDLink EX أو MX+ فيصل.",
+   "zh": "只询问了插座的第一条 CAN 总线。约 2007 至 2018 年的沃尔沃，其组合仪表、空调、车门和信息娱乐系统通常接在第二条总线上（针脚 3 和 11）。此适配器无法到达那里，OBDLink EX 或 MX+ 可以。",
+   "ja": "ソケットの 1 つ目の CAN バスだけに問い合わせました。2007 年頃から 2018 年頃の Volvo では、メーター、エアコン、ドア、インフォテインメントが 2 つ目 (ピン 3 と 11) にあることがよくあります。このアダプターはそこに届きませんが、OBDLink EX または MX+ なら届きます。",
+   "ko": "소켓의 첫 번째 CAN 버스에만 요청했습니다. 약 2007년부터 2018년까지의 Volvo는 계기판, 에어컨, 도어, 인포테인먼트가 두 번째 버스(핀 3과 11)에 있는 경우가 많습니다. 이 어댑터는 그곳에 닿지 못하지만 OBDLink EX 또는 MX+는 가능합니다.",
+   "hi": "सॉकेट की केवल पहली CAN बस से पूछा गया। लगभग 2007 से 2018 की Volvo कारों में इंस्ट्रूमेंट क्लस्टर, एयर कंडीशनिंग, दरवाज़े और इन्फोटेनमेंट अक्सर दूसरी बस (पिन 3 और 11) पर होते हैं। यह एडाप्टर वहाँ नहीं पहुँचता, OBDLink EX या MX+ पहुँचता है।",
+   "id": "Hanya bus CAN pertama pada soket yang ditanya. Pada Volvo sekitar 2007 hingga 2018, panel instrumen, AC, pintu, dan infotainment sering berada pada bus kedua (pin 3 dan 11). Adaptor ini tidak menjangkaunya, OBDLink EX atau MX+ bisa.",
+   "he": "נשאל רק אפיק ה-CAN הראשון של השקע. ברכבי Volvo מ-2007 עד 2018 בערך, לוח המחוונים, המזגן, הדלתות ומערכת המידע והבידור נמצאים לעיתים קרובות באפיק השני (פינים 3 ו-11). מתאם זה אינו מגיע לשם, אך OBDLink EX או MX+ כן."
+  }
+ }
+]

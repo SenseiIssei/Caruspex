@@ -101,6 +101,42 @@ describe("a backup of the garage", () => {
     expect(second).not.toHaveProperty("connection");
   });
 
+  it("takes over a file and a way to connect only when they can be on this device", () => {
+    const taken = (extra: object) => {
+      garageStore.set({ cars: [], loaded: true });
+      importGarage(JSON.stringify({ cars: [{ vin: VIN, ...extra }] }));
+      return garageStore.get().cars[0]!;
+    };
+    for (const path of ["C:/golf.glb", "d:\\models\\golf.gltf", "/home/me/golf.glb"]) expect(taken({ xrayModel: path }).xrayModel).toBe(path);
+    for (const path of ["\\\\host\\s\\a.glb", "//host/s/a.glb", "\\??\\UNC\\host\\s\\a.glb", "/??/UNC/host/s/a.glb", "UNC/host/s/a.glb"]) {
+      expect(taken({ xrayModel: path }), path).not.toHaveProperty("xrayModel");
+    }
+    const way = (kind: string, device: string) => taken({ connection: { kind, device } }).connection?.device;
+    for (const [kind, device] of [
+      ["serial", "COM12"],
+      ["serial", "/dev/cu.usbserial-1130"],
+      ["serial", "/dev/bus/usb/001/002"],
+      ["tcp", "192.168.0.10:35000"],
+      ["tcp", "wican.local:3333"],
+      ["enet", "169.254.12.34"],
+      ["can", "slcan:COM5@500000"],
+      ["can", "socketcan:can0+fd@500000"],
+      ["ble", "66:1E:11:F3:40:B6"],
+    ] as const)
+      expect(way(kind, device), device).toBe(device);
+    for (const [kind, device] of [
+      ["serial", "\\\\host\\pipe\\a"],
+      ["serial", "UNC/host/pipe/a"],
+      ["serial", "/dev/../tmp/a"],
+      ["tcp", "example.com:35000"],
+      ["tcp", "10.example.com:35000"],
+      ["enet", "203.0.113.7"],
+      ["enet", "172.32.0.1"],
+      ["can", "j2534:C:/a.dll@/../b.dll@500000"],
+    ] as const)
+      expect(way(kind, device), device).toBeUndefined();
+  });
+
   it("takes only a clearing the backend can read", () => {
     const codes = [null, { code: 7, text: "x" }, { code: "P0420", text: 5, back: 3 }];
     garageStore.set({ cars: [], loaded: true });

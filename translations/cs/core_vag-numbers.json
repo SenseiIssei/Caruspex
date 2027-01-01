@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Řídicí jednotka přístupu a startu J518: žádná komunikace",
+ "c-vag-numbers-2": "Spínač přístupu a startu E415: nevěrohodný signál",
+ "c-vag-numbers-3": "Blokování vytažení klíčku zapalování: přerušení nebo zkrat",
+ "c-vag-numbers-4": "Spínač parkování a neutrálu F322: nevěrohodný signál",
+ "c-vag-numbers-5": "Dálkové ovládání není přizpůsobeno",
+ "c-vag-numbers-6": "Klíč s dálkovým ovládáním 1: základní nastavení chybí nebo je chybné",
+ "c-vag-numbers-7": "Klíč s dálkovým ovládáním 2: základní nastavení chybí nebo je chybné",
+ "c-vag-numbers-8": "Snímač zavřeného víka zavazadlového prostoru",
+ "c-vag-numbers-9": "Řídicí jednotka převodovky: žádná komunikace",
+ "c-vag-numbers-10": "Snímač rychlosti v převodovce G38",
+ "c-vag-numbers-11": "Kontrola tlaku v pneumatikách v ESP"
+}

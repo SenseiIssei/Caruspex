@@ -308,6 +308,126 @@ fn engine_and_gearbox_without_a_receive_filter() {
     assert!(!elm.headers_on());
 }
 
+fn swept(request: u32) -> EcuDefinition {
+    EcuDefinition {
+        any_answer: true,
+        ..ecu(request, request + 8, "swept")
+    }
+}
+
+/// A Mercedes Sprinter W906 answers 784 on 785. The scan hears it there and
+/// reads it on that id alone.
+#[test]
+fn a_unit_is_found_on_whatever_id_it_answers() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("3E00", reply(&["7F 3E 12"], &["785 03 7F 3E 12"]));
+        s.set("1902FF", reply(&["7F 19 11"], &["785 03 7F 19 11"]));
+    });
+    clear_sent(&script);
+    let found = scan(&mut elm, &[swept(0x784)]);
+    assert!(found[0].present && !found[0].dtcs_read);
+    let unit = &found[0].definition;
+    assert_eq!((unit.request, unit.response), (0x784, 0x785));
+    assert!(!unit.any_answer);
+    let commands = sent(&script);
+    let at = |c: &str| commands.iter().position(|s| s == c).expect("sent");
+    assert!(at("ATSH784") < at("ATCF700") && at("ATCF700") < at("ATCM700"));
+    assert!(at("ATCM700") < at("ATH1") && at("ATH1") < at("3E00"));
+    assert!(at("3E00") < at("ATCRA785") && at("ATCRA785") < at("1902FF"));
+    assert_eq!(count(&script, "ATCRA78C"), 0);
+    assert!(!elm.headers_on());
+}
+
+/// Nobody there: the two questions of every scan, and no more.
+#[test]
+fn a_missing_unit_of_the_sweep_costs_two_questions() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    script.lock().unwrap().obd_sent.clear();
+    let found = scan(&mut elm, &[swept(0x784), swept(0x788)]);
+    assert!(found.iter().all(|e| !e.present && !e.refused_by_adapter));
+    let asked = script.lock().unwrap().obd_sent.clone();
+    assert_eq!(asked, ["3E00", "22F187", "3E00", "22F187"]);
+}
+
+/// An adapter without the filter for a range, and a car that uses the range
+/// for messages of its own, are asked at request + 8 as before.
+#[test]
+fn without_an_open_ear_the_sweep_listens_at_the_usual_id() {
+    let _lang = german();
+    let plain = reply(&["7E 00"], &["78C 02 7E 00"]);
+    let (mut elm, script) = script_rig_with("6", |s| s.set("3E00", plain.clone()));
+    script.lock().unwrap().refused = BTreeSet::from(["ATCM700".into()]);
+    let found = scan(&mut elm, &[swept(0x784)]);
+    assert!(found[0].present);
+    assert_eq!(found[0].definition.response, 0x78C);
+    assert!(count(&script, "ATCRA78C") >= 1);
+    // It is not tried again at the next address.
+    scan(&mut elm, &[swept(0x788)]);
+    assert_eq!(count(&script, "ATCF700"), 1);
+
+    let traffic = [
+        "75D 08 01 02 03 04 05 06",
+        "7FF 01 00 00 00 00 00 00",
+        "72A 02 11 22",
+    ];
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set_all("3E00", vec![reply(&[], &traffic), plain]);
+    });
+    let found = scan(&mut elm, &[swept(0x784), swept(0x788)]);
+    assert!(elm.one_answer_id());
+    assert!(found[0].present && found[0].definition.response == 0x78C);
+    // The range is not opened a second time.
+    assert_eq!(count(&script, "ATCF700"), 1);
+    assert_eq!(count(&script, "ATCRA790"), 1);
+}
+
+/// Peugeot, Citroën and DS answer below 700 as well: there the scan listens
+/// from 600 on, for every other make as before.
+#[test]
+fn a_unit_of_psa_is_heard_below_700() {
+    let _lang = german();
+    let answer = reply(&["7E 00"], &["64C 02 7E 00"]);
+    for (family, heard) in [("PSA", true), ("", false)] {
+        let (mut elm, script) = script_rig_with("6", |s| s.set("3E00", answer.clone()));
+        let unit = EcuDefinition {
+            response: 0x644,
+            family: family.to_string(),
+            ..swept(0x744)
+        };
+        let found = scan(&mut elm, &[unit]);
+        assert_eq!(found[0].present, heard, "{family}");
+        let filter = if heard { "ATCF600" } else { "ATCF700" };
+        assert_eq!(count(&script, filter), 1, "{family}");
+        assert_eq!(count(&script, &filter.replace("CF", "CM")), 1, "{family}");
+        if heard {
+            assert_eq!(found[0].definition.response, 0x64C);
+            assert!(count(&script, "ATCRA64C") >= 1);
+        }
+    }
+}
+
+/// The guess of the list counts there, not request + 8: a Renault answers at
+/// request + 20 (hex).
+#[test]
+fn without_an_open_ear_a_renault_is_heard_at_its_own_guess() {
+    let _lang = german();
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("3E00", reply(&["7E 00"], &["720 02 7E 00"]));
+    });
+    script.lock().unwrap().refused = BTreeSet::from(["ATCM700".into()]);
+    let unit = EcuDefinition {
+        response: 0x720,
+        ..swept(0x700)
+    };
+    let found = scan(&mut elm, &[unit]);
+    assert!(found[0].present);
+    assert_eq!(found[0].definition.response, 0x720);
+    assert!(count(&script, "ATCRA720") >= 1);
+    assert_eq!(count(&script, "ATCRA708"), 0);
+}
+
 #[test]
 fn uds_answers_in_single_and_multi_frames_with_and_without_headers() {
     let _lang = german();
@@ -434,8 +554,53 @@ fn a_saab_unit_that_refuses_22_is_read_with_the_older_service() {
     // The same unit under another brand is never asked with 1A.
     let (mut elm, script) = script_rig("6");
     script_unit(&script);
-    let found = scan(&mut elm, &[unit("GM")]);
+    let found = scan(&mut elm, &[unit("OPEL")]);
     assert!(find_ecu(&found, 0x247).info.vin.is_empty());
+    assert!(!sent(&script).iter().any(|c| c.starts_with("1A")));
+}
+
+/// A GM has service 22, only not this number. Its software number is under C1.
+#[test]
+fn a_gm_unit_names_itself_over_the_older_service() {
+    let _lang = language(Language::English);
+    let unit = EcuDefinition {
+        family: "GM".into(),
+        ..ecu_of(0x241, 0x641, "BCM", EcuKind::Body, false)
+    };
+    let (mut elm, script) = script_rig("6");
+    let number = |id: &str| {
+        let short = format!("5A {id} 00 C3 0B C3");
+        let long = format!("641 06 {short} 00");
+        reply(&[short.as_str()], &[long.as_str()])
+    };
+    {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["641 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "22F187",
+            reply(&["7F 22 31"], &["641 03 7F 22 31 00 00 00 00"]),
+        );
+        s.set("1ACB", number("CB"));
+        s.set("1AC1", number("C1"));
+    }
+    let found = scan(&mut elm, std::slice::from_ref(&unit));
+    let info = &find_ecu(&found, 0x241).info;
+    assert_eq!(info.part_number, "12782531");
+    assert_eq!(info.software_version, "12782531");
+    assert!(info.hardware_version.is_empty());
+
+    // A unit that answers the usual number is not asked over 1A.
+    let (mut elm, script) = script_rig("6");
+    {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["641 01 7E 00 00 00 00 00 00"]));
+        s.set(
+            "22F187",
+            reply(&["62 F1 87 31"], &["641 04 62 F1 87 31 00 00 00"]),
+        );
+    }
+    let found = scan(&mut elm, &[unit]);
+    assert_eq!(find_ecu(&found, 0x241).info.part_number, "1");
     assert!(!sent(&script).iter().any(|c| c.starts_with("1A")));
 }
 
@@ -478,6 +643,47 @@ fn response_pending_in_the_same_answer_and_after_asking_again() {
         assert_eq!(dtcs.len(), 1);
         assert_eq!(count(&script, "1902FF"), 3);
     }
+}
+
+/// A unit that starts anew with every request and needs longer than the
+/// adapter listens: asked
+/// again and again it would never be done. From the second "please wait" on
+/// the adapter listens longer, and goes back to its usual time afterwards.
+#[test]
+fn a_unit_that_stays_busy_gets_more_time_and_the_next_one_the_usual() {
+    let _lang = german();
+    let (mut elm, script) = script_rig("6");
+    let pending = || reply(&["7F 19 78"], &["768 03 7F 19 78 AA AA AA AA"]);
+    {
+        let mut s = script.lock().unwrap();
+        s.set("3E00", reply(&["7E"], &["768 01 7E AA AA AA AA AA AA"]));
+        s.set_all(
+            "1902FF",
+            vec![
+                pending(),
+                pending(),
+                // Within the longer time: the wait and the answer.
+                reply(
+                    &["7F 19 78", "59 02 FF 40 35 1C AF"],
+                    &["768 03 7F 19 78 AA AA AA AA", "768 07 59 02 FF 40 35 1C AF"],
+                ),
+            ],
+        );
+    }
+    clear_sent(&script);
+    let found = scan(&mut elm, &[ecu(0x760, 0x768, "ABS")]);
+    let unit = find_ecu(&found, 0x760);
+    assert!(unit.dtcs_read, "{}", unit.note);
+    assert_eq!(unit.dtcs[0].code, "C0035");
+
+    let timing: Vec<String> = sent(&script)
+        .into_iter()
+        .filter(|c| c.starts_with("ATST") || c.starts_with("ATAT") || c == "1902FF")
+        .collect();
+    let expected = [
+        "ATST32", "1902FF", "1902FF", "ATAT0", "ATSTFF", "1902FF", "ATST32", "ATAT1", "ATST64",
+    ];
+    assert_eq!(timing, expected);
 }
 
 #[test]
@@ -884,6 +1090,60 @@ fn bmw_addressing_fault_codes_in_bmws_own_format() {
     assert!(dtcs[1].confirmed);
 }
 
+/// A BMW from before UDS on CAN: it refuses 22 and 19 and knows the services
+/// of KWP2000, as on the K-line. A unit with UDS is not asked for them.
+#[test]
+fn bmw_addressing_a_unit_without_uds_is_read_with_kwp2000() {
+    let _lang = german();
+    let refused = |service: &str| {
+        let frame = format!("F1 03 7F {service} 11 00 00 00");
+        reply(&[&frame], &[&dme(&frame)])
+    };
+    let (mut elm, script) = script_rig_with("6", |s| {
+        s.set("12023E0000000000", refused("3E"));
+        for did in [
+            "F187", "F189", "F195", "F191", "F193", "F197", "F18C", "F190",
+        ] {
+            s.set(&format!("120322{did}000000"), refused("22"));
+        }
+        s.set("12031902FF000000", refused("19"));
+        let frame = "F1 06 5A 80 37 35 34 31";
+        s.set("12021A8000000000", reply(&[frame], &[&dme(frame)]));
+        // Two faults, the first one active.
+        let first = "F1 10 08 58 02 2A 82 E0";
+        s.set("12041802FFFF0000", reply(&[first], &[&dme(first)]));
+        let rest = "F1 21 30 FF 20 00 00 00";
+        s.set("1230000000000000", reply(&[rest], &[&dme(rest)]));
+    });
+    let units = scan_ecus(&mut elm, &[bmw_unit(0x12, "DME")], None, None);
+    let unit = &units[0];
+    assert!(unit.present && unit.dtcs_read, "{unit:?}");
+    assert_eq!(unit.info.system_name, "7541");
+    let codes: Vec<(&str, bool)> = unit
+        .dtcs
+        .iter()
+        .map(|d| (d.code.as_str(), d.test_failed))
+        .collect();
+    assert_eq!(codes, [("0x2A82", true), ("0x30FF", false)]);
+    assert!(unit.dtcs.iter().all(|d| d.confirmed));
+    assert!(unit.note.contains("KWP2000"), "{}", unit.note);
+    assert_eq!(count(&script, "12041802FFFF0000"), 1);
+}
+
+/// Refuses both: the first refusal is what the user reads.
+#[test]
+fn bmw_addressing_a_unit_that_refuses_both_fault_lists_says_so() {
+    let _lang = german();
+    let (mut elm, _script) = script_rig_with("6", |s| {
+        s.set("12023E0000000000", reply(&["F1 02 7E 00 00 00 00 00"], &[]));
+        s.set("12031902FF000000", reply(&["F1 03 7F 19 22 00 00 00"], &[]));
+        s.set("12041802FFFF0000", reply(&["F1 03 7F 18 11 00 00 00"], &[]));
+    });
+    let units = scan_ecus(&mut elm, &[bmw_unit(0x12, "DME")], None, None);
+    assert!(units[0].present && !units[0].dtcs_read);
+    assert!(units[0].note.contains("nicht lesbar"), "{}", units[0].note);
+}
+
 #[test]
 fn bmw_addressing_busy_refusals_and_foreign_frames() {
     let _lang = german();
@@ -1123,6 +1383,363 @@ fn identifiers_that_took_a_unit_off_the_network_are_never_sent() {
     );
 }
 
+/// The vehicle control of a Kona Electric refuses 19 with 7F 19 12, its motor
+/// and charger with 7F 19 11. All three answer 18 00 FF 00 (carlink, MIT). The
+/// answers are worked out from ISO 14230-3, nothing here is a recording.
+#[test]
+fn an_older_hyundai_unit_is_read_over_service_18() {
+    const ASK: &str = "1800FF00";
+    let _lang = language(Language::English);
+    let run = |family: &str, refusal: &str, list: Option<Reply>| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["7EA 01 7E 00 00 00 00 00 00"]));
+            s.set(
+                "22F187",
+                reply(&["7F 22 11"], &["7EA 03 7F 22 11 00 00 00 00"]),
+            );
+            let line = format!("7F 19 {refusal}");
+            let whole = format!("7EA 03 7F 19 {refusal} 00 00 00 00");
+            s.set("1902FF", reply(&[&line], &[&whole]));
+            if let Some(list) = list {
+                s.set(ASK, list);
+            }
+        }
+        let unit = EcuDefinition {
+            family: family.to_string(),
+            ..ecu_of(0x7E2, 0x7EA, "VCU", EcuKind::Hybrid, false)
+        };
+        let ecu = scan(&mut elm, &[unit]).remove(0);
+        (ecu, script)
+    };
+    // Stored and there now, only stored, seen but not stored.
+    let three = || {
+        reply(
+            &["00B", "0: 58 03 1A 78 E8 C1", "1: 29 24 C1 46 44 00 00"],
+            &["7EA 10 0B 58 03 1A 78 E8 C1", "7EA 21 29 24 C1 46 44 00 00"],
+        )
+    };
+    for refusal in ["11", "12"] {
+        let (ecu, _) = run("HYUNDAI", refusal, Some(three()));
+        assert!(ecu.dtcs_read, "{}", ecu.note);
+        let seen: Vec<(&str, bool, bool, bool)> = ecu
+            .dtcs
+            .iter()
+            .map(|d| (d.code.as_str(), d.test_failed, d.confirmed, d.pending))
+            .collect();
+        assert_eq!(
+            seen,
+            [
+                ("P1A78", true, true, false),
+                ("U0129", false, true, false),
+                ("U0146", false, false, true),
+            ]
+        );
+        assert!(ecu.dtcs.iter().all(|d| d.failure_text.is_empty()));
+        assert!(ecu.note.contains("service 18"), "{}", ecu.note);
+    }
+
+    // No fault is a list too, a cut one is none.
+    let none = reply(&["58 00"], &["7EA 02 58 00 00 00 00 00 00"]);
+    let (ecu, _) = run("HYUNDAI", "11", Some(none));
+    assert!(ecu.dtcs_read && ecu.dtcs.is_empty());
+    let short = reply(&["58 02 1A 78 E8"], &["7EA 05 58 02 1A 78 E8 00 00"]);
+    let (ecu, _) = run("HYUNDAI", "11", Some(short));
+    assert!(!ecu.dtcs_read && ecu.dtcs.is_empty());
+    assert!(ecu.note.contains("P1A78"), "{}", ecu.note);
+
+    // Refused as well, another reason, another make: the first refusal stays.
+    let refused = reply(&["7F 18 11"], &["7EA 03 7F 18 11 00 00 00 00"]);
+    let (ecu, _) = run("HYUNDAI", "11", Some(refused));
+    assert!(!ecu.dtcs_read && ecu.note.contains("0x11"), "{}", ecu.note);
+    for (family, refusal) in [
+        ("HYUNDAI", "22"),
+        ("HYUNDAI", "7F"),
+        ("", "11"),
+        ("FORD", "11"),
+    ] {
+        let (ecu, script) = run(family, refusal, Some(three()));
+        assert!(!ecu.dtcs_read, "{family} {refusal}");
+        assert_eq!(count(&script, ASK), 0, "{family} {refusal}");
+    }
+}
+
+/// The engine of a Panamera 970 refuses 22 with 7F 22 12 and 19 with 7F 19 11.
+/// It names itself on 1A 9B and its faults on 18 00 FF 00. The answers are
+/// those of the recorded car (owis f67827f2, MIT), which had 10 81 before them.
+#[test]
+fn the_engine_of_a_panamera_is_read_over_the_older_services() {
+    let _lang = language(Language::English);
+    let run = |family: &str| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["7E8 01 7E 00 00 00 00 00 00"]));
+            for did in [
+                "F187", "F189", "F195", "F191", "F193", "F197", "F18C", "F190",
+            ] {
+                s.set(
+                    &format!("22{did}"),
+                    reply(&["7F 22 12"], &["7E8 03 7F 22 12 00 00 00 00"]),
+                );
+            }
+            s.set(
+                "1902FF",
+                reply(&["7F 19 11"], &["7E8 03 7F 19 11 00 00 00 00"]),
+            );
+            s.set(
+                "1800FF00",
+                reply(&["58 01 01 53 32"], &["7E8 05 58 01 01 53 32 00 00"]),
+            );
+            let name = [
+                "10 30 5A 9B 39 37 30 36",
+                "21 31 38 35 36 32 31 39",
+                "22 20 32 31 32 37 1D 80",
+                "23 00 00 00 00 00 00 00",
+                "24 00 57 53 33 38 34 35",
+                "25 43 33 5F 34 38 53 45",
+                "26 44 31 30 00 00 00 20",
+            ];
+            let whole = name.map(|frame| format!("7E8 {frame}"));
+            let whole: Vec<&str> = whole.iter().map(String::as_str).collect();
+            let mut plain = vec!["030".to_string()];
+            for (n, frame) in name.iter().enumerate() {
+                let bytes = if n == 0 { &frame[6..] } else { &frame[3..] };
+                plain.push(format!("{n}: {bytes}"));
+            }
+            let plain: Vec<&str> = plain.iter().map(String::as_str).collect();
+            s.set("1A9B", reply(&plain, &whole));
+        }
+        let unit = EcuDefinition {
+            family: family.to_string(),
+            ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
+        };
+        (scan(&mut elm, &[unit]).remove(0), script)
+    };
+    let (ecu, script) = run("PORSCHE");
+    assert!(ecu.present && ecu.dtcs_read, "{}", ecu.note);
+    assert_eq!(ecu.dtcs.len(), 1);
+    let fault = &ecu.dtcs[0];
+    assert_eq!(fault.code, "P0153");
+    assert!(fault.confirmed && !fault.test_failed && !fault.pending);
+    assert_eq!(ecu.info.part_number, "97061856219");
+    assert_eq!(ecu.info.software_version, "2127");
+    assert_eq!(ecu.info.system_name, "WS3845C3_48SED10");
+    // No session is opened for it.
+    assert!(!sent(&script).iter().any(|c| c.starts_with("10")));
+
+    let (ecu, script) = run("VAG");
+    assert!(ecu.present && !ecu.dtcs_read);
+    assert_eq!(count(&script, "1A9B") + count(&script, "1800FF00"), 0);
+}
+
+/// A Nissan unit before UDS refuses service 22 and gives its version on 21 83,
+/// in the two forms opendbc lists. No session is opened for it.
+#[test]
+fn an_older_nissan_unit_gives_its_version_over_service_21() {
+    let _lang = language(Language::English);
+    let run = |family: &str, refusal: &str, version: Reply| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["760 01 7E 00 00 00 00 00 00"]));
+            let line = format!("7F 22 {refusal}");
+            let whole = format!("760 03 7F 22 {refusal} 00 00 00 00");
+            s.set("22F187", reply(&[&line], &[&whole]));
+            s.set("2183", version);
+        }
+        let unit = EcuDefinition {
+            family: family.to_string(),
+            ..ecu_of(0x740, 0x760, "ABS", EcuKind::Brakes, false)
+        };
+        let found = scan(&mut elm, &[unit]).remove(0);
+        assert!(found.present);
+        assert!(sent(&script).iter().all(|c| !c.starts_with("10")));
+        (found.info.software_version, count(&script, "2183"))
+    };
+    // "476605SA1C", the brakes of a Leaf.
+    let whole = || {
+        reply(
+            &["00C", "0: 61 83 34 37 36 36", "1: 30 35 53 41 31 43 00"],
+            &["760 10 0C 61 83 34 37 36 36", "760 21 30 35 53 41 31 43 00"],
+        )
+    };
+    // The brakes of an X-Trail: only the end of the number is text.
+    let short = || {
+        reply(
+            &[
+                "01A",
+                "0: 61 83 36 46 55 30",
+                "1: 41 44 11 02 00 02 65",
+                "2: 95 65 80 69 51 23 01",
+                "3: 00 00 00 00 00 80 00",
+            ],
+            &[
+                "760 10 1A 61 83 36 46 55 30",
+                "760 21 41 44 11 02 00 02 65",
+                "760 22 95 65 80 69 51 23 01",
+                "760 23 00 00 00 00 00 80 00",
+            ],
+        )
+    };
+    for refusal in ["11", "12"] {
+        assert_eq!(
+            run("NISSAN", refusal, whole()),
+            ("476605SA1C".to_string(), 1)
+        );
+        assert_eq!(run("NISSAN", refusal, short()).0, "6FU0A");
+    }
+    // Another length, a refusal, a unit that knows 22, another make.
+    let other = reply(&["61 83 41 42"], &["760 04 61 83 41 42 00 00 00"]);
+    assert_eq!(run("NISSAN", "11", other).0, "");
+    let refused = reply(&["7F 21 12"], &["760 03 7F 21 12 00 00 00 00"]);
+    assert_eq!(run("NISSAN", "11", refused).0, "");
+    assert_eq!(run("NISSAN", "31", whole()), (String::new(), 0));
+    assert_eq!(run("RENAULT", "11", whole()), (String::new(), 0));
+}
+
+/// The Leaf tells its VIN in the vehicle control unit, on 21 81 with two bytes
+/// behind it. No other unit is asked for it.
+#[test]
+fn the_vehicle_control_of_a_leaf_tells_the_vin() {
+    let _lang = language(Language::English);
+    let run = |request: u32, response: u32| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["79A 01 7E 00 00 00 00 00 00"]));
+            s.set(
+                "22F187",
+                reply(&["7F 22 31"], &["79A 03 7F 22 31 00 00 00 00"]),
+            );
+            s.set(
+                "2181",
+                reply(
+                    &[
+                        "015",
+                        "0: 61 81 53 4A 4E 46",
+                        "1: 41 41 5A 45 30 55 30",
+                        "2: 30 30 30 30 30 31 00",
+                        "3: 00 00 00 00 00 00 00",
+                    ],
+                    &[
+                        "79A 10 15 61 81 53 4A 4E 46",
+                        "79A 21 41 41 5A 45 30 55 30",
+                        "79A 22 30 30 30 30 30 31 00",
+                        "79A 23 00 00 00 00 00 00 00",
+                    ],
+                ),
+            );
+        }
+        let unit = EcuDefinition {
+            family: "NISSAN".to_string(),
+            ..ecu_of(request, response, "VCM", EcuKind::Hybrid, false)
+        };
+        let vin = scan(&mut elm, &[unit]).remove(0).info.vin;
+        (vin, count(&script, "2181"))
+    };
+    assert_eq!(run(0x797, 0x79A), ("SJNFAAZE0U0000001".to_string(), 1));
+    assert_eq!(run(0x79B, 0x7BB).1, 0);
+}
+
+/// Some units refuse the question for all status bits as out of range, or do
+/// not answer it, and hand out the list for the bits they have.
+#[test]
+fn a_unit_that_refuses_all_status_bits_is_asked_for_its_own() {
+    let _lang = language(Language::English);
+    let run = |answers: &[(&str, Reply)]| {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["7DC 01 7E 00 00 00 00 00 00"]));
+            for (question, answer) in answers {
+                s.set(question, answer.clone());
+            }
+        }
+        let ecu = scan(&mut elm, &[ecu(0x7D4, 0x7DC, "MDPS")]).remove(0);
+        (ecu, script)
+    };
+    let out_of_range = || reply(&["7F 19 31"], &["7DC 03 7F 19 31 00 00 00 00"]);
+    let stored = |bits: &str| {
+        let line = format!("59 02 {bits} 56 11 00 08");
+        let whole = format!("7DC 07 59 02 {bits} 56 11 00 08");
+        reply(&[&line], &[&whole])
+    };
+    let active = || {
+        reply(
+            &["00B", "0: 59 02 89 56 11 00", "1: 08 56 12 00 01 00 00"],
+            &["7DC 10 0B 59 02 89 56 11 00", "7DC 21 08 56 12 00 01 00 00"],
+        )
+    };
+    let codes = |ecu: &UdsEcu| -> Vec<String> { ecu.dtcs.iter().map(|d| d.code.clone()).collect() };
+
+    // The second question holds the bits the unit named.
+    let (ecu, script) = run(&[
+        ("1902FF", out_of_range()),
+        ("190208", stored("89")),
+        ("190289", active()),
+    ]);
+    assert!(ecu.dtcs_read && ecu.note.is_empty(), "{}", ecu.note);
+    assert_eq!(codes(&ecu), ["C1611", "C1612"]);
+    assert_eq!(count(&script, "190289"), 1);
+
+    // Silent to FF, and nothing but stored faults: one question is enough.
+    let (ecu, script) = run(&[("190208", stored("08"))]);
+    assert!(ecu.dtcs_read && ecu.note.is_empty(), "{}", ecu.note);
+    assert_eq!(codes(&ecu), ["C1611"]);
+    let asked = |s: &str| s.starts_with("1902");
+    let questions: Vec<String> = sent(&script).into_iter().filter(|c| asked(c)).collect();
+    assert_eq!(questions, ["1902FF", "190208"]);
+
+    // The rest stays in the unit: the page says so.
+    let (ecu, _) = run(&[
+        ("1902FF", out_of_range()),
+        ("190208", stored("89")),
+        ("190289", out_of_range()),
+    ]);
+    assert!(ecu.dtcs_read && ecu.note.contains("Only the stored faults"));
+    assert_eq!(codes(&ecu), ["C1611"]);
+
+    // Refused twice: the first refusal is the one shown.
+    let other = reply(&["7F 19 22"], &["7DC 03 7F 19 22 00 00 00 00"]);
+    let (ecu, _) = run(&[("1902FF", out_of_range()), ("190208", other)]);
+    assert!(!ecu.dtcs_read && ecu.note.contains("0x31"), "{}", ecu.note);
+
+    // Any other refusal is final.
+    let refused = reply(&["7F 19 11"], &["7DC 03 7F 19 11 00 00 00 00"]);
+    let (ecu, script) = run(&[("1902FF", refused), ("190208", stored("89"))]);
+    assert!(!ecu.dtcs_read);
+    assert_eq!(count(&script, "190208"), 0);
+}
+
+/// A Hyundai or Kia unit names itself in F100 (opendbc, fingerprints.py, MIT).
+#[test]
+fn a_hyundai_unit_says_its_name() {
+    let _lang = language(Language::English);
+    for (family, name) in [("HYUNDAI", "OS MDPS"), ("", "")] {
+        let (mut elm, script) = script_rig("6");
+        {
+            let mut s = script.lock().unwrap();
+            s.set("3E00", reply(&["7E"], &["7DC 01 7E 00 00 00 00 00 00"]));
+            s.set(
+                "22F100",
+                reply(
+                    &["00C", "0: 62 F1 00 F1 00 4F", "1: 53 20 4D 44 50 53 00"],
+                    &["7DC 10 0C 62 F1 00 F1 00 4F", "7DC 21 53 20 4D 44 50 53 00"],
+                ),
+            );
+        }
+        let unit = EcuDefinition {
+            family: family.to_string(),
+            ..ecu(0x7D4, 0x7DC, "MDPS")
+        };
+        let found = scan(&mut elm, &[unit]).remove(0);
+        assert_eq!(found.info.system_name, name);
+        assert_eq!(count(&script, "22F100"), usize::from(!family.is_empty()));
+    }
+}
+
 /// The engine of a Saab 9-3: 19 is refused with 7F 19 11, the faults come over
 /// A9 81 as single frames on 5E8. Bytes worked out from gocan and
 /// openLAN93ng, no recording exists.
@@ -1139,7 +1756,7 @@ fn the_fault_list_of_a_saab_9_3_comes_over_the_older_service() {
     };
     let answer = |lines: &[&str]| reply(lines, lines);
     let unit = |allowed: bool| EcuDefinition {
-        gm_fault_list: allowed,
+        gm_fault_mask: if allowed { 0x12 } else { 0 },
         ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
     };
     let run = |allowed: bool, answers: Vec<Reply>| {
@@ -1192,6 +1809,17 @@ fn the_fault_list_of_a_saab_9_3_comes_over_the_older_service() {
     let (ecu, _) = run(true, vec![answer(&[busy]), answer(&[fault, end])]);
     assert!(ecu.dtcs_read && ecu.dtcs.len() == 1);
 
+    // A torn frame may have been a fault, whatever the end says. What both
+    // tries heard counts together.
+    let torn = "5E8 81 01 2";
+    let second = "5E8 81 01 20 02 10 00 00 00";
+    let first = answer(&[fault, torn, end]);
+    let (ecu, _) = run(true, vec![first.clone(), answer(&[second, end])]);
+    let codes: Vec<&str> = ecu.dtcs.iter().map(|d| d.code.as_str()).collect();
+    assert_eq!(codes, ["U2103", "P0120"]);
+    let (ecu, _) = run(true, vec![first.clone(), first]);
+    assert!(!ecu.dtcs_read && ecu.note.contains("U2103"), "{}", ecu.note);
+
     // Refused, silent, and a car that is not a Saab 9-3.
     let (ecu, script) = run(true, vec![answer(&["7E8 03 7F A9 11 00 00 00 00"])]);
     assert!(!ecu.dtcs_read && ecu.note.contains("0x11"), "{}", ecu.note);
@@ -1221,7 +1849,7 @@ fn the_mask_of_a_saab_fault_list_goes_off_without_a_receive_filter() {
         s.set("03A9811200000000", reply(&[end], &[end]));
     }
     let engine = EcuDefinition {
-        gm_fault_list: true,
+        gm_fault_mask: 0x12,
         ..ecu_of(0x7E0, 0x7E8, "Engine", EcuKind::Engine, false)
     };
     let ecu = scan(&mut elm, &[engine]).remove(0);

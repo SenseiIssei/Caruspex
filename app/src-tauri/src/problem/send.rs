@@ -4,9 +4,9 @@
 // foreign input: a few bytes are read and only a short number is taken.
 use serde_json::Value;
 
-/// Where reports go. Empty: there is no receiver yet, and the interface
-/// does not offer to send anything.
-const RECEIVER: &str = "";
+/// Where reports go. Empty: there is no receiver, and the interface does not
+/// offer to send anything.
+const RECEIVER: &str = "https://report.senseiissei.dev/caruspex";
 
 /// For tests only: a receiver on this very computer.
 const TEST_URL_ENV: &str = "CARUSPEX_REPORT_URL";
@@ -32,9 +32,12 @@ pub(crate) enum Outcome {
 
 /// The address of the receiver, None if there is none.
 pub(crate) fn receiver() -> Option<String> {
-    std::env::var(TEST_URL_ENV)
-        .ok()
-        .filter(|url| on_this_computer(url))
+    receiver_or(std::env::var(TEST_URL_ENV).ok())
+}
+
+/// The test receiver if it is on this computer, else the fixed address.
+fn receiver_or(test: Option<String>) -> Option<String> {
+    test.filter(|url| on_this_computer(url))
         .or_else(|| (!RECEIVER.is_empty()).then(|| RECEIVER.to_string()))
 }
 
@@ -66,20 +69,47 @@ fn outcome(status: u16, answer: &str) -> Outcome {
     }
 }
 
+/// What goes out: its kind, the bytes and how many seconds it may take.
+struct Parcel<'a> {
+    kind: &'static str,
+    body: &'a [u8],
+    seconds: u64,
+}
+
+fn deliver(url: &str, parcel: &Parcel<'_>) -> Outcome {
+    post(url, parcel).map_or(Outcome::Later, |(status, answer)| outcome(status, &answer))
+}
+
 /// Sends one report. Blocks for up to 20 seconds.
 pub(crate) fn send(url: &str, body: &str) -> Outcome {
-    post(url, body).map_or(Outcome::Later, |(status, answer)| outcome(status, &answer))
+    let parcel = Parcel {
+        kind: "application/json",
+        body: body.as_bytes(),
+        seconds: 20,
+    };
+    deliver(url, &parcel)
+}
+
+/// Sends the file of a check of the whole car, a ZIP file. Over a slow
+/// connection of a phone that takes a while.
+pub(crate) fn send_file(url: &str, file: &[u8]) -> Outcome {
+    let parcel = Parcel {
+        kind: "application/zip",
+        body: file,
+        seconds: 120,
+    };
+    deliver(url, &parcel)
 }
 
 /// The status and the start of the answer, None without a connection.
 #[cfg(not(target_os = "ios"))]
-fn post(url: &str, body: &str) -> Option<(u16, String)> {
+fn post(url: &str, parcel: &Parcel<'_>) -> Option<(u16, String)> {
     use std::io::Read;
     use std::time::Duration;
 
     let response = crate::https::agent()
         .post(url)
-        .header("Content-Type", "application/json")
+        .header("Content-Type", parcel.kind)
         .header("User-Agent", "Caruspex")
         .header("Connection", "close")
         .config()
@@ -87,9 +117,9 @@ fn post(url: &str, body: &str) -> Option<(u16, String)> {
         .http_status_as_error(false)
         .max_redirects(0)
         .timeout_connect(Some(Duration::from_secs(10)))
-        .timeout_global(Some(Duration::from_secs(20)))
+        .timeout_global(Some(Duration::from_secs(parcel.seconds)))
         .build()
-        .send(body)
+        .send(parcel.body)
         .ok()?;
     let status = response.status().as_u16();
     let mut answer = Vec::new();
@@ -105,8 +135,13 @@ fn post(url: &str, body: &str) -> Option<(u16, String)> {
 /// iOS sends with the system's own URLSession, so the app brings no
 /// encryption along (docs/ios.md).
 #[cfg(target_os = "ios")]
-fn post(url: &str, body: &str) -> Option<(u16, String)> {
-    super::url_session::post(url, body, ANSWER_BYTES as usize)
+fn post(url: &str, parcel: &Parcel<'_>) -> Option<(u16, String)> {
+    let Parcel {
+        kind,
+        body,
+        seconds,
+    } = *parcel;
+    super::url_session::post(url, kind, body, seconds, ANSWER_BYTES as usize)
 }
 
 #[cfg(test)]
@@ -155,14 +190,41 @@ mod tests {
         if RECEIVER.is_empty() {
             return;
         }
-        assert!(RECEIVER.starts_with("https://"));
+        assert_eq!(
+            RECEIVER, "https://report.senseiissei.dev/caruspex",
+            "reports go to the project's own server and nowhere else: whoever changes the \
+             address changes who gets the data of the users, see docs/problem-reports.md"
+        );
         let read = |path: &str| {
             std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()
         };
-        let page = read("../../docs/site/content/en/privacy.md");
-        assert!(!page.contains("cannot send reports itself yet"));
+        // Who runs the server, where it stands and how long things stay, in every language.
+        let pages = concat!(env!("CARGO_MANIFEST_DIR"), "/../../docs/site/content");
+        // The address of the responsible person, line by line as on the German page.
+        let german = read("../../docs/site/content/de/privacy.md");
+        let address: Vec<&str> = german.lines().filter(|l| l.ends_with("<br>")).collect();
+        assert_eq!(address.len(), 4);
+        let mut languages = 0;
+        for folder in std::fs::read_dir(pages).unwrap() {
+            let file = folder.unwrap().path().join("privacy.md");
+            let page = std::fs::read_to_string(&file).unwrap();
+            for word in ["dev@senseiissei.dev", "IONOS SE", "30", "180", "IP"] {
+                let said = page
+                    .lines()
+                    .any(|line| line.contains("IONOS SE") && line.contains(word));
+                assert!(said, "{word} is missing in {}", file.display());
+            }
+            let lines: Vec<&str> = page.lines().filter(|l| l.ends_with("<br>")).collect();
+            assert_eq!(lines, address, "the address in {}", file.display());
+            languages += 1;
+        }
+        assert_eq!(languages, 18);
         let apple = read("gen/apple/caruspex-app_iOS/PrivacyInfo.xcprivacy");
-        assert!(apple.contains("NSPrivacyCollectedDataTypeOtherDiagnosticData"));
+        for kind in ["CrashData", "OtherDiagnosticData"] {
+            let name = format!("<string>NSPrivacyCollectedDataType{kind}</string>");
+            assert!(apple.contains(&name), "{kind} is missing");
+        }
+        assert!(!apple.contains("<true/>"), "nothing is linked or tracked");
     }
 
     #[test]
@@ -194,6 +256,18 @@ mod tests {
             );
         }
         assert!(head.contains("Caruspex\r\n") && !head.contains("Caruspex/"));
+    }
+
+    #[test]
+    fn a_file_goes_out_as_one() {
+        let (url, got) = once(
+            "HTTP/1.1 200 OK\r\nContent-Length: 22\r\nConnection: close\r\n\r\n{\"number\":\"K7M4-2QX9\"}",
+        );
+        let file = caruspex_record::zip(&[("a.txt", b"hello")]);
+        assert_eq!(send_file(&url, &file), Outcome::Taken("K7M4-2QX9".into()));
+        let request = got.recv().unwrap().to_ascii_lowercase();
+        assert!(request.contains("content-type: application/zip\r\n"));
+        assert!(request.contains(&format!("content-length: {}\r\n", file.len())));
     }
 
     #[test]
@@ -243,15 +317,22 @@ mod tests {
 
     #[test]
     fn a_test_receiver_is_on_this_computer() {
-        assert!(on_this_computer("http://127.0.0.1:8099/report"));
+        let here = "http://127.0.0.1:8099/report";
+        assert!(on_this_computer(here));
+        assert_eq!(receiver_or(Some(here.into())).as_deref(), Some(here));
+        let fixed = receiver_or(None);
         for other in [
-            "http://127.0.0.1.example.com/",
-            "http://127.0.0.1:80@example.com/",
+            "http://127.0.0.1.evil.example/",
+            "http://127.0.0.1:80@evil.example/",
+            "http://127.0.0.1:80.evil.example/",
+            "http://localhost.evil.example/",
+            "https://127.0.0.1:80@evil.example/",
+            "https://evil.example/",
             "http://192.168.0.10:8099/",
-            "https://example.com/",
             "",
         ] {
             assert!(!on_this_computer(other), "{other}");
+            assert_eq!(receiver_or(Some(other.into())), fixed, "{other}");
         }
     }
 }

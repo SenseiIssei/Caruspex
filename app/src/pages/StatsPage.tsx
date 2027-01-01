@@ -4,7 +4,7 @@
 // a click on a row shows how its values are spread.
 import { useEffect, useRef, useState } from "react";
 import { call } from "../api";
-import type { LiveRow } from "../api";
+import type { LiveRow, StatsSummary } from "../api";
 import { Histogram, RangeBar, Sparkline } from "../components/charts/Mini";
 import { toast } from "../components/Toast";
 import type { IconName } from "../components/Icon";
@@ -12,13 +12,13 @@ import { StatTile } from "../components/Tiles";
 import { Button, Card, EmptyState, Page, PageHeader, cx } from "../components/ui";
 import { leftToRight, localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, usePageActive } from "../lib/hooks";
-import { ReadingTime } from "../lib/readingTime";
-import { consumptionText, distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
+import { MeasuredTime, ReadingTime } from "../lib/readingTime";
+import { distance, quantity, shownUnit, toShown, useUnits } from "../lib/units";
 import { useSession } from "../state/session";
 import { useEngineSetup } from "../state/tripSetup";
 import { qtFilters, stamp } from "./measure";
 import { navigate } from "../shell/nav";
-import { Totals } from "./stats/totals";
+import { consumptionOf } from "./stats/consumption";
 import "./StatsPage.css";
 
 const tr = translator("caruspex::StatsPage");
@@ -47,23 +47,27 @@ function formatDuration(milliseconds: number): string {
 
 export default function StatsPage() {
   const connected = useSession((s) => s.connected);
-  // The fuel of the connected car.
-  const { fuel } = useEngineSetup();
+  // The engine of the connected car.
+  const { fuel, displacement } = useEngineSetup();
   const active = usePageActive();
   useUnits();
   const series = useRef(new Map<number, Series>());
-  const clockStart = useRef<number | null>(null);
+  const measured = useRef(new MeasuredTime()).current;
   const readingTime = useRef(new ReadingTime()).current;
-  // Null until the first reading and after a reset.
-  const totals = useRef<Totals | null>(null);
+  // Fuel and distance, worked out by the trip computer of the backend. Null
+  // until the first reading and after a reset, which outdates older answers.
+  const [totals, setTotals] = useState<StatsSummary | null>(null);
+  const period = useRef(0);
   const dirty = useRef(false);
   const [, setVersion] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
 
   const reset = () => {
     series.current.clear();
-    clockStart.current = null;
-    totals.current = null;
+    measured.reset();
+    period.current++;
+    void call("stats_reset");
+    setTotals(null);
     setSelected(null);
     setVersion((v) => v + 1);
   };
@@ -72,6 +76,12 @@ export default function StatsPage() {
     if (!connected) reset();
   }, [connected]);
 
+  // Also while hidden: the values count from the first one on.
+  useEffect(() => {
+    void call("stats_engine", { engine: { fuel, displacementLitres: displacement } });
+    dirty.current = true;
+  }, [fuel, displacement]);
+
   useBackendEvent("live_values", ({ rows }) => {
     const takenAt = readingTime.of(rows);
     for (const row of rows) addReading(row, takenAt(row));
@@ -79,7 +89,7 @@ export default function StatsPage() {
 
   function addReading(row: LiveRow, takenAt: number): void {
     if (row.text) return; // status values cannot be averaged
-    if (clockStart.current === null) clockStart.current = takenAt;
+    measured.add(takenAt);
 
     let s = series.current.get(row.pid);
     if (!s) {
@@ -106,47 +116,40 @@ export default function StatsPage() {
     s.recent.push(row.value);
     if (s.recent.length > KEEP) s.recent.splice(0, s.recent.length - KEEP);
 
-    (totals.current ??= new Totals()).add(row.pid, row.value, takenAt - clockStart.current);
     dirty.current = true;
   }
 
   // The figures follow a few times a second while the page is on screen.
   useEffect(() => {
     if (!active) return;
-    setVersion((v) => v + 1);
-    const id = setInterval(() => {
-      if (!dirty.current) return;
+    const refresh = () => {
       dirty.current = false;
+      const asked = period.current;
+      void call("stats_summary").then((s) => {
+        if (asked === period.current) setTotals(s);
+      });
       setVersion((v) => v + 1);
+    };
+    refresh();
+    const id = setInterval(() => {
+      if (dirty.current) refresh();
     }, 250);
     return () => clearInterval(id);
   }, [active]);
 
   const list = [...series.current.values()];
-  const elapsed = clockStart.current === null ? 0 : performance.now() - clockStart.current;
-  const distanceKm = totals.current?.distanceKm ?? 0;
+  const distanceKm = totals?.distanceKm ?? 0;
   let samples = 0;
   for (const s of list) samples += s.count;
   const rpm = series.current.get(0x0c);
   const speed = series.current.get(0x0d);
-  let consumption = "--";
-  const fuelLitres = totals.current?.litres(fuel) ?? 0;
-  if (fuelLitres > 0) {
-    if (distanceKm > 0.1) {
-      consumption = consumptionText((fuelLitres / distanceKm) * 100);
-    } else {
-      // When stationary there is no distance, so the flow rate is what matters.
-      const hours = elapsed / 3600000;
-      consumption = hours > 0 ? quantity(fuelLitres / hours, "l/h", 2) : "--";
-    }
-  }
   const empty = list.length === 0;
   const cards: [IconName, string, string][] = [
-    ["clock", tr("Messdauer"), empty ? "--" : formatDuration(elapsed)],
+    ["clock", tr("Messdauer"), empty ? "--" : formatDuration(measured.ms)],
     ["activity", tr("Messpunkte"), empty ? "--" : String(samples)],
     ["gauge", tr("Höchste Drehzahl"), rpm ? localeNumber(rpm.maximum) : "--"],
     ["zap", tr("Höchste Geschwindigkeit"), speed ? quantity(speed.maximum, "km/h") : "--"],
-    ["fuel", tr("Verbrauch geschätzt"), consumption],
+    ["fuel", tr("Verbrauch geschätzt"), consumptionOf(totals)],
     ["route", tr("Strecke seit Start"), distanceKm > 0 ? distance(distanceKm, 2) : "--"],
   ];
 

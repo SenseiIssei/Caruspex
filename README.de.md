@@ -4,7 +4,7 @@
 [English](README.md) · **Deutsch** · [Español](README.es.md) · [Français](README.fr.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [Nederlands](README.nl.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Русский](README.ru.md) · [Українська](README.uk.md) · [Türkçe](README.tr.md) · [العربية](README.ar.md) · [中文](README.zh.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [हिन्दी](README.hi.md) · [Bahasa Indonesia](README.id.md)
 <!-- /languages -->
 
-Freie Fahrzeugdiagnose für Windows, Linux, macOS und Android, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 19 Sprachen.
+Freie Fahrzeugdiagnose für Windows, Linux, macOS und Android, geschrieben in Rust mit einer Tauri-2-Oberfläche. Ein Kabel oder Dongle, eine Software, in 20 Sprachen.
 
 ![Übersicht](docs/de/screenshot-overview.png)
 
@@ -154,7 +154,7 @@ candleLight, GVRET und CAN über WLAN liefen bisher nur gegen simulierte Geräte
 - Mit einem normalen ELM327 fragt Caruspex jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr, bei den meisten Autos ab etwa 2008
 - Fehlerspeicher je Steuergerät mit Fehlerart (Kurzschluss, Unterbrechung, unplausibel ...), Teilenummer, Software- und Hardwarestand
 - Adresslisten für VAG, BMW und Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault und PSA, für alle anderen ein Suchlauf über die üblichen Adressen
-- BMW und Mini ab der F-Baureihe mit der BMW-eigenen Adressierung über 6F1, dazu ein Suchlauf über alle 128 Diagnoseadressen; Fehlercodes im BMW-Format wie in ISTA (z.B. 480A10)
+- BMW und Mini ab der F-Baureihe mit der BMW-eigenen Adressierung über 6F1, dazu ein Suchlauf über alle 160 Diagnoseadressen; Fehlercodes im BMW-Format wie in ISTA (z.B. 480A10)
 - Löschen je Steuergerät mit Warnung
 
 ![Alle Steuergeräte](docs/de/screenshot-ecus.png)
@@ -182,7 +182,7 @@ candleLight, GVRET und CAN über WLAN liefen bisher nur gegen simulierte Geräte
 - Neue Oberfläche im Stil von Odysync: ruhig, dunkel, mit weichen Übergängen
 - Verbinden Schritt für Schritt, mit automatischer Suche über alle Anschlüsse und, wenn es nicht klappt, einer kurzen Checkliste für diese Art von Verbindung (Treiber, Kopplung, Zündung, Bitrate, Nachbau-Adapter) mit dem, was Caruspex schon herausgefunden hat
 - Einsteiger- und Profi-Modus: Einsteiger sehen die Seiten für den Alltag, die Werkstatt-Werkzeuge (KKL, Anpassung, Rohbefehle, Adressen) erscheinen im Profi-Modus
-- 19 Sprachen für Oberfläche und alle Fehlertexte: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Italienisch, Niederländisch, Polnisch, Tschechisch, Russisch, Ukrainisch, Türkisch, Arabisch (von rechts nach links), Hebräisch, Chinesisch, Japanisch, Koreanisch, Hindi und Indonesisch. Folgt der Systemsprache, umschaltbar in den Einstellungen, Einstellungen wirken sofort
+- 20 Sprachen für Oberfläche und alle Fehlertexte: Deutsch, Englisch, Spanisch, Französisch, Portugiesisch, Italienisch, Niederländisch, Polnisch, Tschechisch, Russisch, Ukrainisch, Türkisch, Arabisch (von rechts nach links), Hebräisch, Chinesisch (vereinfacht und traditionell), Japanisch, Koreanisch, Hindi und Indonesisch. Folgt der Systemsprache, umschaltbar in den Einstellungen, Einstellungen wirken sofort
 - Aktualisiert sich selbst: beim Start fragt die App nur GitHub nach dem neuesten Release, sonst nichts (keine Daten über dich oder das Auto). Eine neuere Version wird von den GitHub-Releases geladen und nur installiert, wenn ihre Signatur zu einem der beiden eingebauten Schlüssel passt, dann startet Caruspex neu; vorher fragt es, außer "Updates automatisch installieren" ist an. Beides ist in den Einstellungen abschaltbar
 
 ## Welche Autos
@@ -204,7 +204,11 @@ Reine Elektroautos müssen kein OBD-II für die Abgasüberwachung anbieten. Manc
 
 ## Welcher Adapter kann was
 
-Unterstützt wird jeder **ELM327**-kompatible Adapter (USB, klassisches Bluetooth nach dem Koppeln direkt über RFCOMM unter Windows und Linux oder über seinen COM-Port, **Bluetooth LE** wie Vgate iCar Pro BLE, vLinker, OBDLink CX oder Veepeak BLE ohne Koppeln, oder WLAN), ein **ENET-Kabel** für BMW und Mini ab der F-Baureihe (Caruspex findet das Auto im Netzwerk und liest alle Steuergeräte über Ethernet, ohne Adapterchip; Codieren und Flashen bleiben bei E-Sys, ISTA oder den Tuning-Werkzeugen) sowie jedes **KKL-Kabel nach VAG 409.1**. Adapter mit FTDI- oder CP2102-Chip sind auf der K-Line deutlich zuverlässiger als die ganz billigen Klone, für KWP1281 sollte es ein echter FTDI FT232RL sein. Auch am Android-Handy mit einem OTG-Adapter, dort nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt).
+- Jeder **ELM327**-kompatible Adapter (USB, klassisches Bluetooth nach dem Koppeln direkt über RFCOMM unter Windows und Linux oder über seinen COM-Port, **Bluetooth LE** wie Vgate iCar Pro BLE, vLinker, OBDLink CX oder Veepeak BLE ohne Koppeln, oder WLAN)
+- Ein **ENET-Kabel** für BMW und Mini ab der F-Baureihe (Caruspex findet das Auto im Netzwerk und liest alle Steuergeräte über Ethernet, ohne Adapterchip; Codieren und Flashen bleiben bei E-Sys, ISTA oder den Tuning-Werkzeugen)
+- Jedes **KKL-Kabel nach VAG 409.1**. Adapter mit FTDI- oder CP2102-Chip sind auf der K-Line deutlich zuverlässiger als die ganz billigen Klone, für KWP1281 sollte es ein echter FTDI FT232RL sein.
+  Auch am Android-Handy mit einem OTG-Adapter, dort nur zum Auslesen (neu in 0.36, noch an keinem Auto erprobt).
+- Der Open-Source-**OpenDIAG-Adapter** (ESP32-S3): ELM327 über USB und Bluetooth LE sowie sein J2534-Treiber. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), Platine in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Noch nicht an einem Auto getestet.
 
 Nicht kompatibel sind herstellereigene Interfaces wie Delphi DS150E, Autocom oder VAS 5054A. Die sprechen kein ELM327, sondern ihr eigenes Protokoll.
 
@@ -243,12 +247,14 @@ Was mit Caruspex bisher wirklich ausprobiert wurde, ehrlich aufgelistet. Alles a
 | Auto | Schnittstelle | Geht | Noch offen | Version, Bericht |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | Live-Werte, Prüfbereitschaft und Fehler über OBD (das Auto meldet keine Fahrgestellnummer) | geändert in 0.34.1, am Auto noch nicht bestätigt | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • Fahrgestellnummer, Prüfbereitschaft und Fehler über OBD<br>• Fehler gelesen: Motor, ABS, Airbag, Klimaanlage, Kombiinstrument, Wegfahrsperre, Komfortsystem | mit einem eigenen Build des Melders probiert, noch nicht mit einer Veröffentlichung | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | Fahrgestellnummer, Prüfbereitschaft und Fehler über OBD | einzelne Steuergeräte | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL-Kabel, VAG 409.1, FTDI FT232R | • Fehler gelesen: Motor, ABS, Airbag, Kombiinstrument<br>• antwortet: Wegfahrsperre<br>• Messwertblöcke | • nicht gefunden: Klimaanlage<br>• geändert in 0.30.0, am Auto noch nicht bestätigt | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL-Kabel, FTDI FT232R | • Fehler gelesen: Motor, ABS, Airbag, Kombiinstrument<br>• antwortet: Wegfahrsperre<br>• Messwertblöcke | • antwortet nur manchmal: ABS<br>• nicht gefunden: Klimaanlage<br>• geändert in 0.30.0, am Auto noch nicht bestätigt | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), mit Protokoll |
 | BMW i4 G26 | ENET-Netzwerkkabel | • 28 Steuergeräte mit ihren Fehlern<br>• Hochvoltbatterie und Kilometerstand | OBD-Werte über dieses Kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), mit Protokoll |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | Live-Werte, Prüfbereitschaft und Fehler über OBD (das Auto meldet keine Fahrgestellnummer) | einzelne Steuergeräte | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | Live-Werte, Prüfbereitschaft und Fehler über OBD (das Auto meldet keine Fahrgestellnummer) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL-Kabel, VAG 409.1, CH340 | • Fehler gelesen: Motor, ABS, Airbag, Klimaanlage, Kombiinstrument, Komfortsystem<br>• Fehler gelöscht: Motor, ABS, Airbag, Klimaanlage, Komfortsystem | • antwortet nur manchmal: Airbag, Klimaanlage<br>• mit einem eigenen Build des Melders probiert, noch nicht mit einer Veröffentlichung | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | keins, Adaptertest ohne Auto | OBDLink mit dem Chip STN2232 | Chip, Firmware und Befehle erkannt |  |  |
 |  | alle anderen Adapter und Schnittstellen |  | noch nicht am echten Auto getestet |  |
 
@@ -267,9 +273,9 @@ Caruspex ist ein Hobbyprojekt, an dem ich in meiner Freizeit arbeite. Manches ka
   - Elektroautos, vor allem Tesla Model S und X, BYD, Xpeng und NIO.
 - **Einen Mitschnitt teilen.** In der App eine Sitzung aufnehmen und **Mitschnitt teilen** wählen: Das entfernt persönliche Daten und zeigt vorher, was bleibt; nichts verlässt den Rechner ohne eigenes Zutun. Mitschnitte zeigen genau, wie ein Auto antwortet, und so kann ich es unterstützen, ohne es hier zu haben.
 - **Freie Quellen nennen.** Herstellerspezifische Fehlercodes (etwa von BMW, Opel, Renault, PSA und Volvo), die genaue Lage der OBD-Buchse und Werte für weitere Autos kommen nur aus Quellen hinein, die frei genutzt werden dürfen (CC0, CC BY, CC BY-SA, MIT oder gemeinfrei). Wer eine kennt, eröffnet bitte ein Issue mit dem Link. Auch der Hinweis, wo die Buchse im eigenen Auto sitzt, hilft.
-- **Eine Übersetzung verbessern.** Caruspex spricht 19 Sprachen, und die meisten hat noch niemand mit dieser Muttersprache gegengelesen. Klingt etwas in einer Sprache seltsam, zeigt [translations/TRANSLATING.md](translations/TRANSLATING.md), wie es sich verbessern lässt.
+- **Eine Übersetzung verbessern.** Caruspex spricht 20 Sprachen, und die meisten hat noch niemand mit dieser Muttersprache gegengelesen. Klingt etwas in einer Sprache seltsam, zeigt [translations/TRANSLATING.md](translations/TRANSLATING.md), wie es sich verbessern lässt.
 - **Code.** Pull Requests sind willkommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Einen Kaffee ausgeben.** Caruspex ist kostenlos und bleibt es. Wer sich damit einen Gang in die Werkstatt gespart hat, kann es auf [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) oder [Ko-fi](https://ko-fi.com/senseiissei) unterstützen.
+- **Einen Kaffee ausgeben.** Caruspex ist kostenlos und bleibt es. Wer sich damit einen Gang in die Werkstatt gespart hat, kann es auf [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) oder [Ko-fi](https://ko-fi.com/senseiissei) unterstützen.
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -400,7 +406,7 @@ python tools/i18n_rust.py --strict
 npm --prefix app run build
 ```
 
-Die ersten beiden sind Formatierung und Lints. `tools/i18n_rust.py --strict` schlägt fehl, wenn ein Text des Kerns in den Übersetzungsdateien fehlt oder eine Übersetzung in einer der 19 Sprachen; der Oberflächen-Build prüft seine eigenen Texte genauso, wenn `I18N_STRICT=1` gesetzt ist. Die erzeugten Tabellen erneuern `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` und `gen_pids.py`; die CI schlägt fehl, wenn sie vom Eingecheckten abweichen.
+Die ersten beiden sind Formatierung und Lints. `tools/i18n_rust.py --strict` schlägt fehl, wenn ein Text des Kerns in den Übersetzungsdateien fehlt oder eine Übersetzung in einer der 20 Sprachen; der Oberflächen-Build prüft seine eigenen Texte genauso, wenn `I18N_STRICT=1` gesetzt ist. Die erzeugten Tabellen erneuern `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` und `gen_pids.py`; die CI schlägt fehl, wenn sie vom Eingecheckten abweichen.
 
 ## Ohne Auto ausprobieren
 
@@ -447,7 +453,7 @@ crates/caruspex-mcp/        Der MCP-Server für KI-Programme (caruspex_cli mcp)
 crates/caruspex-cli/        Das Konsolenwerkzeug, mit seinen Vergleichsdatei-Tests
 app/src/                    Die Oberfläche: React 19 und TypeScript (Seiten, Rahmen, Zustand, Bericht, i18n)
 app/src-tauri/              Die Tauri-Anwendung: Fenster, Befehle, Updater, Kommandozeilenoptionen
-translations/               Gemeinsame Übersetzungsdateien für Kern und Oberfläche, 19 Sprachen
+translations/               Gemeinsame Übersetzungsdateien für Kern und Oberfläche, 20 Sprachen
 data/                       Fahrzeugkatalog als CSV, von Hand gepflegt, dazu Quellen für Steuergeräte und PIDs
 tools/                      Generatoren, Übersetzungsprüfung, Paket-, Release- und Bildschirmfoto-Skripte, Simulator
 docs/                       Bildschirmfotos der README
@@ -469,7 +475,7 @@ Genauso der Fahrzeugkatalog: die CSV-Dateien in `data/vehicles/` bearbeiten, dan
 python tools/gen_vehicles.py
 ```
 
-Für Steuergeräteadressen und PID-Pakete gibt es `tools/gen_ecus.py` und `tools/gen_pids.py`. Übersetzt wird nach [translations/TRANSLATING.md](translations/TRANSLATING.md); nach einem neuen Text im Code zeigt `python tools/i18n_rust.py`, was noch fehlt. Alle 19 Sprachen für Kern und Oberfläche liegen in denselben Dateien.
+Für Steuergeräteadressen und PID-Pakete gibt es `tools/gen_ecus.py` und `tools/gen_pids.py`. Übersetzt wird nach [translations/TRANSLATING.md](translations/TRANSLATING.md); nach einem neuen Text im Code zeigt `python tools/i18n_rust.py`, was noch fehlt. Alle 20 Sprachen für Kern und Oberfläche liegen in denselben Dateien.
 
 ## Löschen: was dabei passiert
 
@@ -490,10 +496,11 @@ Code, Daten und Übersetzungen von:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Meldungen von echten Autos und Rechnern, die zu einer Korrektur geführt haben: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Meldungen von echten Autos und Rechnern, die zu einer Korrektur geführt haben: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -521,5 +528,6 @@ Der Code steht unter der MIT-Lizenz, siehe [LICENSE](LICENSE). Die Bibliotheken 
 - Motorkennbuchstaben aus Wikipedia-Artikeln, CC BY-SA 4.0 ([data/engines](data/engines), mit Artikel und Version in jeder Zeile).
 - Herstellerkennungen der FIN, geprüft an [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (gemeinfrei) und [Wikidata](https://www.wikidata.org) (CC0); die Kennungen, die nur die [WMI-Liste auf Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) hat, stehen unter CC BY-SA 4.0 und liegen getrennt in [data/wmi](data/wmi). Modelle aus der FIN nach Zählungen in den offenen Fahrzeugregistern von Neuseeland (NZTA Waka Kotahi), Finnland (Traficom), der Ukraine (Innenministerium) und Spanien (DGT), CC BY; Rahmennummern von Autos für Japan zusätzlich aus den Listen des japanischen Verkehrsministeriums [MLIT](https://www.mlit.go.jp/jidosha/), bearbeitet, Public Data License 1.0.
 - Fahrzeugmaße aus [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Chinesische, japanische und koreanische Namen der Marken und Modelle aus [Wikidata](https://www.wikidata.org), CC0; traditionelle und vereinfachte Schriftzeichen aus der [Unihan-Datenbank](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Schriften unter der SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

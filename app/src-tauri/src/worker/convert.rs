@@ -78,6 +78,7 @@ pub(super) fn status_row(st: &VehicleStatus) -> StatusRow {
         fault_count: st.fault_count,
         monitor_names: st.readiness.iter().map(|i| monitor_name(&i.name)).collect(),
         monitor_ready: st.readiness.iter().map(|i| i.ready).collect(),
+        diesel: st.compression_ignition,
     }
 }
 

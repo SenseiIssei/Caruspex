@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "קו ה-K-line של BMW דורש כבל K+DCAN שמועבר ל-K-line, כבל KKL או OBDLink ביציאת COM.",
+ "c-bmw-kline-obdlink-2": "קו ה-K-line של דגמי BMW ישנים עובד רק עם OBDLink או עם כבל K+DCAN או KKL.",
+ "c-bmw-kline-obdlink-3": "ה-OBDLink עדיין מחובר לרכב. נא להתנתק קודם.",
+ "c-bmw-kline-obdlink-4": "רשימת התקלות נקראה בשירות הישן יותר 18 (KWP2000). עדיין לא נבדק ברכב."
+}

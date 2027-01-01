@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "进入和启动控制单元 J518：无通信",
+ "c-vag-numbers-2": "进入和启动开关 E415：信号不可信",
+ "c-vag-numbers-3": "点火钥匙拔出锁：断路或短路",
+ "c-vag-numbers-4": "驻车和空挡开关 F322：信号不可信",
+ "c-vag-numbers-5": "无线遥控未匹配",
+ "c-vag-numbers-6": "遥控钥匙 1：缺少基本设定或设定不正确",
+ "c-vag-numbers-7": "遥控钥匙 2：缺少基本设定或设定不正确",
+ "c-vag-numbers-8": "后备箱盖关闭传感器",
+ "c-vag-numbers-9": "变速器控制单元：无通信",
+ "c-vag-numbers-10": "变速器车速传感器 G38",
+ "c-vag-numbers-11": "ESP 中的轮胎压力监测"
+}

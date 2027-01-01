@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Central de acesso e partida J518: sem comunicação",
+ "c-vag-numbers-2": "Interruptor de acesso e partida E415: sinal implausível",
+ "c-vag-numbers-3": "Bloqueio de retirada da chave de ignição: circuito aberto ou curto-circuito",
+ "c-vag-numbers-4": "Interruptor de estacionamento e ponto morto F322: sinal implausível",
+ "c-vag-numbers-5": "O comando à distância por rádio não está adaptado",
+ "c-vag-numbers-6": "Chave com comando 1: ajuste básico em falta ou incorreto",
+ "c-vag-numbers-7": "Chave com comando 2: ajuste básico em falta ou incorreto",
+ "c-vag-numbers-8": "Sensor da tampa traseira fechada",
+ "c-vag-numbers-9": "Central da transmissão: sem comunicação",
+ "c-vag-numbers-10": "Sensor de velocidade da transmissão G38",
+ "c-vag-numbers-11": "Monitoramento da pressão dos pneus no ESP"
+}

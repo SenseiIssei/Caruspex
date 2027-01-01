@@ -61,8 +61,10 @@ export function protocolOrderFor(
   return setting === "can" ? ORDER_CAN_FIRST : ORDER_KLINE_FIRST;
 }
 
-// "bmw": BMW's E series on the K-line, which goes to its own page.
-export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "bmw";
+// "kkl" and "bmw": cables without an ELM327. Over a KKL cable the backend
+// gets the values of the engine from its measuring blocks; BMW's E series on
+// the K-line has a page of its own.
+export type Mode = "cable" | "wifi" | "demo" | "replay" | "ble" | "enet" | "can" | "kkl" | "bmw";
 
 export interface BleChoice {
   id: string;
@@ -127,8 +129,8 @@ export function writeStored(key: string, value: string): void {
 
 // The ways that lead to a real car. The one that worked last is chosen at
 // the next start; the demo car and a recording are not.
-const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
-const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can"];
+const REAL_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can", "kkl"];
+const ANDROID_MODES: readonly Mode[] = ["cable", "ble", "wifi", "enet", "can", "kkl"];
 // iOS gives apps no USB.
 const IOS_MODES: readonly Mode[] = ["ble", "wifi", "enet", "can"];
 const MODE_KEY = "caruspex.connect.mode";
@@ -184,6 +186,10 @@ export function portLabel(p: SerialPortInfo): string {
   if (p.chipGuess) label += `  [${p.chipGuess}]`;
   return label;
 }
+
+// A KKL cable has the same USB chips as many adapters, so a port with one may
+// be either. False without a chip that is known, unless the name says it.
+export const maybeKklCable = (p: SerialPortInfo | undefined): boolean => !!p && (!!p.chipGuess || /KKL|VAG/i.test(p.description));
 
 // Connector::None of the catalog (crates/caruspex-vehicles/src/catalog.rs).
 const NO_SOCKET = 0;

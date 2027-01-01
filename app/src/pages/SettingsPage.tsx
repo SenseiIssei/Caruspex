@@ -19,9 +19,10 @@ import { aiStore, showAiCalls, switchAi } from "../state/aiAlong";
 import { deleteAllData, restart } from "../state/deleteData";
 import { useStore } from "../lib/store";
 import { MyReports } from "../shell/MyReports";
+import { WholeCheckButton } from "../shell/WholeCheckHost";
 import { proHintOnPhone } from "../state/kLine";
 import { tickLogFile, writesLogFile } from "../state/logFile";
-import { problemStore, reportProblem } from "../state/problem";
+import { reportProblem } from "../state/problem";
 import { openSetup } from "../state/setup";
 import { storeInstall } from "../state/fromStore";
 import { applySettings, setProMode, useProMode, useSettings } from "../state/session";
@@ -34,6 +35,7 @@ const td = translator("caruspex::DeleteData");
 const tp = translator("caruspex::Problem");
 const ta = translator("caruspex::AiAlong");
 const tn = translator("caruspex::Units");
+const tw = translator("caruspex::WholeCheck");
 
 // "So richtest du es ein": what to enter in the AI program.
 const AI_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/docs/mcp.md";
@@ -41,6 +43,7 @@ const AI_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/docs/mcp.md";
 // "Übersetzung verbessern": the guide for translators in the repository.
 const TRANSLATING_URL = "https://github.com/SenseiIssei/Caruspex/blob/main/translations/TRANSLATING.md";
 // "Caruspex unterstützen": the only place that asks, never shown anywhere else.
+const PAYPAL_URL = "https://paypal.me/DevMercySF";
 const SPONSORS_URL = "https://github.com/sponsors/SenseiIssei";
 const KOFI_URL = "https://ko-fi.com/senseiissei";
 // "Frage oder Problem?": by mail or in public on GitHub. Nothing is filled in, so nothing private goes along unseen.
@@ -223,6 +226,7 @@ export default function SettingsPage() {
       text: (
         <>
           <p>{td("Das löscht auf diesem Gerät die Garage mit allen Autos und ihrem Verlauf, die Einstellungen und die Problem-, Absturz- und Testberichte. Das lässt sich nicht rückgängig machen.")}</p>
+          <p>{td("Was du schon gesendet hast, erreicht das nicht: Auf dem Server von Caruspex werden Meldungen und Dateien spätestens nach 30 Tagen gelöscht, eine Kopie zum Beheben des Fehlers spätestens nach 180 Tagen.")}</p>
           <p>{td("Am Auto ändert sich nichts.")}</p>
           <p>{td("Willst du die Garage behalten, sichere sie vorher auf der Seite Garage. Dateien, die du selbst gespeichert hast, bleiben: Berichte, Aufnahmen, Protokolle und Sicherungen.")}</p>
         </>
@@ -272,7 +276,6 @@ export default function SettingsPage() {
           Math.trunc(1000 / interval),
         );
 
-  const receiver = useStore(problemStore, (s) => s.receiver);
   const baudOptions = [
     { value: 0, label: tr("Automatisch durchprobieren") },
     ...[9600, 19200, 38400, 57600, 115200, 230400, 500000].map((b) => ({ value: b, label: tr("%1 Baud", b) })),
@@ -639,17 +642,9 @@ export default function SettingsPage() {
           <Button icon="message" onClick={() => reportProblem()}>
             {tp("Problem melden")}
           </Button>
+          <WholeCheckButton />
         </Full>
-        {receiver ? (
-          <>
-            <Full>
-              <Check checked={values.autoReport} onChange={(v) => change({ autoReport: v, autoReportAsked: true })}>
-                {tp("Probleme künftig von selbst anonym melden")}
-              </Check>
-            </Full>
-            <Hint>{tp("Klappt etwas nicht, geht der Bericht ohne Nachfrage raus. Hier lässt sich das jederzeit abschalten.")}</Hint>
-          </>
-        ) : null}
+        <Hint>{tw("Fehlen Steuergeräte oder klappt die Verbindung nicht, hilft die komplette Prüfung am meisten.")}</Hint>
         <Full>
           <MyReports />
         </Full>
@@ -658,11 +653,14 @@ export default function SettingsPage() {
       <Group title={tr("Caruspex unterstützen")}>
         <Hint>
           {tr(
-            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mich auf GitHub oder Ko-fi unterstützen.",
+            "Caruspex ist kostenlos und bleibt es. Ich entwickle es in meiner Freizeit. Wenn es dir einen Gang in die Werkstatt erspart hat, kannst du mich über PayPal, GitHub oder Ko-fi unterstützen.",
           )}
         </Hint>
         <Full>
           <div className="row wrap-row">
+            <Button icon="coffee" onClick={() => void call("open_url", { url: PAYPAL_URL })}>
+              {tr("Mit PayPal unterstützen")}
+            </Button>
             <Button icon="heart" onClick={() => void call("open_url", { url: SPONSORS_URL })}>
               {tr("Auf GitHub unterstützen")}
             </Button>
@@ -671,7 +669,7 @@ export default function SettingsPage() {
             </Button>
           </div>
         </Full>
-        <Hint>{tr("Öffnet GitHub oder Ko-fi im Browser.")}</Hint>
+        <Hint>{tr("Öffnet PayPal, GitHub oder Ko-fi im Browser.")}</Hint>
       </Group>
 
       <Group title={tr("Frage oder Problem?")}>

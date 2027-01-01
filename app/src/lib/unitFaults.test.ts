@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { EcuScanRow, FaultRow, UdsDtcRow, UdsEcuRow } from "../api";
-import { hasFaults, scanState, unitFaults, unitName, unitState, withoutGone } from "./unitFaults";
+import { hasFaults, isOlderVag, scanBus, scanState, unitFaults, unitName, unitOf, unitState, withoutGone } from "./unitFaults";
 
 const dtc = (code: string, more: Partial<UdsDtcRow> = {}): UdsDtcRow => ({
   code,
@@ -38,6 +38,17 @@ const obd = (code: string, ecu = "Engine (7E8)"): FaultRow => ({
   stored: true,
   permanent: false,
   ecu,
+});
+
+describe("the units of an older VW or Audi", () => {
+  it("keep the name of their address and belong to the usual bus", () => {
+    // The immobilizer of an A4 B7 calls itself like the cluster it sits in.
+    const immobilizer = { ...unit(0x25, "KOMBI+WFS 4 H14", []), name: "Immobilizer", bus: "kline" };
+    expect(isOlderVag(immobilizer)).toBe(true);
+    expect(unitName(immobilizer)).toBe("Immobilizer");
+    expect(scanBus(immobilizer)).toBe("hs");
+    expect(isOlderVag(unit(0x737, "AIRBAG 8CH", []))).toBe(false);
+  });
 });
 
 describe("the faults of the single units", () => {
@@ -99,4 +110,15 @@ describe("what the lists say about a unit", () => {
     expect(scanState(row(true))).toBe("clean");
     expect(scanState(row(true, [{ code: "00532" }]))).toBe("faults");
   });
+});
+
+it("names the unit of a fault for the lookup of its code", () => {
+  const cluster = { ...unit(0x200, "", [dtc("00532", { confirmed: true, failureText: "00532-002" })], 5), response: 0x217, bus: "tp20" };
+  expect(unitOf(cluster)).toEqual({ kind: 5, vagAddress: 0x17 });
+  expect(unitOf(unit(0x737, "", [], 3))).toEqual({ kind: 3 });
+  const [row] = unitFaults([], [cluster]);
+  expect(row?.unit).toEqual({ kind: 5, vagAddress: 0x17 });
+  expect(row?.fullCode).toBeUndefined();
+  const [typed] = unitFaults([], [unit(0x737, "", [dtc("B1234", { confirmed: true, fullCode: "B1234-13", failureText: "circuit open" })], 3)]);
+  expect(typed).toMatchObject({ fullCode: "B1234-13", failureText: "circuit open", unit: { kind: 3 } });
 });

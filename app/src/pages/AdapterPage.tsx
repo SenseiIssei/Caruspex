@@ -9,6 +9,8 @@ import { localeNumber, translator } from "../i18n";
 import { useAppEvent, useBackendEvent } from "../lib/hooks";
 import { navigate } from "../shell/nav";
 import { useSession } from "../state/session";
+import { noAdapterNote, useOverKkl } from "../state/kLine";
+import { answerTime } from "./adapter/answerTime";
 import "./AdapterPage.css";
 
 const tr = translator("caruspex::AdapterPage");
@@ -16,6 +18,7 @@ const tr = translator("caruspex::AdapterPage");
 export default function AdapterPage() {
   const connected = useSession((s) => s.connected);
   const [testing, setTesting] = useState(false);
+  const overKkl = useOverKkl();
   const [verdict, setVerdict] = useState(() => tr("Erst verbinden, dann testen. Dauert etwa zehn Sekunden."));
   const [report, setReport] = useState<AdapterRow | null>(null);
 
@@ -43,16 +46,19 @@ export default function AdapterPage() {
   useAppEvent<string>("dev:page", (name) => {
     if (name !== "adapter-run") return;
     navigate("adapter");
+    if (overKkl) return;
     if (connected) start();
     else void call("probe_adapter");
   });
 
   const speedTone = report
-    ? report.roundTripMs < 60
-      ? "var(--good)"
-      : report.roundTripMs < 150
-        ? "var(--warn)"
-        : "var(--bad)"
+    ? report.roundTripMs <= 0
+      ? undefined
+      : report.roundTripMs < 60
+        ? "var(--good)"
+        : report.roundTripMs < 150
+          ? "var(--warn)"
+          : "var(--bad)"
     : undefined;
 
   return (
@@ -67,17 +73,17 @@ export default function AdapterPage() {
 
       <Card className="adapter-hero">
         <div className="row">
-          <Button variant="primary" icon="cpu" className="adapter-start" disabled={!connected || testing} onClick={start}>
+          <Button variant="primary" icon="cpu" className="adapter-start" disabled={!connected || overKkl || testing} onClick={start}>
             {tr("Adapter testen")}
           </Button>
           {testing ? <Spinner size={20} /> : null}
         </div>
-        <div className="adapter-verdict fade-in" key={verdict}>
-          {verdict}
+        <div className="adapter-verdict fade-in" key={overKkl ? "kkl" : verdict}>
+          {overKkl ? noAdapterNote() : verdict}
         </div>
       </Card>
 
-      {report ? (
+      {report && !overKkl ? (
         <>
           <div className="adapter-tiles">
             <StatTile
@@ -95,12 +101,12 @@ export default function AdapterPage() {
             <StatTile
               icon="timer"
               caption={tr("Antwortzeit")}
-              value={localeNumber(report.roundTripMs, 0)}
-              unit="ms"
+              value={answerTime(report.roundTripMs)}
+              unit={report.roundTripMs > 0 ? "ms" : undefined}
               state={speedTone}
               note={
                 report.roundTripWithHintMs > 0
-                  ? tr("mit Antwortzahl %1 ms", localeNumber(report.roundTripWithHintMs, 0))
+                  ? tr("mit Antwortzahl %1 ms", answerTime(report.roundTripWithHintMs) ?? "")
                   : undefined
               }
             />

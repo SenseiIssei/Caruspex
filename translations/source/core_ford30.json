@@ -1,0 +1,27 @@
+[
+ {
+  "id": "c-ford30-1",
+  "de": "BECMB / EPM",
+  "en": "BECMB / EPM"
+ },
+ {
+  "id": "c-ford30-2",
+  "de": "DACMC",
+  "en": "DACMC"
+ },
+ {
+  "id": "c-ford30-3",
+  "de": "RFR",
+  "en": "RFR"
+ },
+ {
+  "id": "c-ford30-4",
+  "de": "Zweiter CAN-Bus (Pins 3 und 11)",
+  "en": "Second CAN bus (pins 3 and 11)"
+ },
+ {
+  "id": "c-ford30-5",
+  "de": "Der Adapter kann die Geschwindigkeit dieses CAN-Busses nicht einstellen.",
+  "en": "The adapter cannot set the speed of this CAN bus."
+ }
+]

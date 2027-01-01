@@ -10,7 +10,7 @@ Para a maioria das pessoas, um ELM327 USB com chip FTDI ou CH340, ou um OBDLink 
 
 ## Vai funcionar no meu carro?
 
-Qualquer carro com OBD-II ou EOBD funciona para o motor: na Europa, carros a gasolina a partir de 2001 e diesel a partir de 2004, nos EUA a partir de 1996. Carros mais antigos do grupo VW, a partir de 1990 mais ou menos, funcionam com o cabo KKL. A página **Veículos** mostra qual caminho funciona para cada carro. Motos a partir da Euro 5 funcionam com um cabo adaptador para o conector de diagnóstico delas.
+Qualquer carro com OBD-II ou EOBD funciona para o motor: na Europa, carros a gasolina a partir de 2001 e diesel a partir de 2004, nos EUA a partir de 1996, no Japão os modelos novos a partir de outubro de 2008. Carros mais antigos do grupo VW, a partir de 1990 mais ou menos, funcionam com o cabo KKL. A página **Veículos** mostra qual caminho funciona para cada carro. Motos a partir da Euro 5 funcionam com um cabo adaptador para o conector de diagnóstico delas.
 
 ## Já foi testado no meu carro?
 
