@@ -122,9 +122,18 @@ export function TitleBar({
         <button
           className="btn primary update-button"
           title={t(TB, "Zeigt, was neu ist, und aktualisiert Caruspex")}
+          aria-label={t(TB, "Version %1 ist da", update.version)}
           onClick={onOpenUpdate}
         >
-          {t(TB, "Version %1 ist da", update.version)}
+          {/* At phone width the sentence would take the room of the state. */}
+          {onToggleSidebar ? (
+            t(TB, "Version %1 ist da", update.version)
+          ) : (
+            <>
+              <Icon name="download" size={15} />
+              {update.version}
+            </>
+          )}
         </button>
       ) : null}
       {onSearch ? (

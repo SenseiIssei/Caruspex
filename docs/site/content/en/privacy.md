@@ -31,7 +31,7 @@ Only the release builds published on GitHub look for updates; a copy you build y
 
 ## iPhone and iPad
 
-Caruspex asks for Bluetooth to reach a Bluetooth LE adapter, and for the local network to reach a Wi-Fi adapter. It never asks for your location. The app does not look for updates and goes online only when you send a problem report or the file of a whole check; new versions come through Apple. If you install a test version through TestFlight, Apple passes crash reports, usage figures and the feedback you send on to the project. Apple's privacy policy applies to that.
+Caruspex asks for Bluetooth to reach a Bluetooth LE adapter, and for the local network to reach a Wi-Fi adapter. It never asks for your location. From version 0.42 on, the version from TestFlight asks once whether it may look for new versions on GitHub, as described above. Otherwise the app goes online only when you send a problem report or the file of a whole check; new versions come through Apple. If you install a test version through TestFlight, Apple passes crash reports, usage figures and the feedback you send on to the project. Apple's privacy policy applies to that.
 
 ## Android
 

@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Privacy
 
 Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen tracking.
@@ -26,7 +26,7 @@ Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen trac
 - **[AI-programma's](AI-programs.md)**, alleen als je er een instelt: Caruspex geeft zijn antwoorden aan dat programma, en de
   meeste programma's sturen ze door naar de maker van de AI. Het VIN daarin is ingekort.
 - Adapters met wifi en netwerkkabels blijven in je lokale netwerk.
-- De iPhone-versie zoekt niet naar updates. Bij een testversie uit TestFlight gelden de regels van Apple.
+- Vanaf versie 0.42 vraagt ook de iPhone-versie uit TestFlight het voordat ze naar updates zoekt. Voor TestFlight gelden de regels van Apple.
 
 ## Voordat je iets doorgeeft
 

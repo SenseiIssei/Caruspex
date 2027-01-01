@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Privasi
 
 Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada pelacakan.
@@ -25,7 +25,7 @@ Caruspex bekerja di perangkatmu. Tidak ada akun, tidak ada cloud, dan tidak ada 
 - **Akhirnya apa penyebabnya?** tetap ada di perangkatmu. Kalau kamu menekan **Bagikan**, kamu melihat teksnya dulu. Lalu kamu mengirimnya secara anonim ke serverku, atau membuka GitHub atau program email; kedua cara itu tidak anonim. Tidak ada VIN di dalamnya.
 - **[Program AI](AI-programs.md)**, hanya kalau kamu menyiapkannya: Caruspex menyerahkan jawabannya ke program itu, dan kebanyakan program meneruskannya ke pembuat AI. VIN di dalamnya dipersingkat.
 - Adaptor dengan Wi-Fi dan kabel jaringan tetap berada di jaringan lokalmu.
-- Versi iPhone tidak mencari pembaruan. Pada versi uji dari TestFlight, aturan Apple yang berlaku.
+- Mulai versi 0.42, versi iPhone dari TestFlight juga bertanya sebelum mencari pembaruan. Untuk TestFlight berlaku aturan Apple.
 
 ## Sebelum meneruskan sesuatu
 

@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Aktualizace a ověření stažených souborů
 
 ## Aktualizace v aplikaci
@@ -12,8 +12,9 @@ Nová verze rozsvítí tlačítko v záhlaví okna a nikdy vás neruší.
 | Balíček | Jak se aktualizuje |
 |---|---|
 | Windows, AppImage, macOS | jedním kliknutím v aplikaci, nebo sám, když si to zapnete |
-| .deb, Android | aplikace ukáže, že existuje novější verze, a otevře stránku vydání |
-| testovací verze pro iPhone | přes Apple TestFlight |
+| .deb | aplikace ukáže, že existuje novější verze, a otevře stránku vydání |
+| Android | aplikace ukáže, že existuje nová verze, a prohlížeč stáhne APK; otevřením se nainstaluje |
+| testovací verze pro iPhone | aplikace to ukáže a otevře TestFlight |
 
 Aktualizace se nainstaluje, jen když její podpis odpovídá jednomu ze **dvou veřejných klíčů zabudovaných v aplikaci**:
 klíči pro vydání, nebo záložnímu klíči, který je uložený offline pro případ, že se první ztratí. Kopie, kterou si

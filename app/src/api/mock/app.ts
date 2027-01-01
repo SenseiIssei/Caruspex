@@ -12,6 +12,7 @@ import type {
   ProblemReports,
 } from "../types";
 import app from "../../../package.json";
+import { isMobileApp } from "../../lib/platform";
 import { DEFAULT_SETTINGS } from "../types";
 import { setCoreLanguage } from "./core";
 import { applyPollInterval } from "./session";
@@ -139,7 +140,7 @@ export const appHandlers: PartialHandlers = {
           url: "https://github.com/SenseiIssei/Caruspex/releases/latest",
           notes: "**Neu**\n- Automatische Updates, signiert und geprüft\n- Kleinere Korrekturen",
           date: "2026-11-20T10:00:00Z",
-          canInstall: true,
+          canInstall: !isMobileApp,
         }
       : null,
   // Pretends to download for two seconds; the browser preview cannot install.

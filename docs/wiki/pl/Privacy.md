@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Prywatność
 
 Caruspex działa na twoim urządzeniu. Nie ma konta, chmury ani śledzenia.
@@ -26,7 +26,7 @@ Caruspex działa na twoim urządzeniu. Nie ma konta, chmury ani śledzenia.
 - **[Programy AI](AI-programs.md)**, tylko jeśli któryś ustawisz: Caruspex przekazuje swoje odpowiedzi temu programowi, a
   większość programów wysyła je dalej do producenta AI. VIN jest w nich skrócony.
 - Adaptery z Wi-Fi i kable sieciowe zostają w twojej sieci lokalnej.
-- Wersja na iPhone'a nie sprawdza aktualizacji. Przy wersji testowej z TestFlight obowiązują zasady Apple.
+- Od wersji 0.42 także wersja na iPhone'a z TestFlight pyta, zanim zacznie szukać aktualizacji. Dla TestFlight obowiązują zasady Apple.
 
 ## Zanim coś przekażesz dalej
 

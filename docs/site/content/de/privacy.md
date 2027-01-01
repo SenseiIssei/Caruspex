@@ -31,7 +31,7 @@ Nach Updates suchen nur die auf GitHub veröffentlichten Release-Builds; eine se
 
 ## iPhone und iPad
 
-Caruspex fragt nach Bluetooth, um einen Bluetooth-LE-Adapter zu erreichen, und nach dem lokalen Netzwerk, um einen WLAN-Adapter zu erreichen. Nach dem Standort fragt es nie. Die App sucht nicht nach Updates und geht nur ins Internet, wenn man einen Problembericht oder die Datei einer kompletten Prüfung sendet, neue Versionen kommen über Apple. Wer eine Testversion über TestFlight installiert: Apple gibt Absturzberichte, Nutzungszahlen und das Feedback, das du sendest, an das Projekt weiter. Dafür gilt die Datenschutzrichtlinie von Apple.
+Caruspex fragt nach Bluetooth, um einen Bluetooth-LE-Adapter zu erreichen, und nach dem lokalen Netzwerk, um einen WLAN-Adapter zu erreichen. Nach dem Standort fragt es nie. Ab Version 0.42 fragt die Version aus TestFlight einmal, ob sie wie oben beschrieben bei GitHub nach neuen Versionen suchen darf. Sonst geht die App nur ins Internet, wenn man einen Problembericht oder die Datei einer kompletten Prüfung sendet, neue Versionen kommen über Apple. Wer eine Testversion über TestFlight installiert: Apple gibt Absturzberichte, Nutzungszahlen und das Feedback, das du sendest, an das Projekt weiter. Dafür gilt die Datenschutzrichtlinie von Apple.
 
 ## Android
 

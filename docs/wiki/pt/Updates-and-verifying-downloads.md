@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Atualizações e verificação de downloads
 
 ## Atualizações no app
@@ -12,8 +12,9 @@ Uma versão nova acende um botão na barra de título e nunca interrompe você.
 | Pacote | Como atualiza |
 |---|---|
 | Windows, AppImage, macOS | com um clique no app, ou sozinho se você ativar isso |
-| .deb, Android | o app mostra que existe uma versão mais nova e abre a página de releases |
-| versão de teste para iPhone | pelo TestFlight da Apple |
+| .deb | o app mostra que existe uma versão mais nova e abre a página de releases |
+| Android | o app mostra que há uma nova versão e o navegador baixa o APK; abra-o para instalar |
+| versão de teste para iPhone | o app mostra isso e abre o TestFlight |
 
 Uma atualização só é instalada quando a assinatura dela confere com uma das **duas chaves públicas embutidas no app**: a chave de
 release, ou uma chave reserva guardada offline para o caso de a primeira se perder. Uma cópia que você mesmo compila nunca procura

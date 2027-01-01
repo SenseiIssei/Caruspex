@@ -10,8 +10,6 @@ pub(crate) mod check;
 mod device;
 pub(crate) mod queue;
 mod send;
-#[cfg(target_os = "ios")]
-mod url_session;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};

@@ -1597,8 +1597,8 @@ export interface BluetoothAccess {
 
 export interface UpdateInfo {
   version: string;
-  // The release page, or where this copy gets its update by hand (the
-  // download page, on macOS the dmg) when canInstall is false.
+  // The release page, or where this copy gets its update by hand when
+  // canInstall is false: the download page, the dmg, the APK, TestFlight.
   url: string;
   // The change list in the interface language (German or English part).
   notes: string;
