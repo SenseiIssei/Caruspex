@@ -350,7 +350,7 @@ Caruspex एक शौकिया प्रोजेक्ट है, जिस
 | macOS 13 और नया, Apple Silicon | `Caruspex-<version>-macos.dmg` | ऐप को Applications में खींचें |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` करें और चलाएँ |
 | Debian और Ubuntu, 64-बिट | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` से इंस्टॉल करें |
-| Android 7 और नया (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता। |
+| Android 8 और नया (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता। |
 | सिर्फ़ कमांड-लाइन टूल | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | स्क्रिप्ट और सर्वर के लिए, बिना इंटरफ़ेस |
 
 पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"।

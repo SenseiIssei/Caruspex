@@ -73,7 +73,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { android: "7", api: 24, image: default }
+          - { android: "8", api: 26, image: default }
           - { android: "15", api: 35, image: google_apis }
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -107,14 +107,17 @@ jobs:
           adb logcat -c
           adb shell monkey -p dev.senseiissei.caruspex -c android.intent.category.LAUNCHER 1
           sleep 45
-          adb exec-out screencap -p > first-start.png
-          adb logcat -d > logcat.txt
+          # Under load adb sometimes hangs up.
+          again() { for _ in 1 2 3 4 5; do "$@" && return; sleep 5; adb wait-for-device; done; return 1; }
+          again adb logcat -d > logcat.txt
+          again adb shell screencap -p /data/local/tmp/first-start.png
+          again adb pull /data/local/tmp/first-start.png first-start.png
           adb shell dumpsys meminfo dev.senseiissei.caruspex | sed -n 1,40p
           if grep -E 'UnsatisfiedLinkError|FATAL EXCEPTION|Fatal signal|CANNOT LINK' logcat.txt; then
             echo "::error::The app did not start." >&2
             exit 1
           fi
-          adb shell pidof dev.senseiissei.caruspex
+          again adb shell pidof dev.senseiissei.caruspex
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

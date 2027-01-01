@@ -7,7 +7,7 @@ setiap laporan sangat membantu.
 
 ## Android
 
-Memerlukan Android 7 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti dijelaskan di [Instalasi](Installation.md#android).
+Memerlukan Android 8 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti dijelaskan di [Instalasi](Installation.md#android).
 
 | Jalan | Tidak jalan |
 |---|---|

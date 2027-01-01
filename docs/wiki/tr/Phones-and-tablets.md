@@ -7,7 +7,7 @@ her rapor işe yarar.
 
 ## Android
 
-64 bit ARM cihazda Android 7 veya üzerini gerektirir. [Kurulum](Installation.md#android) sayfasında anlatıldığı gibi kurun.
+64 bit ARM cihazda Android 8 veya üzerini gerektirir. [Kurulum](Installation.md#android) sayfasında anlatıldığı gibi kurun.
 
 | Çalışan | Çalışmayan |
 |---|---|

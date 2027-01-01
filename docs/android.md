@@ -37,7 +37,7 @@ kept in git, as Tauri recommends.
   with signal strength and the serial service they advertise. Android 12 and
   newer need the same "nearby devices" as classic Bluetooth (the scan is
   declared `neverForLocation`).
-  Android 7 to 11 only report LE devices when the app may use the location
+  Android 8 to 11 only report LE devices when the app may use the location
   and the location is switched on; the page asks for it separately, paired
   classic adapters keep working without it.
 - **USB adapters on an OTG cable** (FTDI, CH340, CP210x, PL2303, CDC) through

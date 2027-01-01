@@ -7,7 +7,7 @@
 
 ## Android
 
-64-bit ARM डिवाइस पर Android 7 या नया चाहिए। [इंस्टॉल करना](Installation.md#android) में बताए अनुसार इंस्टॉल करें।
+64-bit ARM डिवाइस पर Android 8 या नया चाहिए। [इंस्टॉल करना](Installation.md#android) में बताए अनुसार इंस्टॉल करें।
 
 | चलता है | नहीं चलता |
 |---|---|

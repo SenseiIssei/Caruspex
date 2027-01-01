@@ -360,7 +360,7 @@ Caruspex は、私が空き時間に取り組んでいる趣味のプロジェ�
 | macOS 13 以降、Apple Silicon | `Caruspex-<version>-macos.dmg` | アプリを「アプリケーション」へドラッグ |
 | Linux、x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` してから起動 |
 | Debian と Ubuntu、64 ビット | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` でインストール |
-| Android 7 以降 (ARM、64 ビット) | `Caruspex-<version>-android-arm64.apk` | ファイルを開き、ブラウザーに不明なアプリのインストールを一度だけ許可します。Play ストアのアプリではないため、Android が確認を求めます。 |
+| Android 8 以降 (ARM、64 ビット) | `Caruspex-<version>-android-arm64.apk` | ファイルを開き、ブラウザーに不明なアプリのインストールを一度だけ許可します。Play ストアのアプリではないため、Android が確認を求めます。 |
 | コマンドラインツールのみ | `caruspex_cli-<version>-windows-x64.zip`、`caruspex_cli-<version>-linux-x86_64.tar.gz`、`caruspex_cli-<version>-macos.tar.gz` | スクリプトとサーバー用。画面なし |
 
 パッケージにはまだ署名がないため、システムが一度だけ確認を求めます。Windows: 「詳細情報」、次に「実行」をクリックします。macOS: 一度開こうとしたあと、「システム設定」の「プライバシーとセキュリティ」で「このまま開く」をクリックします。

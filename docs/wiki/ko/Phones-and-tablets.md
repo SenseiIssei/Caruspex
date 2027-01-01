@@ -5,7 +5,7 @@
 
 ## Android
 
-Android 7 이상의 64비트 ARM 기기가 필요합니다. [설치](Installation.md#android)에 적힌 대로 설치하세요.
+Android 8 이상의 64비트 ARM 기기가 필요합니다. [설치](Installation.md#android)에 적힌 대로 설치하세요.
 
 | 되는 것 | 안 되는 것 |
 |---|---|

@@ -32,7 +32,7 @@ USB 适配器需要对应其 USB 芯片的驱动。Windows 10 和 11 通常会�
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 及更新版本
+## Android 8 及更新版本
 
 `Caruspex-<version>-android-arm64.apk`：适用于采用 64 位 ARM 处理器的手机和平板，几乎所有设备都是。打开文件，并允许浏览器安装未知应用（只需一次）。Android 会询问，因为该应用不是来自 Play 商店。
 

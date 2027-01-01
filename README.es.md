@@ -360,7 +360,7 @@ Los paquetes listos están en la [página de versiones](https://github.com/Sense
 | macOS 13 y posterior, Apple Silicon | `Caruspex-<version>-macos.dmg` | Arrastra la aplicación a Aplicaciones |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` y arranca |
 | Debian y Ubuntu, 64 bits | `Caruspex-<version>-linux-amd64.deb` | Instala con `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 y posteriores (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Abre el archivo y permite una vez que el navegador instale aplicaciones desconocidas. Android pregunta porque la app no viene de Play Store. |
+| Android 8 y posteriores (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Abre el archivo y permite una vez que el navegador instale aplicaciones desconocidas. Android pregunta porque la app no viene de Play Store. |
 | Solo la herramienta de línea de comandos | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Para scripts y servidores, sin interfaz |
 
 Los paquetes todavía no están firmados, por eso el sistema pregunta una vez. Windows: "Más información" y luego "Ejecutar de todas formas". macOS: tras el primer intento, Ajustes del Sistema, Privacidad y seguridad, "Abrir igualmente".

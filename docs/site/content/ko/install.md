@@ -32,7 +32,7 @@ USB 어댑터에는 USB 칩용 드라이버가 필요합니다. Windows 10과 11
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 이상
+## Android 8 이상
 
 `Caruspex-<version>-android-arm64.apk`: 64비트 ARM 프로세서를 쓰는 휴대폰과 태블릿용이며, 거의 모든 기기가 해당합니다. 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다.
 

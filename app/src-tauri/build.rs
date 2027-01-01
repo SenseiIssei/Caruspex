@@ -117,7 +117,7 @@ fn build_catalog() {
 /// The tables of texts and codes hold some 140 000 addresses, which Android
 /// fills in when it loads the library. Packed in its own format the list
 /// takes 0.6 MB instead of 3.4. Android reads that since version 6, and the
-/// app needs 7.
+/// app needs 8.
 fn pack_addresses() {
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("android") {
         println!("cargo:rustc-link-arg-cdylib=-Wl,--pack-dyn-relocs=android");

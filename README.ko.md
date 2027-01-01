@@ -359,7 +359,7 @@ Caruspex는 제가 여가 시간에 만드는 취미 프로젝트입니다. 혼�
 | macOS 13 이상, Apple Silicon | `Caruspex-<version>-macos.dmg` | 앱을 응용 프로그램으로 끌어다 놓기 |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` 후 실행 |
 | Debian과 Ubuntu, 64비트 | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb`로 설치 |
-| Android 7 이상 (ARM, 64비트) | `Caruspex-<version>-android-arm64.apk` | 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다. |
+| Android 8 이상 (ARM, 64비트) | `Caruspex-<version>-android-arm64.apk` | 파일을 열고 브라우저가 알 수 없는 앱을 설치하도록 한 번 허용하세요. Play 스토어에서 받은 앱이 아니어서 Android가 묻습니다. |
 | 명령줄 도구만 | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | 스크립트와 서버용, 화면 없음 |
 
 패키지는 아직 서명되어 있지 않아 시스템이 한 번 물어봅니다. Windows: "추가 정보", 그다음 "실행". macOS: 처음 열어 본 뒤 시스템 설정, 개인정보 보호 및 보안, "그래도 열기".

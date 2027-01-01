@@ -7,7 +7,7 @@ elke melding helpt.
 
 ## Android
 
-Heeft Android 7 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zoals beschreven bij
+Heeft Android 8 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zoals beschreven bij
 [Installatie](Installation.md#android).
 
 | Werkt | Werkt niet |

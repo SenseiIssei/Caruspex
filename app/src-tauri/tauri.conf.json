@@ -32,6 +32,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "android": { "minSdkVersion": 26 },
     "category": "Utility",
     "shortDescription": "Free car diagnostics",
     "copyright": "SenseiIssei, MIT licence",

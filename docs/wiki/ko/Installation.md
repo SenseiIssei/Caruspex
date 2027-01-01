@@ -9,7 +9,7 @@
 | macOS 13 이상, Apple Silicon | [디스크 이미지](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | Intel 버전 없음 |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | 거의 모든 배포판에서 실행 |
 | Debian, Ubuntu | [.deb 패키지](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 이상 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64비트 ARM, 거의 모든 휴대폰 |
+| Android 8 이상 | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64비트 ARM, 거의 모든 휴대폰 |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight로 테스트 중, App Store에는 없음 |
 
 Windows와 macOS 패키지는 **유료 인증서로 서명되어 있지 않으므로** 처음 실행하기 전에 시스템이 한 번 확인을 요청합니다. 파일이 진짜인지 확인하는 방법은 [업데이트와 다운로드 검증](Updates-and-verifying-downloads.md)에 있습니다.

@@ -362,7 +362,7 @@ Ready-made packages are on the [releases page](https://github.com/SenseiIssei/Ca
 | macOS 13 and newer, Apple Silicon | `Caruspex-<version>-macos.dmg` | Drag the app to Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` and start it |
 | Debian and Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Install with `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 and newer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store. |
+| Android 8 and newer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store. |
 | Command-line tool only | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | For scripts and servers, no interface |
 
 The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway".

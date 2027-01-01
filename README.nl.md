@@ -350,7 +350,7 @@ Kant-en-klare pakketten staan op de [releasepagina](https://github.com/SenseiIss
 | macOS 13 en nieuwer, Apple Silicon | `Caruspex-<version>-macos.dmg` | Sleep de app naar Programma's |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` en starten |
 | Debian en Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Installeren met `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 en nieuwer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open het bestand en sta de browser één keer toe onbekende apps te installeren. Android vraagt dat omdat de app niet uit de Play Store komt. |
+| Android 8 en nieuwer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open het bestand en sta de browser één keer toe onbekende apps te installeren. Android vraagt dat omdat de app niet uit de Play Store komt. |
 | Alleen opdrachtregelprogramma | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Voor scripts en servers, zonder interface |
 
 De pakketten zijn nog niet ondertekend, daarom vraagt het systeem één keer om bevestiging. Windows: "Meer informatie", dan "Toch uitvoeren". macOS: na de eerste poging Systeeminstellingen, Privacy en beveiliging, "Open toch".

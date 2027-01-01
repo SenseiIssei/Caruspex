@@ -350,7 +350,7 @@ Hazır paketler [sürümler sayfasında](https://github.com/SenseiIssei/Caruspex
 | macOS 13 ve üzeri, Apple Silicon | `Caruspex-<version>-macos.dmg` | Uygulamayı Uygulamalar'a sürükleyin |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` yapıp başlatın |
 | Debian ve Ubuntu, 64 bit | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` ile kurun |
-| Android 7 ve sonrası (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar. |
+| Android 8 ve sonrası (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar. |
 | Yalnızca komut satırı aracı | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Betikler ve sunucular için, arayüz yok |
 
 Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç".

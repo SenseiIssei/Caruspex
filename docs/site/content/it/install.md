@@ -32,7 +32,7 @@ Per usare gli adattatori seriali senza `sudo`, aggiungiti una volta al gruppo `d
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 e successivi
+## Android 8 e successivi
 
 `Caruspex-<version>-android-arm64.apk`: Per telefoni e tablet con processore ARM a 64 bit, cioè quasi tutti. Apri il file e consenti una volta al browser di installare app sconosciute. Android lo chiede perché l'app non viene dal Play Store.
 

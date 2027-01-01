@@ -5,7 +5,7 @@
 
 ## Android
 
-64 ビット ARM 端末の Android 7 以降が必要です。[インストール](Installation.md#android)の説明どおりにインストールしてください。
+64 ビット ARM 端末の Android 8 以降が必要です。[インストール](Installation.md#android)の説明どおりにインストールしてください。
 
 | 使える | 使えない |
 |---|---|

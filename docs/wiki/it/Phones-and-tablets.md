@@ -7,7 +7,7 @@ ogni segnalazione aiuta.
 
 ## Android
 
-Richiede Android 7 o successivo su un dispositivo ARM a 64 bit. Installala come descritto in [Installazione](Installation.md#android).
+Richiede Android 8 o successivo su un dispositivo ARM a 64 bit. Installala come descritto in [Installazione](Installation.md#android).
 
 | Funziona | Non funziona |
 |---|---|

@@ -32,7 +32,7 @@ Om seriële adapters zonder `sudo` te gebruiken, voeg je jezelf één keer toe a
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 en nieuwer
+## Android 8 en nieuwer
 
 `Caruspex-<version>-android-arm64.apk`: Voor telefoons en tablets met een 64-bits ARM-processor, en dat zijn ze bijna allemaal. Open het bestand en sta de browser één keer toe onbekende apps te installeren. Android vraagt dat omdat de app niet uit de Play Store komt.
 
