@@ -780,3 +780,46 @@ fn lowest_serial_open_is_refused_under_demo_clock() {
         .expect_err("real serial port opened while the demo clock is active");
     assert!(error.contains("--demo-clock"), "{error}");
 }
+
+#[test]
+fn without_demo_clock_an_earlier_timer_stops_a_later_one_before_it_runs() {
+    // Before the demo clock, timers were checked again just before each ran,
+    // in a fixed order: basic setting, then the KKL keep-alive.
+    // If the keep-alive is due earlier, collecting the due timers first and
+    // sorting them by due time would run the keep-alive while the basic
+    // setting is still active, so the keep-alive would stay on after the
+    // basic setting stops because the KKL cable is not connected.
+    let sink = Arc::new(CaptureSink::default());
+    let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
+    assert!(worker.demo_clock.is_none());
+    let now = super::clock::worker_now();
+    let earlier = match now {
+        super::clock::WorkerInstant::Real(t) => {
+            super::clock::WorkerInstant::Real(t - Duration::from_secs(2))
+        }
+        super::clock::WorkerInstant::Demo(ns) => {
+            super::clock::WorkerInstant::Demo(ns.saturating_sub(2_000_000_000))
+        }
+    };
+    let later = match now {
+        super::clock::WorkerInstant::Real(t) => {
+            super::clock::WorkerInstant::Real(t - Duration::from_secs(1))
+        }
+        super::clock::WorkerInstant::Demo(ns) => {
+            super::clock::WorkerInstant::Demo(ns.saturating_sub(1_000_000_000))
+        }
+    };
+    worker.basic_setting_timer.active = true;
+    worker.basic_setting_timer.next = Some(later);
+    worker.kkl_keep_alive_timer.active = true;
+    worker.kkl_keep_alive_timer.next = Some(earlier);
+    worker.run_due_timers();
+    assert!(
+        !worker.basic_setting_timer.active,
+        "basic setting stops when the KKL cable is not connected"
+    );
+    assert!(
+        !worker.kkl_keep_alive_timer.active,
+        "keep-alive runs after the basic setting and stops too, as before the demo clock"
+    );
+}
