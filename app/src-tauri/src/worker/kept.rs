@@ -144,11 +144,19 @@ impl Kept {
 impl Worker {
     /// The values whose state is kept, when it is known which car this is.
     fn kept_pids(&self) -> Vec<CustomPid> {
-        if self.kept.path.is_none() || self.own.car.is_empty() {
+        if self.kept.path.is_none() || self.own.car.is_empty() || self.is_deleted(&self.own.car) {
             return Vec::new();
         }
         let keys = self.active_car_kept().iter();
-        keys.filter_map(|&key| self.find_custom(key)).collect()
+        keys.filter_map(|&key| self.find_custom(key))
+            .chain(self.kept_stages())
+            .collect()
+    }
+
+    /// Whether the owner wants anything of this car to go on, of its values
+    /// or of the stages of its chains.
+    pub(super) fn keeps_something(&self) -> bool {
+        !self.active_car_kept().is_empty() || self.keeps_stages()
     }
 
     /// Writes down what the kept values hold now. Before anything that makes
@@ -195,7 +203,7 @@ impl Worker {
 
     /// While measuring, every two minutes.
     pub(super) fn put_by_when_due(&mut self) {
-        if self.active_car_kept().is_empty() {
+        if !self.keeps_something() {
             return;
         }
         if self.kept.written.get_or_insert_with(Instant::now).elapsed() >= EVERY {
@@ -205,7 +213,7 @@ impl Worker {
 
     /// Before a reading: what holds nothing yet goes on with what was kept.
     pub(super) fn take_up(&mut self) {
-        if self.active_car_kept().is_empty() {
+        if !self.keeps_something() {
             return;
         }
         if !self.kept.looked {
@@ -240,10 +248,11 @@ impl Worker {
     }
 
     /// The owner chose other values to keep, or this is another car. `was`
-    /// is what was set before.
-    pub(super) fn keep_others(&mut self, was: &super::OwnValues) {
+    /// is what was set before, `were_stages` the kept stages of then.
+    pub(super) fn keep_others(&mut self, was: &super::OwnValues, were_stages: Vec<CustomPid>) {
         let same_car = was.car == self.own.car;
-        if same_car && &was.keep == self.active_car_kept() {
+        let stages = self.kept_stages();
+        if same_car && &was.keep == self.active_car_kept() && stages == were_stages {
             return;
         }
         self.kept.looked = false;
@@ -253,13 +262,21 @@ impl Worker {
         let new: Vec<CustomPid> = self
             .kept_pids()
             .into_iter()
-            .filter(|p| !same_car || !was.keep.contains(&p.key))
+            .filter(|p| {
+                !same_car
+                    || !(was.keep.contains(&p.key) || were_stages.iter().any(|w| w.key == p.key))
+            })
             .collect();
         let gone: Vec<CustomPid> = was
             .keep
             .iter()
             .filter(|k| same_car && !self.active_car_kept().contains(k))
             .filter_map(|&k| self.find_custom(k))
+            .chain(
+                were_stages
+                    .into_iter()
+                    .filter(|w| same_car && !stages.iter().any(|s| s.key == w.key)),
+            )
             .collect();
         let Some(path) = &self.kept.path else { return };
         if new.is_empty() && gone.is_empty() {

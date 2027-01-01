@@ -1447,6 +1447,8 @@ export const measureHandlers: PartialHandlers = {
     trip.computer = new TripComputer(config);
   },
   trip_price: ({ perLitre, fromNow }) => trip.computer.setPrice(perLitre, fromNow),
+  fuel_economy_reset: () => undefined,
+  check_override_chains: () => null,
   trip_start: () => {
     if (!trip.running) trip.computer.takeUp();
     trip.running = true;

@@ -2,7 +2,7 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageChainStage, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
 import { t, tn } from "../i18n";
 import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
@@ -618,7 +618,20 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
 export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
-    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 ? { ...rest, ownValues: values } : rest;
+    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
+  });
+}
+
+// Per car: background collection of fuel and distance data, and whether the
+// shared integrator runs. Kept with the car's own values.
+export function setFuelData(vin: string, change: { collectFuelData?: boolean; integratorOff?: boolean }): void {
+  changeCar(vin, (car) => {
+    const { ownValues, ...rest } = car;
+    const next: GarageOwnValues = { off: [], along: [], standIns: [], ...(ownValues ?? {}), ...change };
+    if (!next.collectFuelData) delete next.collectFuelData;
+    if (!next.integratorOff) delete next.integratorOff;
+    const empty = next.off.length + next.along.length + next.standIns.length + (next.keep?.length ?? 0) === 0 && Object.keys(next.chains ?? {}).length === 0 && !next.collectFuelData && !next.integratorOff;
+    return empty ? rest : { ...rest, ownValues: next };
   });
 }
 
@@ -1061,10 +1074,46 @@ function joinScans(mine: GarageScan[], more: GarageScan[]): GarageScan[] {
     .slice(-MAX_SCANS);
 }
 
+// The override chains of a car as they are stored: a stage that does not fit
+// is left out. The backend reads the file strictly, and one bad stage must not
+// keep a whole backup from being read.
+export function cleanChains(raw: unknown): Record<string, GarageChainStage[]> {
+  const chains: Record<string, GarageChainStage[]> = {};
+  if (!raw || typeof raw !== "object") return chains;
+  const finite = (v: unknown, otherwise: number) => (typeof v === "number" && Number.isFinite(v) ? v : otherwise);
+  for (const [target, list] of Object.entries(raw)) {
+    if (!/^(pid|spn|val):./.test(target) || !Array.isArray(list)) continue;
+    const ids = new Set<string>();
+    const stages = (list as Partial<GarageChainStage>[]).flatMap((st): GarageChainStage[] => {
+      if (!st || typeof st.id !== "string" || !st.id || ids.has(st.id)) return [];
+      ids.add(st.id);
+      const helpers = (Array.isArray(st.helpers) ? st.helpers : [])
+        .filter((h) => typeof h?.name === "string" && h.name.trim() !== "" && typeof h.equation === "string")
+        .map((h) => ({ name: h.name, equation: h.equation, ...(h.keepState === true ? { keepState: true } : {}) }));
+      return [
+        {
+          id: st.id,
+          owner: typeof st.owner === "string" && st.owner ? st.owner : "user",
+          ...(typeof st.formula === "string" && st.formula ? { formula: st.formula } : {}),
+          ...(helpers.length > 0 ? { helpers } : {}),
+          ...(typeof st.source === "string" && /^(own|pack)\|/.test(st.source) ? { source: st.source } : {}),
+          factor: finite(st.factor, 1),
+          offset: finite(st.offset, 0),
+          enabled: st.enabled !== false,
+          ...(st.keepState === true ? { keepState: true } : {}),
+        },
+      ];
+    });
+    if (stages.length > 0) chains[target] = stages;
+  }
+  return chains;
+}
+
 // The backend reads the garage file strictly, so nothing of another kind may
 // get into it from a backup.
 function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
   const texts = (list: unknown): string[] => (Array.isArray(list) ? list.filter((x) => typeof x === "string") : []);
+  const chains = cleanChains(v.chains);
   return {
     off: texts(v.off),
     along: texts(v.along),
@@ -1072,6 +1121,9 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
     standIns: (Array.isArray(v.standIns) ? v.standIns : [])
       .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
       .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true })),
+    ...(Object.keys(chains).length > 0 ? { chains } : {}),
+    ...(v.collectFuelData === true ? { collectFuelData: true } : {}),
+    ...(v.integratorOff === true ? { integratorOff: true } : {}),
   };
 }
 
@@ -1337,8 +1389,13 @@ function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined 
   for (const s of own.standIns) {
     items.push({ key: "standIn:" + s.pid, label: s.pid.toString(16).toUpperCase().padStart(4, "0"), value: s });
   }
+  for (const [target, stages] of Object.entries(own.chains ?? {})) items.push({ key: "chain:" + target, label: target, value: stages });
+  // Older backups do not know these two, so only what is set counts.
+  for (const key of FUEL_SWITCHES) if (own[key]) items.push({ key, label: key, value: true });
   return items;
 }
+
+const FUEL_SWITCHES = ["collectFuelData", "integratorOff"] as const;
 
 const boardName = (b: GarageBoard): string => (typeof b.name === "string" ? b.name : "");
 
@@ -1433,6 +1490,10 @@ function mergeList(
   for (const s of own.standIns) out.standIns.push((replaced.get("standIn:" + s.pid)?.value as StandIn | undefined) ?? s);
   for (const a of added) if (a.key.startsWith("standIn:")) out.standIns.push(a.value as StandIn);
   if (out.keep!.length === 0) delete out.keep;
+  const chains = { ...own.chains };
+  for (const item of [...replaced.values(), ...added]) if (item.key.startsWith("chain:")) chains[item.key.slice(6)] = item.value as GarageChainStage[];
+  if (Object.keys(chains).length > 0) out.chains = chains;
+  for (const key of FUEL_SWITCHES) if (own[key] || added.some((a) => a.key === key)) out[key] = true;
   return out;
 }
 

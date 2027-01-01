@@ -1,8 +1,10 @@
 //! Reading custom values from the car: sessions, headers and the answers of
 //! service 21 and 22, and the values that are listened for.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::time::Duration;
+
+use crate::fuel_economy::BuiltInDerived;
 
 use super::csv::parse_request_hex;
 use super::equation::{
@@ -112,6 +114,25 @@ pub enum UnitAnswer {
     AdapterRefused,
     /// No request went out: every value needs the extended session.
     NotAsked,
+}
+
+impl CustomReading {
+    /// Puts what a calculation or a chain gave in place of what was read.
+    /// The car did not answer with it, so `answered` stays as it is.
+    pub fn put(&mut self, value: Option<f64>) {
+        let value = value.filter(|v| !v.is_nan());
+        self.ok = value.is_some();
+        self.missing = value.is_none();
+        self.no_value = false;
+        self.invalid = false;
+        self.error.clear();
+        self.value.value = value.unwrap_or_default();
+        self.value.text = match value {
+            Some(v) if v.is_infinite() => "∞".to_string(),
+            None => BLANK.to_string(),
+            Some(_) => String::new(),
+        };
+    }
 }
 
 /// What the answer of the control unit gave for a value.
@@ -323,6 +344,16 @@ fn at_ok(elm: &mut Elm327, command: &str) -> bool {
         .any(|line| line.to_ascii_uppercase().contains("OK"))
 }
 
+/// Updates built-in derived readings after sources are read and before formulas.
+pub(crate) type BeforeFormulas<'a> = Box<
+    dyn FnMut(
+            &[CustomPid],
+            &mut [CustomReading],
+            Option<&mut EquationState>,
+        ) -> BTreeMap<i32, Option<f64>>
+        + 'a,
+>;
+
 pub struct CustomPidReader<'a> {
     uds: Uds<'a>,
     addressed: bool,
@@ -346,6 +377,18 @@ pub struct CustomPidReader<'a> {
     sources: Sources,
     /// The settings of the connected car, for `car{Name}`.
     car_settings: CarSettings,
+    /// Standard Mode 01 PIDs the connected car supports (empty when unknown).
+    supported_pids: BTreeSet<u8>,
+    /// Final outputs of active override chains for standard PIDs, keyed by PID.
+    /// Presence in this map means an enabled chain owns the PID, even if None.
+    chain_overrides: HashMap<u8, Option<f64>>,
+    /// See [`Self::set_raw_derived`].
+    raw_derived: HashMap<i32, Option<f64>>,
+    /// See [`Self::set_stage_inputs`].
+    stage_inputs: HashMap<i32, (u8, Option<f64>)>,
+    /// Called once after the answers of the round are in and before formulas
+    /// are evaluated, so built-in derived values can include override chains.
+    before_formulas: Option<BeforeFormulas<'a>>,
     /// Only while [`Self::read_unit`] runs: what is known about its unit.
     unit: Option<UnitAnswer>,
     /// The questions to single units on 29-bit CAN, see [`DirectAsk`].
@@ -420,6 +463,11 @@ impl<'a> CustomPidReader<'a> {
             lookup_tables: LookupTables::new(),
             sources: Sources::default(),
             car_settings: CarSettings::default(),
+            supported_pids: BTreeSet::new(),
+            chain_overrides: HashMap::new(),
+            raw_derived: HashMap::new(),
+            stage_inputs: HashMap::new(),
+            before_formulas: None,
             unit: None,
             direct: Vec::new(),
         }
@@ -446,6 +494,56 @@ impl<'a> CustomPidReader<'a> {
     /// reads and which the values of [`CarSetting`] show.
     pub fn set_car_settings(&mut self, settings: CarSettings) {
         self.car_settings = settings;
+    }
+
+    /// Runs hook once after this round's answers are in and before formulas
+    /// that refer to other values are evaluated. The hook returns the built-in
+    /// derived values, including override chains, keyed by their keys.
+    pub fn set_before_formulas(&mut self, hook: BeforeFormulas<'a>) {
+        self.before_formulas = Some(hook);
+    }
+
+    fn apply_before_formulas(
+        &mut self,
+        pids: &[CustomPid],
+        out: &mut [CustomReading],
+        state: Option<&mut EquationState>,
+    ) {
+        let Some(mut hook) = self.before_formulas.take() else {
+            return;
+        };
+        let values = hook(pids, out, state);
+        self.before_formulas = Some(hook);
+        for (pid, reading) in pids.iter().zip(out.iter_mut()) {
+            if BuiltInDerived::from_key(pid.key).is_none() {
+                continue;
+            }
+            reading.value = Self::base_value(pid);
+            reading.put(values.get(&pid.key).copied().flatten());
+        }
+    }
+
+    /// Standard Mode 01 PIDs supported by the connected car. When non-empty,
+    /// unsupported standard PIDs are never queried.
+    pub fn set_supported_pids(&mut self, supported: BTreeSet<u8>) {
+        self.supported_pids = supported;
+    }
+
+    /// Final chain outputs for overridden standard Mode 01 PIDs.
+    pub fn set_chain_overrides(&mut self, overrides: HashMap<u8, Option<f64>>) {
+        self.chain_overrides = overrides;
+    }
+
+    /// Values that only one stage of a chain uses, by key: inside them the PID
+    /// the chain delivers means what goes into that stage.
+    pub fn set_stage_inputs(&mut self, inputs: HashMap<i32, (u8, Option<f64>)>) {
+        self.stage_inputs = inputs;
+    }
+
+    /// Calculated values without their chains, by key, for RAW(val{Name})
+    /// in the next round.
+    pub fn set_raw_derived(&mut self, values: HashMap<i32, Option<f64>>) {
+        self.raw_derived = values;
     }
 
     /// Tells the reader the brand family of the car, empty when it is not
@@ -1107,6 +1205,7 @@ impl<'a> CustomPidReader<'a> {
                 reading.settle(result);
             }
         }
+        self.apply_before_formulas(pids, &mut out, state.as_deref_mut());
         if later.iter().any(Option::is_some) {
             self.finish_later(pids, &mut out, later, state, now_secs);
         }
@@ -1159,9 +1258,14 @@ struct RoundValues<'a> {
     round: Round<'a>,
     out: &'a [CustomReading],
     baro: Option<f64>,
-    /// Standard Mode 01 PIDs asked for [pid] references that no value of the
-    /// round has, by PID number, with the raw first data byte.
+    /// Final standard Mode 01 PID values (honoring active override chains).
     standard: &'a HashMap<u8, Option<f64>>,
+    /// Raw decoded standard Mode 01 PID values from the vehicle, for RAW(pid).
+    raw_standard: &'a HashMap<u8, Option<f64>>,
+    /// Calculated values without their chains.
+    raw_derived: &'a HashMap<i32, Option<f64>>,
+    /// What one PID means in this equation alone, a helper of a stage.
+    stage_input: Option<(u8, Option<f64>)>,
     /// The settings of the connected car, for car{Name}.
     car: &'a CarSettings,
 }
@@ -1176,12 +1280,39 @@ impl EquationValues for RoundValues<'_> {
     }
 
     fn by_pid(&self, pid: &str) -> Option<EquationValue> {
+        if let Some((number, input)) = self.stage_input
+            && standard_pid(pid) == Some(number)
+        {
+            return input.map(EquationValue::Number);
+        }
+        if let Some(number) = standard_pid(pid)
+            && let Some(val) = self.standard.get(&number)
+        {
+            return (*val).map(EquationValue::Number);
+        }
         if let Some(i) = self.round.by_request(pid) {
             return value_of(i, self.out);
         }
         let number = standard_pid(pid)?;
         let value = self.standard.get(&number).copied().flatten();
         value.map(EquationValue::Number)
+    }
+
+    fn raw_pid(&self, pid: &str) -> Option<EquationValue> {
+        let number = standard_pid(pid)?;
+        self.raw_standard
+            .get(&number)
+            .copied()
+            .flatten()
+            .map(EquationValue::Number)
+    }
+
+    fn raw_named(&self, name: &str) -> Option<EquationValue> {
+        let i = self.round.by_name(name)?;
+        match self.raw_derived.get(&self.round.pids[i].key) {
+            Some(value) => value.map(EquationValue::Number),
+            None => value_of(i, self.out),
+        }
     }
 
     fn knows(&self, reference: &str) -> bool {
@@ -1218,15 +1349,17 @@ impl CustomPidReader<'_> {
     fn barometric_psi(&mut self) -> f64 {
         if !self.baro_asked {
             self.baro_asked = true;
-            let baro = CustomPid {
-                request: "0133".to_string(),
-                ..CustomPid::default()
-            };
-            if let Ok(data) = self.ask(&baro)
-                && let Some(&kpa) = data.first()
-                && kpa > 0
-            {
-                self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
+            if self.supported_pids.is_empty() || self.supported_pids.contains(&0x33) {
+                let baro = CustomPid {
+                    request: "0133".to_string(),
+                    ..CustomPid::default()
+                };
+                if let Ok(data) = self.ask(&baro)
+                    && let Some(&kpa) = data.first()
+                    && kpa > 0
+                {
+                    self.baro_psi = Some(f64::from(kpa) * KPA_TO_PSI);
+                }
             }
         }
         self.baro_psi.unwrap_or(SEA_LEVEL_PSI)
@@ -1256,32 +1389,68 @@ impl CustomPidReader<'_> {
             None
         };
 
-        // Standard PIDs named by [pid] that no value of this round reads.
-        let mut standard: HashMap<u8, Option<f64>> = HashMap::new();
+        // Standard PIDs named by [pid] or RAW(pid): separate final vs raw
+        // caches per round, never querying unsupported PIDs or native PIDs
+        // already owned by an active override chain.
+        let mut standard: HashMap<u8, Option<f64>> = self.chain_overrides.clone();
+        let mut raw_standard: HashMap<u8, Option<f64>> = HashMap::new();
         for (i, l) in later.iter().enumerate() {
             if l.is_none() {
                 continue;
             }
-            for reference in references(&pids[i].equation).pids {
+            let eq = self.equation(&pids[i].equation);
+            for reference in eq.raw_pid_refs() {
                 let Some(number) = standard_pid(&reference) else {
                     continue;
                 };
-                if round.by_request(&reference).is_some() || standard.contains_key(&number) {
+                if raw_standard.contains_key(&number) {
                     continue;
                 }
-                let request = CustomPid {
-                    request: format!("01{number:02X}"),
-                    ..CustomPid::default()
+                let value =
+                    if !self.supported_pids.is_empty() && !self.supported_pids.contains(&number) {
+                        None
+                    } else {
+                        let request = CustomPid {
+                            request: format!("01{number:02X}"),
+                            ..CustomPid::default()
+                        };
+                        self.ask(&request).ok().and_then(|data| {
+                            let spec = caruspex_data::pids::find_pid(i32::from(number))?;
+                            let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
+                            caruspex_data::pids::decode_pid(spec, &data)
+                                .first()
+                                .map(|r| r.value)
+                        })
+                    };
+                raw_standard.insert(number, value);
+            }
+            for reference in eq.pid_refs() {
+                let Some(number) = standard_pid(&reference) else {
+                    continue;
                 };
-                // Decoded as the standard PID, so [0C] is the RPM and not
-                // the first byte.
-                let value = self.ask(&request).ok().and_then(|data| {
-                    let spec = caruspex_data::pids::find_pid(i32::from(number))?;
-                    let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
-                    caruspex_data::pids::decode_pid(spec, &data)
-                        .first()
-                        .map(|r| r.value)
-                });
+                if standard.contains_key(&number) || round.by_request(&reference).is_some() {
+                    continue;
+                }
+                let value = if let Some(&cached) = raw_standard.get(&number) {
+                    cached
+                } else if !self.supported_pids.is_empty() && !self.supported_pids.contains(&number)
+                {
+                    None
+                } else {
+                    let request = CustomPid {
+                        request: format!("01{number:02X}"),
+                        ..CustomPid::default()
+                    };
+                    let decoded = self.ask(&request).ok().and_then(|data| {
+                        let spec = caruspex_data::pids::find_pid(i32::from(number))?;
+                        let data: Vec<i32> = data.iter().map(|&b| i32::from(b)).collect();
+                        caruspex_data::pids::decode_pid(spec, &data)
+                            .first()
+                            .map(|r| r.value)
+                    });
+                    raw_standard.insert(number, decoded);
+                    decoded
+                };
                 standard.insert(number, value);
             }
         }
@@ -1290,6 +1459,7 @@ impl CustomPidReader<'_> {
         // computed later in the list. Each pass computes at least one value,
         // otherwise the rest refer to each other or to missing values.
         let car_settings = self.car_settings.clone();
+        let raw_derived = std::mem::take(&mut self.raw_derived);
         let mut progress = true;
         while progress {
             progress = false;
@@ -1309,6 +1479,9 @@ impl CustomPidReader<'_> {
                     out,
                     baro,
                     standard: &standard,
+                    raw_standard: &raw_standard,
+                    raw_derived: &raw_derived,
+                    stage_input: self.stage_inputs.get(&pids[i].key).copied(),
                     car: &car_settings,
                 };
                 // Decode into a value of its own: `values` reads `out`.
@@ -1317,8 +1490,10 @@ impl CustomPidReader<'_> {
                 // The sources in the list say themselves whether they answered.
                 let mut answered = references(&pids[i].equation).pids.iter().any(|r| {
                     round.by_request(r).is_none()
-                        && standard_pid(r)
-                            .is_some_and(|n| standard.get(&n).copied().flatten().is_some())
+                        && standard_pid(r).is_some_and(|n| {
+                            !self.chain_overrides.contains_key(&n)
+                                && standard.get(&n).copied().flatten().is_some()
+                        })
                 });
                 let mut uncal = None;
                 let result = match kind {

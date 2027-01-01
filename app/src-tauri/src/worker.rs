@@ -51,14 +51,17 @@ mod ai;
 mod ble;
 mod bmw;
 mod car_values;
+pub(crate) mod chains;
 mod clock;
 mod connect;
 mod convert;
 mod faults;
 mod fuel_detect;
+mod fuel_totals;
 mod health;
 pub(crate) mod identify;
 mod kept;
+pub(crate) use fuel_totals::FuelResetScope;
 mod kkl;
 mod kkl_obd;
 pub(crate) mod kkl_test;
@@ -66,7 +69,7 @@ mod lent;
 mod link;
 mod live;
 mod missed;
-mod own_values;
+pub(crate) mod own_values;
 mod reconnect;
 mod silence;
 mod truck;
@@ -81,9 +84,9 @@ mod used_car;
 mod watch;
 mod whole_check;
 pub(crate) mod writes;
+pub(crate) use fuel_totals::{only_cars as fuel_totals_only_cars, path as fuel_totals_path};
 pub(crate) use kept::{only_cars, path as kept_values_path};
 pub(crate) use own_values::OwnValues;
-use own_values::StandIn;
 use truck::TruckLink;
 use used_car::USED_CAR_LIVE_SECONDS;
 
@@ -304,6 +307,18 @@ pub enum Job {
     SyncCalibration,
     /// The trip computer was started (true) or stopped (false).
     SetTripRunning(bool),
+    /// Updates the active mixed-tank fuel price per litre for economy cost values.
+    SetFuelPrice {
+        per_litre: Option<f64>,
+        from_now: bool,
+    },
+    /// The garage was saved with these cars, by id and VIN.
+    GarageCars(Vec<String>),
+    /// Resets one fuel-economy total independently (trip, since-reset, all-time, recent).
+    ResetFuelTotals {
+        scope: FuelResetScope,
+        car: Option<String>,
+    },
     /// An AI reads along (worker/ai.rs).
     #[cfg(desktop)]
     AskedByAi(Box<caruspex_mcp::Ask>),
@@ -404,9 +419,9 @@ pub(crate) fn spawn_with_user_pids(
     worker.writes.keep_in(writes.clone());
     worker.keep_calibration_next_to(writes);
     worker.user_pids = user_pids;
-    worker
-        .kept
-        .keep_in(user_pids_path.as_deref().and_then(std::path::Path::parent));
+    let kept_dir = user_pids_path.as_deref().and_then(std::path::Path::parent);
+    worker.kept.keep_in(kept_dir);
+    worker.fuel_totals.keep_in(kept_dir);
     worker.user_pids_path = user_pids_path;
     worker.apply_settings(settings);
     start(worker)
@@ -490,8 +505,8 @@ pub struct Worker {
     obd_ready: bool,
     batch_refused: BTreeSet<i32>,
     poll_timer: Timer,
-    /// What the pages asked for, and of it what is read as standard PIDs;
-    /// for the rest a value of `standing` is read.
+    /// What the pages asked for; `poll_pids` is what the car is asked for it,
+    /// the rest comes from chains.
     asked_pids: Vec<i32>,
     /// True while a page measurement is running (distinct from calibration-only polling).
     page_live: bool,
@@ -504,11 +519,16 @@ pub struct Worker {
     /// Standard PIDs the running trip computer needs, read by the worker
     /// itself like the values of active calibration curves.
     trip_poll_pids: Vec<i32>,
+    /// Standard PIDs polled in the background by "Collect fuel and distance data".
+    fuel_poll_pids: Vec<i32>,
     /// True while the Android background collection foreground service is running.
     #[cfg(target_os = "android")]
     background_service: bool,
     poll_pids: Vec<i32>,
-    standing: Vec<StandIn>,
+    /// The cars of the garage once it was saved, by id and VIN.
+    garage_cars: Option<Vec<String>>,
+    /// The override chains of the connected car (worker/chains.rs).
+    chains: chains::Chains,
     /// What the owner set for the own and manufacturer values of this car.
     own: OwnValues,
     /// The standard PIDs the car says it has, empty while unknown.
@@ -590,6 +610,12 @@ pub struct Worker {
     /// Settings of the connected car in the garage, for `car{Name}` and the
     /// values that show them.
     car_settings: caruspex_record::CarSettings,
+    /// Built-in derived values of the current custom-value round, after override chains.
+    /// Filled once so formulas and direct reads share one evaluation.
+    round_derived_values: std::collections::BTreeMap<i32, Option<f64>>,
+    /// The last round of own values read something from the car, not only
+    /// calculated values.
+    round_asks_car: bool,
     /// Control units the live values put into the extended diagnostic
     /// session, kept between ticks and left when no such value is read.
     sessions: ExtendedSessions,
@@ -598,6 +624,8 @@ pub struct Worker {
     silence: silence::Silence,
     /// What it holds for the values the owner wants to go on.
     kept: kept::Kept,
+    /// Continuous per-car fuel economy integrator and persistence.
+    fuel_totals: fuel_totals::FuelTotalsStore,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -795,10 +823,12 @@ impl Worker {
             cal_poll_custom: Vec::new(),
             trip_running: false,
             trip_poll_pids: Vec::new(),
+            fuel_poll_pids: Vec::new(),
             #[cfg(target_os = "android")]
             background_service: false,
             poll_pids: Vec::new(),
-            standing: Vec::new(),
+            garage_cars: None,
+            chains: chains::Chains::default(),
             own: OwnValues::default(),
             supported: BTreeSet::new(),
             poll_index: 0,
@@ -839,10 +869,13 @@ impl Worker {
             user_pids_path: None,
             lookup_tables: caruspex_record::LookupTables::new(),
             car_settings: caruspex_record::CarSettings::default(),
+            round_derived_values: std::collections::BTreeMap::new(),
+            round_asks_car: false,
             sessions: ExtendedSessions::new(),
             equation_state: EquationState::new(),
             silence: silence::Silence::default(),
             kept: kept::Kept::default(),
+            fuel_totals: fuel_totals::FuelTotalsStore::default(),
             kwp: None,
             kkl_on_can: false,
             lent: None,
@@ -1014,6 +1047,7 @@ impl Worker {
         if let Some(time) = rows.last().map(|r| r.time) {
             rows.iter_mut().for_each(|r| r.time = time);
         }
+        self.feed_fuel_economy(&rows);
         self.collect_calibration(&rows);
         for row in &rows {
             self.sink.live(row);
@@ -1209,6 +1243,9 @@ impl Worker {
         self.cal_poll_pids.clear();
         self.cal_poll_custom.clear();
         self.trip_running = false;
+        self.fuel_totals.integrator.trip_running = false;
+        self.fuel_totals.integrator.on_disconnect();
+        self.save_fuel_totals();
         self.trip_poll_pids.clear();
         self.sync_background_service();
         self.stop_live();
@@ -1396,6 +1433,7 @@ impl Worker {
                 // Disconnecting ends the trip, as on its page. After a lost
                 // link, which does not come through here, it goes on.
                 self.trip_running = false;
+                self.fuel_totals.integrator.trip_running = false;
                 self.calibration.borrow_mut().finish();
                 self.uncalibrated.clear();
                 self.close_adapter();
@@ -1418,6 +1456,8 @@ impl Worker {
             Job::StartTiming(pids) => {
                 self.watch.allowed = false;
                 self.live_timing = true;
+                self.fuel_totals.integrator.on_exclusive_scan();
+                self.equation_state.mark_gap_all();
                 self.start_live(pids);
             }
             Job::StopLive => self.stop_page_live(),
@@ -1488,7 +1528,20 @@ impl Worker {
             Job::SyncCalibration => self.sync_calibration_poll(),
             Job::SetTripRunning(on) => {
                 self.trip_running = on;
+                self.ensure_fuel_totals_loaded();
+                self.fuel_totals.integrator.trip_running = on;
                 self.sync_calibration_poll();
+            }
+            Job::SetFuelPrice {
+                per_litre,
+                from_now,
+            } => {
+                self.ensure_fuel_totals_loaded();
+                self.fuel_totals.integrator.set_price(per_litre, from_now);
+            }
+            Job::GarageCars(ids) => self.set_garage_cars(ids),
+            Job::ResetFuelTotals { scope, car } => {
+                self.reset_fuel_totals(scope, car.as_deref());
             }
             #[cfg(desktop)]
             Job::AskedByAi(ask) => self.answer_ai(&ask),

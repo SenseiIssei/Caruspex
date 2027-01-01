@@ -8,8 +8,9 @@ import { localeNumber, translator } from "../../i18n";
 import { usePageActive } from "../../lib/hooks";
 import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
-import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
+import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
+import { isDerivedKey } from "../../state/derivedValues";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -29,8 +30,10 @@ export function placesOf(value: number, range?: readonly [number, number], unit?
 // What is on the tile, as one string: the same picture is not drawn again.
 // The range is the one shown, the limit in the unit of the car.
 function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined, needsNumber: boolean): string {
-  if (!row) return "";
-  if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : row.text}`;
+  // A built-in calculated value is blank without what it is worked out from.
+  if (!row || (isDerivedKey(row.pid) && row.text && !row.text.trim())) return "";
+  if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : shownText(row.text, row.unit)}`;
+  if (!needsNumber && tooMuch(row.value, row.unit)) return "m";
   const value = toShown(row.value, row.unit, row.name);
   const places = placesOf(value, range, row.unit);
   const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);
@@ -107,12 +110,13 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
     );
   }
   const text = picture.startsWith("t") ? picture.slice(1) : null;
-  const read = picture !== "" && text === null;
+  const much = picture === "m";
+  const read = picture !== "" && !much && text === null;
   const places = read ? Number(picture[1]) : 0;
   const number = read ? Number(picture.slice(2)) : null;
   const unit = shownUnit(value.unit, value.name);
   const warn = value.warn?.map((v) => toShown(v, value.unit, value.name));
-  const figures = number === null ? "--" : localeNumber(number, places);
+  const figures = much ? tooMuch(0, value.unit) ?? "--" : number === null ? "--" : localeNumber(number, places);
   const form = tile.form === "round" || tile.form === "bar" ? (range ? tile.form : "number") : tile.form;
 
   if (form === "round" && text === null) {

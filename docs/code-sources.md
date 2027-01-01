@@ -567,3 +567,9 @@ Date: 2026-12-24. Facts only: an address, a port, the number of a Bluetooth serv
 | [gocan](https://github.com/roffe/gocan) (e0a004e6a9) | MIT | OBDX Pro: 192.168.4.1:23 |
 | [Page of the first OBDLink WiFi](https://www.scantool.net/obdlink-wifi-scan-tool/) | Public, facts only | 169.254.1.10:23 |
 | [LTSupportAutomotive](https://github.com/mickeyl/LTSupportAutomotive) (bd929fd752) | MIT | UniCarScan as an ELM327 adapter |
+
+## J1939 parameters
+
+| Source | Terms | Used for |
+|---|---|---|
+| [voltage_j1939 0.1.0 database](https://docs.rs/crate/voltage_j1939/0.1.0/source/src/database.rs) | MIT | J1939 SPN 185 (average fuel economy, PGN 65266, bytes 5 and 6, 1/512 km/l per bit) |

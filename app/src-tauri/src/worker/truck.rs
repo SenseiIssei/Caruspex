@@ -559,31 +559,79 @@ impl Worker {
         let time = app_seconds();
         let mut rows = Vec::new();
         let mut live = Vec::new();
+        let mut fuel_rows = Vec::new();
+        let mut spns: Vec<u32> = (values.iter())
+            .filter(|v| !matches!(v.reading, Reading::NotAvailable))
+            .map(|v| v.spn)
+            .collect();
+        spns.dedup();
+        // Of two units with the same value the lower address counts, the
+        // engine is 00.
+        let sent = values.iter().rev().filter_map(|v| match v.reading {
+            Reading::Value(x) => Some((v.spn, x)),
+            _ => None,
+        });
+        let chained = self.run_spn_chains(sent.collect(), &spns);
         for v in values {
-            let (value, state) = match v.reading {
+            let (mut value, mut state) = match v.reading {
                 Reading::Value(x) => (x, "value"),
                 Reading::Error => (0.0, "error"),
                 Reading::NotAvailable => continue,
             };
+            if let Some(chained) = chained.get(&v.spn) {
+                match *chained {
+                    Some(x) => {
+                        value = x;
+                        state = "value";
+                    }
+                    None => {
+                        value = 0.0;
+                        state = "error";
+                    }
+                }
+            }
             let param = find_param(v.spn);
-            if state == "value"
-                && let Some(&(_, pid)) = AS_OBD_PID.iter().find(|(spn, _)| *spn == v.spn)
-            {
-                live.push(LiveRow {
-                    pid,
-                    name: v.name.clone(),
-                    unit: v.unit.clone(),
-                    text: String::new(),
+            let key = param.map_or(0, |p| p.key());
+            if let Some(&(_, pid)) = AS_OBD_PID.iter().find(|(spn, _)| *spn == v.spn) {
+                if state == "value" {
+                    let row = LiveRow {
+                        pid,
+                        name: v.name.clone(),
+                        unit: v.unit.clone(),
+                        text: String::new(),
+                        value,
+                        warn: false,
+                        time,
+                        display_min: v.min,
+                        display_max: v.max,
+                        ..LiveRow::default()
+                    };
+                    fuel_rows.push(row.clone());
+                    live.push(row);
+                } else {
+                    fuel_rows.push(LiveRow {
+                        pid,
+                        reason: "error".into(),
+                        time,
+                        ..LiveRow::default()
+                    });
+                }
+            }
+            if matches!(v.spn, 183..=185) && key != 0 {
+                fuel_rows.push(LiveRow {
+                    pid: key,
                     value,
-                    warn: false,
+                    reason: if state == "value" {
+                        String::new()
+                    } else {
+                        "error".into()
+                    },
                     time,
-                    display_min: v.min,
-                    display_max: v.max,
                     ..LiveRow::default()
                 });
             }
             rows.push(ValueRow {
-                key: param.map_or(0, |p| p.key()),
+                key,
                 spn: v.spn,
                 name: v.name,
                 about: param.map(|p| p.about().to_string()).unwrap_or_default(),
@@ -597,6 +645,9 @@ impl Worker {
                 time,
             });
         }
+        self.note_fuel_economy_gaps(&fuel_rows, &[]);
+        self.feed_fuel_economy(&fuel_rows);
+        self.save_fuel_totals_when_due();
         self.emit_live(&live);
         self.emit("j1939_values", json!({ "rows": rows }));
     }

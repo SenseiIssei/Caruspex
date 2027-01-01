@@ -23,9 +23,10 @@ import { pidListCsv } from "../lib/pidList";
 import { ReadingTime } from "../lib/readingTime";
 import { notANumber } from "../lib/ownText";
 import { SampleLog } from "../lib/sampleLog";
-import { fromShown, limitQuantity, shownUnit, toShown, useUnits } from "../lib/units";
+import { fromShown, limitQuantity, shownText, shownUnit, tooMuch, toShown, turned, useUnits } from "../lib/units";
 import { navigate } from "../shell/nav";
 import { carSettingRows, isCarSettingKey } from "../state/carSettings";
+import { derivedRows, isDerivedKey } from "../state/derivedValues";
 import { readsAlong, startLive, stopLive, useLiveRun } from "../state/liveRun";
 import { isOff, loadImported, refOf, switchAll, toOffer, useImported, useOwnValues } from "../state/ownValues";
 import { hasLimits, setLimit, setLimitSound, useLimits, useLimitSound } from "../state/liveLimits";
@@ -75,17 +76,21 @@ interface TableSource {
 }
 
 const shown = (value: number | undefined, row: LiveRow) =>
-  value === undefined ? "" : <span className="ltr live-value">{localeNumber(toShown(value, row.unit, row.name), 2)}</span>;
+  value === undefined ? "" : <span className="ltr live-value">{tooMuch(value, row.unit) ?? localeNumber(toShown(value, row.unit, row.name), 2)}</span>;
 
 // A limit is kept in the unit of the car and shown in the one of the user;
 // this is the text of its field, with a dot as the field reads it.
 const limitNumber = (limit: number, row: LiveRow) => String(Number(toShown(limit, row.unit, row.name).toFixed(2)));
 
+// The two ends as they are on screen, and back.
+const sides = ({ low, high }: Limit, row: LiveRow): Limit => (turned(row.unit) ? { low: high, high: low } : { low, high });
+
 function limitText(limit: Limit | undefined, row: LiveRow): string {
   if (!limit) return tr("Warnschwelle setzen");
+  const { low, high } = sides(limit, row);
   const parts = [
-    limit.low === undefined ? "" : leftToRight(`< ${limitQuantity(limit.low, row.unit, row.name)}`),
-    limit.high === undefined ? "" : leftToRight(`> ${limitQuantity(limit.high, row.unit, row.name)}`),
+    low === undefined ? "" : leftToRight(`< ${limitQuantity(low, row.unit, row.name)}`),
+    high === undefined ? "" : leftToRight(`> ${limitQuantity(high, row.unit, row.name)}`),
   ];
   return tr("Warnt bei %1", parts.filter(Boolean).join(", "));
 }
@@ -107,6 +112,7 @@ const LiveTableRow = memo(function LiveTableRow({
   onLimit: (row: LiveRow) => void;
 }) {
   useUnits();
+  if (turned(row.unit)) [min, max] = [max, min];
   const term = trimTerm(row.pid);
   const over = !!limit && !row.text && outside(row.value, limit) !== null;
   return (
@@ -125,7 +131,7 @@ const LiveTableRow = memo(function LiveTableRow({
         {row.reason ? <div className="live-reason muted">{row.reason}</div> : null}
       </td>
       <td className={cx("num", (row.warn || over) && "warn")} title={row.reason || row.text || undefined}>
-        <span className="ltr live-value">{row.text ? row.text : localeNumber(toShown(row.value, row.unit, row.name), 2)}</span>
+        <span className="ltr live-value">{row.text ? shownText(row.text, row.unit) : tooMuch(row.value, row.unit) ?? localeNumber(toShown(row.value, row.unit, row.name), 2)}</span>
       </td>
       <td className="muted"><span className="ltr">{shownUnit(row.unit, row.name)}</span></td>
       <td className="num muted">{shown(min, row)}</td>
@@ -150,8 +156,9 @@ const LiveTableRow = memo(function LiveTableRow({
 
 // The limits of one value. An empty field means no limit on that side.
 function LimitDialog({ row, limit, onClose }: { row: LiveRow; limit?: Limit; onClose: () => void }) {
-  const [low, setLow] = useState(limit?.low === undefined ? "" : limitNumber(limit.low, row));
-  const [high, setHigh] = useState(limit?.high === undefined ? "" : limitNumber(limit.high, row));
+  const set = sides(limit ?? {}, row);
+  const [low, setLow] = useState(set.low === undefined ? "" : limitNumber(set.low, row));
+  const [high, setHigh] = useState(set.high === undefined ? "" : limitNumber(set.high, row));
   const parse = (text: string): number | undefined => (text.trim() === "" ? undefined : Number(text.trim().replace(",", ".")));
   const from = parse(low);
   const to = parse(high);
@@ -180,7 +187,7 @@ function LimitDialog({ row, limit, onClose }: { row: LiveRow; limit?: Limit; onC
             variant="primary"
             disabled={wrong}
             onClick={() => {
-              setLimit(row.pid, { low: kept(from), high: kept(to) });
+              setLimit(row.pid, sides({ low: kept(from), high: kept(to) }, row));
               onClose();
             }}
           >
@@ -415,6 +422,10 @@ function CarLivePage() {
         out.push({ kind: "custom", key: v.key, label: v.name, row: v, alarm: v.alarm, tooltip: v.source ? tr("Quelle: %1", v.source) : undefined });
       }
     }
+    out.push({ kind: "head", key: -1, label: t("caruspex::LivePage", "Berechnete Werte") });
+    for (const r of derivedRows()) {
+      out.push({ kind: "custom", key: r.key, label: r.label, tooltip: "val{" + r.name + "}" });
+    }
     out.push({ kind: "head", key: -1, label: t("caruspex::BoardPage", "Einstellungen des Autos") });
     for (const r of carSettingRows()) {
       out.push({ kind: "custom", key: r.key, label: r.name, tooltip: `car{${r.setting}}` });
@@ -445,7 +456,7 @@ function CarLivePage() {
 
   // Not to be read: the car lacks it, or the owner has switched it off.
   const unread = (item: ListItem) =>
-    item.row ? isOff(own, item.row) : !isCarSettingKey(item.key) && supported.size > 0 && !supported.has(item.key);
+    item.row ? isOff(own, item.row) : !isCarSettingKey(item.key) && !isDerivedKey(item.key) && supported.size > 0 && !supported.has(item.key);
 
   // Whatever the vehicle does not support is greyed out and deselected.
   useEffect(() => {

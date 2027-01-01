@@ -41,7 +41,7 @@ describe("own values", () => {
     expect(cleanOwnValues("no")).toEqual(none);
     expect(
       cleanOwnValues({ off: [value, value, 5, "rm -r"], along: "x", standIns: [null, { pid: 47, value }, { pid: 47, value }, { pid: "a", value }, { pid: 5, value: "x" }] }),
-    ).toEqual({ off: [value], along: [], standIns: [{ pid: 47, value, always: false }], keep: [] });
+    ).toEqual({ off: [value], along: [], standIns: [{ pid: 47, value, always: false }], keep: [], chains: {} });
   });
 
   it("stay with the car, and a backup brings them back", () => {

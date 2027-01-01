@@ -109,6 +109,9 @@ impl Job {
             | Job::ClearBmwUnit { .. }
             | Job::SyncCalibration
             | Job::SetTripRunning(_)
+            | Job::SetFuelPrice { .. }
+            | Job::GarageCars(_)
+            | Job::ResetFuelTotals { .. }
             | Job::Shutdown => true,
         }
     }
