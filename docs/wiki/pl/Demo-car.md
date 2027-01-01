@@ -57,6 +57,7 @@ To samo ziarno powtarza przebieg.
 | Wiersz poleceń | Aplikacja | Co robi |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | wczytuje wbudowany pakiet albo plik |
+| `--demo-variant <name>` | | stosuje nazwaną odmianę pakietu (można powtarzać) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | ustawia ziarno |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | naprawia drobne błędy w pakiecie i je wypisuje |
 

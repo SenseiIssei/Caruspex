@@ -54,6 +54,7 @@
 | コマンドライン | アプリ | 働き |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | 内蔵パックかファイルを読み込む |
+| `--demo-variant <name>` | | パックの名前付きバリアントを適用する（複数指定可） |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | シードを指定する |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | パックの小さな誤りを直し、一覧にする |
 

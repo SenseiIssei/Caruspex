@@ -55,6 +55,7 @@ Di halaman **Hubungkan** pilih mobil demo, lalu pilih paketnya di daftar di bawa
 | Baris perintah | Aplikasi | Fungsinya |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | memuat paket bawaan atau sebuah berkas |
+| `--demo-variant <name>` | | menerapkan varian bernama dari paket (dapat diulang) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | menetapkan benih |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | memperbaiki kesalahan kecil dalam paket dan mendaftarnya |
 

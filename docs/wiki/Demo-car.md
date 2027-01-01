@@ -68,6 +68,7 @@ The same seed repeats a run.
 | Command line | App | What it does |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | loads a built-in pack or a file |
+| `--demo-variant <name>` | | applies a named variant of the pack (repeatable) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | sets the seed |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | repairs small mistakes in the pack and lists them |
 

@@ -60,6 +60,7 @@ oder `random`. Derselbe Startwert wiederholt einen Durchlauf.
 | Kommandozeile | App | Was es bewirkt |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | lädt ein eingebautes Paket oder eine Datei |
+| `--demo-variant <name>` | | wendet eine benannte Variante des Pakets an (wiederholbar) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | setzt den Startwert |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | behebt kleine Fehler im Paket und listet sie auf |
 

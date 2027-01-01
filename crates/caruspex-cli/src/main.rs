@@ -460,6 +460,9 @@ fn run(argv: &[String]) -> i32 {
                 Err(error) => return fail(&error, 2),
             }
         }
+        if !opt.demo_variants.is_empty() {
+            options.variants = opt.demo_variants.clone();
+        }
         if !opt.demo_seed.is_empty() {
             match caruspex_demo::DemoSeed::parse(&opt.demo_seed) {
                 Ok(seed) => options.seed = Some(seed),

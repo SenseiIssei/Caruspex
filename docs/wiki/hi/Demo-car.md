@@ -58,6 +58,7 @@
 | कमांड लाइन | ऐप | यह क्या करता है |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | अंतर्निहित पैक या फ़ाइल लोड करता है |
+| `--demo-variant <name>` | | पैक का नामित वेरिएंट लागू करता है (दोहराया जा सकता है) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | बीज तय करता है |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | पैक की छोटी गलतियाँ ठीक करता है और उनकी सूची देता है |
 

@@ -57,6 +57,7 @@
 | Командная строка | Приложение | Что делает |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | загружает встроенный пакет или файл |
+| `--demo-variant <name>` | | применяет именованный вариант пакета (можно повторять) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | задаёт начальное значение |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | исправляет мелкие ошибки в пакете и перечисляет их |
 

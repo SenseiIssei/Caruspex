@@ -59,6 +59,7 @@ Dezelfde startwaarde herhaalt een doorloop.
 | Opdrachtregel | App | Wat het doet |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | laadt een ingebouwd pakket of een bestand |
+| `--demo-variant <name>` | | past een benoemde variant van het pakket toe (herhaalbaar) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | stelt de startwaarde in |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | herstelt kleine foutjes in het pakket en somt ze op |
 

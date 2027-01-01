@@ -57,6 +57,7 @@
 | سطر الأوامر | التطبيق | ما يفعله |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | يحمّل حزمة مدمجة أو ملفاً |
+| `--demo-variant <name>` | | يطبق متغيراً مسمى من الحزمة (قابل للتكرار) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | يضبط البذرة |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | يصلح الأخطاء الصغيرة في الحزمة ويسردها |
 

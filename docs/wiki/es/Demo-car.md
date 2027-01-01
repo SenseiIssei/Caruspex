@@ -57,6 +57,7 @@ La misma semilla repite una ejecución.
 | Línea de comandos | Aplicación | Qué hace |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | carga un paquete integrado o un archivo |
+| `--demo-variant <name>` | | aplica una variante con nombre del paquete (repetible) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | fija la semilla |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | repara errores pequeños del paquete y los enumera |
 

@@ -59,6 +59,7 @@ Aynı tohum bir çalıştırmayı tekrarlar.
 | Komut satırı | Uygulama | Ne yapar |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | yerleşik bir paketi veya bir dosyayı yükler |
+| `--demo-variant <name>` | | paketin adlandırılmış bir varyantını uygular (tekrarlanabilir) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | tohumu ayarlar |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | paketteki küçük hataları onarır ve listeler |
 

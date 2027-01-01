@@ -58,6 +58,7 @@ Stejná počáteční hodnota průběh zopakuje.
 | Příkazový řádek | Aplikace | Co dělá |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | načte vestavěný balíček nebo soubor |
+| `--demo-variant <name>` | | použije pojmenovanou variantu balíčku (lze opakovat) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | nastaví počáteční hodnotu |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | opraví drobné chyby v balíčku a vypíše je |
 

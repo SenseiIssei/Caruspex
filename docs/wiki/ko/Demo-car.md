@@ -54,6 +54,7 @@
 | 명령줄 | 앱 | 하는 일 |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | 내장 팩이나 파일을 불러옴 |
+| `--demo-variant <name>` | | 팩의 이름 있는 변형을 적용함(반복 가능) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | 시드를 정함 |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | 팩의 작은 실수를 고치고 목록으로 보여 줌 |
 

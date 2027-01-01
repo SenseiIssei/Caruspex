@@ -291,10 +291,9 @@ pub fn builtin_checked(id: &str) -> Option<Result<Arc<VehiclePack>, String>> {
                 if let Some(variant) = found.variant {
                     pack = pack.with_variant(variant)?;
                     pack.id = id.to_string();
+                    // Named variants are not re-applied on top of a variant entry.
+                    pack.variants.retain(|_, v| v.name.is_empty());
                 }
-                // The variants with a name are entries of their own in the
-                // list, so nobody has to keep them all in memory.
-                pack.variants.retain(|_, v| v.name.is_empty());
                 Ok(pack)
             })
             .map(Arc::new)

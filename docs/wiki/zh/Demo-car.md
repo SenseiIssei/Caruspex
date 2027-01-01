@@ -54,6 +54,7 @@
 | 命令行 | 应用 | 作用 |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | 加载内置车辆包或一个文件 |
+| `--demo-variant <name>` | | 应用包的命名变体（可重复指定） |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | 设定种子 |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | 修复车辆包里的小错误，并列出来 |
 

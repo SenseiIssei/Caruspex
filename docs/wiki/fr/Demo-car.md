@@ -56,6 +56,7 @@ La même graine reproduit un déroulement.
 | Ligne de commande | Application | Effet |
 |---|---|---|
 | `--demo-pack <id or path>` | `CARUSPEX_DEMO_PACK=<id or path>` | charge un paquet intégré ou un fichier |
+| `--demo-variant <name>` | | applique une variante nommée du pack (répétable) |
 | `--demo-seed <number or random>` | `CARUSPEX_DEMO_SEED=<number or random>` | fixe la graine |
 | `--accept-pack-problems` | `CARUSPEX_DEMO_PACK_ACCEPT_PROBLEMS=1` | répare les petites erreurs du paquet et les énumère |
 
