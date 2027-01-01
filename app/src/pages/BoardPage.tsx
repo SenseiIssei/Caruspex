@@ -14,10 +14,7 @@ import { MAX_BOARDS, MAX_NAME, MAX_TILES, firstBoard, useBoards, type Board, typ
 import { useReading } from "../state/liveRun";
 import { useSession } from "../state/session";
 import { PickValue } from "./board/PickValue";
-import { call } from "../api";
-import { carValue } from "../state/carAccess";
-import { carKey, useGarage } from "../state/garage";
-import { BELOW_EMPTY_EXTRA_KEYS, COMBINED_FUEL_REF, findFuelTrustedRange, type FuelTrustedRange } from "./board/fuelTile";
+import { BELOW_EMPTY_EXTRA_KEYS, COMBINED_FUEL_REF } from "./board/fuelTile";
 import { Tile, type Histories } from "./board/Tile";
 import { useBoardValues, type BoardValue } from "./board/values";
 import "./BoardPage.css";
@@ -72,33 +69,6 @@ export default function BoardPage() {
     return { pids: [...pids], custom: [...custom] };
   }, [board, seen, values, has]);
   const [ended, goOn] = useReading("board", active && connected && !truck, ask);
-
-  const garageCar = useGarage((s) => (carId ? s.cars.find((c) => carKey(c) === carId) : undefined));
-  const needsTrustedRange = board.tiles.some((x) => x.value === COMBINED_FUEL_REF);
-  const [fuelTrustedRange, setFuelTrustedRange] = useState<FuelTrustedRange | null>(null);
-  useEffect(() => {
-    if (!needsTrustedRange || !carId) {
-      setFuelTrustedRange(null);
-      return;
-    }
-    let gone = false;
-    call("calibration_list_curves", { carId }).then(
-      (res) => {
-        if (gone) return;
-        const curves = res.curves.map((c) => c.config);
-        setFuelTrustedRange(findFuelTrustedRange(curves, carValue("FuelSource", garageCar)));
-      },
-      (error: unknown) => {
-        // Without the curves the trusted range is not known, so the tile
-        // shows the level without the yellow and "> top" states.
-        console.warn("calibration curves for the fuel tile", error);
-        if (!gone) setFuelTrustedRange(null);
-      },
-    );
-    return () => {
-      gone = true;
-    };
-  }, [needsTrustedRange, carId, garageCar]);
 
   // --- Full screen ----------------------------------------------------------------------
   const [full, setFull] = useState(false);
@@ -265,7 +235,7 @@ export default function BoardPage() {
           const v = values.get(x.value);
           const why = v?.off ? "Ausgeschaltet" : "Dieses Fahrzeug liefert den Wert nicht.";
           const missing = !ready ? "" : v && !has(v) ? t("caruspex::LivePage", why) : undefined;
-          const body = <Tile tile={x} value={v} missing={missing} histories={histories} trustedRange={x.value === COMBINED_FUEL_REF ? fuelTrustedRange : undefined} />;
+          const body = <Tile tile={x} value={v} missing={missing} histories={histories} />;
           const className = cx("board-tile", x.size, editing && chosen === i && "chosen");
           return editing ? (
             <button key={`${i}${x.value}`} ref={refFor(i)} type="button" className={className} aria-pressed={chosen === i} onClick={() => setChosen(chosen === i ? -1 : i)}>

@@ -11,7 +11,7 @@ import { NO_NUMBER, notANumber } from "../../lib/ownText";
 import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
 import { FUEL_BELOW_EMPTY_PERCENT_KEY, isDerivedKey } from "../../state/derivedValues";
-import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState, type FuelTrustedRange } from "./fuelTile";
+import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState } from "./fuelTile";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -96,7 +96,7 @@ function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly
   );
 }
 
-export const Tile = memo(function Tile({ tile, value, missing, histories, waiting, trustedRange }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string; trustedRange?: FuelTrustedRange | null }) {
+export const Tile = memo(function Tile({ tile, value, missing, histories, waiting }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string }) {
   useUnits();
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
@@ -114,7 +114,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
     );
   }
   if (isCombinedFuel) {
-    const state = evalCombinedFuelState(rows[0], rows[1], trustedRange);
+    const state = evalCombinedFuelState(rows[0], rows[1]);
     const unit = shownUnit("%", value.name);
     if (state.kind === "below-empty") {
       const shown = toShown(state.row.value, "%", value.name);
@@ -129,20 +129,10 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
         </>
       );
     }
-    if (state.kind === "above-trusted") {
-      // The top already went through the reading's calibration curve; it now
-      // gets the same user and locale conversion as the displayed reading.
-      const topShown = state.top === null ? null : toShown(state.top, state.unit, value.name);
-      if (topShown === null || !Number.isFinite(topShown)) {
-        return (
-          <>
-            <div className="board-name">{name}</div>
-            <div className="board-number num text">
-              <span>#</span>
-            </div>
-          </>
-        );
-      }
+    if (state.kind === "above-stops") {
+      // The forwarded "gauge stops at" point is in the unit of the fuel level
+      // row; it gets the same user and locale conversion as the level.
+      const topShown = toShown(state.top, state.unit, value.name);
       const places = placesOf(topShown, range, state.unit);
       return (
         <>
@@ -154,7 +144,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
         </>
       );
     }
-    if (state.kind === "below-trusted") {
+    if (state.kind === "below-reliable") {
       const shown = toShown(state.row.value, "%", value.name);
       const places = placesOf(shown, range, "%");
       return (

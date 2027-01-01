@@ -22,29 +22,5 @@
       "hi": "खाली के नीचे सहित ईंधन स्तर",
       "id": "Level bahan bakar dengan di bawah kosong"
     }
-  },
-  {
-    "context": "caruspex::BoardPage",
-    "de": "Nur Reserveschätzung. Kraftstoff kann jederzeit ausgehen.",
-    "en": "Reserve estimate only. May run out at any time.",
-    "tr": {
-      "es": "Solo estimación de reserva. Puede agotarse en cualquier momento.",
-      "fr": "Estimation de réserve uniquement. Panne sèche possible à tout moment.",
-      "pt": "Apenas estimativa de reserva. Pode acabar a qualquer momento.",
-      "it": "Solo stima della riserva. Può esaurirsi in qualsiasi momento.",
-      "nl": "Alleen reserveschatting. Brandstof kan elk moment opraken.",
-      "pl": "Tylko szacunek rezerwy. Paliwo może skończyć się w każdej chwili.",
-      "cs": "Pouze odhad rezervy. Palivo může dojít kdykoli.",
-      "ru": "Только оценка резерва. Топливо может закончиться в любой момент.",
-      "uk": "Лише оцінка резерву. Паливо може закінчитися в будь-який момент.",
-      "tr": "Yalnızca rezerv tahmini. Yakıt her an bitebilir.",
-      "ar": "تقدير للاحتياطي فقط. قد ينفد الوقود في أي وقت.",
-      "he": "הערכת רזרבה בלבד. הדלק עלול להיגמר בכל רגע.",
-      "zh": "仅为储备估算，随时可能耗尽燃油。",
-      "ja": "リザーブの推定値です。いつでもガス欠になる可能性があります。",
-      "ko": "예비 연료 추정치일 뿐입니다. 언제든 연료가 떨어질 수 있습니다.",
-      "hi": "केवल रिजर्व अनुमान। ईंधन किसी भी समय समाप्त हो सकता है।",
-      "id": "Hanya perkiraan cadangan. Bahan bakar dapat habis kapan saja."
-    }
   }
 ]

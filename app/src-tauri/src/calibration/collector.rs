@@ -762,11 +762,6 @@ impl Collector {
         Arc::clone(&self.shared)
     }
 
-    /// The calibration folder, when there is one.
-    pub(crate) fn folder(&self) -> Option<PathBuf> {
-        self.dir.clone()
-    }
-
     pub(crate) fn keep_in(&mut self, dir: Option<PathBuf>) {
         self.dir = dir;
     }
