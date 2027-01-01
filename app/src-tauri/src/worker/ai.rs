@@ -50,6 +50,7 @@ impl Job {
             | Job::StopRecording
             | Job::StopRawLog
             | Job::StopBasicSetting
+            | Job::DemoClock(_)
             | Job::CloseKkl
             | Job::AskedByAi(_) => false,
             Job::OpenSerial { .. }

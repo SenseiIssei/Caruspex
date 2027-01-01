@@ -17,7 +17,9 @@ import { link, subscribe } from "./runtime";
 it("answers every command of the contract", () => {
   const commands = [...contract.matchAll(/^ {2}([a-z0-9_]+): Cmd</gm)].map((m) => m[1]!);
   expect(commands.length).toBeGreaterThan(150);
-  expect(commands.filter((name) => !(name in handlers))).toEqual([]);
+  // Only an app built for developers has the demo clock, a browser never asks for it.
+  const inTheApp = commands.filter((name) => !name.startsWith("demo_clock_"));
+  expect(inTheApp.filter((name) => !(name in handlers))).toEqual([]);
 });
 
 it("says the version of the app", async () => {

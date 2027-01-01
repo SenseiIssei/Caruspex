@@ -1,7 +1,7 @@
 // Custom title bar for the frameless window (TitleBar.cpp): logo, the
 // connection capsule in the middle, quick toggles and the window buttons.
 // The empty parts are a drag region; double-click maximises.
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { insideTauri, type UpdateInfo } from "../api";
 import { Icon } from "../components/Icon";
 import { KklAbilities } from "../components/KklInfo";
@@ -35,6 +35,7 @@ export function TitleBar({
   onToggleSidebar,
   onSearch,
   onReport,
+  demoClock,
 }: {
   version: string;
   update: UpdateInfo | null;
@@ -45,6 +46,8 @@ export function TitleBar({
   onToggleSidebar?: () => void;
   onSearch?: () => void;
   onReport: () => void;
+  // The clock control of an instance started with --demo-clock.
+  demoClock?: ReactNode;
 }) {
   const link = useSession((s) => s.link);
   const linkText = useSession((s) => s.linkText);
@@ -165,6 +168,7 @@ export function TitleBar({
       >
         <Icon name="terminal" size={18} />
       </button>
+      {demoClock}
       <div className="window-buttons">
         <button
           type="button"

@@ -400,6 +400,7 @@ pub(crate) fn open_pcan(
     bitrate: u32,
 ) -> Result<Box<dyn CanLink>, String> {
     let pcan = Pcan::load(library)?;
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     let wanted = if channel.is_empty() { "USB1" } else { channel };
     let Some(handle) = pcan_handles()
         .into_iter()
@@ -717,6 +718,7 @@ pub(crate) fn open_kvaser(
     bitrate: u32,
 ) -> Result<Box<dyn CanLink>, String> {
     let kvaser = Kvaser::load(library)?;
+    caruspex_link::hardware_guard::reject_real_hardware()?;
     let number: i32 = if channel.is_empty() {
         0
     } else {

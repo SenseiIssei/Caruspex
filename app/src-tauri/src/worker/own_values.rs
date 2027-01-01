@@ -242,7 +242,7 @@ impl Worker {
         state: Option<&mut caruspex_record::EquationState>,
     ) -> BTreeMap<i32, Option<f64>> {
         self.ensure_fuel_totals_loaded();
-        self.fuel_totals.note_time(super::app_seconds());
+        self.fuel_totals.note_time(super::clock::sample_seconds());
         let Some(state) = state else {
             return BTreeMap::new();
         };

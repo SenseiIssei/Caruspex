@@ -8,6 +8,10 @@ rust-version.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+# --demo-clock, for developers: docs/demo-clock.md
+demo-clock = []
+
 [dependencies]
 caruspex-i18n.workspace = true
 caruspex-vehicles.workspace = true
