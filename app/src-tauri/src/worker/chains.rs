@@ -1401,7 +1401,6 @@ impl Worker {
     /// What a chain reads of the car: its own target if it uses it, other
     /// standard PIDs, and the values of the list, which are followed further.
     fn chain_inputs(
-        &self,
         chain: &Chain,
         named: &NamedPool,
         asks: &caruspex_record::RoundAsks,
