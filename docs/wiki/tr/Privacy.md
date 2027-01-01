@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Gizlilik
 
 Caruspex cihazınızda çalışır. Hesap, bulut ve izleme yoktur.
@@ -26,7 +26,7 @@ Ayarlardaki **Depolama konumunu aç** klasörü gösterir, **Tüm verileri sil**
 - **[Yapay zekâ programları](AI-programs.md)**, yalnızca birini kurarsanız: Caruspex cevaplarını o programa verir ve çoğu
   program bunları yapay zekânın üreticisine gönderir. İçlerindeki VIN kısaltılmıştır.
 - Wi-Fi'li adaptörler ve ağ kabloları yerel ağınızda kalır.
-- iPhone sürümü güncelleme aramaz. TestFlight'tan gelen test sürümünde Apple'ın kuralları geçerlidir.
+- 0.42 sürümünden itibaren TestFlight'taki iPhone sürümü de güncelleme aramadan önce sorar. TestFlight için Apple'ın kuralları geçerlidir.
 
 ## Bir şeyi başkasına vermeden önce
 

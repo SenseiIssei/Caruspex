@@ -66,7 +66,7 @@ caruspex_cli j1939 --port COM5
 
 ## 알아 두면 좋은 것
 
-- `clear`와 `j1939 --clear`는 **묻지 않고** 고장 메모리를 삭제합니다. 명령을 내린 것 자체가 결정이기 때문입니다. 먼저 [삭제하면 일어나는 일](Faults-and-what-to-do.md#clearing-faults)을 읽으세요. 나머지 명령은 모두 읽기만 합니다. `mcp`에서는 삭제를 먼저 허용해야 합니다.
+- `clear`와 `j1939 --clear`는 `y`라고 답해야만 고장 메모리를 삭제합니다. 스크립트에서는 `--yes`로 질문을 건너뜁니다. 먼저 [삭제하면 일어나는 일](Faults-and-what-to-do.md#clearing-faults)을 읽으세요. 나머지 명령은 모두 읽기만 합니다. `mcp`에서는 삭제를 먼저 허용해야 합니다.
 - `caruspex_cli mcp`는 [AI 프로그램](AI-programs.md)을 위한 명령입니다. 터미널에서 실행하면 기다리기만 합니다.
 - `status`와 `misfires`를 읽지 못하면 `ecus --json`은 그 값을 `null`로 내보내고 이유를 함께 알려 줍니다.
 - `-v`는 VIN, 일련번호, 주소를 가리므로 출력된 줄을 그대로 공개해도 됩니다. `--include-vin`을 붙이면 전부 보여 줍니다.

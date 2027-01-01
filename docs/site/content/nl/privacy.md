@@ -31,7 +31,7 @@ Alleen de op GitHub gepubliceerde releases zoeken naar updates; een kopie die je
 
 ## iPhone en iPad
 
-Caruspex vraagt om Bluetooth om een Bluetooth LE-adapter te bereiken en om het lokale netwerk om een wifi-adapter te bereiken. Het vraagt nooit om je locatie. De app zoekt niet naar updates en maakt alleen verbinding met internet als je een probleemrapport of het bestand van een volledige controle verstuurt; nieuwe versies komen via Apple. Installeer je een testversie via TestFlight, dan geeft Apple crashrapporten, gebruikscijfers en de feedback die je stuurt door aan het project. Daarvoor geldt het privacybeleid van Apple.
+Caruspex vraagt om Bluetooth om een Bluetooth LE-adapter te bereiken en om het lokale netwerk om een wifi-adapter te bereiken. Het vraagt nooit om je locatie. Vanaf versie 0.42 vraagt de versie uit TestFlight één keer of ze bij GitHub naar nieuwe versies mag zoeken, zoals hierboven beschreven. Verder maakt de app alleen verbinding met internet als je een probleemrapport of het bestand van een volledige controle verstuurt; nieuwe versies komen via Apple. Installeer je een testversie via TestFlight, dan geeft Apple crashrapporten, gebruikscijfers en de feedback die je stuurt door aan het project. Daarvoor geldt het privacybeleid van Apple.
 
 ## Android
 

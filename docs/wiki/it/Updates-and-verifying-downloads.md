@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Aggiornamenti e verifica dei download
 
 ## Aggiornamenti nell'app
@@ -12,8 +12,9 @@ Una nuova versione fa illuminare un pulsante nella barra del titolo e non ti int
 | Pacchetto | Come si aggiorna |
 |---|---|
 | Windows, AppImage, macOS | un clic nell'app, oppure da solo se attivi questa opzione |
-| .deb, Android | l'app segnala che esiste una versione più recente e apre la pagina delle release |
-| versione di prova per iPhone | tramite TestFlight di Apple |
+| .deb | l'app segnala che esiste una versione più recente e apre la pagina delle release |
+| Android | l'app segnala che c'è una nuova versione e il browser scarica l'APK; aprilo per installarla |
+| versione di prova per iPhone | l'app lo segnala e apre TestFlight |
 
 Un aggiornamento viene installato solo se la sua firma corrisponde a una delle **due chiavi pubbliche incorporate nell'app**:
 la chiave di rilascio, oppure una chiave di riserva conservata offline nel caso la prima vada persa. Una copia compilata da te

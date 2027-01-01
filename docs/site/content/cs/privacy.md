@@ -31,7 +31,7 @@ Aktualizace hledají jen verze zveřejněné na GitHubu; kopie, kterou si sestav
 
 ## iPhone a iPad
 
-Caruspex žádá o Bluetooth, aby dosáhl na adaptér Bluetooth LE, a o místní síť, aby dosáhl na adaptér Wi-Fi. O polohu nikdy nežádá. Aplikace nehledá aktualizace a k internetu se připojuje jen tehdy, když odešlete hlášení o problému nebo soubor z celé kontroly; nové verze přicházejí přes Apple. Pokud si nainstalujete testovací verzi přes TestFlight, Apple předává projektu hlášení o pádech, údaje o používání a zpětnou vazbu, kterou pošlete. Platí pro to zásady ochrany soukromí společnosti Apple.
+Caruspex žádá o Bluetooth, aby dosáhl na adaptér Bluetooth LE, a o místní síť, aby dosáhl na adaptér Wi-Fi. O polohu nikdy nežádá. Od verze 0.42 se verze z TestFlight jednou zeptá, zda smí hledat nové verze na GitHubu, jak je popsáno výše. Jinak se aplikace k internetu připojuje jen tehdy, když odešlete hlášení o problému nebo soubor z celé kontroly; nové verze přicházejí přes Apple. Pokud si nainstalujete testovací verzi přes TestFlight, Apple předává projektu hlášení o pádech, údaje o používání a zpětnou vazbu, kterou pošlete. Platí pro to zásady ochrany soukromí společnosti Apple.
 
 ## Android
 

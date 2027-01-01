@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Pembaruan dan verifikasi unduhan
 
 ## Pembaruan di aplikasi
@@ -12,8 +12,9 @@ Versi baru menyalakan sebuah tombol di bilah judul dan tidak pernah menyelamu.
 | Paket | Cara memperbarui |
 |---|---|
 | Windows, AppImage, macOS | satu klik di aplikasi, atau sendiri kalau kamu menyalakannya |
-| .deb, Android | aplikasi menunjukkan bahwa ada versi lebih baru dan membuka halaman rilis |
-| Versi uji iPhone | lewat TestFlight milik Apple |
+| .deb | aplikasi menunjukkan bahwa ada versi lebih baru dan membuka halaman rilis |
+| Android | aplikasi menunjukkan bahwa ada versi baru dan browser mengunduh APK; buka untuk memasangnya |
+| Versi uji iPhone | aplikasi menunjukkannya dan membuka TestFlight |
 
 Pembaruan hanya dipasang kalau tanda tangannya cocok dengan salah satu dari **dua kunci publik yang tertanam di aplikasi**: kunci rilis, atau
 kunci cadangan yang disimpan offline kalau-kalau yang pertama hilang. Salinan yang kamu bangun sendiri tidak pernah mencari pembaruan.

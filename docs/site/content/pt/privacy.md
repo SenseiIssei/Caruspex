@@ -31,7 +31,7 @@ Só as versões publicadas no GitHub procuram atualizações; uma cópia que com
 
 ## iPhone e iPad
 
-O Caruspex pede o Bluetooth para chegar a um adaptador Bluetooth LE e a rede local para chegar a um adaptador Wi-Fi. Nunca pede a sua localização. A aplicação não procura atualizações e só se liga à internet quando envia um relatório de problema ou o ficheiro de uma verificação completa; as novas versões chegam através da Apple. Se instalar uma versão de teste pelo TestFlight, a Apple transmite ao projeto os relatórios de falhas, os números de utilização e os comentários que enviar. Aplica-se a política de privacidade da Apple.
+O Caruspex pede o Bluetooth para chegar a um adaptador Bluetooth LE e a rede local para chegar a um adaptador Wi-Fi. Nunca pede a sua localização. A partir da versão 0.42, a versão do TestFlight pergunta uma vez se pode procurar versões novas no GitHub, como descrito acima. De resto, a aplicação só se liga à internet quando envia um relatório de problema ou o ficheiro de uma verificação completa; as novas versões chegam através da Apple. Se instalar uma versão de teste pelo TestFlight, a Apple transmite ao projeto os relatórios de falhas, os números de utilização e os comentários que enviar. Aplica-se a política de privacidade da Apple.
 
 ## Android
 

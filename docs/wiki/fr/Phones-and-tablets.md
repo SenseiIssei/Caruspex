@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Téléphones et tablettes
 
 L'application pour téléphone est le même programme que sur l'ordinateur, avec une présentation adaptée aux petits écrans. L'application Android a lu quelques
@@ -24,7 +24,7 @@ Il faut Android 8 ou plus récent sur un appareil ARM 64 bits. Installez-la comm
   [calibrage](Garage-and-backup.md#calibration) continuent quand vous passez à une autre application ou éteignez l'écran. Une
   notification silencieuse l'indique. Toutes les autres pages s'arrêtent. **Continuer à fonctionner en arrière-plan** dans les réglages désactive cela.
 - **Fichiers** : les enregistrements et les journaux sont dans le dossier de documents de l'application. Les rapports sont des pages HTML.
-- **Mises à jour** : l'application signale qu'il y a une nouvelle version et ouvre la page des versions.
+- **Mises à jour** : l'application signale qu'il y a une nouvelle version et le navigateur télécharge l'APK ; ouvrez-le pour l'installer.
 
 Les interfaces CAN et ENET par Wi-Fi n'ont jusqu'ici été essayés qu'avec des appareils simulés, sur Android comme sur l'iPhone.
 

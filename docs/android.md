@@ -138,8 +138,11 @@ not affected.
   settings.
 - **CAN interfaces on the USB socket** of the phone, and **network cables**
   (ENET, DoIP) on a USB network adapter. Both have a way over Wi-Fi, see above.
-- The app has no own updater on Android; it shows that a newer version exists
-  and opens the release page. Installed from F-Droid it does neither.
+- The app does not install updates itself on Android, that would need a
+  permission of its own. It shows that a newer version exists, and the button
+  lets the browser load the APK; Android installs it when the file is opened.
+  It says nothing until the APK is in the release. Installed from F-Droid it
+  does none of this.
 
 ## Test sheet: phone and adapter in five minutes
 

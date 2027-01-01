@@ -10,8 +10,6 @@ pub(crate) mod check;
 mod device;
 pub(crate) mod queue;
 mod send;
-#[cfg(target_os = "ios")]
-mod url_session;
 
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, MutexGuard, PoisonError};
@@ -448,7 +446,14 @@ fn own_name(car: &crate::garage::GarageCar) -> Option<&str> {
             name.starts_with(g.brand) && caruspex_vehicles::catalog::display_name(g) == name
         })
     };
-    (words(name).iter().any(|w| !catalogue.contains(w)) && !ours()).then_some(name)
+    // The demo car has its name from Caruspex, in every language.
+    let demo = || {
+        let demo = caruspex_link::writes::WRITES
+            .iter()
+            .any(|w| w.vin == car.vin);
+        demo && name.contains("Caruspex")
+    };
+    (words(name).iter().any(|w| !catalogue.contains(w)) && !ours() && !demo()).then_some(name)
 }
 
 /// The names this computer knows that must not get into a report.
@@ -508,6 +513,39 @@ impl Secrets {
     }
 }
 
+/// So many lines of the history go into a crash report.
+const BEFORE_CRASH: usize = 100;
+
+/// What happened up to a crash, cleaned like in every report.
+pub(crate) fn before_crash(app: &AppHandle) -> Vec<String> {
+    let Some(state) = app.try_state::<AppState>() else {
+        return Vec::new();
+    };
+    let secrets = Secrets::of(&state, "");
+    let mut lines = secrets.with(|known| state.problems.history(false, known));
+    lines.drain(..lines.len().saturating_sub(BEFORE_CRASH));
+    lines
+}
+
+/// The details and the history of a report. A crash that ended the program
+/// brings its own history in its file; the one in memory began afterwards.
+fn history_of(input: &ProblemInput, now: impl FnOnce() -> Vec<String>) -> (String, Vec<String>) {
+    let (details, mut lines) = if input.kind == "crash" {
+        crate::crash::parts(&input.details)
+    } else {
+        (input.details.as_str(), Vec::new())
+    };
+    // `failed`: the window survived it, so memory still has everything.
+    if input.failed {
+        lines.clear();
+    }
+    if !lines.is_empty() {
+        lines.push(String::from("0.00 = Caruspex was started again"));
+    }
+    lines.extend(now());
+    (details.to_string(), lines)
+}
+
 /// What the user opened or pressed, or what a page began, for the history in
 /// the report: the name of a page or a text of the program, nothing typed.
 #[tauri::command]
@@ -536,12 +574,15 @@ fn report_of(state: &AppState, input: ProblemInput, secrets: &Secrets) -> String
     let repair = input.kind == "repair";
     let unless_repair = |of: fn() -> String| if repair { String::new() } else { of() };
     let unless_repair_now = |text: String| if repair { String::new() } else { text };
-    let report = ProblemReport {
-        trace: if repair {
+    let (details, trace) = history_of(&input, || {
+        if repair {
             Vec::new()
         } else {
             secrets.with(|known| problems.history(input.failed, known))
-        },
+        }
+    });
+    let report = ProblemReport {
+        trace,
         kind: input.kind,
         app: env!("CARGO_PKG_VERSION").to_string(),
         system: unless_repair(device::system),
@@ -571,7 +612,7 @@ fn report_of(state: &AppState, input: ProblemInput, secrets: &Secrets) -> String
         values: input.values,
         units: input.units,
         no_raw_log: !repair && state.settings.lock().is_ok_and(|s| !s.log_raw),
-        details: input.details,
+        details,
         contact: input.contact,
     };
     secrets.with(|known| report.body(known))
@@ -691,6 +732,29 @@ mod tests {
     }
 
     #[test]
+    fn a_crash_brings_what_was_before_it() {
+        let crash = |failed| ProblemInput {
+            kind: String::from("crash"),
+            details: String::from("Message: boom\n\nBefore it:\n12.40 = page: connect\n"),
+            failed,
+            ..ProblemInput::default()
+        };
+        let now = || vec![String::from("0.31 = page: start")];
+        let (details, lines) = history_of(&crash(false), now);
+        assert_eq!(details, "Message: boom\n");
+        assert_eq!(
+            lines,
+            [
+                "12.40 = page: connect",
+                "0.00 = Caruspex was started again",
+                "0.31 = page: start"
+            ]
+        );
+        // The window survived it: memory has the same lines already.
+        assert_eq!(history_of(&crash(true), now).1, now());
+    }
+
+    #[test]
     fn the_window_gets_the_line_without_the_vin_and_the_report_still_works() {
         let p = problems("window");
         let raw = "  > 22F190   ->   62F190575657 5A5A5A314B5A36573132333435 36 | ";
@@ -720,6 +784,10 @@ mod tests {
         assert_eq!(names_in(&[named.clone()], "COM5", &[]), [""; 0]);
         named.name.push_str(" Oma");
         assert_eq!(names_in(&[named], "COM5", &[]).len(), 1);
+        let mut demo = car("Caruspex demo car");
+        assert_eq!(names_in(&[demo.clone()], "", &[]).len(), 1);
+        demo.vin = caruspex_link::writes::WRITES[0].vin.to_string();
+        assert_eq!(names_in(&[demo], "", &[]), [""; 0]);
         let port = "/dev/cu.usbserial-A50285BI";
         assert_eq!(
             names_in(&[car("Omas Golf")], port, &[]),

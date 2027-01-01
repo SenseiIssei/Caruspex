@@ -25,7 +25,7 @@ Needs Android 8 or newer on a 64-bit ARM device. Install it as described on [Ins
   [calibration](Garage-and-backup.md#calibration) go on when you switch to another app or turn the screen off. A silent
   notification shows it. All other pages stop. **Keep running in the background** in the settings switches this off.
 - **Files**: recordings and logs are in the app's own documents folder. Reports are HTML pages.
-- **Updates**: the app shows that there is a new version and opens the releases page.
+- **Updates**: the app shows that there is a new version and the browser downloads the APK; open it to install.
 
 CAN interfaces and ENET over Wi-Fi are only tried against simulated devices so far, on Android and on the iPhone.
 

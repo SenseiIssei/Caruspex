@@ -266,6 +266,21 @@ fn kwp1281_blocks_show_kind_and_length_only() {
 }
 
 #[test]
+fn the_number_of_a_value_is_no_text() {
+    // "41 42 36 4C" reads as "AB6L" and is 13.9 V.
+    for (line, shown) in [
+        ("7E8044142364CAAAAAA", "01 42 -> 7E8044142364CAAAAAA"),
+        ("4142364C", "01 42 -> 4142364C"),
+    ] {
+        let out = trace(&[&exchange("0142", &[line.to_string()])]);
+        assert!(out[0].ends_with(shown), "{out:?}");
+    }
+    // Four letters after it still go.
+    let out = trace(&[&exchange("0100", &["41005741555A".into()])]);
+    assert!(out[0].contains("hidden"), "{out:?}");
+}
+
+#[test]
 fn the_bytes_of_a_measuring_block_stay() {
     for (line, shown) in [
         (

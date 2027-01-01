@@ -141,7 +141,7 @@ fn post(url: &str, parcel: &Parcel<'_>) -> Option<(u16, String)> {
         body,
         seconds,
     } = *parcel;
-    super::url_session::post(url, kind, body, seconds, ANSWER_BYTES as usize)
+    crate::url_session::post(url, kind, body, seconds, ANSWER_BYTES as usize)
 }
 
 #[cfg(test)]

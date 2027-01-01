@@ -1,6 +1,6 @@
-// iOS: one POST with URLSession of the system, the counterpart of the ureq
-// call in send.rs. The session keeps nothing (no cookies, no cache), follows
-// no redirect and ends with the request.
+// iOS: one request with URLSession of the system, the counterpart of the ureq
+// calls in problem/send.rs and update.rs. The session keeps nothing (no
+// cookies, no cache) and ends with the request.
 #![allow(unsafe_code)]
 
 use std::sync::mpsc;
@@ -48,8 +48,7 @@ impl StayHere {
     }
 }
 
-/// The status and at most `most` bytes of the answer, None without a
-/// connection. Blocks, so never on the main thread.
+/// Sends a problem report; a redirect is not followed.
 pub(crate) fn post(
     url: &str,
     kind: &str,
@@ -62,9 +61,35 @@ pub(crate) fn post(
     request.setHTTPMethod(ns_string!("POST"));
     request.setHTTPBody(Some(&NSData::with_bytes(body)));
     let kind = NSString::from_str(kind);
+    request.setValue_forHTTPHeaderField(Some(&kind), ns_string!("Content-Type"));
+    let stay = StayHere::new();
+    ask(&request, "Caruspex", Some(&stay), seconds, most)
+}
+
+/// Loads a text. Redirects are followed: GitHub answers with one.
+pub(crate) fn get(url: &str, agent: &str, seconds: u64, most: usize) -> Option<(u16, String)> {
+    let url = NSURL::URLWithString(&NSString::from_str(url))?;
+    ask(
+        &NSMutableURLRequest::requestWithURL(&url),
+        agent,
+        None,
+        seconds,
+        most,
+    )
+}
+
+/// The status and at most `most` bytes of the answer, None without a
+/// connection. Blocks, so never on the main thread.
+fn ask(
+    request: &NSMutableURLRequest,
+    agent: &str,
+    delegate: Option<&StayHere>,
+    seconds: u64,
+    most: usize,
+) -> Option<(u16, String)> {
+    let agent = NSString::from_str(agent);
     for (value, name) in [
-        (&*kind, ns_string!("Content-Type")),
-        (ns_string!("Caruspex"), ns_string!("User-Agent")),
+        (&*agent, ns_string!("User-Agent")),
         // Else the system adds the languages of the phone.
         (ns_string!("*"), ns_string!("Accept-Language")),
     ] {
@@ -73,12 +98,11 @@ pub(crate) fn post(
     let settings = NSURLSessionConfiguration::ephemeralSessionConfiguration();
     settings.setTimeoutIntervalForResource(seconds as f64);
     settings.setHTTPShouldSetCookies(false);
-    let delegate = StayHere::new();
     // SAFETY: without a queue the session makes a serial one of its own.
     let session = unsafe {
         NSURLSession::sessionWithConfiguration_delegate_delegateQueue(
             &settings,
-            Some(ProtocolObject::from_ref(&*delegate)),
+            delegate.map(ProtocolObject::from_ref),
             None,
         )
     };
@@ -97,7 +121,7 @@ pub(crate) fn post(
     );
     // SAFETY: the block owns a Sender, which may move to the thread of the
     // session; it is called once.
-    let task = unsafe { session.dataTaskWithRequest_completionHandler(&request, &done) };
+    let task = unsafe { session.dataTaskWithRequest_completionHandler(request, &done) };
     task.resume();
     // Lets the task end and then lets go of the delegate.
     session.finishTasksAndInvalidate();
