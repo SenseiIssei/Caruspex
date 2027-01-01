@@ -1028,7 +1028,6 @@ pub(crate) fn raised(interrupt: Option<&AtomicBool>) -> bool {
     interrupt.is_some_and(|flag| flag.load(Ordering::SeqCst))
 }
 
-/// A request to the car, as opposed to a setting of the adapter.
 /// Whether the reply to a request holds an answer of the car: a value or a
 /// refusal (`7F`). NO DATA, bus errors and silence are no answer.
 fn car_replied(lines: &[String]) -> bool {
@@ -1042,6 +1041,7 @@ fn car_replied(lines: &[String]) -> bool {
     })
 }
 
+/// A request to the car, as opposed to a setting of the adapter.
 fn asks_the_car(command: &str) -> bool {
     let command = compact_upper(command);
     command.starts_with("STPX") || !(command.starts_with("AT") || command.starts_with("ST"))
@@ -1551,16 +1551,6 @@ impl Elm327 {
     /// asks for it: only what reads and clearing the fault memory pass
     /// ([`crate::guard::may_leave`]). Writing has one way of its own,
     /// [`Elm327::write_to_car`].
-    /// Time spent on requests to the car that got a reply, a refusal as well,
-    /// and time spent waiting on requests that got no answer, in seconds.
-    /// Both only grow while the adapter lives.
-    pub fn car_wait_seconds(&self) -> (f64, f64) {
-        (
-            self.car_answered_us as f64 / 1e6,
-            self.car_timeout_us as f64 / 1e6,
-        )
-    }
-
     pub fn send(&mut self, command: &str, timeout_ms: u64) -> ElmResult {
         let request = !is_for_the_adapter(command);
         // A change of the frames that was not confirmed: settled here, or
@@ -1617,6 +1607,16 @@ impl Elm327 {
             }
         }
         self.send_line(command, timeout_ms)
+    }
+
+    /// Time spent on requests to the car that got a reply, a refusal as well,
+    /// and time spent waiting on requests that got no answer, in seconds.
+    /// Both only grow while the adapter lives.
+    pub fn car_wait_seconds(&self) -> (f64, f64) {
+        (
+            self.car_answered_us as f64 / 1e6,
+            self.car_timeout_us as f64 / 1e6,
+        )
     }
 
     /// The adapter adds the length to a request itself, and said so.

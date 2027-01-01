@@ -6,6 +6,9 @@
 //! readings of the same input: 3 times the cycle, at least
 //! [`MIN_GAP_LIMIT_SECS`] and at most [`MAX_GAP_LIMIT_SECS`]. The cycle is the
 //! configured one, stretched when a round takes longer (see the worker).
+//!
+//! The same as [`crates/caruspex-analysis/src/gap_limit.rs`]: the two crates do not depend on each
+//! other, so the rule stands in both and they belong together.
 
 /// The shortest gap limit, in seconds: the fixed limit used before.
 pub const MIN_GAP_LIMIT_SECS: f64 = 5.0;

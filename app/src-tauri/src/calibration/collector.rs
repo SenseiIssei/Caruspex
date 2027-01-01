@@ -804,9 +804,6 @@ impl Collector {
                 && (key == PID_SPEED || self.curves.iter().any(|c| c.rate_key == Some(key))))
     }
 
-    /// Returns `(standard_pids, custom_keys)` required by active automatic
-    /// driving calibration curves for `car`, and by the curve the tab shows.
-    /// Empty when simulated or when no car is selected.
     /// Sets the gap limit readings are held for, in seconds (#681).
     pub(crate) fn set_gap_limit(&mut self, secs: f64) {
         if secs.is_finite() && secs > 0.0 {
@@ -821,6 +818,9 @@ impl Collector {
         self.shared.fresh_s()
     }
 
+    /// Returns `(standard_pids, custom_keys)` required by active automatic
+    /// driving calibration curves for `car`, and by the curve the tab shows.
+    /// Empty when simulated or when no car is selected.
     pub(crate) fn poll_needs(
         &mut self,
         car: &str,
