@@ -73,7 +73,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { android: "8", api: 26, image: default }
+          # Not "default": that one has no WebView, and no phone is like that.
+          - { android: "8", api: 26, image: google_apis }
+          - { android: "14", api: 34, image: google_apis }
           - { android: "15", api: 35, image: google_apis }
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -93,7 +95,7 @@ jobs:
           (yes || true) | sdkmanager --install emulator platform-tools "$IMAGE" >/dev/null
           echo no | avdmanager create avd --name start --package "$IMAGE" --device pixel_5
           nohup emulator -avd start -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect \
-            -memory 3072 > emulator.log 2>&1 &
+            -feature -Vulkan -memory 3072 > emulator.log 2>&1 &
           timeout 120 adb wait-for-device || { cat emulator.log; exit 1; }
           for _ in $(seq 120); do
             [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
@@ -105,7 +107,7 @@ jobs:
         timeout-minutes: 8
         run: |
           adb install caruspex-x86_64.apk
-          # Android 8 cannot always do that, and then it does not matter.
+          # Does not always work there, and then it does not matter.
           adb logcat -c || true
           adb shell monkey -p dev.senseiissei.caruspex -c android.intent.category.LAUNCHER 1
           sleep 45
