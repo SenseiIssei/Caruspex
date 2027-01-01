@@ -260,8 +260,8 @@ impl Worker {
         });
     }
 
-    /// A connection is ready. Restores what the last disconnect cleared, or
-    /// separates a demo or recording from the real car.
+    /// A connection is ready. Keeps the recent data when it belongs to the
+    /// same car, or separates a demo or recording from the real car.
     pub(super) fn car_recent_connected(&mut self) {
         if self.own.car.is_empty() {
             return;

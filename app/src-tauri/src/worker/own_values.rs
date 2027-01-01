@@ -489,7 +489,7 @@ impl Worker {
         } else if !unnamed && held == self.own.car {
             // The same car again, after the interface named no car for a
             // while: everything goes on. Naming no car saved its recent
-            // windows and loaded the totals of no car, so they are read back.
+            // windows, which are read back here.
             if was.car.is_empty() {
                 self.restore_car_recent(false);
             }
