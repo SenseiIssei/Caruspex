@@ -400,6 +400,16 @@ impl Worker {
             Some("") => return,
             Some(c) => c,
             None => {
+                // Disconnected, the interface names no car: the reset is for
+                // the car whose totals are in memory.
+                if self.own.car.is_empty()
+                    && !self.last_garage_car.is_empty()
+                    && self.fuel_totals.loaded_car == self.last_garage_car
+                {
+                    Self::apply_reset(&mut self.fuel_totals.integrator, scope);
+                    self.save_fuel_totals();
+                    return;
+                }
                 self.ensure_fuel_totals_loaded();
                 Self::apply_reset(&mut self.fuel_totals.integrator, scope);
                 if scope == FuelResetScope::Trip && self.own.car.is_empty() {

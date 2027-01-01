@@ -663,6 +663,9 @@ pub struct Worker {
     /// Continuous per-car fuel economy integrator and persistence.
     fuel_totals: fuel_totals::FuelTotalsStore,
     car_recent: car_recent::CarRecent,
+    /// The Garage car whose data is in memory, also while the interface
+    /// names no car after a disconnect.
+    last_garage_car: String,
     /// The VAG control unit session of the KKL pages: K-line (KKL cable or
     /// J2534) or TP 2.0 on the CAN interface of the connection.
     kwp: Option<Box<dyn VagDiagnosis>>,
@@ -917,6 +920,7 @@ impl Worker {
             kept: kept::Kept::default(),
             fuel_totals: fuel_totals::FuelTotalsStore::default(),
             car_recent: car_recent::CarRecent::default(),
+            last_garage_car: String::new(),
             kwp: None,
             kkl_on_can: false,
             lent: None,

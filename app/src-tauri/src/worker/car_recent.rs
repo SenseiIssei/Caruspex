@@ -321,11 +321,22 @@ impl Worker {
 
     /// The user reset the drive statistics.
     pub(super) fn forget_saved_statistics(&mut self) {
-        let car = self.own.car.clone();
+        // Disconnected, the interface names no car: the reset is for the
+        // last car.
+        let car = if self.own.car.is_empty() {
+            self.last_garage_car.clone()
+        } else {
+            self.own.car.clone()
+        };
         if car.is_empty() || self.car_recent_pretend() {
             return;
         }
         if self.car_recent.owner.as_ref().is_some_and(|o| o.car == car) {
+            // Disconnected, the statistics of the last car are still in
+            // memory: they start again too.
+            if !self.obd_ready {
+                self.sink.forget_car_statistics();
+            }
             self.save_car_recent();
         } else {
             self.forget_saved_part(&car, false);

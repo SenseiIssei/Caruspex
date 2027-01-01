@@ -2867,7 +2867,7 @@ fn switching_cars_restores_the_fuel_totals_of_each_car() {
 }
 
 #[test]
-fn disconnecting_clears_what_is_held_for_the_car() {
+fn disconnecting_keeps_what_is_held_for_the_car() {
     let folder = Folder::new("switch-disconnect");
     let (mut worker, sink) = started(&folder, "car-a", true, HIGHEST);
     assert_eq!(read(&mut worker), 3.0);
@@ -2877,12 +2877,77 @@ fn disconnecting_clears_what_is_held_for_the_car() {
 
     worker.end_connection();
 
-    assert!(worker.equation_state.is_empty());
-    assert!(worker.runtime_derived_values.is_empty());
-    assert!(worker.uncalibrated.is_empty());
-    assert_eq!(worker.cluster_km, None);
+    // The same car may come back: what was read stays until another car.
+    // The equation state ends with the measurement, as before.
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.uncalibrated.get(&OIL), Some(&3.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
     assert!(folder.text().contains("car-a"));
     sink.take();
+}
+
+/// A lost link, then the interface forgets the car (car: "") and names a car
+/// again after connecting. The same car goes on; another car is a switch.
+#[test]
+fn naming_no_car_after_a_lost_link_is_not_a_switch() {
+    use caruspex_record::RecentFuelWindows;
+    let folder = Folder::new("lost-link-no-car");
+    let (mut worker, sink) = recent_worker(&folder);
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    drive(&mut worker, &CAR_A_DRIVE, 0.0, 100.0);
+    sink.feed(&CAR_A_DRIVE, 0, 100);
+    worker.runtime_derived_values.insert(1, 2.0);
+    worker.cluster_km = Some(123.0);
+    let a = worker.fuel_totals.integrator.save_recent_windows();
+    let a_stats = sink.statistics.lock().unwrap().summary();
+    let switched = |sink: &RecentSink| {
+        sink.events
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(name, _)| name == "car_switched")
+            .count()
+    };
+
+    // The link is lost and may come back by itself.
+    worker.watch.start_for_test();
+    worker.end_connection();
+    assert!(worker.watch.has_before_break());
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    assert!(worker.watch.has_before_break());
+    assert_eq!(switched(&sink), 0);
+    assert_eq!(worker.last_garage_car, "car-a");
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    assert_eq!(sink.statistics.lock().unwrap().summary(), a_stats);
+
+    // The same car again: everything goes on.
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(switched(&sink), 0);
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    assert_eq!(sink.statistics.lock().unwrap().summary(), a_stats);
+
+    // Another car after the break: saved, reset, restored, then reported.
+    worker.watch.start_for_test();
+    worker.end_connection();
+    worker.handle(Job::SetOwnValues(OwnValues::default()));
+    worker.handle(Job::SetOwnValues(of_car("car-b")));
+    assert_eq!(switched(&sink), 1);
+    assert!(!worker.watch.has_before_break());
+    assert!(worker.runtime_derived_values.is_empty());
+    assert_eq!(worker.cluster_km, None);
+    near(
+        sink.statistics.lock().unwrap().summary()["distanceKm"]
+            .as_f64()
+            .unwrap(),
+        0.0,
+    );
+    worker.handle(Job::SetOwnValues(of_car("car-a")));
+    assert_eq!(switched(&sink), 2);
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
+    assert_eq!(sink.statistics.lock().unwrap().summary(), a_stats);
 }
 
 #[test]
@@ -2894,10 +2959,10 @@ fn the_first_identification_keeps_what_the_connection_read() {
     assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
     assert_eq!(worker.cluster_km, Some(123.0));
 
-    // Leaving the car for one outside the Garage clears it.
+    // Naming no car, as the interface does after a disconnect, keeps it.
     worker.handle(Job::SetOwnValues(OwnValues::default()));
-    assert!(worker.runtime_derived_values.is_empty());
-    assert_eq!(worker.cluster_km, None);
+    assert_eq!(worker.runtime_derived_values.get(&1), Some(&2.0));
+    assert_eq!(worker.cluster_km, Some(123.0));
 }
 
 #[derive(Default)]
@@ -3037,10 +3102,8 @@ fn disconnecting_keeps_recent_windows_and_statistics_for_the_next_connection() {
 
     worker.end_connection();
     worker.end_connection();
-    assert_eq!(
-        worker.fuel_totals.integrator.save_recent_windows(),
-        Default::default()
-    );
+    // The disconnect keeps the recent windows in memory.
+    assert_eq!(worker.fuel_totals.integrator.save_recent_windows(), a);
 
     let open = |worker: &mut Worker| {
         worker.handle(Job::OpenTransport {
@@ -3228,7 +3291,7 @@ fn switching_cars_ends_the_trip_and_gives_it_to_the_previous_car() {
 }
 
 #[test]
-fn the_interface_forgetting_the_car_after_a_disconnect_leaves_the_trip_to_its_page() {
+fn the_interface_forgetting_the_car_after_a_disconnect_is_not_a_switch() {
     let (mut worker, _) = worker();
     let sink = Arc::new(TripSink::default());
     worker.sink = sink.clone();
@@ -3245,11 +3308,7 @@ fn the_interface_forgetting_the_car_after_a_disconnect_leaves_the_trip_to_its_pa
     worker.end_connection();
     worker.handle(Job::SetOwnValues(OwnValues::default()));
     let events = sink.events.lock().unwrap();
-    let switched = events
-        .iter()
-        .find(|(name, _)| name == "car_switched")
-        .unwrap();
-    assert!(switched.1["trip"].is_null());
+    assert!(!events.iter().any(|(name, _)| name == "car_switched"));
     near(
         sink.trip.lock().unwrap().summary()["distanceKm"]
             .as_f64()

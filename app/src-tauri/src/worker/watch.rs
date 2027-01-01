@@ -151,6 +151,18 @@ impl FaultWatch {
         }
     }
 
+    /// A first whole reading of the fault memory was taken.
+    #[cfg(test)]
+    pub(super) fn start_for_test(&mut self) {
+        self.started = true;
+    }
+
+    /// Whether codes of an ended connection wait for an automatic return.
+    #[cfg(test)]
+    pub(super) fn has_before_break(&self) -> bool {
+        self.before_break.is_some()
+    }
+
     /// Nothing comes back by itself any more.
     pub(super) fn forget_before_break(&mut self) {
         self.before_break = None;
