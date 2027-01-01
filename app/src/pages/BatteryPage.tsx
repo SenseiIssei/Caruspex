@@ -16,6 +16,7 @@ import { useBackendEvent, useCarSwitch, useInterval, usePageActive } from "../li
 import { batteriesInRow } from "../lib/voltage";
 import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
+import { demoClockOn } from "../lib/demoClockFlag";
 import "./BatteryPage.css";
 
 const tr = translator("caruspex::BatteryPage");
@@ -62,6 +63,12 @@ export default function BatteryPage() {
   const recordingRef = useRef<Recording>(0);
   const recordStart = useRef(0);
   const recordUntil = useRef(0);
+  // Demo clock: the stamp of the newest voltage, and the stamp the recording
+  // ends at (start stamp plus its seconds); null until the first voltage.
+  const stampUntil = useRef<number | null>(null);
+  const lastVoltage = useRef<number | null>(null);
+  const stampStart = useRef<number | null>(null);
+  const recordSeconds = useRef(0);
   // The adapter is asked for the voltage since the last measurement.
   const watching = useRef(false);
   const buffer = useRef<VoltageSample[]>([]);
@@ -146,6 +153,9 @@ export default function BatteryPage() {
     buffer.current = [];
     recordStart.current = performance.now() / 1000;
     recordUntil.current = recordStart.current + seconds;
+    recordSeconds.current = seconds;
+    stampStart.current = null;
+    stampUntil.current = null;
     setProgress(0);
     setStepValue(what - 1, what === 2 ? tr("Nimmt %1 s auf. Jetzt den Motor starten.", seconds) : tr("Misst %1 s ...", seconds));
     watching.current = true;
@@ -198,15 +208,33 @@ export default function BatteryPage() {
   };
 
   useBackendEvent("adapter_voltage", ({ volts: v, time }) => {
+    lastVoltage.current = time;
     setVolts(v);
     setHistory((prev) => (prev.length >= 150 ? [...prev.slice(-149), v] : [...prev, v]));
     if (recordingRef.current === 0) return;
     buffer.current.push({ t: time, volts: v });
+    if (demoClockOn()) {
+      // With the demo clock the recording ends by the stamps of the voltages,
+      // which follow run time.
+      if (stampUntil.current === null) {
+        stampStart.current = time;
+        stampUntil.current = time + recordSeconds.current;
+      }
+      if (time >= stampUntil.current) finishRecording();
+      return;
+    }
     if (performance.now() / 1000 >= recordUntil.current) finishRecording();
   });
 
   useInterval(
     () => {
+      if (demoClockOn()) {
+        const total = recordSeconds.current;
+        const done =
+          stampStart.current === null || lastVoltage.current === null ? 0 : lastVoltage.current - stampStart.current;
+        setProgress(total > 0 ? Math.min(100, (done / total) * 100) : 0);
+        return;
+      }
       const total = recordUntil.current - recordStart.current;
       const now = performance.now() / 1000;
       setProgress(total > 0 ? Math.min(100, ((now - recordStart.current) / total) * 100) : 0);

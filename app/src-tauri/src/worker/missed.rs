@@ -2,12 +2,13 @@
 // every value of a car takes these off the screen and out of the round: on a
 // slow line each of them costs time that the others need.
 use std::collections::{HashMap, HashSet};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use caruspex_link::ElmStatus;
 use serde_json::json;
 
 use super::Worker;
+use super::clock::{self, WorkerInstant};
 
 /// Not there twice in a row. Once may be a lost answer.
 const ENOUGH: u8 = 2;
@@ -20,7 +21,7 @@ pub(super) struct Missed {
     counts: HashMap<i32, u8>,
     /// Already said since the measurement started.
     told: HashSet<i32>,
-    last_value: Option<Instant>,
+    last_value: Option<WorkerInstant>,
 }
 
 impl Missed {
@@ -42,7 +43,7 @@ impl Worker {
         let mut due = Vec::new();
         for &(key, came) in asked {
             if came {
-                missed.last_value = Some(Instant::now());
+                missed.last_value = Some(clock::worker_now());
                 missed.counts.remove(&key);
                 missed.told.remove(&key);
                 continue;

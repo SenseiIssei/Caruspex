@@ -43,7 +43,7 @@ use json::{FlatJsonParser, JsonValue, json_string, string_field, text_field};
 pub use recorder::{
     RawLog, RecordingHandle, RecordingTransport, active_recording, start_recording, stop_recording,
 };
-pub use replay::{ReplayPacing, ReplayTransport};
+pub use replay::{ReplayClock, ReplayPacing, ReplayTransport, SharedReplayTransport};
 
 pub(crate) const RECORDING_FORMAT: &str = "caruspex-recording";
 pub const RECORDING_VERSION: i32 = 1;

@@ -202,7 +202,10 @@ impl Car {
         let end = clock::now() + time;
         while clock::now() < end {
             self.worker.run_due_timers();
-            let next = self.worker.next_deadline().unwrap_or(end).min(end);
+            let next = match self.worker.next_deadline() {
+                Some(clock::WorkerInstant::Real(t)) => t.min(end),
+                _ => end,
+            };
             clock::set(Some(next.max(clock::now())));
         }
         self.worker.send_waiting();

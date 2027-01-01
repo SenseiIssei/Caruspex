@@ -25,7 +25,7 @@ use serde_json::json;
 
 use super::convert::light;
 use super::truck::{LISTEN_MS, TruckFaults};
-use super::{Worker, app_seconds};
+use super::{Worker, clock};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -198,8 +198,9 @@ impl Worker {
         seconds: f64,
         progress: &dyn Fn(&Worker, f64),
     ) {
-        let start = app_seconds();
-        while app_seconds() - start < seconds && !self.cancelled() {
+        let start = clock::sample_seconds();
+        while clock::sample_seconds() - start < seconds && !self.cancelled() {
+            let began = clock::worker_now();
             let heard = self.with_truck(|s, link| {
                 s.listen(link, LISTEN_MS)?;
                 Ok::<_, String>(s.fresh_values())
@@ -215,7 +216,7 @@ impl Worker {
                 }
                 None => break,
             };
-            let t = app_seconds() - start;
+            let t = clock::sample_seconds() - start;
             for wanted in spn::SAMPLED {
                 match values.iter().find(|v| v.spn == wanted).map(|v| v.reading) {
                     Some(Reading::Value(x)) => input.add_value(wanted, x, t),
@@ -223,14 +224,16 @@ impl Worker {
                     _ => {}
                 }
             }
+            self.demo_round_over(began);
             self.emit_truck_values();
-            progress(self, app_seconds() - start);
+            progress(self, clock::sample_seconds() - start);
         }
     }
 
     /// The health check of a truck: lamps and faults, the counters, then
     /// `seconds` of broadcast values.
     pub(super) fn run_truck_health_check(&mut self, seconds: i32) {
+        let _check = self.begin_demo_check();
         self.stop_live();
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);
@@ -304,6 +307,7 @@ impl Worker {
     /// unit, the odometers, hours, idle and fuel counters, DM21, faults and
     /// a short health check.
     pub(super) fn run_truck_used_check(&mut self, papers_vin: &str) {
+        let _check = self.begin_demo_check();
         self.stop_live();
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);

@@ -28,7 +28,7 @@ use super::convert::{fault_row, is_stored_kind, light, status_row, to_row};
 use super::health::{
     analysis_fault, analysis_monitor, analysis_status, dtc_level, dtc_safety, engine_limits,
 };
-use super::{Worker, app_seconds};
+use super::{Worker, clock};
 use crate::rows::*;
 use crate::texts::{args, w};
 
@@ -317,6 +317,7 @@ impl Worker {
     // fault memory was last cleared, readiness, faults, a short health check
     // and the battery of electric cars, judged by analysis::used_car.
     pub(super) fn run_used_car_check(&mut self, papers_vin: &str) {
+        let _check = self.begin_demo_check();
         if self.truck_connected() {
             self.run_truck_used_check(papers_vin);
             return;
@@ -571,13 +572,15 @@ impl Worker {
             .copied()
             .filter(|p| supported.is_empty() || supported.contains(p))
             .collect();
-        let start = app_seconds();
+        let start = clock::sample_seconds();
         let live_seconds = self.used_car_live_seconds.max(1);
         let seconds = f64::from(live_seconds);
-        while !pids.is_empty() && app_seconds() - start < seconds && !self.cancelled() {
+        while !pids.is_empty() && clock::sample_seconds() - start < seconds && !self.cancelled() {
+            let began = clock::worker_now();
             let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
-            let t = app_seconds() - start;
+            self.demo_round_over(began);
+            let t = clock::sample_seconds() - start;
             let snapshot: Vec<ai::LiveValue> = values
                 .iter()
                 .map(|v| ai::LiveValue {
@@ -588,7 +591,7 @@ impl Worker {
             health.add_snapshot(&snapshot, t);
             let rows: Vec<LiveRow> = values.iter().map(to_row).collect();
             self.emit_live(&rows);
-            let elapsed = app_seconds() - start;
+            let elapsed = clock::sample_seconds() - start;
             let left = (live_seconds - elapsed as i32).max(0);
             progress(
                 self,

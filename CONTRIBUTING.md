@@ -108,6 +108,7 @@ The command-line tool on the same core: `cargo run -p caruspex-cli -- read --dem
 | `npm --prefix app run dev` | The interface alone in a normal browser, with a simulated backend (`app/src/api/mock/`) instead of Rust. Open `http://localhost:5287/?demo`. |
 | `npm --prefix app run build:demo` | The same as a release build in `app/dist-demo/` (`npm --prefix app run preview -- --outDir dist-demo`). `npm --prefix app run build` leaves the simulated backend out, so its `app/dist/` only works inside the app. |
 | `cargo run -p caruspex-app -- --demo` | The app as users get it, connected to the built-in demo car. |
+| `cargo run -p caruspex-app --features demo-clock -- --demo-clock` | The demo car or a recording on a clock you can pause, speed up and script: [docs/demo-clock.md](docs/demo-clock.md). |
 | `python tools/mock_elm327.py --can` | A simulated ELM327 on `127.0.0.1:35000` (without `--can`: an Audi A2 engine on the K-line). Connect with `--tcp 127.0.0.1:35000`. |
 
 The browser preview reads its options from the address: `?demo`, `?lang=de`, `?theme=light`, `?page=faults`,

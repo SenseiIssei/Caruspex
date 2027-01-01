@@ -1,12 +1,13 @@
 // Custom title bar for the frameless window (TitleBar.cpp): logo, the
 // connection capsule in the middle, quick toggles and the window buttons.
 // The empty parts are a drag region; double-click maximises.
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { insideTauri, type UpdateInfo } from "../api";
 import { Icon } from "../components/Icon";
 import { KklAbilities } from "../components/KklInfo";
 import { Spinner } from "../components/ui";
 import { t } from "../i18n";
+import { isMobileApp } from "../lib/platform";
 import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import { AiSign } from "./AiAlong";
@@ -35,6 +36,7 @@ export function TitleBar({
   onToggleSidebar,
   onSearch,
   onReport,
+  demoClock,
 }: {
   version: string;
   update: UpdateInfo | null;
@@ -45,6 +47,8 @@ export function TitleBar({
   onToggleSidebar?: () => void;
   onSearch?: () => void;
   onReport: () => void;
+  // The clock control of an instance started with --demo-clock.
+  demoClock?: ReactNode;
 }) {
   const link = useSession((s) => s.link);
   const linkText = useSession((s) => s.linkText);
@@ -54,13 +58,27 @@ export function TitleBar({
   const [maximised, setMaximised] = useState(false);
 
   useEffect(() => {
-    if (!insideTauri) return;
+    // A phone has no window to maximise: there the question is an error.
+    if (!insideTauri || isMobileApp) return;
+    let over = false;
     let stop: (() => void) | undefined;
-    void currentWindow().then(async (w) => {
-      setMaximised(await w.isMaximized());
-      stop = await w.onResized(async () => setMaximised(await w.isMaximized()));
-    });
-    return () => stop?.();
+    const follow = async () => {
+      const w = await currentWindow();
+      const ask = async () => {
+        const now = await w.isMaximized();
+        if (!over) setMaximised(now);
+      };
+      const off = await w.onResized(() => void ask().catch(() => undefined));
+      if (over) off();
+      else stop = off;
+      await ask();
+    };
+    // Without an answer the button only keeps its name.
+    void follow().catch(() => undefined);
+    return () => {
+      over = true;
+      stop?.();
+    };
   }, []);
 
   useEffect(() => {
@@ -165,6 +183,7 @@ export function TitleBar({
       >
         <Icon name="terminal" size={18} />
       </button>
+      {demoClock}
       <div className="window-buttons">
         <button
           type="button"

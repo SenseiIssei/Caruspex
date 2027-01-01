@@ -1287,13 +1287,24 @@ pub fn ecu_from_ids(request: u32, response: u32, extended29: bool, name: &str) -
 const GM_CURRENT: u8 = 0x02;
 const GM_STORED: u8 = 0x10;
 
+/// Whether this is the VIN of an Opel or Vauxhall Astra H or Zafira B. A Zafira
+/// B of 2012 refused service 19 with 7F 19 11 (issue #689), and CANExplorer
+/// names GM's older services as those of Opel and Vauxhall. No other Opel has
+/// shown that refusal, so none is asked.
+fn is_opel_ah(vin: &str) -> bool {
+    let start = vin.trim().get(..6);
+    start.is_some_and(|start| start.eq_ignore_ascii_case("W0L0AH"))
+}
+
 /// Marks the units whose faults a scan may read with A9 81: at a Saab 9-3 from
 /// 2003 on, by the VIN, engine, gearbox and every unit of the body range on
 /// both buses (openLAN93ng, section 3.3: each of them lists its faults that
-/// way), at a GM (`gm`, never another make) every unit with 11 bit. Every other
-/// list stays as it is.
+/// way), at a GM (`gm`, never another make) every unit with 11 bit, and the same
+/// at an Opel of the VIN W0L0AH ([`is_opel_ah`]). Every other list stays as it
+/// is.
 pub fn mark_gm_fault_lists(list: &mut [EcuDefinition], vin: &str, gm: bool) {
     let saab = is_saab_9_3(vin);
+    let gm = gm || is_opel_ah(vin);
     for unit in list {
         let ids = (unit.request, unit.response);
         let body = GM_BODY_RANGE.contains(&ids.0) && ids.1 == ids.0 + GM_BODY_ANSWER;
@@ -2138,7 +2149,7 @@ mod tests {
     }
 
     #[test]
-    fn only_a_saab_9_3_and_a_gm_are_asked_for_the_older_fault_list() {
+    fn only_cars_with_a_source_are_asked_for_the_older_fault_list() {
         let marked = |family: &str, vin: &str| -> Vec<u32> {
             let mut list = ecu_scan_list(family);
             mark_gm_fault_lists(&mut list, vin, family == "GM");
@@ -2164,7 +2175,15 @@ mod tests {
         for vin in ["YS3EB49E143000001", "YK1FD49Y041000001", ""] {
             assert!(marked("SAAB", vin).is_empty(), "{vin}");
         }
-        assert!(marked("OPEL", "W0L0AHL3572000001").is_empty());
+        // Of the Opels the Astra H and the Zafira B, no other.
+        let opel = marked("OPEL", "W0L0AHM75C2000001");
+        for request in [0x7E0, 0x241, 0x243] {
+            assert!(opel.contains(&request), "{request:X}");
+        }
+        assert!(opel.iter().all(|request| *request <= 0x7E7), "{opel:X?}");
+        for vin in ["W0LPE8E60G8000001", "W0V7D9EB0K4000001", "W0L"] {
+            assert!(marked("OPEL", vin).is_empty(), "{vin}");
+        }
         // A GM: engine, gearbox, body and brakes, none with 29 bit.
         let gm = marked("GM", "1G1AL55F067000001");
         for request in [0x7E0, 0x7E2, 0x241, 0x243, 0x25D] {
@@ -2696,11 +2715,14 @@ mod tests {
         assert_eq!(name("JLR", 0x7E0), "Motorsteuerung (7E0)");
         assert_eq!(name("NISSAN", 0x748), "Allradkupplung (Rogue 2026)");
         // Read on one car each.
-        assert_eq!(name("OPEL", 0x6AD), "Bremsen und ABS (Mokka-e)");
+        assert_eq!(name("OPEL", 0x6B5), "Lenkhilfe (EPS, Mokka-e)");
         assert_eq!(name("PORSCHE", 0x70A), "Einparkhilfe (Panamera 970)");
         assert_eq!(name("JLR", 0x7E5), "Ladegerät (I-Pace)");
         assert_eq!(name("VAG", 0x755), "Niveauregulierung (Audi A8 D4)");
         // A second model has answered with values of the same unit.
+        // Mokka-e and Combo; the Astra has its brakes at 243, so the address
+        // tells the two apart.
+        assert_eq!(name("OPEL", 0x6AD), "Bremsen und ABS (6AD)");
         assert_eq!(name("PSA", 0x6A6), "Antriebsmotor");
         assert_eq!(name("PSA", 0x6A2), "Fahrzeugsteuerung (VCU)");
         assert_eq!(name("VOLVO", 0x1DD0_1602), "Klimakompressor");
@@ -2730,7 +2752,7 @@ mod tests {
         for (request, response) in [(0x241, 0x641), (0x242, 0x642), (0x243, 0x643)] {
             assert_eq!(of(request).response, response);
         }
-        assert_eq!(of(0x243).name, "Brakes and ABS (Astra K)");
+        assert_eq!(of(0x243).name, "Brakes and ABS (243)");
 
         let gm = more_units_of_these_electrics(of(0x241));
         assert_eq!(gm.len(), 0x20 - 3);

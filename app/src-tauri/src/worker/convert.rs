@@ -5,7 +5,7 @@ use caruspex_i18n::l;
 use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{Fault, LiveValue, MonitorResult, VehicleStatus};
 
-use super::app_seconds;
+use super::clock;
 use crate::rows::*;
 
 pub(super) fn to_row(v: &LiveValue) -> LiveRow {
@@ -19,7 +19,7 @@ pub(super) fn to_row(v: &LiveValue) -> LiveRow {
         text: v.text.clone(),
         value: v.value,
         warn: v.warn,
-        time: app_seconds(),
+        time: clock::sample_seconds(),
         display_min: v.display_min,
         display_max: v.display_max,
         ..LiveRow::default()

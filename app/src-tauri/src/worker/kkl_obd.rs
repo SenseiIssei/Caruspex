@@ -185,6 +185,7 @@ impl Worker {
             return;
         }
         self.kkl_obd = Some(shared);
+        self.note_fuel_economy_plan();
         self.tell_kkl_unit(Some(Ecu::Engine));
         let sources: Vec<Value> = self
             .kkl_sources()

@@ -59,9 +59,9 @@ pub use pid_packs::{
 };
 pub use recording::{
     RECORDING_VERSION, RawLog, RecordedDirection, RecordedEvent, Recording, RecordingHandle,
-    RecordingInfo, RecordingMeta, RecordingTransport, ReplayPacing, ReplayTransport,
-    active_recording, describe_recording, load_recording, parse_recording, recording_summary,
-    start_recording, stop_recording, write_recording,
+    RecordingInfo, RecordingMeta, RecordingTransport, ReplayClock, ReplayPacing, ReplayTransport,
+    SharedReplayTransport, active_recording, describe_recording, load_recording, parse_recording,
+    recording_summary, start_recording, stop_recording, write_recording,
 };
 pub use report::{
     Known, LogView, ProblemReport, REPORT_BYTES, REPORT_VERSION, Trace, clean_shown, clean_text,

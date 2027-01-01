@@ -33,6 +33,25 @@ pub struct Cli {
     /// --build-info: version and whether this build looks for updates,
     /// for the release checks (not in the help text).
     pub build_info: bool,
+    pub demo_clock: bool,
+    pub demo_config: Option<String>,
+    pub demo_vehicle: Option<String>,
+    pub demo_pack: Option<String>,
+    pub demo_seed: Option<String>,
+    pub demo_start_date: Option<String>,
+    pub demo_rate: Option<String>,
+    pub demo_script: Option<String>,
+    pub demo_preset: Option<String>,
+    pub demo_sim_latency: Option<String>,
+    pub demo_group_latency: Option<f64>,
+    pub demo_app_processing: Option<String>,
+    pub demo_idle: Option<String>,
+    pub demo_cost_profile: Option<String>,
+    pub demo_record_costs: Option<String>,
+    pub demo_log_scheduling: bool,
+    pub demo_debug_clock_events: bool,
+    pub replay_pacing: Option<String>,
+    pub vehicle_cli_count: usize,
 }
 
 impl Cli {
@@ -40,6 +59,7 @@ impl Cli {
     pub fn connects(&self) -> bool {
         self.tcp.is_some()
             || self.demo
+            || self.demo_pack.is_some()
             || self.replay.is_some()
             || self.port.is_some()
             || self.bluetooth.is_some()
@@ -47,15 +67,19 @@ impl Cli {
             || self.can.is_some()
     }
 
-    /// No network request for screenshots, reports and other unattended
-    /// runs (CARUSPEX_CHECK_UPDATES overrides that).
+    /// No network request for screenshots, reports, --demo-clock and other
+    /// unattended runs (CARUSPEX_CHECK_UPDATES overrides that except under
+    /// --demo-clock).
     pub fn allows_update_check(&self) -> bool {
+        if self.demo_clock {
+            return false;
+        }
         (crate::update::official_build() && self.shot.is_none() && self.report.is_none())
             || std::env::var_os("CARUSPEX_CHECK_UPDATES").is_some()
     }
 }
 
-const WITH_VALUE: [&str; 16] = [
+const WITH_VALUE: [&str; 31] = [
     "mode",
     "tcp",
     "port",
@@ -72,6 +96,21 @@ const WITH_VALUE: [&str; 16] = [
     "size",
     "theme",
     "window-pos",
+    "demo-config",
+    "demo-vehicle",
+    "demo-pack",
+    "demo-seed",
+    "demo-start-date",
+    "demo-rate",
+    "demo-script",
+    "demo-preset",
+    "demo-sim-latency",
+    "demo-group-latency",
+    "demo-app-processing",
+    "demo-idle",
+    "demo-cost-profile",
+    "demo-record-costs",
+    "replay-pacing",
 ];
 
 /// Parses the arguments after the program name. Unknown arguments are
@@ -110,8 +149,44 @@ pub(crate) fn parse<I: IntoIterator<Item = String>>(arguments: I) -> Result<Cli,
                 cli.report_wait_ms = value.and_then(|v| v.parse().ok()).unwrap_or(8000)
             }
             "language" => cli.language = value,
-            "demo" => cli.demo = true,
-            "replay" => cli.replay = value,
+            "demo" => {
+                cli.demo = true;
+                cli.vehicle_cli_count += 1;
+            }
+            "replay" => {
+                cli.replay = value;
+                cli.vehicle_cli_count += 1;
+            }
+            "demo-clock" => cli.demo_clock = true,
+            "demo-config" => cli.demo_config = value,
+            "demo-vehicle" => {
+                cli.demo_vehicle = value;
+                cli.vehicle_cli_count += 1;
+            }
+            "demo-pack" => {
+                cli.demo_pack = value;
+                cli.vehicle_cli_count += 1;
+            }
+            "demo-seed" => cli.demo_seed = value,
+            "demo-start-date" => cli.demo_start_date = value,
+            "demo-rate" => cli.demo_rate = value,
+            "demo-script" => cli.demo_script = value,
+            "demo-preset" => cli.demo_preset = value,
+            "demo-sim-latency" => cli.demo_sim_latency = value,
+            "demo-group-latency" => {
+                let raw = value.unwrap_or_default();
+                let ms: f64 = raw.parse().map_err(|_| {
+                    format!("invalid --demo-group-latency {raw:?}: expected milliseconds")
+                })?;
+                cli.demo_group_latency = Some(ms);
+            }
+            "demo-app-processing" => cli.demo_app_processing = value,
+            "demo-idle" => cli.demo_idle = value,
+            "demo-cost-profile" => cli.demo_cost_profile = value,
+            "demo-record-costs" => cli.demo_record_costs = value,
+            "demo-log-scheduling" => cli.demo_log_scheduling = true,
+            "demo-debug-clock-events" => cli.demo_debug_clock_events = true,
+            "replay-pacing" => cli.replay_pacing = value,
             "page" => cli.page = value,
             "shot" => cli.shot = value,
             "shot-delay" => cli.shot_delay_ms = value.and_then(|v| v.parse().ok()).unwrap_or(5200),
@@ -135,10 +210,14 @@ pub(crate) fn parse<I: IntoIterator<Item = String>>(arguments: I) -> Result<Cli,
             _ => {}
         }
     }
+    if !cli.help && !cli.version && !cli.build_info {
+        let _ = crate::demo_config::resolve(&cli)?;
+    }
     Ok(cli)
 }
 
-/// The help text, in the active language.
+/// The help text, in the active language. The options of the demo clock are not
+/// in it: no released app has them (docs/demo-clock.md).
 pub(crate) fn help_text() -> String {
     let lines: [(&str, String); 15] = [
         (

@@ -9,6 +9,7 @@
 //! one place to look at and to test.
 
 mod packed;
+mod silent;
 mod text;
 mod trace;
 

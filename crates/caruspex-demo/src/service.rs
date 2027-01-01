@@ -112,6 +112,10 @@ impl DemoService {
             }
         });
     }
+    /// The cable is pulled off (the harness of the demo clock).
+    pub fn set_cable_off(&self) {
+        self.with(|s| s.cable_off = true);
+    }
     /// The cable is plugged in again.
     pub fn plug_in(&self) {
         self.with(|s| s.cable_off = false);

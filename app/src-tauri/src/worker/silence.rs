@@ -4,11 +4,12 @@
 // once. Standard values are such requests, so beside them a manufacturer value
 // of that unit never comes. Only what a unit does decides: one that answers
 // right after such a request is left alone for good.
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use caruspex_i18n::l;
 use caruspex_record::{CustomPid, CustomReading, DirectAsk, single_unit};
 
+use super::clock::WorkerInstant;
 use super::{Worker, clock};
 
 pub(super) const WINDOW: Duration = caruspex_link::QUIET_UNITS;
@@ -38,7 +39,7 @@ struct Unit {
     /// Questions without an answer, soon after a request to all and later.
     soon: u8,
     later: u8,
-    asked: Option<Instant>,
+    asked: Option<WorkerInstant>,
 }
 
 #[derive(Default)]
@@ -48,7 +49,7 @@ pub(super) struct Silence {
     /// they may only be silent after a request to all.
     unheard: Vec<u32>,
     /// The next tick of the live loop has nothing to ask before this.
-    pub(super) pause: Option<Instant>,
+    pub(super) pause: Option<WorkerInstant>,
 }
 
 impl Silence {
@@ -109,7 +110,7 @@ impl Silence {
                 self.units.len() - 1
             });
             let unit = &mut self.units[at];
-            unit.asked = Some(clock::now());
+            unit.asked = Some(clock::worker_now());
             let soon = ask.over.is_some_and(|t| t < WINDOW);
             match (ask.answered, unit.kind) {
                 (_, Kind::Ordinary) => {}
@@ -172,7 +173,7 @@ impl Worker {
         let Some(since) = since.filter(|&t| t < WINDOW) else {
             return keys;
         };
-        let now = clock::now();
+        let now = clock::worker_now();
         let alone = self.poll_pids.is_empty();
         let mut tried = Vec::new();
         keys.retain(|&key| {

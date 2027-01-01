@@ -13,6 +13,7 @@ import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../c
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent, useInterval } from "../lib/hooks";
 import { TripLog } from "../lib/tripLog";
+import { demoClockOn } from "../lib/demoClockFlag";
 import {
   amount,
   consumptionNumber,
@@ -104,6 +105,7 @@ export default function TripPage() {
     summary: () => call("trip_summary"),
     reset: rebuildComputer,
     store: addTrip,
+    now: async () => (demoClockOn() ? new Date((await call("demo_clock_state")).calendar_unix_secs * 1000) : new Date()),
   }));
   // The car the trip belongs to; kept over the disconnect that ends it.
   if (carId) log.vin = carId;
@@ -210,7 +212,12 @@ export default function TripPage() {
     });
   }, [carId]);
 
-  useInterval(() => void refresh(), running ? 500 : null);
+  // With the demo clock the page refreshes five times a second, so a jump or
+  // a fast forward shows soon. Clock events come only in clock debugging mode.
+  useInterval(() => void refresh(), running ? (demoClockOn() ? 200 : 500) : null);
+  useBackendEvent("demo_clock", () => {
+    if (running) void refresh();
+  });
 
   const run = async () => {
     // Pass TRIP_PIDS through the worker's resolver, which keeps overridden
