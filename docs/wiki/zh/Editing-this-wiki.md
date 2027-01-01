@@ -5,7 +5,7 @@
 
 ## 页面怎么写
 
-- 文件名就是标题：`Health-check.md` 变成 "Health check"。第一行以标题形式重复它。
+- 文件名就是标题：`Health-check.md` 变成“Health check”。第一行以标题形式重复它。
 - 链接用相对路径：`Glossary.md#adapters` 指向页面，`../ARCHITECTURE.md` 指向文档，`../screenshot-live.png` 指向图片。
 - 别处已有的数字不要手工录入。用双大括号的占位符从源码中取值，见 [tools/wiki.py](../../tools/wiki.py) 中的 `FACTS`。
 - 每个页面都要列在 `_Sidebar.md` 中。

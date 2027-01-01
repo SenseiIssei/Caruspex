@@ -80,9 +80,11 @@ FAMILIES: list[Family] = [
     Family("ISUZU", ("Isuzu", "Isuzu"), ["Isuzu"]),
     # No codes of their own yet; these families carry the control unit lists.
     Family("MG", ("MG", "MG"), ["MG", "MG Motor"]),
-    Family("BYD", ("BYD", "BYD"), ["BYD"]),
+    # A maker's brands share its list: a VIN often leaves open which of them it is
+    # (LC0 is any of BYD's four, LNN and LVT are several of Chery's).
+    Family("BYD", ("BYD (Denza, Fang Cheng Bao, Yangwang)", "BYD (Denza, Fang Cheng Bao, Yangwang)"),
+           ["BYD", "Denza", "Fang Cheng Bao", "Yangwang"]),
     Family("MAXUS", ("Maxus", "Maxus"), ["Maxus"]),
-    # A maker's brands share its list: a VIN often leaves open which of them it is.
     Family("GWM", ("Great Wall (GWM)", "Great Wall (GWM)"), ["Great Wall", "GWM", "Haval", "ORA", "WEY", "Tank"]),
     Family("GAC", ("GAC Aion", "GAC Aion"), ["GAC", "GAC Aion", "Aion"]),
     Family("DAIHATSU", ("Daihatsu", "Daihatsu"), ["Daihatsu"]),
@@ -91,7 +93,8 @@ FAMILIES: list[Family] = [
     Family("CHANGAN", ("Changan (Deepal, Avatr)", "Changan (Deepal, Avatr)"), ["Changan", "Deepal", "Avatr"]),
     Family("GEELY", ("Geely", "Geely"), ["Geely"]),
     Family("TESLA", ("Tesla", "Tesla"), ["Tesla"]),
-    Family("CHERY", ("Chery/Omoda/Jaecoo", "Chery/Omoda/Jaecoo"), ["Chery", "Omoda", "Jaecoo"]),
+    Family("CHERY", ("Chery (Omoda, Jaecoo, Jetour, Exeed, Luxeed)", "Chery (Omoda, Jaecoo, Jetour, Exeed, Luxeed)"),
+           ["Chery", "Omoda", "Jaecoo", "Jetour", "Exeed", "Luxeed"]),
     Family("RIVIAN", ("Rivian", "Rivian"), ["Rivian"]),
 ]
 BY_KEY = {f.key: f for f in FAMILIES}

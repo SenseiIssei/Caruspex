@@ -11,7 +11,7 @@ use caruspex_analysis::health_check::{
     HealthInput, SNAPSHOT_EVERY_MS, fuel_type_from_obd, health_live_pids, run_health_check,
 };
 use caruspex_analysis::inputs;
-use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::dtc::{FaultUnit, lookup_dtc};
 use caruspex_data::severity::Severity;
 use caruspex_i18n::l;
 use caruspex_link::timing::{now_ms, pace};
@@ -155,6 +155,8 @@ pub(crate) fn health(on: &mut Reading, call: &mut Call) -> Result<Value, String>
                 pending: !confirmed(&f.kind),
                 ecu: f.ecu.clone(),
                 text: f.text.clone(),
+                info: None,
+                unit: FaultUnit::default(),
             })
             .collect(),
         mil_on: status.valid.then_some(status.mil_on),

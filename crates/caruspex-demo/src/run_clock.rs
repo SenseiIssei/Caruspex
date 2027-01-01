@@ -732,6 +732,12 @@ impl DemoRunClock {
             .is_paused()
     }
 
+    /// Whether run time goes by like the time on a wall, at whatever rate.
+    pub fn is_paced(&self) -> bool {
+        let timing = self.timing();
+        timing.idle == IdleMode::Paced && matches!(timing.pacing, Pacing::Rate(_))
+    }
+
     pub fn is_panel_open(&self) -> bool {
         self.0
             .inner

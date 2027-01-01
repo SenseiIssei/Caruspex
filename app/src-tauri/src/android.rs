@@ -14,7 +14,7 @@ use std::sync::OnceLock;
 use base64::Engine as _;
 use base64::engine::general_purpose::STANDARD as BASE64;
 use caruspex_i18n::l;
-use caruspex_link::serial::{PortInfo, chip_guess};
+use caruspex_link::serial::{PortInfo, chip_guess, finish_port_list};
 use caruspex_link::{BreakReport, BreakStep, KLinePort, LineParity, Transport};
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
@@ -254,6 +254,10 @@ struct UsbDevice {
     pid: u16,
     product: String,
     driver: String,
+    /// Set for the OpenDIAG adapter, whose data port is interface 0. Its debug
+    /// console is never listed and never opened (AdapterPlugin.kt usbDevices).
+    #[serde(default)]
+    interface: Option<u8>,
 }
 
 #[derive(Deserialize)]
@@ -267,7 +271,8 @@ pub(crate) fn enumerate_ports() -> Vec<PortInfo> {
     let Ok(list) = call::<UsbList>("usbDevices", json!({})) else {
         return Vec::new();
     };
-    list.devices
+    let ports: Vec<PortInfo> = list
+        .devices
         .into_iter()
         .map(|d| {
             let chip = chip_guess(d.vid, d.pid);
@@ -281,12 +286,14 @@ pub(crate) fn enumerate_ports() -> Vec<PortInfo> {
                 hardware_id: format!("USB VID_{:04X} PID_{:04X}", d.vid, d.pid),
                 vid: d.vid,
                 pid: d.pid,
+                interface: d.interface,
                 likely_adapter: true,
                 chip_guess: if chip.is_empty() { d.driver } else { chip },
                 device: d.device,
             }
         })
-        .collect()
+        .collect();
+    finish_port_list(ports)
 }
 
 /// Opens a USB serial adapter, after Android has asked the user once.
@@ -302,6 +309,12 @@ fn open_usb(device: &str, baud: u32, kline: bool) -> Result<Link, String> {
             l(
                 "Android hat den Zugriff auf den USB-Adapter nicht erlaubt.",
                 "Android did not allow access to the USB adapter.",
+            )
+            .to_string()
+        } else if e.contains("no data port") {
+            l(
+                "Der OpenDIAG-Adapter hat keinen Datenport (Anschluss 0).",
+                "The OpenDIAG adapter has no data port (port 0).",
             )
             .to_string()
         } else {

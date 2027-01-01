@@ -1,4 +1,4 @@
-//! `dtc`: look up a trouble code offline, in 19 languages.
+//! `dtc`: look up a trouble code offline, in 20 languages.
 //!
 //! ```text
 //! dtc P0420                      meaning, urgency, causes, checks, cost
@@ -17,8 +17,8 @@ use std::io::Write as _;
 use std::process::ExitCode;
 
 use caruspex_data::dtc::{
-    CostClass, DtcInfo, DtcSystem, cost_class_hint, cost_class_label, dtc_lexicon, lookup_dtc,
-    source_note_text,
+    CostClass, DtcInfo, DtcSystem, causes_note_text, cost_class_hint, cost_class_label,
+    dtc_lexicon, lookup_dtc, source_note_text,
 };
 use caruspex_data::severity::{Severity, severity_label};
 use caruspex_i18n::{Language, language_from_code, languages, set_language};
@@ -27,7 +27,8 @@ const USAGE: &str = "\
 dtc: look up an OBD-II trouble code offline
 
   dtc CODE...                 meaning, urgency, causes, checks, cost
-  dtc --lang CODE CODE...     language: de en es fr pt it nl pl cs ru uk tr ar he zh ja ko hi id
+  dtc --lang CODE CODE...     language: de en es fr pt it nl pl cs ru uk tr ar he zh
+                              zh-Hant ja ko hi id
   dtc --json CODE...          as JSON
   dtc --export DIR            write DIR/<lang>.json with every generic code, all languages
 
@@ -130,6 +131,9 @@ fn entry_text(out: &mut String, info: &DtcInfo) {
                 let _ = writeln!(out, "      - {item}");
             }
         }
+    }
+    if info.from_kind {
+        let _ = writeln!(out, "    ({})", info.causes_note());
     }
     let hint = cost_class_hint(info.cost_class);
     if !hint.is_empty() {
@@ -237,6 +241,8 @@ fn entry_json(out: &mut String, info: &DtcInfo) {
     push_str(out, &info.advice);
     out.push_str(",\"causes\":");
     push_list(out, &info.causes);
+    out.push_str(",\"causesNote\":");
+    push_str(out, info.causes_note());
     out.push_str(",\"checks\":");
     push_list(out, &info.checks);
     let _ = write!(
@@ -324,7 +330,8 @@ fn export(dir: &str) -> Result<usize, String> {
                     rows.push_str(",\n");
                 }
                 // [code, text, severity, area, advice, [causes], [checks], cost, flags]
-                // flags: 1 = meaning from one source
+                // flags: 1 = meaning from one source, 4 = causes by the kind of
+                // fault (2 is set by docs/site/dtc_build.py)
                 rows.push('[');
                 push_str(&mut rows, &d.code);
                 rows.push(',');
@@ -341,7 +348,7 @@ fn export(dir: &str) -> Result<usize, String> {
                     rows,
                     "],{},{}]",
                     cost_number(d.cost_class),
-                    u8::from(d.single_source)
+                    u8::from(d.single_source) | u8::from(d.from_kind) << 2
                 );
             }
         });
@@ -381,7 +388,9 @@ fn export(dir: &str) -> Result<usize, String> {
                 }
                 push_str(&mut out, cost_class_hint(c));
             }
-            out.push_str("],\"oneSource\":");
+            out.push_str("],\"causesNote\":");
+            push_str(&mut out, causes_note_text());
+            out.push_str(",\"oneSource\":");
             push_str(&mut out, source_note_text());
             // Words of the frame that the core catalog already translates.
             out.push_str(",\"labels\":{");

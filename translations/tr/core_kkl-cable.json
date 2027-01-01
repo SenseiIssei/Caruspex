@@ -1,0 +1,6 @@
+{
+ "c-kkl-cable-1": "E serisi BMW'ler için K-Line ile BMW sayfası var.",
+ "c-kkl-cable-2": "KKL kablosu",
+ "c-kkl-cable-3": "Bu bağlantı noktasından yalnızca Caruspex'in kendi gönderdiği geri geliyor. KKL kablosu böyle yapar: içinde ELM327 yoktur.",
+ "c-kkl-cable-4": "Bu bağlantı noktası, KKL kablosu gibi yalnızca gönderileni geri veriyor. Böyle bir kablo kontrol üniteleriyle doğrudan konuşur (VW, Audi, Seat, Skoda). Caruspex bununla da bağlanır: adaptör olarak KKL kablosunu seç."
+}

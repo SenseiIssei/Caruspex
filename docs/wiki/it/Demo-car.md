@@ -1,4 +1,4 @@
-<!-- en: cf380211 -->
+<!-- en: 26a48e48 -->
 # Auto demo
 
 L'auto demo è incorporata in Caruspex. È un adattatore simulato con dietro un'auto simulata, così ogni pagina si può provare
@@ -28,53 +28,6 @@ L'auto è inventata. I suoi errori e valori non dicono nulla su nessun modello r
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | stacca il cavo dopo quel tempo, per vedere com'è un collegamento perso |
 
 Allo stesso modo si può riprodurre una sessione vera, vedi [registrazioni](Reports-and-recordings.md#recordings).
-
-## L'orologio dell'auto demo
-
-Avviata con `--demo-clock`, l'app esegue l'auto demo o una registrazione su un orologio che puoi controllare. Senza
-l'opzione l'app funziona come prima. Un'istanza avviata così non offre adattatori reali né connessioni di rete.
-
-```bash
-caruspex --demo-clock
-caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
-caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
-```
-
-Il veicolo o la registrazione si sceglie con `--demo-vehicle`, `--demo`, `--demo-pack` o `--replay`, oppure in un file
-di configurazione di avvio indicato con `--demo-config`. Solo quello viene proposto nella pagina **Connetti**. Resta in
-memoria quando ti disconnetti, quindi una nuova connessione continua la stessa esecuzione al tempo attuale.
-
-La barra del titolo mostra il tempo di esecuzione. Apre il pannello di controllo del tempo, che mette in pausa l'orologio
-finché è aperto. Il pannello mostra la preimpostazione e le impostazioni del tempo e offre:
-
-- la velocità: un campo numerico, i pulsanti 0.25, 0.5, 1, 2 e 10, e **Il più veloce possibile**;
-- **Pausa** e **Riprendi**;
-- avanzamento rapido di un numero di secondi o fino a un tempo di esecuzione, che esegue ogni evento lungo il percorso;
-- salto di un numero di secondi, che va avanti senza eseguire gli eventi intermedi e altera la simulazione.
-
-| Opzione | Cosa fa |
-|---|---|
-| `--demo-rate <r>` o `--demo-rate max` | la velocità iniziale, o il più veloce possibile |
-| `--demo-preset <name>` | una tra `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
-| `--demo-sim-latency none\|grouped\|per-item` | come il simulatore assegna i tempi alle sue risposte |
-| `--demo-app-processing real\|encoded\|zero` | tempo misurato, fisso o nullo per l'elaborazione nell'app |
-| `--demo-idle paced\|skip` | attendere il tempo di inattività, o passare subito all'evento successivo |
-| `--demo-start-date <date>` | la data del tempo di esecuzione 0 |
-| `--demo-script <file>` | eseguire comandi del banco di prova a tempi di esecuzione dati |
-| `--demo-log-scheduling` | scrivere il registro di pianificazione del simulatore |
-| `--demo-debug-clock-events` | solo per il debug dell'orologio dell'app: invia ogni evento dell'orologio. Molto prolisso e genera molti dati; disattivato per impostazione predefinita |
-| `--replay-pacing realtime\|fast` | la riproduzione iniziale di una registrazione |
-
-Normalmente l'app non invia eventi `demo_clock`. L'interfaccia legge lo stato attuale dell'orologio cinque volte al
-secondo. Usa `--demo-debug-clock-events`, oppure `"debug_clock_events": true` nel file di configurazione iniziale
-di `--demo-config`, solo per capire perché l'orologio non funziona correttamente. Questa modalità di debug è molto
-prolissa e genera molti dati. È disattivata per impostazione predefinita. Lo strumento da riga di comando accetta
-lo stesso campo di configurazione, ma non scrive eventi dell'orologio.
-
-Durante la riproduzione di una registrazione lo stesso pannello mostra il numero del passaggio. La riproduzione in tempo
-reale va a velocità 1, quella veloce il più veloce possibile, e si può scegliere qualsiasi altra velocità. La
-registrazione non imposta l'orologio: le sue risposte sono pianificate sul tempo di esecuzione, e quando un passaggio
-finisce inizia il successivo.
 
 ## Pacchetti veicolo
 

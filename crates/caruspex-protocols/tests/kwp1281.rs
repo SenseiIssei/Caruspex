@@ -53,7 +53,31 @@ fn a_binary_identification_block_becomes_hex() {
         "\0\0P\u{4}T",
     ]));
     assert_eq!(protocol.identification()[0], "8N0820043A  ");
-    assert_eq!(protocol.identification()[1], "[00 00 50 04 54]");
+    assert_eq!(
+        protocol.identification()[1],
+        "Codierung 00040 [00 00 50 04 54]"
+    );
+    // The lowest bit belongs to the workshop number, not to the coding.
+    let odd = connected(FakeEcu::with_identification(&["\0\0Q\u{4}T"]));
+    assert_eq!(odd.identification()[0], "Codierung 00040 [00 00 51 04 54]");
+    // Read from a VW Golf IV: Climatronic, and the engine unit (Marelli 4MV)
+    // without the zero in front. The workshop number is a made-up one.
+    let line = |payload: &str| {
+        let unit = connected(FakeEcu::with_identification(&[payload]));
+        unit.identification()[0].clone()
+    };
+    let fields = |bytes: &[u8]| bytes.iter().map(|&b| char::from(b)).collect::<String>();
+    assert_eq!(
+        line(&fields(&[0x00, 0x55, 0xF0, 0x04, 0xD4])),
+        "Codierung 11000 [00 55 F0 04 D4]"
+    );
+    assert_eq!(
+        line(&fields(&[0x00, 0x3E, 0x04, 0xD4])),
+        "Codierung 00031 [00 3E 04 D4]"
+    );
+    // Any other binary block stays as it is.
+    let other = connected(FakeEcu::with_identification(&["\u{1}\0P\u{4}T"]));
+    assert_eq!(other.identification()[0], "[01 00 50 04 54]");
 }
 
 #[test]
@@ -99,6 +123,9 @@ fn read_and_clear_the_fault_memory() {
     // Bit 7 in the status byte means intermittent.
     assert!(faults[1].sporadic);
     assert!(!faults[0].sporadic);
+    // The rest of it is the number behind the code, the same for both.
+    assert_eq!(faults[0].full_code(), "04379-036");
+    assert_eq!(faults[1].full_code(), "04380-036");
 
     protocol.clear_faults().expect("cleared");
     assert!(protocol.stream().clear_was_called);
@@ -116,6 +143,36 @@ fn read_a_measuring_block() {
     // Formula 0x01 is engine speed: 0.2 times A times B.
     assert_eq!(values[0].unit, "1/min");
     assert!(approx(values[0].value, 0.2 * 64.0 * 100.0));
+}
+
+#[test]
+fn the_log_holds_the_bytes_of_a_measuring_block() {
+    let _lang = german();
+    let mut ecu = FakeEcu::default();
+    // Speed and pressure, then the mileage, and a formula nobody knows.
+    ecu.group_payload = vec![
+        0x01, 0x12, 0xF4, 0x12, 0x1E, 0xFA, 0x24, 0x10, 0x20, 0x3F, 0x57, 0x56,
+    ];
+    let lines = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+    let seen = lines.clone();
+    let mut protocol = Kwp1281::new(
+        ecu,
+        Some(std::sync::Arc::new(move |line: &str| {
+            seen.lock().unwrap().push(line.to_string());
+        })),
+    );
+    protocol.connect(Ecu::Engine).expect("connects");
+    let before = lines.lock().unwrap().len();
+    protocol.read_group(3).expect("values");
+    let lines = lines.lock().unwrap();
+    assert!(
+        lines[before..]
+            .contains(&"   <- Block E7, 12 Bytes: 01 12 F4 12 1E FA 24 .. .. 3F .. ..".to_string()),
+        "{lines:?}"
+    );
+    // The identification keeps to its length.
+    let texts: Vec<_> = lines.iter().filter(|l| l.contains("<- Block F6")).collect();
+    assert!(!texts.is_empty() && texts.iter().all(|l| l.ends_with(" Bytes")));
 }
 
 #[test]
@@ -556,6 +613,36 @@ fn tables_at_their_ends_stay_inside() {
 }
 
 #[test]
+fn the_measuring_blocks_of_a_golf_iv_make_sense() {
+    // Bytes of the Marelli 4MV (036906034CN) that the owner of the car read
+    // and posted in #647, groups 002 to 004: idle, about 2470 rpm, and
+    // ignition on with the engine off.
+    let _lang = german();
+    for (formula, a, b, value, unit) in [
+        (0x01, 0x12, 0xF4, 878.4, "1/min"),
+        (0x01, 0x31, 0xFD, 2479.4, "1/min"),
+        (0x01, 0x31, 0xFB, 2459.8, "1/min"),
+        (0x01, 0x01, 0x00, 0.0, "1/min"),
+        (0x02, 0x27, 0xFE, 19.812, "%"),
+        // Manifold pressure: low at idle, that of the air when it stands.
+        (0x12, 0x1E, 0xFA, 300.0, "mbar"),
+        (0x12, 0x18, 0xFF, 244.8, "mbar"),
+        (0x12, 0x63, 0xFE, 1005.84, "mbar"),
+        (0x03, 0x07, 0xDD, 3.094, "Grad"),
+        (0x09, 0x32, 0x84, 5.0, "Grad"),
+        (0x09, 0x32, 0x7F, 0.0, "Grad"),
+        (0x06, 0x83, 0x64, 13.1, "V"),
+        // The coolant half an hour after the first start, and the intake air.
+        (0x1A, 0x28, 0x75, 77.0, "Grad C"),
+        (0x1A, 0x28, 0x48, 32.0, "Grad C"),
+    ] {
+        let v = decode_measurement(formula, a, b);
+        assert!(v.valid && approx(v.value, value), "{formula:02X}: {v:?}");
+        assert_eq!(v.unit, unit, "{formula:02X}");
+    }
+}
+
+#[test]
 fn values_an_audi_a6_showed_as_raw_formulas() {
     // Issue 69: group 001 field 4 of the engine was "Formula 10 65334",
     // group 003 of the ABS "Formula 34". The arithmetic is that of
@@ -584,6 +671,24 @@ fn values_an_audi_a6_showed_as_raw_formulas() {
         assert_eq!(v.unit, unit, "{formula:02X}");
         let marked = v.label.contains("unbestätigt");
         assert_eq!(marked, [0x1B, 0x1E, 0x34].contains(&formula), "{v:?}");
+    }
+}
+
+#[test]
+fn the_values_of_the_esp_keep_their_sign() {
+    // Until now a number just below zero was one just below 65536.
+    let _lang = german();
+    for (formula, a, b, value, label) in [
+        (0x51, 0xFF, 0xFF, -1.0, "Lenkung (unbestätigt)"),
+        (0x51, 0x80, 0x00, -32768.0, "Lenkung (unbestätigt)"),
+        (0x52, 0xFF, 0x9C, -100.0, "Formel 52"),
+        (0x53, 0xFF, 0xF6, -10.0, "Bremse (unbestätigt)"),
+        (0x55, 0x03, 0xE8, 1000.0, "Formel 55"),
+    ] {
+        let v = decode_measurement(formula, a, b);
+        assert!(v.valid && approx(v.value, value), "{formula:02X}: {v:?}");
+        assert_eq!(v.unit, "", "{formula:02X}");
+        assert_eq!(v.label, label);
     }
 }
 

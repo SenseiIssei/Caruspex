@@ -1,0 +1,15 @@
+{
+ "c-fault-corners-1": "bank %1",
+ "c-fault-corners-2": "cilinder %1",
+ "c-fault-corners-3": "bestuurderszijde",
+ "c-fault-corners-4": "voor",
+ "c-fault-corners-5": "linksvoor",
+ "c-fault-corners-6": "rechtsvoor",
+ "c-fault-corners-7": "links",
+ "c-fault-corners-8": "passagierszijde",
+ "c-fault-corners-9": "achter",
+ "c-fault-corners-10": "linksachter",
+ "c-fault-corners-11": "rechtsachter",
+ "c-fault-corners-12": "rechts",
+ "c-fault-corners-13": "sensor %1"
+}

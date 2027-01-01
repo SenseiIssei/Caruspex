@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "De regeleenheid wordt via de verbonden adapter gevraagd. Livewaarden pauzeren zolang ...",
+ "c-vag-adapter-2": "De verbonden adapter kan deze regeleenheden niet bereiken. Dat gaat met een OBDLink of een KKL-kabel.",
+ "c-vag-adapter-3": "De verbonden auto is geen VW, Audi, Seat of Skoda met regeleenheden van deze merken.",
+ "c-vag-adapter-4": "Via de verbonden adapter leest Caruspex hier alleen uit. Wissen, de actuatortest en de basisinstelling werken met een KKL-kabel op een pc of Mac."
+}

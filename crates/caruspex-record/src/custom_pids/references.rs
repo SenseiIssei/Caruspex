@@ -13,16 +13,21 @@ use caruspex_net::can_signals::parse_monitor_request;
 
 use super::csv::default_response;
 use super::{CustomPid, USER_KEY_BASE};
+use crate::fuel_economy::{BUILTIN_DERIVED_KEY_BASE, BuiltInDerived};
 use crate::obdb::obdb_english_name;
 use crate::pid_packs::english_names;
 
 /// The other values an equation names.
 #[derive(Default)]
 pub(super) struct References {
-    /// From [..], upper case.
+    /// From [..], upper case (excluding RAW(...)).
     pub pids: Vec<String>,
-    /// From val{...}.
+    /// From val{...} (excluding RAW(...)).
     pub names: Vec<String>,
+    /// From spn{...} (excluding RAW(...)).
+    pub spns: Vec<u32>,
+    /// From RAW(val{...}).
+    pub raw_names: Vec<String>,
     /// It reads car{...}, a setting of the car in the garage.
     pub car: bool,
 }
@@ -34,6 +39,40 @@ pub(super) fn references(equation: &str) -> References {
     let mut i = 0;
     while i < bytes.len() {
         let rest = &equation[i..];
+        if bytes[i..]
+            .get(..4)
+            .is_some_and(|b| b.eq_ignore_ascii_case(b"raw("))
+            && (i == 0 || !bytes[i - 1].is_ascii_alphanumeric())
+        {
+            if let Some(end) = rest[4..].find(')') {
+                let inner = rest[4..4 + end].trim();
+                if inner.len() > 5
+                    && inner.as_bytes()[..4].eq_ignore_ascii_case(b"val{")
+                    && inner.ends_with('}')
+                {
+                    let name = inner[4..inner.len() - 1].trim();
+                    if !name.is_empty() {
+                        out.raw_names.push(name.to_string());
+                    }
+                }
+                i += 4 + end + 1;
+                continue;
+            }
+            break;
+        }
+        if bytes[i..]
+            .get(..4)
+            .is_some_and(|b| b.eq_ignore_ascii_case(b"spn{"))
+        {
+            if let Some(end) = rest[4..].find('}') {
+                if let Ok(spn) = rest[4..4 + end].trim().parse::<u32>() {
+                    out.spns.push(spn);
+                }
+                i += 4 + end + 1;
+                continue;
+            }
+            break;
+        }
         let (open, close) = match bytes[i] {
             b'\'' => (1, '\''),
             b'[' => (1, ']'),
@@ -71,7 +110,7 @@ pub(super) fn references(equation: &str) -> References {
 }
 
 /// The standard Mode 01 PID a reference such as [33], [0D] or [010C] names.
-pub(super) fn standard_pid(reference: &str) -> Option<u8> {
+pub fn standard_pid(reference: &str) -> Option<u8> {
     if reference.len() <= 2 {
         u8::from_str_radix(reference, 16).ok()
     } else if reference.len() == 4 && reference.starts_with("01") {
@@ -119,8 +158,12 @@ fn name_rank(pid: &CustomPid, wanted: &str) -> Option<u8> {
 /// Imported values before built-in ones, then in the order of the list, which
 /// is the one of the keys. Not the place in a round: what was ticked first
 /// must not matter.
+fn is_user_key(key: i32) -> bool {
+    (USER_KEY_BASE..BUILTIN_DERIVED_KEY_BASE).contains(&key)
+}
+
 fn order(pid: &CustomPid) -> (Reverse<bool>, i32) {
-    (Reverse(pid.key >= USER_KEY_BASE), pid.key)
+    (Reverse(is_user_key(pid.key)), pid.key)
 }
 
 fn first_by_request(pids: &[CustomPid], reference: &str) -> Option<usize> {
@@ -160,7 +203,7 @@ impl Sources {
                 out.push(&pool[i]);
             }
         }
-        for name in &found.names {
+        for name in found.names.iter().chain(&found.raw_names) {
             if let Some(i) = first_by_name(pool, name) {
                 self.names.insert(name.to_ascii_lowercase(), pool[i].key);
                 out.push(&pool[i]);
@@ -171,11 +214,38 @@ impl Sources {
 }
 
 impl Sources {
+    /// The value this name means, after [`Self::of`] settled it.
+    pub fn by_name(&self, name: &str) -> Option<i32> {
+        self.names.get(&name.to_ascii_lowercase()).copied()
+    }
+
+    /// The value with this request, after [`Self::of`] settled it.
+    pub fn by_request(&self, request: &str) -> Option<i32> {
+        self.requests.get(&number(request)?).copied()
+    }
+
     /// Which of these values come from the garage: they show a setting of the
-    /// car or work with one, also through other values of the list.
-    pub fn from_garage(&self, pids: &[CustomPid]) -> Vec<bool> {
+    /// car or work with one, also through other values of the list, and with
+    /// or without RAW(). `chained` says whether a chain delivers a standard
+    /// PID, `also` which values count as well, both because a chain can read
+    /// the garage.
+    pub fn from_garage(
+        &self,
+        pids: &[CustomPid],
+        chained: impl Fn(u8) -> bool,
+        also: impl Fn(&CustomPid) -> bool,
+    ) -> Vec<bool> {
         let found: Vec<References> = pids.iter().map(|p| references(&p.equation)).collect();
-        let mut out: Vec<bool> = found.iter().map(|r| r.car).collect();
+        let mut out: Vec<bool> = pids
+            .iter()
+            .zip(&found)
+            .map(|(p, r)| {
+                r.car
+                    || BuiltInDerived::from_key(p.key).is_some_and(BuiltInDerived::from_garage)
+                    || r.pids.iter().filter_map(|r| standard_pid(r)).any(&chained)
+                    || also(p)
+            })
+            .collect();
         if !out.contains(&true) {
             return out;
         }
@@ -189,7 +259,8 @@ impl Sources {
             for (i, found) in found.iter().enumerate() {
                 if !out[i] {
                     let by_request = found.pids.iter().filter_map(|r| round.by_request(r));
-                    let by_name = found.names.iter().filter_map(|n| round.by_name(n));
+                    let names = found.names.iter().chain(&found.raw_names);
+                    let by_name = names.filter_map(|n| round.by_name(n));
                     out[i] = by_request.chain(by_name).any(|source| out[source]);
                     more |= out[i];
                 }

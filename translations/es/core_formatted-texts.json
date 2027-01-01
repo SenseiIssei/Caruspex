@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Una batería de plomo solo muestra tanto como {} mientras se está cargando: el motor está en marcha o hay un cargador conectado.",
+ "c-formatted-texts-2": "Consumo calculado con el sensor de masa de aire (aire dividido entre 14,7). Suele tener una precisión del 5 al 10 %; al rodar en retención con corte de inyección el valor sale algo alto.",
+ "c-formatted-texts-3": "Consumo estimado a partir de la presión del colector, la temperatura del aire de admisión y las revoluciones, con un rendimiento volumétrico supuesto del {} %. Es una estimación aproximada; se puede ajustar con un depósito lleno.",
+ "c-formatted-texts-4": "Consumo estimado con el sensor de masa de aire. Un diésel funciona con mucho exceso de aire, por lo que es solo una estimación aproximada que puede salir bastante alta.",
+ "c-formatted-texts-5": "Consumo según el caudal de combustible que comunica la propia unidad de control. Es la fuente más precisa.",
+ "c-formatted-texts-6": "No se puede medir el consumo: faltan el caudal de combustible (PID 5E), la masa de aire (PID 10) o la presión del colector con la cilindrada.",
+ "c-formatted-texts-7": "No es una tensión en reposo",
+ "c-formatted-texts-8": "Aún se ha conducido muy poco para valorar el estilo de conducción.",
+ "c-formatted-texts-9": "En un diésel, además, sale bastante alta.",
+ "c-formatted-texts-10": "Hasta ahora todo está bien.",
+ "c-formatted-texts-11": "Apaga el motor y todos los consumidores y vuelve a medir después de al menos 30 minutos.",
+ "c-formatted-texts-12": "Consejo: anticiparse, levantar el pie pronto y acelerar con suavidad es lo que más ahorra.",
+ "c-formatted-texts-13": "Consejo: cambia antes a una marcha más larga. La mayoría de los motores son más eficientes entre 1500 y 2500 rpm.",
+ "c-formatted-texts-14": "Consejo: apaga el motor en las esperas largas. Al ralentí el coche gasta combustible sin avanzar.",
+ "c-formatted-texts-15": "Para obtener tiempos útiles hacen falta al menos 5 lecturas por segundo. Para ello, consulta solo la velocidad durante la medición.",
+ "c-formatted-texts-16": "Estilo de conducción muy tranquilo y económico.",
+ "c-formatted-texts-17": "{} V a {} rpm",
+ "c-formatted-texts-18": "{} V medidos",
+ "c-formatted-texts-19": "{} aceleraciones fuertes y {} frenadas bruscas, {} % del tiempo parado con el motor en marcha.",
+ "c-formatted-texts-20": "{} lecturas por segundo, por lo que los tiempos tienen una precisión de unos más/menos {} s. La velocidad por OBD procede de los sensores de velocidad de las ruedas y va en km/h enteros; las ruedas que patinan o se bloquean la falsean. Mide solo donde esté permitido y sea seguro, por ejemplo en un circuito cerrado.",
+ "c-formatted-texts-21": "{} % del tiempo de conducción por encima de {} rpm."
+}

@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Calculateur d'accès et de démarrage J518 : pas de communication",
+ "c-vag-numbers-2": "Contacteur d'accès et de démarrage E415 : signal non plausible",
+ "c-vag-numbers-3": "Blocage de retrait de la clé de contact : coupure ou court-circuit",
+ "c-vag-numbers-4": "Contacteur parking et point mort F322 : signal non plausible",
+ "c-vag-numbers-5": "La télécommande radio n'est pas adaptée",
+ "c-vag-numbers-6": "Clé à télécommande 1 : réglage de base absent ou incorrect",
+ "c-vag-numbers-7": "Clé à télécommande 2 : réglage de base absent ou incorrect",
+ "c-vag-numbers-8": "Capteur de hayon fermé",
+ "c-vag-numbers-9": "Calculateur de boîte de vitesses : pas de communication",
+ "c-vag-numbers-10": "Capteur de vitesse de la boîte G38",
+ "c-vag-numbers-11": "Surveillance de la pression des pneus dans l'ESP"
+}

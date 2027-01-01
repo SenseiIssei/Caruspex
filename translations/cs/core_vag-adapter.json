@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "Ptám se řídicí jednotky přes připojený adaptér. Živé hodnoty jsou mezitím pozastaveny ...",
+ "c-vag-adapter-2": "Připojený adaptér se k těmto řídicím jednotkám nedostane. Jde to s OBDLink nebo s kabelem KKL.",
+ "c-vag-adapter-3": "Připojené auto není VW, Audi, Seat ani Škoda s řídicími jednotkami těchto značek.",
+ "c-vag-adapter-4": "Přes připojený adaptér Caruspex zde jen čte. Mazání, test akčních členů a základní nastavení fungují s kabelem KKL na PC nebo Macu."
+}

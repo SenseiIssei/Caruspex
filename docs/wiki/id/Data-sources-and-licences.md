@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: c7a1a49f -->
 # Sumber data dan lisensi
 
 ## Programnya
@@ -19,6 +19,7 @@ teks lisensinya tetap menyertainya. Pustaka di dalamnya dan lisensinya ada di
 | Kode mesin | Wikipedia | CC BY-SA 4.0 |
 | Kode pabrikan dalam VIN | NHTSA, Wikidata, Wikibooks | domain publik, CC0, CC BY-SA 4.0 |
 | Dimensi | lembar data pabrikan, Wikidata, register kendaraan Belanda [RDW](https://opendata.rdw.nl) | fakta, CC0 |
+| Nama mobil dalam bahasa Tionghoa, Jepang, dan Korea | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Penarikan kembali (recall) | RDW dan NHTSA | CC0, domain publik |
 | Font | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

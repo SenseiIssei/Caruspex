@@ -1,12 +1,12 @@
-//! Harness scripts of the demo clock (\`--demo-script\`).
+//! Harness scripts of the demo clock (`--demo-script`).
 //!
 //! A script is a JSON array, or JSON Lines, of commands. A command with
-//! \`"at_s"\` runs when run time reaches that second; a command without it at
+//! `"at_s"` runs when run time reaches that second; a command without it at
 //! the beginning of the script runs at once, at run time 0. Commands at the
 //! same run time run in file order.
 //!
-//! Examples: \`{"at_s": 120, "set_rate": 0.5}\`, \`{"at_s": 5, "connect": true}\`,
-//! \`{"preset": "sequencing-only", "idle": "paced"}\`.
+//! Examples: `{"at_s": 120, "set_rate": 0.5}`, `{"at_s": 5, "connect": true}`,
+//! `{"preset": "sequencing-only", "idle": "paced"}`.
 
 use caruspex_demo::{AppProcessing, DemoTiming, IdleMode, Pacing, Preset, SimLatency, secs_to_ns};
 use serde_json::Value;
@@ -50,7 +50,7 @@ pub enum ScriptAction {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct ScriptCommand {
-    /// Run time of the command in nanoseconds; \`None\` for a command at the
+    /// Run time of the command in nanoseconds; `None` for a command at the
     /// beginning, which runs at once.
     pub at_ns: Option<u64>,
     pub action: ScriptAction,

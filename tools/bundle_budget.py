@@ -32,7 +32,9 @@ KB = 1024
 # 754 KB (253 KB gzip) on 28 December 2026: it was 883 KB until the pages built
 # when they are opened (`onDemand`, pages.tsx) also loaded their code then. A
 # new page or dialog that the start does not need belongs into its own chunk.
-ENTRY_JS = ("the entry chunk", 784 * KB, 264 * KB)
+# 783 KB on 31 December 2026, then 740 KB (249 KB gzip): the first-start assistant,
+# the report preview and the share window load when they open.
+ENTRY_JS = ("the entry chunk", 764 * KB, 258 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
@@ -46,7 +48,7 @@ LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # chosen language is ever loaded. On 29 December 2026 the keys moved into the
 # English catalog, once for all: 277 KB (75 KB gzip) became 239 KB (45 KB gzip)
 # for hi, en is 123 KB (48 KB gzip).
-LANGUAGE = ("a language catalog", 280 * KB, 60 * KB)
+LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.

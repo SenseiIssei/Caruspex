@@ -1365,6 +1365,36 @@ fn packs_for_one_car_and_the_cells_of_its_battery() {
         ["maxus-edeliver-3-lfp"]
     );
     assert!(car_packs_for("Toyota", "RAV4", 2019).is_empty());
+    for (model, year) in [("Jimny", 2024), ("Jimny 5-door", 2025)] {
+        let packs = car_packs_for("Suzuki", model, year);
+        assert_eq!(packs, ["suzuki-jimny-automatic"], "{model}");
+    }
+    assert!(car_packs_for("Suzuki", "Jimny", 2019).is_empty());
+    // The bytes esp32-jimny names, with the numbers of its warm engine.
+    let jimny = pack_pids("suzuki-jimny-automatic");
+    let mut summary = [0u8; 16];
+    summary[..8].copy_from_slice(&[0x35, 0xD3, 0x0C, 0x46, 60, 0, 0, 122]);
+    let mut gearbox = [0u8; 96];
+    gearbox[82] = 3;
+    for (name, want) in [
+        ("Control unit voltage", 13.779),
+        ("Engine speed", 785.5),
+        ("Vehicle speed", 60.0),
+        ("Coolant temperature", 82.0),
+        ("Current gear", 3.0),
+    ] {
+        let pid = jimny.iter().find(|p| p.name == name).unwrap();
+        let answer: &[u8] = if pid.request == "2105" {
+            &gearbox
+        } else {
+            &summary
+        };
+        let value = TorqueEquation::new(&pid.equation).evaluate(answer);
+        assert!(approx(value.unwrap(), want), "{name}");
+        // The lever at R, P or N is no gear.
+        let lever = pid.no_value.covers(8.0) && pid.no_value.covers(9.0);
+        assert_eq!(lever, name == "Current gear");
+    }
     assert!(pack_names_cars("mg-mg5") && !pack_names_cars("renault-zoe-ph1"));
     // MG: nothing may ask the body control unit, see data/pids/mg-mg5.csv.
     for id in ["mg-mg4", "mg-mg5"] {
@@ -1510,7 +1540,7 @@ fn opendbc_packs_listen_for_their_cars() {
     let _lang = german();
     let listening: Vec<&str> = pack_names()
         .into_iter()
-        .filter(|n| pack_listens(n) && *n != "subaru-forester-2012")
+        .filter(|n| pack_listens(n) && !["subaru-forester-2012", "tesla-model-s-x"].contains(n))
         .collect();
     assert!(listening.len() >= 12, "{listening:?}");
     for id in &listening {
@@ -1538,7 +1568,7 @@ fn opendbc_packs_listen_for_their_cars() {
     );
     assert_eq!(
         listen_packs_for("Tesla", "Model S", 2015),
-        ["opendbc-tesla-s-x"]
+        ["tesla-model-s-x", "opendbc-tesla-s-x"]
     );
     assert_eq!(
         listen_packs_for("BYD", "Atto 3", 2023),
@@ -1548,7 +1578,7 @@ fn opendbc_packs_listen_for_their_cars() {
     // party bus that opendbc shares with the Model 3 and Y.
     assert_eq!(
         listen_packs_for("Tesla", "Model X", 2016),
-        ["opendbc-tesla-s-x"]
+        ["tesla-model-s-x", "opendbc-tesla-s-x"]
     );
     assert_eq!(
         listen_packs_for("Tesla", "Model X", 2024),
@@ -3512,10 +3542,27 @@ fn values_from_the_garage_are_found_through_others() {
     ];
     let sources = caruspex_record::Sources::default();
     assert_eq!(
-        sources.from_garage(&list),
+        sources.from_garage(&list, |_| false, |_| false),
         [true, true, false, false, false, true]
     );
-    assert_eq!(sources.from_garage(&list[2..5]), [false; 3]);
+    assert_eq!(
+        sources.from_garage(&list[2..5], |_| false, |_| false),
+        [false; 3]
+    );
+    // Also behind RAW(), behind a PID that a chain delivers, and behind a
+    // value with a chain of its own.
+    let list = [
+        value(1, "Raw", "", "RAW(val{Litres})"),
+        value(2, "Litres", "", "car{TankCapacity}"),
+        value(3, "Coolant", "", "[0105] + 1"),
+        value(4, "Level", "221001", "A"),
+        value(5, "Double", "", "RAW(val{Level}) * 2"),
+        value(6, "Air", "", "[010F]"),
+    ];
+    assert_eq!(
+        sources.from_garage(&list, |pid| pid == 0x05, |p| p.key == 4),
+        [true, true, true, true, true, false]
+    );
 }
 
 #[test]

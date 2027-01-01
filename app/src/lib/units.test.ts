@@ -16,9 +16,10 @@ import {
   shownConsumption,
   shownDigits,
   shownRange,
+  shownText,
   shownUnit,
-  toShown,
-  usualPrice,
+  tooMuch, toShown,
+  turned,
 } from "./units";
 
 afterEach(() => setUnits({ units: "metric", currency: "EUR" }));
@@ -91,6 +92,24 @@ describe("units", () => {
     expect(shownRange(0, 0, "km/h")).toEqual([0, 0]);
   });
 
+  it("shows an economy in km/l as the user counts it", () => {
+    setUnits({ units: "metric", currency: "EUR" });
+    expect(quantity(20, "km/l", 1)).toBe("5,0 l/100 km");
+    expect(fromShown(5, "km/l")).toBe(20);
+    expect(shownText("∞", "km/l")).toBe("0");
+    expect(tooMuch(0.08, "km/l")).toBe("> 100");
+    expect(tooMuch(5, "km/l")).toBeNull();
+    expect(tooMuch(0.08, "l")).toBeNull();
+    expect(shownText("∞", "km")).toBe("∞");
+    expect(turned("km/l")).toBe(true);
+    setUnits({ units: "us", currency: "USD" });
+    expect(toShown(10, "km/l")).toBeCloseTo(23.52, 2);
+    expect(shownUnit("km/l")).toBe("mpg");
+    expect(turned("km/l")).toBe(false);
+    setUnits({ units: "uk", currency: "GBP" });
+    expect(toShown(10, "km/l")).toBeCloseTo(28.25, 2);
+  });
+
   it("turns consumption into miles per gallon", () => {
     expect(consumptionNumber(6.5)).toMatch(/^6.5$/);
     setUnits({ units: "us" });
@@ -112,7 +131,7 @@ describe("units", () => {
 
   it("says rpm where scan tools do", async () => {
     expect(shownUnit("1/min")).toBe("1/min");
-    for (const code of ["zh", "ja", "ko"]) {
+    for (const code of ["zh", "zh-Hant", "ja", "ko"]) {
       await setLanguage(code);
       expect(quantity(850, "1/min")).toBe("850 rpm");
     }
@@ -121,11 +140,9 @@ describe("units", () => {
 
   it("writes money without converting it", () => {
     expect(money(12.5)).toContain("€");
-    expect(usualPrice()).toBe(1.799);
     setUnits({ units: "us", currency: "USD" });
     expect(currencySign()).toBe("$");
     expect(money(12.5)).toMatch(/12.50/);
-    expect(usualPrice()).toBe(0);
     expect(priceToShown(1)).toBeCloseTo(3.785, 3);
     expect(priceFromShown(priceToShown(0.95))).toBeCloseTo(0.95);
     setUnits({ units: "metric", currency: "JPY" });

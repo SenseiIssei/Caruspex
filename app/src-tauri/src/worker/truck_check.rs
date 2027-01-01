@@ -200,9 +200,10 @@ impl Worker {
     ) {
         let start = clock::sample_seconds();
         while clock::sample_seconds() - start < seconds && !self.cancelled() {
+            let began = clock::worker_now();
             let heard = self.with_truck(|s, link| {
                 s.listen(link, LISTEN_MS)?;
-                Ok::<_, String>(s.values())
+                Ok::<_, String>(s.fresh_values())
             });
             let values = match heard {
                 Some(Ok(values)) => values,
@@ -223,6 +224,7 @@ impl Worker {
                     _ => {}
                 }
             }
+            self.demo_round_over(began);
             self.emit_truck_values();
             progress(self, clock::sample_seconds() - start);
         }
@@ -286,6 +288,11 @@ impl Worker {
                 (25 + (70.0 * elapsed / total) as i32).min(95),
             );
         });
+        if self.link_over() {
+            // Half a check says nothing about the truck.
+            self.busy(false);
+            return;
+        }
         input.engine_hours = self
             .with_truck(|s, _| s.values())
             .and_then(|values| reading(&values, spn::ENGINE_HOURS));
@@ -459,6 +466,11 @@ impl Worker {
                 (45 + (50.0 * elapsed / seconds) as i32).min(95),
             );
         });
+        if self.link_over() {
+            // Half a check says nothing about the truck.
+            self.busy(false);
+            return;
+        }
         if !self.cancelled() {
             health.engine_hours = input.engine_hours;
             let report = run_truck_health_check(&health);
@@ -470,6 +482,15 @@ impl Worker {
         }
 
         let result = evaluate_used_truck(&input);
+        let truck_econ = result
+            .facts
+            .fuel_per_100km
+            .filter(|&v| v > 0.0)
+            .map(|v| 100.0 / v);
+        self.publish_derived_values(&[(
+            caruspex_record::BuiltInDerived::TruckFuelEconomy,
+            truck_econ,
+        )]);
         let row = used_truck_row(&input, &result);
         progress(self, w("Fertig", "Done"), 100);
         self.emit("used_car_result", json!({ "row": row }));
@@ -511,7 +532,8 @@ mod tests {
         let sink = Arc::new(Collect::default());
         let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
         worker.apply_settings(AppSettings::default());
-        let clock = DemoClock::new(600.0);
+        // Warm, and standing with the engine idling.
+        let clock = DemoClock::new(640.0);
         let options = DemoOptions {
             clock: Some(clock.source()),
             latency_scale: 0.0,

@@ -5,7 +5,8 @@
 
 .live-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .live-bar .btn { min-height: 40px; }
-.live-hint { max-width: 420px; text-align: end; }
+/* On a line of its own under the buttons. */
+.live-hint { flex: 1 0 100%; }
 
 .live-chart-card { padding: 16px 18px 14px; }
 
@@ -17,7 +18,6 @@
 }
 @container (max-width: 760px) {
   .live-split { grid-template-columns: minmax(0, 1fr); }
-  .live-hint { text-align: start; max-width: none; }
 }
 
 .live-list-box { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -154,7 +154,4 @@
   .live-bar .btn, .live-list-item { min-height: 44px; }
   .live-list-item input { width: 22px; height: 22px; }
   .live-limit { width: 44px; height: 44px; margin: -8px 0; }
-}
-@media (max-width: 640px) {
-  .live-list-item span { white-space: normal; }
 }

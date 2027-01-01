@@ -1,4 +1,4 @@
-<!-- en: 6e005ab5 -->
+<!-- en: 9db27e02 -->
 # Privacy
 
 Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen tracking.
@@ -20,13 +20,13 @@ Caruspex werkt op je eigen apparaat. Er is geen account, geen cloud en geen trac
 
 - **De updatecontrole**, alleen nadat je ja hebt gezegd. Die vraagt GitHub naar de nieuwste versie. Zoals bij elke website ziet
   GitHub je IP-adres. Er wordt niets over jou of de auto verstuurd.
+- **Een probleemrapport of het bestand van een volledige controle**, alleen als je op **Anoniem versturen** of **Bestand versturen** drukt. Het gaat naar mijn server in Duitsland en wordt daar uiterlijk na 30 dagen gewist, een kopie om de fout op te lossen uiterlijk na 180 dagen. De server ziet je IP-adres en slaat het niet op.
 - **Verder niets uit zichzelf.** Knoppen zoals *Melden op GitHub* openen alleen je browser.
-- **Wat was het uiteindelijk?** blijft op je apparaat. Druk je op **Delen**, dan zie je eerst de tekst, daarna opent GitHub of
-  je mailprogramma. Er staat geen VIN in, maar het is niet anoniem.
+- **Wat was het uiteindelijk?** blijft op je apparaat. Druk je op **Delen**, dan zie je eerst de tekst. Daarna stuur je hem anoniem naar mijn server, of open je GitHub of je mailprogramma; die twee manieren zijn niet anoniem. Er staat geen VIN in.
 - **[AI-programma's](AI-programs.md)**, alleen als je er een instelt: Caruspex geeft zijn antwoorden aan dat programma, en de
   meeste programma's sturen ze door naar de maker van de AI. Het VIN daarin is ingekort.
 - Adapters met wifi en netwerkkabels blijven in je lokale netwerk.
-- De iPhone-versie zoekt niet naar updates. Bij een testversie uit TestFlight gelden de regels van Apple.
+- Vanaf versie 0.42 vraagt ook de iPhone-versie uit TestFlight het voordat ze naar updates zoekt. Voor TestFlight gelden de regels van Apple.
 
 ## Voordat je iets doorgeeft
 

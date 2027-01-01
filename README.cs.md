@@ -58,8 +58,8 @@ Caruspex ukáže, co našel, jedno kliknutí připojí. Jen čte; závady maže 
 
 Jméno pochází od *haruspika*, římského věštce, který četl znamení z vnitřností. Caruspex čte ta z auta.
 
-Aplikace mluví 19 jazyky, rozhraní i každý text chybového kódu: anglicky, německy, španělsky,
-francouzsky, portugalsky, italsky, nizozemsky, polsky, česky, rusky, ukrajinsky, turecky, arabsky (zprava doleva), hebrejsky, čínsky,
+Aplikace mluví 20 jazyky, rozhraní i každý text chybového kódu: anglicky, německy, španělsky,
+francouzsky, portugalsky, italsky, nizozemsky, polsky, česky, rusky, ukrajinsky, turecky, arabsky (zprava doleva), hebrejsky, čínsky (zjednodušené i tradiční znaky),
 japonsky, korejsky, hindsky a indonésky. Řídí se jazykem systému, v nastavení ho lze přepnout nebo
 vynutit pro jedno spuštění přes `--language fr` a podobně. Jak se překlady vytvářejí a kontrolují, popisuje
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -170,7 +170,7 @@ candleLight, GVRET a CAN přes Wi-Fi byly zatím vyzkoušeny jen se simulovaným
 - S obyčejným ELM327 se Caruspex ptá každé řídicí jednotky postupně: motor, převodovka, ABS, airbag, přístrojový panel, klimatizace a další, u většiny aut od zhruba 2008.
 - Paměť závad pro každou jednotku s druhem poruchy (zkrat, přerušení, nevěrohodná hodnota ...), číslem dílu, verzí softwaru a hardwaru.
 - Seznamy adres pro VAG, BMW a Mini, Ford, Mazdu, GM, Toyotu, Nissan, Hyundai/Kii, Renault a PSA; pro vše ostatní prohledání obvyklých adres.
-- BMW a Mini od řady F s vlastním rozšířeným adresováním BMW přes 6F1 a prohledáním všech 128 diagnostických adres; chybové kódy ve formátu BMW tak, jak je ukazuje ISTA (např. 480A10).
+- BMW a Mini od řady F s vlastním rozšířeným adresováním BMW přes 6F1 a prohledáním všech 160 diagnostických adres; chybové kódy ve formátu BMW tak, jak je ukazuje ISTA (např. 480A10).
 - Mazání po jednotkách, s varováním.
 
 ![Všechny řídicí jednotky](docs/screenshot-ecus.png)
@@ -198,7 +198,7 @@ candleLight, GVRET a CAN přes Wi-Fi byly zatím vyzkoušeny jen se simulovaným
 - Nové rozhraní ve stylu Odysync: klidné, tmavé, s plynulými přechody.
 - Připojení krok za krokem s automatickým hledáním na všech portech a při nezdaru krátký kontrolní seznam pro daný druh připojení (ovladač, párování, zapalování, přenosová rychlost, klony adaptérů) s tím, co už Caruspex zjistil.
 - Režim pro začátečníky a profesionály: začátečníci vidí stránky pro každý den, dílenské nástroje (KKL, adaptace, surové příkazy, adresy) se objeví v profesionálním režimu.
-- 19 jazyků; nastavení se projeví hned.
+- 20 jazyků; nastavení se projeví hned.
 - Řekne vám, že je venku nová verze: při startu se zeptá GitHubu na nejnovější vydání a na nic jiného (žádná data
   o vás ani o autu); v nastavení lze vypnout.
 
@@ -231,6 +231,7 @@ Každé vozidlo s OBD-II nebo EOBD: v Evropě benzinová auta od roku 2001 a die
 - Jakýkoli **kabel KKL (VAG 409.1)**. Kabely založené na FTDI nebo CP2102 jsou na K-Line mnohem spolehlivější než
   nejlevnější klony; pro KWP1281 se doporučuje originální FTDI FT232RL.
   Také na telefonu s Androidem přes OTG adaptér, jen pro čtení (nové ve verzi 0.36, zatím nevyzkoušeno na autě).
+- Open-source **adaptér OpenDIAG** (ESP32-S3): ELM327 přes USB a Bluetooth LE a jeho ovladač J2534. Firmware v [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), deska v [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Zatím netestováno na autě.
 
 Proprietární rozhraní jako Delphi DS150E, Autocom nebo VAS 5054A nejsou podporována, nemluví ELM327.
 
@@ -275,7 +276,7 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
   navazování spojení bajt po bajtu, falešné brány zastupují ENET a DoIP, falešný ovladač J2534 pokrývá cestu PassThru
   a simulátor ELM327 v Pythonu umožňuje spuštění aplikace od začátku do konce.
 - **Jedna sada překladů**: jádro a rozhraní sdílejí stejné soubory překladů v
-  `translations/<code>/`, v 19 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
+  `translations/<code>/`, v 20 jazycích. Jádro hledá své texty podle anglického textu, rozhraní z týchž souborů
   sestavuje své katalogy.
 - **Pozná každé auto**: dekodér VIN s 1 280 kódy výrobců a katalog více než 8 800
   generací modelů od roku 1980 ukazují, které auto je připojeno a co s ním funguje.
@@ -291,7 +292,7 @@ VW, Audi, Seat a Škoda zhruba z let 2004 až 2012 používají VW TP 2.0 přes 
 | Jazyk | Rust (edice 2024) |
 | Rozhraní | Tauri 2 s React 19 a TypeScript, sestavováno přes Vite |
 | Knihovny | `serialport` (sériové porty), `btleplug` (Bluetooth LE), `libloading` (ovladače J2534) |
-| Lokalizace | Jedna sada souborů JSON v `translations/` pro jádro i rozhraní, 19 jazyků |
+| Lokalizace | Jedna sada souborů JSON v `translations/` pro jádro i rozhraní, 20 jazyků |
 | Sestavení | Workspace Cargo, npm pro rozhraní |
 | Testy | `cargo test` proti simulovaným jednotkám, falešným bránám a falešnému ovladači J2534 |
 | Nástroje | Python 3 (generátory kódu a tabulek, kontroly překladů, simulátor ELM327) |
@@ -305,12 +306,14 @@ Co se s Caruspexem zatím opravdu vyzkoušelo, poctivě vypsáno. Vše ostatní 
 | Auto | Rozhraní | Funguje | Zatím otevřené | Verze, zpráva |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | živé hodnoty, připravenost a závady přes OBD (auto nehlásí VIN) | změněno ve verzi 0.34.1, na autě zatím nepotvrzeno | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • VIN, připravenost a závady přes OBD<br>• přečtené závady: motor, ABS, airbag, klimatizace, přístrojová deska, imobilizér, komfortní systém | vyzkoušeno s vlastním sestavením autora zprávy, zatím ne s vydanou verzí | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, připravenost a závady přes OBD | jednotlivé řídicí jednotky | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Kabel KKL, VAG 409.1, FTDI FT232R | • přečtené závady: motor, ABS, airbag, přístrojová deska<br>• odpovídá: imobilizér<br>• bloky měřených hodnot | • nenalezeno: klimatizace<br>• změněno ve verzi 0.30.0, na autě zatím nepotvrzeno | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Kabel KKL, FTDI FT232R | • přečtené závady: motor, ABS, airbag, přístrojová deska<br>• odpovídá: imobilizér<br>• bloky měřených hodnot | • odpovídá jen někdy: ABS<br>• nenalezeno: klimatizace<br>• změněno ve verzi 0.30.0, na autě zatím nepotvrzeno | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), se záznamem |
 | BMW i4 G26 | Síťový kabel ENET | • řídicí jednotky s jejich závadami: 28<br>• vysokonapěťová baterie a stav kilometrů | hodnoty OBD přes tento kabel | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), se záznamem |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | živé hodnoty, připravenost a závady přes OBD (auto nehlásí VIN) | jednotlivé řídicí jednotky | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | živé hodnoty, připravenost a závady přes OBD (auto nehlásí VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | Kabel KKL, VAG 409.1, CH340 | • přečtené závady: motor, ABS, airbag, klimatizace, přístrojová deska, komfortní systém<br>• závady smazány: motor, ABS, airbag, klimatizace, komfortní systém | • odpovídá jen někdy: airbag, klimatizace<br>• vyzkoušeno s vlastním sestavením autora zprávy, zatím ne s vydanou verzí | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | žádné, test adaptéru bez auta | OBDLink s čipem STN2232 | čip, firmware a příkazy rozpoznány |  |  |
 |  | všechny ostatní adaptéry a rozhraní |  | zatím nevyzkoušeno na skutečném autě |  |
 
@@ -329,9 +332,9 @@ Caruspex je hobby projekt, na kterém pracuji ve volném čase. Některé věci 
   - elektromobily, především Tesla Model S a X, BYD, Xpeng a NIO.
 - **Sdílejte záznam.** Zaznamenejte v aplikaci relaci a použijte **Sdílet záznam**: odstraní osobní údaje a ukáže vám, co zůstane, dřív než cokoli opustí váš počítač. Záznamy přesně ukazují, jak auto odpovídá, a díky nim ho mohu podporovat, aniž bych ho tu měl.
 - **Upozorněte mě na volné zdroje.** Chybové kódy výrobců (například BMW, Opel, Renault, PSA a Volvo), přesné umístění zásuvky OBD a signály pro další auta se do projektu dostanou jen ze zdrojů, které se smějí volně používat (CC0, CC BY, CC BY-SA, MIT nebo volné dílo). Pokud nějaký znáte, založte issue s odkazem. Pomůže i informace, kde je zásuvka ve vašem autě.
-- **Vylepšete překlad.** Caruspex mluví 19 jazyky a většinu z nich zatím nezkontroloval žádný rodilý mluvčí. Pokud něco ve vašem jazyce zní divně, [translations/TRANSLATING.md](translations/TRANSLATING.md) ukazuje, jak to opravit.
+- **Vylepšete překlad.** Caruspex mluví 20 jazyky a většinu z nich zatím nezkontroloval žádný rodilý mluvčí. Pokud něco ve vašem jazyce zní divně, [translations/TRANSLATING.md](translations/TRANSLATING.md) ukazuje, jak to opravit.
 - **Kód.** Pull requesty jsou vítány, viz [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Kupte mi kávu.** Caruspex je zdarma a zdarma zůstane. Pokud vám ušetřil cestu do servisu, můžete ho podpořit na [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) nebo [Ko-fi](https://ko-fi.com/senseiissei).
+- **Kupte mi kávu.** Caruspex je zdarma a zdarma zůstane. Pokud vám ušetřil cestu do servisu, můžete ho podpořit na [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) nebo [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -347,7 +350,7 @@ Hotové balíčky jsou na [stránce vydání](https://github.com/SenseiIssei/Car
 | macOS 13 a novější, Apple Silicon | `Caruspex-<version>-macos.dmg` | Přetáhněte aplikaci do Aplikací |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` a spustit |
 | Debian a Ubuntu, 64bitový | `Caruspex-<version>-linux-amd64.deb` | Instalace přes `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 a novější (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Otevřete soubor a jednou povolte prohlížeči instalovat neznámé aplikace. Android se ptá, protože aplikace nepochází z Obchodu Play. |
+| Android 8 a novější (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Otevřete soubor a jednou povolte prohlížeči instalovat neznámé aplikace. Android se ptá, protože aplikace nepochází z Obchodu Play. |
 | Jen nástroj příkazového řádku | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Pro skripty a servery, bez rozhraní |
 
 Balíčky zatím nejsou podepsané, proto se systém jednou zeptá. Windows: "Další informace", pak "Přesto spustit". macOS: po prvním pokusu Nastavení systému, Soukromí a zabezpečení, "Přesto otevřít".
@@ -457,7 +460,7 @@ npm --prefix app run build
 ```
 
 První dvě jsou formátování a lintování. `tools/i18n_rust.py --strict` selže, když text v jádru chybí v
-souborech překladů nebo když chybí překlad v některém z 19 jazyků; sestavení rozhraní kontroluje své vlastní
+souborech překladů nebo když chybí překlad v některém z 20 jazyků; sestavení rozhraní kontroluje své vlastní
 texty stejně, když je nastaveno `I18N_STRICT=1`. Spusťte `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` a
 `gen_pids.py` pro obnovení generovaných tabulek; CI selže, pokud se liší od toho, co je v repozitáři.
 
@@ -543,7 +546,7 @@ crates/caruspex-mcp/        Server MCP pro programy s AI (caruspex_cli mcp)
 crates/caruspex-cli/        Nástroj příkazového řádku, s testy podle vzorových souborů
 app/src/                    Rozhraní: React 19 a TypeScript (stránky, shell, stav, zpráva, i18n)
 app/src-tauri/              Aplikace Tauri: okno, příkazy, kontrola aktualizací, volby příkazového řádku
-translations/               Společné soubory překladů pro jádro a rozhraní, 19 jazyků
+translations/               Společné soubory překladů pro jádro a rozhraní, 20 jazyků
 data/                       Katalog vozidel jako ručně udržované CSV, zdroje řídicích jednotek a PID
 tools/                      Generátory, kontroly překladů, skripty balení, vydání a snímků obrazovky, simulátor ELM327
 docs/                       Snímky obrazovky pro README
@@ -589,10 +592,11 @@ Kód, data a překlady:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Hlášení ze skutečných aut a počítačů, která vedla k opravě: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Hlášení ze skutečných aut a počítačů, která vedla k opravě: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -620,5 +624,6 @@ Kód je pod licencí MIT, viz [LICENSE](LICENSE). Knihovny obsažené v programe
 - Kódy motorů z článků Wikipedie, CC BY-SA 4.0 ([data/engines](data/engines), s článkem a verzí v každém řádku).
 - Kódy výrobců z VIN ověřené v [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (volné dílo) a [Wikidata](https://www.wikidata.org) (CC0); kódy, které má jen [seznam WMI na Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29), jsou pod CC BY-SA 4.0 a leží zvlášť v [data/wmi](data/wmi). Modely podle VIN vycházejí z počtů v otevřených registrech vozidel Nového Zélandu (NZTA Waka Kotahi), Finska (Traficom), Ukrajiny (ministerstvo vnitra) a Španělska (DGT), CC BY; čísla rámu vozů pro Japonsko také ze seznamů japonského ministerstva dopravy [MLIT](https://www.mlit.go.jp/jidosha/), upraveno, Public Data License 1.0.
 - Rozměry vozidel z [Wikidat](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Čínské, japonské a korejské názvy značek a modelů z [Wikidat](https://www.wikidata.org), CC0; tradiční a zjednodušené znaky z [databáze Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Písma pod licencí SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

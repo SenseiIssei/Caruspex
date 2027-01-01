@@ -12,7 +12,14 @@ const NO_VALUES: &str = "The car gave no live values. Is the ignition on?";
 /// Ends with code 4 when the car gave no value.
 pub(crate) fn live(elm: &mut Elm327, as_json: bool) -> i32 {
     let mut obd = Obd2::new(elm);
-    let values = obd.read_live_values(caruspex_data::pids::default_live_pids());
+    // A car says no to each value it does not have, and that takes time.
+    let supported = obd.supported_pids();
+    let pids: Vec<i32> = caruspex_data::pids::default_live_pids()
+        .iter()
+        .copied()
+        .filter(|pid| supported.is_empty() || supported.contains(pid))
+        .collect();
+    let values = obd.read_live_values(&pids);
     // Like the other commands the car could not serve.
     let code = if values.is_empty() { 4 } else { 0 };
     if as_json {

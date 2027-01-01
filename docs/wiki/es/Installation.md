@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # Instalación
 
 Todas las versiones están en la [página de versiones](https://github.com/SenseiIssei/Caruspex/releases/latest). Los enlaces de abajo descargan
@@ -10,12 +10,15 @@ siempre la más reciente. Descarga Caruspex solo desde ahí: las copias de otros
 | macOS 13 y posteriores, Apple Silicon | [Imagen de disco](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | no hay versión para Intel |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | funciona en casi todas las distribuciones |
 | Debian, Ubuntu | [paquete .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 y posteriores | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM de 64 bits, es decir, casi todos los móviles |
+| Android 8 y posteriores | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM de 64 bits, es decir, casi todos los móviles |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | en pruebas mediante TestFlight, no está en la App Store |
 
 Los paquetes de Windows y macOS **no están firmados con un certificado de pago**, así que el sistema pregunta una vez antes del primer
 arranque. Cómo asegurarte de que un archivo es el auténtico está en
 [Actualizaciones y comprobar descargas](Updates-and-verifying-downloads.md).
+
+Todos los paquetes vienen de GitHub, al que no siempre se puede acceder desde China continental. Si la descarga se corta, vuelve a intentarlo
+más tarde o con otra red. No hay ninguna copia oficial en otro sitio. Si el archivo te lo ha pasado otra persona, compruébalo antes de abrirlo.
 
 ## Windows
 

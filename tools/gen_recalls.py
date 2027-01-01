@@ -128,6 +128,10 @@ RENAMED = [(brand, re.compile(name, re.I), means) for brand, name, means in (
     ("Renault", r"KANGOO EXPRESS", "Kangoo"),
     ("Renault", r"MEGANE E-TECH (PLUG-IN )?HYBRID", "Megane"),
     ("Toyota", r"COROLLA MATRIX", "Matrix"),
+    ("Volkswagen", r"(GTI|R32)$", "Golf"),  # models of their own in the USA
+    ("Volkswagen", r"CABRIO$", "Golf Cabriolet"),
+    ("Volkswagen", r"GRAND CALIFORNIA", "Crafter"),
+    ("Škoda", r"OCTAVIA COMBI", "Octavia"),  # the catalog has the name for the one of 1961
 )]
 # Built in the years of the data, but not sold in the two countries: there a "Beetle" is the New
 # Beetle and a "Tourneo" no Chinese Transit Custom.
@@ -537,8 +541,10 @@ def do_selftest() -> int:
               ("VOLKSWAGEN", "BEETLE", 2002, True), ("FORD", "POLICE INTERCEPTOR UTILITY", 2014, True),
               ("CHEVROLET", "T SERIES", 2007, True), ("JEEP", "GR. CHEROKEE", 2007, False),
               ("AUDI", "S6 SPORTBACK E-TRON", 2025, True), ("RENAULT", "KANGOO EXPRESS Z.E.", 2015, False),
-              ("RENAULT", "MEGANE E-TECH PLUG-IN HYBRID", 2021, False))],
-         [["New Beetle I"], ["Explorer V"], [], ["Grand Cherokee WK"], ["A6 e-tron C9"], ["Kangoo II"], ["Mégane IV"]]),
+              ("RENAULT", "MEGANE E-TECH PLUG-IN HYBRID", 2021, False), ("VOLKSWAGEN", "GTI", 2022, True),
+              ("VOLKSWAGEN", "CABRIO", 2000, True), ("SKODA", "OCTAVIA COMBI", 2015, False))],
+         [["New Beetle I"], ["Explorer V"], [], ["Grand Cherokee WK"], ["A6 e-tron C9"], ["Kangoo II"], ["Mégane IV"], ["Golf VIII"],
+          ["Golf Cabriolet III"], ["Octavia III"]]),
         ("an apostrophe of an old text", readable("THE DRIVER\x92S SEAT"), "THE DRIVER\u2019S SEAT"),
         ("a new sample adds to the old one",
          joined([["A", "FORD", "KA", "2010", "3"], ["A", "FORD", "KUGA", "2010", "1"], ["B", "", "", "", "0"]],

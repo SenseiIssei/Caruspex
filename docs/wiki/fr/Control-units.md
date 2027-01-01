@@ -30,7 +30,7 @@ Caruspex prend la liste d'adresses de la marque détectée. Vous pouvez aussi ch
 |---|---|
 | la plupart des voitures à partir de 2008 environ | ELM327 ou OBDLink sur CAN (UDS) |
 | VW, Audi, Seat, Skoda, environ 2004 à 2012 | VW TP 2.0 via un adaptateur ou une interface CAN |
-| VW, Audi, Seat, Skoda, environ 1990 à 2004 | câble KKL, voir [Anciennes VW et BMW](Older-VW-and-BMW-cars.md) |
+| VW, Audi, Seat, Skoda, environ 1990 à 2004 | OBDLink, câble KKL, voir [Anciennes VW et BMW](Older-VW-and-BMW-cars.md) |
 | BMW et Mini à partir de la série F | câble ENET ou ELM327 |
 | voitures avec DoIP, à partir de 2016 environ | câble réseau ; les listes d'adresses sont encore courtes |
 | camions et bus | SAE J1939 |

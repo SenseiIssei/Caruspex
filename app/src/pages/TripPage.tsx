@@ -31,6 +31,7 @@ import {
   useUnits,
 } from "../lib/units";
 import { carValue, useActiveCar } from "../state/carAccess";
+import { FUEL_ECONOMY_TIME_WINDOW_KEY, kmPerLToLitresPer100Km } from "../state/derivedValues";
 import { openTripPrice, tankPrice, type TripPrice } from "../state/fuelPrice";
 import { addTrip } from "../state/garage";
 import { activeEngine, loadPrice, saveEngine, savePrice, useEngineSetup, type EngineSetup } from "../state/tripSetup";
@@ -80,6 +81,7 @@ export default function TripPage() {
   const [locked, setLocked] = useState(false);
   const [summary, setSummary] = useState<TripSummary | null>(null);
   const [eco, setEco] = useState<{ score: number; caption: string; text: string } | null>(null);
+  const [timeWindowKmPerL, setTimeWindowKmPerL] = useState<number | null>(null);
 
   const supported = useRef(new Set<number>());
   const wasConnected = useRef(false);
@@ -114,6 +116,17 @@ export default function TripPage() {
   const lostWhile = useRef<{ running: boolean } | null>(null);
   useBackendEvent("closed", ({ lost }) => {
     lostWhile.current = lost ? { running: label === "pause" } : null;
+    if (!lost) setTimeWindowKmPerL(null);
+  });
+  useBackendEvent("live_values", ({ rows }) => {
+    for (const row of rows) {
+      if (row.pid !== FUEL_ECONOMY_TIME_WINDOW_KEY) continue;
+      if (!row.reason && Number.isFinite(row.value) && row.value > 0) {
+        setTimeWindowKmPerL(row.value);
+      } else {
+        setTimeWindowKmPerL(null);
+      }
+    }
   });
   // Kept over a lost link, after which the trip goes on.
   const offered = useSession((s) => s.supportedPids);
@@ -183,9 +196,11 @@ export default function TripPage() {
   });
 
   const run = async () => {
-    const pids = TRIP_PIDS.filter((pid) => supported.current.size === 0 || supported.current.has(pid));
+    // Pass TRIP_PIDS through the worker's resolver, which keeps overridden
+    // PIDs (e.g. a Mode 22 [012F] chain) and skips unsupported native PIDs.
     await call("trip_start");
-    await startLive("trip", pids);
+    await startLive("trip", [...TRIP_PIDS]);
+    await call("start_custom_poll", { keys: [FUEL_ECONOMY_TIME_WINDOW_KEY] });
     setLabel("pause");
     setLocked(true);
   };
@@ -206,6 +221,7 @@ export default function TripPage() {
     if (!liveRunning("trip")) setLabel("start");
     setSummary(null);
     setEco(null);
+    setTimeWindowKmPerL(null);
   };
 
   const rebuildIfIdle = () => {
@@ -341,6 +357,15 @@ export default function TripPage() {
           caption={tr("Verbrauch im Schnitt")}
           value={s ? consumptionNumber(s.averageLitresPer100Km) : undefined}
           unit={s ? consumptionUnit() : undefined}
+        />
+        <StatTile
+          icon="fuel"
+          caption={t("caruspex::LivePage", "Verbrauch im Zeitfenster")}
+          value={(() => {
+            const l100 = kmPerLToLitresPer100Km(timeWindowKmPerL);
+            return l100 !== null ? consumptionNumber(l100) : undefined;
+          })()}
+          unit={kmPerLToLitresPer100Km(timeWindowKmPerL) !== null ? consumptionUnit() : undefined}
         />
         <StatTile icon="fuel" caption={tr("Kraftstoff verbraucht")} value={s ? num(toShown(s.fuelLitres, "l"), 2) : undefined} unit={s ? shownUnit("l") : undefined} />
         <StatTile icon="file" caption={tr("Kosten")} value={s ? (price > 0 ? moneyNumber(s.cost) : "--") : undefined} unit={s ? currencySign() : undefined} />

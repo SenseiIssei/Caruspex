@@ -1,0 +1,7 @@
+{
+ "c-ford30-1": "BECMB / EPM",
+ "c-ford30-2": "DACMC",
+ "c-ford30-3": "RFR",
+ "c-ford30-4": "第二条 CAN 总线（针脚 3 和 11）",
+ "c-ford30-5": "适配器无法设置这条 CAN 总线的速率。"
+}

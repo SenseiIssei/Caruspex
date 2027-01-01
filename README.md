@@ -61,8 +61,8 @@ Caruspex lists what it found, one click connects. It reads; it only clears fault
 
 The name comes from the *haruspex*, the Roman seer who read omens from the entrails. Caruspex reads the car's.
 
-The application speaks 19 languages, the interface and every fault code text alike: English, German, Spanish,
-French, Portuguese, Italian, Dutch, Polish, Czech, Russian, Ukrainian, Turkish, Arabic and Hebrew (right to left), Chinese,
+The application speaks 20 languages, the interface and every fault code text alike: English, German, Spanish,
+French, Portuguese, Italian, Dutch, Polish, Czech, Russian, Ukrainian, Turkish, Arabic and Hebrew (right to left), Chinese (simplified and traditional),
 Japanese, Korean, Hindi and Indonesian. It follows the system language, can be switched in the settings, or
 forced per run with `--language fr` and so on. How translations are made and checked is in
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -178,7 +178,7 @@ ENET over Wi-Fi have only been tried against simulated devices so far, not with 
 - With a plain ELM327, Caruspex asks every control unit one by one: engine, gearbox, ABS, airbag, instrument cluster, climate and more, on most cars from about 2008.
 - Fault memory per unit with the failure type (short circuit, open circuit, implausible ...), part number, software and hardware version.
 - Address lists for VAG, BMW and Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault and PSA; for everything else a sweep over the usual addresses.
-- BMW and Mini from the F series on with BMW's own extended addressing over 6F1, plus a sweep over all 128 diagnostic addresses; fault codes in BMW's format as ISTA shows them (e.g. 480A10).
+- BMW and Mini from the F series on with BMW's own extended addressing over 6F1, plus a sweep over all 160 diagnostic addresses; fault codes in BMW's format as ISTA shows them (e.g. 480A10).
 - Clearing per unit, with a warning.
 
 ![All control units](docs/screenshot-ecus.png)
@@ -206,7 +206,7 @@ ENET over Wi-Fi have only been tried against simulated devices so far, not with 
 - A new interface in the style of Odysync: calm, dark, with smooth transitions.
 - Step-by-step connecting with an automatic search over all ports, and when it fails a short checklist for that kind of connection (driver, pairing, ignition, bit rate, clone adapters) with what Caruspex already found out.
 - Beginner and pro mode: beginners see the everyday pages, the workshop tools (KKL, adaptation, raw commands, addresses) appear in pro mode.
-- 19 languages; settings apply immediately.
+- 20 languages; settings apply immediately.
 - Updates itself: at start it asks GitHub for the newest release and nothing else (no data about you or the car).
   A newer version is downloaded from the GitHub releases, installed only if its signature matches one of the two
   keys built into the app, and Caruspex restarts; it asks first unless "Install updates automatically" is on. Both
@@ -241,6 +241,9 @@ Pure electric cars do not have to offer OBD-II emissions data. Some answer partl
 - Any **KKL cable (VAG 409.1)**. FTDI or CP2102 based cables are far more reliable on the K-Line than the
   cheapest clones; for KWP1281 a genuine FTDI FT232RL is recommended.
   On an Android phone with an OTG adapter too, for reading only (new in 0.36, not tried on a car yet).
+- The open-source **OpenDIAG adapter** (ESP32-S3): ELM327 over USB and Bluetooth LE, and its J2534 driver. Firmware in
+  [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), board in
+  [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Not yet tested with a car.
 
 Proprietary interfaces such as Delphi DS150E, Autocom or VAS 5054A are not supported, they do not speak ELM327.
 
@@ -285,7 +288,7 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
   byte-by-byte handshake, fake gateways stand in for ENET and DoIP, a fake J2534 driver covers the PassThru path,
   and a Python ELM327 simulator allows end-to-end runs of the app.
 - **One set of translations**: the core and the interface share the same translation files in
-  `translations/<code>/`, in 19 languages. The core looks its texts up by the English text, the interface builds
+  `translations/<code>/`, in 20 languages. The core looks its texts up by the English text, the interface builds
   its catalogs from the same files.
 - **Recognises every car**: a VIN decoder with 1,280 manufacturer codes and a catalog of more than 8,800
   model generations since 1980 tell which car is connected and what works with it.
@@ -301,7 +304,7 @@ VW, Audi, Seat and Skoda from about 2004 to 2012 use VW TP 2.0 over CAN. The app
 | Language | Rust (edition 2024) |
 | Interface | Tauri 2 with React 19 and TypeScript, built with Vite |
 | Libraries | `serialport` (serial ports), `btleplug` (Bluetooth LE), `libloading` (J2534 drivers) |
-| Localization | One set of JSON files in `translations/` for core and interface, 19 languages |
+| Localization | One set of JSON files in `translations/` for core and interface, 20 languages |
 | Build | Cargo workspace, npm for the interface |
 | Tests | `cargo test` against simulated ECUs, fake gateways and a fake J2534 driver |
 | Tooling | Python 3 (code and table generators, translation checks, ELM327 simulator) |
@@ -315,12 +318,14 @@ What has really been tried with Caruspex so far, listed honestly. Everything els
 | Car | Interface | Works | Still open | Version, report |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | live values, readiness and faults over OBD (the car reports no VIN) | changed in 0.34.1, not yet confirmed on the car | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • VIN, readiness and faults over OBD<br>• faults read: engine, ABS, airbag, climate control, instrument cluster, immobiliser, comfort system | tried with the reporter's own build, not yet with a release | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, readiness and faults over OBD | single control units | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL cable, VAG 409.1, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL cable, FTDI FT232R | • faults read: engine, ABS, airbag, instrument cluster<br>• answers: immobiliser<br>• measuring blocks | • answers only sometimes: ABS<br>• not found: climate control<br>• changed in 0.30.0, not yet confirmed on the car | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), with log |
 | BMW i4 G26 | ENET network cable | • 28 control units with their faults<br>• high-voltage battery and odometer | OBD values over this cable | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), with log |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | live values, readiness and faults over OBD (the car reports no VIN) | single control units | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | live values, readiness and faults over OBD (the car reports no VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL cable, VAG 409.1, CH340 | • faults read: engine, ABS, airbag, climate control, instrument cluster, comfort system<br>• faults cleared: engine, ABS, airbag, climate control, comfort system | • answers only sometimes: airbag, climate control<br>• tried with the reporter's own build, not yet with a release | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | none, adapter test without a car | OBDLink with the STN2232 chip | chip, firmware and commands recognised |  |  |
 |  | every other adapter and interface |  | not yet tested on a real car |  |
 
@@ -339,9 +344,9 @@ Caruspex is a hobby project I work on in my free time. Some things I cannot do o
   - electric cars, above all Tesla Model S and X, BYD, Xpeng and NIO.
 - **Share a recording.** Record a session in the app and use **Share recording**: it removes personal data and shows you what stays before anything leaves your computer. Recordings show exactly how a car answers and let me support it without having it here.
 - **Point me to free sources.** Manufacturer fault codes (for example BMW, Opel, Renault, PSA and Volvo), the exact spot of the OBD socket and signals for more cars only go in from sources that may be used freely (CC0, CC BY, CC BY-SA, MIT or public domain). If you know one, open an issue with the link. Telling me where the socket sits in your own car helps too.
-- **Improve a translation.** Caruspex speaks 19 languages, and no native speaker has checked most of them yet. If something reads oddly in your language, [translations/TRANSLATING.md](translations/TRANSLATING.md) shows how to fix it.
+- **Improve a translation.** Caruspex speaks 20 languages, and no native speaker has checked most of them yet. If something reads oddly in your language, [translations/TRANSLATING.md](translations/TRANSLATING.md) shows how to fix it.
 - **Code.** Pull requests are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Buy me a coffee.** Caruspex is free and stays free. If it saved you a trip to the workshop, you can support it on [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) or [Ko-fi](https://ko-fi.com/senseiissei).
+- **Buy me a coffee.** Caruspex is free and stays free. If it saved you a trip to the workshop, you can support it on [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) or [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -357,7 +362,7 @@ Ready-made packages are on the [releases page](https://github.com/SenseiIssei/Ca
 | macOS 13 and newer, Apple Silicon | `Caruspex-<version>-macos.dmg` | Drag the app to Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` and start it |
 | Debian and Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Install with `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 and newer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store. |
+| Android 8 and newer (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store. |
 | Command-line tool only | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | For scripts and servers, no interface |
 
 The packages are not signed yet, so the system asks once. Windows: "More info", then "Run anyway". macOS: after the first try, System Settings, Privacy & Security, "Open Anyway".
@@ -469,7 +474,7 @@ npm --prefix app run build
 ```
 
 The first two are formatting and lints. `tools/i18n_rust.py --strict` fails when a text in the core is missing from
-the translation files or a translation is missing in one of the 19 languages; the interface build checks its own
+the translation files or a translation is missing in one of the 20 languages; the interface build checks its own
 texts the same way when `I18N_STRICT=1` is set. Run `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` and
 `gen_pids.py` to refresh the generated tables; the CI fails if they differ from what is checked in.
 
@@ -555,7 +560,7 @@ crates/caruspex-mcp/        The MCP server for AI programs (caruspex_cli mcp)
 crates/caruspex-cli/        The command-line tool, with its golden-file tests
 app/src/                    The interface: React 19 and TypeScript (pages, shell, state, report, i18n)
 app/src-tauri/              The Tauri application: window, commands, updater, command-line options
-translations/               Shared translation files for core and interface, 19 languages
+translations/               Shared translation files for core and interface, 20 languages
 data/                       The vehicle catalog as hand-maintained CSV, control unit and PID sources
 tools/                      Generators, translation checks, packaging, release and screenshot scripts, ELM327 simulator
 docs/                       Screenshots of the README
@@ -601,10 +606,11 @@ Code, data and translations by:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Reports from real cars and computers that led to a fix: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Reports from real cars and computers that led to a fix: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -632,5 +638,6 @@ The code is under the MIT licence, see [LICENSE](LICENSE). The libraries in the 
 - Engine codes from Wikipedia articles, CC BY-SA 4.0 ([data/engines](data/engines), with article and revision in every row).
 - VIN manufacturer codes checked against [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (public domain) and [Wikidata](https://www.wikidata.org) (CC0), model codes and shared codes against counts from the [NHTSA complaints](https://www.nhtsa.gov/nhtsa-datasets-and-apis) (public domain) and the Dutch vehicle register RDW (CC0); the codes that only the [WMI list on Wikibooks](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) has are under CC BY-SA 4.0 and kept apart in [data/wmi](data/wmi). Models named from the VIN come from counts in the open vehicle registers of New Zealand (NZTA Waka Kotahi), Finland (Traficom), Ukraine (Ministry of Internal Affairs) and Spain (DGT), CC BY; frame numbers of cars built for Japan also from the lists of the Japanese transport ministry [MLIT](https://www.mlit.go.jp/jidosha/), edited, Public Data License 1.0.
 - Vehicle dimensions from [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Chinese, Japanese and Korean names of brands and models from [Wikidata](https://www.wikidata.org), CC0; traditional and simplified characters from the [Unihan database](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Fonts under the SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

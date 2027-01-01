@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "Kontrol ünitesine bağlı adaptör üzerinden soruluyor. Canlı değerler bu sırada duraklatılır ...",
+ "c-vag-adapter-2": "Bağlı adaptör bu kontrol ünitelerine ulaşamıyor. Bu, bir OBDLink veya KKL kablosuyla olur.",
+ "c-vag-adapter-3": "Bağlı araç, bu markaların kontrol ünitelerine sahip bir VW, Audi, Seat veya Skoda değil.",
+ "c-vag-adapter-4": "Bağlı adaptör üzerinden Caruspex burada yalnızca okur. Silme, aktüatör testi ve temel ayarlar PC veya Mac'te bir KKL kablosuyla çalışır."
+}

@@ -1,0 +1,6 @@
+{
+ "c-kkl-cable-1": "Para los BMW de la serie E está la página BMW por K-Line.",
+ "c-kkl-cable-2": "Cable KKL",
+ "c-kkl-cable-3": "De este puerto solo vuelve lo que ha enviado el propio Caruspex. Es lo que hace un cable KKL: no lleva ningún ELM327.",
+ "c-kkl-cable-4": "Este puerto solo devuelve lo enviado, como hace un cable KKL. Ese cable habla directamente con las unidades de control (VW, Audi, Seat, Skoda). Caruspex también se conecta por él: elige el cable KKL como adaptador."
+}

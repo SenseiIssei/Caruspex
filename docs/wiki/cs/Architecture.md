@@ -1,4 +1,4 @@
-<!-- en: 0492ee84 -->
+<!-- en: db23fa71 -->
 # Architektura
 
 Caruspex je jeden Cargo workspace v Rustu s aplikací Tauri nahoře. Rozhraní je v Reactu a TypeScriptu ve webovém
@@ -37,7 +37,7 @@ flowchart TD
 | `caruspex-demo` | demo auto a nákladní vůz |
 | `caruspex-tune` | simulátor tuningu, bez jakékoli cesty do auta |
 | `caruspex-pdf` | malý zapisovač PDF |
-| `caruspex-i18n` | 19 jazyků |
+| `caruspex-i18n` | 20 jazyků |
 | `caruspex-mcp`, `caruspex-local` | server pro programy s AI a spojení mezi ním a otevřenou aplikací |
 | `caruspex-cli`, `caruspex-dtc`, `caruspex-web` | nástroj pro příkazový řádek, vyhledávání kódů, verze pro prohlížeč |
 | `app/src-tauri` | aplikace: okno, pracovní vlákno, nastavení, garáž, aktualizace |

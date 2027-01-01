@@ -12,7 +12,7 @@ const camera = () => ({ flyTo: vi.fn(), lookFrom: vi.fn() });
 describe("arriving in the X-ray view", () => {
   it("a zone waits for the car, and goes before the view of the last visit", () => {
     const arrival = new Arrival();
-    arrival.want(CarZone.Exhaust);
+    arrival.want({ zone: CarZone.Exhaust });
     const scene = camera();
     arrival.look(scene, layout, before);
     expect(scene.flyTo).toHaveBeenCalledExactlyOnceWith(zoneAnchor(layout, CarZone.Exhaust));
@@ -21,8 +21,8 @@ describe("arriving in the X-ray view", () => {
 
   it("is shown once, the newest one", () => {
     const arrival = new Arrival();
-    arrival.want(CarZone.Exhaust);
-    arrival.want(CarZone.Cooling);
+    arrival.want({ zone: CarZone.Exhaust });
+    arrival.want({ zone: CarZone.Cooling });
     const scene = camera();
     arrival.look(scene, layout);
     arrival.look(scene, layout);
@@ -31,7 +31,7 @@ describe("arriving in the X-ray view", () => {
 
   it("without a zone the last view comes back, and a zone is forgotten when the page is left", () => {
     const arrival = new Arrival();
-    arrival.want(CarZone.Exhaust);
+    arrival.want({ zone: CarZone.Exhaust });
     arrival.forget();
     const scene = camera();
     arrival.look(scene, layout, before);

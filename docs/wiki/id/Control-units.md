@@ -34,7 +34,7 @@ pemindaian lengkap disimpan di [garasi](Garage-and-backup.md) dan dibandingkan d
 |---|---|
 | kebanyakan mobil mulai sekitar 2008 | ELM327 atau OBDLink lewat CAN (UDS) |
 | VW, Audi, Seat, Skoda, sekitar 2004 sampai 2012 | VW TP 2.0 lewat adaptor atau antarmuka CAN |
-| VW, Audi, Seat, Skoda, sekitar 1990 sampai 2004 | kabel KKL, lihat [Mobil VW dan BMW lama](Older-VW-and-BMW-cars.md) |
+| VW, Audi, Seat, Skoda, sekitar 1990 sampai 2004 | OBDLink, kabel KKL, lihat [Mobil VW dan BMW lama](Older-VW-and-BMW-cars.md) |
 | BMW dan Mini mulai seri F | kabel ENET atau ELM327 |
 | mobil dengan DoIP, mulai sekitar 2016 | kabel jaringan; daftar alamatnya masih pendek |
 | truk dan bus | SAE J1939 |

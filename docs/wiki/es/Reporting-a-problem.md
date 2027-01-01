@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: c2b7611d -->
 # Informar de un problema
 
 ## La forma fácil
@@ -10,8 +10,9 @@ Pulsa **Informar de un problema** en la barra de título o en los ajustes. Carus
 |---|---|
 | **Informar en GitHub** | el informe es público, con el nombre de tu cuenta |
 | **Enviar por correo** | solo lo recibo yo, con tu dirección de correo |
+| **Enviar de forma anónima** | solo lo recibo yo, sin tu nombre; el servidor ve tu dirección IP y no la guarda |
 
-También puedes copiarlo o guardarlo. Caruspex todavía no puede enviar un informe de forma anónima, porque no hay un servidor para ello. Un informe largo va comprimido, como una sola palabra larga al final. Si aun así es demasiado largo, Caruspex lo copia y dice dónde pegarlo.
+También puedes copiarlo o guardarlo. Si no se puede llegar al servidor, el informe espera en tu aparato y sale más tarde. Un informe largo va comprimido, como una sola palabra larga al final. Si aun así es demasiado largo, Caruspex lo copia y dice dónde pegarlo.
 
 | En el informe | Nunca en el informe |
 |---|---|
@@ -21,6 +22,12 @@ También puedes copiarlo o guardarlo. Caruspex todavía no puede enviar un infor
 | marca, modelo y año del coche | tus notas del garaje |
 | las últimas peticiones al coche con sus respuestas | tu carpeta personal |
 | las últimas páginas y botones, y lo que hacía el programa | lo que escribiste en cualquier otro sitio |
+
+## Faltan centralitas o no se conecta
+
+Pulsa **Revisar todo el coche**. El botón está junto al error cuando falla la conexión, en la página de inicio cuando no se encontraron centralitas, en la ventana para informar de un problema y en los ajustes. Pon el contacto, quédate parado y espera unos minutos. Caruspex solo lee: el adaptador, el coche, cada valor una vez, las averías y cada centralita.
+
+Al final hay **un archivo** con todo lo que dijeron el adaptador y el coche, con tiempos. Antes puedes verlo todo; lo que nunca está en un informe tampoco está ahí. **Enviar el archivo** lo envía a mi servidor y muestra un número que puedes indicar en GitHub. Si no funciona: **Guardar y abrir el correo** guarda el archivo, lo muestra en su carpeta y abre un correo para mí: arrastra el archivo dentro. No lo publiques en GitHub, donde cualquiera puede leerlo.
 
 ## Qué camino
 

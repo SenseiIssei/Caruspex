@@ -447,6 +447,7 @@ export default function VehiclesPage() {
                 onClick={() => selectGeneration(g)}
               >
                 <span className="vehicles-item-name">{g.displayName}</span>
+                {g.askedName ? <span className="faint">{g.askedName}</span> : null}
               </button>
             ))}
           </div>

@@ -12,6 +12,7 @@ mod generated;
 pub mod monitor_tests;
 pub mod pids;
 pub mod repairs;
+pub mod saab_units;
 pub mod severity;
 pub mod vag_faults;
 

@@ -67,7 +67,7 @@ Questo è l'output di `caruspex_cli help`:
 
 ## Da sapere
 
-- `clear` e `j1939 --clear` cancellano la memoria errori **senza chiedere**, perché il comando stesso è la decisione. Leggi
+- `clear` e `j1939 --clear` cancellano la memoria errori solo dopo che hai risposto `y`. `--yes` salta la domanda, per gli script. Leggi
   prima [cosa fa la cancellazione](Faults-and-what-to-do.md#clearing-faults). Tutti gli altri comandi leggono soltanto; con
   `mcp` la cancellazione va prima consentita.
 - `caruspex_cli mcp` è pensato per i [programmi di IA](AI-programs.md). In un terminale resta solo in attesa.

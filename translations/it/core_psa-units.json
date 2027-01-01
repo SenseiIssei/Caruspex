@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "Centralina AVM / AVE",
+ "c-psa-units-2": "Centralina BAAST",
+ "c-psa-units-3": "Centralina BDMAR / DCU",
+ "c-psa-units-4": "Centralina BMF",
+ "c-psa-units-5": "Centralina BSP",
+ "c-psa-units-6": "Centralina CONV_PUIS",
+ "c-psa-units-7": "Centralina CORPRO",
+ "c-psa-units-8": "Centralina CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "Centralina CTPA",
+ "c-psa-units-10": "Centralina HDC",
+ "c-psa-units-11": "Centralina IDB",
+ "c-psa-units-12": "Centralina PDSP / DCU",
+ "c-psa-units-13": "Centralina RETRO_INT",
+ "c-psa-units-14": "Centralina RHF",
+ "c-psa-units-15": "Centralina TRANSMISSION"
+}

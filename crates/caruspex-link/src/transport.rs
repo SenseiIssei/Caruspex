@@ -75,9 +75,11 @@ pub struct IsoTpRequest {
     pub response: u32,
     /// 29-bit ids.
     pub extended: bool,
-    /// BMW style extended addressing: the target byte in front of every
-    /// request frame; the answer frames begin with the tester, F1.
+    /// Extended addressing: the target byte in front of every request frame.
     pub target: Option<u8>,
+    /// With a target byte the one in front of the answer frames: F1, the
+    /// tester, at BMW, the target byte again at Toyota.
+    pub tester: u8,
     /// Service and parameters, at most 7 bytes (6 with a target byte).
     pub data: Vec<u8>,
 }
@@ -156,6 +158,11 @@ pub trait ByteStream: Send {
     fn echoes_own_bytes(&self) -> bool {
         true
     }
+    /// Whether a unit that answers at another baud rate shows up as a garbled
+    /// byte. If not, silence may also mean a wrong rate.
+    fn tells_wrong_rate(&self) -> bool {
+        self.echoes_own_bytes()
+    }
     /// ISO 14230 fast init (25 ms low, 25 ms high) followed by the
     /// StartCommunication request `start` (a whole message with checksum).
     /// The control unit's answer, or `None` if the line cannot do it.
@@ -172,6 +179,24 @@ pub trait ByteStream: Send {
     }
     /// The cable is known to be gone, see [`Transport::lost`]. A silent unit
     /// says nothing then.
+    fn lost(&mut self) -> bool {
+        false
+    }
+}
+
+/// Answers OBD services in place of an adapter, for ways to the car that
+/// have no ELM327: a KKL cable, where the program itself holds the session
+/// with the engine unit. `caruspex_net::KlineElm` puts the ELM327 commands
+/// in front of it.
+pub trait ObdSource: Send {
+    /// One request, service byte first. One entry per message of the answer,
+    /// each with the service byte in front; empty when nothing answers.
+    fn request(&mut self, request: &[u8]) -> Vec<Vec<u8>>;
+    /// The voltage a control unit measures; the cable has no meter.
+    fn voltage(&mut self) -> Option<f64>;
+    /// Shown as the protocol of the connection ("KWP1281").
+    fn protocol(&self) -> String;
+    /// The way to the car is known to be gone, see [`Transport::lost`].
     fn lost(&mut self) -> bool {
         false
     }
@@ -239,6 +264,9 @@ impl<T: ByteStream + ?Sized> ByteStream for Box<T> {
     }
     fn echoes_own_bytes(&self) -> bool {
         (**self).echoes_own_bytes()
+    }
+    fn tells_wrong_rate(&self) -> bool {
+        (**self).tells_wrong_rate()
     }
     fn fast_init(&mut self, start: &[u8]) -> Option<Vec<u8>> {
         (**self).fast_init(start)

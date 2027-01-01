@@ -1,4 +1,4 @@
-//! Tests for commit 3: the test harness, scripts, the \`demo_clock\` event,
+//! Tests for commit 3: the test harness, scripts, the `demo_clock` event,
 //! processing-cost recording, and reproducibility.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

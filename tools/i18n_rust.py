@@ -32,9 +32,17 @@ PATTERNS = [
     re.compile(r"\bt\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,?\s*\)", re.S),
     # Fault code records of the generated tables: r("P0301", "German", "English", ...).
     re.compile(r"\br\(\s*\"[PCBU][0-3][0-9A-F]{3}\"\s*,\s*" + STR + r"\s*,\s*" + STR + r"\s*,", re.S),
+    # Fault numbers of VAG: e(955, "German", "English").
+    re.compile(r"\be\(\s*\d+\s*,\s*" + STR + r"\s*,\s*" + STR + r"\s*,?\s*\)", re.S),
     # Small local helpers that take the German and the English text.
     re.compile(r"\b(?:bi|tr|text|txt|both|de_en|bilingual|fail)\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,?\s*\)", re.S),
+    # format("German {}", "English {}", &[...]): the values follow the two texts.
+    re.compile(r"\bformat\(\s*" + STR + r"\s*,\s*" + STR + r"\s*,", re.S),
 ]
+
+
+# Tests at the end of a file: nobody reads their texts.
+TEST_MODULE = re.compile(r"^#\[cfg\(test\)\]\nmod \w+ \{\n.*?^\}", re.S | re.M)
 
 
 def unescape(text: str) -> str:
@@ -51,14 +59,15 @@ def rust_texts() -> dict[str, str]:
     for path in files:
         if any(f"{os.sep}{part}{os.sep}" in path for part in ("tests", "target", "caruspex-i18n")):
             continue
-        text = open(path, encoding="utf-8").read()
+        text = TEST_MODULE.sub("", open(path, encoding="utf-8").read())
         for pattern in PATTERNS:
             for de, en in pattern.findall(text):
                 try:
                     de, en = unescape(de), unescape(en)
                 except json.JSONDecodeError:
                     continue
-                if en.strip():
+                # "{} V" and the like read the same in every language.
+                if re.search(r"[^\W\d_]{2}", en) or (en.strip() and "{}" not in en):
                     out.setdefault(en, de)
     return out
 
@@ -115,7 +124,11 @@ def missing_translations() -> list[str]:
             continue
         have: set[str] = set()
         for path in glob.glob(os.path.join(lang_dir, "core_*.json")):
-            have |= {k for k, v in json.load(open(path, encoding="utf-8")).items() if v}
+            texts = json.load(open(path, encoding="utf-8"))
+            have |= {k for k, v in texts.items() if v}
+            # A group number of a failed search and replace ends up as such a character.
+            gaps += [f"{code}: {k} contains a control character" for k, v in texts.items()
+                     if isinstance(v, str) and re.search(r"[\x00-\x08\x0b-\x1f]", v)]
         lost = ids - have
         if lost:
             gaps.append(f"{code}: {len(lost)} core texts without translation")

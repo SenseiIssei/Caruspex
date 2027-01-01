@@ -18,7 +18,10 @@ MIL: ON   reported faults: 2
 3 fault(s) found:
   P0171 [stored]
       System too lean - bank 1
+      What it can be: Vacuum leak: cracked hoses, intake manifold gasket, crankcase ventilation; Dirty or faulty mass air flow sensor; Fuel pressure too low (pump, filter); Exhaust leak upstream of the oxygen sensor
   P0420 [stored]
       Catalyst system efficiency below threshold - bank 1
+      What it can be: Aged or damaged catalytic converter; Faulty or slow oxygen sensor after the converter; Exhaust leak before or at the sensor; Earlier misfires or high oil consumption have damaged the converter
   P0300 [intermittent]
       Random/multiple cylinder misfire detected
+      What it can be: Worn spark plugs; Faulty ignition coil; Leaking or clogged injector; Vacuum leak in the intake; Low compression (valves, piston rings, head gasket)

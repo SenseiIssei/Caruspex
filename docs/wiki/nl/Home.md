@@ -1,9 +1,9 @@
-<!-- en: b14d2a6e -->
+<!-- en: df928ceb -->
 # Caruspex
 
 **Caruspex leest wat je auto heeft opgeslagen en legt het uit in gewone taal.** Het is een gratis diagnoseprogramma voor
 auto's, motorfietsen en vrachtwagens: steek een adapter in de diagnoseaansluiting, verbind, en zie de fouten, wat ze betekenen, hoe
-dringend ze zijn en wat je nu moet doen. Het draait op Windows, Linux, macOS en Android, spreekt 19 talen en werkt zonder
+dringend ze zijn en wat je nu moet doen. Het draait op Windows, Linux, macOS en Android, spreekt 20 talen en werkt zonder
 account, zonder reclame en zonder internet. Een iPhone-app is in test.
 
 Deze wiki beschrijft versie **{{version}}**.

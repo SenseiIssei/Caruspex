@@ -236,6 +236,9 @@ pub fn resolve(cli: &Cli) -> Result<Option<DemoStartupConfig>, String> {
         }
         return Ok(None);
     }
+    if !cfg!(any(test, feature = "demo-clock")) {
+        return Err("this build has no demo clock, see docs/demo-clock.md".to_string());
+    }
 
     // Reject real hardware / network startup options.
     if cli.port.is_some()

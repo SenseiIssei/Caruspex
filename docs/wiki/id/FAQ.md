@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 6c9c4500 -->
 # Tanya jawab
 
 ### Apakah Caruspex berbayar?
@@ -32,7 +32,7 @@ Masih dalam pengujian dan belum ada di App Store. Lihat [Ponsel dan tablet](Phon
 
 ### Apakah saya perlu internet?
 
-Tidak. Teks kesalahan, katalog, dan penarikan kembali sudah ada di dalamnya. Hanya pemeriksaan pembaruan yang memakai internet, dan hanya setelah kamu menjawab ya.
+Tidak. Teks kesalahan, katalog, dan penarikan kembali sudah ada di dalamnya. Hanya pemeriksaan pembaruan yang memakai internet, dan hanya setelah kamu menjawab ya. Laporan masalah hanya terkirim kalau kamu mengirimnya.
 
 ### Apakah Caruspex mengirim data saya ke mana-mana?
 

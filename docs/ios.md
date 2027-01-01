@@ -28,9 +28,15 @@ system's web view. Nothing of it has been tested with an iPhone in a car yet.
   basic settings, the long checks), otherwise the phone's own timeout applies.
   The interface reaches behind the status bar and the home bar, in the light
   look too, and keeps its controls out of them.
-- **Updates** come from the App Store or TestFlight. The app itself never
-  looks for one. Problem reports are the only thing that could go to the
-  internet, and there is no receiver for them yet, see
+- **Updates** come from TestFlight, later from the App Store. Installed from
+  TestFlight, the app asks once whether it may look for new versions, like on
+  the other systems. It then shows that there is one, and the button opens
+  Caruspex in TestFlight, where it is installed. It reads `testflight.json` of
+  the newest release, which is put there by hand once Apple has let the build
+  through (below). Installed from the App Store it never looks
+  (`from_testflight` in `app/src-tauri/src/ios.rs`).
+- **The internet** is used for that, and when the user sends a problem report
+  or the file of a whole check, always with Apple's own functions, see
   [problem-reports.md](problem-reports.md).
 
 Not possible, because iOS gives apps no access to them:
@@ -55,9 +61,9 @@ Not possible, because iOS gives apps no access to them:
 
 - `crates/caruspex-link/src/no_serial.rs` takes the place of the `serialport`
   crate, which would link IOKit. That is not allowed in the App Store.
-- `ureq` (HTTPS) is left out: the updater does not exist here, and a problem
-  report goes out through Apple's `NSURLSession`
-  (`app/src-tauri/src/problem/url_session.rs`). So the app has no encryption of
+- `ureq` (HTTPS) is left out: a problem report and the question for a new
+  version go out through Apple's `NSURLSession`
+  (`app/src-tauri/src/url_session.rs`). So the app has no encryption of
   its own to declare.
 - `.github/workflows/ios.yml` fails when one of these crates gets back into
   the app. It runs for changes to the Rust side only and is not a required
@@ -71,9 +77,11 @@ Not possible, because iOS gives apps no access to them:
   `crate-type = ["staticlib", "rlib"]`, then `npx tauri ios dev` in `app`.
 - The workflow builds the app for the simulator, starts it there and prints
   what memory and CPU time it needs while nothing happens.
-- The questions for Bluetooth and the local network come in 18 languages from
+- The questions for Bluetooth and the local network come in 20 languages from
   `caruspex-app_iOS/*.lproj/InfoPlist.strings`. `PrivacyInfo.xcprivacy` says
-  that the app collects nothing.
+  that the app collects crash data and other diagnostic data, not linked to the
+  user and not for tracking: the reports a user sends. The entries in App Store
+  Connect have to say the same.
 
 ## TestFlight
 
@@ -108,6 +116,9 @@ best limited to tags that match `v*`, with:
   does), or the old UIWebView.
 - What TestFlight has goes to nobody by itself: testers are added in App
   Store Connect.
+- When Apple has let the build through and testers can install it, run
+  `py -I tools/testflight_out.py <version> --upload`. Only then does the app
+  tell people about the new version.
 
 ## Test sheet: iPhone and adapter in five minutes
 

@@ -3,35 +3,6 @@
 
 pub(crate) type Bytes = Vec<u8>;
 
-fn lround(value: f64) -> i64 {
-    value.round() as i64
-}
-
-pub(crate) fn u8_of(value: f64) -> u8 {
-    lround(value).clamp(0, 255) as u8
-}
-
-pub(crate) fn put16(out: &mut Bytes, value: f64) {
-    let v = lround(value).clamp(0, 65535);
-    out.push(((v >> 8) & 0xFF) as u8);
-    out.push((v & 0xFF) as u8);
-}
-
-pub(crate) fn put32(out: &mut Bytes, value: f64) {
-    let v = lround(value).clamp(0, 0xFFFF_FFFF);
-    for shift in [24, 16, 8, 0] {
-        out.push(((v >> shift) & 0xFF) as u8);
-    }
-}
-
-pub(crate) fn percent(value: f64) -> u8 {
-    u8_of(value * 255.0 / 100.0)
-}
-
-pub(crate) fn trim_byte(value: f64) -> u8 {
-    u8_of(value * 128.0 / 100.0 + 128.0)
-}
-
 /// "P0171" -> 0x01 0x71
 pub(crate) fn put_dtc(out: &mut Bytes, code: &str) {
     let c = code.as_bytes();

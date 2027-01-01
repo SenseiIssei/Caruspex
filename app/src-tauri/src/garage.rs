@@ -110,6 +110,9 @@ pub(crate) struct GarageScanUnit {
     pub texts: Vec<String>,
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub old: Vec<String>,
+    /// The rate it talks at on the K-line, 0 elsewhere.
+    #[serde(skip_serializing_if = "crate::rows::is_zero")]
+    pub baud: u32,
 }
 
 /// A finished scan of all control units; a car keeps the last ones.
@@ -187,6 +190,15 @@ pub(crate) struct GarageLimits {
     pub tests: Vec<GarageLimitTest>,
 }
 
+/// The values of a warm engine at idle of one health check, by PID
+/// (state/usualValues.ts).
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub(crate) struct GarageUsual {
+    pub when: String,
+    pub values: BTreeMap<String, f64>,
+}
+
 /// One value on a board of the owner: which, in which form and size
 /// (state/boards.ts knows the words).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -205,9 +217,65 @@ pub(crate) struct GarageOwnValues {
     pub off: Vec<String>,
     pub along: Vec<String>,
     pub stand_ins: Vec<GarageStandIn>,
+    /// Ordered override chains per target key (e.g. "pid:012F", "spn:185",
+    /// "val:DistanceToEmpty").
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub chains: BTreeMap<String, Vec<GarageChainStage>>,
     /// What they hold over time goes on at the next measurement.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub keep: Vec<String>,
+    /// Background polling of speed and fuel-rate inputs for fuel totals.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub collect_fuel_data: bool,
+    /// When true, the continuous fuel and distance integrator is switched off.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub integrator_off: bool,
+}
+
+/// One local helper expression stored inside a chain stage.
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct GarageLocalHelper {
+    pub name: String,
+    pub equation: String,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub keep_state: bool,
+}
+
+/// One ordered stage in a car's override chain.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub(crate) struct GarageChainStage {
+    pub id: String,
+    pub owner: String,
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub formula: String,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub helpers: Vec<GarageLocalHelper>,
+    /// Optional stable source reference ("own|..." or "pack|...").
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub source: String,
+    pub factor: f64,
+    pub offset: f64,
+    pub enabled: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub keep_state: bool,
+}
+
+impl Default for GarageChainStage {
+    fn default() -> Self {
+        Self {
+            id: String::new(),
+            owner: "user".to_string(),
+            formula: String::new(),
+            helpers: Vec::new(),
+            source: String::new(),
+            factor: 1.0,
+            offset: 0.0,
+            enabled: true,
+            keep_state: false,
+        }
+    }
 }
 
 /// `value` is read for the standard PID `pid`.
@@ -361,6 +429,8 @@ pub(crate) struct GarageCar {
     pub scans: Vec<GarageScan>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limits: Option<GarageLimits>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub usual: Vec<GarageUsual>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cleared: Option<GarageCleared>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
@@ -1209,6 +1279,13 @@ mod tests {
         let text = serialise(&with_model);
         assert!(!text.contains("\"min\""));
         assert_eq!(parse(&text).0, with_model);
+        // And the warm idle values.
+        assert!(!text.contains("usual"));
+        with_model[0].usual = vec![GarageUsual {
+            when: "2026-12-23T10:00:00".into(),
+            values: [("7".to_string(), 2.3)].into(),
+        }];
+        assert_eq!(parse(&serialise(&with_model)).0, with_model);
         // And the last clearing.
         assert!(!text.contains("cleared"));
         with_model[0].cleared = Some(GarageCleared {
@@ -1248,6 +1325,18 @@ mod tests {
         });
         let text = serialise(&with_model);
         assert!(text.contains("\"standIns\""));
+        assert!(!text.contains("\"collectFuelData\""));
+        assert!(!text.contains("\"integratorOff\""));
+        assert_eq!(parse(&text).0, with_model);
+        // Fuel-data switches survive a round trip and are omitted when false.
+        with_model[0].own_values = Some(GarageOwnValues {
+            collect_fuel_data: true,
+            integrator_off: true,
+            ..GarageOwnValues::default()
+        });
+        let text = serialise(&with_model);
+        assert!(text.contains("\"collectFuelData\": true"));
+        assert!(text.contains("\"integratorOff\": true"));
         assert_eq!(parse(&text).0, with_model);
     }
 

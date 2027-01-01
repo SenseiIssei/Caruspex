@@ -19,11 +19,14 @@ export interface FaultRow {
   // Which control unit reported it, e.g. "Motor (7E8)". Empty on the K-line.
   ecu: string;
   // Only from cars with OBD over UDS: "P2002-64" and what the last two digits
-  // mean, and the fault class of WWH-OBD ("B1") with a sentence.
+  // mean, and the fault class of WWH-OBD ("B1") with a sentence. Older VAG
+  // units fill only fullCode ("01542-008").
   fullCode?: string;
   failureText?: string;
   emissionClass?: string;
   emissionText?: string;
+  // The unit from the scan that reported it (lib/unitFaults.ts).
+  unit?: FaultUnit;
 }
 
 // SAE J1939 (trucks): one control unit with the lamps of its DM1 and the
@@ -98,6 +101,8 @@ export interface FreezeFrameRow {
 
 export interface UdsDtcRow {
   code: string;
+  // "B1234-13", missing without a failure type.
+  fullCode?: string;
   failureText: string;
   text: string;
   testFailed: boolean;
@@ -108,6 +113,46 @@ export interface UdsDtcRow {
 
 // EcuKind of core/Uds.h.
 export type EcuKind = number;
+
+// The keys of caruspex_protocols::functions: how a unit is spoken to.
+export type FunctionWay = "obd" | "uds" | "tp20" | "kwp1281" | "kwp2000" | "bmw" | "j1939";
+
+// A control unit as far as that table has to know it.
+export interface FunctionUnit {
+  way: FunctionWay;
+  // The address of a VW, Audi, Seat or Skoda, null for all others.
+  address: number | null;
+  engine: boolean;
+  // EcuKind of a unit from the scan over UDS.
+  kind?: number;
+}
+
+// What one function of a unit is like through the adapter that was named.
+export interface FunctionRow {
+  function: "identify" | "faults" | "clear" | "measure" | "basic" | "output";
+  state: "now" | "not-yet" | "other-adapter";
+  why:
+    | ""
+    | "single-bytes"
+    | "needs-kkl"
+    | "needs-adapter"
+    | "no-obd"
+    | "obdlink-reads"
+    | "tp20-reads"
+    | "phone-reads"
+    | "bmw-cable"
+    | "engine-values-only"
+    | "values-unknown"
+    | "no-safe-way";
+  // The real cars it was done on (data/tested.json); empty: simulated only.
+  confirmed: { car: string; adapter: string }[];
+}
+
+export interface ExpectedUnit extends FunctionUnit {
+  // "" when it stands for all others.
+  name: string;
+  functions: FunctionRow[];
+}
 
 export interface UdsEcuRow {
   request: number;
@@ -125,8 +170,21 @@ export interface UdsEcuRow {
   dtcs: UdsDtcRow[];
   note: string;
   // The CAN the unit answered on: "hs" (the CAN of the OBD socket), "ms"
-  // (Ford MS-CAN), "sw" (GM single wire CAN); absent from older answers.
+  // (Ford MS-CAN), "sw" (GM single wire CAN), and for older VW, Audi, Seat
+  // and Skoda "tp20" or "kline"; absent from older answers.
   bus?: string;
+  // What it answered in; "" when it was only heard.
+  way?: FunctionWay | "";
+  // The rate the unit talks at on the K-line.
+  baud?: number;
+}
+
+// A control unit an earlier search found in this car.
+export interface KnownUnit {
+  request: number;
+  response: number;
+  bus: string;
+  baud: number;
 }
 
 // A control unit a scan did not ask because asking it can set off the alarm
@@ -224,6 +282,8 @@ export interface HealthRow {
   monitors: MonitorGuideRow[];
   checksRun: number;
   diesel: boolean;
+  // Empty unless the engine was warm and idling.
+  usual?: UsualRow[];
   // The check ran on a truck over SAE J1939 (analysis::truck_health).
   truck?: boolean;
   // 12 or 24 on a truck, from its battery voltage; 0 if unknown.
@@ -323,6 +383,8 @@ export interface UsedCarRow {
 
 export interface EcuScanRow {
   address: number;
+  // What it answered in; "" when it did not.
+  way?: FunctionWay | "";
   name: string;
   present: boolean;
   identification: string;
@@ -346,6 +408,8 @@ export interface BmwFaultRow {
 
 export interface BmwUnitRow {
   address: number;
+  // EcuKind.
+  kind: number;
   // "ds2", "kwp2000", "bmw-fast": what clear_bmw_unit gets back.
   protocol: string;
   protocolLabel: string;
@@ -401,6 +465,8 @@ export interface StatusRow {
   faultCount: number;
   monitorNames: string[];
   monitorReady: boolean[];
+  // The engine tells that it ignites by compression.
+  diesel?: boolean;
 }
 
 // What the car counted since the clearing and the self tests that judge the
@@ -608,6 +674,9 @@ export interface GarageScanUnit {
   texts: string[];
   // Codes only the history of the unit still knows; absent without any.
   old?: string[];
+  // The rate it talks at on the K-line, so the next search wakes it right
+  // the first time.
+  baud?: number;
 }
 
 export interface GarageScan {
@@ -632,6 +701,20 @@ export interface GarageLimits {
   tests: GarageLimitTest[];
 }
 
+// One value of a warm engine at idle, the middle of a health check.
+export interface UsualRow {
+  pid: number;
+  name: string;
+  unit: string;
+  value: number;
+}
+
+// Those values of one check, by PID (state/usualValues.ts).
+export interface GarageUsual {
+  when: string;
+  values: Record<string, number>;
+}
+
 export interface GarageBoardTile {
   value: string;
   form: string;
@@ -645,12 +728,36 @@ export interface GarageBoard {
 
 // state/ownValues.ts: which of the imported and pack values are off, which are
 // read along with every measurement, and which stand in for a standard PID.
+export interface GarageLocalHelper {
+  name: string;
+  equation: string;
+  keepState?: boolean;
+}
+
+export interface GarageChainStage {
+  id: string;
+  owner: string;
+  formula?: string;
+  helpers?: GarageLocalHelper[];
+  source?: string;
+  factor: number;
+  offset: number;
+  enabled: boolean;
+  keepState?: boolean;
+}
+
 export interface GarageOwnValues {
   off: string[];
   along: string[];
   standIns: { pid: number; value: string; always: boolean }[];
+  // Ordered override chains per target key (e.g. "pid:012F", "spn:185").
+  chains?: Record<string, GarageChainStage[]>;
   // What they hold over time goes on at the next measurement.
   keep?: string[];
+  // Collect fuel and distance data in the background for this car.
+  collectFuelData?: boolean;
+  // The shared fuel and distance integrator is switched off for this car.
+  integratorOff?: boolean;
 }
 
 // The codes of the last clearing. back: when a code came back, absent while
@@ -752,6 +859,9 @@ export interface GarageCar {
   scans?: GarageScan[];
   // The component tests of the last readings; absent without any.
   limits?: GarageLimits;
+  // Warm idle values of the first and the last health checks, oldest first;
+  // absent without any.
+  usual?: GarageUsual[];
   // The last clearing of the fault memory; absent without one.
   cleared?: GarageCleared;
   // What faults were in the end, oldest first; absent without an answer.
@@ -828,7 +938,7 @@ export interface FuelSourceDetectedEvent {
 }
 
 // How a connection went (rows.rs ConnectRoute). kind: "serial", "tcp",
-// "ble", "can", "enet"; "demo", "replay" and "transport" are only reported.
+// "ble", "can", "enet", "kkl"; "demo", "replay" and "transport" are only reported.
 // device: port, "host:port", Bluetooth id, CAN spec with "@bitrate" or ENET
 // host. protocol: the protocol number the adapter answered on ("6").
 export interface ConnectRoute {
@@ -867,6 +977,14 @@ export type Severity = 0 | 1 | 2 | 3 | 4;
 // data/DtcDatabase.h CostClass: 0 Unknown, 1 Cheap, 2 Medium, 3 Expensive.
 export type CostClass = 0 | 1 | 2 | 3;
 
+// The control unit that reported a fault, for the lookup of its code.
+export interface FaultUnit {
+  // EcuKind; without meaning next to vagAddress.
+  kind: number;
+  // The address of a unit of an older VW, Audi, Seat or Skoda.
+  vagAddress?: number;
+}
+
 export interface DtcInfo {
   code: string;
   text: string;
@@ -889,6 +1007,8 @@ export interface DtcInfo {
   // defines the meaning, empty otherwise.
   sourceNote: string;
   hasDetails: boolean;
+  // The causes are those of the kind of fault, not of this very code.
+  fromKind: boolean;
   throttleRelated: boolean;
   family: string;
   familyLabel: string;
@@ -918,6 +1038,20 @@ export interface ZoneInfo {
   zone: CarZone;
   name: string;
   hint: string;
+  // The part the fault speaks of, null where its description names none.
+  part: FaultPart | null;
+}
+
+// A part by its id in crates/caruspex-data/src/dtc/part.rs. The numbers are
+// 0 where the description has none.
+export interface FaultPart {
+  id: string;
+  // "Ignition coil, cylinder 3", active language.
+  name: string;
+  cylinder: number;
+  bank: number;
+  sensor: number;
+  corner: "" | "fl" | "fr" | "rl" | "rr" | "f" | "r" | "left" | "right" | "driver" | "passenger";
 }
 
 export interface DtcLexiconEntry {
@@ -1045,6 +1179,15 @@ export interface TripSummary {
   eco: EcoScore;
 }
 
+// 0 where nothing is known yet. litresPerHour is over the time with the engine
+// running.
+export interface StatsSummary {
+  distanceKm: number;
+  fuelLitres: number;
+  averageLitresPer100Km: number;
+  litresPerHour: number;
+}
+
 // analysis/PerformanceTimer.h
 export interface SpeedSample {
   t: number;
@@ -1154,6 +1297,8 @@ export interface VehicleGenerationInfo {
   powertrains: number;
   powertrainText: string;
   displayName: string;
+  // The other name a search asked for ("Tourneo"), "" or left out for none.
+  askedName?: string;
   yearsText: string;
   protocolOrder: string;
   // Up to this year the car must never be asked over CAN, 0 = no limit.
@@ -1476,8 +1621,8 @@ export interface BluetoothAccess {
 
 export interface UpdateInfo {
   version: string;
-  // The release page, or where this copy gets its update by hand (the
-  // download page, on macOS the dmg) when canInstall is false.
+  // The release page, or where this copy gets its update by hand when
+  // canInstall is false: the download page, the dmg, the APK, TestFlight.
   url: string;
   // The change list in the interface language (German or English part).
   notes: string;
@@ -1508,7 +1653,7 @@ export interface AdviceInput {
   // The fault memory has been read; tells "no faults" from "not read".
   faultsRead: boolean;
   // pending says it apart from the wording of kind, which is translated.
-  faults: { code: string; kind: string; stored: boolean; pending?: boolean; ecu: string; text: string }[];
+  faults: { code: string; kind: string; stored: boolean; pending?: boolean; ecu: string; text: string; unit?: FaultUnit }[];
   // null when PID 01 has not been read.
   milOn: boolean | null;
   readiness: { name: string; ready: boolean }[];
@@ -1598,6 +1743,16 @@ export interface ProblemInput {
   // How many values the car offers and how many control units answered.
   values: number;
   units: number;
+}
+
+// The file of "Auto komplett prüfen" (problem/check.rs).
+export interface CheckFile {
+  name: string;
+  bytes: number;
+  // The part of it for people, word for word.
+  report: string;
+  // Lines of the raw log.
+  lines: number;
 }
 
 export interface ProblemReports {

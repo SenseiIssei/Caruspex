@@ -170,7 +170,7 @@ async function connectDemo(): Promise<void> {
   }
   car.restart();
   link.connected = true;
-  emit("connected", { adapter: ADAPTER_VERSION, transport: L("Demo-Fahrzeug (eingebaut)", "Demo vehicle (built-in)"), protocol: PROTOCOL_TEXT, rawCan: false, stnBuses: [] });
+  emit("connected", { adapter: ADAPTER_VERSION, transport: L("Demo-Fahrzeug (eingebaut)", "Demo vehicle (built-in)"), protocol: PROTOCOL_TEXT, rawCan: false, port: "elm327", stnBuses: [] });
   emit("busy", { active: false });
   refreshStatusAndFaults();
 }
@@ -389,6 +389,9 @@ export const sessionHandlers: PartialHandlers = {
       portOpened: false,
       canBitRate: rate,
     });
+  },
+  open_kkl_obd: () => {
+    void noHardware(t(W, "Kein Anschluss gefunden. Ist der Adapter eingesteckt, und ist ein Bluetooth-Adapter gekoppelt?"), { kind: "usb", portsFound: 0 });
   },
   scan_ble: async ({ milliseconds }) => {
     await busy(() => wait(Math.min(milliseconds, 2500)));

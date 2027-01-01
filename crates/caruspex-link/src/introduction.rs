@@ -60,6 +60,21 @@ pub fn ask_who(t: &mut dyn Transport, interrupt: &AtomicBool, log: &dyn Fn(&str)
     Introduction::Silent
 }
 
+/// Whether an adapter answers at the baud rate the port was opened with, in
+/// 1.4 seconds at most. For a search through several rates: the whole
+/// connecting waits six seconds for the reset alone.
+pub fn adapter_at_this_rate(t: &mut dyn Transport) -> bool {
+    let go_on = AtomicBool::new(false);
+    t.flush_input();
+    // Ends what the bytes of the rate before may have started.
+    if !t.write(b"\r") {
+        return false;
+    }
+    listen(t, 150, &go_on);
+    t.flush_input();
+    t.write(b"ATI\r") && adapter_in(&listen(t, 1200, &go_on)).is_some()
+}
+
 /// What comes in until the prompt, the end of the time or the limit.
 fn listen(t: &mut dyn Transport, patience: u64, interrupt: &AtomicBool) -> String {
     let end = Instant::now() + Duration::from_millis(patience);
@@ -203,6 +218,21 @@ mod tests {
         assert_eq!(answer, Introduction::Silent);
         assert_eq!(device.sent, ["ATI\r", "ATZ\r"]);
         assert_eq!(log.into_inner().unwrap()[0], "   ELM -> ATI");
+    }
+
+    #[test]
+    fn a_rate_counts_only_with_a_readable_name() {
+        for (said, there) in [
+            ("ATI\rELM327 v1.5\r\r>", true),
+            ("STN1170 v5.6.19\r\r>", true),
+            ("\u{fffd}x\u{1}\u{fffd}", false),
+            ("ATI\r", false),
+            ("", false),
+        ] {
+            let mut device = Device::that_says(&["?\r\r>", said]);
+            assert_eq!(adapter_at_this_rate(&mut device), there, "{said:?}");
+            assert_eq!(device.sent, ["\r", "ATI\r"]);
+        }
     }
 
     #[test]

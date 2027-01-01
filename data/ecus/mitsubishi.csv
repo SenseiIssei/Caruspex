@@ -15,31 +15,59 @@
 #           7470869a2db574ad1fab962a3cae4f22e6cf1385 (MIT): the
 #           poll list
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
-# Left out, because the source does not say clearly which unit it is:
-# 7E2 (selector and brake pressure), 748 (Triton) and the cell monitoring units
-# of the Outlander PHEV, 61E to 6BE, which are parts of the battery.
+# Added 2026-12-31:
+#   mitsu   github.com/kuldar/mitsu at commit 51f2f129a791 (MIT),
+#           docs/VEHICLE.md: the body unit of a petrol Outlander of 2014/2015 at
+#           620, answer 504. Only the address is taken.
+#   OBDb    the Outlander PHEV up to 2021: its eleven cell monitoring units and
+#           7E2, of which only brake pressure, energy recovery and selector are
+#           known. The L200 (Triton) from 2023: 748, of which only the gear, the
+#           transfer case and the wheel speeds are known. The Outlander PHEV of
+#           2023 answered on 18DAF1DB to a request to all units, the physical
+#           address follows ISO 15765-4. Only these cars are asked there.
+#           But for 18DAF1DB no answer is recorded.
+#   The four pairs from 600 to 6A0 follow one rule: the answer is 500 plus an
+#   eighth of the distance to 600 (600 and 500, 620 and 504, 688 and 511, 6A0
+#   and 514). mitsubishi_body_sweep() in ecu_addresses.rs asks the others.
+# Left out: 600 with the answer 601 (keyless entry) and 688 with 689 (climate
+# control) of the Outlander PHEV in OBDb. A list holds one answer per request.
 # Caruspex has not tried any of these on a car.
-family,kind,request,response,bits,name_de,name_en,note
-MITSUBISHI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2005 to 2021
-MITSUBISHI,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,Outlander from 2022; OBDb 2023 to 2025
-MITSUBISHI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2008 to 2021
-MITSUBISHI,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,Outlander from 2022; OBDb 2024
-MITSUBISHI,gearbox,7B6,7B7,11,Allradantrieb,All-wheel drive,OBDb 2016 to 2018
-MITSUBISHI,brakes,784,785,11,Bremsen und ABS,Brakes and ABS,OBDb 2011 to 2021
-MITSUBISHI,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,Outlander from 2022; OBDb 2023 to 2025
-MITSUBISHI,steering,796,797,11,Lenkhilfe (EPS),Power steering (EPS),Outlander PHEV; OBDb
-MITSUBISHI,instruments,6A0,514,11,Kombiinstrument,Instrument cluster,OBDb 2011 to 2021
-MITSUBISHI,instruments,743,763,11,Kombiinstrument,Instrument cluster,Outlander from 2022; OBDb 2023 to 2025
-MITSUBISHI,instruments,782,783,11,Kombiinstrument,Instrument cluster,i-MiEV; OVMS
-MITSUBISHI,climate,688,511,11,Klimaanlage,Climate control,OBDb 2011 to 2021
-MITSUBISHI,climate,771,772,11,Klimaanlage,Climate control,i-MiEV; OVMS
-MITSUBISHI,climate,724,725,11,Klimakompressor,A/C compressor,Outlander PHEV; OBDb
-MITSUBISHI,battery,761,762,11,Hochvoltbatterie,High voltage battery,Outlander PHEV and i-MiEV; OVMS; OBDb
-MITSUBISHI,charger,765,766,11,Ladegerät,Charger,Outlander PHEV and i-MiEV; OVMS; OBDb
-MITSUBISHI,hybrid,73A,73B,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Outlander PHEV; OBDb
-MITSUBISHI,hybrid,755,756,11,Antriebsmotor vorn,Front drive motor,Outlander PHEV; OBDb
-MITSUBISHI,hybrid,753,754,11,Antriebsmotor hinten,Rear drive motor,Outlander PHEV; OBDb
-MITSUBISHI,other,600,500,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2011 to 2021
-MITSUBISHI,other,773,774,11,Reifendruckkontrolle,Tyre pressure monitoring,Outlander Sport; OBDb
-MITSUBISHI,other,718,719,11,Abstandsregeltempomat,Adaptive cruise control,Outlander PHEV; OBDb
-MITSUBISHI,other,71A,71B,11,Spurhaltewarnung,Lane departure warning,Outlander PHEV; OBDb
+family,kind,request,response,bits,name_de,name_en,note,scan
+MITSUBISHI,engine,7E0,7E8,11,Motorsteuerung,Engine control,ISO; OBDb 2005 to 2021,
+MITSUBISHI,engine,18DA15F1,18DAF115,29,Motorsteuerung,Engine control,Outlander from 2022 and L200 from 2023; OBDb 2023 to 2025,
+MITSUBISHI,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,OBDb 2008 to 2021,
+MITSUBISHI,gearbox,18DA18F1,18DAF118,29,Getriebesteuerung,Transmission control,Outlander from 2022 and L200 from 2023; OBDb 2024,
+MITSUBISHI,gearbox,7B6,7B7,11,Allradantrieb,All-wheel drive,OBDb 2016 to 2018,
+MITSUBISHI,brakes,784,785,11,Bremsen und ABS,Brakes and ABS,OBDb 2011 to 2021,
+MITSUBISHI,brakes,18DA2DF1,18DAF12D,29,Bremsen und ABS,Brakes and ABS,Outlander from 2022; OBDb 2023 to 2025,
+MITSUBISHI,steering,796,797,11,Lenkhilfe (EPS),Power steering (EPS),Outlander PHEV; OBDb,
+MITSUBISHI,instruments,6A0,514,11,Kombiinstrument,Instrument cluster,OBDb 2011 to 2021,
+MITSUBISHI,instruments,743,763,11,Kombiinstrument,Instrument cluster,Outlander from 2022 and L200 from 2023; OBDb 2023 to 2025,
+MITSUBISHI,instruments,782,783,11,Kombiinstrument,Instrument cluster,i-MiEV; OVMS,
+MITSUBISHI,body,620,504,11,Zentralelektronik,Body electronics,Outlander 2014/2015; mitsu,
+MITSUBISHI,climate,688,511,11,Klimaanlage,Climate control,OBDb 2011 to 2021,
+MITSUBISHI,climate,771,772,11,Klimaanlage,Climate control,i-MiEV; OVMS,
+MITSUBISHI,climate,724,725,11,Klimakompressor,A/C compressor,Outlander PHEV; OBDb,
+MITSUBISHI,battery,761,762,11,Hochvoltbatterie,High voltage battery,Outlander PHEV and i-MiEV; OVMS; OBDb,
+MITSUBISHI,battery,61E,61F,11,Zellüberwachung 1,Cell monitoring 1,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,62E,62F,11,Zellüberwachung 2,Cell monitoring 2,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,63E,63F,11,Zellüberwachung 3,Cell monitoring 3,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,64E,64F,11,Zellüberwachung 4,Cell monitoring 4,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,65E,65F,11,Zellüberwachung 5,Cell monitoring 5,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,66E,66F,11,Zellüberwachung 6,Cell monitoring 6,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,67E,67F,11,Zellüberwachung 7,Cell monitoring 7,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,68E,68F,11,Zellüberwachung 8,Cell monitoring 8,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,69E,69F,11,Zellüberwachung 9,Cell monitoring 9,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,6AE,6AF,11,Zellüberwachung 10,Cell monitoring 10,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,battery,6BE,6BF,11,Zellüberwachung 11,Cell monitoring 11,Outlander PHEV up to 2021; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,charger,765,766,11,Ladegerät,Charger,Outlander PHEV and i-MiEV; OVMS; OBDb,
+MITSUBISHI,hybrid,73A,73B,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Outlander PHEV; OBDb,
+MITSUBISHI,hybrid,755,756,11,Antriebsmotor vorn,Front drive motor,Outlander PHEV; OBDb,
+MITSUBISHI,hybrid,753,754,11,Antriebsmotor hinten,Rear drive motor,Outlander PHEV; OBDb,
+MITSUBISHI,other,600,500,11,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2011 to 2021,
+MITSUBISHI,other,773,774,11,Reifendruckkontrolle,Tyre pressure monitoring,Outlander Sport; OBDb,
+MITSUBISHI,other,718,719,11,Abstandsregeltempomat,Adaptive cruise control,Outlander PHEV; OBDb,
+MITSUBISHI,other,71A,71B,11,Spurhaltewarnung,Lane departure warning,Outlander PHEV; OBDb,
+MITSUBISHI,other,7E2,7EA,11,Steuergerät 7E2 (Aufgabe unklar),Control unit 7E2 (task not clear),Outlander PHEV up to 2021; only brake pressure and energy recovery and selector known; OBDb,Mitsubishi|Outlander|GF
+MITSUBISHI,other,748,768,11,Steuergerät 748 (Aufgabe unklar),Control unit 748 (task not clear),L200 from 2023; only gear and transfer case and wheel speeds known; OBDb,Mitsubishi|L200|LC
+MITSUBISHI,other,18DADBF1,18DAF1DB,29,Steuergerät DB (Aufgabe unklar),Control unit DB (task not clear),Outlander PHEV from 2022; OBDb 2023,Mitsubishi|Outlander|GN

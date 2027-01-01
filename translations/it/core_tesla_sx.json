@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S e Model X fino al 2020, valori della batteria (in ascolto sul bus CAN)",
+ "c-tesla-sx-2": "Stato di carica più basso",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "Energia caricata in totale",
+ "c-tesla-sx-5": "Caricata kWh",
+ "c-tesla-sx-6": "Energia scaricata in totale",
+ "c-tesla-sx-7": "Scaricata kWh",
+ "c-tesla-sx-8": "L'auto invia questi valori da sola, Caruspex si limita ad ascoltare. Viaggiano sul bus CAN della trazione, per cui serve un cavo adattatore adatto. Se restano vuoti, quel bus non si sente sul connettore."
+}

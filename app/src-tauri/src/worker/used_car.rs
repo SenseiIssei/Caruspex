@@ -1,6 +1,7 @@
 // The used car check: the VIN against the catalog and the papers, the
 // odometers, readiness, faults, a short health check and the battery of
 // electric cars, judged by analysis::used_car.
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
@@ -279,7 +280,8 @@ fn used_car_row(
         } else {
             -1
         },
-        stored_faults: count(FaultKind::Stored),
+        stored_faults: count(FaultKind::Stored)
+            + input.unit_faults.as_ref().map_or(0, Vec::len) as i32,
         pending_faults: count(FaultKind::Pending),
         permanent_faults: count(FaultKind::Permanent),
         health_score: input.health.as_ref().and_then(|h| h.score).unwrap_or(-1),
@@ -410,6 +412,17 @@ impl Worker {
             })
             .collect();
 
+        // Said by the search over all units, without what OBD has already.
+        input.unit_faults = self.unit_faults.as_ref().map(|units| {
+            let mut keys: Vec<_> = units.keys().collect();
+            keys.sort_unstable();
+            keys.iter()
+                .flat_map(|key| &units[key])
+                .filter(|f| !input.faults.iter().any(|known| known.code == f.code))
+                .cloned()
+                .collect()
+        });
+
         progress(
             self,
             l(
@@ -466,10 +479,20 @@ impl Worker {
             let readings = {
                 let lookup_tables = self.active_car_lookup_tables();
                 let active_settings = self.active_car_settings();
-                let mut reader = CustomPidReader::new(&mut self.elm);
-                reader.set_lookup_tables(lookup_tables);
-                reader.set_car_settings(active_settings);
-                reader.read_all(&odometers)
+                let mut odometers = odometers.clone();
+                self.append_derived_sources(&mut odometers);
+                let mut elm = std::mem::take(&mut self.elm);
+                let readings = {
+                    let mut reader = CustomPidReader::new(&mut elm);
+                    reader.set_lookup_tables(lookup_tables);
+                    reader.set_car_settings(active_settings);
+                    reader.set_before_formulas(Box::new(|list, readings, state| {
+                        self.chained_derived_for_round(list, readings, state)
+                    }));
+                    reader.read_all(&odometers)
+                };
+                self.elm = elm;
+                readings
             };
             for (pid, reading) in odometers.iter().zip(readings) {
                 if reading.ok {
@@ -480,6 +503,13 @@ impl Worker {
                     });
                 }
             }
+        }
+
+        if let Some(km) = self.cluster_km {
+            input.other_mileage.push(MileageReading {
+                source: l("Kombiinstrument", "Instrument cluster").to_string(),
+                km,
+            });
         }
 
         // The traction battery, pack by pack until one gives its health: a
@@ -521,6 +551,11 @@ impl Worker {
             42,
         );
         let monitors = self.with_obd(|o| o.read_monitor_results());
+        if self.link_over() {
+            // Nothing of what follows would get an answer either.
+            self.busy(false);
+            return;
+        }
         // An error is not "all tests passed".
         health.monitor_results_read = monitors.is_ok();
         health.monitor_results = monitors
@@ -541,8 +576,10 @@ impl Worker {
         let live_seconds = self.used_car_live_seconds.max(1);
         let seconds = f64::from(live_seconds);
         while !pids.is_empty() && clock::sample_seconds() - start < seconds && !self.cancelled() {
+            let began = clock::worker_now();
             let round = now_ms();
             let values = self.with_obd(|o| o.read_live_batch(&pids, false));
+            self.demo_round_over(began);
             let t = clock::sample_seconds() - start;
             let snapshot: Vec<ai::LiveValue> = values
                 .iter()
@@ -568,9 +605,17 @@ impl Worker {
                 (48 + (47.0 * elapsed / seconds) as i32).min(95),
             );
             if values.is_empty() {
+                if self.link_over() {
+                    break;
+                }
                 sleep_ms(100);
             }
             pace(round, health_check::SNAPSHOT_EVERY_MS);
+        }
+        if self.link_over() {
+            // Half a check says nothing about the car.
+            self.busy(false);
+            return;
         }
         if !self.cancelled() {
             let report = health_check::run_health_check(&health);
@@ -581,16 +626,31 @@ impl Worker {
             });
         }
 
-        if self.elm.known_lost() {
-            // Half a check says nothing about the car; "closed" follows.
-            self.busy(false);
-            return;
-        }
         let report = evaluate_used_car(&input);
-        let row = used_car_row(&input, &report, LifetimeRow::of(&lifetime));
+        self.publish_checked_battery(input.battery.as_ref());
+        let lifetime_row = LifetimeRow::of(&lifetime);
+        self.publish_lifetime_values(lifetime_row.as_ref());
+        let row = used_car_row(&input, &report, lifetime_row);
         progress(self, w("Fertig", "Done"), 100);
         self.emit("used_car_result", json!({ "row": row }));
         self.busy(false);
+    }
+
+    /// Publishes lifetime counter values already read from the car without
+    /// initiating any new OBD request.
+    pub(super) fn publish_lifetime_values(&mut self, row: Option<&LifetimeRow>) {
+        use caruspex_record::BuiltInDerived;
+        let dist = row.and_then(|r| (r.distance_km >= 0.0).then_some(r.distance_km));
+        let fuel = row.and_then(|r| (r.fuel_litres >= 0.0).then_some(r.fuel_litres));
+        let econ = row.and_then(|r| (r.consumption > 0.0).then_some(100.0 / r.consumption));
+        let recent =
+            row.and_then(|r| (r.recent_consumption > 0.0).then_some(100.0 / r.recent_consumption));
+        self.publish_derived_values(&[
+            (BuiltInDerived::VehicleLifetimeDistance, dist),
+            (BuiltInDerived::VehicleLifetimeFuel, fuel),
+            (BuiltInDerived::VehicleLifetimeEconomy, econ),
+            (BuiltInDerived::VehicleRecentEconomy, recent),
+        ]);
     }
 
     /// Distance, fuel and run time since the car was new; `row` is null for a
@@ -603,6 +663,7 @@ impl Worker {
             row = LifetimeRow::of(&self.with_obd(|o| o.read_lifetime(&supported, false)));
             self.busy(false);
         }
+        self.publish_lifetime_values(row.as_ref());
         self.emit("lifetime", json!({ "row": row }));
     }
 
@@ -613,16 +674,26 @@ impl Worker {
         let readings = {
             let lookup_tables = self.active_car_lookup_tables();
             let active_settings = self.active_car_settings();
-            let mut reader = CustomPidReader::new(&mut self.elm);
-            reader.set_lookup_tables(lookup_tables);
-            reader.set_car_settings(active_settings);
-            reader.read_all(&pids)
+            let mut pids = pids;
+            self.append_derived_sources(&mut pids);
+            let mut elm = std::mem::take(&mut self.elm);
+            let readings = {
+                let mut reader = CustomPidReader::new(&mut elm);
+                reader.set_lookup_tables(lookup_tables);
+                reader.set_car_settings(active_settings);
+                reader.set_before_formulas(Box::new(|list, readings, state| {
+                    self.chained_derived_for_round(list, readings, state)
+                }));
+                reader.read_all(&pids)
+            };
+            self.elm = elm;
+            readings
         };
         let mut facts = BatteryFacts {
             pack,
             ..BatteryFacts::default()
         };
-        let mut got = std::collections::HashMap::new();
+        let mut got = HashMap::new();
         for ((name, pid), reading) in values.iter().zip(readings) {
             if reading.ok {
                 self.emit_live(&[to_row(&reading.value)]);
@@ -633,29 +704,44 @@ impl Worker {
             }
         }
         facts.read = !got.is_empty();
-        let get = |key: &str| got.get(key).copied();
-        facts.soh = get("SOH").or_else(|| get("SOH LBC")).or_else(|| {
-            match (get("Full kWh"), get("BOL kWh")) {
-                (Some(full), Some(new)) if new > 1.0 => Some(100.0 * full / new),
-                _ => None,
-            }
-        });
-        facts.soc = get("SOC display")
-            .or_else(|| get("SOC"))
-            .or_else(|| get("SOC BMS"))
-            .or_else(|| get("SOC LBC"));
-        facts.cell_spread_v =
-            get("Cell V diff").or_else(|| match (get("Cell V max"), get("Cell V min")) {
-                (Some(max), Some(min)) => Some(max - min),
-                _ => None,
-            });
+        // The check knows these values by its own names, also in OBDb packs
+        // whose short names differ.
+        let battery_rows = self.battery_rows_named(&facts.pack, &got);
+        self.emit_live(&battery_rows);
+        judge_battery(&mut facts, &got);
         facts
     }
+}
+
+/// Health, charge and cell spread out of the values that came.
+fn judge_battery(facts: &mut BatteryFacts, got: &HashMap<&str, f64>) {
+    let [health, _, spread, charge, _] =
+        caruspex_record::battery_values(|name| got.get(name).copied());
+    facts.soh = health;
+    facts.soc = charge;
+    facts.cell_spread_v = spread;
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The same as in app/src/pages/ev/battery.test.ts.
+    #[test]
+    fn a_battery_computer_that_has_not_measured_yet_says_nothing() {
+        let of = |values: &[(&'static str, f64)]| {
+            let mut facts = BatteryFacts::default();
+            judge_battery(&mut facts, &values.iter().copied().collect());
+            (facts.soh, facts.soc, facts.cell_spread_v)
+        };
+        let empty = [("SOH", 0.0), ("Cell V max", 3.9), ("Cell V min", 0.0)];
+        assert_eq!(of(&empty), (None, None, None));
+        assert_eq!(of(&[("SOH", 0.0), ("SOH LBC", 88.0)]).0, Some(88.0));
+        assert_eq!(of(&[("Full kWh", 0.0), ("BOL kWh", 40.0)]).0, None);
+        // Empty, and cells that are all alike: both are real.
+        assert_eq!(of(&[("SOC", 0.0)]).1, Some(0.0));
+        assert_eq!(of(&[("Cell V diff", 0.0)]).2, Some(0.0));
+    }
 
     /// 1J is the Golf IV and the Bora.
     const VIN: &str = "WVWZZZ1JZ2W123456";

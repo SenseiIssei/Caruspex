@@ -12,7 +12,8 @@ export function ClearCard({
   onExport,
   children,
 }: {
-  onClear: () => void;
+  // Null where the connection only reads.
+  onClear: (() => void) | null;
   // Null where the car has no such way (a truck over J1939).
   onClearRepeatedly: (() => void) | null;
   onExport: (() => void) | null;
@@ -27,11 +28,13 @@ export function ClearCard({
         )}
       </div>
       {children}
-      <div>
-        <Button variant="danger" icon="trash" onClick={onClear}>
-          {tr("Fehler löschen")}
-        </Button>
-      </div>
+      {onClear ? (
+        <div>
+          <Button variant="danger" icon="trash" onClick={onClear}>
+            {tr("Fehler löschen")}
+          </Button>
+        </div>
+      ) : null}
       {onClearRepeatedly || onExport ? (
         <details className="fold">
           <summary>{tr("Weitere Möglichkeiten")}</summary>

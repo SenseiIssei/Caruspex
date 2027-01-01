@@ -10,7 +10,9 @@ import { t, tn } from "../i18n";
 import { useBack } from "../lib/back";
 import { PageActiveContext } from "../lib/hooks";
 import { emitApp, onApp, useStore } from "../lib/store";
-import { ReportPreview } from "../report/ReportPreview";
+// The styles of what loads later stay in the sheet of the start (pages.tsx).
+import "../report/ShareDialog.css";
+import "../report/ReportPreview.css";
 import { setFontScale, setHighContrast } from "../lib/access";
 import { isMobileApp, usePhoneLayout } from "../lib/platform";
 import { appendLog, applySettings, settingsStore } from "../state/session";
@@ -19,7 +21,9 @@ import { startSteps } from "../state/steps";
 import { startAi } from "../state/aiAlong";
 import { openSetup, setupStore } from "../state/setup";
 import { askStore } from "../state/fromStore";
-import { SetupAssistant } from "./SetupAssistant";
+import "./SetupAssistant.css";
+import { SetupHost } from "./SetupHost";
+import { dropLayoutLater } from "./keptLayout";
 import { tellDamagedSettings } from "./settingsNotice";
 import { LogDrawer } from "./LogDrawer";
 import { markEveryPageMounted, markPagesMounted, navigate, navStore, onEveryPage, openDevPage, pagesMounted, useCurrentPage } from "./nav";
@@ -38,7 +42,10 @@ const DemoClockControl = lazy(() => import("./DemoClockControl"));
 import { UpdateDialog } from "./UpdateDialog";
 import { ProblemHost } from "./ProblemHost";
 import { TestReportHost } from "./TestReportHost";
+import { WholeCheckHost } from "./WholeCheckHost";
 import { VehicleIdPromptHost } from "../pages/garage/dialogs";
+
+const ReportPreview = lazy(() => import("../report/ReportPreview").then((m) => ({ default: m.ReportPreview })));
 
 const tu = (de: string) => t("caruspex::UpdateConsent", de);
 const MW = "caruspex::MainWindow";
@@ -48,10 +55,12 @@ const MW = "caruspex::MainWindow";
 // A page that was on screen once keeps its layout while hidden (shell.css,
 // .page-slot.kept): showing it again skips laying it out anew, which took
 // the fault code lexicon about a quarter of a second each time. Pages never
-// shown stay display: none, so nothing measures them at start.
+// shown or left for a while are display: none, so nothing measures them and
+// their layout takes no memory.
 const PageSlot = memo(function PageSlot({ id, active, Component }: { id: PageId; active: boolean; Component: ComponentType }) {
   const [kept, setKept] = useState(active);
   if (active && !kept) setKept(true);
+  useEffect(() => dropLayoutLater(active, kept, () => setKept(false)), [active, kept]);
   return (
     <div className={`page-slot${active ? " active" : ""}${kept ? " kept" : ""}`} hidden={!active} inert={!active} data-page={id}>
       <PageActiveContext.Provider value={active}>
@@ -192,9 +201,13 @@ export function App({ startPage }: { startPage: string | null }) {
 
   // A window that stays open for days still hears about a new release: the
   // check repeats every six hours and only lights the title bar button; it
-  // never opens the dialog in the middle of a diagnosis.
+  // never opens the dialog in the middle of a diagnosis. A phone stops the
+  // timer while the app is away, so it also looks when the app comes back.
   useEffect(() => {
-    const timer = window.setInterval(() => {
+    const every = 6 * 60 * 60 * 1000;
+    let last = Date.now();
+    const look = () => {
+      last = Date.now();
       const values = settingsStore.get().values;
       if (!values.checkUpdates || !values.updateChoiceMade) return;
       void call("check_for_update")
@@ -202,8 +215,16 @@ export function App({ startPage }: { startPage: string | null }) {
           if (found) setUpdate((current) => (current?.version === found.version ? current : found));
         })
         .catch(() => undefined);
-    }, 6 * 60 * 60 * 1000);
-    return () => window.clearInterval(timer);
+    };
+    const timer = window.setInterval(look, every);
+    const back = () => {
+      if (!document.hidden && Date.now() - last >= every) look();
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", back);
+    };
   }, []);
 
   // Start-up of MainWindow: ports, settings, the ready line, auto-connect
@@ -252,9 +273,13 @@ export function App({ startPage }: { startPage: string | null }) {
       if (!settings.updateChoiceMade && !automated && !store && !cancelled && !firstStart) {
         const yes = await confirm({
           title: tu("Nach Updates suchen?"),
-          text: tu(
-            "Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. Dabei sieht GitHub wie bei jedem Download die IP-Adresse dieses Rechners; Caruspex selbst sendet und speichert dabei nichts weiter. Ohne die Suche ab und zu auf der Release-Seite nachsehen. In den Einstellungen lässt sich das jederzeit ändern.",
-          ),
+          text: isMobileApp
+            ? tu(
+                "Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. GitHub sieht dabei die IP-Adresse dieses Geräts und die Version von Caruspex, sonst nichts. In den Einstellungen lässt sich das jederzeit ändern.",
+              )
+            : tu(
+                "Caruspex kann beim Start und alle sechs Stunden bei GitHub nachsehen, ob es eine neue Version gibt. Dabei sieht GitHub wie bei jedem Download die IP-Adresse dieses Rechners; Caruspex selbst sendet und speichert dabei nichts weiter. Ohne die Suche ab und zu auf der Release-Seite nachsehen. In den Einstellungen lässt sich das jederzeit ändern.",
+              ),
           confirm: tu("Ja, nach Updates suchen"),
           cancel: tu("Nein"),
           icon: "download",
@@ -322,12 +347,17 @@ export function App({ startPage }: { startPage: string | null }) {
       {update && updateDialog ? (
         <UpdateDialog update={update} autoStart={updateDialog.autoStart} onClose={() => setUpdateDialog(null)} />
       ) : null}
-      {reportOpen ? <ReportPreview /> : null}
+      {reportOpen ? (
+        <Suspense>
+          <ReportPreview />
+        </Suspense>
+      ) : null}
       <ProblemHost />
       <AiCallsHost />
       <TestReportHost />
+      <WholeCheckHost />
       <VehicleIdPromptHost />
-      <SetupAssistant />
+      <SetupHost />
     </div>
   );
 }

@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Unidad de control de acceso y arranque J518: sin comunicación",
+ "c-vag-numbers-2": "Interruptor de acceso y arranque E415: señal no plausible",
+ "c-vag-numbers-3": "Bloqueo de extracción de la llave de contacto: circuito abierto o cortocircuito",
+ "c-vag-numbers-4": "Interruptor de estacionamiento y punto muerto F322: señal no plausible",
+ "c-vag-numbers-5": "El mando a distancia por radio no está adaptado",
+ "c-vag-numbers-6": "Llave con mando 1: ajuste básico ausente o incorrecto",
+ "c-vag-numbers-7": "Llave con mando 2: ajuste básico ausente o incorrecto",
+ "c-vag-numbers-8": "Sensor de portón trasero cerrado",
+ "c-vag-numbers-9": "Unidad de control del cambio: sin comunicación",
+ "c-vag-numbers-10": "Sensor de velocidad del cambio G38",
+ "c-vag-numbers-11": "Control de presión de neumáticos en el ESP"
+}

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Debug, Default, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct ConnectRoute {
-    /// "serial", "tcp", "ble", "can", "enet"; "demo" and "replay" are only
+    /// "serial", "tcp", "ble", "can", "enet", "kkl"; "demo" and "replay" are only
     /// reported, never remembered.
     #[serde(default)]
     pub kind: String,
@@ -63,7 +63,7 @@ pub(crate) struct FaultRow {
     /// A permanent code (service 0A): only the car itself clears it.
     pub permanent: bool,
     pub ecu: String,
-    /// "P2002-64", only with a failure type.
+    /// "P2002-64", only with a failure type, or "01542-008" of a VAG unit.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub full_code: String,
     /// The failure type in words.
@@ -127,6 +127,9 @@ pub(crate) struct FreezeFrameRow {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct UdsDtcRow {
     pub code: String,
+    /// "B1234-13", empty when there is no failure type.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub full_code: String,
     pub failure_text: String,
     pub text: String,
     pub test_failed: bool,
@@ -154,8 +157,51 @@ pub(crate) struct UdsEcuRow {
     pub note: String,
     /// The CAN the unit answered on: "hs" (the CAN of the OBD socket), "ms"
     /// (Ford MS-CAN) or "sw" (GM single wire CAN), for the bus lines of the
-    /// X-ray view.
+    /// X-ray view. Older VAG units say "tp20" or "kline", whatever adapter
+    /// or cable is on that line.
     pub bus: String,
+    /// The key of `functions::Way`; empty when the unit was only heard.
+    pub way: &'static str,
+    /// The rate the unit talks at on the K-line.
+    #[serde(skip_serializing_if = "is_zero")]
+    pub baud: u32,
+}
+
+pub(crate) fn is_zero(value: &u32) -> bool {
+    *value == 0
+}
+
+/// A control unit an earlier search found in this car (state/scans.ts).
+#[derive(Clone, Debug, Default, PartialEq, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct KnownUnit {
+    pub request: u32,
+    pub response: u32,
+    pub bus: String,
+    pub baud: u32,
+}
+
+/// What the search over all control units is started with.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct UdsScan {
+    /// The address list, "" for all usual addresses, [`AUTO_FAMILY`] for the
+    /// list of the brand the car turns out to be.
+    pub family: String,
+    /// What earlier searches found in this car.
+    pub known: Vec<KnownUnit>,
+    /// Asks every address, whatever is known.
+    pub full: bool,
+}
+
+pub(crate) const AUTO_FAMILY: &str = "auto";
+
+impl From<&str> for UdsScan {
+    fn from(family: &str) -> Self {
+        Self {
+            family: family.to_string(),
+            ..Self::default()
+        }
+    }
 }
 
 /// A control unit a scan did not ask because that can set off the alarm.
@@ -291,6 +337,15 @@ pub(crate) struct AdapterRow {
     pub checks: Vec<AdapterCheckRow>,
 }
 
+/// The middle of one value while the engine idled warm.
+#[derive(Clone, Debug, Default, Serialize, PartialEq)]
+pub(crate) struct UsualRow {
+    pub pid: i32,
+    pub name: String,
+    pub unit: String,
+    pub value: f64,
+}
+
 #[derive(Clone, Debug, Serialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct HealthRow {
@@ -303,6 +358,9 @@ pub(crate) struct HealthRow {
     pub monitors: Vec<MonitorGuideRow>,
     pub checks_run: i32,
     pub diesel: bool,
+    /// The warm engine at idle, for what is usual for this car; empty
+    /// without one.
+    pub usual: Vec<UsualRow>,
     /// The check ran on a truck over SAE J1939.
     pub truck: bool,
     /// 12 or 24 on a truck, from its battery voltage; 0 if unknown.
@@ -320,6 +378,7 @@ impl Default for HealthRow {
             monitors: Vec::new(),
             checks_run: 0,
             diesel: false,
+            usual: Vec::new(),
             truck: false,
             system_volts: 0,
         }
@@ -330,6 +389,8 @@ impl Default for HealthRow {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct EcuScanRow {
     pub address: i32,
+    /// The key of `functions::Way`; empty when the unit did not answer.
+    pub way: &'static str,
     pub name: String,
     pub present: bool,
     pub identification: String,
@@ -374,6 +435,8 @@ pub(crate) struct StatusRow {
     pub fault_count: i32,
     pub monitor_names: Vec<String>,
     pub monitor_ready: Vec<bool>,
+    /// The engine tells that it ignites by compression.
+    pub diesel: bool,
 }
 
 #[derive(Clone, Debug, Default, Serialize, PartialEq)]

@@ -9,9 +9,12 @@ import { Sparkline } from "../components/charts/Mini";
 import { Gauge } from "../components/Gauge";
 import type { IconName } from "../components/Icon";
 import { FindingRow } from "../components/Tiles";
+import { KklNote } from "../components/KklInfo";
 import { Button, Card, Check, Page, PageHeader, Progress, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
+import { batteriesInRow } from "../lib/voltage";
+import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import { demoClockOn } from "../lib/demoClockFlag";
 import "./BatteryPage.css";
@@ -45,6 +48,7 @@ const EMPTY_INPUT: BatteryInput = {
 
 export default function BatteryPage() {
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
   const active = usePageActive();
   const [steps, setSteps] = useState<BatteryStepInfo[]>([]);
   const [type, setType] = useState<BatteryType>(0);
@@ -234,7 +238,7 @@ export default function BatteryPage() {
 
   // A truck has two batteries in a row (24 V); battery_test.rs draws the same
   // line. By the highest value seen: cranking pulls 24 V below it.
-  const batteries = Math.max(volts ?? 0, ...history) > 19 ? 2 : 1;
+  const batteries = batteriesInRow(Math.max(volts ?? 0, ...history));
 
   let summary = tr("Nach der ersten Messung steht hier, wie es um Batterie und Lichtmaschine steht.");
   if (report) {
@@ -247,8 +251,14 @@ export default function BatteryPage() {
       <PageHeader
         eyebrow={tr("Messen")}
         title={tr("Batterie und Lichtmaschine")}
-        subtitle={tr("Vier kurze Messungen, Schritt für Schritt. Die Spannung misst der Adapter direkt an der Buchse, das klappt bei jedem Auto.")}
+        subtitle={overKkl ? undefined : tr("Vier kurze Messungen, Schritt für Schritt. Die Spannung misst der Adapter direkt an der Buchse, das klappt bei jedem Auto.")}
       />
+
+      <KklNote>
+        {kkl(
+          "Über das KKL-Kabel kommt die Spannung vom Motorsteuergerät, nicht von der Buchse. Die Zündung muss an sein, und der kurze Einbruch beim Anlassen lässt sich so nicht messen.",
+        )}
+      </KklNote>
 
       <div className="battery-columns">
         <Card className="battery-gauge-card" title={tr("Spannung jetzt")}>
@@ -292,7 +302,8 @@ export default function BatteryPage() {
                   <Button
                     icon="bolt-circle"
                     busy={active}
-                    disabled={!connected || recording !== 0}
+                    // Too slow for the drop, and the unit restarts with the engine.
+                    disabled={!connected || recording !== 0 || (overKkl && what === 2)}
                     onClick={() => record(what, DURATIONS[i]!)}
                   >
                     {i === 1 ? tr("Aufnehmen, dann starten") : tr("Messen")}

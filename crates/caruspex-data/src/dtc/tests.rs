@@ -6,6 +6,7 @@ use std::collections::HashSet;
 use caruspex_i18n::{Language, languages, translate_core};
 
 use super::*;
+use crate::ecu_addresses::EcuKind;
 use crate::test_support::{english, german, with};
 
 /// No long dashes anywhere in user-visible text, only the plain " - ".
@@ -151,6 +152,19 @@ fn brand_families_are_found_from_plain_brand_names() {
     assert_eq!(brand_family(brand_for_codes("", &gwm)), "GWM");
     let chery = brands(&["Chery", "Omoda", "Jaecoo"]);
     assert_eq!(brand_family(brand_for_codes("", &chery)), "CHERY");
+    // More maker codes of Chery (LNN, LVT, HJR) and the ones of BYD (LC0, LGX).
+    for (family, codes) in [
+        (
+            "CHERY",
+            &["Chery", "Omoda", "Jaecoo", "Jetour", "Luxeed"][..],
+        ),
+        ("CHERY", &["Chery", "Jetour", "Exeed"]),
+        ("CHERY", &["Jetour", "Chery"]),
+        ("BYD", &["BYD", "Denza", "Fang Cheng Bao", "Yangwang"]),
+        ("BYD", &["BYD", "Fang Cheng Bao"]),
+    ] {
+        assert_eq!(brand_family(brand_for_codes("", &brands(codes))), family);
+    }
     // GM: four brands, one table.
     let gm = brands(&["Chevrolet", "GMC", "Buick", "Cadillac"]);
     assert_eq!(brand_family(brand_for_codes("", &gm)), "GM");
@@ -214,7 +228,7 @@ fn unknown_codes_fall_back_to_their_group() {
     assert!(!renault.known);
     assert!(renault.manufacturer_specific);
     assert!(renault.text.contains("herstellerspezifisch, Renault/Dacia"));
-    assert!(renault.text.contains("kein Klartext"));
+    assert!(renault.text.contains("nicht frei veröffentlicht"));
     assert!(!renault.advice.is_empty());
 
     let gearbox = lookup_dtc("P09FE", "");
@@ -236,7 +250,7 @@ fn unknown_codes_fall_back_to_their_group() {
 
     assert_eq!(lookup_dtc("XYZ", "").text, "unbekannter Code");
     assert!(!lookup_dtc("P4000", "").known);
-    assert_eq!(describe_dtc("12345"), "unbekannter Code");
+    assert_eq!(lookup_dtc("12345", "").text, "unbekannter Code");
 }
 
 #[test]
@@ -1581,4 +1595,192 @@ fn misfires_say_when_to_stop_everywhere() {
     }
     let brakes = driving_advice(&lookup_dtc("C0051", ""), true).unwrap();
     assert!(brakes.starts_with("Vorsichtig fahren"), "{brakes}");
+}
+
+/// Codes whose area or help came from one word of the name: a hydraulic
+/// release of the ABS is no gearbox, "high voltage" of an oxygen sensor is no
+/// high voltage system, a crash shut-off is no immobiliser. The last column is
+/// a code with the right help, or empty where only the area is known.
+#[test]
+fn a_word_in_the_name_does_not_decide_the_area() {
+    let _lang = english();
+    for (code, brand, system, same_help) in [
+        ("C0012", "", DtcSystem::Chassis, ""),
+        ("C001E", "", DtcSystem::Chassis, ""),
+        ("C0840", "", DtcSystem::Chassis, ""),
+        ("P01F3", "", DtcSystem::Exhaust, "P01F2"),
+        ("P081F", "", DtcSystem::Transmission, ""),
+        ("P2583", "", DtcSystem::Chassis, "P056A"),
+        ("P25C4", "", DtcSystem::Brakes, ""),
+        ("P287B", "", DtcSystem::Transmission, ""),
+        ("P2ADF", "", DtcSystem::AirIntake, "P2279"),
+        ("P2B7F", "", DtcSystem::Turbo, ""),
+        ("P2B8A", "", DtcSystem::Exhaust, "P2B89"),
+        ("P2CF9", "", DtcSystem::Charging, ""),
+        ("P2CFC", "", DtcSystem::Climate, "P2E80"),
+        ("P2E87", "", DtcSystem::Hybrid, "P0D56"),
+        ("U3002", "", DtcSystem::EngineControl, ""),
+        ("U3033", "", DtcSystem::EngineControl, ""),
+        ("U3036", "", DtcSystem::EngineControl, ""),
+        ("U350C", "", DtcSystem::EngineControl, ""),
+        ("U3510", "", DtcSystem::EngineControl, ""),
+        ("U05A4", "", DtcSystem::Network, "U0401"),
+        ("U3559", "", DtcSystem::Hybrid, "U3570"),
+        ("P1609", "Volkswagen", DtcSystem::EngineControl, ""),
+        ("P1322", "Volkswagen", DtcSystem::Ignition, "P032A"),
+        ("P1337", "Chrysler", DtcSystem::Ignition, "P0301"),
+        ("U1400", "Chrysler", DtcSystem::Network, "U0401"),
+        ("P1400", "Toyota", DtcSystem::Egr, "P0400"),
+        ("P1450", "Toyota", DtcSystem::Evap, ""),
+        ("C1B56", "Nissan", DtcSystem::Chassis, ""),
+        ("P1126", "Chevrolet", DtcSystem::Cooling, "P0117"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert_eq!(info.system, system, "{brand} {code}");
+        if same_help.is_empty() {
+            assert!(info.from_kind, "{brand} {code}: {:?}", info.causes);
+        } else {
+            let same = lookup_dtc(same_help, "");
+            assert!(!same.causes.is_empty(), "{same_help}");
+            assert_eq!(info.causes, same.causes, "{brand} {code}");
+        }
+    }
+}
+
+/// A search and replace once left control characters where the letter, the
+/// cylinder or the bank belongs. All other texts are checked by i18n_rust.py.
+#[test]
+fn translated_codes_keep_their_numbers() {
+    let guard = english();
+    for info in languages() {
+        guard.set(info.id);
+        for (code, parts) in [
+            ("P0131", "1"),
+            ("P0137", "1 2"),
+            ("P0212", "12"),
+            ("P0351", "A 1"),
+            ("P0352", "B 2"),
+            ("P2300", "A 1"),
+        ] {
+            let text = lookup_dtc(code, "").text;
+            assert!(!text.contains(char::is_control), "{} {code}", info.code);
+            for part in parts.split(' ') {
+                assert!(text.contains(part), "{} {code}: {text}", info.code);
+            }
+        }
+    }
+}
+
+/// Whoever reads a fault wants to know what it can be, on any car. Only what
+/// is no fault has no causes.
+#[test]
+fn every_described_code_says_what_it_can_be() {
+    let _lang = german();
+    for entry in dtc_lexicon() {
+        let info = lookup_dtc(&entry.code, &entry.family);
+        assert_eq!(
+            info.causes.is_empty(),
+            info.severity == Severity::Info && !info.has_details,
+            "{} {}",
+            entry.family,
+            entry.code
+        );
+        assert!(!(info.from_kind && info.has_details), "{}", entry.code);
+    }
+}
+
+#[test]
+fn a_code_without_a_meaning_still_says_where_and_what_it_can_be() {
+    let _lang = german();
+    for (code, brand) in [
+        ("P3101", "Audi"),
+        ("B2FFF", ""),
+        ("C1FFF", "Ford"),
+        ("U1FFF", "Fiat"),
+        ("FFFFF1", "BMW"),
+        ("0x2A82", "BMW"),
+    ] {
+        let info = lookup_dtc(code, brand);
+        assert!(!info.known, "{code}");
+        assert!(info.causes.len() > 1 && !info.advice.is_empty(), "{code}");
+        assert!(
+            !info.text.contains("kein Klartext"),
+            "{code}: {}",
+            info.text
+        );
+    }
+}
+
+/// The failure type names the kind of fault better than the group does.
+#[test]
+fn the_failure_type_decides_the_causes() {
+    let _lang = german();
+    let open = lookup_dtc("P1FFF-13", "Audi");
+    let missing = lookup_dtc("P1FFF-87", "Audi");
+    assert_eq!(
+        (open.code.as_str(), missing.code.as_str()),
+        ("P1FFF", "P1FFF")
+    );
+    assert!(open.causes[0].contains("Kabel gebrochen"));
+    assert!(missing.causes[0].contains("andere Steuergerät"));
+}
+
+/// The numbers an Audi A4 B7 reported on 2026-12-30.
+#[test]
+fn five_digit_numbers_belong_to_their_unit() {
+    let _lang = german();
+    let vag = |code: &str, address| lookup_fault(code, "Audi", FaultUnit::vag(address));
+    let key = vag("00955", 0x46);
+    assert!(key.known && key.text.contains(" 1:"), "{}", key.text);
+    assert_eq!(key.system, DtcSystem::Body);
+    let sensor = vag("00493-004", 0x03);
+    assert_eq!(sensor.code, "00493");
+    assert_eq!(sensor.system, DtcSystem::Brakes);
+    assert!(sensor.known && sensor.unconfirmed);
+    // The same number elsewhere is not the sensor of the brakes.
+    assert!(!vag("00493", 0x08).known);
+    // From 16384 on they are converted codes.
+    assert_eq!(vag("16486", 0x01).code, "P0102");
+    for (code, address) in [("00532", 0x17), ("01826", 0x03), ("09999", 0x56)] {
+        let info = vag(code, address);
+        assert!(info.causes.len() > 1, "{code}");
+        assert_ne!(info.system, DtcSystem::Unknown, "{code}");
+    }
+    // The voltage is about the supply.
+    assert!(vag("00532", 0x17).causes[0].contains("Batterie"));
+}
+
+#[test]
+fn a_diesel_has_no_spark_plugs() {
+    for language in [Language::German, Language::English, Language::Japanese] {
+        with_language(language, || {
+            let unit = FaultUnit::default();
+            let petrol = lookup_dtc("P0301", "");
+            let diesel = for_diesel(petrol.clone(), "P0301", "", unit);
+            assert_eq!(diesel.causes.len(), petrol.causes.len() - 2);
+            assert!(!diesel.checks.is_empty() && diesel.checks.len() < petrol.checks.len());
+            let other = lookup_dtc("P0401", "");
+            assert_eq!(
+                for_diesel(other.clone(), "P0401", "", unit).causes,
+                other.causes
+            );
+        });
+    }
+}
+
+#[test]
+fn the_unit_places_a_code_without_a_meaning() {
+    let _lang = german();
+    let in_unit = |kind| FaultUnit {
+        kind,
+        ..FaultUnit::default()
+    };
+    let airbag = lookup_fault("B1FFF", "Ford", in_unit(EcuKind::Airbag));
+    assert_eq!(airbag.system, DtcSystem::Airbag);
+    assert_eq!(airbag.checks.len(), 1);
+    // A silent bus stays one, and a known code keeps its area.
+    let lost = lookup_fault("U1FFF", "Ford", in_unit(EcuKind::Airbag));
+    assert_eq!(lost.system, DtcSystem::Network);
+    let known = lookup_fault("P0301", "Ford", in_unit(EcuKind::Gearbox));
+    assert_eq!(known.system, DtcSystem::Ignition);
 }

@@ -6,11 +6,13 @@
 import { carFormulaData, carValue, useCarValue } from "./carAccess";
 import { useMemo } from "react";
 import { call, on } from "../api";
-import type { CustomRow, GarageOwnValues, PidInfo, PidPackInfo } from "../api";
+import type { CustomRow, GarageChainStage, GarageOwnValues, PidInfo, PidPackInfo } from "../api";
+import { toast } from "../components/Toast";
+import { t } from "../i18n";
 import { conversion } from "../lib/convertUnit";
 import { createStore, useStore } from "../lib/store";
 import { ownRef, packRef } from "./boards";
-import { carKey, garageStore, setOwnValues, useGarage } from "./garage";
+import { carKey, cleanChains, garageStore, setOwnValues, useGarage } from "./garage";
 import { readAlong } from "./liveRun";
 import { session, useSession } from "./session";
 
@@ -22,16 +24,24 @@ export interface StandIn {
   always: boolean;
 }
 
+export type ChainStage = GarageChainStage;
+
 export interface OwnValues {
   // ownRef, packRef, or packOff for a whole pack.
   off: string[];
   along: string[];
   standIns: StandIn[];
+  // Ordered override chains per target key (e.g. "pid:012F", "spn:185").
+  chains: Record<string, ChainStage[]>;
   // Goes on with its total or mean at the next measurement.
   keep: string[];
+  // Collect fuel and distance data in the background for this car.
+  collectFuelData?: boolean;
+  // The shared fuel and distance integrator is switched off for this car.
+  integratorOff?: boolean;
 }
 
-const NONE: OwnValues = { off: [], along: [], standIns: [], keep: [] };
+const NONE: OwnValues = { off: [], along: [], standIns: [], chains: {}, keep: [] };
 
 // A whole pack in one word: some have hundreds of values.
 export const packOff = (pack: string): string => `pack|${pack}`;
@@ -50,11 +60,14 @@ export function cleanOwnValues(raw: unknown): OwnValues {
     off: refs(from.off),
     along: refs(from.along),
     keep: refs(from.keep),
+    chains: cleanChains(from.chains),
     standIns: (Array.isArray(from.standIns) ? from.standIns : []).flatMap((s) => {
       if (!Number.isInteger(s?.pid) || refs([s.value]).length === 0 || pids.has(s.pid)) return [];
       pids.add(s.pid);
       return [{ pid: s.pid, value: s.value, always: s.always === true }];
     }),
+    ...(from.collectFuelData === true ? { collectFuelData: true } : {}),
+    ...(from.integratorOff === true ? { integratorOff: true } : {}),
   };
 }
 
@@ -64,7 +77,8 @@ export const isOff = (values: OwnValues, row: CustomRow): boolean =>
 /** The values of a pack to choose from: one that a built-in pack has as well
  *  is only offered there, unless the owner has set something for it here. */
 export function toOffer(values: OwnValues, rows: readonly CustomRow[]): CustomRow[] {
-  const set = new Set([...values.along, ...values.keep, ...values.standIns.map((s) => s.value)]);
+  const chainSources = Object.values(values.chains).flatMap((list) => list.flatMap((s) => (s.source ? [s.source] : [])));
+  const set = new Set([...values.along, ...values.keep, ...values.standIns.map((s) => s.value), ...chainSources]);
   return rows.filter((r) => !r.twin || set.has(refOf(r)));
 }
 
@@ -156,6 +170,10 @@ let table: Promise<PidInfo[]> | null = null;
 let packs: { car: string; rows: Promise<CustomRow[]> } | null = null;
 
 // The values of the packs, only fetched when something is set for one.
+export function loadPackSources(): Promise<CustomRow[]> {
+  return packRows();
+}
+
 function packRows(): Promise<CustomRow[]> {
   const { identity } = session.get();
   const generationId = identity?.generation?.id ?? null;
@@ -182,7 +200,8 @@ async function tellBackend(): Promise<void> {
   const values = car ? cleanOwnValues(carValue("OwnValues", car)) : loose.get().values;
   const fuel = carValue("FuelSource", car);
   const activeFuel = !!(fuel && fuel.enabled && !fuel.needsConfirmation && !fuel.standard && fuel.pack);
-  const refs = [...values.off, ...values.along, ...values.keep, ...values.standIns.map((s) => s.value)];
+  const chainSources = Object.values(values.chains).flatMap((list) => list.flatMap((s) => (s.source ? [s.source] : [])));
+  const refs = [...values.off, ...values.along, ...values.keep, ...values.standIns.map((s) => s.value), ...chainSources];
   const rows = [...imported.get().rows, ...(refs.some((r) => r.startsWith("pack|")) || activeFuel ? await packRows() : [])];
   const pids = values.standIns.length > 0 ? await (table ??= call("pid_table")) : [];
   const fuelStandIn = activeFuel ? (await import("./fuelSourceState")).fuelStandIn : undefined;
@@ -220,7 +239,48 @@ async function tellBackend(): Promise<void> {
   const settings = car
     ? { tankLitres: carValue("TankCapacity", car) ?? null, engineFuel: carValue("FuelType", car) ?? null, displacementLitres: carValue("Displacement", car) ?? null }
     : { tankLitres: null, engineFuel: null, displacementLitres: null };
-  const payload = { off, standIns, keep, car: car ? carKey(car) : "", lookupTables, ...settings, carData: car ? carFormulaData(car) : {} };
+  const chains: Record<string, unknown[]> = {};
+  for (const [target, list] of Object.entries(values.chains)) {
+    chains[target] = list.map((st) => {
+      const row = st.source ? free(st.source) : undefined;
+      return {
+        id: st.id,
+        owner: st.owner,
+        formula: st.formula ?? "",
+        helpers: (st.helpers ?? []).map((h) => ({ name: h.name, equation: h.equation, keepState: !!h.keepState })),
+        key: row?.key ?? 0,
+        pack: row?.pack ?? "",
+        header: row?.header ?? "",
+        request: row?.request ?? "",
+        name: row?.name ?? "",
+        factor: st.factor,
+        offset: st.offset,
+        enabled: st.enabled,
+        keepState: !!st.keepState,
+      };
+    });
+  }
+  // Fuel and distance data of this car: background collection, the shared
+  // integrator, and the mixed-tank price (or the typed trip price).
+  const logged = (await import("./fuelPrice")).tankPrice(car);
+  const typed = (await import("./tripSetup")).loadPrice();
+  const derivedValues = car ? (await import("./garageTotals")).carDerivedValues(car) : {};
+  const fuelPrice = logged?.perLitre ?? (typed > 0 ? typed : null);
+  if (mine !== turn) return;
+  const payload = {
+    off,
+    standIns,
+    chains,
+    keep,
+    car: car ? carKey(car) : "",
+    lookupTables,
+    ...settings,
+    carData: car ? carFormulaData(car) : {},
+    derivedValues,
+    collectFuelData: !!values.collectFuelData,
+    integratorOn: !values.integratorOff,
+    fuelPricePerLitre: fuelPrice,
+  };
   const text = JSON.stringify(payload);
   if (text === sent) return;
   sent = text;
@@ -249,5 +309,6 @@ export function startOwnValues(): void {
   on("custom_imported", ({ rows }) => {
     if (rows.length > 0) void loadImported();
   });
+  on("chain_warning", ({ path }) => toast(t("caruspex::GaragePage", "Ketten, die sich im Kreis lesen, ruhen: %1", path), "warning"));
   void loadImported();
 }

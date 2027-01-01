@@ -1,7 +1,7 @@
-<!-- en: 86041b7b -->
+<!-- en: 0da638ac -->
 # Traduzioni
 
-Caruspex parla 19 lingue: arabo, ebraico, ceco, cinese, coreano, francese, giapponese, hindi, indonesiano, inglese, italiano, olandese,
+Caruspex parla 20 lingue: arabo, ebraico, ceco, cinese (semplificato e tradizionale), coreano, francese, giapponese, hindi, indonesiano, inglese, italiano, olandese,
 polacco, portoghese, russo, spagnolo, tedesco, turco e ucraino. Se un testo nella tua lingua suona sbagliato, dimmelo. Non
 serve essere sviluppatori.
 
@@ -11,6 +11,9 @@ serve essere sviluppatori.
 2. I testi più nuovi dell'interfaccia sono in `app/src/i18n/new-texts/`, con tutte le lingue di un testo insieme.
 3. Cambia solo il testo, non l'id, e apri una pull request. Oppure [apri una segnalazione](Reporting-a-problem.md) con il
    testo vecchio e quello migliore.
+
+Il cinese tradizionale non ha una cartella: nasce durante la compilazione dai testi semplificati, con le coppie di parole di
+`translations/zh-Hant.txt`. Se una parola è sbagliata, correggi lì la coppia.
 
 ## Regole
 

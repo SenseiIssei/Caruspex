@@ -216,9 +216,10 @@ pub(crate) fn parse<I: IntoIterator<Item = String>>(arguments: I) -> Result<Cli,
     Ok(cli)
 }
 
-/// The help text, in the active language.
+/// The help text, in the active language. The options of the demo clock are not
+/// in it: no released app has them (docs/demo-clock.md).
 pub(crate) fn help_text() -> String {
-    let lines: [(&str, String); 17] = [
+    let lines: [(&str, String); 15] = [
         (
             "--tcp <host:port>",
             main_text(
@@ -273,20 +274,6 @@ pub(crate) fn help_text() -> String {
             main_text(
                 "Gleich mit dem eingebauten Demo-Auto verbinden",
                 "Connect straight to the built-in demo car",
-            ),
-        ),
-        (
-            "--demo-clock",
-            main_text(
-                "Das Demo-Auto oder einen Mitschnitt mit einer steuerbaren Uhr verwenden",
-                "Use the demo car or a recording with a clock you can control",
-            ),
-        ),
-        (
-            "--demo-debug-clock-events",
-            main_text(
-                "Fehlersuche an der Uhr: jedes Uhrereignis senden, um herauszufinden, warum sich die Uhr falsch verhält. Sehr ausführlich und erzeugt viele Daten; standardmäßig aus (erfordert --demo-clock)",
-                "Clock debugging: send every clock event to find out why the clock misbehaves. Very noisy and generates a lot of data; off by default (requires --demo-clock)",
             ),
         ),
         (

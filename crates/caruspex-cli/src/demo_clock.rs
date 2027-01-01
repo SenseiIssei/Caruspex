@@ -1,8 +1,8 @@
-//! The demo clock in the command line tool (\`--demo-clock\`).
+//! The demo clock in the command line tool (`--demo-clock`).
 //!
 //! The same startup options as the app select one demo vehicle or recording
 //! and the timing settings. The tool connects to it on one shared run time,
-//! and \`log\` paces its lines and counts \`--seconds\` and silence in run time.
+//! and `log` paces its lines and counts `--seconds` and silence in run time.
 
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -70,8 +70,6 @@ pub(crate) enum CliVehicle {
 pub(crate) struct CliDemoClock {
     pub vehicle: CliVehicle,
     pub clock: DemoRunClock,
-    #[allow(dead_code)]
-    pub script: Option<String>,
 }
 
 struct RawConfig {
@@ -209,7 +207,7 @@ fn parse_start_date(text: &str) -> Result<i64, String> {
     ))
 }
 
-/// Resolves the demo clock of this run. \`Ok(None)\` without \`--demo-clock\`.
+/// Resolves the demo clock of this run. `Ok(None)` without `--demo-clock`.
 pub(crate) fn resolve(opt: &Options, truck: bool) -> Result<Option<CliDemoClock>, String> {
     let a = &opt.demo_clock_args;
     if !a.demo_clock {
@@ -217,6 +215,9 @@ pub(crate) fn resolve(opt: &Options, truck: bool) -> Result<Option<CliDemoClock>
             return Err("demo clock options require --demo-clock".to_string());
         }
         return Ok(None);
+    }
+    if !cfg!(any(test, feature = "demo-clock")) {
+        return Err("this build has no demo clock, see docs/demo-clock.md".to_string());
     }
     if opt.port_given || !opt.tcp.is_empty() || !opt.enet.is_empty() || !opt.can_spec.is_empty() {
         return Err(
@@ -410,20 +411,15 @@ pub(crate) fn resolve(opt: &Options, truck: bool) -> Result<Option<CliDemoClock>
         .demo_script
         .clone()
         .or_else(|| cfg.as_ref().and_then(|c| c.script.clone()));
-    if let Some(path) = &script {
-        std::fs::read_to_string(path)
-            .map_err(|e| format!("cannot read --demo-script {path}: {e}"))?;
+    if script.is_some() || a.demo_record_costs.is_some() {
+        return Err("--demo-script and --demo-record-costs work only in the app".to_string());
     }
 
     let clock = DemoRunClock::new(timing, 0.0, start_date_unix_secs)?;
     let log_scheduling =
         a.demo_log_scheduling || cfg.as_ref().and_then(|c| c.log_scheduling).unwrap_or(false);
     clock.set_scheduling_log(log_scheduling);
-    Ok(Some(CliDemoClock {
-        vehicle,
-        clock,
-        script,
-    }))
+    Ok(Some(CliDemoClock { vehicle, clock }))
 }
 
 fn load_vehicle(
@@ -495,8 +491,8 @@ impl ReplayClock for CliReplayClock {
     }
 }
 
-/// Waits until run time reaches \`target_ns\`, following the rate and idle
-/// setting: with idle \`skip\` or rate \`max\` it moves straight there.
+/// Waits until run time reaches `target_ns`, following the rate and idle
+/// setting: with idle `skip` or rate `max` it moves straight there.
 pub(crate) fn wait_until_run_ns(clock: &DemoRunClock, target_ns: u64) -> Result<(), String> {
     loop {
         if clock.now_ns_checked()? >= target_ns {

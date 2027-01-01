@@ -1,6 +1,6 @@
 //! Test harness of the demo clock: the commands that control the clock and
 //! the configured demo vehicle or recording, the harness script, the
-//! \`demo_clock\` event, and recording of app-processing costs.
+//! `demo_clock` event, and recording of app-processing costs.
 //!
 //! Every command runs on the worker thread, so it happens between two
 //! operations of the run and never inside a request.
@@ -28,7 +28,7 @@ pub enum DemoClockRequest {
         rate: Option<String>,
         reply: Sender<Result<Value, String>>,
     },
-    /// A rate or \`max\`.
+    /// A rate or `max`.
     Speed {
         rate: String,
         reply: Sender<Result<Value, String>>,
@@ -98,7 +98,7 @@ pub(crate) struct HarnessState {
     events: Vec<Value>,
     costs: CostRecorder,
     /// Something happened that the interface should hear about with a
-    /// \`demo_clock\` event.
+    /// `demo_clock` event.
     pub(super) notify: bool,
     last_connected: Option<bool>,
 }
@@ -136,7 +136,7 @@ impl Worker {
         self.demo_replay.is_some()
     }
 
-    /// The payload of the \`demo_clock\` event and of \`demo_clock_state\`.
+    /// The payload of the `demo_clock` event and of `demo_clock_state`.
     pub(crate) fn demo_clock_payload(&self) -> Option<Value> {
         let vc = self.demo_clock.as_ref()?;
         let snap = vc.snapshot();
@@ -187,7 +187,7 @@ impl Worker {
         }
     }
 
-    /// Sends a \`demo_clock\` event when the clock changed or the connection
+    /// Sends a `demo_clock` event when the clock changed or the connection
     /// changed since the last one.
     pub(crate) fn notify_demo_clock_if_changed(&mut self) {
         if self.demo_clock.is_none() {
@@ -290,7 +290,7 @@ impl Worker {
         self.append_script_event(&event);
     }
 
-    /// Appends one script event next to the script, in \`<script>.events.jsonl\`.
+    /// Appends one script event next to the script, in `<script>.events.jsonl`.
     fn append_script_event(&self, event: &Value) {
         let Some(path) = &self.harness.script_path else {
             return;
@@ -315,7 +315,7 @@ impl Worker {
         self.harness.script.len()
     }
 
-    /// Runs every script command due at or before \`limit_ns\`, in order.
+    /// Runs every script command due at or before `limit_ns`, in order.
     pub(crate) fn run_due_script_commands(&mut self, limit_ns: u64) {
         loop {
             let Some(next) = self
@@ -339,7 +339,7 @@ impl Worker {
         }
     }
 
-    /// Drops script commands scheduled before \`arrival_ns\` (a jump skips
+    /// Drops script commands scheduled before `arrival_ns` (a jump skips
     /// them) and notes them in the event log.
     pub(super) fn drop_script_commands_before(&mut self, arrival_ns: u64) {
         let mut kept = Vec::new();
@@ -502,6 +502,8 @@ impl Worker {
     pub(crate) fn step_demo_clock(&mut self) -> Result<u64, String> {
         let vc = self.clock_or_err()?;
         let _work_guard = vc.enter_harness_step();
+        // A step is for a paused clock: it moves, and stays paused after it.
+        let _move = vc.allow_move_while_paused();
         let Some(next) = self.next_demo_deadline_ns() else {
             vc.log_scheduling_empty(
                 "step_demo_clock: no timers, scheduler entries, pack events, or replay events",
@@ -704,10 +706,10 @@ impl Worker {
         vc.set_timing(next)
     }
 
-    // --- App processing with \`real\`, and recording its costs ---------------
+    // --- App processing with `real`, and recording its costs ---------------
 
     /// Starts measuring app processing of the given kind, when app
-    /// processing is \`real\`.
+    /// processing is `real`.
     pub(crate) fn begin_real_processing(&mut self, kind: CostKind) {
         let Some(vc) = &self.demo_clock else {
             return;
@@ -720,7 +722,7 @@ impl Worker {
     }
 
     /// Ends a measurement of app processing: records its wall-clock
-    /// duration, and at rate \`max\` advances run time by that duration.
+    /// duration, and at rate `max` advances run time by that duration.
     pub(crate) fn finish_real_processing(&mut self) {
         let Some((started, kind)) = self.harness.costs.open.take() else {
             return;

@@ -1,0 +1,6 @@
+{
+ "c-bmw-kline-obdlink-1": "A K-line da BMW precisa de um cabo K+DCAN comutado para K-line, de um cabo KKL ou de um OBDLink numa porta COM.",
+ "c-bmw-kline-obdlink-2": "A K-line dos BMW mais antigos precisa de um OBDLink ou de um cabo K+DCAN ou KKL.",
+ "c-bmw-kline-obdlink-3": "O OBDLink ainda está ligado ao carro. Desligue primeiro a ligação.",
+ "c-bmw-kline-obdlink-4": "A lista de avarias foi lida com o serviço 18 (KWP2000), mais antigo. Ainda não verificado num carro."
+}

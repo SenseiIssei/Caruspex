@@ -2,12 +2,14 @@
 // test, the VIN with the freeze frame data, and raw commands to the adapter.
 import { useEffect, useRef, useState } from "react";
 import { call, type LiveRow, type ReadinessDetail, type StatusRow } from "../api";
+import { KklCannot } from "../components/KklInfo";
 import { Term } from "../components/Term";
 import { Button, Card, Page, PageHeader } from "../components/ui";
 import { localeNumber, t, translator } from "../i18n";
 import { useBackendEvent } from "../lib/hooks";
 import { endsTyping, halfWidth } from "../lib/typing";
 import { shownUnit, toShown, useUnits } from "../lib/units";
+import { kkl, useOverKkl } from "../state/kLine";
 import { useSession } from "../state/session";
 import "./ToolsPage.css";
 
@@ -76,6 +78,7 @@ function withVin(template: string, vin: string) {
 export default function ToolsPage() {
   useUnits();
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
   const [readiness, setReadiness] = useState<Readiness | null>(null);
   const [detail, setDetail] = useState<ReadinessDetail | null>(null);
   const [info, setInfo] = useState<VehicleInfo | null>(null);
@@ -133,17 +136,31 @@ export default function ToolsPage() {
       : tr("Fahrgestellnummer: liefert das Steuergerät nicht " + "(bei Fahrzeugen vor etwa 2003 normal)");
   const freezeTitle = !info ? "" : info.freezeCode ? tr("Aufgezeichnet beim Auftreten von %1:", info.freezeCode) : tr("Kein Umgebungsdatensatz gespeichert.");
 
-  return (
-    <Page className="tools-page">
-      <PageHeader
-        eyebrow={t("caruspex::MainWindow", "Werkstatt")}
-        title={tr("Prüfen und Werkzeuge")}
-        actions={
+  const header = (
+    <PageHeader
+      eyebrow={t("caruspex::MainWindow", "Werkstatt")}
+      title={tr("Prüfen und Werkzeuge")}
+      actions={
+        overKkl ? null : (
           <Button variant="primary" icon="download" className="tools-load" disabled={!connected} onClick={() => void call("read_details")}>
             {tr("Daten vom Fahrzeug holen")}
           </Button>
-        }
-      />
+        )
+      }
+    />
+  );
+  if (overKkl) {
+    return (
+      <Page className="tools-page">
+        {header}
+        <KklCannot text={kkl("Abgastests, Umgebungsdaten beim Fehler und Bauteilüberwachung")} />
+      </Page>
+    );
+  }
+
+  return (
+    <Page className="tools-page">
+      {header}
 
       <Card title={<Term id="readiness">{tr("Bereitschaftstests (Abgasuntersuchung)")}</Term>} icon="shield">
         <div className="subtle">{readiness ? readiness.summary : tr("Noch nichts gelesen.")}</div>

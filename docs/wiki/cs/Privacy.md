@@ -1,4 +1,4 @@
-<!-- en: 6e005ab5 -->
+<!-- en: 9db27e02 -->
 # Soukromí
 
 Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádné sledování.
@@ -20,13 +20,13 @@ Caruspex pracuje ve vašem zařízení. Žádný účet, žádný cloud a žádn
 
 - **Kontrola aktualizací**, jen po vašem souhlasu. Ptá se GitHubu na nejnovější verzi. Jako každý web i GitHub vidí
   vaši IP adresu. O vás ani o autě se nic neposílá.
+- **Hlášení o problému nebo soubor z celé kontroly**, jen když stisknete **Odeslat anonymně** nebo **Odeslat soubor**. Jde na můj server v Německu a tam se smaže nejpozději po 30 dnech, kopie pro opravu chyby nejpozději po 180 dnech. Server vidí vaši IP adresu a neukládá ji.
 - **Nic dalšího samo od sebe.** Tlačítka jako *Nahlásit na GitHubu* jen otevřou váš prohlížeč.
-- **Co to nakonec bylo?** zůstává ve vašem zařízení. Když stisknete **Sdílet**, nejdřív uvidíte text, pak se otevře GitHub nebo
-  váš poštovní program. Není v něm VIN, ale anonymní není.
+- **Co to nakonec bylo?** zůstává ve vašem zařízení. Když stisknete **Sdílet**, nejdřív uvidíte text. Pak ho anonymně pošlete na můj server, nebo otevřete GitHub či svůj poštovní program; tyto dvě cesty anonymní nejsou. VIN v něm není.
 - **[Programy s AI](AI-programs.md)**, jen pokud si nějaký nastavíte: Caruspex předá své odpovědi tomuto programu a většina
   programů je posílá dál výrobci AI. VIN je v nich zkrácený.
 - Adaptéry s Wi-Fi a síťové kabely zůstávají ve vaší místní síti.
-- Verze pro iPhone aktualizace nehledá. U testovací verze z TestFlight platí pravidla Applu.
+- Od verze 0.42 se i verze pro iPhone z TestFlight nejdřív zeptá, než začne hledat aktualizace. Pro TestFlight platí pravidla Applu.
 
 ## Než něco pošlete dál
 

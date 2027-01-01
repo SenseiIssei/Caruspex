@@ -19,13 +19,16 @@ Caruspex works on your device. There is no account, no cloud and no tracking.
 
 - **The update check**, only after you said yes. It asks GitHub for the newest version. As with every website, GitHub sees your
   IP address. Nothing about you or the car is sent.
+- **A problem report or the file of a whole check**, only when you press **Send anonymously** or **Send the file**. It goes
+  to my server in Germany and is deleted there after 30 days at the latest; a copy for fixing the fault after 180 days at the
+  latest. The server sees your IP address and does not store it.
 - **Nothing else by itself.** Buttons such as *Report on GitHub* only open your browser.
-- **What was it in the end?** stays on your device. If you press **Share**, you see the text first, then GitHub or your mail
-  program opens. There is no VIN in it, but it is not anonymous.
+- **What was it in the end?** stays on your device. If you press **Share**, you see the text first. Then you send it
+  anonymously to my server, or open GitHub or your mail program; those two ways are not anonymous. There is no VIN in it.
 - **[AI programs](AI-programs.md)**, only if you set one up: Caruspex hands its answers to that program, and most programs send
   them on to the maker of the AI. The VIN in them is shortened.
 - Adapters with Wi-Fi and network cables stay in your local network.
-- The iPhone version does not look for updates. With a test version from TestFlight, Apple's rules apply.
+- From version 0.42 on, the iPhone version from TestFlight also asks before it looks for updates. Apple's rules apply to TestFlight.
 
 ## Before you pass something on
 

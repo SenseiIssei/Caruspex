@@ -30,7 +30,5 @@
 "u1028": "Buscar una nueva versión al iniciar (solo consulta GitHub y no envía ningún otro dato)",
 "u1029": "Ya está disponible la versión %1",
 "u1030": "Abre la página con la descarga y la lista de cambios",
-"u1031": "Unidad BMW %1 (responde, nombre desconocido)",
-"u1032": "Usar el coche de demostración o una grabación con un reloj que puedes controlar",
-"u1033": "Depuración del reloj: enviar cada evento del reloj para averiguar por qué funciona mal. Muy ruidoso y genera muchos datos; desactivado de forma predeterminada (requiere --demo-clock)"
+"u1031": "Unidad BMW %1 (responde, nombre desconocido)"
 }

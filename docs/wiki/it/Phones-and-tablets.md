@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Telefoni e tablet
 
 L'app per telefono è lo stesso programma del computer, con un'impaginazione per schermi piccoli. L'app Android ha letto alcune auto vere
@@ -7,7 +7,7 @@ ogni segnalazione aiuta.
 
 ## Android
 
-Richiede Android 7 o successivo su un dispositivo ARM a 64 bit. Installala come descritto in [Installazione](Installation.md#android).
+Richiede Android 8 o successivo su un dispositivo ARM a 64 bit. Installala come descritto in [Installazione](Installation.md#android).
 
 | Funziona | Non funziona |
 |---|---|
@@ -26,7 +26,7 @@ Richiede Android 7 o successivo su un dispositivo ARM a 64 bit. Installala come 
   [calibrazione](Garage-and-backup.md#calibration) continuano quando passi a un'altra app o spegni lo schermo. Una notifica
   silenziosa lo mostra. Tutte le altre pagine si fermano. **Continua a funzionare in background** nelle impostazioni lo disattiva.
 - **File**: registrazioni e registri sono nella cartella documenti dell'app. I rapporti sono pagine HTML.
-- **Aggiornamenti**: l'app segnala che c'è una nuova versione e apre la pagina delle release.
+- **Aggiornamenti**: l'app segnala che c'è una nuova versione e il browser scarica l'APK; aprilo per installarla.
 
 Le interfacce CAN ed ENET via Wi-Fi finora sono state provate solo con dispositivi simulati, su Android e sull'iPhone.
 

@@ -1,7 +1,7 @@
-<!-- en: 86041b7b -->
+<!-- en: 0da638ac -->
 # Tłumaczenia
 
-Caruspex mówi w 19 językach: arabskim, hebrajskim, chińskim, czeskim, niderlandzkim, angielskim, francuskim, niemieckim, hindi, indonezyjskim, włoskim, japońskim,
+Caruspex mówi w 20 językach: arabskim, hebrajskim, chińskim (uproszczonym i tradycyjnym), czeskim, niderlandzkim, angielskim, francuskim, niemieckim, hindi, indonezyjskim, włoskim, japońskim,
 koreańskim, polskim, portugalskim, rosyjskim, hiszpańskim, tureckim i ukraińskim. Jeśli jakiś tekst w twoim brzmi źle, daj mi znać. Nie
 musisz być programistą.
 
@@ -11,6 +11,9 @@ musisz być programistą.
 2. Nowsze teksty interfejsu są w `app/src/i18n/new-texts/`, wszystkie języki jednego tekstu razem.
 3. Zmień tylko tekst, nie identyfikator, i otwórz pull request. Albo [otwórz zgłoszenie](Reporting-a-problem.md) ze starym i
    lepszym tekstem.
+
+Chiński tradycyjny nie ma folderu: powstaje podczas budowania z tekstów uproszczonych, według par słów z
+`translations/zh-Hant.txt`. Jeśli jakieś słowo jest błędne, popraw tam parę.
 
 ## Zasady
 

@@ -35,7 +35,7 @@ const DEF_TANK: u32 = 65110;
 const TACHOGRAPH: u32 = 65132;
 const WHEEL_SPEEDS: u32 = 65215;
 /// AT1S, aftertreatment 1 service: soot and ash load of the particulate filter.
-const DPF_SERVICE: u32 = 64891;
+pub(super) const DPF_SERVICE: u32 = 64891;
 /// DPFC1, particulate filter control: lamps and regeneration state.
 const DPF_CONTROL: u32 = 64892;
 
@@ -361,6 +361,9 @@ static PARAMS: &[J1939Param] = &[
     p(184, FUEL_ECONOMY, 2, 16, 1.0 / 512.0, 0.0, "km/l", 0.0, 10.0,
       Text::new("Momentane Reichweite je Liter", "Instant distance per litre"),
       Text::new("Kilometer je Liter beim aktuellen Verbrauch.", "Kilometres per litre at the current fuel rate.")),
+    p(185, FUEL_ECONOMY, 4, 16, 1.0 / 512.0, 0.0, "km/l", 0.0, 10.0,
+      Text::new("Durchschnittliche Reichweite je Liter", "Average distance per litre"),
+      Text::new("Durchschnittliche Kilometer je Liter laut Steuergerät.", "Average kilometres per litre reported by the control unit.")),
     p(51, FUEL_ECONOMY, 6, 8, 0.4, 0.0, "%", 0.0, 100.0,
       Text::new("Drosselklappe", "Throttle valve"),
       Text::new("Öffnung der Drosselklappe, bei Dieseln oft fast immer offen.", "Opening of the throttle valve, nearly always open on many diesels.")),
@@ -574,5 +577,24 @@ mod tests {
             }
         }
         assert!(decode_params(61444, 0, &[0xFF; 8]).len() >= 3);
+    }
+}
+
+#[cfg(test)]
+mod spn185_tests {
+    use super::*;
+
+    #[test]
+    fn decodes_spn_185_average_fuel_economy() {
+        let param = find_param(185).expect("SPN 185 defined");
+        assert_eq!(param.pgn, FUEL_ECONOMY);
+        assert_eq!(param.byte, 4);
+        assert_eq!(param.bits, 16);
+        // Raw 4096 * (1/512) = 8.0 km/l, little-endian bytes 4..6 = [0x00, 0x10].
+        let frame = [0u8, 0, 0, 0, 0x00, 0x10, 0, 0];
+        match param.decode(&frame) {
+            Reading::Value(val) => assert!((val - 8.0).abs() < 1e-9, "got {val}"),
+            other => panic!("expected Value(8.0), got {other:?}"),
+        }
     }
 }

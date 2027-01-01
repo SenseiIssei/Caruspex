@@ -389,6 +389,20 @@ fn mode_06_limits_and_misfire_counters() {
     let r = run_health_check(&input);
     assert_eq!(r.find("mode06:21:81").unwrap().level, Level::Info);
     assert!(r.find("mode06:21:82").is_none());
+    // A value without a unit leaves no gap before the comma.
+    let failed = &r.find("mode06:01:85").unwrap().explanation;
+    assert!(
+        failed
+            .en
+            .contains("measured 1.300, allowed 0.000 to 1.200."),
+        "{}",
+        failed.en
+    );
+    assert!(
+        failed.de.contains("gemessen 1,300, erlaubt"),
+        "{}",
+        failed.de
+    );
     assert_eq!(r.find("mode06:01:85").unwrap().level, Level::Warning);
     assert!(r.find("mode06:01:86").is_none());
     assert!(r.find("mode06:31:87").is_none());
@@ -409,6 +423,48 @@ fn mode_06_limits_and_misfire_counters() {
         run_health_check(&none).find("misfire").unwrap().level,
         Level::Good
     );
+}
+
+/// The answers of a Changan (issue 463): two constants of the oxygen sensor
+/// test, and a fuel system monitor with limits but nothing but zeros.
+#[test]
+fn constants_and_monitors_without_a_run_are_no_findings() {
+    let result = |tid: i32, cid: i32, value: f64, min: f64, max: f64| MonitorResult {
+        test_id: tid,
+        component_id: cid,
+        value,
+        minimum: min,
+        maximum: max,
+        has_minimum: true,
+        has_maximum: true,
+        passed: value >= min && value <= max,
+        ..Default::default()
+    };
+    let mut input = HealthInput {
+        monitor_results_read: true,
+        monitor_results: vec![
+            result(0x03, 0x02, 0.3, 0.3, 0.3),
+            result(0x04, 0x02, 0.549, 0.549, 0.549),
+            result(0x05, 0x02, 0.02, 0.0, 0.2),
+            result(0xD1, 0x81, 0.0, 0.0, 1.29),
+            result(0xD2, 0x81, 0.0, 0.0, 1.29),
+            result(0xD3, 0x81, 0.0, 0.71, 1.999),
+            result(0xD4, 0x81, 0.0, 0.71, 1.999),
+        ],
+        ..Default::default()
+    };
+    let r = run_health_check(&input);
+    assert_eq!(r.find("mode06").unwrap().level, Level::Good);
+    assert!(!r.findings.iter().any(|f| f.id.starts_with("mode06:")));
+
+    // One value that is there shows that the monitor ran: then zero counts.
+    input.monitor_results[3].value = 0.4;
+    let r = run_health_check(&input);
+    assert_eq!(r.find("mode06:81:D3").unwrap().level, Level::Warning);
+    // So does a zero of a part with only one test.
+    input.monitor_results = vec![result(0x80, 0x21, 0.0, 0.5, 1.0)];
+    let r = run_health_check(&input);
+    assert_eq!(r.find("mode06:21:80").unwrap().level, Level::Warning);
 }
 
 #[test]
@@ -566,6 +622,30 @@ fn no_em_dashes_in_health_check_texts() {
         }
     }
     assert!(!r.summary.de.contains(em_dash));
+}
+
+// What is usual for one car: only the warm engine standing still counts.
+#[test]
+fn warm_idle_values_leave_out_the_drive_and_the_cold_engine() {
+    use caruspex_analysis::health_check::warm_idle_values;
+    let drive = |coolant: f64| {
+        let mut input = HealthInput::default();
+        for t in times(0.0, 40.0, 1.0) {
+            let idle = t < 20.0;
+            input.add_value(0x05, coolant, t);
+            input.add_value(0x0C, if idle { 800.0 } else { 2500.0 }, t);
+            input.add_value(0x0D, if idle { 0.0 } else { 50.0 }, t);
+            input.add_value(0x07, if idle { 4.0 } else { -9.0 }, t);
+            input.add_value(0x42, if idle { 14.1 } else { 14.6 }, t);
+        }
+        input
+    };
+    assert_eq!(
+        warm_idle_values(&drive(90.0)),
+        [(0x0C, 800.0), (0x07, 4.0), (0x42, 14.1)]
+    );
+    assert!(warm_idle_values(&drive(40.0)).is_empty());
+    assert!(warm_idle_values(&HealthInput::default()).is_empty());
 }
 
 // Engine targets from the engine codes of the catalog: the warm idle speed

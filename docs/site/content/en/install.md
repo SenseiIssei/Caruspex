@@ -2,6 +2,8 @@
 
 Every release is on the [releases page on GitHub](https://github.com/SenseiIssei/Caruspex/releases/latest). The packages are not signed yet, so Windows and macOS ask once before the first start.
 
+GitHub cannot always be reached from mainland China. If the download breaks off, try again later or on another network. There is no official copy anywhere else.
+
 ## Windows 10 and 11
 
 | File | What it is |
@@ -30,7 +32,7 @@ To use serial adapters without `sudo`, add yourself to the `dialout` group once,
 sudo usermod -aG dialout $USER
 ```
 
-## Android 7 and newer
+## Android 8 and newer
 
 `Caruspex-<version>-android-arm64.apk`: For phones and tablets with a 64-bit ARM processor, which is almost all of them. Open the file and allow your browser once to install unknown apps. Android asks because the app does not come from the Play Store.
 

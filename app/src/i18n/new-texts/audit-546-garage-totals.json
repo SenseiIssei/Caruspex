@@ -1,0 +1,122 @@
+[
+ {
+  "context": "caruspex::LivePage",
+  "de": "Strecke (gespeicherte Fahrten)",
+  "en": "Distance (saved trips)",
+  "tr": {
+   "es": "Distancia (viajes guardados)",
+   "fr": "Distance (trajets enregistrés)",
+   "pt": "Distância (viagens guardadas)",
+   "it": "Distanza (viaggi salvati)",
+   "nl": "Afstand (opgeslagen ritten)",
+   "pl": "Dystans (zapisane trasy)",
+   "cs": "Vzdálenost (uložené jízdy)",
+   "ru": "Дистанция (сохранённые поездки)",
+   "uk": "Відстань (збережені поїздки)",
+   "tr": "Mesafe (kayıtlı yolculuklar)",
+   "ar": "المسافة (الرحلات المحفوظة)",
+   "zh": "里程（已保存行程）",
+   "ja": "距離（保存済みトリップ）",
+   "ko": "거리 (저장된 주행)",
+   "hi": "दूरी (सहेजी गई यात्राएँ)",
+   "id": "Jarak (perjalanan tersimpan)",
+   "he": "מרחק (נסיעות שמורות)"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Kraftstoff (gespeicherte Fahrten)",
+  "en": "Fuel used (saved trips)",
+  "tr": {
+   "es": "Combustible usado (viajes guardados)",
+   "fr": "Carburant consommé (trajets enregistrés)",
+   "pt": "Combustível usado (viagens guardadas)",
+   "it": "Carburante usato (viaggi salvati)",
+   "nl": "Verbruikte brandstof (opgeslagen ritten)",
+   "pl": "Zużyte paliwo (zapisane trasy)",
+   "cs": "Spotřebované palivo (uložené jízdy)",
+   "ru": "Израсходованное топливо (сохранённые поездки)",
+   "uk": "Витрачене пальне (збережені поїздки)",
+   "tr": "Harcanan yakıt (kayıtlı yolculuklar)",
+   "ar": "الوقود المستهلك (الرحلات المحفوظة)",
+   "zh": "耗油量（已保存行程）",
+   "ja": "消費燃料（保存済みトリップ）",
+   "ko": "사용 연료 (저장된 주행)",
+   "hi": "खपत ईंधन (सहेजी गई यात्राएँ)",
+   "id": "Bahan bakar terpakai (perjalanan tersimpan)",
+   "he": "דלק שנצרך (נסיעות שמורות)"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Kosten (gespeicherte Fahrten)",
+  "en": "Fuel cost (saved trips)",
+  "tr": {
+   "es": "Coste de combustible (viajes guardados)",
+   "fr": "Coût du carburant (trajets enregistrés)",
+   "pt": "Custo de combustível (viagens guardadas)",
+   "it": "Costo carburante (viaggi salvati)",
+   "nl": "Brandstofkosten (opgeslagen ritten)",
+   "pl": "Koszt paliwa (zapisane trasy)",
+   "cs": "Náklady na palivo (uložené jízdy)",
+   "ru": "Стоимость топлива (сохранённые поездки)",
+   "uk": "Вартість пального (збережені поїздки)",
+   "tr": "Yakıt maliyeti (kayıtlı yolculuklar)",
+   "ar": "تكلفة الوقود (الرحلات المحفوظة)",
+   "zh": "油费（已保存行程）",
+   "ja": "燃料費（保存済みトリップ）",
+   "ko": "연료비 (저장된 주행)",
+   "hi": "ईंधन लागत (सहेजी गई यात्राएँ)",
+   "id": "Biaya bahan bakar (perjalanan tersimpan)",
+   "he": "עלות דלק (נסיעות שמורות)"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Verbrauch (gespeicherte Fahrten)",
+  "en": "Fuel economy (saved trips)",
+  "tr": {
+   "es": "Consumo (viajes guardados)",
+   "fr": "Consommation (trajets enregistrés)",
+   "pt": "Consumo (viagens guardadas)",
+   "it": "Consumo (viaggi salvati)",
+   "nl": "Verbruik (opgeslagen ritten)",
+   "pl": "Zużycie paliwa (zapisane trasy)",
+   "cs": "Spotřeba (uložené jízdy)",
+   "ru": "Расход топлива (сохранённые поездки)",
+   "uk": "Витрата пального (збережені поїздки)",
+   "tr": "Yakıt ekonomisi (kayıtlı yolculuklar)",
+   "ar": "استهلاك الوقود (الرحلات المحفوظة)",
+   "zh": "油耗（已保存行程）",
+   "ja": "燃費（保存済みトリップ）",
+   "ko": "연비 (저장된 주행)",
+   "hi": "ईंधन दक्षता (सहेजी गई यात्राएँ)",
+   "id": "Konsumsi bahan bakar (perjalanan tersimpan)",
+   "he": "צריכת דלק (נסיעות שמורות)"
+  }
+ },
+ {
+  "context": "caruspex::LivePage",
+  "de": "Kraftstoffkosten (Tankbuch)",
+  "en": "Fuel cost (fuel log)",
+  "tr": {
+   "es": "Coste de combustible (registro de repostajes)",
+   "fr": "Coût du carburant (carnet de plein)",
+   "pt": "Custo de combustível (registo de abastecimentos)",
+   "it": "Costo carburante (registro rifornimenti)",
+   "nl": "Brandstofkosten (tankboek)",
+   "pl": "Koszt paliwa (dziennik tankowań)",
+   "cs": "Náklady na palivo (kniha tankování)",
+   "ru": "Стоимость топлива (журнал заправок)",
+   "uk": "Вартість пального (журнал заправок)",
+   "tr": "Yakıt maliyeti (yakıt günlüğü)",
+   "ar": "تكلفة الوقود (سجل التزود بالوقود)",
+   "zh": "油费（加油记录）",
+   "ja": "燃料費（給油記録）",
+   "ko": "연료비 (주유 기록)",
+   "hi": "ईंधन लागत (ईंधन लॉग)",
+   "id": "Biaya bahan bakar (catatan bahan bakar)",
+   "he": "עלות דלק (יומן תדלוק)"
+  }
+ }
+]

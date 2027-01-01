@@ -1,4 +1,4 @@
-<!-- en: cf380211 -->
+<!-- en: 26a48e48 -->
 # Mobil demo
 
 Mobil demo sudah ada di dalam Caruspex. Ia adalah adaptor simulasi dengan mobil simulasi di belakangnya, jadi setiap halaman bisa dicoba
@@ -28,42 +28,6 @@ Mobil ini rekaan. Kesalahan dan nilainya tidak menunjukkan apa pun tentang model
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | mencabut kabel setelah waktu itu, untuk melihat seperti apa koneksi yang terputus |
 
 Sesi nyata bisa diputar ulang dengan cara yang sama, lihat [rekaman](Reports-and-recordings.md#recordings).
-
-## Jam mobil demo
-
-Jika dimulai dengan `--demo-clock`, aplikasi menjalankan mobil demo atau sebuah rekaman pada satu jam yang dapat Anda kendalikan. Tanpa opsi itu aplikasi bekerja seperti sebelumnya. Instans yang dimulai seperti ini tidak menawarkan adaptor sungguhan maupun koneksi jaringan.
-
-```bash
-caruspex --demo-clock
-caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
-caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
-```
-
-Kendaraan atau rekaman dipilih dengan `--demo-vehicle`, `--demo`, `--demo-pack` atau `--replay`, atau dalam berkas konfigurasi awal yang diberikan dengan `--demo-config`. Hanya satu itu yang ditawarkan di halaman **Hubungkan**. Ia tetap di memori saat Anda memutuskan koneksi, sehingga menghubungkan lagi melanjutkan proses yang sama pada waktu saat ini.
-
-Bilah judul menampilkan waktu berjalan. Bilah itu membuka panel kendali waktu, yang menjeda jam selama panel terbuka. Panel menampilkan prasetel dan pengaturan waktu serta menawarkan:
-
-- laju: kolom angka, tombol 0.25, 0.5, 1, 2 dan 10, serta **Secepat mungkin**;
-- **Jeda** dan **Lanjutkan**;
-- maju cepat sejumlah detik atau sampai suatu waktu berjalan, yang menjalankan setiap peristiwa di sepanjang jalan;
-- lompat sejumlah detik, yang maju tanpa menjalankan peristiwa di antaranya dan mengubah hasil simulasi.
-
-| Opsi | Fungsinya |
-|---|---|
-| `--demo-rate <r>` atau `--demo-rate max` | laju awal, atau secepat mungkin |
-| `--demo-preset <name>` | salah satu dari `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
-| `--demo-sim-latency none\|grouped\|per-item` | cara simulator memberi stempel waktu pada jawabannya |
-| `--demo-app-processing real\|encoded\|zero` | waktu terukur, tetap, atau tanpa waktu untuk pemrosesan di aplikasi |
-| `--demo-idle paced\|skip` | menunggu waktu menganggur, atau langsung ke peristiwa berikutnya |
-| `--demo-start-date <date>` | tanggal kalender untuk waktu berjalan 0 |
-| `--demo-script <file>` | menjalankan perintah harness uji pada waktu berjalan tertentu |
-| `--demo-log-scheduling` | menulis log penjadwalan simulator |
-| `--demo-debug-clock-events` | hanya untuk men-debug jam aplikasi: kirim setiap peristiwa jam. Sangat banyak pesan dan menghasilkan banyak data; nonaktif secara default |
-| `--replay-pacing realtime\|fast` | pemutaran awal sebuah rekaman |
-
-Biasanya aplikasi tidak mengirim peristiwa `demo_clock`. Antarmuka membaca keadaan jam saat ini lima kali per detik. Gunakan `--demo-debug-clock-events`, atau `"debug_clock_events": true` dalam file konfigurasi awal `--demo-config`, hanya untuk mencari tahu mengapa jam tidak berfungsi dengan benar. Mode debug ini menghasilkan sangat banyak pesan dan banyak data. Mode ini nonaktif secara default. Alat baris perintah menerima kolom konfigurasi yang sama, tetapi tidak menulis peristiwa jam.
-
-Selama pemutaran rekaman, panel yang sama menampilkan nomor putaran. Pemutaran waktu nyata berjalan pada laju 1, pemutaran cepat secepat mungkin, dan laju lain apa pun dapat dipilih. Rekaman tidak mengatur jam: jawabannya dijadwalkan pada waktu berjalan, dan ketika satu putaran berakhir, putaran berikutnya dimulai.
 
 ## Paket kendaraan
 

@@ -1,6 +1,7 @@
 # Peugeot, Citroën and DS on the AEE2004 and AEE2010 electrics, roughly from
-# 2004 on. PSA uses its own ids: the response is not request + 8, so the
-# generic sweep cannot find these. The engine also answers on the OBD address.
+# 2004 on. PSA uses its own ids: the response is not request + 8 but mostly
+# below the request, where the generic sweep does not listen; psa_address_sweep()
+# does. The engine also answers on the OBD address.
 #
 # Sources (checked 2026-11-20), named per row in the note column:
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
@@ -26,6 +27,13 @@
 #   (github.com/rene-o/x290-body-can at 9b29fb6694e4, CC BY 4.0, a Jumper of 2018).
 #   And 761, 771 and 782 of the iOn and C-Zero, which are a Mitsubishi i-MiEV under their skin
 #   (OVMS, vehicle_mitsubishi at 7470869a2db5, MIT); they answer on the next id.
+# Added 2026-12-31: every other id that opendbc, opendbc/dbc/psa_aee2010_r3.dbc at commit
+#   d431633080aa0bc488f57b1e2ff9af6641eb4990 (MIT), calls a diagnostic request (Req_Diag_...). 712
+#   and 717 are answers in that file as well (Rep_Diag_BAAST, Rep_Diag_CTPA). Of the others it has
+#   no answer. From 6A0 to 6BF all eight known units answer at request minus 20 (hex), so the rows
+#   there say the same. For the others the response is a guess (minus 100, as at 74A, 74D and 752):
+#   they are in PSA_OPEN_ANSWERS of ecu_addresses.rs, and the scan listens on every id. A name in
+#   capitals is the one of the file, where it does not say what it stands for.
 family,kind,request,response,bits,name_de,name_en,note
 PSA,engine,7E0,7E8,11,Motorsteuerung,Engine control,OBD address; ISO; OBDb
 PSA,body,752,652,11,Bordnetzrechner (BSI),Body computer (BSI),BSI; OBDb
@@ -35,8 +43,8 @@ PSA,gearbox,74D,64D,11,Elektronischer Wählhebel,Electronic shift module,308; OB
 PSA,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),308; OBDb 2022 to 2024
 PSA,battery,6B4,694,11,Hochvoltbatterie,High voltage battery,evDash; OBDb 2020 to 2024
 PSA,charger,590,58F,11,Ladegerät,Charger,with DC/DC converter; e-208; evDash
-PSA,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),e-208; evDash; OBDb 2020 to 2022
-PSA,hybrid,6A6,686,11,Antriebsmotor,Drive motor,e-208; OBDb 2020 to 2022
+PSA,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),e-208 2020 to 2022; DS 7 and Corsa-e 2020; Mokka 2023; evDash; OBDb
+PSA,hybrid,6A6,686,11,Antriebsmotor,Drive motor,e-208 2020 to 2022; DS 7 2020; Mokka 2023; OBDb
 PSA,brakes,6AD,68D,11,Bremsen und ABS,Brakes and ABS,opendbc
 PSA,other,6B6,696,11,Frontradar,Front radar,opendbc
 PSA,brakes,7B0,7B8,11,Bremsen und ABS (Toyota-Technik),Brakes and ABS (Toyota technology),"107, 108 and C1; OBDb without a recorded answer"
@@ -45,5 +53,26 @@ PSA,gearbox,7E1,7E9,11,Getriebesteuerung,Transmission control,"107, 108 and C1; 
 PSA,other,74A,64A,11,Frontkamera,Front camera,opendbc; Esco 2023
 PSA,battery,761,762,11,Hochvoltbatterie,High voltage battery,iOn and C-Zero; OVMS
 PSA,climate,771,772,11,Klimaanlage,Climate control,iOn and C-Zero; OVMS
-PSA,instruments,782,783,11,Kombiinstrument,Instrument cluster,iOn and C-Zero; OVMS
+PSA,instruments,782,783,11,Kombiinstrument,Instrument cluster,783 on the iOn and C-Zero; OVMS; CMB in opendbc with the answer id open
 PSA,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,Jumper II and Boxer II from 2014 (Fiat electrics); x290-body-can
+PSA,other,6A1,681,11,AdBlue-Steuerung (SCR),AdBlue control (SCR),opendbc; answer id by its neighbours
+PSA,other,6B7,697,11,Steuergerät CORPRO,Control unit CORPRO,opendbc; answer id by its neighbours
+PSA,other,6BA,69A,11,Steuergerät CONV_PUIS,Control unit CONV_PUIS,opendbc; answer id by its neighbours
+PSA,other,700,600,11,Steuergerät BMF,Control unit BMF,opendbc; answer id open
+PSA,instruments,701,601,11,Kombiinstrument,Instrument cluster,COMBINE; opendbc; answer id open
+PSA,other,720,620,11,Steuergerät BSP,Control unit BSP,opendbc; answer id open
+PSA,other,730,710,11,Steuergerät CPL / MOTED / SUSPVAR,Control unit CPL / MOTED / SUSPVAR,opendbc; answer id open
+PSA,other,732,712,11,Steuergerät BAAST,Control unit BAAST,opendbc
+PSA,other,737,717,11,Steuergerät CTPA,Control unit CTPA,opendbc
+PSA,other,740,640,11,Steuergerät IDB,Control unit IDB,opendbc; answer id open
+PSA,other,742,642,11,Steuergerät HDC,Control unit HDC,opendbc; answer id open
+PSA,infotainment,743,643,11,Bildschirm,Display,AFFICHEUR; opendbc; answer id open
+PSA,airbag,744,644,11,Airbag,Airbag,opendbc; answer id open
+PSA,other,746,646,11,Steuergerät RHF,Control unit RHF,opendbc; answer id open
+PSA,other,74F,64F,11,Steuergerät AVM / AVE,Control unit AVM / AVE,opendbc; answer id open
+PSA,other,750,650,11,Steuergerät PDSP / DCU,Control unit PDSP / DCU,opendbc; answer id open
+PSA,other,753,653,11,Steuergerät RETRO_INT,Control unit RETRO_INT,opendbc; answer id open
+PSA,other,757,657,11,Steuergerät BDMAR / DCU,Control unit BDMAR / DCU,opendbc; answer id open
+PSA,infotainment,760,660,11,Radio,Radio,AUTORADIO; opendbc; answer id open
+PSA,infotainment,764,664,11,Telematik,Telematics,TELEMAT; opendbc; answer id open
+PSA,other,787,687,11,Steuergerät TRANSMISSION,Control unit TRANSMISSION,opendbc; answer id open

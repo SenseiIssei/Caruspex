@@ -16,8 +16,9 @@
 #           real car in the test cases there. Only the address is taken, as a
 #           fact.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
-# Left out, because the source does not say clearly which unit it is:
-# 763 (high beam and rear wiper) and 7AB (satellites).
+# 763 (high beam and rear wiper) and 7AB (satellites and heading) have answered
+# on many cars (checked 2026-12-31), but no source says which unit it is. The
+# name says so.
 # Caruspex has not tried any of these on a car.
 family,kind,request,response,bits,name_de,name_en,note
 CHRYSLER,engine,7E0,7E8,11,Motorsteuerung,Engine control,opendbc; OBDb 2006 to 2026
@@ -42,5 +43,7 @@ CHRYSLER,hybrid,7E2,7EA,11,Hybridsteuerung,Hybrid control,Pacifica Hybrid; opend
 CHRYSLER,hybrid,6A6,686,11,Antriebsmotor,Drive motor,Jeep Avenger on PSA electrics; OBDb 2024
 CHRYSLER,other,740,4C0,11,Reifendruckkontrolle,Tyre pressure monitoring,only tyre pressures known; OBDb 2016 to 2026
 CHRYSLER,other,18DAC7F1,18DAF1C7,29,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2013 to 2026
+CHRYSLER,other,763,4E3,11,Steuergerät 763 (Aufgabe unklar),Control unit 763 (task not clear),only high beam and rear wiper known; OBDb 2014 to 2026
+CHRYSLER,other,7AB,52B,11,Steuergerät 7AB (Aufgabe unklar),Control unit 7AB (task not clear),only satellites and heading known; OBDb 2021 to 2026
 CHRYSLER,other,753,4D3,11,Frontradar,Front radar,opendbc
 CHRYSLER,hybrid,6A2,682,11,Fahrzeugsteuerung (VCU),Vehicle control (VCU),Jeep Avenger on PSA electrics; OBDb without a recorded answer

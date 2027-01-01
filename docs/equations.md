@@ -49,7 +49,7 @@ INTERP(a:'fuel_level')
 | --- | --- |
 | `val{Name}` | the value with this name or short name |
 | `[22C218]` | the value with this ModeAndPID |
-| `[0C]`, `[010C]` | the standard PID, here the engine speed. It need not be in the list |
+| `[0C]`, `[010C]` | the standard PID as the car answers it, here the engine speed. It need not be in the list. A value that stands in for the PID is not used here, read it by its name with `val{Name}` |
 | `BARO()` | the air pressure in psi |
 | `car{TankCapacity}` | the tank size of the car in the Garage, in litres |
 | `car{FuelType}` | the fuel of the engine of the car in the Garage: 1 petrol, 2 diesel |
@@ -183,24 +183,25 @@ to show a fill: at 0.05 percentage points per second, going from 20 % to 80 % ta
 can detect a fill and start the smoothing again, so that the value follows the level up and then goes on smoothing from
 there.
 
-`[012F]` (or `[2F]`) is the fuel tank level in percent, from 0 to 100. The example uses two helper values,
-`FuelReference` and `FuelFillTime`. All three are derived values, with an empty ModeAndPID column.
+Add this smoothing formula as a stage in the car's `[012F]` override chain. Inside a chain stage, `INPUT()` is the value
+coming into this stage, whether from the vehicle or from another fuel source. `FuelReference` and `FuelFillTime` are
+local helpers belonging to this stage, and `FuelSmooth` is the result that the stage passes on.
 
 ```text
-FuelReference = TMED(120:[012F])
-FuelFillTime  = RESET(TOT(0:1):if HAS([012F]) then (if [012F] - val{FuelReference} gt 25 then 0 else 1) else 1)
-FuelSmooth    = RESET(SLEW(0.05:[012F]):val{FuelFillTime} gt 10)
+FuelReference = TMED(120:INPUT())
+FuelFillTime  = RESET(TOT(0:1):if HAS(INPUT()) then (if INPUT() - val{FuelReference} gt 25 then 0 else 1) else 1)
+FuelSmooth    = RESET(SLEW(0.05:INPUT()):val{FuelFillTime} gt 10)
 ```
 
-- `FuelSmooth` is the smoothed level. It follows `[012F]` by at most 0.05 percentage points per second, unless it is
+- `FuelSmooth` is the smoothed level. It follows `INPUT()` by at most 0.05 percentage points per second, unless it is
   started again.
-- `FuelReference` is the median of `[012F]` over the last 120 seconds. While the level rises during a fill, the median
-  still holds the readings from before, so `[012F]` gets ahead of it. When the level stays at the new value, the median
-  moves to it once more than half of its window has the new value, about a minute later. A value cannot refer to itself,
-  so the reference is a median of `[012F]` and not `FuelSmooth`.
-- `FuelFillTime` counts the seconds in which `[012F]` is more than 25 percentage points above `FuelReference`. As soon as
+- `FuelReference` is the median of `INPUT()` over the last 120 seconds. While the level rises during a fill, the median
+  still holds the readings from before, so `INPUT()` gets ahead of it. When the level stays at the new value, the median
+  moves to it once more than half of its window has the new value, about a minute later. The stage cannot refer to its own
+  output, so the reference is a median of `INPUT()` and not `FuelSmooth`.
+- `FuelFillTime` counts the seconds in which `INPUT()` is more than 25 percentage points above `FuelReference`. As soon as
   the difference is 25 or less, or the reading is missing, its `RESET` sets the count back to 0.
-- While `FuelFillTime` is above 10 seconds, `FuelSmooth` starts again with every reading and follows `[012F]` through the
+- While `FuelFillTime` is above 10 seconds, `FuelSmooth` starts again with every reading and follows `INPUT()` through the
   fill. When `FuelReference` catches up after the fill, `FuelFillTime` goes back to 0, and `FuelSmooth` goes on smoothing
   from the new level.
 - A spike of a few seconds, from a bump, a corner or braking, does not last the 10 seconds, so `FuelSmooth` is not
@@ -208,8 +209,8 @@ FuelSmooth    = RESET(SLEW(0.05:[012F]):val{FuelFillTime} gt 10)
 - A fill that is slower than about 25 percentage points per minute does not get 25 points ahead of the median, and is
   not detected. A fill of less than 25 percentage points is not detected either. `FuelSmooth` then moves to the new level
   at its usual pace.
-- The numbers can be tuned in the CSV for your vehicle: `120` (the window of the median), `25` (the difference), `10`
-  (the seconds) and `0.05` (the pace of the smoothing). A longer window finds slower fills, but keeps the old readings
+- The numbers can be tuned in the smoothing stage for your vehicle: `120` (the window of the median), `25` (the difference),
+  `10` (the seconds) and `0.05` (the pace of the smoothing). A longer window finds slower fills, but keeps the old readings
   longer.
 
 Filling up with the ignition off is the usual case, and then nothing is read during the fill. Leave **Go on from here
@@ -224,8 +225,8 @@ readings are not kept, or have dropped out of their window during the stop. The 
 separate value that `expr` refers to with `val{...}` or `[...]`, and it does not start again functions over time in
 `cond`.
 
-- In the example above, the `RESET` in `FuelSmooth` starts again only the `SLEW` inside `FuelSmooth`. It does not start
-  again the `TOT` in `FuelFillTime` or the `TMED` in `FuelReference`.
+- In the example above, the `RESET` in `FuelSmooth` starts again only the `SLEW` written inside its own expression, not
+  the separate local helpers `FuelFillTime` or `FuelReference`.
 - The `RESET` in `FuelFillTime` starts again only its own `TOT`.
 - If the smoothed input is a separate value, as in `FuelMedian = TMED(30:[012F])` and
   `FuelSmooth = RESET(SLEW(0.05:val{FuelMedian}):...)`, starting `FuelSmooth` again starts again only `SLEW`, which then
@@ -320,3 +321,115 @@ FuelPercent = (val{TankMain} * 60 + val{TankAux} * 40) / (60 + 40)
 
 If one of the tank readings is missing, a sum that needs it is missing as well, and so is a value worked out from that
 sum. The result does not drop to the reading of the other tank, which would look like half a tank.
+
+## INTEGRAL(x) gap rule
+
+`INTEGRAL(x)` accumulates `x * dt` only across intervals between consecutive
+valid readings of its input. Any gap event closes the open interval and adds
+nothing, regardless of how short the gap is:
+
+- adapter disconnect or car switch;
+- measurement paused or stopped;
+- an exclusive scan or check taking the adapter;
+- a failed, missing, or invalid reading of the input;
+- the input being dropped from polling;
+- an explicit demo-clock jump;
+- a backwards clock step.
+
+In your own formulas there is no time-based gap limit: when the computer sleeps
+with the connection open, the whole pause counts as one interval. The distance
+and fuel totals below do have one. They leave out every interval longer than
+5 seconds, as the trip computer does.
+
+## Override chains
+
+A chain is a list of stages for one value of the car, in the garage under
+**Stand-in chains**. Each stage either delivers another value or changes what
+comes from the stage before it. The last stage gives the value that the pages,
+the recording and the other formulas see.
+
+- `INPUT()` is what goes into the stage. In the first stage that is what the car
+  says. The name of the value itself, as `[012F]` in the chain of `[012F]`, means
+  the same.
+- `RAW(012F)` and `RAW(val{Name})` are the value without its chain.
+- `[0105]` reads another standard value and `val{Name}` a calculated one, each
+  with its own chain. An own value is read as it is before its chain. What only
+  the chain reads is asked along with it.
+- In the chain of a value of a truck, `spn{96}` and `RAW(spn{96})` read the other
+  values the truck sends. Own formulas outside of such a chain do not have them.
+- A chain that gives no value shows none. It never falls back to what the car says.
+- An older stand-in for the same value runs before the first stage.
+- Chains that read each other in a circle do not run. The others go on.
+- **Keep state** saves what a stage or a helper holds over time, as described
+  above for own values.
+- A chain never asks a control unit that can set off the alarm.
+- Values that come out of a chain stay away from the AI assistant.
+
+## Derived fuel car settings
+
+When `car{FuelType}` is set in the garage, three read-only fuel constants are
+derived automatically:
+
+- `car{AirFuelRatio}` (petrol: 14.7, diesel: 14.5)
+- `car{FuelDensity}` in kg/l (petrol: 0.745, diesel: 0.832)
+- `car{FuelCO2}` in kg CO2/l (petrol: 2.37, diesel: 2.65)
+
+## Built-in fuel economy, remaining fuel, and distance to empty values
+
+Distance and fuel totals follow the gap rule above, with a limit of 5 seconds, and
+accumulate continuously in the worker whenever the needed readings are being
+fetched, independent of whether a trip is defined or started. Totals are saved
+per car and excluded from the AI assistant.
+
+- `val{FuelRate}` (l/h): computed in priority order from `[015E]`, `[0110]`
+  with `car{AirFuelRatio}` and `car{FuelDensity}`, speed density
+  (`[010B]`, `[010F]`, `[010C]`, `car{Displacement}`), `spn{183}`, or
+  `[019D]`. `[010C]` below 300 rpm reports 0 l/h. A reading older than 5 seconds
+  is not used.
+- Distance and fuel totals: `val{DistanceTrip}`, `val{DistanceSinceReset}`,
+  `val{DistanceAllTime}`, `val{FuelUsedTrip}`, `val{FuelUsedSinceReset}`,
+  `val{FuelUsedAllTime}`.
+- A page or board that shows one of them, or a formula that reads it, asks for
+  speed, fuel rate and fuel level as far as the value needs them and the car
+  has them. Nothing is asked for them otherwise, unless **Collect fuel and
+  distance data** is on for the car.
+- Economy variants (km/l): `val{FuelEconomyInstantCalculated}`,
+  `val{FuelEconomyRecentTime}` (5 s), `val{FuelEconomyTimeWindow}` (30 min
+  measured time), `val{FuelEconomyRecentDistance}` (100 km),
+  `val{FuelEconomyRecentFuel}` (2x `car{TankCapacity}`),
+  `val{FuelEconomyRecent}` (fuel window when `car{TankCapacity}` is set,
+  falling back to 500 km), `val{FuelEconomyTrip}`,
+  `val{FuelEconomySinceReset}`, `val{FuelEconomyAllTime}`,
+  `val{FuelEconomyFuelLog}`, and `spn{185}` (J1939 PGN 65266, bytes 4..5,
+  1/512 km/l). They count only the time in which speed and fuel rate were both
+  read.
+- `val{FuelEconomy}` is the economy to expect: `spn{185}` where a truck sends it,
+  otherwise `val{FuelEconomyRecent}`. For the first 50 km after a start the
+  long-term average of the car fills that up: the saved total from 50 km on, or
+  the fuel log, or the saved total from 5 km on. Before that there is no value.
+- Fuel cost (reusing the mixed-tank fuel price from the car's fuel log):
+  `val{FuelPrice}`, `val{TripFuelCost}`, `val{FuelCostPerKmInstant}`,
+  `val{TripFuelCostPerKm}`.
+- Remaining fuel and distance to empty: `val{FuelRemaining}`
+  (`[012F] * car{TankCapacity} / 100`, rejecting `[012F]` outside 0..100
+  without clamping, and for at most 5 minutes after the last reading) and
+  `val{DistanceToEmpty}` (`val{FuelRemaining} * val{FuelEconomy}`, reporting 0 km when fuel is 0 and
+  unavailable when fuel > 0 with infinite economy).
+- Saved trips and fuel log of the garage: `val{DistanceSavedTrips}`,
+  `val{FuelUsedSavedTrips}`, `val{FuelCostSavedTrips}`,
+  `val{FuelEconomySavedTrips}`, `val{FuelCostFuelLog}`. They stay away from the
+  AI assistant.
+- Counters since the car was new: `val{VehicleLifetimeDistance}`,
+  `val{VehicleLifetimeFuel}`, `val{VehicleLifetimeEconomy}`,
+  `val{VehicleRecentEconomy}`, and `val{TruckFuelEconomy}` of the truck check.
+  They have a value once the app has read the counters or done the check, until
+  another car is connected. Showing them asks the car for nothing.
+- Traction battery: `val{BatteryHealth}` (%), `val{BatteryPower}` (kW, as the
+  pack counts it), `val{BatteryCellSpread}` (V), `val{BatteryCharge}` (%),
+  `val{BatteryTemperature}` (°C), from the readings of the battery page, of a
+  board with values of the pack, or of the used car check. A health or a cell
+  voltage of 0 counts as not measured yet.
+- Current trip: `val{TripIdleTime}` (s), `val{TripIdleFuel}` (l),
+  `val{TripIdleFuelRate}` (l/h), `val{TripCO2}` (kg), `val{TripCO2PerKm}`
+  (g/km), `val{TripAvgSpeed}`, `val{TripMovingAvgSpeed}`, `val{TripMaxSpeed}`
+  (km/h), as the trip computer has them. Without a trip they have no value.

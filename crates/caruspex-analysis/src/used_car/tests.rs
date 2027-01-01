@@ -18,6 +18,39 @@ fn fault(code: &str, kind: FaultKind, level: Level) -> UsedCarFault {
     }
 }
 
+#[test]
+fn the_faults_of_the_other_units_count() {
+    let mut input = demo();
+    let report = evaluate_used_car(&input);
+    assert!(
+        report
+            .not_checked
+            .iter()
+            .any(|n| n.section == Section::Faults)
+    );
+
+    input.faults.clear();
+    input.unit_faults = Some(vec![UnitFault {
+        unit: "ABS".into(),
+        code: "00493".into(),
+        text: String::new(),
+    }]);
+    let report = evaluate_used_car(&input);
+    let item = report.find("units_faults").expect("the fault of the ABS");
+    assert_eq!(item.level, Level::Warning);
+    assert!(item.explanation.text().contains("ABS: 00493"));
+
+    input.unit_faults = Some(Vec::new());
+    let report = evaluate_used_car(&input);
+    assert!(report.find("units_no_faults").is_some());
+    assert!(
+        report
+            .not_checked
+            .iter()
+            .all(|n| n.section != Section::Faults)
+    );
+}
+
 const DEMO_VIN: &str = "YCXDE15C7MC048217";
 
 /// The demo car as the worker reads it before anything was cleared:
@@ -70,6 +103,7 @@ fn demo() -> UsedCarInput {
             fault("P0300", FaultKind::Pending, Level::Info),
         ],
         faults_read: true,
+        unit_faults: None,
         health: Some(HealthSummary {
             score: Some(58),
             grade: Some(TrafficLight::Yellow),
@@ -113,8 +147,8 @@ fn the_demo_car_needs_questions_but_nothing_is_hidden() {
     assert!(report.find("cleared_recently").is_none());
     // A petrol car: no battery section.
     assert!(report.items.iter().all(|i| i.section != Section::Battery));
-    // The papers were not entered: listed as not checked.
-    assert_eq!(report.not_checked.len(), 1);
+    // The papers were not entered, and the other units were not searched.
+    assert_eq!(report.not_checked.len(), 2);
     assert_eq!(report.not_checked[0].section, Section::Identity);
     // Three readings, engine first.
     assert_eq!(report.mileage.len(), 3);
@@ -271,6 +305,7 @@ fn mileage_per_year_and_missing_sources() {
 fn vin_against_the_papers() {
     let mut same = demo();
     same.papers_vin = "ycx de15c7 mc048217".into();
+    same.unit_faults = Some(Vec::new());
     let report = evaluate_used_car(&same);
     assert_eq!(
         report.find("vin_matches_papers").unwrap().level,

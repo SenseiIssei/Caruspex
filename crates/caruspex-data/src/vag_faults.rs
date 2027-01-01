@@ -16,7 +16,7 @@
 
 use caruspex_i18n::{Text, l};
 
-use crate::dtc::describe_dtc;
+use crate::dtc::{describe_dtc, unconfirmed_note_text};
 
 /// Functional area of a control unit. Several addresses can share an area,
 /// for example all door control units belong to the comfort system.
@@ -87,6 +87,33 @@ static SHARED: Table = &[
         "Airbag control unit: no communication",
     ),
     e(1304, "Radio: keine Verbindung", "Radio: no communication"),
+    // The next five after bulletins at NHTSA (docs/code-sources.md). The
+    // remote keys are stored in the unit with their receiver, 46 or 09.
+    e(
+        456,
+        "Steuergerät für Zugang und Start J518: keine Verbindung",
+        "Access and start control unit J518: no communication",
+    ),
+    e(
+        955,
+        "Funkschlüssel 1: Grundeinstellung fehlt oder ist falsch",
+        "Remote key 1: basic setting missing or incorrect",
+    ),
+    e(
+        956,
+        "Funkschlüssel 2: Grundeinstellung fehlt oder ist falsch",
+        "Remote key 2: basic setting missing or incorrect",
+    ),
+    e(
+        1315,
+        "Getriebesteuergerät: keine Verbindung",
+        "Transmission control unit: no communication",
+    ),
+    e(
+        2660,
+        "Funkfernbedienung ist nicht angepasst",
+        "Radio remote control is not adapted",
+    ),
     e(4096, "Steuergerät defekt", "Control unit faulty"),
     e(
         8213,
@@ -329,6 +356,11 @@ static ENGINE: Table = &[
 // come out there as VAG numbers and not as C-codes.
 static BRAKES: Table = &[
     e(
+        493,
+        "ESP-Sensoreinheit G419",
+        "Stability control sensor unit G419",
+    ),
+    e(
         283,
         "Raddrehzahlfühler vorne links G47",
         "Wheel speed sensor front left G47",
@@ -395,6 +427,18 @@ static BRAKES: Table = &[
         1435,
         "Bremsdruckgeber 1 G201",
         "Brake pressure sensor 1 G201",
+    ),
+    // The next two after bulletins at NHTSA.
+    e(2543, "Sensor für Bremsunterdruck", "Brake vacuum sensor"),
+    e(
+        3159,
+        "Reifendrucküberwachung im ESP",
+        "Tyre pressure monitoring in the ESP",
+    ),
+    e(
+        1826,
+        "Lenkwinkelgeber G85: Versorgungsspannung Klemme 30",
+        "Steering angle sensor G85: supply voltage terminal 30",
     ),
 ];
 
@@ -480,6 +524,27 @@ static CLUSTER: Table = &[
 
 // --- Address 46, comfort system ----------------------------------------------
 static COMFORT: Table = &[
+    // 165, 166, 3073 and 3703 after bulletins at NHTSA.
+    e(
+        165,
+        "Schalter für Parken und Leerlauf F322: Signal unplausibel",
+        "Park and neutral switch F322: implausible signal",
+    ),
+    e(
+        166,
+        "Schalter für Zugang und Start E415: Signal unplausibel",
+        "Access and start switch E415: implausible signal",
+    ),
+    e(
+        3073,
+        "Geber für geschlossene Heckklappe",
+        "Sensor for the closed tailgate",
+    ),
+    e(
+        3703,
+        "Geber für geschlossene Heckklappe",
+        "Sensor for the closed tailgate",
+    ),
     e(
         928,
         "Zentralverriegelung Fahrertür",
@@ -532,10 +597,24 @@ static IMMOBILIZER: Table = &[
 ];
 
 // --- Address 16, steering wheel electronics ----------------------------------
-static STEERING: Table = &[e(778, "Lenkwinkelgeber G85", "Steering angle sensor G85")];
+static STEERING: Table = &[
+    // After a bulletin at NHTSA.
+    e(
+        194,
+        "Zündschlüssel-Abzugsperre: Unterbrechung oder Kurzschluss",
+        "Ignition key removal lock: open circuit or short circuit",
+    ),
+    e(778, "Lenkwinkelgeber G85", "Steering angle sensor G85"),
+];
 
 // --- Address 02, transmission ------------------------------------------------
 static TRANSMISSION: Table = &[
+    // After a bulletin at NHTSA.
+    e(
+        297,
+        "Geber für Geschwindigkeit im Getriebe G38",
+        "Transmission speed sensor G38",
+    ),
     e(
         281,
         "Geber für Geschwindigkeit G22",
@@ -610,6 +689,15 @@ fn find(table: Table, code: i32) -> Option<&'static Text> {
     table.iter().find(|(c, _)| *c == code).map(|(_, text)| text)
 }
 
+/// Numbers of the brake unit whose meaning is commonly given that way, but
+/// for which no free source was found. They carry the note of
+/// [`crate::dtc::unconfirmed_note_text`].
+const UNCONFIRMED: [i32; 2] = [493, 1826];
+
+pub(crate) fn is_unconfirmed(vag_code: i32, ecu_address: i32) -> bool {
+    area_for_ecu_address(ecu_address) == FaultArea::Brakes && UNCONFIRMED.contains(&vag_code)
+}
+
 /// Address (0x01 engine, 0x03 ABS, ...) to functional area.
 pub(crate) fn area_for_ecu_address(address: i32) -> FaultArea {
     match address {
@@ -635,7 +723,7 @@ pub(crate) fn area_for_ecu_address(address: i32) -> FaultArea {
 /// 16384 + 102 = 16486, and the P1xxx codes start at 16384 + 1024 = 17408:
 /// 17747 is P1339, 18010 is P1602. The last 24 numbers of each block
 /// (1000 to 1023) are not used.
-pub(crate) fn vag_code_to_p_code(vag_code: i32) -> String {
+pub fn vag_code_to_p_code(vag_code: i32) -> String {
     let value = i64::from(vag_code) - i64::from(P_CODE_OFFSET);
     if !(0..4 * 1024).contains(&value) {
         return String::new();
@@ -647,6 +735,19 @@ pub(crate) fn vag_code_to_p_code(vag_code: i32) -> String {
     format!("P{first}{rest:03}")
 }
 
+/// A code in the two bytes of SAE J2012 (0x0299 for P0299) as VAG number, so
+/// that both kinds of list end up as the same number: the opposite of
+/// [`vag_code_to_p_code`]. `None` for codes that have none, C, B and U codes
+/// and those with a letter in the last three digits.
+pub fn vag_code_from_sae(raw: u16) -> Option<i32> {
+    let digit = |shift: u16| i32::from(raw >> shift & 0xF);
+    let (first, hundreds, tens, ones) = (digit(12), digit(8), digit(4), digit(0));
+    if first > 3 || hundreds > 9 || tens > 9 || ones > 9 {
+        return None;
+    }
+    Some(P_CODE_OFFSET + first * 1024 + hundreds * 100 + tens * 10 + ones)
+}
+
 /// Plain text for a VAG fault number. `ecu_address` is the address of the
 /// control unit that reported the fault; -1 if unknown.
 pub fn describe_vag_fault(vag_code: i32, ecu_address: i32) -> String {
@@ -655,21 +756,20 @@ pub fn describe_vag_fault(vag_code: i32, ecu_address: i32) -> String {
         return format!("{p_code} - {}", describe_dtc(&p_code));
     }
 
-    let area = area_for_ecu_address(ecu_address);
-
     // The area of the reporting control unit takes precedence, because the
     // same number means something different there than elsewhere.
-    if let Some(text) = table_for(area).and_then(|table| find(table, vag_code)) {
-        return text.get().to_string();
-    }
-
-    if let Some(text) = find(SHARED, vag_code) {
+    if let Some(text) = find_vag_text(vag_code, ecu_address) {
+        if is_unconfirmed(vag_code, ecu_address) {
+            return format!("{} ({})", text.get(), unconfirmed_note_text());
+        }
         return text.get().to_string();
     }
 
     // Address unknown: search all areas and name the match, so it stays clear
-    // that the assignment is only probable.
-    if area == FaultArea::Unknown {
+    // that the assignment is only probable. A unit that is known but has no
+    // table of its own gets no guess: the Climatronic of a VW Golf IV had its
+    // 01206 named after an outlet valve of the ABS.
+    if ecu_address < 0 {
         for entry in &AREA_TABLES {
             if let Some(text) = find(entry.table, vag_code) {
                 return format!(
@@ -682,7 +782,19 @@ pub fn describe_vag_fault(vag_code: i32, ecu_address: i32) -> String {
         }
     }
 
-    l("kein Klartext hinterlegt", "no description available").to_string()
+    l(
+        "Fehlernummer von Volkswagen, genaue Bedeutung nicht frei veröffentlicht",
+        "Volkswagen fault number, exact meaning not published freely",
+    )
+    .to_string()
+}
+
+/// The text of a number in the unit that reported it, `None` when there is
+/// none or the unit is not known and the text would be a guess.
+pub(crate) fn find_vag_text(vag_code: i32, ecu_address: i32) -> Option<&'static Text> {
+    table_for(area_for_ecu_address(ecu_address))
+        .and_then(|table| find(table, vag_code))
+        .or_else(|| find(SHARED, vag_code))
 }
 
 /// How many old VAG numbers are stored in total.
@@ -699,6 +811,18 @@ pub(crate) fn vag_fault_count() -> usize {
 mod tests {
     use super::*;
     use crate::test_support::{english, german};
+
+    #[test]
+    fn sae_codes_become_the_same_numbers() {
+        for (raw, code) in [(0x0102, "P0102"), (0x1339, "P1339"), (0x2015, "P2015")] {
+            let number = vag_code_from_sae(raw).unwrap();
+            assert_eq!(vag_code_to_p_code(number), code);
+        }
+        // P2A00, C0035, B1000, U0100
+        for raw in [0x2A00, 0x4035, 0x9000, 0xC100] {
+            assert_eq!(vag_code_from_sae(raw), None, "{raw:04X}");
+        }
+    }
 
     #[test]
     fn vag_numbers_are_translated_into_p_codes() {
@@ -773,6 +897,20 @@ mod tests {
         // Engine codes still stay unambiguous without an address because the
         // engine area is searched first.
         assert!(describe_vag_fault(1249, -1).contains("vermutlich"));
+
+        // The Climatronic (08) has no table: no valve of the ABS for it.
+        assert!(describe_vag_fault(1206, 0x08).contains("nicht frei veröffentlicht"));
+        assert!(describe_vag_fault(1206, 0x03).contains("N100"));
+        assert!(describe_vag_fault(532, 0x08).contains("Klemme 30"));
+    }
+
+    #[test]
+    fn remote_keys_have_a_text_in_the_unit_that_stores_them() {
+        let _lang = german();
+        for address in [0x46, 0x09] {
+            assert!(describe_vag_fault(955, address).contains(" 1:"));
+            assert!(describe_vag_fault(956, address).contains(" 2:"));
+        }
     }
 
     #[test]

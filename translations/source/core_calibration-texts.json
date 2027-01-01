@@ -1,0 +1,142 @@
+[
+ {
+  "id": "c-calibration-texts-1",
+  "de": "%1: größer als 512 MB",
+  "en": "%1: larger than 512 MB"
+ },
+ {
+  "id": "c-calibration-texts-2",
+  "de": "%1: keine Datei auf diesem Gerät",
+  "en": "%1: not a file on this device"
+ },
+ {
+  "id": "c-calibration-texts-3",
+  "de": "%1: kein glTF-Modell",
+  "en": "%1: not a glTF model"
+ },
+ {
+  "id": "c-calibration-texts-4",
+  "de": "Speicherlimit für Kalibrierdaten (%1 MiB) erreicht. Die Sammlung ist pausiert, gelöscht wurde nichts.",
+  "en": "Calibration storage limit (%1 MiB) reached; collection paused without deleting data."
+ },
+ {
+  "id": "c-calibration-texts-5",
+  "de": "Die Kapazität muss eine Zahl größer als 0 sein.",
+  "en": "Capacity value must be a positive finite number."
+ },
+ {
+  "id": "c-calibration-texts-6",
+  "de": "Verbinde dich mit diesem Fahrzeug, um einen Referenzpunkt aufzuzeichnen.",
+  "en": "Connect to this vehicle to record a reference point."
+ },
+ {
+  "id": "c-calibration-texts-7",
+  "de": "Verbinde dich mit diesem Fahrzeug, um gemessene Schritte aufzuzeichnen.",
+  "en": "Connect to this vehicle to record measured steps."
+ },
+ {
+  "id": "c-calibration-texts-8",
+  "de": "Die Kurve \"%1\" hat schon Messungen (%2). Mit einem anderen Sensor oder einer anderen Einheit passen die Daten nicht mehr zusammen. Lege dafür eine eigene Kurve an.",
+  "en": "Curve '%1' already has observations (%2): changing the sensor or unit would mix incompatible data. Create a separate curve instead."
+ },
+ {
+  "id": "c-calibration-texts-9",
+  "de": "Die Kurve \"%1\" gibt es nicht.",
+  "en": "Curve '%1' not found."
+ },
+ {
+  "id": "c-calibration-texts-10",
+  "de": "Kurve \"%1\": curve.json ist beschädigt (%2)",
+  "en": "Curve '%1': damaged curve.json (%2)"
+ },
+ {
+  "id": "c-calibration-texts-11",
+  "de": "Kurve \"%1\": Die Messdaten sind nicht lesbar (%2)",
+  "en": "Curve '%1': observations cannot be read (%2)"
+ },
+ {
+  "id": "c-calibration-texts-12",
+  "de": "Kurve \"%1\": beschädigte Messung in Zeile %2 übersprungen (%3)",
+  "en": "Curve '%1': skipped damaged observation on line %2 (%3)"
+ },
+ {
+  "id": "c-calibration-texts-13",
+  "de": "Die Kurve braucht einen Namen.",
+  "en": "Curve name must not be empty."
+ },
+ {
+  "id": "c-calibration-texts-14",
+  "de": "Demo- und Wiedergabe-Verbindungen schreiben keine Kalibrierdaten.",
+  "en": "Demo and replay connections cannot write calibration data."
+ },
+ {
+  "id": "c-calibration-texts-15",
+  "de": "Interner Fehler bei der Kalibrierung. Starte Caruspex neu.",
+  "en": "Internal error in the calibration. Restart Caruspex."
+ },
+ {
+  "id": "c-calibration-texts-16",
+  "de": "Die zugegebene Menge muss eine Zahl ungleich 0 sein.",
+  "en": "Measured amount must be a non-zero finite number."
+ },
+ {
+  "id": "c-calibration-texts-17",
+  "de": "Für die Kurve \"%1\" sind gemessene Schritte nicht eingeschaltet.",
+  "en": "Measured steps mode is not enabled on curve '%1'."
+ },
+ {
+  "id": "c-calibration-texts-18",
+  "de": "Es läuft keine Aufzeichnung gemessener Schritte.",
+  "en": "No active measured-steps session."
+ },
+ {
+  "id": "c-calibration-texts-19",
+  "de": "Vom Sensor kommt gerade kein Messwert.",
+  "en": "No live reading available."
+ },
+ {
+  "id": "c-calibration-texts-20",
+  "de": "Der Sensor (x-Achse) fehlt.",
+  "en": "Primary sensor (x) must be set."
+ },
+ {
+  "id": "c-calibration-texts-21",
+  "de": "Der Umrechnungsfaktor des Fluss-Sensors muss eine Zahl größer als 0 sein.",
+  "en": "Rate conversion factor must be a positive finite number."
+ },
+ {
+  "id": "c-calibration-texts-22",
+  "de": "Der Wert (%1) liegt außerhalb des Vertrauensbereichs [%2, %3].",
+  "en": "Reading (%1) is outside the trusted range [%2, %3]."
+ },
+ {
+  "id": "c-calibration-texts-23",
+  "de": "Der Wert ist noch nicht ruhig (noch %1 s warten).",
+  "en": "Reading is not steady yet (wait %1 s)."
+ },
+ {
+  "id": "c-calibration-texts-24",
+  "de": "Dafür muss das echte Fahrzeug verbunden sein.",
+  "en": "Real vehicle connection required."
+ },
+ {
+  "id": "c-calibration-texts-25",
+  "de": "Übernimm zuerst den Startwert.",
+  "en": "Record the starting steady reading first."
+ },
+ {
+  "id": "c-calibration-texts-26",
+  "de": "Für die Kurve \"%1\" sind Referenzpunkte nicht eingeschaltet.",
+  "en": "Reference points mode is not enabled on curve '%1'."
+ },
+ {
+  "id": "c-calibration-texts-27",
+  "de": "Der wahre Wert muss eine Zahl sein.",
+  "en": "Reference value must be a finite number."
+ },
+ {
+  "id": "c-calibration-texts-28",
+  "de": "Der Vertrauensbereich braucht zwei Zahlen, das Minimum kleiner als das Maximum.",
+  "en": "Trusted range must have two finite numbers with min < max."
+ }
+]

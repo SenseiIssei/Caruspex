@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "Kontrol ünitesi AVM / AVE",
+ "c-psa-units-2": "Kontrol ünitesi BAAST",
+ "c-psa-units-3": "Kontrol ünitesi BDMAR / DCU",
+ "c-psa-units-4": "Kontrol ünitesi BMF",
+ "c-psa-units-5": "Kontrol ünitesi BSP",
+ "c-psa-units-6": "Kontrol ünitesi CONV_PUIS",
+ "c-psa-units-7": "Kontrol ünitesi CORPRO",
+ "c-psa-units-8": "Kontrol ünitesi CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "Kontrol ünitesi CTPA",
+ "c-psa-units-10": "Kontrol ünitesi HDC",
+ "c-psa-units-11": "Kontrol ünitesi IDB",
+ "c-psa-units-12": "Kontrol ünitesi PDSP / DCU",
+ "c-psa-units-13": "Kontrol ünitesi RETRO_INT",
+ "c-psa-units-14": "Kontrol ünitesi RHF",
+ "c-psa-units-15": "Kontrol ünitesi TRANSMISSION"
+}

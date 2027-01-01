@@ -1,4 +1,4 @@
-<!-- en: 6e005ab5 -->
+<!-- en: 9db27e02 -->
 # Datenschutz
 
 Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tracking.
@@ -20,13 +20,17 @@ Caruspex arbeitet auf deinem Gerät. Es gibt kein Konto, keine Cloud und kein Tr
 
 - **Die Update-Suche**, erst nachdem du Ja gesagt hast. Sie fragt GitHub nach der neuesten Version. Wie bei jeder Website
   sieht GitHub dabei deine IP-Adresse. Nichts über dich oder das Auto wird gesendet.
+- **Ein Problembericht oder die Datei einer kompletten Prüfung**, nur wenn du auf **Anonym senden** oder **Datei senden**
+  drückst. Sie gehen an meinen Server in Deutschland und werden dort spätestens nach 30 Tagen gelöscht, eine Kopie zum
+  Beheben des Fehlers spätestens nach 180 Tagen. Der Server sieht deine IP-Adresse und speichert sie nicht.
 - **Sonst nichts von selbst.** Knöpfe wie *Auf GitHub melden* öffnen nur deinen Browser.
-- **Was war es am Ende?** bleibt auf deinem Gerät. Wenn du auf **Teilen** drückst, siehst du erst den Text, dann öffnet sich
-  GitHub oder dein Mailprogramm. Eine Fahrgestellnummer steht nicht darin, anonym ist es aber nicht.
+- **Was war es am Ende?** bleibt auf deinem Gerät. Wenn du auf **Teilen** drückst, siehst du erst den Text. Dann schickst du
+  ihn anonym an meinen Server oder öffnest GitHub oder dein Mailprogramm; diese beiden Wege sind nicht anonym. Eine
+  Fahrgestellnummer steht nicht darin.
 - **[KI-Programme](AI-programs.md)**, nur wenn du eines einrichtest: Caruspex gibt seine Antworten an dieses Programm, und die
   meisten schicken sie an den Hersteller der KI weiter. Die Fahrgestellnummer darin ist gekürzt.
 - Adapter mit WLAN und Netzwerkkabel bleiben in deinem lokalen Netzwerk.
-- Die iPhone-Version sucht nicht nach Updates. Bei einer Testversion aus TestFlight gelten Apples Regeln.
+- Ab Version 0.42 fragt auch die iPhone-Version aus TestFlight, bevor sie nach Updates sucht. Für TestFlight gelten Apples Regeln.
 
 ## Bevor du etwas weitergibst
 

@@ -4,16 +4,15 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { call } from "../api";
 import type { EcuScanRow } from "../api";
-import { confirm } from "../components/Modal";
+import { CodeCauses } from "../components/FaultCauses";
 import { Button, EmptyState, Page, PageHeader, Progress } from "../components/ui";
 import { translator } from "../i18n";
+import { faultCode } from "../lib/faultDetails";
 import { useBackendEvent } from "../lib/hooks";
 import { unreadText } from "../lib/unitFaults";
 import { noteCable } from "../state/problem";
 import { useSettings } from "../state/session";
-import { kklOnlyReads } from "../lib/platform";
-import { onlyReadsNote } from "../state/kLine";
-import { PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
+import { PortChoice, askClearEverywhere, noWay, readsOnly, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::ScanPage");
 const te = translator("caruspex::EcuPage");
@@ -49,9 +48,12 @@ export function ScanRows({ rows }: { rows: EcuScanRow[] }) {
             </tr>
             {row.faults.map((fault, i) => (
               <tr key={`${row.address}-${fault.code}-${i}`} className="fault fade-in">
-                <td className="ltr">{fault.code}</td>
+                <td className="ltr">{faultCode(fault)}</td>
                 <td className="state">{fault.kind}</td>
-                <td>{fault.text}</td>
+                <td>
+                  {fault.text}
+                  <CodeCauses code={faultCode(fault)} brand="VAG" kind={0} vagAddress={row.address} />
+                </td>
               </tr>
             ))}
           </Fragment>
@@ -150,7 +152,7 @@ export default function ScanPage() {
     );
   });
 
-  const onlyReads = kklOnlyReads && ports.port !== TP20_DEVICE;
+  const onlyReads = readsOnly(ports.port);
 
   const noPort = () => showMessage(tr("Kein Anschluss"), noWay());
 
@@ -173,25 +175,7 @@ export default function ScanPage() {
       noPort();
       return;
     }
-    const ok = await confirm({
-      title: tr("Überall löschen"),
-      icon: "alert",
-      danger: true,
-      text: (
-        <>
-          <div className="strong">{tr("In jedem gefundenen Steuergerät den Fehlerspeicher löschen?")}</div>
-          <div className="subtle" style={{ marginTop: 8 }}>
-            {tr(
-              "Jedes Steuergerät wird angefunkt, ausgelesen und gelöscht. Klappt das Löschen nicht, wird es bis zu %1-mal wiederholt und jedes Mal nachgeprüft.\n\nWas das nicht kann: einen Fehler beseitigen, dessen Ursache noch besteht. Der steht sofort wieder drin. Löschen ersetzt keine Reparatur.\n\nZündung an, Motor aus. Der Durchlauf dauert einige Minuten.",
-              clearAttempts,
-            )}
-          </div>
-        </>
-      ),
-      confirm: tr("Ja, überall löschen"),
-      cancel: tr("Abbrechen"),
-    });
-    if (!ok) return;
+    if (!(await askClearEverywhere(clearAttempts))) return;
     setClearLog([]);
     noteCable(ports.port);
     void call("scan_all_ecus", { device: ports.port, clearAttempts });
@@ -226,7 +210,7 @@ export default function ScanPage() {
         lines.push(`   ${row.note || (row.faultsRead ? tr("kein Eintrag im Fehlerspeicher") : te("Fehlerspeicher nicht lesbar"))}`);
       } else {
         for (const fault of row.faults) {
-          lines.push(`   ${fault.code}  [${fault.kind}]  ${fault.text}`);
+          lines.push(`   ${faultCode(fault)}  [${fault.kind}]  ${fault.text}`);
           ++totalFaults;
         }
       }
@@ -275,7 +259,7 @@ export default function ScanPage() {
         </Button>
       </div>
 
-      {onlyReads ? <div className="hint wrap">{onlyReadsNote()}</div> : null}
+      {onlyReads ? <div className="hint wrap">{onlyReads}</div> : null}
 
       {progress ? <Progress value={progress.total > 0 ? (100 * Math.max(0, progress.value)) / progress.total : 0} /> : null}
       {results.length > 0 || running ? <div className="subtle wrap">{status}</div> : null}

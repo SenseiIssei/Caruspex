@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Handys und Tablets
 
 Die Handy-App ist dasselbe Programm wie am Computer, mit einem Aufbau für kleine Bildschirme. Die Android-App hat schon ein paar
@@ -7,7 +7,7 @@ Auto** verbunden, über Bluetooth LE. Deshalb hilft jeder Bericht.
 
 ## Android
 
-Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wie unter
+Braucht Android 8 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wie unter
 [Installation](Installation.md#android) beschrieben.
 
 | Geht | Geht nicht |
@@ -28,7 +28,7 @@ Braucht Android 7 oder neuer auf einem 64-Bit-ARM-Gerät. Installiere die App wi
   stille Benachrichtigung zeigt das an. Alle anderen Seiten halten an. **Im Hintergrund weiterlaufen** in den Einstellungen
   schaltet es ab.
 - **Dateien**: Mitschnitte und Protokolle liegen im eigenen Dokumentenordner der App. Berichte sind HTML-Seiten.
-- **Updates**: Die App zeigt an, dass es eine neue Version gibt, und öffnet die Release-Seite.
+- **Updates**: Die App zeigt, dass es eine neue Version gibt, und der Browser lädt die APK; zum Installieren öffnen.
 
 CAN-Interfaces und ENET über WLAN sind bisher nur mit nachgebauten Geräten geprüft, bei Android und beim iPhone.
 

@@ -10,13 +10,13 @@ import { quantity, useUnits } from "../../lib/units";
 import { zoneAnchor, type CarLayout } from "../../xray/layout";
 import type { XrayScene } from "../../xray/scene";
 import { LIVE_KEYS, zoneLabel } from "./names";
-import type { Finding, ZoneFinding } from "./support";
+import type { Finding, PlacedFinding } from "./support";
 
 const tr = translator("caruspex::XrayPage");
 
 export function useXrayTour({
   layout,
-  zoneFindings,
+  placed,
   liveRows,
   connected,
   active,
@@ -25,7 +25,7 @@ export function useXrayTour({
   setSelected,
 }: {
   layout: CarLayout | null;
-  zoneFindings: ZoneFinding[];
+  placed: PlacedFinding[];
   liveRows: LiveRow[];
   connected: boolean;
   active: boolean;
@@ -37,8 +37,9 @@ export function useXrayTour({
   const findings = useMemo<Finding[]>(() => {
     if (!layout) return [];
     const out: Finding[] = [];
-    for (const z of zoneFindings) {
-      out.push({ id: `zone-${z.zone}`, anchor: zoneAnchor(layout, z.zone), title: z.info.name || zoneLabel(z.zone), text: `${z.codes.join(", ")}. ${z.info.hint}`.trim(), zone: z.zone, ecu: null, tone: "bad" });
+    for (const p of placed) {
+      const where = p.info.part && p.info.hint === p.info.part.name ? p.info.name : p.info.hint;
+      out.push({ id: `fault-${p.key}`, anchor: p.anchor, title: p.info.part?.name || p.info.name || zoneLabel(p.zone), text: `${p.codes.join(", ")}. ${where}`.trim(), zone: p.zone, target: p.target, ecu: null, tone: "bad" });
     }
     for (const e of layout.ecus) {
       if (!e.faulty || e.asking) continue;
@@ -51,7 +52,7 @@ export function useXrayTour({
       if (anchor) out.push({ id: `live-${row.pid}`, anchor, title: row.name, text: quantity(row.value, row.unit, key.decimals, row.name), zone: null, ecu: null, tone: "warn" });
     }
     return out;
-  }, [layout, zoneFindings, liveRows, units]);
+  }, [layout, placed, liveRows, units]);
 
   const [tour, setTour] = useState<number | null>(null);
   const waitingForFaults = useRef(false);

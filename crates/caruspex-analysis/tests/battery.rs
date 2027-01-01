@@ -64,6 +64,44 @@ fn surface_charge_right_after_driving_is_pointed_out() {
     assert!(text.contains("12,85 V"));
 }
 
+#[test]
+fn a_running_engine_is_no_resting_voltage() {
+    let input = BatteryInput {
+        resting_volts: Some(13.94),
+        ..Default::default()
+    };
+    let r = evaluate_battery(&input);
+    let resting = step(&r, "resting").unwrap();
+    assert_eq!(resting.level, Level::Info);
+    assert_eq!(resting.title.en, "Not a resting voltage");
+    assert!(resting.explanation.de.contains("13,94 V"));
+    assert_eq!(r.state_of_charge_percent, None);
+    // The step is still to do, so nothing is known yet.
+    assert_eq!(r.missing_steps.len(), 4);
+    assert!(r.summary.en.starts_with("No measurement yet"));
+}
+
+#[test]
+fn what_was_not_measured_is_not_called_fine() {
+    let mut input = BatteryInput {
+        resting_volts: Some(12.65),
+        ..Default::default()
+    };
+    let part = evaluate_battery(&input).summary;
+    assert!(
+        part.en.starts_with("So far everything is fine."),
+        "{}",
+        part.en
+    );
+    assert!(!part.de.contains("Lichtmaschine"), "{}", part.de);
+
+    input.cranking_minimum_volts = Some(10.4);
+    input.idle_volts = Some(14.2);
+    input.loaded_volts = Some(14.0);
+    let all = evaluate_battery(&input).summary;
+    assert_eq!(all.en, "Battery and alternator are fine.");
+}
+
 fn crank(lowest: f64, hz: f64) -> BatteryReport {
     let mut input = BatteryInput::default();
     let dt = 1.0 / hz;

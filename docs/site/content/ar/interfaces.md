@@ -12,6 +12,7 @@
 | كابل K+DCAN | كابلات BMW بمفتاح | [كابل K+DCAN](kdcan.md) |
 | كابل ENET | BMW وMini بدءًا من الفئة F | [BMW ENET](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0، Mongoose، VCX Nano، Scanmatik | [J2534](j2534.md) |
+| محوّل OpenDIAG | لوحة مفتوحة المصدر بمعالج ESP32-S3: ELM327 عبر USB وBluetooth LE، وJ2534 | [OpenDIAG](elm327-usb.md#opendiag) |
 | SLCAN / Lawicel | CANable، USBtin، CANUSB | [SLCAN](slcan.md) |
 | candleLight (Windows, macOS) | CANable، CANtact | [candleLight](slcan.md) |
 | GVRET | Macchina M2، Macchina A0، ESP32RET | [GVRET](slcan.md) |

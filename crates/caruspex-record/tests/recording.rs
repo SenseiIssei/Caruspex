@@ -573,3 +573,62 @@ fn real_time_replay_of_an_absurd_answer_time_does_not_overflow() {
         assert!(replay.read(20).is_empty(), "{t}");
     }
 }
+
+/// The raw log of a check: several connections in one file, what the program
+/// said between them, and never more than its limit.
+#[test]
+fn a_raw_log_takes_every_attempt_and_has_a_limit() {
+    let path = std::env::temp_dir().join(format!("caruspex-raw-{}.jsonl", std::process::id()));
+    let path = path.to_str().unwrap();
+    let clock = DemoClock::new(100.0);
+    let demo = || warm_demo(&clock, DemoAdapter::CloneV15);
+    let raw = caruspex_record::RawLog::create(path, 1 << 20, false).unwrap();
+    for attempt in ["first", "second"] {
+        raw.note(attempt);
+        let mut elm = Elm327::new();
+        elm.connect(raw.around(demo()), "6").unwrap();
+        elm.disconnect();
+    }
+    raw.end();
+    raw.note("after the end");
+    let recording = load_recording(path).unwrap();
+    let resets = recording.events.iter().filter(|e| e.data == b"ATZ\r");
+    assert!(resets.count() >= 2);
+    let notes: Vec<&[u8]> = recording
+        .events
+        .iter()
+        .filter(|e| e.direction == RecordedDirection::Note)
+        .map(|e| &e.data[..])
+        .collect();
+    assert_eq!(notes, [&b"first"[..], b"second"]);
+    // It replays like any recording.
+    let mut elm = Elm327::new();
+    let replay = ReplayTransport::new(path, ReplayPacing::Fast);
+    elm.connect(Box::new(replay), "6").unwrap();
+    assert!(!elm.send("0100", 1000).lines.is_empty());
+
+    // In a connection there is already, up to the limit and no further; the
+    // connection goes on.
+    let raw = caruspex_record::RawLog::create(path, 3000, false).unwrap();
+    let mut elm = Elm327::new();
+    elm.connect(demo(), "6").unwrap();
+    assert!(raw.join(&mut elm));
+    // It is no recording of the user, and none starts beside it.
+    assert!(active_recording(&elm).is_none() && !stop_recording(&mut elm));
+    assert!(start_recording(&mut elm, "never.jsonl").is_err());
+    for _ in 0..200 {
+        assert!(!elm.send("0100", 1000).lines.is_empty());
+    }
+    assert!(!raw.error().is_empty());
+    let size = std::fs::metadata(path).unwrap().len();
+    assert!((2000..=3000).contains(&size), "{size}");
+    assert_eq!(load_recording(path).unwrap().skipped_lines, 0);
+    caruspex_record::RawLog::leave(&mut elm);
+    let own = format!("{path}.own");
+    start_recording(&mut elm, &own).unwrap();
+    assert!(!raw.join(&mut elm));
+    caruspex_record::RawLog::leave(&mut elm);
+    assert!(stop_recording(&mut elm));
+    let _ = std::fs::remove_file(own);
+    let _ = std::fs::remove_file(path);
+}

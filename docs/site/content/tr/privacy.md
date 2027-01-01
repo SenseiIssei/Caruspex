@@ -25,13 +25,13 @@ Bu dosyalardan herhangi birini istediğiniz zaman silebilirsiniz. Telefonda sist
 
 ## Neler gönderilir
 
-Caruspex her kurulumda, daha eski bir sürümden güncelleme yapıldığında da, bir kez güncelleme aranıp aranmayacağını sorar. Yalnızca evet yanıtından sonra GitHub'a daha yeni bir sürüm olup olmadığını sorar; açılışta ve çalıştığı sürece her altı saatte bir. Bu sırada sizinle veya aracınızla ilgili hiçbir şey gönderilmez. Evet demezseniz GitHub'a hiçbir istek gitmez. Bunu ayarlarda **Pencere ve dil** altından istediğiniz zaman değiştirebilirsiniz. Bunun dışında Caruspex internete bağlanmaz. Bir Wi-Fi adaptörü, ENET kablosu veya DoIP araçla iletişim yerel ağınızda kalır.
+Caruspex her kurulumda, daha eski bir sürümden güncelleme yapıldığında da, bir kez güncelleme aranıp aranmayacağını sorar. Yalnızca evet yanıtından sonra GitHub'a daha yeni bir sürüm olup olmadığını sorar; açılışta ve çalıştığı sürece her altı saatte bir. Bu sırada sizinle veya aracınızla ilgili hiçbir şey gönderilmez. Evet demezseniz GitHub'a hiçbir istek gitmez. Bunu ayarlarda **Pencere ve dil** altından istediğiniz zaman değiştirebilirsiniz. Bunun dışında Caruspex yalnızca bir sorun raporu veya tam kontrolün dosyasını gönderdiğinizde internete bağlanır (aşağıya bakın). Bir Wi-Fi adaptörü, ENET kablosu veya DoIP araçla iletişim yerel ağınızda kalır.
 
 Yalnızca GitHub'da yayımlanan sürümler güncelleme arar; kendi derlediğiniz bir kopya bunu asla yapmaz. Caruspex bir güncelleme aradığında veya indirdiğinde, GitHub her indirmede olduğu gibi bilgisayarın IP adresini ve Caruspex sürümünü görür; Caruspex bunun dışında hiçbir şey göndermez veya saklamaz, proje dahil kimse de bunu görmez. Bunun için GitHub'ın gizlilik bildirimi geçerlidir. Güncellemeler yalnızca Caruspex deposunun sürümlerinden indirilir. **GitHub'da bildir** gibi düğmeler yalnızca tarayıcınızı açar; orada ne paylaşacağınıza siz karar verirsiniz. F-Droid üzerinden kurulduğunda Caruspex sormaz ve hiçbir zaman güncelleme aramaz: güncellemeleri F-Droid getirir.
 
 ## iPhone ve iPad
 
-Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-Fi adaptörüne ulaşmak için yerel ağ iznini ister. Konumunuzu asla istemez. Uygulama güncelleme aramaz ve internete bağlanmaz; yeni sürümler Apple üzerinden gelir. TestFlight ile bir test sürümü kurarsanız Apple, çökme raporlarını, kullanım verilerini ve gönderdiğiniz geri bildirimi projeye iletir. Bunun için Apple'ın gizlilik politikası geçerlidir.
+Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-Fi adaptörüne ulaşmak için yerel ağ iznini ister. Konumunuzu asla istemez. 0.42 sürümünden itibaren TestFlight sürümü, yukarıda açıklandığı gibi GitHub'da yeni sürüm arayıp arayamayacağını bir kez sorar. Bunun dışında uygulama yalnızca bir sorun raporu veya tam kontrolün dosyasını gönderdiğinizde internete bağlanır; yeni sürümler Apple üzerinden gelir. TestFlight ile bir test sürümü kurarsanız Apple, çökme raporlarını, kullanım verilerini ve gönderdiğiniz geri bildirimi projeye iletir. Bunun için Apple'ın gizlilik politikası geçerlidir.
 
 ## Android
 
@@ -41,9 +41,29 @@ Android 11'e kadar sistem, bir uygulamanın Bluetooth LE adaptörlerini yalnızc
 
 Bir şey çalışmazsa veya Caruspex çökerse **Sorun bildir** bilgisayarınızda bir rapor hazırlar: sürüm, sistem, dil, açık sayfa, hata, adaptörün türü ve bağlı olup olmadığı, kaç kontrol ünitesi ve kod bulunduğu, protokol, aracın markası, modeli ve yılı ile araca gönderilen son istekler ve yanıtları. Hangi sayfaları açtığınız, hangi düğmelere bastığınız ve programın o sırada ne yaptığı da zamanıyla yazar, ama yazdıklarınız asla yer almaz. VIN'in son yedi karakteri, seri numaraları, immobilizer numarası, adresler, adaptörün adı, garaj notlarınız ve ana klasörünüz çıkarılır. **Ne gönderiliyor?** tam olarak bu metni gösterir. Metni kopyalayabilir, kaydedebilir veya herkese açık olan GitHub'da bildirebilirsiniz. Android, iPhone ve Mac'te Caruspex'in Bluetooth kullanma izninin olup olmadığı da yazar. Bir Bluetooth LE cihazı için hizmetlerinin teknik numaraları da yazar, adı ve adresi yazmaz. Raporu e-postayla da gönderebilirsiniz; o zaman proje e-posta adresinizi görür. GitHub'da raporun yanında hesabınızın adı görünür.
 
-Caruspex raporları henüz kendisi gönderemez, çünkü bunun için henüz bir sunucu yok. Sunucu olduğunda pencerede **Anonim gönder** de görünür. Bundan önce bu sayfa sunucuyu kimin işlettiğini, nerede olduğunu ve raporların ne kadar saklandığını belirtir.
+**Aracın tamamını kontrol et** her şeyi bir kez okur ve adaptöre ve araca giden her sorguyu yanıtı ve süresiyle yazar, günlük kapalıyken de. Caruspex bundan tek bir dosya yapar: bu günlük ve yukarıdaki gibi, arıza kodlarını da içeren bir rapor. Aynı veriler çıkarılır. Pencere içinde ne olduğunu gösterir ve sen **Dosyayı gönder** düğmesine basmadıkça ya da kaydedip kendin iletmedikçe dosya hiçbir yere gitmez. Temizlenmemiş günlük dosya hazır olur olmaz, dosya da pencere kapanınca silinir. Cihazında yalnızca kaydettiğin kalır.
 
-Bir onarımdan sonra Caruspex ne olduğunu sorar. Cevap cihazınızda kalır. **Paylaş** düğmesine basarsanız pencere, bir şey gönderilmeden önce metni gösterir: arıza kodu, araç türü, parça ve yazdığınız cümle. Paylaşmak tarayıcınızda GitHub'ı veya bir e-posta açar; kendiliğinden hiçbir şey gönderilmez.
+**Anonim gönder** ve **Dosyayı gönder**, raporu veya dosyayı projenin sunucusuna gönderir, ve yalnızca bu düğmelere bastığınızda. Sunucuyu Caruspex'in geliştiricisi (SenseiIssei, dev@senseiissei.dev) işletir; sunucu Almanya'da IONOS SE'dedir. Raporlar ve dosyalar orada en fazla 30 gün kalır, sonra silinir. Bir hatayı gidermek için bir kopya projenin bilgisayarına alınabilir; o da en geç 180 gün sonra silinir. Aktarım şifrelidir. Bu sırada sunucu IP adresinizi görür, istek yağmuruna karşı korunmak için birkaç dakika bellekte tutar ve hiçbir yere yazmaz. Gönderme o anda olmazsa rapor cihazınızda en fazla 30 gün bekler ve mümkün olur olmaz gider; o zamana kadar ayarlarda **Bildirimlerim** altından silebilirsiniz. Dosya beklemez. E-posta adresiniz yalnızca yanıt istediğiniz için kendiniz yazarsanız raporda yer alır; o zaman rapor artık anonim değildir.
+
+Bir onarımdan sonra Caruspex ne olduğunu sorar. Cevap cihazınızda kalır. **Paylaş** düğmesine basarsanız pencere, bir şey gönderilmeden önce metni gösterir: arıza kodu, araç türü, parça ve yazdığınız cümle. Metni yukarıda belirtilen sunucuya anonim olarak gönderebilir ya da tarayıcınızda GitHub'ı veya bir e-posta açabilirsiniz; kendiliğinden hiçbir şey gönderilmez.
+
+## Sorumlu kişi ve haklarınız
+
+Projeye ulaşan verilerden sorumlu olan kişi:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex özel bir kişinin hobi projesidir, bir şirket değildir.
+
+**Hukuki dayanak:** Raporları ve dosyaları, düğmeye basarak verdiğiniz onayla işlerim (GDPR madde 6, fıkra 1, bent a). Sunucunun IP adresini kısa süre bellekte tutması, onu istek yağmuruna karşı korumaya yönelik meşru menfaate dayanır (GDPR madde 6, fıkra 1, bent f). Hiçbir şey göndermek zorunda değilsiniz; Caruspex bu olmadan da çalışır.
+
+**Haklarınız:** Verileriniz hakkında bilgi isteyebilir, onları düzelttirebilir, sildirebilir veya işlenmelerini kısıtlatabilir, yaygın bir biçimde alabilir ve işlenmelerine itiraz edebilirsiniz. Onayınızı istediğiniz zaman geleceğe yönelik olarak geri çekebilirsiniz. Bunun için yukarıdaki adrese yazın ve raporunuzun numarasını belirtin. Numara olmadan anonim bir rapor hiç kimseyle eşleştirilemez.
+
+**Şikâyet:** Bir veri koruma denetim makamına, örneğin yaşadığınız yerdekine şikâyette bulunabilirsiniz.
 
 ## Yapay zekâ programları (MCP sunucusu)
 

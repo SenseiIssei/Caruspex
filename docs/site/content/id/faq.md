@@ -10,7 +10,7 @@ Untuk kebanyakan orang, ELM327 USB dengan chip FTDI atau CH340, atau OBDLink (Bl
 
 ## Apakah bisa dipakai di mobil saya?
 
-Mobil apa pun dengan OBD-II atau EOBD bisa untuk mesinnya: di Eropa mobil bensin sejak 2001 dan diesel sejak 2004, di AS sejak 1996. Mobil lama grup VW sejak sekitar 1990 bisa lewat kabel KKL. Halaman **Kendaraan** memberi tahu cara mana yang cocok untuk mobil tertentu. Sepeda motor mulai Euro 5 bisa dengan kabel adaptor untuk colokan diagnosisnya.
+Mobil apa pun dengan OBD-II atau EOBD bisa untuk mesinnya: di Eropa mobil bensin sejak 2001 dan diesel sejak 2004, di AS sejak 1996, di Jepang model baru sejak Oktober 2008. Mobil lama grup VW sejak sekitar 1990 bisa lewat kabel KKL. Halaman **Kendaraan** memberi tahu cara mana yang cocok untuk mobil tertentu. Sepeda motor mulai Euro 5 bisa dengan kabel adaptor untuk colokan diagnosisnya.
 
 ## Apakah sudah diuji di mobil saya?
 

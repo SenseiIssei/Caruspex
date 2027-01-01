@@ -30,7 +30,5 @@
 "u1027": "Nouvelle version disponible : %1",
 "u1028": "Rechercher une nouvelle version au démarrage (interroge uniquement GitHub, rien d'autre)",
 "u1029": "La version %1 est sortie",
-"u1030": "Ouvre la page avec le téléchargement et la liste des modifications",
-"u1032": "Utiliser la voiture de démo ou un enregistrement avec une horloge que vous pouvez contrôler",
-"u1033": "Débogage de l'horloge : envoyer chaque événement de l'horloge pour comprendre pourquoi elle fonctionne mal. Très verbeux et génère beaucoup de données ; désactivé par défaut (nécessite --demo-clock)"
+"u1030": "Ouvre la page avec le téléchargement et la liste des modifications"
 }

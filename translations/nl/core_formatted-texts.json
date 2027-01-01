@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Een loodaccu geeft alleen {} aan terwijl hij wordt geladen: de motor draait of er is een lader aangesloten.",
+ "c-formatted-texts-2": "Verbruik berekend met de luchtmassameter (lucht gedeeld door 14,7). Meestal op ongeveer 5 tot 10 % nauwkeurig; bij uitrollen met brandstofafsluiting valt de waarde iets te hoog uit.",
+ "c-formatted-texts-3": "Verbruik geschat uit inlaatspruitstukdruk, inlaatluchttemperatuur en toerental, met een aangenomen vullingsgraad van {} %. Dat is een ruwe schatting; met een volle tank kun je die bijstellen.",
+ "c-formatted-texts-4": "Verbruik geschat met de luchtmassameter. Een diesel draait met veel luchtoverschot, dus dit is maar een ruwe schatting die duidelijk te hoog kan uitvallen.",
+ "c-formatted-texts-5": "Verbruik uit de brandstofstroom die het regelapparaat zelf meldt. Dat is de nauwkeurigste bron.",
+ "c-formatted-texts-6": "Geen verbruik te meten: brandstofstroom (PID 5E), luchtmassa (PID 10) of inlaatspruitstukdruk met cilinderinhoud ontbreekt.",
+ "c-formatted-texts-7": "Geen rustspanning",
+ "c-formatted-texts-8": "Nog te weinig gereden om de rijstijl te beoordelen.",
+ "c-formatted-texts-9": "Bij een diesel valt die bovendien duidelijk te hoog uit.",
+ "c-formatted-texts-10": "Tot nu toe is alles in orde.",
+ "c-formatted-texts-11": "Zet de motor en alle verbruikers uit en meet na minstens 30 minuten opnieuw.",
+ "c-formatted-texts-12": "Tip: vooruitkijken, vroeg gas loslaten en rustig optrekken bespaart het meest.",
+ "c-formatted-texts-13": "Tip: schakel eerder op. De meeste motoren zijn het zuinigst tussen 1500 en 2500 tpm.",
+ "c-formatted-texts-14": "Tip: zet de motor uit als je langer wacht. Stationair verbruikt de auto brandstof zonder vooruit te komen.",
+ "c-formatted-texts-15": "Voor bruikbare tijden zijn minstens 5 meetwaarden per seconde nodig. Vraag daarvoor tijdens de meting alleen de snelheid op.",
+ "c-formatted-texts-16": "Zeer rustige, zuinige rijstijl.",
+ "c-formatted-texts-17": "{} V bij {} tpm",
+ "c-formatted-texts-18": "{} V gemeten",
+ "c-formatted-texts-19": "{} keer hard opgetrokken en {} keer hard geremd, {} % van de tijd stil met draaiende motor.",
+ "c-formatted-texts-20": "{} meetwaarden per seconde, dus de tijden kloppen op ongeveer plus/min {} s. De snelheid via OBD komt van de wielsnelheidssensoren en gaat in hele km/h; doorslippende of blokkerende wielen vertekenen die. Meet alleen waar het mag en veilig is, bijvoorbeeld op een afgesloten circuit.",
+ "c-formatted-texts-21": "{} % van de rijtijd boven {} tpm."
+}

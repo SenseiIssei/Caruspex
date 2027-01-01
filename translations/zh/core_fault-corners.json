@@ -1,0 +1,15 @@
+{
+ "c-fault-corners-1": "气缸列 %1",
+ "c-fault-corners-2": "气缸 %1",
+ "c-fault-corners-3": "驾驶员侧",
+ "c-fault-corners-4": "前",
+ "c-fault-corners-5": "左前",
+ "c-fault-corners-6": "右前",
+ "c-fault-corners-7": "左",
+ "c-fault-corners-8": "副驾驶侧",
+ "c-fault-corners-9": "后",
+ "c-fault-corners-10": "左后",
+ "c-fault-corners-11": "右后",
+ "c-fault-corners-12": "右",
+ "c-fault-corners-13": "传感器 %1"
+}

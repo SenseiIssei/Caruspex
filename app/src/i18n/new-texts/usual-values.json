@@ -1,0 +1,122 @@
+[
+ {
+  "context": "caruspex::UsualValues",
+  "de": "Wie sonst?",
+  "en": "As usual?",
+  "tr": {
+   "es": "¿Como siempre?",
+   "fr": "Comme d'habitude ?",
+   "pt": "Como de costume?",
+   "it": "Come al solito?",
+   "nl": "Zoals gewoonlijk?",
+   "pl": "Tak jak zwykle?",
+   "cs": "Jako obvykle?",
+   "ru": "Как обычно?",
+   "uk": "Як зазвичай?",
+   "tr": "Her zamanki gibi mi?",
+   "ar": "كالمعتاد؟",
+   "zh": "和平时一样吗？",
+   "ja": "いつもどおり？",
+   "ko": "평소와 같은가요?",
+   "hi": "हमेशा जैसा?",
+   "id": "Seperti biasa?",
+   "he": "כרגיל?"
+  }
+ },
+ {
+  "context": "caruspex::UsualValues",
+  "de": "Caruspex merkt sich die Werte dieses Autos bei warmem Motor im Leerlauf. Ab dem vierten Check steht hier, ob etwas anders ist als sonst.",
+  "en": "Caruspex remembers the values of this car with the engine warm and idling. From the fourth check on it says here whether something is different from usual.",
+  "tr": {
+   "es": "Caruspex recuerda los valores de este coche con el motor caliente al ralentí. A partir del cuarto chequeo se indica aquí si algo es distinto de lo habitual.",
+   "fr": "Caruspex retient les valeurs de cette voiture moteur chaud au ralenti. À partir du quatrième contrôle, vous verrez ici si quelque chose diffère de l'habitude.",
+   "pt": "O Caruspex guarda os valores deste carro com o motor quente ao ralenti. A partir da quarta verificação, aparece aqui se algo está diferente do habitual.",
+   "it": "Caruspex ricorda i valori di questa auto con il motore caldo al minimo. Dal quarto controllo in poi qui si legge se qualcosa è diverso dal solito.",
+   "nl": "Caruspex onthoudt de waarden van deze auto met warme motor bij stationair toerental. Vanaf de vierde controle staat hier of er iets anders is dan anders.",
+   "pl": "Caruspex zapamiętuje wartości tego auta przy ciepłym silniku na biegu jałowym. Od czwartego sprawdzenia widać tu, czy coś jest inaczej niż zwykle.",
+   "cs": "Caruspex si pamatuje hodnoty tohoto auta se zahřátým motorem na volnoběh. Od čtvrté kontroly je zde vidět, zda je něco jinak než obvykle.",
+   "ru": "Caruspex запоминает значения этого автомобиля на прогретом двигателе на холостом ходу. Начиная с четвёртой проверки здесь видно, отличается ли что-то от обычного.",
+   "uk": "Caruspex запам'ятовує значення цього авто на прогрітому двигуні на холостому ходу. Починаючи з четвертої перевірки тут видно, чи щось відрізняється від звичного.",
+   "tr": "Caruspex bu aracın değerlerini motor sıcakken rölantide hatırlar. Dördüncü kontrolden itibaren her zamankinden farklı bir şey olup olmadığı burada yazar.",
+   "ar": "يتذكر Caruspex قيم هذه السيارة والمحرك ساخن في وضع الخمول. ابتداءً من الفحص الرابع يظهر هنا ما إذا كان شيء ما مختلفًا عن المعتاد.",
+   "zh": "Caruspex 会记住这辆车热机怠速时的数值。从第四次检查开始，这里会显示是否有与平时不同的地方。",
+   "ja": "Caruspex は、エンジンが温まったアイドリング時のこの車の値を記憶します。4 回目のチェックから、いつもと違う点があるかどうかをここに表示します。",
+   "ko": "Caruspex는 엔진이 예열된 공회전 상태에서 이 차의 값을 기억합니다. 네 번째 점검부터 평소와 다른 점이 있는지 여기에 표시됩니다.",
+   "hi": "Caruspex गर्म इंजन के आइडल पर इस कार के मान याद रखता है। चौथी जाँच से यहाँ दिखता है कि कुछ सामान्य से अलग है या नहीं।",
+   "id": "Caruspex mengingat nilai mobil ini saat mesin hangat dan idle. Mulai pemeriksaan keempat, di sini tertulis apakah ada yang berbeda dari biasanya.",
+   "he": "Caruspex זוכר את הערכים של הרכב הזה כשהמנוע חם ובסיבובי סרק. החל מהבדיקה הרביעית יופיע כאן אם משהו שונה מהרגיל."
+  }
+ },
+ {
+  "context": "caruspex::UsualValues",
+  "de": "Etwas ist anders als bei den ersten Checks dieses Autos. Das ist noch kein Fehler, kann aber ein frühes Zeichen von Verschleiß sein. Klimaanlage und Licht ausschalten und noch einmal prüfen.",
+  "en": "Something is different from the first checks of this car. That is no fault yet, but can be an early sign of wear. Switch off the air conditioning and the lights and check again.",
+  "tr": {
+   "es": "Algo es distinto de los primeros chequeos de este coche. Aún no es una avería, pero puede ser una señal temprana de desgaste. Apaga el aire acondicionado y las luces y vuelve a comprobar.",
+   "fr": "Quelque chose diffère des premiers contrôles de cette voiture. Ce n'est pas encore une panne, mais cela peut être un signe précoce d'usure. Éteignez la climatisation et les feux, puis recontrôlez.",
+   "pt": "Algo está diferente das primeiras verificações deste carro. Ainda não é uma avaria, mas pode ser um sinal precoce de desgaste. Desligue o ar condicionado e as luzes e verifique novamente.",
+   "it": "Qualcosa è diverso rispetto ai primi controlli di questa auto. Non è ancora un guasto, ma può essere un primo segno di usura. Spegni il climatizzatore e le luci e ricontrolla.",
+   "nl": "Er is iets anders dan bij de eerste controles van deze auto. Dat is nog geen storing, maar kan een vroeg teken van slijtage zijn. Zet de airco en de verlichting uit en controleer opnieuw.",
+   "pl": "Coś jest inaczej niż przy pierwszych sprawdzeniach tego auta. To jeszcze nie usterka, ale może być wczesną oznaką zużycia. Wyłącz klimatyzację i światła i sprawdź ponownie.",
+   "cs": "Něco je jinak než při prvních kontrolách tohoto auta. Ještě to není závada, ale může to být první známka opotřebení. Vypněte klimatizaci a světla a zkontrolujte znovu.",
+   "ru": "Что-то отличается от первых проверок этого автомобиля. Это ещё не неисправность, но может быть ранним признаком износа. Выключите кондиционер и свет и проверьте ещё раз.",
+   "uk": "Щось відрізняється від перших перевірок цього авто. Це ще не несправність, але може бути ранньою ознакою зносу. Вимкніть кондиціонер і світло та перевірте ще раз.",
+   "tr": "Bu aracın ilk kontrollerine göre bir şey farklı. Bu henüz bir arıza değil, ama aşınmanın erken bir işareti olabilir. Klimayı ve ışıkları kapatıp yeniden kontrol edin.",
+   "ar": "هناك شيء مختلف عن الفحوص الأولى لهذه السيارة. هذا ليس عطلًا بعد، لكنه قد يكون علامة مبكرة على التآكل. أطفئ المكيف والأضواء وافحص مرة أخرى.",
+   "zh": "与这辆车最初几次检查相比有所不同。这还不是故障，但可能是磨损的早期迹象。请关闭空调和车灯后再检查一次。",
+   "ja": "この車の最初のチェックと違う点があります。まだ故障ではありませんが、摩耗の早い兆候かもしれません。エアコンとライトを切って、もう一度チェックしてください。",
+   "ko": "이 차의 첫 점검들과 다른 점이 있습니다. 아직 고장은 아니지만 마모의 초기 징후일 수 있습니다. 에어컨과 조명을 끄고 다시 점검하세요.",
+   "hi": "इस कार की पहली जाँचों से कुछ अलग है। यह अभी खराबी नहीं है, पर घिसाव का शुरुआती संकेत हो सकता है। एसी और लाइट बंद करके फिर से जाँचें।",
+   "id": "Ada yang berbeda dari pemeriksaan pertama mobil ini. Ini belum kerusakan, tetapi bisa menjadi tanda awal keausan. Matikan AC dan lampu, lalu periksa lagi.",
+   "he": "משהו שונה מהבדיקות הראשונות של הרכב הזה. זו עדיין לא תקלה, אבל זה יכול להיות סימן מוקדם לבלאי. כבו את המזגן ואת האורות ובדקו שוב."
+  }
+ },
+ {
+  "context": "caruspex::UsualValues",
+  "de": "Bei warmem Motor im Leerlauf ist alles wie bei den ersten Checks dieses Autos.",
+  "en": "With the engine warm and idling everything is as in the first checks of this car.",
+  "tr": {
+   "es": "Con el motor caliente al ralentí todo está como en los primeros chequeos de este coche.",
+   "fr": "Moteur chaud au ralenti, tout est comme lors des premiers contrôles de cette voiture.",
+   "pt": "Com o motor quente ao ralenti, está tudo como nas primeiras verificações deste carro.",
+   "it": "Con il motore caldo al minimo è tutto come nei primi controlli di questa auto.",
+   "nl": "Met warme motor bij stationair toerental is alles zoals bij de eerste controles van deze auto.",
+   "pl": "Przy ciepłym silniku na biegu jałowym wszystko jest tak jak przy pierwszych sprawdzeniach tego auta.",
+   "cs": "Se zahřátým motorem na volnoběh je vše jako při prvních kontrolách tohoto auta.",
+   "ru": "На прогретом двигателе на холостом ходу всё как при первых проверках этого автомобиля.",
+   "uk": "На прогрітому двигуні на холостому ходу все як під час перших перевірок цього авто.",
+   "tr": "Motor sıcakken rölantide her şey bu aracın ilk kontrollerindeki gibi.",
+   "ar": "والمحرك ساخن في وضع الخمول، كل شيء كما كان في الفحوص الأولى لهذه السيارة.",
+   "zh": "热机怠速时，一切都与这辆车最初几次检查时一样。",
+   "ja": "エンジンが温まったアイドリング時、すべてこの車の最初のチェックと同じです。",
+   "ko": "엔진이 예열된 공회전 상태에서 모든 것이 이 차의 첫 점검들과 같습니다.",
+   "hi": "गर्म इंजन के आइडल पर सब कुछ इस कार की पहली जाँचों जैसा है।",
+   "id": "Saat mesin hangat dan idle, semuanya seperti pada pemeriksaan pertama mobil ini.",
+   "he": "כשהמנוע חם ובסיבובי סרק, הכול כמו בבדיקות הראשונות של הרכב הזה."
+  }
+ },
+ {
+  "context": "caruspex::UsualValues",
+  "de": "Jetzt %1, sonst %2",
+  "en": "Now %1, usually %2",
+  "tr": {
+   "es": "Ahora %1, normalmente %2",
+   "fr": "Maintenant %1, d'habitude %2",
+   "pt": "Agora %1, normalmente %2",
+   "it": "Ora %1, di solito %2",
+   "nl": "Nu %1, anders %2",
+   "pl": "Teraz %1, zwykle %2",
+   "cs": "Nyní %1, obvykle %2",
+   "ru": "Сейчас %1, обычно %2",
+   "uk": "Зараз %1, зазвичай %2",
+   "tr": "Şimdi %1, genelde %2",
+   "ar": "الآن %1، عادةً %2",
+   "zh": "现在 %1，平时 %2",
+   "ja": "現在 %1、いつもは %2",
+   "ko": "지금 %1, 평소 %2",
+   "hi": "अभी %1, आम तौर पर %2",
+   "id": "Sekarang %1, biasanya %2",
+   "he": "עכשיו %1, בדרך כלל %2"
+  }
+ }
+]

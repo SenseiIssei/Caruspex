@@ -6,6 +6,8 @@ Plugues pequenos, sem cabo. Existem dois tipos de Bluetooth, e o Caruspex fala o
 
 Adaptadores mais novos, como Vgate iCar Pro BLE, vLinker, OBDLink CX e Veepeak BLE, usam Bluetooth Low Energy. Eles **não precisam de pareamento**: na página **Conectar**, escolha **Bluetooth**, clique em **Procurar dispositivos Bluetooth** e escolha o adaptador na lista. Isso funciona no Windows, Linux, macOS e Android.
 
+O [adaptador OpenDIAG](elm327-usb.md#opendiag) usa também Bluetooth LE. Anuncia o nome `OpenDIAG` e não precisa de emparelhamento. Ainda não testado num carro.
+
 ## Bluetooth clássico
 
 Adaptadores mais antigos e muitos baratos usam Bluetooth clássico com perfil serial.

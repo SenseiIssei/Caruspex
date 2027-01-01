@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Unit kontrol akses dan start J518: tidak ada komunikasi",
+ "c-vag-numbers-2": "Sakelar akses dan start E415: sinyal tidak masuk akal",
+ "c-vag-numbers-3": "Kunci pencabutan kunci kontak: sirkuit terbuka atau korsleting",
+ "c-vag-numbers-4": "Sakelar parkir dan netral F322: sinyal tidak masuk akal",
+ "c-vag-numbers-5": "Remote radio belum diadaptasi",
+ "c-vag-numbers-6": "Kunci remote 1: pengaturan dasar tidak ada atau salah",
+ "c-vag-numbers-7": "Kunci remote 2: pengaturan dasar tidak ada atau salah",
+ "c-vag-numbers-8": "Sensor pintu bagasi tertutup",
+ "c-vag-numbers-9": "Unit kontrol transmisi: tidak ada komunikasi",
+ "c-vag-numbers-10": "Sensor kecepatan transmisi G38",
+ "c-vag-numbers-11": "Pemantauan tekanan ban di ESP"
+}

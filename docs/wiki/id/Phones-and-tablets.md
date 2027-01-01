@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Ponsel dan tablet
 
 Aplikasi ponsel adalah program yang sama seperti di komputer, dengan tata letak untuk layar kecil. Aplikasi Android sudah membaca beberapa mobil asli
@@ -7,7 +7,7 @@ setiap laporan sangat membantu.
 
 ## Android
 
-Memerlukan Android 7 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti dijelaskan di [Instalasi](Installation.md#android).
+Memerlukan Android 8 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti dijelaskan di [Instalasi](Installation.md#android).
 
 | Jalan | Tidak jalan |
 |---|---|
@@ -26,7 +26,7 @@ Memerlukan Android 7 atau lebih baru pada perangkat ARM 64-bit. Pasang seperti d
   [kalibrasi](Garage-and-backup.md#calibration) tetap berjalan saat kamu pindah ke aplikasi lain atau mematikan layar. Sebuah
   notifikasi senyap menunjukkannya. Semua halaman lain berhenti. **Tetap berjalan di latar belakang** di pengaturan bisa mematikan ini.
 - **Berkas**: rekaman dan log ada di folder dokumen milik aplikasi. Laporan berupa halaman HTML.
-- **Pembaruan**: aplikasi menunjukkan bahwa ada versi baru dan membuka halaman rilis.
+- **Pembaruan**: aplikasi menunjukkan bahwa ada versi baru dan browser mengunduh APK; buka untuk memasangnya.
 
 Antarmuka CAN dan ENET lewat Wi-Fi sejauh ini hanya dicoba dengan perangkat simulasi, baik di Android maupun di iPhone.
 

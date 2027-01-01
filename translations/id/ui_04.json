@@ -30,7 +30,5 @@
 "u1027": "Versi baru tersedia: %1",
 "u1028": "Cari versi baru saat mulai (hanya bertanya ke GitHub, tidak ada yang lain)",
 "u1029": "Versi %1 sudah keluar",
-"u1030": "Membuka halaman unduhan dan daftar perubahan",
-"u1032": "Gunakan mobil demo atau rekaman dengan jam yang dapat Anda kendalikan",
-"u1033": "Debug jam: kirim setiap peristiwa jam untuk mencari tahu mengapa jam tidak berfungsi dengan benar. Sangat banyak pesan dan menghasilkan banyak data; nonaktif secara default (memerlukan --demo-clock)"
+"u1030": "Membuka halaman unduhan dan daftar perubahan"
 }

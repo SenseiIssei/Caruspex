@@ -18,6 +18,7 @@ licence text stays with it. The libraries inside and their licences are in
 | Engine codes | Wikipedia | CC BY-SA 4.0 |
 | Maker codes of the VIN | NHTSA, Wikidata, Wikibooks | public domain, CC0, CC BY-SA 4.0 |
 | Dimensions | makers' data sheets, Wikidata, Dutch vehicle register [RDW](https://opendata.rdw.nl) | facts, CC0 |
+| Chinese, Japanese and Korean names of the cars | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Recalls | RDW and NHTSA | CC0, public domain |
 | Fonts | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

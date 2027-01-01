@@ -13,6 +13,9 @@ control unit. What did not work is listed too.
     version    the version that was tried; `commit` for a build between two versions
     date       day of the last run on the car
     works      what worked, open: what did not; each is [phrase, unit, unit ...]
+    ways       for the page "Functions", where the words above do not say it:
+               [way, function, address, address ...], without an address when
+               the way has none. Not shown in the table
     issues     the reports
     log        true when the report shows the log or the output of the run
     note       for us, in English, not shown
@@ -32,12 +35,16 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FILE = os.path.join(ROOT, "data", "tested.json")
 REPO = "https://github.com/SenseiIssei/Caruspex"
-UNITS = {"engine", "abs", "airbag", "cluster", "immobilizer", "climate"}
-WITH_UNITS = {"faults", "answers", "not_found", "sometimes"}
+UNITS = {"engine", "abs", "airbag", "cluster", "immobilizer", "climate", "comfort"}
+WITH_UNITS = {"faults", "cleared", "answers", "not_found", "sometimes"}
 WITH_VALUE = {"count": r"\d+", "fixed": r"\d+\.\d+\.\d+"}
-WORKS = {"faults", "answers", "count", "groups", "battery", "obd", "obd_no_vin"}
-OPEN = {"not_found", "sometimes", "fixed", "single", "no_obd"}
-FIELDS = {"car", "interface", "adapter", "version", "commit", "date", "works", "open", "issues", "log", "note"}
+WORKS = {"faults", "cleared", "answers", "count", "groups", "battery", "obd", "obd_no_vin"}
+OPEN = {"not_found", "sometimes", "fixed", "single", "no_obd", "own_build"}
+FIELDS = {"car", "interface", "adapter", "version", "commit", "date", "works", "ways", "open", "issues", "log", "note"}
+# The keys of crates/caruspex-protocols/src/functions.rs; "kline" stands for
+# both protocols there.
+WAYS = {"obd", "uds", "tp20", "kline", "bmw", "j1939"}
+FUNCTIONS = {"identify", "faults", "clear", "measure", "basic", "output"}
 
 
 def problems_of(entry: dict) -> list[str]:
@@ -77,6 +84,12 @@ def problems_of(entry: dict) -> list[str]:
                     found.append(f"'{phrase}' has the wrong value")
             elif rest:
                 found.append(f"'{phrase}' takes no value")
+    for done in entry.get("ways", []):
+        way, function, *addresses = done if len(done) > 1 else ("", "")
+        if way not in WAYS or function not in FUNCTIONS:
+            found.append(f"'ways' does not know {done}")
+        if not all(re.fullmatch(r"[0-9A-F]{2}", a) for a in addresses):
+            found.append(f"'ways' needs addresses of two hex digits, not {addresses}")
     return found
 
 

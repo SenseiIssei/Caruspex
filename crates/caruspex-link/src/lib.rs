@@ -41,9 +41,9 @@ pub mod writes;
 
 pub use adapter_probe::{AdapterReport, BilingualText, CommandCheck, probe_adapter};
 pub use elm327::{
-    AdaptiveTiming, ConnectTrace, Elm327, ElmMessage, ElmResult, ElmStatus, Groups, HeaderFormat,
-    QUIET_UNITS, StnBus, decode_messages, header_format_for, hex_to_bytes, protocol_name,
-    reply_lines, split_batch_answer, split_messages, stn_buses,
+    AdaptiveTiming, ConnectTrace, Elm327, ElmMessage, ElmResult, ElmStatus, Groups, HandSwitch,
+    HeaderFormat, QUIET_UNITS, SECOND_PAIR_RATES, StnBus, decode_messages, header_format_for,
+    hex_to_bytes, protocol_name, reply_lines, split_batch_answer, split_messages, stn_buses,
 };
 pub use kkl_cable::{CableFacts, ChipFamily};
 pub use kline_port::{BreakReport, BreakStep, KLinePort};
@@ -53,5 +53,5 @@ pub use serial::{PortInfo, Serial, SerialTransport, enumerate_ports};
 pub use tcp::TcpTransport;
 pub use transport::{
     BusFrame, ByteStream, FrameLink, IsoTpBatch, IsoTpRequest, LineParity, LogFn, MessageLink,
-    Transport,
+    ObdSource, Transport,
 };

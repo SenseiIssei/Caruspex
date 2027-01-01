@@ -13,10 +13,14 @@ type Reading = Omit<GarageLimitTest, "values"> & { value: number | null };
 // Misfire counters have a judgement of their own in the health check, and a
 // test that has not run since clearing reports nothing but zeros. On a scale
 // that starts below zero (temperatures at -40 °C) those are its lowest number.
-function toReading(row: MonitorRow): Reading | null {
+// Limits equal to the value also mark a constant, which never moves. Some
+// units keep the limits and send zero for every value of the monitor.
+function toReading(row: MonitorRow, _: number, rows: MonitorRow[]): Reading | null {
   const component = Number.parseInt(row.id, 16);
   if (component >= 0xa1 && component <= 0xad) return null;
-  if (row.value <= 0 && row.minimum === row.value && row.maximum === row.value) return null;
+  if (row.hasMinimum && row.hasMaximum && row.minimum === row.value && row.maximum === row.value) return null;
+  const part = rows.filter((x) => Number.parseInt(x.id, 16) === component);
+  if (part.length > 1 && part.every((x) => x.value === 0)) return null;
   return {
     id: row.id,
     component: row.component,
@@ -55,13 +59,12 @@ function append(limits: GarageLimits, when: string, readings: Reading[]): Garage
 const EMPTY: GarageLimits = { times: [], tests: [] };
 
 // The control unit repeats its last results until the tests run again; only
-// a reading that differs is worth a place.
+// a reading that differs is worth a place. One that brought only some of the
+// tests, because the rest got lost, is no news either: it would push an old
+// reading out, and the next whole one another.
 function nothingNew(limits: GarageLimits, readings: Reading[]): boolean {
-  const last = limits.tests.filter((x) => x.values.at(-1) != null);
-  return (
-    last.length === readings.length &&
-    readings.every((r) => last.some((x) => x.id === r.id && sameLimits(x, r) && x.values.at(-1) === r.value))
-  );
+  const last = (x: GarageLimitTest) => x.values.filter((v) => v !== null).at(-1);
+  return readings.every((r) => limits.tests.some((x) => x.id === r.id && sameLimits(x, r) && last(x) === r.value));
 }
 
 // The stored readings with a new one, null when it brings nothing new.

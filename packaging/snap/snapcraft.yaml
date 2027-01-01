@@ -11,7 +11,7 @@ description: |
   live values, asks every control unit of the car and checks used cars before
   the purchase. It works with ELM327 and OBDLink adapters over USB, Bluetooth
   and Wi-Fi, KKL cables for older VW group cars, BMW ENET and DoIP cables,
-  SocketCAN and SLCAN interfaces. 19 languages, no account, no tracking; it
+  SocketCAN and SLCAN interfaces. 20 languages, no account, no tracking; it
   writes to the car only after asking. Not affiliated with any vehicle or
   adapter maker; use at your own risk and never while driving.
 

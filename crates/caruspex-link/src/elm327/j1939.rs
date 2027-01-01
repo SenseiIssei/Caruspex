@@ -155,6 +155,9 @@ impl Elm327 {
             )
             .to_string());
         }
+        if let Some(why) = self.no_elm_there(&banner) {
+            return Err(why);
+        }
         self.trace.adapter_answered = true;
         self.trace.adapter_id = self.version.clone();
         // Spaces stay on: they tell the forms of the header apart.

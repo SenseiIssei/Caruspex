@@ -4,7 +4,7 @@ import type { IconName } from "../../components/Icon";
 import { t } from "../../i18n";
 import type { HealthFindingRow, Urgency } from "../../api";
 import type { DashboardFinding } from "../../state/session";
-import { tierTitle } from "../WhatToDoPage";
+import { tierTitle } from "./tiers";
 
 const HP = "caruspex::HealthPage";
 
@@ -50,4 +50,13 @@ export function stepLabel(f: Pick<HealthFindingRow, "id" | "level">): string {
 
 export function finding(icon: string, tone: DashboardFinding["tone"], title: string, text: string, meta = "", tint?: string): ShownFinding {
   return { icon, tone, title, text, meta, tint: tint ?? TONE_COLOR[tone] };
+}
+
+/** By urgency, and within the same one by how severe the fault is. */
+export function mostUrgentFirst<T>(list: readonly T[], levels: readonly number[], severities: readonly number[]): T[] {
+  const more = (of: readonly number[], a: number, b: number) => (of[b] ?? 0) - (of[a] ?? 0);
+  return list
+    .map((_, i) => i)
+    .sort((a, b) => more(levels, a, b) || more(severities, a, b))
+    .map((i) => list[i]!);
 }

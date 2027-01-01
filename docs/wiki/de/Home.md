@@ -1,10 +1,10 @@
-<!-- en: b14d2a6e -->
+<!-- en: df928ceb -->
 # Caruspex
 
 **Caruspex liest aus, was dein Auto gespeichert hat, und erklärt es in verständlichen Worten.** Es ist ein kostenloses
 Diagnoseprogramm für Autos, Motorräder und Lastwagen: Adapter in die Diagnosebuchse stecken, verbinden, und du siehst die
 Fehler, was sie bedeuten, wie dringend sie sind und was als Nächstes zu tun ist. Es läuft unter Windows, Linux, macOS und
-Android, spricht 19 Sprachen und funktioniert ohne Konto, ohne Werbung und ohne Internet. Eine iPhone-App ist im Test.
+Android, spricht 20 Sprachen und funktioniert ohne Konto, ohne Werbung und ohne Internet. Eine iPhone-App ist im Test.
 
 Dieses Wiki beschreibt die Version **{{version}}**.
 

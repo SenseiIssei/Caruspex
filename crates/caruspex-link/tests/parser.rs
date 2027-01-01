@@ -49,6 +49,8 @@ fn adapter_messages_are_reported_as_errors() {
     assert_eq!(status(&["NO DATA"], 0x01), ElmStatus::NoData);
     assert_eq!(status(&["UNABLE TO CONNECT"], 0x01), ElmStatus::BusError);
     assert_eq!(status(&["BUS INIT: ERROR"], 0x01), ElmStatus::BusError);
+    // OBDLink EX (STN2232 v5.12.4) without a car.
+    assert_eq!(status(&["BUS INIT: FB ERROR"], 0x01), ElmStatus::BusError);
     assert_eq!(status(&["7F0312"], 0x03), ElmStatus::Negative);
 }
 

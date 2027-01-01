@@ -1,0 +1,647 @@
+//! Per-car persistence for integrated fuel economy totals (`fuel_totals.json`).
+//!
+//! Totals accumulate continuously whenever speed or fuel-rate readings arrive
+//! at the worker, independent of whether a trip is running. Each car has its
+//! own entry keyed by garage car ID. Damaged files are preserved beside the
+//! original via `garage::keep_damaged` before any overwrite.
+
+use std::collections::{BTreeMap, HashMap};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
+
+use caruspex_record::{
+    BuiltInDerived, ChainTarget, FuelEconomyIntegrator, FuelRateInputs, FuelTotalsSnapshot,
+    MAX_GAP_SECS, PairedTotals, compute_distance_to_empty, compute_fuel_rate,
+    compute_fuel_remaining,
+};
+use serde::{Deserialize, Serialize};
+
+use caruspex_protocols::j1939::params::J1939_KEY_BASE;
+
+use super::Worker;
+use crate::rows::LiveRow;
+use crate::settings::write_atomically;
+
+const FILE_NAME: &str = "fuel_totals.json";
+const EVERY: Duration = Duration::from_secs(120);
+
+/// How long a fuel level counts that is not read any more, in seconds. A car
+/// burns less than a percent of its tank in that time.
+const LEVEL_SECS: f64 = 300.0;
+/// The same for the economy a truck sends, ten times a second.
+const TRUCK_ECONOMY_SECS: f64 = 10.0;
+
+static FILE: Mutex<()> = Mutex::new(());
+
+/// Which fuel-economy accumulator to reset independently.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FuelResetScope {
+    Trip,
+    SinceReset,
+    AllTime,
+    Recent,
+}
+
+impl FuelResetScope {
+    pub fn from_name(name: &str) -> Option<Self> {
+        match name.trim().to_ascii_lowercase().as_str() {
+            "trip" => Some(Self::Trip),
+            "since_reset" | "sincereset" => Some(Self::SinceReset),
+            "all_time" | "alltime" => Some(Self::AllTime),
+            "recent" => Some(Self::Recent),
+            _ => None,
+        }
+    }
+}
+
+/// Distance and fuel counted while both were read, [`PairedTotals`].
+#[derive(Clone, Copy, Debug, Default, PartialEq, Serialize, Deserialize)]
+struct StoredPair {
+    km: f64,
+    l: f64,
+}
+
+impl From<PairedTotals> for StoredPair {
+    fn from(p: PairedTotals) -> Self {
+        Self {
+            km: p.distance_km,
+            l: p.fuel_l,
+        }
+    }
+}
+
+impl From<StoredPair> for PairedTotals {
+    fn from(p: StoredPair) -> Self {
+        Self {
+            distance_km: p.km,
+            fuel_l: p.l,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+struct StoredTotals {
+    distance_trip_km: f64,
+    fuel_trip_l: f64,
+    trip_cost_before: f64,
+    trip_fuel_before: f64,
+    distance_since_reset_km: f64,
+    fuel_since_reset_l: f64,
+    distance_all_time_km: f64,
+    fuel_all_time_l: f64,
+    counted_secs: f64,
+    skipped_secs: f64,
+    #[serde(default)]
+    paired_trip: StoredPair,
+    #[serde(default)]
+    paired_since_reset: StoredPair,
+    #[serde(default)]
+    paired_all_time: StoredPair,
+    /// Price per litre of the trip's fuel since `trip_fuel_before`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    trip_price: Option<f64>,
+}
+
+impl From<FuelTotalsSnapshot> for StoredTotals {
+    fn from(s: FuelTotalsSnapshot) -> Self {
+        Self {
+            distance_trip_km: s.distance_trip_km,
+            fuel_trip_l: s.fuel_trip_l,
+            trip_cost_before: s.trip_cost_before,
+            trip_fuel_before: s.trip_fuel_before,
+            distance_since_reset_km: s.distance_since_reset_km,
+            fuel_since_reset_l: s.fuel_since_reset_l,
+            distance_all_time_km: s.distance_all_time_km,
+            fuel_all_time_l: s.fuel_all_time_l,
+            counted_secs: s.counted_secs,
+            skipped_secs: s.skipped_secs,
+            paired_trip: s.paired_trip.into(),
+            paired_since_reset: s.paired_since_reset.into(),
+            paired_all_time: s.paired_all_time.into(),
+            trip_price: s.trip_price,
+        }
+    }
+}
+
+impl From<StoredTotals> for FuelTotalsSnapshot {
+    fn from(s: StoredTotals) -> Self {
+        Self {
+            distance_trip_km: s.distance_trip_km,
+            fuel_trip_l: s.fuel_trip_l,
+            trip_cost_before: s.trip_cost_before,
+            trip_fuel_before: s.trip_fuel_before,
+            distance_since_reset_km: s.distance_since_reset_km,
+            fuel_since_reset_l: s.fuel_since_reset_l,
+            distance_all_time_km: s.distance_all_time_km,
+            fuel_all_time_l: s.fuel_all_time_l,
+            counted_secs: s.counted_secs,
+            skipped_secs: s.skipped_secs,
+            paired_trip: s.paired_trip.into(),
+            paired_since_reset: s.paired_since_reset.into(),
+            paired_all_time: s.paired_all_time.into(),
+            trip_price: s.trip_price,
+        }
+    }
+}
+
+type Cars = BTreeMap<String, StoredTotals>;
+
+fn load_map(path: &Path) -> Option<Cars> {
+    let bytes = match std::fs::read(path) {
+        Ok(b) => b,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(Cars::new()),
+        Err(e) => {
+            eprintln!("{}: {e}", path.display());
+            return None;
+        }
+    };
+    match serde_json::from_slice(&bytes) {
+        Ok(cars) => Some(cars),
+        Err(e) => {
+            eprintln!("{}: {e}", path.display());
+            match crate::garage::keep_damaged(path) {
+                Ok(_) => Some(Cars::new()),
+                Err(copy) => {
+                    eprintln!("{}: {copy}", crate::garage::damaged_copy(path).display());
+                    None
+                }
+            }
+        }
+    }
+}
+
+fn store_map(path: &Path, cars: &Cars) {
+    let done = if cars.is_empty() {
+        std::fs::remove_file(path).map_err(|e| e.to_string())
+    } else {
+        serde_json::to_vec(cars)
+            .map_err(|e| e.to_string())
+            .and_then(|text| write_atomically(path, &text))
+    };
+    if let Err(e) = done {
+        eprintln!("{}: {e}", path.display());
+    }
+}
+
+pub(crate) fn path(config_dir: &Path) -> PathBuf {
+    config_dir.join(FILE_NAME)
+}
+
+pub(crate) fn only_cars(config_dir: &Path, is_there: impl Fn(&str) -> bool) {
+    let p = path(config_dir);
+    if !p.exists() {
+        return;
+    }
+    let _one = FILE.lock();
+    let Some(mut cars) = load_map(&p) else {
+        return;
+    };
+    let before = cars.clone();
+    cars.retain(|id, _| is_there(id));
+    if cars != before {
+        store_map(&p, &cars);
+    }
+}
+
+/// The last readings that fuel rate, range and remaining fuel are worked out
+/// from, with the time of each. All of one car.
+#[derive(Default)]
+struct Inputs {
+    /// By PID or SPN key, only the ones `FUEL_INPUTS` and `feed_fuel_economy`
+    /// name.
+    rate: HashMap<i32, (f64, f64)>,
+    level_pct: Option<(f64, f64)>,
+    truck_km_per_l: Option<(f64, f64)>,
+}
+
+#[derive(Default)]
+pub(super) struct FuelTotalsStore {
+    path: Option<PathBuf>,
+    loaded_car: String,
+    /// The totals are the ones of the demo car or of a recording. They are
+    /// never written, whatever car is chosen in the garage.
+    pretend: bool,
+    written: Option<Instant>,
+    pub(super) integrator: FuelEconomyIntegrator,
+    inputs: Inputs,
+    /// The newest time a reading or a round had, in seconds.
+    now: f64,
+    /// The trip was set to zero while no car was known. It goes along to the
+    /// car that is found then, in place of the trip saved for that one.
+    new_trip: bool,
+    /// Fuel-log consumption in l/100 km for `val{FuelEconomyFuelLog}`.
+    pub(super) fuel_log_l_per_100km: Option<f64>,
+    /// Whether speed and a fuel-rate input were in the polling plan last time
+    /// it was checked, to notice a value dropped from polling.
+    speed_in_plan: bool,
+    fuel_in_plan: bool,
+    plan_known: bool,
+}
+
+impl FuelTotalsStore {
+    pub(super) fn keep_in(&mut self, config_dir: Option<&Path>) {
+        self.path = config_dir.map(path);
+    }
+
+    pub(super) fn note_time(&mut self, now: f64) {
+        self.now = self.now.max(now);
+    }
+
+    /// Readings of before a disconnect say nothing about the next connection,
+    /// which can be another car.
+    pub(super) fn forget_inputs(&mut self) {
+        self.inputs = Inputs::default();
+    }
+
+    fn fresh(&self, held: Option<(f64, f64)>, secs: f64) -> Option<f64> {
+        held.filter(|(_, at)| self.now - at <= secs).map(|(v, _)| v)
+    }
+
+    fn level_pct(&self) -> Option<f64> {
+        self.fresh(self.inputs.level_pct, LEVEL_SECS)
+    }
+
+    fn truck_km_per_l(&self) -> Option<f64> {
+        self.fresh(self.inputs.truck_km_per_l, TRUCK_ECONOMY_SECS)
+    }
+
+    /// What the fuel rate is worked out from. A reading that is older than
+    /// the longest gap does not count: an engine speed of 0 from before the
+    /// start must not turn the fuel off for the whole drive.
+    fn rate_inputs(&self) -> FuelRateInputs {
+        let held = |key: i32| self.fresh(self.inputs.rate.get(&key).copied(), MAX_GAP_SECS);
+        FuelRateInputs {
+            pid_015e_lph: held(0x5E),
+            pid_0110_maf_gs: held(0x10),
+            pid_0144_equiv_ratio: held(0x44),
+            pid_010b_map_kpa: held(0x0B),
+            pid_010f_iat_c: held(0x0F),
+            pid_010c_rpm: held(0x0C),
+            spn_183_lph: held(J1939_KEY_BASE + 183),
+            pid_019d_gs: held(0x9D),
+        }
+    }
+}
+
+impl Worker {
+    /// Ensures the active car's saved fuel totals are loaded before feeding or
+    /// reading values. Switching cars saves the previous car first.
+    pub(super) fn ensure_fuel_totals_loaded(&mut self) {
+        let pretend = matches!(self.route.kind.as_str(), "demo" | "replay");
+        if self.fuel_totals.loaded_car == self.own.car && self.fuel_totals.pretend == pretend {
+            return;
+        }
+        self.save_fuel_totals();
+        let mut integrator = FuelEconomyIntegrator::new();
+        if !self.own.car.is_empty()
+            && !pretend
+            && let Some(p) = &self.fuel_totals.path
+        {
+            let _one = FILE.lock();
+            if let Some(stored) = load_map(p).and_then(|mut cars| cars.remove(&self.own.car))
+                && let Err(err) = integrator.restore(stored.into())
+            {
+                eprintln!("{}: {err}", p.display());
+            }
+        }
+        if self.fuel_totals.loaded_car.is_empty() && self.fuel_totals.new_trip {
+            integrator.take_trip_from(&self.fuel_totals.integrator);
+        }
+        integrator.trip_running = self.trip_running;
+        // What the trip burned keeps the price it had.
+        if integrator.price_per_litre != self.own.fuel_price_per_litre {
+            integrator.set_price(self.own.fuel_price_per_litre, true);
+        }
+        // The first seconds of a connection belong to the car that is known
+        // only now; what came from another car does not.
+        if !self.fuel_totals.loaded_car.is_empty() || self.fuel_totals.pretend != pretend {
+            self.fuel_totals.forget_inputs();
+        }
+        self.fuel_totals.new_trip = false;
+        self.fuel_totals.integrator = integrator;
+        self.fuel_totals.loaded_car.clone_from(&self.own.car);
+        self.fuel_totals.pretend = pretend;
+    }
+
+    /// Saves the active car's fuel economy totals atomically.
+    pub(super) fn save_fuel_totals(&mut self) {
+        self.fuel_totals.written = Some(Instant::now());
+        let car = &self.fuel_totals.loaded_car;
+        if car.is_empty() || self.fuel_totals.pretend || self.is_deleted(car) {
+            return;
+        }
+        let Some(p) = self.fuel_totals.path.clone() else {
+            return;
+        };
+        let snap = self.fuel_totals.integrator.snapshot();
+        if !snap.is_valid() {
+            return;
+        }
+        let _one = FILE.lock();
+        let Some(mut cars) = load_map(&p) else {
+            return;
+        };
+        let stored: StoredTotals = snap.into();
+        if cars.get(&self.fuel_totals.loaded_car) != Some(&stored) {
+            cars.insert(self.fuel_totals.loaded_car.clone(), stored);
+            store_map(&p, &cars);
+        }
+    }
+
+    /// The garage was saved with these cars. The totals of a car that is gone
+    /// go as well, and it is not written down again.
+    pub(super) fn set_garage_cars(&mut self, ids: Vec<String>) {
+        self.garage_cars = Some(ids);
+        if self.is_deleted(&self.fuel_totals.loaded_car) {
+            self.fuel_totals.integrator = FuelEconomyIntegrator::new();
+            self.fuel_totals.integrator.trip_running = self.trip_running;
+        }
+    }
+
+    /// Whether this car is not in the garage any more. Until the garage was
+    /// saved once nobody knows, so then it is there.
+    pub(super) fn is_deleted(&self, car: &str) -> bool {
+        (self.garage_cars.as_ref())
+            .is_some_and(|ids| !car.is_empty() && !ids.iter().any(|id| id == car))
+    }
+
+    fn apply_reset(integrator: &mut FuelEconomyIntegrator, scope: FuelResetScope) {
+        match scope {
+            FuelResetScope::Trip => integrator.reset_trip(),
+            FuelResetScope::SinceReset => integrator.reset_since_reset(),
+            FuelResetScope::AllTime => integrator.reset_all_time(),
+            FuelResetScope::Recent => integrator.reset_recent(),
+        }
+    }
+
+    /// Resets fuel totals for the given car (or the active car when None).
+    /// When the car is another garage car than the worker's active car, only
+    /// that car's persisted entry is updated and the active integrator stays
+    /// untouched.
+    pub(super) fn reset_fuel_totals(&mut self, scope: FuelResetScope, car: Option<&str>) {
+        let target = match car {
+            Some("") => return,
+            Some(c) => c,
+            None => {
+                self.ensure_fuel_totals_loaded();
+                Self::apply_reset(&mut self.fuel_totals.integrator, scope);
+                if scope == FuelResetScope::Trip && self.own.car.is_empty() {
+                    self.fuel_totals.new_trip = true;
+                }
+                self.save_fuel_totals();
+                return;
+            }
+        };
+        if target == self.own.car {
+            self.ensure_fuel_totals_loaded();
+            Self::apply_reset(&mut self.fuel_totals.integrator, scope);
+            self.save_fuel_totals();
+            return;
+        }
+        let Some(p) = self.fuel_totals.path.clone() else {
+            return;
+        };
+        let _one = FILE.lock();
+        let Some(mut cars) = load_map(&p) else {
+            return;
+        };
+        let Some(stored) = cars.get(target).cloned() else {
+            return;
+        };
+        let mut temp = FuelEconomyIntegrator::new();
+        let snap: FuelTotalsSnapshot = stored.into();
+        if temp.restore(snap).is_err() {
+            return;
+        }
+        Self::apply_reset(&mut temp, scope);
+        let updated: StoredTotals = temp.snapshot().into();
+        if cars.get(target) != Some(&updated) {
+            cars.insert(target.to_string(), updated);
+            store_map(&p, &cars);
+        }
+    }
+
+    /// Periodic save every two minutes during measurement.
+    pub(super) fn save_fuel_totals_when_due(&mut self) {
+        if self
+            .fuel_totals
+            .written
+            .is_some_and(|t| t.elapsed() < EVERY)
+        {
+            return;
+        }
+        self.save_fuel_totals();
+    }
+
+    /// Standard PIDs that can supply the fuel rate.
+    const FUEL_INPUTS: [i32; 6] = [0x5E, 0x10, 0x0B, 0x0F, 0x0C, 0x9D];
+
+    pub(super) fn fuel_input(pid: i32) -> bool {
+        Self::FUEL_INPUTS.contains(&pid) || pid == J1939_KEY_BASE + 183
+    }
+
+    /// A failed or invalid reading of an input that was asked: the row is
+    /// there but says the value is missing, or the value is not a number.
+    fn row_failed(row: &LiveRow) -> bool {
+        !row.reason.is_empty() || !row.value.is_finite()
+    }
+
+    /// Gap events of failed readings in one tick, and of inputs dropped from
+    /// polling. Called for every tick of the live loop.
+    pub(super) fn note_fuel_economy_gaps(&mut self, rows: &[LiveRow], asked_missing: &[i32]) {
+        if !self.own.integrator_on {
+            return;
+        }
+        for row in rows {
+            if !Self::row_failed(row) {
+                continue;
+            }
+            if row.pid == 0x0D {
+                self.fuel_totals.integrator.on_speed_gap();
+            } else if Self::fuel_input(row.pid) {
+                self.fuel_totals.integrator.on_fuel_gap();
+            } else if row.pid == 0x2F {
+                self.fuel_totals.inputs.level_pct = None;
+            }
+        }
+        for &pid in asked_missing {
+            if pid == 0x0D {
+                self.fuel_totals.integrator.on_speed_gap();
+            } else if Self::fuel_input(pid) {
+                self.fuel_totals.integrator.on_fuel_gap();
+            }
+        }
+    }
+
+    /// The chain of a standard PID was worked out and has no value. That is a
+    /// failed reading of the input, and the last fuel level is no longer true.
+    pub(super) fn note_chain_without_value(&mut self, pid: i32) {
+        if pid == 0x2F {
+            self.fuel_totals.inputs.level_pct = None;
+        }
+        self.note_fuel_economy_gaps(&[], &[pid]);
+    }
+
+    fn chain_delivers(&self, pid: i32) -> bool {
+        self.pid_chain(pid).is_some()
+    }
+
+    /// A value dropped from polling is a gap event of that input. Checks the
+    /// current polling plan against the previous one.
+    pub(super) fn note_fuel_economy_plan(&mut self) {
+        let planned = |pid: i32| {
+            self.poll_pids.contains(&pid)
+                || self.fuel_poll_pids.contains(&pid)
+                || self.trip_poll_pids.contains(&pid)
+                || self.cal_poll_pids.contains(&pid)
+        };
+        let speed = planned(0x0D) || self.chain_delivers(0x0D);
+        let fuel = Self::FUEL_INPUTS.iter().any(|&p| planned(p))
+            || self.truck_connected()
+            || self.chain_delivers(0x5E);
+        if self.fuel_totals.plan_known {
+            if self.fuel_totals.speed_in_plan && !speed {
+                self.fuel_totals.integrator.on_speed_gap();
+            }
+            if self.fuel_totals.fuel_in_plan && !fuel {
+                self.fuel_totals.integrator.on_fuel_gap();
+            }
+        }
+        self.fuel_totals.speed_in_plan = speed;
+        self.fuel_totals.fuel_in_plan = fuel;
+        self.fuel_totals.plan_known = true;
+    }
+
+    /// Feeds live rows into the integrator of distance and fuel, whether a
+    /// trip is running or not.
+    pub(super) fn feed_fuel_economy(&mut self, rows: &[LiveRow]) {
+        if !self.own.integrator_on {
+            return;
+        }
+        self.ensure_fuel_totals_loaded();
+        let mut speed: Option<(f64, f64)> = None;
+        // The time of a reading that says anew how much fuel flows.
+        let mut fuel_time = None;
+        for row in rows {
+            let read = (!Self::row_failed(row)).then_some((row.value, row.time));
+            match row.pid {
+                0x0D => speed = read.or(speed),
+                0x2F => self.fuel_totals.inputs.level_pct = read,
+                pid if pid == J1939_KEY_BASE + 185 => {
+                    self.fuel_totals.inputs.truck_km_per_l = read;
+                }
+                pid if pid == 0x44 || Self::fuel_input(pid) => {
+                    let held = &mut self.fuel_totals.inputs.rate;
+                    match read {
+                        Some(read) => held.insert(pid, read),
+                        None => held.remove(&pid),
+                    };
+                    // These three change the rate of another one, they do not
+                    // say one.
+                    if !matches!(pid, 0x44 | 0x0C | 0x0F) && read.is_some() {
+                        fuel_time = Some(row.time);
+                    }
+                }
+                _ => continue,
+            }
+            self.fuel_totals.note_time(row.time);
+        }
+        if let Some((speed, t)) = speed {
+            self.fuel_totals.integrator.feed_speed(speed, t);
+        }
+        if let Some(t) = fuel_time {
+            match compute_fuel_rate(&self.fuel_totals.rate_inputs(), &self.car_settings) {
+                Some(rate) => (self.fuel_totals.integrator).feed_fuel_rate(rate.litres_per_hour, t),
+                None => self.fuel_totals.integrator.on_fuel_gap(),
+            }
+        }
+    }
+
+    /// Evaluates one built-in derived value from the continuous integrator.
+    pub(super) fn eval_built_in_derived(&self, derived: BuiltInDerived) -> Option<f64> {
+        let ig = &self.fuel_totals.integrator;
+        let snap = ig.snapshot();
+        let tank = self.car_settings.tank_litres;
+        match derived {
+            BuiltInDerived::FuelRate => ig.last_fuel_rate_lph,
+            BuiltInDerived::DistanceTrip => Some(snap.distance_trip_km),
+            BuiltInDerived::DistanceSinceReset => Some(snap.distance_since_reset_km),
+            BuiltInDerived::DistanceAllTime => Some(snap.distance_all_time_km),
+            BuiltInDerived::FuelUsedTrip => Some(snap.fuel_trip_l),
+            BuiltInDerived::FuelUsedSinceReset => Some(snap.fuel_since_reset_l),
+            BuiltInDerived::FuelUsedAllTime => Some(snap.fuel_all_time_l),
+            BuiltInDerived::FuelEconomyInstantCalculated | BuiltInDerived::FuelEconomyInstant => {
+                ig.economy_instant()
+            }
+            BuiltInDerived::FuelEconomyRecentTime => ig.economy_recent_5s(),
+            BuiltInDerived::FuelEconomyTimeWindow => ig.economy_time_window(),
+            BuiltInDerived::FuelEconomyRecentDistance => ig.economy_recent_distance(),
+            BuiltInDerived::FuelEconomyRecentFuel => ig.economy_recent_fuel(tank),
+            BuiltInDerived::FuelEconomyRecent => ig.economy_recent(tank),
+            BuiltInDerived::FuelEconomy => self
+                .fuel_totals
+                .truck_km_per_l()
+                .or_else(|| ig.economy_expected(tank, self.fuel_totals.fuel_log_l_per_100km)),
+            BuiltInDerived::FuelEconomyTrip => ig.economy_trip(),
+            BuiltInDerived::FuelEconomySinceReset => ig.economy_since_reset(),
+            BuiltInDerived::FuelEconomyAllTime => ig.economy_all_time(),
+            BuiltInDerived::FuelEconomyFuelLog => {
+                FuelEconomyIntegrator::economy_fuel_log(self.fuel_totals.fuel_log_l_per_100km)
+            }
+            BuiltInDerived::FuelPrice => ig.price_per_litre,
+            BuiltInDerived::TripFuelCost => ig.trip_fuel_cost(),
+            BuiltInDerived::FuelCostPerKmInstant => ig.instant_cost_per_km(),
+            BuiltInDerived::TripFuelCostPerKm => ig.trip_cost_per_km(),
+            BuiltInDerived::FuelRemaining => {
+                compute_fuel_remaining(self.fuel_totals.level_pct(), tank)
+            }
+            BuiltInDerived::DistanceToEmpty => compute_distance_to_empty(
+                self.eval_built_in_derived(BuiltInDerived::FuelRemaining),
+                self.eval_built_in_derived(BuiltInDerived::FuelEconomy),
+            ),
+            BuiltInDerived::DistanceSavedTrips
+            | BuiltInDerived::FuelUsedSavedTrips
+            | BuiltInDerived::FuelCostSavedTrips
+            | BuiltInDerived::FuelEconomySavedTrips
+            | BuiltInDerived::FuelCostFuelLog => {
+                self.garage_derived_values.get(&derived.key()).copied()
+            }
+            BuiltInDerived::VehicleLifetimeDistance
+            | BuiltInDerived::VehicleLifetimeFuel
+            | BuiltInDerived::VehicleLifetimeEconomy
+            | BuiltInDerived::VehicleRecentEconomy
+            | BuiltInDerived::TruckFuelEconomy
+            | BuiltInDerived::BatteryHealth
+            | BuiltInDerived::BatteryPower
+            | BuiltInDerived::BatteryCellSpread
+            | BuiltInDerived::BatteryCharge
+            | BuiltInDerived::BatteryTemperature => {
+                self.runtime_derived_values.get(&derived.key()).copied()
+            }
+            BuiltInDerived::TripIdleTime => self.sink.trip_metrics()[0],
+            BuiltInDerived::TripIdleFuel => self.sink.trip_metrics()[1],
+            BuiltInDerived::TripIdleFuelRate => self.sink.trip_metrics()[2],
+            BuiltInDerived::TripCO2 => self.sink.trip_metrics()[3],
+            BuiltInDerived::TripCO2PerKm => self.sink.trip_metrics()[4],
+            BuiltInDerived::TripAvgSpeed => self.sink.trip_metrics()[5],
+            BuiltInDerived::TripMovingAvgSpeed => self.sink.trip_metrics()[6],
+            BuiltInDerived::TripMaxSpeed => self.sink.trip_metrics()[7],
+        }
+    }
+
+    /// Chain targets whose enabled chains govern this built-in derived value.
+    pub(super) fn built_in_chain_targets(derived: BuiltInDerived) -> Vec<ChainTarget> {
+        let mut targets = vec![ChainTarget::Named(derived.name().to_string())];
+        match derived {
+            BuiltInDerived::FuelEconomyInstant => {
+                targets.push(ChainTarget::J1939Spn(184));
+            }
+            BuiltInDerived::FuelEconomy => {
+                targets.push(ChainTarget::J1939Spn(185));
+            }
+            _ => {}
+        }
+        targets
+    }
+}

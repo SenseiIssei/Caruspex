@@ -40,8 +40,18 @@ enum Op {
     Lookup,
     Interp,
     Baro,
+    /// INPUT(): the value coming into this override chain stage.
+    Input,
     /// val{Name}
     Named,
+    /// spn{N}: a J1939 parameter by its SPN number.
+    Spn,
+    /// RAW(012F) or RAW([012F]): the vehicle's own decoded PID before overrides.
+    RawPid,
+    /// RAW(spn{N}): the vehicle's own decoded J1939 SPN before overrides.
+    RawSpn,
+    /// RAW(val{Name}): the original value before override stages.
+    RawNamed,
     /// car{Name}: a setting of the car in the garage, such as car{TankCapacity}.
     Car,
     /// [22C218]
@@ -188,6 +198,26 @@ pub trait EquationValues {
         self.car_setting(name)
             .filter(|v| v.is_finite())
             .map(EquationValue::Number)
+    }
+    /// INPUT(): the value coming into the current override stage.
+    fn input(&self) -> Option<EquationValue> {
+        None
+    }
+    /// spn{N}: the delivered value of J1939 SPN `N`.
+    fn spn(&self, _spn: u32) -> Option<EquationValue> {
+        None
+    }
+    /// RAW(012F) / RAW([012F]): the vehicle's own decoded PID reading.
+    fn raw_pid(&self, _pid: &str) -> Option<EquationValue> {
+        None
+    }
+    /// RAW(spn{N}): the vehicle's own decoded J1939 SPN reading.
+    fn raw_spn(&self, _spn: u32) -> Option<EquationValue> {
+        None
+    }
+    /// RAW(val{Name}): the original decoded reading before override stages.
+    fn raw_named(&self, _name: &str) -> Option<EquationValue> {
+        None
     }
 }
 
@@ -393,6 +423,9 @@ enum SlotState {
         acc: f64,
         prev: f64,
         last_time: f64,
+        /// False after any gap event (disconnect, pause, failed/invalid reading,
+        /// dropped from polling, explicit demo jump, or backwards clock).
+        open: bool,
     },
     Rate {
         prev: f64,
@@ -453,6 +486,29 @@ impl EquationState {
     /// from scratch, ignoring older history.
     pub fn reset_pid(&mut self, pid_key: i32) {
         self.slots.retain(|&(key, _), _| key != pid_key);
+    }
+
+    /// Marks a gap event for one PID's `INTEGRAL(x)` slots: closes the open
+    /// interval without changing the accumulated total, so nothing is added
+    /// across the gap and the next good reading starts a new interval.
+    pub fn mark_gap(&mut self, pid_key: i32) {
+        for (&(key, _), slot) in &mut self.slots {
+            if key == pid_key
+                && let SlotState::Integral { open, .. } = slot
+            {
+                *open = false;
+            }
+        }
+    }
+
+    /// Marks a gap event for every `INTEGRAL(x)` slot (disconnect, pause,
+    /// exclusive scan, or explicit demo-clock jump).
+    pub fn mark_gap_all(&mut self) {
+        for slot in self.slots.values_mut() {
+            if let SlotState::Integral { open, .. } = slot {
+                *open = false;
+            }
+        }
     }
 
     /// Clears the slots of these nodes, for RESET.
@@ -1157,6 +1213,77 @@ impl<'a> Parser<'a> {
         self.add(call)
     }
 
+    /// Parses RAW(012F), RAW([012F]), RAW(spn{185}), or RAW(val{Name}).
+    fn raw_ref(&mut self, start: usize) -> Parsed {
+        self.pos += 1; // '('
+        let c = self.peek();
+        let node = if c == b'[' {
+            self.pos += 1;
+            self.skip_space();
+            let hex_start = self.pos;
+            while self.pos < self.s.len() && self.s[self.pos].is_ascii_hexdigit() {
+                self.pos += 1;
+            }
+            let text = String::from_utf8_lossy(&self.s[hex_start..self.pos]).into_owned();
+            self.skip_space();
+            if text.is_empty() || self.s.get(self.pos) != Some(&b']') {
+                self.pos = start;
+                return self.fail(l("Unbekannter Name", "Unknown name"));
+            }
+            self.pos += 1;
+            let mut n = Node::new(Op::RawPid);
+            n.text = text.to_ascii_uppercase();
+            n
+        } else {
+            let word_start = self.pos;
+            while self.pos < self.s.len() && self.s[self.pos].is_ascii_alphanumeric() {
+                self.pos += 1;
+            }
+            let word = String::from_utf8_lossy(&self.s[word_start..self.pos]).into_owned();
+            let upper = word.to_ascii_uppercase();
+            if self.peek() == b'{' && (upper == "VAL" || upper == "SPN") {
+                self.pos += 1;
+                let inner_start = self.pos;
+                while self.pos < self.s.len() && self.s[self.pos] != b'}' {
+                    self.pos += 1;
+                }
+                if self.pos >= self.s.len() {
+                    return self.fail(l("Schließende Klammer fehlt", "Missing closing brace"));
+                }
+                let inner = String::from_utf8_lossy(&self.s[inner_start..self.pos])
+                    .trim()
+                    .to_string();
+                self.pos += 1;
+                if inner.is_empty() || (upper == "SPN" && inner.parse::<u32>().is_err()) {
+                    self.pos = start;
+                    return self.fail(l("Unbekannter Name", "Unknown name"));
+                }
+                let mut n = Node::new(if upper == "SPN" {
+                    Op::RawSpn
+                } else {
+                    Op::RawNamed
+                });
+                n.text = inner;
+                n
+            } else if !word.is_empty() && word.bytes().all(|b| b.is_ascii_hexdigit()) {
+                let mut n = Node::new(Op::RawPid);
+                n.text = upper;
+                n
+            } else {
+                self.pos = start;
+                return self.fail(l("Unbekannter Name", "Unknown name"));
+            }
+        };
+        if self.peek() != b')' {
+            return self.fail(l(
+                "Schließende Klammer fehlt",
+                "Missing closing parenthesis",
+            ));
+        }
+        self.pos += 1;
+        self.add(node)
+    }
+
     fn identifier(&mut self) -> String {
         let start = self.pos;
         while self.pos < self.s.len() && self.s[self.pos].is_ascii_alphanumeric() {
@@ -1266,6 +1393,28 @@ impl<'a> Parser<'a> {
                 n.text = text;
                 return self.add(n);
             }
+            if next == b'{' && name == "SPN" {
+                // spn{185}: a J1939 parameter by its SPN number.
+                self.pos += 1;
+                let name_start = self.pos;
+                while self.pos < self.s.len() && self.s[self.pos] != b'}' {
+                    self.pos += 1;
+                }
+                if self.pos >= self.s.len() {
+                    return self.fail(l("Schließende Klammer fehlt", "Missing closing brace"));
+                }
+                let text = String::from_utf8_lossy(&self.s[name_start..self.pos])
+                    .trim()
+                    .to_string();
+                self.pos += 1;
+                if text.is_empty() || text.parse::<u32>().is_err() {
+                    self.pos = start;
+                    return self.fail(l("Unbekannter Name", "Unknown name"));
+                }
+                let mut n = Node::new(Op::Spn);
+                n.text = text;
+                return self.add(n);
+            }
             if next == b'{' {
                 if name != "VAL" {
                     self.pos = start;
@@ -1305,7 +1454,7 @@ impl<'a> Parser<'a> {
             if name == "INTERP" {
                 return self.interp(start, depth);
             }
-            if name == "BARO" {
+            if name == "BARO" || name == "INPUT" {
                 self.pos += 1; // '('
                 if self.peek() != b')' {
                     self.pos = start;
@@ -1315,7 +1464,10 @@ impl<'a> Parser<'a> {
                     ));
                 }
                 self.pos += 1;
-                return self.add(Node::new(Op::Baro));
+                return self.add(Node::new(if name == "BARO" { Op::Baro } else { Op::Input }));
+            }
+            if name == "RAW" {
+                return self.raw_ref(start);
             }
             let Some(spec) = FUNCTIONS.iter().rev().find(|f| f.name == name) else {
                 self.pos = start;
@@ -1593,6 +1745,46 @@ impl Evaluator<'_> {
                     node.text
                 ))
             }),
+            Op::Input => self.values.input().ok_or_else(|| {
+                EquationFault::Missing(format!(
+                    "{}: INPUT()",
+                    l("Kein Wert in dieser Runde", "No value in this round")
+                ))
+            }),
+            Op::Spn => {
+                let spn = node.text.parse::<u32>().unwrap_or(0);
+                self.values.spn(spn).ok_or_else(|| {
+                    EquationFault::Missing(format!(
+                        "{}: spn{{{}}}",
+                        l("Kein Wert in dieser Runde", "No value in this round"),
+                        node.text
+                    ))
+                })
+            }
+            Op::RawPid => self.values.raw_pid(&node.text).ok_or_else(|| {
+                EquationFault::Missing(format!(
+                    "{}: RAW({})",
+                    l("Kein Wert in dieser Runde", "No value in this round"),
+                    node.text
+                ))
+            }),
+            Op::RawSpn => {
+                let spn = node.text.parse::<u32>().unwrap_or(0);
+                self.values.raw_spn(spn).ok_or_else(|| {
+                    EquationFault::Missing(format!(
+                        "{}: RAW(spn{{{}}})",
+                        l("Kein Wert in dieser Runde", "No value in this round"),
+                        node.text
+                    ))
+                })
+            }
+            Op::RawNamed => self.values.raw_named(&node.text).ok_or_else(|| {
+                EquationFault::Missing(format!(
+                    "{}: RAW(val{{{}}})",
+                    l("Kein Wert in dieser Runde", "No value in this round"),
+                    node.text
+                ))
+            }),
             Op::Named | Op::PidRef => {
                 let found = if node.op == Op::Named {
                     self.values.named(&node.text)
@@ -1824,11 +2016,27 @@ impl Evaluator<'_> {
     }
 
     fn eval_stateful(&mut self, index: usize, node: &Node) -> Calculated {
-        let (param, val) = if node.args.len() == 1 {
-            let v = self.number(node.args[0])?;
-            if !v.is_finite() {
-                return Err(not_finite());
+        let close_integral_on_gap = |state: &mut Option<&mut EquationState>, key: (i32, usize)| {
+            if node.op == Op::Integral
+                && let Some(st) = state.as_deref_mut()
+                && let Some(SlotState::Integral { open, .. }) = st.slots.get_mut(&key)
+            {
+                *open = false;
             }
+        };
+        let slot_key = (self.pid_key, index);
+        let (param, val) = if node.args.len() == 1 {
+            let v = match self.number(node.args[0]) {
+                Ok(v) if v.is_finite() => v,
+                Ok(_) => {
+                    close_integral_on_gap(&mut self.state, slot_key);
+                    return Err(not_finite());
+                }
+                Err(e) => {
+                    close_integral_on_gap(&mut self.state, slot_key);
+                    return Err(e);
+                }
+            };
             (0.0, v)
         } else {
             let p = self.number(node.args[0])?;
@@ -2055,13 +2263,17 @@ impl Evaluator<'_> {
                     acc,
                     prev,
                     last_time,
+                    open,
                 }) => {
-                    let dt = (now - *last_time).max(0.0);
-                    if dt > 0.0 {
-                        *acc += 0.5 * (*prev + val) * dt;
+                    // Only count intervals between consecutive good readings.
+                    // Any gap event (open == false) or backwards clock (now < last_time)
+                    // adds nothing; this good reading opens a new interval.
+                    if *open && now > *last_time {
+                        *acc += 0.5 * (*prev + val) * (now - *last_time);
                     }
                     *prev = val;
                     *last_time = now;
+                    *open = true;
                     Ok(*acc)
                 }
                 _ => {
@@ -2071,6 +2283,7 @@ impl Evaluator<'_> {
                             acc: 0.0,
                             prev: val,
                             last_time: now,
+                            open: true,
                         },
                     );
                     Ok(0.0)
@@ -2535,9 +2748,76 @@ impl TorqueEquation {
         self.uses(|op| op == Op::Baro)
     }
 
-    /// Whether the equation refers to other PIDs with `val{...}` or `[pid]`.
+    /// Whether the equation uses `INPUT()`.
+    pub fn uses_input(&self) -> bool {
+        self.uses(|op| op == Op::Input)
+    }
+
+    /// Whether the equation refers to other values (`val{...}`, `[pid]`,
+    /// `spn{...}`, `car{...}`, `INPUT()`, or `RAW(...)`).
     pub fn uses_references(&self) -> bool {
-        self.uses(|op| matches!(op, Op::Named | Op::PidRef | Op::Car))
+        self.uses(|op| {
+            matches!(
+                op,
+                Op::Named
+                    | Op::PidRef
+                    | Op::Car
+                    | Op::Input
+                    | Op::Spn
+                    | Op::RawPid
+                    | Op::RawSpn
+                    | Op::RawNamed
+            )
+        })
+    }
+
+    /// Parsed `[pid]` references (outside quotes and `RAW(...)`).
+    pub fn pid_refs(&self) -> Vec<String> {
+        self.node_texts(Op::PidRef)
+    }
+
+    /// Parsed `spn{N}` references (outside quotes and `RAW(...)`).
+    pub fn spn_refs(&self) -> Vec<u32> {
+        self.node_texts(Op::Spn)
+            .into_iter()
+            .filter_map(|t| t.parse().ok())
+            .collect()
+    }
+
+    /// Parsed `val{Name}` references (outside quotes and `RAW(...)`).
+    pub fn named_refs(&self) -> Vec<String> {
+        self.node_texts(Op::Named)
+    }
+
+    /// Parsed `RAW(pid)` / `RAW([pid])` references.
+    pub fn raw_pid_refs(&self) -> Vec<String> {
+        self.node_texts(Op::RawPid)
+    }
+
+    /// Parsed `RAW(spn{N})` references.
+    pub fn raw_spn_refs(&self) -> Vec<u32> {
+        self.node_texts(Op::RawSpn)
+            .into_iter()
+            .filter_map(|t| t.parse().ok())
+            .collect()
+    }
+
+    /// Parsed `RAW(val{Name})` references.
+    pub fn raw_named_refs(&self) -> Vec<String> {
+        self.node_texts(Op::RawNamed)
+    }
+
+    fn node_texts(&self, wanted: Op) -> Vec<String> {
+        let Some(program) = &self.program else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for node in &program.nodes {
+            if node.op == wanted && !out.contains(&node.text) {
+                out.push(node.text.clone());
+            }
+        }
+        out
     }
 
     /// Index of a byte name: "A" -> 0, "Z" -> 25, "AA" -> 26. `None` if it is
@@ -2588,7 +2868,7 @@ macro_rules! car_settings {
         }
 
         impl CarSetting {
-            pub const ALL: [CarSetting; 17] = [$(CarSetting::$variant,)*];
+            pub const ALL: [CarSetting; 20] = [$(CarSetting::$variant,)*];
 
             /// The name inside car{...}.
             pub fn name(self) -> &'static str {
@@ -2624,6 +2904,9 @@ car_settings! {
     OwnValues => "Auswahl der Werte", "Selection of values", "";
     DedicatedAdapters => "Feste Adapter", "Dedicated adapters", "";
     XrayModel => "Eigenes 3D-Modell", "Own 3D model", "";
+    AirFuelRatio => "Luft-Kraftstoff-Verhältnis", "Air-fuel ratio", "";
+    FuelDensity => "Kraftstoffdichte", "Fuel density", "kg/l";
+    FuelCO2 => "CO2 je Liter", "CO2 per litre", "kg/l";
 }
 
 /// Keys of the car settings when they are shown as values. Far above the
@@ -2665,6 +2948,21 @@ impl CarSetting {
             CarSetting::TankCapacity => settings.tank_litres.map(CarValue::Number),
             CarSetting::FuelType => settings.engine_fuel.map(CarValue::Number),
             CarSetting::Displacement => settings.displacement_litres.map(CarValue::Number),
+            CarSetting::AirFuelRatio => match settings.engine_fuel {
+                Some(1.0) => Some(CarValue::Number(14.7)),
+                Some(2.0) => Some(CarValue::Number(14.5)),
+                _ => None,
+            },
+            CarSetting::FuelDensity => match settings.engine_fuel {
+                Some(1.0) => Some(CarValue::Number(0.745)),
+                Some(2.0) => Some(CarValue::Number(0.832)),
+                _ => None,
+            },
+            CarSetting::FuelCO2 => match settings.engine_fuel {
+                Some(1.0) => Some(CarValue::Number(2.37)),
+                Some(2.0) => Some(CarValue::Number(2.65)),
+                _ => None,
+            },
             _ => settings.other.get(self.name()).cloned(),
         };
         match value {

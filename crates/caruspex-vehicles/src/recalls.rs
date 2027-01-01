@@ -253,6 +253,27 @@ pub fn market_of(g: &VehicleGeneration) -> RecallCountry {
     }
 }
 
+/// Generations whose cars the registers call by the same name as those of
+/// another one: a 420i is a coupe or a Gran Coupe. The recalls are filed
+/// under the second, so the first shows them too. Brand, model and generation,
+/// then the other model and generation.
+const SAME_NAMES: [(&str, &str, &str, &str, &str); 2] = [
+    ("BMW", "4er Gran Coupé", "F36", "4er", "F32"),
+    ("BMW", "4er Gran Coupé", "G26", "4er", "G22"),
+];
+
+/// The recalls in the block of a brand for one generation, the newest first:
+/// position, first and last year.
+fn entries_of(text: &str, model: &str, generation: &str) -> Vec<(usize, i32, i32)> {
+    text.lines()
+        .find_map(|line| {
+            let mut parts = line.strip_prefix("G\t")?.split('\t');
+            (parts.next()? == model && parts.next()? == generation).then(|| parts.next())?
+        })
+        .map(|entries| entries.split(' ').filter_map(read_entry).collect())
+        .unwrap_or_default()
+}
+
 /// The recalls that concern cars of this generation, those of its own market
 /// ([`market_of`]) first. In each part those with a warning not to drive or to
 /// park outside come first, then the newest. `year` narrows them to the cars of
@@ -270,16 +291,22 @@ pub fn recalls_for(g: &VehicleGeneration, year: i32) -> Vec<Recall> {
     else {
         return Vec::new();
     };
-    let Some(entries) = text.lines().find_map(|line| {
-        let mut parts = line.strip_prefix("G\t")?.split('\t');
-        (parts.next()? == g.model && parts.next()? == g.generation).then(|| parts.next())?
-    }) else {
-        return Vec::new();
-    };
+    let mut entries = entries_of(&text, g.model, g.generation);
+    for (brand, model, generation, other, its) in SAME_NAMES {
+        if (brand, model, generation) != (g.brand, g.model, g.generation) {
+            continue;
+        }
+        let last = if g.year_to == 0 { i32::MAX } else { g.year_to };
+        for (index, from, to) in entries_of(&text, other, its) {
+            if to >= g.year_from && from <= last && !entries.iter().any(|e| e.0 == index) {
+                entries.push((index, from, to));
+            }
+        }
+        entries.sort_unstable_by_key(|e| e.0);
+    }
     let lines: Vec<&str> = text.lines().take_while(|l| l.starts_with("R\t")).collect();
     let mut out: Vec<Recall> = entries
-        .split(' ')
-        .filter_map(read_entry)
+        .into_iter()
         .filter_map(|(index, from, to)| read_recall(lines.get(index)?, from, to))
         .filter(|r| r.covers(year))
         .collect();

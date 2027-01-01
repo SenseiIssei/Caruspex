@@ -222,19 +222,5 @@
   "de": "BMW-Steuergerät %1 (antwortet, Name unbekannt)",
   "en": "BMW unit %1 (answers, name unknown)",
   "plural": false
- },
- {
-  "id": "u1032",
-  "context": "main",
-  "de": "Das Demo-Auto oder einen Mitschnitt mit einer steuerbaren Uhr verwenden",
-  "en": "Use the demo car or a recording with a clock you can control",
-  "plural": false
- },
- {
-  "id": "u1033",
-  "context": "main",
-  "de": "Fehlersuche an der Uhr: jedes Uhrereignis senden, um herauszufinden, warum sich die Uhr falsch verhält. Sehr ausführlich und erzeugt viele Daten; standardmäßig aus (erfordert --demo-clock)",
-  "en": "Clock debugging: send every clock event to find out why the clock misbehaves. Very noisy and generates a lot of data; off by default (requires --demo-clock)",
-  "plural": false
  }
 ]

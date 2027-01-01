@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # التثبيت
 
 كل الإصدارات موجودة في [صفحة الإصدارات](https://github.com/SenseiIssei/Caruspex/releases/latest). الروابط أدناه تجلب
@@ -10,11 +10,14 @@
 | macOS 13 وأحدث، Apple Silicon | [صورة القرص](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | لا توجد نسخة Intel |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | يعمل على كل التوزيعات تقريباً |
 | Debian وUbuntu | [حزمة .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 وأحدث | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM بمعمارية 64 بت، أي كل هاتف تقريباً |
+| Android 8 وأحدث | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM بمعمارية 64 بت، أي كل هاتف تقريباً |
 | iPhone وiPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | قيد التجربة عبر TestFlight، وليس في App Store |
 
 حزمتا Windows وmacOS **غير موقّعتين بشهادة مدفوعة**، لذلك يسألك النظام مرة واحدة قبل التشغيل الأول. طريقة التأكد من أن
 الملف هو الأصلي مشروحة في [التحديثات والتحقق من التنزيلات](Updates-and-verifying-downloads.md).
+
+كل الحزم تأتي من GitHub، ولا يمكن الوصول إليه دائماً من البر الرئيسي للصين. إذا انقطع التنزيل، فحاول مرة أخرى
+لاحقاً أو عبر شبكة أخرى. لا توجد نسخة رسمية في أي مكان آخر. إذا حصلت على ملف من شخص آخر، فتحقق منه قبل أن تفتحه.
 
 ## Windows
 

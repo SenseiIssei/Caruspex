@@ -1,6 +1,7 @@
 //! What needs no car: fault codes and the vehicle catalog.
 
 use caruspex_data::dtc::{DtcInfo, brand_family, cost_class_hint, lookup_dtc};
+use caruspex_data::dtc_location::locate_dtc;
 use caruspex_data::repairs::{PARTS, Shared, shared};
 use caruspex_data::severity::severity_label;
 use caruspex_vehicles::catalog::{self, VehicleGeneration};
@@ -35,12 +36,21 @@ fn is_bmw_number(code: &str) -> bool {
     code.len() == 6 && code.bytes().all(|b| b.is_ascii_hexdigit())
 }
 
+/// The five digit numbers of older Volkswagen group units, such as 00955.
+fn is_vag_number(code: &str) -> bool {
+    let number = code.trim().split('-').next().unwrap_or_default();
+    number.len() == 5 && number.bytes().all(|b| b.is_ascii_digit())
+}
+
 pub(crate) fn explain(code: &str, brand: &str) -> Result<Value, String> {
     let family = brand_family(brand);
     let info = lookup_dtc(code, brand);
-    if !(is_code(&info.code) || family == "BMW" && is_bmw_number(&info.code)) {
+    if !(is_code(&info.code)
+        || family == "BMW" && is_bmw_number(&info.code)
+        || family == "VAG" && is_vag_number(code))
+    {
         return Err(
-            "That is not a fault code. Codes look like P0301, C0035, B1000 or U0100; the six digit ones of BMW need brand BMW."
+            "That is not a fault code. Codes look like P0301, C0035, B1000 or U0100; the six digit ones of BMW need brand BMW, the five digit ones of Volkswagen brand VW, Audi, Seat or Skoda."
                 .into(),
         );
     }
@@ -52,9 +62,11 @@ pub(crate) fn explain(code: &str, brand: &str) -> Result<Value, String> {
     Ok(json!({
         "code": info.code,
         "meaning": info.text,
+        "part": locate_dtc(&info.code, brand).part.map(|p| p.label()),
         "urgency": severity_label(info.severity),
         "driving": info.advice,
         "causes": info.causes,
+        "causes_note": info.causes_note(),
         "checks": info.checks,
         "cost": cost_class_hint(info.cost_class),
         "system": info.system_name,
@@ -91,6 +103,7 @@ pub(crate) fn code_row(code: &str, brand: &str) -> Value {
     json!({
         "code": code,
         "meaning": info.text,
+        "part": locate_dtc(code, brand).part.map(|p| p.label()),
         "urgency": severity_label(info.severity),
         "system": info.system_name,
         "note": note(&info),
