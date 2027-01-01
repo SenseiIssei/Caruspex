@@ -2863,8 +2863,8 @@ fn following_chains_warns_once_about_values_of_the_same_name_and_follows_as_befo
             "{logs:?}"
         );
 
-        // Both in the round: a formula follows the first one of the round,
-        // a chain the one the saved list settled.
+        // Both in the round: the formula follows the first one of the round,
+        // also when a chain reads another of them.
         let list = worker.user_pids.lock().unwrap().clone();
         for reversed in [false, true] {
             let mut round = list.clone();
@@ -2877,7 +2877,7 @@ fn following_chains_warns_once_about_values_of_the_same_name_and_follows_as_befo
             asks.own.insert(SECOND, caruspex_record::AskOutcome::Silent);
             let at = round.iter().position(|p| p.key == TWICE).unwrap();
             worker.follow_chains_for_answered(&round, &mut readings, &asks);
-            let expected = through_chain || !reversed;
+            let expected = !reversed;
             assert_eq!(
                 readings[at].answered, expected,
                 "through chain {through_chain}, reversed {reversed}: {readings:?}"
