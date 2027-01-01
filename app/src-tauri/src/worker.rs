@@ -735,7 +735,7 @@ impl Drop for Worker {
         if self.demo_clock.is_some() {
             clock::set_poll_round_time(None);
             clock::set_demo_clock(None);
-            caruspex_link::hardware_guard::set_demo_clock_blocks_hardware(false);
+            caruspex_link::hardware_guard::demo_clock_hardware_block_ended();
         }
     }
 }
@@ -932,7 +932,7 @@ impl Worker {
         config: crate::demo_config::DemoStartupConfig,
     ) {
         clock::set_demo_clock(Some(clock.clone()));
-        caruspex_link::hardware_guard::set_demo_clock_blocks_hardware(true);
+        caruspex_link::hardware_guard::demo_clock_hardware_block_started();
         let vc_ns = clock.clone();
         self.elm.set_virtual_clock(Arc::new(move || vc_ns.now_ns()));
 
