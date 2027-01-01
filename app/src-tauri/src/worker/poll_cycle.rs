@@ -12,14 +12,20 @@
 //! The gap limit is 3 times the effective cycle, at least 5 s and at most
 //! 30 s.
 
+use std::collections::VecDeque;
+
 use super::Worker;
 use crate::texts::{args, w};
+
+/// How many recent rounds the stretch looks at: it follows the longest of
+/// them, so it shrinks again when the rounds get faster.
+const RECENT_ROUNDS: usize = 5;
 
 /// What the worker knows about the rounds so far.
 #[derive(Clone, Debug, Default)]
 pub(super) struct PollCycle {
-    /// The longest answered time of a round so far, in seconds.
-    longest_round: f64,
+    /// The answered time of the last [`RECENT_ROUNDS`] rounds, in seconds.
+    recent_rounds: VecDeque<f64>,
     /// The configured cycle the stretch belongs to. Another schedule starts
     /// the stretch again.
     schedule: Option<Schedule>,
@@ -62,7 +68,10 @@ pub(super) struct RoundEnd {
 impl PollCycle {
     /// The effective cycle for a configured cycle of `configured` seconds.
     pub(super) fn effective(&self, configured: f64) -> f64 {
-        configured.max(self.longest_round)
+        self.recent_rounds
+            .iter()
+            .copied()
+            .fold(configured, f64::max)
     }
 
     /// Notes the schedule. A changed schedule forgets the stretch and the
@@ -75,7 +84,7 @@ impl PollCycle {
         };
         if self.schedule != Some(schedule) {
             self.schedule = Some(schedule);
-            self.longest_round = 0.0;
+            self.recent_rounds.clear();
             self.forget_round();
         }
     }
@@ -150,8 +159,12 @@ impl PollCycle {
             return None;
         }
         let configured = self.schedule.map_or(0.0, |s| s.configured);
-        let grew = answered > self.longest_round && answered > configured;
-        self.longest_round = self.longest_round.max(answered);
+        let before = self.effective(configured);
+        if self.recent_rounds.len() == RECENT_ROUNDS {
+            self.recent_rounds.pop_front();
+        }
+        self.recent_rounds.push_back(answered);
+        let grew = self.effective(configured) > before;
         Some(RoundEnd {
             answered,
             slow: configured > 0.0 && answered > configured,
@@ -328,5 +341,39 @@ mod tests {
             (c.effective(0.2) - 3.0).abs() < 1e-9,
             "the earlier stretch stays"
         );
+    }
+}
+
+#[cfg(test)]
+mod shrink_tests {
+    use super::*;
+
+    #[test]
+    fn the_stretch_shrinks_when_the_last_rounds_get_faster() {
+        let mut c = PollCycle::default();
+        c.note_schedule(0.2, 2, false);
+        let mut now = 0.0;
+        let mut answered = 0.0;
+        c.note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2);
+        // One slow round of 3 s stretches to 3 s.
+        now += 3.0;
+        answered += 3.0;
+        let end = c
+            .note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2)
+            .unwrap();
+        assert!(end.slow && end.grew);
+        assert!((c.effective(0.2) - 3.0).abs() < 1e-9);
+        // Four fast rounds: the slow one is still among the last 5.
+        for _ in 0..4 {
+            now += 0.2;
+            answered += 0.2;
+            c.note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2);
+            assert!((c.effective(0.2) - 3.0).abs() < 1e-9);
+        }
+        // The fifth fast round drops it: back to the configured 0.2 s.
+        now += 0.2;
+        answered += 0.2;
+        c.note_standard(now, (answered, 0.0), Some(0x0D), true, 2, 2);
+        assert!((c.effective(0.2) - 0.2).abs() < 1e-9);
     }
 }
