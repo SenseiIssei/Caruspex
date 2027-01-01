@@ -90,18 +90,49 @@ export default function DemoClockControl() {
   const [shown, setShown] = useState(0);
   const received = useRef(performance.now());
 
+  // Changes made by an event or by the panel make an earlier read outdated.
+  const revision = useRef(0);
+
   useEffect(() => {
+    let active = true;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const take = (s: DemoClockState) => {
       received.current = performance.now();
       setState(s);
       setShown(s.run_time);
     };
-    const stop = on("demo_clock", take);
-    void call("demo_clock_state").then(take);
-    return stop;
+    const stop = on("demo_clock", (s) => {
+      revision.current++;
+      take(s);
+    });
+    // The interface reads the clock itself; clock events are only sent in
+    // clock debugging mode. One read at a time, five times a second at most.
+    let lastError = "";
+    const read = () => {
+      const started = revision.current;
+      void call("demo_clock_state")
+        .then((s) => {
+          lastError = "";
+          if (active && started === revision.current) take(s);
+        })
+        .catch((e: unknown) => {
+          const message = String(e);
+          if (active && message !== lastError) console.error("demo clock state:", message);
+          lastError = message;
+        })
+        .finally(() => {
+          if (active) timer = setTimeout(read, 200);
+        });
+    };
+    read();
+    return () => {
+      active = false;
+      if (timer !== undefined) clearTimeout(timer);
+      stop();
+    };
   }, []);
 
-  // Between two events the run time goes on with the wall clock at the rate.
+  // Between two reads of the state the run time goes on with the wall clock at the rate.
   useEffect(() => {
     if (!state || state.paused || state.rate === "max") return;
     const rate = state.rate;
@@ -114,7 +145,9 @@ export default function DemoClockControl() {
   if (!state) return null;
 
   const openPanel = async () => {
-    setState(await call("demo_clock_panel", { open: true }));
+    const s = await call("demo_clock_panel", { open: true });
+    revision.current++;
+    setState(s);
     setOpen(true);
   };
 
@@ -133,7 +166,10 @@ export default function DemoClockControl() {
       {open ? (
         <DemoClockPanel
           state={state}
-          onState={setState}
+          onState={(s) => {
+            revision.current++;
+            setState(s);
+          }}
           onClosed={() => setOpen(false)}
         />
       ) : null}

@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Mobil demo
 
 Mobil demo sudah ada di dalam Caruspex. Ia adalah adaptor simulasi dengan mobil simulasi di belakangnya, jadi setiap halaman bisa dicoba
@@ -58,7 +58,10 @@ Bilah judul menampilkan waktu berjalan. Bilah itu membuka panel kendali waktu, y
 | `--demo-start-date <date>` | tanggal kalender untuk waktu berjalan 0 |
 | `--demo-script <file>` | menjalankan perintah harness uji pada waktu berjalan tertentu |
 | `--demo-log-scheduling` | menulis log penjadwalan simulator |
+| `--demo-debug-clock-events` | hanya untuk men-debug jam aplikasi: kirim setiap peristiwa jam. Sangat banyak pesan dan menghasilkan banyak data; nonaktif secara default |
 | `--replay-pacing realtime\|fast` | pemutaran awal sebuah rekaman |
+
+Biasanya aplikasi tidak mengirim peristiwa `demo_clock`. Antarmuka membaca keadaan jam saat ini lima kali per detik. Gunakan `--demo-debug-clock-events`, atau `"debug_clock_events": true` dalam file konfigurasi awal `--demo-config`, hanya untuk mencari tahu mengapa jam tidak berfungsi dengan benar. Mode debug ini menghasilkan sangat banyak pesan dan banyak data. Mode ini nonaktif secara default. Alat baris perintah menerima kolom konfigurasi yang sama, tetapi tidak menulis peristiwa jam.
 
 Selama pemutaran rekaman, panel yang sama menampilkan nomor putaran. Pemutaran waktu nyata berjalan pada laju 1, pemutaran cepat secepat mungkin, dan laju lain apa pun dapat dipilih. Rekaman tidak mengatur jam: jawabannya dijadwalkan pada waktu berjalan, dan ketika satu putaran berakhir, putaran berikutnya dimulai.
 

@@ -55,6 +55,7 @@ impl DemoHarness {
             script,
             record_costs: None,
             log_scheduling: false,
+            debug_clock_events: false,
             connect_at_start: false,
         };
         worker.install_demo_clock(clock.clone(), cfg);
@@ -289,8 +290,8 @@ fn harness_controls_clock_and_reports_state() {
     );
 
     assert!(
-        !h.events("demo_clock").is_empty(),
-        "demo_clock events are sent"
+        h.events("demo_clock").is_empty(),
+        "demo_clock events are off by default"
     );
 }
 
@@ -421,6 +422,7 @@ fn recorded_costs_can_be_reused_as_a_profile() {
         script: None,
         record_costs: Some(path.to_string_lossy().into_owned()),
         log_scheduling: false,
+        debug_clock_events: false,
         connect_at_start: false,
     };
     worker.install_demo_clock(clock.clone(), cfg);
@@ -451,4 +453,93 @@ fn test_files_are_separate_and_removed_afterwards() {
     assert!(!path.exists());
     assert!(!events.exists());
     assert!(b.0.exists());
+}
+
+/// Runs the worker loop through an idle stretch of three scheduled times and
+/// returns the clock events written during it.
+fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
+    let file = script_file(
+        "demo-clock-idle-events.json",
+        r#"[
+          {"at_s": 1, "set_rate": 1},
+          {"at_s": 2, "set_rate": 1},
+          {"at_s": 3, "pause": true}
+        ]"#,
+    );
+    let mut timing = DemoTiming::preset(Preset::Measure);
+    timing.app_processing = AppProcessing::Zero;
+    let mut h = DemoHarness::new(DemoVehicleChoice::Builtin, timing, Some(file.text()));
+    if debug {
+        h.worker
+            .demo_config
+            .as_mut()
+            .unwrap()
+            .debug_clock_events = true;
+    } else {
+        assert!(!h.worker.demo_config.as_ref().unwrap().debug_clock_events);
+    }
+    assert!(h.events("demo_clock_error").is_empty());
+    h.sink.events.lock().unwrap().clear();
+
+    let sink = h.sink.clone();
+    let clock = h.clock.clone();
+    let script_events = || {
+        sink.events
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(e, _)| e == "demo_script_event")
+            .count()
+    };
+    let (tx, rx) = std::sync::mpsc::channel();
+    let worker = h.worker;
+    let thread = std::thread::spawn(move || worker.run(rx));
+    let started = std::time::Instant::now();
+    while !(clock.is_paused() && script_events() >= 3)
+        && started.elapsed() < std::time::Duration::from_secs(10)
+    {
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    // Ask for the state: a barrier after the last idle skip, and a read that
+    // must return the current state in either mode.
+    let (reply, answer) = std::sync::mpsc::channel();
+    tx.send(Job::DemoClock(DemoClockRequest::State(reply)))
+        .unwrap();
+    let state = answer
+        .recv_timeout(std::time::Duration::from_secs(10))
+        .unwrap()
+        .unwrap();
+    tx.send(Job::Shutdown).unwrap();
+    thread.join().unwrap();
+
+    assert_eq!(script_events(), 3, "the idle stretch reached every time");
+    assert_eq!(state["paused"], true);
+    assert!(state["run_time"].as_f64().unwrap() >= 3.0);
+    let events = sink
+        .events
+        .lock()
+        .unwrap()
+        .iter()
+        .filter(|(e, _)| e == "demo_clock")
+        .map(|(_, v)| v.clone())
+        .collect();
+    events
+}
+
+#[test]
+fn idle_stretch_writes_no_clock_events_by_default() {
+    let events = clock_events_of_idle_stretch(false);
+    assert!(events.is_empty(), "{events:?}");
+}
+
+#[test]
+fn idle_stretch_writes_clock_events_in_clock_debugging_mode() {
+    let events = clock_events_of_idle_stretch(true);
+    assert!(
+        events
+            .iter()
+            .any(|e| e["run_time"].as_f64() == Some(1.0) || e["run_time"].as_f64() == Some(2.0)),
+        "{events:?}"
+    );
+    assert!(events.len() >= 3, "{events:?}");
 }

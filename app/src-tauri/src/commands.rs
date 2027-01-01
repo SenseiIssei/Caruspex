@@ -2775,7 +2775,7 @@ pub(crate) fn demo_clock_enabled(state: State<'_, AppState>) -> bool {
 }
 
 /// The state of the demo clock, as the \`demo_clock\` event carries it.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn demo_clock_state(state: State<'_, AppState>) -> Result<Value> {
     demo_clock_request(&state, crate::worker::demo_harness::DemoClockRequest::State)
 }

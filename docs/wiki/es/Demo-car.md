@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Coche de demostración
 
 El coche de demostración viene incorporado en Caruspex. Es un adaptador simulado con un coche simulado detrás, así que todas las páginas se pueden probar
@@ -63,7 +63,14 @@ abierto. El panel muestra el preajuste y los ajustes de tiempo y ofrece:
 | `--demo-start-date <date>` | la fecha del calendario del tiempo de ejecución 0 |
 | `--demo-script <file>` | ejecutar comandos del entorno de pruebas en tiempos de ejecución dados |
 | `--demo-log-scheduling` | escribir el registro de planificación del simulador |
+| `--demo-debug-clock-events` | solo para depurar el reloj de la aplicación: enviar cada evento del reloj. Muy ruidoso y genera muchos datos; desactivado de forma predeterminada |
 | `--replay-pacing realtime\|fast` | la reproducción inicial de una grabación |
+
+Normalmente la aplicación no envía eventos `demo_clock`. La interfaz lee el estado actual del reloj cinco veces por
+segundo. Usa `--demo-debug-clock-events`, o `"debug_clock_events": true` en el archivo de configuración de inicio
+de `--demo-config`, solo para averiguar por qué el reloj funciona mal. Este modo de depuración es muy ruidoso y
+genera muchos datos. Está desactivado de forma predeterminada. La herramienta de línea de comandos acepta el mismo
+campo de configuración, pero no escribe eventos del reloj.
 
 Durante la reproducción de una grabación, el mismo panel muestra el número de la pasada. La reproducción en tiempo real
 va a velocidad 1, la rápida lo más rápido posible, y se puede elegir cualquier otra velocidad. La grabación no fija el

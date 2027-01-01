@@ -31,5 +31,6 @@
 "u1028": "Başlangıçta yeni sürüm ara (yalnızca GitHub'a sorar, başka hiçbir şeye değil)",
 "u1029": "Sürüm %1 çıktı",
 "u1030": "İndirme ve değişiklik listesinin bulunduğu sayfayı açar",
-"u1032": "Denetleyebileceğiniz bir saatle demo aracı veya bir kaydı kullan"
+"u1032": "Denetleyebileceğiniz bir saatle demo aracı veya bir kaydı kullan",
+"u1033": "Saat hata ayıklama: saatin neden yanlış davrandığını bulmak için her saat olayını gönder. Çok fazla ileti ve çok fazla veri üretir; varsayılan olarak kapalı (--demo-clock gerekir)"
 }

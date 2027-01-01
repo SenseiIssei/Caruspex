@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Demo-Auto
 
 Das Demo-Auto ist in Caruspex eingebaut. Es ist ein nachgebildeter Adapter mit einem nachgebildeten Auto dahinter, sodass
@@ -66,7 +66,14 @@ Das Fenster zeigt die Voreinstellung und die Zeiteinstellungen und bietet:
 | `--demo-start-date <date>` | das Kalenderdatum der Laufzeit 0 |
 | `--demo-script <file>` | Befehle des Testrahmens zu bestimmten Laufzeiten ausführen |
 | `--demo-log-scheduling` | das Planungsprotokoll des Simulators schreiben |
+| `--demo-debug-clock-events` | nur zur Fehlersuche an der Uhr der App: jedes Uhrereignis senden. Sehr ausführlich und erzeugt viele Daten; standardmäßig aus |
 | `--replay-pacing realtime\|fast` | die anfängliche Wiedergabe eines Mitschnitts |
+
+Normalerweise sendet die App keine `demo_clock`-Ereignisse. Die Oberfläche liest den aktuellen Zustand der Uhr
+fünfmal pro Sekunde. Verwende `--demo-debug-clock-events` oder `"debug_clock_events": true` in der
+Startkonfigurationsdatei von `--demo-config` nur, um herauszufinden, warum sich die Uhr falsch verhält. Dieser
+Modus zur Fehlersuche erzeugt sehr viele Meldungen und viele Daten. Er ist standardmäßig aus. Das
+Kommandozeilenprogramm akzeptiert dasselbe Konfigurationsfeld, schreibt aber keine Uhrereignisse.
 
 Beim Abspielen eines Mitschnitts zeigt dasselbe Fenster die Nummer des Durchgangs. Wiedergabe in Echtzeit läuft mit
 Tempo 1, schnelle Wiedergabe so schnell wie möglich, und jedes andere Tempo lässt sich wählen. Der Mitschnitt stellt die

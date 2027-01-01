@@ -88,6 +88,9 @@ struct RawConfig {
     #[allow(dead_code)]
     record_costs: Option<String>,
     log_scheduling: Option<bool>,
+    // Only the app writes clock events; the shared file may still name them.
+    #[allow(dead_code)]
+    debug_clock_events: Option<bool>,
     replay_pacing: Option<String>,
     script: Option<String>,
 }
@@ -126,6 +129,7 @@ impl RawConfig {
                     | "cost_profile"
                     | "record_costs"
                     | "log_scheduling"
+                    | "debug_clock_events"
                     | "replay_pacing"
                     | "script"
             ) {
@@ -157,6 +161,15 @@ impl RawConfig {
                 Some(other) => {
                     return Err(format!(
                         "invalid --demo-config log_scheduling: {other}, expected a boolean"
+                    ));
+                }
+            },
+            debug_clock_events: match obj.get("debug_clock_events") {
+                None | Some(serde_json::Value::Null) => None,
+                Some(serde_json::Value::Bool(b)) => Some(*b),
+                Some(other) => {
+                    return Err(format!(
+                        "invalid --demo-config debug_clock_events: {other}, expected a boolean"
                     ));
                 }
             },

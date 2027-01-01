@@ -73,6 +73,7 @@ fn demo_worker(
         script: None,
         record_costs: None,
         log_scheduling: false,
+        debug_clock_events: false,
         connect_at_start: false,
     };
     worker.install_demo_clock(clock.clone(), cfg);

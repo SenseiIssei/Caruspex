@@ -49,6 +49,7 @@ pub struct Cli {
     pub demo_cost_profile: Option<String>,
     pub demo_record_costs: Option<String>,
     pub demo_log_scheduling: bool,
+    pub demo_debug_clock_events: bool,
     pub replay_pacing: Option<String>,
     pub vehicle_cli_count: usize,
 }
@@ -184,6 +185,7 @@ pub(crate) fn parse<I: IntoIterator<Item = String>>(arguments: I) -> Result<Cli,
             "demo-cost-profile" => cli.demo_cost_profile = value,
             "demo-record-costs" => cli.demo_record_costs = value,
             "demo-log-scheduling" => cli.demo_log_scheduling = true,
+            "demo-debug-clock-events" => cli.demo_debug_clock_events = true,
             "replay-pacing" => cli.replay_pacing = value,
             "page" => cli.page = value,
             "shot" => cli.shot = value,
@@ -216,7 +218,7 @@ pub(crate) fn parse<I: IntoIterator<Item = String>>(arguments: I) -> Result<Cli,
 
 /// The help text, in the active language.
 pub(crate) fn help_text() -> String {
-    let lines: [(&str, String); 16] = [
+    let lines: [(&str, String); 17] = [
         (
             "--tcp <host:port>",
             main_text(
@@ -278,6 +280,13 @@ pub(crate) fn help_text() -> String {
             main_text(
                 "Das Demo-Auto oder einen Mitschnitt mit einer steuerbaren Uhr verwenden",
                 "Use the demo car or a recording with a clock you can control",
+            ),
+        ),
+        (
+            "--demo-debug-clock-events",
+            main_text(
+                "Fehlersuche an der Uhr: jedes Uhrereignis senden, um herauszufinden, warum sich die Uhr falsch verhält. Sehr ausführlich und erzeugt viele Daten; standardmäßig aus (erfordert --demo-clock)",
+                "Clock debugging: send every clock event to find out why the clock misbehaves. Very noisy and generates a lot of data; off by default (requires --demo-clock)",
             ),
         ),
         (

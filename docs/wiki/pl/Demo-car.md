@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Samochód demo
 
 Samochód demo jest wbudowany w Caruspex. To symulowany adapter z symulowanym autem za nim, więc każdą stronę można wypróbować
@@ -63,7 +63,14 @@ Panel pokazuje ustawienie wstępne i ustawienia czasu oraz oferuje:
 | `--demo-start-date <date>` | data kalendarzowa czasu przebiegu 0 |
 | `--demo-script <file>` | wykonać polecenia środowiska testowego w podanych czasach przebiegu |
 | `--demo-log-scheduling` | zapisać dziennik planowania symulatora |
+| `--demo-debug-clock-events` | tylko do diagnostyki zegara aplikacji: wysyłaj każde zdarzenie zegara. Bardzo dużo komunikatów i generuje dużo danych; domyślnie wyłączone |
 | `--replay-pacing realtime\|fast` | początkowe odtwarzanie nagrania |
+
+Zwykle aplikacja nie wysyła zdarzeń `demo_clock`. Interfejs odczytuje bieżący stan zegara pięć razy na sekundę.
+Używaj `--demo-debug-clock-events` lub `"debug_clock_events": true` w pliku konfiguracji startowej `--demo-config`
+tylko po to, aby ustalić, dlaczego zegar działa nieprawidłowo. Ten tryb diagnostyczny generuje bardzo dużo
+komunikatów i dużo danych. Jest domyślnie wyłączony. Narzędzie wiersza poleceń przyjmuje to samo pole konfiguracji,
+ale nie zapisuje zdarzeń zegara.
 
 Podczas odtwarzania nagrania ten sam panel pokazuje numer przebiegu nagrania. Odtwarzanie w czasie rzeczywistym działa z
 tempem 1, szybkie tak szybko, jak to możliwe, a każde inne tempo można wybrać. Nagranie nie ustawia zegara: jego

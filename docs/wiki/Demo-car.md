@@ -61,7 +61,14 @@ shows the preset and the timing settings and offers:
 | `--demo-start-date <date>` | the calendar date of run time 0 |
 | `--demo-script <file>` | run harness commands at given run times |
 | `--demo-log-scheduling` | write the scheduling log of the simulator |
+| `--demo-debug-clock-events` | only for debugging the app's clock: send every clock event. Very noisy and generates a lot of data; off by default |
 | `--replay-pacing realtime\|fast` | the starting playback of a recording |
+
+Normally the app sends no `demo_clock` events. The interface reads the current state of the clock five times a
+second. Use `--demo-debug-clock-events`, or `"debug_clock_events": true` in the startup configuration file of
+`--demo-config`, only to find out why the clock misbehaves. This debugging mode is very noisy and generates a lot
+of data. It is off by default. The command line tool accepts the same configuration field, but writes no clock
+events.
 
 During recording playback the same panel shows the number of the pass. Real-time playback runs at rate 1, fast playback
 as fast as possible, and any other rate can be chosen. The recording does not set the clock: its answers are scheduled

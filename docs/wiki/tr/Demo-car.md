@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Demo araç
 
 Demo araç Caruspex'in içinde hazır gelir. Arkasında simüle edilmiş bir araç olan simüle edilmiş bir adaptördür; böylece
@@ -65,7 +65,14 @@ ve zaman ayarlarını gösterir ve şunları sunar:
 | `--demo-start-date <date>` | çalışma süresi 0'ın takvim tarihi |
 | `--demo-script <file>` | test ortamı komutlarını verilen çalışma sürelerinde çalıştırmak |
 | `--demo-log-scheduling` | simülatörün zamanlama günlüğünü yazmak |
+| `--demo-debug-clock-events` | yalnızca uygulama saatinde hata ayıklamak için: her saat olayını gönder. Çok fazla ileti ve çok fazla veri üretir; varsayılan olarak kapalı |
 | `--replay-pacing realtime\|fast` | bir kaydın başlangıç oynatması |
+
+Uygulama normalde `demo_clock` olayı göndermez. Arayüz, saatin geçerli durumunu saniyede beş kez okur.
+`--demo-debug-clock-events` seçeneğini veya `--demo-config` başlangıç yapılandırma dosyasındaki
+`"debug_clock_events": true` ayarını yalnızca saatin neden yanlış davrandığını bulmak için kullanın. Bu hata
+ayıklama modu çok fazla ileti ve çok fazla veri üretir. Varsayılan olarak kapalıdır. Komut satırı aracı aynı
+yapılandırma alanını kabul eder, ancak saat olayı yazmaz.
 
 Bir kayıt oynatılırken aynı panel geçiş numarasını gösterir. Gerçek zamanlı oynatma hız 1 ile, hızlı oynatma mümkün
 olduğunca hızlı çalışır ve başka herhangi bir hız seçilebilir. Kayıt saati ayarlamaz: yanıtları çalışma süresi üzerinde

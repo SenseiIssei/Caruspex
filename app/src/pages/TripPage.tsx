@@ -175,9 +175,9 @@ export default function TripPage() {
     });
   }, [carId]);
 
-  useInterval(() => void refresh(), running ? 500 : null);
-  // With the demo clock, an idle skip, a jump or a fast forward moves the trip
-  // on at once; the page does not wait for its next refresh.
+  // With the demo clock the page refreshes five times a second, so a jump or
+  // a fast forward shows soon. Clock events come only in clock debugging mode.
+  useInterval(() => void refresh(), running ? (demoClockOn() ? 200 : 500) : null);
   useBackendEvent("demo_clock", () => {
     if (running) void refresh();
   });

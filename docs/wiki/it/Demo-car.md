@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Auto demo
 
 L'auto demo è incorporata in Caruspex. È un adattatore simulato con dietro un'auto simulata, così ogni pagina si può provare
@@ -62,7 +62,14 @@ finché è aperto. Il pannello mostra la preimpostazione e le impostazioni del t
 | `--demo-start-date <date>` | la data del tempo di esecuzione 0 |
 | `--demo-script <file>` | eseguire comandi del banco di prova a tempi di esecuzione dati |
 | `--demo-log-scheduling` | scrivere il registro di pianificazione del simulatore |
+| `--demo-debug-clock-events` | solo per il debug dell'orologio dell'app: invia ogni evento dell'orologio. Molto prolisso e genera molti dati; disattivato per impostazione predefinita |
 | `--replay-pacing realtime\|fast` | la riproduzione iniziale di una registrazione |
+
+Normalmente l'app non invia eventi `demo_clock`. L'interfaccia legge lo stato attuale dell'orologio cinque volte al
+secondo. Usa `--demo-debug-clock-events`, oppure `"debug_clock_events": true` nel file di configurazione iniziale
+di `--demo-config`, solo per capire perché l'orologio non funziona correttamente. Questa modalità di debug è molto
+prolissa e genera molti dati. È disattivata per impostazione predefinita. Lo strumento da riga di comando accetta
+lo stesso campo di configurazione, ma non scrive eventi dell'orologio.
 
 Durante la riproduzione di una registrazione lo stesso pannello mostra il numero del passaggio. La riproduzione in tempo
 reale va a velocità 1, quella veloce il più veloce possibile, e si può scegliere qualsiasi altra velocità. La

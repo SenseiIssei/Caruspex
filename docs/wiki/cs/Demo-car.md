@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Demo auto
 
 Demo auto je součástí Caruspexu. Je to simulovaný adaptér se simulovaným autem za ním, takže si můžete vyzkoušet
@@ -63,7 +63,14 @@ předvolbu a nastavení času a nabízí:
 | `--demo-start-date <date>` | kalendářní datum času běhu 0 |
 | `--demo-script <file>` | provést příkazy testovacího rámce v daných časech běhu |
 | `--demo-log-scheduling` | zapsat protokol plánování simulátoru |
+| `--demo-debug-clock-events` | pouze pro ladění hodin aplikace: odesílat každou událost hodin. Velmi mnoho zpráv a vytváří mnoho dat; ve výchozím stavu vypnuto |
 | `--replay-pacing realtime\|fast` | počáteční přehrávání záznamu |
+
+Normálně aplikace neodesílá žádné události `demo_clock`. Rozhraní čte aktuální stav hodin pětkrát za sekundu.
+Použijte `--demo-debug-clock-events` nebo `"debug_clock_events": true` v souboru počáteční konfigurace pro
+`--demo-config` pouze ke zjištění, proč se hodiny chovají nesprávně. Tento režim ladění vytváří velmi mnoho zpráv a
+mnoho dat. Ve výchozím stavu je vypnutý. Nástroj příkazové řádky přijímá stejné konfigurační pole, ale nezapisuje
+žádné události hodin.
 
 Při přehrávání záznamu ukazuje stejný panel číslo průchodu. Přehrávání v reálném čase běží rychlostí 1, rychlé
 přehrávání co nejrychleji a lze zvolit jakoukoli jinou rychlost. Záznam hodiny nenastavuje: jeho odpovědi jsou plánovány

@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Demo-auto
 
 De demo-auto zit in Caruspex ingebouwd. Het is een gesimuleerde adapter met een gesimuleerde auto erachter, zodat je elke
@@ -65,7 +65,14 @@ toont de voorinstelling en de tijdinstellingen en biedt:
 | `--demo-start-date <date>` | de kalenderdatum van looptijd 0 |
 | `--demo-script <file>` | opdrachten van de testomgeving op gegeven looptijden uitvoeren |
 | `--demo-log-scheduling` | het planningslogboek van de simulator schrijven |
+| `--demo-debug-clock-events` | alleen voor foutopsporing van de klok van de app: stuur elke klokgebeurtenis. Zeer uitgebreid en genereert veel gegevens; standaard uit |
 | `--replay-pacing realtime\|fast` | de aanvankelijke weergave van een opname |
+
+Normaal stuurt de app geen `demo_clock`-gebeurtenissen. De interface leest vijf keer per seconde de huidige
+toestand van de klok. Gebruik `--demo-debug-clock-events`, of `"debug_clock_events": true` in het
+startconfiguratiebestand van `--demo-config`, alleen om te ontdekken waarom de klok zich verkeerd gedraagt. Deze
+modus voor foutopsporing is zeer uitgebreid en genereert veel gegevens. Hij staat standaard uit. Het
+opdrachtregelprogramma accepteert hetzelfde configuratieveld, maar schrijft geen klokgebeurtenissen.
 
 Tijdens het afspelen van een opname toont hetzelfde paneel het nummer van de doorgang. Weergave in echte tijd loopt op
 tempo 1, snelle weergave zo snel mogelijk, en elk ander tempo kan worden gekozen. De opname stelt de klok niet in: haar

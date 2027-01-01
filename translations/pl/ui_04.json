@@ -31,5 +31,6 @@
 "u1028": "Sprawdzaj przy starcie, czy jest nowa wersja (pyta tylko GitHub, nic więcej)",
 "u1029": "Jest wersja %1",
 "u1030": "Otwiera stronę z plikiem do pobrania i listą zmian",
-"u1032": "Użyj samochodu demo lub nagrania z zegarem, którym możesz sterować"
+"u1032": "Użyj samochodu demo lub nagrania z zegarem, którym możesz sterować",
+"u1033": "Diagnostyka zegara: wysyłaj każde zdarzenie zegara, aby ustalić, dlaczego zegar działa nieprawidłowo. Bardzo dużo komunikatów i generuje dużo danych; domyślnie wyłączone (wymaga --demo-clock)"
 }

@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # 演示车辆
 
 演示车辆内置于 Caruspex。它是一个模拟适配器，背后是一辆模拟汽车，因此无需汽车、适配器或互联网就能试用每个页面。
@@ -57,7 +57,10 @@ caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
 | `--demo-start-date <date>` | 运行时间 0 对应的日历日期 |
 | `--demo-script <file>` | 在给定的运行时间执行测试框架命令 |
 | `--demo-log-scheduling` | 写入模拟器的调度日志 |
+| `--demo-debug-clock-events` | 仅用于调试应用的时钟：发送每个时钟事件。输出非常频繁并会生成大量数据；默认关闭 |
 | `--replay-pacing realtime\|fast` | 记录的起始播放方式 |
+
+默认情况下，应用不发送 `demo_clock` 事件。界面每秒读取五次时钟的当前状态。仅在查明时钟行为异常的原因时，才使用 `--demo-debug-clock-events`，或在 `--demo-config` 的启动配置文件中设置 `"debug_clock_events": true`。此调试模式输出非常频繁并会生成大量数据。它默认关闭。命令行工具接受同一配置字段，但不写入时钟事件。
 
 播放记录时，同一个面板显示遍次编号。实时播放以速率 1 运行，快速播放尽可能快，也可以选择其他任何速率。记录不设定时钟：它的应答按运行时间安排，一遍结束时下一遍开始。
 

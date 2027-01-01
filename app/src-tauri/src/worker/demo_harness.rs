@@ -174,6 +174,14 @@ impl Worker {
         self.harness.notify = false;
         let connected = self.demo_connected();
         self.harness.last_connected = Some(connected);
+        // Clock events are a debugging aid and are off unless asked for.
+        if !self
+            .demo_config
+            .as_ref()
+            .is_some_and(|c| c.debug_clock_events)
+        {
+            return;
+        }
         if let Some(payload) = self.demo_clock_payload() {
             self.emit("demo_clock", payload);
         }
@@ -515,6 +523,8 @@ impl Worker {
             let _ = reply.send(Err("the app was not started with --demo-clock".to_string()));
             return;
         }
+        // Reading the state changes nothing and writes no clock event.
+        let read_only = matches!(request, DemoClockRequest::State(_));
         let (reply, result) = match request {
             DemoClockRequest::State(reply) => (reply, Ok(())),
             DemoClockRequest::Timing {
@@ -602,13 +612,17 @@ impl Worker {
                 (reply, self.sim_control(control))
             }
         };
-        self.harness.notify = true;
+        if !read_only {
+            self.harness.notify = true;
+        }
         let answer = result.and_then(|()| {
             self.demo_clock_payload()
                 .ok_or_else(|| "the demo clock is not active".to_string())
         });
         let _ = reply.send(answer);
-        self.emit_demo_clock();
+        if !read_only {
+            self.emit_demo_clock();
+        }
     }
 
     fn demo_clock_ref(&self) -> caruspex_demo::DemoRunClock {

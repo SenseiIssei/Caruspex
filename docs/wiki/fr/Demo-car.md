@@ -1,4 +1,4 @@
-<!-- en: 6273ff93 -->
+<!-- en: cf380211 -->
 # Voiture de démo
 
 La voiture de démo est intégrée à Caruspex. C'est un adaptateur simulé avec une voiture simulée derrière, si bien que chaque page peut être essayée sans voiture, sans adaptateur et sans internet.
@@ -62,7 +62,14 @@ tant qu'il est ouvert. Le panneau affiche le préréglage et les réglages de te
 | `--demo-start-date <date>` | la date du temps d'exécution 0 |
 | `--demo-script <file>` | exécuter des commandes du banc de test à des temps d'exécution donnés |
 | `--demo-log-scheduling` | écrire le journal de planification du simulateur |
+| `--demo-debug-clock-events` | uniquement pour déboguer l'horloge de l'application : envoyer chaque événement de l'horloge. Très verbeux et génère beaucoup de données ; désactivé par défaut |
 | `--replay-pacing realtime\|fast` | la lecture de départ d'un enregistrement |
+
+Normalement, l'application n'envoie aucun événement `demo_clock`. L'interface lit l'état actuel de l'horloge cinq
+fois par seconde. Utilisez `--demo-debug-clock-events`, ou `"debug_clock_events": true` dans le fichier de
+configuration de démarrage de `--demo-config`, uniquement pour comprendre pourquoi l'horloge fonctionne mal. Ce
+mode de débogage est très verbeux et génère beaucoup de données. Il est désactivé par défaut. L'outil en ligne de
+commande accepte le même champ de configuration, mais n'écrit aucun événement d'horloge.
 
 Pendant la lecture d'un enregistrement, le même panneau affiche le numéro du passage. La lecture en temps réel se fait à
 la vitesse 1, la lecture rapide aussi vite que possible, et toute autre vitesse peut être choisie. L'enregistrement ne
