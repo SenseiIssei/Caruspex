@@ -63,9 +63,14 @@ const TEST_KEY_ENV: &str = "CARUSPEX_UPDATE_PUBKEY";
 
 /// Only the builds of the release workflow look for updates (it sets
 /// CARUSPEX_OFFICIAL_BUILD); a local or test build would otherwise offer
-/// the published version over itself.
+/// the published version over itself. Xcode starts the build of the iPhone app
+/// without that variable, so there the identifier of the app says it.
 pub(crate) fn official_build() -> bool {
-    option_env!("CARUSPEX_OFFICIAL_BUILD").is_some()
+    #[cfg(target_os = "ios")]
+    let official = crate::ios::is_ours();
+    #[cfg(not(target_os = "ios"))]
+    let official = option_env!("CARUSPEX_OFFICIAL_BUILD").is_some();
+    official
 }
 
 /// Android only: the apps that keep what they installed up to date. The APK

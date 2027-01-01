@@ -24,6 +24,14 @@ pub(crate) fn from_testflight() -> bool {
         .is_some_and(|name| name.to_string() == "sandboxReceipt")
 }
 
+/// The app of this project and not one somebody builds from it under a name of
+/// their own, which gets its versions elsewhere.
+pub(crate) fn is_ours() -> bool {
+    NSBundle::mainBundle()
+        .bundleIdentifier()
+        .is_some_and(|id| id.to_string() == "dev.senseiissei.caruspex")
+}
+
 // UIKit is for the main thread only. The caller does not wait.
 fn on_main(change: impl FnOnce(&UIApplication) + Send + 'static) {
     if let Some(app) = APP.get() {
