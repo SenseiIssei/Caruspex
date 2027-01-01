@@ -243,6 +243,8 @@ impl Worker {
         );
         if let Some(plan) = way_back {
             self.plan_reconnect(plan);
+        } else {
+            self.watch.forget_before_break();
         }
     }
 
@@ -256,7 +258,7 @@ impl Worker {
         self.trip_poll_pids.clear();
         self.sync_background_service();
         self.end_live();
-        self.clear_car_memory();
+        self.clear_car_memory_after_disconnect();
         self.fuel_totals.integrator.reset_recent();
         self.forget_car_quiet();
         self.forget_can_link();

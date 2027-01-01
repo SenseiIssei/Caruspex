@@ -1366,6 +1366,7 @@ impl Worker {
 
     pub(super) fn close_adapter(&mut self) {
         self.end_connection();
+        self.watch.forget_before_break();
         self.emit("closed", json!({}));
     }
 }

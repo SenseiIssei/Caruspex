@@ -17,6 +17,16 @@ impl Worker {
     /// car. The connection itself, its supported values and the settings of
     /// the newly chosen car stay.
     pub(super) fn clear_car_memory(&mut self) {
+        self.clear_car_memory_for(false);
+    }
+
+    /// Clears the car's data after its connection ended. Only the fault watch
+    /// keeps what an automatic reconnection needs.
+    pub(super) fn clear_car_memory_after_disconnect(&mut self) {
+        self.clear_car_memory_for(true);
+    }
+
+    fn clear_car_memory_for(&mut self, disconnecting: bool) {
         self.forget_chain_states();
         self.equation_state.reset_all();
         self.forget_chain_inputs();
@@ -32,7 +42,11 @@ impl Worker {
         self.poll_index = 0;
         self.custom_turn = false;
         self.silence.forget();
-        self.watch.start_over();
+        if disconnecting {
+            self.watch.connection_ended();
+        } else {
+            self.watch.start_over();
+        }
         self.found_units.clear();
         self.other_bus_units.clear();
         self.gm_scan = false;

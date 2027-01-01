@@ -38,6 +38,16 @@ pub(super) struct FaultWatch {
     pub(super) vin: String,
     /// Time between two looks (shorter in tests).
     pub(super) every: Duration,
+    /// Set when the connection ended. Only a connection that comes back by
+    /// itself takes it up again.
+    before_break: Option<BeforeBreak>,
+}
+
+/// The codes and the car of a connection that ended.
+struct BeforeBreak {
+    known: Vec<String>,
+    last: Option<Instant>,
+    vin: String,
 }
 
 impl Default for FaultWatch {
@@ -114,9 +124,31 @@ impl FaultWatch {
     /// Switched on again later it starts anew. True if the interface still
     /// says that nothing could be read.
     pub(super) fn switched_off(&mut self) -> bool {
+        self.before_break = None;
         self.started = false;
         self.last = None;
         std::mem::take(&mut self.unread)
+    }
+
+    /// The connection ended: what remains is only for an automatic
+    /// reconnection to the same car.
+    pub(super) fn connection_ended(&mut self) {
+        if self.started {
+            self.before_break = Some(BeforeBreak {
+                known: std::mem::take(&mut self.known),
+                last: self.last,
+                vin: std::mem::take(&mut self.vin),
+            });
+            self.started = false;
+            self.last = None;
+            self.unread = false;
+            self.after_break = false;
+        }
+    }
+
+    /// Nothing comes back by itself any more.
+    pub(super) fn forget_before_break(&mut self) {
+        self.before_break = None;
     }
 
     /// Nothing known, no start: for another car or connection.
@@ -131,6 +163,12 @@ impl FaultWatch {
     /// A lost connection came back by itself: what is known stays if
     /// it is the same car (`car_is`).
     pub(super) fn came_back(&mut self) {
+        if let Some(before) = self.before_break.take() {
+            self.known = before.known;
+            self.last = before.last;
+            self.vin = before.vin;
+            self.started = true;
+        }
         self.unread = false;
         self.after_break = self.started;
         if !self.started {
@@ -261,5 +299,51 @@ impl Worker {
         }
         let rows: Vec<FaultRow> = new.iter().map(fault_row).collect();
         self.emit("new_faults", json!({ "rows": rows }));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_ended_connection_gives_the_watch_only_to_an_automatic_return() {
+        let ended = || {
+            let mut watch = FaultWatch::default();
+            watch.started = true;
+            watch.known = vec!["P0300".into()];
+            watch.vin = "CAR".into();
+            watch.connection_ended();
+            assert!(watch.known.is_empty() && watch.vin.is_empty());
+            watch
+        };
+
+        let mut watch = ended();
+        // Closing twice keeps what the first end put aside.
+        watch.connection_ended();
+        watch.came_back();
+        watch.car_is("CAR");
+        assert_eq!(watch.known, ["P0300"]);
+        assert!(watch.after_break());
+
+        let mut watch = ended();
+        watch.came_back();
+        watch.car_is("OTHER");
+        assert!(watch.known.is_empty());
+
+        let mut watch = ended();
+        watch.start_over();
+        watch.came_back();
+        assert!(watch.known.is_empty());
+
+        let mut watch = ended();
+        watch.forget_before_break();
+        watch.came_back();
+        assert!(watch.known.is_empty());
+
+        let mut watch = ended();
+        watch.switched_off();
+        watch.came_back();
+        assert!(watch.known.is_empty());
     }
 }
