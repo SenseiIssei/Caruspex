@@ -493,7 +493,8 @@ impl ClockInner {
         let paused = self.user_paused || self.panel_open;
         // A pause requested while a check or computation is running takes
         // effect only after that work finishes.
-        if paused && self.pause_pending && (self.check_depth > 0 || self.processing_hold.is_some()) {
+        if paused && self.pause_pending && (self.check_depth > 0 || self.processing_hold.is_some())
+        {
             return false;
         }
         paused
@@ -1245,7 +1246,9 @@ impl DemoRunClock {
         let _wake = WakeOnDrop(self);
         let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         if inner.processing_hold.is_some() || inner.check_depth > 0 {
-            inner.pending_changes.retain(|c| !matches!(c, PendingChange::Pause | PendingChange::Resume));
+            inner
+                .pending_changes
+                .retain(|c| !matches!(c, PendingChange::Pause | PendingChange::Resume));
             inner.pending_changes.push(PendingChange::Pause);
             inner.pause_pending = true;
             return Ok(());
@@ -1260,7 +1263,9 @@ impl DemoRunClock {
         let _wake = WakeOnDrop(self);
         let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         // Resume restarts the clock now, including a pause that has not taken effect yet.
-        inner.pending_changes.retain(|c| !matches!(c, PendingChange::Pause | PendingChange::Resume));
+        inner
+            .pending_changes
+            .retain(|c| !matches!(c, PendingChange::Pause | PendingChange::Resume));
         inner.pause_pending = false;
         inner.apply_change_now(PendingChange::Resume, Instant::now())
     }
@@ -1295,11 +1300,19 @@ impl DemoRunClock {
     }
 
     pub fn pause_pending(&self) -> bool {
-        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).pause_pending
+        self.0
+            .inner
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .pause_pending
     }
 
     pub fn pause_effective_run_ns(&self) -> Option<u64> {
-        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).pause_effective_run_ns
+        self.0
+            .inner
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .pause_effective_run_ns
     }
 
     pub fn set_rate(&self, pacing: Pacing) -> Result<(), String> {
