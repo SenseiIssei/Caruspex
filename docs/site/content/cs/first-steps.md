@@ -6,7 +6,7 @@ Abyste se mohli rozhlédnout, auto nepotřebujete. Na stránce **Připojit** vyb
 
 ## 2. Vyberte jazyk a režim
 
-Caruspex se řídí jazykem vašeho systému. V **Nastavení** si můžete vybrat jeden z 19 jazyků a světlý nebo tmavý vzhled; obojí se změní při dalším spuštění.
+Caruspex se řídí jazykem vašeho systému. V **Nastavení** si můžete vybrat jeden z 20 jazyků a světlý nebo tmavý vzhled; obojí se změní při dalším spuštění.
 
 **Režim pro začátečníky** ukazuje stránky pro běžné použití. **Profesionální režim** přidává dílenské nástroje: stránky KKL, adaptaci, přímé příkazy adaptéru a adresy řídicích jednotek.
 

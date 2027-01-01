@@ -6,6 +6,8 @@
 
 Новые адаптеры, например Vgate iCar Pro BLE, vLinker, OBDLink CX и Veepeak BLE, используют Bluetooth Low Energy. Им **не нужно сопряжение**: на странице **Подключиться** выберите **Bluetooth**, нажмите **Искать устройства Bluetooth** и выберите адаптер из списка. Это работает в Windows, Linux, macOS и Android.
 
+[Адаптер OpenDIAG](elm327-usb.md#opendiag) работает и по Bluetooth LE. Он объявляет себя под именем `OpenDIAG` и не требует сопряжения.
+
 ## Классический Bluetooth
 
 Старые и многие дешёвые адаптеры используют классический Bluetooth с последовательным профилем.

@@ -1,14 +1,16 @@
 // The rating of the start page: the score ring and the findings beside it.
 import { useEffect, useRef, useState } from "react";
 import type { HealthFindingRow, Level } from "../../api";
-import { translator } from "../../i18n";
+import { t, translator } from "../../i18n";
 import { useAppEvent, useBackendEvent } from "../../lib/hooks";
 import { gradeCaption, rate } from "../../lib/rating";
-import { codesOf, recordCheck, session, type SessionState } from "../../state/session";
+import { unreadText, unreadUnits } from "../../lib/unitFaults";
+import { codesOf, recordCheck, session, useSession, type SessionState } from "../../state/session";
 import { faultUrgency } from "../../state/advice";
-import { describeFault, severityColor, severityTone } from "../FaultsPage";
-import { tierTitle } from "../WhatToDoPage";
-import { finding, levelIcon, levelTone, stepLabel, type Shown, type ShownFinding } from "./findings";
+import { codeForHelp, faultHelp, faultText } from "../../lib/faultHelp";
+import { severityColor, severityTone } from "../FaultsPage";
+import { tierTitle } from "./tiers";
+import { finding, levelIcon, levelTone, mostUrgentFirst, stepLabel, type Shown, type ShownFinding } from "./findings";
 
 const tr = translator("caruspex::DashboardPage");
 
@@ -25,6 +27,9 @@ export function useHealthRating({
   status: SessionState["status"];
   brand: string;
 }): Shown {
+  // Units that did not hand out their fault memory: the good line must not
+  // speak for them.
+  const unread = useSession((s) => unreadText(unreadUnits(s.udsEcus)));
   // The result of a full health check replaces the page's own rating until
   // the connection closes or the fault memory holds other codes: cleared, or
   // a new one came up while driving.
@@ -117,21 +122,23 @@ export function useHealthRating({
     }
 
     let cancelled = false;
-    void Promise.all(faults.map((f) => describeFault(f.code, brand))).then((described) => {
+    void Promise.all(faults.map((f) => faultHelp(codeForHelp(f), brand, f.unit))).then((described) => {
       if (cancelled) return;
       // Faults, lamp and open readiness tests count as much as in the health
       // check, which only looks at more.
       const levels: Level[] = [];
+      const severities: number[] = [];
       const list: ShownFinding[] = [];
       faults.forEach((f, i) => {
         const { info, where } = described[i]!;
         const urgency = faultUrgency(info.severity, f);
         levels.push((3 - urgency) as Level);
+        severities.push(info.severity);
         list.push(
           finding(
             "alert",
             severityTone(info.severity),
-            `${f.code}  ${info.known ? info.text : f.text}`,
+            `${f.code}  ${faultText(info, f)}`,
             `${tierTitle(urgency)} · ${f.kind} · ${where.name}`,
             "",
             severityColor(info.severity),
@@ -165,17 +172,21 @@ export function useHealthRating({
       if (list.length === 0) {
         // Without an answer about the lamp nothing is said about it.
         const text = status ? tr("Kein Fehler gespeichert, die Lampe ist aus.") : tr("Kein Fehler gespeichert.");
-        list.push(finding("check-circle", "good", tr("Alles in Ordnung"), text));
+        list.push(
+          unread
+            ? finding("info", "info", t("caruspex::EcuPage", "Kein Fehler gespeichert"), unread)
+            : finding("check-circle", "good", tr("Alles in Ordnung"), text),
+        );
       }
       const { score, grade } = rate(levels);
       // The most urgent first; without a finding there is only the good line.
-      const order = list.map((_, i) => i).sort((a, b) => (levels[b] ?? 0) - (levels[a] ?? 0));
-      showRef.current({ score, caption: gradeCaption(grade), subcaption: tr("Gesundheit"), findings: order.map((i) => list[i]!), clickableFaults: true });
+      const findings = mostUrgentFirst(list, levels, severities);
+      showRef.current({ score, caption: gradeCaption(grade), subcaption: tr("Gesundheit"), findings, clickableFaults: true });
     });
     return () => {
       cancelled = true;
     };
-  }, [checked, connected, haveRead, faults, status, brand]);
+  }, [checked, connected, haveRead, faults, status, brand, unread]);
 
   return shown;
 }

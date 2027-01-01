@@ -98,7 +98,7 @@ export function VehiclePicker({
                   onMouseEnter={() => setSuggestIndex(i)}
                 >
                   <span>{g.displayName}</span>
-                  <span className="faint">({g.yearsText})</span>
+                  <span className="faint">{g.askedName}</span>
                 </li>
               ))}
             </ul>

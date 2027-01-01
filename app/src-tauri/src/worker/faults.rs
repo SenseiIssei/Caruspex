@@ -1,6 +1,7 @@
 // The fault memory and what the control unit tells about itself: status and
 // faults, clearing (also the persistent way), VIN and freeze frames, and the
 // component monitoring of mode 06.
+use caruspex_advice::connect_help::LinkKind;
 use caruspex_analysis::drive_cycle_guide::{
     drive_cycle_basics, guides_for_incomplete, manufacturer_note,
 };
@@ -72,6 +73,9 @@ impl Worker {
             // A car that only broadcasts its values (Tesla) has no fault
             // memory over OBD; there is nothing to report as unread.
             Err(_) if self.elm.listen_only() && !self.elm.known_lost() => None,
+            // A recording started in the middle of a session may hold only
+            // live values. There is no ignition to ask about.
+            Err(_) if self.facts.kind == LinkKind::Replay => None,
             Err(error) => {
                 // "Not read" must not look like "no faults". When it was the
                 // link, check_link has closed the connection with its reason.
@@ -184,8 +188,9 @@ impl Worker {
 
     /// The window still shows the codes from before: it notes them, to see
     /// whether they come back.
-    fn memory_cleared(&mut self) {
+    pub(super) fn memory_cleared(&mut self) {
         self.watch.cleared();
+        self.unit_faults = None;
         self.emit("memory_cleared", json!({}));
     }
 
@@ -197,6 +202,12 @@ impl Worker {
         }
         self.busy(true);
         let st = self.with_obd(|o| o.read_status());
+        if !st.valid {
+            // Without its self tests a code would pass for one that is
+            // watched all the time, and the repair for confirmed.
+            self.busy(false);
+            return;
+        }
         let supported = self.with_obd(|o| o.supported_pids());
         let mut read = |pid| {
             supported
@@ -259,11 +270,15 @@ impl Worker {
             self.vin_asked = !self.interrupted();
             String::new()
         };
+        if vin.is_empty() && self.link_over() {
+            self.busy(false);
+            return;
+        }
         self.watch.car_is(&vin);
-        // Cut short or the link gone: what little was compared may fit a car
-        // of the garage that is not this one, and its history would get the
-        // codes. A VIN that was read stands.
-        let known = !vin.is_empty() || !(self.interrupted() || self.elm.known_lost());
+        // Cut short: what little was compared may fit a car of the garage
+        // that is not this one, and its history would get the codes. A VIN
+        // that was read stands.
+        let known = !vin.is_empty() || !self.interrupted();
         // All freeze frames; the first one also goes out the old way for the
         // pages that only know a single frame.
         let frames = self

@@ -73,3 +73,47 @@ fn audi_tt_8n_mk60_abs_wheel_speeds_decode() {
     let speeds: Vec<f64> = v.iter().map(|m| m.value).collect();
     assert_eq!(speeds, [6.0, 6.0, 5.0, 6.0]);
 }
+
+#[test]
+fn vw_golf_4_mk60_esp_sensors_decode() {
+    // VW Golf IV 1.6 (AZD), MK60 ESP 1C0907379E, KWP2000 at header address
+    // 0x28, car stationary, on 2026-12-30. The log showed numbers and not
+    // the bytes; these are rebuilt from them. The scales are unknown, so the
+    // values are raw numbers without a unit.
+    let _lang = common::german();
+    let values = |payload: &[u8]| -> Vec<f64> { fields(payload).iter().map(|m| m.value).collect() };
+
+    // Group 004, wheels straight: every sensor is close to zero.
+    let rest = [0x51, 0x00, 0x00, 0x52, 0x00, 0x1F, 0x55, 0xFF, 0xE7];
+    assert_eq!(values(&rest), [0.0, 31.0, -25.0]);
+    assert!(fields(&rest).iter().all(|m| m.valid && m.unit.is_empty()));
+
+    // The steering wheel about a quarter turn to the left, then to the
+    // right: left is positive.
+    assert_eq!(values(&[0x51, 0x07, 0x5E]), [1886.0]);
+    assert_eq!(values(&[0x51, 0xFA, 0x82]), [-1406.0]);
+
+    // Group 005: brake pedal not touched, then pressed hard.
+    assert_eq!(values(&[0x53, 0x00, 0x24]), [36.0]);
+    assert_eq!(values(&[0x53, 0x0C, 0x82]), [3202.0]);
+}
+
+#[test]
+fn vw_golf_4_marelli_4mv_time_and_temperature_decode() {
+    // VW Golf IV 1.6 (AZD), Marelli 4MV 036906034CN, KWP1281, engine
+    // running, on 2026-12-30. Caruspex showed "Formula 2F 388" in group 002,
+    // which is 01 84.
+    let _lang = common::german();
+    let v = fields(&[0x2F, 0x01, 0x84]);
+    assert!(v[0].label.starts_with("Zeit"));
+    assert!(approx(v[0].value, 4.0));
+    assert_eq!(v[0].unit, "ms");
+
+    // Groups 001 and 004 gave 25 degrees and groups 004 and 006 gave 11, both
+    // shown as a temperature difference. The log showed no bytes; these are
+    // made up to give 25.
+    let v = fields(&[0x1A, 50, 75]);
+    assert_eq!(v[0].label, "Temperatur");
+    assert!(approx(v[0].value, 25.0));
+    assert_eq!(v[0].unit, "Grad C");
+}

@@ -3,12 +3,14 @@
 import { memo, useEffect, useState } from "react";
 import type { LiveRow } from "../../api";
 import { Gauge } from "../../components/Gauge";
+import { KklSource } from "../../components/KklSource";
 import { localeNumber, translator } from "../../i18n";
 import { usePageActive } from "../../lib/hooks";
 import { outside, type Limit } from "../../lib/limits";
 import { NO_NUMBER, notANumber } from "../../lib/ownText";
-import { shownRange, shownUnit, toShown, useUnits } from "../../lib/units";
+import { shownRange, shownText, shownUnit, tooMuch, toShown, useUnits } from "../../lib/units";
 import { HISTORY_SECONDS, History, refName, type BoardTile } from "../../state/boards";
+import { isDerivedKey } from "../../state/derivedValues";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -18,18 +20,22 @@ const tr = translator("caruspex::BoardPage");
 
 // As many places as the value needs to be told apart, and no more: a last
 // digit that never stands still helps nobody.
-export function placesOf(value: number, range?: readonly [number, number]): number {
+export function placesOf(value: number, range?: readonly [number, number], unit?: string): number {
   const span = range ? range[1] - range[0] : Math.abs(value) * 4;
+  // A count, as the number of stored codes: "2", not "2.0".
+  if (unit === "" && span > 5 && Number.isInteger(value)) return 0;
   return span <= 5 ? 2 : span <= 30 ? 1 : 0;
 }
 
 // What is on the tile, as one string: the same picture is not drawn again.
 // The range is the one shown, the limit in the unit of the car.
 function pictureOf(row: LiveRow | undefined, range: BoardValue["range"], limit: Limit | undefined, needsNumber: boolean): string {
-  if (!row) return "";
-  if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : row.text}`;
+  // A built-in calculated value is blank without what it is worked out from.
+  if (!row || (isDerivedKey(row.pid) && row.text && !row.text.trim())) return "";
+  if (row.text) return `t${needsNumber && notANumber(row) ? NO_NUMBER : shownText(row.text, row.unit)}`;
+  if (!needsNumber && tooMuch(row.value, row.unit)) return "m";
   const value = toShown(row.value, row.unit, row.name);
-  const places = placesOf(value, range);
+  const places = placesOf(value, range, row.unit);
   const warn = row.warn || (limit !== undefined && outside(row.value, limit) !== null);
   return `${warn ? "w" : "n"}${places}${value.toFixed(places)}`;
 }
@@ -89,7 +95,7 @@ function Line({ liveKey, range, histories }: { liveKey: number; range?: readonly
   );
 }
 
-export const Tile = memo(function Tile({ tile, value, missing, histories }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories }) {
+export const Tile = memo(function Tile({ tile, value, missing, histories, waiting }: { tile: BoardTile; value?: BoardValue; missing?: string; histories: Histories; waiting?: string }) {
   useUnits();
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
@@ -103,12 +109,23 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
       </>
     );
   }
+  // What to say while the value has not come yet, instead of two dashes.
+  if (waiting && (picture === "" || picture.trim() === "t")) {
+    return (
+      <>
+        <div className="board-name">{name}</div>
+        <div className="board-missing">{waiting}</div>
+      </>
+    );
+  }
   const text = picture.startsWith("t") ? picture.slice(1) : null;
-  const read = picture !== "" && text === null;
+  const much = picture === "m";
+  const read = picture !== "" && !much && text === null;
   const places = read ? Number(picture[1]) : 0;
   const number = read ? Number(picture.slice(2)) : null;
   const unit = shownUnit(value.unit, value.name);
   const warn = value.warn?.map((v) => toShown(v, value.unit, value.name));
+  const figures = much ? tooMuch(0, value.unit) ?? "--" : number === null ? "--" : localeNumber(number, places);
   const form = tile.form === "round" || tile.form === "bar" ? (range ? tile.form : "number") : tile.form;
 
   if (form === "round" && text === null) {
@@ -117,6 +134,7 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
         <div className={read && picture[0] === "w" ? "board-name warn" : "board-name"} aria-hidden>
           {name}
         </div>
+        <KklSource pid={value.key} />
         <Gauge title={name} unit={unit} min={range![0]} max={range![1]} value={number} decimals={places} warnFrom={warn?.[0]} warnTo={warn?.[1]} size={200} />
       </>
     );
@@ -124,8 +142,9 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
   return (
     <>
       <div className="board-name">{name}</div>
-      <div className={`board-number num${text !== null ? " text" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
-        <span>{text ?? (number === null ? "--" : localeNumber(number, places))}</span>
+      <KklSource pid={value.key} />
+      <div className={`board-number num${text !== null ? " text" : figures.length > 6 ? " long" : ""}${read && picture[0] === "w" ? " warn" : ""}`}>
+        <span>{text ?? figures}</span>
         {text === null ? <small className="ltr">{unit}</small> : null}
       </div>
       {form === "bar" && range ? (
@@ -134,8 +153,8 @@ export const Tile = memo(function Tile({ tile, value, missing, histories }: { ti
             <i style={{ width: `${number === null ? 0 : Math.max(0, Math.min(100, ((number - range[0]) / (range[1] - range[0])) * 100))}%` }} />
           </div>
           <div className="board-ends num">
-            <span>{localeNumber(range[0], placesOf(0, range))}</span>
-            <span>{localeNumber(range[1], placesOf(0, range))}</span>
+            <span>{localeNumber(range[0], placesOf(range[0], range, value.unit))}</span>
+            <span>{localeNumber(range[1], placesOf(range[1], range, value.unit))}</span>
           </div>
         </div>
       ) : null}

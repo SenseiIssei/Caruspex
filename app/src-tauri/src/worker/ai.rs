@@ -43,11 +43,13 @@ impl Job {
             | Job::GarageSnapshot { .. }
             | Job::PickedModel { .. }
             | Job::ApplySettings(_)
+            | Job::CustomPidsRemoved
             | Job::SetTruck(_)
             | Job::LiveRun(_)
             | Job::StopLive
             | Job::StopVoltagePoll
             | Job::StopRecording
+            | Job::StopRawLog
             | Job::StopBasicSetting
             | Job::DemoClock(_)
             | Job::CloseKkl
@@ -57,6 +59,7 @@ impl Job {
             | Job::OpenDemo
             | Job::OpenEnet { .. }
             | Job::OpenCan { .. }
+            | Job::OpenKklObd { .. }
             | Job::RefuseCan
             | Job::ScanBle { .. }
             | Job::OpenBle { .. }
@@ -70,6 +73,9 @@ impl Job {
             | Job::WriteUndo(_)
             | Job::WriteConfirm(_)
             | Job::StartRecording(_)
+            | Job::StartRawLog(_)
+            | Job::CheckStanding
+            | Job::CheckValues
             | Job::ReadFaults
             | Job::ClearFaults
             | Job::ReadDetails
@@ -105,6 +111,9 @@ impl Job {
             | Job::ClearBmwUnit { .. }
             | Job::SyncCalibration
             | Job::SetTripRunning(_)
+            | Job::SetFuelPrice { .. }
+            | Job::GarageCars(_)
+            | Job::ResetFuelTotals { .. }
             | Job::Shutdown => true,
         }
     }

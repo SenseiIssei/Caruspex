@@ -4,6 +4,7 @@
 //!   caruspex_cli kklcheck --port COM3
 //!   caruspex_cli kkl --port /dev/ttyUSB0 --scan
 //!   caruspex_cli kkl --port /dev/ttyUSB0 --address 03 --groups 1,4
+//!   caruspex_cli kline --port COM3 --baud 115200 --scan   (the same K-line through an OBDLink)
 //!   caruspex_cli tp20 --port /dev/ttyUSB0 --address 19   (VAG TP 2.0 through an ELM327)
 //!   caruspex_cli read --tcp 127.0.0.1:35000
 //!   caruspex_cli read --port COM5 --baud 38400
@@ -36,6 +37,7 @@ use std::time::Instant;
 
 use caruspex_i18n::{Language, set_language};
 use caruspex_link::elm327::{PROTOCOL_ORDER_CAN_FIRST, PROTOCOL_ORDER_KLINE_FIRST};
+use caruspex_link::introduction::adapter_at_this_rate;
 use caruspex_link::{AdaptiveTiming, Elm327, SerialTransport, TcpTransport, Transport};
 use caruspex_net::{
     can_vendor_channels, discover_doip_at, discover_enet_at, j2534_devices, open_can_interface,
@@ -100,21 +102,7 @@ pub(crate) fn find_baud(device: &str) -> Option<i32> {
         if t.open(device, baud).is_err() {
             return None;
         }
-        t.flush_input();
-        t.write(b"\r");
-        std::thread::sleep(std::time::Duration::from_millis(150));
-        t.flush_input();
-        t.write(b"ATI\r");
-        let mut reply = Vec::new();
-        let start = Instant::now();
-        while start.elapsed() < std::time::Duration::from_millis(1200) {
-            reply.extend(t.read(100));
-            if reply.contains(&b'>') {
-                break;
-            }
-        }
-        let text = String::from_utf8_lossy(&reply).to_ascii_uppercase();
-        if text.contains("ELM") || text.contains("STN") || text.contains("OBD") {
+        if adapter_at_this_rate(&mut t) {
             return Some(baud as i32);
         }
     }
@@ -211,6 +199,18 @@ fn command_enet(host: &str) -> i32 {
     0
 }
 
+/// Asks before the fault memory of a real car is cleared, before anything is
+/// opened. On stderr, so that --json stays readable. No answer is a no.
+fn clearing_wanted() -> bool {
+    say_err(
+        "Clear the fault memory of this car? The freeze frames and the readiness go with it,\n\
+         read and write down the codes first. [y/N] ",
+    );
+    let mut answer = String::new();
+    let _ = std::io::stdin().read_line(&mut answer);
+    matches!(answer.trim().to_lowercase().as_str(), "y" | "yes")
+}
+
 fn run(argv: &[String]) -> i32 {
     // The console tool speaks English, including the texts that come from the core.
     set_language(Language::English);
@@ -262,6 +262,16 @@ fn run(argv: &[String]) -> i32 {
         return 1;
     }
 
+    let clears = command == "clear" || (command == "j1939" && opt.clear);
+    // The demo car and a recording have nothing to lose.
+    if clears && !opt.yes && !opt.demo && opt.replay_path.is_empty() && !clearing_wanted() {
+        return commands::fail(
+            as_json,
+            "Nothing was cleared. Answer y, or add --yes in a script.",
+            1,
+        );
+    }
+
     match command.as_str() {
         "help" | "--help" | "-h" => {
             say(USAGE);
@@ -283,6 +293,7 @@ fn run(argv: &[String]) -> i32 {
         "kklcheck" => return commands::kkl_check(&opt.port),
         "kkl" => return commands::kkl(&opt),
         "tp20" => return commands::tp20(&opt),
+        "kline" => return commands::kline(&opt),
         "j1939" => return j1939::command(&opt),
         "pack-from-recording" => return pack_from_recording(&opt),
         "read-report" => return read_report(&opt),
@@ -521,10 +532,12 @@ fn run(argv: &[String]) -> i32 {
             }
         }
         let demo = caruspex_demo::DemoTransport::new(options);
-        if let Some(error) = demo.seed_error() {
+        if let Some(error) = demo.pack_error() {
             return fail(error, 2);
         }
-        if let Some(seed) = demo.resolved_seed() {
+        if demo.pack_chosen()
+            && let Some(seed) = demo.resolved_seed()
+        {
             eprintln!("demo pack seed {seed}");
         }
         Ok(Box::new(demo))

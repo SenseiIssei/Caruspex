@@ -1,6 +1,7 @@
 //! Runs the built `caruspex_cli` binary. The files in `tests/golden/` are what
 //! the C++ version printed for the same command line (line endings
-//! normalised), so a difference here is a difference to the old tool.
+//! normalised), so a difference here is a difference to the old tool. Added
+//! since on purpose: the causes below each fault.
 
 use std::path::PathBuf;
 use std::process::Command;
@@ -122,6 +123,22 @@ fn demo_info_and_clear() {
     check(&["info", "--demo"], "demo_info.txt");
     check(&["clear", "--demo"], "demo_clear.txt");
     assert_eq!(run(&["clear", "--demo"]).code, 0);
+}
+
+#[test]
+fn clearing_a_car_asks_first() {
+    // Nobody answers, and nothing listens there: the question comes before
+    // the connection.
+    let car = ["--tcp", "127.0.0.1:1"];
+    for command in [&["clear"][..], &["j1939", "--clear"]] {
+        let r = run(&[command, &car].concat());
+        assert!(r.err.contains("[y/N]"), "{command:?}: {}", r.err);
+        assert!(r.out.contains("Nothing was cleared."), "{}{}", r.out, r.err);
+        assert_eq!(r.code, 1);
+        let r = run(&[command, &["--yes"], &car].concat());
+        assert!(!r.err.contains("[y/N]"), "{command:?}: {}", r.err);
+        assert!(!r.out.contains("Nothing was cleared."), "{}", r.out);
+    }
 }
 
 #[test]

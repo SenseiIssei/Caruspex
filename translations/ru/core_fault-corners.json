@@ -1,0 +1,15 @@
+{
+ "c-fault-corners-1": "ряд %1",
+ "c-fault-corners-2": "цилиндр %1",
+ "c-fault-corners-3": "сторона водителя",
+ "c-fault-corners-4": "спереди",
+ "c-fault-corners-5": "спереди слева",
+ "c-fault-corners-6": "спереди справа",
+ "c-fault-corners-7": "слева",
+ "c-fault-corners-8": "сторона пассажира",
+ "c-fault-corners-9": "сзади",
+ "c-fault-corners-10": "сзади слева",
+ "c-fault-corners-11": "сзади справа",
+ "c-fault-corners-12": "справа",
+ "c-fault-corners-13": "датчик %1"
+}

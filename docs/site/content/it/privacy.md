@@ -25,13 +25,15 @@ Puoi cancellare uno qualsiasi di questi file in qualsiasi momento. Sul telefono,
 
 ## Cosa viene inviato
 
-A ogni installazione, anche dopo l'aggiornamento da una versione più vecchia, Caruspex chiede una volta se deve cercare aggiornamenti. Solo dopo un sì chiede a GitHub se c'è una versione più recente, all'avvio e ogni sei ore finché è in esecuzione. Non viene inviato niente su di te o sull'auto. Senza un sì nessuna richiesta va a GitHub. Puoi cambiarlo in qualsiasi momento nelle impostazioni, sotto **Finestra e lingua**. A parte questo Caruspex non si collega a internet. La comunicazione con un adattatore Wi-Fi, un cavo ENET o un'auto DoIP resta nella tua rete locale.
+A ogni installazione, anche dopo l'aggiornamento da una versione più vecchia, Caruspex chiede una volta se deve cercare aggiornamenti. Solo dopo un sì chiede a GitHub se c'è una versione più recente, all'avvio e ogni sei ore finché è in esecuzione. Non viene inviato niente su di te o sull'auto. Senza un sì nessuna richiesta va a GitHub. Puoi cambiarlo in qualsiasi momento nelle impostazioni, sotto **Finestra e lingua**. A parte questo Caruspex si collega a internet solo quando invii un rapporto su un problema o il file di un controllo completo (vedi sotto). La comunicazione con un adattatore Wi-Fi, un cavo ENET o un'auto DoIP resta nella tua rete locale.
+
+Dalla versione 0.42 c'è una richiesta in più, e solo se scegli un paese per il prezzo del carburante nel computer di bordo. Caruspex scarica allora, al massimo una volta al giorno, un piccolo file con i prezzi medi di tutti i paesi dal suo sito web, ospitato su GitHub. Il paese scelto non viene inviato. GitHub vede il tuo indirizzo IP e la versione di Caruspex.
 
 Solo le versioni pubblicate su GitHub cercano aggiornamenti; una copia che compili da te non lo fa mai. Quando Caruspex cerca o scarica un aggiornamento, GitHub vede, come per ogni download, l'indirizzo IP del computer e la versione di Caruspex; Caruspex stesso non invia né conserva altro, e nessun altro, nemmeno il progetto, lo vede. Vale l'informativa sulla privacy di GitHub. Gli aggiornamenti vengono scaricati solo dalle release del repository di Caruspex. Pulsanti come **Segnala su GitHub** aprono solo il browser; cosa pubblichi lì lo decidi tu. Installato da F-Droid, Caruspex non chiede nulla e non cerca mai aggiornamenti: li porta F-Droid.
 
 ## iPhone e iPad
 
-Caruspex chiede il Bluetooth per raggiungere un adattatore Bluetooth LE e la rete locale per raggiungere un adattatore Wi-Fi. Non chiede mai la tua posizione. L'app non cerca aggiornamenti e non si collega a internet; le nuove versioni arrivano tramite Apple. Se installi una versione di prova con TestFlight, Apple trasmette al progetto i rapporti di arresto anomalo, i dati di utilizzo e i commenti che invii. Vale l'informativa sulla privacy di Apple.
+Caruspex chiede il Bluetooth per raggiungere un adattatore Bluetooth LE e la rete locale per raggiungere un adattatore Wi-Fi. Non chiede mai la tua posizione. Dalla versione 0.42, la versione di TestFlight chiede una volta se può cercare nuove versioni su GitHub, come descritto sopra. Per il resto l'app si collega a internet solo quando invii un rapporto su un problema o il file di un controllo completo; le nuove versioni arrivano tramite Apple. Se installi una versione di prova con TestFlight, Apple trasmette al progetto i rapporti di arresto anomalo, i dati di utilizzo e i commenti che invii. Vale l'informativa sulla privacy di Apple.
 
 ## Android
 
@@ -41,9 +43,29 @@ Fino ad Android 11 il sistema permette a un'app di trovare adattatori Bluetooth 
 
 Se qualcosa non funziona o Caruspex si blocca, **Segnala un problema** crea un rapporto sul tuo computer: versione, sistema, lingua, la pagina aperta, l'errore, il tipo di adattatore e se è collegato, quante centraline e quanti codici sono stati trovati, il protocollo, marca, modello e anno dell'auto e le ultime richieste all'auto con le risposte. Dice anche quali pagine hai aperto, quali pulsanti hai premuto e che cosa stava facendo il programma, con i tempi, ma mai che cosa hai scritto. Vengono tagliati via gli ultimi sette caratteri del VIN, i numeri di serie, il numero dell'immobilizzatore, gli indirizzi, il nome dell'adattatore, le tue note del garage e la tua cartella utente. **Che cosa viene inviato?** mostra il testo esatto. Puoi copiarlo, salvarlo o segnalarlo su GitHub, dove è pubblico. Su Android, iPhone e Mac indica anche se Caruspex può usare il Bluetooth. Di un dispositivo Bluetooth LE riporta anche i numeri tecnici dei suoi servizi, senza il nome e l'indirizzo. Puoi anche inviarlo per e-mail; in quel caso il progetto vede il tuo indirizzo e-mail. Su GitHub accanto al rapporto compare il nome del tuo account.
 
-Caruspex non può ancora inviare rapporti da solo, perché non c'è ancora un server per riceverli. Quando ci sarà, la finestra mostrerà anche **Invia in forma anonima**. Prima di allora questa pagina dirà chi gestisce il server, dove si trova e per quanto tempo si conservano i rapporti.
+**Controlla tutta l'auto** legge tutto una volta e annota ogni richiesta all'adattatore e all'auto con la risposta e il tempo, anche quando il log è spento. Da questo Caruspex crea un file: quel log e un rapporto come sopra, con i codici guasto. Vengono tolti gli stessi dati. La finestra mostra che cosa contiene, e non va da nessuna parte se non premi **Invia il file** o non lo salvi e lo trasmetti tu. Il log non ripulito viene cancellato appena il file è pronto, e il file alla chiusura della finestra. Sul tuo dispositivo resta solo ciò che hai salvato.
 
-Dopo una riparazione Caruspex chiede che cos'era. La risposta resta sul tuo dispositivo. Se premi **Condividi**, la finestra mostra il testo prima che esca qualcosa: il codice di guasto, il tipo di auto, il pezzo e la frase che hai scritto. La condivisione apre GitHub nel browser o un'e-mail; nulla viene inviato da solo.
+**Invia in forma anonima** e **Invia il file** inviano il rapporto o il file al server del progetto, e solo quando li premi. Il server è gestito dallo sviluppatore di Caruspex (SenseiIssei, dev@senseiissei.dev) e si trova presso IONOS SE in Germania. Rapporti e file restano lì al massimo 30 giorni e poi vengono cancellati. Per correggere un errore, una copia può arrivare sul computer del progetto; anche quella viene cancellata al più tardi dopo 180 giorni. La trasmissione è cifrata. In quel momento il server vede il tuo indirizzo IP, lo tiene in memoria per pochi minuti come protezione da una valanga di richieste e non lo annota da nessuna parte. Se al momento l'invio non riesce, un rapporto aspetta sul tuo dispositivo al massimo 30 giorni e parte appena è possibile; fino ad allora puoi cancellarlo nelle impostazioni, sotto **Le mie segnalazioni**. Un file non aspetta. Il tuo indirizzo e-mail è nel rapporto solo se lo scrivi tu perché vuoi una risposta; il rapporto allora non è più anonimo.
+
+Dopo una riparazione Caruspex chiede che cos'era. La risposta resta sul tuo dispositivo. Se premi **Condividi**, la finestra mostra il testo prima che esca qualcosa: il codice di guasto, il tipo di auto, il pezzo e la frase che hai scritto. Puoi inviarlo in forma anonima al server indicato sopra, oppure aprire GitHub nel browser o un'e-mail; nulla viene inviato da solo.
+
+## Responsabile e i tuoi diritti
+
+Titolare del trattamento dei dati che arrivano al progetto è:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex è un progetto per hobby di un privato, non un'azienda.
+
+**Base giuridica:** Tratto i rapporti e i file con il tuo consenso (art. 6, par. 1, lett. a GDPR), che dai premendo il pulsante. Il fatto che il server tenga per poco tempo l'indirizzo IP in memoria si basa sull'interesse legittimo a proteggerlo da una valanga di richieste (art. 6, par. 1, lett. f GDPR). Non sei obbligato a inviare nulla; Caruspex funziona anche senza.
+
+**I tuoi diritti:** Puoi chiedere l'accesso ai tuoi dati, farli rettificare, cancellare o farne limitare il trattamento, riceverli in un formato di uso comune e opporti al trattamento. Puoi revocare il consenso in qualsiasi momento per il futuro. Per farlo scrivi all'indirizzo qui sopra e indica il numero del tuo rapporto. Senza il numero un rapporto anonimo non può essere ricondotto a nessuno.
+
+**Reclamo:** Puoi presentare un reclamo a un'autorità di controllo per la protezione dei dati, per esempio a quella del luogo in cui vivi.
 
 ## Programmi di IA (server MCP)
 

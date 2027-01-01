@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: c2b7611d -->
 # Segnalare un problema
 
 ## Il modo facile
@@ -10,8 +10,9 @@ mostra il **testo esatto** prima che gli succeda qualcosa. Aggiungi una frase, s
 |---|---|
 | **Segnala su GitHub** | il rapporto è pubblico, con il nome del tuo account |
 | **Invia per e-mail** | lo ricevo solo io, con il tuo indirizzo e-mail |
+| **Invia in forma anonima** | lo ricevo solo io, senza il tuo nome; il server vede il tuo indirizzo IP e non lo salva |
 
-Puoi anche copiarlo o salvarlo. Caruspex non può ancora inviare un rapporto in forma anonima, perché non c'è un server che lo riceva. Un rapporto lungo viene allegato compresso, come una sola lunga parola alla fine. Se è troppo lungo anche così, Caruspex lo copia e dice dove incollarlo.
+Puoi anche copiarlo o salvarlo. Se il server non è raggiungibile, il rapporto aspetta sul tuo dispositivo e parte più tardi. Un rapporto lungo viene allegato compresso, come una sola lunga parola alla fine. Se è troppo lungo anche così, Caruspex lo copia e dice dove incollarlo.
 
 | Nel rapporto | Mai nel rapporto |
 |---|---|
@@ -21,6 +22,12 @@ Puoi anche copiarlo o salvarlo. Caruspex non può ancora inviare un rapporto in 
 | marca, modello e anno dell'auto | le tue note nel garage |
 | le ultime richieste all'auto con le risposte | la tua cartella personale |
 | le ultime pagine e i pulsanti, e cosa stava facendo il programma | quello che hai scritto altrove |
+
+## Mancano centraline, o non si collega
+
+Premi **Controlla tutta l'auto**. Il pulsante è accanto all'errore quando il collegamento non riesce, nella pagina iniziale quando non sono state trovate centraline, nella finestra per segnalare un problema e nelle impostazioni. Accendi il quadro, resta fermo e aspetta qualche minuto. Caruspex legge soltanto: l'adattatore, l'auto, ogni valore una volta, i guasti e ogni centralina.
+
+Alla fine c'è **un file** con tutto ciò che hanno detto l'adattatore e l'auto, con i tempi. Prima puoi guardare tutto; ciò che non è mai in un rapporto non è nemmeno lì. **Invia il file** lo manda al mio server e mostra un numero che puoi indicare su GitHub. Se non funziona: **Salva e apri la mail** salva il file, lo mostra nella cartella e apre una mail per me: trascina lì il file. Non pubblicarlo su GitHub, dove tutti possono leggerlo.
 
 ## Quale strada
 

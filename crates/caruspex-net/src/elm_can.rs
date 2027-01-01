@@ -3,13 +3,18 @@
 //! adapters sends any 11-bit frame as it is and prints what comes back, so
 //! the transport protocol can be done here. That this reaches TP 2.0
 //! control units was shown on an Audi A4 B8 with a vLinker FS (issue 93);
-//! this module itself has only been tested against a simulated adapter.
+//! this module read engine, ABS and airbag of an Audi A4 B7 (2007) with an
+//! OBDLink EX.
 //!
 //! - `ATPB C0 01`, `ATSPB`: 11-bit ids, as many bytes as given (no padding),
 //!   no ISO-TP, 500 kbit/s.
-//! - Only ids 0x200 to 0x3FF come through: the answers to the channel setup
-//!   (0x200 plus the address) and the id Caruspex asks the units to send on
-//!   (0x300). At 38400 baud an adapter cannot pass on a whole busy bus.
+//! - Only two ids come through: the answer to the channel setup (0x200 plus
+//!   the address) and the id Caruspex asks the units to send on (0x300). At
+//!   38400 baud an adapter cannot pass on a whole busy bus, and a steady
+//!   stream is worse than slow: the driver of an FTDI chip hands over nothing
+//!   until 4 KB are together or the line is quiet. On an Audi A4 B7, whose
+//!   diagnostic socket carries the frames of the drivetrain (280, 288, 320,
+//!   380), every answer came half a second late.
 //! - After a frame the adapter listens for about a second (`ATSTFF`, no
 //!   adaptive timing) and then prints its prompt. A character ends the
 //!   listening early; this is how an acknowledgement gets out within the
@@ -21,6 +26,7 @@
 //! packet, which `Tp20` copes with.
 
 use std::collections::VecDeque;
+use std::sync::{Arc, Mutex, MutexGuard};
 
 use caruspex_i18n::l;
 use caruspex_link::timing::now_ms;
@@ -72,6 +78,8 @@ pub struct ElmCanLink {
     /// When the last frame went out, and whether anything came since.
     sent_at: u64,
     heard: bool,
+    /// When monitoring began, until a frame comes in.
+    monitoring_since: Option<u64>,
     log: Option<LogFn>,
 }
 
@@ -128,6 +136,7 @@ impl ElmCanLink {
             frames: VecDeque::new(),
             sent_at: 0,
             heard: false,
+            monitoring_since: None,
             log,
         };
         // Wi-Fi and Bluetooth adapters greet, and one that was left
@@ -208,6 +217,7 @@ impl ElmCanLink {
                 self.frames.pop_front();
             }
             self.frames.push_back(frame);
+            self.monitoring_since = None;
             return;
         }
         self.log(&format!("   ELM <- {text}"));
@@ -295,7 +305,95 @@ impl ElmCanLink {
     }
 }
 
+/// The port of a session that goes on afterwards.
+struct Lent(Arc<Mutex<Box<dyn Transport>>>);
+
+impl Lent {
+    fn port(&self) -> MutexGuard<'_, Box<dyn Transport>> {
+        self.0.lock().unwrap_or_else(|e| e.into_inner())
+    }
+}
+
+impl Transport for Lent {
+    fn write(&mut self, data: &[u8]) -> bool {
+        self.port().write(data)
+    }
+    fn read(&mut self, timeout_ms: u64) -> Vec<u8> {
+        self.port().read(timeout_ms)
+    }
+    fn flush_input(&mut self) {
+        self.port().flush_input();
+    }
+    fn name(&self) -> String {
+        self.port().name()
+    }
+    fn lost(&mut self) -> bool {
+        self.port().lost()
+    }
+}
+
+/// The port of an ELM327 session, lent for something the session cannot do:
+/// [`ElmCanLink`], [`crate::StnKLine`]. The adapter needs a reset afterwards
+/// ([`caruspex_link::Elm327::take_up_again`]).
+pub struct LentPort(Arc<Mutex<Box<dyn Transport>>>);
+
+impl LentPort {
+    pub fn new(port: Box<dyn Transport>) -> Self {
+        Self(Arc::new(Mutex::new(port)))
+    }
+
+    /// The port for one user. One after the other: whoever has it gives it
+    /// back by dropping it.
+    pub fn port(&self) -> Box<dyn Transport> {
+        Box::new(Lent(self.0.clone()))
+    }
+
+    /// The port itself. `None` only while somebody still has it.
+    pub fn back(self) -> Option<Box<dyn Transport>> {
+        Some(
+            Arc::into_inner(self.0)?
+                .into_inner()
+                .unwrap_or_else(|e| e.into_inner()),
+        )
+    }
+}
+
+/// A [`LentPort`] for as long as `work` runs, which gets it as often as it
+/// asks. `None` only when `work` kept one.
+pub fn lend_port(
+    port: Box<dyn Transport>,
+    work: impl FnOnce(&dyn Fn() -> Box<dyn Transport>),
+) -> Option<Box<dyn Transport>> {
+    let lent = LentPort::new(port);
+    work(&|| lent.port());
+    lent.back()
+}
+
 impl CanLink for ElmCanLink {
+    fn listen_to(&mut self, ids: &[u32]) {
+        let Some((&first, more)) = ids.split_first() else {
+            return;
+        };
+        if self.stn {
+            // STFPC is the newer name of STFCP: clear all pass filters.
+            let cleared = self.ok("STFPC") || self.ok("STFCP");
+            if cleared
+                && ids.iter().all(|id| {
+                    self.ok(&format!("STFPA {id:04X},07FF"))
+                        || self.ok(&format!("STFAP {id:04X},07FF"))
+                })
+            {
+                return;
+            }
+        }
+        // An ELM327 has one filter: what the ids have in common.
+        let mask = more
+            .iter()
+            .fold(0x7FF, |mask, id| mask & !(first ^ id) & 0x7FF);
+        self.ok(&format!("ATCF{:03X}", first & mask));
+        self.ok(&format!("ATCM{mask:03X}"));
+    }
+
     fn send(&mut self, frame: &CanFrame) -> bool {
         if frame.extended || frame.id > 0x7FF || frame.data.is_empty() || frame.data.len() > 8 {
             return false;
@@ -334,12 +432,21 @@ impl CanLink for ElmCanLink {
                 return None;
             }
             if self.state == State::Ready {
+                // Over at once and without a frame: an adapter that cannot
+                // monitor says "?" or "OK". Asked again without a pause it
+                // would be asked thousands of times a second.
+                let began = self.monitoring_since.take();
+                if began.is_some_and(|at| now < at + SLICE_MS) {
+                    self.pump((deadline - now).min(SLICE_MS));
+                    continue;
+                }
                 // The adapter has stopped listening. STM keeps the filter,
                 // STMA and on an STN chip ATMA do not.
                 let monitor = if self.stn { "STM" } else { "ATMA" };
                 if !self.write_line(monitor) {
                     return None;
                 }
+                self.monitoring_since = Some(now);
             }
             self.pump((deadline - now).min(SLICE_MS));
         }

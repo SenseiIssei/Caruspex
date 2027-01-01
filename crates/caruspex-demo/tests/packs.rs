@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use caruspex_demo::pack::{VehiclePack, builtin, builtin_packs, j1850_crc};
-use caruspex_demo::{DemoClock, DemoOptions, DemoSeed, DemoTransport};
+use caruspex_demo::{DemoClock, DemoOptions, DemoSeed, DemoTransport, DemoVehicle};
 use caruspex_link::Transport;
 use caruspex_link::elm327::{HeaderFormat, split_messages};
 
@@ -78,6 +78,14 @@ fn builtin_packs_are_the_shipped_profiles() {
     assert_eq!(
         ids,
         [
+            "demo-car",
+            "demo-car-healthy",
+            "demo-car-vacuum-leak",
+            "demo-car-misfire",
+            "demo-car-worn-catalyst",
+            "demo-car-weak-battery",
+            "demo-car-stuck-thermostat",
+            "demo-truck",
             "j1850-pwm-no-vin",
             "j1850-vpw",
             "iso9141-no-vin",
@@ -3032,4 +3040,30 @@ fn nonlinear_fuel_fixture_packs_answer_on_their_protocols() {
     let fr = compact.ask("015E");
     assert!(fl.contains("41 2F"), "compact 012F: {fl}");
     assert!(fr.contains("41 5E"), "compact 015E: {fr}");
+}
+
+#[test]
+fn the_title_of_a_built_in_pack_is_the_one_it_loads_with() {
+    for item in builtin_packs() {
+        let pack = builtin(item.id).expect(item.id);
+        for lang in ["de", "en", "fr", "xx"] {
+            let loaded = (pack.display_name(lang), pack.protocol().number());
+            assert_eq!(item.title(lang), Ok(loaded), "{}", item.id);
+        }
+    }
+}
+
+#[test]
+fn a_truck_pack_is_a_truck_whatever_vehicle_was_chosen() {
+    for (id, vehicle, car) in [
+        ("demo-truck", DemoVehicle::Car, false),
+        ("demo-car", DemoVehicle::Truck, true),
+    ] {
+        let demo = DemoTransport::new(DemoOptions {
+            pack: builtin(id),
+            vehicle,
+            ..DemoOptions::default()
+        });
+        assert_eq!(demo.is_demo_car(), car, "{id}");
+    }
 }

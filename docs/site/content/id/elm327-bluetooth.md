@@ -6,6 +6,8 @@ Colokan kecil tanpa kabel. Ada dua jenis Bluetooth, dan Caruspex bisa keduanya.
 
 Adaptor yang lebih baru seperti Vgate iCar Pro BLE, vLinker, OBDLink CX, dan Veepeak BLE memakai Bluetooth Low Energy. Adaptor ini **tidak perlu dipasangkan**: di halaman **Sambungkan** pilih **Bluetooth**, klik **Cari perangkat Bluetooth**, lalu pilih adaptornya dari daftar. Ini berjalan di Windows, Linux, macOS, dan Android.
 
+[Adaptor OpenDIAG](elm327-usb.md#opendiag) juga memakai Bluetooth LE. Ia mengiklankan nama `OpenDIAG` dan tidak perlu dipasangkan.
+
 ## Bluetooth klasik
 
 Adaptor lama dan banyak adaptor murah memakai Bluetooth klasik dengan profil serial.

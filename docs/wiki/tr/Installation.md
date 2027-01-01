@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # Kurulum
 
 Tüm sürümler [sürümler sayfasındadır](https://github.com/SenseiIssei/Caruspex/releases/latest). Aşağıdaki bağlantılar her
@@ -10,12 +10,15 @@ zaman en yenisini indirir. Caruspex'i yalnızca oradan indirin: başka yerlerdek
 | macOS 13 ve üzeri, Apple Silicon | [Disk görüntüsü](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | Intel sürümü yok |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | neredeyse her dağıtımda çalışır |
 | Debian, Ubuntu | [.deb paketi](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 ve üzeri | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 bit ARM, yani neredeyse her telefon |
+| Android 8 ve üzeri | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64 bit ARM, yani neredeyse her telefon |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | TestFlight üzerinden test aşamasında, App Store'da değil |
 
 Windows ve macOS paketleri **ücretli bir sertifikayla imzalanmamıştır**, bu yüzden sistem ilk açılıştan önce bir kez
 sorar. Bir dosyanın gerçek dosya olduğundan nasıl emin olacağınız
 [Güncellemeler ve indirmeleri doğrulama](Updates-and-verifying-downloads.md) sayfasında anlatılır.
+
+Tüm paketler GitHub'dan gelir ve GitHub'a Çin anakarasından her zaman ulaşılamaz. İndirme yarıda kesilirse daha sonra veya başka bir
+ağdan yeniden deneyin. Başka hiçbir yerde resmi bir kopya yoktur. Dosyayı başka birinden aldıysanız açmadan önce kontrol edin.
 
 ## Windows
 

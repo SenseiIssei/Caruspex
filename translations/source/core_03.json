@@ -27,46 +27,46 @@
  {
   "id": "c755",
   "de": "Zylinder 2 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 2 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 2 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c756",
   "de": "Zylinder 2 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 2 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 2 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c757",
-  "de": "Zylinder 2 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 2 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 2 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 2 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c758",
-  "de": "Zylinder 2 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 2 deactivation/intake valve control - performance"
+  "de": "Zylinder 2 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 2 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c759",
   "de": "Zylinder 2 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 2 exhaust valve control - circuit high"
+  "en": "Cylinder 2 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c760",
   "de": "Zylinder 2 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 2 exhaust valve control - circuit low"
+  "en": "Cylinder 2 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c761",
-  "de": "Zylinder 2 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 2 exhaust valve control - circuit/open"
+  "de": "Zylinder 2 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 2 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c762",
-  "de": "Zylinder 2 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 2 exhaust valve control - performance"
+  "de": "Zylinder 2 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 2 exhaust valve control - not working as intended"
  },
  {
   "id": "c763",
-  "de": "Glühkerze Zylinder 2 - Stromkreis",
+  "de": "Glühkerze Zylinder 2 - Fehler im Stromkreis",
   "en": "Cylinder 2 glow plug circuit"
  },
  {
@@ -97,46 +97,46 @@
  {
   "id": "c769",
   "de": "Zylinder 3 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 3 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 3 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c770",
   "de": "Zylinder 3 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 3 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 3 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c771",
-  "de": "Zylinder 3 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 3 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 3 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 3 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c772",
-  "de": "Zylinder 3 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 3 deactivation/intake valve control - performance"
+  "de": "Zylinder 3 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 3 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c773",
   "de": "Zylinder 3 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 3 exhaust valve control - circuit high"
+  "en": "Cylinder 3 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c774",
   "de": "Zylinder 3 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 3 exhaust valve control - circuit low"
+  "en": "Cylinder 3 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c775",
-  "de": "Zylinder 3 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 3 exhaust valve control - circuit/open"
+  "de": "Zylinder 3 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 3 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c776",
-  "de": "Zylinder 3 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 3 exhaust valve control - performance"
+  "de": "Zylinder 3 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 3 exhaust valve control - not working as intended"
  },
  {
   "id": "c777",
-  "de": "Glühkerze Zylinder 3 - Stromkreis",
+  "de": "Glühkerze Zylinder 3 - Fehler im Stromkreis",
   "en": "Cylinder 3 glow plug circuit"
  },
  {
@@ -167,46 +167,46 @@
  {
   "id": "c783",
   "de": "Zylinder 4 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 4 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 4 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c784",
   "de": "Zylinder 4 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 4 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 4 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c785",
-  "de": "Zylinder 4 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 4 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 4 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 4 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c786",
-  "de": "Zylinder 4 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 4 deactivation/intake valve control - performance"
+  "de": "Zylinder 4 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 4 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c787",
   "de": "Zylinder 4 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 4 exhaust valve control - circuit high"
+  "en": "Cylinder 4 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c788",
   "de": "Zylinder 4 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 4 exhaust valve control - circuit low"
+  "en": "Cylinder 4 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c789",
-  "de": "Zylinder 4 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 4 exhaust valve control - circuit/open"
+  "de": "Zylinder 4 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 4 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c790",
-  "de": "Zylinder 4 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 4 exhaust valve control - performance"
+  "de": "Zylinder 4 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 4 exhaust valve control - not working as intended"
  },
  {
   "id": "c791",
-  "de": "Glühkerze Zylinder 4 - Stromkreis",
+  "de": "Glühkerze Zylinder 4 - Fehler im Stromkreis",
   "en": "Cylinder 4 glow plug circuit"
  },
  {
@@ -237,46 +237,46 @@
  {
   "id": "c797",
   "de": "Zylinder 5 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 5 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 5 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c798",
   "de": "Zylinder 5 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 5 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 5 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c799",
-  "de": "Zylinder 5 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 5 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 5 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 5 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c800",
-  "de": "Zylinder 5 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 5 deactivation/intake valve control - performance"
+  "de": "Zylinder 5 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 5 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c801",
   "de": "Zylinder 5 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 5 exhaust valve control - circuit high"
+  "en": "Cylinder 5 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c802",
   "de": "Zylinder 5 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 5 exhaust valve control - circuit low"
+  "en": "Cylinder 5 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c803",
-  "de": "Zylinder 5 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 5 exhaust valve control - circuit/open"
+  "de": "Zylinder 5 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 5 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c804",
-  "de": "Zylinder 5 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 5 exhaust valve control - performance"
+  "de": "Zylinder 5 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 5 exhaust valve control - not working as intended"
  },
  {
   "id": "c805",
-  "de": "Glühkerze Zylinder 5 - Stromkreis",
+  "de": "Glühkerze Zylinder 5 - Fehler im Stromkreis",
   "en": "Cylinder 5 glow plug circuit"
  },
  {
@@ -307,46 +307,46 @@
  {
   "id": "c811",
   "de": "Zylinder 6 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 6 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 6 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c812",
   "de": "Zylinder 6 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 6 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 6 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c813",
-  "de": "Zylinder 6 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 6 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 6 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 6 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c814",
-  "de": "Zylinder 6 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 6 deactivation/intake valve control - performance"
+  "de": "Zylinder 6 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 6 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c815",
   "de": "Zylinder 6 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 6 exhaust valve control - circuit high"
+  "en": "Cylinder 6 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c816",
   "de": "Zylinder 6 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 6 exhaust valve control - circuit low"
+  "en": "Cylinder 6 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c817",
-  "de": "Zylinder 6 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 6 exhaust valve control - circuit/open"
+  "de": "Zylinder 6 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 6 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c818",
-  "de": "Zylinder 6 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 6 exhaust valve control - performance"
+  "de": "Zylinder 6 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 6 exhaust valve control - not working as intended"
  },
  {
   "id": "c819",
-  "de": "Glühkerze Zylinder 6 - Stromkreis",
+  "de": "Glühkerze Zylinder 6 - Fehler im Stromkreis",
   "en": "Cylinder 6 glow plug circuit"
  },
  {
@@ -377,46 +377,46 @@
  {
   "id": "c825",
   "de": "Zylinder 7 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 7 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 7 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c826",
   "de": "Zylinder 7 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 7 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 7 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c827",
-  "de": "Zylinder 7 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 7 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 7 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 7 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c828",
-  "de": "Zylinder 7 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 7 deactivation/intake valve control - performance"
+  "de": "Zylinder 7 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 7 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c829",
   "de": "Zylinder 7 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 7 exhaust valve control - circuit high"
+  "en": "Cylinder 7 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c830",
   "de": "Zylinder 7 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 7 exhaust valve control - circuit low"
+  "en": "Cylinder 7 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c831",
-  "de": "Zylinder 7 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 7 exhaust valve control - circuit/open"
+  "de": "Zylinder 7 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 7 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c832",
-  "de": "Zylinder 7 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 7 exhaust valve control - performance"
+  "de": "Zylinder 7 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 7 exhaust valve control - not working as intended"
  },
  {
   "id": "c833",
-  "de": "Glühkerze Zylinder 7 - Stromkreis",
+  "de": "Glühkerze Zylinder 7 - Fehler im Stromkreis",
   "en": "Cylinder 7 glow plug circuit"
  },
  {
@@ -447,46 +447,46 @@
  {
   "id": "c839",
   "de": "Zylinder 8 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 8 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 8 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c840",
   "de": "Zylinder 8 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 8 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 8 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c841",
-  "de": "Zylinder 8 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 8 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 8 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 8 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c842",
-  "de": "Zylinder 8 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 8 deactivation/intake valve control - performance"
+  "de": "Zylinder 8 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 8 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c843",
   "de": "Zylinder 8 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 8 exhaust valve control - circuit high"
+  "en": "Cylinder 8 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c844",
   "de": "Zylinder 8 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 8 exhaust valve control - circuit low"
+  "en": "Cylinder 8 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c845",
-  "de": "Zylinder 8 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 8 exhaust valve control - circuit/open"
+  "de": "Zylinder 8 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 8 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c846",
-  "de": "Zylinder 8 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 8 exhaust valve control - performance"
+  "de": "Zylinder 8 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 8 exhaust valve control - not working as intended"
  },
  {
   "id": "c847",
-  "de": "Glühkerze Zylinder 8 - Stromkreis",
+  "de": "Glühkerze Zylinder 8 - Fehler im Stromkreis",
   "en": "Cylinder 8 glow plug circuit"
  },
  {
@@ -516,7 +516,7 @@
  },
  {
   "id": "c853",
-  "de": "Glühkerze Zylinder 9 - Stromkreis",
+  "de": "Glühkerze Zylinder 9 - Fehler im Stromkreis",
   "en": "Cylinder 9 glow plug circuit"
  },
  {
@@ -601,7 +601,7 @@
  },
  {
   "id": "c870",
-  "de": "Gleichspannungswandler (DC/DC) - Funktion",
+  "de": "Gleichspannungswandler (DC/DC) - arbeitet nicht wie vorgesehen",
   "en": "DC/DC converter performance"
  },
  {
@@ -706,28 +706,28 @@
  },
  {
   "id": "c891",
-  "de": "Differenzdrucksensor Partikelfilter A - Stromkreis",
-  "en": "Diesel particulate filter pressure sensor A - circuit"
+  "de": "Differenzdrucksensor Partikelfilter A - Fehler im Stromkreis",
+  "en": "Diesel particulate filter pressure sensor A - circuit fault"
  },
  {
   "id": "c892",
   "de": "Differenzdrucksensor Partikelfilter A - Signal zu hoch",
-  "en": "Diesel particulate filter pressure sensor A - circuit high"
+  "en": "Diesel particulate filter pressure sensor A - circuit voltage too high"
  },
  {
   "id": "c893",
   "de": "Differenzdrucksensor Partikelfilter A - Signal setzt zeitweise aus",
-  "en": "Diesel particulate filter pressure sensor A - circuit intermittent"
+  "en": "Diesel particulate filter pressure sensor A - circuit drops out at times"
  },
  {
   "id": "c894",
   "de": "Differenzdrucksensor Partikelfilter A - Signal zu niedrig",
-  "en": "Diesel particulate filter pressure sensor A - circuit low"
+  "en": "Diesel particulate filter pressure sensor A - circuit voltage too low"
  },
  {
   "id": "c895",
   "de": "Differenzdrucksensor Partikelfilter A - Signal unplausibel",
-  "en": "Diesel particulate filter pressure sensor A - circuit range/performance"
+  "en": "Diesel particulate filter pressure sensor A - implausible signal"
  },
  {
   "id": "c896",
@@ -901,7 +901,7 @@
  },
  {
   "id": "c930",
-  "de": "Herunterschaltschalter - Stromkreis",
+  "de": "Herunterschaltschalter - Fehler im Stromkreis",
   "en": "Downshift switch circuit"
  },
  {
@@ -921,7 +921,7 @@
  },
  {
   "id": "c934",
-  "de": "Fahrmotor A - Wechselrichter Funktion",
+  "de": "Fahrmotor A - Wechselrichter arbeitet nicht wie vorgesehen",
   "en": "Drive motor A inverter performance"
  },
  {
@@ -981,7 +981,7 @@
  },
  {
   "id": "c946",
-  "de": "Tür Fahrer (DDM)",
+  "de": "Türsteuergerät Fahrer (DDM)",
   "en": "Driver door (DDM)"
  },
  {
@@ -1037,17 +1037,17 @@
  {
   "id": "c957",
   "de": "Motorsteuergerät - Spannungseingang - Spannung zu hoch",
-  "en": "ECM/PCM power input signal - high"
+  "en": "ECM/PCM power input signal - too high"
  },
  {
   "id": "c958",
   "de": "Motorsteuergerät - Spannungseingang - Signal setzt zeitweise aus",
-  "en": "ECM/PCM power input signal - intermittent"
+  "en": "ECM/PCM power input signal - drops out at times"
  },
  {
   "id": "c959",
   "de": "Motorsteuergerät - Spannungseingang - Spannung zu niedrig",
-  "en": "ECM/PCM power input signal - low"
+  "en": "ECM/PCM power input signal - too low"
  },
  {
   "id": "c960",
@@ -1057,36 +1057,36 @@
  {
   "id": "c961",
   "de": "Motorsteuergerät - Spannungseingang - Signal unplausibel",
-  "en": "ECM/PCM power input signal - range/performance"
+  "en": "ECM/PCM power input signal - implausible reading or faulty function"
  },
  {
   "id": "c962",
-  "de": "Hauptrelais Motorsteuergerät - Steuerkreis Spannung zu hoch",
-  "en": "ECM/PCM power relay - control circuit high"
+  "de": "Hauptrelais Motorsteuergerät - Spannung im Steuerkreis zu hoch",
+  "en": "ECM/PCM power relay - control circuit voltage too high"
  },
  {
   "id": "c963",
-  "de": "Hauptrelais Motorsteuergerät - Steuerkreis Spannung zu niedrig",
-  "en": "ECM/PCM power relay - control circuit low"
+  "de": "Hauptrelais Motorsteuergerät - Spannung im Steuerkreis zu niedrig",
+  "en": "ECM/PCM power relay - control circuit voltage too low"
  },
  {
   "id": "c964",
-  "de": "Hauptrelais Motorsteuergerät - Steuerkreis oder Unterbrechung",
-  "en": "ECM/PCM power relay - control circuit/open"
+  "de": "Hauptrelais Motorsteuergerät - Steuerkreis gestört oder unterbrochen",
+  "en": "ECM/PCM power relay - control circuit faulty or interrupted"
  },
  {
   "id": "c965",
   "de": "Hauptrelais Motorsteuergerät - Rückmeldung Spannung zu hoch",
-  "en": "ECM/PCM power relay - sense circuit high"
+  "en": "ECM/PCM power relay - sensing circuit voltage too high"
  },
  {
   "id": "c966",
   "de": "Hauptrelais Motorsteuergerät - Rückmeldung Spannung zu niedrig",
-  "en": "ECM/PCM power relay - sense circuit low"
+  "en": "ECM/PCM power relay - sensing circuit voltage too low"
  },
  {
   "id": "c967",
-  "de": "Hauptrelais Motorsteuergerät - Rückmeldung, Stromkreis oder Unterbrechung",
+  "de": "Hauptrelais Motorsteuergerät - Rückmeldung gestört oder unterbrochen",
   "en": "ECM/PCM power relay - sense circuit/open"
  },
  {
@@ -1171,7 +1171,7 @@
  },
  {
   "id": "c984",
-  "de": "Abgasrückführung - Funktion (offen)",
+  "de": "Abgasrückführung - arbeitet nicht wie vorgesehen (offen)",
   "en": "EGR function (open)"
  },
  {
@@ -1236,7 +1236,7 @@
  },
  {
   "id": "c997",
-  "de": "AGR-Ventil Positionssensor - Stromkreis",
+  "de": "AGR-Ventil Positionssensor - Fehler im Stromkreis",
   "en": "EGR valve pintle position circuit"
  },
  {

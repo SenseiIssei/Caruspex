@@ -15,6 +15,7 @@
 //! [`crate::bt_classic`], and [`crate::bluetooth::scan_bluetooth_devices`]
 //! scans for both kinds at once.
 
+use std::collections::HashSet;
 use std::future::Future;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, OnceLock};
@@ -24,7 +25,7 @@ use btleplug::api::{
     Central, CentralEvent, CentralState, CharPropFlags, Characteristic, Manager as _,
     Peripheral as _, ScanFilter, WriteType,
 };
-use btleplug::platform::{Adapter, Manager, Peripheral};
+use btleplug::platform::{Adapter, Manager, Peripheral, PeripheralId};
 use caruspex_i18n::l;
 use futures::StreamExt;
 use tokio::runtime::Runtime;
@@ -166,27 +167,47 @@ async fn device_of(p: &Peripheral) -> Option<BleDevice> {
     })
 }
 
+/// The device an event of a search is about, if it was heard just now.
+fn heard(event: CentralEvent) -> Option<PeripheralId> {
+    match event {
+        CentralEvent::DeviceDiscovered(id)
+        | CentralEvent::DeviceUpdated(id)
+        | CentralEvent::ManufacturerDataAdvertisement { id, .. }
+        | CentralEvent::ServiceDataAdvertisement { id, .. }
+        | CentralEvent::ServicesAdvertisement { id, .. }
+        | CentralEvent::RssiUpdate { id, .. } => Some(id),
+        _ => None,
+    }
+}
+
 /// Windows, macOS and iOS keep every device ever seen until the program ends:
 /// an adapter that was unplugged long ago would still be offered, and tried.
-/// Not while one is connected: it is quiet, and iOS would let go of it.
-async fn forget_earlier_searches(central: &Adapter) {
-    for p in central.peripherals().await.unwrap_or_default() {
-        if p.is_connected().await.unwrap_or(false) {
-            return;
-        }
-    }
-    let _ = central.clear_peripherals().await;
-}
+/// So a search lists what it heard itself, and what is connected, which is
+/// quiet. Emptying the list of the system part instead would also cut
+/// connections and drop objects iOS may still be working with.
+const KEEPS_OLD_DEVICES: bool = cfg!(any(windows, target_vendor = "apple"));
 
 async fn scan_async(milliseconds: u64) -> Result<Vec<BleDevice>, String> {
     let central = central().await?;
     ensure_powered(&central).await?;
-    forget_earlier_searches(&central).await;
+    // Listening first, so nothing of this search is missed.
+    let mut events = if KEEPS_OLD_DEVICES {
+        central.events().await.ok()
+    } else {
+        None
+    };
     central
         .start_scan(ScanFilter::default())
         .await
         .map_err(|e| describe_error(&e))?;
-    tokio::time::sleep(Duration::from_millis(milliseconds)).await;
+    let end = tokio::time::Instant::now() + Duration::from_millis(milliseconds);
+    let mut now = HashSet::new();
+    if let Some(events) = &mut events {
+        while let Ok(Some(event)) = tokio::time::timeout_at(end, events.next()).await {
+            now.extend(heard(event));
+        }
+    }
+    tokio::time::sleep_until(end).await;
     let _ = central.stop_scan().await;
     let peripherals = central
         .peripherals()
@@ -194,6 +215,9 @@ async fn scan_async(milliseconds: u64) -> Result<Vec<BleDevice>, String> {
         .map_err(|e| describe_error(&e))?;
     let mut found = Vec::new();
     for p in &peripherals {
+        if events.is_some() && !now.contains(&p.id()) && !p.is_connected().await.unwrap_or(false) {
+            continue;
+        }
         if let Some(d) = device_of(p).await {
             found.push(d);
         }

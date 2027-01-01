@@ -58,10 +58,20 @@ impl Worker {
             let lookup_tables = self.active_car_lookup_tables();
             let active_settings = self.active_car_settings();
             let (answer, readings) = {
-                let mut reader = CustomPidReader::new(&mut self.elm);
-                reader.set_lookup_tables(lookup_tables);
-                reader.set_car_settings(active_settings);
-                reader.read_unit(unit)
+                let mut unit = unit.clone();
+                self.append_derived_sources(&mut unit);
+                let mut elm = std::mem::take(&mut self.elm);
+                let result = {
+                    let mut reader = CustomPidReader::new(&mut elm);
+                    reader.set_lookup_tables(lookup_tables);
+                    reader.set_car_settings(active_settings);
+                    reader.set_before_formulas(Box::new(|list, readings, state| {
+                        self.chained_derived_for_round(list, readings, state)
+                    }));
+                    reader.read_unit(&unit)
+                };
+                self.elm = elm;
+                result
             };
             let read: Vec<i32> = unit
                 .iter()

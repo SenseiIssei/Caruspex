@@ -25,13 +25,15 @@ Każdy z tych plików możesz w dowolnej chwili usunąć. Na telefonie kopia zap
 
 ## Co jest wysyłane
 
-Przy każdej instalacji, także po aktualizacji ze starszej wersji, Caruspex pyta raz, czy ma szukać aktualizacji. Dopiero po odpowiedzi "tak" pyta GitHub, czy jest nowsza wersja, przy starcie i co sześć godzin, dopóki działa. Nic o tobie ani o aucie nie jest przy tym wysyłane. Bez "tak" żadne zapytanie nie trafia do GitHuba. Możesz to zmienić w każdej chwili w ustawieniach, w sekcji **Okno i język**. Poza tym Caruspex nie łączy się z internetem. Komunikacja z adapterem Wi-Fi, kablem ENET czy autem DoIP zostaje w twojej sieci lokalnej.
+Przy każdej instalacji, także po aktualizacji ze starszej wersji, Caruspex pyta raz, czy ma szukać aktualizacji. Dopiero po odpowiedzi "tak" pyta GitHub, czy jest nowsza wersja, przy starcie i co sześć godzin, dopóki działa. Nic o tobie ani o aucie nie jest przy tym wysyłane. Bez "tak" żadne zapytanie nie trafia do GitHuba. Możesz to zmienić w każdej chwili w ustawieniach, w sekcji **Okno i język**. Poza tym Caruspex łączy się z internetem tylko wtedy, gdy wysyłasz zgłoszenie problemu albo plik z pełnego sprawdzenia (zobacz niżej). Komunikacja z adapterem Wi-Fi, kablem ENET czy autem DoIP zostaje w twojej sieci lokalnej.
+
+Od wersji 0.42 jest jeszcze jedno zapytanie, i to tylko wtedy, gdy w komputerze pokładowym wybierzesz kraj dla ceny paliwa. Caruspex pobiera wtedy, najwyżej raz dziennie, mały plik ze średnimi cenami wszystkich krajów ze swojej strony, która działa na GitHubie. Wybrany kraj nie jest wysyłany. GitHub widzi twój adres IP i wersję Caruspex.
 
 Aktualizacji szukają tylko wydania opublikowane na GitHubie; kopia zbudowana samodzielnie nigdy tego nie robi. Gdy Caruspex szuka aktualizacji lub ją pobiera, GitHub widzi, jak przy każdym pobieraniu, adres IP komputera i wersję Caruspex; sam Caruspex nie wysyła ani nie zapisuje nic więcej, a nikt inny, także projekt, tego nie widzi. Obowiązuje przy tym oświadczenie o prywatności GitHuba. Aktualizacje są pobierane tylko z wydań repozytorium Caruspex. Przyciski takie jak **Zgłoś na GitHubie** tylko otwierają przeglądarkę; to, co tam opublikujesz, zależy od ciebie. Zainstalowany z F-Droida Caruspex nie pyta i nigdy nie szuka aktualizacji: dostarcza je F-Droid.
 
 ## iPhone i iPad
 
-Caruspex prosi o Bluetooth, aby połączyć się z adapterem Bluetooth LE, i o sieć lokalną, aby połączyć się z adapterem Wi-Fi. Nigdy nie prosi o lokalizację. Aplikacja nie szuka aktualizacji i nie łączy się z internetem; nowe wersje przychodzą przez Apple. Jeśli zainstalujesz wersję testową przez TestFlight, Apple przekazuje projektowi raporty o awariach, dane o użyciu i wysłane przez ciebie opinie. Obowiązuje wtedy polityka prywatności Apple.
+Caruspex prosi o Bluetooth, aby połączyć się z adapterem Bluetooth LE, i o sieć lokalną, aby połączyć się z adapterem Wi-Fi. Nigdy nie prosi o lokalizację. Od wersji 0.42 wersja z TestFlight pyta raz, czy może szukać nowych wersji w GitHubie, jak opisano wyżej. Poza tym aplikacja łączy się z internetem tylko wtedy, gdy wysyłasz zgłoszenie problemu albo plik z pełnego sprawdzenia; nowe wersje przychodzą przez Apple. Jeśli zainstalujesz wersję testową przez TestFlight, Apple przekazuje projektowi raporty o awariach, dane o użyciu i wysłane przez ciebie opinie. Obowiązuje wtedy polityka prywatności Apple.
 
 ## Android
 
@@ -41,9 +43,29 @@ Do Androida 11 system pozwala aplikacji znaleźć adaptery Bluetooth LE tylko z 
 
 Jeśli coś nie działa lub Caruspex się zawiesi, **Zgłoś problem** tworzy raport na twoim komputerze: wersja, system, język, otwarta strona, błąd, rodzaj adaptera i czy jest połączony, ile sterowników i kodów znaleziono, protokół, marka, model i rocznik auta oraz ostatnie zapytania do auta z odpowiedziami. Jest w nim też, z czasem, które strony zostały otwarte, które przyciski naciśnięte i co program właśnie robił, ale nigdy to, co zostało wpisane. Wycinane są ostatnie siedem znaków VIN, numery seryjne, numer immobilizera, adresy, nazwa adaptera, twoje notatki z garażu i folder domowy. **Co zostanie wysłane?** pokazuje dokładnie ten tekst. Możesz go skopiować, zapisać albo zgłosić na GitHubie, gdzie jest publiczny. Na Androidzie, iPhonie i Macu jest w nim też informacja, czy Caruspex może używać Bluetooth. W przypadku urządzenia Bluetooth LE są w nim też techniczne numery jego usług, bez nazwy i adresu. Możesz go też wysłać e-mailem; projekt widzi wtedy twój adres e-mail. Na GitHubie widać przy nim nazwę twojego konta.
 
-Caruspex nie potrafi jeszcze sam wysyłać raportów, bo nie ma jeszcze dla nich serwera. Gdy się pojawi, w oknie będzie też **Wyślij anonimowo**. Wcześniej ta strona poda, kto prowadzi serwer, gdzie on stoi i jak długo raporty są przechowywane.
+**Sprawdź całe auto** odczytuje wszystko jeden raz i zapisuje każde zapytanie do adaptera i auta z odpowiedzią i czasem, także gdy dziennik jest wyłączony. Caruspex robi z tego jeden plik: ten dziennik i raport jak wyżej, z kodami usterek. Usuwane są te same dane. Okno pokazuje, co jest w środku, a plik nigdzie nie trafia, chyba że naciśniesz **Wyślij plik** albo zapiszesz go i samodzielnie przekażesz dalej. Nieoczyszczony dziennik jest usuwany, gdy tylko plik jest gotowy, a plik po zamknięciu okna. Na twoim urządzeniu zostaje tylko to, co zapisano.
 
-Po naprawie Caruspex pyta, co to było. Odpowiedź zostaje na twoim urządzeniu. Gdy naciśniesz **Udostępnij**, okno pokazuje tekst, zanim cokolwiek wyjdzie: kod usterki, rodzaj auta, część i własne zdanie. Udostępnianie otwiera GitHub w przeglądarce albo e-mail; nic nie wysyła się samo.
+**Wyślij anonimowo** i **Wyślij plik** wysyłają raport lub plik na serwer projektu, i to tylko wtedy, gdy je naciśniesz. Serwer prowadzi twórca Caruspex (SenseiIssei, dev@senseiissei.dev), a stoi on w firmie IONOS SE w Niemczech. Raporty i pliki leżą tam najwyżej 30 dni, a potem są usuwane. Aby naprawić błąd, kopia może trafić na komputer projektu; ona też jest usuwana najpóźniej po 180 dniach. Przesyłanie jest szyfrowane. Serwer widzi przy tym twój adres IP, trzyma go przez kilka minut w pamięci jako ochronę przed zalewem zapytań i nigdzie go nie zapisuje. Jeśli wysyłanie akurat się nie udaje, raport czeka na twoim urządzeniu najwyżej 30 dni i wychodzi, gdy tylko się da; do tego czasu możesz go usunąć w ustawieniach, w sekcji **Moje zgłoszenia**. Plik nie czeka. Twój adres e-mail jest w raporcie tylko wtedy, gdy sam go wpiszesz, bo chcesz odpowiedzi; raport nie jest już wtedy anonimowy.
+
+Po naprawie Caruspex pyta, co to było. Odpowiedź zostaje na twoim urządzeniu. Gdy naciśniesz **Udostępnij**, okno pokazuje tekst, zanim cokolwiek wyjdzie: kod usterki, rodzaj auta, część i własne zdanie. Możesz go wysłać anonimowo na podany wyżej serwer albo otworzyć GitHub w przeglądarce lub e-mail; nic nie wysyła się samo.
+
+## Administrator i twoje prawa
+
+Administratorem danych, które trafiają do projektu, jest:
+
+Jakob Hollwedel<br>
+c/o Impressumservice Dein-Impressum<br>
+Stettiner Str. 41<br>
+35410 Hungen, Deutschland<br>
+dev@senseiissei.dev
+
+Caruspex to hobbystyczny projekt osoby prywatnej, a nie firma.
+
+**Podstawa prawna:** Raporty i pliki przetwarzam za twoją zgodą (art. 6 ust. 1 lit. a RODO), którą wyrażasz, naciskając przycisk. To, że serwer krótko trzyma adres IP w pamięci, opiera się na prawnie uzasadnionym interesie, jakim jest ochrona go przed zalewem zapytań (art. 6 ust. 1 lit. f RODO). Nie musisz niczego wysyłać, Caruspex działa także bez tego.
+
+**Twoje prawa:** Możesz zażądać dostępu do swoich danych, ich sprostowania, usunięcia lub ograniczenia przetwarzania, otrzymać je w powszechnie używanym formacie i sprzeciwić się przetwarzaniu. Zgodę możesz w każdej chwili wycofać na przyszłość. W tym celu napisz na adres podany wyżej i podaj numer swojego raportu. Bez numeru anonimowego raportu nie da się nikomu przypisać.
+
+**Skarga:** Możesz złożyć skargę do organu nadzorczego ds. ochrony danych, na przykład właściwego dla twojego miejsca zamieszkania.
 
 ## Programy AI (serwer MCP)
 

@@ -1,4 +1,4 @@
-<!-- en: f6cd7d37 -->
+<!-- en: c2b7611d -->
 # Problem melden
 
 ## Der einfache Weg
@@ -10,8 +10,11 @@ und zeigt dir den **genauen Text**, bevor irgendetwas damit passiert. Schreib ei
 |---|---|
 | **Auf GitHub melden** | der Bericht ist öffentlich, mit dem Namen deines Kontos |
 | **Per E-Mail schicken** | nur ich bekomme ihn, mit deiner Mailadresse |
+| **Anonym senden** | nur ich bekomme ihn, ohne deinen Namen; der Server sieht deine IP-Adresse und speichert sie nicht |
 
-Du kannst ihn auch kopieren oder speichern. Anonym verschicken kann Caruspex einen Bericht noch nicht, weil es dafür keinen Server gibt. Ein langer Bericht geht gepackt mit, als ein langes Wort am Ende. Ist er selbst dafür zu lang, kopiert Caruspex ihn und sagt, wo du ihn einfügst.
+Du kannst ihn auch kopieren oder speichern. Ist der Server nicht erreichbar, wartet der Bericht auf deinem Gerät und geht
+später raus. Ein langer Bericht geht gepackt mit, als ein langes Wort am Ende. Ist er selbst dafür zu lang, kopiert Caruspex
+ihn und sagt, wo du ihn einfügst.
 
 | Steht im Bericht | Steht nie im Bericht |
 |---|---|
@@ -21,6 +24,17 @@ Du kannst ihn auch kopieren oder speichern. Anonym verschicken kann Caruspex ein
 | Marke, Modell und Baujahr des Autos | deine Notizen in der Garage |
 | die letzten Anfragen an das Auto mit ihren Antworten | dein Benutzerordner |
 | die letzten Seiten und Knöpfe und was das Programm gerade tat | was du sonst irgendwo eingetippt hast |
+
+## Steuergeräte fehlen, oder es verbindet sich nicht
+
+Drück auf **Auto komplett prüfen**. Der Knopf steht neben dem Fehler, wenn das Verbinden nicht klappt, auf der Startseite,
+wenn Steuergeräte nicht gefunden wurden, im Fenster **Problem melden** und in den Einstellungen. Zündung an, stehen bleiben
+und ein paar Minuten warten. Caruspex liest nur: den Adapter, das Auto, jeden Wert einmal, die Fehler und jedes Steuergerät.
+
+Am Ende gibt es **eine Datei** mit allem, was Adapter und Auto gesagt haben, mit Zeiten. Du kannst dir vorher alles ansehen;
+was nie in einem Bericht steht, steht auch dort nicht. **Datei senden** schickt sie an meinen Server und zeigt eine Nummer,
+die du auf GitHub nennen kannst. Klappt das nicht: **Speichern und Mail öffnen** speichert die Datei, zeigt sie im Ordner und
+öffnet eine Mail an mich: Zieh die Datei hinein. Bitte stell sie nicht auf GitHub ein, dort kann sie jeder lesen.
 
 ## Welcher Weg
 

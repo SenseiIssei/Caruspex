@@ -3,9 +3,10 @@
 // ELM327 on most cars from about 2008. Older VW and Audi go through the KKL
 // page instead.
 import { carValue } from "../state/carAccess";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
-import type { BrandFamily, DtcInfo, UdsEcuRow } from "../api";
+import type { BrandFamily, UdsEcuRow } from "../api";
+import { FaultCauses } from "../components/FaultCauses";
 import { Icon, type IconName } from "../components/Icon";
 import { confirm } from "../components/Modal";
 import { FindingRow } from "../components/Tiles";
@@ -13,16 +14,24 @@ import { toast } from "../components/Toast";
 import { TermStrip } from "../components/Term";
 import { Button, Card, EmptyState, Page, PageHeader, Progress, Select, cx, type Option } from "../components/ui";
 import { t, translator } from "../i18n";
+import { codeForHelp, faultHelp, faultText, type FaultHelp } from "../lib/faultHelp";
 import { useAppEvent, useBackendEvent, useNewConnection } from "../lib/hooks";
-import { noKklCable } from "../lib/platform";
-import { isActive, unitName, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
+import { kklOnlyReads, noKklCable } from "../lib/platform";
+import { isActive, isOlderVag, scanBus, unitName, unitOf, unitState, unreadText, unreadUnits } from "../lib/unitFaults";
 import { navigate } from "../shell/nav";
 import { findCar } from "../state/garage";
-import { cableNote } from "../state/kLine";
+import { cableNote, kkl, onlyReadsNote, useOverKkl } from "../state/kLine";
 import { addScan, scanNews, scanUnit } from "../state/scans";
-import { session, useSession } from "../state/session";
+import { readAllStore } from "../state/readAll";
+import { session, useSession, useSettings } from "../state/session";
+import { AUTO_FAMILY, searchUnits } from "../state/unitSearch";
 import { shortDateTime } from "./garage/shared";
+import { KKL_CONNECTION, askClearEverywhere } from "./WorkshopShared";
 import "./EcuPage.css";
+
+// Only over a KKL cable, and only once a unit was found.
+const KklBlocks = lazy(() => import("./ecu/KklBlocks"));
+const KklMore = lazy(() => import("./ecu/KklMore"));
 
 const tr = translator("caruspex::EcuPage");
 const tu = translator("caruspex::Usability");
@@ -37,6 +46,9 @@ const Kind = {
 function hexId(id: number, extended: boolean): string {
   return id.toString(16).toUpperCase().padStart(extended ? 8 : 3, "0");
 }
+
+// The K-line has one address per unit, which its name begins with.
+const unitId = (r: UdsEcuRow) => (r.bus === "kline" ? r.request.toString(16).toUpperCase().padStart(2, "0") : hexId(r.request, r.extended29));
 
 function kindIcon(kind: number): IconName {
   switch (kind) {
@@ -86,10 +98,14 @@ function Fact({ label, value }: { label: string; value: string }) {
  *  units answer over TP 2.0 and not over UDS (issue 137). */
 export const speaksTp20 = (family: string | null, year: number): boolean => family === "VAG" && year >= 2004 && year <= 2012;
 
-/** A unit of the list: request and answer id (the BMW units share 6F1). */
+/** A unit of the list: request and answer id (the BMW units share 6F1) and the
+ *  bus, because at a Saab the same ids are another unit on each. */
 function unitKey(r: UdsEcuRow): string {
-  return `${r.request}:${r.response}`;
+  return `${r.request}:${r.response}:${scanBus(r)}`;
 }
+
+/** The same number means something else in another unit. */
+const helpKey = (brand: string, unit: UdsEcuRow, code: string): string => `${brand}|${unit.kind}|${unit.response}|${code}`;
 
 /** The selected unit; a unit asked by its request alone (left out of the
  *  scan) is found by the request. */
@@ -99,6 +115,8 @@ function isUnit(r: UdsEcuRow, selected: string | null): boolean {
 
 export default function EcuPage() {
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
+  const settings = useSettings();
   const brand = useSession((s) => s.identity?.codeBrand ?? "");
   const vin = useSession((s) => s.vin);
   const year = useSession((s) => s.identity?.year ?? 0);
@@ -107,7 +125,12 @@ export default function EcuPage() {
   const leftOut = useSession((s) => s.udsLeftOut);
 
   const [families, setFamilies] = useState<BrandFamily[]>([]);
-  const [family, setFamily] = useState("");
+  // Until the car has said its brand, the search finds that out first.
+  const [family, setFamily] = useState(AUTO_FAMILY);
+  // A list picked by hand stays when the brand becomes known.
+  const picked = useRef(false);
+  // The last search left something out: which button asks the rest.
+  const [left, setLeft] = useState<"" | "uds" | "known">("");
   const [brandFamily, setBrandFamily] = useState<string | null>(null);
   const [running, setRunning] = useState(false);
   const [progress, setProgress] = useState<{ value: number; total: number } | null>(null);
@@ -118,7 +141,9 @@ export default function EcuPage() {
   // the BMW units all share the request 6F1.
   const [rows, setRows] = useState<UdsEcuRow[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
-  const [infos, setInfos] = useState<Record<string, DtcInfo>>({});
+  const [infos, setInfos] = useState<Record<string, FaultHelp>>({});
+  // The lines of "clear everywhere" over a KKL cable; null without one.
+  const [clearLog, setClearLog] = useState<string[] | null>(null);
   const asked = useRef(new Set<string>());
   // The units of the scan that runs, for the garage.
   const found = useRef(new Map<string, UdsEcuRow>());
@@ -129,13 +154,41 @@ export default function EcuPage() {
 
   const options = useMemo<Option<string>[]>(() => {
     const out: Option<string>[] = [{ value: "", label: tr("Alle üblichen Adressen durchsuchen (langsamer)") }];
+    if (brandFamily === null) out.unshift({ value: AUTO_FAMILY, label: tr("Automatisch nach der Marke des Autos") });
+    // The brands with a sweep of their own over all usual addresses. Except at
+    // BMW it asks the known units first and never where one of them answers.
+    // The usual sweep does so by itself once the VIN is read; an older car, a
+    // Nissan Leaf for one, may tell none.
+    const sweeps: Record<string, string> = {
+      BMW: tr("BMW und Mini: alle 160 Adressen (langsamer, findet alles)"),
+      RENAULT: tr("Renault und Dacia: alle üblichen Adressen (langsamer, findet mehr)"),
+      NISSAN: tr("Nissan und Infiniti: alle üblichen Adressen (langsamer, findet mehr)"),
+      PSA: tr("Peugeot, Citroën und DS: alle üblichen Adressen (langsamer, findet mehr)"),
+      FIAT: tr("Fiat, Alfa Romeo und Lancia: alle üblichen Adressen (langsamer, findet mehr)"),
+      CHRYSLER: tr("Chrysler, Dodge, Jeep und Ram: alle üblichen Adressen (langsamer, findet mehr)"),
+      HONDA: tr("Honda und Acura: alle üblichen Adressen (langsamer, findet mehr)"),
+      VOLVO: tr("Volvo und Polestar: alle üblichen Adressen (langsamer, findet mehr)"),
+      SUBARU: tr("Subaru: alle üblichen Adressen (langsamer, findet mehr)"),
+      JLR: tr("Jaguar und Land Rover: alle üblichen Adressen (langsamer, findet mehr)"),
+      PORSCHE: tr("Porsche: alle üblichen Adressen (langsamer, findet mehr)"),
+      MITSUBISHI: tr("Mitsubishi: alle üblichen Adressen (langsamer, findet mehr)"),
+    };
     for (const f of families) {
       out.push({ value: f.key, label: tr("Adressliste %1", f.label) });
-      if (f.key === "BMW") out.push({ value: "BMW*", label: tr("BMW und Mini: alle 128 Adressen (langsamer, findet alles)") });
-      // The body buses of Ford and GM, only with an OBDLink that has the
-      // transceiver and only for a car of that brand.
+      const sweep = sweeps[f.key];
+      if (sweep) out.push({ value: `${f.key}*`, label: sweep });
+      // The other buses of Ford and GM alone, only with an OBDLink that has the
+      // transceiver and only for a car of that brand. The scan of a Ford goes
+      // on there by itself.
       if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("ms")) {
-        out.push({ value: "FORD@MS", label: tr("Ford: Karosseriegeräte am MS-CAN (über OBDLink)") });
+        out.push({ value: "FORD@MS", label: tr("Ford: nur der zweite CAN-Bus, Pins 3 und 11 (über OBDLink)") });
+      }
+      // An adapter that may have a switch HS/MS. Nothing tells whether it has.
+      if (f.key === "FORD" && brandFamily === "FORD" && stnBuses.includes("switch")) {
+        out.push({ value: "FORD@SWITCH", label: tr("Ford: zweiter CAN-Bus, Schalter am Adapter auf MS") });
+      }
+      if (f.key === "MAZDA" && brandFamily === "MAZDA" && stnBuses.includes("switch")) {
+        out.push({ value: "MAZDA@SWITCH", label: tr("Mazda: zweiter CAN-Bus, Schalter am Adapter auf MS") });
       }
       if (f.key === "GM" && brandFamily === "GM" && stnBuses.includes("sw")) {
         out.push({ value: "GM@SW", label: tr("GM: Karosseriegeräte am Single-Wire-CAN (über OBDLink)") });
@@ -143,7 +196,7 @@ export default function EcuPage() {
     }
     return out;
   }, [families, brandFamily, stnBuses]);
-  const otherBus = family === "FORD@MS" || family === "GM@SW";
+  const otherBus = family.includes("@");
 
   // setBrand(): every recognised car preselects its address list, or the
   // generic sweep when its brand has none.
@@ -160,7 +213,8 @@ export default function EcuPage() {
   }, [vin, brand]);
   useEffect(() => {
     if (brandFamily === null) return;
-    setFamily(options.some((o) => o.value === brandFamily) ? brandFamily : "");
+    const list = options.some((o) => o.value === brandFamily) ? brandFamily : "";
+    setFamily((current) => (picked.current && current !== AUTO_FAMILY ? current : list));
   }, [brandFamily, options]);
 
   // setConnected(false): whatever ran is over.
@@ -170,17 +224,15 @@ export default function EcuPage() {
     setProgress(null);
   }, [connected]);
 
-  // The fault texts and severities with the brand of the car.
+  // What each fault is and can be, for this brand and in this unit.
   useEffect(() => {
     for (const r of rows) {
       for (const d of r.dtcs) {
-        const key = `${brand}|${d.code}`;
+        const code = codeForHelp(d);
+        const key = helpKey(brand, r, code);
         if (asked.current.has(key)) continue;
         asked.current.add(key);
-        void call("lookup_dtc", { code: d.code, brand }).then(
-          (info) => setInfos((m) => ({ ...m, [key]: info })),
-          () => asked.current.delete(key),
-        );
+        void faultHelp(code, brand, unitOf(r)).then((help) => setInfos((m) => ({ ...m, [key]: help })));
       }
     }
   }, [rows, brand]);
@@ -190,10 +242,18 @@ export default function EcuPage() {
     setSelected(null);
     setStatus("");
     setEmptyText("");
+    setLeft("");
+    setBrandFamily(null);
+    setFamily(AUTO_FAMILY);
+    picked.current = false;
+    setClearLog(null);
   });
+
+  useBackendEvent("clear_progress", ({ line }) => setClearLog((log) => (log === null ? null : [...log, line])));
 
   useBackendEvent("uds_scan_started", ({ total, generic }) => {
     setRunning(true);
+    setLeft("");
     found.current.clear();
     setRows([]);
     setSelected(null);
@@ -220,8 +280,9 @@ export default function EcuPage() {
     setSelected((current) => (current === null ? unitKey(row) : current));
   });
 
-  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason }) => {
+  useBackendEvent("uds_scan_finished", ({ present, withFaults, cancelled, note, notAsked, reason, otherBus: rest, left: leftOutNow }) => {
     setRunning(false);
+    setLeft(leftOutNow ?? "");
     setProgress(null);
     if (note) {
       setStatus(note);
@@ -229,7 +290,9 @@ export default function EcuPage() {
       return;
     }
     let text = tr("%1 Steuergeräte gefunden, %2 davon mit Fehlern.", present, withFaults);
-    if (cancelled) text += ` ${tr("Abgebrochen.")}`;
+    // A new car read by itself makes way for another page: nobody cancelled it.
+    const goesOn = cancelled && readAllStore.get().madeWay;
+    if (cancelled) text += ` ${goesOn ? tr("Geht von selbst weiter.") : tr("Abgebrochen.")}`;
     if (present === 0) {
       text = tr(
         "Kein Steuergerät hat geantwortet. Manche Autos lassen über die Buchse nur das Motorsteuergerät antworten, dann hilft nur die Werkstatt.",
@@ -251,8 +314,8 @@ export default function EcuPage() {
       addScan(carId, units);
     }
     found.current.clear();
-    setStatus(text);
-    toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
+    setStatus(rest ? `${text} ${rest}` : text);
+    if (!goesOn) toast(text, withFaults > 0 || unread || notAsked ? "warning" : "success");
   });
 
   useBackendEvent("uds_left_out_result", ({ request, name, present }) => {
@@ -270,7 +333,7 @@ export default function EcuPage() {
   useAppEvent<string>("dev:page", (name) => {
     if (!name.startsWith("ecus-run")) return;
     navigate("ecus");
-    void call("scan_uds", { family: name.slice(9) });
+    void searchUnits(name.slice(9));
   });
 
   const current = selected === null ? undefined : rows.find((r) => isUnit(r, selected));
@@ -287,7 +350,14 @@ export default function EcuPage() {
       danger: true,
       icon: "trash",
     });
-    if (ok) void call("clear_uds_ecu", { request: r.request, response: r.response, extended29: r.extended29, name: r.name });
+    if (ok) void call("clear_uds_ecu", { request: r.request, response: r.response, extended29: r.extended29, bus: r.bus, name: r.name });
+  };
+
+  const clearEverywhere = async () => {
+    const clearAttempts = settings.clearAttempts > 0 ? settings.clearAttempts : 1;
+    if (!(await askClearEverywhere(clearAttempts))) return;
+    setClearLog([]);
+    void call("scan_all_ecus", { device: KKL_CONNECTION, clearAttempts });
   };
 
   return (
@@ -295,20 +365,23 @@ export default function EcuPage() {
       <PageHeader
         eyebrow={tr("Werkstatt")}
         title={tr("Alle Steuergeräte")}
-        subtitle={tr(
-          "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über das KKL-Kabel.",
+        subtitle={overKkl ? kkl("Fragt über das KKL-Kabel jedes bekannte Steuergerät nacheinander: Motor, ABS, Airbag, Klima, Kombi und mehr. Das dauert ein bis zwei Minuten. Solange pausieren die Werte des Motors, danach laufen sie von selbst weiter.") : tr(
+          "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über einen OBDLink oder das KKL-Kabel.",
         ) + cableNote()}
       />
       <TermStrip ids={noKklCable ? ["ecu", "uds", "can", "elm327"] : ["ecu", "uds", "can", "kwp", "elm327", "kkl"]} />
 
       <div className="ecu-bar">
-        <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={setFamily} />
+        {overKkl ? null : <Select className="ecu-family" aria-label={tu("Marke")} value={family} options={options} onChange={(key) => { picked.current = true; setFamily(key); }} />}
         <Button
           variant="primary"
           icon="search"
           disabled={!connected || running}
           busy={running}
-          onClick={() => void call("scan_uds", { family })}
+          onClick={() => {
+            setClearLog(null);
+            void searchUnits(family);
+          }}
         >
           {tr("Steuergeräte suchen")}
         </Button>
@@ -317,21 +390,53 @@ export default function EcuPage() {
             {tr("Abbrechen")}
           </Button>
         ) : null}
+        {overKkl && !kklOnlyReads ? (
+          <Button variant="danger" icon="trash" disabled={running} onClick={() => void clearEverywhere()}>
+            {t("caruspex::ScanPage", "Überall löschen")}
+          </Button>
+        ) : null}
       </div>
+      {overKkl && kklOnlyReads ? <div className="hint wrap">{onlyReadsNote()}</div> : null}
       {otherBus && !running ? (
         <div className="subtle ecu-status">
-          {tr(
-            "Der OBDLink schaltet für die Suche auf den anderen CAN-Bus der Buchse um und danach zurück. Live-Werte pausieren so lange.",
-          )}
+          {family.endsWith("@SWITCH")
+            ? tr(
+                "Nur für Adapter mit einem Schalter HS/MS: vor der Suche auf MS stellen, danach wieder auf HS. Caruspex kann ihn nicht selbst umlegen.",
+              )
+            : tr(
+                "Der OBDLink schaltet für die Suche auf den anderen CAN-Bus der Buchse um und danach zurück. Live-Werte pausieren so lange.",
+              )}
         </div>
       ) : null}
       {progress ? <Progress value={progress.total > 0 ? (100 * progress.value) / progress.total : 0} /> : null}
       {status && !(rows.length === 0 && status === emptyText) ? <div className="subtle ecu-status">{status}</div> : null}
 
-      {!running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
+      {clearLog && clearLog.length > 0 ? <div className="ws-log fade-in">{clearLog.join("\n")}</div> : null}
+
+      {!running && left ? (
+        <div className="ecu-bar fade-in">
+          <div className="hint wrap grow">
+            {left === "known"
+              ? tr("Gefragt wurden nur die Steuergeräte, die dieses Auto bei früheren Suchen hatte. So geht es schneller.")
+              : tr("Der Motor dieses Autos spricht TP 2.0 und kein UDS. Die Adressen für neuere Autos hat Caruspex deshalb ausgelassen.")}
+          </div>
+          <Button
+            icon="search"
+            disabled={!connected}
+            onClick={() => {
+              setClearLog(null);
+              void searchUnits(family, true);
+            }}
+          >
+            {tr("Vollständig suchen")}
+          </Button>
+        </div>
+      ) : null}
+
+      {!overKkl && !running && (rows.length > 0 || emptyText) && !noKklCable && speaksTp20(brandFamily, year) ? (
         <div className="hint wrap fade-in">
           {tr(
-            'VW, Audi, Seat und Skoda von etwa 2004 bis 2012: Viele Steuergeräte antworten dort nur über TP 2.0. Dafür das Auto über eine CAN-Schnittstelle verbinden und auf der Seite "%1" TP 2.0 wählen.',
+            'VW, Audi, Seat und Skoda bis etwa 2012: Caruspex fragt hier auch über TP 2.0. Manche Steuergeräte hängen nur an der K-Leitung. Mit einem OBDLink liest Caruspex sie gleich mit, sonst mit einem KKL-Kabel auf der Seite "%1".',
             t("caruspex::MainWindow", "Steuergeräte über KKL"),
           )}
         </div>
@@ -378,9 +483,10 @@ export default function EcuPage() {
                 const count = r.dtcs.length;
                 // A BMW keeps hundreds of old entries: only codes failing
                 // now, confirmed or pending count as faults.
-                const active = r.dtcs.filter(isActive).length;
+                // An older VW or Audi says itself which ones are there now.
+                const active = r.dtcs.filter(isOlderVag(r) ? (d) => d.testFailed : isActive).length;
                 const { tone, summary } = {
-                  active: { tone: "var(--bad)", summary: tr("%1 aktiv, %2 im Verlauf", active, count - active) },
+                  active: { tone: active > 0 ? "var(--bad)" : "var(--warn)", summary: active === 0 ? tr("nur Verlauf: %1", count) : tr("%1 aktiv, %2 im Verlauf", active, count - active) },
                   history: { tone: "var(--warn)", summary: tr("nur Verlauf: %1", count) },
                   clean: { tone: "var(--good)", summary: tr("in Ordnung") },
                   unread: { tone: "var(--text-muted)", summary: t("caruspex::DashboardPage", "Fehler nicht lesbar") },
@@ -400,7 +506,7 @@ export default function EcuPage() {
                       <span className="ecu-item-text">
                         <span className="ecu-item-name">{unitName(r)}</span>
                         <span className="ecu-item-sub">
-                          <span className="mono ltr">{hexId(r.request, r.extended29)}</span>
+                          <span className="mono ltr">{unitId(r)}</span>
                           {"  ·  "}
                           <span style={{ color: tone }}>{summary}</span>
                         </span>
@@ -417,7 +523,7 @@ export default function EcuPage() {
               <div>
                 <h2 className="page-title ecu-name">{unitName(current)}</h2>
                 <div className="hint">
-                  {tr("Anfrage %1, Antwort %2", hexId(current.request, current.extended29), hexId(current.response, current.extended29))}
+                  {current.bus === "kline" ? null : tr("Anfrage %1, Antwort %2", hexId(current.request, current.extended29), hexId(current.response, current.extended29))}
                 </div>
               </div>
               <div className="ecu-facts">
@@ -442,15 +548,17 @@ export default function EcuPage() {
                   <FindingRow icon="check-circle" tint="var(--good)" title={tr("Kein Fehler gespeichert")} />
                 ) : null}
                 {current.dtcs.map((d) => {
-                  const info = infos[`${brand}|${d.code}`];
-                  const text = info?.known ? info.text : d.text;
+                  const help = infos[helpKey(brand, current, codeForHelp(d))];
+                  const info = help?.info;
+                  const text = faultText(info, { code: d.code, text: d.text, unit: unitOf(current) });
                   const state: string[] = [];
                   if (d.testFailed) state.push(tr("gerade aktiv"));
                   if (d.confirmed) state.push(tr("gespeichert"));
                   else if (d.pending) state.push(tr("vorläufig"));
                   if (d.warningLamp) state.push(tr("Warnlampe an"));
                   let detail = state.join(" · ");
-                  if (d.failureText) detail = `${d.failureText} · ${detail}`;
+                  // The text of a code without a meaning has it already.
+                  if (d.failureText && info?.known !== false) detail = `${d.failureText} · ${detail}`;
                   if (info?.known && info.sourceNote) detail += ` · ${info.sourceNote}`;
                   if (info?.advice) detail += `\n${info.advice}`;
                   return (
@@ -465,18 +573,33 @@ export default function EcuPage() {
                           {text}
                         </>
                       }
-                      text={<span className="wrap">{detail}</span>}
+                      text={
+                        <>
+                          <span className="wrap">{detail}</span>
+                          <FaultCauses help={help} />
+                        </>
+                      }
                       meta={info?.severityLabel}
                     />
                   );
                 })}
               </div>
-              {current.dtcsRead && current.dtcs.length > 0 ? (
+              {current.dtcsRead && current.dtcs.length > 0 && !isOlderVag(current) ? (
                 <div>
                   <Button variant="danger" icon="trash" className="ecu-clear" onClick={() => void clearUnit(current)}>
                     {tr("Fehler dieses Steuergeräts löschen")}
                   </Button>
                 </div>
+              ) : null}
+              {current.bus === "kline" && overKkl ? (
+                <>
+                  <hr className="divider" />
+                  <h3 className="section-title">{t("caruspex::SettingsPage", "Messwerte")}</h3>
+                  <Suspense fallback={null}>
+                    <KklBlocks key={current.request} unit={current} disabled={running} />
+                    <KklMore unit={current} />
+                  </Suspense>
+                </>
               ) : null}
             </Card>
           ) : null}

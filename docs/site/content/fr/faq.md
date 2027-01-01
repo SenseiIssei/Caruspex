@@ -10,7 +10,7 @@ Pour la plupart des gens, un ELM327 USB avec une puce FTDI ou CH340, ou un OBDLi
 
 ## Est-ce que ça marchera avec ma voiture ?
 
-Toute voiture avec OBD-II ou EOBD fonctionne pour le moteur : en Europe, les voitures essence à partir de 2001 et les diesels à partir de 2004, aux États-Unis à partir de 1996. Les voitures plus anciennes du groupe VW à partir d'environ 1990 fonctionnent avec le câble KKL. La page **Véhicules** indique quelle méthode fonctionne pour une voiture donnée. Les motos à partir d'Euro 5 fonctionnent avec un câble adaptateur pour leur prise de diagnostic.
+Toute voiture avec OBD-II ou EOBD fonctionne pour le moteur : en Europe, les voitures essence à partir de 2001 et les diesels à partir de 2004, aux États-Unis à partir de 1996, au Japon les nouveaux modèles à partir d'octobre 2008. Les voitures plus anciennes du groupe VW à partir d'environ 1990 fonctionnent avec le câble KKL. La page **Véhicules** indique quelle méthode fonctionne pour une voiture donnée. Les motos à partir d'Euro 5 fonctionnent avec un câble adaptateur pour leur prise de diagnostic.
 
 ## A-t-il été testé sur ma voiture ?
 

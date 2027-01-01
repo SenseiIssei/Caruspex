@@ -1,0 +1,10 @@
+{
+ "c-vagunits-1": "Jalur K pada VW, Audi, Seat, dan Skoda lama memerlukan OBDLink atau kabel KKL.",
+ "c-vagunits-2": "Unit kontrol lain",
+ "c-vagunits-3": "ABS, airbag, dan unit kontrol lain punya memori kesalahan sendiri. Cari dulu semua unit kontrol, lalu periksa lagi di sini.",
+ "c-vagunits-4": "Unit kontrol lain juga tanpa kesalahan",
+ "c-vagunits-5": "Pencarian di semua unit kontrol tidak menemukan kesalahan tersimpan.",
+ "c-vagunits-6": "Kesalahan di masing-masing unit kontrol: %1",
+ "c-vagunits-7": "%1. Lampu mesin sering tidak menunjukkan kesalahan ini. Sebagian sudah lama, misalnya karena aki lemah. Setelah dihapus dan dicoba jalan, terlihat mana yang muncul lagi.",
+ "c-vagunits-8": "Sejak kapan ada kesalahan di unit kontrol, dan apakah pernah diperiksa?"
+}

@@ -1164,6 +1164,15 @@ COMMAND_FIXES: dict[tuple[str, str, str], dict | None] = {
     # sets and in the recorded answers of the ZOE and the Scenic, not at DA.
     **{(f"Renault-{_model}", "DADB", _request): {"rax": "DAF1DB"}
        for _model in ("Captur", "Clio", "Symbioz") for _request in ("229002", "229003", "2291C8")},
+    # The engine answers at 7E8, as in every other set and in the recorded
+    # answers of these four. 7D8 is the front radar.
+    **{(f"Kia-{_model}", "7E0", _request): {"rax": "7E8"}
+       for _model in ("Carens", "Seltos", "Sonet", "Soul") for _request in ("2101", "2118")},
+    # The navigation answers at 7D8, as at every other Toyota. 7DA is the
+    # hybrid control.
+    ("Toyota-RAV4-Hybrid", "7D0", "2162"): {"rax": "7D8"},
+    # No unit named. The recorded answers of 2023 and 2025 come from 17FE007B.
+    ("Audi-Q4-e-tron", "FC00", "22028C"): {"rax": "FE007B"},
     # Formulas of Toyota at Suzuki. OBDb's lists of what a recorded car
     # supports have ten of these requests as refused by the Splash of 2014, the
     # Jimny of 2022 and 2025, the SX4 of 2010 and the Swift of four years. The
@@ -2152,6 +2161,18 @@ def drop_left_out(name: str, sets: dict, left: dict[str, str]) -> int:
     return dropped
 
 
+def name_volkswagen_unit(command: dict) -> None:
+    """The units of the Volkswagen group with 29 bit are asked at 17FC00xx and
+    answer at 17FE00xx, xx is the unit (evDash and id3esp32obd2 ask and hear
+    them that way, etron-gt-obd-reference says so for all). OBDb leaves the
+    unit out of the request of some commands, which then went to F1, although
+    its recorded answers come from 17FE0076. It also expects the answers of
+    the drive unit 7C from the battery 7B, and no recording has one."""
+    unit = (command.get("tst") or command.get("rax", "")[-2:]).upper()
+    if command["hdr"].upper() == "FC00" and unit:
+        command.update(pri="17", tst=unit, rax=f"FE00{unit}")
+
+
 def load_repo(name: str) -> dict | None:
     folder = os.path.join(CACHE, name)
     meta_path = os.path.join(folder, "meta.json")
@@ -2204,6 +2225,8 @@ def load_repo(name: str) -> dict | None:
             if seen != fixes:
                 raise SystemExit(f"error: COMMAND_FIXES of {name} misses {sorted(fixes - seen)[:3]}")
             sets[path]["commands"] = kept
+        for command in sets[path].get("commands") or []:
+            name_volkswagen_unit(command)
     gens_path = os.path.join(folder, "generations.yaml")
     gens = generations(io.open(gens_path, encoding="utf-8").read()) if os.path.exists(gens_path) else []
     return {"name": name, "sets": sets, "generations": gens, "test_years": meta["test_years"],
@@ -2395,8 +2418,15 @@ def command_key(cmd: dict) -> tuple:
 # those of the battery. generations.yaml lists only the petrol car of 2010.
 # The GR Supra is on sale in Europe since 2019; OBDb counts US model years, from
 # 2020, and also lists the Supra of 1993 to 2002, which has nothing of BMW.
-FIRST_YEAR = {"VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024,
+#
+# The Astra has one recorded car with values of the maker, one of 2019 (commit
+# bb9b9e29b83d, 204 commands). That is the Astra K; OBDb gives the values to
+# all cars from 2009 to 2022. The K came out late in 2015 and was followed in
+# 2021 by a car with the electronics of Peugeot, so the pack covers 2016 to
+# 2021. What only the Cruze, the Peugeot 308 or a forum says is in left-out.csv.
+FIRST_YEAR = {"VauxhallOpel-Astra": 2016, "VauxhallOpel-Corsa-e": 2020, "VauxhallOpel-Mokka": 2020, "Acura-ZDX": 2024,
               "Toyota-GR-Supra": 2019}
+END_YEAR = {"VauxhallOpel-Astra": 2021}
 
 # The OBD-II socket is required in the USA from model year 1996 on. OBDb lists
 # all generations of a model, the Fiat 500 from 1957 on.
@@ -2450,6 +2480,8 @@ def year_segments(repo: dict) -> tuple[list[tuple[int, int, tuple]], set]:
         lo = hi = 0
         open_low = True
     top = min(max([hi] + [b + 1 for b in bounds]), LAST_YEAR) if open_high else hi
+    if repo["name"] in END_YEAR:
+        top, open_high = END_YEAR[repo["name"]], False
 
     def commands_for(year: int) -> tuple:
         path = default if default in sets else sorted(sets)[0]
@@ -2884,7 +2916,7 @@ def impossible_text() -> str:
         return ", ".join(sorted({f"{header} {request[:2]} {request[2:]}" for (header, request, _, _), bounds
                                  in IMPOSSIBLE.items() if (bounds is not None) == kept}))
     years = ", ".join(sorted({repo for repo, _, _ in COMMAND_YEARS}))
-    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 00, 21 01 or 21 28 of {years} only for some years or not at all. COMMAND_FIXES: {', '.join(sorted({repo for repo, _, _ in COMMAND_FIXES}))}, some requests to another unit or with another answer address, or left out. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
+    return f"left out: {requests(False)}; bounded: {requests(True)}. COMMAND_YEARS: 21 00, 21 01 or 21 28 of {years} only for some years or not at all. COMMAND_FIXES: {', '.join(sorted({repo for repo, _, _ in COMMAND_FIXES}))}, some requests to another unit or with another answer address, or left out. Commands of the Volkswagen group at 17FC00xx: the unit named in the request and in the answer address. FROM_YEAR_FMT: the cells of the Volkswagen-e-Golf (22 1E40 to 22 1E97) from 2017 on, as OVMS reads them (MIT)"
 
 
 def corrections_text() -> str:

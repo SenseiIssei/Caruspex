@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: c7a1a49f -->
 # Zdroje dat a licence
 
 ## Program
@@ -19,6 +19,7 @@ aplikace.
 | Kódy motorů | Wikipedie | CC BY-SA 4.0 |
 | Kódy výrobce z VIN | NHTSA, Wikidata, Wikibooks | volné dílo, CC0, CC BY-SA 4.0 |
 | Rozměry | datové listy výrobců, Wikidata, nizozemský registr vozidel [RDW](https://opendata.rdw.nl) | fakta, CC0 |
+| Čínské, japonské a korejské názvy aut | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | Svolávací akce | RDW a NHTSA | CC0, volné dílo |
 | Písma | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Mises à jour et vérification
 
 ## Les mises à jour dans l'application
@@ -10,8 +10,9 @@ Une nouvelle version allume un bouton dans la barre de titre et ne vous interrom
 | Paquet | Comment il se met à jour |
 |---|---|
 | Windows, AppImage, macOS | un clic dans l'application, ou tout seul si vous activez cette option |
-| .deb, Android | l'application indique qu'une version plus récente existe et ouvre la page des versions |
-| Version d'essai iPhone | via TestFlight d'Apple |
+| .deb | l'application indique qu'une version plus récente existe et ouvre la page des versions |
+| Android | l'application signale qu'il y a une nouvelle version et le navigateur télécharge l'APK ; ouvrez-le pour l'installer |
+| Version d'essai iPhone | l'application le signale et ouvre TestFlight |
 
 Une mise à jour n'est installée que si sa signature correspond à l'une des **deux clés publiques intégrées à l'application** : la clé de publication, ou une clé de secours conservée hors ligne pour le cas où la première serait perdue. Une copie que vous compilez vous-même ne cherche jamais de mises à jour.
 

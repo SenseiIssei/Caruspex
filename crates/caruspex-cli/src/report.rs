@@ -3,15 +3,15 @@
 //!
 //! Languages: the PDF uses the standard fonts with WinAnsiEncoding (see
 //! caruspex-pdf's encoding module for why nothing is embedded). Eight of
-//! the 18 languages fit into it completely; for the others the report is
+//! the 20 languages fit into it completely; for the others the report is
 //! written in English with a one-line note on stderr, instead of a page
 //! full of question marks. A test checks the eight against their catalogs.
 
 use caruspex_analysis::common::{Level, format_number};
-use caruspex_data::dtc::lookup_dtc;
+use caruspex_data::dtc::{FaultUnit, lookup_dtc};
 use caruspex_data::dtc_location::locate_dtc;
 use caruspex_data::severity::{Severity, severity_label};
-use caruspex_i18n::{Language, l, language, language_info, languages};
+use caruspex_i18n::{Language, l, language, language_from_code, language_info, languages};
 use caruspex_link::Elm327;
 use caruspex_pdf::{A4_HEIGHT, A4_WIDTH, Cell, Color, Document, Flow, Font, Margins, Style, Table};
 use caruspex_protocols::lifetime::LAYOUT_CONFIRMED;
@@ -19,7 +19,7 @@ use caruspex_protocols::{LifetimeValues, MonitorResult, Obd2};
 use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 
-use crate::commands::{HealthRun, fault_details, fault_level, run_health};
+use crate::commands::{HealthRun, could_be, fault_details, fault_level, run_health};
 use crate::out::{flush, say, say_err};
 
 /// The languages whose letters WinAnsi has: German, English and the
@@ -43,16 +43,15 @@ pub(crate) fn report_language(code: &str) -> Result<(Language, Option<String>), 
         return Ok((Language::English, None));
     }
     let short = code.to_ascii_lowercase();
-    let Some(info) = languages()
-        .iter()
-        .find(|i| i.code == short.split(['-', '_']).next().unwrap_or(""))
-    else {
+    let short = short.split(['-', '_']).next().unwrap_or("");
+    if !languages().iter().any(|i| i.code == short) {
         let codes: Vec<&str> = languages().iter().map(|i| i.code).collect();
         return Err(format!(
             "Unknown language: {code} (one of {})",
             codes.join(", ")
         ));
-    };
+    }
+    let info = language_info(language_from_code(code));
     if PDF_LANGUAGES.contains(&info.id) {
         return Ok((info.id, None));
     }
@@ -300,7 +299,17 @@ pub(crate) fn collect(obd: &mut Obd2, seconds: i32, progress: &dyn Fn(&str)) -> 
                 ReportFault {
                     code: f.full_code(),
                     kind: f.kind.clone(),
-                    details: fault_details(f),
+                    details: {
+                        let mut lines = fault_details(f);
+                        lines.extend(could_be(
+                            &f.full_code(),
+                            &vin.code_brand,
+                            FaultUnit::default(),
+                            // The paper has little room.
+                            2,
+                        ));
+                        lines
+                    },
                     text,
                     level: fault_level(info.severity, &f.kind),
                     zone: locate_dtc(&f.code, &vin.code_brand).name,
@@ -564,7 +573,7 @@ pub(crate) fn build(data: &ReportData) -> Document {
         flow.paragraph(l("Kein Fehler gespeichert.", "No faults stored."), BODY);
     } else {
         let t = table(
-            &[0.12, 0.15, 0.12, 0.41, 0.20],
+            &[0.09, 0.13, 0.09, 0.54, 0.15],
             &[
                 l("Code", "Code"),
                 l("Art", "Type"),
@@ -706,7 +715,7 @@ pub(crate) fn build(data: &ReportData) -> Document {
         section_with_table(&mut flow, l("Bauteilprüfung", "Component monitoring"), &t);
     }
 
-    flow.space(18.0);
+    flow.space(8.0);
     flow.paragraph(
         l(
             "Erstellt mit Caruspex, freie Fahrzeugdiagnose. Der Bericht gibt wieder, was die Steuergeräte gemeldet haben. Er ersetzt keine Prüfung in der Werkstatt.",
@@ -849,7 +858,8 @@ mod tests {
     #[test]
     fn the_other_languages_really_need_other_letters() {
         for info in languages() {
-            if PDF_LANGUAGES.contains(&info.id) {
+            // Traditional Chinese has no files, it is made from the simplified.
+            if PDF_LANGUAGES.contains(&info.id) || info.id == Language::TraditionalChinese {
                 continue;
             }
             let missing = catalog_texts(info.code)
@@ -876,6 +886,8 @@ mod tests {
         let (lang, note) = report_language("ja").unwrap();
         assert_eq!(lang, Language::English);
         assert!(note.unwrap().contains("(ja)"));
+        let note = report_language("zh-TW").unwrap().1;
+        assert!(note.unwrap().contains("(zh-Hant)"));
         assert!(report_language("pl").unwrap().1.is_some());
         assert!(
             report_language("xx")

@@ -34,7 +34,7 @@ Caruspex पहचाने गए ब्रांड की पतों की
 |---|---|
 | लगभग 2008 से ज़्यादातर गाड़ियाँ | CAN पर ELM327 या OBDLink (UDS) |
 | लगभग 2004 से 2012 की VW, Audi, Seat, Skoda | एडैप्टर या CAN इंटरफ़ेस पर VW TP 2.0 |
-| लगभग 1990 से 2004 की VW, Audi, Seat, Skoda | KKL केबल, देखें [पुरानी VW और BMW गाड़ियाँ](Older-VW-and-BMW-cars.md) |
+| लगभग 1990 से 2004 की VW, Audi, Seat, Skoda | OBDLink, KKL केबल, देखें [पुरानी VW और BMW गाड़ियाँ](Older-VW-and-BMW-cars.md) |
 | F सीरीज़ से BMW और Mini | ENET केबल या ELM327 |
 | DoIP वाली गाड़ियाँ, लगभग 2016 से | नेटवर्क केबल; पतों की सूचियाँ अभी छोटी हैं |
 | ट्रक और बस | SAE J1939 |

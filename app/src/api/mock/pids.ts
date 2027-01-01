@@ -66,6 +66,8 @@ const SPECS: Spec[] = [
     value: (_s, car, t) => (car.storedCodes(t).length > 0 ? 1 : 0), text: onOff },
   { key: 0x101, de: "Anzahl gespeicherter Fehlercodes", en: "Number of stored trouble codes", unit: "", category: DIAG, min: 0, max: 20,
     value: (_s, car, t) => car.storedCodes(t).length },
+  { key: 0x201, de: "Motorart laut Steuergerät", en: "Engine type reported by the ECU", unit: "", category: DIAG, min: 0, max: 0,
+    value: () => 0, text: () => L("Benziner (Fremdzünder)", "Gasoline (spark ignition)") },
   { key: 0x03, de: "Gemischregelung", en: "Fuel system status", unit: "", category: FUEL, min: 0, max: 0,
     value: (s) => s.fuelStatus, text: fuelStatusText },
   { key: 0x04, de: "Motorlast berechnet", en: "Calculated engine load", unit: "%", category: ENGINE, min: 0, max: 100,
@@ -90,12 +92,16 @@ const SPECS: Spec[] = [
     value: (s) => q(s.maf, 0.01) },
   { key: 0x11, de: "Drosselklappenstellung", en: "Throttle position", unit: "%", category: AIR, min: 0, max: 100,
     value: (s) => q(s.throttleAbs, 100 / 255) },
+  { key: 0x13, de: "Verbaute Lambdasonden", en: "Oxygen sensors fitted", unit: "", category: DIAG, min: 0, max: 0,
+    value: () => 3, text: () => `${L("Bank ", "bank ")}1${L(": Sonde ", ": sensor ")}1, 2` },
   { key: 0x14, de: `${b1s1.de}, Spannung`, en: `${b1s1.en}, voltage`, unit: "V", category: EXHAUST, min: 0, max: 1.275,
     value: (s) => q(s.o2up, 0.005) },
   { key: 0x114, de: `${b1s1.de}, Gemischkorrektur`, en: `${b1s1.en}, fuel trim`, unit: "%", category: EXHAUST, min: -30, max: 30,
     value: (s) => q(s.stft, 100 / 128) },
   { key: 0x15, de: `${b1s2.de}, Spannung`, en: `${b1s2.en}, voltage`, unit: "V", category: EXHAUST, min: 0, max: 1.275,
     value: (s) => q(s.o2down, 0.005) },
+  { key: 0x1c, de: "Abgasnorm des Steuergeräts", en: "OBD standard of the ECU", unit: "", category: DIAG, min: 0, max: 0,
+    value: () => 6, text: () => L("EOBD (Europa)", "EOBD (Europe)") },
   { key: 0x1f, de: "Laufzeit seit Motorstart", en: "Run time since engine start", unit: "s", category: VEHICLE, min: 0, max: 7200,
     value: (s) => Math.floor(s.runTime) },
   { key: 0x21, de: "Strecke mit Fehlerlampe an", en: "Distance with MIL on", unit: "km", category: DIAG, min: 0, max: 65535,
@@ -150,6 +156,10 @@ const SPECS: Spec[] = [
     value: () => 1148 },
   { key: 0x17f, de: "Motorlaufzeit im Leerlauf", en: "Total idle run time", unit: "h", category: VEHICLE, min: 0, max: 20000,
     value: () => 826500 / 3600 },
+  { key: 0xa4, de: "Eingelegter Gang", en: "Transmission actual gear", unit: "", category: VEHICLE, min: 0, max: 10,
+    value: (s) => (s.phase === "off" ? 0 : s.gear), text: (v) => (v === 0 ? L("Leerlauf", "neutral") : `${L("Gang ", "gear ")}${v}`) },
+  { key: 0x1a4, de: "Übersetzung des Gangs", en: "Actual gear ratio", unit: "", category: VEHICLE, min: 0, max: 6,
+    value: (s) => (s.phase === "off" ? 0 : q(s.gearRatio, 0.001)) },
   { key: 0xa6, de: "Kilometerstand", en: "Odometer", unit: "km", category: VEHICLE, min: 0, max: 1,
     value: (s) => q(s.odometer, 0.1) },
 ];
@@ -160,7 +170,7 @@ const BY_KEY = new Map(SPECS.map((s) => [s.key, s]));
 export const SUPPORTED_PIDS = [
   0x01, 0x03, 0x04, 0x05, 0x06, 0x07, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f, 0x10, 0x11, 0x13, 0x14, 0x15, 0x1c,
   0x1f, 0x21, 0x23, 0x2f, 0x30, 0x31, 0x33, 0x3c, 0x41, 0x42, 0x43, 0x44, 0x45, 0x46, 0x47, 0x49, 0x4a,
-  0x4c, 0x4d, 0x4e, 0x51, 0x5c, 0x5e, 0x61, 0x62, 0x63, 0x7f, 0xa6,
+  0x4c, 0x4d, 0x4e, 0x51, 0x5c, 0x5e, 0x61, 0x62, 0x63, 0x7f, 0xa4, 0xa6,
 ];
 
 // defaultLivePids() of data/Pids.cpp.

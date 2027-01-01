@@ -6,33 +6,33 @@
  },
  {
   "id": "c1751",
-  "de": "Saugrohrklappen Bank 1 - Steuerkreis Spannung zu hoch",
-  "en": "Intake manifold runner control bank 1 - control circuit high"
+  "de": "Saugrohrklappen Bank 1 - Spannung im Steuerkreis zu hoch",
+  "en": "Intake manifold runner control bank 1 - control circuit voltage too high"
  },
  {
   "id": "c1752",
-  "de": "Saugrohrklappen Bank 1 - Steuerkreis Spannung zu niedrig",
-  "en": "Intake manifold runner control bank 1 - control circuit low"
+  "de": "Saugrohrklappen Bank 1 - Spannung im Steuerkreis zu niedrig",
+  "en": "Intake manifold runner control bank 1 - control circuit voltage too low"
  },
  {
   "id": "c1753",
-  "de": "Saugrohrklappen Bank 1 - Steuerkreis oder Unterbrechung",
-  "en": "Intake manifold runner control bank 1 - control circuit/open"
+  "de": "Saugrohrklappen Bank 1 - Steuerkreis gestört oder unterbrochen",
+  "en": "Intake manifold runner control bank 1 - control circuit faulty or interrupted"
  },
  {
   "id": "c1754",
-  "de": "Saugrohrklappen Bank 2 - Steuerkreis Spannung zu hoch",
-  "en": "Intake manifold runner control bank 2 - control circuit high"
+  "de": "Saugrohrklappen Bank 2 - Spannung im Steuerkreis zu hoch",
+  "en": "Intake manifold runner control bank 2 - control circuit voltage too high"
  },
  {
   "id": "c1755",
-  "de": "Saugrohrklappen Bank 2 - Steuerkreis Spannung zu niedrig",
-  "en": "Intake manifold runner control bank 2 - control circuit low"
+  "de": "Saugrohrklappen Bank 2 - Spannung im Steuerkreis zu niedrig",
+  "en": "Intake manifold runner control bank 2 - control circuit voltage too low"
  },
  {
   "id": "c1756",
-  "de": "Saugrohrklappen Bank 2 - Steuerkreis oder Unterbrechung",
-  "en": "Intake manifold runner control bank 2 - control circuit/open"
+  "de": "Saugrohrklappen Bank 2 - Steuerkreis gestört oder unterbrochen",
+  "en": "Intake manifold runner control bank 2 - control circuit faulty or interrupted"
  },
  {
   "id": "c1757",
@@ -56,83 +56,83 @@
  },
  {
   "id": "c1761",
-  "de": "Saugrohrklappen-Positionssensor Bank 1 - Stromkreis",
-  "en": "Intake manifold runner position sensor/switch bank 1 - circuit"
+  "de": "Saugrohrklappen-Positionssensor Bank 1 - Fehler im Stromkreis",
+  "en": "Intake manifold runner position sensor/switch bank 1 - circuit fault"
  },
  {
   "id": "c1762",
   "de": "Saugrohrklappen-Positionssensor Bank 1 - Signal zu hoch",
-  "en": "Intake manifold runner position sensor/switch bank 1 - circuit high"
+  "en": "Intake manifold runner position sensor/switch bank 1 - circuit voltage too high"
  },
  {
   "id": "c1763",
   "de": "Saugrohrklappen-Positionssensor Bank 1 - Signal setzt zeitweise aus",
-  "en": "Intake manifold runner position sensor/switch bank 1 - circuit intermittent"
+  "en": "Intake manifold runner position sensor/switch bank 1 - circuit drops out at times"
  },
  {
   "id": "c1764",
   "de": "Saugrohrklappen-Positionssensor Bank 1 - Signal zu niedrig",
-  "en": "Intake manifold runner position sensor/switch bank 1 - circuit low"
+  "en": "Intake manifold runner position sensor/switch bank 1 - circuit voltage too low"
  },
  {
   "id": "c1765",
   "de": "Saugrohrklappen-Positionssensor Bank 1 - Signal unplausibel",
-  "en": "Intake manifold runner position sensor/switch bank 1 - circuit range/performance"
+  "en": "Intake manifold runner position sensor/switch bank 1 - implausible signal"
  },
  {
   "id": "c1766",
-  "de": "Saugrohrklappen-Positionssensor Bank 2 - Stromkreis",
-  "en": "Intake manifold runner position sensor/switch bank 2 - circuit"
+  "de": "Saugrohrklappen-Positionssensor Bank 2 - Fehler im Stromkreis",
+  "en": "Intake manifold runner position sensor/switch bank 2 - circuit fault"
  },
  {
   "id": "c1767",
   "de": "Saugrohrklappen-Positionssensor Bank 2 - Signal zu hoch",
-  "en": "Intake manifold runner position sensor/switch bank 2 - circuit high"
+  "en": "Intake manifold runner position sensor/switch bank 2 - circuit voltage too high"
  },
  {
   "id": "c1768",
   "de": "Saugrohrklappen-Positionssensor Bank 2 - Signal setzt zeitweise aus",
-  "en": "Intake manifold runner position sensor/switch bank 2 - circuit intermittent"
+  "en": "Intake manifold runner position sensor/switch bank 2 - circuit drops out at times"
  },
  {
   "id": "c1769",
   "de": "Saugrohrklappen-Positionssensor Bank 2 - Signal zu niedrig",
-  "en": "Intake manifold runner position sensor/switch bank 2 - circuit low"
+  "en": "Intake manifold runner position sensor/switch bank 2 - circuit voltage too low"
  },
  {
   "id": "c1770",
   "de": "Saugrohrklappen-Positionssensor Bank 2 - Signal unplausibel",
-  "en": "Intake manifold runner position sensor/switch bank 2 - circuit range/performance"
+  "en": "Intake manifold runner position sensor/switch bank 2 - implausible signal"
  },
  {
   "id": "c1771",
-  "de": "Saugrohrumschaltung Bank 1 - Steuerkreis Spannung zu hoch",
-  "en": "Intake manifold tuning valve bank 1 - control circuit high"
+  "de": "Saugrohrumschaltung Bank 1 - Spannung im Steuerkreis zu hoch",
+  "en": "Intake manifold tuning valve bank 1 - control circuit voltage too high"
  },
  {
   "id": "c1772",
-  "de": "Saugrohrumschaltung Bank 1 - Steuerkreis Spannung zu niedrig",
-  "en": "Intake manifold tuning valve bank 1 - control circuit low"
+  "de": "Saugrohrumschaltung Bank 1 - Spannung im Steuerkreis zu niedrig",
+  "en": "Intake manifold tuning valve bank 1 - control circuit voltage too low"
  },
  {
   "id": "c1773",
-  "de": "Saugrohrumschaltung Bank 1 - Steuerkreis oder Unterbrechung",
-  "en": "Intake manifold tuning valve bank 1 - control circuit/open"
+  "de": "Saugrohrumschaltung Bank 1 - Steuerkreis gestört oder unterbrochen",
+  "en": "Intake manifold tuning valve bank 1 - control circuit faulty or interrupted"
  },
  {
   "id": "c1774",
-  "de": "Saugrohrumschaltung Bank 2 - Steuerkreis Spannung zu hoch",
-  "en": "Intake manifold tuning valve bank 2 - control circuit high"
+  "de": "Saugrohrumschaltung Bank 2 - Spannung im Steuerkreis zu hoch",
+  "en": "Intake manifold tuning valve bank 2 - control circuit voltage too high"
  },
  {
   "id": "c1775",
-  "de": "Saugrohrumschaltung Bank 2 - Steuerkreis Spannung zu niedrig",
-  "en": "Intake manifold tuning valve bank 2 - control circuit low"
+  "de": "Saugrohrumschaltung Bank 2 - Spannung im Steuerkreis zu niedrig",
+  "en": "Intake manifold tuning valve bank 2 - control circuit voltage too low"
  },
  {
   "id": "c1776",
-  "de": "Saugrohrumschaltung Bank 2 - Steuerkreis oder Unterbrechung",
-  "en": "Intake manifold tuning valve bank 2 - control circuit/open"
+  "de": "Saugrohrumschaltung Bank 2 - Steuerkreis gestört oder unterbrochen",
+  "en": "Intake manifold tuning valve bank 2 - control circuit faulty or interrupted"
  },
  {
   "id": "c1777",
@@ -141,42 +141,42 @@
  },
  {
   "id": "c1778",
-  "de": "Magnetventil Ventilsteuerung Einlass Bank 1 - Stromkreis",
-  "en": "Intake valve control solenoid bank 1 - circuit"
+  "de": "Magnetventil Ventilsteuerung Einlass Bank 1 - Fehler im Stromkreis",
+  "en": "Intake valve control solenoid bank 1 - circuit fault"
  },
  {
   "id": "c1779",
   "de": "Magnetventil Ventilsteuerung Einlass Bank 1 - Spannung zu hoch",
-  "en": "Intake valve control solenoid bank 1 - circuit high"
+  "en": "Intake valve control solenoid bank 1 - circuit voltage too high"
  },
  {
   "id": "c1780",
   "de": "Magnetventil Ventilsteuerung Einlass Bank 1 - Spannung zu niedrig",
-  "en": "Intake valve control solenoid bank 1 - circuit low"
+  "en": "Intake valve control solenoid bank 1 - circuit voltage too low"
  },
  {
   "id": "c1781",
-  "de": "Magnetventil Ventilsteuerung Einlass Bank 2 - Stromkreis",
-  "en": "Intake valve control solenoid bank 2 - circuit"
+  "de": "Magnetventil Ventilsteuerung Einlass Bank 2 - Fehler im Stromkreis",
+  "en": "Intake valve control solenoid bank 2 - circuit fault"
  },
  {
   "id": "c1782",
   "de": "Magnetventil Ventilsteuerung Einlass Bank 2 - Spannung zu hoch",
-  "en": "Intake valve control solenoid bank 2 - circuit high"
+  "en": "Intake valve control solenoid bank 2 - circuit voltage too high"
  },
  {
   "id": "c1783",
   "de": "Magnetventil Ventilsteuerung Einlass Bank 2 - Spannung zu niedrig",
-  "en": "Intake valve control solenoid bank 2 - circuit low"
+  "en": "Intake valve control solenoid bank 2 - circuit voltage too low"
  },
  {
   "id": "c1784",
-  "de": "Ventilsteuerung Einlass Magnetventil Bank 1 - Funktion",
+  "de": "Ventilsteuerung Einlass Magnetventil Bank 1 - arbeitet nicht wie vorgesehen",
   "en": "Intake valve control solenoid circuit range/performance - bank 1"
  },
  {
   "id": "c1785",
-  "de": "Ventilsteuerung Einlass Magnetventil Bank 2 - Funktion",
+  "de": "Ventilsteuerung Einlass Magnetventil Bank 2 - arbeitet nicht wie vorgesehen",
   "en": "Intake valve control solenoid circuit range/performance - bank 2"
  },
  {
@@ -191,37 +191,37 @@
  },
  {
   "id": "c1788",
-  "de": "Zwischenwellen-Drehzahlsensor A - Stromkreis",
-  "en": "Intermediate shaft speed sensor A - circuit"
+  "de": "Zwischenwellen-Drehzahlsensor A - Fehler im Stromkreis",
+  "en": "Intermediate shaft speed sensor A - circuit fault"
  },
  {
   "id": "c1789",
   "de": "Zwischenwellen-Drehzahlsensor A - Signal setzt zeitweise aus",
-  "en": "Intermediate shaft speed sensor A - circuit intermittent"
+  "en": "Intermediate shaft speed sensor A - circuit drops out at times"
  },
  {
   "id": "c1790",
   "de": "Zwischenwellen-Drehzahlsensor A - kein Signal",
-  "en": "Intermediate shaft speed sensor A - circuit no signal"
+  "en": "Intermediate shaft speed sensor A - no signal"
  },
  {
   "id": "c1791",
   "de": "Zwischenwellen-Drehzahlsensor A - Signal unplausibel",
-  "en": "Intermediate shaft speed sensor A - circuit range/performance"
+  "en": "Intermediate shaft speed sensor A - implausible signal"
  },
  {
   "id": "c1792",
-  "de": "Steuergerät - Analog-Digital-Wandlung Funktion",
+  "de": "Steuergerät - Analog-Digital-Wandlung arbeitet nicht wie vorgesehen",
   "en": "Internal control module A/D processing performance"
  },
  {
   "id": "c1793",
-  "de": "Steuergerät - Fahrpedalauswertung Funktion",
+  "de": "Steuergerät - Fahrpedalauswertung arbeitet nicht wie vorgesehen",
   "en": "Internal control module accelerator pedal position performance"
  },
  {
   "id": "c1794",
-  "de": "Steuergerät - Motordrehzahlauswertung Funktion",
+  "de": "Steuergerät - Motordrehzahlauswertung arbeitet nicht wie vorgesehen",
   "en": "Internal control module engine RPM performance"
  },
  {
@@ -231,7 +231,7 @@
  },
  {
   "id": "c1796",
-  "de": "Steuergerät - Hauptprozessor Funktion",
+  "de": "Steuergerät - Hauptprozessor arbeitet nicht wie vorgesehen",
   "en": "Internal control module main processor performance"
  },
  {
@@ -241,7 +241,7 @@
  },
  {
   "id": "c1798",
-  "de": "Steuergerät - Überwachungsprozessor Funktion",
+  "de": "Steuergerät - Überwachungsprozessor arbeitet nicht wie vorgesehen",
   "en": "Internal control module monitoring processor performance"
  },
  {
@@ -261,7 +261,7 @@
  },
  {
   "id": "c1802",
-  "de": "Steuergerät - Drehmomentberechnung Funktion",
+  "de": "Steuergerät - Drehmomentberechnung arbeitet nicht wie vorgesehen",
   "en": "Internal control module torque calculation performance"
  },
  {
@@ -336,7 +336,7 @@
  },
  {
   "id": "c1817",
-  "de": "Wechselrichter A - Kühlung Funktion",
+  "de": "Wechselrichter A - Kühlung arbeitet nicht wie vorgesehen",
   "en": "Inverter A cooling system performance"
  },
  {
@@ -561,28 +561,28 @@
  },
  {
   "id": "c1862",
-  "de": "Klopfsensor 1 (Bank 1 oder einziger Sensor) - Stromkreis",
-  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit"
+  "de": "Klopfsensor 1 (Bank 1 oder einziger Sensor) - Fehler im Stromkreis",
+  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit fault"
  },
  {
   "id": "c1863",
   "de": "Klopfsensor 1 (Bank 1 oder einziger Sensor) - Signal zu hoch",
-  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit high"
+  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit voltage too high"
  },
  {
   "id": "c1864",
   "de": "Klopfsensor 1 (Bank 1 oder einziger Sensor) - Signal setzt zeitweise aus",
-  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit intermittent"
+  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit drops out at times"
  },
  {
   "id": "c1865",
   "de": "Klopfsensor 1 (Bank 1 oder einziger Sensor) - Signal zu niedrig",
-  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit low"
+  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit voltage too low"
  },
  {
   "id": "c1866",
   "de": "Klopfsensor 1 (Bank 1 oder einziger Sensor) - Signal unplausibel",
-  "en": "Knock sensor 1 (bank 1 or single sensor) - circuit range/performance"
+  "en": "Knock sensor 1 (bank 1 or single sensor) - implausible signal"
  },
  {
   "id": "c1867",
@@ -591,28 +591,28 @@
  },
  {
   "id": "c1868",
-  "de": "Klopfsensor 2 (Bank 2) - Stromkreis",
-  "en": "Knock sensor 2 (bank 2) - circuit"
+  "de": "Klopfsensor 2 (Bank 2) - Fehler im Stromkreis",
+  "en": "Knock sensor 2 (bank 2) - circuit fault"
  },
  {
   "id": "c1869",
   "de": "Klopfsensor 2 (Bank 2) - Signal zu hoch",
-  "en": "Knock sensor 2 (bank 2) - circuit high"
+  "en": "Knock sensor 2 (bank 2) - circuit voltage too high"
  },
  {
   "id": "c1870",
   "de": "Klopfsensor 2 (Bank 2) - Signal setzt zeitweise aus",
-  "en": "Knock sensor 2 (bank 2) - circuit intermittent"
+  "en": "Knock sensor 2 (bank 2) - circuit drops out at times"
  },
  {
   "id": "c1871",
   "de": "Klopfsensor 2 (Bank 2) - Signal zu niedrig",
-  "en": "Knock sensor 2 (bank 2) - circuit low"
+  "en": "Knock sensor 2 (bank 2) - circuit voltage too low"
  },
  {
   "id": "c1872",
   "de": "Klopfsensor 2 (Bank 2) - Signal unplausibel",
-  "en": "Knock sensor 2 (bank 2) - circuit range/performance"
+  "en": "Knock sensor 2 (bank 2) - implausible signal"
  },
  {
   "id": "c1873",
@@ -1191,7 +1191,7 @@
  },
  {
   "id": "c1988",
-  "de": "Low-Speed-CAN-Bus - Funktion",
+  "de": "Low-Speed-CAN-Bus - arbeitet nicht wie vorgesehen",
   "en": "Low speed CAN - communication bus performance"
  },
  {
@@ -1206,7 +1206,7 @@
  },
  {
   "id": "c1991",
-  "de": "Niedrigste Zellspannung",
+  "de": "Kleinste Zellspannung",
   "en": "Lowest cell voltage"
  },
  {

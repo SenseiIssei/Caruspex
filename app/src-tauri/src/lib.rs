@@ -20,6 +20,8 @@ pub mod demo_config;
 pub use caruspex_demo::demo_script;
 #[cfg(target_os = "linux")]
 mod first_window;
+mod fuel_prices;
+mod functions;
 mod garage;
 #[cfg(not(target_os = "ios"))]
 mod https;
@@ -40,6 +42,8 @@ mod share;
 mod texts;
 mod tune;
 mod update;
+#[cfg(target_os = "ios")]
+mod url_session;
 #[cfg(target_os = "linux")]
 mod webview_gtk;
 #[cfg(target_os = "macos")]
@@ -69,7 +73,7 @@ use tauri::{AppHandle, Emitter, Manager, WebviewWindowBuilder};
 
 use crate::cli::Cli;
 use crate::log_file::LogFile;
-use crate::measure::{Trip, TripState};
+use crate::measure::{Statistics, StatisticsState, Trip, TripState};
 use crate::rows::{LiveEvent, LiveRow, LogLines};
 use crate::settings::AppSettings;
 use crate::worker::{Sink, WorkerHandle};
@@ -82,6 +86,7 @@ pub struct AppState {
     pub user_pids: Arc<Mutex<Vec<caruspex_record::CustomPid>>>,
     pub settings: Mutex<AppSettings>,
     pub trip: Arc<TripState>,
+    pub statistics: Arc<StatisticsState>,
     pub log_file: Arc<Mutex<Option<LogFile>>>,
     pub cli: Cli,
     pub demo_clock: Option<caruspex_demo::DemoRunClock>,
@@ -102,10 +107,11 @@ pub struct AppState {
 }
 
 /// The worker's events into the window, the live values into the trip
-/// computer, the log lines into the log file.
+/// computer and the statistics, the log lines into the log file.
 struct TauriSink {
     app: AppHandle,
     trip: Arc<TripState>,
+    statistics: Arc<StatisticsState>,
     log_file: Arc<Mutex<Option<LogFile>>>,
     problems: Arc<problem::Problems>,
     lines: line_hold::LineHold,
@@ -156,6 +162,13 @@ impl Sink for TauriSink {
         if let Ok(mut trip) = self.trip.lock() {
             trip.feed(row);
         }
+        if let Ok(mut statistics) = self.statistics.lock() {
+            statistics.feed(row);
+        }
+    }
+
+    fn trip_metrics(&self) -> [Option<f64>; 8] {
+        self.trip.lock().map_or([None; 8], |trip| trip.metrics())
     }
 
     // Tauri serializes the payload to JSON anyway; going through a Value
@@ -223,6 +236,23 @@ fn when_webview_is_free<T, E: std::fmt::Display>(
         }
     }
     open()
+}
+
+/// Still busy after all pauses: something of an earlier run hangs and will
+/// not let go. The window then opens with a second folder instead of not at
+/// all. The folder holds how pages are arranged; the garage and the settings
+/// lie elsewhere.
+fn with_second_folder<T, E: std::fmt::Display>(
+    opened: Result<T, E>,
+    open: impl FnOnce() -> Result<T, E>,
+) -> Result<T, E> {
+    match opened {
+        Err(e) if webview_busy(&e.to_string()) => {
+            eprintln!("WebView2 stays busy, using a second folder");
+            open()
+        }
+        other => other,
+    }
 }
 
 /// The WebView2 folder of a command-line driven run, see main().
@@ -383,11 +413,13 @@ pub fn run() {
             commands::apply_language(&commands::effective_language(&code));
 
             let trip: Arc<TripState> = Arc::new(Mutex::new(Trip::default()));
+            let statistics: Arc<StatisticsState> = Arc::new(Mutex::new(Statistics::default()));
             let log_file = Arc::new(Mutex::new(None));
             let problems = Arc::new(problem::Problems::new(problem::reports_dir(&data_dir)));
             let sink = Arc::new(TauriSink {
                 app: handle.clone(),
                 trip: trip.clone(),
+                statistics: statistics.clone(),
                 log_file: log_file.clone(),
                 problems: problems.clone(),
                 lines: line_hold::LineHold::default(),
@@ -413,6 +445,7 @@ pub fn run() {
                 sink,
                 values.clone(),
                 Some(worker::writes::folder(&garage::garage_path(&data_dir))),
+                Some(garage::garage_path(&data_dir)),
                 user_pids.clone(),
                 Some(user_pids_path),
                 demo_clock.clone(),
@@ -433,6 +466,7 @@ pub fn run() {
                 user_pids,
                 settings: Mutex::new(values.clone()),
                 trip,
+                statistics,
                 log_file,
                 cli: cli.clone(),
                 demo_clock,
@@ -479,7 +513,7 @@ pub fn run() {
                 config.focus = false;
             }
             let query = cli::start_query(&cli);
-            let window = when_webview_is_free(&BUSY_PAUSES_MS, || {
+            let open = || {
                 let mut builder = isolate(WebviewWindowBuilder::from_config(&handle, &config)?);
                 if !query.is_empty() {
                     // Set before the page's own scripts run, so main.tsx finds the
@@ -491,6 +525,12 @@ pub fn run() {
                     builder = builder.initialization_script(&script);
                 }
                 builder.build()
+            };
+            let window = with_second_folder(when_webview_is_free(&BUSY_PAUSES_MS, open), || {
+                if let Ok(dir) = app.path().app_local_data_dir() {
+                    let _ = WEBVIEW_DIR.set(dir.join("webview-2"));
+                }
+                open()
             })?;
             #[cfg(desktop)]
             commands::restore_geometry(&window, &config_dir, &values, &cli);
@@ -523,6 +563,7 @@ pub fn run() {
             commands::stop_speaking,
             commands::from_store,
             commands::check_for_update,
+            fuel_prices::fuel_price,
             commands::install_update,
             commands::open_url,
             commands::open_system_settings,
@@ -540,6 +581,7 @@ pub fn run() {
             commands::read_model_file,
             commands::garage_load,
             commands::garage_save,
+            commands::garage_check,
             commands::garage_damaged,
             commands::garage_damaged_seen,
             commands::calibration_list_curves,
@@ -571,6 +613,7 @@ pub fn run() {
             commands::demo_resolved_seed,
             commands::open_enet,
             commands::open_can,
+            commands::open_kkl_obd,
             commands::scan_ble,
             commands::bluetooth_access,
             commands::request_bluetooth_access,
@@ -592,6 +635,14 @@ pub fn run() {
             problem::problem_retry,
             problem::problem_reports,
             problem::problem_forget,
+            problem::check::check_begin,
+            problem::check::check_standing,
+            problem::check::check_values,
+            problem::check::check_finish,
+            problem::check::check_lines,
+            problem::check::check_save,
+            problem::check::check_send,
+            problem::check::check_forget,
             commands::read_faults,
             commands::clear_faults,
             commands::read_details,
@@ -617,15 +668,20 @@ pub fn run() {
             commands::start_custom_poll,
             commands::import_custom_csv,
             commands::set_own_values,
+            commands::check_override_chains,
             commands::detect_fuel_source,
             commands::user_custom_pids,
             commands::remove_custom_pid,
             commands::clear_custom_pids,
             commands::trip_reset,
             commands::trip_price,
+            commands::fuel_economy_reset,
             commands::trip_start,
             commands::trip_stop,
             commands::trip_summary,
+            commands::stats_engine,
+            commands::stats_reset,
+            commands::stats_summary,
             commands::analyze_performance,
             commands::evaluate_battery,
             commands::battery_test_steps,
@@ -673,6 +729,8 @@ pub fn run() {
             commands::read_adaptation_channel,
             commands::run_actuator_test,
             commands::kkl_ecus,
+            commands::unit_functions,
+            commands::expected_functions,
             commands::kkl_cable_check,
             commands::kkl_first_test,
             commands::kkl_test_save_report,
@@ -726,7 +784,7 @@ pub fn run() {
 
 #[cfg(test)]
 mod start_tests {
-    use super::when_webview_is_free;
+    use super::{when_webview_is_free, with_second_folder};
 
     const BUSY: &str = "failed to create webview: WebView2 error: \
         WindowsError(Error { code: HRESULT(0x800700AA), message: \"busy\" })";
@@ -763,5 +821,13 @@ mod start_tests {
         });
         assert!(opened.is_err());
         assert_eq!(calls, 1);
+    }
+
+    #[test]
+    fn a_window_that_stays_busy_opens_with_a_second_folder() {
+        assert_eq!(with_second_folder(Err(BUSY), || Ok(2)), Ok(2));
+        assert_eq!(with_second_folder(Ok::<_, &str>(1), || Ok(2)), Ok(1));
+        let other = with_second_folder(Err("no WebView2 on this computer"), || Ok(2));
+        assert!(other.is_err());
     }
 }

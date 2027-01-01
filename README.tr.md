@@ -58,8 +58,8 @@ Caruspex ne bulduğunu gösterir, tek tıklama bağlanır. Okur; arızaları sil
 
 Ad, bağırsaklardan alametler okuyan Romalı kâhin *haruspex*'ten geliyor. Caruspex ise arabanınkini okur.
 
-Uygulama 19 dilde konuşur; arayüz de her arıza kodu metni de bunlara dahildir: İngilizce, Almanca, İspanyolca,
-Fransızca, Portekizce, İtalyanca, Felemenkçe, Lehçe, Çekçe, Rusça, Ukraynaca, Türkçe, Arapça (sağdan sola), İbranice, Çince,
+Uygulama 20 dilde konuşur; arayüz de her arıza kodu metni de bunlara dahildir: İngilizce, Almanca, İspanyolca,
+Fransızca, Portekizce, İtalyanca, Felemenkçe, Lehçe, Çekçe, Rusça, Ukraynaca, Türkçe, Arapça (sağdan sola), İbranice, Çince (basitleştirilmiş ve geleneksel),
 Japonca, Korece, Hintçe ve Endonezce. Sistem dilini izler, ayarlardan değiştirilebilir ya da
 çalıştırma başına `--language fr` gibi bir seçenekle zorlanabilir. Çevirilerin nasıl yapıldığı ve denetlendiği
 [translations/TRANSLATING.md](translations/TRANSLATING.md) dosyasında anlatılıyor.
@@ -170,7 +170,7 @@ candleLight, GVRET ve Wi-Fi üzerinden CAN şimdiye kadar yalnızca simüle edil
 - Sıradan bir ELM327 ile Caruspex her kontrol ünitesine tek tek sorar: motor, şanzıman, ABS, hava yastığı, gösterge paneli, klima ve daha fazlası, yaklaşık 2008'den itibaren çoğu arabada.
 - Ünite başına arıza belleği; arıza türü (kısa devre, açık devre, mantıksız ...), parça numarası, yazılım ve donanım sürümüyle birlikte.
 - VAG, BMW ve Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault ve PSA için adres listeleri; diğer her şey için olağan adresler üzerinde tarama.
-- F serisinden itibaren BMW ve Mini için 6F1 üzerinden BMW'nin kendi genişletilmiş adreslemesi, ayrıca tüm 128 teşhis adresi üzerinde tarama; arıza kodları ISTA'nın gösterdiği gibi BMW biçiminde (örn. 480A10).
+- F serisinden itibaren BMW ve Mini için 6F1 üzerinden BMW'nin kendi genişletilmiş adreslemesi, ayrıca tüm 160 teşhis adresi üzerinde tarama; arıza kodları ISTA'nın gösterdiği gibi BMW biçiminde (örn. 480A10).
 - Ünite başına silme, uyarıyla birlikte.
 
 ![Tüm kontrol üniteleri](docs/screenshot-ecus.png)
@@ -198,7 +198,7 @@ candleLight, GVRET ve Wi-Fi üzerinden CAN şimdiye kadar yalnızca simüle edil
 - Odysync tarzında yeni bir arayüz: sakin, koyu, yumuşak geçişlerle.
 - Tüm portlarda otomatik aramayla adım adım bağlanma; başarısız olursa bu bağlantı türü için kısa bir kontrol listesi (sürücü, eşleştirme, kontak, bit hızı, klon adaptörler) ve Caruspex'in zaten öğrendikleri.
 - Başlangıç ve Profesyonel modu: yeni başlayanlar günlük sayfaları görür, servis araçları (KKL, adaptasyon, ham komutlar, adresler) Profesyonel modda belirir.
-- 19 dil; ayarlar hemen uygulanır.
+- 20 dil; ayarlar hemen uygulanır.
 - Yeni sürüm çıktığında haber verir: başlangıçta GitHub'dan en yeni sürümü sorar ve başka hiçbir şey sormaz (sizinle ya da
   arabayla ilgili hiçbir veri gitmez); ayarlardan kapatılabilir.
 
@@ -231,6 +231,7 @@ Saf elektrikli arabaların OBD-II emisyon verisi sunması gerekmez. Bazıları y
 - Herhangi bir **KKL kablosu (VAG 409.1)**. FTDI veya CP2102 tabanlı kablolar K-Line üzerinde en ucuz
   klonlardan çok daha güvenilirdir; KWP1281 için orijinal bir FTDI FT232RL önerilir.
   OTG adaptörüyle Android telefonda da, yalnızca okuma için (0.36 ile yeni, henüz bir araçta denenmedi).
+- Açık kaynaklı **OpenDIAG adaptörü** (ESP32-S3): USB ve Bluetooth LE üzerinden ELM327 ve J2534 sürücüsü. Firmware: [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), kart: [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). USB ve Bluetooth LE üzerinden araçlarda test edildi, J2534 üzerinden henüz edilmedi.
 
 Delphi DS150E, Autocom veya VAS 5054A gibi özel arayüzler desteklenmez, ELM327 konuşmazlar.
 
@@ -275,7 +276,7 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
   bayt bayt el sıkışma yeniden üretilir, sahte ağ geçitleri ENET ve DoIP'in yerini tutar, sahte bir J2534 sürücüsü PassThru yolunu kapsar
   ve Python ile yazılmış bir ELM327 simülatörü uygulamanın baştan sona çalıştırılmasına olanak tanır.
 - **Tek bir çeviri takımı**: çekirdek ve arayüz `translations/<code>/` içindeki aynı çeviri dosyalarını
-  paylaşır, 19 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
+  paylaşır, 20 dilde. Çekirdek metinlerini İngilizce metne göre bulur, arayüz
   kataloglarını aynı dosyalardan oluşturur.
 - **Her arabayı tanır**: 1.280 üretici kodlu bir VIN çözücü ve 1980'den beri 8.800'den fazla
   model neslinin kataloğu, hangi aracın bağlı olduğunu ve onunla neyin çalıştığını söyler.
@@ -291,7 +292,7 @@ Yaklaşık 2004 ile 2012 arasındaki VW, Audi, Seat ve Skoda modelleri CAN üzer
 | Dil | Rust (edition 2024) |
 | Arayüz | React 19 ve TypeScript'li Tauri 2, Vite ile derlenir |
 | Kitaplıklar | `serialport` (seri portlar), `btleplug` (Bluetooth LE), `libloading` (J2534 sürücüleri) |
-| Yerelleştirme | Çekirdek ve arayüz için `translations/` içinde tek bir JSON dosya takımı, 19 dil |
+| Yerelleştirme | Çekirdek ve arayüz için `translations/` içinde tek bir JSON dosya takımı, 20 dil |
 | Derleme | Cargo çalışma alanı, arayüz için npm |
 | Testler | Simüle edilmiş ünitelere, sahte ağ geçitlerine ve sahte bir J2534 sürücüsüne karşı `cargo test` |
 | Araçlar | Python 3 (kod ve tablo üreticileri, çeviri denetimleri, ELM327 simülatörü) |
@@ -305,12 +306,16 @@ Caruspex ile şimdiye kadar gerçekten denenenler, dürüstçe listelendi. Geri 
 | Araç | Arayüz | Çalışıyor | Henüz açık | Sürüm, rapor |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) | 0.34.1 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • OBD üzerinden VIN, hazırlık durumu ve arızalar<br>• okunan arızalar: motor, ABS, hava yastığı, klima, gösterge paneli, immobilizer, konfor sistemi | raporu yazanın kendi derlemesiyle denendi, yayımlanmış bir sürümle henüz denenmedi | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD üzerinden VIN, hazırlık durumu ve arızalar | tek tek kontrol üniteleri | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL kablosu, VAG 409.1, FTDI FT232R | • okunan arızalar: motor, ABS, hava yastığı, gösterge paneli<br>• yanıt veriyor: immobilizer<br>• ölçüm blokları | • bulunamadı: klima<br>• 0.30.0 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL kablosu, FTDI FT232R | • okunan arızalar: motor, ABS, hava yastığı, gösterge paneli<br>• yanıt veriyor: immobilizer<br>• ölçüm blokları | • yalnızca bazen yanıt veriyor: ABS<br>• bulunamadı: klima<br>• 0.30.0 sürümünde değiştirildi, araçta henüz doğrulanmadı | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), günlükle |
 | BMW i4 G26 | ENET ağ kablosu | • arızalarıyla birlikte 28 kontrol ünitesi<br>• yüksek voltaj bataryası ve kilometre sayacı | bu kablo üzerinden OBD değerleri | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), günlükle |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) | tek tek kontrol üniteleri | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD üzerinden canlı değerler, hazırlık durumu ve arızalar (araç VIN bildirmiyor) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • OBD üzerinden VIN, hazırlık durumu ve arızalar<br>• okunan arızalar: motor, ABS | yalnızca bazen yanıt veriyor: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | OBD üzerinden VIN, hazırlık durumu ve arızalar | tek tek kontrol üniteleri | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL kablosu, VAG 409.1, CH340 | • okunan arızalar: motor, ABS, hava yastığı, klima, gösterge paneli, konfor sistemi<br>• silinen arızalar: motor, ABS, hava yastığı, klima, konfor sistemi | • yalnızca bazen yanıt veriyor: hava yastığı, klima<br>• raporu yazanın kendi derlemesiyle denendi, yayımlanmış bir sürümle henüz denenmedi | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | yok, araçsız adaptör testi | STN2232 çipli OBDLink | çip, yazılım ve komutlar tanındı |  |  |
 |  | diğer tüm adaptörler ve arayüzler |  | henüz gerçek bir araçta test edilmedi |  |
 
@@ -329,9 +334,9 @@ Caruspex, boş zamanlarımda üzerinde çalıştığım bir hobi projesi. Bazı 
   - elektrikli araçlar, özellikle Tesla Model S ve X, BYD, Xpeng ve NIO.
 - **Bir kaydı paylaşın.** Uygulamada bir oturum kaydedin ve **Kaydı paylaş** seçeneğini kullanın: kişisel verileri kaldırır ve bilgisayarınızdan herhangi bir şey çıkmadan önce neyin kalacağını size gösterir. Kayıtlar bir aracın tam olarak nasıl yanıt verdiğini gösterir ve araç elimde olmadan onu desteklememi sağlar.
 - **Bana serbest kaynaklar gösterin.** Üreticiye özgü arıza kodları (örneğin BMW, Opel, Renault, PSA ve Volvo), OBD soketinin tam yeri ve daha fazla araç için sinyaller yalnızca serbestçe kullanılabilen kaynaklardan eklenir (CC0, CC BY, CC BY-SA, MIT veya kamu malı). Böyle bir kaynak biliyorsanız bağlantısıyla birlikte bir issue açın. Kendi aracınızda soketin nerede olduğunu bana söylemeniz de yardımcı olur.
-- **Bir çeviriyi iyileştirin.** Caruspex 19 dil konuşuyor ve çoğu henüz hiçbir anadil konuşucusu tarafından kontrol edilmedi. Kendi dilinizde bir şey tuhaf okunuyorsa [translations/TRANSLATING.md](translations/TRANSLATING.md) nasıl düzelteceğinizi gösterir.
+- **Bir çeviriyi iyileştirin.** Caruspex 20 dil konuşuyor ve çoğu henüz hiçbir anadil konuşucusu tarafından kontrol edilmedi. Kendi dilinizde bir şey tuhaf okunuyorsa [translations/TRANSLATING.md](translations/TRANSLATING.md) nasıl düzelteceğinizi gösterir.
 - **Kod.** Pull request'ler memnuniyetle karşılanır, bkz. [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Bana bir kahve ısmarlayın.** Caruspex ücretsizdir ve öyle kalacak. Sizi bir servis ziyaretinden kurtardıysa [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) veya [Ko-fi](https://ko-fi.com/senseiissei) üzerinden destek olabilirsiniz.
+- **Bana bir kahve ısmarlayın.** Caruspex ücretsizdir ve öyle kalacak. Sizi bir servis ziyaretinden kurtardıysa [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) veya [Ko-fi](https://ko-fi.com/senseiissei) üzerinden destek olabilirsiniz.
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -347,7 +352,7 @@ Hazır paketler [sürümler sayfasında](https://github.com/SenseiIssei/Caruspex
 | macOS 13 ve üzeri, Apple Silicon | `Caruspex-<version>-macos.dmg` | Uygulamayı Uygulamalar'a sürükleyin |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` yapıp başlatın |
 | Debian ve Ubuntu, 64 bit | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` ile kurun |
-| Android 7 ve sonrası (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar. |
+| Android 8 ve sonrası (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Dosyayı açın ve tarayıcıya bir kez bilinmeyen uygulamaları yükleme izni verin. Uygulama Play Store'dan gelmediği için Android bunu sorar. |
 | Yalnızca komut satırı aracı | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Betikler ve sunucular için, arayüz yok |
 
 Paketler henüz imzalı değil, bu yüzden sistem bir kez sorar. Windows: "Ek bilgi", ardından "Yine de çalıştır". macOS: ilk denemeden sonra Sistem Ayarları, Gizlilik ve Güvenlik, "Yine de Aç".
@@ -457,7 +462,7 @@ npm --prefix app run build
 ```
 
 İlk ikisi biçimlendirme ve lint denetimidir. `tools/i18n_rust.py --strict`, çekirdekteki bir metin çeviri dosyalarında yoksa
-ya da bir çeviri 19 dilden birinde eksikse başarısız olur; `I18N_STRICT=1` ayarlıyken arayüz derlemesi kendi
+ya da bir çeviri 20 dilden birinde eksikse başarısız olur; `I18N_STRICT=1` ayarlıyken arayüz derlemesi kendi
 metinlerini aynı şekilde denetler. Üretilen tabloları yenilemek için `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` ve
 `gen_pids.py` çalıştırın; depodakinden farklılarsa CI başarısız olur.
 
@@ -543,7 +548,7 @@ crates/caruspex-mcp/        Yapay zekâ programları için MCP sunucusu (caruspe
 crates/caruspex-cli/        Komut satırı aracı, referans dosya testleriyle birlikte
 app/src/                    Arayüz: React 19 ve TypeScript (sayfalar, kabuk, durum, rapor, i18n)
 app/src-tauri/              Tauri uygulaması: pencere, komutlar, güncelleme denetimi, komut satırı seçenekleri
-translations/               Çekirdek ve arayüz için ortak çeviri dosyaları, 19 dil
+translations/               Çekirdek ve arayüz için ortak çeviri dosyaları, 20 dil
 data/                       Elle bakımı yapılan CSV olarak araç kataloğu, kontrol ünitesi ve PID kaynakları
 tools/                      Üreticiler, çeviri denetimleri, paketleme, sürüm ve ekran görüntüsü betikleri, ELM327 simülatörü
 docs/                       README ekran görüntüleri
@@ -589,10 +594,11 @@ Kod, veri ve çeviriler:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Gerçek araçlardan ve bilgisayarlardan gelen ve bir düzeltmeye yol açan bildirimler: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Gerçek araçlardan ve bilgisayarlardan gelen ve bir düzeltmeye yol açan bildirimler: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -620,5 +626,6 @@ Kod MIT lisanslıdır, bkz. [LICENSE](LICENSE). Programlardaki kütüphaneler ve
 - Wikipedia makalelerinden motor kodları, CC BY-SA 4.0 ([data/engines](data/engines), her satırda makale ve sürümüyle).
 - VIN üretici kodları [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (kamu malı) ve [Wikidata](https://www.wikidata.org) (CC0) ile doğrulandı; yalnızca [Wikibooks'taki WMI listesinde](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) yer alan kodlar CC BY-SA 4.0 lisanslıdır ve ayrı olarak [data/wmi](data/wmi) içinde durur. VIN'den bulunan modeller, Yeni Zelanda (NZTA Waka Kotahi), Finlandiya (Traficom), Ukrayna (İçişleri Bakanlığı) ve İspanya'nın (DGT) açık araç sicillerindeki sayımlardan gelir, CC BY; Japonya için üretilen araçların şasi numaraları ayrıca Japonya ulaştırma bakanlığının listelerinden alınıp düzenlenmiştir [MLIT](https://www.mlit.go.jp/jidosha/), Public Data License 1.0.
 - [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) kaynaklı araç ölçüleri, CC0.
+- [Wikidata](https://www.wikidata.org) kaynaklı Çince, Japonca ve Korece marka ve model adları, CC0; [Unihan veritabanı](https://www.unicode.org/reports/tr38/) kaynaklı geleneksel ve basitleştirilmiş karakterler, Unicode License V3.
 - SIL Open Font License 1.1 lisanslı yazı tipleri: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

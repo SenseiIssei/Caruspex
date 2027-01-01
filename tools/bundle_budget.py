@@ -32,7 +32,11 @@ KB = 1024
 # 754 KB (253 KB gzip) on 28 December 2026: it was 883 KB until the pages built
 # when they are opened (`onDemand`, pages.tsx) also loaded their code then. A
 # new page or dialog that the start does not need belongs into its own chunk.
-ENTRY_JS = ("the entry chunk", 784 * KB, 264 * KB)
+# 783 KB on 31 December 2026, then 740 KB (249 KB gzip): the first-start assistant,
+# the report preview and the share window load when they open.
+# 612 KB (204 KB gzip) on 1 January 2027: the X-ray view loads when its page opens.
+# 617 KB (207 KB gzip) the same day: fuel prices by country in the trip computer.
+ENTRY_JS = ("the entry chunk", 620 * KB, 208 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
@@ -46,7 +50,7 @@ LAZY_DEMO = ("a chunk of the demo build", 2400 * KB, 640 * KB)
 # chosen language is ever loaded. On 29 December 2026 the keys moved into the
 # English catalog, once for all: 277 KB (75 KB gzip) became 239 KB (45 KB gzip)
 # for hi, en is 123 KB (48 KB gzip).
-LANGUAGE = ("a language catalog", 280 * KB, 60 * KB)
+LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
 # Every file of the build together, fonts and the language catalogs included;
 # the app carries all of it inside its program file. 5082 KB (fonts 1166 KB,
 # licences 502 KB); it was 19041 KB while the demo backend was part of it.
@@ -54,7 +58,9 @@ LANGUAGE = ("a language catalog", 280 * KB, 60 * KB)
 # every new page, only one of them is ever loaded. 7693 KB on 26 December, with
 # Hebrew and what a fault was in the end. 6671 KB on 29 December, down from
 # 7867 KB: catalogs without keys, and a smaller font for codes and values.
-TOTAL = ("the whole build", 7424 * KB, None)
+# 7428 KB on 1 January 2027: the new pages since then, last the names of the
+# frequent manufacturer values in every language.
+TOTAL = ("the whole build", 7488 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 21837 KB, down from 29.4 MB since the English texts
 # are in it once.

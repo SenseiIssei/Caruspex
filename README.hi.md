@@ -58,8 +58,8 @@ Caruspex दिखाता है कि उसे क्या मिला, �
 
 नाम *हारुस्पेक्स* से आया है, वह रोमन भविष्यवक्ता जो अंतड़ियों से शकुन पढ़ता था। Caruspex गाड़ी की अंतड़ियाँ पढ़ता है।
 
-ऐप 19 भाषाएँ बोलता है, इंटरफ़ेस भी और हर फ़ॉल्ट कोड का टेक्स्ट भी: अंग्रेज़ी, जर्मन, स्पेनिश,
-फ़्रेंच, पुर्तगाली, इतालवी, डच, पोलिश, चेक, रूसी, यूक्रेनी, तुर्की, अरबी (दाएँ से बाएँ), हिब्रू, चीनी,
+ऐप 20 भाषाएँ बोलता है, इंटरफ़ेस भी और हर फ़ॉल्ट कोड का टेक्स्ट भी: अंग्रेज़ी, जर्मन, स्पेनिश,
+फ़्रेंच, पुर्तगाली, इतालवी, डच, पोलिश, चेक, रूसी, यूक्रेनी, तुर्की, अरबी (दाएँ से बाएँ), हिब्रू, चीनी (सरलीकृत और पारंपरिक),
 जापानी, कोरियाई, हिंदी और इंडोनेशियाई। यह सिस्टम की भाषा के अनुसार चलता है, सेटिंग्स में बदला जा सकता है,
 या एक बार चलाने के लिए `--language fr` जैसे विकल्प से तय किया जा सकता है। अनुवाद कैसे बनते और जाँचे जाते हैं, यह
 [translations/TRANSLATING.md](translations/TRANSLATING.md) में है।
@@ -170,7 +170,7 @@ candleLight, GVRET और वाई-फ़ाई से CAN अब तक सि
 - सादे ELM327 के साथ Caruspex हर कंट्रोल यूनिट से एक-एक करके पूछता है: इंजन, गियरबॉक्स, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर, क्लाइमेट और बहुत कुछ, करीब 2008 से ज़्यादातर गाड़ियों में।
 - हर यूनिट की फ़ॉल्ट मेमोरी, खराबी के प्रकार (शॉर्ट सर्किट, ओपन सर्किट, अविश्वसनीय मान ...), पार्ट नंबर, सॉफ़्टवेयर और हार्डवेयर संस्करण के साथ।
 - VAG, BMW और Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault और PSA के लिए एड्रेस सूचियाँ; बाकी सबके लिए आम एड्रेसों पर स्वीप।
-- F सीरीज़ से आगे की BMW और Mini के लिए 6F1 पर BMW का अपना विस्तारित एड्रेसिंग, साथ ही सभी 128 डायग्नोस्टिक एड्रेस पर स्वीप; फ़ॉल्ट कोड BMW के प्रारूप में, जैसे ISTA दिखाता है (जैसे 480A10)।
+- F सीरीज़ से आगे की BMW और Mini के लिए 6F1 पर BMW का अपना विस्तारित एड्रेसिंग, साथ ही सभी 160 डायग्नोस्टिक एड्रेस पर स्वीप; फ़ॉल्ट कोड BMW के प्रारूप में, जैसे ISTA दिखाता है (जैसे 480A10)।
 - हर यूनिट के हिसाब से मिटाना, चेतावनी के साथ।
 
 ![सभी कंट्रोल यूनिट](docs/screenshot-ecus.png)
@@ -198,7 +198,7 @@ candleLight, GVRET और वाई-फ़ाई से CAN अब तक सि
 - Odysync शैली का नया इंटरफ़ेस: शांत, गहरा, सहज बदलावों के साथ।
 - सभी पोर्ट पर स्वचालित खोज के साथ कदम-दर-कदम जुड़ना, और नाकाम होने पर उस तरह के कनेक्शन के लिए एक छोटी चेकलिस्ट (ड्राइवर, पेयरिंग, इग्निशन, बिट रेट, नक़ली एडाप्टर) और जो कुछ Caruspex पहले ही पता लगा चुका है।
 - शुरुआती और प्रो मोड: शुरुआती लोग रोज़ के पेज देखते हैं, वर्कशॉप के औज़ार (KKL, एडाप्टेशन, रॉ कमांड, पते) प्रो मोड में दिखते हैं।
-- 19 भाषाएँ; सेटिंग्स तुरंत लागू होती हैं।
+- 20 भाषाएँ; सेटिंग्स तुरंत लागू होती हैं।
 - नया संस्करण आने पर बताता है: शुरू होने पर यह GitHub से सबसे नया रिलीज़ पूछता है और कुछ नहीं (आपके या गाड़ी के
   बारे में कोई डेटा नहीं); सेटिंग्स में बंद किया जा सकता है।
 
@@ -231,6 +231,7 @@ OBD-II या EOBD वाला कोई भी वाहन: यूरोप �
 - कोई भी **KKL केबल (VAG 409.1)**। K-Line पर FTDI या CP2102 आधारित केबल सबसे सस्ते
   क्लोन से कहीं ज़्यादा भरोसेमंद हैं; KWP1281 के लिए असली FTDI FT232RL की सिफ़ारिश है।
   OTG एडैप्टर के साथ Android फ़ोन पर भी, केवल पढ़ने के लिए (0.36 में नया, अभी किसी कार पर आज़माया नहीं गया)।
+- ओपन-सोर्स **OpenDIAG एडाप्टर** (ESP32-S3): USB और Bluetooth LE पर ELM327, और उसका J2534 ड्राइवर। फ़र्मवेयर [opendiag-firmware](https://github.com/maximus64/opendiag-firmware) में, बोर्ड [opendiag-hardware](https://github.com/maximus64/opendiag-hardware) में है। USB और Bluetooth LE पर कारों के साथ परखा गया है, J2534 पर अभी नहीं।
 
 Delphi DS150E, Autocom या VAS 5054A जैसे मालिकाना इंटरफ़ेस समर्थित नहीं हैं, वे ELM327 नहीं बोलते।
 
@@ -275,7 +276,7 @@ KKL केबल K-Line को कच्चा ही आगे पहुँच�
   हैंडशेक दोहराते हैं, नकली गेटवे ENET और DoIP की जगह लेते हैं, नकली J2534 ड्राइवर PassThru रास्ते को कवर करता है,
   और Python का ELM327 सिम्युलेटर ऐप को शुरू से अंत तक चलाने देता है।
 - **अनुवादों का एक ही सेट**: कोर और इंटरफ़ेस वही अनुवाद फ़ाइलें इस्तेमाल करते हैं
-  जो `translations/<code>/` में हैं, 19 भाषाओं में। कोर अपने टेक्स्ट अंग्रेज़ी टेक्स्ट से खोजता है, इंटरफ़ेस
+  जो `translations/<code>/` में हैं, 20 भाषाओं में। कोर अपने टेक्स्ट अंग्रेज़ी टेक्स्ट से खोजता है, इंटरफ़ेस
   उन्हीं फ़ाइलों से अपने कैटलॉग बनाता है।
 - **हर गाड़ी को पहचानता है**: 1,280 निर्माता कोड वाला VIN डिकोडर और 1980 से अब तक की 8,800 से ज़्यादा
   मॉडल पीढ़ियों का कैटलॉग बताते हैं कि कौन-सी गाड़ी जुड़ी है और उसके साथ क्या चलता है।
@@ -291,7 +292,7 @@ KKL केबल K-Line को कच्चा ही आगे पहुँच�
 | भाषा | Rust (edition 2024) |
 | इंटरफ़ेस | React 19 और TypeScript के साथ Tauri 2, Vite से बना |
 | लाइब्रेरी | `serialport` (सीरियल पोर्ट), `btleplug` (Bluetooth LE), `libloading` (J2534 ड्राइवर) |
-| स्थानीयकरण | कोर और इंटरफ़ेस के लिए `translations/` में JSON फ़ाइलों का एक सेट, 19 भाषाएँ |
+| स्थानीयकरण | कोर और इंटरफ़ेस के लिए `translations/` में JSON फ़ाइलों का एक सेट, 20 भाषाएँ |
 | बिल्ड | Cargo वर्कस्पेस, इंटरफ़ेस के लिए npm |
 | टेस्ट | सिम्युलेटेड ECU, नकली गेटवे और नकली J2534 ड्राइवर के विरुद्ध `cargo test` |
 | टूलिंग | Python 3 (कोड और टेबल जनरेटर, अनुवाद जाँच, ELM327 सिम्युलेटर) |
@@ -305,12 +306,16 @@ KKL केबल K-Line को कच्चा ही आगे पहुँच�
 | कार | इंटरफ़ेस | काम करता है | अभी बाकी | वर्शन, रिपोर्ट |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | OBD से लाइव मान, रेडीनेस और खराबियाँ (कार VIN नहीं बताती) | 0.34.1 में बदला गया, कार पर अभी पक्का नहीं | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • OBD से VIN, रेडीनेस और खराबियाँ<br>• पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, एयर कंडीशनिंग, इंस्ट्रूमेंट क्लस्टर, इमोबिलाइज़र, कम्फ़र्ट सिस्टम | रिपोर्ट करने वाले के अपने बिल्ड से आज़माया गया, जारी संस्करण से अभी नहीं | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | OBD से VIN, रेडीनेस और खराबियाँ | अलग-अलग कंट्रोल यूनिट | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | KKL केबल, VAG 409.1, FTDI FT232R | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर<br>• जवाब देता है: इमोबिलाइज़र<br>• मेज़रिंग ब्लॉक | • नहीं मिला: एयर कंडीशनिंग<br>• 0.30.0 में बदला गया, कार पर अभी पक्का नहीं | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | KKL केबल, FTDI FT232R | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, इंस्ट्रूमेंट क्लस्टर<br>• जवाब देता है: इमोबिलाइज़र<br>• मेज़रिंग ब्लॉक | • कभी-कभी ही जवाब देता है: ABS<br>• नहीं मिला: एयर कंडीशनिंग<br>• 0.30.0 में बदला गया, कार पर अभी पक्का नहीं | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), लॉग के साथ |
 | BMW i4 G26 | ENET नेटवर्क केबल | • 28 कंट्रोल यूनिट, उनकी खराबियों के साथ<br>• हाई वोल्टेज बैटरी और ओडोमीटर | इस केबल से OBD मान | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), लॉग के साथ |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | OBD से लाइव मान, रेडीनेस और खराबियाँ (कार VIN नहीं बताती) | अलग-अलग कंट्रोल यूनिट | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | OBD से लाइव मान, रेडीनेस और खराबियाँ (कार VIN नहीं बताती) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • OBD से VIN, रेडीनेस और खराबियाँ<br>• पढ़ी गई खराबियाँ: इंजन, ABS | कभी-कभी ही जवाब देता है: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | OBD से VIN, रेडीनेस और खराबियाँ | अलग-अलग कंट्रोल यूनिट | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
+| VW Golf IV, 2001, 1.6 (AZD) | KKL केबल, VAG 409.1, CH340 | • पढ़ी गई खराबियाँ: इंजन, ABS, एयरबैग, एयर कंडीशनिंग, इंस्ट्रूमेंट क्लस्टर, कम्फ़र्ट सिस्टम<br>• फ़ॉल्ट मिटाए गए: इंजन, ABS, एयरबैग, एयर कंडीशनिंग, कम्फ़र्ट सिस्टम | • कभी-कभी ही जवाब देता है: एयरबैग, एयर कंडीशनिंग<br>• रिपोर्ट करने वाले के अपने बिल्ड से आज़माया गया, जारी संस्करण से अभी नहीं | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | कोई नहीं, बिना कार के एडैप्टर टेस्ट | STN2232 चिप वाला OBDLink | चिप, फ़र्मवेयर और कमांड पहचाने गए |  |  |
 |  | बाकी सभी एडैप्टर और इंटरफ़ेस |  | अभी असली कार पर नहीं परखे गए |  |
 
@@ -329,9 +334,9 @@ Caruspex एक शौकिया प्रोजेक्ट है, जिस
   - इलेक्ट्रिक कारें, सबसे बढ़कर Tesla Model S और X, BYD, Xpeng और NIO।
 - **एक रिकॉर्डिंग साझा करें।** ऐप में एक सेशन रिकॉर्ड करें और **रिकॉर्डिंग साझा करें** का इस्तेमाल करें: यह निजी डेटा हटा देता है और आपके कंप्यूटर से कुछ भी बाहर जाने से पहले दिखाता है कि क्या बचा रहेगा। रिकॉर्डिंग ठीक-ठीक दिखाती हैं कि कोई कार कैसे जवाब देती है, और इनसे मैं कार को यहाँ रखे बिना उसका सपोर्ट जोड़ पाता हूँ।
 - **मुझे मुक्त स्रोत बताएँ।** निर्माताओं के फ़ॉल्ट कोड (जैसे BMW, Opel, Renault, PSA और Volvo), OBD सॉकेट की सटीक जगह और दूसरी कारों के सिग्नल सिर्फ़ उन स्रोतों से जोड़े जाते हैं जिन्हें खुलकर इस्तेमाल किया जा सकता है (CC0, CC BY, CC BY-SA, MIT या सार्वजनिक डोमेन)। अगर आप ऐसा कोई स्रोत जानते हैं, तो लिंक के साथ एक issue खोलें। अपनी कार में सॉकेट कहाँ है, यह बताना भी मदद करता है।
-- **किसी अनुवाद को बेहतर बनाएँ।** Caruspex 19 भाषाएँ बोलता है, और इनमें से ज़्यादातर को अभी तक किसी मूल भाषी ने नहीं जाँचा है। अगर आपकी भाषा में कुछ अटपटा लगे, तो [translations/TRANSLATING.md](translations/TRANSLATING.md) बताता है कि उसे कैसे ठीक करें।
+- **किसी अनुवाद को बेहतर बनाएँ।** Caruspex 20 भाषाएँ बोलता है, और इनमें से ज़्यादातर को अभी तक किसी मूल भाषी ने नहीं जाँचा है। अगर आपकी भाषा में कुछ अटपटा लगे, तो [translations/TRANSLATING.md](translations/TRANSLATING.md) बताता है कि उसे कैसे ठीक करें।
 - **कोड।** पुल रिक्वेस्ट का स्वागत है, देखें [CONTRIBUTING.md](CONTRIBUTING.md)।
-- **मुझे एक कॉफ़ी पिलाइए।** Caruspex मुफ़्त है और मुफ़्त ही रहेगा। अगर इससे आपका वर्कशॉप का एक चक्कर बचा, तो आप [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) या [Ko-fi](https://ko-fi.com/senseiissei) पर इसका साथ दे सकते हैं।
+- **मुझे एक कॉफ़ी पिलाइए।** Caruspex मुफ़्त है और मुफ़्त ही रहेगा। अगर इससे आपका वर्कशॉप का एक चक्कर बचा, तो आप [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) या [Ko-fi](https://ko-fi.com/senseiissei) पर इसका साथ दे सकते हैं।
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -347,7 +352,7 @@ Caruspex एक शौकिया प्रोजेक्ट है, जिस
 | macOS 13 और नया, Apple Silicon | `Caruspex-<version>-macos.dmg` | ऐप को Applications में खींचें |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` करें और चलाएँ |
 | Debian और Ubuntu, 64-बिट | `Caruspex-<version>-linux-amd64.deb` | `sudo apt install ./Caruspex-<version>-linux-amd64.deb` से इंस्टॉल करें |
-| Android 7 और नया (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता। |
+| Android 8 और नया (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | फ़ाइल खोलें और ब्राउज़र को एक बार अनजान ऐप इंस्टॉल करने की अनुमति दें। Android इसलिए पूछता है क्योंकि ऐप Play Store से नहीं आता। |
 | सिर्फ़ कमांड-लाइन टूल | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | स्क्रिप्ट और सर्वर के लिए, बिना इंटरफ़ेस |
 
 पैकेज अभी साइन नहीं किए गए हैं, इसलिए सिस्टम एक बार पूछता है। Windows: "More info", फिर "Run anyway"। macOS: पहली कोशिश के बाद System Settings, Privacy & Security, "Open Anyway"।
@@ -457,7 +462,7 @@ npm --prefix app run build
 ```
 
 पहली दो फ़ॉर्मैटिंग और लिंट हैं। `tools/i18n_rust.py --strict` तब विफल होता है जब कोर का कोई टेक्स्ट
-अनुवाद फ़ाइलों में न हो या 19 भाषाओं में से किसी में अनुवाद न हो; `I18N_STRICT=1` सेट होने पर इंटरफ़ेस बिल्ड अपने
+अनुवाद फ़ाइलों में न हो या 20 भाषाओं में से किसी में अनुवाद न हो; `I18N_STRICT=1` सेट होने पर इंटरफ़ेस बिल्ड अपने
 टेक्स्ट को उसी तरह जाँचता है। जेनरेट की गई टेबल ताज़ा करने के लिए `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py` और
 `gen_pids.py` चलाएँ; अगर वे चेक-इन किए हुए से अलग हों तो CI विफल होता है।
 
@@ -543,7 +548,7 @@ crates/caruspex-mcp/        AI प्रोग्रामों के लि�
 crates/caruspex-cli/        कमांड-लाइन टूल, अपने गोल्डन-फ़ाइल टेस्ट के साथ
 app/src/                    इंटरफ़ेस: React 19 और TypeScript (पेज, शेल, स्टेट, रिपोर्ट, i18n)
 app/src-tauri/              Tauri ऐप: विंडो, कमांड, अपडेट जाँच, कमांड-लाइन विकल्प
-translations/               कोर और इंटरफ़ेस के लिए साझा अनुवाद फ़ाइलें, 19 भाषाएँ
+translations/               कोर और इंटरफ़ेस के लिए साझा अनुवाद फ़ाइलें, 20 भाषाएँ
 data/                       हाथ से सँभाले गए CSV के रूप में वाहन कैटलॉग, कंट्रोल यूनिट और PID के स्रोत
 tools/                      जनरेटर, अनुवाद जाँच, पैकेजिंग, रिलीज़ और स्क्रीनशॉट स्क्रिप्ट, ELM327 सिम्युलेटर
 docs/                       README के स्क्रीनशॉट
@@ -589,10 +594,11 @@ OBD मोड 04 फ़ॉल्ट मेमोरी, फ़्रीज़ �
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+असली कारों और कंप्यूटरों से मिली रिपोर्टें, जिनसे सुधार हुआ: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -620,5 +626,6 @@ Caruspex एक मुफ़्त शौकिया परियोजना �
 - इंजन कोड विकिपीडिया लेखों से, CC BY-SA 4.0 ([data/engines](data/engines), हर पंक्ति में लेख और संस्करण के साथ)।
 - VIN के निर्माता कोड [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (सार्वजनिक डोमेन) और [Wikidata](https://www.wikidata.org) (CC0) से जाँचे गए हैं; जो कोड केवल [विकिपुस्तक की WMI सूची](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) में हैं, वे CC BY-SA 4.0 के तहत हैं और अलग से [data/wmi](data/wmi) में रखे गए हैं। VIN से पहचाने गए मॉडल न्यूज़ीलैंड (NZTA Waka Kotahi), फ़िनलैंड (Traficom), यूक्रेन (गृह मंत्रालय) और स्पेन (DGT) के खुले वाहन रजिस्टरों की गिनती से हैं, CC BY; जापान के लिए बनी कारों के फ़्रेम नंबर जापान के परिवहन मंत्रालय [MLIT](https://www.mlit.go.jp/jidosha/) की सूचियों से भी लिए और संपादित किए गए हैं, Public Data License 1.0।
 - वाहनों के माप [विकिडेटा](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl) से, CC0।
+- ब्रांडों और मॉडलों के चीनी, जापानी और कोरियाई नाम [विकिडेटा](https://www.wikidata.org) से, CC0; पारंपरिक और सरलीकृत अक्षर [Unihan डेटाबेस](https://www.unicode.org/reports/tr38/) से, Unicode License V3।
 - SIL Open Font License 1.1 के तहत फ़ॉन्ट: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt))।
 <!-- /legal -->

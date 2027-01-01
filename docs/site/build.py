@@ -77,6 +77,7 @@ import tested  # noqa: E402  (the cars Caruspex has been tried with)
 from readme_languages import LANGUAGES, tested_text  # noqa: E402  (same list as the READMEs)
 
 sys.path.insert(0, HERE)
+import fuel_prices  # noqa: E402  (docs/site/fuel_prices.py)
 import sponsors  # noqa: E402  (docs/site/sponsors.py)
 
 REPO = "https://github.com/SenseiIssei/Caruspex"
@@ -139,11 +140,13 @@ SITE_KEYS = [
     "next",
     "improve",
     "footer",
+    "paypal",
     "sponsors",
     "kofi",
 ]
 
 # Quiet links in the footer; the start page thanks the public sponsors.
+PAYPAL_URL = "https://paypal.me/DevMercySF"
 KOFI_URL = "https://ko-fi.com/senseiissei"
 
 LONG_DASHES = (chr(0x2014), chr(0x2013))
@@ -380,7 +383,10 @@ class Page:
             if paragraph:
                 if not nested and not self.first_paragraph:
                     self.first_paragraph = plain(" ".join(s.strip() for s in paragraph))
-                out.append("<p>" + self.inline(" ".join(s.strip() for s in paragraph)) + "</p>")
+                parts = [self.inline(s.strip()) for s in " ".join(s.strip() for s in paragraph).split("<br>")]
+                # The lines of an address: each keeps its own direction, so that a
+                # postcode stays in front of the town on the Arabic page too.
+                out.append("<p>" + (parts[0] if len(parts) == 1 else "<br>".join(f"<bdi>{s}</bdi>" for s in parts)) + "</p>")
                 paragraph.clear()
 
         while i < len(lines):
@@ -755,7 +761,7 @@ def page_html(
     if slug == "index":
         meta += "\n" + software_ld(site, canonical, release)
     values = {
-        "lang": lang,
+        "lang": {"zh": "zh-Hans"}.get(lang, lang),  # simplified characters: the browser picks the font by it
         "dir": "rtl" if lang in RTL else "ltr",
         "title": html.escape(full_title),
         "description": html.escape(description),
@@ -778,6 +784,8 @@ def page_html(
         "source": html.escape(site["source"]),
         "repo": REPO,
         "footer": html.escape(site["footer"]),
+        "paypal": html.escape(site["paypal"]),
+        "paypal_url": PAYPAL_URL,
         "sponsors": html.escape(site["sponsors"]),
         "sponsors_url": sponsors.URL,
         "kofi": html.escape(site["kofi"]),
@@ -860,9 +868,12 @@ def security_txt(now: datetime.datetime) -> str:
 
 def app_language_count() -> int:
     """Languages of the app: German and English in the code, the others in
-    translations/. The site itself has fewer, so its own count says nothing."""
+    translations/: a folder each, or a table such as zh-Hant.txt, from which the
+    build makes traditional Chinese. The site has fewer, so its own count says
+    nothing."""
     folder = os.path.join(ROOT, "translations")
-    return 2 + sum(name != "source" and os.path.isdir(os.path.join(folder, name)) for name in os.listdir(folder))
+    return 2 + sum(name != "source" and (name.endswith(".txt") or os.path.isdir(os.path.join(folder, name)))
+                   for name in os.listdir(folder))
 
 
 def reach_problems(where: str, text: str, languages: int, problems: Problems, systems: bool = True) -> None:
@@ -1015,6 +1026,10 @@ def build(out: str) -> Problems:
     for name in ("PlusJakartaSans-ExtraBold.ttf", "OFL-PlusJakartaSans.txt"):
         shutil.copyfile(os.path.join(ROOT, "resources", "fonts", name), os.path.join(out, "fonts", name))
     sponsors.write(out, thanked)
+    fuel_prices.test()
+    if os.environ.get("FUEL_PRICES"):
+        with open(os.path.join(out, fuel_prices.NAME), "w", encoding="utf-8", newline="\n") as f:
+            f.write(fuel_prices.text(fuel_prices.load()))
     os.makedirs(os.path.join(out, "car"))
     for name in CAR_LAYERS:
         shutil.copyfile(os.path.join(CAR, f"{name}.webp"), os.path.join(out, "car", f"{name}.webp"))

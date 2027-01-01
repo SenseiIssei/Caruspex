@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: c7a1a49f -->
 # مصادر البيانات والرخص
 
 ## البرنامج
@@ -18,6 +18,7 @@
 | رموز المحركات | Wikipedia | CC BY-SA 4.0 |
 | رموز الشركات المصنّعة في VIN | NHTSA, Wikidata, Wikibooks | ملكية عامة, CC0, CC BY-SA 4.0 |
 | الأبعاد | أوراق بيانات الشركات المصنّعة، وWikidata، وسجل المركبات الهولندي [RDW](https://opendata.rdw.nl) | حقائق, CC0 |
+| أسماء السيارات بالصينية واليابانية والكورية | Wikidata، Unicode (Unihan) | CC0، Unicode-3.0 |
 | الاستدعاءات | RDW وNHTSA | CC0، ملكية عامة |
 | الخطوط | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

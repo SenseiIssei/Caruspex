@@ -1,0 +1,3 @@
+"NSBluetoothAlwaysUsageDescription" = "Caruspex 與汽車診斷插座上的藍牙 LE 轉接器通訊，只連接你選擇的轉接器。";
+"NSLocalNetworkUsageDescription" = "Caruspex 與汽車診斷插座上的 Wi-Fi 轉接器通訊。";
+"NSPhotoLibraryUsageDescription" = "Caruspex 只會取得你自己選擇的圖片，絕不會瀏覽你的照片。";

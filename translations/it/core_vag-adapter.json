@@ -1,0 +1,6 @@
+{
+ "c-vag-adapter-1": "Interrogo la centralina tramite l'adattatore collegato. Nel frattempo i valori in tempo reale sono in pausa ...",
+ "c-vag-adapter-2": "L'adattatore collegato non raggiunge queste centraline. Funziona con un OBDLink o con un cavo KKL.",
+ "c-vag-adapter-3": "L'auto collegata non è una VW, Audi, Seat o Skoda con centraline di questi marchi.",
+ "c-vag-adapter-4": "Tramite l'adattatore collegato Caruspex qui legge soltanto. La cancellazione, il test degli attuatori e le regolazioni di base funzionano con un cavo KKL su PC o Mac."
+}

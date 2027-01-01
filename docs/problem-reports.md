@@ -1,7 +1,7 @@
 # Problem reports
 
-"Report a problem" makes a report that says nothing about the person. This page is for whoever changes it or
-switches the sending on.
+"Report a problem" makes a report that says nothing about the person, and sends it on a press. This page is for whoever
+changes it, reads the reports or switches the sending off.
 
 ## How it works
 
@@ -22,9 +22,13 @@ Rules that must stay true:
 
 - What the window shows is what is sent, byte for byte. `problem_send` takes only the text of the last draft.
 - A report is cleaned before it is stored anywhere, not only before it is sent.
-- Nothing is sent without a yes: one press for each report, or the switch in the settings, which is off at first.
+- Nothing is sent without a press, one for each report. The backend still knows a yes for all later reports
+  (`auto_report`), from the time before there was a receiver. The interface has no switch for it and never sends that way,
+  whatever an old settings file says (`problem.test.ts`). Before that comes back, the privacy page, the entries in the
+  stores and the documents in `docs/cra` have to say so.
 - No question while driving, once per problem and run, never for the demo car or a replay.
-- At most 10 reports wait, 60 KB each, for at most 30 days. Turning the switch off drops the ones it had put there.
+- At most 10 reports wait, 60 KB each, for at most 30 days. They go out later without another press, and
+  can be deleted under "My reports" until then.
 - About the device a report says the system with its version and whether Bluetooth is allowed (`problem/device.rs`), and
   no name, model or number.
 - About a Bluetooth LE device it says the numbers of its services (`services`), so that an adapter with an unknown name
@@ -36,7 +40,7 @@ Rules that must stay true:
   (issue 356).
 - The question what the user was doing is optional: an example and three sentences to tap make it easy. A press waits
   for a sentence only when the report says nothing by itself (`saysNothing` in `problem.ts`): no error, no adapter, no
-  search, no exchanges. Such a report is not sent by itself either. What is written there comes out of the cleaned report, on GitHub and in a mail too.
+  search, no exchanges. What is written there comes out of the cleaned report, on GitHub and in a mail too.
 - Only HTTPS to the address in the program, no redirects, no identification of the device or installation.
 - The answer of the server is foreign input: only a number in the fixed format is taken from it.
 - A server that is full or away is no lost report: it stays in the queue, and the window says "later" and not
@@ -60,6 +64,9 @@ Rules that must stay true:
   loses them too (`clean_shown`). The log file and the reply to a command typed by hand hold everything, and the file
   says so in its first line. A log file that reaches 20 MB goes on in a new one and stays as "name.previous.log", the one
   before that is deleted (`log_file.rs`). Of the crash reports the newest 20 stay.
+- A crash ends the program, and the history in memory with it. So its file also takes the last 100 lines of the history,
+  cleaned, behind "Before it:" (`crash.rs`). The report at the next start puts them into `trace`, before the line
+  "Caruspex was started again"; the times after it begin anew.
 - A folder outside the home folder is often called like a customer or its owner. Of such a path only the drive and the
   kind of file stay.
 - Of a VIN the first ten characters may stay where the user sees them: maker, model and year (`VIN_KEEP`). A shared
@@ -116,6 +123,14 @@ The ring holds 300 lines or 32 KB. The first 60 lines of a connection stay besid
 wrong later. Live values ask the same again and again: up to 16 lines that come three times in a row take the room of one
 round.
 
+Of the lines the ring pushes out, the answers of the car stay with their address, and so do the steps (at most 160 lines
+or 10 KB). They stand behind "~ 1139 lines left out", with their own times. Left out even there are live values of
+service 01 and the identification 22 F1xx. A scan asks many addresses nobody is at, and a long row of those is one line:
+
+```text
+5445.57 ~ 23 addresses without an answer, 709 to 71F (257 lines)
+```
+
 ### From a report to a test
 
 1. Save the report, or simply the whole text of the issue or the mail, as `report.txt`.
@@ -128,6 +143,32 @@ round.
 Answers the report hides (VIN, serial numbers) are missing in the recording, and a round that came again is there once. So a
 test shows what the adapter and the car answered, not how long it took. Never put a VIN into a test, not even a shortened one
 from an issue: make one up.
+
+## Check the whole car
+
+One press reads the whole car and ends with one ZIP file that answers what otherwise takes hours of questions: which adapter it
+really is, how long an answer takes, who stayed silent and after what time, what was refused.
+
+| Part | Where |
+|---|---|
+| The order of the steps, connecting again, the car that moves | `app/src/state/wholeCheck.ts`, with the jobs of `readAll.ts` |
+| Window and button | `app/src/shell/WholeCheckDialog.tsx`, `WholeCheckHost.tsx` |
+| Speed, every value once, the raw log around each connection | `app/src-tauri/src/worker/whole_check.rs` |
+| The files, cleaning, saving, sending | `app/src-tauri/src/problem/check.rs` |
+| The raw log with its limit, what it says in short, the ZIP | `RawLog` in `crates/caruspex-record/src/recording/recorder.rs`, `car_check.rs` |
+
+- In the ZIP: `report.txt` (what happened, then the adapter, times, key bytes, silent addresses and refusals), `report.json` (the
+  report as above) and `raw-log.jsonl`, a recording: `caruspex_cli read --replay raw-log.jsonl` plays it. Unlike the exchanges of
+  a report it has every request with its real time in milliseconds.
+- It only reads, asks for the speed before each step and stops when the car moves. A car that does not say its speed is checked.
+- The raw log goes to the disk as it comes and ends at 6 MB with a line that says so. It is written whatever the settings say, and
+  every connection made while the check runs is in it, also one that fails.
+- `check-raw.jsonl` is not cleaned and never leaves the folder. Cleaning deletes it; the rest goes with the window, at the next
+  start and with "Delete all data".
+- The window sends the file as `application/zip` and shows the number to name in an issue. Nothing waits in the queue: without
+  internet, or when the server refuses it, the window offers to save the file and to open a mail that asks to attach it. No program
+  can attach a file in every mail program, and the window says so. While `RECEIVER` is empty that is the only way.
+- Cleaning reads the whole log at once: about 50 MB for a moment with a full one, given back right after.
 
 ## What it was in the end
 
@@ -148,31 +189,59 @@ Bluetooth and the exchanges.
 - Shares are shown from three cars on: of the same brand, else of all cars if the code means the same everywhere.
 - A code that came back is not offered for sharing, and "nothing repaired" is not counted.
 
-As long as nobody receives reports, sharing goes over GitHub or a mail and is not anonymous. The window says so.
+Sharing goes to the same server, or over GitHub or a mail. The last two are not anonymous, and the window says so.
 
 ## Trying it
 
 `CARUSPEX_REPORT_URL=http://127.0.0.1:<port>` sends to a receiver on the own computer; any other address is
 ignored. In the browser preview `?receiver` shows the window with sending, `?crash` with a crash.
 
-## Switching it on
+## The receiver
 
-`RECEIVER` in `send.rs` is empty, so the button "Send anonymously" and the switch do not appear. Before an address goes in there, in the same pull request:
+`RECEIVER` in `send.rs` is the address reports and files go to. A small program on the maintainer's server takes them
+(`tools/report-receiver`, on the branch `problem-receiver`). It keeps at most 300 reports and 20 files, for at most 30 days,
+and answers "later" beyond that. It writes no IP address down.
 
-1. Privacy page in all 18 languages: replace the paragraph that says that reports cannot be sent yet. Name who
-   runs the server, where it stands, the company that hosts it, the company behind the mailbox the reports end up in
-   and how long reports are kept there. Say that the server sees the IP address during the transfer, keeps it in
-   memory for a few minutes to stop floods, and does not store it. Correct "Apart from that Caruspex does not
-   connect to the internet" and the same promise in the iPhone section.
-2. `PrivacyInfo.xcprivacy`: add `NSPrivacyCollectedDataTypeOtherDiagnosticData` and
-   `NSPrivacyCollectedDataTypeCrashData`, not linked, no tracking, purpose app functionality. A test in `send.rs` fails otherwise.
-3. App Store Connect, App Privacy: "Diagnostics" (crash data, other diagnostic data), not linked to the user, not
-   used for tracking. Apple lets optional feedback forms go undeclared, but not what is collected on an ongoing
-   basis after one yes, and the switch does exactly that
-   ([App privacy details](https://developer.apple.com/app-store/app-privacy-details/)).
-   A mail address given for an answer is optional feedback; declaring "Email address" as well is the safe side.
-4. Play Console, Data safety: "Crash logs" and "Diagnostics", collected, optional, not shared, encrypted in
-   transit ([Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)).
-5. `docs/ios.md`, `docs/legal-review.md` and the documents about the Cyber Resilience Act, if they are there.
-6. The question before "Delete all data" (`DeleteData` in the texts of the interface): say that reports sent before
-   stay with the project until their time is up. The button only reaches what is on the device.
+Official builds send only to this address, and a test in `send.rs` holds it; a fork that changes it is a different program.
+
+### Fetching what came in
+
+The receiver can pass reports on as mails, but it does not at the moment: its configuration has no line `mail_server`. So
+reports and files stay in the spool folder on the server, and nobody is told that one came. Whoever looks after the server:
+
+1. looks into the spool folder every few days, over the usual access to the server. There is no way to read reports over
+   the web, and there must not be one;
+2. copies what is needed for fixing something to the project's computer and reads it there with `caruspex_cli read-report`,
+   see "Reading a report". A file whose number stands in an issue is found by that number;
+3. treats it as something from a stranger: a ZIP is unpacked into an empty folder of its own, nothing in it is run;
+4. deletes the copy when the fault is fixed, after 180 days at the latest. The privacy page promises that. The server deletes
+   its own after 30 days by itself;
+5. never puts a report into a public issue unread: a crash can show a vulnerability, and the user may have written anything;
+6. deletes a report on the server and its copy when somebody writes and names its number. The privacy page has the rights of
+   the person and where to write; that address stands only there.
+
+Before mails are switched on, the privacy page has to name the company behind the mailbox and how long mails are kept there.
+
+### What has to agree with it
+
+A test in `send.rs` (`an_address_needs_the_privacy_texts`) fails when an address is in the program and the privacy page of a
+language or Apple's privacy file does not speak of it. When something changes about the server, the time or what is sent,
+change these in the same pull request:
+
+- the privacy page in all 18 languages, `docs/wiki/Privacy.md` and `docs/wiki/Reporting-a-problem.md` with their translations;
+- the question before "Delete all data" (`DeleteData` in the texts of the interface): the button only reaches the device;
+- `PrivacyInfo.xcprivacy`, `docs/ios.md`, `docs/legal-review.md` and the documents in `docs/cra`.
+
+The stores are asked by hand, by the owner, before a version that can send goes there:
+
+- **App Store Connect, App Privacy**: "Diagnostics" with crash data and other diagnostic data, not linked to the user, not
+  used for tracking, purpose app functionality. Apple lets optional feedback forms go undeclared under conditions
+  ([App privacy details](https://developer.apple.com/app-store/app-privacy-details/)); declaring it is the safe side. The
+  same goes for "Email address", which a user may leave for an answer.
+- **Play Console, Data safety**: "Crash logs" and "Diagnostics", collected, optional, not shared, encrypted in transit
+  ([Data safety](https://support.google.com/googleplay/android-developer/answer/10787469)). "Email address" as above.
+
+### Switching it off
+
+For versions that are out there, the web server answers 410 for the address: the app then drops what waits and stops offering
+to send. For the next version, empty `RECEIVER`: "Send anonymously" is gone, saving, mail and GitHub stay.

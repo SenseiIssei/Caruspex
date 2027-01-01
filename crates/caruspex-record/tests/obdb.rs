@@ -954,6 +954,45 @@ fn newer_nissan_and_the_renault_battery_ask_the_right_unit() {
     assert!(!packs.iter().any(|p| p.repo == "Suzuki-XL7"));
 }
 
+// name_volkswagen_unit and COMMAND_FIXES in tools/gen_obdb.py. OBDb recorded the
+// answers of a Formentor (17FE0076056210100000), an ID.4 and an Atlas from the
+// unit that the request has to name.
+#[test]
+fn every_value_asks_the_unit_whose_answer_it_waits_for() {
+    let mut volkswagen = 0;
+    for pack in obdb_packs() {
+        for p in obdb_pack_pids(&pack.id) {
+            if let Some(unit) = p.header.strip_prefix("17FC00") {
+                assert_eq!(
+                    p.response,
+                    format!("17FE00{unit}"),
+                    "{} {}",
+                    pack.repo,
+                    p.request
+                );
+                volkswagen += 1;
+            }
+            assert!(
+                !p.header.starts_with("18FC") && !p.header.ends_with("FC00F1"),
+                "{} {} {}",
+                pack.repo,
+                p.header,
+                p.request
+            );
+            // 7D8 is the radar of a Kia and 7DA the hybrid control of a Toyota.
+            assert!(
+                !(p.header == "7E0" && p.response == "7D8"
+                    || p.header == "7D0" && p.response == "7DA"),
+                "{} {} {}",
+                pack.repo,
+                p.header,
+                p.request
+            );
+        }
+    }
+    assert!(volkswagen > 1000, "{volkswagen}");
+}
+
 // Recorded by OBDb on an EX30 of 2024 (FALLBACK in tools/gen_obdb.py).
 #[test]
 fn the_volvo_ex30_has_its_state_of_charge() {
@@ -969,7 +1008,7 @@ fn the_volvo_ex30_has_its_state_of_charge() {
 #[test]
 fn values_without_a_free_source_stay_out() {
     // data/obdb/left-out.csv: whole models, and the values of one change.
-    for repo in ["smart-1", "smart-forfour", "VauxhallOpel-Astra"] {
+    for repo in ["smart-1", "smart-forfour"] {
         assert!(obdb_packs().iter().all(|p| p.repo != repo), "{repo}");
     }
     let count = |repo: &str| {
@@ -981,6 +1020,36 @@ fn values_without_a_free_source_stay_out() {
     };
     assert_eq!(count("Mercedes-Benz-Sprinter"), None);
     assert!(count("Mercedes-Benz-E-Class").is_some());
+}
+
+#[test]
+fn the_astra_k_has_only_what_an_astra_has_answered() {
+    // Answers OBDb recorded on an Astra of 2019, tests/test_cases/2019/commands.
+    let repo = "VauxhallOpel-Astra";
+    for (header, request, data, expected) in [
+        ("241", "225005", "0E18", 225.5),
+        ("241", "225005", "0EF4", 239.25),
+        ("241", "2290B1", "2F5C", 11.839_843_75),
+        ("242", "228078", "75", 11.7),
+        ("243", "224051", "57", 54.588_24),
+    ] {
+        let values = values_of(repo, 2019, header, request, data);
+        assert_eq!(values.len(), 1, "{header} {request}");
+        let value = values[0].unwrap();
+        assert!((value - expected).abs() < 1e-4, "{request}: {value}");
+    }
+    let packs = obdb_packs().iter().filter(|p| p.repo == repo);
+    let packs: Vec<_> = packs.collect();
+    assert_eq!(packs.len(), 1);
+    // The J before and the L after it have other electronics.
+    assert_eq!((packs[0].year_from, packs[0].year_to), (2016, 2021));
+    assert!(packs[0].recorded);
+    let pids = obdb_pack_pids(&packs[0].id);
+    assert_eq!(pids.len(), 177);
+    // Taken from the Cruze (254, 7E1) and the Peugeot 308 (6A8, 752).
+    for pid in &pids {
+        assert!(["7E0", "241", "242", "243"].contains(&pid.header.as_str()));
+    }
 }
 
 #[test]

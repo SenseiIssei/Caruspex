@@ -4,9 +4,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { call } from "../../api";
 import type { PidInfo, PidPackInfo } from "../../api";
-import { t } from "../../i18n";
+import { language, t } from "../../i18n";
 import { packRef, pidRef } from "../../state/boards";
 import { carSettingBoardValues } from "../../state/carSettings";
+import { derivedBoardValues } from "../../state/derivedCatalog";
+import { plainName } from "../../state/obdbNames";
 import { isOff, refOf, useImported, useOwnValues } from "../../state/ownValues";
 import { useSession } from "../../state/session";
 
@@ -26,6 +28,9 @@ export interface BoardValue {
   off?: boolean;
   // Offered by a built-in pack already; a tile that has it keeps it.
   twin?: boolean;
+  // There is only an English name for it, in an app that speaks another
+  // language.
+  foreign?: boolean;
 }
 
 const NO_PACKS: PidPackInfo[] = [];
@@ -81,15 +86,20 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
   const values = useMemo(() => {
     const map = new Map<string, BoardValue>();
     for (const p of table ?? []) if (p.pid !== 0 && p.key < 0x100000) map.set(pidRef(p.key), ofPid(p));
+    const standard = (key: number) => map.get(pidRef(key))?.name;
+    const english = language() === "en";
     for (const pack of packs ?? []) {
+      const obdb = !english && pack.id.startsWith("obdb-");
       for (const row of pack.values) {
         // A board starts by itself, so nothing on it may set off an alarm.
         if (row.alarm) continue;
         const ref = packRef(pack.id, row);
-        map.set(ref, { ref, key: row.key, name: row.name, unit: row.unit, group: pack.title, note: pack.unconfirmed, off: isOff(own, row), twin: row.twin });
+        const plain = obdb ? plainName(row.name, standard) : undefined;
+        map.set(ref, { ref, key: row.key, name: plain ?? row.name, unit: row.unit, group: pack.title, note: pack.unconfirmed, off: isOff(own, row), twin: row.twin, foreign: obdb && plain === undefined });
       }
     }
     for (const v of carSettingBoardValues()) map.set(v.ref, v);
+    for (const v of derivedBoardValues()) map.set(v.ref, v);
     for (const row of imported) {
       if (row.alarm) continue;
       const ref = refOf(row);

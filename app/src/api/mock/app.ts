@@ -11,6 +11,8 @@ import type {
   OpenedTextFile,
   ProblemReports,
 } from "../types";
+import app from "../../../package.json";
+import { isMobileApp } from "../../lib/platform";
 import { DEFAULT_SETTINGS } from "../types";
 import { setCoreLanguage } from "./core";
 import { applyPollInterval } from "./session";
@@ -98,6 +100,8 @@ function printHtml(html: string): void {
   }, 250);
 }
 
+const failedSending = () => (["waiting", "busy", "refused"] as const).find((state) => state === new URLSearchParams(location.search).get("receiver"));
+
 const sentReports: ProblemReports["sent"] = [];
 
 const calCurves = new Map<string, Map<string, CalibrationCurveConfig>>();
@@ -107,7 +111,11 @@ let calSeq = 1;
 const calKey = (carId: string, name: string) => carId + "::" + name;
 
 export const appHandlers: PartialHandlers = {
-  app_info: () => ({ version: "0.9.0", hasBle: true, accessories: false, platform: "browser", documentsDir: "~/Dokumente" }),
+  // Nothing runs in the background here, and a browser has no command line.
+  set_foreground: () => undefined,
+  write_report: () => false,
+  cli_report_failed: () => undefined,
+  app_info: () => ({ version: app.version, hasBle: true, accessories: false, platform: "browser", documentsDir: "~/Dokumente" }),
   set_language: async ({ code }) => {
     await setCoreLanguage(code);
   },
@@ -124,6 +132,11 @@ export const appHandlers: PartialHandlers = {
   stop_speaking: () => undefined,
   // ?store in the address: like an app from F-Droid, without a word on updates.
   from_store: () => new URLSearchParams(location.search).has("store"),
+  // Made-up prices; the demo on the website asks nobody either.
+  fuel_price: ({ country }) => {
+    const [currency, petrol, diesel] = ({ US: ["USD", 1.043, 1.652], PL: ["PLN", 5.808, 6.79], GB: ["GBP", 1.48, 1.82], CA: ["CAD", 1.55, null] } as Record<string, [string, number, number | null]>)[country] ?? ["EUR", 1.919, 2.086];
+    return { currency, petrol, diesel, date: new Date().toISOString().slice(0, 10), source: "European Commission, Weekly Oil Bulletin", rates: { EUR: 1, USD: 1.06, GBP: 0.83, CAD: 1.53, PLN: 4.45 } };
+  },
   // ?update=1 in the address shows the update button and dialog.
   check_for_update: () =>
     new URLSearchParams(location.search).has("update")
@@ -132,7 +145,7 @@ export const appHandlers: PartialHandlers = {
           url: "https://github.com/SenseiIssei/Caruspex/releases/latest",
           notes: "**Neu**\n- Automatische Updates, signiert und geprüft\n- Kleinere Korrekturen",
           date: "2026-11-20T10:00:00Z",
-          canInstall: true,
+          canInstall: !isMobileApp,
         }
       : null,
   // Pretends to download for two seconds; the browser preview cannot install.
@@ -149,7 +162,8 @@ export const appHandlers: PartialHandlers = {
   },
   // A web page cannot open the settings of the system.
   open_system_settings: () => undefined,
-  // ?receiver in the address: with somebody to send to.
+  // ?receiver in the address: with somebody to send to. ?receiver=waiting
+  // (no internet), =busy or =refused shows what happens when it fails.
   problem_draft: ({ input }) => {
     const { vin: _vin, failed: _failed, details, ...rest } = input;
     const known = Object.entries(rest).filter(([, value]) => value !== "" && value !== 0);
@@ -157,7 +171,7 @@ export const appHandlers: PartialHandlers = {
     const report = {
       format: "caruspex-report",
       version: 2,
-      app: "0.9.0",
+      app: app.version,
       system: "browser",
       ...Object.fromEntries(known),
       ...(details ? { details: details.split("\n") } : {}),
@@ -171,6 +185,8 @@ export const appHandlers: PartialHandlers = {
   log_to_copy: ({ text }) => text,
   problem_send: async () => {
     await new Promise((r) => setTimeout(r, 600));
+    const failed = failedSending();
+    if (failed) return { state: failed, number: "" };
     sentReports.unshift({ number: "K7M4-2QX9", when: Math.floor(Date.now() / 1000), title: "The adapter does not answer." });
     return { state: "sent" as const, number: "K7M4-2QX9" };
   },
@@ -179,6 +195,42 @@ export const appHandlers: PartialHandlers = {
   problem_forget: () => {
     sentReports.length = 0;
   },
+  // "Auto komplett prüfen" (?page=whole-check): a short made-up log.
+  check_begin: () => undefined,
+  check_standing: () => emit("check_standing", { moving: false, known: link.connected }),
+  check_values: async () => {
+    await new Promise((r) => setTimeout(r, 800));
+    emit("check_values", { asked: 24, missing: [0x5c], cancelled: false });
+  },
+  check_finish: async ({ input }) => {
+    await new Promise((r) => setTimeout(r, 300));
+    const report = [
+      "Caruspex, check of the whole car",
+      "",
+      `app: ${app.version}`,
+      `adapter: ${input.adapter || "?"}`,
+      `protocol: ${input.protocol || "?"}`,
+      "",
+      input.details,
+      "",
+      "Adapter",
+      "  ATI: ELM327 v1.4b",
+      "  Time for a setting (fastest / middle / slowest): 15 / 16 / 17 ms",
+      "",
+      "Addresses asked, with the setting of the protocol before",
+      "  ATSP5 8217F1: asked 2, silent 2, given up after 208 / 212 / 212 ms",
+    ].join("\n");
+    return { name: "caruspex-check-2026-12-30.zip", bytes: 48_231, report, lines: 450, early: "" };
+  },
+  check_lines: ({ from }) => Array.from({ length: Math.max(0, Math.min(200, 450 - from)) }, (_, i) => `${((from + i) * 0.016).toFixed(3).padStart(9)} ${i % 2 ? "< 41 00 BE 3E B8 11" : "> 01 00"}`),
+  check_save: () => "caruspex-check-2026-12-30.zip",
+  check_send: async () => {
+    await new Promise((r) => setTimeout(r, 600));
+    const failed = failedSending();
+    if (failed) return { state: failed, number: "" };
+    return { state: "sent" as const, number: "K7M4-2QX9" };
+  },
+  check_forget: () => undefined,
   // ?crash in the address shows the crash dialog with a sample report.
   crash_report_pending: () =>
     new URLSearchParams(window.location.search).has("crash")
@@ -243,6 +295,7 @@ export const appHandlers: PartialHandlers = {
   },
   garage_load: () => readJson<GarageCar[]>(GARAGE_KEY, []),
   garage_save: ({ cars }) => writeJson(GARAGE_KEY, cars),
+  garage_check: () => undefined,
   garage_snapshot: () => undefined,
   // ?damaged in the address shows the notice on the garage page.
   garage_damaged: () => (new URLSearchParams(window.location.search).has("damaged") ? "Caruspex/garage.json.damaged" : null),

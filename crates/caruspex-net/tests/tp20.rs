@@ -589,12 +589,18 @@ struct FakeElm {
     window: Duration,
     stn: bool,
     user_protocol: bool,
+    /// It has no command to listen and says so at once.
+    deaf: bool,
     input: String,
     last: String,
     out: Vec<u8>,
     header: u32,
-    /// Pass filter: pattern, mask.
-    filter: (u32, u32),
+    /// Pass filters: pattern, mask. ATCF and ATCM set the first one.
+    filters: Vec<(u32, u32)>,
+    /// The frames of the drivetrain go over the same bus, and the port is an
+    /// FTDI chip: it hands over 4 KB, or what is there once it is quiet.
+    crowded: Option<Instant>,
+    held_since: Instant,
     bus: VecDeque<(Instant, CanFrame)>,
     /// Listening since, and until when (monitoring has no end).
     listening: Option<Option<Instant>>,
@@ -611,11 +617,14 @@ impl FakeElm {
             window: Duration::from_millis(1000),
             stn: false,
             user_protocol: true,
+            deaf: false,
             input: String::new(),
             last: String::new(),
             out: Vec::new(),
             header: 0x7DF,
-            filter: (0, 0),
+            filters: vec![(0, 0)],
+            crowded: None,
+            held_since: Instant::now(),
             bus: VecDeque::new(),
             listening: None,
             got_any: false,
@@ -633,6 +642,12 @@ impl FakeElm {
         }))
     }
 
+    fn passes(&self, id: u32) -> bool {
+        self.filters
+            .iter()
+            .any(|(pattern, mask)| id & mask == pattern & mask)
+    }
+
     fn say(&mut self, text: &str) {
         self.out.extend_from_slice(text.as_bytes());
         self.out.extend_from_slice(b"\r\r>");
@@ -640,14 +655,22 @@ impl FakeElm {
 
     /// Frames that have arrived by now: printed while listening, else lost.
     fn deliver(&mut self) {
+        while let Some(at) = self.crowded.filter(|at| *at <= Instant::now()) {
+            self.crowded = Some(at + Duration::from_millis(2));
+            let id = [0x280, 0x288, 0x320, 0x380][self.bus.len() % 4];
+            if self.listening.is_some() && self.passes(id) {
+                let line = format!("{id:03X} 8 00 4C 00 28 88 00 00 00 \r");
+                self.out.extend_from_slice(line.as_bytes());
+                self.held_since = Instant::now();
+            }
+        }
         while self
             .bus
             .front()
             .is_some_and(|(at, _)| *at <= Instant::now())
         {
             let (_, frame) = self.bus.pop_front().unwrap();
-            let (pattern, mask) = self.filter;
-            if frame.id & mask != pattern & mask {
+            if !self.passes(frame.id) {
                 continue;
             }
             if self.listening.is_none() {
@@ -702,6 +725,7 @@ impl FakeElm {
         match line.as_str() {
             "ATZ" => return self.say("\r\rELM327 v1.5"),
             "STI" if self.stn => return self.say("STN1170 v4.2.0"),
+            "ATMA" if self.deaf => return self.say("?"),
             "ATMA" if !self.stn => {
                 self.listening = Some(None);
                 return;
@@ -716,12 +740,15 @@ impl FakeElm {
         if let Some(id) = line.strip_prefix("ATSH") {
             self.header = hex(id);
         } else if let Some(id) = line.strip_prefix("ATCF") {
-            self.filter.0 = hex(id);
+            self.filters[0].0 = hex(id);
         } else if let Some(mask) = line.strip_prefix("ATCM") {
-            self.filter.1 = hex(mask);
+            self.filters[0].1 = hex(mask);
         } else if let Some(filter) = line.strip_prefix("STFPA").filter(|_| self.stn) {
             let (pattern, mask) = filter.split_once(',').unwrap();
-            self.filter = (hex(pattern), hex(mask));
+            self.filters.retain(|&(_, mask)| mask != 0);
+            self.filters.push((hex(pattern), hex(mask)));
+        } else if line == "STFPC" && self.stn {
+            self.filters.clear();
         } else if !line.starts_with("AT") {
             return self.say("?");
         }
@@ -758,8 +785,15 @@ impl Transport for FakeElm {
         let end = Instant::now() + Duration::from_millis(timeout_ms);
         loop {
             self.deliver();
-            if !self.out.is_empty() || Instant::now() >= end {
+            let held = self.crowded.is_some()
+                && self.listening.is_some()
+                && self.out.len() < 4096
+                && self.held_since.elapsed() < Duration::from_millis(16);
+            if !self.out.is_empty() && !held {
                 return std::mem::take(&mut self.out);
+            }
+            if Instant::now() >= end {
+                return Vec::new();
             }
             std::thread::sleep(Duration::from_millis(1));
         }
@@ -839,6 +873,48 @@ fn an_answer_after_the_listening_time_is_heard_by_monitoring() {
         assert_eq!(has("ATMA"), !stn);
         assert_eq!(seen.missed, 0);
     }
+}
+
+#[test]
+fn the_frames_of_the_drivetrain_do_not_hold_back_the_answers() {
+    // An Audi A4 B7: the engine answered at once, but with everything from
+    // 200 to 3FF let through its answers arrived half a second late.
+    for stn in [false, true] {
+        let bus = FakeBus::new(Car::with_engine());
+        let (mut elm, seen) = FakeElm::on(&bus);
+        elm.stn = stn;
+        elm.crowded = Some(Instant::now());
+        let mut vag = VagTp20::new(over_elm(elm), None);
+        vag.connect(Ecu::Engine).expect("connects");
+        assert_eq!(vag.read_faults().expect("faults").len(), 2);
+        drop(vag);
+        let seen = seen.lock().unwrap();
+        let has = |line: &str| seen.lines.iter().any(|l| l == line);
+        assert_eq!(has("STFPA0201,07FF") && has("STFPA0300,07FF"), stn);
+        assert_eq!(has("ATCF200") && has("ATCM6FE"), !stn);
+    }
+}
+
+#[test]
+fn an_adapter_that_cannot_listen_is_not_asked_without_a_pause() {
+    let (mut elm, seen) = FakeElm::new(Box::new(|_| Vec::new()));
+    elm.deaf = true;
+    elm.window = Duration::from_millis(10);
+    let mut link = ElmCanLink::open(Box::new(elm), None).expect("raw CAN");
+    let frame = CanFrame {
+        id: 0x200,
+        extended: false,
+        data: vec![1, 0xC0, 0, 0x10, 0, 3, 1],
+    };
+    assert!(link.send(&frame));
+    let began = Instant::now();
+    assert_eq!(link.receive(300), None);
+    // Nor does it give up early: the answer may still come.
+    assert!(began.elapsed() >= Duration::from_millis(295));
+    drop(link);
+    let lines = seen.lock().unwrap().lines.clone();
+    let asked = lines.iter().filter(|l| *l == "ATMA").count();
+    assert!((1..=10).contains(&asked), "asked {asked} times");
 }
 
 #[test]
@@ -1004,6 +1080,24 @@ fn tp20_a_packet_sent_twice_is_taken_once() {
     assert_eq!(tp.receive_message(1000).unwrap(), message);
     // The repeat is acknowledged with the packet we still wait for.
     assert_eq!(*heard.lock().unwrap(), [vec![0xB2], vec![0xB2], vec![0xB4]]);
+}
+
+#[test]
+fn an_answer_that_is_still_to_come_is_waited_for() {
+    // What the engine unit of an Audi A4 B7 sent: first 7F 1A 78, with the
+    // top bit of the length set, then the identification (cut short here).
+    let answer = vec![
+        vec![0x10, 0x80, 0x03, 0x7F, 0x1A, 0x78],
+        vec![0x21, 0x00, 0x0E, 0x5A, 0x9B, 0x30, 0x33, 0x47],
+        vec![0x22, 0x39, 0x30, 0x36, 0x30, 0x31, 0x36, 0x4B],
+        vec![0x13, 0x4E, 0x20],
+    ];
+    let (mut tp, _) = Scripted::tp20(answer);
+    tp.open_channel(0x01).unwrap();
+    tp.send_message(&[0x1A, 0x9B]).unwrap();
+    assert_eq!(tp.receive_message(1000).unwrap(), [0x7F, 0x1A, 0x78]);
+    let identification = tp.receive_message(1000).unwrap();
+    assert_eq!(&identification[2..], b"03G906016KN ");
 }
 
 #[test]

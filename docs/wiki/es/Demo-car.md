@@ -1,4 +1,4 @@
-<!-- en: cf380211 -->
+<!-- en: 26a48e48 -->
 # Coche de demostración
 
 El coche de demostración viene incorporado en Caruspex. Es un adaptador simulado con un coche simulado detrás, así que todas las páginas se pueden probar
@@ -28,56 +28,6 @@ El coche es inventado. Sus averías y valores no dicen nada sobre ningún modelo
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | desenchufa el cable pasado ese tiempo, para ver cómo se ve una conexión perdida |
 
 Una sesión real se puede reproducir del mismo modo, consulta [grabaciones](Reports-and-recordings.md#recordings).
-
-## El reloj del coche de demostración
-
-Iniciada con `--demo-clock`, la aplicación ejecuta el coche de demostración o una grabación con un reloj que puedes
-controlar. Sin la opción, la aplicación funciona como antes. Una instancia iniciada así no ofrece adaptadores reales ni
-conexiones de red.
-
-```bash
-caruspex --demo-clock
-caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
-caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
-```
-
-El vehículo o la grabación se elige con `--demo-vehicle`, `--demo`, `--demo-pack` o `--replay`, o en un archivo de
-configuración de inicio indicado con `--demo-config`. Solo ese se ofrece en la página **Conectar**. Permanece en memoria
-al desconectar, así que volver a conectar continúa la misma ejecución en el tiempo actual.
-
-La barra de título muestra el tiempo de ejecución. Abre el panel de control del tiempo, que pausa el reloj mientras está
-abierto. El panel muestra el preajuste y los ajustes de tiempo y ofrece:
-
-- la velocidad: un campo numérico, los botones 0.25, 0.5, 1, 2 y 10, y **Lo más rápido posible**;
-- **Pausar** y **Reanudar**;
-- avance rápido de un número de segundos o hasta un tiempo de ejecución, que ejecuta cada evento del camino;
-- saltar un número de segundos, que avanza sin ejecutar los eventos intermedios y distorsiona la simulación.
-
-| Opción | Qué hace |
-|---|---|
-| `--demo-rate <r>` o `--demo-rate max` | la velocidad inicial, o lo más rápido posible |
-| `--demo-preset <name>` | uno de `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
-| `--demo-sim-latency none\|grouped\|per-item` | cómo marca el simulador el tiempo de sus respuestas |
-| `--demo-app-processing real\|encoded\|zero` | tiempo medido, fijo o ninguno para el procesamiento en la aplicación |
-| `--demo-idle paced\|skip` | esperar el tiempo de inactividad o pasar directamente al siguiente evento |
-| `--demo-start-date <date>` | la fecha del calendario del tiempo de ejecución 0 |
-| `--demo-script <file>` | ejecutar comandos del entorno de pruebas en tiempos de ejecución dados |
-| `--demo-record-costs <file>` | escribir en un archivo los tiempos de procesamiento medidos, con procesamiento real |
-| `--demo-log-scheduling` | escribir el registro de planificación del simulador |
-| `--demo-debug-clock-events` | solo para depurar el reloj de la aplicación: enviar cada evento del reloj. Muy ruidoso y genera muchos datos; desactivado de forma predeterminada |
-| `--replay-pacing realtime\|fast` | la reproducción inicial de una grabación |
-
-La herramienta de línea de comandos ejecuta los mismos scripts del entorno de pruebas con `caruspex_cli log --demo-clock --demo-script <file>` y registra los costes con `--demo-record-costs <file>`. No tiene ventana y rechaza los comandos de script que controlan el panel de control del tiempo. Si falla un comando del script, la herramienta de línea de comandos se detiene con un error.
-
-Normalmente la aplicación no envía eventos `demo_clock`. La interfaz lee el estado actual del reloj cinco veces por
-segundo. Usa `--demo-debug-clock-events`, o `"debug_clock_events": true` en el archivo de configuración de inicio
-de `--demo-config`, solo para averiguar por qué el reloj funciona mal. Este modo de depuración es muy ruidoso y
-genera muchos datos. Está desactivado de forma predeterminada. La herramienta de línea de comandos acepta el mismo
-campo de configuración, pero no escribe eventos del reloj.
-
-Durante la reproducción de una grabación, el mismo panel muestra el número de la pasada. La reproducción en tiempo real
-va a velocidad 1, la rápida lo más rápido posible, y se puede elegir cualquier otra velocidad. La grabación no fija el
-reloj: sus respuestas se programan en el tiempo de ejecución, y cuando termina una pasada empieza la siguiente.
 
 ## Paquetes de vehículo
 

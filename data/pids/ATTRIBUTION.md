@@ -88,9 +88,20 @@ sources below were added.
   https://github.com/dmt-north-dev/Santa-Fe-OBD-Monitor at commit 46f8a00:
   .memory/CONTEXT.md (`hyundai-santa-fe-dm.csv`). Licence:
   `LICENSE-Santa-Fe-OBD-Monitor`.
+- ESP32 Jimny by mcdzim, https://github.com/mcdzim/esp32-jimny at commit
+  ec006b4: README.md, docs/jimny-kwp-scan.md and src/main.cpp
+  (`suzuki-jimny-automatic.csv`). Licence: `LICENSE-esp32-jimny`.
 - LeafDash by Sungeun "Sonny" Jeon, https://github.com/chamnit/LeafDash at
   commit 000225720a: src/main.cpp (the odometer of
   `nissan-leaf-ze0-aze0.csv`). Licence: `LICENSE-LeafDash`.
+- TeslaCanBusInspector by Hans Wolff,
+  https://github.com/hanswolff/TeslaCanBusInspector at commit fa5f0d02af04:
+  the messages of the Model S and X (`tesla-model-s-x.csv`). Licence:
+  `LICENSE-TeslaCanBusInspector`.
+- PiCanScanMyTesla by jetpax, https://github.com/jetpax/PiCanScanMyTesla at
+  commit 4e7f0e79fcdf: teslamon.py and NOTES.md (`tesla-model-s-x.csv`).
+  Licence: `LICENSE-PiCanScanMyTesla`. Voltage and state of charge of that
+  pack are in OVMS as well (vehicle_teslamodels.cpp, `LICENSE-OVMS`).
 - model3dbc, https://github.com/joshwardell/model3dbc (Tesla pack). Licence:
   `data/tesla/LICENSE-model3dbc`.
 

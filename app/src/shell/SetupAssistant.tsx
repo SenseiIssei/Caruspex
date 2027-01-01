@@ -25,7 +25,7 @@ const tf = translator("caruspex::FindAdapters");
 
 // What ConnectPage does with the result (app event "connect:setup").
 export interface SetupChoice {
-  mode: "cable" | "ble" | "wifi" | "enet" | "demo";
+  mode: "cable" | "ble" | "wifi" | "enet" | "kkl" | "demo";
   generation: VehicleGenerationInfo | null;
   year: number;
   connect: boolean;
@@ -75,15 +75,18 @@ const ALL_KINDS: { kind: Kind; title: () => string; text: () => string }[] = [
   },
 ];
 
-// The cables that talk to the control units directly, on their own page.
+// The cable that talks to the control units directly, on its own page.
 // K+DCAN works on no phone (noKLineCable).
-const OWN_PAGE: Partial<Record<Kind, "scan" | "bmw">> = { kkl: "scan", kdcan: "bmw" };
+const OWN_PAGE: Partial<Record<Kind, "bmw">> = { kdcan: "bmw" };
 
 // iOS gives apps no cable adapters. A phone starts with Bluetooth, which most
 // adapters for phones have, and looks for it itself.
 const KINDS = isIos
   ? ALL_KINDS.filter((k) => k.kind === "bluetooth" || k.kind === "wifi")
   : ALL_KINDS.filter((k) => !isMobileApp || (k.kind !== "unknown" && k.kind !== "kdcan"));
+// Cables for a few makes. Whoever has one knows its name; to everybody else
+// they are three more words to puzzle over.
+const SPECIAL: readonly Kind[] = ["enet", "kkl", "kdcan"];
 const FIRST_KIND: Kind = isMobileApp ? "bluetooth" : "unknown";
 
 const MODE_OF: Record<Kind, SetupChoice["mode"]> = {
@@ -92,7 +95,7 @@ const MODE_OF: Record<Kind, SetupChoice["mode"]> = {
   bluetooth: "ble",
   wifi: "wifi",
   enet: "enet",
-  kkl: "cable",
+  kkl: "kkl",
   kdcan: "cable",
 };
 
@@ -113,6 +116,8 @@ export function SetupAssistant() {
 function SetupDialog() {
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<Kind>(FIRST_KIND);
+  const [allKinds, setAllKinds] = useState(false);
+  const kinds = allKinds ? KINDS : KINDS.filter((k) => !SPECIAL.includes(k.kind));
   // The car: search, the chosen generation and year, what the catalog says.
   const [query, setQuery] = useState("");
   const [found, setFound] = useState<VehicleGenerationInfo[]>([]);
@@ -190,7 +195,7 @@ function SetupDialog() {
     closeSetup();
     const own = OWN_PAGE[kind];
     if (own && choice.mode !== "demo") {
-      // KKL and K+DCAN talk to the control units directly, on their own page.
+      // K+DCAN talks to the control units directly, on its own page.
       setProMode(true);
       navigate(own);
       return;
@@ -204,9 +209,9 @@ function SetupDialog() {
     const keys = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"];
     if (!keys.includes(e.key)) return;
     e.preventDefault();
-    const at = KINDS.findIndex((k) => k.kind === kind);
-    const next = (at + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + KINDS.length) % KINDS.length;
-    setKind(KINDS[next]!.kind);
+    const at = kinds.findIndex((k) => k.kind === kind);
+    const next = (at + (e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1) + kinds.length) % kinds.length;
+    setKind(kinds[next]!.kind);
     e.currentTarget.querySelectorAll<HTMLButtonElement>("[role=radio]")[next]?.focus();
   };
 
@@ -242,7 +247,7 @@ function SetupDialog() {
             </Button>
           ) : (
             <Button variant="primary" icon={kind === "unknown" ? "search" : OWN_PAGE[kind] ? "cable" : "plug"} onClick={() => finish({ connect: kind !== "unknown" })}>
-              {kind === "unknown" ? tf("Adapter suchen") : kind === "kkl" ? tu("Zur KKL-Seite") : kind === "kdcan" ? tb("Zur BMW-Seite") : tu("Jetzt verbinden")}
+              {kind === "unknown" ? tf("Adapter suchen") : kind === "kdcan" ? tb("Zur BMW-Seite") : tu("Jetzt verbinden")}
             </Button>
           )}
         </>
@@ -261,8 +266,8 @@ function SetupDialog() {
         {step === 0 ? (
           <>
             <h3 className="setup-title">{tu("Welchen Adapter hast du?")}</h3>
-            <div className="setup-kinds" role="radiogroup" aria-label={tu("Welchen Adapter hast du?")} onKeyDown={onKindKey}>
-              {KINDS.map((k) => (
+            <div className={cx("setup-kinds", kinds.length < KINDS.length && "few")} role="radiogroup" aria-label={tu("Welchen Adapter hast du?")} onKeyDown={onKindKey}>
+              {kinds.map((k) => (
                 <button
                   key={k.kind}
                   type="button"
@@ -282,6 +287,11 @@ function SetupDialog() {
               {tu("Unsicher? Auf dem Stecker steht meist ELM327 oder OBD-II. Hat er kein Kabel, ist es Bluetooth oder WLAN.")}
             </div>
             {isIos ? <ObdlinkMxNote /> : null}
+            {kinds.length < KINDS.length ? (
+              <Button variant="ghost" icon="cable" className="setup-demo" onClick={() => setAllKinds(true)}>
+                {tu("Besondere Kabel für BMW, Mini und ältere VW")}
+              </Button>
+            ) : null}
             {demo}
           </>
         ) : null}
@@ -305,7 +315,7 @@ function SetupDialog() {
                       <li key={g.id}>
                         <button type="button" onClick={() => pick(g)}>
                           <span>{g.displayName}</span>
-                          <span className="faint">({g.yearsText})</span>
+                          <span className="faint">{g.askedName}</span>
                         </button>
                       </li>
                     ))}
@@ -363,13 +373,13 @@ function SetupDialog() {
             <div className="setup-summary">
               <KindArt kind={kind} />
               <div>
-                <div className="strong">{chosenKind.title()}</div>
+                <div className="strong">{kind === "unknown" ? tf("Adapter suchen") : chosenKind.title()}</div>
                 <div className="subtle">{generation ? `${generation.displayName}, ${year}` : tu("Auto wird beim Verbinden erkannt")}</div>
               </div>
             </div>
             {kind === "kkl" ? (
               <Note icon="info" tone="var(--info)">
-                {tu("Das KKL-Kabel spricht direkt mit den Steuergeräten. Das geht auf der Seite Steuergeräte über KKL, die mit dem Profimodus kommt; der wird dafür eingeschaltet.")}
+                {tu("Caruspex liest damit die Messwerte und Fehler des Motors auf allen Seiten, nur lesend. Abgastests (Readiness) und Freeze Frames liefert dieses Kabel nicht. Die anderen Steuergeräte wie ABS und Airbag stehen im Profimodus auf der Seite Alle Steuergeräte.")}
               </Note>
             ) : kind === "kdcan" ? (
               <Note icon="info" tone="var(--info)">
@@ -380,7 +390,7 @@ function SetupDialog() {
             ) : (
               <div className="subtle">
                 {kind === "unknown"
-                  ? tu("Caruspex sucht nach USB- und Bluetooth-Adaptern und zeigt, was da ist.")
+                  ? tu("Caruspex sucht nach USB- und Bluetooth-Adaptern. Ist genau einer da, verbindet es sich gleich. Sonst wählst du ihn aus der Liste.")
                   : tu("Caruspex sucht den Adapter und findet selbst heraus, welches Protokoll das Auto spricht. Beim ersten Mal dauert das ein paar Sekunden.")}
               </div>
             )}

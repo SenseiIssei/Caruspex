@@ -27,6 +27,10 @@ Automatyczne wyszukiwanie próbuje każdego portu szeregowego przy typowych prę
 
 W Linuksie adapter pojawia się jako `/dev/ttyUSB0` lub `/dev/ttyACM0`. Twój użytkownik musi należeć do grupy `dialout` (zobacz [Instalacja](install.md)). W macOS pojawia się jako `/dev/cu.usbserial-...` lub `/dev/cu.wchusbserial...`.
 
+## Adapter OpenDIAG {#opendiag}
+
+[Adapter OpenDIAG](https://github.com/maximus64/opendiag-firmware) to płytka open source z ESP32-S3, która komunikuje się przez USB protokołem ELM327. Caruspex używa jego pierwszego portu USB, czyli łącza danych ELM327. Drugi port to konsola debugowania adaptera. Caruspex nigdy go nie wyświetla ani nie otwiera, bo jego powłoka może zmienić tryb adaptera i sterować jego pinami. Projekt płytki jest w [opendiag-hardware](https://github.com/maximus64/opendiag-hardware).
+
 ## Typowe problemy
 
 - **Nie pojawia się żaden port**: brakuje sterownika albo kabel służy tylko do ładowania.

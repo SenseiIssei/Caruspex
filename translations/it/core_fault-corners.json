@@ -1,0 +1,15 @@
+{
+ "c-fault-corners-1": "bancata %1",
+ "c-fault-corners-2": "cilindro %1",
+ "c-fault-corners-3": "lato guida",
+ "c-fault-corners-4": "anteriore",
+ "c-fault-corners-5": "anteriore sinistro",
+ "c-fault-corners-6": "anteriore destro",
+ "c-fault-corners-7": "sinistra",
+ "c-fault-corners-8": "lato passeggero",
+ "c-fault-corners-9": "posteriore",
+ "c-fault-corners-10": "posteriore sinistro",
+ "c-fault-corners-11": "posteriore destro",
+ "c-fault-corners-12": "destra",
+ "c-fault-corners-13": "sensore %1"
+}

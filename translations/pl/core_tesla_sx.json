@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S i Model X do 2020, wartości akumulatora (nasłuch na magistrali CAN)",
+ "c-tesla-sx-2": "Najniższy stan naładowania",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "Energia naładowana łącznie",
+ "c-tesla-sx-5": "Naładowano kWh",
+ "c-tesla-sx-6": "Energia rozładowana łącznie",
+ "c-tesla-sx-7": "Rozładowano kWh",
+ "c-tesla-sx-8": "Samochód sam wysyła te wartości, Caruspex tylko nasłuchuje. Są one na magistrali CAN napędu, do której potrzebny jest odpowiedni kabel adaptera. Jeśli pozostają puste, tej magistrali nie słychać na złączu."
+}

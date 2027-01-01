@@ -41,7 +41,7 @@ mod replay;
 use json::{FlatJsonParser, JsonValue, json_string, string_field, text_field};
 
 pub use recorder::{
-    RecordingHandle, RecordingTransport, active_recording, start_recording, stop_recording,
+    RawLog, RecordingHandle, RecordingTransport, active_recording, start_recording, stop_recording,
 };
 pub use replay::{ReplayClock, ReplayPacing, ReplayTransport, SharedReplayTransport};
 
@@ -154,7 +154,7 @@ fn upper_ascii(s: &[u8]) -> Vec<u8> {
 
 /// The answer lines of one exchange as Elm327 would see them: without the
 /// prompt, the echo of the command and "SEARCHING...".
-fn answer_lines(command: &[u8], answer: &[u8]) -> Vec<Vec<u8>> {
+pub(crate) fn answer_lines(command: &[u8], answer: &[u8]) -> Vec<Vec<u8>> {
     let mut lines = Vec::new();
     let mut current: Vec<u8> = Vec::new();
     let mut flush = |current: &mut Vec<u8>| {

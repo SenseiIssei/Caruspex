@@ -6,6 +6,8 @@ Małe wtyczki bez kabla. Są dwa rodzaje Bluetooth, a Caruspex obsługuje oba.
 
 Nowsze adaptery, takie jak Vgate iCar Pro BLE, vLinker, OBDLink CX i Veepeak BLE, używają Bluetooth Low Energy. Nie wymagają **parowania**: na stronie **Połącz** wybierz **Bluetooth**, kliknij **Szukaj urządzeń Bluetooth** i wybierz adapter z listy. Działa to na Windows, Linux, macOS i Androidzie.
 
+[Adapter OpenDIAG](elm327-usb.md#opendiag) używa też Bluetooth LE. Ogłasza się nazwą `OpenDIAG` i nie wymaga parowania.
+
 ## Klasyczny Bluetooth
 
 Starsze i wiele tanich adapterów używa klasycznego Bluetooth z profilem portu szeregowego.

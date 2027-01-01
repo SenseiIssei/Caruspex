@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Móviles y tabletas
 
 La app del móvil es el mismo programa que en el ordenador, con un diseño para pantallas pequeñas. La app de Android ha leído algunos coches reales
@@ -7,7 +7,7 @@ cada informe ayuda.
 
 ## Android
 
-Necesita Android 7 o posterior en un aparato ARM de 64 bits. Instálala como se describe en [Instalación](Installation.md#android).
+Necesita Android 8 o posterior en un aparato ARM de 64 bits. Instálala como se describe en [Instalación](Installation.md#android).
 
 | Funciona | No funciona |
 |---|---|
@@ -26,7 +26,7 @@ Necesita Android 7 o posterior en un aparato ARM de 64 bits. Instálala como se 
   [calibración](Garage-and-backup.md#calibration) siguen cuando cambias a otra app o apagas la pantalla. Lo indica una
   notificación silenciosa. Todas las demás páginas se detienen. **Seguir funcionando en segundo plano** en los ajustes desactiva esto.
 - **Archivos**: las grabaciones y los registros están en la carpeta de documentos propia de la app. Los informes son páginas HTML.
-- **Actualizaciones**: la app avisa de que hay una versión nueva y abre la página de versiones.
+- **Actualizaciones**: la app avisa de que hay una versión nueva y el navegador descarga la APK; ábrela para instalarla.
 
 Las interfaces CAN y ENET por Wi-Fi hasta ahora solo se han probado con aparatos simulados, tanto en Android como en el iPhone.
 

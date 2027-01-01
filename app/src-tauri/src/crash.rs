@@ -6,7 +6,9 @@
 // thread), otherwise at the next start, with a button that opens a
 // prefilled GitHub issue the user can read and change before posting.
 use std::path::{Path, PathBuf};
-use std::sync::OnceLock;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{OnceLock, mpsc};
+use std::time::Duration;
 
 use caruspex_record::{Known, clean_text};
 use serde::Serialize;
@@ -17,6 +19,13 @@ static DIR: OnceLock<PathBuf> = OnceLock::new();
 
 /// Lines of the call chain kept in a report.
 const BACKTRACE_LINES: usize = 60;
+
+/// In the file before what happened up to the crash. A panic outside the worker
+/// ends the app, and the history in memory with it (problem.rs).
+const BEFORE: &str = "\nBefore it:\n";
+
+/// What goes wrong while a panic is being written down is not written down.
+static WRITING: AtomicBool = AtomicBool::new(false);
 
 /// Where the reports go: next to the garage, in crash-reports/.
 /// CARUSPEX_CRASH_DIR lets tests and screenshots use their own.
@@ -45,6 +54,9 @@ pub(crate) fn install(dir: PathBuf, app: AppHandle) {
     let previous = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         previous(info);
+        if WRITING.swap(true, Ordering::SeqCst) {
+            return;
+        }
         let message = if let Some(s) = info.payload().downcast_ref::<&str>() {
             (*s).to_string()
         } else if let Some(s) = info.payload().downcast_ref::<String>() {
@@ -62,10 +74,15 @@ pub(crate) fn install(dir: PathBuf, app: AppHandle) {
             .to_string();
         let backtrace = std::backtrace::Backtrace::force_capture().to_string();
         let text = report_text(&message, &location, &thread, &backtrace, &home());
-        let Some(dir) = DIR.get() else {
-            return;
-        };
-        if let Ok(path) = write_report(dir, &text, &jiff::ZonedDateTime::now()) {
+        if let Some(dir) = DIR.get()
+            && let Ok(path) = write_report(dir, &text, &jiff::ZonedDateTime::now())
+        {
+            let text = match before() {
+                Some(lines) => with_history(text, &lines),
+                None => text,
+            };
+            // The report is there already, should this go wrong.
+            let _ = std::fs::write(&path, &text);
             // The window may still be there (a panic in the worker thread).
             if let Some(app) = APP.get() {
                 let _ = app.emit(
@@ -77,7 +94,38 @@ pub(crate) fn install(dir: PathBuf, app: AppHandle) {
                 );
             }
         }
+        WRITING.store(false, Ordering::SeqCst);
     }));
+}
+
+/// The cleaned history up to now. On a thread of its own and not for long:
+/// the one that crashed may hold a lock this needs.
+fn before() -> Option<Vec<String>> {
+    let app = APP.get()?.clone();
+    let (tx, rx) = mpsc::channel();
+    std::thread::Builder::new()
+        .spawn(move || tx.send(crate::problem::before_crash(&app)))
+        .ok()?;
+    rx.recv_timeout(Duration::from_secs(2)).ok()
+}
+
+fn with_history(mut text: String, lines: &[String]) -> String {
+    if !lines.is_empty() {
+        text.push_str(BEFORE);
+        for line in lines {
+            text.push_str(line);
+            text.push('\n');
+        }
+    }
+    text
+}
+
+/// A report as it was written: what crashed, and the history before it.
+pub(crate) fn parts(text: &str) -> (&str, Vec<String>) {
+    match text.split_once(BEFORE) {
+        Some((crash, lines)) => (crash, lines.lines().map(str::to_string).collect()),
+        None => (text, Vec::new()),
+    }
 }
 
 fn home() -> String {
@@ -273,6 +321,20 @@ mod tests {
         assert!(text.contains("Where: app/src-tauri/src/worker.rs:12:5"));
         assert!(text.contains("Message: boom <VIN>"));
         assert!(text.contains("caruspex::worker::Worker::run"));
+    }
+
+    #[test]
+    fn the_history_comes_back_out_of_the_file() {
+        let crash = report_text("boom", "a.rs:1:1", "main", "   0: x", "");
+        let lines = [
+            String::from("12.40 = page: connect"),
+            String::from("13.31 > 01 0C -> 41 0C 1A F8"),
+        ];
+        let text = with_history(crash.clone(), &lines);
+        assert_eq!(parts(&text), (crash.as_str(), lines.to_vec()));
+        assert_eq!(parts(&with_history(crash.clone(), &[])).1.len(), 0);
+        // One of an older version has none.
+        assert_eq!(parts(&crash), (crash.as_str(), Vec::new()));
     }
 
     #[test]

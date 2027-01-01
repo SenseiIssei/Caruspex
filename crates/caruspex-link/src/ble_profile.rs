@@ -286,6 +286,12 @@ pub fn obd_adapter_name_score(name: &str) -> i32 {
         "viecar",
         "mapcar", // Tuba Weishi (图吧卫士), as its owner reported it (issue 463)
     ];
+    // The OpenDIAG adapter advertises exactly this name (opendiag-firmware,
+    // DEVICE_NAME). A substring would also match any other device with the word
+    // in its name.
+    if n.trim() == "opendiag" {
+        return 3;
+    }
     if STRONG.iter().any(|s| n.contains(s)) || starts_a_word(&n, "icar") {
         return 3;
     }
@@ -524,6 +530,8 @@ mod tests {
         assert_eq!(obd_adapter_name_score("UniCarScan"), 3);
         assert_eq!(obd_adapter_name_score("Viecar"), 3);
         assert_eq!(obd_adapter_name_score("mapcar"), 3);
+        assert_eq!(obd_adapter_name_score("OpenDIAG"), 3);
+        assert_eq!(obd_adapter_name_score("OpenDIAG Lamp"), 1);
         assert_eq!(obd_adapter_name_score("MiniCar 42"), 1);
         assert_eq!(obd_adapter_name_score("BLE Device"), 1);
         assert_eq!(obd_adapter_name_score("Meine Kopfhörer"), 0);

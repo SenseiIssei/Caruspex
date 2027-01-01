@@ -16,10 +16,12 @@ import "../components/Recalls.css";
 import "../pages/WhatToDoPage.css";
 import "../pages/UsedCarPage.css";
 import FaultsPage from "../pages/FaultsPage";
-import XrayPage from "../pages/XrayPage";
+import XrayGate from "../pages/XrayGate";
+import "../pages/XrayPage.css";
 import ToolsPage from "../pages/ToolsPage";
 import MonitorPage from "../pages/MonitorPage";
 import "../pages/ServicePage.css";
+import "../pages/FunctionsPage.css";
 import LivePage from "../pages/LivePage";
 import TripPage from "../pages/TripPage";
 import "../pages/TunePage.css";
@@ -64,6 +66,7 @@ const BoardPage = onOpening(() => import("../pages/BoardPage"));
 const ComparePage = onOpening(() => import("../pages/ComparePage"));
 const DrivePage = onOpening(() => import("../pages/DrivePage"));
 const EvPage = onOpening(() => import("../pages/EvPage"));
+const FunctionsPage = onOpening(() => import("../pages/FunctionsPage"));
 const GaragePage = onOpening(() => import("../pages/GaragePage"));
 const GlossaryPage = onOpening(() => import("../pages/GlossaryPage"));
 const HealthPage = onOpening(() => import("../pages/HealthPage"));
@@ -104,6 +107,7 @@ export type PageId =
   | "ev"
   | "stats"
   | "ecus"
+  | "functions"
   | "scan"
   | "first-test"
   | "throttle"
@@ -144,7 +148,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "health", icon: "heart", label: () => t(MW, "Gesundheitscheck"), component: HealthPage, onDemand: true },
   { id: "used-car", icon: "tag", label: () => t("caruspex::UsedCarPage", "Gebrauchtwagen"), component: UsedCarPage, onDemand: true },
   { id: "faults", icon: "alert", label: () => t(MW, "Fehlerspeicher"), component: FaultsPage },
-  { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayPage },
+  { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayGate },
   { id: "live", icon: "activity", label: () => t(MW, "Live-Werte"), section: () => t(MW, "Messen"), component: LivePage, pro: true },
   { id: "values", icon: "list", label: () => t("caruspex::ValuesPage", "Alle Werte"), component: ValuesPage, onDemand: true },
   { id: "board", icon: "gauge", label: () => t("caruspex::BoardPage", "Anzeigetafeln"), component: BoardPage, onDemand: true },
@@ -157,6 +161,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "ev", icon: "bolt-circle", label: () => t(MW, "E-Auto-Akku"), component: EvPage, onDemand: true },
   { id: "stats", icon: "chart", label: () => t(MW, "Statistik"), component: StatsPage, pro: true },
   { id: "ecus", icon: "cpu", label: () => t(MW, "Alle Steuergeräte"), section: () => t(MW, "Werkstatt"), component: EcuPage, pro: true },
+  { id: "functions", icon: "list", label: () => t("caruspex::FunctionsPage", "Funktionen"), component: FunctionsPage, onDemand: true, pro: true },
   { id: "tools", icon: "shield", label: () => t(MW, "Prüfen und AU"), component: ToolsPage, pro: true },
   { id: "monitor", icon: "stethoscope", label: () => t(MW, "Bauteilprüfung"), component: MonitorPage, pro: true },
   { id: "service", icon: "wrench", label: () => t("caruspex::ServicePage", "Service"), component: ServicePage, onDemand: true },

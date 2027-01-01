@@ -33,7 +33,7 @@
 |---|---|
 | معظم السيارات من نحو 2008 | ELM327 أو OBDLink عبر CAN ‏(UDS) |
 | VW وAudi وSeat وSkoda، من نحو 2004 إلى 2012 | VW TP 2.0 عبر محوّل أو واجهة CAN |
-| VW وAudi وSeat وSkoda، من نحو 1990 إلى 2004 | كابل KKL، انظر [سيارات VW وBMW الأقدم](Older-VW-and-BMW-cars.md) |
+| VW وAudi وSeat وSkoda، من نحو 1990 إلى 2004 | OBDLink, كابل KKL، انظر [سيارات VW وBMW الأقدم](Older-VW-and-BMW-cars.md) |
 | BMW وMini بدءاً من الفئة F | كابل ENET أو ELM327 |
 | السيارات ذات DoIP، من نحو 2016 | كابل الشبكة، وقوائم العناوين ما زالت قصيرة |
 | الشاحنات والحافلات | SAE J1939 |

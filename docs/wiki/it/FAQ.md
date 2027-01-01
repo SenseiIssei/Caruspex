@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 269796c5 -->
 # Domande frequenti
 
 ### Caruspex costa qualcosa?
@@ -34,7 +34,7 @@ Questa versione non può codificare. Flash, chilometri e chiavi: mai, vedi [Cosa
 ### Mi serve internet?
 
 No. Testi degli errori, catalogo e richiami sono incorporati. Solo il controllo degli aggiornamenti usa internet, e solo dopo
-il tuo sì.
+il tuo sì. Un rapporto su un problema parte solo quando lo invii tu. Il prezzo medio del carburante viene preso solo se scegli un paese nel computer di bordo.
 
 ### Caruspex invia i miei dati da qualche parte?
 

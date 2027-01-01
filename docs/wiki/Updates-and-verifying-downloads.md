@@ -11,8 +11,9 @@ A new version lights a button in the title bar and never interrupts you.
 | Package | How it updates |
 |---|---|
 | Windows, AppImage, macOS | one click in the app, or by itself if you switch that on |
-| .deb, Android | the app shows that a newer version exists and opens the releases page |
-| iPhone test version | through Apple's TestFlight |
+| .deb | the app shows that a newer version exists and opens the releases page |
+| Android | the app shows that there is a new version and the browser downloads the APK; open it to install |
+| iPhone test version | the app shows it and opens TestFlight |
 
 An update is only installed when its signature matches one of **two public keys built into the app**: the release key, or a
 backup key that is kept offline for the case that the first one is lost. A copy you build yourself never looks for updates.

@@ -12,6 +12,7 @@ Caruspex mencari tahu sendiri apa yang dicolokkan dan protokol apa yang dipakai 
 | Kabel K+DCAN | kabel BMW dengan sakelar | [Kabel K+DCAN](kdcan.md) |
 | Kabel ENET | BMW dan Mini mulai seri F | [ENET BMW](enet.md) |
 | SAE J2534 PassThru | Tactrix OpenPort 2.0, Mongoose, VCX Nano, Scanmatik | [J2534](j2534.md) |
+| Adaptor OpenDIAG | papan open source ESP32-S3: ELM327 lewat USB dan Bluetooth LE, J2534 | [OpenDIAG](elm327-usb.md#opendiag) |
 | SLCAN / Lawicel | CANable, USBtin, CANUSB | [SLCAN](slcan.md) |
 | candleLight (Windows, macOS) | CANable, CANtact | [candleLight](slcan.md) |
 | GVRET | Macchina M2, Macchina A0, ESP32RET | [GVRET](slcan.md) |

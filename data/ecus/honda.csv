@@ -14,34 +14,53 @@
 #           real car in the test cases there. Only the address is taken, as a
 #           fact.
 #   ISO     ISO 15765-4: physical OBD requests 7E0 to 7E7, answers plus 8
-# Left out, because the source does not say clearly which unit it is:
-# Acura ZDX and Honda Prologue (GM technology: 17, 1D, 40; 14DA28F1 is the
-# brakes, but its answer id is not recorded) and
-# the broadcast 18DBEFF1.
+# Left out: the broadcast 18DBEFF1.
+# Added 2026-12-31, from recorded answers in the test cases of OBDb (at the
+#   commits in data/obdb/ATTRIBUTION.md):
+#   - 02 and 06 answered OBD on 20 recorded hybrids (model and year) and 07 on
+#     13 of them, always next to 01, never on a car without 01. No source says
+#     which part of the hybrid drive each one is, and the name says so.
+#   - 03 and 04 on the CR-Z of 2011; 03 gives there what 01 gives on the newer
+#     hybrids (charge, current and capacity of the battery).
+#   - 17, 40, 45 and CB on the Honda Prologue and the Acura ZDX of 2024, which
+#     are built by GM. Only these two cars are asked there. They also answer at
+#     1D and 28 like the others; what 1D is there (12 volt value) is open.
+#   - B3: opendbc values.py at 8ce7a970bc46 has it switched off. The camera of the
+#     Civic of 2022 answers there and at B0, but not at both at once, so
+#     no list asks it and only the search over all addresses does.
 # Caruspex has not tried any of these on a car.
 # Changed 2026-12-28: 18DAB0F1 is the radar on some cars and the camera on others. In fingerprints.py
 #   of opendbc (MIT) 14 models answer there with part number 36161, which 13 other models use for the
 #   camera at 18DAB5F1.
-family,kind,request,response,bits,name_de,name_en,note
-HONDA,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,opendbc; OBDb 2007 to 2027
-HONDA,engine,18DA11F1,18DAF111,29,Motorsteuerung,Engine control,older cars; OBDb 2007 to 2015
-HONDA,engine,18DA0EF1,18DAF10E,29,Motorsteuerung 2,Engine control 2,listed as engine by OBDb next to 10 or 11; OBDb 2007 to 2025
-HONDA,engine,7E0,7E8,11,Motorsteuerung,Engine control,few models on 11 bit; ISO; OBDb 2007 to 2017
-HONDA,gearbox,18DA1EF1,18DAF11E,29,Getriebesteuerung,Transmission control,opendbc; OBDb 2015 to 2026
-HONDA,gearbox,18DA1DF1,18DAF11D,29,Getriebesteuerung,Transmission control,older cars; OBDb 2007 to 2015
-HONDA,gearbox,18DA0BF1,18DAF10B,29,Elektronischer Wählhebel,Electronic shift module,shift by wire; opendbc
-HONDA,brakes,18DA28F1,18DAF128,29,Bremsen und ABS,Brakes and ABS,VSA; opendbc; OBDb 2016 to 2027
-HONDA,brakes,18DA2BF1,18DAF12B,29,Bremskraftverstärker,Brake booster,opendbc
-HONDA,brakes,18DA2AF1,18DAF12A,29,Bremskraftverstärker,Brake booster,pedal stroke and cylinder pressure; OBDb 2018 to 2027
-HONDA,airbag,18DA53F1,18DAF153,29,Airbag,Airbag,SRS; opendbc; OBDb 2013 to 2026
-HONDA,steering,18DA30F1,18DAF130,29,Lenkhilfe (EPS),Power steering (EPS),opendbc; OBDb
-HONDA,instruments,18DA60F1,18DAF160,29,Kombiinstrument,Instrument cluster,opendbc; OBDb 2013 to 2026
-HONDA,instruments,18DA61F1,18DAF161,29,Head-up-Display,Head up display,Accord; opendbc
-HONDA,gateway,18DAEFF1,18DAF1EF,29,Gateway,Gateway,opendbc
-HONDA,battery,18DA01F1,18DAF101,29,Hochvoltbatterie,High voltage battery,hybrids; OBDb 2018 to 2027
-HONDA,battery,18DA16F1,18DAF116,29,Hochvoltbatterie,High voltage battery,cell voltages; Clarity; OBDb 2018
-HONDA,charger,18DA15F1,18DAF115,29,Ladegerät,Charger,Clarity; OBDb 2018
-HONDA,other,18DA26F1,18DAF126,29,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2013 to 2026
-HONDA,other,18DAB0F1,18DAF1B0,29,Frontradar oder Frontkamera,Front radar or front camera,opendbc
-HONDA,other,18DAB5F1,18DAF1B5,29,Frontkamera,Front camera,opendbc
-HONDA,battery,18DACBF1,18DAF1CB,29,Hochvoltbatterie,High voltage battery,"Acura ZDX and Honda Prologue; OBDb, answer id by the scheme of the other rows"
+family,kind,request,response,bits,name_de,name_en,note,scan
+HONDA,engine,18DA10F1,18DAF110,29,Motorsteuerung,Engine control,opendbc; OBDb 2007 to 2027,
+HONDA,engine,18DA11F1,18DAF111,29,Motorsteuerung,Engine control,older cars; OBDb 2007 to 2015,
+HONDA,engine,18DA0EF1,18DAF10E,29,Motorsteuerung 2,Engine control 2,listed as engine by OBDb next to 10 or 11; OBDb 2007 to 2025,
+HONDA,engine,7E0,7E8,11,Motorsteuerung,Engine control,few models on 11 bit; ISO; OBDb 2007 to 2017,
+HONDA,gearbox,18DA1EF1,18DAF11E,29,Getriebesteuerung,Transmission control,opendbc; OBDb 2015 to 2026,
+HONDA,gearbox,18DA1DF1,18DAF11D,29,Getriebesteuerung,Transmission control,older cars; OBDb 2007 to 2015,
+HONDA,gearbox,18DA0BF1,18DAF10B,29,Elektronischer Wählhebel,Electronic shift module,shift by wire; opendbc,
+HONDA,brakes,18DA28F1,18DAF128,29,Bremsen und ABS,Brakes and ABS,VSA; opendbc; OBDb 2016 to 2027,
+HONDA,brakes,18DA2BF1,18DAF12B,29,Bremskraftverstärker,Brake booster,opendbc,
+HONDA,brakes,18DA2AF1,18DAF12A,29,Bremskraftverstärker,Brake booster,pedal stroke and cylinder pressure; OBDb 2018 to 2027,
+HONDA,airbag,18DA53F1,18DAF153,29,Airbag,Airbag,SRS; opendbc; OBDb 2013 to 2026,
+HONDA,steering,18DA30F1,18DAF130,29,Lenkhilfe (EPS),Power steering (EPS),opendbc; OBDb,
+HONDA,instruments,18DA60F1,18DAF160,29,Kombiinstrument,Instrument cluster,opendbc; OBDb 2013 to 2026,
+HONDA,instruments,18DA61F1,18DAF161,29,Head-up-Display,Head up display,Accord; opendbc,
+HONDA,gateway,18DAEFF1,18DAF1EF,29,Gateway,Gateway,opendbc,
+HONDA,battery,18DA01F1,18DAF101,29,Hochvoltbatterie,High voltage battery,hybrids; OBDb 2018 to 2027,
+HONDA,battery,18DA16F1,18DAF116,29,Hochvoltbatterie,High voltage battery,cell voltages; Clarity; OBDb 2018,
+HONDA,charger,18DA15F1,18DAF115,29,Ladegerät,Charger,Clarity; OBDb 2018,
+HONDA,hybrid,18DA02F1,18DAF102,29,Hybridantrieb (Aufgabe unklar),Hybrid drive unit (task not clear),hybrids; OBDb 2018 to 2026,
+HONDA,hybrid,18DA06F1,18DAF106,29,Hybridantrieb (Aufgabe unklar),Hybrid drive unit (task not clear),hybrids; OBDb 2018 to 2026,
+HONDA,hybrid,18DA07F1,18DAF107,29,Hybridantrieb (Aufgabe unklar),Hybrid drive unit (task not clear),hybrids; OBDb 2023 to 2026,
+HONDA,battery,18DA03F1,18DAF103,29,Hochvoltbatterie,High voltage battery,CR-Z; OBDb 2011,Honda|CR-Z
+HONDA,hybrid,18DA04F1,18DAF104,29,Hybridantrieb (Aufgabe unklar),Hybrid drive unit (task not clear),CR-Z; OBDb 2011,Honda|CR-Z
+HONDA,hybrid,18DA17F1,18DAF117,29,Antriebsmotor (DMCM),Drive motor control (DMCM),"Honda Prologue and Acura ZDX; OBDb 2024 and 2025, name as at GM (Ultium)",Honda|Prologue;Acura|ZDX|II
+HONDA,other,18DA40F1,18DAF140,29,"Reifendruck, Laden und Batterietemperatur","Tyre pressures, charging and battery temperature","Honda Prologue and Acura ZDX; OBDb 2024 to 2026",Honda|Prologue;Acura|ZDX|II
+HONDA,other,18DA45F1,18DAF145,29,Steuergerät (Aufgabe unklar),Control unit (task not clear),"Honda Prologue and Acura ZDX; OBDb 2024 and 2025",Honda|Prologue;Acura|ZDX|II
+HONDA,other,18DA26F1,18DAF126,29,Reifendruckkontrolle,Tyre pressure monitoring,OBDb 2013 to 2026,
+HONDA,other,18DAB0F1,18DAF1B0,29,Frontradar oder Frontkamera,Front radar or front camera,opendbc,
+HONDA,other,18DAB5F1,18DAF1B5,29,Frontkamera,Front camera,opendbc,
+HONDA,other,18DAB3F1,18DAF1B3,29,"Frontkamera, zweite Adresse","Front camera, second address",Civic 2022; opendbc,no
+HONDA,battery,18DACBF1,18DAF1CB,29,Hochvoltbatterie,High voltage battery,"Honda Prologue and Acura ZDX; OBDb 2024 and 2025",Honda|Prologue;Acura|ZDX|II

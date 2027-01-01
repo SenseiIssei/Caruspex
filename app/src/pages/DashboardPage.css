@@ -114,7 +114,8 @@
     minmax(max(170px, calc((100% - (var(--per-row) - 1) * 10px) / var(--per-row))), 1fr)
   );
 }
-.dash-gauge { display: grid; place-items: center; padding: 4px 0; }
+/* From the top, so that the dials stay in line whatever is under them. */
+.dash-gauge { display: grid; place-items: center; align-content: start; padding: 4px 0; }
 
 .dash-menu-anchor { position: relative; }
 .dash-menu {
@@ -155,12 +156,6 @@
 .read-all { padding: 22px; }
 /* The height with the button in it, so nothing jumps when it goes. */
 .read-all .card-head { min-height: 36px; }
-.read-all-steps { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.read-all-step { display: flex; align-items: flex-start; gap: 12px; }
-.read-all-mark { flex: none; width: 20px; height: 22px; display: grid; place-items: center; }
-.read-all-texts { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
-.read-all-texts > .subtle:empty { display: none; }
-.read-all-title { font-weight: 600; }
 .read-all-units { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
 .read-all-units li {
   display: inline-flex;

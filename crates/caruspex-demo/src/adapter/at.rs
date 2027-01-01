@@ -24,13 +24,7 @@ impl Impl {
     }
 
     fn describe_protocol(&self) -> String {
-        let shown = if self.pack_active() {
-            self.pack_shown_protocol()
-        } else if self.active {
-            6
-        } else {
-            self.protocol
-        };
+        let shown = self.pack_shown_protocol();
         if !self.auto_search {
             return protocol_description(shown).to_string();
         }
@@ -295,25 +289,17 @@ impl Impl {
             return self.ok(V10);
         }
         if let Some(value) = hex_arg(c, "SH", 3).or_else(|| hex_arg(c, "SH", 6)) {
-            if self.pack_active() {
-                let digits = after(c, 2);
-                self.pack_set_header(digits);
-                self.header = value & 0x7FF;
-                return Response::new(&["OK"], 2.0);
-            }
-            // With xxyyzz only the low 11 bits matter on an 11 bit bus.
+            let digits = after(c, 2);
+            self.pack_set_header(digits);
             self.header = value & 0x7FF;
             return Response::new(&["OK"], 2.0);
         }
         if hex_arg(c, "SH", 8).is_some() {
-            if self.pack_active() {
-                self.pack_set_header(after(c, 2));
-                return Response::new(&["OK"], 2.0);
-            }
+            // Eight digit (29 bit) headers came with ELM327 v2.0.
             if !self.supports(V20) {
                 return self.unknown();
             }
-            self.header = -1; // 29 bit: nobody answers on this car
+            self.pack_set_header(after(c, 2));
             return Response::new(&["OK"], 2.0);
         }
         if c.starts_with("SP") || c.starts_with("TP") {
@@ -323,13 +309,7 @@ impl Impl {
             return Response::one(self.describe_protocol(), 2.0);
         }
         if c == "DPN" {
-            let shown = if self.pack_active() {
-                self.pack_shown_protocol()
-            } else if self.active {
-                6
-            } else {
-                self.protocol
-            };
+            let shown = self.pack_shown_protocol();
             let text = format!(
                 "{}{}",
                 if self.auto_search { "A" } else { "" },
@@ -342,12 +322,14 @@ impl Impl {
             return Response::new(&["OK"], 2.0);
         }
         if c == "RV" {
-            // Measured at pin 16, a little below the battery itself.
-            if let Some(volts) = self.pack_battery() {
-                return Response::one(format!("{volts:.1}V"), 3.0);
+            let Some(mut volts) = self.pack_battery() else {
+                return Response::new(&["?"], 2.0);
+            };
+            if let Some(since) = self.key.asked(self.now()) {
+                let condition = self.pack.as_ref().map(|p| p.condition());
+                volts = crate::sim::volts_of_a_start(volts, since, condition.unwrap_or_default());
             }
-            let s = self.sample(self.now());
-            return Response::one(format!("{:.1}V", s.battery - 0.05), 3.0);
+            return Response::one(format!("{volts:.1}V"), 3.0);
         }
         if c == "IGN" {
             return if self.supports(V14) {
@@ -415,7 +397,16 @@ impl Impl {
         }
         if c == "MA" || hex_arg(c, "MR", 2).is_some() || hex_arg(c, "MT", 2).is_some() {
             // The bus behind the gateway stays silent: monitoring shows
-            // nothing until any character stops it.
+            // nothing until any character stops it. With a switch HS/MS the
+            // car may speak on both pairs.
+            if self.options.hand_switch.is_some() && self.options.second_pair_kbit.is_some() {
+                if !self.rate_fits() {
+                    return Response::new(&["CAN ERROR"], 20.0);
+                }
+                let mut lines = ["40 00 00 00 48 00 00 00 <DATA ERROR"; 9];
+                lines[8] = "BUFFER FULL";
+                return Response::new(&lines, 20.0);
+            }
             let mut r = Response::empty();
             r.prompt = false;
             self.monitoring = true;
@@ -479,7 +470,8 @@ impl Impl {
             }
         }
         // STMA [n] and STM [n]: the bus stays silent, so the count is never
-        // reached and monitoring runs until a character stops it.
+        // reached and monitoring runs until a character stops it. Only on pins
+        // 3 and 11 the car may speak, see DemoOptions::second_pair_kbit.
         for monitor in ["STMA", "STM"] {
             if let Some(count) = c.strip_prefix(monitor)
                 && count.chars().all(|ch| ch.is_ascii_digit())
@@ -487,6 +479,11 @@ impl Impl {
                 let n: u32 = count.parse().unwrap_or(1);
                 if !count.is_empty() && !(1..=32767).contains(&n) {
                     return unknown();
+                }
+                let speaks = self.options.second_pair_kbit.is_some();
+                if speaks && self.bus == Bus::Medium && self.rate_fits() {
+                    let message = "40 00 00 00 48 00 00 00 <DATA ERROR";
+                    return Response::new(&[message].repeat(n.min(8) as usize), 20.0);
                 }
                 let mut r = Response::empty();
                 r.prompt = false;
@@ -523,6 +520,7 @@ impl Impl {
         self.active = false;
         self.bus = bus;
         self.stp = p;
+        self.stn_rate = 0; // the preset brings its own
         Response::new(&["OK"], 2.0)
     }
 

@@ -5,12 +5,15 @@ use std::sync::atomic::Ordering;
 use caruspex_data::dtc::{brand_family, brand_for_codes};
 use caruspex_data::ecu_addresses;
 use caruspex_data::ecu_addresses::{
-    EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, ford_ms_can_ecus,
-    generic_ecu_sweep, gm_single_wire_ecus, is_partial_list, leave_out_alarm_units,
-    name_swept_units, units_of_model, wide_ecu_sweep, wide_unit,
+    EcuDefinition, bmw_address_sweep, ecu_from_ids, ecu_names, ecu_scan_list, generic_ecu_sweep,
+    gm_single_wire_ecus, is_partial_list, keep_own_width, leave_out_alarm_units,
+    more_units_of_these_electrics, name_swept_units, needs_a_newer_gm, secured_gateway_notice,
+    sweeps_when_wide, units_of_model, units_with_sub_address, usual_ecu_sweep, wide_ecu_sweep,
+    wide_unit,
 };
 use caruspex_link::StnBus;
 use caruspex_link::timing::sleep_ms;
+use caruspex_protocols::functions::Way;
 use caruspex_protocols::{
     Uds, UdsEcu, bmw_survey, find_present_ecus, scan_ecus, scan_ecus_after_survey,
 };
@@ -20,28 +23,39 @@ use caruspex_vehicles::catalog::{
 use caruspex_vehicles::vin::decode_vin;
 use serde_json::json;
 
+use super::convert::typed_code;
+use super::uds_ford::SecondPair;
+use super::uds_saab::cabin_not_asked;
+use super::uds_volvo::{go_on_as_newer_volvo, second_pair_not_asked, units_to_add};
 use super::{Worker, silence};
 use crate::rows::*;
 use crate::texts::{args, w};
+use caruspex_analysis::used_car::UnitFault;
+
+/// The engine unit on 11 bit CAN.
+const ENGINE: u32 = 0x7E0;
 
 /// What a control unit is told apart by.
-fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
-    (def.request, def.response, def.extended29)
+pub(super) fn unit_ids(def: &EcuDefinition) -> (u32, u32, bool) {
+    let (request, response) = def.ids();
+    (request, response, def.extended29)
 }
 
 /// The VIN a unit tells and its name. Only one of a known maker: an unwritten
 /// unit fills the field with zeros or other characters a VIN may have.
-fn unit_vin(ecu: &UdsEcu) -> Option<(String, String)> {
+pub(super) fn unit_vin(ecu: &UdsEcu) -> Option<(String, String)> {
     let info = decode_vin(&ecu.info.vin, 0);
     let wrong_digit = info.check_digit_applies && !info.check_digit_ok;
     (info.valid && !info.frame && !info.manufacturer.is_empty() && !wrong_digit)
         .then(|| (info.vin, ecu.definition.name.clone()))
 }
 
-fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
+pub(super) fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
+    let (request, response) = ecu.definition.ids();
     UdsEcuRow {
-        request: ecu.definition.request,
-        response: ecu.definition.response,
+        way: Way::Uds.key(),
+        request,
+        response,
         extended29: ecu.definition.extended29,
         kind: ecu.definition.kind as i32,
         name: ecu.definition.name.clone(),
@@ -57,6 +71,7 @@ fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
             .iter()
             .map(|d| UdsDtcRow {
                 code: d.code.clone(),
+                full_code: typed_code(&d.code, d.failure_type),
                 failure_text: d.failure_text.clone(),
                 text: d.text.clone(),
                 test_failed: d.test_failed,
@@ -67,6 +82,34 @@ fn uds_row(ecu: &UdsEcu, bus: StnBus) -> UdsEcuRow {
             .collect(),
         note: ecu.note.clone(),
         bus: bus.key().to_string(),
+        baud: 0,
+    }
+}
+
+/// Replaces what a search on 29 bit has not asked yet, from `turn` on, by the
+/// addresses of a Fiat.
+fn go_on_as_fiat(list: &mut Vec<EcuDefinition>, turn: usize) {
+    let mut rest = usual_ecu_sweep("FIAT");
+    keep_own_width(&mut rest, "FIAT", true);
+    rest.retain(|d| !list[..turn].iter().any(|asked| asked.request == d.request));
+    list.truncate(turn);
+    list.append(&mut rest);
+}
+
+/// Puts the units of the model into the list, in front of the sweep. That
+/// leaves out both their ids: they are known by name, and the id a known unit
+/// answers on is no address. BMW's units all share the request id 6F1, so that
+/// alone does not tell them apart.
+fn add_missing(list: &mut Vec<EcuDefinition>, units: Vec<EcuDefinition>) {
+    for unit in units {
+        let swept = |d: &EcuDefinition| {
+            d.any_answer && (d.request == unit.request || d.request == unit.response)
+        };
+        list.retain(|d| !swept(d));
+        if !list.iter().any(|d| unit_ids(d) == unit_ids(&unit)) {
+            let at = list.iter().position(|d| d.any_answer);
+            list.insert(at.unwrap_or(list.len()), unit);
+        }
     }
 }
 
@@ -111,6 +154,7 @@ impl Worker {
     }
 
     fn take_brand(&mut self, vin: &str) {
+        let before = self.car_family.clone();
         let info = decode_vin(vin, 0);
         let brand = brand_for_codes(&info.brand, &info.brand_candidates);
         self.car_family = Some(brand_family(brand));
@@ -118,12 +162,16 @@ impl Worker {
             .generation
             .is_some_and(|g| code_brand(g).is_empty());
         self.never_over_can |= vin_never_over_can(vin);
+        // The family decides which sources a formula may read.
+        if before != self.car_family {
+            self.note_fuel_economy_plan();
+        }
     }
 
     /// The car itself told no VIN: the one its control units agree on, with
     /// the unit it comes from (issue 427). It never becomes `car_vin`, for a
     /// unit can come from another car and prove nothing about this one.
-    fn take_unit_vin(&mut self, told: &[(String, String)]) {
+    pub(super) fn take_unit_vin(&mut self, told: &[(String, String)]) {
         let Some((vin, unit)) = told.first() else {
             return;
         };
@@ -141,9 +189,25 @@ impl Worker {
         );
     }
 
+    /// Whether the first VIN a control unit tells is the one of a Fiat, at a
+    /// car that says nothing about itself (issue 427).
+    fn tells_a_fiat(&self, told: &[(String, String)]) -> bool {
+        let [(vin, _)] = told else {
+            return false;
+        };
+        let unknown = self.car_family.as_deref().unwrap_or_default().is_empty();
+        if !unknown || !self.car_vin.is_empty() {
+            return false;
+        }
+        let info = decode_vin(vin, 0);
+        brand_family(brand_for_codes(&info.brand, &info.brand_candidates)) == "FIAT"
+            && !(match_vin(&info).generation).is_some_and(|g| code_brand(g).is_empty())
+    }
+
     /// The model the owner says the connected car is. At a car that tells no
     /// VIN (the empty one) nothing else says the brand.
     pub(super) fn pick_model(&mut self, vin: String, model: String) {
+        let before = self.car_family.clone();
         if vin.trim().is_empty() && self.car_vin.is_empty() {
             let picked = model_of(&model);
             self.car_family = picked.map(|g| brand_family(g.brand));
@@ -155,6 +219,9 @@ impl Worker {
             }
         }
         self.picked_model = Some((vin, model));
+        if before != self.car_family {
+            self.note_fuel_economy_plan();
+        }
     }
 
     /// The units that took part in OBD, on a car that talks with 29 bit: they
@@ -183,6 +250,9 @@ impl Worker {
         if self.car_family.is_none() {
             self.read_car_vin();
         }
+        // The sweep over all addresses knows no brand but the car's own.
+        let own = self.car_family.clone().unwrap_or_default();
+        let family = if family.is_empty() { &own } else { family };
         let picked = model_of(self.picked_for(&self.car_vin));
         let car = picked.or_else(|| match_vin(&decode_vin(&self.car_vin, 0)).generation);
         car.map_or_else(Vec::new, |g| {
@@ -214,8 +284,8 @@ impl Worker {
                     .eq_ignore_ascii_case("mini") =>
             {
                 w(
-                    "Bei BMW geht das mit einem K+DCAN-Kabel.",
-                    "On BMW that works with a K+DCAN cable.",
+                    "Bei BMW geht das mit einem K+DCAN-Kabel oder einem OBDLink.",
+                    "On BMW that works with a K+DCAN cable or an OBDLink.",
                 )
             }
             _ => return text,
@@ -263,7 +333,32 @@ impl Worker {
         }
     }
 
-    pub(super) fn scan_uds(&mut self, family: &str) {
+    /// The address list of the brand the car turns out to be, "" when it has
+    /// none or tells nothing. The page asks for it while it does not know the
+    /// brand itself, as in the first seconds after connecting.
+    fn own_family(&mut self) -> String {
+        if self.obd_ready && self.car_family.is_none() {
+            self.read_car_vin();
+        }
+        self.car_family.clone().unwrap_or_default()
+    }
+
+    pub(super) fn scan_uds(&mut self, scan: &UdsScan) {
+        if self.obd_ready && self.kkl_obd.is_some() {
+            // The address lists of the brands are for CAN.
+            let known: &[KnownUnit] = if scan.full { &[] } else { &scan.known };
+            self.scan_units_over_kkl(0, known);
+            return;
+        }
+        let own;
+        let family = if scan.family == AUTO_FAMILY {
+            own = self.own_family();
+            own.as_str()
+        } else {
+            scan.family.as_str()
+        };
+        // All usual addresses, chosen by hand, are a full search as well.
+        let full = scan.full || scan.family.is_empty();
         let finished = |me: &Self,
                         present: usize,
                         with_faults: usize,
@@ -292,7 +387,10 @@ impl Worker {
             );
             return;
         }
-        if !self.elm.is_can() {
+        // An older VAG car on the K-line has no CAN list, but an OBDLink
+        // reaches its units all the same.
+        let on_can = self.elm.is_can();
+        if !on_can && !(self.elm.is_stn() && self.older_vag(family)) {
             let note = self.no_can_text(family);
             // Not a failure: there is nothing on this car the scan could ask.
             self.emit(
@@ -301,8 +399,8 @@ impl Worker {
             );
             return;
         }
-        // "FORD@MS" and "GM@SW": the body units on the medium speed or the
-        // single wire CAN, through an OBDLink that switches buses.
+        // "FORD@MS" and "GM@SW": the units on the second pair of the socket or
+        // on the single wire CAN, through an OBDLink that switches buses.
         let bus = match family {
             "FORD@MS" => StnBus::MediumSpeed,
             "GM@SW" => StnBus::SingleWire,
@@ -312,6 +410,8 @@ impl Worker {
         self.voltage_timer.stop();
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);
+        self.switch_rate = None;
+        self.gm_scan = self.scans_a_gm(family);
         if bus != StnBus::HighSpeed
             && let Err(error) = self.elm.switch_stn_bus(bus)
         {
@@ -319,25 +419,60 @@ impl Worker {
             self.busy(false);
             return;
         }
+        if bus == StnBus::MediumSpeed {
+            self.scan_only_second_pair();
+            return;
+        }
+        // With an adapter whose switch the user turns.
+        let behind_switch = match family {
+            "FORD@SWITCH" => Some(SecondPair::Ford),
+            "MAZDA@SWITCH" => Some(SecondPair::Mazda),
+            _ => None,
+        };
+        if let Some(pair) = behind_switch {
+            self.scan_behind_switch(pair);
+            return;
+        }
         self.uds_bus = bus;
         self.found_units.clear();
+        self.other_bus_units.clear();
+        // The other bus of an OBDLink adds to what the first one gave.
+        if bus == StnBus::HighSpeed {
+            self.unit_faults = None;
+        }
 
-        // "BMW*" is the full sweep of the BMW diagnostic addresses.
+        // A star behind the brand asks for the sweep over all its usual addresses,
+        // see usual_ecu_sweep(). "BMW*" is another one: over the diagnostic
+        // addresses of BMW, which are no CAN ids.
+        // Where the list has nothing for a car on 29 bit, the sweep takes its place.
+        let no_list = self.elm.can_29bit() && sweeps_when_wide(family);
+        let swept = (family.strip_suffix('*'))
+            .filter(|brand| *brand != "BMW")
+            .or(no_list.then_some(family));
         let mut list: Vec<EcuDefinition> = if family.is_empty() {
-            generic_ecu_sweep()
+            if self.car_family.is_none() {
+                self.read_car_vin();
+            }
+            usual_ecu_sweep(self.car_family.as_deref().unwrap_or_default())
+        } else if let Some(brand) = swept {
+            usual_ecu_sweep(brand)
         } else if family == "BMW*" {
             bmw_address_sweep()
-        } else if bus == StnBus::MediumSpeed {
-            ford_ms_can_ecus()
         } else if bus == StnBus::SingleWire {
             gm_single_wire_ecus()
         } else {
             ecu_scan_list(family)
         };
-        let generic = family.is_empty() || list.is_empty() || is_partial_list(family);
+        let generic =
+            family.is_empty() || swept.is_some() || list.is_empty() || is_partial_list(family);
         if list.is_empty() {
             list = generic_ecu_sweep();
         }
+        let make = match family {
+            "" => self.car_family.as_deref().unwrap_or_default(),
+            _ => swept.unwrap_or_default(),
+        };
+        keep_own_width(&mut list, make, self.elm.can_29bit());
         let mut heard = Vec::new();
         if bus == StnBus::HighSpeed {
             heard = self.units_heard();
@@ -355,14 +490,18 @@ impl Worker {
             // A list of the brand begins with its own units.
             let at = if family.is_empty() { 0 } else { list.len() };
             list.splice(at..at, first);
-            for unit in self.units_of_this_model(family) {
-                if !list.iter().any(|d| d.request == unit.request) {
-                    list.push(unit);
-                }
-            }
+            add_missing(&mut list, self.units_of_this_model(family));
             self.leave_out(&mut list, family);
             if let Some(own) = self.car_family.as_deref() {
                 name_swept_units(&mut list, own);
+                if family.is_empty() {
+                    let mut units = units_with_sub_address(own);
+                    // They answer on 758: the sweep does not send there.
+                    list.retain(|d| !units.iter().any(|unit| d.request == unit.response));
+                    // The sweep of a Subaru already holds its own.
+                    units.retain(|unit| !list.iter().any(|d| unit_ids(d) == unit_ids(unit)));
+                    list.append(&mut units);
+                }
             }
         }
         // Units that are silent after a request to all units were only measured
@@ -396,8 +535,15 @@ impl Worker {
                 list.push(unit);
             }
         }
-        ecu_addresses::mark_saab_fault_lists(&mut list, &self.car_vin);
-        let total = list.len();
+        ecu_addresses::mark_gm_fault_lists(&mut list, &self.car_vin, self.gm_scan);
+        let older = bus == StnBus::HighSpeed && self.older_vag(family);
+        if !on_can {
+            list.clear();
+        } else if older {
+            // The engine tells whether this car speaks UDS at all.
+            list.sort_by_key(|d| d.request != ENGINE);
+        }
+        let mut total = list.len();
         let left_out: Vec<LeftOutRow> = self
             .left_out
             .iter()
@@ -410,7 +556,8 @@ impl Worker {
             .collect();
         self.emit(
             "uds_scan_started",
-            json!({ "total": total, "generic": generic, "bus": bus.key(), "leftOut": left_out }),
+            // Behind the list of a GM most addresses are only tried.
+            json!({ "total": total, "generic": generic || family == "GM", "bus": bus.key(), "leftOut": left_out }),
         );
 
         // Over a raw CAN interface the missing units are found first, many
@@ -418,7 +565,7 @@ impl Worker {
         let cancel = self.cancel.clone();
         let is_cancelled = move || cancel.load(Ordering::SeqCst);
         let mut soon = self.soon_after_all();
-        let mut presence = find_present_ecus(&mut self.elm, &list, Some(&is_cancelled));
+        let mut presence = find_present_ecus(&mut self.elm, &mut list, Some(&is_cancelled));
 
         // One unit at a time, so every answer reaches the page right away.
         let mut present = 0;
@@ -434,9 +581,48 @@ impl Worker {
         // units in between, that would start the silence again.
         let mut silent: Vec<usize> = Vec::new();
         let mut turn = 0;
+        // The units before UDS: how many of them were asked so far, and what
+        // the search left out on their account.
+        let mut older_asked = None;
+        let mut left = "";
         loop {
             if self.cancelled() {
                 break;
+            }
+            // The engine of an older VAG car said nothing: the older units
+            // come first, and when it answers there, the UDS addresses would
+            // only cost time. Those an earlier search found are asked.
+            // Through a raw CAN interface all are asked at once anyway.
+            if turn == 1
+                && older
+                && !full
+                && older_asked.is_none()
+                && present + not_asked == 0
+                && presence.is_none()
+                && list[0].request == ENGINE
+            {
+                let found = self.scan_older_vag(turn, &scan.known);
+                present += found.present;
+                with_faults += found.with_faults;
+                older_asked = Some(found.asked);
+                if self.link_over() || self.cancelled() {
+                    break;
+                }
+                if found.engine {
+                    list.retain(|d| {
+                        let same = |k: &KnownUnit| {
+                            k.request == d.request
+                                && k.response == d.response
+                                && matches!(k.bus.as_str(), "" | "hs")
+                        };
+                        d.request == ENGINE || scan.known.iter().any(same)
+                    });
+                    total = list.len();
+                    left = "uds";
+                }
+                if found.known_only {
+                    left = "known";
+                }
             }
             if turn == total && !silent.is_empty() {
                 self.wait_for_silent_units();
@@ -444,9 +630,9 @@ impl Worker {
                     break;
                 }
                 if presence.is_some() {
-                    let again: Vec<EcuDefinition> =
+                    let mut again: Vec<EcuDefinition> =
                         silent.iter().map(|&i| list[i].clone()).collect();
-                    let found = find_present_ecus(&mut self.elm, &again, Some(&is_cancelled));
+                    let found = find_present_ecus(&mut self.elm, &mut again, Some(&is_cancelled));
                     presence = found.map(|found| {
                         let mut all = vec![false; total];
                         for (&i, there) in silent.iter().zip(found) {
@@ -466,17 +652,26 @@ impl Worker {
                 turn
             };
             let def = &list[index];
+            if needs_a_newer_gm(def) && !self.found_a_newer_gm() {
+                turn += 1;
+                continue;
+            }
             self.emit(
                 "uds_scan_progress",
                 json!({
                     "name": def.name,
-                    "index": turn,
-                    "total": if again { total + silent.len() } else { total },
-                    "request": def.request,
+                    "index": turn + older_asked.unwrap_or(0),
+                    "total": older_asked.unwrap_or(0) + if again { total + silent.len() } else { total },
+                    "request": def.ids().0,
                     "kind": def.kind as i32,
                 }),
             );
             turn += 1;
+            // Where a unit has answered, nobody listens.
+            let answered = |&(_, id, wide): &(u32, u32, bool)| id == def.request && !wide;
+            if def.any_answer && self.found_units.iter().any(answered) {
+                continue;
+            }
             // This one has answered OBD, so it is there. Some let the first
             // question of a diagnostic session pass: they get the second round
             // as well.
@@ -493,14 +688,20 @@ impl Worker {
             }
             // The units the survey heard are read straight away, the
             // others get one short question.
-            let result = scan_ecus_after_survey(
+            let mut result = scan_ecus_after_survey(
                 &mut self.elm,
                 std::slice::from_ref(def),
                 &surveyed,
                 None,
                 Some(&is_cancelled),
             );
-            let Some(ecu) = result.first().filter(|e| e.present) else {
+            let Some(ecu) = result.first_mut().filter(|e| e.present) else {
+                // Not even a prompt: the adapter is gone, not the unit. First of
+                // all, a silent adapter also counts as one that refuses the
+                // address.
+                if self.elm.silent() && self.link_over() {
+                    break;
+                }
                 if let Some(ecu) = result.first().filter(|e| e.refused_by_adapter) {
                     not_asked += 1;
                     refusal.clone_from(&ecu.note);
@@ -511,7 +712,25 @@ impl Worker {
             };
             present += 1;
             self.found_units.push(unit_ids(&ecu.definition));
+            if bus != StnBus::HighSpeed {
+                self.other_bus_units.push(unit_ids(&ecu.definition));
+            }
             told.extend(unit_vin(ecu));
+            // The car told no brand and this unit does: a Fiat goes on with
+            // the addresses of its own make, no second search is needed.
+            if family.is_empty()
+                && !again
+                && presence.is_none()
+                && self.elm.can_29bit()
+                && self.tells_a_fiat(&told)
+            {
+                go_on_as_fiat(&mut list, turn);
+                total = list.len();
+                let mut named = vec![ecu.definition.clone()];
+                name_swept_units(&mut named, "FIAT");
+                ecu.definition = named.remove(0);
+                told = unit_vin(ecu).into_iter().collect();
+            }
             // Old entries alone (a BMW keeps hundreds) are no fault.
             if ecu
                 .dtcs
@@ -520,14 +739,129 @@ impl Worker {
             {
                 with_faults += 1;
             }
-            self.emit("uds_ecu_result", json!({ "row": uds_row(ecu, bus) }));
+            self.unit_found(&uds_row(ecu, bus));
+            // The first answer of an Opel, a Jeep or a newer Volvo tells where
+            // the others are.
+            let mut more = more_units_of_these_electrics(&ecu.definition);
+            more.retain(|d| !list.iter().any(|k| unit_ids(k) == unit_ids(d)));
+            if presence.is_some() {
+                more.append(&mut units_to_add(&list, &ecu.definition, generic));
+            } else if !again {
+                go_on_as_newer_volvo(&mut list, turn, &ecu.definition, generic);
+                total = list.len();
+            }
+            if !more.is_empty() && !again {
+                if let Some(found) = &mut presence {
+                    let there = find_present_ecus(&mut self.elm, &mut more, Some(&is_cancelled));
+                    found.extend(there.unwrap_or_else(|| vec![true; more.len()]));
+                }
+                list.append(&mut more);
+                total = list.len();
+            }
         }
-        self.back_to_high_speed();
-        self.take_unit_vin(&told);
+        if older && older_asked.is_none() && !self.cancelled() && self.elm.connected() {
+            let known: &[KnownUnit] = if full { &[] } else { &scan.known };
+            let found = self.scan_older_vag(turn, known);
+            present += found.present;
+            with_faults += found.with_faults;
+            if found.known_only {
+                left = "known";
+            }
+        }
+        // A Ford has units on the second pair of the socket that do not hear
+        // what is asked on the first. Of a Mazda that is not known, so nothing
+        // is said when the adapter does not get there.
+        let pair = (self.has_second_pair(family)).filter(|_| bus == StnBus::HighSpeed);
+        let reached = self.reaches_second_pair();
+        let mut other_bus = if pair == Some(SecondPair::Ford) && !reached {
+            w(
+                "Nur der erste CAN-Bus der Buchse wurde gefragt. Bei vielen Ford hängen Airbag, Bremsen, Klimaanlage oder Türen am zweiten (Pins 3 und 11). Dieser Adapter kommt dort nicht hin, ein OBDLink EX oder MX+ schon.",
+                "Only the first CAN bus of the socket was asked. On many Fords the airbag, brakes, climate control or doors are on the second one (pins 3 and 11). This adapter does not get there, an OBDLink EX or MX+ does.",
+            )
+        } else {
+            String::new()
+        };
+        if !other_bus.is_empty() && self.may_have_switch() {
+            other_bus += " ";
+            other_bus += &w(
+                "Hat er einen Schalter HS/MS, stell ihn auf MS und wähle auf der Seite Alle Steuergeräte den Eintrag für den Schalter.",
+                "If it has a switch HS/MS, turn it to MS and choose the entry for the switch on the page All control units.",
+            );
+        }
+        if let Some(pair) = pair.filter(|_| reached)
+            && !self.cancelled()
+            && !self.elm.link_lost()
+        {
+            let list = self.second_pair_list(pair, family.is_empty());
+            match self.scan_second_pair(pair, &list, turn) {
+                Ok(found) => {
+                    present += found.present;
+                    with_faults += found.with_faults;
+                    told.extend(found.told);
+                }
+                Err(error) => other_bus = error,
+            }
+        }
+        // So has a Volvo of about 2007 to 2018.
+        if bus == StnBus::HighSpeed && self.found_a_volvo_with_two_buses(family) {
+            if !self.reaches_second_pair() {
+                other_bus = second_pair_not_asked();
+            } else if !self.cancelled() && !self.elm.link_lost() {
+                match self.scan_second_pair_of_a_volvo(generic, turn) {
+                    Ok(found) => {
+                        present += found.present;
+                        with_faults += found.with_faults;
+                        told.extend(found.told);
+                    }
+                    Err(error) => other_bus = error,
+                }
+            }
+        }
+        // A GM has some on a wire of its own.
+        if bus == StnBus::HighSpeed && self.has_a_single_wire_bus() {
+            if !self.reaches_single_wire() {
+                other_bus = w(
+                    "Nur der CAN-Bus an den Pins 6 und 14 wurde gefragt. Viele GM-Autos haben Karosserie-Steuergeräte an einer eigenen Leitung (Single-Wire-CAN, Pin 1). Dieser Adapter kommt dort nicht hin, ein OBDLink MX+ schon.",
+                    "Only the CAN bus on pins 6 and 14 was asked. Many GM cars have body control units on a wire of their own (single wire CAN, pin 1). This adapter does not get there, an OBDLink MX+ does.",
+                );
+            } else if !self.cancelled() && !self.elm.link_lost() {
+                match self.scan_single_wire_of_a_gm(turn) {
+                    Ok(found) => {
+                        present += found.present;
+                        with_faults += found.with_faults;
+                        told.extend(found.told);
+                    }
+                    Err(error) => other_bus = error,
+                }
+            }
+        }
+        // So has a Saab 9-3 from 2003 on.
+        if bus == StnBus::HighSpeed && self.is_a_saab_with_two_buses(family) {
+            if !self.reaches_single_wire() {
+                other_bus = cabin_not_asked();
+            } else if !self.cancelled() && !self.elm.link_lost() {
+                match self.scan_single_wire_of_a_saab(turn) {
+                    Ok(found) => {
+                        present += found.present;
+                        with_faults += found.with_faults;
+                        told.extend(found.told);
+                    }
+                    Err(error) => other_bus = error,
+                }
+            }
+        }
+        // A scan that lost its adapter on the way is no whole one: the garage
+        // would keep it, and the next comparison miss the other units.
+        let over = self.link_over();
+        let cancelled = over || self.cancelled();
+        if !over {
+            self.back_to_high_speed();
+            self.take_unit_vin(&told);
+        }
         // Nothing found and the adapter to blame: "no unit answered" would
         // put it on the car (issue 137).
-        if present == 0 {
-            finished(self, 0, 0, self.cancelled(), refusal);
+        if present == 0 && !refusal.is_empty() {
+            finished(self, 0, 0, cancelled, refusal);
         } else {
             // The count alone would read as if every unit had been asked.
             self.emit(
@@ -535,14 +869,34 @@ impl Worker {
                 json!({
                     "present": present,
                     "withFaults": with_faults,
-                    "cancelled": self.cancelled(),
+                    "cancelled": cancelled,
                     "note": "",
                     "notAsked": not_asked,
                     "reason": refusal,
+                    "otherBus": other_bus,
+                    "left": left,
                 }),
             );
         }
         self.busy(false);
+    }
+
+    /// Shows a unit and keeps its faults for the used car check.
+    pub(super) fn unit_found(&mut self, row: &UdsEcuRow) {
+        let faults = row
+            .dtcs
+            .iter()
+            .filter(|d| d.test_failed || d.confirmed || d.pending)
+            .map(|d| UnitFault {
+                unit: row.name.clone(),
+                code: d.code.clone(),
+                text: d.text.clone(),
+            })
+            .collect();
+        self.unit_faults
+            .get_or_insert_default()
+            .insert((row.request, row.response, row.bus.clone()), faults);
+        self.emit("uds_ecu_result", json!({ "row": row }));
     }
 
     /// The user picked a unit the last scan left out: asks this one alone and
@@ -568,10 +922,7 @@ impl Worker {
         let found = result.first().filter(|e| e.present);
         if let Some(ecu) = found {
             self.found_units.push(unit_ids(&ecu.definition));
-            self.emit(
-                "uds_ecu_result",
-                json!({ "row": uds_row(ecu, StnBus::HighSpeed) }),
-            );
+            self.unit_found(&uds_row(ecu, StnBus::HighSpeed));
         }
         self.emit(
             "uds_left_out_result",
@@ -582,7 +933,10 @@ impl Worker {
 
     /// After work on the MS-CAN or SW-CAN of an OBDLink: back to the bus of
     /// the OBD services, so live values and fault codes work again.
-    fn back_to_high_speed(&mut self) {
+    pub(super) fn back_to_high_speed(&mut self) {
+        if let Err(error) = self.elm.leave_slow_pair() {
+            self.log(error);
+        }
         if self.elm.stn_bus() == StnBus::HighSpeed {
             return;
         }
@@ -596,6 +950,7 @@ impl Worker {
         request: u32,
         response: u32,
         extended29: bool,
+        on: &str,
         name: &str,
     ) {
         if !self.obd_ready {
@@ -618,11 +973,30 @@ impl Worker {
         self.stop_live();
         self.busy(true);
         let mut def = ecu_from_ids(request, response, extended29, name);
-        ecu_addresses::mark_saab_fault_lists(std::slice::from_mut(&mut def), &self.car_vin);
-        // A unit found on the MS-CAN or SW-CAN is cleared there.
-        if self.uds_bus != StnBus::HighSpeed
-            && let Err(error) = self.elm.switch_stn_bus(self.uds_bus)
+        ecu_addresses::mark_gm_fault_lists(
+            std::slice::from_mut(&mut def),
+            &self.car_vin,
+            self.gm_scan,
+        );
+        // A unit found on another bus of the socket is cleared there. At a Saab
+        // the same ids are another unit on each bus, `on` tells which is meant.
+        let bus = if on != StnBus::HighSpeed.key()
+            && self
+                .other_bus_units
+                .contains(&(request, response, extended29))
         {
+            self.uds_bus
+        } else {
+            StnBus::HighSpeed
+        };
+        let there = if bus == StnBus::HighSpeed {
+            Ok(())
+        } else if self.switch_rate.is_some() {
+            self.switch_still_there()
+        } else {
+            self.elm.switch_stn_bus(bus)
+        };
+        if let Err(error) = there {
             self.emit(
                 "uds_clear_result",
                 json!({ "name": name, "ok": false, "message": error }),
@@ -637,7 +1011,16 @@ impl Worker {
         if result.is_ok() {
             self.watch.unit_cleared();
         }
-        let message = match &result {
+        // The gateway of a newer Jeep may be what kept the unit from doing it.
+        let gateway = if result.is_err() && !self.link_over() {
+            secured_gateway_notice(
+                self.car_family.as_deref().unwrap_or_default(),
+                decode_vin(&self.car_vin, 0).model_year,
+            )
+        } else {
+            None
+        };
+        let mut message = match &result {
             Ok(()) => args(
                 &w(
                     "Fehlerspeicher von %1 gelöscht.",
@@ -653,6 +1036,9 @@ impl Worker {
                 &[&name, error],
             ),
         };
+        if let Some(notice) = gateway {
+            message = format!("{message} {notice}");
+        }
         self.emit(
             "uds_clear_result",
             json!({ "name": name, "ok": result.is_ok(), "message": message }),
@@ -666,11 +1052,28 @@ impl Worker {
             Some(&never),
         );
         if let Some(ecu) = again.first().filter(|e| e.present) {
-            let mut row = uds_row(ecu, self.uds_bus);
+            let mut row = uds_row(ecu, bus);
             row.name = name.to_string();
-            self.emit("uds_ecu_result", json!({ "row": row }));
+            self.unit_found(&row);
         }
         self.back_to_high_speed();
         self.busy(false);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_units_only_an_i4_has_come_behind_the_list_of_bmw() {
+        let mut list = ecu_scan_list("BMW");
+        let before = list.len();
+        let own = units_of_model("BMW", "BMW", "i4", "G26");
+        assert!(own.len() > 5);
+        add_missing(&mut list, own.clone());
+        assert_eq!(list.len(), before + own.len());
+        add_missing(&mut list, own.clone());
+        assert_eq!(list.len(), before + own.len());
     }
 }

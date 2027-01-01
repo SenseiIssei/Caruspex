@@ -10,9 +10,10 @@
 // second and only the canvas needs them. The canvas redraws in an animation
 // frame, only while the page is on screen and only when something changed.
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from "react";
+import { localeNumber } from "../../i18n";
 import { usePageActive } from "../../lib/hooks";
 import { cssColor, toCss, useThemeVersion } from "../../lib/theme";
-import { shownUnit, toShown, useUnits } from "../../lib/units";
+import { shownUnit, toShown, turned, useUnits } from "../../lib/units";
 import "./charts.css";
 
 export const SERIES_COLOURS = 8;
@@ -284,11 +285,15 @@ export function share(track: Track, value: number): number {
   return Math.min(104, Math.max(-4, ((value - track.low) / span) * 100));
 }
 
-// Range numbers like QString::arg(v, 0, 'g', 4).
-function short(v: number): string {
-  if (!Number.isFinite(v)) return "";
-  const text = Number(v.toPrecision(4));
-  return String(text);
+// The range of a track in the legend, with four digits that count, written as
+// in the table: "[1.682, 3.682]" would read as thousands in German.
+export function rangeText(low: number, high: number): string {
+  const short = (v: number): string => {
+    if (!Number.isFinite(v)) return "";
+    const rounded = Number(v.toPrecision(4));
+    return localeNumber(rounded, String(rounded).split(".")[1]?.length ?? 0);
+  };
+  return `[${short(low)} … ${short(high)}]`;
 }
 
 // The index of the sample nearest to t (times are sorted).
@@ -326,7 +331,7 @@ interface Hover {
   y: number;
 }
 
-const defaultValue = (v: number) => v.toFixed(2);
+const defaultValue = (v: number) => localeNumber(v, 2);
 
 export function TimeSeriesChart({
   store,
@@ -455,7 +460,7 @@ export function TimeSeriesChart({
       ctx.moveTo(x, L.top);
       ctx.lineTo(x, L.top + L.height);
       ctx.stroke();
-      ctx.fillText(formatTime ? formatTime(t) : step < 1 ? t.toFixed(1) : String(Math.round(t)), x, L.top + L.height + 6);
+      ctx.fillText(formatTime ? formatTime(t) : localeNumber(t, step < 1 ? 1 : 0), x, L.top + L.height + 6);
     }
     ctx.strokeStyle = palette.axis;
     ctx.strokeRect(L.left + 0.5, L.top + 0.5, L.width, L.height);
@@ -585,7 +590,7 @@ export function TimeSeriesChart({
         {legend.length === 0 && emptyText ? <div className="ts-chart-empty">{emptyText}</div> : null}
         {tip && tip.rows.length > 0 ? (
           <div className="ts-chart-tip" style={{ left: tipLeft, top: Math.max(4, Math.min(tip.y - 10, height - 40 - tip.rows.length * 18)) }}>
-            <div className="ts-chart-tip-time ltr">{formatTime ? formatTime(tip.time) : `${tip.time.toFixed(1)} s`}</div>
+            <div className="ts-chart-tip-time ltr">{formatTime ? formatTime(tip.time) : `${localeNumber(tip.time, 1)} s`}</div>
             {tip.rows.map((r, i) => (
               <div className="ts-chart-tip-row" key={i}>
                 <span className="dot" style={{ background: seriesColour(r.colour) }} />
@@ -600,7 +605,8 @@ export function TimeSeriesChart({
         <div className="ts-legend">
           {legend.map((entry) => {
             const unit = shownUnit(entry.unit, entry.name);
-            const range = `[${short(toShown(entry.low, entry.unit, entry.name))}, ${short(toShown(entry.high, entry.unit, entry.name))}]`;
+            const [low, high] = turned(entry.unit) ? [entry.high, entry.low] : [entry.low, entry.high];
+            const range = rangeText(toShown(low, entry.unit, entry.name), toShown(high, entry.unit, entry.name));
             return (
               <button
                 type="button"

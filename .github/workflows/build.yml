@@ -103,6 +103,8 @@ jobs:
           # the conversion and matching on recorded answers (both offline).
           python tools/gen_dimensions.py
           python tools/gen_dimensions.py --fixtures
+          # Chinese, Japanese and Korean names of the models, from the committed CSV files (offline).
+          python tools/gen_names.py
           # The body shapes of the X-ray view: every row is checked (values,
           # names of the catalog, no two alike) before it is packed.
           python tools/gen_shapes.py --selftest
@@ -190,6 +192,12 @@ jobs:
       - name: Lints
         # --keep-going: a new Rust version shows all its findings in one run.
         run: cargo clippy --workspace --all-targets --keep-going -- -D warnings
+
+      - name: Lints with the demo clock
+        # No released build has it, so nothing else would notice that it broke.
+        run: >-
+          cargo clippy -p caruspex-app -p caruspex-cli --all-targets
+          --features caruspex-app/demo-clock,caruspex-cli/demo-clock -- -D warnings
 
   # AddressSanitizer (with LeakSanitizer) on the tests of the modules with
   # unsafe code: the J2534 crate, SocketCAN in caruspex-net (over a virtual

@@ -3,13 +3,15 @@
 // saved as PDF by the backend or printed. The garage file of one car is the
 // second document of this kind.
 import { carValue } from "../state/carAccess";
+import { savedTripTotals } from "../state/garageTotals";
 import { faultCode, faultDetails } from "../lib/faultDetails";
-import { call } from "../api";
+import { codeForHelp, faultHelp, faultText } from "../lib/faultHelp";
+import { unitOf } from "../lib/unitFaults";
 import type { FaultRow, GarageCar, LifetimeRow, LiveRow, MonitorRow, ReportExtras, UsedCarRow, UsedCarSection, VehicleRecalls } from "../api";
 import { localeNumber, locale, t } from "../i18n";
 import { gradeOf } from "../lib/rating";
 import { consumptionText, distance, money, quantity } from "../lib/units";
-import { fuelLogConsumption, odometerJumps, parseIso, serviceStatus } from "../state/garage";
+import { odometerJumps, parseIso, serviceStatus } from "../state/garage";
 import { lifetimeFacts, lifetimeNeedsNote, lifetimeStore, lifetimeTitle, lifetimeUnconfirmed } from "../state/lifetime";
 import {
   DEFECTS_LICENCE,
@@ -53,8 +55,10 @@ export interface ReportState {
   faultZones: Record<string, string>;
   // "Meaning from one source" for codes that only one source defines, by code.
   faultNotes: Record<string, string>;
-  // The meaning for the brand of the car, by code; empty where unknown.
+  // The meaning and what it can be, in one line: by code, and by "answer id|code"
+  // for the units of the scan, where the same number may mean something else.
   faultTexts: Record<string, string>;
+  faultCauses?: Record<string, string>;
   haveStatus: boolean;
   mil: boolean;
   readiness: ReadinessRow[];
@@ -70,28 +74,31 @@ export async function collectReportState(): Promise<ReportState> {
   const zones: Record<string, string> = {};
   const notes: Record<string, string> = {};
   const texts: Record<string, string> = {};
+  const causes: Record<string, string> = {};
   const brand = s.identity?.codeBrand ?? "";
   await Promise.all(
     s.faults.map(async (f) => {
       try {
-        zones[f.code] = (await call("locate_dtc", { code: f.code, brand })).name;
+        const { info, where } = await faultHelp(codeForHelp(f), brand, f.unit);
+        zones[f.code] = where.name;
+        causes[f.code] = info.causes.join("; ");
+        notes[f.code] = info.sourceNote;
+        texts[f.code] = faultText(info, f);
       } catch {
         zones[f.code] = "";
       }
     }),
   );
-  // Each code once, also those of the control unit scan.
-  const codes = new Set([...s.faults, ...s.udsEcus.flatMap((e) => e.dtcs)].map((f) => f.code));
   await Promise.all(
-    [...codes].map(async (code) => {
-      try {
-        const info = await call("lookup_dtc", { code, brand });
-        notes[code] = info.sourceNote ?? "";
-        texts[code] = info.known ? info.text : "";
-      } catch {
-        // The text that came with the code stays.
-      }
-    }),
+    s.udsEcus.flatMap((unit) =>
+      unit.dtcs.map(async (d) => {
+        const from = unitOf(unit);
+        const { info } = await faultHelp(codeForHelp(d), brand, from);
+        const key = `${unit.response}|${d.code}`;
+        causes[key] = info.causes.join("; ");
+        texts[key] = faultText(info, { code: d.code, text: d.text, unit: from });
+      }),
+    ),
   );
   return {
     displayName: s.identity?.title ?? "",
@@ -109,6 +116,7 @@ export async function collectReportState(): Promise<ReportState> {
     faultZones: zones,
     faultNotes: notes,
     faultTexts: texts,
+    faultCauses: causes,
     haveStatus: s.status !== null,
     mil: s.status?.mil ?? false,
     readiness: readiness(s.status),
@@ -123,6 +131,11 @@ export async function collectReportState(): Promise<ReportState> {
 export function collectReportExtras(): ReportExtras {
   const s = session.get();
   return { score: s.score, scoreCaption: s.scoreCaption, findings: reportFindings(), ecus: s.udsEcus, leftOut: s.udsLeftOut };
+}
+
+// The usual causes below a fault, nothing where there are none.
+function couldBe(causes: string | undefined): string {
+  return causes ? `<br><span class='muted'>${esc(`${t("caruspex::FaultCauses", "Was es sein kann")}: ${causes}`)}</span>` : "";
 }
 
 // QString::toHtmlEscaped
@@ -228,7 +241,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
       h +=
         `<tr><td class='code'>${esc(faultCode(f))}</td><td>${esc(f.kind)}</td>` +
         `<td>${esc(state.faultTexts[f.code] || f.text)}${note ? ` <span class='muted'>(${esc(note)})</span>` : ""}` +
-        `${faultDetails(f).map((d) => `<br><span class='muted'>${esc(`${d.name}: ${d.value}`)}</span>`).join("")}</td>` +
+        `${faultDetails(f).map((d) => `<br><span class='muted'>${esc(`${d.name}: ${d.value}`)}</span>`).join("")}${couldBe(state.faultCauses?.[f.code])}</td>` +
         `<td class='muted'>${esc(state.faultZones[f.code] ?? "")}</td></tr>`;
     }
     h += "</table>";
@@ -242,7 +255,7 @@ export function reportHtml(state: ReportState, extras: ReportExtras): string {
   if (extras.ecus.length > 0 || leftOut.length > 0) {
     h += `<h2>${esc(tr("Alle Steuergeräte"))}</h2><table><tr><th>${esc(tr("Steuergerät"))}</th><th>${esc(tr("Teilenummer"))}</th><th>${esc(tr("Fehler"))}</th></tr>`;
     for (const e of extras.ecus) {
-      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[d.code] || d.text)}`);
+      const codes = e.dtcs.map((d) => `<span class='code'>${esc(d.code)}</span> ${esc(state.faultTexts[`${e.response}|${d.code}`] || d.text)}${couldBe(state.faultCauses?.[`${e.response}|${d.code}`])}`);
       // An answer without the fault memory is not an empty fault memory.
       const none = e.dtcsRead ? tr("keine") : t("caruspex::DashboardPage", "Fehler nicht lesbar");
       h += `<tr><td>${esc(e.name)}</td><td class='muted'>${esc(e.partNumber)}</td><td>${codes.length === 0 ? esc(none) : codes.join("<br/>")}</td></tr>`;
@@ -368,27 +381,20 @@ export function garageHtml(car: GarageCar): string {
   }
 
   if (carValue("Trips", car).length > 0) {
-    let driven = 0;
-    let fuel = 0;
-    let cost = 0;
-    for (const trip of carValue("Trips", car)) {
-      driven += trip.distanceKm;
-      fuel += trip.fuelLitres;
-      cost += trip.cost;
-    }
+    const totals = savedTripTotals(car);
     const summary = tr(
       "%1 Fahrten, %2, im Schnitt %3, %4",
       carValue("Trips", car).length,
-      distance(driven),
-      consumptionText(driven > 1 ? (fuel / driven) * 100 : 0, "-"),
-      money(cost),
+      distance(totals.distanceKm),
+      consumptionText(totals.economyKmPerL !== undefined ? 100 / totals.economyKmPerL : 0, "-"),
+      money(totals.cost),
     );
     h += `<h2>${esc(tr("Fahrten"))}</h2><p>${esc(summary)}</p>`;
   }
   if (carValue("FuelLog", car).length > 0) {
-    const logged = fuelLogConsumption(car);
+    const logged = carValue("FuelLogConsumption", car);
     const summary =
-      logged > 0
+      logged !== undefined && logged > 0
         ? tr("%1 Tankfüllungen, Verbrauch %2", carValue("FuelLog", car).length, consumptionText(logged))
         : tr("%1 Tankfüllungen", carValue("FuelLog", car).length);
     h += `<h2>${esc(tr("Tankbuch"))}</h2><p>${esc(summary)}</p>`;

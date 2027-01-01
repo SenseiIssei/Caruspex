@@ -1,0 +1,77 @@
+[
+ {
+  "id": "c-psa-units-1",
+  "de": "Steuergerät AVM / AVE",
+  "en": "Control unit AVM / AVE"
+ },
+ {
+  "id": "c-psa-units-2",
+  "de": "Steuergerät BAAST",
+  "en": "Control unit BAAST"
+ },
+ {
+  "id": "c-psa-units-3",
+  "de": "Steuergerät BDMAR / DCU",
+  "en": "Control unit BDMAR / DCU"
+ },
+ {
+  "id": "c-psa-units-4",
+  "de": "Steuergerät BMF",
+  "en": "Control unit BMF"
+ },
+ {
+  "id": "c-psa-units-5",
+  "de": "Steuergerät BSP",
+  "en": "Control unit BSP"
+ },
+ {
+  "id": "c-psa-units-6",
+  "de": "Steuergerät CONV_PUIS",
+  "en": "Control unit CONV_PUIS"
+ },
+ {
+  "id": "c-psa-units-7",
+  "de": "Steuergerät CORPRO",
+  "en": "Control unit CORPRO"
+ },
+ {
+  "id": "c-psa-units-8",
+  "de": "Steuergerät CPL / MOTED / SUSPVAR",
+  "en": "Control unit CPL / MOTED / SUSPVAR"
+ },
+ {
+  "id": "c-psa-units-9",
+  "de": "Steuergerät CTPA",
+  "en": "Control unit CTPA"
+ },
+ {
+  "id": "c-psa-units-10",
+  "de": "Steuergerät HDC",
+  "en": "Control unit HDC"
+ },
+ {
+  "id": "c-psa-units-11",
+  "de": "Steuergerät IDB",
+  "en": "Control unit IDB"
+ },
+ {
+  "id": "c-psa-units-12",
+  "de": "Steuergerät PDSP / DCU",
+  "en": "Control unit PDSP / DCU"
+ },
+ {
+  "id": "c-psa-units-13",
+  "de": "Steuergerät RETRO_INT",
+  "en": "Control unit RETRO_INT"
+ },
+ {
+  "id": "c-psa-units-14",
+  "de": "Steuergerät RHF",
+  "en": "Control unit RHF"
+ },
+ {
+  "id": "c-psa-units-15",
+  "de": "Steuergerät TRANSMISSION",
+  "en": "Control unit TRANSMISSION"
+ }
+]

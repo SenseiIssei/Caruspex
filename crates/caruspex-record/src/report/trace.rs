@@ -12,7 +12,9 @@
 use std::collections::VecDeque;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
+use super::silent::without_silent_addresses;
 use super::text::{Known, clean_text, holds_known};
+use crate::stn;
 
 /// The lines kept, and their bytes in all.
 const KEPT_LINES: usize = 300;
@@ -21,6 +23,11 @@ const KEPT_BYTES: usize = 32 * 1024;
 /// first lines stay when the newer ones push the rest out.
 const HEAD_LINES: usize = 60;
 const HEAD_BYTES: usize = 6 * 1024;
+/// Of what the newer lines push out, what the car answered stays: a scan ends
+/// with a hundred addresses nobody is at, and the few units that did answer
+/// came long before.
+const ANSWER_LINES: usize = 160;
+const ANSWER_BYTES: usize = 10 * 1024;
 /// One exchange; a longer one is cut, and what is cut cannot be judged, so
 /// its answer is hidden.
 const LINE_BYTES: usize = 2 * 1024;
@@ -69,6 +76,11 @@ pub struct Trace {
     earlier: usize,
     head: Vec<Entry>,
     head_bytes: usize,
+    /// What the car answered between `head` and `lines`, and what was begun.
+    answers: VecDeque<Entry>,
+    answer_bytes: usize,
+    /// The address the questions went to, until an answer needs it.
+    address: Option<Entry>,
     /// Lines missing between `head` and `lines`.
     left_out: usize,
     round: Option<Round>,
@@ -106,6 +118,9 @@ impl Trace {
         self.earlier = self.lines.len();
         self.head.clear();
         self.head_bytes = 0;
+        self.answers.clear();
+        self.answer_bytes = 0;
+        self.address = None;
         self.left_out = 0;
     }
 
@@ -198,8 +213,43 @@ impl Trace {
                 self.head_bytes += size;
                 self.head.push(old);
             } else {
-                self.left_out += 1;
+                self.leave_out(old);
             }
+        }
+    }
+
+    /// A line goes, unless it tells something about the car.
+    fn leave_out(&mut self, entry: Entry) {
+        let told = match entry.kind {
+            Kind::Step => true,
+            Kind::Exchange => is_answer(&entry.text),
+            _ => false,
+        };
+        if !told {
+            self.left_out += 1;
+            if entry.text.starts_with("  > ATSH") {
+                self.address = Some(entry);
+            }
+            return;
+        }
+        if entry.kind == Kind::Exchange
+            && let Some(address) = self.address.take()
+        {
+            self.left_out -= 1;
+            self.keep_answer(address);
+        }
+        self.keep_answer(entry);
+    }
+
+    fn keep_answer(&mut self, entry: Entry) {
+        self.answer_bytes += entry.text.len();
+        self.answers.push_back(entry);
+        while self.answers.len() > ANSWER_LINES || self.answer_bytes > ANSWER_BYTES {
+            let Some(old) = self.answers.pop_front() else {
+                break;
+            };
+            self.answer_bytes -= old.text.len();
+            self.left_out += 1;
         }
     }
 
@@ -210,7 +260,8 @@ impl Trace {
     /// Whether nothing was said to the car or the adapter.
     pub fn is_empty(&self) -> bool {
         let waiting = self.round.iter().flat_map(|r| &r.waiting);
-        let mut all = self.head.iter().chain(&self.lines).chain(waiting);
+        let kept = self.head.iter().chain(&self.answers).chain(&self.lines);
+        let mut all = kept.chain(waiting);
         !all.any(|e| e.kind == Kind::Exchange)
     }
 
@@ -224,9 +275,12 @@ impl Trace {
     /// Everything as it may be sent, oldest first, every line with the
     /// seconds since the start of the program. `#` is a message of the
     /// program, `=` what began, `~` lines that came again or are left out;
-    /// the rest are exchanges.
+    /// the rest are exchanges. Behind the line that counts what is left out
+    /// come the answers of the car from that time, and a long row of addresses
+    /// where nobody answered is one line.
     pub fn history(&self, known: &Known<'_>) -> Vec<String> {
-        let mut out = Vec::with_capacity(self.head.len() + self.lines.len() + 1);
+        let most = self.head.len() + self.answers.len() + self.lines.len() + 1;
+        let mut out = Vec::with_capacity(most);
         for (n, (entry, line)) in self.cleaned(known).into_iter().enumerate() {
             if n == self.head.len() && self.left_out > 0 {
                 let lines = if self.left_out == 1 { "line" } else { "lines" };
@@ -245,7 +299,7 @@ impl Trace {
                 }
             });
         }
-        out
+        without_silent_addresses(out)
     }
 
     /// Every entry with its cleaned text, in order. One that cannot be read
@@ -253,16 +307,18 @@ impl Trace {
     fn cleaned(&self, known: &Known<'_>) -> Vec<(&Entry, String)> {
         let mut asked: Option<Request> = None;
         let waiting = self.round.iter().flat_map(|r| &r.waiting);
-        let mut out = Vec::with_capacity(self.head.len() + self.lines.len());
+        let gap = self.head.len()..=self.head.len() + self.answers.len();
+        let mut out = Vec::with_capacity(gap.end() + self.lines.len());
         for (n, entry) in self
             .head
             .iter()
+            .chain(&self.answers)
             .chain(&self.lines)
             .chain(waiting)
             .enumerate()
         {
-            if n == self.head.len() && self.left_out > 0 {
-                // An answer behind the gap belongs to no question before it.
+            if gap.contains(&n) && self.left_out > 0 {
+                // An answer behind a gap belongs to no question before it.
                 asked = None;
             }
             let line = match entry.kind {
@@ -284,6 +340,22 @@ impl Trace {
         }
         out
     }
+}
+
+/// Whether the car answered this question, and the answer says more than that
+/// it is there: the values of a drive (01) come all the time, and how a unit
+/// calls itself (22 F1xx) is hidden in a report anyway.
+fn is_answer(line: &str) -> bool {
+    let Some(Line::Exchange(command, answer)) = Line::of(line) else {
+        return false;
+    };
+    let asks = !["AT", "ST", "01", "22F1"]
+        .iter()
+        .any(|start| command.starts_with(start));
+    asks && answer
+        .split('|')
+        .map(str::trim)
+        .any(|part| part.len() >= 4 && part.bytes().all(|b| b.is_ascii_hexdigit() || b == b' '))
 }
 
 /// Lines with the same key say the same but for their values: the question,
@@ -313,7 +385,15 @@ fn key(kind: Kind, line: &str) -> u64 {
         }
         // Answers and blocks of a K-line: kind and length. The rest are
         // values, and the counter of a block goes up every time.
-        (Kind::Exchange, None) if line.contains("Block") => line.get(..14).hash(&mut hash),
+        // Of a measuring block also the formulas: another group is another
+        // answer, the same one read again is not.
+        (Kind::Exchange, None) if line.contains("Block") => {
+            line.get(..14).hash(&mut hash);
+            let bytes = line.split_once(": ").map_or("", |(_, bytes)| bytes);
+            for formula in bytes.split(' ').step_by(3) {
+                formula.hash(&mut hash);
+            }
+        }
         (Kind::Exchange, None) if line.contains("<- ") => {
             (line.len(), line.get(..12)).hash(&mut hash);
         }
@@ -387,7 +467,8 @@ pub fn clean_shown(line: &str, known: &Known<'_>) -> String {
 enum Line<'a> {
     /// "  > 0902   ->   014 | 0:490201575657 | "
     Exchange(&'a str, &'a str),
-    /// "   -> Block F6 (Zähler 03)", "   <- Block F6, 17 Bytes"
+    /// "   -> Block F6 (Zähler 03)", "   <- Block F6, 17 Bytes",
+    /// "   <- Block E7, 6 Bytes: 01 12 F4 24 .. .."
     Block(bool, &'a str),
     /// "   -> 82 10 F1 1A 90 2D", "   fast init -> 81 12 F1 81 05"
     Sent(&'a str),
@@ -447,7 +528,10 @@ fn clean_line(line: &str, asked: &mut Option<Request>) -> Option<String> {
         Line::Setup(true, command) => format!("ELM -> {}", adapter_command(command)),
         Line::Setup(false, answer) => format!("ELM <- {}", adapter_answer("ATI", answer)),
         Line::Block(sent, block) => {
-            // "F6 (Zähler 03)" and "F6, 17 Bytes": only the numbers.
+            // "F6 (Zähler 03)" and "F6, 17 Bytes": only the numbers. Of a
+            // measuring block the bytes as well; kwp1281.rs has left out
+            // what is not a plain number.
+            let (block, bytes) = block.split_once(": ").unwrap_or((block, ""));
             let kind: String = block.chars().take(2).collect();
             if !is_hex(&kind) || kind.len() != 2 {
                 return None;
@@ -460,6 +544,9 @@ fn clean_line(line: &str, asked: &mut Option<Request>) -> Option<String> {
                 .collect();
             match length.is_empty() {
                 true => format!("{} block {kind}", arrow(sent)),
+                false if !sent && kind == "E7" && is_reading(bytes) => {
+                    format!("<- block E7, {length} bytes: {bytes}")
+                }
                 false => format!("{} block {kind}, {length} bytes", arrow(sent)),
             }
         }
@@ -490,6 +577,16 @@ fn clean_line(line: &str, asked: &mut Option<Request>) -> Option<String> {
             format!("TP2 {} {id} [{} bytes hidden]", arrow(sent), words.count())
         }
     })
+}
+
+/// "01 12 F4 24 .. ..": up to four fields, each with its formula.
+fn is_reading(text: &str) -> bool {
+    let words: Vec<&str> = text.split(' ').collect();
+    words.len() <= 12
+        && words.len().is_multiple_of(3)
+        && words.iter().enumerate().all(|(i, word)| {
+            (word.len() == 2 && is_hex(word)) || (*word == ".." && !i.is_multiple_of(3))
+        })
 }
 
 // --- Hex --------------------------------------------------------------------
@@ -631,12 +728,13 @@ fn reads_as_text(bytes: &[u8]) -> bool {
 // --- Answers of the adapter -------------------------------------------------
 
 /// What an ELM327 says instead of data.
-const STATES: [&str; 17] = [
+const STATES: [&str; 18] = [
     "NO DATA",
     "UNABLE TO CONNECT",
     "BUS INIT: OK",
     "BUS INIT: ...OK",
     "BUS INIT: ERROR",
+    "BUS INIT: FB ERROR",
     "BUS INIT: ...ERROR",
     "BUS ERROR",
     "BUS BUSY",
@@ -669,6 +767,10 @@ fn state(line: &str) -> Option<&'static str> {
 /// are not asked for by the program, and typed in by hand they are hidden.
 fn adapter_command(command: &str) -> String {
     let command = compact(command);
+    if command.contains('|') {
+        let all: Vec<String> = command.split('|').map(adapter_command).collect();
+        return all.join(" | ");
+    }
     let plain = command.bytes().all(|b| b.is_ascii_alphanumeric());
     if (plain && command.len() <= 14 && !command.starts_with("STSN")) || command == "AT@1" {
         command
@@ -682,6 +784,26 @@ fn is_adapter_command(command: &str) -> bool {
     c.starts_with("AT") || c.starts_with("ST")
 }
 
+/// An STPX: its settings, and the digits it sends to the car. Behind other
+/// commands of the same line it is the one that is answered.
+fn sent_with_header(command: &str) -> Option<(String, String)> {
+    let command = compact(command);
+    let (before, last) = match command.rsplit_once('|') {
+        Some((before, last)) => (format!("{} | ", adapter_command(before)), last),
+        None => (String::new(), command.as_str()),
+    };
+    let parameters = stn::stpx(last)?;
+    let mut shown = format!("{before}STPX");
+    for (name, value) in parameters.iter().filter(|(name, _)| *name != 'D') {
+        // A header has at most eight digits; more would be something else.
+        if value.len() > 8 {
+            return None;
+        }
+        shown.push_str(&format!(" {name}:{value}"));
+    }
+    Some((shown, stn::sent(last)))
+}
+
 /// The answer to a setting: what the adapter calls itself, its voltage and
 /// protocol, or a state.
 fn adapter_answer(command: &str, line: &str) -> String {
@@ -693,6 +815,15 @@ fn adapter_answer(command: &str, line: &str) -> String {
         "ATZ" | "ATI" | "ATWS" | "ATD" | "AT@1" | "ATRV" | "ATDP" | "ATDPN" | "STI" | "STDI"
     );
     let printable = line.bytes().all(|b| (0x20..0x7F).contains(&b));
+    // The key bytes of a K-line, "1:EF 2:8F": which protocol the unit has.
+    let key_bytes = compact(command) == "ATKW"
+        && line.len() <= 12
+        && line
+            .bytes()
+            .all(|b| b.is_ascii_hexdigit() || matches!(b, b':' | b' '));
+    if key_bytes {
+        return line.trim().to_string();
+    }
     if says_itself && printable && line.len() <= 48 {
         clean_text(line, &Known::default())
     } else {
@@ -850,6 +981,14 @@ impl Reader<'_> {
     }
 
     fn show(&mut self, line: String, data: &str) -> Option<String> {
+        // What was asked is no text, though "41 42" reads as "AB": the
+        // voltage of most cars went with it.
+        let begins = self.expected.iter().find(|e| data.starts_with(e.as_str()));
+        let data = &data[begins.map_or(0, String::len)..];
+        // Two answers in a row are two texts.
+        if begins.is_some() {
+            self.shown.push(0);
+        }
         self.shown.extend(to_bytes(data));
         Some(line)
     }
@@ -857,11 +996,15 @@ impl Reader<'_> {
 
 /// One request through the adapter and the lines that came back.
 fn exchange(command: &str, answers: &[&str], cut: bool) -> String {
-    if is_adapter_command(command) {
+    let with_header = sent_with_header(command);
+    if with_header.is_none() && is_adapter_command(command) {
         let all: Vec<String> = answers.iter().map(|l| adapter_answer(command, l)).collect();
         return format!("{} -> {}", adapter_command(command), all.join(" | "));
     }
-    let digits = compact(command);
+    let (shown, digits) = match with_header {
+        Some((shown, digits)) => (format!("{shown}: "), digits),
+        None => (String::new(), compact(command)),
+    };
     let request = is_hex(&digits)
         .then(|| Request::of(&to_bytes(&digits)))
         .flatten();
@@ -937,7 +1080,7 @@ fn exchange(command: &str, answers: &[&str], cut: bool) -> String {
     if cut {
         out.push("...".to_string());
     }
-    format!("{} -> {}", request.text(), out.join(" | "))
+    format!("{shown}{} -> {}", request.text(), out.join(" | "))
 }
 
 // --- K-line and TP 2.0 ------------------------------------------------------
@@ -977,7 +1120,11 @@ fn received(bytes: &[u8], asked: Option<&Request>, cut: bool) -> String {
     else {
         return hidden;
     };
-    if request.harmless() && !cut && payload.len() <= request.longest() && !reads_as_text(payload) {
+    if request.harmless()
+        && !cut
+        && payload.len() <= request.longest()
+        && !reads_as_text(&payload[begins.len()..])
+    {
         return spaced(payload);
     }
     format!("[{} .., {} bytes hidden]", spaced(&begins), payload.len())

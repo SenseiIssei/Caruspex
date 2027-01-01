@@ -112,6 +112,10 @@ pub trait VagDiagnosis: Send {
     fn try_first_at(&mut self, _ecu: Ecu, _baud: u32) -> bool {
         false
     }
+    /// The baud rate `ecu` answered at, `None` where there is none to choose.
+    fn baud_of(&self, _ecu: Ecu) -> Option<u32> {
+        None
+    }
 }
 
 /// The baud rate of the second try a unit gets at the end of a scan of all
@@ -215,11 +219,11 @@ impl<S: ByteStream> VagKLine<S> {
     fn wake(&mut self, stream: &mut S, ecu: Ecu) -> Result<(u8, u8, KLineProtocol), String> {
         self.heard = false;
         if !self.baud_fallback {
-            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref());
+            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref(), false);
             self.heard = !matches!(found, Err(WakeFailure::Silent(_)));
             return found.map_err(WakeFailure::into_text);
         }
-        let plain_cable = stream.echoes_own_bytes();
+        let plain_cable = stream.tells_wrong_rate();
         let mut baud = self.baud_for(ecu);
         let rests = [0, REST_AFTER_FAIL_MS, REST_AFTER_SESSION_MS];
         let mut garbled: Option<String> = None;
@@ -227,7 +231,9 @@ impl<S: ByteStream> VagKLine<S> {
             sleep_ms(rest_ms);
             // A line that cannot switch gets one wake-up as it is.
             let switched = stream.set_line(baud, LineParity::None);
-            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref());
+            // The last try takes the key bytes as they are.
+            let check_key = switched && index + 1 < rests.len();
+            let found = wake_up_kline_detailed(stream, ecu, self.log.as_ref(), check_key);
             self.heard |= !matches!(found, Err(WakeFailure::Silent(_)));
             let failure = match found {
                 Ok(found) => {
@@ -242,6 +248,9 @@ impl<S: ByteStream> VagKLine<S> {
                 WakeFailure::WrongSync(sync, _) if switched && index == 0 => {
                     Some(rate_after_garbled(baud, sync))
                 }
+                // Issue 605: an airbag unit at 10400 sent 01 0A, and 01 8A
+                // at 9600 in the next four tries.
+                WakeFailure::WrongKey(_) => KLINE_BAUDS.into_iter().find(|&other| other != baud),
                 WakeFailure::Silent(_) if switched && index == 0 && !plain_cable => {
                     Some(rate_after_silence(ecu, baud))
                 }
@@ -464,6 +473,9 @@ impl<S: ByteStream> VagDiagnosis for VagKLine<S> {
     }
     fn try_first_at(&mut self, ecu: Ecu, baud: u32) -> bool {
         VagKLine::try_first_at(self, ecu, baud)
+    }
+    fn baud_of(&self, ecu: Ecu) -> Option<u32> {
+        VagKLine::baud_of(self, ecu)
     }
     fn disconnect(&mut self) {
         VagKLine::disconnect(self)

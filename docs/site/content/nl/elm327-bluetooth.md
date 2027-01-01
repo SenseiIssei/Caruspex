@@ -6,6 +6,8 @@ Kleine stekkers zonder kabel. Er zijn twee soorten Bluetooth, en Caruspex spreek
 
 Nieuwere adapters zoals de Vgate iCar Pro BLE, vLinker, OBDLink CX en Veepeak BLE gebruiken Bluetooth Low Energy. Ze hoeven **niet gekoppeld** te worden: kies op de pagina **Verbinden** voor **Bluetooth**, klik op **Zoeken naar Bluetooth-apparaten** en kies de adapter uit de lijst. Dit werkt op Windows, Linux, macOS en Android.
 
+De [OpenDIAG-adapter](elm327-usb.md#opendiag) gebruikt ook Bluetooth LE. Hij meldt zich met de naam `OpenDIAG` en hoeft niet gekoppeld te worden.
+
 ## Klassiek Bluetooth
 
 Oudere en veel goedkope adapters gebruiken klassiek Bluetooth met een serieel profiel.

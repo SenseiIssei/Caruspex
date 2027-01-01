@@ -81,6 +81,7 @@ step_generators() {
         $python_bin tools/gen_obdb.py --fixtures &&
         $python_bin tools/gen_dimensions.py &&
         $python_bin tools/gen_dimensions.py --fixtures &&
+        $python_bin tools/gen_names.py &&
         $python_bin tools/coverage.py --selftest &&
         $python_bin tools/gen_shapes.py --selftest &&
         $python_bin tools/gen_shapes.py &&
@@ -149,6 +150,7 @@ steps=(
     "Interface size budget|$python_bin tools/bundle_budget.py"
     "SBOM|$python_bin tools/sbom.py --check"
     "Lints|cargo clippy --workspace --all-targets -- -D warnings"
+    "Lints with the demo clock|cargo clippy -p caruspex-app -p caruspex-cli --all-targets --features caruspex-app/demo-clock,caruspex-cli/demo-clock -- -D warnings"
     "Tests|cargo test --workspace"
 )
 [ "$android" = 1 ] && steps+=("Lints for Android|step_android")

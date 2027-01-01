@@ -1,5 +1,6 @@
 // The fuel log tab.
 import { carValue } from "../../state/carAccess";
+import { fuelLogCost } from "../../state/garageTotals";
 import { useState, type ReactNode } from "react";
 import type { GarageCar } from "../../api";
 import { FindingRow, StatTile } from "../../components/Tiles";
@@ -17,12 +18,11 @@ export function FuelTab({ car, odometer }: { car: GarageCar; odometer: number })
   // when a lost connection comes back.
   const [adding, setAdding] = useState<string | null>(null);
   useUnits();
-  let total = 0;
+  const total = fuelLogCost(car);
   const rows: ReactNode[] = [];
   for (let i = carValue("FuelLog", car).length - 1; i >= 0; i--) {
     const f = carValue("FuelLog", car)[i]!;
     const price = f.litres * f.pricePerLitre;
-    total += price;
     let text = f.pricePerLitre > 0 ? tr("%1 zu %2", quantity(f.litres, "l", 2), priceText(f.pricePerLitre)) : quantity(f.litres, "l", 2);
     if (f.odometerKm >= 0) text += tr(", bei %1", distance(f.odometerKm));
     if (!f.full) text += tr(", nicht voll getankt");

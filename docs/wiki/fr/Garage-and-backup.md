@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garage et sauvegarde
 
 Chaque voiture que Caruspex a vue reçoit une fiche dans le **Garage**, reconnue en général par son VIN. Tout reste sur votre appareil.
@@ -56,3 +56,9 @@ L'onglet **Calibrage** d'une voiture collecte les mesures à partir desquelles u
 Pendant la conduite, le collecteur enregistre la valeur du capteur avant l'application d'une courbe, stocke de courts segments de conduite en mouvement et, séparément, les arrêts où la valeur s'est stabilisée. Les mesures enregistrées n'ont ni date, ni position, ni VIN. Les connexions de démo et de relecture ne lisent ni n'écrivent jamais les données de calibrage d'une voiture. **Supprimer toutes les données** supprime aussi les données de calibrage.
 
 La collecte tourne en arrière-plan dans l'application dès que la voiture est connectée, quelle que soit la page ouverte. Sur Android, Caruspex démarre aussi un service de premier plan avec une notification silencieuse permanente tant que la collecte est active, afin de continuer à collecter lorsque vous changez d'application ou éteignez l'écran ; le service s'arrête à la déconnexion ou lorsque la collecte est désactivée. Android 13 et versions ultérieures demandent une fois l'autorisation de notification pour afficher cette notification permanente. Un ordinateur de bord démarré maintient le service de la même manière, et le service reste actif tant que la collecte ou l'ordinateur de bord en a besoin. Le réglage **Continuer à fonctionner en arrière-plan** contrôle le service et est activé par défaut.
+
+## Réserve sous le niveau vide
+
+La jauge indique vide avant que le réservoir le soit. Caruspex retient la plus grande quantité encore fournie ensuite. Les deux valeurs se trouvent dans l'onglet des notes de la voiture, et une sauvegarde les contient. Après avoir modifié la valeur de la jauge à vide ou la source du niveau de carburant, vérifiez que la réserve est toujours exacte.
+
+Ce n'est pas une garantie. La voiture peut s'arrêter plus tôt, et une pompe à carburant qui tourne à sec s'abîme. Faites le plein à temps.

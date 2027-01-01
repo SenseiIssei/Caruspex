@@ -1,10 +1,10 @@
-<!-- en: 14b4fffa -->
+<!-- en: 5168727b -->
 # Voertuigen en dekking
 
 ## Het korte antwoord
 
 - **Motorgegevens en fouten** werken bij elke auto met OBD-II of EOBD: in de VS vanaf 1996, in Europa benzine vanaf 2001 en
-  diesel vanaf 2004.
+  diesel vanaf 2004. Zie voor andere landen [Japan, China en Korea](#japan-china-and-korea).
 - **Alle regeleenheden** hangt af van merk en bouwjaar, zie [Regeleenheden](Control-units.md#which-way-reaches-what).
 - **Oudere auto's** van de VW-groep vanaf ongeveer 1990 werken met een KKL-kabel.
 - **Motorfietsen** vanaf Euro 5 werken met een adapterkabel voor hun stekker, **vrachtwagens en bussen** via SAE J1939.
@@ -14,6 +14,24 @@ De pagina **Voertuigen** in de expertmodus vertelt per model welke aansluiting h
 controleert ook een VIN.
 
 <img src="../screenshot-vehicles.png" alt="Voertuigcatalogus" width="800">
+
+## Japan, China en Korea
+
+| Gebouwd voor | Standaarddiagnose voor motorgegevens en fouten |
+|---|---|
+| Japan | Nieuwe modellen sinds oktober 2008, oudere modellen die nog in productie zijn en importauto's sinds september 2010. Het heet daar J-OBD II en gebruikt dezelfde aansluiting en dezelfde protocollen. |
+| China | Verplicht sinds 2008, voor alle benzineauto's die sinds medio 2009 zijn verkocht. |
+| Korea | Benzineauto's stapsgewijs vanaf 2005 en allemaal vanaf 2007, zoals het milieuministerie het in 2004 had gepland. |
+
+- **Oudere auto's** kunnen dezelfde aansluiting hebben en toch niet antwoorden. Proberen kost niets: uitlezen verandert niets aan de auto.
+- **Auto's die voor Japan zijn gebouwd** hebben een framenummer zoals `NHP10-1234567` in plaats van een VIN van 17 tekens. De VIN-controle op de
+  pagina **Voertuigen** kent er veel van en noemt merk en model. Het modeljaar zit niet in het nummer.
+- **Elektrische auto's** hoeven geen standaardwaarden te geven. Wat er bij hen wel werkt, staat op
+  [Accu en elektrische auto's](Battery-and-electric-cars.md).
+- **De officiële keuring** gebruikt eigen apparaten, in Japan sinds oktober 2024 ook via deze aansluiting. Caruspex vervangt die niet.
+  De [gezondheidscheck](Health-check.md) laat vooraf zien of er fouten zijn opgeslagen. Haal je adapter eruit vóór de keuring.
+- Tot nu toe heeft niemand een test gemeld met een auto die voor een van deze landen is gebouwd. Jouw
+  [testrapport](Tested-cars.md#add-your-car) zou het eerste zijn.
 
 ## In cijfers
 

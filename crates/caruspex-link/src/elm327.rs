@@ -13,10 +13,12 @@ use crate::guard::{
 use crate::timing::{now_ms, sleep_ms};
 use crate::transport::{IsoTpBatch, IsoTpRequest, LogFn, Transport};
 
+mod hand_switch;
 mod j1939;
 mod stn;
 mod write;
-pub use stn::{StnBus, split_batch_answer, stn_buses};
+pub use hand_switch::HandSwitch;
+pub use stn::{SECOND_PAIR_RATES, StnBus, split_batch_answer, stn_buses};
 
 /// Default wait of [`Elm327::send`] in milliseconds.
 pub const DEFAULT_SEND_TIMEOUT_MS: u64 = 5000;
@@ -138,9 +140,11 @@ pub struct ElmMessage {
     pub complete: bool,
 }
 
-const ERRORS: [&str; 12] = [
+const ERRORS: [&str; 13] = [
     "UNABLE TO CONNECT",
     "BUS INIT: ERROR",
+    // An OBDLink EX on a table, with nothing on the K-line.
+    "BUS INIT: FB ERROR",
     "BUS INIT: ...ERROR",
     "BUS ERROR",
     "CAN ERROR",
@@ -896,6 +900,9 @@ pub struct ConnectTrace {
     /// adapter itself was fine, so another way to the same adapter would
     /// end the same way.
     pub car_did_not_answer: bool,
+    /// Only what was sent came back, and no prompt: no ELM327 is there. A
+    /// KKL cable does that, its one wire carries both directions.
+    pub only_echo: bool,
 }
 
 /// The first line of a reply that is an error report of the adapter about
@@ -923,6 +930,10 @@ pub struct Elm327 {
     stn_batching: bool,
     stn_batch: bool,
     stn_bus: StnBus,
+    /// The bit rate of this car on pins 3 and 11, 0 for that of the preset.
+    second_pair_rate: u32,
+    /// At 125 kbit for the switch of the adapter (elm327/hand_switch.rs).
+    on_slow_pair: bool,
     hs_protocol_text: String,
     obd_on_uds: bool,
     listen_only: bool,
@@ -941,6 +952,8 @@ pub struct Elm327 {
     to_all: bool,
     asked_all: Option<Instant>,
     asked_all_ns: Option<u64>,
+    /// See [`Elm327::one_answer_id`].
+    one_answer_id: bool,
     /// The clock for it, see [`Elm327::set_clock`].
     clock: fn() -> Instant,
     virtual_clock: Option<Arc<dyn Fn() -> u64 + Send + Sync>>,
@@ -983,6 +996,8 @@ pub struct Elm327 {
     hold: Option<Arc<AtomicBool>>,
     /// The last command got nothing back at all, not even a prompt.
     silent: bool,
+    /// The last command was answered up to the prompt.
+    prompted: bool,
     /// The transport said that the way to the adapter is gone
     /// ([`Elm327::link_lost`]).
     lost: bool,
@@ -1059,6 +1074,8 @@ impl Elm327 {
             stn_batching: true,
             stn_batch: false,
             stn_bus: StnBus::HighSpeed,
+            second_pair_rate: 0,
+            on_slow_pair: false,
             hs_protocol_text: String::new(),
             obd_on_uds: false,
             listen_only: false,
@@ -1074,6 +1091,7 @@ impl Elm327 {
             to_all: true,
             asked_all: None,
             asked_all_ns: None,
+            one_answer_id: false,
             clock: Instant::now,
             virtual_clock: None,
             frames: Frames::Formatted,
@@ -1092,6 +1110,7 @@ impl Elm327 {
             interrupt: None,
             hold: None,
             silent: false,
+            prompted: false,
             lost: false,
         }
     }
@@ -1340,6 +1359,27 @@ impl Elm327 {
         }
     }
 
+    /// Hands out the transport, for raw frames in the middle of a session.
+    /// Nothing can be asked until [`Self::take_up_again`] gets it back.
+    pub fn lend_transport(&mut self) -> Option<Box<dyn Transport>> {
+        self.transport.take()
+    }
+
+    /// Goes on after [`Self::lend_transport`]: resets the adapter and goes
+    /// back to the protocol of this session. What was learned about the car
+    /// stays.
+    pub fn take_up_again(&mut self, transport: Box<dyn Transport>) -> Result<(), String> {
+        let protocol = self.protocol_id.to_string();
+        let (groups, tried, headers) = (self.groups, self.tried_pids.clone(), self.headers);
+        self.connect(transport, &protocol)?;
+        self.groups = groups;
+        self.tried_pids = tried;
+        if headers {
+            self.set_headers(true);
+        }
+        Ok(())
+    }
+
     /// The adaptive timing actually in effect after connect: 1 (ATAT1) or 2
     /// (ATAT2). 0 before connect, or if the adapter refused both.
     pub fn adaptive_timing_level(&self) -> u8 {
@@ -1570,6 +1610,18 @@ impl Elm327 {
             .map(|at| (self.clock)().saturating_duration_since(at))
     }
 
+    /// Answers can only be awaited on one id at a time: the adapter has no
+    /// filter for a range, or the car sends messages of its own on the ids
+    /// from 700 to 7FF, where others answer diagnosis.
+    pub fn one_answer_id(&self) -> bool {
+        self.one_answer_id
+    }
+
+    /// Notes [`Elm327::one_answer_id`] until the next connection.
+    pub fn set_one_answer_id(&mut self) {
+        self.one_answer_id = true;
+    }
+
     /// Waits until a unit that was silent after the last request to all units
     /// answers again, see [`QUIET_UNITS`]. Only on CAN with 29 bit addresses, elsewhere none is known. False when there
     /// was nothing to wait for, `stopped` says so or the adapter is gone.
@@ -1709,6 +1761,7 @@ impl Elm327 {
             return result;
         }
         self.silent = buffer.is_empty();
+        self.prompted = prompt;
         if buffer.is_empty() {
             result.status = ElmStatus::AdapterError;
             result.message = format!(
@@ -2440,6 +2493,38 @@ impl Elm327 {
         ));
     }
 
+    /// An ELM327 ends every reply with its prompt. Whether something came
+    /// back to the reset without one, and to one more question as well: then
+    /// there is none, and this is what to say. A KKL cable returns what was
+    /// sent, and every command of a search through the protocols would wait
+    /// its whole time for more.
+    fn no_elm_there(&mut self, reset: &ElmResult) -> Option<String> {
+        if self.prompted {
+            return None;
+        }
+        let again = self.at("I", 2000);
+        if self.prompted {
+            return None;
+        }
+        if again.status == ElmStatus::AdapterError {
+            return Some(again.message);
+        }
+        self.trace.only_echo = reset.lines.is_empty() && again.lines.is_empty();
+        let on_a_port = self.transport.as_ref().is_some_and(|t| t.has_baud_rate());
+        let text = if self.trace.only_echo && on_a_port {
+            l(
+                "Von diesem Anschluss kommt nur zurück, was Caruspex selbst gesendet hat. Das macht ein KKL-Kabel: Darin steckt kein ELM327.",
+                "This port only returns what Caruspex sent itself. That is what a KKL cable does: there is no ELM327 in it.",
+            )
+        } else {
+            l(
+                "Keine verwertbare Antwort erhalten.",
+                "No usable response received.",
+            )
+        };
+        Some(text.to_string())
+    }
+
     /// Takes ownership of the transport, resets the adapter and searches the
     /// protocols in the given order ("6", "54312678", ...).
     pub fn connect(
@@ -2459,10 +2544,13 @@ impl Elm327 {
         self.stn_id.clear();
         self.stn_batch = false;
         self.stn_bus = StnBus::HighSpeed;
+        self.second_pair_rate = 0;
+        self.on_slow_pair = false;
         self.timing_level = 0;
         self.obd_on_uds = false;
         self.listen_only = false;
         self.without_obd = false;
+        self.one_answer_id = false;
         self.count_hint_misses = 0;
         self.answer_counts.clear();
         self.tried_pids.clear();
@@ -2513,6 +2601,9 @@ impl Elm327 {
                 "The adapter answers garbled, probably the baud rate does not match.",
             )
             .to_string());
+        }
+        if let Some(why) = self.no_elm_there(&banner) {
+            return Err(why);
         }
         self.trace.adapter_answered = true;
         self.trace.adapter_id = self.version.clone();
@@ -2704,11 +2795,36 @@ impl Elm327 {
         // does not report a lost link or an adapter that stopped answering.
         self.link_lost();
         self.trace.car_did_not_answer = self.trace.adapter_answered && !self.lost && !self.silent;
-        Err(l(
+        let no_car = if self.trace.car_did_not_answer && self.plug_without_supply() {
+            format!(
+                "{}\n",
+                l(
+                    "Der Adapter misst am OBD-Stecker keine Spannung. Wahrscheinlich steckt er nicht im Auto.",
+                    "The adapter measures no voltage at the OBD plug. It is probably not plugged into the car.",
+                )
+            )
+        } else {
+            String::new()
+        };
+        let no_contact = l(
             "Kein Kontakt zum Steuergerät.\n  - Zündung an? (Motor darf aus sein)\n  - Stecker fest im OBD-Port?\n  - Manche Adapter brauchen einen zweiten Anlauf: abziehen, 10 s warten, neu stecken.",
             "No contact with the control unit.\n  - Ignition on? (The engine may be off)\n  - Plug firmly seated in the OBD port?\n  - Some adapters need a second attempt: unplug, wait 10 s, plug back in.",
-        )
-        .to_string())
+        );
+        Err(format!("{no_car}{no_contact}"))
+    }
+
+    /// True when the adapter says that its plug gets next to no voltage. A
+    /// socket always has the battery on it, also with the ignition off. An
+    /// adapter that does not measure it says nothing here.
+    fn plug_without_supply(&mut self) -> bool {
+        self.at("RV", DEFAULT_SEND_TIMEOUT_MS)
+            .lines
+            .iter()
+            .find_map(|line| {
+                let line = line.trim().to_ascii_uppercase();
+                line.strip_suffix('V')?.trim().parse::<f64>().ok()
+            })
+            .is_some_and(|volts| (0.0..3.0).contains(&volts))
     }
 
     /// Closes the protocol (ATPC) and drops the transport.
@@ -2728,6 +2844,8 @@ impl Elm327 {
         self.stn = false;
         self.stn_batch = false;
         self.stn_bus = StnBus::HighSpeed;
+        self.second_pair_rate = 0;
+        self.on_slow_pair = false;
         self.obd_on_uds = false;
         self.listen_only = false;
         self.without_obd = false;

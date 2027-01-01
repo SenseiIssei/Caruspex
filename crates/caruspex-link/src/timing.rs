@@ -42,6 +42,12 @@ fn start() -> Instant {
     *START.get_or_init(Instant::now)
 }
 
+/// Milliseconds of the simulated clock of this thread, or [`now_ms`] in real
+/// time: how long something took whose pauses may be simulated.
+pub fn clock_ms() -> u64 {
+    virtual_now_us().map_or_else(now_ms, |us| us / 1000)
+}
+
 /// Milliseconds since an arbitrary starting point, monotonically increasing.
 pub fn now_ms() -> u64 {
     start().elapsed().as_millis() as u64

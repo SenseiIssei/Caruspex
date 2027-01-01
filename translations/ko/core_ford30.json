@@ -1,0 +1,7 @@
+{
+ "c-ford30-1": "BECMB / EPM",
+ "c-ford30-2": "DACMC",
+ "c-ford30-3": "RFR",
+ "c-ford30-4": "두 번째 CAN 버스(핀 3, 11)",
+ "c-ford30-5": "어댑터가 이 CAN 버스의 속도를 설정할 수 없습니다."
+}

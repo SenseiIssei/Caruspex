@@ -2,10 +2,11 @@
 // of the screenshot option and of --page (xray-generation, xray-scan, ...),
 // which the command line and the picture tools use.
 import { useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from "react";
-import type { CarZone } from "../../api";
 import { useAppEvent } from "../../lib/hooks";
 import { onApp } from "../../lib/store";
+import { setViewThere, takeWaiting } from "./recorded";
 import { navigate } from "../../shell/nav";
+import type { FaultPlace } from "./arrival";
 
 export function useXrayEntries({
   setTour,
@@ -23,7 +24,7 @@ export function useXrayEntries({
   toggleLive,
 }: {
   setTour: Dispatch<SetStateAction<number | null>>;
-  showZone: (zone: CarZone) => void;
+  showZone: (place: FaultPlace) => void;
   devFlags: string[];
   setDevFlags: Dispatch<SetStateAction<string[]>>;
   connected: boolean;
@@ -39,9 +40,9 @@ export function useXrayEntries({
   // --- Entries from other pages ------------------------------------------------------------------
   useEffect(
     () =>
-      onApp<CarZone>("xray:zone", (zone) => {
+      onApp<FaultPlace>("xray:zone", (place) => {
         setTour(null);
-        showZone(zone);
+        showZone(place);
       }),
     [setTour, showZone],
   );
@@ -60,7 +61,7 @@ export function useXrayEntries({
   }, [devFlags, connected]);
 
   // "xray-scan", "xray-check" and "xray-live" of --page, for pictures.
-  useAppEvent<string>("dev:page", (name) => {
+  const devPage = (name: string) => {
     if (!name.startsWith("xray")) return;
     navigate("xray");
     if (name.startsWith("xray-generation:")) showGeneration(name.slice("xray-generation:".length));
@@ -80,5 +81,20 @@ export function useXrayEntries({
     if (name === "xray-stats") setDevFlags((f) => [...f, "stats"]);
     if (name === "xray-check") setTimeout(startCheck, 1200);
     if (name === "xray-live") setTimeout(() => !liveOn && toggleLive(), 600);
-  });
+  };
+  useAppEvent<string>("dev:page", devPage);
+
+  // What came in before this view was loaded (recorded.ts), once it is there.
+  const latest = useRef({ showZone, devPage });
+  latest.current = { showZone, devPage };
+  useEffect(() => {
+    setViewThere(true);
+    const waiting = takeWaiting();
+    if (waiting.zone) {
+      setTour(null);
+      latest.current.showZone(waiting.zone);
+    }
+    for (const name of waiting.devPages) latest.current.devPage(name);
+    return () => setViewThere(false);
+  }, [setTour]);
 }

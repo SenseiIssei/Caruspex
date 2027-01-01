@@ -1,12 +1,15 @@
 //! The UDS fault memory of a list of control units.
 
-use caruspex_data::dtc::{brand_family, brand_family_label, brand_for_codes, lookup_dtc};
+use caruspex_data::dtc::{
+    FaultUnit, brand_family, brand_family_label, brand_for_codes, lookup_fault,
+};
 use caruspex_data::ecu_addresses::{
     EcuDefinition, EcuKind, alarm_notice, ecu_definitions, ecu_from_ids, ecu_names,
-    is_partial_list, leave_out_alarm_units, mark_saab_fault_lists, units_of_model,
+    is_partial_list, leave_out_alarm_units, mark_gm_fault_lists, units_of_model,
 };
 use caruspex_link::Elm327;
 use caruspex_link::timing::now_ms;
+use caruspex_protocols::obd2::full_code;
 use caruspex_protocols::{
     Obd2, UdsDtc, UdsEcu, ask_quiet_units_again, bmw_survey, scan_ecus_after_survey, units_heard,
 };
@@ -14,7 +17,7 @@ use caruspex_record::JsonWriter;
 use caruspex_vehicles::catalog;
 use caruspex_vehicles::vin::decode_vin;
 
-use super::{fail, fixed};
+use super::{could_be, fail, fixed};
 use crate::out::{say, say_err};
 
 /// The control units of the demo car, which also suit many real cars that
@@ -42,7 +45,8 @@ fn default_uds_list() -> Vec<EcuDefinition> {
 
 /// "760,737,18DA28F1,b29" -> definitions. 11-bit ids answer on request + 8,
 /// 29-bit ids (18DA<target><source>) with target and source swapped, "b"
-/// plus two digits is a BMW unit by its diagnostic address (over 6F1).
+/// plus two digits is a BMW unit by its diagnostic address (over 6F1), and
+/// 2A750 the unit with the sub-address 2A behind Toyota's 750.
 pub(crate) fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
     let mut out = Vec::new();
     for part in text.split(',') {
@@ -68,7 +72,9 @@ pub(crate) fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
                 request: id,
                 ..EcuDefinition::default()
             };
-            if id > 0x7FF {
+            if item.len() <= 5 && id & 0xFFF == 0x750 && id > 0x7FF {
+                d = ecu_from_ids(id, id + 8, false, "");
+            } else if id > 0x7FF {
                 d.extended29 = true;
                 d.response = (id & 0xFFFF_0000) | ((id & 0xFF) << 8) | ((id >> 8) & 0xFF);
             } else {
@@ -77,7 +83,7 @@ pub(crate) fn parse_uds_ids(text: &str) -> Result<Vec<EcuDefinition>, String> {
             d.name = if d.extended29 {
                 format!("ECU {id:08X}")
             } else {
-                format!("ECU {id:03X}")
+                format!("ECU {}", id_text(&d, false))
             };
             out.push(d);
         }
@@ -192,7 +198,7 @@ impl DtcCounts {
 }
 
 pub(super) fn id_text(d: &EcuDefinition, response: bool) -> String {
-    let id = if response { d.response } else { d.request };
+    let id = if response { d.ids().1 } else { d.ids().0 };
     if d.extended29 {
         format!("{id:08X}")
     } else {
@@ -384,6 +390,14 @@ fn command_uds(
                 say(&format!("-{:02X} ({})", d.failure_type, d.failure_text));
             }
             say(&format!(" [{}]\n      {}\n", dtc_status_text(d), d.text));
+            let unit = FaultUnit {
+                kind: e.definition.kind,
+                ..FaultUnit::default()
+            };
+            let code = full_code(&d.code, d.failure_type);
+            if let Some(line) = could_be(&code, family, unit, usize::MAX) {
+                say(&format!("      {line}\n"));
+            }
         }
         if !e.note.is_empty() {
             say(&format!("  Note: {}\n", e.note));
@@ -453,10 +467,11 @@ fn default_scan(vin: &str) -> DefaultScan {
         badge.clone()
     };
     let mut list = ecu_definitions(&family);
-    if let Some(g) = car {
-        list.append(&mut units_of_model(&family, g.brand, g.model, g.generation));
-    }
     let by_brand = !list.is_empty();
+    if let Some(g) = car {
+        // By the badge: these were read on this very model, whoever built it.
+        list.append(&mut units_of_model(&badge, g.brand, g.model, g.generation));
+    }
     // Of some brands only a few units are known: ask the usual ones too.
     if !by_brand || is_partial_list(&family) {
         for def in default_uds_list() {
@@ -466,7 +481,7 @@ fn default_scan(vin: &str) -> DefaultScan {
         }
     }
     let left_out = leave_out_alarm_units(&mut list, &badge);
-    mark_saab_fault_lists(&mut list, vin);
+    mark_gm_fault_lists(&mut list, vin, family == "GM");
     DefaultScan {
         family,
         badge,
@@ -548,15 +563,19 @@ pub(crate) fn uds(
 }
 
 /// The scan names each code with its SAE meaning. With the brand known from
-/// the VIN, the manufacturer's codes get the meaning of its family instead.
-/// BMW's own six digit numbers already have theirs.
+/// the VIN, the manufacturer's codes get the meaning of its family instead,
+/// and one without a meaning names the unit that reported it.
 fn with_brand_texts(ecus: &mut [UdsEcu], family: &str) {
     if family.is_empty() {
         return;
     }
-    for d in ecus.iter_mut().flat_map(|e| e.dtcs.iter_mut()) {
-        if d.code.len() == 5 {
-            d.text = lookup_dtc(&d.code, family).text;
+    for ecu in ecus {
+        let unit = FaultUnit {
+            kind: ecu.definition.kind,
+            ..FaultUnit::default()
+        };
+        for d in &mut ecu.dtcs {
+            d.text = lookup_fault(&d.code, family, unit).text;
         }
     }
 }
@@ -626,7 +645,7 @@ mod tests {
         caruspex_i18n::with_language(caruspex_i18n::Language::English, || {
             let dtc = |code: &str| UdsDtc {
                 code: code.into(),
-                text: lookup_dtc(code, "").text,
+                text: lookup_fault(code, "", FaultUnit::default()).text,
                 ..UdsDtc::default()
             };
             let mut ecus = vec![UdsEcu {
@@ -639,7 +658,10 @@ mod tests {
                 "{}",
                 ecus[0].dtcs[0].text
             );
-            assert_eq!(ecus[0].dtcs[1].text, lookup_dtc("P0301", "").text);
+            assert_eq!(
+                ecus[0].dtcs[1].text,
+                lookup_fault("P0301", "", FaultUnit::default()).text
+            );
             with_brand_texts(&mut ecus, "VAG");
             assert!(
                 ecus[0].dtcs[0].text.contains("trim"),
@@ -651,6 +673,17 @@ mod tests {
         assert_eq!(default_scan("3GCZD5ST0LF000001").family, "GM");
     }
 
+    /// BMW builds the GR Supra: the usual addresses, and the units that were
+    /// read on this model.
+    #[test]
+    fn a_gr_supra_is_asked_for_the_units_read_on_it() {
+        let scan = default_scan("WZ1DB4C00LW020001");
+        assert!(scan.family.is_empty() && !scan.by_brand);
+        let supra = scan.list.iter().filter(|d| d.request == 0x6F1).count();
+        assert_eq!(supra, 5);
+        assert!(scan.list.iter().any(|d| d.request == 0x7E0));
+    }
+
     /// Only plain hex digits: a sign or a space used to slip through, so
     /// "b-1" asked unit FF.
     #[test]
@@ -659,6 +692,10 @@ mod tests {
         let requests: Vec<u32> = ids.iter().map(|d| d.request).collect();
         assert_eq!(requests, [0x760, 0x737, 0x6F1, 0x18DA28F1, 0x1FFF_FFFF]);
         assert_eq!(ids[2].extended_address, 0x12);
+        let toyota = &parse_uds_ids("2A750").unwrap()[0];
+        assert_eq!((toyota.request, toyota.response), (0x750, 0x758));
+        assert_eq!(toyota.extended_address, 0x2A);
+        assert_eq!(id_text(toyota, true), "2A758");
         for bad in [
             "b-1", "b+1", "b 1", "+760", "-760", " 760", "0x-7", "20000000", "FFFFFFFF",
         ] {
@@ -707,11 +744,12 @@ mod tests {
         assert_eq!(add_surveyed(&mut list, &left_out, &[0x22, 0x30]), 0);
         // A unit that is only named (from the i4 of issue 117) joins with
         // its name and its kind.
-        assert_eq!(add_surveyed(&mut list, &[], &[0x01, 0x21]), 2);
-        let airbag = &list[list.len() - 2];
-        assert_eq!((airbag.response, airbag.kind), (0x601, EcuKind::Airbag));
-        assert!(airbag.name.contains("ACSM5"), "{}", airbag.name);
+        assert_eq!(add_surveyed(&mut list, &[], &[0x01, 0x21]), 1);
         assert_eq!(list[list.len() - 1].name, "MRR (i4)");
+        // The airbag unit is in the list of every BMW.
+        let airbag = list.iter().find(|d| d.response == 0x601).expect("asked");
+        assert_eq!(airbag.kind, EcuKind::Airbag);
+        assert!(airbag.name.contains("ACSM"), "{}", airbag.name);
     }
 
     /// Issue 117: "1273 DTC" said nothing; failing, confirmed, pending and

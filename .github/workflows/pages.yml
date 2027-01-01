@@ -9,7 +9,8 @@ name: Pages
 on:
   push:
     branches: [main]
-  # Once a day, so new sponsors show up (docs/site/sponsors.py) and the
+  # Once a day, so new sponsors show up (docs/site/sponsors.py), the prices of
+  # fuel are those of this week (docs/site/fuel_prices.py) and the
   # Expires date of /.well-known/security.txt (docs/site/build.py) never runs
   # out while the site stays unchanged.
   schedule:
@@ -58,6 +59,8 @@ jobs:
         env:
           # Only to ask for the public sponsors (docs/site/sponsors.py).
           SPONSORS_TOKEN: ${{ github.token }}
+          # Asks for the average prices of fuel (docs/site/fuel_prices.py).
+          FUEL_PRICES: "1"
         run: python docs/site/build.py --check --out _site
 
       - name: Build the fault code database and Caruspex Web

@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Güncellemeler ve indirmeleri doğrulama
 
 ## Uygulamada güncellemeler
@@ -12,8 +12,9 @@ Yeni bir sürüm başlık çubuğunda bir düğmeyi yakar ve sizi asla bölmez.
 | Paket | Nasıl güncellenir |
 |---|---|
 | Windows, AppImage, macOS | uygulamada tek tıkla, ya da açarsanız kendiliğinden |
-| .deb, Android | uygulama daha yeni bir sürüm olduğunu gösterir ve sürümler sayfasını açar |
-| iPhone test sürümü | Apple'ın TestFlight'ı üzerinden |
+| .deb | uygulama daha yeni bir sürüm olduğunu gösterir ve sürümler sayfasını açar |
+| Android | uygulama yeni bir sürüm olduğunu gösterir ve tarayıcı APK'yı indirir; yüklemek için dosyayı açın |
+| iPhone test sürümü | uygulama bunu gösterir ve TestFlight'ı açar |
 
 Bir güncelleme yalnızca imzası **uygulamaya gömülü iki açık anahtardan** biriyle eşleşirse kurulur: sürüm anahtarı ya da
 ilki kaybolursa diye çevrimdışı saklanan yedek anahtar. Kendi derlediğiniz bir kopya asla güncelleme aramaz.

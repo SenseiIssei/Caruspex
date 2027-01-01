@@ -1,0 +1,13 @@
+{
+ "c-vag-numbers-1": "Sterownik dostępu i rozruchu J518: brak komunikacji",
+ "c-vag-numbers-2": "Przełącznik dostępu i rozruchu E415: niewiarygodny sygnał",
+ "c-vag-numbers-3": "Blokada wyjęcia kluczyka zapłonu: przerwa lub zwarcie",
+ "c-vag-numbers-4": "Przełącznik postoju i biegu neutralnego F322: niewiarygodny sygnał",
+ "c-vag-numbers-5": "Pilot radiowy nie jest zaadaptowany",
+ "c-vag-numbers-6": "Kluczyk z pilotem 1: brak nastawy podstawowej lub jest błędna",
+ "c-vag-numbers-7": "Kluczyk z pilotem 2: brak nastawy podstawowej lub jest błędna",
+ "c-vag-numbers-8": "Czujnik zamkniętej klapy tylnej",
+ "c-vag-numbers-9": "Sterownik skrzyni biegów: brak komunikacji",
+ "c-vag-numbers-10": "Czujnik prędkości w skrzyni biegów G38",
+ "c-vag-numbers-11": "Kontrola ciśnienia w oponach w ESP"
+}

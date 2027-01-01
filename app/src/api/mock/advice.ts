@@ -4,6 +4,7 @@
 // core catalogs translate both.
 import type { AdviceCost, AdviceInput, AdviceItem, AdviceReport, ConnectCheck, ConnectHelp, Level, Urgency } from "../types";
 import { CarZone } from "../types";
+import { batteriesInRow } from "../../lib/voltage";
 import { L } from "./core";
 import { brakeStopSigns, isBrakesOrSteering, isMisfire, locateDtc, lookupDtc, safetyAdvice } from "./dtc";
 
@@ -86,13 +87,15 @@ function draft(urgency: Urgency, source: AdviceItem["source"], title: string, wh
 }
 
 function faultItem(f: AdviceInput["faults"][number], input: AdviceInput): Draft {
-  const info = lookupDtc(f.code);
+  const info = lookupDtc(f.code, f.unit);
   const pending = isPending(f);
   const confirmed = !pending;
   const misfire = isMisfireCode(info.code);
   const flashing = misfire && input.milFlashing;
   const urgency = faultUrgency(info.severity, confirmed, misfire, input.milFlashing);
-  const title = info.known || !f.text ? info.text : f.text;
+  // A five digit number without its unit keeps the text of the unit that was read.
+  const own = !f.unit && /^\d{5}(-|$)/.test(f.code);
+  const title = info.known || !f.text || !own ? info.text : f.text;
   const why = flashing
     ? flashingSentence()
     : pending && urgency === WAIT
@@ -192,7 +195,8 @@ function liveItems(input: AdviceInput): Draft[] {
   }
   const rpm = value(0x0c);
   const volts = value(0x42);
-  if (volts !== undefined && rpm !== undefined && rpm >= 500) {
+  // Not for the 24 V of a truck: these limits are for 12 V.
+  if (volts !== undefined && batteriesInRow(volts) === 1 && rpm !== undefined && rpm >= 500) {
     const shown = number(volts, 1);
     let pair: [string, string] | null = null;
     if (volts < CHARGING_NONE) {
@@ -430,6 +434,7 @@ export interface ConnectFacts {
   portOpened?: boolean;
   portBusy?: boolean;
   adapterAnswered?: boolean;
+  onlyEcho?: boolean;
   adapterId?: string;
   protocolsTried?: string;
   busError?: string;
@@ -562,6 +567,19 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
       return { found: [], items: [] };
     case "usb": {
       const noPort = f.portsFound === 0;
+      if (f.onlyEcho) {
+        items.push(
+          check(
+            "kkl",
+            "problem",
+            L("KKL-Kabel", "KKL cable"),
+            L(
+              "Dieser Anschluss gibt nur das Gesendete zurück, wie es ein KKL-Kabel tut. So ein Kabel spricht direkt mit den Steuergeräten (VW, Audi, Seat, Skoda). Caruspex verbindet sich auch damit: als Adapter das KKL-Kabel wählen.",
+              "This port only returns what was sent, as a KKL cable does. Such a cable talks to the control units directly (VW, Audi, Seat, Skoda). Caruspex connects over it as well: choose the KKL cable as the adapter.",
+            ),
+          ),
+        );
+      }
       items.push(
         check(
           "driver",
@@ -591,7 +609,7 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
           ),
         );
       }
-      if (opened) {
+      if (opened && !f.onlyEcho) {
         items.push(
           check(
             "baud",
@@ -607,7 +625,7 @@ export function connectHelp(f: ConnectFacts): ConnectHelp {
           ),
         );
       }
-      if (opened || f.portOpened === undefined) adapterAndCar(f, items);
+      if ((opened || f.portOpened === undefined) && !f.onlyEcho) adapterAndCar(f, items);
       break;
     }
     case "bluetooth":

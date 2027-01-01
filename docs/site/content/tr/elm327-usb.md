@@ -27,6 +27,10 @@ Otomatik arama her seri portu alışılmış hızlarda dener. Adaptörünüzün 
 
 Linux'ta adaptör `/dev/ttyUSB0` veya `/dev/ttyACM0` olarak görünür. Kullanıcınızın `dialout` grubunda olması gerekir (bkz. [Kurulum](install.md)). macOS'ta `/dev/cu.usbserial-...` veya `/dev/cu.wchusbserial...` olarak görünür.
 
+## OpenDIAG adaptörü {#opendiag}
+
+[OpenDIAG adaptörü](https://github.com/maximus64/opendiag-firmware), USB üzerinden ELM327 konuşan, ESP32-S3 içeren açık kaynaklı bir karttır. Caruspex, ELM327 veri bağlantısı olan ilk USB portunu kullanır. İkinci port adaptörün hata ayıklama konsoludur. Kabuğu adaptörü değiştirebileceği ve pinlerini sürebileceği için Caruspex onu hiçbir zaman listelemez ya da açmaz. Kart tasarımı [opendiag-hardware](https://github.com/maximus64/opendiag-hardware) içindedir.
+
 ## Tipik sorunlar
 
 - **Hiç port görünmüyor**: sürücü eksik ya da kablo yalnızca şarj kablosu.

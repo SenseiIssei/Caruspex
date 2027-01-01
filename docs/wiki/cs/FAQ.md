@@ -1,4 +1,4 @@
-<!-- en: 83929e04 -->
+<!-- en: 269796c5 -->
 # Časté otázky
 
 ### Stojí Caruspex něco?
@@ -33,7 +33,7 @@ Testuje se a v App Storu zatím není. Viz [Telefony a tablety](Phones-and-table
 ### Potřebuju internet?
 
 Ne. Texty závad, katalog i svolávací akce jsou zabudované. Internet používá jen kontrola aktualizací, a to až po vašem
-souhlasu.
+souhlasu. Hlášení o problému odejde, jen když ho odešlete. Průměrná cena paliva se stahuje, jen když si v palubním počítači vyberete zemi.
 
 ### Posílá Caruspex moje data někam?
 

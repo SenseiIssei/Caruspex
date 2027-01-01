@@ -62,7 +62,13 @@ pub static PARTS: &[Part] = &[
 
 /// The parts the known causes of the code speak of, in their order.
 pub fn likely_parts(code: &str, brand: &str) -> Vec<&'static Part> {
-    let causes = with_language(Language::English, || lookup_dtc(code, brand).causes);
+    let info = with_language(Language::English, || lookup_dtc(code, brand));
+    // What holds for every short circuit says nothing about this part.
+    let causes = if info.from_kind {
+        Vec::new()
+    } else {
+        info.causes
+    };
     let mut found: Vec<&'static Part> = Vec::new();
     for cause in causes {
         let cause = cause.to_lowercase();

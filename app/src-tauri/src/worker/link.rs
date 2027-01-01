@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use caruspex_i18n::l;
 use caruspex_link::Transport;
+use caruspex_link::introduction::adapter_at_this_rate;
 use caruspex_net::CanLink;
 use serde_json::json;
 
@@ -98,21 +99,27 @@ pub(super) fn exclusive<T: Send + 'static>(
     }
 }
 
+/// Opens the port `device` at a baud rate.
+pub(super) type PortOpener = fn(&str, u32) -> Result<Box<dyn Transport>, String>;
+
 /// Opens a serial port, unless Disconnect comes first. Opening the COM port
-/// of a Bluetooth adapter out of range takes Windows many seconds.
+/// of a Bluetooth adapter out of range takes Windows many seconds. With
+/// `ask`, only a port where an adapter answers at this rate comes back.
 pub(super) fn open_serial_port(
     stop: &AtomicBool,
+    open: PortOpener,
     device: &str,
     baud: u32,
-) -> Option<Result<SerialTransport, String>> {
+    ask: bool,
+) -> Option<Result<Option<Box<dyn Transport>>, String>> {
     let device = device.to_string();
     exclusive(stop, &format!("serial:{device}"), move || {
-        let mut port = SerialTransport::new();
-        port.open(&device, baud).map(|()| port)
+        let mut port = open(&device, baud)?;
+        Ok((!ask || adapter_at_this_rate(port.as_mut())).then_some(port))
     })
 }
 
-/// Opens a serial port for a CAN stick; the bit rate of the bus is not
+/// Opens a serial port. For a CAN stick the bit rate of the bus is not
 /// decided here.
 pub(super) fn open_serial_transport(device: &str, baud: u32) -> Result<Box<dyn Transport>, String> {
     let mut port = SerialTransport::new();
@@ -144,6 +151,11 @@ impl Worker {
 
     /// After every job and tick: reports a link that went away under it.
     pub(super) fn check_link(&mut self) {
+        self.take_back_kkl_cable();
+        // The session that borrowed the adapter notices it by itself.
+        if self.lent.is_some() {
+            return;
+        }
         if !self.elm.connected() && !self.truck_connected() {
             self.link_timer.stop();
             return;
@@ -169,6 +181,18 @@ impl Worker {
         }
     }
 
+    /// In the middle of a long job: whether the connection is over. An
+    /// adapter that only fell silent is asked whether it is still there, and
+    /// without an answer the connection is closed right here, with its reason:
+    /// what a check found until then is half of it and says nothing.
+    pub(super) fn link_over(&mut self) -> bool {
+        if self.link_gone() {
+            self.elm.give_up();
+        }
+        self.check_link();
+        !self.elm.connected() && !self.truck_connected()
+    }
+
     /// Connected: from now on the link is watched.
     pub(super) fn watch_link(&mut self) {
         self.link_timer.set_interval(LINK_CHECK_MS);
@@ -177,6 +201,9 @@ impl Worker {
 
     /// The look at an idle connection.
     pub(super) fn link_tick(&mut self) {
+        if self.lent.is_some() {
+            return;
+        }
         // Also while no measurement runs: a car that stayed quiet long
         // enough is left alone.
         if self.stop_quiet_car() {
@@ -229,9 +256,11 @@ impl Worker {
         self.trip_poll_pids.clear();
         self.sync_background_service();
         self.end_live();
+        self.end_below_empty(false);
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();
+        self.forget_kkl_obd();
         self.obd_ready = false;
         self.supported.clear();
         #[cfg(desktop)]
@@ -374,7 +403,14 @@ mod tests {
     #[test]
     fn a_port_that_does_not_exist_is_an_error_as_before() {
         let stop = AtomicBool::new(false);
-        let result = open_serial_port(&stop, "caruspex-no-such-port", 38400).unwrap();
+        let result = open_serial_port(
+            &stop,
+            open_serial_transport,
+            "caruspex-no-such-port",
+            38400,
+            false,
+        )
+        .unwrap();
         assert!(result.is_err());
     }
 }

@@ -1,4 +1,4 @@
-<!-- en: cf380211 -->
+<!-- en: 26a48e48 -->
 # Demo-Auto
 
 Das Demo-Auto ist in Caruspex eingebaut. Es ist ein nachgebildeter Adapter mit einem nachgebildeten Auto dahinter, sodass
@@ -31,56 +31,6 @@ Das Auto ist erfunden. Seine Fehler und Werte sagen nichts über irgendein echte
 | `CARUSPEX_DEMO_UNPLUG=<seconds>` | zieht nach dieser Zeit das Kabel, um zu sehen, wie eine verlorene Verbindung aussieht |
 
 Eine echte Sitzung lässt sich auf dieselbe Weise abspielen, siehe [Mitschnitte](Reports-and-recordings.md#recordings).
-
-## Die Uhr des Demo-Autos
-
-Mit `--demo-clock` gestartet, lässt die App das Demo-Auto oder einen Mitschnitt auf einer Uhr laufen, die du steuern
-kannst. Ohne die Option arbeitet die App wie bisher. Eine so gestartete Instanz bietet keine echten Adapter und keine
-Netzwerkverbindungen an.
-
-```bash
-caruspex --demo-clock
-caruspex --demo-clock --demo-vehicle j1850-vpw@7 --demo-rate 2
-caruspex --demo-clock --replay drive.jsonl --replay-pacing realtime
-```
-
-Das Fahrzeug oder der Mitschnitt wird mit `--demo-vehicle`, `--demo`, `--demo-pack` oder `--replay` gewählt, oder in
-einer Startkonfigurationsdatei mit `--demo-config`. Nur dieses eine wird auf der Seite **Verbinden** angeboten. Es bleibt
-beim Trennen im Speicher, sodass ein erneutes Verbinden denselben Lauf zur aktuellen Zeit fortsetzt.
-
-Die Titelleiste zeigt die Laufzeit. Sie öffnet das Fenster zur Zeitsteuerung, das die Uhr anhält, solange es offen ist.
-Das Fenster zeigt die Voreinstellung und die Zeiteinstellungen und bietet:
-
-- das Tempo: ein Zahlenfeld, die Schaltflächen 0.25, 0.5, 1, 2 und 10 und **So schnell wie möglich**;
-- **Anhalten** und **Fortsetzen**;
-- Vorspulen um eine Zahl von Sekunden oder bis zu einer Laufzeit, wobei jedes Ereignis auf dem Weg ausgeführt wird;
-- Springen um eine Zahl von Sekunden, das vorgeht, ohne die Ereignisse dazwischen auszuführen, und die Simulation verfälscht.
-
-| Option | Was sie tut |
-|---|---|
-| `--demo-rate <r>` oder `--demo-rate max` | das Anfangstempo, oder so schnell wie möglich |
-| `--demo-preset <name>` | eine von `realistic`, `measure`, `deterministic`, `detailed-instant`, `collapsed`, `sequencing-only` |
-| `--demo-sim-latency none\|grouped\|per-item` | wie der Simulator seine Antworten mit Zeitstempeln versieht |
-| `--demo-app-processing real\|encoded\|zero` | gemessene, feste oder keine Zeit für die Verarbeitung in der App |
-| `--demo-idle paced\|skip` | Leerlaufzeit abwarten oder direkt zum nächsten Ereignis gehen |
-| `--demo-start-date <date>` | das Kalenderdatum der Laufzeit 0 |
-| `--demo-script <file>` | Befehle des Testrahmens zu bestimmten Laufzeiten ausführen |
-| `--demo-record-costs <file>` | die gemessenen Verarbeitungszeiten bei echter Verarbeitung in eine Datei schreiben |
-| `--demo-log-scheduling` | das Planungsprotokoll des Simulators schreiben |
-| `--demo-debug-clock-events` | nur zur Fehlersuche an der Uhr der App: jedes Uhrereignis senden. Sehr ausführlich und erzeugt viele Daten; standardmäßig aus |
-| `--replay-pacing realtime\|fast` | die anfängliche Wiedergabe eines Mitschnitts |
-
-Das Kommandozeilenwerkzeug führt dieselben Skripte des Testrahmens mit `caruspex_cli log --demo-clock --demo-script <file>` aus und zeichnet Kosten mit `--demo-record-costs <file>` auf. Es hat kein Fenster und lehnt Skriptbefehle ab, die das Bedienfeld für die Zeit steuern. Schlägt ein Skriptbefehl fehl, bricht das Kommandozeilenwerkzeug mit einem Fehler ab.
-
-Normalerweise sendet die App keine `demo_clock`-Ereignisse. Die Oberfläche liest den aktuellen Zustand der Uhr
-fünfmal pro Sekunde. Verwende `--demo-debug-clock-events` oder `"debug_clock_events": true` in der
-Startkonfigurationsdatei von `--demo-config` nur, um herauszufinden, warum sich die Uhr falsch verhält. Dieser
-Modus zur Fehlersuche erzeugt sehr viele Meldungen und viele Daten. Er ist standardmäßig aus. Das
-Kommandozeilenprogramm akzeptiert dasselbe Konfigurationsfeld, schreibt aber keine Uhrereignisse.
-
-Beim Abspielen eines Mitschnitts zeigt dasselbe Fenster die Nummer des Durchgangs. Wiedergabe in Echtzeit läuft mit
-Tempo 1, schnelle Wiedergabe so schnell wie möglich, und jedes andere Tempo lässt sich wählen. Der Mitschnitt stellt die
-Uhr nicht: seine Antworten werden auf der Laufzeit eingeplant, und wenn ein Durchgang endet, beginnt der nächste.
 
 ## Fahrzeugpakete
 

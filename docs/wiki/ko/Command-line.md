@@ -1,7 +1,7 @@
 <!-- en: cfdd6d38 -->
 # 명령줄
 
-`caruspex_cli`는 앱이 창으로 하는 일을 창 없이 해요: 스크립트, 서버, 터미널을 좋아하는 분을 위한 도구예요. Windows 설치 프로그램에 함께 들어 있고, Windows, Linux, macOS용 별도 압축 파일로도 받을 수 있어요.
+`caruspex_cli`는 앱이 창에서 하는 일을 창 없이 합니다. 스크립트와 서버에서 쓰거나 터미널을 좋아하는 분을 위한 도구입니다. Windows 설치 프로그램에 함께 들어 있고, Windows, Linux, macOS용 별도 압축 파일로도 받을 수 있습니다.
 
 ## 첫 예제
 
@@ -13,7 +13,7 @@ caruspex_cli read --demo
 caruspex_cli ports
 caruspex_cli read --port COM5
 
-# Wi-Fi 어댑터, 그리고 랜선을 쓰는 BMW
+# Wi-Fi 어댑터, 그리고 네트워크 케이블로 연결한 BMW
 caruspex_cli read --tcp 192.168.0.10
 caruspex_cli ecus --enet auto
 
@@ -21,18 +21,18 @@ caruspex_cli ecus --enet auto
 caruspex_cli report --port COM5 --lang de report.pdf
 ```
 
-포트 이름은 Linux에서는 `/dev/ttyUSB0`, macOS에서는 `/dev/cu.usbserial-...` 같은 형태예요.
+포트 이름은 Linux에서는 `/dev/ttyUSB0`, macOS에서는 `/dev/cu.usbserial-...` 같은 형태입니다.
 
 ## 더 많은 예제
 
 ```bash
-# 실시간 값을 CSV로: 엔진 회전수, 차속, 냉각수를 1초에 두 번씩 1분 동안
+# 실시간 데이터를 CSV로: 엔진 회전수, 차속, 냉각수를 1초에 두 번씩 1분 동안
 caruspex_cli log --port COM5 --pids 0C,0D,05 --every 500 --seconds 60 drive.csv
 
 # 다른 프로그램에서 쓰기
 caruspex_cli read --port COM5 --json
 
-# 차 없이 KKL 케이블을 시험한 뒤, 구형 폭스바겐 스캔
+# 차 없이 KKL 케이블을 테스트한 뒤, 구형 폭스바겐 스캔
 caruspex_cli kklcheck --port COM3
 caruspex_cli kkl --port COM3
 caruspex_cli kkl --port COM3 --address 01 --groups 1,2,3
@@ -58,7 +58,7 @@ caruspex_cli j1939 --port COM5
 
 ## 모든 명령과 옵션
 
-다음은 `caruspex_cli help`의 출력이에요.
+다음은 `caruspex_cli help`의 출력입니다.
 
 ```text
 {{cli-usage}}
@@ -66,13 +66,13 @@ caruspex_cli j1939 --port COM5
 
 ## 알아 두면 좋은 것
 
-- `clear`와 `j1939 --clear`는 **묻지 않고** 고장 메모리를 지워요. 명령 자체가 결정이기 때문이에요. 먼저 [지우기가 하는 일](Faults-and-what-to-do.md#clearing-faults)을 읽으세요. 나머지 명령은 모두 읽기만 해요. `mcp`에서는 지우기를 먼저 허용해야 해요.
-- `caruspex_cli mcp`는 [AI 프로그램](AI-programs.md)을 위한 것이에요. 터미널에서는 기다리기만 해요.
-- `status`와 `misfires`를 읽을 수 없었으면 `ecus --json`은 그 값을 `null`로 주고 이유를 함께 알려 줘요.
-- `-v`는 VIN, 일련번호, 주소를 가려 주므로 출력된 줄을 그대로 올려도 돼요. `--include-vin`을 붙이면 전부 보여 줘요.
-- `log`는 기존 파일을 절대 덮어쓰지 않아요.
-- `--json`이나 CSV를 표준 출력으로 낼 때는 `-v`의 줄이 오류 출력으로 가요.
-- `--did`에는 `--ids`가, `--groups`에는 `--address`가 필요해요.
+- `clear`와 `j1939 --clear`는 `y`라고 답해야만 고장 메모리를 삭제합니다. 스크립트에서는 `--yes`로 질문을 건너뜁니다. 먼저 [삭제하면 일어나는 일](Faults-and-what-to-do.md#clearing-faults)을 읽으세요. 나머지 명령은 모두 읽기만 합니다. `mcp`에서는 삭제를 먼저 허용해야 합니다.
+- `caruspex_cli mcp`는 [AI 프로그램](AI-programs.md)을 위한 명령입니다. 터미널에서 실행하면 기다리기만 합니다.
+- `status`와 `misfires`를 읽지 못하면 `ecus --json`은 그 값을 `null`로 내보내고 이유를 함께 알려 줍니다.
+- `-v`는 VIN, 일련번호, 주소를 가리므로 출력된 줄을 그대로 공개해도 됩니다. `--include-vin`을 붙이면 전부 보여 줍니다.
+- `log`는 기존 파일을 절대 덮어쓰지 않습니다.
+- `--json`이나 CSV를 표준 출력으로 내보낼 때 `-v`의 줄은 표준 오류로 나갑니다.
+- `--did`에는 `--ids`가, `--groups`에는 `--address`가 필요합니다.
 
 ## 종료 코드
 
@@ -87,7 +87,7 @@ caruspex_cli j1939 --port COM5
 
 ## 앱의 옵션
 
-앱에도 옵션이 있어요. `caruspex --help`가 목록을 보여 줘요.
+앱에도 옵션이 있습니다. `caruspex --help`로 목록을 볼 수 있습니다.
 
 | 옵션 | 하는 일 |
 |---|---|
@@ -97,4 +97,4 @@ caruspex_cli j1939 --port COM5
 | `--report <file>` | 연결한 뒤 보고서를 쓰고 종료 |
 | `--page <name>` | 지정한 페이지 열기, 예: `faults` 또는 `live` |
 | `--mode <beginner\|pro>`, `--language <code>`, `--theme <dark\|light>` | 이번 실행에만 적용 |
-| `--shot <file.png>`, `--size <WxH>` | 창 그림을 저장하고 종료 |
+| `--shot <file.png>`, `--size <WxH>` | 창의 스크린샷을 저장하고 종료 |

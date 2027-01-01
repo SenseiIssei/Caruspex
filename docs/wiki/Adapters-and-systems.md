@@ -17,6 +17,7 @@
 | candleLight sticks (CANable, CANtact) | yes, without a driver | as SocketCAN | yes, without a driver | no | no |
 | SocketCAN | no | yes | no | no | no |
 | J2534 PassThru | yes | no | no | no | no |
+| OpenDIAG adapter (USB or Bluetooth LE) | yes | yes | yes | yes, with an OTG cable | Bluetooth LE only |
 | PEAK PCAN, Kvaser with the maker's driver | yes | as SocketCAN | no | no | no |
 
 "Yes" means that Caruspex supports it. What was really tried with a car is on [Tested cars](Tested-cars.md).

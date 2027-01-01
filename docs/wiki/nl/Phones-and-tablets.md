@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Telefoons en tablets
 
 De telefoonapp is hetzelfde programma als op de computer, met een indeling voor kleine schermen. De Android-app heeft een paar echte auto's uitgelezen
@@ -7,7 +7,7 @@ elke melding helpt.
 
 ## Android
 
-Heeft Android 7 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zoals beschreven bij
+Heeft Android 8 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zoals beschreven bij
 [Installatie](Installation.md#android).
 
 | Werkt | Werkt niet |
@@ -27,7 +27,7 @@ Heeft Android 7 of nieuwer op een 64-bits ARM-apparaat nodig. Installeer haar zo
   [kalibratie](Garage-and-backup.md#calibration) gaan door als je naar een andere app wisselt of het scherm uitzet. Een stille
   melding laat dat zien. Alle andere pagina's stoppen. **Op de achtergrond blijven werken** in de instellingen zet dit uit.
 - **Bestanden**: opnames en logboeken staan in de eigen documentenmap van de app. Rapporten zijn HTML-pagina's.
-- **Updates**: de app laat zien dat er een nieuwe versie is en opent de releasepagina.
+- **Updates**: de app laat zien dat er een nieuwe versie is en de browser downloadt de APK; open die om te installeren.
 
 CAN-interfaces en ENET via wifi zijn tot nu toe alleen met gesimuleerde apparaten geprobeerd, op Android en op de iPhone.
 

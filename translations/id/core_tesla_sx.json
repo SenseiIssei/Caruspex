@@ -1,0 +1,10 @@
+{
+ "c-tesla-sx-1": "Tesla Model S dan Model X hingga 2020, nilai baterai (mendengarkan di bus CAN)",
+ "c-tesla-sx-2": "Status pengisian terendah",
+ "c-tesla-sx-3": "SOC min",
+ "c-tesla-sx-4": "Total energi yang diisi",
+ "c-tesla-sx-5": "Terisi kWh",
+ "c-tesla-sx-6": "Total energi yang dipakai",
+ "c-tesla-sx-7": "Terpakai kWh",
+ "c-tesla-sx-8": "Mobil mengirim nilai ini dengan sendirinya, Caruspex hanya mendengarkan. Nilai ini ada di bus CAN penggerak, yang memerlukan kabel adaptor yang sesuai. Jika tetap kosong, bus itu tidak terdengar di konektor."
+}

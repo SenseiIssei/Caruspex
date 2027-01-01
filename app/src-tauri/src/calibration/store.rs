@@ -11,14 +11,24 @@ use std::sync::{Mutex, MutexGuard};
 use caruspex_analysis::curve_fit::observe::{
     BlockPoint, DriveSample, SettledStop, SloshParameters,
 };
+use caruspex_i18n::l;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use crate::garage::keep_damaged;
 use crate::settings::write_atomically;
+use crate::texts::args;
 
 /// Maximum size of one car's calibration folder, in bytes (8 MiB).
 pub(crate) const STORE_LIMIT_BYTES: u64 = 8 * 1024 * 1024;
+
+/// The answer to everything that names a curve the car does not have.
+pub(crate) fn no_curve(name: &str) -> String {
+    args(
+        l("Die Kurve \"%1\" gibt es nicht.", "Curve '%1' not found."),
+        &[&name],
+    )
+}
 
 static NEXT_OBS_SEQ: AtomicU64 = AtomicU64::new(1);
 
@@ -195,29 +205,49 @@ impl CurveConfig {
     pub(crate) fn validate(&mut self) -> Result<(), String> {
         self.name = self.name.trim().to_string();
         if self.name.is_empty() {
-            return Err("Curve name must not be empty.".to_string());
+            return Err(l(
+                "Die Kurve braucht einen Namen.",
+                "Curve name must not be empty.",
+            )
+            .to_string());
         }
         if self.x.request.trim().is_empty() && self.x.name.trim().is_empty() {
-            return Err("Primary sensor (x) must be set.".to_string());
+            return Err(l(
+                "Der Sensor (x-Achse) fehlt.",
+                "Primary sensor (x) must be set.",
+            )
+            .to_string());
         }
         if let Some([lo, hi]) = self.trusted_range
             && (!lo.is_finite() || !hi.is_finite() || lo >= hi)
         {
-            return Err("Trusted range must have two finite numbers with min < max.".to_string());
+            return Err(l(
+                "Der Vertrauensbereich braucht zwei Zahlen, das Minimum kleiner als das Maximum.",
+                "Trusted range must have two finite numbers with min < max.",
+            )
+            .to_string());
         }
         if let Some(rate) = &mut self.rate {
             if rate.direction != 1 && rate.direction != -1 {
                 rate.direction = -1;
             }
             if !(rate.per_second_factor.is_finite() && rate.per_second_factor > 0.0) {
-                return Err("Rate conversion factor must be a positive finite number.".to_string());
+                return Err(l(
+                    "Der Umrechnungsfaktor des Fluss-Sensors muss eine Zahl größer als 0 sein.",
+                    "Rate conversion factor must be a positive finite number.",
+                )
+                .to_string());
             }
         }
         if let Some(cap) = &self.capacity
             && let Some(v) = cap.value
             && !(v.is_finite() && v > 0.0)
         {
-            return Err("Capacity value must be a positive finite number.".to_string());
+            return Err(l(
+                "Die Kapazität muss eine Zahl größer als 0 sein.",
+                "Capacity value must be a positive finite number.",
+            )
+            .to_string());
         }
         if !matches!(
             self.monotonic.as_str(),
@@ -507,7 +537,13 @@ pub(crate) fn read_curve_from_dir(dir: &Path) -> (Option<CurveConfig>, Vec<Strin
         }
         Err(e) => {
             let _ = keep_damaged(&path);
-            let warn = format!("Curve '{folder_label}': damaged curve.json ({e})");
+            let warn = args(
+                l(
+                    "Kurve \"%1\": curve.json ist beschädigt (%2)",
+                    "Curve '%1': damaged curve.json (%2)",
+                ),
+                &[&folder_label, &e],
+            );
             (None, vec![warn])
         }
     }
@@ -584,10 +620,12 @@ pub(crate) fn save_curve(
     {
         let obs = read_lines(&dir)?;
         if !obs.is_empty() {
-            return Err(format!(
-                "Curve '{}' already has {} observation(s): changing the sensor or unit would mix incompatible data. Create a separate curve instead.",
-                config.name,
-                obs.len()
+            return Err(args(
+                l(
+                    "Die Kurve \"%1\" hat schon Messungen (%2). Mit einem anderen Sensor oder einer anderen Einheit passen die Daten nicht mehr zusammen. Lege dafür eine eigene Kurve an.",
+                    "Curve '%1' already has observations (%2): changing the sensor or unit would mix incompatible data. Create a separate curve instead.",
+                ),
+                &[&config.name, &obs.len()],
             ));
         }
     }
@@ -652,7 +690,13 @@ fn read_observations_from_dir(dir: &Path, curve_name: &str) -> (Vec<Observation>
     let lines = match read_lines(dir) {
         Ok(lines) => lines,
         Err(e) => {
-            let warning = format!("Curve '{curve_name}': observations cannot be read ({e})");
+            let warning = args(
+                l(
+                    "Kurve \"%1\": Die Messdaten sind nicht lesbar (%2)",
+                    "Curve '%1': observations cannot be read (%2)",
+                ),
+                &[&curve_name, &e],
+            );
             return (Vec::new(), vec![warning]);
         }
     };
@@ -661,8 +705,12 @@ fn read_observations_from_dir(dir: &Path, curve_name: &str) -> (Vec<Observation>
     for line in lines {
         match line {
             Line::Good(obs) => out.push(obs),
-            Line::Damaged { number, error, .. } => warnings.push(format!(
-                "Curve '{curve_name}': skipped damaged observation on line {number} ({error})"
+            Line::Damaged { number, error, .. } => warnings.push(args(
+                l(
+                    "Kurve \"%1\": beschädigte Messung in Zeile %2 übersprungen (%3)",
+                    "Curve '%1': skipped damaged observation on line %2 (%3)",
+                ),
+                &[&curve_name, &number, &error],
             )),
         }
     }
@@ -710,9 +758,12 @@ pub(crate) fn append_observations(
     }
     let current = car_store_bytes(base, car);
     if current.saturating_add(lines.len() as u64) > STORE_LIMIT_BYTES {
-        return Err(format!(
-            "Calibration storage limit ({} MiB) reached; collection paused without deleting data.",
-            STORE_LIMIT_BYTES / (1024 * 1024)
+        return Err(args(
+            l(
+                "Speicherlimit für Kalibrierdaten (%1 MiB) erreicht. Die Sammlung ist pausiert, gelöscht wurde nichts.",
+                "Calibration storage limit (%1 MiB) reached; collection paused without deleting data.",
+            ),
+            &[&(STORE_LIMIT_BYTES / (1024 * 1024))],
         ));
     }
     fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -870,7 +921,7 @@ pub(crate) fn export_curve_json(
 ) -> Result<String, String> {
     let dir = curve_dir(base, car, name);
     let (cfg_opt, _) = read_curve_from_dir(&dir);
-    let config = cfg_opt.ok_or_else(|| format!("Curve '{name}' not found."))?;
+    let config = cfg_opt.ok_or_else(|| no_curve(name))?;
     let (observations, _) = read_observations_from_dir(&dir, name);
     let mut doc = json!({
         "format": "caruspex-calibration-v1",
@@ -914,7 +965,7 @@ pub(crate) fn export_curve_jsonl(base: &Path, car: &str, name: &str) -> Result<S
     let dir = curve_dir(base, car, name);
     let (cfg_opt, _) = read_curve_from_dir(&dir);
     if cfg_opt.is_none() {
-        return Err(format!("Curve '{name}' not found."));
+        return Err(no_curve(name));
     }
     let (observations, _) = read_observations_from_dir(&dir, name);
     let mut out = String::new();
@@ -1126,6 +1177,12 @@ mod tests {
         assert_eq!(curves[0].observation_count, 1);
         assert_eq!(curves[0].warnings.len(), 1);
         assert!(curves[0].warnings[0].contains("fuel_level"));
+        // The page shows the warnings as they are, so they follow its language.
+        let french = caruspex_i18n::with_language(caruspex_i18n::Language::French, || {
+            read_observations(&base, car, "fuel_level").1
+        });
+        let start = "Courbe \"fuel_level\" : mesure endommagée ignorée à la ligne 2 (";
+        assert!(french[0].starts_with(start), "{french:?}");
         let _ = fs::remove_dir_all(&base);
     }
 

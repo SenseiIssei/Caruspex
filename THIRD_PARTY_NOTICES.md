@@ -38,8 +38,10 @@ License 1.1 at https://openfontlicense.org.
 | Values of the e-CMP electric cars and the Audi e-tron GT | Esco EV OBD Scanner car files by Esa Pelttari, https://github.com/EsaHub/EscoEvObdScanner, and Audi e-tron GT OBD reference by Andreas Öhman, https://github.com/anohman77-hub/etron-gt-obd-reference; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/stellantis-ecmp.csv, audi-e-tron-gt.csv (LICENSE-CC-BY-4.0) |
 | Values of the Alfa Romeo Giulia and Stelvio | GiuliaAndStelvioDPFMonitor by dixtone, https://github.com/dixtone/GiuliaAndStelvioDPFMonitor; written as Torque equations | MIT, Copyright (c) 2024 dixtone | data/pids/LICENSE-GiuliaAndStelvioDPFMonitor |
 | Values of the Mercedes Sprinter W906, Subaru XV 2016 and Ram ProMaster 2022 | sprinter-obd-gauge, https://github.com/ttarlov/sprinter-obd-gauge, subaru-obd2-gauge, https://github.com/netanelork1-cmd/subaru-obd2-gauge, and obd-things, https://github.com/JakeIwen/obd-things; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-sprinter-obd-gauge, LICENSE-subaru-obd2-gauge, LICENSE-obd-things |
+| Values of the Suzuki Jimny with automatic gearbox | esp32-jimny, https://github.com/mcdzim/esp32-jimny; written as Torque equations | MIT, Copyright (c) 2026 mcdzim | data/pids/LICENSE-esp32-jimny |
 | Values of the Subaru Forester 2012 (listening) | ssm-logger, https://github.com/kieranwood/ssm-logger; a selection of one signal file | MIT, Copyright (c) 2026 Kieran Wood | data/pids/LICENSE-ssm-logger |
 | Values of the Nissan Rogue 2026 and Hyundai Santa Fe 2012, and the odometer of the Nissan Leaf 2017 | Rogue-t33-obd-decode, https://github.com/Bronzorg/Rogue-t33-obd-decode, Santa-Fe-OBD-Monitor, https://github.com/dmt-north-dev/Santa-Fe-OBD-Monitor, and LeafDash, https://github.com/chamnit/LeafDash; written as Torque equations | MIT, copyright lines in the licence files | data/pids/LICENSE-Rogue-t33-obd-decode, LICENSE-Santa-Fe-OBD-Monitor, LICENSE-LeafDash |
+| Battery values of the Tesla Model S and X up to 2020 (listening) | TeslaCanBusInspector, https://github.com/hanswolff/TeslaCanBusInspector, PiCanScanMyTesla, https://github.com/jetpax/PiCanScanMyTesla, and Open Vehicle Monitoring System; a selection, written as signals | MIT, copyright lines in the licence files | data/pids/LICENSE-TeslaCanBusInspector, LICENSE-PiCanScanMyTesla, LICENSE-OVMS |
 | Values of the Hyundai Elantra CN7 and part of the Subaru Solterra | HyundaiElantraCN7-OBD2-PIDs by gdincu, https://github.com/gdincu/HyundaiElantraCN7-OBD2-PIDs, and etnga-obd by Jerry Kezar, https://github.com/kezarjg/etnga-obd; a selection, written as Torque equations | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/pids/hyundai-elantra-cn7.csv, subaru-solterra-more.csv (LICENSE-CC-BY-4.0) |
 | CAN signal definitions | opendbc by comma.ai, https://github.com/commaai/opendbc; converted by tools/gen_opendbc.py | MIT, Copyright (c) 2020, Comma.ai, Inc. | data/opendbc/ (LICENSE) |
 | Tesla Model 3 and Y signal definitions | model3dbc, https://github.com/joshwardell/model3dbc | MIT, Copyright (c) 2019 Josh Wardell | data/tesla/LICENSE-model3dbc, data/pids/tesla-model3-y.csv |
@@ -50,13 +52,16 @@ License 1.1 at https://openfontlicense.org.
 | Models behind the positions of the VIN | NHTSA complaints and vPIC (US government work), RDW open data, Motor Vehicle Register by NZTA Waka Kotahi, https://opendata-nzta.opendata.arcgis.com, and Ajoneuvojen avoin data by Traficom, https://tieto.traficom.fi, the vehicle register of the Ministry of Internal Affairs of Ukraine, https://data.gov.ua, and that of Spain (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es, and the "permisos de circulación" of the Municipalidad de Pudahuel, Chile, https://datos.gob.cl/dataset/permisos-de-circulacion-2020-2026 (counts only) | public domain, CC0 1.0, CC BY 4.0 (Ukraine and Pudahuel: CC BY without a version) | data/vin/models.csv |
 | Frame numbers of cars built for Japan (code to series) | Motor Vehicle Register by NZTA Waka Kotahi, https://opendata-nzta.opendata.arcgis.com (codes and counts, no single cars); 70 codes of Honda and some of Subaru and Mazda: fuel economy lists of the Ministry of Land, Infrastructure, Transport and Tourism of Japan, https://www.mlit.go.jp/jidosha/, edited; the series is own work | CC BY 4.0; Public Data License 1.0 (Japan) | data/vin/frames.csv |
 | Control unit addresses per brand | own compilation; the addresses, as facts, from opendbc, OVMS, evDash (MIT) and OBDb, https://github.com/OBDb (CC BY-SA 4.0); named per row | MIT | data/ecus/ |
-| Manufacturer fault codes and generic fault codes | own compilation and wording; generic numbering after SAE J2012 / ISO 15031-6; meanings checked against obdex, https://github.com/foerbsnavi/OBDex (data CC0 1.0), GM's OBD descriptions and NHTSA documents; the manufacturer codes in brand_codes.csv from the manufacturer communications in NHTSA's TSB data set, https://static.nhtsa.gov/odi/ffdd/tsbs/ (US government data), the bulletins it lists and GM's OBD documents, see docs/code-sources.md; facts only, no wording taken | MIT (the facts from CC0 and public domain sources) | tools/dtc/ |
+| Manufacturer fault codes and generic fault codes | own compilation and wording; generic numbering after SAE J2012 / ISO 15031-6; meanings checked against obdex, https://github.com/foerbsnavi/OBDex (data CC0 1.0), GM's OBD descriptions and NHTSA documents; the manufacturer codes in brand_codes.csv from the manufacturer communications in NHTSA's TSB data set, https://static.nhtsa.gov/odi/ffdd/tsbs/TSBS_RECEIVED_2025-2026.zip (US government data), the bulletins it lists and GM's OBD documents, see docs/code-sources.md; facts only, no wording taken | MIT (the facts from CC0 and public domain sources) | tools/dtc/ |
 | Exact spot of the OBD socket per model generation | own compilation; the rows marked in the file after Ford service messages in NHTSA's TSB data set (US government data) | MIT | data/obd_sockets.csv |
 | VIN codes of six model generations of the Volkswagen group (Octavia III, Superb III, Felicia, Polo II, Transporter VII, Amarok II) | the open vehicle data of Finland (Traficom, "Ajoneuvojen avoin data", 14 October 2026), https://tieto.traficom.fi/fi/tietotraficom/avoin-data, and the motor vehicle register of New Zealand (NZ Transport Agency Waka Kotahi, March 2026); compared with the Spanish register (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es; only the code per model was taken | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/vehicles/de_vag.csv |
 | Outer dimensions per model generation | Wikidata, https://www.wikidata.org, and the open data of the Dutch vehicle register (RDW, "Gekentekende voertuigen"), https://opendata.rdw.nl | CC0 1.0 | data/wikidata/, data/rdw/ |
+| Chinese, Japanese and Korean names of brands and models | Wikidata, https://www.wikidata.org | CC0 1.0 | data/names/zh.csv, ja.csv, ko.csv |
+| Traditional and simplified characters of the Chinese names | Unihan database of Unicode 17.0.0, https://www.unicode.org/reports/tr38/ | Unicode License V3 | data/names/zh_characters.csv |
 | Recalls per model generation | the open data of the Dutch vehicle authority RDW, https://opendata.rdw.nl, and the recall files of NHTSA, https://static.nhtsa.gov/odi/ffdd/rcl/ (US government work); matched, shortened and compressed by tools/gen_recalls.py | CC0 1.0, public domain | data/recalls/ (README.md) |
 | Defects per model generation at the British roadworthiness test (MOT) | "Anonymised MOT tests and results" of the Driver and Vehicle Standards Agency (DVSA), tests of 2024, https://www.data.gov.uk/dataset/c63fca52-ae4c-4b75-bab5-8b4735e1a4c9/anonymised-mot-tests-and-results; only sums, by tools/gen_defects.py. Contains public sector information licensed under the Open Government Licence v3.0. | OGL-UK-3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ | data/defects/ (README.md) |
 | First registrations and model years of new model generations | RDW open data (CC0 1.0) and the fuel economy data of the US EPA, https://www.fueleconomy.gov (US government work); named per row | CC0 1.0, public domain | data/vehicles/ |
+| Names of versions in the car search | RDW open data, https://opendata.rdw.nl | CC0 1.0 | data/search_names.csv |
 | Model generations sold outside Europe and North America, older and rarer ones | Wikipedia articles, the article and revision are named in every row; single rows after open vehicle registers, listed in ATTRIBUTION.md | CC BY-SA 4.0 | data/vehicles/world_*.csv (LICENSE-CC-BY-SA-4.0, ATTRIBUTION.md) |
 | VIN codes of eight model series of Mercedes-Benz (E-Class coupe and convertible, GLE Coupe, CLE, S-Class coupe, GLC Electric, CLA and the Arocs) | the open vehicle data of Finland (Traficom, "Ajoneuvojen avoin data", 14 October 2026), https://tieto.traficom.fi/fi/tietotraficom/avoin-data, and the motor vehicle register of New Zealand (NZ Transport Agency Waka Kotahi, March 2026); compared with the Spanish register (Origen de los datos: Dirección General de Tráfico), https://datos.gob.es; only the code per model was taken | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ | data/vehicles/de_other.csv, trucks.csv |
 | Rated figures of the BMW N55 engine and the ZF 8HP45 gearbox (tuning simulator) | Wikipedia "BMW N55" and "ZF 8HP transmission", taken as facts with the source named at each value; everything else there is my own assumption | MIT | crates/caruspex-tune/src/spec.rs |
@@ -167,7 +172,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | event-listener-strategy | 0.5.4 | Apache-2.0 OR MIT | https://github.com/smol-rs/event-listener-strategy |
 | fastrand | 2.5.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/fastrand |
 | fdeflate | 0.3.7 | MIT OR Apache-2.0 | https://github.com/image-rs/fdeflate |
-| field-offset | 0.3.6 | MIT OR Apache-2.0 | https://github.com/Diggsey/rust-field-offset |
+| field-offset | 0.3.8 | MIT OR Apache-2.0 | https://github.com/Diggsey/rust-field-offset |
 | flate2 | 1.1.11 | MIT OR Apache-2.0 | https://github.com/rust-lang/flate2-rs |
 | fnv | 1.0.7 | Apache-2.0 / MIT | https://github.com/servo/rust-fnv |
 | foldhash | 0.2.0 | Zlib | https://github.com/orlp/foldhash |
@@ -326,7 +331,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | phf_shared | 0.14.0 | MIT | https://github.com/rust-phf/rust-phf |
 | pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | https://github.com/taiki-e/pin-project-lite |
 | piper | 0.2.5 | MIT OR Apache-2.0 | https://github.com/smol-rs/piper |
-| plist | 1.11.0 | MIT | https://github.com/ebarnard/rust-plist/ |
+| plist | 1.11.1 | MIT | https://github.com/ebarnard/rust-plist/ |
 | png | 0.18.1 | MIT OR Apache-2.0 | https://github.com/image-rs/image-png |
 | polling | 3.11.0 | Apache-2.0 OR MIT | https://github.com/smol-rs/polling |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT | https://github.com/taiki-e/portable-atomic |
@@ -336,7 +341,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | precomputed-hash | 0.1.1 | MIT | https://github.com/emilio/precomputed-hash |
 | proc-macro-crate | 3.5.0 | MIT OR Apache-2.0 | https://github.com/bkchr/proc-macro-crate |
 | proc-macro2 | 1.0.107 | MIT OR Apache-2.0 | https://github.com/dtolnay/proc-macro2 |
-| quick-xml | 0.42.0 | MIT | https://github.com/tafia/quick-xml |
+| quick-xml | 0.43.0 | MIT | https://github.com/tafia/quick-xml |
 | quote | 1.0.47 | MIT OR Apache-2.0 | https://github.com/dtolnay/quote |
 | r-efi | 5.3.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | https://github.com/r-efi/r-efi |
 | r-efi | 6.0.0 | MIT OR Apache-2.0 OR LGPL-2.1-or-later | https://github.com/r-efi/r-efi |
@@ -420,7 +425,7 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | time-core | 0.1.9 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
 | time-macros | 0.2.32 | MIT OR Apache-2.0 | https://github.com/time-rs/time |
 | tinystr | 0.8.5 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
-| tokio | 1.55.0 | MIT | https://github.com/tokio-rs/tokio |
+| tokio | 1.55.1 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-macros | 2.7.2 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-stream | 0.1.19 | MIT | https://github.com/tokio-rs/tokio |
 | tokio-util | 0.7.20 | MIT | https://github.com/tokio-rs/tokio |
@@ -445,8 +450,8 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | unicode-ident | 1.0.27 | (MIT OR Apache-2.0) AND Unicode-3.0 | https://github.com/dtolnay/unicode-ident |
 | unicode-segmentation | 1.13.3 | MIT OR Apache-2.0 | https://github.com/unicode-rs/unicode-segmentation |
 | untrusted | 0.9.0 | ISC | https://github.com/briansmith/untrusted |
-| ureq | 3.6.0 | MIT OR Apache-2.0 | https://github.com/algesten/ureq |
-| ureq-proto | 0.7.2 | MIT OR Apache-2.0 | https://github.com/algesten/ureq-proto |
+| ureq | 3.6.1 | MIT OR Apache-2.0 | https://github.com/algesten/ureq |
+| ureq-proto | 0.7.3 | MIT OR Apache-2.0 | https://github.com/algesten/ureq-proto |
 | url | 2.5.9 | MIT OR Apache-2.0 | https://github.com/servo/rust-url |
 | urlpattern | 0.6.0 | MIT | https://github.com/denoland/rust-urlpattern |
 | utf8-zero | 0.8.1 | MIT OR Apache-2.0 | https://github.com/algesten/utf8-zero |
@@ -521,8 +526,8 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | xml | 1.4.0 | MIT | https://github.com/kornelski/xml-rs |
 | yoke | 0.8.4 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
 | yoke-derive | 0.8.4 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
-| zbus | 5.19.2 | MIT | https://github.com/z-galaxy/zbus/ |
-| zbus_macros | 5.19.2 | MIT | https://github.com/z-galaxy/zbus/ |
+| zbus | 5.19.3 | MIT | https://github.com/z-galaxy/zbus/ |
+| zbus_macros | 5.19.3 | MIT | https://github.com/z-galaxy/zbus/ |
 | zbus_names | 4.3.5 | MIT | https://github.com/z-galaxy/zbus/ |
 | zcheapstr | 1.4.0 | MIT | https://github.com/z-galaxy/zcheapstr/ |
 | zerofrom | 0.1.8 | Unicode-3.0 | https://github.com/unicode-org/icu4x |
@@ -546,10 +551,10 @@ licensed under CC BY-SA 4.0, not under the MIT licence of the code.
 | @tauri-apps/api | 2.13.0 | Apache-2.0 OR MIT | https://www.npmjs.com/package/@tauri-apps/api |
 | react | 19.3.1 | MIT | https://www.npmjs.com/package/react |
 | react-dom | 19.3.1 | MIT | https://www.npmjs.com/package/react-dom |
-| rolldown | 1.5.1 | MIT | https://www.npmjs.com/package/rolldown |
+| rolldown | 1.6.0 | MIT | https://www.npmjs.com/package/rolldown |
 | scheduler | 0.28.0 | MIT | https://www.npmjs.com/package/scheduler |
 | three | 0.188.0 | MIT | https://www.npmjs.com/package/three |
-| vite | 8.4.5 | MIT | https://www.npmjs.com/package/vite |
+| vite | 8.4.6 | MIT | https://www.npmjs.com/package/vite |
 
 ## Android libraries
 
@@ -3315,7 +3320,7 @@ DEALINGS IN THE SOFTWARE.
 
 ### Text 49
 
-Used by: field-offset 0.3.6.
+Used by: field-offset 0.3.8.
 
 ```text
 MIT License
@@ -5410,7 +5415,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ### Text 108
 
-Used by: plist 1.11.0.
+Used by: plist 1.11.1.
 
 ```text
 Copyright (c) 2015 Edward Barnard
@@ -5522,7 +5527,7 @@ SOFTWARE.
 
 ### Text 112
 
-Used by: quick-xml 0.42.0.
+Used by: quick-xml 0.43.0.
 
 ```text
 The MIT License (MIT)
@@ -6988,7 +6993,7 @@ SOFTWARE.
 
 ### Text 150
 
-Used by: tokio 1.55.0, tokio-stream 0.1.19, tokio-util 0.7.20.
+Used by: tokio 1.55.1, tokio-stream 0.1.19, tokio-util 0.7.20.
 
 ```text
 MIT License
@@ -7318,7 +7323,7 @@ Used by: untrusted 0.9.0.
 
 ### Text 161
 
-Used by: ureq 3.6.0.
+Used by: ureq 3.6.1.
 
 ```text
 MIT License
@@ -7346,7 +7351,7 @@ SOFTWARE.
 
 ### Text 162
 
-Used by: ureq-proto 0.7.2.
+Used by: ureq-proto 0.7.3.
 
 ```text
 Copyright 2022 Martin Algesten
@@ -7817,7 +7822,7 @@ SOFTWARE.
 
 ### Text 178
 
-Used by: zbus 5.19.2, zbus_macros 5.19.2, zbus_names 4.3.5, zvariant 5.15.2, zvariant_derive 5.15.1.
+Used by: zbus 5.19.3, zbus_macros 5.19.3, zbus_names 4.3.5, zvariant 5.15.2, zvariant_derive 5.15.1.
 
 ```text
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
@@ -7967,7 +7972,7 @@ SOFTWARE.
 
 ### Text 183
 
-Used by: rolldown 1.5.1.
+Used by: rolldown 1.6.0.
 
 ```text
 MIT License
@@ -8027,7 +8032,7 @@ THE SOFTWARE.
 
 ### Text 185
 
-Used by: vite 8.4.5.
+Used by: vite 8.4.6.
 
 ```text
 # Vite core license
@@ -10598,6 +10603,34 @@ SOFTWARE.
 
 ### Text 195
 
+Used by: esp32-jimny (data).
+
+```text
+MIT License
+
+Copyright (c) 2026 mcdzim
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 196
+
 Used by: obd-things (data).
 
 ```text
@@ -10624,7 +10657,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 196
+### Text 197
 
 Used by: Rogue-t33-obd-decode (data).
 
@@ -10652,7 +10685,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 197
+### Text 198
 
 Used by: Santa-Fe-OBD-Monitor (data).
 
@@ -10680,7 +10713,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-### Text 198
+### Text 199
 
 Used by: LeafDash (data).
 
@@ -10706,4 +10739,106 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+### Text 200
+
+Used by: TeslaCanBusInspector (data).
+
+```text
+MIT License
+
+Copyright (c) 2018 Hans Wolff
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 201
+
+Used by: PiCanScanMyTesla (data).
+
+```text
+MIT License
+
+Copyright (c) 2026 jetpax
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### Text 202
+
+Used by: Unihan database (data).
+
+```text
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 1991-2026 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
 ```

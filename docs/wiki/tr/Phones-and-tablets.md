@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Telefonlar ve tabletler
 
 Telefon uygulaması, küçük ekranlara uygun bir düzenle bilgisayardakiyle aynı programdır. Android uygulaması Bluetooth üzerinden birkaç gerçek aracı
@@ -7,7 +7,7 @@ her rapor işe yarar.
 
 ## Android
 
-64 bit ARM cihazda Android 7 veya üzerini gerektirir. [Kurulum](Installation.md#android) sayfasında anlatıldığı gibi kurun.
+64 bit ARM cihazda Android 8 veya üzerini gerektirir. [Kurulum](Installation.md#android) sayfasında anlatıldığı gibi kurun.
 
 | Çalışan | Çalışmayan |
 |---|---|
@@ -26,7 +26,7 @@ her rapor işe yarar.
   [kalibrasyon](Garage-and-backup.md#calibration), başka bir uygulamaya geçtiğinizde veya ekranı kapattığınızda devam eder. Sessiz bir
   bildirim bunu gösterir. Diğer tüm sayfalar durur. Ayarlardaki **Arka planda çalışmaya devam et** bunu kapatır.
 - **Dosyalar**: kayıtlar ve günlükler uygulamanın kendi belge klasöründedir. Raporlar HTML sayfalarıdır.
-- **Güncellemeler**: uygulama yeni bir sürüm olduğunu gösterir ve sürümler sayfasını açar.
+- **Güncellemeler**: uygulama yeni bir sürüm olduğunu gösterir ve tarayıcı APK'yı indirir; yüklemek için dosyayı açın.
 
 Wi-Fi üzerinden CAN arayüzleri ve ENET şimdiye kadar yalnızca simüle edilmiş cihazlarla denendi, hem Android'de hem iPhone'da.
 

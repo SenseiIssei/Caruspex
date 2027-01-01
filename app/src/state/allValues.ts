@@ -1,7 +1,10 @@
 // Every value of the connected car, for the page that shows them all: what
 // is on it, in which order, and what of it the car is asked for.
+import type { LiveRow } from "../api";
 import type { BoardValue } from "../pages/board/values";
 import { createStore } from "../lib/store";
+import { isCarSettingKey } from "./carSettings";
+import { carCanHave, isDerivedKey } from "./derivedValues";
 
 // Whether the page fills the screen. The start page opens it that way.
 export const allValues = createStore<{ full: boolean }>({ full: false });
@@ -16,11 +19,18 @@ export const UNTRIED = 6;
 /** What the worker says about a missing value: its PID, or its key. */
 export const askedBy = (v: BoardValue): number => v.pid ?? v.key;
 
+/** Whether there is nothing to read on the tile of a value: it never came, or
+ *  it came without one. A calculated value has none without what it is worked
+ *  out from, such as the distance of a trip before there is a trip. */
+export const isBlank = (row: LiveRow | undefined): boolean => !row || (row.text !== "" && row.text.trim() === "");
+
 export interface ValueSection {
   // Empty for the standard values.
   title: string;
   note?: string;
   values: BoardValue[];
+  // So many more with an English name only, which the page keeps back.
+  foreign?: number;
 }
 
 /** The values to show. Without a list of the car there are no standard ones:
@@ -31,11 +41,13 @@ export function sectionsOf(values: Iterable<BoardValue>, supported: readonly num
   const standard: ValueSection = { title: "", values: [] };
   const others = new Map<string, ValueSection>();
   for (const v of values) {
-    if (v.off || v.twin || missing.has(askedBy(v))) continue;
+    // What was entered in the garage is not read from the car.
+    if (v.off || v.twin || isCarSettingKey(v.key) || missing.has(askedBy(v))) continue;
     if (v.pid !== undefined) {
       if (has.has(v.pid)) standard.values.push(v);
       continue;
     }
+    if (isDerivedKey(v.key) && !carCanHave(v.key, has)) continue;
     const [kind, pack] = v.ref.split("|");
     if (kind === "pack" && !forCar.has(pack!)) continue;
     let section = others.get(v.group);
@@ -63,6 +75,16 @@ export function withoutEmptyParts(sections: readonly ValueSection[], came: (key:
       for (const v of there.length > 0 ? there : list.slice(0, 1)) shown.add(v);
     }
     return { ...s, values: s.values.filter((v) => shown.has(v)) };
+  });
+}
+
+/** Names nobody can read hide the ones everybody looks for, and each of them
+ *  costs time on the line: they wait until somebody wants them. */
+export function withoutForeign(sections: readonly ValueSection[], opened: ReadonlySet<string>): ValueSection[] {
+  return sections.map((s) => {
+    const foreign = s.values.filter((v) => v.foreign).length;
+    if (foreign === 0 || opened.has(s.title)) return s;
+    return { ...s, values: s.values.filter((v) => !v.foreign), foreign };
   });
 }
 

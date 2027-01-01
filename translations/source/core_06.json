@@ -56,7 +56,7 @@
  },
  {
   "id": "c1511",
-  "de": "High-Speed-CAN-Bus - Funktion",
+  "de": "High-Speed-CAN-Bus - arbeitet nicht wie vorgesehen",
   "en": "High speed CAN - communication bus performance"
  },
  {
@@ -66,7 +66,7 @@
  },
  {
   "id": "c1513",
-  "de": "Hochvolt-Sicherheitsschleife (Interlock) - Stromkreis",
+  "de": "Hochvolt-Sicherheitsschleife (Interlock) - Fehler im Stromkreis",
   "en": "High voltage system interlock circuit"
  },
  {
@@ -81,7 +81,7 @@
  },
  {
   "id": "c1516",
-  "de": "Höchste Zellspannung",
+  "de": "Größte Zellspannung",
   "en": "Highest cell voltage"
  },
  {
@@ -281,7 +281,7 @@
  },
  {
   "id": "c1556",
-  "de": "Leerlaufsteller - Stromkreis",
+  "de": "Leerlaufsteller - Fehler im Stromkreis",
   "en": "Idle air control circuit"
  },
  {
@@ -311,7 +311,7 @@
  },
  {
   "id": "c1562",
-  "de": "Leerlaufregelung - Funktion",
+  "de": "Leerlaufregelung - arbeitet nicht wie vorgesehen",
   "en": "Idle air control system performance"
  },
  {
@@ -411,12 +411,12 @@
  },
  {
   "id": "c1582",
-  "de": "Zündverstärker Nr. 1 - Stromkreis",
+  "de": "Zündverstärker Nr. 1 - Fehler im Stromkreis",
   "en": "Igniter circuit malfunction (No. 1)"
  },
  {
   "id": "c1583",
-  "de": "Zündverstärker Nr. 2 - Stromkreis",
+  "de": "Zündverstärker Nr. 2 - Fehler im Stromkreis",
   "en": "Igniter circuit malfunction (No. 2)"
  },
  {
@@ -721,23 +721,23 @@
  },
  {
   "id": "c1644",
-  "de": "Zünd-/Motordrehzahlsignal - Stromkreis",
-  "en": "Ignition/distributor engine speed input - circuit"
+  "de": "Zünd-/Motordrehzahlsignal - Fehler im Stromkreis",
+  "en": "Ignition/distributor engine speed input - circuit fault"
  },
  {
   "id": "c1645",
   "de": "Zünd-/Motordrehzahlsignal - Signal setzt zeitweise aus",
-  "en": "Ignition/distributor engine speed input - circuit intermittent"
+  "en": "Ignition/distributor engine speed input - circuit drops out at times"
  },
  {
   "id": "c1646",
   "de": "Zünd-/Motordrehzahlsignal - kein Signal",
-  "en": "Ignition/distributor engine speed input - circuit no signal"
+  "en": "Ignition/distributor engine speed input - no signal"
  },
  {
   "id": "c1647",
   "de": "Zünd-/Motordrehzahlsignal - Signal unplausibel",
-  "en": "Ignition/distributor engine speed input - circuit range/performance"
+  "en": "Ignition/distributor engine speed input - implausible signal"
  },
  {
   "id": "c1648",
@@ -751,7 +751,7 @@
  },
  {
   "id": "c1650",
-  "de": "Wegfahrsperrenleuchte - Steuerkreis",
+  "de": "Wegfahrsperrenleuchte - Fehler im Steuerkreis",
   "en": "Immobilizer lamp control circuit"
  },
  {
@@ -837,17 +837,17 @@
  {
   "id": "c1667",
   "de": "Einspritzpumpe Mengenregelung A - Spannung zu hoch",
-  "en": "Injection pump fuel metering control A - high"
+  "en": "Injection pump fuel metering control A - too high"
  },
  {
   "id": "c1668",
   "de": "Einspritzpumpe Mengenregelung A - Signal setzt zeitweise aus",
-  "en": "Injection pump fuel metering control A - intermittent"
+  "en": "Injection pump fuel metering control A - drops out at times"
  },
  {
   "id": "c1669",
   "de": "Einspritzpumpe Mengenregelung A - Spannung zu niedrig",
-  "en": "Injection pump fuel metering control A - low"
+  "en": "Injection pump fuel metering control A - too low"
  },
  {
   "id": "c1670",
@@ -856,23 +856,23 @@
  },
  {
   "id": "c1671",
-  "de": "Einspritzpumpe Mengenregelung A - Funktion",
-  "en": "Injection pump fuel metering control A - range/performance"
+  "de": "Einspritzpumpe Mengenregelung A - arbeitet nicht wie vorgesehen",
+  "en": "Injection pump fuel metering control A - implausible reading or faulty function"
  },
  {
   "id": "c1672",
   "de": "Einspritzpumpe Mengenregelung B - Spannung zu hoch",
-  "en": "Injection pump fuel metering control B - high"
+  "en": "Injection pump fuel metering control B - too high"
  },
  {
   "id": "c1673",
   "de": "Einspritzpumpe Mengenregelung B - Signal setzt zeitweise aus",
-  "en": "Injection pump fuel metering control B - intermittent"
+  "en": "Injection pump fuel metering control B - drops out at times"
  },
  {
   "id": "c1674",
   "de": "Einspritzpumpe Mengenregelung B - Spannung zu niedrig",
-  "en": "Injection pump fuel metering control B - low"
+  "en": "Injection pump fuel metering control B - too low"
  },
  {
   "id": "c1675",
@@ -881,8 +881,8 @@
  },
  {
   "id": "c1676",
-  "de": "Einspritzpumpe Mengenregelung B - Funktion",
-  "en": "Injection pump fuel metering control B - range/performance"
+  "de": "Einspritzpumpe Mengenregelung B - arbeitet nicht wie vorgesehen",
+  "en": "Injection pump fuel metering control B - implausible reading or faulty function"
  },
  {
   "id": "c1677",
@@ -891,67 +891,67 @@
  },
  {
   "id": "c1678",
-  "de": "Einspritzventile - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventile - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open"
  },
  {
   "id": "c1679",
-  "de": "Einspritzventil Zylinder 1 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 1 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 1"
  },
  {
   "id": "c1680",
-  "de": "Einspritzventil Zylinder 10 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 10 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 10"
  },
  {
   "id": "c1681",
-  "de": "Einspritzventil Zylinder 11 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 11 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 11"
  },
  {
   "id": "c1682",
-  "de": "Einspritzventil Zylinder 12 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 12 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 12"
  },
  {
   "id": "c1683",
-  "de": "Einspritzventil Zylinder 2 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 2 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 2"
  },
  {
   "id": "c1684",
-  "de": "Einspritzventil Zylinder 3 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 3 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 3"
  },
  {
   "id": "c1685",
-  "de": "Einspritzventil Zylinder 4 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 4 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 4"
  },
  {
   "id": "c1686",
-  "de": "Einspritzventil Zylinder 5 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 5 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 5"
  },
  {
   "id": "c1687",
-  "de": "Einspritzventil Zylinder 6 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 6 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 6"
  },
  {
   "id": "c1688",
-  "de": "Einspritzventil Zylinder 7 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 7 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 7"
  },
  {
   "id": "c1689",
-  "de": "Einspritzventil Zylinder 8 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 8 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 8"
  },
  {
   "id": "c1690",
-  "de": "Einspritzventil Zylinder 9 - Stromkreis oder Unterbrechung",
+  "de": "Einspritzventil Zylinder 9 - Stromkreis gestört oder unterbrochen",
   "en": "Injector circuit/open - cylinder 9"
  },
  {
@@ -986,7 +986,7 @@
  },
  {
   "id": "c1697",
-  "de": "Einspritzzeitpunkt-Steuerung - Stromkreis",
+  "de": "Einspritzzeitpunkt-Steuerung - Fehler im Stromkreis",
   "en": "Injector/injection timing control circuit"
  },
  {
@@ -1021,23 +1021,23 @@
  },
  {
   "id": "c1704",
-  "de": "Turbinen-/Eingangsdrehzahlsensor A - Stromkreis",
-  "en": "Input/turbine speed sensor A - circuit"
+  "de": "Turbinen-/Eingangsdrehzahlsensor A - Fehler im Stromkreis",
+  "en": "Input/turbine speed sensor A - circuit fault"
  },
  {
   "id": "c1705",
   "de": "Turbinen-/Eingangsdrehzahlsensor A - Signal setzt zeitweise aus",
-  "en": "Input/turbine speed sensor A - circuit intermittent"
+  "en": "Input/turbine speed sensor A - circuit drops out at times"
  },
  {
   "id": "c1706",
   "de": "Turbinen-/Eingangsdrehzahlsensor A - kein Signal",
-  "en": "Input/turbine speed sensor A - circuit no signal"
+  "en": "Input/turbine speed sensor A - no signal"
  },
  {
   "id": "c1707",
   "de": "Turbinen-/Eingangsdrehzahlsensor A - Signal unplausibel",
-  "en": "Input/turbine speed sensor A - circuit range/performance"
+  "en": "Input/turbine speed sensor A - implausible signal"
  },
  {
   "id": "c1708",
@@ -1096,18 +1096,18 @@
  },
  {
   "id": "c1719",
-  "de": "Ansaugluftheizung A - Stromkreis",
-  "en": "Intake air heater A - circuit"
+  "de": "Ansaugluftheizung A - Fehler im Stromkreis",
+  "en": "Intake air heater A - circuit fault"
  },
  {
   "id": "c1720",
   "de": "Ansaugluftheizung A - Spannung zu hoch",
-  "en": "Intake air heater A - circuit high"
+  "en": "Intake air heater A - circuit voltage too high"
  },
  {
   "id": "c1721",
   "de": "Ansaugluftheizung A - Spannung zu niedrig",
-  "en": "Intake air heater A - circuit low"
+  "en": "Intake air heater A - circuit voltage too low"
  },
  {
   "id": "c1722",
@@ -1116,7 +1116,7 @@
  },
  {
   "id": "c1723",
-  "de": "Ansaugluftheizung - Steuerkreis",
+  "de": "Ansaugluftheizung - Fehler im Steuerkreis",
   "en": "Intake air heater control circuit"
  },
  {
@@ -1131,33 +1131,33 @@
  },
  {
   "id": "c1726",
-  "de": "Ansauglufttemperaturgeber",
+  "de": "Ansaugluft-Temperatursensor",
   "en": "Intake air temperature sensor"
  },
  {
   "id": "c1727",
-  "de": "Ansauglufttemperatursensor 1 - Stromkreis",
-  "en": "Intake air temperature sensor 1 - circuit"
+  "de": "Ansauglufttemperatursensor 1 - Fehler im Stromkreis",
+  "en": "Intake air temperature sensor 1 - circuit fault"
  },
  {
   "id": "c1728",
   "de": "Ansauglufttemperatursensor 1 - Signal zu hoch",
-  "en": "Intake air temperature sensor 1 - circuit high"
+  "en": "Intake air temperature sensor 1 - circuit voltage too high"
  },
  {
   "id": "c1729",
   "de": "Ansauglufttemperatursensor 1 - Signal setzt zeitweise aus",
-  "en": "Intake air temperature sensor 1 - circuit intermittent"
+  "en": "Intake air temperature sensor 1 - circuit drops out at times"
  },
  {
   "id": "c1730",
   "de": "Ansauglufttemperatursensor 1 - Signal zu niedrig",
-  "en": "Intake air temperature sensor 1 - circuit low"
+  "en": "Intake air temperature sensor 1 - circuit voltage too low"
  },
  {
   "id": "c1731",
   "de": "Ansauglufttemperatursensor 1 - Signal unplausibel",
-  "en": "Intake air temperature sensor 1 - circuit range/performance"
+  "en": "Intake air temperature sensor 1 - implausible signal"
  },
  {
   "id": "c1732",
@@ -1166,28 +1166,28 @@
  },
  {
   "id": "c1733",
-  "de": "Ansauglufttemperatursensor 2 - Stromkreis",
-  "en": "Intake air temperature sensor 2 - circuit"
+  "de": "Ansauglufttemperatursensor 2 - Fehler im Stromkreis",
+  "en": "Intake air temperature sensor 2 - circuit fault"
  },
  {
   "id": "c1734",
   "de": "Ansauglufttemperatursensor 2 - Signal zu hoch",
-  "en": "Intake air temperature sensor 2 - circuit high"
+  "en": "Intake air temperature sensor 2 - circuit voltage too high"
  },
  {
   "id": "c1735",
   "de": "Ansauglufttemperatursensor 2 - Signal setzt zeitweise aus",
-  "en": "Intake air temperature sensor 2 - circuit intermittent"
+  "en": "Intake air temperature sensor 2 - circuit drops out at times"
  },
  {
   "id": "c1736",
   "de": "Ansauglufttemperatursensor 2 - Signal zu niedrig",
-  "en": "Intake air temperature sensor 2 - circuit low"
+  "en": "Intake air temperature sensor 2 - circuit voltage too low"
  },
  {
   "id": "c1737",
   "de": "Ansauglufttemperatursensor 2 - Signal unplausibel",
-  "en": "Intake air temperature sensor 2 - circuit range/performance"
+  "en": "Intake air temperature sensor 2 - implausible signal"
  },
  {
   "id": "c1738",
@@ -1241,7 +1241,7 @@
  },
  {
   "id": "c1748",
-  "de": "Saugrohrdrucksensor",
+  "de": "Saugrohrdruckgeber",
   "en": "Intake manifold pressure sensor"
  },
  {

@@ -43,6 +43,8 @@
   grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
 }
+/* Three to choose from fill the row as well. */
+.setup-kinds.few { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .setup-kind {
   display: flex;
   flex-direction: column;
@@ -133,4 +135,12 @@
 @media (max-width: 760px) {
   .setup-socket, .setup-ignition { grid-template-columns: 1fr; }
   .setup-step-name { display: none; }
+}
+/* On a phone one below the other, the picture beside the words. */
+@media (max-width: 520px) {
+  .setup-kinds, .setup-kinds.few { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .setup-kind { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 12px; row-gap: 2px; align-items: center; }
+  .setup-kind .setup-art { grid-row: 1 / 3; }
+  .setup-kind-title { align-self: end; }
+  .setup-kind-text { align-self: start; }
 }

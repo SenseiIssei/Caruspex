@@ -1,11 +1,13 @@
 // The update dialog: what is new in the found version, then "Jetzt
 // aktualisieren" downloads it, checks its signature and installs it
 // (update.rs). The download page takes the place of the button where this
-// copy cannot replace itself (a .deb install, the portable zip).
+// copy cannot replace itself (a .deb install). On a phone the button opens
+// TestFlight or loads the APK; the system installs it.
 import { useEffect, useState, type ReactNode } from "react";
 import { call, on, type UpdateInfo } from "../api";
 import { Modal } from "../components/Modal";
 import { Button, Note, Progress } from "../components/ui";
+import { isIos, isMobileApp } from "../lib/platform";
 import { localeDate, localeNumber, translator } from "../i18n";
 import { appendLog } from "../state/session";
 
@@ -85,6 +87,16 @@ export function UpdateDialog({ update, autoStart, onClose }: { update: UpdateInf
     }
   };
 
+  // The address leads straight to the update: TestFlight, or the APK.
+  const open = () => {
+    setError("");
+    setPhase("ask");
+    call("open_url", { url: update.url }).catch((e) => {
+      setError(String(e));
+      setPhase("failed");
+    });
+  };
+
   // "Updates automatisch installieren": no question, straight to the download.
   useEffect(() => {
     if (autoStart && update.canInstall) void install();
@@ -107,8 +119,8 @@ export function UpdateDialog({ update, autoStart, onClose }: { update: UpdateInf
             {phase === "failed" ? tr("Noch einmal versuchen") : tr("Jetzt aktualisieren")}
           </Button>
         ) : (
-          <Button variant="primary" icon="download" onClick={() => void call("open_url", { url: update.url })}>
-            {tr("Zur Downloadseite")}
+          <Button variant="primary" icon="download" onClick={open}>
+            {isMobileApp ? tr("Jetzt aktualisieren") : tr("Zur Downloadseite")}
           </Button>
         )}
       </>
@@ -148,7 +160,11 @@ export function UpdateDialog({ update, autoStart, onClose }: { update: UpdateInf
           <div className="hint">
             {update.canInstall
               ? tr("Caruspex lädt das Paket von GitHub und installiert es nur, wenn seine Signatur stimmt.")
-              : tr("Diese Installation wird über die Downloadseite aktualisiert.")}
+              : isIos
+                ? tr("Der Knopf öffnet Caruspex in TestFlight. Dort lässt sich die neue Version installieren.")
+                : isMobileApp
+                  ? tr("Der Browser lädt die neue Version. Danach die geladene Datei öffnen und die Installation bestätigen. Garage und Einstellungen bleiben erhalten.")
+                  : tr("Diese Installation wird über die Downloadseite aktualisiert.")}
           </div>
         ) : null}
       </div>

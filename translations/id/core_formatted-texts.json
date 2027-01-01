@@ -1,0 +1,23 @@
+{
+ "c-formatted-texts-1": "Aki timbal hanya menunjukkan {} saat sedang diisi: mesin menyala atau charger terpasang.",
+ "c-formatted-texts-2": "Konsumsi dihitung dari sensor massa udara (udara dibagi 14,7). Biasanya akurat sekitar 5 hingga 10 %; saat meluncur dengan suplai bahan bakar terputus, nilainya sedikit terlalu tinggi.",
+ "c-formatted-texts-3": "Konsumsi diperkirakan dari tekanan intake manifold, suhu udara masuk, dan putaran mesin dengan asumsi efisiensi volumetrik {} %. Ini perkiraan kasar; bisa disesuaikan dengan satu tangki penuh.",
+ "c-formatted-texts-4": "Konsumsi diperkirakan dari sensor massa udara. Mesin diesel bekerja dengan banyak udara berlebih, jadi ini hanya perkiraan kasar yang bisa jauh terlalu tinggi.",
+ "c-formatted-texts-5": "Konsumsi dari laju bahan bakar yang dilaporkan unit kontrol sendiri. Ini sumber paling akurat.",
+ "c-formatted-texts-6": "Konsumsi tidak bisa diukur: laju bahan bakar (PID 5E), massa udara (PID 10), atau tekanan intake manifold dengan kapasitas mesin tidak tersedia.",
+ "c-formatted-texts-7": "Bukan tegangan istirahat",
+ "c-formatted-texts-8": "Belum cukup berkendara untuk menilai gaya mengemudi.",
+ "c-formatted-texts-9": "Pada diesel nilainya juga jauh terlalu tinggi.",
+ "c-formatted-texts-10": "Sejauh ini semuanya baik.",
+ "c-formatted-texts-11": "Matikan mesin dan semua konsumen listrik, lalu ukur lagi setelah minimal 30 menit.",
+ "c-formatted-texts-12": "Tips: mengantisipasi, melepas gas lebih awal, dan berakselerasi halus paling menghemat.",
+ "c-formatted-texts-13": "Tips: naikkan gigi lebih awal. Kebanyakan mesin paling hemat antara 1500 dan 2500 rpm.",
+ "c-formatted-texts-14": "Tips: matikan mesin saat menunggu lama. Saat idle mobil menghabiskan bahan bakar tanpa bergerak.",
+ "c-formatted-texts-15": "Agar waktunya berguna diperlukan minimal 5 pembacaan per detik. Untuk itu, baca hanya kecepatan selama pengukuran.",
+ "c-formatted-texts-16": "Gaya mengemudi sangat tenang dan hemat.",
+ "c-formatted-texts-17": "{} V pada {} rpm",
+ "c-formatted-texts-18": "Terukur {} V",
+ "c-formatted-texts-19": "{} akselerasi kuat dan {} pengereman keras, {} % waktu berhenti dengan mesin menyala.",
+ "c-formatted-texts-20": "{} pembacaan per detik, jadi waktunya akurat sekitar plus/minus {} dtk. Kecepatan lewat OBD berasal dari sensor kecepatan roda dan bertahap dalam km/h bulat; roda yang selip atau terkunci membuatnya meleset. Ukurlah hanya di tempat yang diizinkan dan aman, misalnya di lintasan tertutup.",
+ "c-formatted-texts-21": "{} % waktu berkendara di atas {} rpm."
+}

@@ -67,7 +67,7 @@ Bu, `caruspex_cli help` komutunun çıktısıdır:
 
 ## Bilmekte fayda var
 
-- `clear` ve `j1939 --clear`, arıza belleğini **sormadan** siler, çünkü komutun kendisi karardır. Önce
+- `clear` ve `j1939 --clear`, arıza belleğini ancak `y` yanıtını verdikten sonra siler. `--yes` bu soruyu atlar, betikler içindir. Önce
   [silmenin ne yaptığını](Faults-and-what-to-do.md#clearing-faults) okuyun. Diğer tüm komutlar yalnızca okur;
   `mcp` ile silmeye önce izin verilmesi gerekir.
 - `caruspex_cli mcp`, [yapay zekâ programları](AI-programs.md) içindir. Terminalde yalnızca bekler.

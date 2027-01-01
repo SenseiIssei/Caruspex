@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Telefony a tablety
 
 Aplikace pro telefon je stejný program jako na počítači, jen s rozložením pro malé obrazovky. Aplikace pro Android už přečetla
@@ -7,7 +7,7 @@ přes Bluetooth LE. Proto každá zpráva pomůže.
 
 ## Android
 
-Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte ji podle stránky [Instalace](Installation.md#android).
+Potřebuje Android 8 nebo novější na 64bitovém zařízení ARM. Nainstalujte ji podle stránky [Instalace](Installation.md#android).
 
 | Funguje | Nefunguje |
 |---|---|
@@ -26,7 +26,7 @@ Potřebuje Android 7 nebo novější na 64bitovém zařízení ARM. Nainstalujte
   [kalibrace](Garage-and-backup.md#calibration) běží dál, když přepnete do jiné aplikace nebo vypnete obrazovku. Ukazuje to tiché
   oznámení. Všechny ostatní stránky se zastaví. **Pokračovat v běhu na pozadí** v nastavení tohle vypne.
 - **Soubory**: záznamy a protokoly jsou ve vlastní složce dokumentů aplikace. Zprávy jsou stránky HTML.
-- **Aktualizace**: aplikace ukáže, že existuje nová verze, a otevře stránku vydání.
+- **Aktualizace**: aplikace ukáže, že existuje nová verze, a prohlížeč stáhne APK; otevřením se nainstaluje.
 
 Rozhraní CAN a ENET přes Wi-Fi jsou zatím vyzkoušené jen se simulovanými zařízeními, na Androidu i na iPhonu.
 

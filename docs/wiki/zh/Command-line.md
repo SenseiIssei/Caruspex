@@ -13,7 +13,7 @@ caruspex_cli read --demo
 caruspex_cli ports
 caruspex_cli read --port COM5
 
-# WLAN 适配器，以及用网线连接的 BMW
+# Wi-Fi 适配器，以及用网线连接的 BMW
 caruspex_cli read --tcp 192.168.0.10
 caruspex_cli ecus --enet auto
 
@@ -40,11 +40,11 @@ caruspex_cli kkl --port COM3 --address 01 --groups 1,2,3
 # 某款车型的厂家数值
 caruspex_cli custom --pack "obdb:toyota prius 2018"
 
-# 记录一次会话，以后回放
+# 录制一次会话，以后回放
 caruspex_cli read --port COM5 --record session.jsonl
 caruspex_cli read --replay session.jsonl
 
-# 把记录变成演示用的车
+# 把录制文件变成演示用的车
 caruspex_cli pack-from-recording session.jsonl -o mycar.json
 caruspex_cli read --demo-pack mycar.json
 
@@ -66,7 +66,7 @@ caruspex_cli j1939 --port COM5
 
 ## 须知
 
-- `clear` 和 `j1939 --clear` 会**不经询问**直接清除故障存储器，因为敲下命令本身就是决定。请先阅读[清除会有什么后果](Faults-and-what-to-do.md#clearing-faults)。其他所有命令都只读取；使用 `mcp` 时，清除必须事先获得允许。
+- `clear` 和 `j1939 --clear` 只有在您回答 `y` 之后才会清除故障存储器。在脚本中可用 `--yes` 跳过询问。请先阅读[清除会有什么后果](Faults-and-what-to-do.md#clearing-faults)。其他所有命令都只读取；使用 `mcp` 时，清除必须事先获得允许。
 - `caruspex_cli mcp` 是给 [AI 程序](AI-programs.md)用的。在终端里它只会等待。
 - 当 `status` 和 `misfires` 无法读取时，`ecus --json` 会为它们给出 `null` 并附上原因。
 - `-v` 会隐藏 VIN、序列号和地址，所以它输出的行可以直接贴出来。加上 `--include-vin` 则全部显示。
@@ -93,7 +93,7 @@ caruspex_cli j1939 --port COM5
 |---|---|
 | `--demo` | 连接演示车辆 |
 | `--port <port\|auto>`, `--tcp <host:port>`, `--bluetooth <address\|auto>`, `--enet <address\|auto>`, `--can <spec>` | 启动时连接 |
-| `--replay <file.jsonl>` | 回放一段记录 |
+| `--replay <file.jsonl>` | 回放一段录制 |
 | `--report <file>` | 连接后生成报告，然后退出 |
 | `--page <name>` | 打开指定页面，例如 `faults` 或 `live` |
 | `--mode <beginner\|pro>`, `--language <code>`, `--theme <dark\|light>` | 仅对本次运行生效 |

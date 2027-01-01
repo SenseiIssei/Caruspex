@@ -1,7 +1,8 @@
 //! The commands of caruspex_cli. Every text and every JSON field is the one
 //! of the C++ version.
 
-use caruspex_data::dtc::{brand_for_codes, lookup_dtc};
+use caruspex_data::dtc::{FaultUnit, brand_for_codes, lookup_dtc, lookup_fault};
+use caruspex_data::dtc_location::locate_dtc;
 use caruspex_data::severity::severity_label;
 use caruspex_link::Elm327;
 use caruspex_protocols::{Fault, LiveValue, Obd2, VehicleStatus};
@@ -32,7 +33,7 @@ pub(crate) use custom::{
 pub(crate) use did::{parse_dids, uds_did};
 pub(crate) use health::health;
 pub(crate) use health::{HealthRun, fault_level, run_health};
-pub(crate) use kkl::{kkl, kkl_check, tp20};
+pub(crate) use kkl::{kkl, kkl_check, kline, tp20};
 pub(crate) use lifetime::lifetime;
 pub(crate) use live::{clear, live};
 pub(crate) use log::{LogPids, log, parse_log_pids};
@@ -158,6 +159,20 @@ pub(crate) fn read_vin_context(obd: &mut Obd2) -> VinContext {
     c
 }
 
+/// "What it can be: ...; ...", the usual causes of a fault in one line, the
+/// likeliest `most` of them.
+pub(crate) fn could_be(code: &str, brand: &str, unit: FaultUnit, most: usize) -> Option<String> {
+    let mut causes = lookup_fault(code, brand, unit).causes;
+    causes.truncate(most);
+    (!causes.is_empty()).then(|| {
+        format!(
+            "{}: {}",
+            caruspex_i18n::l("Was es sein kann", "What it can be"),
+            causes.join("; ")
+        )
+    })
+}
+
 /// The fault text, with the meaning for the brand where it differs.
 fn fault_text(code: &str, brand: &str) -> String {
     lookup_dtc(code, brand).text
@@ -184,12 +199,23 @@ fn json_faults(json: &mut JsonWriter, faults: &[Fault], brand: &str) {
     json.key("faults").begin_array();
     for f in faults {
         let info = lookup_dtc(&f.code, brand);
+        let part = locate_dtc(&f.code, brand)
+            .part
+            .map(|p| p.label())
+            .unwrap_or_default();
         json.begin_object()
             .field("code", &f.code)
             .field("kind", &f.kind)
             .field("text", &info.text)
             .field("severity", severity_label(info.severity))
-            .field("system", &info.system_name);
+            .field("system", &info.system_name)
+            .field("part", &part)
+            .key("causes")
+            .begin_array();
+        for cause in &info.causes {
+            json.value(cause);
+        }
+        json.end_array();
         if !f.ecu_source.is_empty() {
             json.field("ecu", &f.ecu).field("ecuSource", &f.ecu_source);
         }

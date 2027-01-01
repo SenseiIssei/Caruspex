@@ -27,6 +27,10 @@
 
 على Linux يظهر المحوّل باسم `/dev/ttyUSB0` أو `/dev/ttyACM0`. يجب أن يكون مستخدمك في المجموعة `dialout` (راجع [التثبيت](install.md)). على macOS يظهر باسم `/dev/cu.usbserial-...` أو `/dev/cu.wchusbserial...`.
 
+## محوّل OpenDIAG {#opendiag}
+
+[محوّل OpenDIAG](https://github.com/maximus64/opendiag-firmware) لوحة مفتوحة المصدر بمعالج ESP32-S3 تتحدث بلغة ELM327 عبر USB. يستخدم Caruspex منفذ USB الأول، وهو وصلة بيانات ELM327. المنفذ الثاني هو وحدة التصحيح الخاصة بالمحوّل. لا يعرضه Caruspex ولا يفتحه أبدًا، لأن موجّه أوامره يستطيع تغيير وضع المحوّل والتحكم في دبابيسه. تصميم اللوحة موجود في [opendiag-hardware](https://github.com/maximus64/opendiag-hardware).
+
 ## مشكلات شائعة
 
 - **لا يظهر أي منفذ**: التعريف مفقود أو الكابل للشحن فقط.

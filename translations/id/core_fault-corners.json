@@ -1,0 +1,15 @@
+{
+ "c-fault-corners-1": "bank %1",
+ "c-fault-corners-2": "silinder %1",
+ "c-fault-corners-3": "sisi pengemudi",
+ "c-fault-corners-4": "depan",
+ "c-fault-corners-5": "depan kiri",
+ "c-fault-corners-6": "depan kanan",
+ "c-fault-corners-7": "kiri",
+ "c-fault-corners-8": "sisi penumpang",
+ "c-fault-corners-9": "belakang",
+ "c-fault-corners-10": "belakang kiri",
+ "c-fault-corners-11": "belakang kanan",
+ "c-fault-corners-12": "kanan",
+ "c-fault-corners-13": "sensor %1"
+}

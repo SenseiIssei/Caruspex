@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # První připojení
 
 Potřebujete auto, [adaptér](Choosing-an-adapter.md) a asi pět minut. Nemáte po ruce auto? Vezměte si
@@ -7,7 +7,8 @@ Potřebujete auto, [adaptér](Choosing-an-adapter.md) a asi pět minut. Nemáte 
 ## Krok za krokem
 
 1. **Najděte zásuvku.** Je na dosah řidiče, obvykle pod palubní deskou poblíž sloupku řízení. Průvodce nastavením
-   ukáže obrázek; u {{sockets}} modelových generací zná přesné místo.
+   ukáže obrázek; u {{sockets}} modelových generací zná přesné místo. Obrázek vždy ukazuje auto s volantem vlevo. Pokud ho máte
+   vpravo, hledejte na té straně.
 2. **Zasuňte adaptér.**
 3. **Zapněte zapalování.** Motor může běžet, ale nemusí.
 4. V Caruspexu otevřete **Připojit** a stiskněte **Hledat adaptéry**. Caruspex vypíše, co našel na USB a Bluetooth.

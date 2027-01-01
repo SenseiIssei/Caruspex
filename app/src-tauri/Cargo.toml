@@ -27,6 +27,8 @@ crate-type = ["cdylib", "rlib"]
 [features]
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
+# --demo-clock, for developers: docs/demo-clock.md
+demo-clock = []
 
 [build-dependencies]
 tauri-build = { version = "2.8", features = [] }
@@ -71,7 +73,7 @@ tauri-plugin-opener = "2.7.3"
 tauri-plugin-single-instance = "2"
 
 # The updater and the problem report talk to the internet. iOS has no updater
-# (update.rs) and sends with URLSession of the system (problem/url_session.rs),
+# (update.rs) and sends with URLSession of the system (url_session.rs),
 # so the app there brings no HTTPS and no encryption of its own.
 [target.'cfg(not(target_os = "ios"))'.dependencies]
 # The cryptography is ring, named in https.rs. The feature "rustls" of ureq
@@ -136,12 +138,13 @@ plist = "1.10.3"
 
 [target.'cfg(target_os = "ios")'.dependencies]
 # The screen and the look of the status bar (ios.rs) and URLSession for the
-# problem report (problem/url_session.rs); tauri links all of them already.
+# problem report and the update check (url_session.rs); tauri links all of them already.
 block2 = "0.6.2"
 objc2 = "0.6.4"
 objc2-foundation = { version = "0.3.2", default-features = false, features = [
     "std",
     "block2",
+    "NSBundle",
     "NSData",
     "NSDate",
     "NSDictionary",

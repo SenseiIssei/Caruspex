@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: bbd42c89 -->
 # Données et générateurs
 
 Le savoir de Caruspex se trouve dans des fichiers texte. Des scripts Python les transforment en tables Rust, intégrées au programme. **Ne modifiez jamais un fichier dans un dossier `generated`** : changez sa source et lancez le générateur. La CI compare les deux.
@@ -13,6 +13,7 @@ Le savoir de Caruspex se trouve dans des fichiers texte. Des scripts Python les 
 | Codes moteur | `data/engines/` | `tools/gen_engines.py` |
 | Codes constructeur du VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | Dimensions | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| Noms chinois, japonais et coréens des voitures | `data/names/` | `tools/gen_names.py` |
 | Formes de carrosserie pour la vue 3D | `data/shapes/` | `tools/gen_shapes.py` |
 | Rappels | les autorités | `tools/gen_recalls.py` |
 | Voitures testées | `data/tested.json` | `tools/readme_languages.py` |

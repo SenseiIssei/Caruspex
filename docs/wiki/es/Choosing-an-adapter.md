@@ -1,4 +1,4 @@
-<!-- en: a4cba64b -->
+<!-- en: 080778ad -->
 # Elegir un adaptador
 
 El adaptador es el conector entre la toma de diagnosis del coche y tu ordenador o móvil. Cuál te sirve depende del
@@ -8,7 +8,7 @@ El adaptador es el conector entre la toma de diagnosis del coche y tu ordenador 
 
 | Tu coche | Qué te sirve |
 |---|---|
-| Casi cualquier coche: gasolina desde 2001 y diésel desde 2004 en Europa, desde 1996 en EE. UU. | un adaptador **ELM327** por USB, Bluetooth o Wi-Fi, o un **OBDLink** |
+| Casi cualquier coche: gasolina desde 2001 y diésel desde 2004 en Europa, desde 1996 en EE. UU., [Japón, China y Corea](Vehicles-and-coverage.md#japan-china-and-korea) unos años después | un adaptador **ELM327** por USB, Bluetooth o Wi-Fi, o un **OBDLink** |
 | VW, Audi, Seat y Skoda de 1990 a 2004 aproximadamente | un **cable KKL** (VAG 409.1), mejor con chip FTDI: llega a todas las unidades de control |
 | BMW y Mini a partir de la serie F (2008 aproximadamente) | un adaptador ELM327, o un **cable ENET** para todas las unidades de control |
 | BMW serie E, para las unidades de control por la línea K | un **cable K+DCAN** en posición línea K, consulta [VW y BMW antiguos](Older-VW-and-BMW-cars.md) |

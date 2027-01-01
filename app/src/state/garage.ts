@@ -2,13 +2,15 @@
 // VIN, with the history of its checks, its trips, a fuel log and its service
 // plan. The backend only stores the file; the rules live here.
 import { call } from "../api";
-import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow } from "../api";
+import type { AdapterKey, CarFingerprint, ConnectRoute, FuelSearchOutcome, GarageBoard, GarageCar, GarageChainStage, GarageCheck, GarageCleared, GarageFuel, GarageFuelSource, GarageOwnValues, GarageRepair, GarageScan, GarageService, GarageSnapshotCar, GarageTrip, MonitorRow, UsualRow } from "../api";
 import { t, tn } from "../i18n";
 import { toast } from "../components/Toast";
 import { createStore, useStore } from "../lib/store";
 import { distance } from "../lib/units";
 import { isShortVin } from "../lib/vin";
+import { isModelHere, isWayHere } from "./backupPlaces";
 import { joinLimits, withReading } from "./limitHistory";
+import { joinUsual, withUsual } from "./usualValues";
 import { carValue, connectGarage, fuelLogConsumptionOf, type CarValueName } from "./carAccess";
 
 const G = "caruspex::Garage";
@@ -440,6 +442,7 @@ function addSession(stored: GarageCar[], session: GarageCar[]): GarageCar[] {
     joined.services = [...before.services, ...now.services.filter((s) => !before.services.some((b) => b.title === s.title))];
     if (before.scans && now.scans) joined.scans = joinScans(before.scans, now.scans);
     if (before.limits && now.limits) joined.limits = joinLimits(before.limits, now.limits);
+    if (before.usual && now.usual) joined.usual = joinUsual(before.usual, now.usual);
     if (before.repairs && now.repairs) joined.repairs = joinRepairs(before.repairs, now.repairs);
     if (before.fingerprint && now.fingerprint) joined.fingerprint = mergeFingerprint(before.fingerprint, now.fingerprint);
     cars[i] = joined;
@@ -554,6 +557,14 @@ export function addLimits(vin: string, rows: MonitorRow[], when = isoNow()): voi
   });
 }
 
+// The warm idle values of a health check, for what is usual for this car.
+export function addUsual(vin: string, rows: UsualRow[], when = isoNow()): void {
+  changeCar(vin, (car) => {
+    const usual = withUsual(car.usual, rows, when);
+    return usual && { ...car, usual };
+  });
+}
+
 export function setNote(vin: string, note: string): void {
   changeCar(vin, (car) => ({ ...car, note }));
 }
@@ -568,6 +579,33 @@ export function setTankLitres(id: string, litres: number | undefined): void {
     if (car.tankLitres === litres) return car;
     return { ...rest, tankLitres: litres, tankSizeSource: "user" };
   });
+}
+
+/** What counts as the level at which the fuel sender ends, in percent. */
+export const isEmptyReading = (v: unknown): v is number => typeof v === "number" && v >= 0 && v < 100;
+/** What counts as fuel below empty, in litres. */
+export const isReserve = (v: unknown): v is number => typeof v === "number" && Number.isFinite(v) && v >= 0;
+
+// The level at which the fuel sender ends. Undefined removes it, and 0 counts.
+export function setFuelEmptyReading(id: string, percent: number | undefined): void {
+  changeCar(id, (car) => {
+    const { "fuel_empty_reading_percent:012F": _old, ...rest } = car;
+    return isEmptyReading(percent) ? { ...rest, "fuel_empty_reading_percent:012F": percent } : rest;
+  });
+}
+
+// The reserve below empty as the owner entered it. Undefined forgets it.
+export function setFuelReserve(id: string, litres: number | undefined): void {
+  changeCar(id, (car) => {
+    const { "fuel_reserve_below_empty_litres:012F": _old, ...rest } = car;
+    return isReserve(litres) ? { ...rest, "fuel_reserve_below_empty_litres:012F": litres } : rest;
+  });
+}
+
+// The tank gave this much below empty. Only more than before changes it.
+export function learnFuelReserve(id: string, litres: number): void {
+  const known = findCar(id)?.["fuel_reserve_below_empty_litres:012F"];
+  if (isReserve(litres) && litres > (known ?? 0)) setFuelReserve(id, litres);
 }
 
 // The fuel of the engine (1 petrol, 2 diesel) and its displacement in litres,
@@ -607,7 +645,20 @@ export function setXrayModel(vin: string, path: string, turned: boolean): void {
 export function setOwnValues(vin: string, values: GarageOwnValues): void {
   changeCar(vin, (car) => {
     const { ownValues: _values, ...rest } = car;
-    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 ? { ...rest, ownValues: values } : rest;
+    return values.off.length + values.along.length + values.standIns.length + (values.keep?.length ?? 0) > 0 || Object.keys(values.chains ?? {}).length > 0 || values.collectFuelData === true || values.integratorOff === true ? { ...rest, ownValues: values } : rest;
+  });
+}
+
+// Per car: background collection of fuel and distance data, and whether the
+// shared integrator runs. Kept with the car's own values.
+export function setFuelData(vin: string, change: { collectFuelData?: boolean; integratorOff?: boolean }): void {
+  changeCar(vin, (car) => {
+    const { ownValues, ...rest } = car;
+    const next: GarageOwnValues = { off: [], along: [], standIns: [], ...(ownValues ?? {}), ...change };
+    if (!next.collectFuelData) delete next.collectFuelData;
+    if (!next.integratorOff) delete next.integratorOff;
+    const empty = next.off.length + next.along.length + next.standIns.length + (next.keep?.length ?? 0) === 0 && Object.keys(next.chains ?? {}).length === 0 && !next.collectFuelData && !next.integratorOff;
+    return empty ? rest : { ...rest, ownValues: next };
   });
 }
 
@@ -624,7 +675,7 @@ export function setBoards(vin: string, boards: GarageBoard[]): void {
 
 // The kinds of connection worth remembering; the demo car and recordings
 // need no search.
-export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet"];
+export const REMEMBERED_KINDS = ["serial", "tcp", "ble", "can", "enet", "kkl"];
 
 // Notes the way the connection to this car went, for the next connect.
 export function rememberConnection(vin: string, route: ConnectRoute | null, adapter: string): void {
@@ -1050,10 +1101,46 @@ function joinScans(mine: GarageScan[], more: GarageScan[]): GarageScan[] {
     .slice(-MAX_SCANS);
 }
 
+// The override chains of a car as they are stored: a stage that does not fit
+// is left out. The backend reads the file strictly, and one bad stage must not
+// keep a whole backup from being read.
+export function cleanChains(raw: unknown): Record<string, GarageChainStage[]> {
+  const chains: Record<string, GarageChainStage[]> = {};
+  if (!raw || typeof raw !== "object") return chains;
+  const finite = (v: unknown, otherwise: number) => (typeof v === "number" && Number.isFinite(v) ? v : otherwise);
+  for (const [target, list] of Object.entries(raw)) {
+    if (!/^(pid|spn|val):./.test(target) || !Array.isArray(list)) continue;
+    const ids = new Set<string>();
+    const stages = (list as Partial<GarageChainStage>[]).flatMap((st): GarageChainStage[] => {
+      if (!st || typeof st.id !== "string" || !st.id || ids.has(st.id)) return [];
+      ids.add(st.id);
+      const helpers = (Array.isArray(st.helpers) ? st.helpers : [])
+        .filter((h) => typeof h?.name === "string" && h.name.trim() !== "" && typeof h.equation === "string")
+        .map((h) => ({ name: h.name, equation: h.equation, ...(h.keepState === true ? { keepState: true } : {}) }));
+      return [
+        {
+          id: st.id,
+          owner: typeof st.owner === "string" && st.owner ? st.owner : "user",
+          ...(typeof st.formula === "string" && st.formula ? { formula: st.formula } : {}),
+          ...(helpers.length > 0 ? { helpers } : {}),
+          ...(typeof st.source === "string" && /^(own|pack)\|/.test(st.source) ? { source: st.source } : {}),
+          factor: finite(st.factor, 1),
+          offset: finite(st.offset, 0),
+          enabled: st.enabled !== false,
+          ...(st.keepState === true ? { keepState: true } : {}),
+        },
+      ];
+    });
+    if (stages.length > 0) chains[target] = stages;
+  }
+  return chains;
+}
+
 // The backend reads the garage file strictly, so nothing of another kind may
 // get into it from a backup.
 function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
   const texts = (list: unknown): string[] => (Array.isArray(list) ? list.filter((x) => typeof x === "string") : []);
+  const chains = cleanChains(v.chains);
   return {
     off: texts(v.off),
     along: texts(v.along),
@@ -1061,6 +1148,9 @@ function joinOwnValues(v: Partial<GarageOwnValues>): GarageOwnValues {
     standIns: (Array.isArray(v.standIns) ? v.standIns : [])
       .filter((s) => Number.isInteger(s?.pid) && typeof s.value === "string")
       .map((s) => ({ pid: s.pid, value: s.value, always: s.always === true })),
+    ...(Object.keys(chains).length > 0 ? { chains } : {}),
+    ...(v.collectFuelData === true ? { collectFuelData: true } : {}),
+    ...(v.integratorOff === true ? { integratorOff: true } : {}),
   };
 }
 
@@ -1100,6 +1190,8 @@ const BACKUP_LOADING = {
   xrayModelTurned: "restore",
   tankLitres: "restore",
   tankSizeSource: "restore",
+  "fuel_empty_reading_percent:012F": "restore",
+  "fuel_reserve_below_empty_litres:012F": "restore",
   engineFuel: "restore",
   displacementLitres: "restore",
   fuelSource: "restore",
@@ -1112,6 +1204,7 @@ const BACKUP_LOADING = {
   checks: "union",
   scans: "union",
   limits: "union",
+  usual: "union",
   repairs: "union",
   dedicatedAdapters: "union",
   cleared: "keep",
@@ -1145,10 +1238,12 @@ const RESTORE_FIELDS: Record<RestoreField, { name: CarValueName; valid: (v: unkn
   note: { name: "Note", valid: isFilledText },
   bodyStyle: { name: "BodyStyle", valid: (v) => Number.isInteger(v) && (v as number) >= 0 },
   model: { name: "Model", valid: isFilledText },
-  xrayModel: { name: "XrayModel", valid: (v) => typeof v === "string" && v !== "" && /\.(glb|gltf)$/i.test(v) && !/^[\\/]{2}/.test(v) },
+  xrayModel: { name: "XrayModel", valid: isModelHere },
   xrayModelTurned: { name: "XrayModel", valid: (v) => typeof v === "boolean" },
   tankLitres: { name: "TankCapacity", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 },
   tankSizeSource: { name: "TankSizeSource", valid: (v) => v === "user" || v === "derived" },
+  "fuel_empty_reading_percent:012F": { name: "FuelEmptyReading", valid: isEmptyReading },
+  "fuel_reserve_below_empty_litres:012F": { name: "FuelReserveBelowEmpty", valid: isReserve },
   engineFuel: { name: "FuelType", valid: (v) => v === 1 || v === 2 },
   displacementLitres: { name: "Displacement", valid: (v) => typeof v === "number" && Number.isFinite(v) && v > 0 && v <= 8 },
   fuelSource: { name: "FuelSource", valid: (v) => cleanFuelSource(v) !== undefined },
@@ -1187,6 +1282,8 @@ export interface GarageRecordNotice {
 export interface GarageImportReport {
   changes: GarageRecordChange[];
   notices: GarageRecordNotice[];
+  // The garage as it would be with the backup.
+  cars?: GarageCar[];
 }
 
 // The valid single values of a car out of a backup, as the backup gives them.
@@ -1323,8 +1420,13 @@ function mergeItems(field: MergeField, value: unknown): MergeItem[] | undefined 
   for (const s of own.standIns) {
     items.push({ key: "standIn:" + s.pid, label: s.pid.toString(16).toUpperCase().padStart(4, "0"), value: s });
   }
+  for (const [target, stages] of Object.entries(own.chains ?? {})) items.push({ key: "chain:" + target, label: target, value: stages });
+  // Older backups do not know these two, so only what is set counts.
+  for (const key of FUEL_SWITCHES) if (own[key]) items.push({ key, label: key, value: true });
   return items;
 }
+
+const FUEL_SWITCHES = ["collectFuelData", "integratorOff"] as const;
 
 const boardName = (b: GarageBoard): string => (typeof b.name === "string" ? b.name : "");
 
@@ -1419,6 +1521,10 @@ function mergeList(
   for (const s of own.standIns) out.standIns.push((replaced.get("standIn:" + s.pid)?.value as StandIn | undefined) ?? s);
   for (const a of added) if (a.key.startsWith("standIn:")) out.standIns.push(a.value as StandIn);
   if (out.keep!.length === 0) delete out.keep;
+  const chains = { ...own.chains };
+  for (const item of [...replaced.values(), ...added]) if (item.key.startsWith("chain:")) chains[item.key.slice(6)] = item.value as GarageChainStage[];
+  if (Object.keys(chains).length > 0) out.chains = chains;
+  for (const key of FUEL_SWITCHES) if (own[key] || added.some((a) => a.key === key)) out[key] = true;
   return out;
 }
 
@@ -1558,12 +1664,12 @@ function ownWords(c: Partial<GarageCar>): Partial<GarageCar> {
   const text = (v: unknown): v is string => typeof v === "string" && v !== "";
   if (text(c.model)) out.model = c.model;
   if (text(c.vinUnit)) out.vinUnit = c.vinUnit;
-  if (text(c.xrayModel) && /\.(glb|gltf)$/i.test(c.xrayModel) && !/^[\\/]{2}/.test(c.xrayModel)) {
+  if (isModelHere(c.xrayModel)) {
     out.xrayModel = c.xrayModel;
     if (c.xrayModelTurned === true) out.xrayModelTurned = true;
   }
   const way = c.connection;
-  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device)) {
+  if (way && REMEMBERED_KINDS.includes(way.kind) && text(way.device) && isWayHere(way)) {
     const count = (v: unknown): v is number => Number.isInteger(v) && (v as number) > 0;
     out.connection = {
       kind: way.kind,
@@ -1732,6 +1838,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
         ...(Array.isArray(c.boards) && c.boards.length ? { boards: c.boards } : {}),
         ...(c.ownValues && typeof c.ownValues === "object" ? { ownValues: joinOwnValues(c.ownValues) } : {}),
         ...(c.limits?.times?.length ? { limits: joinLimits({ times: [], tests: [] }, c.limits) } : {}),
+        ...(Array.isArray(c.usual) && c.usual.length ? { usual: joinUsual([], c.usual) } : {}),
         ...ownWords(c),
         ...restoredValues(c),
         ...clearing(c.cleared),
@@ -1790,6 +1897,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     }
     if (car.scans) mine.scans = joinScans(mine.scans ?? [], car.scans);
     if (car.limits) mine.limits = joinLimits(mine.limits, car.limits);
+    if (car.usual) mine.usual = joinUsual(mine.usual, car.usual);
     if (car.cleared && car.cleared.when > (mine.cleared?.when ?? "")) mine.cleared = car.cleared;
     if (car.repairs) mine.repairs = joinRepairs(mine.repairs, car.repairs);
     restoreCarSettings(entry, raw, car, mine, report, mode);
@@ -1804,6 +1912,7 @@ function readGarageImport(text: string, mode: GarageImportMode): number {
     }
     count++;
   }
-  if (!mode.preview) commit(cars);
+  if (mode.preview) report.cars = cars;
+  else commit(cars);
   return count;
 }

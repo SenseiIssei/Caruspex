@@ -1,4 +1,4 @@
-<!-- en: 01a969fb -->
+<!-- en: bbd42c89 -->
 # البيانات والمولّدات
 
 معرفة Caruspex محفوظة في ملفات نصية. تحولها سكربتات Python إلى جداول Rust تُدمج في البرنامج. **لا تعدّل أبداً ملفاً في
@@ -14,6 +14,7 @@
 | رموز المحركات | `data/engines/` | `tools/gen_engines.py` |
 | رموز الشركات المصنّعة في VIN | `data/wmi/` | `tools/gen_wmi.py` |
 | الأبعاد | `data/dimensions_manual.csv`, `data/wikidata/`, `data/rdw/` | `tools/gen_dimensions.py` |
+| أسماء السيارات بالصينية واليابانية والكورية | `data/names/` | `tools/gen_names.py` |
 | أشكال الهياكل للعرض ثلاثي الأبعاد | `data/shapes/` | `tools/gen_shapes.py` |
 | الاستدعاءات | الجهات الرسمية | `tools/gen_recalls.py` |
 | السيارات المجرَّبة | `data/tested.json` | `tools/readme_languages.py` |

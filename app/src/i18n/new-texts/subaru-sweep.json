@@ -1,0 +1,26 @@
+[
+ {
+  "context": "caruspex::EcuPage",
+  "de": "Subaru: alle üblichen Adressen (langsamer, findet mehr)",
+  "en": "Subaru: all usual addresses (slower, finds more)",
+  "tr": {
+   "es": "Subaru: todas las direcciones habituales (más lento, encuentra más)",
+   "fr": "Subaru : toutes les adresses habituelles (plus lent, trouve plus)",
+   "pt": "Subaru: todos os endereços habituais (mais lento, encontra mais)",
+   "it": "Subaru: tutti gli indirizzi abituali (più lento, trova di più)",
+   "nl": "Subaru: alle gebruikelijke adressen (langzamer, vindt meer)",
+   "pl": "Subaru: wszystkie typowe adresy (wolniej, znajduje więcej)",
+   "cs": "Subaru: všechny obvyklé adresy (pomaleji, najde více)",
+   "ru": "Subaru: все обычные адреса (медленнее, находит больше)",
+   "uk": "Subaru: усі звичні адреси (повільніше, знаходить більше)",
+   "tr": "Subaru: tüm olağan adresler (daha yavaş, daha fazlasını bulur)",
+   "ar": "Subaru: كل العناوين المعتادة (أبطأ، يجد المزيد)",
+   "zh": "斯巴鲁：全部常用地址（较慢，能找到更多控制单元）",
+   "ja": "Subaru: 通常のアドレスすべて (時間がかかりますが、より多く見つかります)",
+   "ko": "Subaru: 일반적인 주소 모두(더 느리지만 더 많이 찾음)",
+   "hi": "Subaru: सभी सामान्य एड्रेस (धीमा, ज़्यादा ढूँढता है)",
+   "id": "Subaru: semua alamat umum (lebih lambat, menemukan lebih banyak)",
+   "he": "Subaru: כל הכתובות הרגילות (איטי יותר, מוצא יותר)"
+  }
+ }
+]

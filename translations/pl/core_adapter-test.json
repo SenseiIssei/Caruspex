@@ -1,0 +1,23 @@
+{
+ "c-adapter-test-1": "AT@1 zgłasza: %1",
+ "c-adapter-test-2": "ATI zgłasza: %1",
+ "c-adapter-test-3": "Dopisz do zapytania liczbę oczekiwanych odpowiedzi (np. 0100 1). Adapter nie czeka wtedy na kolejne sterowniki: tutaj %1 zamiast %2 ms.",
+ "c-adapter-test-4": "Zestaw poleceń jak %1. Odpowiedzi inne niż w oryginale: %2.",
+ "c-adapter-test-5": "ELM Electronics nigdy nie wydało wersji v1.5. Pojawia się prawie wyłącznie na klonach.",
+ "c-adapter-test-6": "Na wszystkie sprawdzone polecenia do v2.0 adapter odpowiada jak oryginał.",
+ "c-adapter-test-7": "Prawdopodobnie klon, który podaje się za %1, ale zachowuje się jak %2: poleceń od %3 brakuje albo odpowiedzi są inne.",
+ "c-adapter-test-8": "Prawdopodobnie klon: zgłasza v1.5, wersję, której oryginał nigdy nie miał, i zachowuje się jak ELM327 %1.",
+ "c-adapter-test-9": "Czas odpowiedzi na 0100: średnio %1 ms (liczba prób: %2)",
+ "c-adapter-test-10": "STDI zgłasza: %1",
+ "c-adapter-test-11": "STI zgłasza: %1",
+ "c-adapter-test-12": "Układ STN (%1): to nie ELM327 ani klon, lecz osobny, zgodny układ firmy ScanTool.net. Na polecenia ELM327 odpowiada jak %2.",
+ "c-adapter-test-13": "Na zmyślone polecenie ATQX adapter odpowiada OK zamiast ?.",
+ "c-adapter-test-14": "Adapter przedstawia się jako %1, ale potwierdza też polecenia, które nie istnieją. Dlatego nie da się wiarygodnie sprawdzić, jakie funkcje naprawdę ma. To typowe dla prostych klonów.",
+ "c-adapter-test-15": "Adapter potrafi więcej, niż sugeruje podana wersja %1 (jak %2). Oryginał by tego nie potrafił; najpewniej to inne oprogramowanie układowe.",
+ "c-adapter-test-16": "Adapter nie podaje rozpoznawalnej wersji ELM327. Na polecenia odpowiada jak ELM327 %1.",
+ "c-adapter-test-17": "Zachowanie pasuje do prawdziwego ELM327 %1 (sprawdzono polecenia do v2.0). Dobrze zrobionego klonu nie da się jednak z zewnątrz odróżnić z całą pewnością.",
+ "c-adapter-test-18": "Zachowanie pasuje do prawdziwego ELM327 %1. Dobrze zrobionego klonu nie da się jednak z zewnątrz odróżnić z całą pewnością.",
+ "c-adapter-test-19": "Zgłoszonej wersji %1 nie ma wśród wersji oryginału znanych programowi Caruspex.",
+ "c-adapter-test-20": "Napięcie w gnieździe OBD: %1 V",
+ "c-adapter-test-21": "Z liczbą odpowiedzi (0100 1): średnio %1 ms"
+}

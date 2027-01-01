@@ -718,5 +718,10 @@
   "id": "c3605",
   "de": "Das Modell zu dieser Rahmennummer hat der Katalog noch nicht.",
   "en": "The catalog does not have the model of this frame number yet."
+ },
+ {
+  "id": "c3606",
+  "de": "Der OpenDIAG-Adapter hat keinen Datenport (Anschluss 0).",
+  "en": "The OpenDIAG adapter has no data port (port 0)."
  }
 ]

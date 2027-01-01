@@ -1,4 +1,4 @@
-<!-- en: a5958fdc -->
+<!-- en: 3b5147e8 -->
 # İlk bağlantı
 
 Araca, bir [adaptöre](Choosing-an-adapter.md) ve yaklaşık beş dakikaya ihtiyacınız var. Yakında araç yok mu?
@@ -7,7 +7,8 @@ Araca, bir [adaptöre](Choosing-an-adapter.md) ve yaklaşık beş dakikaya ihtiy
 ## Adım adım
 
 1. **Soketi bulun.** Sürücünün uzanabileceği bir yerdedir, genellikle direksiyon kolonunun yakınında, gösterge panelinin
-   altında. Kurulum yardımcısı bir çizim gösterir; {{sockets}} model nesli için tam yerini bilir.
+   altında. Kurulum yardımcısı bir çizim gösterir; {{sockets}} model nesli için tam yerini bilir. Çizim her zaman direksiyonu solda olan bir
+   araç gösterir. Sizinki sağdaysa o tarafa bakın.
 2. **Adaptörü takın.**
 3. **Kontağı açın.** Motor çalışabilir ama çalışması gerekmez.
 4. Caruspex'te **Bağlan** sayfasını açın ve **Adaptörleri ara** düğmesine basın. Caruspex USB ve Bluetooth'ta bulduklarını

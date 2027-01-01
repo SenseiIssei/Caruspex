@@ -2,7 +2,7 @@
 
 use super::{
     Area, Ctx, HealthInput, PID_CATALYST_TEMP, PID_COOLANT, PID_INTAKE_TEMP, PID_OIL_TEMP, PID_RPM,
-    PID_RUN_TIME, PID_SPEED, RUNNING_RPM, get, limits, nearest, none,
+    PID_RUN_TIME, PID_SPEED, PID_VOLTAGE, RUNNING_RPM, TimedValue, get, limits, nearest, none,
 };
 use crate::common::{Level, format, number, same};
 use crate::series::{latest, max_of, median, min_of};
@@ -35,26 +35,45 @@ fn engine_run_time(input: &HealthInput) -> Option<f64> {
     None
 }
 
-/// Warm idle speed against the target of the engine: only samples standing
-/// still (speed 0) with the engine warm and below 1500 1/min count.
+/// The engine speeds of the warm engine at idle: only samples standing still
+/// (speed 0) and below 1500 1/min count. Fewer than five are none.
+fn warm_idle_speeds(input: &HealthInput) -> Vec<&TimedValue> {
+    let speed = get(input, PID_SPEED);
+    let coolant = get(input, PID_COOLANT);
+    let idle: Vec<&TimedValue> = get(input, PID_RPM)
+        .into_iter()
+        .flatten()
+        .filter(|s| (RUNNING_RPM..=1500.0).contains(&s.value))
+        .filter(|s| nearest(speed, s.t).is_some_and(|v| v < 0.5))
+        .filter(|s| nearest(coolant, s.t).is_some_and(|v| v >= limits::WARM_COOLANT))
+        .collect();
+    if idle.len() < 5 { Vec::new() } else { idle }
+}
+
+/// The middle of every value that says something about wear while the engine
+/// idles warm, by PID: engine speed, long term trims, air mass and voltage.
+/// Kept per car, to see later what is not as usual. Empty without a warm
+/// engine at idle.
+pub fn warm_idle_values(input: &HealthInput) -> Vec<(i32, f64)> {
+    let idle = warm_idle_speeds(input);
+    [PID_RPM, 0x07, 0x09, 0x10, PID_VOLTAGE]
+        .into_iter()
+        .filter_map(|pid| {
+            let of = get(input, pid);
+            let values: Vec<f64> = idle.iter().filter_map(|s| nearest(of, s.t)).collect();
+            (values.len() >= 5).then(|| (pid, median(values)))
+        })
+        .collect()
+}
+
+/// Warm idle speed against the target of the engine.
 pub(super) fn check_idle(c: &mut Ctx) {
     let input = c.input;
     let Some(engine) = input.engine.as_ref() else {
         return;
     };
-    let Some(rpm) = get(input, PID_RPM) else {
-        return;
-    };
-    let speed = get(input, PID_SPEED);
-    let coolant = get(input, PID_COOLANT);
-    let idle: Vec<f64> = rpm
-        .iter()
-        .filter(|s| (RUNNING_RPM..=1500.0).contains(&s.value))
-        .filter(|s| nearest(speed, s.t).is_some_and(|v| v < 0.5))
-        .filter(|s| nearest(coolant, s.t).is_some_and(|v| v >= limits::WARM_COOLANT))
-        .map(|s| s.value)
-        .collect();
-    if idle.len() < 5 {
+    let idle: Vec<f64> = warm_idle_speeds(input).iter().map(|s| s.value).collect();
+    if idle.is_empty() {
         return;
     }
     c.ran();
@@ -320,9 +339,9 @@ pub(super) fn check_cooling(c: &mut Ctx) {
     } else {
         let reason = match run_time {
             Some(rt) => format(
-                "Der Motor lief erst {} Minuten. Für eine Aussage braucht es etwa 15 \
+                "Der Motor lief erst {} min. Für eine Aussage braucht es etwa 15 \
                  Minuten Fahrt.",
-                "The engine had only run for {} minutes. A verdict needs about 15 \
+                "The engine had only run for {} min. A verdict needs about 15 \
                  minutes of driving.",
                 &[number(rt / 60.0, 0)],
             ),

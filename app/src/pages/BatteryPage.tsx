@@ -9,9 +9,14 @@ import { Sparkline } from "../components/charts/Mini";
 import { Gauge } from "../components/Gauge";
 import type { IconName } from "../components/Icon";
 import { FindingRow } from "../components/Tiles";
+import { KklNote } from "../components/KklInfo";
 import { Button, Card, Check, Page, PageHeader, Progress, Select } from "../components/ui";
 import { localeNumber, translator } from "../i18n";
 import { useBackendEvent, useInterval, usePageActive } from "../lib/hooks";
+import { batteriesInRow } from "../lib/voltage";
+import { kkl, useOverKkl } from "../state/kLine";
+import { anyLive } from "../state/liveRun";
+import { useReadAll } from "../state/readAll";
 import { useSession } from "../state/session";
 import { demoClockOn } from "../lib/demoClockFlag";
 import "./BatteryPage.css";
@@ -31,6 +36,13 @@ function levelColour(level: Level): string {
   return level === 0 ? "var(--good)" : level === 1 ? "var(--info)" : level === 2 ? "var(--warn)" : "var(--bad)";
 }
 
+// How often the gauge asks while nothing is measured. Enough for a needle,
+// and the adapter has time for the rest.
+const IDLE_MS = 1000;
+
+// The cards number and name the steps already: "Step 1, resting voltage: ".
+const withoutName = (instruction: string): string => instruction.replace(/^[^:：]{1,60}[:：]\s*/, "");
+
 const EMPTY_INPUT: BatteryInput = {
   type: 0,
   startStop: false,
@@ -45,6 +57,7 @@ const EMPTY_INPUT: BatteryInput = {
 
 export default function BatteryPage() {
   const connected = useSession((s) => s.connected);
+  const overKkl = useOverKkl();
   const active = usePageActive();
   const [steps, setSteps] = useState<BatteryStepInfo[]>([]);
   const [type, setType] = useState<BatteryType>(0);
@@ -133,6 +146,15 @@ export default function BatteryPage() {
     setHistory([]);
   }, [active, recording]);
 
+  // The gauge shows the voltage as soon as the page is open. It takes the
+  // adapter for itself, so not while another page measures or a check runs.
+  const reading = useReadAll((s) => s.running);
+  useEffect(() => {
+    if (!connected || !active || reading || recordingRef.current !== 0 || watching.current || anyLive()) return;
+    watching.current = true;
+    void call("start_voltage_poll", { intervalMs: IDLE_MS });
+  }, [connected, active, reading]);
+
   const record = (what: Recording, seconds: number) => {
     recordingRef.current = what;
     setRecording(what);
@@ -154,7 +176,7 @@ export default function BatteryPage() {
     recordingRef.current = 0;
     setRecording(0);
     // Keep watching slowly, so the gauge stays alive.
-    if (active) void call("start_voltage_poll", { intervalMs: 400 });
+    if (active) void call("start_voltage_poll", { intervalMs: IDLE_MS });
     const samples = buffer.current;
     if (samples.length === 0) {
       // The adapter gave no voltage: no value, and the button is free again.
@@ -234,7 +256,7 @@ export default function BatteryPage() {
 
   // A truck has two batteries in a row (24 V); battery_test.rs draws the same
   // line. By the highest value seen: cranking pulls 24 V below it.
-  const batteries = Math.max(volts ?? 0, ...history) > 19 ? 2 : 1;
+  const batteries = batteriesInRow(Math.max(volts ?? 0, ...history));
 
   let summary = tr("Nach der ersten Messung steht hier, wie es um Batterie und Lichtmaschine steht.");
   if (report) {
@@ -247,8 +269,14 @@ export default function BatteryPage() {
       <PageHeader
         eyebrow={tr("Messen")}
         title={tr("Batterie und Lichtmaschine")}
-        subtitle={tr("Vier kurze Messungen, Schritt für Schritt. Die Spannung misst der Adapter direkt an der Buchse, das klappt bei jedem Auto.")}
+        subtitle={overKkl ? undefined : tr("Vier kurze Messungen, Schritt für Schritt. Die Spannung misst der Adapter direkt an der Buchse, das klappt bei jedem Auto.")}
       />
+
+      <KklNote>
+        {kkl(
+          "Über das KKL-Kabel kommt die Spannung vom Motorsteuergerät, nicht von der Buchse. Die Zündung muss an sein, und der kurze Einbruch beim Anlassen lässt sich so nicht messen.",
+        )}
+      </KklNote>
 
       <div className="battery-columns">
         <Card className="battery-gauge-card" title={tr("Spannung jetzt")}>
@@ -285,14 +313,15 @@ export default function BatteryPage() {
                 <div className="battery-step-row">
                   <div className="battery-step-texts">
                     <div className="battery-step-title">{`${i + 1}. ${titles[i]}`}</div>
-                    <div className="subtle">{step.instruction}</div>
+                    <div className="subtle">{withoutName(step.instruction)}</div>
                     {stepValues[i] ? <div className={`hint battery-step-value${active ? " live" : ""}`}>{stepValues[i]}</div> : null}
                     {active ? <Progress value={progress} /> : null}
                   </div>
                   <Button
                     icon="bolt-circle"
                     busy={active}
-                    disabled={!connected || recording !== 0}
+                    // Too slow for the drop, and the unit restarts with the engine.
+                    disabled={!connected || recording !== 0 || (overKkl && what === 2)}
                     onClick={() => record(what, DURATIONS[i]!)}
                   >
                     {i === 1 ? tr("Aufnehmen, dann starten") : tr("Messen")}

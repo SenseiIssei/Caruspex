@@ -26,7 +26,7 @@
           "key": 4,
           "sub": 0,
           "name": "Calculated engine load",
-          "value": 60.78431373,
+          "value": 27.05882353,
           "unit": "%"
         },
         {
@@ -34,7 +34,7 @@
           "key": 5,
           "sub": 0,
           "name": "Coolant temperature",
-          "value": 89,
+          "value": 87,
           "unit": "°C"
         },
         {
@@ -50,7 +50,7 @@
           "key": 7,
           "sub": 0,
           "name": "Long-term fuel trim bank 1",
-          "value": 17.1875,
+          "value": 17.96875,
           "unit": "%"
         },
         {
@@ -58,7 +58,7 @@
           "key": 11,
           "sub": 0,
           "name": "Intake manifold pressure",
-          "value": 70,
+          "value": 26,
           "unit": "kPa"
         },
         {
@@ -66,7 +66,7 @@
           "key": 12,
           "sub": 0,
           "name": "Engine speed",
-          "value": 2261.75,
+          "value": 752.5,
           "unit": "1/min"
         },
         {
@@ -74,7 +74,7 @@
           "key": 13,
           "sub": 0,
           "name": "Vehicle speed",
-          "value": 100,
+          "value": 0,
           "unit": "km/h"
         },
         {
@@ -82,7 +82,7 @@
           "key": 14,
           "sub": 0,
           "name": "Ignition timing advance",
-          "value": 16,
+          "value": 9,
           "unit": "deg BTDC"
         },
         {
@@ -90,7 +90,7 @@
           "key": 15,
           "sub": 0,
           "name": "Intake air temperature",
-          "value": 19,
+          "value": 23,
           "unit": "°C"
         },
         {
@@ -98,7 +98,7 @@
           "key": 16,
           "sub": 0,
           "name": "Mass air flow (MAF)",
-          "value": 19.93,
+          "value": 1.63,
           "unit": "g/s"
         },
         {
@@ -106,7 +106,7 @@
           "key": 17,
           "sub": 0,
           "name": "Throttle position",
-          "value": 47.84313725,
+          "value": 17.25490196,
           "unit": "%"
         }
       ]
@@ -130,7 +130,7 @@
           "key": 4,
           "sub": 0,
           "name": "Calculated engine load",
-          "value": 28.62745098,
+          "value": 85.09803922,
           "unit": "%"
         },
         {
@@ -138,7 +138,7 @@
           "key": 5,
           "sub": 0,
           "name": "Coolant temperature",
-          "value": 91,
+          "value": 88,
           "unit": "°C"
         },
         {
@@ -146,7 +146,7 @@
           "key": 6,
           "sub": 0,
           "name": "Short-term fuel trim bank 1",
-          "value": -3.125,
+          "value": 1.5625,
           "unit": "%"
         },
         {
@@ -154,7 +154,7 @@
           "key": 7,
           "sub": 0,
           "name": "Long-term fuel trim bank 1",
-          "value": 17.1875,
+          "value": 3.125,
           "unit": "%"
         },
         {
@@ -162,7 +162,7 @@
           "key": 11,
           "sub": 0,
           "name": "Intake manifold pressure",
-          "value": 44,
+          "value": 93,
           "unit": "kPa"
         },
         {
@@ -170,7 +170,7 @@
           "key": 12,
           "sub": 0,
           "name": "Engine speed",
-          "value": 1341,
+          "value": 3224.25,
           "unit": "1/min"
         },
         {
@@ -178,7 +178,7 @@
           "key": 13,
           "sub": 0,
           "name": "Vehicle speed",
-          "value": 49,
+          "value": 94,
           "unit": "km/h"
         },
         {
@@ -186,7 +186,7 @@
           "key": 14,
           "sub": 0,
           "name": "Ignition timing advance",
-          "value": 25,
+          "value": 20,
           "unit": "deg BTDC"
         },
         {
@@ -194,7 +194,7 @@
           "key": 15,
           "sub": 0,
           "name": "Intake air temperature",
-          "value": 20,
+          "value": 17,
           "unit": "°C"
         },
         {
@@ -202,7 +202,7 @@
           "key": 16,
           "sub": 0,
           "name": "Mass air flow (MAF)",
-          "value": 5.55,
+          "value": 37.57,
           "unit": "g/s"
         },
         {
@@ -210,7 +210,7 @@
           "key": 17,
           "sub": 0,
           "name": "Throttle position",
-          "value": 26.66666667,
+          "value": 45.49019608,
           "unit": "%"
         }
       ]

@@ -6,8 +6,8 @@ No. It is free software under the MIT licence, without adverts, accounts or paid
 
 ### Which adapter should I buy?
 
-For most people a USB ELM327 with an FTDI or CH340 chip or an OBDLink. For an iPhone it has to be Bluetooth LE, Wi-Fi or the OBDLink MX+. See
-[Choosing an adapter](Choosing-an-adapter.md).
+For most people a USB ELM327 with an FTDI or CH340 chip or an OBDLink. For an iPhone it has to be Bluetooth LE, Wi-Fi or the
+OBDLink MX+. See [Choosing an adapter](Choosing-an-adapter.md).
 
 ### Does it work with my car?
 
@@ -31,7 +31,8 @@ It is in test and not in the App Store yet. See [Phones and tablets](Phones-and-
 
 ### Do I need the internet?
 
-No. Fault texts, catalog and recalls are built in. Only the update check uses the internet, and only after you said yes.
+No. Fault texts, catalog and recalls are built in. Only the update check uses the internet, and only after you said yes. A
+problem report goes out only when you send it. The average fuel price of a country is only fetched if you pick one in the trip computer.
 
 ### Does Caruspex send my data anywhere?
 
@@ -57,8 +58,8 @@ can be used by others nearby.
 
 ### Is there a version for the browser?
 
-[Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html) is a prototype for Chrome and Edge that reads and clears fault
-codes.
+[Caruspex Web](https://senseiissei.github.io/Caruspex/web/index.html) is a prototype for Chrome and Edge that reads and
+clears fault codes.
 
 ### Can I use Caruspex in my workshop or in my own program?
 

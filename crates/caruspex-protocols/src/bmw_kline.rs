@@ -44,6 +44,7 @@
 //! addresses (32, A4, 00, 72) have no such proof, so their names say "address
 //! unconfirmed".
 
+use caruspex_data::ecu_addresses::EcuKind;
 use caruspex_i18n::l;
 use caruspex_link::timing::sleep_ms;
 use caruspex_link::{ByteStream, LineParity};
@@ -260,10 +261,33 @@ pub(crate) const KWP_MODULES: &[BmwModule] = &[
     BmwModule::new(0x63, "CCC/M-ASK", Kind::Infotainment),
 ];
 
+/// What the unit at `address` takes care of, as [`EcuKind`].
+pub fn unit_kind(address: u8, protocol: BmwProtocol) -> EcuKind {
+    find_module(address, protocol).map_or(EcuKind::Other, |m| match m.kind {
+        Kind::Engine => EcuKind::Engine,
+        Kind::Gearbox => EcuKind::Gearbox,
+        Kind::Brakes => EcuKind::Brakes,
+        Kind::Airbag => EcuKind::Airbag,
+        Kind::Instruments => EcuKind::Instruments,
+        Kind::Immobilizer | Kind::Body => EcuKind::Body,
+        Kind::Lighting => EcuKind::Lighting,
+        Kind::Climate => EcuKind::Climate,
+        Kind::Parking => EcuKind::Parking,
+        Kind::Seats => EcuKind::Seats,
+        Kind::Infotainment => EcuKind::Infotainment,
+    })
+}
+
 /// The name of the unit at `address` as reached with `protocol`. The same
 /// number means different units in the two address maps (0x60 is the park
 /// distance control on DS2 and the instrument cluster on KWP2000).
 pub(crate) fn module_name(address: u8, protocol: BmwProtocol) -> String {
+    find_module(address, protocol)
+        .map(BmwModule::name)
+        .unwrap_or_else(|| format!("{}0x{address:02X}", l("Steuergerät ", "Control unit ")))
+}
+
+fn find_module(address: u8, protocol: BmwProtocol) -> Option<&'static BmwModule> {
     let lists: [&[BmwModule]; 2] = if protocol == BmwProtocol::Ds2 {
         [DS2_MODULES, KWP_MODULES]
     } else {
@@ -273,8 +297,6 @@ pub(crate) fn module_name(address: u8, protocol: BmwProtocol) -> String {
         .iter()
         .flat_map(|list| list.iter())
         .find(|m| m.address == address)
-        .map(BmwModule::name)
-        .unwrap_or_else(|| format!("{}0x{address:02X}", l("Steuergerät ", "Control unit ")))
 }
 
 /// The order of the scan: every DS2 address at 9600 8E1, then KWP2000 with
@@ -299,6 +321,26 @@ pub fn scan_plan() -> Vec<(BmwProtocol, u8)> {
             .iter()
             .map(|m| (BmwProtocol::BmwFast, m.address)),
     );
+    plan
+}
+
+/// [`scan_plan`], then every other address: for the units no source with a
+/// usable licence names. DS2 up to EF, above are the tester and the addresses
+/// for all units; KWP2000 up to 9F, as in
+/// `caruspex_data::ecu_addresses::bmw_address_sweep`.
+pub fn every_address_plan() -> Vec<(BmwProtocol, u8)> {
+    let mut plan = scan_plan();
+    for (protocol, last) in [
+        (BmwProtocol::Ds2, 0xEF),
+        (BmwProtocol::Kwp2000, 0x9F),
+        (BmwProtocol::BmwFast, 0x9F),
+    ] {
+        let more: Vec<(BmwProtocol, u8)> = (0..=last)
+            .map(|address| (protocol, address))
+            .filter(|step| !plan.contains(step))
+            .collect();
+        plan.extend(more);
+    }
     plan
 }
 
@@ -1042,14 +1084,22 @@ impl<S: ByteStream> BmwKLine<S> {
         after.ok_or_else(|| BmwError::NoAnswer.message())
     }
 
-    /// Runs the whole [`scan_plan`]; an address found once is not asked
-    /// again in another protocol. Stops early when `on_event` returns false;
-    /// an error means the line does not work at all.
+    /// Runs the whole [`scan_plan`], see [`BmwKLine::scan_these`].
     pub fn scan(
         &mut self,
+        on_event: impl FnMut(ScanEvent<'_>) -> bool,
+    ) -> Result<Vec<BmwUnit>, String> {
+        self.scan_these(&scan_plan(), on_event)
+    }
+
+    /// Asks the addresses of `plan` in turn; one found once is not asked
+    /// again in another protocol. Stops early when `on_event` returns false;
+    /// an error means the line does not work at all.
+    pub fn scan_these(
+        &mut self,
+        plan: &[(BmwProtocol, u8)],
         mut on_event: impl FnMut(ScanEvent<'_>) -> bool,
     ) -> Result<Vec<BmwUnit>, String> {
-        let plan = scan_plan();
         let total = plan.len();
         let mut found: Vec<BmwUnit> = Vec::new();
         for (index, &(protocol, address)) in plan.iter().enumerate() {

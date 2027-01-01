@@ -5,7 +5,9 @@ import { Icon } from "../../components/Icon";
 import { Button, Card, Progress, Spinner } from "../../components/ui";
 import { translator } from "../../i18n";
 import { navigate } from "../../shell/nav";
+import { WholeCheckButton } from "../../shell/WholeCheckHost";
 import type { PageId } from "../../shell/pages";
+import { useAllFaults } from "../../state/allFaults";
 import { driving, playing } from "../../state/problem";
 import { stopReading, useReadAll, type StepId, type StepState } from "../../state/readAll";
 import { useSession } from "../../state/session";
@@ -25,6 +27,7 @@ const MARK = {
 } as const;
 
 function Step({ state, title, page, children }: { state: StepState; title: string; page?: PageId; children: ReactNode }) {
+  const goesOn = useReadAll((s) => s.madeWay);
   const open = page && state === "done";
   return (
     <li className="read-all-step" aria-current={state === "running" ? "step" : undefined}>
@@ -33,7 +36,7 @@ function Step({ state, title, page, children }: { state: StepState; title: strin
       </span>
       <div className="read-all-texts">
         <div className="read-all-title">{title}</div>
-        <div className="subtle">{state === "waiting" ? tr("Kommt noch") : state === "stopped" ? te("Abgebrochen.") : state === "impossible" ? tr("Bei diesem Auto nicht möglich") : null}</div>
+        <div className="subtle">{state === "waiting" ? tr("Kommt noch") : state === "stopped" ? (goesOn ? te("Geht von selbst weiter.") : te("Abgebrochen.")) : state === "impossible" ? tr("Bei diesem Auto nicht möglich") : null}</div>
         {children}
       </div>
       {open ? (
@@ -60,7 +63,8 @@ function CarStep({ state: told }: { state: StepState }) {
 }
 
 function FaultsStep({ state }: { state: StepState }) {
-  const faults = useSession((s) => s.faults);
+  // With those of the units, so that the page names one number only.
+  const faults = useAllFaults();
   const status = useSession((s) => s.status);
   const parts: string[] = [];
   if (state === "failed") parts.push(tr("Der Fehlerspeicher ließ sich nicht lesen."));
@@ -100,7 +104,7 @@ function UnitsStep({ state }: { state: StepState }) {
       {started && units.length > 0 ? (
         <ul className="read-all-units">
           {units.map((u) => (
-            <li key={`${u.request}-${u.response}`} className={hasFaults(u) ? "bad" : undefined}>
+            <li key={`${u.request}-${u.response}-${u.bus ?? ""}`} className={hasFaults(u) ? "bad" : undefined}>
               {unitName(u)}
               {hasFaults(u) ? <strong>{u.dtcs.filter(isActive).length}</strong> : null}
               {!u.dtcsRead ? <span className="faint">{tr("Fehler nicht lesbar")}</span> : null}
@@ -121,7 +125,7 @@ function UnitsStep({ state }: { state: StepState }) {
 const STEP: Record<StepId, (props: { state: StepState }) => ReactNode> = { car: CarStep, faults: FaultsStep, units: UnitsStep };
 
 export function ReadAllCard() {
-  const { steps, running, stopping } = useReadAll((s) => ({ steps: s.steps, running: s.running, stopping: s.stopping }));
+  const { steps, running, stopping, byItself } = useReadAll((s) => ({ steps: s.steps, running: s.running, stopping: s.stopping, byItself: s.byItself }));
   if (!steps) return null;
   return (
     <Card
@@ -130,19 +134,24 @@ export function ReadAllCard() {
       icon="sparkles"
       actions={
         running ? (
-          <Button icon="x" disabled={stopping} onClick={stopReading}>
+          <Button icon="x" disabled={stopping} onClick={() => stopReading()}>
             {stopping ? tr("Wird abgebrochen ...") : te("Abbrechen")}
           </Button>
         ) : undefined
       }
     >
-      <div className="subtle">{tr("Es wird nur gelesen, nichts gelöscht oder verstellt.")}</div>
+      <div className="subtle">
+        {running && byItself ? `${tr("Caruspex sieht dieses Auto zum ersten Mal und liest es deshalb einmal ganz aus.")} ` : ""}
+        {tr("Es wird nur gelesen, nichts gelöscht oder verstellt.")}
+      </div>
       <ol className="read-all-steps">
         {(Object.keys(STEP) as StepId[]).map((id) => {
           const One = STEP[id];
-          return <One key={id} state={steps[id]} />;
+          return steps[id] ? <One key={id} state={steps[id]} /> : null;
         })}
       </ol>
+      {/* Units that are missing: the file of the check says why. */}
+      {!running && (steps.units === "failed" || steps.car === "failed") ? <WholeCheckButton /> : null}
       {/* The demo car and a recording prove nothing about a car. */}
       {!running && !playing() && !driving() ? (
         <div className="read-all-report">

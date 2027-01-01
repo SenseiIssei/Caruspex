@@ -6,11 +6,10 @@ import type { KklEcuInfo } from "../api";
 import { confirm } from "../components/Modal";
 import { Button, Card, NumberInput, Page, PageHeader, Select, Value } from "../components/ui";
 import { translator } from "../i18n";
-import { useBackendEvent } from "../lib/hooks";
-import { kklOnlyReads } from "../lib/platform";
-import { onlyReadsNote } from "../state/kLine";
+import { useAppEvent, useBackendEvent } from "../lib/hooks";
+import { useOverKkl } from "../state/kLine";
 import { noteCable } from "../state/problem";
-import { KklMessage, KklState, PortChoice, TP20_DEVICE, noWay, useMessageBox, usePorts } from "./WorkshopShared";
+import { KklMessage, KklState, PortChoice, borrowsCable, cableButton, cableWaiting, noWay, readsOnly, useMessageBox, usePorts } from "./WorkshopShared";
 
 const tr = translator("caruspex::KklToolsPage");
 
@@ -54,8 +53,16 @@ export default function KklToolsPage() {
     }
     void call("run_actuator_test");
   };
-  const [message, setMessage] = useState(() => ({ text: unavailable(), error: false }));
+  const [message, setMessage] = useState({ text: "", error: false });
   const logRef = useRef<HTMLDivElement>(null);
+
+  // From the unit's entry on "Alle Steuergeräte". A session with another unit
+  // ends first: the choice is locked while one is open.
+  useAppEvent<number>("kkl:unit", (address) => {
+    if (!ecus.some((e) => e.address === address) || address === ecu) return;
+    if (connected) void call("close_kkl");
+    setEcu(address);
+  });
 
   useEffect(() => {
     void call("kkl_ecus").then(
@@ -75,7 +82,7 @@ export default function KklToolsPage() {
   useBackendEvent("kkl_connected", ({ connected: on, identification: id }) => {
     setConnected(on);
     setIdentification(id);
-    if (!on) setMessage({ text: unavailable(), error: false });
+    if (!on) setMessage({ text: "", error: false });
   });
 
   useBackendEvent("kkl_message", ({ message: text, isError }) => setMessage({ text, error: isError }));
@@ -94,7 +101,10 @@ export default function KklToolsPage() {
   // The unit is fixed while connected; the driver holds the same list.
   const outputTest = ecus.find((e) => e.address === ecu)?.outputTest !== false;
 
-  const onlyReads = kklOnlyReads && ports.port !== TP20_DEVICE;
+  const onlyReads = readsOnly(ports.port);
+  const overKkl = useOverKkl();
+  // What to do first, until the worker says something.
+  const idle = connected || overKkl ? "" : unavailable();
 
   const connectOrClose = () => {
     if (connected) {
@@ -113,7 +123,7 @@ export default function KklToolsPage() {
     <Page className="kkl-page">
       <PageHeader eyebrow={tr("Werkstatt")} title={tr("Anpassung und Stellglieder")} />
 
-      <Card title={tr("Steuergerät verbinden (KKL-Kabel)")} icon="cable">
+      <Card title={overKkl ? cableButton(false) : tr("Steuergerät verbinden (KKL-Kabel)")} icon="cable">
         <div className="ws-bar">
           <label className="ws-field ws-ecu">
             <span className="ws-caption">{tr("Steuergerät:")}</span>
@@ -125,15 +135,20 @@ export default function KklToolsPage() {
               disabled={connected}
             />
           </label>
-          <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} />
-          <Button icon="refresh" onClick={() => void ports.refresh()}>
-            {tr("Suchen")}
-          </Button>
+          {overKkl ? null : (
+            <>
+              <PortChoice caption={tr("Anschluss:")} options={ports.options} value={ports.port} onChange={ports.setPort} disabled={connected} />
+              <Button icon="refresh" onClick={() => void ports.refresh()}>
+                {tr("Suchen")}
+              </Button>
+            </>
+          )}
           <Button variant={connected ? "default" : "primary"} icon={connected ? "unplug" : "plug"} onClick={connectOrClose}>
-            {connected ? tr("Trennen") : tr("Verbinden")}
+            {overKkl ? cableButton(connected) : connected ? tr("Trennen") : tr("Verbinden")}
           </Button>
         </div>
-        <KklState connected={connected} text={connected ? tr("verbunden") : tr("nicht verbunden")} />
+        <KklState connected={connected} text={connected ? tr("verbunden") : overKkl ? cableWaiting() : tr("nicht verbunden")} />
+        {overKkl ? <div className="hint wrap">{borrowsCable()}</div> : null}
         <div className="ws-ident">{identification}</div>
       </Card>
 
@@ -164,14 +179,14 @@ export default function KklToolsPage() {
           )}
         </div>
         <div className="kkl-row">
-          <Button icon="play" disabled={!connected || !outputTest || onlyReads} onClick={() => void nextActuator()}>
+          <Button icon="play" disabled={!connected || !outputTest || onlyReads !== ""} onClick={() => void nextActuator()}>
             {tr("Nächstes Stellglied")}
           </Button>
           <span className="ws-big accent grow fade-in" key={actuator}>
             <Value text={actuator} />
           </span>
         </div>
-        {onlyReads ? <div className="hint wrap">{onlyReadsNote()}</div> : null}
+        {onlyReads ? <div className="hint wrap">{onlyReads}</div> : null}
         {outputTest ? null : <div className="hint wrap">{tr("Den Stellgliedtest gibt es nur beim Motor (01), bei der Klimaanlage (08) und bei der Zentralelektrik (09). Er schaltet echte Bauteile und ist darum bei allen anderen Steuergeräten gesperrt.")}</div>}
         {actuatorLog.length > 0 ? (
           <div className="ws-log" ref={logRef} style={{ maxHeight: 220 }}>
@@ -180,7 +195,7 @@ export default function KklToolsPage() {
         ) : null}
       </Card>
 
-      <KklMessage text={message.text} error={message.error} />
+      <KklMessage text={message.text || idle} error={message.error} />
       {messageBox}
     </Page>
   );

@@ -83,15 +83,21 @@ impl App {
         visit(&self.place()).unwrap()
     }
 
+    /// A program that says hello.
+    fn hello(&self) -> Channel {
+        let mut channel = self.visit();
+        assert!(channel.send(br#"{"caruspex":1,"program":"Test"}"#, SOON));
+        assert_eq!(line(&mut channel).unwrap()["app"], "9.9.9");
+        channel
+    }
+
     /// A program that says hello and then `question`.
     ///
     /// The app hangs up when no question comes for three seconds. A busy
     /// computer may hold the test up for longer than that, so it calls again.
     fn ask(&self, question: &str) -> Channel {
         for _ in 0..3 {
-            let mut channel = self.visit();
-            assert!(channel.send(br#"{"caruspex":1,"program":"Test"}"#, SOON));
-            assert_eq!(line(&mut channel).unwrap()["app"], "9.9.9");
+            let mut channel = self.hello();
             if channel.send(question.as_bytes(), SOON) {
                 return channel;
             }
@@ -354,9 +360,12 @@ fn only_known_names_and_values_reach_the_app() {
         assert!(why.contains(says), "{question}: {why}");
     }
     // Broken or endless: the way is closed without a word, and the next
-    // visitor is served.
+    // visitor is served. The app hangs up in the middle of the endless one,
+    // so whether it could be sent to its end says nothing.
     for question in ["{", "[]", "\u{0}", &"x".repeat(70_000)] {
-        assert_eq!(line(&mut app.ask(question)), None);
+        let mut channel = app.hello();
+        channel.send(question.as_bytes(), SOON);
+        assert_eq!(line(&mut channel), None);
     }
     assert_eq!(*started.lock().unwrap(), 0);
     let mut good = app.ask(r#"{"tool":"identify_car","arguments":{"connection":"x"}}"#);

@@ -1,4 +1,4 @@
-<!-- en: 6e005ab5 -->
+<!-- en: 1b4bbed6 -->
 # Confidentialité
 
 Caruspex travaille sur votre appareil. Pas de compte, pas de cloud et pas de pistage.
@@ -19,13 +19,14 @@ Caruspex travaille sur votre appareil. Pas de compte, pas de cloud et pas de pis
 ## Ce qui passe par internet
 
 - **La recherche de mises à jour**, seulement après votre accord. Elle demande à GitHub la dernière version. Comme tout site web, GitHub voit votre adresse IP. Rien sur vous ni sur la voiture n'est envoyé.
+- À partir de la version 0.42, il y a une requête de plus, et seulement si vous choisissez un pays pour le prix du carburant dans l'ordinateur de bord. Caruspex charge alors, au plus une fois par jour, un petit fichier avec les prix moyens de tous les pays depuis son site web, hébergé chez GitHub. Le pays choisi n'est pas transmis. GitHub voit votre adresse IP et la version de Caruspex.
+- **Un rapport de problème ou le fichier d'un contrôle complet**, seulement quand vous appuyez sur **Envoyer anonymement** ou **Envoyer le fichier**. Il va sur mon serveur en Allemagne et y est supprimé au plus tard après 30 jours, une copie pour corriger le défaut au plus tard après 180 jours. Le serveur voit votre adresse IP et ne l'enregistre pas.
 - **Rien d'autre de lui-même.** Les boutons comme *Signaler sur GitHub* ne font qu'ouvrir votre navigateur.
-- **Qu'est-ce que c'était finalement ?** reste sur votre appareil. Si vous appuyez sur **Partager**, vous voyez d'abord le texte,
-  puis GitHub ou votre logiciel de messagerie s'ouvre. Il ne contient pas le VIN, mais il n'est pas anonyme.
+- **Qu'est-ce que c'était finalement ?** reste sur votre appareil. Si vous appuyez sur **Partager**, vous voyez d'abord le texte. Ensuite vous l'envoyez anonymement à mon serveur, ou vous ouvrez GitHub ou votre logiciel de messagerie ; ces deux voies ne sont pas anonymes. Il ne contient pas le VIN.
 - **[Programmes d'IA](AI-programs.md)**, seulement si vous en configurez un : Caruspex remet ses réponses à ce programme, et la
   plupart des programmes les envoient au fabricant de l'IA. Le VIN qu'elles contiennent est raccourci.
 - Les adaptateurs en Wi-Fi et les câbles réseau restent dans votre réseau local.
-- La version iPhone ne cherche pas de mises à jour. Avec une version d'essai de TestFlight, les règles d'Apple s'appliquent.
+- À partir de la version 0.42, la version iPhone de TestFlight demande aussi avant de chercher des mises à jour. Les règles d'Apple s'appliquent à TestFlight.
 
 ## Avant de transmettre quelque chose
 

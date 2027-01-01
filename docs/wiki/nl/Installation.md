@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # Installatie
 
 Elke versie staat op de [releasepagina](https://github.com/SenseiIssei/Caruspex/releases/latest). De links hieronder halen
@@ -10,12 +10,15 @@ altijd de nieuwste op. Download Caruspex alleen daar: kopieën van elders kunnen
 | macOS 13 en nieuwer, Apple Silicon | [Schijfkopie](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | geen versie voor Intel |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | draait op bijna elke distributie |
 | Debian, Ubuntu | [.deb-pakket](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 en nieuwer | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bits ARM, dat is bijna elke telefoon |
+| Android 8 en nieuwer | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | 64-bits ARM, dat is bijna elke telefoon |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | in test via TestFlight, niet in de App Store |
 
 De pakketten voor Windows en macOS zijn **niet ondertekend met een betaald certificaat**, dus het systeem vraagt het één keer
 voor de eerste start. Hoe je controleert dat een bestand echt is, staat bij
 [Updates en downloads controleren](Updates-and-verifying-downloads.md).
+
+Alle pakketten komen van GitHub, dat vanaf het Chinese vasteland niet altijd bereikbaar is. Breekt de download af, probeer het dan later
+of via een ander netwerk opnieuw. Nergens anders is er een officiële kopie. Heb je een bestand van iemand anders gekregen, controleer het dan voordat je het opent.
 
 ## Windows
 

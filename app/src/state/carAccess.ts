@@ -11,6 +11,8 @@ export const CAR_FIELDS = {
   Note: "note",
   TankCapacity: "tankLitres",
   TankSizeSource: "tankSizeSource",
+  FuelEmptyReading: "fuel_empty_reading_percent:012F",
+  FuelReserveBelowEmpty: "fuel_reserve_below_empty_litres:012F",
   FuelType: "engineFuel",
   Displacement: "displacementLitres",
   FuelSource: "fuelSource",
@@ -30,6 +32,7 @@ export const CAR_FIELDS = {
   Checks: "checks",
   Scans: "scans",
   Limits: "limits",
+  Usual: "usual",
   ClearedFaults: "cleared",
   Repairs: "repairs",
 } as const satisfies Record<string, keyof GarageCar>;

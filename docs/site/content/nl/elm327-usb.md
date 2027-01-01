@@ -27,6 +27,10 @@ Het automatisch zoeken probeert elke seriële poort op de gebruikelijke snelhede
 
 Op Linux verschijnt de adapter als `/dev/ttyUSB0` of `/dev/ttyACM0`. Je gebruiker moet in de groep `dialout` zitten (zie [Installeren](install.md)). Op macOS verschijnt hij als `/dev/cu.usbserial-...` of `/dev/cu.wchusbserial...`.
 
+## OpenDIAG-adapter {#opendiag}
+
+De [OpenDIAG-adapter](https://github.com/maximus64/opendiag-firmware) is een open-sourceprint met een ESP32-S3 die via USB ELM327 spreekt. Caruspex gebruikt de eerste USB-poort, de ELM327-dataverbinding. De tweede poort is de debugconsole van de adapter. Caruspex toont die nooit en opent hem nooit, omdat de shell de adapter kan veranderen en de pinnen kan aansturen. Het printontwerp staat in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware).
+
 ## Typische problemen
 
 - **Er verschijnt geen poort**: de driver ontbreekt of de kabel is alleen een oplaadkabel.

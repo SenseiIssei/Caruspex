@@ -266,6 +266,60 @@ fn kwp1281_blocks_show_kind_and_length_only() {
 }
 
 #[test]
+fn the_number_of_a_value_is_no_text() {
+    // "41 42 36 4C" reads as "AB6L" and is 13.9 V.
+    for (line, shown) in [
+        ("7E8044142364CAAAAAA", "01 42 -> 7E8044142364CAAAAAA"),
+        ("4142364C", "01 42 -> 4142364C"),
+    ] {
+        let out = trace(&[&exchange("0142", &[line.to_string()])]);
+        assert!(out[0].ends_with(shown), "{out:?}");
+    }
+    // Four letters after it still go.
+    let out = trace(&[&exchange("0100", &["41005741555A".into()])]);
+    assert!(out[0].contains("hidden"), "{out:?}");
+}
+
+#[test]
+fn the_bytes_of_a_measuring_block_stay() {
+    for (line, shown) in [
+        (
+            "   <- Block E7, 6 Bytes: 01 12 F4 24 .. ..",
+            "<- block E7, 6 bytes: 01 12 F4 24 .. ..",
+        ),
+        ("   <- Block E7, 12 octets", "<- block E7, 12 bytes"),
+        // Only in the shape the driver writes, and only of this block.
+        (
+            "   <- Block E7, 17 Bytes: WAUZZZ8Z01N000417",
+            "<- block E7, 17 bytes",
+        ),
+        ("   <- Block E7, 3 Bytes: .. 12 F4", "<- block E7, 3 bytes"),
+        (
+            "   <- Block E7, 15 Bytes: 01 12 F4 01 12 F4 01 12 F4 01 12 F4 01 12 F4",
+            "<- block E7, 15 bytes",
+        ),
+        ("   <- Block F6, 3 Bytes: 57 41 55", "<- block F6, 3 bytes"),
+    ] {
+        assert_eq!(trace(&[line]), [shown]);
+    }
+}
+
+#[test]
+fn different_measuring_blocks_are_not_the_same_line_again() {
+    let ask = "   -> Block 29 (Zähler 0A)";
+    let block = |fields: &str| format!("   <- Block E7, 6 Bytes: {fields}");
+    let (two, three) = (block("01 12 F4 02 27 FE"), block("01 12 F3 12 1E FA"));
+    let six = block("06 83 64 1A 28 75");
+    // Three groups one after another all stay.
+    let out = trace(&[ask, &two, ask, &three, ask, &six]);
+    assert_eq!(out.len(), 6, "{out:?}");
+    // The same group read on and on is one, whatever its values are.
+    let faster = block("01 31 FD 02 20 F9");
+    let out = trace(&[ask, &two, ask, &faster, ask, &two, ask, &faster]);
+    assert_eq!(out.len(), 2, "{out:?}");
+}
+
+#[test]
 fn values_codes_and_refusals_stay() {
     for (line, shown) in [
         (
@@ -958,6 +1012,95 @@ fn the_start_of_a_connection_stays_and_the_memory_is_bounded() {
     assert!(lines.last().unwrap().contains("> 22 13 87"), "{lines:?}");
 }
 
+/// Issue 692: a scan of a Combo ended with a hundred silent addresses, and the
+/// report had lost the three units that did answer.
+#[test]
+fn the_units_that_answered_stay_when_silent_ones_follow() {
+    let mut trace = Trace::new();
+    trace.begin();
+    let mut ms = 0;
+    let mut log = |trace: &mut Trace, line: &str| {
+        ms += 60;
+        trace.log(ms, line);
+    };
+    for n in 0..100 {
+        log(
+            &mut trace,
+            &format!("  > ATSH{:03X}   ->   OK | ", 0x600 + n),
+        );
+    }
+    trace.step(6_000, "scan control units");
+    log(&mut trace, "  > ATSH6AD   ->   OK | ");
+    log(&mut trace, "  > 3E00   ->   68D027E00 | ");
+    log(&mut trace, "  > 22F187   ->   68D037F2231 | ");
+    log(&mut trace, "  > 1902FF   ->   68D037F1911 | ");
+    for n in 0..500 {
+        log(
+            &mut trace,
+            &format!("  > ATSH{:03X}   ->   OK | ", 0x700 + n),
+        );
+        log(&mut trace, "  > 3E00   ->   NO DATA | ");
+    }
+    let lines = trace.history(&Known::default());
+    let gap = lines.iter().position(|l| l.starts_with("~ ")).unwrap();
+    assert_eq!(gap, 60);
+    let kept: Vec<&str> = lines[gap + 1..gap + 5]
+        .iter()
+        .map(|l| l.split_once(' ').unwrap().1)
+        .collect();
+    assert_eq!(
+        kept,
+        [
+            "= scan control units",
+            "> ATSH6AD -> OK",
+            "> 3E 00 -> 68D027E00",
+            "> 19 02 FF -> 68D037F1911",
+        ]
+    );
+    // What is missing is counted, and the newest lines are all there.
+    assert_eq!(lines[gap], format!("~ {} lines left out", 1_105 - 364));
+    assert!(lines.last().unwrap().ends_with("> 3E 00 -> NO DATA"));
+    // And the silent ones among them are one line.
+    let silent = lines.last_chunk::<9>().unwrap();
+    assert!(
+        silent[0].ends_with(" ~ 142 addresses without an answer, 862 to 8EF (284 lines)"),
+        "{silent:?}"
+    );
+
+    // Another connection starts afresh.
+    trace.begin();
+    for _ in 0..400 {
+        trace.log(ms, "  > ATI   ->   ELM327 v1.5 | ");
+        trace.log(ms, "  > ATRV   ->   12.4V | ");
+        trace.step(ms, "page: start");
+    }
+    let lines = trace.history(&Known::default());
+    assert!(!lines.iter().any(|l| l.contains("7F1911")), "{lines:?}");
+}
+
+/// However many units answer, the room stays the same, and a VIN is hidden
+/// there like anywhere else.
+#[test]
+fn the_kept_answers_are_bounded_and_cleaned() {
+    let mut trace = Trace::new();
+    for n in 0..3_000u32 {
+        trace.log(n, &format!("  > ATSH{:03X}   ->   OK | ", n % 0x700));
+        let answer = format!("  > 19{n:04X}   ->   7E8037F19{:02X} | ", n % 256);
+        trace.log(n, &answer);
+        trace.log(
+            n,
+            &format!("  > 1A90   ->   5A90{} | ", hex(VIN.as_bytes())),
+        );
+    }
+    let lines = trace.history(&Known::default());
+    assert!(lines.len() <= 60 + 1 + 160 + 300, "{}", lines.len());
+    let text = lines.join("\n");
+    assert!(
+        !text.contains(&hex(VIN.as_bytes())) && text.contains("hidden"),
+        "{text}"
+    );
+}
+
 #[test]
 fn one_line_left_out_is_a_line() {
     let mut trace = Trace::new();
@@ -1073,4 +1216,75 @@ fn short_numbers_of_a_device_or_a_workshop_go() {
     }
     let sent = trace(&["  > ATI   ->   ELM327 v1.5 SN12345 | "]);
     assert_eq!(sent, ["> ATI -> ELM327 v1.5 <removed>"]);
+}
+
+/// Commands of an STN chip are no VIN written in groups, and the log says
+/// what they asked.
+#[test]
+fn commands_of_an_stn_chip_are_not_taken_for_a_vin() {
+    let text = |t: &str| clean_text(t, &Known::default());
+    for line in [
+        "STP 21|STPBR 10400|STPTO 300",
+        "STP 53 STPBR 500000 OK",
+        "STPX H:740,D:1000021A9B,R:1",
+        "Umgeschaltet mit STPX D:2101,R:1,T:55",
+    ] {
+        let clean = text(line);
+        assert!(!clean.contains("<VIN>"), "{line}: {clean}");
+        assert!(clean.contains("STP"), "{line}: {clean}");
+    }
+    // A VIN in groups still goes.
+    assert!(text("WVW ZZZ 1K Z 6W 123456").starts_with("<VIN>"));
+
+    let mut view = LogView::default();
+    for (line, shown) in [
+        (
+            "  > STP 21|STPBR 10400   ->   OK | OK | ",
+            "  > STP21 | STPBR10400 -> OK | OK",
+        ),
+        (
+            "  > STPX H:8210F1, D:1800FF00, T:300, R:1   ->   5800 | ",
+            "  > STPX H:8210F1 T:300 R:1: 18 00 FF 00 -> 5800",
+        ),
+        (
+            "  > STPX H:8217F1, D:1A9B   ->   NO DATA | ",
+            "  > STPX H:8217F1: 1A 9B -> NO DATA",
+        ),
+        (
+            "  > STPX H:7E0, D:22F190   ->   7F2278 | ",
+            "  > STPX H:7E0: 22 F1 90 -> 7F2278",
+        ),
+        ("  > ATKW   ->   1:EF 2:8F | ", "  > ATKW -> 1:EF 2:8F"),
+    ] {
+        assert_eq!(view.line(line), shown);
+    }
+    // The answer stays hidden where it names the car.
+    let vin: String = "WVWZZZ1KZ6W123456"
+        .bytes()
+        .map(|b| format!("{b:02X}"))
+        .collect();
+    let line = view.line(&format!("  > STPX H:7E0, D:22F190   ->   62F190{vin} | "));
+    assert!(line.contains("hidden"), "{line}");
+    assert!(!line.contains("3132"), "{line}");
+}
+
+#[test]
+fn the_k_line_through_an_obdlink_keeps_nothing_private() {
+    // "AUZ7Z0A1234567" and a VIN, as `StnKLine` writes them into the log.
+    let id = "41 55 5A 37 5A 30 41 31 32 33 34 35 36 37";
+    let vin = "57 56 57 5A 5A 5A 31 4B 5A 36 57 31 32 33 34 35 36";
+    let mut view = caruspex_record::LogView::new(String::new());
+    for line in [
+        format!("   K 8261F11A9BF0 <- 92 F1 61 5A 9B {id} 00"),
+        format!("   K <- 92 F1 61 5A 9B {id} 00"),
+        format!("   K 8261F11A90E5 <- 93 F1 61 5A 90 {vin} 00"),
+        format!("   K <- 93 F1 61 5A 90 {vin} 00"),
+    ] {
+        let shown = view.line(&line);
+        println!("{shown}");
+        assert!(!shown.contains("31 32 33"), "{shown}");
+    }
+    for line in ["   STN ATKW <- 1:6B 2:8F", "   STN STP 22 <- OK"] {
+        println!("{}", view.line(line));
+    }
 }

@@ -41,9 +41,10 @@ const TABLES: Record<UnitSystem, Readonly<Record<string, Conversion>>> = {
     "l/h": ["gal/h", 1 / GALLON],
     Nm: ["lb·ft", 1 / LBFT],
     m: ["ft", 1 / FOOT],
+    "km/l": ["mpg", GALLON / MILE],
   },
   // Miles on the road, litres at the pump.
-  uk: { "°F": CELSIUS, km: ["mi", 1 / MILE], "km/h": ["mph", 1 / MILE], ...US_VOLUME_TO_METRIC },
+  uk: { "°F": CELSIUS, km: ["mi", 1 / MILE], "km/l": ["mpg", 4.54609 / MILE], "km/h": ["mph", 1 / MILE], ...US_VOLUME_TO_METRIC },
 };
 // Litres per 100 km and miles per gallon: one divided by the other.
 const MPG = { us: (100 * GALLON) / MILE, uk: (100 * 4.54609) / MILE };
@@ -135,21 +136,35 @@ function conversion(unit: string, name?: string): Conversion | undefined {
 }
 
 // Scan tools and instrument clusters in China, Japan and Korea say rpm.
-const SAYS_RPM = ["zh", "ja", "ko"];
+const SAYS_RPM = ["zh", "zh-Hant", "ja", "ko"];
+
+// Economy is kept in km/l and shown in l/100 km, where less is better: the
+// lower end of a range is the upper one on screen.
+export const turned = (unit: string): boolean => unit === "km/l" && system() === "metric";
 
 export const shownUnit = (unit: string, name?: string): string =>
-  conversion(unit, name)?.[0] ?? (unit === "1/min" && SAYS_RPM.includes(locale()) ? "rpm" : unit);
+  turned(unit) ? "l/100 km" : conversion(unit, name)?.[0] ?? (unit === "1/min" && SAYS_RPM.includes(locale()) ? "rpm" : unit);
 
 export function toShown(value: number, unit: string, name?: string): number {
+  if (turned(unit)) return 100 / value;
   const c = conversion(unit, name);
   return c ? value * c[1] + (c[2] ?? 0) : value;
 }
 
 // What the user typed, back in the unit it is kept in.
 export function fromShown(value: number, unit: string, name?: string): number {
+  if (turned(unit)) return 100 / value;
   const c = conversion(unit, name);
   return c ? (value - (c[2] ?? 0)) / c[1] : value;
 }
+
+// Rolling without using fuel is endless in km/l and nothing in l/100 km.
+export const shownText = (text: string, unit: string): string => (text === "∞" && turned(unit) ? "0" : text);
+
+// The first metres after the engine start make four digits of it, and they
+// tell nobody anything.
+const MUCH = 100;
+export const tooMuch = (value: number, unit: string): string | null => (turned(unit) && value < 100 / MUCH ? `> ${localeNumber(MUCH, 0)}` : null);
 
 // A gallon is a lot: without another digit the consumption at idle is 0.2 all
 // day. A millibar is tiny in psi and needs two.
@@ -172,6 +187,8 @@ export const distance = (km: number, decimals = 0): string => quantity(km, "km",
 
 // The ends of a scale, rounded outwards: 0 to 255 km/h are 0 to 160 mph.
 export function shownRange(low: number, high: number, unit: string, name?: string): [number, number] {
+  // 0 km/l would be an endless scale.
+  if (turned(unit)) return [0, 30];
   if (!conversion(unit, name) || high <= low) return [low, high];
   const a = toShown(low, unit, name);
   const b = toShown(high, unit, name);
@@ -203,8 +220,7 @@ export const consumptionText = (litresPer100Km: number, none = "--"): string => 
 // Amounts are never converted, only written with the chosen currency.
 const moneyFormats = new Map<string, Intl.NumberFormat>();
 
-function moneyFormat(): Intl.NumberFormat {
-  const { currency } = unitsStore.get();
+function moneyFormat(currency = unitsStore.get().currency): Intl.NumberFormat {
   const key = `${locale()}|${currency}`;
   let format = moneyFormats.get(key);
   if (!format) {
@@ -222,14 +238,18 @@ function moneyFormat(): Intl.NumberFormat {
 
 export const money = (value: number): string => moneyFormat().format(value);
 export const moneyNumber = (value: number): string => localeNumber(value, moneyFormat().resolvedOptions().maximumFractionDigits ?? 2);
-export const currencySign = (): string => moneyFormat().formatToParts(0).find((p) => p.type === "currency")?.value ?? unitsStore.get().currency;
+export const currencySign = (currency = unitsStore.get().currency): string => moneyFormat(currency).formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
 
 // Fuel is paid per litre, in the USA per gallon; kept per litre.
 export const priceUnit = (): string => `${currencySign()}/${shownUnit("l")}`;
 export const priceToShown = (perLitre: number): number => perLitre / toShown(1, "l");
 export const priceFromShown = (price: number): number => price * toShown(1, "l");
 export const priceText = (perLitre: number): string => leftToRight(`${localeNumber(priceToShown(perLitre), 3)} ${priceUnit()}`);
-// A usual price to start from is only known for the euro.
-export const usualPrice = (): number => (unitsStore.get().currency === "EUR" ? 1.799 : 0);
+// The price as the signs at the pumps of a country say it, whatever this app
+// shows: dollars a gallon in the USA, zloty a litre in Poland.
+export function pumpPriceText(perLitre: number, currency: string, country: string): string {
+  const [price, unit] = country === "US" ? [perLitre * GALLON, "gal"] : [perLitre, "l"];
+  return leftToRight(`${localeNumber(price, price >= 100 ? 1 : price >= 10 ? 2 : 3)} ${currencySign(currency)}/${unit}`);
+}
 // Rupiah and yen have large numbers for a litre.
 export const MAX_PRICE = 100_000;

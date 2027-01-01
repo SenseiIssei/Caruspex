@@ -1,0 +1,227 @@
+[
+ {
+  "id": "c-fault-help-1",
+  "de": " - genaue Bedeutung nicht frei veröffentlicht",
+  "en": " - exact meaning not published freely"
+ },
+ {
+  "id": "c-fault-help-2",
+  "de": "Einmalige Störung, zum Beispiel nach einer leeren Batterie",
+  "en": "A one-off glitch, for example after a flat battery"
+ },
+ {
+  "id": "c-fault-help-3",
+  "de": "Ein Kabel hat Kontakt zu einer Leitung mit Spannung",
+  "en": "A wire touches another one that carries voltage"
+ },
+ {
+  "id": "c-fault-help-4",
+  "de": "Ein Kabel hat Kontakt zur Karosserie (Masse)",
+  "en": "A wire touches the body of the car (ground)"
+ },
+ {
+  "id": "c-fault-help-5",
+  "de": "Ein anderes Steuergerät hat selbst einen Fehler und schickt falsche Werte",
+  "en": "Another control unit has a fault of its own and sends wrong values"
+ },
+ {
+  "id": "c-fault-help-6",
+  "de": "Batterie war leer oder abgeklemmt",
+  "en": "Battery was flat or disconnected"
+ },
+ {
+  "id": "c-fault-help-7",
+  "de": "Flüssigkeitsstand prüfen",
+  "en": "Check the fluid level"
+ },
+ {
+  "id": "c-fault-help-8",
+  "de": "Sicherungen nach dem Plan im Handbuch prüfen",
+  "en": "Check the fuses with the plan in the owner's manual"
+ },
+ {
+  "id": "c-fault-help-9",
+  "de": "Sensor oder Kamera außen säubern",
+  "en": "Clean the outside of the sensor or camera"
+ },
+ {
+  "id": "c-fault-help-10",
+  "de": "Stecker locker, feucht oder korrodiert",
+  "en": "Connector loose, wet or corroded"
+ },
+ {
+  "id": "c-fault-help-11",
+  "de": "Nicht selbst daran arbeiten: Airbags und Hochvolt sind gefährlich. In der Werkstatt prüfen lassen",
+  "en": "Do not work on it yourself: airbags and high voltage are dangerous. Have it checked by a workshop"
+ },
+ {
+  "id": "c-fault-help-12",
+  "de": "Lichtmaschine oder ihr Regler defekt",
+  "en": "Faulty alternator or its regulator"
+ },
+ {
+  "id": "c-fault-help-13",
+  "de": "Steuergerät defekt (selten)",
+  "en": "Faulty control unit (rare)"
+ },
+ {
+  "id": "c-fault-help-14",
+  "de": "Sicherung oder Relais defekt",
+  "en": "Faulty fuse or relay"
+ },
+ {
+  "id": "c-fault-help-15",
+  "de": "Flüssigkeitsstand zu niedrig",
+  "en": "Fluid level too low"
+ },
+ {
+  "id": "c-fault-help-16",
+  "de": "Hohe Last oder zu wenig Kühlung",
+  "en": "High load or too little cooling"
+ },
+ {
+  "id": "c-fault-help-17",
+  "de": "Leitung, Schlauch oder Dichtung undicht",
+  "en": "Leaking line, hose or seal"
+ },
+ {
+  "id": "c-fault-help-18",
+  "de": "Stecker und Kabel am Bauteil ansehen: locker, feucht, grün oder angescheuert?",
+  "en": "Look at the connector and the cable of the part: loose, wet, green or chafed?"
+ },
+ {
+  "id": "c-fault-help-19",
+  "de": "Den passenden Live-Wert ansehen: Bewegt er sich, und ergibt er Sinn?",
+  "en": "Look at the matching live value: does it move, and does it make sense?"
+ },
+ {
+  "id": "c-fault-help-20",
+  "de": "Zuerst die anderen Fehler ansehen: oft lösen sie diesen hier mit aus",
+  "en": "Look at the other faults first: often they cause this one as well"
+ },
+ {
+  "id": "c-fault-help-21",
+  "de": "Nach feuchten Stellen und losen Schläuchen suchen",
+  "en": "Look for wet spots and loose hoses"
+ },
+ {
+  "id": "c-fault-help-22",
+  "de": "Wackelkontakt am Stecker unter einem Vordersitz, oft nach dem Verschieben oder Ausbauen",
+  "en": "Loose contact at the connector under a front seat, often after moving or removing it"
+ },
+ {
+  "id": "c-fault-help-23",
+  "de": "Batteriespannung messen: etwa 12,5 Volt im Stand, etwa 14 Volt bei laufendem Motor",
+  "en": "Measure the battery voltage: about 12.5 volts at rest, about 14 volts with the engine running"
+ },
+ {
+  "id": "c-fault-help-24",
+  "de": "Nach einem Tausch oder einer Reparatur nicht angelernt oder codiert",
+  "en": "Not adapted or coded after a replacement or a repair"
+ },
+ {
+  "id": "c-fault-help-25",
+  "de": "Nach einer Reparatur nicht richtig eingebaut",
+  "en": "Not fitted correctly after a repair"
+ },
+ {
+  "id": "c-fault-help-26",
+  "de": "Code notieren, löschen und schauen, ob er wiederkommt. Bleibt er weg, war es wohl eine einmalige Störung",
+  "en": "Note the code, clear it and see whether it comes back. If it stays away, it was probably a one-off glitch"
+ },
+ {
+  "id": "c-fault-help-27",
+  "de": "Bauteil verschmutzt, schwergängig oder verschlissen",
+  "en": "Part dirty, stiff or worn"
+ },
+ {
+  "id": "c-fault-help-28",
+  "de": "Schlechte Masseverbindung",
+  "en": "Poor ground connection"
+ },
+ {
+  "id": "c-fault-help-29",
+  "de": "Batterie im Schlüssel wechseln, das geht ohne Werkstatt",
+  "en": "Replace the battery in the key, that needs no workshop"
+ },
+ {
+  "id": "c-fault-help-30",
+  "de": "Sensor verschmutzt oder gealtert",
+  "en": "Sensor dirty or aged"
+ },
+ {
+  "id": "c-fault-help-31",
+  "de": "Softwarestand passt nicht, oder ein Update wurde abgebrochen",
+  "en": "Software version does not fit, or an update was interrupted"
+ },
+ {
+  "id": "c-fault-help-32",
+  "de": "ESP-Sensoreinheit G419",
+  "en": "Stability control sensor unit G419"
+ },
+ {
+  "id": "c-fault-help-33",
+  "de": "Lenkwinkelgeber G85: Versorgungsspannung Klemme 30",
+  "en": "Steering angle sensor G85: supply voltage terminal 30"
+ },
+ {
+  "id": "c-fault-help-34",
+  "de": "Das andere Steuergerät hat keinen Strom oder ist ausgefallen",
+  "en": "The other control unit has no power or has failed"
+ },
+ {
+  "id": "c-fault-help-35",
+  "de": "Der Messwert stimmt, und die Ursache liegt an einer anderen Stelle",
+  "en": "The reading is right and the cause lies somewhere else"
+ },
+ {
+  "id": "c-fault-help-36",
+  "de": "Das gemeldete Bauteil selbst ist defekt",
+  "en": "The reported part itself is faulty"
+ },
+ {
+  "id": "c-fault-help-37",
+  "de": "Überlegen, was zuletzt repariert, getauscht oder abgeklemmt wurde",
+  "en": "Think about what was repaired, replaced or disconnected last"
+ },
+ {
+  "id": "c-fault-help-38",
+  "de": "Störung auf dem Datenbus zwischen den Steuergeräten",
+  "en": "Trouble on the data bus between the control units"
+ },
+ {
+  "id": "c-fault-help-39",
+  "de": "Sicht verdeckt: Schmutz, Schnee, Eis oder ein Aufkleber",
+  "en": "View blocked: dirt, snow, ice or a sticker"
+ },
+ {
+  "id": "c-fault-help-40",
+  "de": "Fehlernummer von Volkswagen, genaue Bedeutung nicht frei veröffentlicht",
+  "en": "Volkswagen fault number, exact meaning not published freely"
+ },
+ {
+  "id": "c-fault-help-41",
+  "de": "Batterie im Funkschlüssel schwach",
+  "en": "Weak battery in the remote key"
+ },
+ {
+  "id": "c-fault-help-42",
+  "de": "Schwache Batterie oder Spannungseinbruch beim Starten",
+  "en": "Weak battery or a voltage drop when starting"
+ },
+ {
+  "id": "c-fault-help-43",
+  "de": "Kabel gebrochen oder durchgescheuert",
+  "en": "Wire broken or chafed"
+ },
+ {
+  "id": "c-fault-help-44",
+  "de": "Was es sein kann",
+  "en": "What it can be"
+ },
+ {
+  "id": "c-fault-help-45",
+  "de": "Das sind die üblichen Ursachen für diese Art von Fehler, nicht für genau diesen Code.",
+  "en": "These are the usual causes for this kind of fault, not for this very code."
+ }
+]

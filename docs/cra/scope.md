@@ -1,6 +1,6 @@
 # Cyber Resilience Act: scope assessment
 
-Status: 29 December 2026, Caruspex 0.39. This is the project's own reading of the law, not legal advice. Sources, read on
+Status: 31 December 2026, Caruspex 0.41. This is the project's own reading of the law, not legal advice. Sources, read on
 23 December 2026:
 
 - Regulation (EU) 2024/2847 (Cyber Resilience Act, "CRA"), OJ L, 20.11.2024,
@@ -55,10 +55,11 @@ handling, signed updates, user information), so that a company integrating Carus
    - no paid support, no paid edition, no platform through which other services are sold (guidance points 54
      to 57, examples 14, 15, 17);
    - no processing of personal data as a condition for use: there is no account, no telemetry, and the only
-     automatic network request is the update check, which sends nothing about the user or the car and can be
-     switched off ([privacy page](../site/content/en/privacy.md), `app/src-tauri/src/update.rs`,
-     guidance point 54, example 16);
-   - donations are voluntary. The app, the README, the website and GitHub link to GitHub Sponsors and a Ko-fi page, without
+     automatic network requests are the update check and, for whoever picks a country for the fuel price (after
+     0.41), one file with the average prices of all countries. Both send nothing about the user or the car and can
+     be switched off ([privacy page](../site/content/en/privacy.md), `app/src-tauri/src/update.rs`,
+     `app/src-tauri/src/fuel_prices.rs`, guidance point 54, example 16);
+   - donations are voluntary. The app, the README, the website and GitHub link to PayPal, GitHub Sponsors and a Ko-fi page, without
      tiers that give anything in return; the website thanks public sponsors by name. A link to a donation platform is not
      an intention to make a profit, even when more comes in than the costs (guidance point 61); an individual
      developer with a donation link has no obligations under the CRA (guidance example 27). The limit is point
@@ -103,8 +104,8 @@ Caruspex would become a product placed on the market, and whoever publishes it a
 - downloads, updates or fixes only for donors (guidance point 62);
 - a company takes over the project and supplies it as part of its business.
 
-**Anonymous problem reports** (planned, received by a small program on the maintainer's own server) do not change it
-as long as they stay voluntary, cost nothing and serve only to repair Caruspex. A server is a part of a product, it
+**Anonymous problem reports** (received by a small program on the maintainer's own server) do not change it
+as long as they stay voluntary, cost nothing and serve only to repair Caruspex. Each goes out only on a press. A server is a part of a product, it
 does not place one on the market. Requiring personal data as a condition for use, for other reasons than security, compatibility or
 interoperability, would (guidance point 54, example 16). A receiver run by the project raises questions of data
 protection law (GDPR) of its own; they are not answered here.
@@ -149,7 +150,7 @@ annual turnover (Article 64(2)); stewards are exempt from fines (Article 64(10)(
   itself, so the first is a yes; who runs the computer does not matter (points 195 and 196). Would the app lack a
   function without it? For a button that sends a report and shows its number rather yes, also when there are other
   ways to report (points 189 and 191); for reports sent by themselves rather no, they are close to telemetry for
-  development (point 192). The project treats the receiver as part of the product. The mail service behind it is a
+  development (point 192). The project treats the receiver as part of the product. The rented server under it is a
   component of somebody else (points 200 and 201).
 - **Changes to the reporting rules.** The proposal for a "Digital Omnibus" (2025/0360(COD)) wants one entry point
   for incident reports. On EUR-Lex the procedure is still ongoing.

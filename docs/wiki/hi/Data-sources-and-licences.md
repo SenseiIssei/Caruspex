@@ -1,4 +1,4 @@
-<!-- en: 1923c529 -->
+<!-- en: c7a1a49f -->
 # डेटा के स्रोत और लाइसेंस
 
 ## प्रोग्राम
@@ -19,6 +19,7 @@
 | इंजन कोड | Wikipedia | CC BY-SA 4.0 |
 | VIN के निर्माता कोड | NHTSA, Wikidata, Wikibooks | public domain, CC0, CC BY-SA 4.0 |
 | माप (आकार) | निर्माताओं की डेटा शीट, Wikidata, डच वाहन रजिस्टर [RDW](https://opendata.rdw.nl) | तथ्य, CC0 |
+| कारों के चीनी, जापानी और कोरियाई नाम | Wikidata, Unicode (Unihan) | CC0, Unicode-3.0 |
 | रिकॉल | RDW और NHTSA | CC0, public domain |
 | फ़ॉन्ट | JetBrains Mono, Inter, Plus Jakarta Sans | SIL Open Font License 1.1 |
 

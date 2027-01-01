@@ -1,0 +1,22 @@
+[
+ {
+  "id": "c-bmw-kline-obdlink-1",
+  "de": "Für die BMW-K-Line braucht es ein K+DCAN-Kabel mit Schalter auf K-Line, ein KKL-Kabel oder einen OBDLink an einem COM-Anschluss.",
+  "en": "BMW's K-line needs a K+DCAN cable switched to K-line, a KKL cable or an OBDLink on a COM port."
+ },
+ {
+  "id": "c-bmw-kline-obdlink-2",
+  "de": "Die K-Line älterer BMW geht nur mit einem OBDLink oder mit einem K+DCAN- oder KKL-Kabel.",
+  "en": "The K-line of older BMW cars needs an OBDLink, or a K+DCAN or KKL cable."
+ },
+ {
+  "id": "c-bmw-kline-obdlink-3",
+  "de": "Der OBDLink ist noch mit dem Auto verbunden. Bitte erst die Verbindung trennen.",
+  "en": "The OBDLink is still connected to the car. Please disconnect first."
+ },
+ {
+  "id": "c-bmw-kline-obdlink-4",
+  "de": "Die Fehlerliste kam über den älteren Dienst 18 (KWP2000). Am Auto noch nicht geprüft.",
+  "en": "The fault list came over the older service 18 (KWP2000). Not yet checked on a car."
+ }
+]

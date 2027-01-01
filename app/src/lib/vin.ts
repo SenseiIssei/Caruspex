@@ -24,9 +24,11 @@ export function isShortVin(vin: string): boolean {
 const vinLike = (run: string) => /^[A-HJ-NPR-Z0-9]{17}$/i.test(run) && /[0-9]/.test(run) && /[A-Z]/i.test(run);
 
 // The same masking as mask_private in caruspex-record: a VIN keeps 10
-// characters, a VAG immobiliser id 7.
+// characters, a VAG immobiliser id 7, and the block with the coding,
+// "[00 36 C0 18 BF]", loses the workshop code at its end.
 export function maskPrivate(text: string): string {
-  return text.replace(/[A-Z0-9]{14,}/gi, (run) => {
+  const open = text.replace(/\[(00(?: [0-9A-F]{2}){1,2})(?: [0-9A-F]{2}){2}\]/gi, "[$1 ** **]");
+  return open.replace(/[A-Z0-9]{14,}/gi, (run) => {
     let keep = run.length;
     if (vinLike(run)) keep = VIN_KEEP;
     else if (run.length > 17 && !/^[0-9A-F]+$/i.test(run)) {

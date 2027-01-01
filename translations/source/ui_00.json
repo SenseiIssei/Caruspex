@@ -1125,8 +1125,8 @@
  {
   "id": "u160",
   "context": "caruspex::EcuPage",
-  "de": "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über das KKL-Kabel.",
-  "en": "Asks every control unit one by one over CAN: engine, gearbox, ABS, airbag, instrument cluster, climate and more. With a plain ELM327, on most cars from about 2008. Older VW and Audi go through the KKL cable.",
+  "de": "Fragt über CAN jedes Steuergerät einzeln: Motor, Getriebe, ABS, Airbag, Kombi, Klima und mehr. Mit einem normalen ELM327, bei den meisten Autos ab etwa 2008. Ältere VW und Audi gehen über einen OBDLink oder das KKL-Kabel.",
+  "en": "Asks every control unit one by one over CAN: engine, gearbox, ABS, airbag, instrument cluster, climate and more. With a plain ELM327, on most cars from about 2008. Older VW and Audi go through an OBDLink or the KKL cable.",
   "plural": false
  },
  {
@@ -1352,8 +1352,8 @@
  {
   "id": "u192",
   "context": "caruspex::EcuPage",
-  "de": "BMW und Mini: alle 128 Adressen (langsamer, findet alles)",
-  "en": "BMW and Mini: all 128 addresses (slower, finds everything)",
+  "de": "BMW und Mini: alle 160 Adressen (langsamer, findet alles)",
+  "en": "BMW and Mini: all 160 addresses (slower, finds everything)",
   "plural": false
  },
  {

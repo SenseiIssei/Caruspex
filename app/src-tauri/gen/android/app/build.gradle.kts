@@ -36,7 +36,9 @@ android {
     defaultConfig {
         manifestPlaceholders["usesCleartextTraffic"] = "false"
         applicationId = "dev.senseiissei.caruspex"
-        minSdk = 24
+        // Jackson, which Tauri brings, needs a class that Android 7 does not
+        // have: the app ended there at every start.
+        minSdk = 26
         targetSdk = 37
         versionCode = tauriProperties.getProperty("tauri.android.versionCode")?.toInt() ?: appVersionCode
         versionName = tauriProperties.getProperty("tauri.android.versionName") ?: appVersion

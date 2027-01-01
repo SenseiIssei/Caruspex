@@ -58,8 +58,8 @@ Caruspex menampilkan yang ditemukan, satu klik menghubungkan. Aplikasi ini memba
 
 Namanya berasal dari *haruspex*, peramal Romawi yang membaca pertanda dari isi perut hewan. Caruspex membaca isi perut mobil.
 
-Aplikasi ini berbicara dalam 19 bahasa, baik antarmuka maupun setiap teks kode kesalahan: Inggris, Jerman, Spanyol,
-Prancis, Portugis, Italia, Belanda, Polandia, Ceko, Rusia, Ukraina, Turki, Arab (kanan ke kiri), Ibrani, Tionghoa,
+Aplikasi ini berbicara dalam 20 bahasa, baik antarmuka maupun setiap teks kode kesalahan: Inggris, Jerman, Spanyol,
+Prancis, Portugis, Italia, Belanda, Polandia, Ceko, Rusia, Ukraina, Turki, Arab (kanan ke kiri), Ibrani, Tionghoa (aksara sederhana dan tradisional),
 Jepang, Korea, Hindi, dan Indonesia. Aplikasi mengikuti bahasa sistem, bisa diganti di pengaturan, atau
 dipaksa untuk satu kali jalan dengan `--language fr` dan seterusnya. Cara terjemahan dibuat dan diperiksa ada di
 [translations/TRANSLATING.md](translations/TRANSLATING.md).
@@ -170,7 +170,7 @@ candleLight, GVRET, dan CAN lewat Wi-Fi sejauh ini baru dicoba dengan perangkat 
 - Dengan ELM327 biasa pun, Caruspex menanyai setiap unit kontrol satu per satu: mesin, transmisi, ABS, airbag, panel instrumen, AC, dan lainnya, pada sebagian besar mobil sejak sekitar 2008.
 - Memori kesalahan per unit beserta jenis kegagalan (korsleting, sirkuit terbuka, tidak masuk akal ...), nomor komponen, versi perangkat lunak dan perangkat keras.
 - Daftar alamat untuk VAG, BMW dan Mini, Ford, Mazda, GM, Toyota, Nissan, Hyundai/Kia, Renault, dan PSA; untuk yang lain, penyisiran alamat yang lazim.
-- BMW dan Mini dari seri F ke atas dengan pengalamatan diperluas milik BMW lewat 6F1, ditambah penyisiran semua 128 alamat diagnostik; kode kesalahan dalam format BMW seperti yang ditampilkan ISTA (misalnya 480A10).
+- BMW dan Mini dari seri F ke atas dengan pengalamatan diperluas milik BMW lewat 6F1, ditambah penyisiran semua 160 alamat diagnostik; kode kesalahan dalam format BMW seperti yang ditampilkan ISTA (misalnya 480A10).
 - Penghapusan per unit, dengan peringatan.
 
 ![Semua unit kontrol](docs/screenshot-ecus.png)
@@ -198,7 +198,7 @@ candleLight, GVRET, dan CAN lewat Wi-Fi sejauh ini baru dicoba dengan perangkat 
 - Antarmuka baru bergaya Odysync: tenang, gelap, dengan transisi yang halus.
 - Penyambungan langkah demi langkah dengan pencarian otomatis di semua port, dan bila gagal ada daftar periksa singkat untuk jenis sambungan itu (driver, pemasangan, kunci kontak, bit rate, adaptor tiruan) beserta yang sudah diketahui Caruspex.
 - Mode Pemula dan Profesional: pemula melihat halaman sehari-hari, alat bengkel (KKL, adaptasi, perintah mentah, alamat) muncul di mode Profesional.
-- 19 bahasa; pengaturan langsung berlaku.
+- 20 bahasa; pengaturan langsung berlaku.
 - Memberi tahu Anda saat ada versi baru: saat dimulai ia menanyakan rilis terbaru ke GitHub dan tidak ada yang lain (tidak ada data
   tentang Anda atau mobil); bisa dimatikan di pengaturan.
 
@@ -231,6 +231,7 @@ Mobil listrik murni tidak wajib menyediakan data emisi OBD-II. Sebagian tetap me
 - Kabel **KKL (VAG 409.1)** apa pun. Kabel berbasis FTDI atau CP2102 jauh lebih andal di K-Line daripada
   tiruan termurah; untuk KWP1281 disarankan FTDI FT232RL asli.
   Juga di ponsel Android dengan adaptor OTG, hanya untuk membaca (baru di 0.36, belum dicoba di mobil).
+- **Adaptor OpenDIAG** open source (ESP32-S3): ELM327 lewat USB dan Bluetooth LE, serta driver J2534-nya. Firmware di [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), papan di [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Sudah diuji pada mobil lewat USB dan Bluetooth LE, belum lewat J2534.
 
 Antarmuka berhak milik seperti Delphi DS150E, Autocom, atau VAS 5054A tidak didukung, karena tidak berbicara ELM327.
 
@@ -275,7 +276,7 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
   jabat tangan byte demi byte, gateway palsu menggantikan ENET dan DoIP, driver J2534 palsu mencakup jalur PassThru,
   dan simulator ELM327 berbasis Python memungkinkan aplikasi dijalankan dari ujung ke ujung.
 - **Satu set terjemahan**: inti dan antarmuka memakai berkas terjemahan yang sama di
-  `translations/<code>/`, dalam 19 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
+  `translations/<code>/`, dalam 20 bahasa. Inti mencari teksnya berdasarkan teks bahasa Inggris, antarmuka membangun
   katalognya dari berkas yang sama.
 - **Mengenali setiap mobil**: pengurai VIN dengan 1.280 kode pabrikan dan katalog lebih dari 8.800
   generasi model sejak 1980 memberi tahu mobil mana yang terhubung dan apa saja yang bisa dilakukan dengannya.
@@ -291,7 +292,7 @@ VW, Audi, Seat, dan Skoda dari sekitar 2004 hingga 2012 memakai VW TP 2.0 lewat 
 | Bahasa | Rust (edisi 2024) |
 | Antarmuka | Tauri 2 dengan React 19 dan TypeScript, dibangun dengan Vite |
 | Pustaka | `serialport` (port serial), `btleplug` (Bluetooth LE), `libloading` (driver J2534) |
-| Lokalisasi | Satu set berkas JSON di `translations/` untuk inti dan antarmuka, 19 bahasa |
+| Lokalisasi | Satu set berkas JSON di `translations/` untuk inti dan antarmuka, 20 bahasa |
 | Build | Workspace Cargo, npm untuk antarmuka |
 | Tes | `cargo test` terhadap ECU simulasi, gateway palsu, dan driver J2534 palsu |
 | Perkakas | Python 3 (generator kode dan tabel, pemeriksaan terjemahan, simulator ELM327) |
@@ -305,12 +306,16 @@ Apa yang sungguh sudah dicoba dengan Caruspex sejauh ini, dicatat dengan jujur. 
 | Mobil | Antarmuka | Berfungsi | Masih terbuka | Versi, laporan |
 | --- | --- | --- | --- | --- |
 | Acura TL II, 2000, V6 | ELM327 v1.5, Bluetooth | nilai langsung, kesiapan, dan gangguan lewat OBD (mobil tidak melaporkan VIN) | diubah di 0.34.1, belum dipastikan di mobil | 0.34.0, [#414](https://github.com/SenseiIssei/Caruspex/issues/414) |
+| Audi A4 B7, 2007, 2.0 TDI | OBDLink EX, USB | • VIN, kesiapan, dan gangguan lewat OBD<br>• gangguan terbaca: mesin, ABS, airbag, AC, panel instrumen, imobilizer, sistem kenyamanan | dicoba dengan build buatan pelapor sendiri, belum dengan versi rilis | 0.40.0, [#615](https://github.com/SenseiIssei/Caruspex/issues/615) |
 | Audi A4 B8, 2010, 2.0 TDI (CAHB) | OBD-Diag AGV4000B v1.3 | VIN, kesiapan, dan gangguan lewat OBD | unit kontrol satu per satu | 0.29.0, [#137](https://github.com/SenseiIssei/Caruspex/issues/137) |
 | Audi A6 C5 Avant, 2001, 1.8T (AWT) | Kabel KKL, VAG 409.1, FTDI FT232R | • gangguan terbaca: mesin, ABS, airbag, panel instrumen<br>• menjawab: imobilizer<br>• blok pengukuran | • tidak ditemukan: AC<br>• diubah di 0.30.0, belum dipastikan di mobil | 0.29.0, [#69](https://github.com/SenseiIssei/Caruspex/issues/69) |
 | Audi TT 8N, 1.8T (BAM) | Kabel KKL, FTDI FT232R | • gangguan terbaca: mesin, ABS, airbag, panel instrumen<br>• menjawab: imobilizer<br>• blok pengukuran | • hanya kadang menjawab: ABS<br>• tidak ditemukan: AC<br>• diubah di 0.30.0, belum dipastikan di mobil | 0.29.0 ([a2aaf94d](https://github.com/SenseiIssei/Caruspex/commit/a2aaf94d)), [#72](https://github.com/SenseiIssei/Caruspex/issues/72), [#110](https://github.com/SenseiIssei/Caruspex/issues/110), [#133](https://github.com/SenseiIssei/Caruspex/issues/133), dengan log |
 | BMW i4 G26 | Kabel jaringan ENET | • 28 unit kontrol beserta gangguannya<br>• baterai tegangan tinggi dan odometer | nilai OBD lewat kabel ini | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), dengan log |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | nilai langsung, kesiapan, dan gangguan lewat OBD (mobil tidak melaporkan VIN) | unit kontrol satu per satu | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | nilai langsung, kesiapan, dan gangguan lewat OBD (mobil tidak melaporkan VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • VIN, kesiapan, dan gangguan lewat OBD<br>• gangguan terbaca: mesin, ABS | hanya kadang menjawab: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | VIN, kesiapan, dan gangguan lewat OBD | unit kontrol satu per satu | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
+| VW Golf IV, 2001, 1.6 (AZD) | Kabel KKL, VAG 409.1, CH340 | • gangguan terbaca: mesin, ABS, airbag, AC, panel instrumen, sistem kenyamanan<br>• kode kesalahan dihapus: mesin, ABS, airbag, AC, sistem kenyamanan | • hanya kadang menjawab: airbag, AC<br>• dicoba dengan build buatan pelapor sendiri, belum dengan versi rilis | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | tidak ada, tes adaptor tanpa mobil | OBDLink dengan chip STN2232 | chip, firmware, dan perintah dikenali |  |  |
 |  | semua adaptor dan antarmuka lain |  | belum diuji di mobil sungguhan |  |
 
@@ -329,9 +334,9 @@ Caruspex adalah proyek hobi yang saya kerjakan di waktu luang. Ada hal-hal yang 
   - mobil listrik, terutama Tesla Model S dan X, BYD, Xpeng, dan NIO.
 - **Bagikan rekaman.** Rekam satu sesi di aplikasi lalu gunakan **Bagikan rekaman**: fitur ini menghapus data pribadi dan menunjukkan apa yang tersisa sebelum apa pun keluar dari komputer Anda. Rekaman menunjukkan dengan tepat bagaimana sebuah mobil menjawab dan memungkinkan saya mendukungnya tanpa mobil itu ada di sini.
 - **Tunjukkan sumber bebas kepada saya.** Kode kesalahan pabrikan (misalnya BMW, Opel, Renault, PSA, dan Volvo), letak persis soket OBD, dan sinyal untuk lebih banyak mobil hanya dimasukkan dari sumber yang boleh dipakai secara bebas (CC0, CC BY, CC BY-SA, MIT, atau domain publik). Jika Anda tahu salah satunya, buka issue dengan tautannya. Memberi tahu saya letak soket di mobil Anda sendiri juga membantu.
-- **Perbaiki terjemahan.** Caruspex berbicara dalam 19 bahasa, dan sebagian besar belum pernah diperiksa oleh penutur asli. Jika ada yang terasa janggal dalam bahasa Anda, [translations/TRANSLATING.md](translations/TRANSLATING.md) menjelaskan cara memperbaikinya.
+- **Perbaiki terjemahan.** Caruspex berbicara dalam 20 bahasa, dan sebagian besar belum pernah diperiksa oleh penutur asli. Jika ada yang terasa janggal dalam bahasa Anda, [translations/TRANSLATING.md](translations/TRANSLATING.md) menjelaskan cara memperbaikinya.
 - **Kode.** Pull request sangat diterima, lihat [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Traktir saya kopi.** Caruspex gratis dan akan tetap gratis. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukungnya di [GitHub Sponsors](https://github.com/sponsors/SenseiIssei) atau [Ko-fi](https://ko-fi.com/senseiissei).
+- **Traktir saya kopi.** Caruspex gratis dan akan tetap gratis. Jika aplikasi ini menghemat satu kunjungan ke bengkel, Anda bisa mendukungnya di [GitHub Sponsors](https://github.com/sponsors/SenseiIssei), [PayPal](https://paypal.me/DevMercySF) atau [Ko-fi](https://ko-fi.com/senseiissei).
 
 [![Sponsors](https://senseiissei.github.io/Caruspex/sponsors.svg)](https://github.com/sponsors/SenseiIssei)
 <!-- /help -->
@@ -347,7 +352,7 @@ Paket siap pakai ada di [halaman rilis](https://github.com/SenseiIssei/Caruspex/
 | macOS 13 ke atas, Apple Silicon | `Caruspex-<version>-macos.dmg` | Seret aplikasi ke Applications |
 | Linux, x86_64 | `Caruspex-<version>-linux-x86_64.AppImage` | `chmod +x` lalu jalankan |
 | Debian dan Ubuntu, 64-bit | `Caruspex-<version>-linux-amd64.deb` | Pasang dengan `sudo apt install ./Caruspex-<version>-linux-amd64.deb` |
-| Android 7 dan yang lebih baru (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store. |
+| Android 8 dan yang lebih baru (ARM, 64-bit) | `Caruspex-<version>-android-arm64.apk` | Buka berkas dan izinkan peramban sekali untuk memasang aplikasi tidak dikenal. Android bertanya karena aplikasi ini tidak berasal dari Play Store. |
 | Hanya alat baris perintah | `caruspex_cli-<version>-windows-x64.zip`, `caruspex_cli-<version>-linux-x86_64.tar.gz`, `caruspex_cli-<version>-macos.tar.gz` | Untuk skrip dan server, tanpa antarmuka |
 
 Paket belum ditandatangani, jadi sistem bertanya sekali. Windows: "Info selengkapnya", lalu "Tetap jalankan". macOS: setelah percobaan pertama, Pengaturan Sistem, Privasi & Keamanan, "Tetap Buka".
@@ -457,7 +462,7 @@ npm --prefix app run build
 ```
 
 Dua yang pertama adalah pemformatan dan lint. `tools/i18n_rust.py --strict` gagal bila ada teks di inti yang tidak ada di
-berkas terjemahan atau ada terjemahan yang hilang di salah satu dari 19 bahasa; build antarmuka memeriksa teksnya
+berkas terjemahan atau ada terjemahan yang hilang di salah satu dari 20 bahasa; build antarmuka memeriksa teksnya
 sendiri dengan cara yang sama bila `I18N_STRICT=1` diatur. Jalankan `python tools/gen_dtc.py`, `gen_vehicles.py`, `gen_ecus.py`, dan
 `gen_pids.py` untuk menyegarkan tabel yang dihasilkan; CI gagal bila hasilnya berbeda dari yang sudah di-commit.
 
@@ -543,7 +548,7 @@ crates/caruspex-mcp/        Server MCP untuk program AI (caruspex_cli mcp)
 crates/caruspex-cli/        Alat baris perintah, dengan tes berkas golden-nya
 app/src/                    Antarmuka: React 19 dan TypeScript (halaman, shell, state, laporan, i18n)
 app/src-tauri/              Aplikasi Tauri: jendela, perintah, pemeriksaan pembaruan, opsi baris perintah
-translations/               Berkas terjemahan bersama untuk inti dan antarmuka, 19 bahasa
+translations/               Berkas terjemahan bersama untuk inti dan antarmuka, 20 bahasa
 data/                       Katalog kendaraan sebagai CSV yang dirawat tangan, sumber unit kontrol dan PID
 tools/                      Generator, pemeriksaan terjemahan, pengemasan, skrip rilis dan tangkapan layar, simulator ELM327
 docs/                       Tangkapan layar untuk README
@@ -589,10 +594,11 @@ Kode, data, dan terjemahan oleh:
 <a href="https://github.com/peter9811"><img src="https://github.com/peter9811.png?size=96" width="48" height="48" alt="peter9811" title="peter9811"></a>
 <a href="https://github.com/MauroKinjuk"><img src="https://github.com/MauroKinjuk.png?size=96" width="48" height="48" alt="MauroKinjuk" title="MauroKinjuk"></a>
 <a href="https://github.com/janokary"><img src="https://github.com/janokary.png?size=96" width="48" height="48" alt="janokary" title="janokary"></a>
+<a href="https://github.com/pgibertini"><img src="https://github.com/pgibertini.png?size=96" width="48" height="48" alt="pgibertini" title="pgibertini"></a>
 
-[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary)
+[SenseiIssei](https://github.com/SenseiIssei) · [lkusinski](https://github.com/lkusinski) · [davidelang](https://github.com/davidelang) · [a0548499477](https://github.com/a0548499477) · [iceyy-y](https://github.com/iceyy-y) · [mhdwasi](https://github.com/mhdwasi) · [matt2005](https://github.com/matt2005) · [peter9811](https://github.com/peter9811) · [MauroKinjuk](https://github.com/MauroKinjuk) · [janokary](https://github.com/janokary) · [pgibertini](https://github.com/pgibertini)
 
-Laporan dari mobil dan komputer nyata yang menghasilkan perbaikan: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman)
+Laporan dari mobil dan komputer nyata yang menghasilkan perbaikan: [harrifi](https://github.com/harrifi), [FranzBranntvino](https://github.com/FranzBranntvino), [rb9b45n62s-spec](https://github.com/rb9b45n62s-spec), [San0M](https://github.com/San0M), [tolgakurtuluss](https://github.com/tolgakurtuluss), [xiaolong100](https://github.com/xiaolong100), [Frosty-Teh-Snowman](https://github.com/Frosty-Teh-Snowman), [pgibertini](https://github.com/pgibertini)
 <!-- /people -->
 
 <!-- legal -->
@@ -620,5 +626,6 @@ Kode berlisensi MIT, lihat [LICENSE](LICENSE). Pustaka di dalam program dan lise
 - Kode mesin dari artikel Wikipedia, CC BY-SA 4.0 ([data/engines](data/engines), dengan artikel dan revisi di setiap baris).
 - Kode pabrikan VIN diperiksa dengan [NHTSA vPIC](https://vpic.nhtsa.dot.gov) (domain publik) dan [Wikidata](https://www.wikidata.org) (CC0); kode yang hanya ada di [daftar WMI di Wikibuku](https://en.wikibooks.org/wiki/Vehicle_Identification_Numbers_%28VIN_codes%29/World_Manufacturer_Identifier_%28WMI%29) berlisensi CC BY-SA 4.0 dan disimpan terpisah di [data/wmi](data/wmi). Model yang dikenali dari VIN berasal dari hitungan di register kendaraan terbuka Selandia Baru (NZTA Waka Kotahi), Finlandia (Traficom), Ukraina (Kementerian Dalam Negeri), dan Spanyol (DGT), CC BY; nomor rangka mobil untuk Jepang juga dari daftar kementerian transportasi Jepang [MLIT](https://www.mlit.go.jp/jidosha/), disunting, Public Data License 1.0.
 - Dimensi kendaraan dari [Wikidata](https://www.wikidata.org) / [RDW Open Data](https://opendata.rdw.nl), CC0.
+- Nama merek dan model dalam bahasa Tionghoa, Jepang, dan Korea dari [Wikidata](https://www.wikidata.org), CC0; aksara tradisional dan sederhana dari [basis data Unihan](https://www.unicode.org/reports/tr38/), Unicode License V3.
 - Fon berlisensi SIL Open Font License 1.1: JetBrains Mono ([OFL.txt](resources/fonts/OFL.txt)), Inter ([OFL-Inter.txt](resources/fonts/OFL-Inter.txt)), Plus Jakarta Sans ([OFL-PlusJakartaSans.txt](resources/fonts/OFL-PlusJakartaSans.txt)).
 <!-- /legal -->

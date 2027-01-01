@@ -754,6 +754,7 @@ fn kkl_and_bmw_opens_are_refused_under_demo_clock() {
     worker.handle(Job::ScanBmw {
         device: "/dev/ttyUSB0".into(),
         clear: false,
+        all: false,
     });
     let bmw: Vec<String> = sink
         .events
@@ -822,4 +823,131 @@ fn without_demo_clock_an_earlier_timer_stops_a_later_one_before_it_runs() {
         !worker.kkl_keep_alive_timer.active,
         "keep-alive runs after the basic setting and stops too, as before the demo clock"
     );
+}
+
+/// Runs `work` on a thread of its own: what waits for a clock that stands
+/// still would otherwise hang the whole test run.
+fn within<T: Send + 'static>(seconds: u64, work: impl FnOnce() -> T + Send + 'static) -> T {
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || tx.send(work()));
+    rx.recv_timeout(Duration::from_secs(seconds))
+        .expect("the work ends in time")
+}
+
+/// The real loop of a worker, until `seconds` have passed.
+fn run_for(worker: Worker, jobs: Vec<Job>, seconds: f64) {
+    let (tx, rx) = std::sync::mpsc::channel();
+    for job in jobs {
+        tx.send(job).unwrap();
+    }
+    let loop_ends = std::thread::spawn(move || worker.run(rx));
+    std::thread::sleep(Duration::from_secs_f64(seconds));
+    tx.send(Job::Shutdown).unwrap();
+    within(10, move || loop_ends.join().unwrap());
+}
+
+fn count(sink: &CaptureSink, name: &str) -> usize {
+    let events = sink.events.lock().unwrap();
+    events.iter().filter(|(e, _)| e == name).count()
+}
+
+#[test]
+fn a_recording_at_full_speed_sleeps_while_nobody_measures() {
+    let (worker, sink, clock, path) = replay_worker("idle", false);
+    run_for(worker, vec![Job::OpenDemo], 1.5);
+    assert!(count(&sink, "demo_clock") < 20);
+    assert!(
+        clock.run_seconds() < 60.0,
+        "run time raced on to {} s",
+        clock.run_seconds()
+    );
+    let _ = std::fs::remove_file(path);
+}
+
+#[test]
+fn a_measurement_at_full_speed_does_not_flood_the_window() {
+    let (worker, sink, clock) = demo_worker(
+        DemoVehicleChoice::Builtin,
+        DemoTiming::preset(Preset::DetailedInstant),
+    );
+    run_for(
+        worker,
+        vec![Job::OpenDemo, Job::StartLive(vec![0x0C, 0x0D])],
+        2.0,
+    );
+    assert!(clock.run_seconds() > 10.0, "it is still faster than life");
+    // Five and ten a second, with room for a slow computer.
+    assert!(count(&sink, "demo_clock") < 30);
+    let batches = sink.take_batches();
+    assert!((5..40).contains(&batches.len()), "{} events", batches.len());
+    assert!(batches.iter().all(|b| b.len() < 1500));
+}
+
+#[test]
+fn a_recording_at_full_speed_does_not_flood_the_window() {
+    let (worker, sink, clock, path) = replay_worker("caruspex-flood", false);
+    run_for(worker, vec![Job::OpenDemo, Job::StartLive(vec![0x0C])], 2.0);
+    assert!(clock.run_seconds() > 10.0, "it is still faster than life");
+    let batches = sink.take_batches();
+    assert!((5..40).contains(&batches.len()), "{} events", batches.len());
+    std::fs::remove_file(path).ok();
+}
+
+#[test]
+fn a_fast_forward_and_a_jump_work_while_the_clock_is_paused() {
+    let mut encoded = DemoTiming::preset(Preset::Realistic);
+    encoded.app_processing = AppProcessing::Encoded;
+    encoded.cost_profile = Some(CostProfile::constant_ns(1_000_000));
+    for (vehicle, timing, job) in [
+        (
+            DemoVehicleChoice::Builtin,
+            DemoTiming::preset(Preset::Realistic),
+            Job::StartLive(vec![0x0C]),
+        ),
+        (
+            DemoVehicleChoice::Builtin,
+            encoded,
+            Job::StartLive(vec![0x0C]),
+        ),
+        (
+            DemoVehicleChoice::Truck,
+            DemoTiming::preset(Preset::Realistic),
+            Job::StartLive(vec![190]),
+        ),
+    ] {
+        let (moved, paused) = within(20, move || {
+            let (mut worker, _sink, clock) = demo_worker(vehicle, timing);
+            worker.handle(Job::OpenDemo);
+            worker.handle(job);
+            clock.open_panel().unwrap();
+            let start = clock.run_seconds();
+            let target = clock.fast_forward_by_target(10.0).unwrap();
+            worker.fast_forward_demo_clock_to(target).unwrap();
+            let forwarded = clock.run_seconds();
+            worker.jump_demo_clock(10.0).unwrap();
+            worker.step_demo_clock().unwrap();
+            (
+                (forwarded - start, clock.run_seconds() - forwarded),
+                clock.is_paused(),
+            )
+        });
+        assert!(moved.0 >= 10.0 && moved.1 >= 10.0, "{moved:?}");
+        assert!(paused);
+    }
+}
+
+#[test]
+fn a_health_check_ends_although_reading_takes_no_run_time() {
+    for preset in [Preset::SequencingOnly, Preset::Collapsed] {
+        let ran = within(60, move || {
+            let (mut worker, sink, clock) =
+                demo_worker(DemoVehicleChoice::Builtin, DemoTiming::preset(preset));
+            worker.handle(Job::OpenDemo);
+            let start = clock.run_seconds();
+            worker.handle(Job::HealthCheck(3));
+            assert_eq!(sink.last_error(), None);
+            clock.run_seconds() - start
+        });
+        assert!(ran >= 3.0, "{preset:?}: {ran}");
+    }
 }

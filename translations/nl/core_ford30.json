@@ -1,0 +1,7 @@
+{
+ "c-ford30-1": "BECMB / EPM",
+ "c-ford30-2": "DACMC",
+ "c-ford30-3": "RFR",
+ "c-ford30-4": "Tweede CAN-bus (pinnen 3 en 11)",
+ "c-ford30-5": "De adapter kan de snelheid van deze CAN-bus niet instellen."
+}

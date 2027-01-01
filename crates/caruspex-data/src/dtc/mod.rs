@@ -9,7 +9,10 @@
 //!
 //! All texts come out in the active language (see `caruspex_i18n`).
 
+pub mod help;
+pub mod part;
 pub mod tables;
+mod unknown;
 
 #[cfg(test)]
 use std::collections::HashMap;
@@ -17,10 +20,16 @@ use std::collections::HashSet;
 use std::sync::OnceLock;
 
 use caruspex_i18n::l;
+use caruspex_i18n::{Language, with_language};
 #[cfg(test)]
-use caruspex_i18n::{Language, Text, language, with_language};
+use caruspex_i18n::{Text, language};
 
+use crate::ecu_addresses::EcuKind;
 use crate::severity::Severity;
+use crate::vag_faults;
+pub use help::FaultUnit;
+use help::{FaultKind, help_for, help_without_part, kind_of_failure_type, kind_of_text, look_up};
+pub use part::{FaultPart, PART_KINDS, PartKind};
 use tables::{Detail, Family, NO_DETAIL, RangeRule, Record};
 
 /// The text with the family's note about model lines, if the code has one:
@@ -320,6 +329,9 @@ pub struct DtcInfo {
     pub unconfirmed: bool,
     /// Causes and checks come from the database.
     pub has_details: bool,
+    /// Causes and checks are those of this kind of fault (a short circuit,
+    /// no communication), not of this very code; see [`help`].
+    pub from_kind: bool,
     pub throttle_related: bool,
     /// Brand family that supplied the meaning, empty for SAE.
     pub family: String,
@@ -344,6 +356,7 @@ impl Default for DtcInfo {
             single_source: false,
             unconfirmed: false,
             has_details: false,
+            from_kind: false,
             throttle_related: false,
             family: String::new(),
             family_label: String::new(),
@@ -358,6 +371,47 @@ impl DtcInfo {
     pub fn source_note(&self) -> &'static str {
         source_note_for(self.single_source, self.unconfirmed)
     }
+
+    /// Says that the causes belong to the kind of fault, not to this code.
+    /// Empty where they are the code's own.
+    pub fn causes_note(&self) -> &'static str {
+        if self.from_kind {
+            causes_note_text()
+        } else {
+            ""
+        }
+    }
+}
+
+/// `info` for a car with a diesel engine: without the causes and checks that
+/// speak of spark plugs and ignition coils, which it does not have. `info` is
+/// the lookup of the same `code`, `brand` and `unit` in the active language.
+pub fn for_diesel(mut info: DtcInfo, code: &str, brand: &str, unit: FaultUnit) -> DtcInfo {
+    let english = with_language(Language::English, || lookup_fault(code, brand, unit));
+    let keep = |shown: &mut Vec<String>, english: &[String]| {
+        if shown.len() != english.len() {
+            return;
+        }
+        let mut lines = english.iter().map(|line| {
+            let line = line.to_lowercase();
+            !line.contains("spark plug") && !line.contains("ignition coil")
+        });
+        shown.retain(|_| lines.next().unwrap_or(true));
+    };
+    // A fault of the ignition itself keeps its own causes.
+    if english.system != DtcSystem::Ignition || english.text.to_lowercase().contains("misfire") {
+        keep(&mut info.causes, &english.causes);
+        keep(&mut info.checks, &english.checks);
+    }
+    info
+}
+
+/// The note for causes by the kind of fault, in the active language.
+pub fn causes_note_text() -> &'static str {
+    l(
+        "Das sind die üblichen Ursachen für diese Art von Fehler, nicht für genau diesen Code.",
+        "These are the usual causes for this kind of fault, not for this very code.",
+    )
 }
 
 /// The note for one source, in the active language.
@@ -455,6 +509,11 @@ const BMW_FAMILY: &str = "BMW";
 /// instead of a P, C, B or U code.
 fn is_bmw_number(code: &str) -> bool {
     code.len() == 6 && code.bytes().all(|c| c.is_ascii_hexdigit())
+}
+
+/// The older E series reports two or four hex digits on the K-line ("0x2A82").
+fn is_short_bmw_number(code: &str) -> bool {
+    matches!(code.len(), 2 | 4) && code.bytes().all(|c| c.is_ascii_hexdigit())
 }
 
 fn code_number(code: &str) -> i32 {
@@ -585,9 +644,22 @@ fn split_lines(text: &str) -> Vec<String> {
         .collect()
 }
 
+/// Five digits: a fault number of an older VW, Audi, Seat or Skoda. No code
+/// of SAE looks like that.
+fn vag_number(code: &str) -> Option<i32> {
+    (code.len() == 5 && code.bytes().all(|b| b.is_ascii_digit()))
+        .then(|| code.parse().ok())
+        .flatten()
+}
+
 /// The lookup behind every public function. `family` may be `None`. With
 /// `label_family` the fallback text of a manufacturer code names the family.
-fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> DtcInfo {
+fn lookup(
+    raw: &str,
+    family: Option<&'static Family>,
+    label_family: bool,
+    unit: FaultUnit,
+) -> DtcInfo {
     let mut info = DtcInfo {
         code: normalize_code(raw),
         ..DtcInfo::default()
@@ -595,15 +667,33 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
     info.system_name = dtc_system_name(DtcSystem::Unknown).to_string();
     if let Some(family) = family
         && family.key == BMW_FAMILY
-        && is_bmw_number(&info.code)
+        && (is_bmw_number(&info.code) || is_short_bmw_number(&info.code))
     {
-        return lookup_bmw_number(info, family);
+        return lookup_bmw_number(info, family, unit);
     }
     // A code typed with its failure type byte, the way bulletins and UDS
     // tools write it ("P1B0F-00", "P1B0F:1A", "C160449"): the meaning
     // belongs to the five characters in front.
-    if let Some(short) = without_failure_byte(&info.code) {
+    let mut failure_byte = None;
+    if let Some((short, byte)) = split_failure_byte(&info.code) {
         info.code = short;
+        failure_byte = Some(byte);
+    }
+    let failed = failure_byte.and_then(kind_of_failure_type);
+    if unit.vag_address >= 0 || family.is_some_and(|f| f.key == "VAG") {
+        // "00955-008": the last three digits have no text.
+        let head = info.code.split('-').next().unwrap_or_default();
+        if let Some(number) = vag_number(head) {
+            let p_code = vag_faults::vag_code_to_p_code(number);
+            info.code = if p_code.is_empty() {
+                head.to_string()
+            } else {
+                p_code
+            };
+            if info.code.starts_with(|c: char| c.is_ascii_digit()) {
+                return lookup_vag_number(info, number, unit);
+            }
+        }
     }
     if !is_valid_code(&info.code) {
         info.text = l("unbekannter Code", "unknown code").to_string();
@@ -646,46 +736,115 @@ fn lookup(raw: &str, family: Option<&'static Family>, label_family: bool) -> Dtc
         info.throttle_related = record.throttle;
         detail = record.detail;
     } else {
-        let mut text = rule
-            .map_or_else(|| l("Fehlercode", "Trouble code"), |r| r.text.get())
-            .to_string();
-        if info.manufacturer_specific {
-            match family {
-                Some(family) if label_family => {
-                    text.push_str(l(" (herstellerspezifisch, ", " (manufacturer-specific, "));
-                    text.push_str(family.label.get());
-                    text.push(')');
-                }
-                _ => text.push_str(l(" (herstellerspezifisch)", " (manufacturer-specific)")),
-            }
-        }
-        text.push_str(l(
-            " - kein Klartext hinterlegt",
-            " - no description available",
-        ));
-        info.text = text;
+        // The unit that reported it says more about the place than the number,
+        // except for a silent bus and for the engine, whose ranges are finer.
+        let own = unit.system();
+        let mut area = rule.filter(|r| r.system != DtcSystem::Unknown);
         if let Some(rule) = rule {
             info.severity = rule.severity;
             info.system = rule.system;
+            // Only a code without a description borrows the help of its range
+            // (airbags, lost communication and the like). A described code
+            // without help has none on purpose: the main relay does not
+            // explain a wrong VIN.
+            detail = rule.detail;
         }
+        if own != DtcSystem::Unknown
+            && own != info.system
+            && letter != 'U'
+            && (own != DtcSystem::EngineControl || info.system == DtcSystem::Unknown)
+        {
+            // How urgent the range is says nothing about another area.
+            if own != DtcSystem::Hybrid {
+                info.severity = Severity::Medium;
+            }
+            info.system = own;
+            detail = NO_DETAIL;
+            area = None;
+        }
+        if info.system == DtcSystem::Unknown && letter == 'P' {
+            info.system = DtcSystem::EngineControl;
+        }
+        let failure = unknown::failure_words(failure_byte);
+        // "Gearbox control unit reports: gearbox" says it twice.
+        let said: Vec<String> = area
+            .filter(|_| letter == 'U' || unit.kind == EcuKind::Engine)
+            .map(|r| r.text.get().to_string())
+            .into_iter()
+            .chain(failure.clone())
+            .collect();
+        info.text = unknown::report_of(unit, &said).unwrap_or_else(|| {
+            let mut text = rule
+                .map_or_else(|| l("Fehlercode", "Trouble code"), |r| r.text.get())
+                .to_string();
+            if let Some(failure) = failure {
+                text = format!("{text}: {failure}");
+            }
+            if info.manufacturer_specific {
+                match family {
+                    Some(family) if label_family => {
+                        text.push_str(l(" (herstellerspezifisch, ", " (manufacturer-specific, "));
+                        // "PSA/Stellantis", without the brands in brackets.
+                        let label = family.label.get();
+                        text.push_str(label.split(['(', '（']).next().unwrap_or(label).trim());
+                        text.push(')');
+                    }
+                    _ => text.push_str(l(" (herstellerspezifisch)", " (manufacturer-specific)")),
+                }
+            }
+            text
+        });
+        info.text.push_str(unknown::not_published());
     }
-    // A code without help of its own borrows the help of its range, where
-    // the range has one (airbags, lost communication and the like).
-    if detail == NO_DETAIL {
-        detail = rule.map_or(NO_DETAIL, |r| r.detail);
-    }
+    let kind = failed.unwrap_or_else(|| match record {
+        Some(record) => kind_of_record(record),
+        None if letter == 'U' => FaultKind::NoCommunication,
+        None => FaultKind::General,
+    });
+    add_help(&mut info, detail, kind);
+    info
+}
 
-    add_help(&mut info, detail);
+/// The kind of fault the description of a code speaks of.
+fn kind_of_record(record: &'static Record) -> FaultKind {
+    kind_of_text(&with_language(Language::English, || record.text()))
+}
+
+/// A number of the older VAG units. It means something only together with the
+/// unit that reported it.
+fn lookup_vag_number(mut info: DtcInfo, number: i32, unit: FaultUnit) -> DtcInfo {
+    info.manufacturer_specific = true;
+    if let Some(vag) = vag_family() {
+        info.family = vag.key.to_string();
+        info.family_label = vag.label.get().to_string();
+    }
+    info.system = unit.system();
+    let found = vag_faults::find_vag_text(number, unit.vag_address);
+    info.text = found.map_or_else(
+        || {
+            let text = vag_faults::describe_vag_fault(number, unit.vag_address);
+            match unknown::report_of(unit, &[]) {
+                Some(report) => format!("{report} - {text}"),
+                None => text,
+            }
+        },
+        |text| text.get().to_string(),
+    );
+    info.known = found.is_some();
+    info.unconfirmed = vag_faults::is_unconfirmed(number, unit.vag_address);
+    let kind = found.map_or(FaultKind::General, |text| kind_of_text(text.en));
+    add_help(&mut info, NO_DETAIL, kind);
     info
 }
 
 /// The number in the table of BMW's numbers. One that is not in there keeps
 /// the honest answer that only the workshop software knows it.
-fn lookup_bmw_number(mut info: DtcInfo, family: &'static Family) -> DtcInfo {
+fn lookup_bmw_number(mut info: DtcInfo, family: &'static Family, unit: FaultUnit) -> DtcInfo {
     info.manufacturer_specific = true;
     info.family = family.key.to_string();
     info.family_label = family.label.get().to_string();
     let mut detail = NO_DETAIL;
+    let mut kind = FaultKind::General;
     if let Some(record) = find_record(tables::bmw_numbers(), &info.code) {
         info.known = true;
         info.single_source = record.single_source;
@@ -693,20 +852,24 @@ fn lookup_bmw_number(mut info: DtcInfo, family: &'static Family) -> DtcInfo {
         info.severity = record.severity;
         info.system = record.system;
         detail = record.detail;
+        kind = kind_of_record(record);
     } else {
-        info.text = l(
-            "BMW-Fehlercode. Die genaue Beschreibung steht in der Werkstattsoftware (ISTA); mit dem Code findet man sie auch in Foren und Fehlerlisten.",
-            "BMW fault code. The exact description is in the workshop software (ISTA); forums and fault lists find it by the code as well.",
-        )
-        .to_string();
+        info.system = unit.system();
+        let text = l(
+            "Fehlernummer von BMW, genaue Bedeutung nicht frei veröffentlicht",
+            "BMW fault number, exact meaning not published freely",
+        );
+        info.text = unknown::report_of(unit, &[])
+            .map_or_else(|| text.to_string(), |report| format!("{report} - {text}"));
     }
-    add_help(&mut info, detail);
+    add_help(&mut info, detail, kind);
     info
 }
 
 /// System name, advice, causes and checks for the system and severity that
-/// `info` already has.
-fn add_help(info: &mut DtcInfo, detail: u16) {
+/// `info` already has. Without help of its own the code gets that of its kind
+/// of fault, unless it only informs.
+fn add_help(info: &mut DtcInfo, detail: u16, kind: FaultKind) {
     info.system_name = dtc_system_name(info.system).to_string();
     let table = tables::details();
     if let Some(d) = table.get(detail as usize) {
@@ -718,6 +881,18 @@ fn add_help(info: &mut DtcInfo, detail: u16) {
         info.cost_class = d.cost;
     } else {
         info.advice = general_advice(info.severity, info.system);
+        if info.severity != Severity::Info {
+            let help = if info.known {
+                help_for
+            } else {
+                help_without_part
+            };
+            (info.causes, info.checks) = help(kind, info.system);
+            info.from_kind = true;
+        }
+    }
+    if !info.known {
+        info.checks.push(look_up());
     }
 }
 
@@ -744,15 +919,28 @@ fn for_each_legacy_record(mut f: impl FnMut(&'static Record)) {
 /// meaning of the code's number range. For BMW the six digit numbers of its
 /// control units ("480A10") work as well.
 pub fn lookup_dtc(code: &str, brand: &str) -> DtcInfo {
-    lookup(code, family_for_brand(brand), true)
+    lookup_fault(code, brand, FaultUnit::default())
 }
 
-/// The code without a failure type byte behind it, if it has one.
-fn without_failure_byte(code: &str) -> Option<String> {
+/// The same for a fault of a known control unit: the unit gives a code
+/// without a description its place on the car, and the five digit numbers of
+/// older VAG units their meaning.
+pub fn lookup_fault(code: &str, brand: &str, unit: FaultUnit) -> DtcInfo {
+    lookup(code, family_for_brand(brand), true, unit)
+}
+
+/// The code and the failure type byte behind it, if it has one.
+fn split_failure_byte(code: &str) -> Option<(String, u8)> {
     let (head, tail) = code.split_at_checked(5)?;
     let tail = tail.strip_prefix(['-', ':']).unwrap_or(tail);
-    (is_valid_code(head) && tail.len() == 2 && tail.bytes().all(|c| c.is_ascii_hexdigit()))
-        .then(|| head.to_string())
+    if !is_valid_code(head) || tail.len() != 2 {
+        return None;
+    }
+    // No sign: from_str_radix would take "+1".
+    let byte = tail.bytes().all(|c| c.is_ascii_hexdigit());
+    byte.then(|| u8::from_str_radix(tail, 16).ok())
+        .flatten()
+        .map(|b| (head.to_string(), b))
 }
 
 /// Brand family key for a brand name ("Skoda" -> "VAG", "Lexus" ->
@@ -828,7 +1016,7 @@ pub fn decode_dtc(byte_a: i32, byte_b: i32) -> String {
 /// the generic and the VAG meanings, as it always did; unknown codes fall
 /// back to the meaning of the code's group.
 pub fn describe_dtc(code: &str) -> String {
-    lookup(code, vag_family(), false).text
+    lookup(code, vag_family(), false, FaultUnit::default()).text
 }
 
 /// Same, with the meaning for the given brand (see `lookup_dtc`).

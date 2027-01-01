@@ -18,14 +18,15 @@
 
 use std::cmp::Reverse;
 
+use caruspex_analysis::battery_test::battery;
 use caruspex_analysis::common::Level;
 use caruspex_analysis::health_check::limits;
 use caruspex_analysis::message::text;
 use caruspex_data::dtc::{
-    CostClass, DtcSystem, brake_stop_signs, cost_class_hint, is_brakes_or_steering, is_misfire,
-    lookup_dtc, safety_advice,
+    CostClass, DtcInfo, DtcSystem, FaultUnit, brake_stop_signs, cost_class_hint,
+    is_brakes_or_steering, is_misfire, lookup_dtc, lookup_fault, safety_advice,
 };
-use caruspex_data::dtc_location::{CarZone, locate_dtc};
+use caruspex_data::dtc_location::{CarZone, locate_fault};
 use caruspex_data::severity::Severity;
 use caruspex_i18n::{in_units, l};
 
@@ -74,7 +75,7 @@ pub enum Source {
 }
 
 /// A fault code as read from the car.
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub struct FaultInput {
     pub code: String,
     /// "gespeichert"/"stored", "sporadisch"/"intermittent",
@@ -89,6 +90,12 @@ pub struct FaultInput {
     pub ecu: String,
     /// Description as read, used when the database does not know the code.
     pub text: String,
+    /// What a caller knows about a code that is not in the OBD database: the
+    /// J1939 codes of a truck.
+    pub info: Option<DtcInfo>,
+    /// The unit that reported it, for a code that means something else in
+    /// every unit.
+    pub unit: FaultUnit,
 }
 
 /// One finding of the health check (`health_check::Finding`), already in
@@ -257,21 +264,32 @@ fn item(urgency: Urgency, source: Source, title: String, why: String, cost: Cost
 }
 
 fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
-    let info = lookup_dtc(&fault.code, &input.brand);
+    let info = fault
+        .info
+        .clone()
+        .unwrap_or_else(|| lookup_fault(&fault.code, &input.brand, fault.unit));
     let pending = is_pending(fault);
     let confirmed = !pending;
     let misfire = is_misfire_code(&info.code);
     let flashing = misfire && input.mil_flashing;
     let urgency = fault_urgency(info.severity, confirmed, misfire, input.mil_flashing);
 
-    let title = if info.known || fault.text.is_empty() {
+    // A five digit number that came without its unit keeps the text of the
+    // unit that was read, which knew its address.
+    let number = fault.code.split('-').next().unwrap_or_default();
+    let own = fault.unit.vag_address < 0
+        && number.len() == 5
+        && number.bytes().all(|b| b.is_ascii_digit());
+    let title = if info.known || fault.text.is_empty() || !own {
         info.text.clone()
     } else {
         fault.text.clone()
     };
     let why = if flashing {
         flashing_sentence().to_string()
-    } else if pending && urgency == Urgency::CanWait {
+    } else if pending && urgency == Urgency::CanWait && fault.info.is_none() {
+        // A J1939 code that is not active was active before, so it is not one
+        // of these.
         let unconfirmed = l(
             "Noch nicht bestätigt: das Steuergerät hat den Fehler einmal bemerkt und prüft bei den nächsten Fahrten weiter.",
             "Not confirmed yet: the control unit noticed the fault once and keeps checking on the next drives.",
@@ -312,7 +330,7 @@ fn fault_item(fault: &FaultInput, input: &AdviceInput) -> AdviceItem {
             .to_string(),
         );
     }
-    let zone = locate_dtc(&info.code, &input.brand);
+    let zone = locate_fault(&fault.code, &input.brand, fault.unit);
     if zone.zone != CarZone::Unknown {
         parts.push(args(l("Bereich: %1.", "Area: %1."), &[&zone.name]));
     }
@@ -439,7 +457,9 @@ fn live_items(input: &AdviceInput) -> Vec<AdviceItem> {
         out.push(measured(it, DtcSystem::Cooling, "health"));
     }
     let running = value(0x0C).is_some_and(|rpm| rpm >= 500.0);
-    if let Some(volts) = value(0x42)
+    // These limits and texts are for 12 V. For the 24 V of a truck the truck
+    // check has its own.
+    if let Some(volts) = value(0x42).filter(|v| *v <= battery::TWO_IN_A_ROW)
         && running
     {
         let shown = number(volts, 1);

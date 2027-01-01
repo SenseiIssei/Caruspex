@@ -1,0 +1,17 @@
+{
+ "c-psa-units-1": "Řídicí jednotka AVM / AVE",
+ "c-psa-units-2": "Řídicí jednotka BAAST",
+ "c-psa-units-3": "Řídicí jednotka BDMAR / DCU",
+ "c-psa-units-4": "Řídicí jednotka BMF",
+ "c-psa-units-5": "Řídicí jednotka BSP",
+ "c-psa-units-6": "Řídicí jednotka CONV_PUIS",
+ "c-psa-units-7": "Řídicí jednotka CORPRO",
+ "c-psa-units-8": "Řídicí jednotka CPL / MOTED / SUSPVAR",
+ "c-psa-units-9": "Řídicí jednotka CTPA",
+ "c-psa-units-10": "Řídicí jednotka HDC",
+ "c-psa-units-11": "Řídicí jednotka IDB",
+ "c-psa-units-12": "Řídicí jednotka PDSP / DCU",
+ "c-psa-units-13": "Řídicí jednotka RETRO_INT",
+ "c-psa-units-14": "Řídicí jednotka RHF",
+ "c-psa-units-15": "Řídicí jednotka TRANSMISSION"
+}

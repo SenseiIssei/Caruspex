@@ -1,6 +1,7 @@
 // Loading a Garage backup: asks before replacing single values or items of a car
 // that is already in the Garage, and tells which values the backup did not give.
 import { createElement, type ReactNode } from "react";
+import { call } from "../../api";
 import { confirm } from "../../components/Modal";
 import { toast } from "../../components/Toast";
 import { locale, t, tn } from "../../i18n";
@@ -26,6 +27,10 @@ function fieldName(field: CarValueName): string {
       return t("caruspex::GaragePage", "Tankgröße");
     case "TankSizeSource":
       return t("caruspex::BoardPage", "Herkunft der Tankgröße");
+    case "FuelEmptyReading":
+      return t("caruspex::GaragePage", "Tankanzeige bei leer");
+    case "FuelReserveBelowEmpty":
+      return t("caruspex::GaragePage", "Reserve unter leer");
     case "FuelType":
       return t("caruspex::Lifetime", "Kraftstoff");
     case "Displacement":
@@ -66,7 +71,8 @@ function shownValue(field: CarValueName, value: GarageRecordValue): string {
     if (value === 1) return t("caruspex::TripPage", "Benzin");
     if (value === 2) return t("caruspex::TripPage", "Diesel");
   }
-  if (typeof value === "number" && field === "TankCapacity") return number(toShown(value, "l")) + " " + shownUnit("l");
+  if (typeof value === "number" && field === "FuelEmptyReading") return number(value) + " %";
+  if (typeof value === "number" && (field === "TankCapacity" || field === "FuelReserveBelowEmpty")) return number(toShown(value, "l")) + " " + shownUnit("l");
   if (typeof value === "number" && field === "Displacement") return number(value) + " l";
   return String(value);
 }
@@ -113,6 +119,8 @@ export async function loadGarageBackup(text: string): Promise<void> {
   if (garageStore.get().locked) throw new Error(t(G, "Die gespeicherte Garage lässt sich gerade nicht öffnen"));
   let preview = previewGarageImport(text);
   for (;;) {
+    // One value of a wrong kind, and the garage could not be saved any more.
+    await call("garage_check", { cars: preview.cars ?? [] });
     let approved: GarageRecordChange[] = [];
     if (preview.changes.length > 0) {
       const ok = await confirm({

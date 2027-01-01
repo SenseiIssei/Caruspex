@@ -1,6 +1,6 @@
 # Before and after a release
 
-Status: 29 December 2026, Caruspex 0.39. What to look at for every version, so that the statements in this folder
+Status: 31 December 2026, Caruspex 0.41. What to look at for every version, so that the statements in this folder
 stay true. The CI does most of it; this list is what remains for a person.
 
 ## Before the tag
@@ -34,6 +34,8 @@ stay true. The CI does most of it; this list is what remains for a person.
    one SBOM per platform (five).
 3. One download checked like a user would do it ([SECURITY.md](../../SECURITY.md#checking-a-download)).
 4. An older installation finds the update and installs it.
+5. Once Apple has let the iPhone build through: `py -I tools/testflight_out.py <version> --upload`
+   ([ios.md](../ios.md#testflight)). Until then the iPhone app does not mention the version.
 
 ## Twice a year
 

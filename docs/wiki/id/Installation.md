@@ -1,4 +1,4 @@
-<!-- en: 021c3c13 -->
+<!-- en: 93ca5945 -->
 # Instalasi
 
 Semua versi ada di [halaman rilis](https://github.com/SenseiIssei/Caruspex/releases/latest). Tautan di bawah selalu
@@ -10,12 +10,15 @@ mengambil yang terbaru. Unduh Caruspex hanya dari sana: salinan dari tempat lain
 | macOS 13 ke atas, Apple Silicon | [Disk image](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg) | tidak ada versi Intel |
 | Linux x86_64 | [AppImage](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-x86_64.AppImage) | jalan di hampir semua distribusi |
 | Debian, Ubuntu | [Paket .deb](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-linux-amd64.deb) | |
-| Android 7 ke atas | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM 64-bit, yaitu hampir semua ponsel |
+| Android 8 ke atas | [APK](https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-android-arm64.apk) | ARM 64-bit, yaitu hampir semua ponsel |
 | iPhone, iPad | [TestFlight](https://testflight.apple.com/join/R3R5avF2) | dalam pengujian lewat TestFlight, belum di App Store |
 
 Paket Windows dan macOS **tidak ditandatangani dengan sertifikat berbayar**, jadi sistem bertanya sekali sebelum dijalankan
 pertama kali. Cara memastikan sebuah berkas itu asli ada di
 [Pembaruan dan verifikasi unduhan](Updates-and-verifying-downloads.md).
+
+Semua paket berasal dari GitHub, yang tidak selalu bisa diakses dari Tiongkok daratan. Kalau unduhan terputus, coba lagi
+nanti atau lewat jaringan lain. Tidak ada salinan resmi di tempat lain. Kalau kamu mendapat file dari orang lain, periksa dulu sebelum membukanya.
 
 ## Windows
 

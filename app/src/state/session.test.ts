@@ -2,7 +2,7 @@
 // backend of the browser preview.
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { call, CarZone, on } from "../api";
-import type { FaultRow, LiveRow, VehicleIdentifiedEvent } from "../api";
+import type { FaultRow, LiveRow, UdsEcuRow, VehicleIdentifiedEvent } from "../api";
 import { emit } from "../api/mock/runtime";
 import { searchText } from "../pages/LexiconPage";
 import { onApp } from "../lib/store";
@@ -25,6 +25,17 @@ beforeAll(async () => {
 
 beforeEach(() => emit("closed", {}));
 
+it("forgets the measuring blocks of a KKL cable with its connection", () => {
+  emit("connected", { adapter: "KKL", transport: "COM5", protocol: "KWP1281" });
+  emit("kkl_unit", { name: "01 Motor" });
+  emit("kkl_sources", { sources: [{ pid: 0x0b, block: 3, standard: true }] });
+  expect(session.get().kklSources[0x0b]?.block).toBe(3);
+  // The next adapter reads the same value by OBD, and no block is behind it.
+  emit("connected", { adapter: "STN2120", transport: "COM6", protocol: "ISO 9141-2" });
+  expect(session.get().kklSources).toEqual({});
+  expect(session.get().kklUnit).toBe("");
+});
+
 it("keeps the component tests with the car, and with none before it is known", () => {
   const rows = [
     { id: "21:80", name: "Test 80", component: "Catalyst", value: 0.2, minimum: 0, maximum: 0.5, unit: "", hasMinimum: false, hasMaximum: true, passed: true },
@@ -37,6 +48,29 @@ it("keeps the component tests with the car, and with none before it is known", (
   touchCar("WVWZZZ1KZ6W000001", "Golf", "", 0);
   emit("monitor_results", { rows, note: "" });
   expect(garageStore.get().cars.map((c) => [c.vin, c.limits?.tests.length])).toEqual([["WVWZZZ1KZ6W000001", 1]]);
+});
+
+it("keeps two units with the same ids on two buses apart", () => {
+  // 245 of a Saab 9-3 is the column module on the fast bus and the climate
+  // control on pin 1.
+  const unit = (bus: string, name: string): UdsEcuRow => ({
+    request: 0x245, response: 0x645, extended29: false, kind: 0, name, present: true, dtcsRead: true,
+    partNumber: "", softwareVersion: "", hardwareVersion: "", systemName: "", serial: "", dtcs: [], note: "", bus,
+  });
+  for (const row of [unit("hs", "column"), unit("sw", "climate"), unit("sw", "climate again")]) emit("uds_ecu_result", { row });
+  expect(session.get().udsEcus.map((u) => u.name)).toEqual(["column", "climate again"]);
+});
+
+it("keeps with what a unit of an older car was found", () => {
+  const row = { address: 1, way: "kwp1281" as const, name: "Engine", present: true, identification: "", faults: [], faultsRead: true, note: "" };
+  const ports = () => session.get().lineUnits.map((u) => u.port);
+  emit("connected", { adapter: "STN1170", transport: "COM5", protocol: "ISO 9141-2", port: "obdlink-no-can" });
+  emit("scan_started", { total: 1, adapter: true });
+  emit("scan_ecu_result", { row });
+  expect(ports()).toEqual(["obdlink-no-can"]);
+  emit("scan_started", { total: 1 });
+  emit("scan_ecu_result", { row });
+  expect(ports()).toEqual(["kkl"]);
 });
 
 it("notes the codes of a clearing with the car, and when one is back", () => {
@@ -304,6 +338,14 @@ describe("a unit that can set off the alarm", () => {
     expect(html).toContain("ETCS actuator");
     expect(html).not.toContain("raw");
     expect(reportHtml({ ...state, faultTexts: {} }, extras)).toContain("raw");
+    // A unit of the scan has its own text: the same number may mean something else there.
+    const scanned = { request: 0x760, response: 0x768, name: "ABS", partNumber: "", dtcsRead: true, dtcs: [{ code: "P1127", text: "raw" }] };
+    const both = reportHtml(
+      { ...state, faultTexts: { P1127: "ETCS actuator", [`${0x768}|P1127`]: "what the brakes say" } },
+      { ...extras, ecus: [scanned] } as never,
+    );
+    expect(both).toContain("ETCS actuator");
+    expect(both).toContain("what the brakes say");
   });
 
   it("only brands with such a unit get the notice", async () => {
@@ -338,6 +380,13 @@ describe("warnings read aloud", () => {
     expect(keys(values([0x0c, 850], [0x42, 11.8]))).toEqual(["low"]);
     expect(keys(values([0x42, 15.4]))).toEqual(["high"]);
     expect(keys(values([0x0c, 850], [0x42, 14.1], [0x05, 112]))).toEqual(["hot"]);
+  });
+
+  it("takes the 24 V of a truck as two batteries in a row", () => {
+    expect(keys(values([0x0c, 600], [0x42, 27.8]))).toEqual([]);
+    expect(driveWarnings(values([0x0c, 600], [0x42, 27.8]), false, 0)).toEqual([]);
+    expect(keys(values([0x0c, 600], [0x42, 23.4]))).toEqual(["low"]);
+    expect(keys(values([0x0c, 600], [0x42, 31]))).toEqual(["high"]);
   });
 
   it("spells a new code", () => {
