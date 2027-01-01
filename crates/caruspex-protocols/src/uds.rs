@@ -1220,8 +1220,8 @@ impl<'a> Uds<'a> {
         ex
     }
 
-    /// The faults of a GM or Saab 9-3 unit after it refused 19 02, over the
-    /// older service A9 81. `None` for every other unit and every other answer.
+    /// The faults of a GM, Saab 9-3 or older Opel unit after it refused 19 02,
+    /// over the older service A9 81. `None` for every other unit and every other answer.
     fn older_fault_list(&mut self, unit: &EcuDefinition) -> Option<Result<Vec<UdsDtc>, String>> {
         if unit.gm_fault_mask == 0 || self.refused != Some(0x11) {
             return None;
