@@ -170,7 +170,8 @@ describe("the check in the garage after a lost link", () => {
     emit("connected", { adapter: "", transport: "", protocol: "", again: true });
     session.set({ vin: VIN });
     emit("faults", { rows: [fault("P0420")] });
-    expect(session.get().score).toBe(-1);
+    // The score stays on screen through the break, as the other results.
+    expect(session.get().score).toBe(75);
     expect(last().score).toBe(75);
   });
 });
@@ -225,7 +226,7 @@ describe("a new fault code while values are read", () => {
     expect(session.get().newFaults).toEqual([]);
   });
 
-  it("survives a break that ends by itself, not a new connection", () => {
+  it("survives a break and a new connection, until another car is there", () => {
     const link = { adapter: "", transport: "", protocol: "" };
     emit("new_faults", { rows: [fault("P0300")] });
     emit("closed", { lost: "out of range" });
@@ -233,6 +234,8 @@ describe("a new fault code while values are read", () => {
     expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
     emit("closed", { lost: "out of range" });
     emit("connected", link);
+    expect(session.get().newFaults.map((f) => f.code)).toEqual(["P0300"]);
+    emit("car_switched", { car: "other", previous: "", trip: null });
     expect(session.get().newFaults).toEqual([]);
     emit("closed", {});
   });
@@ -307,6 +310,8 @@ describe("a unit that can set off the alarm", () => {
 
     emit("uds_scan_started", { total: 13, generic: false, leftOut: [unit] });
     emit("closed", {});
+    expect(session.get().udsLeftOut).toEqual([unit]);
+    emit("car_switched", { car: "other", previous: "", trip: null });
     expect(session.get().udsLeftOut).toEqual([]);
   });
 
@@ -480,7 +485,8 @@ describe("connect-time vehicle_identified handling", () => {
     reportedVin(DEMO_VIN);
     emit("closed", {});
     await Promise.resolve();
-    expect(session.get().identity).toBeNull();
+    // The identity read before stays, as the other results of the car.
+    expect(session.get().identity?.known).toBe(true);
     expect(garageStore.get().cars).toEqual([]);
   });
 
@@ -663,10 +669,18 @@ describe("displayed faults and checks when switching cars", () => {
 
   it("does not store the previous car's check under the newly selected car", () => {
     const { b } = readCar(true);
+    const a = session.get().carId;
     selectGarageCar(b);
-    cleared();
+    // Nothing is cleared until the worker confirms the switch.
+    expect(session.get().faults).toHaveLength(2);
     expect(session.get().carId).toBe(b);
+    // A late answer of the previous car is not stored for the new one.
+    emit("faults", { rows: [fault("P0171")] });
+    emit("monitor_results", { rows: [monitor], note: "" });
     expect(garageStore.get().cars.find((c) => carKey(c) === b)!.checks).toEqual([]);
+    expect(garageStore.get().cars.find((c) => carKey(c) === b)!.limits).toBeUndefined();
+    emit("car_switched", { car: b, previous: a, trip: null });
+    cleared();
     emit("faults", { rows: [fault("P0420")] });
     expect(garageStore.get().cars.find((c) => carKey(c) === b)!.checks.map((c) => c.codes)).toEqual([["P0420"]]);
   });

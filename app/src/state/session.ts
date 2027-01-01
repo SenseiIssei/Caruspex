@@ -483,8 +483,11 @@ async function onVin(vin: string, { selectedId, fingerprint }: { selectedId?: st
   const saved = carValue("Model", findCar(selectedId || vin));
   if (saved) tellModel(vin, saved);
   // Recognise the car: name, picture and the brand for maker codes.
+  const ended = connectionsEnded;
   const car = await identifyVin(vin, saved);
   const { vin: now, carId } = session.get();
+  // The connection ended meanwhile: the lookup says nothing about a car now.
+  if (ended !== connectionsEnded) return;
   if (now !== vin) return;
   // The owner chose another car of the garage meanwhile: its model counts.
   if (selectedId && carId && carId !== selectedId) return onVin(vin, { selectedId: carId });
@@ -615,9 +618,11 @@ function leaveCar(next: string): void {
   emitApp("car:left");
 }
 
-// The connection ended, or a new one started and its car is not known yet.
+// A new connection started and its car is not known yet.
 // Nothing is stored for a car until the car is known.
 let unsettled = false;
+// How often a connection ended, to drop a VIN lookup that finishes after it.
+let connectionsEnded = 0;
 
 // The Garage car whose results are shown. It stays when a disconnect or a
 // new connection forgets the selected car, so another car can be told apart.
@@ -625,7 +630,8 @@ let shownCar = "";
 
 // The car whose results may be stored now, empty while it is not known.
 function settledCarId(): string {
-  return unsettled ? "" : activeCarId();
+  // Without a car before, what is read is the first car known.
+  return unsettled && shownCar ? "" : activeCarId();
 }
 
 // The car is known again, and it is the one whose results are shown.
@@ -643,6 +649,9 @@ function setVin(raw: string, fingerprint?: CarFingerprint): void {
   if (clean === session.get().vin) {
     // The same VIN again, as after a reconnect: the car is known again.
     leaveCar(next);
+    if (known && !session.get().carId) session.set({ carId: next });
+    if (known && fingerprint) updateCarFingerprint(next, fingerprint);
+    if (!known && !findCar(session.get().carId)) void onVin(clean, { fingerprint });
     return;
   }
   leaveCar(next);
@@ -726,6 +735,8 @@ export function startSession(): void {
     if (!again) unsettled = true;
     session.set({
       ...resetConnection(),
+      // The car of a new connection is not known yet.
+      ...(again ? {} : { carId: "", vin: "" }),
       // Back by itself: what came up on this drive still counts.
       ...(again ? { newFaults } : {}),
       connected: true,
@@ -768,9 +779,8 @@ export function startSession(): void {
     carBefore = lost ? carId || carBefore || "" : null;
     const retrying = Boolean(lost && reconnecting);
     dropFuelSearches();
-    // Nothing is reset: the results stay until another car is there. Until
-    // the car of the next connection is known, nothing is stored for a car.
-    unsettled = true;
+    // Nothing is reset: the results stay until another car is there.
+    connectionsEnded++;
     session.set({
       ...resetConnection(),
       ...(lost ? { newFaults } : {}),

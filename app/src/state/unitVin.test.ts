@@ -15,6 +15,8 @@ beforeAll(async () => {
 
 beforeEach(() => {
   emit("closed", {});
+  // Another car: what the unit told for the car before goes.
+  emit("car_switched", { car: "", previous: "", trip: null });
   garageStore.set({ cars: [] });
   emit("connected", { adapter: "ELM327 v1.5", transport: "COM5", protocol: "CAN" });
 });
