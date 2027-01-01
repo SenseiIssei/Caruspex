@@ -2730,7 +2730,7 @@ mod tests {
         for (request, response) in [(0x241, 0x641), (0x242, 0x642), (0x243, 0x643)] {
             assert_eq!(of(request).response, response);
         }
-        assert_eq!(of(0x243).name, "Brakes and ABS (Astra K)");
+        assert_eq!(of(0x243).name, "Brakes and ABS");
 
         let gm = more_units_of_these_electrics(of(0x241));
         assert_eq!(gm.len(), 0x20 - 3);

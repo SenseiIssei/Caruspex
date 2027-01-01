@@ -170,7 +170,6 @@ pub(crate) static ONE_MODEL: &[(&str, u32, &str)] = &[
     ("OPEL", 0x695, "Mokka-e"),
     ("OPEL", 0x64A, "Mokka-e"),
     ("OPEL", 0x642, "Astra K"),
-    ("OPEL", 0x643, "Astra K"),
     ("OPEL", 0x657, "Ampera"),
     ("OPEL", 0x658, "Ampera"),
     ("PSA", 0x64D, "308"),
