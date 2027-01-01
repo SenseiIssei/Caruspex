@@ -1001,6 +1001,8 @@ fn distance_to_empty_respects_chains_on_fuel_economy_and_fuel_remaining() {
     w.own.tank_litres = Some(100.0);
     w.car_settings = w.own.car_settings();
 
+    // The inputs stay requested, so setting a chain keeps their readings.
+    w.handle(Job::StartLive(vec![0x2F, 0x0D, 0x5E]));
     // 50% of 100 l = 50 l remaining; 72 km/h and 7.2 l/h = 10 km/l base economy.
     let sent = [(0x2F, 50.0), (0x0D, 72.0), (0x5E, 7.2)];
     drive(&mut w, &sent, 0.0, 300.0);
