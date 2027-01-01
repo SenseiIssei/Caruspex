@@ -520,6 +520,9 @@ impl CliHarness {
     }
 
     pub(crate) fn start_processing(&mut self) -> Result<(), String> {
+        if self.record_costs.is_none() {
+            return Ok(());
+        }
         let kind = if self.clock.timing().sim_latency.is_collapsed() {
             CostKind::ProcessPollRound
         } else {
