@@ -300,8 +300,9 @@ import {
   DISTANCE_TO_EMPTY_KEY,
   FUEL_BELOW_EMPTY_KEY,
 } from "../../state/derivedValues";
+import { DTE_RESERVE_REF } from "./fuelTile";
 
-describe("DistanceToEmpty tile below empty (#542)", () => {
+describe("Optional distance to empty with reserve tile (#542)", () => {
   const dteVal: BoardValue = {
     ref: "pid:" + DISTANCE_TO_EMPTY_KEY,
     key: DISTANCE_TO_EMPTY_KEY,
@@ -309,33 +310,58 @@ describe("DistanceToEmpty tile below empty (#542)", () => {
     unit: "km",
     group: "Calculated values",
   };
+  const reserveVal: BoardValue = { ...dteVal, ref: DTE_RESERVE_REF, name: "Distance to empty with reserve" };
 
   it("turns red with the reserve distance below empty, and stays blank when the reserve is unknown", () => {
     const histories: Histories = new Map();
-    const tile: BoardTile = { value: dteVal.ref, form: "number", size: "small" };
+    const tile: BoardTile = { value: DTE_RESERVE_REF, form: "number", size: "small" };
+    const render = () => renderToStaticMarkup(<Tile tile={tile} value={reserveVal} histories={histories} />);
 
-    // Above empty: unchanged.
     live.clear();
     live.set(DISTANCE_TO_EMPTY_KEY, row({ pid: DISTANCE_TO_EMPTY_KEY, value: 120, unit: "km" }));
     live.set(FUEL_BELOW_EMPTY_KEY, row({ pid: FUEL_BELOW_EMPTY_KEY, value: 0, unit: "l" }));
-    let html = renderToStaticMarkup(<Tile tile={tile} value={dteVal} histories={histories} />);
+    let html = render();
     expect(html).toContain("120");
     expect(html).not.toContain("below-empty");
 
-    // Below empty with a learned reserve.
     live.set(FUEL_BELOW_EMPTY_KEY, row({ pid: FUEL_BELOW_EMPTY_KEY, value: -1.5, unit: "l" }));
     live.set(DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY, row({ pid: DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY, value: 25, unit: "km" }));
-    html = renderToStaticMarkup(<Tile tile={tile} value={dteVal} histories={histories} />);
+    html = render();
     expect(html).toContain("below-empty");
-    expect(html).toContain("25");
+    expect(html).toContain("<span>25</span>");
     expect(html).toContain("board-below-note");
 
-    // Below empty with an unknown reserve: red, blank, never a guess.
     live.delete(DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY);
-    html = renderToStaticMarkup(<Tile tile={tile} value={dteVal} histories={histories} />);
+    html = render();
     expect(html).toContain("below-empty");
     expect(html).toContain("<span></span>");
     expect(html).not.toContain("120");
     expect(html).toContain("board-below-note");
+  });
+
+  it("leaves the normal distance to empty tile and the normal fuel level tile as they are", () => {
+    const histories: Histories = new Map();
+    const dte: BoardTile = { value: dteVal.ref, form: "number", size: "small" };
+    const fuelVal: BoardValue = { ref: "pid:47", key: FUEL_LEVEL_PID, pid: FUEL_LEVEL_PID, name: "Fuel level", unit: "%", group: "Engine", range: [0, 100] };
+    const fuel: BoardTile = { value: fuelVal.ref, form: "number", size: "small" };
+
+    live.clear();
+    live.set(DISTANCE_TO_EMPTY_KEY, row({ pid: DISTANCE_TO_EMPTY_KEY, value: 120, unit: "km" }));
+    live.set(FUEL_LEVEL_PID, row({ pid: FUEL_LEVEL_PID, value: 0, unit: "%" }));
+    const render = () => [
+      renderToStaticMarkup(<Tile tile={dte} value={dteVal} histories={histories} />),
+      renderToStaticMarkup(<Tile tile={fuel} value={fuelVal} histories={histories} />),
+    ];
+    const before = render();
+
+    live.set(FUEL_BELOW_EMPTY_KEY, row({ pid: FUEL_BELOW_EMPTY_KEY, value: -1.5, unit: "l" }));
+    live.set(FUEL_BELOW_EMPTY_PERCENT_KEY, row({ pid: FUEL_BELOW_EMPTY_PERCENT_KEY, value: -2, unit: "%" }));
+    live.set(DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY, row({ pid: DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY, value: 25, unit: "km" }));
+    const after = render();
+    expect(after).toEqual(before);
+    expect(after[0]).toContain("120");
+    expect(after[0]).not.toContain("below-empty");
+    expect(after[1]).not.toContain("below-empty");
+    expect(after[1]).not.toContain("board-below-note");
   });
 });

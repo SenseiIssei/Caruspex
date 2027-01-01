@@ -17,7 +17,7 @@ import { PickValue } from "./board/PickValue";
 import { call } from "../api";
 import { carValue } from "../state/carAccess";
 import { carKey, useGarage } from "../state/garage";
-import { BELOW_EMPTY_EXTRA_KEYS, COMBINED_FUEL_REF, findFuelTrustedRange, type FuelTrustedRange } from "./board/fuelTile";
+import { BELOW_EMPTY_EXTRA_KEYS, COMBINED_FUEL_REF, DTE_RESERVE_REF, findFuelTrustedRange, type FuelTrustedRange } from "./board/fuelTile";
 import { Tile, type Histories } from "./board/Tile";
 import { useBoardValues, type BoardValue } from "./board/values";
 import "./BoardPage.css";
@@ -68,7 +68,7 @@ export default function BoardPage() {
       if (x.value === COMBINED_FUEL_REF) {
         for (const k of BELOW_EMPTY_EXTRA_KEYS.combinedFuel) custom.add(k);
       }
-      if (v.key === BELOW_EMPTY_EXTRA_KEYS.dteKey) {
+      if (x.value === DTE_RESERVE_REF) {
         for (const k of BELOW_EMPTY_EXTRA_KEYS.dte) custom.add(k);
       }
     });

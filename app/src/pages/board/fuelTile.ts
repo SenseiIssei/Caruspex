@@ -3,12 +3,12 @@
 import type { CalibrationCurveConfig, GarageFuelSource, LiveRow } from "../../api";
 import {
   DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY,
-  DISTANCE_TO_EMPTY_KEY,
   FUEL_BELOW_EMPTY_KEY,
   FUEL_BELOW_EMPTY_PERCENT_KEY,
 } from "../../state/derivedValues";
 
 export const COMBINED_FUEL_REF = "tile:fuel-below-empty";
+export const DTE_RESERVE_REF = "tile:dte-below-empty";
 export const FUEL_LEVEL_PID = 0x2f;
 
 /** A trusted range `[min, max]` in the x units of the fuel-level sensor. */
@@ -89,5 +89,4 @@ export function evalCombinedFuelState(
 export const BELOW_EMPTY_EXTRA_KEYS = {
   combinedFuel: [FUEL_BELOW_EMPTY_PERCENT_KEY],
   dte: [FUEL_BELOW_EMPTY_KEY, DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY],
-  dteKey: DISTANCE_TO_EMPTY_KEY,
 } as const;

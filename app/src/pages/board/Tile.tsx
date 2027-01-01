@@ -17,7 +17,7 @@ import {
   FUEL_BELOW_EMPTY_PERCENT_KEY,
   isDerivedKey,
 } from "../../state/derivedValues";
-import { COMBINED_FUEL_REF, FUEL_LEVEL_PID, evalCombinedFuelState, type FuelTrustedRange } from "./fuelTile";
+import { COMBINED_FUEL_REF, DTE_RESERVE_REF, FUEL_LEVEL_PID, evalCombinedFuelState, type FuelTrustedRange } from "./fuelTile";
 import { useLimits } from "../../state/liveLimits";
 import { useLive } from "../../state/liveView";
 import { live, liveFrames } from "../../state/session";
@@ -107,14 +107,19 @@ export const Tile = memo(function Tile({ tile, value, missing, histories, waitin
   const limit = useLimits()[value?.key ?? -1];
   const range = value?.range && shownRange(value.range[0], value.range[1], value.unit, value.name);
   const isCombinedFuel = tile.value === COMBINED_FUEL_REF;
-  const isDte = value?.key === DISTANCE_TO_EMPTY_KEY;
+  const isDte = tile.value === DTE_RESERVE_REF;
   const keys = isCombinedFuel
     ? [FUEL_LEVEL_PID, FUEL_BELOW_EMPTY_PERCENT_KEY]
     : isDte
       ? [DISTANCE_TO_EMPTY_KEY, FUEL_BELOW_EMPTY_KEY, DISTANCE_RESERVE_REMAINING_BELOW_EMPTY_KEY]
       : [value?.key ?? -1];
-  const rows = useLive(keys, (row) => row);
-  const picture = pictureOf(rows[0], range, limit, tile.form !== "number");
+  // The normal tiles draw again only when what they show changes, as before.
+  const special = isCombinedFuel || isDte;
+  const picked = useLive<string | LiveRow | undefined>(keys, (row) =>
+    special ? row : pictureOf(row, range, limit, tile.form !== "number"),
+  );
+  const rows = picked as readonly (LiveRow | undefined)[];
+  const picture = special ? pictureOf(rows[0], range, limit, tile.form !== "number") : (picked[0] as string);
   const name = value?.name ?? refName(tile.value);
   if (!value || missing) {
     return (

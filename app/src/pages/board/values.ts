@@ -8,7 +8,8 @@ import { language, t } from "../../i18n";
 import { packRef, pidRef } from "../../state/boards";
 import { carSettingBoardValues } from "../../state/carSettings";
 import { derivedBoardValues } from "../../state/derivedCatalog";
-import { COMBINED_FUEL_REF, FUEL_LEVEL_PID } from "./fuelTile";
+import { COMBINED_FUEL_REF, DTE_RESERVE_REF, FUEL_LEVEL_PID } from "./fuelTile";
+import { DISTANCE_TO_EMPTY_KEY } from "../../state/derivedValues";
 import { plainName } from "../../state/obdbNames";
 import { isOff, refOf, useImported, useOwnValues } from "../../state/ownValues";
 import { useSession } from "../../state/session";
@@ -109,6 +110,15 @@ export function useBoardValues(withPacks: boolean): { values: Map<string, BoardV
       unit: "%",
       group: t("caruspex::LivePage", "Berechnete Werte"),
       range: [0, 100],
+      note: t("caruspex::LivePage", "Nur eine Schätzung. Das Auto kann früher stehen bleiben, als die Zahl sagt, und eine trocken laufende Kraftstoffpumpe geht kaputt. Rechtzeitig tanken."),
+    });
+    map.set(DTE_RESERVE_REF, {
+      ref: DTE_RESERVE_REF,
+      key: DISTANCE_TO_EMPTY_KEY,
+      name: t("caruspex::BoardPage", "Reichweite mit Reserve"),
+      unit: "km",
+      group: t("caruspex::LivePage", "Berechnete Werte"),
+      note: t("caruspex::LivePage", "Nur eine Schätzung. Das Auto kann früher stehen bleiben, als die Zahl sagt, und eine trocken laufende Kraftstoffpumpe geht kaputt. Rechtzeitig tanken."),
     });
     for (const row of imported) {
       if (row.alarm) continue;

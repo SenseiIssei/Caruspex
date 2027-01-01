@@ -46,5 +46,29 @@
       "hi": "केवल रिजर्व अनुमान। ईंधन किसी भी समय समाप्त हो सकता है।",
       "id": "Hanya perkiraan cadangan. Bahan bakar dapat habis kapan saja."
     }
+  },
+  {
+    "context": "caruspex::BoardPage",
+    "de": "Reichweite mit Reserve",
+    "en": "Distance to empty with reserve",
+    "tr": {
+      "es": "Autonomía con reserva",
+      "fr": "Autonomie avec réserve",
+      "pt": "Autonomia com reserva",
+      "it": "Autonomia con riserva",
+      "nl": "Actieradius met reserve",
+      "pl": "Zasięg z rezerwą",
+      "cs": "Dojezd s rezervou",
+      "ru": "Запас хода с резервом",
+      "uk": "Запас ходу з резервом",
+      "tr": "Yedekle birlikte menzil",
+      "ar": "المسافة المتبقية مع الاحتياطي",
+      "he": "טווח נסיעה עם רזרבה",
+      "zh": "含备用燃油的续航里程",
+      "ja": "リザーブを含む走行可能距離",
+      "ko": "예비 연료 포함 주행 가능 거리",
+      "hi": "रिज़र्व सहित शेष दूरी",
+      "id": "Jarak tempuh dengan cadangan"
+    }
   }
 ]
