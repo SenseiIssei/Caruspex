@@ -268,11 +268,9 @@ impl Worker {
             .collect();
         // A running trip needs speed and fuel. The fuel source of the car can
         // be [019D], which TRIP_PIDS does not name.
-        {
-            for pid in self.chosen_fuel_source_pids() {
-                if !out.contains(&pid) {
-                    out.push(pid);
-                }
+        for pid in self.chosen_fuel_source_pids() {
+            if !out.contains(&pid) {
+                out.push(pid);
             }
         }
         out

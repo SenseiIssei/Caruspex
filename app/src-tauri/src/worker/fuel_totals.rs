@@ -234,8 +234,8 @@ pub(super) struct FuelTotalsStore {
     pub(super) fuel_log_l_per_100km: Option<f64>,
     /// Whether speed and a fuel-rate input were in the polling plan last time
     /// it was checked, to notice a value dropped from polling.
-    speed_in_plan: bool,
-    fuel_in_plan: bool,
+    pub(super) speed_in_plan: bool,
+    pub(super) fuel_in_plan: bool,
     plan_known: bool,
 }
 
