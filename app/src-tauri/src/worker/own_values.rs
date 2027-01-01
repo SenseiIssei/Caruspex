@@ -480,8 +480,6 @@ impl Worker {
             Some(caruspex_record::CarValue::Number(v)) => Some(*v),
             _ => None,
         };
-        // A stand-in that is gone leaves no raw value behind.
-        self.uncalibrated.clear();
         if was.car != self.own.car {
             self.forget_chain_states();
             self.forget_chain_inputs();

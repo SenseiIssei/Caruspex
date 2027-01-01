@@ -1583,31 +1583,6 @@ pub fn take_curve_samples() -> Vec<CurveSample> {
         .unwrap_or_default()
 }
 
-/// Notes nothing until the returned guard is dropped: for evaluations that
-/// are not new readings, such as the pass-through re-evaluation.
-pub(super) fn pause_curve_samples() -> CurveSamplePause {
-    let was = CURVE_SAMPLES.with(|s| s.borrow_mut().take());
-    CurveSamplePause { was }
-}
-
-pub(super) struct CurveSamplePause {
-    was: Option<Vec<CurveSample>>,
-}
-
-impl Drop for CurveSamplePause {
-    fn drop(&mut self) {
-        let was = self.was.take();
-        CURVE_SAMPLES.with(|s| {
-            let mut slot = s.borrow_mut();
-            if let (Some(before), Some(during)) = (was.as_ref(), slot.as_ref()) {
-                let _ = during;
-                let _ = before;
-            }
-            *slot = was;
-        });
-    }
-}
-
 fn note_curve_sample(name: &str, x: f64, y: f64, pid_key: i32) {
     CURVE_SAMPLES.with(|s| {
         if let Some(list) = s.borrow_mut().as_mut() {

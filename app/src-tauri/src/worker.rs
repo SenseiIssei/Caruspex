@@ -683,8 +683,6 @@ pub struct Worker {
     raw_log: Option<caruspex_record::RawLog>,
     /// Per-curve calibration data collection (calibration/collector.rs).
     calibration: std::cell::RefCell<crate::calibration::collector::Collector>,
-    /// Pre-INTERP raw values for custom PIDs whose equation uses INTERP.
-    uncalibrated: std::collections::HashMap<i32, f64>,
     /// The unit of the demo car that can be written; its value outlives the
     /// connection.
     demo_service: caruspex_demo::DemoService,
@@ -985,7 +983,6 @@ impl Worker {
             calibration: std::cell::RefCell::new(
                 crate::calibration::collector::Collector::default(),
             ),
-            uncalibrated: std::collections::HashMap::new(),
             demo_service: caruspex_demo::DemoService::default(),
             demo_session: caruspex_demo::PackSession::new(),
             found_units: Vec::new(),
@@ -1390,24 +1387,19 @@ impl Worker {
     /// the calibration collectors. This runs with every tick of a
     /// measurement: a car without a curve ends it at once.
     fn collect_calibration(&self, rows: &[LiveRow]) {
-        let samples = caruspex_record::take_curve_samples();
+        // Peeked, not taken: the below-empty count reads the same notes later
+        // in this tick. The next tick starts noting anew.
+        let samples = caruspex_record::peek_curve_samples();
         let mut calibration = self.calibration.borrow_mut();
         if !calibration.follows(&self.own.car) {
-            caruspex_record::start_curve_samples();
             return;
         }
         for row in rows {
             if !calibration.uses(row.pid) {
                 continue;
             }
-            let raw = self
-                .uncalibrated
-                .get(&row.pid)
-                .copied()
-                .unwrap_or(row.value);
-            calibration.take(row, raw, &samples);
+            calibration.take(row, row.value, &samples);
         }
-        caruspex_record::start_curve_samples();
     }
 
     fn emit_live(&self, rows: &[LiveRow]) {
@@ -2038,7 +2030,6 @@ impl Worker {
                 self.trip_running = false;
                 self.fuel_totals.integrator.trip_running = false;
                 self.calibration.borrow_mut().finish();
-                self.uncalibrated.clear();
                 self.close_adapter();
             }
             Job::StartRecording(path) => self.start_recording(&path),

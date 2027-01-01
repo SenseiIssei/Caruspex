@@ -350,9 +350,7 @@ mod tests {
 
 #[cfg(test)]
 mod curve_sample_tests {
-    use super::equation::{
-        LookupTables, TorqueEquation, pause_curve_samples, start_curve_samples, take_curve_samples,
-    };
+    use super::equation::{LookupTables, TorqueEquation, start_curve_samples, take_curve_samples};
     use std::collections::BTreeMap;
 
     #[test]
@@ -376,11 +374,6 @@ mod curve_sample_tests {
             .unwrap()
             .number()
             .unwrap();
-        {
-            let _paused = pause_curve_samples();
-            eq.value_with_tables(&data, &super::equation::NoValues, None, 7, 0.0, &tables)
-                .unwrap();
-        }
         let samples = take_curve_samples();
         assert_eq!(samples.len(), 1, "{samples:?}");
         assert_eq!(samples[0].name, "sender");

@@ -737,13 +737,6 @@ impl Worker {
         }
         list.truncate(asked);
         readings.truncate(asked);
-        for (pid, r) in list.iter().zip(&readings) {
-            if let Some(raw) = r.uncalibrated {
-                self.uncalibrated.insert(pid.key, raw);
-            } else {
-                self.uncalibrated.remove(&pid.key);
-            }
-        }
         for (key, reason) in held {
             let at = list.iter().position(|p| p.key == key);
             if let Some(r) = at.map(|i| &mut readings[i])

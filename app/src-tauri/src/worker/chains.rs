@@ -70,8 +70,6 @@ struct Stage {
     helpers: Vec<(String, Formula)>,
     source: Option<i32>,
     spec: ChainStage,
-    /// What goes into this stage is the value before a calibration curve.
-    calibrates: bool,
 }
 
 /// The enabled stages of one target.
@@ -164,8 +162,6 @@ impl Chain {
                     })
                     .collect(),
                 source,
-                calibrates: spec.owner == "calibration"
-                    || spec.formula.to_ascii_uppercase().contains("INTERP("),
                 spec,
             };
             out.read_references(&stage, pool, &may_read);
@@ -957,14 +953,10 @@ impl Worker {
             all: &self.chains,
         };
         let mut current = base;
-        let mut before_curve = None;
         let mut trace = Vec::with_capacity(chain.stages.len());
         let mut named_itself = false;
         for stage in &chain.stages {
             let input = current;
-            if stage.calibrates {
-                before_curve = input;
-            }
             current = if let Some(formula) = &stage.formula {
                 let mut locals: HashMap<String, EquationValue> = HashMap::new();
                 let mut work_out = |formula: &Formula, locals: &HashMap<String, EquationValue>| {
@@ -995,14 +987,9 @@ impl Worker {
                     .and_then(|v| stage.spec.scale(v))
             } else {
                 let at = (stage.source).and_then(|k| list.iter().position(|p| p.key == k));
-                at.map(|i| &readings[i]).filter(|r| r.ok).and_then(|r| {
-                    if let Some(raw) = r.uncalibrated
-                        && before_curve.is_none()
-                    {
-                        before_curve = in_unit(&stage.spec, raw, &r.value.unit, unit);
-                    }
-                    in_unit(&stage.spec, r.value.value, &r.value.unit, unit)
-                })
+                at.map(|i| &readings[i])
+                    .filter(|r| r.ok)
+                    .and_then(|r| in_unit(&stage.spec, r.value.value, &r.value.unit, unit))
             };
             trace.push([input, current]);
         }
@@ -1014,12 +1001,6 @@ impl Worker {
         }
         for &(key, at) in chain.helpers.iter().filter(|(_, at)| *at > 0) {
             self.chains.inputs.insert(key, trace[at][0]);
-        }
-        if let ChainTarget::StandardPid(pid) = chain.target {
-            match before_curve {
-                Some(raw) => self.uncalibrated.insert(pid, raw),
-                None => self.uncalibrated.remove(&pid),
-            };
         }
         self.tell_stages(chain, trace);
         current
@@ -1248,4 +1229,54 @@ fn ranked(mut chains: Vec<(ChainTarget, Chain)>) -> BTreeMap<ChainTarget, Arc<Ch
     }
     let shared = chains.into_iter().map(|(t, c)| (t, Arc::new(c)));
     shared.collect()
+}
+
+fn has_interp(text: &str) -> bool {
+    text.to_ascii_uppercase().contains("INTERP(")
+}
+
+impl Worker {
+    /// The keys of the values whose curves the hook notes for the fuel level
+    /// [012F]: 0x2F itself and the sources of the stages of its chain.
+    fn fuel_curve_keys(&self) -> Vec<i32> {
+        let mut keys = vec![0x2F];
+        if let Some(chain) = self.pid_chain(0x2F) {
+            keys.extend(chain.stages.iter().filter_map(|s| s.source));
+        }
+        keys
+    }
+
+    /// Whether a curve (named or inline) is on the way of the fuel level.
+    fn fuel_path_has_curve(&self) -> Option<bool> {
+        let pids = self.user_pids.lock().ok()?;
+        let source_curves = |key: i32| pids.iter().any(|p| p.key == key && has_interp(&p.equation));
+        let Some(chain) = self.pid_chain(0x2F) else {
+            return Some(source_curves(0x2F));
+        };
+        Some(chain.stages.iter().any(|stage| {
+            stage.formula.as_ref().is_some_and(|f| has_interp(&f.text))
+                || stage.helpers.iter().any(|(_, h)| has_interp(&h.text))
+                || stage.source.is_some_and(source_curves)
+        }))
+    }
+
+    /// The fuel level before a curve, from the curve hook of this round.
+    /// Without a curve on the way it is the shown level. With a curve that
+    /// noted nothing, there is no value: None, never the shown level.
+    pub(super) fn fuel_before_curve(&self, shown: f64) -> Option<f64> {
+        let keys = self.fuel_curve_keys();
+        let samples = caruspex_record::peek_curve_samples();
+        if let Some(x) = samples
+            .iter()
+            .rev()
+            .find(|s| s.x.is_finite() && (keys.contains(&s.owner) || keys.contains(&s.pid_key)))
+            .map(|s| s.x)
+        {
+            return Some(x);
+        }
+        match self.fuel_path_has_curve() {
+            Some(false) => Some(shown),
+            Some(true) | None => None,
+        }
+    }
 }
