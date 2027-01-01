@@ -467,6 +467,8 @@ fn the_pages_for_older_cars_go_through_the_adapter() {
 
     // What the window tells in between leaves the session alone.
     garage.after(Job::SyncCalibration);
+    garage.after(Job::CustomPidsRemoved);
+    assert!(garage.worker.lent.is_some());
     garage.after(Job::StopLive);
     garage.worker.link_tick();
     garage.worker.kkl_keep_alive_tick();
