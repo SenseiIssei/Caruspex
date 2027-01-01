@@ -292,7 +292,11 @@ impl Worker {
         if self.fuel_totals.loaded_car == self.own.car && self.fuel_totals.pretend == pretend {
             return;
         }
+        self.car_recent_prepare_mode_change();
         self.save_fuel_totals();
+        let mode_changed = !self.own.car.is_empty()
+            && self.fuel_totals.loaded_car == self.own.car
+            && self.fuel_totals.pretend != pretend;
         let mut integrator = FuelEconomyIntegrator::new();
         if !self.own.car.is_empty()
             && !pretend
@@ -322,6 +326,9 @@ impl Worker {
         self.fuel_totals.integrator = integrator;
         self.fuel_totals.loaded_car.clone_from(&self.own.car);
         self.fuel_totals.pretend = pretend;
+        if mode_changed {
+            self.car_recent_mode_changed();
+        }
     }
 
     /// Saves the active car's fuel economy totals atomically.
@@ -353,6 +360,7 @@ impl Worker {
     /// go as well, and it is not written down again.
     pub(super) fn set_garage_cars(&mut self, ids: Vec<String>) {
         self.garage_cars = Some(ids);
+        self.car_recent_garage_changed();
         if self.is_deleted(&self.fuel_totals.loaded_car) {
             self.fuel_totals.integrator = FuelEconomyIntegrator::new();
             self.fuel_totals.integrator.trip_running = self.trip_running;
@@ -380,6 +388,14 @@ impl Worker {
     /// that car's persisted entry is updated and the active integrator stays
     /// untouched.
     pub(super) fn reset_fuel_totals(&mut self, scope: FuelResetScope, car: Option<&str>) {
+        self.reset_fuel_totals_inner(scope, car);
+        if scope == FuelResetScope::Recent {
+            let target = car.unwrap_or(&self.own.car).to_string();
+            self.forget_saved_recent_windows(&target);
+        }
+    }
+
+    fn reset_fuel_totals_inner(&mut self, scope: FuelResetScope, car: Option<&str>) {
         let target = match car {
             Some("") => return,
             Some(c) => c,
@@ -432,6 +448,7 @@ impl Worker {
             return;
         }
         self.save_fuel_totals();
+        self.save_car_recent();
     }
 
     /// Standard PIDs that can supply the fuel rate.

@@ -290,6 +290,7 @@ impl Worker {
             }),
         );
         self.coming_back = false;
+        self.car_recent_connected();
         self.sync_calibration_poll();
         Ok(())
     }

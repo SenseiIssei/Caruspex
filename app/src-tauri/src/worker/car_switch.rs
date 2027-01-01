@@ -8,6 +8,7 @@ impl Worker {
     /// Saves what survives a switch or a disconnect, under the current car.
     /// Runs before the current car changes.
     pub(super) fn save_car_memory(&mut self) {
+        self.save_car_recent();
         self.put_by();
         self.save_fuel_totals();
         self.calibration.borrow_mut().finish();

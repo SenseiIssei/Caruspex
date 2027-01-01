@@ -257,9 +257,11 @@ impl Worker {
         self.cal_poll_custom.clear();
         self.trip_poll_pids.clear();
         self.sync_background_service();
+        self.save_car_recent();
         self.end_live();
         self.clear_car_memory_after_disconnect();
         self.fuel_totals.integrator.reset_recent();
+        self.car_recent_cleared();
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();

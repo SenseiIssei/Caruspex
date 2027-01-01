@@ -169,6 +169,24 @@ impl Sink for TauriSink {
         }
     }
 
+    fn car_statistics(&self) -> Result<Option<crate::measure::SavedStatistics>, String> {
+        self.statistics
+            .lock()
+            .map(|statistics| Some(statistics.saved()))
+            .map_err(|e| e.to_string())
+    }
+
+    fn restore_car_statistics(
+        &self,
+        saved: crate::measure::SavedStatistics,
+        add_current: bool,
+    ) -> Result<(), String> {
+        self.statistics
+            .lock()
+            .map_err(|e| e.to_string())?
+            .restore(&saved, add_current)
+    }
+
     fn trip_metrics(&self) -> [Option<f64>; 8] {
         self.trip.lock().map_or([None; 8], |trip| trip.metrics())
     }

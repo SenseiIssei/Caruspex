@@ -72,9 +72,21 @@ export default function StatsPage() {
     setVersion((v) => v + 1);
   };
 
+  // The backend saves the car's statistics and clears them itself. This page
+  // only forgets what it shows.
+  const showEmpty = () => {
+    series.current.clear();
+    measured.reset();
+    period.current++;
+    setTotals(null);
+    setSelected(null);
+    dirty.current = true;
+    setVersion((v) => v + 1);
+  };
   useEffect(() => {
-    if (!connected) reset();
+    if (!connected) showEmpty();
   }, [connected]);
+  useBackendEvent("car_switched", () => showEmpty());
 
   // Also while hidden: the values count from the first one on.
   useEffect(() => {
