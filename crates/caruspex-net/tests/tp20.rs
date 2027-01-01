@@ -589,6 +589,8 @@ struct FakeElm {
     window: Duration,
     stn: bool,
     user_protocol: bool,
+    /// It has no command to listen and says so at once.
+    deaf: bool,
     input: String,
     last: String,
     out: Vec<u8>,
@@ -615,6 +617,7 @@ impl FakeElm {
             window: Duration::from_millis(1000),
             stn: false,
             user_protocol: true,
+            deaf: false,
             input: String::new(),
             last: String::new(),
             out: Vec::new(),
@@ -722,6 +725,7 @@ impl FakeElm {
         match line.as_str() {
             "ATZ" => return self.say("\r\rELM327 v1.5"),
             "STI" if self.stn => return self.say("STN1170 v4.2.0"),
+            "ATMA" if self.deaf => return self.say("?"),
             "ATMA" if !self.stn => {
                 self.listening = Some(None);
                 return;
@@ -889,6 +893,28 @@ fn the_frames_of_the_drivetrain_do_not_hold_back_the_answers() {
         assert_eq!(has("STFPA0201,07FF") && has("STFPA0300,07FF"), stn);
         assert_eq!(has("ATCF200") && has("ATCM6FE"), !stn);
     }
+}
+
+#[test]
+fn an_adapter_that_cannot_listen_is_not_asked_without_a_pause() {
+    let (mut elm, seen) = FakeElm::new(Box::new(|_| Vec::new()));
+    elm.deaf = true;
+    elm.window = Duration::from_millis(10);
+    let mut link = ElmCanLink::open(Box::new(elm), None).expect("raw CAN");
+    let frame = CanFrame {
+        id: 0x200,
+        extended: false,
+        data: vec![1, 0xC0, 0, 0x10, 0, 3, 1],
+    };
+    assert!(link.send(&frame));
+    let began = Instant::now();
+    assert_eq!(link.receive(300), None);
+    // Nor does it give up early: the answer may still come.
+    assert!(began.elapsed() >= Duration::from_millis(295));
+    drop(link);
+    let lines = seen.lock().unwrap().lines.clone();
+    let asked = lines.iter().filter(|l| *l == "ATMA").count();
+    assert!((1..=10).contains(&asked), "asked {asked} times");
 }
 
 #[test]

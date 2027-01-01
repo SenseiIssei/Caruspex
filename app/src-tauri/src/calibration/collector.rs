@@ -12,9 +12,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use caruspex_analysis::curve_fit::observe::{
-    self, DriveSample, SteadyStatus, TrustedRange, check_steady,
-};
+use caruspex_analysis::curve_fit::observe::{self, DriveSample, SteadyStatus, check_steady};
 use caruspex_i18n::l;
 use caruspex_record::CustomPid;
 use serde::Serialize;
@@ -90,16 +88,6 @@ fn no_reading() -> String {
         "No live reading available.",
     )
     .to_string()
-}
-
-fn outside_range(x: f64, lo: f64, hi: f64) -> String {
-    args(
-        l(
-            "Der Wert (%1) liegt außerhalb des Vertrauensbereichs [%2, %3].",
-            "Reading (%1) is outside the trusted range [%2, %3].",
-        ),
-        &[&format_args!("{x:.2}"), &lo, &hi],
-    )
 }
 
 fn no_step_session() -> String {
@@ -202,12 +190,6 @@ pub(crate) struct SharedCalibration {
 }
 
 fn steady_scatter_limit(cfg: &CurveConfig) -> f64 {
-    if let Some([lo, hi]) = cfg.trusted_range {
-        let span = (hi - lo).abs();
-        if span > 0.0 {
-            return (0.01 * span).max(1e-4);
-        }
-    }
     match cfg.x.unit.trim() {
         "%" => 1.0,
         "V" => 0.05,
@@ -475,11 +457,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x < lo || x > hi)
-        {
-            return Err(outside_range(x, lo, hi));
-        }
         let session = g
             .step_session
             .as_mut()
@@ -521,11 +498,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x_end = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x_end < lo || x_end > hi)
-        {
-            return Err(outside_range(x_end, lo, hi));
-        }
         let session = g
             .step_session
             .as_mut()
@@ -624,11 +596,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x < lo || x > hi)
-        {
-            return Err(outside_range(x, lo, hi));
-        }
         let sigma = st.sd_x.unwrap_or(0.1);
         let obs = Observation::new(
             "anc",
@@ -856,17 +823,38 @@ impl Collector {
         custom_pids: &[CustomPid],
     ) {
         let _ = self.poll_needs(car, simulated, custom_pids);
-        self.take(row, raw_value);
+        self.take(row, raw_value, &[]);
     }
 
     /// Takes one live reading (with its pre-calibration `raw_value`) of the
     /// car [`Self::poll_needs`] was last called for.
-    pub(crate) fn take(&mut self, row: &LiveRow, raw_value: f64) {
+    /// `samples`: the named curves evaluated for the new readings of this
+    /// round. When the curve of a sensor was evaluated there, its input x is
+    /// the sensor reading before the curve, whatever math is around the call.
+    pub(crate) fn take(
+        &mut self,
+        row: &LiveRow,
+        raw_value: f64,
+        samples: &[caruspex_record::CurveSample],
+    ) {
         if !row.reason.is_empty() {
             return;
         }
+        let hook_x = |name: &str| {
+            samples
+                .iter()
+                .rev()
+                .find(|s| s.name == name && s.x.is_finite())
+                .map(|s| s.x)
+        };
         if self.sensors.iter().any(|(_, _, key)| *key == row.pid) {
-            self.shared.push_live(row.pid, row.time, raw_value);
+            let x = self
+                .curves
+                .iter()
+                .filter(|c| c.x_key == Some(row.pid))
+                .find_map(|c| hook_x(&c.config.name))
+                .unwrap_or(raw_value);
+            self.shared.push_live(row.pid, row.time, x);
         }
 
         let t = row.time;
@@ -894,6 +882,7 @@ impl Collector {
                     t,
                 });
             }
+            let raw_value = hook_x(&c.config.name).unwrap_or(raw_value);
             if c.x_key == Some(row.pid) && raw_value.is_finite() {
                 // What flowed during a pause is unknown: the part before it
                 // ends here, or its amount would be too small.
@@ -957,10 +946,7 @@ impl Collector {
             return;
         }
 
-        let trusted = c
-            .config
-            .trusted_range
-            .map(|[min, max]| TrustedRange { min, max });
+        let trusted = None;
         let col = observe::collect(std::slice::from_ref(&samples), trusted);
         if col.snippets.is_empty() && col.settled_stops.is_empty() && !c.config.raw_capture {
             return;
@@ -1077,7 +1063,6 @@ mod tests {
                 unit: "L".to_string(),
                 fixed: false,
             }),
-            trusted_range: Some([0.0, 95.0]),
             collectors: CollectorModes {
                 integrated_rate: true,
                 measured_steps: true,
@@ -1257,16 +1242,15 @@ mod tests {
                 "La valeur n'est pas encore stable (attendez encore 5 s)."
             );
         });
-        // Steady, but above the trusted range that ends at 95.
+        // Steady: a reading is recorded. The trusted range of the curve is
+        // gone; the fuel sender points of the Garage do not refuse readings.
         for s in 1..30 {
             col.feed(&row(0x2F, 97.0, f64::from(s)), 97.0, "van", false, &[]);
         }
-        with_language(Language::French, || {
-            assert_eq!(
-                anchor(),
-                "La valeur (97.00) est en dehors de la plage fiable [0, 95]."
-            );
-        });
+        let recorded = shared
+            .record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F))
+            .unwrap();
+        assert!(matches!(recorded.kind, ObservationKind::Anchor { x, .. } if x == 97.0));
         let _ = std::fs::remove_dir_all(&base);
     }
 

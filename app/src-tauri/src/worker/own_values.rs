@@ -40,6 +40,12 @@ pub struct OwnValues {
     /// Level in percent at which the fuel sender reaches its end.
     #[serde(default)]
     pub fuel_empty_reading_percent: Option<f64>,
+    /// Reading of the fuel sender above which the gauge stops rising, before a curve.
+    #[serde(default)]
+    pub fuel_gauge_stops_at_percent: Option<f64>,
+    /// Reading of the fuel sender from which the gauge is reliable, before a curve.
+    #[serde(default)]
+    pub fuel_reliable_from_percent: Option<f64>,
     /// The most fuel the tank gave below empty, in litres.
     #[serde(default)]
     pub fuel_reserve_below_empty_litres: Option<f64>,
@@ -83,6 +89,8 @@ impl Default for OwnValues {
             lookup_tables: Default::default(),
             tank_litres: None,
             fuel_empty_reading_percent: None,
+            fuel_gauge_stops_at_percent: None,
+            fuel_reliable_from_percent: None,
             fuel_reserve_below_empty_litres: None,
             engine_fuel: None,
             displacement_litres: None,

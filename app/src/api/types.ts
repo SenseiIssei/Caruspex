@@ -904,6 +904,8 @@ export interface GarageCar {
   // The level in percent at which the fuel sender of the only tank reaches its
   // end; absent means 0.
   "fuel_empty_reading_percent:012F"?: number;
+  "fuel_gauge_stops_at_percent:012F"?: number;
+  "fuel_reliable_from_percent:012F"?: number;
   // The most fuel in litres this tank gave below empty, learned or entered;
   // absent while not known.
   "fuel_reserve_below_empty_litres:012F"?: number;
@@ -1768,6 +1770,8 @@ export interface CheckFile {
   report: string;
   // Lines of the raw log.
   lines: number;
+  // Why the raw log ends before the check did, empty if it does not.
+  early: string;
 }
 
 export interface ProblemReports {
@@ -2114,7 +2118,6 @@ export interface CalibrationCurveConfig {
   x: CalibrationSensorRef;
   rate?: CalibrationRateConfig | null;
   capacity?: CalibrationCapacityConfig | null;
-  trustedRange?: [number, number] | null;
   collectors: CalibrationCollectorModes;
   outputUnit: string;
   monotonic: "increasing" | "decreasing" | "none" | string;

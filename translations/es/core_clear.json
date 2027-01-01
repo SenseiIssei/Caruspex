@@ -1,0 +1,12 @@
+{
+ "c-clear-1": "La unidad de control %1 indica un fallo",
+ "c-clear-2": "La unidad de control %1 indica: %2",
+ "c-clear-3": "Batería de 48 voltios",
+ "c-clear-4": "Un recambio que no corresponde a este coche",
+ "c-clear-5": "Número de fallo de BMW, significado exacto no publicado libremente",
+ "c-clear-6": "Motor, caja de cambios o propulsión eléctrica",
+ "c-clear-7": "Pide en un taller que lo consulten: el software del fabricante conoce el significado exacto de este código",
+ "c-clear-8": "Probablemente la propulsión híbrida y eléctrica",
+ "c-clear-9": "Probablemente la transmisión",
+ "c-clear-10": "se corta a veces"
+}

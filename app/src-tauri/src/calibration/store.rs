@@ -185,9 +185,6 @@ pub(crate) struct CurveConfig {
     /// Optional capacity/scale.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub capacity: Option<CapacityConfig>,
-    /// Optional trusted range `[tmin, tmax]` in x units.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub trusted_range: Option<[f64; 2]>,
     pub collectors: CollectorModes,
     /// Unit of the corrected output value.
     pub output_unit: String,
@@ -215,15 +212,6 @@ impl CurveConfig {
             return Err(l(
                 "Der Sensor (x-Achse) fehlt.",
                 "Primary sensor (x) must be set.",
-            )
-            .to_string());
-        }
-        if let Some([lo, hi]) = self.trusted_range
-            && (!lo.is_finite() || !hi.is_finite() || lo >= hi)
-        {
-            return Err(l(
-                "Der Vertrauensbereich braucht zwei Zahlen, das Minimum kleiner als das Maximum.",
-                "Trusted range must have two finite numbers with min < max.",
             )
             .to_string());
         }
@@ -1020,7 +1008,6 @@ mod tests {
                 unit: "L".to_string(),
                 fixed: false,
             }),
-            trusted_range: Some([0.0, 95.0]),
             collectors: CollectorModes {
                 integrated_rate: true,
                 measured_steps: true,
@@ -1123,9 +1110,8 @@ mod tests {
         );
         append_observations(&base, car, "fuel_level", &[obs]).unwrap();
 
-        // Changing trusted range and capacity is allowed.
+        // Changing capacity is allowed.
         let mut allowed = cfg.clone();
-        allowed.trusted_range = Some([2.0, 94.0]);
         allowed.capacity.as_mut().unwrap().fixed = true;
         save_curve(&base, car, allowed).unwrap();
 

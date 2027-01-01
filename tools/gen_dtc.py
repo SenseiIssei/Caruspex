@@ -42,7 +42,7 @@ from dtc.details import DETAILS  # noqa: E402
 from dtc.extended import EXT, SOURCES as EXT_SOURCES  # noqa: E402
 from dtc.generic import T as GENERIC  # noqa: E402
 from dtc.model import COSTS, SEVERITIES, SYSTEMS, Table, is_manufacturer  # noqa: E402
-from dtc.phrases import FAULTS, PARTS  # noqa: E402
+from dtc.phrases import FAULTS, PARTS, PLAIN_ENGLISH  # noqa: E402
 from dtc.unconfirmed import UNCONFIRMED  # noqa: E402
 from dtc.scopes import SCOPES  # noqa: E402
 from dtc.variants import VARIANTS  # noqa: E402
@@ -86,7 +86,18 @@ def split_extended() -> dict[str, dict]:
     return parts
 
 
+def plain(en: str) -> str:
+    """A written-out text with the plain words for its terse ending."""
+    about, dash, fault = en.rpartition(" - ")
+    return about + dash + PLAIN_ENGLISH.get(fault, fault) if dash else en
+
+
 def phrase_list() -> list[tuple[str, str]]:
+    """(de, en) of every phrase as the program shows it, see phrase_keys()."""
+    return [(de, PLAIN_ENGLISH.get(en, en)) for de, en in phrase_keys()]
+
+
+def phrase_keys() -> list[tuple[str, str]]:
     """(de, en) of every phrase that a record uses, in a fixed order.
 
     The phrases of the generic codes come first, those only the brand codes
@@ -106,7 +117,7 @@ def phrase_list() -> list[tuple[str, str]]:
             + [(PARTS[en], en) for en in bmw_parts] + [(FAULTS[en], en) for en in bmw_faults])
 
 
-PHRASE_INDEX = {en: i for i, (_, en) in enumerate(phrase_list())}
+PHRASE_INDEX = {en: i for i, (_, en) in enumerate(phrase_keys())}
 
 
 def rtext(de: str, en: str) -> str:
@@ -135,7 +146,7 @@ def rust_record_lines(table: Table, extended: dict | None = None) -> list[str]:
         r = table.codes[code]
         # A code without any source for its meaning is marked (unconfirmed.csv).
         fn = "u" if code in UNCONFIRMED.get(table.name, ()) else "r"
-        lines.append(f"    {fn}({quote(code)}, {quote(r.de)}, {quote(r.en)}, Severity::{SEVERITIES[r.sev]}, "
+        lines.append(f"    {fn}({quote(code)}, {quote(r.de)}, {quote(plain(r.en))}, Severity::{SEVERITIES[r.sev]}, "
                      f"DtcSystem::{SYSTEMS[r.sys]}, {rust_detail(r.detail)}, "
                      f"{'true' if r.throttle else 'false'}),")
     return lines
@@ -299,7 +310,7 @@ def write_mock() -> None:
     sys_ = list(SYSTEMS)
     cost = list(COSTS)
     det = lambda key: DETAIL_INDEX[key] if key else -1  # noqa: E731
-    codes = [[code, r.de, r.en, sev.index(r.sev), sys_.index(r.sys), det(r.detail), r.throttle]
+    codes = [[code, r.de, plain(r.en), sev.index(r.sev), sys_.index(r.sys), det(r.detail), r.throttle]
              for code, r in sorted(GENERIC.codes.items())]
     composed = [[code, PHRASE_INDEX[e.part], e.args, PHRASE_INDEX[e.fault] if e.fault else -1,
                  1 if e.lead else 0, 1 if e.single else 0, sev.index(e.sev), sys_.index(e.sys), det(e.detail)]

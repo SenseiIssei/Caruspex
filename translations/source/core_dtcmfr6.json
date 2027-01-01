@@ -156,7 +156,7 @@
  },
  {
   "id": "c-dtcmfr6-32",
-  "de": "Batterie tief entladen",
+  "de": "Batterie tiefentladen",
   "en": "Battery deeply discharged"
  },
  {
@@ -196,7 +196,7 @@
  },
  {
   "id": "c-dtcmfr6-40",
-  "de": "Karosserie-Steuergerät",
+  "de": "Karosseriesteuergerät",
   "en": "Body control unit"
  },
  {
@@ -456,7 +456,7 @@
  },
  {
   "id": "c-dtcmfr6-92",
-  "de": "Schnellladung",
+  "de": "Schnellladen mit Gleichstrom",
   "en": "DC fast charging"
  },
  {
@@ -1556,7 +1556,7 @@
  },
  {
   "id": "c-dtcmfr6-312",
-  "de": "Rundumsichtkamera",
+  "de": "Rundumkamera",
   "en": "Surround view camera"
  },
  {

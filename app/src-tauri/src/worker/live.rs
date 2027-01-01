@@ -374,6 +374,8 @@ impl Worker {
     // One slice per tick. That keeps the loop free and stop requests from
     // the interface get through immediately.
     pub(super) fn poll_tick(&mut self) {
+        // Named curves evaluated from here on report their input and output.
+        caruspex_record::start_curve_samples();
         if self.truck_connected() {
             self.truck_tick();
             return;

@@ -111,33 +111,33 @@
  },
  {
   "id": "c2772",
-  "de": "Getriebesteuergerät Drehzahlausgang - Stromkreis",
-  "en": "TCM engine speed output - circuit"
+  "de": "Getriebesteuergerät Drehzahlausgang - Fehler im Stromkreis",
+  "en": "TCM engine speed output - circuit fault"
  },
  {
   "id": "c2773",
   "de": "Getriebesteuergerät Drehzahlausgang - Spannung zu hoch",
-  "en": "TCM engine speed output - circuit high"
+  "en": "TCM engine speed output - circuit voltage too high"
  },
  {
   "id": "c2774",
   "de": "Getriebesteuergerät Drehzahlausgang - Spannung zu niedrig",
-  "en": "TCM engine speed output - circuit low"
+  "en": "TCM engine speed output - circuit voltage too low"
  },
  {
   "id": "c2775",
   "de": "Getriebesteuergerät - Spannungsversorgung - Spannung zu hoch",
-  "en": "TCM power input signal - high"
+  "en": "TCM power input signal - too high"
  },
  {
   "id": "c2776",
   "de": "Getriebesteuergerät - Spannungsversorgung - Signal setzt zeitweise aus",
-  "en": "TCM power input signal - intermittent"
+  "en": "TCM power input signal - drops out at times"
  },
  {
   "id": "c2777",
   "de": "Getriebesteuergerät - Spannungsversorgung - Spannung zu niedrig",
-  "en": "TCM power input signal - low"
+  "en": "TCM power input signal - too low"
  },
  {
   "id": "c2778",
@@ -147,22 +147,22 @@
  {
   "id": "c2779",
   "de": "Getriebesteuergerät - Spannungsversorgung - Signal unplausibel",
-  "en": "TCM power input signal - range/performance"
+  "en": "TCM power input signal - implausible reading or faulty function"
  },
  {
   "id": "c2780",
-  "de": "Hauptrelais Getriebesteuergerät - Steuerkreis Spannung zu hoch",
-  "en": "TCM power relay - control circuit high"
+  "de": "Hauptrelais Getriebesteuergerät - Spannung im Steuerkreis zu hoch",
+  "en": "TCM power relay - control circuit voltage too high"
  },
  {
   "id": "c2781",
-  "de": "Hauptrelais Getriebesteuergerät - Steuerkreis Spannung zu niedrig",
-  "en": "TCM power relay - control circuit low"
+  "de": "Hauptrelais Getriebesteuergerät - Spannung im Steuerkreis zu niedrig",
+  "en": "TCM power relay - control circuit voltage too low"
  },
  {
   "id": "c2782",
-  "de": "Hauptrelais Getriebesteuergerät - Steuerkreis oder Unterbrechung",
-  "en": "TCM power relay - control circuit/open"
+  "de": "Hauptrelais Getriebesteuergerät - Steuerkreis gestört oder unterbrochen",
+  "en": "TCM power relay - control circuit faulty or interrupted"
  },
  {
   "id": "c2783",
@@ -521,18 +521,18 @@
  },
  {
   "id": "c2854",
-  "de": "Thermostatheizung - Steuerkreis Spannung zu hoch",
-  "en": "Thermostat heater - control circuit high"
+  "de": "Thermostatheizung - Spannung im Steuerkreis zu hoch",
+  "en": "Thermostat heater - control circuit voltage too high"
  },
  {
   "id": "c2855",
-  "de": "Thermostatheizung - Steuerkreis Spannung zu niedrig",
-  "en": "Thermostat heater - control circuit low"
+  "de": "Thermostatheizung - Spannung im Steuerkreis zu niedrig",
+  "en": "Thermostat heater - control circuit voltage too low"
  },
  {
   "id": "c2856",
-  "de": "Thermostatheizung - Steuerkreis oder Unterbrechung",
-  "en": "Thermostat heater - control circuit/open"
+  "de": "Thermostatheizung - Steuerkreis gestört oder unterbrochen",
+  "en": "Thermostat heater - control circuit faulty or interrupted"
  },
  {
   "id": "c2857",
@@ -606,7 +606,7 @@
  },
  {
   "id": "c2871",
-  "de": "Drosselklappen-Steuermodul - Funktion",
+  "de": "Drosselklappen-Steuermodul - arbeitet nicht wie vorgesehen",
   "en": "Throttle actuator control module performance"
  },
  {
@@ -617,36 +617,36 @@
  {
   "id": "c2873",
   "de": "Drosselklappensteller Motor - Stromkreis Spannung zu hoch",
-  "en": "Throttle actuator control motor - circuit high"
+  "en": "Throttle actuator control motor - circuit voltage too high"
  },
  {
   "id": "c2874",
   "de": "Drosselklappensteller Motor - Stromkreis Spannung zu niedrig",
-  "en": "Throttle actuator control motor - circuit low"
+  "en": "Throttle actuator control motor - circuit voltage too low"
  },
  {
   "id": "c2875",
-  "de": "Drosselklappensteller Motor - Funktion",
-  "en": "Throttle actuator control motor - circuit range/performance"
+  "de": "Drosselklappensteller Motor - arbeitet nicht wie vorgesehen",
+  "en": "Throttle actuator control motor - implausible signal"
  },
  {
   "id": "c2876",
-  "de": "Drosselklappensteller Motor - Stromkreis oder Unterbrechung",
-  "en": "Throttle actuator control motor - circuit/open"
+  "de": "Drosselklappensteller Motor - Stromkreis gestört oder unterbrochen",
+  "en": "Throttle actuator control motor - circuit faulty or interrupted"
  },
  {
   "id": "c2877",
-  "de": "Drosselklappensteller Motorstrom - Funktion",
+  "de": "Drosselklappensteller Motorstrom - arbeitet nicht wie vorgesehen",
   "en": "Throttle actuator control motor current range/performance"
  },
  {
   "id": "c2878",
-  "de": "Drosselklappensteller Bank 1 - Funktion (Anlernen fällig?)",
+  "de": "Drosselklappensteller Bank 1 - arbeitet nicht wie vorgesehen (Anlernen fällig?)",
   "en": "Throttle actuator control range/performance - bank 1"
  },
  {
   "id": "c2879",
-  "de": "Drosselklappensteller Bank 2 - Funktion",
+  "de": "Drosselklappensteller Bank 2 - arbeitet nicht wie vorgesehen",
   "en": "Throttle actuator control range/performance - bank 2"
  },
  {
@@ -681,7 +681,7 @@
  },
  {
   "id": "c2886",
-  "de": "Drosselklappengehäuse - Funktion",
+  "de": "Drosselklappengehäuse - arbeitet nicht wie vorgesehen",
   "en": "Throttle actuator control throttle body range/performance"
  },
  {
@@ -716,7 +716,7 @@
  },
  {
   "id": "c2893",
-  "de": "Drosselklappenmotor - Stromkreis",
+  "de": "Drosselklappenmotor - Fehler im Stromkreis",
   "en": "Throttle control motor circuit"
  },
  {
@@ -751,12 +751,12 @@
  },
  {
   "id": "c2900",
-  "de": "Drosselklappensensor 1 - Stromkreis",
+  "de": "Drosselklappensensor 1 - Fehler im Stromkreis",
   "en": "Throttle position sensor 1 circuit"
  },
  {
   "id": "c2901",
-  "de": "Drosselklappensensor 2 - Stromkreis",
+  "de": "Drosselklappensensor 2 - Fehler im Stromkreis",
   "en": "Throttle position sensor 2 circuit"
  },
  {
@@ -801,28 +801,28 @@
  },
  {
   "id": "c2910",
-  "de": "Drosselklappen-/Fahrpedalgeber A - Stromkreis",
-  "en": "Throttle/pedal position sensor A - circuit"
+  "de": "Drosselklappen-/Fahrpedalgeber A - Fehler im Stromkreis",
+  "en": "Throttle/pedal position sensor A - circuit fault"
  },
  {
   "id": "c2911",
   "de": "Drosselklappen-/Fahrpedalgeber A - Signal zu hoch",
-  "en": "Throttle/pedal position sensor A - circuit high"
+  "en": "Throttle/pedal position sensor A - circuit voltage too high"
  },
  {
   "id": "c2912",
   "de": "Drosselklappen-/Fahrpedalgeber A - Signal setzt zeitweise aus",
-  "en": "Throttle/pedal position sensor A - circuit intermittent"
+  "en": "Throttle/pedal position sensor A - circuit drops out at times"
  },
  {
   "id": "c2913",
   "de": "Drosselklappen-/Fahrpedalgeber A - Signal zu niedrig",
-  "en": "Throttle/pedal position sensor A - circuit low"
+  "en": "Throttle/pedal position sensor A - circuit voltage too low"
  },
  {
   "id": "c2914",
   "de": "Drosselklappen-/Fahrpedalgeber A - Signal unplausibel",
-  "en": "Throttle/pedal position sensor A - circuit range/performance"
+  "en": "Throttle/pedal position sensor A - implausible signal"
  },
  {
   "id": "c2915",
@@ -846,28 +846,28 @@
  },
  {
   "id": "c2919",
-  "de": "Drosselklappen-/Fahrpedalgeber B - Stromkreis",
-  "en": "Throttle/pedal position sensor B - circuit"
+  "de": "Drosselklappen-/Fahrpedalgeber B - Fehler im Stromkreis",
+  "en": "Throttle/pedal position sensor B - circuit fault"
  },
  {
   "id": "c2920",
   "de": "Drosselklappen-/Fahrpedalgeber B - Signal zu hoch",
-  "en": "Throttle/pedal position sensor B - circuit high"
+  "en": "Throttle/pedal position sensor B - circuit voltage too high"
  },
  {
   "id": "c2921",
   "de": "Drosselklappen-/Fahrpedalgeber B - Signal setzt zeitweise aus",
-  "en": "Throttle/pedal position sensor B - circuit intermittent"
+  "en": "Throttle/pedal position sensor B - circuit drops out at times"
  },
  {
   "id": "c2922",
   "de": "Drosselklappen-/Fahrpedalgeber B - Signal zu niedrig",
-  "en": "Throttle/pedal position sensor B - circuit low"
+  "en": "Throttle/pedal position sensor B - circuit voltage too low"
  },
  {
   "id": "c2923",
   "de": "Drosselklappen-/Fahrpedalgeber B - Signal unplausibel",
-  "en": "Throttle/pedal position sensor B - circuit range/performance"
+  "en": "Throttle/pedal position sensor B - implausible signal"
  },
  {
   "id": "c2924",
@@ -876,53 +876,53 @@
  },
  {
   "id": "c2925",
-  "de": "Drosselklappen-/Fahrpedalgeber C - Stromkreis",
-  "en": "Throttle/pedal position sensor C - circuit"
+  "de": "Drosselklappen-/Fahrpedalgeber C - Fehler im Stromkreis",
+  "en": "Throttle/pedal position sensor C - circuit fault"
  },
  {
   "id": "c2926",
   "de": "Drosselklappen-/Fahrpedalgeber C - Signal zu hoch",
-  "en": "Throttle/pedal position sensor C - circuit high"
+  "en": "Throttle/pedal position sensor C - circuit voltage too high"
  },
  {
   "id": "c2927",
   "de": "Drosselklappen-/Fahrpedalgeber C - Signal setzt zeitweise aus",
-  "en": "Throttle/pedal position sensor C - circuit intermittent"
+  "en": "Throttle/pedal position sensor C - circuit drops out at times"
  },
  {
   "id": "c2928",
   "de": "Drosselklappen-/Fahrpedalgeber C - Signal zu niedrig",
-  "en": "Throttle/pedal position sensor C - circuit low"
+  "en": "Throttle/pedal position sensor C - circuit voltage too low"
  },
  {
   "id": "c2929",
   "de": "Drosselklappen-/Fahrpedalgeber C - Signal unplausibel",
-  "en": "Throttle/pedal position sensor C - circuit range/performance"
+  "en": "Throttle/pedal position sensor C - implausible signal"
  },
  {
   "id": "c2930",
-  "de": "Fahrpedal-/Drosselklappengeber D - Stromkreis",
-  "en": "Throttle/pedal position sensor D - circuit"
+  "de": "Fahrpedal-/Drosselklappengeber D - Fehler im Stromkreis",
+  "en": "Throttle/pedal position sensor D - circuit fault"
  },
  {
   "id": "c2931",
   "de": "Fahrpedal-/Drosselklappengeber D - Signal zu hoch",
-  "en": "Throttle/pedal position sensor D - circuit high"
+  "en": "Throttle/pedal position sensor D - circuit voltage too high"
  },
  {
   "id": "c2932",
   "de": "Fahrpedal-/Drosselklappengeber D - Signal setzt zeitweise aus",
-  "en": "Throttle/pedal position sensor D - circuit intermittent"
+  "en": "Throttle/pedal position sensor D - circuit drops out at times"
  },
  {
   "id": "c2933",
   "de": "Fahrpedal-/Drosselklappengeber D - Signal zu niedrig",
-  "en": "Throttle/pedal position sensor D - circuit low"
+  "en": "Throttle/pedal position sensor D - circuit voltage too low"
  },
  {
   "id": "c2934",
   "de": "Fahrpedal-/Drosselklappengeber D - Signal unplausibel",
-  "en": "Throttle/pedal position sensor D - circuit range/performance"
+  "en": "Throttle/pedal position sensor D - implausible signal"
  },
  {
   "id": "c2935",
@@ -936,28 +936,28 @@
  },
  {
   "id": "c2937",
-  "de": "Fahrpedal-/Drosselklappengeber E - Stromkreis",
-  "en": "Throttle/pedal position sensor E - circuit"
+  "de": "Fahrpedal-/Drosselklappengeber E - Fehler im Stromkreis",
+  "en": "Throttle/pedal position sensor E - circuit fault"
  },
  {
   "id": "c2938",
   "de": "Fahrpedal-/Drosselklappengeber E - Signal zu hoch",
-  "en": "Throttle/pedal position sensor E - circuit high"
+  "en": "Throttle/pedal position sensor E - circuit voltage too high"
  },
  {
   "id": "c2939",
   "de": "Fahrpedal-/Drosselklappengeber E - Signal setzt zeitweise aus",
-  "en": "Throttle/pedal position sensor E - circuit intermittent"
+  "en": "Throttle/pedal position sensor E - circuit drops out at times"
  },
  {
   "id": "c2940",
   "de": "Fahrpedal-/Drosselklappengeber E - Signal zu niedrig",
-  "en": "Throttle/pedal position sensor E - circuit low"
+  "en": "Throttle/pedal position sensor E - circuit voltage too low"
  },
  {
   "id": "c2941",
   "de": "Fahrpedal-/Drosselklappengeber E - Signal unplausibel",
-  "en": "Throttle/pedal position sensor E - circuit range/performance"
+  "en": "Throttle/pedal position sensor E - implausible signal"
  },
  {
   "id": "c2942",
@@ -966,28 +966,28 @@
  },
  {
   "id": "c2943",
-  "de": "Fahrpedal-/Drosselklappengeber F - Stromkreis",
-  "en": "Throttle/pedal position sensor F - circuit"
+  "de": "Fahrpedal-/Drosselklappengeber F - Fehler im Stromkreis",
+  "en": "Throttle/pedal position sensor F - circuit fault"
  },
  {
   "id": "c2944",
   "de": "Fahrpedal-/Drosselklappengeber F - Signal zu hoch",
-  "en": "Throttle/pedal position sensor F - circuit high"
+  "en": "Throttle/pedal position sensor F - circuit voltage too high"
  },
  {
   "id": "c2945",
   "de": "Fahrpedal-/Drosselklappengeber F - Signal setzt zeitweise aus",
-  "en": "Throttle/pedal position sensor F - circuit intermittent"
+  "en": "Throttle/pedal position sensor F - circuit drops out at times"
  },
  {
   "id": "c2946",
   "de": "Fahrpedal-/Drosselklappengeber F - Signal zu niedrig",
-  "en": "Throttle/pedal position sensor F - circuit low"
+  "en": "Throttle/pedal position sensor F - circuit voltage too low"
  },
  {
   "id": "c2947",
   "de": "Fahrpedal-/Drosselklappengeber F - Signal unplausibel",
-  "en": "Throttle/pedal position sensor F - circuit range/performance"
+  "en": "Throttle/pedal position sensor F - implausible signal"
  },
  {
   "id": "c2948",
@@ -1112,11 +1112,11 @@
  {
   "id": "c2972",
   "de": "Wandlerüberbrückungskupplung - Signal setzt zeitweise aus",
-  "en": "Torque converter clutch - circuit intermittent"
+  "en": "Torque converter clutch - circuit drops out at times"
  },
  {
   "id": "c2973",
-  "de": "Wandlerüberbrückungskupplung - Funktion oder bleibt offen",
+  "de": "Wandlerüberbrückungskupplung - arbeitet nicht wie vorgesehen oder bleibt offen",
   "en": "Torque converter clutch - circuit performance/stuck off"
  },
  {
@@ -1126,12 +1126,12 @@
  },
  {
   "id": "c2975",
-  "de": "Wandlerüberbrückungskupplung - Magnetventil Stromkreis oder Unterbrechung",
+  "de": "Wandlerüberbrückungskupplung - Magnetventil gestört oder Leitung unterbrochen",
   "en": "Torque converter clutch - solenoid circuit/open"
  },
  {
   "id": "c2976",
-  "de": "Wandlerüberbrückung - Funktion",
+  "de": "Wandlerüberbrückung - arbeitet nicht wie vorgesehen",
   "en": "Torque converter clutch system performance"
  },
  {
@@ -1231,7 +1231,7 @@
  },
  {
   "id": "c2996",
-  "de": "Getriebesteuerung - Funktion",
+  "de": "Getriebesteuerung - arbeitet nicht wie vorgesehen",
   "en": "Transmission control system range/performance"
  },
  {
@@ -1246,7 +1246,7 @@
  },
  {
   "id": "c2999",
-  "de": "Getriebeöldrucksensor/-schalter A - Stromkreis",
-  "en": "Transmission fluid pressure sensor/switch A - circuit"
+  "de": "Getriebeöldrucksensor/-schalter A - Fehler im Stromkreis",
+  "en": "Transmission fluid pressure sensor/switch A - circuit fault"
  }
 ]

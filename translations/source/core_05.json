@@ -41,23 +41,23 @@
  },
  {
   "id": "c1258",
-  "de": "Lüfterdrehzahlsensor - Stromkreis",
-  "en": "Fan speed sensor - circuit"
+  "de": "Lüfterdrehzahlsensor - Fehler im Stromkreis",
+  "en": "Fan speed sensor - circuit fault"
  },
  {
   "id": "c1259",
   "de": "Lüfterdrehzahlsensor - Signal setzt zeitweise aus",
-  "en": "Fan speed sensor - circuit intermittent"
+  "en": "Fan speed sensor - circuit drops out at times"
  },
  {
   "id": "c1260",
   "de": "Lüfterdrehzahlsensor - kein Signal",
-  "en": "Fan speed sensor - circuit no signal"
+  "en": "Fan speed sensor - no signal"
  },
  {
   "id": "c1261",
   "de": "Lüfterdrehzahlsensor - Signal unplausibel",
-  "en": "Fan speed sensor - circuit range/performance"
+  "en": "Fan speed sensor - implausible signal"
  },
  {
   "id": "c1262",
@@ -221,23 +221,23 @@
  },
  {
   "id": "c1294",
-  "de": "Allradschalter - Stromkreis",
-  "en": "Four wheel drive (4WD) switch - circuit"
+  "de": "Allradschalter - Fehler im Stromkreis",
+  "en": "Four wheel drive (4WD) switch - circuit fault"
  },
  {
   "id": "c1295",
   "de": "Allradschalter - Signal zu hoch",
-  "en": "Four wheel drive (4WD) switch - circuit high"
+  "en": "Four wheel drive (4WD) switch - circuit voltage too high"
  },
  {
   "id": "c1296",
   "de": "Allradschalter - Signal zu niedrig",
-  "en": "Four wheel drive (4WD) switch - circuit low"
+  "en": "Four wheel drive (4WD) switch - circuit voltage too low"
  },
  {
   "id": "c1297",
   "de": "Allradschalter - Signal unplausibel",
-  "en": "Four wheel drive (4WD) switch - circuit range/performance"
+  "en": "Four wheel drive (4WD) switch - implausible signal"
  },
  {
   "id": "c1298",
@@ -276,7 +276,7 @@
  },
  {
   "id": "c1305",
-  "de": "Tankdeckel-Warnleuchte - Steuerkreis",
+  "de": "Tankdeckel-Warnleuchte - Fehler im Steuerkreis",
   "en": "Fuel cap lamp control circuit"
  },
  {
@@ -291,23 +291,23 @@
  },
  {
   "id": "c1308",
-  "de": "Kraftstoffzusammensetzungssensor - Stromkreis",
-  "en": "Fuel composition sensor - circuit"
+  "de": "Kraftstoffzusammensetzungssensor - Fehler im Stromkreis",
+  "en": "Fuel composition sensor - circuit fault"
  },
  {
   "id": "c1309",
   "de": "Kraftstoffzusammensetzungssensor - Signal zu hoch",
-  "en": "Fuel composition sensor - circuit high"
+  "en": "Fuel composition sensor - circuit voltage too high"
  },
  {
   "id": "c1310",
   "de": "Kraftstoffzusammensetzungssensor - Signal zu niedrig",
-  "en": "Fuel composition sensor - circuit low"
+  "en": "Fuel composition sensor - circuit voltage too low"
  },
  {
   "id": "c1311",
   "de": "Kraftstoffzusammensetzungssensor - Signal unplausibel",
-  "en": "Fuel composition sensor - circuit range/performance"
+  "en": "Fuel composition sensor - implausible signal"
  },
  {
   "id": "c1312",
@@ -326,7 +326,7 @@
  },
  {
   "id": "c1315",
-  "de": "Kraftstoffzuheizer - Funktion",
+  "de": "Kraftstoffzuheizer - arbeitet nicht wie vorgesehen",
   "en": "Fuel fired heater performance"
  },
  {
@@ -351,7 +351,7 @@
  },
  {
   "id": "c1320",
-  "de": "Einspritzsteuergerät - Funktion",
+  "de": "Einspritzsteuergerät - arbeitet nicht wie vorgesehen",
   "en": "Fuel injector control module performance"
  },
  {
@@ -362,66 +362,66 @@
  {
   "id": "c1322",
   "de": "Einspritzventile Gruppe A - Versorgungsspannung - Spannung zu hoch",
-  "en": "Fuel injector group A supply voltage - circuit high"
+  "en": "Fuel injector group A supply voltage - circuit voltage too high"
  },
  {
   "id": "c1323",
   "de": "Einspritzventile Gruppe A - Versorgungsspannung - Spannung zu niedrig",
-  "en": "Fuel injector group A supply voltage - circuit low"
+  "en": "Fuel injector group A supply voltage - circuit voltage too low"
  },
  {
   "id": "c1324",
-  "de": "Einspritzventile Gruppe A - Versorgungsspannung - Stromkreis oder Unterbrechung",
-  "en": "Fuel injector group A supply voltage - circuit/open"
+  "de": "Einspritzventile Gruppe A - Versorgungsspannung - Stromkreis gestört oder unterbrochen",
+  "en": "Fuel injector group A supply voltage - circuit faulty or interrupted"
  },
  {
   "id": "c1325",
   "de": "Einspritzventile Gruppe B - Versorgungsspannung - Spannung zu hoch",
-  "en": "Fuel injector group B supply voltage - circuit high"
+  "en": "Fuel injector group B supply voltage - circuit voltage too high"
  },
  {
   "id": "c1326",
   "de": "Einspritzventile Gruppe B - Versorgungsspannung - Spannung zu niedrig",
-  "en": "Fuel injector group B supply voltage - circuit low"
+  "en": "Fuel injector group B supply voltage - circuit voltage too low"
  },
  {
   "id": "c1327",
-  "de": "Einspritzventile Gruppe B - Versorgungsspannung - Stromkreis oder Unterbrechung",
-  "en": "Fuel injector group B supply voltage - circuit/open"
+  "de": "Einspritzventile Gruppe B - Versorgungsspannung - Stromkreis gestört oder unterbrochen",
+  "en": "Fuel injector group B supply voltage - circuit faulty or interrupted"
  },
  {
   "id": "c1328",
   "de": "Einspritzventile Gruppe C - Versorgungsspannung - Spannung zu hoch",
-  "en": "Fuel injector group C supply voltage - circuit high"
+  "en": "Fuel injector group C supply voltage - circuit voltage too high"
  },
  {
   "id": "c1329",
   "de": "Einspritzventile Gruppe C - Versorgungsspannung - Spannung zu niedrig",
-  "en": "Fuel injector group C supply voltage - circuit low"
+  "en": "Fuel injector group C supply voltage - circuit voltage too low"
  },
  {
   "id": "c1330",
-  "de": "Einspritzventile Gruppe C - Versorgungsspannung - Stromkreis oder Unterbrechung",
-  "en": "Fuel injector group C supply voltage - circuit/open"
+  "de": "Einspritzventile Gruppe C - Versorgungsspannung - Stromkreis gestört oder unterbrochen",
+  "en": "Fuel injector group C supply voltage - circuit faulty or interrupted"
  },
  {
   "id": "c1331",
   "de": "Einspritzventile Gruppe D - Versorgungsspannung - Spannung zu hoch",
-  "en": "Fuel injector group D supply voltage - circuit high"
+  "en": "Fuel injector group D supply voltage - circuit voltage too high"
  },
  {
   "id": "c1332",
   "de": "Einspritzventile Gruppe D - Versorgungsspannung - Spannung zu niedrig",
-  "en": "Fuel injector group D supply voltage - circuit low"
+  "en": "Fuel injector group D supply voltage - circuit voltage too low"
  },
  {
   "id": "c1333",
-  "de": "Einspritzventile Gruppe D - Versorgungsspannung - Stromkreis oder Unterbrechung",
-  "en": "Fuel injector group D supply voltage - circuit/open"
+  "de": "Einspritzventile Gruppe D - Versorgungsspannung - Stromkreis gestört oder unterbrochen",
+  "en": "Fuel injector group D supply voltage - circuit faulty or interrupted"
  },
  {
   "id": "c1334",
-  "de": "Tankanzeige-Ausgang - Stromkreis",
+  "de": "Tankanzeige-Ausgang - Fehler im Stromkreis",
   "en": "Fuel level output circuit"
  },
  {
@@ -431,28 +431,28 @@
  },
  {
   "id": "c1336",
-  "de": "Tankfüllstandsgeber A - Stromkreis",
-  "en": "Fuel level sensor A - circuit"
+  "de": "Tankfüllstandsgeber A - Fehler im Stromkreis",
+  "en": "Fuel level sensor A - circuit fault"
  },
  {
   "id": "c1337",
   "de": "Tankfüllstandsgeber A - Signal zu hoch",
-  "en": "Fuel level sensor A - circuit high"
+  "en": "Fuel level sensor A - circuit voltage too high"
  },
  {
   "id": "c1338",
   "de": "Tankfüllstandsgeber A - Signal setzt zeitweise aus",
-  "en": "Fuel level sensor A - circuit intermittent"
+  "en": "Fuel level sensor A - circuit drops out at times"
  },
  {
   "id": "c1339",
   "de": "Tankfüllstandsgeber A - Signal zu niedrig",
-  "en": "Fuel level sensor A - circuit low"
+  "en": "Fuel level sensor A - circuit voltage too low"
  },
  {
   "id": "c1340",
   "de": "Tankfüllstandsgeber A - Signal unplausibel",
-  "en": "Fuel level sensor A - circuit range/performance"
+  "en": "Fuel level sensor A - implausible signal"
  },
  {
   "id": "c1341",
@@ -481,42 +481,42 @@
  },
  {
   "id": "c1346",
-  "de": "Kraftstoffdruckregler 1 - Steuerkreis",
-  "en": "Fuel pressure regulator 1 - control circuit"
+  "de": "Kraftstoffdruckregler 1 - Fehler im Steuerkreis",
+  "en": "Fuel pressure regulator 1 - control circuit fault"
  },
  {
   "id": "c1347",
-  "de": "Kraftstoffdruckregler 1 - Steuerkreis Spannung zu hoch",
-  "en": "Fuel pressure regulator 1 - control circuit high"
+  "de": "Kraftstoffdruckregler 1 - Spannung im Steuerkreis zu hoch",
+  "en": "Fuel pressure regulator 1 - control circuit voltage too high"
  },
  {
   "id": "c1348",
-  "de": "Kraftstoffdruckregler 1 - Steuerkreis Spannung zu niedrig",
-  "en": "Fuel pressure regulator 1 - control circuit low"
+  "de": "Kraftstoffdruckregler 1 - Spannung im Steuerkreis zu niedrig",
+  "en": "Fuel pressure regulator 1 - control circuit voltage too low"
  },
  {
   "id": "c1349",
-  "de": "Kraftstoffdruckregler 1 - Funktion",
+  "de": "Kraftstoffdruckregler 1 - arbeitet nicht wie vorgesehen",
   "en": "Fuel pressure regulator 1 performance"
  },
  {
   "id": "c1350",
-  "de": "Kraftstoffdruckregler 2 - Steuerkreis",
-  "en": "Fuel pressure regulator 2 - control circuit"
+  "de": "Kraftstoffdruckregler 2 - Fehler im Steuerkreis",
+  "en": "Fuel pressure regulator 2 - control circuit fault"
  },
  {
   "id": "c1351",
-  "de": "Kraftstoffdruckregler 2 - Steuerkreis Spannung zu hoch",
-  "en": "Fuel pressure regulator 2 - control circuit high"
+  "de": "Kraftstoffdruckregler 2 - Spannung im Steuerkreis zu hoch",
+  "en": "Fuel pressure regulator 2 - control circuit voltage too high"
  },
  {
   "id": "c1352",
-  "de": "Kraftstoffdruckregler 2 - Steuerkreis Spannung zu niedrig",
-  "en": "Fuel pressure regulator 2 - control circuit low"
+  "de": "Kraftstoffdruckregler 2 - Spannung im Steuerkreis zu niedrig",
+  "en": "Fuel pressure regulator 2 - control circuit voltage too low"
  },
  {
   "id": "c1353",
-  "de": "Kraftstoffdruckregler 2 - Funktion",
+  "de": "Kraftstoffdruckregler 2 - arbeitet nicht wie vorgesehen",
   "en": "Fuel pressure regulator 2 performance"
  },
  {
@@ -551,18 +551,18 @@
  },
  {
   "id": "c1360",
-  "de": "Kraftstoffpumpe A - Steuerkreis Spannung zu hoch",
-  "en": "Fuel pump A - control circuit high"
+  "de": "Kraftstoffpumpe A - Spannung im Steuerkreis zu hoch",
+  "en": "Fuel pump A - control circuit voltage too high"
  },
  {
   "id": "c1361",
-  "de": "Kraftstoffpumpe A - Steuerkreis Spannung zu niedrig",
-  "en": "Fuel pump A - control circuit low"
+  "de": "Kraftstoffpumpe A - Spannung im Steuerkreis zu niedrig",
+  "en": "Fuel pump A - control circuit voltage too low"
  },
  {
   "id": "c1362",
-  "de": "Kraftstoffpumpe A - Steuerkreis oder Unterbrechung",
-  "en": "Fuel pump A - control circuit/open"
+  "de": "Kraftstoffpumpe A - Steuerkreis gestört oder unterbrochen",
+  "en": "Fuel pump A - control circuit faulty or interrupted"
  },
  {
   "id": "c1363",
@@ -621,28 +621,28 @@
  },
  {
   "id": "c1374",
-  "de": "Kraftstoffdrucksensor A (Rail) - Stromkreis",
-  "en": "Fuel rail pressure sensor A - circuit"
+  "de": "Kraftstoffdrucksensor A (Rail) - Fehler im Stromkreis",
+  "en": "Fuel rail pressure sensor A - circuit fault"
  },
  {
   "id": "c1375",
   "de": "Kraftstoffdrucksensor A (Rail) - Signal zu hoch",
-  "en": "Fuel rail pressure sensor A - circuit high"
+  "en": "Fuel rail pressure sensor A - circuit voltage too high"
  },
  {
   "id": "c1376",
   "de": "Kraftstoffdrucksensor A (Rail) - Signal setzt zeitweise aus",
-  "en": "Fuel rail pressure sensor A - circuit intermittent"
+  "en": "Fuel rail pressure sensor A - circuit drops out at times"
  },
  {
   "id": "c1377",
   "de": "Kraftstoffdrucksensor A (Rail) - Signal zu niedrig",
-  "en": "Fuel rail pressure sensor A - circuit low"
+  "en": "Fuel rail pressure sensor A - circuit voltage too low"
  },
  {
   "id": "c1378",
   "de": "Kraftstoffdrucksensor A (Rail) - Signal unplausibel",
-  "en": "Fuel rail pressure sensor A - circuit range/performance"
+  "en": "Fuel rail pressure sensor A - implausible signal"
  },
  {
   "id": "c1379",
@@ -661,18 +661,18 @@
  },
  {
   "id": "c1382",
-  "de": "Kraftstoffabsperrventil A - Steuerkreis Spannung zu hoch",
-  "en": "Fuel shutoff valve A - control circuit high"
+  "de": "Kraftstoffabsperrventil A - Spannung im Steuerkreis zu hoch",
+  "en": "Fuel shutoff valve A - control circuit voltage too high"
  },
  {
   "id": "c1383",
-  "de": "Kraftstoffabsperrventil A - Steuerkreis Spannung zu niedrig",
-  "en": "Fuel shutoff valve A - control circuit low"
+  "de": "Kraftstoffabsperrventil A - Spannung im Steuerkreis zu niedrig",
+  "en": "Fuel shutoff valve A - control circuit voltage too low"
  },
  {
   "id": "c1384",
-  "de": "Kraftstoffabsperrventil A - Steuerkreis oder Unterbrechung",
-  "en": "Fuel shutoff valve A - control circuit/open"
+  "de": "Kraftstoffabsperrventil A - Steuerkreis gestört oder unterbrochen",
+  "en": "Fuel shutoff valve A - control circuit faulty or interrupted"
  },
  {
   "id": "c1385",
@@ -731,53 +731,53 @@
  },
  {
   "id": "c1396",
-  "de": "Kraftstofftemperatursensor A - Stromkreis",
-  "en": "Fuel temperature sensor A - circuit"
+  "de": "Kraftstofftemperatursensor A - Fehler im Stromkreis",
+  "en": "Fuel temperature sensor A - circuit fault"
  },
  {
   "id": "c1397",
   "de": "Kraftstofftemperatursensor A - Signal zu hoch",
-  "en": "Fuel temperature sensor A - circuit high"
+  "en": "Fuel temperature sensor A - circuit voltage too high"
  },
  {
   "id": "c1398",
   "de": "Kraftstofftemperatursensor A - Signal setzt zeitweise aus",
-  "en": "Fuel temperature sensor A - circuit intermittent"
+  "en": "Fuel temperature sensor A - circuit drops out at times"
  },
  {
   "id": "c1399",
   "de": "Kraftstofftemperatursensor A - Signal zu niedrig",
-  "en": "Fuel temperature sensor A - circuit low"
+  "en": "Fuel temperature sensor A - circuit voltage too low"
  },
  {
   "id": "c1400",
   "de": "Kraftstofftemperatursensor A - Signal unplausibel",
-  "en": "Fuel temperature sensor A - circuit range/performance"
+  "en": "Fuel temperature sensor A - implausible signal"
  },
  {
   "id": "c1401",
-  "de": "Kraftstofftemperatursensor B - Stromkreis",
-  "en": "Fuel temperature sensor B - circuit"
+  "de": "Kraftstofftemperatursensor B - Fehler im Stromkreis",
+  "en": "Fuel temperature sensor B - circuit fault"
  },
  {
   "id": "c1402",
   "de": "Kraftstofftemperatursensor B - Signal zu hoch",
-  "en": "Fuel temperature sensor B - circuit high"
+  "en": "Fuel temperature sensor B - circuit voltage too high"
  },
  {
   "id": "c1403",
   "de": "Kraftstofftemperatursensor B - Signal setzt zeitweise aus",
-  "en": "Fuel temperature sensor B - circuit intermittent"
+  "en": "Fuel temperature sensor B - circuit drops out at times"
  },
  {
   "id": "c1404",
   "de": "Kraftstofftemperatursensor B - Signal zu niedrig",
-  "en": "Fuel temperature sensor B - circuit low"
+  "en": "Fuel temperature sensor B - circuit voltage too low"
  },
  {
   "id": "c1405",
   "de": "Kraftstofftemperatursensor B - Signal unplausibel",
-  "en": "Fuel temperature sensor B - circuit range/performance"
+  "en": "Fuel temperature sensor B - implausible signal"
  },
  {
   "id": "c1406",
@@ -811,23 +811,23 @@
  },
  {
   "id": "c1412",
-  "de": "Kraftstoffmengenregler - Steuerkreis Spannung zu hoch",
-  "en": "Fuel volume regulator - control circuit high"
+  "de": "Kraftstoffmengenregler - Spannung im Steuerkreis zu hoch",
+  "en": "Fuel volume regulator - control circuit voltage too high"
  },
  {
   "id": "c1413",
-  "de": "Kraftstoffmengenregler - Steuerkreis Spannung zu niedrig",
-  "en": "Fuel volume regulator - control circuit low"
+  "de": "Kraftstoffmengenregler - Spannung im Steuerkreis zu niedrig",
+  "en": "Fuel volume regulator - control circuit voltage too low"
  },
  {
   "id": "c1414",
-  "de": "Kraftstoffmengenregler - Funktion",
-  "en": "Fuel volume regulator - control circuit range/performance"
+  "de": "Kraftstoffmengenregler - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Fuel volume regulator - control circuit not working as intended"
  },
  {
   "id": "c1415",
-  "de": "Kraftstoffmengenregler - Steuerkreis oder Unterbrechung",
-  "en": "Fuel volume regulator - control circuit/open"
+  "de": "Kraftstoffmengenregler - Steuerkreis gestört oder unterbrochen",
+  "en": "Fuel volume regulator - control circuit faulty or interrupted"
  },
  {
   "id": "c1416",
@@ -951,7 +951,7 @@
  },
  {
   "id": "c1440",
-  "de": "Lichtmaschine - Steuerkreis",
+  "de": "Lichtmaschine - Fehler im Steuerkreis",
   "en": "Generator control circuit"
  },
  {
@@ -966,12 +966,12 @@
  },
  {
   "id": "c1443",
-  "de": "Lichtmaschine Erregung (Klemme F) - Steuerkreis",
+  "de": "Lichtmaschine Erregung (Klemme F) - Fehler im Steuerkreis",
   "en": "Generator field/F terminal control circuit"
  },
  {
   "id": "c1444",
-  "de": "Ladekontrollleuchte - Steuerkreis",
+  "de": "Ladekontrollleuchte - Fehler im Steuerkreis",
   "en": "Generator lamp control circuit"
  },
  {
@@ -986,7 +986,7 @@
  },
  {
   "id": "c1447",
-  "de": "Lichtmaschine Ladekontrolle (Klemme L) - Steuerkreis",
+  "de": "Lichtmaschine Ladekontrolle (Klemme L) - Fehler im Steuerkreis",
   "en": "Generator lamp/L terminal control circuit"
  },
  {
@@ -1031,7 +1031,7 @@
  },
  {
   "id": "c1456",
-  "de": "Glühzeitsteuergerät - Steuerkreis",
+  "de": "Glühzeitsteuergerät - Fehler im Steuerkreis",
   "en": "Glow plug module control circuit"
  },
  {
@@ -1046,7 +1046,7 @@
  },
  {
   "id": "c1459",
-  "de": "Glühkontrollleuchte - Stromkreis",
+  "de": "Glühkontrollleuchte - Fehler im Stromkreis",
   "en": "Glow plug/heater indicator circuit"
  },
  {
