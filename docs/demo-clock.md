@@ -54,5 +54,5 @@ second, however fast run time goes, and asks for the state of the clock five tim
 script (`<script>.events.jsonl`) come only with `--demo-debug-clock-events` or `"debug_clock_events": true` in the startup
 configuration file.
 
-A pause takes effect at once, in the middle of a check when the check has ended. A fast forward, a jump and a step move a
+A pause takes effect at once, or when the running check has ended. A fast forward, a jump and a step move a
 paused clock, and it is paused again afterwards.

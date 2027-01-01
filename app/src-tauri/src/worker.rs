@@ -1212,6 +1212,7 @@ impl Worker {
         self.run_due_script_commands(target_ns);
         self.run_due_timers();
         self.harness.notify = true;
+        self.send_waiting();
         Ok(target_ns)
     }
 
@@ -1440,6 +1441,10 @@ impl Worker {
         if hold {
             return;
         }
+        self.send_as_fast_as_the_window_can();
+    }
+    /// Sends what came in, at full speed of the demo clock only now and then.
+    fn send_as_fast_as_the_window_can(&mut self) {
         if self.demo_clock.as_ref().is_some_and(|c| !c.is_paced()) {
             self.send_at_the_usual_pace();
         } else {
@@ -1531,10 +1536,13 @@ impl Worker {
                             Err(std::sync::mpsc::TryRecvError::Disconnected) => break,
                             Err(std::sync::mpsc::TryRecvError::Empty) => {
                                 match vc.wall_wait_for_idle(deadline_ns) {
-                                    None => match rx.recv() {
-                                        Ok(job) => Some(job),
-                                        Err(_) => break,
-                                    },
+                                    None => {
+                                        self.send_waiting();
+                                        match rx.recv() {
+                                            Ok(job) => Some(job),
+                                            Err(_) => break,
+                                        }
+                                    }
                                     // Skipping idle time as fast as it goes is for
                                     // work. With nothing but the checks of the
                                     // connection to do, run time would race on and

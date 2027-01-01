@@ -884,6 +884,16 @@ fn a_measurement_at_full_speed_does_not_flood_the_window() {
 }
 
 #[test]
+fn a_recording_at_full_speed_does_not_flood_the_window() {
+    let (worker, sink, clock, path) = replay_worker("caruspex-flood", false);
+    run_for(worker, vec![Job::OpenDemo, Job::StartLive(vec![0x0C])], 2.0);
+    assert!(clock.run_seconds() > 10.0, "it is still faster than life");
+    let batches = sink.take_batches();
+    assert!((5..40).contains(&batches.len()), "{} events", batches.len());
+    std::fs::remove_file(path).ok();
+}
+
+#[test]
 fn a_fast_forward_and_a_jump_work_while_the_clock_is_paused() {
     let mut encoded = DemoTiming::preset(Preset::Realistic);
     encoded.app_processing = AppProcessing::Encoded;
