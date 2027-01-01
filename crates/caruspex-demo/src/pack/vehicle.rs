@@ -916,7 +916,11 @@ impl PackRuntime {
                 continue;
             }
             match event.trigger {
-                Trigger::AtS(at) => update_min(&mut best, at, t, true),
+                Trigger::AtS(_) => {
+                    if let Some(at) = self.events[i].at_s {
+                        update_min(&mut best, at, t, true);
+                    }
+                }
                 Trigger::RatePerMinute(_) => {
                     let next_tick = ((self.processed_second + 1) as f64).max(event.after_s);
                     if next_tick < event.before_s {
