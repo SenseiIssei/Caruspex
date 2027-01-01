@@ -417,6 +417,18 @@ impl Worker {
                 }
             }
         }
+        // A standard PID that answers with text has no number for a chain to
+        // work on, as for a stand-in.
+        own.chains.retain(|raw_key, _| {
+            if let Some(ChainTarget::StandardPid(pid)) = ChainTarget::from_key(raw_key)
+                && find_pid(pid)
+                    .and_then(|p| p.values.first())
+                    .is_some_and(|v| v.text.is_some())
+            {
+                return false;
+            }
+            true
+        });
         let alarm = alarm_units(self.car_family.as_deref().unwrap_or_default());
         own.stand_ins.retain(|s| {
             !own.off.contains(&s.key)
