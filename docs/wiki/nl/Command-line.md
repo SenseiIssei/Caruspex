@@ -67,7 +67,7 @@ Dit is de uitvoer van `caruspex_cli help`:
 
 ## Goed om te weten
 
-- `clear`, en `j1939 --clear`, wissen het foutgeheugen **zonder te vragen**, omdat het commando zelf de beslissing is. Lees
+- `clear`, en `j1939 --clear`, wissen het foutgeheugen pas nadat je `y` hebt geantwoord. `--yes` slaat de vraag over, voor scripts. Lees
   eerst [wat wissen doet](Faults-and-what-to-do.md#clearing-faults). Alle andere commando's lezen alleen; bij
   `mcp` moet wissen eerst worden toegestaan.
 - `caruspex_cli mcp` is bedoeld voor [AI-programma's](AI-programs.md). In een terminal wacht het alleen.

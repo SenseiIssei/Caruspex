@@ -1,4 +1,4 @@
-<!-- en: a508d015 -->
+<!-- en: 9db27e02 -->
 # Privacy
 
 Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nessun tracciamento.
@@ -26,7 +26,7 @@ Caruspex lavora sul tuo dispositivo. Non c'è nessun account, nessun cloud e nes
 - **[Programmi di IA](AI-programs.md)**, solo se ne configuri uno: Caruspex consegna le sue risposte a quel programma, e la
   maggior parte dei programmi le invia al produttore dell'IA. Il VIN che contengono è accorciato.
 - Gli adattatori con Wi-Fi e i cavi di rete restano nella tua rete locale.
-- La versione per iPhone non cerca aggiornamenti. Con una versione di prova da TestFlight valgono le regole di Apple.
+- Dalla versione 0.42, anche la versione per iPhone da TestFlight chiede prima di cercare aggiornamenti. Per TestFlight valgono le regole di Apple.
 
 ## Prima di passare qualcosa ad altri
 

@@ -1,4 +1,4 @@
-<!-- en: caf98ef4 -->
+<!-- en: bf9a6848 -->
 # Celulares e tablets
 
 O app de celular é o mesmo programa do computador, com um layout para telas pequenas. O app para Android já leu alguns carros de verdade
@@ -26,7 +26,7 @@ Precisa de Android 7 ou mais novo em um aparelho ARM de 64 bits. Instale como de
   [calibração](Garage-and-backup.md#calibration) continuam quando você troca para outro app ou desliga a tela. Uma notificação
   silenciosa mostra isso. Todas as outras páginas param. **Continuar funcionando em segundo plano** nas configurações desliga isso.
 - **Arquivos**: gravações e registros ficam na pasta de documentos do próprio app. Os relatórios são páginas HTML.
-- **Atualizações**: o app mostra que há uma nova versão e abre a página de releases.
+- **Atualizações**: o app mostra que há uma nova versão e o navegador baixa o APK; abra-o para instalar.
 
 As interfaces CAN e ENET por Wi-Fi até agora só foram testadas com aparelhos simulados, no Android e no iPhone.
 

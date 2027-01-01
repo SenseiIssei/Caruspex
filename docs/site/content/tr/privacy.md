@@ -31,7 +31,7 @@ Yalnızca GitHub'da yayımlanan sürümler güncelleme arar; kendi derlediğiniz
 
 ## iPhone ve iPad
 
-Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-Fi adaptörüne ulaşmak için yerel ağ iznini ister. Konumunuzu asla istemez. Uygulama güncelleme aramaz ve yalnızca bir sorun raporu veya tam kontrolün dosyasını gönderdiğinizde internete bağlanır; yeni sürümler Apple üzerinden gelir. TestFlight ile bir test sürümü kurarsanız Apple, çökme raporlarını, kullanım verilerini ve gönderdiğiniz geri bildirimi projeye iletir. Bunun için Apple'ın gizlilik politikası geçerlidir.
+Caruspex, bir Bluetooth LE adaptörüne ulaşmak için Bluetooth iznini, bir Wi-Fi adaptörüne ulaşmak için yerel ağ iznini ister. Konumunuzu asla istemez. 0.42 sürümünden itibaren TestFlight sürümü, yukarıda açıklandığı gibi GitHub'da yeni sürüm arayıp arayamayacağını bir kez sorar. Bunun dışında uygulama yalnızca bir sorun raporu veya tam kontrolün dosyasını gönderdiğinizde internete bağlanır; yeni sürümler Apple üzerinden gelir. TestFlight ile bir test sürümü kurarsanız Apple, çökme raporlarını, kullanım verilerini ve gönderdiğiniz geri bildirimi projeye iletir. Bunun için Apple'ın gizlilik politikası geçerlidir.
 
 ## Android
 

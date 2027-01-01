@@ -8,6 +8,8 @@
 //            mode and folder of the installation it updates
 //   Linux    the AppImage file is replaced (a .deb install gets the page)
 //   macOS    the .app bundle is replaced from the .app.tar.gz
+//   Android  the browser loads the APK, Android installs it
+//   iPhone   TestFlight opens and installs it; nothing is downloaded here
 use std::collections::BTreeMap;
 use std::fs::File;
 use std::io::{Read, Write};
@@ -28,6 +30,14 @@ const MANIFEST_URL: &str =
 /// Packages are only loaded from the releases of this repository.
 const DOWNLOAD_PREFIX: &str = "https://github.com/SenseiIssei/Caruspex/releases/download/";
 const RELEASE_PAGE: &str = "https://github.com/SenseiIssei/Caruspex/releases/tag/v";
+/// Put into the newest release once Apple has let its iPhone build through
+/// (tools/testflight_out.py): latest.json without the packages. Until then the
+/// file is missing, and the iPhone app says nothing about that release.
+#[cfg_attr(not(target_os = "ios"), allow(dead_code))]
+const TESTFLIGHT_MANIFEST_URL: &str =
+    "https://github.com/SenseiIssei/Caruspex/releases/latest/download/testflight.json";
+/// Opens Caruspex in the TestFlight app, or explains how to get that.
+const TESTFLIGHT_PAGE: &str = "https://testflight.apple.com/join/R3R5avF2";
 const MAC_DMG: &str =
     "https://github.com/SenseiIssei/Caruspex/releases/latest/download/Caruspex-macos.dmg";
 
@@ -53,10 +63,14 @@ const TEST_KEY_ENV: &str = "CARUSPEX_UPDATE_PUBKEY";
 
 /// Only the builds of the release workflow look for updates (it sets
 /// CARUSPEX_OFFICIAL_BUILD); a local or test build would otherwise offer
-/// the published version over itself. Never on iOS: there the App Store
-/// brings the updates, and an app must not point to other downloads.
+/// the published version over itself. Xcode starts the build of the iPhone app
+/// without that variable, so there the identifier of the app says it.
 pub(crate) fn official_build() -> bool {
-    option_env!("CARUSPEX_OFFICIAL_BUILD").is_some() && !cfg!(target_os = "ios")
+    #[cfg(target_os = "ios")]
+    let official = crate::ios::is_ours();
+    #[cfg(not(target_os = "ios"))]
+    let official = option_env!("CARUSPEX_OFFICIAL_BUILD").is_some();
+    official
 }
 
 /// Android only: the apps that keep what they installed up to date. The APK
@@ -74,12 +88,16 @@ fn is_store(installer: &str) -> bool {
 }
 
 /// A store brings the updates, so the app neither asks about them nor looks
-/// for them. On Android this waits for the main thread, so never call it there.
+/// for them. On the iPhone that is the App Store, where an app must not point
+/// to another way to get it; TestFlight is none of these.
+/// On Android this waits for the main thread, so never call it there.
 pub(crate) fn from_store() -> bool {
     #[cfg(target_os = "android")]
     let store = is_store(&crate::android::installer());
-    #[cfg(not(target_os = "android"))]
-    let store = cfg!(target_os = "ios");
+    #[cfg(target_os = "ios")]
+    let store = !crate::ios::from_testflight();
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
+    let store = false;
     store
 }
 
@@ -256,7 +274,12 @@ fn test_url() -> Option<String> {
 }
 
 fn manifest_url() -> String {
-    test_url().unwrap_or_else(|| MANIFEST_URL.to_string())
+    let usual = if cfg!(target_os = "ios") {
+        TESTFLIGHT_MANIFEST_URL
+    } else {
+        MANIFEST_URL
+    };
+    test_url().unwrap_or_else(|| usual.to_string())
 }
 
 /// Checks a package against the keys of the app, or in a test run against
@@ -287,7 +310,6 @@ fn local_path(url: &str) -> Option<PathBuf> {
     Some(PathBuf::from(rest))
 }
 
-#[cfg(not(target_os = "ios"))]
 fn agent() -> String {
     format!("Caruspex/{}", env!("CARGO_PKG_VERSION"))
 }
@@ -306,10 +328,32 @@ fn open(
     request(url, whole)
 }
 
-/// iOS: the App Store brings the updates, the app itself never asks.
+/// iOS: only ever the manifest, with the URLSession of the system.
 #[cfg(target_os = "ios")]
-fn request(_url: &str, _whole: Duration) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
-    Err(String::from("App Store"))
+fn request(url: &str, whole: Duration) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
+    match crate::url_session::get(url, &agent(), whole.as_secs(), 1 << 20) {
+        Some((200, text)) => Ok((Box::new(std::io::Cursor::new(text.into_bytes())), None)),
+        Some((status, _)) => Err(status.to_string()),
+        None => Err(String::from("offline")),
+    }
+}
+
+/// Whether GitHub has this file. The APK comes into a release a while after
+/// latest.json, and nobody should be sent to a page that is not there.
+#[cfg(not(target_os = "ios"))]
+#[cfg_attr(not(target_os = "android"), allow(dead_code))]
+fn is_there(url: &str) -> bool {
+    // The answer is a redirect to the file; the file itself is not asked for.
+    crate::https::agent()
+        .head(url)
+        .header("User-Agent", &agent())
+        .config()
+        .max_redirects(0)
+        .max_redirects_will_error(false)
+        .timeout_global(Some(Duration::from_secs(8)))
+        .build()
+        .call()
+        .is_ok_and(|answer| answer.status().is_redirection() || answer.status().is_success())
 }
 
 #[cfg(not(target_os = "ios"))]
@@ -347,7 +391,12 @@ pub(crate) fn check(current: &str) -> Option<Found> {
         .ok()?;
     let manifest = parse_manifest(&text).ok()?;
     let platform = platform_key(std::env::consts::OS, std::env::consts::ARCH);
-    found_in(&manifest, current, platform.as_deref())
+    let found = found_in(&manifest, current, platform.as_deref())?;
+    #[cfg(target_os = "android")]
+    if !is_there(&apk(&found.version)) {
+        return None;
+    }
+    Some(found)
 }
 
 // --- Signatures --------------------------------------------------------------------------
@@ -476,12 +525,22 @@ pub(crate) fn this_method() -> Method {
     detect_method(std::env::consts::OS, &exe, appimage.as_deref())
 }
 
+fn apk(version: &str) -> String {
+    format!("{DOWNLOAD_PREFIX}v{version}/Caruspex-{version}-android-arm64.apk")
+}
+
 /// Where to send someone whose copy cannot update itself.
 pub(crate) fn fallback_url(found: &Found) -> String {
-    if cfg!(target_os = "macos") {
-        MAC_DMG.to_string()
-    } else {
-        found.page()
+    page_on(std::env::consts::OS, found)
+}
+
+/// os as in std::env::consts::OS.
+fn page_on(os: &str, found: &Found) -> String {
+    match os {
+        "macos" => MAC_DMG.to_string(),
+        "ios" => TESTFLIGHT_PAGE.to_string(),
+        "android" => apk(&found.version),
+        _ => found.page(),
     }
 }
 
@@ -862,6 +921,27 @@ mod tests {
         );
         assert!(found_in(&m, "0.10.1", Some("windows-x86_64")).is_none());
         assert!(found_in(&m, "0.11.0", Some("windows-x86_64")).is_none());
+    }
+
+    #[test]
+    fn a_phone_goes_straight_to_its_update() {
+        let m = parse_manifest(MANIFEST).unwrap();
+        let found = found_in(&m, "0.10.0", None).unwrap();
+        assert_eq!(page_on("ios", &found), TESTFLIGHT_PAGE);
+        let apk = page_on("android", &found);
+        assert_eq!(
+            apk,
+            "https://github.com/SenseiIssei/Caruspex/releases/download/v0.10.1/Caruspex-0.10.1-android-arm64.apk"
+        );
+        assert!(allowed_download(&apk, false));
+        assert_eq!(page_on("linux", &found), found.page());
+    }
+
+    #[test]
+    #[ignore = "asks GitHub"]
+    fn sees_whether_github_has_a_file() {
+        assert!(is_there(&apk("0.41.0")));
+        assert!(!is_there(&apk("0.41.999")));
     }
 
     #[test]

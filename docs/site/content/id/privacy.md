@@ -31,7 +31,7 @@ Hanya build rilis yang diterbitkan di GitHub yang mencari pembaruan; salinan yan
 
 ## iPhone dan iPad
 
-Caruspex meminta izin Bluetooth untuk menjangkau adaptor Bluetooth LE dan izin jaringan lokal untuk menjangkau adaptor Wi-Fi. Caruspex tidak pernah meminta lokasi Anda. Aplikasi tidak mencari pembaruan dan hanya terhubung ke internet saat Anda mengirim laporan masalah atau berkas pemeriksaan lengkap; versi baru datang melalui Apple. Jika Anda memasang versi uji lewat TestFlight, Apple meneruskan laporan crash, data penggunaan, dan masukan yang Anda kirim kepada proyek. Untuk itu berlaku kebijakan privasi Apple.
+Caruspex meminta izin Bluetooth untuk menjangkau adaptor Bluetooth LE dan izin jaringan lokal untuk menjangkau adaptor Wi-Fi. Caruspex tidak pernah meminta lokasi Anda. Mulai versi 0.42, versi dari TestFlight bertanya satu kali apakah boleh mencari versi baru di GitHub, seperti dijelaskan di atas. Selain itu, aplikasi hanya terhubung ke internet saat Anda mengirim laporan masalah atau berkas pemeriksaan lengkap; versi baru datang melalui Apple. Jika Anda memasang versi uji lewat TestFlight, Apple meneruskan laporan crash, data penggunaan, dan masukan yang Anda kirim kepada proyek. Untuk itu berlaku kebijakan privasi Apple.
 
 ## Android
 

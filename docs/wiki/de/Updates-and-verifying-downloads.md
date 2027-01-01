@@ -1,4 +1,4 @@
-<!-- en: 939c7ee0 -->
+<!-- en: b0cf326a -->
 # Updates und Downloads prüfen
 
 ## Updates in der App
@@ -12,8 +12,9 @@ Bei einer neuen Version leuchtet ein Knopf in der Titelleiste, gestört wirst du
 | Paket | Wie es sich aktualisiert |
 |---|---|
 | Windows, AppImage, macOS | ein Klick in der App, oder von selbst, wenn du das einschaltest |
-| .deb, Android | die App zeigt, dass es eine neuere Version gibt, und öffnet die Release-Seite |
-| Testversion fürs iPhone | über Apples TestFlight |
+| .deb | die App zeigt, dass es eine neuere Version gibt, und öffnet die Release-Seite |
+| Android | die App zeigt, dass es eine neue Version gibt, und der Browser lädt die APK; zum Installieren öffnen |
+| Testversion fürs iPhone | die App zeigt es an und öffnet TestFlight |
 
 Ein Update wird nur installiert, wenn seine Signatur zu einem von **zwei öffentlichen Schlüsseln passt, die in die App
 eingebaut sind**: dem Release-Schlüssel oder einem Ersatzschlüssel, der offline aufbewahrt wird, falls der erste verloren

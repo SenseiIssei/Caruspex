@@ -67,7 +67,7 @@ To wynik `caruspex_cli help`:
 
 ## Dobrze wiedzieć
 
-- `clear` oraz `j1939 --clear` kasują pamięć usterek **bez pytania**, bo samo polecenie jest decyzją. Najpierw przeczytaj,
+- `clear` oraz `j1939 --clear` kasują pamięć usterek dopiero po odpowiedzi `y`. `--yes` pomija pytanie, na potrzeby skryptów. Najpierw przeczytaj,
   [co robi kasowanie](Faults-and-what-to-do.md#clearing-faults). Wszystkie inne polecenia tylko odczytują; w trybie
   `mcp` na kasowanie trzeba najpierw pozwolić.
 - `caruspex_cli mcp` jest przeznaczone dla [programów AI](AI-programs.md). W terminalu tylko czeka.
