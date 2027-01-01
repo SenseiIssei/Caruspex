@@ -15,7 +15,7 @@ import { Button, Card, Check, EmptyState, Note, NumberInput, Pill, Select, Statu
 import { translator } from "../../i18n";
 import { fromShown, shownUnit, toShown, useUnits } from "../../lib/units";
 import { carValue } from "../../state/carAccess";
-import { carKey, isoDate } from "../../state/garage";
+import { carKey, isoDate, setFuelGaugeStopsAt, setFuelReliableFrom } from "../../state/garage";
 import { engineOfCar } from "../../state/tripSetup";
 import { useSession } from "../../state/session";
 import {
@@ -31,6 +31,20 @@ import {
 import { cancelText } from "./shared";
 
 const tr = translator("caruspex::CalibrationTab");
+
+/** A curve of the fuel level of the tank: the fuel preset names it fuel_level. */
+export function isFuelCurve(cfg: CalibrationCurveConfig): boolean {
+  return cfg.name.trim() === "fuel_level";
+}
+
+/** A typed sender point: undefined for an empty field, null for no number. */
+function parsePoint(text: string): number | undefined | null {
+  const trimmed = text.trim();
+  if (trimmed === "") return undefined;
+  if (!/^[-+]?(\d+([.,]\d*)?|[.,]\d+)$/.test(trimmed)) return null;
+  const value = Number(trimmed.replace(",", "."));
+  return Number.isFinite(value) ? value : null;
+}
 
 const LIVE_POLL_MS = 1000;
 
@@ -48,6 +62,15 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
   const [draft, setDraft] = useState<CalibrationCurveConfig | null>(null);
   const [creating, setCreating] = useState(false);
   const [preset, setPreset] = useState<CalibrationPresetId>("fuel");
+  // The fuel sender points of the car, as typed in the curve setup.
+  const [reliableFrom, setReliableFrom] = useState("");
+  const [stopsAt, setStopsAt] = useState("");
+  useEffect(() => {
+    const from = carValue("FuelReliableFrom", car);
+    const stops = carValue("FuelGaugeStopsAt", car);
+    setReliableFrom(from === undefined ? "" : String(from));
+    setStopsAt(stops === undefined ? "" : String(stops));
+  }, [car]);
 
   const [observations, setObservations] = useState<CalibrationObservation[]>([]);
   const [obsWarnings, setObsWarnings] = useState<string[]>([]);
@@ -150,9 +173,18 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
       toast(tr("Beim Diesel lässt sich der Verbrauch nicht aus der Luftmasse berechnen. Nimm 015E als Fluss-Sensor."), "error");
       return;
     }
+    const points = isFuelCurve(draft) ? [parsePoint(reliableFrom), parsePoint(stopsAt)] : undefined;
+    if (points && points.some((v) => v === null)) {
+      toast(tr("Bitte eine Zahl eingeben oder das Feld leer lassen."), "error");
+      return;
+    }
     setSaving(true);
     try {
       const saved = await call("calibration_save_curve", { carId: id, config: draft });
+      if (points) {
+        setFuelReliableFrom(id, points[0] ?? undefined);
+        setFuelGaugeStopsAt(id, points[1] ?? undefined);
+      }
       setCreating(false);
       setSelectedName(saved.name);
       await refreshCurves();
@@ -524,29 +556,26 @@ export function CalibrationTab({ car }: { car: GarageCar }) {
               />
             </div>
 
-            <label>{tr("Vertrauensbereich (optional)")}</label>
-            <div className="garage-bar">
-              <Check
-                checked={!!draft.trustedRange}
-                onChange={(on) => setDraft({ ...draft, trustedRange: on ? [0, 95] : null })}
-              >
-                {tr("Bereich begrenzen")}
-              </Check>
-              {draft.trustedRange ? (
-                <>
-                  <NumberInput
-                    label={tr("Minimum")}
-                    value={draft.trustedRange[0]}
-                    onChange={(v) => setDraft({ ...draft, trustedRange: [v, draft.trustedRange![1]] })}
+            {isFuelCurve(draft) ? (
+              <>
+                <label>{tr("Wo der Tankgeber nicht mehr richtig misst (optional)")}</label>
+                <p className="hint">
+                  {tr("In dem Wert, den der Tankgeber vor der Kurve meldet. Gespeichert beim Fahrzeug, damit eine neue Kurve daran nichts ändert.")}
+                </p>
+                <div className="garage-bar">
+                  <TextInput
+                    aria-label={tr("Zuverlässig ab")}
+                    value={reliableFrom ?? ""}
+                    onChange={(v) => setReliableFrom(v)}
                   />
-                  <NumberInput
-                    label={tr("Maximum")}
-                    value={draft.trustedRange[1]}
-                    onChange={(v) => setDraft({ ...draft, trustedRange: [draft.trustedRange![0], v] })}
+                  <TextInput
+                    aria-label={tr("Die Anzeige bleibt stehen bei")}
+                    value={stopsAt ?? ""}
+                    onChange={(v) => setStopsAt(v)}
                   />
-                </>
-              ) : null}
-            </div>
+                </div>
+              </>
+            ) : null}
 
             <label>{tr("Durchfluss oder Strom, über die Zeit aufsummiert (optional)")}</label>
             <div className="garage-bar">

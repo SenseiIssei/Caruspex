@@ -49,7 +49,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
         unit: "L",
         fixed: false,
       },
-      trustedRange: [0, 95],
       collectors: {
         integratedRate: true,
         measuredSteps: true,
@@ -90,7 +89,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
         unit: "Ah",
         fixed: false,
       },
-      trustedRange: null,
       collectors: {
         integratedRate: true,
         measuredSteps: true,
@@ -115,7 +113,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
       },
       rate: null,
       capacity: null,
-      trustedRange: null,
       collectors: {
         integratedRate: false,
         measuredSteps: false,
@@ -139,7 +136,6 @@ export function buildPresetCurve(preset: CalibrationPresetId, car: GarageCar): C
     },
     rate: null,
     capacity: null,
-    trustedRange: null,
     collectors: {
       integratedRate: false,
       measuredSteps: true,

@@ -40,7 +40,6 @@ describe("calibrationPresets", () => {
     expect(cfg.x.pack).toBe("ford");
     expect(cfg.x.request).toBe("2216C1");
     expect(cfg.x.header).toBe("C410F1");
-    expect(cfg.trustedRange).toEqual([0, 95]);
     expect(cfg.capacity?.source).toBe("tankLitres");
     expect(cfg.collect).toBe(false);
     expect(cfg.rawCapture).toBe(false);
@@ -55,7 +54,6 @@ describe("calibrationPresets", () => {
   it("builds battery and temp/pressure presets with switches off by default", () => {
     const batt = buildPresetCurve("battery", makeCar());
     expect(isBatteryCurve(batt)).toBe(true);
-    expect(batt.trustedRange).toBeNull();
     expect(batt.collect).toBe(false);
 
     const temp = buildPresetCurve("temp_pressure", makeCar());

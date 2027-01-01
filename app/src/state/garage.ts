@@ -1210,6 +1210,8 @@ const BACKUP_LOADING = {
   tankLitres: "restore",
   tankSizeSource: "restore",
   "fuel_empty_reading_percent:012F": "restore",
+  "fuel_gauge_stops_at_percent:012F": "restore",
+  "fuel_reliable_from_percent:012F": "restore",
   "fuel_reserve_below_empty_litres:012F": "restore",
   engineFuel: "restore",
   displacementLitres: "restore",
