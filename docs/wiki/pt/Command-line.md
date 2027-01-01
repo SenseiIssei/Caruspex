@@ -67,7 +67,7 @@ Esta é a saída de `caruspex_cli help`:
 
 ## Bom saber
 
-- `clear` e `j1939 --clear` apagam a memória de falhas **sem perguntar**, porque o próprio comando é a decisão. Leia antes
+- `clear` e `j1939 --clear` apagam a memória de falhas só depois que você responde `y`. `--yes` pula a pergunta, para scripts. Leia antes
   [o que o apagamento faz](Faults-and-what-to-do.md#clearing-faults). Todos os outros comandos só leem; com o
   `mcp`, o apagamento precisa ser permitido antes.
 - `caruspex_cli mcp` é feito para [programas de IA](AI-programs.md). Num terminal, ele só fica esperando.

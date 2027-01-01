@@ -66,7 +66,7 @@ caruspex_cli j1939 --port COM5
 
 ## 须知
 
-- `clear` 和 `j1939 --clear` 会**不经询问**直接清除故障存储器，因为敲下命令本身就是决定。请先阅读[清除会有什么后果](Faults-and-what-to-do.md#clearing-faults)。其他所有命令都只读取；使用 `mcp` 时，清除必须事先获得允许。
+- `clear` 和 `j1939 --clear` 只有在您回答 `y` 之后才会清除故障存储器。在脚本中可用 `--yes` 跳过询问。请先阅读[清除会有什么后果](Faults-and-what-to-do.md#clearing-faults)。其他所有命令都只读取；使用 `mcp` 时，清除必须事先获得允许。
 - `caruspex_cli mcp` 是给 [AI 程序](AI-programs.md)用的。在终端里它只会等待。
 - 当 `status` 和 `misfires` 无法读取时，`ecus --json` 会为它们给出 `null` 并附上原因。
 - `-v` 会隐藏 VIN、序列号和地址，所以它输出的行可以直接贴出来。加上 `--include-vin` 则全部显示。
