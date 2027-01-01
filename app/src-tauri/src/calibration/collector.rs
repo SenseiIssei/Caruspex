@@ -202,12 +202,6 @@ pub(crate) struct SharedCalibration {
 }
 
 fn steady_scatter_limit(cfg: &CurveConfig) -> f64 {
-    if let Some([lo, hi]) = cfg.trusted_range {
-        let span = (hi - lo).abs();
-        if span > 0.0 {
-            return (0.01 * span).max(1e-4);
-        }
-    }
     match cfg.x.unit.trim() {
         "%" => 1.0,
         "V" => 0.05,
@@ -475,11 +469,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x < lo || x > hi)
-        {
-            return Err(outside_range(x, lo, hi));
-        }
         let session = g
             .step_session
             .as_mut()
@@ -521,11 +510,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x_end = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x_end < lo || x_end > hi)
-        {
-            return Err(outside_range(x_end, lo, hi));
-        }
         let session = g
             .step_session
             .as_mut()
@@ -624,11 +608,6 @@ impl SharedCalibration {
             return Err(not_steady(&st));
         }
         let x = st.median_x.ok_or_else(no_reading)?;
-        if let Some([lo, hi]) = cfg.trusted_range
-            && (x < lo || x > hi)
-        {
-            return Err(outside_range(x, lo, hi));
-        }
         let sigma = st.sd_x.unwrap_or(0.1);
         let obs = Observation::new(
             "anc",
@@ -952,10 +931,7 @@ impl Collector {
             return;
         }
 
-        let trusted = c
-            .config
-            .trusted_range
-            .map(|[min, max]| TrustedRange { min, max });
+        let trusted = None;
         let col = observe::collect(std::slice::from_ref(&samples), trusted);
         if col.snippets.is_empty() && col.settled_stops.is_empty() && !c.config.raw_capture {
             return;
@@ -1072,7 +1048,6 @@ mod tests {
                 unit: "L".to_string(),
                 fixed: false,
             }),
-            trusted_range: Some([0.0, 95.0]),
             collectors: CollectorModes {
                 integrated_rate: true,
                 measured_steps: true,

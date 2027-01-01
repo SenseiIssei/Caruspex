@@ -1535,6 +1535,9 @@ struct Evaluator<'a> {
     now_secs: f64,
     /// The named tables of the car, for `INTERP(expr:'name')`.
     tables: &'a BTreeMap<String, PreparedTable>,
+    /// When set, every INTERP call gives this number instead of its table
+    /// value, without working out its input.
+    interp_constant: Option<f64>,
 }
 
 /// A named table checked and sorted once when stored.
@@ -2443,6 +2446,9 @@ impl Evaluator<'_> {
     /// `y` of the nearest end outside them. A named table without points
     /// passes the input through.
     fn interp(&mut self, node: &Node) -> Evaluated {
+        if let Some(constant) = self.interp_constant {
+            return Ok(EquationValue::Number(constant));
+        }
         let input = self.eval(node.args[0])?;
         let x = as_number(&input)?;
         // A root of a negative number for example. It has no place in the
@@ -2728,6 +2734,7 @@ impl TorqueEquation {
             pid_key,
             now_secs,
             tables,
+            interp_constant: None,
         };
         let result = ev.eval(program.root)?;
         if result.number().is_some_and(|n| !n.is_finite()) {
@@ -2746,6 +2753,122 @@ impl TorqueEquation {
     /// `HAS`): then it is worked out also when the car did not answer.
     pub fn catches_missing(&self) -> bool {
         self.uses(|op| matches!(op, Op::Coalesce | Op::Has))
+    }
+
+    /// How many INTERP calls the equation has.
+    pub fn interp_count(&self) -> usize {
+        self.program
+            .as_ref()
+            .map_or(0, |p| p.nodes.iter().filter(|n| n.op == Op::Interp).count())
+    }
+
+    /// The equation worked out with its single INTERP call giving
+    /// `constant`. The input of that call is not worked out. None when it
+    /// has no single INTERP call, uses a function over time, reads a data
+    /// byte outside that input, or gives no number.
+    pub fn value_with_interp_constant(
+        &self,
+        constant: f64,
+        values: &dyn EquationValues,
+        tables: &LookupTables,
+    ) -> Option<f64> {
+        if self.interp_count() != 1 || self.uses_state() {
+            return None;
+        }
+        let program = self.program.as_ref()?;
+        let mut ev = Evaluator {
+            program,
+            data: &[],
+            values,
+            state: None,
+            pid_key: 0,
+            now_secs: 0.0,
+            tables: &tables.tables,
+            interp_constant: Some(constant),
+        };
+        let result = ev.eval(program.root).ok()?;
+        result.number().filter(|v| v.is_finite())
+    }
+
+    /// The value of the table of the single INTERP call at `x`, as that call
+    /// works it out. None when there is no single INTERP call, the table is
+    /// unknown or invalid, or its inline points are not constant.
+    pub fn interp_table_at(&self, x: f64, tables: &LookupTables) -> Option<f64> {
+        let program = self.program.as_ref()?;
+        let mut interps = program.nodes.iter().filter(|n| n.op == Op::Interp);
+        let node = interps.next()?;
+        if interps.next().is_some() || !x.is_finite() {
+            return None;
+        }
+        let y = if !node.text.is_empty() {
+            match tables.tables.get(&node.text) {
+                Some(PreparedTable::Sorted(points)) => interpolate_sorted(x, points),
+                _ => return None,
+            }
+        } else {
+            interpolate_sorted(x, node.interp_const.as_ref()?)
+        };
+        y.is_finite().then_some(y)
+    }
+
+    /// Whether anything outside the input of the single INTERP call reads a
+    /// live value: a data byte, INPUT(), another PID or value, or a car
+    /// value. Then the result depends on more than the INTERP input.
+    /// None when there is no single INTERP call.
+    pub fn reads_live_outside_interp_input(&self) -> Option<bool> {
+        let program = self.program.as_ref()?;
+        let mut interps = program
+            .nodes
+            .iter()
+            .enumerate()
+            .filter(|(_, n)| n.op == Op::Interp);
+        let (interp, node) = interps.next()?;
+        if interps.next().is_some() {
+            return None;
+        }
+        let mut inside = vec![false; program.nodes.len()];
+        let mut stack: Vec<usize> = node.args.first().copied().into_iter().collect();
+        while let Some(i) = stack.pop() {
+            if inside[i] {
+                continue;
+            }
+            inside[i] = true;
+            stack.extend(program.nodes[i].args.iter().copied());
+        }
+        let _ = interp;
+        Some(program.nodes.iter().enumerate().any(|(i, n)| {
+            !inside[i]
+                && matches!(
+                    n.op,
+                    Op::Byte
+                        | Op::Input
+                        | Op::Named
+                        | Op::PidRef
+                        | Op::RawPid
+                        | Op::RawNamed
+                        | Op::Car
+                        | Op::Spn
+                        | Op::RawSpn
+                )
+        }))
+    }
+
+    /// Whether the equation reads a live value besides INPUT(): a data
+    /// byte, another PID or value, or a car value.
+    pub fn reads_other_live(&self) -> bool {
+        self.uses(|op| {
+            matches!(
+                op,
+                Op::Byte
+                    | Op::Named
+                    | Op::PidRef
+                    | Op::RawPid
+                    | Op::RawNamed
+                    | Op::Car
+                    | Op::Spn
+                    | Op::RawSpn
+            )
+        })
     }
 
     /// Whether the equation uses any stateful over-time function.
