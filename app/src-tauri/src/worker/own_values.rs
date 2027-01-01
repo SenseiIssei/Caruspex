@@ -37,6 +37,12 @@ pub struct OwnValues {
     /// Tank capacity of the car in litres, for car{TankCapacity}.
     #[serde(default)]
     pub tank_litres: Option<f64>,
+    /// Level in percent at which the fuel sender reaches its end.
+    #[serde(default)]
+    pub fuel_empty_reading_percent: Option<f64>,
+    /// The most fuel the tank gave below empty, in litres.
+    #[serde(default)]
+    pub fuel_reserve_below_empty_litres: Option<f64>,
     /// Fuel of the engine, 1 petrol or 2 diesel, for car{FuelType}.
     #[serde(default)]
     pub engine_fuel: Option<f64>,
@@ -76,6 +82,8 @@ impl Default for OwnValues {
             car: Default::default(),
             lookup_tables: Default::default(),
             tank_litres: None,
+            fuel_empty_reading_percent: None,
+            fuel_reserve_below_empty_litres: None,
             engine_fuel: None,
             displacement_litres: None,
             car_data: Default::default(),
@@ -466,6 +474,7 @@ impl Worker {
         // Naming no car keeps the totals of the last car in memory.
         if !unnamed || self.last_garage_car.is_empty() {
             self.ensure_fuel_totals_loaded();
+            self.take_tank_settings(&was);
         }
         let price = self.own.fuel_price_per_litre;
         if price != self.fuel_totals.integrator.price_per_litre {

@@ -270,6 +270,11 @@ export default function WholeCheckDialog() {
               </Note>
             ) : null}
             <p>{outcome(result)}</p>
+            {result.file.early ? (
+              <Note tone="var(--warn)" icon="alert">
+                {result.file.early}
+              </Note>
+            ) : null}
             <Steps steps={result.run.steps ?? {}} />
             <p className="muted small">
               {tr(

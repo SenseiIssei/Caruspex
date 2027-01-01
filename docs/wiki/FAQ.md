@@ -32,7 +32,7 @@ It is in test and not in the App Store yet. See [Phones and tablets](Phones-and-
 ### Do I need the internet?
 
 No. Fault texts, catalog and recalls are built in. Only the update check uses the internet, and only after you said yes. A
-problem report goes out only when you send it.
+problem report goes out only when you send it. The average fuel price of a country is only fetched if you pick one in the trip computer.
 
 ### Does Caruspex send my data anywhere?
 

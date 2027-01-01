@@ -8,7 +8,7 @@ import { codeForHelp } from "../../lib/faultHelp";
 import { useBackendEvent, useCarSwitch } from "../../lib/hooks";
 import { useStore } from "../../lib/store";
 import { recorded } from "./recorded";
-import { hasFaults, scanState, unitName, unitOf, unitState } from "../../lib/unitFaults";
+import { faultKey, hasFaults, scanState, unitName, unitOf, unitState } from "../../lib/unitFaults";
 import { useSession, type SessionState } from "../../state/session";
 import { EcuKind, type EcuInput } from "../../xray/layout";
 import { J1939_KINDS, KKL_KINDS, unitKey } from "./names";
@@ -95,10 +95,11 @@ export function useXrayUnits({
     // The unit goes along: the same number means something else in another.
     const found = new Map<string, { code: string; ask: string; unit?: FaultUnit }>();
     const add = (code: string, ask: string, unit?: FaultUnit) => {
-      const seen = found.get(code);
-      if (!seen || (!seen.unit && unit)) found.set(code, { code, ask, unit });
+      const key = faultKey(code, unit);
+      const seen = found.get(key);
+      if (!seen || (!seen.unit && unit)) found.set(key, { code, ask, unit });
     };
-    for (const f of faults) add(f.code, f.code);
+    for (const f of faults) add(f.code, f.code, f.unit);
     for (const r of udsEcus) for (const d of r.dtcs) add(d.code, codeForHelp(d), unitOf(r));
     for (const r of kklRows) for (const f of r.faults) add(f.code, f.code, { kind: KKL_KINDS[r.address] ?? EcuKind.Other, vagAddress: r.address });
     return [...found.values()];

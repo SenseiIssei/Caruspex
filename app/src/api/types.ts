@@ -892,6 +892,12 @@ export interface GarageCar {
   // Where tankLitres came from: entered by the owner, or estimated from
   // litres and percentage readings; absent without a tank size.
   tankSizeSource?: "user" | "derived";
+  // The level in percent at which the fuel sender of the only tank reaches its
+  // end; absent means 0.
+  "fuel_empty_reading_percent:012F"?: number;
+  // The most fuel in litres this tank gave below empty, learned or entered;
+  // absent while not known.
+  "fuel_reserve_below_empty_litres:012F"?: number;
   // Fuel level source found for this car, or chosen by the owner.
   fuelSource?: GarageFuelSource;
   // Fuel of the engine for the trip computer and the statistics: 1 petrol,
@@ -1745,6 +1751,19 @@ export interface ProblemInput {
   units: number;
 }
 
+// What a litre costs on average in a country, in its own currency.
+export interface FuelPrice {
+  currency: string;
+  // A day, or only a month ("2026-11").
+  date: string;
+  // Who says so, by name.
+  source: string;
+  petrol: number | null;
+  diesel: number | null;
+  // What a euro is worth, by currency (European Central Bank).
+  rates: Record<string, number>;
+}
+
 // The file of "Auto komplett prüfen" (problem/check.rs).
 export interface CheckFile {
   name: string;
@@ -1753,6 +1772,8 @@ export interface CheckFile {
   report: string;
   // Lines of the raw log.
   lines: number;
+  // Why the raw log ends before the check did, empty if it does not.
+  early: string;
 }
 
 export interface ProblemReports {

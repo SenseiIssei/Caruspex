@@ -1,12 +1,13 @@
 // "Was soll ich jetzt tun?": what the session knows about the car goes to
 // the backend (crate caruspex-advice), the list in three steps comes back.
 // Used by the page of its own and by the card on the start page.
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { call } from "../api";
 import type { AdviceInput, AdviceReport, FaultRow, Urgency } from "../api";
-import { t } from "../i18n";
+import { t, translator } from "../i18n";
 import { useCarSwitch, usePageActive } from "../lib/hooks";
-import { unreadText, unreadUnits } from "../lib/unitFaults";
+import { codeForHelp } from "../lib/faultHelp";
+import { isVagNumber, unreadText, unreadUnits } from "../lib/unitFaults";
 import { live, readiness, session, useSession } from "./session";
 import { allFaults, useAllFaults } from "./allFaults";
 
@@ -48,7 +49,9 @@ export function adviceInput(observations: Observations): AdviceInput {
     brand: s.identity?.codeBrand ?? "",
     faultsRead: s.haveFaults,
     faults: allFaults(s).map((f) => ({
-      code: f.code,
+      // With the failure type, so that the fault is called the same as in the
+      // fault memory. A Volkswagen number stays short: pages find it by that.
+      code: isVagNumber(f.code) ? f.code : codeForHelp(f),
       kind: f.kind,
       stored: f.stored,
       pending: isPending(f),
@@ -68,6 +71,17 @@ export function adviceInput(observations: Observations): AdviceInput {
 export function withUnread(report: AdviceReport, faultsRead: boolean, unread: string): AdviceReport {
   if (!unread || !faultsRead || report.nothingRead || report.items.length > 0) return report;
   return { ...report, headline: t("caruspex::EcuPage", "Kein Fehler gespeichert"), summary: unread };
+}
+
+const tw = translator("caruspex::WhatToDoPage");
+
+// With a car connected "connect and check the car" is the wrong advice: it is
+// being read right now, or it kept its fault memory to itself.
+export function withCar(report: AdviceReport, connected: boolean, reading: boolean): AdviceReport {
+  if (!connected || !report.nothingRead) return report;
+  return reading
+    ? { ...report, headline: tw("Das Auto wird gerade gelesen"), summary: tw("Einen Moment, gleich steht hier, was zu tun ist.") }
+    : { ...report, headline: tw("Fehlerspeicher noch nicht gelesen"), summary: tw("Ob Fehler gespeichert sind, ist noch offen. Lies das Auto noch einmal aus, mit eingeschalteter Zündung.") };
 }
 
 // The list for the car, recomputed when something about it changes and,
@@ -123,7 +137,8 @@ export function useAdvice(observations: Observations = NO_OBSERVATIONS): AdviceR
     };
   }, [connected, faults, haveFaults, status, findings, identity, unread, milFlashing, redWarningLamp, tick]);
 
-  return report;
+  const reading = useSession((s) => s.busy && !s.haveFaults);
+  return useMemo(() => report && withCar(report, connected, reading), [report, connected, reading]);
 }
 
 // The note for the workshop: every point with what to tell them.

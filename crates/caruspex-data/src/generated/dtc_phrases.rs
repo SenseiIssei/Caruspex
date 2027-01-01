@@ -55,7 +55,7 @@ pub(crate) static PHRASES: &[Text] = &[
     // 24
     Text::new("Allradkupplung %1 - Fehler beim Schließen", "4WD/AWD clutch %1 engagement fault"),
     // 25
-    Text::new("Allradkupplung %1 - Funktion oder bleibt offen", "4WD/AWD clutch %1 performance/stuck disengaged"),
+    Text::new("Allradkupplung %1 - arbeitet nicht wie vorgesehen oder bleibt offen", "4WD/AWD clutch %1 performance/stuck disengaged"),
     // 26
     Text::new("Allradkupplung %1 Position", "4WD/AWD clutch %1 position"),
     // 27
@@ -77,7 +77,7 @@ pub(crate) static PHRASES: &[Text] = &[
     // 35
     Text::new("Allrad-Geländeuntersetzung Steller Steuerkreis", "4WD/AWD range actuator control circuit"),
     // 36
-    Text::new("Allrad-Geländeuntersetzung Steller - Funktion oder hängt", "4WD/AWD range actuator performance/stuck"),
+    Text::new("Allrad-Geländeuntersetzung Steller - arbeitet nicht wie vorgesehen oder hängt", "4WD/AWD range actuator performance/stuck"),
     // 37
     Text::new("Allrad-Geländeuntersetzung Steller Position", "4WD/AWD range actuator position"),
     // 38
@@ -1649,7 +1649,7 @@ pub(crate) static PHRASES: &[Text] = &[
     // 821
     Text::new("Kühlmittelregelventil Versorgung", "Engine coolant flow control valve supply"),
     // 822
-    Text::new("Kühlmitteldurchfluss zu gering oder Funktion", "Engine coolant flow low/performance"),
+    Text::new("Kühlmitteldurchfluss zu gering oder Funktion gestört", "Engine coolant flow low/performance"),
     // 823
     Text::new("Kühlmittelheizung %1", "Engine coolant heater %1"),
     // 824
@@ -2025,7 +2025,7 @@ pub(crate) static PHRASES: &[Text] = &[
     // 1009
     Text::new("Kraftstoffpumpe %1", "Fuel pump %1"),
     // 1010
-    Text::new("Kraftstoffpumpe %1 - Fördermenge zu gering oder Funktion", "Fuel pump %1 low flow/performance"),
+    Text::new("Kraftstoffpumpe %1 - Fördermenge zu gering oder Funktion gestört", "Fuel pump %1 low flow/performance"),
     // 1011
     Text::new("Kraftstoffpumpen-Steuergerät", "Fuel pump control module"),
     // 1012
@@ -2043,7 +2043,7 @@ pub(crate) static PHRASES: &[Text] = &[
     // 1018
     Text::new("Rail-Heizung", "Fuel rail heater"),
     // 1019
-    Text::new("Kraftstoffdruck im Rail bei abgestelltem Motor - Funktion", "Fuel rail pressure performance - engine off"),
+    Text::new("Kraftstoffdruck im Rail bei abgestelltem Motor - nicht wie vorgesehen", "Fuel rail pressure performance - engine off"),
     // 1020
     Text::new("Kraftstoffdrucksensor (Rail) Bank %1", "Fuel rail pressure sensor bank %1"),
     // 1021
@@ -3231,7 +3231,7 @@ pub(crate) static PHRASES: &[Text] = &[
     // 1612
     Text::new("Servolenkungs-Steuergerät Prozessor", "Power steering control module processor"),
     // 1613
-    Text::new("Servolenkungs-Steuergerät hinten - Messbereich oder Funktion", "Power steering control module range/performance - rear"),
+    Text::new("Servolenkungs-Steuergerät hinten - Messwert unplausibel oder Funktion gestört", "Power steering control module range/performance - rear"),
     // 1614
     Text::new("Servolenkungs-Drucksensor", "Power steering pressure sensor"),
     // 1615
@@ -4287,83 +4287,83 @@ pub(crate) static PHRASES: &[Text] = &[
     // 2140
     Text::new("Software nicht kompatibel", "Software incompatibility"),
     // 2141
-    Text::new("Stromkreis", "circuit"),
+    Text::new("Fehler im Stromkreis", "circuit fault"),
     // 2142
-    Text::new("Stromkreis Spannung zu hoch", "circuit high"),
+    Text::new("Spannung im Stromkreis zu hoch", "circuit voltage too high"),
     // 2143
-    Text::new("sporadischer Fehler im Stromkreis", "circuit intermittent"),
+    Text::new("Stromkreis setzt zeitweise aus", "circuit drops out at times"),
     // 2144
-    Text::new("Signal setzt aus oder springt", "circuit intermittent or erratic"),
+    Text::new("Signal setzt aus oder springt", "signal drops out or jumps"),
     // 2145
-    Text::new("Stromkreis Spannung zu niedrig", "circuit low"),
+    Text::new("Spannung im Stromkreis zu niedrig", "circuit voltage too low"),
     // 2146
-    Text::new("Signal unplausibel", "circuit range/performance"),
+    Text::new("Signal unplausibel", "implausible signal"),
     // 2147
-    Text::new("Stromkreis oder Unterbrechung", "circuit/open"),
+    Text::new("Stromkreis gestört oder unterbrochen", "circuit faulty or interrupted"),
     // 2148
-    Text::new("Steuerkreis", "control circuit"),
+    Text::new("Fehler im Steuerkreis", "control circuit fault"),
     // 2149
-    Text::new("Steuerkreis Spannung zu hoch", "control circuit high"),
+    Text::new("Spannung im Steuerkreis zu hoch", "control circuit voltage too high"),
     // 2150
-    Text::new("Steuerkreis Spannung zu niedrig", "control circuit low"),
+    Text::new("Spannung im Steuerkreis zu niedrig", "control circuit voltage too low"),
     // 2151
-    Text::new("Steuerkreis Funktion", "control circuit range/performance"),
+    Text::new("Steuerkreis arbeitet nicht wie vorgesehen", "control circuit not working as intended"),
     // 2152
-    Text::new("Steuerkreis oder Unterbrechung", "control circuit/open"),
+    Text::new("Steuerkreis gestört oder unterbrochen", "control circuit faulty or interrupted"),
     // 2153
-    Text::new("Strom zu hoch", "current high"),
+    Text::new("Strom zu hoch", "current too high"),
     // 2154
-    Text::new("Strom zu niedrig", "current low"),
+    Text::new("Strom zu niedrig", "current too low"),
     // 2155
     Text::new("Lerngrenze überschritten", "exceeded learning limit"),
     // 2156
     Text::new("Fehler", "fault"),
     // 2157
-    Text::new("Rückmeldeleitung", "feedback circuit"),
+    Text::new("Fehler in der Rückmeldeleitung", "feedback circuit fault"),
     // 2158
-    Text::new("Rückmeldeleitung Spannung zu hoch", "feedback circuit high"),
+    Text::new("Spannung in der Rückmeldeleitung zu hoch", "feedback circuit voltage too high"),
     // 2159
-    Text::new("Rückmeldeleitung Spannung zu niedrig", "feedback circuit low"),
+    Text::new("Spannung in der Rückmeldeleitung zu niedrig", "feedback circuit voltage too low"),
     // 2160
-    Text::new("zu hoch", "high"),
+    Text::new("zu hoch", "too high"),
     // 2161
-    Text::new("setzt zeitweise aus", "intermittent"),
+    Text::new("setzt zeitweise aus", "drops out at times"),
     // 2162
-    Text::new("setzt aus oder springt", "intermittent or erratic"),
+    Text::new("setzt aus oder springt", "drops out or jumps"),
     // 2163
-    Text::new("zu niedrig", "low"),
+    Text::new("zu niedrig", "too low"),
     // 2164
     Text::new("Kalibrierung fehlt", "missing calibration"),
     // 2165
     Text::new("nicht angelernt", "not learned"),
     // 2166
-    Text::new("Unterbrechung", "open"),
+    Text::new("Unterbrechung", "open circuit"),
     // 2167
     Text::new("Übertemperatur", "over temperature"),
     // 2168
-    Text::new("Drehzahl zu hoch", "overspeed"),
+    Text::new("Drehzahl zu hoch", "speed too high"),
     // 2169
-    Text::new("Funktion", "performance"),
+    Text::new("arbeitet nicht wie vorgesehen", "not working as intended"),
     // 2170
-    Text::new("Funktion oder bleibt ausgeschaltet", "performance or stuck off"),
+    Text::new("arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet", "not working as intended or stuck off"),
     // 2171
-    Text::new("Funktion oder bleibt eingeschaltet", "performance or stuck on"),
+    Text::new("arbeitet nicht wie vorgesehen oder bleibt eingeschaltet", "not working as intended or stuck on"),
     // 2172
-    Text::new("Funktion oder hängt offen", "performance or stuck open"),
+    Text::new("arbeitet nicht wie vorgesehen oder hängt offen", "not working as intended or stuck open"),
     // 2173
-    Text::new("Messbereich oder Funktion", "range/performance"),
+    Text::new("Messwert unplausibel oder Funktion gestört", "implausible reading or faulty function"),
     // 2174
-    Text::new("Messleitung", "sense circuit"),
+    Text::new("Fehler in der Messleitung", "sensing circuit fault"),
     // 2175
-    Text::new("Messleitung Spannung zu hoch", "sense circuit high"),
+    Text::new("Spannung in der Messleitung zu hoch", "sensing circuit voltage too high"),
     // 2176
-    Text::new("Messleitung setzt zeitweise aus", "sense circuit intermittent"),
+    Text::new("Messleitung setzt zeitweise aus", "sensing circuit drops out at times"),
     // 2177
-    Text::new("Messleitung Spannung zu niedrig", "sense circuit low"),
+    Text::new("Spannung in der Messleitung zu niedrig", "sensing circuit voltage too low"),
     // 2178
-    Text::new("Messleitung Signal unplausibel", "sense circuit range/performance"),
+    Text::new("Messleitung: Signal unplausibel", "sensing circuit: implausible signal"),
     // 2179
-    Text::new("Kurzschluss", "shorted"),
+    Text::new("Kurzschluss", "short circuit"),
     // 2180
     Text::new("hängt geschlossen", "stuck closed"),
     // 2181
@@ -4373,23 +4373,23 @@ pub(crate) static PHRASES: &[Text] = &[
     // 2183
     Text::new("hängt offen", "stuck open"),
     // 2184
-    Text::new("Versorgungsspannung", "supply voltage circuit"),
+    Text::new("Fehler in der Versorgungsspannung", "supply voltage fault"),
     // 2185
-    Text::new("Versorgungsspannung zu hoch", "supply voltage circuit high"),
+    Text::new("Versorgungsspannung zu hoch", "supply voltage too high"),
     // 2186
-    Text::new("Versorgungsspannung zu niedrig", "supply voltage circuit low"),
+    Text::new("Versorgungsspannung zu niedrig", "supply voltage too low"),
     // 2187
-    Text::new("Versorgungsspannung oder Unterbrechung", "supply voltage circuit/open"),
+    Text::new("Versorgungsspannung gestört oder unterbrochen", "supply voltage faulty or interrupted"),
     // 2188
     Text::new("zu hoch", "too high"),
     // 2189
     Text::new("zu niedrig", "too low"),
     // 2190
-    Text::new("Drehzahl zu niedrig", "underspeed"),
+    Text::new("Drehzahl zu niedrig", "speed too low"),
     // 2191
-    Text::new("Spannung zu hoch", "voltage high"),
+    Text::new("Spannung zu hoch", "voltage too high"),
     // 2192
-    Text::new("Spannung zu niedrig", "voltage low"),
+    Text::new("Spannung zu niedrig", "voltage too low"),
     // 2193
     Text::new("Nockenwelle %1 Profilumschaltung Schiebemuffe %2", "%1 camshaft profile sleeve %2"),
     // 2194

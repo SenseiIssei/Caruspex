@@ -22,8 +22,13 @@ export interface ReadAllState {
   // Null before the first run of this connection.
   steps: Partial<Record<AnyStep, StepState>> | null;
   running: boolean;
+  // Started without a press, for a car met for the first time (autoRead.ts).
+  byItself: boolean;
   // Cancel was pressed; the step that runs may take a moment to end.
   stopping: boolean;
+  // Stopped for a page that needs the adapter, not by the person: it goes on
+  // afterwards (autoRead.ts).
+  madeWay: boolean;
   // The control unit asked right now.
   unit: { name: string; index: number; total: number } | null;
   // Why control units could not be asked, all of them or some.
@@ -32,7 +37,7 @@ export interface ReadAllState {
   seconds: Partial<Record<AnyStep, number>>;
 }
 
-const initial: ReadAllState = { steps: null, running: false, stopping: false, unit: null, unitsNote: "", seconds: {} };
+const initial: ReadAllState = { steps: null, running: false, byItself: false, stopping: false, madeWay: false, unit: null, unitsNote: "", seconds: {} };
 
 export const readAllStore = createStore<ReadAllState>(initial);
 
@@ -93,7 +98,7 @@ export function answerOf<E extends EventName>(events: readonly E[], start: () =>
 
 // The car behind the VIN is looked up a moment after the VIN came in. Without
 // a result the next steps do without the name of the car.
-function recognised(): Promise<void> {
+export function recognised(): Promise<void> {
   return new Promise((resolve) => {
     const known = () => {
       const s = session.get();
@@ -164,10 +169,10 @@ export const READ: Record<StepId, () => Promise<StepState>> = { car: readCar, fa
 
 // Returns what became of it, also when the connection ended on the way and
 // nothing of it is shown any more.
-export async function readEverything(list: readonly Step[] = STEPS.map((id) => [id, READ[id]])): Promise<ReadAllState> {
+export async function readEverything(list: readonly Step[] = STEPS.map((id) => [id, READ[id]]), byItself = false): Promise<ReadAllState> {
   if (readAllStore.get().running || (list[0]?.[0] !== "connect" && !session.get().connected)) return initial;
   const mine = ++run;
-  let mineNow: ReadAllState = { ...initial, running: true, steps: Object.fromEntries(list.map(([id]) => [id, "waiting"])) };
+  let mineNow: ReadAllState = { ...initial, running: true, byItself, steps: Object.fromEntries(list.map(([id]) => [id, "waiting"])) };
   const show = (id: AnyStep, state: StepState, part: Partial<ReadAllState> = {}) => {
     const { unitsNote } = readAllStore.get();
     mineNow = { ...mineNow, unitsNote, ...part, steps: { ...mineNow.steps, [id]: state } };
@@ -192,9 +197,9 @@ export async function readEverything(list: readonly Step[] = STEPS.map((id) => [
 
 // The step that runs ends as soon as the car has answered the question it was
 // just asked; what was read stays.
-export function stopReading(): void {
+export function stopReading(madeWay = false): void {
   if (!readAllStore.get().running) return;
-  readAllStore.set({ stopping: true });
+  readAllStore.set({ stopping: true, madeWay });
   void call("cancel_scan");
 }
 

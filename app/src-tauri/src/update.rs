@@ -330,7 +330,10 @@ fn open(
 
 /// iOS: only ever the manifest, with the URLSession of the system.
 #[cfg(target_os = "ios")]
-fn request(url: &str, whole: Duration) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
+pub(crate) fn request(
+    url: &str,
+    whole: Duration,
+) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
     match crate::url_session::get(url, &agent(), whole.as_secs(), 1 << 20) {
         Some((200, text)) => Ok((Box::new(std::io::Cursor::new(text.into_bytes())), None)),
         Some((status, _)) => Err(status.to_string()),
@@ -357,7 +360,10 @@ fn is_there(url: &str) -> bool {
 }
 
 #[cfg(not(target_os = "ios"))]
-fn request(url: &str, whole: Duration) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
+pub(crate) fn request(
+    url: &str,
+    whole: Duration,
+) -> Result<(Box<dyn Read + Send>, Option<u64>), String> {
     // timeout_global: the time covers the whole request, from resolving the
     // name to the last byte of the body.
     let response = crate::https::agent()

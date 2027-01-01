@@ -21,32 +21,32 @@
  },
  {
   "id": "c2254",
-  "de": "Lambdasondenheizung Bank 1, Sonde 1 - Steuerkreis",
+  "de": "Lambdasondenheizung Bank 1, Sonde 1 - Fehler im Steuerkreis",
   "en": "O2 sensor heater control circuit - bank 1 sensor 1"
  },
  {
   "id": "c2255",
-  "de": "Lambdasondenheizung Bank 1, Sonde 2 - Steuerkreis",
+  "de": "Lambdasondenheizung Bank 1, Sonde 2 - Fehler im Steuerkreis",
   "en": "O2 sensor heater control circuit - bank 1 sensor 2"
  },
  {
   "id": "c2256",
-  "de": "Lambdasondenheizung Bank 1, Sonde 3 - Steuerkreis",
+  "de": "Lambdasondenheizung Bank 1, Sonde 3 - Fehler im Steuerkreis",
   "en": "O2 sensor heater control circuit - bank 1 sensor 3"
  },
  {
   "id": "c2257",
-  "de": "Lambdasondenheizung Bank 2, Sonde 1 - Steuerkreis",
+  "de": "Lambdasondenheizung Bank 2, Sonde 1 - Fehler im Steuerkreis",
   "en": "O2 sensor heater control circuit - bank 2 sensor 1"
  },
  {
   "id": "c2258",
-  "de": "Lambdasondenheizung Bank 2, Sonde 2 - Steuerkreis",
+  "de": "Lambdasondenheizung Bank 2, Sonde 2 - Fehler im Steuerkreis",
   "en": "O2 sensor heater control circuit - bank 2 sensor 2"
  },
  {
   "id": "c2259",
-  "de": "Lambdasondenheizung Bank 2, Sonde 3 - Steuerkreis",
+  "de": "Lambdasondenheizung Bank 2, Sonde 3 - Fehler im Steuerkreis",
   "en": "O2 sensor heater control circuit - bank 2 sensor 3"
  },
  {
@@ -142,102 +142,102 @@
  {
   "id": "c2278",
   "de": "Lambdasonde Bank 1, Sonde 1 - Minus-Steuerkreis - Spannung zu hoch",
-  "en": "O2 sensor negative current control circuit - bank 1 sensor 1 - high"
+  "en": "O2 sensor negative current control circuit - bank 1 sensor 1 - too high"
  },
  {
   "id": "c2279",
   "de": "Lambdasonde Bank 1, Sonde 1 - Minus-Steuerkreis - Spannung zu niedrig",
-  "en": "O2 sensor negative current control circuit - bank 1 sensor 1 - low"
+  "en": "O2 sensor negative current control circuit - bank 1 sensor 1 - too low"
  },
  {
   "id": "c2280",
-  "de": "Lambdasonde Bank 1, Sonde 1 - Minus-Steuerkreis - Stromkreis oder Unterbrechung",
-  "en": "O2 sensor negative current control circuit - bank 1 sensor 1 - open"
+  "de": "Lambdasonde Bank 1, Sonde 1 - Minus-Steuerkreis - Stromkreis gestört oder unterbrochen",
+  "en": "O2 sensor negative current control circuit - bank 1 sensor 1 - open circuit"
  },
  {
   "id": "c2281",
   "de": "Lambdasonde Bank 2, Sonde 1 - Minus-Steuerkreis - Spannung zu hoch",
-  "en": "O2 sensor negative current control circuit - bank 2 sensor 1 - high"
+  "en": "O2 sensor negative current control circuit - bank 2 sensor 1 - too high"
  },
  {
   "id": "c2282",
   "de": "Lambdasonde Bank 2, Sonde 1 - Minus-Steuerkreis - Spannung zu niedrig",
-  "en": "O2 sensor negative current control circuit - bank 2 sensor 1 - low"
+  "en": "O2 sensor negative current control circuit - bank 2 sensor 1 - too low"
  },
  {
   "id": "c2283",
-  "de": "Lambdasonde Bank 2, Sonde 1 - Minus-Steuerkreis - Stromkreis oder Unterbrechung",
-  "en": "O2 sensor negative current control circuit - bank 2 sensor 1 - open"
+  "de": "Lambdasonde Bank 2, Sonde 1 - Minus-Steuerkreis - Stromkreis gestört oder unterbrochen",
+  "en": "O2 sensor negative current control circuit - bank 2 sensor 1 - open circuit"
  },
  {
   "id": "c2284",
   "de": "Lambdasonde Bank 1, Sonde 1 - Pumpstrom-Steuerkreis - Spannung zu hoch",
-  "en": "O2 sensor positive current control circuit - bank 1 sensor 1 - high"
+  "en": "O2 sensor positive current control circuit - bank 1 sensor 1 - too high"
  },
  {
   "id": "c2285",
   "de": "Lambdasonde Bank 1, Sonde 1 - Pumpstrom-Steuerkreis - Spannung zu niedrig",
-  "en": "O2 sensor positive current control circuit - bank 1 sensor 1 - low"
+  "en": "O2 sensor positive current control circuit - bank 1 sensor 1 - too low"
  },
  {
   "id": "c2286",
-  "de": "Lambdasonde Bank 1, Sonde 1 - Pumpstrom-Steuerkreis - Stromkreis oder Unterbrechung",
-  "en": "O2 sensor positive current control circuit - bank 1 sensor 1 - open"
+  "de": "Lambdasonde Bank 1, Sonde 1 - Pumpstrom-Steuerkreis - Stromkreis gestört oder unterbrochen",
+  "en": "O2 sensor positive current control circuit - bank 1 sensor 1 - open circuit"
  },
  {
   "id": "c2287",
   "de": "Lambdasonde Bank 2, Sonde 1 - Pumpstrom-Steuerkreis - Spannung zu hoch",
-  "en": "O2 sensor positive current control circuit - bank 2 sensor 1 - high"
+  "en": "O2 sensor positive current control circuit - bank 2 sensor 1 - too high"
  },
  {
   "id": "c2288",
   "de": "Lambdasonde Bank 2, Sonde 1 - Pumpstrom-Steuerkreis - Spannung zu niedrig",
-  "en": "O2 sensor positive current control circuit - bank 2 sensor 1 - low"
+  "en": "O2 sensor positive current control circuit - bank 2 sensor 1 - too low"
  },
  {
   "id": "c2289",
-  "de": "Lambdasonde Bank 2, Sonde 1 - Pumpstrom-Steuerkreis - Stromkreis oder Unterbrechung",
-  "en": "O2 sensor positive current control circuit - bank 2 sensor 1 - open"
+  "de": "Lambdasonde Bank 2, Sonde 1 - Pumpstrom-Steuerkreis - Stromkreis gestört oder unterbrochen",
+  "en": "O2 sensor positive current control circuit - bank 2 sensor 1 - open circuit"
  },
  {
   "id": "c2290",
   "de": "Lambdasonde Bank 1, Sonde 1 - Referenzspannung - Spannung zu hoch",
-  "en": "O2 sensor reference voltage - bank 1 sensor 1 - circuit high"
+  "en": "O2 sensor reference voltage - bank 1 sensor 1 - circuit voltage too high"
  },
  {
   "id": "c2291",
   "de": "Lambdasonde Bank 1, Sonde 1 - Referenzspannung - Spannung zu niedrig",
-  "en": "O2 sensor reference voltage - bank 1 sensor 1 - circuit low"
+  "en": "O2 sensor reference voltage - bank 1 sensor 1 - circuit voltage too low"
  },
  {
   "id": "c2292",
-  "de": "Lambdasonde Bank 1, Sonde 1 - Referenzspannung - Stromkreis oder Unterbrechung",
-  "en": "O2 sensor reference voltage - bank 1 sensor 1 - circuit/open"
+  "de": "Lambdasonde Bank 1, Sonde 1 - Referenzspannung - Stromkreis gestört oder unterbrochen",
+  "en": "O2 sensor reference voltage - bank 1 sensor 1 - circuit faulty or interrupted"
  },
  {
   "id": "c2293",
-  "de": "Lambdasonde Bank 1, Sonde 1 - Referenzspannung - Funktion",
-  "en": "O2 sensor reference voltage - bank 1 sensor 1 - performance"
+  "de": "Lambdasonde Bank 1, Sonde 1 - Referenzspannung - arbeitet nicht wie vorgesehen",
+  "en": "O2 sensor reference voltage - bank 1 sensor 1 - not working as intended"
  },
  {
   "id": "c2294",
   "de": "Lambdasonde Bank 2, Sonde 1 - Referenzspannung - Spannung zu hoch",
-  "en": "O2 sensor reference voltage - bank 2 sensor 1 - circuit high"
+  "en": "O2 sensor reference voltage - bank 2 sensor 1 - circuit voltage too high"
  },
  {
   "id": "c2295",
   "de": "Lambdasonde Bank 2, Sonde 1 - Referenzspannung - Spannung zu niedrig",
-  "en": "O2 sensor reference voltage - bank 2 sensor 1 - circuit low"
+  "en": "O2 sensor reference voltage - bank 2 sensor 1 - circuit voltage too low"
  },
  {
   "id": "c2296",
-  "de": "Lambdasonde Bank 2, Sonde 1 - Referenzspannung - Stromkreis oder Unterbrechung",
-  "en": "O2 sensor reference voltage - bank 2 sensor 1 - circuit/open"
+  "de": "Lambdasonde Bank 2, Sonde 1 - Referenzspannung - Stromkreis gestört oder unterbrochen",
+  "en": "O2 sensor reference voltage - bank 2 sensor 1 - circuit faulty or interrupted"
  },
  {
   "id": "c2297",
-  "de": "Lambdasonde Bank 2, Sonde 1 - Referenzspannung - Funktion",
-  "en": "O2 sensor reference voltage - bank 2 sensor 1 - performance"
+  "de": "Lambdasonde Bank 2, Sonde 1 - Referenzspannung - arbeitet nicht wie vorgesehen",
+  "en": "O2 sensor reference voltage - bank 2 sensor 1 - not working as intended"
  },
  {
   "id": "c2298",
@@ -376,7 +376,7 @@
  },
  {
   "id": "c2325",
-  "de": "Ölsteuerventil der Nockenwellenverstellung Bank 1 - Stromkreis",
+  "de": "Ölsteuerventil der Nockenwellenverstellung Bank 1 - Fehler im Stromkreis",
   "en": "OCV circuit malfunction - bank 1"
  },
  {
@@ -476,23 +476,23 @@
  },
  {
   "id": "c2345",
-  "de": "Abtriebsdrehzahlsensor - Stromkreis",
-  "en": "Output speed sensor - circuit"
+  "de": "Abtriebsdrehzahlsensor - Fehler im Stromkreis",
+  "en": "Output speed sensor - circuit fault"
  },
  {
   "id": "c2346",
   "de": "Abtriebsdrehzahlsensor - Signal setzt zeitweise aus",
-  "en": "Output speed sensor - circuit intermittent"
+  "en": "Output speed sensor - circuit drops out at times"
  },
  {
   "id": "c2347",
   "de": "Abtriebsdrehzahlsensor - kein Signal",
-  "en": "Output speed sensor - circuit no signal"
+  "en": "Output speed sensor - no signal"
  },
  {
   "id": "c2348",
   "de": "Abtriebsdrehzahlsensor - Signal unplausibel",
-  "en": "Output speed sensor - circuit range/performance"
+  "en": "Output speed sensor - implausible signal"
  },
  {
   "id": "c2349",
@@ -606,23 +606,23 @@
  },
  {
   "id": "c2371",
-  "de": "Steuergerät-Innentemperatursensor A - Stromkreis",
-  "en": "PCM/ECM/TCM internal temperature sensor A - circuit"
+  "de": "Steuergerät-Innentemperatursensor A - Fehler im Stromkreis",
+  "en": "PCM/ECM/TCM internal temperature sensor A - circuit fault"
  },
  {
   "id": "c2372",
   "de": "Steuergerät-Innentemperatursensor A - Signal zu hoch",
-  "en": "PCM/ECM/TCM internal temperature sensor A - circuit high"
+  "en": "PCM/ECM/TCM internal temperature sensor A - circuit voltage too high"
  },
  {
   "id": "c2373",
   "de": "Steuergerät-Innentemperatursensor A - Signal zu niedrig",
-  "en": "PCM/ECM/TCM internal temperature sensor A - circuit low"
+  "en": "PCM/ECM/TCM internal temperature sensor A - circuit voltage too low"
  },
  {
   "id": "c2374",
   "de": "Steuergerät-Innentemperatursensor A - Signal unplausibel",
-  "en": "PCM/ECM/TCM internal temperature sensor A - circuit range/performance"
+  "en": "PCM/ECM/TCM internal temperature sensor A - implausible signal"
  },
  {
   "id": "c2375",
@@ -711,7 +711,7 @@
  },
  {
   "id": "c2392",
-  "de": "Partikelfilter-Regeneration",
+  "de": "Freibrennen des Partikelfilters",
   "en": "Particulate filter regeneration"
  },
  {
@@ -766,7 +766,7 @@
  },
  {
   "id": "c2403",
-  "de": "Tür Beifahrer (PDM)",
+  "de": "Türsteuergerät Beifahrer (PDM)",
   "en": "Passenger door (PDM)"
  },
  {
@@ -886,18 +886,18 @@
  },
  {
   "id": "c2427",
-  "de": "Servolenkung - Steuerkreis",
-  "en": "Power steering - control circuit"
+  "de": "Servolenkung - Fehler im Steuerkreis",
+  "en": "Power steering - control circuit fault"
  },
  {
   "id": "c2428",
-  "de": "Servolenkung - Steuerkreis Spannung zu hoch",
-  "en": "Power steering - control circuit high"
+  "de": "Servolenkung - Spannung im Steuerkreis zu hoch",
+  "en": "Power steering - control circuit voltage too high"
  },
  {
   "id": "c2429",
-  "de": "Servolenkung - Steuerkreis Spannung zu niedrig",
-  "en": "Power steering - control circuit low"
+  "de": "Servolenkung - Spannung im Steuerkreis zu niedrig",
+  "en": "Power steering - control circuit voltage too low"
  },
  {
   "id": "c2430",
@@ -906,28 +906,28 @@
  },
  {
   "id": "c2431",
-  "de": "Servolenkungs-Drucksensor/-schalter - Stromkreis",
-  "en": "Power steering pressure sensor/switch - circuit"
+  "de": "Servolenkungs-Drucksensor/-schalter - Fehler im Stromkreis",
+  "en": "Power steering pressure sensor/switch - circuit fault"
  },
  {
   "id": "c2432",
   "de": "Servolenkungs-Drucksensor/-schalter - Signal zu hoch",
-  "en": "Power steering pressure sensor/switch - circuit high"
+  "en": "Power steering pressure sensor/switch - circuit voltage too high"
  },
  {
   "id": "c2433",
   "de": "Servolenkungs-Drucksensor/-schalter - Signal setzt zeitweise aus",
-  "en": "Power steering pressure sensor/switch - circuit intermittent"
+  "en": "Power steering pressure sensor/switch - circuit drops out at times"
  },
  {
   "id": "c2434",
   "de": "Servolenkungs-Drucksensor/-schalter - Signal zu niedrig",
-  "en": "Power steering pressure sensor/switch - circuit low"
+  "en": "Power steering pressure sensor/switch - circuit voltage too low"
  },
  {
   "id": "c2435",
   "de": "Servolenkungs-Drucksensor/-schalter - Signal unplausibel",
-  "en": "Power steering pressure sensor/switch - circuit range/performance"
+  "en": "Power steering pressure sensor/switch - implausible signal"
  },
  {
   "id": "c2436",
@@ -948,16 +948,6 @@
   "id": "c2439",
   "de": "Nebenantrieb (PTO)",
   "en": "Power take-off (PTO)"
- },
- {
-  "id": "c2440",
-  "de": "Antrieb",
-  "en": "Powertrain"
- },
- {
-  "id": "c2441",
-  "de": "Antrieb (von SAE reserviert)",
-  "en": "Powertrain (reserved by SAE)"
  },
  {
   "id": "c2442",
@@ -996,23 +986,23 @@
  },
  {
   "id": "c2449",
-  "de": "Druckregelventil A - Steuerkreis Spannung zu hoch",
-  "en": "Pressure control solenoid A - control circuit high"
+  "de": "Druckregelventil A - Spannung im Steuerkreis zu hoch",
+  "en": "Pressure control solenoid A - control circuit voltage too high"
  },
  {
   "id": "c2450",
-  "de": "Druckregelventil A - Steuerkreis Spannung zu niedrig",
-  "en": "Pressure control solenoid A - control circuit low"
+  "de": "Druckregelventil A - Spannung im Steuerkreis zu niedrig",
+  "en": "Pressure control solenoid A - control circuit voltage too low"
  },
  {
   "id": "c2451",
-  "de": "Druckregelventil A - Funktion",
-  "en": "Pressure control solenoid A - control circuit range/performance"
+  "de": "Druckregelventil A - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Pressure control solenoid A - control circuit not working as intended"
  },
  {
   "id": "c2452",
-  "de": "Druckregelventil A - Steuerkreis oder Unterbrechung",
-  "en": "Pressure control solenoid A - control circuit/open"
+  "de": "Druckregelventil A - Steuerkreis gestört oder unterbrochen",
+  "en": "Pressure control solenoid A - control circuit faulty or interrupted"
  },
  {
   "id": "c2453",
@@ -1022,7 +1012,7 @@
  {
   "id": "c2454",
   "de": "Druckregelventil A - Signal setzt zeitweise aus",
-  "en": "Pressure control solenoid A - intermittent"
+  "en": "Pressure control solenoid A - drops out at times"
  },
  {
   "id": "c2455",
@@ -1031,8 +1021,8 @@
  },
  {
   "id": "c2456",
-  "de": "Druckregelventil A - Funktion oder bleibt ausgeschaltet",
-  "en": "Pressure control solenoid A - performance/stuck off"
+  "de": "Druckregelventil A - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Pressure control solenoid A - not working as intended or stuck off"
  },
  {
   "id": "c2457",
@@ -1041,23 +1031,23 @@
  },
  {
   "id": "c2458",
-  "de": "Druckregelventil B - Steuerkreis Spannung zu hoch",
-  "en": "Pressure control solenoid B - control circuit high"
+  "de": "Druckregelventil B - Spannung im Steuerkreis zu hoch",
+  "en": "Pressure control solenoid B - control circuit voltage too high"
  },
  {
   "id": "c2459",
-  "de": "Druckregelventil B - Steuerkreis Spannung zu niedrig",
-  "en": "Pressure control solenoid B - control circuit low"
+  "de": "Druckregelventil B - Spannung im Steuerkreis zu niedrig",
+  "en": "Pressure control solenoid B - control circuit voltage too low"
  },
  {
   "id": "c2460",
-  "de": "Druckregelventil B - Funktion",
-  "en": "Pressure control solenoid B - control circuit range/performance"
+  "de": "Druckregelventil B - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Pressure control solenoid B - control circuit not working as intended"
  },
  {
   "id": "c2461",
-  "de": "Druckregelventil B - Steuerkreis oder Unterbrechung",
-  "en": "Pressure control solenoid B - control circuit/open"
+  "de": "Druckregelventil B - Steuerkreis gestört oder unterbrochen",
+  "en": "Pressure control solenoid B - control circuit faulty or interrupted"
  },
  {
   "id": "c2462",
@@ -1067,7 +1057,7 @@
  {
   "id": "c2463",
   "de": "Druckregelventil B - Signal setzt zeitweise aus",
-  "en": "Pressure control solenoid B - intermittent"
+  "en": "Pressure control solenoid B - drops out at times"
  },
  {
   "id": "c2464",
@@ -1076,8 +1066,8 @@
  },
  {
   "id": "c2465",
-  "de": "Druckregelventil B - Funktion oder bleibt ausgeschaltet",
-  "en": "Pressure control solenoid B - performance/stuck off"
+  "de": "Druckregelventil B - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Pressure control solenoid B - not working as intended or stuck off"
  },
  {
   "id": "c2466",
@@ -1086,23 +1076,23 @@
  },
  {
   "id": "c2467",
-  "de": "Druckregelventil C - Steuerkreis Spannung zu hoch",
-  "en": "Pressure control solenoid C - control circuit high"
+  "de": "Druckregelventil C - Spannung im Steuerkreis zu hoch",
+  "en": "Pressure control solenoid C - control circuit voltage too high"
  },
  {
   "id": "c2468",
-  "de": "Druckregelventil C - Steuerkreis Spannung zu niedrig",
-  "en": "Pressure control solenoid C - control circuit low"
+  "de": "Druckregelventil C - Spannung im Steuerkreis zu niedrig",
+  "en": "Pressure control solenoid C - control circuit voltage too low"
  },
  {
   "id": "c2469",
-  "de": "Druckregelventil C - Funktion",
-  "en": "Pressure control solenoid C - control circuit range/performance"
+  "de": "Druckregelventil C - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Pressure control solenoid C - control circuit not working as intended"
  },
  {
   "id": "c2470",
-  "de": "Druckregelventil C - Steuerkreis oder Unterbrechung",
-  "en": "Pressure control solenoid C - control circuit/open"
+  "de": "Druckregelventil C - Steuerkreis gestört oder unterbrochen",
+  "en": "Pressure control solenoid C - control circuit faulty or interrupted"
  },
  {
   "id": "c2471",
@@ -1112,7 +1102,7 @@
  {
   "id": "c2472",
   "de": "Druckregelventil C - Signal setzt zeitweise aus",
-  "en": "Pressure control solenoid C - intermittent"
+  "en": "Pressure control solenoid C - drops out at times"
  },
  {
   "id": "c2473",
@@ -1121,8 +1111,8 @@
  },
  {
   "id": "c2474",
-  "de": "Druckregelventil C - Funktion oder bleibt ausgeschaltet",
-  "en": "Pressure control solenoid C - performance/stuck off"
+  "de": "Druckregelventil C - arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet",
+  "en": "Pressure control solenoid C - not working as intended or stuck off"
  },
  {
   "id": "c2475",

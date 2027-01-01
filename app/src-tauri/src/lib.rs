@@ -20,6 +20,7 @@ pub mod demo_config;
 pub mod demo_script;
 #[cfg(target_os = "linux")]
 mod first_window;
+mod fuel_prices;
 mod functions;
 mod garage;
 #[cfg(not(target_os = "ios"))]
@@ -486,6 +487,7 @@ pub fn run() {
                 sink,
                 values.clone(),
                 Some(worker::writes::folder(&garage::garage_path(&data_dir))),
+                Some(garage::garage_path(&data_dir)),
                 user_pids.clone(),
                 Some(user_pids_path),
                 demo_clock.clone(),
@@ -603,6 +605,7 @@ pub fn run() {
             commands::stop_speaking,
             commands::from_store,
             commands::check_for_update,
+            fuel_prices::fuel_price,
             commands::install_update,
             commands::open_url,
             commands::open_system_settings,

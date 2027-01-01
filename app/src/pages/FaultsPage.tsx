@@ -19,7 +19,7 @@ import { VehicleDiagram } from "../components/VehicleDiagram";
 import { J1939UnitsCard } from "../components/J1939";
 import { t, translator } from "../i18n";
 import { faultCode, faultDetails } from "../lib/faultDetails";
-import { codeForHelp, faultHelp } from "../lib/faultHelp";
+import { codeForHelp, faultHelp, faultText } from "../lib/faultHelp";
 import type { TermId } from "../lib/glossary";
 import { emitApp } from "../lib/store";
 import { quantity } from "../lib/units";
@@ -231,7 +231,7 @@ export default function FaultsPage() {
     // The meaning for the brand of the car, as the list shows it.
     for (const f of faults) {
       const info = entries.find((e) => e.fault === f)?.info;
-      const text = info?.known && !truck ? info.text : f.text;
+      const text = faultText(info, f);
       lines.push(`${faultCode(f)};${f.kind};${text.replaceAll(";", ",")}`);
     }
     const filter = tr("CSV (*.csv)");
@@ -382,7 +382,7 @@ export default function FaultsPage() {
                     <span className="fault-main">
                       <span className="fault-top">
                         <span className="fault-code mono ltr">{faultCode(e.fault)}</span>
-                        <span className="fault-text">{e.info.known && !truck ? e.info.text : e.fault.text}</span>
+                        <span className="fault-text">{faultText(e.info, e.fault)}</span>
                         <span className="fault-pill">{tierTitle(faultUrgency(e.info.severity, e.fault))}</span>
                       </span>
                       {e.where.part ? (
@@ -492,8 +492,7 @@ function FaultDetail({
           <span className="faults-detail-code mono ltr">{faultCode(fault)}</span>
           <Pill tone={tone}>{tierTitle(faultUrgency(info.severity, fault))}</Pill>
         </div>
-        <h2 className="section-title">{info.known ? info.text : fault.text}</h2>
-        {info.known ? null : <div className="hint">{tr("genaue Bedeutung unbekannt, das ist die Gruppe")}</div>}
+        <h2 className="section-title">{faultText(info, fault)}</h2>
 
         <div className="faults-advice">
           <div className="strong">{tr("Darf ich weiterfahren?")}</div>

@@ -9,6 +9,7 @@ use std::fmt;
 use super::CustomPid;
 use super::equation::{EquationValue, EquationValues, TorqueEquation};
 use super::references::standard_pid;
+use crate::fuel_economy::BuiltInDerived;
 
 /// The value whose delivered output an override chain controls.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -587,6 +588,14 @@ impl<'a> Graph<'a> {
                 let Some(pid) = self.pool.by_key(*key) else {
                     return out;
                 };
+                if let Some(derived) = BuiltInDerived::from_key(*key) {
+                    out.extend(
+                        below_empty_sources(derived)
+                            .into_iter()
+                            .map(GraphNode::Target),
+                    );
+                    return out;
+                }
                 let owner = self.owner.get(key);
                 let before = owner.and_then(|(target, idx)| self.before(target, *idx));
                 self.add_references(
@@ -705,6 +714,31 @@ impl<'a> Graph<'a> {
             _ => None,
         });
         CycleError { path, outside_user }
+    }
+}
+
+/// What a value below empty is counted from. Without this a chain of the fuel
+/// level could read the count that the level itself starts.
+fn below_empty_sources(derived: BuiltInDerived) -> Vec<ChainTarget> {
+    let named = |d: BuiltInDerived| ChainTarget::Named(d.name().to_string());
+    let level = ChainTarget::StandardPid(0x2F);
+    match derived {
+        BuiltInDerived::FuelBelowEmpty | BuiltInDerived::DistanceBelowEmpty => vec![level],
+        BuiltInDerived::FuelBelowEmptyPercent => vec![level, named(BuiltInDerived::FuelBelowEmpty)],
+        BuiltInDerived::FuelReserveRemainingBelowEmpty => vec![
+            level,
+            named(BuiltInDerived::FuelBelowEmpty),
+            named(BuiltInDerived::FuelReserveBelowEmpty),
+        ],
+        BuiltInDerived::DistanceReserveRemainingBelowEmpty => vec![
+            level,
+            named(BuiltInDerived::FuelBelowEmpty),
+            named(BuiltInDerived::FuelReserveBelowEmpty),
+            named(BuiltInDerived::FuelReserveRemainingBelowEmpty),
+            named(BuiltInDerived::FuelEconomy),
+            ChainTarget::J1939Spn(185),
+        ],
+        _ => Vec::new(),
     }
 }
 

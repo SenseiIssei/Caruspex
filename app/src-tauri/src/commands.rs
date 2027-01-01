@@ -1712,11 +1712,17 @@ pub(crate) fn trip_reset(state: State<'_, AppState>, config: TripConfigArg) {
         scope: crate::worker::FuelResetScope::Trip,
         car: None,
     });
-    if config.fuel_price_per_litre.is_finite() && config.fuel_price_per_litre > 0.0 {
-        state.worker.send(crate::worker::Job::SetFuelPrice {
-            per_litre: Some(config.fuel_price_per_litre),
-            from_now: false,
-        });
+    // Also without a price: the worker would go on with the one before.
+    state
+        .worker
+        .send(price_job(config.fuel_price_per_litre, false));
+}
+
+/// Tells the worker the price of fuel. Zero means that there is none.
+fn price_job(per_litre: f64, from_now: bool) -> crate::worker::Job {
+    crate::worker::Job::SetFuelPrice {
+        per_litre: (per_litre.is_finite() && per_litre > 0.0).then_some(per_litre),
+        from_now,
     }
 }
 
@@ -1725,11 +1731,7 @@ pub(crate) fn trip_price(state: State<'_, AppState>, per_litre: f64, from_now: b
     if let Ok(mut trip) = state.trip.lock() {
         trip.set_price(per_litre, from_now);
     }
-    let valid = (per_litre.is_finite() && per_litre > 0.0).then_some(per_litre);
-    state.worker.send(crate::worker::Job::SetFuelPrice {
-        per_litre: valid,
-        from_now,
-    });
+    state.worker.send(price_job(per_litre, from_now));
 }
 
 #[tauri::command]
@@ -2536,6 +2538,29 @@ pub(crate) fn save_geometry(window: &Window) {
     if let Ok(text) = serde_json::to_string(&g) {
         let _ = std::fs::create_dir_all(&state.config_dir);
         let _ = std::fs::write(geometry_path(&state.config_dir), text);
+    }
+}
+
+#[cfg(test)]
+mod price_tests {
+    use super::price_job;
+    use crate::worker::Job;
+
+    #[test]
+    fn a_price_of_zero_takes_the_one_before_away() {
+        for none in [0.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert!(matches!(
+                price_job(none, false),
+                Job::SetFuelPrice {
+                    per_litre: None,
+                    from_now: false
+                }
+            ));
+        }
+        assert!(matches!(
+            price_job(1.5, true),
+            Job::SetFuelPrice { per_litre: Some(p), from_now: true } if p == 1.5
+        ));
     }
 }
 

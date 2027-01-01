@@ -243,7 +243,7 @@ Pure electric cars do not have to offer OBD-II emissions data. Some answer partl
   On an Android phone with an OTG adapter too, for reading only (new in 0.36, not tried on a car yet).
 - The open-source **OpenDIAG adapter** (ESP32-S3): ELM327 over USB and Bluetooth LE, and its J2534 driver. Firmware in
   [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), board in
-  [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Not yet tested with a car.
+  [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Tested with cars over USB and Bluetooth LE, not yet over J2534.
 
 Proprietary interfaces such as Delphi DS150E, Autocom or VAS 5054A are not supported, they do not speak ELM327.
 
@@ -325,8 +325,8 @@ What has really been tried with Caruspex so far, listed honestly. Everything els
 | BMW i4 G26 | ENET network cable | • 28 control units with their faults<br>• high-voltage battery and odometer | OBD values over this cable | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), with log |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | live values, readiness and faults over OBD (the car reports no VIN) | single control units | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | live values, readiness and faults over OBD (the car reports no VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
-| Opel Combo E, 2020 | ELM327 v2.3, USB and Bluetooth LE | • VIN, readiness and faults over OBD<br>• faults read: engine, ABS | answers only sometimes: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
-| Opel Zafira B, 2012 | ELM327 v2.3, Bluetooth LE | VIN, readiness and faults over OBD | single control units | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • VIN, readiness and faults over OBD<br>• faults read: engine, ABS | answers only sometimes: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | VIN, readiness and faults over OBD | single control units | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | KKL cable, VAG 409.1, CH340 | • faults read: engine, ABS, airbag, climate control, instrument cluster, comfort system<br>• faults cleared: engine, ABS, airbag, climate control, comfort system | • answers only sometimes: airbag, climate control<br>• tried with the reporter's own build, not yet with a release | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | none, adapter test without a car | OBDLink with the STN2232 chip | chip, firmware and commands recognised |  |  |
 |  | every other adapter and interface |  | not yet tested on a real car |  |

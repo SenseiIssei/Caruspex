@@ -114,7 +114,6 @@ pub(crate) const ADAPTER_DEVICE: &str = "adapter";
 /// The live loop sends its values at most this often.
 const LIVE_GAP: Duration = Duration::from_millis(100);
 
-/// The live loop sends its values at most this often.
 /// As many live values go to the window in one gap when the demo clock skips
 /// idle time; then the worker waits for the next one.
 const DEMO_MOST_ROWS: usize = 1000;
@@ -469,6 +468,7 @@ pub(crate) fn spawn_with_user_pids(
         sink,
         settings,
         writes,
+        None,
         user_pids,
         user_pids_path,
         None,
@@ -476,10 +476,14 @@ pub(crate) fn spawn_with_user_pids(
     )
 }
 
+/// `garage` is the file of the garage, for what is learned about a car in the
+/// moment the program closes.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn spawn_with_demo(
     sink: Arc<dyn Sink>,
     settings: AppSettings,
     writes: Option<PathBuf>,
+    garage: Option<PathBuf>,
     user_pids: Arc<Mutex<Vec<CustomPid>>>,
     user_pids_path: Option<PathBuf>,
     demo_clock: Option<caruspex_demo::DemoRunClock>,
@@ -487,6 +491,7 @@ pub(crate) fn spawn_with_demo(
 ) -> WorkerHandle {
     let mut worker = Worker::new(sink, Arc::new(AtomicBool::new(false)));
     worker.writes.keep_in(writes.clone());
+    worker.fuel_totals.learn_into(garage);
     worker.keep_calibration_next_to(writes);
     worker.user_pids = user_pids;
     let kept_dir = user_pids_path.as_deref().and_then(std::path::Path::parent);
@@ -1789,6 +1794,7 @@ impl Worker {
         self.cal_poll_custom.clear();
         self.trip_running = false;
         self.fuel_totals.integrator.trip_running = false;
+        self.end_below_empty(true);
         self.fuel_totals.integrator.on_disconnect();
         self.save_fuel_totals();
         self.trip_poll_pids.clear();

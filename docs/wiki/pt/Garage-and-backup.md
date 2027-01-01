@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garagem e backup
 
 Cada carro que o Caruspex já viu ganha uma entrada na **Garagem**, geralmente reconhecido pelo VIN. Tudo fica no seu aparelho.
@@ -57,3 +57,9 @@ A aba **Calibração** de um carro coleta as medições a partir das quais essa 
 Durante a condução, o coletor registra a leitura do sensor antes de qualquer curva ser aplicada, guarda segmentos curtos de condução em movimento e, separadamente, paradas em que a leitura se estabilizou. As medições guardadas não têm data, posição nem VIN. Conexões de demonstração e reprodução nunca leem nem gravam os dados de calibração de um carro. **Apagar todos os dados** também remove os dados de calibração.
 
 A coleta funciona em segundo plano no aplicativo sempre que o carro está conectado, independentemente da página aberta. No Android, o Caruspex também inicia um serviço em primeiro plano com uma notificação silenciosa contínua enquanto a coleta está ativa, para continuar coletando ao alternar de aplicativo ou desligar a tela; o serviço para ao desconectar ou desativar a coleta. O Android 13 e versões mais recentes pedem uma vez a permissão de notificação para exibir essa notificação contínua. Um computador de bordo iniciado mantém o serviço em execução da mesma forma, e o serviço continua ativo enquanto a coleta ou o computador de bordo precisarem dele. A configuração **Continuar funcionando em segundo plano** controla o serviço e vem ativada por padrão.
+
+## Reserva abaixo de vazio
+
+O indicador marca vazio antes de o depósito estar vazio. O Caruspex guarda a maior quantidade que ainda saiu depois disso. Ambos os valores estão no separador de notas do carro, e uma cópia de segurança inclui-os. Depois de alterar a leitura do indicador em vazio ou a fonte do nível de combustível, verifique se a reserva ainda está certa.
+
+Não é uma garantia. O carro pode parar antes, e uma bomba de combustível a trabalhar em seco avaria. Abasteça a tempo.

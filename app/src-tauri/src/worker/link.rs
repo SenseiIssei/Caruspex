@@ -263,6 +263,7 @@ impl Worker {
         // stays until another car is there. Only the fault watch puts its
         // codes aside for an automatic reconnection.
         self.watch.connection_ended();
+        self.end_below_empty(false);
         self.forget_car_quiet();
         self.forget_can_link();
         self.elm.disconnect();

@@ -35,7 +35,8 @@ KB = 1024
 # 783 KB on 31 December 2026, then 740 KB (249 KB gzip): the first-start assistant,
 # the report preview and the share window load when they open.
 # 612 KB (204 KB gzip) on 1 January 2027: the X-ray view loads when its page opens.
-ENTRY_JS = ("the entry chunk", 616 * KB, 206 * KB)
+# 617 KB (207 KB gzip) the same day: fuel prices by country in the trip computer.
+ENTRY_JS = ("the entry chunk", 620 * KB, 208 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the
@@ -57,7 +58,9 @@ LANGUAGE = ("a language catalog", 290 * KB, 60 * KB)
 # every new page, only one of them is ever loaded. 7693 KB on 26 December, with
 # Hebrew and what a fault was in the end. 6671 KB on 29 December, down from
 # 7867 KB: catalogs without keys, and a smaller font for codes and values.
-TOTAL = ("the whole build", 7424 * KB, None)
+# 7428 KB on 1 January 2027: the new pages since then, last the names of the
+# frequent manufacturer values in every language.
+TOTAL = ("the whole build", 7488 * KB, None)
 # The demo build for a plain browser (build:demo) with the demo backend and a
 # core catalog per language: 21837 KB, down from 29.4 MB since the English texts
 # are in it once.

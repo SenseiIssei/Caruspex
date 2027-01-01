@@ -3,6 +3,7 @@
 import { call, type GarageCar, type SerialPortInfo, type VehicleGenerationInfo } from "../../api";
 import { translator } from "../../i18n";
 import { halfWidth } from "../../lib/typing";
+import { rememberedRoute } from "../../state/garage";
 
 const tr = translator("caruspex::ConnectPage");
 
@@ -137,6 +138,19 @@ const MODE_KEY = "caruspex.connect.mode";
 
 export function rememberMode(mode: Mode): void {
   if (REAL_MODES.includes(mode)) writeStored(MODE_KEY, mode);
+}
+
+// What the garage calls these ways (ConnectRoute.kind). Not a CAN interface:
+// there the device and its bit rate are chosen by hand.
+const ROUTE_KIND: Partial<Record<Mode, string>> = { cable: "serial", ble: "ble", wifi: "tcp", enet: "enet", kkl: "kkl" };
+
+/** The way to the car of last time: how it was connected, if that worked and
+ *  a car is known behind it. */
+export function wayOfLastTime(cars: GarageCar[]): { mode: Mode; device: string } | null {
+  const mode = readStored(MODE_KEY) as Mode;
+  const kind = ROUTE_KIND[mode];
+  const route = kind ? rememberedRoute(cars, kind) : null;
+  return route ? { mode, device: route.device } : null;
 }
 
 // Without a remembered way: the cable, on a phone Bluetooth, which most

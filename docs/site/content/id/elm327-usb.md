@@ -31,8 +31,6 @@ Di Linux adaptor muncul sebagai `/dev/ttyUSB0` atau `/dev/ttyACM0`. Pengguna kam
 
 [Adaptor OpenDIAG](https://github.com/maximus64/opendiag-firmware) adalah papan open source dengan ESP32-S3 yang berbicara ELM327 lewat USB. Caruspex memakai port USB pertama, yaitu tautan data ELM327. Port kedua adalah konsol debug adaptor. Caruspex tidak pernah menampilkan atau membukanya, karena shell-nya dapat mengubah mode adaptor dan mengendalikan pinnya. Desain papannya ada di [opendiag-hardware](https://github.com/maximus64/opendiag-hardware).
 
-> Belum diuji pada mobil. Koneksi USB baru diperiksa pada adaptor uji di meja.
-
 ## Masalah yang sering terjadi
 
 - **Tidak ada port yang muncul**: driver belum ada, atau kabelnya cuma kabel untuk mengisi daya.

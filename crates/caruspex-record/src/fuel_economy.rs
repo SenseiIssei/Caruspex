@@ -421,6 +421,9 @@ pub struct FuelEconomyIntegrator {
     totals: FuelTotalsSnapshot,
     recent_5s: VecDeque<RecentSegment>,
     recent: VecDeque<RecentSegment>,
+    /// What the last speed and the last fuel reading added, until taken.
+    added_distance: Option<Increment>,
+    added_fuel: Option<Increment>,
 }
 
 impl Default for FuelEconomyIntegrator {
@@ -448,7 +451,29 @@ impl FuelEconomyIntegrator {
             totals: FuelTotalsSnapshot::default(),
             recent_5s: VecDeque::new(),
             recent: VecDeque::new(),
+            added_distance: None,
+            added_fuel: None,
         }
+    }
+
+    /// The distance (km) the last speed reading added, once.
+    pub fn take_added_distance(&mut self) -> Option<Increment> {
+        self.added_distance.take()
+    }
+
+    /// The fuel (l) the last fuel reading added, once.
+    pub fn take_added_fuel(&mut self) -> Option<Increment> {
+        self.added_fuel.take()
+    }
+
+    /// Whether the distance is counted without a gap right now.
+    pub fn counts_distance(&self) -> bool {
+        self.speed_open
+    }
+
+    /// Whether the fuel is counted without a gap right now.
+    pub fn counts_fuel(&self) -> bool {
+        self.fuel_open
     }
 
     pub fn restore(&mut self, snap: FuelTotalsSnapshot) -> Result<(), &'static str> {
@@ -616,6 +641,11 @@ impl FuelEconomyIntegrator {
         self.last_dist_acc = acc;
         if self.speed_open && dt > 0.0 {
             self.totals.counted_secs += dt;
+            self.added_distance = Some(Increment {
+                from: now_secs - dt,
+                to: now_secs,
+                amount: delta_km,
+            });
             self.totals.distance_since_reset_km += delta_km;
             self.totals.distance_all_time_km += delta_km;
             if self.trip_running {
@@ -665,6 +695,11 @@ impl FuelEconomyIntegrator {
         let delta_l = (acc - self.last_fuel_acc).max(0.0);
         self.last_fuel_acc = acc;
         if self.fuel_open && dt > 0.0 {
+            self.added_fuel = Some(Increment {
+                from: now_secs - dt,
+                to: now_secs,
+                amount: delta_l,
+            });
             self.totals.fuel_since_reset_l += delta_l;
             self.totals.fuel_all_time_l += delta_l;
             if self.trip_running {
@@ -886,6 +921,14 @@ enum WindowKind {
     Fuel,
 }
 
+/// What one reading added to the distance or the fuel, and the time it covers.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Increment {
+    pub from: f64,
+    pub to: f64,
+    pub amount: f64,
+}
+
 /// Built-in derived value identifiers (dedicated key range `BUILTIN_DERIVED_KEY_BASE`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum BuiltInDerived {
@@ -955,10 +998,22 @@ pub enum BuiltInDerived {
     TripMovingAvgSpeed,
     /// Maximum speed reached during the current trip (km/h).
     TripMaxSpeed,
+    /// Fuel used since the fuel level reached empty, as a negative number (l).
+    FuelBelowEmpty,
+    /// The same as a part of the tank (%).
+    FuelBelowEmptyPercent,
+    /// Distance since the fuel level reached empty (km).
+    DistanceBelowEmpty,
+    /// The most fuel this car ever used below empty, or what the owner entered (l).
+    FuelReserveBelowEmpty,
+    /// Estimate of what is left of that reserve (l).
+    FuelReserveRemainingBelowEmpty,
+    /// Estimate of how far that reserve goes (km).
+    DistanceReserveRemainingBelowEmpty,
 }
 
 impl BuiltInDerived {
-    pub const ALL: [BuiltInDerived; 48] = [
+    pub const ALL: [BuiltInDerived; 54] = [
         Self::FuelRate,
         Self::DistanceTrip,
         Self::DistanceSinceReset,
@@ -1007,6 +1062,12 @@ impl BuiltInDerived {
         Self::TripAvgSpeed,
         Self::TripMovingAvgSpeed,
         Self::TripMaxSpeed,
+        Self::FuelBelowEmpty,
+        Self::FuelBelowEmptyPercent,
+        Self::DistanceBelowEmpty,
+        Self::FuelReserveBelowEmpty,
+        Self::FuelReserveRemainingBelowEmpty,
+        Self::DistanceReserveRemainingBelowEmpty,
     ];
 
     pub const fn key(self) -> i32 {
@@ -1063,6 +1124,12 @@ impl BuiltInDerived {
             Self::TripAvgSpeed => "TripAvgSpeed",
             Self::TripMovingAvgSpeed => "TripMovingAvgSpeed",
             Self::TripMaxSpeed => "TripMaxSpeed",
+            Self::FuelBelowEmpty => "FuelBelowEmpty",
+            Self::FuelBelowEmptyPercent => "FuelBelowEmptyPercent",
+            Self::DistanceBelowEmpty => "DistanceBelowEmpty",
+            Self::FuelReserveBelowEmpty => "FuelReserveBelowEmpty",
+            Self::FuelReserveRemainingBelowEmpty => "FuelReserveRemainingBelowEmpty",
+            Self::DistanceReserveRemainingBelowEmpty => "DistanceReserveRemainingBelowEmpty",
         }
     }
 
@@ -1074,15 +1141,20 @@ impl BuiltInDerived {
             | Self::DistanceAllTime
             | Self::DistanceToEmpty
             | Self::DistanceSavedTrips
-            | Self::VehicleLifetimeDistance => "km",
+            | Self::VehicleLifetimeDistance
+            | Self::DistanceBelowEmpty
+            | Self::DistanceReserveRemainingBelowEmpty => "km",
             Self::FuelUsedTrip
             | Self::FuelUsedSinceReset
             | Self::FuelUsedAllTime
             | Self::FuelRemaining
             | Self::FuelUsedSavedTrips
             | Self::VehicleLifetimeFuel
-            | Self::TripIdleFuel => "l",
-            Self::BatteryHealth | Self::BatteryCharge => "%",
+            | Self::TripIdleFuel
+            | Self::FuelBelowEmpty
+            | Self::FuelReserveBelowEmpty
+            | Self::FuelReserveRemainingBelowEmpty => "l",
+            Self::BatteryHealth | Self::BatteryCharge | Self::FuelBelowEmptyPercent => "%",
             Self::BatteryPower => "kW",
             Self::BatteryCellSpread => "V",
             Self::BatteryTemperature => "°C",
@@ -1109,6 +1181,11 @@ impl BuiltInDerived {
             | Self::FuelUsedAllTime
             | Self::TripFuelCost => [false, true, false],
             Self::FuelEconomyFuelLog | Self::FuelPrice => [false; 3],
+            Self::FuelBelowEmpty
+            | Self::FuelBelowEmptyPercent
+            | Self::FuelReserveRemainingBelowEmpty => [false, true, true],
+            Self::DistanceBelowEmpty => [true, false, true],
+            Self::DistanceReserveRemainingBelowEmpty => [true; 3],
             // Read elsewhere: the garage, a check, the battery page, the trip.
             _ if self as i32 >= Self::DistanceSavedTrips as i32 => [false; 3],
             Self::FuelRemaining => [false, false, true],
@@ -1145,6 +1222,18 @@ impl BuiltInDerived {
                 | Self::TripMovingAvgSpeed
                 | Self::TripMaxSpeed
         )
+    }
+
+    /// Whether this value has to stand out: fuel was used below empty, or it
+    /// is a guess of what is left there.
+    pub fn warns(self, value: f64) -> bool {
+        match self {
+            Self::FuelBelowEmpty | Self::FuelBelowEmptyPercent | Self::DistanceBelowEmpty => {
+                value != 0.0
+            }
+            Self::FuelReserveRemainingBelowEmpty | Self::DistanceReserveRemainingBelowEmpty => true,
+            _ => false,
+        }
     }
 
     pub fn all_pids() -> Vec<CustomPid> {

@@ -297,52 +297,52 @@
  {
   "id": "c559",
   "de": "Kupplungssteller - Spannung zu hoch",
-  "en": "Clutch actuator - circuit high"
+  "en": "Clutch actuator - circuit voltage too high"
  },
  {
   "id": "c560",
   "de": "Kupplungssteller - Spannung zu niedrig",
-  "en": "Clutch actuator - circuit low"
+  "en": "Clutch actuator - circuit voltage too low"
  },
  {
   "id": "c561",
-  "de": "Kupplungssteller - Funktion",
-  "en": "Clutch actuator - circuit range/performance"
+  "de": "Kupplungssteller - arbeitet nicht wie vorgesehen",
+  "en": "Clutch actuator - implausible signal"
  },
  {
   "id": "c562",
-  "de": "Kupplungssteller - Stromkreis oder Unterbrechung",
-  "en": "Clutch actuator - circuit/open"
+  "de": "Kupplungssteller - Stromkreis gestört oder unterbrochen",
+  "en": "Clutch actuator - circuit faulty or interrupted"
  },
  {
   "id": "c563",
-  "de": "Kupplungspedalschalter A - Stromkreis",
-  "en": "Clutch pedal switch A - circuit"
+  "de": "Kupplungspedalschalter A - Fehler im Stromkreis",
+  "en": "Clutch pedal switch A - circuit fault"
  },
  {
   "id": "c564",
   "de": "Kupplungspedalschalter A - Signal zu hoch",
-  "en": "Clutch pedal switch A - circuit high"
+  "en": "Clutch pedal switch A - circuit voltage too high"
  },
  {
   "id": "c565",
   "de": "Kupplungspedalschalter A - Signal zu niedrig",
-  "en": "Clutch pedal switch A - circuit low"
+  "en": "Clutch pedal switch A - circuit voltage too low"
  },
  {
   "id": "c566",
-  "de": "Kupplungspedalschalter B - Stromkreis",
-  "en": "Clutch pedal switch B - circuit"
+  "de": "Kupplungspedalschalter B - Fehler im Stromkreis",
+  "en": "Clutch pedal switch B - circuit fault"
  },
  {
   "id": "c567",
   "de": "Kupplungspedalschalter B - Signal zu hoch",
-  "en": "Clutch pedal switch B - circuit high"
+  "en": "Clutch pedal switch B - circuit voltage too high"
  },
  {
   "id": "c568",
   "de": "Kupplungspedalschalter B - Signal zu niedrig",
-  "en": "Clutch pedal switch B - circuit low"
+  "en": "Clutch pedal switch B - circuit voltage too low"
  },
  {
   "id": "c569",
@@ -351,28 +351,28 @@
  },
  {
   "id": "c570",
-  "de": "Kupplungspositionssensor - Stromkreis",
-  "en": "Clutch position sensor - circuit"
+  "de": "Kupplungspositionssensor - Fehler im Stromkreis",
+  "en": "Clutch position sensor - circuit fault"
  },
  {
   "id": "c571",
   "de": "Kupplungspositionssensor - Signal zu hoch",
-  "en": "Clutch position sensor - circuit high"
+  "en": "Clutch position sensor - circuit voltage too high"
  },
  {
   "id": "c572",
   "de": "Kupplungspositionssensor - Signal setzt zeitweise aus",
-  "en": "Clutch position sensor - circuit intermittent"
+  "en": "Clutch position sensor - circuit drops out at times"
  },
  {
   "id": "c573",
   "de": "Kupplungspositionssensor - Signal zu niedrig",
-  "en": "Clutch position sensor - circuit low"
+  "en": "Clutch position sensor - circuit voltage too low"
  },
  {
   "id": "c574",
   "de": "Kupplungspositionssensor - Signal unplausibel",
-  "en": "Clutch position sensor - circuit range/performance"
+  "en": "Clutch position sensor - implausible signal"
  },
  {
   "id": "c575",
@@ -626,7 +626,7 @@
  },
  {
   "id": "c625",
-  "de": "Steuergerät - Funktion",
+  "de": "Steuergerät - arbeitet nicht wie vorgesehen",
   "en": "Control module performance"
  },
  {
@@ -796,23 +796,23 @@
  },
  {
   "id": "c659",
-  "de": "Kühlmittelpumpe A - Steuerkreis Spannung zu hoch",
-  "en": "Coolant pump A - control circuit high"
+  "de": "Kühlmittelpumpe A - Spannung im Steuerkreis zu hoch",
+  "en": "Coolant pump A - control circuit voltage too high"
  },
  {
   "id": "c660",
-  "de": "Kühlmittelpumpe A - Steuerkreis Spannung zu niedrig",
-  "en": "Coolant pump A - control circuit low"
+  "de": "Kühlmittelpumpe A - Spannung im Steuerkreis zu niedrig",
+  "en": "Coolant pump A - control circuit voltage too low"
  },
  {
   "id": "c661",
-  "de": "Kühlmittelpumpe A - Funktion",
-  "en": "Coolant pump A - control circuit range/performance"
+  "de": "Kühlmittelpumpe A - Steuerkreis arbeitet nicht wie vorgesehen",
+  "en": "Coolant pump A - control circuit not working as intended"
  },
  {
   "id": "c662",
-  "de": "Kühlmittelpumpe A - Steuerkreis oder Unterbrechung",
-  "en": "Coolant pump A - control circuit/open"
+  "de": "Kühlmittelpumpe A - Steuerkreis gestört oder unterbrochen",
+  "en": "Coolant pump A - control circuit faulty or interrupted"
  },
  {
   "id": "c663",
@@ -866,7 +866,7 @@
  },
  {
   "id": "c673",
-  "de": "Kühlsystem - Funktion",
+  "de": "Kühlsystem - arbeitet nicht wie vorgesehen",
   "en": "Cooling system performance"
  },
  {
@@ -936,57 +936,57 @@
  },
  {
   "id": "c687",
-  "de": "Kurbelwellengeber A - Stromkreis",
-  "en": "Crankshaft position sensor A - circuit"
+  "de": "Kurbelwellengeber A - Fehler im Stromkreis",
+  "en": "Crankshaft position sensor A - circuit fault"
  },
  {
   "id": "c688",
   "de": "Kurbelwellengeber A - Signal zu hoch",
-  "en": "Crankshaft position sensor A - circuit high"
+  "en": "Crankshaft position sensor A - circuit voltage too high"
  },
  {
   "id": "c689",
   "de": "Kurbelwellengeber A - Signal setzt zeitweise aus",
-  "en": "Crankshaft position sensor A - circuit intermittent"
+  "en": "Crankshaft position sensor A - circuit drops out at times"
  },
  {
   "id": "c690",
   "de": "Kurbelwellengeber A - Signal zu niedrig",
-  "en": "Crankshaft position sensor A - circuit low"
+  "en": "Crankshaft position sensor A - circuit voltage too low"
  },
  {
   "id": "c691",
   "de": "Kurbelwellengeber A - Signal unplausibel",
-  "en": "Crankshaft position sensor A - circuit range/performance"
+  "en": "Crankshaft position sensor A - implausible signal"
  },
  {
   "id": "c692",
-  "de": "Kurbelwellengeber B - Stromkreis",
-  "en": "Crankshaft position sensor B - circuit"
+  "de": "Kurbelwellengeber B - Fehler im Stromkreis",
+  "en": "Crankshaft position sensor B - circuit fault"
  },
  {
   "id": "c693",
   "de": "Kurbelwellengeber B - Signal zu hoch",
-  "en": "Crankshaft position sensor B - circuit high"
+  "en": "Crankshaft position sensor B - circuit voltage too high"
  },
  {
   "id": "c694",
   "de": "Kurbelwellengeber B - Signal setzt zeitweise aus",
-  "en": "Crankshaft position sensor B - circuit intermittent"
+  "en": "Crankshaft position sensor B - circuit drops out at times"
  },
  {
   "id": "c695",
   "de": "Kurbelwellengeber B - Signal zu niedrig",
-  "en": "Crankshaft position sensor B - circuit low"
+  "en": "Crankshaft position sensor B - circuit voltage too low"
  },
  {
   "id": "c696",
   "de": "Kurbelwellengeber B - Signal unplausibel",
-  "en": "Crankshaft position sensor B - circuit range/performance"
+  "en": "Crankshaft position sensor B - implausible signal"
  },
  {
   "id": "c697",
-  "de": "Kurbelwellensignal-Ausgang - Stromkreis oder Unterbrechung",
+  "de": "Kurbelwellensignal-Ausgang - Stromkreis gestört oder unterbrochen",
   "en": "Crankshaft position signal output circuit/open"
  },
  {
@@ -1041,7 +1041,7 @@
  },
  {
   "id": "c708",
-  "de": "Tempomat-Bedienhebel A - Stromkreis",
+  "de": "Tempomat-Bedienhebel A - Fehler im Stromkreis",
   "en": "Cruise control multi-function input A circuit"
  },
  {
@@ -1081,7 +1081,7 @@
  },
  {
   "id": "c716",
-  "de": "Tempomat-Stellglied - Funktion",
+  "de": "Tempomat-Stellglied - arbeitet nicht wie vorgesehen",
   "en": "Cruise control servo control circuit range/performance"
  },
  {
@@ -1117,46 +1117,46 @@
  {
   "id": "c723",
   "de": "Zylinder 1 Abschaltung/Einlassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 1 deactivation/intake valve control - circuit high"
+  "en": "Cylinder 1 deactivation/intake valve control - circuit voltage too high"
  },
  {
   "id": "c724",
   "de": "Zylinder 1 Abschaltung/Einlassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 1 deactivation/intake valve control - circuit low"
+  "en": "Cylinder 1 deactivation/intake valve control - circuit voltage too low"
  },
  {
   "id": "c725",
-  "de": "Zylinder 1 Abschaltung/Einlassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 1 deactivation/intake valve control - circuit/open"
+  "de": "Zylinder 1 Abschaltung/Einlassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 1 deactivation/intake valve control - circuit faulty or interrupted"
  },
  {
   "id": "c726",
-  "de": "Zylinder 1 Abschaltung/Einlassventilsteuerung - Funktion",
-  "en": "Cylinder 1 deactivation/intake valve control - performance"
+  "de": "Zylinder 1 Abschaltung/Einlassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 1 deactivation/intake valve control - not working as intended"
  },
  {
   "id": "c727",
   "de": "Zylinder 1 Auslassventilsteuerung - Spannung zu hoch",
-  "en": "Cylinder 1 exhaust valve control - circuit high"
+  "en": "Cylinder 1 exhaust valve control - circuit voltage too high"
  },
  {
   "id": "c728",
   "de": "Zylinder 1 Auslassventilsteuerung - Spannung zu niedrig",
-  "en": "Cylinder 1 exhaust valve control - circuit low"
+  "en": "Cylinder 1 exhaust valve control - circuit voltage too low"
  },
  {
   "id": "c729",
-  "de": "Zylinder 1 Auslassventilsteuerung - Stromkreis oder Unterbrechung",
-  "en": "Cylinder 1 exhaust valve control - circuit/open"
+  "de": "Zylinder 1 Auslassventilsteuerung - Stromkreis gestört oder unterbrochen",
+  "en": "Cylinder 1 exhaust valve control - circuit faulty or interrupted"
  },
  {
   "id": "c730",
-  "de": "Zylinder 1 Auslassventilsteuerung - Funktion",
-  "en": "Cylinder 1 exhaust valve control - performance"
+  "de": "Zylinder 1 Auslassventilsteuerung - arbeitet nicht wie vorgesehen",
+  "en": "Cylinder 1 exhaust valve control - not working as intended"
  },
  {
   "id": "c731",
-  "de": "Glühkerze Zylinder 1 - Stromkreis",
+  "de": "Glühkerze Zylinder 1 - Fehler im Stromkreis",
   "en": "Cylinder 1 glow plug circuit"
  },
  {
@@ -1186,7 +1186,7 @@
  },
  {
   "id": "c737",
-  "de": "Glühkerze Zylinder 10 - Stromkreis",
+  "de": "Glühkerze Zylinder 10 - Fehler im Stromkreis",
   "en": "Cylinder 10 glow plug circuit"
  },
  {
@@ -1216,7 +1216,7 @@
  },
  {
   "id": "c743",
-  "de": "Glühkerze Zylinder 11 - Stromkreis",
+  "de": "Glühkerze Zylinder 11 - Fehler im Stromkreis",
   "en": "Cylinder 11 glow plug circuit"
  },
  {
@@ -1246,7 +1246,7 @@
  },
  {
   "id": "c749",
-  "de": "Glühkerze Zylinder 12 - Stromkreis",
+  "de": "Glühkerze Zylinder 12 - Fehler im Stromkreis",
   "en": "Cylinder 12 glow plug circuit"
  }
 ]

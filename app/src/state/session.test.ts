@@ -345,6 +345,14 @@ describe("a unit that can set off the alarm", () => {
     expect(html).toContain("ETCS actuator");
     expect(html).not.toContain("raw");
     expect(reportHtml({ ...state, faultTexts: {} }, extras)).toContain("raw");
+    // A unit of the scan has its own text: the same number may mean something else there.
+    const scanned = { request: 0x760, response: 0x768, name: "ABS", partNumber: "", dtcsRead: true, dtcs: [{ code: "P1127", text: "raw" }] };
+    const both = reportHtml(
+      { ...state, faultTexts: { P1127: "ETCS actuator", [`${0x768}|P1127`]: "what the brakes say" } },
+      { ...extras, ecus: [scanned] } as never,
+    );
+    expect(both).toContain("ETCS actuator");
+    expect(both).toContain("what the brakes say");
   });
 
   it("only brands with such a unit get the notice", async () => {

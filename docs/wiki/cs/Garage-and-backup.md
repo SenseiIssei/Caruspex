@@ -1,4 +1,4 @@
-<!-- en: 23d6b6d0 -->
+<!-- en: 52865af6 -->
 # Garáž a záloha
 
 Každé auto, které Caruspex viděl, dostane záznam v **Garáži** a obvykle se pozná podle VIN. Všechno zůstává ve vašem zařízení.
@@ -57,3 +57,9 @@ Karta **Kalibrace** vozidla sbírá naměřená data, ze kterých lze takovou k�
 Během jízdy sběrač zaznamenává hodnotu snímače před použitím jakékoli křivky, ukládá krátké úseky jízdy v pohybu a, odděleně, zastavení, při kterých se hodnota ustálila. Uložená naměřená data neobsahují datum, polohu ani VIN. Připojení demo a přehrávání nikdy nečtou ani nezapisují kalibrační data vozidla. **Smazat všechna data** odstraní i kalibrační data.
 
 Sběr běží na pozadí aplikace vždy, když je auto připojené, bez ohledu na otevřenou stránku. Na Androidu Caruspex při aktivním sběru také spustí službu na popředí s tichým trvalým oznámením, takže sběr pokračuje i po přepnutí aplikace nebo vypnutí obrazovky; služba se zastaví po odpojení nebo vypnutí sběru. Android 13 a novější jednou požádá o oprávnění k oznámením, aby bylo možné trvalé oznámení zobrazit. Spuštěný palubní počítač udržuje službu stejným způsobem a služba běží, dokud ji sběr nebo palubní počítač potřebuje. Nastavení **Pokračovat v běhu na pozadí** službu řídí a ve výchozím stavu je zapnuté.
+
+## Rezerva pod nulou
+
+Ukazatel je na nule dříve, než je nádrž prázdná. Caruspex si pamatuje, kolik paliva potom nejvýše ještě přišlo. Obě hodnoty jsou na kartě poznámky u auta a záloha je obsahuje. Po změně údaje ukazatele při prázdné nádrži nebo zdroje hladiny paliva zkontrolujte, zda rezerva stále platí.
+
+To není záruka. Auto se může zastavit dříve a palivové čerpadlo běžící nasucho se poškodí. Natankujte včas.

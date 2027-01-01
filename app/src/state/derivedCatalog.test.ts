@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BUILTIN_DERIVED_KEY_BASE, isDerivedKey } from "./derivedValues";
+import { BUILTIN_DERIVED_KEY_BASE, DERIVED_VALUE_COUNT, isDerivedKey } from "./derivedValues";
 import { derivedBoardValues, derivedRows } from "./derivedCatalog";
 
 describe("lifetime and truck derived catalog entries", () => {
@@ -20,6 +20,25 @@ describe("lifetime and truck derived catalog entries", () => {
     expect(derivedBoardValues().slice(30, 35).map((b) => b.ref)).toEqual(
       rows.map((r) => "pid:" + r.key),
     );
+  });
+});
+
+describe("fuel below empty", () => {
+  it("lists the 6 values last, each with the note that it is an estimate", () => {
+    const rows = derivedRows();
+    expect(rows).toHaveLength(DERIVED_VALUE_COUNT);
+    expect(rows.slice(48).map((r) => [r.name, r.unit])).toEqual([
+      ["FuelBelowEmpty", "l"],
+      ["FuelBelowEmptyPercent", "%"],
+      ["DistanceBelowEmpty", "km"],
+      ["FuelReserveBelowEmpty", "l"],
+      ["FuelReserveRemainingBelowEmpty", "l"],
+      ["DistanceReserveRemainingBelowEmpty", "km"],
+    ]);
+    for (const r of rows.slice(48)) {
+      expect(isDerivedKey(r.key)).toBe(true);
+      expect(r.note).toBeTruthy();
+    }
   });
 });
 

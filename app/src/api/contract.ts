@@ -71,6 +71,7 @@ import type {
   SharedRecording,
   StatusRow,
   UdsEcuRow,
+  FuelPrice,
   UpdateInfo,
   UpdateOutcome,
   LifetimeRow,
@@ -116,6 +117,9 @@ export interface Commands {
   // Asks GitHub for latest.json of the newest release once; null when up
   // to date or offline.
   check_for_update: Cmd<None, UpdateInfo | null>;
+  // The average of a country from the website of Caruspex (fuel_prices.rs).
+  // null without internet or without a price.
+  fuel_price: Cmd<{ country: string }, FuelPrice | null>;
   // Downloads the release check_for_update found, checks its signature and
   // installs it; progress comes as update_progress. Rejects with a message.
   install_update: Cmd<None, UpdateOutcome>;
@@ -341,7 +345,7 @@ export interface Commands {
   // hold over time goes on at the next measurement of this car (its id in the
   // garage, empty for one that is not in it).
   set_own_values: Cmd<
-    { values: { off: number[]; standIns: { pid: number; key: number; pack?: string; header?: string; request?: string; name?: string; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][]>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; carData?: Record<string, number | string>; derivedValues?: Record<string, number> } },
+    { values: { off: number[]; standIns: { pid: number; key: number; pack?: string; header?: string; request?: string; name?: string; always: boolean; factor: number; offset: number }[]; keep: number[]; car: string; lookupTables: Record<string, [number, number][]>; tankLitres?: number | null; engineFuel?: number | null; displacementLitres?: number | null; fuelEmptyReadingPercent?: number | null; fuelReserveBelowEmptyLitres?: number | null; carData?: Record<string, number | string>; derivedValues?: Record<string, number> } },
     void
   >;
   detect_fuel_source: Cmd<{ carId: string; brand: string; model: string; year: number; yearFrom: number; yearTo: number; family: boolean }, void>;
@@ -605,6 +609,8 @@ export interface Events {
   vehicle_info: { vin: string; freezeCode: string; freezeRows: LiveRow[] };
   vehicle_identified: VehicleIdentifiedEvent;
   fuel_source_detected: FuelSourceDetectedEvent;
+  // The tank of this car gave more fuel below empty than it ever did.
+  fuel_reserve_learned: { carId: string; litres: number; demo: boolean };
   supported_pids: { pids: number[] };
   // The same list as soon as it is known, also right after connecting.
   car_pids: { pids: number[] };

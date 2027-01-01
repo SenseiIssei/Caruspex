@@ -231,7 +231,7 @@ Le auto puramente elettriche non sono tenute a fornire dati sulle emissioni OBD-
 - Qualsiasi **cavo KKL (VAG 409.1)**. I cavi basati su FTDI o CP2102 sono molto più affidabili sulla K-Line dei
   cloni più economici; per KWP1281 si consiglia un FTDI FT232RL originale.
   Anche su un telefono Android con un adattatore OTG, solo in lettura (novità della 0.36, non ancora provato su un'auto).
-- L'**adattatore OpenDIAG** open source (ESP32-S3): ELM327 via USB e Bluetooth LE, e il suo driver J2534. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), scheda in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Non ancora provato su un'auto.
+- L'**adattatore OpenDIAG** open source (ESP32-S3): ELM327 via USB e Bluetooth LE, e il suo driver J2534. Firmware in [opendiag-firmware](https://github.com/maximus64/opendiag-firmware), scheda in [opendiag-hardware](https://github.com/maximus64/opendiag-hardware). Provato su auto via USB e Bluetooth LE, non ancora via J2534.
 
 Le interfacce proprietarie come Delphi DS150E, Autocom o VAS 5054A non sono supportate, non parlano ELM327.
 
@@ -313,8 +313,8 @@ Ciò che finora è stato davvero provato con Caruspex, elencato onestamente. Tut
 | BMW i4 G26 | Cavo di rete ENET | • 28 centraline con i loro guasti<br>• batteria ad alta tensione e contachilometri | valori OBD con questo cavo | 0.28.0 ([84e3c5b5](https://github.com/SenseiIssei/Caruspex/commit/84e3c5b5)), [#117](https://github.com/SenseiIssei/Caruspex/issues/117), [#119](https://github.com/SenseiIssei/Caruspex/issues/119), con registro |
 | Fiat Doblo, 2013, 1.6 Multijet | Vgate iCar Pro 2S, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) | singole centraline | 0.34.0, [#427](https://github.com/SenseiIssei/Caruspex/issues/427) |
 | Ford E-350, 1999, V10 | ELM327 v1.5, Bluetooth | valori in tempo reale, prontezza e guasti via OBD (l'auto non comunica il VIN) |  | 0.34.0, [#366](https://github.com/SenseiIssei/Caruspex/issues/366) |
-| Opel Combo E, 2020 | ELM327 v2.3, USB and Bluetooth LE | • VIN, prontezza e guasti via OBD<br>• guasti letti: motore, ABS | risponde solo a volte: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
-| Opel Zafira B, 2012 | ELM327 v2.3, Bluetooth LE | VIN, prontezza e guasti via OBD | singole centraline | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
+| Opel Combo E, 2020 | OpenDIAG, USB and Bluetooth LE | • VIN, prontezza e guasti via OBD<br>• guasti letti: motore, ABS | risponde solo a volte: ABS | 0.41.0, [#690](https://github.com/SenseiIssei/Caruspex/issues/690), [#692](https://github.com/SenseiIssei/Caruspex/issues/692) |
+| Opel Zafira B, 2012 | OpenDIAG, USB and Bluetooth LE | VIN, prontezza e guasti via OBD | singole centraline | 0.41.0, [#687](https://github.com/SenseiIssei/Caruspex/issues/687), [#689](https://github.com/SenseiIssei/Caruspex/issues/689) |
 | VW Golf IV, 2001, 1.6 (AZD) | Cavo KKL, VAG 409.1, CH340 | • guasti letti: motore, ABS, airbag, climatizzatore, quadro strumenti, sistema comfort<br>• guasti cancellati: motore, ABS, airbag, climatizzatore, sistema comfort | • risponde solo a volte: airbag, climatizzatore<br>• provato con una build propria dell'autore del rapporto, non ancora con una versione pubblicata | 0.39.0, [#605](https://github.com/SenseiIssei/Caruspex/issues/605) |
 | nessuna, test dell'adattatore senza auto | OBDLink con il chip STN2232 | chip, firmware e comandi riconosciuti |  |  |
 |  | tutti gli altri adattatori e interfacce |  | non ancora provati su un'auto vera |  |
