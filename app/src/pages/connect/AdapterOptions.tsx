@@ -4,6 +4,8 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Button, Check, Select, TextInput } from "../../components/ui";
 import { translator } from "../../i18n";
 import { isAndroid, isIos, isMobileApp, noKLineCable } from "../../lib/platform";
+import { call } from "../../api";
+import { demoClockOn, onDemoClockFlag } from "../../lib/demoClockFlag";
 import { endsTyping } from "../../lib/typing";
 import { BluetoothPermission, ModeChip, ObdlinkMxNote, RefreshButton } from "./parts";
 import { CAN_RATES, CAN_WIFI, canFdPossible, portLabel, type Mode, type StartConnect } from "./shared";
@@ -89,6 +91,29 @@ export function AdapterOptions({
     if (inUse) setMore(true);
   }, [inUse]);
   const truckPossible = mode !== "enet" && mode !== "replay" && mode !== "bmw";
+  const [clockOn, setClockOn] = useState(demoClockOn);
+  const [clockVehicle, setClockVehicle] = useState("");
+  const [clockRecording, setClockRecording] = useState(false);
+  useEffect(() => onDemoClockFlag(() => setClockOn(demoClockOn())), []);
+  useEffect(() => {
+    if (!clockOn) return;
+    let left = false;
+    void call("demo_clock_state").then((state) => {
+      if (left) return;
+      setClockVehicle(state.vehicle);
+      setClockRecording(state.recording);
+      if (state.recording) {
+        setMode("replay");
+        setReplayPath("");
+      } else {
+        setMode("demo");
+        setTruck(false);
+      }
+    });
+    return () => {
+      left = true;
+    };
+  }, [clockOn, setMode, setReplayPath, setTruck]);
   const rareChips = (
     <>
       {/* On a phone: the network of the car and the CAN interfaces that come over Wi-Fi. */}
@@ -128,6 +153,15 @@ export function AdapterOptions({
 
   return (
     <>
+      {clockOn ? (
+        <div className="connect-chips">
+          {clockRecording ? (
+            <ModeChip mode="replay" current={mode} icon="play" label={tr("Aufnahme")} onPick={setMode} />
+          ) : (
+            <ModeChip mode="demo" current={mode} icon="sparkles" label={tr("Demo-Auto")} onPick={setMode} />
+          )}
+        </div>
+      ) : (
       <div className="connect-chips">
         {isMobileApp ? bleChip : null}
         {isIos ? null : (
@@ -144,7 +178,8 @@ export function AdapterOptions({
         <ModeChip mode="demo" current={mode} icon="sparkles" label={tr("Demo-Auto")} onPick={setMode} />
         {pro ? rareChips : null}
       </div>
-      {pro ? (
+      )}
+      {clockOn ? null : pro ? (
         truckOption
       ) : (
         <details className="fold" open={more} onToggle={(e) => setMore(e.currentTarget.open)}>
@@ -189,7 +224,8 @@ export function AdapterOptions({
           </>
         ) : null}
 
-        {mode === "demo" && !truck ? <Suspense fallback={null}><DemoPackPicker /></Suspense> : null}
+        {mode === "demo" && !truck && !clockOn ? <Suspense fallback={null}><DemoPackPicker /></Suspense> : null}
+        {clockOn && clockVehicle ? <div className="subtle connect-demo-text">{clockVehicle}</div> : null}
 
         {mode === "demo" ? (
           <div className="subtle connect-demo-text">
@@ -207,6 +243,7 @@ export function AdapterOptions({
 
         {mode === "replay" ? (
           <>
+            {clockOn ? null : (
             <div className="connect-line">
               <TextInput
                 className="grow connect-field"
@@ -219,6 +256,7 @@ export function AdapterOptions({
                 {tr("Wählen")}
               </Button>
             </div>
+            )}
             <Check checked={replayRealTime} onChange={setReplayRealTime}>
               {tr("Im ursprünglichen Tempo abspielen")}
             </Check>
