@@ -5,6 +5,8 @@ use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 thread_local! {
+    /// When set, `sleep_ms` on this thread follows the demo clock.
+    static DEMO_SLEEP: std::cell::RefCell<Option<fn(u64)>> = const { std::cell::RefCell::new(None) };
     /// Microseconds of a simulated clock on this thread, or None: while a
     /// simulator runs here, the short pauses of the protocol code move its
     /// clock instead of the thread, so a slow machine cannot make a
@@ -73,7 +75,17 @@ pub fn pace(started: u64, millis: u64) {
     }
 }
 
+/// Routes `sleep_ms` on this thread through the demo clock, or clears that.
+pub fn set_demo_sleep(hook: Option<fn(u64)>) {
+    DEMO_SLEEP.with(|slot| *slot.borrow_mut() = hook);
+}
+
 pub fn sleep_ms(milliseconds: u64) {
+    let hook = DEMO_SLEEP.with(|slot| *slot.borrow());
+    if let Some(hook) = hook {
+        hook(milliseconds);
+        return;
+    }
     if virtual_now_us().is_some() {
         advance_virtual_us(milliseconds * 1000);
         return;

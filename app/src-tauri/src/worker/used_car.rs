@@ -315,6 +315,7 @@ impl Worker {
     // fault memory was last cleared, readiness, faults, a short health check
     // and the battery of electric cars, judged by analysis::used_car.
     pub(super) fn run_used_car_check(&mut self, papers_vin: &str) {
+        let _check = self.begin_demo_check();
         if self.truck_connected() {
             self.run_truck_used_check(papers_vin);
             return;

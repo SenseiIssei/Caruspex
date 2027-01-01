@@ -471,6 +471,11 @@ struct ClockInner {
     panel_rate_override: Option<Pacing>,
     processing_hold: Option<ProcessingHold>,
     pending_changes: Vec<PendingChange>,
+    /// Checks that are running. A check is part of the event, so the clock
+    /// becomes paused only after the check finishes.
+    check_depth: u32,
+    pause_pending: bool,
+    pause_effective_run_ns: Option<u64>,
     in_poll_round: bool,
     pending_sim_latency: Option<(SimLatency, Option<f64>)>,
     fast_forward_saved: Option<FastForwardSaved>,
@@ -482,7 +487,16 @@ struct ClockInner {
 
 impl ClockInner {
     fn is_paused(&self) -> bool {
-        !self.allow_move_while_paused && (self.user_paused || self.panel_open)
+        if self.allow_move_while_paused {
+            return false;
+        }
+        let paused = self.user_paused || self.panel_open;
+        // A pause requested while a check or computation is running takes
+        // effect only after that work finishes.
+        if paused && self.pause_pending && (self.check_depth > 0 || self.processing_hold.is_some()) {
+            return false;
+        }
+        paused
     }
 
     fn current_ns_at(&self, wall_now: Instant) -> Result<u64, String> {
@@ -625,6 +639,9 @@ impl DemoRunClock {
                 panel_rate_override: None,
                 processing_hold: None,
                 pending_changes: Vec::new(),
+                check_depth: 0,
+                pause_pending: false,
+                pause_effective_run_ns: None,
                 in_poll_round: false,
                 pending_sim_latency: None,
                 fast_forward_saved: None,
@@ -986,9 +1003,16 @@ impl DemoRunClock {
                 }
             }
         };
-        let pending = std::mem::take(&mut inner.pending_changes);
-        for change in pending {
-            let _ = inner.apply_change_now(change, wall_now);
+        if inner.check_depth == 0 {
+            let pending = std::mem::take(&mut inner.pending_changes);
+            for change in pending {
+                let pause = matches!(change, PendingChange::Pause);
+                let _ = inner.apply_change_now(change, wall_now);
+                if pause {
+                    inner.pause_pending = false;
+                    inner.pause_effective_run_ns = Some(inner.anchor_run_ns);
+                }
+            }
         }
         Ok(outcome)
     }
@@ -1220,21 +1244,62 @@ impl DemoRunClock {
     pub fn pause(&self) -> Result<(), String> {
         let _wake = WakeOnDrop(self);
         let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
-        if inner.processing_hold.is_some() {
+        if inner.processing_hold.is_some() || inner.check_depth > 0 {
+            inner.pending_changes.retain(|c| !matches!(c, PendingChange::Pause | PendingChange::Resume));
             inner.pending_changes.push(PendingChange::Pause);
+            inner.pause_pending = true;
             return Ok(());
         }
-        inner.apply_change_now(PendingChange::Pause, Instant::now())
+        inner.pause_pending = false;
+        inner.apply_change_now(PendingChange::Pause, Instant::now())?;
+        inner.pause_effective_run_ns = Some(inner.anchor_run_ns);
+        Ok(())
     }
 
     pub fn resume(&self) -> Result<(), String> {
         let _wake = WakeOnDrop(self);
         let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
-        if inner.processing_hold.is_some() {
-            inner.pending_changes.push(PendingChange::Resume);
-            return Ok(());
-        }
+        // Resume restarts the clock now, including a pause that has not taken effect yet.
+        inner.pending_changes.retain(|c| !matches!(c, PendingChange::Pause | PendingChange::Resume));
+        inner.pause_pending = false;
         inner.apply_change_now(PendingChange::Resume, Instant::now())
+    }
+
+    /// A check is part of the current event. Pause waits until the check finishes.
+    pub fn begin_check(&self) {
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+        inner.check_depth = inner.check_depth.saturating_add(1);
+    }
+
+    pub fn end_check(&self) {
+        let _wake = WakeOnDrop(self);
+        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+        inner.check_depth = inner.check_depth.saturating_sub(1);
+        if inner.check_depth == 0 && inner.processing_hold.is_none() {
+            let pending = std::mem::take(&mut inner.pending_changes);
+            let wall_now = Instant::now();
+            for change in pending {
+                let pause = matches!(change, PendingChange::Pause);
+                let _ = inner.apply_change_now(change, wall_now);
+                if pause {
+                    inner.pause_effective_run_ns = Some(inner.anchor_run_ns);
+                }
+            }
+            if inner.pause_pending {
+                inner.pause_pending = false;
+                if inner.user_paused || inner.panel_open {
+                    inner.pause_effective_run_ns = Some(inner.anchor_run_ns);
+                }
+            }
+        }
+    }
+
+    pub fn pause_pending(&self) -> bool {
+        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).pause_pending
+    }
+
+    pub fn pause_effective_run_ns(&self) -> Option<u64> {
+        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).pause_effective_run_ns
     }
 
     pub fn set_rate(&self, pacing: Pacing) -> Result<(), String> {
@@ -1286,6 +1351,9 @@ impl DemoRunClock {
         let wall_now = Instant::now();
         let _ = inner.reanchor(wall_now)?;
         inner.panel_open = true;
+        if inner.check_depth > 0 || inner.processing_hold.is_some() {
+            inner.pause_pending = true;
+        }
         inner.panel_pause_override = None;
         inner.panel_rate_override = None;
         Ok(())
@@ -1341,6 +1409,48 @@ impl DemoRunClock {
         AllowMoveWhilePaused {
             clock: self.clone(),
             active: was_paused,
+        }
+    }
+
+    /// Advances run time by a simulated wait, or waits while the clock is paused.
+    /// At a fixed rate the wait follows wall time, scaled by the rate.
+    pub fn sleep_run_ms(&self, milliseconds: u64) {
+        let delta_ns = milliseconds.saturating_mul(1_000_000);
+        loop {
+            let paused = {
+                let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+                inner.is_paused()
+            };
+            if paused {
+                self.sleep_while_paused(None);
+                continue;
+            }
+            let pacing = {
+                let inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+                inner.timing.pacing
+            };
+            match pacing {
+                Pacing::Max => {
+                    let _wake = WakeOnDrop(self);
+                    let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+                    if inner.is_paused() {
+                        continue;
+                    }
+                    let cur = inner.anchor_run_ns;
+                    let next = cur.saturating_add(delta_ns);
+                    inner.set_anchor(next, Instant::now());
+                    return;
+                }
+                Pacing::Rate(rate) => {
+                    let wall_ms = if rate > 0.0 {
+                        (milliseconds as f64 / rate).ceil() as u64
+                    } else {
+                        milliseconds
+                    };
+                    std::thread::sleep(std::time::Duration::from_millis(wall_ms));
+                    return;
+                }
+            }
         }
     }
 

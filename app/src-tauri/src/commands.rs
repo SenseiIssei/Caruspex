@@ -2799,6 +2799,8 @@ fn demo_clock_state_payload(clock: &caruspex_demo::DemoRunClock) -> Value {
             caruspex_demo::Pacing::Max => serde_json::json!("max"),
         },
         "paused": snap.paused,
+        "pause_pending": clock.pause_pending(),
+        "pause_effective_run_time": clock.pause_effective_run_ns().map(|ns| ns as f64 / 1_000_000_000.0),
         "panel_open": snap.panel_open,
         "run_time": snap.run_time_s,
         "run_time_ns": snap.run_time_ns,
@@ -2816,7 +2818,7 @@ fn demo_clock_state_payload(clock: &caruspex_demo::DemoRunClock) -> Value {
 }
 
 /// Sets the preset and optional overrides; answers with the effective settings.
-#[tauri::command]
+#[tauri::command(async)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn demo_clock_timing(
     state: State<'_, AppState>,
@@ -2841,7 +2843,7 @@ pub(crate) fn demo_clock_timing(
 }
 
 /// Sets the rate, a positive number or "max".
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn demo_clock_speed(state: State<'_, AppState>, rate: Value) -> Result<Value> {
     let rate = match rate {
         Value::String(s) => s,
@@ -2854,15 +2856,22 @@ pub(crate) fn demo_clock_speed(state: State<'_, AppState>, rate: Value) -> Resul
 }
 
 /// Pauses (\`paused\` true) or resumes the demo clock.
-#[tauri::command]
+/// Goes straight to the clock, not through the work queue.
+#[tauri::command(async)]
 pub(crate) fn demo_clock_pause(state: State<'_, AppState>, paused: bool) -> Result<Value> {
-    demo_clock_request(&state, |reply| {
-        crate::worker::demo_harness::DemoClockRequest::Pause { paused, reply }
-    })
+    let Some(clock) = state.demo_clock.as_ref() else {
+        return Err("the app was not started with --demo-clock".to_string());
+    };
+    if paused {
+        clock.pause()?;
+    } else {
+        clock.resume()?;
+    }
+    Ok(demo_clock_state_payload(clock))
 }
 
 /// Jumps forward by \`seconds\`. A jump distorts the simulation.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn demo_clock_jump(state: State<'_, AppState>, seconds: f64) -> Result<Value> {
     demo_clock_request(&state, |reply| {
         crate::worker::demo_harness::DemoClockRequest::Jump { seconds, reply }
@@ -2870,7 +2879,7 @@ pub(crate) fn demo_clock_jump(state: State<'_, AppState>, seconds: f64) -> Resul
 }
 
 /// Fast forward by \`by\` seconds or to run time \`to\`.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn demo_clock_fast_forward(
     state: State<'_, AppState>,
     by: Option<f64>,
@@ -2886,7 +2895,7 @@ pub(crate) fn demo_clock_fast_forward(
 }
 
 /// Runs exactly one scheduled event.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn demo_clock_step(state: State<'_, AppState>) -> Result<Value> {
     demo_clock_request(&state, crate::worker::demo_harness::DemoClockRequest::Step)
 }
@@ -2894,7 +2903,7 @@ pub(crate) fn demo_clock_step(state: State<'_, AppState>) -> Result<Value> {
 /// Opens or closes the manual time control panel; opening pauses the clock.
 /// \`paused\` and \`rate\` record a Pause/Resume press or a rate choice made in
 /// the open panel.
-#[tauri::command]
+#[tauri::command(async)]
 pub(crate) fn demo_clock_panel(
     state: State<'_, AppState>,
     open: Option<bool>,
@@ -2902,9 +2911,13 @@ pub(crate) fn demo_clock_panel(
     rate: Option<Value>,
 ) -> Result<Value> {
     if let Some(p) = paused {
-        demo_clock_request(&state, |reply| {
-            crate::worker::demo_harness::DemoClockRequest::PanelPause { paused: p, reply }
-        })?;
+        let Some(clock) = state.demo_clock.as_ref() else {
+            return Err("the app was not started with --demo-clock".to_string());
+        };
+        clock.panel_set_pause(p);
+        if open.is_none() && rate.is_none() {
+            return Ok(demo_clock_state_payload(clock));
+        }
     }
     if let Some(rate) = rate {
         let rate = match rate {

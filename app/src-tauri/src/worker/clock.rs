@@ -111,3 +111,18 @@ pub(super) fn sample_seconds() -> f64 {
 pub(super) fn set(time: Option<Instant>) {
     SET.set(time);
 }
+
+fn demo_sleep_ms(milliseconds: u64) {
+    let clock = DEMO_CLOCK.with(|slot| slot.borrow().clone());
+    if let Some(clock) = clock {
+        clock.sleep_run_ms(milliseconds);
+    }
+}
+
+pub(super) fn install_demo_sleep(on: bool) {
+    if on {
+        caruspex_link::timing::set_demo_sleep(Some(demo_sleep_ms));
+    } else {
+        caruspex_link::timing::set_demo_sleep(None);
+    }
+}

@@ -735,6 +735,7 @@ impl Drop for Worker {
         if self.demo_clock.is_some() {
             clock::set_poll_round_time(None);
             clock::set_demo_clock(None);
+            clock::install_demo_sleep(false);
             caruspex_link::hardware_guard::demo_clock_hardware_block_ended();
         }
     }
@@ -932,6 +933,7 @@ impl Worker {
         config: crate::demo_config::DemoStartupConfig,
     ) {
         clock::set_demo_clock(Some(clock.clone()));
+        clock::install_demo_sleep(true);
         caruspex_link::hardware_guard::demo_clock_hardware_block_started();
         let vc_ns = clock.clone();
         self.elm.set_virtual_clock(Arc::new(move || vc_ns.now_ns()));
@@ -1023,6 +1025,15 @@ impl Worker {
             &vehicle,
             recording,
         );
+    }
+
+    fn begin_demo_check(&self) -> DemoCheckGuard {
+        if let Some(clock) = &self.demo_clock {
+            clock.begin_check();
+            DemoCheckGuard(Some(clock.clone()))
+        } else {
+            DemoCheckGuard(None)
+        }
     }
 
     pub(crate) fn demo_clock_active(&self) -> bool {
@@ -1347,6 +1358,7 @@ impl Worker {
     pub fn run(mut self, rx: Receiver<Job>) {
         if let Some(vc) = &self.demo_clock {
             clock::set_demo_clock(Some(vc.clone()));
+            clock::install_demo_sleep(true);
         }
         loop {
             let job = if let Some(vc) = self.demo_clock.clone() {
@@ -1948,5 +1960,15 @@ fn scan_finished_event(job: &Job) -> Option<(&'static str, Value)> {
         Job::ReadCarValues(_) => Some(("car_values_finished", json!({ "cancelled": true }))),
         Job::ScanBle { .. } => Some(("ble_scan_finished", json!({ "devices": [], "error": "" }))),
         _ => None,
+    }
+}
+
+struct DemoCheckGuard(Option<caruspex_demo::DemoRunClock>);
+
+impl Drop for DemoCheckGuard {
+    fn drop(&mut self) {
+        if let Some(clock) = &self.0 {
+            clock.end_check();
+        }
     }
 }

@@ -231,6 +231,7 @@ impl Worker {
     /// The health check of a truck: lamps and faults, the counters, then
     /// `seconds` of broadcast values.
     pub(super) fn run_truck_health_check(&mut self, seconds: i32) {
+        let _check = self.begin_demo_check();
         self.stop_live();
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);
@@ -299,6 +300,7 @@ impl Worker {
     /// unit, the odometers, hours, idle and fuel counters, DM21, faults and
     /// a short health check.
     pub(super) fn run_truck_used_check(&mut self, papers_vin: &str) {
+        let _check = self.begin_demo_check();
         self.stop_live();
         self.cancel.store(false, Ordering::SeqCst);
         self.busy(true);
