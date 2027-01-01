@@ -1761,6 +1761,8 @@ export interface CheckFile {
   report: string;
   // Lines of the raw log.
   lines: number;
+  // Why the raw log ends before the check did, empty if it does not.
+  early: string;
 }
 
 export interface ProblemReports {
