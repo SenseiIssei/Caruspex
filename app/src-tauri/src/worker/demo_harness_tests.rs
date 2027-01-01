@@ -470,11 +470,7 @@ fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
     timing.app_processing = AppProcessing::Zero;
     let mut h = DemoHarness::new(DemoVehicleChoice::Builtin, timing, Some(file.text()));
     if debug {
-        h.worker
-            .demo_config
-            .as_mut()
-            .unwrap()
-            .debug_clock_events = true;
+        h.worker.demo_config.as_mut().unwrap().debug_clock_events = true;
     } else {
         assert!(!h.worker.demo_config.as_ref().unwrap().debug_clock_events);
     }
@@ -515,15 +511,13 @@ fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
     assert_eq!(script_events(), 3, "the idle stretch reached every time");
     assert_eq!(state["paused"], true);
     assert!(state["run_time"].as_f64().unwrap() >= 3.0);
-    let events = sink
-        .events
+    sink.events
         .lock()
         .unwrap()
         .iter()
         .filter(|(e, _)| e == "demo_clock")
         .map(|(_, v)| v.clone())
-        .collect();
-    events
+        .collect()
 }
 
 #[test]
