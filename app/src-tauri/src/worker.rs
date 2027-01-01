@@ -1002,7 +1002,6 @@ impl Worker {
         self.demo_replay.as_ref().map(|r| r.pass())
     }
 
-
     fn publish_demo_clock_view(&self) {
         let Some(vc) = &self.demo_clock else {
             return;

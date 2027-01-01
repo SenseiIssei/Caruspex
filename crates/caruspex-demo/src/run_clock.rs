@@ -576,7 +576,6 @@ impl ClockInner {
 }
 
 /// Shared controllable virtual clock. All clones refer to the same clock.
-#[derive(Clone)]
 struct ClockShared {
     inner: Mutex<ClockInner>,
     /// Held by a thread that is about to sleep until the clock changes.
@@ -613,22 +612,22 @@ impl DemoRunClock {
         timing.validate()?;
         Ok(Self(Arc::new(ClockShared {
             inner: Mutex::new(ClockInner {
-            anchor_run_ns: 0,
-            anchor_wall: Instant::now(),
-            base_app_secs,
-            start_date_unix_secs,
-            timing,
-            user_paused: false,
-            panel_open: false,
-            panel_pause_override: None,
-            panel_rate_override: None,
-            processing_hold: None,
-            pending_changes: Vec::new(),
-            in_poll_round: false,
-            pending_sim_latency: None,
-            fast_forward_saved: None,
-            app_busy_depth: 0,
-            schedule_log: ScheduleLog::new(),
+                anchor_run_ns: 0,
+                anchor_wall: Instant::now(),
+                base_app_secs,
+                start_date_unix_secs,
+                timing,
+                user_paused: false,
+                panel_open: false,
+                panel_pause_override: None,
+                panel_rate_override: None,
+                processing_hold: None,
+                pending_changes: Vec::new(),
+                in_poll_round: false,
+                pending_sim_latency: None,
+                fast_forward_saved: None,
+                app_busy_depth: 0,
+                schedule_log: ScheduleLog::new(),
             }),
             wake: Mutex::new(()),
             changed: Condvar::new(),
@@ -705,11 +704,19 @@ impl DemoRunClock {
     }
 
     pub fn is_paused(&self) -> bool {
-        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).is_paused()
+        self.0
+            .inner
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_paused()
     }
 
     pub fn is_panel_open(&self) -> bool {
-        self.0.inner.lock().unwrap_or_else(|e| e.into_inner()).panel_open
+        self.0
+            .inner
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .panel_open
     }
 
     pub fn snapshot(&self) -> DemoClockSnapshot {
@@ -1257,6 +1264,7 @@ impl DemoRunClock {
         let mut next = DemoTiming::preset(preset);
         let existing_profile = self
             .0
+            .inner
             .lock()
             .unwrap_or_else(|e| e.into_inner())
             .timing
@@ -1342,20 +1350,28 @@ impl DemoRunClock {
             return;
         }
         drop(inner);
-        let _wake = self
-            .0
-            .changed
-            .wait(wake)
-            .unwrap_or_else(|e| e.into_inner());
+        let _wake = self.0.changed.wait(wake).unwrap_or_else(|e| e.into_inner());
     }
 
     /// Records the connection and recording pass the interface shows, so a
     /// state read does not have to ask the worker.
     pub fn publish_view(&self, connected: bool, pass: Option<u64>, vehicle: &str, recording: bool) {
-        self.0.published_connected.store(connected, Ordering::SeqCst);
-        *self.0.published_pass.lock().unwrap_or_else(|e| e.into_inner()) = pass;
-        *self.0.published_vehicle.lock().unwrap_or_else(|e| e.into_inner()) = vehicle.to_string();
-        self.0.published_recording.store(recording, Ordering::SeqCst);
+        self.0
+            .published_connected
+            .store(connected, Ordering::SeqCst);
+        *self
+            .0
+            .published_pass
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = pass;
+        *self
+            .0
+            .published_vehicle
+            .lock()
+            .unwrap_or_else(|e| e.into_inner()) = vehicle.to_string();
+        self.0
+            .published_recording
+            .store(recording, Ordering::SeqCst);
     }
 
     pub fn published_connected(&self) -> bool {
@@ -1363,7 +1379,11 @@ impl DemoRunClock {
     }
 
     pub fn published_pass(&self) -> Option<u64> {
-        *self.0.published_pass.lock().unwrap_or_else(|e| e.into_inner())
+        *self
+            .0
+            .published_pass
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
     }
 
     pub fn published_vehicle(&self) -> String {
@@ -1510,7 +1530,7 @@ pub struct AppWorkGuard(DemoRunClock);
 impl Drop for AppWorkGuard {
     fn drop(&mut self) {
         let _wake = WakeOnDrop(&self.0);
-        let mut inner = self.0.inner.lock().unwrap_or_else(|e| e.into_inner());
+        let mut inner = self.0.0.inner.lock().unwrap_or_else(|e| e.into_inner());
         let wall_now = Instant::now();
         let _ = inner.reanchor(wall_now);
         inner.app_busy_depth = inner.app_busy_depth.saturating_sub(1);
@@ -1847,7 +1867,10 @@ mod tests {
                 before
             );
         }
-        assert!(done_rx.try_recv().is_err(), "paused wait returned while paused");
+        assert!(
+            done_rx.try_recv().is_err(),
+            "paused wait returned while paused"
+        );
         clock.resume().unwrap();
         let result = done_rx
             .recv_timeout(Duration::from_secs(8))
