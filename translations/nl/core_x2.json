@@ -145,5 +145,5 @@
  "c3605": "De catalogus heeft het model bij dit framenummer nog niet.",
  "c3606": "De OpenDIAG-adapter heeft geen dataport (poort 0).",
  "c3607": "De opvraagcyclus is sneller ingesteld dan de auto kan leveren: een ronde duurde %1 s, de instelling geeft %2 s.",
- "c3608": "Meerdere waarden hebben dezelfde naam, daarom wordt geen ervan gevolgd: %1."
+ "c3608": "Meerdere waarden hebben dezelfde naam: %1."
 }

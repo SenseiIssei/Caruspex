@@ -731,7 +731,7 @@
  },
 {
  "id": "c3608",
- "de": "Mehrere Werte heißen gleich, daher wird keinem davon gefolgt: %1.",
- "en": "Several values have the same name, so none of them is followed: %1."
+ "de": "Mehrere Werte heißen gleich: %1.",
+ "en": "Several values have the same name: %1."
 }
 ]

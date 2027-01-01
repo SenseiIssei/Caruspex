@@ -145,5 +145,5 @@
  "c3605": "Model k tomuto číslu rámu katalog zatím nemá.",
  "c3606": "Adaptér OpenDIAG nemá datový port (port 0).",
  "c3607": "Cyklus dotazování je nastaven rychleji, než auto dokáže dodat: jedno kolo trvalo %1 s, nastavení dává %2 s.",
- "c3608": "Několik hodnot má stejný název, proto se žádná z nich nesleduje: %1."
+ "c3608": "Několik hodnot má stejný název: %1."
 }

@@ -145,5 +145,5 @@
  "c3605": "Katalog belum memiliki model untuk nomor rangka ini.",
  "c3606": "Adaptor OpenDIAG tidak punya port data (port 0).",
  "c3607": "Siklus polling diatur lebih cepat daripada yang dapat diberikan mobil: satu putaran memakan %1 dtk, pengaturan memberi %2 dtk.",
- "c3608": "Beberapa nilai memiliki nama yang sama, sehingga tidak satu pun diikuti: %1."
+ "c3608": "Beberapa nilai memiliki nama yang sama: %1."
 }

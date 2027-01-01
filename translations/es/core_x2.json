@@ -145,5 +145,5 @@
  "c3605": "El catálogo aún no tiene el modelo de este número de bastidor.",
  "c3606": "El adaptador OpenDIAG no tiene puerto de datos (puerto 0).",
  "c3607": "El ciclo de consulta está configurado más rápido de lo que el coche puede entregar: una ronda tardó %1 s, la configuración da %2 s.",
- "c3608": "Varios valores tienen el mismo nombre, por lo que no se sigue ninguno de ellos: %1."
+ "c3608": "Varios valores tienen el mismo nombre: %1."
 }

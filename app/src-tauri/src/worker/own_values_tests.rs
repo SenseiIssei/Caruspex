@@ -2826,7 +2826,7 @@ fn an_interval_of_zero_starts_at_five_seconds_and_stretches_without_a_warning() 
 }
 
 #[test]
-fn following_chains_refuses_to_choose_between_values_of_the_same_name() {
+fn following_chains_warns_once_about_values_of_the_same_name_and_follows_as_before() {
     const SECOND: i32 = USER_KEY_BASE + 10;
     for through_chain in [false, true] {
         let (mut worker, sink) = worker();
@@ -2846,10 +2846,10 @@ fn following_chains_refuses_to_choose_between_values_of_the_same_name() {
             .push(pid(SECOND, " oil LEVEL ", "220101", "A"));
         worker.rebuild_chains();
         // Only the first value comes into the round; the saved one still
-        // makes the name unclear.
+        // makes the name unclear. The first value is still followed.
         for _ in 0..2 {
             let (_, readings, _) = worker.ask_custom(&[TWICE]);
-            assert!(!readings[0].answered, "{readings:?}");
+            assert!(readings[0].answered, "{readings:?}");
         }
         let events = sink.take();
         let logs: Vec<String> = Collect::named(&events, "log_line")
@@ -2863,7 +2863,8 @@ fn following_chains_refuses_to_choose_between_values_of_the_same_name() {
             "{logs:?}"
         );
 
-        // Both in the round, in either order, is no clearer.
+        // Both in the round: a formula follows the first one of the round,
+        // a chain the one the saved list settled.
         let list = worker.user_pids.lock().unwrap().clone();
         for reversed in [false, true] {
             let mut round = list.clone();
@@ -2873,12 +2874,24 @@ fn following_chains_refuses_to_choose_between_values_of_the_same_name() {
             let mut readings = vec![caruspex_record::CustomReading::default(); round.len()];
             let mut asks = caruspex_record::RoundAsks::default();
             asks.own.insert(OIL, caruspex_record::AskOutcome::Value);
-            asks.own.insert(SECOND, caruspex_record::AskOutcome::Value);
+            asks.own.insert(SECOND, caruspex_record::AskOutcome::Silent);
             let at = round.iter().position(|p| p.key == TWICE).unwrap();
-            readings[at].answered = true;
             worker.follow_chains_for_answered(&round, &mut readings, &asks);
-            assert!(!readings[at].answered, "{readings:?}");
+            let expected = through_chain || !reversed;
+            assert_eq!(
+                readings[at].answered, expected,
+                "through chain {through_chain}, reversed {reversed}: {readings:?}"
+            );
         }
+        // The other order is the same set of values: no second warning.
+        let events = sink.take();
+        assert!(
+            Collect::named(&events, "log_line")
+                .iter()
+                .filter_map(|e| e["line"].as_str())
+                .all(|line| !(line.contains("221001") && line.contains("220101"))),
+            "{events:?}"
+        );
 
         worker.user_pids.lock().unwrap().retain(|p| p.key != SECOND);
         worker.rebuild_chains();

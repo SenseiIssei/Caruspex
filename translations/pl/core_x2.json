@@ -145,5 +145,5 @@
  "c3605": "Katalog nie ma jeszcze modelu dla tego numeru ramy.",
  "c3606": "Adapter OpenDIAG nie ma portu danych (port 0).",
  "c3607": "Cykl odpytywania jest ustawiony szybciej, niż samochód może dostarczyć: jedna runda trwała %1 s, ustawienie daje %2 s.",
- "c3608": "Kilka wartości ma tę samą nazwę, dlatego żadna z nich nie jest śledzona: %1."
+ "c3608": "Kilka wartości ma tę samą nazwę: %1."
 }
