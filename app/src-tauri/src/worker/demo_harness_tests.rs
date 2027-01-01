@@ -44,6 +44,15 @@ struct DemoHarness {
 
 impl DemoHarness {
     fn new(vehicle: DemoVehicleChoice, timing: DemoTiming, script: Option<String>) -> Self {
+        Self::with_debug(vehicle, timing, script, false)
+    }
+
+    fn with_debug(
+        vehicle: DemoVehicleChoice,
+        timing: DemoTiming,
+        script: Option<String>,
+        debug_clock_events: bool,
+    ) -> Self {
         let sink = Arc::new(CaptureSink::default());
         let mut worker = Worker::new(sink.clone(), Arc::new(AtomicBool::new(false)));
         let clock = DemoRunClock::new(timing.clone(), app_seconds(), 1_700_000_000).unwrap();
@@ -55,7 +64,7 @@ impl DemoHarness {
             script,
             record_costs: None,
             log_scheduling: false,
-            debug_clock_events: false,
+            debug_clock_events,
             connect_at_start: false,
         };
         worker.install_demo_clock(clock.clone(), cfg);
@@ -342,7 +351,12 @@ fn run_scripted(rate: Pacing, idle: IdleMode, name: &str) -> Vec<(i64, i32, f64)
         pacing: rate,
         cost_profile: Some(CostProfile::constant_ms(2.0).unwrap()),
     };
-    let mut h = DemoHarness::new(DemoVehicleChoice::Builtin, timing, Some(script.text()));
+    let mut h = DemoHarness::with_debug(
+        DemoVehicleChoice::Builtin,
+        timing,
+        Some(script.text()),
+        true,
+    );
     h.clock.set_scheduling_log(true);
     h.clock.set_scheduling_log_stderr(false);
     // Drive the run: step from event to event until nothing is scheduled or past 13 s.
@@ -394,10 +408,11 @@ fn jump_skips_script_commands_inside_the_span() {
         "demo-clock-c3-jump.json",
         r#"[{"at_s": 5, "set_engine_off": true}, {"at_s": 20, "set_engine_off": false}]"#,
     );
-    let mut h = DemoHarness::new(
+    let mut h = DemoHarness::with_debug(
         DemoVehicleChoice::Builtin,
         DemoTiming::preset(Preset::SequencingOnly),
         Some(script.text()),
+        true,
     );
     h.worker.jump_demo_clock(10.0).unwrap();
     let events = h.events("demo_script_event");
@@ -468,7 +483,12 @@ fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
     );
     let mut timing = DemoTiming::preset(Preset::Measure);
     timing.app_processing = AppProcessing::Zero;
-    let mut h = DemoHarness::new(DemoVehicleChoice::Builtin, timing, Some(file.text()));
+    let mut h = DemoHarness::with_debug(
+        DemoVehicleChoice::Builtin,
+        timing,
+        Some(file.text()),
+        debug,
+    );
     if debug {
         h.worker.demo_config.as_mut().unwrap().debug_clock_events = true;
     } else {
@@ -491,7 +511,7 @@ fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
     let worker = h.worker;
     let thread = std::thread::spawn(move || worker.run(rx));
     let started = std::time::Instant::now();
-    while !(clock.is_paused() && script_events() >= 3)
+    while !clock.is_paused()
         && started.elapsed() < std::time::Duration::from_secs(10)
     {
         std::thread::sleep(std::time::Duration::from_millis(5));
@@ -508,7 +528,15 @@ fn clock_events_of_idle_stretch(debug: bool) -> Vec<Value> {
     tx.send(Job::Shutdown).unwrap();
     thread.join().unwrap();
 
-    assert_eq!(script_events(), 3, "the idle stretch reached every time");
+    if debug {
+        assert_eq!(script_events(), 3, "the idle stretch reached every time");
+    } else {
+        assert_eq!(
+            script_events(),
+            0,
+            "script events are a detailed log and stay off outside debugging mode"
+        );
+    }
     assert_eq!(state["paused"], true);
     assert!(state["run_time"].as_f64().unwrap() >= 3.0);
     sink.events
@@ -545,4 +573,39 @@ fn idle_stretch_writes_clock_events_in_clock_debugging_mode() {
         );
     }
     assert!(times.iter().any(|t| *t >= 3.0), "{events:?}");
+}
+
+#[test]
+fn script_event_log_is_appended_only_in_debugging_mode() {
+    let file = script_file(
+        "demo-clock-script-event-log.json",
+        r#"[
+          {"at_s": 1, "set_rate": 1},
+          {"at_s": 2, "set_rate": 1}
+        ]"#,
+    );
+    let events_path = std::path::PathBuf::from(format!("{}.events.jsonl", file.0.display()));
+    std::fs::write(&events_path, "old run\n").unwrap();
+    let timing = DemoTiming::preset(Preset::Measure);
+    let mut off = DemoHarness::new(
+        DemoVehicleChoice::Builtin,
+        timing.clone(),
+        Some(file.text()),
+    );
+    off.worker.jump_demo_clock(3.0).unwrap();
+    assert!(off.events("demo_script_event").is_empty());
+    assert_eq!(std::fs::read_to_string(&events_path).unwrap(), "old run\n");
+
+    let mut on = DemoHarness::with_debug(
+        DemoVehicleChoice::Builtin,
+        timing,
+        Some(file.text()),
+        true,
+    );
+    on.worker.jump_demo_clock(3.0).unwrap();
+    let logged = on.events("demo_script_event");
+    assert_eq!(logged.len(), 2, "{logged:?}");
+    let text = std::fs::read_to_string(&events_path).unwrap();
+    assert!(!text.contains("old run"), "{text}");
+    assert_eq!(text.lines().count(), 2, "{text}");
 }

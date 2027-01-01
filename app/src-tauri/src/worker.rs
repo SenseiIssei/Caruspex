@@ -991,7 +991,7 @@ impl Worker {
 
         self.demo_vehicle = vehicle;
         self.demo_replay = replay;
-        clock.set_scheduling_log(config.log_scheduling);
+        clock.set_scheduling_log(config.log_scheduling || config.debug_clock_events);
         self.demo_scheduler.attach_log(clock.schedule_log());
         self.demo_clock = Some(clock);
         self.demo_config = Some(config);

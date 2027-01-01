@@ -210,7 +210,17 @@ impl Worker {
         if let Some(path) = cfg.script.clone() {
             match crate::demo_script::load_script(&path) {
                 Ok(commands) => {
-                    self.harness.script_path = Some(path);
+                    self.harness.script_path = Some(path.clone());
+                    if cfg.debug_clock_events {
+                        // Start this run's event log empty, then append each event.
+                        match std::fs::write(format!("{path}.events.jsonl"), "") {
+                            Ok(()) => {}
+                            Err(error) => self.emit(
+                                "demo_clock_error",
+                                json!({ "error": format!("cannot write the script event log: {error}") }),
+                            ),
+                        }
+                    }
                     for command in commands {
                         match command.at_ns {
                             None => {
@@ -266,22 +276,34 @@ impl Worker {
         if let Some(error) = error {
             event["error"] = json!(error);
         }
+        // The script event list and its file are detailed logs. They are kept
+        // only in the clock debugging mode, and then they are not capped.
+        if !self
+            .demo_config
+            .as_ref()
+            .is_some_and(|c| c.debug_clock_events)
+        {
+            return;
+        }
         self.emit("demo_script_event", event.clone());
-        self.harness.events.push(event);
-        self.write_script_events();
+        self.harness.events.push(event.clone());
+        self.append_script_event(&event);
     }
 
-    /// Writes the script event log next to the script, as \`<script>.events.jsonl\`.
-    fn write_script_events(&self) {
+    /// Appends one script event next to the script, in \`<script>.events.jsonl\`.
+    fn append_script_event(&self, event: &Value) {
         let Some(path) = &self.harness.script_path else {
             return;
         };
-        let mut out = String::new();
-        for event in &self.harness.events {
-            out.push_str(&event.to_string());
-            out.push('\n');
-        }
-        if let Err(error) = std::fs::write(format!("{path}.events.jsonl"), out) {
+        let result = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(format!("{path}.events.jsonl"))
+            .and_then(|mut file| {
+                use std::io::Write;
+                writeln!(file, "{event}")
+            });
+        if let Err(error) = result {
             self.emit(
                 "demo_clock_error",
                 json!({ "error": format!("cannot write the script event log: {error}") }),
