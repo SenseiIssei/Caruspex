@@ -1672,9 +1672,16 @@ pub(crate) fn remove_custom_pid(state: State<'_, AppState>, key: i32) -> Result<
         .lock()
         .map_err(|_| "user custom PIDs lock poisoned".to_string())?;
     let removed = crate::custom_pids::remove(&mut list, key);
+    let saved = if removed {
+        crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list)
+    } else {
+        Ok(())
+    };
+    drop(list);
     if removed {
-        crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list)?;
+        state.worker.send(crate::worker::Job::CustomPidsRemoved);
     }
+    saved?;
     Ok(removed)
 }
 
@@ -1685,7 +1692,10 @@ pub(crate) fn clear_custom_pids(state: State<'_, AppState>) -> Result<()> {
         .lock()
         .map_err(|_| "user custom PIDs lock poisoned".to_string())?;
     list.clear();
-    crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list)
+    let saved = crate::custom_pids::save(&crate::custom_pids::path(&state.config_dir), &list);
+    drop(list);
+    state.worker.send(crate::worker::Job::CustomPidsRemoved);
+    saved
 }
 
 // --- Measuring -------------------------------------------------------------------------------

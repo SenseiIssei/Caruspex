@@ -2715,11 +2715,14 @@ mod tests {
         assert_eq!(name("JLR", 0x7E0), "Motorsteuerung (7E0)");
         assert_eq!(name("NISSAN", 0x748), "Allradkupplung (Rogue 2026)");
         // Read on one car each.
-        assert_eq!(name("OPEL", 0x6AD), "Bremsen und ABS (Mokka-e)");
+        assert_eq!(name("OPEL", 0x6B5), "Lenkhilfe (EPS, Mokka-e)");
         assert_eq!(name("PORSCHE", 0x70A), "Einparkhilfe (Panamera 970)");
         assert_eq!(name("JLR", 0x7E5), "Ladegerät (I-Pace)");
         assert_eq!(name("VAG", 0x755), "Niveauregulierung (Audi A8 D4)");
         // A second model has answered with values of the same unit.
+        // Mokka-e and Combo; the Astra has its brakes at 243, so the address
+        // tells the two apart.
+        assert_eq!(name("OPEL", 0x6AD), "Bremsen und ABS (6AD)");
         assert_eq!(name("PSA", 0x6A6), "Antriebsmotor");
         assert_eq!(name("PSA", 0x6A2), "Fahrzeugsteuerung (VCU)");
         assert_eq!(name("VOLVO", 0x1DD0_1602), "Klimakompressor");
@@ -2749,7 +2752,7 @@ mod tests {
         for (request, response) in [(0x241, 0x641), (0x242, 0x642), (0x243, 0x643)] {
             assert_eq!(of(request).response, response);
         }
-        assert_eq!(of(0x243).name, "Brakes and ABS");
+        assert_eq!(of(0x243).name, "Brakes and ABS (243)");
 
         let gm = more_units_of_these_electrics(of(0x241));
         assert_eq!(gm.len(), 0x20 - 3);

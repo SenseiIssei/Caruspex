@@ -227,3 +227,29 @@ fn filling_up_on_the_way_leaves_the_cost_so_far() {
     trip.set_price(0.0, false);
     assert!(near(trip.summary().cost, 0.0, 1e-9));
 }
+
+#[test]
+fn fuel_from_the_engine_fuel_mass_rate() {
+    // [019D] in g/s: 1 g/s / 0.745 kg/l = 4.832 l/h.
+    let mut trip = TripComputer::new(config_for(FuelType::Petrol));
+    for t in 0..=600 {
+        trip.add_sample(0x0D, 50.0, f64::from(t));
+        trip.add_sample(0x9D, 1.0, f64::from(t));
+    }
+    let s = trip.summary();
+    assert_eq!(s.fuel_source, FuelSource::FuelRate);
+    assert!(
+        near(s.fuel_litres, 3.6 / 0.745 / 6.0, 0.001),
+        "{}",
+        s.fuel_litres
+    );
+
+    // [015E] stays ahead of [019D] when both are there.
+    let mut both = TripComputer::new(config_for(FuelType::Petrol));
+    for t in 0..=600 {
+        both.add_sample(0x0D, 50.0, f64::from(t));
+        both.add_sample(0x5E, 6.0, f64::from(t));
+        both.add_sample(0x9D, 1.0, f64::from(t));
+    }
+    assert!(near(both.summary().fuel_litres, 1.0, 0.001));
+}

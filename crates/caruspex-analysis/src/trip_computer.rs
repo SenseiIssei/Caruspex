@@ -13,6 +13,7 @@
 //!   3. speed density: manifold pressure (0B), intake temperature (0F) and
 //!      engine speed (0C) with displacement and volumetric efficiency from the
 //!      caller
+//!   4. engine fuel rate by mass (PID 9D) divided by the density of the fuel
 //!
 //! The MAF and speed-density routes assume a stoichiometric mixture. That is
 //! close for petrol engines in normal driving, but diesels run with a lot of
@@ -137,6 +138,7 @@ const PID_MAP: i32 = 0x0B;
 const PID_INTAKE_TEMP: i32 = 0x0F;
 const PID_MAF: i32 = 0x10;
 const PID_FUEL_RATE: i32 = 0x5E;
+const PID_FUEL_MASS_RATE: i32 = 0x9D;
 
 const ENGINE_ON_RPM: f64 = 300.0;
 const MOVING_KMH: f64 = 1.0;
@@ -401,6 +403,12 @@ impl TripComputer {
                 ),
                 FuelSource::SpeedDensity,
             );
+        }
+        // Engine fuel rate by mass ([019D], g/s), turned into l/h with the
+        // density of the fuel.
+        if let Some(gs) = self.fresh(PID_FUEL_MASS_RATE, t) {
+            let lph = gs.value.max(0.0) * 3.6 / Self::density_kg_per_litre(self.config.fuel);
+            return (lph, FuelSource::FuelRate);
         }
         (0.0, FuelSource::None)
     }

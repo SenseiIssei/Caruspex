@@ -332,9 +332,18 @@ nothing, regardless of how short the gap is:
 - measurement paused or stopped;
 - an exclusive scan or check taking the adapter;
 - a failed, missing, or invalid reading of the input;
-- the input being dropped from polling;
 - an explicit demo-clock jump;
 - a backwards clock step.
+
+An input that is no longer requested, for example because the page that needed
+it was left, is not a gap: nobody asks for it any more. Its open interval is
+closed all the same, so the time it was not requested adds nothing, and a value
+that depends on it is invalid while it is not requested. For the distance and
+fuel totals, fuel counts as requested only while the fuel source of the car is
+requested: the first of `[015E]`, `[0110]`, speed density (`[010B]`, `[010F]`,
+`[010C]` with `car{Displacement}`) and `[019D]` that the car has. Another fuel
+input that is requested for its own sake, such as `[010C]`, does not make fuel
+requested.
 
 `INTEGRAL(x)` also leaves out an interval that is longer than the gap limit.
 The gap limit follows the polling cycle, the usual time between two readings

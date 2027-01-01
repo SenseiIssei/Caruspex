@@ -1383,7 +1383,7 @@ fn integral_skips_gap_events_backwards_clock_and_long_intervals() {
     // Next good reading starts a new interval.
     assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 22.1).unwrap(), 20.0);
 
-    // Single-PID gap event (dropped from polling): adds nothing.
+    // Single-PID gap event (failed reading of that input): adds nothing.
     state.mark_gap(1);
     assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 23.1).unwrap(), 20.0);
     assert_eq!(eq.evaluate_at(&[10], &mut state, 1, 24.1).unwrap(), 30.0);

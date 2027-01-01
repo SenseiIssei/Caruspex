@@ -16,7 +16,8 @@ import "../components/Recalls.css";
 import "../pages/WhatToDoPage.css";
 import "../pages/UsedCarPage.css";
 import FaultsPage from "../pages/FaultsPage";
-import XrayPage from "../pages/XrayPage";
+import XrayGate from "../pages/XrayGate";
+import "../pages/XrayPage.css";
 import ToolsPage from "../pages/ToolsPage";
 import MonitorPage from "../pages/MonitorPage";
 import "../pages/ServicePage.css";
@@ -147,7 +148,7 @@ const ALL_PAGES: PageEntry[] = [
   { id: "health", icon: "heart", label: () => t(MW, "Gesundheitscheck"), component: HealthPage, onDemand: true },
   { id: "used-car", icon: "tag", label: () => t("caruspex::UsedCarPage", "Gebrauchtwagen"), component: UsedCarPage, onDemand: true },
   { id: "faults", icon: "alert", label: () => t(MW, "Fehlerspeicher"), component: FaultsPage },
-  { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayPage },
+  { id: "xray", icon: "cube", label: () => t(MW, "Röntgenansicht"), component: XrayGate },
   { id: "live", icon: "activity", label: () => t(MW, "Live-Werte"), section: () => t(MW, "Messen"), component: LivePage, pro: true },
   { id: "values", icon: "list", label: () => t("caruspex::ValuesPage", "Alle Werte"), component: ValuesPage, onDemand: true },
   { id: "board", icon: "gauge", label: () => t("caruspex::BoardPage", "Anzeigetafeln"), component: BoardPage, onDemand: true },

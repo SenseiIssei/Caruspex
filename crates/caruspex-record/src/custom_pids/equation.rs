@@ -424,7 +424,7 @@ enum SlotState {
         prev: f64,
         last_time: f64,
         /// False after any gap event (disconnect, pause, failed/invalid reading,
-        /// dropped from polling, explicit demo jump, or backwards clock).
+        /// no longer requested, explicit demo jump, or backwards clock).
         open: bool,
     },
     Rate {
@@ -508,8 +508,14 @@ impl EquationState {
     /// interval without changing the accumulated total, so nothing is added
     /// across the gap and the next good reading starts a new interval.
     pub fn mark_gap(&mut self, pid_key: i32) {
+        self.close_integrals(Some(pid_key));
+    }
+
+    /// Closes the open `INTEGRAL(x)` intervals of one PID, or of every PID
+    /// for `None`, without changing the accumulated totals.
+    fn close_integrals(&mut self, pid_key: Option<i32>) {
         for (&(key, _), slot) in &mut self.slots {
-            if key == pid_key
+            if pid_key.is_none_or(|pid| key == pid)
                 && let SlotState::Integral { open, .. } = slot
             {
                 *open = false;
@@ -517,14 +523,18 @@ impl EquationState {
         }
     }
 
+    /// An input that is no longer requested is not a gap: nobody asks for it
+    /// any more. Its open `INTEGRAL(x)` interval is closed all the same, so
+    /// the time it was not requested adds nothing, and the value that
+    /// integrates it is worked out anew once it is requested again.
+    pub fn mark_not_requested(&mut self, pid_key: i32) {
+        self.close_integrals(Some(pid_key));
+    }
+
     /// Marks a gap event for every `INTEGRAL(x)` slot (disconnect, pause,
     /// exclusive scan, or explicit demo-clock jump).
     pub fn mark_gap_all(&mut self) {
-        for slot in self.slots.values_mut() {
-            if let SlotState::Integral { open, .. } = slot {
-                *open = false;
-            }
-        }
+        self.close_integrals(None);
     }
 
     /// Clears the slots of these nodes, for RESET.

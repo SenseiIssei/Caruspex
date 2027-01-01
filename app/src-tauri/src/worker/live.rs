@@ -201,6 +201,28 @@ impl Worker {
         needs
     }
 
+    /// The fuel source of this car: the first one it has or a chain supplies,
+    /// in the order [015E], [0110], speed density ([010B], [010F], [010C] with
+    /// the displacement), [019D]. Empty when it has none.
+    pub(super) fn chosen_fuel_source_pids(&self) -> Vec<i32> {
+        let has = |pid: i32| self.car_has(pid) || self.pid_chain(pid).is_some();
+        if has(0x5E) {
+            vec![0x5E]
+        } else if has(0x10) {
+            vec![0x10]
+        } else if has(0x0B)
+            && has(0x0F)
+            && has(0x0C)
+            && self.car_settings.displacement_litres.is_some()
+        {
+            vec![0x0B, 0x0F, 0x0C]
+        } else if has(0x9D) {
+            vec![0x9D]
+        } else {
+            Vec::new()
+        }
+    }
+
     /// The standard PIDs the calculated values on the page need, and those
     /// "Collect fuel and distance data" polls in the background: speed, the first supported fuel-rate source in the default
     /// order ([015E], [0110], speed density), and fuel level, when the car
@@ -219,19 +241,8 @@ impl Worker {
         if speed && has(0x0D) {
             out.push(0x0D);
         }
-        if !fuel {
-        } else if has(0x5E) {
-            out.push(0x5E);
-        } else if has(0x10) {
-            out.push(0x10);
-        } else if has(0x0B)
-            && has(0x0F)
-            && has(0x0C)
-            && self.car_settings.displacement_litres.is_some()
-        {
-            out.extend([0x0B, 0x0F, 0x0C]);
-        } else if has(0x9D) {
-            out.push(0x9D);
+        if fuel {
+            out.extend(self.chosen_fuel_source_pids());
         }
         if level && has(0x2F) {
             out.push(0x2F);
@@ -246,7 +257,7 @@ impl Worker {
         if !self.trip_running || !self.obd_ready || self.truck_connected() {
             return Vec::new();
         }
-        super::TRIP_PIDS
+        let mut out: Vec<i32> = super::TRIP_PIDS
             .iter()
             .copied()
             .filter(|&pid| {
@@ -254,7 +265,15 @@ impl Worker {
                     || self.supported.contains(&pid)
                     || self.pid_chain(pid).is_some()
             })
-            .collect()
+            .collect();
+        // A running trip needs speed and fuel. The fuel source of the car can
+        // be [019D], which TRIP_PIDS does not name.
+        for pid in self.chosen_fuel_source_pids() {
+            if !out.contains(&pid) {
+                out.push(pid);
+            }
+        }
+        out
     }
 
     /// Whether a curve or the trip computer may read now. Not beside an open
@@ -320,6 +339,10 @@ impl Worker {
         if self.calibration_may_poll() {
             self.poll_timer.set_interval(self.poll_interval());
             if !self.poll_timer.active {
+                if !changed {
+                    // Starting again without a changed list.
+                    self.note_fuel_economy_plan();
+                }
                 self.reset_car_quiet_for_measurement();
                 self.poll_timer.start();
             }
@@ -404,7 +427,6 @@ impl Worker {
         }
         self.sink.hold_lines(true);
         self.read_tick();
-        self.note_fuel_economy_plan();
         self.put_by_when_due();
         self.save_fuel_totals_when_due();
         self.sink.hold_lines(false);
@@ -854,6 +876,8 @@ impl Worker {
         if self.plan_fuel_poll() || !self.chains.is_empty() {
             self.share_out();
         }
+        // A user formula can ask for the fuel source itself.
+        self.note_fuel_economy_plan();
         // The next rounds fill it again, without what was left out.
         #[cfg(desktop)]
         self.measured.clear();
@@ -922,5 +946,9 @@ impl Worker {
             json!({ "rows": rows, "errors": problems, "unclear": unclear }),
         );
         self.sync_calibration_poll();
+        // An imported formula can replace one that is polled now.
+        if !rows.is_empty() {
+            self.note_fuel_economy_plan();
+        }
     }
 }

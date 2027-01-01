@@ -2779,6 +2779,189 @@ fn only_a_pack_of_a_traction_battery_gives_battery_values() {
     assert!(worker.battery_rows_after(&other, &readings).is_empty());
 }
 
+fn fuel_row(pid: i32, value: f64, time: f64) -> crate::rows::LiveRow {
+    crate::rows::LiveRow {
+        pid,
+        value,
+        time,
+        ..Default::default()
+    }
+}
+
+#[test]
+fn fuel_counts_as_requested_only_when_the_cars_fuel_source_is_requested() {
+    use caruspex_record::BuiltInDerived;
+    let (mut w, _) = worker();
+    // The car has [015E], so that is its fuel source.
+    w.supported = [0x0C, 0x0D, 0x5E, 0x9D].into();
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(w.poll_pids.contains(&0x0C), "{:?}", w.poll_pids);
+    assert!(
+        !w.fuel_totals.fuel_in_plan,
+        "[010C] alone is not the fuel source"
+    );
+
+    w.handle(Job::StartLive(vec![0x0C, 0x9D]));
+    assert!(
+        !w.fuel_totals.fuel_in_plan,
+        "[019D] is not the fuel source of a car that has [015E]"
+    );
+
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+    w.feed_fuel_economy(&[fuel_row(0x0D, 60.0, 0.0), fuel_row(0x5E, 4.0, 0.0)]);
+    w.feed_fuel_economy(&[fuel_row(0x0D, 60.0, 1.0), fuel_row(0x5E, 4.0, 1.0)]);
+    assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRate), Some(4.0));
+    let fuel_before = w.fuel_totals.integrator.snapshot().fuel_all_time_l;
+    assert!(fuel_before > 0.0);
+
+    // The fuel source leaves the plan, [010C] stays: fuel is not requested,
+    // and val{FuelRate} is invalid while it is not.
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(!w.fuel_totals.fuel_in_plan);
+    assert_eq!(w.eval_built_in_derived(BuiltInDerived::FuelRate), None);
+
+    // Back after 2 s: the time fuel was not requested adds nothing.
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    w.feed_fuel_economy(&[fuel_row(0x5E, 4.0, 3.0)]);
+    let fuel_back = w.fuel_totals.integrator.snapshot().fuel_all_time_l;
+    assert_eq!(fuel_back, fuel_before);
+    w.feed_fuel_economy(&[fuel_row(0x5E, 4.0, 4.0)]);
+    assert!(w.fuel_totals.integrator.snapshot().fuel_all_time_l > fuel_back);
+}
+
+#[test]
+fn a_chain_on_the_fuel_source_counts_only_while_its_inputs_are_requested() {
+    let (mut w, _) = worker();
+    w.supported = [0x0C, 0x0D, 0x5E].into();
+    w.handle(Job::SetOwnValues(with_chain(
+        "pid:015E",
+        vec![source(0, OIL)],
+    )));
+    // Nothing asks for [015E]: the chain exists but does not run.
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(!w.fuel_totals.fuel_in_plan, "{:?}", w.poll_pids);
+
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    assert!(w.poll_pids.contains(&OIL) || w.polled_custom().contains(&OIL));
+    assert!(w.fuel_totals.fuel_in_plan, "{:?}", w.poll_pids);
+}
+
+#[test]
+fn a_running_trip_polls_019d_when_it_is_the_cars_fuel_source() {
+    let (mut w, _) = worker();
+    w.supported = [0x04, 0x0C, 0x0D, 0x2F, 0x9D].into();
+    assert_eq!(w.chosen_fuel_source_pids(), vec![0x9D]);
+    w.handle(Job::SetTripRunning(true));
+    assert!(w.trip_poll_pids.contains(&0x9D), "{:?}", w.trip_poll_pids);
+    assert!(w.poll_pids.contains(&0x9D), "{:?}", w.poll_pids);
+    assert!(w.poll_pids.contains(&0x0D), "{:?}", w.poll_pids);
+    assert!(w.fuel_totals.fuel_in_plan);
+}
+
+#[test]
+fn a_user_formula_that_reads_the_fuel_source_makes_fuel_requested() {
+    let (mut w, _) = worker();
+    // The car has [015E], so that is its fuel source.
+    w.supported = [0x0C, 0x0D, 0x5E].into();
+    let rate = USER_KEY_BASE + 40;
+    w.user_pids
+        .lock()
+        .unwrap()
+        .push(pid(rate, "Rate", "", "[015E]*2"));
+    w.handle(Job::StartLive(vec![0x0C]));
+    assert!(!w.fuel_totals.fuel_in_plan);
+
+    // The formula asks the car for [015E] in its own round.
+    w.handle(Job::StartCustomPoll(vec![rate]));
+    assert!(w.data_wanted().contains(&0x5E), "{:?}", w.data_wanted());
+    assert!(w.fuel_totals.fuel_in_plan);
+
+    w.handle(Job::StartCustomPoll(Vec::new()));
+    assert!(!w.fuel_totals.fuel_in_plan);
+}
+
+#[test]
+fn the_data_wanted_lookup_lists_what_the_plan_polls_and_chains_deliver() {
+    let (mut w, _) = worker();
+    w.supported = [0x0C, 0x0D, 0x5E, 0x9D].into();
+    w.handle(Job::StartLive(vec![0x0D, 0x5E]));
+    let wanted = w.data_wanted();
+    assert!(
+        wanted.contains(&0x0D) && wanted.contains(&0x5E),
+        "{wanted:?}"
+    );
+    assert!(!wanted.contains(&0x9D), "{wanted:?}");
+    for &pid in &w.poll_pids {
+        assert!(wanted.contains(&pid), "{wanted:?}");
+    }
+}
+
+#[test]
+fn the_fuel_plan_changes_with_the_formulas_and_not_on_every_tick() {
+    let (mut w, _) = worker();
+    w.supported = [0x0C, 0x0D, 0x5E].into();
+    let rate = USER_KEY_BASE + 40;
+    w.user_pids
+        .lock()
+        .unwrap()
+        .push(pid(rate, "Rate", "", "[015E]*2+[010D]"));
+    w.handle(Job::StartLive(vec![0x0C]));
+    w.handle(Job::StartCustomPoll(vec![rate]));
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+    w.poll_tick();
+    w.poll_tick();
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+
+    // A change that was not announced shows that ticks do not look again.
+    {
+        let mut list = w.user_pids.lock().unwrap();
+        let formula = list.iter_mut().find(|p| p.key == rate).unwrap();
+        formula.equation = "[010C]*2".into();
+    }
+    w.poll_tick();
+    w.poll_tick();
+    assert!(!w.data_wanted().contains(&0x5E));
+    assert!(w.fuel_totals.fuel_in_plan);
+    assert!(w.fuel_totals.speed_in_plan);
+
+    let file = std::env::temp_dir().join(format!(
+        "caruspex-fuel-plan-import-{}.csv",
+        std::process::id()
+    ));
+    let import = |w: &mut Worker, equation: &str| {
+        let mut text =
+            String::from("Name,ShortName,ModeAndPID,Equation,Min Value,Max Value,Units,Header");
+        text.push('\n');
+        text.push_str(&format!("Rate,,,{equation},0,100,%,"));
+        text.push('\n');
+        std::fs::write(&file, text).unwrap();
+        w.handle(Job::ImportCustomCsv(file.to_str().unwrap().to_string()));
+    };
+    import(&mut w, "[015E]*2");
+    let fuel_after_import = w.fuel_totals.fuel_in_plan;
+    let speed_after_import = w.fuel_totals.speed_in_plan;
+    import(&mut w, "[010D]*2");
+    let fuel_after_second = w.fuel_totals.fuel_in_plan;
+    let speed_after_second = w.fuel_totals.speed_in_plan;
+    std::fs::remove_file(&file).unwrap();
+    assert!(fuel_after_import);
+    assert!(!speed_after_import);
+    assert!(!fuel_after_second);
+    assert!(speed_after_second);
+
+    crate::custom_pids::remove(&mut w.user_pids.lock().unwrap(), rate);
+    // Removing an imported value only notes down the plan: the AI keeps reading.
+    #[cfg(desktop)]
+    assert!(!Job::CustomPidsRemoved.goes_before_ai());
+    w.handle(Job::CustomPidsRemoved);
+    assert!(!w.fuel_totals.fuel_in_plan);
+    assert!(!w.fuel_totals.speed_in_plan);
+}
+
 #[test]
 fn an_interval_of_zero_starts_at_five_seconds_and_stretches_without_a_warning() {
     struct ResetClock;
