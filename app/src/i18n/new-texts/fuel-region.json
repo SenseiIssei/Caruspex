@@ -145,30 +145,6 @@
  },
  {
   "context": "caruspex::TripPage",
-  "de": "Der Durchschnittspreis ist in %1, Caruspex zeigt %2. Umgerechnet wird nicht, die Währung lässt sich in den Einstellungen ändern.",
-  "en": "The average price is in %1, Caruspex shows %2. Nothing is converted. You can change the currency in the settings.",
-  "tr": {
-   "es": "El precio medio está en %1 y Caruspex muestra %2. No se convierte nada; la moneda se puede cambiar en los ajustes.",
-   "fr": "Le prix moyen est en %1, Caruspex affiche %2. Rien n'est converti, la devise se change dans les réglages.",
-   "pt": "O preço médio está em %1 e o Caruspex mostra %2. Nada é convertido; a moeda pode ser alterada nas configurações.",
-   "it": "Il prezzo medio è in %1, Caruspex mostra %2. Non viene convertito nulla, la valuta si cambia nelle impostazioni.",
-   "nl": "De gemiddelde prijs is in %1, Caruspex toont %2. Er wordt niets omgerekend, de valuta kun je in de instellingen wijzigen.",
-   "pl": "Średnia cena jest w %1, a Caruspex pokazuje %2. Nic nie jest przeliczane, walutę można zmienić w ustawieniach.",
-   "cs": "Průměrná cena je v %1, Caruspex zobrazuje %2. Nic se nepřepočítává, měnu lze změnit v nastavení.",
-   "ru": "Средняя цена указана в %1, а Caruspex показывает %2. Пересчёта нет, валюту можно сменить в настройках.",
-   "uk": "Середня ціна вказана в %1, а Caruspex показує %2. Перерахунку немає, валюту можна змінити в налаштуваннях.",
-   "tr": "Ortalama fiyat %1 cinsinden, Caruspex ise %2 gösteriyor. Çevirme yapılmaz, para birimi ayarlardan değiştirilebilir.",
-   "ar": "متوسط السعر بعملة %1 بينما يعرض Caruspex عملة %2. لا يتم أي تحويل، ويمكن تغيير العملة من الإعدادات.",
-   "zh": "平均价格以 %1 计，而 Caruspex 显示 %2。不会进行换算，可在设置中更改货币。",
-   "ja": "平均価格は %1 建てですが、Caruspex の表示は %2 です。換算はされません。通貨は設定で変更できます。",
-   "ko": "평균 가격은 %1 기준이고 Caruspex는 %2로 표시합니다. 환산하지 않으며, 통화는 설정에서 바꿀 수 있습니다.",
-   "hi": "औसत कीमत %1 में है, जबकि Caruspex %2 दिखाता है। कुछ भी बदला नहीं जाता, मुद्रा सेटिंग में बदली जा सकती है।",
-   "id": "Harga rata-rata dalam %1, sedangkan Caruspex menampilkan %2. Tidak ada konversi, mata uang dapat diubah di pengaturan.",
-   "he": "המחיר הממוצע הוא ב-%1, ו-Caruspex מציג %2. שום דבר לא מומר, ואת המטבע אפשר לשנות בהגדרות."
-  }
- },
- {
-  "context": "caruspex::TripPage",
   "de": "Für dieses Land gibt es gerade keinen Durchschnittspreis. Es zählt der eingetragene.",
   "en": "There is no average price for this country right now. The one you entered counts.",
   "tr": {
@@ -189,6 +165,54 @@
    "hi": "इस देश की औसत कीमत अभी उपलब्ध नहीं है। लिखी गई कीमत मानी जाएगी।",
    "id": "Saat ini tidak ada harga rata-rata untuk negara ini. Harga yang diisi yang dipakai.",
    "he": "כרגע אין מחיר ממוצע למדינה הזאת. המחיר שהוזן הוא הקובע."
+  }
+ },
+ {
+  "context": "caruspex::TripPage",
+  "de": "Umgerechnet mit dem Kurs der Europäischen Zentralbank.",
+  "en": "Converted with the rate of the European Central Bank.",
+  "tr": {
+   "es": "Convertido con el tipo de cambio del Banco Central Europeo.",
+   "fr": "Converti au taux de la Banque centrale européenne.",
+   "pt": "Convertido pela taxa do Banco Central Europeu.",
+   "it": "Convertito al cambio della Banca centrale europea.",
+   "nl": "Omgerekend met de koers van de Europese Centrale Bank.",
+   "pl": "Przeliczono po kursie Europejskiego Banku Centralnego.",
+   "cs": "Přepočteno kurzem Evropské centrální banky.",
+   "ru": "Пересчитано по курсу Европейского центрального банка.",
+   "uk": "Перераховано за курсом Європейського центрального банку.",
+   "tr": "Avrupa Merkez Bankası kuruyla çevrildi.",
+   "ar": "تم التحويل بسعر صرف البنك المركزي الأوروبي.",
+   "zh": "按欧洲中央银行汇率换算。",
+   "ja": "欧州中央銀行のレートで換算しています。",
+   "ko": "유럽중앙은행 환율로 환산했습니다.",
+   "hi": "यूरोपीय केंद्रीय बैंक की दर से बदला गया।",
+   "id": "Dikonversi dengan kurs Bank Sentral Eropa.",
+   "he": "הומר לפי השער של הבנק המרכזי האירופי."
+  }
+ },
+ {
+  "context": "caruspex::TripPage",
+  "de": "Für die Währung %1 gibt es keinen Wechselkurs. Es zählt der eingetragene Preis.",
+  "en": "There is no exchange rate for the currency %1. The price you entered counts.",
+  "tr": {
+   "es": "No hay tipo de cambio para la moneda %1. Se usa el precio que introdujiste.",
+   "fr": "Pas de taux de change pour la devise %1. C'est le prix saisi qui compte.",
+   "pt": "Não há taxa de câmbio para a moeda %1. Vale o preço informado.",
+   "it": "Non c'è un tasso di cambio per la valuta %1. Vale il prezzo inserito.",
+   "nl": "Voor de valuta %1 is er geen wisselkoers. De ingevulde prijs telt.",
+   "pl": "Dla waluty %1 nie ma kursu wymiany. Liczy się wpisana cena.",
+   "cs": "Pro měnu %1 není směnný kurz. Platí zadaná cena.",
+   "ru": "Для валюты %1 нет обменного курса. Используется введённая цена.",
+   "uk": "Для валюти %1 немає обмінного курсу. Використовується введена ціна.",
+   "tr": "%1 para birimi için döviz kuru yok. Girilen fiyat geçerli.",
+   "ar": "لا يوجد سعر صرف للعملة %1. يُعتمد السعر المُدخل.",
+   "zh": "没有货币 %1 的汇率，将使用手动输入的价格。",
+   "ja": "通貨 %1 の為替レートがありません。入力した価格を使います。",
+   "ko": "통화 %1의 환율이 없습니다. 입력한 가격을 사용합니다.",
+   "hi": "मुद्रा %1 की विनिमय दर उपलब्ध नहीं है। लिखी गई कीमत मानी जाएगी।",
+   "id": "Tidak ada kurs untuk mata uang %1. Harga yang diisi yang dipakai.",
+   "he": "אין שער חליפין למטבע %1. המחיר שהוזן הוא הקובע."
   }
  }
 ]

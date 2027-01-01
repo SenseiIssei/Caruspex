@@ -38,7 +38,7 @@ function load(): FuelRegion {
     const saved = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null") as Partial<FuelRegion> | null;
     if (!saved || !FUEL_COUNTRIES.includes(saved.country ?? "")) return nothing;
     const loadedAt = Number.isFinite(saved.loadedAt) ? saved.loadedAt! : 0;
-    return { ...nothing, country: saved.country!, price: saved.price ?? null, loadedAt };
+    return { ...nothing, country: saved.country!, price: saved.price?.rates ? saved.price : null, loadedAt: saved.price?.rates ? loadedAt : 0 };
   } catch {
     return nothing;
   }
@@ -80,12 +80,24 @@ export function chooseFuelCountry(country: string): void {
   void refreshFuelPrice();
 }
 
-/** The average for this fuel, when it can be used: recent and in the currency shown. */
-export function averagePrice(fuel: FuelType, now = Date.now()): number | undefined {
+/** The average of a litre of this fuel in the currency of the country, if it is recent. */
+export function pumpPrice(fuel: FuelType, now = Date.now()): number | undefined {
   const { country, price } = fuelRegionStore.get();
-  if (!country || !price || price.currency !== unitsStore.get().currency) return undefined;
-  if (!(now - Date.parse(price.date) < OLDEST)) return undefined;
+  if (!country || !price || !(now - Date.parse(price.date) < OLDEST)) return undefined;
   return (fuel === 2 ? price.diesel : price.petrol) ?? undefined;
+}
+
+/**
+ * The same in the currency the app shows, because all its costs are in that
+ * one. undefined as well when there is no exchange rate.
+ */
+export function averagePrice(fuel: FuelType, now = Date.now()): number | undefined {
+  const pump = pumpPrice(fuel, now);
+  const { price } = fuelRegionStore.get();
+  const { currency } = unitsStore.get();
+  if (pump === undefined || !price || price.currency === currency) return pump;
+  const rate = price.rates[currency]! / price.rates[price.currency]!;
+  return Number.isFinite(rate) ? pump * rate : undefined;
 }
 
 /** The price for a car without one in its fuel log. 0 is no price. */

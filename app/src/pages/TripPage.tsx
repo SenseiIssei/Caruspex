@@ -25,6 +25,7 @@ import {
   priceText,
   priceToShown,
   priceUnit,
+  pumpPriceText,
   quantity,
   shownUnit,
   toShown,
@@ -33,7 +34,7 @@ import {
 import { carValue, useActiveCar } from "../state/carAccess";
 import { FUEL_ECONOMY_TIME_WINDOW_KEY, kmPerLToLitresPer100Km } from "../state/derivedValues";
 import { openTripPrice, tankPrice, type TripPrice } from "../state/fuelPrice";
-import { averagePrice, chooseFuelCountry, countryHere, FUEL_COUNTRIES, refreshFuelPrice, useFuelRegion } from "../state/fuelRegion";
+import { averagePrice, chooseFuelCountry, countryHere, FUEL_COUNTRIES, pumpPrice, refreshFuelPrice, useFuelRegion } from "../state/fuelRegion";
 import { addTrip } from "../state/garage";
 import { activeEngine, loadPrice, saveEngine, savePrice, useEngineSetup, type EngineSetup } from "../state/tripSetup";
 import { liveRunning, startLive, stopLive, useLiveRun } from "../state/liveRun";
@@ -63,18 +64,18 @@ function countryOptions() {
 }
 
 // Where the price of the country comes from, or why there is none.
-function regionNote({ country, price, loading }: ReturnType<typeof useFuelRegion>, used: boolean, currency: string): string {
+function regionNote({ country, price, loading }: ReturnType<typeof useFuelRegion>, known: boolean, used: boolean, currency: string): string {
   if (!country)
     return tr("Wählst du ein Land, holt Caruspex den Durchschnittspreis von seiner Website, höchstens einmal am Tag. Das gewählte Land wird nicht mitgeschickt.");
   if (used && price) {
     const [year, month, day] = price.date.split("-").map(Number);
     const date = new Date(year!, month! - 1, day ?? 1);
     const shown = localeDate(date, day ? { dateStyle: "medium" } : { year: "numeric", month: "long" });
-    return tr("Ungefährer Preis, Durchschnitt des Landes, Stand %1. Quelle: %2.", shown, price.source);
+    const note = tr("Ungefährer Preis, Durchschnitt des Landes, Stand %1. Quelle: %2.", shown, price.source);
+    return price.currency === currency ? note : `${note} ${tr("Umgerechnet mit dem Kurs der Europäischen Zentralbank.")}`;
   }
   if (loading) return tr("Der Preis wird geholt.");
-  if (price && price.currency !== currency)
-    return tr("Der Durchschnittspreis ist in %1, Caruspex zeigt %2. Umgerechnet wird nicht, die Währung lässt sich in den Einstellungen ändern.", price.currency, currency);
+  if (known) return tr("Für die Währung %1 gibt es keinen Wechselkurs. Es zählt der eingetragene Preis.", currency);
   return tr("Für dieses Land gibt es gerade keinen Durchschnittspreis. Es zählt der eingetragene.");
 }
 
@@ -105,7 +106,10 @@ export default function TripPage() {
   const [typedPrice, setTypedPrice] = useState<number>(loadPrice);
   const logged = tankPrice(car);
   const region = useFuelRegion();
+  const pump = pumpPrice(engine.fuel);
   const average = averagePrice(engine.fuel);
+  // As at the pump there, and behind it as this app counts, where that differs.
+  const pumpText = pump !== undefined && region.price ? pumpPriceText(pump, region.price.currency, region.country) : "";
   const price = logged?.perLitre ?? average ?? typedPrice;
   useEffect(() => void refreshFuelPrice(), []);
   // Thirty names and their order, and the page draws twice a second.
@@ -297,7 +301,7 @@ export default function TripPage() {
     : carValue("TankCapacity", car)
       ? tr("Preis der letzten Tankfüllung aus dem Tankbuch.")
       : tr("Preis der letzten Tankfüllung aus dem Tankbuch. Mit der Tankgröße in der Garage rechnet Caruspex auch den Rest im Tank ein.");
-  const note = logged ? priceNote : regionNote(region, average !== undefined, currency);
+  const note = logged ? priceNote : regionNote(region, pump !== undefined, average !== undefined, currency);
 
   const s = summary;
   const standing = s !== null && s.liveLitresPer100Km <= 0 && s.liveLitresPerHour > 0;
@@ -350,9 +354,14 @@ export default function TripPage() {
                   onChange={chooseFuelCountry}
                 />
               )}
-              {logged || average !== undefined ? (
+              {logged ? (
                 <span className="trip-price">
                   {priceLabel} <b className="num">{priceText(price)}</b>
+                </span>
+              ) : average !== undefined ? (
+                <span className="trip-price">
+                  {tr("Spritpreis")} <b className="num">{pumpText}</b>
+                  {region.price?.currency !== currency || (region.country === "US") !== (shownUnit("l") === "gal") ? <span className="num"> ({priceText(average)})</span> : null}
                 </span>
               ) : (
                 <NumberInput

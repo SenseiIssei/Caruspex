@@ -243,12 +243,12 @@ def load() -> dict:
             prices.update({c: r for c, r in found.items() if c not in bad})
         except errors as error:
             print(f"::warning::No new fuel prices of {name}: {error}", file=sys.stderr)
-    used = {c for c in (*CURRENCIES.values(), "EUR", "GBP", "USD", "CAD", "NOK")}
     return {
         "format": FORMAT,
         "made": today.isoformat(),
         "sources": {k: {"name": n, "licence": li, "url": u} for k, (n, li, u) in SOURCES.items()},
-        "rates": {k: v for k, v in sorted(rates.items()) if k in used},
+        # What a euro is worth, so that the app can show a price in its own currency.
+        "rates": dict(sorted(rates.items())),
         "prices": dict(sorted(prices.items())),
     }
 

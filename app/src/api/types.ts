@@ -1760,6 +1760,8 @@ export interface FuelPrice {
   source: string;
   petrol: number | null;
   diesel: number | null;
+  // What a euro is worth, by currency (European Central Bank).
+  rates: Record<string, number>;
 }
 
 // The file of "Auto komplett prüfen" (problem/check.rs).
