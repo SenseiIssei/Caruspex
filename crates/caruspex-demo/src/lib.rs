@@ -59,6 +59,8 @@ pub mod a2;
 mod adapter;
 pub mod bmw;
 mod codec;
+pub mod cost_recorder;
+pub mod demo_script;
 pub mod pack;
 pub mod run_clock;
 pub mod scheduler;

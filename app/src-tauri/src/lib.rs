@@ -17,7 +17,7 @@ mod crash;
 mod custom_pids;
 mod demo_choice;
 pub mod demo_config;
-pub mod demo_script;
+pub use caruspex_demo::demo_script;
 #[cfg(target_os = "linux")]
 mod first_window;
 mod garage;

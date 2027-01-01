@@ -8,7 +8,7 @@
 //! Examples: \`{"at_s": 120, "set_rate": 0.5}\`, \`{"at_s": 5, "connect": true}\`,
 //! \`{"preset": "sequencing-only", "idle": "paced"}\`.
 
-use caruspex_demo::{AppProcessing, DemoTiming, IdleMode, Pacing, Preset, SimLatency, secs_to_ns};
+use crate::{AppProcessing, DemoTiming, IdleMode, Pacing, Preset, SimLatency, secs_to_ns};
 use serde_json::Value;
 
 /// One harness command.
@@ -433,6 +433,93 @@ pub fn apply_timing(current: &DemoTiming, action: &ScriptAction) -> Result<DemoT
     Ok(next)
 }
 
+
+/// A script command waiting for its run time.
+#[derive(Default, Debug)]
+pub struct PendingScripts {
+    commands: Vec<PendingScript>,
+}
+
+#[derive(Debug)]
+struct PendingScript {
+    order: u64,
+    at_ns: u64,
+    command: ScriptCommand,
+}
+
+impl PendingScripts {
+    /// Adds a timed command whose scheduler entry is `order`.
+    pub fn push(&mut self, order: u64, at_ns: u64, command: ScriptCommand) {
+        self.commands.push(PendingScript {
+            order,
+            at_ns,
+            command,
+        });
+    }
+
+    pub fn len(&self) -> usize {
+        self.commands.len()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.commands.is_empty()
+    }
+
+    /// Run time of the earliest pending command.
+    pub fn next_time_ns(&self) -> Option<u64> {
+        self.commands.iter().map(|p| p.at_ns).min()
+    }
+
+    /// Takes the earliest command due at or before `limit_ns` and cancels its
+    /// scheduler entry. Commands at the same time keep their scheduling order.
+    pub fn pop_due(
+        &mut self,
+        limit_ns: u64,
+        scheduler: &mut crate::DemoScheduler,
+    ) -> Option<ScriptCommand> {
+        let next = self
+            .commands
+            .iter()
+            .enumerate()
+            .min_by_key(|(_, p)| (p.at_ns, p.order))
+            .map(|(i, _)| i)?;
+        if self.commands[next].at_ns > limit_ns {
+            return None;
+        }
+        let pending = self.commands.remove(next);
+        scheduler.cancel(pending.order);
+        Some(pending.command)
+    }
+
+    /// Removes commands scheduled before `arrival_ns`, which a jump skips.
+    /// The returned commands are marked as skipped for the event log.
+    pub fn drop_before(
+        &mut self,
+        arrival_ns: u64,
+        scheduler: &mut crate::DemoScheduler,
+    ) -> Vec<ScriptCommand> {
+        let mut kept = Vec::new();
+        let mut dropped = Vec::new();
+        for pending in std::mem::take(&mut self.commands) {
+            if pending.at_ns < arrival_ns {
+                dropped.push(pending);
+            } else {
+                kept.push(pending);
+            }
+        }
+        self.commands = kept;
+        dropped
+            .into_iter()
+            .map(|pending| {
+                scheduler.cancel(pending.order);
+                let mut command = pending.command;
+                command.text = serde_json::json!({ "skipped_by_jump": command.text });
+                command
+            })
+            .collect()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -475,5 +562,38 @@ mod tests {
         assert_eq!(next.sim_latency, SimLatency::PerItem);
         assert_eq!(next.idle, IdleMode::Skip);
         assert_eq!(next.pacing, Pacing::Rate(1.0));
+    }
+
+    #[test]
+    fn pending_commands_run_in_time_order_and_jumps_drop_earlier_ones() {
+        let commands = parse_script(
+            r#"[{"at_s": 1, "set_engine_off": true}, {"at_s": 1, "set_engine_off": false}, {"at_s": 2, "pause": true}, {"at_s": 3, "resume": true}]"#,
+        )
+        .unwrap();
+        let mut scheduler = crate::DemoScheduler::new();
+        let mut pending = PendingScripts::default();
+        for c in commands {
+            let at = c.at_ns.unwrap();
+            let order = scheduler.schedule(at, crate::EventSource::Harness);
+            pending.push(order, at, c);
+        }
+        assert!(pending.pop_due(0, &mut scheduler).is_none());
+        assert_eq!(
+            pending.pop_due(1_000_000_000, &mut scheduler).unwrap().action,
+            ScriptAction::EngineOff(true)
+        );
+        assert_eq!(
+            pending.pop_due(1_000_000_000, &mut scheduler).unwrap().action,
+            ScriptAction::EngineOff(false)
+        );
+        let dropped = pending.drop_before(3_000_000_000, &mut scheduler);
+        assert_eq!(dropped.len(), 1);
+        assert_eq!(dropped[0].action, ScriptAction::Pause);
+        assert_eq!(pending.next_time_ns(), Some(3_000_000_000));
+        assert_eq!(
+            pending.pop_due(3_000_000_000, &mut scheduler).unwrap().action,
+            ScriptAction::Resume
+        );
+        assert!(pending.is_empty());
     }
 }
