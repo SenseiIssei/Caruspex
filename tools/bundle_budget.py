@@ -35,7 +35,8 @@ KB = 1024
 # 783 KB on 31 December 2026, then 740 KB (249 KB gzip): the first-start assistant,
 # the report preview and the share window load when they open.
 # 612 KB (204 KB gzip) on 1 January 2027: the X-ray view loads when its page opens.
-ENTRY_JS = ("the entry chunk", 616 * KB, 206 * KB)
+# 617 KB (207 KB gzip) the same day: fuel prices by country in the trip computer.
+ENTRY_JS = ("the entry chunk", 620 * KB, 208 * KB)
 ENTRY_CSS = ("the style sheet", 140 * KB, 30 * KB)
 LAZY = ("a chunk loaded later", 900 * KB, 260 * KB)
 # The demo build keeps its own larger chunks: the vehicle catalog 2098 KB, the

@@ -118,7 +118,7 @@ class Table:
 # Suffixes in the order SAE uses them for a sensor: circuit, range or
 # performance, low, high, intermittent.
 SENSOR5 = [
-    ("Stromkreis", "circuit"),
+    ("Fehler im Stromkreis", "circuit"),
     ("Signal unplausibel", "circuit range/performance"),
     ("Signal zu niedrig", "circuit low"),
     ("Signal zu hoch", "circuit high"),
@@ -127,7 +127,7 @@ SENSOR5 = [
 
 # Speed sensors: circuit, range or performance, no signal, intermittent.
 SPEED4 = [
-    ("Stromkreis", "circuit"),
+    ("Fehler im Stromkreis", "circuit"),
     ("Signal unplausibel", "circuit range/performance"),
     ("kein Signal", "circuit no signal"),
     ("Signal setzt zeitweise aus", "circuit intermittent"),
@@ -135,24 +135,24 @@ SPEED4 = [
 
 # Actuators: control circuit or open, range or performance, low, high.
 ACTUATOR4 = [
-    ("Steuerkreis oder Unterbrechung", "control circuit/open"),
-    ("Funktion", "control circuit range/performance"),
-    ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-    ("Steuerkreis Spannung zu hoch", "control circuit high"),
+    ("Steuerkreis gestört oder unterbrochen", "control circuit/open"),
+    ("Steuerkreis arbeitet nicht wie vorgesehen", "control circuit range/performance"),
+    ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+    ("Spannung im Steuerkreis zu hoch", "control circuit high"),
 ]
 
 # Actuators without the range/performance code: circuit or open, low, high.
 ACTUATOR3 = [
-    ("Steuerkreis oder Unterbrechung", "control circuit/open"),
-    ("Steuerkreis Spannung zu niedrig", "control circuit low"),
-    ("Steuerkreis Spannung zu hoch", "control circuit high"),
+    ("Steuerkreis gestört oder unterbrochen", "control circuit/open"),
+    ("Spannung im Steuerkreis zu niedrig", "control circuit low"),
+    ("Spannung im Steuerkreis zu hoch", "control circuit high"),
 ]
 
 # Transmission solenoids: malfunction, performance or stuck off, stuck on,
 # electrical, intermittent.
 SOLENOID5 = [
     ("Fehlfunktion", "malfunction"),
-    ("Funktion oder bleibt ausgeschaltet", "performance/stuck off"),
+    ("arbeitet nicht wie vorgesehen oder bleibt ausgeschaltet", "performance/stuck off"),
     ("bleibt eingeschaltet", "stuck on"),
     ("elektrischer Fehler", "electrical"),
     ("Signal setzt zeitweise aus", "intermittent"),

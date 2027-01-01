@@ -60,4 +60,25 @@ describe("limits of live values", () => {
     setLimit(5, { high: 91 });
     expect(shallowEqual(after, limitStore.get().limits)).toBe(false);
   });
+
+  // 0 l/100 km are endless km/l, and JSON keeps that as null.
+  it("a limit that is no number warns neither now nor after the next start", async () => {
+    const consumption = (value: number): LiveRow => ({ ...row(0x1f0009, value), unit: "km/l", name: "Consumption" });
+    setLimit(5, { low: 10, high: Infinity });
+    expect(limitStore.get().limits[5]).toEqual({ low: 10 });
+    setLimit(5, { high: Infinity });
+    expect(hasLimits(limitStore.get().limits)).toBe(false);
+    setLimit(0x1f0009, { low: Infinity });
+    send(consumption(12), consumption(12));
+    expect(toast).not.toHaveBeenCalled();
+    setLimit(0x1f0009, null);
+
+    // What an earlier version has saved.
+    const saved = JSON.stringify({ limits: [[5, { low: 10, high: null }], [6, { high: null }]], sound: true });
+    vi.stubGlobal("localStorage", { getItem: () => saved, setItem: () => undefined });
+    vi.resetModules();
+    const fresh = await import("./liveLimits");
+    vi.unstubAllGlobals();
+    expect(fresh.limitStore.get().limits).toEqual({ 5: { low: 10 } });
+  });
 });

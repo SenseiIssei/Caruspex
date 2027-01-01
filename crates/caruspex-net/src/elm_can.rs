@@ -78,6 +78,8 @@ pub struct ElmCanLink {
     /// When the last frame went out, and whether anything came since.
     sent_at: u64,
     heard: bool,
+    /// When monitoring began, until a frame comes in.
+    monitoring_since: Option<u64>,
     log: Option<LogFn>,
 }
 
@@ -134,6 +136,7 @@ impl ElmCanLink {
             frames: VecDeque::new(),
             sent_at: 0,
             heard: false,
+            monitoring_since: None,
             log,
         };
         // Wi-Fi and Bluetooth adapters greet, and one that was left
@@ -214,6 +217,7 @@ impl ElmCanLink {
                 self.frames.pop_front();
             }
             self.frames.push_back(frame);
+            self.monitoring_since = None;
             return;
         }
         self.log(&format!("   ELM <- {text}"));
@@ -428,12 +432,21 @@ impl CanLink for ElmCanLink {
                 return None;
             }
             if self.state == State::Ready {
+                // Over at once and without a frame: an adapter that cannot
+                // monitor says "?" or "OK". Asked again without a pause it
+                // would be asked thousands of times a second.
+                let began = self.monitoring_since.take();
+                if began.is_some_and(|at| now < at + SLICE_MS) {
+                    self.pump((deadline - now).min(SLICE_MS));
+                    continue;
+                }
                 // The adapter has stopped listening. STM keeps the filter,
                 // STMA and on an STN chip ATMA do not.
                 let monitor = if self.stn { "STM" } else { "ATMA" };
                 if !self.write_line(monitor) {
                     return None;
                 }
+                self.monitoring_since = Some(now);
             }
             self.pump((deadline - now).min(SLICE_MS));
         }

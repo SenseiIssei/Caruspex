@@ -71,53 +71,53 @@
  },
  {
   "id": "c1014",
-  "de": "Kraftstoffdampf-Temperatursensor - Stromkreis",
-  "en": "EVAP fuel vapor temperature sensor - circuit"
+  "de": "Kraftstoffdampf-Temperatursensor - Fehler im Stromkreis",
+  "en": "EVAP fuel vapor temperature sensor - circuit fault"
  },
  {
   "id": "c1015",
   "de": "Kraftstoffdampf-Temperatursensor - Signal zu hoch",
-  "en": "EVAP fuel vapor temperature sensor - circuit high"
+  "en": "EVAP fuel vapor temperature sensor - circuit voltage too high"
  },
  {
   "id": "c1016",
   "de": "Kraftstoffdampf-Temperatursensor - Signal setzt zeitweise aus",
-  "en": "EVAP fuel vapor temperature sensor - circuit intermittent"
+  "en": "EVAP fuel vapor temperature sensor - circuit drops out at times"
  },
  {
   "id": "c1017",
   "de": "Kraftstoffdampf-Temperatursensor - Signal zu niedrig",
-  "en": "EVAP fuel vapor temperature sensor - circuit low"
+  "en": "EVAP fuel vapor temperature sensor - circuit voltage too low"
  },
  {
   "id": "c1018",
   "de": "Kraftstoffdampf-Temperatursensor - Signal unplausibel",
-  "en": "EVAP fuel vapor temperature sensor - circuit range/performance"
+  "en": "EVAP fuel vapor temperature sensor - implausible signal"
  },
  {
   "id": "c1019",
-  "de": "Spüldurchflusssensor Tankentlüftung - Stromkreis",
-  "en": "EVAP purge flow sensor - circuit"
+  "de": "Spüldurchflusssensor Tankentlüftung - Fehler im Stromkreis",
+  "en": "EVAP purge flow sensor - circuit fault"
  },
  {
   "id": "c1020",
   "de": "Spüldurchflusssensor Tankentlüftung - Signal zu hoch",
-  "en": "EVAP purge flow sensor - circuit high"
+  "en": "EVAP purge flow sensor - circuit voltage too high"
  },
  {
   "id": "c1021",
   "de": "Spüldurchflusssensor Tankentlüftung - Signal setzt zeitweise aus",
-  "en": "EVAP purge flow sensor - circuit intermittent"
+  "en": "EVAP purge flow sensor - circuit drops out at times"
  },
  {
   "id": "c1022",
   "de": "Spüldurchflusssensor Tankentlüftung - Signal zu niedrig",
-  "en": "EVAP purge flow sensor - circuit low"
+  "en": "EVAP purge flow sensor - circuit voltage too low"
  },
  {
   "id": "c1023",
   "de": "Spüldurchflusssensor Tankentlüftung - Signal unplausibel",
-  "en": "EVAP purge flow sensor - circuit range/performance"
+  "en": "EVAP purge flow sensor - implausible signal"
  },
  {
   "id": "c1024",
@@ -136,23 +136,23 @@
  },
  {
   "id": "c1027",
-  "de": "Leckdiagnosepumpe Tankentlüftung - Steuerkreis Spannung zu hoch",
-  "en": "EVAP system leak detection pump - control circuit high"
+  "de": "Leckdiagnosepumpe Tankentlüftung - Spannung im Steuerkreis zu hoch",
+  "en": "EVAP system leak detection pump - control circuit voltage too high"
  },
  {
   "id": "c1028",
-  "de": "Leckdiagnosepumpe Tankentlüftung - Steuerkreis Spannung zu niedrig",
-  "en": "EVAP system leak detection pump - control circuit low"
+  "de": "Leckdiagnosepumpe Tankentlüftung - Spannung im Steuerkreis zu niedrig",
+  "en": "EVAP system leak detection pump - control circuit voltage too low"
  },
  {
   "id": "c1029",
-  "de": "Leckdiagnosepumpe Tankentlüftung - Steuerkreis oder Unterbrechung",
-  "en": "EVAP system leak detection pump - control circuit/open"
+  "de": "Leckdiagnosepumpe Tankentlüftung - Steuerkreis gestört oder unterbrochen",
+  "en": "EVAP system leak detection pump - control circuit faulty or interrupted"
  },
  {
   "id": "c1030",
   "de": "Leckdiagnosepumpe Tankentlüftung - Rückmeldung Spannung zu hoch",
-  "en": "EVAP system leak detection pump - sense circuit high"
+  "en": "EVAP system leak detection pump - sensing circuit voltage too high"
  },
  {
   "id": "c1031",
@@ -162,46 +162,46 @@
  {
   "id": "c1032",
   "de": "Leckdiagnosepumpe Tankentlüftung - Rückmeldung Spannung zu niedrig",
-  "en": "EVAP system leak detection pump - sense circuit low"
+  "en": "EVAP system leak detection pump - sensing circuit voltage too low"
  },
  {
   "id": "c1033",
   "de": "Leckdiagnosepumpe Tankentlüftung - Rückmeldung unplausibel",
-  "en": "EVAP system leak detection pump - sense circuit range/performance"
+  "en": "EVAP system leak detection pump - sensing circuit: implausible signal"
  },
  {
   "id": "c1034",
-  "de": "Leckdiagnosepumpe Tankentlüftung - Rückmeldung, Stromkreis oder Unterbrechung",
+  "de": "Leckdiagnosepumpe Tankentlüftung - Rückmeldung gestört oder unterbrochen",
   "en": "EVAP system leak detection pump - sense circuit/open"
  },
  {
   "id": "c1035",
-  "de": "Drucksensor Tankentlüftung - Stromkreis",
-  "en": "EVAP system pressure sensor/switch - circuit"
+  "de": "Drucksensor Tankentlüftung - Fehler im Stromkreis",
+  "en": "EVAP system pressure sensor/switch - circuit fault"
  },
  {
   "id": "c1036",
   "de": "Drucksensor Tankentlüftung - Signal zu hoch",
-  "en": "EVAP system pressure sensor/switch - circuit high"
+  "en": "EVAP system pressure sensor/switch - circuit voltage too high"
  },
  {
   "id": "c1037",
   "de": "Drucksensor Tankentlüftung - Signal setzt zeitweise aus",
-  "en": "EVAP system pressure sensor/switch - circuit intermittent"
+  "en": "EVAP system pressure sensor/switch - circuit drops out at times"
  },
  {
   "id": "c1038",
   "de": "Drucksensor Tankentlüftung - Signal zu niedrig",
-  "en": "EVAP system pressure sensor/switch - circuit low"
+  "en": "EVAP system pressure sensor/switch - circuit voltage too low"
  },
  {
   "id": "c1039",
   "de": "Drucksensor Tankentlüftung - Signal unplausibel",
-  "en": "EVAP system pressure sensor/switch - circuit range/performance"
+  "en": "EVAP system pressure sensor/switch - implausible signal"
  },
  {
   "id": "c1040",
-  "de": "Tankentlüftungsventil A - Stromkreis",
+  "de": "Tankentlüftungsventil A - Fehler im Stromkreis",
   "en": "EVAP system purge control valve A circuit"
  },
  {
@@ -226,7 +226,7 @@
  },
  {
   "id": "c1045",
-  "de": "Tankentlüftung Belüftungsventil - Steuerkreis",
+  "de": "Tankentlüftung Belüftungsventil - Fehler im Steuerkreis",
   "en": "EVAP system vent control circuit"
  },
  {
@@ -251,7 +251,7 @@
  },
  {
   "id": "c1050",
-  "de": "Tankentlüftung Belüftungsventil - Stromkreis",
+  "de": "Tankentlüftung Belüftungsventil - Fehler im Stromkreis",
   "en": "EVAP system vent valve/solenoid circuit"
  },
  {
@@ -356,7 +356,7 @@
  },
  {
   "id": "c1071",
-  "de": "Energy kWh",
+  "de": "Energie kWh",
   "en": "Energy kWh"
  },
  {
@@ -381,7 +381,7 @@
  },
  {
   "id": "c1076",
-  "de": "Drehzahlausgang - Stromkreis",
+  "de": "Drehzahlausgang - Fehler im Stromkreis",
   "en": "Engine RPM output circuit"
  },
  {
@@ -431,53 +431,53 @@
  },
  {
   "id": "c1086",
-  "de": "Kühlmitteltemperatursensor - Stromkreis",
-  "en": "Engine coolant temperature sensor - circuit"
+  "de": "Kühlmitteltemperatursensor - Fehler im Stromkreis",
+  "en": "Engine coolant temperature sensor - circuit fault"
  },
  {
   "id": "c1087",
   "de": "Kühlmitteltemperatursensor - Signal zu hoch",
-  "en": "Engine coolant temperature sensor - circuit high"
+  "en": "Engine coolant temperature sensor - circuit voltage too high"
  },
  {
   "id": "c1088",
   "de": "Kühlmitteltemperatursensor - Signal setzt zeitweise aus",
-  "en": "Engine coolant temperature sensor - circuit intermittent"
+  "en": "Engine coolant temperature sensor - circuit drops out at times"
  },
  {
   "id": "c1089",
   "de": "Kühlmitteltemperatursensor - Signal zu niedrig",
-  "en": "Engine coolant temperature sensor - circuit low"
+  "en": "Engine coolant temperature sensor - circuit voltage too low"
  },
  {
   "id": "c1090",
   "de": "Kühlmitteltemperatursensor - Signal unplausibel",
-  "en": "Engine coolant temperature sensor - circuit range/performance"
+  "en": "Engine coolant temperature sensor - implausible signal"
  },
  {
   "id": "c1091",
-  "de": "Kühlmitteltemperatursensor 2 - Stromkreis",
-  "en": "Engine coolant temperature sensor 2 - circuit"
+  "de": "Kühlmitteltemperatursensor 2 - Fehler im Stromkreis",
+  "en": "Engine coolant temperature sensor 2 - circuit fault"
  },
  {
   "id": "c1092",
   "de": "Kühlmitteltemperatursensor 2 - Signal zu hoch",
-  "en": "Engine coolant temperature sensor 2 - circuit high"
+  "en": "Engine coolant temperature sensor 2 - circuit voltage too high"
  },
  {
   "id": "c1093",
   "de": "Kühlmitteltemperatursensor 2 - Signal setzt zeitweise aus",
-  "en": "Engine coolant temperature sensor 2 - circuit intermittent"
+  "en": "Engine coolant temperature sensor 2 - circuit drops out at times"
  },
  {
   "id": "c1094",
   "de": "Kühlmitteltemperatursensor 2 - Signal zu niedrig",
-  "en": "Engine coolant temperature sensor 2 - circuit low"
+  "en": "Engine coolant temperature sensor 2 - circuit voltage too low"
  },
  {
   "id": "c1095",
   "de": "Kühlmitteltemperatursensor 2 - Signal unplausibel",
-  "en": "Engine coolant temperature sensor 2 - circuit range/performance"
+  "en": "Engine coolant temperature sensor 2 - implausible signal"
  },
  {
   "id": "c1096",
@@ -511,7 +511,7 @@
  },
  {
   "id": "c1102",
-  "de": "Warnleuchte Motortemperatur - Steuerkreis",
+  "de": "Warnleuchte Motortemperatur - Fehler im Steuerkreis",
   "en": "Engine hot lamp output control circuit"
  },
  {
@@ -551,8 +551,8 @@
  },
  {
   "id": "c1110",
-  "de": "Öldrucksensor/-schalter - Stromkreis",
-  "en": "Engine oil pressure sensor/switch - circuit"
+  "de": "Öldrucksensor/-schalter - Fehler im Stromkreis",
+  "en": "Engine oil pressure sensor/switch - circuit fault"
  },
  {
   "id": "c1111",
@@ -567,7 +567,7 @@
  {
   "id": "c1113",
   "de": "Öldrucksensor/-schalter - Signal unplausibel",
-  "en": "Engine oil pressure sensor/switch - range/performance"
+  "en": "Engine oil pressure sensor/switch - implausible reading or faulty function"
  },
  {
   "id": "c1114",
@@ -576,33 +576,33 @@
  },
  {
   "id": "c1115",
-  "de": "Öltemperatur",
+  "de": "Motoröltemperatur",
   "en": "Engine oil temperature"
  },
  {
   "id": "c1116",
-  "de": "Motoröltemperatursensor - Stromkreis",
-  "en": "Engine oil temperature sensor - circuit"
+  "de": "Motoröltemperatursensor - Fehler im Stromkreis",
+  "en": "Engine oil temperature sensor - circuit fault"
  },
  {
   "id": "c1117",
   "de": "Motoröltemperatursensor - Signal zu hoch",
-  "en": "Engine oil temperature sensor - circuit high"
+  "en": "Engine oil temperature sensor - circuit voltage too high"
  },
  {
   "id": "c1118",
   "de": "Motoröltemperatursensor - Signal setzt zeitweise aus",
-  "en": "Engine oil temperature sensor - circuit intermittent"
+  "en": "Engine oil temperature sensor - circuit drops out at times"
  },
  {
   "id": "c1119",
   "de": "Motoröltemperatursensor - Signal zu niedrig",
-  "en": "Engine oil temperature sensor - circuit low"
+  "en": "Engine oil temperature sensor - circuit voltage too low"
  },
  {
   "id": "c1120",
   "de": "Motoröltemperatursensor - Signal unplausibel",
-  "en": "Engine oil temperature sensor - circuit range/performance"
+  "en": "Engine oil temperature sensor - implausible signal"
  },
  {
   "id": "c1121",
@@ -621,12 +621,12 @@
  },
  {
   "id": "c1124",
-  "de": "Motorpositionssystem Bank 1 - Funktion",
+  "de": "Motorpositionssystem Bank 1 - arbeitet nicht wie vorgesehen",
   "en": "Engine position system performance - bank 1"
  },
  {
   "id": "c1125",
-  "de": "Motorpositionssystem Bank 2 - Funktion",
+  "de": "Motorpositionssystem Bank 2 - arbeitet nicht wie vorgesehen",
   "en": "Engine position system performance - bank 2"
  },
  {
@@ -661,23 +661,23 @@
  },
  {
   "id": "c1132",
-  "de": "Motordrehzahl-Eingang (Getriebe) - Stromkreis",
-  "en": "Engine speed input - circuit"
+  "de": "Motordrehzahl-Eingang (Getriebe) - Fehler im Stromkreis",
+  "en": "Engine speed input - circuit fault"
  },
  {
   "id": "c1133",
   "de": "Motordrehzahl-Eingang (Getriebe) - Signal setzt zeitweise aus",
-  "en": "Engine speed input - circuit intermittent"
+  "en": "Engine speed input - circuit drops out at times"
  },
  {
   "id": "c1134",
   "de": "Motordrehzahl-Eingang (Getriebe) - kein Signal",
-  "en": "Engine speed input - circuit no signal"
+  "en": "Engine speed input - no signal"
  },
  {
   "id": "c1135",
   "de": "Motordrehzahl-Eingang (Getriebe) - Signal unplausibel",
-  "en": "Engine speed input - circuit range/performance"
+  "en": "Engine speed input - implausible signal"
  },
  {
   "id": "c1136",
@@ -866,33 +866,33 @@
  },
  {
   "id": "c1173",
-  "de": "Abgasrückführung - Steuerkreis",
+  "de": "Abgasrückführung - Fehler im Steuerkreis",
   "en": "Exhaust gas recirculation control circuit"
  },
  {
   "id": "c1174",
-  "de": "Abgasrückführung - Steuerkreis Funktion",
+  "de": "Abgasrückführung - Steuerkreis arbeitet nicht wie vorgesehen",
   "en": "Exhaust gas recirculation control circuit range/performance"
  },
  {
   "id": "c1175",
-  "de": "AGR-Kühlung - Funktion",
+  "de": "AGR-Kühlung - arbeitet nicht wie vorgesehen",
   "en": "Exhaust gas recirculation cooling system performance"
  },
  {
   "id": "c1176",
-  "de": "AGR-Kühlung Umschaltventil - Steuerkreis Spannung zu hoch",
-  "en": "Exhaust gas recirculation cooling valve - control circuit high"
+  "de": "AGR-Kühlung Umschaltventil - Spannung im Steuerkreis zu hoch",
+  "en": "Exhaust gas recirculation cooling valve - control circuit voltage too high"
  },
  {
   "id": "c1177",
-  "de": "AGR-Kühlung Umschaltventil - Steuerkreis Spannung zu niedrig",
-  "en": "Exhaust gas recirculation cooling valve - control circuit low"
+  "de": "AGR-Kühlung Umschaltventil - Spannung im Steuerkreis zu niedrig",
+  "en": "Exhaust gas recirculation cooling valve - control circuit voltage too low"
  },
  {
   "id": "c1178",
-  "de": "AGR-Kühlung Umschaltventil - Steuerkreis oder Unterbrechung",
-  "en": "Exhaust gas recirculation cooling valve - control circuit/open"
+  "de": "AGR-Kühlung Umschaltventil - Steuerkreis gestört oder unterbrochen",
+  "en": "Exhaust gas recirculation cooling valve - control circuit faulty or interrupted"
  },
  {
   "id": "c1179",
@@ -911,7 +911,7 @@
  },
  {
   "id": "c1182",
-  "de": "AGR-Sensor A - Stromkreis",
+  "de": "AGR-Sensor A - Fehler im Stromkreis",
   "en": "Exhaust gas recirculation sensor A circuit"
  },
  {
@@ -931,7 +931,7 @@
  },
  {
   "id": "c1186",
-  "de": "AGR-Sensor B - Stromkreis",
+  "de": "AGR-Sensor B - Fehler im Stromkreis",
   "en": "Exhaust gas recirculation sensor B circuit"
  },
  {
@@ -961,12 +961,12 @@
  },
  {
   "id": "c1192",
-  "de": "AGR-Drosselklappe - Steuerkreis",
+  "de": "AGR-Drosselklappe - Fehler im Steuerkreis",
   "en": "Exhaust gas recirculation throttle position control circuit"
  },
  {
   "id": "c1193",
-  "de": "AGR-Drosselklappe - Funktion",
+  "de": "AGR-Drosselklappe - arbeitet nicht wie vorgesehen",
   "en": "Exhaust gas recirculation throttle position control range/performance"
  },
  {
@@ -981,63 +981,63 @@
  },
  {
   "id": "c1196",
-  "de": "Abgastemperatursensor Bank 1 Sensor 1 - Stromkreis",
-  "en": "Exhaust gas temperature sensor bank 1 sensor 1 - circuit"
+  "de": "Abgastemperatursensor Bank 1 Sensor 1 - Fehler im Stromkreis",
+  "en": "Exhaust gas temperature sensor bank 1 sensor 1 - circuit fault"
  },
  {
   "id": "c1197",
   "de": "Abgastemperatursensor Bank 1 Sensor 1 - Signal zu hoch",
-  "en": "Exhaust gas temperature sensor bank 1 sensor 1 - circuit high"
+  "en": "Exhaust gas temperature sensor bank 1 sensor 1 - circuit voltage too high"
  },
  {
   "id": "c1198",
   "de": "Abgastemperatursensor Bank 1 Sensor 1 - Signal zu niedrig",
-  "en": "Exhaust gas temperature sensor bank 1 sensor 1 - circuit low"
+  "en": "Exhaust gas temperature sensor bank 1 sensor 1 - circuit voltage too low"
  },
  {
   "id": "c1199",
-  "de": "Abgastemperatursensor Bank 1 Sensor 2 - Stromkreis",
-  "en": "Exhaust gas temperature sensor bank 1 sensor 2 - circuit"
+  "de": "Abgastemperatursensor Bank 1 Sensor 2 - Fehler im Stromkreis",
+  "en": "Exhaust gas temperature sensor bank 1 sensor 2 - circuit fault"
  },
  {
   "id": "c1200",
   "de": "Abgastemperatursensor Bank 1 Sensor 2 - Signal zu hoch",
-  "en": "Exhaust gas temperature sensor bank 1 sensor 2 - circuit high"
+  "en": "Exhaust gas temperature sensor bank 1 sensor 2 - circuit voltage too high"
  },
  {
   "id": "c1201",
   "de": "Abgastemperatursensor Bank 1 Sensor 2 - Signal zu niedrig",
-  "en": "Exhaust gas temperature sensor bank 1 sensor 2 - circuit low"
+  "en": "Exhaust gas temperature sensor bank 1 sensor 2 - circuit voltage too low"
  },
  {
   "id": "c1202",
-  "de": "Abgastemperatursensor Bank 2 Sensor 1 - Stromkreis",
-  "en": "Exhaust gas temperature sensor bank 2 sensor 1 - circuit"
+  "de": "Abgastemperatursensor Bank 2 Sensor 1 - Fehler im Stromkreis",
+  "en": "Exhaust gas temperature sensor bank 2 sensor 1 - circuit fault"
  },
  {
   "id": "c1203",
   "de": "Abgastemperatursensor Bank 2 Sensor 1 - Signal zu hoch",
-  "en": "Exhaust gas temperature sensor bank 2 sensor 1 - circuit high"
+  "en": "Exhaust gas temperature sensor bank 2 sensor 1 - circuit voltage too high"
  },
  {
   "id": "c1204",
   "de": "Abgastemperatursensor Bank 2 Sensor 1 - Signal zu niedrig",
-  "en": "Exhaust gas temperature sensor bank 2 sensor 1 - circuit low"
+  "en": "Exhaust gas temperature sensor bank 2 sensor 1 - circuit voltage too low"
  },
  {
   "id": "c1205",
-  "de": "Abgastemperatursensor Bank 2 Sensor 2 - Stromkreis",
-  "en": "Exhaust gas temperature sensor bank 2 sensor 2 - circuit"
+  "de": "Abgastemperatursensor Bank 2 Sensor 2 - Fehler im Stromkreis",
+  "en": "Exhaust gas temperature sensor bank 2 sensor 2 - circuit fault"
  },
  {
   "id": "c1206",
   "de": "Abgastemperatursensor Bank 2 Sensor 2 - Signal zu hoch",
-  "en": "Exhaust gas temperature sensor bank 2 sensor 2 - circuit high"
+  "en": "Exhaust gas temperature sensor bank 2 sensor 2 - circuit voltage too high"
  },
  {
   "id": "c1207",
   "de": "Abgastemperatursensor Bank 2 Sensor 2 - Signal zu niedrig",
-  "en": "Exhaust gas temperature sensor bank 2 sensor 2 - circuit low"
+  "en": "Exhaust gas temperature sensor bank 2 sensor 2 - circuit voltage too low"
  },
  {
   "id": "c1208",
@@ -1087,17 +1087,17 @@
  {
   "id": "c1217",
   "de": "Abgasdruckregelventil A - Spannung zu hoch",
-  "en": "Exhaust pressure control valve A - high"
+  "en": "Exhaust pressure control valve A - too high"
  },
  {
   "id": "c1218",
   "de": "Abgasdruckregelventil A - Signal setzt zeitweise aus",
-  "en": "Exhaust pressure control valve A - intermittent"
+  "en": "Exhaust pressure control valve A - drops out at times"
  },
  {
   "id": "c1219",
   "de": "Abgasdruckregelventil A - Spannung zu niedrig",
-  "en": "Exhaust pressure control valve A - low"
+  "en": "Exhaust pressure control valve A - too low"
  },
  {
   "id": "c1220",
@@ -1106,33 +1106,33 @@
  },
  {
   "id": "c1221",
-  "de": "Abgasdruckregelventil A - Funktion",
-  "en": "Exhaust pressure control valve A - range/performance"
+  "de": "Abgasdruckregelventil A - arbeitet nicht wie vorgesehen",
+  "en": "Exhaust pressure control valve A - implausible reading or faulty function"
  },
  {
   "id": "c1222",
-  "de": "Abgasdrucksensor A - Stromkreis",
-  "en": "Exhaust pressure sensor A - circuit"
+  "de": "Abgasdrucksensor A - Fehler im Stromkreis",
+  "en": "Exhaust pressure sensor A - circuit fault"
  },
  {
   "id": "c1223",
   "de": "Abgasdrucksensor A - Signal zu hoch",
-  "en": "Exhaust pressure sensor A - circuit high"
+  "en": "Exhaust pressure sensor A - circuit voltage too high"
  },
  {
   "id": "c1224",
   "de": "Abgasdrucksensor A - Signal setzt zeitweise aus",
-  "en": "Exhaust pressure sensor A - circuit intermittent"
+  "en": "Exhaust pressure sensor A - circuit drops out at times"
  },
  {
   "id": "c1225",
   "de": "Abgasdrucksensor A - Signal zu niedrig",
-  "en": "Exhaust pressure sensor A - circuit low"
+  "en": "Exhaust pressure sensor A - circuit voltage too low"
  },
  {
   "id": "c1226",
   "de": "Abgasdrucksensor A - Signal unplausibel",
-  "en": "Exhaust pressure sensor A - circuit range/performance"
+  "en": "Exhaust pressure sensor A - implausible signal"
  },
  {
   "id": "c1227",
@@ -1151,42 +1151,42 @@
  },
  {
   "id": "c1230",
-  "de": "Magnetventil Ventilsteuerung Auslass Bank 1 - Stromkreis",
-  "en": "Exhaust valve control solenoid bank 1 - circuit"
+  "de": "Magnetventil Ventilsteuerung Auslass Bank 1 - Fehler im Stromkreis",
+  "en": "Exhaust valve control solenoid bank 1 - circuit fault"
  },
  {
   "id": "c1231",
   "de": "Magnetventil Ventilsteuerung Auslass Bank 1 - Spannung zu hoch",
-  "en": "Exhaust valve control solenoid bank 1 - circuit high"
+  "en": "Exhaust valve control solenoid bank 1 - circuit voltage too high"
  },
  {
   "id": "c1232",
   "de": "Magnetventil Ventilsteuerung Auslass Bank 1 - Spannung zu niedrig",
-  "en": "Exhaust valve control solenoid bank 1 - circuit low"
+  "en": "Exhaust valve control solenoid bank 1 - circuit voltage too low"
  },
  {
   "id": "c1233",
-  "de": "Magnetventil Ventilsteuerung Auslass Bank 2 - Stromkreis",
-  "en": "Exhaust valve control solenoid bank 2 - circuit"
+  "de": "Magnetventil Ventilsteuerung Auslass Bank 2 - Fehler im Stromkreis",
+  "en": "Exhaust valve control solenoid bank 2 - circuit fault"
  },
  {
   "id": "c1234",
   "de": "Magnetventil Ventilsteuerung Auslass Bank 2 - Spannung zu hoch",
-  "en": "Exhaust valve control solenoid bank 2 - circuit high"
+  "en": "Exhaust valve control solenoid bank 2 - circuit voltage too high"
  },
  {
   "id": "c1235",
   "de": "Magnetventil Ventilsteuerung Auslass Bank 2 - Spannung zu niedrig",
-  "en": "Exhaust valve control solenoid bank 2 - circuit low"
+  "en": "Exhaust valve control solenoid bank 2 - circuit voltage too low"
  },
  {
   "id": "c1236",
-  "de": "Ventilsteuerung Auslass Magnetventil Bank 1 - Funktion",
+  "de": "Ventilsteuerung Auslass Magnetventil Bank 1 - arbeitet nicht wie vorgesehen",
   "en": "Exhaust valve control solenoid circuit range/performance - bank 1"
  },
  {
   "id": "c1237",
-  "de": "Ventilsteuerung Auslass Magnetventil Bank 2 - Funktion",
+  "de": "Ventilsteuerung Auslass Magnetventil Bank 2 - arbeitet nicht wie vorgesehen",
   "en": "Exhaust valve control solenoid circuit range/performance - bank 2"
  },
  {
@@ -1216,7 +1216,7 @@
  },
  {
   "id": "c1243",
-  "de": "Kühlerlüfter 1 - Steuerkreis",
+  "de": "Kühlerlüfter 1 - Fehler im Steuerkreis",
   "en": "Fan 1 control circuit"
  },
  {
@@ -1231,7 +1231,7 @@
  },
  {
   "id": "c1246",
-  "de": "Kühlerlüfter 2 - Steuerkreis",
+  "de": "Kühlerlüfter 2 - Fehler im Steuerkreis",
   "en": "Fan 2 control circuit"
  },
  {
@@ -1246,7 +1246,7 @@
  },
  {
   "id": "c1249",
-  "de": "Kühlerlüfter 3 - Steuerkreis",
+  "de": "Kühlerlüfter 3 - Fehler im Steuerkreis",
   "en": "Fan 3 control circuit"
  }
 ]

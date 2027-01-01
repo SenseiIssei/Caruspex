@@ -99,11 +99,15 @@ fn localized(
 /// A J1939 fault ("SPN 110 FMI 0") in the shape of the OBD lookup: what
 /// the SPN and the FMI say; the lamps of the unit tell how urgent it is.
 pub(crate) fn j1939_dtc(code: &str) -> Option<caruspex_data::dtc::DtcInfo> {
-    use caruspex_data::dtc::help::help_for_fmi;
+    use caruspex_data::dtc::help::{help_for_fmi, look_up};
     use caruspex_data::severity::Severity;
     use caruspex_protocols::j1939::{describe, find_param, fmi_weight, parse_code};
     let (spn, fmi) = parse_code(code)?;
-    let (causes, checks) = help_for_fmi(fmi);
+    let (causes, mut checks) = help_for_fmi(fmi);
+    let known = find_param(spn).is_some();
+    if !known {
+        checks.push(look_up());
+    }
     Some(caruspex_data::dtc::DtcInfo {
         code: format!("SPN {spn} FMI {fmi}"),
         text: describe(spn, fmi),
@@ -120,7 +124,7 @@ pub(crate) fn j1939_dtc(code: &str) -> Option<caruspex_data::dtc::DtcInfo> {
         .into(),
         // SPN 520192 and up belong to the makers.
         manufacturer_specific: spn >= 520_192,
-        known: find_param(spn).is_some(),
+        known,
         causes,
         checks,
         from_kind: true,

@@ -27,6 +27,7 @@ const MARK = {
 } as const;
 
 function Step({ state, title, page, children }: { state: StepState; title: string; page?: PageId; children: ReactNode }) {
+  const goesOn = useReadAll((s) => s.madeWay);
   const open = page && state === "done";
   return (
     <li className="read-all-step" aria-current={state === "running" ? "step" : undefined}>
@@ -35,7 +36,7 @@ function Step({ state, title, page, children }: { state: StepState; title: strin
       </span>
       <div className="read-all-texts">
         <div className="read-all-title">{title}</div>
-        <div className="subtle">{state === "waiting" ? tr("Kommt noch") : state === "stopped" ? te("Abgebrochen.") : state === "impossible" ? tr("Bei diesem Auto nicht möglich") : null}</div>
+        <div className="subtle">{state === "waiting" ? tr("Kommt noch") : state === "stopped" ? (goesOn ? te("Geht von selbst weiter.") : te("Abgebrochen.")) : state === "impossible" ? tr("Bei diesem Auto nicht möglich") : null}</div>
         {children}
       </div>
       {open ? (
@@ -133,7 +134,7 @@ export function ReadAllCard() {
       icon="sparkles"
       actions={
         running ? (
-          <Button icon="x" disabled={stopping} onClick={stopReading}>
+          <Button icon="x" disabled={stopping} onClick={() => stopReading()}>
             {stopping ? tr("Wird abgebrochen ...") : te("Abbrechen")}
           </Button>
         ) : undefined

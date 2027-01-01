@@ -3,9 +3,10 @@
 // written by tools/gen_dtc.py from the same tables as crates/caruspex-data).
 // Manufacturer tables are left out; the real backend has them. Most codes
 // come as phrase references, like in Rust, and are put together on load.
-import type { CostClass, DtcInfo, DtcLexiconEntry, FaultPart, Severity, ZoneInfo } from "../types";
+import type { CostClass, DtcInfo, DtcLexiconEntry, FaultPart, FaultUnit, Severity, ZoneInfo } from "../types";
 import { CarZone } from "../types";
 import { L, Llist } from "./core";
+import { failureTypeText, Kind, kindName } from "./units";
 import raw from "./data/dtc.json";
 import rawHelp from "./data/dtc-help.json";
 
@@ -49,10 +50,15 @@ function helpFor(kind: string, system: number): { causes: string[]; checks: stri
 }
 
 // part_of() in dtc/part.rs: the part the words of a description name.
-function partOf(english: string): [FaultPart, CarZone] | null {
+const ELECTRONIC_DRIVER =
+  /^(?!.*driver side).*(led driver|motor driver|output driver|lighting driver|driver (supply|assistance|monitoring|steering|current))/;
+
+function partOf(english: string, system: number): [FaultPart, CarZone] | null {
   const text = english.toLowerCase();
-  const about = text.split(" - ")[0]!;
-  const starts = (where: string, word: string) => new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "u").test(where);
+  const about = text.split(" - ")[0]!.split(/ \((?:documented for|so on |another meaning)/)[0]!;
+  // Words of up to three letters have to end there too: "lin" is not in "line".
+  const starts = (where: string, word: string) =>
+    new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}${word.length > 3 ? "" : "s?($|[^\\p{L}\\p{N}])"}`, "u").test(where);
   const longest = (list: 4 | 5) => {
     let best: [number, (typeof help.parts)[number]] | null = null;
     for (const row of help.parts) {
@@ -60,8 +66,12 @@ function partOf(english: string): [FaultPart, CarZone] | null {
     }
     return best?.[1];
   };
-  const row = longest(4) ?? longest(5);
+  let row = longest(4) ?? longest(5);
   if (!row) return null;
+  if (row[0] === "battery" && system === HYBRID && !about.includes("12 volt")) {
+    if (!about.includes("battery") && !about.includes("high voltage")) return null;
+    row = help.parts.find((p) => p[0] === "hv_battery")!;
+  }
   const number = (word: string) => Number(new RegExp(`${word} (\\d+)`).exec(text)?.[1] ?? 0);
   const [front, rear, left, right] = ["front", "rear", "left", "right"].map((w) => starts(about, w));
   const end = front === rear ? "" : front ? "f" : "r";
@@ -72,6 +82,9 @@ function partOf(english: string): [FaultPart, CarZone] | null {
   else if (starts(about, "driver")) corner = "driver";
   else if (starts(about, "passenger")) corner = "passenger";
   else corner = end;
+  // Elsewhere a driver is the output stage of a control unit.
+  if ((corner === "driver" || corner === "passenger") && row[0] === "cluster") corner = "";
+  if (corner === "driver" && (row[1] !== (CarZone.Cabin as number) || ELECTRONIC_DRIVER.test(about))) corner = "";
   const [cylinder, bank, sensor] = [number("cylinder"), number("bank"), number("sensor")];
   const names = [L(row[2], row[3])];
   if (corner) names.push(CORNERS[corner]!());
@@ -247,12 +260,21 @@ export function systemName(system: number): string {
 
 export function describeDtc(code: string): string {
   const r = byCode.get(code.toUpperCase());
-  if (r) return textOf(r);
-  return L("Unbekannter Fehlercode", "Unknown trouble code");
+  return r ? textOf(r) : unknownText("");
 }
 
-export function lookupDtc(codeText: string): DtcInfo {
-  const code = codeText.trim().toUpperCase();
+// dtc/unknown.rs: the unit, the kind of failure and that the rest is not known.
+function unknownText(failure: string, unit?: FaultUnit): string {
+  const secret = L(" - genaue Bedeutung nicht frei veröffentlicht", " - exact meaning not published freely");
+  if (!unit || unit.kind === Kind.Other) return `${L("Fehlercode", "Trouble code")}${failure ? `: ${failure}` : ""}${secret}`;
+  const text = failure
+    ? L("Steuergerät %1 meldet: %2", "%1 control unit reports: %2").replace("%2", failure)
+    : L("Steuergerät %1 meldet einen Fehler", "%1 control unit reports a fault");
+  return `${text.replace("%1", kindName(unit.kind))}${secret}`;
+}
+
+export function lookupDtc(codeText: string, unit?: FaultUnit): DtcInfo {
+  const [code = "", byte] = codeText.trim().toUpperCase().split("-");
   const r = byCode.get(code);
   const severity = (r ? r[3] : 2) as Severity;
   const detail = r && r[5] >= 0 ? data.details[r[5]] : undefined;
@@ -264,14 +286,22 @@ export function lookupDtc(codeText: string): DtcInfo {
   const usual = fromKind ? helpFor(kind, system) : { causes: [], checks: [] };
   return {
     code,
-    text: r ? textOf(r) : L("Unbekannter Fehlercode", "Unknown trouble code"),
+    text: r ? textOf(r) : unknownText(byte ? failureTypeText(Number.parseInt(byte, 16)) : "", unit),
     severity,
     severityLabel: severityLabel(severity),
     system,
     systemName: systemName(system),
     advice: detail ? L(detail[0], detail[1]) : generalAdvice(severity, system),
     causes: detail ? Llist(detail[2], detail[3]) : usual.causes,
-    checks: detail ? Llist(detail[4], detail[5]) : usual.checks,
+    checks: detail
+      ? Llist(detail[4], detail[5])
+      : r
+        ? usual.checks
+        : [
+            ...usual.checks,
+            L("In der Werkstatt nachschlagen lassen: Die Software des Herstellers kennt die genaue Bedeutung dieses Codes",
+              "Have a workshop look it up: the maker's software knows the exact meaning of this code"),
+          ],
     costClass: cost,
     costLabel: costLabel(cost),
     costHint: costHint(cost),
@@ -321,7 +351,7 @@ const SYSTEM_ZONES: CarZone[][] = [
 ];
 
 export function locateDtc(codeText: string): ZoneInfo {
-  const code = codeText.trim().toUpperCase();
+  const code = codeText.trim().toUpperCase().split("-")[0]!;
   const letter = code[0] ?? "P";
   const number = Number.parseInt(code.slice(1), 16);
   let zone = CarZone.Unknown;
@@ -355,7 +385,7 @@ export function locateDtc(codeText: string): ZoneInfo {
     hint = systemName;
   }
   const record = byCode.get(code);
-  const found = record ? partOf(englishOf(record)) : null;
+  const found = record ? partOf(englishOf(record), system) : null;
   if (found && letter !== "U" && found[1] !== zone) {
     zone = found[1];
     hint = L(...(help.parts.find((p) => p[0] === found[0].id)!.slice(2, 4) as [string, string]));

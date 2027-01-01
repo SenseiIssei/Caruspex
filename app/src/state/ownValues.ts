@@ -11,7 +11,9 @@ import { toast } from "../components/Toast";
 import { t } from "../i18n";
 import { conversion } from "../lib/convertUnit";
 import { createStore, useStore } from "../lib/store";
+import { unitsStore } from "../lib/units";
 import { ownRef, packRef } from "./boards";
+import { fuelRegionStore, priceWithoutLog, refreshFuelPrice } from "./fuelRegion";
 import { carKey, cleanChains, garageStore, setOwnValues, useGarage } from "./garage";
 import { readAlong } from "./liveRun";
 import { session, useSession } from "./session";
@@ -267,11 +269,11 @@ async function tellBackend(): Promise<void> {
     });
   }
   // Fuel and distance data of this car: background collection, the shared
-  // integrator, and the mixed-tank price (or the typed trip price).
+  // integrator, and the mixed-tank price (or the average or typed one).
   const logged = (await import("./fuelPrice")).tankPrice(car);
-  const typed = (await import("./tripSetup")).loadPrice();
+  const other = priceWithoutLog((await import("./tripSetup")).activeEngine().fuel);
   const derivedValues = car ? (await import("./garageTotals")).carDerivedValues(car) : {};
-  const fuelPrice = logged?.perLitre ?? (typed > 0 ? typed : null);
+  const fuelPrice = logged?.perLitre ?? (other > 0 ? other : null);
   if (mine !== turn) return;
   const payload = {
     off,
@@ -301,7 +303,7 @@ export function startOwnValues(): void {
     const { carId, vin, identity } = session.get();
     const generation = identity?.generation?.id ?? null;
     const stored = storedOf(carId || vin);
-    const now = [carId || vin, generation, identity?.year ?? 0, stored, loose.get().values, imported.get().rows];
+    const now = [carId || vin, generation, identity?.year ?? 0, stored, loose.get().values, imported.get().rows, fuelRegionStore.get().price, unitsStore.get().currency];
     if (now.every((v, i) => v === seen[i])) return;
     const otherCar = seen.length > 0 && now[1] !== seen[1];
     seen = now;
@@ -311,6 +313,9 @@ export function startOwnValues(): void {
   session.subscribe(check);
   garageStore.subscribe(check);
   loose.subscribe(check);
+  unitsStore.subscribe(check);
+  fuelRegionStore.subscribe(check);
+  void refreshFuelPrice();
   imported.subscribe(check);
   on("custom_imported", ({ rows }) => {
     if (rows.length > 0) void loadImported();
