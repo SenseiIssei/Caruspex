@@ -1,6 +1,6 @@
 # Rust and the interface
 target/
-node_modules/
+node_modules
 app/dist/
 app/dist-demo/
 crates/caruspex-net/fake-j2534/Cargo.lock
