@@ -8,9 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard};
 
-use caruspex_analysis::curve_fit::observe::{
-    BlockPoint, DriveSample, SettledStop, SloshParameters,
-};
+use caruspex_analysis::curve_fit::observe::DriveSample;
 use caruspex_i18n::l;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -265,151 +263,155 @@ impl CurveConfig {
     }
 }
 
-/// Serializable moving block point.
-#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "camelCase")]
-pub(crate) struct StoredBlockPoint {
-    pub t_s: f64,
-    pub x: f64,
-    pub integral: f64,
-    pub sd_x: f64,
-    pub n: usize,
-    pub dt_s: f64,
-    pub s_raw: f64,
-    pub mad: f64,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub r1: Option<f64>,
-    pub s_sub: f64,
-    pub range: f64,
-    pub v_min: f64,
-    pub a_max: f64,
-}
-
-impl From<&BlockPoint> for StoredBlockPoint {
-    fn from(p: &BlockPoint) -> Self {
-        Self {
-            t_s: p.t_s,
-            x: p.x,
-            integral: p.integral,
-            sd_x: p.sd_x,
-            n: p.n,
-            dt_s: p.dt_s,
-            s_raw: p.s_raw,
-            mad: p.mad,
-            r1: p.r1,
-            s_sub: p.s_sub,
-            range: p.range,
-            v_min: p.v_min,
-            a_max: p.a_max,
-        }
-    }
-}
-
-/// Serializable slosh parameters.
+/// The error-feeding fields of a record. Each is optional: the collector
+/// leaves out a field it did not measure, and a reader uses the default of
+/// the field table for an absent one ([`RecordDefaults`]).
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
-pub(crate) struct StoredSlosh {
+pub(crate) struct RecordStats {
+    /// Standard uncertainty of the sensor reading, x units. Absolute: of x.
+    /// Relative: the square root of the sum of squares of the two endpoint
+    /// uncertainties.
     #[serde(skip_serializing_if = "Option::is_none")]
+    pub sigma: Option<f64>,
+    /// Unit of x, xStart, xEnd, sigma, sdXStart and sdXEnd.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub x_unit: Option<String>,
+    /// Drive number within the curve, starting at 1.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub drive: Option<u64>,
+    /// Seconds since the drive started, to the start of the record.
+    #[serde(rename = "startTS", skip_serializing_if = "Option::is_none")]
+    pub start_ts: Option<f64>,
+    /// Median vehicle speed over the collected samples, km/h.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub speed: Option<f64>,
+    /// Largest absolute longitudinal acceleration, m/s^2.
+    #[serde(rename = "aMax", skip_serializing_if = "Option::is_none")]
+    pub a_max: Option<f64>,
+    /// Scatter of x during steady-speed driving, x units.
+    #[serde(rename = "sigmaQ", skip_serializing_if = "Option::is_none")]
     pub sigma_q: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// Acceleration threshold that starts a slosh rejection window, m/s^2.
+    #[serde(rename = "tAuto", skip_serializing_if = "Option::is_none")]
     pub t_auto: Option<f64>,
-    #[serde(skip_serializing_if = "Option::is_none")]
+    /// Samples rejected after the sample that crossed tAuto.
+    #[serde(rename = "kAuto", skip_serializing_if = "Option::is_none")]
     pub k_auto: Option<usize>,
+    /// Integrated autocorrelation time, in samples.
+    #[serde(rename = "tauInt", skip_serializing_if = "Option::is_none")]
+    pub tau_int: Option<f64>,
+    /// Kept samples between the start and end, inclusive.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub n: Option<usize>,
 }
 
-impl From<SloshParameters> for StoredSlosh {
-    fn from(p: SloshParameters) -> Self {
-        Self {
-            sigma_q: p.sigma_q,
-            t_auto: p.t_auto,
-            k_auto: p.k_auto,
-        }
-    }
-}
-
-/// Typed calibration observation payload.
+/// One line of `observations.jsonl`: exactly one of two record types.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub(crate) enum ObservationKind {
-    /// Direct reference point `(x, y_obs, sigma)`.
-    Anchor {
+    /// An anchor: a settled reading x with its known calibrated value yObs.
+    Absolute {
         x: f64,
         #[serde(rename = "yObs")]
         y_obs: f64,
-        sigma: f64,
-        #[serde(default, rename = "xUnit", skip_serializing_if = "String::is_empty")]
-        x_unit: String,
-        #[serde(default, rename = "yUnit", skip_serializing_if = "String::is_empty")]
-        y_unit: String,
+        /// Unit of yObs.
+        #[serde(default, rename = "yUnit", skip_serializing_if = "Option::is_none")]
+        y_unit: Option<String>,
+        #[serde(flatten)]
+        stats: RecordStats,
     },
-    /// Guided incremental fill / step delta `(x_start, x_end, delta_obs, sigma)`.
-    Step {
+    /// A start and end reading with the signed change deltaObs of the
+    /// calibrated quantity between them: positive for an addition, negative
+    /// for consumption.
+    Relative {
         #[serde(rename = "xStart")]
         x_start: f64,
         #[serde(rename = "xEnd")]
         x_end: f64,
         #[serde(rename = "deltaObs")]
         delta_obs: f64,
-        sigma: f64,
-        #[serde(default, rename = "xUnit", skip_serializing_if = "String::is_empty")]
-        x_unit: String,
+        /// Unit of deltaObs.
         #[serde(
             default,
             rename = "deltaUnit",
-            skip_serializing_if = "String::is_empty"
+            skip_serializing_if = "Option::is_none"
         )]
-        delta_unit: String,
-    },
-    /// Moving integrated-rate observation (blocks >= 5 km/h).
-    DrivingSnippet {
-        drive: u64,
-        #[serde(rename = "startsAfterJump")]
-        starts_after_jump: bool,
-        gap: f64,
-        #[serde(rename = "durationS")]
-        duration_s: f64,
-        #[serde(rename = "nTrusted")]
-        n_trusted: usize,
-        points: Vec<StoredBlockPoint>,
-        #[serde(default)]
-        slosh: StoredSlosh,
-        #[serde(default, rename = "tauInt")]
-        tau_int: f64,
-        #[serde(default, rename = "xUnit", skip_serializing_if = "String::is_empty")]
-        x_unit: String,
+        delta_unit: Option<String>,
+        /// Seconds since the drive started, to the end of the record.
+        #[serde(default, rename = "endTS", skip_serializing_if = "Option::is_none")]
+        end_ts: Option<f64>,
+        /// Uncertainty of the start reading alone, x units.
         #[serde(
             default,
-            rename = "integralUnit",
-            skip_serializing_if = "String::is_empty"
+            rename = "sdXStart",
+            skip_serializing_if = "Option::is_none"
         )]
-        integral_unit: String,
+        sd_x_start: Option<f64>,
+        /// Uncertainty of the end reading alone, x units.
+        #[serde(default, rename = "sdXEnd", skip_serializing_if = "Option::is_none")]
+        sd_x_end: Option<f64>,
+        #[serde(flatten)]
+        stats: RecordStats,
     },
-    /// Settled-stop observation stored alongside moving data.
-    SettledStop {
-        drive: u64,
-        #[serde(rename = "tS")]
-        t_s: f64,
-        x: f64,
-        #[serde(rename = "sdX")]
-        sd_x: f64,
-        #[serde(skip_serializing_if = "Option::is_none")]
-        integral: Option<f64>,
-        n: usize,
-        #[serde(rename = "durationS")]
-        duration_s: f64,
-        #[serde(rename = "sRaw")]
-        s_raw: f64,
-        mad: f64,
-        range: f64,
-        #[serde(default, rename = "xUnit", skip_serializing_if = "String::is_empty")]
-        x_unit: String,
-        #[serde(
-            default,
-            rename = "integralUnit",
-            skip_serializing_if = "String::is_empty"
-        )]
-        integral_unit: String,
-    },
+}
+
+impl ObservationKind {
+    /// The drive number of the record, if it belongs to a drive.
+    pub(crate) fn drive(&self) -> Option<u64> {
+        match self {
+            ObservationKind::Absolute { stats, .. } | ObservationKind::Relative { stats, .. } => {
+                stats.drive.filter(|d| *d > 0)
+            }
+        }
+    }
+
+    /// The sensor readings the record holds.
+    fn readings(&self) -> Vec<f64> {
+        match self {
+            ObservationKind::Absolute { x, .. } => vec![*x],
+            ObservationKind::Relative { x_start, x_end, .. } => vec![*x_start, *x_end],
+        }
+    }
+
+    /// Whether every required value is finite and every uncertainty that is
+    /// present is finite and greater than 0.
+    fn valid(&self) -> bool {
+        let positive = |v: Option<f64>| v.is_none_or(|v| v.is_finite() && v > 0.0);
+        let finite = |v: Option<f64>| v.is_none_or(f64::is_finite);
+        let stats_ok = |s: &RecordStats| {
+            positive(s.sigma)
+                && positive(s.sigma_q)
+                && finite(s.start_ts)
+                && finite(s.speed)
+                && finite(s.a_max)
+                && finite(s.t_auto)
+                && finite(s.tau_int)
+        };
+        match self {
+            ObservationKind::Absolute { x, y_obs, stats, .. } => {
+                x.is_finite() && y_obs.is_finite() && stats_ok(stats)
+            }
+            ObservationKind::Relative {
+                x_start,
+                x_end,
+                delta_obs,
+                end_ts,
+                sd_x_start,
+                sd_x_end,
+                stats,
+                ..
+            } => {
+                x_start.is_finite()
+                    && x_end.is_finite()
+                    && delta_obs.is_finite()
+                    && finite(*end_ts)
+                    && positive(*sd_x_start)
+                    && positive(*sd_x_end)
+                    && stats_ok(stats)
+            }
+        }
+    }
 }
 
 /// One stored observation line in `observations.jsonl`.
@@ -436,30 +438,52 @@ impl Observation {
             kind,
         }
     }
+}
 
-    pub(crate) fn from_settled_stop(
-        drive: u64,
-        stop: &SettledStop,
-        x_unit: &str,
-        integral_unit: &str,
+/// Share of the sensor span that is the smallest uncertainty of a reading.
+pub(crate) const SD_FLOOR_FRAC: f64 = 0.005;
+
+/// The values a reader uses for the optional fields a record leaves out.
+#[derive(Clone, Debug, PartialEq)]
+pub(crate) struct RecordDefaults {
+    /// Smallest uncertainty, x units: [`SD_FLOOR_FRAC`] of the sensor span.
+    pub error_floor: f64,
+}
+
+impl RecordDefaults {
+    /// The defaults for the records of one curve. The sensor span is the
+    /// width between the fuel sender points of the Garage
+    /// (`fuel_reliable_from_percent:012F` and `fuel_gauge_stops_at_percent:012F`,
+    /// in the value before the curve) when both are set for the fuel curve;
+    /// otherwise it is the observed span, the difference between the highest
+    /// and lowest sensor reading of the stored records. Without a nonzero
+    /// span it is 100. The floor is at least 0.000001 x units.
+    pub(crate) fn for_records(
+        records: &[Observation],
+        fuel_points: Option<(f64, f64)>,
     ) -> Self {
-        Self::new(
-            "stop",
-            ObservationKind::SettledStop {
-                drive,
-                t_s: stop.t_s,
-                x: stop.x,
-                sd_x: stop.sd_x,
-                integral: stop.integral.is_finite().then_some(stop.integral),
-                n: stop.n,
-                duration_s: stop.duration_s,
-                s_raw: stop.s_raw,
-                mad: stop.mad,
-                range: stop.range,
-                x_unit: x_unit.to_string(),
-                integral_unit: integral_unit.to_string(),
-            },
-        )
+        let span = match fuel_points {
+            Some((lo, hi)) if lo.is_finite() && hi.is_finite() && (hi - lo).abs() > 0.0 => {
+                (hi - lo).abs()
+            }
+            _ => {
+                let xs: Vec<f64> = records
+                    .iter()
+                    .flat_map(|o| o.kind.readings())
+                    .filter(|x| x.is_finite())
+                    .collect();
+                let lo = xs.iter().copied().fold(f64::INFINITY, f64::min);
+                let hi = xs.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                if hi > lo && (hi - lo).is_finite() {
+                    hi - lo
+                } else {
+                    100.0
+                }
+            }
+        };
+        Self {
+            error_floor: (SD_FLOOR_FRAC * span).max(1e-6),
+        }
     }
 }
 
@@ -561,12 +585,8 @@ pub(crate) fn list_curves(base: &Path, car: &str) -> (Vec<CurveSummary>, Vec<Str
         let (obs, obs_warns) = read_observations_from_dir(&p, &cfg.name);
         let mut drives = BTreeSet::new();
         for o in &obs {
-            match &o.kind {
-                ObservationKind::DrivingSnippet { drive, .. }
-                | ObservationKind::SettledStop { drive, .. } => {
-                    drives.insert(*drive);
-                }
-                ObservationKind::Anchor { .. } | ObservationKind::Step { .. } => {}
+            if let Some(drive) = o.kind.drive() {
+                drives.insert(drive);
             }
         }
         let active_count = obs.iter().filter(|o| !o.excluded).count();
@@ -663,8 +683,15 @@ fn read_lines(dir: &Path) -> Result<Vec<Line>, String> {
         .enumerate()
         .map(|(i, line)| (i + 1, line.trim_ascii()))
         .filter(|(_, line)| !line.is_empty())
-        .map(|(number, line)| match serde_json::from_slice(line) {
-            Ok(obs) => Line::Good(obs),
+        .map(|(number, line)| match serde_json::from_slice::<Observation>(line) {
+            // A record of an older type, without a required value, or with a
+            // value that is not finite is damaged and is not used.
+            Ok(obs) if obs.kind.valid() && !obs.id.is_empty() => Line::Good(obs),
+            Ok(_) => Line::Damaged {
+                number,
+                bytes: line.to_vec(),
+                error: "not a valid absolute or relative record".to_string(),
+            },
             Err(e) => Line::Damaged {
                 number,
                 bytes: line.to_vec(),
@@ -782,11 +809,7 @@ pub(crate) fn next_drive_number(base: &Path, car: &str, name: &str) -> u64 {
     let (obs, _) = read_observations(base, car, name);
     let max_obs = obs
         .iter()
-        .filter_map(|o| match &o.kind {
-            ObservationKind::DrivingSnippet { drive, .. }
-            | ObservationKind::SettledStop { drive, .. } => Some(*drive),
-            ObservationKind::Anchor { .. } | ObservationKind::Step { .. } => None,
-        })
+        .filter_map(|o| o.kind.drive())
         .max()
         .unwrap_or(0);
     let raw_dir = curve_dir(base, car, name).join("raw");
@@ -1023,12 +1046,15 @@ mod tests {
     fn anchor(x: f64) -> Observation {
         Observation::new(
             "anc",
-            ObservationKind::Anchor {
+            ObservationKind::Absolute {
                 x,
                 y_obs: x,
-                sigma: 0.1,
-                x_unit: "%".into(),
-                y_unit: "%".into(),
+                y_unit: Some("%".into()),
+                stats: RecordStats {
+                    sigma: Some(0.1),
+                    x_unit: Some("%".into()),
+                    ..RecordStats::default()
+                },
             },
         )
     }
@@ -1100,12 +1126,15 @@ mod tests {
         // Append an anchor observation.
         let obs = Observation::new(
             "anc",
-            ObservationKind::Anchor {
+            ObservationKind::Absolute {
                 x: 75.0,
                 y_obs: 50.0,
-                sigma: 0.5,
-                x_unit: "%".to_string(),
-                y_unit: "%".to_string(),
+                y_unit: Some("%".to_string()),
+                stats: RecordStats {
+                    sigma: Some(0.5),
+                    x_unit: Some("%".to_string()),
+                    ..RecordStats::default()
+                },
             },
         );
         append_observations(&base, car, "fuel_level", &[obs]).unwrap();
@@ -1139,13 +1168,19 @@ mod tests {
         let good_dir = curve_dir(&base, car, "fuel_level");
         let good_obs = Observation::new(
             "step",
-            ObservationKind::Step {
+            ObservationKind::Relative {
                 x_start: 20.0,
                 x_end: 45.0,
                 delta_obs: 20.0,
-                sigma: 0.3,
-                x_unit: "%".to_string(),
-                delta_unit: "L".to_string(),
+                delta_unit: Some("L".to_string()),
+                end_ts: None,
+                sd_x_start: None,
+                sd_x_end: None,
+                stats: RecordStats {
+                    sigma: Some(0.3),
+                    x_unit: Some("%".to_string()),
+                    ..RecordStats::default()
+                },
             },
         );
         let line = serde_json::to_string(&good_obs).unwrap();
@@ -1179,22 +1214,28 @@ mod tests {
         save_curve(&base, vin, fuel_config()).unwrap();
         let o1 = Observation::new(
             "anc",
-            ObservationKind::Anchor {
+            ObservationKind::Absolute {
                 x: 0.5,
                 y_obs: 0.0,
-                sigma: 0.05,
-                x_unit: "V".to_string(),
-                y_unit: "C".to_string(),
+                y_unit: Some("C".to_string()),
+                stats: RecordStats {
+                    sigma: Some(0.05),
+                    x_unit: Some("V".to_string()),
+                    ..RecordStats::default()
+                },
             },
         );
         let o2 = Observation::new(
             "anc",
-            ObservationKind::Anchor {
+            ObservationKind::Absolute {
                 x: 4.5,
                 y_obs: 100.0,
-                sigma: 0.05,
-                x_unit: "V".to_string(),
-                y_unit: "C".to_string(),
+                y_unit: Some("C".to_string()),
+                stats: RecordStats {
+                    sigma: Some(0.05),
+                    x_unit: Some("V".to_string()),
+                    ..RecordStats::default()
+                },
             },
         );
         append_observations(&base, vin, "fuel_level", &[o1.clone(), o2.clone()]).unwrap();
@@ -1252,12 +1293,15 @@ mod tests {
 
         let obs = Observation::new(
             "anc",
-            ObservationKind::Anchor {
+            ObservationKind::Absolute {
                 x: 50.0,
                 y_obs: 50.0,
-                sigma: 0.5,
-                x_unit: "%".to_string(),
-                y_unit: "%".to_string(),
+                y_unit: Some("%".to_string()),
+                stats: RecordStats {
+                    sigma: Some(0.5),
+                    x_unit: Some("%".to_string()),
+                    ..RecordStats::default()
+                },
             },
         );
         let err = append_observations(&base, car, "fuel_level", &[obs]).unwrap_err();

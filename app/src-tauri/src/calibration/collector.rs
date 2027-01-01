@@ -20,7 +20,7 @@ use caruspex_record::CustomPid;
 use serde::Serialize;
 
 use crate::calibration::store::{
-    self, CurveConfig, Observation, ObservationKind, SensorRef, StoredBlockPoint, StoredSlosh,
+    self, CurveConfig, Observation, ObservationKind, RecordStats, SensorRef,
 };
 use crate::rows::LiveRow;
 use crate::texts::args;
@@ -594,9 +594,14 @@ impl SharedCalibration {
             )
             .to_string()
         })?;
-        let s1 = session.x_start_sigma.unwrap_or(0.1);
-        let s2 = st.sd_x.unwrap_or(0.1);
-        let sigma = (s1 * s1 + s2 * s2).sqrt();
+        // An uncertainty that was not measured is left out, not guessed.
+        let measured = |v: Option<f64>| v.filter(|v| v.is_finite() && *v > 0.0);
+        let s1 = measured(session.x_start_sigma);
+        let s2 = measured(st.sd_x);
+        let sigma = match (s1, s2) {
+            (Some(a), Some(b)) => Some((a * a + b * b).sqrt()),
+            _ => None,
+        };
         let unit = if delta_unit.trim().is_empty() {
             cfg.capacity
                 .as_ref()
@@ -606,15 +611,24 @@ impl SharedCalibration {
         } else {
             delta_unit.trim().to_string()
         };
+        if !(x_start.is_finite() && x_end.is_finite()) {
+            return Err(no_reading());
+        }
         let obs = Observation::new(
             "step",
-            ObservationKind::Step {
+            ObservationKind::Relative {
                 x_start,
                 x_end,
                 delta_obs,
-                sigma,
-                x_unit: cfg.x.unit.clone(),
-                delta_unit: unit,
+                delta_unit: Some(unit),
+                end_ts: None,
+                sd_x_start: s1,
+                sd_x_end: s2,
+                stats: RecordStats {
+                    sigma,
+                    x_unit: Some(cfg.x.unit.clone()),
+                    ..RecordStats::default()
+                },
             },
         );
         store::append_observations(base, car, curve_name, std::slice::from_ref(&obs))?;
@@ -684,15 +698,18 @@ impl SharedCalibration {
         if is_fuel_curve(&cfg.name, &cfg.x) && points.excludes(x) {
             return Err(points.refusal(x));
         }
-        let sigma = st.sd_x.unwrap_or(0.1);
+        let sigma = st.sd_x.filter(|v| v.is_finite() && *v > 0.0);
         let obs = Observation::new(
             "anc",
-            ObservationKind::Anchor {
+            ObservationKind::Absolute {
                 x,
                 y_obs,
-                sigma,
-                x_unit: cfg.x.unit.clone(),
-                y_unit: cfg.output_unit.clone(),
+                y_unit: Some(cfg.output_unit.clone()),
+                stats: RecordStats {
+                    sigma,
+                    x_unit: Some(cfg.x.unit.clone()),
+                    ..RecordStats::default()
+                },
             },
         );
         store::append_observations(base, car, curve_name, std::slice::from_ref(&obs))?;
@@ -723,6 +740,229 @@ struct ActiveCurveDrive {
     integral: f64,
     integral_known: bool,
     samples: Vec<DriveSample>,
+}
+
+/// One endpoint of a relative record of a drive: a moving block or a settled stop.
+#[derive(Clone, Copy, Debug)]
+struct Endpoint {
+    t_s: f64,
+    x: f64,
+    integral: f64,
+    sd_x: f64,
+}
+
+fn median_of(values: &mut [f64]) -> Option<f64> {
+    if values.is_empty() {
+        return None;
+    }
+    values.sort_by(f64::total_cmp);
+    let m = values.len() / 2;
+    Some(if values.len() % 2 == 1 {
+        values[m]
+    } else {
+        (values[m - 1] + values[m]) / 2.0
+    })
+}
+
+/// The relative records of one finished drive.
+///
+/// The existing filtering and splitting of [`observe::collect`] gives the
+/// moving blocks, in parts between jumps, and the settled stops. Within each
+/// part the blocks and the settled stops are ordered by time, and each pair of
+/// consecutive entries gives one relative record. A pair whose entry has no
+/// integral gives no record, and no record crosses a jump. A settled stop is
+/// never stored by itself.
+fn drive_records(
+    samples: &[DriveSample],
+    col: &observe::Collection,
+    drive: u64,
+    cfg: &CurveConfig,
+    trusted: Option<TrustedRange>,
+) -> Vec<Observation> {
+    let mut sorted: Vec<DriveSample> = samples
+        .iter()
+        .copied()
+        .filter(|s| s.t_s.is_finite() && s.x.is_finite())
+        .collect();
+    sorted.sort_by(|a, b| a.t_s.total_cmp(&b.t_s));
+    // The sensor span, as in the collection: the width between the fuel sender
+    // points when both are set, otherwise the observed span, otherwise 100.
+    let span = match trusted {
+        Some(tr) if tr.span() > 0.0 => tr.span(),
+        _ => {
+            let lo = sorted.iter().map(|s| s.x).fold(f64::INFINITY, f64::min);
+            let hi = sorted.iter().map(|s| s.x).fold(f64::NEG_INFINITY, f64::max);
+            if hi > lo && (hi - lo).is_finite() {
+                hi - lo
+            } else {
+                100.0
+            }
+        }
+    };
+    // The smallest rise that counts as a jump, as in the collection.
+    let jump_rise = 0.03 * span;
+    let direction = cfg.rate.as_ref().map_or(1.0, |r| f64::from(r.direction));
+    let x_unit = cfg.x.unit.clone();
+    let delta_unit = cfg.rate.as_ref().map(|r| r.integrated_unit.clone());
+    let positive = |v: f64| (v.is_finite() && v > 0.0).then_some(v);
+
+    // Parts between jumps, each a list of endpoints ordered by time.
+    let mut parts: Vec<Vec<Endpoint>> = Vec::new();
+    let mut stops: Vec<&observe::SettledStop> = col.settled_stops.iter().collect();
+    stops.sort_by(|a, b| a.t_s.total_cmp(&b.t_s));
+    let mut used = vec![false; stops.len()];
+    for sn in &col.snippets {
+        if sn.points.is_empty() {
+            continue;
+        }
+        let first_t = sn.points[0].t_s;
+        let last_t = sn.points[sn.points.len() - 1].t_s;
+        let mut part: Vec<Endpoint> = sn
+            .points
+            .iter()
+            .map(|p| Endpoint {
+                t_s: p.t_s,
+                x: p.x,
+                integral: p.integral,
+                sd_x: p.sd_x,
+            })
+            .collect();
+        for (i, st) in stops.iter().enumerate() {
+            if used[i] || st.t_s < first_t || st.t_s > last_t {
+                continue;
+            }
+            used[i] = true;
+            part.push(Endpoint {
+                t_s: st.t_s,
+                x: st.x,
+                integral: st.integral,
+                sd_x: st.sd_x,
+            });
+        }
+        part.sort_by(|a, b| a.t_s.total_cmp(&b.t_s));
+        parts.push(part);
+    }
+    // Settled stops before the first part, after the last, or between two
+    // parts. A stop joins the part next to it only when the reading did not
+    // jump (rise by the jump size) between them; otherwise it stays unused.
+    let rise = |from: f64, to: f64| to - from >= jump_rise;
+    let mut leading: Vec<Endpoint> = Vec::new();
+    let mut trailing: Vec<Vec<Endpoint>> = vec![Vec::new(); parts.len()];
+    let mut before: Vec<Vec<Endpoint>> = vec![Vec::new(); parts.len()];
+    for (i, st) in stops.iter().enumerate() {
+        if used[i] {
+            continue;
+        }
+        let e = Endpoint {
+            t_s: st.t_s,
+            x: st.x,
+            integral: st.integral,
+            sd_x: st.sd_x,
+        };
+        let next = parts.iter().position(|p| p[0].t_s > st.t_s);
+        match next {
+            None => {
+                if let Some(last) = parts.last()
+                    && !rise(last[last.len() - 1].x, st.x)
+                {
+                    trailing[parts.len() - 1].push(e);
+                }
+            }
+            Some(0) => {
+                if !rise(st.x, parts[0][0].x) {
+                    leading.push(e);
+                }
+            }
+            Some(k) => {
+                let prev = &parts[k - 1];
+                let joins_prev = !rise(prev[prev.len() - 1].x, st.x);
+                let joins_next = !rise(st.x, parts[k][0].x);
+                if joins_prev {
+                    trailing[k - 1].push(e);
+                } else if joins_next {
+                    before[k].push(e);
+                }
+            }
+        }
+    }
+
+    let mut out = Vec::new();
+    for (k, part) in parts.iter().enumerate() {
+        let mut entries: Vec<Endpoint> = Vec::new();
+        if k == 0 {
+            entries.extend(leading.iter().copied());
+        }
+        entries.extend(before[k].iter().copied());
+        entries.extend(part.iter().copied());
+        entries.extend(trailing[k].iter().copied());
+        entries.sort_by(|a, b| a.t_s.total_cmp(&b.t_s));
+        for w in entries.windows(2) {
+            let (a, b) = (w[0], w[1]);
+            if !(a.integral.is_finite() && b.integral.is_finite()) {
+                continue;
+            }
+            if !(a.x.is_finite() && b.x.is_finite()) {
+                continue;
+            }
+            let delta = (b.integral - a.integral) * direction;
+            if !delta.is_finite() {
+                continue;
+            }
+            let inside: Vec<&DriveSample> = sorted
+                .iter()
+                .filter(|s| s.t_s >= a.t_s && s.t_s <= b.t_s)
+                .filter(|s| trusted.is_none_or(|tr| tr.contains(s.x)))
+                .collect();
+            let mut speeds: Vec<f64> = inside
+                .iter()
+                .map(|s| s.speed_kmh)
+                .filter(|v| v.is_finite())
+                .collect();
+            let speed = median_of(&mut speeds);
+            let mut a_max: Option<f64> = None;
+            for pair in inside.windows(2) {
+                let dt = pair[1].t_s - pair[0].t_s;
+                if dt > 0.0 && pair[0].speed_kmh.is_finite() && pair[1].speed_kmh.is_finite() {
+                    let acc = ((pair[1].speed_kmh - pair[0].speed_kmh) / 3.6 / dt).abs();
+                    a_max = Some(a_max.map_or(acc, |m: f64| m.max(acc)));
+                }
+            }
+            let sd_a = positive(a.sd_x);
+            let sd_b = positive(b.sd_x);
+            let sigma = match (sd_a, sd_b) {
+                (Some(p), Some(q)) => Some((p * p + q * q).sqrt()),
+                _ => None,
+            };
+            out.push(Observation::new(
+                "drv",
+                ObservationKind::Relative {
+                    x_start: a.x,
+                    x_end: b.x,
+                    delta_obs: delta,
+                    delta_unit: delta_unit.clone(),
+                    end_ts: Some(b.t_s),
+                    sd_x_start: sd_a,
+                    sd_x_end: sd_b,
+                    stats: RecordStats {
+                        sigma,
+                        x_unit: Some(x_unit.clone()),
+                        drive: Some(drive),
+                        start_ts: Some(a.t_s),
+                        speed,
+                        a_max,
+                        sigma_q: col.slosh.sigma_q.filter(|v| v.is_finite() && *v > 0.0),
+                        t_auto: col.slosh.t_auto.filter(|v| v.is_finite()),
+                        k_auto: col.slosh.k_auto,
+                        tau_int: col.tau_int.is_finite().then_some(col.tau_int),
+                        n: Some(inside.len()),
+                    },
+                },
+            ));
+        }
+    }
+    // A drive with settled stops but no moving part writes nothing: a settled
+    // reading is held only as an endpoint of a record with another entry.
+    out
 }
 
 /// Multi-curve automatic driving collector owned by the worker thread.
@@ -1040,36 +1280,7 @@ impl Collector {
             return;
         }
         let drive = store::next_drive_number(base, car, &c.config.name);
-        let x_unit = c.config.x.unit.as_str();
-        let int_unit = c
-            .config
-            .rate
-            .as_ref()
-            .map(|r| r.integrated_unit.as_str())
-            .unwrap_or("");
-        let mut to_add = Vec::new();
-        for sn in &col.snippets {
-            to_add.push(Observation::new(
-                "drv",
-                ObservationKind::DrivingSnippet {
-                    drive,
-                    starts_after_jump: sn.starts_after_jump,
-                    gap: sn.gap,
-                    duration_s: sn.duration_s,
-                    n_trusted: sn.n_trusted,
-                    points: sn.points.iter().map(StoredBlockPoint::from).collect(),
-                    slosh: StoredSlosh::from(col.slosh),
-                    tau_int: col.tau_int,
-                    x_unit: x_unit.to_string(),
-                    integral_unit: int_unit.to_string(),
-                },
-            ));
-        }
-        for stop in &col.settled_stops {
-            to_add.push(Observation::from_settled_stop(
-                drive, stop, x_unit, int_unit,
-            ));
-        }
+        let to_add = drive_records(&samples, &col, drive, &c.config, trusted);
         let _ = store::append_observations(base, car, &c.config.name, &to_add);
         if c.config.raw_capture {
             let _ = store::write_raw_drive(base, car, &c.config.name, drive, &samples);
@@ -1269,7 +1480,7 @@ mod tests {
         let anc = shared
             .record_anchor(&base, car, "fuel_level", 50.0, Some(0x2F))
             .unwrap();
-        if let ObservationKind::Anchor { x, y_obs, .. } = anc.kind {
+        if let ObservationKind::Absolute { x, y_obs, .. } = anc.kind {
             assert!((x - 48.0).abs() < 1e-6);
             assert!((y_obs - 50.0).abs() < 1e-6);
         } else {
@@ -1282,11 +1493,11 @@ mod tests {
         assert_eq!(obs.len(), 2);
         assert!(
             obs.iter()
-                .any(|o| matches!(o.kind, ObservationKind::Step { .. }))
+                .any(|o| matches!(o.kind, ObservationKind::Relative { .. }))
         );
         assert!(
             obs.iter()
-                .any(|o| matches!(o.kind, ObservationKind::Anchor { .. }))
+                .any(|o| matches!(o.kind, ObservationKind::Absolute { .. }))
         );
         let _ = std::fs::remove_dir_all(&base);
     }
@@ -1338,7 +1549,7 @@ mod tests {
         let recorded = shared
             .record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F))
             .unwrap();
-        assert!(matches!(recorded.kind, ObservationKind::Anchor { x, .. } if x == 97.0));
+        assert!(matches!(recorded.kind, ObservationKind::Absolute { x, .. } if x == 97.0));
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1593,7 +1804,7 @@ mod tests {
         let recorded = shared
             .record_anchor(&base, "van", "fuel_level", 50.0, Some(0x2F))
             .unwrap();
-        assert!(matches!(recorded.kind, ObservationKind::Anchor { x, .. } if x == 50.0));
+        assert!(matches!(recorded.kind, ObservationKind::Absolute { x, .. } if x == 50.0));
         let _ = std::fs::remove_dir_all(&base);
     }
 }
