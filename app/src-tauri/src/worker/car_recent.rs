@@ -6,7 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use caruspex_record::{RecentFuelWindows, SavedFuelInterval, SavedFuelWindows};
-use serde::{Deserialize, Serialize};
+use serde::de::Error as _;
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use super::Worker;
 use crate::measure::SavedStatistics;
@@ -19,9 +20,88 @@ static FILE: Mutex<()> = Mutex::new(());
 /// Seconds, kilometres and litres of one interval.
 type Interval = [f64; 3];
 
+/// serde_json reads a JSON number with its fast parser, which can be off by
+/// one bit, unless its float_roundtrip feature is on. Writing each number as
+/// text keeps every saved window and statistic exactly as it was in memory.
+fn exact_number<S: Serializer>(v: &f64, s: S) -> Result<S::Ok, S::Error> {
+    s.serialize_str(&v.to_string())
+}
+
+fn exact_number_back<'de, D: Deserializer<'de>>(d: D) -> Result<f64, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum NumberOrText {
+        Number(f64),
+        Text(String),
+    }
+    match NumberOrText::deserialize(d)? {
+        NumberOrText::Number(v) => Ok(v),
+        NumberOrText::Text(t) => t.parse().map_err(D::Error::custom),
+    }
+}
+
+fn exact_interval<S: Serializer>(v: &Interval, s: S) -> Result<S::Ok, S::Error> {
+    use serde::ser::SerializeTuple;
+    let mut tuple = s.serialize_tuple(3)?;
+    for x in v {
+        tuple.serialize_element(&x.to_string())?;
+    }
+    tuple.end()
+}
+
+fn exact_interval_back<'de, D: Deserializer<'de>>(d: D) -> Result<Interval, D::Error> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum NumberOrText {
+        Number(f64),
+        Text(String),
+    }
+    let parts = <[NumberOrText; 3]>::deserialize(d)?;
+    let mut out = [0.0; 3];
+    for (slot, part) in out.iter_mut().zip(parts) {
+        *slot = match part {
+            NumberOrText::Number(v) => v,
+            NumberOrText::Text(t) => t.parse().map_err(D::Error::custom)?,
+        };
+    }
+    Ok(out)
+}
+
+mod exact_intervals {
+    use super::*;
+
+    pub(super) fn serialize<S: Serializer>(v: &[Interval], s: S) -> Result<S::Ok, S::Error> {
+        s.collect_seq(v.iter().map(Written))
+    }
+
+    struct Written<'a>(&'a Interval);
+
+    impl Serialize for Written<'_> {
+        fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+            exact_interval(self.0, s)
+        }
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(d: D) -> Result<Vec<Interval>, D::Error> {
+        struct One(Interval);
+
+        impl<'de> Deserialize<'de> for One {
+            fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
+                exact_interval_back(d).map(One)
+            }
+        }
+        Ok(Vec::<One>::deserialize(d)?
+            .into_iter()
+            .map(|one| one.0)
+            .collect())
+    }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub(crate) struct SavedWindows {
+    #[serde(with = "exact_intervals")]
     short: Vec<Interval>,
+    #[serde(with = "exact_intervals")]
     recent: Vec<Interval>,
 }
 
@@ -61,7 +141,78 @@ impl From<SavedWindows> for SavedFuelWindows {
 struct SavedCar {
     version: u32,
     windows: SavedWindows,
+    #[serde(default, with = "exact_statistics")]
     statistics: Option<SavedStatistics>,
+}
+
+/// The statistics of a car, with every decimal number written as text.
+#[derive(Serialize, Deserialize)]
+struct ExactStatistics {
+    fuel: i32,
+    #[serde(
+        serialize_with = "exact_number",
+        deserialize_with = "exact_number_back"
+    )]
+    displacement_litres: f64,
+    #[serde(
+        serialize_with = "exact_number",
+        deserialize_with = "exact_number_back"
+    )]
+    distance_km: f64,
+    #[serde(
+        serialize_with = "exact_number",
+        deserialize_with = "exact_number_back"
+    )]
+    fuel_litres: f64,
+    #[serde(
+        serialize_with = "exact_number",
+        deserialize_with = "exact_number_back"
+    )]
+    engine_seconds: f64,
+    source: i32,
+}
+
+impl From<&SavedStatistics> for ExactStatistics {
+    fn from(s: &SavedStatistics) -> Self {
+        Self {
+            fuel: s.fuel,
+            displacement_litres: s.displacement_litres,
+            distance_km: s.distance_km,
+            fuel_litres: s.fuel_litres,
+            engine_seconds: s.engine_seconds,
+            source: s.source,
+        }
+    }
+}
+
+impl From<ExactStatistics> for SavedStatistics {
+    fn from(s: ExactStatistics) -> Self {
+        Self {
+            fuel: s.fuel,
+            displacement_litres: s.displacement_litres,
+            distance_km: s.distance_km,
+            fuel_litres: s.fuel_litres,
+            engine_seconds: s.engine_seconds,
+            source: s.source,
+        }
+    }
+}
+
+mod exact_statistics {
+    use super::*;
+
+    pub(super) fn serialize<S: Serializer>(
+        v: &Option<SavedStatistics>,
+        s: S,
+    ) -> Result<S::Ok, S::Error> {
+        v.as_ref().map(ExactStatistics::from).serialize(s)
+    }
+
+    pub(super) fn deserialize<'de, D: Deserializer<'de>>(
+        d: D,
+    ) -> Result<Option<SavedStatistics>, D::Error> {
+        Ok(Option::<ExactStatistics>::deserialize(d)?.map(SavedStatistics::from))
+    }
 }
 
 type Cars = BTreeMap<String, SavedCar>;
@@ -369,5 +520,52 @@ impl Worker {
             }
             self.sink.forget_car_statistics();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn saved_recent_data_reads_back_bit_for_bit() {
+        let odd = |x: f64| f64::from_bits(x.to_bits() + 1);
+        let windows = SavedWindows {
+            short: vec![[1.0, odd(0.02), 0.0020000000000000018]],
+            recent: vec![[10.0, odd(0.2), 0.020000000000000018], [10.0, 0.2, 0.02]],
+        };
+        let statistics = SavedStatistics {
+            fuel: 1,
+            displacement_litres: 6.8,
+            distance_km: odd(2.0),
+            fuel_litres: odd(0.2),
+            engine_seconds: odd(100.0),
+            source: 1,
+        };
+        let saved = SavedCar {
+            version: VERSION,
+            windows: windows.clone(),
+            statistics: Some(statistics.clone()),
+        };
+        let text = serde_json::to_vec(&saved).unwrap();
+        let back: SavedCar = serde_json::from_slice(&text).unwrap();
+        assert_eq!(back.windows, windows);
+        assert_eq!(back.statistics, Some(statistics));
+
+        let none = SavedCar {
+            version: VERSION,
+            windows: SavedWindows::default(),
+            statistics: None,
+        };
+        let back: SavedCar = serde_json::from_slice(&serde_json::to_vec(&none).unwrap()).unwrap();
+        assert_eq!(back, none);
+    }
+
+    #[test]
+    fn recent_data_saved_as_json_numbers_still_reads() {
+        let text = br#"{"version":1,"windows":{"short":[[1.0,0.02,0.002]],"recent":[]},"statistics":{"fuel":1,"displacement_litres":6.8,"distance_km":2.0,"fuel_litres":0.2,"engine_seconds":100.0,"source":1}}"#;
+        let back: SavedCar = serde_json::from_slice(text).unwrap();
+        assert_eq!(back.windows.short, vec![[1.0, 0.02, 0.002]]);
+        assert_eq!(back.statistics.unwrap().distance_km, 2.0);
     }
 }
