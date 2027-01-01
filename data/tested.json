@@ -99,6 +99,18 @@
   "note": "Android app, own build between 0.33.0 and 0.34.0. J1850 PWM. Three own values over Mode 22 read as well. Clearing a code worked too (reported in #414)."
  },
  {
+  "car": "Opel Zafira B, 2012",
+  "interface": "adapter",
+  "adapter": "ELM327 v2.3, Bluetooth LE",
+  "version": "0.41.0",
+  "date": "2027-01-01",
+  "works": [["obd"]],
+  "open": [["single"]],
+  "issues": [687],
+  "log": false,
+  "note": "Android app. The car was recognised. Besides the engine, units at 243, 244 and 245 answered (answers 400 higher, the electrics of GM), but none of the four let its faults be read over UDS."
+ },
+ {
   "car": "VW Golf IV, 2001, 1.6 (AZD)",
   "interface": "kkl",
   "adapter": "VAG 409.1, CH340",

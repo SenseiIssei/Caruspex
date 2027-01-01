@@ -35,7 +35,7 @@ OPEL,steering,6B5,695,11,Lenkhilfe (EPS),Power steering (EPS),Mokka-e 2023; Esco
 OPEL,other,74A,64A,11,Frontkamera,Front camera,Mokka-e 2023; Esco; opendbc,
 OPEL,body,241,641,11,Bordnetzsteuergerät (BCM),Body control (BCM),Astra 2019; OBDb; Ampera in OVMS,
 OPEL,steering,242,642,11,Lenkhilfe (EPS),Power steering (EPS),Astra 2019; OBDb,
-OPEL,brakes,243,643,11,Bremsen und ABS,Brakes and ABS,Astra 2019; OBDb,
+OPEL,brakes,243,643,11,Bremsen und ABS,Brakes and ABS,Astra 2019; OBDb; a Zafira B of 2012 answers too (#687),
 OPEL,gearbox,7E2,7EA,11,Getriebesteuerung,Transmission control,Ampera and Ampera-e; OVMS,Opel|Ampera;Opel|Ampera-e
 OPEL,battery,7E4,7EC,11,Hochvoltbatterie,High voltage battery,Ampera and Ampera-e; OVMS,Opel|Ampera;Opel|Ampera-e
 OPEL,battery,7E7,7EF,11,Hochvoltbatterie (Zellen),High voltage battery (cells),Ampera and Ampera-e; cell voltages; OVMS,Opel|Ampera;Opel|Ampera-e
